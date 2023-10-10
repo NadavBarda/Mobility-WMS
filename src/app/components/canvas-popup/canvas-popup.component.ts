@@ -1,14 +1,16 @@
 import { Component, ElementRef, ViewChild, AfterViewInit, Input, EventEmitter, Output, Renderer2, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { HammerModule } from '@angular/platform-browser';
-// import { getDocument, PDFPageProxy } from 'pdfjs-dist';
+
+import { getDocument, GlobalWorkerOptions, version } from 'pdfjs-dist';
 // import Hammer from 'hammerjs';
-import { NgxPanZoomModule, PanZoomAPI, PanZoomConfig } from 'ngx-panzoom';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, catchError, forkJoin, map, Observable, of, Subject, takeUntil } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import SignaturePad from 'signature_pad';
 import { PDFDocumentProxy, PDFSource, PdfViewerModule } from 'ng2-pdf-viewer';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { HttpClient } from '@angular/common/http';
+import { PDFDocument, rgb } from 'pdf-lib';
 
 type ZoomScale = 'page-height' | 'page-fit' | 'page-width';
 
@@ -46,7 +48,8 @@ interface PDFProgressData {
 		</div>
 		<!-- <pdf-viewer [src]="pdfSRC"></pdf-viewer> -->
 		<pdf-viewer
-			[src]="pdfSRC"
+			*ngIf="finalPDFsrc$ | async as pdfs"
+			[src]="pdfs"
 			[(page)]="page"
 			[rotation]="rotation"
 			[original-size]="originalSize"
@@ -68,11 +71,6 @@ interface PDFProgressData {
 			style="margin-top:80px;height: calc(100vh - 80px);"
 		>
 		</pdf-viewer>
-		<!-- <div class="canvas-wrapper" #canvasWrapper>
-			<pan-zoom [config]="panZoomConfig">
-				<canvas #canvas></canvas>
-			</pan-zoom>
-		</div> -->
 		<!-- </div> -->
 	`,
 	styles: [
@@ -197,13 +195,13 @@ interface PDFProgressData {
 		`,
 	],
 	standalone: true,
-	imports: [HammerModule, NgxPanZoomModule, CommonModule, PdfViewerModule, MatIconModule, MatButtonModule],
+	imports: [HammerModule, CommonModule, PdfViewerModule, MatIconModule, MatButtonModule],
 })
 export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
-	constructor(private renderer: Renderer2) {}
+	constructor(private renderer: Renderer2, private http: HttpClient) {}
 
 	@ViewChild('canvas') private readonly canvas: ElementRef<HTMLCanvasElement>;
-	@Input() pdfSRC: string;
+	@Input() pdfSRCInput: string | string[];
 	@Input() openOnSignature: boolean;
 	@Input() alreadyHaveSigned: boolean;
 	@Output() private readonly closeEvent = new EventEmitter();
@@ -239,13 +237,23 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	pdfQuery = '';
 	mobile = false;
 
-	ngOnInit(): void {
+	finalPDFsrc$ = new BehaviorSubject<Uint8Array | string>(new Uint8Array());
+
+	async ngOnInit() {
 		if (this.alreadyHaveSigned) {
 			this.signatureOK = this.signatureFinalized = true;
 		}
 		if (this.openOnSignature) {
 			this.toggleSignaturePopupAndPrepareSignatureCanvas('open');
 		}
+
+		if (!Array.isArray(this.pdfSRCInput)) {
+			this.finalPDFsrc$.next(this.pdfSRCInput);
+			return;
+		}
+
+		// const urls = this.pdfSRCInput;
+		// this.turnURLArrayToOneFile(urls);
 	}
 
 	async ngAfterViewInit() {
@@ -316,6 +324,32 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 		this.closeEvent.emit();
 	}
 
+	turnURLArrayToOneFile(urls: string[]) {
+		this.mergePdfs(urls)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe(uint => {
+				this.finalPDFsrc$.next(new Uint8Array(uint));
+			});
+	}
+
+	fetchPdf(url: string): Observable<Uint8Array | null> {
+		return this.http.get(url, { responseType: 'arraybuffer' }).pipe(
+			map(response => new Uint8Array(response)),
+			catchError(err => of(null)),
+		);
+	}
+
+	mergePdfs(pdfUrls: string[]): Observable<Uint8Array> {
+		const observables = pdfUrls.map(url => this.fetchPdf(url));
+		return forkJoin(observables).pipe(
+			map(pdfDataArray => {
+				// Combine the Uint8Arrays into a single one
+				const combinedPdfData = new Uint8Array(pdfDataArray.reduce((acc, pdfData) => [...acc, pdfData ? [...pdfData] : []], []));
+				return combinedPdfData;
+			}),
+		);
+	}
+
 	setupListener() {
 		// this.panZoomAPI.pipe(takeUntil(this.destroy$)).subscribe(changes => {
 		// 	changes.detectContentDimensions();
@@ -384,10 +418,38 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	 * Get pdf information after it's loaded
 	 * @param pdf pdf document proxy
 	 */
-	afterLoadComplete(pdf: PDFDocumentProxy) {
-		this.pdf = pdf;
+	async afterLoadComplete(pdf: PDFDocumentProxy) {
+		// this.pdf = pdf;
 
-		this.loadOutline();
+		// this.loadOutline();
+
+		if (typeof this.pdfSRCInput !== 'string') return;
+
+		const existingPdfBytes = await fetch(this.pdfSRCInput).then(res => res.arrayBuffer());
+		const pdfDoc = await PDFDocument.load(existingPdfBytes);
+
+		const page = pdfDoc.getPage(0); // Assuming you want to add text to the first page
+
+		const fontSize = 30;
+		const font = await pdfDoc.embedFont('Helvetica'); // Use a standard font
+		const text = 'Your text here';
+		const textWidth = font.widthOfTextAtSize(text, fontSize);
+
+		const x = 100; // X coordinate of text
+		const y = 100; // Y coordinate of text
+
+		page.drawText(text, {
+			x,
+			y,
+			size: fontSize,
+			color: rgb(1, 0, 0), // Black color
+		});
+
+		const modifiedPdfBytes = await pdfDoc.save();
+		const modifiedPdfDataUri = URL.createObjectURL(new Blob([modifiedPdfBytes]));
+
+		//@ts-ignore
+		pdf.src = modifiedPdfDataUri;
 	}
 
 	/**
@@ -417,24 +479,7 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 		}
 	}
 
-	setPassword(password: string) {
-		let newSrc: PDFSource;
-
-		//@ts-ignore
-		if (this.pdfSRC instanceof ArrayBuffer) {
-			newSrc = { data: this.pdfSRC as any };
-			// newSrc = { data: this.pdfSrc };
-		} else if (typeof this.pdfSRC === 'string') {
-			newSrc = { url: this.pdfSRC };
-		} else {
-			//@ts-ignore
-			newSrc = { ...this.pdfSRC };
-		}
-
-		newSrc.password = password;
-		//@ts-ignore
-		this.pdfSRC = newSrc;
-	}
+	setPassword(password: string) {}
 
 	/**
 	 * Pdf loading progress callback

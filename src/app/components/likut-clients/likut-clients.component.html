@@ -93,7 +93,7 @@
 										</div>
 										<div class="shop__card-info-block">
 											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
-											<div class="shop__card-info-text shop__card-info-text_title">{{ ac.totalRow }}</div>
+											<div class="shop__card-info-text">{{ ac.totalRow }}</div>
 										</div>
 									</div>
 								</div>
@@ -121,7 +121,7 @@
 										</div>
 										<div class="shop__card-info-block">
 											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
-											<div class="shop__card-info-text shop__card-info-text_title">{{ ac.totalRow }}</div>
+											<div class="shop__card-info-text">{{ ac.totalRow }}</div>
 										</div>
 									</div>
 								</div>
@@ -142,7 +142,7 @@
 								(click)="handleClicked(ac, 'truck-distribution')"
 							>
 								<div class="grid width100" [ngClass]="{ 'has-status': ac.status === '1' }">
-									<div class="bold text-overflow" style="text-align: center">
+									<div class="bold text-overflow" style="text-align: center; min-height: 1.6em; max-height: 2em">
 										{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}
 									</div>
 
@@ -154,7 +154,7 @@
 											</div>
 											<div class="shop__card-info-block">
 												<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
-												<div class="shop__card-info-text shop__card-info-text_title">{{ ac.totalRow }}</div>
+												<div class="shop__card-info-text">{{ ac.totalRow }}</div>
 											</div>
 										</div>
 										<div class="shop__card-info flex flex-column justify-align-center text-balance text-align-center" style="flex: 1">
