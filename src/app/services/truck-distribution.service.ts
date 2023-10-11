@@ -79,6 +79,9 @@ export class TruckDistributionService {
 		showPDF: false,
 	};
 
+	// ./Guards/can-leave-page-custom.guard
+	canLeaveCurrentPage = true;
+
 	taskAssigmentPopupDateChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newDate: string }>();
 	taskAssigmentPopupAgentChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newAgent: string }>();
 
@@ -219,7 +222,7 @@ export class TruckDistributionService {
 		return this._ss.get<TruckDistributionExtrasResponse>(`${this.pathEntry}/get-all-extras`);
 	}
 
-	getOneSubTruckDistributionTask(options: { docnums: string[] }) {
+	getOneOrMoreSubTruckDistributionTask(options: { docnums: string[] }) {
 		let params = new HttpParams();
 
 		params = params.appendAll({ DocNum: options.docnums });

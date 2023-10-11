@@ -57,9 +57,9 @@
 							<div class="filter-sort__row-img image"></div>
 						</div>
 
-						<!-- <div class="filter-sort__row" *ngIf="isTruckDistribution">
-							<div class="filter-sort__row-name">שלח הכל</div>
-						</div> -->
+						<div class="filter-sort__row" *ngIf="isTruckDistribution && isAnySavedOrder$ | async">
+							<div class="filter-sort__row-name" (click)="openSavedOrdersPopup()">שלח הכל</div>
+						</div>
 
 						<div class="filter-sort__row filter-sort__row_double">
 							<div class="filter-sort__row-block">
@@ -129,66 +129,68 @@
 							</div>
 						</ng-container>
 
-						<ng-container #truckDistributionBlock *ngSwitchCase="'truck-distribution'">
-							<div
-								class="shop__card shop__card-distribution"
-								*cdkVirtualFor="let ac of allTruckDistributionTeudotDisplay$ | async; index as i"
-								[ngClass]="{
-									'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC,
-									shop__card_green: savedOrders[ac.clientid + ac.status + ac.address + (ac.groupB || '')],
-									'with-extra5 flex': ac.extra5Array.length
-								}"
-								[ngStyle]="{ '--color': ac.CC }"
-								(click)="handleClicked(ac, 'truck-distribution')"
-							>
-								<div class="grid width100" [ngClass]="{ 'has-status': ac.status === '1' }">
-									<div class="bold text-overflow" style="text-align: center; min-height: 1.6em; max-height: 2em">
-										{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}
-									</div>
-
-									<div class="flex justify-between rtl">
-										<div class="shop__card-info justify-align-center">
-											<div class="shop__card-info-block">
-												<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
-												<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
-											</div>
-											<div class="shop__card-info-block">
-												<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
-												<div class="shop__card-info-text">{{ ac.totalRow }}</div>
-											</div>
+						<ng-container *ngIf="savedOrders$ | async as savedOrders">
+							<ng-container #truckDistributionBlock *ngSwitchCase="'truck-distribution'">
+								<div
+									class="shop__card shop__card-distribution"
+									*cdkVirtualFor="let ac of allTruckDistributionTeudotDisplay$ | async; index as i"
+									[ngClass]="{
+										'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC,
+										'with-extra5 flex': ac.extra5Array.length
+									}"
+									[ngStyle]="{ '--color': ac.CC }"
+									(click)="handleClicked(ac, 'truck-distribution')"
+								>
+									<div class="grid width100" [ngClass]="{ 'has-status': ac.status === '1' || savedOrders[ac.clientid + ac.status + ac.address + (ac.groupB || '')] }">
+										<div class="bold text-overflow" style="text-align: center; min-height: 1.6em; max-height: 2em">
+											{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}
 										</div>
-										<div class="shop__card-info flex flex-column justify-align-center text-balance text-align-center" style="flex: 1">
-											<div class="shop__card-title-text">{{ ac.address }}</div>
-											<ng-container *ngIf="ac.extra5Array.length > 1; else extra5ArrayDistributionWithoutButton">
-												<div class="row">
-													<button
-														mat-flat-button
-														style="color: var(--valid-color)"
-														(click)="stopPropogation($event); extra5State$.next({ client: ac.clientName + (ac.clientid ? ' - ' + ac.clientid : ''), array: ac.extra5Array })"
-													>
-														<mat-icon>add</mat-icon>
-														הצג אישורים
-													</button>
+										<div class="flex justify-between rtl">
+											<div class="shop__card-info justify-align-center">
+												<div class="shop__card-info-block">
+													<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
+													<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
 												</div>
-											</ng-container>
-											<ng-template #extra5ArrayDistributionWithoutButton>
-												<div class="shop__card-title-text" *ngIf="ac.extra5Array.length">{{ ac.extra5Array[0].Extra5 }}</div>
-											</ng-template>
-										</div>
-										<div class="shop__card-info justify-align-center">
-											<div class="shop__card-info-block justify-align-center" (click)="stopPropogation($event)">
-												<a href="https://waze.com/ul?q={{ ac.address }}" class="flex" target="_blank" rel="noopener noreferrer"
-													><img src="/assets/images/client-profile/simple-icons_waze.svg" alt="image"
-												/></a>
+												<div class="shop__card-info-block">
+													<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
+													<div class="shop__card-info-text">{{ ac.totalRow }}</div>
+												</div>
 											</div>
-											<div class="shop__card-info-block justify-align-center" (click)="stopPropogation($event)">
-												<a class="flex" [href]="'tel:' + ac.phone"><img src="/assets/images/client-profile/whatsapp-icon.svg" alt="image" /></a>
+											<div class="shop__card-info flex flex-column justify-align-center text-balance text-align-center" style="flex: 1">
+												<div class="shop__card-title-text">{{ ac.address }}</div>
+												<ng-container *ngIf="ac.extra5Array.length > 1; else extra5ArrayDistributionWithoutButton">
+													<div class="row">
+														<button
+															mat-flat-button
+															style="color: var(--valid-color)"
+															(click)="stopPropogation($event); extra5State$.next({ client: ac.clientName + (ac.clientid ? ' - ' + ac.clientid : ''), array: ac.extra5Array })"
+														>
+															<mat-icon>add</mat-icon>
+															הצג אישורים
+														</button>
+													</div>
+												</ng-container>
+												<ng-template #extra5ArrayDistributionWithoutButton>
+													<div class="shop__card-title-text" *ngIf="ac.extra5Array.length">{{ ac.extra5Array[0].Extra5 }}</div>
+												</ng-template>
+											</div>
+											<div class="shop__card-info justify-align-center">
+												<div class="shop__card-info-block justify-align-center" (click)="stopPropogation($event)">
+													<a href="https://waze.com/ul?q={{ ac.address }}" class="flex" target="_blank" rel="noopener noreferrer"
+														><img src="/assets/images/client-profile/simple-icons_waze.svg" alt="image"
+													/></a>
+												</div>
+												<div class="shop__card-info-block justify-align-center" (click)="stopPropogation($event)">
+													<a class="flex" [href]="'tel:' + ac.phone"><img src="/assets/images/client-profile/whatsapp-icon.svg" alt="image" /></a>
+												</div>
 											</div>
 										</div>
 									</div>
+									<span class="text-over" *ngIf="ac.status === '1' || savedOrders[ac.clientid + ac.status + ac.address + (ac.groupB || '')]">{{
+										ac.status | taskText : 'truck-distribution' : !!savedOrders[ac.clientid + ac.status + ac.address + (ac.groupB || '')]
+									}}</span>
 								</div>
-								<span class="text-over" *ngIf="ac.status === '1'">{{ ac.status | taskText : 'truck-distribution' }}</span>
-							</div>
+							</ng-container>
 						</ng-container>
 					</cdk-virtual-scroll-viewport>
 				</div>
@@ -253,6 +255,36 @@
 							</table>
 							<div class="product-detail-add__popup-row">
 								<button class="product-detail-add__popup-button" (click)="extra5State$.next({ client: '', array: [] })">חזור</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</ng-container>
+
+		<ng-container *ngIf="sendTheFollowingOrders$ | async as orders">
+			<div class="popup" *ngIf="orders.length" style="z-index: 999">
+				<div class="overlay"></div>
+				<div class="product-detail-add__popup popup__content">
+					<div class="product-detail__wrapper">
+						<div class="product-detail__item">
+							<div class="popup__close" style="position: absolute; top: 0px; background-color: black" (click)="sendTheFollowingOrders$.next([])"></div>
+							<div class="product-detail-add__popup-row flex-column">
+								<h2 class="product-detail-add__popup-title" style="margin: 0">שלח כל המשימות</h2>
+							</div>
+							<table style="text-align: center; width: 99%; margin: auto">
+								<tr>
+									<th>לקוח</th>
+									<th>סטטוס</th>
+								</tr>
+								<tr *ngFor="let order of orders">
+									<td>{{ order.main.clientName + (order.main.clientid ? ' - ' + order.main.clientid : '') }}</td>
+									<td></td>
+								</tr>
+							</table>
+							<div class="product-detail-add__popup-row">
+								<button class="product-detail-add__popup-button" (click)="sendTheFollowingOrders$.next([])">חזור</button>
+								<button class="product-detail-add__popup-button product-detail-add__popup-button_green" (click)="startSendingSavedOrders()">שלח הכל</button>
 							</div>
 						</div>
 					</div>

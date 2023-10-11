@@ -2157,6 +2157,11 @@ tr:nth-child(even) {
 		letter-spacing: 0;
 		background-color: var(--main-color);
 		cursor: pointer;
+
+		&_green{
+			background-color: var(--valid-color);
+			box-shadow: 1px 4px 14px var(--valid-color-rgba);
+		}
 	}
 }
 
