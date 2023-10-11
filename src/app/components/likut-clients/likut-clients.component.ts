@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, defaultIfEmpty, interval, Observable, reduce, startWith, Subject, takeUntil, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, defaultIfEmpty, interval, map, Observable, reduce, startWith, Subject, takeUntil, throwError } from 'rxjs';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
@@ -138,7 +138,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	isOnlyForPassword = location.pathname.includes('password');
 
-	savedOrders: Record<string, StoredDistributionTask> = {};
+	savedOrders$ = new BehaviorSubject<Record<string, StoredDistributionTask>>({});
+	isAnySavedOrder$ = this.savedOrders$.pipe(map(record => Boolean(Object.values(record).length)));
+	sendTheFollowingOrders$ = new BehaviorSubject<StoredDistributionTask[]>([]);
 
 	extra5State$: Subject<{ client: string; array: TruckDistributionExtra5Array[] }> = new BehaviorSubject({ array: [], client: '' });
 
@@ -146,6 +148,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	async ngOnInit() {
 		this.resolvePageMode();
+
+		this.resetParameters();
 
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {
@@ -192,9 +196,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		if (this.isTruckDistribution) {
 			this._truckLoading.refreshAllAdminTypes();
 			this._truckLoading.switchTaskAndTeudaNames('truck-distribution');
-			updateTasks.pipe(takeUntil(this.destroy$)).subscribe(async () => {
-				await this.updateTruckDistributionTasks();
-			});
+			// updateTasks.pipe(takeUntil(this.destroy$)).subscribe(async () => {
+			// 	await this.updateTruckDistributionTasks();
+			// });
 		}
 
 		if (localStorage.getItem('ManualUpdate') !== null) {
@@ -253,6 +257,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 			const updateNearFinish = this._text.store.updateNearFinish;
 			const connectionError = this._text.store.taskConnectionError;
+
+			let allTruckDistributionDocNumsSet: Set<string>;
 
 			try {
 				this.clearSavedOrders();
@@ -324,6 +330,50 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 						});
 				});
 
+				if (this.isTruckDistribution) {
+					this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
+
+					await new Promise<void>((resolve, reject) => {
+						const options = { onlyAssigned: this._ss.AgentIdConnected };
+						this._truckDistribution
+							.getAllTruckDistributionTasksForMain('clientsTask', options)
+							.pipe(takeUntil(this.destroy$))
+							.subscribe({
+								next: res => {
+									if (typeof res === 'string') return resolve();
+
+									allTruckDistributionDocNumsSet = new Set(res.recordset.map(task => task.DocNum));
+									localStorage.setItem('TruckDistributionTasksMain', compress(JSON.stringify(res.recordset)));
+
+									resolve();
+								},
+								error: () => {
+									alert(this._text.store.taskConnectionError);
+									this._router.navigate(['home'], { replaceUrl: true });
+								},
+							});
+					});
+					await new Promise<void>((resolve, reject) => {
+						if (!allTruckDistributionDocNumsSet.size) return resolve();
+						this._truckDistribution
+							.getOneOrMoreSubTruckDistributionTask({ docnums: [...allTruckDistributionDocNumsSet] })
+							.pipe(takeUntil(this.destroy$))
+							.subscribe({
+								next: res => {
+									if (typeof res === 'string') return resolve();
+
+									localStorage.setItem('TruckDistributionTasksSub', compress(JSON.stringify(res.recordset)));
+
+									resolve();
+								},
+								error: () => {
+									alert(this._text.store.taskConnectionError);
+									this._router.navigate(['home'], { replaceUrl: true });
+								},
+							});
+					});
+				}
+
 				this.status$.next(updateNearFinish);
 				this._loading.changeMessageBackToDefault();
 
@@ -381,6 +431,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this.destroy$.next();
 		this.destroy$.complete();
 		this._loading.changeLoadingStatuses({ isLoading: false });
+	}
+
+	resetParameters() {
+		this._truckDistribution.canLeaveCurrentPage = true;
 	}
 
 	MoveToDailyReport() {
@@ -713,10 +767,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	async getOneTruckTaskFromDistributionSub(docnums: string[]) {
+	async getOneOrMoreTruckTaskFromDistributionSub(docnums: string[]) {
 		return await new Promise<TruckDistributionSubSQL[]>((resolve, reject) => {
 			this._truckDistribution
-				.getOneSubTruckDistributionTask({ docnums })
+				.getOneOrMoreSubTruckDistributionTask({ docnums })
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: res => {
@@ -1129,7 +1183,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	async handleTruckDistributionClicked(task: TruckDistributionTaskDisplayExtended) {
-		if (task.status === '1') return;
+		if (task.status === '1' || this.savedOrders$.value[task.clientid + task.status + task.address + (task.groupB || '')]) return;
 
 		try {
 			const truckReponse = await this.checkIfTruckTaskCompleted(task);
@@ -1141,7 +1195,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 			const docnums = Object.keys(task.teudot);
 
-			const truckSub = await this.getOneTruckTaskFromDistributionSub(docnums);
+			const truckSub = await this.getOneOrMoreTruckTaskFromDistributionSub(docnums);
 
 			if (!truckSub.length) {
 				await this.markTruckTaskAsOpenedOrFree(docnums, null);
@@ -1207,13 +1261,25 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				.map(key => JSON.parse(decompress(localStorage[key])));
 
 			if (savedTruckDistribution.length) {
-				this.savedOrders = savedTruckDistribution.reduce((p, c: StoredDistributionTask) => {
-					p[c.main.clientid + c.main.status + c.main.address + (c.main.groupB || '')] = c;
-					return p;
-				}, {});
+				this.savedOrders$.next(
+					savedTruckDistribution.reduce((p, c: StoredDistributionTask) => {
+						p[c.main.clientid + c.main.status + c.main.address + (c.main.groupB || '')] = c;
+						return p;
+					}, {}),
+				);
 
-				console.log(this.savedOrders, this.allTruckDistributionTeudotDisplay$.value);
+				console.log(this.savedOrders$.value, this.allTruckDistributionTeudotDisplay$.value);
 			}
+		}
+	}
+
+	openSavedOrdersPopup() {
+		this.sendTheFollowingOrders$.next(Object.values(this.savedOrders$.value));
+	}
+
+	async startSendingSavedOrders(){
+		for (const task of this.sendTheFollowingOrders$.value) {
+			
 		}
 	}
 

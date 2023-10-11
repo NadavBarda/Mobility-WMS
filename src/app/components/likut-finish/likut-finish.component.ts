@@ -14,7 +14,7 @@ import { TextService } from 'src/app/services/text.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingFinishBody } from 'src/app/Interfaces/truck-loading';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { TruckDistributionFinishBody, TruckDistributionTaskDisplayExtended } from 'src/app/Interfaces/truck-distribution';
+import { TruckDistributionFinishBody, TruckDistributionSubSQL, TruckDistributionTaskDisplayExtended } from 'src/app/Interfaces/truck-distribution';
 import { compress, decompress } from 'lz-string';
 import { LoadingService } from 'src/app/services/loading.service';
 import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
@@ -24,7 +24,7 @@ import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { ProductDisplay } from '../likut-task/likut-task.component';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
-type TruckDistributionOpened = { sub: ProductDisplay[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string } };
+type TruckDistributionOpened = { sub: TruckDistributionSubSQL[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string } };
 
 @Component({
 	selector: 'app-likut-finish',
@@ -200,6 +200,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		this.shouldShowPDFPopup$.next(false);
 
+		this._truckDistribution.canLeaveCurrentPage = true;
+
 		// if (this.blobUrl) {
 		// 	URL.revokeObjectURL(this.blobUrl as string);
 		// }
@@ -252,6 +254,11 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			this.totalLinesProducts = sub.length;
 			this.clientName = task.clientName;
 			this.taskStatus = task.status;
+
+			if (!this.storedTask) {
+				this.storedTask = { sub, main: task as TruckDistributionTaskDisplayExtended };
+			}
+
 			if (!this._truckDistribution.extras$.value.length) {
 				this._truckDistribution.getTruckDistributionExtras().subscribe({
 					next: res => {
@@ -306,6 +313,23 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			this.BackToProducts();
 			return;
 		}
+
+		this.handleSaveButton();
+	}
+
+	handleSaveButton() {
+		if (!this.isTruckDistribution || this.shouldShowPDFPopup$.value) {
+			this.BackToProducts();
+		}
+
+		if (!this.signatureState$.value.signed) {
+			alert('אין אפשרות לשמור משימה בלי חתימה');
+			return;
+		}
+
+		this._truckDistribution.resetTruckDistributionState()
+		this._truckDistribution.canLeaveCurrentPage = true;
+		this._router.navigate(['truck-distribution', 'clients']);
 	}
 
 	decideWhichMethodToUseForSend() {
@@ -574,6 +598,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		this.pipeADestroyer(this.signatureState$).subscribe(state => {
 			if (state.signed) {
 				this.handleTaskStorage('set', state.dataURL);
+				this._truckDistribution.canLeaveCurrentPage = false;
 			}
 		});
 	}

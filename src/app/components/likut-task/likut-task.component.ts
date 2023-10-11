@@ -163,9 +163,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			this.populateCheckboxState('likutNewRoutes');
 		}
 
-		if (this.isTruckDistribution) {
-			this.getOrSetDisplayTask('get');
-		}
+		// if (this.isTruckDistribution) {
+		// 	this.getOrSetDisplayTask('get');
+		// }
 
 		this.populateValidQuantitiesState();
 
@@ -1145,6 +1145,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	getOrSetDisplayTask(mode: 'get'): void;
 	getOrSetDisplayTask(mode: 'set', newValue: ProductDisplay[]): void;
 	getOrSetDisplayTask(mode: 'get' | 'set', newValue = this.productDisplay$.value): void {
+		// if (this.isTruckDistribution) return
 		let key = '',
 			clientid = '',
 			address = '',
@@ -1153,33 +1154,30 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			({ clientid, address, status } = this._truckDistribution.truckDistributionOpened.task);
 			key = `Task-${clientid},${status},${address}`;
 		}
-		if (mode === 'get') {
-			if (!key || !clientid || !address || !status) return;
-			const stored = localStorage.getItem(key);
-			if (stored) {
-				const parsed: { sub: ProductDisplay[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string } } = JSON.parse(decompress(stored));
-
-				if (parsed?.sub?.length && this.pageMode$.value.includes('truck')) {
-					console.log(parsed);
-
-					this.productDisplay$.next(parsed.sub);
-					this.taskID = parsed.main.taskID;
-					if (this.isTruckDistribution) {
-						this._truckDistribution.truckDistributionOpened.sub = parsed.sub.map(task => task.truckTask as TruckDistributionSubOpened);
-						if (parsed.finishOptions?.signature) {
-							this._truckDistribution.truckDistributionOpened.finishOptions = parsed.finishOptions;
-						}
-					}
-				}
-			}
-		}
-
+		// if (mode === 'get') {
+		// 	if (!key || !clientid || !address || !status) return;
+		// 	const stored = localStorage.getItem(key);
+		// 	if (stored) {
+		// 		const parsed: { sub: ProductDisplay[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string } } = JSON.parse(decompress(stored));
+		// 		if (parsed?.sub?.length && this.pageMode$.value.includes('truck')) {
+		// 			console.log(parsed);
+		// 			this.productDisplay$.next(parsed.sub);
+		// 			this.taskID = parsed.main.taskID;
+		// if (this.isTruckDistribution) {
+		// 	this._truckDistribution.truckDistributionOpened.sub = parsed.sub.map(task => task.truckTask as TruckDistributionSubOpened);
+		// 	if (parsed.finishOptions?.signature) {
+		// 		this._truckDistribution.truckDistributionOpened.finishOptions = parsed.finishOptions;
+		// 	}
+		// }
+		// 		}
+		// 	}
+		// }
 		if (mode === 'set' && this.isTruckDistribution) {
-			const sub = newValue;
-			const main = this._truckDistribution.truckDistributionOpened.task;
-			const finishOptions = this._truckDistribution.truckDistributionOpened.finishOptions;
-			const stringified = compress(JSON.stringify({ sub, main, finishOptions }));
-			localStorage.setItem(key, stringified);
+			this._truckDistribution.truckDistributionOpened.sub = newValue.map(task => task.truckTask as TruckDistributionSubOpened);
+			// const main = this._truckDistribution.truckDistributionOpened.task;
+			// const finishOptions = this._truckDistribution.truckDistributionOpened.finishOptions;
+			// const stringified = compress(JSON.stringify({ sub, main, finishOptions }));
+			// localStorage.setItem(key, stringified);
 		}
 	}
 

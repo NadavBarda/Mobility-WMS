@@ -79,6 +79,7 @@ import { DynamicReportComponent } from './components/dynamic-report/dynamic-repo
 import { PlannedVsUnplannedComponent } from './components/planned-vs-unplanned/planned-vs-unplanned.component';
 import { KanbanAssignmentComponent } from './components/kanban-assignment/kanban-assignment.component';
 import { MapDistributionComponent } from './components/map-distribution/map-distribution.component';
+import { CanLeavePageCustomGuard } from './Guards/can-leave-page-custom.guard';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -289,6 +290,7 @@ const routes: Routes = [
 				path: 'finish',
 				component: LikutFinishComponent,
 				canActivate: [EmptyOpenLikutGuard],
+				canDeactivate: [CanLeavePageCustomGuard],
 			},
 			{
 				path: 'manage-assignment',

@@ -6,8 +6,11 @@ import { LikutStatus } from '../Interfaces/likut';
 	name: 'taskText',
 })
 export class LikutTextPipe implements PipeTransform {
-	transform(value: LikutStatus, type: TruckOrLikutModes): string {
+	transform(value: LikutStatus, type: TruckOrLikutModes, isLockedOrderForDistribution?: boolean): string {
 		if (type === 'truck-distribution') {
+			if (isLockedOrderForDistribution) {
+				return 'נעול';
+			}
 			switch (value) {
 				case '0':
 					return 'ממתין לשיוך';
