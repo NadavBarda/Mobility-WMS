@@ -275,16 +275,16 @@
 							<table style="text-align: center; width: 99%; margin: auto">
 								<tr>
 									<th>לקוח</th>
-									<th>סטטוס</th>
+									<th *ngIf="isSendingAnyOrders$ | async">סטטוס</th>
 								</tr>
 								<tr *ngFor="let order of orders">
 									<td>{{ order.main.clientName + (order.main.clientid ? ' - ' + order.main.clientid : '') }}</td>
-									<td></td>
+									<td *ngIf="isSendingAnyOrders$ | async">{{ order.main.isSending ? 'שולח...' : 'מחכה' }}</td>
 								</tr>
 							</table>
 							<div class="product-detail-add__popup-row">
 								<button class="product-detail-add__popup-button" (click)="sendTheFollowingOrders$.next([])">חזור</button>
-								<button class="product-detail-add__popup-button product-detail-add__popup-button_green" (click)="startSendingSavedOrders()">שלח הכל</button>
+								<button class="product-detail-add__popup-button product-detail-add__popup-button_green" (click)="startSendingSavedOrders()">שלח</button>
 							</div>
 						</div>
 					</div>

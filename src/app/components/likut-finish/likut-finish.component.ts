@@ -327,7 +327,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			return;
 		}
 
-		this._truckDistribution.resetTruckDistributionState()
+		this._truckDistribution.resetTruckDistributionState();
 		this._truckDistribution.canLeaveCurrentPage = true;
 		this._router.navigate(['truck-distribution', 'clients']);
 	}
@@ -667,7 +667,23 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		if (mode === 'set' && this.isTruckDistribution) {
 			const { main, sub } = this.storedTask;
 
-			const stringified = compress(JSON.stringify({ sub, main, finishOptions: { signature } }));
+			let Coordinates;
+
+			if (typeof this.location !== 'string') {
+				Coordinates = { Coordinates: JSON.stringify(this.location) };
+			}
+
+			const obj: any = {
+				sub,
+				main,
+				finishOptions: { signature },
+			};
+
+			if (Coordinates) {
+				obj.finishOptions.Coordinates = Coordinates;
+			}
+
+			const stringified = compress(JSON.stringify(obj));
 			localStorage.setItem(key, stringified);
 		}
 	}

@@ -141,6 +141,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	savedOrders$ = new BehaviorSubject<Record<string, StoredDistributionTask>>({});
 	isAnySavedOrder$ = this.savedOrders$.pipe(map(record => Boolean(Object.values(record).length)));
 	sendTheFollowingOrders$ = new BehaviorSubject<StoredDistributionTask[]>([]);
+	isSendingAnyOrders$ = this.sendTheFollowingOrders$.pipe(map(orders => orders.some(order => order.main.isSending)));
 
 	extra5State$: Subject<{ client: string; array: TruckDistributionExtra5Array[] }> = new BehaviorSubject({ array: [], client: '' });
 
@@ -1277,9 +1278,17 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this.sendTheFollowingOrders$.next(Object.values(this.savedOrders$.value));
 	}
 
-	async startSendingSavedOrders(){
+	async startSendingSavedOrders() {
 		for (const task of this.sendTheFollowingOrders$.value) {
-			
+			const index = this.sendTheFollowingOrders$.value.indexOf(task);
+			task.main.isSending = true;
+			const array = this.sendTheFollowingOrders$.value;
+			if (array.length > 1) {
+				this.sendTheFollowingOrders$.next([...array.slice(0, index + 1), task, ...array.slice(index + 1)]);
+				continue;
+			}
+
+			this.sendTheFollowingOrders$.next([task]);
 		}
 	}
 
