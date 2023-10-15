@@ -80,6 +80,7 @@ export type TruckDistributionTaskDisplayExtended = TruckDistributionTaskDisplay 
 	phone: string;
 	storageKey?: string;
 	extra5Array?: TruckDistributionExtra5Array[];
+	isSending?: boolean;
 };
 
 export type TruckDistributionFinishBody = {

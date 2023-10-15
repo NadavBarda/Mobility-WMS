@@ -40,7 +40,7 @@ export class AreQuantitiesDifferentPipe implements PipeTransform {
 
 			if (considerPacks) {
 				if (this.worksInPackQuantity) {
-					return truckTask.PODPackQTY !== truckTask.PODPackQTY;
+					return truckTask.PackQTY !== truckTask.PODPackQTY;
 				}
 			}
 		}

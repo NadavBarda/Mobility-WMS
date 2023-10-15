@@ -48,8 +48,8 @@ interface PDFProgressData {
 		</div>
 		<!-- <pdf-viewer [src]="pdfSRC"></pdf-viewer> -->
 		<pdf-viewer
-			*ngIf="finalPDFsrc$ | async as pdfs"
-			[src]="pdfs"
+			*ngIf="(finalPDFsrc$ | async)?.length; else noPDFBlock"
+			[src]="finalPDFsrc$ | async"
 			[(page)]="page"
 			[rotation]="rotation"
 			[original-size]="originalSize"
@@ -71,6 +71,15 @@ interface PDFProgressData {
 			style="margin-top:80px;height: calc(100vh - 80px);"
 		>
 		</pdf-viewer>
+
+		<ng-container *ngIf="!isLoaded && (finalPDFsrc$ | async)?.length">
+			<h1 class="text-align-center rtl" style="position:fixed;top:35vh;width:100%">טוען...</h1>
+		</ng-container>
+
+		<ng-template #noPDFBlock>
+			<h1 class="text-align-center" style="margin-top:35vh">לא קיים מסמך עבור תעודה זו</h1>
+		</ng-template>
+
 		<!-- </div> -->
 	`,
 	styles: [
@@ -201,7 +210,7 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	constructor(private renderer: Renderer2, private http: HttpClient) {}
 
 	@ViewChild('canvas') private readonly canvas: ElementRef<HTMLCanvasElement>;
-	@Input() pdfSRCInput: string | string[];
+	@Input() pdfSRCInput$: Subject<string>;
 	@Input() openOnSignature: boolean;
 	@Input() alreadyHaveSigned: boolean;
 	@Output() private readonly closeEvent = new EventEmitter();
@@ -237,9 +246,16 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	pdfQuery = '';
 	mobile = false;
 
-	finalPDFsrc$ = new BehaviorSubject<Uint8Array | string>(new Uint8Array());
+	finalPDFsrc$ = new BehaviorSubject<string>('');
+
+	arimoFont = new FontFace('Arimo', 'https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700');
 
 	async ngOnInit() {
+		this.arimoFont
+			.load()
+			.then(() => {})
+			.catch(() => {});
+
 		if (this.alreadyHaveSigned) {
 			this.signatureOK = this.signatureFinalized = true;
 		}
@@ -247,18 +263,15 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 			this.toggleSignaturePopupAndPrepareSignatureCanvas('open');
 		}
 
-		if (!Array.isArray(this.pdfSRCInput)) {
-			this.finalPDFsrc$.next(this.pdfSRCInput);
-			return;
-		}
-
-		// const urls = this.pdfSRCInput;
-		// this.turnURLArrayToOneFile(urls);
+		this.pdfSRCInput$.pipe(takeUntil(this.destroy$)).subscribe(url => {
+			this.finalPDFsrc$.next(url);
+			this.zoom = 1;
+			this.page = 1;
+		});
 	}
 
 	async ngAfterViewInit() {
 		this.setupListener();
-		this.renderPage();
 	}
 
 	ngOnDestroy(): void {
@@ -266,95 +279,11 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 		this.destroy$.complete();
 	}
 
-	renderPage() {
-		/*
-		const loadingTask = getDocument(this.pdfSRC);
-
-		loadingTask.promise.then(pdf => {
-			const numPages = pdf.numPages;
-			const canvas = this.canvas.nativeElement;
-			const padRight = 40;
-			const arimo = new FontFace('Arimo', 'https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700');
-			arimo
-				.load()
-				.then(() => {})
-				.catch(() => {});
-
-			const renderNextPage = (pageNumber: number) => {
-				if (pageNumber > numPages) {
-					setTimeout(() => {
-						this.panZoomAPI.next(this.panZoomAPI.value);
-					}, 0);
-					return;
-				}
-
-				pdf.getPage(pageNumber).then(page => {
-					const viewport = page.getViewport({ scale: 1.5 });
-					const newCanvas = document.createElement('canvas');
-					canvas.parentElement.appendChild(newCanvas);
-					const newCanvasContext = newCanvas.getContext('2d');
-					newCanvas.height = viewport.height;
-					newCanvas.width = Math.max(canvas.width, viewport.width);
-
-					const renderContext = {
-						canvasContext: newCanvasContext,
-						viewport: viewport,
-					};
-
-					page.render(renderContext).promise.then(() => {
-						newCanvasContext.font = '16px Arimo';
-						newCanvasContext.fillStyle = '#000';
-						const text = 'נוספו 5 אריזות בהסכמת הלקוח';
-						const textWidth = newCanvasContext.measureText(text).width;
-						const x = newCanvas.width - textWidth - padRight;
-						const y = viewport.height - 10;
-						newCanvasContext.fillText(text, x, y);
-
-						renderNextPage(pageNumber + 1);
-					});
-				});
-			};
-
-			renderNextPage(1);
-		});
-	 */
-	}
-
 	closePopup() {
 		this.closeEvent.emit();
 	}
 
-	turnURLArrayToOneFile(urls: string[]) {
-		this.mergePdfs(urls)
-			.pipe(takeUntil(this.destroy$))
-			.subscribe(uint => {
-				this.finalPDFsrc$.next(new Uint8Array(uint));
-			});
-	}
-
-	fetchPdf(url: string): Observable<Uint8Array | null> {
-		return this.http.get(url, { responseType: 'arraybuffer' }).pipe(
-			map(response => new Uint8Array(response)),
-			catchError(err => of(null)),
-		);
-	}
-
-	mergePdfs(pdfUrls: string[]): Observable<Uint8Array> {
-		const observables = pdfUrls.map(url => this.fetchPdf(url));
-		return forkJoin(observables).pipe(
-			map(pdfDataArray => {
-				// Combine the Uint8Arrays into a single one
-				const combinedPdfData = new Uint8Array(pdfDataArray.reduce((acc, pdfData) => [...acc, pdfData ? [...pdfData] : []], []));
-				return combinedPdfData;
-			}),
-		);
-	}
-
-	setupListener() {
-		// this.panZoomAPI.pipe(takeUntil(this.destroy$)).subscribe(changes => {
-		// 	changes.detectContentDimensions();
-		// });
-	}
+	setupListener() {}
 
 	dontPropogate(event: Event) {
 		event.stopPropagation();
@@ -407,7 +336,7 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	}
 
 	incrementZoom(amount: number) {
-		this.zoom += amount;
+		this.zoom = Math.max(this.zoom + amount, 1);
 	}
 
 	rotate(angle: number) {
@@ -418,39 +347,7 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	 * Get pdf information after it's loaded
 	 * @param pdf pdf document proxy
 	 */
-	async afterLoadComplete(pdf: PDFDocumentProxy) {
-		// this.pdf = pdf;
-
-		// this.loadOutline();
-
-		if (typeof this.pdfSRCInput !== 'string') return;
-
-		const existingPdfBytes = await fetch(this.pdfSRCInput).then(res => res.arrayBuffer());
-		const pdfDoc = await PDFDocument.load(existingPdfBytes);
-
-		const page = pdfDoc.getPage(0); // Assuming you want to add text to the first page
-
-		const fontSize = 30;
-		const font = await pdfDoc.embedFont('Helvetica'); // Use a standard font
-		const text = 'Your text here';
-		const textWidth = font.widthOfTextAtSize(text, fontSize);
-
-		const x = 100; // X coordinate of text
-		const y = 100; // Y coordinate of text
-
-		page.drawText(text, {
-			x,
-			y,
-			size: fontSize,
-			color: rgb(1, 0, 0), // Black color
-		});
-
-		const modifiedPdfBytes = await pdfDoc.save();
-		const modifiedPdfDataUri = URL.createObjectURL(new Blob([modifiedPdfBytes]));
-
-		//@ts-ignore
-		pdf.src = modifiedPdfDataUri;
-	}
+	async afterLoadComplete(pdf: PDFDocumentProxy) {}
 
 	/**
 	 * Get outline
@@ -469,6 +366,8 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	onError(error: any) {
 		this.error = error; // set error
 
+		this.finalPDFsrc$.next('');
+
 		if (error.name === 'PasswordException') {
 			const password = prompt('This document is password protected. Enter the password:');
 
@@ -486,7 +385,7 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	 * @param progressData pdf progress data
 	 */
 	onProgress(progressData: PDFProgressData) {
-		console.log(progressData);
+		// console.log(progressData);
 		// this.progressData = progressData;
 
 		this.isLoaded = progressData.loaded >= progressData.total;
@@ -520,7 +419,11 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	 * @param e custom event
 	 */
 	pageRendered(e: CustomEvent) {
-		console.log('(page-rendered)', e);
+		this.handleAddCustomTextToPage();
+
+		/*
+		style="left: 26.6198px; top: 38.2504px; font-size: 15.8924px; font-family: sans-serif; transform: scaleX(0.999921);">foie-gras</span>
+		*/
 	}
 
 	/**
@@ -558,5 +461,37 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	@HostListener('window:resize', ['$event'])
 	onResize(event: Event) {
 		this.mobile = (event.target as Window).innerWidth <= 768;
+	}
+
+	handleAddCustomTextToPage() {
+		const id = 'added-text';
+
+		const previousSpan = document.getElementById(id);
+
+		if (previousSpan) {
+			previousSpan.remove();
+		}
+
+		setTimeout(() => {
+			const layer = document.querySelector('.canvasWrapper');
+
+			if (!layer) return;
+
+			const span = document.createElement('span');
+
+			span.innerHTML = 'נוספו 5 יחידות';
+			span.setAttribute('role', 'presentation');
+			span.dir = 'rtl';
+			span.style.left = parseInt((layer as HTMLCanvasElement).style.width) / 2 + 'px';
+			span.style.top = parseInt((layer as HTMLCanvasElement).style.height) / 1.3 + 'px';
+			span.style.transform = `translateX(-50%)`;
+			span.style.fontWeight = '700';
+			span.style.color = 'black';
+			span.style.position = 'absolute';
+			span.style.scale = '' + this.zoom;
+			span.id = id;
+
+			layer.appendChild(span);
+		}, 0);
 	}
 }
