@@ -85,7 +85,7 @@
 
 	<div class="pdf-wrapper">
 		<!-- <canvas style="border: 1px black solid; background-color: #fff" *ngIf="shouldShow" id="signature"></canvas> -->
-		<app-canvas-popup [pdfSRCInput]="pdfSRC" *ngIf="shouldShowPDFPopup$ | async" (closeEvent)="togglePDFPopup()"></app-canvas-popup>
+		<!-- <app-canvas-popup [pdfSRCInput$]="pdfSRC" *ngIf="shouldShowPDFPopup$ | async" (closeEvent)="togglePDFPopup()"></app-canvas-popup> -->
 	</div>
 	<button class="primary-button" *ngIf="shouldShowPDFPopup$ | async" (click)="downloadPDF()">Download PDF</button>
 </div>

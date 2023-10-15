@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef } fr
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormArray, FormBuilder, FormControl, Validators } from '@angular/forms';
-import { BehaviorSubject, Observable, Subject, Subscription, takeUntil } from 'rxjs';
+import { BehaviorSubject, map, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { MatDialog } from '@angular/material/dialog';
 import { Time, UtilService } from 'src/app/services/util.service';
@@ -117,7 +117,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	useImage = false;
 	usePDF = false;
-	pdfSRC: string | string[] = '';
+	pdfSRC$ = new BehaviorSubject('');
+	currentPage$ = new BehaviorSubject(1);
+	PDFArray$ = new BehaviorSubject<string[]>([]);
+	moreThanOnePage$ = this.PDFArray$.pipe(map(array => array.length > 1));
 
 	shouldShowPDFPopup$ = new BehaviorSubject(false);
 	openOnSignature$ = new BehaviorSubject(false);
@@ -137,11 +140,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			const PDFs = teudot.filter(teuda => teuda.OrgPDF).map(teuda => `${this._ss.CustomerInformation.CustServer}/docout/${teuda.OrgPDF}`);
 
 			if (PDFs.length) {
-				this.pdfSRC = PDFs;
-			}
-
-			if (PDFs.length === 1) {
-				this.pdfSRC = PDFs[0];
+				this.PDFArray$.next(PDFs);
+				this.pdfSRC$.next(PDFs[0]);
 			}
 
 			// const pdfWorkerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.js`;
@@ -584,6 +584,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	}
 
 	initiateSubscriptions() {
+		this.pipeADestroyer(this.currentPage$).subscribe(number => {
+			this.pdfSRC$.next(this.PDFArray$.value[number - 1] || '');
+			console.log(this.pdfSRC$.value);
+		});
 		this.pipeADestroyer(this.openOnSignature$).subscribe(bool => {
 			this.shouldShowPDFPopup$.next(bool);
 		});
@@ -690,6 +694,15 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	updateSignatureState(options: typeof this.signatureState$.value) {
 		this.signatureState$.next(options);
+	}
+
+	changePage(action: 'next' | 'previous') {
+		if (action === 'next') {
+			this.currentPage$.next(Math.min(this.currentPage$.value + 1, this.PDFArray$.value.length));
+		}
+		if (action === 'previous') {
+			this.currentPage$.next(Math.max(this.currentPage$.value - 1, 1));
+		}
 	}
 
 	backToLikutClients() {
