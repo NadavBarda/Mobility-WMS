@@ -25,7 +25,7 @@ export class AdminComponent extends BaseComponent implements OnInit {
 	public online;
 	public ShowCompanys;
 
-	logo = MOBILITY_LOGO
+	logo = MOBILITY_LOGO;
 
 	windowWidth = innerWidth;
 
@@ -188,10 +188,6 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 	navigateAdminGoals(to: 'agents' | 'clients') {
 		this.router.navigate(['admin-goals'], { queryParams: { type: to } });
-	}
-
-	public MoveToAdminActiv() {
-		this.router.navigate(['admin-activ']);
 	}
 
 	waitingToMoveTo = '';

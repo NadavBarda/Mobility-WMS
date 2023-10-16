@@ -105,7 +105,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	});
 	storedTask: TruckDistributionOpened;
 
-	LoadID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
+	generatedTaskID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
 	imageArray = new Array(this._truckLoading.howManyPicturesCanAttach).fill(1).map((_, i) => i + 1);
 
 	isMismatchedQuantityPopupOpen$ = new BehaviorSubject(false);
@@ -438,7 +438,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		const images: Record<Images, string> = Object.entries(this.images).reduce((p, c) => {
 			const num = c[0][c[0].length - 1];
-			p[c[0] as Images] = `${this.LoadID}-${num}.jpg`;
+			p[c[0] as Images] = `${this.generatedTaskID}-${num}.jpg`;
 			return p;
 		}, {} as Record<Images, string>);
 
@@ -451,7 +451,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			SignatureString: this.signaturePad.toDataURL(),
 			LoadDate: translateDateForSQLServer().toISOString(),
 			LoadingStatus: String(Number(this.taskStatus) + 1) as LikutStatus,
-			LoadID: this.LoadID,
+			LoadID: this.generatedTaskID,
 			...images,
 		}));
 
@@ -507,7 +507,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		const images: Record<Images, string> = Object.entries(this.images).reduce((p, c) => {
 			const num = c[0][c[0].length - 1];
-			p[c[0] as Images] = `${this.LoadID}-${num}.jpg`;
+			p[c[0] as Images] = `${this.generatedTaskID}-${num}.jpg`;
 			return p;
 		}, {} as Record<Images, string>);
 
@@ -519,7 +519,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			SignatureString: this.signatureState$.value.dataURL,
 			PODDate: translateDateForSQLServer().toISOString(),
 			PODStatus: String(Number(this.taskStatus) + 1) as LikutStatus,
-			PODID: this.LoadID,
+			PODID: this.generatedTaskID,
 			...extras,
 			...Coordinates,
 			...images,
@@ -553,7 +553,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			input.classList.add('error');
 			return;
 		}
-		const file = new File([selectedFile], `${this.LoadID}-${number}.jpg`, { type: selectedFile.type });
+		const file = new File([selectedFile], `${this.generatedTaskID}-${number}.jpg`, { type: selectedFile.type });
 		const bool = await this.resolveFileUploadHandler(file);
 		if (bool) {
 			this.images['ImageName' + number] = file;
@@ -658,7 +658,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 					if (this.isTruckDistribution) {
 						this.storedTask = parsed;
-						this.LoadID = parsed.main.taskID;
+						this.generatedTaskID = parsed.main.taskID;
 						const signature = parsed.finishOptions?.signature;
 						if (signature) {
 							this.updateSignatureState({ dataURL: signature, signed: true });
@@ -671,7 +671,11 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		if (mode === 'set' && this.isTruckDistribution) {
 			const { main, sub } = this.storedTask;
 
-			let Coordinates;
+			main.taskID = this.generatedTaskID;
+
+			const { remarks } = this.form.value;
+
+			let Coordinates = {};
 
 			if (typeof this.location !== 'string') {
 				Coordinates = { Coordinates: JSON.stringify(this.location) };
@@ -680,12 +684,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			const obj: any = {
 				sub,
 				main,
-				finishOptions: { signature },
+				finishOptions: { signature, remarks, ...Coordinates },
 			};
 
-			if (Coordinates) {
-				obj.finishOptions.Coordinates = Coordinates;
-			}
+
 
 			const stringified = compress(JSON.stringify(obj));
 			localStorage.setItem(key, stringified);
