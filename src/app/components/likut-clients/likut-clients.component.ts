@@ -9,7 +9,7 @@ import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { LoadingService } from 'src/app/services/loading.service';
-import { LikutMainSQL, LikutDisplayMain, LikutSubSQL, LikutPath } from 'src/app/Interfaces/likut';
+import { LikutMainSQL, LikutDisplayMain, LikutSubSQL, LikutPath, LikutStatus } from 'src/app/Interfaces/likut';
 import { LikutService } from 'src/app/services/likut.service';
 import { environment } from 'src/environments/environment';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
@@ -23,10 +23,12 @@ import {
 	TruckDistributionPath,
 	TruckDistributionSubSQL,
 	TruckDistributionExtra5Array,
+	TruckDistributionFinishBody,
 } from 'src/app/Interfaces/truck-distribution';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { generateTaskIdentifier, getTaskIdentifier, TEUDA_GROUP_B } from './methods';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
+import { translateDateForSQLServer } from 'src/app/Utility/functions';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath;
@@ -141,7 +143,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	savedOrders$ = new BehaviorSubject<Record<string, StoredDistributionTask>>({});
 	isAnySavedOrder$ = this.savedOrders$.pipe(map(record => Boolean(Object.values(record).length)));
 	sendTheFollowingOrders$ = new BehaviorSubject<StoredDistributionTask[]>([]);
-	isSendingAnyOrders$ = this.sendTheFollowingOrders$.pipe(map(orders => orders.some(order => order.main.isSending)));
+	isSendingAnyOrders$ = this.sendTheFollowingOrders$.pipe(map(orders => orders.some(order => order.main.isSending || order.main.sendingSuccess != null)));
 
 	extra5State$: Subject<{ client: string; array: TruckDistributionExtra5Array[] }> = new BehaviorSubject({ array: [], client: '' });
 
@@ -1247,8 +1249,12 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	clearSavedOrders() {
-		const keys = Object.keys(localStorage).filter(key => key.slice(0, 4) === 'Task');
+	clearSavedOrders(options?: { single: string }) {
+		let keys = Object.keys(localStorage).filter(key => key.slice(0, 4) === 'Task');
+
+		if (options?.single) {
+			keys = [options.single];
+		}
 
 		for (const key of keys) {
 			localStorage.removeItem(key);
@@ -1279,17 +1285,93 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	async startSendingSavedOrders() {
-		for (const task of this.sendTheFollowingOrders$.value) {
-			const index = this.sendTheFollowingOrders$.value.indexOf(task);
-			task.main.isSending = true;
-			const array = this.sendTheFollowingOrders$.value;
-			if (array.length > 1) {
-				this.sendTheFollowingOrders$.next([...array.slice(0, index + 1), task, ...array.slice(index + 1)]);
-				continue;
-			}
+		const array = this.sendTheFollowingOrders$.value;
 
-			this.sendTheFollowingOrders$.next([task]);
+		for (const task of array) {
+			if (task.main.sendingSuccess) continue;
+			task.main.isSending = true;
+			this.sendTheFollowingOrders$.next(array);
+			// const index = this.sendTheFollowingOrders$.value.indexOf(task);
+
+			try {
+				await this.sendTruckDistributionTask(task);
+				task.main.sendingSuccess = true;
+				this.clearSavedOrders({ single: task.main.storageKey });
+			} catch (err) {
+				task.main.sendingSuccess = false;
+			}
+			task.main.isSending = false;
+			this.sendTheFollowingOrders$.next(array);
+			this.buildAndMarkOpenTasks();
+
+			// if (array.length > 1) {
+			// 	this.sendTheFollowingOrders$.next([...array.slice(0, index + 1), task, ...array.slice(index + 1)]);
+			// 	continue;
+			// }
+
+			// this.sendTheFollowingOrders$.next([task]);
 		}
+
+		await this.updateTruckDistributionTasks();
+	}
+
+	async sendTruckDistributionTask(savedTask: StoredDistributionTask) {
+		let body: TruckDistributionFinishBody[];
+		const { sub, main } = savedTask;
+		// TODO write proper types
+		const teudotArray = Object.values(sub as unknown as TruckDistributionSubSQL[]);
+
+		// const teudotArray = Object.values(this._truckDistribution.truckDistributionOpened.sub);
+
+		body = teudotArray.map(task => ({
+			table: 'sub',
+			DocNum: task.DocNum,
+			ProductID: task.ProductID,
+			PODStatus: String(Number(task.PODStatus || 0) + 1) as LikutStatus,
+			PODQuantity: task.PODQuantity,
+			PODPackQTY: task.PODPackQTY,
+		}));
+
+		const images = [1, 2, 3, 4]
+			.map(n => 'ImageName' + n)
+			.reduce((p, c) => {
+				p[c] = '';
+				return p;
+			}, {} as Record<Images, string>);
+
+		let Coordinates = {};
+
+		if (savedTask.finishOptions?.Coordinates) {
+			Coordinates = { Coordinates: savedTask.finishOptions.Coordinates };
+		}
+
+		const taskBody: TruckDistributionFinishBody[] = Object.values(main.teudot).map(task => ({
+			table: 'main',
+			DocNum: task.DocNum,
+			DocID: task.DocID,
+			Comment: savedTask.finishOptions?.remarks || '',
+			SignatureString: savedTask.finishOptions?.signature || '',
+			PODDate: translateDateForSQLServer().toISOString(),
+			PODStatus: String(Number(savedTask.main.status || 0) + 1) as LikutStatus,
+			PODID: savedTask.main.taskID,
+			// ...extras,
+			...Coordinates,
+			...images,
+		}));
+
+		return await new Promise<void>((resolve, reject) => {
+			this._truckDistribution.finishTruckDistributionTask(body.concat(taskBody)).subscribe({
+				next: res => {
+					if (typeof res === 'string') {
+						return reject();
+					}
+					return resolve();
+				},
+				error: () => {
+					return reject();
+				},
+			});
+		});
 	}
 
 	ClearClientSearch() {
@@ -1338,3 +1420,5 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		e.stopPropagation();
 	}
 }
+
+type Images = 'ImageName1' | 'ImageName2' | 'ImageName3' | 'ImageName4';

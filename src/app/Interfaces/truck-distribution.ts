@@ -81,6 +81,7 @@ export type TruckDistributionTaskDisplayExtended = TruckDistributionTaskDisplay 
 	storageKey?: string;
 	extra5Array?: TruckDistributionExtra5Array[];
 	isSending?: boolean;
+	sendingSuccess?: boolean;
 };
 
 export type TruckDistributionFinishBody = {
@@ -145,7 +146,7 @@ export type TruckDistributionExtrasResponse = {
 	MustFill: 0 | 1;
 };
 
-export type StoredDistributionTask = { sub: ProductDisplay[]; main: TruckDistributionTaskDisplayExtended };
+export type StoredDistributionTask = { sub: ProductDisplay[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string; remarks: string; Coordinates?: string } };
 
 export type TruckDistributionTaskDisplayWithAssignment = TruckDistributionTaskDisplay & {
 	AssignTo: string | null;

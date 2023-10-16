@@ -142,6 +142,7 @@ import { MapDistributionComponent } from './components/map-distribution/map-dist
 import { MapDistributionPopupComponent } from './components/map-distribution/map-distribution-popup/map-distribution-popup.component';
 import { CanvasPopupComponent } from './components/canvas-popup/canvas-popup.component';
 import { PdfViewerModule } from 'ng2-pdf-viewer';
+import { TaskSendingStatusPipe } from './Pipes/task-sending-status.pipe';
 
 @NgModule({
 	declarations: [
@@ -267,6 +268,7 @@ import { PdfViewerModule } from 'ng2-pdf-viewer';
 		MobilitydashbordTableHeaderComponent,
 		MapDistributionComponent,
 		MapDistributionPopupComponent,
+  TaskSendingStatusPipe,
 	],
 	imports: [
 		BrowserModule,

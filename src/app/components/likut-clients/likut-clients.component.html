@@ -57,14 +57,15 @@
 							<div class="filter-sort__row-img image"></div>
 						</div>
 
-						<!-- <div class="filter-sort__row" *ngIf="isTruckDistribution && isAnySavedOrder$ | async">
+						<div class="filter-sort__row" *ngIf="isTruckDistribution && isAnySavedOrder$ | async">
 							<div class="filter-sort__row-name" (click)="openSavedOrdersPopup()">שלח הכל</div>
-						</div> -->
+						</div>
 
 						<div class="filter-sort__row filter-sort__row_double">
 							<div class="filter-sort__row-block">
-								<span class="filter-sort__row-name"
-									>{{ _text.store.mainTasks }} <span>{{ (totalTasksCompleted$ | async) || 0 }}</span> / <span>{{ (totalTasks$ | async) || 0 }}</span></span
+								<span class="filter-sort__row-name">
+									{{ _text.store.mainTasks }}
+									<span>{{ (totalTasksCompleted$ | async) || 0 }}</span> / <span>{{ (totalTasks$ | async) || 0 }}</span></span
 								>
 							</div>
 						</div>
@@ -263,7 +264,7 @@
 		</ng-container>
 
 		<ng-container *ngIf="sendTheFollowingOrders$ | async as orders">
-			<div class="popup" *ngIf="orders.length" style="z-index: 999">
+			<div class="popup" *ngIf="orders.length">
 				<div class="overlay"></div>
 				<div class="product-detail-add__popup popup__content">
 					<div class="product-detail__wrapper">
@@ -279,7 +280,7 @@
 								</tr>
 								<tr *ngFor="let order of orders">
 									<td>{{ order.main.clientName + (order.main.clientid ? ' - ' + order.main.clientid : '') }}</td>
-									<td *ngIf="isSendingAnyOrders$ | async">{{ order.main.isSending ? 'שולח...' : 'מחכה' }}</td>
+									<td *ngIf="isSendingAnyOrders$ | async">{{ order | taskSendingStatus }}</td>
 								</tr>
 							</table>
 							<div class="product-detail-add__popup-row">
