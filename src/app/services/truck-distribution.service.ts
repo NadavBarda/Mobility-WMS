@@ -1,5 +1,6 @@
 import { HttpParams } from '@angular/common/http';
 import { EventEmitter, Injectable } from '@angular/core';
+import { decompress } from 'lz-string';
 import { BehaviorSubject, from, map, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import tasksMock from '../../assets/tasksMock.json';
@@ -15,6 +16,8 @@ import {
 	TruckDistributionAssignmentUpdateLineNum,
 	TruckDistributionAssignmentUpdateDate,
 	TruckDistributionTaskDisplayWithAssignment,
+	TruckDistributionSavedTask,
+	TruckDistributionStorageKeys,
 } from '../Interfaces/truck-distribution';
 import { AdminTypes } from '../Interfaces/users';
 import { ResponseFromExpress, StoreService } from './store.service';
@@ -85,7 +88,11 @@ export class TruckDistributionService {
 	taskAssigmentPopupDateChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newDate: string }>();
 	taskAssigmentPopupAgentChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newAgent: string }>();
 
+	savedTasks$ = new BehaviorSubject<TruckDistributionSavedTask[]>([]);
+
 	init() {
+		this.getTasksFromStorage();
+
 		if (!this._ss.CustomerInformation) return;
 
 		if (this._ss.CustomerInformation?.LoadingAndDistribution_TaskAssignmentDisplay === '1') {
@@ -288,5 +295,28 @@ export class TruckDistributionService {
 			console.log(error);
 			return false;
 		}
+	}
+
+	getTasksFromStorage() {
+		const mainTaskKey: TruckDistributionStorageKeys = 'TruckDistributionTasksMain';
+		const subTaskKey: TruckDistributionStorageKeys = 'TruckDistributionTasksSub';
+		const mainTasks = localStorage.getItem(mainTaskKey);
+		const subTasks = localStorage.getItem(subTaskKey);
+
+		if (mainTasks && subTasks) {
+			this.updateTasks({ main: JSON.parse(decompress(mainTasks)), sub: JSON.parse(decompress(subTasks)) });
+		}
+	}
+
+	updateTasks(tasksSplit: { main: TruckDistributionMainSQL[]; sub: TruckDistributionSubSQL[] }) {
+		const subs = tasksSplit.sub.reduce((prev, curr) => {
+			prev[curr.DocNum] ||= [];
+			prev[curr.DocNum].push(curr);
+			return prev;
+		}, {});
+
+		const tasks: TruckDistributionSavedTask[] = tasksSplit.main.map(main => ({ main, sub: subs[main.DocNum] }));
+
+		this.savedTasks$.next(tasks);
 	}
 }

@@ -283,9 +283,15 @@
 									<td *ngIf="isSendingAnyOrders$ | async">{{ order | taskSendingStatus }}</td>
 								</tr>
 							</table>
+							<div class="row text-align-center" *ngIf="areAllOrdersSent$ | async">
+								<p class="valid-color">כל המשימות נשלחו בהצלחה.</p>
+								<p class="valid-color">ניתן לסגור את החלון</p>
+							</div>
 							<div class="product-detail-add__popup-row">
 								<button class="product-detail-add__popup-button" (click)="sendTheFollowingOrders$.next([])">חזור</button>
-								<button class="product-detail-add__popup-button product-detail-add__popup-button_green" (click)="startSendingSavedOrders()">שלח</button>
+								<button class="product-detail-add__popup-button product-detail-add__popup-button_green" *ngIf="(areAllOrdersSent$ | async) === false" (click)="startSendingSavedOrders()">
+									שלח
+								</button>
 							</div>
 						</div>
 					</div>

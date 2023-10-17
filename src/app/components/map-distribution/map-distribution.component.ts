@@ -8,6 +8,7 @@ import { MarkerInfo } from 'src/app/services/marker.service';
 import { TextService } from 'src/app/services/text.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { Time, UtilService } from 'src/app/services/util.service';
+import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { MapDistributionPopupComponent } from './map-distribution-popup/map-distribution-popup.component';
 
 @Component({
@@ -35,7 +36,7 @@ export class MapDistributionComponent implements OnInit {
 
 	agentsControl = new FormControl(this._truckDistribution.usersForAssignment$.value);
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		// this.getAllInitialTasks();
 
 		this.openDialog();
@@ -44,11 +45,9 @@ export class MapDistributionComponent implements OnInit {
 			this.agentsControl.setValue(users);
 		});
 
-		if (!this._truckDistribution.usersForAssignment$.value.length) {
-			this._truckDistribution.updateDistributionUsersForAssignment();
-		}
-
 		this.setupInteractivity();
+
+		this._truckDistribution.updateDistributionUsersForAssignment();
 
 		this._dialog.afterAllClosed.subscribe(() => {
 			this.coordinates$.next([]);
@@ -59,7 +58,7 @@ export class MapDistributionComponent implements OnInit {
 	getAllInitialTasks() {
 		this._truckDistribution
 			.getAllTruckDistributionTasksForMain('map', {
-				date: new Date(this._mapDistribution.showDateControl.value.getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString().slice(0, 10),
+				date: translateDateForSQLServer(this._mapDistribution.showDateControl.value).toISOString().slice(0, 10),
 			})
 			.pipe(takeUntil(this.destroy$))
 			.subscribe({
