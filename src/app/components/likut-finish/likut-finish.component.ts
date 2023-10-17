@@ -559,6 +559,15 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			this.images['ImageName' + number] = file;
 		} else {
 			input.classList.add('error');
+
+			if (this.isTruckDistribution) {
+				try {
+					await this._indexedDB.storeImage({ taskIdentifier: this._truckDistribution.truckDistributionOpened.task.storageKey, imageFile: file, uploaded: false });
+					input.classList.remove('error');
+				} catch (err) {
+					alert('לא ניתן להעלות או לשמור תמונה');
+				}
+			}
 		}
 
 		input.classList.remove('uploading');
@@ -686,8 +695,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				main,
 				finishOptions: { signature, remarks, ...Coordinates },
 			};
-
-
 
 			const stringified = compress(JSON.stringify(obj));
 			localStorage.setItem(key, stringified);

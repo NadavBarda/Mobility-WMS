@@ -3,6 +3,7 @@ import Dexie, { Table } from 'dexie';
 import { AllProducts } from '../Interfaces/SQL-morning-responses';
 import { Order } from '../Interfaces/order';
 import { Teuda } from '../Interfaces/teuda';
+import { ImageStored } from '../Interfaces/truck-distribution';
 
 // type columnType =
 
@@ -13,7 +14,7 @@ export const columnNamesArray = ['product'] as const;
 // }
 
 type Data<T> = T & {
-	idbID?: number;
+	id?: number;
 };
 
 export interface OrderData<T1, T2> {
@@ -32,7 +33,8 @@ type TTables = typeof TABLES[number];
 export class IndexedDBService extends Dexie {
 	// allProducts: Table<Data<AllProducts>, number>;
 	// orders: Table<OrderData<Order[], Teuda>, number>;
-	tasks: Table<any, number>;
+	// tasks: Table<any, number>;
+	images: Table<Data<ImageStored>, number>;
 
 	constructor() {
 		super('Mobility');
@@ -42,7 +44,8 @@ export class IndexedDBService extends Dexie {
 			// allProducts:
 			// 	'++idbID, IC, qt, discount, company, Stock, Product_Name, ProductId, BP, BD, BS, BM, ItemBarcode, IGC, IDGR, ItemPack, ItemPicName, MinPrice, Price, RE, BB, ItemExtra1, ItemExtra2, ItemExtra3, ItemExtra4, ItemExtra5, PKD, CPP, NetPrice',
 			// orders: '++idbID, allorder,teudaInfo,ClientId,Company,DocType',
-			tasks: '++id,taskIdentifier,uploaded',
+			// tasks: '++id,taskIdentifier,uploaded',
+			images: '++id, taskIdentifier, imageFile, uploaded',
 		});
 
 		// this.allProducts = this.table('allProducts');
@@ -104,4 +107,34 @@ export class IndexedDBService extends Dexie {
 	// async getOrders() {
 	// 	return await this.orders.toArray();
 	// }
+
+	async storeImage(details: { taskIdentifier: string; imageFile: File; uploaded: boolean }) {
+		const { imageFile, taskIdentifier, uploaded } = details;
+
+		const doesExist = await this.getImage(taskIdentifier);
+
+		if (doesExist.length) {
+			return await this.images.update(doesExist[0], { imageFile: [...doesExist[0].imageFile, imageFile] });
+		}
+
+		return await this.images.add({ imageFile: [imageFile], taskIdentifier, uploaded });
+	}
+	async getImage(taskIdentifier: string) {
+		return await this.images.where('taskIdentifier').equals(taskIdentifier).toArray();
+	}
+
+	async deleteImage(taskIdentifier: string) {
+		const task = await this.getImage(taskIdentifier);
+		if (task) {
+			return await this.images.delete(task[0].id);
+		}
+	}
+
+	async deleteAllImages() {
+		if (!this.images) return;
+
+		try {
+			await this.images.toCollection().delete();
+		} catch (error) {}
+	}
 }

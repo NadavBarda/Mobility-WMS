@@ -25,6 +25,7 @@ import { TruckDistributionNavigation } from 'src/app/Interfaces/truck-distributi
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { HebrewCalendar, HDate, Location, Event, CalOptions } from '@hebcal/core';
 import { UserService } from 'src/app/services/user.service';
+import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 @Component({
 	selector: 'app-home',
@@ -46,6 +47,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		protected _receipts: ReceiptsService,
 		public _b2b: B2bService,
 		public _user: UserService,
+		private _IDB: IndexedDBService,
 	) {
 		super();
 	}
@@ -430,8 +432,9 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.Admin = string;
 	}
 
-	deleteAndReload() {
+	async deleteAndReload() {
 		localStorage.clear();
+		await this._IDB.deleteAllImages();
 		location.reload();
 	}
 

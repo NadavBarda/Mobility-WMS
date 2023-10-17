@@ -24,11 +24,13 @@ import {
 	TruckDistributionSubSQL,
 	TruckDistributionExtra5Array,
 	TruckDistributionFinishBody,
+	ImageStored,
 } from 'src/app/Interfaces/truck-distribution';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { generateTaskIdentifier, getTaskIdentifier, TEUDA_GROUP_B } from './methods';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath;
@@ -58,6 +60,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		public _truckDistribution: TruckDistributionService,
 		public _text: TextService,
 		private _util: UtilService,
+		private _indexedDB: IndexedDBService,
 	) {}
 
 	form = this._fb.nonNullable.group({
@@ -268,9 +271,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			const updateNearFinish = this._text.store.updateNearFinish;
 			const connectionError = this._text.store.taskConnectionError;
 
-			let allTruckDistributionDocNumsSet: Set<string>;
-			let pdfSRCArray = [];
-
 			try {
 				this.clearSavedOrders();
 
@@ -344,6 +344,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				if (this.isTruckDistribution) {
 					this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
 
+					let mainTasks: TruckDistributionMainSQL[] = [],
+						subTasks: TruckDistributionSubSQL[] = [],
+						allTruckDistributionDocNumsSet: Set<string>,
+						pdfSRCArray = [];
+
 					await new Promise<void>((resolve, reject) => {
 						const options = { onlyAssigned: this._ss.AgentIdConnected };
 						this._truckDistribution
@@ -352,6 +357,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 							.subscribe({
 								next: res => {
 									if (typeof res === 'string') return resolve();
+
+									mainTasks = res.recordset;
 
 									allTruckDistributionDocNumsSet = new Set(res.recordset.map(task => task.DocNum));
 									pdfSRCArray = res.recordset.map(task => task.OrgPDF);
@@ -374,6 +381,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 								next: res => {
 									if (typeof res === 'string') return resolve();
 
+									subTasks = res.recordset;
+
 									localStorage.setItem('TruckDistributionTasksSub', compress(JSON.stringify(res.recordset)));
 
 									resolve();
@@ -384,14 +393,18 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 								},
 							});
 					});
+
+					this._truckDistribution.updateTasks({ main: mainTasks, sub: subTasks });
 					await new Promise<void>(async (resolve, reject) => {
 						if (!pdfSRCArray.length) return resolve();
 						for (const pdf of pdfSRCArray) {
-							if (!pdf) continue
+							if (!pdf) continue;
 							try {
-								const res = await fetch(pdf);
+								await fetch(`${this._ss.CustomerInformation.CustServer}/docout/${pdf}`);
 							} catch (error) {}
 						}
+
+						resolve();
 					});
 				}
 
@@ -548,8 +561,14 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 						resolve();
 					},
 					error: () => {
-						alert(this._text.store.taskConnectionError);
-						this._router.navigate(['home'], { replaceUrl: true });
+						if (!this._truckDistribution.savedTasks$.value.length) {
+							alert(this._text.store.taskConnectionError);
+							this._router.navigate(['home'], { replaceUrl: true });
+							return;
+						}
+
+						this.allTruckDistributionTeudot = this._truckDistribution.savedTasks$.value.map(savedTasks => savedTasks.main);
+						resolve();
 					},
 				});
 		});
@@ -1207,16 +1226,24 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		if (task.status === '1' || this.savedOrders$.value[task.clientid + task.status + task.address + (task.groupB || '')]) return;
 
 		try {
-			const truckReponse = await this.checkIfTruckTaskCompleted(task);
+			// const truckReponse = await this.checkIfTruckTaskCompleted(task);
 
-			if (truckReponse !== false) {
-				this._alert.customAlert(`${this._text.store.alreadyOpenedByMsg} ${truckReponse}`);
-				return;
-			}
+			// if (truckReponse !== false) {
+			// 	this._alert.customAlert(`${this._text.store.alreadyOpenedByMsg} ${truckReponse}`);
+			// 	return;
+			// }
 
 			const docnums = Object.keys(task.teudot);
+			let truckSub: TruckDistributionSubSQL[] = [];
 
-			const truckSub = await this.getOneOrMoreTruckTaskFromDistributionSub(docnums);
+			try {
+				truckSub = await this.getOneOrMoreTruckTaskFromDistributionSub(docnums);
+			} catch (error) {
+				truckSub = this._truckDistribution.savedTasks$.value
+					.filter(savedTask => task.teudot[savedTask.main.DocNum])
+					.map(task => task.sub)
+					.flat();
+			}
 
 			if (!truckSub.length) {
 				await this.markTruckTaskAsOpenedOrFree(docnums, null);
@@ -1225,7 +1252,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			}
 
 			this._truckDistribution.truckDistributionOpened = { task, sub: truckSub, finishOptions: this._truckDistribution.truckDistributionOpened.finishOptions };
-			await this.markTruckTaskAsOpenedOrFree(docnums);
+
+			try {
+				await this.markTruckTaskAsOpenedOrFree(docnums);
+			} catch (err) {}
 
 			this._router.navigate(['truck-distribution', 'tasks']);
 		} catch (error) {
@@ -1267,7 +1297,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	clearSavedOrders(options?: { single: string }) {
+	async clearSavedOrders(options?: { single: string }) {
 		let keys = Object.keys(localStorage).filter(key => key.slice(0, 4) === 'Task');
 
 		if (options?.single) {
@@ -1276,6 +1306,12 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 		for (const key of keys) {
 			localStorage.removeItem(key);
+
+			if (this.isTruckDistribution) {
+				try {
+					await this._indexedDB.deleteImage(key);
+				} catch (err) {}
+			}
 		}
 	}
 
@@ -1311,11 +1347,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			if (task.main.sendingSuccess) continue;
 			task.main.isSending = true;
 			this.sendTheFollowingOrders$.next(array);
-			// const index = this.sendTheFollowingOrders$.value.indexOf(task);
 
 			try {
 				await this.sendTruckDistributionTask(task);
 				task.main.sendingSuccess = true;
+
 				this.clearSavedOrders({ single: task.main.storageKey });
 			} catch (err) {
 				task.main.sendingSuccess = false;
@@ -1323,13 +1359,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			task.main.isSending = false;
 			this.sendTheFollowingOrders$.next(array);
 			this.buildAndMarkOpenTasks();
-
-			// if (array.length > 1) {
-			// 	this.sendTheFollowingOrders$.next([...array.slice(0, index + 1), task, ...array.slice(index + 1)]);
-			// 	continue;
-			// }
-
-			// this.sendTheFollowingOrders$.next([task]);
 		}
 
 		await this.updateTruckDistributionTasks();
@@ -1352,10 +1381,28 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			PODPackQTY: task.PODPackQTY,
 		}));
 
+		let storedImages: ImageStored[] = [];
+
+		try {
+			storedImages = await this._indexedDB.getImage(main.storageKey);
+		} catch (error) {
+			console.log(error);
+		}
+
+		if (storedImages.length) {
+			for (const image of storedImages[0].imageFile) {
+				try {
+					await this._truckDistribution.handleFileUpload(image);
+				} catch (error) {
+					throw new Error();
+				}
+			}
+		}
+
 		const images = [1, 2, 3, 4]
-			.map(n => 'ImageName' + n)
+			.map(n => ['ImageName' + n, n])
 			.reduce((p, c) => {
-				p[c] = '';
+				p[c[0]] = storedImages[(c[1] as number) - 1] ? storedImages[(c[1] as number) - 1].imageFile[0].name : '';
 				return p;
 			}, {} as Record<Images, string>);
 

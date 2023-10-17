@@ -56,6 +56,8 @@ export type TruckDistributionSubSQL = {
 	collected?: boolean;
 };
 
+export type TruckDistributionSavedTask = { main: TruckDistributionMainSQL; sub: TruckDistributionSubSQL[] };
+
 export type TruckDistributionSubOpened = TruckDistributionSubSQL & {
 	collected: boolean;
 };
@@ -162,4 +164,14 @@ export const TRUCK_DISTRIBUTION_ROUTES = ['clients', 'password', 'tasks', 'finis
 export type TruckDistributionNavigation = {
 	mode: TruckDistributionPath;
 	route: typeof TRUCK_DISTRIBUTION_ROUTES[number];
+};
+
+export const TRUCK_DISTRIBUTION_STORAGE_KEYS = ['TruckDistributionTasksMain', 'TruckDistributionTasksSub'] as const;
+export type TruckDistributionStorageKeys = typeof TRUCK_DISTRIBUTION_STORAGE_KEYS[number];
+
+
+export type ImageStored = {
+	taskIdentifier: string;
+	imageFile: File[];
+	uploaded: boolean;
 };
