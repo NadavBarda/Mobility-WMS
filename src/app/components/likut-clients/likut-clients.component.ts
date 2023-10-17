@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, defaultIfEmpty, interval, map, Observable, reduce, startWith, Subject, takeUntil, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, defaultIfEmpty, interval, map, Observable, reduce, startWith, Subject, takeUntil, throwError } from 'rxjs';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
@@ -144,6 +144,13 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	isAnySavedOrder$ = this.savedOrders$.pipe(map(record => Boolean(Object.values(record).length)));
 	sendTheFollowingOrders$ = new BehaviorSubject<StoredDistributionTask[]>([]);
 	isSendingAnyOrders$ = this.sendTheFollowingOrders$.pipe(map(orders => orders.some(order => order.main.isSending || order.main.sendingSuccess != null)));
+	areAllOrdersSent$ = combineLatest([this.savedOrders$, this.sendTheFollowingOrders$]).pipe(
+		map(([savedOrders, orders]) => {
+			const savedOrdersIsEmpty = Object.keys(savedOrders).length === 0;
+			const allSendingSuccess = orders.every(order => order.main.sendingSuccess === true);
+			return savedOrdersIsEmpty || allSendingSuccess;
+		}),
+	);
 
 	extra5State$: Subject<{ client: string; array: TruckDistributionExtra5Array[] }> = new BehaviorSubject({ array: [], client: '' });
 
@@ -262,6 +269,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			const connectionError = this._text.store.taskConnectionError;
 
 			let allTruckDistributionDocNumsSet: Set<string>;
+			let pdfSRCArray = [];
 
 			try {
 				this.clearSavedOrders();
@@ -346,6 +354,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 									if (typeof res === 'string') return resolve();
 
 									allTruckDistributionDocNumsSet = new Set(res.recordset.map(task => task.DocNum));
+									pdfSRCArray = res.recordset.map(task => task.OrgPDF);
 									localStorage.setItem('TruckDistributionTasksMain', compress(JSON.stringify(res.recordset)));
 
 									resolve();
@@ -374,6 +383,15 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 									this._router.navigate(['home'], { replaceUrl: true });
 								},
 							});
+					});
+					await new Promise<void>(async (resolve, reject) => {
+						if (!pdfSRCArray.length) return resolve();
+						for (const pdf of pdfSRCArray) {
+							if (!pdf) continue
+							try {
+								const res = await fetch(pdf);
+							} catch (error) {}
+						}
 					});
 				}
 
@@ -1266,6 +1284,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			const savedTruckDistribution = Object.keys(localStorage)
 				.filter(key => key.includes('Task-'))
 				.map(key => JSON.parse(decompress(localStorage[key])));
+
+			this.savedOrders$.next({});
 
 			if (savedTruckDistribution.length) {
 				this.savedOrders$.next(

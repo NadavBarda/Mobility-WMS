@@ -4,6 +4,7 @@ import { LikutStatus } from '../Interfaces/likut';
 
 @Pipe({
 	name: 'taskText',
+	pure: false,
 })
 export class LikutTextPipe implements PipeTransform {
 	transform(value: LikutStatus, type: TruckOrLikutModes, isLockedOrderForDistribution?: boolean): string {
