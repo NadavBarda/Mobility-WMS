@@ -26,6 +26,7 @@ import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { HebrewCalendar, HDate, Location, Event, CalOptions } from '@hebcal/core';
 import { UserService } from 'src/app/services/user.service';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-home',
@@ -48,6 +49,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		public _b2b: B2bService,
 		public _user: UserService,
 		private _IDB: IndexedDBService,
+		private _storage: StorageService,
 	) {
 		super();
 	}
@@ -186,7 +188,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		}
 
 		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) {
-			localStorage.clear();
+			this._storage.clearAllSavedData();
 			this._router.navigate(['login']);
 		}
 
@@ -211,7 +213,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		}
 
 		// if (this.CustomerInformation?.CustNum == '19998' || this._ss.CustomerInformation?.CustNum == '19998'){
-		//   localStorage.clear()
+		//   this._storage.clearAllSavedData()
 		//   alert('חברה חסומה')
 		//   location.reload()
 		// }
@@ -433,8 +435,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	async deleteAndReload() {
-		localStorage.clear();
-		await this._IDB.deleteAllImages();
+		this._storage.clearAllSavedData();
 		location.reload();
 	}
 
@@ -570,7 +571,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	// 						this.LoggoutPop = false;
 	// 						this.DisconnectPop = false;
 	// 					} else {
-	// 						localStorage.clear();
+	// 						this._storage.clearAllSavedData();
 	// 						setTimeout(() => {
 	// 							window.location.reload();
 	// 						}, 2500);
@@ -650,7 +651,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 							this.LoggoutPop = false;
 							this.DisconnectPop = false;
 						} else {
-							localStorage.clear();
+							this._storage.clearAllSavedData();
 							setTimeout(() => {
 								window.location.reload();
 							}, 2500);
@@ -906,7 +907,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 					if (clickCount >= CLICK_THRESHOLD) {
 						this.LoggoutPop = true;
 
-						localStorage.clear();
+						this._storage.clearAllSavedData();
 						setTimeout(() => {
 							window.location.reload();
 						}, 1000);

@@ -19,6 +19,7 @@ import { environment } from 'src/environments/environment';
 import { normalizeNumber } from 'src/app/Utility/functions';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -50,6 +51,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		private _text: TextService,
 		public _b2b: B2bService,
 		private _user: UserService,
+		private _storage: StorageService,
 	) {}
 
 	readonly form = this._fb.group({
@@ -208,9 +210,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._receipts.refreshReceiptsParameters();
 
 		this.online = window.navigator.onLine;
-
 		// if (this._ss.CustomerInformation?.CustNum == '19998'){
-		//   localStorage.clear()
+		// this._storage.clearAllSavedData()
 		//   alert('חברה חסומה')
 		//   this.router.navigate(['login'])
 		//   location.reload()
