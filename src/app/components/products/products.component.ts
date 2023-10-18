@@ -278,6 +278,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	// StoreService Locals
 	HideStock: string = this._ss.CustomerInformation.HideStock;
 	SeeBarcode: string = this._ss.CustomerInformation.SeeBarcode;
+	SeeProductId: string = this._ss.CustomerInformation.SeeProductId;
 	CustImageDomain: string = this._ss.CustomerInformation.CustImageDomain;
 	ShowProduct: string = this._ss.CustomerInformation.ShowProduct;
 	BlockYehidotPlusIfBelowStockOne: string = this._ss.CustomerInformation.BlockYehidotPlusIfBelowStockOne;
@@ -5261,11 +5262,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const mainID = product.ProductId;
 
 		const productsRecord: Record<string, Product2> = this.AllProductsSearch.reduce((p, c: Product2) => {
-			p[c.ProductId] = c;
+			if (!c.ProductId) return p;
+
+			p[c.ProductId.toLowerCase()] = c;
 			return p;
 		}, {} as Record<string, Product2>);
 
-		this.concentratedProductsUnderMain$.next(this.concentratedProducts[mainID].map(concentrated => ({ product: productsRecord[concentrated.ProductID], concentrated })));
+		this.concentratedProductsUnderMain$.next(
+			this.concentratedProducts[mainID].map(concentrated => ({ product: productsRecord[concentrated.ProductID ? concentrated.ProductID.toLowerCase() : ''], concentrated })),
+		);
 
 		this.buildConcentratedProductsFilters();
 		this.isConcentratedProductPopupShowing$.next(true);
@@ -6373,6 +6378,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// }, {} as Record<string, AllProducts>);
 
 		this.concentratedProducts = this._ss.allConcentratedProducts.reduce((p, c) => {
+			if (!c.MainProductID) return p;
 			p[c.MainProductID] ||= [];
 			p[c.MainProductID].push(c);
 

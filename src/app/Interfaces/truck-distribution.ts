@@ -166,12 +166,17 @@ export type TruckDistributionNavigation = {
 	route: typeof TRUCK_DISTRIBUTION_ROUTES[number];
 };
 
-export const TRUCK_DISTRIBUTION_STORAGE_KEYS = ['TruckDistributionTasksMain', 'TruckDistributionTasksSub'] as const;
+export const TRUCK_DISTRIBUTION_STORAGE_KEYS = ['PODMain', 'PODSub'] as const;
 export type TruckDistributionStorageKeys = typeof TRUCK_DISTRIBUTION_STORAGE_KEYS[number];
-
 
 export type ImageStored = {
 	taskIdentifier: string;
 	imageFile: File[];
 	uploaded: boolean;
+};
+
+export type TruckDistributionStored = {
+	PODMain: TruckDistributionMainSQL[];
+	PODSub: TruckDistributionSubSQL[];
+	lastUpdated: string;
 };

@@ -12,6 +12,7 @@ import { TruckLoadingMainSQL, TruckLoadingSubOpened, TruckLoadingSubSQL } from '
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { AlertService } from 'src/app/services/alert.service';
+import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
@@ -52,6 +53,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		public _truckLoading: TruckLoadingService,
 		public _truckDistribution: TruckDistributionService,
 		private _util: UtilService,
+		private _idb: IndexedDBService,
 	) {}
 
 	productSearch = new FormControl('', { nonNullable: true });
@@ -126,14 +128,31 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	@ViewChild('collectedPacks') collectedPacksInput: ElementRef<HTMLInputElement>;
 	@ViewChild('price') priceInput: ElementRef<HTMLInputElement>;
 	async ngOnInit() {
-		const products = localStorage.getItem('AllProducts');
+		let products: any = localStorage.getItem('AllProducts') || '';
+
+		products = JSON.parse(decompress(products));
 
 		if (!products || !this.Admin) {
-			localStorage.setItem('Updating', 'true');
+			try {
+				if (!this.isTruckDistribution) {
+					throw '';
+				}
 
-			localStorage.removeItem('refresh');
-			alert(this._text.store.missingStoredData);
-			this._router.navigate(['home'], { replaceUrl: true });
+				products = await this._idb.getAllProductsDB();
+
+				if (!products?.length) {
+					throw '';
+				}
+
+				products = products[0];
+			} catch (error) {
+				localStorage.setItem('Updating', 'true');
+
+				localStorage.removeItem('refresh');
+				alert(this._text.store.missingStoredData);
+				this._router.navigate(['home'], { replaceUrl: true });
+				return;
+			}
 		}
 
 		this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange');
@@ -171,7 +190,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this.handleSettingUpClientName();
 
-		this.allProducts = (JSON.parse(decompress(products)) as AllProducts[]).reduce((p, c) => {
+		this.allProducts = (products as AllProducts[]).reduce((p, c) => {
 			p[c.ProductId] = c;
 			return p;
 		}, {});
@@ -776,7 +795,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	async handleMelaketGoBack(destination: 'back' | 'home' = 'back') {
 		try {
-			await this.handleChangeOpenedBy();
+			try {
+				await this.handleChangeOpenedBy();
+			} catch (error) {
+				if (!this.isTruckDistribution) throw error;
+			}
 			if (this.isTruckLoading) {
 				this._truckLoading.resetTruckLoadingState();
 			}

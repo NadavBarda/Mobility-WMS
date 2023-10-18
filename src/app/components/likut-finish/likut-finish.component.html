@@ -96,6 +96,7 @@
 											*ngFor="let number of imageArray"
 											class="order-step__block-row-input"
 											[ngClass]="{ success: images['ImageName' + number] }"
+											[attr.id]="'ImageName' + number"
 											type="file"
 											accept="image/*"
 											capture="camera"

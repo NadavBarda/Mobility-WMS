@@ -21,4 +21,10 @@ export class StorageService {
 	private clearAllLocalstorage() {
 		localStorage.clear();
 	}
+
+	private async clearAllTruckDistributionFromIndexDB() {
+		try {
+			// await this._IDB.deleteAllImages();
+		} catch (error) {}
+	}
 }

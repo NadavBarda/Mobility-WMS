@@ -20,6 +20,7 @@ import {
 	TruckDistributionStorageKeys,
 } from '../Interfaces/truck-distribution';
 import { AdminTypes } from '../Interfaces/users';
+import { IndexedDBService } from './indexed-db.service';
 import { ResponseFromExpress, StoreService } from './store.service';
 import { TextService } from './text.service';
 import { TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from './truck-loading.service';
@@ -28,7 +29,7 @@ import { TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from './truck-loading.serv
 	providedIn: 'root',
 })
 export class TruckDistributionService {
-	constructor(private _ss: StoreService, private _text: TextService) {
+	constructor(private _ss: StoreService, private _text: TextService, private _idb: IndexedDBService) {
 		this.init();
 	}
 
@@ -297,25 +298,38 @@ export class TruckDistributionService {
 		}
 	}
 
-	getTasksFromStorage() {
-		const mainTaskKey: TruckDistributionStorageKeys = 'TruckDistributionTasksMain';
-		const subTaskKey: TruckDistributionStorageKeys = 'TruckDistributionTasksSub';
-		const mainTasks = localStorage.getItem(mainTaskKey);
-		const subTasks = localStorage.getItem(subTaskKey);
+	async getTasksFromStorage() {
+		let PODMain, PODSub;
+		try {
+			const stored = await this._idb.getTruckDistributionDB();
+			if (stored && 'lastUpdated' in stored) {
+				PODMain = stored.PODMain;
+				PODSub = stored.PODSub;
+			}
+		} catch (error) {
+			console.log(error);
+		}
 
-		if (mainTasks && subTasks) {
-			this.updateTasks({ main: JSON.parse(decompress(mainTasks)), sub: JSON.parse(decompress(subTasks)) });
+		if (PODMain && PODSub) {
+			this.updateTasks({ main: PODMain, sub: PODSub });
 		}
 	}
 
 	updateTasks(tasksSplit: { main: TruckDistributionMainSQL[]; sub: TruckDistributionSubSQL[] }) {
-		const subs = tasksSplit.sub.reduce((prev, curr) => {
+		const { main, sub } = tasksSplit;
+		try {
+			this._idb.storeTruckDistributionDB({ PODMain: main, PODSub: sub, lastUpdated: new Date().toISOString() });
+		} catch (error) {
+			console.log(error);
+		}
+
+		const subs = sub.reduce((prev, curr) => {
 			prev[curr.DocNum] ||= [];
 			prev[curr.DocNum].push(curr);
 			return prev;
 		}, {});
 
-		const tasks: TruckDistributionSavedTask[] = tasksSplit.main.map(main => ({ main, sub: subs[main.DocNum] }));
+		const tasks: TruckDistributionSavedTask[] = main.map(main => ({ main, sub: subs[main.DocNum] }));
 
 		this.savedTasks$.next(tasks);
 	}
