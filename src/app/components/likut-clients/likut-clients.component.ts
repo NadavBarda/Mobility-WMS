@@ -176,11 +176,15 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		console.log('before ls check', performance.now());
 
 		if (localStorage.getItem('Updating') === null) {
+			// if (this.isTruckDistribution) {
+
+			// } else {
 			const ls5 = localStorage.getItem('AllProducts');
 
 			if (ls5 !== null) {
 				this._ss.ProductCompany = JSON.parse(decompress(ls5));
 			}
+			// }
 		}
 
 		const updateTasks = interval(1000 * 60 * 5);
@@ -279,12 +283,21 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 						.getAllProductsWithoutAgent(this.pageMode$.value)
 						.pipe(catchError(() => throwError(() => reject())))
 						.subscribe({
-							next: res => {
+							next: async res => {
 								if (typeof res === 'string') {
 									return reject();
 								}
 
-								localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+								if (this.isTruckDistribution) {
+									try {
+										await this._indexedDB.storeAllProductsDB(res.recordset);
+									} catch (error) {
+										console.log(error);
+										return reject();
+									}
+								} else {
+									localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+								}
 								localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
 								localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
 
@@ -344,8 +357,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				if (this.isTruckDistribution) {
 					this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
 
-					let mainTasks: TruckDistributionMainSQL[] = [],
-						subTasks: TruckDistributionSubSQL[] = [],
+					let PODMain: TruckDistributionMainSQL[] = [],
+						PODSub: TruckDistributionSubSQL[] = [],
 						allTruckDistributionDocNumsSet: Set<string>,
 						pdfSRCArray = [];
 
@@ -358,11 +371,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 								next: res => {
 									if (typeof res === 'string') return resolve();
 
-									mainTasks = res.recordset;
+									PODMain = res.recordset;
 
 									allTruckDistributionDocNumsSet = new Set(res.recordset.map(task => task.DocNum));
 									pdfSRCArray = res.recordset.map(task => task.OrgPDF);
-									localStorage.setItem('TruckDistributionTasksMain', compress(JSON.stringify(res.recordset)));
 
 									resolve();
 								},
@@ -381,9 +393,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 								next: res => {
 									if (typeof res === 'string') return resolve();
 
-									subTasks = res.recordset;
-
-									localStorage.setItem('TruckDistributionTasksSub', compress(JSON.stringify(res.recordset)));
+									PODSub = res.recordset;
 
 									resolve();
 								},
@@ -394,7 +404,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 							});
 					});
 
-					this._truckDistribution.updateTasks({ main: mainTasks, sub: subTasks });
+					this._truckDistribution.updateTasks({ main: PODMain, sub: PODSub });
 					await new Promise<void>(async (resolve, reject) => {
 						if (!pdfSRCArray.length) return resolve();
 						for (const pdf of pdfSRCArray) {

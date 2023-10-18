@@ -49,14 +49,19 @@ export class ClientactivComponent implements OnInit {
 			return;
 		}
 
-		this._ss.GetAllReportsAgent().subscribe(res => {
-			this.ResAgentActivity = res;
-			this.ResAgentActivity = this.ResAgentActivity.recordset;
+		this._ss.GetAllReportsAgent().subscribe({
+			next: res => {
+				this.ResAgentActivity = res;
+				this.ResAgentActivity = this.ResAgentActivity.recordset;
 
-			this._ss.GetAllReportsAgentReasons().subscribe(res => {
-				this.Reasons = res;
-				this.Reasons = this.Reasons.recordset;
-			});
+				this._ss.GetAllReportsAgentReasons().subscribe(res => {
+					this.Reasons = res;
+					this.Reasons = this.Reasons.recordset;
+				});
+			},
+			error: err => {
+				console.log(err);
+			},
 		});
 	}
 
@@ -94,11 +99,13 @@ export class ClientactivComponent implements OnInit {
 			this.StatusRemark = this.form.controls['Report'].value + ' ' + 'יציאה';
 		}
 
-		for (let x = 0; x < this.Reasons.length; x++) {
-			if (this.form.controls['Reason'].value === this.Reasons[x].rid) {
-				this.ReasonRemark = this.Reasons[x].rds;
+		if (this.Reasons) {
+			for (let x = 0; x < this.Reasons.length; x++) {
+				if (this.form.controls['Reason'].value === this.Reasons[x].rid) {
+					this.ReasonRemark = this.Reasons[x].rds;
 
-				break;
+					break;
+				}
 			}
 		}
 

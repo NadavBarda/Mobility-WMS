@@ -18,6 +18,21 @@
                 "runOn": "folderOpen"
             },
             "presentation": {
+                "group": "dev",
+                "clear": true
+            }
+        },
+        {
+            "type": "shell",
+            "command": "",
+            "group": "none",
+            "label": "client",
+            "detail": "open terminal by side",
+            "runOptions": {
+                "runOn": "folderOpen"
+            },
+            "presentation": {
+                "group": "dev",
                 "clear": true
             }
         },

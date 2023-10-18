@@ -310,7 +310,7 @@ export class LoginComponent implements OnInit {
 		this.showSuccessBlock = true;
 	}
 
-	handleLoginTestUser(mode:'test'|'idan88') {
+	handleLoginTestUser(mode: 'test' | 'idan88') {
 		this._ss.CustomerInformation = customerInformationMockTest;
 
 		const verifiedUser = userResponseMock;

@@ -113,7 +113,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	controlsObject: Record<string, FormControl> = {};
 
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
-	blobUrl: SafeUrl | null = null;
 
 	useImage = false;
 	usePDF = false;
@@ -125,6 +124,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	shouldShowPDFPopup$ = new BehaviorSubject(false);
 	openOnSignature$ = new BehaviorSubject(false);
 
+	images: { [K in Images]?: File } = {};
+
 	ngOnInit() {
 		this._truckLoading.refreshAllAdminTypes();
 		this._likut.refreshAllAdminTypes();
@@ -133,7 +134,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		if (this.isTruckDistribution) {
 			this.usePDF = true;
-			let originalPDF = '';
 
 			const teudot = Object.values(this._truckDistribution.truckDistributionOpened.task.teudot);
 
@@ -143,9 +143,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				this.PDFArray$.next(PDFs);
 				this.pdfSRC$.next(PDFs[0]);
 			}
-
-			// const pdfWorkerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.js`;
-			// GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
 		}
 
 		this.initiateSubscriptions();
@@ -201,10 +198,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		this.shouldShowPDFPopup$.next(false);
 
 		this._truckDistribution.canLeaveCurrentPage = true;
-
-		// if (this.blobUrl) {
-		// 	URL.revokeObjectURL(this.blobUrl as string);
-		// }
 	}
 
 	async handlePopulateInfo() {
@@ -542,8 +535,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		});
 	}
 
-	images: { [K in Images]?: File } = {};
-
 	async setImage(event: Event, number) {
 		const input = event.target as HTMLInputElement;
 		input.classList.remove('error');
@@ -554,7 +545,11 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			return;
 		}
 		const file = new File([selectedFile], `${this.generatedTaskID}-${number}.jpg`, { type: selectedFile.type });
-		const bool = await this.resolveFileUploadHandler(file);
+		let bool;
+
+		try {
+			bool = await this.resolveFileUploadHandler(file);
+		} catch (err) {}
 		if (bool) {
 			this.images['ImageName' + number] = file;
 		} else {
@@ -563,6 +558,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			if (this.isTruckDistribution) {
 				try {
 					await this._indexedDB.storeImage({ taskIdentifier: this._truckDistribution.truckDistributionOpened.task.storageKey, imageFile: file, uploaded: false });
+					// this.images['ImageName' + number] = file;
 					input.classList.remove('error');
 				} catch (err) {
 					alert('לא ניתן להעלות או לשמור תמונה');
@@ -584,6 +580,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				return false;
 		}
 	}
+
 	togglePDFPopup() {
 		this.shouldShowPDFPopup$.next(!this.shouldShowPDFPopup$.value);
 	}
@@ -615,32 +612,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			}
 		});
 	}
-
-	// async readImageFileAsBase64(selectedFile: File) {
-	// 	return new Promise<string>(resolve => {
-	// 		try {
-	// 			if (selectedFile) {
-	// 				const reader = new FileReader();
-	// 				reader.onload = () => {
-	// 					const base64String = reader.result.toString();
-
-	// 					resolve(base64String);
-	// 				};
-	// 				reader.readAsDataURL(selectedFile);
-	// 			}
-	// 		} catch (err) {
-	// 			resolve('');
-	// 		}
-	// 	});
-	// }
-
-	// readBase64AsFileAndSetToInput(base64String: string) {
-	// 	if (!base64String) return;
-	// 	const blob = this.base64ToBlob(base64String);
-	// 	const blobUrl = URL.createObjectURL(blob);
-
-	// 	this.blobUrl = this._sanitizer.bypassSecurityTrustUrl(blobUrl);
-	// }
 
 	handleTaskStorage(mode: 'get'): void;
 	handleTaskStorage(mode: 'set', signature: string): void;
@@ -716,6 +687,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	backToLikutClients() {
 		const pathname = this.pageMode$.value;
+
+		this._truckDistribution.canLeaveCurrentPage = true;
 
 		this._router.navigate([pathname, 'clients']);
 	}

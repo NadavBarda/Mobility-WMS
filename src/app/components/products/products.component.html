@@ -1708,10 +1708,12 @@
 										class="order-product__item-info-wrapper"
 										*ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing"
 									>
-										<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6'">ברקוד:</div>
-										<div class="order-product__item-info-number" *ngIf="SeeBarcode !== '2'">
-											{{ product.ItemBarcode }}
-										</div>
+										<ng-container *ngIf="SeeBarcode !== '7'">
+											<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6'">ברקוד:</div>
+											<div class="order-product__item-info-number" *ngIf="SeeBarcode !== '2'">
+												{{ product.ItemBarcode }}
+											</div>
+										</ng-container>
 										<div class="order-product__item-info-title" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[0] + ': ' }}</div>
 										<div class="order-product__item-info-number" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[1] }}</div>
 									</div>
@@ -1719,7 +1721,7 @@
 										<div class="order-product__item-info-title">ת אחרון:</div>
 										<div class="order-product__item-info-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
-									<div class="order-product__item-info-wrapper" *ngIf="_ss.CustomerInformation.SeeProductId !== '1'">
+									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '1' && SeeProductId !== '3'">
 										<div class="order-product__item-info-title">קוד פריט:</div>
 										<div class="order-product__item-info-number">{{ product.ProductId }}</div>
 									</div>
@@ -2035,10 +2037,12 @@
 										class="order-product__item-info-wrapper"
 										*ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing"
 									>
-										<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6'">ברקוד:</div>
-										<div class="order-product__item-info-number" *ngIf="SeeBarcode !== '2'">
-											{{ product.ItemBarcode }}
-										</div>
+										<ng-container *ngIf="SeeBarcode !== '7'">
+											<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6'">ברקוד:</div>
+											<div class="order-product__item-info-number" *ngIf="SeeBarcode !== '2'">
+												{{ product.ItemBarcode }}
+											</div>
+										</ng-container>
 										<div class="order-product__item-info-title" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[0] + ': ' }}</div>
 										<div class="order-product__item-info-number" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[1] }}</div>
 									</div>
@@ -2046,7 +2050,7 @@
 										<div class="order-product__item-info-title">ת אחרון:</div>
 										<div class="order-product__item-info-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
-									<div class="order-product__item-info-wrapper" *ngIf="_ss.CustomerInformation.SeeProductId !== '1'">
+									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '1' && SeeProductId !== '3'">
 										<div class="order-product__item-info-title">קוד פריט:</div>
 										<div class="order-product__item-info-number">{{ product.ProductId }}</div>
 									</div>
@@ -2351,7 +2355,7 @@
 										<ng-container *ngSwitchCase="false"> {{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }} </ng-container>
 									</div>
 								</h2>
-								<div class="order-product__item-block" *ngIf="_ss.CustomerInformation.SeeProductId !== '1' && ShowProduct !== '5' && product.IsMainProduct !== 1">
+								<div class="order-product__item-block" *ngIf="SeeProductId !== '1' && ShowProduct !== '5' && product.IsMainProduct !== 1 && SeeProductId !== '3'">
 									<div class="order-product__item-count">
 										<div class="order-product__item-count-text">קוד:</div>
 										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
@@ -2374,7 +2378,7 @@
 										<div class="order-product__item-count-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
 									<!-- TODO Might be redundant, check if needs refactor -->
-									<div class="order-product__item-count" *ngIf="product.IsMainProduct !== 1 && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5'">
+									<div class="order-product__item-count" *ngIf="product.IsMainProduct !== 1 && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && SeeBarcode !== '7'">
 										<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6'">ברקוד:</div>
 										<div class="order-product__item-info-number" *ngIf="SeeBarcode !== '2'">
 											{{ product.ItemBarcode }}
@@ -2403,10 +2407,13 @@
 												!isB2BLeasing
 											"
 										>
+										<ng-container *ngIf="SeeBarcode !== '7'">
+
 											<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6'">ברקוד:</div>
 											<div class="order-product__item-info-number" *ngIf="SeeBarcode !== '2'">
 												{{ product.ItemBarcode }}
 											</div>
+										</ng-container>
 											<div class="order-product__item-info-title" style="color: blue" *ngIf="SeeBarcode === '2'">
 												{{ product.RE.split(':')[0] + ': ' }}
 											</div>
@@ -2435,7 +2442,7 @@
 												!isB2BLeasing
 											"
 										>
-											<ng-container *ngIf="product.ItemBarcode">
+											<ng-container *ngIf="product.ItemBarcode && SeeBarcode !== '7'">
 												<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6'">ברקוד:</div>
 												<div class="order-product__item-info-number" *ngIf="SeeBarcode !== '2'">
 													{{ product.ItemBarcode }}
@@ -2470,10 +2477,13 @@
 												!isB2BLeasing
 											"
 										>
+										<ng-container *ngIf="SeeBarcode !== '7'">
+
 											<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6'">ברקוד:</div>
 											<div class="order-product__item-info-number" *ngIf="SeeBarcode !== '2'">
 												{{ product.ItemBarcode }}
 											</div>
+										</ng-container>
 											<div class="order-product__item-info-title" style="color: blue" *ngIf="SeeBarcode === '2'">
 												{{ product.RE.split(':')[0] + ': ' }}
 											</div>
@@ -2490,7 +2500,7 @@
 											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
-									<div class="order-product__item-count" *ngIf="ShowProduct === '5' && product.IsMainProduct !== 1">
+									<div class="order-product__item-count" *ngIf="ShowProduct === '5' && product.IsMainProduct !== 1 && SeeProductId !== '3'">
 										<div class="order-product__item-count-text">קוד:</div>
 										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
 									</div>
@@ -2757,7 +2767,7 @@
 									</div>
 								</h2>
 								<div appSetCardStyle size="small" type="info" *ngIf="ShowProduct !== '1' && !isAlternativeShowProduct && product.IsMainProduct !== 1">
-									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1' && _ss.CustomerInformation.SeeProductId !== '2'">
+									<div class="order-product__item-count" *ngIf="SeeProductId !== '1' && SeeProductId !== '2' && SeeProductId !== '3'">
 										<div class="order-product__item-count-text">קוד:</div>
 										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
 									</div>
@@ -2774,7 +2784,7 @@
 											!isB2BLeasing
 										"
 									>
-										<ng-container *ngIf="product.ItemBarcode">
+										<ng-container *ngIf="product.ItemBarcode && SeeBarcode !== '7'">
 											<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6'">ברקוד:</div>
 											<div class="order-product__item-info-number" *ngIf="SeeBarcode !== '2'">
 												{{ product.ItemBarcode }}
@@ -2913,7 +2923,7 @@
 									</ng-template>
 								</div>
 								<div appSetCardStyle size="small" type="info" *ngIf="ShowProduct === '8' || ShowProduct === '9' || ShowProduct === '10'">
-									<div class="order-product__item-count" *ngIf="ShowProduct === '9'">
+									<div class="order-product__item-count" *ngIf="ShowProduct === '9' && SeeProductId !== '3'">
 										<div class="order-product__item-count-text">קוד:</div>
 										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
 									</div>
@@ -3055,7 +3065,7 @@
 									</div>
 								</h2>
 								<div appSetCardStyle size="small" type="info" *ngIf="ShowProduct !== '1' && product.IsMainProduct !== 1">
-									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1'">
+									<div class="order-product__item-count" *ngIf="SeeProductId !== '1' && SeeProductId !== '3'">
 										<div class="order-product__item-count-text">קוד:</div>
 										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
 									</div>
@@ -3063,7 +3073,7 @@
 										class="order-product__item-count"
 										*ngIf="_ss.CustNum !== '10259' && _ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing"
 									>
-										<ng-container *ngIf="product.ItemBarcode">
+										<ng-container *ngIf="product.ItemBarcode && SeeBarcode !== '7'">
 											<div class="order-product__item-count-text" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6'">ברקוד:</div>
 											<div class="order-product__item-count-number" *ngIf="SeeBarcode !== '2'">
 												{{ product.ItemBarcode }}
@@ -3262,13 +3272,13 @@
 									</div>
 								</h2>
 								<div style="position: relative; top: 10px; width: 99%; margin: auto">
-									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.SeeProductId !== '1' && product.IsMainProduct !== 1">
+									<div class="order-product__item-count" *ngIf="SeeProductId !== '1' && product.IsMainProduct !== 1  && SeeProductId !== '3'">
 										<div class="order-product__item-count-text">קוד:</div>
 										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
 									</div>
 									<div
 										class="order-product__item-count"
-										*ngIf="product.IsMainProduct !== 1 && _ss.CustNum !== '10259' && _ss.CustNum !== '10391' && _ss.CustNum !== '10265' && _ss.CustNum !== '10263' && !isB2BLeasing"
+										*ngIf="product.IsMainProduct !== 1 && _ss.CustNum !== '10259' && _ss.CustNum !== '10391' && _ss.CustNum !== '10265' && _ss.CustNum !== '10263' && !isB2BLeasing && SeeBarcode !== '7'"
 									>
 										<div class="order-product__item-count-text" [style.color]="SeeBarcode === '2' ? 'blue' : null">
 											{{ SeeBarcode === '2' ? product.RE.split(':')[0] + ': ' : 'ברקוד:' }}
@@ -3461,7 +3471,7 @@
 								<div class="order-product__item-info" [ngClass]="{ 'without-quantities': alternativeInlineView }">
 									<div
 										class="order-product__item-info-wrapper"
-										*ngIf="product.IsMainProduct !== 1 && _ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing"
+										*ngIf="product.IsMainProduct !== 1 && _ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing && SeeBarcode !== '7'"
 									>
 										<div class="order-product__item-info-title" style="font-size: 16px; font-weight: 550" [style.color]="SeeBarcode === '2' ? 'blue' : null">
 											{{ SeeBarcode === '2' ? product.RE.split(':')[0] + ': ' : SeeBarcode !== '6' ? 'ברקוד:' : '' }}
@@ -3477,7 +3487,7 @@
 											{{ product.DocCreateDateDisplay }}
 										</div>
 									</div>
-									<div class="order-product__item-info-wrapper">
+									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '3'">
 										<div class="order-product__item-info-title" style="font-size: 16px; font-weight: 550">קוד:</div>
 										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550">
 											{{ product.ProductId }}
@@ -3823,7 +3833,7 @@
 								<div class="order-product__item-info">
 									<div
 										class="order-product__item-info-wrapper"
-										*ngIf="product.IsMainProduct !== 1 && _ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing"
+										*ngIf="product.IsMainProduct !== 1 && _ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing && SeeBarcode !== '7'"
 									>
 										<div class="order-product__item-info-title" style="font-size: 16px; font-weight: 550" [style.color]="SeeBarcode === '2' ? 'blue' : null">
 											{{ SeeBarcode === '2' ? product.RE.split(':')[0] + ': ' : SeeBarcode !== '6' ? 'ברקוד:' : '' }}
@@ -3838,7 +3848,7 @@
 											{{ product.DocCreateDateDisplay }}
 										</div>
 									</div>
-									<div class="order-product__item-info-wrapper">
+									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '3'">
 										<div class="order-product__item-info-title" style="font-size: 16px; font-weight: 550">קוד:</div>
 										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550">
 											{{ product.ProductId }}
@@ -4142,7 +4152,7 @@
 
 							<div class="order-product__item-block" *ngIf="product.IsMainProduct !== 1">
 								<div class="order-product__item-info">
-									<div class="order-product__item-info-wrapper" *ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing">
+									<div class="order-product__item-info-wrapper" *ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing && SeeBarcode !== '7'">
 										<div class="order-product__item-info-title" style="font-size: 18px; font-weight: 550" [style.color]="SeeBarcode === '2' ? 'blue' : null">
 											{{ SeeBarcode === '2' ? product.RE.split(':')[0] + ': ' : SeeBarcode !== '6' ? 'ברקוד:' : '' }}
 										</div>
@@ -4156,7 +4166,7 @@
 											{{ product.DocCreateDateDisplay }}
 										</div>
 									</div>
-									<div class="order-product__item-info-wrapper">
+									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '3'">
 										<div class="order-product__item-info-title" style="font-size: 18px; font-weight: 550">קוד:</div>
 										<div class="order-product__item-info-number" style="font-size: 18px; font-weight: 550">
 											{{ product.ProductId }}
