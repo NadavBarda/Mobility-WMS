@@ -282,6 +282,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	CustImageDomain: string = this._ss.CustomerInformation.CustImageDomain;
 	ShowProduct: string = this._ss.CustomerInformation.ShowProduct;
 	BlockYehidotPlusIfBelowStockOne: string = this._ss.CustomerInformation.BlockYehidotPlusIfBelowStockOne;
+	ProductName_AddItemExtra: string = this._ss.CustomerInformation.ProductNameAddItemExtra;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {

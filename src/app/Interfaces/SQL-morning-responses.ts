@@ -268,11 +268,11 @@ export type CustomerInformation = {
 	OrderByInDashboard: string;
 	CheckStockBeforeSend: string;
 	DisplayWithVat: string;
-	Submanagers: any;
+	Submanagers: string;
 	CopyRemark: string;
 	SendPic: string;
 	RekActive: string;
-	Graph: string | undefined;
+	Graph: string;
 	PrintOrder: string;
 	PDFDirectory: string;
 	ItemExtraTitle: string;
@@ -306,7 +306,7 @@ export type CustomerInformation = {
 	BonusDisplay: string;
 	DiscountLogic: string;
 	BlockChangingPriceBonusDiscountOrQuantities: string;
-	DisplayRemark: any;
+	DisplayRemark: string;
 	HasMultipleCompanies: string;
 	ItemPackDisplay: string;
 	ShowInlineProduct: string;
@@ -320,7 +320,7 @@ export type CustomerInformation = {
 	SortByLastDateTeuda: string;
 	AlertHearotWhenEnter: string;
 	OnlyInClientPriceList: string;
-	DisplayDohotTeudot: any;
+	DisplayDohotTeudot: string;
 	HasSpecials: string;
 	SortWhenEnter: string;
 	YaadAgents: string;
@@ -345,7 +345,7 @@ export type CustomerInformation = {
 	ProductExtraInfoOrder: string;
 	WhatsappB2BL: string;
 	SendCoordinates: string;
-	MainColorCompany2: string;
+	MainColorCompany2: any;
 	LikutType: string;
 	B2BCanSeePrices: string;
 	FilterMehironimOnBackFromTeuda: string;
@@ -372,8 +372,15 @@ export type CustomerInformation = {
 	VisitsHasNoSaleOption: string;
 	SpecialOnlyIfRemarkContains: string;
 	LikutPrice: string;
-	LoadingAndDistribution_Reports: string;
+	LoadingAndDistribution_Manager_Loading: string;
 	LoadingAndDistribution_TaskAssignmentExtra: string;
 	LoadingAndDistribution_TaskAssignmentDisplay: string;
 	LoadingAndDistribution_CanAttachPictures: string;
+	LoadingAndDistribution_Manager_POD: string;
+	ShowSpecificationsFileDownload: string;
+	CalculatedDiscount: string;
+	DashboardSeeTrucks: string;
+	LookupDoctypeBeforeEntry: string;
+	LoadingAndDistribution_PODExtra5: string;
+	LoadingAndDistribution_ShowPDF: string;
 };

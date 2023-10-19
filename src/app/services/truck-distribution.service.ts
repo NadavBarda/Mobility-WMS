@@ -47,7 +47,7 @@ export class TruckDistributionService {
 
 	truckDistributionOpened: { sub: TruckDistributionSubSQL[]; task: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string; remarks: string } } = {
 		sub: [],
-		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '' },
+		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '', extra5Array: [] },
 		finishOptions: { signature: '', remarks: '' },
 	};
 
