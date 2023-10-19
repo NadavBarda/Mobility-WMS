@@ -143,6 +143,7 @@ import { MapDistributionPopupComponent } from './components/map-distribution/map
 import { CanvasPopupComponent } from './components/canvas-popup/canvas-popup.component';
 import { PdfViewerModule } from 'ng2-pdf-viewer';
 import { TaskSendingStatusPipe } from './Pipes/task-sending-status.pipe';
+import { AddItemExtraToNamePipe } from './Pipes/add-item-extra-to-name.pipe';
 
 @NgModule({
 	declarations: [
@@ -269,6 +270,7 @@ import { TaskSendingStatusPipe } from './Pipes/task-sending-status.pipe';
 		MapDistributionComponent,
 		MapDistributionPopupComponent,
   TaskSendingStatusPipe,
+  AddItemExtraToNamePipe,
 	],
 	imports: [
 		BrowserModule,

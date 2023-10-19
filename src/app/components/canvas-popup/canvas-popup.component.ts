@@ -257,7 +257,8 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 			.catch(() => {});
 
 		//set pdf worker
-		(window as any).pdfWorkerSrc = 'assets/pdf.worker.js';
+		//gotten from https://cdn.jsdelivr.net/npm/pdfjs-dist@2.14.305/legacy/build/pdf.worker.min.js
+		(window as any).pdfWorkerSrc = 'assets/pdf.worker.min.js';
 
 		if (this.alreadyHaveSigned) {
 			this.signatureOK = this.signatureFinalized = true;

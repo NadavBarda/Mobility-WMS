@@ -392,7 +392,8 @@
 										</ng-template>
 									</ng-container>
 									<h2 class="product-detail__item-title">
-										{{ ap.Product_Name }}
+										<!-- Product_Name -->
+										{{ ap | addItemExtraToName : ProductName_AddItemExtra }}
 										<div
 											class="product-detail__item-title-packaging"
 											(click)="GetItemPackOptions(ap.ProductId)"
@@ -888,7 +889,8 @@
 										{{ ap.RE }}
 									</h2>
 									<h1 class="product-detail__item-title">
-										{{ ap.Product_Name }}
+										<!-- Product_Name -->
+										{{ ap| addItemExtraToName : ProductName_AddItemExtra }}
 										<div
 											class="product-detail__item-title-packaging"
 											(click)="GetItemPackOptions(ap.ProductId)"
@@ -1687,7 +1689,8 @@
 								{{ product.RE }}
 							</div>
 							<h2 class="order-product__item-title" style="height: 40px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1' && SeeBarcode !== '2'">
-								{{ product.Product_Name }}
+								<!-- Product_Name -->
+								{{ product | addItemExtraToName : ProductName_AddItemExtra }}
 								<div
 									class="order-product__item-title-packaging"
 									(click)="GetItemPackOptions(product.ProductId)"
@@ -2016,7 +2019,8 @@
 								{{ product.RE }}
 							</div>
 							<h2 class="order-product__item-title" style="height: 40px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
-								{{ product.Product_Name }}
+								<!-- Product_Name -->
+								{{ product | addItemExtraToName : ProductName_AddItemExtra }}
 								<div
 									class="order-product__item-title-packaging"
 									(click)="GetItemPackOptions(product.ProductId)"
@@ -2340,7 +2344,8 @@
 									{{ product.RE }}
 								</div>
 								<h2 class="order-product__item-title" style="height: 50px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
-									{{ product.Product_Name.toString().slice(0, maxProductNameMobile) }}
+									<!-- Product_Name -->
+									{{ (product | addItemExtraToName : ProductName_AddItemExtra).toString().slice(0, maxProductNameMobile) }}
 									<div
 										class="order-product__item-title-packaging"
 										(click)="GetItemPackOptions(product.ProductId)"
@@ -2761,7 +2766,8 @@
 									{{ product.RE }}
 								</div>
 								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
-									{{ product.Product_Name.toString().slice(0, maxProductNameMobile) }}
+									<!-- Product_Name -->
+									{{ (product | addItemExtraToName : ProductName_AddItemExtra).toString().slice(0, maxProductNameMobile) }}
 									<div class="order-product__item-title-packaging" *ngIf="product.IsMainProduct === 1">
 										{{ concentratedProducts[product.ProductId]?.length || 0 }}
 									</div>
@@ -3059,7 +3065,8 @@
 									{{ product.RE }}
 								</div>
 								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px; margin: 0" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
-									{{ product.Product_Name.toString().slice(0, maxProductNameMobile) }}
+									<!-- Product_Name -->
+									{{ (product | addItemExtraToName : ProductName_AddItemExtra).toString().slice(0, maxProductNameMobile) }}
 									<div class="order-product__item-title-packaging" *ngIf="product.IsMainProduct === 1">
 										{{ concentratedProducts[product.ProductId]?.length || 0 }}
 									</div>
@@ -3266,7 +3273,8 @@
 									{{ product.RE }}
 								</div>
 								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" (click)="MoveToProductCard(product, 0)">
-									{{ product.Product_Name }}
+									<!-- Product_Name -->
+									{{ product | addItemExtraToName : ProductName_AddItemExtra }}
 									<div class="order-product__item-title-packaging" *ngIf="product.IsMainProduct === 1">
 										{{ concentratedProducts[product.ProductId]?.length || 0 }}
 									</div>
@@ -3411,9 +3419,10 @@
 								*ngIf="_ss.CustomerInformation.ShowInlineProduct !== '2'; else alternativeInlineBlock"
 								(click)="MoveToProductCard(product, 0)"
 							>
+							<!-- Product_Name -->
 								{{
 									!product.SpecialID
-										? product.Product_Name.toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? maxProductName : 90)
+										? (product | addItemExtraToName : ProductName_AddItemExtra).toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? maxProductName : 90)
 										: ''
 								}}
 								<div
@@ -3433,7 +3442,8 @@
 							<ng-template #alternativeInlineBlock>
 								<div class="order-product__item-title-alternative">
 									<div class="order-product__item-title-alternative-right order-product__item-title">
-										{{ product.Product_Name.toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? 60 : 90) }}
+										<!-- Product_Name -->
+										{{ (product | addItemExtraToName : ProductName_AddItemExtra).toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? 60 : 90) }}
 										<div
 											class="order-product__item-title-packaging"
 											(click)="GetItemPackOptions(product.ProductId)"
@@ -3814,7 +3824,8 @@
 								[ngStyle]="{ margin: _ss.CustomerInformation.HasSpecials === '1' ? '28px 0 0 0' : null }"
 								(click)="MoveToProductCard(product, 0)"
 							>
-								{{ product.Product_Name }}
+							<!-- Product_Name -->
+								{{ product | addItemExtraToName : ProductName_AddItemExtra }}
 								<div
 									class="order-product__item-title-packaging"
 									(click)="GetItemPackOptions(product.ProductId)"
@@ -4134,7 +4145,8 @@
 								</ng-template>
 							</ng-container>
 							<h2 class="order-product__item-title" [ngStyle]="{ margin: _ss.CustomerInformation.HasSpecials === '1' ? '28px 0 0 0' : null }">
-								{{ product.Product_Name.toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? maxProductName : 90) }}
+								<!-- Product_Name -->
+								{{ (product | addItemExtraToName : ProductName_AddItemExtra).toString().slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? maxProductName : 90) }}
 								<div
 									class="order-product__item-title-packaging"
 									(click)="GetItemPackOptions(product.ProductId)"
@@ -5246,7 +5258,8 @@
 								</div>
 								<div class="grid" style="flex: 6">
 									<h2 class="order-product__item-title" style="overflow: hidden; white-space: nowrap; text-wrap: balance; margin: 0">
-										{{ prod.product.Product_Name }}
+										<!-- Product_Name -->
+										{{ prod.product | addItemExtraToName : ProductName_AddItemExtra }}
 									</h2>
 									<div class="flex justify-align-center">
 										<ng-container #stockBlock>
