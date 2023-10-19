@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef } fr
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormArray, FormBuilder, FormControl, Validators } from '@angular/forms';
-import { BehaviorSubject, map, Observable, Subject, Subscription, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { MatDialog } from '@angular/material/dialog';
 import { Time, UtilService } from 'src/app/services/util.service';
@@ -14,7 +14,7 @@ import { TextService } from 'src/app/services/text.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingFinishBody } from 'src/app/Interfaces/truck-loading';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { TruckDistributionFinishBody, TruckDistributionSubSQL, TruckDistributionTaskDisplayExtended } from 'src/app/Interfaces/truck-distribution';
+import { PDFTextOptions, TruckDistributionFinishBody, TruckDistributionSubSQL, TruckDistributionTaskDisplayExtended } from 'src/app/Interfaces/truck-distribution';
 import { compress, decompress } from 'lz-string';
 import { LoadingService } from 'src/app/services/loading.service';
 import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
@@ -120,6 +120,52 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	currentPage$ = new BehaviorSubject(1);
 	PDFArray$ = new BehaviorSubject<string[]>([]);
 	moreThanOnePage$ = this.PDFArray$.pipe(map(array => array.length > 1));
+	textToRender$ = combineLatest([this.currentPage$, this.PDFArray$]).pipe(
+		map(([currentPage, pdfArray]) => {
+			const text: PDFTextOptions[] = [];
+			if (!pdfArray.length) return text;
+			const { sub, task } = this._truckDistribution.truckDistributionOpened;
+
+			const relevantPDF = pdfArray[currentPage - 1].split('/').at(-1);
+			const relevantTeuda = Object.values(task.teudot).find(teuda => teuda.OrgPDF === relevantPDF);
+
+			console.log(relevantPDF, relevantTeuda);
+
+			if (relevantTeuda.Extra5 && this._truckDistribution.parametersDictionary.considerExtra5) {
+				text.push({ id: 'extra5-text', left: 0.5, top: 0.07, text: relevantTeuda.Extra5 });
+			}
+
+			const anyChanges = sub.filter(line => line.DocNum === relevantTeuda.DocNum && (line.PackQTY !== line.PODPackQTY || line.Quantity !== line.PODQuantity));
+
+			if (anyChanges.length) {
+				let finalText = '';
+
+				for (const change of anyChanges) {
+					finalText += `פריט ${change.ProductID} - סופקה כמות ${change.PODQuantity} (${change.PODPackQTY} אריזות)<br/>`;
+				}
+				text.push({ id: 'changes-text', top: 0.8, text: finalText, size: 8, right: 0.075 });
+			}
+
+			// if (task.extra5Array.length) {
+			// 	const pdf = pdfArray[currentPage - 1].split('/').at(-1);
+
+			// }
+
+			// const anyChanges = sub.filter(sub => sub.PackQTY !== sub.PODPackQTY || sub.Quantity !== sub.PODQuantity);
+
+			// if (anyChanges.length) {
+			// 	const groupByDocNum = anyChanges.reduce((prev, curr) => {
+			// 		prev[curr.DocNum] ||= [];
+			// 		prev[curr.DocNum].push(curr);
+			// 		return prev;
+			// 	}, {});
+
+			// 	const relevantTeudot = Object.values(task.teudot).filter(teuda => teuda.OrgPDF || !groupByDocNum[teuda.DocNum]);
+			// }
+
+			return text;
+		}),
+	);
 
 	shouldShowPDFPopup$ = new BehaviorSubject(false);
 	openOnSignature$ = new BehaviorSubject(false);

@@ -180,3 +180,12 @@ export type TruckDistributionStored = {
 	PODSub: TruckDistributionSubSQL[];
 	lastUpdated: string;
 };
+
+export type PDFTextOptions = {
+	text: string;
+	left?: number;
+	top: number;
+	id: string;
+	size?: number;
+	right?: number;
+};

@@ -26,6 +26,7 @@
 						[openOnSignature]="openOnSignature$ | async"
 						[alreadyHaveSigned]="(signatureState$ | async).signed"
 						[pdfSRCInput$]="pdfSRC$"
+						[textToRender]="textToRender$ | async"
 						(closeEvent)="resetOpenOnSignature()"
 					></app-canvas-popup>
 					<div class="pdf-viewer-controls-line" *ngIf="moreThanOnePage$ | async">

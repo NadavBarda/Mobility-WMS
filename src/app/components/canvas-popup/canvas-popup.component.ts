@@ -11,6 +11,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { HttpClient } from '@angular/common/http';
 import { PDFDocument, rgb } from 'pdf-lib';
+import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
+import { PDFTextOptions } from 'src/app/Interfaces/truck-distribution';
 
 type ZoomScale = 'page-height' | 'page-fit' | 'page-width';
 
@@ -207,12 +209,13 @@ interface PDFProgressData {
 	imports: [HammerModule, CommonModule, PdfViewerModule, MatIconModule, MatButtonModule],
 })
 export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
-	constructor(private renderer: Renderer2, private http: HttpClient) {}
+	constructor(private _truckDistribution: TruckDistributionService) {}
 
 	@ViewChild('canvas') private readonly canvas: ElementRef<HTMLCanvasElement>;
 	@Input() pdfSRCInput$: Subject<string>;
 	@Input() openOnSignature: boolean;
 	@Input() alreadyHaveSigned: boolean;
+	@Input() textToRender: PDFTextOptions[];
 	@Output() private readonly closeEvent = new EventEmitter();
 	@Output() private readonly signatureFinalizedEvent = new EventEmitter<string>();
 
@@ -424,10 +427,6 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	 */
 	pageRendered(e: CustomEvent) {
 		this.handleAddCustomTextToPage();
-
-		/*
-		style="left: 26.6198px; top: 38.2504px; font-size: 15.8924px; font-family: sans-serif; transform: scaleX(0.999921);">foie-gras</span>
-		*/
 	}
 
 	/**
@@ -468,7 +467,20 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	}
 
 	handleAddCustomTextToPage() {
-		const id = 'added-text';
+		const element = document.querySelector('.canvasWrapper');
+
+		if (!element) return;
+
+		if (this.textToRender?.length) {
+			const canvas = element as HTMLElement;
+			for (const text of this.textToRender) {
+				this.handleRemoveAndTextSpan({ canvas, ...text });
+			}
+		}
+	}
+
+	handleRemoveAndTextSpan(options: { canvas: HTMLElement } & PDFTextOptions) {
+		let { id, text, top, canvas, left, right, size } = options;
 
 		const previousSpan = document.getElementById(id);
 
@@ -476,26 +488,38 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 			previousSpan.remove();
 		}
 
-		setTimeout(() => {
-			const layer = document.querySelector('.canvasWrapper');
+		const span = document.createElement('span');
+		if (top) {
+			top *= parseInt(canvas.style.height);
+			span.style.top = top + 'px';
+		}
 
-			if (!layer) return;
+		if (right) {
+			right *= parseInt(canvas.style.width);
+			span.style.right = right + 'px';
+			span.style.transformOrigin = 'right';
+		}
 
-			const span = document.createElement('span');
+		if (size) {
+			span.style.fontSize = size + 'px';
+			span.style.lineHeight = size + 'px';
+		}
 
-			span.innerHTML = 'נוספו 5 יחידות';
-			span.setAttribute('role', 'presentation');
-			span.dir = 'rtl';
-			span.style.left = parseInt((layer as HTMLCanvasElement).style.width) / 2 + 'px';
-			span.style.top = parseInt((layer as HTMLCanvasElement).style.height) / 1.3 + 'px';
-			span.style.transform = `translateX(-50%)`;
-			span.style.fontWeight = '700';
-			span.style.color = 'black';
-			span.style.position = 'absolute';
-			span.style.scale = '' + this.zoom;
-			span.id = id;
+		span.innerHTML = text;
+		span.setAttribute('role', 'presentation');
+		span.dir = 'rtl';
+		span.style.transform = `scale(${this.zoom})`;
+		span.style.fontWeight = '700';
+		span.style.color = 'black';
+		span.style.position = 'absolute';
+		span.id = id;
 
-			layer.appendChild(span);
-		}, 0);
+		if (left) {
+			left *= parseInt(canvas.style.width);
+			span.style.left = left + 'px';
+			span.style.transform = `translate(-50%) scale(${this.zoom})`;
+		}
+
+		canvas.appendChild(span);
 	}
 }
