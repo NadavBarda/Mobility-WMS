@@ -6,12 +6,13 @@ import { compress, decompress } from 'lz-string';
 import { environment } from '../../../environments/environment';
 import { Password, UtilService } from 'src/app/services/util.service';
 import { LikutService } from 'src/app/services/likut.service';
-import { AdminTypes } from 'src/app/Interfaces/users';
+import { AdminTypes, LoginUser } from 'src/app/Interfaces/users';
 import { CookieService } from 'ngx-cookie';
 import { AlertService } from 'src/app/services/alert.service';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { customerInformationMockTest, customerInformationMockIdan88, userResponseMock } from './login-mock';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-login',
@@ -28,6 +29,7 @@ export class LoginComponent implements OnInit {
 		private _cookies: CookieService,
 		private _alert: AlertService,
 		private _user: UserService,
+		private _storage: StorageService,
 	) {}
 
 	public form: FormGroup;
@@ -251,26 +253,9 @@ export class LoginComponent implements OnInit {
 							this._ss.whatsappNumber$.next(this._ss.CustomerInformation.WhatsappB2BL);
 						}
 
-						localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
-						localStorage.setItem('HasMultipleCompanys', verifiedUser.AgentExtra2);
-						localStorage.setItem('UserName', verifiedUser.UserName);
-						localStorage.setItem('AgentId', verifiedUser.AgentID);
-						localStorage.setItem('SeeTotalPrice', verifiedUser.AgentExtra1);
-						localStorage.setItem('OrderStatus', verifiedUser.AgentPhoneMobile);
-						localStorage.setItem('Admin', verifiedUser.Admin);
-						localStorage.setItem('HasMainGroup', String(verifiedUser.HasMainGroup));
-						localStorage.setItem('IsHistFirst', String(verifiedUser.IsHistFirst));
-						localStorage.setItem('hazaon', String(verifiedUser.hazaon));
-						localStorage.setItem('ordon', String(verifiedUser.ordon));
-						localStorage.setItem('reton', String(verifiedUser.reton));
-						localStorage.setItem('ShowProfit', String(verifiedUser.ShowProfit));
-						localStorage.setItem('AddProduct', String(verifiedUser.AddProduct));
-						localStorage.setItem('CustNum', String(verifiedUser.CustNum));
-						localStorage.setItem('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
-						localStorage.setItem('Password', verifiedUser.Password);
+						this._storage.storeUserParameters({ verifiedUser, webclientInfo: this._ss.CustomerInformation });
 
 						if (verifiedUser.Email) {
-							localStorage.setItem('AgentEmail', verifiedUser.Password);
 							this._user.updateEmail(verifiedUser.Email);
 						}
 
@@ -313,28 +298,11 @@ export class LoginComponent implements OnInit {
 	handleLoginTestUser(mode: 'test' | 'idan88') {
 		this._ss.CustomerInformation = customerInformationMockTest;
 
-		const verifiedUser = userResponseMock;
+		const verifiedUser = userResponseMock as LoginUser;
 
-		this._ss.UserNameConnected = verifiedUser.UserName;
-		this._ss.AgentIdConnected = verifiedUser.AgentID;
+		this._user.updateUserParamsAndInfo({ verifiedUser });
 
-		localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
-		localStorage.setItem('HasMultipleCompanys', verifiedUser.AgentExtra2);
-		localStorage.setItem('UserName', verifiedUser.UserName);
-		localStorage.setItem('AgentId', verifiedUser.AgentID);
-		localStorage.setItem('SeeTotalPrice', verifiedUser.AgentExtra1);
-		localStorage.setItem('OrderStatus', verifiedUser.AgentPhoneMobile);
-		localStorage.setItem('Admin', verifiedUser.Admin);
-		localStorage.setItem('HasMainGroup', String(verifiedUser.HasMainGroup));
-		localStorage.setItem('IsHistFirst', String(verifiedUser.IsHistFirst));
-		localStorage.setItem('hazaon', String(verifiedUser.hazaon));
-		localStorage.setItem('ordon', String(verifiedUser.ordon));
-		localStorage.setItem('reton', String(verifiedUser.reton));
-		localStorage.setItem('ShowProfit', String(verifiedUser.ShowProfit));
-		localStorage.setItem('AddProduct', String(verifiedUser.AddProduct));
-		localStorage.setItem('CustNum', String(verifiedUser.CustNum));
-		localStorage.setItem('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
-		localStorage.setItem('Password', verifiedUser.Password);
+		this._storage.storeUserParameters({ verifiedUser, webclientInfo: this._ss.CustomerInformation });
 
 		this._user.updateTestUserState(true);
 
