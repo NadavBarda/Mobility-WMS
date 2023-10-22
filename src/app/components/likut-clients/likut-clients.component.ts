@@ -433,6 +433,15 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		} else {
 			this._alert.handleAlertLogic(MsgType.afterUpdateLocal.msgType);
 
+			// if (environment.development) {
+			// 	const db = await this._indexedDB.getTruckDistributionDB();
+
+			// 	if ('PODSub' in db) {
+			// 		const canceled = db.PODSub.filter(sub => sub.PODStatus === '2');
+			// 		console.log({ canceled });
+			// 	}
+			// }
+
 			if (this.isLikut) {
 				await this.updateLikut({ buildAllClients: true });
 			}
@@ -1185,7 +1194,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		if (!this._truckLoading.isTruckLoadingAppActive$.value) throw 'TruckLoading and TruckDistribution app arent active, did you mean to do this?';
+		if (!this._truckLoading.isTruckLoadingOrTruckDistributionAppsActive$.value) throw 'TruckLoading and TruckDistribution app arent active, did you mean to do this?';
 		if (this.isOnlyForPassword) {
 			const { Address, City, ClientID } = Object.values(task.teudot as Record<DocNum, TruckLoadingMainSQL>)[0];
 

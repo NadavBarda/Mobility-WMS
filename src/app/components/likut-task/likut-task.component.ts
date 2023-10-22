@@ -195,6 +195,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			return p;
 		}, {});
 
+		console.log(products);
+
 		this.handleUsingRefresh();
 
 		this.setupFormInteractivity();
@@ -409,6 +411,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		if ((!this._likut.isMelaketAgent && !this._likut.isCheckerAgentAndCanEdit && !this.isTruckDistribution) || !task.product) {
 			return;
 		}
+
 		this.currentlyEdittedTask = task;
 
 		if (this.isProductWithLikut(task)) {
