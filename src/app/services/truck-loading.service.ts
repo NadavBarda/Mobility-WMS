@@ -65,7 +65,7 @@ export class TruckLoadingService {
 		taskUpdatedSuccess: 'משימת העמסה שויכה בהצלחה',
 	};
 
-	isTruckLoadingAppActive$ = new BehaviorSubject(false);
+	isTruckLoadingOrTruckDistributionAppsActive$ = new BehaviorSubject(false);
 
 	truckDeliveryLines$ = new BehaviorSubject<TruckLoadingDeliveryLinesResponse[]>([]);
 
@@ -133,7 +133,7 @@ export class TruckLoadingService {
 			this.truckLoadingAdminTypes[admin] = isAdmin;
 		}
 
-		this.isTruckLoadingAppActive$.next(Object.values(this.truckLoadingAdminTypes).some(admin => admin));
+		this.isTruckLoadingOrTruckDistributionAppsActive$.next(Object.values(this.truckLoadingAdminTypes).some(admin => admin));
 	}
 
 	private isAdminLowerCase(value: typeof TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES[number]) {
@@ -143,8 +143,8 @@ export class TruckLoadingService {
 
 	private truckAdminState(propertyToLookup: typeof TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES[number]) {
 		const val = this.truckLoadingAdminTypes[propertyToLookup];
-		if (!this.isTruckLoadingAppActive$.value) {
-			this.isTruckLoadingAppActive$.next(val);
+		if (!this.isTruckLoadingOrTruckDistributionAppsActive$.value) {
+			this.isTruckLoadingOrTruckDistributionAppsActive$.next(val);
 		}
 		return val;
 	}
@@ -179,7 +179,7 @@ export class TruckLoadingService {
 	handleTruckLoadingInit() {
 		this.refreshAllAdminTypes();
 		this.handleInitializeCustomerInformationParameters();
-		if (this.isTruckLoadingAppActive$.value) {
+		if (this.isTruckLoadingOrTruckDistributionAppsActive$.value) {
 			this.replaceTextForTruckLoading();
 		}
 	}

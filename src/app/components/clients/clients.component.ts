@@ -176,14 +176,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	canSeePrices = true;
 
-	readonly blockBeforeSendTeudaIfObligoWarning = this._ss.CustomerInformation.BlockClientTeudaSend === '1';
+	readonly blockBeforeSendTeudaIfObligoWarning = this._ss.CustomerInformation?.BlockClientTeudaSend === '1';
 
 	showingOnlyMaslul = false;
 
-	readonly hasVisitsNoSale = this._ss.CustomerInformation.VisitsHasNoSaleOption === '1' && (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.CustChange1 === '2');
+	readonly hasVisitsNoSale = this._ss.CustomerInformation?.VisitsHasNoSaleOption === '1' && (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.CustChange1 === '2');
 
 	//template
-	readonly hasBikurIcon = this._ss.CustomerInformation.ShowVisitInClientsPage === '1';
+	readonly hasBikurIcon = this._ss.CustomerInformation?.ShowVisitInClientsPage === '1';
+	readonly TotalOrderOverride: string = this._ss.CustomerInformation?.TotalOrderOverride;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 

@@ -80,7 +80,7 @@
 							(_b2b.isNotB2BAgent$ | async) &&
 							!isBIUser &&
 							(_likut.isLikutAppActive$ | async) === false &&
-							(_truckLoading.isTruckLoadingAppActive$ | async) === false &&
+							(_truckLoading.isTruckLoadingOrTruckDistributionAppsActive$ | async) === false &&
 							(_update.swVersionState$ | async) === 'noNewVersion'
 						"
 					>
@@ -102,7 +102,7 @@
 							(_b2b.isB2BAgent$ | async) &&
 							!isBIUser &&
 							(_likut.isLikutAppActive$ | async) === false &&
-							(_truckLoading.isTruckLoadingAppActive$ | async) === false &&
+							(_truckLoading.isTruckLoadingOrTruckDistributionAppsActive$ | async) === false &&
 							(_update.swVersionState$ | async) === 'noNewVersion'
 						"
 					>
@@ -130,7 +130,7 @@
 							ShowOptions &&
 							Loading === false &&
 							(_likut.isLikutAppActive$ | async) &&
-							(_truckLoading.isTruckLoadingAppActive$ | async) === false &&
+							(_truckLoading.isTruckLoadingOrTruckDistributionAppsActive$ | async) === false &&
 							(_update.swVersionState$ | async) === 'noNewVersion'
 						"
 						style="flex-wrap: wrap"
@@ -182,7 +182,7 @@
 						*ngIf="
 							ShowOptions &&
 							Loading === false &&
-							(_truckLoading.isTruckLoadingAppActive$ | async) &&
+							(_truckLoading.isTruckLoadingOrTruckDistributionAppsActive$ | async) &&
 							(_likut.isLikutAppActive$ | async) === false &&
 							(_update.swVersionState$ | async) === 'noNewVersion'
 						"
@@ -309,7 +309,6 @@
 								<mat-option *ngFor="let likut of adminTypes" [value]="likut">{{ likut }}</mat-option>
 							</mat-select>
 						</mat-form-field>
-						
 
 						<button mat-flat-button (click)="deleteAndReload()">Delete localStorage and refresh</button>
 						<button mat-flat-button (click)="_router.navigate(['developer-info'])">Developer info page</button>
@@ -388,7 +387,7 @@
 				</div>
 			</div>
 			<!-- TODO combine these menus into 1 under ng-containers -->
-			<ng-container *ngIf="Admin === 'Catalog' || (_likut.isLikutAppActive$ | async) || (_truckLoading.isTruckLoadingAppActive$ | async); else menuBlock">
+			<ng-container *ngIf="Admin === 'Catalog' || (_likut.isLikutAppActive$ | async) || (_truckLoading.isTruckLoadingOrTruckDistributionAppsActive$ | async); else menuBlock">
 				<div class="main-menu__border"></div>
 				<div class="main-menu__row">
 					<div class="main-menu__col" (click)="UpdateDb()">

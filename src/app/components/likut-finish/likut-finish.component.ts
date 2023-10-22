@@ -143,25 +143,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				for (const change of anyChanges) {
 					finalText += `פריט ${change.ProductID} - סופקה כמות ${change.PODQuantity} (${change.PODPackQTY} אריזות)<br/>`;
 				}
-				text.push({ id: 'changes-text', top: 0.8, text: finalText, size: 8, right: 0.075 });
+				text.push({ id: 'changes-text', top: 0.75, text: finalText, size: 8, right: 0.075 });
 			}
-
-			// if (task.extra5Array.length) {
-			// 	const pdf = pdfArray[currentPage - 1].split('/').at(-1);
-
-			// }
-
-			// const anyChanges = sub.filter(sub => sub.PackQTY !== sub.PODPackQTY || sub.Quantity !== sub.PODQuantity);
-
-			// if (anyChanges.length) {
-			// 	const groupByDocNum = anyChanges.reduce((prev, curr) => {
-			// 		prev[curr.DocNum] ||= [];
-			// 		prev[curr.DocNum].push(curr);
-			// 		return prev;
-			// 	}, {});
-
-			// 	const relevantTeudot = Object.values(task.teudot).filter(teuda => teuda.OrgPDF || !groupByDocNum[teuda.DocNum]);
-			// }
 
 			return text;
 		}),

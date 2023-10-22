@@ -14,7 +14,7 @@
 							<span
 								class="header__basket-text"
 								[ngClass]="{ bigger: _ss.CustomerInformation.HeaderDisplay === '1' }"
-								*ngIf="this._ss.SeeTotalPrice !== '1' && _ss.OneClientInfo.DSP !== 2 && canSeePrices && !isLeasingOrder && !isCatalogAgent"
+								*ngIf="this._ss.SeeTotalPrice !== '1' && (_ss.OneClientInfo.DSP !== 2 || TotalOrderOverride === '1') && canSeePrices && !isLeasingOrder && !isCatalogAgent"
 							>
 								{{ this.TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}
 							</span>

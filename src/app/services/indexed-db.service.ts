@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
 import Dexie, { Table } from 'dexie';
 import { AllProducts, AllProductsLikut } from '../Interfaces/SQL-morning-responses';
-import { Order } from '../Interfaces/order';
-import { Teuda } from '../Interfaces/teuda';
-import { ImageStored, TruckDistributionStored } from '../Interfaces/truck-distribution';
+
+import { ImageStored, TruckDistributionStored, TruckDistributionTaskDisplayExtended } from '../Interfaces/truck-distribution';
 
 // type columnType =
 
@@ -36,22 +35,24 @@ export class IndexedDBService extends Dexie {
 	private images: Table<Data<ImageStored>, number>;
 	private truckDistribution: Table<Data<TruckDistributionStored>, number>;
 	private allProducts: Table<Data<AllProductsLikut[]>, number>;
+	private truckDistributionTasks: Table<Data<TruckDistributionTaskDisplayExtended>, number>;
 
 	constructor() {
 		super('Mobility');
 
 		// Define the database schema
-		this.version(3).stores({
+		this.version(4).stores({
 			// allProducts:
 			// 	'++idbID, IC, qt, discount, company, Stock, Product_Name, ProductId, BP, BD, BS, BM, ItemBarcode, IGC, IDGR, ItemPack, ItemPicName, MinPrice, Price, RE, BB, ItemExtra1, ItemExtra2, ItemExtra3, ItemExtra4, ItemExtra5, PKD, CPP, NetPrice',
 			// orders: '++idbID, allorder,teudaInfo,ClientId,Company,DocType',
-			// tasks: '++id,taskIdentifier,uploaded',
+			truckTasks: '++id, address,clientid,clientName,phone,status,taskID,totalRow,totalTeudot,storageKey',
 			images: '++id, taskIdentifier',
 			truckDistribution: '++id',
 			allProducts: '++id',
 		});
 	}
 
+	// Image
 	async storeImage(details: { taskIdentifier: string; imageFile: File; uploaded: boolean }) {
 		const { imageFile, taskIdentifier, uploaded } = details;
 
@@ -145,5 +146,43 @@ export class IndexedDBService extends Dexie {
 	async deleteAllProductsDB() {
 		if (!this.allProducts) return;
 		return await this.allProducts.clear();
+	}
+
+	// TruckTask
+	async storeTruckDistributionTask(details: TruckDistributionTaskDisplayExtended) {
+		const { storageKey } = details;
+
+		let doesExist;
+
+		try {
+			doesExist = await this.getTruckDistributionTask(storageKey);
+		} catch (err) {}
+
+		if (doesExist?.length) {
+			return await this.truckDistributionTasks.update(doesExist[0], details);
+		}
+
+		return await this.truckDistributionTasks.add(details);
+	}
+	async getTruckDistributionTask(storageKey: string) {
+		return await this.truckDistributionTasks.where('storageKey').equals(storageKey).toArray();
+	}
+
+	async deleteTruckDistributionTask(storageKey: string) {
+		let task;
+
+		try {
+			task = await this.getTruckDistributionTask(storageKey);
+		} catch (err) {}
+
+		if (task) {
+			return await this.truckDistributionTasks.delete(task[0].id);
+		}
+	}
+
+	async deleteAllTruckDistributionTasks() {
+		if (!this.truckDistributionTasks) return;
+
+		await this.truckDistributionTasks.clear();
 	}
 }

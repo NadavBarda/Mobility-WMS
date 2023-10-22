@@ -12,13 +12,7 @@ export class StorageService {
 
 	async clearAllSavedData() {
 		this.clearAllLocalstorage();
-		await this.clearAllImagesFromIndexDB();
-	}
-
-	private async clearAllImagesFromIndexDB() {
-		try {
-			await this._IDB.deleteAllImages();
-		} catch (error) {}
+		await this.clearAllTruckDistributionFromIndexDB();
 	}
 
 	private clearAllLocalstorage() {
@@ -27,7 +21,9 @@ export class StorageService {
 
 	private async clearAllTruckDistributionFromIndexDB() {
 		try {
-			// await this._IDB.deleteAllImages();
+			await this._IDB.deleteAllImages();
+			await this._IDB.deleteAllProductsDB();
+			await this._IDB.deleteTruckDistributionDB();
 		} catch (error) {}
 	}
 

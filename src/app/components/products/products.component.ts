@@ -156,9 +156,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	groupSort = new FormControl('1');
 
-	// isTestEnv = true
-	isTestEnv = false;
-	// isTestEnv = location.href.includes('test.mobilityltd');
 	performance = this._ss.performance;
 
 	profitNumber = 0;
@@ -282,12 +279,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	CustImageDomain: string = this._ss.CustomerInformation.CustImageDomain;
 	ShowProduct: string = this._ss.CustomerInformation.ShowProduct;
 	BlockYehidotPlusIfBelowStockOne: string = this._ss.CustomerInformation.BlockYehidotPlusIfBelowStockOne;
-	ProductName_AddItemExtra: string = this._ss.CustomerInformation.ProductNameAddItemExtra;
+	ProductName_AddItemExtra: string = this._ss.CustomerInformation.ProductName_AddItemExtra;
+	TotalOrderOverride: string = this._ss.CustomerInformation.TotalOrderOverride;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
-		this.performance.push({ name: 'products', time: performance.now() });
-
 		this._ss.BackFromClientCard = false;
 
 		console.log(this._ss.OneClientInfo);
@@ -521,8 +517,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (localStorage.getItem('HasMainGroup') !== null) {
 			this.HasMainGroup = localStorage.getItem('HasMainGroup');
 			if (this.HasMainGroup === '1') {
-				this.performance.push({ name: 'has main group', time: performance.now() });
-
 				this.HasMahlakotMain = 1;
 
 				if (this._ss.SaveMainGroups === null) {
@@ -712,8 +706,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.handlePopulateAndFilterMehironim();
 
 			if (this.online === true && this._ss.CustomerInformation.SkipRequest !== '1') {
-				this.performance.push({ name: 'start online', time: performance.now() });
-
 				this.isLoadingPopupOpen = true;
 
 				if ([88, 888].includes(this._ss.DocType)) {
@@ -861,8 +853,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								this.OnlyRespondVAllProducts = this.AllProductsSearch;
 							}
 
-							this.performance.push({ name: 'cm 0', time: performance.now() });
-
 							//--טבלת מבצע
 							if (this._ss.OneClientInfo.HM === 1 && this.online === true) {
 								this.OnMivza = true;
@@ -940,7 +930,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							//--נקנו לאחרונה
 
 							if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
-								this.performance.push({ name: 'isHistFirst 1', time: performance.now() });
 								for (let x = 0; x < this.AllProductsSearch.length; x++) {
 									if (this._ss.DocType === 74 || this._ss.DocType === 174) {
 										this.AllProductsSearch[x].qt = 0;
@@ -985,8 +974,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									}
 								}
 							} else {
-								this.performance.push({ name: 'isHistFirst 2', time: performance.now() });
-
 								for (let x = 0; x < this.AllProductsSearch.length; x++) {
 									if (this._ss.DocType === 74 || this._ss.DocType === 174) {
 										this.AllProductsSearch[x].qt = 0;
@@ -1015,8 +1002,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount;
 								this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice;
 							}
-
-							this.performance.push({ name: 'before filter', time: performance.now() });
 
 							if (this._ss.CustomerInformation.GetByMainCustID === '1' && this._ss.OneClientInfo.MainCustID && this._ss.OneClientInfo.MainCustID !== '0') {
 								this.isLoadingPopupOpen = true;
@@ -1426,8 +1411,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								this._ss.SpecPriceSs.push(this._ss.AllProductsInfo[x]);
 							}
 						}
-
-						this.performance.push({ name: 'before specpricesswithnumoftimes', time: performance.now() });
 
 						const specPriceSsWithNumOfTimes = this._ss.SpecPriceSs.filter(spec => spec.NumOfTimes > 0);
 

@@ -27,6 +27,7 @@ import { HebrewCalendar, HDate, Location, Event, CalOptions } from '@hebcal/core
 import { UserService } from 'src/app/services/user.service';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { StorageService } from 'src/app/services/storage.service';
+import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
 
 @Component({
 	selector: 'app-home',
@@ -828,8 +829,14 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		if (this._ss.burgerMenu) this.showHideMenu();
 		localStorage.removeItem('lastupdate');
 		localStorage.setItem('ManualUpdate', 'true');
-		if (this._likut.isLikutAppActive$.value) {
-			this._router.navigate(['likut', 'clients']);
+		const likut = this._likut.isLikutAppActiveWithAlternateRoutes$.value;
+		const trucks = this._truckLoading.isTruckLoadingOrTruckDistributionAppsActive$.value;
+		if (likut || trucks) {
+			let path: TruckOrLikutModes;
+			if (likut) path = 'likut';
+			if (this._truckLoading.canStartDistribution) path = 'truck-distribution';
+			if (this._truckLoading.canStartLoading) path = 'truck-loading';
+			this._router.navigate([path, 'clients']);
 			return;
 		}
 		this._router.navigate(['clients']);

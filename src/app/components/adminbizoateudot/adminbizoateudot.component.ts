@@ -163,6 +163,8 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 						this.AllClientsSearch = this.AllClientsSearch.recordset;
 						this._ss.SaveTeudotDohot = this.AllClientsSearch;
 
+						let total = 0;
+
 						for (let x = 0; x < this.AllClientsSearch.length; x++) {
 							this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].DocCustCode;
 							// if (this.Doc instanceof Map)
@@ -170,8 +172,10 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 
 							this.AgentMap.set(this.AllClientsSearch[x].AgentId, this.AllClientsSearch[x].AgentId);
 
-							// this.total$.next(this.total$.value + this.AllClientsSearch[x].DocTotalSum)
+							total += +this.AllClientsSearch[x].DocTotalSum || 0;
 						}
+
+						this.total$.next(total);
 
 						for (const val of this.Doc.values()) {
 							this.DocArr.push(val);
@@ -188,6 +192,8 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 						};
 
 						this.AllClients = this.AllClientsSearch;
+
+						console.log(this.AllClients);
 					},
 					error: err => {
 						this.Loading = false;
@@ -201,6 +207,7 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 
 			this.AllClients = this.AllClientsSearch = this._ss.SaveTeudotDohot;
 
+			this.total$.next(this.AllClients.reduce((p, c) => p + (+c.DocTotalSum || 0), 0));
 			if (this._ss.adminBizoaSearchArrays?.DocArr.length && this._ss.adminBizoaSearchArrays?.AgentArray.length) {
 				this.AgentArray = this._ss.adminBizoaSearchArrays.AgentArray;
 				this.DocArr = this._ss.adminBizoaSearchArrays.DocArr;
@@ -208,7 +215,6 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 				for (const client of this.AllClients) {
 					this.AgentMap.set(client.AgentId, client.AgentId);
 					this.Doc.set(client.DocTypeName, client.DocTypeName);
-					// this.total$.next(this.total$.value + client.DocTotalSum)
 				}
 				for (const val of this.Doc.values()) {
 					this.DocArr.push(val);
@@ -243,15 +249,17 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 							this.AllClientsSearch = this.AllClientsSearch.recordset;
 							this._ss.SaveTeudotDohot = this.AllClientsSearch;
 
+							let total = 0;
+
 							for (let x = 0; x < this.AllClientsSearch.length; x++) {
 								this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].DocCustCode;
-								// if (this.Doc instanceof Map)
 								this.Doc.set(this.AllClientsSearch[x].DocTypeName, this.AllClientsSearch[x].DocTypeName);
 
 								this.AgentMap.set(this.AllClientsSearch[x].AgentId, this.AllClientsSearch[x].AgentId);
-
-								// this.total$.next(this.total$.value + this.AllClientsSearch[x].DocTotalSum)
+								total += +this.AllClientsSearch[x].DocTotalSum || 0;
 							}
+
+							this.total$.next(total);
 
 							for (const val of this.Doc.values()) {
 								this.DocArr.push(val);
@@ -284,6 +292,8 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 
 				this.AllClients = this.AllClientsSearch = this._ss.SaveTeudotDohot;
 
+				let total = 0;
+
 				if (this._ss.adminBizoaSearchArrays?.DocArr.length && this._ss.adminBizoaSearchArrays?.AgentArray.length) {
 					this.AgentArray = this._ss.adminBizoaSearchArrays.AgentArray;
 					this.DocArr = this._ss.adminBizoaSearchArrays.DocArr;
@@ -291,8 +301,11 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 					for (const client of this.AllClients) {
 						this.AgentMap.set(client.AgentId, client.AgentId);
 						this.Doc.set(client.DocTypeName, client.DocTypeName);
-						// this.total$.next(this.total$.value + client.DocTotalSum)
+						total += +client.DocTotalSum || 0;
 					}
+
+					this.total$.next(total);
+
 					for (const val of this.Doc.values()) {
 						this.DocArr.push(val);
 					}
@@ -336,12 +349,16 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 		this.form.controls.ToDate.reset();
 	}
 
-	changePage(val: string) {
-		//TODO can revert Number(numofitems)||50 to just numofitems
-		if ((this.currentPage > Math.floor(this.AllClients.length / (+this.numOfItemsPerPage || 50)) && val == '+') || (this.currentPage < 2 && val == '-')) {
+	changePage(val: '-' | '+') {
+		if (val === '-') {
+			this.currentPage = Math.max(this.currentPage - 1, 1);
 			return;
-		} else {
-			this.currentPage = val == '+' ? this.currentPage + 1 : this.currentPage - 1;
+		}
+
+		if (val === '+') {
+			const max = Math.ceil(this.AllClients.length / this.numOfItemsPerPage);
+
+			this.currentPage = Math.min(this.currentPage + 1, max);
 		}
 	}
 
@@ -377,8 +394,6 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 		console.log({ agentArr, docArr, dateFilter });
 
 		let searcher;
-
-		// this.total$.next(0)
 
 		const startOfMonth = new Date();
 		startOfMonth.setDate(0);
@@ -421,28 +436,34 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 				break;
 		}
 
+		let total = 0;
+
 		if (agentArr.length && docArr.length) {
 			for (let i = 0; i < searcher.length; i++) {
 				if (agentArr.includes(searcher[i].AgentId) && docArr.includes(searcher[i].DocTypeName)) {
 					this.AllClients.push(searcher[i]);
-					// this.total$.next(this.total$.value + searcher[i].DocTotalSum)
+					total += +searcher[i].DocTotalSum || 0;
 				}
 			}
+
 			console.log({ searcher, clients: this.AllClients });
 		} else {
 			for (let i = 0; i < searcher.length; i++) {
 				if (!agentArr.length && !docArr.length) {
 					this.AllClients.push(searcher[i]);
-					// this.total$.next(this.total$.value + searcher.DocTotalSum)
+					total += +searcher[i].DocTotalSum || 0;
 				} else {
 					if (agentArr.includes(searcher[i].AgentId) || docArr.includes(searcher[i].DocTypeName)) {
 						this.AllClients.push(searcher[i]);
-						// this.total$.next(this.total$.value + searcher[i].DocTotalSum)
+						total += +searcher[i].DocTotalSum || 0;
 					}
 				}
 			}
 			// this.AllClients = this.AllClientsSearch
 		}
+
+		this.total$.next(total);
+
 		this.FilterLoading = false;
 
 		this.showFilterPopup = false;
@@ -481,24 +502,18 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 	public SearchClear() {
 		window.scrollTo(0, 0);
 
-		const numOfItems = this.form.controls.Page.value;
-
 		this.form.reset();
-		this.form.controls.Page.setValue(numOfItems);
+		this.form.controls.Page.setValue(this.form.controls.Page.value);
 		this.form.controls.Agent.setValue([]);
 		this.form.controls.DocType.setValue([]);
 		this.currentPage = 1;
 
 		this.HelpAllClients = [];
-		this.AllClients = [];
 
 		this.resetDateSort();
 
-		let maxLoop = this.AllClientsSearch.length;
-		for (let x = 0; x < maxLoop; x++) {
-			this.AllClients.push(this.AllClientsSearch[x]);
-			// this.total$.next(this.total$.value + this.AllClientsSearch[x].DocTotalSum)
-		}
+		this.AllClients = [...this.AllClientsSearch];
+		this.total$.next(this.AllClients.reduce((p, c) => p + (+c.DocTotalSum || 0), 0));
 	}
 	public SearchClient() {
 		window.scrollTo(0, 0);
@@ -517,8 +532,7 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 			this.AllClients = this.AllClientsSearch.filter(client => pattern.test(client.Client_Name || '') || pattern.test(client.ClientId || ''));
 		}
 
-		// this.total$.next(0)
-		// this.AllClients.forEach(client => this.total$.next(this.total$.value + client.DocTotalSum))
+		this.total$.next(this.AllClients.reduce((p, c) => p + (+c.DocTotalSum || 0), 0));
 
 		this.currentPage =
 			Math.ceil(this.AllClients.length / this.numOfItemsPerPage) < this.currentPage

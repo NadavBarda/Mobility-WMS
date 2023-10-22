@@ -257,6 +257,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
 
+	// StoreService Locals
+	TotalOrderOverride: string = this._ss.CustomerInformation.TotalOrderOverride;
+
 	async ngOnInit() {
 		//  if (navigator.geolocation) {
 		//       navigator.geolocation.getCurrentPosition((position)=>{

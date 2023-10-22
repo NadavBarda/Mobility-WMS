@@ -131,7 +131,10 @@
 							<div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>
 
 							<div class="shop__card-block shop__card-block_center">
-								<p style="position: absolute; top: -21px" *ngIf="(ac.Azmana || ac.Ahzara || ac.Azaha) && _ss.CustomerInformation.CustSeePrice !== '1' && ac.DSP !== 2">
+								<p
+									style="position: absolute; top: -21px"
+									*ngIf="(ac.Azmana || ac.Ahzara || ac.Azaha) && _ss.CustomerInformation.CustSeePrice !== '1' && (ac.DSP !== 2 || TotalOrderOverride === '1')"
+								>
 									<span style="color: var(--valid-color); margin: 0 5px" *ngIf="ac.Azmana">{{ ac.Azmana }}</span>
 									<span style="color: var(--invalid-color); margin: 0 5px" *ngIf="!ac.Azmana && ac.Ahzara">{{ ac.Ahzara }}</span>
 									<span style="color: var(--invalid-color); margin: 0 5px" *ngIf="!ac.Azmana && !ac.Ahzara && ac.Azaha">{{ ac.Azaha }}</span>
@@ -609,7 +612,7 @@
 					<!-- <button *ngIf="dtpc.DocType === 11" style="    position: absolute; right: -9%; top: 50%; translate: 0 -50%; scale: 0.7;" mat-raised-button color="warn">שכפל</button> -->
 					<label class="shop-filter__radio custom-radio" style="font-weight: bold" id="doc{{ dtpc.DocType }}"
 						>{{ dtpc.DocName }} <span id="numofitems{{ dtpc.DocType }}"></span
-						><span *ngIf="OpenOrder[dtpc.DocType] && _ss.CustomerInformation.CustSeePrice !== '1' && _ss.OneClientInfo.DSP !== 2"> - {{ OpenOrder[dtpc.DocType].total | number : '1.0-2' }}</span>
+						><span *ngIf="OpenOrder[dtpc.DocType] && _ss.CustomerInformation.CustSeePrice !== '1' && (_ss.OneClientInfo.DSP !== 2 || TotalOrderOverride === '1')"> - {{ OpenOrder[dtpc.DocType].total | number : '1.0-2' }}</span>
 						<input type="radio" name="shop-filter" />
 						<span class="custom-radio__checkmark"></span>
 					</label>
