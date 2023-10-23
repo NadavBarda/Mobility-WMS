@@ -737,7 +737,7 @@ select {
 	height: 13px;
 	margin-left: 5px;
 	vertical-align: middle;
-	background-image: url('/assets/images/report/pluss-icon.svg');
+	background-image: url('/assets/images/image-svg.svg');
 	background-repeat: no-repeat;
 	background-size: cover;
 	transition: all 0.3s;
@@ -1443,5 +1443,15 @@ select {
 	}
 	.popup__content {
 		top: 58%;
+	}
+
+}
+
+@media screen and (max-width: 499px) {
+
+	.report-table__button{
+		&::before{
+			display: none;
+		}
 	}
 }

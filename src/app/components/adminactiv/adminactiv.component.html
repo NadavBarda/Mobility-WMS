@@ -84,6 +84,7 @@
 							<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort('Client_Name', 'First')">לקוח</th>
 							<th class="report-table__table-head-name sortable-clickable" style="width: 120px" (click)="translateForSort('ResDesc', 'First')">סיכום ביקור</th>
 							<th class="report-table__table-head-name sortable-clickable" style="width: 60px" *ngIf="isAdmin" (click)="translateForSort('AgentID', 'First')">סוכן</th>
+							<th class="report-table__table-head-name sortable-clickable" style="width: 60px" *ngIf="hasVisitsPictures">תמונה</th>
 						</tr>
 					</thead>
 					<tbody class="report-table__table-body">
@@ -92,6 +93,19 @@
 							<td class="report-table__table-body-name">{{ b.Client_Name ?? b.ClientName }}</td>
 							<td class="report-table__table-body-name">{{ b.ResDesc }}</td>
 							<td class="report-table__table-body-name" *ngIf="isAdmin">{{ b.AgentID }}</td>
+							<td class="report-table__table-body-name" *ngIf="hasVisitsPictures">
+								<ng-container *ngIf="b.PicName && b.PicName !== '0'">
+									<div class="report-table__button" (click)="_util.stopEventPropogation($event)">
+										<a
+											*ngIf="(_device.isWebview$ | async) || (_device.isNotDesktopResolution$ | async); else openInNewTabBlock"
+											[href]="_ss.CustomerInformation.CustServer + '/mobil/download-visits-picture/' + b.PicName"
+											target="_blank"
+											>הורד</a
+										>
+										<ng-template #openInNewTabBlock><a [href]="_ss.CustomerInformation.CustServer + '/' + b.PicName" target="_blank">פתח</a></ng-template>
+									</div>
+								</ng-container>
+							</td>
 						</tr>
 					</tbody>
 				</table>

@@ -35,7 +35,7 @@ import { SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
 import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
-import { BizoimGviaResponse, ByDate } from '../Interfaces/reports';
+import { BizoimGviaResponse, ByDate, DebtSummedPerAgentAndClient } from '../Interfaces/reports';
 import { LikutFinishBodyNewRoutes, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from '../Interfaces/likut';
 import {
 	AdminAgentsSalesSecond,
@@ -861,6 +861,10 @@ export class StoreService {
 			obj.set('checkIfExistsInIndex', true);
 		}
 		return this.get<ByDate>(`mobil/reports/debt-by-dates/${mode}/${agent}`, obj);
+	}
+
+	getClientDebtsSummedAsAdmin(agent: string = this.AgentIdConnected) {
+		return this.get<DebtSummedPerAgentAndClient>('mobil/admin-debt-hovot-summed-per-client/' + agent);
 	}
 
 	//get Hearot parit (60) ---> (הערות לפריט)

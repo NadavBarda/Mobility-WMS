@@ -9,6 +9,7 @@ import { utils, writeFile } from 'xlsx';
 import { DatePipe } from '@angular/common';
 import { LoadingService } from 'src/app/services/loading.service';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
+import { translateDateForSQLServer } from 'src/app/Utility/functions';
 
 type Active = {
 	VisitID: string;
@@ -35,7 +36,7 @@ type Active = {
 	styleUrls: ['./adminactiv.component.scss'],
 })
 export class AdminactivComponent extends BaseComponent implements OnInit {
-	constructor(public router: Router, public _fb: FormBuilder, private _util: UtilService, private _loading: LoadingService, public _device: DeviceInfoService, private _acr: ActivatedRoute) {
+	constructor(public router: Router, public _fb: FormBuilder, public _util: UtilService, private _loading: LoadingService, public _device: DeviceInfoService, private _acr: ActivatedRoute) {
 		super();
 	}
 
@@ -73,6 +74,8 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	shouldFilterByClient = this._acr.snapshot.queryParams['clientid'];
 
 	radioControl = new FormControl<string>('basic');
+
+	hasVisitsPictures = false;
 
 	ngOnInit(): void {
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
@@ -144,7 +147,21 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 		} else {
 			this._ss.GetAllReportsAdminnew().subscribe({
 				next: async (res: any) => {
+					if (typeof res === 'string') {
+						alert('לא ניתן להביא ביקורים');
+						history.back();
+						return;
+					}
+
 					this.AllClients = res.recordset;
+
+					const anyPictures = this.AllClients.some(visit => visit.PicName && visit.PicName !== '0');
+
+					this.hasVisitsPictures = anyPictures;
+
+					if (this._ss.CustomerInformation?.VisitsTakePicture !== '1') {
+						this.hasVisitsPictures = false;
+					}
 
 					if (!this.isAdmin) {
 						this.AllClients = this.AllClients.filter(ac => ac.AgentID === this._ss.AgentIdConnected);
@@ -262,7 +279,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 			}
 		} else {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].CreateDate === this.form.controls.Date.value) {
+				if (this.AllClientsSearch[x].CreateDate?.slice?.(0, 10) === translateDateForSQLServer(this.form.controls.Date.value).toISOString().slice(0, 10)) {
 					this.AllClients.push(this.AllClientsSearch[x]);
 				}
 			}

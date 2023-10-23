@@ -13,4 +13,5 @@ export class DeviceInfoService {
 
 	windowWidth$ = new BehaviorSubject(innerWidth);
 	isDesktopResolution$ = this.windowWidth$.pipe(map(width => width > 1099));
+	isNotDesktopResolution$ = this.isDesktopResolution$.pipe(map(bool => !bool));
 }

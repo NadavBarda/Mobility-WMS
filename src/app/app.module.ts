@@ -295,16 +295,13 @@ import { AddItemExtraToNamePipe } from './Pipes/add-item-extra-to-name.pipe';
 		CookieModule.withOptions(),
 		CanvasPopupComponent,
 		PdfViewerModule,
-
 	],
 	providers: [
 		{
 			provide: HTTP_INTERCEPTORS,
 			useClass: LoadingInterceptor,
-			multi: true
-			// multi: false,
+			multi: true,
 		},
-
 	],
 	bootstrap: [AppComponent],
 })
