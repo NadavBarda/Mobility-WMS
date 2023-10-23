@@ -25,6 +25,7 @@ import {
 	TruckDistributionExtra5Array,
 	TruckDistributionFinishBody,
 	ImageStored,
+	StoredDistributionTaskIDB,
 } from 'src/app/Interfaces/truck-distribution';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { generateTaskIdentifier, getTaskIdentifier, TEUDA_GROUP_B } from './methods';
@@ -1334,25 +1335,34 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	buildAndMarkOpenTasks() {
-		if (this.isTruckDistribution) {
-			const savedTruckDistribution = Object.keys(localStorage)
-				.filter(key => key.includes('Task-'))
-				.map(key => JSON.parse(decompress(localStorage[key])));
+	async buildAndMarkOpenTasks() {
+		if (!this.isTruckDistribution) return;
 
-			this.savedOrders$.next({});
+		let savedTruckDistribution: StoredDistributionTaskIDB[];
 
-			if (savedTruckDistribution.length) {
-				this.savedOrders$.next(
-					savedTruckDistribution.reduce((p, c: StoredDistributionTask) => {
-						p[c.main.clientid + c.main.status + c.main.address + (c.main.groupB || '')] = c;
-						return p;
-					}, {}),
-				);
-
-				console.log(this.savedOrders$.value, this.allTruckDistributionTeudotDisplay$.value);
-			}
+		try {
+			this._loading.changeMessageBackToDefault();
+			this._loading.changeLoadingStatuses({ isLoading: true });
+			savedTruckDistribution = await this._indexedDB.getAllTruckDistributionTasks();
+		} catch (error) {
+			this._loading.changeLoadingStatuses({ isLoading: false });
+			alert('לא ניתן להביא משימות שמורות');
+			throw '';
 		}
+
+		this._loading.changeLoadingStatuses({ isLoading: false });
+		this.savedOrders$.next({});
+
+		if (!savedTruckDistribution?.length) return;
+
+		this.savedOrders$.next(
+			savedTruckDistribution.reduce((p, c: StoredDistributionTaskIDB) => {
+				p[c.main.clientid + c.main.status + c.main.address + (c.main.groupB || '')] = c;
+				return p;
+			}, {}),
+		);
+
+		console.log(this.savedOrders$.value, this.allTruckDistributionTeudotDisplay$.value);
 	}
 
 	openSavedOrdersPopup() {

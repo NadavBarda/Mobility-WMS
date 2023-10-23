@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import Dexie, { Table } from 'dexie';
 import { AllProducts, AllProductsLikut } from '../Interfaces/SQL-morning-responses';
 
-import { ImageStored, TruckDistributionStored, TruckDistributionTaskDisplayExtended } from '../Interfaces/truck-distribution';
+import { ImageStored, StoredDistributionTask, StoredDistributionTaskIDB, TruckDistributionStored, TruckDistributionTaskDisplayExtended } from '../Interfaces/truck-distribution';
 
 // type columnType =
 
@@ -35,17 +35,19 @@ export class IndexedDBService extends Dexie {
 	private images: Table<Data<ImageStored>, number>;
 	private truckDistribution: Table<Data<TruckDistributionStored>, number>;
 	private allProducts: Table<Data<AllProductsLikut[]>, number>;
-	private truckDistributionTasks: Table<Data<TruckDistributionTaskDisplayExtended>, number>;
+	private truckDistributionTasks: Table<Data<StoredDistributionTaskIDB>, number>;
+
+	fetchingFromStorage = false;
 
 	constructor() {
 		super('Mobility');
 
 		// Define the database schema
-		this.version(4).stores({
+		this.version(6).stores({
 			// allProducts:
 			// 	'++idbID, IC, qt, discount, company, Stock, Product_Name, ProductId, BP, BD, BS, BM, ItemBarcode, IGC, IDGR, ItemPack, ItemPicName, MinPrice, Price, RE, BB, ItemExtra1, ItemExtra2, ItemExtra3, ItemExtra4, ItemExtra5, PKD, CPP, NetPrice',
 			// orders: '++idbID, allorder,teudaInfo,ClientId,Company,DocType',
-			truckTasks: '++id, address,clientid,clientName,phone,status,taskID,totalRow,totalTeudot,storageKey',
+			truckDistributionTasks: '++id,storageKey',
 			images: '++id, taskIdentifier',
 			truckDistribution: '++id',
 			allProducts: '++id',
@@ -149,7 +151,7 @@ export class IndexedDBService extends Dexie {
 	}
 
 	// TruckTask
-	async storeTruckDistributionTask(details: TruckDistributionTaskDisplayExtended) {
+	async storeTruckDistributionTask(details: StoredDistributionTaskIDB) {
 		const { storageKey } = details;
 
 		let doesExist;
@@ -165,7 +167,12 @@ export class IndexedDBService extends Dexie {
 		return await this.truckDistributionTasks.add(details);
 	}
 	async getTruckDistributionTask(storageKey: string) {
+		if (!this.truckDistributionTasks) return [];
 		return await this.truckDistributionTasks.where('storageKey').equals(storageKey).toArray();
+	}
+	async getAllTruckDistributionTasks() {
+		if (!this.truckDistributionTasks) return [];
+		return await this.truckDistributionTasks.toArray();
 	}
 
 	async deleteTruckDistributionTask(storageKey: string) {

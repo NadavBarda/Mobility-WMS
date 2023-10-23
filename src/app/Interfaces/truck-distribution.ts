@@ -148,7 +148,9 @@ export type TruckDistributionExtrasResponse = {
 	MustFill: 0 | 1;
 };
 
-export type StoredDistributionTask = { sub: ProductDisplay[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string; remarks: string; Coordinates?: string } };
+export type StoredDistributionTask = { sub: TruckDistributionSubSQL[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string; remarks: string; Coordinates?: string } };
+
+export type StoredDistributionTaskIDB = StoredDistributionTask & { storageKey: string };
 
 export type TruckDistributionTaskDisplayWithAssignment = TruckDistributionTaskDisplay & {
 	AssignTo: string | null;
