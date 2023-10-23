@@ -17,7 +17,7 @@ export class TapDirective implements OnInit {
 	};
 	doubleTapGesture = {
 		name: 'doubleTap',
-		enabled: false,
+		enabled: true,
 		interval: 300,
 	};
 

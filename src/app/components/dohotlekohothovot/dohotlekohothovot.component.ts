@@ -604,4 +604,8 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	// 			},
 	// 		});
 	// }
+
+	getFromEndpointInstead(){
+		
+	}
 }
