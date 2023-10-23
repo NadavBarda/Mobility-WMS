@@ -24,6 +24,7 @@ export class StorageService {
 			await this._IDB.deleteAllImages();
 			await this._IDB.deleteAllProductsDB();
 			await this._IDB.deleteTruckDistributionDB();
+			await this._IDB.deleteAllTruckDistributionTasks();
 		} catch (error) {}
 	}
 
