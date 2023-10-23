@@ -14,7 +14,7 @@ import { TextService } from 'src/app/services/text.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingFinishBody } from 'src/app/Interfaces/truck-loading';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { PDFTextOptions, TruckDistributionFinishBody, TruckDistributionSubSQL, TruckDistributionTaskDisplayExtended } from 'src/app/Interfaces/truck-distribution';
+import { PDFTextOptions, StoredDistributionTaskIDB, TruckDistributionFinishBody, TruckDistributionSubSQL, TruckDistributionTaskDisplayExtended } from 'src/app/Interfaces/truck-distribution';
 import { compress, decompress } from 'lz-string';
 import { LoadingService } from 'src/app/services/loading.service';
 import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
@@ -103,7 +103,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		signed: false,
 		dataURL: '',
 	});
-	storedTask: TruckDistributionOpened;
+	storedTask: StoredDistributionTaskIDB & { id?: number };
 
 	generatedTaskID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
 	imageArray = new Array(this._truckLoading.howManyPicturesCanAttach).fill(1).map((_, i) => i + 1);
@@ -278,7 +278,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			this.taskStatus = task.status;
 
 			if (!this.storedTask) {
-				this.storedTask = { sub, main: task as TruckDistributionTaskDisplayExtended };
+				this.storedTask = { sub, main: task as TruckDistributionTaskDisplayExtended, storageKey: this._truckDistribution.truckDistributionOpened.task.storageKey };
 			}
 
 			if (!this._truckDistribution.extras$.value.length) {
@@ -642,62 +642,75 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		});
 	}
 
-	handleTaskStorage(mode: 'get'): void;
-	handleTaskStorage(mode: 'set', signature: string): void;
-	handleTaskStorage(mode: 'get' | 'set', signature = ''): void {
+
+
+	async handleTaskStorage(mode: 'get');
+	async handleTaskStorage(mode: 'set', signature: string);
+	async handleTaskStorage(mode: 'get' | 'set', signature = '') {
 		// const tasks = this._indexedDB.getTasks();
 		// console.log(tasks);
+		try {
+			let key = '',
+				clientid = '',
+				address = '',
+				status = '';
+			if (this._truckDistribution.truckDistributionOpened.task) {
+				({ clientid, address, status } = this._truckDistribution.truckDistributionOpened.task);
+				key = `Task-${clientid},${status},${address}`;
+			}
+			if (mode === 'get') {
+				if (!key || !clientid || !address || !status) return;
+				// let stored = localStorage.getItem(key);
 
-		let key = '',
-			clientid = '',
-			address = '',
-			status = '';
-		if (this._truckDistribution.truckDistributionOpened.task) {
-			({ clientid, address, status } = this._truckDistribution.truckDistributionOpened.task);
-			key = `Task-${clientid},${status},${address}`;
-		}
-		if (mode === 'get') {
-			if (!key || !clientid || !address || !status) return;
-			const stored = localStorage.getItem(key);
-			if (stored) {
-				const parsed: TruckDistributionOpened = JSON.parse(decompress(stored));
+				const stored = await this._indexedDB.getTruckDistributionTask(key);
 
-				if (parsed?.sub?.length && this.pageMode$.value.includes('truck')) {
-					console.log(parsed);
+				if (stored?.length) {
+					// const parsed: TruckDistributionOpened = JSON.parse(decompress(stored));
 
-					if (this.isTruckDistribution) {
-						this.storedTask = parsed;
-						this.generatedTaskID = parsed.main.taskID;
-						const signature = parsed.finishOptions?.signature;
-						if (signature) {
-							this.updateSignatureState({ dataURL: signature, signed: true });
+					const task = stored[0];
+
+					if (task?.sub?.length && this.pageMode$.value.includes('truck')) {
+						// console.log(parsed);
+
+						if (this.isTruckDistribution) {
+							this.storedTask = task;
+							this.generatedTaskID = task.main.taskID;
+							const signature = task.finishOptions?.signature;
+							if (signature) {
+								this.updateSignatureState({ dataURL: signature, signed: true });
+							}
 						}
 					}
 				}
 			}
-		}
 
-		if (mode === 'set' && this.isTruckDistribution) {
-			const { main, sub } = this.storedTask;
+			if (mode === 'set' && this.isTruckDistribution) {
+				const { main, sub } = this.storedTask;
 
-			main.taskID = this.generatedTaskID;
+				main.taskID = this.generatedTaskID;
 
-			const { remarks } = this.form.value;
+				const { remarks } = this.form.value;
 
-			let Coordinates = {};
+				let Coordinates = {};
 
-			if (typeof this.location !== 'string') {
-				Coordinates = { Coordinates: JSON.stringify(this.location) };
+				if (typeof this.location !== 'string') {
+					Coordinates = { Coordinates: JSON.stringify(this.location) };
+				}
+
+				const obj = {
+					storageKey: this.storedTask.main.storageKey,
+					sub,
+					main,
+					finishOptions: { signature, remarks, ...Coordinates },
+				};
+
+				// const stringified = compress(JSON.stringify(obj));
+				// localStorage.setItem(key, obj);
+
+				await this._indexedDB.storeTruckDistributionTask(obj);
 			}
-
-			const obj: any = {
-				sub,
-				main,
-				finishOptions: { signature, remarks, ...Coordinates },
-			};
-
-			const stringified = compress(JSON.stringify(obj));
-			localStorage.setItem(key, stringified);
+		} catch (err) {
+			console.error(err);
 		}
 	}
 

@@ -82,6 +82,8 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	agentsToGet = [];
 
+	withSingleAgentQuery = this._ss.CustomerInformation.AllDebtsReport === '1' && this.isAdmin;
+
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -127,26 +129,16 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		// 	return;
 		// }
 
-		const [UserName, AgentId, AllClients, allHovotLS] = [
-			localStorage.getItem('UserName'),
-			localStorage.getItem('AgentId'),
-			localStorage.getItem('AllClients'),
-			localStorage.getItem('AllHovotHeaders'),
-		];
+		const [UserName, AgentId, allHovotLS] = [localStorage.getItem('UserName'), localStorage.getItem('AgentId'), localStorage.getItem('AllHovotHeaders')];
 
-		if (UserName === null || AgentId === null || AllClients === null) {
+		if (UserName === null || AgentId === null) {
 			this.router.navigate(['login']);
 		}
 
 		this._ss.UserNameConnected = UserName;
 		this._ss.AgentIdConnected = AgentId;
 
-		if (!AllClients) {
-			this.router.navigate(['login']);
-			return;
-		}
-
-		this.AllClients = JSON.parse(decompress(AllClients));
+		await this.handleGetAllClients();
 
 		if (allHovotLS) {
 			const hovot: HovotHeaders[] = JSON.parse(decompress(allHovotLS));
@@ -184,7 +176,9 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		});
 
 		if (this.isAdmin) {
-			this.AllClients = this.AllClients.map(client => ({ ...client, agent: [] }));
+			if (!this.withSingleAgentQuery) {
+				this.AllClients = this.AllClients.map(client => ({ ...client, agent: [] }));
+			}
 			await this.handleAdminGetAllClients();
 		}
 
@@ -241,6 +235,12 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		}
 
 		await this.handleGetAgents();
+
+		if (this.withSingleAgentQuery) {
+			const agentsSet = new Set((this.AllClients as any).map(c => c.CustAgentCode));
+			this.dropdownList = this.dropdownList.filter(ag => agentsSet.has(ag.AgentID));
+			return;
+		}
 		if (this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin) {
 			this.AllClients = this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin;
 			return;
@@ -563,11 +563,17 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		if (action !== 'single') {
 			this.AllClients = this.AllClientsSearch;
 		} else {
-			if (this.agents.value && this.agents.value.length) {
+			if (this.agents.value?.length) {
 				this.AllClients = this.AllClientsSearch.filter(client => {
-					for (const a of client.agent) {
-						if (this.agents.value.find(ag => ag.AgentID === a)) {
+					if (this.withSingleAgentQuery) {
+						if (this.agents.value.find(ag => ag.AgentID === client.CustAgentCode)) {
 							return true;
+						}
+					} else {
+						for (const a of client.agent) {
+							if (this.agents.value.find(ag => ag.AgentID === a)) {
+								return true;
+							}
 						}
 					}
 					return false;
@@ -604,4 +610,51 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	// 			},
 	// 		});
 	// }
+
+	async handleGetAllClients() {
+		const getAllClientsFromStorage = () => {
+			const allClients = localStorage.getItem('AllClients');
+			if (!allClients) {
+				this.router.navigate(['login']);
+				alert('לא ניתן להביא נתונים');
+				return;
+			}
+
+			this.AllClients = JSON.parse(decompress(allClients));
+		};
+
+		if (this.withSingleAgentQuery && this.isAdmin) {
+			try {
+				await this.getFromEndpointInstead();
+				return;
+			} catch (error) {
+				getAllClientsFromStorage();
+				return;
+			}
+		}
+
+		getAllClientsFromStorage();
+	}
+
+	async getFromEndpointInstead() {
+		return await new Promise<void>((resolve, reject) => {
+			this._ss
+				.getClientDebtsSummedAsAdmin()
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') {
+							console.log(res);
+							return resolve();
+						}
+
+						this.AllClients = res.recordset.filter(client => client.COD);
+						return resolve();
+					},
+					error: err => {
+						reject();
+					},
+				});
+		});
+	}
 }

@@ -1,4 +1,4 @@
-import { BrowserModule } from '@angular/platform-browser';
+import { BrowserModule, HammerModule } from '@angular/platform-browser';
 import { LOCALE_ID, NgModule } from '@angular/core';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AppRoutingModule } from './app-routing.module';
@@ -269,11 +269,12 @@ import { AddItemExtraToNamePipe } from './Pipes/add-item-extra-to-name.pipe';
 		MobilitydashbordTableHeaderComponent,
 		MapDistributionComponent,
 		MapDistributionPopupComponent,
-  TaskSendingStatusPipe,
-  AddItemExtraToNamePipe,
+		TaskSendingStatusPipe,
+		AddItemExtraToNamePipe,
 	],
 	imports: [
 		BrowserModule,
+		HammerModule,
 		AppRoutingModule,
 		HttpClientModule,
 		FormsModule,
@@ -295,7 +296,13 @@ import { AddItemExtraToNamePipe } from './Pipes/add-item-extra-to-name.pipe';
 		CanvasPopupComponent,
 		PdfViewerModule,
 	],
-	providers: [{ provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true }],
+	providers: [
+		{
+			provide: HTTP_INTERCEPTORS,
+			useClass: LoadingInterceptor,
+			multi: true,
+		},
+	],
 	bootstrap: [AppComponent],
 })
 export class AppModule {}

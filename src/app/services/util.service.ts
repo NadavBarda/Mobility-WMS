@@ -117,6 +117,14 @@ export class UtilService {
 	navigateBack() {
 		history.back();
 	}
+
+	stopEventPropogation(e: Event) {
+		e.stopPropagation();
+	}
+
+	randomNumber(limit?: number) {
+		return Math.random() * (limit || 1);
+	}
 }
 
 export type ExcelObject = { data: any[]; headers?: string[]; filename: string; extension: 'csv' | 'xlsx' };
