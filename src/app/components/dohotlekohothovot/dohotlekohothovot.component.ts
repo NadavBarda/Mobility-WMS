@@ -82,7 +82,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	agentsToGet = [];
 
-	withSingleAgentQuery = this._ss.CustomerInformation.AllDebtsReport === '1';
+	withSingleAgentQuery = this._ss.CustomerInformation.AllDebtsReport === '1' && this.isAdmin;
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
