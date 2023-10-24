@@ -692,8 +692,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.SentTodayPopSecond = false;
 	}
 
-	MoveToDailyReport() {
-		this.router.navigate(['daily-report']);
+	MoveToDailyReport(options: { source: 'menu' } | { source: 'card'; client: AllClients }) {
+		if (options.source === 'menu' || this._ss.CustomerInformation.Ldt_MoveToAgentDocuments !== '1') {
+			this.router.navigate(['daily-report']);
+			return;
+		}
+
+		this._ss.AutoMoveAgentOrders = 1;
+		this._ss.AutoMoveHovot = 0;
+		this._ss.OneClientInfo = options.client;
+		this._ss.ClientForRETURN = options.client.ClientId;
+
+		this._ss.AllClientsHold = this.AllClients;
+		this.router.navigate(['client-card']);
 	}
 
 	MoveToDohot() {

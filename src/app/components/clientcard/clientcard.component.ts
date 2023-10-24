@@ -139,9 +139,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 					// this.LoadingHovot = true
 
-					if (this._ss.AutoMoveHovot === 1) {
-						this.router.navigate(['client-hovot'], { replaceUrl: true });
-					}
+					this.handleAutoMovesAfterLoad('after-hovot');
 				} else {
 					this.hovotStatus = 'ישנה תקלת תקשורת, לא ניתן לראות חובות';
 				}
@@ -163,9 +161,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 				this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
 
-				if (this._ss.AutoMoveHovot === 1) {
-					this.router.navigate(['client-hovot'], { replaceUrl: true });
-				}
+				this.handleAutoMovesAfterLoad('after-hovot');
 			} else {
 				this.LoadingHovot = false;
 
@@ -179,9 +175,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 							this._ss.OneClientInfoDebt = this._ss.OneClientInfoDebt.recordset;
 							this.LoadingHovot = true;
 
-							if (this._ss.AutoMoveHovot === 1) {
-								this.router.navigate(['client-hovot'], { replaceUrl: true });
-							}
+							this.handleAutoMovesAfterLoad('after-hovot');
 						},
 						err => {
 							clearTimeout(this.timeoutID);
@@ -200,9 +194,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 								this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
 
-								if (this._ss.AutoMoveHovot === 1) {
-									this.router.navigate(['client-hovot']);
-								}
+								this.handleAutoMovesAfterLoad('after-hovot');
 							} else {
 								this.hovotStatus = 'ישנה תקלת תקשורת, לא ניתן לראות חובות';
 							}
@@ -249,9 +241,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 							}
 							this._ss.TeudotPerClient = this.TeudotPerClient;
 							this.TeudotPerClient.sort((a, b) => new Date(b.TeudaCreateDate).getTime() - new Date(a.TeudaCreateDate).getTime());
-							if (this._ss.AutoMoveHovot === 1) {
-								this.router.navigate(['client-hovot'], { replaceUrl: true });
-							}
+							this.handleAutoMovesAfterLoad('after-teudot');
 						},
 						err => {
 							// alert( "ישנה תקלה בשרת, לא התקבלו תעודות לקוח");
@@ -272,9 +262,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 				this._ss.TeudotPerClient = this.TeudotPerClient;
 				this.TeudotPerClient.sort((a, b) => new Date(b.TeudaCreateDate).getTime() - new Date(a.TeudaCreateDate).getTime());
 
-				if (this._ss.AutoMoveHovot === 1) {
-					this.router.navigate(['client-hovot'], { replaceUrl: true });
-				}
+				this.handleAutoMovesAfterLoad('after-teudot');
 			}
 		}
 	}
@@ -304,6 +292,16 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		//   this.router.navigate(['products'])
 
 		// }
+	}
+
+	handleAutoMovesAfterLoad(from: 'after-hovot' | 'after-teudot') {
+		if (from === 'after-hovot' && this._ss.AutoMoveHovot) {
+			this.router.navigate(['client-hovot'], { replaceUrl: true });
+		}
+
+		if (from === 'after-teudot' && this._ss.AutoMoveAgentOrders) {
+			this.router.navigate(['client-teudot'], { replaceUrl: true });
+		}
 	}
 
 	public MoveMismachim() {

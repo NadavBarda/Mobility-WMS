@@ -142,8 +142,10 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 						for (let y = 0; y < this.AllClients.length; y++) {
 							this.AllClients[y].ClientId = this.AllClients[y].ClientID;
 							if (this.AllClientsName[x].ClientId === this.AllClients[y].ClientID) {
-								if (this.AllClientsName[x].Client_Name) {
+								if (!this.AllClients[y].ClientName && this.AllClientsName[x].Client_Name) {
 									this.AllClients[y].Client_Name = this.AllClients[y].ClientName = this.AllClientsName[x].Client_Name;
+								} else {
+									this.AllClients[y].Client_Name = this.AllClients[y].ClientName;
 								}
 							}
 							try {

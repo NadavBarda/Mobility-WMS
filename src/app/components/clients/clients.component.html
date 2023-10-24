@@ -161,7 +161,7 @@
 								></div>
 								<div class="shop__card-basket shop__card-basket_refresh" *ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1" (click)="MoveToProductsAhzara(ac)"></div>
 								<div class="shop__card-info">
-									<div class="shop__card-info-block" *ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1'; else elseBlock" (click)="MoveToDailyReport()">
+									<div class="shop__card-info-block" *ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1'; else elseBlock" (click)="MoveToDailyReport({ source: 'card', client: ac })">
 										<div class="shop__card-info-text shop__card-info-text_title">הזמנה אחרונה:</div>
 										<div class="shop__card-info-text">{{ ac.Ldt }}</div>
 									</div>
@@ -500,7 +500,7 @@
 			</div>
 			<div class="main-menu__border" *ngIf="!isCatalogAgent"></div>
 			<div class="main-menu__row" *ngIf="!isCatalogAgent">
-				<div class="main-menu__col" (click)="MoveToDailyReport()">
+				<div class="main-menu__col" (click)="MoveToDailyReport({ source: 'menu' })">
 					<div class="main-menu__col-icon image">
 						<img src="/assets/images/burger/icon-calendar.svg" alt="icon" />
 					</div>
@@ -612,7 +612,9 @@
 					<!-- <button *ngIf="dtpc.DocType === 11" style="    position: absolute; right: -9%; top: 50%; translate: 0 -50%; scale: 0.7;" mat-raised-button color="warn">שכפל</button> -->
 					<label class="shop-filter__radio custom-radio" style="font-weight: bold" id="doc{{ dtpc.DocType }}"
 						>{{ dtpc.DocName }} <span id="numofitems{{ dtpc.DocType }}"></span
-						><span *ngIf="OpenOrder[dtpc.DocType] && _ss.CustomerInformation.CustSeePrice !== '1' && (_ss.OneClientInfo.DSP !== 2 || TotalOrderOverride === '1')"> - {{ OpenOrder[dtpc.DocType].total | number : '1.0-2' }}</span>
+						><span *ngIf="OpenOrder[dtpc.DocType] && _ss.CustomerInformation.CustSeePrice !== '1' && (_ss.OneClientInfo.DSP !== 2 || TotalOrderOverride === '1')">
+							- {{ OpenOrder[dtpc.DocType].total | number : '1.0-2' }}</span
+						>
 						<input type="radio" name="shop-filter" />
 						<span class="custom-radio__checkmark"></span>
 					</label>

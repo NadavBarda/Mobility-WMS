@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from '@angular/router';
+import { NavigationBehaviorOptions, Router } from '@angular/router';
 import { TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-reports-responses';
 
 @Component({
@@ -17,6 +17,7 @@ export class ClientteudotComponent implements OnInit {
 	ForLenghtError;
 	isLoading = this._ss.CustomerInformation?.CustGetInfoWhenEnter === '1';
 	history = history;
+	skipLocationChange = false;
 
 	ngOnInit(): void {
 		window.scrollTo(0, 0);
@@ -50,6 +51,9 @@ export class ClientteudotComponent implements OnInit {
 
 						// Currently SQL orders by teudanum
 						this.TeudotPerClient.sort((a, b) => new Date(b.TeudaCreateDate).getTime() - new Date(a.TeudaCreateDate).getTime());
+
+						this.handleCheckIfOnlyOneTeudaInArray();
+						return;
 					},
 					err => {},
 				);
@@ -66,7 +70,19 @@ export class ClientteudotComponent implements OnInit {
 				}
 				this._ss.TeudotPerClient = this.TeudotPerClient;
 				this.TeudotPerClient.sort((a, b) => new Date(b.TeudaCreateDate).getTime() - new Date(a.TeudaCreateDate).getTime());
+
+				this.handleCheckIfOnlyOneTeudaInArray();
+				return;
 			}
+		}
+
+		this.handleCheckIfOnlyOneTeudaInArray();
+	}
+
+	handleCheckIfOnlyOneTeudaInArray() {
+		if (this.TeudotPerClient?.length === 1) {
+			this.skipLocationChange = true;
+			this.MoveToTeudaEach(this.TeudotPerClient[0].TeudaNum);
 		}
 	}
 
@@ -78,6 +94,13 @@ export class ClientteudotComponent implements OnInit {
 		}
 
 		this._ss.EachClientEachOrder = this.EachClientEachOrder;
-		this.router.navigate(['client-teudot-each']);
+
+		const navigateOptions: NavigationBehaviorOptions = {};
+
+		if (this.skipLocationChange) {
+			navigateOptions.replaceUrl = true;
+		}
+
+		this.router.navigate(['client-teudot-each'], navigateOptions);
 	}
 }
