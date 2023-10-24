@@ -26,9 +26,18 @@
 	<iframe *ngIf="!!currentPositionUrl" width="425" height="350" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" [src]="currentPositionUrl"></iframe>
 
 	<hr />
-	<h2>Image</h2>
+	<h2>Image Upload</h2>
 	<input type="file" name="picture" accept="image/*" capture="user" #file />
 	<button class="primary-button" (click)="getFile(file)">console log element</button>
+
+	<hr />
+	<h2>Image Zoom</h2>
+	<!-- <button class="primary-button" (click)="showSampleImageForZoom = !showSampleImageForZoom">Show Image</button> -->
+	<div class="image-wrapper">
+		<!-- <pan-zoom [config]="panZoomConfig"> -->
+			<img #imageElement [src]="sampleImageURL" alt="image" />
+		<!-- </pan-zoom> -->
+	</div>
 
 	<hr />
 	<h2>DB Test</h2>
@@ -63,7 +72,7 @@
 		<button (click)="detectedCode = ''" class="btn btn-info">reset barcode</button>
 		<!-- <button (click)="sound()" class="btn btn-danger">Play with Sound</button> -->
 	</div>
-	<video #videoElement *ngIf="supportsVideo; else noVideo" id="video" width="640" height="480"></video>
+	<video #videoElement *ngIf="supportsVideo; else noVideo" id="video" width="380" height="480"></video>
 	<ng-template #noVideo>
 		<h4>Video not supported</h4>
 	</ng-template>

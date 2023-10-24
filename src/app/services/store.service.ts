@@ -119,7 +119,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V643.9';
+	VersionNumber = 'V644';
 
 	SaveTeudotDohot = null;
 
@@ -156,7 +156,8 @@ export class StoreService {
 	AllMismachimClient;
 	SeeArizot = true;
 
-	AutoMoveHovot = 0;
+	AutoMoveHovot: 0 | 1 = 0;
+	AutoMoveAgentOrders: 0 | 1 = 0;
 
 	// V_AllProducts2Comp
 	// go to only if offline
@@ -1534,7 +1535,7 @@ export class StoreService {
 
 		this.BackFromClientCard = this.duplicatedTeudaAndCleanupForFilter = this.FromProductsToDohot = false;
 
-		this.AutoMoveHovot = this.NoObligoCheck = this.CheckMinPrice = 0;
+		this.AutoMoveHovot = this.NoObligoCheck = this.CheckMinPrice = this.AutoMoveAgentOrders = 0;
 
 		this.HearaNewOrder1 = this.HearaNewOrder2 = this.HearaNewOrder3 = this.HearaNewOrder4 = '';
 	}

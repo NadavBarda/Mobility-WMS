@@ -5,6 +5,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { catchError, from, map, Observable, switchMap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
+import { translateDateForSQLServer } from 'src/app/Utility/functions';
 
 @Component({
 	selector: 'app-clientactiv',
@@ -93,11 +94,29 @@ export class ClientactivComponent implements OnInit {
 
 		this.Loading = true;
 
+		const BikorString: any = {
+			VisitID: this.NewCartBikor,
+			ClientID: this._ss.OneClientInfo.ClientId,
+			ResonID: this.form.controls.Reason.value,
+			PicName: this.image?.name || '0',
+			company: this._ss.OneClientInfo.company,
+			ResDesc: this.ReasonRemark,
+			AgentID: this._ss.AgentIdConnected,
+			ClientName: this._ss.OneClientInfo.Client_Name,
+		};
+
+		const translatedDate = translateDateForSQLServer(new Date()).toISOString();
+		const statusRemark = this.form.controls['Report'].value + ' ';
+
 		if (this.form.controls['Status'].value === 'enter') {
-			this.StatusRemark = this.form.controls['Report'].value + ' ' + 'כניסה';
+			this.StatusRemark = statusRemark + 'כניסה';
+			BikorString.Enter = translatedDate;
 		} else if (this.form.controls['Status'].value === 'exit') {
-			this.StatusRemark = this.form.controls['Report'].value + ' ' + 'יציאה';
+			this.StatusRemark = statusRemark + 'יציאה';
+			BikorString.Exit = translatedDate;
 		}
+
+		BikorString.Remark = this.StatusRemark;
 
 		if (this.Reasons) {
 			for (let x = 0; x < this.Reasons.length; x++) {
@@ -108,6 +127,8 @@ export class ClientactivComponent implements OnInit {
 				}
 			}
 		}
+
+		BikorString.ResDesc = this.ReasonRemark;
 
 		if (this.form.controls['Reason'].value.length === 0) {
 			alert('חייב לבחור סיבת אי מכירה');
@@ -132,6 +153,8 @@ export class ClientactivComponent implements OnInit {
 						Longitude: '0',
 						ResDesc: this.ReasonRemark,
 						AgentID: this._ss.AgentIdConnected,
+						ClientName: this._ss.OneClientInfo.Client_Name,
+						DATAString: JSON.stringify(BikorString),
 					})
 					.subscribe(
 						res => {

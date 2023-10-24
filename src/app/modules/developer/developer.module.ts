@@ -4,6 +4,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { DeveloperInfoComponent } from 'src/app/components/developer-info/developer-info.component';
 import { SharedModule } from '../shared/shared.module';
 import { CanvasPopupComponent } from 'src/app/components/canvas-popup/canvas-popup.component';
+// import { NgxPanZoomModule } from 'ngx-panzoom';
 
 const routes: Routes = [
 	{

@@ -18,6 +18,8 @@ import { DOCUMENT } from '@angular/common';
 import { lorem } from './lorem';
 // import jsPDF from 'jspdf';
 import { HttpClient } from '@angular/common/http';
+// import { PanZoomAPI, PanZoomConfig } from 'ngx-panzoom';
+// import * as Hammer from 'hammerjs';
 
 @Component({
 	selector: 'app-developer-info',
@@ -74,6 +76,9 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 
 	shouldShowPDFPopup$ = new BehaviorSubject(false);
 	destroy$ = new Subject<void>();
+
+	// readonly panZoomConfig: PanZoomConfig = new PanZoomConfig({ zoomLevels: 3, neutralZoomLevel: 0.2, initialZoomLevel: 0.4 });
+	// private readonly panZoomAPI: BehaviorSubject<PanZoomAPI> = this.panZoomConfig.api;
 
 	async ngOnInit() {
 		// from(this.entries$)
@@ -325,6 +330,12 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 
 	ngAfterViewInit(): void {
 		if (!this.video) this.video = this.videoElement.nativeElement;
+
+		if (this.imageElement.nativeElement) {
+			const hammer = new Hammer(this.imageElement.nativeElement);
+
+			hammer.get('pinch').set({ enable: true });
+		}
 	}
 
 	downloadSignature() {
@@ -403,6 +414,12 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 
 	pdfSRC = `https://shaniv.mobilityltd.net:1000/PDFs/file2.pdf`;
 	downloadImageURL = 'https://shaniv.mobilityltd.net:1001/mobil/download-image/C%3A%5Cmobility%5Cserver%5Cassets%5CM3100100104501.jpg';
+	sampleImageURL = `https://mobilityltd.net/assets/images/basket/process/save.gif`;
+	showSampleImageForZoom = false;
+
+	@ViewChild('imageElement') imageElement: ElementRef<HTMLImageElement>;
+
+	readFile() {}
 
 	dragStart(event: Event) {
 		event.preventDefault();
