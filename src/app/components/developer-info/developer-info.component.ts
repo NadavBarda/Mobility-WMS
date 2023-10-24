@@ -18,6 +18,7 @@ import { DOCUMENT } from '@angular/common';
 import { lorem } from './lorem';
 // import jsPDF from 'jspdf';
 import { HttpClient } from '@angular/common/http';
+import PinchZoom from 'pinch-zoom-js';
 
 @Component({
 	selector: 'app-developer-info',
@@ -403,6 +404,19 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 
 	pdfSRC = `https://shaniv.mobilityltd.net:1000/PDFs/file2.pdf`;
 	downloadImageURL = 'https://shaniv.mobilityltd.net:1001/mobil/download-image/C%3A%5Cmobility%5Cserver%5Cassets%5CM3100100104501.jpg';
+
+	isPinchZoomEnabled = false;
+	@ViewChild('imageElement') imageElement: ElementRef<HTMLImageElement>;
+
+	initiateZoomOnImage() {
+		if (this.isPinchZoomEnabled) return;
+
+		if (!this.imageElement.nativeElement) return;
+
+		new PinchZoom(this.imageElement.nativeElement);
+
+		this.isPinchZoomEnabled = true;
+	}
 
 	dragStart(event: Event) {
 		event.preventDefault();

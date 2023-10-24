@@ -3,17 +3,29 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
-import { debounceTime, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, debounceTime, map, Observable, Subject, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { TextService } from 'src/app/services/text.service';
+import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/functions';
 
 type DocType = {
 	DocType: string;
 	DocName: string;
 };
 
-type Methods = 'GetAllOrdersOneAgent' | 'handleGetBrandTable' | 'getB2BOnlyOrders' | 'getB2BOrders' | 'handleGetAllReclamationOrders' | 'handleGetBrandTableAdmin';
+const pathsToPage = {
+	'b2b-to-agent': 'B2B',
+	'b2b-only': 'B2BOnly',
+	reclamation: 'reclamation',
+	'brands-admin': 'brandsAdmin',
+	brands: 'brands',
+	'dohot-bizoim-azmanot': 'bizoimAzmanot',
+} as const;
+
+type PossiblePaths = keyof typeof pathsToPage;
+type PageMode = typeof pathsToPage[PossiblePaths];
+
 @Component({
 	selector: 'app-dohotbizoimazmanot',
 	templateUrl: './dohotbizoimazmanot.component.html',
@@ -22,7 +34,11 @@ type Methods = 'GetAllOrdersOneAgent' | 'handleGetBrandTable' | 'getB2BOnlyOrder
 export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, public _text: TextService) {}
 
-	public form: FormGroup;
+	public form = this._fb.group({
+		Search: [''],
+		from: [<Date>null],
+		to: [<Date>null],
+	});
 	public AllOrdersBitzoimPerAgent;
 	public AllOrdersBitzoimPerAgentSave;
 	public Each = false;
@@ -31,16 +47,10 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	public TotalArray = 0;
 	public ArrayChecked = [];
 
-	today = new Date();
-	windowWidth = innerWidth;
-	movingOffset = { x: 0, y: 0 };
-
 	LoadingSeeTeuda = false;
 	SeeTeudaLoaded = false;
 
 	selectedTeudaToOpenPopup = null;
-
-	document = document;
 
 	destroy$: Subject<void> = new Subject();
 
@@ -50,15 +60,12 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 	remarks = [];
 
-	isB2B = location.pathname.includes('b2b-to-agent');
-	isB2BOnly = location.pathname.includes('b2b-only');
-	isReclamations = location.pathname.includes('reclamation');
-	isBrands = location.pathname.includes('brands');
-	isBrandsAdmin = location.pathname.includes('brands-admin');
+	pageMode$ = new BehaviorSubject<PageMode>(this.getInitialPageMode());
 
+	isNotReclamation$ = this.pageMode$.pipe(map(page => page !== 'reclamation'));
 	isRemarkPopupOpen = false;
 
-	title = 'ביצועים תעודות';
+	title$ = this.pageMode$.pipe(map(page => this.getPageTitle(page)));
 
 	docTypes;
 	docTypesControl = new FormControl<Array<DocType>>([], { nonNullable: true });
@@ -90,7 +97,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			this.router.navigate(['login']);
 		}
 
-		if (!this.isReclamations) {
+		if (this.pageMode$.value !== 'reclamation') {
 			const docTypes = localStorage.getItem('AllDocTypesSave');
 
 			if (docTypes) {
@@ -98,23 +105,11 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		this.resolveTitleAndInitialDatabaseCall();
+		this.resolveInitialDatabaseCall();
 
 		window.scrollTo(0, 0);
 
-		this.form = this._fb.group({
-			Search: [''],
-			from: [''],
-			to: [''],
-		});
-
-		if (!this.isReclamations) {
-			this.initiateSearchObservable();
-		}
-
-		if (this.isReclamations) {
-			this.initiateReclamationSearchObservable();
-		}
+		this.initiateSearchObservable();
 	}
 
 	ngOnDestroy(): void {
@@ -137,29 +132,29 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	dateFilterFunction = (date: Date): boolean => {
 		const dates = this.datesFilter;
 
-		const actualDate = new Date(date.getTime() + 1000 * 60 * 60 * 2);
+		const actualDate = translateDateForSQLServer(date);
 
 		return date ? dates.includes(actualDate.toISOString().slice(0, 10)) : false;
 	};
 
 	public ChooseDate() {
-		if (!this.form.controls['from'].value || !this.form.controls['to'].value) return;
+		if (!this.form.controls.from.value || !this.form.controls.to.value) return;
 
 		this.ArrayChecked = [];
 		this.TotalArrayChecked = 0;
 
-		const threeHours = 1000 * 60 * 60 * 3;
+		// const threeHours = 1000 * 60 * 60 * 3;
 
 		this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(biz => {
 			const teudaDate = new Date(biz.TeudaDate.slice(0, 10)).getTime();
 
-			if (this.form.controls['from'].value.toISOString().slice(0, 10) === this.form.controls['to'].value.toISOString().slice(0, 10)) {
-				return new Date(teudaDate).toISOString().slice(0, 10) === new Date(this.form.controls['from'].value.getTime() + threeHours).toISOString().slice(0, 10);
+			if (this.form.controls.from.value.toISOString().slice(0, 10) === this.form.controls.to.value.toISOString().slice(0, 10)) {
+				return new Date(teudaDate).toISOString().slice(0, 10) === translateDateForSQLServer(this.form.controls.from.value).toISOString().slice(0, 10);
 			}
 
 			return (
-				teudaDate >= new Date(new Date(this.form.controls['from'].value.getTime() + threeHours).toISOString().slice(0, 10)).getTime() &&
-				teudaDate <= new Date(new Date(this.form.controls['to'].value.getTime() + threeHours).toISOString().slice(0, 10)).getTime()
+				teudaDate >= new Date(translateDateForSQLServer(this.form.controls.from.value).toISOString().slice(0, 10)).getTime() &&
+				teudaDate <= new Date(translateDateForSQLServer(this.form.controls.to.value).toISOString().slice(0, 10)).getTime()
 			);
 		});
 
@@ -183,19 +178,19 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
 		}
 
-		if (this.form.controls['from'].value || this.form.controls['to'].value) {
+		if (this.form.controls.from.value || this.form.controls.to.value) {
 			const threeHours = 1000 * 60 * 60 * 3;
 
 			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgent.filter(biz => {
 				const teudaDate = new Date(biz.TeudaDate.slice(0, 10)).getTime();
 
-				if (this.form.controls['from'].value.toISOString().slice(0, 10) === this.form.controls['to'].value.toISOString().slice(0, 10)) {
-					return new Date(teudaDate).toISOString().slice(0, 10) === new Date(this.form.controls['from'].value.getTime() + threeHours).toISOString().slice(0, 10);
+				if (this.form.controls.from.value.toISOString().slice(0, 10) === this.form.controls.to.value.toISOString().slice(0, 10)) {
+					return new Date(teudaDate).toISOString().slice(0, 10) === new Date(this.form.controls.from.value.getTime() + threeHours).toISOString().slice(0, 10);
 				}
 
 				return (
-					teudaDate >= new Date(new Date(this.form.controls['from'].value.getTime() + threeHours).toISOString().slice(0, 10)).getTime() &&
-					teudaDate <= new Date(new Date(this.form.controls['to'].value.getTime() + threeHours).toISOString().slice(0, 10)).getTime()
+					teudaDate >= new Date(new Date(this.form.controls.from.value.getTime() + threeHours).toISOString().slice(0, 10)).getTime() &&
+					teudaDate <= new Date(new Date(this.form.controls.to.value.getTime() + threeHours).toISOString().slice(0, 10)).getTime()
 				);
 			});
 		}
@@ -227,30 +222,8 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	public ChangeMonth() {
-		window.scrollTo(0, 0);
-		// this.AllOrdersBitzoimPerAgent = []
-		this.ArrayChecked = [];
-		this.TotalArrayChecked = 0;
-		this.TotalArray = 0;
-		this.checkedObject = {};
-
-		setTimeout(() => {
-			console.log(this.form.controls['Month'].value);
-
-			if (this.form.controls['Month'].value.length) {
-				this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(order => this.form.controls['Month'].value.includes(new Date(order.TeudaDate).getMonth()));
-			} else {
-				this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
-			}
-			for (let x = 0; x < this.AllOrdersBitzoimPerAgent.length; x++) {
-				this.TotalArray += this.AllOrdersBitzoimPerAgent[x].TeudaTotalSum;
-			}
-		}, 100);
-	}
-
 	SearchClear() {
-		this.form.controls['Search'].reset();
+		this.form.controls.Search.reset();
 	}
 	public Loading = false;
 	public TeudotTableEach;
@@ -260,9 +233,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	@ViewChild('teudotTableNames') rightSideOfTeudaProducts: ElementRef<HTMLTableCellElement>;
 
 	public seeTeuda(TeudaNum, index) {
-		console.log(this.AllOrdersBitzoimPerAgent);
-		console.log(index);
-
+		document.body.classList.add('no-scroll');
 		this.selectedTeudaToOpenPopup = this.AllOrdersBitzoimPerAgent[index];
 		console.log(this.selectedTeudaToOpenPopup);
 		this.LoadingSeeTeuda = true;
@@ -299,7 +270,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 							err => {
 								alert('שגיאת שרת, אנא נסו שנית');
 								this.LoadingSeeTeuda = false;
-								this.document.body.classList.remove('no-scroll');
+								document.body.classList.remove('no-scroll');
 							},
 						);
 					} else {
@@ -319,7 +290,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			err => {
 				alert('שגיאת שרת, אנא נסו שנית');
 				this.LoadingSeeTeuda = false;
-				this.document.body.classList.remove('no-scroll');
+				document.body.classList.remove('no-scroll');
 			},
 		);
 	}
@@ -336,8 +307,8 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 	resetSort() {
 		this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
-		this.form.controls['from'].setValue([]);
-		this.form.controls['to'].setValue([]);
+		this.form.controls.from.reset();
+		this.form.controls.to.reset();
 		this.docTypesControl.setValue([]);
 		this.showHideFilterPopup(false);
 
@@ -349,13 +320,17 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	}
 
 	initiateSearchObservable() {
-		this.form.controls['Search'].valueChanges.pipe(debounceTime(150), takeUntil(this.destroy$)).subscribe(val => {
+		if (this.pageMode$.value === 'reclamation') {
+			this.initiateReclamationSearchObservable();
+			return;
+		}
+		this.form.controls.Search.valueChanges.pipe(debounceTime(150), takeUntil(this.destroy$)).subscribe(val => {
 			this.ArrayChecked = [];
 			this.TotalArrayChecked = 0;
 			this.TotalArray = 0;
 
-			this.form.controls['from'].reset();
-			this.form.controls['to'].reset();
+			this.form.controls.from.reset();
+			this.form.controls.to.reset();
 			this.docTypesControl.reset();
 
 			if (val) {
@@ -365,7 +340,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 					),
 				);
 
-				this.document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
+				document.querySelectorAll('input[type="checkbox"]').forEach(chckbx => ((chckbx as HTMLInputElement).checked = false));
 
 				this.checkedObject = {};
 
@@ -381,14 +356,14 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 				this.TotalArray += this.AllOrdersBitzoimPerAgent[x].TeudaTotalSum;
 			}
 
-			this.document.querySelectorAll('.mat-checkbox').forEach(chckbx => ((chckbx as any as MatCheckbox).checked ? (chckbx as any as MatCheckbox).toggle() : null));
+			document.querySelectorAll('.mat-checkbox').forEach(chckbx => ((chckbx as any as MatCheckbox).checked ? (chckbx as any as MatCheckbox).toggle() : null));
 
 			this.checkedObject = {};
 		});
 	}
 
 	initiateReclamationSearchObservable() {
-		this.form.controls['Search'].valueChanges.pipe(debounceTime(150), takeUntil(this.destroy$)).subscribe(val => {
+		this.form.controls.Search.valueChanges.pipe(debounceTime(150), takeUntil(this.destroy$)).subscribe(val => {
 			if (val) {
 				this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave.filter(td =>
 					new RegExp(val.toLowerCase().replace(/[\/*\+\-\?,]/g, ''), 'g').test(('' + td.Client_Name + td.RekID).toLowerCase().replace(/[\/*\+\-\?,]/g, '')),
@@ -399,16 +374,6 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 			this.AllOrdersBitzoimPerAgent = this.AllOrdersBitzoimPerAgentSave;
 		});
-	}
-
-	isReclamationPopupOpen = false;
-	reclamationSelected = null;
-
-	openReclamationPopup(i: number) {
-		this.isReclamationPopupOpen = true;
-		this.reclamationSelected = this.AllOrdersBitzoimPerAgent[i];
-
-		console.log(this.reclamationSelected);
 	}
 
 	handleMatchDoctypes() {
@@ -441,58 +406,90 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		}, this.docTypeHash);
 	}
 
-	resolveTitleAndInitialDatabaseCall() {
-		const callbackObject = {
-			next: (res: any) => {
-				if (!res.recordset) {
+	resolveInitialDatabaseCall() {
+		const callbackAfterSubscribing = (HTTPRequest: Observable<any>) =>
+			HTTPRequest.pipe(takeUntil(this.destroy$)).subscribe({
+				next: (res: any) => {
+					if (!res.recordset) {
+						alert('ישנה תקלת תקשורת, נסה שנית מאוחר יותר');
+						return;
+					}
+
+					this.AllOrdersBitzoimPerAgentSave = this.AllOrdersBitzoimPerAgent = res.recordset;
+
+					const datesSet: Set<string> = new Set(this.AllOrdersBitzoimPerAgent.map(perAgent => perAgent.TeudaDate.slice(0, 10)));
+
+					this.datesFilter = [...datesSet];
+
+					if (!['reclamation', 'brands', 'brandsAdmin'].includes(this.pageMode$.value)) {
+						this.handleMatchDoctypes();
+					}
+				},
+				error: () => {
 					alert('ישנה תקלת תקשורת, נסה שנית מאוחר יותר');
+					history.back();
 					return;
-				}
+				},
+			});
 
-				this.AllOrdersBitzoimPerAgentSave = this.AllOrdersBitzoimPerAgent = res.recordset;
+		switch (this.pageMode$.value) {
+			case 'B2B':
+				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
+				callbackAfterSubscribing(this._ss.getB2BOrders());
+				break;
+			case 'B2BOnly':
+				callbackAfterSubscribing(this._ss.getB2BOnlyOrders());
+				break;
+			case 'brands':
+				callbackAfterSubscribing(this._ss.handleGetBrandTable());
+				break;
+			case 'brandsAdmin':
+				callbackAfterSubscribing(this._ss.handleGetBrandAdminTable());
+				break;
+			case 'reclamation':
+				callbackAfterSubscribing(this._ss.handleGetAllReclamationOrders());
+				break;
 
-				const datesSet: Set<string> = new Set(this.AllOrdersBitzoimPerAgent.map(perAgent => perAgent.TeudaDate.slice(0, 10)));
-
-				this.datesFilter = [...datesSet];
-
-				if (!this.isReclamations && !this.isBrands) {
-					this.handleMatchDoctypes();
-				}
-			},
-			error: () => {
-				alert('ישנה תקלת תקשורת, נסה שנית מאוחר יותר');
-				history.back();
-				return;
-			},
-		};
-
-		if (this.isBrands) {
-			this.title = 'ביצועים מותגים';
-
-			(this.isBrandsAdmin ? this._ss.handleGetBrandAdminTable() : this._ss.handleGetBrandTable()).pipe(takeUntil(this.destroy$)).subscribe(callbackObject);
-			return;
+			default:
+				//bizoimAzmanot
+				callbackAfterSubscribing(this._ss.GetAllOrdersOneAgent());
+				break;
 		}
+	}
 
-		if (this.isB2BOnly) {
-			this.title = 'ביצועים תעודות B2B';
-			this._ss.getB2BOnlyOrders().pipe(takeUntil(this.destroy$)).subscribe(callbackObject);
-			return;
+	getInitialPageMode(): PageMode {
+		const includes = (str: PossiblePaths) => location.pathname.includes(str);
+
+		switch (true) {
+			case includes('b2b-to-agent'):
+				return 'B2B';
+			case includes('b2b-only'):
+				return 'B2BOnly';
+			case includes('reclamation'):
+				return 'reclamation';
+			case includes('brands-admin'):
+				return 'brandsAdmin';
+			case includes('brands'):
+				return 'brands';
+
+			default:
+				return 'bizoimAzmanot';
 		}
+	}
 
-		if (this.isB2B) {
-			this.title = 'ביצועים תעודות B2B';
-			this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
-			this._ss.getB2BOrders().pipe(takeUntil(this.destroy$)).subscribe(callbackObject);
-			return;
+	getPageTitle(page: PageMode) {
+		switch (page) {
+			case 'brands':
+			case 'brandsAdmin':
+				return 'ביצועים מותגים';
+			case 'B2B':
+			case 'B2BOnly':
+				return 'ביצועים תעודות B2B';
+			case 'reclamation':
+				return 'תעודות רקלמציה';
+
+			default:
+				return 'ביצועים תעודות';
 		}
-
-		if (this.isReclamations) {
-			this.title = 'תעודות רקלמציה';
-			this._ss.handleGetAllReclamationOrders().pipe(takeUntil(this.destroy$)).subscribe(callbackObject);
-			return;
-		}
-
-		this.title = 'ביצועים תעודות';
-		this._ss.GetAllOrdersOneAgent().pipe(takeUntil(this.destroy$)).subscribe(callbackObject);
 	}
 }

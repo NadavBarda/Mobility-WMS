@@ -29,6 +29,10 @@
 	<h2>Image</h2>
 	<input type="file" name="picture" accept="image/*" capture="user" #file />
 	<button class="primary-button" (click)="getFile(file)">console log element</button>
+	<button class="primary-button" (click)="initiateZoomOnImage()">initiate zoom on image</button>
+	<div class="image-wrapper">
+		<img #imageElement *ngIf="file.value" [src]="file.value" alt="image" />
+	</div>
 
 	<hr />
 	<h2>DB Test</h2>
