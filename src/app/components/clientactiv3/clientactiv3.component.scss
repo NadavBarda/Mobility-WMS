@@ -656,3 +656,23 @@ tr:nth-child(even) {
 	}
 }
 /* end product detail add popup styles */
+
+.order-step__block-row-input {
+	width: 100%;
+	min-height: 30px;
+	padding: 0 5px;
+	border: 1px solid #dcdcdc;
+	border-radius: 3px;
+}
+
+.success {
+	border: var(--valid-color) 1px solid;
+}
+
+.uploading {
+	border: #3b3bff 1px solid;
+}
+
+.error {
+	border: var(--invalid-color) 1px solid;
+}

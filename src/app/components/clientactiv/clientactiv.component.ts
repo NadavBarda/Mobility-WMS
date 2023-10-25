@@ -13,7 +13,7 @@ import { translateDateForSQLServer } from 'src/app/Utility/functions';
 	styleUrls: ['./clientactiv.component.scss'],
 })
 export class ClientactivComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _device: DeviceInfoService, private _http: HttpClient) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public device: DeviceInfoService, private http: HttpClient) {}
 
 	form = this._fb.nonNullable.group({
 		Report: ['', Validators.required],
@@ -37,7 +37,11 @@ export class ClientactivComponent implements OnInit {
 	public Loading = false;
 
 	readonly canAttachPicture = this._ss.CustomerInformation?.VisitsTakePicture === '1';
-	readonly isNotWebview$ = this._device.isWebview$.pipe(map(value => !value));
+	readonly isNotWebview$ = this.device.isWebview$.pipe(map(value => !value));
+
+	public RemCheck;
+
+	public StatusRemark = '';
 
 	VisitID = '';
 	image: File | null = null;
@@ -76,10 +80,6 @@ export class ClientactivComponent implements OnInit {
 
 		this.clearAllState();
 	}
-
-	public RemCheck;
-
-	public StatusRemark = '';
 
 	public ConfirmBikor() {
 		if (this._ss.CustomerInformation?.BikorMustIncludeReason === '1' && !this.form.controls.Reason.value?.length) {
@@ -228,7 +228,7 @@ export class ClientactivComponent implements OnInit {
 		const fd = new FormData();
 		fd.append(file.name, file);
 
-		return this._http.post(`${this._ss.CustomerInformation.CustServer}/mobil/new-image/visits`, fd).pipe(
+		return this.http.post(`${this._ss.CustomerInformation.CustServer}/mobil/new-image/visits`, fd).pipe(
 			map(() => true), // If the response is successful, return true
 			catchError(error => {
 				console.log(error);

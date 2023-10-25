@@ -9,7 +9,7 @@
 				appearance="fill"
 				dir="rtl"
 				style="transform: translateX(10%) scale(0.6); font-size: 22px"
-				*ngIf="_device.shouldntShowNativeControls$ | async; else mobileBlock"
+				*ngIf="device.shouldntShowNativeControls$ | async; else mobileBlock"
 			>
 				<mat-select [formControlName]="formControlNameFilter" multiple>
 					<mat-option *ngFor="let item of controlValues" [value]="item">{{ item }}</mat-option>

@@ -10,7 +10,6 @@ import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { BizoimGviaResponse } from 'src/app/Interfaces/reports';
 import { SQLResponse } from '../../Interfaces/SQL-interfaces';
 import { utils, writeFile } from 'xlsx';
-import { CompaniesResponse } from 'src/app/Interfaces/companies';
 
 @Component({
 	selector: 'app-dohotbizoimgvia',
@@ -32,7 +31,7 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 	public BizoimCompany;
 
 	public toogleInputNew = false;
-	public ShowCompanys: CompaniesResponse[] | null = null;
+	public ShowCompanys = null;
 	public HasMultipleCompanys;
 	public First = true;
 	public Second = false;
@@ -66,9 +65,7 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 
 	windowWidth = innerWidth;
 
-	companies: Record<any, CompaniesResponse> = {};
-
-	async ngOnInit() {
+	async ngOnInit(): Promise<void> {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {
@@ -82,22 +79,15 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 
 		if (this.HasMultipleCompanys === '2') {
 			if (localStorage.getItem('ShowCompanys') !== null) {
-				const string = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(string);
+				this.ShowCompanys = localStorage.getItem('ShowCompanys');
+				this.ShowCompanys = JSON.parse(this.ShowCompanys);
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
-					if (typeof res === 'string') return;
-					this.ShowCompanys = res.recordset;
+					this.ShowCompanys = res;
+					this.ShowCompanys = this.ShowCompanys.recordset;
 					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
 				});
 			}
-		}
-
-		if (this.ShowCompanys?.length) {
-			this.ShowCompanys.reduce((prev, curr) => {
-				prev[curr.Company] = curr;
-				return prev;
-			}, this.companies);
 		}
 
 		window.scrollTo(0, 0);
@@ -113,19 +103,30 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 			await this.handleGetAgents();
 			await this.handleGetAdminStats();
 		} else {
-			const [username, agentid] = ['UserName', 'AgentId'].map(key => localStorage.getItem(key));
+			if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+				this._ss.UserNameConnected = localStorage.getItem('UserName');
+				this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
-			if (username === null || agentid === null) {
+				this.SeeOneYear(new Date().getFullYear().toString());
+
+				this.loading = false;
+
+				// this._ss.GetBizoimGvia().subscribe(res => {
+				// 	this.BizoimCompany = res;
+				// 	this.BizoimCompany = this.BizoimCompany.recordset;
+
+				// 	for (let x = 0; x < this.BizoimCompany.length; x++) {
+				// 		if (this.BizoimCompany[x].cm === 1 && new Date().getFullYear().toString() === this.BizoimCompany[x].yy1) {
+				// 			this.Bizoim.push(this.BizoimCompany[x]);
+				// 		}
+				// 	}
+
+				// 	this.SeeOneYear(new Date().getFullYear().toString());
+
+				// });
+			} else {
 				this.router.navigate(['login']);
-				return;
 			}
-
-			this._ss.UserNameConnected = username;
-			this._ss.AgentIdConnected = agentid;
-
-			this.SeeOneYear(new Date().getFullYear().toString());
-
-			this.loading = false;
 		}
 
 		if (localStorage.getItem('AllProducts') !== null) {
@@ -202,28 +203,18 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 									const relevant = c.recordset.filter(r => r.yy1 === year);
 									if (relevant.length) {
 										// reduce sums and build relevant data
-										const toAdd = relevant.reduce(
-											(p, c) => {
-												p[c.cm || 1] = { tsum: (p[c.cm || 1]?.tsum || 0) + (c.tsum || 0), cash: (p[c.cm || 1]?.cash || 0) + (c.cash || 0) };
-												return p;
-											},
-											{ 1: { tsum: 0, cash: 0 } },
-										);
-
-										for (const [cm, object] of Object.entries(toAdd)) {
-											p[cm] ||= { cash: 0, tsum: 0, cm: +cm, yy1: year };
-											p[cm].cash += object.cash;
-											p[cm].tsum += object.tsum;
-										}
+										const toAdd = relevant.reduce((p, c) => ({ tsum: p.tsum + c.tsum, cash: p.cash + c.cash }), { tsum: 0, cash: 0 });
+										p[year].cash += toAdd.cash;
+										p[year].tsum += toAdd.tsum;
 									}
 									return p;
 								},
-								{ [1]: { cm: 1, tsum: 0, cash: 0, yy1: year } },
+								{ [year]: { cm: 1, tsum: 0, cash: 0, yy1: year } },
 							),
 						);
 					}
 
-					const finishedArray = arrayWithSuccessfulRequestsAsIndex.map((bool, i) => bool && this.agentsForAdmin[i].AgentID).filter(agentid => agentid);
+					const finishedArray = arrayWithSuccessfulRequestsAsIndex.map((bool, i) => (bool ? this.agentsForAdmin[i].AgentID : false)).filter(agentid => agentid);
 
 					this.gviaWithAgent = this.gviaAdminRes.map((gvia, i) => ({ ...gvia.recordset[0], agentid: finishedArray[i], isAgent: true }));
 
@@ -534,7 +525,7 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 
 	screens = ['Bizoim', 'SelectedYear', 'SelectedMonth'] as const;
 
-	BizoimValues = ['yy1', 'tsum', 'cash', 'cm'] as const;
+	BizoimValues = ['yy1', 'tsum', 'cash'] as const;
 	SelectedYearValues = ['Mm1', 'tsum', 'cash'] as const;
 	SelectedMonthValues = ['yy1', 'Mm1', 'cn', 'cl', 'dn', 'dd', 'tsum', 'cash'] as const;
 
@@ -575,7 +566,7 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 		if (this.isClosed) {
 			this.Bizoim = [...this.Bizoim.slice(0, +i + 1), ...this.gviaWithAgent, ...this.Bizoim.slice(+i + 1)];
 		} else {
-			this.Bizoim = this.Bizoim.filter(b => !b.isAgent);
+			this.Bizoim = [...this.Bizoim.slice(0, +i + 1), ...this.Bizoim.slice(this.gviaWithAgent.length + 1)];
 		}
 		this.isClosed = !this.isClosed;
 	}

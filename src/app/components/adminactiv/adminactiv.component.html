@@ -67,7 +67,7 @@
 		<!-- shop return activity markup -->
 		<section class="shop-activity" style="margin-top: 140px">
 			<div class="flex-row" style="justify-content: flex-end">
-				<div class="flex gap" *ngIf="(_device.isWebview$ | async) === false">
+				<div class="flex gap" *ngIf="(device.isWebview$ | async) === false">
 					<app-excel-button [downloadFunction]="downloadExcel" [AllClients]="AllClients" [radioControl]="radioControl"></app-excel-button>
 					<mat-radio-group color="primary" [formControl]="radioControl" class="justify-align-center gap" dir="rtl">
 						<mat-radio-button value="basic">בסיסי</mat-radio-button>
@@ -97,7 +97,7 @@
 								<ng-container *ngIf="b.PicName && b.PicName !== '0'">
 									<div class="report-table__button" (click)="_util.stopEventPropogation($event)">
 										<a
-											*ngIf="(_device.isWebview$ | async) || (_device.isNotDesktopResolution$ | async); else openInNewTabBlock"
+											*ngIf="(device.isWebview$ | async) || (device.isNotDesktopResolution$ | async); else openInNewTabBlock"
 											[href]="_ss.CustomerInformation.CustServer + '/mobil/download-visits-picture/' + b.PicName"
 											target="_blank"
 											>הורד</a

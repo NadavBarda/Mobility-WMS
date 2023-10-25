@@ -28,5 +28,5 @@ export class MobilitydashbordTableHeaderComponent {
 		'ERP סטטוס': 'TuedaErpDocNum',
 	};
 
-	constructor(public _device: DeviceInfoService) {}
+	constructor(public device: DeviceInfoService) {}
 }

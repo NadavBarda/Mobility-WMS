@@ -63,7 +63,6 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		public _text: TextService,
 		private _date: DateAdapter<any, 'he-IL'>,
 		public _util: UtilService,
-		public _device: DeviceInfoService,
 		private _snackbar: MatSnackBar,
 		private _alerts: AlertService,
 		private _dialog: MatDialog,
