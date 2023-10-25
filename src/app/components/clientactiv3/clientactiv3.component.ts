@@ -5,6 +5,8 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { catchError, from, map, Observable, switchMap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
+import { AlertService } from 'src/app/services/alert.service';
+import { MsgType } from 'src/app/Interfaces/alerts';
 
 @Component({
 	selector: 'app-clientactiv3',
@@ -12,7 +14,15 @@ import { HttpClient } from '@angular/common/http';
 	styleUrls: ['./clientactiv3.component.scss'],
 })
 export class Clientactiv3Component implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _acr: ActivatedRoute, private device: DeviceInfoService, private http: HttpClient) {}
+	constructor(
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		private _acr: ActivatedRoute,
+		private device: DeviceInfoService,
+		private http: HttpClient,
+		private _alert: AlertService,
+	) {}
 
 	public form = this._fb.group({
 		Report: ['', Validators.required],
@@ -51,6 +61,8 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 	readonly canAttachPicture = this._ss.CustomerInformation?.VisitsTakePicture === '1';
 	readonly isNotWebview$ = this.device.isWebview$.pipe(map(value => !value));
+
+	addToVisitAlertText = '';
 
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
@@ -258,6 +270,10 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 			ClientName: this._ss.OneClientInfo.Client_Name,
 		};
 
+		if (this.addToVisitAlertText) {
+			this.BikorString.addToVisitAlertText = this.addToVisitAlertText;
+		}
+
 		setTimeout(() => {
 			this._ss
 				.BikorConfirmnew({
@@ -385,6 +401,16 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 	showHideLogoutPopup(value: boolean): void {
 		this.showLogoutPopup = value;
+	}
+
+	newExitReprot() {
+		this.showActivityProducts = false;
+		this._alert.handleAlertLogic(MsgType.newVisit.msgType);
+		const anyAlerts = this._alert.handleFilterRelevantAlerts(MsgType.newVisit.msgType);
+
+		if (!anyAlerts.length) return;
+
+		this.addToVisitAlertText = anyAlerts.map(alert => alert.Msg).join(', ');
 	}
 
 	public BackToClientCard() {

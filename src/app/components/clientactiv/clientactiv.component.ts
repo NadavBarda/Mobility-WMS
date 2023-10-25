@@ -6,6 +6,8 @@ import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { catchError, from, map, Observable, switchMap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { AlertService } from 'src/app/services/alert.service';
+import { MsgType } from 'src/app/Interfaces/alerts';
 
 @Component({
 	selector: 'app-clientactiv',
@@ -13,7 +15,7 @@ import { translateDateForSQLServer } from 'src/app/Utility/functions';
 	styleUrls: ['./clientactiv.component.scss'],
 })
 export class ClientactivComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public device: DeviceInfoService, private http: HttpClient) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public device: DeviceInfoService, private http: HttpClient, private _alert: AlertService) {}
 
 	form = this._fb.nonNullable.group({
 		Report: ['', Validators.required],
@@ -45,6 +47,8 @@ export class ClientactivComponent implements OnInit {
 
 	VisitID = '';
 	image: File | null = null;
+
+	addToVisitAlertText = '';
 
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
@@ -130,6 +134,10 @@ export class ClientactivComponent implements OnInit {
 
 		BikorString.ResDesc = this.ReasonRemark;
 
+		if (this.addToVisitAlertText) {
+			BikorString.addToVisitAlertText = this.addToVisitAlertText;
+		}
+
 		if (this.form.controls['Reason'].value.length === 0) {
 			alert('חייב לבחור סיבת אי מכירה');
 			this.Loading = false;
@@ -187,6 +195,12 @@ export class ClientactivComponent implements OnInit {
 	newReport() {
 		this.refreshVisitID();
 		this.showActivityProducts = false;
+		this._alert.handleAlertLogic(MsgType.newVisit.msgType);
+		const anyAlerts = this._alert.handleFilterRelevantAlerts(MsgType.newVisit.msgType);
+
+		if (!anyAlerts.length) return;
+
+		this.addToVisitAlertText = anyAlerts.map(alert => alert.Msg).join(', ');
 	}
 
 	setImage(event): void {

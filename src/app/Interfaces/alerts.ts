@@ -1,10 +1,16 @@
 import { AtLeast } from './util';
 
+export const alertActivity = {
+	active: '0',
+	inactive: '1',
+	byDate: '2',
+} as const;
+
 export type Alert = {
 	ID: number;
 	Msg: string;
 	MsgType: typeof MsgType[keyof typeof MsgType]['msgType'];
-	Active: '0' | '1' | '2';
+	Active: typeof alertActivity[keyof typeof alertActivity];
 	Extra1: string;
 	Extra2: string;
 	CreateDate: string;
@@ -25,16 +31,21 @@ export type AlertInDatabase = {
 export interface AlertPostBody extends AtLeast<Alert, 'Msg'> {
 	JSON: string;
 }
-
-const baseMessageOptions = { clients: true as const, agents: true as const, timeSensitive: false as const, onlyOnce: false as const, block: true as const };
+// clients - choose clients
+// agents - choose agents
+// timeSensitive - only certain time
+// onlyOnce - alert only once per day/update
+// block - not implemented yet
+const baseMessageOptions = { clients: true, agents: true, timeSensitive: false, onlyOnce: false, block: false } as const;
 
 export const MsgType = {
-	afterUpdateLocal: { msgText: 'התראה לסוכן', msgType: '1000', options: { ...baseMessageOptions, clients: false as const, onlyOnce: true as const } as const } as const,
-	clientCard: { msgText: 'כניסה לכרטיס לקוח', msgType: '2000', options: { ...baseMessageOptions } as const } as const,
-	enterProducts: { msgText: 'התראה בהזמנת לקוח', msgType: '3000', options: { ...baseMessageOptions } as const },
-	enterProductsFromHour: { msgText: 'התראה בהזמנת לקוח - מתוזמנת', msgType: '3010', options: { ...baseMessageOptions, timeSensitive: true as const } as const } as const,
-	moveToTeudaScreen: { msgText: 'לפני סיום הזמנה', msgType: '4000', options: { ...baseMessageOptions } as const } as const,
-	moveToTeudaScreenFromHour: { msgText: 'לפני סיום הזמנה - מתוזמנת', msgType: '4010', options: { ...baseMessageOptions, timeSensitive: true as const } as const } as const,
+	afterUpdateLocal: { msgText: 'התראה לסוכן', msgType: '1000', options: { ...baseMessageOptions, clients: false, onlyOnce: true } },
+	clientCard: { msgText: 'כניסה לכרטיס לקוח', msgType: '2000', options: { ...baseMessageOptions } },
+	enterProducts: { msgText: 'התראה בהזמנת לקוח', msgType: '3000', options: { ...baseMessageOptions } },
+	enterProductsFromHour: { msgText: 'התראה בהזמנת לקוח - מתוזמנת', msgType: '3010', options: { ...baseMessageOptions, timeSensitive: true } },
+	moveToTeudaScreen: { msgText: 'לפני סיום הזמנה', msgType: '4000', options: { ...baseMessageOptions } },
+	moveToTeudaScreenFromHour: { msgText: 'לפני סיום הזמנה - מתוזמנת', msgType: '4010', options: { ...baseMessageOptions, timeSensitive: true } },
+	newVisit: { msgText: 'ביקור חדש', msgType: '5000', options: { ...baseMessageOptions } },
 } as const;
 
 type MsgTypeOptions = {
