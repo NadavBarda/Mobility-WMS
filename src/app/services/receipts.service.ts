@@ -47,7 +47,7 @@ export class ReceiptsService {
 	readonly shouldOpenEmailPopup$ = new BehaviorSubject<boolean>(false);
 	readonly emailOkToContinue$ = new BehaviorSubject<boolean>(false);
 
-	constructor(private _http: HttpClient, private _ss: StoreService) {
+	constructor(private http: HttpClient, private _ss: StoreService) {
 		this.refreshReceiptsParameters();
 	}
 
@@ -75,15 +75,15 @@ export class ReceiptsService {
 			params['AgentID'] = this._ss.AgentIdConnected;
 		}
 
-		return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/get-all-receipts-trecipts/`, { params });
+		return this.http.get(`${this._ss.CustomerInformation.CustServer}/mobil/get-all-receipts-trecipts/`, { params });
 	}
 
 	changeStatusOfReceipt(DocNum: string, TeudaStatus: number) {
-		return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/trecipts-status/${DocNum}/${TeudaStatus}`);
+		return this.http.get(`${this._ss.CustomerInformation.CustServer}/mobil/trecipts-status/${DocNum}/${TeudaStatus}`);
 	}
 
 	deleteReceipt(DocNum: string) {
-		return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/delete-from-trecipts/${DocNum}`);
+		return this.http.get(`${this._ss.CustomerInformation.CustServer}/mobil/delete-from-trecipts/${DocNum}`);
 	}
 
 	getReceiptsFiltered(ClientId: string, AgentID?: string, company?: number) {
@@ -101,11 +101,11 @@ export class ReceiptsService {
 			queries += company ? (AgentID ? `&${cm}` : cm) : '';
 		}
 
-		return this._http.get(`${this._ss.CustomerInformation.CustServer}/mobil/get-all-receipts/${ClientId}${queries}`);
+		return this.http.get(`${this._ss.CustomerInformation.CustServer}/mobil/get-all-receipts/${ClientId}${queries}`);
 	}
 
 	postNewReceipt(body: NewReceiptBody) {
-		return this._http.post(`${this._ss.CustomerInformation.CustServer}/mobil/post-new-receipt`, body);
+		return this.http.post(`${this._ss.CustomerInformation.CustServer}/mobil/post-new-receipt`, body);
 	}
 
 	handleEmailCheckAndEmitPopupOpenIfNeedBe(): boolean {

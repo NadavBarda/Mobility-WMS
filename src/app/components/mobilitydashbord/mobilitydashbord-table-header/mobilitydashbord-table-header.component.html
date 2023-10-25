@@ -1,5 +1,5 @@
 
 <form [formGroup]="headerForm">
-<input type="text" [placeholder]="title" *ngIf="_device.isDesktopResolution$ | async; else headerTitleBlock" [formControlName]="formControlNames[title]" style="width: 100%; text-align: center" />
+<input type="text" [placeholder]="title" *ngIf="device.isDesktopResolution$ | async; else headerTitleBlock" [formControlName]="formControlNames[title]" style="width: 100%; text-align: center" />
 </form>
 <ng-template #headerTitleBlock>{{ title }}</ng-template>

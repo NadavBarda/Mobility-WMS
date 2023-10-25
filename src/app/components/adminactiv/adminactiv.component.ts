@@ -36,7 +36,7 @@ type Active = {
 	styleUrls: ['./adminactiv.component.scss'],
 })
 export class AdminactivComponent extends BaseComponent implements OnInit {
-	constructor(public router: Router, public _fb: FormBuilder, public _util: UtilService, private _loading: LoadingService, public _device: DeviceInfoService, private _acr: ActivatedRoute) {
+	constructor(public router: Router, public _fb: FormBuilder, public _util: UtilService, private _loading: LoadingService, public device: DeviceInfoService, private _acr: ActivatedRoute) {
 		super();
 	}
 

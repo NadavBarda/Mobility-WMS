@@ -33,7 +33,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		public readonly domSanitizer: DomSanitizer,
 		private readonly changeDetectorRef: ChangeDetectorRef,
 		public _idb: IndexedDBService,
-		public _device: DeviceInfoService,
+		public device: DeviceInfoService,
 		public _ss: StoreService,
 		private _zone: NgZone,
 		private http: HttpClient,

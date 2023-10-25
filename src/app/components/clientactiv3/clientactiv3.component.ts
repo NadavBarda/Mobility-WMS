@@ -1,7 +1,12 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { DeviceInfoService } from 'src/app/services/device-info.service';
+import { catchError, from, map, Observable, switchMap } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { AlertService } from 'src/app/services/alert.service';
+import { MsgType } from 'src/app/Interfaces/alerts';
 
 @Component({
 	selector: 'app-clientactiv3',
@@ -9,7 +14,15 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 	styleUrls: ['./clientactiv3.component.scss'],
 })
 export class Clientactiv3Component implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _acr: ActivatedRoute) {}
+	constructor(
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		private _acr: ActivatedRoute,
+		private device: DeviceInfoService,
+		private http: HttpClient,
+		private _alert: AlertService,
+	) {}
 
 	public form = this._fb.group({
 		Report: ['', Validators.required],
@@ -29,7 +42,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 	public ReasonRemark = '';
 
-	public NewCartBikor;
+	public NewCartBikor = new Date().getTime() + '000' + this._ss.AgentIdConnected;
 
 	public Loading = false;
 
@@ -42,6 +55,16 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 	public PendingBikor;
 	public FinishBikor;
+
+	VisitID = '';
+	image: File | null = null;
+
+	readonly canAttachPicture = this._ss.CustomerInformation?.VisitsTakePicture === '1';
+	readonly isNotWebview$ = this.device.isWebview$.pipe(map(value => !value));
+
+	addToVisitAlertText = '';
+
+	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
 	ngOnInit(): void {
 		if (this._ss.OneClientInfo === null) {
@@ -77,7 +100,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 		if (localStorage.getItem('SavedExit' + this._ss.OneClientInfo.ClientId) !== null) {
 			var save = localStorage.getItem('SavedExit' + this._ss.OneClientInfo.ClientId);
 
-			save = JSON.parse(save);
+			const parsed = JSON.parse(save);
 
 			this.Loading = true;
 			setTimeout(() => {
@@ -98,12 +121,12 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 							alert('ישנה תקלה,אנא נסה שנית מאוחר יותר - ביקור נשמר');
 							this.Loading = false;
 
-							var save = {
+							var newSave = {
 								VisitID: this.NewCartBikor,
 								ClientID: this._ss.OneClientInfo.ClientId,
 								ResonID: this.form.controls['Reason'].value,
 								Remark: this.StatusRemark,
-								PicName: '0',
+								PicName: parsed.PicName || '0',
 								company: this._ss.OneClientInfo.company,
 								Latitude: '0',
 								Longitude: '0',
@@ -113,18 +136,18 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 								DATAString: JSON.stringify(this.BikorString),
 							};
 
-							localStorage.setItem('SavedExit' + this._ss.OneClientInfo.ClientId, JSON.stringify(save));
+							localStorage.setItem('SavedExit' + this._ss.OneClientInfo.ClientId, JSON.stringify(newSave));
 						}
 					},
 					err => {
 						alert('ישנה תקלה,אנא נסה שנית מאוחר יותר - ביקור נשמר');
 						this.Loading = false;
-						var save = {
+						var newSave = {
 							VisitID: this.NewCartBikor,
 							ClientID: this._ss.OneClientInfo.ClientId,
 							ResonID: this.form.controls['Reason'].value,
 							Remark: this.StatusRemark,
-							PicName: '0',
+							PicName: parsed.PicName || '0',
 							company: this._ss.OneClientInfo.company,
 							Latitude: '0',
 							Longitude: '0',
@@ -134,7 +157,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 							DATAString: JSON.stringify(this.BikorString),
 						};
 
-						localStorage.setItem('SavedExit' + this._ss.OneClientInfo.ClientId, JSON.stringify(save));
+						localStorage.setItem('SavedExit' + this._ss.OneClientInfo.ClientId, JSON.stringify(newSave));
 					},
 				);
 			}, 200);
@@ -201,6 +224,11 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 			return;
 		}
 
+		if (this.canAttachPicture && this.imageInput.nativeElement.classList.contains('uploading')) {
+			alert('אנא המתינו לסיום העלאת תמונה');
+			return;
+		}
+
 		this.ExitTime = JSON.stringify(new Date());
 
 		this.Loading = true;
@@ -217,88 +245,73 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 		if (this.form.controls['Reason'].value === '5' && this.form.controls['Report'].value.length === 0) {
 			alert('חייב להכניס פירוט אי מכירה');
 			this.Loading = false;
-		} else {
-			let intDate = +new Date();
+			return;
+		}
 
-			this.NewCartBikor = JSON.stringify(intDate);
+		let intDate = +new Date();
 
-			this.NewCartBikor = this.NewCartBikor + '000' + this._ss.AgentIdConnected;
+		this.NewCartBikor = JSON.stringify(intDate);
 
-			this.BikorString = {
-				Enter: this.KnisaTime,
-				Exit: this.ExitTime,
-				VisitID: this.NewCartBikor,
-				ClientID: this._ss.OneClientInfo.ClientId,
-				ResonID: this.form.controls['Reason'].value,
-				Remark: this.StatusRemark,
-				PicName: '0',
-				company: this._ss.OneClientInfo.company,
-				Latitude: '0',
-				Longitude: '0',
-				ResDesc: this.ReasonRemark,
-				AgentID: this._ss.AgentIdConnected,
-				ClientName: this._ss.OneClientInfo.Client_Name,
-			};
+		this.NewCartBikor = this.NewCartBikor + '000' + this._ss.AgentIdConnected;
 
-			setTimeout(() => {
-				this._ss
-					.BikorConfirmnew({
-						VisitID: this.NewCartBikor,
-						ClientID: this._ss.OneClientInfo.ClientId,
-						ResonID: this.form.controls['Reason'].value,
-						Remark: this.StatusRemark,
-						PicName: '0',
-						company: this._ss.OneClientInfo.company,
-						Latitude: '0',
-						Longitude: '0',
-						ResDesc: this.ReasonRemark,
-						AgentID: this._ss.AgentIdConnected,
-						ClientName: this._ss.OneClientInfo.Client_Name,
-						DATAString: JSON.stringify(this.BikorString),
-					})
-					.subscribe(
-						res => {
-							if (res !== 'RequestError') {
-								this.Loading = false;
-								this.ConfirmSentReport = true;
-								localStorage.removeItem('knisa' + this._ss.OneClientInfo.ClientId);
+		this.BikorString = {
+			Enter: this.KnisaTime,
+			Exit: this.ExitTime,
+			VisitID: this.NewCartBikor,
+			ClientID: this._ss.OneClientInfo.ClientId,
+			ResonID: this.form.controls['Reason'].value,
+			Remark: this.StatusRemark,
+			PicName: this.image?.name || '0',
+			company: this._ss.OneClientInfo.company,
+			Latitude: '0',
+			Longitude: '0',
+			ResDesc: this.ReasonRemark,
+			AgentID: this._ss.AgentIdConnected,
+			ClientName: this._ss.OneClientInfo.Client_Name,
+		};
 
-								this.FinishBikor.push({ Exit: this._ss.OneClientInfo.ClientId });
-								localStorage.setItem('FinishBikor', JSON.stringify(this.FinishBikor));
+		if (this.addToVisitAlertText) {
+			this.BikorString.addToVisitAlertText = this.addToVisitAlertText;
+		}
 
-								this.PendingBikor.splice(this.PendingBikor.indexOf(this.PendingBikor.find(ob => ob.Knisa === this._ss.OneClientInfo.ClientId)), 1);
-								localStorage.setItem('PendingBikor', JSON.stringify(this.PendingBikor));
-							} else {
-								alert('ישנה תקלה,אנא נסה שנית');
-								this.Loading = false;
+		setTimeout(() => {
+			this._ss
+				.BikorConfirmnew({
+					VisitID: this.NewCartBikor,
+					ClientID: this._ss.OneClientInfo.ClientId,
+					ResonID: this.form.controls['Reason'].value,
+					Remark: this.StatusRemark,
+					PicName: this.image?.name || '0',
+					company: this._ss.OneClientInfo.company,
+					Latitude: '0',
+					Longitude: '0',
+					ResDesc: this.ReasonRemark,
+					AgentID: this._ss.AgentIdConnected,
+					ClientName: this._ss.OneClientInfo.Client_Name,
+					DATAString: JSON.stringify(this.BikorString),
+				})
+				.subscribe(
+					res => {
+						if (res !== 'RequestError') {
+							this.Loading = false;
+							this.ConfirmSentReport = true;
+							localStorage.removeItem('knisa' + this._ss.OneClientInfo.ClientId);
 
-								var save = {
-									VisitID: this.NewCartBikor,
-									ClientID: this._ss.OneClientInfo.ClientId,
-									ResonID: this.form.controls['Reason'].value,
-									Remark: this.StatusRemark,
-									PicName: '0',
-									company: this._ss.OneClientInfo.company,
-									Latitude: '0',
-									Longitude: '0',
-									ResDesc: this.ReasonRemark,
-									AgentID: this._ss.AgentIdConnected,
-									ClientName: this._ss.OneClientInfo.Client_Name,
-									DATAString: JSON.stringify(this.BikorString),
-								};
+							this.FinishBikor.push({ Exit: this._ss.OneClientInfo.ClientId });
+							localStorage.setItem('FinishBikor', JSON.stringify(this.FinishBikor));
 
-								localStorage.setItem('SavedExit' + this._ss.OneClientInfo.ClientId, JSON.stringify(save));
-							}
-						},
-						err => {
+							this.PendingBikor.splice(this.PendingBikor.indexOf(this.PendingBikor.find(ob => ob.Knisa === this._ss.OneClientInfo.ClientId)), 1);
+							localStorage.setItem('PendingBikor', JSON.stringify(this.PendingBikor));
+						} else {
 							alert('ישנה תקלה,אנא נסה שנית');
 							this.Loading = false;
+
 							var save = {
 								VisitID: this.NewCartBikor,
 								ClientID: this._ss.OneClientInfo.ClientId,
 								ResonID: this.form.controls['Reason'].value,
 								Remark: this.StatusRemark,
-								PicName: '0',
+								PicName: this.image?.name || '0',
 								company: this._ss.OneClientInfo.company,
 								Latitude: '0',
 								Longitude: '0',
@@ -307,15 +320,97 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 								ClientName: this._ss.OneClientInfo.Client_Name,
 								DATAString: JSON.stringify(this.BikorString),
 							};
+
 							localStorage.setItem('SavedExit' + this._ss.OneClientInfo.ClientId, JSON.stringify(save));
-						},
-					);
-			}, 200);
+						}
+					},
+					err => {
+						alert('ישנה תקלה,אנא נסה שנית');
+						this.Loading = false;
+						var save = {
+							VisitID: this.NewCartBikor,
+							ClientID: this._ss.OneClientInfo.ClientId,
+							ResonID: this.form.controls['Reason'].value,
+							Remark: this.StatusRemark,
+							PicName: '0',
+							company: this._ss.OneClientInfo.company,
+							Latitude: '0',
+							Longitude: '0',
+							ResDesc: this.ReasonRemark,
+							AgentID: this._ss.AgentIdConnected,
+							ClientName: this._ss.OneClientInfo.Client_Name,
+							DATAString: JSON.stringify(this.BikorString),
+						};
+						localStorage.setItem('SavedExit' + this._ss.OneClientInfo.ClientId, JSON.stringify(save));
+					},
+				);
+		}, 200);
+	}
+
+	setImage(event): void {
+		const input = event.target as HTMLInputElement;
+		input.classList.remove('error');
+		input.classList.add('uploading');
+
+		if (!event.target?.files?.length) {
+			input.classList.remove('uploading', 'success');
+			return;
 		}
+
+		const file = new File(event.target.files, `${this.NewCartBikor}.jpg`, { type: event.target.files[0].type });
+
+		this.handleFileUpload(file)
+			.pipe(
+				switchMap(bool => {
+					if (bool) {
+						this.image = file;
+					} else {
+						input.classList.add('error');
+					}
+					return from([bool]);
+				}),
+			)
+			.subscribe({
+				next: () => {
+					input.classList.remove('uploading');
+				},
+				error: error => {
+					console.log(error);
+					input.classList.add('error');
+					input.classList.remove('uploading');
+				},
+			});
+	}
+
+	handleFileUpload(file: File): Observable<boolean> {
+		const fd = new FormData();
+		fd.append(file.name, file);
+
+		return this.http.post(`${this._ss.CustomerInformation.CustServer}/mobil/new-image/visits`, fd).pipe(
+			map(() => true), // If the response is successful, return true
+			catchError(error => {
+				console.log(error);
+				return from([false]);
+			}),
+		);
+	}
+
+	refreshVisitID() {
+		this.VisitID = `${JSON.stringify(new Date().getTime())}000${this._ss.AgentIdConnected}`;
 	}
 
 	showHideLogoutPopup(value: boolean): void {
 		this.showLogoutPopup = value;
+	}
+
+	newExitReprot() {
+		this.showActivityProducts = false;
+		this._alert.handleAlertLogic(MsgType.newVisit.msgType);
+		const anyAlerts = this._alert.handleFilterRelevantAlerts(MsgType.newVisit.msgType);
+
+		if (!anyAlerts.length) return;
+
+		this.addToVisitAlertText = anyAlerts.map(alert => alert.Msg).join(', ');
 	}
 
 	public BackToClientCard() {

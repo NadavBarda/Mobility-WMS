@@ -22,7 +22,7 @@ interface PopupData {
 	providedIn: 'root',
 })
 export class MarkerService {
-	constructor(private _http: HttpClient) {}
+	constructor() {}
 
 	markers: Marker[] = [];
 	paths: Polyline[] = [];

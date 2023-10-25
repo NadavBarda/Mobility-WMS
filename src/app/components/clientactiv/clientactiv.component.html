@@ -96,6 +96,9 @@
 									<option value="{{ r.rid }}" *ngFor="let r of Reasons">{{ r.rds }}</option>
 								</select>
 							</div>
+							<div class="shop-activity__item-row row" *ngIf="addToVisitAlertText">
+								<div class="shop-activity__item-title">{{ addToVisitAlertText }}</div>
+							</div>
 						</div>
 						<div class="shop-activity__action">
 							<button class="shop-activity__action-button shop-activity__action-button_gray" *ngIf="Loading === false">דיווח חדש</button>

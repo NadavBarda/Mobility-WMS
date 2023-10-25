@@ -30,7 +30,7 @@ const TEUDA_TYPES = {
 	styleUrls: ['./mobilitydashbord.component.scss'],
 })
 export class MobilitydashbordComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _text: TextService, private _util: UtilService, public _device: DeviceInfoService) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _text: TextService, private _util: UtilService, public device: DeviceInfoService) {}
 
 	form: FormGroup;
 	Teudot;

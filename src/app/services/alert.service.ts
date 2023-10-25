@@ -20,7 +20,7 @@ export class AlertService {
 
 	hasAlreadyAlertedOnceToday = (localStorage['alerted'] && JSON.parse(localStorage['alerted'])) || false;
 
-	isAlertActive = new IsAlertActivePipe().transform;
+	isAlertActive = IsAlertActivePipe.prototype.transform;
 
 	constructor(private _ss: StoreService, private dialog: MatDialog) {
 		this.Alerts = JSON.parse(decompress(localStorage.getItem('Alerts') || emptyArrayCompressed));
@@ -29,11 +29,14 @@ export class AlertService {
 	handleAlertLogic(type: typeof MsgType[keyof typeof MsgType]['msgType']) {
 		if (!this.Alerts?.length) return;
 
-		this.handleFilterAndSendToAlert(type);
+		const alerts = this.handleFilterRelevantAlerts(type);
+
+		if (!alerts.length) return;
+		this.handleOpenAlertDialog(alerts, type);
 	}
 
-	private handleFilterAndSendToAlert(filterBy: typeof MsgType[keyof typeof MsgType]['msgType']) {
-		if (this.hasAlreadyAlertedOnceToday && MsgTypeOptions[filterBy].onlyOnce) return;
+	handleFilterRelevantAlerts(filterBy: typeof MsgType[keyof typeof MsgType]['msgType']) {
+		if (this.hasAlreadyAlertedOnceToday && MsgTypeOptions[filterBy].onlyOnce) return [];
 
 		let filtered = this.Alerts.filter(al => al.MsgType === filterBy && this.isAlertActive(al.Active, al.JSON.date?.start, al.JSON.date?.end));
 
@@ -58,20 +61,22 @@ export class AlertService {
 		}
 
 		if (MsgTypeOptions[filterBy].timeSensitive) {
-			console.log({ filtered });
 			const onlyFromThisHourAndUp = filtered.filter(
 				alert =>
 					alert.JSON.time &&
 					(+alert.JSON.time.slice(0, 2) < new Date().getHours() || (+alert.JSON.time.slice(3, 5) <= new Date().getMinutes() && +alert.JSON.time.slice(0, 2) === new Date().getHours())),
 			);
-			if (!onlyFromThisHourAndUp.length) return;
+			if (!onlyFromThisHourAndUp.length) return [];
 			filtered = onlyFromThisHourAndUp;
 		}
-		if (!filtered.length) return;
 
+		return filtered;
+	}
+
+	handleOpenAlertDialog(alerts: Alert[], filterBy: typeof MsgType[keyof typeof MsgType]['msgType']) {
 		this.dialog.open(AlertDialogComponent, {
 			width: '250px',
-			data: { alerts: filtered },
+			data: { alerts },
 		});
 
 		if (MsgTypeOptions[filterBy].onlyOnce) {

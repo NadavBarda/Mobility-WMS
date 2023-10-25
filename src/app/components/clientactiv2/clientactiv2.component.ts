@@ -2,6 +2,9 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { AlertService } from 'src/app/services/alert.service';
+import { alertActivity, MsgType } from 'src/app/Interfaces/alerts';
+import { IsAlertActivePipe } from 'src/app/Pipes/is-alert-active.pipe';
 
 @Component({
 	selector: 'app-clientactiv2',
@@ -9,7 +12,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 	styleUrls: ['./clientactiv2.component.scss'],
 })
 export class Clientactiv2Component implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _acr: ActivatedRoute) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _acr: ActivatedRoute, private _alert: AlertService) {}
 
 	public form = this._fb.group({
 		Report: [<string | null>'', Validators.required],
@@ -44,6 +47,8 @@ export class Clientactiv2Component implements OnInit, OnDestroy {
 
 	public PendingBikor;
 	public FinishBikor;
+
+	addToVisitAlertText = '';
 
 	//==========================================================================================================================================================>
 	//==========================================================================================================================================================>
@@ -202,6 +207,10 @@ export class Clientactiv2Component implements OnInit, OnDestroy {
 			ClientName: this._ss.OneClientInfo.Client_Name,
 		};
 
+		if (this.addToVisitAlertText) {
+			this.BikorString.addToVisitAlertText = this.addToVisitAlertText;
+		}
+
 		setTimeout(() => {
 			this._ss
 				.BikorConfirmnew({
@@ -241,6 +250,16 @@ export class Clientactiv2Component implements OnInit, OnDestroy {
 					},
 				);
 		}, 200);
+	}
+
+	newExitReprot() {
+		this.showActivityProducts = false;
+		this._alert.handleAlertLogic(MsgType.newVisit.msgType);
+		const anyAlerts = this._alert.handleFilterRelevantAlerts(MsgType.newVisit.msgType);
+
+		if (!anyAlerts.length) return;
+
+		this.addToVisitAlertText = anyAlerts.map(alert => alert.Msg).join(', ');
 	}
 
 	showHideLogoutPopup(value: boolean): void {

@@ -18,7 +18,7 @@ export class ExcelButtonComponent implements OnInit {
 	@Input() AllClients?: any[];
 	@Input() radioControl?: FormControl<string>;
 
-	constructor(public _device: DeviceInfoService, private _util: UtilService) {}
+	constructor(public device: DeviceInfoService, private _util: UtilService) {}
 
 	ngOnInit(): void {
 		const emptyString = '';

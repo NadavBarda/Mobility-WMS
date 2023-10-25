@@ -22,7 +22,7 @@
 					<div class="shop-activity__action">
 						<button class="shop-activity__action-button" (click)="Knisa()" *ngIf="ShowExit === false">דווח כניסה</button>
 
-						<button class="shop-activity__action-button" (click)="showActivityProducts = !showActivityProducts" *ngIf="ShowExit === true && this.Loading === false">דווח יציאה</button>
+						<button class="shop-activity__action-button" (click)="newExitReprot()" *ngIf="ShowExit === true && this.Loading === false">דווח יציאה</button>
 					</div>
 
 					<div class="shop-activity__item" *ngFor="let raa of ResAgentActivity">
@@ -85,6 +85,10 @@
                   <option value="exit"> יציאה</option>
                 </select>
               </div> -->
+							<div class="shop-activity__item-row row" *ngIf="canAttachPicture">
+								<div class="shop-activity__item-title">צרף תמונה:</div>
+								<input class="order-step__block-row-input" #imageInput [ngClass]="{ success: image }" type="file" accept="image/*" capture="camera" (change)="setImage($event)" />
+							</div>
 							<div class="shop-activity__item-row row">
 								<div class="shop-activity__item-title">פירוט:</div>
 								<textarea class="shop-activity__item-textarea" placeholder="ספרו לנו עוד" formControlName="Report" maxlength="100"></textarea>
@@ -94,6 +98,9 @@
 								<select class="shop-activity__item-select" formControlName="Reason">
 									<option value="{{ r.rid }}" *ngFor="let r of Reasons">{{ r.rds }}</option>
 								</select>
+							</div>
+							<div class="shop-activity__item-row row" *ngIf="addToVisitAlertText">
+								<div class="shop-activity__item-title">{{ addToVisitAlertText }}</div>
 							</div>
 						</div>
 						<div class="shop-activity__action">

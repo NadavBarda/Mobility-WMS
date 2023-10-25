@@ -14,7 +14,7 @@ export class MobilitydashbordFilterBoxComponent implements OnInit {
 	@Input() title: string;
 
 
-	constructor(public _device:DeviceInfoService) {}
+	constructor(public device:DeviceInfoService) {}
 
 	ngOnInit(): void {}
 }

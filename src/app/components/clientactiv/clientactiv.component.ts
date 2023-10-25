@@ -6,6 +6,8 @@ import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { catchError, from, map, Observable, switchMap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { AlertService } from 'src/app/services/alert.service';
+import { MsgType } from 'src/app/Interfaces/alerts';
 
 @Component({
 	selector: 'app-clientactiv',
@@ -13,7 +15,7 @@ import { translateDateForSQLServer } from 'src/app/Utility/functions';
 	styleUrls: ['./clientactiv.component.scss'],
 })
 export class ClientactivComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _device: DeviceInfoService, private _http: HttpClient) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public device: DeviceInfoService, private http: HttpClient, private _alert: AlertService) {}
 
 	form = this._fb.nonNullable.group({
 		Report: ['', Validators.required],
@@ -37,10 +39,16 @@ export class ClientactivComponent implements OnInit {
 	public Loading = false;
 
 	readonly canAttachPicture = this._ss.CustomerInformation?.VisitsTakePicture === '1';
-	readonly isNotWebview$ = this._device.isWebview$.pipe(map(value => !value));
+	readonly isNotWebview$ = this.device.isWebview$.pipe(map(value => !value));
+
+	public RemCheck;
+
+	public StatusRemark = '';
 
 	VisitID = '';
 	image: File | null = null;
+
+	addToVisitAlertText = '';
 
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
@@ -76,10 +84,6 @@ export class ClientactivComponent implements OnInit {
 
 		this.clearAllState();
 	}
-
-	public RemCheck;
-
-	public StatusRemark = '';
 
 	public ConfirmBikor() {
 		if (this._ss.CustomerInformation?.BikorMustIncludeReason === '1' && !this.form.controls.Reason.value?.length) {
@@ -129,6 +133,10 @@ export class ClientactivComponent implements OnInit {
 		}
 
 		BikorString.ResDesc = this.ReasonRemark;
+
+		if (this.addToVisitAlertText) {
+			BikorString.addToVisitAlertText = this.addToVisitAlertText;
+		}
 
 		if (this.form.controls['Reason'].value.length === 0) {
 			alert('חייב לבחור סיבת אי מכירה');
@@ -187,6 +195,12 @@ export class ClientactivComponent implements OnInit {
 	newReport() {
 		this.refreshVisitID();
 		this.showActivityProducts = false;
+		this._alert.handleAlertLogic(MsgType.newVisit.msgType);
+		const anyAlerts = this._alert.handleFilterRelevantAlerts(MsgType.newVisit.msgType);
+
+		if (!anyAlerts.length) return;
+
+		this.addToVisitAlertText = anyAlerts.map(alert => alert.Msg).join(', ');
 	}
 
 	setImage(event): void {
@@ -228,7 +242,7 @@ export class ClientactivComponent implements OnInit {
 		const fd = new FormData();
 		fd.append(file.name, file);
 
-		return this._http.post(`${this._ss.CustomerInformation.CustServer}/mobil/new-image/visits`, fd).pipe(
+		return this.http.post(`${this._ss.CustomerInformation.CustServer}/mobil/new-image/visits`, fd).pipe(
 			map(() => true), // If the response is successful, return true
 			catchError(error => {
 				console.log(error);

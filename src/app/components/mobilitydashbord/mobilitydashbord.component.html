@@ -431,7 +431,7 @@
 							<th style="background-color: white; width: 150px"><b>סומנו</b></th>
 							<th style="background-color: white; width: 150px"><b>שורות</b></th>
 							<th style="background-color: white; width: 150px"><b>סינון מתקדם</b></th>
-							<th style="background-color: white; width: 150px" *ngIf="(_device.isWebview$ | async) === false"><b>הורד דוח</b></th>
+							<th style="background-color: white; width: 150px" *ngIf="(device.isWebview$ | async) === false"><b>הורד דוח</b></th>
 						</tr>
 
 						<tr>
@@ -446,7 +446,7 @@
 									<div class="report-table__button" (click)="showFilterPopup = true"></div>
 								</div>
 							</td>
-							<td *ngIf="(_device.isWebview$ | async) === false">
+							<td *ngIf="(device.isWebview$ | async) === false">
 								<app-excel-button [hideText]="true" tableQuerySelector=".report-table__table"></app-excel-button>
 							</td>
 						</tr>
