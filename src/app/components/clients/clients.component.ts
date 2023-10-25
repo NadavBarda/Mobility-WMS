@@ -697,6 +697,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.router.navigate(['daily-report']);
 			return;
 		}
+		
 
 		this._ss.AutoMoveAgentOrders = 1;
 		this._ss.AutoMoveHovot = 0;
