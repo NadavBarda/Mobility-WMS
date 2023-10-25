@@ -693,7 +693,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	MoveToDailyReport(options: { source: 'menu' } | { source: 'card'; client: AllClients }) {
-		if (options.source === 'menu' || this._ss.CustomerInformation.Ldt_MoveToAgentDocuments !== '1') {
+		if (options.source === 'menu') {
 			this.router.navigate(['daily-report']);
 			return;
 		}
