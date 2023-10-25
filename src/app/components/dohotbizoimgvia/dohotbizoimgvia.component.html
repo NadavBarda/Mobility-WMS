@@ -51,6 +51,7 @@
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('yy1', 'Bizoim')" style="width: 100px">שנה</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('tsum', 'Bizoim')" style="width: 100px">סה"כ קבלות</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cash', 'Bizoim')" style="width: 100px">סה"כ מזומן</th>
+						<th class="report-table__table-head-name sortable-clickable" *ngIf="ShowCompanys?.length > 1" (click)="translateForSort('cm', 'Bizoim')" style="width: 100px">חברה</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
@@ -69,6 +70,7 @@
 						</td>
 						<td class="report-table__table-body-name" style="width: 100px">{{ b.tsum | number : '1.0-2' : 'en-US' }}</td>
 						<td class="report-table__table-body-name" style="width: 100px" dir="ltr">{{ b.cash | number : '1.0-2' : 'en-US' }}</td>
+						<td class="report-table__table-body-name" *ngIf="ShowCompanys?.length > 1" style="width: 100px">{{ companies[b.cm]?.CompanyName || '' }}</td>
 					</tr>
 				</tbody>
 			</table>
