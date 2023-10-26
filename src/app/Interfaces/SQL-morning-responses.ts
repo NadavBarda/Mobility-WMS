@@ -212,6 +212,14 @@ export type ConcentratedProducts = {
 	ItemSize: string;
 };
 
+export type ItemPacks = {
+	ProductID: string;
+	Unit: string;
+	UnitPerPack: number;
+	PriceChange: number;
+	company: number;
+};
+
 export type CustomerInformation = {
 	CustNum: string;
 	CustName: string;

@@ -83,50 +83,51 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
 		if (this.Admin !== 'true') {
 			this.router.navigate(['clients']);
-		} else {
-			this.canChangePassword();
+			return;
+		}
+		
+		this.canChangePassword();
 
-			if (localStorage.getItem('CustNum') !== null) {
-				this._ss.CustNum = localStorage.getItem('CustNum');
-			}
+		if (localStorage.getItem('CustNum') !== null) {
+			this._ss.CustNum = localStorage.getItem('CustNum');
+		}
 
-			this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-			this.windowWidth = window.innerWidth;
-			this.resizeObservable$ = fromEvent(window, 'resize');
-			this.resizeSubscription$ = this.resizeObservable$.subscribe((evt: any) => {
-				this.windowWidth = evt.currentTarget.innerWidth;
-			});
+		this.windowWidth = window.innerWidth;
+		this.resizeObservable$ = fromEvent(window, 'resize');
+		this.resizeSubscription$ = this.resizeObservable$.subscribe((evt: any) => {
+			this.windowWidth = evt.currentTarget.innerWidth;
+		});
 
-			window.scrollTo(0, 0);
+		window.scrollTo(0, 0);
 
-			// if (this._ss.CustomerInformation.CustNum !== '10052') {
+		// if (this._ss.CustomerInformation.CustNum !== '10052') {
 
-			if (this._ss.CustomerInformation.Submanagers == '1') {
-				if (!this._ss.agentsOfSubmanager.length) {
-					this._ss.getAdminAgents().subscribe({
-						next: res => {
-							if (typeof res == 'string') {
-								alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
-								return;
-							}
+		if (this._ss.CustomerInformation.Submanagers == '1') {
+			if (!this._ss.agentsOfSubmanager.length) {
+				this._ss.getAdminAgents().subscribe({
+					next: res => {
+						if (typeof res == 'string') {
+							alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+							return;
+						}
 
-							this.agentsToGet = res.recordset.map(obj => obj.Agent);
-							this.agentsToGet.push(this._ss.AgentIdConnected);
+						this.agentsToGet = res.recordset.map(obj => obj.Agent);
+						this.agentsToGet.push(this._ss.AgentIdConnected);
 
-							this.getAllAgents();
-						},
-						error: err => {
-							alert('שגיאת שרת');
-						},
-					});
-				} else {
-					this.agentsToGet = this._ss.agentsOfSubmanager;
-					this.getAllAgents();
-				}
+						this.getAllAgents();
+					},
+					error: err => {
+						alert('שגיאת שרת');
+					},
+				});
 			} else {
+				this.agentsToGet = this._ss.agentsOfSubmanager;
 				this.getAllAgents();
 			}
+		} else {
+			this.getAllAgents();
 		}
 	}
 

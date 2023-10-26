@@ -136,7 +136,14 @@ const routes: Routes = [
 	{ path: 'client-card', component: ClientcardComponent },
 	{ path: 'client-hovot', component: ClienthovotComponent },
 	{ path: 'client-hovot-each', component: ClienthovoteachComponent },
-	{ path: 'clients', component: ClientsComponent, title: `${HOST} - Clients` },
+	{
+		path: 'clients',
+		title: `${HOST} - Clients`,
+		children: [
+			{ path: '', component: ClientsComponent },
+			{ path: 'suppliers', title:`${HOST} - Supplier Clients`, component: ClientsComponent },
+		],
+	},
 	{ path: 'client-teudot', component: ClientteudotComponent },
 	{ path: 'client-teudot-each', component: ClientteudoteachComponent },
 

@@ -162,7 +162,10 @@
 
 .menu {
   display: flex;
-  flex-flow: row;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap:20px;
+  justify-content: center;
 
   &__item {
     background: #ffffff; /* grey shadow */
@@ -176,9 +179,9 @@
     flex-flow: column;
     cursor: pointer;
 
-    &:not(:last-of-type) {
-      margin-right: 20px;
-    }
+    // &:not(:last-of-type) {
+    //   margin-right: 20px;
+    // }
 
     &-text {
       font-weight: bold;

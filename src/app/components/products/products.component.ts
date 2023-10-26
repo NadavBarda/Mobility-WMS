@@ -10,7 +10,7 @@ import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
 import { AllOrder, AllOrderOverwrites, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
-import { AllProducts, ConcentratedProducts, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
+import { AllProducts, ConcentratedProducts, ItemPacks, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
@@ -146,6 +146,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	allGroupDiscounts: AllGroupDiscounts[] = [];
 
 	groupNamesDictionary: Record<string, { GroupName: string; GroupdId: string }> = {};
+
+	itempackDictionary: Record<string, ItemPacks[]> = {};
 
 	windowVisibilityObservable$: Observable<Event>;
 	windowVisibilitySubscription$: Subscription;
@@ -2049,13 +2051,27 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.ProductPackOptions = [];
 
-		this._ss.GetPackOptionsService(ProductId).subscribe(res => {
-			this.ProductPackOptions = res;
-			this.ProductPackOptions = this.ProductPackOptions.recordset;
+		this._ss.GetPackOptionsService(ProductId).subscribe({
+			next: res => {
+				this.ProductPackOptions = res;
+				this.ProductPackOptions = this.ProductPackOptions.recordset;
 
-			if (this.ProductPackOptions.length > 1) {
-				this.ProductPackOptionsPop = true;
-			}
+				if (this.ProductPackOptions.length > 1) {
+					this.ProductPackOptionsPop = true;
+				}
+			},
+			error: err => {
+				if (!Object.values(this.itempackDictionary).length) return;
+
+				const productid = ProductId.toLowerCase();
+
+				const itempacks = this.itempackDictionary[productid];
+
+				if (!itempacks) return;
+
+				this.ProductPackOptions = itempacks;
+				this.ProductPackOptionsPop = this.ProductPackOptions.length > 1;
+			},
 		});
 	}
 
@@ -6091,6 +6107,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.setupConcentratedProductsFormInteractivity();
 		// this.setImageNameForConcentratedProducts();
 		this.handleRememberLastSearchOption();
+		this.handleGenerateItemPacksDictionary();
 
 		if (this._ss.CustomerInformation.HasSpecials === '1') {
 			await this.handleGetSpecials();
@@ -6106,6 +6123,28 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		this.GeneralFunction();
+	}
+
+	handleGenerateItemPacksDictionary() {
+		if (this._ss.CustomerInformation.ProductWeightType !== '1') return;
+
+		const itempacks = localStorage.getItem('ItemPacks');
+
+		if (!itempacks) return;
+
+		this.itempackDictionary = (JSON.parse(decompress(itempacks)) as ItemPacks[]).reduce((prev, curr) => {
+			const prodID = curr.ProductID.toLowerCase();
+			prev[prodID] ||= [];
+			prev[prodID].push(curr);
+			return prev;
+		}, {});
+
+		for (const product of this.AllProductsSearch) {
+			const itempack = this.itempackDictionary[product.ProductId];
+			if (itempack) {
+				product.Unit = itempack[0].Unit;
+			}
+		}
 	}
 
 	updateCookiesState() {

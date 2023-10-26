@@ -15,7 +15,7 @@
             <img src="/assets/images/arrow-back.svg" alt="התנתק">
           </div>
           <a class="nav-button__link" (click)="DisconnectAndMoveToLogin()"> התנתק </a> -->
-					<div class="call-control" (click)="_router.navigate(['help'])" *ngIf="Admin && (_b2b.isNotB2BAgent$ | async) && Admin !== 'Catalog'">
+					<div class="call-control" (click)="router.navigate(['help'])" *ngIf="Admin && (_b2b.isNotB2BAgent$ | async) && Admin !== 'Catalog'">
 						<span class="call-control__text"> קריאת שירות </span>
 						<img width="auto" height="16px" src="/assets/images/bell.svg" alt="''" class="call-control__icon" />
 					</div>
@@ -88,9 +88,13 @@
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">דוחות</div>
 						</div>
-						<div class="menu__item" (click)="MoveToClients()">
+						<div class="menu__item" (click)="MoveToClients()" *ngIf="showClientsButton">
 							<img [src]="Admin !== 'Catalog' ? '/assets/images/customers.svg' : '/assets/images/icons8-brochure-91.png'" alt="mobility" />
 							<div class="menu__item-text">{{ Admin !== 'Catalog' ? 'לקוחות' : 'קטלוג' }}</div>
+						</div>
+						<div class="menu__item" (click)="MoveToClients('suppliers')" *ngIf="showSuppliersButton">
+							<img src="/assets/images/customers.svg" alt="mobility" />
+							<div class="menu__item-text">ספקים</div>
 						</div>
 					</div>
 
@@ -113,7 +117,7 @@
 						<div
 							class="menu__item"
 							*ngIf="_ss.CustomerInformation.B2BOptions === '3' || (_b2b.isB2BAgentNoPricesAndNoParameters$ | async)"
-							(click)="_router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])"
+							(click)="router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])"
 						>
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">מעקב הזמנות</div>
@@ -136,7 +140,7 @@
 						style="flex-wrap: wrap"
 					>
 						<ng-container *ngIf="_likut.isLikutManager">
-							<div class="menu__item no-margin" *ngIf="_likut.canSeeDashboard" (click)="_router.navigate(['mobilitydashbord-likut'])">
+							<div class="menu__item no-margin" *ngIf="_likut.canSeeDashboard" (click)="router.navigate(['mobilitydashbord-likut'])">
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.dashboard }}</div>
 							</div>
@@ -229,7 +233,7 @@
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReportMapDistribution }}</div>
 							</div>
-							<div class="menu__item no-margin" *ngIf="_truckLoading.reportsDictionary.mobilityDashboard" (click)="_router.navigate(['mobilitydashbord-truck-distribution-or-loading'])">
+							<div class="menu__item no-margin" *ngIf="_truckLoading.reportsDictionary.mobilityDashboard" (click)="router.navigate(['mobilitydashbord-truck-distribution-or-loading'])">
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.dashboard }}</div>
 							</div>
@@ -275,7 +279,7 @@
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReportMapDistribution }}</div>
 							</div>
-							<div class="menu__item no-margin" *ngIf="_truckDistribution.reportsDictionary.mobilityDashboard" (click)="_router.navigate(['mobilitydashbord-truck-distribution-or-loading'])">
+							<div class="menu__item no-margin" *ngIf="_truckDistribution.reportsDictionary.mobilityDashboard" (click)="router.navigate(['mobilitydashbord-truck-distribution-or-loading'])">
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.dashboard }}</div>
 							</div>
@@ -292,7 +296,7 @@
 					</div>
 
 					<div class="menu justify-align-center gap" *ngIf="ShowOptions && Loading === false && isBIUser && (_update.swVersionState$ | async) === 'noNewVersion'" style="flex-wrap: wrap">
-						<div class="menu__item no-margin" *ngFor="let report of _ss.biUserAvailableReports; index as i" (click)="_router.navigate(['dynamic-report', 'report' + report.ID])">
+						<div class="menu__item no-margin" *ngFor="let report of _ss.biUserAvailableReports; index as i" (click)="router.navigate(['dynamic-report', 'report' + report.ID])">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ report.Name }}</div>
 						</div>
@@ -311,7 +315,7 @@
 						</mat-form-field>
 
 						<button mat-flat-button (click)="deleteAndReload()">Delete localStorage and refresh</button>
-						<button mat-flat-button (click)="_router.navigate(['developer-info'])">Developer info page</button>
+						<button mat-flat-button (click)="router.navigate(['developer-info'])">Developer info page</button>
 						<button mat-flat-button (click)="replaceSavedCustomerInformation()">replace custinfo</button>
 						<button mat-flat-button (click)="clearCache()">Clear Image Cache</button>
 						<button mat-flat-button (click)="setCookies()">Skip Password Check</button>

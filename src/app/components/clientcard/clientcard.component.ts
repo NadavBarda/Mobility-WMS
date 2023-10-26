@@ -282,16 +282,6 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		this._ss.OneClientInfoDebt = null;
 
 		history.back();
-
-		// if (this._ss.BackFromClientCard === false) {
-
-		//   this.router.navigate(['clients'])
-
-		// } else {
-
-		//   this.router.navigate(['products'])
-
-		// }
 	}
 
 	handleAutoMovesAfterLoad(from: 'after-hovot' | 'after-teudot') {
