@@ -144,6 +144,7 @@ import { CanvasPopupComponent } from './components/canvas-popup/canvas-popup.com
 import { PdfViewerModule } from 'ng2-pdf-viewer';
 import { TaskSendingStatusPipe } from './Pipes/task-sending-status.pipe';
 import { AddItemExtraToNamePipe } from './Pipes/add-item-extra-to-name.pipe';
+import { WeightTypePipe } from './Pipes/weight-type.pipe';
 
 @NgModule({
 	declarations: [
@@ -271,6 +272,7 @@ import { AddItemExtraToNamePipe } from './Pipes/add-item-extra-to-name.pipe';
 		MapDistributionPopupComponent,
 		TaskSendingStatusPipe,
 		AddItemExtraToNamePipe,
+  WeightTypePipe,
 	],
 	imports: [
 		BrowserModule,

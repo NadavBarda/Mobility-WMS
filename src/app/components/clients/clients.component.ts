@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { catchError, debounceTime, distinctUntilChanged, of, Subject, Subscription, takeUntil, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, debounceTime, distinctUntilChanged, of, Subject, Subscription, takeUntil, throwError } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { Time, UtilService } from 'src/app/services/util.service';
@@ -182,6 +182,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	readonly hasVisitsNoSale = this._ss.CustomerInformation?.VisitsHasNoSaleOption === '1' && (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.CustChange1 === '2');
 
+	isSuppliersPage$ = new BehaviorSubject(location.pathname.includes('suppliers'));
+
 	//template
 	readonly hasBikurIcon = this._ss.CustomerInformation?.ShowVisitInClientsPage === '1';
 	readonly TotalOrderOverride: string = this._ss.CustomerInformation?.TotalOrderOverride;
@@ -234,7 +236,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this._ss.AllProductsPricess = JSON.parse(decompress(ls2));
 			}
 
-			if (!this._ss.FilterMigvan || !this._ss.FilterMigvan.length) {
+			if (!this._ss.FilterMigvan?.length) {
 				this._ss.FilterMigvan = [];
 
 				const ls3 = localStorage.getItem('_ss.FilterMigvan');
@@ -376,6 +378,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
 		this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
 
+		if (this.isSuppliersPage$.value) {
+			this.AllClientsSearch = this.AllClientsSearch.filter(client => client.CE4 && client.CE4.toLowerCase().includes('supplier'));
+		}
+
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			const client = this.AllClientsSearch[x];
 			client.Azmana = false;
@@ -403,7 +409,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		if (this.AllClientsSearch === undefined || this.AllClientsSearch === 'undefined' || this.AllClientsSearch === null) this.router.navigate(['home']);
 
-		if (this._ss.AllClientsHold !== null) {
+		if (this._ss.AllClientsHold !== null && !this.isSuppliersPage$.value) {
 			for (let x = 0; x < this._ss.AllClientsHold.length; x++) {
 				this._ss.AllClientsHold[x].Azmana = false;
 				this._ss.AllClientsHold[x].Ahzara = false;
@@ -1673,16 +1679,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	showHideMenu(value: boolean): void {
-		this._ss.burgerMenu = value;
-
 		if (value) {
+			this._ss.burgerMenu = value;
 			this._ss.headerAbsolute = value;
 			this._ss.burgerMenuNoScroll = value;
 		} else {
-			setTimeout(() => {
-				this._ss.headerAbsolute = value;
-				this._ss.burgerMenuNoScroll = value;
-			}, 1000);
+			this._ss.closeMenu();
+			// setTimeout(() => {
+			// 	this._ss.headerAbsolute = value;
+			// 	this._ss.burgerMenuNoScroll = value;
+			// }, 1000);
 		}
 	}
 
@@ -3638,6 +3644,23 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							next: res => {
 								if (res !== 'ConnectionError' && res !== 'RequestError') {
 									localStorage.setItem('Concentrate', compress(JSON.stringify(res.recordset)));
+								}
+
+								resolve();
+							},
+						});
+				});
+			}
+			if (this._ss.CustomerInformation.ProductWeightType === '1') {
+				this.Status = 'מעדכן כמויות לאריזה/קופסה';
+				await new Promise<void>(resolve => {
+					this._ss
+						.getItemPacks()
+						.pipe(catchError(() => throwError(() => resolve())))
+						.subscribe({
+							next: res => {
+								if (res !== 'ConnectionError' && res !== 'RequestError') {
+									localStorage.setItem('ItemPacks', compress(JSON.stringify(res.recordset)));
 								}
 
 								resolve();

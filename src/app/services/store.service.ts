@@ -30,6 +30,7 @@ import {
 	AllClients,
 	ConcentratedProducts,
 	CustomerInformation,
+	ItemPacks,
 } from '../Interfaces/SQL-morning-responses';
 import { SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
 import { CustItemSales } from '../Interfaces/cust-item-sales';
@@ -119,7 +120,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V644.1';
+	VersionNumber = 'V644.2';
 
 	SaveTeudotDohot = null;
 
@@ -506,6 +507,10 @@ export class StoreService {
 	getConcentrateProducts(agent = this.AgentIdConnected) {
 		agent = encodeURIComponent(agent);
 		return this.get(`mobil/product-concentrate/get-all-main-products/${agent}`);
+	}
+
+	getItemPacks() {
+		return this.get<ItemPacks>(`mobil/user/itempacks/`);
 	}
 	//Get Historya Parit(29) ---> ( היסטוריה פריט)
 

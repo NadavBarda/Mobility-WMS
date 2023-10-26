@@ -48,4 +48,7 @@ export interface Product {
 	ShowPrice: number;
 	Product_NameFilterd: string;
 	ProductIdFilterd: string;
+	Unit?: string;
+	Weight?: number;
+	Type?: number;
 }
