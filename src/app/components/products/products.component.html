@@ -500,7 +500,7 @@
 													</div>
 												</div>
 												<div class="product-detail__item-count-col" *ngIf="!hideSingles || shouldOverrideAgentProductQuantities">
-													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">יחידות</div>
+													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">{{ ap | weightType : 'single' }}</div>
 													<div class="product-detail__item-count-text">
 														<form [formGroup]="form" (input)="stopKeyupEventIfKey($event)" (keyup)="YehidotInput($event, ap)">
 															<input
@@ -999,7 +999,7 @@
 													</div>
 												</div>
 												<div class="product-detail__item-count-col" *ngIf="!hideSingles || shouldOverrideAgentProductQuantities">
-													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">יחידות</div>
+													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">{{ ap | weightType : 'single'}}</div>
 													<div class="product-detail__item-count-text">
 														<form [formGroup]="form" (input)="stopKeyupEventIfKey($event)" (keyup)="YehidotInput($event, ap)">
 															<input
@@ -1791,7 +1791,7 @@
 								</ng-container>
 
 								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="!hideSingles">
-									<h3 class="order-product__item-info-count-title">יחידות</h3>
+									<h3 class="order-product__item-info-count-title">{{ product | weightType : 'single'}}</h3>
 									<div class="order-product__item-info-count-box">
 										<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="YehidotPlus(product)"></button>
 
@@ -2121,7 +2121,7 @@
 								</ng-container>
 
 								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="!hideSingles">
-									<h3 class="order-product__item-info-count-title">יחידות</h3>
+									<h3 class="order-product__item-info-count-title">{{ product | weightType : 'single'}}</h3>
 									<div class="order-product__item-info-count-box">
 										<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="YehidotPlus(product)"></button>
 
@@ -2525,7 +2525,7 @@
 										</div>
 									</div>
 									<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="!hideSingles || isCatalogAgent">
-										<h3 class="order-product__item-info-count-title">{{ isCatalogAgent ? 'כמות' : 'יחידות' }}</h3>
+										<h3 class="order-product__item-info-count-title">{{ isCatalogAgent ? 'כמות' : (product | weightType : 'single') }}</h3>
 										<div class="order-product__item-info-count-box">
 											<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="YehidotPlus(product)"></button>
 											<div
@@ -2837,7 +2837,7 @@
 													</div>
 												</ng-container>
 												<ng-container *ngIf="!hideSingles">
-													<h3 class="order-product__item-count-text text-center">יחידות</h3>
+													<h3 class="order-product__item-count-text text-center">{{ product | weightType : 'single'}}</h3>
 
 													<div class="order-product__item-info-count-box" style="position: relative">
 														<button
@@ -3129,7 +3129,7 @@
 												</div>
 											</ng-container>
 											<ng-container *ngIf="!hideSingles">
-												<h3 class="order-product__item-count-text text-center">יחידות</h3>
+												<h3 class="order-product__item-count-text text-center">{{product | weightType :'single'}}</h3>
 
 												<div class="order-product__item-info-count-box" style="position: relative">
 													<button
@@ -3606,7 +3606,7 @@
 								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
 									<!-- //TODO see if ngif can be on main div or ruins layout -->
 									<ng-container *ngIf="!hideSingles">
-										<h3 class="order-product__item-info-count-title text-center">יחידות</h3>
+										<h3 class="order-product__item-info-count-title text-center">{{product | weightType :'single'}}</h3>
 
 										<div class="order-product__item-info-count-box" style="position: relative; left: 20px">
 											<button
@@ -3932,7 +3932,7 @@
 
 								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
 									<ng-container *ngIf="!hideSingles">
-										<h3 class="order-product__item-info-count-title text-center">יחידות</h3>
+										<h3 class="order-product__item-info-count-title text-center">{{product | weightType :'single'}}</h3>
 										<div class="order-product__item-info-count-box" style="position: relative; left: 20px">
 											<button
 												class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -4313,7 +4313,7 @@
 
 								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
 									<ng-container *ngIf="!hideSingles">
-										<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">יחידות</h3>
+										<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">{{ product | weightType : 'single'}}</h3>
 										<div class="order-product__item-info-count-box" style="position: relative; right: 30px">
 											<button
 												class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -5196,7 +5196,7 @@
 								</div>
 							</div>
 							<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="!hideSingles" style="padding: 0; width: 100%" dir="ltr">
-								<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot === true" style="font-size: 16px; font-weight: 550">יחידות</h3>
+								<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot === true" style="font-size: 16px; font-weight: 550">{{ product | weightType : 'single'}}</h3>
 								<div class="order-product__item-info-count-box justify-between" style="position: relative">
 									<button
 										class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -5380,7 +5380,7 @@
 												</div>
 											</div>
 											<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="!hideSingles" style="padding: 0; width: 100%" dir="ltr">
-												<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot === true" style="font-size: 16px; font-weight: 550">יחידות</h3>
+												<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot === true" style="font-size: 16px; font-weight: 550">{{ product | weightType : 'single'}}</h3>
 												<div class="order-product__item-info-count-box" style="position: relative">
 													<button
 														class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -5548,7 +5548,7 @@
 											</div>
 										</div>
 										<div class="order-product__item-info-count order-product__item-info-count_big" style="width: 100%" dir="ltr" *ngIf="!hideSingles">
-											<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550" *ngIf="_ss.SeeArizot === true">יחידות</h3>
+											<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550" *ngIf="_ss.SeeArizot === true">{{ product | weightType : 'single' }}</h3>
 											<div class="order-product__item-info-count-box" [ngClass]="{ 'justify-center': !_ss.SeeArizot }" style="position: relative">
 												<button
 													class="order-product__item-info-count-button order-product__item-info-count-button_add"
