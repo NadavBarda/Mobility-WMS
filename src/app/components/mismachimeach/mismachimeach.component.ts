@@ -31,6 +31,8 @@ export class MismachimeachComponent implements OnInit {
 
 	history = history;
 
+	showItemInPack = true;
+
 	isEmailPickPopupOpen = false;
 
 	clientHasEmail = false;
@@ -43,27 +45,30 @@ export class MismachimeachComponent implements OnInit {
 	ngOnInit(): void {
 		if (this._ss.OneClientInfo === null) {
 			this.router.navigate(['clients']);
-		} else {
-			this.clientHasEmail = !!this.OneClientInfo.CustEMail || !!this.OneClientInfo.CustEmail || false;
-
-			if (this.clientHasEmail) {
-				this.emailRadios.setValue('client');
-			}
-
-			this._ss.GetOneTeudaAgentNew(this._mismachim.chosenMismachParameters, this._ss.OneClientInfo.company).subscribe(res => {
-				this.EachClientEachOrder = res;
-				this.EachClientEachOrder = this.EachClientEachOrder.recordset;
-
-				if (this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('4') && this.EachClientEachOrder?.[0]?.DocPicName) {
-					this._ss.checkIfPDFExistInServer(this.pdfFolderLookup, this.EachClientEachOrder?.[0]?.DocPicName).subscribe({
-						next: (value: any) => {
-							this.doesPDFExistInServer = true;
-							this.pdfFilepath = this.formatStringWithEncodedSlashes(value.pdf);
-						},
-					});
-				}
-			});
+			return;
 		}
+
+		this.showItemInPack = this._ss.CustomerInformation.HideQuantityInPack !== '1';
+
+		this.clientHasEmail = !!this.OneClientInfo.CustEMail || !!this.OneClientInfo.CustEmail || false;
+
+		if (this.clientHasEmail) {
+			this.emailRadios.setValue('client');
+		}
+
+		this._ss.GetOneTeudaAgentNew(this._mismachim.chosenMismachParameters, this._ss.OneClientInfo.company).subscribe(res => {
+			this.EachClientEachOrder = res;
+			this.EachClientEachOrder = this.EachClientEachOrder.recordset;
+
+			if (this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('4') && this.EachClientEachOrder?.[0]?.DocPicName) {
+				this._ss.checkIfPDFExistInServer(this.pdfFolderLookup, this.EachClientEachOrder?.[0]?.DocPicName).subscribe({
+					next: (value: any) => {
+						this.doesPDFExistInServer = true;
+						this.pdfFilepath = this.formatStringWithEncodedSlashes(value.pdf);
+					},
+				});
+			}
+		});
 	}
 
 	formatStringWithEncodedSlashes(str: string) {

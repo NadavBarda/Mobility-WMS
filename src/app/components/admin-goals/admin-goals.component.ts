@@ -6,8 +6,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { ClientGoals, ClientGoalsDisplay } from 'src/app/Interfaces/goals';
+import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
+import { normalizeNumber } from 'src/app/Utility/functions';
+
+const toNormalNumber = ToNormalNumberPipe.prototype.transform;
 
 @Component({
 	selector: 'app-admin-goals',
@@ -45,8 +49,6 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	isAgents = location.pathname.includes('agents');
 	isClients = location.pathname.includes('clients');
 
-	document = document;
-
 	Months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 
 	history = history;
@@ -67,21 +69,25 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		this.isClients = this._acr.snapshot.queryParamMap.get('type') === 'clients';
 
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
-			} else {
+			const CI = localStorage.getItem('CustomerInformation');
+			if (CI === null) {
 				alert('קרתה שגיאה בקריאת נתונים');
-				this.router.navigate(['admin']);
+				history.back();
+				return;
 			}
+
+			this._ss.CustomerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation')));
 		}
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
+		const [username, agentid] = ['UserName', 'AgentId'].map(key => localStorage.getItem(key));
+
+		if (username === null || agentid === null) {
 			this.router.navigate(['login']);
+			return;
 		}
+
+		this._ss.UserNameConnected = username;
+		this._ss.AgentIdConnected = agentid;
 
 		this.windowWidth = window.innerWidth;
 		this.resizeObservable$ = fromEvent(window, 'resize');
@@ -126,7 +132,13 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	handleEditButton(identifier: string) {
 		document.body.classList.add('no-scroll');
 
-		const column = this.isAgents ? 'AgentCode' : 'Cl';
+		let column = '';
+		if (this.isAgents) {
+			column = 'AgentCode';
+		}
+		if (this.isClients) {
+			column = 'Cl';
+		}
 
 		this.selectedToEdit = this.goals.filter(gl => gl[column] == identifier);
 
@@ -163,10 +175,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			this.goalsForm = this._fb.group(controlsObject);
 		}
 
-		this.goalsForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
-			console.log(val);
-		});
-		console.log(controlsObject);
+		this.setupListeners();
 	}
 
 	handleClientEdit() {
@@ -200,7 +209,6 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 			return;
 		});
-		console.log(controlsObject);
 	}
 
 	async handleGoalsSubmit() {
@@ -411,6 +419,16 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 		this.yearlyInputControl.reset();
 		this.percentageInputControl.reset();
+	}
+
+	setupListeners() {
+		this._util.pipeASubjectDestoryer(this.goalsForm.valueChanges, this.destroy$).subscribe(() => {
+			const inputs = document.querySelectorAll('input[type="number"]');
+			for (const input of [...inputs]) {
+				const inp = input as HTMLInputElement;
+				inp.value = toNormalNumber(inp.value);
+			}
+		});
 	}
 
 	valuesObject = {

@@ -83,7 +83,7 @@
 						<div class="row">
 							<h2 class="client__product-title">
 								{{ eceo.DocItemName }}
-								<span class="client__product-title-brackets">{{ eceo.ItemPack }} באריזה</span>
+								<span class="client__product-title-brackets" *ngIf="eceo.ItemPack && showItemInPack">{{ eceo.ItemPack }} באריזה</span>
 							</h2>
 						</div>
 						<div class="client__product-block-row client__product-block-row_border row">

@@ -44,6 +44,8 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy {
 
 	history = history;
 
+	showItemInPack = true;
+
 	ngOnInit(): void {
 		window.scrollTo(0, 0);
 
@@ -64,6 +66,8 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy {
 			this.router.navigate(['clients']);
 			return;
 		}
+
+		this.showItemInPack = this._ss.CustomerInformation.HideQuantityInPack !== '1';
 
 		this.agentInfo.ordon = Number(localStorage.getItem('ordon'));
 		this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'));

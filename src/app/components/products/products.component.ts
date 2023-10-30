@@ -270,6 +270,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	showConcentratedStock = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('1');
 	showConcentratedPrice = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('2');
 	dontShowCalculatedDiscount = this._ss.CustomerInformation.CalculatedDiscount === '1';
+	hasWeightTypeUnitsBehaviors = this._ss.CustomerInformation.ProductWeightType === '1';
+	viewtypeBigItemSize = 0;
 
 	isProduction = environment.production;
 	isTestEnvForPictureSnapScroll = location.href.includes('test.mobilityltd') || !this.isProduction;
@@ -2987,7 +2989,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.LastBoughtOn = true;
 
 		if (num === 0) {
-			const hasDefaultOrderBy = this.AllProductsSearch[0].DefaultOrderBY || this.AllProductsSearch[0].DefaultOrderBy;
+			const hasDefaultOrderBy = this.AllProductsSearch[0]?.DefaultOrderBY || this.AllProductsSearch[0]?.DefaultOrderBy;
 
 			this.SaveSectionSearch = [];
 
@@ -7081,5 +7083,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					},
 				});
 		});
+	}
+
+	handleSetCdkItemSize() {
+		this.viewtypeBigItemSize = this._ss.CustomerInformation.SeeProductName === '1' ? 604 : 630;
+	}
+
+	handleBigViewTypeItemSize() {
+		if (this.windowWidth) {
+		}
 	}
 }

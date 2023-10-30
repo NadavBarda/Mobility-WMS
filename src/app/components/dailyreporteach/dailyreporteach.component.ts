@@ -41,6 +41,8 @@ export class DailyreporteachComponent implements OnInit {
 
 	Admin = localStorage.getItem('Admin');
 
+	showItemInPack = true;
+
 	// addressToDisplay = this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
 	// ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
 	// : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || 'לא קיימת'
@@ -58,6 +60,8 @@ export class DailyreporteachComponent implements OnInit {
 				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
 			}
 		}
+
+		this.showItemInPack = this._ss.CustomerInformation.HideQuantityInPack !== '1';
 
 		if (!this._ss.TeudotDetailsEach) {
 			this.router.navigate(['daily-report']);
