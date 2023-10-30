@@ -57,6 +57,11 @@
   letter-spacing: 0;
 }
 
+.client-details__item-status.move-status {
+  top: 6px;
+  left: 6px;
+}
+
 .client-details__item-status:after {
   content: '';
   display: inline-block;

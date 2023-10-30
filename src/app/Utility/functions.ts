@@ -22,6 +22,10 @@ export function normalizeNumber(input: unknown, options: { max?: number; min?: n
 	return isNaN(morphedInput) ? 0 : morphedInput;
 }
 
+export function normalizeNumberToFormattedString(input: number) {
+	return Intl.NumberFormat('en-IL', { maximumFractionDigits: 2, minimumFractionDigits: 0 }).format(+input);
+}
+
 function morphNumberToHardLimit(input: number, options: { mode: 'upper' | 'lower'; min: number; max: number }): number {
 	const { mode, min, max } = options;
 	if (mode === 'upper') {

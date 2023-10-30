@@ -3,17 +3,19 @@ import { Product } from '../Interfaces/product';
 
 @Pipe({
 	name: 'weightType',
-	pure: false,
 })
 export class WeightTypePipe implements PipeTransform {
-	transform(product: Product, quantity: 'single' | 'pack'): unknown {
+	transform(product: Product, quantity: 'single' | 'pack'): string {
 		if (quantity === 'single') {
-			if (!Object.hasOwn(product, 'Type')) return 'יחידות';
+			if (!('Type' in product)) return 'יחידות';
 			if (!product.Type) {
 				return 'משקל';
 			}
+
+			//fallback
+			return 'יחידות';
 		}
 
-		return null;
+		return '';
 	}
 }

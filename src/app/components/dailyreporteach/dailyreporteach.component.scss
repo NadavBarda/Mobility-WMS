@@ -5,6 +5,7 @@
 
   .client-info .content {
     padding: 15px 20px;
+    position: relative;
   }
 
   .client-info__title {
@@ -48,8 +49,10 @@
 
   .client-details__item-status {
     position: absolute;
-    top: 21px;
-    left: 20px;
+    // top: 21px;
+    // left: 20px;
+    top:50%;
+    transform: translateY(-50%);
     font-size: 14px;
     font-style: normal;
     font-weight: 700;

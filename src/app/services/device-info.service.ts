@@ -2,6 +2,9 @@ import { Platform } from '@angular/cdk/platform';
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, map } from 'rxjs';
 
+export const TABLET_RESOLUTION_CUTOFF = 768;
+export const DESKTOP_RESOLUTION_CUTOFF = 1100;
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -12,6 +15,7 @@ export class DeviceInfoService {
 	shouldntShowNativeControls$ = this.shouldShowNativeControls$.pipe(map(v => !v));
 
 	windowWidth$ = new BehaviorSubject(innerWidth);
-	isDesktopResolution$ = this.windowWidth$.pipe(map(width => width > 1099));
+	isDesktopResolution$ = this.windowWidth$.pipe(map(width => width >= DESKTOP_RESOLUTION_CUTOFF));
+	isTabletAndUpResolution$ = this.windowWidth$.pipe(map(width => width >= TABLET_RESOLUTION_CUTOFF));
 	isNotDesktopResolution$ = this.isDesktopResolution$.pipe(map(bool => !bool));
 }

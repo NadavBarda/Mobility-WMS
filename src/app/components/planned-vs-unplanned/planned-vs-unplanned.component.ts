@@ -167,34 +167,10 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 							return history.back();
 						}
 
-						// this.AdminSeeAgentsMain = this.AdminSeeAgents;
-
-						const companiesSet: Set<number> = new Set();
-						const datesSet: Set<string> = new Set();
-
-						for (let x = 0; x < res.recordset.length; x++) {
-							const visit = res.recordset[x];
-							companiesSet.add(visit.company);
-
-							const fixedDate = new Date(new Date(visit.docdate).getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
-
-							datesSet.add(fixedDate.toISOString().slice(0, 10));
-						}
-
 						this._visits.allVisits = res.recordset;
 						this._visits.visits$.next(res.recordset);
 
-						return resolve();
-
-						// this.datesFilter = [...datesSet];
-
-						// this.shouldShowCompanies = [...companiesSet].length;
-
-						// if (this.goToDateOfAgent.agent && this.goToDateOfAgent.date) {
-						// 	const ag = this.AdminSeeAgentsMain.find(am => am.ag === this.goToDateOfAgent.agent);
-						// 	this.ChooseDate();
-						// 	this.GetSpecificAgentAndDay(this.goToDateOfAgent.agent, ag.agn, new Date(this.goToDateOfAgent.date).toISOString(), 1);
-						// }
+						resolve();
 					},
 					error: err => {
 						alert('ישנה תקלת תקשורת. נסו שנית מאוחר יותר');
@@ -295,10 +271,10 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 
 		let arrOverride: Bizoim[] | BizoimClient[];
 
-		if (this._visits.plannedVsUnplannedForm.controls.agentSearch.value) {
-			// if (this.First) arrOverride = this.Bizoim$.getValue();
-			// if (this.Second) arrOverride = this.BizoimClients$.getValue();
-		}
+		// if (this._visits.plannedVsUnplannedForm.controls.agentSearch.value) {
+		// if (this.First) arrOverride = this.Bizoim$.getValue();
+		// if (this.Second) arrOverride = this.BizoimClients$.getValue();
+		// }
 
 		switch (valueToSortBy) {
 			case 'ProductId':
@@ -407,9 +383,9 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 
 				namesRecord[visit.OwnerAgentID] = visit.AgentName;
 
-				if (translatedDateFromValue.getTime() > new Date(visit.docdate).getTime() || translatedDateToValue.getTime() + Time.hour * 24 < new Date(visit.docdate).getTime()) {
-					continue;
-				}
+				const shouldAdd = this.doesDateFitsVisit([translatedDateFromValue, translatedDateToValue], visit);
+
+				if (!shouldAdd) continue;
 
 				record[visit.OwnerAgentID][visit.IfNotPlaned].totalOf++;
 				record[visit.OwnerAgentID][visit.IfNotPlaned].totalSum += +visit.TeudaTotalSumBeforeVat;
@@ -434,6 +410,30 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 		});
 	}
 
+	doesDateFitsVisit(dates: Date[], visit: VisitsPlannedVsUnplanned) {
+		const [translatedDateFromValue, translatedDateToValue] = dates;
+
+		const days = [translatedDateFromValue, translatedDateToValue].map(date => date.toISOString().slice(0, 10));
+
+		if (days[0] === days[1] && visit.docdate.slice(0, 10) === days[0]) {
+			return true;
+		}
+
+		const startOfFromDate = new Date(translatedDateFromValue);
+		startOfFromDate.setHours(0);
+		startOfFromDate.setMinutes(0);
+
+		const endOfToDate = new Date(translatedDateToValue);
+		endOfToDate.setHours(23);
+		endOfToDate.setMinutes(59);
+
+		if (startOfFromDate.getTime() > new Date(visit.docdate).getTime() || endOfToDate.getTime() < new Date(visit.docdate).getTime()) {
+			return false;
+		}
+
+		return true;
+	}
+
 	handleTableRowClick(line: PlannedVsUnplannedStatistics) {
 		const { agent, status } = line;
 		const { from: dateFromValue, to: dateToValue } = this._visits.plannedVsUnplannedForm.value;
@@ -443,10 +443,7 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 
 		this._visits.chosenLineToView$.next({ agent, status, from, to });
 
-		const filtered = this._visits.allVisits.filter(
-			visit =>
-				visit.OwnerAgentID === agent && visit.IfNotPlaned === status && from.getTime() < new Date(visit.docdate).getTime() && to.getTime() + Time.hour * 24 > new Date(visit.docdate).getTime(),
-		);
+		const filtered = this._visits.allVisits.filter(visit => visit.OwnerAgentID === agent && visit.IfNotPlaned === status && this.doesDateFitsVisit([from, to], visit));
 
 		this._visits.visits$.next(filtered);
 

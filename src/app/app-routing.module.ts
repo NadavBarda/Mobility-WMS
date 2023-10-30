@@ -141,7 +141,7 @@ const routes: Routes = [
 		title: `${HOST} - Clients`,
 		children: [
 			{ path: '', component: ClientsComponent },
-			{ path: 'suppliers', title:`${HOST} - Supplier Clients`, component: ClientsComponent },
+			{ path: 'suppliers', title: `${HOST} - Supplier Clients`, component: ClientsComponent },
 		],
 	},
 	{ path: 'client-teudot', component: ClientteudotComponent },

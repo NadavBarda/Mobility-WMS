@@ -18,6 +18,8 @@
 		<!-- client info for all client profile page -->
 		<section class="client-info" style="margin-top: 100px">
 			<div class="content">
+				<div class="client-details__item-status client-details__item-status_green" *ngIf="this._ss.Betipul === 0">טופל</div>
+				<div class="client-details__item-status client-details__item-status_blue" *ngIf="this._ss.Betipul === 1">בטיפול</div>
 				<div class="row">
 					<div class="client-info__title client-info__title_margin col">
 						{{ this.TeudotDetailsEach[0].Client_Name }}
@@ -28,11 +30,7 @@
 						{{ this.TeudotDetailsEach[0].Client_Id }}
 					</div>
 				</div>
-				<div
-					class="row"
-					style="text-align: right"
-					*ngIf="_ss.CustomerInformation.CustChange4 === '1' || document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd')"
-				>
+				<div class="row" style="text-align: right" *ngIf="_ss.CustomerInformation.CustChange4 === '1'">
 					<button style="direction: rtl" (click)="createPdfInServer()">צור PDF בשרת</button>
 				</div>
 			</div>
@@ -44,8 +42,6 @@
 			<div class="content">
 				<div class="row">
 					<div class="client-details__item row">
-						<div class="client-details__item-status client-details__item-status_green" *ngIf="this._ss.Betipul === 0">טופל</div>
-						<div class="client-details__item-status client-details__item-status_blue" *ngIf="this._ss.Betipul === 1">בטיפול</div>
 						<div class="client-details__item-row client-details__item-row_margin row">
 							<span class="client-details__item-name client-details__item-name_bold">אסמכתא</span>
 							<span class="client-details__item-name">{{ this.TeudotDetailsEach[0].TeudaNum }}#</span>
@@ -76,7 +72,7 @@
 								<span class="client-details__item-title">מספר שורות:</span>
 								<span class="client-details__item-text client-details__item-text_big">{{ this.TeudotDetailsEach[0].TotalLines }}</span>
 							</div>
-							<div class="client-details__item-col col">
+							<div class="client-details__item-col col" *ngIf="anyRemarksAtAll">
 								<span class="client-details__item-title"> הערה ראשית:</span>
 								<span class="client-details__item-text client-details__item-text_big">{{ this.TeudotDetailsEach[0].TeudaRemark }}</span>
 								<button class="client-details__item-col-button client-order__item-button" (click)="handleRemarksPopupChangeDisplay(true)" *ngIf="anyRemarksAtAll">צפייה בכל ההערות</button>
@@ -87,7 +83,7 @@
 						<div class="row">
 							<h2 class="client__product-title">
 								{{ eceo.ProductName }}
-								<span class="client__product-title-brackets">{{ eceo.ItemPack }} באריזה</span>
+								<span *ngIf="eceo.ItemPack && showItemInPack" class="client__product-title-brackets">{{ eceo.ItemPack }} באריזה</span>
 							</h2>
 						</div>
 						<div class="client__product-block-row client__product-block-row_border row">
