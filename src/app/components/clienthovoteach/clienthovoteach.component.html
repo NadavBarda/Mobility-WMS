@@ -96,7 +96,7 @@
 						<div class="row">
 							<div class="client__product-title" style="font-size: 17px; font-weight: 550">
 								{{ eceo.DocItemName }}
-								<span class="client__product-title-brackets" style="font-size: 14px; font-weight: 550" *ngIf="this._ss.SeeArizot === true">{{ eceo.DocPackQuantity }} באריזה</span>
+								<span class="client__product-title-brackets" style="font-size: 14px; font-weight: 550" *ngIf="this._ss.SeeArizot === true && showItemInPack">{{ eceo.DocPackQuantity }} באריזה</span>
 							</div>
 						</div>
 						<div class="client__product-block-row client__product-block-row_border row">

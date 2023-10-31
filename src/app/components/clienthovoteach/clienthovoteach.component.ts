@@ -41,6 +41,8 @@ export class ClienthovoteachComponent implements OnInit {
 	emailRadios = new FormControl<EmailRadioValues>('client');
 	emailInput = new FormControl('', [Validators.required]);
 
+	showItemInPack = true;
+
 	public Admin;
 
 	ngOnInit(): void {
@@ -65,6 +67,8 @@ export class ClienthovoteachComponent implements OnInit {
 		if (this._ss.OneClientInfo === null) {
 			this.router.navigate(['clients']);
 		}
+
+		this.showItemInPack = this._ss.CustomerInformation.HideQuantityInPack !== '1';
 
 		console.log({ OneClientInfoDebt: this._ss.OneClientInfoDebt });
 		console.log({ EachClientEachHov: this.EachClientEachHov });
