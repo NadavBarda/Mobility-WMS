@@ -8,6 +8,8 @@
 	position: absolute;
 	top: 230px;
 	left: 0px;
+	overflow-y: scroll;
+	// scroll-snap-type: y proximity;
 
 	@include custom-scrollbar;
 
@@ -178,6 +180,9 @@
 	&_big {
 		.order-product {
 			&__item {
+				scroll-snap-align: start;
+				height: var(--viewtype_big-image);
+
 				&-image {
 					//padding: 0 30px;
 				}
@@ -695,6 +700,15 @@
 					&:last-child {
 						padding-right: 15px;
 						padding-left: 0;
+
+					}
+					&:only-child{
+						padding:0;
+						text-align: center;
+
+						& .order-product__item-info-count-box{
+							justify-content:center;
+						}
 					}
 				}
 
@@ -1841,10 +1855,12 @@
 					&-info {
 						&-count {
 							&-image {
-								height: 300px;
+								// height: 300px;
+								height: calc(calc(var(--viewtype_big-image) / 1.2) - 335px);
 
 								&.IsMainProduct {
-									height: 360px;
+									height: calc(var(--viewtype_big-image) / 1.2);
+									// height: 360px;
 								}
 							}
 						}
@@ -1853,10 +1869,12 @@
 			}
 
 			.order-product__item {
-				height: 507px;
+				height: calc(var(--viewtype_big-itemsize) / 1.2);
+				// height: 507px;
 
 				&.opened {
-					height: 778px;
+					height: calc(var(--viewtype_big-itemsize) / 1.2 + 270);
+
 				}
 				&-image,
 				&-title,
@@ -2658,7 +2676,7 @@ input:disabled {
 	display: flex;
 	overflow: auto;
 
-	&__image{
+	&__image {
 		height: 250px;
 		width: 250px;
 		margin: 0;

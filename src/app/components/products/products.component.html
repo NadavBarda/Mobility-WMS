@@ -1619,8 +1619,22 @@
 					</div>
 				</div>
 				<!-- end markup for product detail popup -->
-				<cdk-virtual-scroll-viewport itemSize="644" class="example-viewport" *ngIf="productType === viewTypes.Big && windowWidth < 768">
+				<!-- <cdk-virtual-scroll-viewport
+					[itemSize]="viewtypeBigItemSize"
+					[maxBufferPx]="viewtypeBigItemSize * 10"
+					[minBufferPx]="viewtypeBigItemSize * 2"
+					class="example-viewport"
+					*ngIf="productType === viewTypes.Big && windowWidth < 768"
+				> -->
+				<cdk-virtual-scroll-viewport itemSize="664" minBufferPx="1328" maxBufferPx="6640" class="example-viewport" *ngIf="productType === viewTypes.Big && windowWidth < 768">
 					<div class="order-product order-product_big" [style]="filterSortActive ? 'top:253px' : ''">
+						<!-- <div
+							class="order-product__item"
+							*cdkVirtualFor="let product of AllProducts; let i = index"
+							[ngClass]="{ 'main-background secondary-color': isAlternativeColors }"
+							style="touch-action: manipulation"
+							[attr.id]="'Product' + product.ProductId"
+						> -->
 						<div
 							class="order-product__item"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
@@ -1948,6 +1962,8 @@
 
 				<cdk-virtual-scroll-viewport
 					[itemSize]="viewtypeBigItemSize"
+					[maxBufferPx]="viewtypeBigItemSize * 10"
+					[minBufferPx]="viewtypeBigItemSize * 2"
 					class="example-viewport"
 					*ngIf="productType === viewTypes.Big && windowWidth >= 768"
 					[style]="filterSortActive ? 'top:301px' : ''"
@@ -1958,7 +1974,7 @@
 							*cdkVirtualFor="let product of AllProducts; let i = index"
 							[ngClass]="{ 'main-background secondary-color': isAlternativeColors, opened: product.present.showContent }"
 							id="Product{{ product.ProductId }}"
-							[style]="{ 'touch-action': 'manipulation' }"
+							style="touch-action: manipulation"
 						>
 							<div class="order-product__item-present" [ngClass]="{ active: product.TeudaBonusQuantity }" *ngIf="product.present?.icon && !isB2BAgent" style="font-size: larger">
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }}</span>
@@ -2128,9 +2144,9 @@
 								</ng-container>
 
 								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="!hideSingles">
-									<h3 class="order-product__item-info-count-title">יחידות</h3>
+									<h3 class="order-product__item-info-count-title" [ngClass]="{ 'text-align-center': !_ss.SeeArizot }">יחידות</h3>
 									<!-- <h3 class="order-product__item-info-count-title">{{ hasWeightTypeUnitsBehaviors ? (product | weightType : 'single') : 'יחידות' }}</h3> -->
-									<div class="order-product__item-info-count-box">
+									<div class="order-product__item-info-count-box" [ngClass]="{ 'justify-center': !_ss.SeeArizot }">
 										<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="YehidotPlus(product)"></button>
 
 										<div
