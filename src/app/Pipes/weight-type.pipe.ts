@@ -1,19 +1,38 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { Product } from '../Interfaces/product';
 
+const defaultSingle = 'יחידות';
+const defaultPack = 'אריזות';
+
 @Pipe({
-	name: 'weightType',
+	name: 'weightTypeText',
 })
-export class WeightTypePipe implements PipeTransform {
+export class WeightTypeTextPipe implements PipeTransform {
 	transform(product: Product, quantity: 'single' | 'pack'): string {
 		if (quantity === 'single') {
-			if (!('Type' in product)) return 'יחידות';
+			if (!('Type' in product)) return defaultSingle;
 			if (!product.Type) {
 				return 'משקל';
 			}
 
 			//fallback
-			return 'יחידות';
+			return defaultSingle;
+		}
+
+		if (quantity === 'pack') {
+			if (!('Type' in product)) return defaultPack;
+
+			const type = product.Type + '';
+
+			if (!product.Type || type.includes('4')) {
+				return defaultPack;
+			}
+			if (type.includes('3')) {
+				return 'קופסאות';
+			}
+
+			//fallback
+			return defaultPack;
 		}
 
 		return '';

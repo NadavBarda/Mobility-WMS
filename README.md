@@ -61,7 +61,6 @@ GITHUB_TOKEN = 'token'
 
 #### User Authentication
 - Users should be limited to 1 login (but should still be able to use app offline, and use from different devices).
-- 
 
 ## Links
 

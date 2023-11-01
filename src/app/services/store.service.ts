@@ -56,8 +56,6 @@ import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.com
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
-// type LeanResponseFromExpress<T> = T[] | SQLErrorObject | SQLError | string
-
 @Injectable({
 	providedIn: 'root',
 })
@@ -120,7 +118,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V644.3';
+	VersionNumber = 'V644.4';
 
 	SaveTeudotDohot = null;
 

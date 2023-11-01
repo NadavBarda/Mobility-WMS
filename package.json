@@ -15,8 +15,9 @@
 		"build:zip-withassets": "ng b &&  npm run zip:with-assets",
 		"send-file": "node ./scripts/postTestZipFile.js client-withassets.zip",
 		"build-and-send-testfile": "npm run build:zip-withassets && npm run send-file",
-		"zip:with-assets": "node ./scripts/handle7z",
-		"zip:no-assets": " node ./scripts/handle7z -p",
+		"pre-zip:with-assets": "",
+		"zip:with-assets": "node ./scripts/handle7z -d",
+		"zip:no-assets": " node ./scripts/handle7z -p -d",
 		"open-PR-wth-schedule": "node ./scripts/open-pr-on-github.js"
 	},
 	"private": true,

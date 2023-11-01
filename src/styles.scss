@@ -11,7 +11,7 @@ $custom-typography: mat.define-typography-config(
 
 $custom-theme: mat.define-light-theme(
 	(
-		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,,,,,
+		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,,,,,,
 	)
 );
 
@@ -84,8 +84,8 @@ button {
 	--menu-button-main-color: var(--main-color);
 	--menu-button-secondary-color: var(--secondary-color);
 
-	--viewtype_big-itemsize:644px;
-	--viewtype_big-image:644px;
+	--viewtype_big-itemsize: 644px;
+	--viewtype_big-image: 644px;
 }
 
 .order-popup__content {
@@ -971,6 +971,8 @@ a {
 	font-weight: 700;
 	line-height: 14px;
 	letter-spacing: 0;
+	text-align: center;
+	text-wrap: balance;
 }
 
 .filter-sort__row-block {
@@ -1873,10 +1875,10 @@ snack-bar-container.snack-bar {
 	}
 }
 
-.mat-icon-button{
-	font:"Material Icons" !important;
+.mat-icon-button {
+	font: 'Material Icons' !important;
 }
 
-.force-valid-color{
-	color:var(--valid-color) !important;
+.force-valid-color {
+	color: var(--valid-color) !important;
 }

@@ -13,7 +13,6 @@ import { StoreService } from 'src/app/services/store.service';
 export class StockFlagComponent {
 	@Input() product: Product;
 	@Input() Stock: number;
-	@Input() ItemPack: number;
 	@Input() ShowMlay: boolean = false;
 	@Input() Admin: AdminTypes | null;
 	@Input() showArrivalDate: boolean = true;
@@ -21,10 +20,10 @@ export class StockFlagComponent {
 	@Input() isMoveStockInline = false;
 
 	windowWidth = window.innerWidth;
-	showTranslatedStock: boolean;
+	// showTranslatedStock: boolean;
 
 	constructor(public _ss: StoreService) {
-		this.showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1' && Boolean(this.ItemPack);
+		// this.showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1' && Boolean(this.ItemPack);
 	}
 
 	// ngOnInit(): void {}
