@@ -51,4 +51,5 @@ export interface Product {
 	Unit?: string;
 	Weight?: number;
 	Type?: number;
+	StockExtra?: string;
 }

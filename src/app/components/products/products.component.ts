@@ -274,6 +274,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	hasWeightTypeUnitsBehaviors = this._ss.CustomerInformation.ProductWeightType === '1';
 	viewtypeBigItemSize = 400;
 	ignoreBelowMin = false;
+	showLastDatePriceAndQuantityInsteadOfBarcodes = this._ss.CustomerInformation.SeeBarcode === '8';
 
 	isProduction = environment.production;
 	isTestEnvForPictureSnapScroll = location.href.includes('test.mobilityltd') || !this.isProduction;
@@ -4039,7 +4040,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.form.controls.ChangePrice.reset();
 		this.form.controls.ChangeDiscount.reset();
 
-		const { ShowPrice, Stock, ProductId, ChangeDiscount, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP,  qt, BS, PKD, CPP, discount } = product;
+		const { ShowPrice, Stock, ProductId, ChangeDiscount, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, qt, BS, PKD, CPP, discount } = product;
 
 		const changeBasePriceInput = this.form.controls.ChangeBasePrice;
 
@@ -7135,7 +7136,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		root.style.setProperty('--viewtype_big-itemsize', this.viewtypeBigItemSize - considerZoom(20) + 'px');
 		if (this._ss.CustomerInformation.ProductBigViewOptions === '1') {
-			root.style.setProperty('--viewtype_big-image', this.viewtypeBigItemSize - considerZoom(180) + 'px');
+			root.style.setProperty('--viewtype_big-image', this.viewtypeBigItemSize  + 'px');
 		}
 	}
 

@@ -681,7 +681,7 @@
 
 			&-title {
 				margin-left: 5px;
-				color: black;
+				// color: black;
 			}
 
 			&-count {
@@ -1407,6 +1407,7 @@
 				display: flex;
 				width: 100%;
 				margin-bottom: 10px;
+				font-weight:700;
 
 				&:last-child {
 					margin-bottom: 0;
@@ -1856,10 +1857,10 @@
 						&-count {
 							&-image {
 								// height: 300px;
-								height: calc(calc(var(--viewtype_big-image) / 1.2) - 335px);
+								height: calc(calc(var(--viewtype_big-image) / 1.2) - 274px);
 
 								&.IsMainProduct {
-									height: calc(var(--viewtype_big-image) / 1.2);
+									height: calc(var(--viewtype_big-image) / 1.2 - 164px);
 									// height: 360px;
 								}
 							}
@@ -2160,6 +2161,10 @@
 			&-info {
 				font-size: 16px;
 				line-height: 16px;
+				&-wrapper{
+					font-size:15px;
+					font-weight:700;
+				}
 			}
 
 			&-button {
@@ -2690,3 +2695,4 @@ input:disabled {
 		scroll-snap-type: x mandatory;
 	}
 }
+
