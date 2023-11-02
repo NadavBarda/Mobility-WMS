@@ -6141,6 +6141,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 		}
 
+		if (environment.development) {
+			this.handleWeightTypeMarking();
+		}
+
 		this.GeneralFunction();
 	}
 
@@ -6164,6 +6168,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const itempack = this.itempackDictionary[product.ProductId];
 			if (itempack) {
 				product.Unit = itempack[0].Unit;
+				product.ItemPack = itempack[0].UnitPerPack;
 			}
 		}
 	}
@@ -7158,5 +7163,26 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		};
 
 		return belowMinRecord[mode] && ignoreBM;
+	}
+
+	handleWeightTypeMarking() {
+		for (const product of this.AllProductsSearch) {
+			if (product.Type === 2) {
+				product.canSwitchWeightSinglesQuantities = true;
+				product.weightToggle = 'weight';
+			}
+
+			if (product.Type === 3 || product.Type === 4) {
+				product.hideSingles = true;
+			}
+
+			if (product.Type === 2) {
+				product.hidePacks = true;
+			}
+		}
+	}
+
+	toggleProductBetweenWeightAndSingles(product: any) {
+		product.weightToggle = product.weightToggle === 'weight' ? 'singles' : 'weight';
 	}
 }

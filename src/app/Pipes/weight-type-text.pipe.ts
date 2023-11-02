@@ -11,8 +11,8 @@ export class WeightTypeTextPipe implements PipeTransform {
 	transform(product: Product, quantity: 'single' | 'pack'): string {
 		if (quantity === 'single') {
 			if (!('Type' in product)) return defaultSingle;
-			const type = product.Type + '';
-			if (type.includes('2')) {
+			const type = product.Type;
+			if (type === 2) {
 				return defaultSingle;
 			}
 
@@ -27,13 +27,13 @@ export class WeightTypeTextPipe implements PipeTransform {
 		if (quantity === 'pack') {
 			if (!('Type' in product)) return defaultPack;
 
-			const type = product.Type + '';
+			const type = product.Type;
 
-			if (type.includes('3')) {
+			if (type === 3) {
 				return 'קופסאות';
 			}
 
-			if (!product.Type || type.includes('4')) {
+			if (!product.Type || type === 4) {
 				return defaultPack;
 			}
 
