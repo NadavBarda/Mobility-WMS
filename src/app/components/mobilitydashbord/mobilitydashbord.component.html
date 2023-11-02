@@ -548,11 +548,11 @@
 											>
 												{{ t.TeudaNewNum }}
 											</td>
-											<td class="report-table__table-body-name" *ngIf="_ss.CustomerInformation.EditTeuda === '1'">
-												<button
-													(click)="EditTeuda(t.TeudaNewNum, t.TeudaNum, index)"
-													*ngIf="t.TeudaStatus && t.TeudaStatus !== 1 && t.TeudaStatus !== 0 && t.TeudaStatus !== 3 && isActualAdmin"
-												>
+											<td
+												class="report-table__table-body-name"
+												*ngIf="((_ss.CustomerInformation.EditTeuda === '1' && !isB2BPage) || (_ss.CustomerInformation.EditTeuda === '2' && isB2BPage)) && isActualAdmin"
+											>
+												<button (click)="EditTeuda(t.TeudaNewNum, t.TeudaNum, index)" *ngIf="t.TeudaStatus && t.TeudaStatus !== 1 && t.TeudaStatus !== 0 && t.TeudaStatus !== 3">
 													<span>ערוך</span>
 												</button>
 											</td>
@@ -586,7 +586,6 @@
 											<td class="report-table__table-body-quantity" *ngIf="SeeTrucks !== '1' || (SeeTrucks === '1' && t.TruckNum === '')">
 												<input type="checkbox" style="height: 20px; width: 20px" (change)="OrderChecked(t.TeudaNum, t.TeudaTotalSum)" />
 											</td>
-											<td class="report-table__table-body-quantity" *ngIf="SeeTrucks === '1' && t.TruckNum !== ''" style="color: green">{{ t.TruckNum }}</td>
 											<td class="report-table__table-body-quantity" *ngIf="t.Status === 2 && LoaingConfirm === false && isActualAdmin" (click)="AdminConfirmOrder(t.TeudaNum)">
 												<div class="dashboard-tables__table-button" style="color: #38d88b">הגדר</div>
 											</td>

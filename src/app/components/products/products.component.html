@@ -480,7 +480,7 @@
 												</div>
 											</div>
 											<div class="product-detail__item-count">
-												<div class="product-detail__item-count-col" *ngIf="_ss.SeeArizot === true || shouldOverrideAgentProductQuantities">
+												<div class="product-detail__item-count-col" *ngIf="(_ss.SeeArizot || shouldOverrideAgentProductQuantities) && (!hasWeightTypeUnitsBehaviors || ap.Type !== 2)">
 													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">
 														{{ hasWeightTypeUnitsBehaviors ? (ap | weightTypeText : 'pack') : _text.packQuantityText }}
 													</div>
@@ -501,11 +501,19 @@
 														</form>
 													</div>
 												</div>
-												<div class="product-detail__item-count-col" *ngIf="!hideSingles || shouldOverrideAgentProductQuantities">
-													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">
+												<div class="product-detail__item-count-col" *ngIf="(!hideSingles || shouldOverrideAgentProductQuantities) && (!hasWeightTypeUnitsBehaviors || !ap.hideSingles)">
+													<div
+														class="product-detail__item-count-title"
+														*ngIf="!hasWeightTypeUnitsBehaviors || !ap.canSwitchWeightSinglesQuantities; else productPopupType2ToggleButton"
+														style="font-size: 15px; font-weight: bold"
+													>
 														{{ hasWeightTypeUnitsBehaviors ? (ap | weightTypeText : 'single') : 'יחידות' }}
-														<!-- יחידות -->
 													</div>
+													<ng-template #productPopupType2ToggleButton>
+														<button class="product-detail__item-button" (click)="toggleProductBetweenWeightAndSingles(ap)">
+															{{ ap.weightToggle === 'singles' ? 'יחידות' : 'משקל' }}
+														</button>
+													</ng-template>
 													<div class="product-detail__item-count-text">
 														<form [formGroup]="form" (input)="stopKeyupEventIfKey($event)" (keyup)="YehidotInput($event, ap)">
 															<input
@@ -984,7 +992,7 @@
 												</div>
 											</div>
 											<div class="product-detail__item-count">
-												<div class="product-detail__item-count-col" *ngIf="_ss.SeeArizot === true || shouldOverrideAgentProductQuantities">
+												<div class="product-detail__item-count-col" *ngIf="(_ss.SeeArizot || shouldOverrideAgentProductQuantities) && (!hasWeightTypeUnitsBehaviors || ap.Type !== 2)">
 													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">
 														{{ hasWeightTypeUnitsBehaviors ? (ap | weightTypeText : 'pack') : _text.packQuantityText }}
 													</div>
@@ -1005,9 +1013,8 @@
 														</form>
 													</div>
 												</div>
-												<div class="product-detail__item-count-col" *ngIf="!hideSingles || shouldOverrideAgentProductQuantities">
+												<div class="product-detail__item-count-col" *ngIf="(!hideSingles || shouldOverrideAgentProductQuantities) && (!hasWeightTypeUnitsBehaviors || !ap.hideSingles)">
 													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">
-														<!-- יחידות -->
 														{{ hasWeightTypeUnitsBehaviors ? (ap | weightTypeText : 'single') : 'יחידות' }}
 													</div>
 													<div class="product-detail__item-count-text">
@@ -1736,7 +1743,9 @@
 											<div class="order-product__item-info-number" [ngClass]="{ 'color-green bold': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 												{{
 													showLastDatePriceAndQuantityInsteadOfBarcodes
-														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														? product.NumOfTimes
+															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+															: ''
 														: product.ItemBarcode
 												}}
 											</div>
@@ -1761,7 +1770,7 @@
 								</div>
 							</div>
 							<div class="order-product__item-block">
-								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot === true">
+								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || product.Type !== 2)">
 									<h3 class="order-product__item-info-count-title">{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}</h3>
 									<div class="order-product__item-info-count-box">
 										<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="ArizotPlus(product)"></button>
@@ -1818,7 +1827,7 @@
 									</div>
 								</ng-container>
 
-								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="!hideSingles">
+								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="!hideSingles && (!hasWeightTypeUnitsBehaviors || !product.hideSingles)">
 									<h3 class="order-product__item-info-count-title">{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}</h3>
 									<!-- <h3 class="order-product__item-info-count-title">יחידות</h3> -->
 									<div class="order-product__item-info-count-box">
@@ -2073,7 +2082,9 @@
 											<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 												{{
 													showLastDatePriceAndQuantityInsteadOfBarcodes
-														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														? product.NumOfTimes
+															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+															: ''
 														: product.ItemBarcode
 												}}
 											</div>
@@ -2098,7 +2109,7 @@
 								</div>
 							</div>
 							<div class="order-product__item-block">
-								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot === true">
+								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || product.Type !== 2)">
 									<h3 class="order-product__item-info-count-title">{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}</h3>
 									<div class="order-product__item-info-count-box">
 										<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="ArizotPlus(product)"></button>
@@ -2155,8 +2166,7 @@
 									</div>
 								</ng-container>
 
-								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="!hideSingles">
-									<!-- <h3 class="order-product__item-info-count-title" [ngClass]="{ 'text-align-center': !_ss.SeeArizot }">יחידות</h3> -->
+								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="!hideSingles && (!hasWeightTypeUnitsBehaviors || !product.hideSingles)">
 									<h3 class="order-product__item-info-count-title" [ngClass]="{ 'text-align-center': !_ss.SeeArizot }">
 										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
 									</h3>
@@ -2422,7 +2432,9 @@
 										<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 											{{
 												showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+													? product.NumOfTimes
+														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														: ''
 													: product.ItemBarcode
 											}}
 										</div>
@@ -2455,7 +2467,9 @@
 												<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 													{{
 														showLastDatePriceAndQuantityInsteadOfBarcodes
-															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+															? product.NumOfTimes
+																? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+																: ''
 															: product.ItemBarcode
 													}}
 												</div>
@@ -2493,7 +2507,9 @@
 												<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 													{{
 														showLastDatePriceAndQuantityInsteadOfBarcodes
-															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+															? product.NumOfTimes
+																? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+																: ''
 															: product.ItemBarcode
 													}}
 												</div>
@@ -2532,7 +2548,9 @@
 												<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 													{{
 														showLastDatePriceAndQuantityInsteadOfBarcodes
-															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+															? product.NumOfTimes
+																? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+																: ''
 															: product.ItemBarcode
 													}}
 												</div>
@@ -2559,7 +2577,7 @@
 									</div>
 								</div>
 								<div class="order-product__item-block" *ngIf="ShowProduct !== '4'">
-									<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot === true">
+									<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || product.Type !== 2)">
 										<h3 class="order-product__item-info-count-title">{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}</h3>
 										<div class="order-product__item-info-count-box">
 											<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="ArizotPlus(product)"></button>
@@ -2578,9 +2596,12 @@
 											<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)"></button>
 										</div>
 									</div>
-									<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="!hideSingles || isCatalogAgent">
+									<div
+										class="order-product__item-info-count order-product__item-info-count_big"
+										dir="ltr"
+										*ngIf="(!hideSingles || isCatalogAgent) && (!hasWeightTypeUnitsBehaviors || !product.hideSingles)"
+									>
 										<h3 class="order-product__item-info-count-title">{{ isCatalogAgent ? 'כמות' : hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}</h3>
-										<!-- <h3 class="order-product__item-info-count-title">{{ isCatalogAgent ? 'כמות' : 'יחידות' }}</h3> -->
 										<div class="order-product__item-info-count-box">
 											<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="YehidotPlus(product)"></button>
 											<div
@@ -2844,7 +2865,9 @@
 											<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 												{{
 													showLastDatePriceAndQuantityInsteadOfBarcodes
-														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														? product.NumOfTimes
+															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+															: ''
 														: product.ItemBarcode
 												}}
 											</div>
@@ -2895,7 +2918,7 @@
 														<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)" style="position: relative"></button>
 													</div>
 												</ng-container>
-												<ng-container *ngIf="!hideSingles">
+												<ng-container *ngIf="!hideSingles && (!hasWeightTypeUnitsBehaviors || !product.hideSingles)">
 													<!-- <h3 class="order-product__item-count-text text-center">יחידות</h3> -->
 													<h3 class="order-product__item-count-text text-center">{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}</h3>
 
@@ -3139,7 +3162,9 @@
 											<div class="order-product__item-count-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 												{{
 													showLastDatePriceAndQuantityInsteadOfBarcodes
-														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														? product.NumOfTimes
+															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+															: ''
 														: product.ItemBarcode
 												}}
 											</div>
@@ -3192,7 +3217,7 @@
 													<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)" style="position: relative"></button>
 												</div>
 											</ng-container>
-											<ng-container *ngIf="!hideSingles">
+											<ng-container *ngIf="!hideSingles&& (!hasWeightTypeUnitsBehaviors || !product.hideSingles)">
 												<h3 class="order-product__item-count-text text-center">{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}</h3>
 												<!-- <h3 class="order-product__item-count-text text-center">יחידות</h3> -->
 
@@ -3362,7 +3387,9 @@
 										>
 											{{
 												showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+													? product.NumOfTimes
+														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														: ''
 													: SeeBarcode === '2'
 													? product.RE.split(':')[0] + ': '
 													: 'ברקוד:'
@@ -3574,7 +3601,9 @@
 										>
 											{{
 												showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+													? product.NumOfTimes
+														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														: ''
 													: SeeBarcode === '2'
 													? product.RE.split(':')[0] + ': '
 													: SeeBarcode !== '6'
@@ -3637,31 +3666,31 @@
 							</div>
 							<div class="order-product__item-block" *ngIf="_ss.CustomerInformation.ShowInlineProduct !== '1' && _ss.CustomerInformation.ShowInlineProduct !== '2'">
 								<div class="order-product__item-info-count order-product__item-info-count_big">
-									<h3 class="order-product__item-info-count-title text-center" *ngIf="_ss.SeeArizot === true">
-										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
-									</h3>
-									<div class="order-product__item-info-count-box" style="position: relative; right: 20px" *ngIf="_ss.SeeArizot === true">
-										<button
-											class="order-product__item-info-count-button order-product__item-info-count-button_add"
-											(click)="ArizotPlus(product)"
-											style="position: relative; left: 10px"
-										></button>
-
-										<div
-											class="order-product__item-info-count-input"
-											(click)="MoveToProductCard(product, 2)"
-											*ngIf="product.qt === 0 || product.qt === 2"
-											[ngClass]="{ active: product.TeudaPackQuantity }"
-											style="font-weight: 600; font-size: 18px"
-										>
-											{{ product.TeudaPackQuantity }}
+									<ng-container *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || product.Type !== 2)">
+										<h3 class="order-product__item-info-count-title text-center">
+											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+										</h3>
+										<div class="order-product__item-info-count-box" style="position: relative; right: 20px">
+											<button
+												class="order-product__item-info-count-button order-product__item-info-count-button_add"
+												(click)="ArizotPlus(product)"
+												style="position: relative; left: 10px"
+											></button>
+											<div
+												class="order-product__item-info-count-input"
+												(click)="MoveToProductCard(product, 2)"
+												*ngIf="product.qt === 0 || product.qt === 2"
+												[ngClass]="{ active: product.TeudaPackQuantity }"
+												style="font-weight: 600; font-size: 18px"
+											>
+												{{ product.TeudaPackQuantity }}
+											</div>
+											<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 3" style="font-weight: 600; font-size: 18px; color: red">
+												{{ product.TeudaPackQuantity }}
+											</div>
+											<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)" style="position: relative; right: 10px"></button>
 										</div>
-										<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 3" style="font-weight: 600; font-size: 18px; color: red">
-											{{ product.TeudaPackQuantity }}
-										</div>
-
-										<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)" style="position: relative; right: 10px"></button>
-									</div>
+									</ng-container>
 
 									<app-stock-flag
 										[product]="product"
@@ -3950,7 +3979,9 @@
 										>
 											{{
 												showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+													? product.NumOfTimes
+														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														: ''
 													: SeeBarcode === '2'
 													? product.RE.split(':')[0] + ': '
 													: SeeBarcode !== '6'
@@ -3995,31 +4026,31 @@
 							</div>
 							<div class="order-product__item-block justify-evenly">
 								<div class="order-product__item-info-count order-product__item-info-count_big">
-									<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot === true">
-										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
-									</h3>
-									<div class="order-product__item-info-count-box" style="position: relative; right: 20px" *ngIf="_ss.SeeArizot === true">
-										<button
-											class="order-product__item-info-count-button order-product__item-info-count-button_add"
-											(click)="ArizotPlus(product)"
-											style="position: relative; left: 10px"
-										></button>
-
-										<div
-											class="order-product__item-info-count-input"
-											(click)="MoveToProductCard(product, 2)"
-											*ngIf="product.qt === 0 || product.qt === 2"
-											[ngClass]="{ active: product.TeudaPackQuantity }"
-											style="font-weight: 600; font-size: 18px"
-										>
-											{{ product.TeudaPackQuantity }}
+									<ng-container *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || product.Type !== 2)">
+										<h3 class="order-product__item-info-count-title">
+											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+										</h3>
+										<div class="order-product__item-info-count-box" style="position: relative; right: 20px">
+											<button
+												class="order-product__item-info-count-button order-product__item-info-count-button_add"
+												(click)="ArizotPlus(product)"
+												style="position: relative; left: 10px"
+											></button>
+											<div
+												class="order-product__item-info-count-input"
+												(click)="MoveToProductCard(product, 2)"
+												*ngIf="product.qt === 0 || product.qt === 2"
+												[ngClass]="{ active: product.TeudaPackQuantity }"
+												style="font-weight: 600; font-size: 18px"
+											>
+												{{ product.TeudaPackQuantity }}
+											</div>
+											<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 3" style="font-weight: 600; font-size: 18px; color: red">
+												{{ product.TeudaPackQuantity }}
+											</div>
+											<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)" style="position: relative; right: 10px"></button>
 										</div>
-										<div class="order-product__item-info-count-input" *ngIf="product.qt === 1 || product.qt === 3" style="font-weight: 600; font-size: 18px; color: red">
-											{{ product.TeudaPackQuantity }}
-										</div>
-
-										<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)" style="position: relative; right: 10px"></button>
-									</div>
+									</ng-container>
 								</div>
 
 								<app-stock-flag
@@ -4287,7 +4318,9 @@
 										>
 											{{
 												showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+													? product.NumOfTimes
+														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														: ''
 													: SeeBarcode === '2'
 													? product.RE.split(':')[0] + ': '
 													: SeeBarcode !== '6'
@@ -4375,7 +4408,7 @@
 								class="order-product__item-block order-product__item-block_center"
 								[ngClass]="{ 'justify-evenly': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88, height100: product.IsMainProduct === 1 }"
 							>
-								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot === true">
+								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || product.Type !== 2)">
 									<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">
 										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
 									</h3>
@@ -4431,7 +4464,6 @@
 								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
 									<ng-container *ngIf="!hideSingles">
 										<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">
-											<!-- יחידות -->
 											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
 										</h3>
 										<div class="order-product__item-info-count-box" style="position: relative; right: 30px">
@@ -5290,7 +5322,7 @@
 							*ngIf="concentratedProductsShown$ | async as products"
 							[ngClass]="{ 'justify-evenly': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 }"
 						>
-							<div class="order-product__item-info-count order-product__item-info-count_big" style="padding: 0; width: 100%" *ngIf="_ss.SeeArizot === true">
+							<div class="order-product__item-info-count order-product__item-info-count_big" style="padding: 0; width: 100%" *ngIf="_ss.SeeArizot">
 								<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550" *ngIf="!hideSingles">
 									{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
 								</h3>
@@ -5318,8 +5350,7 @@
 								</div>
 							</div>
 							<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="!hideSingles" style="padding: 0; width: 100%" dir="ltr">
-								<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot === true" style="font-size: 16px; font-weight: 550">
-									<!-- יחידות -->
+								<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot" style="font-size: 16px; font-weight: 550">
 									{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
 								</h3>
 								<div class="order-product__item-info-count-box justify-between" style="position: relative">
@@ -5481,7 +5512,7 @@
 											style="transform: none"
 											[ngClass]="{ 'justify-evenly': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 }"
 										>
-											<div class="order-product__item-info-count order-product__item-info-count_big" style="padding: 0; width: 100%" *ngIf="_ss.SeeArizot === true">
+											<div class="order-product__item-info-count order-product__item-info-count_big" style="padding: 0; width: 100%" *ngIf="_ss.SeeArizot">
 												<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">
 													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
 												</h3>
@@ -5507,10 +5538,7 @@
 												</div>
 											</div>
 											<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="!hideSingles" style="padding: 0; width: 100%" dir="ltr">
-												<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot === true" style="font-size: 16px; font-weight: 550">
-													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
-													<!-- יחידות -->
-												</h3>
+												<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot" style="font-size: 16px; font-weight: 550">יחידות</h3>
 												<div class="order-product__item-info-count-box" style="position: relative">
 													<button
 														class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -5654,9 +5682,9 @@
 										class="order-product__item-block order-product__item-block_center"
 										[ngClass]="{ 'justify-evenly': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 }"
 									>
-										<div class="order-product__item-info-count order-product__item-info-count_big" style="width: 100%" *ngIf="_ss.SeeArizot === true">
+										<div class="order-product__item-info-count order-product__item-info-count_big" style="width: 100%" *ngIf="_ss.SeeArizot">
 											<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550" *ngIf="!hideSingles">
-												{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+												{{ _text.packQuantityText }}
 											</h3>
 											<div class="order-product__item-info-count-box" style="position: relative">
 												<button
@@ -5680,10 +5708,7 @@
 											</div>
 										</div>
 										<div class="order-product__item-info-count order-product__item-info-count_big" style="width: 100%" dir="ltr" *ngIf="!hideSingles">
-											<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550" *ngIf="_ss.SeeArizot === true">
-												<!-- יחידות -->
-												{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
-											</h3>
+											<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550" *ngIf="_ss.SeeArizot">יחידות</h3>
 											<div class="order-product__item-info-count-box" [ngClass]="{ 'justify-center': !_ss.SeeArizot }" style="position: relative">
 												<button
 													class="order-product__item-info-count-button order-product__item-info-count-button_add"

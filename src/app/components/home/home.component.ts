@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, NgZone, OnDestroy, OnInit, Sanitizer, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
@@ -28,6 +28,7 @@ import { UserService } from 'src/app/services/user.service';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
+import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
 	selector: 'app-home',

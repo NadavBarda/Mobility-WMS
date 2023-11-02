@@ -1000,20 +1000,20 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	}
 
 	YehidotMinus(product) {
-		const { ProductId, Price, qt, TeudaQuantity, TeudaPackQuantity } = product;
+		const { ProductId, Price, qt, TeudaPackQuantity, TeudaBonusQuantity } = product;
 
-		if (((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) || TeudaQuantity < 1) return;
+		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) return;
 
 		this.form.controls['Arizot'].reset();
 		this.form.controls['Yehidot'].reset();
 
-		product.TeudaQuantity--;
+		product.TeudaQuantity = Math.max(product.TeudaQuantity - 1, 0);
 
 		product.YehidotPrice = product.TeudaQuantity * Price;
 
 		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
-		if (product.TeudaQuantity === 0 && TeudaPackQuantity === 0) {
+		if (product.TeudaQuantity <= 0 && TeudaPackQuantity <= 0 && TeudaBonusQuantity <= 0) {
 			this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
 			this.AllProducts = this.AllOrder;
 			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
@@ -1052,8 +1052,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		this.form.controls['Arizot'].reset();
 		this.form.controls['Yehidot'].reset();
 
-		if (TeudaPackQuantity > 0) {
-			product.TeudaPackQuantity--;
+		product.TeudaPackQuantity = Math.max(product.TeudaPackQuantity - 1, 0);
+
+		if (product.TeudaPackQuantity > 0) {
 			product.ArizotPrice = product.TeudaPackQuantity * ItemPack;
 			product.ArizotPrice = product.ArizotPrice * Price;
 			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
@@ -1065,8 +1066,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
 
-			this.GeneralFunction();
 		}
+		this.GeneralFunction();
 	}
 
 	YehidotInput({ Stock, ProductId, ItemPack, qt, BS }) {
@@ -1233,7 +1234,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						this.AllOrder = [...orderWithoutSpecials, ...specialTranslatedToProduct];
 					}
 
-					//--------------------------------------------------->
+
 					for (let x = 0; x < this.AllOrder.length; x++) {
 						const order = this.AllOrder[x];
 						if (order.Duplicate !== 'false') {
@@ -1416,7 +1417,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						}
 					}
 
-					//--------------------------------------------------->
 
 					const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord => ord.TeudaNum);
 					//TODO refactor this after V613.2

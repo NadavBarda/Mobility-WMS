@@ -313,7 +313,6 @@
 								<mat-option *ngFor="let likut of adminTypes" [value]="likut">{{ likut }}</mat-option>
 							</mat-select>
 						</mat-form-field>
-
 						<button mat-flat-button (click)="deleteAndReload()">Delete localStorage and refresh</button>
 						<button mat-flat-button (click)="router.navigate(['developer-info'])">Developer info page</button>
 						<button mat-flat-button (click)="replaceSavedCustomerInformation()">replace custinfo</button>
