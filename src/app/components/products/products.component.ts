@@ -37,6 +37,11 @@ export const MAXIMUM_PACK_QUANTITY = MAXIMUM_QUANTITY / 100;
 export const MAX_PRODUCT_PRICE = MAXIMUM_QUANTITY / 100;
 export const MAX_TOTAL_PRICE = MAXIMUM_QUANTITY;
 
+export const SPECIAL_REFUND_DOCTYPES = [174, 175, 176, 177, 178, 179];
+export function isSpecialRefundDoctype(doctype: number | string) {
+	return SPECIAL_REFUND_DOCTYPES.includes(+doctype);
+}
+
 @Component({
 	selector: 'app-products',
 	templateUrl: './products.component.html',
@@ -261,7 +266,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	inlineConcentratedPopupSize = 124;
 	mediumConcentratedPopupSize = 350;
 	mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
-	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && this._ss.DocType !== 74 && this._ss.DocType !== 174);
+	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && this._ss.DocType !== 74 && !isSpecialRefundDoctype(this._ss.DocType));
 	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1';
 	canShowClientYaad = this._ss.CustomerInformation.YaadClients === '2';
 	packQuantityText = this._ss.CustomerInformation.PackQuantityText === '1' ? 'כמות' : 'אריזות';
@@ -939,7 +944,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 							if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
 								for (let x = 0; x < this.AllProductsSearch.length; x++) {
-									if (this._ss.DocType === 74 || this._ss.DocType === 174) {
+									if (this._ss.DocType === 74 || isSpecialRefundDoctype(this._ss.DocType)) {
 										this.AllProductsSearch[x].qt = 0;
 									}
 									if (this.AllProductsSearch[x].NumOfTimes > 0) {
@@ -983,7 +988,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								}
 							} else {
 								for (let x = 0; x < this.AllProductsSearch.length; x++) {
-									if (this._ss.DocType === 74 || this._ss.DocType === 174) {
+									if (this._ss.DocType === 74 || isSpecialRefundDoctype(this._ss.DocType)) {
 										this.AllProductsSearch[x].qt = 0;
 									}
 								}
@@ -1235,7 +1240,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 								if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
 									for (let x = 0; x < this.AllProductsSearch.length; x++) {
-										if (this._ss.DocType === 74 || this._ss.DocType === 174) {
+										if (this._ss.DocType === 74 || isSpecialRefundDoctype(this._ss.DocType)) {
 											this.AllProductsSearch[x].qt = 0;
 										}
 										if (this.AllProductsSearch[x].NumOfTimes > 0) {
@@ -1278,7 +1283,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									}
 								} else {
 									for (let x = 0; x < this.AllProductsSearch.length; x++) {
-										if (this._ss.DocType === 74 || this._ss.DocType === 174) {
+										if (this._ss.DocType === 74 || isSpecialRefundDoctype(this._ss.DocType)) {
 											this.AllProductsSearch[x].qt = 0;
 										}
 									}
@@ -1539,7 +1544,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 						if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
 							for (let x = 0; x < this.AllProductsSearch.length; x++) {
-								if (this._ss.DocType === 74 || this._ss.DocType === 174) {
+								if (this._ss.DocType === 74 || isSpecialRefundDoctype(this._ss.DocType)) {
 									this.AllProductsSearch[x].qt = 0;
 								}
 								if (this.AllProductsSearch[x].NumOfTimes > 0) {
@@ -1579,7 +1584,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							}
 						} else {
 							for (let x = 0; x < this.AllProductsSearch.length; x++) {
-								if (this._ss.DocType === 74 || this._ss.DocType === 174) {
+								if (this._ss.DocType === 74 || isSpecialRefundDoctype(this._ss.DocType)) {
 									this.AllProductsSearch[x].qt = 0;
 								}
 								this.AllProducts = this.AllProductsSearch;
@@ -1814,7 +1819,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
 				for (let x = 0; x < this.AllProductsSearch.length; x++) {
-					if (this._ss.DocType === 74 || this._ss.DocType === 174) {
+					if (this._ss.DocType === 74 || isSpecialRefundDoctype(this._ss.DocType)) {
 						this.AllProductsSearch[x].qt = 0;
 					}
 					if (this.AllProductsSearch[x].NumOfTimes > 0) {
@@ -1854,7 +1859,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			} else {
 				for (let x = 0; x < this.AllProductsSearch.length; x++) {
-					if (this._ss.DocType === 74 || this._ss.DocType === 174) {
+					if (this._ss.DocType === 74 || isSpecialRefundDoctype(this._ss.DocType)) {
 						this.AllProductsSearch[x].qt = 0;
 					}
 					this.AllProducts = this.AllProductsSearch;
@@ -6075,7 +6080,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const { UnBlockQty } = this._ss.CustomerInformation,
 				{ DocType } = this._ss;
 
-			if (DocType === 74 || DocType === 174) {
+			if (DocType === 74 || isSpecialRefundDoctype(DocType)) {
 				if (UnBlockQty === '1' || UnBlockQty === '3') {
 					this.shouldOverrideAgentProductQuantities = true;
 				}
@@ -7136,7 +7141,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		root.style.setProperty('--viewtype_big-itemsize', this.viewtypeBigItemSize - considerZoom(20) + 'px');
 		if (this._ss.CustomerInformation.ProductBigViewOptions === '1') {
-			root.style.setProperty('--viewtype_big-image', this.viewtypeBigItemSize  + 'px');
+			root.style.setProperty('--viewtype_big-image', this.viewtypeBigItemSize + 'px');
 		}
 	}
 
