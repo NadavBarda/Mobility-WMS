@@ -1234,7 +1234,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						this.AllOrder = [...orderWithoutSpecials, ...specialTranslatedToProduct];
 					}
 
-					//--------------------------------------------------->
+
 					for (let x = 0; x < this.AllOrder.length; x++) {
 						const order = this.AllOrder[x];
 						if (order.Duplicate !== 'false') {
@@ -1417,7 +1417,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						}
 					}
 
-					//--------------------------------------------------->
 
 					const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord => ord.TeudaNum);
 					//TODO refactor this after V613.2
