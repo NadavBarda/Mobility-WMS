@@ -1736,7 +1736,9 @@
 											<div class="order-product__item-info-number" [ngClass]="{ 'color-green bold': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 												{{
 													showLastDatePriceAndQuantityInsteadOfBarcodes
-														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														? product.NumOfTimes
+															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+															: ''
 														: product.ItemBarcode
 												}}
 											</div>
@@ -2073,7 +2075,9 @@
 											<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 												{{
 													showLastDatePriceAndQuantityInsteadOfBarcodes
-														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														? product.NumOfTimes
+															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+															: ''
 														: product.ItemBarcode
 												}}
 											</div>
@@ -2422,7 +2426,9 @@
 										<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 											{{
 												showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+													? product.NumOfTimes
+														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														: ''
 													: product.ItemBarcode
 											}}
 										</div>
@@ -2455,7 +2461,9 @@
 												<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 													{{
 														showLastDatePriceAndQuantityInsteadOfBarcodes
-															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+															? product.NumOfTimes
+																? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+																: ''
 															: product.ItemBarcode
 													}}
 												</div>
@@ -2493,7 +2501,9 @@
 												<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 													{{
 														showLastDatePriceAndQuantityInsteadOfBarcodes
-															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+															? product.NumOfTimes
+																? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+																: ''
 															: product.ItemBarcode
 													}}
 												</div>
@@ -2532,7 +2542,9 @@
 												<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 													{{
 														showLastDatePriceAndQuantityInsteadOfBarcodes
-															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+															? product.NumOfTimes
+																? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+																: ''
 															: product.ItemBarcode
 													}}
 												</div>
@@ -2844,7 +2856,9 @@
 											<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 												{{
 													showLastDatePriceAndQuantityInsteadOfBarcodes
-														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														? product.NumOfTimes
+															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+															: ''
 														: product.ItemBarcode
 												}}
 											</div>
@@ -3139,7 +3153,9 @@
 											<div class="order-product__item-count-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 												{{
 													showLastDatePriceAndQuantityInsteadOfBarcodes
-														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														? product.NumOfTimes
+															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+															: ''
 														: product.ItemBarcode
 												}}
 											</div>
@@ -3362,7 +3378,9 @@
 										>
 											{{
 												showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+													? product.NumOfTimes
+														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														: ''
 													: SeeBarcode === '2'
 													? product.RE.split(':')[0] + ': '
 													: 'ברקוד:'
@@ -3574,7 +3592,9 @@
 										>
 											{{
 												showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+													? product.NumOfTimes
+														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														: ''
 													: SeeBarcode === '2'
 													? product.RE.split(':')[0] + ': '
 													: SeeBarcode !== '6'
@@ -3950,7 +3970,9 @@
 										>
 											{{
 												showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+													? product.NumOfTimes
+														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														: ''
 													: SeeBarcode === '2'
 													? product.RE.split(':')[0] + ': '
 													: SeeBarcode !== '6'
@@ -4287,7 +4309,9 @@
 										>
 											{{
 												showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+													? product.NumOfTimes
+														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														: ''
 													: SeeBarcode === '2'
 													? product.RE.split(':')[0] + ': '
 													: SeeBarcode !== '6'
