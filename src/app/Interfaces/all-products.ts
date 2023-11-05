@@ -20,9 +20,11 @@ export interface Product2 extends Product {
 	netPriceInputted?: number;
 	baseDiscount?: number;
 	baseDiscountInputted?: number;
-	state: Set<Base> | Set<Stateful>;
+	state?: Set<Base> | Set<Stateful>;
 	TeudaPackQuantity?: number;
 	TeudaQuantity?: number;
+	Weight?: number;
+	weightMode?: 'weight' | 'singles';
 }
 
 type Base = 'base';
@@ -68,6 +70,7 @@ export interface AllOrder {
 	dontTouchPriceOrDiscount?: boolean;
 	basePrice?: number;
 	basePriceInputted?: number;
+	weightMode?: 'weight' | 'singles';
 }
 export interface AllOrderOverwrites extends Partial<AllOrder> {}
 

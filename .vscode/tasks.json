@@ -23,6 +23,25 @@
             }
         },
         {
+            "label": "PowerShell",
+            "type": "shell",
+            "command": "",
+            "options": {
+                "shell": {
+                    "executable": "powershell.exe",
+                    "args": []
+                }
+            },
+            "isBackground": true,
+            "problemMatcher": [],
+            "runOptions": {
+                "runOn": "folderOpen"
+            },
+            "presentation": {
+                "group": "dev"
+            }
+        },
+        {
             "type": "npm",
             "script": "test:unit",
             "group": "test",

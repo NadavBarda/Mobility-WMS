@@ -2909,11 +2909,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			for (let x = 0; x < this.AllProductsSearch.length; x++) {
 				if (this.AllProductsSearch[x].IGC === GroupId) {
 					this.AllProducts.push(this.AllProductsSearch[x]);
-				}
-			}
-
-			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				if (this.AllProductsSearch[x].IGC === GroupId) {
 					this.SaveSectionSearch.push(this.AllProductsSearch[x]);
 				}
 			}
@@ -2982,6 +2977,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	toggleSearchOptionsPopup(action: 'open' | 'close') {
 		this.isSearchOptionsPopupOpen$.next(action === 'open');
+	}
+
+	closePopupOnlyIfTargetIsOutside(e: MouseEvent | PointerEvent) {
+		const target = e.target;
+
+		if (target instanceof HTMLElement && (target.classList.contains('popup') || target.classList.contains('overlay'))) {
+			this.toggleSearchOptionsPopup('close');
+		}
+	}
+
+	acknowledgeSearchPreferenceChanges(newValue: SearchOptions) {
+		this.form.controls.SearchOptions.setValue(newValue);
 	}
 
 	Shchichim(num: number) {
@@ -3334,6 +3341,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					} else {
 						order.ArizotPrice = order.Price * (order.TeudaPackQuantity * order.ItemPack);
 						order.YehidotPrice = order.Price * order.TeudaQuantity;
+						if (order.weightMode === 'singles') {
+							order.YehidotPrice = order.Price * (order.TeudaQuantity * (order.Weight || 1));
+						}
 					}
 					order.TeudaTotalRow = order.ArizotPrice + order.YehidotPrice;
 					this.TotalSumOAllOrder += order.TeudaTotalRow;
@@ -5108,11 +5118,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.GeneralFunction();
 	}
 
-	addProductToAllOrderAndReturnOrderObject(product: Product2, overwriteProperties: AllOrderOverwrites): AllOrder {
+	addProductToAllOrderAndReturnOrderObject(product: Product2, overwriteProperties: AllOrderOverwrites): AllOrderOverwrites {
 		const { Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, MinPrice, ItemPicName, BD, BP, BM, qt, BS, PKD, CPP } = product;
 
 		// prettier-ignore
-		const order = {
+		const order:AllOrderOverwrites = {
 			Stock, ProductId, Product_Name, Price, ItemPack, ItemBarcode, ItemPicName, BD, BP, BM, MinPrice, qt, BS, PKD, CPP,
 			ChangePrice: 0,
 			ChangeDiscount: 0,
@@ -5133,7 +5143,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
 		};
 
-		const orderToPush: AllOrder = { ...order, ...overwriteProperties };
+		if (product.weightMode) {
+			order.weightMode = product.weightMode;
+		}
+
+		const orderToPush: AllOrderOverwrites = { ...order, ...overwriteProperties };
 
 		this.AllOrder.push(orderToPush);
 
@@ -7167,9 +7181,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	handleWeightTypeMarking() {
 		for (const product of this.AllProductsSearch) {
-			if (product.Type === 2) {
+			if (environment.development && product.ProductId === '10009') {
+				product.Type = 1;
+				product.Weight = 5;
+			}
+			if (product.Type === 1) {
 				product.canSwitchWeightSinglesQuantities = true;
-				product.weightToggle = 'weight';
+				product.weightMode = 'weight';
 			}
 
 			if (product.Type === 3 || product.Type === 4) {
@@ -7183,6 +7201,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	toggleProductBetweenWeightAndSingles(product: any) {
-		product.weightToggle = product.weightToggle === 'weight' ? 'singles' : 'weight';
+		const { weightMode } = product;
+		const allorderProduct = this.AllOrder.find(prod => prod.ProductId === product.ProductId);
+		if (weightMode === 'weight') {
+			product.weightMode = 'singles';
+			// product.TeudaQuantity = product.TeudaQuantity * product.Weight;
+		}
+
+		if (weightMode === 'singles') {
+			product.weightMode = 'weight';
+			// product.TeudaQuantity = product.TeudaQuantity / product.Weight || 0;
+		}
+
+		if (!allorderProduct) {
+			this.addProductToAllOrderAndReturnOrderObject(product, {});
+		}
+
+		this.GeneralFunction();
 	}
 }
