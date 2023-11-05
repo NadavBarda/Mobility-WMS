@@ -49,10 +49,14 @@ export class SetCardStyleDirective implements OnInit {
 					stylesobject.height = '140px';
 				}
 
+				if (this._ss.CustomerInformation.SeeProductName !== '1' && this._ss.CustomerInformation.SeeBarcode === '7' && this._ss.CustomerInformation.SeeProductId === '3') {
+					stylesobject.height = '172px';
+				}
+
 				if (isMainProduct) {
-					stylesobject.height = '210px';
+					stylesobject.height = '224px';
 					if (this.over768) {
-						stylesobject.height = '170px';
+						stylesobject.height = '190px';
 					}
 					// stylesobject.height = null;
 					// stylesobject.minHeight = '170px'
@@ -86,12 +90,22 @@ export class SetCardStyleDirective implements OnInit {
 				stylesobject.height = '215px';
 			}
 
-			if ((this._ss.CustomerInformation.SeeBarcode === '1' && this._ss.CustomerInformation.SeeProductId === '1' && this._ss.CustomerInformation.SeeProductName !== '1') || isMainProduct) {
-				stylesobject.height = '250px';
-
-				if (this._ss.CustomerInformation.ShowProduct === '4') {
-					stylesobject.height = '300px';
+			if (this._ss.CustomerInformation.SeeProductName !== '1') {
+				if (this._ss.CustomerInformation.SeeBarcode === '7' && this._ss.CustomerInformation.SeeProductId === '3') {
+					stylesobject.height = '212px';
 				}
+
+				if (this._ss.CustomerInformation.SeeBarcode === '1' && this._ss.CustomerInformation.SeeProductId === '1') {
+					stylesobject.height = '250px';
+
+					if (this._ss.CustomerInformation.ShowProduct === '4') {
+						stylesobject.height = '300px';
+					}
+				}
+			}
+
+			if (isMainProduct) {
+				stylesobject.height = '280px';
 			}
 		}
 

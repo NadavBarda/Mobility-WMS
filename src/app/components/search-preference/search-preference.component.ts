@@ -15,6 +15,7 @@ type PreferencesList = { name: string; value: SearchPreferenceChoice };
 })
 export class SearchPreferenceComponent implements OnInit, OnDestroy {
 	@Output() closeEvent = new EventEmitter();
+	@Output() preferenceSelectChanged = new EventEmitter<SearchOptions>();
 
 	preferences: PreferencesList[] = [
 		{ name: 'ללא העדפה', value: 'default' },
@@ -88,6 +89,7 @@ export class SearchPreferenceComponent implements OnInit, OnDestroy {
 		});
 		this.preferenceSelectControl.valueChanges.pipe(takeUntil(this.destory$)).subscribe(newValue => {
 			this.saveLocally(newValue, 'searchOption');
+			this.preferenceSelectChanged.emit(newValue);
 		});
 	}
 

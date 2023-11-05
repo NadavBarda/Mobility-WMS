@@ -1065,7 +1065,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
-
 		}
 		this.GeneralFunction();
 	}
@@ -1233,7 +1232,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 						this.AllOrder = [...orderWithoutSpecials, ...specialTranslatedToProduct];
 					}
-
 
 					for (let x = 0; x < this.AllOrder.length; x++) {
 						const order = this.AllOrder[x];
@@ -1416,7 +1414,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							order.TeudaPrice = order.basePriceInputted || order.basePrice || order.ShowPrice || order.PermPrice || 0;
 						}
 					}
-
 
 					const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord => ord.TeudaNum);
 					//TODO refactor this after V613.2
