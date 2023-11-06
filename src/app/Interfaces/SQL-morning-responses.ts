@@ -28,6 +28,7 @@ type Product = {
 	CPP: number;
 	NetPrice: number;
 	IsMainProduct?: 0 | 1;
+	MGroup?: string;
 };
 
 export interface GetAllPricesAll {
@@ -202,6 +203,15 @@ export interface ProductGroups {
 	GroupName: string;
 	company: number;
 }
+
+export type AllMGroup = {
+	ag: string; // סוכן
+	cm: number; // חברה
+	mg: string; // mainGroupID
+	gr: string; // subGroupID
+	mgn: string; // mainGroupName
+	gn: string; // subGroupName
+};
 
 export type ConcentratedProducts = {
 	AgentID: string;

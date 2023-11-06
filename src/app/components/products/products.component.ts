@@ -10,7 +10,7 @@ import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
 import { AllOrder, AllOrderOverwrites, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
-import { AllProducts, ConcentratedProducts, ItemPacks, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
+import { AllMGroup, AllProducts, ConcentratedProducts, ItemPacks, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
@@ -171,6 +171,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	timeoutID: number;
 	prices$: Subscription;
 
+	departmentsWrapperScrollY = 0;
+	@ViewChild('departmentsWrapperScroller1') departmentsWrapperScroller1: ElementRef<HTMLDivElement>;
+	@ViewChild('departmentsWrapperScroller2') departmentsWrapperScroller2: ElementRef<HTMLDivElement>;
+	@ViewChild('departmentsWrapperScroller3') departmentsWrapperScroller3: ElementRef<HTMLDivElement>;
+	@ViewChild('departmentsWrapperScroller4') departmentsWrapperScroller4: ElementRef<HTMLDivElement>;
+
 	// logic comes from CustomerInformation.UnBlockQty
 	// this.handleUnBlockQty()
 	shouldOverrideAgentProductQuantities = false;
@@ -249,6 +255,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	intervalID;
 
 	cookiesState: CookieDict = {};
+
+	MGroups: AllMGroup[] = [];
+	MGroupsRecord: Record<string, AllMGroup> = {};
+	MGroupsMain = [];
+	MGroupsSub = [];
+	hasMGroups = false;
 
 	// Only Reference Once
 	rankExactSearchResult = this._ss.CustomerInformation.SearchLogic === '1';
@@ -593,6 +605,27 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				});
 				console.log(this.Groups);
 			}
+		}
+
+		const mgroups = localStorage.getItem('MGroups');
+
+		if (mgroups) {
+			this.hasMGroups = true;
+			this.MGroups = JSON.parse(decompress(mgroups));
+
+			const grps: any = {};
+
+			this.MGroupsRecord = this.MGroups.reduce((prev, curr) => {
+				grps[curr.mg] = curr;
+				const keyFromMainGroupAndSubGroup = `${curr.mg}___${curr.gr}`;
+				prev[keyFromMainGroupAndSubGroup] = curr;
+
+				return prev;
+			}, this.MGroupsRecord);
+
+			console.log(this.MGroupsRecord);
+
+			this.MGroupsMain = Object.values(grps);
 		}
 
 		this.Mode = this.online;
@@ -2877,6 +2910,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const sectionSearchValue = this.form.controls.SectionSearch.value;
 
 		const grp = this.GroupsSearch.find(gs => gs.GroupId === GroupId);
+		this.departmentsWrapperScrollY = this.getDepartmentsWrapperScroller()?.nativeElement?.scrollTop || 0;
 
 		if (grp) {
 			grp.visitedThisSession = true;
@@ -3792,6 +3826,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (!order.TeudaQuantity && !order.TeudaPackQuantity && !order.TeudaBonusQuantity) {
 			this.AllOrder.splice(orderIndex, 1);
+			this.toggleMarkGroupWithProductInOrder({ product, isInOrder: false });
 		}
 
 		this.GeneralFunction();
@@ -4156,6 +4191,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				if (!order.TeudaQuantity && !order.TeudaPackQuantity && !order.TeudaBonusQuantity) {
 					const index = this.AllOrder.findIndex(ob => ob.ProductId === ProductId);
 					this.AllOrder.splice(index, 1);
+					this.toggleMarkGroupWithProductInOrder({ product, isInOrder: false });
 				}
 			}
 		}
@@ -4692,6 +4728,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						}
 
 						this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
+						this.toggleMarkGroupWithProductInOrder({ product, isInOrder: false });
 					}
 				}
 
@@ -4816,6 +4853,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 
 			this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
+			this.toggleMarkGroupWithProductInOrder({ product, isInOrder: false });
 
 			const lsIdentifier = '' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company;
 
@@ -4986,6 +5024,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			//
 
 			this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
+			this.toggleMarkGroupWithProductInOrder({ product, isInOrder: false });
 		}
 
 		this.GeneralFunction();
@@ -5113,6 +5152,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			//
 
 			this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
+			this.toggleMarkGroupWithProductInOrder({ product: data, isInOrder: false });
 		}
 
 		this.GeneralFunction();
@@ -5145,7 +5185,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (product.weightMode) {
 			order.weightMode = product.weightMode;
+			order.Weight = product.Weight;
 		}
+
+		this.toggleMarkGroupWithProductInOrder({ product, isInOrder: true });
 
 		const orderToPush: AllOrderOverwrites = { ...order, ...overwriteProperties };
 
@@ -5706,6 +5749,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.showDepartmentsPopup = value;
 
+		if (value && this.departmentsWrapperScrollY) {
+			setTimeout(() => {
+				const wrapper = this.getDepartmentsWrapperScroller();
+
+				if (!wrapper) return;
+				const { nativeElement } = wrapper;
+				if (nativeElement) {
+					nativeElement.scrollTo({ top: this.departmentsWrapperScrollY });
+				}
+			}, 0);
+		}
+
 		if (this.HasMainGroup === '1') {
 			// this.HasMahlakotMain = 1
 			// this.Groups = this._ss.SaveMainGroups
@@ -5796,7 +5851,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	checkFaultyProduct() {
-		const isMissingNetPrice = this.AllOrder.filter(ord => Object.hasOwn(ord, 'NetPrice') && ord.NetPrice === undefined);
+		const isMissingNetPrice = this.AllOrder.filter(ord => 'NetPrice' in ord && ord.NetPrice === undefined);
 		if (isMissingNetPrice.length) {
 			for (const ord of isMissingNetPrice) {
 				ord.Netprice = ord.Price || ord.DocNetPrice;
@@ -7205,18 +7260,29 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const allorderProduct = this.AllOrder.find(prod => prod.ProductId === product.ProductId);
 		if (weightMode === 'weight') {
 			product.weightMode = 'singles';
-			// product.TeudaQuantity = product.TeudaQuantity * product.Weight;
 		}
 
 		if (weightMode === 'singles') {
 			product.weightMode = 'weight';
-			// product.TeudaQuantity = product.TeudaQuantity / product.Weight || 0;
 		}
 
 		if (!allorderProduct) {
 			this.addProductToAllOrderAndReturnOrderObject(product, {});
+		} else {
+			allorderProduct.weightMode = product.weightMode;
 		}
 
 		this.GeneralFunction();
+	}
+
+	getDepartmentsWrapperScroller() {
+		return [this.departmentsWrapperScroller1, this.departmentsWrapperScroller2, this.departmentsWrapperScroller3, this.departmentsWrapperScroller4].find(w => w);
+	}
+
+	toggleMarkGroupWithProductInOrder({ product, isInOrder }: { product: Product2; isInOrder: boolean }) {
+		if (this.Groups?.length) {
+			const group = this.Groups.find(grp => product.IGC === grp.gr || product.IGC === grp.GroupId);
+			if (group) group.inOrder = isInOrder;
+		}
 	}
 }

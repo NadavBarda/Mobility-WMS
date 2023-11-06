@@ -31,6 +31,7 @@ import {
 	ConcentratedProducts,
 	CustomerInformation,
 	ItemPacks,
+	AllMGroup,
 } from '../Interfaces/SQL-morning-responses';
 import { SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
 import { CustItemSales } from '../Interfaces/cust-item-sales';
@@ -53,6 +54,7 @@ import {
 } from '../Interfaces/SQL-reports-responses';
 import { DeviceInfoService } from './device-info.service';
 import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.component';
+import { SecondGroup } from '../Interfaces/groups';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -118,7 +120,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V644.6';
+	VersionNumber = 'V644.7';
 
 	SaveTeudotDohot = null;
 
@@ -749,11 +751,15 @@ export class StoreService {
 	//Second Groups (46) ---> (תת מחלקות )
 
 	SecondGroup(mg) {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/secondgroups/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + mg);
+		return this.get<SecondGroup>(`mobil/user/secondgroups/${this.AgentIdConnected}/${this.OneClientInfo.company}/${mg}`);
 	}
 
-	SecondGroupSecond() {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/secondgroupssecond/' + this.AgentIdConnected + '/' + this.OneClientInfo.company);
+	SecondGroupSecond(cm = this.OneClientInfo.company) {
+		return this.get<SecondGroup>(`mobil/user/secondgroupssecond/${this.AgentIdConnected}/${cm}`);
+	}
+
+	getAllMGroups(cm = 1) {
+		return this.get<AllMGroup>(`mobil/user/get-all-mgroup/${this.AgentIdConnected}/${cm}`);
 	}
 	//Second Groups (47) ---> (הזמנות סוכן )
 
