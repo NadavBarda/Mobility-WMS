@@ -3263,6 +3263,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.Status = 'מעדכן מוצרים...';
 
+		let getAllMGroups = false;
+
 		if (this.ManualUpdate === 'false') {
 			localStorage.removeItem('DailyOrder');
 			localStorage.removeItem('FinishBikor');
@@ -3281,6 +3283,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							if (typeof res === 'string') {
 								return reject();
 							}
+
+							const keys = Object.keys(res.recordset[0]);
+
+							getAllMGroups = keys.includes('MGroup');
 
 							localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
 							localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
@@ -3644,6 +3650,23 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							next: res => {
 								if (res !== 'ConnectionError' && res !== 'RequestError') {
 									localStorage.setItem('Concentrate', compress(JSON.stringify(res.recordset)));
+								}
+
+								resolve();
+							},
+						});
+				});
+			}
+			if (getAllMGroups) {
+				this.Status = 'מעדכן תת-מחלקות וקבוצות';
+				await new Promise<void>(resolve => {
+					this._ss
+						.getAllMGroups()
+						.pipe(catchError(() => throwError(() => resolve())))
+						.subscribe({
+							next: res => {
+								if (res !== 'ConnectionError' && res !== 'RequestError') {
+									localStorage.setItem('MGroups', compress(JSON.stringify(res.recordset)));
 								}
 
 								resolve();

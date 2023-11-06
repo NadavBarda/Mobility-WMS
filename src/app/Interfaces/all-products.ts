@@ -71,6 +71,7 @@ export interface AllOrder {
 	basePrice?: number;
 	basePriceInputted?: number;
 	weightMode?: 'weight' | 'singles';
+	Weight?: number;
 }
 export interface AllOrderOverwrites extends Partial<AllOrder> {}
 

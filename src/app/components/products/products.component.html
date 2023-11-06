@@ -3993,7 +3993,7 @@
 													: ''
 											}}
 										</div>
-										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550" [style.color]="SeeBarcode === '2' ? 'blue' : null">
+										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550;" [style.color]="SeeBarcode === '2' ? 'blue' : null">
 											{{ showLastDatePriceAndQuantityInsteadOfBarcodes ? '' : SeeBarcode === '2' ? product.RE.split(':')[1] : product.ItemBarcode }}
 										</div>
 									</div>
@@ -4317,13 +4317,13 @@
 										<div
 											class="order-product__item-info-title"
 											[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
-											style="font-size: 18px; font-weight: 550"
+											style="font-size: 18px; font-weight: 550; white-space: nowrap"
 											[style.color]="SeeBarcode === '2' ? 'blue' : null"
 										>
 											{{
 												showLastDatePriceAndQuantityInsteadOfBarcodes
 													? product.NumOfTimes
-														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														? product.DocCreateDateDisplay +  ' (' + product.docquantity + ')'
 														: ''
 													: SeeBarcode === '2'
 													? product.RE.split(':')[0] + ': '
@@ -4406,6 +4406,11 @@
 								<div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 && !isB2BAgent">
 									<div class="order-product__item-price-title">מחיר</div>
 									<div class="order-product__item-count-number">{{ product.ItemExtra4 | number : '1.0-2' : 'en-US' }}</div>
+								</div>
+								<div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="showLastDatePriceAndQuantityInsteadOfBarcodes
+								&& product.NumOfTimes">
+									<div class="order-product__item-price-title">מחיר אחרון</div>
+									<div class="order-product__item-count-number">{{ product.DocNetPrice }}</div>
 								</div>
 							</div>
 							<div
@@ -4839,9 +4844,8 @@
 					<img src="/assets/images/arrow-back.svg" alt="icon" />
 				</div>
 			</div>
-			<!-- <div class="order-popup__header-title">מותגים</div> -->
 		</div>
-		<div class="order-popup__content" *ngIf="!showDepartmentsList" style="padding-bottom: 100px">
+		<div class="order-popup__content" *ngIf="hasMGroups; else noMGroupsNoDepartments" style="padding-bottom: 100px">
 			<div class="order-popup__row" (click)="ShowChosenMahlaka('ALL_DEPARTMENTS', 'ALL_DEPARTMENTS')" (click)="showHideDepartmentsPopup(false)">
 				<div class="order-popup__content-image image">
 					<img src="{{ CustImageDomain }}/mahlaka/logo.jpg" alt="photo" crossorigin appFallbackSrc />
@@ -4849,26 +4853,63 @@
 				<div class="order-popup__content-title">כל הפריטים</div>
 				<!-- <div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div> -->
 			</div>
-			<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)">
-				<div class="order-popup__content-image image">
-					<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId | encodeURI }}.jpg" alt="photo" crossorigin appFallbackSrc />
-				</div>
-				<div class="order-popup__content-title">{{ gn.GroupName }}</div>
-				<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div>
-			</div>
-		</div>
-		<div class="order-popup__content" *ngIf="showDepartmentsList">
-			<div class="order-popup__row order-popup__row_arrow order-popup__row_main">
-				<div class="order-popup__content-title">חזרה</div>
-				<div class="order-popup__content-number"></div>
-				<div class="order-popup__content-arrow-back" (click)="showDepartmentsList = false"></div>
-			</div>
+			<ng-container *ngIf="!showDepartmentsList">
+				<div
+					class="order-popup__row"
+					*ngFor="let main of MGroupsMain"
+					(click)="showHideDepartmentsPopup(false)"
+					(click)="ShowChosenMahlaka(main.mg, main.mgn)"
+					style="justify-content: space-between"
+				>
+					<div class="right flex justify-align-center">
+						<div class="order-popup__content-image image">
+							<!-- <img src="{{ CustImageDomain }}/mahlaka/{{ main.GroupId | encodeURI }}.jpg" alt="photo" crossorigin appFallbackSrc /> -->
+						</div>
+						<div class="order-popup__content-title">{{ main.mgn }}</div>
+						<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ main.mg }}</div>
+					</div>
+					<div class="left">
 
-			<div class="order-popup__row order-popup__row_list" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)">
-				<div class="order-popup__content-title">{{ gn.GroupName }}</div>
-				<div class="order-popup__content-number">{{ gn.GroupId }}</div>
-			</div>
+						<img *ngIf="main.visitedThisSession && main.inOrder" src="/assets/images/check-green.svg" />
+						<img *ngIf="main.visitedThisSession && !main.inOrder" src="/assets/images/popup-close-red.svg" />
+					</div>
+				</div>
+			</ng-container>
+			<ng-container *ngIf="showDepartmentsList">
+				<div class="order-popup__row order-popup__row_arrow order-popup__row_main">
+					<div class="order-popup__content-title">חזרה</div>
+					<div class="order-popup__content-number"></div>
+					<div class="order-popup__content-arrow-back" (click)="showDepartmentsList = false"></div>
+				</div>
+				<div class="order-popup__row order-popup__row_list" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)">
+					<div class="order-popup__content-title">{{ gn.GroupName }}</div>
+					<div class="order-popup__content-number">{{ gn.GroupId }}</div>
+				</div>
+			</ng-container>
 		</div>
+		<ng-template #noMGroupsNoDepartments>
+			<div class="order-popup__content" #departmentsWrapperScroller1 *ngIf="!showDepartmentsList" style="padding-bottom: 100px">
+				<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)">
+					<div class="order-popup__content-image image">
+						<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId | encodeURI }}.jpg" alt="photo" crossorigin appFallbackSrc />
+					</div>
+					<div class="order-popup__content-title">{{ gn.GroupName }}</div>
+					<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div>
+				</div>
+			</div>
+			<div class="order-popup__content" #departmentsWrapperScroller2 *ngIf="showDepartmentsList">
+				<div class="order-popup__row order-popup__row_arrow order-popup__row_main">
+					<div class="order-popup__content-title">חזרה</div>
+					<div class="order-popup__content-number"></div>
+					<div class="order-popup__content-arrow-back" (click)="showDepartmentsList = false"></div>
+				</div>
+
+				<div class="order-popup__row order-popup__row_list" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)">
+					<div class="order-popup__content-title">{{ gn.GroupName }}</div>
+					<div class="order-popup__content-number">{{ gn.GroupId }}</div>
+				</div>
+			</div>
+		</ng-template>
 	</div>
 </div>
 
@@ -4896,31 +4937,56 @@
 				<mat-radio-button value="2">א'-ב'</mat-radio-button>
 			</mat-radio-group>
 		</div>
-		<div class="order-popup__content" *ngIf="!showDepartmentsList" style="padding-bottom: 100px">
-			<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)" style="justify-content: space-between">
+
+		<div class="order-popup__content" *ngIf="hasMGroups; else noMGroupsDepartments" style="padding-bottom: 100px">
+			<div class="order-popup__row" *ngFor="let main of MGroupsMain" (click)="showHideDepartmentsPopup(false)" style="justify-content: space-between">
 				<div class="right flex justify-align-center">
 					<div class="order-popup__content-image image">
-						<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId | encodeURI }}.jpg" alt="photo" crossorigin appFallbackSrc />
+						<!-- <img src="{{ CustImageDomain }}/mahlaka/{{ main.GroupId | encodeURI }}.jpg" alt="photo" crossorigin appFallbackSrc /> -->
 					</div>
 					<div class="order-popup__content-title">{{ gn.GroupName }}</div>
 					<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div>
 				</div>
 				<div class="left">
-					<img *ngIf="gn.visitedThisSession" src="/assets/images/check-green.svg" />
+					<img *ngIf="main.visitedThisSession && main.inOrder" src="/assets/images/check-green.svg" />
+					<img *ngIf="main.visitedThisSession && !main.inOrder" src="/assets/images/popup-close-red.svg" />
 				</div>
 			</div>
 		</div>
-		<div class="order-popup__content" *ngIf="showDepartmentsList">
-			<div class="order-popup__row order-popup__row_arrow order-popup__row_main">
-				<div class="order-popup__content-title">חזרה</div>
-				<div class="order-popup__content-number"></div>
-				<div class="order-popup__content-arrow-back" (click)="showDepartmentsList = false"></div>
+		<ng-template #noMGroupsDepartments>
+			<div class="order-popup__content" #departmentsWrapperScroller3 *ngIf="!showDepartmentsList" style="padding-bottom: 100px">
+				<div
+					class="order-popup__row"
+					*ngFor="let gn of Groups"
+					(click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)"
+					(click)="showHideDepartmentsPopup(false)"
+					style="justify-content: space-between"
+				>
+					<div class="right flex justify-align-center">
+						<div class="order-popup__content-image image">
+							<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId | encodeURI }}.jpg" alt="photo" crossorigin appFallbackSrc />
+						</div>
+						<div class="order-popup__content-title">{{ gn.GroupName }}</div>
+						<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div>
+					</div>
+					<div class="left">
+						<img *ngIf="gn.visitedThisSession && gn.inOrder" src="/assets/images/check-green.svg" />
+						<img *ngIf="gn.visitedThisSession && !gn.inOrder" src="/assets/images/popup-close-red.svg" />
+					</div>
+				</div>
 			</div>
-			<div class="order-popup__row order-popup__row_list" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)">
-				<div class="order-popup__content-title">{{ gn.GroupName }}</div>
-				<div class="order-popup__content-number">{{ gn.GroupId }}</div>
+			<div class="order-popup__content" #departmentsWrapperScroller4 *ngIf="showDepartmentsList">
+				<div class="order-popup__row order-popup__row_arrow order-popup__row_main">
+					<div class="order-popup__content-title">חזרה</div>
+					<div class="order-popup__content-number"></div>
+					<div class="order-popup__content-arrow-back" (click)="showDepartmentsList = false"></div>
+				</div>
+				<div class="order-popup__row order-popup__row_list" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" (click)="showHideDepartmentsPopup(false)">
+					<div class="order-popup__content-title">{{ gn.GroupName }}</div>
+					<div class="order-popup__content-number">{{ gn.GroupId }}</div>
+				</div>
 			</div>
-		</div>
+		</ng-template>
 	</div>
 </div>
 <!-- end markup for departments popup -->
