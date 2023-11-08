@@ -52,4 +52,5 @@ export interface Product {
 	Weight?: number;
 	Type?: number;
 	StockExtra?: string;
+	weightMode?: 'weight' | 'singles';
 }

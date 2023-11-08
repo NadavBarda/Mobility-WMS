@@ -2383,6 +2383,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					}
 				}
 
+				if (order.Type != null) {
+					if (order.weightMode === 'weight') {
+						order.Type = 1;
+					}
+					if (order.weightMode === 'singles') {
+						order.Type = 2;
+					}
+				}
+
 				if (this.alternativeProductCalculations) {
 					order.Price = order.ChangePrice = order.TeudaItemNetPrice = order.NetPrice || 0;
 					order.TeudaPrice = order.basePriceInputted || order.basePrice || order.ShowPrice || order.PermPrice || 0;
@@ -2813,6 +2822,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this.AllOrder[x].TeudaCompany = this._ss.OneClientInfo.company;
 				this.AllOrder[x].Tve = this._ss.VersionNumber;
 				this.AllOrder[x].Sent = 'Auto-Single';
+
+				if (this.AllOrder[x].Type != null) {
+					if (this.AllOrder[x].weightMode === 'weight') {
+						this.AllOrder[x].Type = 1;
+					}
+					if (this.AllOrder[x].weightMode === 'singles') {
+						this.AllOrder[x].Type = 2;
+					}
+				}
 			}
 
 			const doesHaveDiscountButMissingInSomeItems = this.AllOrder.find(ord => ord.TeudaDiscount);
@@ -3339,6 +3357,24 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					});
 			});
 
+			if (getAllMGroups) {
+				this.Status = 'מעדכן תת-מחלקות וקבוצות';
+				await new Promise<void>(resolve => {
+					this._ss
+						.getAllMGroups()
+						.pipe(catchError(() => throwError(() => resolve())))
+						.subscribe({
+							next: res => {
+								if (res !== 'ConnectionError' && res !== 'RequestError') {
+									localStorage.setItem('MGroups', compress(JSON.stringify(res.recordset)));
+								}
+
+								resolve();
+							},
+						});
+				});
+			}
+
 			this.Status = 'מעדכן מחירים...';
 			await new Promise<void>((resolve, reject) => {
 				this._ss
@@ -3657,23 +3693,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						});
 				});
 			}
-			if (getAllMGroups) {
-				this.Status = 'מעדכן תת-מחלקות וקבוצות';
-				await new Promise<void>(resolve => {
-					this._ss
-						.getAllMGroups()
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe({
-							next: res => {
-								if (res !== 'ConnectionError' && res !== 'RequestError') {
-									localStorage.setItem('MGroups', compress(JSON.stringify(res.recordset)));
-								}
 
-								resolve();
-							},
-						});
-				});
-			}
 			if (this._ss.CustomerInformation.ProductWeightType === '1') {
 				this.Status = 'מעדכן כמויות לאריזה/קופסה';
 				await new Promise<void>(resolve => {

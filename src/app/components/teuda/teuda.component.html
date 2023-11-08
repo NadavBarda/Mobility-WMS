@@ -226,7 +226,16 @@
 												</div>
 											</div>
 											<div class="row" [ngClass]="{ expandable: product.TeudaQuantity > 9999 }" *ngIf="!hideSingles">
-												<h3 class="order-product__product-block-count-title">יחידות</h3>
+												<h3 class="order-product__product-block-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.weightMode; else productPopupWeightToggleButton">
+													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
+												</h3>
+												<ng-template #productPopupWeightToggleButton>
+													<h3 class="order-product__product-block-count-title" (click)="toggleProductBetweenWeightAndSingles(product)">
+														<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+															{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+														</span>
+													</h3>
+												</ng-template>
 												<div class="order-product__product-block-count-row">
 													<button class="order-product__product-block-count-button order-product__product-block-count-button_add" (click)="YehidotPlus(product)"></button>
 													<form [formGroup]="form" (keyup)="YehidotInput(product)">

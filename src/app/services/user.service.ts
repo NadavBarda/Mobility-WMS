@@ -9,6 +9,7 @@ import { StoreService } from './store.service';
 export class UserService {
 	agentEmail$ = new BehaviorSubject('');
 	isTestUser$ = new BehaviorSubject(false);
+	// isAdmin$ = new BehaviorSubject(false);
 
 	constructor(private _ss: StoreService) {
 		this.handleInit();

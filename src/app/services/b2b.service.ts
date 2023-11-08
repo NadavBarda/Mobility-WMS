@@ -22,6 +22,8 @@ export class B2bService {
 	isB2BAgentNoPricesAndNoParameters$ = new BehaviorSubject(false);
 	canSeeDebtsAsB2B = new BehaviorSubject(false);
 
+	isAdminUser$ = new BehaviorSubject(false);
+
 	//template
 	/**
 	 * returns the opposite of isB2BAgent$
@@ -32,6 +34,7 @@ export class B2bService {
 		this.admin$.subscribe(newValue => {
 			this.isB2BAgent$.next(newValue && newValue.toLowerCase().includes('b2b'));
 			this.isB2BAgentNoPricesAndNoParameters$.next(newValue && (newValue.toLowerCase().includes('b2bp') || newValue.toLowerCase().includes('b2bm')));
+			this.isAdminUser$.next(newValue === 'true')
 		});
 	}
 
