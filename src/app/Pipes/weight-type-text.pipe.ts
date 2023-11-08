@@ -2,6 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 import { Product } from '../Interfaces/product';
 
 const defaultSingle = 'יחידות';
+const alternateSingle = 'משקל';
 const defaultPack = 'אריזות';
 
 @Pipe({
@@ -11,13 +12,17 @@ export class WeightTypeTextPipe implements PipeTransform {
 	transform(product: Product, quantity: 'single' | 'pack'): string {
 		if (quantity === 'single') {
 			if (!('Type' in product)) return defaultSingle;
+			if ('weightMode' in product) {
+				if (product.weightMode === 'singles') return defaultSingle;
+				if (product.weightMode === 'weight') return alternateSingle;
+			}
 			const type = product.Type;
 			if (type === 2) {
 				return defaultSingle;
 			}
 
 			if (!product.Type) {
-				return 'משקל';
+				return alternateSingle;
 			}
 
 			//fallback

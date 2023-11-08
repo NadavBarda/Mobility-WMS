@@ -1018,9 +1018,22 @@
 													</div>
 												</div>
 												<div class="product-detail__item-count-col" *ngIf="(!hideSingles || shouldOverrideAgentProductQuantities) && (!hasWeightTypeUnitsBehaviors || !ap.hideSingles)">
-													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">
+													<div
+														class="product-detail__item-count-title"
+														*ngIf="!hasWeightTypeUnitsBehaviors || !ap.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton"
+														style="text-align: center; font-size: 15px; font-weight: bold"
+													>
 														{{ hasWeightTypeUnitsBehaviors ? (ap | weightTypeText : 'single') : 'יחידות' }}
 													</div>
+													<ng-template #productPopupWeightToggleButton>
+														<div
+															class="product-detail__item-count-title"
+															style="font-size: 15px; font-weight: bold; background: #e8e8e8; text-align: center; padding: 0 5px; border-radius: 5px"
+															(click)="toggleProductBetweenWeightAndSingles(ap)"
+														>
+															{{ ap.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+														</div>
+													</ng-template>
 													<div class="product-detail__item-count-text">
 														<form [formGroup]="form" (input)="stopKeyupEventIfKey($event)" (keyup)="YehidotInput($event, ap)">
 															<input
@@ -1641,8 +1654,15 @@
 					class="example-viewport"
 					*ngIf="productType === viewTypes.Big && windowWidth < 768"
 				> -->
-				<cdk-virtual-scroll-viewport itemSize="664" minBufferPx="1328" maxBufferPx="6640" class="example-viewport" *ngIf="productType === viewTypes.Big && windowWidth < 768">
-					<div class="order-product order-product_big" [style]="filterSortActive ? 'top:253px' : ''">
+				<cdk-virtual-scroll-viewport
+					[style]="filterSortActive ? 'top:253px' : ''"
+					itemSize="664"
+					minBufferPx="1328"
+					maxBufferPx="6640"
+					class="example-viewport"
+					*ngIf="productType === viewTypes.Big && windowWidth < 768"
+				>
+					<div class="order-product order-product_big">
 						<!-- <div
 							class="order-product__item"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
@@ -1832,8 +1852,16 @@
 								</ng-container>
 
 								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="!hideSingles && (!hasWeightTypeUnitsBehaviors || !product.hideSingles)">
-									<h3 class="order-product__item-info-count-title">{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}</h3>
-									<!-- <h3 class="order-product__item-info-count-title">יחידות</h3> -->
+									<h3 class="product-detail__item-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton">
+										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
+									</h3>
+									<ng-template #productPopupWeightToggleButton>
+										<h3 class="product-detail__item-count-title" (click)="toggleProductBetweenWeightAndSingles(product)">
+											<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+												{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+											</span>
+										</h3>
+									</ng-template>
 									<div class="order-product__item-info-count-box">
 										<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="YehidotPlus(product)"></button>
 
@@ -2171,9 +2199,20 @@
 								</ng-container>
 
 								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="!hideSingles && (!hasWeightTypeUnitsBehaviors || !product.hideSingles)">
-									<h3 class="order-product__item-info-count-title" [ngClass]="{ 'text-align-center': !_ss.SeeArizot }">
+									<h3
+										class="order-product__item-info-count-title"
+										[ngClass]="{ 'text-align-center': !_ss.SeeArizot }"
+										*ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton"
+									>
 										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
 									</h3>
+									<ng-template #productPopupWeightToggleButton>
+										<h3 class="order-product__item-info-count-title" [ngClass]="{ 'text-align-center': !_ss.SeeArizot }" (click)="toggleProductBetweenWeightAndSingles(product)">
+											<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+												{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+											</span>
+										</h3>
+									</ng-template>
 									<div class="order-product__item-info-count-box" [ngClass]="{ 'justify-center': !_ss.SeeArizot }">
 										<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="YehidotPlus(product)"></button>
 
@@ -2605,7 +2644,16 @@
 										dir="ltr"
 										*ngIf="(!hideSingles || isCatalogAgent) && (!hasWeightTypeUnitsBehaviors || !product.hideSingles)"
 									>
-										<h3 class="order-product__item-info-count-title">{{ isCatalogAgent ? 'כמות' : hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}</h3>
+										<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton">
+											{{ isCatalogAgent ? 'כמות' : hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
+										</h3>
+										<ng-template #productPopupWeightToggleButton>
+											<h3 class="order-product__item-info-count-title" (click)="toggleProductBetweenWeightAndSingles(product)">
+												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+													{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+												</span>
+											</h3>
+										</ng-template>
 										<div class="order-product__item-info-count-box">
 											<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="YehidotPlus(product)"></button>
 											<div
@@ -2925,6 +2973,19 @@
 												<ng-container *ngIf="!hideSingles && (!hasWeightTypeUnitsBehaviors || !product.hideSingles)">
 													<!-- <h3 class="order-product__item-count-text text-center">יחידות</h3> -->
 													<h3 class="order-product__item-count-text text-center">{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}</h3>
+													<h3
+														class="order-product__item-count-text text-center"
+														*ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton"
+													>
+														{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
+													</h3>
+													<ng-template #productPopupWeightToggleButton>
+														<h3 class="order-product__item-count-text text-center" (click)="toggleProductBetweenWeightAndSingles(product)">
+															<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+																{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+															</span>
+														</h3>
+													</ng-template>
 
 													<div class="order-product__item-info-count-box" style="position: relative">
 														<button
@@ -3222,7 +3283,19 @@
 												</div>
 											</ng-container>
 											<ng-container *ngIf="!hideSingles && (!hasWeightTypeUnitsBehaviors || !product.hideSingles)">
-												<h3 class="order-product__item-count-text text-center">{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}</h3>
+												<h3
+													class="order-product__item-count-text text-center"
+													*ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton"
+												>
+													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
+												</h3>
+												<ng-template #productPopupWeightToggleButton>
+													<h3 class="order-product__item-count-text text-center" (click)="toggleProductBetweenWeightAndSingles(product)">
+														<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+															{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+														</span>
+													</h3>
+												</ng-template>
 												<!-- <h3 class="order-product__item-count-text text-center">יחידות</h3> -->
 
 												<div class="order-product__item-info-count-box" style="position: relative">
@@ -3727,8 +3800,19 @@
 								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
 									<!-- //TODO see if ngif can be on main div or ruins layout -->
 									<ng-container *ngIf="!hideSingles && (!hasWeightTypeUnitsBehaviors || !product.hideSingles)">
-										<h3 class="order-product__item-info-count-title text-center">{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}</h3>
-										<!-- <h3 class="order-product__item-info-count-title text-center">יחידות</h3> -->
+										<h3
+											class="order-product__item-info-count-title text-center"
+											*ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton"
+										>
+											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
+										</h3>
+										<ng-template #productPopupWeightToggleButton>
+											<h3 class="order-product__item-info-count-title text-center" (click)="toggleProductBetweenWeightAndSingles(product)">
+												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+													{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+												</span>
+											</h3>
+										</ng-template>
 
 										<div class="order-product__item-info-count-box" style="position: relative; left: 20px">
 											<button
@@ -3993,7 +4077,7 @@
 													: ''
 											}}
 										</div>
-										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550;" [style.color]="SeeBarcode === '2' ? 'blue' : null">
+										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550" [style.color]="SeeBarcode === '2' ? 'blue' : null">
 											{{ showLastDatePriceAndQuantityInsteadOfBarcodes ? '' : SeeBarcode === '2' ? product.RE.split(':')[1] : product.ItemBarcode }}
 										</div>
 									</div>
@@ -4069,8 +4153,19 @@
 
 								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
 									<ng-container *ngIf="!hideSingles && (!hasWeightTypeUnitsBehaviors || !product.hideSingles)">
-										<h3 class="order-product__item-info-count-title text-center">{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}</h3>
-										<!-- <h3 class="order-product__item-info-count-title text-center">יחידות</h3> -->
+										<h3
+											class="order-product__item-info-count-title text-center"
+											*ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton"
+										>
+											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
+										</h3>
+										<ng-template #productPopupWeightToggleButton>
+											<h3 class="order-product__item-info-count-title text-center" (click)="toggleProductBetweenWeightAndSingles(product)">
+												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+													{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+												</span>
+											</h3>
+										</ng-template>
 										<div class="order-product__item-info-count-box" style="position: relative; left: 20px">
 											<button
 												class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -4312,40 +4407,37 @@
 							</h2>
 
 							<div class="order-product__item-block" *ngIf="product.IsMainProduct !== 1">
-								<div class="order-product__item-info">
-									<div class="order-product__item-info-wrapper" *ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing && SeeBarcode !== '7'">
-										<div
-											class="order-product__item-info-title"
-											[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
-											style="font-size: 18px; font-weight: 550; white-space: nowrap"
-											[style.color]="SeeBarcode === '2' ? 'blue' : null"
-										>
-											{{
-												showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.NumOfTimes
-														? product.DocCreateDateDisplay +  ' (' + product.docquantity + ')'
-														: ''
-													: SeeBarcode === '2'
-													? product.RE.split(':')[0] + ': '
-													: SeeBarcode !== '6'
-													? 'ברקוד:'
-													: ''
-											}}
+								<div class="order-product__item-info" *ngIf="!showLastDatePriceAndQuantityInsteadOfBarcodes || product.NumOfTimes">
+									<div
+										class="order-product__item-info-wrapper"
+										*ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing && SeeBarcode !== '7' && !showLastDatePriceAndQuantityInsteadOfBarcodes"
+									>
+										<div class="order-product__item-info-title" style="font-size: 18px; font-weight: 550; white-space: nowrap" [style.color]="SeeBarcode === '2' ? 'blue' : null">
+											{{ SeeBarcode === '2' ? product.RE.split(':')[0] + ': ' : SeeBarcode !== '6' ? 'ברקוד:' : '' }}
 										</div>
 										<div class="order-product__item-info-number" style="font-size: 18px; font-weight: 550" [style.color]="SeeBarcode === '2' ? 'blue' : null">
-											{{ showLastDatePriceAndQuantityInsteadOfBarcodes ? '' : SeeBarcode === '2' ? product.RE.split(':')[1] : product.ItemBarcode }}
+											{{ SeeBarcode === '2' ? product.RE.split(':')[1] : product.ItemBarcode }}
 										</div>
 									</div>
-									<div class="order-product__item-info-wrapper" *ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263'">
+									<div
+										class="order-product__item-info-wrapper"
+										*ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263' || (showLastDatePriceAndQuantityInsteadOfBarcodes && product.NumOfTimes)"
+									>
 										<div class="order-product__item-info-title" style="font-size: 18px; font-weight: 550">ת אחרון:</div>
 										<div class="order-product__item-info-number" style="font-size: 18px; font-weight: 550">
 											{{ product.DocCreateDateDisplay }}
 										</div>
 									</div>
-									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '3'">
+									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '3' && !showLastDatePriceAndQuantityInsteadOfBarcodes">
 										<div class="order-product__item-info-title" style="font-size: 18px; font-weight: 550">קוד:</div>
 										<div class="order-product__item-info-number" style="font-size: 18px; font-weight: 550">
 											{{ product.ProductId }}
+										</div>
+									</div>
+									<div class="order-product__item-info-wrapper" *ngIf="showLastDatePriceAndQuantityInsteadOfBarcodes &&  product.NumOfTimes">
+										<div class="order-product__item-info-title" style="font-size: 18px; font-weight: 550">כ אחרונה:</div>
+										<div class="order-product__item-info-number" style="font-size: 18px; font-weight: 550">
+											{{ product.docquantity }}
 										</div>
 									</div>
 								</div>
@@ -4407,8 +4499,7 @@
 									<div class="order-product__item-price-title">מחיר</div>
 									<div class="order-product__item-count-number">{{ product.ItemExtra4 | number : '1.0-2' : 'en-US' }}</div>
 								</div>
-								<div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="showLastDatePriceAndQuantityInsteadOfBarcodes
-								&& product.NumOfTimes">
+								<div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="showLastDatePriceAndQuantityInsteadOfBarcodes && product.NumOfTimes">
 									<div class="order-product__item-price-title">מחיר אחרון</div>
 									<div class="order-product__item-count-number">{{ product.DocNetPrice }}</div>
 								</div>
@@ -4472,9 +4563,20 @@
 
 								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
 									<ng-container *ngIf="!hideSingles && (!hasWeightTypeUnitsBehaviors || !product.hideSingles)">
-										<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">
+										<h3
+											class="order-product__item-info-count-title"
+											style="font-size: 16px; font-weight: 550"
+											*ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton"
+										>
 											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
 										</h3>
+										<ng-template #productPopupWeightToggleButton>
+											<h3 class="order-product__item-info-count-title" (click)="toggleProductBetweenWeightAndSingles(product)">
+												<span style="font-size: 16px; font-weight: 550; background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+													{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+												</span>
+											</h3>
+										</ng-template>
 										<div class="order-product__item-info-count-box" style="position: relative; right: 30px">
 											<button
 												class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -4869,7 +4971,6 @@
 						<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ main.mg }}</div>
 					</div>
 					<div class="left">
-
 						<img *ngIf="main.visitedThisSession && main.inOrder" src="/assets/images/check-green.svg" />
 						<img *ngIf="main.visitedThisSession && !main.inOrder" src="/assets/images/popup-close-red.svg" />
 					</div>
@@ -4940,14 +5041,14 @@
 
 		<div class="order-popup__content" *ngIf="hasMGroups; else noMGroupsDepartments" style="padding-bottom: 100px">
 			<div class="order-popup__row" *ngFor="let main of MGroupsMain" (click)="showHideDepartmentsPopup(false)" style="justify-content: space-between">
-				<div class="right flex justify-align-center">
+				<div class="flex justify-align-center">
 					<div class="order-popup__content-image image">
 						<!-- <img src="{{ CustImageDomain }}/mahlaka/{{ main.GroupId | encodeURI }}.jpg" alt="photo" crossorigin appFallbackSrc /> -->
 					</div>
 					<div class="order-popup__content-title">{{ gn.GroupName }}</div>
 					<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div>
 				</div>
-				<div class="left">
+				<div class="order-popup__row__left">
 					<img *ngIf="main.visitedThisSession && main.inOrder" src="/assets/images/check-green.svg" />
 					<img *ngIf="main.visitedThisSession && !main.inOrder" src="/assets/images/popup-close-red.svg" />
 				</div>
@@ -4969,9 +5070,8 @@
 						<div class="order-popup__content-title">{{ gn.GroupName }}</div>
 						<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div>
 					</div>
-					<div class="left">
-						<img *ngIf="gn.visitedThisSession && gn.inOrder" src="/assets/images/check-green.svg" />
-						<img *ngIf="gn.visitedThisSession && !gn.inOrder" src="/assets/images/popup-close-red.svg" />
+					<div class="order-popup__row__left">
+						<img width="19px" *ngIf="gn.visitedThisSession"  [src]=" gn.inOrder ? '/assets/images/check-green.svg' : '/assets/images/popup-close-red.svg'" />
 					</div>
 				</div>
 			</div>
@@ -5118,7 +5218,7 @@
 			</div> -->
 
 			<div class="order-popup__row" (click)="showHideSortPopup(false, 'remember')">
-				<div class="order-popup__row-first" (click)="OpenAreYouSureDeletePop()">
+				<div class="order-popup__row-first" (click)="AreYouSureDeletePop = true">
 					<div class="order-popup__content-image image">
 						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />
 					</div>
@@ -5218,10 +5318,10 @@
 <!-- end markup for popup -->
 
 <!-- markup for popup -->
-<div class="popup" *ngIf="AreYouSureDeletePop === true">
+<div class="popup" *ngIf="AreYouSureDeletePop">
 	<div class="overlay"></div>
 	<div class="order-cart__popup popup__content">
-		<div class="popup__close" (click)="CloseAreYouSureDeletePop()"></div>
+		<div class="popup__close" (click)="AreYouSureDeletePop = false"></div>
 		<div class="order-cart__popup-image image">
 			<img src="/assets/images/basket/cancel-icon.gif" alt="photo" />
 		</div>
@@ -5229,7 +5329,7 @@
 
 		<br />
 		<div class="order-cart__popup-block row">
-			<button class="order-cart__popup-button" (click)="CloseAreYouSureDeletePop()" style="background-color: red">ביטול</button>
+			<button class="order-cart__popup-button" (click)="AreYouSureDeletePop = false" style="background-color: red">ביטול</button>
 
 			<button class="order-cart__popup-button" (click)="DeleteTeudaProducts()">אישור</button>
 		</div>

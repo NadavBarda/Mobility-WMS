@@ -256,6 +256,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	canOpenEmailPopup = this._ss.CustomerInformation.CanSendEmail && (this._ss.CustomerInformation.CanSendEmail.includes(3) || this._ss.CustomerInformation.CanSendEmail.includes(5));
 
 	showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
+	hasWeightTypeUnitsBehaviors = this._ss.CustomerInformation.ProductWeightType === '1';
 
 	// StoreService Locals
 	TotalOrderOverride: string = this._ss.CustomerInformation.TotalOrderOverride;
@@ -1054,18 +1055,18 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		product.TeudaPackQuantity = Math.max(product.TeudaPackQuantity - 1, 0);
 
-		if (product.TeudaPackQuantity > 0) {
-			product.ArizotPrice = product.TeudaPackQuantity * ItemPack;
-			product.ArizotPrice = product.ArizotPrice * Price;
+		// if (product.TeudaPackQuantity > 0) {
+		product.ArizotPrice = product.TeudaPackQuantity * ItemPack;
+		product.ArizotPrice = product.ArizotPrice * Price;
+		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+		if (product.TeudaQuantity === 0 && product.TeudaPackQuantity === 0 && product.TeudaBonusQuantity === 0) {
+			this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
+			this.AllProducts = this.AllOrder;
+
 			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-
-			if (product.TeudaQuantity === 0 && product.TeudaPackQuantity === 0) {
-				this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
-				this.AllProducts = this.AllOrder;
-
-				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-			}
 		}
+		// }
 		this.GeneralFunction();
 	}
 
@@ -1407,6 +1408,15 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							}
 						} else {
 							order.hasSendDiscount1 = false;
+						}
+
+						if (order.Type != null){
+							if (order.weightMode === 'weight'){
+								order.Type = 1;
+							}
+							if (order.weightMode === 'singles'){
+								order.Type = 2;
+							}
 						}
 
 						if (this.alternativeProductCalculations) {
@@ -2379,6 +2389,24 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				return;
 			},
 		});
+	}
+
+	toggleProductBetweenWeightAndSingles(product: any) {
+		const { weightMode } = product;
+		const allorderProduct = this.AllOrder.find(prod => prod.ProductId === product.ProductId);
+		allorderProduct.YehidotPrice = allorderProduct.Price * allorderProduct.TeudaQuantity;
+		if (weightMode === 'weight') {
+			product.weightMode = 'singles';
+			allorderProduct.YehidotPrice *= allorderProduct.Weight || 1;
+		}
+
+		if (weightMode === 'singles') {
+			product.weightMode = 'weight';
+		}
+
+		allorderProduct.weightMode = product.weightMode;
+
+		this.GeneralFunction();
 	}
 }
 

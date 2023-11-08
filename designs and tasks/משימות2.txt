@@ -11,7 +11,7 @@
 	2 - כפתור נוסף. כפתור לקוחות נעלם.
 
 
-משימה:
+משימה: בוצע
 חישוב כמויות -
 2 עמודות חדשות שמגיעות עם פריט (TYPE, WEIGHT).
 להביא V_ProductUnits  בטעינת בוקר.
@@ -38,6 +38,11 @@ type מתייחס להתנהגות פריט
 
 שלבים:
 - להביא PRODUCTUNITS בטעינת בוקר - בוצע
-- להוסיף שדות WEIGHT, TYPE, UNIT, ITEMPACK לפריטים
+- להוסיף שדות WEIGHT, TYPE, UNIT, ITEMPACK לפריטים - בוצע
 - להוסיף שדות TYPE_CHOSEN, WEIGHT, ORIGINAL_TYPE להזמנה (ALLORDER)
  	
+DATASTRING
+TYPE 1 - משקל
+TYPE 2 - יחידות
+TYPE 3 - קופסאות
+TYPE 4 - אריזות

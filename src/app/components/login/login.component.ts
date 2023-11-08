@@ -13,6 +13,7 @@ import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { customerInformationMockTest, customerInformationMockIdan88, userResponseMock } from './login-mock';
 import { StorageService } from 'src/app/services/storage.service';
+import { B2bService } from 'src/app/services/b2b.service';
 
 @Component({
 	selector: 'app-login',
@@ -30,6 +31,7 @@ export class LoginComponent implements OnInit {
 		private _alert: AlertService,
 		private _user: UserService,
 		private _storage: StorageService,
+		private _b2b: B2bService,
 	) {}
 
 	public form: FormGroup;
@@ -55,6 +57,9 @@ export class LoginComponent implements OnInit {
 	isLocalhost;
 
 	cookieState: Record<string, string>;
+	get skipPasswordCheckAndLoginCheck() {
+		return this.cookieState['skipPassword'];
+	}
 
 	logo = MOBILITY_LOGO;
 
@@ -213,13 +218,14 @@ export class LoginComponent implements OnInit {
 						this._likut.Admin = verifiedUser.Admin as AdminTypes;
 
 						this._likut.handleLikutInit();
+						this._b2b.refreshAdmin();
 
 						if (
 							verifiedUser.Logged === '1' &&
 							!this.isLocalhost &&
-							!this.cookieState['skipPassword'] &&
+							!this.skipPasswordCheckAndLoginCheck &&
 							(this._ss.CustomerInformation.CustExtra4 === '1' ||
-								(this._ss.CustomerInformation.CustExtra4 === '2' && !['b2b', 'b2bL', 'b2bLM', 'true'].includes(verifiedUser.Admin)) ||
+								(this._ss.CustomerInformation.CustExtra4 === '2' && !this._b2b.isAdminUser$.value && !this._b2b.isB2BAgent$.value) ||
 								this._likut.isLikutAppActive$.value)
 						) {
 							this.AlreadyLogged = true;
@@ -232,7 +238,7 @@ export class LoginComponent implements OnInit {
 							verifiedUser.Admin &&
 							!verifiedUser.Admin.includes('b2b') &&
 							!verifiedUser.Admin.includes('Catalog') &&
-							!this.cookieState['skipPassword'] &&
+							!this.skipPasswordCheckAndLoginCheck &&
 							!this.isLocalhost
 						) {
 							const pass = prompt('יש צורך בסיסמה נוספת. אנא צור קשר עם חברת מוביליטי 050-8992950');
