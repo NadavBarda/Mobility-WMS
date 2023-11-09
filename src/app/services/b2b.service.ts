@@ -34,12 +34,13 @@ export class B2bService {
 		this.admin$.subscribe(newValue => {
 			this.isB2BAgent$.next(newValue && newValue.toLowerCase().includes('b2b'));
 			this.isB2BAgentNoPricesAndNoParameters$.next(newValue && (newValue.toLowerCase().includes('b2bp') || newValue.toLowerCase().includes('b2bm')));
-			this.isAdminUser$.next(newValue === 'true')
+			this.isAdminUser$.next(newValue === 'true');
 		});
 	}
 
-	refreshAdmin() {
-		this.admin$.next(this.Admin || (localStorage.getItem('Admin') as AdminTypes));
+	refreshAdmin(newValue?: string) {
+		this.admin$.next((newValue as AdminTypes) || this.Admin || (localStorage.getItem('Admin') as AdminTypes));
+		this.Admin = (newValue as AdminTypes) || this.Admin;
 		// this.canSeeDebtsAsB2B.next(this._ss.CustomerInformation)
 	}
 }

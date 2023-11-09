@@ -40,7 +40,7 @@ export class GetBorderColorDirective implements OnChanges {
 			if (this.TeudaPackQuantity > 0 || this.TeudaQuantity > 0 || this.TeudaBonusQuantity > 0) {
 				color = 'var(--valid-color)';
 			} else {
-				color = this.NumOfTimes ? 'blue' : this.IC || null;
+				color = this.NumOfTimes ? '#5e5eff' : this.IC || null;
 				// Override color if sql says. Blue meaning any color other than red
 				// Editted for zanlacolyahin - want purple
 				if (this._ss.CustomerInformation.BlueOrRed === '1' && (this.IC == 'red' || this.IC == 'purple')) color = this.IC;
