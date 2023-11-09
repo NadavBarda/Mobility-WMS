@@ -5049,7 +5049,7 @@
 		</div>
 		<ng-template #noMGroupsDepartments>
 			<div class="order-popup__content" #departmentsWrapperScroller3 *ngIf="!showDepartmentsList" style="padding-bottom: 100px">
-				<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName)" style="justify-content: space-between">
+				<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName);showHideDepartmentsPopup(false)"  style="justify-content: space-between">
 					<div class="right flex justify-align-center">
 						<div class="order-popup__content-image image">
 							<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId | encodeURI }}.jpg" alt="photo" crossorigin appFallbackSrc />
