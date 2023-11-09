@@ -176,6 +176,8 @@
 		max-width: 88vw;
 	}
 
+
+
 	/* style for big type of product */
 	&_big {
 		.order-product {
@@ -674,6 +676,10 @@
 				width: 100%;
 				margin-bottom: 10px;
 
+				&-blue{
+					color:#4141d8;
+				}
+
 				&:last-child {
 					margin-bottom: 0;
 				}
@@ -839,6 +845,10 @@
 			width: 50%;
 			padding-right: 55px;
 
+			&-red{
+				color:rgb(137 0 0 / 81%) !important;
+			}
+
 			&.pad0 {
 				padding: 0;
 			}
@@ -868,6 +878,8 @@
 					&-number {
 						color: #38d88b;
 					}
+
+
 				}
 			}
 

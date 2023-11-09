@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { environment } from '../../../environments/environment';
 import { Password, UtilService } from 'src/app/services/util.service';
@@ -34,7 +34,11 @@ export class LoginComponent implements OnInit {
 		private _b2b: B2bService,
 	) {}
 
-	public form: FormGroup;
+	public form = this._fb.nonNullable.group({
+		AgentId: ['', Validators.required],
+		Password: ['', Validators.required],
+		CustomerNumber: ['', Validators.required],
+	});
 
 	public showLoginForm = true;
 	public showHelpForm = false;
@@ -80,12 +84,6 @@ export class LoginComponent implements OnInit {
 		this.refreshCookieState();
 
 		console.log(this.cookieState);
-
-		this.form = this._fb.group({
-			AgentId: ['', Validators.required],
-			Password: ['', Validators.required],
-			CustomerNumber: ['', Validators.required],
-		});
 	}
 
 	public KeyUpAgentId() {
@@ -123,7 +121,7 @@ export class LoginComponent implements OnInit {
 			});
 		}
 
-		const [customerNumberInput, agentIdInput, passwordInput] = ['CustomerNumber', 'AgentId', 'Password'].map(key => this.form.controls[key].value);
+		const [customerNumberInput, agentIdInput, passwordInput]: (string | null)[] = ['CustomerNumber', 'AgentId', 'Password'].map(key => this.form.controls[key].value);
 
 		if (customerNumberInput === '') {
 			this.CompanyNotFilled = true;
@@ -181,7 +179,7 @@ export class LoginComponent implements OnInit {
 			return;
 		}
 
-		this._ss.GetCustInfo(customerNumberInput).subscribe(
+		this._ss.GetCustInfo(customerNumberInput.trim()).subscribe(
 			res => {
 				let overrideRes;
 
@@ -196,7 +194,7 @@ export class LoginComponent implements OnInit {
 
 				this._ss.CustomerInformation = this._ss.CustomerInformation[0];
 
-				this._ss.loginService(agentIdInput, passwordInput).subscribe(
+				this._ss.loginService(agentIdInput.trim(), passwordInput.trim()).subscribe(
 					async res => {
 						if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) {
 							this.WrongPassOrName = true;
@@ -218,7 +216,7 @@ export class LoginComponent implements OnInit {
 						this._likut.Admin = verifiedUser.Admin as AdminTypes;
 
 						this._likut.handleLikutInit();
-						this._b2b.refreshAdmin();
+						this._b2b.refreshAdmin(verifiedUser.Admin);
 
 						if (
 							verifiedUser.Logged === '1' &&
@@ -236,7 +234,7 @@ export class LoginComponent implements OnInit {
 						if (
 							this._ss.CustomerInformation.NeedsPasswordFromMobility === '1' &&
 							verifiedUser.Admin &&
-							!verifiedUser.Admin.includes('b2b') &&
+							!this._b2b.isB2BAgent$.value &&
 							!verifiedUser.Admin.includes('Catalog') &&
 							!this.skipPasswordCheckAndLoginCheck &&
 							!this.isLocalhost

@@ -257,7 +257,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	cookiesState: CookieDict = {};
 
 	MGroups: AllMGroup[] = [];
-	MGroupsRecord: Record<string, AllMGroup> = {};
+	MGroupsRecord: Record<string, { main: AllMGroup; sub: AllMGroup[] }> = {};
 	MGroupsMain = [];
 	MGroupsSub = [];
 	hasMGroups = false;
@@ -613,19 +613,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.hasMGroups = true;
 			this.MGroups = JSON.parse(decompress(mgroups));
 
-			const grps: any = {};
-
 			this.MGroupsRecord = this.MGroups.reduce((prev, curr) => {
-				grps[curr.mg] = curr;
-				const keyFromMainGroupAndSubGroup = `${curr.mg}___${curr.gr}`;
-				prev[keyFromMainGroupAndSubGroup] = curr;
+				prev[curr.mg] ||= { main: curr, sub: [] };
+				prev[curr.mg].sub.push(curr);
 
 				return prev;
 			}, this.MGroupsRecord);
 
 			console.log(this.MGroupsRecord);
 
-			this.MGroupsMain = Object.values(grps);
+			this.MGroupsMain = Object.values(this.MGroupsRecord).map(record => record.main);
 		}
 
 		this.Mode = this.online;
@@ -657,6 +654,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			if (this._ss.CustomerInformation.FilterMehironimOnBackFromTeuda !== '1') {
 				this.handlePopulateAndFilterMehironim();
+			}
+
+			if (this.HasMahlakotMain !== 1) {
+				this.filterOnlyRelevantGroups();
 			}
 
 			this.isLoadingPopupOpen = false;
@@ -877,9 +878,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								}
 
 								if (this.HasMahlakotMain !== 1) {
-									const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
-
-									this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId));
+									this.filterOnlyRelevantGroups();
 								}
 							} else {
 								//--בדיקה לפתיחת מחיר לפי תעודה
@@ -1014,9 +1013,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									this.AllProducts = this.AllProductsSearch;
 
 									if (this.HasMahlakotMain !== 1) {
-										const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
-
-										this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId));
+										this.filterOnlyRelevantGroups();
 									}
 								}
 							} else {
@@ -1029,9 +1026,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								this.AllProducts = this.AllProductsSearch;
 
 								if (this.HasMahlakotMain !== 1) {
-									const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
-
-									this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId));
+									this.filterOnlyRelevantGroups();
 								}
 							}
 
@@ -1227,9 +1222,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									}
 
 									if (this.HasMahlakotMain !== 1) {
-										const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
-
-										this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId));
+										this.filterOnlyRelevantGroups();
 									}
 								} else {
 									//--בדיקה לפתיחת מחיר לפי תעודה
@@ -1309,9 +1302,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 										this.AllProducts = this.AllProductsSearch;
 
 										if (this.HasMahlakotMain !== 1) {
-											const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
-
-											this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId));
+											this.filterOnlyRelevantGroups();
 										}
 									}
 								} else {
@@ -1324,9 +1315,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									this.AllProducts = this.AllProductsSearch;
 
 									if (this.HasMahlakotMain !== 1) {
-										const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
-
-										this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId));
+										this.filterOnlyRelevantGroups();
 									}
 								}
 
@@ -1401,9 +1390,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 						this.AllProducts = this.AllProductsSearch;
 
-						const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
-
-						this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId));
+						this.filterOnlyRelevantGroups();
 
 						this.isLoadingPopupOpen = false;
 
@@ -1531,9 +1518,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							}
 
 							if (this.HasMahlakotMain !== 1) {
-								const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
-
-								this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId));
+								this.filterOnlyRelevantGroups();
 							}
 						} else {
 							//--בדיקה לפתיחת מחיר לפי תעודה
@@ -1610,9 +1595,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								this.AllProducts = this.AllProductsSearch;
 
 								if (this.HasMahlakotMain !== 1) {
-									const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
-
-									this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId));
+									this.filterOnlyRelevantGroups();
 								}
 							}
 						} else {
@@ -1624,9 +1607,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							}
 
 							if (this.HasMahlakotMain !== 1) {
-								const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
-
-								this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId));
+								this.filterOnlyRelevantGroups();
 							}
 						}
 
@@ -1806,9 +1787,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 
 				if (this.HasMahlakotMain !== 1) {
-					const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
-
-					this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId));
+					this.filterOnlyRelevantGroups();
 				}
 			} else {
 				//--בדיקה לפתיחת מחיר לפי תעודה
@@ -1885,9 +1864,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this.AllProducts = this.AllProductsSearch;
 
 					if (this.HasMahlakotMain !== 1) {
-						const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
-
-						this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId));
+						this.filterOnlyRelevantGroups();
 					}
 				}
 			} else {
@@ -1899,9 +1876,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 
 				if (this.HasMahlakotMain !== 1) {
-					const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
-
-					this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId));
+					this.filterOnlyRelevantGroups();
 				}
 			}
 
@@ -2903,18 +2878,29 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	selectedGroup = { GroupId: '', GroupName: '' };
+	selectedMainGroup = { GroupId: '', GroupName: '' };
 
-	ShowChosenMahlaka(GroupId, GroupName) {
+	ShowChosenMahlaka(GroupId, GroupName, mGroup = false) {
+		if (mGroup) {
+			this.handleShowChosenMahlakaMGroup({ GroupId, GroupName });
+			return;
+		}
+
+		this.virtualScroll.scrollToIndex(0);
 		if (GroupId === 'ALL_DEPARTMENTS') {
+			if (this.hasMGroups && this.showDepartmentsList) {
+				this.AllProducts = this.AllProductsSearch.filter(prd => prd.MGroup === this.selectedMainGroup.GroupId);
+				this.showHideDepartmentsPopup(false);
+				return;
+			}
 			this.KolHamozarim();
 			return;
 		}
 		this.selectedGroup = { GroupId, GroupName };
-		this.virtualScroll.scrollToIndex(0);
 		const sectionSearchValue = this.form.controls.SectionSearch.value;
 
 		const grp = this.GroupsSearch.find(gs => gs.GroupId === GroupId);
-		this.departmentsWrapperScrollY = this.getDepartmentsWrapperScroller()?.nativeElement?.scrollTop || 0;
+		this.departmentsWrapperScrollY = this.getDepartmentsWrapperScrollerCurrentlyInDOM()?.nativeElement?.scrollTop || 0;
 
 		if (grp) {
 			grp.visitedThisSession = true;
@@ -2984,6 +2970,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.SearchErrorPop = true;
 			}
 		}, 500);
+	}
+
+	handleShowChosenMahlakaMGroup(input: { GroupId: string; GroupName: string }) {
+		if (!this.showDepartmentsList) {
+			this.Groups = this.MGroupsRecord[input.GroupId].sub;
+			this.selectedMainGroup = input;
+			this.showDepartmentsList = !this.showDepartmentsList;
+		} else {
+			this.handleShowChosenMahlakaMGroupSubGroup(input);
+			this.showHideDepartmentsPopup(false);
+		}
+	}
+
+	handleShowChosenMahlakaMGroupSubGroup(input: { GroupId: string; GroupName: string }) {
+		this.AllProducts = this.AllProductsSearch.filter(product => product.IGC === input.GroupId && product.MGroup === this.selectedMainGroup.GroupId);
 	}
 
 	handleFilterButton(mode: 'popularOrAll' | 'basket') {
@@ -5767,7 +5768,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (value && this.departmentsWrapperScrollY) {
 			setTimeout(() => {
-				const wrapper = this.getDepartmentsWrapperScroller();
+				const wrapper = this.getDepartmentsWrapperScrollerCurrentlyInDOM();
 
 				if (!wrapper) return;
 				const { nativeElement } = wrapper;
@@ -5795,6 +5796,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	ResetGroups() {
+		if (this.hasMGroups) {
+			if (this.showDepartmentsList) {
+				this.showDepartmentsList = !this.showDepartmentsList;
+				this.selectedMainGroup = { GroupId: '', GroupName: '' };
+				this.Groups = Object.values(this.MGroupsRecord).map(group => group.main);
+				return;
+			}
+		}
+
 		if (this.HasMainGroup === '1') {
 			this.HasMahlakotMain = 1;
 			this.Groups = this._ss.SaveMainGroups;
@@ -7000,9 +7010,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.AllProducts = this.AllProductsSearch;
 
 				if (this.HasMahlakotMain !== 1) {
-					const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
-
-					this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId));
+					this.filterOnlyRelevantGroups();
 				}
 
 				this.isLoadingPopupOpen = false;
@@ -7050,9 +7058,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this.AllProducts = this.AllProductsSearch;
 
 					if (this.HasMahlakotMain !== 1) {
-						const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
-
-						this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId));
+						this.filterOnlyRelevantGroups();
 					}
 
 					this.isLoadingPopupOpen = false;
@@ -7308,7 +7314,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.GeneralFunction();
 	}
 
-	getDepartmentsWrapperScroller() {
+	getDepartmentsWrapperScrollerCurrentlyInDOM() {
 		return [this.departmentsWrapperScroller1, this.departmentsWrapperScroller2, this.departmentsWrapperScroller3, this.departmentsWrapperScroller4].find(w => w);
 	}
 
@@ -7335,5 +7341,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				grp.inOrder = grp.visitedThisSession = true;
 			}
 		}
+	}
+
+	filterOnlyRelevantGroups() {
+		const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
+
+		this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId));
 	}
 }
