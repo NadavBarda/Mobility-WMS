@@ -2878,7 +2878,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	selectedGroup = { GroupId: '', GroupName: '' };
-	selectedMainGroup = {GroupId:'', GroupName: ''}
+	selectedMainGroup = { GroupId: '', GroupName: '' };
 
 	ShowChosenMahlaka(GroupId, GroupName, mGroup = false) {
 		if (mGroup) {
@@ -2888,8 +2888,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.virtualScroll.scrollToIndex(0);
 		if (GroupId === 'ALL_DEPARTMENTS') {
-			if (this.hasMGroups && this.showDepartmentsList){
-
+			if (this.hasMGroups && this.showDepartmentsList) {
+				this.AllProducts = this.AllProductsSearch.filter(prd => prd.MGroup === this.selectedMainGroup.GroupId);
+				this.showHideDepartmentsPopup(false);
+				return;
 			}
 			this.KolHamozarim();
 			return;
@@ -2972,19 +2974,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	handleShowChosenMahlakaMGroup(input: { GroupId: string; GroupName: string }) {
 		if (!this.showDepartmentsList) {
-			this.Groups = this.MGroupsRecord[input.GroupId].sub
-			this.selectedMainGroup = input
+			this.Groups = this.MGroupsRecord[input.GroupId].sub;
+			this.selectedMainGroup = input;
+			this.showDepartmentsList = !this.showDepartmentsList;
 		} else {
-			this.Groups = Object.values(this.MGroupsRecord).map(group => group.main);
+			this.handleShowChosenMahlakaMGroupSubGroup(input);
+			this.showHideDepartmentsPopup(false);
 		}
-
-		this.showDepartmentsList = !this.showDepartmentsList
 	}
 
-	handleShowChosenMahlakaMGroupSubGroup(input: { GroupId: string; GroupName: string }){
-
-		
-
+	handleShowChosenMahlakaMGroupSubGroup(input: { GroupId: string; GroupName: string }) {
+		this.AllProducts = this.AllProductsSearch.filter(product => product.IGC === input.GroupId && product.MGroup === this.selectedMainGroup.GroupId);
 	}
 
 	handleFilterButton(mode: 'popularOrAll' | 'basket') {
@@ -5796,14 +5796,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	ResetGroups() {
-
-		if (this.hasMGroups){
-			if (this.showDepartmentsList){
-				this.showDepartmentsList = !this.showDepartmentsList
-				return
+		if (this.hasMGroups) {
+			if (this.showDepartmentsList) {
+				this.showDepartmentsList = !this.showDepartmentsList;
+				this.selectedMainGroup = { GroupId: '', GroupName: '' };
+				this.Groups = Object.values(this.MGroupsRecord).map(group => group.main);
+				return;
 			}
 		}
-
 
 		if (this.HasMainGroup === '1') {
 			this.HasMahlakotMain = 1;

@@ -22,7 +22,7 @@
 		<div class="product-detail__item-more-block-title">רווחיות שורה</div>
 		<div class="product-detail__item-more-block-text">{{ ((data.ap.NetPrice - data.ap.CPP) / data.ap.CPP) * 100 | number : '1.0-2' : 'en-US' }}</div>
 	</div>
-	<div class="product-detail__item-more-block-row row">
+	<div class="product-detail__item-more-block-row row" *ngIf="data.ap.NumOfTimes">
 		<div class="product-detail__item-more-block-title">תאריך אחרון שנקנה</div>
 		<div class="product-detail__item-more-block-text">{{ data.ap.DocCreateDateDisplay }}</div>
 	</div>

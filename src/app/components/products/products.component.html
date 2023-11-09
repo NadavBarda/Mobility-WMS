@@ -719,7 +719,7 @@
 										</div>
 										<div
 											class="order-product__item-present-block order-product__item-present-block_big"
-											*ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263' || _ss.CustomerInformation.CustChangeCss3 === '1'"
+											*ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263' || _ss.CustomerInformation.CustChangeCss3 === '1') && ap.NumOfTimes "
 										>
 											<div class="order-product__item-present-block-input order-product__item-present-block-input_big" style="color: var(--main-color); font-size: 16px; font-weight: 550px">
 												תאריך אחרון שנקנה: {{ ap.DocCreateDateDisplay }}
@@ -801,7 +801,7 @@
 													</div>
 												</div>
 
-												<div class="product-detail__item-more-block-row row">
+												<div class="product-detail__item-more-block-row row" *ngIf="ap.NumOfTimes">
 													<div class="product-detail__item-more-block-title">תאריך אחרון שנקנה</div>
 													<div class="product-detail__item-more-block-text">{{ ap.DocCreateDateDisplay }}</div>
 												</div>
@@ -1237,7 +1237,7 @@
 										</div>
 										<div
 											class="order-product__item-present-block order-product__item-present-block_big"
-											*ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263' || _ss.CustomerInformation.CustChangeCss3 === '1'"
+											*ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263' || _ss.CustomerInformation.CustChangeCss3 === '1') && ap.NumOfTimes"
 										>
 											<div class="order-product__item-present-block-input order-product__item-present-block-input_big" style="color: var(--main-color); font-size: 16px; font-weight: 550px">
 												תאריך אחרון שנקנה: {{ ap.DocCreateDateDisplay }}
@@ -1313,7 +1313,7 @@
 														{{ ((ap.NetPrice - ap.CPP) / (ShowProfit === '1' ? ap.NetPrice : ap.CPP)) * 100 | number : '1.0-2' : 'en-US' }}
 													</div>
 												</div>
-												<div class="product-detail__item-more-block-row row">
+												<div class="product-detail__item-more-block-row row" *ngIf="ap.NumOfTimes">
 													<div class="product-detail__item-more-block-title" style="font-size: 20px">תאריך אחרון שנקנה</div>
 													<div class="product-detail__item-more-block-text" style="font-size: 20px">
 														{{ ap.DocCreateDateDisplay }}
@@ -1777,7 +1777,7 @@
 										<div class="order-product__item-info-title" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[0] + ': ' }}</div>
 										<div class="order-product__item-info-number" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[1] }}</div>
 									</div>
-									<div class="order-product__item-info-wrapper" *ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263'">
+									<div class="order-product__item-info-wrapper" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
 										<div class="order-product__item-info-title">ת אחרון:</div>
 										<div class="order-product__item-info-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
@@ -2124,7 +2124,7 @@
 										<div class="order-product__item-info-title" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[0] + ': ' }}</div>
 										<div class="order-product__item-info-number" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[1] }}</div>
 									</div>
-									<div class="order-product__item-info-wrapper" *ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263'">
+									<div class="order-product__item-info-wrapper" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
 										<div class="order-product__item-info-title">ת אחרון:</div>
 										<div class="order-product__item-info-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
@@ -2465,7 +2465,7 @@
 										product.IsMainProduct !== 1
 									"
 								>
-									<div class="order-product__item-count" *ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263'">
+									<div class="order-product__item-count" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
 										<div class="order-product__item-count-text">ת אחרון:</div>
 										<div class="order-product__item-count-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
@@ -2927,7 +2927,7 @@
 										<div class="order-product__item-info-title" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[0] + ': ' }}</div>
 										<div class="order-product__item-info-number" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[1] }}</div>
 									</div>
-									<div class="order-product__item-count" *ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263'">
+									<div class="order-product__item-count" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
 										<div class="order-product__item-count-text">ת אחרון:</div>
 										<div class="order-product__item-count-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
@@ -3237,7 +3237,7 @@
 										<div class="order-product__item-count-text" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[0] + ': ' }}</div>
 										<div class="order-product__item-count-number" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[1] }}</div>
 									</div>
-									<div class="order-product__item-count" *ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263'">
+									<div class="order-product__item-count" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
 										<div class="order-product__item-count-text">ת אחרון:</div>
 										<div class="order-product__item-count-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
@@ -3476,7 +3476,7 @@
 											{{ showLastDatePriceAndQuantityInsteadOfBarcodes ? '' : SeeBarcode === '2' ? product.RE.split(':')[1] : product.ItemBarcode }}
 										</div>
 									</div>
-									<div class="order-product__item-count" *ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263'">
+									<div class="order-product__item-count" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
 										<div class="order-product__item-count-text">ת אחרון:</div>
 										<div class="order-product__item-count-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
@@ -3693,7 +3693,7 @@
 										</div>
 									</div>
 
-									<div class="order-product__item-info-wrapper" *ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263'">
+									<div class="order-product__item-info-wrapper" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
 										<div class="order-product__item-info-title" style="font-size: 16px; font-weight: 550">ת אחרון:</div>
 										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550">
 											{{ product.DocCreateDateDisplay }}
@@ -4081,7 +4081,7 @@
 											{{ showLastDatePriceAndQuantityInsteadOfBarcodes ? '' : SeeBarcode === '2' ? product.RE.split(':')[1] : product.ItemBarcode }}
 										</div>
 									</div>
-									<div class="order-product__item-info-wrapper" *ngIf="_ss.CustNum === '10391' || _ss.CustNum === '10263'">
+									<div class="order-product__item-info-wrapper" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
 										<div class="order-product__item-info-title" style="font-size: 16px; font-weight: 550">ת אחרון:</div>
 										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550">
 											{{ product.DocCreateDateDisplay }}
@@ -4975,7 +4975,7 @@
 				</div>
 			</ng-container>
 			<ng-container *ngIf="showDepartmentsList">
-				<div class="order-popup__row order-popup__row_list" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName, true)" (click)="showHideDepartmentsPopup(false)">
+				<div class="order-popup__row order-popup__row_list" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.gr, gn.gn, true)" (click)="showHideDepartmentsPopup(false)">
 					<div class="order-popup__content-title">{{ gn.gn }}</div>
 					<div class="order-popup__content-number">{{ gn.gr }}</div>
 				</div>
