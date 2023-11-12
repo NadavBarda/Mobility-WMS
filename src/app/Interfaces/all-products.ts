@@ -24,7 +24,7 @@ export interface Product2 extends Product {
 	TeudaPackQuantity?: number;
 	TeudaQuantity?: number;
 	Weight?: number;
-	Type?:number;
+	Type?: number;
 	weightMode?: 'weight' | 'singles';
 }
 
@@ -73,7 +73,7 @@ export interface AllOrder {
 	basePriceInputted?: number;
 	weightMode?: 'weight' | 'singles';
 	Weight?: number;
-	Type?:number;
+	Type?: number;
 }
 export interface AllOrderOverwrites extends Partial<AllOrder> {}
 
