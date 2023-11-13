@@ -105,9 +105,59 @@ type LikutFromLikutMain = { teudot: Record<string, LikutMainSQL>; address: strin
 
 export type LikutDisplayMain = LikutDisplayBase & LikutFromLikutMain;
 
-export const LIKUT_ROUTES = ['clients', 'tasks', 'finish', 'manage', 'manage-part', 'manage-assignment', 'manage-not-fulfilled', 'manage-no-status', 'assign-users-tasks'] as const;
+export const LIKUT_ROUTES = ['clients', 'tasks', 'finish', 'manage', 'manage-part', 'manage-assignment', 'manage-not-fulfilled', 'manage-no-status', 'assign-users-tasks', 'clients/mekabel'] as const;
 
 export type LikutNavigation = {
 	mode: LikutPath;
 	route: typeof LIKUT_ROUTES[number];
+};
+
+export type LikutKabalaSQL = {
+	TeudaNum: string | null;
+	TeudaType: number | null;
+	Client_Id: string | null;
+	TeudaDate: Date | null;
+	TeudaKabalaDate: Date | null;
+	TeudaAgent: string | null;
+	Client_Name: string | null;
+	TeudaErpNum: string | null;
+	TeudaCompany: number | null;
+	MekabelId: string | null;
+	MekabelName: string | null;
+	Extra1: string | null;
+	Extra2: string | null;
+	TotalLines: number | null;
+	Remark: string | null;
+	ProductId: string | null;
+	Barcode: string | null;
+	TeudaLineNum: number | null;
+	ProductName: string | null;
+	TeudaQty: number | null;
+	TeudaQtyKabala: number | null;
+	TeudaPackQty: number | null;
+	TeudaPackQtyKabala: number | null;
+	Price: number | null;
+	Discount: number | null;
+	ItemPicName: string | null;
+	TeudaStatus: string | null;
+	ItemPack: number | null;
+	DATAString: string | null;
+	PrintStatus: number | null;
+	TeudaErpErr: string | null;
+	Eitur: string | null;
+	Extra3: string | null;
+	Extra4: string | null;
+	Extra5: string | null;
+	Warehouse: string | null;
+	Warehouse2: string | null;
+	Currency: string | null;
+	Rate: number | null;
+	ItemStatus: string | null;
+	Stock: number | null;
+	StringNum: string | null;
+	PriceOut: number | null;
+	DiscountOut: number | null;
+	SignatureString: string | null;
+	ImageFileName: string | null;
+	ItemRemark: string | null;
 };

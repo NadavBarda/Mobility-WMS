@@ -176,10 +176,18 @@
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReportLikut }}</div>
 							</div>
 						</ng-container>
-						<div class="menu__item no-margin" *ngIf="!_likut.isLikutManager" (click)="handleTruckOrLikutNavigation({ mode: 'likut', route: 'clients' })">
-							<img src="/assets/images/customers.svg" alt="mobility" />
-							<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction }}</div>
-						</div>
+						<ng-container *ngIf="!_likut.isLikutManager">
+							<div class="menu__item no-margin" *ngIf="!_likut.isMekabel; else likutMekabelBlock" (click)="handleTruckOrLikutNavigation({ mode: 'likut', route: 'clients' })">
+								<img src="/assets/images/customers.svg" alt="mobility" />
+								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction }}</div>
+							</div>
+							<ng-template #likutMekabelBlock>
+								<div class="menu__item no-margin" (click)="handleTruckOrLikutNavigation({ mode: 'likut', route: 'clients/mekabel' })">
+									<img src="/assets/images/customers.svg" alt="mobility" />
+									<div class="menu__item-text menu__item-text-higher-line-height">קבלת סחורה</div>
+								</div>
+							</ng-template>
+						</ng-container>
 					</div>
 					<div
 						class="menu justify-align-center gap"

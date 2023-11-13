@@ -201,7 +201,13 @@ const routes: Routes = [
 		path: 'likut',
 		title: `${HOST} - Likut`,
 		children: [
-			{ path: 'clients', component: LikutClientsComponent },
+			{
+				path: 'clients',
+				children: [
+					{ path: '', component: LikutClientsComponent },
+					{ path: 'mekabel', component: LikutClientsComponent },
+				],
+			},
 			{
 				path: 'tasks',
 				component: LikutTaskComponent,

@@ -9,7 +9,7 @@ import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { LoadingService } from 'src/app/services/loading.service';
-import { LikutMainSQL, LikutDisplayMain, LikutSubSQL, LikutPath, LikutStatus } from 'src/app/Interfaces/likut';
+import { LikutMainSQL, LikutDisplayMain, LikutSubSQL, LikutPath, LikutStatus, LikutKabalaSQL } from 'src/app/Interfaces/likut';
 import { LikutService } from 'src/app/services/likut.service';
 import { environment } from 'src/environments/environment';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
@@ -86,6 +86,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	allTruckDistributionTeudot: TruckDistributionMainSQL[] = [];
 	allTruckDistributionTeudotObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<DocNum, TruckDistributionMainSQL>>> = new BehaviorSubject({});
 	allTruckDistributionTeudotDisplay$: BehaviorSubject<TruckDistributionTaskDisplayExtended[]> = new BehaviorSubject([]);
+
+	allTeudotLikutMekabel: LikutKabalaSQL[] = [];
+	allTeudotLikutMekabelObject$: BehaviorSubject<Record<clientId, Record<TeudaNum, LikutKabalaSQL>>> = new BehaviorSubject({});
+	allTeudotLikutMekabelTeudotDisplay$: BehaviorSubject<LikutDisplayMain[]> = new BehaviorSubject([]);
 
 	dateString = Intl.DateTimeFormat('he-il', { year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' }).format(+new Date());
 
@@ -522,19 +526,20 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this.updateLikut();
 	}
 
-	async updateLikut(options: { buildAllClients?: boolean; onlyAssigned?: boolean } = {}) {
+	async updateLikut(options: { buildAllClients?: boolean } = {}) {
 		this._ss.closeMenu();
 
 		let buildAllClients = options.buildAllClients || false;
-		let onlyAssigned: boolean = options.onlyAssigned || true;
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
 			let role: Parameters<typeof this._ss.getAllTeudotForLikutNewRoute>[0]['role'] = 'melaket';
+			let onlyAssigned: boolean = true;
 
 			if (this._likut.isCheckerAgent) {
 				role = 'checker';
 				onlyAssigned = false;
 			}
+
 			this._ss
 				.getAllTeudotForLikutNewRoute({ role, assigned: onlyAssigned })
 				.pipe(takeUntil(this.destroy$))
@@ -543,6 +548,39 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 						if (typeof res === 'string') return resolve();
 
 						this.allTeudotNewRoute = res.recordset;
+
+						resolve();
+					},
+					error: () => {
+						alert(this._text.store.taskConnectionError);
+						this._router.navigate(['home'], { replaceUrl: true });
+					},
+				});
+		});
+
+		this.buildAllLikutTeudotObject(buildAllClients);
+
+		this.refreshSubject('teudotNewRouteDisplay');
+
+		this.refreshSubject('totalLikutNewRoute');
+	}
+	async updateLikutMekabel(options: { buildAllClients?: boolean } = {}) {
+		this._ss.closeMenu();
+
+		let buildAllClients = options.buildAllClients || false;
+		await new Promise<void>((resolve, reject) => {
+			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
+			let role: Parameters<typeof this._ss.getAllTeudotForLikutMekabel>[0]['role'] = 'mekabel';
+			let onlyAssigned: boolean = true;
+
+			this._ss
+				.getAllTeudotForLikutMekabel({ role, assigned: onlyAssigned })
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') return resolve();
+
+						this.allTeudotLikutMekabel = res.recordset;
 
 						resolve();
 					},

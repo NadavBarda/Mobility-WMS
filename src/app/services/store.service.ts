@@ -38,7 +38,7 @@ import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate, DebtSummedPerAgentAndClient } from '../Interfaces/reports';
-import { LikutFinishBodyNewRoutes, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from '../Interfaces/likut';
+import { LikutFinishBodyNewRoutes, LikutKabalaSQL, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from '../Interfaces/likut';
 import {
 	AdminAgentsSalesSecond,
 	AdminAgentsSalesThird,
@@ -1316,6 +1316,20 @@ export class StoreService {
 		}
 
 		return this.get<LikutMainSQL>(endpoint);
+	}
+
+	getAllTeudotForLikutMekabel(args: { role: 'mekabel'; assigned: boolean }) {
+		let endpoint = 'mobil/likut';
+
+		if (args.role === 'mekabel') {
+			endpoint += '/get-all-for-mekabel';
+		}
+
+		if (args.assigned) {
+			endpoint += '-only-assigned/' + this.AgentIdConnected;
+		}
+
+		return this.get<LikutKabalaSQL>(endpoint);
 	}
 
 	getLikutByTeudaNumMain(TeudaNum: string[] | string, mode: 'get' | 'mark' | 'freeup') {

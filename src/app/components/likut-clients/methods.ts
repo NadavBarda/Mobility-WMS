@@ -1,4 +1,4 @@
-import { LikutMainSQL, LikutPath } from 'src/app/Interfaces/likut';
+import { LikutKabalaSQL, LikutMainSQL, LikutPath } from 'src/app/Interfaces/likut';
 import { TruckDistributionMainSQL, TruckDistributionPath } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingMainSQL, TruckLoadingPath } from 'src/app/Interfaces/truck-loading';
 import { translateDateForWebISO } from 'src/app/Utility/functions';
@@ -6,9 +6,13 @@ import { translateDateForWebISO } from 'src/app/Utility/functions';
 export const TEUDA_GROUP_A = [1, 4];
 export const TEUDA_GROUP_B = [3, 5];
 
-export function generateTaskIdentifier(
-	input: { mode: TruckDistributionPath; task: TruckDistributionMainSQL } | { mode: TruckLoadingPath; task: TruckLoadingMainSQL } | { mode: LikutPath; task: LikutMainSQL },
-): string {
+type TruckDistributionInput =
+	| { mode: TruckDistributionPath; task: TruckDistributionMainSQL }
+	| { mode: TruckLoadingPath; task: TruckLoadingMainSQL }
+	| { mode: LikutPath; task: LikutMainSQL }
+	| { mode: 'likut-mekabel'; task: LikutKabalaSQL };
+
+export function generateTaskIdentifier(input: TruckDistributionInput): string {
 	if (input.mode === 'truck-distribution') {
 		const { task } = input;
 		return `${task.ClientID},${task.PODStatus}${task.Address || ''}${task.City || ''}${translateDateForWebISO(task.PODDate).toISOString() || ''}${task.AssignTo}`;
@@ -21,16 +25,18 @@ export function generateTaskIdentifier(
 		const { task } = input;
 		return `${task.Client_Id},${task.LikutStatus}${task.Address || ''}${task.City || ''}`;
 	}
+	if (input.mode === 'likut-mekabel') {
+		const { task } = input;
+		return `${task.TeudaNum}`;
+	}
 	return '';
 }
 
-export function getTaskIdentifier(
-	options: { mode: TruckDistributionPath; task: TruckDistributionMainSQL } | { mode: TruckLoadingPath; task: TruckLoadingMainSQL } | { mode: LikutPath; task: LikutMainSQL },
-): string {
+export function getTaskIdentifier(options: TruckDistributionInput): string {
 	const { mode, task } = options;
 	let identifier = '';
 	let usingTeudaTypeSeparator = '';
-	if (task.TeudaType && mode !== 'likut') {
+	if (task.TeudaType && mode !== 'likut' && mode !== 'likut-mekabel') {
 		if (TEUDA_GROUP_B.includes(task.TeudaType)) {
 			usingTeudaTypeSeparator = 'groupB';
 		}
@@ -44,6 +50,9 @@ export function getTaskIdentifier(
 			identifier = `${generateTaskIdentifier({ mode, task })}${usingTeudaTypeSeparator}`;
 			break;
 		case 'likut':
+			identifier = `${generateTaskIdentifier({ mode, task })}${usingTeudaTypeSeparator}`;
+			break;
+		case 'likut-mekabel':
 			identifier = `${generateTaskIdentifier({ mode, task })}${usingTeudaTypeSeparator}`;
 			break;
 

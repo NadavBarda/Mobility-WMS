@@ -7,7 +7,7 @@ import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { Time } from './util.service';
 
-export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'checker', 'checkerm', 'likutmanager'] as const;
+export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
 
 export const userAdminToValue = {
 	isMelaketAgent: 'melaket',
@@ -15,6 +15,7 @@ export const userAdminToValue = {
 	isCheckerAgent: 'checker',
 	isCheckerAndCanEdit: 'checkerm',
 	isLikutManager: 'likutmanager',
+	isMekabel: 'mekabel',
 } as const;
 
 @Injectable({
@@ -27,6 +28,26 @@ export class LikutService {
 	likutOpenedNewRoutesState: { sub: LikutSubSQL[]; task: LikutDisplayMain } = {
 		sub: [],
 		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },
+	};
+	likutMekabelOpenedState = {
+		main: {
+			clientid: '',
+			clientName: '',
+			status: '0',
+			rows: [],
+			totalRow: 0,
+			supplier: {
+				name: '',
+				id: '',
+			},
+			warehouse: {
+				name: '',
+				id: '',
+			},
+			doctype: { num: null, name: '' },
+			refrenceNumber: '',
+		},
+		extras: { signature: '', image: '', name: '', remark: '' },
 	};
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
@@ -102,6 +123,10 @@ export class LikutService {
 
 	get isLikutManager() {
 		return this.likutAdminState(userAdminToValue.isLikutManager);
+	}
+
+	get isMekabel() {
+		return this.likutAdminState(userAdminToValue.isMekabel);
 	}
 
 	private updateAdminType() {
@@ -234,6 +259,27 @@ export class LikutService {
 		this.likutOpenedNewRoutesState = {
 			sub: [],
 			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },
+		};
+
+		this.likutMekabelOpenedState = {
+			main: {
+				clientid: '',
+				clientName: '',
+				status: '0',
+				rows: [],
+				totalRow: 0,
+				supplier: {
+					name: '',
+					id: '',
+				},
+				warehouse: {
+					name: '',
+					id: '',
+				},
+				doctype: null,
+				refrenceNumber: '',
+			},
+			extras: { signature: '', image: '', name: '', remark: '' },
 		};
 	}
 

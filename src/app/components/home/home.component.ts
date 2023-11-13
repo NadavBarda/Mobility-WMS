@@ -453,6 +453,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	handleTruckOrLikutNavigation(options: LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation) {
 		const { mode, route } = options;
+		if (route.includes('/')) {
+			this.router.navigate([mode, ...route.split('/')]);
+			return;
+		}
 		this.router.navigate([mode, route]);
 	}
 
