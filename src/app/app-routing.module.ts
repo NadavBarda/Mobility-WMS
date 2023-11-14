@@ -210,7 +210,10 @@ const routes: Routes = [
 			},
 			{
 				path: 'tasks',
-				component: LikutTaskComponent,
+				children: [
+					{ path: '', component: LikutTaskComponent },
+					{ path: 'mekabel', component: LikutTaskComponent },
+				],
 				canDeactivate: [CantExitTruckOrLikutGuard],
 				canActivate: [EmptyOpenLikutGuard],
 			},

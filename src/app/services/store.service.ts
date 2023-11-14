@@ -1318,15 +1318,11 @@ export class StoreService {
 		return this.get<LikutMainSQL>(endpoint);
 	}
 
-	getAllTeudotForLikutMekabel(args: { role: 'mekabel'; assigned: boolean }) {
+	getAllTeudotForLikutMekabel(args: { role: 'mekabel'; }) {
 		let endpoint = 'mobil/likut';
 
 		if (args.role === 'mekabel') {
 			endpoint += '/get-all-for-mekabel';
-		}
-
-		if (args.assigned) {
-			endpoint += '-only-assigned/' + this.AgentIdConnected;
 		}
 
 		return this.get<LikutKabalaSQL>(endpoint);
@@ -1345,6 +1341,17 @@ export class StoreService {
 		}
 
 		return this.post<LikutMainSQL>(endpoint, body);
+	}
+
+	getLikutMekabelByTeudaNum(TeudaNum: string, mode: 'get') {
+		let endpoint = 'mobil/likut/';
+		const body: { TeudaNum: string[] | string } = { TeudaNum };
+
+		if (mode === 'get') {
+			endpoint += 'get-one-teuda-for-mekabel';
+		}
+
+		return this.post<LikutKabalaSQL>(endpoint, body);
 	}
 
 	finishAndSendLikutNewRoute(body: LikutFinishBodyNewRoutes[]) {

@@ -29,6 +29,7 @@ import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
 import { DomSanitizer } from '@angular/platform-browser';
+import { AppStyleService } from 'src/app/services/app-style.service';
 
 @Component({
 	selector: 'app-home',
@@ -52,6 +53,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		public _user: UserService,
 		private _IDB: IndexedDBService,
 		private _storage: StorageService,
+		private _style: AppStyleService,
 	) {
 		super();
 	}
@@ -169,18 +171,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			this._text.store.homeScreenAction = 'התחל בדיקה';
 		}
 
-		const root: HTMLElement = document.querySelector(':root');
-		const { MainColor } = this._ss.CustomerInformation;
-		root.style.setProperty('--main-color', MainColor || '#f65944');
-		root.style.setProperty('--main-color-alpha', `${MainColor || '#f65944'}70`);
-
-		if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1' && this._b2b.isB2BAgent$.value) {
-			if (root) {
-				root.style.setProperty('--main-color', '#4040fb');
-				root.style.setProperty('--main-color-alpha', '#4545ff70');
-				root.style.setProperty('--secondary-color', '#fff');
-			}
-		}
+		this._style.handleSetCSSVariablesBasedOnCustomerParameters();
 
 		if (localStorage.getItem('res') !== null) {
 			this.resa = localStorage.getItem('res');

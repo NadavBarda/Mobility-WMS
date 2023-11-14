@@ -112,6 +112,8 @@ export type LikutNavigation = {
 	route: typeof LIKUT_ROUTES[number];
 };
 
+export type LikutKabalaStatus = '0' | '1' | '2' | '5';
+
 export type LikutKabalaSQL = {
 	TeudaNum: string | null;
 	TeudaType: number | null;
@@ -139,7 +141,7 @@ export type LikutKabalaSQL = {
 	Price: number | null;
 	Discount: number | null;
 	ItemPicName: string | null;
-	TeudaStatus: string | null;
+	TeudaStatus: LikutKabalaStatus | null;
 	ItemPack: number | null;
 	DATAString: string | null;
 	PrintStatus: number | null;
@@ -161,3 +163,23 @@ export type LikutKabalaSQL = {
 	ImageFileName: string | null;
 	ItemRemark: string | null;
 };
+
+export type LikutMekabelDisplay = {
+	clientid: string;
+	clientName: string;
+	status: LikutKabalaStatus;
+	rows: LikutKabalaSQL[];
+	totalRow: number;
+	supplier: {
+		name: string;
+		id: string;
+	};
+	warehouse: {
+		name: string;
+		id: string;
+	};
+	doctype: { num: number; name: string };
+	refrenceNumber: string;
+};
+
+export type LikutMekabelTaskExtra = { signature: string; image: string; name: string; remark: string };

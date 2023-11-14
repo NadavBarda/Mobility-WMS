@@ -61,7 +61,7 @@
 							<div class="filter-sort__row-name" (click)="openSavedOrdersPopup()">שלח הכל</div>
 						</div>
 
-						<div class="filter-sort__row filter-sort__row_double">
+						<div class="filter-sort__row filter-sort__row_double" *ngIf="!_likut.isMekabel">
 							<div class="filter-sort__row-block">
 								<span class="filter-sort__row-name">
 									{{ _text.store.mainTasks }}
@@ -69,37 +69,67 @@
 								>
 							</div>
 						</div>
+						<ng-template></ng-template>
 					</div>
 				</div>
 
 				<div class="shop__cards row">
 					<cdk-virtual-scroll-viewport [itemSize]="itemSize" [minBufferPx]="itemSize * 5" [maxBufferPx]="itemSize * 5 * 2" class="example-viewport" [ngSwitch]="pageMode$ | async">
 						<ng-container *ngSwitchCase="'likut'">
-							<div
-								class="shop__card"
-								*cdkVirtualFor="let ac of allTeudotNewRouteTeudotDisplay$ | async; index as i"
-								[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC, 'unmatched-quantities': !ac.quantitiesMatch && _likut.isCheckerAgent }"
-								[ngStyle]="{ '--color': ac.CC }"
-								(click)="handleClicked(ac, 'likut')"
-							>
-								<div class="shop__card-block" [ngClass]="{ 'has-status': _likut.shouldSeeTextOver(ac.status) }">
-									<div class="shop__card-title">
-										<div class="shop__card-title-text">{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}</div>
-										<!-- <div class="shop__card-title-text">{{ (ac.address ? ac.address : '') + (ac.city ? ', ' + ac.city : '') }}</div> -->
-									</div>
-									<div class="shop__card-info">
-										<div class="shop__card-info-block">
-											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
-											<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
+							<ng-container *ngIf="_likut.isMekabel; else allLikutTeudotBlock">
+								<div
+									class="shop__card"
+									*cdkVirtualFor="let ac of allTeudotLikutMekabelTeudotDisplay$ | async; index as i"
+									[ngStyle]="{ '--color': ac.CC }"
+									(click)="handleClicked(ac, 'likut-mekabel')"
+								>
+									<div class="shop__card-block" [ngClass]="{ 'has-status': ac.status | taskTextVisibility : Admin }">
+										<div class="shop__card-title">
+											<div class="shop__card-title-text">{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}</div>
+											<!-- <div class="shop__card-title-text">{{ (ac.address ? ac.address : '') + (ac.city ? ', ' + ac.city : '') }}</div> -->
 										</div>
-										<div class="shop__card-info-block">
-											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
-											<div class="shop__card-info-text">{{ ac.totalRow }}</div>
+										<div class="shop__card-info">
+											<!-- <div class="shop__card-info-block">
+												<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
+												<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
+											</div> -->
+											<div class="shop__card-info-block">
+												<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
+												<div class="shop__card-info-text">{{ ac.totalRow }}</div>
+											</div>
 										</div>
 									</div>
+									<span class="text-over" *ngIf="ac.status | taskTextVisibility : Admin">{{ ac.status | taskText : 'likut' }}</span>
 								</div>
-								<span class="text-over" *ngIf="_likut.shouldSeeTextOver(ac.status)">{{ ac.status | taskText : 'likut' }}</span>
-							</div>
+							</ng-container>
+
+							<ng-template #allLikutTeudotBlock>
+								<div
+									class="shop__card"
+									*cdkVirtualFor="let ac of allTeudotNewRouteTeudotDisplay$ | async; index as i"
+									[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC, 'unmatched-quantities': !ac.quantitiesMatch && _likut.isCheckerAgent }"
+									[ngStyle]="{ '--color': ac.CC }"
+									(click)="handleClicked(ac, 'likut')"
+								>
+									<div class="shop__card-block" [ngClass]="{ 'has-status': ac.status | taskTextVisibility : Admin }">
+										<div class="shop__card-title">
+											<div class="shop__card-title-text">{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}</div>
+											<!-- <div class="shop__card-title-text">{{ (ac.address ? ac.address : '') + (ac.city ? ', ' + ac.city : '') }}</div> -->
+										</div>
+										<div class="shop__card-info">
+											<div class="shop__card-info-block">
+												<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
+												<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
+											</div>
+											<div class="shop__card-info-block">
+												<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
+												<div class="shop__card-info-text">{{ ac.totalRow }}</div>
+											</div>
+										</div>
+									</div>
+									<span class="text-over" *ngIf="ac.status | taskTextVisibility : Admin">{{ ac.status | taskText : 'likut' }}</span>
+								</div>
+							</ng-template>
 						</ng-container>
 
 						<ng-container #truckLoadingBlock *ngSwitchCase="'truck-loading'">
@@ -110,7 +140,7 @@
 								[ngStyle]="{ '--color': ac.CC }"
 								(click)="handleClicked(ac, 'truck-loading')"
 							>
-								<div class="shop__card-block" [ngClass]="{ 'has-status': ac.status === '1' }">
+								<div class="shop__card-block" [ngClass]="{ 'has-status': ac.status | taskTextVisibility : Admin }">
 									<div class="shop__card-title">
 										<div class="shop__card-title-text">{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}</div>
 										<div class="shop__card-title-text">{{ ac.address }}</div>
@@ -126,7 +156,7 @@
 										</div>
 									</div>
 								</div>
-								<span class="text-over" *ngIf="ac.status === '1'">{{ ac.status | taskText : 'truck-loading' }}</span>
+								<span class="text-over" *ngIf="ac.status | taskTextVisibility : Admin">{{ ac.status | taskText : 'truck-loading' }}</span>
 							</div>
 						</ng-container>
 
@@ -142,7 +172,7 @@
 									[ngStyle]="{ '--color': ac.CC }"
 									(click)="handleClicked(ac, 'truck-distribution')"
 								>
-									<div class="grid width100" [ngClass]="{ 'has-status': ac.status === '1' || savedOrders[ac.clientid + ac.status + ac.address + (ac.groupB || '')] }">
+									<div class="grid width100" [ngClass]="{ 'has-status': (ac.status | taskTextVisibility : Admin) || savedOrders[ac.clientid + ac.status + ac.address + (ac.groupB || '')] }">
 										<div class="bold text-overflow" style="text-align: center; min-height: 1.6em; max-height: 2em">
 											{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}
 										</div>
@@ -187,7 +217,7 @@
 											</div>
 										</div>
 									</div>
-									<span class="text-over" *ngIf="ac.status === '1' || savedOrders[ac.clientid + ac.status + ac.address + (ac.groupB || '')]">{{
+									<span class="text-over" *ngIf="(ac.status | taskTextVisibility : Admin) || savedOrders[ac.clientid + ac.status + ac.address + (ac.groupB || '')]">{{
 										ac.status | taskText : 'truck-distribution' : !!savedOrders[ac.clientid + ac.status + ac.address + (ac.groupB || '')]
 									}}</span>
 								</div>

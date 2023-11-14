@@ -1,7 +1,17 @@
 import { EventEmitter, Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import SignaturePad from 'signature_pad';
-import { LikutDisplayMain, LikutFinishBodyNewRoutes, LikutStatus, LikutSubSQL, LikutTaskDisplayWithAssignment, LikutUsers } from '../Interfaces/likut';
+import {
+	LikutDisplayMain,
+	LikutFinishBodyNewRoutes,
+	LikutKabalaStatus,
+	LikutMekabelDisplay,
+	LikutMekabelTaskExtra,
+	LikutStatus,
+	LikutSubSQL,
+	LikutTaskDisplayWithAssignment,
+	LikutUsers,
+} from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
@@ -18,6 +28,11 @@ export const userAdminToValue = {
 	isMekabel: 'mekabel',
 } as const;
 
+type LikutMekabelOpened = {
+	main: LikutMekabelDisplay;
+	extras: LikutMekabelTaskExtra;
+};
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -29,7 +44,7 @@ export class LikutService {
 		sub: [],
 		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },
 	};
-	likutMekabelOpenedState = {
+	likutMekabelOpenedState: LikutMekabelOpened = {
 		main: {
 			clientid: '',
 			clientName: '',
@@ -162,18 +177,6 @@ export class LikutService {
 		return val;
 	}
 
-	shouldSeeTextOver(value: LikutStatus): boolean {
-		switch (value) {
-			case '2':
-				return this.likutAdminTypes['melaket'];
-			case '3':
-				return this.likutAdminTypes['checker'];
-
-			default:
-				return false;
-		}
-	}
-
 	refreshAllAdminTypes() {
 		this.updateAdminType();
 	}
@@ -211,6 +214,7 @@ export class LikutService {
 	}
 
 	private replaceTextForLikut() {
+		this.handlePopulateMekabelText();
 		this._text.updateTextStore(this.uniqueText);
 	}
 
@@ -317,5 +321,21 @@ export class LikutService {
 				this.usersForAssignment$.next(res.recordset);
 			},
 		});
+	}
+
+	handlePopulateMekabelText() {
+		if (!this.isMekabel) return;
+
+		const textOverride: Partial<typeof this.uniqueText> = {
+			teudaName: 'תעודת קבלה למחסן',
+			quantityCollected: { '0': 'יחידות שהתקבלו', '0-2': 'אריזות שהתקבלו', '0-3': 'מחיר מעודכן', '1': 'כמות שהתקבלה', '2': 'כמות שהתקבלה' },
+			name: {
+				'1': 'שם מקבל',
+				'2': 'שם בודק',
+				'3': 'שם מטפל',
+			},
+		};
+
+		this.uniqueText = { ...this.uniqueText, ...textOverride };
 	}
 }

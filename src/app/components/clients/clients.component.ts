@@ -20,6 +20,7 @@ import { normalizeNumber } from 'src/app/Utility/functions';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { StorageService } from 'src/app/services/storage.service';
+import { AppStyleService } from 'src/app/services/app-style.service';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -52,6 +53,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		public _b2b: B2bService,
 		private _user: UserService,
 		private _storage: StorageService,
+		private _style: AppStyleService,
 	) {}
 
 	readonly form = this._fb.group({
@@ -507,30 +509,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			});
 		}
 
-		const root: HTMLElement = document.querySelector(':root');
-		const { MainColorCompany2, MainColor } = this._ss.CustomerInformation;
-		if (this._ss.CompanyNum > 1 && MainColorCompany2 && MainColorCompany2 !== '0') {
-			if (root) {
-				root.style.setProperty('--main-color', MainColorCompany2);
-				root.style.setProperty('--main-color-alpha', `${MainColorCompany2}70`);
-				root.style.setProperty('--secondary-color', 'black');
-			}
-		} else {
-			if (root) {
-				root.style.setProperty('--main-color', MainColor);
-				root.style.setProperty('--main-color-alpha', `${MainColor}70`);
-				root.style.setProperty('--secondary-color', 'white');
-			}
-		}
-
-		if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._b2b.isB2BAgent$.value) {
-			const root: HTMLElement = document.querySelector(':root');
-
-			if (root) {
-				root.style.setProperty('--main-color', '#4040fb');
-				root.style.setProperty('--main-color-alpha', `#4040fb70`);
-			}
-		}
+		this._style.handleSetCSSVariablesBasedOnCustomerParameters();
 
 		// TODO think of a way to utilize this much much faster algorithm. need to change localstorage allorder keys to use separators ({clientid}-{doc}-{company})
 		// const allOrdersInLocalStorage = Object.keys(localStorage).filter(key => key.includes('AllOrder'))

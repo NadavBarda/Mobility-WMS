@@ -5,7 +5,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, mergeMap, map, single } from 'rxjs';
-import { LikutMainSQL, LikutStatus, LikutSubSQL } from 'src/app/Interfaces/likut';
+import { LikutKabalaSQL, LikutMainSQL, LikutStatus, LikutSubSQL } from 'src/app/Interfaces/likut';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
 import { TruckDistributionTaskDisplayExtended, TruckDistributionMainSQL, TruckDistributionSubOpened, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingMainSQL, TruckLoadingSubOpened, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
@@ -33,6 +33,8 @@ export type ProductDisplay = ProductDisplayBase & ProductDisplayMode;
 export type ProductDisplayLikutOrTruck = ProductDisplay | LikutProductDisplayNewRoute;
 
 type LikutProductDisplayNewRoute = ProductDisplayBase & { likut: LikutSubSQL; opened?: boolean; mismatchedQuantitiesToShowChecker?: boolean };
+
+type LikutMekabelDisplay = ProductDisplayBase & { likut: LikutKabalaSQL; opened?: boolean; mismatchedQuantitiesToShowChecker?: boolean };
 
 @Component({
 	selector: 'app-likut-task',
@@ -78,6 +80,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	likutProductDisplayNewRoutes$ = new BehaviorSubject<LikutProductDisplayNewRoute[]>([]);
 
+	likutMekaabelDisplay$ = new BehaviorSubject<LikutMekabelDisplay[]>([]);
+
 	totalShown$ = new BehaviorSubject(0);
 
 	windowVisibilityObservable$: Observable<Event>;
@@ -101,6 +105,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	isLocal = !environment.production;
 
 	isLikut = location.pathname.includes('likut');
+	isLikutMekabel = location.pathname.includes('mekabel');
 	isTruckLoading = location.pathname.includes('truck-loading');
 	isTruckDistribution = location.pathname.includes('truck-distribution');
 
@@ -201,7 +206,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this.setupFormInteractivity();
 
-		this.totalShown$.next(this.productDisplay$.value.length || this.likutProductDisplayNewRoutes$.value.length);
+		this.totalShown$.next(this.productDisplay$.value.length || this.likutProductDisplayNewRoutes$.value.length || this.likutMekaabelDisplay$.value.length);
 	}
 
 	ngOnDestroy() {
@@ -255,6 +260,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	handleUsingRefresh() {
 		if (this.isLikut) {
+			if (this._likut.isMekabel) {
+				this.refreshLikutMekabelSubjects('allProductsDisplay');
+				return;
+			}
 			this.refreshLikutNewRouteSubjects('allProductsDisplay');
 
 			return;
@@ -268,6 +277,67 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.refreshSubjects('allProductsDisplay', 'truck-distribution');
 	}
 
+	refreshLikutMekabelSubjects(type: 'allProductsDisplay') {
+		const productSearchValue: string = this.productSearch.value.toLowerCase();
+		const len = productSearchValue.length;
+
+		let allProducts: LikutMekabelDisplay[] = this._likut.likutMekabelOpenedState.main.rows.map(likut => ({ product: this.allProducts[likut.ProductId], likut }));
+
+		if (len) {
+			const splitValue = productSearchValue.split(' ');
+
+			allProducts = allProducts.map(display => {
+				let counter = 0;
+
+				if (!display.product) return display;
+
+				const { Product_Name, ProductId, ItemBarcode, ItemExtra1 } = display.product;
+
+				const prodNameWithoutSpaces = (Product_Name || '').replace(/\s/g, '').toLowerCase(),
+					productIdWithoutSpaces = (ProductId || '').replace(/\s/g, '').toLowerCase(),
+					itemBarcodeWithoutSpaces = (ItemBarcode || '').replace(/\s/g, '').toLowerCase(),
+					itemExtra1WithoutSpaces = (ItemExtra1 || '').replace(/\s/g, '').toLowerCase(),
+					allStrings =
+						typeof prodNameWithoutSpaces === 'string' &&
+						typeof itemBarcodeWithoutSpaces === 'string' &&
+						typeof itemExtra1WithoutSpaces === 'string' &&
+						typeof productIdWithoutSpaces === 'string';
+
+				// V8 optimizes this if statement, maybe
+				if (allStrings) {
+					for (let j = 0; j < splitValue.length; j++) {
+						if (
+							(prodNameWithoutSpaces && prodNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+							(productIdWithoutSpaces && productIdWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+							(itemBarcodeWithoutSpaces && itemBarcodeWithoutSpaces.indexOf(splitValue[j]) > -1) ||
+							(itemExtra1WithoutSpaces && itemExtra1WithoutSpaces.indexOf(splitValue[j]) > -1)
+						) {
+							counter++;
+						}
+					}
+
+					if (counter >= splitValue.length) {
+						return { ...display, matchesSearch: true };
+					}
+				}
+				return display;
+			});
+		}
+
+		if (type === 'allProductsDisplay') {
+			if (this._likut.isCheckerAgent) {
+				for (const display of allProducts) {
+					display.mismatchedQuantitiesToShowChecker = display.likut.TeudaQty !== display.likut.TeudaQtyKabala || display.likut.TeudaPackQty !== display.likut.TeudaPackQtyKabala;
+				}
+			}
+
+			this.likutMekaabelDisplay$.next(allProducts);
+			const isAnyMatch = allProducts.filter(likut => likut.matchesSearch);
+			if (isAnyMatch.length) {
+				this.virtualScroll.scrollToIndex(allProducts.findIndex(display => display.product.ProductId === isAnyMatch[0].product.ProductId));
+			}
+		}
+	}
 	refreshLikutNewRouteSubjects(type: 'allProductsDisplay') {
 		const productSearchValue: string = this.productSearch.value.toLowerCase();
 		const len = productSearchValue.length;
