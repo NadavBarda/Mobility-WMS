@@ -13,7 +13,6 @@ import { AdminTypes } from 'src/app/Interfaces/users';
 import { AlertService } from 'src/app/services/alert.service';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { LikutService } from 'src/app/services/likut.service';
-import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
