@@ -10,7 +10,6 @@ import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
 import { TruckDistributionTaskDisplayExtended, TruckDistributionMainSQL, TruckDistributionSubOpened, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingMainSQL, TruckLoadingSubOpened, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
 import { AdminTypes } from 'src/app/Interfaces/users';
-import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { AlertService } from 'src/app/services/alert.service';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { LikutService } from 'src/app/services/likut.service';
