@@ -1,4 +1,4 @@
-import { LikutKabalaSQL, LikutMainSQL, LikutPath } from 'src/app/Interfaces/likut';
+import { LikutMainSQL, LikutKabalaMainSQL, LikutKabalaSubSQL, LikutPath } from 'src/app/Interfaces/likut';
 import { TruckDistributionMainSQL, TruckDistributionPath } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingMainSQL, TruckLoadingPath } from 'src/app/Interfaces/truck-loading';
 import { translateDateForWebISO } from 'src/app/Utility/functions';
@@ -10,7 +10,7 @@ type TruckDistributionInput =
 	| { mode: TruckDistributionPath; task: TruckDistributionMainSQL }
 	| { mode: TruckLoadingPath; task: TruckLoadingMainSQL }
 	| { mode: LikutPath; task: LikutMainSQL }
-	| { mode: 'likut-mekabel'; task: LikutKabalaSQL };
+	| { mode: 'likut-mekabel'; task: LikutKabalaMainSQL };
 
 export function generateTaskIdentifier(input: TruckDistributionInput): string {
 	if (input.mode === 'truck-distribution') {

@@ -147,6 +147,7 @@ import { AddItemExtraToNamePipe } from './Pipes/add-item-extra-to-name.pipe';
 import { WeightTypeTextPipe } from './Pipes/weight-type-text.pipe';
 import { WeightTypeDisplayPipe } from './Pipes/weight-type-display.pipe';
 import { TaskTextVisibilityPipe } from './Pipes/task-text-visibility.pipe';
+import { FitHeightToContentDirective } from './Directives/fit-height-to-content.directive';
 
 @NgModule({
 	declarations: [
@@ -277,6 +278,7 @@ import { TaskTextVisibilityPipe } from './Pipes/task-text-visibility.pipe';
 		WeightTypeTextPipe,
 		WeightTypeDisplayPipe,
 		TaskTextVisibilityPipe,
+  FitHeightToContentDirective,
 	],
 	imports: [
 		BrowserModule,

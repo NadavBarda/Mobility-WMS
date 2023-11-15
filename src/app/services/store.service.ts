@@ -38,7 +38,7 @@ import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate, DebtSummedPerAgentAndClient } from '../Interfaces/reports';
-import { LikutFinishBodyNewRoutes, LikutKabalaSQL, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from '../Interfaces/likut';
+import { LikutFinishBodyNewRoutes, LikutKabalaMainSQL, LikutKabalaSubSQL, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from '../Interfaces/likut';
 import {
 	AdminAgentsSalesSecond,
 	AdminAgentsSalesThird,
@@ -1318,14 +1318,14 @@ export class StoreService {
 		return this.get<LikutMainSQL>(endpoint);
 	}
 
-	getAllTeudotForLikutMekabel(args: { role: 'mekabel'; }) {
+	getAllTeudotForLikutMekabel(args: { role: 'mekabel' }) {
 		let endpoint = 'mobil/likut';
 
 		if (args.role === 'mekabel') {
 			endpoint += '/get-all-for-mekabel';
 		}
 
-		return this.get<LikutKabalaSQL>(endpoint);
+		return this.get<LikutKabalaMainSQL>(endpoint);
 	}
 
 	getLikutByTeudaNumMain(TeudaNum: string[] | string, mode: 'get' | 'mark' | 'freeup') {
@@ -1351,13 +1351,16 @@ export class StoreService {
 			endpoint += 'get-one-teuda-for-mekabel';
 		}
 
-		return this.post<LikutKabalaSQL>(endpoint, body);
+		return this.post<LikutKabalaMainSQL>(endpoint, body);
 	}
 
 	finishAndSendLikutNewRoute(body: LikutFinishBodyNewRoutes[]) {
 		return this.patch(`mobil/likut/finish-task-as-melaket-or-checker`, body);
 	}
 
+	getLikutMekabelByTeudaNumSub(TeudaNum: string) {
+		return this.post<LikutKabalaSubSQL>(`mobil/likut/get-all-sub-for-mekabel`, { TeudaNum });
+	}
 	getLikutByTeudaNumSub(TeudaNum: string[]) {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
 	}

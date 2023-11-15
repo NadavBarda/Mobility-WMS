@@ -219,8 +219,11 @@ const routes: Routes = [
 			},
 			{
 				path: 'finish',
-				component: LikutFinishComponent,
 				canActivate: [EmptyOpenLikutGuard],
+				children: [
+					{ path: '', component: LikutFinishComponent },
+					{ path: 'mekabel', component: LikutFinishComponent },
+				],
 			},
 			{
 				path: 'manage',

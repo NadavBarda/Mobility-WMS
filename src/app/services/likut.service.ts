@@ -99,12 +99,12 @@ export class LikutService {
 	taskAssigmentPopupDateChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newDate: string }>();
 	taskAssigmentPopupAgentChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newAgent: string }>();
 
-	uniqueText = {
+	uniqueText: Partial<typeof this._text.store> = {
 		homeScreenAction: 'התחל ליקוט',
 		mainTasks: `משימות ליקוט`,
 		teudaName: `תעודת ליקוט`,
 		collected: `לוקט`,
-		quantityCollected: { '0': `יחידות שלוקטו`, '0-2': 'אריזות שלוקטו', '0-3': 'מחיר מעודכן', '1': 'כמות שלוקטה', '2': 'כמות שלוקטה' },
+		quantityCollected: { '0': `יחידות שלוקטו`, '0-2': 'אריזות שלוקטו', '0-3': 'מחיר מעודכן', '0-4': '', '1': 'כמות שלוקטה', '2': 'כמות שלוקטה' },
 		name: {
 			'1': 'שם מלקט',
 			'2': 'שם בודק',
@@ -328,7 +328,7 @@ export class LikutService {
 
 		const textOverride: Partial<typeof this.uniqueText> = {
 			teudaName: 'תעודת קבלה למחסן',
-			quantityCollected: { '0': 'יחידות שהתקבלו', '0-2': 'אריזות שהתקבלו', '0-3': 'מחיר מעודכן', '1': 'כמות שהתקבלה', '2': 'כמות שהתקבלה' },
+			quantityCollected: { '0': 'יחידות שהתקבלו', '0-2': 'אריזות שהתקבלו', '0-3': 'הנחה', '0-4': 'מחיר', '1': 'כמות שהתקבלה', '2': 'כמות שהתקבלה' },
 			name: {
 				'1': 'שם מקבל',
 				'2': 'שם בודק',

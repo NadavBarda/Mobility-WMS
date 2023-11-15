@@ -2477,7 +2477,7 @@ input:disabled {
 
 @media screen and (768px <= width <= 1100px) {
 	.header__burger {
-		zoom:1.2;
+		zoom: 1.2;
 	}
 }
 
@@ -2592,6 +2592,10 @@ input:disabled {
 }
 
 .product-detail-popup {
+	&-row {
+		display: flex;
+		justify-content: space-between;
+	}
 	&-column {
 		display: flex;
 		flex-direction: column;
@@ -2625,6 +2629,11 @@ input:disabled {
 							left: 85%;
 							bottom: 30%;
 							top: unset;
+
+							&.both-quantities {
+								bottom: 12%;
+								left: 77%;
+							}
 						}
 					}
 				}

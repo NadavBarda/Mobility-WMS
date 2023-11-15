@@ -114,7 +114,7 @@ export type LikutNavigation = {
 
 export type LikutKabalaStatus = '0' | '1' | '2' | '5';
 
-export type LikutKabalaSQL = {
+export type LikutKabalaMainSQL = {
 	TeudaNum: string | null;
 	TeudaType: number | null;
 	Client_Id: string | null;
@@ -130,6 +130,27 @@ export type LikutKabalaSQL = {
 	Extra2: string | null;
 	TotalLines: number | null;
 	Remark: string | null;
+	TeudaStatus: LikutKabalaStatus | null;
+	DATAString: string | null;
+	PrintStatus: number | null;
+	TeudaErpErr: string | null;
+	Extra3: string | null;
+	Extra4: string | null;
+	Extra5: string | null;
+	Warehouse: string | null;
+	Warehouse2: string | null;
+	Currency: string | null;
+	Rate: number | null;
+	StringNum: string | null;
+	SignatureString: string | null;
+	ImageFileName: string | null;
+};
+
+export type LikutKabalaSubSQL = {
+	TeudaNum: string | null;
+	TeudaType: number | null;
+	Extra1: string | null;
+	Extra2: string | null;
 	ProductId: string | null;
 	Barcode: string | null;
 	TeudaLineNum: number | null;
@@ -141,11 +162,7 @@ export type LikutKabalaSQL = {
 	Price: number | null;
 	Discount: number | null;
 	ItemPicName: string | null;
-	TeudaStatus: LikutKabalaStatus | null;
 	ItemPack: number | null;
-	DATAString: string | null;
-	PrintStatus: number | null;
-	TeudaErpErr: string | null;
 	Eitur: string | null;
 	Extra3: string | null;
 	Extra4: string | null;
@@ -156,11 +173,8 @@ export type LikutKabalaSQL = {
 	Rate: number | null;
 	ItemStatus: string | null;
 	Stock: number | null;
-	StringNum: string | null;
 	PriceOut: number | null;
 	DiscountOut: number | null;
-	SignatureString: string | null;
-	ImageFileName: string | null;
 	ItemRemark: string | null;
 };
 
@@ -168,7 +182,7 @@ export type LikutMekabelDisplay = {
 	clientid: string;
 	clientName: string;
 	status: LikutKabalaStatus;
-	rows: LikutKabalaSQL[];
+	rows: LikutKabalaSubSQL[];
 	totalRow: number;
 	supplier: {
 		name: string;

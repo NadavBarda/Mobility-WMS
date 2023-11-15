@@ -9,7 +9,7 @@ import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { LoadingService } from 'src/app/services/loading.service';
-import { LikutMainSQL, LikutDisplayMain, LikutSubSQL, LikutPath, LikutStatus, LikutKabalaSQL, LikutMekabelDisplay } from 'src/app/Interfaces/likut';
+import { LikutMainSQL, LikutDisplayMain, LikutSubSQL, LikutPath, LikutStatus, LikutKabalaMainSQL, LikutKabalaSubSQL, LikutMekabelDisplay } from 'src/app/Interfaces/likut';
 import { LikutService } from 'src/app/services/likut.service';
 import { environment } from 'src/environments/environment';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
@@ -90,8 +90,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	allTruckDistributionTeudotObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<DocNum, TruckDistributionMainSQL>>> = new BehaviorSubject({});
 	allTruckDistributionTeudotDisplay$: BehaviorSubject<TruckDistributionTaskDisplayExtended[]> = new BehaviorSubject([]);
 
-	allTeudotLikutMekabel: LikutKabalaSQL[] = [];
-	allTeudotLikutMekabelObject$: BehaviorSubject<Record<TeudaNum, Record<TeudaNum, LikutKabalaSQL>>> = new BehaviorSubject({});
+	allTeudotLikutMekabel: LikutKabalaMainSQL[] = [];
+	allTeudotLikutMekabelObject$: BehaviorSubject<Record<TeudaNum, Record<TeudaNum, LikutKabalaMainSQL>>> = new BehaviorSubject({});
 	allTeudotLikutMekabelTeudotDisplay$: BehaviorSubject<LikutMekabelDisplay[]> = new BehaviorSubject([]);
 
 	dateString = Intl.DateTimeFormat('he-il', { year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' }).format(+new Date());
@@ -767,7 +767,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		);
 	}
 
-	buildClientNameAndID(task: TruckDistributionMainSQL | TruckLoadingMainSQL | LikutMainSQL | LikutKabalaSQL) {
+	buildClientNameAndID(task: TruckDistributionMainSQL | TruckLoadingMainSQL | LikutMainSQL | LikutKabalaMainSQL) {
 		if (!('ClientID' in task)) {
 			this.AllClients[task.Client_Id] = { clientName: task.Client_Name, clientId: task.Client_Id };
 			return;
@@ -806,9 +806,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	async getOneMekabelTaskByTeudaNum(task: LikutMekabelDisplay) {
 		const teudaNum = task.refrenceNumber;
-		return await new Promise<LikutKabalaSQL[]>((resolve, reject) => {
+		return await new Promise<LikutKabalaSubSQL[]>((resolve, reject) => {
 			this._ss
-				.getLikutMekabelByTeudaNum(teudaNum, 'get')
+				.getLikutMekabelByTeudaNumSub(teudaNum)
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: res => {
@@ -1134,7 +1134,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				status,
 				doctype,
 				refrenceNumber,
-				rows: innerValues,
+				rows: [],
 				supplier: { id: '', name: '' },
 				warehouse: { id: '', name: '' },
 			};

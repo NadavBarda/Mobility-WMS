@@ -36,6 +36,7 @@ export const MAXIMUM_QUANTITY = 100_000_000;
 export const MAXIMUM_PACK_QUANTITY = MAXIMUM_QUANTITY / 100;
 export const MAX_PRODUCT_PRICE = MAXIMUM_QUANTITY / 100;
 export const MAX_TOTAL_PRICE = MAXIMUM_QUANTITY;
+export const MAX_DISCOUNT = 99.999;
 
 export const SPECIAL_REFUND_DOCTYPES = [174, 175, 176, 177, 178, 179];
 export function isSpecialRefundDoctype(doctype: number | string) {
