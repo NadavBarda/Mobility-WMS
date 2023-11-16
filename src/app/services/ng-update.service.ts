@@ -32,12 +32,11 @@ export class NgUpdateService {
 					break;
 				case 'VERSION_INSTALLATION_FAILED':
 					console.log(`Failed to install app version '${evt.version.hash}': ${evt.error}`);
+					console.log(evt.version.appData);
 
 					this.swVersionState$.next('updateFailed');
 					break;
 			}
-
-			// if ()
 		});
 	}
 

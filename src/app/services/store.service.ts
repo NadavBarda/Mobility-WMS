@@ -38,7 +38,7 @@ import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate, DebtSummedPerAgentAndClient } from '../Interfaces/reports';
-import { LikutFinishBodyNewRoutes, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from '../Interfaces/likut';
+import { LikutFinishBodyNewRoutes, LikutKabalaMainSQL, LikutKabalaSubSQL, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from '../Interfaces/likut';
 import {
 	AdminAgentsSalesSecond,
 	AdminAgentsSalesThird,
@@ -120,7 +120,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V645';
+	VersionNumber = 'V645.1';
 
 	SaveTeudotDohot = null;
 
@@ -1318,6 +1318,16 @@ export class StoreService {
 		return this.get<LikutMainSQL>(endpoint);
 	}
 
+	getAllTeudotForLikutMekabel(args: { role: 'mekabel' }) {
+		let endpoint = 'mobil/likut';
+
+		if (args.role === 'mekabel') {
+			endpoint += '/get-all-for-mekabel';
+		}
+
+		return this.get<LikutKabalaMainSQL>(endpoint);
+	}
+
 	getLikutByTeudaNumMain(TeudaNum: string[] | string, mode: 'get' | 'mark' | 'freeup') {
 		let endpoint = 'mobil/likut/';
 		const body: { TeudaNum: string[] | string; OpenedBy?: string } = { TeudaNum };
@@ -1333,10 +1343,24 @@ export class StoreService {
 		return this.post<LikutMainSQL>(endpoint, body);
 	}
 
+	getLikutMekabelByTeudaNum(TeudaNum: string, mode: 'get') {
+		let endpoint = 'mobil/likut/';
+		const body: { TeudaNum: string[] | string } = { TeudaNum };
+
+		if (mode === 'get') {
+			endpoint += 'get-one-teuda-for-mekabel';
+		}
+
+		return this.post<LikutKabalaMainSQL>(endpoint, body);
+	}
+
 	finishAndSendLikutNewRoute(body: LikutFinishBodyNewRoutes[]) {
 		return this.patch(`mobil/likut/finish-task-as-melaket-or-checker`, body);
 	}
 
+	getLikutMekabelByTeudaNumSub(TeudaNum: string) {
+		return this.post<LikutKabalaSubSQL>(`mobil/likut/get-all-sub-for-mekabel`, { TeudaNum });
+	}
 	getLikutByTeudaNumSub(TeudaNum: string[]) {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
 	}

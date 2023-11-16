@@ -118,7 +118,7 @@ import { LoadingComponent } from './components/loading/loading.component';
 import { IsAlertActivePipe } from './Pipes/is-alert-active.pipe';
 import { AlertDialogComponent } from './components/alert-dialog/alert-dialog.component';
 import { LikutClientsComponent } from './components/likut-clients/likut-clients.component';
-import { LikutTextPipe } from './Pipes/task-text.pipe';
+import { TaskTextPipe } from './Pipes/task-text.pipe';
 import { LikutTaskComponent } from './components/likut-task/likut-task.component';
 import { LikutFinishComponent } from './components/likut-finish/likut-finish.component';
 import { LikutReportsComponent } from './components/likut-reports/likut-reports.component';
@@ -146,6 +146,8 @@ import { TaskSendingStatusPipe } from './Pipes/task-sending-status.pipe';
 import { AddItemExtraToNamePipe } from './Pipes/add-item-extra-to-name.pipe';
 import { WeightTypeTextPipe } from './Pipes/weight-type-text.pipe';
 import { WeightTypeDisplayPipe } from './Pipes/weight-type-display.pipe';
+import { TaskTextVisibilityPipe } from './Pipes/task-text-visibility.pipe';
+import { FitHeightToContentDirective } from './Directives/fit-height-to-content.directive';
 
 @NgModule({
 	declarations: [
@@ -250,7 +252,7 @@ import { WeightTypeDisplayPipe } from './Pipes/weight-type-display.pipe';
 		IsAlertActivePipe,
 		AlertDialogComponent,
 		LikutClientsComponent,
-		LikutTextPipe,
+		TaskTextPipe,
 		LikutTaskComponent,
 		LikutFinishComponent,
 		LikutReportsComponent,
@@ -275,6 +277,8 @@ import { WeightTypeDisplayPipe } from './Pipes/weight-type-display.pipe';
 		AddItemExtraToNamePipe,
 		WeightTypeTextPipe,
 		WeightTypeDisplayPipe,
+		TaskTextVisibilityPipe,
+  FitHeightToContentDirective,
 	],
 	imports: [
 		BrowserModule,

@@ -25,6 +25,25 @@
 				</div>
 				<div class="header-burger image"></div>
 			</div>
+			<ng-container *ngIf="_alert.hasAgentsAlerts && !willNeedToUpdate">
+				<button
+					class="alerts-wrapper"
+					*ngIf="_alert.agentAlerts$ | async as agentAlertsNumber; else noActiveAgentAlerts"
+					(click)="router.navigate(['manage-alerts'])"
+					role="button"
+					[matBadge]="agentAlertsNumber"
+					matBadgePosition="before"
+					matBadgeSize="small"
+					matBadgeColor="primary"
+				>
+					<i class="alerts-bell"></i>
+				</button>
+			</ng-container>
+			<ng-template #noActiveAgentAlerts>
+				<button class="alerts-wrapper" *ngIf="_alert.hasAgentsAlerts" (click)="router.navigate(['manage-alerts'])" role="button">
+					<i class="alerts-bell"></i>
+				</button>
+			</ng-template>
 			<marquee direction="right" style="font-size: 1.7em; padding-bottom: 10px" *ngIf="_ss.CustomerInformation"> {{ _ss.CustomerInformation.CustNotes }}</marquee>
 			<div class="content">
 				<div class="content__header">
@@ -176,10 +195,18 @@
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReportLikut }}</div>
 							</div>
 						</ng-container>
-						<div class="menu__item no-margin" *ngIf="!_likut.isLikutManager" (click)="handleTruckOrLikutNavigation({ mode: 'likut', route: 'clients' })">
-							<img src="/assets/images/customers.svg" alt="mobility" />
-							<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction }}</div>
-						</div>
+						<ng-container *ngIf="!_likut.isLikutManager">
+							<div class="menu__item no-margin" *ngIf="!_likut.isMekabel; else likutMekabelBlock" (click)="handleTruckOrLikutNavigation({ mode: 'likut', route: 'clients' })">
+								<img src="/assets/images/customers.svg" alt="mobility" />
+								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction }}</div>
+							</div>
+							<ng-template #likutMekabelBlock>
+								<div class="menu__item no-margin" (click)="handleTruckOrLikutNavigation({ mode: 'likut', route: 'clients/mekabel' })">
+									<img src="/assets/images/customers.svg" alt="mobility" />
+									<div class="menu__item-text menu__item-text-higher-line-height">קבלת סחורה</div>
+								</div>
+							</ng-template>
+						</ng-container>
 					</div>
 					<div
 						class="menu justify-align-center gap"

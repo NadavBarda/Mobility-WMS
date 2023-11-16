@@ -201,17 +201,29 @@ const routes: Routes = [
 		path: 'likut',
 		title: `${HOST} - Likut`,
 		children: [
-			{ path: 'clients', component: LikutClientsComponent },
+			{
+				path: 'clients',
+				children: [
+					{ path: '', component: LikutClientsComponent },
+					{ path: 'mekabel', component: LikutClientsComponent },
+				],
+			},
 			{
 				path: 'tasks',
-				component: LikutTaskComponent,
+				children: [
+					{ path: '', component: LikutTaskComponent },
+					{ path: 'mekabel', component: LikutTaskComponent },
+				],
 				canDeactivate: [CantExitTruckOrLikutGuard],
 				canActivate: [EmptyOpenLikutGuard],
 			},
 			{
 				path: 'finish',
-				component: LikutFinishComponent,
 				canActivate: [EmptyOpenLikutGuard],
+				children: [
+					{ path: '', component: LikutFinishComponent },
+					{ path: 'mekabel', component: LikutFinishComponent },
+				],
 			},
 			{
 				path: 'manage',
@@ -241,6 +253,7 @@ const routes: Routes = [
 	},
 
 	//m
+	{ path: 'manage-alerts', component: AlertManagerComponent, title: `${HOST} - Alerts` },
 	{ path: 'mobilitydashbord', component: MobilitydashbordComponent, title: `${HOST} - Dashboard` },
 	{ path: 'mobilitydashbord-B2B', component: MobilitydashbordComponent },
 	{ path: 'mobilitydashbord-B2B-autolux', component: MobilitydashbordComponent },

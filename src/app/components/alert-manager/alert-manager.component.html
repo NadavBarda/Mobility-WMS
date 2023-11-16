@@ -28,69 +28,73 @@
 						<mat-spinner color="primary"></mat-spinner>
 					</div>
 					<mat-progress-bar *ngIf="isLoadingProgressBarShowing" style="position: absolute" mode="indeterminate"></mat-progress-bar>
-					<table class="report-table__table" cellspacing="0" *ngIf="allAlerts.length && !loading" dir="rtl">
-						<!-- <table class="report-table__table" cellspacing="0" *ngIf="FilterLoading === false && allSpecials.length"> -->
-						<thead class="report-table__table-head">
-							<tr>
-								<th class="report-table__table-head-name">שם</th>
-								<th class="report-table__table-head-name" style="min-width: 140px">סוג</th>
-								<th class="report-table__table-head-name">מלל</th>
-								<th class="report-table__table-head-name">יצירה</th>
-								<th class="report-table__table-head-name">סטטוס</th>
-								<th class="report-table__table-head-name">שינויים</th>
-							</tr>
-						</thead>
-						<tbody class="report-table__table-body">
-							<tr *ngFor="let ata of allAlerts$ | async; index as i">
-								<td class="report-table__table-body-name">{{ ata.Name }}</td>
-								<td class="report-table__table-body-name">{{ MsgTypeText[ata.MsgType] }}</td>
-								<td class="report-table__table-body-name">
-									<form (ngSubmit)="msgInput.value ? handleChangeAlert($event, ata.ID, 'patch-msg', { input: msgInput, i }) : null">
-										<mat-form-field dir="rtl">
-											<!-- <mat-label>Enter your password</mat-label> -->
-											<input #msgInput="ngModel" [(ngModel)]="inputControls[i]" matInput type="text" [placeholder]="ata.Msg" [ngModelOptions]="{ standalone: true }" />
-											<button
-												mat-icon-button
-												matSuffix
-												[attr.aria-label]="'Hide password'"
-												[ngStyle]="{ opacity: msgInput.value && msgInput.value !== ata.Msg ? 1 : 0 }"
-												style="color: var(--valid-color)"
-												(click)="msgInput.value ? handleChangeAlert($event, ata.ID, 'patch-msg', { input: msgInput, i }) : null"
-											>
-												<mat-icon>done</mat-icon>
-											</button>
-											<button
-												mat-icon-button
-												matSuffix
-												[attr.aria-label]="'Hide password'"
-												[ngStyle]="{ opacity: msgInput.value && msgInput.value !== ata.Msg ? 1 : 0 }"
-												style="color: var(--invalid-color)"
-												(click)="msgInput.reset()"
-											>
-												<mat-icon>close</mat-icon>
-											</button>
-										</mat-form-field>
-									</form>
-								</td>
-								<!-- <td class="report-table__table-body-name">{{ ata.Msg }}</td> -->
-								<td class="report-table__table-body-name">{{ ata.CreateDate | date : 'dd/MM/yy' }}</td>
-								<td
-									class="report-table__table-body-name-active"
-									[ngClass]="{ 'report-table__table-body-name-active-valid': ata.Active | isAlertActive : ata.JSON.date?.start : ata.JSON.date?.end }"
-								>
-									{{ (ata.Active | isAlertActive : ata.JSON.date?.start : ata.JSON.date?.end) ? 'פעיל' : 'לא פעיל' }}
-								</td>
-								<td class="report-table__table-body-name bold text-align-center">
-									<div class="flex gap">
-										<button mat-raised-button (click)="handleEditAlert(ata)">ערוך</button>
-										<button mat-raised-button color="primary" (click)="handleChangeAlert($event, ata.ID, 'delete')">מחק</button>
-									</div>
-								</td>
-							</tr>
-						</tbody>
-					</table>
+					<ng-container *ngIf="allAlerts$ | async as allRelevantAlerts">
+						<table class="report-table__table" cellspacing="0" *ngIf="allRelevantAlerts.length && !loading; else noAlertsBlock" dir="rtl">
+							<!-- <table class="report-table__table" cellspacing="0" *ngIf="FilterLoading === false && allSpecials.length"> -->
+							<thead class="report-table__table-head">
+								<tr>
+									<th class="report-table__table-head-name">שם</th>
+									<th class="report-table__table-head-name" style="min-width: 140px">סוג</th>
+									<th class="report-table__table-head-name">מלל</th>
+									<th class="report-table__table-head-name">יצירה</th>
+									<th class="report-table__table-head-name">סטטוס</th>
+									<th class="report-table__table-head-name">שינויים</th>
+								</tr>
+							</thead>
+							<tbody class="report-table__table-body">
+								<tr *ngFor="let ata of allRelevantAlerts; index as i">
+									<td class="report-table__table-body-name">{{ ata.Name }}</td>
+									<td class="report-table__table-body-name">{{ MsgTypeText[ata.MsgType] }}</td>
+									<td class="report-table__table-body-name">
+										<form (ngSubmit)="msgInput.value ? handleChangeAlert($event, ata.ID, 'patch-msg', { input: msgInput, i }) : null">
+											<mat-form-field dir="rtl">
+												<!-- <mat-label>Enter your password</mat-label> -->
+												<input #msgInput="ngModel" [(ngModel)]="inputControls[i]" matInput type="text" [placeholder]="ata.Msg" [ngModelOptions]="{ standalone: true }" />
+												<button
+													mat-icon-button
+													matSuffix
+													[attr.aria-label]="'Hide password'"
+													[ngStyle]="{ opacity: msgInput.value && msgInput.value !== ata.Msg ? 1 : 0 }"
+													style="color: var(--valid-color)"
+													(click)="msgInput.value ? handleChangeAlert($event, ata.ID, 'patch-msg', { input: msgInput, i }) : null"
+												>
+													<mat-icon>done</mat-icon>
+												</button>
+												<button
+													mat-icon-button
+													matSuffix
+													[attr.aria-label]="'Hide password'"
+													[ngStyle]="{ opacity: msgInput.value && msgInput.value !== ata.Msg ? 1 : 0 }"
+													style="color: var(--invalid-color)"
+													(click)="msgInput.reset()"
+												>
+													<mat-icon>close</mat-icon>
+												</button>
+											</mat-form-field>
+										</form>
+									</td>
+									<!-- <td class="report-table__table-body-name">{{ ata.Msg }}</td> -->
+									<td class="report-table__table-body-name">{{ ata.CreateDate | date : 'dd/MM/yy' }}</td>
+									<td
+										class="report-table__table-body-name-active"
+										[ngClass]="{ 'report-table__table-body-name-active-valid': ata.Active | isAlertActive : ata.JSON.date?.start : ata.JSON.date?.end }"
+									>
+										{{ (ata.Active | isAlertActive : ata.JSON.date?.start : ata.JSON.date?.end) ? 'פעיל' : 'לא פעיל' }}
+									</td>
+									<td class="report-table__table-body-name bold text-align-center">
+										<div class="flex gap">
+											<button mat-raised-button (click)="handleEditAlert(ata)">ערוך</button>
+											<button mat-raised-button color="primary" (click)="handleChangeAlert($event, ata.ID, 'delete')">מחק</button>
+										</div>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</ng-container>
 
-					<h1 *ngIf="!allAlerts.length">אין נתונים להציג</h1>
+					<ng-template #noAlertsBlock>
+						<h1 >אין נתונים להציג</h1>
+					</ng-template>
 					<!-- <h1 *ngIf="FilterLoading === false && !allSpecials.length">אין נתונים להציג</h1> -->
 				</div>
 			</div>
@@ -132,7 +136,7 @@
 									<input matInput placeholder="התראה" type="text" formControlName="Msg" required />
 									<mat-error *ngIf="form.controls.Msg.invalid">שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
-								<mat-form-field color="primary">
+								<mat-form-field color="primary" *ngIf="!isOnlyAgentAlerts">
 									<mat-label>סוג התראה</mat-label>
 									<mat-select formControlName="MsgType">
 										<mat-option *ngFor="let type of msgTypes" [value]="type.msgType">
@@ -171,7 +175,7 @@
 										</mat-chip-list>
 									</ng-container>
 								</ng-container>
-								<ng-container *ngIf="shouldAllowAgentSelection$ | async">
+								<ng-container *ngIf="(shouldAllowAgentSelection$ | async) && !isOnlyAgentAlerts">
 									<mat-checkbox formControlName="shouldAffectAllAgents" color="primary">כל הסוכנים</mat-checkbox>
 
 									<ng-container *ngIf="shouldShowAgentAutocomplete$ | async">
@@ -198,7 +202,7 @@
 								</ng-container>
 								<!-- <mat-checkbox formControlName="shouldBlockAgent" color="primary">עצירת סוכן</mat-checkbox> -->
 
-								<div class="flex radio-row">
+								<div *ngIf="shouldShowStatusSelection" class="flex radio-row">
 									<label>סטטוס: </label>
 									<mat-radio-group formControlName="Active" color="primary">
 										<mat-radio-button value="0">פעיל</mat-radio-button>

@@ -21,7 +21,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 		private _acr: ActivatedRoute,
 		private device: DeviceInfoService,
 		private http: HttpClient,
-		private _alert: AlertService,
+		public _alert: AlertService,
 	) {}
 
 	public form = this._fb.group({
@@ -415,5 +415,9 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 	public BackToClientCard() {
 		history.back();
+	}
+
+	navigateToAlerts(): void {
+		this.router.navigate(['manage-alerts'], { queryParams: { newAlert:true }, replaceUrl: true });
 	}
 }

@@ -13,6 +13,7 @@ export class IsAlertActivePipe implements PipeTransform {
 				return true;
 
 			case '2':
+				if (start == '0' || end == '0') return false
 				if (isNaN(+new Date(start)) || isNaN(+new Date(end))) {
 					console.log({ start: new Date(start), end: new Date(end), dates: { start, end }, value });
 					throw Error('invalid date provided to pipe');

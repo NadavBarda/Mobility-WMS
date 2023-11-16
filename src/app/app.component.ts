@@ -5,6 +5,7 @@ import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { filter, fromEvent, merge } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { AppStyleService } from './services/app-style.service';
 import { OnlineStatusService } from './services/online-status.service';
 import { StoreService } from './services/store.service';
 
@@ -21,7 +22,7 @@ export class AppComponent implements OnInit {
 	router$;
 	historyChange$;
 
-	constructor(private _title: Title, public _ss: StoreService, public _router: Router) {}
+	constructor(private _title: Title, public _ss: StoreService, public _router: Router, private _style: AppStyleService) {}
 
 	ngOnInit() {
 		if (!this._ss.CustomerInformation) {
@@ -32,14 +33,7 @@ export class AppComponent implements OnInit {
 			}
 		}
 
-		if (this._ss.CustomerInformation?.MainColor && this._ss.CustomerInformation.MainColor !== '#f65944') {
-			const root: HTMLElement = document.querySelector(':root');
-
-			if (root) {
-				root.style.setProperty('--main-color', this._ss.CustomerInformation.MainColor);
-				root.style.setProperty('--main-color-alpha', this._ss.CustomerInformation.MainColor + '70');
-			}
-		}
+		this._style.handleSetCSSVariablesBasedOnCustomerParameters();
 
 		if (window.location.href.includes('test.')) {
 			this._title.setTitle('Test Env');

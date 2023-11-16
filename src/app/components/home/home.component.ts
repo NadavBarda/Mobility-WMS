@@ -29,6 +29,8 @@ import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
 import { DomSanitizer } from '@angular/platform-browser';
+import { AppStyleService } from 'src/app/services/app-style.service';
+import { AlertService } from 'src/app/services/alert.service';
 
 @Component({
 	selector: 'app-home',
@@ -52,6 +54,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		public _user: UserService,
 		private _IDB: IndexedDBService,
 		private _storage: StorageService,
+		private _style: AppStyleService,
+		public _alert: AlertService,
 	) {
 		super();
 	}
@@ -123,6 +127,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	showSuppliersButton = false;
 	showClientsButton = true;
 
+	willNeedToUpdate = false;
+
 	async ngOnInit() {
 		this.setupClickTracker();
 		this._b2b.refreshAdmin();
@@ -169,18 +175,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			this._text.store.homeScreenAction = 'התחל בדיקה';
 		}
 
-		const root: HTMLElement = document.querySelector(':root');
-		const { MainColor } = this._ss.CustomerInformation;
-		root.style.setProperty('--main-color', MainColor || '#f65944');
-		root.style.setProperty('--main-color-alpha', `${MainColor || '#f65944'}70`);
-
-		if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1' && this._b2b.isB2BAgent$.value) {
-			if (root) {
-				root.style.setProperty('--main-color', '#4040fb');
-				root.style.setProperty('--main-color-alpha', '#4545ff70');
-				root.style.setProperty('--secondary-color', '#fff');
-			}
-		}
+		this._style.handleSetCSSVariablesBasedOnCustomerParameters();
 
 		if (localStorage.getItem('res') !== null) {
 			this.resa = localStorage.getItem('res');
@@ -252,6 +247,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			// }
 		}
 
+		this.willNeedToUpdate = this.resolveWhetherWillNeedToUpdate();
+
 		if (this.isBIUser && !this._ss.biUserAvailableReports.length) {
 			for (const response of await Promise.allSettled(this.reportsEndpointsArray.map(endpoint => fetch(endpoint)))) {
 				if (response.status === 'fulfilled' && response.value.ok) {
@@ -310,6 +307,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 									// localStorage.removeItem("SpecPriceSs")
 									localStorage.setItem('Updating', 'true');
 									this.Updating = true;
+									this.willNeedToUpdate = true;
 									// localStorage.removeItem("DailyOrder")
 									localStorage.removeItem('refresh');
 									localStorage.removeItem('SaveMainGroups');
@@ -346,6 +344,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 				);
 			} else {
 				this.ShowOptions = true;
+				this.willNeedToUpdate = false;
 			}
 		} else {
 			// this.ShowOptions = false;
@@ -376,6 +375,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 									//  localStorage.removeItem("AllProductsPricess")
 									//  localStorage.removeItem("SpecPriceSs")
 									localStorage.setItem('Updating', 'true');
+									this.willNeedToUpdate = true;
 									//  localStorage.removeItem("DailyOrder")
 									localStorage.removeItem('refresh');
 									localStorage.removeItem('SaveMainGroups');
@@ -453,6 +453,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	handleTruckOrLikutNavigation(options: LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation) {
 		const { mode, route } = options;
+		if (route.includes('/')) {
+			this.router.navigate([mode, ...route.split('/')]);
+			return;
+		}
 		this.router.navigate([mode, route]);
 	}
 
@@ -878,6 +882,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	refreshAllParameters() {
 		this.refreshCustomerParameters();
 		this.refreshServicesParameters();
+		this._user.refreshUserParams();
+		this._alert.refreshAlertsParams();
 	}
 
 	refreshCustomerParameters() {
@@ -968,6 +974,18 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		} catch (err) {
 			console.log(err);
 		}
+	}
+
+	resolveWhetherWillNeedToUpdate(): boolean {
+		const lastUpdate = localStorage.getItem('lastupdate');
+
+		if (!lastUpdate) return true;
+
+		const updating = localStorage.getItem('Updating') && localStorage.getItem('Updating') !== 'false';
+
+		if (updating) return true;
+
+		return false
 	}
 
 	showHideMenu(): void {

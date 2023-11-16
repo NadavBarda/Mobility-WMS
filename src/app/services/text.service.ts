@@ -23,7 +23,7 @@ export class TextService {
 		collected: '',
 
 		quantityOrdered: { '0': `יחידות שהוזמנו`, '0-2': 'אריזות שהוזמנו', '0-3': 'מחיר', '1': 'כמות שהוזמנה', '2': 'כמות שהוזמנה' },
-		quantityCollected: { '0': ``, '0-2': '', '0-3': '', '1': '', '2': '' },
+		quantityCollected: { '0': ``, '0-2': '', '0-3': '', '0-4': '', '1': '', '2': '' },
 		updatingTasks: `מעדכן משימות`,
 		returnTask: '',
 		returnTaskConfirmation: '',

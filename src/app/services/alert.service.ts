@@ -1,10 +1,12 @@
 import { Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { compress, decompress } from 'lz-string';
+import { BehaviorSubject, map } from 'rxjs';
 import { AlertDialogComponent } from '../components/alert-dialog/alert-dialog.component';
 import { Alert, MsgType, MsgTypeOptions } from '../Interfaces/alerts';
 import { IsAlertActivePipe } from '../Pipes/is-alert-active.pipe';
 import { StoreService } from './store.service';
+import { UserService } from './user.service';
 import { UtilService } from './util.service';
 
 //if localstorage is empty
@@ -16,14 +18,37 @@ const dummyAlert: Alert = { Active: '0', Company: 1, CreateDate: '', Extra1: '',
 	providedIn: 'root',
 })
 export class AlertService {
-	Alerts: Alert[] = [];
+	__Alerts: Alert[] = [];
+	alerts$ = new BehaviorSubject<Alert[]>([]);
+
+	hasAgentsAlerts = false;
 
 	hasAlreadyAlertedOnceToday = (localStorage['alerted'] && JSON.parse(localStorage['alerted'])) || false;
 
 	isAlertActive = IsAlertActivePipe.prototype.transform;
 
-	constructor(private _ss: StoreService, private dialog: MatDialog) {
+	get Alerts() {
+		return this.__Alerts;
+	}
+
+	set Alerts(value: Alert[]) {
+		this.__Alerts = value;
+		this.alerts$.next(value);
+	}
+
+	agentAlerts$ = this.alerts$.pipe(
+		map(
+			alerts =>
+				alerts.filter(
+					alert =>
+						alert.MsgType === '1000' && alert.JSON.agents?.includes(this._ss.AgentIdConnected) && this.isAlertActive(alert.Active, alert.JSON.date?.start || '0', alert.JSON.date?.end || '0'),
+				).length,
+		),
+	);
+
+	constructor(private _ss: StoreService, private dialog: MatDialog, private _user: UserService) {
 		this.Alerts = JSON.parse(decompress(localStorage.getItem('Alerts') || emptyArrayCompressed));
+		this.refreshAlertsParams();
 	}
 
 	handleAlertLogic(type: typeof MsgType[keyof typeof MsgType]['msgType']) {
@@ -92,7 +117,6 @@ export class AlertService {
 				if (res === 'ConnectionError' || res === 'RequestError') return null;
 
 				this.Alerts = res.recordset.map(alert => ({ ...alert, JSON: JSON.parse(alert.JSON) }));
-				return this.Alerts;
 			},
 		});
 	}
@@ -105,5 +129,10 @@ export class AlertService {
 			width: '250px',
 			data: { alerts: alert },
 		});
+	}
+
+	refreshAlertsParams() {
+		this.hasAgentsAlerts = this._ss.CustomerInformation?.AgentPersonalAlert === '1';
+		this.hasAgentsAlerts &&= !this._user.isAdmin$.value;
 	}
 }

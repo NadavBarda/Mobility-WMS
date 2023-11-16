@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BehaviorSubject, Subject, Observable, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
 import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
+import { AppStyleService } from 'src/app/services/app-style.service';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService, ExcelObject } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
@@ -28,7 +29,7 @@ const valuesObject = {
 	styleUrls: ['./dynamic-report.component.scss'],
 })
 export class DynamicReportComponent implements OnInit, OnDestroy, AfterViewInit {
-	constructor(public _router: Router, public _fb: FormBuilder, public _util: UtilService, public _ss: StoreService, private _acr: ActivatedRoute) {}
+	constructor(public _router: Router, public _fb: FormBuilder, public _util: UtilService, public _ss: StoreService, private _acr: ActivatedRoute, private _style: AppStyleService) {}
 
 	public form: FormGroup;
 	public AllClientsSearch;
@@ -197,10 +198,7 @@ export class DynamicReportComponent implements OnInit, OnDestroy, AfterViewInit 
 
 		console.log({ height });
 
-		const root: HTMLElement = document.querySelector(':root');
-		if (root) {
-			root.style.setProperty('--table-body-height', document.body.offsetHeight - height * zoomFactor * 2 + 'px');
-		}
+		this._style.updateCSSVariable({ variable: '--table-body-height', newValue: document.body.offsetHeight - height * zoomFactor * 2 + 'px' });
 	}
 
 	handleGetInfo() {

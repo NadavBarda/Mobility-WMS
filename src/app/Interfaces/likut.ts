@@ -105,9 +105,95 @@ type LikutFromLikutMain = { teudot: Record<string, LikutMainSQL>; address: strin
 
 export type LikutDisplayMain = LikutDisplayBase & LikutFromLikutMain;
 
-export const LIKUT_ROUTES = ['clients', 'tasks', 'finish', 'manage', 'manage-part', 'manage-assignment', 'manage-not-fulfilled', 'manage-no-status', 'assign-users-tasks'] as const;
+export const LIKUT_ROUTES = ['clients', 'tasks', 'finish', 'manage', 'manage-part', 'manage-assignment', 'manage-not-fulfilled', 'manage-no-status', 'assign-users-tasks', 'clients/mekabel'] as const;
 
 export type LikutNavigation = {
 	mode: LikutPath;
 	route: typeof LIKUT_ROUTES[number];
 };
+
+export type LikutKabalaStatus = '0' | '1' | '2' | '5';
+
+export type LikutKabalaMainSQL = {
+	TeudaNum: string | null;
+	TeudaType: number | null;
+	Client_Id: string | null;
+	TeudaDate: Date | null;
+	TeudaKabalaDate: Date | null;
+	TeudaAgent: string | null;
+	Client_Name: string | null;
+	TeudaErpNum: string | null;
+	TeudaCompany: number | null;
+	MekabelId: string | null;
+	MekabelName: string | null;
+	Extra1: string | null;
+	Extra2: string | null;
+	TotalLines: number | null;
+	Remark: string | null;
+	TeudaStatus: LikutKabalaStatus | null;
+	DATAString: string | null;
+	PrintStatus: number | null;
+	TeudaErpErr: string | null;
+	Extra3: string | null;
+	Extra4: string | null;
+	Extra5: string | null;
+	Warehouse: string | null;
+	Warehouse2: string | null;
+	Currency: string | null;
+	Rate: number | null;
+	StringNum: string | null;
+	SignatureString: string | null;
+	ImageFileName: string | null;
+};
+
+export type LikutKabalaSubSQL = {
+	TeudaNum: string | null;
+	TeudaType: number | null;
+	Extra1: string | null;
+	Extra2: string | null;
+	ProductId: string | null;
+	Barcode: string | null;
+	TeudaLineNum: number | null;
+	ProductName: string | null;
+	TeudaQty: number | null;
+	TeudaQtyKabala: number | null;
+	TeudaPackQty: number | null;
+	TeudaPackQtyKabala: number | null;
+	Price: number | null;
+	Discount: number | null;
+	ItemPicName: string | null;
+	ItemPack: number | null;
+	Eitur: string | null;
+	Extra3: string | null;
+	Extra4: string | null;
+	Extra5: string | null;
+	Warehouse: string | null;
+	Warehouse2: string | null;
+	Currency: string | null;
+	Rate: number | null;
+	ItemStatus: string | null;
+	Stock: number | null;
+	PriceOut: number | null;
+	DiscountOut: number | null;
+	ItemRemark: string | null;
+};
+
+export type LikutMekabelDisplay = {
+	clientid: string;
+	clientName: string;
+	status: LikutKabalaStatus;
+	rows: LikutKabalaSubSQL[];
+	totalRow: number;
+	supplier: {
+		name: string;
+		id: string;
+	};
+	warehouse: {
+		name: string;
+		id: string;
+	};
+	doctype: { num: number; name: string };
+	refrenceNumber: string;
+};
+
+export type LikutMekabelTaskExtra = { signature: string; image: string; name: string; remark: string };

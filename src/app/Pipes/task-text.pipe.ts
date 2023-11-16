@@ -1,13 +1,15 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.component';
-import { LikutStatus } from '../Interfaces/likut';
+import { LikutKabalaStatus, LikutStatus } from '../Interfaces/likut';
+import { LikutService } from '../services/likut.service';
 
 @Pipe({
 	name: 'taskText',
-	pure: false,
+	pure: true,
 })
-export class LikutTextPipe implements PipeTransform {
-	transform(value: LikutStatus, type: TruckOrLikutModes, isLockedOrderForDistribution?: boolean): string {
+export class TaskTextPipe implements PipeTransform {
+	constructor(private _likut: LikutService) {}
+	transform(value: LikutStatus | LikutKabalaStatus, type: TruckOrLikutModes, isLockedOrderForDistribution?: boolean): string {
 		if (type === 'truck-distribution') {
 			if (isLockedOrderForDistribution) {
 				return 'נעול';
@@ -37,6 +39,22 @@ export class LikutTextPipe implements PipeTransform {
 					break;
 			}
 		}
+
+		if (this._likut.isMekabel) {
+			switch (value as LikutKabalaStatus) {
+				case '0':
+					return 'ממתין לקבלה';
+				case '1':
+				case '2':
+					return 'התקבל';
+				case '5':
+					return 'בוטל';
+
+				default:
+					return 'ממתין לשיוך';
+			}
+		}
+
 		switch (value) {
 			case '0':
 				return 'ממתין לשיוך';

@@ -1,13 +1,23 @@
 import { EventEmitter, Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import SignaturePad from 'signature_pad';
-import { LikutDisplayMain, LikutFinishBodyNewRoutes, LikutStatus, LikutSubSQL, LikutTaskDisplayWithAssignment, LikutUsers } from '../Interfaces/likut';
+import {
+	LikutDisplayMain,
+	LikutFinishBodyNewRoutes,
+	LikutKabalaStatus,
+	LikutMekabelDisplay,
+	LikutMekabelTaskExtra,
+	LikutStatus,
+	LikutSubSQL,
+	LikutTaskDisplayWithAssignment,
+	LikutUsers,
+} from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { Time } from './util.service';
 
-export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'checker', 'checkerm', 'likutmanager'] as const;
+export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
 
 export const userAdminToValue = {
 	isMelaketAgent: 'melaket',
@@ -15,7 +25,13 @@ export const userAdminToValue = {
 	isCheckerAgent: 'checker',
 	isCheckerAndCanEdit: 'checkerm',
 	isLikutManager: 'likutmanager',
+	isMekabel: 'mekabel',
 } as const;
+
+type LikutMekabelOpened = {
+	main: LikutMekabelDisplay;
+	extras: LikutMekabelTaskExtra;
+};
 
 @Injectable({
 	providedIn: 'root',
@@ -27,6 +43,26 @@ export class LikutService {
 	likutOpenedNewRoutesState: { sub: LikutSubSQL[]; task: LikutDisplayMain } = {
 		sub: [],
 		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },
+	};
+	likutMekabelOpenedState: LikutMekabelOpened = {
+		main: {
+			clientid: '',
+			clientName: '',
+			status: '0',
+			rows: [],
+			totalRow: 0,
+			supplier: {
+				name: '',
+				id: '',
+			},
+			warehouse: {
+				name: '',
+				id: '',
+			},
+			doctype: { num: null, name: '' },
+			refrenceNumber: '',
+		},
+		extras: { signature: '', image: '', name: '', remark: '' },
 	};
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
@@ -63,12 +99,12 @@ export class LikutService {
 	taskAssigmentPopupDateChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newDate: string }>();
 	taskAssigmentPopupAgentChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newAgent: string }>();
 
-	uniqueText = {
+	uniqueText: Partial<typeof this._text.store> = {
 		homeScreenAction: 'התחל ליקוט',
 		mainTasks: `משימות ליקוט`,
 		teudaName: `תעודת ליקוט`,
 		collected: `לוקט`,
-		quantityCollected: { '0': `יחידות שלוקטו`, '0-2': 'אריזות שלוקטו', '0-3': 'מחיר מעודכן', '1': 'כמות שלוקטה', '2': 'כמות שלוקטה' },
+		quantityCollected: { '0': `יחידות שלוקטו`, '0-2': 'אריזות שלוקטו', '0-3': 'מחיר מעודכן', '0-4': '', '1': 'כמות שלוקטה', '2': 'כמות שלוקטה' },
 		name: {
 			'1': 'שם מלקט',
 			'2': 'שם בודק',
@@ -104,6 +140,10 @@ export class LikutService {
 		return this.likutAdminState(userAdminToValue.isLikutManager);
 	}
 
+	get isMekabel() {
+		return this.likutAdminState(userAdminToValue.isMekabel);
+	}
+
 	private updateAdminType() {
 		this.Admin ??= localStorage.getItem('Admin') as AdminTypes;
 
@@ -135,18 +175,6 @@ export class LikutService {
 			this.isLikutAppActive$.next(val);
 		}
 		return val;
-	}
-
-	shouldSeeTextOver(value: LikutStatus): boolean {
-		switch (value) {
-			case '2':
-				return this.likutAdminTypes['melaket'];
-			case '3':
-				return this.likutAdminTypes['checker'];
-
-			default:
-				return false;
-		}
 	}
 
 	refreshAllAdminTypes() {
@@ -186,6 +214,7 @@ export class LikutService {
 	}
 
 	private replaceTextForLikut() {
+		this.handlePopulateMekabelText();
 		this._text.updateTextStore(this.uniqueText);
 	}
 
@@ -235,6 +264,27 @@ export class LikutService {
 			sub: [],
 			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },
 		};
+
+		this.likutMekabelOpenedState = {
+			main: {
+				clientid: '',
+				clientName: '',
+				status: '0',
+				rows: [],
+				totalRow: 0,
+				supplier: {
+					name: '',
+					id: '',
+				},
+				warehouse: {
+					name: '',
+					id: '',
+				},
+				doctype: null,
+				refrenceNumber: '',
+			},
+			extras: { signature: '', image: '', name: '', remark: '' },
+		};
 	}
 
 	private getAllLikutUsers(mode: 'all' | 'assignment') {
@@ -271,5 +321,21 @@ export class LikutService {
 				this.usersForAssignment$.next(res.recordset);
 			},
 		});
+	}
+
+	handlePopulateMekabelText() {
+		if (!this.isMekabel) return;
+
+		const textOverride: Partial<typeof this.uniqueText> = {
+			teudaName: 'תעודת קבלה למחסן',
+			quantityCollected: { '0': 'יחידות שהתקבלו', '0-2': 'אריזות שהתקבלו', '0-3': 'הנחה', '0-4': 'מחיר', '1': 'כמות שהתקבלה', '2': 'כמות שהתקבלה' },
+			name: {
+				'1': 'שם מקבל',
+				'2': 'שם בודק',
+				'3': 'שם מטפל',
+			},
+		};
+
+		this.uniqueText = { ...this.uniqueText, ...textOverride };
 	}
 }

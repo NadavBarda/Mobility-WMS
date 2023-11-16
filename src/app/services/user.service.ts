@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { LoginUser } from '../Interfaces/users';
+import { AdminTypes, LoginUser } from '../Interfaces/users';
 import { StoreService } from './store.service';
 
 @Injectable({
@@ -9,7 +9,7 @@ import { StoreService } from './store.service';
 export class UserService {
 	agentEmail$ = new BehaviorSubject('');
 	isTestUser$ = new BehaviorSubject(false);
-	// isAdmin$ = new BehaviorSubject(false);
+	isAdmin$ = new BehaviorSubject(false);
 
 	constructor(private _ss: StoreService) {
 		this.handleInit();
@@ -24,6 +24,11 @@ export class UserService {
 		if (emailFromStorage) {
 			this.updateEmail(emailFromStorage);
 		}
+
+		const admin = this._ss.Admin;
+		if (admin) {
+			this.isAdmin$.next(admin === 'true');
+		}
 	}
 
 	updateTestUserState(newValue: boolean) {
@@ -34,5 +39,18 @@ export class UserService {
 		const { verifiedUser } = data;
 		this._ss.UserNameConnected = verifiedUser.UserName;
 		this._ss.AgentIdConnected = verifiedUser.AgentID;
+	}
+
+	refreshUserParams() {
+		const emailFromStorage = localStorage.getItem('AgentEmail');
+		if (emailFromStorage) {
+			this.updateEmail(emailFromStorage);
+		}
+
+		let admin = this._ss.Admin;
+		admin ||= localStorage.getItem('Admin') as AdminTypes | null;
+		if (admin) {
+			this.isAdmin$.next(admin === 'true');
+		}
 	}
 }

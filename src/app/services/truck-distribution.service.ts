@@ -42,7 +42,7 @@ export class TruckDistributionService {
 			'3': 'לא בשימוש',
 		},
 		ordered: 'כמות',
-		quantityCollected: { '0': `יחידות בפועל`, '0-2': 'אריזות בפועל', '0-3': '', '1': 'כמות בפועל', '2': 'כמות בפועל' },
+		quantityCollected: { '0': `יחידות בפועל`, '0-2': 'אריזות בפועל', '0-3': '', '0-4': '', '1': 'כמות בפועל', '2': 'כמות בפועל' },
 	};
 
 	truckDistributionOpened: { sub: TruckDistributionSubSQL[]; task: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string; remarks: string } } = {

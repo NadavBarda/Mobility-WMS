@@ -5,10 +5,10 @@ import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { DateAdapter } from '@angular/material/core';
 import { MatInput } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil, filter, merge, tap } from 'rxjs';
-import { Alert, AlertInDatabase, AlertPostBody, MsgType, MsgTypeOptions } from 'src/app/Interfaces/alerts';
+import { Alert, alertActivity, AlertInDatabase, AlertPostBody, MsgType, MsgTypeOptions } from 'src/app/Interfaces/alerts';
 import { Users } from 'src/app/Interfaces/users';
 import { AlertService } from 'src/app/services/alert.service';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
@@ -28,7 +28,7 @@ const maxDate = new Date(new Date().getTime() * YEAR * 10); // 10 years max
 const formDefaultValue = {
 	Name: '',
 	Msg: '',
-	Active: <typeof activeArray[number]>'0',
+	Active: <typeof activeArray[number]>alertActivity.active,
 	time: '',
 	clients: [],
 	clientsSearch: '',
@@ -57,6 +57,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		private _snackBar: MatSnackBar,
 		public _alert: AlertService,
 		public _loading: LoadingService,
+		private _acr: ActivatedRoute,
 	) {}
 
 	allAlerts: Alert[] = this._alert.Alerts;
@@ -92,7 +93,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	agentsToGet = [];
 
 	// selectedProducts = new FormControl<Product[]>([], { nonNullable: true, validators: ValidateArrayLength });
-	alertStatusControl = new FormControl<typeof activeArray[number]>('0', { nonNullable: true, validators: Validators.required });
+	alertStatusControl = new FormControl<typeof activeArray[number]>(alertActivity.active, { nonNullable: true, validators: Validators.required });
 
 	isEdittingAlert = false;
 	selectedAlertID = null;
@@ -141,6 +142,14 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	isAlertDrawerOpen = false;
 
+	isOnlyAgentAlerts = !location.pathname.includes('admin');
+
+	shouldShowStatusSelection = !this.isOnlyAgentAlerts;
+
+	openNewAlertOnInit = this._acr.snapshot.queryParams['newAlert'];
+
+	finishedSettingUpAllInformation$ = new BehaviorSubject<boolean>(false);
+
 	// isAllocationPage = location.pathname.includes('allocation');
 	// allocationPopupOpen = false;
 	// selectedAllocationProduct = new FormControl<Product | string>('');
@@ -148,18 +157,23 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	ngOnInit(): void {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation')) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
-			} else {
+			const CustomerInformation = localStorage.getItem('CustomerInformation');
+			if (!CustomerInformation) {
 				this.router.navigate(['login']);
+				return;
 			}
+
+			this._ss.CustomerInformation = JSON.parse(decompress(CustomerInformation));
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		if (this._ss.CustomerInformation.HasMultipleCompanies === '1') {
 			this.multiCompany = true;
 			this.companyNum = 0;
+		}
+
+		if (this.isOnlyAgentAlerts) {
+			this.msgTypes = this.msgTypes.filter(msg => msg.msgType === '1000');
 		}
 
 		const clients = localStorage.getItem('AllClients');
@@ -197,6 +211,14 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		}
 
 		this.refreshAlerts();
+
+		if (this.openNewAlertOnInit) {
+			this.finishedSettingUpAllInformation$.pipe(takeUntil(this.destroy$)).subscribe({
+				next: () => {
+					this.openNewAlertDrawer();
+				},
+			});
+		}
 	}
 
 	private _filterClients(name: string): AllClients[] {
@@ -250,27 +272,27 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	// }
 
 	handleGetSubmanagersFirst() {
-		if (this._ss.CustomerInformation.Submanagers === '1') {
-			if (!this._ss.agentsOfSubmanager.length) {
-				this._ss.getAdminAgents().subscribe({
-					next: res => {
-						if (typeof res == 'string') {
-							alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
-							return;
-						}
+		if (this._ss.CustomerInformation.Submanagers !== '1') {
+			this.getAllUsers();
+			return;
+		}
+		if (!this._ss.agentsOfSubmanager.length) {
+			this._ss.getAdminAgents().subscribe({
+				next: res => {
+					if (typeof res == 'string') {
+						alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+						return;
+					}
 
-						this._ss.agentsOfSubmanager = this.agentsToGet = res.recordset.map(obj => obj.Agent);
-						this.agentsToGet.push(this._ss.AgentIdConnected);
-					},
-					error: err => {
-						alert('שגיאת שרת');
-					},
-				});
-			} else {
-				this.agentsToGet = this._ss.agentsOfSubmanager;
-				this.getAllUsers();
-			}
+					this._ss.agentsOfSubmanager = this.agentsToGet = res.recordset.map(obj => obj.Agent);
+					this.agentsToGet.push(this._ss.AgentIdConnected);
+				},
+				error: err => {
+					alert('שגיאת שרת');
+				},
+			});
 		} else {
+			this.agentsToGet = this._ss.agentsOfSubmanager;
 			this.getAllUsers();
 		}
 	}
@@ -292,6 +314,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 						p[c.AgentID] = c;
 						return p;
 					}, {});
+					this.finishedSettingUpAllInformation$.next(true);
+					this.finishedSettingUpAllInformation$.complete();
 				},
 			});
 	}
@@ -322,7 +346,11 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		// this.allAlerts = this.allAlerts.map(alert => ({ ...alert, JSON: JSON.parse(alert.JSON) }));
 
-		this.allAlerts$.next(this.allAlerts);
+		let alerts = this.allAlerts;
+		if (this.isOnlyAgentAlerts) {
+			alerts = alerts.filter(al => al.MsgType === '1000' && al.JSON.agents?.includes(this._ss.AgentIdConnected));
+		}
+		this.allAlerts$.next(alerts);
 
 		console.log(this.allAlerts);
 		this._loading.changeLoadingStatuses({ isLoading: false });
@@ -571,6 +599,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				this.alertSuccess = true;
 
 				this.allAlerts = this._alert.Alerts = res.recordset.map(al => ({ ...al, JSON: JSON.parse(al.JSON) }));
+
 				this.form.reset();
 				this.refreshAlerts();
 				localStorage.setItem('Alerts', compress(JSON.stringify(this.allAlerts)));
@@ -632,6 +661,11 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	openNewAlertDrawer(formData: Required<typeof this.form.value> = { ...formDefaultValue, MsgType: Object.values(MsgType)[0]['msgType'] }) {
 		this.showHideFilterPopup(true);
+		if (this.isOnlyAgentAlerts) {
+			formData.Active = alertActivity.byDate;
+			formData.shouldAffectAllAgents = false;
+			formData.agents = [this.allAgentsRecord[this._ss.AgentIdConnected]];
+		}
 		this.form.setValue(formData);
 		setTimeout(() => {
 			this.form.updateValueAndValidity();
