@@ -136,7 +136,7 @@
 									<input matInput placeholder="התראה" type="text" formControlName="Msg" required />
 									<mat-error *ngIf="form.controls.Msg.invalid">שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
-								<mat-form-field color="primary">
+								<mat-form-field color="primary" *ngIf="!isOnlyAgentAlerts">
 									<mat-label>סוג התראה</mat-label>
 									<mat-select formControlName="MsgType">
 										<mat-option *ngFor="let type of msgTypes" [value]="type.msgType">
