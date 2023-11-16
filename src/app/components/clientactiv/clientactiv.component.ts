@@ -15,7 +15,7 @@ import { MsgType } from 'src/app/Interfaces/alerts';
 	styleUrls: ['./clientactiv.component.scss'],
 })
 export class ClientactivComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public device: DeviceInfoService, private http: HttpClient, private _alert: AlertService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public device: DeviceInfoService, private http: HttpClient, public _alert: AlertService) {}
 
 	form = this._fb.nonNullable.group({
 		Report: ['', Validators.required],
@@ -257,5 +257,9 @@ export class ClientactivComponent implements OnInit {
 
 	handleNavigationToVisitsReport() {
 		this.router.navigate(['activ'], { queryParams: { clientid: this._ss.OneClientInfo.ClientId } });
+	}
+
+	navigateToAlerts(): void {
+		this.router.navigate(['manage-alerts'], { queryParams: { newAlert: true }, replaceUrl: true });
 	}
 }

@@ -30,6 +30,7 @@ import { StorageService } from 'src/app/services/storage.service';
 import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
 import { DomSanitizer } from '@angular/platform-browser';
 import { AppStyleService } from 'src/app/services/app-style.service';
+import { AlertService } from 'src/app/services/alert.service';
 
 @Component({
 	selector: 'app-home',
@@ -54,6 +55,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		private _IDB: IndexedDBService,
 		private _storage: StorageService,
 		private _style: AppStyleService,
+		public _alert: AlertService,
 	) {
 		super();
 	}
@@ -124,6 +126,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	showSuppliersButton = false;
 	showClientsButton = true;
+
+	willNeedToUpdate = false;
 
 	async ngOnInit() {
 		this.setupClickTracker();
@@ -243,6 +247,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			// }
 		}
 
+		this.willNeedToUpdate = this.resolveWhetherWillNeedToUpdate();
+
 		if (this.isBIUser && !this._ss.biUserAvailableReports.length) {
 			for (const response of await Promise.allSettled(this.reportsEndpointsArray.map(endpoint => fetch(endpoint)))) {
 				if (response.status === 'fulfilled' && response.value.ok) {
@@ -301,6 +307,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 									// localStorage.removeItem("SpecPriceSs")
 									localStorage.setItem('Updating', 'true');
 									this.Updating = true;
+									this.willNeedToUpdate = true;
 									// localStorage.removeItem("DailyOrder")
 									localStorage.removeItem('refresh');
 									localStorage.removeItem('SaveMainGroups');
@@ -337,6 +344,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 				);
 			} else {
 				this.ShowOptions = true;
+				this.willNeedToUpdate = false;
 			}
 		} else {
 			// this.ShowOptions = false;
@@ -367,6 +375,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 									//  localStorage.removeItem("AllProductsPricess")
 									//  localStorage.removeItem("SpecPriceSs")
 									localStorage.setItem('Updating', 'true');
+									this.willNeedToUpdate = true;
 									//  localStorage.removeItem("DailyOrder")
 									localStorage.removeItem('refresh');
 									localStorage.removeItem('SaveMainGroups');
@@ -873,6 +882,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	refreshAllParameters() {
 		this.refreshCustomerParameters();
 		this.refreshServicesParameters();
+		this._user.refreshUserParams();
+		this._alert.refreshAlertsParams();
 	}
 
 	refreshCustomerParameters() {
@@ -963,6 +974,18 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		} catch (err) {
 			console.log(err);
 		}
+	}
+
+	resolveWhetherWillNeedToUpdate(): boolean {
+		const lastUpdate = localStorage.getItem('lastupdate');
+
+		if (!lastUpdate) return true;
+
+		const updating = localStorage.getItem('Updating') && localStorage.getItem('Updating') !== 'false';
+
+		if (updating) return true;
+
+		return false
 	}
 
 	showHideMenu(): void {

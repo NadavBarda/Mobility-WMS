@@ -1,6 +1,7 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectorRef, AfterViewInit } from '@angular/core';
 import { FormBuilder, FormControl, NonNullableFormBuilder } from '@angular/forms';
+import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
@@ -217,8 +218,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	ngOnDestroy() {
-		this._ss.performance = [];
-
 		this.destroy$.next();
 		this.destroy$.complete();
 
@@ -232,12 +231,18 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			this.video.pause();
 		}
 
+		this.normalizeCurrentlyEdittedTaskNumbers();
+
 		clearInterval(this.intervalID);
 	}
 
 	handleSettingUpClientName() {
 		switch (location.pathname.split('/')[1] as TruckOrLikutModes) {
 			case 'likut':
+				if (this.isLikutMekabel) {
+					this.clientName = this._likut.likutMekabelOpenedState.main.clientName;
+					break;
+				}
 				this.clientName = this._likut.likutOpenedNewRoutesState.task.clientName;
 				break;
 			case 'truck-loading':
@@ -575,7 +580,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		const { singles, packs, itemID, collected, collectedPacks, docID, totalQuantity } = quantities;
 
 		if (this.isLikutMekabel) {
-			// this.validQuantitiesState[itemID] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
+			this.validQuantitiesState[itemID] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
 
 			this.checkboxState[itemID] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
 			return false;
@@ -722,6 +727,29 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				console.log('i should never show');
 			}
 		}
+	}
+
+	handleCheckboxPressLikutMekabel(line: LikutMekabelDisplay, event: MatCheckboxChange) {
+		line.opened = true;
+
+		const { ProductId } = line.likut;
+
+		const newCheckState = event.checked;
+
+		if (this.worksInBothSinglesAndPackQuantity || this.worksInSinglesQuantity) {
+			line.likut.TeudaQtyKabala = newCheckState ? line.likut.TeudaQty : 0;
+		}
+
+		if (this.worksInBothSinglesAndPackQuantity || this.worksInPackQuantity) {
+			line.likut.TeudaPackQtyKabala = newCheckState ? line.likut.TeudaPackQty : 0;
+		}
+
+		// this.checkboxState[ProductId] = !this.checkboxState[ProductId];
+		const { TeudaQty: singles, TeudaPackQty: packs, TeudaQtyKabala: collected, TeudaPackQtyKabala: collectedPacks } = line.likut;
+
+		this.handleChangeValidityColor({ collected, collectedPacks, docID: '', itemID: ProductId, packs, singles, totalQuantity: 0 });
+
+		this._change.detectChanges();
 	}
 
 	async moveToFinishTask() {
@@ -1341,14 +1369,14 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	normalizeCurrentlyEdittedTaskNumbers() {
-		if (!this.currentlyEdittedTask || !this.currentlyEdittedTaskLikutMekabel) return;
+		if (!this.currentlyEdittedTask && !this.currentlyEdittedTaskLikutMekabel) return;
 		if (this.isProductWithLikut(this.currentlyEdittedTask)) {
 			this.currentlyEdittedTask.likut.LikutQty = +formatNumberToMaxPrecision(+this.currentlyEdittedTask.likut.LikutQty || 0);
 			this.currentlyEdittedTask.likut.LikutPackQty = +formatNumberToMaxPrecision(+this.currentlyEdittedTask.likut.LikutPackQty || 0);
 			return;
 		}
 
-		if (this.isLikutMekabel) {
+		if (this.isProductWithLikutMekabel(this.currentlyEdittedTaskLikutMekabel)) {
 			this.currentlyEdittedTaskLikutMekabel.likut.TeudaQtyKabala = +formatNumberToMaxPrecision(+this.currentlyEdittedTaskLikutMekabel.likut.TeudaQtyKabala || 0);
 			this.currentlyEdittedTaskLikutMekabel.likut.TeudaPackQtyKabala = +formatNumberToMaxPrecision(+this.currentlyEdittedTaskLikutMekabel.likut.TeudaPackQtyKabala || 0);
 			this.currentlyEdittedTaskLikutMekabel.likut.PriceOut = +formatNumberToMaxPrecision(+this.currentlyEdittedTaskLikutMekabel.likut.PriceOut || 0);

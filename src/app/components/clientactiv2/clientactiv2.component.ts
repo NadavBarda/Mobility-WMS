@@ -12,7 +12,7 @@ import { IsAlertActivePipe } from 'src/app/Pipes/is-alert-active.pipe';
 	styleUrls: ['./clientactiv2.component.scss'],
 })
 export class Clientactiv2Component implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _acr: ActivatedRoute, private _alert: AlertService) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _acr: ActivatedRoute, public _alert: AlertService) {}
 
 	public form = this._fb.group({
 		Report: [<string | null>'', Validators.required],
@@ -49,9 +49,6 @@ export class Clientactiv2Component implements OnInit, OnDestroy {
 	public FinishBikor;
 
 	addToVisitAlertText = '';
-
-	//==========================================================================================================================================================>
-	//==========================================================================================================================================================>
 
 	ngOnInit(): void {
 		if (this._ss.OneClientInfo === null) {
@@ -141,7 +138,6 @@ export class Clientactiv2Component implements OnInit, OnDestroy {
 	public BackToClientCard() {
 		history.back();
 	}
-	//==========================================================================================================================================================>
 
 	public CloseSentReportPopOpen() {
 		this.ConfirmSentReport = false;
@@ -264,5 +260,9 @@ export class Clientactiv2Component implements OnInit, OnDestroy {
 
 	showHideLogoutPopup(value: boolean): void {
 		this.showLogoutPopup = value;
+	}
+
+	navigateToAlerts(): void {
+		this.router.navigate(['manage-alerts'], { queryParams: { newAlert: true }, replaceUrl: true });
 	}
 }

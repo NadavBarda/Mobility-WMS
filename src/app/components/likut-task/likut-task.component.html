@@ -338,7 +338,7 @@
 												</div>
 											</div>
 											<div class="product-line-left-column-down">
-												<mat-checkbox color="primary" [(ngModel)]="checkboxState[line.likut.ProductId]" (click)="handleCheckboxPress(line)"></mat-checkbox>
+												<mat-checkbox color="primary" [checked]="checkboxState[line.likut.ProductId]" (change)="handleCheckboxPressLikutMekabel(line, $event)"></mat-checkbox>
 											</div>
 										</div>
 										<div class="product-line-left-column flex-column justify-align-center gap">

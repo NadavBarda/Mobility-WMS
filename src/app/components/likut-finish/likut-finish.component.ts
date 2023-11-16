@@ -342,6 +342,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	handleSaveButton() {
 		if (!this.isTruckDistribution || this.shouldShowPDFPopup$.value) {
 			this.BackToProducts();
+			return
 		}
 
 		if (!this.signatureState$.value.signed) {

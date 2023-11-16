@@ -253,6 +253,7 @@ const routes: Routes = [
 	},
 
 	//m
+	{ path: 'manage-alerts', component: AlertManagerComponent, title: `${HOST} - Alerts` },
 	{ path: 'mobilitydashbord', component: MobilitydashbordComponent, title: `${HOST} - Dashboard` },
 	{ path: 'mobilitydashbord-B2B', component: MobilitydashbordComponent },
 	{ path: 'mobilitydashbord-B2B-autolux', component: MobilitydashbordComponent },

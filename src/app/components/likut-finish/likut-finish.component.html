@@ -125,7 +125,7 @@
 										<canvas style="border: 1px black solid; background-color: #fff" [width]="windowWidth / 2" id="signature"></canvas>
 										<span class="order-step__block-row-delete absolute zoom-on-tablet" (click)="signaturePad.clear()"></span>
 									</div>
-									<div class="flex gap justify-between pb-6">
+									<div class="flex gap justify-between pb-6" *ngIf="!isLikut">
 										<button class="order-step__block-button eye-icon" *ngIf="(pdfSRC$ | async) && _truckDistribution.parametersDictionary.showPDF" (click)="togglePDFPopup()">
 											הצג מסמך
 										</button>
