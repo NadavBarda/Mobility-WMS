@@ -1,6 +1,6 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { catchError, from, map, Observable, switchMap } from 'rxjs';
@@ -15,7 +15,15 @@ import { MsgType } from 'src/app/Interfaces/alerts';
 	styleUrls: ['./clientactiv.component.scss'],
 })
 export class ClientactivComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public device: DeviceInfoService, private http: HttpClient, public _alert: AlertService) {}
+	constructor(
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		public device: DeviceInfoService,
+		private http: HttpClient,
+		public _alert: AlertService,
+		private _acr: ActivatedRoute,
+	) {}
 
 	form = this._fb.nonNullable.group({
 		Report: ['', Validators.required],
@@ -49,6 +57,8 @@ export class ClientactivComponent implements OnInit {
 	image: File | null = null;
 
 	addToVisitAlertText = '';
+
+	openOnExit = this._acr.snapshot.queryParams['exit'] === 'true';
 
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
@@ -260,6 +270,6 @@ export class ClientactivComponent implements OnInit {
 	}
 
 	navigateToAlerts(): void {
-		this.router.navigate(['manage-alerts'], { queryParams: { newAlert: true }, replaceUrl: true });
+		this.router.navigate(['manage-alerts'], { queryParams: { newAlert: true, backTwice: this.openOnExit ? null : true }, replaceUrl: true });
 	}
 }

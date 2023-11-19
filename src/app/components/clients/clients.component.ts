@@ -3207,13 +3207,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this._ss.CustomerInformation.CustChange1 === '1' ) {
-			this.router.navigate(['client-activ2'], { queryParams: { exit: openOnExit ? true : null } });
-		} else if (this._ss.CustomerInformation.CustChange1 === '2') {
-			this.router.navigate(['client-activ3'], { queryParams: { exit: openOnExit ? true : null } });
-		} else {
-			this.router.navigate(['client-activ']);
-		}
+		const clientActivMap = {
+			'0': 'client-activ',
+			'1': 'client-activ2',
+			'2': 'client-activ3',
+		};
+
+		const goTo = clientActivMap[this._ss.CustomerInformation.CustChange1 || '0'] || 'client-activ';
+
+		this.router.navigate([goTo], { queryParams: { exit: openOnExit ? true : null } });
 	}
 
 	handleCheckingTeudotAlreadySentButFailed() {

@@ -11,7 +11,7 @@ import { IsAlertActivePipe } from 'src/app/Pipes/is-alert-active.pipe';
 	templateUrl: './clientactiv2.component.html',
 	styleUrls: ['./clientactiv2.component.scss'],
 })
-export class Clientactiv2Component implements OnInit, OnDestroy {
+export class Clientactiv2Component implements OnInit {
 	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _acr: ActivatedRoute, public _alert: AlertService) {}
 
 	public form = this._fb.group({
@@ -50,13 +50,15 @@ export class Clientactiv2Component implements OnInit, OnDestroy {
 
 	addToVisitAlertText = '';
 
+	openOnExit = !!this._acr.snapshot.queryParams['exit'];
+
 	ngOnInit(): void {
 		if (this._ss.OneClientInfo === null) {
 			this.router.navigate(['clients']);
 			return;
 		}
 
-		if (this._acr.snapshot.queryParams['exit']) {
+		if (this.openOnExit) {
 			this.showActivityProducts = false;
 		}
 
@@ -112,14 +114,6 @@ export class Clientactiv2Component implements OnInit, OnDestroy {
 				}
 			});
 		});
-	}
-
-	ngOnDestroy(): void {
-		// if (this._acr.snapshot.queryParams['exit']) {
-		// 	const clientid = this._ss.OneClientInfo.ClientId;
-		// 	localStorage.removeItem('knisa' + clientid);
-		// 	localStorage.removeItem('PendingBikor');
-		// }
 	}
 
 	public Knisa() {
@@ -263,6 +257,6 @@ export class Clientactiv2Component implements OnInit, OnDestroy {
 	}
 
 	navigateToAlerts(): void {
-		this.router.navigate(['manage-alerts'], { queryParams: { newAlert: true }, replaceUrl: true });
+		this.router.navigate(['manage-alerts'], { queryParams: { newAlert: true, backTwice: this.openOnExit ? null : true }, replaceUrl: true });
 	}
 }

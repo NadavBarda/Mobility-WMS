@@ -720,6 +720,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	HasMultiplleCompanysPop = false;
 	ShowCompanys;
+	isMovingToSuppliers = false;
 
 	async MoveToClients(moveTo: 'clients' | 'suppliers' = 'clients') {
 		const updating = localStorage.getItem('Updating') !== 'false';
@@ -737,6 +738,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			}
 
 			this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+
+			this.isMovingToSuppliers = moveTo === 'suppliers';
 
 			if (this.HasMultipleCompanys === '2' && this.online === true) {
 				this.HasMultiplleCompanysPop = true;
@@ -772,14 +775,16 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	handleNavigateToClientsPage(path: 'clients' | 'suppliers' = 'clients') {
 		const route = ['clients'];
-		if (path === 'suppliers') {
-			route.push(path);
+		if (path === 'suppliers' || this.isMovingToSuppliers) {
+			route.push('suppliers');
 		}
 		this.router.navigate(route);
 	}
 
 	NoChoose() {
 		this.HasMultiplleCompanysPop = false;
+
+		this.isMovingToSuppliers = false;
 
 		this.ShowOptions = true;
 	}
@@ -985,7 +990,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 		if (updating) return true;
 
-		return false
+		return false;
 	}
 
 	showHideMenu(): void {

@@ -148,6 +148,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	openNewAlertOnInit = this._acr.snapshot.queryParams['newAlert'];
 
+	historyBackTwice = this._acr.snapshot.queryParams['backTwice'];
+
 	finishedSettingUpAllInformation$ = new BehaviorSubject<boolean>(false);
 
 	// isAllocationPage = location.pathname.includes('allocation');
@@ -401,9 +403,9 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		this.destroy$.next();
 		this.destroy$.complete();
 
-		// if (this.openNewAlertOnInit) {
-		// 	history.go(-1)
-		// }
+		if (this.historyBackTwice) {
+			history.go(-1);
+		}
 	}
 
 	showHideFilterPopup(value): void {

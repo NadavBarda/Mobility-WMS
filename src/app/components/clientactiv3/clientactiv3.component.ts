@@ -64,6 +64,8 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 	addToVisitAlertText = '';
 
+	openOnExit = !!this._acr.snapshot.queryParams['exit'];
+
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
 	ngOnInit(): void {
@@ -72,7 +74,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 			return;
 		}
 
-		if (this._acr.snapshot.queryParams['exit']) {
+		if (this.openOnExit) {
 			this.showActivityProducts = false;
 		}
 
@@ -418,6 +420,6 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 	}
 
 	navigateToAlerts(): void {
-		this.router.navigate(['manage-alerts'], { queryParams: { newAlert:true }, replaceUrl: true });
+		this.router.navigate(['manage-alerts'], { queryParams: { newAlert: true, backTwice: this.openOnExit ? null : true }, replaceUrl: true });
 	}
 }
