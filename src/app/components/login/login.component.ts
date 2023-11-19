@@ -14,6 +14,7 @@ import { UserService } from 'src/app/services/user.service';
 import { customerInformationMockTest, customerInformationMockIdan88, userResponseMock } from './login-mock';
 import { StorageService } from 'src/app/services/storage.service';
 import { B2bService } from 'src/app/services/b2b.service';
+import { MatButtonToggleChange } from '@angular/material/button-toggle';
 
 @Component({
 	selector: 'app-login',
@@ -108,6 +109,26 @@ export class LoginComponent implements OnInit {
 		this.CompanyNotFilled = false;
 
 		document.getElementById('customernumber').style.border = null;
+	}
+
+	loginLocalhost(e: MatButtonToggleChange) {
+		if (e.value === 'user') {
+			this.form.setValue({
+				AgentId: '10',
+				Password: '0',
+				CustomerNumber: '.30000',
+			});
+		}
+
+		if (e.value === 'admin') {
+			this.form.setValue({
+				AgentId: '17',
+				Password: '0',
+				CustomerNumber: '.30000',
+			});
+		}
+
+		this.Login();
 	}
 
 	async Login(bool = false) {

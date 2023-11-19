@@ -3192,7 +3192,22 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	handleBikurShortcutNavigate(client: AllClients, openOnExit = false) {
 		this._ss.OneClientInfo = client;
 
-		if (this._ss.CustomerInformation.CustChange1 === '1') {
+		if (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.CustChange1 === '2') {
+			if (!openOnExit && client.Knisa !== 'true') {
+				const date = new Date();
+				localStorage.setItem('knisa' + this._ss.OneClientInfo.ClientId, JSON.stringify(date));
+
+				alert(' כניסה ללקוח ' + this._ss.OneClientInfo.Client_Name + ' בשעה ' + date.toString().slice(15, 24));
+
+				this.PendingBikor.push({ Knisa: this._ss.OneClientInfo.ClientId });
+
+				localStorage.setItem('PendingBikor', JSON.stringify(this.PendingBikor));
+				client.Knisa = 'true';
+				return;
+			}
+		}
+
+		if (this._ss.CustomerInformation.CustChange1 === '1' ) {
 			this.router.navigate(['client-activ2'], { queryParams: { exit: openOnExit ? true : null } });
 		} else if (this._ss.CustomerInformation.CustChange1 === '2') {
 			this.router.navigate(['client-activ3'], { queryParams: { exit: openOnExit ? true : null } });

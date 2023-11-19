@@ -400,6 +400,10 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
+
+		// if (this.openNewAlertOnInit) {
+		// 	history.go(-1)
+		// }
 	}
 
 	showHideFilterPopup(value): void {

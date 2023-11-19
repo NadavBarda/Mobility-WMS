@@ -10,7 +10,15 @@
 				</video> -->
 				<div class="auth__avatar image"></div>
 				<ng-container *ngIf="isLocalhost">
-					<button mat-raised-button color="primary" type="button" (click)="Login(true)">Login .30000</button>
+					<h2 style="margin:4px">Fast Login</h2>
+					<mat-button-toggle-group color="primary" aria-label="Fast Login" (change)="loginLocalhost($event)">
+						<mat-button-toggle style="background: var(--main-color); color: var(--secondary-color)" value="user">User</mat-button-toggle>
+						<mat-button-toggle style="background: var(--main-color); color: var(--secondary-color)" value="admin">Admin</mat-button-toggle>
+					</mat-button-toggle-group>
+					<!-- <div class="row">
+						<button mat-raised-button color="primary" type="button" (click)="Login(true)">Login .30000</button>
+						<button mat-raised-button color="primary" type="button" (click)="Login(true)">Login .30000</button>
+					</div> -->
 				</ng-container>
 				<div class="auth__form-controls">
 					<div class="auth__form-block">

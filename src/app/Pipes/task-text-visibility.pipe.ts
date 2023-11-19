@@ -17,10 +17,10 @@ export class TaskTextVisibilityPipe implements PipeTransform {
 				return taskStatus === '1' || taskStatus === '2' || taskStatus === '5';
 			case 'melaket':
 			case 'melaketm':
-				return taskStatus === '1' || taskStatus === '2' || taskStatus === '6';
+				return taskStatus === '2' || taskStatus === '6';
 			case 'checker':
 			case 'checkerm':
-				return taskStatus === '2' || taskStatus === '6';
+				return taskStatus === '3' || taskStatus === '4' || taskStatus === '6';
 			case 'loadingmanager':
 			case 'maamis':
 			case 'nahag':
