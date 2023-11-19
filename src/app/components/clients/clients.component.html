@@ -155,7 +155,7 @@
 							<div class="shop__card-block">
 								<div
 									class="shop__card-basket shop__card-basket_bikur"
-									(click)="handleBikurShortcutNavigate(ac)"
+									(click)="handleBikurShortcutNavigate(ac, ac.Knisa === 'true')"
 									[ngClass]="{ 'shop__card-basket_bikur-in': ac.Knisa === 'false', 'shop__card-basket_bikur-out': true }"
 									*ngIf="hasBikurIcon"
 								></div>

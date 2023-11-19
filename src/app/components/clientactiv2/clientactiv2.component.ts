@@ -115,11 +115,11 @@ export class Clientactiv2Component implements OnInit, OnDestroy {
 	}
 
 	ngOnDestroy(): void {
-		if (this._acr.snapshot.queryParams['exit']) {
-			const clientid = this._ss.OneClientInfo.ClientId;
-			localStorage.removeItem('knisa' + clientid);
-			localStorage.removeItem('PendingBikor');
-		}
+		// if (this._acr.snapshot.queryParams['exit']) {
+		// 	const clientid = this._ss.OneClientInfo.ClientId;
+		// 	localStorage.removeItem('knisa' + clientid);
+		// 	localStorage.removeItem('PendingBikor');
+		// }
 	}
 
 	public Knisa() {

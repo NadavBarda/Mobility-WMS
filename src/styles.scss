@@ -1882,3 +1882,9 @@ snack-bar-container.snack-bar {
 .force-valid-color {
 	color: var(--valid-color) !important;
 }
+
+
+.mat-button-toggle-appearance-standard{
+	background: var(--main-color);
+	color:var(--secondary-color);
+ }

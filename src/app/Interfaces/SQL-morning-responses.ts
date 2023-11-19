@@ -196,6 +196,7 @@ export interface AllClients {
 	CustEmail?: string;
 	CustMobile?: string;
 	AddObligo?: number;
+	Knisa?: string;
 }
 
 export interface ProductGroups {
