@@ -803,6 +803,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			await this.handleGetAllClients();
 		}
 
+
 		for (let x = 0; x < this.AllClients.length; x++) {
 			if (this.AllClients[x].company === Company) {
 				this._ss.AllClientsTwoCompanys.push(this.AllClients[x]);
