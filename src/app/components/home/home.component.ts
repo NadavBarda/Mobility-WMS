@@ -31,6 +31,8 @@ import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
 import { DomSanitizer } from '@angular/platform-browser';
 import { AppStyleService } from 'src/app/services/app-style.service';
 import { AlertService } from 'src/app/services/alert.service';
+import { CustomerInformationOverrideModalComponent } from './customerInformationPopup.component';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
 	selector: 'app-home',
@@ -56,6 +58,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		private _storage: StorageService,
 		private _style: AppStyleService,
 		public _alert: AlertService,
+		private dialog: MatDialog,
 	) {
 		super();
 	}
@@ -224,6 +227,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		if (localStorage.getItem('AllClients') !== null) {
 			this.AllClients = decompress(localStorage.getItem('AllClients'));
 			this.AllClients = JSON.parse(this.AllClients);
+
+			this.determineWhetherShouldShowSuppliersButton();
 		}
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
@@ -299,6 +304,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 								this.AllClients = res;
 								this.AllClients = this.AllClients.recordset;
 
+								this.determineWhetherShouldShowSuppliersButton();
+
 								if (this.AllClients !== null && this.AllClients !== undefined && res !== 'RequestError' && res !== 'ConnectionError') {
 									// localStorage.removeItem("AllProducts")
 									// localStorage.removeItem("AllDocTypesSave")
@@ -367,6 +374,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 							res => {
 								this.AllClients = res;
 								this.AllClients = this.AllClients.recordset;
+
+								this.determineWhetherShouldShowSuppliersButton();
 
 								if (this.AllClients !== null && this.AllClients !== undefined && res !== 'RequestError' && res !== 'ConnectionError') {
 									//  localStorage.removeItem("AllProducts")
@@ -522,6 +531,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 							return resolve();
 						}
 						this.AllClients = res.recordset;
+
+						this.determineWhetherShouldShowSuppliersButton();
 
 						localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
 
@@ -803,7 +814,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			await this.handleGetAllClients();
 		}
 
-
 		for (let x = 0; x < this.AllClients.length; x++) {
 			if (this.AllClients[x].company === Company) {
 				this._ss.AllClientsTwoCompanys.push(this.AllClients[x]);
@@ -895,12 +905,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	refreshCustomerParameters() {
 		this.populateHideReportBlockedPaths();
 
-		if (this._ss.CustomerInformation.Suppliers) {
-			const split = (this._ss.CustomerInformation.Suppliers as string).split('_');
-
-			this.showSuppliersButton = split.includes('1') || split.includes('2');
-			this.showClientsButton = !split.includes('2');
-		}
+		this.determineWhetherShouldShowSuppliersButton();
 	}
 
 	refreshServicesParameters() {
@@ -911,6 +916,18 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this._truckLoading.handleTruckLoadingInit();
 
 		this._receipts.refreshReceiptsParameters();
+	}
+
+	determineWhetherShouldShowSuppliersButton() {
+		if (!this.AllClients?.length || !this._ss.CustomerInformation.Suppliers) return;
+
+		const { Suppliers } = this._ss.CustomerInformation;
+
+		if (Suppliers === '1' || Suppliers === '2') {
+			this.showSuppliersButton = !!this.AllClients.filter(ac => ac.CE4 && ac.CE4.toLowerCase().includes('supplier')).length;
+
+			this.showClientsButton = Suppliers !== '2' || !!this.AllClients.filter(ac => !ac.CE4 || !ac.CE4.toLowerCase().includes('supplier')).length;
+		}
 	}
 
 	// downloadImage(src,filename){
@@ -1034,5 +1051,14 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {
 		return this._util.pipeASubjectDestoryer(storeServiceMethod, this.destroy$);
+	}
+
+	openCustomerInformationOverrideModal() {
+		const customerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation')));
+
+		this.dialog.open(CustomerInformationOverrideModalComponent, {
+			// width: '250px',
+			data: customerInformation,
+		});
 	}
 }

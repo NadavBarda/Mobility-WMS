@@ -26,6 +26,9 @@ export interface Product2 extends Product {
 	Weight?: number;
 	Type?: number;
 	weightMode?: 'weight' | 'singles';
+	packsWeightMode?: 'boxes' | 'packs';
+	originalItemPack?: number;
+	Unit?:string;
 }
 
 type Base = 'base';
@@ -74,6 +77,8 @@ export interface AllOrder {
 	weightMode?: 'weight' | 'singles';
 	Weight?: number;
 	Type?: number;
+	originalItemPack?: number;
+	packsWeightMode?: 'boxes' | 'packs';
 }
 export interface AllOrderOverwrites extends Partial<AllOrder> {}
 

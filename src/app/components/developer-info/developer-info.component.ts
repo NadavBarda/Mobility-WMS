@@ -3,10 +3,10 @@ import { getSupportedInputTypes, Platform, supportsPassiveEventListeners, suppor
 
 import { GeolocationService } from '@ng-web-apis/geolocation';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { BehaviorSubject, from, Subject, Subscription, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, from, map, startWith, Subject, Subscription, take, takeUntil } from 'rxjs';
 import SignaturePad from 'signature_pad';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
-import { FormControl } from '@angular/forms';
+import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { liveQuery } from 'dexie';
 import { WindowWithBarcodeDetector } from 'src/app/Interfaces/window-with-barcode-generator';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
@@ -14,10 +14,14 @@ import { StoreService } from 'src/app/services/store.service';
 // import { PDFDocument } from 'pdf-lib';
 
 // import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, version } from 'pdfjs-dist';
-import { DOCUMENT } from '@angular/common';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { lorem } from './lorem';
 // import jsPDF from 'jspdf';
 import { HttpClient } from '@angular/common/http';
+import { compress, decompress } from 'lz-string';
+import { MatDialog, MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 // import { PanZoomAPI, PanZoomConfig } from 'ngx-panzoom';
 // import * as Hammer from 'hammerjs';
 
@@ -37,6 +41,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		public _ss: StoreService,
 		private _zone: NgZone,
 		private http: HttpClient,
+		private dialog: MatDialog,
 		@Inject(DOCUMENT) private document,
 	) {
 		// const pdfWorkerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.js`;

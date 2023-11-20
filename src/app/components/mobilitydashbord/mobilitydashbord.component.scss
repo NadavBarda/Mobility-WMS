@@ -45,11 +45,12 @@
 			top: initial;
 			font-size: 14px;
 			line-break: anywhere;
-			bottom: 6vh;
+			bottom: 1vh;
 			width: 80%;
 			font-weight: 600;
 			letter-spacing: 0;
 			direction: rtl;
+			line-height: 14px;
 		}
 		position: absolute;
 		background-color: white;
@@ -85,7 +86,7 @@
 		&__send-changes-block {
 			position: absolute;
 			font-weight: bold;
-			bottom: -6rem;
+			bottom: -5rem;
 			width: 100%;
 			font-size: 14px;
 			font-style: normal;

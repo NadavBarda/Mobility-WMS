@@ -32,11 +32,19 @@
 		<!-- markup for product detail popup -->
 		<div class="popup" *ngIf="isTeudaEditPopupOpen" style="z-index: 1002">
 			<div class="overlay"></div>
+			<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark">
+				<span style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup?.TeudaRemark }}.
+				<span *ngIf="selectedTeudaToOpenPopupRemarks.length">{{ (selectedTeudaToOpenPopupRemarks | filterArray).join() }}.</span>
+			</div>
+			<div class="product-detail__title" *ngIf="openedTeudaClientName">
+				{{ openedTeudaClientName }}
+			</div>
 			<div class="product-detail-popup popup__content">
-				<div class="popup__close" (click)="toggleTeudaPopup('close')" *ngIf="shouldAllowClosingPopup" style="width: 30px; height: 30px; background-color: black"></div>
+				<div class="popup__close" (click)="toggleTeudaPopup('close')" style="width: 30px; height: 30px; background-color: black"></div>
+
 				<div class="product-detail__wrapper">
 					<table *ngIf="!shouldShowTeudaAlreadyChangedPopup">
-						<tr>
+						<tr class="fixed-table-headers">
 							<th #teudotTableNames>שם פריט</th>
 							<th>קוד פריט</th>
 							<th>יחידות</th>
@@ -55,7 +63,12 @@
 							<td [ngClass]="{ 'value-changed': +pte.TeudaPackQuantity !== +pte.TeudaPackQuantityOriginal }">
 								{{ pte.TeudaPackQuantity }}
 							</td>
-							<td [ngClass]="{ 'value-changed': +pte.TeudaBonusQuantity !== +pte.TeudaBonusQuantityOriginal }">
+							<td
+								[ngClass]="{
+									'value-changed': +pte.TeudaBonusQuantity !== +pte.TeudaBonusQuantityOriginal,
+									'invalid-color': pte.TeudaBonusQuantity > 0 && +pte.TeudaBonusQuantity === +pte.TeudaBonusQuantityOriginal
+								}"
+							>
 								{{ pte.TeudaBonusQuantity }}
 							</td>
 							<td [ngClass]="{ 'value-changed': +pte.TeudaPrice !== +pte.TeudaPriceOriginal }">{{ pte.TeudaPrice }}</td>
@@ -110,7 +123,7 @@
 					<button
 						class="product-detail__wrapper__send-changes-block__buttons product-detail__wrapper__send-changes-block__buttons__send"
 						*ngIf="shouldShowTeudaAlreadyChangedPopup"
-						(click)="shouldShowTeudaAlreadyChangedPopup = false; shouldAllowClosingPopup = true; isTeudaEditPopupOpen = false; document.body.classList.remove('no-scroll')"
+						(click)="shouldShowTeudaAlreadyChangedPopup = false; isTeudaEditPopupOpen = false; document.body.classList.remove('no-scroll')"
 					>
 						סגור
 					</button>
@@ -352,8 +365,8 @@
 		<!-- markup for see teuda after teuda num press-->
 		<div class="popup" *ngIf="LoadingSeeTeuda || SeeTeudaLoaded" style="z-index: 9990">
 			<div class="overlay"></div>
-			<div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
-				{{ selectedTeudaToOpenPopup?.Client_Name + hasClientIdColumn ? ' - ' + selectedTeudaToOpenPopup[clientIdKey] : '' }}
+			<div class="product-detail__title" *ngIf="openedTeudaClientName">
+				{{ openedTeudaClientName }}
 			</div>
 			<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark">
 				<span style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup?.TeudaRemark }}.
@@ -363,7 +376,7 @@
 				<div class="popup__close" (click)="handleCloseTeudaPopup()" style="width: 30px; height: 30px; background-color: black" *ngIf="!LoadingSeeTeuda"></div>
 				<div class="product-detail__wrapper">
 					<table *ngIf="SeeTeudaLoaded">
-						<tr>
+						<tr class="fixed-table-headers">
 							<th #teudotTableNames>שם פריט</th>
 							<th>קוד פריט</th>
 							<th>יחידות</th>
@@ -381,7 +394,7 @@
 							<td>{{ pte.ProductId }}</td>
 							<td>{{ pte.TeudaQuantity }}</td>
 							<td>{{ pte.TeudaPackQuantity }}</td>
-							<td>{{ pte.TeudaBonusQuantity }}</td>
+							<td [ngClass]="{ 'invalid-color': pte.TeudaBonusQuantity > 0 }">{{ pte.TeudaBonusQuantity }}</td>
 							<td>{{ pte.TeudaPrice }}</td>
 							<td>{{ pte.TeudaItemDiscount }}</td>
 							<td>{{ pte.TeudaItemNetPrice | number : '1.0-2' }}</td>
@@ -524,6 +537,7 @@
 											</th>
 											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1' && isActualAdmin"><button (click)="ChooseTruckPopAll = true">בחר משאית</button></th>
 											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks !== '1'"><button (click)="checkAllOrders()">סמן</button></th>
+											<th class="report-table__table-head-quantity" *ngIf="isActualAdmin">אשר הזמנה</th>
 											<th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.PrintOrder === '1'">הדפס</th>
 										</tr>
 									</thead>
@@ -558,7 +572,9 @@
 											</td>
 											<td class="report-table__table-body-name clickable client-name" (click)="openClientCardPopup(t)">{{ t.Client_Name }}</td>
 											<td class="report-table__table-body-name clickable client-name" *ngIf="hasClientIdColumn" (click)="openClientCardPopup(t)">{{ t[clientIdKey] }}</td>
-											<td class="report-table__table-body-quantity">{{ t.AgentID }}</td>
+											<td class="report-table__table-body-quantity">
+												{{ allAgentsRecord[t.AgentID] ? allAgentsRecord[t.AgentID].AgentID + ' - ' + allAgentsRecord[t.AgentID].UserName : t.AgentID }}
+											</td>
 											<!-- ! Do not change number to currency. Yaron wants to keep it as number. 14/11/22 -->
 											<td class="report-table__table-body-quantity" dir="ltr">{{ t.TeudaTotalSum | number : '1.0-2' }}</td>
 											<td class="report-table__table-body-quantity" *ngIf="hasTeudaProfitColumn">{{ t.TeudaProfit }}</td>
@@ -586,8 +602,8 @@
 											<td class="report-table__table-body-quantity" *ngIf="SeeTrucks !== '1' || (SeeTrucks === '1' && t.TruckNum === '')">
 												<input type="checkbox" style="height: 20px; width: 20px" (change)="OrderChecked(t.TeudaNum, t.TeudaTotalSum)" />
 											</td>
-											<td class="report-table__table-body-quantity" *ngIf="t.Status === 2 && LoaingConfirm === false && isActualAdmin" (click)="AdminConfirmOrder(t.TeudaNum)">
-												<div class="dashboard-tables__table-button" style="color: #38d88b">הגדר</div>
+											<td class="report-table__table-body-quantity" *ngIf="isActualAdmin" (click)="AdminConfirmOrder(t.TeudaNum)">
+												<div class="dashboard-tables__table-button" *ngIf="t.Status === 2 && LoaingConfirm === false" style="color: #38d88b">הגדר</div>
 											</td>
 											<td class="report-table__table-body-quantity" *ngIf="_ss.CustomerInformation.PrintOrder === '1'">
 												<button

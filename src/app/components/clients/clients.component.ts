@@ -382,6 +382,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		if (this.isSuppliersPage$.value) {
 			this.AllClientsSearch = this.AllClientsSearch.filter(client => client.CE4 && client.CE4.toLowerCase().includes('supplier'));
+		} else {
+			if (this._ss.CustomerInformation.Suppliers) {
+				const { Suppliers } = this._ss.CustomerInformation;
+
+				if (['1', '2'].includes(Suppliers)) {
+					this.AllClientsSearch = this.AllClientsSearch.filter(ac => !ac.CE4 || !ac.CE4.toLowerCase().includes('supplier'));
+				}
+			}
 		}
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
@@ -403,6 +411,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 			if (this.isSuppliersPage$.value) {
 				this.AllClientsSearch = this.AllClientsSearch.filter(client => client.CE4 && client.CE4.toLowerCase().includes('supplier'));
+			} else {
+				if (this._ss.CustomerInformation.Suppliers) {
+					const { Suppliers } = this._ss.CustomerInformation;
+
+					if (['1', '2'].includes(Suppliers)) {
+						this.AllClientsSearch = this.AllClientsSearch.filter(ac => !ac.CE4 || !ac.CE4.toLowerCase().includes('supplier'));
+					}
+				}
 			}
 
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {

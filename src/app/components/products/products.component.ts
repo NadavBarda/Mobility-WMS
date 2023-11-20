@@ -155,6 +155,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	groupNamesDictionary: Record<string, { GroupName: string; GroupdId: string }> = {};
 
 	itempackDictionary: Record<string, ItemPacks[]> = {};
+	originalItempackDictionary: Record<string, number> = {};
 
 	windowVisibilityObservable$: Observable<Event>;
 	windowVisibilitySubscription$: Subscription;
@@ -5203,6 +5204,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			order.Weight = product.Weight;
 		}
 
+		if (product.packsWeightMode) {
+			order.packsWeightMode = product.packsWeightMode;
+			order.originalItemPack = product.originalItemPack;
+		}
+
 		if (product.Type != null) {
 			order.Type = product.Type;
 		}
@@ -6265,10 +6271,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		for (const product of this.AllProductsSearch) {
 			const itempack = this.itempackDictionary[product.ProductId];
 			if (itempack) {
+				if (this.originalItempackDictionary[product.ProductId]) console.log(this.originalItempackDictionary[product.ProductId]);
+				this.originalItempackDictionary[product.ProductId] = product.ItemPack;
 				product.Unit = itempack[0].Unit;
 				product.ItemPack = itempack[0].UnitPerPack;
 			}
 		}
+
+		console.log(this.originalItempackDictionary, this.itempackDictionary);
 	}
 
 	updateCookiesState() {
@@ -7296,7 +7306,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	toggleProductBetweenWeightAndSingles(product: any) {
+	toggleProductBetweenWeightAndSingles(product: Product2) {
 		const { weightMode } = product;
 		const allorderProduct = this.AllOrder.find(prod => prod.ProductId === product.ProductId);
 		if (weightMode === 'weight') {
@@ -7311,6 +7321,33 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.addProductToAllOrderAndReturnOrderObject(product, {});
 		} else {
 			allorderProduct.weightMode = product.weightMode;
+		}
+
+		this.GeneralFunction();
+	}
+
+	toggleProductBetweenBoxesAndPacks(product: Product2) {
+		const { packsWeightMode } = product;
+		const allorderProduct = this.AllOrder.find(prod => prod.ProductId === product.ProductId);
+		if (packsWeightMode === 'boxes') {
+			product.packsWeightMode = 'packs';
+			product.ItemPack = product.originalItemPack || 1;
+			delete product.Unit;
+		}
+
+		if (packsWeightMode === 'packs') {
+			product.packsWeightMode = 'boxes';
+			const itemPacks = this.itempackDictionary[product.ProductId];
+			if (itemPacks?.length) {
+				product.ItemPack = itemPacks[0].UnitPerPack || 1;
+				product.Unit = itemPacks[0].Unit;
+			}
+		}
+
+		if (!allorderProduct) {
+			this.addProductToAllOrderAndReturnOrderObject(product, {});
+		} else {
+			allorderProduct.packsWeightMode = product.packsWeightMode;
 		}
 
 		this.GeneralFunction();
