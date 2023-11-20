@@ -382,6 +382,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		if (this.isSuppliersPage$.value) {
 			this.AllClientsSearch = this.AllClientsSearch.filter(client => client.CE4 && client.CE4.toLowerCase().includes('supplier'));
+		} else {
+			if (this._ss.CustomerInformation.Suppliers) {
+				const { Suppliers } = this._ss.CustomerInformation;
+
+				if (['1', '2'].includes(Suppliers)) {
+					this.AllClientsSearch = this.AllClientsSearch.filter(ac => !ac.CE4 || !ac.CE4.toLowerCase().includes('supplier'));
+				}
+			}
 		}
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
@@ -393,8 +401,25 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			client.Exit = 'false';
 		}
 
-		if (this.HasMultipleCompanys === '2' && this._ss.AllClientsTwoCompanys.length !== 0) {
+		if (this.HasMultipleCompanys === '2') {
+			if (this._ss.AllClientsTwoCompanys.length === 0) {
+				this.router.navigate(['home']);
+				return;
+			}
+
 			this.AllClientsSearch = this._ss.AllClientsTwoCompanys;
+
+			if (this.isSuppliersPage$.value) {
+				this.AllClientsSearch = this.AllClientsSearch.filter(client => client.CE4 && client.CE4.toLowerCase().includes('supplier'));
+			} else {
+				if (this._ss.CustomerInformation.Suppliers) {
+					const { Suppliers } = this._ss.CustomerInformation;
+
+					if (['1', '2'].includes(Suppliers)) {
+						this.AllClientsSearch = this.AllClientsSearch.filter(ac => !ac.CE4 || !ac.CE4.toLowerCase().includes('supplier'));
+					}
+				}
+			}
 
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				this.AllClientsSearch[x].Azmana = false;
@@ -403,10 +428,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this.AllClientsSearch[x].Knisa = 'false';
 				this.AllClientsSearch[x].Exit = 'false';
 			}
-		}
-
-		if (this.HasMultipleCompanys === '2' && this._ss.AllClientsTwoCompanys.length === 0) {
-			this.router.navigate(['home']);
 		}
 
 		if (this.AllClientsSearch === undefined || this.AllClientsSearch === 'undefined' || this.AllClientsSearch === null) this.router.navigate(['home']);

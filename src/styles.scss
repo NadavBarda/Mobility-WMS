@@ -1888,3 +1888,13 @@ snack-bar-container.snack-bar {
 	background: var(--main-color);
 	color:var(--secondary-color);
  }
+
+mat-form-field.bold-placeholder input{
+	font-weight: 700 !important;
+}
+
+.fixed-table-headers{
+	position:sticky;
+	top:0;
+	background:white;
+}

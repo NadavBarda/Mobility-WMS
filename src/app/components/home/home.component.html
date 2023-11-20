@@ -331,6 +331,7 @@
 
 					<!-- <div class="developer-buttons" *ngIf=" (_user.isTestUser$ | async)"> -->
 					<div class="developer-buttons" *ngIf="document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd') || !isProduction || (_user.isTestUser$ | async)">
+						<button mat-flat-button (click)="openCustomerInformationOverrideModal()">Edit Local Customer Information</button>
 						<button mat-flat-button (click)="changeAdminStatus(Admin === 'true' ? 'false' : 'true')">
 							{{ (Admin === 'true' ? 'Remove' : 'Make') + ' Admin' }}
 						</button>
@@ -345,6 +346,7 @@
 						<button mat-flat-button (click)="replaceSavedCustomerInformation()">replace custinfo</button>
 						<button mat-flat-button (click)="clearCache()">Clear Image Cache</button>
 						<button mat-flat-button (click)="setCookies()">Skip Password Check</button>
+
 						<!-- <button (click)="router.navigate(['barcode-reader'])">Go To Pdf View</button> -->
 					</div>
 				</div>
