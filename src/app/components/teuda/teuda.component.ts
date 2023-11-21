@@ -11,12 +11,13 @@ import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src
 import { MatDialog } from '@angular/material/dialog';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
 import { Time, UtilService } from 'src/app/services/util.service';
-import { OrderState } from 'src/app/Interfaces/all-products';
+import { OrderState, Product2 } from 'src/app/Interfaces/all-products';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { TextService } from 'src/app/services/text.service';
 import { normalizeNumber } from 'src/app/Utility/functions';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
+import { ItemPacks } from 'src/app/Interfaces/SQL-morning-responses';
 // import { SpecialInfoDialog } from '../products/products.component';
 
 type Heara = { text: string; id: number };
@@ -252,6 +253,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1';
 
 	canSeePrices = true;
+
+	itempackRecord: Record<string, ItemPacks[]> = {};
 
 	canOpenEmailPopup = this._ss.CustomerInformation.CanSendEmail && (this._ss.CustomerInformation.CanSendEmail.includes(3) || this._ss.CustomerInformation.CanSendEmail.includes(5));
 
@@ -514,6 +517,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.TotalArizot += this.AllProducts[x].TeudaPackQuantity;
 		}
 
+		if (this.hasWeightTypeUnitsBehaviors){
+			this.buildItempackRecord();
+		}
+
 		console.log(this.AllOrder && this.AllOrder[0]);
 		this.handleObligoCheck({ alertObligoWarning: true });
 		this.GeneralFunction();
@@ -523,6 +530,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		if (this._ss.CustomerInformation.HasSpecials === '1') {
 			this.populateSpecials();
 		}
+
+
 
 		this.form.controls.ProductSearch.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
 			next: val => {
@@ -584,6 +593,19 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				}
 			});
 		}
+	}
+
+	buildItempackRecord() {
+		const itempacks = localStorage.getItem('ItemPacks');
+
+		if (!itempacks) return;
+
+		this.itempackRecord = (JSON.parse(decompress(itempacks)) as ItemPacks[]).reduce((prev, curr) => {
+			const prodID = curr.ProductID.toLowerCase();
+			prev[prodID] ||= [];
+			prev[prodID].push(curr);
+			return prev;
+		}, {});
 	}
 
 	populateSpecials() {
@@ -1410,12 +1432,18 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							order.hasSendDiscount1 = false;
 						}
 
-						if (order.Type != null){
-							if (order.weightMode === 'weight'){
+						if (order.Type != null) {
+							if (order.weightMode === 'weight') {
 								order.Type = 1;
 							}
-							if (order.weightMode === 'singles'){
+							if (order.weightMode === 'singles') {
 								order.Type = 2;
+							}
+							if (order.packsWeightMode === 'boxes') {
+								order.Type = 3;
+							}
+							if (order.packsWeightMode === 'packs') {
+								order.Type = 4;
 							}
 						}
 
@@ -2391,7 +2419,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	toggleProductBetweenWeightAndSingles(product: any) {
+	toggleProductBetweenWeightAndSingles(product: Product2) {
 		const { weightMode } = product;
 		const allorderProduct = this.AllOrder.find(prod => prod.ProductId === product.ProductId);
 		allorderProduct.YehidotPrice = allorderProduct.Price * allorderProduct.TeudaQuantity;
@@ -2405,6 +2433,33 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 
 		allorderProduct.weightMode = product.weightMode;
+
+		this.GeneralFunction();
+	}
+
+	toggleProductBetweenBoxesAndPacks(product: Product2) {
+		const { packsWeightMode } = product;
+		const allorderProduct = this.AllOrder.find(prod => prod.ProductId === product.ProductId);
+
+		const itemPacks = this.itempackRecord[product.ProductId];
+
+		if (packsWeightMode === 'boxes') {
+			product.packsWeightMode = 'packs';
+			product.ItemPack = product.originalItemPack || 1;
+			delete product.Unit;
+			if (allorderProduct) {
+				delete allorderProduct.Unit;
+			}
+		}
+
+		if (packsWeightMode === 'packs') {
+			product.packsWeightMode = 'boxes';
+			if (itemPacks?.length) {
+				product.ItemPack = itemPacks[0].UnitPerPack || 1;
+				product.Unit = itemPacks[0].Unit;
+			}
+		}
+		allorderProduct.ArizotPrice = allorderProduct.Price * allorderProduct.TeudaPackQuantity * allorderProduct.ItemPack;
 
 		this.GeneralFunction();
 	}
