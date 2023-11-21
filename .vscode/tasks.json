@@ -76,6 +76,18 @@
             "problemMatcher": [],
             "label": "build & upload",
             "detail": "send new build to test.mobilityltd.net"
+        },
+        {
+            "type": "npm",
+            "script": "open-PR-wth-schedule",
+            "group": "none",
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared"
+            },
+            "problemMatcher": [],
+            "label": "github PR",
+            "detail": "open github PR with /schedule in the description"
         }
     ]
 }
