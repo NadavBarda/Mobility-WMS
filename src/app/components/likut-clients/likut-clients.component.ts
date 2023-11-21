@@ -1208,7 +1208,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
 				storageKey = `Task-${clientid},${status},${address}${groupB || ''}`;
 
-			if (!this._truckDistribution.parametersDictionary.considerExtra5) {
+			if (!this._truckDistribution.parametersRecord.considerExtra5) {
 				this.itemSize = 118;
 				for (const line of extra5Array) {
 					line.Extra5 = '';

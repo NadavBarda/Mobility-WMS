@@ -152,10 +152,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	allGroupDiscounts: AllGroupDiscounts[] = [];
 
-	groupNamesDictionary: Record<string, { GroupName: string; GroupdId: string }> = {};
+	groupNamesRecord: Record<string, { GroupName: string; GroupdId: string }> = {};
 
-	itempackDictionary: Record<string, ItemPacks[]> = {};
-	originalItempackDictionary: Record<string, number> = {};
+	itempackRecord: Record<string, ItemPacks[]> = {};
+	originalItempackRecord: Record<string, number> = {};
 
 	windowVisibilityObservable$: Observable<Event>;
 	windowVisibilitySubscription$: Subscription;
@@ -567,7 +567,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							this._ss.SaveMainGroups = this.Groups;
 							console.log(this.Groups);
 
-							this.groupNamesDictionary = (this.Groups as any[]).reduce((p, c) => {
+							this.groupNamesRecord = (this.Groups as any[]).reduce((p, c) => {
 								p[c.GroupId] = c;
 								return p;
 							});
@@ -591,7 +591,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				const groupCompany = localStorage.getItem('GroupName');
 				if (groupCompany) {
 					this.GroupsSearch = this.Groups = JSON.parse(groupCompany).filter(gc => gc.company === this._ss.OneClientInfo.company);
-					this.groupNamesDictionary = (this.Groups as any[]).reduce((p, c) => {
+					this.groupNamesRecord = (this.Groups as any[]).reduce((p, c) => {
 						p[c.GroupId] = c;
 						return p;
 					});
@@ -602,7 +602,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const groupCompany = localStorage.getItem('GroupName');
 			if (groupCompany) {
 				this.GroupsSearch = this.Groups = JSON.parse(groupCompany).filter(gc => gc.company === this._ss.OneClientInfo.company);
-				this.groupNamesDictionary = (this.Groups as any[]).reduce((p, c) => {
+				this.groupNamesRecord = (this.Groups as any[]).reduce((p, c) => {
 					p[c.GroupId] = c;
 					return p;
 				});
@@ -2068,7 +2068,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	ProductPackOptionsPop = false;
 	Kamot;
 
-	GetItemPackOptions(ProductId) {
+	GetItemPackOptions(product: Product2) {
+		const { ProductId } = product;
+		if (this.hasWeightTypeUnitsBehaviors && !product.Unit) {
+			return;
+		}
 		this.Kamot = ProductId;
 
 		this.ProductPackOptions = [];
@@ -2083,11 +2087,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			},
 			error: err => {
-				if (!Object.values(this.itempackDictionary).length) return;
+				if (!Object.values(this.itempackRecord).length) return;
 
 				const productid = ProductId.toLowerCase();
 
-				const itempacks = this.itempackDictionary[productid];
+				const itempacks = this.itempackRecord[productid];
 
 				if (!itempacks) return;
 
@@ -6137,7 +6141,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			data: {
 				ap: {
 					...this.testpop[0],
-					IGC: this.testpop[0].IGC + (this.testpop[0].IGC && this.groupNamesDictionary[this.testpop[0].IGC] ? ' - ' + this.groupNamesDictionary[this.testpop[0].IGC].GroupName : ''),
+					IGC: this.testpop[0].IGC + (this.testpop[0].IGC && this.groupNamesRecord[this.testpop[0].IGC] ? ' - ' + this.groupNamesRecord[this.testpop[0].IGC].GroupName : ''),
 				},
 				CommentsProduct: this.CommentsProduct,
 				ShowProfit: this.ShowProfit,
@@ -6227,7 +6231,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.setupConcentratedProductsFormInteractivity();
 		// this.setImageNameForConcentratedProducts();
 		this.handleRememberLastSearchOption();
-		this.handleGenerateItemPacksDictionary();
+
+		if (this._ss.CustomerInformation.ProductWeightType === '1') {
+			this.handleGenerateItemPacksRecord();
+		}
 		this.toggleMarkGroupIfAnyProduct();
 
 		this.handleSetCdkItemSize();
@@ -6254,31 +6261,53 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	// resolveParameters() {}
 
-	handleGenerateItemPacksDictionary() {
-		if (this._ss.CustomerInformation.ProductWeightType !== '1') return;
-
+	handleGenerateItemPacksRecord() {
 		const itempacks = localStorage.getItem('ItemPacks');
 
 		if (!itempacks) return;
 
-		this.itempackDictionary = (JSON.parse(decompress(itempacks)) as ItemPacks[]).reduce((prev, curr) => {
+		this.itempackRecord = (JSON.parse(decompress(itempacks)) as ItemPacks[]).reduce((prev, curr) => {
 			const prodID = curr.ProductID.toLowerCase();
 			prev[prodID] ||= [];
 			prev[prodID].push(curr);
 			return prev;
 		}, {});
 
-		for (const product of this.AllProductsSearch) {
-			const itempack = this.itempackDictionary[product.ProductId];
-			if (itempack) {
-				if (this.originalItempackDictionary[product.ProductId]) console.log(this.originalItempackDictionary[product.ProductId]);
-				this.originalItempackDictionary[product.ProductId] = product.ItemPack;
-				product.Unit = itempack[0].Unit;
-				product.ItemPack = itempack[0].UnitPerPack;
-			}
+		let orderRecord: Record<string, Product2> = {};
+
+		if (this.AllOrder?.length) {
+			orderRecord = this.AllOrder.filter(product => product.weightMode || product.packsWeightMode).reduce((prev, curr) => {
+				prev[curr.ProductId] = curr;
+				return prev;
+			}, {});
 		}
 
-		console.log(this.originalItempackDictionary, this.itempackDictionary);
+		for (const product of this.AllProductsSearch) {
+			const itempack = this.itempackRecord[product.ProductId];
+			if (!itempack) continue;
+
+			if (environment.development && product.ProductId === '30001') {
+				product.Type = 5;
+				product.ItemPack = 10;
+			}
+
+			product.originalItemPack = product.ItemPack;
+
+			if (orderRecord[product.ProductId] && orderRecord[product.ProductId].packsWeightMode) {
+				const { packsWeightMode } = orderRecord[product.ProductId];
+
+				if (packsWeightMode === 'packs') {
+					delete product.Unit;
+					continue;
+				}
+			}
+
+			this.originalItempackRecord[product.ProductId] = product.ItemPack;
+			product.Unit = itempack[0].Unit;
+			product.ItemPack = itempack[0].UnitPerPack;
+		}
+
+		console.log(this.originalItempackRecord, this.itempackRecord);
 	}
 
 	updateCookiesState() {
@@ -7274,7 +7303,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (this.AllOrder?.length) {
 			console.log(this.AllOrder);
-			orderRecord = this.AllOrder.filter(product => product.weightMode).reduce((prev, curr) => {
+			orderRecord = this.AllOrder.filter(product => product.weightMode || product.packsWeightMode).reduce((prev, curr) => {
 				prev[curr.ProductId] = curr;
 				return prev;
 			}, {});
@@ -7282,20 +7311,30 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		for (const product of this.AllProductsSearch) {
 			if (product.Type == null) continue;
-			if (environment.development && product.ProductId === '10009') {
-				product.Type = 1;
-				product.Weight = 5;
-			}
+
 			if (product.Type === 1) {
 				product.canSwitchWeightSinglesQuantities = true;
 				product.weightMode = 'weight';
 			}
-
 			if (orderRecord[product.ProductId]) {
-				product.weightMode = orderRecord[product.ProductId].weightMode;
+				const { weightMode, packsWeightMode } = orderRecord[product.ProductId];
+				if (weightMode) product.weightMode = weightMode;
+
+				if (packsWeightMode) {
+					product.canToggleBoxesPacks = true;
+					product.packsWeightMode = packsWeightMode;
+					if (packsWeightMode === 'packs') {
+						delete product.Unit;
+					}
+				}
+			} else {
+				if (product.Type === 5) {
+					product.canToggleBoxesPacks = true;
+					product.packsWeightMode = 'boxes';
+				}
 			}
 
-			if (product.Type === 3 || product.Type === 4) {
+			if (product.Type === 3 || product.Type === 4 || product.Type === 5) {
 				product.hideSingles = true;
 			}
 
@@ -7333,11 +7372,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			product.packsWeightMode = 'packs';
 			product.ItemPack = product.originalItemPack || 1;
 			delete product.Unit;
+			if (allorderProduct) {
+				delete allorderProduct.Unit;
+			}
 		}
 
 		if (packsWeightMode === 'packs') {
 			product.packsWeightMode = 'boxes';
-			const itemPacks = this.itempackDictionary[product.ProductId];
+			const itemPacks = this.itempackRecord[product.ProductId];
 			if (itemPacks?.length) {
 				product.ItemPack = itemPacks[0].UnitPerPack || 1;
 				product.Unit = itemPacks[0].Unit;
@@ -7348,6 +7390,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.addProductToAllOrderAndReturnOrderObject(product, {});
 		} else {
 			allorderProduct.packsWeightMode = product.packsWeightMode;
+			allorderProduct.ItemPack = product.ItemPack;
 		}
 
 		this.GeneralFunction();

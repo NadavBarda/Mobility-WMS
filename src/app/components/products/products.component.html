@@ -392,7 +392,7 @@
 										{{ ap | addItemExtraToName : ProductName_AddItemExtra }}
 										<div
 											class="product-detail__item-title-packaging"
-											(click)="GetItemPackOptions(ap.ProductId)"
+											(click)="GetItemPackOptions(ap)"
 											*ngIf="(ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (ap.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')"
 										>
 											{{ ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? ap.Unit : 'באריזה ' + ap.ItemPack }}
@@ -481,9 +481,22 @@
 											</div>
 											<div class="product-detail__item-count">
 												<div class="product-detail__item-count-col" *ngIf="(_ss.SeeArizot || shouldOverrideAgentProductQuantities) && (!hasWeightTypeUnitsBehaviors || !ap.hidePacks)">
-													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">
+													<div
+														class="product-detail__item-count-title"
+														*ngIf="!hasWeightTypeUnitsBehaviors || !ap.canToggleBoxesPacks; else productPopupBoxesToggleButton"
+														style="font-size: 15px; font-weight: bold"
+													>
 														{{ hasWeightTypeUnitsBehaviors ? (ap | weightTypeText : 'pack') : _text.packQuantityText }}
 													</div>
+													<ng-template #productPopupBoxesToggleButton>
+														<div
+															class="product-detail__item-count-title"
+															style="font-size: 15px; font-weight: bold; background: #e8e8e8; text-align: center; padding: 0 5px; border-radius: 5px"
+															(click)="toggleProductBetweenBoxesAndPacks(ap)"
+														>
+															{{ ap.packsWeightMode === 'boxes' ? 'קופסאות' : 'אריזות' }}
+														</div>
+													</ng-template>
 													<div class="product-detail__item-count-text">
 														<form [formGroup]="form" (input)="stopKeyupEventIfKey($event)" (keyup)="ArizotInput($event, ap)">
 															<input
@@ -719,7 +732,7 @@
 										</div>
 										<div
 											class="order-product__item-present-block order-product__item-present-block_big"
-											*ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263' || _ss.CustomerInformation.CustChangeCss3 === '1') && ap.NumOfTimes "
+											*ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263' || _ss.CustomerInformation.CustChangeCss3 === '1') && ap.NumOfTimes"
 										>
 											<div class="order-product__item-present-block-input order-product__item-present-block-input_big" style="color: var(--main-color); font-size: 16px; font-weight: 550px">
 												תאריך אחרון שנקנה: {{ ap.DocCreateDateDisplay }}
@@ -819,7 +832,7 @@
 												<div class="product-detail__item-more-block-row row">
 													<div class="product-detail__item-more-block-title">מחלקה</div>
 													<div class="product-detail__item-more-block-text">
-														{{ ap.IGC + (ap.IGC && groupNamesDictionary[ap.IGC] ? ' - ' + groupNamesDictionary[ap.IGC].GroupName : '') }}
+														{{ ap.IGC + (ap.IGC && groupNamesRecord[ap.IGC] ? ' - ' + groupNamesRecord[ap.IGC].GroupName : '') }}
 													</div>
 												</div>
 												<div class="product-detail__item-more-block-row row">
@@ -906,7 +919,7 @@
 										{{ ap | addItemExtraToName : ProductName_AddItemExtra }}
 										<div
 											class="product-detail__item-title-packaging"
-											(click)="GetItemPackOptions(ap.ProductId)"
+											(click)="GetItemPackOptions(ap)"
 											*ngIf="(ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (ap.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')"
 										>
 											{{ ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? ap.Unit : 'באריזה ' + ap.ItemPack }}
@@ -997,9 +1010,22 @@
 											</div>
 											<div class="product-detail__item-count">
 												<div class="product-detail__item-count-col" *ngIf="(_ss.SeeArizot || shouldOverrideAgentProductQuantities) && (!hasWeightTypeUnitsBehaviors || !ap.hidePacks)">
-													<div class="product-detail__item-count-title" style="font-size: 15px; font-weight: bold">
+													<div
+														class="product-detail__item-count-title"
+														*ngIf="!hasWeightTypeUnitsBehaviors || !ap.canToggleBoxesPacks; else productPopupBoxesToggleButton"
+														style="font-size: 15px; font-weight: bold"
+													>
 														{{ hasWeightTypeUnitsBehaviors ? (ap | weightTypeText : 'pack') : _text.packQuantityText }}
 													</div>
+													<ng-template #productPopupBoxesToggleButton>
+														<div
+															class="product-detail__item-count-title"
+															style="font-size: 15px; font-weight: bold; background: #e8e8e8; text-align: center; padding: 0 5px; border-radius: 5px"
+															(click)="toggleProductBetweenBoxesAndPacks(ap)"
+														>
+															{{ ap.packsWeightMode === 'boxes' ? 'קופסאות' : 'אריזות' }}
+														</div>
+													</ng-template>
 													<div class="product-detail__item-count-text">
 														<form [formGroup]="form" (input)="stopKeyupEventIfKey($event)" (keyup)="ArizotInput($event, ap)">
 															<input
@@ -1333,7 +1359,7 @@
 												<div class="product-detail__item-more-block-row row">
 													<div class="product-detail__item-more-block-title" style="font-size: 20px">מחלקה</div>
 													<div class="product-detail__item-more-block-text" style="font-size: 20px">
-														{{ ap.IGC + (ap.IGC && groupNamesDictionary[ap.IGC] ? ' - ' + groupNamesDictionary[ap.IGC].GroupName : '') }}
+														{{ ap.IGC + (ap.IGC && groupNamesRecord[ap.IGC] ? ' - ' + groupNamesRecord[ap.IGC].GroupName : '') }}
 													</div>
 												</div>
 												<div class="product-detail__item-more-block-row row">
@@ -1744,7 +1770,7 @@
 								{{ product | addItemExtraToName : ProductName_AddItemExtra }}
 								<div
 									class="order-product__item-title-packaging"
-									(click)="GetItemPackOptions(product.ProductId)"
+									(click)="GetItemPackOptions(product)"
 									*ngIf="
 										(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') ||
 										(product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1') ||
@@ -1795,7 +1821,16 @@
 							</div>
 							<div class="order-product__item-block">
 								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
-									<h3 class="order-product__item-info-count-title">{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}</h3>
+									<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
+										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+									</h3>
+									<ng-template #productPopupWeightToggleButton>
+										<h3 class="product-detail__item-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
+											<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+												{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}
+											</span>
+										</h3>
+									</ng-template>
 									<div class="order-product__item-info-count-box">
 										<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="ArizotPlus(product)"></button>
 
@@ -2091,7 +2126,7 @@
 								{{ product | addItemExtraToName : ProductName_AddItemExtra }}
 								<div
 									class="order-product__item-title-packaging"
-									(click)="GetItemPackOptions(product.ProductId)"
+									(click)="GetItemPackOptions(product)"
 									*ngIf="
 										(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') ||
 										(product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1') ||
@@ -2142,7 +2177,14 @@
 							</div>
 							<div class="order-product__item-block">
 								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
-									<h3 class="order-product__item-info-count-title">{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}</h3>
+									<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
+										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+									</h3>
+									<ng-template #productPopupWeightToggleButton>
+										<h3 class="product-detail__item-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
+											<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px"> {{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} </span>
+										</h3>
+									</ng-template>
 									<div class="order-product__item-info-count-box">
 										<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="ArizotPlus(product)"></button>
 
@@ -2435,7 +2477,7 @@
 									{{ (product | addItemExtraToName : ProductName_AddItemExtra).toString().slice(0, maxProductNameMobile) }}
 									<div
 										class="order-product__item-title-packaging"
-										(click)="GetItemPackOptions(product.ProductId)"
+										(click)="GetItemPackOptions(product)"
 										*ngIf="
 											(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') ||
 											(product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1') ||
@@ -2621,7 +2663,19 @@
 								</div>
 								<div class="order-product__item-block" *ngIf="ShowProduct !== '4'">
 									<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
-										<h3 class="order-product__item-info-count-title">{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}</h3>
+										<h3
+											class="order-product__item-info-count-title"
+											*ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton"
+										>
+											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+										</h3>
+										<ng-template #productPopupWeightToggleButton>
+											<h3 class="order-product__item-info-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
+												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+													{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}</span>
+											</h3>
+										</ng-template>
+
 										<div class="order-product__item-info-count-box">
 											<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="ArizotPlus(product)"></button>
 											<div
@@ -2948,7 +3002,19 @@
 											</div>
 											<ng-template #quantityBlock>
 												<ng-container *ngIf="!hidePacks && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
-													<h3 class="order-product__item-count-text">{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}</h3>
+													<h3
+														class="order-product__item-count-text"
+														*ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton"
+													>
+														{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText}}
+													</h3>
+													<ng-template #productPopupWeightToggleButton>
+														<h3 class="order-product__item-count-text" (click)="toggleProductBetweenBoxesAndPacks(product)">
+															<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+																{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}
+															</span>
+														</h3>
+													</ng-template>
 													<div class="order-product__item-info-count-box" style="position: relative">
 														<button
 															class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -2971,8 +3037,6 @@
 													</div>
 												</ng-container>
 												<ng-container *ngIf="!hideSingles && (!hasWeightTypeUnitsBehaviors || !product.hideSingles)">
-													<!-- <h3 class="order-product__item-count-text text-center">יחידות</h3> -->
-													<h3 class="order-product__item-count-text text-center">{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}</h3>
 													<h3
 														class="order-product__item-count-text text-center"
 														*ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton"
@@ -3260,7 +3324,19 @@
 										</div>
 										<ng-template #quantityBlock>
 											<ng-container *ngIf="!hidePacks && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
-												<h3 class="order-product__item-count-text">{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}</h3>
+												<h3
+													class="order-product__item-count-text"
+													*ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton"
+												>
+													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText}}
+												</h3>
+												<ng-template #productPopupWeightToggleButton>
+													<h3 class="order-product__item-count-text" (click)="toggleProductBetweenBoxesAndPacks(product)">
+														<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+															{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}
+														</span>
+													</h3>
+												</ng-template>
 												<div class="order-product__item-info-count-box" style="position: relative">
 													<button
 														class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -3296,7 +3372,7 @@
 														</span>
 													</h3>
 												</ng-template>
-												<!-- <h3 class="order-product__item-count-text text-center">יחידות</h3> -->
+
 
 												<div class="order-product__item-info-count-box" style="position: relative">
 													<button
@@ -3610,7 +3686,7 @@
 								}}
 								<div
 									class="order-product__item-title-packaging"
-									(click)="GetItemPackOptions(product.ProductId)"
+									(click)="GetItemPackOptions(product)"
 									*ngIf="
 										(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') ||
 										(product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1') ||
@@ -3633,7 +3709,7 @@
 										}}
 										<div
 											class="order-product__item-title-packaging"
-											(click)="GetItemPackOptions(product.ProductId)"
+											(click)="GetItemPackOptions(product)"
 											*ngIf="
 												(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') ||
 												(product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1') ||
@@ -3744,9 +3820,19 @@
 							<div class="order-product__item-block" *ngIf="_ss.CustomerInformation.ShowInlineProduct !== '1' && _ss.CustomerInformation.ShowInlineProduct !== '2'">
 								<div class="order-product__item-info-count order-product__item-info-count_big">
 									<ng-container *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
-										<h3 class="order-product__item-info-count-title text-center">
-											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+										<h3
+											class="order-product__item-info-count-title text-center"
+											*ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton"
+										>
+										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
 										</h3>
+										<ng-template #productPopupWeightToggleButton>
+											<h3 class="order-product__item-info-count-title text-center" (click)="toggleProductBetweenBoxesAndPacks(product)">
+												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+													{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}
+												</span>
+											</h3>
+										</ng-template>
 										<div class="order-product__item-info-count-box" style="position: relative; right: 20px">
 											<button
 												class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -4041,7 +4127,7 @@
 								{{ product | addItemExtraToName : ProductName_AddItemExtra }}
 								<div
 									class="order-product__item-title-packaging"
-									(click)="GetItemPackOptions(product.ProductId)"
+									(click)="GetItemPackOptions(product)"
 									*ngIf="
 										(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') ||
 										(product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1') ||
@@ -4115,9 +4201,19 @@
 							<div class="order-product__item-block justify-evenly">
 								<div class="order-product__item-info-count order-product__item-info-count_big">
 									<ng-container *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
-										<h3 class="order-product__item-info-count-title">
-											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+										<h3
+											class="order-product__item-info-count-title"
+											*ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton"
+										>
+										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
 										</h3>
+										<ng-template #productPopupWeightToggleButton>
+											<h3 class="order-product__item-info-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
+												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+													{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}
+												</span>
+											</h3>
+										</ng-template>
 										<div class="order-product__item-info-count-box" style="position: relative; right: 20px">
 											<button
 												class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -4393,7 +4489,7 @@
 								}}
 								<div
 									class="order-product__item-title-packaging"
-									(click)="GetItemPackOptions(product.ProductId)"
+									(click)="GetItemPackOptions(product)"
 									*ngIf="
 										(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') ||
 										(product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1') ||
@@ -4513,9 +4609,20 @@
 								[ngClass]="{ 'justify-evenly': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88, height100: product.IsMainProduct === 1 }"
 							>
 								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
-									<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">
+									<h3
+											class="order-product__item-info-count-title"
+											style="font-size: 16px; font-weight: 550"
+											*ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton"
+										>
 										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
-									</h3>
+										</h3>
+										<ng-template #productPopupWeightToggleButton>
+											<h3 class="order-product__item-info-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
+												<span style="font-size: 16px; font-weight: 550; background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+													{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}
+												</span>
+											</h3>
+										</ng-template>
 									<div class="order-product__item-info-count-box" style="position: relative; left: 30px">
 										<button
 											class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -5049,7 +5156,7 @@
 		</div>
 		<ng-template #noMGroupsDepartments>
 			<div class="order-popup__content" #departmentsWrapperScroller3 *ngIf="!showDepartmentsList" style="padding-bottom: 100px">
-				<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName);showHideDepartmentsPopup(false)"  style="justify-content: space-between">
+				<div class="order-popup__row" *ngFor="let gn of Groups" (click)="ShowChosenMahlaka(gn.GroupId, gn.GroupName); showHideDepartmentsPopup(false)" style="justify-content: space-between">
 					<div class="right flex justify-align-center">
 						<div class="order-popup__content-image image">
 							<img src="{{ CustImageDomain }}/mahlaka/{{ gn.GroupId | encodeURI }}.jpg" alt="photo" crossorigin appFallbackSrc />
