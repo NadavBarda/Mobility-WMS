@@ -79,7 +79,7 @@ export class TruckLoadingService {
 	howManyPicturesCanAttach = 0;
 	cantStartDistributionIfLoadingNotDone = false;
 
-	reportsDictionary = {
+	reportsRecord = {
 		truckLoadingAssignment: false,
 		truckDistributionAssignment: false,
 		truckLoadingPassword: false,
@@ -165,12 +165,12 @@ export class TruckLoadingService {
 
 		if (!this._ss.CustomerInformation.LoadingAndDistribution_Manager_Loading) return;
 		const splitReportsParameters: string[] = this._ss.CustomerInformation.LoadingAndDistribution_Manager_Loading.split('_');
-		this.reportsDictionary.truckLoadingPassword = splitReportsParameters.includes('1');
-		this.reportsDictionary.truckLoadingAssignment = splitReportsParameters.includes('2');
-		this.reportsDictionary.truckDistributionAssignment = splitReportsParameters.includes('3');
-		this.reportsDictionary.truckLoadingExtra4AssignmentManagement = splitReportsParameters.includes('4');
-		this.reportsDictionary.truckDistributionMap = splitReportsParameters.includes('5');
-		this.reportsDictionary.mobilityDashboard = splitReportsParameters.includes('6');
+		this.reportsRecord.truckLoadingPassword = splitReportsParameters.includes('1');
+		this.reportsRecord.truckLoadingAssignment = splitReportsParameters.includes('2');
+		this.reportsRecord.truckDistributionAssignment = splitReportsParameters.includes('3');
+		this.reportsRecord.truckLoadingExtra4AssignmentManagement = splitReportsParameters.includes('4');
+		this.reportsRecord.truckDistributionMap = splitReportsParameters.includes('5');
+		this.reportsRecord.mobilityDashboard = splitReportsParameters.includes('6');
 
 		if (!this._ss.CustomerInformation.LoadingAndDistribution_CanAttachPictures) return;
 		this.howManyPicturesCanAttach = +this._ss.CustomerInformation?.LoadingAndDistribution_CanAttachPictures || 0;

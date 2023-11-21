@@ -131,7 +131,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 			console.log(relevantPDF, relevantTeuda);
 
-			if (relevantTeuda.Extra5 && this._truckDistribution.parametersDictionary.considerExtra5) {
+			if (relevantTeuda.Extra5 && this._truckDistribution.parametersRecord.considerExtra5) {
 				text.push({ id: 'extra5-text', left: 0.5, top: 0.07, text: relevantTeuda.Extra5 });
 			}
 

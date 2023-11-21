@@ -69,7 +69,7 @@ export class TruckDistributionService {
 	reportAgentDisplay: TruckDistributionAgentSpread = 'wrap';
 	reportShowExtras = [];
 
-	reportsDictionary = {
+	reportsRecord = {
 		truckLoadingAssignment: false,
 		truckDistributionAssignment: false,
 		truckLoadingPassword: false,
@@ -78,7 +78,7 @@ export class TruckDistributionService {
 		mobilityDashboard: false,
 	};
 
-	parametersDictionary = {
+	parametersRecord = {
 		considerExtra5: false,
 		showPDF: false,
 	};
@@ -105,20 +105,20 @@ export class TruckDistributionService {
 		}
 
 		if (this._ss.CustomerInformation?.LoadingAndDistribution_PODExtra5 && this._ss.CustomerInformation.LoadingAndDistribution_PODExtra5 === '1') {
-			this.parametersDictionary.considerExtra5 = true;
+			this.parametersRecord.considerExtra5 = true;
 		}
 		if (this._ss.CustomerInformation?.LoadingAndDistribution_ShowPDF && this._ss.CustomerInformation.LoadingAndDistribution_ShowPDF === '1') {
-			this.parametersDictionary.showPDF = true;
+			this.parametersRecord.showPDF = true;
 		}
 
 		if (!this._ss.CustomerInformation.LoadingAndDistribution_Manager_POD) return;
 		const splitReportsParameters: string[] = this._ss.CustomerInformation.LoadingAndDistribution_Manager_POD.split('_');
-		this.reportsDictionary.truckLoadingPassword = splitReportsParameters.includes('1');
-		this.reportsDictionary.truckLoadingAssignment = splitReportsParameters.includes('2');
-		this.reportsDictionary.truckDistributionAssignment = splitReportsParameters.includes('3');
-		this.reportsDictionary.truckLoadingExtra4AssignmentManagement = splitReportsParameters.includes('4');
-		this.reportsDictionary.truckDistributionMap = splitReportsParameters.includes('5');
-		this.reportsDictionary.mobilityDashboard = splitReportsParameters.includes('6');
+		this.reportsRecord.truckLoadingPassword = splitReportsParameters.includes('1');
+		this.reportsRecord.truckLoadingAssignment = splitReportsParameters.includes('2');
+		this.reportsRecord.truckDistributionAssignment = splitReportsParameters.includes('3');
+		this.reportsRecord.truckLoadingExtra4AssignmentManagement = splitReportsParameters.includes('4');
+		this.reportsRecord.truckDistributionMap = splitReportsParameters.includes('5');
+		this.reportsRecord.mobilityDashboard = splitReportsParameters.includes('6');
 	}
 
 	getAllTruckDistributionTasksForMain(mode: 'assignment' | 'clientsTask' | 'password' | 'map', options?: { onlyAssigned?: string; date?: string }) {
