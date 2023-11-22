@@ -241,6 +241,7 @@ export class LoginComponent implements OnInit {
 
 						if (
 							verifiedUser.Logged === '1' &&
+							!this._b2b.shouldStopLoginIfAlreadyLoggedIn$.value &&
 							!this.isLocalhost &&
 							!this.skipPasswordCheckAndLoginCheck &&
 							(this._ss.CustomerInformation.CustExtra4 === '1' ||
@@ -256,7 +257,7 @@ export class LoginComponent implements OnInit {
 							this._ss.CustomerInformation.NeedsPasswordFromMobility === '1' &&
 							verifiedUser.Admin &&
 							!this._b2b.isB2BAgent$.value &&
-							!verifiedUser.Admin.includes('Catalog') &&
+							!this._b2b.shouldStopLoginIfAlreadyLoggedIn$.value &&
 							!this.skipPasswordCheckAndLoginCheck &&
 							!this.isLocalhost
 						) {
