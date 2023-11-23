@@ -524,6 +524,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		if (this._likut.isMekabel) {
+			this.updateLikutMekabel();
+			return;
+		}
+
 		this.updateLikut();
 	}
 
@@ -805,10 +810,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	async getOneMekabelTaskByTeudaNum(task: LikutMekabelDisplay) {
-		const teudaNum = task.refrenceNumber;
+		const TeudaNum = task.refrenceNumber;
+		const TeudaType = task.doctype.num;
 		return await new Promise<LikutKabalaSubSQL[]>((resolve, reject) => {
 			this._ss
-				.getLikutMekabelByTeudaNumSub(teudaNum)
+				.getLikutMekabelByTeudaNumSub({ TeudaNum, TeudaType })
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: res => {

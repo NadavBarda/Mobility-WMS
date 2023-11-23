@@ -32,8 +32,8 @@
 		<!-- markup for product detail popup -->
 		<div class="popup" *ngIf="isTeudaEditPopupOpen" style="z-index: 1002">
 			<div class="overlay"></div>
-			<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark">
-				<span style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup?.TeudaRemark }}.
+			<div class="product-detail__title remarks" *ngIf="EdittedTeudaRemark">
+				<span style="font-weight: 700">הערת תעודה:</span> {{ EdittedTeudaRemark }}.
 				<span *ngIf="selectedTeudaToOpenPopupRemarks.length">{{ (selectedTeudaToOpenPopupRemarks | filterArray).join() }}.</span>
 			</div>
 			<div class="product-detail__title" *ngIf="openedTeudaClientName">

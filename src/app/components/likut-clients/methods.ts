@@ -27,7 +27,7 @@ export function generateTaskIdentifier(input: TruckDistributionInput): string {
 	}
 	if (input.mode === 'likut-mekabel') {
 		const { task } = input;
-		return `${task.TeudaNum}`;
+		return `${task.TeudaNum},${task.TeudaType}`;
 	}
 	return '';
 }

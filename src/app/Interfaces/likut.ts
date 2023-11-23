@@ -197,3 +197,32 @@ export type LikutMekabelDisplay = {
 };
 
 export type LikutMekabelTaskExtra = { signature: string; image: string; name: string; remark: string };
+
+export type LikutMekabelFinishBody = {
+	TeudaNum: string;
+	TeudaType: number;
+} & (LikutMekabelFinishBodySubTable | LikutMekabelFinishBodyMainTable);
+
+interface LikutMekabelFinishBodySubTable {
+	table: 'sub';
+	ItemStatus: string;
+	TeudaQtyKabala: number;
+	TeudaPackQtyKabala: number;
+	PriceOut: number;
+	DiscountOut: number;
+	ItemRemark: string;
+	Eitur: string;
+	ProductId: string;
+}
+
+type LikutMekabelFinishBodyMainTable = {
+	table: 'main';
+	MekabelId: string;
+	TeudaKabalaDate: string;
+	MekabelName: string;
+	Remark: string;
+	TeudaStatus: string;
+	DATAString: string;
+	SignatureString: string;
+	ImageFileName: string;
+};
