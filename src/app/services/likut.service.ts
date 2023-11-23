@@ -6,6 +6,7 @@ import {
 	LikutFinishBodyNewRoutes,
 	LikutKabalaStatus,
 	LikutMekabelDisplay,
+	LikutMekabelFinishBody,
 	LikutMekabelTaskExtra,
 	LikutStatus,
 	LikutSubSQL,
@@ -13,6 +14,7 @@ import {
 	LikutUsers,
 } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
+import { translateDateForSQLServer } from '../Utility/functions';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { Time } from './util.service';
@@ -258,6 +260,45 @@ export class LikutService {
 
 		return body.concat(taskBody);
 	}
+	buildLikutMekabelFinishPayloadBody(formValues: { name: string; remarks: string }, signaturePad: SignaturePad, taskStatus: LikutKabalaStatus) {
+		const { name, remarks } = formValues;
+
+		let body: LikutMekabelFinishBody[];
+
+		const teudotArray = Object.values(this.likutMekabelOpenedState.main.rows);
+
+		body = teudotArray.map(likut => ({
+			table: 'sub',
+			TeudaNum: likut.TeudaNum,
+			TeudaType: likut.TeudaType,
+			DiscountOut: likut.DiscountOut || 0,
+			Eitur: likut.Eitur || '',
+			ProductId: likut.ProductId,
+			ItemRemark: likut.ItemRemark || '',
+			ItemStatus: String(Number(taskStatus) + 1),
+			PriceOut: likut.PriceOut || 0,
+			TeudaPackQtyKabala: likut.TeudaPackQtyKabala || 0,
+			TeudaQtyKabala: likut.TeudaQtyKabala || 0,
+		}));
+
+		const { clientid, doctype, refrenceNumber, status } = this.likutMekabelOpenedState.main;
+
+		const taskBody: LikutMekabelFinishBody = {
+			table: 'main',
+			TeudaNum: refrenceNumber,
+			TeudaType: doctype.num,
+			DATAString: JSON.stringify(this.likutMekabelOpenedState),
+			ImageFileName: this.likutMekabelOpenedState.extras.image,
+			MekabelId: this._ss.AgentIdConnected,
+			MekabelName: name || this._ss.UserNameConnected,
+			Remark: remarks,
+			SignatureString: signaturePad.toDataURL(),
+			TeudaKabalaDate: translateDateForSQLServer(new Date()).toISOString(),
+			TeudaStatus: String(Number(taskStatus) + 1) as LikutKabalaStatus,
+		};
+
+		return body.concat(taskBody);
+	}
 
 	resetLikutState() {
 		this.likutOpenedNewRoutesState = {
@@ -334,8 +375,36 @@ export class LikutService {
 				'2': 'שם בודק',
 				'3': 'שם מטפל',
 			},
+			collected: 'התקבל',
 		};
 
 		this.uniqueText = { ...this.uniqueText, ...textOverride };
+	}
+
+	async handleFileUploadLikutMekabel(file: File) {
+		const fd = new FormData();
+
+		fd.append(file.name, file);
+
+		try {
+			const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/${this.pathEntry}/upload-camera-picture-mekabel`, {
+				method: 'POST',
+				body: fd,
+			});
+
+			if (!res.ok) {
+				const data = await res.json();
+				console.log(data);
+				return false;
+			}
+
+			this.likutMekabelOpenedState.extras.image = file.name;
+
+			console.log('finished fetch');
+			return true;
+		} catch (error) {
+			console.log(error);
+			return false;
+		}
 	}
 }

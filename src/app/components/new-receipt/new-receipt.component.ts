@@ -9,6 +9,7 @@ import { NewReceiptBody, NewReceiptBodyWithClientName, ReceiptArray } from 'src/
 import { compress, decompress } from 'lz-string';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { BanksList, HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
+import { translateDateForSQLServer } from 'src/app/Utility/functions';
 
 export type ClosePopupValues = 'close' | 'error';
 export type EmailPopupState = 'open' | 'close';
@@ -454,7 +455,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 				Bank: chq.bank + '',
 				Snif: chq.branch + '',
 				AccountNum: chq.accountNumber + '',
-				PayDate: new Date(new Date(chq.dueDate).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds),
+				PayDate: translateDateForSQLServer(chq.dueDate),
 				PayTotal: chq.amount,
 				HeshNum: '0',
 				HeshType: '0',

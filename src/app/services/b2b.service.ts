@@ -37,7 +37,7 @@ export class B2bService {
 			this.isB2BAgent$.next(newValue && newValue.toLowerCase().includes('b2b'));
 			this.isB2BAgentNoPricesAndNoParameters$.next(newValue && (newValue.toLowerCase().includes('b2bp') || newValue.toLowerCase().includes('b2bm')));
 			this.isAdminUser$.next(newValue === 'true');
-			this.shouldStopLoginIfAlreadyLoggedIn$.next(!newValue.includes('catalog'));
+			this.shouldStopLoginIfAlreadyLoggedIn$.next(!newValue || !newValue.includes('catalog'));
 		});
 	}
 

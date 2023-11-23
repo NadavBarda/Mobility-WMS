@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, View
 import { FormBuilder, FormControl, NonNullableFormBuilder } from '@angular/forms';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, mergeMap, map, single, forkJoin, merge, filter, take } from 'rxjs';
 import { LikutMainSQL, LikutStatus, LikutSubSQL, LikutKabalaMainSQL, LikutKabalaSubSQL } from 'src/app/Interfaces/likut';
@@ -57,6 +57,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		public _truckDistribution: TruckDistributionService,
 		private _util: UtilService,
 		private _idb: IndexedDBService,
+		private _acr: ActivatedRoute,
 	) {}
 
 	productSearch = new FormControl('', { nonNullable: true });
@@ -112,6 +113,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	isLikutMekabel = location.pathname.includes('mekabel');
 	isTruckLoading = location.pathname.includes('truck-loading');
 	isTruckDistribution = location.pathname.includes('truck-distribution');
+	isNewTask = this._acr.snapshot.queryParams['new'] === 'true';
 
 	pageMode$ = new BehaviorSubject<TruckOrLikutModes>(location.pathname.split('/')[1] as TruckOrLikutModes);
 	isTrucks$ = this.pageMode$.pipe(map(page => page.includes('truck')));
@@ -516,7 +518,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this.form.controls.collected.reset();
 		this.form.controls.collectedPacks.reset();
-		this.form.controls.price.reset();
+		// this.form.controls.price.reset();
 
 		this.showHideProductDetailPopup(true);
 
@@ -976,6 +978,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	async handleChangeOpenedBy(): Promise<void> {
+		if (this.isLikutMekabel) return;
 		if (this.isLikut) {
 			return await new Promise((resolve, reject) => {
 				const teudaNums = [...new Set(this._likut.likutOpenedNewRoutesState.sub.map(likut => likut.TeudaNum))];
@@ -1088,7 +1091,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		});
 		this.form.controls.price.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
 			next: value => {
-				if (value === null || !this._likut.isCheckerAgentAndCanEdit) return;
+				if (!this.isLikutMekabel && (value === null || !this._likut.isCheckerAgentAndCanEdit)) return;
 
 				if (+value < 0 || isNaN(+value)) {
 					this.form.controls.price.reset();
@@ -1120,6 +1123,34 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 				if (this.isProductWithLikutMekabel(this.currentlyEdittedTaskLikutMekabel)) {
 					this.currentlyEdittedTaskLikutMekabel.likut.DiscountOut = +this.form.controls.discount.value || 0;
+				}
+			},
+		});
+
+		this.form.controls.eitur.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
+			next: value => {
+				if (value === null) return;
+
+				if (value.length > 100) {
+					this.form.controls.eitur.reset(value.slice(0, 100));
+				}
+
+				if (this.isProductWithLikutMekabel(this.currentlyEdittedTaskLikutMekabel)) {
+					this.currentlyEdittedTaskLikutMekabel.likut.Eitur = this.form.controls.eitur.value || '';
+				}
+			},
+		});
+
+		this.form.controls.remark.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
+			next: value => {
+				if (value === null) return;
+
+				if (value.length > 100) {
+					this.form.controls.remark.reset(value.slice(0, 100));
+				}
+
+				if (this.isProductWithLikutMekabel(this.currentlyEdittedTaskLikutMekabel)) {
+					this.currentlyEdittedTaskLikutMekabel.likut.ItemRemark = this.form.controls.remark.value || '';
 				}
 			},
 		});
@@ -1424,11 +1455,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		return { singles, packs, itemID, collected, collectedPacks, docID };
 	}
 
-	enforceMaxTextLength(e: Event) {
+	enforceMaxTextLength(e: Event, mode: 'eitur' | 'remark') {
 		if (e instanceof KeyboardEvent && e.target instanceof HTMLTextAreaElement) {
-			[this.form.controls.remark, this.form.controls.eitur].forEach(control => {
-				control.setValue(control.value.slice(0, 100));
-			});
+			this.form.controls[mode].reset(e.target.value.slice(0, 100));
 		}
 	}
 

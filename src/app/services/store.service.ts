@@ -38,7 +38,7 @@ import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate, DebtSummedPerAgentAndClient } from '../Interfaces/reports';
-import { LikutFinishBodyNewRoutes, LikutKabalaMainSQL, LikutKabalaSubSQL, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from '../Interfaces/likut';
+import { LikutFinishBodyNewRoutes, LikutKabalaMainSQL, LikutKabalaSubSQL, LikutMainSQL, LikutMekabelFinishBody, LikutStatus, LikutSubSQL, LikutUsers } from '../Interfaces/likut';
 import {
 	AdminAgentsSalesSecond,
 	AdminAgentsSalesThird,
@@ -120,7 +120,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V645.4';
+	VersionNumber = 'V645.5';
 
 	SaveTeudotDohot = null;
 
@@ -1358,8 +1358,13 @@ export class StoreService {
 		return this.patch(`mobil/likut/finish-task-as-melaket-or-checker`, body);
 	}
 
-	getLikutMekabelByTeudaNumSub(TeudaNum: string) {
-		return this.post<LikutKabalaSubSQL>(`mobil/likut/get-all-sub-for-mekabel`, { TeudaNum });
+	finishAndSendLikutMekabel(body: LikutMekabelFinishBody[]) {
+		return this.patch(`mobil/likut/finish-task-as-mekabel`, body);
+	}
+
+	getLikutMekabelByTeudaNumSub(input: { TeudaNum: string; TeudaType: number }) {
+		const { TeudaNum, TeudaType } = input;
+		return this.post<LikutKabalaSubSQL>(`mobil/likut/get-all-sub-for-mekabel`, { TeudaNum, TeudaType });
 	}
 	getLikutByTeudaNumSub(TeudaNum: string[]) {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });

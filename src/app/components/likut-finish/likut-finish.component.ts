@@ -9,7 +9,7 @@ import { Time, UtilService } from 'src/app/services/util.service';
 import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser';
 import { LikutService } from 'src/app/services/likut.service';
 import SignaturePad from 'signature_pad';
-import { LikutFinishBodyNewRoutes, LikutStatus } from 'src/app/Interfaces/likut';
+import { LikutFinishBodyNewRoutes, LikutKabalaStatus, LikutMekabelFinishBody, LikutStatus } from 'src/app/Interfaces/likut';
 import { TextService } from 'src/app/services/text.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingFinishBody } from 'src/app/Interfaces/truck-loading';
@@ -96,6 +96,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	worksInPackQuantity = this._ss.CustomerInformation.LikutType === '2' || this._ss.CustomerInformation.LikutType === '0';
 
 	isLikut = location.pathname.includes('likut');
+	isLikutMekabel = location.pathname.includes('mekabel');
 	isTruckLoading = location.pathname.includes('truck-loading');
 	isTruckDistribution = location.pathname.includes('truck-distribution');
 
@@ -154,6 +155,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	openOnSignature$ = new BehaviorSubject(false);
 
 	images: { [K in Images]?: File } = {};
+	likutMekabelImageUploaded = false;
 
 	ngOnInit() {
 		this._truckLoading.refreshAllAdminTypes();
@@ -201,6 +203,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			} catch (error) {
 				console.log('getting coordinates failed');
 			}
+		}
+
+		if (this.isLikutMekabel) {
+			this.pageMode$.next('likut-mekabel');
 		}
 	}
 
@@ -316,6 +322,14 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			return;
 		}
 
+		if (this.isLikutMekabel) {
+			this.totalQuantities = this._likut.likutMekabelOpenedState.main.rows.reduce((p, c) => p + +(c.TeudaQtyKabala || 0) + +(c.TeudaPackQtyKabala * c.ItemPack || 0), 0);
+			this.totalLinesProducts = this._likut.likutMekabelOpenedState.main.totalRow;
+			this.clientName = this._likut.likutMekabelOpenedState.main.clientName;
+			this.taskStatus = this._likut.likutMekabelOpenedState.main.status;
+			return;
+		}
+
 		this.totalQuantities = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => p + +(c.LikutQty || 0) + +(c.LikutPackQty || 0), 0);
 		this.totalLinesProducts = this._likut.likutOpenedNewRoutesState.sub.length;
 		this.clientName = this._likut.likutOpenedNewRoutesState.task.clientName;
@@ -342,7 +356,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	handleSaveButton() {
 		if (!this.isTruckDistribution || this.shouldShowPDFPopup$.value) {
 			this.BackToProducts();
-			return
+			return;
 		}
 
 		if (!this.signatureState$.value.signed) {
@@ -357,6 +371,11 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	decideWhichMethodToUseForSend() {
 		if (this.isSendingOrder) return;
+
+		if (this.isLikutMekabel){
+			this.sendLikutMekabel();
+			return;
+		}
 
 		if (this.isLikut) {
 			this.sendLikutNewRoutes();
@@ -400,6 +419,31 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		const body: LikutFinishBodyNewRoutes[] = this._likut.buildLikutFinishPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutStatus);
 
 		this._ss.finishAndSendLikutNewRoute(body).subscribe({
+			next: res => {
+				this.isSendingOrder = false;
+				if (typeof res === 'string') {
+					alert(this._text.store.couldntPatch);
+					return;
+				}
+				this._likut.resetLikutState();
+				this.orderProcess = true;
+			},
+			error: () => {
+				alert(this._text.store.couldntPatch);
+				this.isSendingOrder = false;
+			},
+		});
+	}
+
+	sendLikutMekabel() {
+		if (!this.signaturePad) return;
+
+		this.isSendingOrder = true;
+		let { name, remarks } = this.form.value;
+
+		const body: LikutMekabelFinishBody[] = this._likut.buildLikutMekabelFinishPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutKabalaStatus);
+
+		this._ss.finishAndSendLikutMekabel(body).subscribe({
 			next: res => {
 				this.isSendingOrder = false;
 				if (typeof res === 'string') {
@@ -574,13 +618,24 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			input.classList.add('error');
 			return;
 		}
-		const file = new File([selectedFile], `${this.generatedTaskID}-${number}.jpg`, { type: selectedFile.type });
+		let file = new File([selectedFile], `${this.generatedTaskID}-${number}.jpg`, { type: selectedFile.type });
+		if (this.isLikutMekabel) {
+			file = new File([selectedFile], `${this._likut.likutMekabelOpenedState.main.rows[0].TeudaNum}.jpg`, { type: selectedFile.type });
+		}
 		let bool;
 
 		try {
 			bool = await this.resolveFileUploadHandler(file);
-		} catch (err) {}
+		} catch (err) {
+			console.error(err);
+			bool = false;
+		}
 		if (bool) {
+			if (this.isLikutMekabel) {
+				this.likutMekabelImageUploaded = true;
+				input.classList.remove('uploading');
+				return;
+			}
 			this.images['ImageName' + number] = file;
 		} else {
 			input.classList.add('error');
@@ -605,6 +660,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				return await this._truckDistribution.handleFileUpload(file);
 			case 'truck-loading':
 				return await this._truckLoading.handleFileUpload(file);
+			case 'likut-mekabel':
+				return await this._likut.handleFileUploadLikutMekabel(file);
 
 			default:
 				return false;
@@ -642,8 +699,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			}
 		});
 	}
-
-
 
 	async handleTaskStorage(mode: 'get');
 	async handleTaskStorage(mode: 'set', signature: string);
@@ -732,6 +787,11 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		const pathname = this.pageMode$.value;
 
 		this._truckDistribution.canLeaveCurrentPage = true;
+
+		if (this.isLikutMekabel) {
+			this._router.navigate([pathname, 'clients', 'mekabel']);
+			return;
+		}
 
 		this._router.navigate([pathname, 'clients']);
 	}

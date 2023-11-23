@@ -61,15 +61,19 @@
 							<div class="filter-sort__row-name" (click)="openSavedOrdersPopup()">שלח הכל</div>
 						</div>
 
-						<div class="filter-sort__row filter-sort__row_double" *ngIf="!_likut.isMekabel">
-							<div class="filter-sort__row-block">
+						<div class="filter-sort__row filter-sort__row_double" [ngClass]="{'valid-background secondary-color':_likut.isMekabel}">
+							<div class="filter-sort__row-block" *ngIf="!_likut.isMekabel; else mekabelOrderToWarehouseBlock">
 								<span class="filter-sort__row-name">
 									{{ _text.store.mainTasks }}
 									<span>{{ (totalTasksCompleted$ | async) || 0 }}</span> / <span>{{ (totalTasks$ | async) || 0 }}</span></span
 								>
 							</div>
+							<ng-template #mekabelOrderToWarehouseBlock>
+								<div class="filter-sort__row-block" style="margin:0;">
+									<span class="filter-sort__row-name" style="font-size:18px;">קבלה למחסן</span>
+								</div>
+							</ng-template>
 						</div>
-						<ng-template></ng-template>
 					</div>
 				</div>
 

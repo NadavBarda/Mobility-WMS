@@ -114,7 +114,7 @@ export class LoginComponent implements OnInit {
 	loginLocalhost(e: MatButtonToggleChange) {
 		if (e.value === 'user') {
 			this.form.setValue({
-				AgentId: '10',
+				AgentId: this.form.controls['AgentId'].value || '10',
 				Password: '0',
 				CustomerNumber: '.30000',
 			});
@@ -136,7 +136,7 @@ export class LoginComponent implements OnInit {
 
 		if (this.isLocalhost && bool) {
 			this.form.setValue({
-				AgentId: '17',
+				AgentId: this.form.controls['AgentId'].value || '10',
 				Password: '0',
 				CustomerNumber: '.30000',
 			});

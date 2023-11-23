@@ -48,6 +48,7 @@
 						<div class="order-cart-gray__row row">
 							<div class="order-cart-gray__title">{{ _text.store.teudaName }} - <span style="color: green">ONLINE</span></div>
 							<div class="order-cart-gray__descrip">{{ clientName }}</div>
+							<div class="order-cart-gray__descrip" *ngIf="isLikutMekabel">{{ _likut.likutMekabelOpenedState.main.refrenceNumber }}</div>
 						</div>
 						<div class="order-cart-gray__row row">
 							<div class="order-cart-gray__block order-cart-gray__block_double">
@@ -91,6 +92,18 @@
 											</form>
 										</ng-template>
 									</div>
+									<div class="order-step__block-row" *ngIf="isLikutMekabel">
+										<div class="order-step__block-row-title">הוסף תמונה</div>
+										<input
+											class="order-step__block-row-input"
+											[ngClass]="{ success: likutMekabelImageUploaded }"
+											id="likut-mekabel-image"
+											type="file"
+											accept="image/*"
+											capture="camera"
+											(change)="setImage($event, 0)"
+										/>
+									</div>
 									<div class="order-step__block-row" *ngIf="(isTruckLoading || isTruckDistribution) && _truckLoading.howManyPicturesCanAttach">
 										<div class="order-step__block-row-title">בחר תמונות לצרף</div>
 										<input
@@ -126,9 +139,7 @@
 										<span class="order-step__block-row-delete absolute zoom-on-tablet" (click)="signaturePad.clear()"></span>
 									</div>
 									<div class="flex gap justify-between pb-6" *ngIf="!isLikut">
-										<button class="order-step__block-button eye-icon" *ngIf="(pdfSRC$ | async) && _truckDistribution.parametersRecord.showPDF" (click)="togglePDFPopup()">
-											הצג מסמך
-										</button>
+										<button class="order-step__block-button eye-icon" *ngIf="(pdfSRC$ | async) && _truckDistribution.parametersRecord.showPDF" (click)="togglePDFPopup()">הצג מסמך</button>
 										<div class="order-step__block-button no-before justify-align-center" style="display: flex">
 											<div class="signature-status justify-align-center">
 												<!-- <span class="bold"> חתימה </span> -->

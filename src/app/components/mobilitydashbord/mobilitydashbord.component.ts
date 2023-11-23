@@ -140,7 +140,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		{ title: 'סוג תעודה', formControlName: 'DocType', controlValues: [] },
 	];
 
-	allAgentsRecord:Record<string, Users> = {};
+	allAgentsRecord: Record<string, Users> = {};
 
 	ngOnInit(): void {
 		this._ss.OneClientInfoDebt = null;
@@ -734,6 +734,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	indexOfCurrentlyOpenedTeuda;
 	shouldShowTeudaAlreadyChangedPopup;
 	openedTeudaClientName = '';
+	EdittedTeudaRemark = '';
 
 	@ViewChild('teudotTableNames') rightSideOfTeudaProducts: ElementRef<HTMLTableCellElement>;
 
@@ -744,11 +745,14 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 		this.TeudaNumToEdit = value;
 
+		this.EdittedTeudaRemark = this.Teudot[TeudaIndex].TeudaRemark;
+		this.selectedTeudaToOpenPopupRemarks = [];
+
 		this._ss.GetProductsToEditTeuda(value).subscribe(
 			(res: any) => {
 				this.ProductsToEdit = res.recordset;
 
-				this.openedTeudaClientName = this.getClientNameAndIDFromTeuda(this.ProductsToEdit[0])
+				this.openedTeudaClientName = this.getClientNameAndIDFromTeuda(this.ProductsToEdit[0]);
 
 				this.toggleTeudaPopup('open');
 				setTimeout(() => {
@@ -819,7 +823,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			this.isTeudaEditPopupOpen = false;
 			this.shouldShowTeudaAlreadyChangedPopup = false;
 			this.changesToTeudaMade = false;
-			this.openedTeudaClientName = '';
+			this.openedTeudaClientName = this.EdittedTeudaRemark = '';
 			document.body.classList.remove('no-scroll');
 			return;
 		}
@@ -1123,7 +1127,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 						this.openedTeudaClientName = this.getClientNameAndIDFromTeuda(this.TeudotTableEach[0]);
 
 						for (const key of Object.keys(this.TeudotTableEach[0])) {
-							if (teudaRemarkProperties.includes(key)) {
+							if (teudaRemarkProperties.includes(key) && this.TeudotTableEach[0][key]) {
 								this.selectedTeudaToOpenPopupRemarks.push(this.TeudotTableEach[0][key]);
 							}
 						}
@@ -1146,7 +1150,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 							this.openedTeudaClientName = this.getClientNameAndIDFromTeuda(this.TeudotEach[0]);
 
 							for (const key of Object.keys(this.TeudotEach[0])) {
-								if (teudaRemarkProperties.includes(key)) {
+								if (teudaRemarkProperties.includes(key) && this.TeudotEach[0][key]) {
 									this.selectedTeudaToOpenPopupRemarks.push(this.TeudotEach[0][key]);
 								}
 							}

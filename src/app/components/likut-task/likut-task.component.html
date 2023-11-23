@@ -57,15 +57,12 @@
 			<div class="content">
 				<!-- <button mat-raised-button class="content-button" *ngIf="_likut.isCheckerAgent" (click)="isCheckerReturnPopupOpen$.next(true)">{{ _likut.text.returnLikutTask }}</button> -->
 				<!-- <button mat-raised-button class="content-button" *ngIf="_likut.isMelaketAgent || isTruckLoading || isTruckDistribution" (click)="handleMelaketGoBack()">{{ _text.store.goBack }}</button> -->
-				<!-- <div class="filter-sort__row filter-sort__row_double content-button" style="right: unset; left: 6px" *ngIf="isLocal">
-					<div class="filter-sort__row-block" (click)="handleDeveloperCheckAll()">
-						<span class="filter-sort__row-name">סמן הכל</span>
-						<div class="filter-sort__row-img image">
-							<img src="/assets/images/arrow-back.svg" style="transform: rotate(180deg)" alt="photo" />
-						</div>
+				<div class="filter-sort__row filter-sort__row_double content-button" style="right: unset; left: 6px" *ngIf="isNewTask">
+					<div class="filter-sort__row-block">
+						<span class="filter-sort__row-name">הוסף פריט</span>
 					</div>
-				</div> -->
-				<div class="filter-sort__row filter-sort__row_double content-button" *ngIf="_likut.isMelaketAgent || isTruckLoading || isTruckDistribution">
+				</div>
+				<div class="filter-sort__row filter-sort__row_double content-button" *ngIf="_likut.isMelaketAgent || isTruckLoading || isTruckDistribution || isLikutMekabel">
 					<div class="filter-sort__row-block" (click)="handleMelaketGoBack()">
 						<span class="filter-sort__row-name">{{ _text.store.goBack }}</span>
 						<div class="filter-sort__row-img image">
@@ -76,6 +73,7 @@
 				<div class="order-gray__row row">
 					<div class="order-gray__title order-gray__title_bold">{{ _text.store.teudaName }} - <span style="color: green">ONLINE</span></div>
 					<div class="order-gray__title">{{ clientName }}</div>
+					<div class="order-gray__title" *ngIf="isLikutMekabel">{{ _likut.likutMekabelOpenedState.main.refrenceNumber }}</div>
 				</div>
 			</div>
 		</section>
@@ -681,7 +679,7 @@
 											(keyup)="handleIfBackspaceOnEmptyInput($event)"
 											#discount
 											style="width: 100%"
-											[placeholder]="currentlyEdittedTaskLikutMekabel.likut.DiscountOut || currentlyEdittedTaskLikutMekabel.likut.Discount"
+											[placeholder]="currentlyEdittedTaskLikutMekabel.likut.DiscountOut ?? currentlyEdittedTaskLikutMekabel.likut.Discount"
 										/>
 									</form>
 								</div>
@@ -699,7 +697,7 @@
 											(keyup)="handleIfBackspaceOnEmptyInput($event)"
 											#price
 											style="width: 100%"
-											[placeholder]="currentlyEdittedTaskLikutMekabel.likut.PriceOut || currentlyEdittedTaskLikutMekabel.likut.Price"
+											[placeholder]="currentlyEdittedTaskLikutMekabel.likut.PriceOut ?? currentlyEdittedTaskLikutMekabel.likut.Price"
 										/>
 									</form>
 								</div>
@@ -712,10 +710,11 @@
 									formControlName="eitur"
 									id="eitur"
 									class="product-detail-popup-column-quantity"
-									(keydown)="enforceMaxTextLength($event)"
+									(keydown)="enforceMaxTextLength($event, 'eitur')"
 									appFitHeightToContent
 									#eitur
 									style="width: 100%"
+									[placeholder]="currentlyEdittedTaskLikutMekabel.likut.Eitur || ''"
 								></textarea>
 							</form>
 						</div>
@@ -727,10 +726,11 @@
 									formControlName="remark"
 									id="remark"
 									class="product-detail-popup-column-quantity"
-									(keydown)="enforceMaxTextLength($event)"
+									(keydown)="enforceMaxTextLength($event, 'remark')"
 									#remark
 									appFitHeightToContent
 									style="width: 100%"
+									[placeholder]="currentlyEdittedTaskLikutMekabel.likut.ItemRemark || ''"
 								></textarea>
 							</form>
 						</div>
