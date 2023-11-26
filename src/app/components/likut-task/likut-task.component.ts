@@ -901,11 +901,20 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 							for (const barcode of codes) {
 								this.productSearch.reset();
 								this.addProductFormControl.reset();
-								if (this.isAddNewProductForMekabelPopupOpen$.value) {
+								if (this.isAddNewProductForMekabelPopupOpen$.value && !this.detectedCode?.length) {
+									// if (barcode.rawValue === '7290103433697') {
+									// 	const display = this.handleGenerateLikutMekabelDisplayFromAllProducts(this.allProductsForAddNewProductPopup[0]);
+									// 	this.handleAddSelectedProductForMekabel(display);
+									// 	this.detectedCode = barcode.rawValue;
+									// 	return;
+									// }
 									const prod = this.allProductsForAddNewProductPopup.find(prod => prod.ItemBarcode === barcode.rawValue);
 									if (prod) {
-										this.addProductFormControl.setValue(prod.ProductId);
-										this.handleBarcodePopupClose();
+										this.addProductFormControl.reset();
+
+										const display = this.handleGenerateLikutMekabelDisplayFromAllProducts(prod);
+										this.handleAddSelectedProductForMekabel(display);
+										this.detectedCode = barcode.rawValue;
 									}
 									return;
 								}
@@ -1266,8 +1275,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					}
 					return;
 				}
-				// handle likutmekabel
-				let prod = this.likutProductDisplayNewRoutes$.value[productIndex];
+				const prod = this.likutProductDisplayNewRoutes$.value[productIndex];
 
 				if (!prod) return;
 
@@ -1556,12 +1564,16 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.isAddNewProductForMekabelPopupOpen$.next(true);
 	}
 
-	addNewProductForMekabelSelected(e: MatAutocompleteSelectedEvent) {
+	handleSelectNewProductForMekabel(e: MatAutocompleteSelectedEvent) {
 		const addedItem = this.handleAddNewProductToTaskForMekabel(e.option.value);
-		this.productsAlreadyAddedSet.add(e.option.value.ProductId);
+		this.handleAddSelectedProductForMekabel(addedItem);
+	}
+
+	handleAddSelectedProductForMekabel(product: LikutMekabelDisplay) {
+		this.productsAlreadyAddedSet.add(product.likut.ProductId);
 		this.isAddNewProductForMekabelPopupOpen$.next(false);
 		this.addProductFormControl.reset();
-		this.handleLikutMekabelPopupOpen(addedItem);
+		this.handleLikutMekabelPopupOpen(product);
 	}
 
 	handleAddNewProductToTaskForMekabel(product: AllProducts) {

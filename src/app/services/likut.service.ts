@@ -1,5 +1,6 @@
 import { EventEmitter, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { compress } from 'lz-string';
 import { BehaviorSubject } from 'rxjs';
 import SignaturePad from 'signature_pad';
 import {
@@ -478,5 +479,48 @@ export class LikutService {
 		};
 
 		return true;
+	}
+
+	async setupTestingLikutMekabel() {
+		this.likutMekabelOpenedState = {
+			main: {
+				...this.likutMekabelOpenedState.main,
+				warehouse: { id: '1', name: 'מחסן 1' },
+				supplier: { id: '9007', name: 'סופר אגמים נתניה (שותפות אגמים לקמעונאות גרנות)' },
+				clientid: '9007',
+				clientName: 'סופר אגמים נתניה (שותפות אגמים לקמעונאות גרנות)',
+				doctype: { ...DEFAULT_DOCTYPE_MEKABEL },
+				refrenceNumber: `${new Date().getTime().toString()}000${this._ss.AgentIdConnected}`,
+			},
+			extras: this.likutMekabelOpenedState.extras,
+		};
+
+		const products = localStorage.getItem('AllProducts');
+
+		if (!products) {
+			try {
+				await new Promise<void>((resolve, reject) => {
+					this._ss.GetAllProducts().subscribe({
+						next: res => {
+							if (typeof res === 'string') {
+								return reject();
+							}
+
+							localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+
+							resolve();
+						},
+					});
+				});
+			} catch (error) {
+				alert('תקלה בשרת, לא עודכנו מוצרים חדשים');
+
+			}
+
+		}
+
+		this.Admin = 'Mekabel';
+
+		this.router.navigate(['likut', 'tasks', 'mekabel'], { queryParams: { new: true } });
 	}
 }

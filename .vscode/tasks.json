@@ -88,6 +88,13 @@
             "problemMatcher": [],
             "label": "github PR",
             "detail": "open github PR with /schedule in the description"
+        },
+        {
+            "type": "npm",
+            "script": "switch-nvm-version",
+            "problemMatcher": [],
+            "label": "npm: switch-nvm-version",
+            "detail": "switch nvm version for ng build"
         }
     ]
 }

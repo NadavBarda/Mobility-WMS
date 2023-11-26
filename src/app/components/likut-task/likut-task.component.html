@@ -859,13 +859,12 @@
 			<!-- <div class="order-gray__title order-gray__title_bold">בחר פריט</div> -->
 			<h2>בחר פריט</h2>
 			<mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
-				<mat-label>ספק</mat-label>
+				<mat-label>פריט</mat-label>
 				<input type="text" matInput [formControl]="addProductFormControl" [matAutocomplete]="auto" />
 				<button mat-icon-button matSuffix (click)="openScannerForAddNewProductPopup($event)" [attr.aria-label]="'Open Scanner'">
-					<!-- <mat-icon>barcode</mat-icon> -->
 					<img src="./assets/images/header/barcode-icon.svg" matSuffix />
 				</button>
-				<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnProduct" (optionSelected)="addNewProductForMekabelSelected($event)">
+				<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnProduct" (optionSelected)="handleSelectNewProductForMekabel($event)">
 					<mat-option *ngFor="let product of addProductSearch$ | async" [value]="product" style="direction: rtl">
 						<span style="unicode-bidi: isolate">{{ product.ProductId }}</span> - <span style="unicode-bidi: isolate">{{ product.Product_Name }}</span>
 					</mat-option>
