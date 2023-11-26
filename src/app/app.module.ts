@@ -148,6 +148,7 @@ import { WeightTypeTextPipe } from './Pipes/weight-type-text.pipe';
 import { WeightTypeDisplayPipe } from './Pipes/weight-type-display.pipe';
 import { TaskTextVisibilityPipe } from './Pipes/task-text-visibility.pipe';
 import { FitHeightToContentDirective } from './Directives/fit-height-to-content.directive';
+import { LikutClientsWarehouseDialogComponent } from './components/likut-clients/likut-clients-warehouse-dialog.component';
 
 @NgModule({
 	declarations: [
@@ -278,7 +279,8 @@ import { FitHeightToContentDirective } from './Directives/fit-height-to-content.
 		WeightTypeTextPipe,
 		WeightTypeDisplayPipe,
 		TaskTextVisibilityPipe,
-  FitHeightToContentDirective,
+		FitHeightToContentDirective,
+		LikutClientsWarehouseDialogComponent,
 	],
 	imports: [
 		BrowserModule,

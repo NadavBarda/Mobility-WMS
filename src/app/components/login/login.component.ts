@@ -128,6 +128,14 @@ export class LoginComponent implements OnInit {
 			});
 		}
 
+		if (e.value === 'mekabel') {
+			this.form.setValue({
+				AgentId: '500',
+				Password: '0',
+				CustomerNumber: '.30000',
+			});
+		}
+
 		this.Login();
 	}
 

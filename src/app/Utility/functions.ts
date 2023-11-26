@@ -136,5 +136,5 @@ export function arithmeticWithFloatingNumber(options: { number: number; action: 
 }
 
 export function formatNumberToMaxPrecision(input: number, maxPrecision = 3) {
-	return Intl.NumberFormat('en-IL', { maximumFractionDigits: maxPrecision, minimumFractionDigits: 0 }).format(+input);
+	return Intl.NumberFormat('en-IL', { maximumFractionDigits: maxPrecision, minimumFractionDigits: 0, useGrouping:false }).format(+input);
 }

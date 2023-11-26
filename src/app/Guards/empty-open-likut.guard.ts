@@ -16,7 +16,8 @@ export class EmptyOpenLikutGuard implements CanActivate {
 			!this._likut.likutOpenedNewRoutesState.sub.length &&
 			!this._truckLoading.truckLoadOpened.sub.length &&
 			!this._truckDistribution.truckDistributionOpened.sub.length &&
-			!this._likut.likutMekabelOpenedState.main?.rows?.length
+			!this._likut.likutMekabelOpenedState.main?.rows?.length &&
+			!this._likut.likutMekabelOpenedState.main?.refrenceNumber
 		) {
 			return false;
 		}

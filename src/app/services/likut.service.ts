@@ -1,4 +1,6 @@
 import { EventEmitter, Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { compress } from 'lz-string';
 import { BehaviorSubject } from 'rxjs';
 import SignaturePad from 'signature_pad';
 import {
@@ -12,6 +14,7 @@ import {
 	LikutSubSQL,
 	LikutTaskDisplayWithAssignment,
 	LikutUsers,
+	NewLikutMekabelWarehouseFormResult,
 } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { translateDateForSQLServer } from '../Utility/functions';
@@ -30,6 +33,47 @@ export const userAdminToValue = {
 	isMekabel: 'mekabel',
 } as const;
 
+export const DEFAULT_DOCTYPE_MEKABEL = { num: 11, name: 'קבלה למחסן' } as const;
+export const DUMMY_LIKUT_MEKABEL_SUPPLIER_WAREHOUSE = {
+	warehouse: {
+		WarehouseId: '1',
+		WarehouseName: 'מחסן 1',
+	},
+	supplier: {
+		AM: 0,
+		AO: 0,
+		DSP: 0,
+		BCU: 0,
+		BCO: 0,
+		CPL: '999',
+		DocTypeName: 'הזמנה',
+		DocType: 11,
+		ClientId: '9007',
+		Client_Name: 'סופר אגמים נתניה (שותפות אגמים לקמעונאות גרנות)',
+		Ldt: null,
+		CustCity: 'נתניה',
+		CustEMail: 'judyt@markolitly.co.il',
+		Address: 'שדרות האגם כנרת 6',
+		CustDiscount: 0,
+		CMC: 0,
+		Cm: '2',
+		COC: 0,
+		COD: 0,
+		PTN: 'מזומן',
+		CustVat: 17,
+		HM: 2,
+		CE1: '',
+		CE2: '',
+		CE3: '',
+		CE4: '',
+		CE5: '',
+		Hearot: '',
+		Phone: '09-8994425 הנ"ח 09-8800690 052',
+		company: 1,
+		CC: '',
+	},
+} as const;
+
 type LikutMekabelOpened = {
 	main: LikutMekabelDisplay;
 	extras: LikutMekabelTaskExtra;
@@ -39,7 +83,7 @@ type LikutMekabelOpened = {
 	providedIn: 'root',
 })
 export class LikutService {
-	constructor(private _ss: StoreService, private _text: TextService) {
+	constructor(private _ss: StoreService, private _text: TextService, private router: Router) {
 		this.handleLikutInit();
 	}
 	likutOpenedNewRoutesState: { sub: LikutSubSQL[]; task: LikutDisplayMain } = {
@@ -406,5 +450,77 @@ export class LikutService {
 			console.log(error);
 			return false;
 		}
+	}
+
+	handleUpdateOpenMekabelTaskWithSupplierAndWarehouseAndResolveIfShouldRouteToLikutMekabel(result: NewLikutMekabelWarehouseFormResult | 'cancel' | undefined) {
+		if (result === 'cancel' || !result) return;
+
+		const boolean = this.updateOpenMekabelTaskWithSupplierAndWarehouse(result);
+
+		if (boolean) {
+			this.router.navigate(['likut', 'tasks', 'mekabel'], { queryParams: { new: true } });
+		}
+	}
+
+	private updateOpenMekabelTaskWithSupplierAndWarehouse(result: NewLikutMekabelWarehouseFormResult) {
+		const { warehouse, supplier } = result;
+
+		this.likutMekabelOpenedState = {
+			main: {
+				...this.likutMekabelOpenedState.main,
+				warehouse: { id: warehouse.WarehouseId, name: warehouse.WarehouseName },
+				supplier: { id: supplier.ClientId, name: supplier.Client_Name },
+				clientid: supplier.ClientId,
+				clientName: supplier.Client_Name,
+				doctype: { ...DEFAULT_DOCTYPE_MEKABEL },
+				refrenceNumber: `${new Date().getTime().toString()}000${this._ss.AgentIdConnected}`,
+			},
+			extras: this.likutMekabelOpenedState.extras,
+		};
+
+		return true;
+	}
+
+	async setupTestingLikutMekabel() {
+		this.likutMekabelOpenedState = {
+			main: {
+				...this.likutMekabelOpenedState.main,
+				warehouse: { id: '1', name: 'מחסן 1' },
+				supplier: { id: '9007', name: 'סופר אגמים נתניה (שותפות אגמים לקמעונאות גרנות)' },
+				clientid: '9007',
+				clientName: 'סופר אגמים נתניה (שותפות אגמים לקמעונאות גרנות)',
+				doctype: { ...DEFAULT_DOCTYPE_MEKABEL },
+				refrenceNumber: `${new Date().getTime().toString()}000${this._ss.AgentIdConnected}`,
+			},
+			extras: this.likutMekabelOpenedState.extras,
+		};
+
+		const products = localStorage.getItem('AllProducts');
+
+		if (!products) {
+			try {
+				await new Promise<void>((resolve, reject) => {
+					this._ss.GetAllProducts().subscribe({
+						next: res => {
+							if (typeof res === 'string') {
+								return reject();
+							}
+
+							localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+
+							resolve();
+						},
+					});
+				});
+			} catch (error) {
+				alert('תקלה בשרת, לא עודכנו מוצרים חדשים');
+
+			}
+
+		}
+
+		this.Admin = 'Mekabel';
+
+		this.router.navigate(['likut', 'tasks', 'mekabel'], { queryParams: { new: true } });
 	}
 }

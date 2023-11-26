@@ -54,6 +54,9 @@ $top-gray: 76px;
 		line-height: 16px;
 		letter-spacing: 0;
 		text-align: center;
+		max-width: 60vw;
+		margin: auto;
+		text-wrap: balance;
 
 		&_bold {
 			font-size: 16px;
@@ -2245,7 +2248,7 @@ $top-gray: 76px;
 .order-cart__popup-block {
 	display: flex;
 	flex-wrap: wrap;
-	justify-content: space-between;
+	justify-content: space-evenly;
 	margin-bottom: 40px;
 }
 
@@ -2687,4 +2690,9 @@ input:disabled {
 	.main-title {
 		top: calc(82px + $top-gray);
 	}
+}
+
+div .valid-background {
+	background-color: var(--valid-color);
+	box-shadow: 1px 4px 14px var(--valid-color-rgba);
 }

@@ -4,13 +4,23 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, combineLatest, defaultIfEmpty, interval, map, Observable, reduce, startWith, Subject, takeUntil, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, defaultIfEmpty, interval, map, Observable, reduce, startWith, Subject, takeUntil, tap, throwError } from 'rxjs';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { LoadingService } from 'src/app/services/loading.service';
-import { LikutMainSQL, LikutDisplayMain, LikutSubSQL, LikutPath, LikutStatus, LikutKabalaMainSQL, LikutKabalaSubSQL, LikutMekabelDisplay } from 'src/app/Interfaces/likut';
-import { LikutService } from 'src/app/services/likut.service';
+import {
+	LikutMainSQL,
+	LikutDisplayMain,
+	LikutSubSQL,
+	LikutPath,
+	LikutStatus,
+	LikutKabalaMainSQL,
+	LikutKabalaSubSQL,
+	LikutMekabelDisplay,
+	NewLikutMekabelWarehouseFormResult,
+} from 'src/app/Interfaces/likut';
+import { DEFAULT_DOCTYPE_MEKABEL, DUMMY_LIKUT_MEKABEL_SUPPLIER_WAREHOUSE, LikutService } from 'src/app/services/likut.service';
 import { environment } from 'src/environments/environment';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingPath, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
@@ -34,6 +44,8 @@ import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { AppStyleService } from 'src/app/services/app-style.service';
 import { TaskTextVisibilityPipe } from 'src/app/Pipes/task-text-visibility.pipe';
+import { LikutClientsWarehouseDialogComponent } from './likut-clients-warehouse-dialog.component';
+import { MatDialog } from '@angular/material/dialog';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';
@@ -65,6 +77,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		private _util: UtilService,
 		private _indexedDB: IndexedDBService,
 		private _style: AppStyleService,
+		private dialog: MatDialog,
 	) {}
 
 	form = this._fb.nonNullable.group({
@@ -1353,6 +1366,25 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			this.totalTasksCompleted$.next(values.filter(likut => completedStatusArray.has(likut.status)).length);
 			return;
 		}
+	}
+
+	chosenWarehouseAndClient = new BehaviorSubject<NewLikutMekabelWarehouseFormResult | null>(null);
+
+	handleOpenWarehouseDialog() {
+		if (this.isLocal) {
+			console.log('getting dummy warehouse and supplier, and routing to likut mekabel because localhost');
+			this._likut.handleUpdateOpenMekabelTaskWithSupplierAndWarehouseAndResolveIfShouldRouteToLikutMekabel(DUMMY_LIKUT_MEKABEL_SUPPLIER_WAREHOUSE);
+			return;
+		}
+
+		const dialogRef = this.dialog.open(LikutClientsWarehouseDialogComponent);
+
+		dialogRef
+			.afterClosed()
+			.pipe(takeUntil(this.destroy$))
+			.subscribe((result: NewLikutMekabelWarehouseFormResult | 'cancel' | undefined) => {
+				this._likut.handleUpdateOpenMekabelTaskWithSupplierAndWarehouseAndResolveIfShouldRouteToLikutMekabel(result);
+			});
 	}
 
 	async handleClicked(task: TruckLoadingDisplay | TruckDistributionTaskDisplayExtended | LikutDisplayMain | LikutMekabelDisplay, mode: TruckOrLikutModes) {

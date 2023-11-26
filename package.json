@@ -21,7 +21,8 @@
 		"pre-zip:with-assets": "",
 		"zip:with-assets": "node ./scripts/handle7z -d",
 		"zip:no-assets": " node ./scripts/handle7z -p -d",
-		"open-PR-wth-schedule": "node ./scripts/open-pr-on-github.js"
+		"open-PR-wth-schedule": "node ./scripts/open-pr-on-github.js",
+		"switch-nvm-version":"nvm use 16.14.2"
 	},
 	"private": true,
 	"dependencies": {
