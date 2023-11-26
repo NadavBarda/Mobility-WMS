@@ -1,4 +1,5 @@
 import { LIKUT_ADMIN_TYPES } from '../services/likut.service';
+import { AllClients } from './SQL-morning-responses';
 
 export type LikutStatus = '0' | '1' | '2' | '3' | '4' | '6';
 export type LikutPath = 'likut';
@@ -225,4 +226,14 @@ type LikutMekabelFinishBodyMainTable = {
 	DATAString: string;
 	SignatureString: string;
 	ImageFileName: string;
+};
+
+export type MekabelWarehouse = {
+	WarehouseId: string;
+	WarehouseName: string;
+};
+
+export type NewLikutMekabelWarehouseFormResult = {
+	warehouse: MekabelWarehouse;
+	supplier: AllClients;
 };

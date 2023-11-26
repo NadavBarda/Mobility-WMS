@@ -788,6 +788,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							if (this._ss.SpecPriceSs.length && this._ss.SpecPriceSs[0].ClientId !== this._ss.OneClientInfo.ClientId) {
 								alert('ארעה שגיאה ,הנך מועבר לדף לקוחות , אנא נסה שנית');
 								this.router.navigate(['clients']);
+								return
 							}
 
 							// this.AllProductsSearch = res

@@ -1,11 +1,13 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectorRef, AfterViewInit } from '@angular/core';
 import { FormBuilder, FormControl, NonNullableFormBuilder } from '@angular/forms';
+import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
-import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, mergeMap, map, single, forkJoin, merge, filter, take } from 'rxjs';
+import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, mergeMap, map, single, forkJoin, merge, filter, take, startWith } from 'rxjs';
+import { Product2 } from 'src/app/Interfaces/all-products';
 import { LikutMainSQL, LikutStatus, LikutSubSQL, LikutKabalaMainSQL, LikutKabalaSubSQL } from 'src/app/Interfaces/likut';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
 import { TruckDistributionTaskDisplayExtended, TruckDistributionMainSQL, TruckDistributionSubOpened, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
@@ -85,7 +87,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	likutProductDisplayNewRoutes$ = new BehaviorSubject<LikutProductDisplayNewRoute[]>([]);
 
-	likutMekaabelDisplay$ = new BehaviorSubject<LikutMekabelDisplay[]>([]);
+	likutMekabelDisplay$ = new BehaviorSubject<LikutMekabelDisplay[]>([]);
 
 	totalShown$ = new BehaviorSubject(0);
 
@@ -115,13 +117,24 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	isTruckDistribution = location.pathname.includes('truck-distribution');
 	isNewTask = this._acr.snapshot.queryParams['new'] === 'true';
 
+	isAddNewProductForMekabelPopupOpen$ = new BehaviorSubject(false);
+	addProductFormControl = new FormControl('', { nonNullable: true });
+	addProductSearch$ = new Observable<AllProducts[]>();
+	allProductsForAddNewProductPopup: AllProducts[] = [];
+	selectedProductForAddNewProductPopup$ = new BehaviorSubject<AllProducts>(null);
+	productsAlreadyAddedSet = new Set<string>();
+
 	pageMode$ = new BehaviorSubject<TruckOrLikutModes>(location.pathname.split('/')[1] as TruckOrLikutModes);
 	isTrucks$ = this.pageMode$.pipe(map(page => page.includes('truck')));
 	isEditQuantityPopupShown$ = new BehaviorSubject(false);
 	isNormalPopupShown$ = this.isEditQuantityPopupShown$.pipe(map(value => value && !this.isLikutMekabel));
 	isLikutMekabelPopupShown$ = this.isEditQuantityPopupShown$.pipe(map(value => value && this.isLikutMekabel));
+	productToBeDeleted$ = new BehaviorSubject<LikutMekabelDisplay | null>(null);
+	isDeleteProductPopupShown$ = this.productToBeDeleted$.pipe(map(value => !!value));
 
 	taskID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
+
+	private canGoAboveOriginalQuantity = this._likut.isMelaketAgentAndCanGoOverQuantities || this._likut.isCheckerAgentAndCanEdit || this.isNewTask;
 
 	// Template Variables
 	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 134 * 1.2 : 134; // is tablet zoom css on, or pc putting 2 inline in 1 row.
@@ -210,13 +223,17 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			return p;
 		}, {});
 
+		if (this.isNewTask) {
+			this.allProductsForAddNewProductPopup = products;
+		}
+
 		console.log(products);
 
 		this.handleUsingRefresh();
 
 		this.setupFormInteractivity();
 
-		this.totalShown$.next(this.productDisplay$.value.length || this.likutProductDisplayNewRoutes$.value.length || this.likutMekaabelDisplay$.value.length);
+		this.totalShown$.next(this.productDisplay$.value.length || this.likutProductDisplayNewRoutes$.value.length || this.likutMekabelDisplay$.value.length);
 	}
 
 	ngOnDestroy() {
@@ -337,7 +354,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			// 	}
 			// }
 
-			this.likutMekaabelDisplay$.next(allProducts);
+			this.likutMekabelDisplay$.next(allProducts);
 			const isAnyMatch = allProducts.filter(likut => likut.matchesSearch);
 			if (isAnyMatch.length) {
 				this.virtualScroll.scrollToIndex(allProducts.findIndex(display => display.likut.ProductId === isAnyMatch[0].likut.ProductId));
@@ -614,7 +631,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	handleQuantityIncrementOrDecrement(action: 'increment' | 'decrement', quantity: 'single' | 'pack') {
 		const { taskObject, taskCollectedProperty, totalQuantityCollected, totalQuantityOrdered } = this.resolveTaskQuantityParameters({ quantity });
 
-		const canIncrement = totalQuantityCollected < totalQuantityOrdered || this._likut.isMelaketAgentAndCanGoOverQuantities || this._likut.isCheckerAgentAndCanEdit;
+		const canIncrement = totalQuantityCollected < totalQuantityOrdered || this.canGoAboveOriginalQuantity;
 
 		if (action === 'increment') {
 			if (canIncrement) {
@@ -883,6 +900,15 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 							for (const barcode of codes) {
 								this.productSearch.reset();
+								this.addProductFormControl.reset();
+								if (this.isAddNewProductForMekabelPopupOpen$.value) {
+									const prod = this.allProductsForAddNewProductPopup.find(prod => prod.ItemBarcode === barcode.rawValue);
+									if (prod) {
+										this.addProductFormControl.setValue(prod.ProductId);
+										this.handleBarcodePopupClose();
+									}
+									return;
+								}
 								if (!this.detectedCode?.length) {
 									this.handleScrollToProductIfExist(barcode.rawValue);
 								}
@@ -1047,7 +1073,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 				const { singles, packs } = this.getSinglesAndPacksInCurrentlyEdittedProduct();
 
-				if (+value > singles && !this._likut.isMelaketAgentAndCanGoOverQuantities && !this._likut.isCheckerAgentAndCanEdit) {
+				if (+value > singles && !this.canGoAboveOriginalQuantity) {
 					this.form.controls.collected.reset(singles);
 				}
 
@@ -1073,7 +1099,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 				const { singles, packs } = this.getSinglesAndPacksInCurrentlyEdittedProduct();
 
-				if (+value > packs && !this._likut.isMelaketAgentAndCanGoOverQuantities && !this._likut.isCheckerAgentAndCanEdit) {
+				if (+value > packs && !this.canGoAboveOriginalQuantity) {
 					this.form.controls.collectedPacks.reset(packs);
 				}
 
@@ -1094,7 +1120,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				if (!this.isLikutMekabel && (value === null || !this._likut.isCheckerAgentAndCanEdit)) return;
 
 				if (+value < 0 || isNaN(+value)) {
-					this.form.controls.price.reset();
+					this.form.controls.price.reset(0);
 				}
 
 				if (+value > MAX_PRODUCT_PRICE) {
@@ -1164,6 +1190,16 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				this.getOrSetDisplayTask('set', val);
 			});
 		}
+
+		if (this.isNewTask) {
+			this.addProductSearch$ = this.addProductFormControl.valueChanges.pipe(
+				startWith(''),
+				map(value => {
+					const name = value;
+					return name ? this._filterProduct(name as string) : this.allProductsForAddNewProductPopup.filter(prod => !this.productsAlreadyAddedSet.has(prod.ProductId)).slice(0, 50);
+				}),
+			);
+		}
 	}
 
 	syncTaskQuantityWithForm(options: { quantity: 'single' | 'pack' }) {
@@ -1203,6 +1239,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			productIndex = this.likutProductDisplayNewRoutes$.value.findIndex(product => product.product?.ItemBarcode === productBarcode);
 		}
 
+		if (this.isLikutMekabel) {
+			productIndex = this.likutMekabelDisplay$.value.findIndex(product => product.likut.Barcode === productBarcode);
+		}
+
 		if (productIndex > -1) {
 			this.virtualScroll.scrollToIndex(productIndex, 'smooth');
 
@@ -1215,8 +1255,20 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			}
 
 			if (this.isLikut && this._ss.CustomerInformation.LikutSearch === '1') {
+				if (this.isLikutMekabel) {
+					const prod = this.likutMekabelDisplay$.value[productIndex];
+					if (!prod) return;
+					const likut = this._likut.likutMekabelOpenedState.main.rows.find(line => line.ProductId === prod.likut.ProductId);
+					if (likut) {
+						likut.TeudaQtyKabala = likut.TeudaQty;
+						likut.TeudaPackQtyKabala = likut.TeudaPackQty;
+						this.checkboxState[likut.ProductId] = true;
+					}
+					return;
+				}
 				// handle likutmekabel
-				const prod = this.likutProductDisplayNewRoutes$.value[productIndex];
+				let prod = this.likutProductDisplayNewRoutes$.value[productIndex];
+
 				if (!prod) return;
 
 				const likut = this._likut.likutOpenedNewRoutesState.sub.find(line => line.ProductId === prod.product.ProductId);
@@ -1498,6 +1550,96 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			// const stringified = compress(JSON.stringify({ sub, main, finishOptions }));
 			// localStorage.setItem(key, stringified);
 		}
+	}
+
+	openAddNewProductForMekabelPopup() {
+		this.isAddNewProductForMekabelPopupOpen$.next(true);
+	}
+
+	addNewProductForMekabelSelected(e: MatAutocompleteSelectedEvent) {
+		const addedItem = this.handleAddNewProductToTaskForMekabel(e.option.value);
+		this.productsAlreadyAddedSet.add(e.option.value.ProductId);
+		this.isAddNewProductForMekabelPopupOpen$.next(false);
+		this.addProductFormControl.reset();
+		this.handleLikutMekabelPopupOpen(addedItem);
+	}
+
+	handleAddNewProductToTaskForMekabel(product: AllProducts) {
+		const likutDisplay = this.handleGenerateLikutMekabelDisplayFromAllProducts(product);
+		const { likut } = likutDisplay;
+
+		this._likut.likutMekabelOpenedState.main.rows.push(likut);
+		this._likut.likutMekabelOpenedState.main.rows = [...this._likut.likutMekabelOpenedState.main.rows];
+
+		this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value, { likut }]);
+		return likutDisplay;
+	}
+
+	handleGenerateLikutMekabelDisplayFromAllProducts(product: AllProducts): LikutMekabelDisplay {
+		return {
+			opened: true,
+			likut: {
+				Barcode: product.ItemBarcode,
+				DiscountOut: 0,
+				Eitur: '',
+				ItemRemark: '',
+				PriceOut: 0,
+				ProductId: product.ProductId,
+				TeudaNum: this._likut.likutMekabelOpenedState.main.refrenceNumber,
+				TeudaPackQtyKabala: 0,
+				TeudaQtyKabala: 0,
+				Currency: '',
+				Discount: 0,
+				Extra1: '',
+				Extra2: '',
+				Extra3: '',
+				Extra4: '',
+				Extra5: '',
+				ItemPack: product.ItemPack,
+				ItemPicName: product.ItemPicName,
+				ItemStatus: '0',
+				Price: product.Price,
+				ProductName: product.Product_Name,
+				Rate: 0,
+				Stock: product.Stock,
+				TeudaLineNum: this._likut.likutMekabelOpenedState.main.rows.length,
+				TeudaPackQty: 0,
+				TeudaQty: 0,
+				TeudaType: this._likut.likutMekabelOpenedState.main.doctype.num,
+				Warehouse: this._likut.likutMekabelOpenedState.main.warehouse.id,
+			} as LikutKabalaSubSQL,
+		};
+	}
+
+	handleDeleteLikutMekabelProduct(product: LikutMekabelDisplay) {
+		const index = this._likut.likutMekabelOpenedState.main.rows.findIndex(row => row.TeudaLineNum === product.likut.TeudaLineNum);
+		this._likut.likutMekabelOpenedState.main.rows.splice(index, 1);
+		this._likut.likutMekabelOpenedState.main.rows = [...this._likut.likutMekabelOpenedState.main.rows];
+		this.likutMekabelDisplay$.next(this.likutMekabelDisplay$.value.filter(prod => prod.likut.TeudaLineNum !== product.likut.TeudaLineNum));
+		this.productsAlreadyAddedSet.delete(product.likut.ProductId);
+		this.productToBeDeleted$.next(null);
+		this.handlePopupClose();
+	}
+
+	openScannerForAddNewProductPopup(e: Event) {
+		e.stopPropagation();
+		this.handleBarcodePopupOpen();
+	}
+
+	displayFnProduct(input: AllProducts): string {
+		return input?.Product_Name && input?.ProductId ? `${input.ProductId} - ${input.Product_Name}` : '';
+	}
+
+	private _filterProduct(name: string | AllProducts): AllProducts[] {
+		const filterValue = typeof name === 'string' ? name.toLowerCase() : '';
+
+		return this.allProductsForAddNewProductPopup.filter(
+			product =>
+				[product.ItemBarcode, product.Product_Name, product.ProductId]
+					.filter(prod => !!prod)
+					.map(prod => prod.toLowerCase())
+					.find(prod => prod.includes(filterValue)) && this.productsAlreadyAddedSet.has(product.ProductId) === false,
+		);
 	}
 
 	// type completion for template
