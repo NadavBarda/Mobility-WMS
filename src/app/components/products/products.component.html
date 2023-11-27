@@ -3672,7 +3672,7 @@
 							<h2
 								class="order-product__item-title"
 								style="height: 50px; font-size: 17px"
-								[ngStyle]="{ margin: _ss.CustomerInformation.HasSpecials === '1' ? '28px 0 0 0' : null }"
+								[ngStyle]="{ margin: hasSpecials  ? '28px 0 0 0' : null }"
 								*ngIf="_ss.CustomerInformation.ShowInlineProduct !== '2'; else alternativeInlineBlock"
 								(click)="MoveToProductCard(product, 0)"
 							>
@@ -4120,7 +4120,7 @@
 							<h2
 								class="order-product__item-title"
 								style="height: 50px; font-size: 17px"
-								[ngStyle]="{ margin: _ss.CustomerInformation.HasSpecials === '1' ? '28px 0 0 0' : null }"
+								[ngStyle]="{ margin: hasSpecials ? '28px 0 0 0' : null }"
 								(click)="MoveToProductCard(product, 0)"
 							>
 								<!-- Product_Name -->
@@ -4480,7 +4480,7 @@
 									</div>
 								</ng-template>
 							</ng-container>
-							<h2 class="order-product__item-title" [ngStyle]="{ margin: _ss.CustomerInformation.HasSpecials === '1' ? '28px 0 0 0' : null }">
+							<h2 class="order-product__item-title" [ngStyle]="{ margin: hasSpecials ? '28px 0 0 0' : null }">
 								<!-- Product_Name -->
 								{{
 									(product | addItemExtraToName : ProductName_AddItemExtra)
@@ -5289,7 +5289,7 @@
 				</div>
 			</div>
 
-			<div class="order-popup__row" *ngIf="_ss.CustomerInformation.HasSpecials === '1'" (click)="showHideSortPopup(false, 'forget')">
+			<div class="order-popup__row" *ngIf="hasSpecials" (click)="showHideSortPopup(false, 'forget')">
 				<div class="order-popup__row-first" (click)="isSpecialsPopupOpen = true">
 					<div class="order-popup__content-image image">
 						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />

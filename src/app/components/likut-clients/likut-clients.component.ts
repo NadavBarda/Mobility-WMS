@@ -46,6 +46,7 @@ import { AppStyleService } from 'src/app/services/app-style.service';
 import { TaskTextVisibilityPipe } from 'src/app/Pipes/task-text-visibility.pipe';
 import { LikutClientsWarehouseDialogComponent } from './likut-clients-warehouse-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
+import { AllDocTypes, DocTypesNumToName } from 'src/app/Interfaces/SQL-morning-responses';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';
@@ -390,7 +391,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 						const options = { onlyAssigned: this._ss.AgentIdConnected };
 						this._truckDistribution
 							.getAllTruckDistributionTasksForMain('clientsTask', options)
-							.pipe(takeUntil(this.destroy$))
+							.pipe(
+								catchError(() => throwError(() => resolve())),
+								takeUntil(this.destroy$),
+							)
 							.subscribe({
 								next: res => {
 									if (typeof res === 'string') return resolve();
@@ -412,7 +416,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 						if (!allTruckDistributionDocNumsSet.size) return resolve();
 						this._truckDistribution
 							.getOneOrMoreSubTruckDistributionTask({ docnums: [...allTruckDistributionDocNumsSet] })
-							.pipe(takeUntil(this.destroy$))
+							.pipe(
+								catchError(() => throwError(() => resolve())),
+								takeUntil(this.destroy$),
+							)
 							.subscribe({
 								next: res => {
 									if (typeof res === 'string') return resolve();
@@ -443,6 +450,47 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				}
 
 				if (this._likut.isMekabel) {
+					await new Promise<void>((resolve, reject) => {
+						this._ss
+							.getLikutMekabelDocTypes()
+							.pipe(
+								catchError(() => throwError(() => resolve())),
+								takeUntil(this.destroy$),
+							)
+							.subscribe({
+								next: res => {
+									if (typeof res === 'string') return resolve();
+
+									const doctypesReduced: DocTypesNumToName[] = Object.values(res.recordset.reduce((acc, curr) => ({ ...acc, [curr.DocType]: curr }), {}));
+
+									this._likut.likutMekabelDoctypes$.next(doctypesReduced);
+
+									localStorage.setItem('LikutMekabelDoctypes', compress(JSON.stringify(doctypesReduced)));
+
+									resolve();
+								},
+							});
+					});
+					await new Promise<void>((resolve, reject) => {
+						this._ss
+							.getLikutMekabelWarehouses()
+							.pipe(
+								catchError(() => throwError(() => resolve())),
+								takeUntil(this.destroy$),
+							)
+							.subscribe({
+								next: res => {
+									if (typeof res === 'string') return resolve();
+
+									this._likut.likutMekabelWarehouses$.next(res.recordset);
+
+									localStorage.setItem('LikutMekabelWarehouses', compress(JSON.stringify(res.recordset)));
+
+									resolve();
+								},
+							});
+					});
+
 					// get warehouses after SQL table built
 					// get suppliers after SQL table built
 				}
@@ -1371,13 +1419,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	chosenWarehouseAndClient = new BehaviorSubject<NewLikutMekabelWarehouseFormResult | null>(null);
 
 	handleOpenWarehouseDialog() {
-		if (this.isLocal) {
-			console.log('getting dummy warehouse and supplier, and routing to likut mekabel because localhost');
-			this._likut.handleUpdateOpenMekabelTaskWithSupplierAndWarehouseAndResolveIfShouldRouteToLikutMekabel(DUMMY_LIKUT_MEKABEL_SUPPLIER_WAREHOUSE);
-			return;
-		}
-
-		const dialogRef = this.dialog.open(LikutClientsWarehouseDialogComponent);
+		const dialogRef = this.dialog.open(LikutClientsWarehouseDialogComponent, { width: '80vw' });
 
 		dialogRef
 			.afterClosed()

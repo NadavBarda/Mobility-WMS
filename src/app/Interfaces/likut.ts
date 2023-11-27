@@ -145,6 +145,7 @@ export type LikutKabalaMainSQL = {
 	StringNum: string | null;
 	SignatureString: string | null;
 	ImageFileName: string | null;
+	TeudaReference: string | null;
 };
 
 export type LikutKabalaSubSQL = {
@@ -204,6 +205,8 @@ export type LikutMekabelFinishBody = {
 	TeudaType: number;
 } & (LikutMekabelFinishBodySubTable | LikutMekabelFinishBodyMainTable);
 
+export type LikutMekabelFinishBodyForUnexistingTask = LikutMekabelFinishBodyMainTableForNewTask | LikutMekabelFinishBodySubTableForNewTask;
+
 interface LikutMekabelFinishBodySubTable {
 	table: 'sub';
 	ItemStatus: string;
@@ -215,6 +218,14 @@ interface LikutMekabelFinishBodySubTable {
 	Eitur: string;
 	ProductId: string;
 }
+type LikutMekabelFinishBodySubTableForNewTask = LikutKabalaSubSQL & {
+	table: 'sub';
+};
+type LikutMekabelFinishBodyMainTableForNewTask = Omit<LikutKabalaMainSQL, 'TeudaKabalaDate' | 'TeudaDate'> & {
+	table: 'main';
+	TeudaKabalaDate: string;
+	TeudaDate: string;
+};
 
 type LikutMekabelFinishBodyMainTable = {
 	table: 'main';

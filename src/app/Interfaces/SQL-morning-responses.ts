@@ -87,6 +87,11 @@ export interface AllDocTypes {
 	Show: number;
 }
 
+export type DocTypesNumToName = {
+	DocTypeName: string;
+	DocType: number;
+};
+
 export interface AllProducts extends Product {}
 
 export interface AllProductsPricess {
@@ -161,15 +166,13 @@ export interface StockOriginal {
 	Level: number;
 }
 
-export interface AllClients {
+export interface AllClients extends DocTypesNumToName {
 	AM: number;
 	AO: number;
 	DSP: number;
 	BCU: number;
 	BCO: number;
 	CPL: string;
-	DocTypeName: string;
-	DocType: number;
 	ClientId: string;
 	Client_Name: string;
 	Ldt?: any;

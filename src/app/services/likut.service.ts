@@ -9,13 +9,16 @@ import {
 	LikutKabalaStatus,
 	LikutMekabelDisplay,
 	LikutMekabelFinishBody,
+	LikutMekabelFinishBodyForUnexistingTask,
 	LikutMekabelTaskExtra,
 	LikutStatus,
 	LikutSubSQL,
 	LikutTaskDisplayWithAssignment,
 	LikutUsers,
+	MekabelWarehouse,
 	NewLikutMekabelWarehouseFormResult,
 } from '../Interfaces/likut';
+import { DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
 import { AdminTypes } from '../Interfaces/users';
 import { translateDateForSQLServer } from '../Utility/functions';
 import { StoreService } from './store.service';
@@ -141,6 +144,9 @@ export class LikutService {
 
 	users$ = new BehaviorSubject<LikutUsers[]>([]);
 	usersForAssignment$ = new BehaviorSubject<LikutUsers[]>([]);
+
+	likutMekabelDoctypes$ = new BehaviorSubject<DocTypesNumToName[]>([]);
+	likutMekabelWarehouses$ = new BehaviorSubject<MekabelWarehouse[]>([]);
 
 	taskAssigmentPopupDateChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newDate: string }>();
 	taskAssigmentPopupAgentChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newAgent: string }>();
@@ -344,6 +350,58 @@ export class LikutService {
 		return body.concat(taskBody);
 	}
 
+	buildLikutMekabelFinishPayloadBodyForNewTask(formValues: { name: string; remarks: string; teudaReference: string }, signaturePad: SignaturePad, taskStatus: LikutKabalaStatus) {
+		const { name, remarks, teudaReference } = formValues;
+
+		let body: LikutMekabelFinishBodyForUnexistingTask[];
+
+		const teudotArray = Object.values(this.likutMekabelOpenedState.main.rows);
+
+		body = teudotArray.map(likut => ({
+			table: 'sub',
+			...likut,
+			ItemStatus: String(Number(taskStatus) + 1),
+		}));
+
+		const { clientid, doctype, refrenceNumber, clientName, warehouse } = this.likutMekabelOpenedState.main;
+
+		const taskBody: LikutMekabelFinishBodyForUnexistingTask = {
+			table: 'main',
+			TeudaNum: refrenceNumber,
+			TeudaType: doctype.num,
+			DATAString: JSON.stringify(this.likutMekabelOpenedState),
+			ImageFileName: this.likutMekabelOpenedState.extras.image,
+			MekabelId: this._ss.AgentIdConnected,
+			MekabelName: name || this._ss.UserNameConnected,
+			Remark: remarks,
+			SignatureString: signaturePad.toDataURL(),
+			TeudaKabalaDate: translateDateForSQLServer(new Date()).toISOString(),
+			TeudaStatus: String(Number(taskStatus) + 1) as LikutKabalaStatus,
+			Client_Id: clientid,
+			Client_Name: clientName,
+			Currency: '',
+			Extra1: '',
+			Extra2: '',
+			Extra3: '',
+			Extra4: '',
+			Extra5: '',
+			PrintStatus: 0,
+			Rate: 0,
+			StringNum: '',
+			TeudaAgent: this._ss.AgentIdConnected,
+			TeudaCompany: 1,
+			TeudaDate: translateDateForSQLServer(new Date()).toISOString(),
+			TeudaErpErr: '',
+			TeudaErpNum: '',
+			TotalLines: teudotArray.length,
+			Warehouse: warehouse.id,
+			Warehouse2: warehouse.id,
+			TeudaReference: teudaReference,
+		};
+
+		return body.concat(taskBody);
+	}
+
 	resetLikutState() {
 		this.likutOpenedNewRoutesState = {
 			sub: [],
@@ -514,9 +572,7 @@ export class LikutService {
 				});
 			} catch (error) {
 				alert('תקלה בשרת, לא עודכנו מוצרים חדשים');
-
 			}
-
 		}
 
 		this.Admin = 'Mekabel';

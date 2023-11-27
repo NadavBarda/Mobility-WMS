@@ -166,6 +166,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	windowWidth = innerWidth;
 
+	hasSpecials = ['1', '2'].includes(this._ss.CustomerInformation.HasSpecials);
+
 	// logic comes from CustomerInformation.UnBlockQty
 	// this.handleUnBlockQty()
 	shouldOverrideAgentProductQuantities = false;
@@ -527,7 +529,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		console.log(this.AllOrder && this.AllOrder[0]);
 
-		if (this._ss.CustomerInformation.HasSpecials === '1') {
+		if (this.hasSpecials) {
 			this.populateSpecials();
 		}
 
