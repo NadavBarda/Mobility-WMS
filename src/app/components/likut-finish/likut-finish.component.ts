@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from '@angular/router';
-import { FormArray, FormBuilder, FormControl, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, combineLatest, map, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -23,8 +23,18 @@ import { translateDateForSQLServer } from 'src/app/Utility/functions';
 // import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, version } from 'pdfjs-dist';
 import { ProductDisplay } from '../likut-task/likut-task.component';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
+import { environment } from 'src/environments/environment';
 
 type TruckDistributionOpened = { sub: TruckDistributionSubSQL[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string } };
+
+type Form = FormGroup<{
+	name: FormControl<string>;
+	remarks: FormControl<string>;
+	deliveryLine: FormControl<string>;
+	extras: FormArray<FormControl<unknown>>;
+	doctype?: FormControl<number>;
+	teudaReference?: FormControl<string>;
+}>;
 
 @Component({
 	selector: 'app-likut-finish',
@@ -43,6 +53,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		public _truckDistribution: TruckDistributionService,
 		private _util: UtilService,
 		private _indexedDB: IndexedDBService,
+		private _acr: ActivatedRoute,
 	) {}
 
 	clientName = '';
@@ -63,7 +74,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	//! Changed date is necessary for SQL. doesn't know how to deal with datetime. check .ReadmeMD file note
 	Date = new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 
-	form = this._fb.nonNullable.group({
+	form: Form = this._fb.nonNullable.group({
 		name: [''],
 		remarks: [''],
 		deliveryLine: [''],
@@ -99,6 +110,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	isLikutMekabel = location.pathname.includes('mekabel');
 	isTruckLoading = location.pathname.includes('truck-loading');
 	isTruckDistribution = location.pathname.includes('truck-distribution');
+	isNewTask = this._acr.snapshot.queryParams['new'] === 'true';
 
 	signatureState$ = new BehaviorSubject({
 		signed: false,
@@ -207,6 +219,26 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		if (this.isLikutMekabel) {
 			this.pageMode$.next('likut-mekabel');
+			this.form.addControl('doctype', new FormControl<number>(null, Validators.required));
+			this.form.addControl('teudaReference', new FormControl<string>(null, Validators.required));
+
+			// if (environment.development) {
+			// 	this._likut.likutMekabelDoctypes$.next([{ name: 'קבלה למחסן', num: 11 }]);
+			// }
+
+			if (!this._likut.likutMekabelDoctypes$.value.length) {
+				const doctypes = localStorage.getItem('LikutMekabelDoctypes');
+				if (!doctypes) {
+					alert('יש לעדכן נתונים כדי להציג סוגי מסמכים');
+					this._router.navigate(['home']);
+					return;
+				}
+				this._likut.likutMekabelDoctypes$.next(JSON.parse(decompress(doctypes)));
+			}
+
+			if (this._likut.likutMekabelDoctypes$.value.length === 1) {
+				this.form.controls.doctype.setValue(this._likut.likutMekabelDoctypes$.value[0].DocType);
+			}
 		}
 	}
 
@@ -325,6 +357,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		if (this.isLikutMekabel) {
 			this.totalQuantities = this._likut.likutMekabelOpenedState.main.rows.reduce((p, c) => p + +(c.TeudaQtyKabala || 0) + +(c.TeudaPackQtyKabala * c.ItemPack || 0), 0);
 			this.totalLinesProducts = this._likut.likutMekabelOpenedState.main.totalRow;
+			if (this.isNewTask) {
+				this.totalLinesProducts = this._likut.likutMekabelOpenedState.main.rows.length;
+			}
 			this.clientName = this._likut.likutMekabelOpenedState.main.clientName;
 			this.taskStatus = this._likut.likutMekabelOpenedState.main.status;
 			return;
@@ -372,7 +407,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	decideWhichMethodToUseForSend() {
 		if (this.isSendingOrder) return;
 
-		if (this.isLikutMekabel){
+		if (this.isLikutMekabel) {
 			this.sendLikutMekabel();
 			return;
 		}
@@ -441,9 +476,39 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		this.isSendingOrder = true;
 		let { name, remarks } = this.form.value;
 
+		if (this.isNewTask) {
+			if (this.form.invalid) {
+				this.form.markAllAsTouched();
+				this.isSendingOrder = false;
+				return;
+			}
+			this.sendLikutMekabelNewTask();
+			return;
+		}
+
 		const body: LikutMekabelFinishBody[] = this._likut.buildLikutMekabelFinishPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutKabalaStatus);
 
 		this._ss.finishAndSendLikutMekabel(body).subscribe({
+			next: res => {
+				this.isSendingOrder = false;
+				if (typeof res === 'string') {
+					alert(this._text.store.couldntPatch);
+					return;
+				}
+				this._likut.resetLikutState();
+				this.orderProcess = true;
+			},
+			error: () => {
+				alert(this._text.store.couldntPatch);
+				this.isSendingOrder = false;
+			},
+		});
+	}
+
+	sendLikutMekabelNewTask() {
+		const { remarks, teudaReference, name } = this.form.value;
+		const body = this._likut.buildLikutMekabelFinishPayloadBodyForNewTask({ name, remarks, teudaReference }, this.signaturePad, this.taskStatus as LikutKabalaStatus);
+		this._ss.finishAndSendLikutMekabelNewTask(body).subscribe({
 			next: res => {
 				this.isSendingOrder = false;
 				if (typeof res === 'string') {

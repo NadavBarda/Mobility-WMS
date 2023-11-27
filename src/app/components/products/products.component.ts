@@ -264,11 +264,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	MGroupsSub = [];
 	hasMGroups = false;
 
+	hasSpecials = false;
+	openSpecialsPopupOnEntry = true;
+
 	// Only Reference Once
 	rankExactSearchResult = this._ss.CustomerInformation.SearchLogic === '1';
 	prioritizeFirstLetters = this._ss.CustomerInformation.SearchLogic === '2';
 	blockBeforeSendTeudaIfObligoWarning = this._ss.CustomerInformation.BlockClientTeudaSend === '1';
 	canPressLastQuantityAndFillQuantity = this._ss.CustomerInformation.LastQuantityClick === '1';
+
 
 	// Template Variables
 	alternativeInlineView = this._ss.CustomerInformation.ShowInlineProduct === '1' || this._ss.CustomerInformation.ShowInlineProduct === '2';
@@ -402,6 +406,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		console.log(this._ss.CustomerInformation);
+
+		this.hasSpecials = ['1', '2'].includes(this._ss.CustomerInformation.HasSpecials);
+		this.openSpecialsPopupOnEntry = this._ss.CustomerInformation.HasSpecials !== '2';
 
 		const ignoreMinPrice = localStorage.getItem('IgnorMinPrice');
 
@@ -3498,7 +3505,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			}
 
-			if (this._ss.CustomerInformation.HasSpecials === '1') {
+			if (this.hasSpecials) {
 				this.refreshSpecials();
 			}
 		}, 100);
@@ -6240,7 +6247,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.handleSetCdkItemSize();
 
-		if (this._ss.CustomerInformation.HasSpecials === '1') {
+		if (this.hasSpecials) {
 			await this.handleGetSpecials();
 			this.markProductsAsPartOfSpecial();
 		}
@@ -6646,7 +6653,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
 				}
 			}
-			this.isSpecialsPopupOpen = true;
+			this.isSpecialsPopupOpen = this.openSpecialsPopupOnEntry;
 		}
 
 		this.updatingSpecials = false;

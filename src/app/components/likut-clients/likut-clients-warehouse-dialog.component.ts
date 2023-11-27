@@ -15,12 +15,14 @@ import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { AppStyleService } from 'src/app/services/app-style.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { MekabelWarehouse } from 'src/app/Interfaces/likut';
+import { genericSearchingFunction } from 'src/app/Utility/functions';
+import { environment } from 'src/environments/environment';
 
 @Component({
 	selector: 'app-likut-clients-warehouse-dialog.component',
 	template: `
 		<form [formGroup]="form" (ngSubmit)="(true)" dir="rtl">
-			<div mat-dialog-content>
+			<div mat-dialog-content style="overflow:initial">
 				<h2>בחר ספק</h2>
 				<mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
 					<mat-label>ספק</mat-label>
@@ -68,15 +70,15 @@ export class LikutClientsWarehouseDialogComponent implements OnInit {
 		{ WarehouseId: '1', WarehouseName: 'מחסן 1' },
 		{ WarehouseId: '2', WarehouseName: 'מחסן 2' },
 	];
-	warehouses: MekabelWarehouse[] = [];
+	warehouses: MekabelWarehouse[] = this._likut.likutMekabelWarehouses$.value;
 	suppliers: AllClients[] = [];
 
 	suppliersSearch$ = new Observable<AllClients[]>();
 	warehouseSearch$ = new Observable<MekabelWarehouse[]>();
 
 	form = this._fb.group({
-		warehouse: ['', Validators.required],
-		supplier: ['', Validators.required],
+		warehouse: [<MekabelWarehouse>null, Validators.required],
+		supplier: [<AllClients>null, Validators.required],
 	});
 
 	dialogRef: any;
@@ -89,10 +91,23 @@ export class LikutClientsWarehouseDialogComponent implements OnInit {
 			this.router.navigate(['home']);
 		}
 
-		const warehouses = localStorage.getItem('Warehouses');
+		if (!this.warehouses.length) {
+			const warehouses = localStorage.getItem('LikutMekabelWarehouses');
+			if (!warehouses) {
+				if (environment.development) {
+					this.warehouses = this.warehousesExample;
+				} else {
+					alert('לא נמצאו מחסנים. אנא עדכנו נתונים ונסו שנית');
+					this.router.navigate(['home']);
+				}
+			} else {
+				this.warehouses = JSON.parse(decompress(warehouses));
+				this._likut.likutMekabelWarehouses$.next(this.warehouses);
+			}
+		}
 
-		if (!warehouses) {
-			this.warehouses = this.warehousesExample;
+		if (this.warehouses.length === 1) {
+			this.form.controls.warehouse.setValue(this.warehouses[0]);
 		}
 
 		this.suppliers = JSON.parse(decompress(clients));
@@ -117,12 +132,12 @@ export class LikutClientsWarehouseDialogComponent implements OnInit {
 	private _filterClient(name: string | AllClients): AllClients[] {
 		const filterValue = typeof name === 'string' ? name.toLowerCase() : '';
 
-		return this.suppliers.filter(supplier => supplier.Client_Name.toLowerCase().includes(filterValue) || supplier.ClientId.toLowerCase().includes(filterValue));
+		return genericSearchingFunction(filterValue, this.suppliers, ['Client_Name', 'ClientId']);
 	}
 	private _filterWarehouse(name: string | MekabelWarehouse): MekabelWarehouse[] {
 		const filterValue = typeof name === 'string' ? name.toLowerCase() : '';
 
-		return this.warehouses.filter(warehouse => warehouse.WarehouseName.toLowerCase().includes(filterValue) || warehouse.WarehouseId.toLowerCase().includes(filterValue));
+		return genericSearchingFunction(filterValue, this.warehouses, ['WarehouseName', 'WarehouseId']);
 	}
 
 	displayFnClient(input: AllClients): string {

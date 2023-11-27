@@ -49,6 +49,8 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 	hasBikurimPlannedVsUnplanned = this._ss.CustomerInformation.VisitsPlannedVsUnplanned === '1';
 
+	hasSpecials = false;
+
 	endpointArray = [
 		'/mobil/reports/get-agent-sales',
 		'/mobil/reports/get-agent-orders',
@@ -127,6 +129,8 @@ export class AdminComponent extends BaseComponent implements OnInit {
 				});
 			}
 		});
+
+		this.hasSpecials = ['1', '2'].includes(this._ss.CustomerInformation.HasSpecials);
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 

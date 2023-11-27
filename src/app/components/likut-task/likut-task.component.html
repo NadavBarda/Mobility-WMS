@@ -851,12 +851,11 @@
 
 <!-- end markup for popup -->
 <div class="popup" *ngIf="isAddNewProductForMekabelPopupOpen$ | async" style="z-index: 555">
-	<div class="overlay"></div>
+	<div class="overlay" (click)="isAddNewProductForMekabelPopupOpen$.next(false)" ></div>
 	<div class="product-detail-popup popup__content">
 		<div class="popup__close" (click)="isAddNewProductForMekabelPopupOpen$.next(false)" style="width: 30px; height: 30px; background-color: black"></div>
 
-		<div class="product-detail__wrapper2 flex flex-column" dir="rtl" style="padding: 3rem 3rem 0; gap: 3rem">
-			<!-- <div class="order-gray__title order-gray__title_bold">בחר פריט</div> -->
+		<div class="product-detail__wrapper2 flex flex-column" dir="rtl" style="padding: 1rem 0.2rem; gap: 2rem">
 			<h2>בחר פריט</h2>
 			<mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
 				<mat-label>פריט</mat-label>
@@ -866,11 +865,11 @@
 				</button>
 				<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnProduct" (optionSelected)="handleSelectNewProductForMekabel($event)">
 					<mat-option *ngFor="let product of addProductSearch$ | async" [value]="product" style="direction: rtl">
-						<span style="unicode-bidi: isolate">{{ product.ProductId }}</span> - <span style="unicode-bidi: isolate">{{ product.Product_Name }}</span>
+						<span style="unicode-bidi: isolate">{{ product.Product_Name }}</span>
 					</mat-option>
 				</mat-autocomplete>
 			</mat-form-field>
-			<div class="order-cart__popup-block row text-align-center">
+			<div class="order-cart__popup-block row text-align-center"style="margin:0;" >
 				<div class="order-cart__popup-button invalid" (click)="isAddNewProductForMekabelPopupOpen$.next(false)">סגור</div>
 			</div>
 		</div>

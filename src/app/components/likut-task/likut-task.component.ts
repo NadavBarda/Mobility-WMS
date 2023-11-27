@@ -21,7 +21,7 @@ import { TextService } from 'src/app/services/text.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { UtilService } from 'src/app/services/util.service';
-import { formatNumberToMaxPrecision, normalizeNumber } from 'src/app/Utility/functions';
+import { formatNumberToMaxPrecision, genericSearchingFunction, normalizeNumber } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
 import { MAX_DISCOUNT, MAX_PRODUCT_PRICE } from '../products/products.component';
@@ -779,6 +779,14 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				// this._loading.changeLoadingStatuses({ isLoading: true });
 			}
 			if (this.isLikutMekabel) {
+				if (!this.likutMekabelDisplay$.value.length) {
+					alert('לא ניתן לסיים משימה ללא מוצרים');
+					return;
+				}
+				if (this.isNewTask) {
+					this._router.navigate(['likut', 'finish', 'mekabel'], { queryParams: { new: true } });
+					return;
+				}
 				this._router.navigate(['likut', 'finish', 'mekabel']);
 				return;
 			}
@@ -915,7 +923,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 										const display = this.handleGenerateLikutMekabelDisplayFromAllProducts(prod);
 										this.handleAddSelectedProductForMekabel(display);
 										this.detectedCode = barcode.rawValue;
+										return;
 									}
+									this.openSnackbarForNoBarcode(barcode.rawValue);
 									return;
 								}
 								if (!this.detectedCode?.length) {
@@ -1290,7 +1300,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		this._snackbar.open(`${this._text.store.barcodeNotFound[0]} ${productBarcode} ${this._text.store.barcodeNotFound[1]}`, undefined, {
+		this.openSnackbarForNoBarcode(productBarcode);
+	}
+
+	openSnackbarForNoBarcode(barcode: string) {
+		this._snackbar.open(`${this._text.store.barcodeNotFound[0]} ${barcode} ${this._text.store.barcodeNotFound[1]}`, undefined, {
 			duration: 3000,
 			direction: 'rtl',
 			panelClass: ['snack-bar'],
@@ -1614,7 +1628,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				ProductName: product.Product_Name,
 				Rate: 0,
 				Stock: product.Stock,
-				TeudaLineNum: this._likut.likutMekabelOpenedState.main.rows.length,
+				TeudaLineNum: this._likut.likutMekabelOpenedState.main.rows.length + 1,
 				TeudaPackQty: 0,
 				TeudaQty: 0,
 				TeudaType: this._likut.likutMekabelOpenedState.main.doctype.num,
@@ -1626,8 +1640,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	handleDeleteLikutMekabelProduct(product: LikutMekabelDisplay) {
 		const index = this._likut.likutMekabelOpenedState.main.rows.findIndex(row => row.TeudaLineNum === product.likut.TeudaLineNum);
 		this._likut.likutMekabelOpenedState.main.rows.splice(index, 1);
-		this._likut.likutMekabelOpenedState.main.rows = [...this._likut.likutMekabelOpenedState.main.rows];
-		this.likutMekabelDisplay$.next(this.likutMekabelDisplay$.value.filter(prod => prod.likut.TeudaLineNum !== product.likut.TeudaLineNum));
+		this._likut.likutMekabelOpenedState.main.rows = [...this._likut.likutMekabelOpenedState.main.rows.map((row, i) => ({ ...row, TeudaLineNum: +i + 1 }))];
+		this.likutMekabelDisplay$.next(
+			this.likutMekabelDisplay$.value.filter(prod => prod.likut.TeudaLineNum !== product.likut.TeudaLineNum).map((prod, i) => ({ ...prod, likut: { ...prod.likut, TeudaLineNum: +i + 1 } })),
+		);
 		this.productsAlreadyAddedSet.delete(product.likut.ProductId);
 		this.productToBeDeleted$.next(null);
 		this.handlePopupClose();
@@ -1639,18 +1655,14 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	displayFnProduct(input: AllProducts): string {
-		return input?.Product_Name && input?.ProductId ? `${input.ProductId} - ${input.Product_Name}` : '';
+		return input?.Product_Name ? input.Product_Name : '';
 	}
 
 	private _filterProduct(name: string | AllProducts): AllProducts[] {
 		const filterValue = typeof name === 'string' ? name.toLowerCase() : '';
 
-		return this.allProductsForAddNewProductPopup.filter(
-			product =>
-				[product.ItemBarcode, product.Product_Name, product.ProductId]
-					.filter(prod => !!prod)
-					.map(prod => prod.toLowerCase())
-					.find(prod => prod.includes(filterValue)) && this.productsAlreadyAddedSet.has(product.ProductId) === false,
+		return genericSearchingFunction(filterValue, this.allProductsForAddNewProductPopup, ['Product_Name', 'ProductId', 'ItemBarcode']).filter(
+			prod => !this.productsAlreadyAddedSet.has(prod.ProductId),
 		);
 	}
 

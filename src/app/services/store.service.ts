@@ -32,13 +32,14 @@ import {
 	CustomerInformation,
 	ItemPacks,
 	AllMGroup,
+	DocTypesNumToName,
 } from '../Interfaces/SQL-morning-responses';
 import { SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
 import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate, DebtSummedPerAgentAndClient } from '../Interfaces/reports';
-import { LikutFinishBodyNewRoutes, LikutKabalaMainSQL, LikutKabalaSubSQL, LikutMainSQL, LikutMekabelFinishBody, LikutStatus, LikutSubSQL, LikutUsers } from '../Interfaces/likut';
+import { LikutFinishBodyNewRoutes, LikutKabalaMainSQL, LikutKabalaSubSQL, LikutMainSQL, LikutMekabelFinishBody, LikutMekabelFinishBodyForUnexistingTask, LikutStatus, LikutSubSQL, LikutUsers, MekabelWarehouse } from '../Interfaces/likut';
 import {
 	AdminAgentsSalesSecond,
 	AdminAgentsSalesThird,
@@ -120,7 +121,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V645.6';
+	VersionNumber = 'V645.7';
 
 	SaveTeudotDohot = null;
 
@@ -1328,6 +1329,14 @@ export class StoreService {
 		return this.get<LikutKabalaMainSQL>(endpoint);
 	}
 
+	getLikutMekabelDocTypes() {
+		return this.get<DocTypesNumToName>(`mobil/likut/get-kabala-doc-types`);
+	}
+
+	getLikutMekabelWarehouses() {
+		return this.get<MekabelWarehouse>(`mobil/likut/get-kabala-warehouses`);
+	}
+
 	getLikutByTeudaNumMain(TeudaNum: string[] | string, mode: 'get' | 'mark' | 'freeup') {
 		let endpoint = 'mobil/likut/';
 		const body: { TeudaNum: string[] | string; OpenedBy?: string } = { TeudaNum };
@@ -1360,6 +1369,10 @@ export class StoreService {
 
 	finishAndSendLikutMekabel(body: LikutMekabelFinishBody[]) {
 		return this.patch(`mobil/likut/finish-task-as-mekabel`, body);
+	}
+
+	finishAndSendLikutMekabelNewTask(body: LikutMekabelFinishBodyForUnexistingTask[]) {
+		return this.post(`mobil/likut/finish-task-as-mekabel-new-task`, body);
 	}
 
 	getLikutMekabelByTeudaNumSub(input: { TeudaNum: string; TeudaType: number }) {
