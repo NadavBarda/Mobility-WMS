@@ -167,7 +167,7 @@ export class LikutService {
 		manageTaskReportTitle: 'היסטוריה הזמנות ליקוט',
 		manageCertainStatusReportTitle: 'הזמנות לטיפול',
 		manageNotFulfilled: 'לא לוקט',
-		manageReportTableHeaders1: ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר', 'בחר מלקט'],
+		manageReportTableHeaders1: ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר', 'בחר מלקט'].map(text => ({ text, element: 'th' })),
 		taskUpdatedSuccess: 'משימות ליקוט עודכנו בהצלחה',
 		taskAssignmentReport: 'שיוך ליקוטים',
 		manageNoStatus: 'הזמנות לליקוט',

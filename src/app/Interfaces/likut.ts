@@ -67,6 +67,8 @@ export type LikutMainSQL = {
 	AssignedTo: string | null;
 	TotalLines: number;
 	QuantitiesMatch: number | null;
+	AreaId?: string | null;
+	AreaName?: string;
 };
 
 export type LikutTaskDisplayWithAssignment = LikutDisplayMain & {

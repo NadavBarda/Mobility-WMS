@@ -197,7 +197,7 @@ export class ClientactivComponent implements OnInit {
 		this.form.reset();
 		this.refreshVisitID();
 		this.image = null;
-		if (this.imageInput.nativeElement) {
+		if (this.imageInput?.nativeElement) {
 			this.imageInput.nativeElement.value = null;
 		}
 	}
