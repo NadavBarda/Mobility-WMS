@@ -7,7 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, fromEvent, takeUntil, debounceTime, distinctUntilChanged, catchError, throwError, map, filter, Observable } from 'rxjs';
-import { LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
+import { LikutDisplayMain, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
 import { TruckLoadingAssignmentTable, TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingUsers } from 'src/app/Interfaces/truck-loading';
 import { LikutService } from 'src/app/services/likut.service';
 import { LoadingService } from 'src/app/services/loading.service';
@@ -15,6 +15,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { Time, UtilService } from 'src/app/services/util.service';
+import { environment } from 'src/environments/environment';
 import { TEUDA_TYPES } from '../clients/clients.component';
 
 type LikutDisplayNewRoute = {
@@ -30,6 +31,7 @@ type LikutDisplayNewRoute = {
 	TeudaCreateDate: string;
 	TeudaSupplyDate: string;
 	TuedaErpDocNum?: string;
+	AreaName?: string;
 };
 
 type NewStatusFromNull = 'activate' | 'cancel';
@@ -59,11 +61,13 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		ToDate: ['', [Validators.required, Validators.min(this.minDate.getTime())]],
 		Agent: [<string[]>[]],
 		Status: [<string[]>[]],
+		areas: [<string[]>[]],
 		ClientSearch: [''],
 	});
 
 	agentsToFilter = [];
 	statusesToFilter = [];
+	areasToFilter = [];
 
 	agentsToAssign: LikutUsers[] = [];
 
@@ -116,6 +120,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	title = this._text.store.manageTaskReportTitle;
 
+	shouldShowAreaColumnInNoStatus = false;
 	@ViewChild('teudotTableNames') rightSideOfPopup: ElementRef<HTMLTableCellElement>;
 
 	async ngOnInit() {
@@ -436,6 +441,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				if (typeof res === 'string') return;
 				this.allTeudotNewRoutes = res.recordset;
 
+				this.determineIfShouldShowAreaColumn();
+
 				this.buildAllTeudotObject('likutNewRoutes');
 
 				this.refreshSubjectNewLikutRoutes('teudotDisplay');
@@ -486,16 +493,49 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	refreshSubjectNewLikutRoutes(type: 'teudotDisplay' | 'totalLikut') {
 		const agentsSet = new Set<string>();
 		const statusesSet = new Set<string>();
+		const areasSet = new Set<string>();
 		const day = Time.hour * 24;
 
 		const values = Object.values(this.allTeudotNewRoutesObject$.value).map(teudot => {
 			const innerValues = teudot[0];
-			const { Client_Id, LikutStatus, Client_Name, LikutDate, MelaketName: User_Name, TeudaNum, TotalLines, TeudaCreateDate, TeudaSupplyDate, QuantitiesMatch, TuedaErpDocNum } = innerValues;
+			const {
+				Client_Id,
+				LikutStatus,
+				Client_Name,
+				LikutDate,
+				MelaketName: User_Name,
+				TeudaNum,
+				TotalLines,
+				TeudaCreateDate,
+				TeudaSupplyDate,
+				QuantitiesMatch,
+				TuedaErpDocNum,
+				AreaName,
+			} = innerValues;
 
 			agentsSet.add(User_Name);
 			statusesSet.add(LikutStatus);
 
-			return {
+			if (AreaName) {
+				areasSet.add(AreaName);
+			}
+
+			const finalValues: {
+				Client_Id: string;
+				LikutStatus: LikutStatus;
+				Client_Name: string;
+				LikutDate: string;
+				User_Name: string;
+				TeudaNum: string;
+
+				TotalLines: number;
+				teudot: string[];
+				areAllQuantitiesCollected: boolean;
+				TeudaCreateDate: string;
+				TeudaSupplyDate: string;
+				TuedaErpDocNum: string;
+				AreaName?: string;
+			} = {
 				Client_Id,
 				LikutStatus,
 				Client_Name,
@@ -509,15 +549,22 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				TeudaSupplyDate,
 				TuedaErpDocNum: TuedaErpDocNum || '',
 			};
+
+			if (AreaName) {
+				finalValues['AreaName'] = AreaName;
+			}
+
+			return finalValues;
 		});
 
 		this.agentsToFilter = [...agentsSet];
 		this.statusesToFilter = [...statusesSet].sort((a, b) => +a - +b);
+		this.areasToFilter = [...areasSet];
 
 		if (type === 'teudotDisplay') {
 			const clientSearchValue: string = this.form.controls['ClientSearch'].value?.toLowerCase?.();
 			const len = clientSearchValue?.length;
-			const { FromDate, ToDate, Agent, Status } = this.form.value;
+			const { FromDate, ToDate, Agent, Status, areas } = this.form.value;
 
 			const filteredValues = (
 				!len
@@ -570,14 +617,15 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				.filter(value => {
 					if (this.isNoStatus) {
 						if (
-							FromDate &&
-							ToDate &&
-							!(
-								(new Date(value.TeudaCreateDate).getTime() >= new Date(FromDate).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds &&
-									new Date(value.TeudaCreateDate).getTime() <= new Date(ToDate).getTime() + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds) ||
-								(new Date(value.TeudaSupplyDate).getTime() >= new Date(FromDate).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds &&
-									new Date(value.TeudaSupplyDate).getTime() <= new Date(ToDate).getTime() + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds)
-							)
+							(FromDate &&
+								ToDate &&
+								!(
+									(new Date(value.TeudaCreateDate).getTime() >= new Date(FromDate).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds &&
+										new Date(value.TeudaCreateDate).getTime() <= new Date(ToDate).getTime() + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds) ||
+									(new Date(value.TeudaSupplyDate).getTime() >= new Date(FromDate).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds &&
+										new Date(value.TeudaSupplyDate).getTime() <= new Date(ToDate).getTime() + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds)
+								)) ||
+							(areas.length && !areas.includes(value.AreaName))
 						)
 							return false;
 						return true;
@@ -850,19 +898,27 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	}
 
 	overrideTableHeaders(to: 'default' | 'no-status' | 'part' | 'assignment' = 'default') {
+		const mapArrayToHeader = (arr: string[]): typeof this._text.store.manageReportTableHeaders1 => arr.map(text => ({ text, element: ['אשר'].find(t => t === text) ? 'button' : 'th' }));
 		if (to === 'default') {
-			this._text.store.manageReportTableHeaders1 = ['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר', 'בחר מלקט'];
+			this._text.store.manageReportTableHeaders1 = mapArrayToHeader(['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס']);
 		}
 		if (to === 'part') {
-			this._text.store.manageReportTableHeaders1 = ['תעודה', 'אסמכתא', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר'];
+			this._text.store.manageReportTableHeaders1 = mapArrayToHeader(['תעודה', 'אסמכתא', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר']);
 		}
 
 		if (to === 'no-status') {
-			this._text.store.manageReportTableHeaders1 = ['תעודה', 'אסמכתא', 'שם לקוח', 'ת. הזמנה', 'ת. אספקה', 'שורות', 'אשר'];
+			this._text.store.manageReportTableHeaders1 = mapArrayToHeader(['תעודה', 'אסמכתא', 'שם לקוח', 'ת. הזמנה', 'ת. אספקה', 'שורות', 'אשר']);
 		}
 
 		if (to === 'assignment') {
-			this._text.store.manageReportTableHeaders1 = ['תעודה', 'שם לקוח', 'ת. אספקה', 'שורות', 'בחר מלקט'];
+			this._text.store.manageReportTableHeaders1 = mapArrayToHeader(['תעודה', 'שם לקוח', 'ת. אספקה', 'שורות', 'בחר מלקט']);
+		}
+	}
+
+	determineIfShouldShowAreaColumn() {
+		this.shouldShowAreaColumnInNoStatus = this.allTeudotNewRoutes.some(teuda => !!teuda.AreaId) || environment.development;
+		if (this.shouldShowAreaColumnInNoStatus) {
+			this._text.store.manageReportTableHeaders1.splice(2, 0, { text: 'אזור', element: 'th' });
 		}
 	}
 

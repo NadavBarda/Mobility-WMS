@@ -33,7 +33,7 @@ export class TextService {
 		manageTaskReportTitle: '',
 		manageCertainStatusReportTitle: '',
 		manageNotFulfilled: 'לא לוקט',
-		manageReportTableHeaders1: <string[]>[],
+		manageReportTableHeaders1: <{ text: string; element: 'th' | 'button' }[]>[],
 		changeStatusConfirmation: 'האם הנך בטוח שתרצה לשנות סטטוס לתעודות אלה?',
 		noStatusChecked: 'לא סומנו תעודות',
 		taskUpdatedSuccess: '',
