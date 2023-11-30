@@ -22,12 +22,13 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 		private device: DeviceInfoService,
 		private http: HttpClient,
 		public _alert: AlertService,
-	) {}
+	) { }
 
-	public form = this._fb.group({
+	form = this._fb.group({
 		Report: ['', Validators.required],
 		Reason: ['', Validators.required],
 		Status: ['', Validators.required],
+		reasonVisit: [<string | null>'', Validators.required],
 	});
 	showActivityProducts = true;
 	showLogoutPopup = false;
@@ -37,6 +38,8 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 	public ConfirmSentReport = false;
 
 	public Reasons;
+
+	reasonsForVisit = [];
 
 	public TodayDate;
 
@@ -148,6 +151,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 							VisitID: this.NewCartBikor,
 							ClientID: this._ss.OneClientInfo.ClientId,
 							ResonID: this.form.controls['Reason'].value,
+							ResonVisitID: this.form.controls.reasonVisit.value,
 							Remark: this.StatusRemark,
 							PicName: parsed.PicName || '0',
 							company: this._ss.OneClientInfo.company,
@@ -174,8 +178,26 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 				this.ResAgentActivity = this.ResAgentActivity.recordset;
 
 				this._ss.GetAllReportsAgentReasons().subscribe(res => {
+					if (typeof res === 'string') {
+						return
+					}
 					this.Reasons = res;
 					this.Reasons = this.Reasons.recordset;
+
+					if (this.Reasons.some(r => [2, 3].includes(r.rem))) {
+						this.Reasons = res.recordset.filter(r => [0, 1].includes(r.rem));
+						this.reasonsForVisit = res.recordset.filter(r => [2, 3].includes(r.rem));
+
+						for (const key in this.reasonsForVisit) {
+							const element = this.reasonsForVisit[key];
+
+							const visits = this.ResAgentActivity.filter(r => r.ResonVisitID);
+
+							for (const visit of visits) {
+								visit.ResonVisitIDText = element.rds;
+							}
+						}
+					}
 					localStorage.setItem('reasonsbikor', JSON.stringify(this.Reasons));
 				});
 			});

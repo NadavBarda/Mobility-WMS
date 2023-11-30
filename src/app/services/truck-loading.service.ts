@@ -24,6 +24,7 @@ import { TruckDistributionService } from './truck-distribution.service';
 // TODO move all distribution logic to own service
 export const TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES = ['maamis', 'nahag', 'nahagmaamis', 'loadingmanager', 'podmanager'] as const;
 
+// TODO nahagM - can't open popup
 const userAdminToValue = {
 	isMaamisAgent: 'maamis',
 	isNahagAgent: 'nahag',

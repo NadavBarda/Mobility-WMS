@@ -36,6 +36,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	});
 
 	mustPickDatePopup = true;
+	hasPickedAtLeastOnce = false;
 
 	AllProducts;
 	AllProductsSearch;
@@ -191,6 +192,10 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 	handleClosePopup() {
 		this.mustPickDatePopup = false;
+		if (!this.hasPickedAtLeastOnce){
+			history.back();
+			return
+		}
 	}
 
 	handleFormSubmit() {
@@ -231,6 +236,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 					this.Bizoim$.next(this.Bizoim);
 
 					this.mustPickDatePopup = false;
+					this.hasPickedAtLeastOnce = true;
 
 					this.refreshSubjects('Bizoim');
 
@@ -261,6 +267,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 						this.BizoimConcentrated$.next(this.BizoimConcentrated);
 
 						this.mustPickDatePopup = false;
+						this.hasPickedAtLeastOnce = true;
 
 						this.refreshSubjects('BizoimConcentrated');
 
@@ -287,6 +294,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 				this.Bizoim$.next(this.Bizoim);
 
 				this.mustPickDatePopup = false;
+				this.hasPickedAtLeastOnce = true;
 
 				this.refreshSubjects('Bizoim');
 
