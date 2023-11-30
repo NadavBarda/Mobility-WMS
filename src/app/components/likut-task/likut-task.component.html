@@ -116,14 +116,9 @@
 
 								<div class="product-line product-line-middle flex-column justify-align-center">
 									<p>{{ _text.store.teudaNum }}: {{ line.truckTask.DocNum }}</p>
-									<ng-container *ngIf="line.product; else productInactiveBlock">
-										<p style="text-wrap: balance">{{ line.product.Product_Name ? line.product.Product_Name.slice(0, isMobile ? 70 : 120) : line.truckTask.ProductID }}</p>
-										<p style="margin: 0">{{ line.truckTask.Barcode }}</p>
-									</ng-container>
-									<ng-template #productInactiveBlock>
-										<h1 class="invalid-color">לא פעיל</h1>
-										<p style="text-wrap: balance">{{ line.truckTask.ProductName }}</p>
-									</ng-template>
+
+									<p style="text-wrap: balance">{{ line.product?.Product_Name ? line.product.Product_Name.slice(0, isMobile ? 70 : 120) : line.truckTask.ProductID }}</p>
+									<p style="margin: 0">{{ line.truckTask.Barcode }}</p>
 								</div>
 								<div class="product-line product-line-left flex gap justify-between">
 									<div class="product-line-left-column flex-column justify-align-center gap">
@@ -851,7 +846,7 @@
 
 <!-- end markup for popup -->
 <div class="popup" *ngIf="isAddNewProductForMekabelPopupOpen$ | async" style="z-index: 555">
-	<div class="overlay" (click)="isAddNewProductForMekabelPopupOpen$.next(false)" ></div>
+	<div class="overlay" (click)="isAddNewProductForMekabelPopupOpen$.next(false)"></div>
 	<div class="product-detail-popup popup__content">
 		<div class="popup__close" (click)="isAddNewProductForMekabelPopupOpen$.next(false)" style="width: 30px; height: 30px; background-color: black"></div>
 
@@ -869,7 +864,7 @@
 					</mat-option>
 				</mat-autocomplete>
 			</mat-form-field>
-			<div class="order-cart__popup-block row text-align-center"style="margin:0;" >
+			<div class="order-cart__popup-block row text-align-center" style="margin: 0">
 				<div class="order-cart__popup-button invalid" (click)="isAddNewProductForMekabelPopupOpen$.next(false)">סגור</div>
 			</div>
 		</div>

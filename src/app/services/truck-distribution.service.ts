@@ -18,6 +18,7 @@ import {
 	TruckDistributionTaskDisplayWithAssignment,
 	TruckDistributionSavedTask,
 	TruckDistributionStorageKeys,
+	TruckDistributionNotFulfilled,
 } from '../Interfaces/truck-distribution';
 import { AdminTypes } from '../Interfaces/users';
 import { IndexedDBService } from './indexed-db.service';
@@ -76,11 +77,13 @@ export class TruckDistributionService {
 		truckLoadingExtra4AssignmentManagement: false,
 		truckDistributionMap: false,
 		mobilityDashboard: false,
+		truckDistributionNotSupplied: false,
 	};
 
 	parametersRecord = {
 		considerExtra5: false,
 		showPDF: false,
+		// showPDFWithoutPDFButton: false,
 	};
 
 	// ./Guards/can-leave-page-custom.guard
@@ -107,8 +110,10 @@ export class TruckDistributionService {
 		if (this._ss.CustomerInformation?.LoadingAndDistribution_PODExtra5 && this._ss.CustomerInformation.LoadingAndDistribution_PODExtra5 === '1') {
 			this.parametersRecord.considerExtra5 = true;
 		}
-		if (this._ss.CustomerInformation?.LoadingAndDistribution_ShowPDF && this._ss.CustomerInformation.LoadingAndDistribution_ShowPDF === '1') {
-			this.parametersRecord.showPDF = true;
+		if (this._ss.CustomerInformation?.LoadingAndDistribution_ShowPDF) {
+			const split = this._ss.CustomerInformation.LoadingAndDistribution_ShowPDF.split('_');
+			this.parametersRecord.showPDF = split.includes('1');
+			// this.parametersRecord.showPDFWithoutPDFButton = split.includes('2');
 		}
 
 		if (!this._ss.CustomerInformation.LoadingAndDistribution_Manager_POD) return;
@@ -119,9 +124,10 @@ export class TruckDistributionService {
 		this.reportsRecord.truckLoadingExtra4AssignmentManagement = splitReportsParameters.includes('4');
 		this.reportsRecord.truckDistributionMap = splitReportsParameters.includes('5');
 		this.reportsRecord.mobilityDashboard = splitReportsParameters.includes('6');
+		this.reportsRecord.truckDistributionNotSupplied = splitReportsParameters.includes('7');
 	}
 
-	getAllTruckDistributionTasksForMain(mode: 'assignment' | 'clientsTask' | 'password' | 'map', options?: { onlyAssigned?: string; date?: string }) {
+	getAllTruckDistributionTasksForMain(mode: 'assignment' | 'clientsTask' | 'password' | 'map' | 'not-fulfilled', options?: { onlyAssigned?: string; date?: string }) {
 		let endpoint = 'get-all-main-as-driver';
 		let params = new HttpParams();
 		const onlyAssigned = options?.onlyAssigned || '';
@@ -151,6 +157,10 @@ export class TruckDistributionService {
 		}
 
 		return this._ss.get<TruckDistributionMainSQL>(`${this.pathEntry}/${endpoint}`, params);
+	}
+
+	getTruckDistributionTasksNotFulfilled() {
+		return this._ss.get<TruckDistributionNotFulfilled>(`${this.pathEntry}/get-all-main-as-manager-not-fulfilled`);
 	}
 
 	overrideText() {

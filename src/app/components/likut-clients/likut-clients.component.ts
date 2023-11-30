@@ -402,6 +402,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 									PODMain = res.recordset;
 
 									allTruckDistributionDocNumsSet = new Set(res.recordset.map(task => task.DocNum));
+
+									if (!('OrgPDF' in res.recordset[0])) return resolve();
 									pdfSRCArray = res.recordset.map(task => task.OrgPDF);
 
 									resolve();

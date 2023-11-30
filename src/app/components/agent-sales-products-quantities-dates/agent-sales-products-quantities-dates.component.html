@@ -82,7 +82,7 @@
 				<tbody class="report-table__table-body">
 					<ng-container *ngIf="!isConcentrated; else concentratedRow">
 						<tr *ngFor="let b of Bizoim$ | async" (click)="compareProductWithClients(b.ProductId)">
-							<td class="report-table__table-body-name">{{ b.ProductId }}</td>
+							<td class="report-table__table-body-name" style="word-break:break-all">{{ b.ProductId }}</td>
 							<td class="report-table__table-body-name">{{ b.Product_Name }}</td>
 							<td class="report-table__table-body-name">{{ b.totqty | number : '1.0-2' }}</td>
 							<td class="report-table__table-body-name">{{ b.totsum | number : '1.0-2' }}</td>

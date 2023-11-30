@@ -1,0 +1,132 @@
+.popup {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	background-color: rgba(0, 0, 0, 0.5);
+
+	&__close-wrapper {
+		z-index: 1;
+		position: fixed;
+		background: black;
+		top: 1rem;
+		left: 1rem;
+	}
+
+	&__signature {
+		&-button {
+			z-index: 1;
+			position: fixed;
+			bottom: 1rem;
+			left: 1rem;
+			cursor: pointer;
+		}
+
+		&-fullscreen {
+			position: fixed;
+			z-index: 2;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background-color: rgba(0, 0, 0, 0.5);
+			display: grid;
+			place-items: center;
+
+			&__wrapper {
+				display: grid;
+				gap: 16px;
+			}
+		}
+	}
+}
+
+.canvas-wrapper {
+	border: 1px solid #000;
+	width: 100%;
+	height: 100%;
+	position: relative;
+	left: 50%;
+	translate: -50%;
+}
+
+.order-step__block-button {
+	position: relative;
+	display: block;
+	width: 100%;
+	max-width: 220px;
+	min-height: 44px;
+	margin: 0 auto;
+	padding: 0 45px;
+	border: none;
+	border-radius: 40px;
+	box-shadow: 0px 0px 13px 3px black;
+	color: #ffffff;
+	font-size: 14px;
+	font-style: normal;
+	font-weight: 700;
+	line-height: 23px;
+	letter-spacing: 0;
+	background-color: #858585;
+	cursor: pointer;
+
+	&::before {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: 17px;
+		width: 20px;
+		height: 20px;
+		background-image: url('/assets/images/basket/arrow-down-icon.svg');
+		background-repeat: no-repeat;
+		background-size: cover;
+		transform: translateY(-50%);
+	}
+
+	&_green {
+		box-shadow: 1px 4px 14px rgba(56, 216, 139, 0.45);
+		background-color: #38d88b;
+
+		&::before {
+			width: 22px;
+			background-image: url('/assets/images/basket/okay-icon.svg');
+		}
+	}
+	&_red {
+		background-color: var(--invalid-color);
+
+		&::before {
+			width: 22px;
+			background-image: url('/assets/images/basket/trash-icon.svg');
+		}
+	}
+}
+
+.pdf-viewer-controls-line {
+	display: flex;
+	justify-content: center;
+	gap: 16px;
+	width: 100%;
+	height: 40px;
+	z-index: 1;
+	position: fixed;
+	top: 90px;
+	background: none;
+}
+
+.no-content {
+	display: flex;
+	justify-content: center;
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	background: white;
+	padding: 3rem;
+	border-radius: 4px;
+	&-text {
+		z-index: 1;
+		margin:0;
+	}
+}

@@ -308,6 +308,14 @@
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReportMapDistribution }}</div>
 							</div>
+							<div
+								class="menu__item no-margin"
+								*ngIf="_truckDistribution.reportsRecord.truckDistributionNotSupplied"
+								(click)="handleTruckOrLikutNavigation({ mode: 'truck-distribution', route: 'manage-not-fulfilled' })"
+							>
+								<img src="/assets/images/reports.svg" alt="mobility" />
+								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageNotFulfilledTruckDistribution }}</div>
+							</div>
 							<div class="menu__item no-margin" *ngIf="_truckDistribution.reportsRecord.mobilityDashboard" (click)="router.navigate(['mobilitydashbord-truck-distribution-or-loading'])">
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.dashboard }}</div>

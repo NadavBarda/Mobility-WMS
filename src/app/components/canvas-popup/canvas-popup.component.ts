@@ -13,6 +13,7 @@ import { HttpClient } from '@angular/common/http';
 import { PDFDocument, rgb } from 'pdf-lib';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { PDFTextOptions } from 'src/app/Interfaces/truck-distribution';
+import { MaterialModule } from 'src/app/modules/material/material.module';
 
 type ZoomScale = 'page-height' | 'page-fit' | 'page-width';
 
@@ -23,190 +24,10 @@ interface PDFProgressData {
 
 @Component({
 	selector: 'app-canvas-popup',
-	template: `
-		<!-- <div class="popup"> -->
-		<!-- <div class="popup__close popup__close-wrapper" (click)="closePopup()">
-			<div class="popup__close" style="inset:0"></div>
-		</div> -->
-		<div class="popup__signature-button" (click)="toggleSignaturePopupAndPrepareSignatureCanvas('open')">
-			<img src="/assets/images/icons8-signature-96.png" alt="signature" />
-			<img src="/assets/images/icons8-approval-60.png" *ngIf="signatureFinalized" alt="signature" />
-		</div>
-		<div class="pdf-viewer-controls-line">
-			<button mat-flat-button (click)="incrementZoom(0.1)">
-				<mat-icon>zoom_in</mat-icon>
-			</button>
-			<button mat-flat-button (click)="incrementZoom(-0.1)">
-				<mat-icon>zoom_out</mat-icon>
-			</button>
-		</div>
-
-		<div class="popup__signature-fullscreen" *ngIf="isSignaturePopupOpen">
-			<div class="popup__signature-fullscreen__wrapper">
-				<canvas id="signature" (mousedown)="signatureOK = true" (pointerdown)="signatureOK = true"></canvas>
-				<button class="order-step__block-button " (click)="finalizeSignature()" [ngClass]="{ 'order-step__block-button_green': signatureOK }">אשר חתימה</button>
-				<button class="order-step__block-button order-step__block-button_red" (click)="toggleSignaturePopupAndPrepareSignatureCanvas('close')">סגור</button>
-			</div>
-		</div>
-		<!-- <pdf-viewer [src]="pdfSRC"></pdf-viewer> -->
-		<pdf-viewer
-			*ngIf="(finalPDFsrc$ | async)?.length; else noPDFBlock"
-			[src]="finalPDFsrc$ | async"
-			[(page)]="page"
-			[rotation]="rotation"
-			[original-size]="originalSize"
-			[show-all]="showAll"
-			[fit-to-page]="fitToPage"
-			(after-load-complete)="afterLoadComplete($event)"
-			[zoom]="zoom"
-			[zoom-scale]="zoomScale"
-			[stick-to-page]="stickToPage"
-			[render-text]="renderText"
-			[external-link-target]="'blank'"
-			[autoresize]="autoresize"
-			(error)="onError($event)"
-			(on-progress)="onProgress($event)"
-			(page-rendered)="pageRendered($event)"
-			(pages-initialized)="pageInitialized($event)"
-			(pageChange)="pageChange($event)"
-			[show-borders]="true"
-			style="margin-top:80px;height: calc(100vh - 80px);"
-		>
-		</pdf-viewer>
-
-		<ng-container *ngIf="!isLoaded && (finalPDFsrc$ | async)?.length">
-			<h1 class="text-align-center rtl" style="position:fixed;top:35vh;width:100%">טוען...</h1>
-		</ng-container>
-
-		<ng-template #noPDFBlock>
-			<h1 class="text-align-center" style="margin-top:35vh">לא קיים מסמך עבור תעודה זו</h1>
-		</ng-template>
-
-		<!-- </div> -->
-	`,
-	styles: [
-		`
-			.popup {
-				position: fixed;
-				top: 0;
-				left: 0;
-				width: 100%;
-				height: 100%;
-				background-color: rgba(0, 0, 0, 0.5);
-
-				&__close-wrapper {
-					z-index: 1;
-					position: fixed;
-					background: black;
-					top: 1rem;
-					left: 1rem;
-				}
-
-				&__signature {
-					&-button {
-						z-index: 1;
-						position: fixed;
-						bottom: 1rem;
-						left: 1rem;
-						cursor: pointer;
-					}
-
-					&-fullscreen {
-						position: fixed;
-						z-index: 2;
-						top: 0;
-						left: 0;
-						width: 100%;
-						height: 100%;
-						background-color: rgba(0, 0, 0, 0.5);
-						display: grid;
-						place-items: center;
-
-						&__wrapper {
-							display: grid;
-							gap: 16px;
-						}
-					}
-				}
-			}
-
-			.canvas-wrapper {
-				border: 1px solid #000;
-				width: 100%;
-				height: 100%;
-				position: relative;
-				left: 50%;
-				translate: -50%;
-			}
-
-			.order-step__block-button {
-				position: relative;
-				display: block;
-				width: 100%;
-				max-width: 220px;
-				min-height: 44px;
-				margin: 0 auto;
-				padding: 0 45px;
-				border: none;
-				border-radius: 40px;
-				box-shadow: 0px 0px 13px 3px black;
-				color: #ffffff;
-				font-size: 14px;
-				font-style: normal;
-				font-weight: 700;
-				line-height: 23px;
-				letter-spacing: 0;
-				background-color: #858585;
-				cursor: pointer;
-
-				&::before {
-					content: '';
-					position: absolute;
-					top: 50%;
-					left: 17px;
-					width: 20px;
-					height: 20px;
-					background-image: url('/assets/images/basket/arrow-down-icon.svg');
-					background-repeat: no-repeat;
-					background-size: cover;
-					transform: translateY(-50%);
-				}
-
-				&_green {
-					box-shadow: 1px 4px 14px rgba(56, 216, 139, 0.45);
-					background-color: #38d88b;
-
-					&::before {
-						width: 22px;
-						background-image: url('/assets/images/basket/okay-icon.svg');
-					}
-				}
-				&_red {
-					/* box-shadow: 1px 4px 14px var(--invalid-color); */
-					background-color: var(--invalid-color);
-
-					&::before {
-						width: 22px;
-						background-image: url('/assets/images/basket/trash-icon.svg');
-					}
-				}
-			}
-
-			.pdf-viewer-controls-line {
-				display: flex;
-				justify-content: center;
-				gap: 16px;
-				width: 100%;
-				height: 40px;
-				z-index: 1;
-				position: fixed;
-				top: 90px;
-				background: none;
-			}
-		`,
-	],
+	styleUrls: ['./canvas-popup.component.scss'],
+	templateUrl: './canvas-popup.component.html',
 	standalone: true,
-	imports: [HammerModule, CommonModule, PdfViewerModule, MatIconModule, MatButtonModule],
+	imports: [HammerModule, CommonModule, PdfViewerModule, MaterialModule, MatButtonModule],
 })
 export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	constructor(private _truckDistribution: TruckDistributionService) {}
@@ -215,6 +36,7 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	@Input() pdfSRCInput$: Subject<string>;
 	@Input() openOnSignature: boolean;
 	@Input() alreadyHaveSigned: boolean;
+	@Input() useSignature: boolean = true;
 	@Input() textToRender: PDFTextOptions[];
 	@Output() private readonly closeEvent = new EventEmitter();
 	@Output() private readonly signatureFinalizedEvent = new EventEmitter<string>();
@@ -435,7 +257,7 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	 * @param {CustomEvent} e
 	 */
 	pageInitialized(e: CustomEvent) {
-		console.log('(page-initialized)', e);
+		// console.log('(page-initialized)', e);
 	}
 
 	/**
@@ -444,7 +266,7 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	 * @param e number
 	 */
 	pageChange(e: number) {
-		console.log('(page-change)', e);
+		// console.log('(page-change)', e);
 	}
 
 	searchQueryChanged(newQuery: string) {

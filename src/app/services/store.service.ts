@@ -39,7 +39,18 @@ import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate, DebtSummedPerAgentAndClient } from '../Interfaces/reports';
-import { LikutFinishBodyNewRoutes, LikutKabalaMainSQL, LikutKabalaSubSQL, LikutMainSQL, LikutMekabelFinishBody, LikutMekabelFinishBodyForUnexistingTask, LikutStatus, LikutSubSQL, LikutUsers, MekabelWarehouse } from '../Interfaces/likut';
+import {
+	LikutFinishBodyNewRoutes,
+	LikutKabalaMainSQL,
+	LikutKabalaSubSQL,
+	LikutMainSQL,
+	LikutMekabelFinishBody,
+	LikutMekabelFinishBodyForUnexistingTask,
+	LikutStatus,
+	LikutSubSQL,
+	LikutUsers,
+	MekabelWarehouse,
+} from '../Interfaces/likut';
 import {
 	AdminAgentsSalesSecond,
 	AdminAgentsSalesThird,
@@ -47,6 +58,7 @@ import {
 	BIReports,
 	GetAllPrices,
 	ProductCommentSelect,
+	Reasons,
 	SeeOneHov,
 	TDataOneStringTeuda,
 	TeudaFromAllTeudot,
@@ -121,7 +133,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V645.7';
+	VersionNumber = 'V645.8';
 
 	SaveTeudotDohot = null;
 
@@ -837,7 +849,7 @@ export class StoreService {
 	//reasons no sale (56) ---> (סיבות אי מכירה סוכן)
 
 	GetAllReportsAgentReasons(company = this.OneClientInfo.company) {
-		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reasons/${this.AgentIdConnected}/${company}`);
+		return this.get<Reasons>(`mobil/reasons/${this.AgentIdConnected}/${company}`);
 	}
 
 	//InsertItemsToTeuda (57) ---> (הכנסת ההזמנה לתעודה)

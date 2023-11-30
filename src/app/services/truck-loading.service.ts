@@ -22,11 +22,13 @@ import { TextService } from './text.service';
 import { TruckDistributionService } from './truck-distribution.service';
 
 // TODO move all distribution logic to own service
-export const TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES = ['maamis', 'nahag', 'nahagmaamis', 'loadingmanager', 'podmanager'] as const;
+export const TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES = ['maamis', 'nahag','nahagm', 'nahagmaamis', 'loadingmanager', 'podmanager'] as const;
 
+// TODO nahagM - can't open popup
 const userAdminToValue = {
 	isMaamisAgent: 'maamis',
 	isNahagAgent: 'nahag',
+	isNahagAndCantChangeQuantities: 'nahagm',
 	isBothMaamisAndNahag: 'nahagmaamis',
 	isTruckLoadingManager: 'loadingmanager',
 	isTruckDistributionManager: 'podmanager',
@@ -86,6 +88,7 @@ export class TruckLoadingService {
 		truckLoadingExtra4AssignmentManagement: false,
 		truckDistributionMap: false,
 		mobilityDashboard: false,
+		truckDistributionNotSupplied: false,
 	};
 
 	users$ = new BehaviorSubject<TruckLoadingUsers[]>([]);
@@ -101,6 +104,9 @@ export class TruckLoadingService {
 	}
 	get isNahagAgent() {
 		return this.truckAdminState(userAdminToValue.isNahagAgent);
+	}
+	get isNahagAndCantChangeQuantities() {
+		return this.truckAdminState(userAdminToValue.isNahagAndCantChangeQuantities);
 	}
 	get isBothMaamisAndNahag() {
 		return this.truckAdminState(userAdminToValue.isBothMaamisAndNahag);
@@ -171,6 +177,7 @@ export class TruckLoadingService {
 		this.reportsRecord.truckLoadingExtra4AssignmentManagement = splitReportsParameters.includes('4');
 		this.reportsRecord.truckDistributionMap = splitReportsParameters.includes('5');
 		this.reportsRecord.mobilityDashboard = splitReportsParameters.includes('6');
+		this.reportsRecord.truckDistributionNotSupplied = splitReportsParameters.includes('7');
 
 		if (!this._ss.CustomerInformation.LoadingAndDistribution_CanAttachPictures) return;
 		this.howManyPicturesCanAttach = +this._ss.CustomerInformation?.LoadingAndDistribution_CanAttachPictures || 0;

@@ -505,7 +505,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			this.handleLikutMekabelPopupOpen(task);
 			return;
 		}
-		if ((!this._likut.isMelaketAgent && !this._likut.isCheckerAgentAndCanEdit && !this.isTruckDistribution) || !task.product) {
+		if ((!this._likut.isMelaketAgent && !this._likut.isCheckerAgentAndCanEdit && !this.isTruckDistribution) || !task.product || this._truckLoading.isNahagAndCantChangeQuantities) {
 			return;
 		}
 
