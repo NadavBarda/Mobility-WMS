@@ -744,7 +744,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	initiateSubscriptions() {
 		this.pipeADestroyer(this.currentPage$).subscribe(number => {
 			this.pdfSRC$.next(this.PDFArray$.value[number - 1] || '');
-			console.log(this.pdfSRC$.value);
 		});
 		this.pipeADestroyer(this.openOnSignature$).subscribe(bool => {
 			this.shouldShowPDFPopup$.next(bool);

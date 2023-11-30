@@ -34,6 +34,17 @@ export type TruckDistributionMainSQL = {
 	Coordinates: string | null;
 	TeudaType: number | null;
 	LineNum: number | null;
+	DocType?: string;
+};
+
+export type TruckDistributionNotFulfilled = {
+	DocNum: string;
+	DocTypeName: string;
+	ClientName: string;
+	AssignTo: string;
+	LoadDate: string;
+	OrgPDF: string | null;
+	ClientID: string;
 };
 
 export type TruckDistributionSubSQL = {
@@ -161,7 +172,7 @@ export type TruckDistributionTaskDisplayWithAssignment = TruckDistributionTaskDi
 	Extra5?: string;
 };
 
-export const TRUCK_DISTRIBUTION_ROUTES = ['clients', 'password', 'tasks', 'finish', 'manage-assignment', 'assign-users-tasks', 'distribution-map'] as const;
+export const TRUCK_DISTRIBUTION_ROUTES = ['clients', 'password', 'tasks', 'finish', 'manage-assignment', 'assign-users-tasks', 'distribution-map', 'manage-not-fulfilled'] as const;
 
 export type TruckDistributionNavigation = {
 	mode: TruckDistributionPath;

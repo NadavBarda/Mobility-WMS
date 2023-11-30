@@ -151,20 +151,20 @@ export function formatNumberToMaxPrecision(input: number, maxPrecision = 3) {
  * genericSearchingFunction('red apple', [{name: 'Red Apple', description:'A tasty fruit'}, {name: 'Green Apple', description: 'A sour fruit'}, {name:'Red Shiny PrApple', description: 'A shiny red fruit'}, {name:'Banana', description: 'A yellow fruit'}], ['name', 'description'])
  * // => [{name: 'Red Apple', description:'A tasty fruit'}, {name:'Red Shiny PrApple', description: 'A shiny red fruit'}]
  */
-export function genericSearchingFunction<T extends Record<K, string | number | Date>, K extends keyof T>(input: string, arrayToSearch: T[], valuesToSearch: K[]): T[] {
+export function genericSearchingFunction<T extends Record<K, string | number | Date>, K extends keyof T>(input: string, arrayToSearch: T[], valuesToSearch: K[], sliceLength = 50): T[] {
 	const inputLength = input.length || 0;
 
 	const finalArray = [];
 
 	if (!inputLength) {
-		return arrayToSearch.slice(0, 50);
+		return arrayToSearch.slice(0, sliceLength);
 	}
 
 	try {
 		valuesToSearch.map(valueToSearch => arrayToSearch[0][valueToSearch].toString());
 	} catch (error) {
 		console.error('values must have toString method or be a string');
-		return arrayToSearch.slice(0, 50);
+		return arrayToSearch.slice(0, sliceLength);
 	}
 
 	const splitValue = input.split(' ');
@@ -188,5 +188,5 @@ export function genericSearchingFunction<T extends Record<K, string | number | D
 		}
 	}
 
-	return finalArray.slice(0, 50);
+	return finalArray.slice(0, sliceLength);
 }

@@ -6,15 +6,18 @@ import { MatSelectChange } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, fromEvent, takeUntil, debounceTime, distinctUntilChanged, catchError, throwError, map, filter, Observable } from 'rxjs';
+import { Subject, BehaviorSubject, fromEvent, takeUntil, debounceTime, distinctUntilChanged, catchError, throwError, map, filter, Observable, combineLatest, startWith } from 'rxjs';
 import { LikutDisplayMain, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
+import { PDFTextOptions, TruckDistributionMainSQL, TruckDistributionNotFulfilled, TruckDistributionTaskDisplay } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingAssignmentTable, TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingUsers } from 'src/app/Interfaces/truck-loading';
 import { LikutService } from 'src/app/services/likut.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
+import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { Time, UtilService } from 'src/app/services/util.service';
+import { genericSearchingFunction } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { TEUDA_TYPES } from '../clients/clients.component';
 
@@ -52,6 +55,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		private _snackbar: MatSnackBar,
 		public _text: TextService,
 		private _util: UtilService,
+		public _truckDistribution: TruckDistributionService,
 	) {}
 
 	minDate = new Date();
@@ -84,6 +88,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	isLikut = location.pathname.includes('likut');
 	isTruckLoading = location.pathname.includes('truck-loading');
+	isTruckDistribution = location.pathname.includes('truck-distribution');
 
 	AllProducts;
 	isManageSpecificStatuses = location.pathname.includes('-part');
@@ -97,6 +102,13 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	truckLoadingAllAssignments$: BehaviorSubject<TruckLoadingAssignmentTable[]> = new BehaviorSubject([]);
 	truckLoadingAllUsers$: BehaviorSubject<TruckLoadingUsers[]> = new BehaviorSubject([]);
+
+	truckDistributionAllTasks$: BehaviorSubject<TruckDistributionNotFulfilled[]> = new BehaviorSubject([]);
+	truckDistributionTasksShown$ = combineLatest([this.truckDistributionAllTasks$, this.form.controls['ClientSearch'].valueChanges.pipe(startWith(''))]).pipe(
+		map(([tasks, inputValue]) => {
+			return genericSearchingFunction(inputValue, tasks, ['ClientName', 'DocNum', 'ClientID', 'AssignTo'], 400);
+		}),
+	);
 
 	scrollY = 0;
 
@@ -122,6 +134,40 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	shouldShowAreaColumnInNoStatus = false;
 	@ViewChild('teudotTableNames') rightSideOfPopup: ElementRef<HTMLTableCellElement>;
+
+	shouldShowPDFPopup$ = new BehaviorSubject(false);
+	pdfSRC$ = new BehaviorSubject('');
+	// PDFURL$ = new BehaviorSubject<string>('');
+	currentPage$ = new BehaviorSubject(1);
+	// moreThanOnePage$ = this.PDFURL$.pipe(map(array => array.length > 1));
+	// textToRender$ = combineLatest([this.currentPage$, this.PDFURL$]).pipe(
+	// 	map(([currentPage, pdfArray]) => {
+	// 		const text: PDFTextOptions[] = [];
+	// 		if (!pdfArray.length) return text;
+	// 		const { sub, task } = this._truckDistribution.truckDistributionOpened;
+
+	// 		const relevantTeuda = Object.values(task.teudot).find(teuda => teuda.OrgPDF === pdfArray);
+
+	// 		console.log(pdfArray, relevantTeuda);
+
+	// 		if (relevantTeuda.Extra5 && this._truckDistribution.parametersRecord.considerExtra5) {
+	// 			text.push({ id: 'extra5-text', left: 0.5, top: 0.07, text: relevantTeuda.Extra5 });
+	// 		}
+
+	// 		const anyChanges = sub.filter(line => line.DocNum === relevantTeuda.DocNum && (line.PackQTY !== line.PODPackQTY || line.Quantity !== line.PODQuantity));
+
+	// 		if (anyChanges.length) {
+	// 			let finalText = '';
+
+	// 			for (const change of anyChanges) {
+	// 				finalText += `פריט ${change.ProductID} - סופקה כמות ${change.PODQuantity} (${change.PODPackQTY} אריזות)<br/>`;
+	// 			}
+	// 			text.push({ id: 'changes-text', top: 0.75, text: finalText, size: 8, right: 0.075 });
+	// 		}
+
+	// 		return text;
+	// 	}),
+	// );
 
 	async ngOnInit() {
 		this._ss.OneClientInfoDebt = null;
@@ -158,6 +204,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		this.handleTitle();
 		this.overrideTableHeaders();
 		window.scrollTo(0, 0);
+
+		this.initiaiteSubscriptions();
 
 		await this.updateLikut();
 
@@ -416,6 +464,23 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	}
 
 	getAllNotFulfilled() {
+		if (this.isTruckDistribution) {
+			this.pipeADestroyer(this._truckDistribution.getTruckDistributionTasksNotFulfilled()).subscribe({
+				next: res => {
+					if (typeof res === 'string') return;
+					this.truckDistributionAllTasks$.next(res.recordset.map(task => ({ ...task, DocTypeName: task.DocTypeName || '' })));
+
+					// this.refreshSubjectNewLikutRoutes('teudotDisplay');
+
+					// this.refreshSubjectNewLikutRoutes('totalLikut');
+				},
+				error: () => {
+					alert(this._text.store.taskConnectionError);
+					this._router.navigate(['home'], { replaceUrl: true });
+				},
+			});
+			return;
+		}
 		this.pipeADestroyer(this._ss.getAllForLikutReport('not-fulfilled')).subscribe({
 			next: res => {
 				if (typeof res === 'string') return;
@@ -679,8 +744,6 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 								return num;
 							}),
 			);
-
-			console.log(this.teudotDisplayNewRoute$.value);
 		}
 
 		if (type === 'totalLikut') {
@@ -860,10 +923,12 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	ClearClientSearch() {
 		this.resetForm();
+		if (this.isTruckDistribution) return;
 		this.refreshSubjectNewLikutRoutes('teudotDisplay');
 	}
 
 	SearchClient() {
+		if (this.isTruckDistribution) return;
 		this.refreshSubjectNewLikutRoutes('teudotDisplay');
 	}
 
@@ -889,6 +954,10 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		}
 
 		if (this.isNotFulfilled) {
+			if (this.isTruckDistribution) {
+				this.title = this._text.store.manageNotFulfilledTruckDistribution;
+				return;
+			}
 			this.title = this._text.store.manageNotFulfilled;
 			return;
 		}
@@ -920,6 +989,45 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		if (this.shouldShowAreaColumnInNoStatus) {
 			this._text.store.manageReportTableHeaders1.splice(2, 0, { text: 'אזור', element: 'th' });
 		}
+	}
+
+	changePage(action: 'next' | 'previous') {
+		// if (action === 'next') {
+		// 	this.currentPage$.next(Math.min(this.currentPage$.value + 1, this.PDFArray$.value.length));
+		// }
+		// if (action === 'previous') {
+		// 	this.currentPage$.next(Math.max(this.currentPage$.value - 1, 1));
+		// }
+	}
+
+	initiaiteSubscriptions() {
+		if (!this.isTruckDistribution) return;
+		// this.pipeADestroyer(this.currentPage$).subscribe(number => {
+		// 	this.pdfSRC$.next(this.PDFArray$.value[number - 1] || '');
+		// 	console.log(this.pdfSRC$.value);
+		// });
+		this.pipeADestroyer(this.shouldShowPDFPopup$).subscribe(boolean => {
+			if (boolean) {
+				document.body.classList.add('no-scroll');
+				return;
+			}
+			document.body.classList.remove('no-scroll');
+		});
+	}
+
+	closePDFPopup() {
+		this.shouldShowPDFPopup$.next(false);
+		this.pdfSRC$.next('');
+	}
+
+	openPDFPopup(teuda: TruckDistributionNotFulfilled) {
+		if (!teuda.OrgPDF) {
+			alert('לא נמצא קובץ PDF');
+			return;
+		}
+
+		this.shouldShowPDFPopup$.next(true);
+		this.pdfSRC$.next(`${this._ss.CustomerInformation.CustServer}/docout/${teuda.OrgPDF}`);
 	}
 
 	// setupTableData() {}
