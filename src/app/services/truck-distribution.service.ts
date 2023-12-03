@@ -181,11 +181,15 @@ export class TruckDistributionService {
 		this.deliveryLineChosen = { Extra1: null, Extra2: null, Name: '', UserID: '' };
 	}
 
-	deleteStoredTask() {
+	async deleteStoredTask() {
 		const { clientid, address, status } = this.truckDistributionOpened.task;
 		const key = `Task-${clientid},${status},${address}`;
 
 		localStorage.removeItem(key);
+		try {
+			await this._idb.deleteImage(key);
+			await this._idb.deleteTruckDistributionTask(key);
+		} catch (error) {}
 	}
 
 	updateDistributionUsers() {

@@ -215,12 +215,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			});
 		}
 
-		// if (this.CustomerInformation?.CustNum == '19998' || this._ss.CustomerInformation?.CustNum == '19998'){
-		//   this._storage.clearAllSavedData()
-		//   alert('חברה חסומה')
-		//   location.reload()
-		// }
-
 		this._ss.UserNameConnected = localStorage.getItem('UserName');
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
@@ -290,63 +284,49 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 						this.GroupName = res;
 						this.GroupName = this.GroupName.recordset;
 
-						if (res === 'RequestError' || res === 'ConnectionError') {
-							localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-							this.ShowOptions = true;
-							alert('ישנה תקלה בשרת, לא ניתן להביא מחלקות');
+						if (!this.GroupName || res === 'RequestError' || res === 'ConnectionError') {
+							this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('departments');
 							return;
 						}
 
 						localStorage.setItem('GroupName', JSON.stringify(this.GroupName));
 
-						this._ss.GetAllClients().subscribe(
+						let method = this._ss.GetAllClients();
+
+						if (this._likut.isMekabel) {
+							method = this._ss.getLikutMekabelSuppliers();
+						}
+
+						method.subscribe(
 							res => {
 								this.AllClients = res;
 								this.AllClients = this.AllClients.recordset;
 
 								this.determineWhetherShouldShowSuppliersButton();
 
-								if (this.AllClients !== null && this.AllClients !== undefined && res !== 'RequestError' && res !== 'ConnectionError') {
-									// localStorage.removeItem("AllProducts")
-									// localStorage.removeItem("AllDocTypesSave")
-									// localStorage.removeItem("ShirionProducts")
-									// localStorage.removeItem("AllProductsPricess")
-									// localStorage.removeItem("SpecPriceSs")
-									localStorage.setItem('Updating', 'true');
-									this.Updating = true;
-									this.willNeedToUpdate = true;
-									// localStorage.removeItem("DailyOrder")
-									localStorage.removeItem('refresh');
-									localStorage.removeItem('SaveMainGroups');
-									localStorage.removeItem('AllSavedMahlakot');
-
-									localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
-									localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-									setTimeout(() => {
-										this.ShowOptions = true;
-									}, 1000);
-								} else {
-									localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-									alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
-									setTimeout(() => {
-										this.ShowOptions = true;
-									}, 1000);
+								if (!this.AllClients || res === 'RequestError' || res === 'ConnectionError') {
+									this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('clients');
+									return;
 								}
-							},
-							err => {
-								localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-								alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
 
+								localStorage.setItem('Updating', 'true');
+								this.Updating = true;
+								this.willNeedToUpdate = true;
+
+								this.deleteLocalstorageAfterFetchingAllClients();
+								localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
+								this.refreshLastUpdate();
 								setTimeout(() => {
 									this.ShowOptions = true;
 								}, 1000);
 							},
+							err => {
+								this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('clients');
+							},
 						);
 					},
 					err => {
-						localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-						alert('לא התקבלו מחלקות חדשות, לא ניתן לגשת לשרת');
-						this.ShowOptions = true;
+						this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('departments');
 					},
 				);
 			} else {
@@ -367,72 +347,48 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 					this.GroupName = res;
 					this.GroupName = this.GroupName.recordset;
 
-					if (this.GroupName !== null && this.GroupName !== undefined && res !== 'RequestError' && res !== 'ConnectionError') {
-						localStorage.setItem('GroupName', JSON.stringify(this.GroupName));
-
-						this._ss.GetAllClients().subscribe(
-							res => {
-								this.AllClients = res;
-								this.AllClients = this.AllClients.recordset;
-
-								this.determineWhetherShouldShowSuppliersButton();
-
-								if (this.AllClients !== null && this.AllClients !== undefined && res !== 'RequestError' && res !== 'ConnectionError') {
-									//  localStorage.removeItem("AllProducts")
-									//  localStorage.removeItem("AllDocTypesSave")
-									//  localStorage.removeItem("ShirionProducts")
-									//  localStorage.removeItem("AllProductsPricess")
-									//  localStorage.removeItem("SpecPriceSs")
-									localStorage.setItem('Updating', 'true');
-									this.willNeedToUpdate = true;
-									//  localStorage.removeItem("DailyOrder")
-									localStorage.removeItem('refresh');
-									localStorage.removeItem('SaveMainGroups');
-									localStorage.removeItem('AllSavedMahlakot');
-
-									// if (document.location.origin.match('localhost')){
-									// 	console.log('localhost');
-									// 	this.AllClients = this.AllClients.map(ac => {
-									// 		if (ac.ClientId == '6404'){
-									// 			ac.BCU = 1
-									// 		}
-									// 		return ac
-									// 	})
-									// }
-
-									localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
-									localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-
-									setTimeout(() => {
-										this.ShowOptions = true;
-									}, 1000);
-								} else {
-									localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-									alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
-									setTimeout(() => {
-										this.ShowOptions = true;
-									}, 1000);
-								}
-							},
-							err => {
-								localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-								alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
-
-								setTimeout(() => {
-									this.ShowOptions = true;
-								}, 1000);
-							},
-						);
-					} else {
-						localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-						alert('לא התקבלו מחלקות חדשות, ישנה תקלה בשרת');
-						this.ShowOptions = true;
+					if (!this.GroupName || res === 'RequestError' || res === 'ConnectionError') {
+						this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('departments');
+						return;
 					}
+
+					localStorage.setItem('GroupName', JSON.stringify(this.GroupName));
+
+					let method = this._ss.GetAllClients();
+
+					if (this._likut.isMekabel) {
+						method = this._ss.getLikutMekabelSuppliers();
+					}
+
+					method.subscribe(
+						(res: any) => {
+							this.AllClients = res.recordset;
+
+							this.determineWhetherShouldShowSuppliersButton();
+
+							if (!this.AllClients || res === 'RequestError' || res === 'ConnectionError') {
+								this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('clients');
+								return;
+							}
+
+							localStorage.setItem('Updating', 'true');
+							this.willNeedToUpdate = true;
+							this.deleteLocalstorageAfterFetchingAllClients();
+
+							localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClients)));
+							this.refreshLastUpdate();
+
+							setTimeout(() => {
+								this.ShowOptions = true;
+							}, 1000);
+						},
+						err => {
+							this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('clients');
+						},
+					);
 				},
 				err => {
-					localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
-					alert('לא התקבלו מחלקות חדשות, ישנה תקלה בשרת');
-					this.ShowOptions = true;
+					this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('departments');
 				},
 			);
 		}
@@ -467,6 +423,29 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			return;
 		}
 		this.router.navigate([mode, route]);
+	}
+
+	deleteLocalstorageAfterFetchingAllClients() {
+		localStorage.removeItem('refresh');
+		localStorage.removeItem('SaveMainGroups');
+		localStorage.removeItem('AllSavedMahlakot');
+	}
+
+	refreshLastUpdateLocalstorageAndAlertUserAfterFail(mode: 'clients' | 'departments') {
+		this.refreshLastUpdate();
+		if (mode === 'clients') {
+			alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
+			setTimeout(() => {
+				this.ShowOptions = true;
+			}, 1000);
+			return;
+		}
+		alert('לא התקבלו מחלקות חדשות, ישנה תקלה בשרת');
+		this.ShowOptions = true;
+	}
+
+	refreshLastUpdate() {
+		localStorage.setItem('lastupdate', JSON.stringify(this.DateUpdate.toISOString()));
 	}
 
 	async updateCustomerInformation() {

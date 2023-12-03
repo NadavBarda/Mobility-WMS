@@ -100,7 +100,7 @@ export type LikutSubSQL = {
 	LikutExtra1: string | null;
 	LikutExtra2: string | null;
 	LikutPackQty: number | null;
-	LikutPrice: number | null;
+	LikutPrice?: number | null;
 };
 
 type LikutDisplayBase = { clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: string };

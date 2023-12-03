@@ -281,6 +281,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			this.worksInBothSinglesAndPackQuantity = this._ss.CustomerInformation.LikutType === '0';
 			this.worksInSinglesQuantity = this._ss.CustomerInformation.LikutType === '1';
 			this.worksInPackQuantity = this._ss.CustomerInformation.LikutType === '2';
+			if (this.isNewTask){
+				this.worksInBothSinglesAndPackQuantity = true;
+				this.worksInSinglesQuantity = false;
+				this.worksInPackQuantity = false;
+			}
 		}
 		if (this.isTruckDistribution || this.isTruckLoading) {
 			this.worksInBothSinglesAndPackQuantity = this._ss.CustomerInformation?.LoadingAndDistribution_Quantities === '0';

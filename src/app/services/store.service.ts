@@ -133,7 +133,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V645.8';
+	VersionNumber = 'V645.9';
 
 	SaveTeudotDohot = null;
 
@@ -1347,6 +1347,10 @@ export class StoreService {
 
 	getLikutMekabelWarehouses() {
 		return this.get<MekabelWarehouse>(`mobil/likut/get-kabala-warehouses`);
+	}
+
+	getLikutMekabelSuppliers() {
+		return this.get<AllClients>(`mobil/likut/get-kabala-suppliers`);
 	}
 
 	getLikutByTeudaNumMain(TeudaNum: string[] | string, mode: 'get' | 'mark' | 'freeup') {
