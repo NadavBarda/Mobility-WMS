@@ -166,7 +166,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	isOnlyForPassword = location.pathname.includes('password');
 
 	savedOrders$ = new BehaviorSubject<Record<string, StoredDistributionTask>>({});
-	isAnySavedOrder$ = this.savedOrders$.pipe(map(record => Boolean(Object.values(record).length)));
+	isAnySavedOrder$ = this.savedOrders$.pipe(map(savedOrdersRecord => !!Object.values(savedOrdersRecord).length));
 	sendTheFollowingOrders$ = new BehaviorSubject<StoredDistributionTask[]>([]);
 	isSendingAnyOrders$ = this.sendTheFollowingOrders$.pipe(map(orders => orders.some(order => order.main.isSending || order.main.sendingSuccess != null)));
 	areAllOrdersSent$ = combineLatest([this.savedOrders$, this.sendTheFollowingOrders$]).pipe(
@@ -1421,6 +1421,20 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	chosenWarehouseAndClient = new BehaviorSubject<NewLikutMekabelWarehouseFormResult | null>(null);
 
 	handleOpenWarehouseDialog() {
+		const clients = localStorage.getItem(`AllClients`);
+
+		if (!clients) {
+			alert(this._text.store.noClientsForMekabelError);
+			return;
+		}
+
+		const anyClientsSaved = JSON.parse(decompress(clients));
+
+		if (!anyClientsSaved?.length) {
+			alert(this._text.store.noClientsForMekabelError);
+			return;
+		}
+
 		const dialogRef = this.dialog.open(LikutClientsWarehouseDialogComponent, { width: '80vw' });
 
 		dialogRef
@@ -1598,6 +1612,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			if (this.isTruckDistribution) {
 				try {
 					await this._indexedDB.deleteImage(key);
+					await this._indexedDB.deleteTruckDistributionTask(key);
 				} catch (err) {}
 			}
 		}
@@ -1746,6 +1761,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	SearchClient() {
 		if (this.isTruckLoading) {
 			this.refreshSubject('truckLoadingDisplay');
+			return;
+		}
+		if (this.isTruckDistribution) {
+			this.refreshSubject('truckDistributionDisplay');
 			return;
 		}
 		this.refreshSubject('teudotNewRouteDisplay');

@@ -23,11 +23,10 @@
 					<!-- <canvas style="border: 1px black solid; background-color: #fff" *ngIf="shouldShow" id="signature"></canvas> -->
 					<app-canvas-popup
 						(signatureFinalizedEvent)="updateSignatureState({ signed: true, dataURL: $event })"
-						[openOnSignature]="openOnSignature$ | async"
 						[alreadyHaveSigned]="(signatureState$ | async).signed"
 						[pdfSRCInput$]="pdfSRC$"
 						[textToRender]="textToRender$ | async"
-						(closeEvent)="resetOpenOnSignature()"
+						(closeEvent)="togglePDFPopup(false)"
 					></app-canvas-popup>
 					<div class="pdf-viewer-controls-line" *ngIf="moreThanOnePage$ | async">
 						<ng-container *ngIf="currentPage$ | async as page">
@@ -161,12 +160,11 @@
 										<span class="order-step__block-row-delete absolute zoom-on-tablet" (click)="signaturePad.clear()"></span>
 									</div>
 									<div class="flex gap justify-between pb-6" *ngIf="!isLikut">
-										<button class="order-step__block-button eye-icon" *ngIf="(pdfSRC$ | async) && _truckDistribution.parametersRecord.showPDF" (click)="togglePDFPopup()">הצג מסמך</button>
-										<div class="order-step__block-button no-before justify-align-center" style="display: flex">
+										<!-- <button class="order-step__block-button eye-icon" *ngIf="(pdfSRC$ | async) && _truckDistribution.parametersRecord.showPDF" (click)="togglePDFPopup()">הצג מסמך</button> -->
+										<div class="order-step__block-button no-before justify-align-center" (click)="togglePDFPopup(true)" style="display: flex">
 											<div class="signature-status justify-align-center">
-												<!-- <span class="bold"> חתימה </span> -->
 												<ng-container *ngIf="signatureState$ | async as signatureState">
-													<span class="justify-align-center gap" *ngIf="!signatureState.signed; else signatureOKBlock" (click)="openOnSignature$.next(!signatureState.signed)">
+													<span class="justify-align-center gap" *ngIf="!signatureState.signed; else signatureOKBlock">
 														חתימה
 														<mat-icon color="primary">error</mat-icon>
 													</span>

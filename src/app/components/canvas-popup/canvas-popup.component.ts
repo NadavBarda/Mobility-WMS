@@ -34,7 +34,7 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 
 	@ViewChild('canvas') private readonly canvas: ElementRef<HTMLCanvasElement>;
 	@Input() pdfSRCInput$: Subject<string>;
-	@Input() openOnSignature: boolean;
+	// @Input() openOnSignature: boolean;
 	@Input() alreadyHaveSigned: boolean;
 	@Input() useSignature: boolean = true;
 	@Input() textToRender: PDFTextOptions[];
@@ -88,9 +88,9 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 		if (this.alreadyHaveSigned) {
 			this.signatureOK = this.signatureFinalized = true;
 		}
-		if (this.openOnSignature) {
-			this.toggleSignaturePopupAndPrepareSignatureCanvas('open');
-		}
+		// if (this.openOnSignature) {
+		// 	this.toggleSignaturePopupAndPrepareSignatureCanvas('open');
+		// }
 
 		this.pdfSRCInput$.pipe(takeUntil(this.destroy$)).subscribe(url => {
 			this.finalPDFsrc$.next(url);

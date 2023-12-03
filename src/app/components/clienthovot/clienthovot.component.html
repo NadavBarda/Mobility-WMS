@@ -166,10 +166,10 @@
 								</td>
 
 								<td class="report-table__table-body-name" (click)="MoveToHovEach(ocid.DebtDocNum, i)">
-									{{ ocid.DebtDocCreateDate | date : 'dd-MM-YYYY' }}
+									{{ ocid.DebtDocCreateDate | appDate : 'shortDate' }}
 								</td>
 								<td class="report-table__table-body-name">
-									{{ ocid.DebtDocToPayDate | date : 'dd-MM-YYYY' }}
+									{{ ocid.DebtDocToPayDate | appDate : 'shortDate' }}
 								</td>
 								<td class="report-table__table-body-name" *ngIf="_ss.prefersHovotFullTableDesign && _ss.CustomerInformation.CustChange3 !== '2'">
 									{{ ocid.DebtRemark }}

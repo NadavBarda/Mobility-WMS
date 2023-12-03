@@ -21,7 +21,7 @@ export class TextService {
 			'3': '',
 		},
 		collected: '',
-
+		noClientsForMekabelError: 'לא ניתן לקבל למחסן ללא ספקים. אנא עדכנו נתונים',
 		quantityOrdered: { '0': `יחידות שהוזמנו`, '0-2': 'אריזות שהוזמנו', '0-3': 'מחיר', '1': 'כמות שהוזמנה', '2': 'כמות שהוזמנה' },
 		quantityCollected: { '0': ``, '0-2': '', '0-3': '', '0-4': '', '1': '', '2': '' },
 		updatingTasks: `מעדכן משימות`,

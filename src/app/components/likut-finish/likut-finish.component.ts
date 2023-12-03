@@ -164,7 +164,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	);
 
 	shouldShowPDFPopup$ = new BehaviorSubject(false);
-	openOnSignature$ = new BehaviorSubject(false);
 
 	images: { [K in Images]?: File } = {};
 	likutMekabelImageUploaded = false;
@@ -254,8 +253,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		ctx.strokeStyle = '#BADA55';
 		ctx.lineJoin = 'round';
 		ctx.lineCap = 'round';
-		ctx.fillStyle = '#ffffff';
-		ctx.fillRect(0, 0, canvas.width, canvas.height);
+		// ctx.fillStyle = '#ffffff';
+		// ctx.fillRect(0, 0, canvas.width, canvas.height);
 	}
 
 	ngOnDestroy(): void {
@@ -373,7 +372,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	BackToProducts() {
 		if (this.shouldShowPDFPopup$.value) {
-			this.resetOpenOnSignature();
+			this.togglePDFPopup(false);
 			return;
 		}
 		history.back();
@@ -733,20 +732,14 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		}
 	}
 
-	togglePDFPopup() {
-		this.shouldShowPDFPopup$.next(!this.shouldShowPDFPopup$.value);
-	}
-
-	resetOpenOnSignature() {
-		this.openOnSignature$.next(false);
+	togglePDFPopup(mode = false) {
+		if (mode && this.signatureState$.value.signed) return;
+		this.shouldShowPDFPopup$.next(mode || !this.shouldShowPDFPopup$.value);
 	}
 
 	initiateSubscriptions() {
 		this.pipeADestroyer(this.currentPage$).subscribe(number => {
 			this.pdfSRC$.next(this.PDFArray$.value[number - 1] || '');
-		});
-		this.pipeADestroyer(this.openOnSignature$).subscribe(bool => {
-			this.shouldShowPDFPopup$.next(bool);
 		});
 		this.pipeADestroyer(this.shouldShowPDFPopup$).subscribe(boolean => {
 			if (boolean) {
