@@ -9,7 +9,7 @@ import { Time, UtilService } from 'src/app/services/util.service';
 import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser';
 import { LikutService } from 'src/app/services/likut.service';
 import SignaturePad from 'signature_pad';
-import { LikutFinishBodyNewRoutes, LikutKabalaStatus, LikutMekabelFinishBody, LikutStatus } from 'src/app/Interfaces/likut';
+import { LikutFinishBodyNewRoutes, LikutKabalaStatus, LikutMekabelFinishBody, LikutStatus, LStatuses } from 'src/app/Interfaces/likut';
 import { TextService } from 'src/app/services/text.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingFinishBody } from 'src/app/Interfaces/truck-loading';
@@ -528,12 +528,12 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		if (this.isMismatchedQuantityPopupOpen$.value) return true;
 		if (mode === 'likut') {
 			if (this.worksInSinglesQuantity) {
-				const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutQty || 0) !== sub.TeudaQuantity);
+				const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutQty || 0) !== sub.TeudaQuantity && sub.LStatus !== LStatuses.isDuplicated);
 				if (isOneSubQuantityNotEqual) return false;
 			}
 
 			if (this.worksInPackQuantity) {
-				const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutPackQty || 0) !== sub.TeudaPackQuantity);
+				const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutPackQty || 0) !== sub.TeudaPackQuantity && sub.LStatus !== LStatuses.isDuplicated);
 				if (isOneSubQuantityNotEqual) return false;
 			}
 			return true;

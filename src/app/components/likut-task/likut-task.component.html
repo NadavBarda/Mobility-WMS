@@ -222,7 +222,7 @@
 													: ((line.likut.TeudaQuantity + line.likut.TeudaPackQuantity * line.likut.ItemPack) / line.likut.ItemPack | number : '1.0-2')
 											}})</span
 										>
-										<div class="product-line-left-column flex-column justify-align-center gap">
+										<div class="product-line-left-column flex-column justify-align-center gap" *ngIf="line.likut.LStatus !== LStatuses.isDuplicated">
 											<div class="product-line-left-column-up">
 												<div class="product-line-left-column-up-title">
 													{{ _text.store.ordered }}
@@ -254,15 +254,20 @@
 													{{ _text.store.collected }}
 												</div>
 												<div class="product-line-left-column-up-number">
-													<ng-container [ngSwitch]="LikutType">
-														<span *ngSwitchCase="'0'">{{ line.likut.LikutQty || 0 }}</span>
-														<span *ngSwitchCase="'1'">{{ line.likut.LikutQty || 0 }}</span>
-														<span *ngSwitchCase="'2'">{{ line.likut.LikutPackQty || 0 }}</span>
+													<ng-container *ngIf="line.likut.LStatus !== LStatuses.isDuplicated; else duplicatedProductCollectedQuantity">
+														<ng-container [ngSwitch]="LikutType">
+															<span *ngSwitchCase="'0'">{{ line.likut.LikutQty || 0 }}</span>
+															<span *ngSwitchCase="'1'">{{ line.likut.LikutQty || 0 }}</span>
+															<span *ngSwitchCase="'2'">{{ line.likut.LikutPackQty || 0 }}</span>
+														</ng-container>
 													</ng-container>
+													<ng-template #duplicatedProductCollectedQuantity>
+														<span>יח': {{ line.likut.LikutQty || 0 }}</span>
+													</ng-template>
 												</div>
 												<div class="product-line-left-column-up-number">
-													<ng-container *ngIf="worksInBothSinglesAndPackQuantity">
-														<span>{{ line.likut.LikutPackQty || 0 }}</span>
+													<ng-container *ngIf="worksInBothSinglesAndPackQuantity || line.likut.LStatus === LStatuses.isDuplicated">
+														<span> {{ line.likut.LStatus === LStatuses.isDuplicated ? "אר': " + line.likut.LikutPackQty || 0 : line.likut.LikutPackQty || 0 }}</span>
 													</ng-container>
 												</div>
 											</div>
@@ -380,13 +385,24 @@
 			<ng-conatiner [ngSwitch]="LikutType" *ngIf="isProductWithLikut(currentlyEdittedTask)">
 				<div class="product-detail__wrapper">
 					<div class="product-detail__item">
-						<h1 class="order-gray__title_bold text-align-center">{{ _text.store.quantityUpdateTitle }}</h1>
+						<h1 class="order-gray__title_bold text-align-center position-relative">
+							<div
+								class="filter-sort__row filter-sort__row_double content-button"
+								style="background: var(--invalid-color); color: var(--secondary-color)"
+								*ngIf="currentlyEdittedTask.likut.LStatus === LStatuses.isDuplicated"
+							>
+								<div class="filter-sort__row-block" style="margin: 0" (click)="melaketProductToBeDeleted$.next(currentlyEdittedTask)">
+									<span class="filter-sort__row-name">מחק פריט</span>
+								</div>
+							</div>
+							{{ _text.store.quantityUpdateTitle }}
+						</h1>
 						<h1 class="order-gray__title_bold text-align-center">{{ currentlyEdittedTask.product.Product_Name }}</h1>
 						<!-- <h1 class="order-gray__title_bold text-align-center" *ngIf="currentlyEdittedTask.likut.LikutExtra1 && currentlyEdittedTask.likut.LikutExtra1 !== '0'">
 						{{ currentlyEdittedTask.likut.LikutExtra1 }}
 					</h1> -->
-						<div style="display: flex; justify-content: space-between">
-							<div class="product-detail-popup-column">
+						<div style="display: flex; margin-bottom: 16px" [ngStyle]="{ justifyContent: currentlyEdittedTask.likut.LStatus === LStatuses.isDuplicated ? 'space-evenly' : 'space-between' }">
+							<div class="product-detail-popup-column" *ngIf="currentlyEdittedTask.likut.LStatus !== LStatuses.isDuplicated">
 								<div class="filter-sort__row justify-align-center">
 									{{ _text.store.quantityOrdered[LikutType] }}
 								</div>
@@ -403,7 +419,7 @@
 
 							<div class="product-detail-popup-column">
 								<div class="filter-sort__row justify-align-center">
-									{{ _text.store.quantityCollected[LikutType] }}
+									{{ _text.store.quantityCollected[currentlyEdittedTask.likut.LStatus === LStatuses.isDuplicated ? '0' : LikutType] }}
 								</div>
 								<div class="flex gap justify-align-center align-center">
 									<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
@@ -424,8 +440,12 @@
 								</div>
 							</div>
 						</div>
-						<div style="display: flex; justify-content: space-between" *ngIf="worksInBothSinglesAndPackQuantity">
-							<div class="product-detail-popup-column text-align-center">
+						<div
+							style="display: flex"
+							[ngStyle]="{ justifyContent: currentlyEdittedTask.likut.LStatus === LStatuses.isDuplicated ? 'space-evenly' : 'space-between' }"
+							*ngIf="worksInBothSinglesAndPackQuantity || currentlyEdittedTask.likut.LStatus === LStatuses.isDuplicated"
+						>
+							<div class="product-detail-popup-column text-align-center" *ngIf="currentlyEdittedTask.likut.LStatus !== LStatuses.isDuplicated">
 								<div class="filter-sort__row justify-align-center">
 									{{ _text.store.quantityOrdered['0-2'] }}
 								</div>
@@ -862,7 +882,7 @@
 				<button mat-icon-button matSuffix (click)="openScannerForAddNewProductPopup($event)" [attr.aria-label]="'Open Scanner'">
 					<img src="./assets/images/header/barcode-icon.svg" matSuffix />
 				</button>
-				<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnProduct" (optionSelected)="handleSelectNewProductForMekabel($event)">
+				<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnProduct" (optionSelected)="handleRouteSelectNewProductForMekabelOrMelaket($event)">
 					<mat-option *ngFor="let product of addProductSearch$ | async" [value]="product" style="direction: rtl">
 						<span style="unicode-bidi: isolate">{{ product.Product_Name }}</span>
 					</mat-option>
@@ -910,6 +930,20 @@
 				<div class="order-cart__popup-block row text-align-center">
 					<div class="order-cart__popup-button" style="background: lightgray" (click)="productToBeDeleted$.next(null)">{{ _text.store.declineReturn }}</div>
 					<div class="order-cart__popup-button invalid" (click)="handleDeleteLikutMekabelProduct(productForDeletion)">מחק פריט</div>
+				</div>
+			</div>
+		</div>
+	</ng-container>
+	<ng-container *ngIf="melaketProductToBeDeleted$ | async as productForDeletion">
+		<div class="overlay" (click)="productToBeDeleted$.next(null)"></div>
+		<div class="product-detail-popup popup__content">
+			<div class="popup__close" (click)="productToBeDeleted$.next(null)" style="width: 30px; height: 30px; background-color: black"></div>
+
+			<div class="product-detail__wrapper2 flex flex-column" style="padding: 3rem 3rem 0; gap: 3rem">
+				<div class="order-gray__title order-gray__title_bold">האם אתה בטוח שתרצה למחוק פריט {{ productForDeletion.likut.ProductName }} ?</div>
+				<div class="order-cart__popup-block row text-align-center">
+					<div class="order-cart__popup-button" style="background: lightgray" (click)="productToBeDeleted$.next(null)">{{ _text.store.declineReturn }}</div>
+					<div class="order-cart__popup-button invalid" (click)="handleDeleteLikutMelaketProduct(productForDeletion)">מחק פריט</div>
 				</div>
 			</div>
 		</div>

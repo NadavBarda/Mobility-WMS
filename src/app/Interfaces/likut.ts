@@ -95,13 +95,18 @@ export type LikutSubSQL = {
 	PicName: string;
 	Stock: number;
 	ItemPack: number;
-	LStatus: string | null;
+	LStatus: typeof LStatuses[keyof typeof LStatuses];
 	LikutQty: number | null;
 	LikutExtra1: string | null;
 	LikutExtra2: string | null;
 	LikutPackQty: number | null;
 	LikutPrice?: number | null;
 };
+
+export const LStatuses = {
+	regular: '0',
+	isDuplicated: '5',
+} as const;
 
 type LikutDisplayBase = { clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: string };
 type LikutFromLikutMain = { teudot: Record<string, LikutMainSQL>; address: string; city: string; quantitiesMatch: boolean };

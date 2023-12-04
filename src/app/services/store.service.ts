@@ -49,6 +49,7 @@ import {
 	LikutStatus,
 	LikutSubSQL,
 	LikutUsers,
+	LStatuses,
 	MekabelWarehouse,
 } from '../Interfaces/likut';
 import {
@@ -1380,6 +1381,9 @@ export class StoreService {
 	}
 
 	finishAndSendLikutNewRoute(body: LikutFinishBodyNewRoutes[]) {
+		if (body.filter(row => row.table === 'sub' && row.LStatus === LStatuses.isDuplicated).length){
+			return this.patch(`mobil/likut/finish-task-as-melaket-with-added-products`, body);
+		}
 		return this.patch(`mobil/likut/finish-task-as-melaket-or-checker`, body);
 	}
 
