@@ -15,7 +15,7 @@
             <img src="/assets/images/arrow-back.svg" alt="התנתק">
           </div>
           <a class="nav-button__link" (click)="DisconnectAndMoveToLogin()"> התנתק </a> -->
-					<div class="call-control" (click)="router.navigate(['help'])" *ngIf="Admin && (_b2b.isNotB2BAgent$ | async) && Admin !== 'Catalog'">
+					<div class="call-control" (click)="router.navigate(['help'])" *ngIf="Admin && !isB2BAgent$ && Admin !== 'Catalog'">
 						<span class="call-control__text"> קריאת שירות </span>
 						<img width="auto" height="16px" src="/assets/images/bell.svg" alt="''" class="call-control__icon" />
 					</div>
@@ -85,26 +85,17 @@
 					</div>
 					<div class="title" *ngIf="ShowOptions === false">מוריד נתונים...</div>
 					<div class="title" *ngIf="Loading">אנא המתן בזמן טעינה...</div>
-					<ng-container *ngIf="_update.swVersionState$ | async as updateState">
-						<div class="title" *ngIf="updateState !== 'noNewVersion'" [ngSwitch]="updateState">
-							<span *ngSwitchCase="'updating'">אנא המתן בעת הורדת גרסה חדשה...</span>
-							<span *ngSwitchCase="'updateSuccessful'">גרסה חדשה הותקנה! אנא המתן בעת טעינת נתונים...</span>
-							<span *ngSwitchCase="'updateFailed'">קרתה תקלה בעת עדכון נתונים. נסו למחוק את האפליקציה ולנסות שנית. אם התקלה ממשיכה, אנא צרו קשר עם חברת מוביליטי.</span>
-						</div>
+					<ng-container *ngIf="_update.checkingNewVersion$ | async">
+						<ng-container *ngIf="_update.swVersionState$ | async as updateState">
+							<div class="title" [ngSwitch]="updateState">
+								<span *ngSwitchCase="'updating'">אנא המתן בעת הורדת גרסה חדשה...</span>
+								<span *ngSwitchCase="'updateSuccessful'">גרסה חדשה הותקנה! אנא המתן בעת טעינת נתונים...</span>
+								<span *ngSwitchCase="'updateFailed'">קרתה תקלה בעת עדכון נתונים. נסו למחוק את האפליקציה ולנסות שנית. אם התקלה ממשיכה, אנא צרו קשר עם חברת מוביליטי.</span>
+							</div>
+						</ng-container>
 					</ng-container>
 
-					<div
-						class="menu"
-						*ngIf="
-							ShowOptions &&
-							Loading === false &&
-							(_b2b.isNotB2BAgent$ | async) &&
-							!isBIUser &&
-							(_likut.isLikutAppActive$ | async) === false &&
-							(_truckLoading.isTruckLoadingOrTruckDistributionAppsActive$ | async) === false &&
-							(_update.swVersionState$ | async) === 'noNewVersion'
-						"
-					>
+					<div class="menu" *ngIf="ShowOptions && Loading === false && !isB2BAgent$ && !isBIUser && !isLikutAppActive$ && !isTruckModeActive$ && noNewVersion$">
 						<div class="menu__item" *ngIf="Admin !== 'simple' && Admin !== 'Catalog'" (click)="MoveToDohot()">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">דוחות</div>
@@ -119,27 +110,12 @@
 						</div>
 					</div>
 
-					<div
-						class="menu"
-						*ngIf="
-							ShowOptions &&
-							Loading === false &&
-							(_b2b.isB2BAgent$ | async) &&
-							!isBIUser &&
-							(_likut.isLikutAppActive$ | async) === false &&
-							(_truckLoading.isTruckLoadingOrTruckDistributionAppsActive$ | async) === false &&
-							(_update.swVersionState$ | async) === 'noNewVersion'
-						"
-					>
-						<div class="menu__item" *ngIf="_ss.CustomerInformation.B2BOptions === '2' && (_b2b.isB2BAgentNoPricesAndNoParameters$ | async) === false" (click)="MoveToDohot('b2b')">
+					<div class="menu" *ngIf="ShowOptions && Loading === false && isB2BAgent$ && !isBIUser && !isLikutAppActive$ && !isTruckModeActive$ && noNewVersion$">
+						<div class="menu__item" *ngIf="_ss.CustomerInformation.B2BOptions === '2' && !isB2BAgentNoPricesAndNoParameters$" (click)="MoveToDohot('b2b')">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">דוחות</div>
 						</div>
-						<div
-							class="menu__item"
-							*ngIf="_ss.CustomerInformation.B2BOptions === '3' || (_b2b.isB2BAgentNoPricesAndNoParameters$ | async)"
-							(click)="router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])"
-						>
+						<div class="menu__item" *ngIf="_ss.CustomerInformation.B2BOptions === '3' || isB2BAgentNoPricesAndNoParameters$" (click)="router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">מעקב הזמנות</div>
 						</div>
@@ -149,17 +125,7 @@
 						</div>
 					</div>
 
-					<div
-						class="menu justify-align-center gap"
-						*ngIf="
-							ShowOptions &&
-							Loading === false &&
-							(_likut.isLikutAppActive$ | async) &&
-							(_truckLoading.isTruckLoadingOrTruckDistributionAppsActive$ | async) === false &&
-							(_update.swVersionState$ | async) === 'noNewVersion'
-						"
-						style="flex-wrap: wrap"
-					>
+					<div class="menu justify-align-center gap" *ngIf="ShowOptions && Loading === false && isLikutAppActive$ && !isTruckModeActive$ && noNewVersion$" style="flex-wrap: wrap">
 						<ng-container *ngIf="_likut.isLikutManager">
 							<div class="menu__item no-margin" *ngIf="_likut.canSeeDashboard" (click)="router.navigate(['mobilitydashbord-likut'])">
 								<img src="/assets/images/reports.svg" alt="mobility" />
@@ -210,17 +176,7 @@
 							</ng-template>
 						</ng-container>
 					</div>
-					<div
-						class="menu justify-align-center gap"
-						*ngIf="
-							ShowOptions &&
-							Loading === false &&
-							(_truckLoading.isTruckLoadingOrTruckDistributionAppsActive$ | async) &&
-							(_likut.isLikutAppActive$ | async) === false &&
-							(_update.swVersionState$ | async) === 'noNewVersion'
-						"
-						style="flex-wrap: wrap"
-					>
+					<div class="menu justify-align-center gap" *ngIf="ShowOptions && Loading === false && isTruckModeActive$ && !isLikutAppActive$ && noNewVersion$" style="flex-wrap: wrap">
 						<ng-container *ngIf="_truckLoading.isTruckLoadingManager">
 							<div
 								class="menu__item no-margin"
@@ -246,11 +202,7 @@
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport3 }}</div>
 							</div>
-							<div
-								class="menu__item no-margin"
-								*ngIf="_truckLoading.reportsRecord.truckLoadingPassword"
-								(click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'password' })"
-							>
+							<div class="menu__item no-margin" *ngIf="_truckLoading.reportsRecord.truckLoadingPassword" (click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'password' })">
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.generatePassword }}</div>
 							</div>
@@ -332,7 +284,7 @@
 						</div>
 					</div>
 
-					<div class="menu justify-align-center gap" *ngIf="ShowOptions && Loading === false && isBIUser && (_update.swVersionState$ | async) === 'noNewVersion'" style="flex-wrap: wrap">
+					<div class="menu justify-align-center gap" *ngIf="ShowOptions && Loading === false && isBIUser && noNewVersion$" style="flex-wrap: wrap">
 						<div class="menu__item no-margin" *ngFor="let report of _ss.biUserAvailableReports; index as i" (click)="router.navigate(['dynamic-report', 'report' + report.ID])">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ report.Name }}</div>
@@ -430,7 +382,7 @@
 				</div>
 			</div>
 			<!-- TODO combine these menus into 1 under ng-containers -->
-			<ng-container *ngIf="Admin === 'Catalog' || (_likut.isLikutAppActive$ | async) || (_truckLoading.isTruckLoadingOrTruckDistributionAppsActive$ | async); else menuBlock">
+			<ng-container *ngIf="Admin === 'Catalog' || isLikutAppActive$ || isTruckModeActive$; else menuBlock">
 				<div class="main-menu__border"></div>
 				<div class="main-menu__row">
 					<div class="main-menu__col" (click)="UpdateDb()">
@@ -473,9 +425,9 @@
 							<div class="main-menu__col-icon image">
 								<img src="/assets/images/burger/icon-person.svg" alt="icon" />
 							</div>
-							<div class="main-menu__col-title">{{ (_b2b.isB2BAgent$ | async) ? 'הזמנה' : 'לקוחות' }}</div>
+							<div class="main-menu__col-title">{{ isB2BAgent$ ? 'הזמנה' : 'לקוחות' }}</div>
 						</div>
-						<ng-container *ngIf="(_b2b.isNotB2BAgent$ | async) && Admin !== 'simple'">
+						<ng-container *ngIf="!isB2BAgent$ && Admin !== 'simple'">
 							<div class="main-menu__border"></div>
 							<div class="main-menu__col" (click)="MoveToDohot()">
 								<div class="main-menu__col-icon image">
@@ -518,9 +470,7 @@
 
 					<div class="main-menu__border"></div>
 					<div class="main-menu__col">
-						<div class="main-menu__col-title" *ngIf="_ss.CustomerInformation">
-							{{ _ss.VersionNumber }}-{{ (_b2b.isB2BAgent$ | async) ? Admin + '-' : '' }}{{ _ss.CustomerInformation.CustName }}
-						</div>
+						<div class="main-menu__col-title" *ngIf="_ss.CustomerInformation">{{ _ss.VersionNumber }}-{{ isB2BAgent$ ? Admin + '-' : '' }}{{ _ss.CustomerInformation.CustName }}</div>
 					</div>
 
 					<div class="main-menu__border"></div>

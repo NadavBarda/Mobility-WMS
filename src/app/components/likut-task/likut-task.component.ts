@@ -150,6 +150,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;
 	LikutType: string = this._ss.CustomerInformation?.LikutType;
 
+
+
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	@ViewChild('collected') collectedInput: ElementRef<HTMLInputElement>;
 	@ViewChild('collectedPacks') collectedPacksInput: ElementRef<HTMLInputElement>;
@@ -281,10 +283,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			this.worksInBothSinglesAndPackQuantity = this._ss.CustomerInformation.LikutType === '0';
 			this.worksInSinglesQuantity = this._ss.CustomerInformation.LikutType === '1';
 			this.worksInPackQuantity = this._ss.CustomerInformation.LikutType === '2';
-			if (this.isNewTask){
+			if (this.isNewTask) {
 				this.worksInBothSinglesAndPackQuantity = true;
 				this.worksInSinglesQuantity = false;
 				this.worksInPackQuantity = false;
+				this.LikutType = '0';
 			}
 		}
 		if (this.isTruckDistribution || this.isTruckLoading) {

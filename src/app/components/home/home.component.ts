@@ -13,7 +13,7 @@ import { AdminTypes } from 'src/app/Interfaces/users';
 import { TruckLoadingService, TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
 import { TextService } from 'src/app/services/text.service';
 import { CookieService } from 'ngx-cookie';
-import { BehaviorSubject, fromEvent, interval, mergeMap, Observable, of, race, Subject, switchMap, takeUntil } from 'rxjs';
+import { BehaviorSubject, fromEvent, interval, mergeMap, Observable, of, race, Subject, Subscription, switchMap, takeUntil } from 'rxjs';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { TruckLoadingDeliveryLinesResponse, TruckLoadingNavigation } from 'src/app/Interfaces/truck-loading';
 import { ReceiptsService } from 'src/app/services/receipts.service';
@@ -132,7 +132,14 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	willNeedToUpdate = false;
 
+	noNewVersion$: Subscription;
+	isLikutAppActive$: Subscription;
+	isTruckModeActive$: Subscription;
+	isB2BAgent$: Subscription;
+	isB2BAgentNoPricesAndNoParameters$: Subscription;
+
 	async ngOnInit() {
+		this.initiateSubscribers();
 		this.setupClickTracker();
 		this._b2b.refreshAdmin();
 		if (localStorage.getItem('Admin') !== null) {
@@ -356,7 +363,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 					let method = this._ss.GetAllClients();
 
-					if (this._likut.isMekabel) {
+					if (this._likut.isMekabel && !this._ss.isLocalhost) {
 						method = this._ss.getLikutMekabelSuppliers();
 					}
 
@@ -1026,6 +1033,14 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 				alert('error occured');
 				console.log(err);
 			});
+	}
+
+	initiateSubscribers() {
+		this.noNewVersion$ = this.pipeADestroyer(this._update.noNewVersion$).subscribe();
+		this.isLikutAppActive$ = this.pipeADestroyer(this._likut.isLikutAppActive$).subscribe();
+		this.isTruckModeActive$ = this.pipeADestroyer(this._truckLoading.isTruckLoadingOrTruckDistributionAppsActive$).subscribe();
+		this.isB2BAgent$ = this.pipeADestroyer(this._b2b.isB2BAgent$).subscribe();
+		this.isB2BAgentNoPricesAndNoParameters$ = this.pipeADestroyer(this._b2b.isB2BAgentNoPricesAndNoParameters$).subscribe();
 	}
 
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {

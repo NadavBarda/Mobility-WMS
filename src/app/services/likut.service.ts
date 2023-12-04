@@ -25,11 +25,12 @@ import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { Time } from './util.service';
 
-export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
+export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
 
 export const userAdminToValue = {
 	isMelaketAgent: 'melaket',
 	isMelaketAgentAndCanGoOverQuantities: 'melaketm',
+	isMelaketAgentAndCanAddNewItems: 'melaketa',
 	isCheckerAgent: 'checker',
 	isCheckerAndCanEdit: 'checkerm',
 	isLikutManager: 'likutmanager',
@@ -178,6 +179,9 @@ export class LikutService {
 	}
 	get isMelaketAgentAndCanGoOverQuantities() {
 		return this.likutAdminState(userAdminToValue.isMelaketAgentAndCanGoOverQuantities);
+	}
+	get isMelaketAgentAndCanAddNewItems() {
+		return this.likutAdminState(userAdminToValue.isMelaketAgentAndCanAddNewItems);
 	}
 
 	get isCheckerAgent() {
