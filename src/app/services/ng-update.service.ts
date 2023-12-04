@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, map } from 'rxjs';
 
 export type ServiceWorkerVersionStates = 'noNewVersion' | 'updating' | 'updateSuccessful' | 'updateFailed';
 
@@ -9,6 +9,8 @@ export type ServiceWorkerVersionStates = 'noNewVersion' | 'updating' | 'updateSu
 })
 export class NgUpdateService {
 	swVersionState$ = new BehaviorSubject<ServiceWorkerVersionStates>('noNewVersion');
+	noNewVersion$ = this.swVersionState$.pipe(map(state => state === 'noNewVersion'));
+	checkingNewVersion$ = this.swVersionState$.pipe(map(state => state !== 'noNewVersion'));
 
 	constructor(private updates: SwUpdate) {
 		updates.versionUpdates.subscribe(evt => {

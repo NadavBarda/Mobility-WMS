@@ -13,7 +13,7 @@ import { AdminTypes } from 'src/app/Interfaces/users';
 import { TruckLoadingService, TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
 import { TextService } from 'src/app/services/text.service';
 import { CookieService } from 'ngx-cookie';
-import { BehaviorSubject, fromEvent, interval, mergeMap, Observable, of, race, Subject, switchMap, takeUntil } from 'rxjs';
+import { BehaviorSubject, fromEvent, interval, mergeMap, Observable, of, race, Subject, Subscription, switchMap, takeUntil } from 'rxjs';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { TruckLoadingDeliveryLinesResponse, TruckLoadingNavigation } from 'src/app/Interfaces/truck-loading';
 import { ReceiptsService } from 'src/app/services/receipts.service';
@@ -132,7 +132,14 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	willNeedToUpdate = false;
 
+	noNewVersion = false;
+	isLikutAppActive = false;
+	isTruckModeActive = false;
+	isB2BAgent = false;
+	isB2BAgentNoPricesAndNoParameters = false;
+
 	async ngOnInit() {
+		this.initiateSubscribers();
 		this.setupClickTracker();
 		this._b2b.refreshAdmin();
 		if (localStorage.getItem('Admin') !== null) {
@@ -356,12 +363,12 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 					let method = this._ss.GetAllClients();
 
-					if (this._likut.isMekabel) {
+					if (this._likut.isMekabel && !this._ss.isLocalhost) {
 						method = this._ss.getLikutMekabelSuppliers();
 					}
 
-					method.subscribe(
-						(res: any) => {
+					method.subscribe({
+						next: (res: any) => {
 							this.AllClients = res.recordset;
 
 							this.determineWhetherShouldShowSuppliersButton();
@@ -382,10 +389,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 								this.ShowOptions = true;
 							}, 1000);
 						},
-						err => {
+						error: err => {
 							this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('clients');
 						},
-					);
+					});
 				},
 				err => {
 					this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('departments');
@@ -1026,6 +1033,24 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 				alert('error occured');
 				console.log(err);
 			});
+	}
+
+	initiateSubscribers() {
+		this.pipeADestroyer(this._update.noNewVersion$).subscribe(value => {
+			this.noNewVersion = value;
+		});
+		this.pipeADestroyer(this._likut.isLikutAppActive$).subscribe(value => {
+			this.isLikutAppActive = value;
+		});
+		this.pipeADestroyer(this._truckLoading.isTruckLoadingOrTruckDistributionAppsActive$).subscribe(value => {
+			this.isTruckModeActive = value;
+		});
+		this.pipeADestroyer(this._b2b.isB2BAgent$).subscribe(value => {
+			this.isB2BAgent = value;
+		});
+		this.pipeADestroyer(this._b2b.isB2BAgentNoPricesAndNoParameters$).subscribe(value => {
+			this.isB2BAgentNoPricesAndNoParameters = value;
+		});
 	}
 
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {

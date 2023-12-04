@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { compress } from 'lz-string';
 import { BehaviorSubject } from 'rxjs';
 import SignaturePad from 'signature_pad';
+import { LikutProductDisplayNewRoute } from '../components/likut-task/likut-task.component';
 import {
 	LikutDisplayMain,
 	LikutFinishBodyNewRoutes,
@@ -15,21 +16,23 @@ import {
 	LikutSubSQL,
 	LikutTaskDisplayWithAssignment,
 	LikutUsers,
+	LStatuses,
 	MekabelWarehouse,
 	NewLikutMekabelWarehouseFormResult,
 } from '../Interfaces/likut';
-import { DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
+import { AllProducts, DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
 import { AdminTypes } from '../Interfaces/users';
 import { translateDateForSQLServer } from '../Utility/functions';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { Time } from './util.service';
 
-export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
+export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
 
 export const userAdminToValue = {
 	isMelaketAgent: 'melaket',
 	isMelaketAgentAndCanGoOverQuantities: 'melaketm',
+	isMelaketAgentAndCanAddNewItems: 'melaketa',
 	isCheckerAgent: 'checker',
 	isCheckerAndCanEdit: 'checkerm',
 	isLikutManager: 'likutmanager',
@@ -173,11 +176,22 @@ export class LikutService {
 		manageNoStatus: 'הזמנות לליקוט',
 	};
 
+	get canGoOverQuantities() {
+		return (
+			this.likutAdminState(userAdminToValue.isMelaketAgentAndCanGoOverQuantities) ||
+			this.likutAdminState(userAdminToValue.isMelaketAgentAndCanAddNewItems) ||
+			this.likutAdminState(userAdminToValue.isCheckerAndCanEdit)
+		);
+	}
+
 	get isMelaketAgent() {
 		return this.likutAdminState(userAdminToValue.isMelaketAgent);
 	}
 	get isMelaketAgentAndCanGoOverQuantities() {
 		return this.likutAdminState(userAdminToValue.isMelaketAgentAndCanGoOverQuantities);
+	}
+	get isMelaketAgentAndCanAddNewItems() {
+		return this.likutAdminState(userAdminToValue.isMelaketAgentAndCanAddNewItems);
 	}
 
 	get isCheckerAgent() {
@@ -282,7 +296,7 @@ export class LikutService {
 			TeudaNum: likut.TeudaNum,
 			TeudaType: likut.TeudaType,
 			ProductId: likut.ProductId,
-			LStatus: String(Number(taskStatus) + 1),
+			LStatus: likut.LStatus === LStatuses.isDuplicated ? LStatuses.isDuplicated : String(Number(taskStatus) + 1),
 			LikutPackQty: likut.LikutPackQty || 0,
 			LikutQty: likut.LikutQty || 0,
 			LikutPrice: likut.LikutPrice || 0,
@@ -298,10 +312,8 @@ export class LikutService {
 			CheckerName: this.isCheckerAgent ? name || this._ss.UserNameConnected : '',
 			LikutSignature: this.isMelaketAgent ? signaturePad.toDataURL() : task.LikutSignature || '',
 			CheckerSignature: this.isCheckerAgent ? signaturePad.toDataURL() : '',
-			LikutCheckDate: this.isCheckerAgent ? new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString() : '',
-			LikutDate: this.isMelaketAgent
-				? new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString()
-				: task.LikutDate || new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds).toISOString(),
+			LikutCheckDate: this.isCheckerAgent ? translateDateForSQLServer().toISOString() : '',
+			LikutDate: this.isMelaketAgent ? translateDateForSQLServer().toISOString() : task.LikutDate || translateDateForSQLServer().toISOString(),
 			MelaketRemark: this.isMelaketAgent ? remarks : task.MelaketRemark,
 			CheckerRemark: this.isCheckerAgent ? remarks : '',
 			LikutStatus: String(Number(taskStatus) + 1) as LikutStatus,
@@ -578,5 +590,38 @@ export class LikutService {
 		this.Admin = 'Mekabel';
 
 		this.router.navigate(['likut', 'tasks', 'mekabel'], { queryParams: { new: true } });
+	}
+
+	handleGenerateProductDisplayFromAllProducts(input: { product: AllProducts; isDuplicated: boolean }): LikutProductDisplayNewRoute {
+		const { TeudaNum, TeudaType } = Object.values(this.likutOpenedNewRoutesState.task.teudot)[0];
+		const { product, isDuplicated } = input;
+		return {
+			opened: true,
+			likut: {
+				TeudaNum,
+				TeudaType,
+				TeudaItemRemark: '',
+				PicName: product.ItemPicName,
+				ProductId: product.ProductId,
+				ProductName: product.Product_Name,
+				Stock: product.Stock,
+				TeudaBonusPackQuantity: 0,
+				TeudaBonusQuantity: 0,
+				TeudaLineNum: this.likutOpenedNewRoutesState.sub.length + 1,
+				TeudaPackQuantity: 0,
+				TeudaQuantity: 0,
+				TeudaUnitPerPack: product.ItemPack,
+				Amount: 0,
+				Arizot: 0,
+				ItemPack: product.ItemPack,
+				LikutExtra1: '',
+				LikutExtra2: '',
+				LikutPackQty: 0,
+				LikutQty: 0,
+				LStatus: isDuplicated ? LStatuses.isDuplicated : LStatuses.regular,
+				LikutPrice: 0,
+			} as LikutSubSQL,
+			product,
+		};
 	}
 }
