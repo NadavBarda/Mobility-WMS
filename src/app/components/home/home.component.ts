@@ -132,11 +132,11 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	willNeedToUpdate = false;
 
-	noNewVersion$: Subscription;
-	isLikutAppActive$: Subscription;
-	isTruckModeActive$: Subscription;
-	isB2BAgent$: Subscription;
-	isB2BAgentNoPricesAndNoParameters$: Subscription;
+	noNewVersion = false;
+	isLikutAppActive = false;
+	isTruckModeActive = false;
+	isB2BAgent = false;
+	isB2BAgentNoPricesAndNoParameters = false;
 
 	async ngOnInit() {
 		this.initiateSubscribers();
@@ -367,8 +367,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 						method = this._ss.getLikutMekabelSuppliers();
 					}
 
-					method.subscribe(
-						(res: any) => {
+					method.subscribe({
+						next: (res: any) => {
 							this.AllClients = res.recordset;
 
 							this.determineWhetherShouldShowSuppliersButton();
@@ -389,10 +389,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 								this.ShowOptions = true;
 							}, 1000);
 						},
-						err => {
+						error: err => {
 							this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('clients');
 						},
-					);
+					});
 				},
 				err => {
 					this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('departments');
@@ -1036,11 +1036,21 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	initiateSubscribers() {
-		this.noNewVersion$ = this.pipeADestroyer(this._update.noNewVersion$).subscribe();
-		this.isLikutAppActive$ = this.pipeADestroyer(this._likut.isLikutAppActive$).subscribe();
-		this.isTruckModeActive$ = this.pipeADestroyer(this._truckLoading.isTruckLoadingOrTruckDistributionAppsActive$).subscribe();
-		this.isB2BAgent$ = this.pipeADestroyer(this._b2b.isB2BAgent$).subscribe();
-		this.isB2BAgentNoPricesAndNoParameters$ = this.pipeADestroyer(this._b2b.isB2BAgentNoPricesAndNoParameters$).subscribe();
+		this.pipeADestroyer(this._update.noNewVersion$).subscribe(value => {
+			this.noNewVersion = value;
+		});
+		this.pipeADestroyer(this._likut.isLikutAppActive$).subscribe(value => {
+			this.isLikutAppActive = value;
+		});
+		this.pipeADestroyer(this._truckLoading.isTruckLoadingOrTruckDistributionAppsActive$).subscribe(value => {
+			this.isTruckModeActive = value;
+		});
+		this.pipeADestroyer(this._b2b.isB2BAgent$).subscribe(value => {
+			this.isB2BAgent = value;
+		});
+		this.pipeADestroyer(this._b2b.isB2BAgentNoPricesAndNoParameters$).subscribe(value => {
+			this.isB2BAgentNoPricesAndNoParameters = value;
+		});
 	}
 
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {

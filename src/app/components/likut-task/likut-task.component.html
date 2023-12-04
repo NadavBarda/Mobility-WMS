@@ -57,7 +57,11 @@
 			<div class="content">
 				<!-- <button mat-raised-button class="content-button" *ngIf="_likut.isCheckerAgent" (click)="isCheckerReturnPopupOpen$.next(true)">{{ _likut.text.returnLikutTask }}</button> -->
 				<!-- <button mat-raised-button class="content-button" *ngIf="_likut.isMelaketAgent || isTruckLoading || isTruckDistribution" (click)="handleMelaketGoBack()">{{ _text.store.goBack }}</button> -->
-				<div class="filter-sort__row filter-sort__row_double content-button valid-background secondary-color" style="right: unset; left: 6px" *ngIf="isNewTask">
+				<div
+					class="filter-sort__row filter-sort__row_double content-button valid-background secondary-color"
+					style="right: unset; left: 6px"
+					*ngIf="isNewTask || _likut.isMelaketAgentAndCanAddNewItems"
+				>
 					<div class="filter-sort__row-block" style="margin: 0" (click)="openAddNewProductForMekabelPopup()">
 						<span class="filter-sort__row-name">הוסף פריט</span>
 					</div>
