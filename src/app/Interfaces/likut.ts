@@ -16,6 +16,7 @@ type LikutFinishBodyNewRoutesSubTable = {
 	LikutQty: number;
 	LikutPackQty: number;
 	LikutPrice?: number;
+	TeudaLineNum: number;
 };
 
 type LikutFinishBodyNewRoutesMainTable = {

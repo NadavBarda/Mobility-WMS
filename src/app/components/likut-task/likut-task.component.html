@@ -180,7 +180,8 @@
 								<div
 									class="order-product__item"
 									[ngClass]="{
-										'order-product__item-opened': line.likut.opened,
+										'order-product__item-opened': line.opened,
+										'order-product__item-added': line.likut.LStatus === LStatuses.isDuplicated,
 										'order-product__item-matches-search': line.matchesSearch,
 										'order-product__item-doesnt-exist': !line.product,
 										'order-product__item-mismatched-quantities': line.mismatchedQuantitiesToShowChecker
@@ -214,7 +215,7 @@
 											<p style="text-wrap: balance; margin: 0">{{ line.likut.ProductName.slice(0, isMobile ? 70 : 100) }}</p>
 										</ng-template>
 									</div>
-									<div class="product-line product-line-left flex gap justify-between position-relative">
+									<div class="product-line product-line-left flex gap justify-evenly position-relative">
 										<span *ngIf="(worksInBothSinglesAndPackQuantity || showLikutExtra1InParenthesis) && !dontShowParenthesisAtAll" class="product-line-left-column-up-number-itempack"
 											>({{
 												showLikutExtra1InParenthesis
@@ -254,20 +255,15 @@
 													{{ _text.store.collected }}
 												</div>
 												<div class="product-line-left-column-up-number">
-													<ng-container *ngIf="line.likut.LStatus !== LStatuses.isDuplicated; else duplicatedProductCollectedQuantity">
-														<ng-container [ngSwitch]="LikutType">
-															<span *ngSwitchCase="'0'">{{ line.likut.LikutQty || 0 }}</span>
-															<span *ngSwitchCase="'1'">{{ line.likut.LikutQty || 0 }}</span>
-															<span *ngSwitchCase="'2'">{{ line.likut.LikutPackQty || 0 }}</span>
-														</ng-container>
+													<ng-container [ngSwitch]="LikutType">
+														<span *ngSwitchCase="'0'">{{ line.likut.LikutQty || 0 }}</span>
+														<span *ngSwitchCase="'1'">{{ line.likut.LikutQty || 0 }}</span>
+														<span *ngSwitchCase="'2'">{{ line.likut.LikutPackQty || 0 }}</span>
 													</ng-container>
-													<ng-template #duplicatedProductCollectedQuantity>
-														<span>יח': {{ line.likut.LikutQty || 0 }}</span>
-													</ng-template>
 												</div>
 												<div class="product-line-left-column-up-number">
-													<ng-container *ngIf="worksInBothSinglesAndPackQuantity || line.likut.LStatus === LStatuses.isDuplicated">
-														<span> {{ line.likut.LStatus === LStatuses.isDuplicated ? "אר': " + line.likut.LikutPackQty || 0 : line.likut.LikutPackQty || 0 }}</span>
+													<ng-container *ngIf="worksInBothSinglesAndPackQuantity">
+														<span> {{ line.likut.LikutPackQty || 0 }}</span>
 													</ng-container>
 												</div>
 											</div>
@@ -419,7 +415,7 @@
 
 							<div class="product-detail-popup-column">
 								<div class="filter-sort__row justify-align-center">
-									{{ _text.store.quantityCollected[currentlyEdittedTask.likut.LStatus === LStatuses.isDuplicated ? '0' : LikutType] }}
+									{{ _text.store.quantityCollected[LikutType] }}
 								</div>
 								<div class="flex gap justify-align-center align-center">
 									<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
@@ -443,7 +439,7 @@
 						<div
 							style="display: flex"
 							[ngStyle]="{ justifyContent: currentlyEdittedTask.likut.LStatus === LStatuses.isDuplicated ? 'space-evenly' : 'space-between' }"
-							*ngIf="worksInBothSinglesAndPackQuantity || currentlyEdittedTask.likut.LStatus === LStatuses.isDuplicated"
+							*ngIf="worksInBothSinglesAndPackQuantity"
 						>
 							<div class="product-detail-popup-column text-align-center" *ngIf="currentlyEdittedTask.likut.LStatus !== LStatuses.isDuplicated">
 								<div class="filter-sort__row justify-align-center">

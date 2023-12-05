@@ -300,6 +300,7 @@ export class LikutService {
 			LikutPackQty: likut.LikutPackQty || 0,
 			LikutQty: likut.LikutQty || 0,
 			LikutPrice: likut.LikutPrice || 0,
+			TeudaLineNum: likut.TeudaLineNum,
 		}));
 
 		const QuantitiesMatch = !teudotArray.some(teuda => teuda.TeudaQuantity !== teuda.LikutQty || teuda.TeudaPackQuantity !== teuda.LikutPackQty);

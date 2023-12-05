@@ -246,6 +246,10 @@ $top-gray: 76px;
 			opacity: 0.5;
 		}
 
+		&-added{
+			background:rgb(143 255 178 / 58%);
+		}
+
 		&-matches-search {
 			box-shadow: 2px 2px 16px rgba(97, 97, 97, 0.2), inset 1px 1px 16px var(--valid-color);
 		}

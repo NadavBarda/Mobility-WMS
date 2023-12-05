@@ -574,6 +574,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	handleQuantityButtonPress(action: 'increment' | 'decrement', quantity: 'single' | 'pack' = 'single') {
 		// if (!('likut' in this.currentlyEdittedTask)) return;
+		if (!this.worksInBothSinglesAndPackQuantity && !this.isNewTask) {
+			quantity = this.worksInSinglesQuantity ? 'single' : 'pack';
+		}
 		this.handleQuantityIncrementOrDecrement(action, quantity);
 
 		this.getOrSetDisplayTask('set', this.productDisplay$.value);
@@ -714,6 +717,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		];
 
 		inputs.forEach(({ input, control }) => {
+			if (!input.nativeElement) return;
 			if (e.target === input.nativeElement && this.form.controls[control].value === null) {
 				this.form.controls[control].setValue(0);
 			}
@@ -1240,6 +1244,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		if (options.quantity === 'single') {
 			if (this.isProductWithLikut(this.currentlyEdittedTask)) {
 				this.currentlyEdittedTask.likut.LikutQty = +this.form.controls.collected.value;
+				this._change.detectChanges();
 				return;
 			}
 			if (this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
@@ -1638,7 +1643,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	handleAddNewProductToTaskForMelaket(product: AllProducts) {
 		const productDisplay = this._likut.handleGenerateProductDisplayFromAllProducts({ product, isDuplicated: true });
 
-		this._likut.likutOpenedNewRoutesState.sub = [...this._likut.likutOpenedNewRoutesState.sub, { ...productDisplay.likut }];
+		this._likut.likutOpenedNewRoutesState.sub.push(productDisplay.likut);
 
 		this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value, productDisplay]);
 
@@ -1694,9 +1699,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleDeleteLikutMelaketProduct(product: LikutProductDisplayNewRoute) {
-		const index = this._likut.likutOpenedNewRoutesState.sub.findIndex(row => row.TeudaLineNum === product.likut.TeudaLineNum);
-		this._likut.likutMekabelOpenedState.main.rows.splice(index, 1);
-		this._likut.likutMekabelOpenedState.main.rows = [...this._likut.likutMekabelOpenedState.main.rows.map((row, i) => ({ ...row, TeudaLineNum: +i + 1 }))];
+		this._likut.likutOpenedNewRoutesState.sub = this._likut.likutOpenedNewRoutesState.sub
+			.filter(row => row.TeudaLineNum !== product.likut.TeudaLineNum)
+			.map((row, i) => ({ ...row, TeudaLineNum: +i + 1 }));
 		this.likutProductDisplayNewRoutes$.next(
 			this.likutProductDisplayNewRoutes$.value
 				.filter(prod => prod.likut.TeudaLineNum !== product.likut.TeudaLineNum)
