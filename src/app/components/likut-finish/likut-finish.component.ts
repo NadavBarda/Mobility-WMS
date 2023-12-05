@@ -135,8 +135,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	moreThanOnePage$ = this.PDFArray$.pipe(map(array => array.length > 1));
 	textToRender$ = combineLatest([this.currentPage$, this.PDFArray$]).pipe(
 		map(([currentPage, pdfArray]) => {
+			if (!pdfArray.length) return [];
 			const text: PDFTextOptions[] = [];
-			if (!pdfArray.length) return text;
 			const { sub, task } = this._truckDistribution.truckDistributionOpened;
 
 			const relevantPDF = pdfArray[currentPage - 1].split('/').at(-1);

@@ -134,7 +134,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V646';
+	VersionNumber = 'V646.1';
 
 	SaveTeudotDohot = null;
 
