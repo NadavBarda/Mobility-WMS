@@ -166,7 +166,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	windowWidth = innerWidth;
 
-	hasSpecials = ['1', '2'].includes(this._ss.CustomerInformation.HasSpecials);
+	hasSpecials = ['1', '2', '3'].includes(this._ss.CustomerInformation.HasSpecials);
 
 	// logic comes from CustomerInformation.UnBlockQty
 	// this.handleUnBlockQty()
@@ -519,7 +519,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.TotalArizot += this.AllProducts[x].TeudaPackQuantity;
 		}
 
-		if (this.hasWeightTypeUnitsBehaviors){
+		if (this.hasWeightTypeUnitsBehaviors) {
 			this.buildItempackRecord();
 		}
 
@@ -532,8 +532,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		if (this.hasSpecials) {
 			this.populateSpecials();
 		}
-
-
 
 		this.form.controls.ProductSearch.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
 			next: val => {

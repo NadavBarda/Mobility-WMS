@@ -148,7 +148,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	showLikutExtra1InParenthesis = this._likut.showLikutExtra1InParenthesis;
 	dontShowParenthesisAtAll = this._likut.dontShowParenthesisAtAll;
 	showLikutExtra2NearBarcode = this._likut.canSeeLikutExtra2NearBarcode;
-	canAddNewItemsAsMelaaket = this._likut.isMelaketAgentAndCanAddNewItems;
+	canAddNewItemsAsMelaket = this._likut.isMelaketAgentAndCanAddNewItems;
 
 	// StoreService Locals
 	CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;
@@ -228,7 +228,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			return p;
 		}, {});
 
-		if (this.isNewTask || this.canAddNewItemsAsMelaaket) {
+		if (this.isNewTask || this.canAddNewItemsAsMelaket) {
 			this.allProductsForAddNewProductPopup = products;
 		}
 
@@ -540,7 +540,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.showHideProductDetailPopup(true);
 
 		setTimeout(() => {
-			this.collectedInput.nativeElement.focus();
+			if (this.collectedInput){
+				this.collectedInput.nativeElement.focus();
+				return
+			}
+			if (this.collectedPacksInput){
+				this.collectedPacksInput.nativeElement.focus();
+			}
 		}, 0);
 	}
 
@@ -717,7 +723,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		];
 
 		inputs.forEach(({ input, control }) => {
-			if (!input.nativeElement) return;
+			if (!input?.nativeElement) return;
 			if (e.target === input.nativeElement && this.form.controls[control].value === null) {
 				this.form.controls[control].setValue(0);
 			}
@@ -929,19 +935,23 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 								this.productSearch.reset();
 								this.addProductFormControl.reset();
 								if (this.isAddNewProductForMekabelPopupOpen$.value && !this.detectedCode?.length) {
-									// if (barcode.rawValue === '7290103433697') {
-									// 	const display = this.handleGenerateLikutMekabelDisplayFromAllProducts(this.allProductsForAddNewProductPopup[0]);
-									// 	this.handleAddSelectedProductForMekabel(display);
-									// 	this.detectedCode = barcode.rawValue;
-									// 	return;
-									// }
 									const prod = this.allProductsForAddNewProductPopup.find(prod => prod.ItemBarcode === barcode.rawValue);
 									if (prod) {
 										this.addProductFormControl.reset();
-
-										const display = this.handleGenerateLikutMekabelDisplayFromAllProducts(prod);
-										this.handleAddSelectedProductForMekabel(display);
 										this.detectedCode = barcode.rawValue;
+
+										if (this.isNewTask) {
+											const display = this.handleAddNewProductToTaskForMekabel(prod);
+											this.handleAddSelectedProductForMekabel(display);
+											this.handleBarcodePopupClose();
+
+											return;
+										}
+
+										const display = this.handleAddNewProductToTaskForMelaket(prod);
+										this.handleAddSelectedProductForMelaket(display);
+										this.handleBarcodePopupClose();
+
 										return;
 									}
 									this.openSnackbarForNoBarcode(barcode.rawValue);
@@ -1115,7 +1125,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					this.form.controls.collected.reset(singles);
 				}
 
-				this.syncTaskQuantityWithForm({ quantity: 'single' });
+				this.syncTaskQuantityWithForm({ quantity: this.worksInBothSinglesAndPackQuantity || this.worksInSinglesQuantity ? 'single' : 'pack' });
 
 				const { itemID, collected, collectedPacks, docID } = this.getCollectedInCurrentlyEdittedProduct();
 				const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
@@ -1229,7 +1239,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			});
 		}
 
-		if (this.isNewTask || this.canAddNewItemsAsMelaaket) {
+		if (this.isNewTask || this.canAddNewItemsAsMelaket) {
 			this.addProductSearch$ = this.addProductFormControl.valueChanges.pipe(
 				startWith(''),
 				map(value => {
