@@ -266,13 +266,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	hasSpecials = false;
 	openSpecialsPopupOnEntry = true;
+	useSpecialsIcons = false;
 
 	// Only Reference Once
 	rankExactSearchResult = this._ss.CustomerInformation.SearchLogic === '1';
 	prioritizeFirstLetters = this._ss.CustomerInformation.SearchLogic === '2';
 	blockBeforeSendTeudaIfObligoWarning = this._ss.CustomerInformation.BlockClientTeudaSend === '1';
 	canPressLastQuantityAndFillQuantity = this._ss.CustomerInformation.LastQuantityClick === '1';
-
 
 	// Template Variables
 	alternativeInlineView = this._ss.CustomerInformation.ShowInlineProduct === '1' || this._ss.CustomerInformation.ShowInlineProduct === '2';
@@ -407,8 +407,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		console.log(this._ss.CustomerInformation);
 
-		this.hasSpecials = ['1', '2'].includes(this._ss.CustomerInformation.HasSpecials);
-		this.openSpecialsPopupOnEntry = this._ss.CustomerInformation.HasSpecials !== '2';
+		this.hasSpecials = ['1', '2', '3'].includes(this._ss.CustomerInformation.HasSpecials);
+		this.openSpecialsPopupOnEntry = this._ss.CustomerInformation.HasSpecials === '1';
+		this.useSpecialsIcons = this._ss.CustomerInformation.HasSpecials === '3';
 
 		const ignoreMinPrice = localStorage.getItem('IgnorMinPrice');
 
@@ -795,7 +796,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							if (this._ss.SpecPriceSs.length && this._ss.SpecPriceSs[0].ClientId !== this._ss.OneClientInfo.ClientId) {
 								alert('ארעה שגיאה ,הנך מועבר לדף לקוחות , אנא נסה שנית');
 								this.router.navigate(['clients']);
-								return
+								return;
 							}
 
 							// this.AllProductsSearch = res
@@ -2839,7 +2840,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const array = [];
 		if (onlyIfHasTextIn) {
 			for (let y = 0; y < this.AllProductsSearch.length; y++) {
-				if (this.AllProductsSearch[y].RE && this.AllProductsSearch[y].RE.includes('מבצע')) {
+				if ((this.AllProductsSearch[y].RE && this.AllProductsSearch[y].RE.includes('מבצע')) || this.AllProductsSearch[y].wizmivza === '1') {
 					this.AllProductsSearch[y].present.showContent = false;
 					array.push(this.AllProductsSearch[y]);
 				}
@@ -2848,7 +2849,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		for (let y = 0; y < this.AllProductsSearch.length; y++) {
-			if (this.AllProductsSearch[y].RE?.length) {
+			if (this.AllProductsSearch[y].RE?.length || this.AllProductsSearch[y].wizmivza === '1') {
 				this.AllProductsSearch[y].present.showContent = false;
 				array.push(this.AllProductsSearch[y]);
 			}
@@ -3169,7 +3170,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const dateRange = new Date(new Date().getTime() - 1000 * 60 * 60 * 24 * range);
 		this.AllProducts = this.AllProductsSearch.filter(
 			ap => new Date((ap.DocCreateDateDisplay && ap.DocCreateDateDisplay.split('-').reverse().join('-')) || 0).getTime() < dateRange.getTime() && ap.docquantity > 0,
-		).sort((a,b) => b.NumOfTimes - a.NumOfTimes)
+		).sort((a, b) => b.NumOfTimes - a.NumOfTimes);
 
 		// this.AllClients.sort((a,b) => new Date(b.Ldt || 0).getTime() - new Date(a.Ldt || 0).getTime())
 

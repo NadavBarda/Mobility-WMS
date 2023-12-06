@@ -2714,3 +2714,18 @@ input:disabled {
 	}
 }
 
+.mivza-icon{
+	position:absolute;
+	bottom:1em;
+	right:1em;
+	display:flex;
+	gap:1em;
+
+	&-to-left{
+		right:unset;
+		left:1em;
+	}
+	&-item{
+		width:50px;
+	}
+}

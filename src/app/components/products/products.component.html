@@ -2066,10 +2066,15 @@
 
 							<img
 								src="../../../assets/images/ribbon.svg"
-								*ngIf="product.inSpecial"
+								*ngIf="product.inSpecial && !useSpecialsIcons"
 								(click)="openSpecialsPopupFiltered(product.inSpecial)"
 								style="width: 230px; position: absolute; top: 0; left: 50%; transform: translateX(-50%)"
 							/>
+
+							<div class="mivza-icon mivza-icon-to-left">
+								<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
+								<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+							</div>
 
 							<div
 								class="order-product__item-corner"
@@ -2424,10 +2429,15 @@
 
 								<img
 									src="../../../assets/images/ribbon.svg"
-									*ngIf="product.inSpecial"
+									*ngIf="product.inSpecial && !useSpecialsIcons"
 									(click)="openSpecialsPopupFiltered(product.inSpecial)"
 									style="width: 200px; position: absolute; top: 0; left: 50%; transform: translateX(-50%)"
 								/>
+
+								<div class="mivza-icon mivza-icon-to-left">
+									<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
+									<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+								</div>
 
 								<div
 									class="order-product__item-corner"
@@ -2663,16 +2673,12 @@
 								</div>
 								<div class="order-product__item-block" *ngIf="ShowProduct !== '4'">
 									<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
-										<h3
-											class="order-product__item-info-count-title"
-											*ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton"
-										>
+										<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
 											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
 										</h3>
 										<ng-template #productPopupWeightToggleButton>
 											<h3 class="order-product__item-info-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
-												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-													{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}</span>
+												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px"> {{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}</span>
 											</h3>
 										</ng-template>
 
@@ -2698,7 +2704,11 @@
 										dir="ltr"
 										*ngIf="(!hideSingles || isCatalogAgent) && (!hasWeightTypeUnitsBehaviors || !product.hideSingles)"
 									>
-										<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton">
+										<h3
+											class="order-product__item-info-count-title"
+											*ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton"
+											[ngStyle]="{ textAlign: useSpecialsIcons && (product.mobmivza === '1' || product.wizmivza === '1') ? 'end' : null }"
+										>
 											{{ isCatalogAgent ? 'כמות' : hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
 										</h3>
 										<ng-template #productPopupWeightToggleButton>
@@ -2708,7 +2718,10 @@
 												</span>
 											</h3>
 										</ng-template>
-										<div class="order-product__item-info-count-box">
+										<div
+											class="order-product__item-info-count-box"
+											[ngStyle]="{ justifyContent: useSpecialsIcons && (product.mobmivza === '1' || product.wizmivza === '1') ? 'flex-end' : null }"
+										>
 											<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="YehidotPlus(product)"></button>
 											<div
 												class="order-product__item-info-count-input"
@@ -3002,11 +3015,8 @@
 											</div>
 											<ng-template #quantityBlock>
 												<ng-container *ngIf="!hidePacks && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
-													<h3
-														class="order-product__item-count-text"
-														*ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton"
-													>
-														{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText}}
+													<h3 class="order-product__item-count-text" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
+														{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
 													</h3>
 													<ng-template #productPopupWeightToggleButton>
 														<h3 class="order-product__item-count-text" (click)="toggleProductBetweenBoxesAndPacks(product)">
@@ -3214,10 +3224,15 @@
 
 								<img
 									src="../../../assets/images/ribbon.svg"
-									*ngIf="product.inSpecial"
+									*ngIf="product.inSpecial && !useSpecialsIcons"
 									(click)="openSpecialsPopupFiltered(product.inSpecial)"
 									style="width: 174px; position: absolute; top: 0; left: 50%; transform: translateX(-50%)"
 								/>
+
+								<div class="mivza-icon mivza-icon-to-left">
+									<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
+									<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+								</div>
 
 								<div
 									class="order-product__item-corner"
@@ -3324,11 +3339,8 @@
 										</div>
 										<ng-template #quantityBlock>
 											<ng-container *ngIf="!hidePacks && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
-												<h3
-													class="order-product__item-count-text"
-													*ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton"
-												>
-													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText}}
+												<h3 class="order-product__item-count-text" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
+													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
 												</h3>
 												<ng-template #productPopupWeightToggleButton>
 													<h3 class="order-product__item-count-text" (click)="toggleProductBetweenBoxesAndPacks(product)">
@@ -3372,7 +3384,6 @@
 														</span>
 													</h3>
 												</ng-template>
-
 
 												<div class="order-product__item-info-count-box" style="position: relative">
 													<button
@@ -3672,7 +3683,7 @@
 							<h2
 								class="order-product__item-title"
 								style="height: 50px; font-size: 17px"
-								[ngStyle]="{ margin: hasSpecials  ? '28px 0 0 0' : null }"
+								[ngStyle]="{ margin: hasSpecials ? '28px 0 0 0' : null }"
 								*ngIf="_ss.CustomerInformation.ShowInlineProduct !== '2'; else alternativeInlineBlock"
 								(click)="MoveToProductCard(product, 0)"
 							>
@@ -3820,11 +3831,8 @@
 							<div class="order-product__item-block" *ngIf="_ss.CustomerInformation.ShowInlineProduct !== '1' && _ss.CustomerInformation.ShowInlineProduct !== '2'">
 								<div class="order-product__item-info-count order-product__item-info-count_big">
 									<ng-container *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
-										<h3
-											class="order-product__item-info-count-title text-center"
-											*ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton"
-										>
-										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+										<h3 class="order-product__item-info-count-title text-center" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
+											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
 										</h3>
 										<ng-template #productPopupWeightToggleButton>
 											<h3 class="order-product__item-info-count-title text-center" (click)="toggleProductBetweenBoxesAndPacks(product)">
@@ -4117,12 +4125,7 @@
 							>
 								{{ product.RE }}
 							</div>
-							<h2
-								class="order-product__item-title"
-								style="height: 50px; font-size: 17px"
-								[ngStyle]="{ margin: hasSpecials ? '28px 0 0 0' : null }"
-								(click)="MoveToProductCard(product, 0)"
-							>
+							<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" [ngStyle]="{ margin: hasSpecials ? '28px 0 0 0' : null }" (click)="MoveToProductCard(product, 0)">
 								<!-- Product_Name -->
 								{{ product | addItemExtraToName : ProductName_AddItemExtra }}
 								<div
@@ -4201,11 +4204,8 @@
 							<div class="order-product__item-block justify-evenly">
 								<div class="order-product__item-info-count order-product__item-info-count_big">
 									<ng-container *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
-										<h3
-											class="order-product__item-info-count-title"
-											*ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton"
-										>
-										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+										<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton">
+											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
 										</h3>
 										<ng-template #productPopupWeightToggleButton>
 											<h3 class="order-product__item-info-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
@@ -4444,10 +4444,15 @@
 
 							<img
 								src="../../../assets/images/ribbon.svg"
-								*ngIf="product.inSpecial"
+								*ngIf="product.inSpecial && !useSpecialsIcons"
 								(click)="openSpecialsPopupFiltered(product.inSpecial)"
 								style="width: 174px; position: absolute; top: 0; left: 50%; transform: translateX(-50%)"
 							/>
+
+							<div class="mivza-icon">
+								<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
+								<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+							</div>
 
 							<div
 								class="order-product__item-corner"
@@ -4610,19 +4615,19 @@
 							>
 								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 									<h3
-											class="order-product__item-info-count-title"
-											style="font-size: 16px; font-weight: 550"
-											*ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton"
-										>
+										class="order-product__item-info-count-title"
+										style="font-size: 16px; font-weight: 550"
+										*ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton"
+									>
 										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+									</h3>
+									<ng-template #productPopupWeightToggleButton>
+										<h3 class="order-product__item-info-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
+											<span style="font-size: 16px; font-weight: 550; background: #e8e8e8; padding: 0 5px; border-radius: 5px">
+												{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}
+											</span>
 										</h3>
-										<ng-template #productPopupWeightToggleButton>
-											<h3 class="order-product__item-info-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
-												<span style="font-size: 16px; font-weight: 550; background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-													{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}
-												</span>
-											</h3>
-										</ng-template>
+									</ng-template>
 									<div class="order-product__item-info-count-box" style="position: relative; left: 30px">
 										<button
 											class="order-product__item-info-count-button order-product__item-info-count-button_add"

@@ -46,7 +46,7 @@ export class AdminManageCompanyComponent implements OnInit {
 		this._receipts.refreshReceiptsParameters();
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
-		this.hasSpecials = ['1', '2'].includes(this._ss.CustomerInformation.HasSpecials);
+		this.hasSpecials = ['1', '2', '3'].includes(this._ss.CustomerInformation.HasSpecials);
 
 		if (this.HasMultipleCompanys === '2' || this._ss.CustomerInformation.HasMultipleCompanies > 1) {
 			if (localStorage.getItem('ShowCompanys') !== null) {
