@@ -1,8 +1,30 @@
 import { Injectable } from '@angular/core';
-import { compress } from 'lz-string';
+import { compress, decompress } from 'lz-string';
 import { CustomerInformation } from '../Interfaces/SQL-morning-responses';
 import { LoginUser } from '../Interfaces/users';
 import { IndexedDBService } from './indexed-db.service';
+
+export const DB_KEYS = ['AllClients', 'SpecPriceSs', 'AllProductsPricess', '_ss.FilterMigvan', '_ss.Mehironim', 'AllProducts', 'GroupName', 'allSpecials'] as const;
+export const LS_KEYS = [
+	'lastupdate',
+	'Admin',
+	'CustomerInformation',
+	'UserName',
+	'AgentId',
+	'Updating',
+	'work',
+	'res',
+	'err',
+	'HasMultipleCompanys',
+	'refresh',
+	'SaveMainGroups',
+	'AllSavedMahlakot',
+	'ShowCompanys',
+] as const;
+
+type DB_KEYS = typeof DB_KEYS[number];
+type LS_KEYS = typeof LS_KEYS[number];
+type ALL_KEYS = DB_KEYS | LS_KEYS;
 
 @Injectable({
 	providedIn: 'root',
@@ -10,13 +32,38 @@ import { IndexedDBService } from './indexed-db.service';
 export class StorageService {
 	constructor(private _IDB: IndexedDBService) {}
 
+	private _storageKeys: Set<ALL_KEYS> = new Set(Object.keys(localStorage) as ALL_KEYS[]);
+	private lastKeysMapTimestamp: number = performance.now();
+
+	private get storageKeys() {
+		if (performance.now() - this.lastKeysMapTimestamp < 1000) return this._storageKeys;
+		this.storageKeys = new Set(Object.keys(localStorage) as ALL_KEYS[]);
+		return this._storageKeys;
+	}
+
+	private set storageKeys(value: Set<ALL_KEYS>) {
+		if (performance.now() - this.lastKeysMapTimestamp < 1000) return;
+		this._storageKeys = value;
+		this.lastKeysMapTimestamp = performance.now();
+	}
+
+	private doesKeyExistInStorage(key: ALL_KEYS) {
+		return this.storageKeys.has(key);
+	}
+
 	async clearAllSavedData() {
 		this.clearAllLocalstorage();
 		await this.clearAllTruckDistributionFromIndexDB();
 	}
 
+	clearLocalstorageByKey(key: LS_KEYS) {
+		localStorage.removeItem(key);
+		this.storageKeys.delete(key);
+	}
+
 	private clearAllLocalstorage() {
 		localStorage.clear();
+		this.storageKeys.clear();
 	}
 
 	private async clearAllTruckDistributionFromIndexDB() {
@@ -52,4 +99,76 @@ export class StorageService {
 			localStorage.setItem('AgentEmail', verifiedUser.Password);
 		}
 	}
+
+	/**
+	 * @default
+	 * ```ts
+	 * options = {
+	 * compressLZ: true
+	 * useLocalStorage: true
+	 * stringify: true
+	 * }
+	 * ```
+	 */
+	storeLocalDBUpdate(key: ALL_KEYS, data: any, options: storeLocalDBUpdateOptions = {}) {
+		const useLocalStorage = options?.useLocalStorage ?? true;
+		const compressLZ = options?.compressLZ ?? true;
+		const stringify = options?.stringify ?? true;
+		if (!useLocalStorage) {
+			throw new Error('not implemented yet');
+		}
+		this.handleStoreLocalStorageByKey({ key, data, compressLZ, stringify });
+	}
+
+	/**
+	 *
+	 * @default
+	 * ```ts
+	 * options = {
+	 * 	decompressLZ: true
+	 * 	onlyCheckIfExist: false
+	 * 	useLocalStorage: true
+	 * 	parseJSON: true
+	 * }
+	 * ```
+	 * @returns {string | null} if `onlyCheckIfExist = true` -> `boolean`; else -> `null | JSON.parse(decompress(data)) | string`
+	 */
+	getAndParseFromStorage(key: ALL_KEYS, options?: getAndParseFromStorageOptions) {
+		const decompressLZ = options?.decompressLZ ?? true;
+		const onlyCheckIfExist = options?.onlyCheckIfExist ?? false;
+		const useLocalStorage = options?.useLocalStorage ?? true;
+		const parseJSON = options?.parseJSON ?? true;
+
+		if (onlyCheckIfExist) return this.doesKeyExistInStorage(key);
+		if (!useLocalStorage) {
+			throw new Error('not implemented yet');
+		}
+		const data = localStorage.getItem(key);
+		if (!data) return data;
+		const decompressedData = decompressLZ ? decompress(data) : data;
+
+		if (!parseJSON) return decompressedData;
+		return JSON.parse(decompressedData);
+	}
+
+	private handleStoreLocalStorageByKey({ key, data, compressLZ, stringify }: { key: ALL_KEYS; data: any; compressLZ: boolean; stringify: boolean }) {
+		if (stringify) {
+			data = JSON.stringify(data);
+		}
+
+		if (compressLZ) {
+			data = compress(data);
+		}
+
+		localStorage.setItem(key, data);
+		this.storageKeys.add(key);
+	}
+
+	// doesKeyExistInStorage(key: ALL_KEYS) {
+	// 	return this.getAndParseFromStorage(key, { onlyCheckIfExist: true });
+	// }
 }
+
+type storeLocalDBUpdateOptions = { compressLZ?: boolean; useLocalStorage?: boolean; stringify?: boolean };
+
+type getAndParseFromStorageOptions = { decompressLZ?: boolean; onlyCheckIfExist?: boolean; useLocalStorage?: boolean; parseJSON?: boolean };

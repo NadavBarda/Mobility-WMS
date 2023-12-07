@@ -28,6 +28,7 @@ import { CookieDict, CookieService } from 'ngx-cookie';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { arithmeticWithFloatingNumber, normalizeNumber } from 'src/app/Utility/functions';
 import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
+import { StorageService } from 'src/app/services/storage.service';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -58,6 +59,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private _alert: AlertService,
 		public _text: TextService,
 		private _cookies: CookieService,
+		private _storage: StorageService,
 	) {}
 
 	form = this._fb.group({
@@ -2840,7 +2842,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const array = [];
 		if (onlyIfHasTextIn) {
 			for (let y = 0; y < this.AllProductsSearch.length; y++) {
-				if ((this.AllProductsSearch[y].RE && this.AllProductsSearch[y].RE.includes('מבצע')) || this.AllProductsSearch[y].wizmivza === '1') {
+				if ((this.AllProductsSearch[y].RE && this.AllProductsSearch[y].RE.includes('מבצע')) || this.AllProductsSearch[y].wizmivza === '1' || this.AllProductsSearch[y].mobmivza === '1') {
 					this.AllProductsSearch[y].present.showContent = false;
 					array.push(this.AllProductsSearch[y]);
 				}
@@ -2849,7 +2851,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		for (let y = 0; y < this.AllProductsSearch.length; y++) {
-			if (this.AllProductsSearch[y].RE?.length || this.AllProductsSearch[y].wizmivza === '1') {
+			if (this.AllProductsSearch[y].RE?.length || this.AllProductsSearch[y].wizmivza === '1' || this.AllProductsSearch[y].mobmivza === '1') {
 				this.AllProductsSearch[y].present.showContent = false;
 				array.push(this.AllProductsSearch[y]);
 			}
@@ -6614,32 +6616,44 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.updatingSpecials = true;
 
 		await new Promise<void>(resolve => {
-			this._ss
-				.getAllSpecials()
-				.pipe(catchError(() => throwError(() => resolve())))
-				.subscribe({
-					next: res => {
-						if (res === 'ConnectionError' || res === 'RequestError') {
-							if (this._ss.allSpecials.length) {
-								this.allSpecials = this._ss.allSpecials;
+			this._ss.getAllSpecials().subscribe({
+				next: res => {
+					if (res === 'ConnectionError' || res === 'RequestError') {
+						if (this._ss.allSpecials.length) {
+							this.allSpecials = this._ss.allSpecials;
 
-								return resolve();
-							}
-
-							const ls = localStorage.getItem('allSpecials');
-							if (ls) {
-								this._ss.allSpecials = this.allSpecials = JSON.parse(decompress(ls));
-							}
 							return resolve();
 						}
 
-						this._ss.allSpecials = this.allSpecials = res.recordset;
+						const ls = localStorage.getItem('allSpecials');
+						if (ls) {
+							this._ss.allSpecials = this.allSpecials = JSON.parse(decompress(ls));
+						}
+						return resolve();
+					}
 
-						localStorage.setItem('allSpecials', JSON.stringify(this._ss.allSpecials));
+					this._ss.allSpecials = this.allSpecials = res.recordset;
 
-						resolve();
-					},
-				});
+					localStorage.setItem('allSpecials', compress(JSON.stringify(this._ss.allSpecials)));
+
+					resolve();
+				},
+				error: () => {
+					if (this._ss.allSpecials.length) {
+						this.allSpecials = this._ss.allSpecials;
+						return resolve();
+					}
+
+					const hasAllSpecials = this._storage.getAndParseFromStorage('allSpecials', { onlyCheckIfExist: true });
+					if (!hasAllSpecials) {
+						this.allSpecials = [];
+						return resolve();
+					}
+
+					this.allSpecials = this._ss.allSpecials = this._storage.getAndParseFromStorage('allSpecials');
+					resolve();
+				},
+			});
 		});
 
 		if (this.allSpecials.length) {
@@ -6658,19 +6672,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		this.updatingSpecials = false;
-
-		console.log({ specials: this.allSpecials, display: this.allSpecials$.value });
-
-		return;
 	}
 
 	markProductsAsPartOfSpecial() {
 		const hash = this.allSpecials.reduce((prev, curr) => {
-			if (!prev[curr.ProductID]) {
-				prev[curr.ProductID] = [curr.SpecialID];
-			} else {
-				prev[curr.ProductID].push(curr.SpecialID);
-			}
+			prev[curr.ProductID] ||= [];
+			prev[curr.ProductID].push(curr.SpecialID);
 
 			return prev;
 		}, {});
