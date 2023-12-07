@@ -21,6 +21,9 @@ import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { AppStyleService } from 'src/app/services/app-style.service';
+import { Special, SpecialInCartObj } from 'src/app/Interfaces/special';
+import { OrderState, Product } from 'src/app/Interfaces/all-products';
+import ChangedDate from 'src/app/Helpers/changedDate';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -105,6 +108,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	AllOpenTeudaArray = [];
 
 	AAABBB = [];
+
+	allSpecials = this._ss.allSpecials;
+	allSpecials$ = new BehaviorSubject<Special[]>(this.allSpecials);
+	specialsInCart: SpecialInCartObj = {};
+
+	hasSpecials = ['1', '2', '3'].includes(this._ss.CustomerInformation?.HasSpecials);
+
+	productsHash: { [key: string]: Product } = {};
 
 	DateUpdate = new Date();
 
@@ -193,7 +204,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
-		if (localStorage.getItem('AllClients') === null) {
+		if (!this._storage.getAndParseFromStorage('AllClients', { onlyCheckIfExist: true })) {
 			alert('אנא עדכן נתונים');
 			this.router.navigate(['home']);
 			return;
@@ -204,30 +215,24 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
-			}
+		if (!this._ss.CustomerInformation && this._storage.getAndParseFromStorage('CustomerInformation', { onlyCheckIfExist: true })) {
+			this._ss.CustomerInformation = this._storage.getAndParseFromStorage('CustomerInformation');
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		this._receipts.refreshReceiptsParameters();
 
 		this.online = window.navigator.onLine;
-		// if (this._ss.CustomerInformation?.CustNum == '19998'){
-		// this._storage.clearAllSavedData()
-		//   alert('חברה חסומה')
-		//   this.router.navigate(['login'])
-		//   location.reload()
-		// }
 
 		if (localStorage.getItem('work') !== null) {
 			this.WorkOnLineShow = false;
 			this.WorkOfflineShow = true;
 		}
 
-		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) this.router.navigate(['login']);
+		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) {
+			this.router.navigate(['login']);
+			return;
+		}
 
 		if (localStorage.getItem('Updating') === null) {
 			const ls = localStorage.getItem('SpecPriceSs');
@@ -336,7 +341,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.SupplyDateTeuda = new Date(this.Date.getTime() + 1000 * 60 * 60 * 24 * (AddToSupplyDate - toSubtract)).toISOString().slice(0, 10);
 		}
 
-		if (localStorage.getItem('lastupdate') === null) this.router.navigate(['home']);
+		if (localStorage.getItem('lastupdate') === null) {
+			this.router.navigate(['home']);
+			return;
+		}
 
 		console.log('after ls check', performance.now());
 
@@ -344,7 +352,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.datedate = this.Date.toString().slice(0, 10);
 		this.datetime = this.Date.toString().slice(11, 20);
 
-		if (this.Datetwo?.toString().slice(0, 10) !== this.Date.toISOString().toString().slice(0, 10)) this.router.navigate(['home']);
+		if (this.Datetwo?.toString().slice(0, 10) !== this.Date.toISOString().toString().slice(0, 10)) {
+			this.router.navigate(['home']);
+			return;
+		}
 
 		if (localStorage.getItem('Updating') === null && this.online && localStorage.getItem('refresh') !== null) {
 			this.Datee = localStorage.getItem('refresh');
@@ -430,7 +441,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this.AllClientsSearch === undefined || this.AllClientsSearch === 'undefined' || this.AllClientsSearch === null) this.router.navigate(['home']);
+		if (this.AllClientsSearch === undefined || this.AllClientsSearch === 'undefined' || this.AllClientsSearch === null) {
+			this.router.navigate(['home']);
+			return;
+		}
 
 		if (this._ss.AllClientsHold !== null && !this.isSuppliersPage$.value) {
 			for (let x = 0; x < this._ss.AllClientsHold.length; x++) {
@@ -2143,7 +2157,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	ResForConfirmedOrder;
 
 	SendingTeuda() {
-		const isEmptyProduct = this.AllOrder.find(order => !order.TeudaPackQuantity && !order.TeudaQuantity && !order.TeudaBonusQuantity);
+		const isEmptyProduct = this.AllOrder.find(order => !order.TeudaPackQuantity && !order.TeudaQuantity && !order.TeudaBonusQuantity && order.SpecialID == null);
 
 		if (isEmptyProduct) {
 			alert(`שליחת תעודה ${isEmptyProduct.TeudaNum} בוטלה,\nפריט ${isEmptyProduct.Product_Name} ללא כמות.`);
@@ -2253,6 +2267,95 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			// todo1
 			if (localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
 				this.SupplyDateTeuda = localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+			}
+
+			// handle specials
+
+			if (this.hasSpecials) {
+				this.tryToBuildSpecials();
+				this.populateSpecials();
+			}
+
+			if (Object.getOwnPropertyNames(this.specialsInCart).length) {
+				const orderWithoutSpecials = this.AllOrder.filter(ord => typeof ord.SpecialID !== 'number');
+
+				this.handlePopulateProductHash();
+
+				const specialTranslatedToProduct = Object.values(this.specialsInCart).reduce((prev, { special, quantity }) => {
+					const specialInAllOrder = this.AllOrder.filter(ord => typeof ord.SpecialID === 'number').reduce((prev, curr) => {
+						prev[curr.SpecialID] = curr;
+						return prev;
+					}, {});
+
+					for (const spc of special) {
+						const { TeudaQuantity, TeudaPackQuantity, TeudaBonusQuantity, TeudaItemNetPrice, ProductID, SpecialID, ID } = spc;
+
+						const product = this.productsHash[ProductID];
+
+						const specialInOrder = specialInAllOrder[SpecialID] || {};
+
+						const { Product_Name, Price } = product;
+						const CPP = product.CPP || 0;
+						const ItemBarcode = product.ItemBarcode || '';
+						const ItemPack = product.ItemPack || 0;
+						const ItemPicName = product.ItemPicName || '';
+						const Stock = product.Stock || 0;
+						const BD = product.BD || 0;
+						const BP = product.BP || 0;
+						const BM = product.BM || 0;
+						const MinPrice = product.MinPrice || 0;
+						const qt = product.qt || 0;
+						const BS = product.BS || 0;
+						const PKD = product.PKD || 0;
+						const ChangePrice = product.ChangePrice || 0;
+						const ChangeDiscount = product.ChangeDiscount || 0;
+						const IfChangePriceOrDisc = OrderState.noChangeToProduct;
+						const Duplicate = specialInOrder.Duplicate || 'false';
+						const DuplicateOrder = specialInOrder.DuplicateOrder || '';
+						const PriceInInput = 0;
+						const Ptve = specialInOrder.Ptve || '';
+						const StatusInsertItem = specialInOrder.StatusInsertItem || '';
+						const CPPTotalRow = 0;
+
+						prev.push({
+							StatusInsertItem,
+							Ptve,
+							BD,
+							BM,
+							BP,
+							BS,
+							ChangeDiscount,
+							ChangePrice,
+							CPPTotalRow,
+							CPP,
+							Duplicate,
+							DuplicateOrder,
+							IfChangePriceOrDisc,
+							ItemBarcode,
+							ItemPack,
+							ItemPicName,
+							MinPrice,
+							PriceInInput,
+							PKD,
+							ProductID,
+							Product_Name,
+							SpecialID,
+							ProductId: ProductID,
+							Stock,
+							TeudaQuantity: TeudaQuantity * quantity,
+							TeudaPackQuantity: TeudaPackQuantity * quantity,
+							TeudaBonusQuantity: TeudaBonusQuantity * quantity,
+							IDInSpecialsTable: ID,
+							ProductName: Product_Name,
+							PermPrice: Price,
+							Price: TeudaItemNetPrice,
+						});
+					}
+
+					return prev;
+				}, []);
+
+				this.AllOrder = [...orderWithoutSpecials, ...specialTranslatedToProduct];
 			}
 
 			//--------------------------------------------------->
@@ -2648,7 +2751,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.AllOrder = localStorage.getItem('AllOrder' + ClientId + TypeNum + company);
 		this.AllOrder = JSON.parse(this.AllOrder);
 
-		const isEmptyProduct = this.AllOrder.find(order => !order.TeudaPackQuantity && !order.TeudaQuantity && !order.TeudaBonusQuantity);
+		const isEmptyProduct = this.AllOrder.find(order => !order.TeudaPackQuantity && !order.TeudaQuantity && !order.TeudaBonusQuantity && order.SpecialID == null);
 
 		if (isEmptyProduct) {
 			alert(`שליחת תעודה ${isEmptyProduct.TeudaNum} בוטלה,\nפריט ${isEmptyProduct.Product_Name} ללא כמות.`);
@@ -2751,6 +2854,93 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			// todo1
 			if (localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
 				this.SupplyDateTeuda = localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+			}
+
+			if (this.hasSpecials) {
+				this.tryToBuildSpecials()
+				this.populateSpecials();
+			}
+
+			if (Object.getOwnPropertyNames(this.specialsInCart).length) {
+				const orderWithoutSpecials = this.AllOrder.filter(ord => typeof ord.SpecialID !== 'number');
+
+				this.handlePopulateProductHash();
+
+				const specialTranslatedToProduct = Object.values(this.specialsInCart).reduce((prev, { special, quantity }) => {
+					const specialInAllOrder = this.AllOrder.filter(ord => typeof ord.SpecialID === 'number').reduce((prev, curr) => {
+						prev[curr.SpecialID] = curr;
+						return prev;
+					}, {});
+
+					for (const spc of special) {
+						const { TeudaQuantity, TeudaPackQuantity, TeudaBonusQuantity, TeudaItemNetPrice, ProductID, SpecialID, ID } = spc;
+
+						const product = this.productsHash[ProductID];
+
+						const specialInOrder = specialInAllOrder[SpecialID] || {};
+
+						const { Product_Name, Price } = product;
+						const CPP = product.CPP || 0;
+						const ItemBarcode = product.ItemBarcode || '';
+						const ItemPack = product.ItemPack || 0;
+						const ItemPicName = product.ItemPicName || '';
+						const Stock = product.Stock || 0;
+						const BD = product.BD || 0;
+						const BP = product.BP || 0;
+						const BM = product.BM || 0;
+						const MinPrice = product.MinPrice || 0;
+						const qt = product.qt || 0;
+						const BS = product.BS || 0;
+						const PKD = product.PKD || 0;
+						const ChangePrice = product.ChangePrice || 0;
+						const ChangeDiscount = product.ChangeDiscount || 0;
+						const IfChangePriceOrDisc = OrderState.noChangeToProduct;
+						const Duplicate = specialInOrder.Duplicate || 'false';
+						const DuplicateOrder = specialInOrder.DuplicateOrder || '';
+						const PriceInInput = 0;
+						const Ptve = specialInOrder.Ptve || '';
+						const StatusInsertItem = specialInOrder.StatusInsertItem || '';
+						const CPPTotalRow = 0;
+
+						prev.push({
+							StatusInsertItem,
+							Ptve,
+							BD,
+							BM,
+							BP,
+							BS,
+							ChangeDiscount,
+							ChangePrice,
+							CPPTotalRow,
+							CPP,
+							Duplicate,
+							DuplicateOrder,
+							IfChangePriceOrDisc,
+							ItemBarcode,
+							ItemPack,
+							ItemPicName,
+							MinPrice,
+							PriceInInput,
+							PKD,
+							ProductID,
+							Product_Name,
+							SpecialID,
+							ProductId: ProductID,
+							Stock,
+							TeudaQuantity: TeudaQuantity * quantity,
+							TeudaPackQuantity: TeudaPackQuantity * quantity,
+							TeudaBonusQuantity: TeudaBonusQuantity * quantity,
+							IDInSpecialsTable: ID,
+							ProductName: Product_Name,
+							PermPrice: Price,
+							Price: TeudaItemNetPrice,
+						});
+					}
+
+					return prev;
+				}, []);
+
+				this.AllOrder = [...orderWithoutSpecials, ...specialTranslatedToProduct];
 			}
 
 			//--------------------------------------------------->
@@ -3822,6 +4012,64 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				}
 				window.location.reload();
 			}, 300);
+		}
+	}
+
+	handlePopulateProductHash() {
+		if (!Object.getOwnPropertyNames(this.productsHash).length) {
+			const products = localStorage.getItem('AllProducts');
+
+			if (!products) {
+				localStorage.removeItem('lastupdate');
+				alert('ישנה תקלה, אנא עדכנו נתונים ונסו שנית');
+				this.router.navigate(['home']);
+			}
+
+			this.productsHash = JSON.parse(decompress(products)).reduce((prev, curr) => {
+				prev[curr.ProductId] = curr;
+				return prev;
+			}, {});
+		}
+	}
+
+	populateSpecials() {
+		for (const ord of this.AllOrder) {
+			if (typeof ord.SpecialID !== 'number') {
+				continue;
+			}
+
+			this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
+			const special = this.specialsInCart[ord.SpecialID];
+			ord.SpecialName = special.special[0].Name;
+		}
+	}
+
+	tryToBuildSpecials() {
+		if (this._ss.allSpecials.length) {
+			this.allSpecials = this._ss.allSpecials;
+			return;
+		}
+
+		const hasAllSpecials = this._storage.getAndParseFromStorage('allSpecials', { onlyCheckIfExist: true });
+		if (!hasAllSpecials) {
+			this.allSpecials = [];
+			return;
+		}
+
+		this.allSpecials = this._ss.allSpecials = this._storage.getAndParseFromStorage('allSpecials');
+
+		if (this._ss.allSpecials.length) {
+			const today = new ChangedDate().getChangedTime().getTime();
+
+			this._ss.allSpecials = this.allSpecials = this.allSpecials.filter(
+				sp => sp.SpecialStatus !== 1 && ((new Date(sp.StartDate).getTime() <= today && new Date(sp.EndDate).getTime() >= today) || sp.SpecialStatus === 2),
+			);
+
+			for (const ord of this.AllOrder) {
+				if (typeof ord.SpecialID === 'number') {
+					this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
+				}
+			}
 		}
 	}
 

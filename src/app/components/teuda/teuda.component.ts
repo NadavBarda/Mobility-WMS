@@ -610,13 +610,14 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	populateSpecials() {
 		for (const ord of this.AllOrder) {
-			if (typeof ord.SpecialID === 'number') {
-				this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
-				const special = this.specialsInCart[ord.SpecialID];
-				ord.SpecialName = special.special[0].Name;
+			if (typeof ord.SpecialID !== 'number') {
+				continue;
 			}
+
+			this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
+			const special = this.specialsInCart[ord.SpecialID];
+			ord.SpecialName = special.special[0].Name;
 		}
-		console.log(this.specialsInCart);
 	}
 
 	changeSpecialQuantity(specialID: number, action: 'increment' | 'decrement', quantity: number) {
@@ -1226,23 +1227,69 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						this.handlePopulateProductHash();
 
 						const specialTranslatedToProduct = Object.values(this.specialsInCart).reduce((prev, { special, quantity }) => {
+							const specialInAllOrder = this.AllOrder.filter(ord => typeof ord.SpecialID === 'number').reduce((prev, curr) => {
+								prev[curr.SpecialID] = curr;
+								return prev;
+							}, {});
+
 							for (const spc of special) {
 								const { TeudaQuantity, TeudaPackQuantity, TeudaBonusQuantity, TeudaItemNetPrice, ProductID, SpecialID, ID } = spc;
 
 								const product = this.productsHash[ProductID];
 
-								const { Product_Name, Price, CPP, ItemBarcode, ItemPack, ItemPicName } = product;
+								const specialInOrder = specialInAllOrder[SpecialID] || {};
+
+								const { Product_Name, Price } = product;
+								const CPP = product.CPP || 0;
+								const ItemBarcode = product.ItemBarcode || '';
+								const ItemPack = product.ItemPack || 0;
+								const ItemPicName = product.ItemPicName || '';
+								const Stock = product.Stock || 0;
+								const BD = product.BD || 0;
+								const BP = product.BP || 0;
+								const BM = product.BM || 0;
+								const MinPrice = product.MinPrice || 0;
+								const qt = product.qt || 0;
+								const BS = product.BS || 0;
+								const PKD = product.PKD || 0;
+								const ChangePrice = product.ChangePrice || 0;
+								const ChangeDiscount = product.ChangeDiscount || 0;
+								const IfChangePriceOrDisc = OrderState.noChangeToProduct;
+								const Duplicate = specialInOrder.Duplicate || 'false';
+								const DuplicateOrder = specialInOrder.DuplicateOrder || '';
+								const PriceInInput = 0;
+								const Ptve = specialInOrder.Ptve || '';
+								const StatusInsertItem = specialInOrder.StatusInsertItem || '';
+								const CPPTotalRow = 0;
 
 								prev.push({
-									Product_Name,
-									TeudaQuantity: TeudaQuantity * quantity,
-									SpecialID,
-									ItemPicName,
+									StatusInsertItem,
+									Ptve,
+									BD,
+									BM,
+									BP,
+									BS,
+									ChangeDiscount,
+									ChangePrice,
+									CPPTotalRow,
+									CPP,
+									Duplicate,
+									DuplicateOrder,
+									IfChangePriceOrDisc,
 									ItemBarcode,
 									ItemPack,
+									ItemPicName,
+									MinPrice,
+									PriceInInput,
+									PKD,
+									ProductID,
+									Product_Name,
+									SpecialID,
+									ProductId: ProductID,
+									Stock,
+									TeudaQuantity: TeudaQuantity * quantity,
 									TeudaPackQuantity: TeudaPackQuantity * quantity,
 									TeudaBonusQuantity: TeudaBonusQuantity * quantity,
-									CPP,
 									IDInSpecialsTable: ID,
 									ProductName: Product_Name,
 									PermPrice: Price,

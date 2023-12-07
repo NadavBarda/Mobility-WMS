@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { AdminTypes, LoginUser } from '../Interfaces/users';
+import { LS_KEYS, StorageService } from './storage.service';
 import { StoreService } from './store.service';
 
 @Injectable({
@@ -11,7 +12,7 @@ export class UserService {
 	isTestUser$ = new BehaviorSubject(false);
 	isAdmin$ = new BehaviorSubject(false);
 
-	constructor(private _ss: StoreService) {
+	constructor(private _ss: StoreService, private _storage: StorageService) {
 		this.handleInit();
 	}
 
@@ -52,5 +53,9 @@ export class UserService {
 		if (admin) {
 			this.isAdmin$.next(admin === 'true');
 		}
+	}
+
+	isLoggedIn() {
+		return (['UserName', 'AgentId'] as typeof LS_KEYS[number][]).every(key => this._storage.getAndParseFromStorage(key, { onlyCheckIfExist: true }));
 	}
 }
