@@ -2840,7 +2840,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const array = [];
 		if (onlyIfHasTextIn) {
 			for (let y = 0; y < this.AllProductsSearch.length; y++) {
-				if ((this.AllProductsSearch[y].RE && this.AllProductsSearch[y].RE.includes('מבצע')) || this.AllProductsSearch[y].wizmivza === '1') {
+				if ((this.AllProductsSearch[y].RE && this.AllProductsSearch[y].RE.includes('מבצע')) || this.AllProductsSearch[y].wizmivza === '1' || this.AllProductsSearch[y].mobmivza === '1') {
 					this.AllProductsSearch[y].present.showContent = false;
 					array.push(this.AllProductsSearch[y]);
 				}
@@ -2849,7 +2849,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		for (let y = 0; y < this.AllProductsSearch.length; y++) {
-			if (this.AllProductsSearch[y].RE?.length || this.AllProductsSearch[y].wizmivza === '1') {
+			if (this.AllProductsSearch[y].RE?.length || this.AllProductsSearch[y].wizmivza === '1' || this.AllProductsSearch[y].mobmivza === '1') {
 				this.AllProductsSearch[y].present.showContent = false;
 				array.push(this.AllProductsSearch[y]);
 			}
