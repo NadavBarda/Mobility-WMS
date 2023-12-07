@@ -2720,6 +2720,7 @@ input:disabled {
 	right:1em;
 	display:flex;
 	gap:1em;
+	z-index:1;
 
 	&-to-left{
 		right:unset;
