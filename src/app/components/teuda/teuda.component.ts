@@ -1233,7 +1233,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							}, {});
 
 							for (const spc of special) {
-								const { TeudaQuantity, TeudaPackQuantity, TeudaBonusQuantity, TeudaItemNetPrice, ProductID, SpecialID, ID } = spc;
+								const { TeudaQuantity, TeudaPackQuantity, TeudaBonusQuantity, TeudaItemNetPrice, ProductID, SpecialID } = spc;
 
 								const product = this.productsHash[ProductID];
 
@@ -1262,38 +1262,46 @@ export class TeudaComponent implements OnInit, OnDestroy {
 								const StatusInsertItem = specialInOrder.StatusInsertItem || '';
 								const CPPTotalRow = 0;
 
+								const YehidotPrice = TeudaQuantity * TeudaItemNetPrice;
+								const ArizotPrice = TeudaPackQuantity * ItemPack * TeudaItemNetPrice;
+								const TeudaTotalRow = YehidotPrice + ArizotPrice;
+
 								prev.push({
-									StatusInsertItem,
-									Ptve,
-									BD,
-									BM,
-									BP,
-									BS,
-									ChangeDiscount,
-									ChangePrice,
-									CPPTotalRow,
-									CPP,
-									Duplicate,
-									DuplicateOrder,
-									IfChangePriceOrDisc,
-									ItemBarcode,
-									ItemPack,
-									ItemPicName,
-									MinPrice,
-									PriceInInput,
-									PKD,
-									ProductID,
-									Product_Name,
-									SpecialID,
-									ProductId: ProductID,
 									Stock,
+									ProductId: ProductID,
+									Product_Name,
+									Price: TeudaItemNetPrice,
+									ItemPack,
+									ItemBarcode,
+									ItemPicName,
+									BD,
+									BP,
+									BM,
+									MinPrice,
+									qt,
+									BS,
+									PKD,
+									CPP,
+									ChangePrice,
+									ChangeDiscount,
+									YehidotPrice: YehidotPrice * quantity,
+									ArizotPrice: ArizotPrice * quantity,
 									TeudaQuantity: TeudaQuantity * quantity,
 									TeudaPackQuantity: TeudaPackQuantity * quantity,
 									TeudaBonusQuantity: TeudaBonusQuantity * quantity,
-									IDInSpecialsTable: ID,
-									ProductName: Product_Name,
+									IfChangePriceOrDisc,
+									TeudaBonusPackQuantity: 0,
+									TeudaRemark: '',
+									TeudaItemRemark: 'מבצע ' + SpecialID,
+									Duplicate,
+									DuplicateOrder,
 									PermPrice: Price,
-									Price: TeudaItemNetPrice,
+									PriceInInput,
+									Ptve,
+									StatusInsertItem,
+									TeudaTotalRow: TeudaTotalRow * quantity,
+									CPPTotalRow,
+									ProductName: Product_Name,
 								});
 							}
 
