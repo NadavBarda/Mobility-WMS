@@ -1709,10 +1709,15 @@
 
 							<img
 								src="../../../assets/images/ribbon.svg"
-								*ngIf="product.inSpecial"
+								*ngIf="product.inSpecial && !useSpecialsIcons"
 								(click)="openSpecialsPopupFiltered(product.inSpecial)"
 								style="width: 230px; position: absolute; top: 0; left: 50%; transform: translateX(-50%)"
 							/>
+
+							<div class="mivza-icon mivza-icon-to-left">
+								<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
+								<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+							</div>
 
 							<div
 								class="order-product__item-corner"
@@ -2899,10 +2904,15 @@
 
 								<img
 									src="../../../assets/images/ribbon.svg"
-									*ngIf="product.inSpecial"
+									*ngIf="product.inSpecial && !useSpecialsIcons"
 									(click)="openSpecialsPopupFiltered(product.inSpecial)"
 									style="width: 120px; position: absolute; top: 0; left: 50%; transform: translateX(-50%)"
 								/>
+
+								<div class="mivza-icon mivza-icon-to-left">
+									<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
+									<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+								</div>
 
 								<div
 									class="order-product__item-corner"
@@ -3479,10 +3489,15 @@
 
 								<img
 									src="../../../assets/images/ribbon.svg"
-									*ngIf="product.inSpecial"
+									*ngIf="product.inSpecial && !useSpecialsIcons"
 									(click)="openSpecialsPopupFiltered(product.inSpecial)"
 									style="width: 174px; position: absolute; top: 0; left: 50%; transform: translateX(-50%)"
 								/>
+
+								<div class="mivza-icon mivza-icon-to-left">
+									<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
+									<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+								</div>
 
 								<div
 									class="order-product__item-corner"
@@ -3644,10 +3659,15 @@
 
 							<img
 								src="../../../assets/images/ribbon.svg"
-								*ngIf="product.inSpecial"
+								*ngIf="product.inSpecial && !useSpecialsIcons"
 								(click)="openSpecialsPopupFiltered(product.inSpecial)"
 								style="width: 200px; position: absolute; top: 0; left: 50%; transform: translateX(-50%)"
 							/>
+
+							<div class="mivza-icon">
+								<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
+								<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+							</div>
 
 							<div
 								class="order-product__item-corner"
@@ -4089,10 +4109,15 @@
 
 							<img
 								src="../../../assets/images/ribbon.svg"
-								*ngIf="product.inSpecial"
+								*ngIf="product.inSpecial && !useSpecialsIcons"
 								(click)="openSpecialsPopupFiltered(product.inSpecial)"
-								style="width: 174px; position: absolute; top: 0; left: 50%; transform: translateX(-50%)"
+								style="width: 200px; position: absolute; top: 0; left: 50%; transform: translateX(-50%)"
 							/>
+
+							<div class="mivza-icon">
+								<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
+								<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+							</div>
 
 							<div
 								class="order-product__item-corner"
