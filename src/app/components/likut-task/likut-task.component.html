@@ -212,7 +212,7 @@
 										</ng-container>
 										<ng-template #productInactiveBlock>
 											<h1 class="invalid-color" style="margin: 0">לא פעיל</h1>
-											<p style="text-wrap: balance; margin: 0">{{ line.likut.ProductName.slice(0, isMobile ? 70 : 100) }}</p>
+											<p style="text-wrap: balance; margin: 0">{{ (line.likut.ProductName || '').slice(0, isMobile ? 70 : 100) }}</p>
 										</ng-template>
 									</div>
 									<div class="product-line product-line-left flex gap justify-between position-relative">

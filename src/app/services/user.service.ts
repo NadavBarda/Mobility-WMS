@@ -56,6 +56,6 @@ export class UserService {
 	}
 
 	isLoggedIn() {
-		return (['UserName', 'AgentId'] as typeof LS_KEYS[number][]).every(key => this._storage.getAndParseFromStorage(key, { onlyCheckIfExist: true }));
+		return this._storage.doesKeyExistInStorage('UserName') && this._storage.doesKeyExistInStorage('AgentId');
 	}
 }

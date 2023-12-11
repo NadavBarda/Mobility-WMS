@@ -2,9 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams, HttpParamsOptions } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
-import { catchError, filter, timeout } from 'rxjs/operators';
-import { of } from 'rxjs';
-import { compress, decompress } from 'lz-string';
+import { filter } from 'rxjs/operators';
+
 import { Mismachim } from '../Interfaces/mismachim';
 import { AllReclamationsResponse, ReclamationReasonsResponse } from '../Interfaces/reclamations';
 import { BrandResponse } from '../Interfaces/brand-response';
@@ -69,6 +68,7 @@ import {
 import { DeviceInfoService } from './device-info.service';
 import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.component';
 import { SecondGroup } from '../Interfaces/groups';
+import { StorageService } from './storage.service';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -76,7 +76,7 @@ export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 	providedIn: 'root',
 })
 export class StoreService {
-	constructor(private http: HttpClient) {
+	constructor(private http: HttpClient, private _storage: StorageService) {
 		this.updateCustomerState();
 	}
 
@@ -189,11 +189,11 @@ export class StoreService {
 	CustNum;
 
 	//CustomerInformation From Mobility
-	CustomerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation') || '')) || null;
+	CustomerInformation = this._storage.getAndParseCustomerInformation() as Partial<CustomerInformation> | null;
 
 	// TODO turn on typescript strict mode, and change type false -> null. type check ignores null if not strict.
 	// TODO Replace CustomerInformation with this subject
-	CustomerInformation$ = new BehaviorSubject<Partial<CustomerInformation> | false>(JSON.parse(decompress(localStorage.getItem('CustomerInformation') || '')) || false);
+	CustomerInformation$ = new BehaviorSubject<Partial<CustomerInformation> | false>(this.CustomerInformation || false);
 	custServer$ = new BehaviorSubject('');
 
 	FilterMigvan = null;
@@ -1381,7 +1381,7 @@ export class StoreService {
 	}
 
 	finishAndSendLikutNewRoute(body: LikutFinishBodyNewRoutes[]) {
-		if (body.filter(row => row.table === 'sub' && row.LStatus === LStatuses.isDuplicated).length){
+		if (body.filter(row => row.table === 'sub' && row.LStatus === LStatuses.isDuplicated).length) {
 			return this.patch(`mobil/likut/finish-task-as-melaket-with-added-products`, body);
 		}
 		return this.patch(`mobil/likut/finish-task-as-melaket-or-checker`, body);

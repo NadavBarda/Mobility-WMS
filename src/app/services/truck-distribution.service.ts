@@ -1,9 +1,6 @@
 import { HttpParams } from '@angular/common/http';
 import { EventEmitter, Injectable } from '@angular/core';
-import { decompress } from 'lz-string';
-import { BehaviorSubject, from, map, Observable } from 'rxjs';
-import { environment } from 'src/environments/environment';
-import tasksMock from '../../assets/tasksMock.json';
+import { BehaviorSubject, map } from 'rxjs';
 import {
 	TruckDistributionAgentSpread,
 	TruckDistributionDeliveryLinesResponse,
@@ -17,12 +14,11 @@ import {
 	TruckDistributionAssignmentUpdateDate,
 	TruckDistributionTaskDisplayWithAssignment,
 	TruckDistributionSavedTask,
-	TruckDistributionStorageKeys,
 	TruckDistributionNotFulfilled,
 } from '../Interfaces/truck-distribution';
 import { AdminTypes } from '../Interfaces/users';
 import { IndexedDBService } from './indexed-db.service';
-import { ResponseFromExpress, StoreService } from './store.service';
+import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from './truck-loading.service';
 
