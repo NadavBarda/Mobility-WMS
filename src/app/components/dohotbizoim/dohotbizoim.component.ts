@@ -1,11 +1,7 @@
-import { Component, OnInit, Inject } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
-import { decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
-import { environment } from 'src/environments/environment';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 
@@ -31,7 +27,7 @@ export class DohotbizoimComponent extends BaseComponent implements OnInit {
 
 	endpointArray = ['/mobil/reports/get-agent-sales', '/mobil/reports/get-agent-orders', '/mobil/reports/hasBrands', '/mobil/user/agenthistory-undelivered/1'];
 
-	logo=MOBILITY_LOGO;
+	logo = MOBILITY_LOGO;
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);

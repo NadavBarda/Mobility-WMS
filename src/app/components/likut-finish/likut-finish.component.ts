@@ -778,13 +778,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				const stored = await this._indexedDB.getTruckDistributionTask(key);
 
 				if (stored?.length) {
-					// const parsed: TruckDistributionOpened = JSON.parse(decompress(stored));
-
 					const task = stored[0];
 
 					if (task?.sub?.length && this.pageMode$.value.includes('truck')) {
-						// console.log(parsed);
-
 						if (this.isTruckDistribution) {
 							this.storedTask = task;
 							this.generatedTaskID = task.main.taskID;
@@ -816,9 +812,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 					main,
 					finishOptions: { signature, remarks, ...Coordinates },
 				};
-
-				// const stringified = compress(JSON.stringify(obj));
-				// localStorage.setItem(key, obj);
 
 				await this._indexedDB.storeTruckDistributionTask(obj);
 			}

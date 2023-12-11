@@ -1,11 +1,6 @@
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
-import { compress, decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
-import { environment } from 'src/environments/environment';
 import { AgentGviaService } from 'src/app/services/agent-gvia.service';
 import { DebtByDateService } from 'src/app/services/debt-by-date.service';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
@@ -26,7 +21,7 @@ export class DohotlekohotComponent extends BaseComponent implements OnInit {
 
 	endpointArray = ['/mobil/debt/agent-gvia', '/mobil/reports/debt-by-dates'];
 
-	logo=MOBILITY_LOGO;
+	logo = MOBILITY_LOGO;
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);

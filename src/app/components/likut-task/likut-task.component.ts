@@ -540,11 +540,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.showHideProductDetailPopup(true);
 
 		setTimeout(() => {
-			if (this.collectedInput){
+			if (this.collectedInput) {
 				this.collectedInput.nativeElement.focus();
-				return
+				return;
 			}
-			if (this.collectedPacksInput){
+			if (this.collectedPacksInput) {
 				this.collectedPacksInput.nativeElement.focus();
 			}
 		}, 0);
