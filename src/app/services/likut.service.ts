@@ -250,7 +250,7 @@ export class LikutService {
 	handleSetupCanSeeReportsBasedOnCustomerInformation() {
 		if (!this._ss.CustomerInformation?.LikutReportsCanSee) return;
 
-		const reportsSplit: string = this._ss.CustomerInformation.LikutReportsCanSee.split(',');
+		const reportsSplit: string[] = this._ss.CustomerInformation.LikutReportsCanSee.split(',');
 
 		this.canSeeManageOrder = reportsSplit.includes('0');
 		this.canSeeManageCertainStatuses = reportsSplit.includes('1');

@@ -189,7 +189,8 @@ export class StoreService {
 	CustNum;
 
 	//CustomerInformation From Mobility
-	CustomerInformation = this._storage.getAndParseCustomerInformation() as Partial<CustomerInformation> | null;
+	CustomerInformation = this._storage.getAndParseCustomerInformation() as any;
+	// as Partial<CustomerInformation> | null;
 
 	// TODO turn on typescript strict mode, and change type false -> null. type check ignores null if not strict.
 	// TODO Replace CustomerInformation with this subject

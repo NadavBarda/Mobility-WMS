@@ -258,7 +258,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	itempackRecord: Record<string, ItemPacks[]> = {};
 
-	canOpenEmailPopup = this._ss.CustomerInformation.CanSendEmail && (this._ss.CustomerInformation.CanSendEmail.includes(3) || this._ss.CustomerInformation.CanSendEmail.includes(5));
+	canOpenEmailPopup = this._ss.CustomerInformation.CanSendEmail && (this._ss.CustomerInformation.CanSendEmail.includes('3') || this._ss.CustomerInformation.CanSendEmail.includes('5'));
 
 	showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
 	hasWeightTypeUnitsBehaviors = this._ss.CustomerInformation.ProductWeightType === '1';
@@ -388,7 +388,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				toSubtract = 1;
 			}
 
-			this.SupplyDateTeuda = new Date(this.Date.getTime() + 1000 * 60 * 60 * 24 * (AddToSupplyDate - toSubtract)).toISOString().slice(0, 10);
+			this.SupplyDateTeuda = new Date(this.Date.getTime() + 1000 * 60 * 60 * 24 * (+AddToSupplyDate - toSubtract)).toISOString().slice(0, 10);
 
 			this.form.controls.SupplyDate.setValue(this.SupplyDateTeuda);
 		}
@@ -405,7 +405,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			if (doesClientHaveEmail) {
 				this.clientHasEmail = this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail;
 
-				if (this._ss.CustomerInformation.CanSendEmail.includes(5)) {
+				if (this._ss.CustomerInformation.CanSendEmail.includes('5')) {
 					this.form.controls.emailRadio.setValue('client');
 				}
 			}

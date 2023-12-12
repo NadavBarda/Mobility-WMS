@@ -101,10 +101,11 @@
 							<!-- <div class="filter-sort__row-img image"></div> -->
 						</div>
 
-						<div class="filter-sort__row filter-sort__row_double">
-							<div class="filter-sort__row-block" (click)="Sanen()">
+						<div class="filter-sort__row filter-sort__row_double"  >
+						<!-- <div class="filter-sort__row filter-sort__row_double"  [matBadge]="CityCheckedArray.length || null" matBadgePosition="before" matBadgeSize="small" matBadgeColor="primary" > -->
+							<div class="filter-sort__row-block"(click)="Sanen()">
 								<span class="filter-sort__row-name">סנן</span>
-								<div class="filter-sort__row-img image">
+								<div class="filter-sort__row-img image" >
 									<img src="/assets/images/filters/filter.svg" alt="photo" />
 								</div>
 							</div>
