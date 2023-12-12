@@ -4,12 +4,38 @@ import { CustomerInformation } from '../Interfaces/SQL-morning-responses';
 import { LoginUser } from '../Interfaces/users';
 import { IndexedDBService } from './indexed-db.service';
 
-export const DB_KEYS = ['AllClients', 'SpecPriceSs', 'AllProductsPricess', '_ss.FilterMigvan', '_ss.Mehironim', 'AllProducts', 'GroupName', 'allSpecials'] as const;
+export const DB_KEYS = [
+	'AllClients',
+	'SpecPriceSs',
+	'AllProductsPricess',
+	'_ss.FilterMigvan',
+	'_ss.Mehironim',
+	'AllProducts',
+	'GroupName',
+	'allSpecials',
+	'AllDocTypesSave',
+	'MGroups',
+	'ShirionProducts',
+	'AllHovotHeaders',
+	'Maslul',
+	'allGroupDiscounts',
+	'SelectHearot',
+	'DocSpecialProducts',
+	'Alerts',
+	'StockOriginal',
+	'Concentrate',
+	'ItemPacks',
+	'receiptsToSend',
+	'Banks',
+	'LikutMekabelWarehouses',
+	'LikutMekabelDoctypes',
+] as const;
 export const LS_KEYS = [
+	'CustomerInformation',
 	'lastupdate',
 	'Admin',
-	'CustomerInformation',
 	'UserName',
+	'Password',
 	'AgentId',
 	'Updating',
 	'work',
@@ -20,6 +46,19 @@ export const LS_KEYS = [
 	'SaveMainGroups',
 	'AllSavedMahlakot',
 	'ShowCompanys',
+	'ManualUpdate',
+	'HasMainGroup',
+	'SeeTotalPrice',
+	'ordon',
+	'OrderStatus',
+	'IsHistFirst',
+	'hazaon',
+	'reton',
+	'ShowProfit',
+	'AddProduct',
+	'CustNum',
+	'IgnorMinPrice',
+	'AgentEmail',
 ] as const;
 
 type DB_KEYS = typeof DB_KEYS[number];
@@ -42,12 +81,18 @@ export class StorageService {
 	}
 
 	private set storageKeys(value: Set<ALL_KEYS>) {
-		if (performance.now() - this.lastKeysMapTimestamp < 1000) return;
+		// if (performance.now() - this.lastKeysMapTimestamp < 1000) return;
 		this._storageKeys = value;
 		this.lastKeysMapTimestamp = performance.now();
 	}
 
-	private doesKeyExistInStorage(key: ALL_KEYS) {
+
+	doesKeyExistInStorage(key: ALL_KEYS) {
+		// if (this.isDBKey(key)) {
+		// 	if (this.indexDBTablesWithValues.has(key) || this.indexDBTablesWithoutValues.has(key)) {
+		// 		return this.indexDBTablesWithValues.has(key);
+		// 	}
+		// }
 		return this.storageKeys.has(key);
 	}
 
