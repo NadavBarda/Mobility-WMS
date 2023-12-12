@@ -195,6 +195,13 @@ export class StorageService {
 		return JSON.parse(decompressedData);
 	}
 
+	getAndParseCustomerInformation() {
+		if (!this.doesKeyExistInStorage('CustomerInformation')) {
+			return null;
+		}
+		return JSON.parse(decompress(localStorage.getItem('CustomerInformation')));
+	}
+
 	private handleStoreLocalStorageByKey({ key, data, compressLZ, stringify }: { key: ALL_KEYS; data: any; compressLZ: boolean; stringify: boolean }) {
 		if (stringify) {
 			data = JSON.stringify(data);
