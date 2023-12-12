@@ -2,9 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { compress, decompress } from 'lz-string';
 import { HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
 // import { read, utils, writeFile } from 'xlsx';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-dohotlekohotbydate',
@@ -12,7 +12,7 @@ import { HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
 	styleUrls: ['./dohotlekohotbydate.component.scss'],
 })
 export class DohotlekohotbydateComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
 	toogleInput = false;
 	searchActive = false;
@@ -47,12 +47,11 @@ export class DohotlekohotbydateComponent implements OnInit {
 
 	hovotMappedByClientID: { [key: string]: HovotHeaders[] } = {};
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -98,32 +97,23 @@ export class DohotlekohotbydateComponent implements OnInit {
 			this.router.navigate(['login']);
 		}
 
-		const allClientsLS = localStorage.getItem('AllClients');
-		const allHovotLS = localStorage.getItem('AllHovotHeaders');
+		const allClients = await this._storage.getAndParseFromStorage('AllClients');
+		const allHovot = await this._storage.getAndParseFromStorage('AllHovotHeaders');
 
-		console.log({ allHovot: JSON.parse(decompress(allHovotLS)), allClients: JSON.parse(decompress(allClientsLS)) });
-
-		if (!allClientsLS) {
+		if (!allClients) {
 			this.router.navigate(['login']);
 			return;
 		}
 
-		this.AllClientsSearch = decompress(allClientsLS);
-		this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
+		this.AllClientsSearch = allClients;
 
-		if (allHovotLS) {
-			const hovot: HovotHeaders[] = JSON.parse(decompress(allHovotLS));
+		if (allHovot) {
+			const hovot: HovotHeaders[] = allHovot;
 			for (const i in hovot) {
-				const clientHov = this.hovotMappedByClientID[hovot[i].DebtCustCode];
-
-				if (!clientHov) {
-					this.hovotMappedByClientID[hovot[i].DebtCustCode] = [];
-				}
+				this.hovotMappedByClientID[hovot[i].DebtCustCode] ||= [];
 
 				this.hovotMappedByClientID[hovot[i].DebtCustCode].push(hovot[i]);
 			}
-
-			console.log({ hovotMapped: this.hovotMappedByClientID });
 		}
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {

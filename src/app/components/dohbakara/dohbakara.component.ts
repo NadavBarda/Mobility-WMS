@@ -1,9 +1,9 @@
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
+import { Component, OnInit, Inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
-import { decompress } from 'lz-string';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-dohbakara',
@@ -11,14 +11,13 @@ import { decompress } from 'lz-string';
 	styleUrls: ['./dohbakara.component.scss'],
 })
 export class DohbakaraComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
 
-	ngOnInit(): void {
+	 ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////

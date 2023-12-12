@@ -1,16 +1,13 @@
 import { Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, map } from 'rxjs';
 import { AlertDialogComponent } from '../components/alert-dialog/alert-dialog.component';
 import { Alert, MsgType, MsgTypeOptions } from '../Interfaces/alerts';
 import { IsAlertActivePipe } from '../Pipes/is-alert-active.pipe';
+import { StorageService } from './storage.service';
 import { StoreService } from './store.service';
 import { UserService } from './user.service';
 import { UtilService } from './util.service';
-
-//if localstorage is empty
-const emptyArrayCompressed = compress(JSON.stringify(new Array()));
 
 const dummyAlert: Alert = { Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 1, Msg: '', MsgType: '1000', Name: '', JSON: {} };
 
@@ -46,8 +43,11 @@ export class AlertService {
 		),
 	);
 
-	constructor(private _ss: StoreService, private dialog: MatDialog, private _user: UserService) {
-		this.Alerts = JSON.parse(decompress(localStorage.getItem('Alerts') || emptyArrayCompressed));
+	constructor(private _ss: StoreService, private dialog: MatDialog, private _user: UserService, private _storage: StorageService) {
+		(async () => {
+			this.Alerts = (await this._storage.getAndParseFromStorage('Alerts')) || [];
+		})();
+
 		this.refreshAlertsParams();
 	}
 
@@ -107,7 +107,7 @@ export class AlertService {
 		if (MsgTypeOptions[filterBy].onlyOnce) {
 			localStorage.setItem('alerted', 'true');
 			this.hasAlreadyAlertedOnceToday = true;
-			localStorage.setItem('Alerts', compress(JSON.stringify(this.Alerts)));
+			this._storage.storeLocalDBUpdate('Alerts', this.Alerts);
 		}
 	}
 

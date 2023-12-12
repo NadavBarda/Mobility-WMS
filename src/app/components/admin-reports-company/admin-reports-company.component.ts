@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
-import { decompress } from 'lz-string';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { StoreService } from 'src/app/services/store.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-admin-reports-company',
@@ -11,14 +11,14 @@ import { StoreService } from 'src/app/services/store.service';
 	styleUrls: ['./admin-reports-company.component.scss'],
 })
 export class AdminReportsCompanyComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _storage: StorageService) {}
 
 	public HasMultipleCompanys;
 	public HasMultiplleCompanysPop;
 	public online;
 	public ShowCompanys;
 
-	logo=MOBILITY_LOGO;
+	logo = MOBILITY_LOGO;
 
 	hasAgentSalesProductsQuantitiesDates = false;
 
@@ -35,9 +35,8 @@ export class AdminReportsCompanyComponent implements OnInit {
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
@@ -70,7 +69,7 @@ export class AdminReportsCompanyComponent implements OnInit {
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-		if (this.HasMultipleCompanys === '2' || this._ss.CustomerInformation.HasMultipleCompanies > 1) {
+		if (this.HasMultipleCompanys === '2' || +this._ss.CustomerInformation.HasMultipleCompanies > 1) {
 			if (localStorage.getItem('ShowCompanys') !== null) {
 				this.ShowCompanys = localStorage.getItem('ShowCompanys');
 				this.ShowCompanys = JSON.parse(this.ShowCompanys);
@@ -129,7 +128,7 @@ export class AdminReportsCompanyComponent implements OnInit {
 	checkIfHasMultipleCompanys(navPath: string) {
 		this.online = window.navigator.onLine;
 
-		if ((this.HasMultipleCompanys === '2' || this._ss.CustomerInformation.HasMultipleCompanies > 1) && this.online === true) {
+		if ((this.HasMultipleCompanys === '2' || +this._ss.CustomerInformation.HasMultipleCompanies > 1) && this.online === true) {
 			this.HasMultiplleCompanysPop = true;
 			this.waitingToMoveTo = navPath;
 

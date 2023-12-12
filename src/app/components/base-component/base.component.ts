@@ -1,6 +1,6 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { decompress } from 'lz-string';
+import { Component, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-base',
@@ -15,12 +15,12 @@ export class BaseComponent {
 	}
 
 	_ss = inject(StoreService);
+	_storage = inject(StorageService);
 
 	checkAndFillCustomerInformation() {
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 	}
@@ -33,11 +33,9 @@ export class BaseComponent {
 		if (HideReport) {
 			const paths = HideReport.split(',');
 
-			if (paths.length) {
+			if (paths.length && this._ss.Admin !== 'true') {
 				for (const path of paths) {
-					if (this._ss.CustomerInformation.Admin !== 'true') {
-						this._ss.blockPaths[path] = true;
-					}
+					this._ss.blockPaths[path] = true;
 				}
 			}
 		}

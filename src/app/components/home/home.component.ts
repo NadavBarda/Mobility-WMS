@@ -1,8 +1,6 @@
-import { Component, ElementRef, inject, NgZone, OnDestroy, OnInit, Sanitizer, ViewChild } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
-import { compress, decompress } from 'lz-string';
 import { NgUpdateService } from 'src/app/services/ng-update.service';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { BaseComponent } from '../base-component/base.component';
@@ -13,22 +11,18 @@ import { AdminTypes } from 'src/app/Interfaces/users';
 import { TruckLoadingService, TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
 import { TextService } from 'src/app/services/text.service';
 import { CookieService } from 'ngx-cookie';
-import { BehaviorSubject, fromEvent, interval, mergeMap, Observable, of, race, Subject, Subscription, switchMap, takeUntil } from 'rxjs';
-import { Time, UtilService } from 'src/app/services/util.service';
-import { TruckLoadingDeliveryLinesResponse, TruckLoadingNavigation } from 'src/app/Interfaces/truck-loading';
+import { fromEvent, interval, mergeMap, Observable, Subject, takeUntil } from 'rxjs';
+import { UtilService } from 'src/app/services/util.service';
+import { TruckLoadingNavigation } from 'src/app/Interfaces/truck-loading';
 import { ReceiptsService } from 'src/app/services/receipts.service';
-import { DOCUMENT } from '@angular/common';
 import { B2bService } from 'src/app/services/b2b.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { LikutNavigation } from 'src/app/Interfaces/likut';
 import { TruckDistributionNavigation } from 'src/app/Interfaces/truck-distribution';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
-import { HebrewCalendar, HDate, Location, Event, CalOptions } from '@hebcal/core';
 import { UserService } from 'src/app/services/user.service';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
-import { StorageService } from 'src/app/services/storage.service';
 import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
-import { DomSanitizer } from '@angular/platform-browser';
 import { AppStyleService } from 'src/app/services/app-style.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { CustomerInformationOverrideModalComponent } from './customerInformationPopup.component';
@@ -55,7 +49,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		public _b2b: B2bService,
 		public _user: UserService,
 		private _IDB: IndexedDBService,
-		private _storage: StorageService,
 		private _style: AppStyleService,
 		public _alert: AlertService,
 		private dialog: MatDialog,
@@ -97,7 +90,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	Spec;
 
 	LoggoutPop = false;
-	Admin: AdminTypes | null = this._storage.getAndParseFromStorage('Admin', { parseJSON: false, decompressLZ: false }) as null | AdminTypes;
+	Admin: AdminTypes | null = null;
 	isBIUser = false;
 
 	isCatalogUser = false;
@@ -139,22 +132,33 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	isB2BAgentNoPricesAndNoParameters = false;
 
 	async ngOnInit() {
+		if (!this._user.isLoggedIn()) {
+			this._storage.clearAllSavedData();
+			this.router.navigate(['login']);
+			return;
+		}
 		this.initiateSubscribers();
 		this.setupClickTracker();
 		this._b2b.refreshAdmin();
+
+		this.Admin = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false });
 
 		if (this.Admin && this.Admin.toLowerCase().includes('bi')) {
 			this.isBIUser = true;
 		}
 
 		if (this._ss.CustomerInformation === null) {
-			const ls = this._storage.getAndParseFromStorage('CustomerInformation', { onlyCheckIfExist: true });
-			if (!ls) {
+			if (!this._storage.doesKeyExistInStorage('CustomerInformation')) {
 				this.router.navigate(['login']);
 				return;
 			}
 
-			this.CustomerInformation = this._ss.CustomerInformation = this._storage.getAndParseFromStorage('CustomerInformation');
+			this.CustomerInformation = this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
+
+			if (!this._ss.CustomerInformation.CustNum) {
+				this.router.navigate(['login']);
+				return;
+			}
 		}
 
 		this._ss.CompanyName = null;
@@ -184,17 +188,15 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 		this._style.handleSetCSSVariablesBasedOnCustomerParameters();
 
-		if (this._storage.getAndParseFromStorage('res', { onlyCheckIfExist: true })) {
-			this.resa = this._storage.getAndParseFromStorage('res', { decompressLZ: false });
+		const resa = this._storage.doesKeyExistInStorage('res');
+		const erra = this._storage.doesKeyExistInStorage('err');
+
+		if (resa) {
+			this.resa = this._storage.getAndParseFromLocalstorage('res');
 		}
 
-		if (this._storage.getAndParseFromStorage('err', { onlyCheckIfExist: true })) {
-			this.erra = this._storage.getAndParseFromStorage('err', { decompressLZ: false });
-		}
-
-		if (!this._user.isLoggedIn()) {
-			this._storage.clearAllSavedData();
-			this.router.navigate(['login']);
+		if (erra) {
+			this.erra = this._storage.getAndParseFromLocalstorage('err');
 		}
 
 		if (!this.online) {
@@ -217,25 +219,23 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			});
 		}
 
-		this._ss.UserNameConnected = this._storage.getAndParseFromStorage('UserName', { parseJSON: false, decompressLZ: false }) as string;
-		this._ss.AgentIdConnected = this._storage.getAndParseFromStorage('AgentId', { parseJSON: false, decompressLZ: false }) as string;
+		this._ss.UserNameConnected = this._storage.getAndParseFromLocalstorage('UserName', { parseJSON: false }) as string;
+		this._ss.AgentIdConnected = (await this._storage.getAndParseFromLocalstorage('AgentId', { parseJSON: false })) as string;
 
-		if (this._storage.getAndParseFromStorage('AllClients', { onlyCheckIfExist: true })) {
-			this.AllClients = this._storage.getAndParseFromStorage('AllClients');
+		const clients = await this._storage.doesIndexDBTableHaveValue('AllClients');
+
+		if (clients) {
+			this.AllClients = await this._storage.getAndParseFromStorage('AllClients');
 			this.determineWhetherShouldShowSuppliersButton();
 		}
 
-		this.HasMultipleCompanys = this._storage.getAndParseFromStorage('HasMultipleCompanys', { parseJSON: false, decompressLZ: false }) as string;
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false }) as string;
 
 		if (this.HasMultipleCompanys === '2') {
 			this._ss.AllClientsHold = null;
 		}
 
 		window.scrollTo(0, 0);
-
-		if (!this._ss.CustomerInformation.CustNum) {
-			this.router.navigate(['login']);
-		}
 
 		if (!this._ss.isLocalhost) {
 			this._update.checkNewVersion();
@@ -246,7 +246,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			// }
 		}
 
-		this.willNeedToUpdate = this.resolveWhetherWillNeedToUpdate();
+		this.willNeedToUpdate = await this.resolveWhetherWillNeedToUpdate();
 
 		if (this.isBIUser && !this._ss.biUserAvailableReports.length) {
 			for (const response of await Promise.allSettled(this.reportsEndpointsArray.map(endpoint => fetch(endpoint)))) {
@@ -266,8 +266,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			console.log(this._ss.biUserAvailableReports);
 		}
 
-		if (this._storage.getAndParseFromStorage('lastupdate', { onlyCheckIfExist: true })) {
-			this.Date = this._storage.getAndParseFromStorage('lastupdate', { decompressLZ: false });
+		if (this._storage.doesKeyExistInStorage('lastupdate')) {
+			this.Date = this._storage.getAndParseFromLocalstorage('lastupdate');
 			this.datedate = this.Date.toString().slice(0, 10);
 			this.datetime = this.Date.toString().slice(11, 20);
 
@@ -279,7 +279,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 				// this.ShowOptions = false;
 
 				this._ss.GetGroups().subscribe(
-					res => {
+					async res => {
 						this.GroupName = res;
 						this.GroupName = this.GroupName.recordset;
 
@@ -288,7 +288,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 							return;
 						}
 
-						this._storage.storeLocalDBUpdate('GroupName', this.GroupName, { compressLZ: false });
+						await this._storage.storeLocalDBUpdate('GroupName', this.GroupName);
 
 						let method = this._ss.GetAllClients();
 
@@ -297,7 +297,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 						}
 
 						method.subscribe(
-							res => {
+							async res => {
 								this.AllClients = res;
 								this.AllClients = this.AllClients.recordset;
 
@@ -308,12 +308,12 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 									return;
 								}
 
-								this._storage.storeLocalDBUpdate('Updating', true, { compressLZ: false });
+								await this._storage.storeLocalDBUpdate('Updating', true);
 								this.Updating = true;
 								this.willNeedToUpdate = true;
 
 								this.deleteLocalstorageAfterFetchingAllClients();
-								this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
+								await this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
 								this.refreshLastUpdate();
 								setTimeout(() => {
 									this.ShowOptions = true;
@@ -342,7 +342,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			console.log(performance.now(), 'end');
 
 			this._ss.GetGroups().subscribe(
-				res => {
+				async res => {
 					this.GroupName = res;
 					this.GroupName = this.GroupName.recordset;
 
@@ -351,7 +351,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 						return;
 					}
 
-					this._storage.storeLocalDBUpdate('GroupName', this.GroupName, { compressLZ: false });
+					await this._storage.storeLocalDBUpdate('GroupName', this.GroupName);
 
 					let method = this._ss.GetAllClients();
 
@@ -360,7 +360,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 					}
 
 					method.subscribe({
-						next: (res: any) => {
+						next: async (res: any) => {
 							this.AllClients = res.recordset;
 
 							this.determineWhetherShouldShowSuppliersButton();
@@ -370,11 +370,11 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 								return;
 							}
 
-							this._storage.storeLocalDBUpdate('Updating', true, { compressLZ: false });
+							await this._storage.storeLocalDBUpdate('Updating', true);
 							this.willNeedToUpdate = true;
 							this.deleteLocalstorageAfterFetchingAllClients();
 
-							this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
+							await this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
 							this.refreshLastUpdate();
 
 							setTimeout(() => {
@@ -398,8 +398,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.destroy$.complete();
 	}
 
-	changeAdminStatus(string: AdminTypes) {
-		this._storage.storeLocalDBUpdate('Admin', string, { compressLZ: false, stringify: false });
+	async changeAdminStatus(string: AdminTypes) {
+		await this._storage.storeLocalDBUpdate('Admin', string, { stringify: false });
 		this.Admin = string;
 	}
 
@@ -425,9 +425,9 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	deleteLocalstorageAfterFetchingAllClients() {
-		localStorage.removeItem('refresh');
-		localStorage.removeItem('SaveMainGroups');
-		localStorage.removeItem('AllSavedMahlakot');
+		this._storage.clearLocalstorageByKey('refresh');
+		this._storage.clearLocalstorageByKey('SaveMainGroups');
+		this._storage.clearLocalstorageByKey('AllSavedMahlakot');
 	}
 
 	refreshLastUpdateLocalstorageAndAlertUserAfterFail(mode: 'clients' | 'departments') {
@@ -444,7 +444,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	refreshLastUpdate() {
-		this._storage.storeLocalDBUpdate('lastupdate', this.DateUpdate.toISOString(), { compressLZ: false });
+		this._storage.storeLocalDBUpdate('lastupdate', this.DateUpdate.toISOString());
 	}
 
 	async updateCustomerInformation() {
@@ -472,16 +472,15 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	async getUserInfo() {
-		return await new Promise<void>(resolve => {
-			//TODO adjust for storage service
-			const username = localStorage.getItem('AgentId');
-			const password = localStorage.getItem('Password');
+		return await new Promise<void>(async resolve => {
+			const agentid = this._storage.getAndParseFromLocalstorage('AgentId', { parseJSON: false }) as string;
+			const password = this._storage.getAndParseFromLocalstorage('Password', { parseJSON: false }) as string;
 
-			if (!username || !password) {
+			if (!agentid || !password) {
 				return resolve();
 			}
 
-			this._ss.loginService(username, password).subscribe({
+			this._ss.loginService(agentid, password).subscribe({
 				next: (res: any) => {
 					console.log(performance.now(), 'user info');
 
@@ -502,7 +501,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	async handleGetAllClients() {
 		return await new Promise<void>(resolve => {
 			this._ss.GetAllClients().subscribe({
-				next: (res: any) => {
+				next: async (res: any) => {
 					if (res && res !== 'RequestError' && res !== 'ConnectionError') {
 						if (!res.recordset?.length) {
 							alert('לא התקבלו לקוחות');
@@ -513,7 +512,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 						this.determineWhetherShouldShowSuppliersButton();
 
-						this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
+						await this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
 
 						setTimeout(() => {
 							this.ShowOptions = true;
@@ -677,7 +676,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.Loading = true;
 
 		this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).subscribe(
-			res => {
+			(res: any) => {
 				this.Loading = false;
 
 				// TODO Bring back this logic after testing
@@ -689,11 +688,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 				// this._ss.CustomerInformation = res.recordset;
 
-				this._ss.CustomerInformation = res;
-				this._ss.CustomerInformation = this._ss.CustomerInformation.recordset;
+				const response: any = res?.recordset;
 
-				if (this._ss.CustomerInformation.length) {
-					this._ss.CustomerInformation = this._ss.CustomerInformation[0];
+				if (response.length) {
+					this._ss.CustomerInformation = response[0];
 					this._storage.storeLocalDBUpdate('CustomerInformation', this._ss.CustomerInformation);
 
 					this.refreshAllParameters();
@@ -714,7 +712,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	async MoveToClients(moveTo: 'clients' | 'suppliers' = 'clients') {
 		// is null || 'true'
-		const updating = this._storage.getAndParseFromStorage('Updating', { parseJSON: false, decompressLZ: false }) !== 'false';
+		// const updating = (await this._storage.getAndParseFromStorage('Updating', { parseJSON: false })) !== 'false';
+		const updating = this._storage.getAndParseFromLocalstorage('Updating', { parseJSON: false }) !== 'false';
 
 		if (this.battery && this.battery < 16 && updating) {
 			const userChoice = confirm('הסוללה נמוכה, האם ברצונך להמשיך עם העדכון?');
@@ -728,29 +727,30 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 				this.online = window.navigator.onLine;
 			}
 
-			this.HasMultipleCompanys = this._storage.getAndParseFromStorage('HasMultipleCompanys', { parseJSON: false, decompressLZ: false }) as string;
+			this.HasMultipleCompanys = (await this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false })) as string;
 
 			this.isMovingToSuppliers = moveTo === 'suppliers';
 
+			const hasShowCompanys = this._storage.doesKeyExistInStorage('ShowCompanys');
 			if (this.HasMultipleCompanys === '2' && this.online === true) {
 				this.HasMultiplleCompanysPop = true;
 
-				if (this._storage.getAndParseFromStorage('ShowCompanys', { onlyCheckIfExist: true })) {
-					this.ShowCompanys = this._storage.getAndParseFromStorage('ShowCompanys', { decompressLZ: false });
-				} else {
-					this._ss.GetComppanys().subscribe(res => {
-						if (res === 'RequestError' || res === 'ConnectionError') {
-							this.ShowCompanys = undefined;
-							return;
-						}
-						this.ShowCompanys = res.recordset;
-						this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys, { compressLZ: false });
-					});
+				if (hasShowCompanys) {
+					this.ShowCompanys = await this._storage.getAndParseFromStorage('ShowCompanys');
+					return;
 				}
+				this._ss.GetComppanys().subscribe(async res => {
+					if (res === 'RequestError' || res === 'ConnectionError') {
+						this.ShowCompanys = undefined;
+						return;
+					}
+					this.ShowCompanys = res.recordset;
+					await this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
+				});
 			} else {
 				if (this.HasMultipleCompanys === '2') {
-					if (this._storage.getAndParseFromStorage('ShowCompanys', { onlyCheckIfExist: true })) {
-						this.ShowCompanys = this._storage.getAndParseFromStorage('ShowCompanys', { decompressLZ: false });
+					if (hasShowCompanys) {
+						this.ShowCompanys = await this._storage.getAndParseFromStorage('ShowCompanys');
 
 						this.HasMultiplleCompanysPop = true;
 					}
@@ -807,41 +807,47 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	MoveToDohot(str = '') {
-		if (!this._storage.getAndParseFromStorage('Updating', { onlyCheckIfExist: true })) {
-			this.Loading = true;
-			if (str) {
-				this.router.navigate(['dohot-b2b']);
-				return;
-			}
-			this.router.navigate(['dohot']);
-		} else {
+		const isUpdating = this._storage.doesKeyExistInStorage('Updating');
+		if (isUpdating) {
 			this._ss.isMovingToDohot = true;
 			this.MoveToClients();
+			return;
 		}
+
+		this.Loading = true;
+		if (str) {
+			this.router.navigate(['dohot-b2b']);
+			return;
+		}
+		this.router.navigate(['dohot']);
 	}
 
 	MoveToDailyReport() {
-		if (!this._storage.getAndParseFromStorage('Updating', { onlyCheckIfExist: true })) {
-			this.Loading = true;
-			this.router.navigate(['daily-report']);
-		} else {
+		const isUpdating = this._storage.doesKeyExistInStorage('Updating');
+		if (isUpdating) {
 			this.MoveToClients();
+			return;
 		}
+
+		this.Loading = true;
+		this.router.navigate(['daily-report']);
 	}
 
 	MoveToDailyReportReceipts() {
-		if (!this._storage.getAndParseFromStorage('Updating', { onlyCheckIfExist: true })) {
-			this.Loading = true;
-			this.router.navigate(['dashboard-receipts-agent'], { queryParams: { date: 'today' } });
-		} else {
+		const isUpdating = this._storage.doesKeyExistInStorage('Updating');
+		if (isUpdating) {
 			this.MoveToClients();
+			return;
 		}
+
+		this.Loading = true;
+		this.router.navigate(['dashboard-receipts-agent'], { queryParams: { date: 'today' } });
 	}
 
-	UpdateDb() {
+	async UpdateDb() {
 		if (this._ss.burgerMenu) this.showHideMenu();
-		localStorage.removeItem('lastupdate');
-		this._storage.storeLocalDBUpdate('Updating', true, { compressLZ: false });
+		this._storage.clearLocalstorageByKey('lastupdate');
+		await this._storage.storeLocalDBUpdate('Updating', true);
 		const likut = this._likut.isLikutAppActiveWithAlternateRoutes$.value;
 		const trucks = this._truckLoading.isTruckLoadingOrTruckDistributionAppsActive$.value;
 		if (likut || trucks) {
@@ -979,14 +985,14 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	resolveWhetherWillNeedToUpdate(): boolean {
-		const lastUpdate = this._storage.getAndParseFromStorage('lastupdate', { onlyCheckIfExist: true });
+	async resolveWhetherWillNeedToUpdate(): Promise<boolean> {
+		const lastUpdate = this._storage.doesKeyExistInStorage('lastupdate');
 
 		if (!lastUpdate) return true;
 
-		const updatingExists = this._storage.getAndParseFromStorage('Updating', { onlyCheckIfExist: true });
+		const willNeedToUpdate = await this._storage.getAndParseFromStorage('Updating', { parseJSON: false });
 
-		return updatingExists && this._storage.getAndParseFromStorage('Updating', { parseJSON: false, decompressLZ: false }) !== 'false';
+		return willNeedToUpdate !== 'false';
 	}
 
 	showHideMenu(): void {
@@ -1050,7 +1056,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	openCustomerInformationOverrideModal() {
-		const customerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation')));
+		const customerInformation = this._storage.getAndParseCustomerInformation();
 
 		this.dialog.open(CustomerInformationOverrideModalComponent, {
 			// width: '250px',

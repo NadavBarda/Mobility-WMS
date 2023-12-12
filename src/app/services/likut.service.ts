@@ -1,6 +1,5 @@
 import { EventEmitter, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { compress } from 'lz-string';
 import { BehaviorSubject } from 'rxjs';
 import SignaturePad from 'signature_pad';
 import { LikutProductDisplayNewRoute } from '../components/likut-task/likut-task.component';
@@ -23,9 +22,9 @@ import {
 import { AllProducts, DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
 import { AdminTypes } from '../Interfaces/users';
 import { translateDateForSQLServer } from '../Utility/functions';
+import { StorageService } from './storage.service';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
-import { Time } from './util.service';
 
 export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
 
@@ -89,7 +88,7 @@ type LikutMekabelOpened = {
 	providedIn: 'root',
 })
 export class LikutService {
-	constructor(private _ss: StoreService, private _text: TextService, private router: Router) {
+	constructor(private _ss: StoreService, private _text: TextService, private router: Router, private _storage: StorageService) {
 		this.handleLikutInit();
 	}
 	likutOpenedNewRoutesState: { sub: LikutSubSQL[]; task: LikutDisplayMain } = {
@@ -250,7 +249,7 @@ export class LikutService {
 	handleSetupCanSeeReportsBasedOnCustomerInformation() {
 		if (!this._ss.CustomerInformation?.LikutReportsCanSee) return;
 
-		const reportsSplit: string = this._ss.CustomerInformation.LikutReportsCanSee.split(',');
+		const reportsSplit: string[] = this._ss.CustomerInformation.LikutReportsCanSee.split(',');
 
 		this.canSeeManageOrder = reportsSplit.includes('0');
 		this.canSeeManageCertainStatuses = reportsSplit.includes('1');
@@ -566,7 +565,7 @@ export class LikutService {
 			extras: this.likutMekabelOpenedState.extras,
 		};
 
-		const products = localStorage.getItem('AllProducts');
+		const products = await this._storage.getAndParseFromStorage('AllProducts');
 
 		if (!products) {
 			try {
@@ -577,7 +576,7 @@ export class LikutService {
 								return reject();
 							}
 
-							localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+							this._storage.storeLocalDBUpdate('AllProducts', res.recordset);
 
 							resolve();
 						},

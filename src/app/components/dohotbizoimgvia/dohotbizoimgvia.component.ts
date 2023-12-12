@@ -3,13 +3,12 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Location } from '@angular/common';
-import { decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
 import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
-import { ExcelObject, UtilService } from 'src/app/services/util.service';
+import { UtilService } from 'src/app/services/util.service';
 import { BizoimGviaResponse } from 'src/app/Interfaces/reports';
 import { SQLResponse } from '../../Interfaces/SQL-interfaces';
-import { utils, writeFile } from 'xlsx';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-dohotbizoimgvia',
@@ -17,7 +16,7 @@ import { utils, writeFile } from 'xlsx';
 	styleUrls: ['./dohotbizoimgvia.component.scss'],
 })
 export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, private _util: UtilService) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, private _util: UtilService) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -65,12 +64,11 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 
 	windowWidth = innerWidth;
 
-	async ngOnInit(): Promise<void> {
+	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -129,16 +127,19 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (localStorage.getItem('AllProducts') !== null) {
-			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-			this.AllProducts = JSON.parse(this.AllProducts);
-			this.AllProductsSearch = this.AllProducts;
+		const products = await this._storage.getAndParseFromStorage('AllProducts');
+
+		if (products) {
+			this.AllProductsSearch = this.AllProducts = products;
 		} else {
 			this.router.navigate(['clients']);
+			return;
 		}
 
-		if (localStorage.getItem('AllClients')) {
-			this.allClients = JSON.parse(decompress(localStorage.getItem('AllClients')));
+		const clients = await this._storage.getAndParseFromStorage('AllClients');
+
+		if (clients) {
+			this.allClients = clients;
 		}
 	}
 

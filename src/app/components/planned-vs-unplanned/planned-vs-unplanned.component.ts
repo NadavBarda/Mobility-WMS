@@ -1,19 +1,16 @@
-import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
 import { Router } from '@angular/router';
-import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil, Observable, map, startWith, combineLatest, tap } from 'rxjs';
-import { Bizoim, BizoimClient, BizoimClientResponse, BizoimConcentrated } from 'src/app/Interfaces/agent-sales-quantities';
-import { SQLError } from 'src/app/Interfaces/SQL-interfaces';
+import { Subject, BehaviorSubject, takeUntil, Observable, map, startWith, combineLatest } from 'rxjs';
+import { Bizoim, BizoimClient } from 'src/app/Interfaces/agent-sales-quantities';
 import { visistsPlannedVsUnplannedStatuses, VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
-import { Users } from 'src/app/Interfaces/users';
 import { LoadingService } from 'src/app/services/loading.service';
-import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
-import { Time, UtilService } from 'src/app/services/util.service';
-import { environment } from 'src/environments/environment';
+import { StoreService } from 'src/app/services/store.service';
+import { UtilService } from 'src/app/services/util.service';
 import { PlannedVsUnplannedStatistics, VisitsService } from 'src/app/services/visits.service';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-planned-vs-unplanned',
@@ -22,6 +19,7 @@ import { translateDateForSQLServer } from 'src/app/Utility/functions';
 })
 export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 	constructor(
+		private _storage: StorageService,
 		public _ss: StoreService,
 		public router: Router,
 		public _fb: FormBuilder,
@@ -78,14 +76,13 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 	totalSum$: Observable<number>;
 	totalAverage$: Observable<number>;
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		this._date.setLocale('he-IL');
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////

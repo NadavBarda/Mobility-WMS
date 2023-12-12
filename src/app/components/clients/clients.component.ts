@@ -1,13 +1,12 @@
-import { Component, OnInit, HostListener, OnDestroy, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, debounceTime, distinctUntilChanged, of, Subject, Subscription, takeUntil, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, debounceTime, Subject, Subscription, takeUntil, throwError } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
-import { Time, UtilService } from 'src/app/services/util.service';
+import { UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { SafeResourceUrl } from '@angular/platform-browser';
@@ -15,7 +14,6 @@ import { TextService } from 'src/app/services/text.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { AllClientsLocal } from 'src/app/Interfaces/clients';
 import { B2bService } from 'src/app/services/b2b.service';
-import { environment } from 'src/environments/environment';
 import { normalizeNumber } from 'src/app/Utility/functions';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
@@ -24,6 +22,7 @@ import { AppStyleService } from 'src/app/services/app-style.service';
 import { Special, SpecialInCartObj } from 'src/app/Interfaces/special';
 import { OrderState, Product } from 'src/app/Interfaces/all-products';
 import ChangedDate from 'src/app/Helpers/changedDate';
+import { LoadingService } from 'src/app/services/loading.service';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -46,6 +45,7 @@ type TeudotStat = { all: number; orders: number; returns: number };
 })
 export class ClientsComponent implements OnInit, OnDestroy {
 	constructor(
+		public _loading: LoadingService,
 		public _ss: StoreService,
 		public router: Router,
 		public _fb: FormBuilder,
@@ -204,7 +204,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
-		if (!this._storage.getAndParseFromStorage('AllClients', { onlyCheckIfExist: true })) {
+		this._loading.changeLoadingStatuses({ isLoading: true });
+
+		const hasAnyClients = await this._storage.doesIndexDBTableHaveValue('AllClients');
+		if (!hasAnyClients) {
 			alert('אנא עדכן נתונים');
 			this.router.navigate(['home']);
 			return;
@@ -215,8 +218,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (!this._ss.CustomerInformation && this._storage.getAndParseFromStorage('CustomerInformation', { onlyCheckIfExist: true })) {
-			this._ss.CustomerInformation = this._storage.getAndParseFromStorage('CustomerInformation');
+		if (!this._ss.CustomerInformation) {
+			if (!this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				alert('אנא עדכן נתונים');
+				this.router.navigate(['home']);
+				return;
+			}
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
@@ -234,44 +242,51 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		if (localStorage.getItem('Updating') === null) {
-			const ls = localStorage.getItem('SpecPriceSs');
-			const ls2 = localStorage.getItem('AllProductsPricess');
+		this._loading.changeLoadingStatuses({ isLoading: true });
 
-			if (ls !== null && ls2 !== null && this._ss.AllProductsPricess === null && this._ss.AllProductsInfo === null) {
-				this._ss.AllProductsInfo = JSON.parse(decompress(ls));
-				this._ss.AllProductsPricess = JSON.parse(decompress(ls2));
+		if (!this._storage.doesKeyExistInStorage('Updating')) {
+			if (this._ss.AllProductsPricess === null) {
+				const hasAnyroductsPriceSs = await this._storage.doesIndexDBTableHaveValue('AllProductsPricess');
+				if (this.AllProductsPricess) {
+					this._ss.AllProductsPricess = await this._storage.getAndParseFromStorage('AllProductsPricess');
+				}
+			}
+			if (this._ss.AllProductsInfo === null) {
+				const hasAnySpecPriceProductsInfo = await this._storage.doesIndexDBTableHaveValue('SpecPriceSs');
+				if (hasAnySpecPriceProductsInfo) {
+					this._ss.AllProductsInfo = await this._storage.getAndParseFromStorage('SpecPriceSs');
+				}
 			}
 
 			if (!this._ss.FilterMigvan?.length) {
 				this._ss.FilterMigvan = [];
 
-				const ls3 = localStorage.getItem('_ss.FilterMigvan');
+				const hasFilterMigvan = await this._storage.doesIndexDBTableHaveValue('_ss.FilterMigvan');
 
-				if (ls3 !== null) {
-					this._ss.FilterMigvan = JSON.parse(decompress(ls3));
+				if (hasFilterMigvan) {
+					this._ss.FilterMigvan = await this._storage.getAndParseFromStorage('_ss.FilterMigvan');
 				}
 			}
 
 			this._ss.Mehironim = [];
 
-			const ls4 = localStorage.getItem('_ss.Mehironim');
+			const hasMehironim = await this._storage.doesIndexDBTableHaveValue('_ss.Mehironim');
 
-			if (ls4 !== null) {
-				this._ss.Mehironim = JSON.parse(decompress(ls4));
+			if (hasMehironim) {
+				this._ss.Mehironim = await this._storage.getAndParseFromStorage('_ss.Mehironim');
 			}
 
-			const ls5 = localStorage.getItem('AllProducts');
+			const hasAllProducts = await this._storage.doesIndexDBTableHaveValue('AllProducts');
 
-			if (ls5 !== null) {
-				this._ss.ProductCompany = JSON.parse(decompress(ls5));
+			if (hasAllProducts) {
+				this._ss.ProductCompany = await this._storage.getAndParseFromStorage('AllProducts');
 			}
 		}
 
-		const docTypeFromLS = localStorage.getItem('AllDocTypesSave');
+		const hasDocTypeFromLS = await this._storage.doesIndexDBTableHaveValue('AllDocTypesSave');
 
-		if (docTypeFromLS) {
-			this.AllDocTypesSave = JSON.parse(decompress(docTypeFromLS));
+		if (hasDocTypeFromLS) {
+			this.AllDocTypesSave = await this._storage.getAndParseFromStorage('AllDocTypesSave');
 		}
 
 		if (localStorage.getItem('Admin') !== null) {
@@ -338,10 +353,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				toSubtract = 1;
 			}
 
-			this.SupplyDateTeuda = new Date(this.Date.getTime() + 1000 * 60 * 60 * 24 * (AddToSupplyDate - toSubtract)).toISOString().slice(0, 10);
+			this.SupplyDateTeuda = new Date(this.Date.getTime() + 1000 * 60 * 60 * 24 * (+AddToSupplyDate - toSubtract)).toISOString().slice(0, 10);
 		}
 
-		if (localStorage.getItem('lastupdate') === null) {
+		if (!this._storage.doesKeyExistInStorage('lastupdate')) {
 			this.router.navigate(['home']);
 			return;
 		}
@@ -364,10 +379,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			if (this.Datee.toString().slice(0, 13) !== this.DateUpdate.toISOString().toString().slice(0, 13)) {
 				localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
 
-				if (this._ss.CustomerInformation.CustChangeCss6 === '1') {
-					localStorage.setItem('lastupdate', '0');
-					localStorage.setItem('ManualUpdate', 'true');
-				}
+				// if (this._ss.CustomerInformation.CustChangeCss6 === '1') {
+				// 	localStorage.setItem('lastupdate', '0');
+				// 	localStorage.setItem('ManualUpdate', 'true');
+				// }
 
 				// window.location.reload()
 			}
@@ -388,8 +403,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-		this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
-		this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
+		this.AllClientsSearch = await this._storage.getAndParseFromStorage('AllClients');
 
 		if (this.isSuppliersPage$.value) {
 			this.AllClientsSearch = this.AllClientsSearch.filter(client => client.CE4 && client.CE4.toLowerCase().includes('supplier'));
@@ -446,6 +460,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		const clientsArray = [];
+
 		if (this._ss.AllClientsHold !== null && !this.isSuppliersPage$.value) {
 			for (let x = 0; x < this._ss.AllClientsHold.length; x++) {
 				this._ss.AllClientsHold[x].Azmana = false;
@@ -468,11 +484,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					}
 				}
 
-				this.AllClients.push(this._ss.AllClientsHold[x]);
+				clientsArray.push(this._ss.AllClientsHold[x]);
 			}
 
 			// this.showingOnlyMaslul = true;
 		} else {
+			// console.log(this.AllClientsSearch);
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				for (let y = 0; y < this.PendingBikor.length; y++) {
 					if (this.PendingBikor[y].Knisa === this.AllClientsSearch[x].ClientId) {
@@ -486,12 +503,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					}
 				}
 
-				this.AllClients.push(this.AllClientsSearch[x]);
+				clientsArray.push(this.AllClientsSearch[x]);
 			}
 		}
 
 		setTimeout(() => {
-			const selectedIndex = this.AllClients.findIndex(elem => elem.ClientId === this._ss.ClientForRETURN);
+			const selectedIndex = clientsArray.findIndex(elem => elem.ClientId === this._ss.ClientForRETURN);
 			if (this.virtualScroll && selectedIndex > -1) {
 				this.virtualScroll.scrollToIndex(selectedIndex);
 			}
@@ -525,9 +542,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		});
 
 		if (this.Updating !== 'false') {
+			this._loading.changeLoadingStatuses({ isLoading: false });
 			await this.updateAllLocalStorage();
 			return;
 		}
+		this._loading.changeLoadingStatuses({ isLoading: true });
+
 		this._alert.handleAlertLogic(MsgType.afterUpdateLocal.msgType);
 
 		if (this._ss.CustomerInformation.ClientsPageExtraInfo !== '1') {
@@ -605,6 +625,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.totalOpenTeudot.sum.all = this.totalOpenTeudot.sum.orders + -this.totalOpenTeudot.sum.returns;
 
+		this.AllClients = clientsArray;
+
+		this._loading.changeLoadingStatuses({ isLoading: false });
 		if ((this._b2b.isB2BAgent$.value || this.isCatalogAgent) && this.AllClients.length === 1) {
 			this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
 			return;
@@ -620,6 +643,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			// changes for specificcompany aren't ready for other views
 			localStorage.setItem('view', 'inline');
 		}
+
+		this._loading.changeLoadingStatuses({ isLoading: false });
 
 		this.destroy$.next();
 		this.destroy$.complete();
@@ -885,7 +910,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	MaslulPickPop = false;
 
-	maslol() {
+	async maslol() {
 		this.MaslulPickPop = false;
 
 		this.resetOtherFilters();
@@ -893,8 +918,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		if (this.form.controls['MaslulDate'].value === '' || this.form.controls['MaslulDate'].value === null) {
 			if (localStorage.getItem('Maslul') !== null) {
 				this.AllClients = [];
-				this.Maslul = decompress(localStorage.getItem('Maslul'));
-				this.Maslul = JSON.parse(this.Maslul);
+				this.Maslul = await this._storage.getAndParseFromStorage('Maslul');
+
+				this.Maslul ||= [];
 
 				for (let x = 0; x < this.Maslul.length; x++) {
 					for (let y = 0; y < this.AllClientsSearch.length; y++) {
@@ -919,7 +945,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						this.Maslul = res;
 						this.Maslul = this.Maslul.recordset;
 
-						localStorage.setItem('Maslul', compress(JSON.stringify(this.Maslul)));
+						this._storage.storeLocalDBUpdate('Maslul', this.Maslul);
 
 						for (let x = 0; x < this.Maslul.length; x++) {
 							for (let y = 0; y < this.AllClientsSearch.length; y++) {
@@ -944,10 +970,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				});
 			}
 		} else {
-			if (localStorage.getItem('Maslul') !== null) {
+			const maslul = await this._storage.getAndParseFromStorage('Maslul');
+			if (maslul) {
 				this.AllClients = [];
-				this.Maslul = decompress(localStorage.getItem('Maslul'));
-				this.Maslul = JSON.parse(this.Maslul);
+				this.Maslul = maslul;
 
 				for (let x = 0; x < this.Maslul.length; x++) {
 					for (let y = 0; y < this.AllClientsSearch.length; y++) {
@@ -972,7 +998,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this.Maslul = res;
 					this.Maslul = this.Maslul.recordset;
 
-					localStorage.setItem('Maslul', compress(JSON.stringify(this.Maslul)));
+					this._storage.storeLocalDBUpdate('Maslul', this.Maslul);
 
 					for (let x = 0; x < this.Maslul.length; x++) {
 						for (let y = 0; y < this.AllClientsSearch.length; y++) {
@@ -1183,7 +1209,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	Ordonvar;
 	Retonvar;
 
-	MoveToProductsAzmana(ClientId, company, DocType, DocTypeName) {
+	async MoveToProductsAzmana(ClientId, company, DocType, DocTypeName) {
 		for (let x = 0; x < this.AllClients.length; x++) {
 			if (this.AllClients[x].ClientId === ClientId) {
 				this._ss.OneClientInfo = this.AllClients[x];
@@ -1255,8 +1281,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 					if (localStorage.getItem('AllDocTypesSave') !== null) {
 						this.DocTypePerClient = [];
-						this.AllDocTypesSave = decompress(localStorage.getItem('AllDocTypesSave'));
-						this.AllDocTypesSave = JSON.parse(this.AllDocTypesSave);
+						this.AllDocTypesSave = await this._storage.getAndParseFromStorage('AllDocTypesSave');
 
 						for (let x = 0; x < this.AllDocTypesSave.length; x++) {
 							if (this.AllDocTypesSave[x].Company === company && this.AllDocTypesSave[x].ClientID === ClientId) {
@@ -1278,7 +1303,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 									this.AllDocTypesSave[x].Show = 1;
 								}
 
-								localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
+								this._storage.storeLocalDBUpdate('AllDocTypesSave', this.AllDocTypesSave);
 
 								for (let x = 0; x < this.AllDocTypesSave.length; x++) {
 									if (this.AllDocTypesSave[x].Company === company && this.AllDocTypesSave[x].ClientID === ClientId) {
@@ -1739,24 +1764,25 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.showDepartmentsPopup = value;
 	}
 
-	showHideSortPopup(value: boolean): void {
+	async showHideSortPopup(value: boolean) {
 		if (!this.canSeePrices) {
 			return;
 		}
 		if (value) {
 			setTimeout(() => {
-				document.querySelector('.order-popup.order-popup_sort.popup__content').classList.add('open');
+				const popup = document.querySelector('.order-popup.order-popup_sort.popup__content');
+				if (popup) popup.classList.add('open');
 			}, 10);
 			this.showSortPopup = value;
 
-			const ls = localStorage['receiptsToSend'];
-			if (ls) {
-				this._receipts.receiptsWaitingToBeSent = JSON.parse(decompress(ls));
-				console.log(this._receipts.receiptsWaitingToBeSent);
+			const anyReceipts = await this._storage.getAndParseFromStorage('receiptsToSend');
+			if (anyReceipts) {
+				this._receipts.receiptsWaitingToBeSent = anyReceipts;
 			}
 		} else {
 			setTimeout(() => {
-				document.querySelector('.order-popup.order-popup_sort.popup__content').classList.remove('open');
+				const popup = document.querySelector('.order-popup.order-popup_sort.popup__content');
+				if (popup) popup.classList.remove('open');
 			}, 10);
 			setTimeout(() => {
 				this.showSortPopup = value;
@@ -2713,11 +2739,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this._receipts.receiptsWaitingToBeSent = this._receipts.receiptsWaitingToBeSent.filter(rcp => rcp.DocNum !== rcpt.DocNum);
 
 				if (this._receipts.receiptsWaitingToBeSent.length) {
-					const ls = compress(JSON.stringify(this._receipts.receiptsWaitingToBeSent));
-
-					localStorage['receiptsToSend'] = ls;
+					this._storage.storeLocalDBUpdate('receiptsToSend', this._receipts.receiptsWaitingToBeSent);
 				} else {
-					localStorage.removeItem('receiptsToSend');
+					this._storage.removeLocalDBUpdate('receiptsToSend');
 					this._receipts.chequesArray = [];
 				}
 			} catch (err) {
@@ -2865,7 +2889,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 
 			if (this.hasSpecials) {
-				this.tryToBuildSpecials()
+				this.tryToBuildSpecials();
 				this.populateSpecials();
 			}
 
@@ -3333,18 +3357,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handleGetDoctypeParametersBeforeNavigateToProducts() {
+	async handleGetDoctypeParametersBeforeNavigateToProducts() {
 		const { company, ClientId } = this._ss.OneClientInfo;
 
-		if (localStorage.getItem('AllDocTypesSave') !== null) {
+		if (this._storage.doesKeyExistInStorage('AllDocTypesSave')) {
 			this.DocTypePerClient = [];
-			this.AllDocTypesSave = decompress(localStorage.getItem('AllDocTypesSave'));
-			this.AllDocTypesSave = JSON.parse(this.AllDocTypesSave);
+			this.AllDocTypesSave = await this._storage.getAndParseFromStorage('AllDocTypesSave');
 
 			this.handleFillDoctypeParametersAndNavigateToProducts();
 		} else {
 			this._ss.GetDocTypePerClientAll().subscribe(
-				res => {
+				async res => {
 					this.DocTypePerClient = [];
 					this.AllDocTypesSave = res;
 					this.AllDocTypesSave = this.AllDocTypesSave.recordset;
@@ -3353,7 +3376,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						this.AllDocTypesSave[x].Show = 1;
 					}
 
-					localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
+					await this._storage.storeLocalDBUpdate('AllDocTypesSave', this.AllDocTypesSave);
 
 					this.handleFillDoctypeParametersAndNavigateToProducts();
 				},
@@ -3378,10 +3401,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handleSettingUpItemExtraArrays() {
+	async handleSettingUpItemExtraArrays() {
 		if (!this.AllProducts || !this.AllProducts.length) {
-			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-			this.AllProducts = JSON.parse(this.AllProducts);
+			this.AllProducts = await this._storage.getAndParseFromStorage('AllProducts');
 		}
 
 		const itemExtraObject: { [key: string]: Set<string> } = {};
@@ -3496,9 +3518,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	async updateAllLocalStorage() {
-		localStorage.removeItem('ManualUpdate');
-		localStorage.removeItem('Updating');
-		localStorage.removeItem('SelectHearot');
+		this._storage.clearLocalstorageByKey('ManualUpdate');
+		this._storage.clearLocalstorageByKey('Updating');
+		this._storage.removeLocalDBUpdate('SelectHearot');
 
 		this.Loading = true;
 
@@ -3520,7 +3542,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.GetAllProducts()
 					.pipe(catchError(() => throwError(() => reject())))
 					.subscribe({
-						next: res => {
+						next: async res => {
 							if (typeof res === 'string') {
 								return reject();
 							}
@@ -3529,7 +3551,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 							getAllMGroups = keys.includes('MGroup');
 
-							localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+							await this._storage.storeLocalDBUpdate('AllProducts', res.recordset);
 							localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
 							localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
 
@@ -3562,7 +3584,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.GetDocTypePerClientAll()
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: (res: any) => {
+						next: async (res: any) => {
 							if (!res.recordset) return resolve();
 
 							this.DocTypePerClient = [];
@@ -3573,7 +3595,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 								this.AllDocTypesSave[x].Show = 1;
 							}
 
-							localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
+							await this._storage.storeLocalDBUpdate('AllDocTypesSave', this.AllDocTypesSave);
 
 							resolve();
 						},
@@ -3587,9 +3609,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.getAllMGroups()
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
-							next: res => {
+							next: async res => {
 								if (res !== 'ConnectionError' && res !== 'RequestError') {
-									localStorage.setItem('MGroups', compress(JSON.stringify(res.recordset)));
+									await this._storage.storeLocalDBUpdate('MGroups', res.recordset);
 								}
 
 								resolve();
@@ -3604,14 +3626,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.GetAllProductsandpricesnew()
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: (res: any) => {
+						next: async (res: any) => {
 							if (!res.recordset) return resolve();
 
 							this.AllProductsPricess = res.recordset;
 
 							// allproductspricessnew
 							// v_allproducts2comp
-							localStorage.setItem('AllProductsPricess', compress(JSON.stringify(this.AllProductsPricess)));
+							await this._storage.storeLocalDBUpdate('AllProductsPricess', this.AllProductsPricess);
 
 							resolve();
 						},
@@ -3629,7 +3651,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 							this.ShirionProducts = res.recordset;
 
-							localStorage.setItem('ShirionProducts', compress(JSON.stringify(this.ShirionProducts)));
+							this._storage.storeLocalDBUpdate('ShirionProducts', this.ShirionProducts);
 
 							resolve();
 						},
@@ -3643,11 +3665,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.GetAllClientsInfoDebt()
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: (res: any) => {
+						next: async (res: any) => {
 							if (!res.recordset) return resolve();
 
 							try {
-								localStorage.setItem('AllHovotHeaders', compress(JSON.stringify(res.recordset)));
+								await this._storage.storeLocalDBUpdate('AllHovotHeaders', res.recordset);
 							} catch (error) {
 								console.log(error);
 							}
@@ -3663,13 +3685,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.GetAllPricesAll()
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: (res: any) => {
+						next: async (res: any) => {
 							if (!res.recordset) return resolve();
 							this.SpecPriceSs = res.recordset;
 
 							try {
 								// V_AllProducts2Comp
-								localStorage.setItem('SpecPriceSs', compress(JSON.stringify(this.SpecPriceSs)));
+								await this._storage.storeLocalDBUpdate('SpecPriceSs', this.SpecPriceSs);
 							} catch (error) {
 								console.log(error);
 							}
@@ -3685,11 +3707,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.GetPricesNew()
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: (res: any) => {
+						next: async (res: any) => {
 							if (!res.recordset) return resolve();
 
 							try {
-								localStorage.setItem('_ss.Mehironim', compress(JSON.stringify(res.recordset)));
+								await this._storage.storeLocalDBUpdate('_ss.Mehironim', res.recordset);
 							} catch (error) {
 								console.log(error);
 							}
@@ -3704,11 +3726,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.GetMigvanFilterNew()
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: (res: any) => {
+						next: async (res: any) => {
 							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
 
 							try {
-								localStorage.setItem('_ss.FilterMigvan', compress(JSON.stringify(res.recordset)));
+								await this._storage.storeLocalDBUpdate('_ss.FilterMigvan', res.recordset);
 							} catch (error) {
 								console.log(error);
 							}
@@ -3724,10 +3746,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.GetMaslol()
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: (res: any) => {
+						next: async (res: any) => {
 							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
 
-							localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
+							await this._storage.storeLocalDBUpdate('Maslul', res.recordset);
 							resolve();
 						},
 					});
@@ -3739,12 +3761,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.GetCustInfo(this._ss.CustomerInformation.CustNum)
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: res => {
+						next: async res => {
 							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
 
 							this._ss.CustomerInformation = res.recordset[0];
 
-							localStorage.setItem('CustomerInformation', compress(JSON.stringify(this._ss.CustomerInformation)));
+							await this._storage.storeLocalDBUpdate('CustomerInformation', this._ss.CustomerInformation);
 
 							this._receipts.refreshReceiptsParameters();
 							this._text.refreshCustomerParameters();
@@ -3803,10 +3825,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.GetGroupDiscounts()
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: res => {
+						next: async res => {
 							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
 
-							localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(res.recordset)));
+							await this._storage.storeLocalDBUpdate('allGroupDiscounts', res.recordset);
 
 							resolve();
 						},
@@ -3819,12 +3841,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.SelectHearot(this._ss.CompanyNum)
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: (res: any) => {
+						next: async (res: any) => {
 							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
 
 							this._ss.selectHearotForTeuda = res.recordset;
 
-							localStorage.setItem('SelectHearot', JSON.stringify(this._ss.selectHearotForTeuda));
+							await this._storage.storeLocalDBUpdate('SelectHearot', this._ss.selectHearotForTeuda);
 
 							resolve();
 						},
@@ -3837,12 +3859,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.getAllSpecials()
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: res => {
+						next: async res => {
 							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
 
 							this._ss.allSpecials = res.recordset;
 
-							localStorage.setItem('allSpecials', JSON.stringify(this._ss.allSpecials));
+							await this._storage.storeLocalDBUpdate('allSpecials', this._ss.allSpecials);
 
 							resolve();
 						},
@@ -3855,9 +3877,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.getDocSpecialProducts()
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: (res: any) => {
+						next: async (res: any) => {
 							if (res !== 'ConnectionError' && res !== 'RequestError') {
-								localStorage.setItem('DocSpecialProducts', compress(JSON.stringify(res.recordset)));
+								await this._storage.storeLocalDBUpdate('DocSpecialProducts', res.recordset);
 							}
 
 							resolve();
@@ -3871,10 +3893,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.getAlerts()
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: res => {
+						next: async res => {
 							if (res !== 'ConnectionError' && res !== 'RequestError') {
 								this._alert.Alerts = res.recordset.map(alert => ({ ...alert, JSON: typeof alert.JSON === 'string' ? JSON.parse(alert.JSON) : alert.JSON }));
-								localStorage.setItem('Alerts', compress(JSON.stringify(this._alert.Alerts)));
+								await this._storage.storeLocalDBUpdate('Alerts', this._alert.Alerts);
 							}
 
 							resolve();
@@ -3889,9 +3911,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.getStockFromStockTable()
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
-							next: res => {
+							next: async res => {
 								if (res !== 'ConnectionError' && res !== 'RequestError') {
-									localStorage.setItem('StockOriginal', compress(JSON.stringify(res.recordset)));
+									await this._storage.storeLocalDBUpdate('StockOriginal', res.recordset);
 								}
 
 								resolve();
@@ -3906,9 +3928,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.getConcentrateProducts()
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
-							next: res => {
+							next: async res => {
 								if (res !== 'ConnectionError' && res !== 'RequestError') {
-									localStorage.setItem('Concentrate', compress(JSON.stringify(res.recordset)));
+									await this._storage.storeLocalDBUpdate('Concentrate', res.recordset);
 								}
 
 								resolve();
@@ -3924,9 +3946,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.getItemPacks()
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
-							next: res => {
+							next: async res => {
 								if (res !== 'ConnectionError' && res !== 'RequestError') {
-									localStorage.setItem('ItemPacks', compress(JSON.stringify(res.recordset)));
+									await this._storage.storeLocalDBUpdate('ItemPacks', res.recordset);
 								}
 
 								resolve();
@@ -3938,9 +3960,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			if (this._receipts.sendAllOpenReceiptsOnMorningDBUpdate) {
 				this.Status = 'שולח קבלות פתוחות';
 
-				const ls = localStorage['receiptsToSend'];
-				if (ls) {
-					this._receipts.receiptsWaitingToBeSent = JSON.parse(decompress(ls));
+				const receipts = await this._storage.getAndParseFromStorage('receiptsToSend');
+				if (receipts) {
+					this._receipts.receiptsWaitingToBeSent = receipts;
 
 					for (const rcpt of this._receipts.receiptsWaitingToBeSent) {
 						const rcptWithoutName = { ...rcpt };
@@ -3968,11 +3990,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							this._receipts.receiptsWaitingToBeSent = this._receipts.receiptsWaitingToBeSent.filter(rcp => rcp.DocNum !== rcpt.DocNum);
 
 							if (this._receipts.receiptsWaitingToBeSent.length) {
-								const ls = compress(JSON.stringify(this._receipts.receiptsWaitingToBeSent));
-
-								localStorage['receiptsToSend'] = ls;
+								this._storage.storeLocalDBUpdate('receiptsToSend', this._receipts.receiptsWaitingToBeSent);
 							} else {
-								localStorage.removeItem('receiptsToSend');
+								this._storage.removeLocalDBUpdate('receiptsToSend');
 								this._receipts.chequesArray = [];
 							}
 						} catch (err) {
@@ -3990,7 +4010,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						.subscribe({
 							next: res => {
 								if (res !== 'ConnectionError' && res !== 'RequestError') {
-									localStorage.setItem('Banks', compress(JSON.stringify(res.recordset)));
+									this._storage.storeLocalDBUpdate('Banks', res.recordset);
 								}
 
 								resolve();
@@ -4031,9 +4051,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handlePopulateProductHash() {
+	async handlePopulateProductHash() {
 		if (!Object.getOwnPropertyNames(this.productsHash).length) {
-			const products = localStorage.getItem('AllProducts');
+			const products = await this._storage.getAndParseFromStorage('AllProducts');
 
 			if (!products) {
 				localStorage.removeItem('lastupdate');
@@ -4041,7 +4061,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this.router.navigate(['home']);
 			}
 
-			this.productsHash = JSON.parse(decompress(products)).reduce((prev, curr) => {
+			this.productsHash = products.reduce((prev, curr) => {
 				prev[curr.ProductId] = curr;
 				return prev;
 			}, {});
@@ -4060,19 +4080,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	tryToBuildSpecials() {
+	async tryToBuildSpecials() {
 		if (this._ss.allSpecials.length) {
 			this.allSpecials = this._ss.allSpecials;
 			return;
 		}
 
-		const hasAllSpecials = this._storage.getAndParseFromStorage('allSpecials', { onlyCheckIfExist: true });
-		if (!hasAllSpecials) {
+		const allSpecials = await this._storage.doesIndexDBTableHaveValue('allSpecials');
+		if (!allSpecials) {
 			this.allSpecials = [];
 			return;
 		}
 
-		this.allSpecials = this._ss.allSpecials = this._storage.getAndParseFromStorage('allSpecials');
+		this.allSpecials = this._ss.allSpecials = await this._storage.getAndParseFromStorage('allSpecials');
 
 		if (this._ss.allSpecials.length) {
 			const today = new ChangedDate().getChangedTime().getTime();

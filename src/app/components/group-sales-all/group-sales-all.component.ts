@@ -1,13 +1,10 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
-import { decompress } from 'lz-string';
 import { BehaviorSubject, map, Observable, Subject, takeUntil } from 'rxjs';
-import { BrandResponse } from 'src/app/Interfaces/brand-response';
 import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 import { StoreService } from 'src/app/services/store.service';
-import { ExcelObject } from 'src/app/services/util.service';
-import { utils, writeFile } from 'xlsx';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-group-sales-all',
@@ -15,7 +12,7 @@ import { utils, writeFile } from 'xlsx';
 	styleUrls: ['./group-sales-all.component.scss'],
 })
 export class GroupSalesAllComponent implements OnInit, OnDestroy {
-	constructor(private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
+	constructor(private _storage: StorageService, private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -67,11 +64,10 @@ export class GroupSalesAllComponent implements OnInit, OnDestroy {
 	currentPage$ = new BehaviorSubject<'First' | 'Second' | 'Third'>('First');
 	excelFilename$: Observable<string>;
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 

@@ -1,11 +1,8 @@
-import { Component, OnInit, ViewChild, ElementRef, OnDestroy, AfterViewInit, ViewChildren } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators, AbstractControl, FormControl } from '@angular/forms';
-import { decompress } from 'lz-string';
-// import jspdf from 'jspdf';
-// import html2canvas from 'html2canvas';
-import { BehaviorSubject, combineLatest, debounceTime, distinctUntilChanged, fromEvent, map, Observable, startWith, Subject, Subscription, takeUntil } from 'rxjs';
+import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
+import { BehaviorSubject, combineLatest, fromEvent, startWith, Subject, takeUntil } from 'rxjs';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { environment } from 'src/environments/environment';
 import { TextService } from 'src/app/services/text.service';
@@ -13,6 +10,7 @@ import { MarkerInfo, TeudaMarkerPopupData } from 'src/app/services/marker.servic
 import { UtilService } from 'src/app/services/util.service';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { Users } from 'src/app/Interfaces/users';
+import { StorageService } from 'src/app/services/storage.service';
 
 const TEUDA_TYPES = {
 	'11': 'הזמנה',
@@ -31,7 +29,15 @@ const TEUDA_TYPES = {
 	styleUrls: ['./mobilitydashbord.component.scss'],
 })
 export class MobilitydashbordComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _text: TextService, private _util: UtilService, public device: DeviceInfoService) {}
+	constructor(
+		private _storage: StorageService,
+		public _ss: StoreService,
+		private router: Router,
+		private _fb: FormBuilder,
+		public _text: TextService,
+		private _util: UtilService,
+		public device: DeviceInfoService,
+	) {}
 
 	form: FormGroup;
 	Teudot;
@@ -142,14 +148,13 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	allAgentsRecord: Record<string, Users> = {};
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		this._ss.OneClientInfoDebt = null;
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			} else {
 				this.router.navigate(['home']);
 				return;
@@ -193,10 +198,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			this.SeeTrucks = '1';
 		}
 
-		const allClientsFromLS = localStorage.getItem('AllClients');
-
-		if (allClientsFromLS) {
-			this.allClients = JSON.parse(decompress(allClientsFromLS));
+		const clientsFromStorage = await this._storage.getAndParseFromStorage('AllClients');
+		if (clientsFromStorage) {
+			this.allClients = clientsFromStorage;
 		}
 
 		if (localStorage.getItem('LocalSaveTrucksSent') !== null) {

@@ -1,17 +1,12 @@
-import { AfterViewChecked, AfterViewInit, Component, ElementRef, OnChanges, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
-import { FormBuilder, FormControl, Validators } from '@angular/forms';
+import { Component, ElementRef, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { Router } from '@angular/router';
-import { decompress } from 'lz-string';
-import { IDropdownSettings } from 'ng-multiselect-dropdown';
-import { Subject, BehaviorSubject, takeUntil, map, catchError, of, from, mergeMap, take, tap, Subscription } from 'rxjs';
+import { Subject, takeUntil, Subscription } from 'rxjs';
 import { ByClient, ByDate, ByDateDisplay } from 'src/app/Interfaces/reports';
-import { Users } from 'src/app/Interfaces/users';
-import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
-import { environment } from 'src/environments/environment';
+import { StoreService } from 'src/app/services/store.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { DebtByDateService, DebtMode, RefreshSubjectArguements } from 'src/app/services/debt-by-date.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
-import { CompaniesResponse } from 'src/app/Interfaces/companies';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-dohot-lekohot-hovot-by-date',
@@ -19,7 +14,7 @@ import { CompaniesResponse } from 'src/app/Interfaces/companies';
 	styleUrls: ['./dohot-lekohot-hovot-by-date.component.scss'],
 })
 export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
-	constructor(private _ss: StoreService, private router: Router, public _loading: LoadingService, private _router: Router, public _debtByDate: DebtByDateService) {}
+	constructor(private _storage: StorageService, private _ss: StoreService, private router: Router, public _loading: LoadingService, private _router: Router, public _debtByDate: DebtByDateService) {}
 
 	navigate$: Subscription;
 
@@ -42,9 +37,8 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -56,31 +50,19 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		const [
-			UserName,
-			AgentId,
-			AllClients,
-			// , allHovotLS
-		] = [
-			localStorage.getItem('UserName'),
-			localStorage.getItem('AgentId'),
-			localStorage.getItem('AllClients'),
-			// localStorage.getItem('AllHovotHeaders'),
-		];
+		const [UserName, AgentId] = [localStorage.getItem('UserName'), localStorage.getItem('AgentId')];
+
+		const AllClients = await this._storage.getAndParseFromStorage('AllClients');
 
 		if (UserName === null || AgentId === null || AllClients === null) {
 			this.router.navigate(['login']);
+			return;
 		}
 
 		this._ss.UserNameConnected = UserName;
 		this._ss.AgentIdConnected = AgentId;
 
-		if (!AllClients) {
-			this.router.navigate(['login']);
-			return;
-		}
-
-		this.clientsFromStorage = JSON.parse(decompress(AllClients));
+		this.clientsFromStorage = AllClients;
 
 		this.setupFormFunctionality();
 

@@ -1,9 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
-import { compress, decompress } from 'lz-string';
-import { environment } from '../../../environments/environment';
+import { FormBuilder, Validators } from '@angular/forms';
 import { Password, UtilService } from 'src/app/services/util.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { AdminTypes, LoginUser } from 'src/app/Interfaces/users';
@@ -11,10 +9,11 @@ import { CookieService } from 'ngx-cookie';
 import { AlertService } from 'src/app/services/alert.service';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
-import { customerInformationMockTest, customerInformationMockIdan88, userResponseMock } from './login-mock';
+import { customerInformationMockTest, userResponseMock } from './login-mock';
 import { StorageService } from 'src/app/services/storage.service';
 import { B2bService } from 'src/app/services/b2b.service';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
+import { CustomerInformation } from 'src/app/Interfaces/SQL-morning-responses';
 
 @Component({
 	selector: 'app-login',
@@ -68,18 +67,19 @@ export class LoginComponent implements OnInit {
 
 	logo = MOBILITY_LOGO;
 
-	ngOnInit(): void {
+	ngOnInit() {
 		this.online = window.navigator.onLine;
 
 		this.isLocalhost = !!location?.href?.includes('localhost');
 
 		window.scrollTo(0, 0);
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+		if (this._user.isLoggedIn()) {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
 			this.router.navigate(['home'], { replaceUrl: true });
+			return;
 		}
 
 		this.refreshCookieState();
@@ -209,13 +209,12 @@ export class LoginComponent implements OnInit {
 		}
 
 		this._ss.GetCustInfo(customerNumberInput.trim()).subscribe(
-			res => {
+			async (res: any) => {
 				let overrideRes;
 
-				this._ss.CustomerInformation = overrideRes || res;
-				this._ss.CustomerInformation = this._ss.CustomerInformation.recordset;
+				this._ss.CustomerInformation = (overrideRes || res).recordset;
 
-				if (this._ss.CustomerInformation.length === 0 || this._ss.CustomerInformation === null) {
+				if ((this._ss.CustomerInformation as any[]).length === 0 || this._ss.CustomerInformation === null) {
 					alert('מספר חברה לא תקין');
 					this.Loading = false;
 					return;
@@ -287,7 +286,7 @@ export class LoginComponent implements OnInit {
 							this._ss.whatsappNumber$.next(this._ss.CustomerInformation.WhatsappB2BL);
 						}
 
-						this._storage.storeUserParameters({ verifiedUser, webclientInfo: this._ss.CustomerInformation });
+						await this._storage.storeUserParameters({ verifiedUser, webclientInfo: this._ss.CustomerInformation as CustomerInformation });
 
 						if (verifiedUser.Email) {
 							this._user.updateEmail(verifiedUser.Email);
@@ -329,14 +328,14 @@ export class LoginComponent implements OnInit {
 		this.showSuccessBlock = true;
 	}
 
-	handleLoginTestUser(mode: 'test' | 'idan88') {
-		this._ss.CustomerInformation = customerInformationMockTest;
+	async handleLoginTestUser(mode: 'test' | 'idan88') {
+		this._ss.CustomerInformation = customerInformationMockTest as any;
 
 		const verifiedUser = userResponseMock as LoginUser;
 
 		this._user.updateUserParamsAndInfo({ verifiedUser });
 
-		this._storage.storeUserParameters({ verifiedUser, webclientInfo: this._ss.CustomerInformation });
+		await this._storage.storeUserParameters({ verifiedUser, webclientInfo: this._ss.CustomerInformation as CustomerInformation });
 
 		this._user.updateTestUserState(true);
 

@@ -1,12 +1,10 @@
 import { Component, OnInit } from '@angular/core';
-import { DateAdapter } from '@angular/material/core';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { compress, decompress } from 'lz-string';
-import { filter, fromEvent, merge } from 'rxjs';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { AppStyleService } from './services/app-style.service';
-import { OnlineStatusService } from './services/online-status.service';
+import { StorageService } from './services/storage.service';
 import { StoreService } from './services/store.service';
 
 @Component({
@@ -22,14 +20,14 @@ export class AppComponent implements OnInit {
 	router$;
 	historyChange$;
 
-	constructor(private _title: Title, public _ss: StoreService, public _router: Router, private _style: AppStyleService) {}
+	constructor(private _title: Title, public _ss: StoreService, public _router: Router, private _style: AppStyleService, private _storage: StorageService) {}
 
 	ngOnInit() {
-		if (!this._ss.CustomerInformation) {
-			const ls = localStorage.getItem('CustomerInformation');
+		if (!this._ss.CustomerInformation && this._storage.doesKeyExistInStorage('CustomerInformation')) {
+			const ls = this._storage.getAndParseCustomerInformation();
 
 			if (ls) {
-				this._ss.CustomerInformation = JSON.parse(decompress(ls));
+				this._ss.CustomerInformation = ls;
 			}
 		}
 
@@ -57,10 +55,10 @@ export class AppComponent implements OnInit {
 			if (!this._ss.CustomerInformation) return;
 
 			if (this._ss.CustomerInformation.UpdateLogic === '2' || this._ss.CustomerInformation.UpdateLogic === '3') {
-				this._ss.GetAllClients().subscribe(res => {
+				this._ss.GetAllClients().subscribe(async res => {
 					if (typeof res === 'string') return;
 
-					localStorage.setItem('AllClients', compress(JSON.stringify(res.recordset)));
+					await this._storage.storeLocalDBUpdate('AllClients', res.recordset);
 				});
 			}
 		}, hour);
@@ -70,10 +68,10 @@ export class AppComponent implements OnInit {
 
 			if (this._ss.CustomerInformation.UpdateLogic === '2' || this._ss.CustomerInformation.UpdateLogic === '3') {
 				this._ss.GetAllProducts().subscribe({
-					next: res => {
+					next: async res => {
 						if (typeof res === 'string') return;
 
-						localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+						await this._storage.storeLocalDBUpdate('AllProducts', res.recordset);
 					},
 				});
 			}

@@ -1,8 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormBuilder, Validators, FormControl, FormGroup } from '@angular/forms';
-import { decompress } from 'lz-string';
+import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { BehaviorSubject, Subject, Subscription, takeUntil } from 'rxjs';
 import { ReclamationReasonsResponse } from 'src/app/Interfaces/reclamations';
 import { Product } from 'src/app/Interfaces/product';
@@ -18,6 +17,7 @@ import { normalizeNumber } from 'src/app/Utility/functions';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { ItemPacks } from 'src/app/Interfaces/SQL-morning-responses';
+import { StorageService } from 'src/app/services/storage.service';
 // import { SpecialInfoDialog } from '../products/products.component';
 
 type Heara = { text: string; id: number };
@@ -44,6 +44,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		private _util: UtilService,
 		public _text: TextService,
 		public _user: UserService,
+		private _storage: StorageService,
 	) {}
 
 	AllOrder = [];
@@ -258,7 +259,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	itempackRecord: Record<string, ItemPacks[]> = {};
 
-	canOpenEmailPopup = this._ss.CustomerInformation.CanSendEmail && (this._ss.CustomerInformation.CanSendEmail.includes(3) || this._ss.CustomerInformation.CanSendEmail.includes(5));
+	canOpenEmailPopup = this._ss.CustomerInformation.CanSendEmail && (this._ss.CustomerInformation.CanSendEmail.includes('3') || this._ss.CustomerInformation.CanSendEmail.includes('5'));
 
 	showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
 	hasWeightTypeUnitsBehaviors = this._ss.CustomerInformation.ProductWeightType === '1';
@@ -388,7 +389,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				toSubtract = 1;
 			}
 
-			this.SupplyDateTeuda = new Date(this.Date.getTime() + 1000 * 60 * 60 * 24 * (AddToSupplyDate - toSubtract)).toISOString().slice(0, 10);
+			this.SupplyDateTeuda = new Date(this.Date.getTime() + 1000 * 60 * 60 * 24 * (+AddToSupplyDate - toSubtract)).toISOString().slice(0, 10);
 
 			this.form.controls.SupplyDate.setValue(this.SupplyDateTeuda);
 		}
@@ -405,14 +406,15 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			if (doesClientHaveEmail) {
 				this.clientHasEmail = this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail;
 
-				if (this._ss.CustomerInformation.CanSendEmail.includes(5)) {
+				if (this._ss.CustomerInformation.CanSendEmail.includes('5')) {
 					this.form.controls.emailRadio.setValue('client');
 				}
 			}
 		}
 
-		this.AllClientsHelp = decompress(localStorage.getItem('AllClients'));
-		this.AllClientsHelp = JSON.parse(this.AllClientsHelp);
+		if (this._storage.doesKeyExistInStorage('AllClients')) {
+			this.AllClientsHelp = await this._storage.getAndParseFromStorage('AllClients');
+		}
 
 		for (let x = 0; x < this.AllClientsHelp.length; x++) {
 			if (this._ss.OneClientInfo.company === this.AllClientsHelp[x].company) {
@@ -554,7 +556,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						}
 					}
 
-					localStorage.setItem('SelectHearot', JSON.stringify(this.SelectHearotRes));
+					this._storage.storeLocalDBUpdate('SelectHearot', this.SelectHearotRes, );
 
 					this.SupplyAddressSelect();
 				},
@@ -564,8 +566,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			});
 		} else {
 			this.SupplyAddressSelect();
-			this.SelectHearotRes = localStorage.getItem('SelectHearot');
-			this.SelectHearotRes = JSON.parse(this.SelectHearotRes);
+			this.SelectHearotRes = await this._storage.getAndParseFromStorage('SelectHearot');
 
 			for (let x = 0; x < this.SelectHearotRes.length; x++) {
 				if (this.SelectHearotRes[x].num === 1) {
@@ -595,12 +596,12 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	buildItempackRecord() {
-		const itempacks = localStorage.getItem('ItemPacks');
+	async buildItempackRecord() {
+		const itempacks = this._storage.doesKeyExistInStorage('ItemPacks');
 
 		if (!itempacks) return;
 
-		this.itempackRecord = (JSON.parse(decompress(itempacks)) as ItemPacks[]).reduce((prev, curr) => {
+		this.itempackRecord = ((await this._storage.getAndParseFromStorage('ItemPacks')) as ItemPacks[]).reduce((prev, curr) => {
 			const prodID = curr.ProductID.toLowerCase();
 			prev[prodID] ||= [];
 			prev[prodID].push(curr);
@@ -666,6 +667,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		if (!order.quantity) {
 			delete this.specialsInCart[specialID];
 			this.AllOrder = this.AllOrder.filter(ord => ord.SpecialID !== specialID);
+			this.AllProductsSearch = this.AllProducts = this.AllOrder;
 		}
 
 		this.GeneralFunction();
@@ -682,9 +684,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	handlePopulateProductHash() {
+	async handlePopulateProductHash() {
 		if (!Object.getOwnPropertyNames(this.productsHash).length) {
-			const products = localStorage.getItem('AllProducts');
+			const products = this._storage.doesKeyExistInStorage('AllProducts');
 
 			if (!products) {
 				localStorage.removeItem('lastupdate');
@@ -692,7 +694,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				this.router.navigate(['home']);
 			}
 
-			this.productsHash = JSON.parse(decompress(products)).reduce((prev, curr) => {
+			this.productsHash = (await this._storage.getAndParseFromStorage('AllProducts')).reduce((prev, curr) => {
 				prev[curr.ProductId] = curr;
 				return prev;
 			}, {});

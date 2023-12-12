@@ -1,10 +1,9 @@
-import { Component, OnInit, HostListener, Inject, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
-import { decompress } from 'lz-string';
 import { TextService } from 'src/app/services/text.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-dohmechira',
@@ -21,7 +20,7 @@ export class DohmechiraComponent implements OnInit {
 	errorLoadingTeuda: boolean;
 	hasUpdatedQueryWithDocNumAndDocType = false;
 
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
 
 	public form: FormGroup;
 
@@ -52,14 +51,13 @@ export class DohmechiraComponent implements OnInit {
 
 	history = history;
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		window.scrollTo(0, 0);
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -74,11 +72,16 @@ export class DohmechiraComponent implements OnInit {
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 		}
 
-		this.AllProductsSearch = decompress(localStorage.getItem('AllProducts'));
-		this.AllProductsSearch = JSON.parse(this.AllProductsSearch);
+		const products = await this._storage.getAndParseFromStorage('AllProducts');
 
-		if (!this._ss.valueAddedTax) {
-			this._ss.valueAddedTax = JSON.parse(decompress(localStorage.getItem('AllClients')))[0].CustVat;
+		if (products) {
+			this.AllProductsSearch = products;
+		}
+
+		const allclients = await this._storage.getAndParseFromStorage('AllClients');
+
+		if (!this._ss.valueAddedTax && allclients) {
+			this._ss.valueAddedTax = allclients[0].CustVat;
 		}
 
 		for (let x = 0; x < this.AllProductsSearch.length; x++) {
@@ -94,10 +97,8 @@ export class DohmechiraComponent implements OnInit {
 			this.AllProductsSearch[x].present = { icon: true, showContent: false };
 		}
 
-		this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
-		this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
+		this.AllClients = this.AllClientsSearch = allclients;
 
-		this.AllClients = this.AllClientsSearch;
 
 		this.longestClientId = Math.max(this.longestClientId, ...this.AllClients.map(cl => cl.ClientId.length));
 

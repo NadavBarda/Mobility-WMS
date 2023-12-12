@@ -1,15 +1,12 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, AbstractControl } from '@angular/forms';
-import { MatOptionSelectionChange } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { FormBuilder, Validators } from '@angular/forms';
 import { MatSelectChange } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
-import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, fromEvent, takeUntil, debounceTime, distinctUntilChanged, catchError, throwError, map, filter, Observable, combineLatest, startWith } from 'rxjs';
-import { LikutDisplayMain, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
-import { PDFTextOptions, TruckDistributionMainSQL, TruckDistributionNotFulfilled, TruckDistributionTaskDisplay } from 'src/app/Interfaces/truck-distribution';
-import { TruckLoadingAssignmentTable, TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingUsers } from 'src/app/Interfaces/truck-loading';
+import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith } from 'rxjs';
+import { LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
+import { TruckDistributionNotFulfilled } from 'src/app/Interfaces/truck-distribution';
+import { TruckLoadingAssignmentTable, TruckLoadingMainSQL, TruckLoadingUsers } from 'src/app/Interfaces/truck-loading';
 import { LikutService } from 'src/app/services/likut.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
@@ -19,7 +16,7 @@ import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { genericSearchingFunction } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
-import { TEUDA_TYPES } from '../clients/clients.component';
+import { StorageService } from 'src/app/services/storage.service';
 
 type LikutDisplayNewRoute = {
 	teudot: string[];
@@ -46,6 +43,7 @@ type NewStatusFromNull = 'activate' | 'cancel';
 })
 export class LikutReportsComponent implements OnInit, OnDestroy {
 	constructor(
+		private _storage: StorageService,
 		public _ss: StoreService,
 		private _router: Router,
 		private _fb: FormBuilder,
@@ -174,9 +172,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 

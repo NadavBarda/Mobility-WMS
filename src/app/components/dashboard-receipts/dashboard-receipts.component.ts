@@ -1,13 +1,11 @@
 import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
-import { decompress } from 'lz-string';
-// import jspdf from 'jspdf';
-// import html2canvas from 'html2canvas';
-import { debounceTime, distinctUntilChanged, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
+import { FormBuilder, Validators } from '@angular/forms';
+import { distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-dashboard-receipts',
@@ -15,7 +13,7 @@ import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 	styleUrls: ['./dashboard-receipts.component.scss'],
 })
 export class DashboardReceiptsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, private _acr: ActivatedRoute) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, private _acr: ActivatedRoute) {}
 
 	minDate = new Date();
 
@@ -94,14 +92,13 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 
 	// @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
-	ngOnInit(): void {
+	ngOnInit() {
 		this._ss.OneClientInfoDebt = null;
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 
@@ -258,9 +255,9 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 	async getAllReceipts() {
 		try {
 			let response;
-			await new Promise<void>((resolve, rej) => {
+			await new Promise<void>(async (resolve, rej) => {
 				const options = { isAdmin: this.isAdmin };
-				this._receipts.getAllReceipts(options).subscribe({
+				(await this._receipts.getAllReceipts(options)).subscribe({
 					next: (res: any) => {
 						console.log(typeof res);
 						if (typeof res === 'string') {

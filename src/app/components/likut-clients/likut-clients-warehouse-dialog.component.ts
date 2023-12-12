@@ -1,22 +1,17 @@
-import { Component, OnInit, ChangeDetectionStrategy, EventEmitter } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
-import { decompress } from 'lz-string';
 import { map, Observable, startWith } from 'rxjs';
-import { UtilService } from 'src/app/services/util.service';
-import { AlertService } from 'src/app/services/alert.service';
-import { LoadingService } from 'src/app/services/loading.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TextService } from 'src/app/services/text.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { IndexedDBService } from 'src/app/services/indexed-db.service';
-import { AppStyleService } from 'src/app/services/app-style.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { MekabelWarehouse } from 'src/app/Interfaces/likut';
 import { genericSearchingFunction } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-likut-clients-warehouse-dialog.component',
@@ -57,6 +52,7 @@ import { environment } from 'src/environments/environment';
 })
 export class LikutClientsWarehouseDialogComponent implements OnInit {
 	constructor(
+		private _storage: StorageService,
 		public _ss: StoreService,
 		public _fb: FormBuilder,
 		private router: Router,
@@ -83,8 +79,8 @@ export class LikutClientsWarehouseDialogComponent implements OnInit {
 
 	dialogRef: any;
 
-	ngOnInit() {
-		const clients = localStorage.getItem('AllClients');
+	async ngOnInit() {
+		const clients = await this._storage.getAndParseFromStorage('AllClients');
 
 		if (!clients) {
 			alert('יש לעדכן נתונים כדי להציג לקוחות');
@@ -92,7 +88,7 @@ export class LikutClientsWarehouseDialogComponent implements OnInit {
 		}
 
 		if (!this.warehouses.length) {
-			const warehouses = localStorage.getItem('LikutMekabelWarehouses');
+			const warehouses = await this._storage.getAndParseFromStorage('LikutMekabelWarehouses');
 			if (!warehouses) {
 				if (environment.development) {
 					this.warehouses = this.warehousesExample;
@@ -101,7 +97,7 @@ export class LikutClientsWarehouseDialogComponent implements OnInit {
 					this.router.navigate(['home']);
 				}
 			} else {
-				this.warehouses = JSON.parse(decompress(warehouses));
+				this.warehouses = warehouses;
 				this._likut.likutMekabelWarehouses$.next(this.warehouses);
 			}
 		}
@@ -110,7 +106,7 @@ export class LikutClientsWarehouseDialogComponent implements OnInit {
 			this.form.controls.warehouse.setValue(this.warehouses[0]);
 		}
 
-		this.suppliers = JSON.parse(decompress(clients));
+		this.suppliers = clients;
 
 		this.suppliersSearch$ = this.form.controls.supplier.valueChanges.pipe(
 			startWith(''),

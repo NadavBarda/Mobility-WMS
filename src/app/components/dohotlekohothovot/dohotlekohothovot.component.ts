@@ -1,14 +1,13 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
-import { compress, decompress } from 'lz-string';
+import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { Users } from 'src/app/Interfaces/users';
 import { BehaviorSubject, catchError, from, map, mergeMap, of, Subject, takeUntil } from 'rxjs';
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
-import { ExcelObject } from 'src/app/services/util.service';
-import { utils, writeFile } from 'xlsx';
+import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-dohotlekohothovot',
@@ -16,7 +15,7 @@ import { utils, writeFile } from 'xlsx';
 	styleUrls: ['./dohotlekohothovot.component.scss'],
 })
 export class DohotlekohothovotComponent implements OnInit, OnDestroy {
-	constructor(private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
+	constructor(public _user: UserService, private _storage: StorageService, private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
 
 	AllClients;
 	AllClientsSearch;
@@ -87,9 +86,8 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -129,9 +127,11 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		// 	return;
 		// }
 
-		const [UserName, AgentId, allHovotLS] = [localStorage.getItem('UserName'), localStorage.getItem('AgentId'), localStorage.getItem('AllHovotHeaders')];
+		const hovotSaved = await this._storage.getAndParseFromStorage('AllHovotHeaders');
 
-		if (UserName === null || AgentId === null) {
+		const [UserName, AgentId] = [localStorage.getItem('UserName'), localStorage.getItem('AgentId')];
+
+		if (!this._user.isLoggedIn()) {
 			this.router.navigate(['login']);
 		}
 
@@ -140,19 +140,13 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 		await this.handleGetAllClients();
 
-		if (allHovotLS) {
-			const hovot: HovotHeaders[] = JSON.parse(decompress(allHovotLS));
+		if (hovotSaved) {
+			const hovot: HovotHeaders[] = hovotSaved;
 			for (const i in hovot) {
-				const clientHov = this.hovotMappedByClientID[hovot[i].DebtCustCode];
-
-				if (!clientHov) {
-					this.hovotMappedByClientID[hovot[i].DebtCustCode] = [];
-				}
+				this.hovotMappedByClientID[hovot[i].DebtCustCode] ||= [];
 
 				this.hovotMappedByClientID[hovot[i].DebtCustCode].push(hovot[i]);
 			}
-
-			console.log({ hovotMapped: this.hovotMappedByClientID });
 		}
 
 		this.dropdownSettings = {
@@ -612,15 +606,15 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	// }
 
 	async handleGetAllClients() {
-		const getAllClientsFromStorage = () => {
-			const allClients = localStorage.getItem('AllClients');
+		const getAllClientsFromStorage = async () => {
+			const allClients = await this._storage.getAndParseFromStorage('AllClients');
 			if (!allClients) {
 				this.router.navigate(['login']);
 				alert('לא ניתן להביא נתונים');
 				return;
 			}
 
-			this.AllClients = JSON.parse(decompress(allClients));
+			this.AllClients = allClients;
 		};
 
 		if (this.withSingleAgentQuery && this.isAdmin) {

@@ -3,20 +3,18 @@ import { AbstractControl, FormBuilder, FormControl, NgModel, ValidationErrors, V
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { DateAdapter } from '@angular/material/core';
-import { MatInput } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
-import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil, filter, merge, tap } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil } from 'rxjs';
 import { Alert, alertActivity, AlertInDatabase, AlertPostBody, MsgType, MsgTypeOptions } from 'src/app/Interfaces/alerts';
 import { Users } from 'src/app/Interfaces/users';
 import { AlertService } from 'src/app/services/alert.service';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 import { AtLeast } from 'src/app/Interfaces/util';
 import { LoadingService } from 'src/app/services/loading.service';
-import { LoadingInterceptor } from 'src/app/Interceptors/http-interceptor.interceptor';
-import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
+
+import { StorageService } from 'src/app/services/storage.service';
 
 // type MsgText = typeof text[number];
 const activeArray = ['0', '1', '2'] as const;
@@ -50,6 +48,7 @@ type ArrayValues = 'agents' | 'clients';
 })
 export class AlertManagerComponent implements OnInit, OnDestroy {
 	constructor(
+		private _storage: StorageService,
 		public _ss: StoreService,
 		private router: Router,
 		private _fb: FormBuilder,
@@ -156,16 +155,16 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	// allocationPopupOpen = false;
 	// selectedAllocationProduct = new FormControl<Product | string>('');
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			const CustomerInformation = localStorage.getItem('CustomerInformation');
+			const CustomerInformation = this._storage.doesKeyExistInStorage('CustomerInformation');
 			if (!CustomerInformation) {
 				this.router.navigate(['login']);
 				return;
 			}
 
-			this._ss.CustomerInformation = JSON.parse(decompress(CustomerInformation));
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation()
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
@@ -178,18 +177,14 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			this.msgTypes = this.msgTypes.filter(msg => msg.msgType === '1000');
 		}
 
-		const clients = localStorage.getItem('AllClients');
-		//const 	products = localStorage.getItem('AllProducts');
+		const clients = this._storage.doesKeyExistInStorage('AllClients');
 
-		if (
-			!clients
-			// || !products
-		) {
+		if (!clients) {
 			alert('אנא עדכן נתונים');
 			this.router.navigate(['home']);
 		}
 
-		this.allClients = JSON.parse(decompress(clients));
+		this.allClients = await this._storage.getAndParseFromStorage('AllClients');
 		this.allClientsRecord = this.allClients.reduce((p, c) => {
 			p[c.ClientId] = c;
 			return p;
@@ -592,7 +587,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		}
 
 		this._ss.postNewAlert(body).subscribe({
-			next: res => {
+			next: async res => {
 				this._loading.changeLoadingStatuses({ isLoading: false });
 
 				if (res === 'ConnectionError' || res === 'RequestError') {
@@ -608,7 +603,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 				this.form.reset();
 				this.refreshAlerts();
-				localStorage.setItem('Alerts', compress(JSON.stringify(this.allAlerts)));
+				await this._storage.storeLocalDBUpdate('Alerts', this.allAlerts);
 			},
 			error: err => {
 				console.log(err);
@@ -736,7 +731,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		this.allAlerts = this._alert.Alerts = res.recordset.map(al => ({ ...al, JSON: JSON.parse(al.JSON) }));
 		this.refreshAlerts();
-		localStorage.setItem('Alerts', compress(JSON.stringify(this.allAlerts)));
+		await this._storage.storeLocalDBUpdate('Alerts', this.allAlerts);
 		resolve();
 	}
 

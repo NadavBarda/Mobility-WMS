@@ -2,8 +2,8 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { StorageService } from 'src/app/services/storage.service';
+import { Subject } from 'rxjs';
 
 @Component({
 	selector: 'app-dohotmotzarimmlay',
@@ -11,7 +11,7 @@ import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 	styleUrls: ['./dohotmotzarimmlay.component.scss'],
 })
 export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -52,14 +52,13 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 	// allProductsStockTotal$ = new BehaviorSubject<number>(0)
 	// allProductsStockAverage$ = new BehaviorSubject<number>(0)
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		window.scrollTo(0, 0);
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -83,13 +82,12 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 			this.router.navigate(['login']);
 		}
 
-		if (localStorage.getItem('AllProducts') !== null) {
+		const products = await this._storage.getAndParseFromStorage('AllProducts');
+
+		if (products) {
 			this.Loading = true;
 
-			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-			this.AllProducts = JSON.parse(this.AllProducts);
-
-			console.log(this.AllProducts);
+			this.AllProducts = products;
 
 			for (let z = 0; z < this.AllProducts.length; z++) {
 				this.nameLengthAverage += this.AllProducts[z].Product_Name.length;

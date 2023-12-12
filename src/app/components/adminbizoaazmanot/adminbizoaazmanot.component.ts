@@ -2,16 +2,15 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
-import { decompress } from 'lz-string';
 import { DateAdapter } from '@angular/material/core';
-import { BehaviorSubject, combineLatest, filter, map, Observable, startWith, Subject, take, takeUntil } from 'rxjs';
-import { IDropdownSettings } from 'ng-multiselect-dropdown';
+import { BehaviorSubject, combineLatest, map, Observable, startWith, Subject, takeUntil } from 'rxjs';
 import { Users } from 'src/app/Interfaces/users';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
 import { environment } from 'src/environments/environment';
 import { LoadingService } from 'src/app/services/loading.service';
 import { VisitsService } from 'src/app/services/visits.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-adminbizoaazmanot',
@@ -20,6 +19,7 @@ import { VisitsService } from 'src/app/services/visits.service';
 })
 export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	constructor(
+		private _storage: StorageService,
 		public _ss: StoreService,
 		public router: Router,
 		public _fb: FormBuilder,
@@ -83,7 +83,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 	maxVisitsLength = environment.production ? 0 : 0;
 
-	ngOnInit(): void {
+	ngOnInit() {
 		this._date.setLocale('he-IL');
 
 		this._acr.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
@@ -98,9 +98,8 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 

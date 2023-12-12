@@ -15,6 +15,7 @@ import { AllProducts } from './../../Interfaces/SQL-morning-responses';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TextService } from 'src/app/services/text.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 interface Product extends AllProducts {
 	TeudaQuantity: number;
@@ -43,7 +44,15 @@ interface Product extends AllProducts {
 	styleUrls: ['./specials.component.scss'],
 })
 export class SpecialsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _date: DateAdapter<any, 'he-il'>, private _snackBar: MatSnackBar, public _text: TextService) {}
+	constructor(
+		private _storage: StorageService,
+		public _ss: StoreService,
+		private router: Router,
+		private _fb: FormBuilder,
+		public _date: DateAdapter<any, 'he-il'>,
+		private _snackBar: MatSnackBar,
+		public _text: TextService,
+	) {}
 
 	allSpecials: Special[] = [];
 	allSpecials$ = new BehaviorSubject<Special[]>([]);
@@ -111,13 +120,13 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	// 	products: this.products,
 	// });
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		this._date.setLocale('he-il');
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation')) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+				this._ss.CustomerInformation = await this._storage.getAndParseFromStorage('CustomerInformation');
+				// this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
 			} else {
 				this.router.navigate(['login']);
 			}

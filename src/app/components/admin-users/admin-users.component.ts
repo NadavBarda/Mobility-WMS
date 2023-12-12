@@ -1,10 +1,10 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { decompress } from 'lz-string';
 import { BehaviorSubject, fromEvent, Observable, Subscription } from 'rxjs';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 type AgentParams = { AgentID: string; UserName: string; Password: string };
 
@@ -14,7 +14,7 @@ type AgentParams = { AgentID: string; UserName: string; Password: string };
 	styleUrls: ['./admin-users.component.scss'],
 })
 export class AdminUsersComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _util: UtilService) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _util: UtilService) {}
 
 	agents = [];
 	agents$ = new BehaviorSubject([]);
@@ -60,12 +60,11 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 	@ViewChild('header') header: ElementRef<HTMLHeadElement>;
 	@ViewChild('thead') thead: ElementRef<HTMLTableRowElement>;
 
-	ngOnInit(): void {
+	 ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 
@@ -85,7 +84,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 			this.router.navigate(['clients']);
 			return;
 		}
-		
+
 		this.canChangePassword();
 
 		if (localStorage.getItem('CustNum') !== null) {

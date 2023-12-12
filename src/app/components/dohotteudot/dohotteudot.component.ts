@@ -2,10 +2,9 @@ import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/co
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
-import { compress, decompress } from 'lz-string';
 import { Subject, takeUntil } from 'rxjs';
-import mockRes from './mockRes';
 import { TextService } from 'src/app/services/text.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-dohotteudot',
@@ -13,7 +12,7 @@ import { TextService } from 'src/app/services/text.service';
 	styleUrls: ['./dohotteudot.component.scss'],
 })
 export class DohotteudotComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
 
 	public AllClients = [];
 
@@ -71,11 +70,10 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 	isUndelivered = location.pathname.includes('undelivered');
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 
@@ -96,9 +94,10 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 		}
 
 		if (this._ss.CustomerInformation.DisplayWithVat === '1') {
+			const clients = await this._storage.getAndParseFromStorage('AllClients');
 			// is 0
-			if (!this._ss.valueAddedTax) {
-				this._ss.valueAddedTax = this.custVAT = JSON.parse(decompress(localStorage.getItem('AllClients')))[0].CustVat;
+			if (!this._ss.valueAddedTax && clients) {
+				this._ss.valueAddedTax = clients[0].CustVat;
 			}
 		}
 

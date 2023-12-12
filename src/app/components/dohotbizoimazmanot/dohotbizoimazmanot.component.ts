@@ -1,13 +1,14 @@
 import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
-import { decompress } from 'lz-string';
+import { FormBuilder, FormControl } from '@angular/forms';
 import { BehaviorSubject, debounceTime, map, Observable, Subject, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { TextService } from 'src/app/services/text.service';
-import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/functions';
+import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 type DocType = {
 	DocType: string;
@@ -32,7 +33,15 @@ type PageMode = typeof pathsToPage[PossiblePaths];
 	styleUrls: ['./dohotbizoimazmanot.component.scss'],
 })
 export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, public _text: TextService) {}
+	constructor(
+		private _storage: StorageService,
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		private _date: DateAdapter<any, 'he-IL'>,
+		public _text: TextService,
+		public _user: UserService,
+	) {}
 
 	public form = this._fb.group({
 		Search: [''],
@@ -77,32 +86,29 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 	canSeePrices = true;
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		this._date.setLocale('he-IL');
 		console.clear();
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
+		if (!this._user.isLoggedIn()) {
 			this.router.navigate(['login']);
+			return;
 		}
 
-		if (this.pageMode$.value !== 'reclamation') {
-			const docTypes = localStorage.getItem('AllDocTypesSave');
+		this._ss.UserNameConnected = this._storage.getAndParseFromLocalstorage('UserName', { parseJSON: false });
+		this._ss.AgentIdConnected = this._storage.getAndParseFromLocalstorage('AgentId', { parseJSON: false });
 
-			if (docTypes) {
-				this.docTypes = JSON.parse(decompress(docTypes));
-			}
+		const doctypes = await this._storage.getAndParseFromStorage('AllDocTypesSave');
+
+		if (this.pageMode$.value !== 'reclamation' && doctypes) {
+			this.docTypes = doctypes;
 		}
 
 		this.resolveInitialDatabaseCall();

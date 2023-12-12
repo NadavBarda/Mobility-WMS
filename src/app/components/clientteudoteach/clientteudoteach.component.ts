@@ -1,12 +1,11 @@
-import { Component, OnInit, HostListener, Inject, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
-import { decompress } from 'lz-string';
+import { FormBuilder } from '@angular/forms';
 import { LoginResponse } from 'src/app/Interfaces/login-response';
 import { Order } from 'src/app/Interfaces/order';
 import { TextService } from 'src/app/services/text.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-clientteudoteach',
@@ -14,7 +13,7 @@ import { TextService } from 'src/app/services/text.service';
 	styleUrls: ['./clientteudoteach.component.scss'],
 })
 export class ClientteudoteachComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
 
 	public EachClientEachOrder = this._ss.EachClientEachOrder;
 	addressToDisplay =
@@ -46,14 +45,13 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy {
 
 	showItemInPack = true;
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		window.scrollTo(0, 0);
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -73,10 +71,11 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy {
 		this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'));
 		this.agentInfo.reton = Number(localStorage.getItem('reton'));
 
-		if (localStorage.getItem('AllDocTypesSave') !== null) {
+		const allDocTypes = await this._storage.getAndParseFromStorage('AllDocTypesSave');
+
+		if (allDocTypes) {
 			this.DocTypePerClient = [];
-			this.AllDocTypesSave = decompress(localStorage.getItem('AllDocTypesSave'));
-			this.AllDocTypesSave = JSON.parse(this.AllDocTypesSave);
+			this.AllDocTypesSave = allDocTypes;
 
 			const { Client_Id, TeudaCompany: company } = this.EachClientEachOrder[0];
 

@@ -1,12 +1,10 @@
-import { DOCUMENT } from '@angular/common';
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { decompress } from 'lz-string';
-import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
+import { Subject } from 'rxjs';
 import { SalesVsReturns } from 'src/app/Interfaces/sales-vs-returns';
-import { Users } from 'src/app/Interfaces/users';
 import { StoreService } from 'src/app/services/store.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-sales-vs-returns',
@@ -14,7 +12,7 @@ import { StoreService } from 'src/app/services/store.service';
 	styleUrls: ['./sales-vs-returns.component.scss'],
 })
 export class SalesVsReturnsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
 
 	form: FormGroup;
 	AllProducts;
@@ -69,9 +67,8 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////

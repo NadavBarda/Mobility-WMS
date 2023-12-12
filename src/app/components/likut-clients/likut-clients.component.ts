@@ -1,10 +1,9 @@
-import { Component, OnInit, HostListener, OnDestroy, ViewChild, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
-import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
+import { Component, OnInit, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, combineLatest, defaultIfEmpty, interval, map, Observable, reduce, startWith, Subject, takeUntil, tap, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, interval, map, Subject, takeUntil, throwError } from 'rxjs';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
@@ -20,14 +19,13 @@ import {
 	LikutMekabelDisplay,
 	NewLikutMekabelWarehouseFormResult,
 } from 'src/app/Interfaces/likut';
-import { DEFAULT_DOCTYPE_MEKABEL, DUMMY_LIKUT_MEKABEL_SUPPLIER_WAREHOUSE, LikutService } from 'src/app/services/likut.service';
+import { LikutService } from 'src/app/services/likut.service';
 import { environment } from 'src/environments/environment';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingPath, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
 import { TextService } from 'src/app/services/text.service';
 import {
 	StoredDistributionTask,
-	TruckDistributionTaskDisplay,
 	TruckDistributionTaskDisplayExtended,
 	TruckDistributionMainSQL,
 	TruckDistributionPath,
@@ -38,7 +36,7 @@ import {
 	StoredDistributionTaskIDB,
 } from 'src/app/Interfaces/truck-distribution';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { generateTaskIdentifier, getTaskIdentifier, TEUDA_GROUP_B } from './methods';
+import { getTaskIdentifier, TEUDA_GROUP_B } from './methods';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
@@ -46,7 +44,8 @@ import { AppStyleService } from 'src/app/services/app-style.service';
 import { TaskTextVisibilityPipe } from 'src/app/Pipes/task-text-visibility.pipe';
 import { LikutClientsWarehouseDialogComponent } from './likut-clients-warehouse-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
-import { AllDocTypes, DocTypesNumToName } from 'src/app/Interfaces/SQL-morning-responses';
+import { DocTypesNumToName } from 'src/app/Interfaces/SQL-morning-responses';
+import { StorageService } from 'src/app/services/storage.service';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';
@@ -66,6 +65,7 @@ type clientId = string;
 })
 export class LikutClientsComponent implements OnInit, OnDestroy {
 	constructor(
+		private _storage: StorageService,
 		public _ss: StoreService,
 		public _fb: FormBuilder,
 		private _alert: AlertService,
@@ -187,9 +187,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this.resetParameters();
 
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 
@@ -201,10 +200,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			// if (this.isTruckDistribution) {
 
 			// } else {
-			const ls5 = localStorage.getItem('AllProducts');
+			const allProducts = await this._storage.getAndParseFromStorage('AllProducts');
 
-			if (ls5 !== null) {
-				this._ss.ProductCompany = JSON.parse(decompress(ls5));
+			if (allProducts) {
+				this._ss.ProductCompany = allProducts;
 			}
 			// }
 		}
@@ -272,10 +271,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			if (this.Datee.toString().slice(0, 13) !== this.DateUpdate.toISOString().toString().slice(0, 13)) {
 				localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
 
-				if (this._ss.CustomerInformation.CustChangeCss6 === '1') {
-					localStorage.setItem('lastupdate', '0');
-					localStorage.setItem('ManualUpdate', 'true');
-				}
+				// if (this._ss.CustomerInformation.CustChangeCss6 === '1') {
+				// 	localStorage.setItem('lastupdate', '0');
+				// 	localStorage.setItem('ManualUpdate', 'true');
+				// }
 			}
 		}
 
@@ -321,7 +320,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 										return reject();
 									}
 								} else {
-									localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+									this._storage.storeLocalDBUpdate('AllProducts', res.recordset);
 								}
 								localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
 								localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
@@ -354,7 +353,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 							next: (res: any) => {
 								if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) return resolve();
 
-								localStorage.setItem('CustomerInformation', compress(JSON.stringify(res.recordset[0])));
+								this._storage.storeLocalDBUpdate('CustomerInformation', res.recordset[0]);
 
 								this._loading.changeLoadingStatuses({ newMessage: 'מעדכן התראות...' });
 
@@ -371,7 +370,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 							next: res => {
 								if (res !== 'ConnectionError' && res !== 'RequestError') {
 									this._alert.Alerts = res.recordset.map(alert => ({ ...alert, JSON: typeof alert.JSON === 'string' ? JSON.parse(alert.JSON) : alert.JSON }));
-									localStorage.setItem('Alerts', compress(JSON.stringify(this._alert.Alerts)));
+									this._storage.storeLocalDBUpdate('Alerts', this._alert.Alerts);
 								}
 
 								resolve();
@@ -467,7 +466,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 									this._likut.likutMekabelDoctypes$.next(doctypesReduced);
 
-									localStorage.setItem('LikutMekabelDoctypes', compress(JSON.stringify(doctypesReduced)));
+									this._storage.storeLocalDBUpdate('LikutMekabelDoctypes', doctypesReduced);
 
 									resolve();
 								},
@@ -486,7 +485,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 									this._likut.likutMekabelWarehouses$.next(res.recordset);
 
-									localStorage.setItem('LikutMekabelWarehouses', compress(JSON.stringify(res.recordset)));
+									this._storage.storeLocalDBUpdate('LikutMekabelWarehouses', res.recordset);
 
 									resolve();
 								},
@@ -1420,15 +1419,13 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	chosenWarehouseAndClient = new BehaviorSubject<NewLikutMekabelWarehouseFormResult | null>(null);
 
-	handleOpenWarehouseDialog() {
-		const clients = localStorage.getItem(`AllClients`);
-
-		if (!clients) {
+	async handleOpenWarehouseDialog() {
+		if (!this._storage.doesKeyExistInStorage('AllClients')) {
 			alert(this._text.store.noClientsForMekabelError);
 			return;
 		}
 
-		const anyClientsSaved = JSON.parse(decompress(clients));
+		const anyClientsSaved = await this._storage.getAndParseFromStorage('AllClients');
 
 		if (!anyClientsSaved?.length) {
 			alert(this._text.store.noClientsForMekabelError);

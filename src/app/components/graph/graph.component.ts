@@ -2,11 +2,11 @@ import { Component, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
-import { decompress } from 'lz-string';
 import bb, { Chart, pie } from 'billboard.js';
 import { catchError, from, mergeMap, of, Subject, takeUntil } from 'rxjs';
 import { Users } from 'src/app/Interfaces/users';
 import { AdminAgentsSalesThird } from 'src/app/Interfaces/SQL-reports-responses';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-graph',
@@ -84,13 +84,12 @@ export class GraphComponent implements OnInit, OnDestroy {
 
 	timeoutID;
 
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _zone: NgZone) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _zone: NgZone) {}
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 

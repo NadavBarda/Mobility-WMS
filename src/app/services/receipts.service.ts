@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, OnInit } from '@angular/core';
-import { decompress } from 'lz-string';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { Injectable } from '@angular/core';
+import { BehaviorSubject } from 'rxjs';
 import { NewReceiptBody, NewReceiptBodyWithClientName } from '../Interfaces/new-receipt-body';
 import { BanksList } from '../Interfaces/SQL-reports-responses';
+import { StorageService } from './storage.service';
 import { StoreService } from './store.service';
 
 export type Cheque = {
@@ -47,7 +47,7 @@ export class ReceiptsService {
 	readonly shouldOpenEmailPopup$ = new BehaviorSubject<boolean>(false);
 	readonly emailOkToContinue$ = new BehaviorSubject<boolean>(false);
 
-	constructor(private http: HttpClient, private _ss: StoreService) {
+	constructor(private _storage: StorageService, private http: HttpClient, private _ss: StoreService) {
 		this.refreshReceiptsParameters();
 	}
 
@@ -65,11 +65,11 @@ export class ReceiptsService {
 		this.alertIfChequeIsFartherThanClosestDebt = this.hasReceipts && produceReceiptParameter.includes('7');
 	}
 
-	getAllReceipts(options) {
+	async getAllReceipts(options) {
 		const params = {};
 
-		if (!this._ss.CustomerInformation && localStorage.getItem('CustomerInformation')) {
-			this._ss.CustomerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation')));
+		if (!this._ss.CustomerInformation && this._storage.doesKeyExistInStorage('CustomerInformation')) {
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 		if (!options.isAdmin) {
 			params['AgentID'] = this._ss.AgentIdConnected;

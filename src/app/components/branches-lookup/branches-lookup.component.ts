@@ -3,9 +3,9 @@ import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, S
 import { FormBuilder, FormControl } from '@angular/forms';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { Router } from '@angular/router';
-import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject } from 'rxjs';
 import { StoreService } from 'src/app/services/store.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 type filterType = {
 	name: string;
@@ -17,7 +17,7 @@ type filterType = {
 	styleUrls: ['./branches-lookup.component.scss'],
 })
 export class BranchesLookupComponent implements OnInit, OnChanges, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
 	@Input() searchString: string | null;
 
@@ -78,12 +78,11 @@ export class BranchesLookupComponent implements OnInit, OnChanges, OnDestroy {
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
-	async ngOnInit() {
+	ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////

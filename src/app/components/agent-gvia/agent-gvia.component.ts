@@ -1,7 +1,6 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, NavigationStart, Router, Event as NavigationEvent, NavigationEnd, RouterEvent } from '@angular/router';
-import { decompress } from 'lz-string';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder } from '@angular/forms';
+import { ActivatedRoute, NavigationStart, Router, Event as NavigationEvent } from '@angular/router';
 import { BehaviorSubject, Subject, takeUntil, Subscription } from 'rxjs';
 // import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 import { StoreService } from 'src/app/services/store.service';
@@ -9,7 +8,7 @@ import { UtilService, ExcelObject } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';
 import { utils, writeFile } from 'xlsx';
 import mockResponse from './mockResponse.json';
-import debtResult from './debt_result.json';
+import { StorageService } from 'src/app/services/storage.service';
 
 import { SQLResponse } from '../../Interfaces/SQL-interfaces';
 
@@ -35,7 +34,15 @@ const valuesObject = {
 	styleUrls: ['./agent-gvia.component.scss'],
 })
 export class AgentGviaComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _util: UtilService, private _acr: ActivatedRoute, public _agentGvia: AgentGviaService) {}
+	constructor(
+		private _storage: StorageService,
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		public _util: UtilService,
+		private _acr: ActivatedRoute,
+		public _agentGvia: AgentGviaService,
+	) {}
 
 	public AllClientsSearch;
 	public AgentsSalesAll: Gvia[] = this._agentGvia.AgentsSalesAll;
@@ -79,9 +86,8 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation()
 			}
 		}
 

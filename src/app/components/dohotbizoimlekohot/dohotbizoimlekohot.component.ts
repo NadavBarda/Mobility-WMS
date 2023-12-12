@@ -1,18 +1,18 @@
-import { Component, OnInit, HostListener, Inject, OnDestroy } from '@angular/core';
+import { Component, OnInit, Inject, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
-import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, from, Observable, of, Subject, Subscriber, Subscription, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 
+import { StorageService } from 'src/app/services/storage.service';
 @Component({
 	selector: 'app-dohotbizoimlekohot.component',
 	templateUrl: './dohotbizoimlekohot.component.html',
 	styleUrls: ['./dohotbizoimlekohot.component.scss'],
 })
 export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -65,12 +65,11 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
 
 	hasYaad = false;
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -154,10 +153,10 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
 			this.router.navigate(['login']);
 		}
 
-		if (localStorage.getItem('AllProducts') !== null) {
-			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-			this.AllProducts = JSON.parse(this.AllProducts);
-			this.AllProductsSearch = this.AllProducts;
+		const products = await this._storage.getAndParseFromStorage('AllProducts');
+
+		if (products.doesKeyExistInStorage('AllProducts')) {
+			this.AllProductsSearch = this.AllProducts = products;
 		} else {
 			this.router.navigate(['clients']);
 		}

@@ -1,19 +1,16 @@
-import { Component, NgZone, PLATFORM_ID, Inject, OnDestroy, AfterViewInit, ElementRef, ViewChild, OnInit } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-// import KeenSlider, { KeenSliderInstance } from "keen-slider"
+import { Component, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
-import { decompress } from 'lz-string';
 import bb, { Chart, pie } from 'billboard.js';
 import { catchError, from, mergeMap, of, Subject, takeUntil } from 'rxjs';
 import { Users } from 'src/app/Interfaces/users';
 import { UtilService } from 'src/app/services/util.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-barcode-reader',
 	templateUrl: './barcode-reader.component.html',
-	// template: ` <div id="chartdiv" style="width: 300px; height: 100%"></div> `,
 	styleUrls: ['./barcode-reader.component.scss'],
 })
 export class BarcodeReaderComponent implements OnDestroy, OnInit {
@@ -87,13 +84,20 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 
 	timeoutID;
 
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _zone: NgZone, private _acr: ActivatedRoute, private _util: UtilService) {}
+	constructor(
+		private _storage: StorageService,
+		public _ss: StoreService,
+		private router: Router,
+		private _fb: FormBuilder,
+		private _zone: NgZone,
+		private _acr: ActivatedRoute,
+		private _util: UtilService,
+	) {}
 
-	ngOnInit(): void {
+	ngOnInit() {
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 

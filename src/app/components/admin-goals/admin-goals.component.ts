@@ -1,15 +1,13 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { DOCUMENT } from '@angular/common';
-import { Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { decompress } from 'lz-string';
 import { BehaviorSubject, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { ClientGoals, ClientGoalsDisplay } from 'src/app/Interfaces/goals';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
+import { StorageService } from 'src/app/services/storage.service';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
-import { normalizeNumber } from 'src/app/Utility/functions';
 
 const toNormalNumber = ToNormalNumberPipe.prototype.transform;
 
@@ -19,7 +17,7 @@ const toNormalNumber = ToNormalNumberPipe.prototype.transform;
 	styleUrls: ['./admin-goals.component.scss'],
 })
 export class AdminGoalsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util: UtilService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util: UtilService, private _storage: StorageService) {}
 
 	goalsArrayDisplay;
 
@@ -64,7 +62,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
-	ngOnInit(): void {
+	ngOnInit() {
 		this.isAgents = this._acr.snapshot.queryParamMap.get('type') === 'agents';
 		this.isClients = this._acr.snapshot.queryParamMap.get('type') === 'clients';
 
@@ -76,7 +74,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 				return;
 			}
 
-			this._ss.CustomerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation')));
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 
 		const [username, agentid] = ['UserName', 'AgentId'].map(key => localStorage.getItem(key));

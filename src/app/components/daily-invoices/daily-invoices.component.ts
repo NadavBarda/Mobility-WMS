@@ -1,19 +1,20 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
-import { Router, ActivatedRoute } from '@angular/router';
-import { decompress } from 'lz-string';
+import { Router } from '@angular/router';
 import { BehaviorSubject, Subject, Subscription, takeUntil } from 'rxjs';
 import { Invoices, InvoicesDisplay, InvoicesDisplay2 } from 'src/app/Interfaces/invoices';
 import { StoreService } from 'src/app/services/store.service';
 
+import { StorageService } from 'src/app/services/storage.service';
 @Component({
 	selector: 'app-daily-invoices',
 	templateUrl: './daily-invoices.component.html',
 	styleUrls: ['./daily-invoices.component.scss'],
 })
-export class DailyInvoicesComponent implements OnInit {
+export class DailyInvoicesComponent implements OnInit, OnDestroy {
 	constructor(
+		private _storage: StorageService,
 		public _ss: StoreService,
 		public router: Router,
 		public _fb: FormBuilder,
@@ -81,7 +82,7 @@ export class DailyInvoicesComponent implements OnInit {
 
 	//==============================================================================================================================================>
 
-	ngOnInit(): void {
+	ngOnInit() {
 		this._date.setLocale('he-IL');
 
 		//  this._acr.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
@@ -98,9 +99,8 @@ export class DailyInvoicesComponent implements OnInit {
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 

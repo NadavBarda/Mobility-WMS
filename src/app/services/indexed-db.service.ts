@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import Dexie, { Table } from 'dexie';
-import { AllProducts, AllProductsLikut } from '../Interfaces/SQL-morning-responses';
+import { AllClients, AllProducts, AllProductsLikut } from '../Interfaces/SQL-morning-responses';
 
 import { ImageStored, StoredDistributionTask, StoredDistributionTaskIDB, TruckDistributionStored, TruckDistributionTaskDisplayExtended } from '../Interfaces/truck-distribution';
+import { DB_KEYS, TDB_KEYS } from './storage.service';
 
 // type columnType =
 
@@ -37,20 +38,15 @@ export class IndexedDBService extends Dexie {
 	private allProducts: Table<Data<AllProductsLikut[]>, number>;
 	private truckDistributionTasks: Table<Data<StoredDistributionTaskIDB>, number>;
 
-	fetchingFromStorage = false;
-
 	constructor() {
 		super('Mobility');
 
-		// Define the database schema
-		this.version(6).stores({
-			// allProducts:
-			// 	'++idbID, IC, qt, discount, company, Stock, Product_Name, ProductId, BP, BD, BS, BM, ItemBarcode, IGC, IDGR, ItemPack, ItemPicName, MinPrice, Price, RE, BB, ItemExtra1, ItemExtra2, ItemExtra3, ItemExtra4, ItemExtra5, PKD, CPP, NetPrice',
-			// orders: '++idbID, allorder,teudaInfo,ClientId,Company,DocType',
+		this.version(7).stores({
 			truckDistributionTasks: '++id,storageKey',
 			images: '++id, taskIdentifier',
 			truckDistribution: '++id',
 			allProducts: '++id',
+			...DB_KEYS.reduce((acc, curr) => ({ ...acc, [curr]: '++id' }), {}),
 		});
 	}
 
@@ -192,4 +188,37 @@ export class IndexedDBService extends Dexie {
 
 		await this.truckDistributionTasks.clear();
 	}
+
+	// normal storage
+	async storeLocalDBUpdate({ key, data }: { key: TDB_KEYS; data: any }) {
+		if (!this._allTables[key]) return [];
+
+		const isExisting = await this._allTables[key].toArray();
+
+		if (isExisting && isExisting.length) {
+			return await this._allTables[key].toCollection().modify(data);
+		}
+
+		return await this._allTables[key].add(data);
+	}
+
+	async getLocalDBUpdate(key: TDB_KEYS) {
+		if (!this._allTables[key]) return [];
+
+		return await this._allTables[key].toArray();
+	}
+
+	async doesTableHaveAnyData(key: TDB_KEYS) {
+		return !!(await this._allTables[key].count());
+	}
 }
+
+// type LocalDBTables =
+// 	| {
+// 			key: 'AllClients';
+// 			storage: AllClients[];
+// 	  }
+// 	| {
+// 			key: 'AllProducts';
+// 			storage: AllProducts[];
+// 	  };

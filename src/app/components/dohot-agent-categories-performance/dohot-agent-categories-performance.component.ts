@@ -3,15 +3,15 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
-import { decompress } from 'lz-string';
 import { Subject, takeUntil } from 'rxjs';
+import { StorageService } from 'src/app/services/storage.service';
 @Component({
 	selector: 'app-dohot-agent-categories-performance',
 	templateUrl: './dohot-agent-categories-performance.component.html',
 	styleUrls: ['./dohot-agent-categories-performance.component.scss'],
 })
 export class DohotAgentCategoriesPerformanceComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -65,12 +65,11 @@ export class DohotAgentCategoriesPerformanceComponent implements OnInit, OnDestr
 	red = 'red';
 	//=====================================================================================================================================================================================================================================================================>
 	//=====================================================================================================================================================================================================================================================================>
-	ngOnInit(): void {
+	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -164,12 +163,13 @@ export class DohotAgentCategoriesPerformanceComponent implements OnInit, OnDestr
 			this.router.navigate(['login']);
 		}
 
-		if (localStorage.getItem('AllProducts') !== null) {
-			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-			this.AllProducts = JSON.parse(this.AllProducts);
-			this.AllProductsSearch = this.AllProducts;
+		const products = await this._storage.getAndParseFromStorage('AllProducts');
+
+		if (products) {
+			this.AllProductsSearch = this.AllProducts = products;
 		} else {
 			this.router.navigate(['clients']);
+			return;
 		}
 	}
 

@@ -1,15 +1,15 @@
 import { Component, OnInit, OnDestroy, Input, Output, LOCALE_ID, EventEmitter } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { StoreService } from 'src/app/services/store.service';
 import { ToNormalNumberPipe } from '../../Pipes/to-normal-number.pipe';
-import { BehaviorSubject, filter, map, Observable, reduce, startWith, Subject, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, filter, map, Observable, startWith, Subject, take } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { NewReceiptBody, NewReceiptBodyWithClientName, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
-import { compress, decompress } from 'lz-string';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { BanksList, HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { StorageService } from 'src/app/services/storage.service';
 
 export type ClosePopupValues = 'close' | 'error';
 export type EmailPopupState = 'open' | 'close';
@@ -38,7 +38,14 @@ type BanksRecord = Record<
 	providers: [{ provide: LOCALE_ID, useValue: 'en-IL' }],
 })
 export class NewReceiptComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, public _receipts: ReceiptsService, private _util: UtilService) {}
+	constructor(
+		private _storage: StorageService,
+		public _ss: StoreService,
+		private _fb: FormBuilder,
+		private _date: DateAdapter<any, 'he-IL'>,
+		public _receipts: ReceiptsService,
+		private _util: UtilService,
+	) {}
 
 	@Input() TotalSumDebtChecked: number;
 	@Input() DebtArray: DebtArray[];
@@ -99,14 +106,12 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	isSendingReceipt = false;
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		this._date.setLocale('he-IL');
 
 		if (this._receipts.useBanksList) {
-			const ls = localStorage.getItem('Banks');
-
-			if (ls) {
-				this.allBanks$.next(JSON.parse(decompress(ls)));
+			if (this._storage.doesKeyExistInStorage('Banks')) {
+				this.allBanks$.next(await this._storage.getAndParseFromStorage('Banks'));
 				// this.chequeForm.controls.bank.setValidators([]);
 				// this.chequeForm.controls.bankSelect.setValidators(Validators.required);
 			} else {
@@ -391,7 +396,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		return hasAgentProvidedOrChoseEmail;
 	}
 
-	handlePostNewReceipt() {
+	async handlePostNewReceipt() {
 		if (this.isSendingReceipt) return;
 
 		this.isSendingReceipt = true;
@@ -482,10 +487,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 		let arr = [];
 
-		const previousReceipts = localStorage['receiptsToSend'];
-
-		if (previousReceipts) {
-			const parsed = JSON.parse(decompress(previousReceipts));
+		if (this._storage.doesKeyExistInStorage('receiptsToSend')) {
+			const parsed = (await this._storage.getAndParseFromStorage('receiptsToSend')) as NewReceiptBodyWithClientName[];
 			arr.push(...parsed);
 		}
 
@@ -496,7 +499,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 				this._receipts.lastDocnumSent = this.receiptDocNum;
 				this.isSendingReceipt = false;
 			},
-			error: err => {
+			error: async err => {
 				this.isSendingReceipt = false;
 				if (err.msg === 'duplicate docnum detected') {
 					this._receipts.chequesArray = [];
@@ -505,17 +508,13 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 					return;
 				}
 
-				const latestPreviousReceipts = localStorage['receiptsToSend'];
-
-				if (latestPreviousReceipts) {
-					const parsed: NewReceiptBodyWithClientName[] = JSON.parse(decompress(latestPreviousReceipts));
+				if (this._storage.doesKeyExistInStorage('receiptsToSend')) {
+					const parsed: NewReceiptBodyWithClientName[] = (await this._storage.getAndParseFromStorage('receiptsToSend')) as NewReceiptBodyWithClientName[];
 
 					arr = [...parsed.filter(parsd => parsd.DocNum !== this.receiptDocNum)];
 				}
 
-				console.log([...arr, body]);
-
-				localStorage['receiptsToSend'] = compress(JSON.stringify([...arr, { ...body, Client_Name: this.OneClientInfo.Client_Name }]));
+				this._storage.storeLocalDBUpdate('receiptsToSend', [...arr, { ...body, Client_Name: this.OneClientInfo.Client_Name }]);
 
 				this.closePopup.emit('error');
 			},

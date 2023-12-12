@@ -2,18 +2,18 @@ import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
-import { compress, decompress } from 'lz-string';
 import { LoginResponse } from 'src/app/Interfaces/login-response';
 import { Order } from 'src/app/Interfaces/order';
 import { TextService } from 'src/app/services/text.service';
 
+import { StorageService } from 'src/app/services/storage.service';
 @Component({
 	selector: 'app-dailyreporteach',
 	templateUrl: './dailyreporteach.component.html',
 	styleUrls: ['./dailyreporteach.component.scss'],
 })
 export class DailyreporteachComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
 
 	public TeudotDetailsEach = this._ss.TeudotDetailsEach || [{ Client_Name: '' }];
 
@@ -47,17 +47,17 @@ export class DailyreporteachComponent implements OnInit {
 	// ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
 	// : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || 'לא קיימת'
 
-	ngOnInit(): void {
-		if (!this._ss.valueAddedTax) {
-			this._ss.valueAddedTax = JSON.parse(decompress(localStorage.getItem('AllClients')))[0].CustVat;
+	async ngOnInit() {
+		const clients = await this._storage.getAndParseFromStorage('AllClients');
+		if (!this._ss.valueAddedTax && clients) {
+			this._ss.valueAddedTax = clients[0].CustVat;
 		}
 
 		window.scrollTo(0, 0);
 
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 
@@ -76,10 +76,11 @@ export class DailyreporteachComponent implements OnInit {
 		this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'));
 		this.agentInfo.reton = Number(localStorage.getItem('reton'));
 
-		if (localStorage.getItem('AllDocTypesSave') !== null) {
+		const doctypes = await this._storage.getAndParseFromStorage('AllDocTypesSave');
+
+		if (doctypes) {
 			this.DocTypePerClient = [];
-			this.AllDocTypesSave = decompress(localStorage.getItem('AllDocTypesSave'));
-			this.AllDocTypesSave = JSON.parse(this.AllDocTypesSave);
+			this.AllDocTypesSave = doctypes;
 
 			const { Client_Id, TeudaCompany: company } = this.TeudotDetailsEach[0];
 
@@ -91,13 +92,6 @@ export class DailyreporteachComponent implements OnInit {
 		}
 
 		console.log({ TeudotDetailsEach: this.TeudotDetailsEach, DocTypePerClient: this.DocTypePerClient });
-
-		// const allDocTypeLS = localStorage.getItem('AllDocTypesSave')
-
-		// if (allDocTypeLS) {
-		//   this.clientAllDocTypes = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave')))
-		//   console.log(this.clientAllDocTypes);
-		// }
 
 		const [{ TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5 }] = this.TeudotDetailsEach;
 		this.remarksArr = [TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5];

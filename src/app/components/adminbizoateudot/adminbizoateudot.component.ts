@@ -1,13 +1,9 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
-import { decompress } from 'lz-string';
+import { FormBuilder, Validators } from '@angular/forms';
 import { FormControl } from '@angular/forms';
-import { BehaviorSubject, combineLatest, map, Observable, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, takeUntil } from 'rxjs';
 import { BaseComponent } from '../base-component/base.component';
-import { VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
-import { Time } from 'src/app/services/util.service';
 
 @Component({
 	selector: 'app-adminbizoateudot',

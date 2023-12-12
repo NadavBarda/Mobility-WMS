@@ -1,9 +1,9 @@
-import { Component, OnInit, Inject, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject } from 'rxjs';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-dohot-bizoim-agent-division',
@@ -11,7 +11,7 @@ import { Subject, BehaviorSubject } from 'rxjs';
 	styleUrls: ['./dohot-bizoim-agent-division.component.scss'],
 })
 export class DohotBizoimAgentDivisionComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -35,12 +35,11 @@ export class DohotBizoimAgentDivisionComponent implements OnInit, OnDestroy {
 	bizoimTotal$: BehaviorSubject<number>;
 	bizoimAverage$: BehaviorSubject<number>;
 
-	ngOnInit(): void {
+	 async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -88,10 +87,10 @@ export class DohotBizoimAgentDivisionComponent implements OnInit, OnDestroy {
 			this.bizoimAverage$ = new BehaviorSubject(biz.reduce((p, c) => p + c.TotMoney, 0) / this.Bizoim.length);
 		});
 
-		if (localStorage.getItem('AllProducts') !== null) {
-			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-			this.AllProducts = JSON.parse(this.AllProducts);
-			this.AllProductsSearch = this.AllProducts;
+		const products = await this._storage.getAndParseFromStorage('AllProducts');
+
+		if (products) {
+			this.AllProductsSearch = this.AllProducts = products;
 		} else {
 			this.router.navigate(['clients']);
 		}

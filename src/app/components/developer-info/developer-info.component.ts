@@ -1,29 +1,14 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, Inject, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { getSupportedInputTypes, Platform, supportsPassiveEventListeners, supportsScrollBehavior } from '@angular/cdk/platform';
-
 import { GeolocationService } from '@ng-web-apis/geolocation';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { BehaviorSubject, from, map, startWith, Subject, Subscription, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, Subscription, take, takeUntil } from 'rxjs';
 import SignaturePad from 'signature_pad';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
-import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { liveQuery } from 'dexie';
-import { WindowWithBarcodeDetector } from 'src/app/Interfaces/window-with-barcode-generator';
+import { FormControl } from '@angular/forms';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { StoreService } from 'src/app/services/store.service';
-// import { PDFDocument } from 'pdf-lib';
-
-// import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, version } from 'pdfjs-dist';
-import { CommonModule, DOCUMENT } from '@angular/common';
 import { lorem } from './lorem';
-// import jsPDF from 'jspdf';
-import { HttpClient } from '@angular/common/http';
-import { compress, decompress } from 'lz-string';
-import { MatDialog, MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatButtonModule } from '@angular/material/button';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-// import { PanZoomAPI, PanZoomConfig } from 'ngx-panzoom';
-// import * as Hammer from 'hammerjs';
 
 @Component({
 	selector: 'app-developer-info',
@@ -39,10 +24,6 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		public _idb: IndexedDBService,
 		public device: DeviceInfoService,
 		public _ss: StoreService,
-		private _zone: NgZone,
-		private http: HttpClient,
-		private dialog: MatDialog,
-		@Inject(DOCUMENT) private document,
 	) {
 		// const pdfWorkerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.js`;
 		// GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
@@ -461,46 +442,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		window.open(window.URL.createObjectURL(this.takeScreenshot()));
 	}
 
-	async downloadPDF() {
-		/*
-		const pdfBytes = await this.http.get(this.pdfSRC, { responseType: 'arraybuffer' }).toPromise();
-
-		const pdfDoc = await PDFDocument.load(pdfBytes);
-		const [page] = pdfDoc.getPages();
-
-		const imageDataUri = this.signaturePad.toDataURL();
-
-		const image = await pdfDoc.embedPng(imageDataUri);
-		const imageSize = image.scale(0.5); // Adjust the scale as needed
-
-		const { width } = page.getSize();
-		const xOffset = width - imageSize.width - 10; // Adjust the positioning as needed
-		const yOffset = 10;
-
-		page.drawImage(image, {
-			x: xOffset,
-			y: yOffset,
-			width: imageSize.width,
-			height: imageSize.height,
-			opacity: 1,
-		});
-
-		const modifiedPdfBytes = await pdfDoc.save();
-
-		const blob = new Blob([modifiedPdfBytes], { type: 'application/pdf' });
-		const formData = new FormData();
-		formData.append('pdfFile', blob, 'modified_document.pdf'); // 'pdfFile' is the field name expected by the server
-
-		this.http.post('http://localhost:1000/upload', formData).subscribe({
-			next: response => {
-				console.log('File uploaded successfully!', response);
-			},
-			error: error => {
-				console.error('Error uploading file:', error);
-			},
-		});
-	 */
-	}
+	async downloadPDF() {}
 
 	togglePDFPopup() {
 		this.shouldShowPDFPopup$.next(!this.shouldShowPDFPopup$.value);

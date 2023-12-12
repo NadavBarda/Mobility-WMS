@@ -1,14 +1,13 @@
-import { Component, OnInit, Inject, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
-import { decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
 import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
-import { read, utils, writeFile, writeFileXLSX } from 'xlsx';
+import { utils, writeFile } from 'xlsx';
 import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
+import { StorageService } from 'src/app/services/storage.service';
 
 const screens = ['Bizoim', 'BizoimEach', 'BizoimEach2', 'OneTeudaInfo'] as const;
 
@@ -30,7 +29,7 @@ const valuesObject = {
 	styleUrls: ['./bizoimlekohotyear.component.scss'],
 })
 export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, private _fb: FormBuilder, private _util: UtilService) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, private _fb: FormBuilder, private _util: UtilService) {}
 
 	public form: FormGroup;
 	public AllProducts;
@@ -105,9 +104,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -167,9 +165,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 			this.router.navigate(['login']);
 		}
 
-		if (localStorage.getItem('AllProducts') !== null) {
-			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-			this.AllProducts = JSON.parse(this.AllProducts);
+		if (this._storage.doesKeyExistInStorage('AllProducts')) {
+			this.AllProducts = await this._storage.getAndParseFromStorage('AllProducts');
 			this.AllProductsSearch = this.AllProducts;
 		} else {
 			this.router.navigate(['clients']);

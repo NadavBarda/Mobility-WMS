@@ -2,9 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
-import { decompress } from 'lz-string';
 import { CompaniesResponse } from 'src/app/Interfaces/companies';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-dailyreport',
@@ -12,7 +11,7 @@ import { CompaniesResponse } from 'src/app/Interfaces/companies';
 	styleUrls: ['./dailyreport.component.scss'],
 })
 export class DailyreportComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
 	public form: FormGroup;
 	public Teudot;
@@ -43,12 +42,11 @@ export class DailyreportComponent implements OnInit {
 
 	canSeePrice = true;
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -74,10 +72,10 @@ export class DailyreportComponent implements OnInit {
 			this.router.navigate(['login']);
 		}
 
-		const doctypesFromLocalStorage = localStorage.getItem('AllDocTypesSave');
+		const doctypes = await this._storage.getAndParseFromStorage('AllDocTypesSave');
 
-		if (!this.allDoctypeNames && doctypesFromLocalStorage) {
-			this.allDoctypeNames = this._ss.allDoctypeNames = JSON.parse(decompress(doctypesFromLocalStorage));
+		if (!this.allDoctypeNames && doctypes) {
+			this.allDoctypeNames = this._ss.allDoctypeNames = doctypes;
 		}
 
 		const teudaNames = new Set<string>();
@@ -99,7 +97,7 @@ export class DailyreportComponent implements OnInit {
 
 		if (this._ss.Teudot === null) {
 			this._ss.GetAllOrdersOneAgent().subscribe(async (res: any) => {
-				this._ss.AllTeudotAgent = this.Today = res.recordset.filter(res => res.Status !== 9)
+				this._ss.AllTeudotAgent = this.Today = res.recordset.filter(res => res.Status !== 9);
 
 				this._ss.Teudot = this.Teudot = [];
 

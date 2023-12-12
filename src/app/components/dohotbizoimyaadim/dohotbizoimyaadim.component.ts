@@ -3,7 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
-import { decompress } from 'lz-string';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-dohotbizoimyaadim',
@@ -11,7 +11,7 @@ import { decompress } from 'lz-string';
 	styleUrls: ['./dohotbizoimyaadim.component.scss'],
 })
 export class DohotbizoimyaadimComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -52,12 +52,11 @@ export class DohotbizoimyaadimComponent implements OnInit {
 
 	//=====================================================================================================================================================================================================================================================================>
 	//=====================================================================================================================================================================================================================================================================>
-	ngOnInit(): void {
+	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -121,10 +120,10 @@ export class DohotbizoimyaadimComponent implements OnInit {
 			this.router.navigate(['login']);
 		}
 
-		if (localStorage.getItem('AllProducts') !== null) {
-			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-			this.AllProducts = JSON.parse(this.AllProducts);
-			this.AllProductsSearch = this.AllProducts;
+		const products = await this._storage.getAndParseFromStorage('AllProducts');
+
+		if (products) {
+			this.AllProductsSearch = this.AllProducts = products;
 		} else {
 			this.router.navigate(['clients']);
 		}

@@ -1,11 +1,9 @@
-import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { NavigationStart, Router, RouterEvent } from '@angular/router';
+import { Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { OneClientInfoDebt } from 'src/app/Interfaces/one-client-info-debt';
 import { filter, fromEvent, Subject, take, takeUntil } from 'rxjs';
-import { decompress } from 'lz-string';
-import { Location } from '@angular/common';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { UtilService } from 'src/app/services/util.service';
@@ -13,6 +11,7 @@ import { ClosePopupValues } from '../new-receipt/new-receipt.component';
 import { EmailRadioValues } from '../teuda/teuda.component';
 import { UserService } from 'src/app/services/user.service';
 
+import { StorageService } from 'src/app/services/storage.service';
 interface OCIDWithRowNum extends OneClientInfoDebt {
 	rownum?: number;
 }
@@ -24,6 +23,7 @@ interface OCIDWithRowNum extends OneClientInfoDebt {
 })
 export class ClienthovotComponent implements OnInit, OnDestroy {
 	constructor(
+		private _storage: StorageService,
 		public _ss: StoreService,
 		public router: Router,
 		public _fb: FormBuilder,
@@ -67,20 +67,19 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 	emailRadios = new FormControl<EmailRadioValues>('none');
 	emailInput = new FormControl('', [Validators.required, Validators.email]);
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		window.scrollTo(0, 0);
 
 		this.windowWidth = window.innerWidth;
 
 		if (!this._ss.CustomerInformation) {
-			const ls = localStorage.getItem('CustomerInformation');
+			const ls = this._storage.doesKeyExistInStorage('CustomerInformation');
 
 			if (!ls) {
 				this.router.navigate(['login']);
 			}
 
-			this._ss.CustomerInformation = decompress(ls);
-			this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 
 		if (this._ss.OneClientInfo === null) {
@@ -99,12 +98,10 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		console.log({ oneClientInfo: this._ss.OneClientInfo, OneClientInfoDebt: this._ss.OneClientInfoDebt });
 
 		if (!this._ss.OneClientInfoDebt?.length) {
-			const hovot = localStorage.getItem('AllHovotHeaders');
+			const hovot = this._storage.doesKeyExistInStorage('AllHovotHeaders');
 
 			if (hovot) {
-				console.log('getting from localstorage');
-				this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'));
-				this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders);
+				this.AllHovotHeaders = await this._storage.getAndParseFromStorage('AllHovotHeaders');
 
 				this._ss.OneClientInfoDebt = [];
 

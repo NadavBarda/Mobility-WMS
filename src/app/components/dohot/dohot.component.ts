@@ -1,7 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { compress, decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
@@ -18,7 +17,6 @@ export class DohotComponent extends BaseComponent implements OnInit {
 
 	public Loading = false;
 	public Status;
-	public AllProducts;
 	public Date = new Date();
 	public Admin;
 	history = history;
@@ -30,14 +28,14 @@ export class DohotComponent extends BaseComponent implements OnInit {
 
 	client = null;
 
-	logo=MOBILITY_LOGO;
+	logo = MOBILITY_LOGO;
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		if (this.isB2B) {
-			const ls = localStorage.getItem('AllClients');
+			const ls = await this._storage.getAndParseFromStorage('AllClients');
 
 			if (ls) {
-				const allClients = JSON.parse(decompress(ls)) as AllClients[];
+				const allClients = ls;
 
 				const client = allClients.find(client => client.ClientId === this._ss.AgentIdConnected);
 
@@ -45,7 +43,7 @@ export class DohotComponent extends BaseComponent implements OnInit {
 			}
 		}
 
-		if (this._ss.isMovingToDohot) this._ss.isMovingToDohot = false;
+		this._ss.isMovingToDohot &&= false;
 
 		if (localStorage.getItem('Admin') !== null) {
 			this.Admin = localStorage.getItem('Admin');
@@ -62,39 +60,48 @@ export class DohotComponent extends BaseComponent implements OnInit {
 
 		if (localStorage.getItem('AgentId') === null) {
 			this._router.navigate(['clients']);
+			return;
 		}
 
 		window.scrollTo(0, 0);
 
-		if (localStorage.getItem('AllProducts') === null) {
-			this.Loading = true;
-			setTimeout(() => {
-				this.Status = '...מוריד נתונים';
+		this._storage
+			.getAndParseFromStorage('AllProducts')
+			.then(res => {
+				if (res) {
+					return;
+				}
 
-				this._ss.GetAllProducts().subscribe({
-					next: res => {
-						if (res === 'ConnectionError' || res === 'RequestError') {
+				this.Loading = true;
+				setTimeout(() => {
+					this.Status = '...מוריד נתונים';
+
+					this._ss.GetAllProducts().subscribe({
+						next: res => {
+							if (typeof res === 'string') {
+								alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר');
+								this._router.navigate(['home'], { replaceUrl: true });
+								return;
+							}
+
+							this._storage.storeLocalDBUpdate('AllProducts', res.recordset);
+							localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
+							this.Status = '...מבצע שמירה מקומית';
+							setTimeout(() => {
+								this.Loading = false;
+							}, 4000);
+						},
+						error: () => {
 							alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר');
 							this._router.navigate(['home'], { replaceUrl: true });
-						}
-
-						this.AllProducts = res;
-						this.AllProducts = this.AllProducts.recordset;
-
-						localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
-						localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
-						this.Status = '...מבצע שמירה מקומית';
-						setTimeout(() => {
-							this.Loading = false;
-						}, 4000);
-					},
-					error: () => {
-						alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר');
-						this._router.navigate(['home'], { replaceUrl: true });
-					},
-				});
-			}, 500);
-		}
+						},
+					});
+				}, 500);
+			})
+			.catch(() => {
+				alert('ישנה תקלה בקבלת נתונים, אנא נסה שנית מאוחר יותר');
+				this._router.navigate(['home'], { replaceUrl: true });
+			});
 	}
 
 	handleNavigation(route: 'debts' | 'branches' | 'dashboard') {

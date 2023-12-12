@@ -1,12 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
-import { decompress } from 'lz-string';
+import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { BaseComponent } from '../base-component/base.component';
 import { ExcelObject, formatAsDateOptions, UtilService } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
-import { DatePipe } from '@angular/common';
 import { LoadingService } from 'src/app/services/loading.service';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
@@ -77,7 +74,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 	hasVisitsPictures = false;
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
@@ -135,8 +132,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 				});
 
 				if (localStorage.getItem('AllClients') !== null) {
-					this.AllClientsName = decompress(localStorage.getItem('AllClients'));
-					this.AllClientsName = JSON.parse(this.AllClientsName);
+					this.AllClientsName = await this._storage.getAndParseFromStorage('AllClients');
 
 					for (let x = 0; x < this.AllClientsName.length; x++) {
 						for (let y = 0; y < this.AllClients.length; y++) {

@@ -2,11 +2,10 @@ import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef } fr
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { BehaviorSubject, combineLatest, map, Observable, Subject, Subscription, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, Observable, Subject, Subscription } from 'rxjs';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
-import { MatDialog } from '@angular/material/dialog';
 import { Time, UtilService } from 'src/app/services/util.service';
-import { DomSanitizer, SafeResourceUrl, SafeUrl } from '@angular/platform-browser';
+import { SafeResourceUrl } from '@angular/platform-browser';
 import { LikutService } from 'src/app/services/likut.service';
 import SignaturePad from 'signature_pad';
 import { LikutFinishBodyNewRoutes, LikutKabalaStatus, LikutMekabelFinishBody, LikutStatus, LStatuses } from 'src/app/Interfaces/likut';
@@ -15,15 +14,11 @@ import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingFinishBody } from 'src/app/Interfaces/truck-loading';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { PDFTextOptions, StoredDistributionTaskIDB, TruckDistributionFinishBody, TruckDistributionSubSQL, TruckDistributionTaskDisplayExtended } from 'src/app/Interfaces/truck-distribution';
-import { compress, decompress } from 'lz-string';
-import { LoadingService } from 'src/app/services/loading.service';
 import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 
-// import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, version } from 'pdfjs-dist';
-import { ProductDisplay } from '../likut-task/likut-task.component';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
-import { environment } from 'src/environments/environment';
+import { StorageService } from 'src/app/services/storage.service';
 
 type TruckDistributionOpened = { sub: TruckDistributionSubSQL[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string } };
 
@@ -43,6 +38,7 @@ type Form = FormGroup<{
 })
 export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	constructor(
+		private _storage: StorageService,
 		private _router: Router,
 		private _fb: FormBuilder,
 		public _ss: StoreService,
@@ -168,7 +164,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	images: { [K in Images]?: File } = {};
 	likutMekabelImageUploaded = false;
 
-	ngOnInit() {
+	async ngOnInit() {
 		this._truckLoading.refreshAllAdminTypes();
 		this._likut.refreshAllAdminTypes();
 
@@ -226,13 +222,13 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			// }
 
 			if (!this._likut.likutMekabelDoctypes$.value.length) {
-				const doctypes = localStorage.getItem('LikutMekabelDoctypes');
+				const doctypes = await this._storage.getAndParseFromStorage('LikutMekabelDoctypes');
 				if (!doctypes) {
 					alert('יש לעדכן נתונים כדי להציג סוגי מסמכים');
 					this._router.navigate(['home']);
 					return;
 				}
-				this._likut.likutMekabelDoctypes$.next(JSON.parse(decompress(doctypes)));
+				this._likut.likutMekabelDoctypes$.next(doctypes);
 			}
 
 			if (this._likut.likutMekabelDoctypes$.value.length === 1) {

@@ -61,9 +61,9 @@ export const LS_KEYS = [
 	'AgentEmail',
 ] as const;
 
-type DB_KEYS = typeof DB_KEYS[number];
-type LS_KEYS = typeof LS_KEYS[number];
-type ALL_KEYS = DB_KEYS | LS_KEYS;
+export type TDB_KEYS = typeof DB_KEYS[number];
+export type TLS_KEYS = typeof LS_KEYS[number];
+type ALL_KEYS = TDB_KEYS | TLS_KEYS;
 
 @Injectable({
 	providedIn: 'root',
@@ -71,21 +71,34 @@ type ALL_KEYS = DB_KEYS | LS_KEYS;
 export class StorageService {
 	constructor(private _IDB: IndexedDBService) {}
 
-	private _storageKeys: Set<ALL_KEYS> = new Set(Object.keys(localStorage) as ALL_KEYS[]);
+	private readonly indexDBKeys: Set<TDB_KEYS> = new Set(Object.keys(this._IDB._allTables) as TDB_KEYS[]);
+	private _storageKeys: Set<ALL_KEYS> = new Set([...(Object.keys(localStorage) as ALL_KEYS[]), ...this.indexDBKeys]);
 	private lastKeysMapTimestamp: number = performance.now();
+	private indexDBTablesWithValues: Set<TDB_KEYS> = new Set();
+	private indexDBTablesWithoutValues: Set<TDB_KEYS> = new Set();
 
 	private get storageKeys() {
 		if (performance.now() - this.lastKeysMapTimestamp < 1000) return this._storageKeys;
-		this.storageKeys = new Set(Object.keys(localStorage) as ALL_KEYS[]);
+		this.storageKeys = new Set([...(Object.keys(localStorage) as TLS_KEYS[]), ...this.indexDBKeys]);
 		return this._storageKeys;
 	}
 
 	private set storageKeys(value: Set<ALL_KEYS>) {
 		// if (performance.now() - this.lastKeysMapTimestamp < 1000) return;
-		this._storageKeys = value;
+		this._storageKeys = new Set([...value, ...this.indexDBKeys]);
 		this.lastKeysMapTimestamp = performance.now();
 	}
 
+	async mapIndexDBTablesWithValues(keys: TDB_KEYS[]) {
+		for (const key of keys) {
+			const anyValue = await this.getAndParseFromIndexDB(key);
+			if (anyValue) {
+				this.indexDBTablesWithValues.add(key);
+			} else {
+				this.indexDBTablesWithoutValues.add(key);
+			}
+		}
+	}
 
 	doesKeyExistInStorage(key: ALL_KEYS) {
 		// if (this.isDBKey(key)) {
@@ -96,12 +109,28 @@ export class StorageService {
 		return this.storageKeys.has(key);
 	}
 
+	async doesIndexDBTableHaveValue(key: TDB_KEYS) {
+		try {
+			return await this._IDB.doesTableHaveAnyData(key);
+		} catch (error) {
+			return false;
+		}
+	}
+
 	async clearAllSavedData() {
 		this.clearAllLocalstorage();
 		await this.clearAllTruckDistributionFromIndexDB();
 	}
 
-	clearLocalstorageByKey(key: LS_KEYS) {
+	clearLocalstorageByKey(key: TLS_KEYS) {
+		localStorage.removeItem(key);
+		this.storageKeys.delete(key);
+	}
+
+	removeLocalDBUpdate(key: TDB_KEYS, useLocalStorage = true) {
+		if (!useLocalStorage) {
+			throw new Error('not implemented yet');
+		}
 		localStorage.removeItem(key);
 		this.storageKeys.delete(key);
 	}
@@ -122,26 +151,28 @@ export class StorageService {
 
 	async storeUserParameters(data: { verifiedUser: LoginUser; webclientInfo: CustomerInformation }) {
 		const { verifiedUser, webclientInfo } = data;
-		localStorage.setItem('CustomerInformation', compress(JSON.stringify(webclientInfo)));
-		localStorage.setItem('HasMultipleCompanys', verifiedUser.AgentExtra2);
-		localStorage.setItem('UserName', verifiedUser.UserName);
-		localStorage.setItem('AgentId', verifiedUser.AgentID);
-		localStorage.setItem('SeeTotalPrice', verifiedUser.AgentExtra1);
-		localStorage.setItem('OrderStatus', verifiedUser.AgentPhoneMobile);
-		localStorage.setItem('Admin', verifiedUser.Admin);
-		localStorage.setItem('HasMainGroup', String(verifiedUser.HasMainGroup));
-		localStorage.setItem('IsHistFirst', String(verifiedUser.IsHistFirst));
-		localStorage.setItem('hazaon', String(verifiedUser.hazaon));
-		localStorage.setItem('ordon', String(verifiedUser.ordon));
-		localStorage.setItem('reton', String(verifiedUser.reton));
-		localStorage.setItem('ShowProfit', String(verifiedUser.ShowProfit));
-		localStorage.setItem('AddProduct', String(verifiedUser.AddProduct));
-		localStorage.setItem('CustNum', String(verifiedUser.CustNum));
-		localStorage.setItem('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
-		localStorage.setItem('Password', verifiedUser.Password);
+		const options = { compressLZ: false, stringify: false };
+		this.handleStoreLocalStorageByKey({ key: 'CustomerInformation', data: webclientInfo, stringify: true });
+		this.handleStoreLocalStorageByKey({ key: 'HasMultipleCompanys', data: verifiedUser.AgentExtra2, ...options });
+		this.handleStoreLocalStorageByKey({ key: 'UserName', data: verifiedUser.UserName, ...options });
+		this.handleStoreLocalStorageByKey({ key: 'Password', data: verifiedUser.Password, ...options });
+		this.handleStoreLocalStorageByKey({ key: 'AgentId', data: verifiedUser.AgentID, ...options });
+		this.handleStoreLocalStorageByKey({ key: 'Admin', data: verifiedUser.Admin, ...options });
+		this.handleStoreLocalStorageByKey({ key: 'HasMainGroup', data: verifiedUser.HasMainGroup, ...options });
+		this.handleStoreLocalStorageByKey({ key: 'SeeTotalPrice', data: verifiedUser.AgentExtra1, ...options });
+		this.handleStoreLocalStorageByKey({ key: 'ordon', data: String(verifiedUser.ordon), ...options });
+		this.handleStoreLocalStorageByKey({ key: 'OrderStatus', data: verifiedUser.AgentPhoneMobile, ...options });
+		this.handleStoreLocalStorageByKey({ key: 'IsHistFirst', data: String(verifiedUser.IsHistFirst), ...options });
+		this.handleStoreLocalStorageByKey({ key: 'hazaon', data: String(verifiedUser.hazaon), ...options });
+		this.handleStoreLocalStorageByKey({ key: 'reton', data: String(verifiedUser.reton), ...options });
+		this.handleStoreLocalStorageByKey({ key: 'ShowProfit', data: String(verifiedUser.ShowProfit), ...options });
+		this.handleStoreLocalStorageByKey({ key: 'AddProduct', data: String(verifiedUser.AddProduct), ...options });
+		this.handleStoreLocalStorageByKey({ key: 'CustNum', data: String(verifiedUser.CustNum), ...options });
+		this.handleStoreLocalStorageByKey({ key: 'IgnorMinPrice', data: String(verifiedUser.IgnorMinPrice), ...options });
+		this.handleStoreLocalStorageByKey({ key: 'Password', data: verifiedUser.Password, ...options });
 
 		if (verifiedUser.Email) {
-			localStorage.setItem('AgentEmail', verifiedUser.Password);
+			this.handleStoreLocalStorageByKey({ key: 'AgentEmail', data: verifiedUser.Password, ...options });
 		}
 	}
 
@@ -149,20 +180,43 @@ export class StorageService {
 	 * @default
 	 * ```ts
 	 * options = {
-	 * compressLZ: true
 	 * useLocalStorage: true
 	 * stringify: true
 	 * }
 	 * ```
 	 */
-	storeLocalDBUpdate(key: ALL_KEYS, data: any, options: storeLocalDBUpdateOptions = {}) {
-		const useLocalStorage = options?.useLocalStorage ?? true;
-		const compressLZ = options?.compressLZ ?? true;
+	async storeLocalDBUpdate(key: ALL_KEYS, data: any, options: storeLocalDBUpdateOptions = {}) {
+		let useLocalStorage = options?.useLocalStorage ?? true;
 		const stringify = options?.stringify ?? true;
-		if (!useLocalStorage) {
-			throw new Error('not implemented yet');
+		if (this.isDBKey(key)) {
+			useLocalStorage = false;
 		}
-		this.handleStoreLocalStorageByKey({ key, data, compressLZ, stringify });
+		if (!useLocalStorage) {
+			try {
+				if (!this.isDBKey(key)) {
+					throw new Error('key not found in indexDB');
+				}
+				await this.storeLocalDBUpdateToIndexDB(key, data);
+				return;
+			} catch (error) {}
+		}
+		this.handleStoreLocalStorageByKey({ key, data, stringify });
+	}
+
+	private async storeLocalDBUpdateToIndexDB(key: TDB_KEYS, data: any) {
+		try {
+			if (!this.isDBKey(key)) {
+				throw new Error('key not found in indexDB');
+			}
+			const db = await this._IDB.storeLocalDBUpdate({ key, data });
+			if (!db) {
+				throw new Error('key not found in indexDB');
+			}
+			this.storageKeys.add(key);
+			return db;
+		} catch (error) {
+			return 1;
+		}
 	}
 
 	/**
@@ -170,7 +224,6 @@ export class StorageService {
 	 * @default
 	 * ```ts
 	 * options = {
-	 * 	decompressLZ: true
 	 * 	onlyCheckIfExist: false
 	 * 	useLocalStorage: true
 	 * 	parseJSON: true
@@ -178,30 +231,70 @@ export class StorageService {
 	 * ```
 	 * @returns {string | null} if `onlyCheckIfExist = true` -> `boolean`; else -> `null | JSON.parse(decompress(data)) | string`
 	 */
-	getAndParseFromStorage(key: ALL_KEYS, options?: getAndParseFromStorageOptions) {
-		const decompressLZ = options?.decompressLZ ?? true;
-		const onlyCheckIfExist = options?.onlyCheckIfExist ?? false;
-		const useLocalStorage = options?.useLocalStorage ?? true;
+	async getAndParseFromStorage(key: ALL_KEYS, options?: getAndParseFromStorageOptions) {
+		let useLocalStorage = options?.useLocalStorage ?? true;
 		const parseJSON = options?.parseJSON ?? true;
 
-		if (onlyCheckIfExist) return this.doesKeyExistInStorage(key);
-		if (!useLocalStorage) {
-			throw new Error('not implemented yet');
+		if (this.isDBKey(key)) {
+			useLocalStorage = false;
+		}
+
+		if (!useLocalStorage && this.isDBKey(key)) {
+			try {
+				const data = await this.getAndParseFromIndexDB(key);
+				if (!data) {
+					throw new Error('key not found in indexDB');
+				}
+				return data;
+			} catch (error) {
+				return null;
+			}
+			// throw new Error('not implemented yet');
 		}
 		const data = localStorage.getItem(key);
 		if (!data) return data;
-		const decompressedData = decompressLZ ? decompress(data) : data;
 
-		if (!parseJSON) return decompressedData;
-		return JSON.parse(decompressedData);
+		return parseJSON ? JSON.parse(data) : data;
 	}
 
-	private handleStoreLocalStorageByKey({ key, data, compressLZ, stringify }: { key: ALL_KEYS; data: any; compressLZ: boolean; stringify: boolean }) {
+	getAndParseCustomerInformation() {
+		if (!this.doesKeyExistInStorage('CustomerInformation')) {
+			return null;
+		}
+		return JSON.parse(decompress(localStorage.getItem('CustomerInformation')));
+	}
+
+	getAndParseFromLocalstorage(key: TLS_KEYS, options?: { parseJSON?: boolean }) {
+		const parseJSON = options?.parseJSON ?? true;
+
+		const data = localStorage.getItem(key);
+		if (!data) return data;
+
+		if (!parseJSON) return data;
+		return JSON.parse(data);
+	}
+
+	private async getAndParseFromIndexDB(key: TDB_KEYS) {
+		try {
+			if (!this.isDBKey(key)) {
+				throw new Error('key not found in indexDB');
+			}
+			const db = (await this._IDB.getLocalDBUpdate(key))[0];
+			if (!db) {
+				throw new Error('key not found in indexDB');
+			}
+			return db;
+		} catch (error) {
+			return null;
+		}
+	}
+
+	private handleStoreLocalStorageByKey({ key, data, stringify }: { key: ALL_KEYS; data: any; stringify: boolean }) {
 		if (stringify) {
 			data = JSON.stringify(data);
 		}
 
-		if (compressLZ) {
+		if (key === 'CustomerInformation') {
 			data = compress(data);
 		}
 
@@ -209,11 +302,14 @@ export class StorageService {
 		this.storageKeys.add(key);
 	}
 
-	// doesKeyExistInStorage(key: ALL_KEYS) {
-	// 	return this.getAndParseFromStorage(key, { onlyCheckIfExist: true });
-	// }
+	isDBKey(key: ALL_KEYS): key is TDB_KEYS {
+		return this.indexDBKeys.has(key as TDB_KEYS);
+	}
 }
 
-type storeLocalDBUpdateOptions = { compressLZ?: boolean; useLocalStorage?: boolean; stringify?: boolean };
+type storeLocalDBUpdateOptions = { useLocalStorage?: boolean; stringify?: boolean };
 
-type getAndParseFromStorageOptions = { decompressLZ?: boolean; onlyCheckIfExist?: boolean; useLocalStorage?: boolean; parseJSON?: boolean };
+type getAndParseFromStorageOptions = {
+	useLocalStorage?: boolean;
+	parseJSON?: boolean;
+};

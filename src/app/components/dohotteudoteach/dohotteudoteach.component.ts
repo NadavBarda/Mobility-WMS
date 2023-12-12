@@ -2,9 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
-import { compress, decompress } from 'lz-string';
 import { UtilService } from 'src/app/services/util.service';
 import { TextService } from 'src/app/services/text.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-dohotteudoteach',
@@ -12,7 +12,7 @@ import { TextService } from 'src/app/services/text.service';
 	styleUrls: ['./dohotteudoteach.component.scss'],
 })
 export class DohotteudoteachComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _util: UtilService, public _text: TextService) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _util: UtilService, public _text: TextService) {}
 
 	public TeudotDetailsEach = [];
 
@@ -26,7 +26,7 @@ export class DohotteudoteachComponent implements OnInit {
 
 	shouldColorRedAndBolden;
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		if (this._ss.TeudotDetailsEach === undefined) {
 			// this.router.navigate(['dohot-teudot']);
 			history.back();
@@ -34,8 +34,9 @@ export class DohotteudoteachComponent implements OnInit {
 			this.TeudotDetailsEach = this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.map(td => ({ ...td, DocNet: td.DocPrice * (1 - td.DocDiscount / 100) }));
 
 			if (this._ss.CustomerInformation.DisplayWithVat === '1' || this._ss.CustomerInformation.DisplayWithVat === '2') {
-				if (!this._ss.valueAddedTax) {
-					this._ss.valueAddedTax = JSON.parse(decompress(localStorage.getItem('AllClients')))[0].CustVat;
+				const clients = await this._storage.getAndParseFromStorage('AllClients');
+				if (!this._ss.valueAddedTax && clients) {
+					this._ss.valueAddedTax = clients[0].CustVat;
 				}
 
 				this.TeudotDetailsEach = this.TeudotDetailsEach.map(td => ({

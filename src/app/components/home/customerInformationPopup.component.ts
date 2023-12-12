@@ -4,9 +4,9 @@ import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@ang
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { compress } from 'lz-string';
 import { BehaviorSubject, startWith, map } from 'rxjs';
 import { StoreService } from 'src/app/services/store.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-customer-information-override-modal',
@@ -34,6 +34,7 @@ import { StoreService } from 'src/app/services/store.service';
 })
 export class CustomerInformationOverrideModalComponent {
 	constructor(
+		private _storage: StorageService,
 		public dialogRef: MatDialogRef<CustomerInformationOverrideModalComponent>,
 		@Inject(MAT_DIALOG_DATA) public data: any,
 		private _ss: StoreService,
@@ -75,9 +76,8 @@ export class CustomerInformationOverrideModalComponent {
 			}
 		}
 		this._ss.CustomerInformation = this.form.value;
-		const compressed = compress(JSON.stringify(this.form.value));
-		localStorage.setItem('CustomerInformation', compressed);
 
+		this._storage.storeLocalDBUpdate('CustomerInformation', this.form.value);
 		console.log(this.form.value);
 
 		this._snack.open('Customer Information Saved', 'Ok', { duration: 2000 });

@@ -1,14 +1,13 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, FormControl, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, FormControl } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import { decompress } from 'lz-string';
-import { BehaviorSubject, Observable, Subscription, Subject, fromEvent, takeUntil } from 'rxjs';
+import { BehaviorSubject, Observable, Subscription, Subject, takeUntil } from 'rxjs';
 
-import { ClientGoalsDisplay, ClientGoals } from 'src/app/Interfaces/goals';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-password-for-bypass',
@@ -16,7 +15,7 @@ import { UtilService } from 'src/app/services/util.service';
 	styleUrls: ['./password-for-bypass.component.scss'],
 })
 export class PasswordForBypassComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util: UtilService) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util: UtilService) {}
 
 	allClients: AllClients[] = [];
 	allClients$ = new BehaviorSubject<AllClients[]>(this.allClients);
@@ -60,13 +59,12 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 
 	passwordObject: { [agentid: string]: string } = {};
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		this.company = this._acr.snapshot.queryParamMap.get('company') || 1;
 
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			} else {
 				alert('קרתה שגיאה בקריאת נתונים');
 				this.router.navigate(['admin']);
@@ -80,9 +78,7 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 			this.router.navigate(['login']);
 		}
 
-		const clientsFromStorage = localStorage.getItem('AllClients');
-
-		if (!clientsFromStorage) {
+		if (!this._storage.doesKeyExistInStorage('AllClients')) {
 			this._ss.GetAllClients().subscribe({
 				next: (res: any) => {
 					this.allClients = res.recordset;
@@ -95,7 +91,7 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 				},
 			});
 		} else {
-			this.allClients = JSON.parse(decompress(clientsFromStorage));
+			this.allClients = await this._storage.getAndParseFromStorage('AllClients');
 			if (this.company) {
 				this.allClients = this.allClients.filter(ac => ac.company == this.company);
 			}

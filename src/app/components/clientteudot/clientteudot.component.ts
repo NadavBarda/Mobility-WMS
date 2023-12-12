@@ -15,7 +15,7 @@ export class ClientteudotComponent implements OnInit {
 	public TeudotPerClient: TeudaFromAllTeudot[] = this._ss.TeudotPerClient;
 	public EachClientEachOrder = [];
 	ForLenghtError;
-	isLoading = this._ss.CustomerInformation?.CustGetInfoWhenEnter === '1';
+	isLoading = false;
 	history = history;
 	skipLocationChange = false;
 
@@ -26,55 +26,55 @@ export class ClientteudotComponent implements OnInit {
 			this.router.navigate(['clients']);
 		}
 
-		if (this._ss.CustomerInformation?.CustGetInfoWhenEnter === '1') {
-			if (this._ss.AllOrdersDetailsClient === null) {
-				this._ss.GetAllTeudot().subscribe(
-					res => {
-						this.ForLenghtError = res;
+		// if (this._ss.CustomerInformation?.CustGetInfoWhenEnter === '1') {
+		// 	if (this._ss.AllOrdersDetailsClient === null) {
+		// 		this._ss.GetAllTeudot().subscribe(
+		// 			res => {
+		// 				this.ForLenghtError = res;
 
-						this._ss.AllOrdersDetailsClient = this.ForLenghtError.recordset;
+		// 				this._ss.AllOrdersDetailsClient = this.ForLenghtError.recordset;
 
-						if (this._ss.AllOrdersDetailsClient !== null && this._ss.AllOrdersDetailsClient !== undefined && this._ss.AllOrdersDetailsClient.length !== 0) {
-							for (let x = 0; x < this._ss.AllOrdersDetailsClient.length; x++) {
-								const { Client_Id, TeudaNum } = this._ss.AllOrdersDetailsClient[x];
+		// 				if (this._ss.AllOrdersDetailsClient !== null && this._ss.AllOrdersDetailsClient !== undefined && this._ss.AllOrdersDetailsClient.length !== 0) {
+		// 					for (let x = 0; x < this._ss.AllOrdersDetailsClient.length; x++) {
+		// 						const { Client_Id, TeudaNum } = this._ss.AllOrdersDetailsClient[x];
 
-								if (Client_Id === this._ss.OneClientInfo.ClientId) {
-									let data = this.TeudotPerClient.find(ob => ob.TeudaNum === TeudaNum);
-									if (data === undefined) {
-										this.TeudotPerClient.push(this._ss.AllOrdersDetailsClient[x]);
-									}
-								}
-							}
-						}
-						this.isLoading = false;
-						this._ss.TeudotPerClient = this.TeudotPerClient;
+		// 						if (Client_Id === this._ss.OneClientInfo.ClientId) {
+		// 							let data = this.TeudotPerClient.find(ob => ob.TeudaNum === TeudaNum);
+		// 							if (data === undefined) {
+		// 								this.TeudotPerClient.push(this._ss.AllOrdersDetailsClient[x]);
+		// 							}
+		// 						}
+		// 					}
+		// 				}
+		// 				this.isLoading = false;
+		// 				this._ss.TeudotPerClient = this.TeudotPerClient;
 
-						// Currently SQL orders by teudanum
-						this.TeudotPerClient.sort((a, b) => new Date(b.TeudaCreateDate).getTime() - new Date(a.TeudaCreateDate).getTime());
+		// 				// Currently SQL orders by teudanum
+		// 				this.TeudotPerClient.sort((a, b) => new Date(b.TeudaCreateDate).getTime() - new Date(a.TeudaCreateDate).getTime());
 
-						this.handleCheckIfOnlyOneTeudaInArray();
-						return;
-					},
-					err => {},
-				);
-			} else {
-				if (this._ss.AllOrdersDetailsClient !== null && this._ss.AllOrdersDetailsClient !== undefined && this._ss.AllOrdersDetailsClient.length !== 0) {
-					for (let x = 0; x < this._ss.AllOrdersDetailsClient.length; x++) {
-						if (this._ss.AllOrdersDetailsClient[x].Client_Id === this._ss.OneClientInfo.ClientId) {
-							let data = this.TeudotPerClient.find(ob => ob.TeudaNum === this._ss.AllOrdersDetailsClient[x].TeudaNum);
-							if (data === undefined) {
-								this.TeudotPerClient.push(this._ss.AllOrdersDetailsClient[x]);
-							}
-						}
-					}
-				}
-				this._ss.TeudotPerClient = this.TeudotPerClient;
-				this.TeudotPerClient.sort((a, b) => new Date(b.TeudaCreateDate).getTime() - new Date(a.TeudaCreateDate).getTime());
+		// 				this.handleCheckIfOnlyOneTeudaInArray();
+		// 				return;
+		// 			},
+		// 			err => {},
+		// 		);
+		// 	} else {
+		// 		if (this._ss.AllOrdersDetailsClient !== null && this._ss.AllOrdersDetailsClient !== undefined && this._ss.AllOrdersDetailsClient.length !== 0) {
+		// 			for (let x = 0; x < this._ss.AllOrdersDetailsClient.length; x++) {
+		// 				if (this._ss.AllOrdersDetailsClient[x].Client_Id === this._ss.OneClientInfo.ClientId) {
+		// 					let data = this.TeudotPerClient.find(ob => ob.TeudaNum === this._ss.AllOrdersDetailsClient[x].TeudaNum);
+		// 					if (data === undefined) {
+		// 						this.TeudotPerClient.push(this._ss.AllOrdersDetailsClient[x]);
+		// 					}
+		// 				}
+		// 			}
+		// 		}
+		// 		this._ss.TeudotPerClient = this.TeudotPerClient;
+		// 		this.TeudotPerClient.sort((a, b) => new Date(b.TeudaCreateDate).getTime() - new Date(a.TeudaCreateDate).getTime());
 
-				this.handleCheckIfOnlyOneTeudaInArray();
-				return;
-			}
-		}
+		// 		this.handleCheckIfOnlyOneTeudaInArray();
+		// 		return;
+		// 	}
+		// }
 
 		this.handleCheckIfOnlyOneTeudaInArray();
 	}

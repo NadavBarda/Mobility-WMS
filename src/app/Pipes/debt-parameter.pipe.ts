@@ -9,7 +9,7 @@ export class DebtParameterPipe implements PipeTransform {
 	constructor(private _ss: StoreService) {}
 
 	transform(client: Partial<AllClients>): string {
-		const { ShowDebtTerm }: { ShowDebtTerm: '0' | '1' | '2' | '3' | undefined } = this._ss.CustomerInformation;
+		const ShowDebtTerm = this._ss.CustomerInformation.ShowDebtTerm;
 
 		client.CMC ||= 0;
 		client.COC ||= 0;

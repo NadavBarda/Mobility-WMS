@@ -1,18 +1,17 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { compress, decompress } from 'lz-string';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { StoreService } from 'src/app/services/store.service';
 import { UserService } from 'src/app/services/user.service';
-
+import { StorageService } from 'src/app/services/storage.service';
 @Component({
 	selector: 'app-help-form',
 	templateUrl: './help-form.component.html',
 	styleUrls: ['./help-form.component.scss'],
 })
 export class HelpFormComponent implements OnInit {
-	constructor(public _fb: FormBuilder, public _ss: StoreService, public router: Router, public _user:UserService) {}
+	constructor(private _storage: StorageService, public _fb: FormBuilder, public _ss: StoreService, public router: Router, public _user: UserService) {}
 
 	customerInfo = this._ss.CustomerInformation;
 
@@ -39,7 +38,7 @@ export class HelpFormComponent implements OnInit {
 		text: ['', Validators.required],
 	});
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		const span = document.getElementById('intersection');
 
 		if (span) {
@@ -52,13 +51,13 @@ export class HelpFormComponent implements OnInit {
 			observer.observe(span);
 		}
 
-		this.customerInfo = this.customerInfo ?? JSON.parse(decompress(localStorage.getItem('CustomerInformation') || '') || 'false');
+		this.customerInfo ??= this._storage.doesKeyExistInStorage('CustomerInformation') ? await this._storage.getAndParseFromStorage('CustomerInformation') : null;
 
 		this.agentID = this.agentID ?? localStorage.getItem('AgentId');
 
 		this.UserNameConnected = this.UserNameConnected ?? localStorage.getItem('UserName');
 
-		this.agentEmail ||= localStorage.getItem('AgentEmail')
+		this.agentEmail ||= localStorage.getItem('AgentEmail');
 
 		if (this.agentID) {
 			this.form.controls.text.setValue(`מספר סוכן: ${this.agentID}

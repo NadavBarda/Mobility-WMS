@@ -2,13 +2,13 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
 import { Router } from '@angular/router';
-import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil } from 'rxjs';
+import { Subject, BehaviorSubject, takeUntil } from 'rxjs';
 import { Bizoim, BizoimClient, BizoimClientResponse, BizoimConcentrated } from 'src/app/Interfaces/agent-sales-quantities';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-agent-sales-products-quantities-dates',
@@ -16,7 +16,7 @@ import { UtilService } from 'src/app/services/util.service';
 	styleUrls: ['./agent-sales-products-quantities-dates.component.scss'],
 })
 export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, private _util: UtilService) { }
+	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, private _util: UtilService) {}
 
 	dates = {
 		min: (() => {
@@ -84,14 +84,13 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 	agentsToGet = [];
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		this._date.setLocale('he-IL');
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation()
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -192,9 +191,9 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 	handleClosePopup() {
 		this.mustPickDatePopup = false;
-		if (!this.hasPickedAtLeastOnce){
+		if (!this.hasPickedAtLeastOnce) {
 			history.back();
-			return
+			return;
 		}
 	}
 
@@ -392,11 +391,11 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 				this.loadingMainQuery = false;
 			},
-			error: err => { },
+			error: err => {},
 		});
 	}
 
-	getTeudotOfClient(ClientId: string) { }
+	getTeudotOfClient(ClientId: string) {}
 
 	async getAgents(): Promise<void> {
 		if (this._ss.CustomerInformation.Submanagers === '1') {

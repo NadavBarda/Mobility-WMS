@@ -1,18 +1,18 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { decompress } from 'lz-string';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { BrandResponse } from 'src/app/Interfaces/brand-response';
 import { StoreService } from 'src/app/services/store.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-table-display',
 	templateUrl: './brands-table.component.html',
 	styleUrls: ['./brands-table.component.scss'],
 })
-export class BrandsTableComponent implements OnInit {
-	constructor(private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
+export class BrandsTableComponent implements OnInit, OnDestroy {
+	constructor(private _storage: StorageService, private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -43,12 +43,11 @@ export class BrandsTableComponent implements OnInit {
 	//=====================================================================================================================================================================================================================================================================>
 	//=====================================================================================================================================================================================================================================================================>
 
-	ngOnInit(): void {
+	ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -104,14 +103,6 @@ export class BrandsTableComponent implements OnInit {
 		} else {
 			this.router.navigate(['login']);
 		}
-
-		// if (localStorage.getItem('AllProducts') !== null) {
-		// 	this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-		// 	this.AllProducts = JSON.parse(this.AllProducts);
-		// 	this.AllProductsSearch = this.AllProducts;
-		// } else {
-		// 	this.router.navigate(['clients']);
-		// }
 	}
 
 	ngOnDestroy(): void {

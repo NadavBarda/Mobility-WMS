@@ -3,7 +3,6 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { compress, decompress } from 'lz-string';
 import { Subscription, Observable, fromEvent, catchError, throwError, takeUntil, BehaviorSubject, Subject, map, startWith, combineLatest, shareReplay, merge } from 'rxjs';
 import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
@@ -29,6 +28,7 @@ import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { arithmeticWithFloatingNumber, normalizeNumber } from 'src/app/Utility/functions';
 import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { StorageService } from 'src/app/services/storage.service';
+import { LoadingService } from 'src/app/services/loading.service';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -51,6 +51,7 @@ export function isSpecialRefundDoctype(doctype: number | string) {
 })
 export class ProductsComponent implements OnInit, OnDestroy {
 	constructor(
+		public _loading: LoadingService,
 		public _ss: StoreService,
 		private router: Router,
 		private _fb: FormBuilder,
@@ -293,7 +294,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	packQuantityText = this._ss.CustomerInformation.PackQuantityText === '1' ? 'כמות' : 'אריזות';
 	showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
 	maxProductName = this._ss.CustomerInformation.MaxProductNameLength && +this._ss.CustomerInformation.MaxProductNameLength > 0 ? this._ss.CustomerInformation.MaxProductNameLength : 60;
-	maxProductNameMobile = this.maxProductName - 21;
+	maxProductNameMobile = +this.maxProductName - 21;
 	showConcentratedStock = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('1');
 	showConcentratedPrice = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('2');
 	dontShowCalculatedDiscount = this._ss.CustomerInformation.CalculatedDiscount === '1';
@@ -318,6 +319,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
+		this._loading.changeLoadingStatuses({ isLoading: true });
 		this._ss.BackFromClientCard = false;
 
 		console.log(this._ss.OneClientInfo);
@@ -511,20 +513,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this._alert.handleAlertLogic(MsgType.enterProducts.msgType);
 
 		if (!this._ss.allConcentratedProducts.length && this._ss.CustomerInformation.ConcentratedProducts === '1') {
-			const concentrated = localStorage.getItem('Concentrate');
+			const concentrated = await this._storage.getAndParseFromStorage('Concentrate');
 
 			if (concentrated) {
-				const parsed = JSON.parse(decompress(concentrated));
-				this._ss.allConcentratedProducts = parsed;
-				console.log({ parsed });
+				this._ss.allConcentratedProducts = concentrated;
 			}
 		}
 
 		if (!this._ss.allGroupDiscounts.length) {
-			const fromLS = localStorage.getItem('allGroupDiscounts');
+			const allGroupDiscounts = await this._storage.getAndParseFromStorage('allGroupDiscounts');
 
-			if (fromLS) {
-				this._ss.allGroupDiscounts = this.allGroupDiscounts = JSON.parse(decompress(fromLS));
+			if (allGroupDiscounts) {
+				this._ss.allGroupDiscounts = this.allGroupDiscounts = allGroupDiscounts;
 				console.log({ groupDiscounts: this.allGroupDiscounts });
 
 				this.handleGroupDiscountsClientAndCompanyFilter();
@@ -536,7 +536,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								console.log({ res, msg: 'getgroupdiscounts failed' });
 							} else {
 								this._ss.allGroupDiscounts = this.allGroupDiscounts = res.recordset;
-								localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(this.allGroupDiscounts)));
+								this._storage.storeLocalDBUpdate('allGroupDiscounts', this.allGroupDiscounts);
 
 								this.handleGroupDiscountsClientAndCompanyFilter();
 							}
@@ -598,9 +598,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					console.log(this.Groups);
 				}
 			} else {
-				const groupCompany = localStorage.getItem('GroupName');
+				const groupCompany = await this._storage.getAndParseFromStorage('GroupName');
 				if (groupCompany) {
-					this.GroupsSearch = this.Groups = JSON.parse(groupCompany).filter(gc => gc.company === this._ss.OneClientInfo.company);
+					this.GroupsSearch = this.Groups = groupCompany.filter(gc => gc.company === this._ss.OneClientInfo.company);
 					this.groupNamesRecord = (this.Groups as any[]).reduce((p, c) => {
 						p[c.GroupId] = c;
 						return p;
@@ -609,9 +609,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			}
 		} else {
-			const groupCompany = localStorage.getItem('GroupName');
+			const groupCompany = await this._storage.getAndParseFromStorage('GroupName');
 			if (groupCompany) {
-				this.GroupsSearch = this.Groups = JSON.parse(groupCompany).filter(gc => gc.company === this._ss.OneClientInfo.company);
+				this.GroupsSearch = this.Groups = groupCompany.filter(gc => gc.company === this._ss.OneClientInfo.company);
 				this.groupNamesRecord = (this.Groups as any[]).reduce((p, c) => {
 					p[c.GroupId] = c;
 					return p;
@@ -620,11 +620,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		const mgroups = localStorage.getItem('MGroups');
+		const mgroup = await this._storage.getAndParseFromStorage('MGroups');
 
-		if (mgroups) {
+		if (mgroup) {
 			this.hasMGroups = true;
-			this.MGroups = JSON.parse(decompress(mgroups));
+			this.MGroups = mgroup;
 
 			this.MGroupsRecord = this.MGroups.reduce((prev, curr) => {
 				prev[curr.mg] ||= { main: curr, sub: [] };
@@ -691,8 +691,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									if (typeof res === 'string') {
 										return reject();
 									}
-
-									localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+									this._storage.storeLocalDBUpdate('AllProducts', res.recordset);
 
 									this._ss.ProductCompany = res.recordset;
 
@@ -747,7 +746,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								alert('לא ניתן לקבל הנחות קבוצתיות בגלל שגיאת שרת');
 							} else {
 								this._ss.allGroupDiscounts = this.allGroupDiscounts = res.recordset;
-								localStorage.setItem('allGroupDiscounts', compress(JSON.stringify(this.allGroupDiscounts)));
+								this._storage.storeLocalDBUpdate('allGroupDiscounts', this.allGroupDiscounts);
 
 								document.location.reload();
 							}
@@ -1368,11 +1367,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.Mode = this.online;
 
 				if ([88, 888].includes(this._ss.DocType)) {
-					const shirionProducts = localStorage.getItem('ShirionProducts');
+					const shirionProducts = await this._storage.getAndParseFromStorage('ShirionProducts');
 					if (shirionProducts) {
 						this._ss.SpecPriceSs = [];
 
-						const shirionProductsArray = JSON.parse(decompress(shirionProducts));
+						const shirionProductsArray = shirionProducts;
 
 						// doctype 888 for autolux
 						const overrideClientForDoctype888 = this._ss.DocType === 888 ? 99999999 : undefined;
@@ -1929,8 +1928,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					}
 
 					this.AllProducts = res.recordset;
-
-					localStorage.setItem('AllProducts', compress(JSON.stringify(this.AllProducts)));
+					this._storage.storeLocalDBUpdate('AllProducts', this.AllProducts);
 
 					return resolve();
 				},
@@ -3485,8 +3483,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					}
 
 					this.checkFaultyProduct();
-
-					// localStorage.setItem("AllProducts", compress(JSON.stringify(this.AllProducts)))
 				}, 100);
 			} else {
 				const lsIdentifier = '' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company;
@@ -6256,8 +6252,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		if (this._ss.CustomerInformation.GetOriginalStock === '1') {
-			const stockOriginal = localStorage.getItem('StockOriginal');
-
+			const stockOriginal = await this._storage.getAndParseFromStorage('StockOriginal');
 			if (stockOriginal) {
 				this.handleSetupOriginalStock(stockOriginal);
 			}
@@ -6268,16 +6263,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		this.GeneralFunction();
+
+		this._loading.changeLoadingStatuses({ isLoading: false });
 	}
 
 	// resolveParameters() {}
 
-	handleGenerateItemPacksRecord() {
-		const itempacks = localStorage.getItem('ItemPacks');
+	async handleGenerateItemPacksRecord() {
+		const itemPacks = await this._storage.getAndParseFromStorage('ItemPacks');
+		if (!itemPacks) return;
 
-		if (!itempacks) return;
-
-		this.itempackRecord = (JSON.parse(decompress(itempacks)) as ItemPacks[]).reduce((prev, curr) => {
+		this.itempackRecord = (itemPacks as ItemPacks[]).reduce((prev, curr) => {
 			const prodID = curr.ProductID.toLowerCase();
 			prev[prodID] ||= [];
 			prev[prodID].push(curr);
@@ -6339,17 +6335,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handleSetupOriginalStock(stockOriginal: string) {
+	async handleSetupOriginalStock(stockOriginal: StockOriginal[]) {
 		const productsSet = new Set(this.AllProductsSearch.map(prod => prod.ProductId));
-		const stock: StockOriginal[] = JSON.parse(decompress(stockOriginal));
+		const filteredStock = stockOriginal.filter(stock => productsSet.has(stock.StockItemCode));
 
-		if (stock.length) {
-			const filteredStock = stock.filter(stock => productsSet.has(stock.StockItemCode));
+		if (!filteredStock.length) return;
 
-			if (filteredStock.length) {
-				this.warehouseStock = filteredStock;
-			}
-		}
+		this.warehouseStock = filteredStock;
 	}
 
 	markProductsWithClearerProperties() {
@@ -6383,18 +6375,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.handleLastBoughtOnFilter(days);
 	}
 
-	handleSpecialDoctype() {
-		const ls = localStorage.getItem('DocSpecialProducts');
+	async handleSpecialDoctype() {
+		const docSpecialProducts = await this._storage.getAndParseFromStorage('DocSpecialProducts');
+		if (!docSpecialProducts) return;
 
-		const specialDocProductIDs = ls ? JSON.parse(decompress(ls)) : ls;
-
-		if (!specialDocProductIDs) return;
-
-		const filteredWithDoctype = specialDocProductIDs.filter(special => special.DocType === this._ss.DocType);
+		const filteredWithDoctype = docSpecialProducts.filter(special => special.DocType === this._ss.DocType);
 
 		if (!filteredWithDoctype.length) return;
-
-		// const set = new Set(filteredWithDoctype.map(spc => spc.ProductID));
 
 		const filteredWithDoctypeHash = filteredWithDoctype.reduce((prev, curr) => {
 			prev[curr.ProductID] = curr;
@@ -6617,7 +6604,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		await new Promise<void>(resolve => {
 			this._ss.getAllSpecials().subscribe({
-				next: res => {
+				next: async res => {
 					if (res === 'ConnectionError' || res === 'RequestError') {
 						if (this._ss.allSpecials.length) {
 							this.allSpecials = this._ss.allSpecials;
@@ -6625,32 +6612,32 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							return resolve();
 						}
 
-						const ls = localStorage.getItem('allSpecials');
-						if (ls) {
-							this._ss.allSpecials = this.allSpecials = JSON.parse(decompress(ls));
+						const allSpecials = await this._storage.getAndParseFromStorage('allSpecials');
+						if (allSpecials) {
+							this._ss.allSpecials = this.allSpecials = allSpecials;
 						}
 						return resolve();
 					}
 
 					this._ss.allSpecials = this.allSpecials = res.recordset;
 
-					localStorage.setItem('allSpecials', compress(JSON.stringify(this._ss.allSpecials)));
+					this._storage.storeLocalDBUpdate('allSpecials', this._ss.allSpecials);
 
 					resolve();
 				},
-				error: () => {
+				error: async () => {
 					if (this._ss.allSpecials.length) {
 						this.allSpecials = this._ss.allSpecials;
 						return resolve();
 					}
 
-					const hasAllSpecials = this._storage.getAndParseFromStorage('allSpecials', { onlyCheckIfExist: true });
+					const hasAllSpecials = await this._storage.getAndParseFromStorage('allSpecials');
 					if (!hasAllSpecials) {
 						this.allSpecials = [];
 						return resolve();
 					}
 
-					this.allSpecials = this._ss.allSpecials = this._storage.getAndParseFromStorage('allSpecials');
+					this.allSpecials = this._ss.allSpecials = await this._storage.getAndParseFromStorage('allSpecials');
 					resolve();
 				},
 			});
@@ -7082,60 +7069,61 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this.postOnInitFunctions();
 				}, 200);
 			},
-			error: () => {
-				const shirionProducts = localStorage.getItem('ShirionProducts');
-				if (shirionProducts !== null) {
-					this._ss.SpecPriceSs = [];
-
-					const shirionProductsArray = JSON.parse(decompress(shirionProducts));
-
-					for (let x = 0; x < shirionProductsArray.length; x++) {
-						const product = shirionProductsArray[x];
-						if (product.ClientId === this._ss.OneClientInfo.ClientId && product.company === this._ss.OneClientInfo.company) {
-							this._ss.SpecPriceSs.push(product);
-						}
-					}
-
-					this.AllProductsSearch = this._ss.SpecPriceSs;
-					for (let z = 0; z < this.AllProductsSearch.length; z++) {
-						this.AllProductsSearch[z].present = { icon: true, showContent: false };
-						// this.AllProductsSearch[z].ProductIdNoChange = this.AllProductsSearch[z].ProductId
-						let strid = this.AllProductsSearch[z].ProductId;
-						// this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
-						this.AllProductsSearch[z].ProductId = strid.toString().toLowerCase();
-						this.AllProductsSearch[z].TeudaQuantity = 0;
-						this.AllProductsSearch[z].TeudaPackQuantity = 0;
-						this.AllProductsSearch[z].TeudaBonusQuantity = 0;
-						this.AllProductsSearch[z].ChangePrice = this.AllProductsSearch[z].NetPrice;
-						this.AllProductsSearch[z].ChangeDiscount = this.AllProductsSearch[z].discount;
-						this.AllProductsSearch[z].TeudaTotalRow = 0;
-						this.AllProductsSearch[z].ShowPrice = this.AllProductsSearch[z].Price;
-					}
-
-					this.AllProducts = this.AllProductsSearch;
-
-					if (this.HasMahlakotMain !== 1) {
-						this.filterOnlyRelevantGroups();
-					}
-
-					this.isLoadingPopupOpen = false;
-
-					for (let x = 0; x < this.AllProducts.length; x++) {
-						this.AllProducts[x].TeudaTotalRow = 0;
-						this.AllProducts[x].TeudaQuantity = 0;
-						this.AllProducts[x].TeudaPackQuantity = 0;
-						this.AllProducts[x].TeudaBonusQuantity = 0;
-						this.AllProducts[x].ChangePrice = this.AllProducts[x].Price;
-						this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount;
-						this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice;
-					}
-					setTimeout(() => {
-						this.postOnInitFunctions();
-					}, 200);
-				} else {
+			error: async () => {
+				const shirionProducts = await this._storage.getAndParseFromStorage('ShirionProducts');
+				if (!shirionProducts) {
 					alert('תקלה בקבלת שריון ');
 					this.router.navigate(['clients']);
+					return;
 				}
+
+				this._ss.SpecPriceSs = [];
+
+				const shirionProductsArray = shirionProducts;
+
+				for (let x = 0; x < shirionProductsArray.length; x++) {
+					const product = shirionProductsArray[x];
+					if (product.ClientId === this._ss.OneClientInfo.ClientId && product.company === this._ss.OneClientInfo.company) {
+						this._ss.SpecPriceSs.push(product);
+					}
+				}
+
+				this.AllProductsSearch = this._ss.SpecPriceSs;
+				for (let z = 0; z < this.AllProductsSearch.length; z++) {
+					this.AllProductsSearch[z].present = { icon: true, showContent: false };
+					// this.AllProductsSearch[z].ProductIdNoChange = this.AllProductsSearch[z].ProductId
+					let strid = this.AllProductsSearch[z].ProductId;
+					// this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
+					this.AllProductsSearch[z].ProductId = strid.toString().toLowerCase();
+					this.AllProductsSearch[z].TeudaQuantity = 0;
+					this.AllProductsSearch[z].TeudaPackQuantity = 0;
+					this.AllProductsSearch[z].TeudaBonusQuantity = 0;
+					this.AllProductsSearch[z].ChangePrice = this.AllProductsSearch[z].NetPrice;
+					this.AllProductsSearch[z].ChangeDiscount = this.AllProductsSearch[z].discount;
+					this.AllProductsSearch[z].TeudaTotalRow = 0;
+					this.AllProductsSearch[z].ShowPrice = this.AllProductsSearch[z].Price;
+				}
+
+				this.AllProducts = this.AllProductsSearch;
+
+				if (this.HasMahlakotMain !== 1) {
+					this.filterOnlyRelevantGroups();
+				}
+
+				this.isLoadingPopupOpen = false;
+
+				for (let x = 0; x < this.AllProducts.length; x++) {
+					this.AllProducts[x].TeudaTotalRow = 0;
+					this.AllProducts[x].TeudaQuantity = 0;
+					this.AllProducts[x].TeudaPackQuantity = 0;
+					this.AllProducts[x].TeudaBonusQuantity = 0;
+					this.AllProducts[x].ChangePrice = this.AllProducts[x].Price;
+					this.AllProducts[x].ChangeDiscount = this.AllProducts[x].discount;
+					this.AllProducts[x].NetPrice = this.AllProducts[x].NetPrice;
+				}
+				setTimeout(() => {
+					this.postOnInitFunctions();
+				}, 200);
 			},
 		});
 	}

@@ -2,7 +2,6 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { decompress } from 'lz-string';
 import { Subject, Subscription, takeUntil } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { MismachimService } from 'src/app/services/mismachim.service';
@@ -10,13 +9,22 @@ import { AlertService } from 'src/app/services/alert.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AllClients, AllDocTypes } from 'src/app/Interfaces/SQL-morning-responses';
 
+import { StorageService } from 'src/app/services/storage.service';
 @Component({
 	selector: 'app-clientcard',
 	templateUrl: './clientcard.component.html',
 	styleUrls: ['./clientcard.component.scss'],
 })
 export class ClientcardComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, public _mismachim: MismachimService, private _alert: AlertService) { }
+	constructor(
+		private _storage: StorageService,
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		public _receipts: ReceiptsService,
+		public _mismachim: MismachimService,
+		private _alert: AlertService,
+	) {}
 
 	public form: FormGroup;
 	public OneClientInfo: AllClients = this._ss.OneClientInfo;
@@ -50,7 +58,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 	showNewOrderButton = false;
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		this._mismachim.docTypes = [];
 		this._mismachim.allMismachimClient = [];
 		this._mismachim.scrollY = 0;
@@ -108,10 +116,10 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		if (!this.isPartOfPopup) {
 			this._alert.handleAlertLogic(MsgType.clientCard.msgType);
 
-			if (this._ss.CustomerInformation.StartOrderFromClientCard && this.OneClientInfo.AO !== 1 && this.OneClientInfo.AM !== 1) {
-				const doctypesave = localStorage.getItem('AllDocTypesSave');
+			if (this.OneClientInfo.AO !== 1 && this.OneClientInfo.AM !== 1) {
+				const doctypesave = this._storage.doesKeyExistInStorage('AllDocTypesSave');
 				if (doctypesave) {
-					const allDoctypes = JSON.parse(decompress(doctypesave)) as AllDocTypes[];
+					const allDoctypes = (await this._storage.getAndParseFromStorage('AllDocTypesSave')) as AllDocTypes[];
 					// console.log(allDoctypes);
 					this.DocTypePerClient = allDoctypes.filter(doc => doc.ClientID === this.OneClientInfo.ClientId);
 					this.showNewOrderButton = true;
@@ -121,35 +129,34 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		}
 
 		if (this._ss.OneClientInfoDebt === null) {
-			this.timeoutID = window.setTimeout(() => {
+			this.timeoutID = window.setTimeout(async () => {
 				this.hovot$.unsubscribe();
-				if (localStorage.getItem('AllHovotHeaders') !== null) {
-					this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'));
-					this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders);
-
-					this._ss.OneClientInfoDebt = [];
-
-					for (let x = 0; x < this.AllHovotHeaders.length; x++) {
-						if (this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId && this.AllHovotHeaders[x].Company === this.OneClientInfo.company) {
-							this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x]);
-						}
-					}
-
-					this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
-
-					// this.LoadingHovot = true
-
-					this.handleAutoMovesAfterLoad('after-hovot');
-				} else {
-					this.hovotStatus = 'ישנה תקלת תקשורת, לא ניתן לראות חובות';
-				}
 				this.LoadingHovot = true;
+				const hovot = await this._storage.getAndParseFromStorage('AllHovotHeaders');
+				if (!hovot) {
+					this.hovotStatus = 'ישנה תקלת תקשורת, לא ניתן לראות חובות';
+					return;
+				}
+
+				this.AllHovotHeaders = hovot;
+
+				this._ss.OneClientInfoDebt = [];
+
+				for (let x = 0; x < this.AllHovotHeaders.length; x++) {
+					if (this.AllHovotHeaders[x].DebtCustCode === this.OneClientInfo.ClientId && this.AllHovotHeaders[x].Company === this.OneClientInfo.company) {
+						this._ss.OneClientInfoDebt.push(this.AllHovotHeaders[x]);
+					}
+				}
+
+				this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
+
+
+				this.handleAutoMovesAfterLoad('after-hovot');
 			}, 15000);
 
-			if (localStorage.getItem('AllHovotHeaders') !== null && this.online === false) {
+			if (this._storage.doesKeyExistInStorage('AllHovotHeaders') && this.online === false) {
 				clearTimeout(this.timeoutID);
-				this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'));
-				this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders);
+				this.AllHovotHeaders = this._storage.getAndParseFromStorage('AllHovotHeaders');
 
 				this._ss.OneClientInfoDebt = [];
 
@@ -181,8 +188,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 							clearTimeout(this.timeoutID);
 							if (localStorage.getItem('AllHovotHeaders') !== null) {
 								clearTimeout(this.timeoutID);
-								this.AllHovotHeaders = decompress(localStorage.getItem('AllHovotHeaders'));
-								this.AllHovotHeaders = JSON.parse(this.AllHovotHeaders);
+								this.AllHovotHeaders = this._storage.getAndParseFromStorage('AllHovotHeaders');
 
 								this._ss.OneClientInfoDebt = [];
 
@@ -205,7 +211,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this._ss.CustomerInformation.CustGetInfoWhenEnter !== '1' && !this.isPartOfPopup) {
+		if (!this.isPartOfPopup) {
 			this._ss
 				.getVKabalaReceipts(this.OneClientInfo.ClientId, this._ss.AgentIdConnected, this.OneClientInfo.company)
 				.pipe(takeUntil(this.destroy$))
@@ -358,7 +364,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 					const splitStringDateDDMMYY = (date: string) => date.split('/').reverse().join();
 
-					this.ChecksShow.sort((a, b) => new Date(splitStringDateDDMMYY(b.PayDate)).getTime() - new Date(splitStringDateDDMMYY(a.PayDate)).getTime())
+					this.ChecksShow.sort((a, b) => new Date(splitStringDateDDMMYY(b.PayDate)).getTime() - new Date(splitStringDateDDMMYY(a.PayDate)).getTime());
 				},
 				err => {
 					alert('ישנה תקלה בשרת');
@@ -439,10 +445,9 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handleSettingUpItemExtraArrays() {
+	async handleSettingUpItemExtraArrays() {
 		if (!this.AllProducts || !this.AllProducts.length) {
-			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-			this.AllProducts = JSON.parse(this.AllProducts);
+			this.AllProducts = await this._storage.getAndParseFromStorage('AllProducts');
 		}
 
 		const itemExtraObject: { [key: string]: Set<string> } = {};

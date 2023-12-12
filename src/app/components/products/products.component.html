@@ -100,205 +100,207 @@
 		<!-- end global markup for header -->
 
 		<!-- order gray section -->
-		<section class="order-gray" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
-			<div class="content">
-				<div class="order-gray__row row">
-					<div class="order-gray__title order-gray__title_bold">
-						{{ _ss.DocTypeName }} - <span [ngStyle]="{ color: Mode ? 'green' : 'red' }">{{ Mode ? 'ONLINE' : 'OFFLINE' }}</span>
-						<!-- {{ isCatalogAgent ? 'בקשה להצעת מחיר' : _ss.DocTypeName }} - <span [ngStyle]="{ color: Mode ? 'green' : 'red' }">{{ Mode ? 'ONLINE' : 'OFFLINE' }}</span> -->
+		<ng-container *ngIf="_loading.isLoaded$ | async">
+			<section class="order-gray" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
+				<div class="content">
+					<div class="order-gray__row row">
+						<div class="order-gray__title order-gray__title_bold">
+							{{ _ss.DocTypeName }} - <span [ngStyle]="{ color: Mode ? 'green' : 'red' }">{{ Mode ? 'ONLINE' : 'OFFLINE' }}</span>
+							<!-- {{ isCatalogAgent ? 'בקשה להצעת מחיר' : _ss.DocTypeName }} - <span [ngStyle]="{ color: Mode ? 'green' : 'red' }">{{ Mode ? 'ONLINE' : 'OFFLINE' }}</span> -->
+						</div>
+						<div class="order-gray__title">{{ isCatalogAgent ? '' : _ss.OneClientInfo?.Client_Name }}</div>
+						<div class="order-gray__title" *ngIf="canShowClientYaad">
+							מכירות: {{ yaadObject.tot | number : '1.0-2' }} | יעד: {{ yaadObject.yaad | number : '1.0-2' }} | {{ yaadObject.avg | number : '1.0-2' }}%
+						</div>
+						<!-- <div class="order-gray__title"><span>סה"כ {{_text.packQuantityText}}: {{totalQuantities.packQuantity}}</span> |<span> סה"כ יחידות: {{totalQuantities.quantity}}</span></div> -->
 					</div>
-					<div class="order-gray__title">{{ isCatalogAgent ? '' : _ss.OneClientInfo?.Client_Name }}</div>
-					<div class="order-gray__title" *ngIf="canShowClientYaad">
-						מכירות: {{ yaadObject.tot | number : '1.0-2' }} | יעד: {{ yaadObject.yaad | number : '1.0-2' }} | {{ yaadObject.avg | number : '1.0-2' }}%
-					</div>
-					<!-- <div class="order-gray__title"><span>סה"כ {{_text.packQuantityText}}: {{totalQuantities.packQuantity}}</span> |<span> סה"כ יחידות: {{totalQuantities.quantity}}</span></div> -->
 				</div>
-			</div>
-		</section>
-		<!-- end order gray section -->
+			</section>
+			<!-- end order gray section -->
 
-		<!-- order filters section -->
-		<section
-			class="order-filters"
-			[ngClass]="{
-				'main-content_absolute': _ss.headerAbsolute
-			}"
-		>
-			<div class="content">
-				<div class="order-filters__row row" *ngIf="!isCatalogAgent">
-					<div class="filter-sort__row filter-sort__row_view" *ngIf="windowWidth < 768">
-						<div
-							class="filter-sort__row-view-type filter-sort__row-view-type_big"
-							[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Big }"
-							(click)="chooseViewType(viewTypes.Big)"
-							*ngIf="SeeImagesGeneral === 0 && (_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88)"
-						></div>
-						<div
-							class="filter-sort__row-view-type filter-sort__row-view-type_small"
-							[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Small }"
-							*ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88"
-							(click)="chooseViewType(viewTypes.Small)"
-						></div>
-						<div
-							class="filter-sort__row-view-type filter-sort__row-view-type_inline"
-							[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Inline }"
-							(click)="chooseViewType(viewTypes.Inline)"
-						></div>
-					</div>
-					<div class="filter-sort__row filter-sort__row_view" *ngIf="windowWidth >= 768 && windowWidth < 1100">
-						<div
-							class="filter-sort__row-view-type filter-sort__row-view-type_big"
-							style="margin-left: 15px"
-							*ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88"
-							[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Big }"
-							(click)="chooseViewType(viewTypes.Big)"
-						></div>
-						<div
-							class="filter-sort__row-view-type filter-sort__row-view-type_small"
-							style="margin-left: 15px"
-							*ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88"
-							[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Small }"
-							(click)="chooseViewType(viewTypes.Small)"
-						></div>
-						<div
-							class="filter-sort__row-view-type filter-sort__row-view-type_medium"
-							style="margin-left: 15px"
-							*ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88"
-							[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Medium }"
-							(click)="chooseViewType(viewTypes.Medium)"
-						></div>
-						<div
-							class="filter-sort__row-view-type filter-sort__row-view-type_inline"
-							style="margin-left: 15px"
-							[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Inline }"
-							(click)="chooseViewType(viewTypes.Inline)"
-						></div>
-					</div>
-					<div class="filter-sort__row filter-sort__row_view" *ngIf="windowWidth >= 1100">
-						<div
-							class="filter-sort__row-view-type filter-sort__row-view-type_medium"
-							[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Small }"
-							*ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88"
-							(click)="chooseViewType(viewTypes.Small)"
-						></div>
-						<div
-							class="filter-sort__row-view-type filter-sort__row-view-type_inline"
-							[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Inline }"
-							(click)="chooseViewType(viewTypes.Inline)"
-						></div>
-					</div>
-					<ng-container *ngIf="!isCatalogAgent">
-						<ng-container *ngIf="windowWidth < 768">
-							<div class="filter-sort__row" [ngClass]="{ 'filter-sort__row_active': filterSortActive }" (click)="showHideSortBlock(true); showHideDepartmentsPopup(true)">
-								<span class="filter-sort__row-name">מחלקות</span>
-								<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
-									<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
-								</div>
-							</div>
+			<!-- order filters section -->
+			<section
+				class="order-filters"
+				[ngClass]="{
+					'main-content_absolute': _ss.headerAbsolute
+				}"
+			>
+				<div class="content">
+					<div class="order-filters__row row" *ngIf="!isCatalogAgent">
+						<div class="filter-sort__row filter-sort__row_view" *ngIf="windowWidth < 768">
 							<div
-								class="filter-sort__row"
-								*ngIf="!ItemExtraOneSearch.length || (isB2BAgent && (_ss.CustomerInformation.ProductsFilterRow === '1' || _ss.CustomerInformation.ProductsFilterRow === '2'))"
-								(click)="handleFilterButton('popularOrAll')"
-							>
-								<span class="filter-sort__row-name">{{ LastBoughtOn ? (windowWidth < 900 ? 'מוצרים' : 'כל המוצרים') : 'פופולרי' }}</span>
-								<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
-									<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
-								</div>
-							</div>
-							<div class="filter-sort__row" *ngIf="isB2BAgent && _ss.CustomerInformation.ProductsFilterRow === '1' && !isCatalogAgent" (click)="SanenChecked('חדש')">
-								<span class="filter-sort__row-name">חדש</span>
-								<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
-									<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
-								</div>
-							</div>
+								class="filter-sort__row-view-type filter-sort__row-view-type_big"
+								[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Big }"
+								(click)="chooseViewType(viewTypes.Big)"
+								*ngIf="SeeImagesGeneral === 0 && (_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88)"
+							></div>
 							<div
-								class="filter-sort__row"
-								*ngIf="(windowWidth > 540 && !ItemExtraOneSearch?.length) || (isB2BAgent && _ss.CustomerInformation.ProductsFilterRow === '2')"
-								(click)="handleFilterButton('basket')"
-							>
-								<span class="filter-sort__row-name">סל</span>
-								<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
-									<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
-								</div>
-							</div>
+								class="filter-sort__row-view-type filter-sort__row-view-type_small"
+								[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Small }"
+								*ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88"
+								(click)="chooseViewType(viewTypes.Small)"
+							></div>
 							<div
-								class="filter-sort__row filter-sort__row_double"
-								*ngIf="!isB2BAgent || (_ss.CustomerInformation.ProductsFilterRow !== '1' && _ss.CustomerInformation.ProductsFilterRow !== '2')"
-							>
-								<div class="filter-sort__row-block" (click)="OpenSanen()" *ngIf="ItemExtraOneSearch && ItemExtraOneSearch.length">
-									<span class="filter-sort__row-name">סנן</span>
-									<div class="filter-sort__row-img image">
-										<img src="/assets/images/filters/filter.svg" alt="photo" />
+								class="filter-sort__row-view-type filter-sort__row-view-type_inline"
+								[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Inline }"
+								(click)="chooseViewType(viewTypes.Inline)"
+							></div>
+						</div>
+						<div class="filter-sort__row filter-sort__row_view" *ngIf="windowWidth >= 768 && windowWidth < 1100">
+							<div
+								class="filter-sort__row-view-type filter-sort__row-view-type_big"
+								style="margin-left: 15px"
+								*ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88"
+								[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Big }"
+								(click)="chooseViewType(viewTypes.Big)"
+							></div>
+							<div
+								class="filter-sort__row-view-type filter-sort__row-view-type_small"
+								style="margin-left: 15px"
+								*ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88"
+								[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Small }"
+								(click)="chooseViewType(viewTypes.Small)"
+							></div>
+							<div
+								class="filter-sort__row-view-type filter-sort__row-view-type_medium"
+								style="margin-left: 15px"
+								*ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88"
+								[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Medium }"
+								(click)="chooseViewType(viewTypes.Medium)"
+							></div>
+							<div
+								class="filter-sort__row-view-type filter-sort__row-view-type_inline"
+								style="margin-left: 15px"
+								[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Inline }"
+								(click)="chooseViewType(viewTypes.Inline)"
+							></div>
+						</div>
+						<div class="filter-sort__row filter-sort__row_view" *ngIf="windowWidth >= 1100">
+							<div
+								class="filter-sort__row-view-type filter-sort__row-view-type_medium"
+								[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Small }"
+								*ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' || _ss.DocType !== 88"
+								(click)="chooseViewType(viewTypes.Small)"
+							></div>
+							<div
+								class="filter-sort__row-view-type filter-sort__row-view-type_inline"
+								[ngClass]="{ 'filter-sort__row-view-type_active': productType === viewTypes.Inline }"
+								(click)="chooseViewType(viewTypes.Inline)"
+							></div>
+						</div>
+						<ng-container *ngIf="!isCatalogAgent">
+							<ng-container *ngIf="windowWidth < 768">
+								<div class="filter-sort__row" [ngClass]="{ 'filter-sort__row_active': filterSortActive }" (click)="showHideSortBlock(true); showHideDepartmentsPopup(true)">
+									<span class="filter-sort__row-name">מחלקות</span>
+									<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+										<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
 									</div>
 								</div>
 								<div
-									class="filter-sort__row-block filter-sort__row-block_active"
-									[attr.data-show-before]="!!ItemExtraOneSearch && !!ItemExtraOneSearch.length"
-									(click)="showHideSortPopup(true, 'remember')"
+									class="filter-sort__row"
+									*ngIf="!ItemExtraOneSearch.length || (isB2BAgent && (_ss.CustomerInformation.ProductsFilterRow === '1' || _ss.CustomerInformation.ProductsFilterRow === '2'))"
+									(click)="handleFilterButton('popularOrAll')"
 								>
-									<span class="filter-sort__row-name">מיין</span>
-									<div class="filter-sort__row-img image">
-										<img src="/assets/images/filters/arrows.svg" alt="photo" />
+									<span class="filter-sort__row-name">{{ LastBoughtOn ? (windowWidth < 900 ? 'מוצרים' : 'כל המוצרים') : 'פופולרי' }}</span>
+									<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+										<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
+									</div>
+								</div>
+								<div class="filter-sort__row" *ngIf="isB2BAgent && _ss.CustomerInformation.ProductsFilterRow === '1' && !isCatalogAgent" (click)="SanenChecked('חדש')">
+									<span class="filter-sort__row-name">חדש</span>
+									<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+										<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
+									</div>
+								</div>
+								<div
+									class="filter-sort__row"
+									*ngIf="(windowWidth > 540 && !ItemExtraOneSearch?.length) || (isB2BAgent && _ss.CustomerInformation.ProductsFilterRow === '2')"
+									(click)="handleFilterButton('basket')"
+								>
+									<span class="filter-sort__row-name">סל</span>
+									<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+										<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
+									</div>
+								</div>
+								<div
+									class="filter-sort__row filter-sort__row_double"
+									*ngIf="!isB2BAgent || (_ss.CustomerInformation.ProductsFilterRow !== '1' && _ss.CustomerInformation.ProductsFilterRow !== '2')"
+								>
+									<div class="filter-sort__row-block" (click)="OpenSanen()" *ngIf="ItemExtraOneSearch && ItemExtraOneSearch.length">
+										<span class="filter-sort__row-name">סנן</span>
+										<div class="filter-sort__row-img image">
+											<img src="/assets/images/filters/filter.svg" alt="photo" />
+										</div>
+									</div>
+									<div
+										class="filter-sort__row-block filter-sort__row-block_active"
+										[attr.data-show-before]="!!ItemExtraOneSearch && !!ItemExtraOneSearch.length"
+										(click)="showHideSortPopup(true, 'remember')"
+									>
+										<span class="filter-sort__row-name">מיין</span>
+										<div class="filter-sort__row-img image">
+											<img src="/assets/images/filters/arrows.svg" alt="photo" />
+										</div>
+									</div>
+								</div>
+							</ng-container>
+							<div class="filter-sort__box" *ngIf="windowWidth >= 768">
+								<div class="filter-sort__row" [ngClass]="{ 'filter-sort__row_active': filterSortActive }" (click)="showHideSortBlock(true); showHideDepartmentsPopup(true)">
+									<span class="filter-sort__row-name">מחלקות</span>
+									<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+										<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
+									</div>
+								</div>
+								<div class="filter-sort__row" (click)="handleFilterButton('popularOrAll')">
+									<span class="filter-sort__row-name">{{ LastBoughtOn ? 'כל המוצרים' : 'פופולרי' }}</span>
+									<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+										<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
+									</div>
+								</div>
+								<div class="filter-sort__row" (click)="handleFilterButton('basket')">
+									<span class="filter-sort__row-name">סל</span>
+									<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
+										<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
+									</div>
+								</div>
+								<div class="filter-sort__row filter-sort__row_double">
+									<div class="filter-sort__row-block" (click)="OpenSanen()" *ngIf="ItemExtraOneSearch && ItemExtraOneSearch.length">
+										<span class="filter-sort__row-name">סנן</span>
+										<div class="filter-sort__row-img image">
+											<img src="/assets/images/filters/filter.svg" alt="photo" />
+										</div>
+									</div>
+									<div
+										class="filter-sort__row-block filter-sort__row-block_active"
+										[attr.data-show-before]="!!ItemExtraOneSearch && !!ItemExtraOneSearch.length"
+										(click)="showHideSortPopup(true, 'remember')"
+									>
+										<span class="filter-sort__row-name">מיין</span>
+										<div class="filter-sort__row-img image">
+											<img src="/assets/images/filters/arrows.svg" alt="photo" />
+										</div>
 									</div>
 								</div>
 							</div>
 						</ng-container>
-						<div class="filter-sort__box" *ngIf="windowWidth >= 768">
-							<div class="filter-sort__row" [ngClass]="{ 'filter-sort__row_active': filterSortActive }" (click)="showHideSortBlock(true); showHideDepartmentsPopup(true)">
-								<span class="filter-sort__row-name">מחלקות</span>
-								<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
-									<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
-								</div>
+					</div>
+					<div class="order-sort__row row" *ngIf="filterSortBlock">
+						<div class="sort__block">
+							<span class="sort__block-name">{{ ChoosenSection }}</span>
+							<div class="sort__block-img image" (click)="selectedGroup = { GroupId: '', GroupName: '' }; KolHamozarim()">
+								<img src="/assets/images/filters/close-icon.svg" alt="photo" />
 							</div>
-							<div class="filter-sort__row" (click)="handleFilterButton('popularOrAll')">
-								<span class="filter-sort__row-name">{{ LastBoughtOn ? 'כל המוצרים' : 'פופולרי' }}</span>
-								<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
-									<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
-								</div>
-							</div>
-							<div class="filter-sort__row" (click)="handleFilterButton('basket')">
-								<span class="filter-sort__row-name">סל</span>
-								<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
-									<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
-								</div>
-							</div>
-							<div class="filter-sort__row filter-sort__row_double">
-								<div class="filter-sort__row-block" (click)="OpenSanen()" *ngIf="ItemExtraOneSearch && ItemExtraOneSearch.length">
-									<span class="filter-sort__row-name">סנן</span>
-									<div class="filter-sort__row-img image">
-										<img src="/assets/images/filters/filter.svg" alt="photo" />
-									</div>
-								</div>
-								<div
-									class="filter-sort__row-block filter-sort__row-block_active"
-									[attr.data-show-before]="!!ItemExtraOneSearch && !!ItemExtraOneSearch.length"
-									(click)="showHideSortPopup(true, 'remember')"
-								>
-									<span class="filter-sort__row-name">מיין</span>
-									<div class="filter-sort__row-img image">
-										<img src="/assets/images/filters/arrows.svg" alt="photo" />
-									</div>
-								</div>
-							</div>
-						</div>
-					</ng-container>
-				</div>
-				<div class="order-sort__row row" *ngIf="filterSortBlock">
-					<div class="sort__block">
-						<span class="sort__block-name">{{ ChoosenSection }}</span>
-						<div class="sort__block-img image" (click)="selectedGroup = { GroupId: '', GroupName: '' }; KolHamozarim()">
-							<img src="/assets/images/filters/close-icon.svg" alt="photo" />
 						</div>
 					</div>
 				</div>
-			</div>
-		</section>
+			</section>
+		</ng-container>
 		<!-- end order filters section -->
 
 		<!-- products section -->
 		<section class="order-products" [ngClass]="{ 'order-products_margin-top': filterSortBlock }">
 			<div class="content">
-				<section class="shop-filter-empty" *ngIf="SearchErrorPop === true">
+				<section class="shop-filter-empty" *ngIf="!AllProducts.length && (_loading.isLoaded$ | async)">
 					<div class="container" style="text-align: center">
 						<div class="shop-filter-empty__row row">
 							<div class="shop-filter-empty__photo image">
