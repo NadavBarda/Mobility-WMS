@@ -131,7 +131,9 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 					});
 				});
 
-				if (localStorage.getItem('AllClients') !== null) {
+				const hasAllClients = await this._storage.doesIndexDBTableHaveValue('AllClients');
+
+				if (hasAllClients) {
 					this.AllClientsName = await this._storage.getAndParseFromStorage('AllClients');
 
 					for (let x = 0; x < this.AllClientsName.length; x++) {

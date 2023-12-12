@@ -98,7 +98,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		console.log({ oneClientInfo: this._ss.OneClientInfo, OneClientInfoDebt: this._ss.OneClientInfoDebt });
 
 		if (!this._ss.OneClientInfoDebt?.length) {
-			const hovot = this._storage.doesKeyExistInStorage('AllHovotHeaders');
+			const hovot = await this._storage.doesIndexDBTableHaveValue('AllHovotHeaders');
 
 			if (hovot) {
 				this.AllHovotHeaders = await this._storage.getAndParseFromStorage('AllHovotHeaders');

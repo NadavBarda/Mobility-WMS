@@ -94,9 +94,9 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 		}
 
 		if (this._ss.CustomerInformation.DisplayWithVat === '1') {
-			const clients = await this._storage.getAndParseFromStorage('AllClients');
 			// is 0
-			if (!this._ss.valueAddedTax && clients) {
+			if (!this._ss.valueAddedTax) {
+				const clients = await this._storage.getAndParseFromStorage('AllClients');
 				this._ss.valueAddedTax = clients[0].CustVat;
 			}
 		}

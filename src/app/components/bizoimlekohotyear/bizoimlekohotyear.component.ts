@@ -165,12 +165,16 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 			this.router.navigate(['login']);
 		}
 
-		if (this._storage.doesKeyExistInStorage('AllProducts')) {
-			this.AllProducts = await this._storage.getAndParseFromStorage('AllProducts');
-			this.AllProductsSearch = this.AllProducts;
-		} else {
+		const hasProducts = this._storage.doesIndexDBTableHaveValue('AllProducts');
+
+		if (!hasProducts) {
+			alert('אין מוצרים במערכת, אנא עדכנו נתונים')
+			this._storage.storeLocalDBUpdate('Updating', true);
 			this.router.navigate(['clients']);
+			return;
 		}
+
+		this.AllProductsSearch = this.AllProducts = await this._storage.getAndParseFromStorage('AllProducts');
 	}
 
 	ngOnDestroy(): void {

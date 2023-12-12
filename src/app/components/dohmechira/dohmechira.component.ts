@@ -78,10 +78,10 @@ export class DohmechiraComponent implements OnInit {
 			this.AllProductsSearch = products;
 		}
 
-		const allclients = await this._storage.getAndParseFromStorage('AllClients');
+		const allclients = await this._storage.doesIndexDBTableHaveValue('AllClients');
 
-		if (!this._ss.valueAddedTax && allclients) {
-			this._ss.valueAddedTax = allclients[0].CustVat;
+		if (!this._ss.valueAddedTax) {
+			this._ss.valueAddedTax = await this._storage.getAndParseFromStorage('AllClients')[0].CustVat;
 		}
 
 		for (let x = 0; x < this.AllProductsSearch.length; x++) {

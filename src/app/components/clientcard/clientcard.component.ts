@@ -29,7 +29,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 	public form: FormGroup;
 	public OneClientInfo: AllClients = this._ss.OneClientInfo;
 	public ForLenghtError;
-	public LoadingHovot = true;
+	public LoadedHovot = true;
 	public TeudotPerClient = [];
 	public ChecksShow;
 	public Admin;
@@ -117,7 +117,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 			this._alert.handleAlertLogic(MsgType.clientCard.msgType);
 
 			if (this.OneClientInfo.AO !== 1 && this.OneClientInfo.AM !== 1) {
-				const doctypesave = this._storage.doesKeyExistInStorage('AllDocTypesSave');
+				const doctypesave = await this._storage.doesIndexDBTableHaveValue('AllDocTypesSave');
 				if (doctypesave) {
 					const allDoctypes = (await this._storage.getAndParseFromStorage('AllDocTypesSave')) as AllDocTypes[];
 					// console.log(allDoctypes);
@@ -131,14 +131,14 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		if (this._ss.OneClientInfoDebt === null) {
 			this.timeoutID = window.setTimeout(async () => {
 				this.hovot$.unsubscribe();
-				this.LoadingHovot = true;
-				const hovot = await this._storage.getAndParseFromStorage('AllHovotHeaders');
+				this.LoadedHovot = true;
+				const hovot = await this._storage.doesIndexDBTableHaveValue('AllHovotHeaders');
 				if (!hovot) {
 					this.hovotStatus = 'ישנה תקלת תקשורת, לא ניתן לראות חובות';
 					return;
 				}
 
-				this.AllHovotHeaders = hovot;
+				this.AllHovotHeaders = await this._storage.getAndParseFromStorage('AllHovotHeaders');
 
 				this._ss.OneClientInfoDebt = [];
 
@@ -169,7 +169,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 				this.handleAutoMovesAfterLoad('after-hovot');
 			} else {
-				this.LoadingHovot = false;
+				this.LoadedHovot = false;
 
 				this.hovot$ = this._ss
 					.GetOneClientInfoDebt(this.OneClientInfo.ClientId)
@@ -179,15 +179,17 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 							clearTimeout(this.timeoutID);
 							this._ss.OneClientInfoDebt = res;
 							this._ss.OneClientInfoDebt = this._ss.OneClientInfoDebt.recordset;
-							this.LoadingHovot = true;
+							this.LoadedHovot = true;
 
 							this.handleAutoMovesAfterLoad('after-hovot');
 						},
-						err => {
+						async err => {
 							clearTimeout(this.timeoutID);
-							if (localStorage.getItem('AllHovotHeaders') !== null) {
+							this.LoadedHovot = true;
+							const hasHovot = await this._storage.doesIndexDBTableHaveValue('AllHovotHeaders');
+							if (hasHovot) {
 								clearTimeout(this.timeoutID);
-								this.AllHovotHeaders = this._storage.getAndParseFromStorage('AllHovotHeaders');
+								this.AllHovotHeaders = await this._storage.getAndParseFromStorage('AllHovotHeaders');
 
 								this._ss.OneClientInfoDebt = [];
 
@@ -203,7 +205,6 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 							} else {
 								this.hovotStatus = 'ישנה תקלת תקשורת, לא ניתן לראות חובות';
 							}
-							this.LoadingHovot = true;
 							// this.router.navigate(['clients'])
 						},
 					);

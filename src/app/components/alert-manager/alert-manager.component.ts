@@ -164,7 +164,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				return;
 			}
 
-			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation()
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
@@ -177,7 +177,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			this.msgTypes = this.msgTypes.filter(msg => msg.msgType === '1000');
 		}
 
-		const clients = this._storage.doesKeyExistInStorage('AllClients');
+		const clients = await this._storage.doesIndexDBTableHaveValue('AllClients');
 
 		if (!clients) {
 			alert('אנא עדכן נתונים');

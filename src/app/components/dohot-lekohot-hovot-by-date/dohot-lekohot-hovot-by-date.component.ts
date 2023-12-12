@@ -55,6 +55,7 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 		const AllClients = await this._storage.getAndParseFromStorage('AllClients');
 
 		if (UserName === null || AgentId === null || AllClients === null) {
+			
 			this.router.navigate(['login']);
 			return;
 		}

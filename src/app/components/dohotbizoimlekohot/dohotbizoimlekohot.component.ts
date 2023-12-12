@@ -155,7 +155,7 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
 
 		const products = await this._storage.getAndParseFromStorage('AllProducts');
 
-		if (products.doesKeyExistInStorage('AllProducts')) {
+		if (products) {
 			this.AllProductsSearch = this.AllProducts = products;
 		} else {
 			this.router.navigate(['clients']);

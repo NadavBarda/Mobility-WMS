@@ -391,6 +391,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 				},
 			);
 		}
+
+		if (!this.isProduction){
+			this._storage.measureSpeedOfQueries();
+		}
 	}
 
 	ngOnDestroy(): void {

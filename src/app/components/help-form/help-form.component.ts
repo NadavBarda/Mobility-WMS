@@ -51,7 +51,7 @@ export class HelpFormComponent implements OnInit {
 			observer.observe(span);
 		}
 
-		this.customerInfo ??= this._storage.doesKeyExistInStorage('CustomerInformation') ? await this._storage.getAndParseFromStorage('CustomerInformation') : null;
+		this.customerInfo ??= this._storage.getAndParseCustomerInformation();
 
 		this.agentID = this.agentID ?? localStorage.getItem('AgentId');
 

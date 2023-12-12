@@ -48,9 +48,9 @@ export class DailyreporteachComponent implements OnInit {
 	// : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || 'לא קיימת'
 
 	async ngOnInit() {
-		const clients = await this._storage.getAndParseFromStorage('AllClients');
-		if (!this._ss.valueAddedTax && clients) {
-			this._ss.valueAddedTax = clients[0].CustVat;
+		const hasClients = await this._storage.doesIndexDBTableHaveValue('AllClients');
+		if (!this._ss.valueAddedTax && hasClients) {
+			this._ss.valueAddedTax = await this._storage.getAndParseFromStorage('AllClients')[0].CustVat;
 		}
 
 		window.scrollTo(0, 0);

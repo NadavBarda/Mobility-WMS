@@ -98,8 +98,13 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
 	//=====================================================================================================================================================================================================================================================================>
 
 	async oldMethodWithoutTDashDocSub() {
-		const products = await this._storage.getAndParseFromStorage('AllProducts');
-		this.AllProductsSearch = products;
+		this.AllProductsSearch = await this._storage.getAndParseFromStorage('AllProducts');
+
+		if (!this.AllProductsSearch?.length) {
+			alert('לא נמצאו מוצרים, אנא עדכנו נתונים')
+			this.router.navigate(['home']);
+			return
+		}
 
 		for (let x = 0; x < this.AllProductsSearch.length; x++) {
 			this.AllProductsSearch[x].NumOfTimes = 0;

@@ -247,7 +247,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		if (!this._storage.doesKeyExistInStorage('Updating')) {
 			if (this._ss.AllProductsPricess === null) {
 				const hasAnyroductsPriceSs = await this._storage.doesIndexDBTableHaveValue('AllProductsPricess');
-				if (this.AllProductsPricess) {
+				if (hasAnyroductsPriceSs) {
 					this._ss.AllProductsPricess = await this._storage.getAndParseFromStorage('AllProductsPricess');
 				}
 			}
@@ -915,8 +915,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.resetOtherFilters();
 
+		const hasMaslul = await this._storage.doesIndexDBTableHaveValue('Maslul');
 		if (this.form.controls['MaslulDate'].value === '' || this.form.controls['MaslulDate'].value === null) {
-			if (localStorage.getItem('Maslul') !== null) {
+			if (hasMaslul) {
 				this.AllClients = [];
 				this.Maslul = await this._storage.getAndParseFromStorage('Maslul');
 
@@ -970,10 +971,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				});
 			}
 		} else {
-			const maslul = await this._storage.getAndParseFromStorage('Maslul');
-			if (maslul) {
+			if (hasMaslul) {
 				this.AllClients = [];
-				this.Maslul = maslul;
+				this.Maslul = await this._storage.getAndParseFromStorage('Maslul');
 
 				for (let x = 0; x < this.Maslul.length; x++) {
 					for (let y = 0; y < this.AllClientsSearch.length; y++) {
@@ -1279,7 +1279,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this.shopFilterPop = true;
 					this.DocTypePerClient = [];
 
-					if (localStorage.getItem('AllDocTypesSave') !== null) {
+					const hasAllDocTypesSave = await this._storage.doesIndexDBTableHaveValue('AllDocTypesSave');
+
+					if (hasAllDocTypesSave) {
 						this.DocTypePerClient = [];
 						this.AllDocTypesSave = await this._storage.getAndParseFromStorage('AllDocTypesSave');
 
@@ -3360,7 +3362,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	async handleGetDoctypeParametersBeforeNavigateToProducts() {
 		const { company, ClientId } = this._ss.OneClientInfo;
 
-		if (this._storage.doesKeyExistInStorage('AllDocTypesSave')) {
+		const hasAllDocTypesSave = await this._storage.doesIndexDBTableHaveValue('AllDocTypesSave');
+
+		if (hasAllDocTypesSave) {
 			this.DocTypePerClient = [];
 			this.AllDocTypesSave = await this._storage.getAndParseFromStorage('AllDocTypesSave');
 

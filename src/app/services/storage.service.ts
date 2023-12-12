@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { compress, decompress } from 'lz-string';
 import { CustomerInformation } from '../Interfaces/SQL-morning-responses';
 import { LoginUser } from '../Interfaces/users';
+import { normalizeNumberToFormattedString } from '../Utility/functions';
 import { IndexedDBService } from './indexed-db.service';
 
 export const DB_KEYS = [
@@ -304,6 +305,22 @@ export class StorageService {
 
 	isDBKey(key: ALL_KEYS): key is TDB_KEYS {
 		return this.indexDBKeys.has(key as TDB_KEYS);
+	}
+
+	async measureSpeedOfQueries() {
+		const start = performance.now();
+		const valueArray = [];
+		for (const key of DB_KEYS) {
+			valueArray.push(await this._IDB.getLocalDBUpdate(key));
+		}
+		console.log('total time read all', `${normalizeNumberToFormattedString((performance.now() - start) / 1000)}s`, valueArray);
+
+		const start2 = performance.now();
+		const valueArray2 = [];
+		for (const key of DB_KEYS) {
+			valueArray2.push({ key, value: await this._IDB.doesTableHaveAnyData(key) });
+		}
+		console.log('total time check all', `${normalizeNumberToFormattedString((performance.now() - start2) / 1000)}s`, valueArray2);
 	}
 }
 
