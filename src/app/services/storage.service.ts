@@ -149,7 +149,7 @@ export class StorageService {
 		} catch (error) {}
 	}
 
-	async storeUserParameters(data: { verifiedUser: LoginUser; webclientInfo: CustomerInformation }) {
+	async storeUserParameters(data: { verifiedUser: LoginUser; webclientInfo: Partial<CustomerInformation> }) {
 		const { verifiedUser, webclientInfo } = data;
 		const options = { compressLZ: false, stringify: false };
 		this.handleStoreLocalStorageByKey({ key: 'CustomerInformation', data: webclientInfo, stringify: true });
@@ -257,13 +257,6 @@ export class StorageService {
 		return parseJSON ? JSON.parse(data) : data;
 	}
 
-	getAndParseCustomerInformation() {
-		if (!this.doesKeyExistInStorage('CustomerInformation')) {
-			return null;
-		}
-		return JSON.parse(decompress(localStorage.getItem('CustomerInformation')));
-	}
-
 	getAndParseFromLocalstorage(key: TLS_KEYS, options?: { parseJSON?: boolean }) {
 		const parseJSON = options?.parseJSON ?? true;
 
@@ -287,6 +280,13 @@ export class StorageService {
 		} catch (error) {
 			return null;
 		}
+	}
+
+	getAndParseCustomerInformation() {
+		if (!this.doesKeyExistInStorage('CustomerInformation')) {
+			return null;
+		}
+		return JSON.parse(decompress(localStorage.getItem('CustomerInformation')));
 	}
 
 	private handleStoreLocalStorageByKey({ key, data, stringify }: { key: ALL_KEYS; data: any; stringify: boolean }) {
