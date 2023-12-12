@@ -556,7 +556,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						}
 					}
 
-					this._storage.storeLocalDBUpdate('SelectHearot', this.SelectHearotRes, );
+					this._storage.storeLocalDBUpdate('SelectHearot', this.SelectHearotRes);
 
 					this.SupplyAddressSelect();
 				},

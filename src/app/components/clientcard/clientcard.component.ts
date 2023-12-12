@@ -150,7 +150,6 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 				this.hovotStatus = 'לא ניתן להביא חובות חדשים בשל תקלת תקשורת';
 
-
 				this.handleAutoMovesAfterLoad('after-hovot');
 			}, 15000);
 

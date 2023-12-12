@@ -99,7 +99,6 @@ export class DohmechiraComponent implements OnInit {
 
 		this.AllClients = this.AllClientsSearch = allclients;
 
-
 		this.longestClientId = Math.max(this.longestClientId, ...this.AllClients.map(cl => cl.ClientId.length));
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
