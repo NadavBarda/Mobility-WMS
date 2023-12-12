@@ -293,7 +293,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	packQuantityText = this._ss.CustomerInformation.PackQuantityText === '1' ? 'כמות' : 'אריזות';
 	showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
 	maxProductName = this._ss.CustomerInformation.MaxProductNameLength && +this._ss.CustomerInformation.MaxProductNameLength > 0 ? this._ss.CustomerInformation.MaxProductNameLength : 60;
-	maxProductNameMobile = this.maxProductName - 21;
+	maxProductNameMobile = +this.maxProductName - 21;
 	showConcentratedStock = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('1');
 	showConcentratedPrice = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('2');
 	dontShowCalculatedDiscount = this._ss.CustomerInformation.CalculatedDiscount === '1';

@@ -86,7 +86,6 @@ export class StorageService {
 		this.lastKeysMapTimestamp = performance.now();
 	}
 
-
 	doesKeyExistInStorage(key: ALL_KEYS) {
 		// if (this.isDBKey(key)) {
 		// 	if (this.indexDBTablesWithValues.has(key) || this.indexDBTablesWithoutValues.has(key)) {
@@ -120,7 +119,7 @@ export class StorageService {
 		} catch (error) {}
 	}
 
-	async storeUserParameters(data: { verifiedUser: LoginUser; webclientInfo: CustomerInformation }) {
+	async storeUserParameters(data: { verifiedUser: LoginUser; webclientInfo: Partial<CustomerInformation> }) {
 		const { verifiedUser, webclientInfo } = data;
 		localStorage.setItem('CustomerInformation', compress(JSON.stringify(webclientInfo)));
 		localStorage.setItem('HasMultipleCompanys', verifiedUser.AgentExtra2);

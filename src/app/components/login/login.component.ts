@@ -330,7 +330,7 @@ export class LoginComponent implements OnInit {
 	}
 
 	handleLoginTestUser(mode: 'test' | 'idan88') {
-		this._ss.CustomerInformation = customerInformationMockTest;
+		this._ss.CustomerInformation = customerInformationMockTest as any;
 
 		const verifiedUser = userResponseMock as LoginUser;
 
