@@ -510,6 +510,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.CustCitySearch = this.CustCity = [...citySet];
 
+		if (this._ss.CustomerInformation.SortCities === '1') {
+			const collator = new Intl.Collator('he', { sensitivity: 'base' });
+			this.CustCitySearch.sort(collator.compare);
+		}
 		this.form.controls.CitySearch.valueChanges.pipe(debounceTime(100), takeUntil(this.destroy$)).subscribe(val => {
 			this.CustCity = val
 				? this.CustCitySearch.filter(city => city.toLowerCase().includes(val.toLowerCase()))
@@ -804,7 +808,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		setTimeout(() => {
 			document.querySelector('.order-popup.order-popup_sort.popup__content').classList.add('open');
 		}, 100);
-		this.CustCity = [...this.CustCitySearch].sort(a => (this.CityCheckedArray.map(c => c.City).includes(a) ? -1 : 1));
+		const checkedCities = new Set(this.CityCheckedArray.map(c => c.City));
+		this.CustCity = [...this.CustCitySearch].sort(city => (checkedCities.has(city) ? -1 : 1));
 		setTimeout(() => {
 			for (let x = 0; x < this.CityCheckedArray.length; x++) {
 				if (document.getElementById(this.CityCheckedArray[x].City) !== null) {
@@ -845,32 +850,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			document.getElementById(City).classList.remove('city-check-checked');
 		}
 
-		// this.shouldClearCitySortButtonAppear = !!this.CityCheckedArray.length
-
 		setTimeout(() => {
+			this.shouldClearCitySortButtonAppear = !!this.CityCheckedArray.length;
+			const clientsArray = this.HovotOn ? this.AllClientsHelpSort : this.AllClientsSearch;
 			if (!this.CityCheckedArray.length) {
-				this.AllClients = this.HovotOn ? this.AllClientsHelpSort : this.AllClientsSearch;
-				this.shouldClearCitySortButtonAppear = false;
+				this.AllClients = clientsArray;
 			} else {
-				this.shouldClearCitySortButtonAppear = true;
-
 				this.AllClients = [];
+				const checkedCities = new Set(this.CityCheckedArray.map(c => c.City));
 
-				if (this.HovotOn === false) {
-					for (let x = 0; x < this.CityCheckedArray.length; x++) {
-						for (let y = 0; y < this.AllClientsSearch.length; y++) {
-							if (this.CityCheckedArray[x].City === this.AllClientsSearch[y].CustCity) {
-								this.AllClients.push(this.AllClientsSearch[y]);
-							}
-						}
-					}
-				} else {
-					for (let x = 0; x < this.CityCheckedArray.length; x++) {
-						for (let y = 0; y < this.AllClientsHelpSort.length; y++) {
-							if (this.CityCheckedArray[x].City === this.AllClientsHelpSort[y].CustCity) {
-								this.AllClients.push(this.AllClientsHelpSort[y]);
-							}
-						}
+				for (let y = 0; y < clientsArray.length; y++) {
+					const client = clientsArray[y];
+					if (checkedCities.has(client.CustCity)) {
+						this.AllClients.push(client);
 					}
 				}
 			}
@@ -2865,7 +2857,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 
 			if (this.hasSpecials) {
-				this.tryToBuildSpecials()
+				this.tryToBuildSpecials();
 				this.populateSpecials();
 			}
 
