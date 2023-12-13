@@ -392,9 +392,9 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			);
 		}
 
-		if (!this.isProduction) {
-			this._storage.measureSpeedOfQueries();
-		}
+		// if (!this.isProduction) {
+		// 	this._storage.measureSpeedOfQueries();
+		// }
 	}
 
 	ngOnDestroy(): void {
@@ -447,8 +447,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.ShowOptions = true;
 	}
 
-	refreshLastUpdate() {
-		this._storage.storeLocalDBUpdate('lastupdate', this.DateUpdate.toISOString());
+	async refreshLastUpdate() {
+		await this._storage.storeLocalDBUpdate('lastupdate', this.DateUpdate.toISOString());
 	}
 
 	async updateCustomerInformation() {

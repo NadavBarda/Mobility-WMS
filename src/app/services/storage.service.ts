@@ -61,7 +61,12 @@ export const LS_KEYS = [
 	'CustNum',
 	'IgnorMinPrice',
 	'AgentEmail',
+	'lastSearch',
+	'SeedateOrNumOfTimes',
+	'view',
 ] as const;
+
+const localstorageSet = new Set(LS_KEYS);
 
 export type TDB_KEYS = typeof DB_KEYS[number];
 export type TLS_KEYS = typeof LS_KEYS[number];
@@ -210,7 +215,9 @@ export class StorageService {
 				}
 				await this.storeLocalDBUpdateToIndexDB(key, data);
 				return;
-			} catch (error) {}
+			} catch (error) {
+				console.error(error);
+			}
 		}
 		if (!this.isLocalStorageKey(key)) return null;
 		this.handleStoreLocalStorageByKey({ key, data, stringify });
@@ -281,11 +288,11 @@ export class StorageService {
 			if (!this.isDBKey(key)) {
 				throw new Error('key not found in indexDB');
 			}
-			const db = (await this._IDB.getLocalDBUpdate(key))[0];
-			if (!db) {
+			const db = await this._IDB.getLocalDBUpdate(key);
+			if (!db?.length) {
 				throw new Error('key not found in indexDB');
 			}
-			return db;
+			return db[0];
 		} catch (error) {
 			return null;
 		}
@@ -308,6 +315,13 @@ export class StorageService {
 		}
 
 		localStorage.setItem(key, data);
+		this.storageKeys.add(key);
+	}
+
+	handleStoreAllOrderLocalStorageByKey({ key, data }: { key: TLS_KEYS; data: any }) {
+		data = JSON.stringify(data);
+
+		localStorage.setItem(`AllOrder${key}`, data);
 		this.storageKeys.add(key);
 	}
 
@@ -351,7 +365,7 @@ export class StorageService {
 	}
 
 	isLocalStorageKey(key: ALL_KEYS): key is TLS_KEYS {
-		return this.storageKeys.has(key as TLS_KEYS);
+		return localstorageSet.has(key as TLS_KEYS);
 	}
 }
 

@@ -196,7 +196,9 @@ export class IndexedDBService extends Dexie {
 		const isExisting = await this._allTables[key].toArray();
 
 		if (isExisting && isExisting.length) {
-			return await this._allTables[key].toCollection().modify(data);
+			return await this._allTables[key].toCollection().modify(function (value) {
+				this.value = data;
+			});
 		}
 
 		return await this._allTables[key].add(data);
@@ -204,8 +206,8 @@ export class IndexedDBService extends Dexie {
 
 	async getLocalDBUpdate(key: TDB_KEYS) {
 		if (!this._allTables[key]) return [];
-
-		return await this._allTables[key].toArray();
+		const data = await this._allTables[key].toArray();
+		return data;
 	}
 
 	async doesTableHaveAnyData(key: TDB_KEYS) {
