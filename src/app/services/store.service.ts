@@ -68,7 +68,7 @@ import {
 import { DeviceInfoService } from './device-info.service';
 import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.component';
 import { SecondGroup } from '../Interfaces/groups';
-import { StorageService } from './storage.service';
+import { StorageService, TDB_KEYS } from './storage.service';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -259,6 +259,8 @@ export class StoreService {
 
 	// use instead of sending query on back from client-hovot
 	copyOfAllClientsFromDohotLekohotHovotAdmin;
+
+	allOpenOrders: Record<string, any[]> = {};
 
 	get = <TResponse = void>(path: string, params = new HttpParams()) => this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
 
@@ -1614,6 +1616,17 @@ export class StoreService {
 
 	cleanupReports() {
 		this.SaveTeudotDohot = null;
+	}
+
+	assignVariableFromStorage(key: TDB_KEYS, variable: keyof this) {
+		this._storage
+			.getAndParseFromStorage(key)
+			.then(res => {
+				this[variable] = res;
+			})
+			.catch(err => {
+				console.log(err);
+			});
 	}
 }
 

@@ -21,7 +21,7 @@ import { StorageService } from 'src/app/services/storage.service';
 import { AppStyleService } from 'src/app/services/app-style.service';
 import { Special, SpecialInCartObj } from 'src/app/Interfaces/special';
 import { OrderState, Product } from 'src/app/Interfaces/all-products';
-import ChangedDate from 'src/app/Helpers/changedDate';
+import ChangedDate, { TimeLogger } from 'src/app/Helpers/changedDate';
 import { LoadingService } from 'src/app/services/loading.service';
 
 const staticDoctypeProps = {
@@ -244,17 +244,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this._loading.changeLoadingStatuses({ isLoading: true });
 
+		const logger = new TimeLogger('IndexDB Parsing');
+		logger.startTimer();
 		if (!this._storage.doesKeyExistInStorage('Updating')) {
 			if (this._ss.AllProductsPricess === null) {
 				const hasAnyroductsPriceSs = await this._storage.doesIndexDBTableHaveValue('AllProductsPricess');
 				if (hasAnyroductsPriceSs) {
-					this._ss.AllProductsPricess = await this._storage.getAndParseFromStorage('AllProductsPricess');
+					this._ss.assignVariableFromStorage('AllProductsPricess', 'AllProductsPricess');
 				}
 			}
 			if (this._ss.AllProductsInfo === null) {
 				const hasAnySpecPriceProductsInfo = await this._storage.doesIndexDBTableHaveValue('SpecPriceSs');
 				if (hasAnySpecPriceProductsInfo) {
-					this._ss.AllProductsInfo = await this._storage.getAndParseFromStorage('SpecPriceSs');
+					this._ss.assignVariableFromStorage('SpecPriceSs', 'AllProductsInfo');
 				}
 			}
 
@@ -264,7 +266,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				const hasFilterMigvan = await this._storage.doesIndexDBTableHaveValue('_ss.FilterMigvan');
 
 				if (hasFilterMigvan) {
-					this._ss.FilterMigvan = await this._storage.getAndParseFromStorage('_ss.FilterMigvan');
+					this._ss.assignVariableFromStorage('_ss.FilterMigvan', 'FilterMigvan');
 				}
 			}
 
@@ -273,21 +275,36 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			const hasMehironim = await this._storage.doesIndexDBTableHaveValue('_ss.Mehironim');
 
 			if (hasMehironim) {
-				this._ss.Mehironim = await this._storage.getAndParseFromStorage('_ss.Mehironim');
+				this._ss.assignVariableFromStorage('_ss.Mehironim', 'Mehironim');
 			}
 
 			const hasAllProducts = await this._storage.doesIndexDBTableHaveValue('AllProducts');
 
 			if (hasAllProducts) {
-				this._ss.ProductCompany = await this._storage.getAndParseFromStorage('AllProducts');
+				this._ss.assignVariableFromStorage('AllProducts', 'ProductCompany');
 			}
 		}
+		const hasOpenOrders = await this._storage.doesIndexDBTableHaveValue('AllOrder');
+
+		if (hasOpenOrders) {
+			this._ss.assignVariableFromStorage('AllOrder', 'allOpenOrders');
+		}
+		this._storage.moveAllOrdersFromLocalStorageToIndexDB();
 
 		const hasDocTypeFromLS = await this._storage.doesIndexDBTableHaveValue('AllDocTypesSave');
 
 		if (hasDocTypeFromLS) {
-			this.AllDocTypesSave = await this._storage.getAndParseFromStorage('AllDocTypesSave');
+			this._storage
+				.getAndParseFromStorage('AllDocTypesSave')
+				.then(res => {
+					this.AllDocTypesSave = res;
+				})
+				.catch(err => {
+					console.log(err);
+				});
 		}
+
+		logger.endTimer();
 
 		if (localStorage.getItem('Admin') !== null) {
 			this.Admin = localStorage.getItem('Admin');
@@ -361,7 +378,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		console.log('after ls check', performance.now());
+		// console.log('after ls check', performance.now());
 
 		this.Datetwo = JSON.parse(localStorage.getItem('lastupdate'));
 		this.datedate = this.Date.toString().slice(0, 10);
@@ -2743,7 +2760,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				if (this._receipts.receiptsWaitingToBeSent.length) {
 					this._storage.storeLocalDBUpdate('receiptsToSend', this._receipts.receiptsWaitingToBeSent);
 				} else {
-					this._storage.removeLocalDBUpdate('receiptsToSend');
+					await this._storage.removeLocalDBUpdateFromIndexDB('receiptsToSend');
 					this._receipts.chequesArray = [];
 				}
 			} catch (err) {
@@ -3406,7 +3423,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	async handleSettingUpItemExtraArrays() {
-		if (!this.AllProducts || !this.AllProducts.length) {
+		if (!this.AllProducts?.length) {
 			this.AllProducts = await this._storage.getAndParseFromStorage('AllProducts');
 		}
 
@@ -3524,7 +3541,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	async updateAllLocalStorage() {
 		this._storage.clearLocalstorageByKey('ManualUpdate');
 		this._storage.clearLocalstorageByKey('Updating');
-		this._storage.removeLocalDBUpdate('SelectHearot');
+		await this._storage.removeLocalDBUpdateFromIndexDB('SelectHearot');
 
 		this.Loading = true;
 
@@ -3751,7 +3768,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
 						next: async (res: any) => {
-							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
+							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset?.length) return resolve();
 
 							await this._storage.storeLocalDBUpdate('Maslul', res.recordset);
 							resolve();
@@ -3996,7 +4013,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							if (this._receipts.receiptsWaitingToBeSent.length) {
 								this._storage.storeLocalDBUpdate('receiptsToSend', this._receipts.receiptsWaitingToBeSent);
 							} else {
-								this._storage.removeLocalDBUpdate('receiptsToSend');
+								await this._storage.removeLocalDBUpdateFromIndexDB('receiptsToSend');
 								this._receipts.chequesArray = [];
 							}
 						} catch (err) {
@@ -4098,17 +4115,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.allSpecials = this._ss.allSpecials = await this._storage.getAndParseFromStorage('allSpecials');
 
-		if (this._ss.allSpecials.length) {
-			const today = new ChangedDate().getChangedTime().getTime();
+		if (!this._ss.allSpecials.length) {
+			return;
+		}
 
-			this._ss.allSpecials = this.allSpecials = this.allSpecials.filter(
-				sp => sp.SpecialStatus !== 1 && ((new Date(sp.StartDate).getTime() <= today && new Date(sp.EndDate).getTime() >= today) || sp.SpecialStatus === 2),
-			);
+		const today = new ChangedDate().getChangedTime().getTime();
 
-			for (const ord of this.AllOrder) {
-				if (typeof ord.SpecialID === 'number') {
-					this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
-				}
+		this._ss.allSpecials = this.allSpecials = this.allSpecials.filter(
+			sp => sp.SpecialStatus !== 1 && ((new Date(sp.StartDate).getTime() <= today && new Date(sp.EndDate).getTime() >= today) || sp.SpecialStatus === 2),
+		);
+
+		for (const ord of this.AllOrder) {
+			if (typeof ord.SpecialID === 'number') {
+				this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
 			}
 		}
 	}

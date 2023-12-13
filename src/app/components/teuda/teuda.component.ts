@@ -412,7 +412,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this._storage.doesKeyExistInStorage('AllClients')) {
+		const anyClientsSaved = await this._storage.doesIndexDBTableHaveValue('AllClients');
+
+		if (anyClientsSaved) {
 			this.AllClientsHelp = await this._storage.getAndParseFromStorage('AllClients');
 		}
 
@@ -597,11 +599,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	}
 
 	async buildItempackRecord() {
-		const itempacks = this._storage.doesKeyExistInStorage('ItemPacks');
+		const itempacks = await this._storage.getAndParseFromStorage('ItemPacks');
 
 		if (!itempacks) return;
 
-		this.itempackRecord = ((await this._storage.getAndParseFromStorage('ItemPacks')) as ItemPacks[]).reduce((prev, curr) => {
+		this.itempackRecord = (itempacks as ItemPacks[]).reduce((prev, curr) => {
 			const prodID = curr.ProductID.toLowerCase();
 			prev[prodID] ||= [];
 			prev[prodID].push(curr);
@@ -685,20 +687,20 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	}
 
 	async handlePopulateProductHash() {
-		if (!Object.getOwnPropertyNames(this.productsHash).length) {
-			const products = this._storage.doesKeyExistInStorage('AllProducts');
+		if (Object.getOwnPropertyNames(this.productsHash).length) return;
 
-			if (!products) {
-				localStorage.removeItem('lastupdate');
-				alert('ישנה תקלה, אנא עדכנו נתונים ונסו שנית');
-				this.router.navigate(['home']);
-			}
+		const products = await this._storage.getAndParseFromStorage('AllProducts');
 
-			this.productsHash = (await this._storage.getAndParseFromStorage('AllProducts')).reduce((prev, curr) => {
-				prev[curr.ProductId] = curr;
-				return prev;
-			}, {});
+		if (!products) {
+			localStorage.removeItem('lastupdate');
+			alert('ישנה תקלה, אנא עדכנו נתונים ונסו שנית');
+			this.router.navigate(['home']);
 		}
+
+		this.productsHash = products.reduce((prev, curr) => {
+			prev[curr.ProductId] = curr;
+			return prev;
+		}, {});
 	}
 
 	changeSupplyTeuda(e: Event) {

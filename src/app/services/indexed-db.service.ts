@@ -41,7 +41,7 @@ export class IndexedDBService extends Dexie {
 	constructor() {
 		super('Mobility');
 
-		this.version(7).stores({
+		this.version(8).stores({
 			truckDistributionTasks: '++id,storageKey',
 			images: '++id, taskIdentifier',
 			truckDistribution: '++id',
@@ -210,6 +210,12 @@ export class IndexedDBService extends Dexie {
 
 	async doesTableHaveAnyData(key: TDB_KEYS) {
 		return !!(await this._allTables[key].count());
+	}
+
+	async clearAllTables() {
+		for (const key in this._allTables) {
+			await this._allTables[key].clear();
+		}
 	}
 }
 

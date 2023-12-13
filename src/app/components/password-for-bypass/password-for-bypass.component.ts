@@ -78,7 +78,9 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 			this.router.navigate(['login']);
 		}
 
-		if (!this._storage.doesKeyExistInStorage('AllClients')) {
+		const doesClientsHaveValue = await this._storage.doesIndexDBTableHaveValue('AllClients');
+
+		if (!doesClientsHaveValue) {
 			this._ss.GetAllClients().subscribe({
 				next: (res: any) => {
 					this.allClients = res.recordset;

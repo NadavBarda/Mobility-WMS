@@ -1420,11 +1420,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	chosenWarehouseAndClient = new BehaviorSubject<NewLikutMekabelWarehouseFormResult | null>(null);
 
 	async handleOpenWarehouseDialog() {
-		if (!this._storage.doesKeyExistInStorage('AllClients')) {
-			alert(this._text.store.noClientsForMekabelError);
-			return;
-		}
-
 		const anyClientsSaved = await this._storage.getAndParseFromStorage('AllClients');
 
 		if (!anyClientsSaved?.length) {

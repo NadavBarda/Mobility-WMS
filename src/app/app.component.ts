@@ -76,5 +76,13 @@ export class AppComponent implements OnInit {
 				});
 			}
 		}, hour + minute * 5);
+
+		this._storage.getAndParseFromStorage('AllOrder').then(res => {
+			if (!res) return;
+
+			this._ss.allOpenOrders = res;
+
+			console.log(this._ss.allOpenOrders);
+		});
 	}
 }

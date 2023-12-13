@@ -110,7 +110,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		this._date.setLocale('he-IL');
 
 		if (this._receipts.useBanksList) {
-			if (this._storage.doesKeyExistInStorage('Banks')) {
+			const anyBanksSaved = await this._storage.doesIndexDBTableHaveValue('Banks');
+			if (anyBanksSaved) {
 				this.allBanks$.next(await this._storage.getAndParseFromStorage('Banks'));
 				// this.chequeForm.controls.bank.setValidators([]);
 				// this.chequeForm.controls.bankSelect.setValidators(Validators.required);
@@ -487,7 +488,9 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 		let arr = [];
 
-		if (this._storage.doesKeyExistInStorage('receiptsToSend')) {
+		const anyReceiptsToSend = await this._storage.doesIndexDBTableHaveValue('receiptsToSend');
+
+		if (anyReceiptsToSend) {
 			const parsed = (await this._storage.getAndParseFromStorage('receiptsToSend')) as NewReceiptBodyWithClientName[];
 			arr.push(...parsed);
 		}
@@ -508,7 +511,9 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 					return;
 				}
 
-				if (this._storage.doesKeyExistInStorage('receiptsToSend')) {
+				const anyReceiptsToSend = await this._storage.doesIndexDBTableHaveValue('receiptsToSend');
+
+				if (anyReceiptsToSend) {
 					const parsed: NewReceiptBodyWithClientName[] = (await this._storage.getAndParseFromStorage('receiptsToSend')) as NewReceiptBodyWithClientName[];
 
 					arr = [...parsed.filter(parsd => parsd.DocNum !== this.receiptDocNum)];

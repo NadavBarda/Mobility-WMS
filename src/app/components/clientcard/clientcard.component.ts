@@ -153,9 +153,11 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 				this.handleAutoMovesAfterLoad('after-hovot');
 			}, 15000);
 
-			if (this._storage.doesKeyExistInStorage('AllHovotHeaders') && this.online === false) {
+			const anyHovotSaved = await this._storage.doesIndexDBTableHaveValue('AllHovotHeaders');
+
+			if (anyHovotSaved && this.online === false) {
 				clearTimeout(this.timeoutID);
-				this.AllHovotHeaders = this._storage.getAndParseFromStorage('AllHovotHeaders');
+				this.AllHovotHeaders = await this._storage.getAndParseFromStorage('AllHovotHeaders');
 
 				this._ss.OneClientInfoDebt = [];
 
