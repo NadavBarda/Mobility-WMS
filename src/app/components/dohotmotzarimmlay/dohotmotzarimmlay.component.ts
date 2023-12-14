@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { StorageService } from 'src/app/services/storage.service';
 import { Subject } from 'rxjs';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-dohotmotzarimmlay',
@@ -11,7 +12,7 @@ import { Subject } from 'rxjs';
 	styleUrls: ['./dohotmotzarimmlay.component.scss'],
 })
 export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -75,12 +76,8 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 			BonusArizot: ['', Validators.required],
 		});
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
-		}
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
 		const products = await this._storage.getAndParseFromStorage('AllProducts');
 

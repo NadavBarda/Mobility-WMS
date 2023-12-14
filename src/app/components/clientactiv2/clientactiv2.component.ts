@@ -5,6 +5,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { AlertService } from 'src/app/services/alert.service';
 import { alertActivity, MsgType } from 'src/app/Interfaces/alerts';
 import { IsAlertActivePipe } from 'src/app/Pipes/is-alert-active.pipe';
+import { StorageService, TLS_KEYS } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-clientactiv2',
@@ -12,7 +13,7 @@ import { IsAlertActivePipe } from 'src/app/Pipes/is-alert-active.pipe';
 	styleUrls: ['./clientactiv2.component.scss'],
 })
 export class Clientactiv2Component implements OnInit {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _acr: ActivatedRoute, public _alert: AlertService) {}
+	constructor(private _storage: StorageService, public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _acr: ActivatedRoute, public _alert: AlertService) {}
 
 	public form = this._fb.group({
 		Report: [<string | null>'', Validators.required],
@@ -62,25 +63,13 @@ export class Clientactiv2Component implements OnInit {
 			this.showActivityProducts = false;
 		}
 
-		if (localStorage.getItem('knisa' + this._ss.OneClientInfo.ClientId) !== null) {
+		if (this._storage.doesKeyExistInStorage(('knisa' + this._ss.OneClientInfo.ClientId) as TLS_KEYS)) {
 			this.ShowExit = true;
-
-			this.KnisaTime = localStorage.getItem('knisa' + this._ss.OneClientInfo.ClientId);
-
-			this.KnisaTime = JSON.parse(this.KnisaTime);
+			this.KnisaTime = this._storage.getAndParseFromLocalstorage(('knisa' + this._ss.OneClientInfo.ClientId) as TLS_KEYS);
 		}
 
-		this.PendingBikor = [];
-		if (localStorage.getItem('PendingBikor') !== null) {
-			this.PendingBikor = localStorage.getItem('PendingBikor');
-			this.PendingBikor = JSON.parse(this.PendingBikor);
-		}
-
-		this.FinishBikor = [];
-		if (localStorage.getItem('FinishBikor') !== null) {
-			this.FinishBikor = localStorage.getItem('FinishBikor');
-			this.FinishBikor = JSON.parse(this.FinishBikor);
-		}
+		this.PendingBikor = this._storage.getAndParseFromLocalstorage('PendingBikor') ?? [];
+		this.FinishBikor = this._storage.getAndParseFromLocalstorage('FinishBikor') ?? [];
 
 		this._ss.GetAllReportsAgentnew().subscribe(res => {
 			this.ResAgentActivity = res;
@@ -118,13 +107,13 @@ export class Clientactiv2Component implements OnInit {
 
 	public Knisa() {
 		this.TodayDate = new Date();
-		localStorage.setItem('knisa' + this._ss.OneClientInfo.ClientId, JSON.stringify(this.TodayDate));
+		this._storage.handleStoreLocalStorageByKey({ key: ('knisa' + this._ss.OneClientInfo.ClientId) as TLS_KEYS, data: this.TodayDate, stringify: true });
 
 		alert(' כניסה ללקוח ' + this._ss.OneClientInfo.Client_Name + ' בשעה ' + this.TodayDate.toString().slice(15, 24));
 
 		this.PendingBikor.push({ Knisa: this._ss.OneClientInfo.ClientId });
 
-		localStorage.setItem('PendingBikor', JSON.stringify(this.PendingBikor));
+		this._storage.handleStoreLocalStorageByKey({ key: 'PendingBikor' as TLS_KEYS, data: this.PendingBikor, stringify: true });
 
 		this.router.navigate(['clients'], { replaceUrl: true });
 	}
@@ -222,13 +211,13 @@ export class Clientactiv2Component implements OnInit {
 						if (res !== 'RequestError') {
 							this.Loading = false;
 							this.ConfirmSentReport = true;
-							localStorage.removeItem('knisa' + this._ss.OneClientInfo.ClientId);
+							this._storage.removeLocalDBUpdate(('knisa' + this._ss.OneClientInfo.ClientId) as TLS_KEYS);
 
 							this.FinishBikor.push({ Exit: this._ss.OneClientInfo.ClientId });
-							localStorage.setItem('FinishBikor', JSON.stringify(this.FinishBikor));
+							this._storage.handleStoreLocalStorageByKey({ key: 'FinishBikor' as TLS_KEYS, data: this.FinishBikor, stringify: true });
 
 							this.PendingBikor.splice(this.PendingBikor.indexOf(this.PendingBikor.find(ob => ob.Knisa === this._ss.OneClientInfo.ClientId)), 1);
-							localStorage.setItem('PendingBikor', JSON.stringify(this.PendingBikor));
+							this._storage.storeLocalDBUpdate('PendingBikor', this.PendingBikor);
 						} else {
 							alert('ישנה תקלה,אנא נסה שנית');
 							this.Loading = false;

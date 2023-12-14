@@ -83,15 +83,11 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 	@ViewChild('secondTable') secondTable: ElementRef<HTMLTableElement>;
 
 	async ngOnInit() {
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
-		}
+		this._user.updateUserAndRouteIfNotLoggedIn();
+
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this._ss.CustomerInformation.HasMultipleCompanies !== '0') {
 			this.HasMultipleCompanys = Number(this._ss.CustomerInformation.HasMultipleCompanies) + 1;
@@ -102,10 +98,10 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 		if (this.HasMultipleCompanys > 1) {
 			await new Promise<void>(resolve => {
 				this._ss.GetCompaniesWithoutAgent().subscribe({
-					next: res => {
+					next: async res => {
 						if (typeof res !== 'string' && res.recordset && res.recordset.length) {
 							this.ShowCompanys = res.recordset;
-							localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+							await this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 						} else {
 							this.ShowCompanys = [{ Company: 1, CompanyName: this._ss.CustomerInformation.CustName }];
 						}
@@ -118,16 +114,14 @@ export class AdminbizoahevraComponent extends BaseComponent implements OnInit, O
 			});
 
 			if (!this.ShowCompanys) {
-				if (localStorage.getItem('ShowCompanys') !== null) {
-					this.ShowCompanys = localStorage.getItem('ShowCompanys');
-					this.ShowCompanys = JSON.parse(this.ShowCompanys);
-					this.ShowCompanys.sort((a, b) => a.Company - b.Company);
+				if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
+					this.ShowCompanys = this._storage.getAndParseFromLocalstorage('ShowCompanys').sort((a, b) => a.Company - b.Company);
 				} else {
 					this._ss.GetComppanys().subscribe(res => {
 						this.ShowCompanys = res;
 						this.ShowCompanys = this.ShowCompanys.recordset;
 						this.ShowCompanys.sort((a, b) => a.Company - b.Company);
-						localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+						this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 					});
 				}
 			}

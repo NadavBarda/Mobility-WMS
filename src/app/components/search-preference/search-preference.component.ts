@@ -2,6 +2,7 @@ import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit, Output } fro
 import { FormControl } from '@angular/forms';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { combineLatest, delay, map, merge, Observable, of, startWith, Subject, switchMap, takeUntil } from 'rxjs';
+import { StorageService, TLS_KEYS } from 'src/app/services/storage.service';
 import { StoreService } from 'src/app/services/store.service';
 
 export type SearchPreferenceChoice = 'default' | 'rememberLast' | 'startFrom';
@@ -39,7 +40,7 @@ export class SearchPreferenceComponent implements OnInit, OnDestroy {
 
 	destory$ = new Subject<void>();
 
-	constructor(private _ss: StoreService, private _snackbar: MatSnackBar) {}
+	constructor(private _storage: StorageService, private _ss: StoreService, private _snackbar: MatSnackBar) {}
 
 	ngOnInit(): void {
 		this.handleExtraInitialSearchOptions();
@@ -95,11 +96,11 @@ export class SearchPreferenceComponent implements OnInit, OnDestroy {
 
 	saveLocally(newValue: string, key: 'searchPreference' | 'searchOption') {
 		if (key === 'searchPreference') {
-			localStorage.setItem(key, newValue);
+			this._storage.storeLocalDBUpdate(key, newValue);
 		}
 
 		if (key === 'searchOption') {
-			localStorage.setItem('searchPreference', `startFrom-${newValue}`);
+			this._storage.storeLocalDBUpdate('searchPreference', `startFrom-${newValue}`);
 		}
 		this._snackbar.open('הגדרת חיפוש עודכנה בהצלחה', 'אוקי', { direction: 'rtl' });
 		return of(newValue).pipe(delay(200));

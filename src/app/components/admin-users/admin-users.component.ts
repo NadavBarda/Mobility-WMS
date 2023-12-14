@@ -5,6 +5,7 @@ import { BehaviorSubject, fromEvent, Observable, Subscription } from 'rxjs';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 type AgentParams = { AgentID: string; UserName: string; Password: string };
 
@@ -14,7 +15,7 @@ type AgentParams = { AgentID: string; UserName: string; Password: string };
 	styleUrls: ['./admin-users.component.scss'],
 })
 export class AdminUsersComponent implements OnInit, OnDestroy {
-	constructor(private _storage: StorageService, public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _util: UtilService) {}
+	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _util: UtilService) {}
 
 	agents = [];
 	agents$ = new BehaviorSubject([]);
@@ -60,7 +61,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 	@ViewChild('header') header: ElementRef<HTMLHeadElement>;
 	@ViewChild('thead') thead: ElementRef<HTMLTableRowElement>;
 
-	 ngOnInit() {
+	ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
@@ -68,17 +69,16 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
+		if (!this._user.isLoggedIn()) {
 			this.router.navigate(['login']);
+			return;
 		}
+
+		this._user.updateUserNameAndAgentId();
+
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		if (localStorage.getItem('Admin') !== null) {
-			this.Admin = localStorage.getItem('Admin');
-		}
+		this.Admin = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) ?? this.Admin;
 
 		if (this.Admin !== 'true') {
 			this.router.navigate(['clients']);
@@ -87,11 +87,9 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 
 		this.canChangePassword();
 
-		if (localStorage.getItem('CustNum') !== null) {
-			this._ss.CustNum = localStorage.getItem('CustNum');
-		}
+		this._ss.CustNum = this._storage.getAndParseFromLocalstorage('CustNum', { parseJSON: false }) ?? this._ss.CustNum;
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		this.windowWidth = window.innerWidth;
 		this.resizeObservable$ = fromEvent(window, 'resize');

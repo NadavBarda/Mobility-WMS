@@ -6,13 +6,14 @@ import { DOCUMENT } from '@angular/common';
 import { BehaviorSubject, Subject } from 'rxjs';
 
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 @Component({
 	selector: 'app-dohotbizoimlekohot.component',
 	templateUrl: './dohotbizoimlekohot.component.html',
 	styleUrls: ['./dohotbizoimlekohot.component.scss'],
 })
 export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
+	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -73,18 +74,19 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this.HasMultipleCompanys === '2') {
-			if (localStorage.getItem('ShowCompanys') !== null) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
+				this.ShowCompanys = this._storage.getAndParseFromLocalstorage('ShowCompanys');
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
-					this.ShowCompanys = res;
-					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					if (res === 'RequestError' || res === 'ConnectionError') {
+						this.ShowCompanys = undefined;
+						return;
+					}
+					this.ShowCompanys = res.recordset;
+					this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 				});
 			}
 		}
@@ -101,57 +103,54 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
 			this.hasYaad = true;
 		}
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this.Loading = true;
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
-			this._ss.GetBizoimLekohot().subscribe(res => {
-				this.AllClientsSearch = res;
-				this.AllClientsSearch = this.AllClientsSearch.recordset;
-				this.BizoimSwitch = this.AllClientsSearch;
+		this.Loading = true;
 
-				this.test = this.DateToday.toISOString().toString().slice(5, 7);
-				this.test2 = this.DateToday.toISOString().toString().slice(0, 4);
+		this._ss.GetBizoimLekohot().subscribe(res => {
+			this.AllClientsSearch = res;
+			this.AllClientsSearch = this.AllClientsSearch.recordset;
+			this.BizoimSwitch = this.AllClientsSearch;
 
-				for (let x = 0; x < this.AllClientsSearch.length; x++) {
-					const client = this.AllClientsSearch[x];
+			this.test = this.DateToday.toISOString().toString().slice(5, 7);
+			this.test2 = this.DateToday.toISOString().toString().slice(0, 4);
 
-					if (!client.Tot && !client.tot && !client.Ltot && !client.ltot) {
-						delete this.AllClientsSearch[x];
-						continue;
-					}
+			for (let x = 0; x < this.AllClientsSearch.length; x++) {
+				const client = this.AllClientsSearch[x];
 
-					client.Yy1 = JSON.stringify(client.Yy1);
-					client.Client_Name = client.Cn;
-					client.ClientId = client.Cl;
-
-					if (client.Mm1 === this.test && client.Yy1 === this.test2 && client.cm === 1) {
-						this.Bizoim.push(client);
-					}
-
-					if (this.hasYaad) {
-						if (client.Tot && (client.Yaad1 || client.Yaad2)) {
-							client.advancementPercentage = ((client.total ?? client.Tot) / (client.currentYearGoal ?? (client.Yaad2 || client.Yaad1))) * 100;
-						}
-					}
+				if (!client.Tot && !client.tot && !client.Ltot && !client.ltot) {
+					delete this.AllClientsSearch[x];
+					continue;
 				}
 
-				this.BizoimSwitch = this.AllClientsSearch;
+				client.Yy1 = JSON.stringify(client.Yy1);
+				client.Client_Name = client.Cn;
+				client.ClientId = client.Cl;
 
-				this.AllClientsSearch = this.Bizoim;
+				if (client.Mm1 === this.test && client.Yy1 === this.test2 && client.cm === 1) {
+					this.Bizoim.push(client);
+				}
 
-				this.Bizoim.sort(function (a, b) {
-					return b.Ahuz - a.Ahuz;
-				});
+				if (this.hasYaad) {
+					if (client.Tot && (client.Yaad1 || client.Yaad2)) {
+						client.advancementPercentage = ((client.total ?? client.Tot) / (client.currentYearGoal ?? (client.Yaad2 || client.Yaad1))) * 100;
+					}
+				}
+			}
 
-				this.refreshBizoimSubjects();
+			this.BizoimSwitch = this.AllClientsSearch;
 
-				this.Loading = false;
+			this.AllClientsSearch = this.Bizoim;
+
+			this.Bizoim.sort(function (a, b) {
+				return b.Ahuz - a.Ahuz;
 			});
-		} else {
-			this.router.navigate(['login']);
-		}
+
+			this.refreshBizoimSubjects();
+
+			this.Loading = false;
+		});
 
 		const products = await this._storage.getAndParseFromStorage('AllProducts');
 

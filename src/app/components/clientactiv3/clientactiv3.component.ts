@@ -7,6 +7,7 @@ import { catchError, from, map, Observable, switchMap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { AlertService } from 'src/app/services/alert.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
+import { StorageService, TLS_KEYS } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-clientactiv3',
@@ -15,6 +16,7 @@ import { MsgType } from 'src/app/Interfaces/alerts';
 })
 export class Clientactiv3Component implements OnInit, OnDestroy {
 	constructor(
+		private _storage: StorageService,
 		public _ss: StoreService,
 		public router: Router,
 		public _fb: FormBuilder,
@@ -22,7 +24,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 		private device: DeviceInfoService,
 		private http: HttpClient,
 		public _alert: AlertService,
-	) { }
+	) {}
 
 	form = this._fb.group({
 		Report: ['', Validators.required],
@@ -81,29 +83,17 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 			this.showActivityProducts = false;
 		}
 
-		if (localStorage.getItem('knisa' + this._ss.OneClientInfo.ClientId) !== null) {
+		if (this._storage.doesKeyExistInStorage(('knisa' + this._ss.OneClientInfo.ClientId) as TLS_KEYS)) {
 			this.ShowExit = true;
-
-			this.KnisaTime = localStorage.getItem('knisa' + this._ss.OneClientInfo.ClientId);
-
-			this.KnisaTime = JSON.parse(this.KnisaTime);
+			this.KnisaTime = this._storage.getAndParseFromLocalstorage(('knisa' + this._ss.OneClientInfo.ClientId) as TLS_KEYS);
 			this.knisaTimeParsed = new Date(this.KnisaTime);
 		}
 
-		this.PendingBikor = [];
-		if (localStorage.getItem('PendingBikor') !== null) {
-			this.PendingBikor = localStorage.getItem('PendingBikor');
-			this.PendingBikor = JSON.parse(this.PendingBikor);
-		}
+		this.PendingBikor = this._storage.getAndParseFromLocalstorage('PendingBikor') ?? [];
+		this.FinishBikor = this._storage.getAndParseFromLocalstorage('FinishBikor') ?? [];
 
-		this.FinishBikor = [];
-		if (localStorage.getItem('FinishBikor') !== null) {
-			this.FinishBikor = localStorage.getItem('FinishBikor');
-			this.FinishBikor = JSON.parse(this.FinishBikor);
-		}
-
-		if (localStorage.getItem('SavedExit' + this._ss.OneClientInfo.ClientId) !== null) {
-			var save = localStorage.getItem('SavedExit' + this._ss.OneClientInfo.ClientId);
+		if (this._storage.doesKeyExistInStorage(('SavedExit' + this._ss.OneClientInfo.ClientId) as TLS_KEYS)) {
+			var save = this._storage.getAndParseFromLocalstorage(('SavedExit' + this._ss.OneClientInfo.ClientId) as TLS_KEYS, { parseJSON: false });
 
 			const parsed = JSON.parse(save);
 
@@ -114,14 +104,14 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 						if (res !== 'RequestError') {
 							this.Loading = false;
 							this.ConfirmSentReport = true;
-							localStorage.removeItem('knisa' + this._ss.OneClientInfo.ClientId);
-							localStorage.removeItem('SavedExit' + this._ss.OneClientInfo.ClientId);
+							this._storage.removeLocalDBUpdate(('knisa' + this._ss.OneClientInfo.ClientId) as TLS_KEYS);
+							this._storage.removeLocalDBUpdate(('SavedExit' + this._ss.OneClientInfo.ClientId) as TLS_KEYS);
 
 							this.FinishBikor.push({ Exit: this._ss.OneClientInfo.ClientId });
-							localStorage.setItem('FinishBikor', JSON.stringify(this.FinishBikor));
+							this._storage.handleStoreLocalStorageByKey({ key: 'FinishBikor', data: this.FinishBikor, stringify: true });
 
 							this.PendingBikor.splice(this.PendingBikor.indexOf(this.PendingBikor.find(ob => ob.Knisa === this._ss.OneClientInfo.ClientId)), 1);
-							localStorage.setItem('PendingBikor', JSON.stringify(this.PendingBikor));
+							this._storage.storeLocalDBUpdate('PendingBikor', this.PendingBikor);
 						} else {
 							alert('ישנה תקלה,אנא נסה שנית מאוחר יותר - ביקור נשמר');
 							this.Loading = false;
@@ -141,7 +131,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 								DATAString: JSON.stringify(this.BikorString),
 							};
 
-							localStorage.setItem('SavedExit' + this._ss.OneClientInfo.ClientId, JSON.stringify(newSave));
+							this._storage.handleStoreLocalStorageByKey({ key: ('SavedExit' + this._ss.OneClientInfo.ClientId) as TLS_KEYS, data: newSave, stringify: true });
 						}
 					},
 					err => {
@@ -163,14 +153,13 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 							DATAString: JSON.stringify(this.BikorString),
 						};
 
-						localStorage.setItem('SavedExit' + this._ss.OneClientInfo.ClientId, JSON.stringify(newSave));
+						this._storage.storeLocalDBUpdate(('SavedExit' + this._ss.OneClientInfo.ClientId) as TLS_KEYS, newSave);
 					},
 				);
 			}, 200);
 		} else {
-			if (localStorage.getItem('reasonsbikor') !== null) {
-				this.Reasons = localStorage.getItem('reasonsbikor');
-				this.Reasons = JSON.parse(this.Reasons);
+			if (this._storage.doesKeyExistInStorage('reasonsbikor')) {
+				this.Reasons = this._storage.getAndParseFromLocalstorage('reasonsbikor');
 				console.log(this.Reasons);
 			}
 			this._ss.GetAllReportsAgentnew().subscribe(res => {
@@ -179,7 +168,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 				this._ss.GetAllReportsAgentReasons().subscribe(res => {
 					if (typeof res === 'string') {
-						return
+						return;
 					}
 					this.Reasons = res;
 					this.Reasons = this.Reasons.recordset;
@@ -198,7 +187,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 							}
 						}
 					}
-					localStorage.setItem('reasonsbikor', JSON.stringify(this.Reasons));
+					this._storage.storeLocalDBUpdate('reasonsbikor', this.Reasons);
 				});
 			});
 		}
@@ -207,22 +196,20 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 	ngOnDestroy(): void {
 		if (this._acr.snapshot.queryParams['exit']) {
 			const clientid = this._ss.OneClientInfo.ClientId;
-			localStorage.removeItem('knisa' + clientid);
-			localStorage.removeItem('PendingBikor');
+			this._storage.removeLocalDBUpdate(('knisa' + clientid) as TLS_KEYS);
+			this._storage.removeLocalDBUpdate('PendingBikor');
 		}
 	}
 
 	public Knisa() {
 		this.TodayDate = new Date();
-		localStorage.setItem('knisa' + this._ss.OneClientInfo.ClientId, JSON.stringify(this.TodayDate));
+		this._storage.handleStoreLocalStorageByKey({ key: ('knisa' + this._ss.OneClientInfo.ClientId) as TLS_KEYS, data: this.TodayDate, stringify: true });
 
 		alert(' כניסה ללקוח ' + this._ss.OneClientInfo.Client_Name + ' בשעה ' + this.TodayDate.toString().slice(15, 24));
 
 		this.PendingBikor.push({ Knisa: this._ss.OneClientInfo.ClientId });
+		this._storage.handleStoreLocalStorageByKey({ key: 'PendingBikor', data: this.PendingBikor, stringify: true });
 
-		localStorage.setItem('PendingBikor', JSON.stringify(this.PendingBikor));
-
-		// this.router.navigate(['client-card']);
 		history.back();
 	}
 
@@ -319,13 +306,13 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 						if (res !== 'RequestError') {
 							this.Loading = false;
 							this.ConfirmSentReport = true;
-							localStorage.removeItem('knisa' + this._ss.OneClientInfo.ClientId);
+							this._storage.removeLocalDBUpdate(('knisa' + this._ss.OneClientInfo.ClientId) as TLS_KEYS);
 
 							this.FinishBikor.push({ Exit: this._ss.OneClientInfo.ClientId });
-							localStorage.setItem('FinishBikor', JSON.stringify(this.FinishBikor));
+							this._storage.handleStoreLocalStorageByKey({ key: 'FinishBikor', data: this.FinishBikor, stringify: true });
 
 							this.PendingBikor.splice(this.PendingBikor.indexOf(this.PendingBikor.find(ob => ob.Knisa === this._ss.OneClientInfo.ClientId)), 1);
-							localStorage.setItem('PendingBikor', JSON.stringify(this.PendingBikor));
+							this._storage.handleStoreLocalStorageByKey({ key: 'PendingBikor', data: this.PendingBikor, stringify: true });
 						} else {
 							alert('ישנה תקלה,אנא נסה שנית');
 							this.Loading = false;
@@ -345,7 +332,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 								DATAString: JSON.stringify(this.BikorString),
 							};
 
-							localStorage.setItem('SavedExit' + this._ss.OneClientInfo.ClientId, JSON.stringify(save));
+							this._storage.storeLocalDBUpdate(('SavedExit' + this._ss.OneClientInfo.ClientId) as TLS_KEYS, save);
 						}
 					},
 					err => {
@@ -365,7 +352,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 							ClientName: this._ss.OneClientInfo.Client_Name,
 							DATAString: JSON.stringify(this.BikorString),
 						};
-						localStorage.setItem('SavedExit' + this._ss.OneClientInfo.ClientId, JSON.stringify(save));
+						this._storage.storeLocalDBUpdate(('SavedExit' + this._ss.OneClientInfo.ClientId) as TLS_KEYS, save);
 					},
 				);
 		}, 200);

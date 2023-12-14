@@ -5,6 +5,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
 // import { read, utils, writeFile } from 'xlsx';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-dohotlekohotbydate',
@@ -12,7 +13,7 @@ import { StorageService } from 'src/app/services/storage.service';
 	styleUrls: ['./dohotlekohotbydate.component.scss'],
 })
 export class DohotlekohotbydateComponent implements OnInit {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
 	toogleInput = false;
 	searchActive = false;
@@ -56,17 +57,19 @@ export class DohotlekohotbydateComponent implements OnInit {
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this.HasMultipleCompanys === '2') {
-			if (localStorage.getItem('ShowCompanys') !== null) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
+				this.ShowCompanys = this._storage.getAndParseFromLocalstorage('ShowCompanys');
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
-					this.ShowCompanys = res;
-					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					if (res === 'RequestError' || res === 'ConnectionError') {
+						this.ShowCompanys = undefined;
+						return;
+					}
+					this.ShowCompanys = res.recordset;
+					this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 				});
 			}
 		}
@@ -90,12 +93,8 @@ export class DohotlekohotbydateComponent implements OnInit {
 			Company: ['', Validators.required],
 		});
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
-		}
+		const isLogged = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!isLogged) return;
 
 		const allClients = await this._storage.getAndParseFromStorage('AllClients');
 		const allHovot = await this._storage.getAndParseFromStorage('AllHovotHeaders');

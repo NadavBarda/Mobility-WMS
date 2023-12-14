@@ -7,6 +7,7 @@ import { Invoices, InvoicesDisplay, InvoicesDisplay2 } from 'src/app/Interfaces/
 import { StoreService } from 'src/app/services/store.service';
 
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 @Component({
 	selector: 'app-daily-invoices',
 	templateUrl: './daily-invoices.component.html',
@@ -14,6 +15,7 @@ import { StorageService } from 'src/app/services/storage.service';
 })
 export class DailyInvoicesComponent implements OnInit, OnDestroy {
 	constructor(
+		private _user: UserService,
 		private _storage: StorageService,
 		public _ss: StoreService,
 		public router: Router,
@@ -103,46 +105,35 @@ export class DailyInvoicesComponent implements OnInit, OnDestroy {
 				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
-
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
-		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
-			if (this._ss.CustomerInformation.Submanagers == '1') {
-				if (!this._ss.agentsOfSubmanager.length) {
-					this._ss.getAdminAgents().subscribe({
-						next: res => {
-							if (typeof res == 'string') {
-								alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
-								return;
-							}
+		if (this._ss.CustomerInformation.Submanagers == '1') {
+			if (!this._ss.agentsOfSubmanager.length) {
+				this._ss.getAdminAgents().subscribe({
+					next: res => {
+						if (typeof res == 'string') {
+							alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+							return;
+						}
 
-							this.agentsToGet = res.recordset.map(obj => obj.Agent);
-							this.agentsToGet.push(this._ss.AgentIdConnected);
+						this.agentsToGet = res.recordset.map(obj => obj.Agent);
+						this.agentsToGet.push(this._ss.AgentIdConnected);
 
-							this.getInvoices();
-						},
-						error: err => {
-							alert('שגיאת שרת');
-						},
-					});
-				} else {
-					this.agentsToGet = this._ss.agentsOfSubmanager;
-					this.getInvoices();
-				}
+						this.getInvoices();
+					},
+					error: err => {
+						alert('שגיאת שרת');
+					},
+				});
 			} else {
+				this.agentsToGet = this._ss.agentsOfSubmanager;
 				this.getInvoices();
 			}
 		} else {
-			this.router.navigate(['login']);
+			this.getInvoices();
 		}
 	}
 

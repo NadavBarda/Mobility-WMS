@@ -1,18 +1,21 @@
-import { Component, OnInit, AfterViewChecked, OnDestroy } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
-import { Router } from '@angular/router';
-import { FormBuilder, Validators } from '@angular/forms';
 import { Location } from '@angular/common';
+import { AfterViewChecked, Component, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { BehaviorSubject, Subject } from 'rxjs';
+import { StoreService } from 'src/app/services/store.service';
 
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 @Component({
 	selector: 'app-dohotmotzarimreverse',
 	templateUrl: './dohotmotzarimreverse.component.html',
 	styleUrls: ['./dohotmotzarimreverse.component.scss'],
 })
 export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, OnDestroy {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, private location: Location) {}
+	constructor(
+		private _user: UserService,
+		private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, private location: Location) {}
 
 	public form = this._fb.group({
 		ClientSearch: ['', Validators.required],
@@ -63,10 +66,8 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		}
+		const isLogged = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!isLogged) return;
 
 		this._ss.getFirstPageOfDohotMotzarimReverse().subscribe({
 			next: (res: any) => {

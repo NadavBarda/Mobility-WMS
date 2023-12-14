@@ -17,7 +17,7 @@ import { B2bService } from 'src/app/services/b2b.service';
 import { normalizeNumber } from 'src/app/Utility/functions';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
-import { StorageService } from 'src/app/services/storage.service';
+import { StorageService, TLS_KEYS } from 'src/app/services/storage.service';
 import { AppStyleService } from 'src/app/services/app-style.service';
 import { Special, SpecialInCartObj } from 'src/app/Interfaces/special';
 import { OrderState, Product } from 'src/app/Interfaces/all-products';
@@ -236,12 +236,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.online = window.navigator.onLine;
 
-		if (localStorage.getItem('work') !== null) {
+		if (this._storage.getAndParseFromLocalstorage('work') !== null) {
 			this.WorkOnLineShow = false;
 			this.WorkOfflineShow = true;
 		}
 
-		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) {
+		if (!this._user.isLoggedIn()) {
 			this.router.navigate(['login']);
 			return;
 		}
@@ -312,9 +312,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		logger.endTimer();
 
-		if (localStorage.getItem('Admin') !== null) {
-			this.Admin = localStorage.getItem('Admin');
-		}
+		this.Admin = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) ?? this.Admin;
 
 		if (this.Admin && (this.Admin as string).toLowerCase().includes('catalog')) {
 			this.isCatalogAgent = true;
@@ -328,41 +326,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (localStorage.getItem('ManualUpdate') !== null) {
-			this.ManualUpdate = localStorage.getItem('ManualUpdate');
-		}
+		this.ManualUpdate = this._storage.getAndParseFromLocalstorage('ManualUpdate', { parseJSON: false }) ?? this.ManualUpdate;
+		this.Updating = this._storage.getAndParseFromLocalstorage('Updating', { parseJSON: false }) ?? this.Updating;
+		this._ss.CustNum = this._storage.getAndParseFromLocalstorage('CustNum', { parseJSON: false }) ?? this._ss.CustNum;
 
-		if (localStorage.getItem('Updating') !== null) {
-			this.Updating = localStorage.getItem('Updating');
-		}
+		this.PendingBikor = this._storage.getAndParseFromLocalstorage('PendingBikor') ?? [];
+		this.ShowKnisa = !!this.PendingBikor.length;
 
-		if (localStorage.getItem('CustNum') !== null) {
-			this._ss.CustNum = localStorage.getItem('CustNum');
-		}
+		this.FinishBikor = this._storage.getAndParseFromLocalstorage('FinishBikor') ?? [];
+		this.ShowExit = !!this.FinishBikor.length;
 
-		this.PendingBikor = [];
-		if (localStorage.getItem('PendingBikor') !== null) {
-			this.PendingBikor = localStorage.getItem('PendingBikor');
-			this.PendingBikor = JSON.parse(this.PendingBikor);
-
-			if (this.PendingBikor.length > 0) {
-				this.ShowKnisa = true;
-			}
-		}
-
-		this.FinishBikor = [];
-		if (localStorage.getItem('FinishBikor') !== null) {
-			this.FinishBikor = localStorage.getItem('FinishBikor');
-			this.FinishBikor = JSON.parse(this.FinishBikor);
-
-			if (this.FinishBikor.length > 0) {
-				this.ShowExit = true;
-			}
-		}
-
-		if (this._ss.CustNum === '11111') {
-			this.ShowSapakim = true;
-		}
+		this.ShowSapakim = this._ss.CustNum === '11111';
 
 		this.online = window.navigator.onLine;
 
@@ -386,7 +360,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		// console.log('after ls check', performance.now());
 
-		this.Datetwo = JSON.parse(localStorage.getItem('lastupdate'));
+		this.Datetwo = this._storage.getAndParseFromLocalstorage('lastupdate');
 		this.datedate = this.Date.toString().slice(0, 10);
 		this.datetime = this.Date.toString().slice(11, 20);
 
@@ -395,36 +369,22 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		if (localStorage.getItem('Updating') === null && this.online && localStorage.getItem('refresh') !== null) {
-			this.Datee = localStorage.getItem('refresh');
-			this.Datee = JSON.parse(this.Datee);
+		if (!this._storage.doesKeyExistInStorage('Updating') && this.online && this._storage.doesKeyExistInStorage('refresh')) {
+			this.Datee = this._storage.getAndParseFromLocalstorage('refresh');
 
 			if (this.Datee.toString().slice(0, 13) !== this.DateUpdate.toISOString().toString().slice(0, 13)) {
-				localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
-
-				// if (this._ss.CustomerInformation.CustChangeCss6 === '1') {
-				// 	localStorage.setItem('lastupdate', '0');
-				// 	localStorage.setItem('ManualUpdate', 'true');
-				// }
+				this._storage.handleStoreLocalStorageByKey({ key: 'refresh', data: this.Date.toISOString(), stringify: true });
 
 				// window.location.reload()
 			}
 		}
 
-		// if(this._ss.OneClientInfo !== null){
-		//   this._ss.ClientForRETURN = this._ss.OneClientInfo.ClientId
-
-		// }else{
-		//   localStorage.removeItem('NavigateToClientSection')
-		// }
-
 		// Cleanup from products, teuda, clientcard,client-hovot components
 		this._ss.cleanupForProductsPage();
 
-		this._ss.UserNameConnected = localStorage.getItem('UserName');
-		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		this._user.updateUserNameAndAgentId();
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		this.AllClientsSearch = await this._storage.getAndParseFromStorage('AllClients');
 
@@ -468,14 +428,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					}
 				}
 			}
-
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				this.AllClientsSearch[x].Azmana = false;
-				this.AllClientsSearch[x].Ahzara = false;
-				this.AllClientsSearch[x].Azaha = false;
-				this.AllClientsSearch[x].Knisa = 'false';
-				this.AllClientsSearch[x].Exit = 'false';
-			}
 		}
 
 		if (this.AllClientsSearch === undefined || this.AllClientsSearch === 'undefined' || this.AllClientsSearch === null) {
@@ -485,47 +437,32 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		const clientsArray = [];
 
+		const knisaSet = new Set(this.PendingBikor.map(b => b.Knisa));
+		const exitSet = new Set(this.FinishBikor.map(b => b.Exit));
 		if (this._ss.AllClientsHold !== null && !this.isSuppliersPage$.value) {
 			for (let x = 0; x < this._ss.AllClientsHold.length; x++) {
 				this._ss.AllClientsHold[x].Azmana = false;
 				this._ss.AllClientsHold[x].Ahzara = false;
 				this._ss.AllClientsHold[x].Azaha = false;
-				this._ss.AllClientsHold[x].Knisa = 'false';
-				this._ss.AllClientsHold[x].Exit = 'false';
-			}
-
-			for (let x = 0; x < this._ss.AllClientsHold.length; x++) {
-				for (let y = 0; y < this.PendingBikor.length; y++) {
-					if (this.PendingBikor[y].Knisa === this._ss.AllClientsHold[x].ClientId) {
-						this._ss.AllClientsHold[x].Knisa = 'true';
-						this.ShowKnisa = true;
-					}
+				if (knisaSet.has(this._ss.AllClientsHold[x].ClientId)) {
+					this._ss.AllClientsHold[x].Knisa = 'true';
+					this.ShowKnisa = true;
 				}
-				for (let y = 0; y < this.FinishBikor.length; y++) {
-					if (this.FinishBikor[y].Exit === this._ss.AllClientsHold[x].ClientId) {
-						this._ss.AllClientsHold[x].Exit = 'true';
-					}
-				}
-
+				this._ss.AllClientsHold[x].Exit = String(exitSet.has(this._ss.AllClientsHold[x].ClientId));
 				clientsArray.push(this._ss.AllClientsHold[x]);
 			}
 
 			// this.showingOnlyMaslul = true;
 		} else {
-			// console.log(this.AllClientsSearch);
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				for (let y = 0; y < this.PendingBikor.length; y++) {
-					if (this.PendingBikor[y].Knisa === this.AllClientsSearch[x].ClientId) {
-						this.AllClientsSearch[x].Knisa = 'true';
-						this.ShowKnisa = true;
-					}
+				this.AllClientsSearch[x].Azmana = false;
+				this.AllClientsSearch[x].Ahzara = false;
+				this.AllClientsSearch[x].Azaha = false;
+				if (knisaSet.has(this.AllClientsSearch[x].ClientId)) {
+					this.AllClientsSearch[x].Knisa = 'true';
+					this.ShowKnisa = true;
 				}
-				for (let y = 0; y < this.FinishBikor.length; y++) {
-					if (this.FinishBikor[y].Exit === this.AllClientsSearch[x].ClientId) {
-						this.AllClientsSearch[x].Exit = 'true';
-					}
-				}
-
+				this.AllClientsSearch[x].Exit = String(exitSet.has(this.AllClientsSearch[x].ClientId));
 				clientsArray.push(this.AllClientsSearch[x]);
 			}
 		}
@@ -600,13 +537,22 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		const openOrders = Object.values(this._ss.allOpenOrders);
 
 		if (openOrders.length) {
-			this.allClientsRecordById = clientsArray.reduce((acc, curr) => {
+			this.allClientsRecordById = this.AllClientsSearch.reduce((acc, curr) => {
 				acc[curr.ClientId] = curr;
 				return acc;
 			}, {});
 
+			let clientsHold = {};
+
+			if (this._ss.AllClientsHold !== null) {
+				clientsHold = this._ss.AllClientsHold.reduce((acc, curr) => {
+					acc[curr.ClientId] = curr;
+					return acc;
+				}, {});
+			}
+
 			for (const order of openOrders) {
-				if (['number', 'string'].includes(typeof order) || !order[0].ClientId || !order[0].DocType) {
+				if (['number', 'string'].includes(typeof order) || !order[0]?.ClientId || !order[0]?.DocType) {
 					// await this._storage.clea
 					continue;
 				}
@@ -650,6 +596,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					Type = 'הזמנה משריון';
 				}
 
+				if (clientsHold[ClientId]) {
+					clientsHold[ClientId].Azmana = client.Azmana;
+					clientsHold[ClientId].Ahzara = client.Ahzara;
+					clientsHold[ClientId].Azaha = client.Azaha;
+				}
+
 				this.AllOpenTeudaArray.push({
 					Client_Name: client.Client_Name,
 					Type,
@@ -665,6 +617,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.AllClients = clientsArray;
 
+		console.log({ clientsArray });
+
 		this._loading.changeLoadingStatuses({ isLoading: false });
 		if ((this._b2b.isB2BAgent$.value || this.isCatalogAgent) && this.AllClients.length === 1) {
 			this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
@@ -679,7 +633,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	ngOnDestroy(): void {
 		if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1' && this._ss.DocType === 88) {
 			// changes for specificcompany aren't ready for other views
-			localStorage.setItem('view', 'inline');
+			this._storage.handleStoreLocalStorageByKey({ key: 'view', data: 'inline', stringify: false });
 		}
 
 		this._loading.changeLoadingStatuses({ isLoading: false });
@@ -745,9 +699,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	SentToday() {
 		this.SentTodayPop = true;
 
-		if (localStorage.getItem('DailyOrder') !== null) {
-			this.SentTodayVar = localStorage.getItem('DailyOrder');
-			this.SentTodayVar = JSON.parse(this.SentTodayVar);
+		if (this._storage.doesKeyExistInStorage('DailyOrder')) {
+			this.SentTodayVar = this._storage.getAndParseFromLocalstorage('DailyOrder');
 		}
 	}
 
@@ -1030,14 +983,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.WorkOfflineShow = true;
 		this.ConfirmOffline = false;
 		this.showHideMenu(false);
-		localStorage.setItem('work', '1');
+		this._storage.handleStoreLocalStorageByKey({ key: 'work', data: '1', stringify: false });
 	}
 
 	WorkOnLine() {
 		this.WorkOnLineShow = true;
 		this.WorkOfflineShow = false;
 		this.showHideMenu(false);
-		localStorage.removeItem('work');
+		this._storage.removeLocalDBUpdate('work');
 	}
 
 	CustCityClicked(CustCity) {
@@ -1065,8 +1018,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._ss.AllClientsHoldSearch = 'חיפוש';
 
 		window.scrollTo(0, 0);
-
-		// localStorage.setItem('NavigateToClientSection',JSON.stringify(1))
 
 		this.AllClients = [];
 		this.AllClientsHelpSort = [];
@@ -1214,7 +1165,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		setTimeout(() => {
 			const identifier = 'AllOrder' + this._ss.OneClientInfo.ClientId + DocType + this._ss.OneClientInfo.company;
 			if (this._ss.allOpenOrders[identifier]?.length) {
-				localStorage.setItem(identifier, JSON.stringify(this._ss.allOpenOrders[identifier]));
+				this._storage.handleStoreAllOrderLocalStorageByKey({ key: identifier, data: this._ss.allOpenOrders[identifier] });
 			}
 			this.handleNavigateToProductsPage();
 		}, 100);
@@ -1351,26 +1302,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 									err => {
 										this.DocTypePerClient = [];
 
-										if (localStorage.getItem('hazaon') !== null) {
-											this.Hazaonvar = localStorage.getItem('hazaon');
-											this.Hazaonvar = JSON.parse(this.Hazaonvar);
-										} else {
-											this.Hazaonvar = 1;
-										}
-
-										if (localStorage.getItem('ordon') !== null) {
-											this.Ordonvar = localStorage.getItem('ordon');
-											this.Ordonvar = JSON.parse(this.Ordonvar);
-										} else {
-											this.Ordonvar = 1;
-										}
-
-										if (localStorage.getItem('reton') !== null) {
-											this.Retonvar = localStorage.getItem('reton');
-											this.Retonvar = JSON.parse(this.Retonvar);
-										} else {
-											this.Retonvar = 1;
-										}
+										this.Hazaonvar = this._storage.getAndParseFromLocalstorage('hazaon') ?? 1;
+										this.Ordonvar = this._storage.getAndParseFromLocalstorage('ordon') ?? 1;
+										this.Retonvar = this._storage.getAndParseFromLocalstorage('reton') ?? 1;
 
 										if (this.Ordonvar === 1) {
 											this.DocTypePerClient.push({
@@ -1415,26 +1349,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					if (DocType === 0) {
 						this.DocTypePerClient = [];
 
-						if (localStorage.getItem('hazaon') !== null) {
-							this.Hazaonvar = localStorage.getItem('hazaon');
-							this.Hazaonvar = JSON.parse(this.Hazaonvar);
-						} else {
-							this.Hazaonvar = 1;
-						}
-
-						if (localStorage.getItem('ordon') !== null) {
-							this.Ordonvar = localStorage.getItem('ordon');
-							this.Ordonvar = JSON.parse(this.Ordonvar);
-						} else {
-							this.Ordonvar = 1;
-						}
-
-						if (localStorage.getItem('reton') !== null) {
-							this.Retonvar = localStorage.getItem('reton');
-							this.Retonvar = JSON.parse(this.Retonvar);
-						} else {
-							this.Retonvar = 1;
-						}
+						this.Hazaonvar = this._storage.getAndParseFromLocalstorage('hazaon') ?? 1;
+						this.Ordonvar = this._storage.getAndParseFromLocalstorage('ordon') ?? 1;
+						this.Retonvar = this._storage.getAndParseFromLocalstorage('reton') ?? 1;
 
 						if (this.Ordonvar === 1) {
 							this.DocTypePerClient.push({
@@ -1577,10 +1494,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	ClearClientSearch() {
-		// this.resetOtherFilters();
 		this._ss.AllClientsHoldSearch = 'חיפוש';
 
-		localStorage.removeItem('NavigateToClientSection');
+		this._storage.removeLocalDBUpdate(`NavigateToClientSection`);
 
 		this.showSortPopupSanen &&
 			this.CityCheckedArray.forEach(ct => {
@@ -2268,7 +2184,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		this.HearaNewOrder = localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
+		this.HearaNewOrder = this._storage.getAndParseFromLocalstorage(('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) as TLS_KEYS) || '';
 	}
 
 	Teuda() {
@@ -2311,16 +2227,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				}
 			}, 1000 * 60 * 3);
 
-			this.HearaNewOrder = localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
-			this._ss.HearaNewOrder1 = localStorage.getItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
-			this._ss.HearaNewOrder2 = localStorage.getItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
-			this._ss.HearaNewOrder3 = localStorage.getItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
-			this._ss.HearaNewOrder4 = localStorage.getItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
+			const storageIdentifier = `${this._ss.OneClientInfo.ClientId}${this._ss.DocType}${this._ss.OneClientInfo.company}` as TLS_KEYS;
+			const getFromLocalStorage = (key: string) => this._storage.getAndParseFromLocalstorage(`${key}${storageIdentifier}` as TLS_KEYS, { parseJSON: false });
+
+			this.HearaNewOrder = getFromLocalStorage('HearaNewOrder') || '';
+			this._ss.HearaNewOrder1 = getFromLocalStorage('HearaNewOrder1') || '';
+			this._ss.HearaNewOrder2 = getFromLocalStorage('HearaNewOrder2') || '';
+			this._ss.HearaNewOrder3 = getFromLocalStorage('HearaNewOrder3') || '';
+			this._ss.HearaNewOrder4 = getFromLocalStorage('HearaNewOrder4') || '';
 
 			this.TODOS();
 			// todo1
-			if (localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-				this.SupplyDateTeuda = localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+			if (this._storage.doesKeyExistInStorage(('SupplyDateTeuda' + storageIdentifier) as TLS_KEYS)) {
+				this.SupplyDateTeuda = getFromLocalStorage('SupplyDateTeuda');
 			}
 
 			// handle specials
@@ -2639,10 +2558,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 											document.getElementById('id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company).style.color = 'green';
 										}, 200);
 
-										if (localStorage.getItem('DailyOrder') !== null) {
-											this.DailyOrderAllorder = localStorage.getItem('DailyOrder');
-											this.DailyOrderAllorder = JSON.parse(this.DailyOrderAllorder);
-											this.DailyOrder = this.DailyOrderAllorder;
+										if (this._storage.doesKeyExistInStorage('DailyOrder')) {
+											this.DailyOrder = this.DailyOrderAllorder = this._storage.getAndParseFromLocalstorage('DailyOrder');
 											this.AAABBB = [];
 											for (let x = 0; x < this.AllOrder.length; x++) {
 												this.AAABBB.push({
@@ -2658,7 +2575,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 												});
 											}
 											this.DailyOrder.push({ Order: this.AAABBB });
-											localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+											this._storage.handleStoreLocalStorageByKey({ key: 'DailyOrder', data: this.DailyOrder, stringify: true });
 										} else {
 											this.AAABBB = [];
 											for (let x = 0; x < this.AllOrder.length; x++) {
@@ -2675,16 +2592,21 @@ export class ClientsComponent implements OnInit, OnDestroy {
 												});
 											}
 											this.DailyOrder.push({ Order: this.AAABBB });
-											localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+
+											this._storage.handleStoreLocalStorageByKey({ key: 'DailyOrder', data: this.DailyOrder, stringify: true });
 										}
 
+										const storageIdentifier = this._ss.getAllOrderStorageKeyIdentifier();
+										const removeLocalStorage = (key: string) => this._storage.removeLocalDBUpdate(`${key}${storageIdentifier}` as TLS_KEYS);
+
 										localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-										localStorage.removeItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-										localStorage.removeItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-										localStorage.removeItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-										localStorage.removeItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-										localStorage.removeItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-										localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+
+										removeLocalStorage('HearaNewOrder');
+										removeLocalStorage('HearaNewOrder1');
+										removeLocalStorage('HearaNewOrder2');
+										removeLocalStorage('HearaNewOrder3');
+										removeLocalStorage('HearaNewOrder4');
+										removeLocalStorage('SupplyDateTeuda');
 
 										this._ss.HearaNewOrder1 = this._ss.HearaNewOrder2 = this._ss.HearaNewOrder3 = this._ss.HearaNewOrder4 = '';
 
@@ -2904,16 +2826,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				}
 			}, 1000 * 60 * 3);
 
-			this.HearaNewOrder = localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
-			this._ss.HearaNewOrder1 = localStorage.getItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
-			this._ss.HearaNewOrder2 = localStorage.getItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
-			this._ss.HearaNewOrder3 = localStorage.getItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
-			this._ss.HearaNewOrder4 = localStorage.getItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
+			const storageIdentifier = `${this._ss.OneClientInfo.ClientId}${this._ss.DocType}${this._ss.OneClientInfo.company}` as TLS_KEYS;
+			const getFromLocalStorage = (key: string) => this._storage.getAndParseFromLocalstorage(`${key}${storageIdentifier}` as TLS_KEYS, { parseJSON: false });
+
+			this.HearaNewOrder = getFromLocalStorage('HearaNewOrder') || '';
+			this._ss.HearaNewOrder1 = getFromLocalStorage('HearaNewOrder1') || '';
+			this._ss.HearaNewOrder2 = getFromLocalStorage('HearaNewOrder2') || '';
+			this._ss.HearaNewOrder3 = getFromLocalStorage('HearaNewOrder3') || '';
+			this._ss.HearaNewOrder4 = getFromLocalStorage('HearaNewOrder4') || '';
 
 			this.TODOS();
 			// todo1
-			if (localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) !== null) {
-				this.SupplyDateTeuda = localStorage.getItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+			if (this._storage.doesKeyExistInStorage(('SupplyDateTeuda' + storageIdentifier) as TLS_KEYS)) {
+				this.SupplyDateTeuda = getFromLocalStorage('SupplyDateTeuda');
 			}
 
 			if (this.hasSpecials) {
@@ -3191,10 +3116,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 											alert('ישנה תקלה אנא נסה שנית');
 										}, 2000);
 									} else {
-										if (localStorage.getItem('DailyOrder') !== null) {
-											this.DailyOrderAllorder = localStorage.getItem('DailyOrder');
-											this.DailyOrderAllorder = JSON.parse(this.DailyOrderAllorder);
-											this.DailyOrder = this.DailyOrderAllorder;
+										if (this._storage.doesKeyExistInStorage('DailyOrder')) {
+											this.DailyOrder = this.DailyOrderAllorder = this._storage.getAndParseFromLocalstorage('DailyOrder');
 											this.AAABBB = [];
 											for (let x = 0; x < this.AllOrder.length; x++) {
 												this.AAABBB.push({
@@ -3210,7 +3133,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 												});
 											}
 											this.DailyOrder.push({ Order: this.AAABBB });
-											localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+
+											this._storage.handleStoreLocalStorageByKey({ key: 'DailyOrder', data: this.DailyOrder, stringify: true });
 										} else {
 											this.AAABBB = [];
 											for (let x = 0; x < this.AllOrder.length; x++) {
@@ -3227,16 +3151,21 @@ export class ClientsComponent implements OnInit, OnDestroy {
 												});
 											}
 											this.DailyOrder.push({ Order: this.AAABBB });
-											localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+
+											this._storage.handleStoreLocalStorageByKey({ key: 'DailyOrder', data: this.DailyOrder, stringify: true });
 										}
 
+										const storageIdentifier = this._ss.getAllOrderStorageKeyIdentifier();
+										const removeLocalStorage = (key: string) => this._storage.removeLocalDBUpdate(`${key}${storageIdentifier}` as TLS_KEYS);
+
 										localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-										localStorage.removeItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-										localStorage.removeItem('HearaNewOrder1' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-										localStorage.removeItem('HearaNewOrder2' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-										localStorage.removeItem('HearaNewOrder3' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-										localStorage.removeItem('HearaNewOrder4' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-										localStorage.removeItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+
+										removeLocalStorage('HearaNewOrder');
+										removeLocalStorage('HearaNewOrder1');
+										removeLocalStorage('HearaNewOrder2');
+										removeLocalStorage('HearaNewOrder3');
+										removeLocalStorage('HearaNewOrder4');
+										removeLocalStorage('SupplyDateTeuda');
 
 										this._ss.HearaNewOrder1 = this._ss.HearaNewOrder2 = this._ss.HearaNewOrder3 = this._ss.HearaNewOrder4 = '';
 
@@ -3474,13 +3403,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		if (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.CustChange1 === '2') {
 			if (!openOnExit && client.Knisa !== 'true') {
 				const date = new Date();
-				localStorage.setItem('knisa' + this._ss.OneClientInfo.ClientId, JSON.stringify(date));
+
+				this._storage.handleStoreLocalStorageByKey({ key: ('knisa' + this._ss.OneClientInfo.ClientId) as TLS_KEYS, data: date, stringify: true });
 
 				alert(' כניסה ללקוח ' + this._ss.OneClientInfo.Client_Name + ' בשעה ' + date.toString().slice(15, 24));
 
 				this.PendingBikor.push({ Knisa: this._ss.OneClientInfo.ClientId });
 
-				localStorage.setItem('PendingBikor', JSON.stringify(this.PendingBikor));
+				this._storage.handleStoreLocalStorageByKey({ key: 'PendingBikor', data: this.PendingBikor, stringify: true });
 				client.Knisa = 'true';
 				return;
 			}
@@ -3536,7 +3466,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							delete client.Failed;
 
 							const { TeudaType, TeudaCompany } = obs.order[0];
-							localStorage.setItem('AllOrder' + Client_Id + TeudaType + TeudaCompany, JSON.stringify(obs.order));
+							this._storage.handleStoreAllOrderLocalStorageByKey({ key: 'AllOrder' + Client_Id + TeudaType + TeudaCompany, data: obs.order });
 						}
 					}
 				},
@@ -3548,8 +3478,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	async updateAllLocalStorage() {
-		this._storage.clearLocalstorageByKey('ManualUpdate');
-		this._storage.clearLocalstorageByKey('Updating');
+		this._storage.removeLocalDBUpdate('ManualUpdate');
+		this._storage.removeLocalDBUpdate('Updating');
 		await this._storage.removeLocalDBUpdateFromIndexDB('SelectHearot');
 
 		this.Loading = true;
@@ -3559,9 +3489,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		let getAllMGroups = false;
 
 		if (this.ManualUpdate === 'false') {
-			localStorage.removeItem('DailyOrder');
-			localStorage.removeItem('FinishBikor');
-			localStorage.removeItem('LocalSaveTrucksSent');
+			this._storage.removeLocalDBUpdate('DailyOrder');
+			this._storage.removeLocalDBUpdate('FinishBikor');
+			this._storage.removeLocalDBUpdate('LocalSaveTrucksSent');
 		}
 
 		//TODO Block can be refactored into loop with promise factory...
@@ -3582,8 +3512,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							getAllMGroups = keys.includes('MGroup');
 
 							await this._storage.storeLocalDBUpdate('AllProducts', res.recordset);
-							localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
-							localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
+							this._storage.handleStoreLocalStorageByKey({ key: 'lastupdate', data: this.Date.toISOString(), stringify: true });
+							this._storage.handleStoreLocalStorageByKey({ key: 'refresh', data: this.Date.toISOString(), stringify: true });
 
 							resolve();
 						},
@@ -3608,7 +3538,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.Status = 'מעדכן סוגי תעודות...';
 		try {
-			localStorage.setItem('alerted', 'false');
+			this._storage.handleStoreLocalStorageByKey({ key: 'alerted', data: 'false', stringify: false });
 			await new Promise<void>((resolve, reject) => {
 				this._ss
 					.GetDocTypePerClientAll()
@@ -3807,8 +3737,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			});
 
 			await new Promise<void>(resolve => {
-				const agentId = localStorage.getItem('AgentId');
-				const password = localStorage.getItem('Password');
+				const agentId = this._storage.getAndParseFromLocalstorage('AgentId');
+				const password = this._storage.getAndParseFromLocalstorage('Password');
 
 				if (!agentId || !password) return resolve();
 
@@ -3822,26 +3752,27 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 						const verifiedUser = res.recordset[0];
 
-						this._ss.UserNameConnected = verifiedUser.UserName;
-						this._ss.AgentIdConnected = verifiedUser.AgentID;
+						this._user.updateUserNameAndAgentId({ agentId: verifiedUser.AgentID, userName: verifiedUser.UserName });
 
-						localStorage.setItem('HasMultipleCompanys', verifiedUser.AgentExtra2);
-						localStorage.setItem('UserName', verifiedUser.UserName);
-						localStorage.setItem('SeeTotalPrice', verifiedUser.AgentExtra1);
-						localStorage.setItem('OrderStatus', verifiedUser.AgentPhoneMobile);
-						localStorage.setItem('Admin', verifiedUser.Admin);
-						localStorage.setItem('HasMainGroup', String(verifiedUser.HasMainGroup));
-						localStorage.setItem('IsHistFirst', String(verifiedUser.IsHistFirst));
-						localStorage.setItem('hazaon', String(verifiedUser.hazaon));
-						localStorage.setItem('ordon', String(verifiedUser.ordon));
-						localStorage.setItem('reton', String(verifiedUser.reton));
-						localStorage.setItem('ShowProfit', String(verifiedUser.ShowProfit));
-						localStorage.setItem('AddProduct', String(verifiedUser.AddProduct));
-						localStorage.setItem('CustNum', String(verifiedUser.CustNum));
-						localStorage.setItem('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
+						const storeInLS = (key: TLS_KEYS, value: string) => this._storage.handleStoreLocalStorageByKey({ key, data: value, stringify: false });
+
+						storeInLS('HasMultipleCompanys', verifiedUser.AgentExtra2);
+						storeInLS('UserName', verifiedUser.UserName);
+						storeInLS('SeeTotalPrice', verifiedUser.AgentExtra1);
+						storeInLS('OrderStatus', verifiedUser.AgentPhoneMobile);
+						storeInLS('Admin', verifiedUser.Admin);
+						storeInLS('HasMainGroup', String(verifiedUser.HasMainGroup));
+						storeInLS('IsHistFirst', String(verifiedUser.IsHistFirst));
+						storeInLS('hazaon', String(verifiedUser.hazaon));
+						storeInLS('ordon', String(verifiedUser.ordon));
+						storeInLS('reton', String(verifiedUser.reton));
+						storeInLS('ShowProfit', String(verifiedUser.ShowProfit));
+						storeInLS('AddProduct', String(verifiedUser.AddProduct));
+						storeInLS('CustNum', String(verifiedUser.CustNum));
+						storeInLS('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
 
 						if (verifiedUser.Email) {
-							localStorage.setItem('AgentEmail', verifiedUser.Password);
+							storeInLS('AgentEmail', verifiedUser.Password);
 							this._user.updateEmail(verifiedUser.Email);
 						}
 
@@ -4086,7 +4017,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			const products = await this._storage.getAndParseFromStorage('AllProducts');
 
 			if (!products) {
-				localStorage.removeItem('lastupdate');
+				this._storage.removeLocalDBUpdate('lastupdate');
 				alert('ישנה תקלה, אנא עדכנו נתונים ונסו שנית');
 				this.router.navigate(['home']);
 			}
@@ -4144,8 +4075,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	createNoSaleReportAndNavigateToClientActiv() {
 		const date = new Date();
 		const clientid = this._ss.OneClientInfo.ClientId;
-		localStorage.setItem('knisa' + clientid, JSON.stringify(date));
-		localStorage.setItem('PendingBikor', JSON.stringify({ Knisa: clientid }));
+
+		this._storage.handleStoreLocalStorageByKey({ key: ('knisa' + clientid) as TLS_KEYS, data: date, stringify: true });
+		this._storage.handleStoreLocalStorageByKey({ key: 'PendingBikor', data: { Knisa: clientid }, stringify: true });
 
 		this.handleBikurShortcutNavigate(this._ss.OneClientInfo, true);
 	}

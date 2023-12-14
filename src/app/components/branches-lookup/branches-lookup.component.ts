@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { Subject, BehaviorSubject } from 'rxjs';
 import { StoreService } from 'src/app/services/store.service';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 type filterType = {
 	name: string;
@@ -17,7 +18,7 @@ type filterType = {
 	styleUrls: ['./branches-lookup.component.scss'],
 })
 export class BranchesLookupComponent implements OnInit, OnChanges, OnDestroy {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
 	@Input() searchString: string | null;
 
@@ -90,20 +91,14 @@ export class BranchesLookupComponent implements OnInit, OnChanges, OnDestroy {
 		this.online = window.navigator.onLine;
 		this.windowWidth = window.innerWidth;
 
-		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) this.router.navigate(['login']);
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
-		if (localStorage.getItem('Admin') !== null) {
-			this.Admin = localStorage.getItem('Admin');
-		}
+		this.Admin = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) ?? this.Admin;
 
 		this.online = window.navigator.onLine;
 
-		this._ss.UserNameConnected = localStorage.getItem('UserName');
-		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
-
-		console.log(this._ss.AgentIdConnected);
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false }) ?? this.HasMultipleCompanys;
 
 		this._ss.getBranches().subscribe({
 			next: (res: any) => {

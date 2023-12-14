@@ -5,6 +5,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Subject, takeUntil, BehaviorSubject } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-dohotbizoimagent',
@@ -12,7 +13,7 @@ import { StorageService } from 'src/app/services/storage.service';
 	styleUrls: ['./dohotbizoimagent.component.scss'],
 })
 export class DohotbizoimagentComponent implements OnInit, OnDestroy {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService) {}
+	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -46,7 +47,7 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 
 	hasMoreAccurateQuery = false;
 
-	 async ngOnInit() {
+	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
@@ -59,17 +60,19 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 			this.hasYaad = true;
 		}
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this.HasMultipleCompanys === '2') {
-			if (localStorage.getItem('ShowCompanys') !== null) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
+				this.ShowCompanys = this._storage.getAndParseFromLocalstorage('ShowCompanys');
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
-					this.ShowCompanys = res;
-					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					if (res === 'RequestError' || res === 'ConnectionError') {
+						this.ShowCompanys = undefined;
+						return;
+					}
+					this.ShowCompanys = res.recordset;
+					this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 				});
 			}
 		}
@@ -89,34 +92,30 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 				},
 			});
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
-			this._ss.GetBizoim().subscribe(res => {
-				this.BizoimCompany = res;
-				this.BizoimCompany = this.BizoimCompany.recordset;
+		this._ss.GetBizoim().subscribe(res => {
+			this.BizoimCompany = res;
+			this.BizoimCompany = this.BizoimCompany.recordset;
 
-				for (let x = 0; x < this.BizoimCompany.length; x++) {
-					const element = this.BizoimCompany[x];
-					if (element.Yaad2 || element.Yaad) {
-						element.currentYearGoal = element.Yaad2 || element.Yaad;
-					}
-					if (element.Yaad2 || element.Yaad) {
-						element.advancementPercentage = isFinite(element.Tot / (element.Yaad2 || element.Yaad)) ? (element.Tot / element.currentYearGoal) * 100 : 0;
-					}
-					if (this.BizoimCompany[x].cm === 1) {
-						this.Bizoim.push(this.BizoimCompany[x]);
-					}
+			for (let x = 0; x < this.BizoimCompany.length; x++) {
+				const element = this.BizoimCompany[x];
+				if (element.Yaad2 || element.Yaad) {
+					element.currentYearGoal = element.Yaad2 || element.Yaad;
 				}
+				if (element.Yaad2 || element.Yaad) {
+					element.advancementPercentage = isFinite(element.Tot / (element.Yaad2 || element.Yaad)) ? (element.Tot / element.currentYearGoal) * 100 : 0;
+				}
+				if (this.BizoimCompany[x].cm === 1) {
+					this.Bizoim.push(this.BizoimCompany[x]);
+				}
+			}
 
-				const biz = this.Bizoim;
-				this.total$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0));
-				this.average$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length);
-			});
-		} else {
-			this.router.navigate(['login']);
-		}
+			const biz = this.Bizoim;
+			this.total$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0));
+			this.average$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length);
+		});
 
 		const products = await this._storage.getAndParseFromStorage('AllProducts');
 

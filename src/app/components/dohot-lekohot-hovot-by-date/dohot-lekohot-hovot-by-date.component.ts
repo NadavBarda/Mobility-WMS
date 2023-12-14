@@ -7,6 +7,7 @@ import { LoadingService } from 'src/app/services/loading.service';
 import { DebtByDateService, DebtMode, RefreshSubjectArguements } from 'src/app/services/debt-by-date.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-dohot-lekohot-hovot-by-date',
@@ -14,7 +15,15 @@ import { StorageService } from 'src/app/services/storage.service';
 	styleUrls: ['./dohot-lekohot-hovot-by-date.component.scss'],
 })
 export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
-	constructor(private _storage: StorageService, private _ss: StoreService, private router: Router, public _loading: LoadingService, private _router: Router, public _debtByDate: DebtByDateService) {}
+	constructor(
+		private _user: UserService,
+		private _storage: StorageService,
+		private _ss: StoreService,
+		private router: Router,
+		public _loading: LoadingService,
+		private _router: Router,
+		public _debtByDate: DebtByDateService,
+	) {}
 
 	navigate$: Subscription;
 
@@ -50,18 +59,15 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		const [UserName, AgentId] = [localStorage.getItem('UserName'), localStorage.getItem('AgentId')];
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
 		const AllClients = await this._storage.getAndParseFromStorage('AllClients');
 
-		if (UserName === null || AgentId === null || AllClients === null) {
-			
+		if (AllClients === null) {
 			this.router.navigate(['login']);
 			return;
 		}
-
-		this._ss.UserNameConnected = UserName;
-		this._ss.AgentIdConnected = AgentId;
 
 		this.clientsFromStorage = AllClients;
 

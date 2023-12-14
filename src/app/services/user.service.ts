@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
 import { BehaviorSubject } from 'rxjs';
 import { AdminTypes, LoginUser } from '../Interfaces/users';
 import { LS_KEYS, StorageService } from './storage.service';
@@ -12,7 +13,7 @@ export class UserService {
 	isTestUser$ = new BehaviorSubject(false);
 	isAdmin$ = new BehaviorSubject(false);
 
-	constructor(private _ss: StoreService, private _storage: StorageService) {
+	constructor(private router: Router, private _ss: StoreService, private _storage: StorageService) {
 		this.handleInit();
 	}
 
@@ -36,10 +37,24 @@ export class UserService {
 		this.isTestUser$.next(newValue);
 	}
 
+	updateUserAndRouteIfNotLoggedIn() {
+		if (!this.isLoggedIn()) {
+			this.router.navigate(['login']);
+			return false;
+		}
+
+		this.updateUserNameAndAgentId();
+		return true;
+	}
+
 	updateUserParamsAndInfo(data: { verifiedUser: LoginUser }) {
 		const { verifiedUser } = data;
-		this._ss.UserNameConnected = verifiedUser.UserName;
-		this._ss.AgentIdConnected = verifiedUser.AgentID;
+		this.updateUserNameAndAgentId({ userName: verifiedUser.UserName, agentId: verifiedUser.AgentID });
+	}
+
+	updateUserNameAndAgentId(input: { userName?: string; agentId?: string } = {}) {
+		this._ss.UserNameConnected = input?.userName ?? this._storage.getAndParseFromLocalstorage('UserName', { parseJSON: false });
+		this._ss.AgentIdConnected = input?.agentId ?? this._storage.getAndParseFromLocalstorage('AgentId', { parseJSON: false });
 	}
 
 	refreshUserParams() {

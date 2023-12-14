@@ -97,13 +97,8 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (!this._user.isLoggedIn()) {
-			this.router.navigate(['login']);
-			return;
-		}
-
-		this._ss.UserNameConnected = this._storage.getAndParseFromLocalstorage('UserName', { parseJSON: false });
-		this._ss.AgentIdConnected = this._storage.getAndParseFromLocalstorage('AgentId', { parseJSON: false });
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
 		const doctypes = await this._storage.getAndParseFromStorage('AllDocTypesSave');
 

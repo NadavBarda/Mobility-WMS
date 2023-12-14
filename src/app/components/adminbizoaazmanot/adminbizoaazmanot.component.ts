@@ -11,6 +11,7 @@ import { environment } from 'src/environments/environment';
 import { LoadingService } from 'src/app/services/loading.service';
 import { VisitsService } from 'src/app/services/visits.service';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-adminbizoaazmanot',
@@ -19,6 +20,7 @@ import { StorageService } from 'src/app/services/storage.service';
 })
 export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	constructor(
+		private _user: UserService,
 		private _storage: StorageService,
 		public _ss: StoreService,
 		public router: Router,
@@ -103,16 +105,12 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		const username = localStorage.getItem('UserName');
-		const agentid = localStorage.getItem('AgentId');
-
-		if (!username || !agentid) {
+		if (!this._user.isLoggedIn()) {
 			this.router.navigate(['login']);
 			return;
 		}
 
-		this._ss.UserNameConnected = localStorage.getItem('UserName');
-		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		this._user.updateUserNameAndAgentId();
 
 		this.setupPipes();
 		this.setupPlannedVsUnplannedInteractivity();

@@ -4,13 +4,14 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 @Component({
 	selector: 'app-admindohotproducts',
 	templateUrl: './admindohotproducts.component.html',
 	styleUrls: ['./admindohotproducts.component.scss'],
 })
 export class AdmindohotproductsComponent implements OnInit {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
 	public form: FormGroup;
 
@@ -40,7 +41,7 @@ export class AdmindohotproductsComponent implements OnInit {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
-				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation()
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -50,38 +51,32 @@ export class AdmindohotproductsComponent implements OnInit {
 			ProductSearch: ['', Validators.required],
 		});
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		this._user.updateUserAndRouteIfNotLoggedIn();
 
-			if (this._ss.CustomerInformation.Submanagers == '1') {
-				if (!this._ss.agentsOfSubmanager.length) {
-					this._ss.getAdminAgents().subscribe({
-						next: res => {
-							if (typeof res == 'string') {
-								alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
-								return;
-							}
+		if (this._ss.CustomerInformation.Submanagers == '1') {
+			if (!this._ss.agentsOfSubmanager.length) {
+				this._ss.getAdminAgents().subscribe({
+					next: res => {
+						if (typeof res == 'string') {
+							alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+							return;
+						}
 
-							this.agentsToGet = res.recordset.map(obj => obj.Agent);
-							this.agentsToGet.push(this._ss.AgentIdConnected);
+						this.agentsToGet = res.recordset.map(obj => obj.Agent);
+						this.agentsToGet.push(this._ss.AgentIdConnected);
 
-							this.getAdminProducts();
-						},
-						error: err => {
-							alert('שגיאת שרת');
-						},
-					});
-				} else {
-					this.agentsToGet = this._ss.agentsOfSubmanager;
-					this.getAdminProducts();
-				}
+						this.getAdminProducts();
+					},
+					error: err => {
+						alert('שגיאת שרת');
+					},
+				});
 			} else {
+				this.agentsToGet = this._ss.agentsOfSubmanager;
 				this.getAdminProducts();
 			}
 		} else {
-			this.router.navigate(['login']);
-			return;
+			this.getAdminProducts();
 		}
 	}
 	//==============================================================================================================================================>

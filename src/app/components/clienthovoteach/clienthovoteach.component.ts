@@ -6,6 +6,7 @@ import { Location } from '@angular/common';
 import { TextService } from 'src/app/services/text.service';
 import { EmailRadioValues } from '../teuda/teuda.component';
 import { UserService } from 'src/app/services/user.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
 	selector: 'app-clienthovoteach',
@@ -13,7 +14,15 @@ import { UserService } from 'src/app/services/user.service';
 	styleUrls: ['./clienthovoteach.component.scss'],
 })
 export class ClienthovoteachComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, public _text: TextService, public _user: UserService) {}
+	constructor(
+		private _storage: StorageService,
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		public _location: Location,
+		public _text: TextService,
+		public _user: UserService,
+	) {}
 
 	public form: FormGroup;
 	public EachClientEachHov;
@@ -50,15 +59,13 @@ export class ClienthovoteachComponent implements OnInit {
 		this.OneClientInfo = this._ss.OneClientInfo;
 		this.determineIfClientHasEmail();
 
-		if (!this.clientHasEmail){
-			this.emailRadios.setValue('custom')
+		if (!this.clientHasEmail) {
+			this.emailRadios.setValue('custom');
 		}
 
 		window.scrollTo(0, 0);
 
-		if (localStorage.getItem('Admin') !== null) {
-			this.Admin = localStorage.getItem('Admin');
-		}
+		this.Admin = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) ?? this.Admin;
 
 		if (this._ss.CustNum === '10152.1') {
 			this._ss.SeeArizot = false;

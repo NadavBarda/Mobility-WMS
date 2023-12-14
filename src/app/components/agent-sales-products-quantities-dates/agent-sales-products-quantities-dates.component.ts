@@ -9,6 +9,7 @@ import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-agent-sales-products-quantities-dates',
@@ -16,7 +17,15 @@ import { StorageService } from 'src/app/services/storage.service';
 	styleUrls: ['./agent-sales-products-quantities-dates.component.scss'],
 })
 export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDestroy {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, private _util: UtilService) {}
+	constructor(
+		private _user: UserService,
+		private _storage: StorageService,
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		private _date: DateAdapter<any, 'he-IL'>,
+		private _util: UtilService,
+	) {}
 
 	dates = {
 		min: (() => {
@@ -90,24 +99,26 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
-				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation()
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		this.windowWidth = window.innerWidth;
 
 		if (this.HasMultipleCompanys === '2') {
-			if (localStorage.getItem('ShowCompanys') !== null) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
+				this.ShowCompanys = this._storage.getAndParseFromLocalstorage('ShowCompanys');
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
-					this.ShowCompanys = res;
-					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					if (res === 'RequestError' || res === 'ConnectionError') {
+						this.ShowCompanys = undefined;
+						return;
+					}
+					this.ShowCompanys = res.recordset;
+					this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 				});
 			}
 		}
@@ -137,12 +148,8 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 		window.scrollTo(0, 0);
 
-		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) {
-			this.router.navigate(['login']);
-		}
-
-		this._ss.UserNameConnected = localStorage.getItem('UserName');
-		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
 		this.form.controls['Search'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
 			if (val) {

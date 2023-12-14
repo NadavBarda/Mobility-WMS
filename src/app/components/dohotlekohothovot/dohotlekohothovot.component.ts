@@ -92,12 +92,11 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this.HasMultipleCompanys === '2') {
-			if (localStorage.getItem('ShowCompanys') !== null) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
+				this.ShowCompanys = this._storage.getAndParseFromLocalstorage('ShowCompanys');
 				this.showCompaniesObject = this.ShowCompanys.reduce((prev, curr) => {
 					prev[curr.Company] = curr;
 					return prev;
@@ -106,7 +105,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 				this._ss.GetComppanys().subscribe(res => {
 					this.ShowCompanys = res;
 					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					this._storage.handleStoreLocalStorageByKey({ key: 'ShowCompanys', data: this.ShowCompanys, stringify: true });
 					this.showCompaniesObject = this.ShowCompanys.reduce((prev, curr) => {
 						prev[curr.Company] = curr;
 						return prev;
@@ -129,14 +128,8 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 		const hovotSaved = await this._storage.getAndParseFromStorage('AllHovotHeaders');
 
-		const [UserName, AgentId] = [localStorage.getItem('UserName'), localStorage.getItem('AgentId')];
-
-		if (!this._user.isLoggedIn()) {
-			this.router.navigate(['login']);
-		}
-
-		this._ss.UserNameConnected = UserName;
-		this._ss.AgentIdConnected = AgentId;
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
 		await this.handleGetAllClients();
 

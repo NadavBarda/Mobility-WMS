@@ -45,7 +45,8 @@ import { TaskTextVisibilityPipe } from 'src/app/Pipes/task-text-visibility.pipe'
 import { LikutClientsWarehouseDialogComponent } from './likut-clients-warehouse-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { DocTypesNumToName } from 'src/app/Interfaces/SQL-morning-responses';
-import { StorageService } from 'src/app/services/storage.service';
+import { StorageService, TLS_KEYS } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';
@@ -65,6 +66,7 @@ type clientId = string;
 })
 export class LikutClientsComponent implements OnInit, OnDestroy {
 	constructor(
+		private _user: UserService,
 		private _storage: StorageService,
 		public _ss: StoreService,
 		public _fb: FormBuilder,
@@ -192,20 +194,17 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) this._router.navigate(['login']);
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
 		console.log('before ls check', performance.now());
 
-		if (localStorage.getItem('Updating') === null) {
-			// if (this.isTruckDistribution) {
-
-			// } else {
+		if (!this._storage.doesKeyExistInStorage('Updating')) {
 			const allProducts = await this._storage.getAndParseFromStorage('AllProducts');
 
 			if (allProducts) {
 				this._ss.ProductCompany = allProducts;
 			}
-			// }
 		}
 
 		const updateTasks = interval(1000 * 60 * 5);
@@ -242,58 +241,48 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			// });
 		}
 
-		if (localStorage.getItem('ManualUpdate') !== null) {
-			this.ManualUpdate = localStorage.getItem('ManualUpdate');
-		}
-
-		if (localStorage.getItem('Updating') !== null) {
-			this.Updating = localStorage.getItem('Updating');
-		}
-
-		if (localStorage.getItem('CustNum') !== null) {
-			this._ss.CustNum = localStorage.getItem('CustNum');
-		}
+		this.ManualUpdate = this._storage.getAndParseFromLocalstorage('ManualUpdate', { parseJSON: false }) ?? this.ManualUpdate;
+		this.Updating = this._storage.getAndParseFromLocalstorage('Updating', { parseJSON: false }) ?? this.Updating;
+		this._ss.CustNum = this._storage.getAndParseFromLocalstorage('CustNum', { parseJSON: false }) ?? this._ss.CustNum;
 
 		this.online = window.navigator.onLine;
 
-		if (localStorage.getItem('lastupdate') === null) this._router.navigate(['home']);
+		if (!this._storage.doesKeyExistInStorage('lastupdate')) {
+			this._router.navigate(['home']);
+			return;
+		}
 
-		this.Datetwo = JSON.parse(localStorage.getItem('lastupdate'));
+		this.Datetwo = this._storage.getAndParseFromLocalstorage('lastupdate');
 		this.datedate = this.Date.toString().slice(0, 10);
 		this.datetime = this.Date.toString().slice(11, 20);
 
 		if (this.Datetwo?.toString().slice(0, 10) !== this.Date.toISOString().toString().slice(0, 10)) this._router.navigate(['home']);
 
-		if (localStorage.getItem('Updating') === null && this.online && localStorage.getItem('refresh') !== null) {
-			this.Datee = localStorage.getItem('refresh');
-			this.Datee = JSON.parse(this.Datee);
+		if (!this._storage.doesKeyExistInStorage('Updating') && this.online && this._storage.doesKeyExistInStorage('refresh')) {
+			this.Datee = this._storage.getAndParseFromLocalstorage('refresh');
 
 			if (this.Datee.toString().slice(0, 13) !== this.DateUpdate.toISOString().toString().slice(0, 13)) {
-				localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
-
-				// if (this._ss.CustomerInformation.CustChangeCss6 === '1') {
-				// 	localStorage.setItem('lastupdate', '0');
-				// 	localStorage.setItem('ManualUpdate', 'true');
-				// }
+				this._storage.storeLocalDBUpdate('refresh', this.Date.toISOString());
 			}
 		}
 
-		this._ss.UserNameConnected = localStorage.getItem('UserName');
-		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this.Updating !== 'false') {
-			localStorage.removeItem('ManualUpdate');
-			localStorage.removeItem('Updating');
-			localStorage.removeItem('SelectHearot');
+			this._storage.removeLocalDBUpdate('ManualUpdate');
+			this._storage.removeLocalDBUpdate('Updating');
+			try {
+				await this._storage.removeLocalDBUpdateFromIndexDB('SelectHearot');
+			} catch (error) {
+				console.error(error);
+			}
 
 			this.Loading = true;
 
 			if (this.ManualUpdate === 'false') {
-				localStorage.removeItem('DailyOrder');
-				localStorage.removeItem('FinishBikor');
-				localStorage.removeItem('LocalSaveTrucksSent');
+				this._storage.removeLocalDBUpdate('DailyOrder');
+				this._storage.removeLocalDBUpdate('FinishBikor');
+				this._storage.removeLocalDBUpdate('LocalSaveTrucksSent');
 			}
 
 			const updateNearFinish = this._text.store.updateNearFinish;
@@ -322,8 +311,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 								} else {
 									this._storage.storeLocalDBUpdate('AllProducts', res.recordset);
 								}
-								localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
-								localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
+
+								await this._storage.storeLocalDBUpdate('lastupdate', this.Date.toISOString());
+								await this._storage.storeLocalDBUpdate('refresh', this.Date.toISOString());
 
 								this._loading.changeLoadingStatuses({ newMessage: 'מעדכן פרמטרים...' });
 
@@ -1599,7 +1589,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		}
 
 		for (const key of keys) {
-			localStorage.removeItem(key);
+			this._storage.removeLocalDBUpdate(key as TLS_KEYS);
 
 			if (this.isTruckDistribution) {
 				try {

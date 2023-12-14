@@ -5,6 +5,7 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { TextService } from 'src/app/services/text.service';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-dohotteudot',
@@ -12,7 +13,7 @@ import { StorageService } from 'src/app/services/storage.service';
 	styleUrls: ['./dohotteudot.component.scss'],
 })
 export class DohotteudotComponent implements OnInit, OnDestroy {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
+	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
 
 	public AllClients = [];
 
@@ -86,12 +87,9 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 		this._ss.Betipul = 0;
 		this._ss.TeudotDetailsEach = [];
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
-		}
+
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
 		if (this._ss.CustomerInformation.DisplayWithVat === '1') {
 			// is 0

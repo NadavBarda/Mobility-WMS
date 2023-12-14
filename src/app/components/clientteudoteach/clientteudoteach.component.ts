@@ -67,9 +67,9 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy {
 
 		this.showItemInPack = this._ss.CustomerInformation.HideQuantityInPack !== '1';
 
-		this.agentInfo.ordon = Number(localStorage.getItem('ordon'));
-		this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'));
-		this.agentInfo.reton = Number(localStorage.getItem('reton'));
+		this.agentInfo.ordon = Number(this._storage.getAndParseFromLocalstorage('ordon', { parseJSON: false }));
+		this.agentInfo.hazaon = Number(this._storage.getAndParseFromLocalstorage('hazaon', { parseJSON: false }));
+		this.agentInfo.reton = Number(this._storage.getAndParseFromLocalstorage('reton', { parseJSON: false }));
 
 		const allDocTypes = await this._storage.getAndParseFromStorage('AllDocTypesSave');
 
@@ -202,7 +202,10 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy {
 
 		console.log({ allorder: this.AllOrder });
 
-		localStorage.setItem('AllOrder' + this.EachClientEachOrder[0].Client_Id + Type + this.EachClientEachOrder[0].TeudaCompany, JSON.stringify(this.AllOrder));
+		const identifier = this.EachClientEachOrder[0].Client_Id + Type + this.EachClientEachOrder[0].TeudaCompany;
+
+		this._ss.allOpenOrders['AllOrder' + identifier] = this.AllOrder;
+		this._storage.handleStoreAllOrderLocalStorageByKey({ key: identifier, data: this.AllOrder });
 
 		this.ConfirmPop = true;
 		this.PopDuplicate = false;

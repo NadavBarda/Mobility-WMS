@@ -96,7 +96,10 @@ export class DohotteudoteachComponent implements OnInit {
 			});
 		}
 
-		localStorage.setItem('AllOrder' + this.TeudotDetailsEach[0].Client_Id + this._ss.TeudotDetailsEach[0].TeudaType + this._ss.CompanyNumForDuplicate, JSON.stringify(this.AllOrder));
+		const identifier = this._ss.TeudotDetailsEach[0].Client_Id + this._ss.TeudotDetailsEach[0].TeudaType + this._ss.CompanyNumForDuplicate;
+
+		this._ss.allOpenOrders['AllOrder' + identifier] = this.AllOrder;
+		this._storage.handleStoreAllOrderLocalStorageByKey({ key: identifier, data: this.AllOrder });
 
 		this.ConfirmPop = true;
 		this.PopDuplicate = false;

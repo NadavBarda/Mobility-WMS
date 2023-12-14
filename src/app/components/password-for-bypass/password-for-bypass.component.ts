@@ -8,6 +8,7 @@ import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-password-for-bypass',
@@ -15,7 +16,15 @@ import { StorageService } from 'src/app/services/storage.service';
 	styleUrls: ['./password-for-bypass.component.scss'],
 })
 export class PasswordForBypassComponent implements OnInit, OnDestroy {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util: UtilService) {}
+	constructor(
+		private _user: UserService,
+		private _storage: StorageService,
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		public _acr: ActivatedRoute,
+		private _util: UtilService,
+	) {}
 
 	allClients: AllClients[] = [];
 	allClients$ = new BehaviorSubject<AllClients[]>(this.allClients);
@@ -71,12 +80,8 @@ export class PasswordForBypassComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
-		}
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
 		const doesClientsHaveValue = await this._storage.doesIndexDBTableHaveValue('AllClients');
 

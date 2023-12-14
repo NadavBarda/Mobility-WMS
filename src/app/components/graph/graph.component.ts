@@ -7,6 +7,7 @@ import { catchError, from, mergeMap, of, Subject, takeUntil } from 'rxjs';
 import { Users } from 'src/app/Interfaces/users';
 import { AdminAgentsSalesThird } from 'src/app/Interfaces/SQL-reports-responses';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-graph',
@@ -84,7 +85,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 
 	timeoutID;
 
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _zone: NgZone) {}
+	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _zone: NgZone) {}
 
 	async ngOnInit() {
 		if (this._ss.CustomerInformation === null) {
@@ -93,48 +94,37 @@ export class GraphComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
-		}
+		const isLogged = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!isLogged) return;
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this.form = this._fb.group({
-				Date: ['', Validators.required],
-			});
+		this.form = this._fb.group({
+			Date: ['', Validators.required],
+		});
 
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		if (this._ss.CustomerInformation.Submanagers == '1') {
+			if (!this._ss.agentsOfSubmanager.length) {
+				this._ss.getAdminAgents().subscribe({
+					next: res => {
+						if (typeof res == 'string') {
+							alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+							return;
+						}
 
-			if (this._ss.CustomerInformation.Submanagers == '1') {
-				if (!this._ss.agentsOfSubmanager.length) {
-					this._ss.getAdminAgents().subscribe({
-						next: res => {
-							if (typeof res == 'string') {
-								alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
-								return;
-							}
+						this.agentsToGet = res.recordset.map(obj => obj.Agent);
+						this.agentsToGet.push(this._ss.AgentIdConnected);
 
-							this.agentsToGet = res.recordset.map(obj => obj.Agent);
-							this.agentsToGet.push(this._ss.AgentIdConnected);
-
-							this.getInitialStats();
-						},
-						error: err => {
-							alert('שגיאת שרת');
-						},
-					});
-				} else {
-					this.agentsToGet = this._ss.agentsOfSubmanager;
-					this.getInitialStats();
-				}
+						this.getInitialStats();
+					},
+					error: err => {
+						alert('שגיאת שרת');
+					},
+				});
 			} else {
+				this.agentsToGet = this._ss.agentsOfSubmanager;
 				this.getInitialStats();
 			}
 		} else {
-			this.router.navigate(['login']);
+			this.getInitialStats();
 		}
 	}
 

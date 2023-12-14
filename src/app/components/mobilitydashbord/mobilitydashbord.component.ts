@@ -11,6 +11,7 @@ import { UtilService } from 'src/app/services/util.service';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { Users } from 'src/app/Interfaces/users';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 const TEUDA_TYPES = {
 	'11': 'הזמנה',
@@ -30,6 +31,7 @@ const TEUDA_TYPES = {
 })
 export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	constructor(
+		private _user: UserService,
 		private _storage: StorageService,
 		public _ss: StoreService,
 		private router: Router,
@@ -160,22 +162,15 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				return;
 			}
 		}
-
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
-			return;
-		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		if (localStorage.getItem('Admin') !== null) {
-			this.Admin = localStorage.getItem('Admin');
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
-			if (this.Admin && (this.Admin.includes('manager') || this.Admin === 'true')) {
-				this.isActualAdmin = true;
-			}
+		this.Admin = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) ?? this.Admin;
+
+		if (this.Admin && (this.Admin.includes('manager') || this.Admin === 'true')) {
+			this.isActualAdmin = true;
 		}
 
 		//TODO refactor to one if statement
@@ -190,9 +185,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		if (localStorage.getItem('CustNum') !== null) {
-			this._ss.CustNum = localStorage.getItem('CustNum');
-		}
+		this._ss.CustNum = this._storage.getAndParseFromLocalstorage('CustNum', { parseJSON: false }) ?? this._ss.CustNum;
 
 		if (this._ss.CustomerInformation.CustNum === '11111' || this._ss.CustNum === '11111' || this._ss.CustomerInformation.DashboardSeeTrucks === '1') {
 			this.SeeTrucks = '1';
@@ -423,13 +416,14 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					if (!this.HasMultipleCompanys) {
 						resolve();
 					}
-					if (localStorage.getItem('ShowCompanys') !== null) {
-						this.companies = JSON.parse(localStorage.getItem('ShowCompanys'));
+					if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
+						this.companies = this._storage.getAndParseFromLocalstorage('ShowCompanys');
+
 						resolve();
 					} else {
 						this._ss.GetComppanys().subscribe((res: any) => {
 							if (res.recordset && res.recordset.length > 0) {
-								localStorage.setItem('ShowCompanys', JSON.stringify(res.recordset));
+								this._storage.handleStoreLocalStorageByKey({ key: 'ShowCompanys', data: res.recordset, stringify: true });
 								resolve();
 							}
 						});
@@ -684,7 +678,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 							this._ss
 								.UpdateTDataOneStringTruckAll({ DataString: JSON.stringify(this.SendTrucksSendOnly), TruckNum: this.form.controls['TruckAll'].value, UserID: this._ss.UserIdConnected })
 								.subscribe(
-									res => {
+									async res => {
 										if (res === 'RequestError' || res === 'ConnectionError') {
 											this.ErrorTruckPopAll = true;
 											this.ShowConformButtonTruckAll = true;
@@ -700,7 +694,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 												}
 											}
 
-											localStorage.setItem('LocalSaveTrucksSent', JSON.stringify(this.LocalSaveTrucksSent));
+											await this._storage.storeLocalDBUpdate('LocalSaveTrucksSent', this.LocalSaveTrucksSent);
 
 											console.log(this.LocalSaveTrucksSent);
 
@@ -1086,14 +1080,14 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			this.ShowConformButtonTruck = false;
 
 			this._ss.UpdateTDataOneStringTruck({ TeudaNum: this.TeudaNumChoosen, Truck: this.form.controls['Truck'].value }).subscribe(
-				res => {
+				async res => {
 					if (res === 'RequestError' || res === 'ConnectionError') {
 						this.ErrorTruckPop = true;
 						this.ShowConformButtonTruck = true;
 					} else {
 						this.ConfirmTruckPop = true;
 						this.LocalSaveTrucksSent.push({ TruckNum: this.form.controls['Truck'].value, TeudaNum: this.TeudaNumChoosen });
-						localStorage.setItem('LocalSaveTrucksSent', JSON.stringify(this.LocalSaveTrucksSent));
+						await this._storage.storeLocalDBUpdate('LocalSaveTrucksSent', this.LocalSaveTrucksSent);
 						this.Teudot[this.Teudot.indexOf(this.Teudot.find(ob => ob.TeudaNum === this.TeudaNumChoosen))].TruckNum = this.form.controls['Truck'].value;
 					}
 				},

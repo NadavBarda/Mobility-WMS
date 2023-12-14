@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { StoreService } from 'src/app/services/store.service';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-admin-reports-company',
@@ -11,7 +12,7 @@ import { StorageService } from 'src/app/services/storage.service';
 	styleUrls: ['./admin-reports-company.component.scss'],
 })
 export class AdminReportsCompanyComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _storage: StorageService) {}
+	constructor(private _user: UserService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _storage: StorageService) {}
 
 	public HasMultipleCompanys;
 	public HasMultiplleCompanysPop;
@@ -35,16 +36,19 @@ export class AdminReportsCompanyComponent implements OnInit {
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
-				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
+			const customerInformation = this._storage.getAndParseCustomerInformation();
+			if (customerInformation) {
+				this._ss.CustomerInformation = customerInformation;
 			}
 		}
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
+
+		if (!this._user.isLoggedIn()) {
 			this.router.navigate(['login']);
+			return;
 		}
+
+		this._user.updateUserNameAndAgentId();
+
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-sales`);
@@ -67,17 +71,19 @@ export class AdminReportsCompanyComponent implements OnInit {
 			this.hasUndeliveredEndpoint = true;
 		}
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this.HasMultipleCompanys === '2' || +this._ss.CustomerInformation.HasMultipleCompanies > 1) {
-			if (localStorage.getItem('ShowCompanys') !== null) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
+				this.ShowCompanys = this._storage.getAndParseFromLocalstorage('ShowCompanys');
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
-					this.ShowCompanys = res;
-					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					if (res === 'RequestError' || res === 'ConnectionError') {
+						this.ShowCompanys = undefined;
+						return;
+					}
+					this.ShowCompanys = res.recordset;
+					this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 				});
 			}
 		}
@@ -132,14 +138,16 @@ export class AdminReportsCompanyComponent implements OnInit {
 			this.HasMultiplleCompanysPop = true;
 			this.waitingToMoveTo = navPath;
 
-			if (localStorage.getItem('ShowCompanys') !== null) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
+				this.ShowCompanys = this._storage.getAndParseFromLocalstorage('ShowCompanys');
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
-					this.ShowCompanys = res;
-					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					if (res === 'RequestError' || res === 'ConnectionError') {
+						this.ShowCompanys = undefined;
+						return;
+					}
+					this.ShowCompanys = res.recordset;
+					this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 				});
 			}
 		} else {

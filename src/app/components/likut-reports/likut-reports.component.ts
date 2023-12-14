@@ -17,6 +17,7 @@ import { Time, UtilService } from 'src/app/services/util.service';
 import { genericSearchingFunction } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 type LikutDisplayNewRoute = {
 	teudot: string[];
@@ -43,6 +44,7 @@ type NewStatusFromNull = 'activate' | 'cancel';
 })
 export class LikutReportsComponent implements OnInit, OnDestroy {
 	constructor(
+		private _user: UserService,
 		private _storage: StorageService,
 		public _ss: StoreService,
 		private _router: Router,
@@ -176,18 +178,12 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
-
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this._router.navigate(['login']);
-		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		if (localStorage.getItem('Admin') !== null) {
-			this.Admin = localStorage.getItem('Admin');
-		}
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
+
+		this.Admin = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) ?? this.Admin;
 
 		this.windowWidth = window.innerWidth;
 

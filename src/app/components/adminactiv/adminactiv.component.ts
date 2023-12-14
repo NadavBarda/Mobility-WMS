@@ -75,12 +75,12 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	hasVisitsPictures = false;
 
 	async ngOnInit() {
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
+		if (!this._user.isLoggedIn()) {
 			this.router.navigate(['login']);
+			return;
 		}
+
+		this._user.updateUserNameAndAgentId();
 
 		this._ss.GetAllReportsAdminnew().subscribe({
 			next: async (res: any) => {

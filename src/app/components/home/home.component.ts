@@ -47,7 +47,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		protected _util: UtilService,
 		protected _receipts: ReceiptsService,
 		public _b2b: B2bService,
-		public _user: UserService,
 		private _IDB: IndexedDBService,
 		private _style: AppStyleService,
 		public _alert: AlertService,
@@ -219,8 +218,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			});
 		}
 
-		this._ss.UserNameConnected = this._storage.getAndParseFromLocalstorage('UserName', { parseJSON: false }) as string;
-		this._ss.AgentIdConnected = (await this._storage.getAndParseFromLocalstorage('AgentId', { parseJSON: false })) as string;
+		this._user.updateUserNameAndAgentId();
 
 		const clients = await this._storage.doesIndexDBTableHaveValue('AllClients');
 
@@ -429,9 +427,9 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	deleteLocalstorageAfterFetchingAllClients() {
-		this._storage.clearLocalstorageByKey('refresh');
-		this._storage.clearLocalstorageByKey('SaveMainGroups');
-		this._storage.clearLocalstorageByKey('AllSavedMahlakot');
+		this._storage.removeLocalDBUpdate('refresh');
+		this._storage.removeLocalDBUpdate('SaveMainGroups');
+		this._storage.removeLocalDBUpdate('AllSavedMahlakot');
 	}
 
 	refreshLastUpdateLocalstorageAndAlertUserAfterFail(mode: 'clients' | 'departments') {
@@ -547,53 +545,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	HelpDisconnect;
-
-	// YesDisconnect() {
-	// 	this.Loading = true;
-
-	// 	if (this.online === true) {
-	// 		this.LoggoutPop = true;
-
-	// 		this._ss.UpdateUserLogged({ AgentID: this._ss.AgentIdConnected }).subscribe({
-	// 			next: res => {
-	// 				this._ss.loginServiceDisconnected(this._ss.AgentIdConnected).subscribe((res: any) => {
-	// 					this.HelpDisconnect = res.recordset;
-	// 					// this.HelpDisconnect = this.HelpDisconnect.recordset
-
-	// 					if (
-	// 						this.HelpDisconnect.length === 0 ||
-	// 						this.HelpDisconnect === null ||
-	// 						this.HelpDisconnect === undefined ||
-	// 						this.HelpDisconnect[0].Logged === '1' ||
-	// 						res === 'RequestError' ||
-	// 						res === 'ConnectionError'
-	// 					) {
-	// 						alert('אין אפשרות להתנתק, ישנה תקלה בשרת');
-	// 						this.Loading = false;
-	// 						this.LoggoutPop = false;
-	// 						this.DisconnectPop = false;
-	// 					} else {
-	// 						this._storage.clearAllSavedData();
-	// 						setTimeout(() => {
-	// 							window.location.reload();
-	// 						}, 2500);
-	// 					}
-	// 				});
-	// 			},
-	// 			error: err => {
-	// 				alert('אין אפשרות להתנתק, ישנה תקלה בשרת');
-	// 				this.Loading = false;
-	// 				this.LoggoutPop = false;
-	// 				this.DisconnectPop = false;
-	// 			},
-	// 		});
-	// 	} else {
-	// 		this.Loading = false;
-	// 		this.LoggoutPop = false;
-	// 		alert('אין חיבור לרשת בכדי להתנתק');
-	// 		this.DisconnectPop = false;
-	// 	}
-	// }
 
 	NoDisconnect() {
 		this.DisconnectPop = false;
@@ -850,7 +801,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	async UpdateDb() {
 		if (this._ss.burgerMenu) this.showHideMenu();
-		this._storage.clearLocalstorageByKey('lastupdate');
+		this._storage.removeLocalDBUpdate('lastupdate');
 		await this._storage.storeLocalDBUpdate('Updating', true);
 		const likut = this._likut.isLikutAppActiveWithAlternateRoutes$.value;
 		const trucks = this._truckLoading.isTruckLoadingOrTruckDistributionAppsActive$.value;

@@ -39,7 +39,7 @@ export class DailyreporteachComponent implements OnInit {
 
 	canSeePrice = true;
 
-	Admin = localStorage.getItem('Admin');
+	Admin = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false });
 
 	showItemInPack = true;
 
@@ -72,9 +72,9 @@ export class DailyreporteachComponent implements OnInit {
 			this.canSeePrice = false;
 		}
 
-		this.agentInfo.ordon = Number(localStorage.getItem('ordon'));
-		this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'));
-		this.agentInfo.reton = Number(localStorage.getItem('reton'));
+		this.agentInfo.ordon = Number(this._storage.getAndParseFromLocalstorage('ordon', { parseJSON: false }));
+		this.agentInfo.hazaon = Number(this._storage.getAndParseFromLocalstorage('hazaon', { parseJSON: false }));
+		this.agentInfo.reton = Number(this._storage.getAndParseFromLocalstorage('reton', { parseJSON: false }));
 
 		const doctypes = await this._storage.getAndParseFromStorage('AllDocTypesSave');
 
@@ -248,7 +248,10 @@ export class DailyreporteachComponent implements OnInit {
 			this.AllOrder.push(order);
 		}
 
-		localStorage.setItem('AllOrder' + this.TeudotDetailsEach[0].Client_Id + Type + this._ss.CompanyNumForDuplicate, JSON.stringify(this.AllOrder));
+		const identifier = this._ss.TeudotDetailsEach[0].Client_Id + Type + this._ss.CompanyNumForDuplicate;
+
+		this._ss.allOpenOrders['AllOrder'+identifier] = this.AllOrder;
+		this._storage.handleStoreAllOrderLocalStorageByKey({ key: identifier, data: this.AllOrder });
 
 		this.ConfirmPop = true;
 		this.PopDuplicate = false;

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-dohotbizoimyaadim',
@@ -11,7 +12,7 @@ import { StorageService } from 'src/app/services/storage.service';
 	styleUrls: ['./dohotbizoimyaadim.component.scss'],
 })
 export class DohotbizoimyaadimComponent implements OnInit {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
+	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -61,17 +62,19 @@ export class DohotbizoimyaadimComponent implements OnInit {
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this.HasMultipleCompanys === '2') {
-			if (localStorage.getItem('ShowCompanys') !== null) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
+				this.ShowCompanys = this._storage.getAndParseFromLocalstorage('ShowCompanys');
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
-					this.ShowCompanys = res;
-					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					if (res === 'RequestError' || res === 'ConnectionError') {
+						this.ShowCompanys = undefined;
+						return;
+					}
+					this.ShowCompanys = res.recordset;
+					this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 				});
 			}
 		}
@@ -84,41 +87,24 @@ export class DohotbizoimyaadimComponent implements OnInit {
 			Company: ['', Validators.required],
 		});
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this.Loading = true;
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
-			this._ss.getBizoimYaadim(this.CompanyChoosen).subscribe(res => {
-				this.AllClientsSearch = res;
-				this.AllClientsSearch = this.AllClientsSearch.recordset;
-				this.Bizoim = this.BizoimSwitch = this.AllClientsSearch;
+		this.Loading = true;
 
-				this.test = this.DateToday.toISOString().toString().slice(5, 7);
-				this.test2 = this.DateToday.toISOString().toString().slice(0, 4);
+		this._ss.getBizoimYaadim(this.CompanyChoosen).subscribe(res => {
+			this.AllClientsSearch = res;
+			this.AllClientsSearch = this.AllClientsSearch.recordset;
+			this.Bizoim = this.BizoimSwitch = this.AllClientsSearch;
 
-				// for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				//   this.AllClientsSearch[x].Yy1 = JSON.stringify(this.AllClientsSearch[x].Yy1)
-				//   this.AllClientsSearch[x].Client_Name = this.AllClientsSearch[x].Cn
-				//   this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].Cl
-				//   if (this.AllClientsSearch[x].Mm1 === this.test && this.AllClientsSearch[x].Yy1 === this.test2 && this.AllClientsSearch[x].cm === 1) {
-				//     this.Bizoim.push(this.AllClientsSearch[x])
-				//   }
-				// }
+			this.test = this.DateToday.toISOString().toString().slice(5, 7);
+			this.test2 = this.DateToday.toISOString().toString().slice(0, 4);
+			this.BizoimSwitch = this.AllClientsSearch;
 
-				this.BizoimSwitch = this.AllClientsSearch;
+			this.AllClientsSearch = this.Bizoim;
 
-				this.AllClientsSearch = this.Bizoim;
-
-				// this.Bizoim.sort(function (a, b) {
-				//   return b.Ahuz - a.Ahuz;
-				// });
-
-				this.Loading = false;
-			});
-		} else {
-			this.router.navigate(['login']);
-		}
+			this.Loading = false;
+		});
 
 		const products = await this._storage.getAndParseFromStorage('AllProducts');
 

@@ -25,8 +25,6 @@ export class HelpFormComponent implements OnInit {
 
 	logo = MOBILITY_LOGO;
 
-	// localStorage.setItem('AgentId', this._ss.AgentIdConnected)
-
 	main = true;
 
 	form = this._fb.nonNullable.group({
@@ -53,11 +51,11 @@ export class HelpFormComponent implements OnInit {
 
 		this.customerInfo ??= this._storage.getAndParseCustomerInformation();
 
-		this.agentID = this.agentID ?? localStorage.getItem('AgentId');
+		this.agentID = this.agentID ?? this._storage.getAndParseFromLocalstorage('AgentId', { parseJSON: false });
 
-		this.UserNameConnected = this.UserNameConnected ?? localStorage.getItem('UserName');
+		this.UserNameConnected = this.UserNameConnected ?? this._storage.getAndParseFromLocalstorage('UserName', { parseJSON: false });
 
-		this.agentEmail ||= localStorage.getItem('AgentEmail');
+		this.agentEmail ||= this._storage.getAndParseFromLocalstorage('AgentEmail', { parseJSON: false });
 
 		if (this.agentID) {
 			this.form.controls.text.setValue(`מספר סוכן: ${this.agentID}

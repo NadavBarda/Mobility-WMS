@@ -5,13 +5,14 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { Subject, takeUntil } from 'rxjs';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 @Component({
 	selector: 'app-dohot-agent-categories-performance',
 	templateUrl: './dohot-agent-categories-performance.component.html',
 	styleUrls: ['./dohot-agent-categories-performance.component.scss'],
 })
 export class DohotAgentCategoriesPerformanceComponent implements OnInit, OnDestroy {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
+	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -74,17 +75,19 @@ export class DohotAgentCategoriesPerformanceComponent implements OnInit, OnDestr
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this.HasMultipleCompanys === '2') {
-			if (localStorage.getItem('ShowCompanys') !== null) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
+				this.ShowCompanys = this._storage.getAndParseFromLocalstorage('ShowCompanys');
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
-					this.ShowCompanys = res;
-					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					if (res === 'RequestError' || res === 'ConnectionError') {
+						this.ShowCompanys = undefined;
+						return;
+					}
+					this.ShowCompanys = res.recordset;
+					this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 				});
 			}
 		}
@@ -98,70 +101,47 @@ export class DohotAgentCategoriesPerformanceComponent implements OnInit, OnDestr
 			performance: [],
 		});
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this.Loading = true;
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
-			this._ss.getDohotAgentCategoriesPerformance().subscribe(res => {
-				this.AllClientsSearch = res;
-				this.AllClientsSearch = this.AllClientsSearch.recordset;
-				this.BizoimSwitch = this.AllClientsSearch;
+		this.Loading = true;
 
-				// this.test = this.DateToday.toISOString().toString().slice(5, 7)
-				// this.test2 = this.DateToday.toISOString().toString().slice(0, 4)
+		this._ss.getDohotAgentCategoriesPerformance().subscribe(res => {
+			this.AllClientsSearch = res;
+			this.AllClientsSearch = this.AllClientsSearch.recordset;
+			this.BizoimSwitch = this.AllClientsSearch;
 
-				// for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				//   this.AllClientsSearch[x].Yy1 = JSON.stringify(this.AllClientsSearch[x].Yy1)
-				//   this.AllClientsSearch[x].Client_Name = this.AllClientsSearch[x].cn
-				//   this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].cl
+			this.form.controls['performance'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
+				if (val === '0') {
+					this.AllClientsSearch = this.BizoimSwitch.filter(biz => biz.ahuz >= 99);
+					return;
+				}
+				if (val === '1') {
+					this.AllClientsSearch = this.BizoimSwitch.filter(biz => biz.ahuz < 99 && biz.ahuz >= 50);
+					return;
+				}
+				if (val === '2') {
+					this.AllClientsSearch = this.BizoimSwitch.filter(biz => biz.ahuz < 50);
+					return;
+				}
 
-				//   this.Bizoim.push(this.AllClientsSearch[x])
-
-				// }
-
-				// this.BizoimSwitch = this.AllClientsSearch
-
-				// this.AllClientsSearch = this.Bizoim
-
-				// this.Bizoim.sort(function (a, b) {
-				//   return b.ahuz - a.ahuz;
-				// });
-
-				this.form.controls['performance'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
-					if (val === '0') {
-						this.AllClientsSearch = this.BizoimSwitch.filter(biz => biz.ahuz >= 99);
-						return;
-					}
-					if (val === '1') {
-						this.AllClientsSearch = this.BizoimSwitch.filter(biz => biz.ahuz < 99 && biz.ahuz >= 50);
-						return;
-					}
-					if (val === '2') {
-						this.AllClientsSearch = this.BizoimSwitch.filter(biz => biz.ahuz < 50);
-						return;
-					}
-
-					this.AllClientsSearch = this.BizoimSwitch;
-				});
-
-				this.Loading = false;
-
-				// if (this._ss.ParamBitzoimClientCard !== null) {
-				//   console.log(this._ss.ParamBitzoimClientCard);
-
-				//   let data = this.Bizoim.find(ob => ob.cl === this._ss.ParamBitzoimClientCard);
-				//   if (data !== undefined) {
-				//     console.log(data);
-
-				//     this.MoveToDohotBizoimLekohotEachYear({ClientId:data.cl, AgentId:data.ag, Company:data.cm, Year:data.Yy1,Client_Name:data.Client_Name})
-				//     //{ClientId, AgentId, Company, Year,Client_Name}
-				//   }
-				// }
+				this.AllClientsSearch = this.BizoimSwitch;
 			});
-		} else {
-			this.router.navigate(['login']);
-		}
+
+			this.Loading = false;
+
+			// if (this._ss.ParamBitzoimClientCard !== null) {
+			//   console.log(this._ss.ParamBitzoimClientCard);
+
+			//   let data = this.Bizoim.find(ob => ob.cl === this._ss.ParamBitzoimClientCard);
+			//   if (data !== undefined) {
+			//     console.log(data);
+
+			//     this.MoveToDohotBizoimLekohotEachYear({ClientId:data.cl, AgentId:data.ag, Company:data.cm, Year:data.Yy1,Client_Name:data.Client_Name})
+			//     //{ClientId, AgentId, Company, Year,Client_Name}
+			//   }
+			// }
+		});
 
 		const products = await this._storage.getAndParseFromStorage('AllProducts');
 

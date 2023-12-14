@@ -7,6 +7,7 @@ import { ClientGoals, ClientGoalsDisplay } from 'src/app/Interfaces/goals';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { StorageService } from 'src/app/services/storage.service';
 import { StoreService } from 'src/app/services/store.service';
+import { UserService } from 'src/app/services/user.service';
 import { UtilService } from 'src/app/services/util.service';
 
 const toNormalNumber = ToNormalNumberPipe.prototype.transform;
@@ -17,7 +18,15 @@ const toNormalNumber = ToNormalNumberPipe.prototype.transform;
 	styleUrls: ['./admin-goals.component.scss'],
 })
 export class AdminGoalsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util: UtilService, private _storage: StorageService) {}
+	constructor(
+		private _user: UserService,
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		public _acr: ActivatedRoute,
+		private _util: UtilService,
+		private _storage: StorageService,
+	) {}
 
 	goalsArrayDisplay;
 
@@ -67,25 +76,22 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		this.isClients = this._acr.snapshot.queryParamMap.get('type') === 'clients';
 
 		if (this._ss.CustomerInformation === null) {
-			const CI = localStorage.getItem('CustomerInformation');
+			const CI = this._storage.getAndParseCustomerInformation();
 			if (CI === null) {
 				alert('קרתה שגיאה בקריאת נתונים');
 				history.back();
 				return;
 			}
 
-			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
+			this._ss.CustomerInformation = CI;
 		}
 
-		const [username, agentid] = ['UserName', 'AgentId'].map(key => localStorage.getItem(key));
-
-		if (username === null || agentid === null) {
+		if (!this._user.isLoggedIn()) {
 			this.router.navigate(['login']);
 			return;
 		}
 
-		this._ss.UserNameConnected = username;
-		this._ss.AgentIdConnected = agentid;
+		this._user.updateUserNameAndAgentId();
 
 		this.windowWidth = window.innerWidth;
 		this.resizeObservable$ = fromEvent(window, 'resize');

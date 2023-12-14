@@ -75,8 +75,7 @@ export class LoginComponent implements OnInit {
 		window.scrollTo(0, 0);
 
 		if (this._user.isLoggedIn()) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+			this._user.updateUserNameAndAgentId();
 
 			this.router.navigate(['home'], { replaceUrl: true });
 			return;

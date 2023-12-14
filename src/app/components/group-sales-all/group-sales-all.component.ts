@@ -5,6 +5,7 @@ import { BehaviorSubject, map, Observable, Subject, takeUntil } from 'rxjs';
 import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 import { StoreService } from 'src/app/services/store.service';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-group-sales-all',
@@ -12,7 +13,7 @@ import { StorageService } from 'src/app/services/storage.service';
 	styleUrls: ['./group-sales-all.component.scss'],
 })
 export class GroupSalesAllComponent implements OnInit, OnDestroy {
-	constructor(private _storage: StorageService, private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
+	constructor(private _user: UserService, private _storage: StorageService, private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -71,30 +72,27 @@ export class GroupSalesAllComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this.HasMultipleCompanys === '2') {
-			if (localStorage.getItem('ShowCompanys') !== null) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
+				this.ShowCompanys = this._storage.getAndParseFromLocalstorage('ShowCompanys');
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
-					this.ShowCompanys = res;
-					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					if (res === 'RequestError' || res === 'ConnectionError') {
+						this.ShowCompanys = undefined;
+						return;
+					}
+					this.ShowCompanys = res.recordset;
+					this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 				});
 			}
 		}
 
 		window.scrollTo(0, 0);
 
-		if (!localStorage.getItem('UserName') || !localStorage.getItem('AgentId')) {
-			this.router.navigate(['login']);
-			return;
-		}
-
-		this._ss.UserNameConnected = localStorage.getItem('UserName');
-		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
 		if (this.isAdmin) {
 			this._ss

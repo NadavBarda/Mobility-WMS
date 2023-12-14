@@ -13,6 +13,7 @@ import { StorageService } from 'src/app/services/storage.service';
 import { SQLResponse } from '../../Interfaces/SQL-interfaces';
 
 import { AgentGviaService, colors, Gvia } from 'src/app/services/agent-gvia.service';
+import { UserService } from 'src/app/services/user.service';
 
 const FirstValues = ['DebtCustCode', 'CustOpenDebt', 'OwnerAgentID'] as const;
 const SecondValues = ['DebtDocNum', 'DocTypeName', 'DebtDocCreateDate', 'DebtDocToPayDate', 'DebtDocTotal', 'DebtDocOpenToPay', 'DebtRemark', 'PayTermName'] as const;
@@ -35,6 +36,7 @@ const valuesObject = {
 })
 export class AgentGviaComponent implements OnInit, OnDestroy {
 	constructor(
+		private _user: UserService,
 		private _storage: StorageService,
 		public _ss: StoreService,
 		public router: Router,
@@ -87,23 +89,20 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
-				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation()
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
-		}
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
+
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		if (this._acr.snapshot.queryParamMap.keys.length) {
 			this.clientid = this._acr.snapshot.queryParamMap.get('clientid');
 		}
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this._ss.CustomerInformation.HasMultipleCompanies !== '0') {
 			this.HasMultipleCompanys = Number(this._ss.CustomerInformation.HasMultipleCompanies) + 1;
@@ -115,7 +114,7 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 					next: res => {
 						if (typeof res !== 'string' && res.recordset && res.recordset.length) {
 							this.ShowCompanys = res.recordset;
-							localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+							this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 						} else {
 							this.ShowCompanys = [{ Company: 1, CompanyName: this._ss.CustomerInformation.CustName }];
 						}
@@ -128,16 +127,14 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 			});
 
 			if (!this.ShowCompanys) {
-				if (localStorage.getItem('ShowCompanys') !== null) {
-					this.ShowCompanys = localStorage.getItem('ShowCompanys');
-					this.ShowCompanys = JSON.parse(this.ShowCompanys);
-					this.ShowCompanys.sort((a, b) => a.Company - b.Company);
+				if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
+					this.ShowCompanys = this._storage.getAndParseFromLocalstorage('ShowCompanys').sort((a, b) => a.Company - b.Company);
 				} else {
 					this._ss.GetComppanys().subscribe(res => {
 						this.ShowCompanys = res;
 						this.ShowCompanys = this.ShowCompanys.recordset;
 						this.ShowCompanys.sort((a, b) => a.Company - b.Company);
-						localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+						this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 					});
 				}
 			}

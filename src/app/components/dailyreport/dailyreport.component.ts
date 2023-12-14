@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { CompaniesResponse } from 'src/app/Interfaces/companies';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-dailyreport',
@@ -11,7 +12,7 @@ import { StorageService } from 'src/app/services/storage.service';
 	styleUrls: ['./dailyreport.component.scss'],
 })
 export class DailyreportComponent implements OnInit {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
 	public form: FormGroup;
 	public Teudot;
@@ -30,7 +31,7 @@ export class DailyreportComponent implements OnInit {
 	Intl = Intl;
 	date = Date;
 
-	Admin = localStorage.getItem('Admin');
+	Admin = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false });
 
 	isMultiCompany: boolean = false;
 
@@ -65,12 +66,9 @@ export class DailyreportComponent implements OnInit {
 
 		this._ss.Betipul = 0;
 		this._ss.TeudotDetailsEach = [];
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
-		}
+
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
 		const doctypes = await this._storage.getAndParseFromStorage('AllDocTypesSave');
 
@@ -123,13 +121,13 @@ export class DailyreportComponent implements OnInit {
 					if (!this.isMultiCompany) {
 						resolve();
 					}
-					if (localStorage.getItem('ShowCompanys') !== null) {
-						this.companies = JSON.parse(localStorage.getItem('ShowCompanys'));
+					if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
+						this.companies = this._storage.getAndParseFromLocalstorage('ShowCompanys');
 						resolve();
 					} else {
 						this._ss.GetComppanys().subscribe((res: any) => {
 							if (res.recordset && res.recordset.length > 0) {
-								localStorage.setItem('ShowCompanys', JSON.stringify(res.recordset));
+								this._storage.handleStoreLocalStorageByKey({ key: 'ShowCompanys', data: res.recordset, stringify: true });
 								resolve();
 							}
 						});

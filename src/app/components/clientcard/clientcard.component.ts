@@ -67,9 +67,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 		this.online = window.navigator.onLine;
 
-		if (localStorage.getItem('Admin') !== null) {
-			this.Admin = localStorage.getItem('Admin');
-		}
+		this.Admin = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) ?? this.Admin;
 
 		if (this.Admin && this.Admin.includes('b2b')) {
 			this.isB2BAgent = true;

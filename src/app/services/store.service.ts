@@ -68,7 +68,8 @@ import {
 import { DeviceInfoService } from './device-info.service';
 import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.component';
 import { SecondGroup } from '../Interfaces/groups';
-import { StorageService, TDB_KEYS } from './storage.service';
+import { StorageService, TDB_KEYS, TLS_KEYS } from './storage.service';
+import { AllOrder } from '../Interfaces/all-products';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -1627,6 +1628,20 @@ export class StoreService {
 			.catch(err => {
 				console.log(err);
 			});
+	}
+
+	getAllOrderStorageKeyIdentifier() {
+		return (this.OneClientInfo.ClientId + this.DocType + this.OneClientInfo.company) as TLS_KEYS;
+	}
+
+	updateAllOrderAndStoreInStorage({ key, data }: { key: string; data: AllOrder[] }) {
+		this.allOpenOrders['AllOrder' + key] = data;
+		if (!data?.length) {
+			delete this.allOpenOrders['AllOrder' + key];
+			this._storage.removeLocalDBUpdate(key as TLS_KEYS);
+			return;
+		}
+		this._storage.handleStoreAllOrderLocalStorageByKey({ key, data });
 	}
 }
 

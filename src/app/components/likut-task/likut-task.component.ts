@@ -74,7 +74,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	});
 	allProducts: Record<string, AllProducts> = {};
 	AllOrder = [];
-	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
+	Admin: AdminTypes | null = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) as AdminTypes | null;
 
 	checkboxState: { [productAndTeudaNum: string]: boolean } = {};
 	validQuantitiesState: { [productAndTeudaNum: string]: boolean } = {};
@@ -161,8 +161,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	@ViewChild('price') priceInput: ElementRef<HTMLInputElement>;
 	@ViewChild('discount') discountInput: ElementRef<HTMLInputElement>;
 	async ngOnInit() {
-		// let products: any = localStorage.getItem('AllProducts') || '';
-
 		let products = await this._storage.getAndParseFromStorage('AllProducts');
 
 		if (!products || !this.Admin) {
@@ -179,9 +177,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 				products = products[0];
 			} catch (error) {
-				localStorage.setItem('Updating', 'true');
+				this._storage.handleStoreLocalStorageByKey({ key: 'Updating', data: true, stringify: true });
 
-				localStorage.removeItem('refresh');
+				this._storage.removeLocalDBUpdate('refresh');
 				alert(this._text.store.missingStoredData);
 				this._router.navigate(['home'], { replaceUrl: true });
 				return;
@@ -190,13 +188,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange');
 		this.windowVisibilitySubscription$ = this.windowVisibilityObservable$.pipe(takeUntil(this.destroy$)).subscribe(() => {
-			const ls = localStorage.getItem('lastupdate');
-			if (ls === null) {
+			const ls = this._storage.getAndParseFromLocalstorage('lastupdate');
+			if (!ls) {
 				this._router.navigate(['home']);
 				return;
 			}
 
-			const Datetwo = JSON.parse(ls);
+			const Datetwo = ls;
 			const date = new Date().toISOString().slice(0, 10);
 
 			if (Datetwo.toString().slice(0, 10) !== date) {
@@ -1579,7 +1577,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 		// if (mode === 'get') {
 		// 	if (!key || !clientid || !address || !status) return;
-		// 	const stored = localStorage.getItem(key);
 		// 	if (stored) {
 		// 		const parsed: { sub: ProductDisplay[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string } }
 		// 		if (parsed?.sub?.length && this.pageMode$.value.includes('truck')) {
@@ -1597,10 +1594,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		// }
 		if (mode === 'set') {
 			this._truckDistribution.truckDistributionOpened.sub = newValue.map(task => task.truckTask as TruckDistributionSubOpened);
-			// const main = this._truckDistribution.truckDistributionOpened.task;
-			// const finishOptions = this._truckDistribution.truckDistributionOpened.finishOptions;
-
-			// localStorage.setItem(key, stringified);
 		}
 	}
 

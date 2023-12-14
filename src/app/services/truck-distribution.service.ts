@@ -18,6 +18,7 @@ import {
 } from '../Interfaces/truck-distribution';
 import { AdminTypes } from '../Interfaces/users';
 import { IndexedDBService } from './indexed-db.service';
+import { StorageService, TLS_KEYS } from './storage.service';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from './truck-loading.service';
@@ -26,7 +27,7 @@ import { TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from './truck-loading.serv
 	providedIn: 'root',
 })
 export class TruckDistributionService {
-	constructor(private _ss: StoreService, private _text: TextService, private _idb: IndexedDBService) {
+	constructor(private _storage: StorageService, private _ss: StoreService, private _text: TextService, private _idb: IndexedDBService) {
 		this.init();
 	}
 
@@ -181,7 +182,7 @@ export class TruckDistributionService {
 		const { clientid, address, status } = this.truckDistributionOpened.task;
 		const key = `Task-${clientid},${status},${address}`;
 
-		localStorage.removeItem(key);
+		this._storage.removeLocalDBUpdate(key as TLS_KEYS);
 		try {
 			await this._idb.deleteImage(key);
 			await this._idb.deleteTruckDistributionTask(key);

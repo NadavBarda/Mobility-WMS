@@ -105,7 +105,7 @@ export class AlertService {
 		});
 
 		if (MsgTypeOptions[filterBy].onlyOnce) {
-			localStorage.setItem('alerted', 'true');
+			this._storage.storeLocalDBUpdate('alerted', 'true', { stringify: false });
 			this.hasAlreadyAlertedOnceToday = true;
 			this._storage.storeLocalDBUpdate('Alerts', this.Alerts);
 		}

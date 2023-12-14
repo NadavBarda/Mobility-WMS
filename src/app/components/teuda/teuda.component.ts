@@ -17,7 +17,7 @@ import { normalizeNumber } from 'src/app/Utility/functions';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { ItemPacks } from 'src/app/Interfaces/SQL-morning-responses';
-import { StorageService } from 'src/app/services/storage.service';
+import { StorageService, TLS_KEYS } from 'src/app/services/storage.service';
 // import { SpecialInfoDialog } from '../products/products.component';
 
 type Heara = { text: string; id: number };
@@ -166,6 +166,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	isEmailPickPopupOpen = false;
 
 	windowWidth = innerWidth;
+
+	readonly storageKey = this._ss.getAllOrderStorageKeyIdentifier();
 
 	hasSpecials = ['1', '2', '3'].includes(this._ss.CustomerInformation.HasSpecials);
 
@@ -351,9 +353,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this._ss.Heara1 = 1;
 		}
 
-		if (localStorage.getItem('Admin') !== null) {
-			this.Admin = localStorage.getItem('Admin');
-		}
+		this.Admin = localStorage.getItem('Admin') ?? this.Admin;
 
 		if (this.Admin) {
 			this.isB2BAgent = this.Admin.includes('b2b');
@@ -374,9 +374,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.showHideFourStep = true;
 		}
 
-		if (localStorage.getItem('ShowProfit') !== null) {
-			this.ShowProfit = localStorage.getItem('ShowProfit');
-		}
+		this.ShowProfit = localStorage.getItem('ShowProfit') ?? this.ShowProfit;
 
 		const { AddToSupplyDate } = this._ss.CustomerInformation;
 
@@ -424,15 +422,13 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (localStorage.getItem('OrderStatus') !== null) {
-			this.OrderStatusNumber = localStorage.getItem('OrderStatus');
-			if (this._ss.CustNum === '10141') {
-				this.OrderStatusNumber = '2';
-			}
+		this.OrderStatusNumber = localStorage.getItem('OrderStatus') ?? this.OrderStatusNumber;
+		if (this.OrderStatusNumber && this._ss.CustNum === '10141') {
+			this.OrderStatusNumber = '2';
 		}
 
 		const localstorageKeysArray = ['HearaNewOrder', 'HearaNewOrder1', 'HearaNewOrder2', 'HearaNewOrder3', 'HearaNewOrder4', 'SupplyDateTeuda', 'AllOrder', 'Email'] as const,
-			identifier = '' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company;
+			identifier = this.storageKey;
 
 		for (const key of localstorageKeysArray) {
 			const ls = localStorage.getItem(key + identifier);
@@ -527,11 +523,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.buildItempackRecord();
 		}
 
-		console.log(this.AllOrder && this.AllOrder[0]);
 		this.handleObligoCheck({ alertObligoWarning: true });
 		this.GeneralFunction();
 
-		console.log(this.AllOrder && this.AllOrder[0]);
+		console.log(this.AllOrder);
 
 		if (this.hasSpecials) {
 			this.populateSpecials();
@@ -584,6 +579,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
+
+		this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 	}
 
 	handleFormInteractivity() {
@@ -692,7 +689,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		const products = await this._storage.getAndParseFromStorage('AllProducts');
 
 		if (!products) {
-			localStorage.removeItem('lastupdate');
+			this._storage.removeLocalDBUpdate('lastupdate');
 			alert('ישנה תקלה, אנא עדכנו נתונים ונסו שנית');
 			this.router.navigate(['home']);
 		}
@@ -708,7 +705,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.SupplyDateTeuda = e.target.value;
 		}
 
-		localStorage.setItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, this.form.controls.SupplyDate.value);
+		this._storage.storeLocalDBUpdate(('SupplyDateTeuda' + this.storageKey) as TLS_KEYS, this.form.controls.SupplyDate.value, { stringify: false });
 	}
 
 	CloseStockAlert() {
@@ -812,7 +809,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		this.TotalSumOAllOrderProfit = ((this.TotalSumOAllOrderProfit - this.AllOrderProfit) / this.TotalSumOAllOrderProfit) * 100;
 
-		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+		this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 	}
 
 	SupplyDateFunction() {
@@ -820,7 +817,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		this.form.controls.SupplyDate.setValue(this.SupplyDateTeuda);
 
-		localStorage.setItem('SupplyDateTeuda' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, this.form.controls.SupplyDate.value);
+		this._storage.storeLocalDBUpdate(('SupplyDateTeuda' + this.storageKey) as TLS_KEYS, this.form.controls.SupplyDate.value, { stringify: false });
 	}
 
 	SupplyAdressFunction() {
@@ -841,19 +838,25 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		this.CancelOrder = false;
 	}
 
-	YesCancelOrder() {
-		this.clearLocalStorageOfOrder();
+	async YesCancelOrder() {
+		await this.clearLocalStorageOfOrder();
 
 		this.router.navigate(['products'], { replaceUrl: true });
 	}
 
-	clearLocalStorageOfOrder() {
-		const localstorageKeysArray = ['HearaNewOrder', 'HearaNewOrder1', 'HearaNewOrder2', 'HearaNewOrder3', 'HearaNewOrder4', 'SupplyDateTeuda', 'AllOrder'],
-			identifier = '' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company;
+	async clearLocalStorageOfOrder() {
+		const localstorageKeysArray = ['HearaNewOrder', 'HearaNewOrder1', 'HearaNewOrder2', 'HearaNewOrder3', 'HearaNewOrder4', 'SupplyDateTeuda'],
+			identifier = this.storageKey;
 
 		for (const key of localstorageKeysArray) {
-			localStorage.removeItem(key + identifier);
+			this._storage.removeLocalDBUpdate((key + identifier) as TLS_KEYS);
 		}
+
+		this._storage.removeLocalDBUpdate(`AllOrder${identifier}` as TLS_KEYS);
+		this.AllOrder = this.AllOrderSwitch = this.AllProductsSearch = this.AllProducts = [];
+		delete this._ss.allOpenOrders[`AllOrder${identifier}`];
+
+		await this._storage.storeLocalDBUpdate('AllOrder', this._ss.allOpenOrders);
 	}
 
 	SendTeudaFunction() {
@@ -917,7 +920,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		this.AllProductsSearch = this.AllProducts = this.AllOrder;
 
-		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+		this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 
 		this.GeneralFunction();
 
@@ -938,8 +941,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	HearaForOrder(hearaID: '' | 1 | 2 | 3 | 4 | 5 = '') {
 		const remark = this.form.controls['HearaForOrder' + hearaID].value;
-		const { ClientId, company } = this._ss.OneClientInfo;
-		const { DocType } = this._ss;
 
 		if (!hearaID) {
 			this.HearaNewOrder = remark;
@@ -947,7 +948,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this._ss['HearaNewOrder' + hearaID] = remark;
 		}
 
-		localStorage.setItem(`HearaNewOrder${hearaID}${ClientId}${DocType}${company}`, remark);
+		this._storage.storeLocalDBUpdate(`HearaNewOrder${hearaID}` as TLS_KEYS, remark, { stringify: false });
 	}
 
 	HearaExtra = [];
@@ -1039,13 +1040,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		product.YehidotPrice = product.TeudaQuantity * Price;
 
-		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-
 		if (product.TeudaQuantity <= 0 && TeudaPackQuantity <= 0 && TeudaBonusQuantity <= 0) {
 			this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
 			this.AllProducts = this.AllOrder;
-			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 		}
+		this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 
 		this.GeneralFunction();
 	}
@@ -1067,7 +1066,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		} else {
 			product.TeudaPackQuantity++;
 			product.ArizotPrice = product.TeudaPackQuantity * ItemPack * Price;
-			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+			this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 		}
 		this.GeneralFunction();
 	}
@@ -1085,13 +1085,14 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		// if (product.TeudaPackQuantity > 0) {
 		product.ArizotPrice = product.TeudaPackQuantity * ItemPack;
 		product.ArizotPrice = product.ArizotPrice * Price;
-		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+		this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 
 		if (product.TeudaQuantity === 0 && product.TeudaPackQuantity === 0 && product.TeudaBonusQuantity === 0) {
 			this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
 			this.AllProducts = this.AllOrder;
 
-			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+			this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 		}
 		// }
 		this.GeneralFunction();
@@ -1109,14 +1110,16 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = this.form.controls['Yehidot'].value;
 			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
 				+this.form.controls['Yehidot'].value * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
-			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+			this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 		}
 		if (this.form.controls['Yehidot'].value === null) {
 			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0;
 			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity *
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
-			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+			this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 		}
 
 		this.GeneralFunction();
@@ -1137,7 +1140,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice *
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
-			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+			this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 		}
 
 		if (this.form.controls['Arizot'].value === null) {
@@ -1147,7 +1151,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice *
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
-			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+			this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 		}
 
 		this.GeneralFunction();
@@ -1160,7 +1165,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			item.TeudaDiscount = this._ss.OneClientInfo.CustDiscount;
 		}
 
-		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+		this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 
 		this.GeneralFunction();
 	}
@@ -1554,7 +1559,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 								res => {
 									console.log(res);
 
-									localStorage.setItem('res', JSON.stringify(res));
+									this._storage.handleStoreLocalStorageByKey({ key: 'res', data: res, stringify: true });
 
 									if (res === 'RequestError' || res === 'ConnectionError') {
 										this.orderError = true;
@@ -1583,7 +1588,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 											}
 
 											this.DailyOrder.push({ Order: this.AAABBB });
-											localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+											this._storage.handleStoreLocalStorageByKey({ key: 'DailyOrder', data: this.DailyOrder, stringify: true });
 										} else {
 											this.AAABBB = [];
 											for (let x = 0; x < this.AllOrder.length; x++) {
@@ -1600,22 +1605,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 												});
 											}
 											this.DailyOrder.push({ Order: this.AAABBB });
-											localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+											this._storage.handleStoreLocalStorageByKey({ key: 'DailyOrder', data: this.DailyOrder, stringify: true });
 										}
 
 										this.clearLocalStorageOfOrder();
-
-										// if (this.form.controls['Email'].value.length > 5) {
-										// 	this._ss
-										// 		.Email({
-										// 			Email: this.form.controls['Email'].value,
-										// 			TeudaNum: this.NewCart,
-										// 			Total: this.TotalSumOAllOrder,
-										// 			Teuda: JSON.stringify(this.AllOrder),
-										// 			CompanyName: this._ss.CustomerInformation.CustName,
-										// 		})
-										// 		.subscribe(res => {});
-										// }
 
 										this.BackArrowPop = true;
 										this.OrderGood = true;
@@ -1637,15 +1630,13 @@ export class TeudaComponent implements OnInit, OnDestroy {
 								err => {
 									console.log(err);
 
-									localStorage.setItem('err', JSON.stringify(err));
+									this._storage.storeLocalDBUpdate('err', err);
 
 									this.orderError = true;
 									this.OrderGood = false;
 									this.DrivingTruckPop = false;
 									this.BackArrowPop = true;
 									this._ss.OrderInProcess = false;
-
-									// localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder.map(ord => ({...ord, failed:true}))));
 								},
 							);
 					} else {
@@ -1666,7 +1657,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 								res => {
 									console.log(res);
 
-									localStorage.setItem('res', JSON.stringify(res));
+									this._storage.handleStoreLocalStorageByKey({ key: 'res', data: res, stringify: true });
 
 									if (res === 'RequestError' || res === 'ConnectionError') {
 										this.orderError = true;
@@ -1695,7 +1686,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 											}
 
 											this.DailyOrder.push({ Order: this.AAABBB });
-											localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+											this._storage.handleStoreLocalStorageByKey({ key: 'DailyOrder', data: this.DailyOrder, stringify: true });
 										} else {
 											this.AAABBB = [];
 											for (let x = 0; x < this.AllOrder.length; x++) {
@@ -1712,7 +1703,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 												});
 											}
 											this.DailyOrder.push({ Order: this.AAABBB });
-											localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+											this._storage.handleStoreLocalStorageByKey({ key: 'DailyOrder', data: this.DailyOrder, stringify: true });
 										}
 
 										this.clearLocalStorageOfOrder();
@@ -1749,15 +1740,13 @@ export class TeudaComponent implements OnInit, OnDestroy {
 								err => {
 									console.log(err);
 
-									localStorage.setItem('err', JSON.stringify(err));
+									this._storage.handleStoreLocalStorageByKey({ key: 'err', data: err, stringify: true });
 
 									this.orderError = true;
 									this.OrderGood = false;
 									this.DrivingTruckPop = false;
 									this.BackArrowPop = true;
 									this._ss.OrderInProcess = false;
-
-									// localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder.map(ord => ({...ord, failed:true}))));
 								},
 							);
 					}
@@ -1793,7 +1782,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput =
 						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PermPrice;
 
-					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+					this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 				} else {
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = OrderState.changedPrice;
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = this.form.controls.ChangePrice.value;
@@ -1803,7 +1792,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0;
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.form.controls.ChangePrice.value;
 
-					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+					this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 				}
 			}
 		}
@@ -1820,7 +1809,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput =
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PermPrice;
 
-				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+				this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 			}
 		}, 100);
 
@@ -1834,7 +1823,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity *
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
-			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+			this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 			this.GeneralFunction();
 		}, 200);
 	}
@@ -1957,7 +1947,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = Price;
 						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0;
 						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price;
-						localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+						this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 					} else {
 						if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc === OrderState.changedPrice) {
 							this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = OrderState.changedBothDiscountAndPrice;
@@ -1970,7 +1961,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = Price - this.PriceAhoz;
 						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = this.form.controls.ChangeDiscount.value;
 						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price - this.PriceAhoz;
-						localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+						this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 					}
 				}
 			}
@@ -1985,7 +1977,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0;
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0;
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price;
-					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+					this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 				}
 			}, 100);
 
@@ -1999,7 +1992,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity *
 					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
-				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+				this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 				this.GeneralFunction();
 			}, 200);
 		}
@@ -2064,7 +2058,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			}
 
 			product.TeudaItemRemark = inputted ? inputted : 'אין הערה';
-			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+			this._ss.updateAllOrderAndStoreInStorage({ key: this.storageKey, data: this.AllOrder });
 		}
 	}
 

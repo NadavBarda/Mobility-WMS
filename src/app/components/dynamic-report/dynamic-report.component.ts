@@ -4,7 +4,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { BehaviorSubject, Subject, Observable, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
 import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 import { AppStyleService } from 'src/app/services/app-style.service';
+import { StorageService } from 'src/app/services/storage.service';
 import { StoreService } from 'src/app/services/store.service';
+import { UserService } from 'src/app/services/user.service';
 import { UtilService, ExcelObject } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
 
@@ -29,7 +31,16 @@ const valuesObject = {
 	styleUrls: ['./dynamic-report.component.scss'],
 })
 export class DynamicReportComponent implements OnInit, OnDestroy, AfterViewInit {
-	constructor(public _router: Router, public _fb: FormBuilder, public _util: UtilService, public _ss: StoreService, private _acr: ActivatedRoute, private _style: AppStyleService) {}
+	constructor(
+		private _user: UserService,
+		private _storage: StorageService,
+		public _router: Router,
+		public _fb: FormBuilder,
+		public _util: UtilService,
+		public _ss: StoreService,
+		private _acr: ActivatedRoute,
+		private _style: AppStyleService,
+	) {}
 
 	public form: FormGroup;
 	public AllClientsSearch;
@@ -70,107 +81,15 @@ export class DynamicReportComponent implements OnInit, OnDestroy, AfterViewInit 
 	@ViewChild('header') header: ElementRef<HTMLHeadingElement>;
 
 	async ngOnInit() {
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this._router.navigate(['home']);
-		}
+		const isLogged = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!isLogged) return;
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this._ss.CustomerInformation.HasMultipleCompanies !== '0') {
 			this.HasMultipleCompanys = Number(this._ss.CustomerInformation.HasMultipleCompanies) + 1;
 		}
-
-		// if (this.HasMultipleCompanys > 1) {
-		// 	await new Promise<void>(resolve => {
-		// 		this._ss.GetCompaniesWithoutAgent().subscribe({
-		// 			next: res => {
-		// 				if (typeof res !== 'string' && res.recordset && res.recordset.length) {
-		// 					this.ShowCompanys = res.recordset;
-		// 					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
-		// 				} else {
-		// 					this.ShowCompanys = [{ Company: 1, CompanyName: this._ss.CustomerInformation.CustName }];
-		// 				}
-		// 				resolve();
-		// 			},
-		// 			error: err => {
-		// 				resolve();
-		// 			},
-		// 		});
-		// 	});
-
-		// 	if (!this.ShowCompanys) {
-		// 		if (localStorage.getItem('ShowCompanys') !== null) {
-		// 			this.ShowCompanys = localStorage.getItem('ShowCompanys');
-		// 			this.ShowCompanys = JSON.parse(this.ShowCompanys);
-		// 			this.ShowCompanys.sort((a, b) => a.Company - b.Company);
-		// 		} else {
-		// 			this._ss.GetComppanys().subscribe(res => {
-		// 				this.ShowCompanys = res;
-		// 				this.ShowCompanys = this.ShowCompanys.recordset;
-		// 				this.ShowCompanys.sort((a, b) => a.Company - b.Company);
-		// 				localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
-		// 			});
-		// 		}
-		// 	}
-		// } else {
-		// 	this.ShowCompanys = [{ Company: 1, CompanyName: this._ss.CustomerInformation.CustName }];
-		// }
-
-		// this.form = this._fb.group({
-		// 	ClientSearch: ['', Validators.required],
-		// 	Company: ['', Validators.required],
-		// });
-
-		// if (this._ss.CustomerInformation.YaadAgents === '1') {
-		// 	this.hasAgentsGoals = true;
-		// }
-
-		// if (this._ss.openDohotThirdOnAgent) {
-		// 	const { ag, agn } = this._ss.openDohotThirdOnAgent;
-		// 	this.First = false;
-		// 	this.ThirdPageAdminAgentsSales(ag, 1, agn);
-		// 	return;
-		// }
-
-		// if (this._ss.openDohotFourthOnAgent) {
-		// 	const { ag, agn, month } = this._ss.openDohotFourthOnAgent;
-		// 	this.First = false;
-		// 	this.selectedAgent = ag + ' ' + agn;
-		// 	this.FourthPageAdminAgentsSales(+month + 1, new Date().getFullYear(), ag, 1);
-		// 	return;
-		// }
-
-		// if (this._ss.CustomerInformation.Submanagers == '1') {
-		// 	if (!this._ss.agentsOfSubmanager.length) {
-		// 		this._ss.getAdminAgents().subscribe({
-		// 			next: res => {
-		// 				if (typeof res == 'string') {
-		// 					alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
-		// 					return;
-		// 				}
-
-		// 				this.agentsToGet = res.recordset.map(obj => obj.Agent);
-		// 				this.agentsToGet.push(this._ss.AgentIdConnected);
-
-		// 				this._ss.agentsOfSubmanager = this.agentsToGet;
-
-		// 				this.getFirstPage();
-		// 			},
-		// 			error: err => {
-		// 				alert('שגיאת שרת');
-		// 			},
-		// 		});
-		// 	} else {
-		// 		this.agentsToGet = this._ss.agentsOfSubmanager;
-		// 		this.getFirstPage();
-		// 	}
-		// } else {
-		// 	this.getFirstPage();
-		// }
 
 		if (!this.reportEndpoint) {
 			this._router.navigate(['home']);
@@ -279,205 +198,12 @@ export class DynamicReportComponent implements OnInit, OnDestroy, AfterViewInit 
 	}
 
 	goBack() {
-		// if (this.First === true) {
 		history.back();
-		// }
-
-		// if (this.Second === true) {
-		// 	this.First = true;
-		// 	this.Second = false;
-
-		// 	this.refreshSubjects('agentsSalesAll');
-		// }
-
-		// if (this.Third === true) {
-		// 	if (this._ss.openDohotThirdOnAgent) {
-		// 		history.back();
-		// 	}
-		// 	this.Second = true;
-		// 	this.Third = false;
-
-		// 	this.refreshSubjects('agentsSalesAllSecond');
-		// }
-
-		// if (this.Fourth === true) {
-		// 	if (this._ss.openDohotFourthOnAgent) {
-		// 		history.back();
-		// 	}
-
-		// 	if (this.isInMonthView) {
-		// 		this.Fourth = false;
-		// 		this.Second = true;
-		// 		this.refreshSubjects('agentsSalesAllSecond');
-		// 		return;
-		// 	}
-		// 	this.Third = true;
-		// 	this.Fourth = false;
-		// 	this.DayArray = [];
-
-		// 	this.refreshSubjects('agentsSalesAllThird');
-		// }
-
-		// if (this.Fifth === true) {
-		// 	this.Fourth = true;
-		// 	this.Fifth = false;
-
-		// 	this.refreshSubjects('agentsSalesAllFourth');
-		// }
-
-		// if (this.Sixth === true) {
-		// 	this.Fifth = true;
-		// 	this.Sixth = false;
-
-		// 	this.refreshSubjects('agentsSalesAllFifth');
-		// }
 	}
 
 	getFirstPage() {
-		const currentYear = new Date().getFullYear();
-
-		// if (!this.agentsToGet.length) {
-		// 	this._ss.GetAllAgents().subscribe(res => {
-		// 		if (typeof res == 'string') {
-		// 			console.log("Couldn't get agents");
-		// 			return;
-		// 		}
-
-		// 		this.agentsFromV_Users = res.recordset.filter(ag => !ag.Admin.includes('b2b'));
-		// 	});
-		// }
-
 		if (this._ss.CustomerInformation.CustChange3 === '1' || this._ss.CustomerInformation.YaadAgents == '1') {
 			const cm = this.ShowCompanys && this.ShowCompanys.length ? this.ShowCompanys.length : 1;
-
-			// this._ss.getAgentsGoals(this.agentsToGet, cm).subscribe({
-			// 	next: (res: any) => {
-			// 		this.AgentsSalesAllSecond = res.recordset.reduce((prev, curr) => {
-			// 			const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode && arr.cm === (curr.cm || 1));
-			// 			let cmName = this._ss.CustomerInformation.CustName;
-
-			// 			if (this.ShowCompanys && this.ShowCompanys.length && this.HasMultipleCompanys > 1) {
-			// 				const company = this.ShowCompanys[curr.cm - 1];
-			// 				if (company) {
-			// 					cmName = company.CompanyName;
-			// 				}
-			// 			}
-
-			// 			if (agent) {
-			// 				agent.currentYearGoal += curr.Year === currentYear ? curr.Yaad2 || curr.Yaad : null;
-			// 				// agent.previousYearGoal += curr.Year === currentYear ? null : curr.Yaad2 || curr.Yaad;
-			// 				agent.total += curr.Tot || 0;
-			// 				agent.lastYearTotal += curr.Ltot || 0;
-			// 			} else {
-			// 				prev.push({
-			// 					AgentCode: curr.AgentCode,
-			// 					AgentName: curr.AgentName,
-			// 					currentYearGoal: curr.Year === currentYear ? curr.Yaad2 || curr.Yaad : 0,
-			// 					// previousYearGoal: curr.Year === currentYear ? 0 : curr.Yaad2 || curr.Yaad,
-			// 					total: curr.Tot || 0,
-			// 					lastYearTotal: curr.Ltot || 0,
-			// 					cm: curr.cm || 1,
-			// 					CompanyName: cmName,
-			// 				});
-			// 			}
-			// 			return prev;
-			// 		}, []);
-
-			// 		this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.map(gl => {
-			// 			if (gl.total && gl.currentYearGoal) {
-			// 				gl.advancementPercentage = (gl.total / gl.currentYearGoal) * 100;
-			// 			}
-			// 			if (gl.total && gl.lastYearTotal) {
-			// 				gl.growthPercentage = (gl.total / gl.lastYearTotal) * 100;
-			// 			}
-			// 			return gl;
-			// 		});
-
-			// 		this.AgentsSalesAll = res.recordset.reduce((prev, curr) => {
-			// 			const cm = curr.cm || 1;
-
-			// 			let cmName = this._ss.CustomerInformation.CustName;
-			// 			if (this.ShowCompanys && this.ShowCompanys.length && this.HasMultipleCompanys > 1) {
-			// 				const company = this.ShowCompanys[cm - 1];
-			// 				if (company) {
-			// 					cmName = company.CompanyName;
-			// 				}
-			// 			}
-
-			// 			if (prev[cm]) {
-			// 				prev[cm].tot += curr.Tot;
-			// 				prev[cm].ltot += curr.Ltot;
-
-			// 				// += false turns into 0
-			// 				if (currentYear === curr.Year) {
-			// 					prev[cm].currentYearGoal += curr.Yaad2 || curr.Yaad || 0;
-			// 				}
-			// 			} else {
-			// 				prev[cm] = {
-			// 					tot: curr.Tot || 0,
-			// 					ltot: curr.Ltot || 0,
-			// 					currentYearGoal: curr.Yaad2 || curr.Yaad || 0,
-			// 					cm,
-			// 					CompanyName: cmName,
-			// 				};
-			// 			}
-
-			// 			return prev;
-			// 		}, []);
-
-			// 		this.AgentsSalesAll = this.AgentsSalesAll.filter(obj => obj);
-
-			// 		this.agentResponseWithGoals = res.recordset;
-
-			// 		this.AgentsSalesAll = this.AgentsSalesAll.map(obj => ({
-			// 			...obj,
-			// 			ahuz: isFinite(obj.tot / obj.ltot) ? (obj.tot / obj.ltot) * 100 : 0,
-			// 			advancementPercentage: isFinite(obj.tot / obj.currentYearGoal) ? (obj.tot / obj.currentYearGoal) * 100 : 0,
-			// 		}));
-
-			// 		if (this.HasMultipleCompanys > 1) {
-			// 			for (let x = 0; x < this.AgentsSalesAll.length; x++) {
-			// 				for (let y = 0; y < this.ShowCompanys.length; y++) {
-			// 					if (this.AgentsSalesAll[x].cm === this.ShowCompanys[y].Company) {
-			// 						this.AgentsSalesAll[x].CompanyName = this.ShowCompanys[y].CompanyName;
-			// 					}
-			// 				}
-			// 			}
-			// 		}
-
-			// 		setTimeout(() => {
-			// 			this.refreshSubjects('agentsSalesAll');
-			// 		}, 0);
-
-			// 		this.loading = false;
-			// 	},
-			// 	error: err => {
-			// 		alert('שגיאת תקשורת, אנא נסה שנית מאוחר יותר.');
-			// 	},
-			// });
-		} else {
-			// this._ss.AdminAgentsSales(this.agentsToGet).subscribe({
-			// 	next: res => {
-			// 		this.AgentsSalesAll = res;
-			// 		this.AgentsSalesAll = this.AgentsSalesAll.recordset;
-			// 		// if (this.HasMultipleCompanys > 1) {
-			// 		for (let x = 0; x < this.AgentsSalesAll.length; x++) {
-			// 			for (let y = 0; y < this.ShowCompanys.length; y++) {
-			// 				if (this.AgentsSalesAll[x].cm === this.ShowCompanys[y].Company) {
-			// 					this.AgentsSalesAll[x].CompanyName = this.ShowCompanys[y].CompanyName;
-			// 				}
-			// 			}
-			// 		}
-			// 		// }
-			// 		this.loading = false;
-			// 		this.refreshSubjects('agentsSalesAll');
-			// 	},
-			// 	error: err => {
-			// 		alert('ישנה תקלה בשרת');
-			// 		history.back();
-			// 		this.loading = false;
-			// 	},
-			// });
 		}
 	}
 
@@ -487,15 +213,9 @@ export class DynamicReportComponent implements OnInit, OnDestroy, AfterViewInit 
 
 		this.loading = true;
 		if (typeof month === 'number') {
-			// if (this.hasAgentsGoals) {
-			// 	this.SecondPageAdminAgentsSalesMonthWithGoals(month);
-			// 	return;
-			// }
 			this.SecondPageAdminAgentsSalesMonth(month);
 			return;
 		}
-
-		// this.isInMonthView = false;
 
 		let cm;
 
@@ -504,101 +224,19 @@ export class DynamicReportComponent implements OnInit, OnDestroy, AfterViewInit 
 		}
 
 		if (this._ss.CustomerInformation.CustChange3 !== '1' && this._ss.CustomerInformation.YaadAgents !== '1') {
-			// this._ss.AdminAgentsSalesSecond(company, this.agentsToGet).subscribe(
-			// 	res => {
-			// 		if (typeof res === 'string') {
-			// 			alert('ישנה תקלה בשרת, לא ניתן לראות נתונים');
-			// 			return history.back();
-			// 		}
-			// 		this.AgentsSalesAllSecond = res.recordset;
-			// 		this.AgentsSalesAllSecond.sort((a, b) => (a.AgentCode ?? a.ag) - (b.AgentCode ?? b.ag));
-			// 		this._ss.GetAllAgents().subscribe({
-			// 			next: res => {
-			// 				if (typeof res == 'string') {
-			// 					console.log("Couldn't get agents");
-			// 					this.loading = false;
-			// 					return;
-			// 				}
-			// 				this.agentsFromV_Users = res.recordset;
-			// 				const usersHash = this.agentsFromV_Users.reduce((prev, curr) => {
-			// 					prev[curr.AgentID] = { Admin: curr.Admin, UserName: curr.UserName };
-			// 					return prev;
-			// 				}, {});
-			// 				if (this.agentsFromV_Users && this.agentsFromV_Users.length) {
-			// 					this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.map(agent => ({
-			// 						...agent,
-			// 						...usersHash[agent.ag],
-			// 						agn: usersHash[agent.ag]?.UserName,
-			// 					}));
-			// 					console.log(this.AgentsSalesAllSecond);
-			// 				}
-			// 				this.AgentsSalesAllSecond = this.AgentsSalesAllSecond.filter(ag => ag.Admin !== 'b2b');
-			// 				// this.AgentsSalesAllSecond.sort((a,b)=> (a.AgentCode ?? a.ag) - (b.AgentCode ?? b.ag))
-			// 				console.log(this.AgentsSalesAllSecond);
-			// 				this.refreshSubjects('agentsSalesAllSecond');
-			// 				this.loading = false;
-			// 			},
-			// 			error: err => {
-			// 				console.log("Couldn't get agents");
-			// 				this.loading = false;
-			// 				this.refreshSubjects('agentsSalesAllSecond');
-			// 			},
-			// 		});
-			// 	},
-			// 	err => {
-			// 		alert('ישנה תקלה בשרת');
-			// 		history.back();
-			// 	},
-			// );
 		} else {
-			// this.AgentsSalesAllSecondWithGoals$.next(this.AgentsSalesAllSecond.filter(obj => obj.cm === company));
 			this.refreshSubjects('agentsSalesAllSecond');
 			this.loading = false;
 		}
 	}
 
 	SecondPageAdminAgentsSalesMonth(month) {
-		// const agentsArr = this.agentsToGet.length ? this.agentsToGet : this.agentsFromV_Users;
-
-		// this.AgentsSalesAllSecond = agentsArr.map(agArr => ({ ...agArr, agn: agArr.UserName, ...this.monthOriginalRes[agArr.AgentID][month] }));
-
 		this.loading = false;
-		// this.isInMonthView = true;
-		// this.selectedMonth = month;
 		this.refreshSubjects('agentsSalesAllSecond');
 	}
 
 	SecondPageAdminAgentsSalesMonthWithGoals(month) {
-		// const agentsArr = this.agentsToGet.length ? this.agentsToGet.map(ag => ({ AgentID: ag })) : this.agentsFromV_Users;
-
-		// const goalsObj: Record<string, any>[] = this.generateGoalsArr(this.openedCompanyIndex + 1, 'object');
-
-		// console.log({ goalsObj, agentsArr, cm: this.ShowCompanys });
-
-		// this.AgentsSalesAllSecondWithGoals$.next(
-		// 	agentsArr
-		// 		.filter(ag => goalsObj[ag.AgentID])
-		// 		.map((agArr): any => {
-		// 			const goal = goalsObj[agArr.AgentID][month];
-		// 			console.log(goal);
-		// 			if (!goal) return;
-		// 			const { Tot, Ltot, Yaad, Yaad2, AgentCode, AgentName, cm } = goal;
-		// 			return {
-		// 				AgentCode,
-		// 				AgentName,
-		// 				CompanyName: this.ShowCompanys.find(c => c.Company === cm)?.CompanyName,
-		// 				total: Tot,
-		// 				lastYearTotal: Ltot,
-		// 				currentYearGoal: Yaad2 || Yaad || 0,
-		// 				growthPercentage: isFinite(Tot / Ltot) ? (Tot / Ltot) * 100 : 0,
-		// 				advancementPercentage: isFinite(Tot / (Yaad2 || Yaad)) ? (Tot / (Yaad2 || Yaad)) * 100 : 0,
-		// 			};
-		// 		}),
-		// );
-
 		this.loading = false;
-		// this.isInMonthView = true;
-		// this.selectedMonth = month;
 		this.refreshSubjects('agentsSalesAllSecond');
 	}
 
@@ -608,12 +246,6 @@ export class DynamicReportComponent implements OnInit, OnDestroy, AfterViewInit 
 	public ThirdPageAdminAgentsSales(ag, company, name = '') {
 		this.Second = false;
 		this.loading = true;
-		// if (this.isInMonthView) {
-		// 	this.FourthPageAdminAgentsSales(this.selectedMonth + 1, new Date().getFullYear(), ag, this.openedCompanyIndex + 1);
-
-		// 	return;
-		// }
-
 		console.log(company);
 		this.AgentsSalesAllThird = [];
 		this.Third = true;
@@ -785,55 +417,17 @@ export class DynamicReportComponent implements OnInit, OnDestroy, AfterViewInit 
 	openedCompanyIndex = null;
 
 	populateFirstPageMonthsFromGoalsResponse(i: number, company: number) {
-		// const agentArr = this.agentsToGet.length ? this.agentsToGet : this.agentsFromV_Users
-
 		const goalsArr = this.generateGoalsArr(company, 'values');
-
-		// let arr = new Array(12)
-		// 	.fill({ tot: 0, ltot: 0, isMonth: true })
-		// 	.map((m, i) => ({
-		// 		...m,
-		// 		month: i,
-		// 		tot: goalsArr.reduce((p, c: any) => p + c[i].Tot, 0),
-		// 		ltot: goalsArr.reduce((p, c: any) => p + c[i].Ltot, 0),
-		// 		currentYearGoal: goalsArr.reduce((p, c: any) => p + (c[i].Yaad2 || c[i].Yaad || 0), 0),
-		// 	}))
-		// 	.map(month => ({
-		// 		...month,
-		// 		ahuz: isFinite(month.tot / month.ltot) ? (month.tot / month.ltot) * 100 : 0,
-		// 		advancementPercentage: isFinite(month.tot / month.currentYearGoal) ? (month.tot / month.currentYearGoal) * 100 : 0,
-		// 	}));
-
-		// this.AgentsSalesAll = [...this.AgentsSalesAll.slice(0, i + 1), ...arr, ...this.AgentsSalesAll.slice(i + 1)];
 
 		this.Loading = false;
 		this.openedCompanyIndex = i;
-		// this.isClosed = !this.isClosed;
 		this.refreshSubjects('agentsSalesAll');
 	}
 
-	generateGoalsArr(company, val: 'values' | 'object') {
-		// console.log(this.agentResponseWithGoals);
-		// const obj = this.agentResponseWithGoals.reduce((prev, curr) => {
-		// 	if (curr.cm != null && curr.cm !== company) return prev;
-		// 	if (!prev[curr.AgentCode]) {
-		// 		prev[curr.AgentCode] = [];
-		// 	}
-		// 	prev[curr.AgentCode].push(curr);
-		// 	return prev;
-		// }, {});
-		// if (val === 'values') {
-		// 	return Object.values(obj);
-		// }
-		// return obj;
-	}
+	generateGoalsArr(company, val: 'values' | 'object') {}
 
 	translateForSort(value: typeof valuesObject[typeof screen][number], screen: keyof typeof valuesObject) {
 		let i: number, arrayToSort: any[];
-
-		// if (screen === 'Second') {
-		// 	arrayToSort = this.hasAgentsGoals ? this.AgentsSalesAllSecondWithGoals$.value : this.AgentsSalesAllSecond;
-		// }
 
 		if (screen === 'Third') {
 			arrayToSort = this.AgentsSalesAllThird;

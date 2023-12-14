@@ -6,6 +6,7 @@ import { distinctUntilChanged, Subject, takeUntil } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-dashboard-receipts',
@@ -13,7 +14,15 @@ import { StorageService } from 'src/app/services/storage.service';
 	styleUrls: ['./dashboard-receipts.component.scss'],
 })
 export class DashboardReceiptsComponent implements OnInit, OnDestroy {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, private _acr: ActivatedRoute) {}
+	constructor(
+		private _user: UserService,
+		private _storage: StorageService,
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		public _receipts: ReceiptsService,
+		private _acr: ActivatedRoute,
+	) {}
 
 	minDate = new Date();
 
@@ -101,18 +110,14 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
-
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
-		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		if (localStorage.getItem('Admin') !== null) {
-			this.Admin = localStorage.getItem('Admin');
-		}
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
+
+		this.Admin = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) ?? this.Admin;
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
+		this.windowWidth = window.innerWidth;
 
 		if (this.Admin !== 'true' && this.isAdmin && !this._receipts.hasReceipts && !this._receipts.adminCanDeleteAndEditReceipt) {
 			this.router.navigate(['clients']);
@@ -121,13 +126,8 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 
 		this._receipts.refreshReceiptsParameters();
 
-		if (localStorage.getItem('CustNum') !== null) {
-			this._ss.CustNum = localStorage.getItem('CustNum');
-		}
+		this._ss.CustNum = this._storage.getAndParseFromLocalstorage('CustNum', { parseJSON: false }) ?? this._ss.CustNum;
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
-
-		this.windowWidth = window.innerWidth;
 
 		window.scrollTo(0, 0);
 

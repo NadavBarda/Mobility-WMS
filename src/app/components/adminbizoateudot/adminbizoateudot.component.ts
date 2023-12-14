@@ -87,12 +87,8 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 
 		this._ss.Betipul = 0;
 		this._ss.TeudotDetailsEach = [];
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
-		}
+
+		this._user.updateUserAndRouteIfNotLoggedIn();
 
 		if (this._ss.CustomerInformation.Submanagers == '1') {
 			if (!this._ss.agentsOfSubmanager.length) {

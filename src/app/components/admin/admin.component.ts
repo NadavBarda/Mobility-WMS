@@ -15,7 +15,7 @@ import { UserService } from 'src/app/services/user.service';
 	styleUrls: ['./admin.component.scss'],
 })
 export class AdminComponent extends BaseComponent implements OnInit {
-	constructor(public router: Router, public _fb: FormBuilder, private _agentGvia: AgentGviaService, public _receipts: ReceiptsService, private _visits: VisitsService, private _user: UserService) {
+	constructor(public router: Router, public _fb: FormBuilder, private _agentGvia: AgentGviaService, public _receipts: ReceiptsService, private _visits: VisitsService) {
 		super();
 	}
 
@@ -84,8 +84,7 @@ export class AdminComponent extends BaseComponent implements OnInit {
 			return;
 		}
 
-		this._ss.AgentIdConnected = this._storage.getAndParseFromLocalstorage('AgentId', { parseJSON: false }) as string;
-		this._ss.UserNameConnected = this._storage.getAndParseFromLocalstorage('UserName', { parseJSON: false }) as string;
+		this._user.updateUserNameAndAgentId();
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 

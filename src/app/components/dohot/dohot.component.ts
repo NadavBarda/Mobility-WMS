@@ -45,9 +45,7 @@ export class DohotComponent extends BaseComponent implements OnInit {
 
 		this._ss.isMovingToDohot &&= false;
 
-		if (localStorage.getItem('Admin') !== null) {
-			this.Admin = localStorage.getItem('Admin');
-		}
+		this.Admin = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false });
 
 		if (this.Admin && this.Admin.includes('b2b')) {
 			if (!this.isB2B) {
@@ -58,7 +56,7 @@ export class DohotComponent extends BaseComponent implements OnInit {
 			this.isB2BLM = this.Admin === 'b2bLM';
 		}
 
-		if (localStorage.getItem('AgentId') === null) {
+		if (!this._storage.doesKeyExistInStorage('AgentId')) {
 			this._router.navigate(['clients']);
 			return;
 		}
@@ -77,15 +75,15 @@ export class DohotComponent extends BaseComponent implements OnInit {
 					this.Status = '...מוריד נתונים';
 
 					this._ss.GetAllProducts().subscribe({
-						next: res => {
+						next: async res => {
 							if (typeof res === 'string') {
 								alert('ישנה תקלת תקשורת, אנא נסו שנית  מאוחר יותר');
 								this._router.navigate(['home'], { replaceUrl: true });
 								return;
 							}
 
-							this._storage.storeLocalDBUpdate('AllProducts', res.recordset);
-							localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
+							await this._storage.storeLocalDBUpdate('AllProducts', res.recordset);
+							await this._storage.storeLocalDBUpdate('lastupdate', this.Date.toISOString());
 							this.Status = '...מבצע שמירה מקומית';
 							setTimeout(() => {
 								this.Loading = false;

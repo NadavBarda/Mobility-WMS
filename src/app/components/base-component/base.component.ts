@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-base',
@@ -16,6 +17,7 @@ export class BaseComponent {
 
 	_ss = inject(StoreService);
 	_storage = inject(StorageService);
+	_user = inject(UserService);
 
 	checkAndFillCustomerInformation() {
 		if (this._ss.CustomerInformation === null) {

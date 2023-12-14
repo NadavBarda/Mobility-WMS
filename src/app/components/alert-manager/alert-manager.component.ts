@@ -15,6 +15,7 @@ import { LoadingService } from 'src/app/services/loading.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 // type MsgText = typeof text[number];
 const activeArray = ['0', '1', '2'] as const;
@@ -48,6 +49,7 @@ type ArrayValues = 'agents' | 'clients';
 })
 export class AlertManagerComponent implements OnInit, OnDestroy {
 	constructor(
+		private _user: UserService,
 		private _storage: StorageService,
 		public _ss: StoreService,
 		private router: Router,
@@ -200,12 +202,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		this._ss.Betipul = 0;
 		this._ss.TeudotDetailsEach = [];
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
-		}
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
 		this.refreshAlerts();
 

@@ -64,6 +64,14 @@ export const LS_KEYS = [
 	'lastSearch',
 	'SeedateOrNumOfTimes',
 	'view',
+	'DailyOrder',
+	'PendingBikor',
+	'alerted',
+	'reasonsbikor',
+	'FinishBikor',
+	'LocalSaveTrucksSent',
+	'searchPreference',
+	'NavigateToClientSection',
 ] as const;
 
 const localstorageSet = new Set(LS_KEYS);
@@ -71,6 +79,7 @@ const localstorageSet = new Set(LS_KEYS);
 export type TDB_KEYS = typeof DB_KEYS[number];
 export type TLS_KEYS = typeof LS_KEYS[number];
 type ALL_KEYS = TDB_KEYS | TLS_KEYS;
+const dontStringifyWhenStoringAndRetrievingFromLocalstorage = new Set<TLS_KEYS>(['AgentId', 'Admin', 'HasMultipleCompanys', 'Password', 'view', ]);
 
 @Injectable({
 	providedIn: 'root',
@@ -79,35 +88,14 @@ export class StorageService {
 	constructor(private _IDB: IndexedDBService) {}
 
 	private readonly indexDBKeys: Set<TDB_KEYS> = new Set(Object.keys(this._IDB._allTables) as TDB_KEYS[]);
-	private _storageKeys: Set<TLS_KEYS> = new Set(Object.keys(localStorage) as TLS_KEYS[]);
+	private storageKeys: Set<TLS_KEYS> = new Set(Object.keys(localStorage) as TLS_KEYS[]);
 	private lastKeysMapTimestamp: number = performance.now();
-	private indexDBTablesWithValues: Set<TDB_KEYS> = new Set();
-	private indexDBTablesWithoutValues: Set<TDB_KEYS> = new Set();
-
-	private get storageKeys() {
-		if (performance.now() - this.lastKeysMapTimestamp < 3000) return this._storageKeys;
-		this.storageKeys = new Set(Object.keys(localStorage) as TLS_KEYS[]);
-		return this._storageKeys;
-	}
-
-	private set storageKeys(value: Set<TLS_KEYS>) {
-		// if (performance.now() - this.lastKeysMapTimestamp < 1000) return;
-		this._storageKeys = new Set(value);
-		this.lastKeysMapTimestamp = performance.now();
-	}
-
-	async mapIndexDBTablesWithValues(keys: TDB_KEYS[]) {
-		for (const key of keys) {
-			const anyValue = await this.getAndParseFromIndexDB(key);
-			if (anyValue) {
-				this.indexDBTablesWithValues.add(key);
-			} else {
-				this.indexDBTablesWithoutValues.add(key);
-			}
-		}
-	}
 
 	doesKeyExistInStorage(key: TLS_KEYS) {
+		if (performance.now() - this.lastKeysMapTimestamp > 2000) {
+			this.storageKeys = new Set(Object.keys(localStorage) as TLS_KEYS[]);
+			this.lastKeysMapTimestamp = performance.now();
+		}
 		return this.storageKeys.has(key);
 	}
 
@@ -124,7 +112,7 @@ export class StorageService {
 		await this.clearAllIndexDB();
 	}
 
-	clearLocalstorageByKey(key: TLS_KEYS) {
+	private clearLocalstorageByKey(key: TLS_KEYS) {
 		localStorage.removeItem(key);
 		this.storageKeys.delete(key);
 	}
@@ -133,8 +121,7 @@ export class StorageService {
 		if (!useLocalStorage) {
 			throw new Error('not implemented yet');
 		}
-		localStorage.removeItem(key);
-		this.storageKeys.delete(key);
+		this.clearLocalstorageByKey(key);
 	}
 
 	async removeLocalDBUpdateFromIndexDB(key: TDB_KEYS) {
@@ -186,7 +173,6 @@ export class StorageService {
 		this.handleStoreLocalStorageByKey({ key: 'AddProduct', data: String(verifiedUser.AddProduct), ...options });
 		this.handleStoreLocalStorageByKey({ key: 'CustNum', data: String(verifiedUser.CustNum), ...options });
 		this.handleStoreLocalStorageByKey({ key: 'IgnorMinPrice', data: String(verifiedUser.IgnorMinPrice), ...options });
-		this.handleStoreLocalStorageByKey({ key: 'Password', data: verifiedUser.Password, ...options });
 
 		if (verifiedUser.Email) {
 			this.handleStoreLocalStorageByKey({ key: 'AgentEmail', data: verifiedUser.Password, ...options });
@@ -273,13 +259,21 @@ export class StorageService {
 		return parseJSON ? JSON.parse(data) : data;
 	}
 
+	/**
+	 *
+	 * @default
+	 * ```ts
+	 * options = {
+	 * 	parseJSON: true
+	 * }
+	 * ```
+	 */
 	getAndParseFromLocalstorage(key: TLS_KEYS, options?: { parseJSON?: boolean }) {
 		const parseJSON = options?.parseJSON ?? true;
 
 		const data = localStorage.getItem(key);
-		if (!data) return data;
+		if (!data || !parseJSON) return data;
 
-		if (!parseJSON) return data;
 		return JSON.parse(data);
 	}
 
@@ -305,7 +299,7 @@ export class StorageService {
 		return JSON.parse(decompress(localStorage.getItem('CustomerInformation')));
 	}
 
-	private handleStoreLocalStorageByKey({ key, data, stringify }: { key: TLS_KEYS; data: any; stringify: boolean }) {
+	handleStoreLocalStorageByKey({ key, data, stringify }: { key: TLS_KEYS; data: any; stringify: boolean }) {
 		if (stringify) {
 			data = JSON.stringify(data);
 		}
@@ -318,11 +312,11 @@ export class StorageService {
 		this.storageKeys.add(key);
 	}
 
-	handleStoreAllOrderLocalStorageByKey({ key, data }: { key: TLS_KEYS; data: any }) {
+	handleStoreAllOrderLocalStorageByKey({ key, data }: { key: string; data: any }) {
 		data = JSON.stringify(data);
 
 		localStorage.setItem(`AllOrder${key}`, data);
-		this.storageKeys.add(key);
+		this.storageKeys.add(`AllOrder${key}` as TLS_KEYS);
 	}
 
 	isDBKey(key: ALL_KEYS): key is TDB_KEYS {
@@ -347,6 +341,7 @@ export class StorageService {
 
 	buildAllOrderRecordFromLocalStorage() {
 		const keysOfOrders = [...this.storageKeys].filter(key => key.includes('AllOrder'));
+		console.log({ keysOfOrders });
 		if (!keysOfOrders.length) return {};
 
 		return keysOfOrders.reduce((acc, key) => {
@@ -361,7 +356,16 @@ export class StorageService {
 
 		if (!Object.keys(record).length) return;
 
-		await this._IDB.storeLocalDBUpdate({ key: 'AllOrder', data: record });
+		const existingOrders = await this._IDB.getLocalDBUpdate('AllOrder');
+
+		for (const orderKey in record) {
+			if (!record[orderKey]?.length) {
+				delete record[orderKey];
+				continue;
+			}
+		}
+
+		await this._IDB.storeLocalDBUpdate({ key: 'AllOrder', data: { ...existingOrders[0], ...record } });
 	}
 
 	isLocalStorageKey(key: ALL_KEYS): key is TLS_KEYS {

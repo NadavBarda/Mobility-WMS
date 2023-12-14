@@ -8,6 +8,7 @@ import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
 import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 const screens = ['Bizoim', 'BizoimEach', 'BizoimEach2', 'OneTeudaInfo'] as const;
 
@@ -29,7 +30,7 @@ const valuesObject = {
 	styleUrls: ['./bizoimlekohotyear.component.scss'],
 })
 export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, private _fb: FormBuilder, private _util: UtilService) {}
+	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, private _fb: FormBuilder, private _util: UtilService) {}
 
 	public form: FormGroup;
 	public AllProducts;
@@ -70,7 +71,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 	currentClientNameAndID;
 
-	admin = localStorage.getItem('Admin');
+	admin = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false });
 
 	isInAdminPage = location.href.includes('admin');
 
@@ -110,17 +111,19 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this.HasMultipleCompanys === '2') {
-			if (localStorage.getItem('ShowCompanys') !== null) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
+				this.ShowCompanys = this._storage.getAndParseFromLocalstorage('ShowCompanys');
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
-					this.ShowCompanys = res;
-					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					if (res === 'RequestError' || res === 'ConnectionError') {
+						this.ShowCompanys = undefined;
+						return;
+					}
+					this.ShowCompanys = res.recordset;
+					this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 				});
 			}
 		}
@@ -133,42 +136,39 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 			Company: ['', Validators.required],
 		});
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			if (this.admin) this.admin = JSON.parse(this.admin);
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
-			console.log(this.admin);
+		if (this.admin) this.admin = JSON.parse(this.admin);
 
-			this.Loading = true;
+		console.log(this.admin);
 
-			if (this._ss.CustomerInformation.YaadClients === '1' || this._ss.CustomerInformation.YaadClients === '2') {
-				this.hasYaad = true;
-			}
+		this.Loading = true;
 
-			if (this.admin !== 'false' && this.isInAdminPage) {
-				await this.handleGetAgents();
-				if (!this.hasYaad) {
-					await this.handleGetAdminStats();
-				} else {
-					await this.handleGetAdminStatsWithYaad();
-				}
+		if (this._ss.CustomerInformation.YaadClients === '1' || this._ss.CustomerInformation.YaadClients === '2') {
+			this.hasYaad = true;
+		}
+
+		if (this.admin !== 'false' && this.isInAdminPage) {
+			await this.handleGetAgents();
+			if (!this.hasYaad) {
+				await this.handleGetAdminStats();
 			} else {
-				this._ss.UserNameConnected = localStorage.getItem('UserName');
-				this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-
-				if (this.hasYaad) {
-					this.getBizoimLekohotWithYaad();
-				} else {
-					this.getBizoimLekohotWithoutYaad();
-				}
+				await this.handleGetAdminStatsWithYaad();
 			}
 		} else {
-			this.router.navigate(['login']);
+
+			if (this.hasYaad) {
+				this.getBizoimLekohotWithYaad();
+			} else {
+				this.getBizoimLekohotWithoutYaad();
+			}
 		}
 
 		const hasProducts = this._storage.doesIndexDBTableHaveValue('AllProducts');
 
 		if (!hasProducts) {
-			alert('אין מוצרים במערכת, אנא עדכנו נתונים')
+			alert('אין מוצרים במערכת, אנא עדכנו נתונים');
 			this._storage.storeLocalDBUpdate('Updating', true);
 			this.router.navigate(['clients']);
 			return;

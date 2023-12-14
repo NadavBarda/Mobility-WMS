@@ -769,7 +769,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			}
 			if (mode === 'get') {
 				if (!key || !clientid || !address || !status) return;
-				// let stored = localStorage.getItem(key);
 
 				const stored = await this._indexedDB.getTruckDistributionTask(key);
 

@@ -5,13 +5,14 @@ import { FormBuilder } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 @Component({
 	selector: 'app-dohotdinamicagent',
 	templateUrl: './dohotdinamicagent.component.html',
 	styleUrls: ['./dohotdinamicagent.component.scss'],
 })
 export class DohotdinamicagentComponent implements OnInit {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
+	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -33,10 +34,8 @@ export class DohotdinamicagentComponent implements OnInit {
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		}
+		const result = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!result) return;
 
 		this._ss.DinamicDohotFirst().subscribe(res => {
 			this.HeaderForDinamicDohot = res;
