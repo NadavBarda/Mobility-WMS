@@ -5,6 +5,7 @@ import { Subject } from 'rxjs';
 import { SalesVsReturns } from 'src/app/Interfaces/sales-vs-returns';
 import { StoreService } from 'src/app/services/store.service';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-sales-vs-returns',
@@ -12,7 +13,7 @@ import { StorageService } from 'src/app/services/storage.service';
 	styleUrls: ['./sales-vs-returns.component.scss'],
 })
 export class SalesVsReturnsComponent implements OnInit, OnDestroy {
-	constructor(private _storage: StorageService, public _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
+	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
 
 	form: FormGroup;
 	AllProducts;
@@ -98,10 +99,8 @@ export class SalesVsReturnsComponent implements OnInit, OnDestroy {
 			Company: ['', Validators.required],
 		});
 
-		if (!localStorage.getItem('UserName') || !localStorage.getItem('AgentId')) {
-			this.router.navigate(['login']);
-			return;
-		}
+		const loggedIn = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!loggedIn) return;
 
 		this.Loading = true;
 

@@ -72,6 +72,7 @@ export const LS_KEYS = [
 	'LocalSaveTrucksSent',
 	'searchPreference',
 	'NavigateToClientSection',
+	'SeeDateOrNumOfTimes',
 ] as const;
 
 const localstorageSet = new Set(LS_KEYS);
@@ -79,7 +80,7 @@ const localstorageSet = new Set(LS_KEYS);
 export type TDB_KEYS = typeof DB_KEYS[number];
 export type TLS_KEYS = typeof LS_KEYS[number];
 type ALL_KEYS = TDB_KEYS | TLS_KEYS;
-const dontStringifyWhenStoringAndRetrievingFromLocalstorage = new Set<TLS_KEYS>(['AgentId', 'Admin', 'HasMultipleCompanys', 'Password', 'view', ]);
+const dontStringifyWhenStoringAndRetrievingFromLocalstorage = new Set<TLS_KEYS>(['AgentId', 'Admin', 'HasMultipleCompanys', 'Password', 'view']);
 
 @Injectable({
 	providedIn: 'root',
@@ -115,6 +116,10 @@ export class StorageService {
 	private clearLocalstorageByKey(key: TLS_KEYS) {
 		localStorage.removeItem(key);
 		this.storageKeys.delete(key);
+	}
+
+	getStorageKeys(){
+		return this.storageKeys;
 	}
 
 	removeLocalDBUpdate(key: TLS_KEYS, useLocalStorage = true) {
@@ -275,6 +280,16 @@ export class StorageService {
 		if (!data || !parseJSON) return data;
 
 		return JSON.parse(data);
+	}
+
+	getAndParseFromLocalStorageWithCustomKey(key: string, options?: { parseJSON?: boolean }) {
+		return this.getAndParseFromLocalstorage(key as TLS_KEYS, options);
+	}
+
+	handleRemoveLocalStorageByKeyIfExist(key: string) {
+		if (this.doesKeyExistInStorage(key as TLS_KEYS)) {
+			this.clearLocalstorageByKey(key as TLS_KEYS);
+		}
 	}
 
 	private async getAndParseFromIndexDB(key: TDB_KEYS) {

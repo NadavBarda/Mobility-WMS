@@ -22,7 +22,7 @@ export class UserService {
 	}
 
 	handleInit() {
-		const emailFromStorage = localStorage.getItem('AgentEmail');
+		const emailFromStorage = this._storage.getAndParseFromLocalstorage('AgentEmail', { parseJSON: false });
 		if (emailFromStorage) {
 			this.updateEmail(emailFromStorage);
 		}
@@ -58,13 +58,13 @@ export class UserService {
 	}
 
 	refreshUserParams() {
-		const emailFromStorage = localStorage.getItem('AgentEmail');
+		const emailFromStorage = this._storage.getAndParseFromLocalstorage('AgentEmail', { parseJSON: false });
 		if (emailFromStorage) {
 			this.updateEmail(emailFromStorage);
 		}
 
 		let admin = this._ss.Admin;
-		admin ||= localStorage.getItem('Admin') as AdminTypes | null;
+		admin ||= this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) as AdminTypes | null;
 		if (admin) {
 			this.isAdmin$.next(admin === 'true');
 		}

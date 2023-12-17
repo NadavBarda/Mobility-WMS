@@ -51,7 +51,7 @@ export class TruckDistributionService {
 
 	deliveryLineChosen: TruckDistributionDeliveryLinesResponse = { Extra1: null, Extra2: null, Name: '', UserID: '' };
 
-	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
+	Admin: AdminTypes | null = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) as AdminTypes | null;
 
 	worksIn: 'singles' | 'packs' | 'both' = 'singles';
 	drivers$ = new BehaviorSubject<TruckDistributionUsers[]>([]);

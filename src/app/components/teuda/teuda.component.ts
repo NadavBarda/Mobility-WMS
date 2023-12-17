@@ -353,7 +353,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this._ss.Heara1 = 1;
 		}
 
-		this.Admin = localStorage.getItem('Admin') ?? this.Admin;
+		this.Admin = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) ?? this.Admin;
 
 		if (this.Admin) {
 			this.isB2BAgent = this.Admin.includes('b2b');
@@ -374,7 +374,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.showHideFourStep = true;
 		}
 
-		this.ShowProfit = localStorage.getItem('ShowProfit') ?? this.ShowProfit;
+		this.ShowProfit = this._storage.getAndParseFromLocalstorage('ShowProfit', { parseJSON: false }) ?? this.ShowProfit;
 
 		const { AddToSupplyDate } = this._ss.CustomerInformation;
 
@@ -422,7 +422,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		this.OrderStatusNumber = localStorage.getItem('OrderStatus') ?? this.OrderStatusNumber;
+		this.OrderStatusNumber = this._storage.getAndParseFromLocalstorage('OrderStatus', { parseJSON: false }) ?? this.OrderStatusNumber;
 		if (this.OrderStatusNumber && this._ss.CustNum === '10141') {
 			this.OrderStatusNumber = '2';
 		}
@@ -431,14 +431,14 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			identifier = this.storageKey;
 
 		for (const key of localstorageKeysArray) {
-			const ls = localStorage.getItem(key + identifier);
+			const ls = this._storage.getAndParseFromLocalStorageWithCustomKey(key + identifier);
 
 			if (key === 'AllOrder') {
 				if (!ls) {
 					this.router.navigate(['products'], { replaceUrl: true });
 					return;
 				}
-				this.AllOrder = this.AllOrderSwitch = this.AllProductsSearch = this.AllProducts = JSON.parse(ls);
+				this.AllOrder = this.AllOrderSwitch = this.AllProductsSearch = this.AllProducts = ls;
 				continue;
 			}
 
@@ -538,11 +538,12 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			},
 		});
 
-		if (localStorage.getItem('SelectHearot') === null) {
-			this._ss.SelectHearot().subscribe({
-				next: res => {
-					this.SelectHearotRes = res;
-					this.SelectHearotRes = this.SelectHearotRes.recordset;
+		this._storage
+			.doesIndexDBTableHaveValue('SelectHearot')
+			.then(async res => {
+				if (res) {
+					this.SupplyAddressSelect();
+					this.SelectHearotRes = await this._storage.getAndParseFromStorage('SelectHearot');
 
 					for (let x = 0; x < this.SelectHearotRes.length; x++) {
 						if (this.SelectHearotRes[x].num === 1) {
@@ -552,28 +553,34 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							this.SelectHearotRes2.push(this.SelectHearotRes[x]);
 						}
 					}
+					return;
+				}
+				this._ss.SelectHearot().subscribe({
+					next: res => {
+						this.SelectHearotRes = res;
+						this.SelectHearotRes = this.SelectHearotRes.recordset;
 
-					this._storage.storeLocalDBUpdate('SelectHearot', this.SelectHearotRes);
+						for (let x = 0; x < this.SelectHearotRes.length; x++) {
+							if (this.SelectHearotRes[x].num === 1) {
+								this.SelectHearotRes1.push(this.SelectHearotRes[x]);
+							}
+							if (this.SelectHearotRes[x].num === 2) {
+								this.SelectHearotRes2.push(this.SelectHearotRes[x]);
+							}
+						}
 
-					this.SupplyAddressSelect();
-				},
-				error: err => {
-					this.SupplyAddressSelect();
-				},
+						this._storage.storeLocalDBUpdate('SelectHearot', this.SelectHearotRes);
+
+						this.SupplyAddressSelect();
+					},
+					error: err => {
+						this.SupplyAddressSelect();
+					},
+				});
+			})
+			.catch(err => {
+				console.error(err);
 			});
-		} else {
-			this.SupplyAddressSelect();
-			this.SelectHearotRes = await this._storage.getAndParseFromStorage('SelectHearot');
-
-			for (let x = 0; x < this.SelectHearotRes.length; x++) {
-				if (this.SelectHearotRes[x].num === 1) {
-					this.SelectHearotRes1.push(this.SelectHearotRes[x]);
-				}
-				if (this.SelectHearotRes[x].num === 2) {
-					this.SelectHearotRes2.push(this.SelectHearotRes[x]);
-				}
-			}
-		}
 	}
 
 	ngOnDestroy(): void {
@@ -1568,10 +1575,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 										this.BackArrowPop = true;
 										this._ss.OrderInProcess = false;
 									} else {
-										if (localStorage.getItem('DailyOrder') !== null) {
-											this.DailyOrderAllorder = localStorage.getItem('DailyOrder');
-											this.DailyOrderAllorder = JSON.parse(this.DailyOrderAllorder);
-											this.DailyOrder = this.DailyOrderAllorder;
+										const dailyOrder = this._storage.getAndParseFromLocalstorage('DailyOrder');
+										if (dailyOrder) {
+											this.DailyOrder = this.DailyOrderAllorder = dailyOrder;
 											this.AAABBB = [];
 											for (let x = 0; x < this.AllOrder.length; x++) {
 												this.AAABBB.push({
@@ -1666,10 +1672,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 										this.BackArrowPop = true;
 										this._ss.OrderInProcess = false;
 									} else {
-										if (localStorage.getItem('DailyOrder') !== null) {
-											this.DailyOrderAllorder = localStorage.getItem('DailyOrder');
-											this.DailyOrderAllorder = JSON.parse(this.DailyOrderAllorder);
-											this.DailyOrder = this.DailyOrderAllorder;
+										const dailyOrder = this._storage.getAndParseFromLocalstorage('DailyOrder');
+										if (dailyOrder) {
+											this.DailyOrder = this.DailyOrderAllorder = dailyOrder;
 											this.AAABBB = [];
 											for (let x = 0; x < this.AllOrder.length; x++) {
 												this.AAABBB.push({

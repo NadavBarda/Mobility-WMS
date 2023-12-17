@@ -249,7 +249,7 @@ export class StoreService {
 
 	duplicatedTeudaAndCleanupForFilter = false;
 
-	Admin: AdminTypes | null = localStorage.getItem('Admin') as null | AdminTypes;
+	Admin: AdminTypes | null = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) as null | AdminTypes;
 
 	hasWhatsappIcon$ = new BehaviorSubject<boolean>(!!this.CustomerInformation?.WhatsappB2BL && this.CustomerInformation.WhatsappB2BL !== '0' && this.Admin && this.Admin.includes('b2bL'));
 	whatsappNumber$ = new BehaviorSubject<string | undefined>(this.CustomerInformation?.WhatsappB2BL);

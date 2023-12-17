@@ -56,18 +56,19 @@ export class SearchPreferenceComponent implements OnInit, OnDestroy {
 	}
 
 	populatePreference() {
-		const stored = localStorage.getItem('searchPreference');
-		if (stored) {
-			if (stored.includes('-') && stored.split('-')[0] === 'startFrom') {
-				const [startFrom, option] = stored.split('-');
+		const stored = this._storage.getAndParseFromLocalstorage('searchPreference', { parseJSON: false });
 
-				this.preferenceRadioControl.setValue('startFrom');
-				this.preferenceSelectControl.setValue(option as SearchOptions);
-				return;
-			}
+		if (!stored) return;
 
-			this.preferenceRadioControl.setValue(stored as SearchPreferenceChoice);
+		if (stored.includes('-') && stored.split('-')[0] === 'startFrom') {
+			const [startFrom, option] = stored.split('-');
+
+			this.preferenceRadioControl.setValue('startFrom');
+			this.preferenceSelectControl.setValue(option as SearchOptions);
+			return;
 		}
+
+		this.preferenceRadioControl.setValue(stored as SearchPreferenceChoice);
 	}
 
 	handleExtraInitialSearchOptions() {

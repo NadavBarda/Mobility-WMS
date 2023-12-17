@@ -1582,14 +1582,14 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	async clearSavedOrders(options?: { single: string }) {
-		let keys = Object.keys(localStorage).filter(key => key.slice(0, 4) === 'Task');
+		let keys: string[] = [...this._storage.getStorageKeys()].filter(key => key.slice(0, 4) === 'Task');
 
 		if (options?.single) {
 			keys = [options.single];
 		}
 
 		for (const key of keys) {
-			this._storage.removeLocalDBUpdate(key as TLS_KEYS);
+			this._storage.handleRemoveLocalStorageByKeyIfExist(key);
 
 			if (this.isTruckDistribution) {
 				try {

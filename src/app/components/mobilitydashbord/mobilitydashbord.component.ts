@@ -191,15 +191,14 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			this.SeeTrucks = '1';
 		}
 
-		const clientsFromStorage = await this._storage.getAndParseFromStorage('AllClients');
-		if (clientsFromStorage) {
-			this.allClients = clientsFromStorage;
-		}
+		this._storage.getAndParseFromStorage('AllClients').then(clients => {
+			if (clients) {
+				this.allClients = clients;
+			}
+		});
 
-		if (localStorage.getItem('LocalSaveTrucksSent') !== null) {
-			this.LocalSaveTrucksSentHelp = localStorage.getItem('LocalSaveTrucksSent');
-			this.LocalSaveTrucksSentHelp = JSON.parse(this.LocalSaveTrucksSentHelp);
-			this.LocalSaveTrucksSent = this.LocalSaveTrucksSentHelp;
+		if (this._storage.doesKeyExistInStorage('LocalSaveTrucksSent')) {
+			this.LocalSaveTrucksSent = this.LocalSaveTrucksSentHelp = this._storage.getAndParseFromLocalstorage('LocalSaveTrucksSent');
 		}
 
 		this.form = this._fb.group({

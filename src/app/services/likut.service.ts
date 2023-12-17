@@ -116,7 +116,7 @@ export class LikutService {
 		extras: { signature: '', image: '', name: '', remark: '' },
 	};
 
-	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
+	Admin: AdminTypes | null = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) as AdminTypes | null;
 
 	likutAdminTypes: Record<typeof LIKUT_ADMIN_TYPES[number], boolean> = LIKUT_ADMIN_TYPES.reduce((p, c) => {
 		p[c] = false;
@@ -210,7 +210,7 @@ export class LikutService {
 	}
 
 	private updateAdminType() {
-		this.Admin ??= localStorage.getItem('Admin') as AdminTypes;
+		this.Admin ??= this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) as AdminTypes;
 
 		if (!this.Admin) {
 			return;

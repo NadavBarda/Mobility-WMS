@@ -17,12 +17,13 @@ import {
 	TruckLoadingUsers,
 } from '../Interfaces/truck-loading';
 import { AdminTypes } from '../Interfaces/users';
+import { StorageService } from './storage.service';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { TruckDistributionService } from './truck-distribution.service';
 
 // TODO move all distribution logic to own service
-export const TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES = ['maamis', 'nahag','nahagm', 'nahagmaamis', 'loadingmanager', 'podmanager'] as const;
+export const TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES = ['maamis', 'nahag', 'nahagm', 'nahagmaamis', 'loadingmanager', 'podmanager'] as const;
 
 // TODO nahagM - can't open popup
 const userAdminToValue = {
@@ -38,13 +39,13 @@ const userAdminToValue = {
 	providedIn: 'root',
 })
 export class TruckLoadingService {
-	constructor(private _ss: StoreService, private _text: TextService, private _truckDistribution: TruckDistributionService) {
+	constructor(private _storage: StorageService, private _ss: StoreService, private _text: TextService, private _truckDistribution: TruckDistributionService) {
 		this.handleTruckLoadingInit();
 	}
 
 	truckLoadOpened: { sub: TruckLoadingSubSQL[]; task: TruckLoadingDisplay } = { sub: [], task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '' } };
 
-	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
+	Admin: AdminTypes | null = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) as AdminTypes | null;
 
 	truckLoadingAdminTypes: Record<typeof TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES[number], boolean> = TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES.reduce((p, c) => {
 		p[c] = false;
@@ -128,7 +129,7 @@ export class TruckLoadingService {
 	}
 
 	private updateAdminType() {
-		this.Admin ??= localStorage.getItem('Admin') as AdminTypes;
+		this.Admin ??= this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) as AdminTypes;
 
 		if (!this.Admin) {
 			return;

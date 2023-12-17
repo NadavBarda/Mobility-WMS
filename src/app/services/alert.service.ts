@@ -15,12 +15,19 @@ const dummyAlert: Alert = { Active: '0', Company: 1, CreateDate: '', Extra1: '',
 	providedIn: 'root',
 })
 export class AlertService {
+	constructor(private _ss: StoreService, private dialog: MatDialog, private _user: UserService, private _storage: StorageService) {
+		(async () => {
+			this.Alerts = (await this._storage.getAndParseFromStorage('Alerts')) || [];
+		})();
+
+		this.refreshAlertsParams();
+	}
 	__Alerts: Alert[] = [];
 	alerts$ = new BehaviorSubject<Alert[]>([]);
 
 	hasAgentsAlerts = false;
 
-	hasAlreadyAlertedOnceToday = (localStorage['alerted'] && JSON.parse(localStorage['alerted'])) || false;
+	hasAlreadyAlertedOnceToday = this._storage.getAndParseFromLocalstorage('alerted') || false;
 
 	isAlertActive = IsAlertActivePipe.prototype.transform;
 
@@ -42,14 +49,6 @@ export class AlertService {
 				).length,
 		),
 	);
-
-	constructor(private _ss: StoreService, private dialog: MatDialog, private _user: UserService, private _storage: StorageService) {
-		(async () => {
-			this.Alerts = (await this._storage.getAndParseFromStorage('Alerts')) || [];
-		})();
-
-		this.refreshAlertsParams();
-	}
 
 	handleAlertLogic(type: typeof MsgType[keyof typeof MsgType]['msgType']) {
 		if (!this.Alerts?.length) return;

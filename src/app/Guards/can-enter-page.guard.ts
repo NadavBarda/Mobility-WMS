@@ -3,20 +3,21 @@ import { Title } from '@angular/platform-browser';
 import { ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { StorageService } from '../services/storage.service';
 import { StoreService } from '../services/store.service';
 
 @Injectable({
 	providedIn: 'root',
 })
 export class CanEnterPageGuard implements CanActivate {
-	constructor(private _ss: StoreService, private _title: Title, private _router: Router) {}
+	constructor(private _storage: StorageService, private _ss: StoreService, private _title: Title, private _router: Router) {}
 	canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
 		if (
 			this._ss.DocType === null ||
 			this._ss.DocTypeName === null ||
 			this._ss.DocType === undefined ||
 			this._ss.DocTypeName === undefined ||
-			localStorage.getItem('Updating') !== null ||
+			this._storage.doesKeyExistInStorage('Updating') ||
 			this._ss.OneClientInfo === null
 		) {
 			if (window.location.href.includes('test.')) {

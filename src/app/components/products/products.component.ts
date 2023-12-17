@@ -120,7 +120,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	HasMainGroup;
 	HasMahlakotMain = 0;
 	shouldDisplayHistoryProductsFirst = false;
-	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
+	Admin: AdminTypes | null = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) as AdminTypes | null;
 	isB2BAgent = false;
 	isCatalogAgent = false;
 	isB2BLeasing = false;
@@ -333,14 +333,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange');
-		this.windowVisibilitySubscription$ = this.windowVisibilityObservable$.pipe(takeUntil(this.destroy$)).subscribe(() => {
-			const ls = localStorage.getItem('lastupdate');
-			if (ls === null) {
+		this.windowVisibilitySubscription$ = this.windowVisibilityObservable$.pipe(takeUntil(this.destroy$)).subscribe(async () => {
+			const ls = await this._storage.getAndParseFromStorage('lastupdate');
+			if (!ls) {
 				this.router.navigate(['home']);
 				return;
 			}
 
-			const Datetwo = JSON.parse(ls);
+			const Datetwo = ls;
 			const date = new Date().toISOString().slice(0, 10);
 
 			if (Datetwo.toString().slice(0, 10) !== date) {
@@ -415,16 +415,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.openSpecialsPopupOnEntry = this._ss.CustomerInformation.HasSpecials === '1';
 		this.useSpecialsIcons = this._ss.CustomerInformation.HasSpecials === '3';
 
-		const ignoreMinPrice = localStorage.getItem('IgnorMinPrice');
+		this.IgnorMinPrice = this._storage.getAndParseFromLocalstorage('IgnorMinPrice', { parseJSON: false }) ?? this.IgnorMinPrice;
 
-		if (ignoreMinPrice !== null) {
-			this.IgnorMinPrice = ignoreMinPrice;
-			if (this.IgnorMinPrice == 1) {
-				this._ss.CheckMinPrice = 1;
-			}
+		if (this.IgnorMinPrice === '1') {
+			this._ss.CheckMinPrice = 1;
 		}
 
-		this.AddProductTrueOrFalse = localStorage.getItem('AddProduct') ?? this.AddProductTrueOrFalse;
+		this.AddProductTrueOrFalse = this._storage.getAndParseFromLocalstorage('AddProduct', { parseJSON: false }) ?? this.AddProductTrueOrFalse;
 
 		if (this._ss.CustomerInformation.CustNum === '10033') {
 			this.AddProductTrueOrFalse = '1';
@@ -452,9 +449,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.isAlternativeColors = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.isB2BAgent;
 
-		this.ShowProfit = localStorage.getItem('ShowProfit') ?? this.ShowProfit;
+		this.ShowProfit = this._storage.getAndParseFromLocalstorage('ShowProfit', { parseJSON: false }) ?? this.ShowProfit;
 
-		const history = localStorage.getItem('IsHistFirst') ?? this.shouldDisplayHistoryProductsFirst;
+		const history = this._storage.getAndParseFromLocalstorage('IsHistFirst', { parseJSON: false }) ?? this.shouldDisplayHistoryProductsFirst;
 
 		if (this._ss.CustomerInformation.CustExtra === '1' || history == '1') {
 			this.shouldDisplayHistoryProductsFirst = true;
@@ -464,9 +461,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.shouldDisplayHistoryProductsFirst = false;
 		}
 
-		this._ss.SeeTotalPrice = localStorage.getItem('SeeTotalPrice') ?? this._ss.SeeTotalPrice;
+		this._ss.SeeTotalPrice = this._storage.getAndParseFromLocalstorage('SeeTotalPrice', { parseJSON: false }) ?? this._ss.SeeTotalPrice;
 
-		this.productType = localStorage.getItem('view') ?? this.productType;
+		this.productType = this._storage.getAndParseFromLocalstorage('view', { parseJSON: false }) ?? this.productType;
 
 		if (this.isCatalogAgent) {
 			this.productType = 'small';
@@ -480,12 +477,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.ExtraMlayClient = false;
 		}
 
-		this.SeeDateOrNumOfTimes = localStorage.getItem('SeeDateOrNumOfTimes') ?? this.SeeDateOrNumOfTimes;
+		this.SeeDateOrNumOfTimes = this._storage.getAndParseFromLocalstorage('SeeDateOrNumOfTimes', { parseJSON: false }) ?? this.SeeDateOrNumOfTimes;
 
-		const isAnOrder = localStorage.getItem('AllOrder' + this.storageKey);
+		const isAnOrder = this._storage.getAndParseFromLocalStorageWithCustomKey('AllOrder' + this.storageKey);
 
 		if (isAnOrder) {
-			this.AllOrder = JSON.parse(isAnOrder);
+			this.AllOrder = isAnOrder;
 			const dup = this.AllOrder.find(ao => ao.DuplicateOrder === 'true');
 
 			if (dup) {
@@ -552,17 +549,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.handleGroupDiscountsClientAndCompanyFilter();
 		}
 
-		if (localStorage.getItem('HasMainGroup') !== null) {
-			this.HasMainGroup = localStorage.getItem('HasMainGroup');
+		const hasMainGroup = this._storage.getAndParseFromLocalstorage('HasMainGroup', { parseJSON: false });
+
+		if (hasMainGroup) {
+			this.HasMainGroup = hasMainGroup;
 			if (this.HasMainGroup === '1') {
 				this.HasMahlakotMain = 1;
 
 				if (this._ss.SaveMainGroups === null) {
-					if (localStorage.getItem('SaveMainGroups') !== null) {
-						this._ss.SaveMainGroups = localStorage.getItem('SaveMainGroups');
-						this._ss.SaveMainGroups = JSON.parse(this._ss.SaveMainGroups);
-						this.GroupsSearch = this._ss.SaveMainGroups;
-						this.Groups = this._ss.SaveMainGroups;
+					const hasSavedMainGroups = this._storage.getAndParseFromLocalstorage('SaveMainGroups');
+					if (hasSavedMainGroups) {
+						this.GroupsSearch = this.Groups = this._ss.SaveMainGroups = hasSavedMainGroups;
 						console.log(this.Groups);
 					} else {
 						this._ss.GetMainGroups().subscribe(res => {
@@ -639,7 +636,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.Mode = this.online;
 
-		if (localStorage.getItem('work') !== null) {
+		if (this._storage.doesKeyExistInStorage('work')) {
 			this.Mode = false;
 			this.online = false;
 		}
@@ -1969,12 +1966,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	returnSearchOptionInitialSelected() {
-		const savedPreference = localStorage.getItem('searchPreference') as SearchPreferenceChoice | null;
+		const savedPreference = this._storage.getAndParseFromLocalstorage('searchPreference', { parseJSON: false }) as SearchPreferenceChoice | null;
 
 		if (savedPreference && savedPreference !== 'default') {
 			if (savedPreference === 'rememberLast') {
 				this.saveLastSearchOptionSelected = true;
-				const lastSearchPreference = localStorage.getItem('lastSearch');
+				const lastSearchPreference = this._storage.getAndParseFromLocalstorage('lastSearch', { parseJSON: false });
 				return (lastSearchPreference || '') as SearchOptions;
 			}
 
@@ -2305,9 +2302,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.GroupsSearch = [];
 
 		if (this._ss.AllSavedMahlakot === null) {
-			if (localStorage.getItem('AllSavedMahlakot') !== null) {
-				this._ss.AllSavedMahlakot = localStorage.getItem('AllSavedMahlakot');
-				this._ss.AllSavedMahlakot = JSON.parse(this._ss.AllSavedMahlakot);
+			const hasSavedMahlakot = this._storage.getAndParseFromLocalstorage('AllSavedMahlakot');
+			if (hasSavedMahlakot) {
+				this._ss.AllSavedMahlakot = hasSavedMahlakot;
 
 				for (let x = 0; x < this._ss.AllSavedMahlakot.length; x++) {
 					if (this._ss.AllSavedMahlakot[x].mg === mg) {
@@ -3517,7 +3514,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			} else {
 				const lsIdentifier = '' + this.storageKey;
 
-				const existing = localStorage.getItem('AllOrder' + lsIdentifier);
+				const existing = this._storage.getAndParseFromLocalStorageWithCustomKey('AllOrder' + lsIdentifier);
 
 				this.concentratedProductsUnderMain$.next(this.concentratedProductsUnderMain$.value);
 
@@ -4931,9 +4928,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				const localStorageArrToCheck = ['HearaNewOrder', 'HearaNewOrder1', 'HearaNewOrder2', 'HearaNewOrder3', 'HearaNewOrder4', 'SupplyDateTeuda'];
 
 				for (const string of localStorageArrToCheck) {
-					if (localStorage.getItem(string + lsIdentifier) !== null) {
-						this._storage.removeLocalDBUpdate((string + lsIdentifier) as TLS_KEYS);
-					}
+					this._storage.handleRemoveLocalStorageByKeyIfExist(string + lsIdentifier);
 				}
 
 				this.TotalSumOAllOrder = 0;

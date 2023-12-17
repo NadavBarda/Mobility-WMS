@@ -11,6 +11,7 @@ import { UtilService } from 'src/app/services/util.service';
 import { PlannedVsUnplannedStatistics, VisitsService } from 'src/app/services/visits.service';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from 'src/app/services/user.service';
 
 @Component({
 	selector: 'app-planned-vs-unplanned',
@@ -19,6 +20,7 @@ import { StorageService } from 'src/app/services/storage.service';
 })
 export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 	constructor(
+		public _user: UserService,
 		private _storage: StorageService,
 		public _ss: StoreService,
 		public router: Router,
@@ -114,13 +116,8 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) {
-			this.router.navigate(['login']);
-			return;
-		}
-
-		this._ss.UserNameConnected = localStorage.getItem('UserName');
-		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		const logged = this._user.updateUserAndRouteIfNotLoggedIn();
+		if (!logged) return;
 
 		this.setupPlannedVsUnplannedInteractivity();
 	}

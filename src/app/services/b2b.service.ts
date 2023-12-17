@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, map, Observable, shareReplay, Subscription } from 'rxjs';
 import { AdminTypes } from '../Interfaces/users';
+import { StorageService } from './storage.service';
 import { StoreService } from './store.service';
 
 @Injectable({
@@ -8,11 +9,11 @@ import { StoreService } from './store.service';
 })
 //TODO Finish implementing this
 export class B2bService {
-	constructor(private _ss: StoreService) {
+	constructor(private _ss: StoreService, private _storage: StorageService) {
 		this.initialInit();
 	}
 
-	Admin: AdminTypes | null = localStorage.getItem('Admin') as null | AdminTypes;
+	Admin: AdminTypes | null = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) as null | AdminTypes;
 	admin$ = new BehaviorSubject(this.Admin);
 
 	isB2BAgent$ = new BehaviorSubject(false);
@@ -42,7 +43,7 @@ export class B2bService {
 	}
 
 	refreshAdmin(newValue?: string) {
-		this.admin$.next((newValue as AdminTypes) || this.Admin || (localStorage.getItem('Admin') as AdminTypes));
+		this.admin$.next((newValue as AdminTypes) || this.Admin || (this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) as AdminTypes));
 		this.Admin = (newValue as AdminTypes) || this.Admin;
 		// this.canSeeDebtsAsB2B.next(this._ss.CustomerInformation)
 	}
