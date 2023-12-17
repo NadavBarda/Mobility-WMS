@@ -1222,6 +1222,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							this.handleGetDoctypeParametersBeforeNavigateToProducts();
 						}
 						setTimeout(() => {
+							const identifier = 'AllOrder' + this._ss.OneClientInfo.ClientId + DocType + this._ss.OneClientInfo.company;
+							if (this._ss.allOpenOrders[identifier]?.length) {
+								this._storage.handleStoreAllOrderLocalStorageByKey({ key: identifier, data: this._ss.allOpenOrders[identifier] });
+							}
 							this.handleNavigateToProductsPage();
 						}, 100);
 					}, 100);
@@ -1400,6 +1404,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							this._ss.AllClientsHold = this.AllClients;
 							this.LoadingClient = true;
 							setTimeout(() => {
+								const identifier = 'AllOrder' + this._ss.OneClientInfo.ClientId + DocType + this._ss.OneClientInfo.company;
+								if (this._ss.allOpenOrders[identifier]?.length) {
+									this._storage.handleStoreAllOrderLocalStorageByKey({ key: identifier, data: this._ss.allOpenOrders[identifier] });
+								}
 								this.handleNavigateToProductsPage();
 							}, 100);
 						}, 100);
@@ -1434,6 +1442,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this._ss.AllClientsHold = this.AllClients;
 			this.LoadingClient = true;
 			setTimeout(() => {
+				const identifier = 'AllOrder' + this._ss.OneClientInfo.ClientId + DocType + this._ss.OneClientInfo.company;
+				if (this._ss.allOpenOrders[identifier]?.length) {
+					this._storage.handleStoreAllOrderLocalStorageByKey({ key: identifier, data: this._ss.allOpenOrders[identifier] });
+				}
 				this.handleNavigateToProductsPage();
 			}, 100);
 		}
@@ -1763,8 +1775,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		window.location.reload();
 	}
 
+	startSendOpenTeudotLoopFromTemplate(numberTeuda: 0 | 7 | 11 | 74) {
+		const result = this.SendOpenTeudotConfirm(numberTeuda);
+		if (!result) {
+			this.Finish = true;
+		}
+	}
+
 	WichToSend = 0;
 	AllOrder;
+	// TODO refactor function to use indexedDB instead of localStorage
+	// no need to loop through all clients, just get the order from indexedDB (or this._ss.allOpenOrders)
 	SendOpenTeudotConfirm(NumberTeuda, multiCompany = false) {
 		this.WichToSend = NumberTeuda;
 
@@ -1799,14 +1820,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				const docname = doctypeToName[doctype];
 				const identifier = this.AllClientsSearch[x].ClientId + doctype + this.AllClientsSearch[x].company;
 
-				if (!localStorage.getItem('AllOrder' + identifier)) continue;
+				const order = this._storage.getAndParseFromLocalStorageWithCustomKey('AllOrder' + identifier);
+
+				if (!order) continue;
 
 				const data = this.SentArray.find(ob => ob.id === 'id' + identifier);
 
 				if (data) continue;
 
-				this.AllOrder = localStorage.getItem('AllOrder' + identifier);
-				this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + identifier));
+				this.AllOrder = order;
 
 				this._ss.DocType = doctype;
 				this._ss.DocTypeName = docname;
@@ -2350,10 +2372,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 										}
 
 										const storageIdentifier = this._ss.getAllOrderStorageKeyIdentifier();
-										const removeLocalStorage = (key: string) => this._storage.removeLocalDBUpdate(`${key}${storageIdentifier}` as TLS_KEYS);
+										const removeLocalStorage = (key: string) => this._storage.handleRemoveLocalStorageByKeyIfExist(`${key}${storageIdentifier}`);
 
-										localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-
+										removeLocalStorage('AllOrder');
 										removeLocalStorage('HearaNewOrder');
 										removeLocalStorage('HearaNewOrder1');
 										removeLocalStorage('HearaNewOrder2');
@@ -2479,7 +2500,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		// TODO Find out if ok to replace this with simple .find(), or might need the last client found (.filter()[length - 1])
+		// TODO this loop appears to simply act as a `find()` operation. However, it might be better to use `find()` instead.
+		// possible side effect: if there are multiple clients with the same id and company, the first one will be used.
+		// this implementation will only use the last one. (this is a very unlikely scenario, but still possible, needs to be considered before changing)
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			if (this.AllClientsSearch[x].ClientId === ClientId && this.AllClientsSearch[x].company === company) {
 				this._ss.OneClientInfo = this.AllClientsSearch[x];
@@ -2489,8 +2512,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._ss.DocType = TypeNum;
 		this._ss.DocTypeName = Type;
 
-		this.AllOrder = localStorage.getItem('AllOrder' + ClientId + TypeNum + company);
-		this.AllOrder = JSON.parse(this.AllOrder);
+		this.AllOrder = this._storage.getAndParseFromLocalStorageWithCustomKey('AllOrder' + ClientId + TypeNum + company) || [];
 
 		const isEmptyProduct = this.AllOrder.find(order => !order.TeudaPackQuantity && !order.TeudaQuantity && !order.TeudaBonusQuantity && order.SpecialID == null);
 
@@ -2554,6 +2576,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this._ss.AllClientsHold = this.AllClients;
 					this.LoadingClient = true;
 					setTimeout(() => {
+						const identifier = 'AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company;
+						if (this._ss.allOpenOrders[identifier]?.length) {
+							this._storage.handleStoreAllOrderLocalStorageByKey({ key: identifier, data: this._ss.allOpenOrders[identifier] });
+						}
 						this.handleNavigateToProductsPage();
 					}, 100);
 				}
@@ -2915,10 +2941,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 										}
 
 										const storageIdentifier = this._ss.getAllOrderStorageKeyIdentifier();
-										const removeLocalStorage = (key: string) => this._storage.removeLocalDBUpdate(`${key}${storageIdentifier}` as TLS_KEYS);
+										const removeLocalStorage = (key: string) => this._storage.handleRemoveLocalStorageByKeyIfExist(`${key}${storageIdentifier}` as TLS_KEYS);
 
-										localStorage.removeItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
-
+										removeLocalStorage('AllOrder');
 										removeLocalStorage('HearaNewOrder');
 										removeLocalStorage('HearaNewOrder1');
 										removeLocalStorage('HearaNewOrder2');
@@ -2944,87 +2969,33 @@ export class ClientsComponent implements OnInit, OnDestroy {
 											}
 										}
 
+										const doctypeToName = {
+											11: 'הזמנה',
+											170: 'הזמנה',
+											171: 'הזמנה',
+											172: 'הזמנה',
+											7: 'הצעת מחיר',
+											74: 'ת. החזרה',
+											88: 'הזמנה משריון',
+										};
+
+										const doctypes = Object.keys(doctypeToName);
+
 										setTimeout(() => {
 											this.AllOpenTeudaArray = [];
 											for (let x = 0; x < this.AllClientsSearch.length; x++) {
-												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '11' + this.AllClientsSearch[x].company) !== null) {
-													this._ss.OneClientInfo = this.AllClientsSearch[x];
-													this.AllOpenTeudaArray.push({
-														Client_Name: this.AllClientsSearch[x].Client_Name,
-														Status: 'בשליחה..',
-														Type: 'הזמנה',
-														TypeNum: 11,
-														ClientId: this.AllClientsSearch[x].ClientId,
-														company: this.AllClientsSearch[x].company,
-													});
-												}
-
-												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '170' + this.AllClientsSearch[x].company) !== null) {
-													this._ss.OneClientInfo = this.AllClientsSearch[x];
-													this.AllOpenTeudaArray.push({
-														Client_Name: this.AllClientsSearch[x].Client_Name,
-														Status: 'בשליחה..',
-														Type: 'הזמנה',
-														TypeNum: 170,
-														ClientId: this.AllClientsSearch[x].ClientId,
-														company: this.AllClientsSearch[x].company,
-													});
-												}
-												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '171' + this.AllClientsSearch[x].company) !== null) {
-													this._ss.OneClientInfo = this.AllClientsSearch[x];
-													this.AllOpenTeudaArray.push({
-														Client_Name: this.AllClientsSearch[x].Client_Name,
-														Status: 'בשליחה..',
-														Type: 'הזמנה',
-														TypeNum: 171,
-														ClientId: this.AllClientsSearch[x].ClientId,
-														company: this.AllClientsSearch[x].company,
-													});
-												}
-												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '172' + this.AllClientsSearch[x].company) !== null) {
-													this._ss.OneClientInfo = this.AllClientsSearch[x];
-													this.AllOpenTeudaArray.push({
-														Client_Name: this.AllClientsSearch[x].Client_Name,
-														Status: 'בשליחה..',
-														Type: 'הזמנה',
-														TypeNum: 172,
-														ClientId: this.AllClientsSearch[x].ClientId,
-														company: this.AllClientsSearch[x].company,
-													});
-												}
-												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '7' + this.AllClientsSearch[x].company) !== null) {
-													this._ss.OneClientInfo = this.AllClientsSearch[x];
-													this.AllOpenTeudaArray.push({
-														Client_Name: this.AllClientsSearch[x].Client_Name,
-														Status: 'בשליחה..',
-														Type: 'הצעת מחיר',
-														TypeNum: 7,
-														ClientId: this.AllClientsSearch[x].ClientId,
-														company: this.AllClientsSearch[x].company,
-													});
-												}
-												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '74' + this.AllClientsSearch[x].company) !== null) {
-													this._ss.OneClientInfo = this.AllClientsSearch[x];
-													this.AllOpenTeudaArray.push({
-														Client_Name: this.AllClientsSearch[x].Client_Name,
-														Status: 'בשליחה..',
-														Type: 'ת. החזרה',
-														TypeNum: 74,
-														ClientId: this.AllClientsSearch[x].ClientId,
-														company: this.AllClientsSearch[x].company,
-													});
-												}
-
-												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '88' + this.AllClientsSearch[x].company) !== null) {
-													this._ss.OneClientInfo = this.AllClientsSearch[x];
-													this.AllOpenTeudaArray.push({
-														Client_Name: this.AllClientsSearch[x].Client_Name,
-														Status: 'בשליחה..',
-														Type: 'הזמנה משריון',
-														TypeNum: 88,
-														ClientId: this.AllClientsSearch[x].ClientId,
-														company: this.AllClientsSearch[x].company,
-													});
+												for (const doctype of doctypes) {
+													if (this._storage.doesKeyExistInStorage(`AllOrder${this.AllClientsSearch[x].ClientId}${doctype}${this.AllClientsSearch[x].company}` as TLS_KEYS)) {
+														this._ss.OneClientInfo = this.AllClientsSearch[x];
+														this.AllOpenTeudaArray.push({
+															Client_Name: this.AllClientsSearch[x].Client_Name,
+															Status: 'בשליחה..',
+															Type: doctypeToName[doctype],
+															TypeNum: +doctype,
+															ClientId: this.AllClientsSearch[x].ClientId,
+															company: this.AllClientsSearch[x].company,
+														});
+													}
 												}
 											}
 											this.ButtonsShowSentAllTeudotOne = false;

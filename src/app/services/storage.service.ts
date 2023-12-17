@@ -118,7 +118,7 @@ export class StorageService {
 		this.storageKeys.delete(key);
 	}
 
-	getStorageKeys(){
+	getStorageKeys() {
 		return this.storageKeys;
 	}
 
