@@ -1,0 +1,17 @@
+TerminalNUM / Password - נמצא בשרת לקוח
+PrmJ - 0
+PAN - יגיע בPOST
+Expiry - יגיע בPOST
+TransSum - יגיע בPOST
+CVV2? - יגיע בPOST
+ID? - יגיע בPOST (Must have 9 length, can use padStart('0'))
+EntryMode - 50 / 52
+Currency - 376
+CreditTerms? - יגיע בPOST
+TransType - 01
+Payments - יגיע בPOST (if CreditTerms)
+Addendum1 - יגיע בPOST (filter chars '< > &')
+
+
+Addendum - יישלח כteudanum
+
