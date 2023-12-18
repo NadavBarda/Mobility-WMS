@@ -5,6 +5,7 @@ import { translateDateForWebISO } from 'src/app/Utility/functions';
 
 export const TEUDA_GROUP_A = [1, 4];
 export const TEUDA_GROUP_B = [3, 5];
+export const COLOR_FOR_GROUP_B = `#fbffb1`
 
 type TruckDistributionInput =
 	| { mode: TruckDistributionPath; task: TruckDistributionMainSQL }
@@ -36,10 +37,8 @@ export function getTaskIdentifier(options: TruckDistributionInput): string {
 	const { mode, task } = options;
 	let identifier = '';
 	let usingTeudaTypeSeparator = '';
-	if (task.TeudaType && mode !== 'likut' && mode !== 'likut-mekabel') {
-		if (TEUDA_GROUP_B.includes(task.TeudaType)) {
-			usingTeudaTypeSeparator = 'groupB';
-		}
+	if (task.TeudaType && mode !== 'likut' && mode !== 'likut-mekabel' && TEUDA_GROUP_B.includes(task.TeudaType)) {
+		usingTeudaTypeSeparator = 'groupB';
 	}
 
 	switch (mode) {

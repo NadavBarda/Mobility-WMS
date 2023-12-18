@@ -4,6 +4,7 @@ import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { TruckDistributionTaskDisplayWithAssignment } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingTaskDisplayWithAssignment } from 'src/app/Interfaces/truck-loading';
+import { TaskTextVisibilityPipe } from 'src/app/Pipes/task-text-visibility.pipe';
 import { LikutService } from 'src/app/services/likut.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
@@ -52,7 +53,7 @@ export class KanbanAssignmentPopupComponent implements OnInit, OnDestroy {
 			this.form.controls.date.setValue(this.data.LoadDate);
 		}
 
-		if (this.data.OpenedBy || this.data.status === '1') {
+		if (this.data.OpenedBy || TaskTextVisibilityPipe.prototype.transform(this.data.status, this._truckLoading.Admin)) {
 			this.form.disable();
 		}
 

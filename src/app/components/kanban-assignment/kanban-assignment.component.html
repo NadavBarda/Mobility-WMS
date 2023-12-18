@@ -110,12 +110,13 @@
 											<div cdkDropList [cdkDropListData]="agent.tasks" class="example-list" (cdkDropListDropped)="dropDistribution($event, agent.agentID)">
 												<div
 													class="rtl example-box"
-													[ngClass]="{ inaccessible: item.OpenedBy || item.status === '1', 'has-status': item.status === '1' }"
+													[ngClass]="{ inaccessible: item.OpenedBy || (item.status | taskTextVisibility : _truckLoading.Admin) }"
+													[ngStyle]="{ 'background-color': item.colorForBackground || null }"
 													data-draggable="true"
 													*ngFor="let item of agent.tasks"
 													(click)="toggleOpenTaskPopup(item)"
 													cdkDrag
-													[cdkDragDisabled]="item.OpenedBy || item.status === '1'"
+													[cdkDragDisabled]="item.OpenedBy || (item.status | taskTextVisibility : _truckLoading.Admin)"
 												>
 													<span data-draggable="true">
 														<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>
@@ -125,7 +126,7 @@
 														<span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot }}</span>
 														<span data-draggable="true">{{ item | taskAssignmentExtraDisplay }}</span>
 													</div>
-													<span class="text-over" *ngIf="item.status === '1'">{{ item.status | taskText : 'truck-distribution' }}</span>
+													<span class="text-over" *ngIf="item.status | taskTextVisibility : _truckLoading.Admin">{{ item.status | taskText : 'truck-distribution' }}</span>
 												</div>
 											</div>
 										</ng-template>
@@ -175,19 +176,20 @@
 											<div cdkDropList [cdkDropListData]="agent.tasks" class="example-list" (cdkDropListDropped)="dropLoading($event, agent.agentID)">
 												<div
 													class="rtl example-box"
-													[ngClass]="{ inaccessible: item.OpenedBy || item.status === '1', 'has-status': item.status === '1' }"
+													[ngClass]="{ inaccessible: item.OpenedBy || (item.status | taskTextVisibility : _truckLoading.Admin) }"
+													[ngStyle]="{ 'background-color': item.colorForBackground || null }"
 													data-draggable="true"
 													*ngFor="let item of agent.tasks"
 													(click)="toggleOpenTaskPopup(item)"
 													cdkDrag
-													[cdkDragDisabled]="item.OpenedBy || item.status === '1'"
+													[cdkDragDisabled]="item.OpenedBy || (item.status | taskTextVisibility : _truckLoading.Admin)"
 												>
 													<span data-draggable="true">
 														<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>
 													</span>
 													<span data-draggable="true">{{ item.address }}</span>
 													<span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot }}</span>
-													<span class="text-over" *ngIf="item.status === '1'">{{ item.status | taskText : 'truck-distribution' }}</span>
+													<span class="text-over" *ngIf="item.status | taskTextVisibility : _truckLoading.Admin">{{ item.status | taskText : 'truck-distribution' }}</span>
 												</div>
 											</div>
 										</ng-template>

@@ -301,6 +301,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	viewtypeBigItemSize = 400;
 	ignoreBelowMin = false;
 	showLastDatePriceAndQuantityInsteadOfBarcodes = this._ss.CustomerInformation.SeeBarcode === '8';
+	dontLimitBarcodeTo5DigitsInPopup = ['3', '4', '8'].includes(this._ss.CustomerInformation.SeeBarcode);
 
 	isProduction = environment.production;
 	isTestEnvForPictureSnapScroll = location.href.includes('test.mobilityltd') || !this.isProduction;

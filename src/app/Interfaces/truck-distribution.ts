@@ -1,4 +1,4 @@
-import { ProductDisplay } from '../components/likut-task/likut-task.component';
+import { TruckModeStatuses } from './truck-loading';
 
 export type TruckDistributionPath = 'truck-distribution';
 
@@ -9,7 +9,7 @@ export type TruckDistributionMainSQL = {
 	DocNum: string;
 	OrderNum: string;
 	LoadDate: string | null;
-	PODStatus: null | '0' | '1';
+	PODStatus: TruckModeStatuses;
 	AssignTo: string | null;
 	SignatureString: string | null;
 	OrgPDF: string | null;
@@ -50,7 +50,7 @@ export type TruckDistributionNotFulfilled = {
 export type TruckDistributionSubSQL = {
 	DocNum: string;
 	Barcode: null | string;
-	PODStatus: null | '0' | '1';
+	PODStatus: TruckModeStatuses;
 	ProductID: null | string;
 	Quantity: null | number;
 	PackQTY: null | number;
@@ -77,11 +77,12 @@ export type TruckDistributionTaskDisplay = {
 	teudot: Record<string, TruckDistributionMainSQL>;
 	clientName: string;
 	clientid: string;
-	status: string;
+	status: TruckModeStatuses;
 	address: string;
 	taskID: string;
 	totalTeudot: number;
 	groupB?: boolean;
+	colorForBackground?: string;
 };
 
 export type TruckDistributionExtra5Array = {
@@ -104,14 +105,14 @@ export type TruckDistributionFinishBody = {
 type TruckDistributionFinishBodySubTable = {
 	table: 'sub';
 	ProductID: string;
-	PODStatus: string;
+	PODStatus: TruckModeStatuses;
 	PODQuantity: number;
 	PODPackQTY: number;
 };
 
 type TruckDistributionFinishBodyMainTable = {
 	table: 'main';
-	PODStatus: string;
+	PODStatus: TruckModeStatuses;
 	SignatureString: string;
 	PODDate: string;
 	// Haluka: string;

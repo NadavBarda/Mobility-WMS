@@ -9,6 +9,11 @@
 	top: var(--top);
 	right: var(--right);
 	z-index: 2;
+	border-radius: 6px;
+
+	&:focus-visible{
+		outline: 1px solid black;
+	}
 
 	&.position-initial {
 		position: initial;

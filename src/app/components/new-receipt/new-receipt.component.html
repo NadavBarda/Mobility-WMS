@@ -53,9 +53,7 @@
 								<mat-chip-list dir="rtl">
 									<mat-chip *ngFor="let chq of _receipts.chequesArray; let i = index" style="padding: 0 12px" (click)="chipClicked(i)">
 										{{ chq.chequeNumber }}
-										<!-- <button matChipAvatar> -->
 										<mat-icon matChipAvatar>edit_note</mat-icon>
-										<!-- </button> -->
 									</mat-chip>
 								</mat-chip-list>
 							</div>
@@ -66,6 +64,25 @@
 						<div class="shop-activity__item-row row">
 							<div class="shop-activity__item-title">סה"כ: {{ totalPaid | number : '1.0-2' }}</div>
 						</div>
+						<ng-container *ngIf="_receipts.canPayWithCreditCard">
+							<div class="shop-activity__item-row row">
+								<div class="flex flex-wrap pad-inside">
+									<div class="shop-activity__item-title justify-align-center">אשראי:</div>
+									<mat-chip-list dir="rtl">
+										<mat-chip *ngFor="let chq of _receipts.chequesArray; let i = index" style="padding: 0 12px" (click)="chipClicked(i)">
+											{{ chq.chequeNumber }}
+											<mat-icon matChipAvatar>edit_note</mat-icon>
+										</mat-chip>
+									</mat-chip-list>
+								</div>
+								<div class="flex justify-align-center">
+									<button class="product-detail__button product-detail__button-no-after flex justify-align-center" (click)="newCheque(false)">פרטי אשראי</button>
+								</div>
+							</div>
+							<div class="shop-activity__item-row row">
+								<div class="shop-activity__item-title">סה"כ: {{ totalPaid | number : '1.0-2' }}</div>
+							</div>
+						</ng-container>
 					</div>
 					<div class="shop-activity__action">
 						<button

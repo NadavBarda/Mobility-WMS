@@ -287,6 +287,12 @@
 		width: max(33%, 170px);
 		font-weight: 700;
 
+		&-no-after {
+			&:after {
+				display: none !important;
+			}
+		}
+
 		&:after {
 			content: '';
 			display: inline-block;

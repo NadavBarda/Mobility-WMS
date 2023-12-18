@@ -33,6 +33,7 @@ export class TruckDistributionService {
 	uniqueText: Partial<typeof this._text.store> = {
 		mainTasks: `משימות הפצה`,
 		teudaName: `תעודת הפצה`,
+		teudaNameGroupB: 'תעודת החזרה',
 		name: {
 			'1': 'שם הנהג',
 			'2': 'שם מנהל',

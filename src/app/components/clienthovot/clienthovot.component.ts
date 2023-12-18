@@ -89,6 +89,18 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
 		this._receipts.refreshReceiptsParameters();
 
+		if (this._receipts.canPayWithCreditCard) {
+			this._receipts.getCreditParameters().subscribe((res: any) => {
+				if (res.err) {
+					alert('ישנה תקלה בשרת, אנא נסה שנית מאוחר יותר...');
+					return;
+				}
+
+				this._receipts.creditParameters = res;
+				console.log(res);
+			});
+		}
+
 		this.clientHasEmail = !!this.OneClientInfo.CustEMail || !!this.OneClientInfo.CustEmail || false;
 
 		if (this.clientHasEmail) {

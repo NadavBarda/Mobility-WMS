@@ -141,7 +141,7 @@
 								class="shop__card"
 								*cdkVirtualFor="let ac of allTruckLoadingTeudotDisplay$ | async; index as i"
 								[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC }"
-								[ngStyle]="{ '--color': ac.CC }"
+								[ngStyle]="{ '--color': ac.CC, 'background-color': ac.colorForBackground || null }"
 								(click)="handleClicked(ac, 'truck-loading')"
 							>
 								<div class="shop__card-block" [ngClass]="{ 'has-status': ac.status | taskTextVisibility : Admin }">
@@ -173,7 +173,7 @@
 										'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC,
 										'with-extra5 flex': ac.extra5Array.length
 									}"
-									[ngStyle]="{ '--color': ac.CC }"
+									[ngStyle]="{ '--color': ac.CC, 'background-color': ac.colorForBackground || null }"
 									(click)="handleClicked(ac, 'truck-distribution')"
 								>
 									<div class="grid width100" [ngClass]="{ 'has-status': (ac.status | taskTextVisibility : Admin) || savedOrders[ac.clientid + ac.status + ac.address + (ac.groupB || '')] }">

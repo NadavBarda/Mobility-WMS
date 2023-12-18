@@ -149,6 +149,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	dontShowParenthesisAtAll = this._likut.dontShowParenthesisAtAll;
 	showLikutExtra2NearBarcode = this._likut.canSeeLikutExtra2NearBarcode;
 	canAddNewItemsAsMelaket = this._likut.isMelaketAgentAndCanAddNewItems;
+	teudaName = this._text.store.teudaName;
 
 	// StoreService Locals
 	CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;
@@ -221,7 +222,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this.populateValidQuantitiesState();
 
-		this.handleSettingUpClientName();
+		this.handleSettingUpClientNameAndOtherText();
 
 		this.allProducts = (products as AllProducts[]).reduce((p, c) => {
 			p[c.ProductId] = c;
@@ -264,7 +265,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		clearInterval(this.intervalID);
 	}
 
-	handleSettingUpClientName() {
+	handleSettingUpClientNameAndOtherText() {
 		switch (location.pathname.split('/')[1] as TruckOrLikutModes) {
 			case 'likut':
 				if (this.isLikutMekabel) {
@@ -275,9 +276,15 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				break;
 			case 'truck-loading':
 				this.clientName = this._truckLoading.truckLoadOpened.task.clientName;
+				if (this._truckLoading.truckLoadOpened.task.groupB) {
+					this.teudaName = this._text.store.teudaNameGroupB;
+				}
 				break;
 			case 'truck-distribution':
 				this.clientName = this._truckDistribution.truckDistributionOpened.task.clientName;
+				if (this._truckDistribution.truckDistributionOpened.task.groupB) {
+					this.teudaName = this._text.store.teudaNameGroupB;
+				}
 				break;
 
 			default:
