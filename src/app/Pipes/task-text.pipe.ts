@@ -5,7 +5,6 @@ import { LikutService } from '../services/likut.service';
 
 @Pipe({
 	name: 'taskText',
-	pure: true,
 })
 export class TaskTextPipe implements PipeTransform {
 	constructor(private _likut: LikutService) {}
@@ -21,7 +20,8 @@ export class TaskTextPipe implements PipeTransform {
 					return 'בוצע';
 				case '2':
 					return 'אושר';
-
+				case '3':
+					return 'בוטל';
 				default:
 					break;
 			}
@@ -34,6 +34,8 @@ export class TaskTextPipe implements PipeTransform {
 					return 'הועמס';
 				case '2':
 					return 'אושר';
+				case '3':
+					return 'בוטל';
 
 				default:
 					break;

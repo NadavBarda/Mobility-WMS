@@ -34,6 +34,14 @@ export class ReceiptsService {
 
 	receiptsWaitingToBeSent: NewReceiptBodyWithClientName[] = [];
 
+	creditParameters:Record<string,any> = {}
+
+	//TODO move parameters to store
+	// parameters = {
+	// 	hasReceipts: false,
+	// ...etc
+	//}
+
 	hasReceipts = false;
 	adminCanDeleteAndEditReceipt = false;
 	needsAtLeastOneHovCheckedToProduceReceipt = false;
@@ -41,6 +49,7 @@ export class ReceiptsService {
 	sendAllOpenReceiptsOnMorningDBUpdate = false;
 	useBanksList = false;
 	alertIfChequeIsFartherThanClosestDebt = false;
+	canPayWithCreditCard = false;
 
 	emailForReceipt: null | string = null;
 
@@ -57,12 +66,14 @@ export class ReceiptsService {
 		const produceReceiptParameter = this._ss.CustomerInformation.CanProduceReceipt.split('_');
 
 		this.hasReceipts = produceReceiptParameter.includes('1');
-		this.adminCanDeleteAndEditReceipt = this.hasReceipts && produceReceiptParameter.includes('2');
-		this.needsAtLeastOneHovCheckedToProduceReceipt = this.hasReceipts && produceReceiptParameter.includes('3');
-		this.canProvideEmail = this.hasReceipts && produceReceiptParameter.includes('4');
-		this.sendAllOpenReceiptsOnMorningDBUpdate = this.hasReceipts && produceReceiptParameter.includes('5');
-		this.useBanksList = this.hasReceipts && produceReceiptParameter.includes('6');
-		this.alertIfChequeIsFartherThanClosestDebt = this.hasReceipts && produceReceiptParameter.includes('7');
+		if (!this.hasReceipts) return;
+		this.adminCanDeleteAndEditReceipt = produceReceiptParameter.includes('2');
+		this.needsAtLeastOneHovCheckedToProduceReceipt = produceReceiptParameter.includes('3');
+		this.canProvideEmail = produceReceiptParameter.includes('4');
+		this.sendAllOpenReceiptsOnMorningDBUpdate = produceReceiptParameter.includes('5');
+		this.useBanksList = produceReceiptParameter.includes('6');
+		this.alertIfChequeIsFartherThanClosestDebt = produceReceiptParameter.includes('7');
+		this.canPayWithCreditCard = produceReceiptParameter.includes('8');
 	}
 
 	getAllReceipts(options) {
@@ -116,5 +127,9 @@ export class ReceiptsService {
 
 	getBanksList() {
 		return this._ss.get<BanksList>(`mobil/get-bank-list`);
+	}
+
+	getCreditParameters() {
+		return this.http.get(`${this._ss.CustomerInformation.CustServer}/mobil/payment/parameters`);
 	}
 }

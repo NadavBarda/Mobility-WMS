@@ -22,7 +22,7 @@ import { TextService } from './text.service';
 import { TruckDistributionService } from './truck-distribution.service';
 
 // TODO move all distribution logic to own service
-export const TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES = ['maamis', 'nahag','nahagm', 'nahagmaamis', 'loadingmanager', 'podmanager'] as const;
+export const TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES = ['maamis', 'nahag', 'nahagm', 'nahagmaamis', 'loadingmanager', 'podmanager'] as const;
 
 // TODO nahagM - can't open popup
 const userAdminToValue = {
@@ -40,6 +40,7 @@ const userAdminToValue = {
 export class TruckLoadingService {
 	constructor(private _ss: StoreService, private _text: TextService, private _truckDistribution: TruckDistributionService) {
 		this.handleTruckLoadingInit();
+		this.Admin &&= this.Admin.toLowerCase() as AdminTypes;
 	}
 
 	truckLoadOpened: { sub: TruckLoadingSubSQL[]; task: TruckLoadingDisplay } = { sub: [], task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '' } };
@@ -56,6 +57,7 @@ export class TruckLoadingService {
 		homeScreenAction2: 'התחל הפצה',
 		mainTasks: `משימות העמסה`,
 		teudaName: `תעודת העמסה`,
+		teudaNameGroupB: `תעודת החזרה`,
 		name: {
 			'0': 'שם מעמיס',
 			'1': 'שם הנהג',
@@ -129,6 +131,7 @@ export class TruckLoadingService {
 
 	private updateAdminType() {
 		this.Admin ??= localStorage.getItem('Admin') as AdminTypes;
+		this.Admin &&= this.Admin.toLowerCase() as AdminTypes;
 
 		if (!this.Admin) {
 			return;

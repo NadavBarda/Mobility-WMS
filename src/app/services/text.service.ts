@@ -14,6 +14,7 @@ export class TextService {
 		homeScreenAction2: '',
 		mainTasks: '',
 		teudaName: '',
+		teudaNameGroupB: '',
 		backToTasks: '',
 		name: {
 			'1': '',

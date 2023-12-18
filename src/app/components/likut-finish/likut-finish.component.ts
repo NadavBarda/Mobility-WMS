@@ -12,7 +12,7 @@ import SignaturePad from 'signature_pad';
 import { LikutFinishBodyNewRoutes, LikutKabalaStatus, LikutMekabelFinishBody, LikutStatus, LStatuses } from 'src/app/Interfaces/likut';
 import { TextService } from 'src/app/services/text.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
-import { TruckLoadingFinishBody } from 'src/app/Interfaces/truck-loading';
+import { TruckLoadingFinishBody, TruckModeStatuses } from 'src/app/Interfaces/truck-loading';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { PDFTextOptions, StoredDistributionTaskIDB, TruckDistributionFinishBody, TruckDistributionSubSQL, TruckDistributionTaskDisplayExtended } from 'src/app/Interfaces/truck-distribution';
 import { compress, decompress } from 'lz-string';
@@ -616,7 +616,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			table: 'sub',
 			DocNum: task.DocNum,
 			ProductID: task.ProductID,
-			PODStatus: String(Number(this.taskStatus) + 1) as LikutStatus,
+			PODStatus: String(Number(this.taskStatus) + 1) as TruckModeStatuses,
 			PODQuantity: task.PODQuantity,
 			PODPackQTY: task.PODPackQTY,
 		}));
@@ -649,7 +649,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			Comment: remarks,
 			SignatureString: this.signatureState$.value.dataURL,
 			PODDate: translateDateForSQLServer().toISOString(),
-			PODStatus: String(Number(this.taskStatus) + 1) as LikutStatus,
+			PODStatus: String(Number(this.taskStatus) + 1) as TruckModeStatuses,
 			PODID: this.generatedTaskID,
 			...extras,
 			...Coordinates,

@@ -937,24 +937,12 @@
 													<div class="product-detail__item-info-number">{{ ap.ProductId }}</div>
 												</div>
 												<div class="product-detail__item-info-wrapper" *ngIf="SeeBarcode !== '5'">
-													<div
-														class="product-detail__item-info-title"
-														style="font-size: 15px; font-weight: bold"
-														[style.color]="_ss.CustomerInformation?.SeeBarcode === '2' ? 'blue' : 'black'"
-													>
+													<div class="product-detail__item-info-title" style="font-size: 15px; font-weight: bold" [style.color]="SeeBarcode === '2' ? 'blue' : 'black'">
 														{{ SeeBarcode === '2' ? ap.RE.split(':')[0] + ': ' : SeeBarcode !== '6' ? 'ברקוד:' : '' }}
 													</div>
-													<div
-														class="product-detail__item-info-number"
-														style="font-size: 15px; font-weight: bold"
-														[style.color]="_ss.CustomerInformation?.SeeBarcode === '2' ? 'blue' : 'black'"
-													>
+													<div class="product-detail__item-info-number" style="font-size: 15px; font-weight: bold" [style.color]="SeeBarcode === '2' ? 'blue' : 'black'">
 														{{
-															_ss.CustomerInformation?.SeeBarcode === '2'
-																? ap.RE.split(':')[1]
-																: ap.ItemBarcode.length > 10 && _ss.CustomerInformation?.SeeBarcode !== '3' && _ss.CustomerInformation?.SeeBarcode !== '4'
-																? ap.ItemBarcode.substring(5)
-																: ap.ItemBarcode
+															SeeBarcode === '2' ? ap.RE.split(':')[1] : ap.ItemBarcode.length > 10 && !dontLimitBarcodeTo5DigitsInPopup ? ap.ItemBarcode.substring(5) : ap.ItemBarcode
 														}}
 													</div>
 												</div>

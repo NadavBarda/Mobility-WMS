@@ -1,33 +1,22 @@
-import { Component, OnInit, HostListener, OnDestroy, ViewChild, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
-import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
+import { Component, OnInit, HostListener, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, combineLatest, defaultIfEmpty, interval, map, Observable, reduce, startWith, Subject, takeUntil, tap, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, interval, map, Subject, takeUntil, throwError } from 'rxjs';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { LoadingService } from 'src/app/services/loading.service';
-import {
-	LikutMainSQL,
-	LikutDisplayMain,
-	LikutSubSQL,
-	LikutPath,
-	LikutStatus,
-	LikutKabalaMainSQL,
-	LikutKabalaSubSQL,
-	LikutMekabelDisplay,
-	NewLikutMekabelWarehouseFormResult,
-} from 'src/app/Interfaces/likut';
-import { DEFAULT_DOCTYPE_MEKABEL, DUMMY_LIKUT_MEKABEL_SUPPLIER_WAREHOUSE, LikutService } from 'src/app/services/likut.service';
+import { LikutMainSQL, LikutDisplayMain, LikutSubSQL, LikutPath, LikutKabalaMainSQL, LikutKabalaSubSQL, LikutMekabelDisplay, NewLikutMekabelWarehouseFormResult } from 'src/app/Interfaces/likut';
+import { LikutService } from 'src/app/services/likut.service';
 import { environment } from 'src/environments/environment';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
-import { TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingPath, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
+import { TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingPath, TruckLoadingSubSQL, TruckModeStatuses } from 'src/app/Interfaces/truck-loading';
 import { TextService } from 'src/app/services/text.service';
 import {
 	StoredDistributionTask,
-	TruckDistributionTaskDisplay,
 	TruckDistributionTaskDisplayExtended,
 	TruckDistributionMainSQL,
 	TruckDistributionPath,
@@ -38,7 +27,7 @@ import {
 	StoredDistributionTaskIDB,
 } from 'src/app/Interfaces/truck-distribution';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { generateTaskIdentifier, getTaskIdentifier, TEUDA_GROUP_B } from './methods';
+import { COLOR_FOR_GROUP_B, generateTaskIdentifier, getTaskIdentifier, TEUDA_GROUP_B } from './methods';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
@@ -213,7 +202,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 		if (this.isLikut) {
 			this._likut.refreshAllAdminTypes();
-			this.Admin = this._likut.Admin;
+			this.Admin = this._likut.Admin.toLowerCase();
 
 			if (this._likut.isCheckerAgent) {
 				this._text.store.mainTasks = 'משימות בדיקה';
@@ -228,7 +217,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		if (this.isTruckLoading) {
 			this._truckLoading.refreshAllAdminTypes();
 			this._truckLoading.switchTaskAndTeudaNames('truck-loading');
-			this.Admin = this._truckLoading.Admin;
+			this.Admin = this._truckLoading.Admin.toLowerCase();
 			updateTasks.pipe(takeUntil(this.destroy$)).subscribe(async () => {
 				await this.updateTruckLoadingTasks();
 			});
@@ -237,7 +226,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		if (this.isTruckDistribution) {
 			this._truckLoading.refreshAllAdminTypes();
 			this._truckLoading.switchTaskAndTeudaNames('truck-distribution');
-			this.Admin = this._truckLoading.Admin;
+			this.Admin = this._truckLoading.Admin.toLowerCase();
 			// updateTasks.pipe(takeUntil(this.destroy$)).subscribe(async () => {
 			// 	await this.updateTruckDistributionTasks();
 			// });
@@ -1275,6 +1264,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				address = (innerValues[0].Address && innerValues[0].Address && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '',
 				extra5Array: TruckDistributionExtra5Array[] = innerValues.filter(line => line.Extra5).map(line => ({ DocNum: line.DocNum, Extra5: line.Extra5 })),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
+				colorForBackground = groupB ? COLOR_FOR_GROUP_B : null,
 				storageKey = `Task-${clientid},${status},${address}${groupB || ''}`;
 
 			if (!this._truckDistribution.parametersRecord.considerExtra5) {
@@ -1296,6 +1286,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				taskID: '',
 				storageKey,
 				groupB,
+				colorForBackground,
 				extra5Array,
 			};
 
@@ -1360,9 +1351,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				clientName = innerValues[0].ClientName,
 				status = innerValues[0].LoadingStatus,
 				totalRow = innerValues.reduce((p, c) => p + +c.RowsNum, 0),
+				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
+				colorForBackground = groupB ? COLOR_FOR_GROUP_B : null,
 				address = (innerValues[0].Address && innerValues[0].Address && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '';
 
-			const finalValues = { clientid, totalTeudot, teudot: teudotObject, totalRow, clientName, status, address };
+			const finalValues = { clientid, totalTeudot, teudot: teudotObject, totalRow, clientName, status, address, groupB, colorForBackground };
 
 			return finalValues;
 		});
@@ -1525,7 +1518,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	async handleTruckDistributionClicked(task: TruckDistributionTaskDisplayExtended) {
-		if (task.status === '1' || this.savedOrders$.value[task.clientid + task.status + task.address + (task.groupB || '')]) return;
+		if (TaskTextVisibilityPipe.prototype.transform(task.status, this.Admin) || this.savedOrders$.value[task.clientid + task.status + task.address + (task.groupB || '')]) return;
 
 		try {
 			// const truckReponse = await this.checkIfTruckTaskCompleted(task);
@@ -1568,7 +1561,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	async handleTruckLoadingClicked(task: TruckLoadingDisplay) {
-		if (task.status === '1') return;
+		if (TaskTextVisibilityPipe.prototype.transform(task.status, this.Admin)) return;
 
 		try {
 			const truckReponse = await this.checkIfTruckTaskCompleted(task);
@@ -1688,7 +1681,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			table: 'sub',
 			DocNum: task.DocNum,
 			ProductID: task.ProductID,
-			PODStatus: String(Number(task.PODStatus || 0) + 1) as LikutStatus,
+			PODStatus: String(Number(task.PODStatus || 0) + 1) as TruckModeStatuses,
 			PODQuantity: task.PODQuantity,
 			PODPackQTY: task.PODPackQTY,
 		}));
@@ -1731,7 +1724,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			Comment: savedTask.finishOptions?.remarks || '',
 			SignatureString: savedTask.finishOptions?.signature || '',
 			PODDate: translateDateForSQLServer().toISOString(),
-			PODStatus: String(Number(savedTask.main.status || 0) + 1) as LikutStatus,
+			PODStatus: String(Number(savedTask.main.status || 0) + 1) as TruckModeStatuses,
 			PODID: savedTask.main.taskID,
 			// ...extras,
 			...Coordinates,
