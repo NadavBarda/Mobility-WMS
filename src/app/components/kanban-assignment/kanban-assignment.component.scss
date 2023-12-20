@@ -1,6 +1,10 @@
 @use '../../../variables' as *;
 @use '../../../mixins' as *;
 
+* {
+	user-select: none;
+}
+
 .dashboard-tables {
 	margin-top: 152px;
 

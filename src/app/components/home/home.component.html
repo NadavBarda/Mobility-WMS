@@ -96,30 +96,42 @@
 					</ng-container>
 
 					<div class="menu" *ngIf="ShowOptions && Loading === false && !isB2BAgent && !isBIUser && !isLikutAppActive && !isTruckModeActive && noNewVersion">
-						<div class="menu__item" *ngIf="Admin !== 'simple' && Admin !== 'Catalog'" (click)="MoveToDohot()" tabindex="0" role="button">
+						<div class="menu__item" *ngIf="Admin !== 'simple' && Admin !== 'Catalog'" (keydown.enter)="MoveToDohot()" (click)="MoveToDohot()" tabindex="0" role="button">
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">דוחות</div>
 						</div>
-						<div class="menu__item" (click)="MoveToClients()" *ngIf="showClientsButton" tabindex="0" role="button">
+						<div class="menu__item" (keydown.enter)="MoveToClients()" (click)="MoveToClients()" *ngIf="showClientsButton" tabindex="0" role="button">
 							<img [src]="Admin !== 'Catalog' ? '/assets/images/customers.svg' : '/assets/images/icons8-brochure-91.png'" alt="mobility" />
 							<div class="menu__item-text">{{ Admin !== 'Catalog' ? 'לקוחות' : 'קטלוג' }}</div>
 						</div>
-						<div class="menu__item" (click)="MoveToClients('suppliers')" *ngIf="showSuppliersButton" tabindex="0" role="button">
+						<div class="menu__item" (click)="MoveToClients('suppliers')" (keydown.enter)="MoveToClients('suppliers')" *ngIf="showSuppliersButton" tabindex="0" role="button">
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text">ספקים</div>
 						</div>
 					</div>
 
 					<div class="menu" *ngIf="ShowOptions && Loading === false && isB2BAgent && !isBIUser && !isLikutAppActive && !isTruckModeActive && noNewVersion">
-						<div class="menu__item" tabindex="0" *ngIf="_ss.CustomerInformation.B2BOptions === '2' && !isB2BAgentNoPricesAndNoParameters" (click)="MoveToDohot('b2b')">
+						<div
+							class="menu__item"
+							tabindex="0"
+							*ngIf="_ss.CustomerInformation.B2BOptions === '2' && !isB2BAgentNoPricesAndNoParameters"
+							(click)="MoveToDohot('b2b')"
+							(keydown.enter)="MoveToDohot('b2b')"
+						>
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">דוחות</div>
 						</div>
-						<div class="menu__item" *ngIf="_ss.CustomerInformation.B2BOptions === '3' || isB2BAgentNoPricesAndNoParameters" (click)="router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])" tabindex="0">
+						<div
+							class="menu__item"
+							*ngIf="_ss.CustomerInformation.B2BOptions === '3' || isB2BAgentNoPricesAndNoParameters"
+							(click)="router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])"
+							(keydown.enter)="router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])"
+							tabindex="0"
+						>
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text">מעקב הזמנות</div>
 						</div>
-						<div class="menu__item" (click)="MoveToClients()" tabindex="0">
+						<div class="menu__item" (click)="MoveToClients()" (keydown.enter)="MoveToClients()" tabindex="0">
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text">הזמנה</div>
 						</div>
@@ -142,7 +154,8 @@
 							</div>
 						</ng-container>
 						<div
-							class="menu__item no-margin" tabindex="0"
+							class="menu__item no-margin"
+							tabindex="0"
 							*ngIf="(_likut.isLikutManager || _likut.isCheckerAgentAndCanEdit) && _likut.canSeeManageAndAssignLikut"
 							(click)="handleTruckOrLikutNavigation({ mode: 'likut', route: 'manage-assignment' })"
 						>
@@ -179,7 +192,8 @@
 					<div class="menu justify-align-center gap" *ngIf="ShowOptions && Loading === false && isTruckModeActive && !isLikutAppActive && noNewVersion" style="flex-wrap: wrap">
 						<ng-container *ngIf="_truckLoading.isTruckLoadingManager">
 							<div
-								class="menu__item no-margin" tabindex="0"
+								class="menu__item no-margin"
+								tabindex="0"
 								*ngIf="_truckLoading.reportsRecord.truckLoadingExtra4AssignmentManagement"
 								(click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'manage-assignment' })"
 							>
@@ -187,7 +201,8 @@
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport }}</div>
 							</div>
 							<div
-								class="menu__item no-margin" tabindex="0"
+								class="menu__item no-margin"
+								tabindex="0"
 								*ngIf="_truckLoading.reportsRecord.truckDistributionAssignment"
 								(click)="handleTruckOrLikutNavigation({ mode: 'truck-distribution', route: 'assign-users-tasks' })"
 							>
@@ -195,19 +210,26 @@
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport2 }}</div>
 							</div>
 							<div
-								class="menu__item no-margin" tabindex="0"
+								class="menu__item no-margin"
+								tabindex="0"
 								*ngIf="_truckLoading.reportsRecord.truckLoadingAssignment"
 								(click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'assign-users-tasks' })"
 							>
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport3 }}</div>
 							</div>
-							<div class="menu__item no-margin" tabindex="0" *ngIf="_truckLoading.reportsRecord.truckLoadingPassword" (click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'password' })">
+							<div
+								class="menu__item no-margin"
+								tabindex="0"
+								*ngIf="_truckLoading.reportsRecord.truckLoadingPassword"
+								(click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'password' })"
+							>
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.generatePassword }}</div>
 							</div>
 							<div
-								class="menu__item no-margin" tabindex="0"
+								class="menu__item no-margin"
+								tabindex="0"
 								*ngIf="_truckLoading.reportsRecord.truckDistributionMap"
 								(click)="handleTruckOrLikutNavigation({ mode: 'truck-distribution', route: 'distribution-map' })"
 							>
@@ -221,7 +243,8 @@
 						</ng-container>
 						<ng-container *ngIf="_truckLoading.isTruckDistributionManager">
 							<div
-								class="menu__item no-margin" tabindex="0"
+								class="menu__item no-margin"
+								tabindex="0"
 								*ngIf="_truckDistribution.reportsRecord.truckLoadingExtra4AssignmentManagement"
 								(click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'manage-assignment' })"
 							>
@@ -229,7 +252,8 @@
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport }}</div>
 							</div>
 							<div
-								class="menu__item no-margin" tabindex="0"
+								class="menu__item no-margin"
+								tabindex="0"
 								*ngIf="_truckDistribution.reportsRecord.truckDistributionAssignment"
 								(click)="handleTruckOrLikutNavigation({ mode: 'truck-distribution', route: 'assign-users-tasks' })"
 							>
@@ -237,7 +261,8 @@
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport2 }}</div>
 							</div>
 							<div
-								class="menu__item no-margin" tabindex="0"
+								class="menu__item no-margin"
+								tabindex="0"
 								*ngIf="_truckDistribution.reportsRecord.truckLoadingAssignment"
 								(click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'assign-users-tasks' })"
 							>
@@ -245,7 +270,8 @@
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport3 }}</div>
 							</div>
 							<div
-								class="menu__item no-margin" tabindex="0"
+								class="menu__item no-margin"
+								tabindex="0"
 								*ngIf="_truckDistribution.reportsRecord.truckLoadingPassword"
 								(click)="handleTruckOrLikutNavigation({ mode: 'truck-loading', route: 'password' })"
 							>
@@ -253,7 +279,8 @@
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.generatePassword }}</div>
 							</div>
 							<div
-								class="menu__item no-margin" tabindex="0"
+								class="menu__item no-margin"
+								tabindex="0"
 								*ngIf="_truckDistribution.reportsRecord.truckDistributionMap"
 								(click)="handleTruckOrLikutNavigation({ mode: 'truck-distribution', route: 'distribution-map' })"
 							>
@@ -261,14 +288,20 @@
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReportMapDistribution }}</div>
 							</div>
 							<div
-								class="menu__item no-margin" tabindex="0"
+								class="menu__item no-margin"
+								tabindex="0"
 								*ngIf="_truckDistribution.reportsRecord.truckDistributionNotSupplied"
 								(click)="handleTruckOrLikutNavigation({ mode: 'truck-distribution', route: 'manage-not-fulfilled' })"
 							>
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageNotFulfilledTruckDistribution }}</div>
 							</div>
-							<div class="menu__item no-margin" tabindex="0" *ngIf="_truckDistribution.reportsRecord.mobilityDashboard" (click)="router.navigate(['mobilitydashbord-truck-distribution-or-loading'])">
+							<div
+								class="menu__item no-margin"
+								tabindex="0"
+								*ngIf="_truckDistribution.reportsRecord.mobilityDashboard"
+								(click)="router.navigate(['mobilitydashbord-truck-distribution-or-loading'])"
+							>
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.dashboard }}</div>
 							</div>

@@ -1,53 +1,19 @@
-export interface CreditParameters {
+export type CreditParameters = {
 	methodName: string;
 	needsToProvideCVVAndIsraeliID: boolean;
-	paymentLevels: PaymentLevel[];
+	defaultPaymentLevels: PaymentLevel[];
 	cardTypes: CardTypes;
 	apiPayloadDetails: ApiPayloadDetails;
 	apiEndpoint: string;
-}
-
-interface PaymentLevel {
-	payments: number;
-	minCredit: number;
-}
-
-export const AllCards = ['mastercard', 'visa', 'americanExpress', 'diners', 'isracardDebit'] as const;
-
-type CardProperties = {
-	allowed: boolean;
-	customPaymentLevels?: CustomPaymentLevel[];
 };
 
-export interface CardTypes {
-	[card in typeof AllCards[number]]: CardProperties;
-}
+export const AllCards = ['mastercard', 'visa', 'americanExpress', 'diners', 'isracard'] as const;
 
-export interface Mastercard {
-	allowed: boolean;
-	customPaymentLevels: CustomPaymentLevel[];
-}
+export type CardProperties = CardPropertiesAllowed | CardPropertiesNoAllowed;
 
-export interface CustomPaymentLevel {
-	payments: number;
-	minCredit: number;
-}
-
-export interface Visa {
-	allowed: boolean;
-}
-
-export interface AmericanExpress {
-	allowed: boolean;
-}
-
-export interface Diners {
-	allowed: boolean;
-}
-
-export interface IsracardDebit {
-	allowed: boolean;
-}
+export type CardPropertiesNoAllowed = { allowed: false };
+export type CardPropertiesAllowed = { allowed: true; customPaymentLevels: PaymentLevel[] };
+export type CardTypes = Record<typeof AllCards[number], CardProperties>;
 
 export interface ApiPayloadDetails {
 	staticParametersWithoutIDs: StaticParametersWithoutIds;
@@ -72,4 +38,9 @@ export interface DynamicParameters {
 	Addendum1: string;
 	CVV2: string;
 	ID: string;
+}
+
+export interface PaymentLevel {
+	payments: number;
+	minCredit: number;
 }

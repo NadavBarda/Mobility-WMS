@@ -34,8 +34,6 @@ export class ReceiptsService {
 
 	receiptsWaitingToBeSent: NewReceiptBodyWithClientName[] = [];
 
-	creditParameters:Record<string,any> = {}
-
 	//TODO move parameters to store
 	// parameters = {
 	// 	hasReceipts: false,
@@ -127,9 +125,5 @@ export class ReceiptsService {
 
 	getBanksList() {
 		return this._ss.get<BanksList>(`mobil/get-bank-list`);
-	}
-
-	getCreditParameters() {
-		return this.http.get(`${this._ss.CustomerInformation.CustServer}/mobil/payment/parameters`);
 	}
 }

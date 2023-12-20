@@ -18,6 +18,7 @@ import { normalizeNumber } from 'src/app/Utility/functions';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { ItemPacks } from 'src/app/Interfaces/SQL-morning-responses';
+import { CreditCardService } from 'src/app/services/credit-card.service';
 // import { SpecialInfoDialog } from '../products/products.component';
 
 type Heara = { text: string; id: number };
@@ -36,6 +37,7 @@ export type EmailRadioValues = 'none' | 'client' | 'user' | 'custom';
 })
 export class TeudaComponent implements OnInit, OnDestroy {
 	constructor(
+		public _cc:CreditCardService,
 		private router: Router,
 		private _fb: FormBuilder,
 		public _ss: StoreService,
