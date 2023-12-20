@@ -24,7 +24,7 @@ function validateYear(control: FormControl): ValidationErrors | null {
 	return { year: true };
 }
 
-function validateIsraeliIDValidator(control: FormControl): ValidationErrors | null {
+function validateIsraeliIDControlValidator(control: FormControl): ValidationErrors | null {
 	if (validateIsraeliId(control.value)) {
 		return null;
 	}
@@ -82,7 +82,10 @@ export class CreditCardService {
 
 		if (needsToProvideCVVAndIsraeliID) {
 			this.creditForm.controls.CVV.setValidators([Validators.required, Validators.maxLength(4), Validators.minLength(3)]);
-			this.creditForm.controls.creditCardID.setValidators([validateIsraeliIDValidator]);
+			this.creditForm.controls.creditCardID.setValidators([validateIsraeliIDControlValidator]);
+		} else {
+			this.creditForm.controls.CVV.clearValidators();
+			this.creditForm.controls.creditCardID.clearValidators();
 		}
 	}
 
