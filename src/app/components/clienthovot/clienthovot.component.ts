@@ -12,6 +12,7 @@ import { UtilService } from 'src/app/services/util.service';
 import { ClosePopupValues } from '../new-receipt/new-receipt.component';
 import { EmailRadioValues } from '../teuda/teuda.component';
 import { UserService } from 'src/app/services/user.service';
+import { CreditCardService } from 'src/app/services/credit-card.service';
 
 interface OCIDWithRowNum extends OneClientInfoDebt {
 	rownum?: number;
@@ -31,6 +32,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		private _snackBar: MatSnackBar,
 		private _util: UtilService,
 		public _user: UserService,
+		private _cc: CreditCardService,
 	) {}
 
 	form = this._fb.group({
@@ -90,14 +92,12 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		this._receipts.refreshReceiptsParameters();
 
 		if (this._receipts.canPayWithCreditCard) {
-			this._receipts.getCreditParameters().subscribe((res: any) => {
+			this._cc.getCreditParameters().subscribe((res: any) => {
 				if (res.err) {
-					alert('ישנה תקלה בשרת, אנא נסה שנית מאוחר יותר...');
 					return;
 				}
 
-				this._receipts.creditParameters = res;
-				console.log(res);
+				this._cc.parameters = res;
 			});
 		}
 

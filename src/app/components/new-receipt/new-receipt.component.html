@@ -64,7 +64,7 @@
 						<div class="shop-activity__item-row row">
 							<div class="shop-activity__item-title">סה"כ: {{ totalPaid | number : '1.0-2' }}</div>
 						</div>
-						<ng-container *ngIf="_receipts.canPayWithCreditCard">
+						<ng-container *ngIf="canPayWithCreditCard">
 							<div class="shop-activity__item-row row">
 								<div class="flex flex-wrap pad-inside">
 									<div class="shop-activity__item-title justify-align-center">אשראי:</div>

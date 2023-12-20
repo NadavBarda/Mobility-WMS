@@ -10,6 +10,7 @@ import { compress, decompress } from 'lz-string';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { BanksList, HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { CreditCardService } from 'src/app/services/credit-card.service';
 
 export type ClosePopupValues = 'close' | 'error';
 export type EmailPopupState = 'open' | 'close';
@@ -38,7 +39,14 @@ type BanksRecord = Record<
 	providers: [{ provide: LOCALE_ID, useValue: 'en-IL' }],
 })
 export class NewReceiptComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, public _receipts: ReceiptsService, private _util: UtilService) {}
+	constructor(
+		public _cc: CreditCardService,
+		public _ss: StoreService,
+		private _fb: FormBuilder,
+		private _date: DateAdapter<any, 'he-IL'>,
+		public _receipts: ReceiptsService,
+		private _util: UtilService,
+	) {}
 
 	@Input() TotalSumDebtChecked: number;
 	@Input() DebtArray: DebtArray[];
@@ -95,9 +103,19 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		}),
 	});
 
+	creditForm = new FormGroup({
+		number: this.numReqControl(),
+		expiry: this.numReqControl(),
+		amount: this.numReqControl(),
+		CVV: this.numReqControl(),
+		creditCardID: this.numReqControl(),
+	});
+
 	destroy$ = new Subject<void>();
 
 	isSendingReceipt = false;
+
+	canPayWithCreditCard = this._receipts.canPayWithCreditCard;
 
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
@@ -121,6 +139,21 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 						// this.chequeForm.controls.bankSelect.setValidators(Validators.required);
 					},
 					error: () => {},
+				});
+			}
+		}
+
+		if (this._receipts.canPayWithCreditCard) {
+			if (!this._cc.hasParameters(this._cc.parameters)) {
+				this._cc.getCreditParameters().subscribe({
+					next: res => {
+						console.log(res);
+						this._cc.parameters = res;
+					},
+					error: err => {
+						alert('לא ניתן להשתמש בכרטיס אשראי כרגע, אנא נסה שוב מאוחר יותר');
+						this.canPayWithCreditCard = false;
+					},
 				});
 			}
 		}
@@ -232,6 +265,15 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			this.chequeIndex = -1;
 			this.isEdittingCheque = false;
 		}
+	}
+
+	newCreditCard(moveTo: 'main' | 'form') {
+		if (moveTo === 'main') {
+			this.mainScreen = true;
+			return;
+		}
+
+		this.mainScreen = false;
 	}
 
 	fillInputWithRest(val: 'cash' | 'amount') {
@@ -535,6 +577,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		}
 		return null;
 	}
+
+	validateCreditCardType(control: FormControl) {}
 
 	pipeADestroyer<T>(observableToPipe: Observable<T>) {
 		return this._util.pipeASubjectDestoryer(observableToPipe, this.destroy$);

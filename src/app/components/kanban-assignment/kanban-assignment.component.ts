@@ -209,7 +209,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 
 	setupScrollDrag() {
 		this.scrollBooster = new ScrollBooster({
-			viewport: document.querySelector('.dashboard-tables'),
+			viewport: document.querySelector('.scroll-me'),
 			content: this.scrollableContainer.nativeElement,
 			scrollMode: 'transform',
 			direction: 'horizontal',

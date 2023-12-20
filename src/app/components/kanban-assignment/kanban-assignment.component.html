@@ -75,12 +75,19 @@
 							*ngSwitchCase="'truck-distribution'"
 							dir="rtl"
 						>
-							<div cdkDropListGroup class="flex">
+							<div cdkDropListGroup class="flex scroll-me">
 								<ng-container *ngIf="notAssignedDistribution$ | async as notAssignedDistributionArray">
 									<div class="example-container" *ngIf="notAssignedDistributionArray?.length">
 										<h2>לא משוייך</h2>
 										<div cdkDropList [cdkDropListData]="notAssignedDistributionArray" class="example-list" (cdkDropListDropped)="dropDistribution($event, null)">
-											<div class="rtl example-box" data-draggable="true" *ngFor="let item of notAssignedDistributionArray" (click)="toggleOpenTaskPopup(item)" cdkDrag>
+											<div
+												class="rtl example-box"
+												[ngStyle]="{ 'background-color': item.colorForBackground || null }"
+												data-draggable="true"
+												*ngFor="let item of notAssignedDistributionArray"
+												(click)="toggleOpenTaskPopup(item)"
+												cdkDrag
+											>
 												<span data-draggable="true">
 													<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>
 												</span>
@@ -141,19 +148,25 @@
 							*ngSwitchCase="'truck-loading'"
 							dir="rtl"
 						>
-							<div cdkDropListGroup class="flex">
+							<div cdkDropListGroup class="flex scroll-me">
 								<ng-container *ngIf="notAssignedLoading$ | async as notAssignedLoadingArray">
 									<div class="example-container" *ngIf="notAssignedLoadingArray.length">
 										<h2>לא משוייך</h2>
 										<div cdkDropList [cdkDropListData]="notAssignedLoadingArray" class="example-list" (cdkDropListDropped)="dropLoading($event, null)">
-											<div class="rtl example-box" data-draggable="true" *ngFor="let item of notAssignedLoadingArray" (click)="toggleOpenTaskPopup(item)" cdkDrag>
+											<div
+												class="rtl example-box"
+												[ngStyle]="{ 'background-color': item.colorForBackground || null }"
+												data-draggable="true"
+												*ngFor="let item of notAssignedLoadingArray"
+												(click)="toggleOpenTaskPopup(item)"
+												cdkDrag
+											>
 												<span data-draggable="true">
 													<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>
 												</span>
 												<span data-draggable="true">{{ item.address }}</span>
 												<span data-draggable="true">
 													<span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot }}</span>
-													<!-- <span data-draggable="true">{{ item | taskAssignmentExtraDisplay }}</span> -->
 												</span>
 											</div>
 										</div>
