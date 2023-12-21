@@ -1,9 +1,8 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, NgModel, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, NgModel, Validators } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { DateAdapter } from '@angular/material/core';
-import { MatInput } from '@angular/material/input';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
@@ -14,9 +13,8 @@ import { AlertService } from 'src/app/services/alert.service';
 import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
 import { AtLeast } from 'src/app/Interfaces/util';
 import { LoadingService } from 'src/app/services/loading.service';
-import { LoadingInterceptor } from 'src/app/Interceptors/http-interceptor.interceptor';
-import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
+import { ValidateArrayLength } from 'src/app/Utility/FormValidators';
 
 // type MsgText = typeof text[number];
 const activeArray = ['0', '1', '2'] as const;
@@ -804,26 +802,4 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	BackToDohot() {
 		history.back();
 	}
-}
-
-function ValidateArrayLength(control: AbstractControl<any[]>): ValidationErrors {
-	if (!control.value.length) {
-		return { invalidArray: true };
-	}
-	return null;
-}
-
-function isCompanyValid(allowedCompanies: number[]) {
-	return (control: AbstractControl<number | null>) => {
-		// No 0 company should exist
-		if (!control.value) {
-			return null;
-		}
-
-		if (!allowedCompanies.includes(control.value)) {
-			return { companyNotInAllowedValues: true };
-		}
-
-		return null;
-	};
 }

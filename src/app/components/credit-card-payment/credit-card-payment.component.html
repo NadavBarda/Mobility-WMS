@@ -1,0 +1,83 @@
+<div class="shop-activity__product-summ">
+	<div class="shop-activity__item">
+		<form [formGroup]="form" dir="rtl" autocomplete="off" class="flex flex-column main-form" (submit)="handleSubmit()">
+			<mat-form-field color="primary">
+				<mat-label>כרטיס</mat-label>
+				<mat-select formControlName="cardType">
+					<mat-option *ngFor="let card of cards" [value]="card.type">
+						{{ card.hebrewName }}
+					</mat-option>
+				</mat-select>
+			</mat-form-field>
+			<mat-form-field color="primary">
+				<mat-label>מספר כרטיס</mat-label>
+				<input matInput placeholder="מספר" [value]="maskedCardNumber || form.controls.number.value" type="text" formControlName="number" [readonly]="isEdittingExistingCard" />
+				<mat-error *ngIf="form.controls.number.invalid">שדה חסר או אינו תקין</mat-error>
+			</mat-form-field>
+			<div class="flex">
+				<h3>תוקף</h3>
+				<form [formGroup]="form.controls.expiry">
+					<mat-form-field color="primary">
+						<mat-label>חודש</mat-label>
+						<mat-select formControlName="month">
+							<mat-option *ngFor="let month of months" [value]="month">
+								{{ month }}
+							</mat-option>
+						</mat-select>
+					</mat-form-field>
+					<mat-form-field color="primary">
+						<mat-label>שנה</mat-label>
+						<mat-select formControlName="year">
+							<mat-option *ngFor="let year of years" [value]="year">
+								{{ year }}
+							</mat-option>
+						</mat-select>
+					</mat-form-field>
+				</form>
+			</div>
+			<ng-container *ngIf="needsToProvideCVVAndIsraeliID">
+				<mat-form-field color="primary">
+					<mat-label>ספרות בטחון</mat-label>
+					<input matInput placeholder="CVV" type="text" formControlName="CVV" />
+					<mat-error *ngIf="form.controls.CVV.invalid">שדה חסר או אינו תקין</mat-error>
+				</mat-form-field>
+				<mat-form-field color="primary">
+					<mat-label>תעודת זהות</mat-label>
+					<input matInput placeholder="תעודת זהות" type="text" formControlName="creditCardID" />
+					<mat-error *ngIf="form.controls.CVV.invalid">שדה חסר או אינו תקין</mat-error>
+				</mat-form-field>
+			</ng-container>
+			<mat-form-field color="primary" *ngIf="needsToSpecifyAmount">
+				<mat-label>סכום</mat-label>
+				<input matInput placeholder="CVV" type="text" formControlName="CVV" />
+				<mat-error *ngIf="form.controls.CVV.invalid">שדה חסר או אינו תקין</mat-error>
+			</mat-form-field>
+			<!-- <mat-form-field color="primary">
+				<mat-label>סכום</mat-label>
+				<input matInput placeholder="סכום" type="number" formControlName="amount" (blur)="formatNumber('amount')" />
+				<button type="button" matSuffix mat-icon-button [disabled]="totalLeftToPay < 1 || isEdittingExistingCard" (click)="fillInputWithRest('amount')">
+					<mat-icon>keyboard_double_arrow_right</mat-icon>
+				</button>
+				<mat-hint
+					>נשאר לתשלום:
+					{{(totalLeftToPay |
+					displayAmountLeftToPay:form.controls.amount.value:isEdittingExistingCard:(_receipts.chequesArray?.[chequeIndex]?.amount
+					|| 0)) | number : '1.0-2'}}
+				</mat-hint>
+				<mat-error *ngIf="form.controls.amount.getError('required')">שדה חסר או אינו תקין</mat-error>
+				<mat-error *ngIf="form.controls.amount.getError('min')">סכום חייב להיות מעל 0</mat-error>
+			</mat-form-field> -->
+			<!-- <div class="shop-activity__action" *ngIf="!isEdittingExistingCard; else elseBlock">
+				<button class="shop-activity__action-button shop-activity__action-button_gray" [ngClass]="{ 'valid-background': form.valid }">אשר המחאה</button>
+				<div class="shop-activity__action-text-button" (click)="handleBack('cheque')">בטל</div>
+			</div> -->
+			<!-- <ng-template #elseBlock>
+				<div class="shop-activity__action">
+					<button class="shop-activity__action-button shop-activity__action-button_gray" style="width: 33%" [ngClass]="{ 'valid-background': form.valid }">אשר</button>
+					<div class="shop-activity__action-text-button" (click)="handleBack('cheque')">שכח שינויים</div>
+					<button type="button" class="shop-activity__action-button" style="width: 33%" (click)="deleteCheque(chequeIndex)">מחק המחאה</button>
+				</div>
+			</ng-template> -->
+		</form>
+	</div>
+</div>

@@ -1,18 +1,16 @@
 export type CreditParameters = {
 	methodName: string;
 	needsToProvideCVVAndIsraeliID: boolean;
+	hasPayments: boolean;
 	defaultPaymentLevels: PaymentLevel[];
 	cardTypes: CardTypes;
 	apiPayloadDetails: ApiPayloadDetails;
 	apiEndpoint: string;
 };
 
-export const AllCards = ['mastercard', 'visa', 'americanExpress', 'diners', 'isracard'] as const;
+export const AllCards = ['mastercard', 'visa', 'americanExpress', 'diners', 'isracardDebit', 'isracardDirect'] as const;
 
-export type CardProperties = CardPropertiesAllowed | CardPropertiesNoAllowed;
-
-export type CardPropertiesNoAllowed = { allowed: false };
-export type CardPropertiesAllowed = { allowed: true; customPaymentLevels: PaymentLevel[] };
+export type CardProperties = { hebrewName: string } & ({ allowed: true; customPaymentLevels: PaymentLevel[] } | { allowed: false });
 export type CardTypes = Record<typeof AllCards[number], CardProperties>;
 
 export interface ApiPayloadDetails {

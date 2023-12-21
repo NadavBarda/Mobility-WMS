@@ -12,7 +12,7 @@
 
 .shop-activity {
 	direction: rtl;
-	padding-top: 56px;
+	padding:0;
 
 	&.extra-pad-top {
 		padding-top: 63px;
@@ -408,4 +408,8 @@
 div .valid-background {
 	background-color: var(--valid-color);
 	box-shadow: 1px 4px 14px var(--valid-color-rgba);
+}
+
+.header{
+	position:static;
 }

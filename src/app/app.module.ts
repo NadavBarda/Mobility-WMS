@@ -149,6 +149,8 @@ import { WeightTypeDisplayPipe } from './Pipes/weight-type-display.pipe';
 import { TaskTextVisibilityPipe } from './Pipes/task-text-visibility.pipe';
 import { FitHeightToContentDirective } from './Directives/fit-height-to-content.directive';
 import { LikutClientsWarehouseDialogComponent } from './components/likut-clients/likut-clients-warehouse-dialog.component';
+import { CreditCardPaymentComponent } from './components/credit-card-payment/credit-card-payment.component';
+import { MaskedInputComponent } from './components/masked-input/masked-input.component';
 
 @NgModule({
 	declarations: [
@@ -281,6 +283,8 @@ import { LikutClientsWarehouseDialogComponent } from './components/likut-clients
 		TaskTextVisibilityPipe,
 		FitHeightToContentDirective,
 		LikutClientsWarehouseDialogComponent,
+  CreditCardPaymentComponent,
+  MaskedInputComponent,
 	],
 	imports: [
 		BrowserModule,
