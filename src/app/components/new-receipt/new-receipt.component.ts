@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, Input, Output, LOCALE_ID, EventEmitter } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { StoreService } from 'src/app/services/store.service';
 import { ToNormalNumberPipe } from '../../Pipes/to-normal-number.pipe';
 import { BehaviorSubject, filter, map, Observable, reduce, startWith, Subject, take, takeUntil } from 'rxjs';
@@ -67,8 +67,6 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	windowWidth = innerWidth;
 
-	shouldPadTop = this.OneClientInfo.Client_Name && this.OneClientInfo.Client_Name.length > (this.windowWidth > 768 ? 27 : 18);
-
 	allBanks$ = new BehaviorSubject<BanksList[]>([]);
 	allBanksRecord$ = new BehaviorSubject<BanksRecord>({});
 	branchesDisplay$ = new BehaviorSubject<Branches[]>([]);
@@ -79,6 +77,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	totalPaid = 0;
 
 	mainScreen = true;
+	newCredit = false;
 
 	isEdittingCheque = false;
 
@@ -101,14 +100,6 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			nonNullable: true,
 			validators: [Validators.min(this.dates.min.getTime()), Validators.max(this.dates.max.getTime())],
 		}),
-	});
-
-	creditForm = new FormGroup({
-		number: this.numReqControl(),
-		expiry: this.numReqControl(),
-		amount: this.numReqControl(),
-		CVV: this.numReqControl(),
-		creditCardID: this.numReqControl(),
 	});
 
 	destroy$ = new Subject<void>();
@@ -183,6 +174,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		if (this._receipts.alertIfChequeIsFartherThanClosestDebt) {
 			this.farthestDebtDate = new Date(Math.max(...this.DebtArray.map(debt => new Date(debt.debtObject.DebtDocToPayDate).getTime())));
 		}
+
+		console.log(this.TotalSumDebtChecked);
 	}
 
 	ngOnDestroy(): void {
@@ -270,10 +263,12 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	newCreditCard(moveTo: 'main' | 'form') {
 		if (moveTo === 'main') {
 			this.mainScreen = true;
+			this.newCredit = false;
 			return;
 		}
 
 		this.mainScreen = false;
+		this.newCredit = true;
 	}
 
 	fillInputWithRest(val: 'cash' | 'amount') {
@@ -578,7 +573,12 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		return null;
 	}
 
-	validateCreditCardType(control: FormControl) {}
+	handleCreditCardSubmit(payload) {
+		if (payload.status === 'cancel') {
+			this.newCreditCard('main');
+			return;
+		}
+	}
 
 	pipeADestroyer<T>(observableToPipe: Observable<T>) {
 		return this._util.pipeASubjectDestoryer(observableToPipe, this.destroy$);

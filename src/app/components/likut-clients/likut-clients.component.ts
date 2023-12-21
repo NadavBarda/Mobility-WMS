@@ -386,7 +386,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 							)
 							.subscribe({
 								next: res => {
-									if (typeof res === 'string') return resolve();
+									if (typeof res === 'string' || !res.recordset.length) return resolve();
 
 									PODMain = res.recordset;
 

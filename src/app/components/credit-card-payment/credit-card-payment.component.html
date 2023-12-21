@@ -1,0 +1,79 @@
+<div class="shop-activity__product-summ">
+	<div class="shop-activity__item">
+		<form [formGroup]="form" dir="rtl" autocomplete="off" class="flex flex-column main-form" (submit)="handleSubmit()">
+			<mat-form-field color="primary">
+				<mat-label>כרטיס</mat-label>
+				<mat-select formControlName="cardType">
+					<mat-option *ngFor="let card of cards" [value]="card.type">
+						{{ card.hebrewName }}
+					</mat-option>
+				</mat-select>
+			</mat-form-field>
+			<mat-form-field color="primary">
+				<mat-label>מספר כרטיס</mat-label>
+				<input matInput placeholder="מספר" [value]="maskedCardNumber || form.controls.number.value" type="text" formControlName="number" [readonly]="isEdittingExistingCard" />
+				<mat-error>{{ getErrorMessage('number') }}</mat-error>
+			</mat-form-field>
+			<form [formGroup]="form.controls.expiry" class="flex justify-between">
+				<h3 class="input-group-title">תוקף</h3>
+
+				<div class="gap justify-align-center">
+					<mat-form-field color="primary" class="small-input">
+						<mat-label>חודש</mat-label>
+						<mat-select formControlName="month">
+							<mat-option *ngFor="let month of months$ | async" [value]="month">
+								{{ month }}
+							</mat-option>
+						</mat-select>
+						<mat-error>שדה חסר או אינו תקין</mat-error>
+					</mat-form-field>
+					<mat-form-field color="primary" class="small-input">
+						<mat-label>שנה</mat-label>
+						<mat-select formControlName="year">
+							<mat-option *ngFor="let year of years" [value]="year">
+								{{ year }}
+							</mat-option>
+						</mat-select>
+						<mat-error>שדה חסר או אינו תקין</mat-error>
+					</mat-form-field>
+				</div>
+			</form>
+			<ng-container *ngIf="needsToProvideCVVAndIsraeliID">
+				<mat-form-field color="primary">
+					<mat-label>ספרות בטחון</mat-label>
+					<input matInput placeholder="CVV" type="text" formControlName="CVV" />
+					<mat-error>שדה חסר או אינו תקין</mat-error>
+				</mat-form-field>
+				<mat-form-field color="primary">
+					<mat-label>תעודת זהות</mat-label>
+					<input matInput placeholder="תעודת זהות" type="text" formControlName="creditCardID" />
+					<mat-error>שדה חסר או אינו תקין</mat-error>
+				</mat-form-field>
+			</ng-container>
+			<mat-form-field color="primary" *ngIf="needsToSpecifyAmount">
+				<mat-label>סכום</mat-label>
+				<input matInput placeholder="סכום" type="text" inputmode="numeric" formControlName="amount" />
+				<mat-error>{{ getErrorMessage('amount') }}</mat-error>
+				<button type="button" matSuffix mat-icon-button [disabled]="isEdittingExistingCard">
+					<!-- <button type="button" matSuffix mat-icon-button [disabled]="+form.controls.amount.value < 1 || isEdittingExistingCard" (click)="fillInputWithRest('amount')"> -->
+					<mat-icon>keyboard_double_arrow_right</mat-icon>
+				</button>
+				<mat-hint
+					>נשאר לתשלום:
+					{{ maxAmount | displayAmountLeftToPay : +form.controls.amount.value : isEdittingExistingCard : 0 | number : '1.0-2' }}
+				</mat-hint>
+			</mat-form-field>
+
+			<div class="shop-activity__action" *ngIf="!isEdittingExistingCard; else elseBlock">
+				<button class="shop-activity__action-button shop-activity__action-button_gray" [ngClass]="{ 'valid-background': form.valid }">אשר פרטי אשראי</button>
+				<div class="shop-activity__action-text-button" (click)="handleCancel()">בטל</div>
+			</div>
+			<ng-template #elseBlock>
+				<div class="shop-activity__action">
+					<button class="shop-activity__action-button shop-activity__action-button_gray" style="width: 33%" [ngClass]="{ 'valid-background': form.valid }">אשר</button>
+					<button type="button" class="shop-activity__action-button" style="width: 33%" (click)="handleCancel()">ערוך</button>
+				</div>
+			</ng-template>
+		</form>
+	</div>
+</div>
