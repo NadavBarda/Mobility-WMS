@@ -174,6 +174,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		if (this._receipts.alertIfChequeIsFartherThanClosestDebt) {
 			this.farthestDebtDate = new Date(Math.max(...this.DebtArray.map(debt => new Date(debt.debtObject.DebtDocToPayDate).getTime())));
 		}
+
+		console.log(this.TotalSumDebtChecked);
 	}
 
 	ngOnDestroy(): void {
@@ -261,10 +263,10 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	newCreditCard(moveTo: 'main' | 'form') {
 		if (moveTo === 'main') {
 			this.mainScreen = true;
+			this.newCredit = false;
 			return;
 		}
 
-		this._cc.setupCreditForm();
 		this.mainScreen = false;
 		this.newCredit = true;
 	}
@@ -571,7 +573,12 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		return null;
 	}
 
-	validateCreditCardType(control: FormControl) {}
+	handleCreditCardSubmit(payload) {
+		if (payload.status === 'cancel') {
+			this.newCreditCard('main');
+			return;
+		}
+	}
 
 	pipeADestroyer<T>(observableToPipe: Observable<T>) {
 		return this._util.pipeASubjectDestoryer(observableToPipe, this.destroy$);

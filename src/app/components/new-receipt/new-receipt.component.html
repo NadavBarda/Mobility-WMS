@@ -64,7 +64,7 @@
 						<div class="shop-activity__item-row row">
 							<div class="shop-activity__item-title">סה"כ: {{ totalPaid | number : '1.0-2' }}</div>
 						</div>
-						<ng-container *ngIf="canPayWithCreditCard">
+						<ng-container *ngIf="canPayWithCreditCard && DebtArray.length && TotalSumDebtChecked > 0">
 							<div class="shop-activity__item-row row">
 								<div class="flex flex-wrap pad-inside">
 									<div class="shop-activity__item-title justify-align-center">אשראי:</div>
@@ -99,7 +99,12 @@
 
 				<!-- Second Screen -->
 				<div class="shop-activity__product-summ" *ngIf="!mainScreen">
-					<app-credit-card-payment *ngIf="newCredit; else chequeFormBlock"></app-credit-card-payment>
+					<app-credit-card-payment
+						[maxAmount]="TotalSumDebtChecked"
+						(submitted)="handleCreditCardSubmit($event)"
+						[needsToSpecifyAmount]="true"
+						*ngIf="newCredit; else chequeFormBlock"
+					></app-credit-card-payment>
 					<ng-template #chequeFormBlock>
 						<div class="shop-activity__item">
 							<form [formGroup]="chequeForm" dir="rtl" autocomplete="off" class="flex flex-column chequeForm" (submit)="handleChequeSubmit()">

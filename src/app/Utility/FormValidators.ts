@@ -1,6 +1,31 @@
 import { FormGroup, ValidationErrors, FormControl } from '@angular/forms';
 import { validateIsraeliId } from 'israeli-id-helper';
 
+export const cardsExpectedProperties = {
+	mastercard: {
+		length: 16,
+		startsWith: '5',
+	},
+	visa: {
+		length: 16,
+		startsWith: '4',
+	},
+	americanExpress: {
+		length: 15,
+		startsWith: '3',
+	},
+	diners: {
+		length: 14,
+		startsWith: '3',
+	},
+	isracardDebit: {
+		length: 9,
+	},
+	isracardDirect: {
+		length: 9,
+	},
+};
+
 // Credit Card Validators
 export function validateCreditExpiryMonth(group: FormGroup): ValidationErrors | null {
 	const month = group.get('month')?.value;
@@ -16,37 +41,30 @@ export function validateCreditCardNumber(group: FormGroup): ValidationErrors | n
 	const cardType = group.get('cardType')?.value;
 	const number = group.get('number')?.value;
 
-	switch (cardType) {
-		case 'mastercard':
-			if (number.length !== 16 || !number.startsWith('5')) {
-				return { cardNumber: true };
-			}
-			break;
-		case 'visa':
-			if (number.length !== 16 || !number.startsWith('4')) {
-				return { cardNumber: true };
-			}
-			break;
-		case 'isracard':
-			if (!isIsracardNumberHasAndValidLength(number)) {
-				return { cardNumber: true };
-			}
-			break;
-		case 'isracard':
-			if (!isIsracardNumberHasAndValidLength(number)) {
-				return { cardNumber: true };
-			}
-			break;
-		default:
-			break;
+	const expectedLength = cardsExpectedProperties[cardType].length;
+	const startsWith = cardsExpectedProperties[cardType]?.startsWith;
+
+	if (number?.length !== expectedLength) {
+		return { cardNumber: true };
+	}
+
+	if (!validateShouldStartWith(cardType, number, startsWith)) {
+		return { cardNumber: true };
 	}
 
 	return null;
 }
 
-function isIsracardNumberHasAndValidLength(possibleIsracardNumber: number | string | null | undefined) {
+function validateShouldStartWith(cardType: string, number: string, startsWith: string) {
+	if (cardType === 'isracardDebit' || cardType === 'isracardDirect') {
+		return isValidIsracardNumber(number);
+	}
+	return number.startsWith(startsWith);
+}
+
+function isValidIsracardNumber(possibleIsracardNumber: number | string | null | undefined) {
 	const strNum = String(possibleIsracardNumber);
-	if (strNum.length !== 9 || (typeof possibleIsracardNumber !== 'string' && typeof possibleIsracardNumber !== 'number')) {
+	if (typeof possibleIsracardNumber !== 'string' && typeof possibleIsracardNumber !== 'number') {
 		return false;
 	}
 
@@ -70,6 +88,13 @@ export function validateIsraeliIDControlValidator(control: FormControl): Validat
 export function ValidateArrayLength(control: FormControl): ValidationErrors {
 	if (!control.value.length) {
 		return { invalidArray: true };
+	}
+	return null;
+}
+
+export function validateThatIsNumber(control: FormControl): ValidationErrors | null {
+	if (isNaN(+control.value)) {
+		return { notANumber: true };
 	}
 	return null;
 }

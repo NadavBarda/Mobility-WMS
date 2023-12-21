@@ -609,6 +609,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.totalOpenTeudot.sum.all = this.totalOpenTeudot.sum.orders + -this.totalOpenTeudot.sum.returns;
 
+		// if (this._ss.isLocalhost){
+		// 	const url = location.href;
+		// 	if (url.includes('open-on-hovot')) {
+		// 		this.MoveToClientHovot(this.AllClients[0]);
+		// 	}
+		// }
+
 		if ((this._b2b.isB2BAgent$.value || this.isCatalogAgent) && this.AllClients.length === 1) {
 			this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
 			return;
