@@ -413,3 +413,10 @@ div .valid-background {
 .header{
 	position:static;
 }
+
+.chip-credit-card{
+	max-width: 68px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	overflow: hidden;
+}

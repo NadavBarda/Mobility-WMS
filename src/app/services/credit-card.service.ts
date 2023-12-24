@@ -9,16 +9,16 @@ import { StoreService } from './store.service';
 })
 export class CreditCardService {
 	constructor(private http: HttpClient, private _ss: StoreService) {
-		console.log(
-			'CreditCardService',
-			// creditCardType('4111111111111111'),
-			// creditCardType('375510390507767'),
-			creditCardType('548363145'),
-		);
+		// console.log(
+		// 	'CreditCardService',
+		// 	// creditCardType('4111111111111111'),
+		// 	// creditCardType('375510390507767'),
+		// 	creditCardType('548363145'),
+		// );
 
-		if (this.hasParameters(this.parameters)) {
-			// this.parameters.apiEndpoint
-		}
+		// if (this.hasParameters(this.parameters)) {
+		// 	// this.parameters.apiEndpoint
+		// }
 	}
 	parameters: CreditParameters | {} = {};
 

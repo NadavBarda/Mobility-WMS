@@ -11,6 +11,7 @@ import { Time, UtilService } from 'src/app/services/util.service';
 import { BanksList, HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { CreditCardService } from 'src/app/services/credit-card.service';
+import { CreditFormValues } from '../credit-card-payment/credit-card-payment.component';
 
 export type ClosePopupValues = 'close' | 'error';
 export type EmailPopupState = 'open' | 'close';
@@ -75,6 +76,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	banksDisplay$ = new BehaviorSubject<BanksRecord[string][]>([]);
 	totalPaid = 0;
+	totalChequesPaid = 0;
 
 	mainScreen = true;
 	newCredit = false;
@@ -107,6 +109,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	isSendingReceipt = false;
 
 	canPayWithCreditCard = this._receipts.canPayWithCreditCard;
+	isEdittingExistingCard = false;
+	creditCardFormValues$ = new BehaviorSubject<CreditFormValues>({});
 
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
@@ -234,7 +238,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	private _filter<T>(value: string | number, array: T[], key: keyof T extends string ? keyof T : never): T[] {
 		const filterValue = String(value).toLowerCase();
 
-		return array.filter(branch => String(branch[key]).toLowerCase().includes(filterValue));
+		return array.filter(item => String(item[key]).toLowerCase().includes(filterValue));
 	}
 
 	newCheque(val: boolean) {
@@ -261,14 +265,24 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	}
 
 	newCreditCard(moveTo: 'main' | 'form') {
+		this.renewTotals();
 		if (moveTo === 'main') {
 			this.mainScreen = true;
 			this.newCredit = false;
 			return;
 		}
 
+		if (Object.keys(this.creditCardFormValues$.value).length) {
+			this.isEdittingExistingCard = true;
+		}
+
 		this.mainScreen = false;
 		this.newCredit = true;
+	}
+
+	handleCreditCardFormReset() {
+		this.creditCardFormValues$.next({});
+		this.isEdittingExistingCard = false;
 	}
 
 	fillInputWithRest(val: 'cash' | 'amount') {
@@ -361,11 +375,17 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		this.totalLeftToPay = this.totalLeftToPay === 0 ? 0 : this.totalLeftToPay - chequesTotal;
 
 		this.totalPaid = chequesTotal;
+		this.totalChequesPaid = chequesTotal;
 
 		const { cash } = this.form.controls;
 
 		if (cash.valid) {
 			this.totalPaid = +cash.value + chequesTotal;
+			this.totalLeftToPay = this.DebtArray.length ? this.TotalSumDebtChecked - this.totalPaid : 0;
+		}
+
+		if (Object.keys(this.creditCardFormValues$.value).length) {
+			this.totalPaid += +this.creditCardFormValues$.value.amount;
 			this.totalLeftToPay = this.DebtArray.length ? this.TotalSumDebtChecked - this.totalPaid : 0;
 		}
 	}
@@ -573,10 +593,16 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		return null;
 	}
 
-	handleCreditCardSubmit(payload) {
+	handleCreditCardSubmit(payload: { status: 'cancel' } | { status: 'ok'; value: any }) {
 		if (payload.status === 'cancel') {
 			this.newCreditCard('main');
 			return;
+		}
+
+		if (payload.status === 'ok') {
+			console.log(payload.value);
+			this.creditCardFormValues$.next(payload.value);
+			this.newCreditCard('main');
 		}
 	}
 

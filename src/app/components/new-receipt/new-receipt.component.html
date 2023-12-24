@@ -49,40 +49,45 @@
 						</div>
 						<div class="shop-activity__item-row row">
 							<div class="flex flex-wrap pad-inside">
-								<div class="shop-activity__item-title justify-align-center">המחאות:</div>
-								<mat-chip-list dir="rtl">
+								<!-- <div class="shop-activity__item-title justify-align-center">המחאות:</div> -->
+								<mat-chip-list dir="rtl" *ngIf="_receipts.chequesArray?.length">
 									<mat-chip *ngFor="let chq of _receipts.chequesArray; let i = index" style="padding: 0 12px" (click)="chipClicked(i)">
 										{{ chq.chequeNumber }}
 										<mat-icon matChipAvatar>edit_note</mat-icon>
 									</mat-chip>
 								</mat-chip-list>
 							</div>
+							<div class="shop-activity__item-row row">
+								<div class="shop-activity__item-title">סה"כ המחאות: {{ totalChequesPaid | number : '1.0-2' }}</div>
+							</div>
 							<div class="flex justify-align-center">
 								<button class="product-detail__button flex justify-align-center" (click)="newCheque(false)">המחאה חדשה</button>
 							</div>
 						</div>
-						<div class="shop-activity__item-row row">
-							<div class="shop-activity__item-title">סה"כ: {{ totalPaid | number : '1.0-2' }}</div>
-						</div>
 						<ng-container *ngIf="canPayWithCreditCard && DebtArray.length && TotalSumDebtChecked > 0">
-							<div class="shop-activity__item-row row">
+							<div class="shop-activity__item-row row" *ngIf="creditCardFormValues$ | async as creditFormValues">
 								<div class="flex flex-wrap pad-inside">
-									<div class="shop-activity__item-title justify-align-center">אשראי:</div>
-									<mat-chip-list dir="rtl">
-										<mat-chip *ngFor="let chq of _receipts.chequesArray; let i = index" style="padding: 0 12px" (click)="chipClicked(i)">
-											{{ chq.chequeNumber }}
+									<!-- <div class="shop-activity__item-title justify-align-center">אשראי:</div> -->
+									<mat-chip-list dir="rtl" *ngIf="creditFormValues.number">
+										<mat-chip style="padding: 0 12px" (click)="newCreditCard('form')">
+											<span class="chip-credit-card">
+												{{ creditFormValues.number.slice(-4) + '*'.repeat(creditFormValues.number.length - 4) }}
+											</span>
 											<mat-icon matChipAvatar>edit_note</mat-icon>
 										</mat-chip>
 									</mat-chip-list>
+								</div>
+								<div class="shop-activity__item-row row">
+									<div class="shop-activity__item-title">סה"כ אשראי: {{ creditFormValues.amount ?? 0 | number : '1.0-2' }}</div>
 								</div>
 								<div class="flex justify-align-center">
 									<button class="product-detail__button product-detail__button-no-after flex justify-align-center" (click)="newCreditCard('form')">פרטי אשראי</button>
 								</div>
 							</div>
-							<div class="shop-activity__item-row row">
-								<div class="shop-activity__item-title">סה"כ: {{ totalPaid | number : '1.0-2' }}</div>
-							</div>
 						</ng-container>
+						<div class="shop-activity__item-row row">
+							<div class="shop-activity__item-title">סה"כ שולם: {{ totalPaid | number : '1.0-2' }}</div>
+						</div>
 					</div>
 					<div class="shop-activity__action">
 						<button
@@ -100,9 +105,12 @@
 				<!-- Second Screen -->
 				<div class="shop-activity__product-summ" *ngIf="!mainScreen">
 					<app-credit-card-payment
-						[maxAmount]="TotalSumDebtChecked"
+						[maxAmount]="TotalSumDebtChecked - totalPaid"
+						[isEdittingExistingCard]="isEdittingExistingCard"
 						(submitted)="handleCreditCardSubmit($event)"
+						(resetted)="handleCreditCardFormReset()"
 						[needsToSpecifyAmount]="true"
+						[formValues$]="creditCardFormValues$"
 						*ngIf="newCredit; else chequeFormBlock"
 					></app-credit-card-payment>
 					<ng-template #chequeFormBlock>
