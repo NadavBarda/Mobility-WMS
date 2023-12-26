@@ -1,6 +1,18 @@
+import { NewReceiptBody } from './new-receipt-body';
+
+export const BackendCreditTerms = {
+	CREDIT: 1,
+	DEBIT: 3,
+	PAYMENTS: 8,
+	1: 'CREDIT',
+	3: 'DEBIT',
+	8: 'PAYMENTS',
+} as const;
+
 export type CreditParameters = {
 	methodName: string;
 	needsToProvideCVVAndIsraeliID: boolean;
+	canProduceReceiptWithoutFullPayment: boolean;
 	hasPayments: boolean;
 	defaultPaymentLevels: PaymentLevel[];
 	cardTypes: CardTypes;
@@ -41,4 +53,18 @@ export interface DynamicParameters {
 export interface PaymentLevel {
 	payments: number;
 	minCredit: number;
+}
+
+export interface ReceiptBodyWithPayment extends NewReceiptBody {
+	PAN: string;
+	Expiry: {
+		MM: string;
+		YY: string;
+	};
+	TransSum: number;
+	Payments: number;
+	CreditTerms: typeof BackendCreditTerms[keyof typeof BackendCreditTerms];
+	DocNum: string;
+	CVV2?: string;
+	ID?: string;
 }

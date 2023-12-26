@@ -139,6 +139,7 @@ export class LikutService {
 	canSeeLikutExtra2NearBarcode = false;
 	showLikutExtra1InParenthesis = false;
 	dontShowParenthesisAtAll = false;
+	refreshStockOnTaskEntryAndShowStockInsteadOfBarcode = false;
 
 	private readonly pathEntry = 'likut';
 
@@ -276,6 +277,10 @@ export class LikutService {
 		if (this._ss.CustomerInformation?.LikutRemarkExtra1) {
 			this.showLikutExtra1InParenthesis = this._ss.CustomerInformation.LikutRemarkExtra1 === '1';
 			this.dontShowParenthesisAtAll = this._ss.CustomerInformation.LikutRemarkExtra1 === '2';
+		}
+
+		if (this._ss.CustomerInformation?.LikutRefreshStock) {
+			this.refreshStockOnTaskEntryAndShowStockInsteadOfBarcode = this._ss.CustomerInformation.LikutRefreshStock === '1';
 		}
 	}
 

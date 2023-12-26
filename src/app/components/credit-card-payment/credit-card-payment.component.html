@@ -3,7 +3,7 @@
 		<form [formGroup]="form" dir="rtl" autocomplete="off" class="flex flex-column main-form" (submit)="handleSubmit()">
 			<mat-form-field color="primary">
 				<mat-label>כרטיס</mat-label>
-				<mat-select formControlName="cardType">
+				<mat-select formControlName="cardType" #cardTypeControl>
 					<mat-option *ngFor="let card of cards" [value]="card.type">
 						{{ card.hebrewName }}
 					</mat-option>
@@ -11,7 +11,7 @@
 			</mat-form-field>
 			<mat-form-field color="primary" *ngIf="!isEdittingExistingCard; else creditCardNumberReadonly">
 				<mat-label>מספר כרטיס</mat-label>
-				<input matInput placeholder="מספר" type="text" formControlName="number" [readonly]="isEdittingExistingCard" maxlength="16" />
+				<input matInput placeholder="מספר" type="text" formControlName="number" maxlength="16" (blur)="trimWhitespaces('number')" />
 				<mat-error>{{ getErrorMessage('number') }}</mat-error>
 			</mat-form-field>
 			<ng-template #creditCardNumberReadonly>
@@ -57,7 +57,7 @@
 					<mat-error>שדה חסר או לא תקין</mat-error>
 				</mat-form-field>
 			</ng-container>
-			<ng-container *ngIf="hasPayments">
+			<ng-container *ngIf="hasPayments && cardTypeControl.value !== 'isracardDirect'">
 				<mat-form-field color="primary">
 					<mat-label>סוג תשלום</mat-label>
 					<mat-select formControlName="payType" #payTypeControl>
@@ -89,7 +89,7 @@
 				</mat-form-field>
 				<ng-template #amountEdittingBlock>
 					<mat-form-field color="primary">
-						<mat-label>{{ (formValues$ | async).amount ?? 0 }}</mat-label>
+						<mat-label>סכום</mat-label>
 						<input matInput placeholder="סכום" type="text" inputmode="numeric" formControlName="amount" />
 						<!-- <mat-hint
 							>נשאר לתשלום:
@@ -105,7 +105,7 @@
 			</div>
 			<ng-template #elseBlock>
 				<div class="shop-activity__action">
-					<button class="shop-activity__action-button shop-activity__action-button_gray" style="width: 33%" (click)="handleCancel()">אשר</button>
+					<button class="shop-activity__action-button shop-activity__action-button_gray" type="button" style="width: 33%" (click)="handleCancel()">אשר</button>
 					<button type="button" class="shop-activity__action-button" style="width: 33%" (click)="resetForm()">ערוך</button>
 				</div>
 			</ng-template>

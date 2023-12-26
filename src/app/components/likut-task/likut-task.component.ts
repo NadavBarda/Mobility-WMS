@@ -150,6 +150,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	showLikutExtra2NearBarcode = this._likut.canSeeLikutExtra2NearBarcode;
 	canAddNewItemsAsMelaket = this._likut.isMelaketAgentAndCanAddNewItems;
 	teudaName = this._text.store.teudaName;
+	showStockInsteadOfBarcode = this._likut.refreshStockOnTaskEntryAndShowStockInsteadOfBarcode;
 
 	// StoreService Locals
 	CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;
@@ -228,6 +229,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			p[c.ProductId] = c;
 			return p;
 		}, {});
+
+		await this.handleBuildStockRecord(products);
 
 		if (this.isNewTask || this.canAddNewItemsAsMelaket) {
 			this.allProductsForAddNewProductPopup = products;
@@ -309,6 +312,53 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			this.worksInSinglesQuantity = this._ss.CustomerInformation?.LoadingAndDistribution_Quantities === '1';
 			this.worksInPackQuantity = this._ss.CustomerInformation?.LoadingAndDistribution_Quantities === '2';
 		}
+	}
+
+	async handleBuildStockRecord(products: AllProducts[]) {
+		if (!this._likut.refreshStockOnTaskEntryAndShowStockInsteadOfBarcode || !this.isLikut) {
+			return;
+		}
+
+		await new Promise<void>(resolve => {
+			this._ss
+				.RefreshMlayServiceDefault1()
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string' || !res.recordset?.length) {
+							return resolve();
+						}
+
+						const stockRecord = res.recordset.reduce((p, c) => {
+							p[c.it] = c;
+							return p;
+						}, {} as Record<string, { it: string; mly: number }>);
+
+						for (const product of products) {
+							if (stockRecord[product.ProductId]) {
+								product.Stock = stockRecord[product.ProductId].mly || 0;
+							}
+						}
+
+						for (const item of this._likut.likutOpenedNewRoutesState.sub) {
+							if (stockRecord[item.ProductId]) {
+								item.Stock = stockRecord[item.ProductId].mly || 0;
+							}
+						}
+
+						for (const item of this._likut.likutMekabelOpenedState.main.rows) {
+							if (stockRecord[item.ProductId]) {
+								item.Stock = stockRecord[item.ProductId].mly || 0;
+							}
+						}
+
+						resolve();
+					},
+					error: () => {
+						resolve();
+					},
+				});
+		});
 	}
 
 	handleUsingRefresh() {

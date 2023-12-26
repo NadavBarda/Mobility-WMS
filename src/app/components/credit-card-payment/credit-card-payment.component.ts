@@ -1,11 +1,16 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, combineLatest, map, Observable, of, startWith, Subject, takeUntil } from 'rxjs';
-import { AllCards, CardProperties, CreditParameters, PaymentLevel } from 'src/app/Interfaces/credit-payment';
+import { AllCards, BackendCreditTerms, CardProperties, CreditParameters, PaymentLevel } from 'src/app/Interfaces/credit-payment';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { UtilService } from 'src/app/services/util.service';
 import { ccExpiryMonths, ccExpiryYears } from 'src/app/Utility/constants';
 import { cardsExpectedProperties, validateCreditCardNumber, validateCreditExpiryMonth, validateIsraeliIDControlValidator, validateThatIsNumber } from 'src/app/Utility/FormValidators';
+
+const payTypeToBackendValue = {
+	credit: BackendCreditTerms.CREDIT,
+	payments: BackendCreditTerms.PAYMENTS,
+} as const;
 
 export type CreditFormValues = Partial<{
 	cardType: typeof AllCards[number];
@@ -17,7 +22,7 @@ export type CreditFormValues = Partial<{
 	amount: number;
 	CVV: string;
 	creditCardID: string;
-	payType: 'credit' | 'payments';
+	payType: keyof typeof payTypeToBackendValue;
 	payments: number;
 }>;
 
@@ -31,7 +36,6 @@ export class CreditCardPaymentComponent implements OnInit, OnDestroy {
 
 	@Output() submitted = new EventEmitter();
 	@Output() resetted = new EventEmitter();
-	@Input() formValues$: BehaviorSubject<CreditFormValues> = new BehaviorSubject<CreditFormValues>({});
 	@Input() isEdittingExistingCard: boolean;
 	@Input() needsToSpecifyAmount: boolean;
 	@Input() maxAmount?: number;
@@ -39,23 +43,25 @@ export class CreditCardPaymentComponent implements OnInit, OnDestroy {
 	readonly years = [...ccExpiryYears];
 	readonly months = [...ccExpiryMonths];
 
+	formValues$ = this._CC.creditCardFormValues$;
+
 	maskedCardNumber = '';
 
 	form = this._fb.nonNullable.group(
 		{
 			cardType: new FormControl<typeof AllCards[number] | null>(this.formValues$.value.cardType || 'mastercard', { validators: [Validators.required], nonNullable: true }),
-			number: new FormControl(this.formValues$.value.number || '', { validators: [Validators.required], nonNullable: true }),
+			number: new FormControl('', { validators: [Validators.required], nonNullable: true }),
 			expiry: new FormGroup(
 				{
-					month: new FormControl<string>(this.formValues$.value.expiry?.month || '', { validators: [Validators.required], nonNullable: true }),
-					year: new FormControl(this.formValues$.value.expiry?.year || '', { validators: [Validators.required], nonNullable: true }),
+					month: new FormControl<string>('', { validators: [Validators.required], nonNullable: true }),
+					year: new FormControl('', { validators: [Validators.required], nonNullable: true }),
 				},
 				{ validators: [validateCreditExpiryMonth] },
 			),
 			amount: new FormControl(this.formValues$.value.amount || '', { nonNullable: true }),
-			CVV: new FormControl(this.formValues$.value.CVV || '', { nonNullable: true }),
+			CVV: new FormControl('', { nonNullable: true }),
 			creditCardID: new FormControl(this.formValues$.value.creditCardID || '', { nonNullable: true }),
-			payType: new FormControl<'credit' | 'payments'>(this.formValues$.value.payType || 'credit', { nonNullable: true }),
+			payType: new FormControl<keyof typeof payTypeToBackendValue>(this.formValues$.value.payType || 'credit', { nonNullable: true }),
 			payments: new FormControl(this.formValues$.value.payments || 1, { nonNullable: true }),
 		},
 		{ validators: [validateCreditCardNumber] },
@@ -72,6 +78,7 @@ export class CreditCardPaymentComponent implements OnInit, OnDestroy {
 
 	needsToProvideCVVAndIsraeliID = false;
 	hasPayments = false;
+	canProduceReceiptWithoutFullPayment = false;
 
 	cards: { type: typeof AllCards[number]; hebrewName: string }[] = [];
 	cardLevels: Record<typeof AllCards[number], PaymentLevel[]> = {} as Record<typeof AllCards[number], PaymentLevel[]>;
@@ -85,22 +92,27 @@ export class CreditCardPaymentComponent implements OnInit, OnDestroy {
 	destroy$ = new Subject<void>();
 
 	ngOnInit() {
-		if (this._CC.hasParameters(this._CC.parameters)) {
-			const parameters = this._CC.parameters as CreditParameters;
-			this.needsToProvideCVVAndIsraeliID = this._CC.parameters.needsToProvideCVVAndIsraeliID;
-			this.hasPayments = this._CC.parameters.hasPayments;
-			this.cards = Object.entries(this._CC.parameters.cardTypes)
-				.filter(([, c]) => c.allowed)
-				.map(([card, { hebrewName }]) => ({ type: card as typeof AllCards[number], hebrewName }));
-			this.cardLevels = this.cards
-				.map(c => c.type)
-				.reduce((acc, card) => {
-					acc[card] = (parameters.cardTypes[card] as CardProperties & { allowed: true }).customPaymentLevels ?? parameters.defaultPaymentLevels;
-					return acc;
-				}, {} as Record<typeof AllCards[number], PaymentLevel[]>);
-			if (!this.cardLevels['mastercard']) {
-				this.form.controls.cardType.setValue(this.formValues$.value.cardType || this.cards[0].type);
-			}
+		const parameters = this._CC.parameters$.value;
+		if (!this._CC.hasParameters(parameters)) {
+			alert('יש צורך לעדכן נתונים לצורך תשלום באשראי');
+			this.handleCancel();
+			return;
+		}
+
+		this.needsToProvideCVVAndIsraeliID = parameters.needsToProvideCVVAndIsraeliID;
+		this.hasPayments = parameters.hasPayments;
+		this.canProduceReceiptWithoutFullPayment = parameters.canProduceReceiptWithoutFullPayment;
+		this.cards = Object.entries(parameters.cardTypes)
+			.filter(([, c]) => c.allowed)
+			.map(([card, { hebrewName }]) => ({ type: card as typeof AllCards[number], hebrewName }));
+		this.cardLevels = this.cards
+			.map(c => c.type)
+			.reduce((acc, card) => {
+				acc[card] = (parameters.cardTypes[card] as CardProperties & { allowed: true }).customPaymentLevels ?? parameters.defaultPaymentLevels;
+				return acc;
+			}, {} as Record<typeof AllCards[number], PaymentLevel[]>);
+		if (!this.cardLevels['mastercard']) {
+			this.form.controls.cardType.setValue(this.formValues$.value.cardType || this.cards[0].type);
 		}
 
 		this.handleFormInteractivityAndValidation();
@@ -155,7 +167,11 @@ export class CreditCardPaymentComponent implements OnInit, OnDestroy {
 		}
 
 		if (this.needsToSpecifyAmount) {
-			this.form.get('amount')?.setValidators([Validators.required, Validators.pattern(/^[1-9]\d*\.?\d{0,3}$/), Validators.max(this.maxAmount ?? Infinity), validateThatIsNumber]);
+			const validators = [Validators.required, Validators.pattern(/^[1-9]\d*\.?\d{0,3}$/), Validators.max(this.maxAmount ?? Infinity), validateThatIsNumber];
+			if (this.canProduceReceiptWithoutFullPayment) {
+				validators.splice(2, 1);
+			}
+			this.form.get('amount')?.setValidators(validators);
 		}
 
 		if (this.needsToProvideCVVAndIsraeliID) {
@@ -174,6 +190,10 @@ export class CreditCardPaymentComponent implements OnInit, OnDestroy {
 		this.pipeADestroyer(this.form.controls.cardType.valueChanges).subscribe(cardType => {
 			const { length } = cardsExpectedProperties[cardType];
 			this.form.controls.number.setValidators([Validators.required, Validators.minLength(length)]);
+
+			if (cardType === 'isracardDirect') {
+				this.form.controls.payments.setValue(1);
+			}
 		});
 
 		this.pipeADestroyer(this.form.controls.payType.valueChanges).subscribe(payType => {
@@ -206,10 +226,17 @@ export class CreditCardPaymentComponent implements OnInit, OnDestroy {
 		this.resetted.emit();
 		this.form.enable();
 		this.form.reset();
-		this.isEdittingExistingCard = false;
+		// this.isEdittingExistingCard = false;
 	}
 	fillAmount() {
 		this.form.controls.amount.setValue(this.maxAmount ?? 0);
+	}
+
+	trimWhitespaces(controlName: 'number' | 'CVV' | 'creditCardID') {
+		const control = this.form.controls[controlName];
+		if (control.value) {
+			control.setValue(control.value.trim());
+		}
 	}
 
 	pipeADestroyer<T>(observableToPipe: Observable<T>) {

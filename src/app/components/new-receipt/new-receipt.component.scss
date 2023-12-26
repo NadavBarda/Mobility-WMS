@@ -1,4 +1,5 @@
 @import '../../../mixins';
+@import '../../../variables';
 
 .main-wrapper {
 	min-height: 70vh;
@@ -12,7 +13,7 @@
 
 .shop-activity {
 	direction: rtl;
-	padding:0;
+	padding: 0;
 
 	&.extra-pad-top {
 		padding-top: 63px;
@@ -169,6 +170,12 @@
 		justify-content: center;
 		padding: 20px 0;
 		border-top: 1px solid #e8e8e8;
+		position: relative;
+
+		&-sending {
+			width: min(33vw, 100px);
+			text-align: center;
+		}
 
 		&-button {
 			width: 100%;
@@ -410,13 +417,30 @@ div .valid-background {
 	box-shadow: 1px 4px 14px var(--valid-color-rgba);
 }
 
-.header{
-	position:static;
+.header {
+	position: static;
 }
 
-.chip-credit-card{
+.chip-credit-card {
 	max-width: 68px;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	overflow: hidden;
+}
+
+.floating-receipt-sum-error {
+	position: absolute;
+	left: 0;
+	top: 0;
+	color: var(--invalid-color);
+	opacity: 0;
+	transition: all 0.2s ease-in-out;
+	width: min(100%, 400px);
+	font-size: 0.7rem;
+	text-align: center;
+
+	&.show {
+		opacity: 1;
+		transform: translate(0, -0.6em);
+	}
 }
