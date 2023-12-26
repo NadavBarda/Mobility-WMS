@@ -2,15 +2,17 @@ import { Component, OnInit, OnDestroy, Input, Output, LOCALE_ID, EventEmitter } 
 import { FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { StoreService } from 'src/app/services/store.service';
 import { ToNormalNumberPipe } from '../../Pipes/to-normal-number.pipe';
-import { BehaviorSubject, filter, map, Observable, reduce, startWith, Subject, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, filter, map, mergeMap, Observable, reduce, startWith, Subject, take, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { NewReceiptBody, NewReceiptBodyWithClientName, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
 import { compress, decompress } from 'lz-string';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { BanksList, HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
-import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { normalizeNumber, normalizeNumberToFormattedString, translateDateForSQLServer } from 'src/app/Utility/functions';
 import { CreditCardService } from 'src/app/services/credit-card.service';
+import { CreditFormValues } from '../credit-card-payment/credit-card-payment.component';
+import { BackendCreditTerms, CreditParameters } from 'src/app/Interfaces/credit-payment';
 
 export type ClosePopupValues = 'close' | 'error';
 export type EmailPopupState = 'open' | 'close';
@@ -75,6 +77,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	banksDisplay$ = new BehaviorSubject<BanksRecord[string][]>([]);
 	totalPaid = 0;
+	totalChequesPaid = 0;
 
 	mainScreen = true;
 	newCredit = false;
@@ -107,6 +110,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	isSendingReceipt = false;
 
 	canPayWithCreditCard = this._receipts.canPayWithCreditCard;
+	isEdittingExistingCard = false;
+	canProduceReceiptWithoutFullPaymentWithCreditCard = false;
 
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
@@ -134,15 +139,21 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this._receipts.canPayWithCreditCard) {
-			if (!this._cc.hasParameters(this._cc.parameters)) {
+		if (this.canPayWithCreditCard) {
+			const parameters = this._cc.parameters$.value;
+			if (this._cc.hasParameters(parameters)) {
+				this.canProduceReceiptWithoutFullPaymentWithCreditCard = parameters.canProduceReceiptWithoutFullPayment;
+			} else {
+				this.canPayWithCreditCard = false;
 				this._cc.getCreditParameters().subscribe({
 					next: res => {
 						console.log(res);
-						this._cc.parameters = res;
+						this._cc.parameters$.next(res);
+						this.canPayWithCreditCard = true;
+						this.canProduceReceiptWithoutFullPaymentWithCreditCard = res.canProduceReceiptWithoutFullPayment;
 					},
 					error: err => {
-						alert('לא ניתן להשתמש בכרטיס אשראי כרגע, אנא נסה שוב מאוחר יותר');
+						alert('לא ניתן להשתמש בכרטיס אשראי בשל תקלת תקשורת, אנא נסה שוב מאוחר יותר');
 						this.canPayWithCreditCard = false;
 					},
 				});
@@ -234,7 +245,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	private _filter<T>(value: string | number, array: T[], key: keyof T extends string ? keyof T : never): T[] {
 		const filterValue = String(value).toLowerCase();
 
-		return array.filter(branch => String(branch[key]).toLowerCase().includes(filterValue));
+		return array.filter(item => String(item[key]).toLowerCase().includes(filterValue));
 	}
 
 	newCheque(val: boolean) {
@@ -261,14 +272,25 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	}
 
 	newCreditCard(moveTo: 'main' | 'form') {
+		this.renewTotals();
 		if (moveTo === 'main') {
 			this.mainScreen = true;
 			this.newCredit = false;
 			return;
 		}
 
+		if (this._cc.hasAnyFormValues()) {
+			this.isEdittingExistingCard = true;
+		}
+
 		this.mainScreen = false;
 		this.newCredit = true;
+	}
+
+	handleCreditCardFormReset() {
+		this._cc.resetFormValues();
+		this.renewTotals();
+		this.isEdittingExistingCard = false;
 	}
 
 	fillInputWithRest(val: 'cash' | 'amount') {
@@ -361,11 +383,17 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		this.totalLeftToPay = this.totalLeftToPay === 0 ? 0 : this.totalLeftToPay - chequesTotal;
 
 		this.totalPaid = chequesTotal;
+		this.totalChequesPaid = chequesTotal;
 
 		const { cash } = this.form.controls;
 
 		if (cash.valid) {
 			this.totalPaid = +cash.value + chequesTotal;
+			this.totalLeftToPay = this.DebtArray.length ? this.TotalSumDebtChecked - this.totalPaid : 0;
+		}
+
+		if (this._cc.hasAnyFormValues()) {
+			this.totalPaid += +this._cc.creditCardFormValues$.value.amount;
 			this.totalLeftToPay = this.DebtArray.length ? this.TotalSumDebtChecked - this.totalPaid : 0;
 		}
 	}
@@ -428,7 +456,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		return hasAgentProvidedOrChoseEmail;
 	}
 
-	handlePostNewReceipt() {
+	async handlePostNewReceipt() {
 		if (this.isSendingReceipt) return;
 
 		this.isSendingReceipt = true;
@@ -441,6 +469,10 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		}
 
 		const chequesTotal = this._util.reduceArrayToNumber(this._receipts.chequesArray, 'amount');
+
+		const creditTotal = +this._cc.creditCardFormValues$.value.amount ?? 0;
+
+		const DocTotal = totalCash + chequesTotal + creditTotal;
 
 		let DocRemark = this.form.controls.remarks.value || '';
 
@@ -455,7 +487,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		const body: NewReceiptBody = {
 			DocNum: this.receiptDocNum,
 			CreateDate: today,
-			DocTotal: totalCash + chequesTotal,
+			DocTotal,
 			ClientID: this.OneClientInfo.ClientId,
 			AgentID: this._ss.AgentIdConnected,
 			Company: this._ss.CompanyNum || 1,
@@ -464,7 +496,6 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			receiptArray,
 		};
 
-		// if (totalCash) {
 		body.receiptArray.push({
 			Sug: 1,
 			PayRemark: '',
@@ -479,7 +510,6 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			HeshType: '0',
 			HexhSUm: 0,
 		});
-		// }
 
 		// Server doesn't work with timezones, so we add hours to the date
 
@@ -517,6 +547,58 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			});
 		}
 
+		if (this._cc.hasAnyFormValues()) {
+			const PayTotal = +normalizeNumberToFormattedString(creditTotal, { maximumFractionDigits: 3, minimumFractionDigits: 0, useGrouping: false });
+
+			body.receiptArray.push({
+				Sug: 4,
+				PayRemark: '',
+				DocRemark,
+				CheckNum: '0',
+				Bank: '0',
+				Snif: '0',
+				AccountNum: '0',
+				PayDate: today,
+				PayTotal,
+				HeshNum: '0',
+				HeshType: '0',
+				HexhSUm: 0,
+			});
+		}
+
+		if (this._cc.hasAnyFormValues()) {
+			const { CVV, amount, creditCardID, expiry, number, payType, payments } = this._cc.creditCardFormValues$.value;
+			const creditBody = {
+				...body,
+				CreditTerms: BackendCreditTerms[payType.toUpperCase()],
+				Expiry: { MM: expiry.month, YY: expiry.year },
+				PAN: number,
+				Payments: payments,
+				TransSum: amount,
+				CVV2: CVV,
+				ID: creditCardID,
+			};
+			try {
+				const response = await this._cc.handlePostNewReceiptWithCredit(creditBody);
+
+				const shouldCountError = response.msg !== 'Receipt already exists' && response.msg !== 'Receipt already paid with different amount';
+
+				if (response.err && shouldCountError) {
+					this.isSendingReceipt = false;
+					alert(response.msg);
+					console.error(creditBody);
+
+					return;
+				}
+
+				this.handleReceiptSubmitSuccess();
+			} catch (error) {
+				this.isSendingReceipt = false;
+				alert('לא ניתן לשלוח קבלה זו כרגע, אנא נסה שוב מאוחר יותר');
+				console.error(error);
+			}
+			return;
+		}
 		let arr = [];
 
 		const previousReceipts = localStorage['receiptsToSend'];
@@ -526,12 +608,11 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			arr.push(...parsed);
 		}
 
+		// handle submit with credit this._cc.handlePostNewReceiptWithCredit()
+
 		this._receipts.postNewReceipt(body).subscribe({
 			next: res => {
-				this._receipts.receiptSent = true;
-				this._receipts.chequesArray = [];
-				this._receipts.lastDocnumSent = this.receiptDocNum;
-				this.isSendingReceipt = false;
+				this.handleReceiptSubmitSuccess();
 			},
 			error: err => {
 				this.isSendingReceipt = false;
@@ -552,11 +633,21 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 				console.log([...arr, body]);
 
-				localStorage['receiptsToSend'] = compress(JSON.stringify([...arr, { ...body, Client_Name: this.OneClientInfo.Client_Name }]));
+				if (!this._cc.hasAnyFormValues()) {
+					localStorage['receiptsToSend'] = compress(JSON.stringify([...arr, { ...body, Client_Name: this.OneClientInfo.Client_Name }]));
+				}
 
 				this.closePopup.emit('error');
 			},
 		});
+	}
+
+	handleReceiptSubmitSuccess() {
+		this._receipts.receiptSent = true;
+		this._receipts.chequesArray = [];
+		this._receipts.lastDocnumSent = this.receiptDocNum;
+		this.isSendingReceipt = false;
+		this._cc.resetFormValues();
 	}
 
 	validateBank(control: FormControl) {
@@ -573,10 +664,16 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		return null;
 	}
 
-	handleCreditCardSubmit(payload) {
+	handleCreditCardSubmit(payload: { status: 'cancel' } | { status: 'ok'; value: any }) {
 		if (payload.status === 'cancel') {
 			this.newCreditCard('main');
 			return;
+		}
+
+		if (payload.status === 'ok') {
+			console.log(payload.value);
+			this._cc.creditCardFormValues$.next(payload.value);
+			this.newCreditCard('main');
 		}
 	}
 

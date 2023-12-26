@@ -97,7 +97,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 					return;
 				}
 
-				this._cc.parameters = res;
+				this._cc.parameters$.next(res);
 			});
 		}
 
@@ -215,7 +215,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 	}
 
 	closeReceiptPopup() {
-		if (!this._receipts.receiptSent && this._receipts.chequesArray.length) {
+		if ((!this._receipts.receiptSent && this._receipts.chequesArray.length) || this._cc.hasAnyFormValues()) {
 			const decision = confirm('האם אתה בטוח שתרצה לסגור את מסך הקבלות? הפרטים שהוכנסו לא יישמרו');
 			if (!decision) return;
 		}
@@ -238,6 +238,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		document.body.classList.remove('no-scroll');
 		this._receipts.shouldOpenEmailPopup$.next(false);
 		this._receipts.emailOkToContinue$.next(false);
+		this._cc.resetFormValues();
 	}
 
 	checkAll() {

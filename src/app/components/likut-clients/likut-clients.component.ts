@@ -27,7 +27,7 @@ import {
 	StoredDistributionTaskIDB,
 } from 'src/app/Interfaces/truck-distribution';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { COLOR_FOR_GROUP_B, generateTaskIdentifier, getTaskIdentifier, TEUDA_GROUP_B } from './methods';
+import { COLOR_FOR_GROUP_B, getTaskIdentifier, TEUDA_GROUP_B } from './methods';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
@@ -754,6 +754,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	buildAllTruckTeudotObject(mode: TruckMode, buildAllClients = false) {
+		const onlyDocnumTruckDistribution = this._truckDistribution.parametersRecord.truckDistribution_GroupOnlyByDocNum;
+		const onlyDocnumTruckLoading = this._truckDistribution.parametersRecord.truckLoading_GroupOnlyByDocNum;
+
 		if (mode === 'truck-loading') {
 			this.allTruckLoadingTeudotObject$.next(
 				this.allTruckLoadingTeudot.reduce((p, c) => {
@@ -761,7 +764,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 						this.buildClientNameAndID(c);
 					}
 
-					const identifier = getTaskIdentifier({ mode: 'truck-loading', task: c });
+					const identifier = getTaskIdentifier({ mode: 'truck-loading', task: c, onlyDocnum: onlyDocnumTruckLoading });
 
 					p[identifier] ||= {};
 					p[identifier][c.DocNum] = c;
@@ -778,7 +781,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 					this.buildClientNameAndID(c);
 				}
 
-				const identifier = getTaskIdentifier({ mode: 'truck-distribution', task: c });
+				const identifier = getTaskIdentifier({ mode: 'truck-distribution', task: c, onlyDocnum: onlyDocnumTruckDistribution });
 
 				p[identifier] ||= {};
 				p[identifier][c.DocNum] = c;

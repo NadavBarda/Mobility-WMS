@@ -1,21 +1,25 @@
-import { LikutMainSQL, LikutKabalaMainSQL, LikutKabalaSubSQL, LikutPath } from 'src/app/Interfaces/likut';
+import { LikutMainSQL, LikutKabalaMainSQL, LikutPath } from 'src/app/Interfaces/likut';
 import { TruckDistributionMainSQL, TruckDistributionPath } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingMainSQL, TruckLoadingPath } from 'src/app/Interfaces/truck-loading';
 import { translateDateForWebISO } from 'src/app/Utility/functions';
 
 export const TEUDA_GROUP_A = [1, 4];
 export const TEUDA_GROUP_B = [3, 5];
-export const COLOR_FOR_GROUP_B = `#fbffb1`
+export const COLOR_FOR_GROUP_B = `#fbffb1`;
 
-type TruckDistributionInput =
+type TruckDistributionInput = (
 	| { mode: TruckDistributionPath; task: TruckDistributionMainSQL }
 	| { mode: TruckLoadingPath; task: TruckLoadingMainSQL }
 	| { mode: LikutPath; task: LikutMainSQL }
-	| { mode: 'likut-mekabel'; task: LikutKabalaMainSQL };
+	| { mode: 'likut-mekabel'; task: LikutKabalaMainSQL }
+) & { onlyDocnum?: boolean };
 
-export function generateTaskIdentifier(input: TruckDistributionInput): string {
+function generateTaskIdentifier(input: TruckDistributionInput): string {
 	if (input.mode === 'truck-distribution') {
 		const { task } = input;
+		if (input.onlyDocnum) {
+			return `${task.DocNum}`;
+		}
 		return `${task.ClientID},${task.PODStatus}${task.Address || ''}${task.City || ''}${translateDateForWebISO(task.PODDate).toISOString() || ''}${task.AssignTo}`;
 	}
 	if (input.mode === 'truck-loading') {

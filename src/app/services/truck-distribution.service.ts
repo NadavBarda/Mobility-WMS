@@ -80,6 +80,8 @@ export class TruckDistributionService {
 	parametersRecord = {
 		considerExtra5: false,
 		showPDF: false,
+		truckDistribution_GroupOnlyByDocNum: false,
+		truckLoading_GroupOnlyByDocNum: false,
 		// showPDFWithoutPDFButton: false,
 	};
 
@@ -96,21 +98,26 @@ export class TruckDistributionService {
 
 		if (!this._ss.CustomerInformation) return;
 
-		if (this._ss.CustomerInformation?.LoadingAndDistribution_TaskAssignmentDisplay === '1') {
+		if (this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentDisplay === '1') {
 			this.reportAgentDisplay = 'multiselect';
 		}
 
-		if (this._ss.CustomerInformation?.LoadingAndDistribution_TaskAssignmentExtra && this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra !== '0') {
+		if (this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra && this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra !== '0') {
 			this.reportShowExtras = this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra.split('_').filter(num => +num < 6);
 		}
 
-		if (this._ss.CustomerInformation?.LoadingAndDistribution_PODExtra5 && this._ss.CustomerInformation.LoadingAndDistribution_PODExtra5 === '1') {
+		if (this._ss.CustomerInformation.LoadingAndDistribution_PODExtra5 === '1') {
 			this.parametersRecord.considerExtra5 = true;
 		}
-		if (this._ss.CustomerInformation?.LoadingAndDistribution_ShowPDF) {
+
+		if (this._ss.CustomerInformation.LoadingAndDistribution_GroupByDocNum) {
+			const split = this._ss.CustomerInformation.LoadingAndDistribution_GroupByDocNum.split('_');
+			this.parametersRecord.truckDistribution_GroupOnlyByDocNum = split.includes('1');
+			this.parametersRecord.truckLoading_GroupOnlyByDocNum = split.includes('2');
+		}
+		if (this._ss.CustomerInformation.LoadingAndDistribution_ShowPDF) {
 			const split = this._ss.CustomerInformation.LoadingAndDistribution_ShowPDF.split('_');
 			this.parametersRecord.showPDF = split.includes('1');
-			// this.parametersRecord.showPDFWithoutPDFButton = split.includes('2');
 		}
 
 		if (!this._ss.CustomerInformation.LoadingAndDistribution_Manager_POD) return;

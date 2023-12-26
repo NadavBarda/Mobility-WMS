@@ -1,5 +1,5 @@
 import { FormGroup, ValidationErrors, FormControl } from '@angular/forms';
-import { validateIsraeliId } from 'israeli-id-helper';
+import creditCardType from 'credit-card-type';
 
 export const cardsExpectedProperties = {
 	mastercard: {
@@ -52,14 +52,36 @@ export function validateCreditCardNumber(group: FormGroup): ValidationErrors | n
 		return { cardNumber: true };
 	}
 
+	if (!checkCreditCardLuhn(cardType, number)) {
+		return { cardNumber: true };
+	}
+
 	return null;
 }
 
 function validateShouldStartWith(cardType: string, number: string, startsWith: string) {
+	return cardType === 'isracardDebit' || cardType === 'isracardDirect' || number.startsWith(startsWith);
+}
+
+function checkCreditCardLuhn(cardType: string, cardNumber: string) {
 	if (cardType === 'isracardDebit' || cardType === 'isracardDirect') {
-		return isValidIsracardNumber(number);
+		return isValidIsracardNumber(cardNumber);
 	}
-	return number.startsWith(startsWith);
+	let sum = 0;
+	let shouldDouble = false;
+	for (let i = cardNumber.length - 1; i >= 0; i--) {
+		let digit = +cardNumber[i];
+
+		if (shouldDouble) {
+			digit *= 2;
+			if (digit > 9) digit -= 9;
+		}
+
+		sum += digit;
+		shouldDouble = !shouldDouble;
+	}
+
+	return sum % 10 === 0;
 }
 
 function isValidIsracardNumber(possibleIsracardNumber: number | string | null | undefined) {
@@ -77,7 +99,7 @@ function isValidIsracardNumber(possibleIsracardNumber: number | string | null | 
 }
 
 export function validateIsraeliIDControlValidator(control: FormControl): ValidationErrors | null {
-	if (validateIsraeliId(control.value)) {
+	if (isIsraeliIdValid(control.value)) {
 		return null;
 	}
 
@@ -97,4 +119,23 @@ export function validateThatIsNumber(control: FormControl): ValidationErrors | n
 		return { notANumber: true };
 	}
 	return null;
+}
+
+function isIsraeliIdValid(id) {
+	let strId = String(id).trim();
+	if (strId.length > 9) {
+		return false;
+	}
+	if (strId.length < 9) {
+		while (strId.length < 9) strId = '0' + strId;
+	}
+	let counter = 0,
+		rawVal,
+		actualVal;
+	for (let i = 0; i < strId.length; i++) {
+		rawVal = Number(strId[i]) * ((i % 2) + 1);
+		actualVal = rawVal > 9 ? rawVal - 9 : rawVal;
+		counter += actualVal;
+	}
+	return counter % 10 === 0;
 }

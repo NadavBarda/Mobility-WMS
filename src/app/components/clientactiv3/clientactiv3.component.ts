@@ -206,7 +206,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 	ngOnDestroy(): void {
 		if (this._acr.snapshot.queryParams['exit']) {
-			const clientid = this._ss.OneClientInfo.ClientId;
+			const clientid = this._ss.OneClientInfo?.ClientId;
 			localStorage.removeItem('knisa' + clientid);
 			localStorage.removeItem('PendingBikor');
 		}

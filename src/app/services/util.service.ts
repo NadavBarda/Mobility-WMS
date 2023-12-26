@@ -54,12 +54,20 @@ export class UtilService {
 		return this.problematicCharactersRegex().test(str);
 	}
 
+	/**
+	 * Remove problematic characters for SQL JSON extraction. Used to sanitize user input.
+	 * @param str input string
+	 * @returns sanitized string
+	 */
 	removeProblematicCharacters(str: string): string {
-		// Remove problematic characters for SQL JSON extraction. Used to sanitize user input.
 		return str.replace(this.problematicCharactersRegex(), '');
 	}
 
-	// generate unique password PIN, with agent, company, custnum, action, and date - as seeds
+	/**
+	 * Generate unique password PIN - with agent, company, custnum, action, and date as the seed.
+	 * @param options AgentID, CompanyNumber, company, action, length
+	 * @returns unique PIN
+	 */
 	async getPasswordPIN(options?: { AgentID?: string; CompanyNumber?: string; company?: number; action?: number; length?: number }): Promise<string> {
 		const AgentID = options.AgentID || '';
 		const CompanyNumber = options.CompanyNumber || '';
@@ -71,7 +79,6 @@ export class UtilService {
 		// Calculate a hash value using SHA-256 algorithm
 		const msgUint8 = new TextEncoder().encode(inputStr);
 		// only available in https.
-		// direct memory manipulation, gotta be careful
 		const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
 		const hashArray = Array.from(new Uint8Array(hashBuffer));
 		const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');

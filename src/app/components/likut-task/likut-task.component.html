@@ -203,7 +203,7 @@
 										<ng-container *ngIf="line.product; else productInactiveBlock">
 											<p style="text-wrap: balance">{{ line.product.Product_Name.slice(0, isMobile ? 70 : 100) }}</p>
 											<div class="flex gap">
-												<span>{{ line.product.ItemBarcode }}</span>
+												<span>{{ showStockInsteadOfBarcode ? line.likut.Barcode : line.product.ItemBarcode }}</span>
 												<ng-container *ngIf="showLikutExtra2NearBarcode">
 													<span> - </span>
 													<span>
@@ -299,7 +299,7 @@
 										<!-- <p>{{ _text.store.teudaNum }}: {{ line.likut.TeudaNum }}</p> -->
 										<p style="text-wrap: balance">{{ line.likut.ProductName.slice(0, isMobile ? 70 : 100) }}</p>
 										<div class="flex gap">
-											<span>{{ line.likut.Barcode }}</span>
+											<span>{{ showStockInsteadOfBarcode ? line.likut.Barcode : line.likut.Barcode }}</span>
 											<ng-container *ngIf="showLikutExtra2NearBarcode">
 												<span> - </span>
 												<span>
