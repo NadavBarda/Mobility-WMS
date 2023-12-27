@@ -92,13 +92,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		this._receipts.refreshReceiptsParameters();
 
 		if (this._receipts.canPayWithCreditCard) {
-			this._cc.getCreditParameters().subscribe((res: any) => {
-				if (res.err) {
-					return;
-				}
-
-				this._cc.parameters$.next(res);
-			});
+			this._cc.refreshParameters();
 		}
 
 		this.clientHasEmail = !!this.OneClientInfo.CustEMail || !!this.OneClientInfo.CustEmail || false;

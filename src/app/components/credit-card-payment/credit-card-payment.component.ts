@@ -39,6 +39,7 @@ export class CreditCardPaymentComponent implements OnInit, OnDestroy {
 	@Input() isEdittingExistingCard: boolean;
 	@Input() needsToSpecifyAmount: boolean;
 	@Input() maxAmount?: number;
+	@Input() customText?: string;
 
 	readonly years = [...ccExpiryYears];
 	readonly months = [...ccExpiryMonths];
@@ -46,6 +47,8 @@ export class CreditCardPaymentComponent implements OnInit, OnDestroy {
 	formValues$ = this._CC.creditCardFormValues$;
 
 	maskedCardNumber = '';
+
+	submitText =  'אשר פרטי אשראי';
 
 	form = this._fb.nonNullable.group(
 		{
@@ -85,7 +88,7 @@ export class CreditCardPaymentComponent implements OnInit, OnDestroy {
 	availablePayments$ = this.form.controls.cardType.valueChanges.pipe(
 		startWith(this.form.controls.cardType.value),
 		map(cardType => {
-			return this.cardLevels[cardType];
+			return this.cardLevels[cardType].filter(({ minCredit }) => minCredit <= this.form.controls.amount.value);
 		}),
 	);
 
@@ -97,6 +100,10 @@ export class CreditCardPaymentComponent implements OnInit, OnDestroy {
 			alert('יש צורך לעדכן נתונים לצורך תשלום באשראי');
 			this.handleCancel();
 			return;
+		}
+
+		if (this.customText) {
+			this.submitText = this.customText;
 		}
 
 		this.needsToProvideCVVAndIsraeliID = parameters.needsToProvideCVVAndIsraeliID;

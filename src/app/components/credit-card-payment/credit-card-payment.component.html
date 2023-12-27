@@ -68,7 +68,7 @@
 				<mat-form-field color="primary" *ngIf="payTypeControl.value === 'payments'">
 					<mat-label>תשלומים</mat-label>
 					<mat-select formControlName="payments">
-						<mat-option *ngFor="let paymentLevel of availablePayments$ | async" [disabled]="paymentLevel.minCredit > +form.controls.amount.value" [value]="paymentLevel.payments">
+						<mat-option *ngFor="let paymentLevel of availablePayments$ | async" [value]="paymentLevel.payments">
 							{{ paymentLevel.payments }}
 						</mat-option>
 					</mat-select>
@@ -100,7 +100,7 @@
 			</ng-container>
 
 			<div class="shop-activity__action" *ngIf="!isEdittingExistingCard; else elseBlock">
-				<button class="shop-activity__action-button shop-activity__action-button_gray" [ngClass]="{ 'valid-background': form.valid }">אשר פרטי אשראי</button>
+				<button class="shop-activity__action-button shop-activity__action-button_gray" [ngClass]="{ 'valid-background': form.valid }">{{ submitText }}</button>
 				<div class="shop-activity__action-text-button" (click)="handleCancel()">בטל</div>
 			</div>
 			<ng-template #elseBlock>
