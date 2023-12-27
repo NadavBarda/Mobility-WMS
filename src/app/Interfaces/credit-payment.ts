@@ -1,5 +1,10 @@
 import { NewReceiptBody } from './new-receipt-body';
 
+export const CreditOrderDoctypes = {
+	min: 300,
+	max: 310,
+};
+
 export const BackendCreditTerms = {
 	CREDIT: 1,
 	DEBIT: 3,

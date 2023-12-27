@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, Input, Output, LOCALE_ID, EventEmitter } 
 import { FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { StoreService } from 'src/app/services/store.service';
 import { ToNormalNumberPipe } from '../../Pipes/to-normal-number.pipe';
-import { BehaviorSubject, combineLatest, filter, map, mergeMap, Observable, reduce, startWith, Subject, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, filter, map, mergeMap, Observable, of, reduce, startWith, Subject, take, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { NewReceiptBody, NewReceiptBodyWithClientName, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
@@ -145,14 +145,13 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 				this.canProduceReceiptWithoutFullPaymentWithCreditCard = parameters.canProduceReceiptWithoutFullPayment;
 			} else {
 				this.canPayWithCreditCard = false;
-				this._cc.getCreditParameters().subscribe({
-					next: res => {
-						console.log(res);
-						this._cc.parameters$.next(res);
+
+				this._cc.refreshParameters$.subscribe({
+					next: newParams => {
 						this.canPayWithCreditCard = true;
-						this.canProduceReceiptWithoutFullPaymentWithCreditCard = res.canProduceReceiptWithoutFullPayment;
+						this.canProduceReceiptWithoutFullPaymentWithCreditCard = newParams.canProduceReceiptWithoutFullPayment;
 					},
-					error: err => {
+					error: () => {
 						alert('לא ניתן להשתמש בכרטיס אשראי בשל תקלת תקשורת, אנא נסה שוב מאוחר יותר');
 						this.canPayWithCreditCard = false;
 					},
@@ -470,7 +469,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 		const chequesTotal = this._util.reduceArrayToNumber(this._receipts.chequesArray, 'amount');
 
-		const creditTotal = +this._cc.creditCardFormValues$.value.amount ?? 0;
+		const creditTotal = +this._cc.creditCardFormValues$.value.amount || 0;
 
 		const DocTotal = totalCash + chequesTotal + creditTotal;
 
@@ -608,10 +607,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			arr.push(...parsed);
 		}
 
-		// handle submit with credit this._cc.handlePostNewReceiptWithCredit()
-
 		this._receipts.postNewReceipt(body).subscribe({
-			next: res => {
+			next: () => {
 				this.handleReceiptSubmitSuccess();
 			},
 			error: err => {

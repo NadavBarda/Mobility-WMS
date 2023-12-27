@@ -24,6 +24,7 @@ import { AppStyleService } from 'src/app/services/app-style.service';
 import { Special, SpecialInCartObj } from 'src/app/Interfaces/special';
 import { OrderState, Product } from 'src/app/Interfaces/all-products';
 import ChangedDate from 'src/app/Helpers/changedDate';
+import { CreditOrderDoctypes } from 'src/app/Interfaces/credit-payment';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -35,7 +36,21 @@ const staticDoctypeProps = {
 	DocCheckMinPrice: 0,
 };
 
-export const TEUDA_TYPES = ['74', '7', '88', '89', '90', '91', '92', '11', '170', '171', '172', '777'];
+export const TEUDA_TYPES = [
+	'74',
+	'7',
+	'88',
+	'89',
+	'90',
+	'91',
+	'92',
+	'11',
+	'170',
+	'171',
+	'172',
+	'777',
+	...new Array(CreditOrderDoctypes.max - CreditOrderDoctypes.min + 1).fill(0).map((_, i) => (i + CreditOrderDoctypes.min).toString()),
+];
 
 type TeudotStat = { all: number; orders: number; returns: number };
 
@@ -69,16 +84,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	logo = MOBILITY_LOGO;
 
-	readonly DocsType = [
-		{ DocTypeName: 'הזמנה', DocType: 11, ...staticDoctypeProps, DocPs: 1, DocVS: 0 },
-		{ DocTypeName: 'חשבונית', DocType: 1, ...staticDoctypeProps, DocPs: 0, DocVS: 1 },
-		{ DocTypeName: 'חשבונית זיכוי', DocType: 3, ...staticDoctypeProps, DocPs: 0, DocVS: 1 },
-		{ DocTypeName: 'ת.משלוח', DocType: 4, ...staticDoctypeProps, DocPs: 0, DocVS: 1 },
-		{ DocTypeName: 'ת.החזרה', DocType: 5, ...staticDoctypeProps, DocPs: 0, DocVS: 1 },
-		{ DocTypeName: 'הצעת מחיר', DocType: 7, ...staticDoctypeProps, DocPs: 1, DocVS: 0 },
-		{ DocTypeName: 'החזרה על תנאי', DocType: 74, ...staticDoctypeProps, DocPs: 1, DocVS: 0 },
-		{ DocType: 22, DocTypeName: 'הזמנה B2B', ...staticDoctypeProps, DocAllowB2B: 1, DocPs: 0, DocVS: 0 },
-	];
+	// readonly DocsType = [
+	// 	{ DocTypeName: 'הזמנה', DocType: 11, ...staticDoctypeProps, DocPs: 1, DocVS: 0 },
+	// 	{ DocTypeName: 'חשבונית', DocType: 1, ...staticDoctypeProps, DocPs: 0, DocVS: 1 },
+	// 	{ DocTypeName: 'חשבונית זיכוי', DocType: 3, ...staticDoctypeProps, DocPs: 0, DocVS: 1 },
+	// 	{ DocTypeName: 'ת.משלוח', DocType: 4, ...staticDoctypeProps, DocPs: 0, DocVS: 1 },
+	// 	{ DocTypeName: 'ת.החזרה', DocType: 5, ...staticDoctypeProps, DocPs: 0, DocVS: 1 },
+	// 	{ DocTypeName: 'הצעת מחיר', DocType: 7, ...staticDoctypeProps, DocPs: 1, DocVS: 0 },
+	// 	{ DocTypeName: 'החזרה על תנאי', DocType: 74, ...staticDoctypeProps, DocPs: 1, DocVS: 0 },
+	// 	{ DocType: 22, DocTypeName: 'הזמנה B2B', ...staticDoctypeProps, DocAllowB2B: 1, DocPs: 0, DocVS: 0 },
+	// ];
 
 	AllProducts;
 	Loading = false;
@@ -1253,14 +1268,25 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this.DocTypePerClient = [];
 
 					if (localStorage.getItem('AllDocTypesSave') !== null) {
-						this.DocTypePerClient = [];
-						this.AllDocTypesSave = decompress(localStorage.getItem('AllDocTypesSave'));
-						this.AllDocTypesSave = JSON.parse(this.AllDocTypesSave);
+						this.DocTypePerClient = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave'))).filter(d => d.Company === company && d.ClientID === ClientId);
 
-						for (let x = 0; x < this.AllDocTypesSave.length; x++) {
-							if (this.AllDocTypesSave[x].Company === company && this.AllDocTypesSave[x].ClientID === ClientId) {
-								this.DocTypePerClient.push(this.AllDocTypesSave[x]);
-							}
+						if (this._ss.isLocalhost) {
+							this.DocTypePerClient.push({
+								CheckMinPrice: 1,
+								NoObligoCheck: 0,
+								OpenBodd: 0,
+								MustCustRem1: 0,
+								MustCustRem2: 0,
+								MustCustRem3: 0,
+								MustCustRem4: 0,
+								AgentID: '10',
+								ClientID: '6404',
+								DocType: CreditOrderDoctypes.min,
+								DocName: 'הזמנת אשראי',
+								IsShrion: 0,
+								Company: 1,
+								Show: 1,
+							});
 						}
 
 						this.OpenTeudaType(ClientId);

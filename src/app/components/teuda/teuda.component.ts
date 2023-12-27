@@ -37,7 +37,7 @@ export type EmailRadioValues = 'none' | 'client' | 'user' | 'custom';
 })
 export class TeudaComponent implements OnInit, OnDestroy {
 	constructor(
-		public _cc:CreditCardService,
+		public _cc: CreditCardService,
 		private router: Router,
 		private _fb: FormBuilder,
 		public _ss: StoreService,
@@ -265,6 +265,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
 	hasWeightTypeUnitsBehaviors = this._ss.CustomerInformation.ProductWeightType === '1';
 
+	isCreditCardOrder = this._cc.isDoctypeOfCreditTypeOrder(this._ss.DocType);
+	isCreditCardPopupOpen = false;
+
+	sendOrderText = this.isCreditCardOrder ? 'מעבר לתשלום' : 'שלח ' + this._ss.DocTypeName;
+
 	// StoreService Locals
 	TotalOrderOverride: string = this._ss.CustomerInformation.TotalOrderOverride;
 
@@ -346,6 +351,22 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					this.router.navigate(['products'], { replaceUrl: true });
 				},
 			});
+		}
+
+		if (this.isCreditCardOrder) {
+			const parameters = this._cc.parameters$.value;
+			if (this._cc.hasParameters(parameters)) {
+			} else {
+				this._cc.refreshParameters$.subscribe({
+					next: () => {
+						console.log('refreshed parameters');
+					},
+					error: () => {
+						alert('לא ניתן להשתמש בכרטיס אשראי בשל תקלת תקשורת, אנא נסה שוב מאוחר יותר');
+						history.back();
+					},
+				});
+			}
 		}
 
 		if (this._ss.CustNum === '10348') {
@@ -855,6 +876,14 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	}
 
 	SendTeudaFunction() {
+		if (this.isCreditCardOrder) {
+			this.isCreditCardPopupOpen = true;
+			return;
+		}
+		if (this.isReclamationOrder) {
+			this.handleReclamationOrder();
+			return;
+		}
 		if (this._ss.DocType === 555) return;
 
 		if (this.isLeasingOrder && !this.mikum) {
@@ -2519,6 +2548,23 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		allorderProduct.ArizotPrice = allorderProduct.Price * allorderProduct.TeudaPackQuantity * allorderProduct.ItemPack;
 
 		this.GeneralFunction();
+	}
+
+	handleCreditCardFormReset() {
+		this._cc.resetFormValues();
+		// this.renewTotals();
+	}
+
+	handleCreditCardSubmit(payload: { status: 'cancel' } | { status: 'ok'; value: any }) {
+		this.isCreditCardPopupOpen = false;
+		if (payload.status === 'cancel') {
+			return;
+		}
+
+		if (payload.status === 'ok') {
+			console.log(payload.value);
+			this._cc.creditCardFormValues$.next(payload.value);
+		}
 	}
 }
 

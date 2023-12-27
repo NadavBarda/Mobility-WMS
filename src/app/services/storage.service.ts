@@ -140,7 +140,7 @@ export class StorageService {
 		localStorage.setItem('Password', verifiedUser.Password);
 
 		if (verifiedUser.Email) {
-			localStorage.setItem('AgentEmail', verifiedUser.Password);
+			localStorage.setItem('AgentEmail', verifiedUser.Email);
 		}
 	}
 

@@ -12,7 +12,7 @@ import { UserService } from 'src/app/services/user.service';
 	styleUrls: ['./help-form.component.scss'],
 })
 export class HelpFormComponent implements OnInit {
-	constructor(public _fb: FormBuilder, public _ss: StoreService, public router: Router, public _user:UserService) {}
+	constructor(public _fb: FormBuilder, public _ss: StoreService, public router: Router, public _user: UserService) {}
 
 	customerInfo = this._ss.CustomerInformation;
 
@@ -58,7 +58,7 @@ export class HelpFormComponent implements OnInit {
 
 		this.UserNameConnected = this.UserNameConnected ?? localStorage.getItem('UserName');
 
-		this.agentEmail ||= localStorage.getItem('AgentEmail')
+		this.agentEmail ||= localStorage.getItem('AgentEmail');
 
 		if (this.agentID) {
 			this.form.controls.text.setValue(`מספר סוכן: ${this.agentID}
