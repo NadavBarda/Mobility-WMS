@@ -83,6 +83,10 @@ export class TruckLoadingService {
 	howManyPicturesCanAttach = 0;
 	cantStartDistributionIfLoadingNotDone = false;
 
+	parametersRecord = {
+		groupOnlyByDocNum: false,
+	};
+
 	reportsRecord = {
 		truckLoadingAssignment: false,
 		truckDistributionAssignment: false,
@@ -171,6 +175,11 @@ export class TruckLoadingService {
 		this.cantCheckLoadingTask = splitParameters.includes('1');
 		this.checkAfterScanner = splitParameters.includes('2');
 		this.cantStartDistributionIfLoadingNotDone = splitParameters.includes('3');
+
+		if (this._ss.CustomerInformation.LoadingAndDistribution_GroupByDocNum) {
+			const split = this._ss.CustomerInformation.LoadingAndDistribution_GroupByDocNum.split('_');
+			this.parametersRecord.groupOnlyByDocNum = split.includes('2');
+		}
 
 		if (!this._ss.CustomerInformation.LoadingAndDistribution_Manager_Loading) return;
 		const splitReportsParameters: string[] = this._ss.CustomerInformation.LoadingAndDistribution_Manager_Loading.split('_');

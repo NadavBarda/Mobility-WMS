@@ -13,6 +13,7 @@ import { ClosePopupValues } from '../new-receipt/new-receipt.component';
 import { EmailRadioValues } from '../teuda/teuda.component';
 import { UserService } from 'src/app/services/user.service';
 import { CreditCardService } from 'src/app/services/credit-card.service';
+import { monthsHeb } from 'src/app/Utility/constants';
 
 interface OCIDWithRowNum extends OneClientInfoDebt {
 	rownum?: number;
@@ -54,7 +55,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
 	longestTeudaNum = 0;
 
-	Months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+	Months = monthsHeb;
 
 	destroy$ = new Subject<void>();
 

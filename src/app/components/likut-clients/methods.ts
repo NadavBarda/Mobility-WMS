@@ -47,16 +47,16 @@ export function getTaskIdentifier(options: TruckDistributionInput): string {
 
 	switch (mode) {
 		case 'truck-distribution':
-			identifier = `${generateTaskIdentifier({ mode, task })}${usingTeudaTypeSeparator}`;
+			identifier = `${generateTaskIdentifier({ ...options })}${usingTeudaTypeSeparator}`;
 			break;
 		case 'truck-loading':
-			identifier = `${generateTaskIdentifier({ mode, task })}${usingTeudaTypeSeparator}`;
+			identifier = `${generateTaskIdentifier({ ...options })}${usingTeudaTypeSeparator}`;
 			break;
 		case 'likut':
-			identifier = `${generateTaskIdentifier({ mode, task })}${usingTeudaTypeSeparator}`;
+			identifier = `${generateTaskIdentifier({ ...options })}${usingTeudaTypeSeparator}`;
 			break;
 		case 'likut-mekabel':
-			identifier = `${generateTaskIdentifier({ mode, task })}${usingTeudaTypeSeparator}`;
+			identifier = `${generateTaskIdentifier({ ...options })}${usingTeudaTypeSeparator}`;
 			break;
 
 		default:

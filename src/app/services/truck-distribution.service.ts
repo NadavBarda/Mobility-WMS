@@ -80,8 +80,7 @@ export class TruckDistributionService {
 	parametersRecord = {
 		considerExtra5: false,
 		showPDF: false,
-		truckDistribution_GroupOnlyByDocNum: false,
-		truckLoading_GroupOnlyByDocNum: false,
+		groupOnlyByDocNum: false,
 		// showPDFWithoutPDFButton: false,
 	};
 
@@ -112,8 +111,7 @@ export class TruckDistributionService {
 
 		if (this._ss.CustomerInformation.LoadingAndDistribution_GroupByDocNum) {
 			const split = this._ss.CustomerInformation.LoadingAndDistribution_GroupByDocNum.split('_');
-			this.parametersRecord.truckDistribution_GroupOnlyByDocNum = split.includes('1');
-			this.parametersRecord.truckLoading_GroupOnlyByDocNum = split.includes('2');
+			this.parametersRecord.groupOnlyByDocNum = split.includes('1');
 		}
 		if (this._ss.CustomerInformation.LoadingAndDistribution_ShowPDF) {
 			const split = this._ss.CustomerInformation.LoadingAndDistribution_ShowPDF.split('_');

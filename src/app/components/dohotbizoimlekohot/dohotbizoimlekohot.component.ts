@@ -5,6 +5,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, from, Observable, of, Subject, Subscriber, Subscription, takeUntil } from 'rxjs';
+import { monthsHeb } from 'src/app/Utility/constants';
 
 @Component({
 	selector: 'app-dohotbizoimlekohot.component',
@@ -61,7 +62,8 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
 	bizoimEachTotal$ = new BehaviorSubject<number>(0);
 	bizoimEachAverage$ = new BehaviorSubject<number>(0);
 
-	month = new Date().getMonth();
+	readonly currentMonth = new Date().getMonth();
+	readonly months = monthsHeb.map((month, index) => ({ month, value: (+index + 1).toString().padStart(2, '0') }));
 
 	hasYaad = false;
 

@@ -150,7 +150,7 @@
 										<div class="shop__card-title-text">{{ ac.address }}</div>
 									</div>
 									<div class="shop__card-info">
-										<div class="shop__card-info-block">
+										<div class="shop__card-info-block" *ngIf="(onlyDocnum$ | async) === false">
 											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
 											<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
 										</div>
@@ -182,7 +182,7 @@
 										</div>
 										<div class="flex justify-between rtl">
 											<div class="shop__card-info justify-align-center">
-												<div class="shop__card-info-block">
+												<div class="shop__card-info-block" *ngIf="(onlyDocnum$ | async) === false">
 													<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
 													<div class="shop__card-info-text">{{ ac.totalTeudot }}</div>
 												</div>
