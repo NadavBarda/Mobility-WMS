@@ -190,7 +190,7 @@ export class AdminComponent extends BaseComponent implements OnInit {
 		this.HasMultiplleCompanysPop = false;
 	}
 
-	navigateAdminGoals(to: 'agents' | 'clients') {
+	navigateAdminGoals(to: 'agents' | 'clients' | 'groups') {
 		this.router.navigate(['admin-goals'], { queryParams: { type: to } });
 	}
 

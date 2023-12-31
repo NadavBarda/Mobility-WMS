@@ -106,6 +106,6 @@ export class CreditCardService {
 	}
 
 	isDoctypeOfCreditTypeOrder(doctype: number) {
-		return doctype >= CreditOrderDoctypes.min && CreditOrderDoctypes.max <= 310;
+		return doctype >= CreditOrderDoctypes.min && doctype <= CreditOrderDoctypes.max;
 	}
 }

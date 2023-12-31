@@ -1,17 +1,56 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
+import { NestedTreeControl } from '@angular/cdk/tree';
 import { DOCUMENT } from '@angular/common';
 import { Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { MatTreeNestedDataSource } from '@angular/material/tree';
 import { ActivatedRoute, Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
-import { ClientGoals, ClientGoalsDisplay } from 'src/app/Interfaces/goals';
+import { BehaviorSubject, combineLatest, fromEvent, map, merge, Observable, of, Subject, Subscription, takeUntil } from 'rxjs';
+import { ClientGoals, ClientGoalsDisplay, GroupGoals, GroupGoalsDisplay } from 'src/app/Interfaces/goals';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
+import { monthsHeb } from 'src/app/Utility/constants';
 import { normalizeNumber } from 'src/app/Utility/functions';
 
+/**
+ * Food data with nested structure.
+ * Each node has a name and an optional list of children.
+ */
+interface FoodNode {
+	name: string;
+	children?: FoodNode[];
+}
+
+const TREE_DATA: FoodNode[] = [
+	{
+		name: 'Fruit',
+		children: [{ name: 'Apple' }, { name: 'Banana' }, { name: 'Fruit loops' }],
+	},
+	{
+		name: 'Vegetables',
+		children: [
+			{
+				name: 'Green',
+				children: [{ name: 'Broccoli' }, { name: 'Brussels sprouts' }],
+			},
+			{
+				name: 'Orange',
+				children: [{ name: 'Pumpkins' }, { name: 'Carrots' }],
+			},
+		],
+	},
+];
+
 const toNormalNumber = ToNormalNumberPipe.prototype.transform;
+
+const goalsValues = ['currentYearGoal', 'total', 'advancementPercentage', 'lastYearTotal', 'growthPercentage'] as const;
+const agentsValues = ['AgentCode', 'AgentName', ...goalsValues] as const;
+const clientsValues = ['Cl', 'currentYearGoal', ...goalsValues] as const;
+const groupsValues = ['GroupId', 'GroupName', 'AgentId', 'AgentName', ...goalsValues] as const;
+
+const pageMode = ['agents', 'clients', 'groups'] as const;
 
 @Component({
 	selector: 'app-admin-goals',
@@ -19,20 +58,36 @@ const toNormalNumber = ToNormalNumberPipe.prototype.transform;
 	styleUrls: ['./admin-goals.component.scss'],
 })
 export class AdminGoalsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util: UtilService) {}
+	treeControl = new NestedTreeControl<FoodNode>(node => node.children);
+	dataSource = new MatTreeNestedDataSource<FoodNode>();
+
+	hasChild = (_: number, node: FoodNode) => !!node.children && node.children.length > 0;
+
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util: UtilService) {
+		this.dataSource.data = TREE_DATA;
+	}
 
 	goalsArrayDisplay;
 
 	goals = [];
+	goals$ = new BehaviorSubject(this.goals);
 	goalsClientFormatted: ClientGoalsDisplay[] = [];
 	goalsAgent$ = new BehaviorSubject(this.goals);
 	goalsClient$ = new BehaviorSubject<ClientGoalsDisplay[]>(this.goals);
+	goalsGroup$ = new BehaviorSubject<GroupGoalsDisplay[]>(this.goals);
 	year = new Date().getFullYear();
 	shouldShowEditPopup = false;
 	goalsForm: FormGroup;
 	windowWidth;
 	resizeObservable$: Observable<Event>;
 	resizeSubscription$: Subscription = new Subscription();
+
+	selectedDrill$ = new BehaviorSubject<{ type: typeof pageMode[number]; field1: string; field2?: string }>(null);
+	goalsDrilled$ = combineLatest([this.goals$, this.selectedDrill$]).pipe(
+		map(([goals, drill]) =>
+			goals.filter(goal => goal[drill.type === 'groups' ? 'AgentId' : 'AgentCode'] === drill.field1 && (!drill.field2 || goal[drill.type === 'groups' ? 'GroupId' : 'Cl'] === drill.field2)),
+		),
+	);
 
 	selectedToEdit;
 	totalYaad = 0;
@@ -48,8 +103,10 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 	isAgents = location.pathname.includes('agents');
 	isClients = location.pathname.includes('clients');
+	isGroups = location.pathname.includes('groups');
+	isAdmin = location.pathname.includes('admin');
 
-	Months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+	Months = monthsHeb;
 
 	history = history;
 
@@ -64,9 +121,20 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
+	pageMode$ = new BehaviorSubject<typeof pageMode[number]>('agents');
+
+	main = true;
+
 	ngOnInit(): void {
 		this.isAgents = this._acr.snapshot.queryParamMap.get('type') === 'agents';
 		this.isClients = this._acr.snapshot.queryParamMap.get('type') === 'clients';
+		this.isGroups = this._acr.snapshot.queryParamMap.get('type') === 'groups' || location.pathname.includes('group-goals');
+
+		this.pageMode$.next(this._acr.snapshot.queryParamMap.get('type') as typeof pageMode[number]);
+
+		if (this.isGroups) {
+			this.pageMode$.next('groups');
+		}
 
 		if (this._ss.CustomerInformation === null) {
 			const CI = localStorage.getItem('CustomerInformation');
@@ -97,7 +165,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			}
 		});
 
-		if (this._ss.CustomerInformation.Submanagers == '1') {
+		if (this._ss.CustomerInformation.Submanagers == '1' && this.isAdmin) {
 			if (!this._ss.agentsOfSubmanager.length) {
 				this._ss.getAdminAgents().subscribe({
 					next: res => {
@@ -129,6 +197,22 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		this.destroy$.complete();
 	}
 
+	handleArrowPress() {
+		if (!this.main) {
+			this.main = !this.main;
+			this.selectedDrill$.next(null);
+			return;
+		}
+
+		history.back();
+	}
+
+	handleGroupClick(row: GroupGoalsDisplay) {
+		if (this.isAdmin) return;
+		this.selectedDrill$.next({ type: 'groups', field1: row.AgentId, field2: row.GroupId });
+		this.main = !this.main;
+	}
+
 	handleEditButton(identifier: string) {
 		document.body.classList.add('no-scroll');
 
@@ -138,6 +222,9 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		}
 		if (this.isClients) {
 			column = 'Cl';
+		}
+		if (this.isGroups) {
+			column = 'AgentId';
 		}
 
 		this.selectedToEdit = this.goals.filter(gl => gl[column] == identifier);
@@ -151,7 +238,24 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		if (this.isGroups) {
+			this.handleEditAgent();
+			return;
+		}
+
 		this.handleClientEdit();
+	}
+
+	handleEditButtonGroup(agent: string, group: string) {
+		document.body.classList.add('no-scroll');
+
+		this.selectedToEdit = this.goals.filter(gl => gl['AgentId'] == agent && gl['GroupId'] == group);
+
+		this.totalLastYearSales = this.selectedToEdit.reduce((a, b) => a + b.Ltot, 0);
+		this.totalYaad2 = this.selectedToEdit.reduce((a, b) => a + b.Yaad2, 0);
+		this.shouldShowEditPopup = true;
+
+		this.handleEditGroup();
 	}
 
 	handleEditAgent() {
@@ -176,6 +280,43 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		}
 
 		this.setupListeners();
+	}
+
+	handleEditGroup() {
+		console.log(this.selectedToEdit);
+		const selectedToEdit = this.selectedToEdit as GroupGoals[];
+		this.isFirstTime = selectedToEdit.filter(selected => selected.Yy == this.year && selected.GYaad).length !== 12;
+
+		// column name different so inside function
+		this.totalYaad = selectedToEdit.reduce((a, b) => a + b.GYaad, 0);
+
+		const controlsObject: Record<string, FormControl> = {};
+
+		console.log(selectedToEdit);
+
+		for (const client of selectedToEdit) {
+			if (!client.GYaad) {
+				controlsObject[client.Mm] = new FormControl([null, [Validators.required, Validators.min(0)]]);
+			} else {
+				if (!this.isFirstTime) {
+					controlsObject[client.Mm] = new FormControl([null, [Validators.min(0)]]);
+				}
+			}
+			this.goalsForm = this._fb.group(controlsObject);
+		}
+
+		this.goalsForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: null | number) => {
+			if (this.isFirstTime) {
+				this.totalYaad = Object.values(val).reduce((prev: number, curr: null | number) => prev + +curr, 0);
+				return;
+			}
+			this.totalYaad2 = Object.values(val).reduce(
+				(prev: number, curr: null | number, i: number) => prev + +(curr || (this.selectedToEdit as GroupGoals[])[i].GYaad2 || (this.selectedToEdit as GroupGoals[])[i].GYaad),
+				0,
+			);
+
+			return;
+		});
 	}
 
 	handleClientEdit() {
@@ -212,6 +353,10 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	}
 
 	async handleGoalsSubmit() {
+		if (this.pageMode$.value === 'groups') {
+			this.handleGroupGoalsSubmit();
+			return;
+		}
 		this.isSendingInfo = true;
 
 		for (const val of Object.entries(this.goalsForm.value)) {
@@ -242,9 +387,47 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		this.getGoalsAndUpdate();
 	}
 
+	async handleGroupGoalsSubmit() {
+		if (this.goalsForm.invalid) {
+			alert('אחד או יותר מהשדות אינו תקין, אנא נסו שנית.');
+			this.goalsForm.markAllAsTouched();
+			return;
+		}
+		this.isSendingInfo = true;
+		this.infoSendingMessage = 'מעדכן...';
+		const year = this.year;
+
+		const changesArray = Object.entries(this.goalsForm.value).map(([key, value]) => {
+			const obj = this.selectedToEdit.find(obj => obj.Mm == key);
+			const field = this.isFirstTime ? 'GYaad' : 'GYaad2';
+			return { Mm: obj.Mm, Yy: year, value, field };
+		});
+
+		this._ss.updateGroupGoals({ changesArray, AgentId: this.selectedToEdit[0].AgentId, GroupId: this.selectedToEdit[0].GroupId }).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					alert('חלה תקלה בעדכון נתונים, נסו שנית');
+					return;
+				}
+
+				this.infoSendingMessage = 'נתונים עודכנו בהצלחה! ניתן לסגור את החלון כעת.';
+				this.getGoalsAndUpdate();
+			},
+			error: err => {
+				this.isSendingInfo = false;
+				alert('אירעה שגיאה בעת שליחת נתונים, אנא נסו שנית מאוחר יותר.');
+			},
+		});
+	}
+
 	getGoalsAndUpdate() {
 		if (this.isAgents) {
 			this.getAgentGoals();
+			return;
+		}
+
+		if (this.isGroups) {
+			this.getGroupsGoals();
 			return;
 		}
 
@@ -255,6 +438,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		this._ss.getAgentsGoals(this.agentsToGet).subscribe({
 			next: (res: any) => {
 				this.goals = res.recordset;
+				this.goals$.next(this.goals);
 				const arr = this.getAgentsGoalsFormatted();
 
 				this.Loading = false;
@@ -267,10 +451,41 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		});
 	}
 
+	getGroupsGoals() {
+		const callbacks = {
+			next: res => {
+				if (typeof res === 'string') {
+					alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+					return this.history.back();
+				}
+				this.goals = res.recordset as GroupGoals[];
+				this.goals$.next(this.goals);
+				const arr = this.getGroupsGoalsFormatted();
+
+				this.Loading = false;
+				this.goalsGroup$.next(arr);
+			},
+			error: err => {
+				alert('שגיאת תקשורת, אנא נסה שנית מאוחר יותר.');
+				this.history.back();
+			},
+		};
+		if (!this.isAdmin) {
+			this._ss.getGoalsGroups(this._ss.AgentIdConnected).subscribe(callbacks);
+			return;
+		}
+		if (!this.agentsToGet.length) {
+			this._ss.getGoalsGroups().subscribe(callbacks);
+			return;
+		}
+
+		this._ss.getGoalsGroupsCustomAgents(this.agentsToGet).subscribe(callbacks);
+	}
+
 	getAgentsGoalsFormatted() {
 		return this.goals
 			.reduce((prev, curr) => {
-				const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode);
+				const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode && arr?.GroupId == curr.GroupId);
 				if (agent) {
 					agent.currentYearGoal += curr.Year == this.year ? curr.Yaad2 || curr.Yaad : null;
 					agent.previousYearGoal += curr.Year == this.year ? null : curr.Yaad2 || curr.Yaad;
@@ -299,6 +514,40 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			});
 	}
 
+	getGroupsGoalsFormatted() {
+		return (this.goals as GroupGoals[])
+			.reduce((prev, curr) => {
+				const agent = prev.find(arr => arr?.AgentId == curr.AgentId && arr?.GroupId == curr.GroupId);
+				if (agent) {
+					agent.currentYearGoal += curr.GYaad2 || curr.GYaad;
+					agent.previousYearGoal += curr.GYaad2 || curr.GYaad;
+					agent.total += curr.Tot || 0;
+					agent.lastYearTotal += curr.Ltot || 0;
+				} else {
+					prev.push({
+						AgentId: curr.AgentId,
+						AgentName: curr.AgentName,
+						GroupId: curr.GroupId,
+						GroupName: curr.GroupName,
+						currentYearGoal: curr.GYaad2 || curr.GYaad,
+						previousYearGoal: curr.GYaad2 || curr.GYaad,
+						total: curr.Tot || 0,
+						lastYearTotal: curr.Ltot || 0,
+					});
+				}
+				return prev;
+			}, [])
+			.map(gl => {
+				if (gl.total && gl.currentYearGoal) {
+					gl.advancementPercentage = (gl.total / gl.currentYearGoal) * 100;
+				}
+				if (gl.total && gl.lastYearTotal) {
+					gl.growthPercentage = (gl.total / gl.lastYearTotal) * 100;
+				}
+				return gl;
+			});
+	}
+
 	getClientsGoals() {
 		this._ss.getGoalsClients().subscribe({
 			next: res => {
@@ -308,6 +557,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 				}
 
 				this.goals = res.recordset;
+				this.goals$.next(this.goals);
 
 				this.goalsClientFormatted = Object.values(
 					res.recordset.reduce((prev: { [key: string]: ClientGoalsDisplay }, curr) => {
@@ -356,26 +606,37 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	}
 
 	search() {
+		const page = this.pageMode$.value;
+		// if (['clients', 'groups'].includes(page)) this.virtualScroll.scrollToIndex(0);
 		if (this.isClients) this.virtualScroll.scrollToIndex(0);
 
 		const value = this.searchControl.value?.toLowerCase?.();
 
 		if (!value) {
-			if (this.isClients) {
+			if (page === 'clients') {
 				this.goalsClient$.next(this.goalsClientFormatted);
+				return;
+			}
+			if (page === 'groups') {
+				this.goalsGroup$.next(this.getGroupsGoalsFormatted());
 				return;
 			}
 
 			this.goalsAgent$.next(this.getAgentsGoalsFormatted());
 		} else {
-			const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
+			const pattern = () => new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
 
-			if (this.isClients) {
-				this.goalsClient$.next(this.goalsClientFormatted.filter(client => pattern.test(client.Cn || '') || pattern.test(client.Cl || '')));
+			if (page === 'clients') {
+				this.goalsClient$.next(this.goalsClientFormatted.filter(client => pattern().test(client.Cn || '') || pattern().test(client.Cl || '')));
 				return;
 			}
 
-			this.goalsAgent$.next(this.getAgentsGoalsFormatted().filter(agent => pattern.test(agent.AgentName || '')));
+			if (page === 'groups') {
+				this.goalsGroup$.next(this.getGroupsGoalsFormatted().filter(group => pattern().test(group.GroupName || '') || pattern().test(group.AgentName || '')));
+				return;
+			}
+
+			this.goalsAgent$.next(this.getAgentsGoalsFormatted().filter(agent => pattern().test(agent.AgentName || '')));
 		}
 	}
 
@@ -385,6 +646,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	}
 
 	affectAllInputs(by: 'percentage' | 'yearly') {
+		const propertyName = this.isAgents ? 'Month' : this.isGroups ? 'Mm' : 'Mm1';
 		if (by === 'percentage') {
 			this.yearlyInputControl.reset();
 
@@ -393,7 +655,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			if (this.percentageInputControl.invalid) return;
 
 			for (const selected of this.selectedToEdit) {
-				this.goalsForm.controls[this.isAgents ? selected.Month : selected.Mm1].setValue(this._util.formatAsNormalNumber(selected.Ltot * (1 + val / 100), false));
+				this.goalsForm.controls[selected[propertyName]].setValue(this._util.formatAsNormalNumber(selected.Ltot * (1 + val / 100), false));
 			}
 		}
 
@@ -405,7 +667,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			if (isNaN(+val) || val < 12) return;
 
 			for (const selected of this.selectedToEdit) {
-				this.goalsForm.controls[this.isAgents ? selected.Month : selected.Mm1].setValue(this._util.formatAsNormalNumber(val / 12, false));
+				this.goalsForm.controls[selected[propertyName]].setValue(this._util.formatAsNormalNumber(val / 12, false));
 			}
 		}
 	}
@@ -431,22 +693,40 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	valuesObject = {
-		isAgents: ['AgentCode', 'AgentName', 'currentYearGoal', 'total', 'advancementPercentage', 'lastYearTotal', 'growthPercentage'],
-		isClients: ['Cl', 'currentYearGoal', 'total', 'advancementPercentage', 'lastYearTotal', 'growthPercentage'],
-	} as const;
+	translateForSortAgent(value: typeof agentsValues[number]) {
+		this.translateForSort({ value, screen: 'isAgents' });
+	}
 
-	translateForSort(value: typeof this.valuesObject[typeof screen][number], screen: keyof typeof this.valuesObject = Object.keys(this.valuesObject)[0] as keyof typeof this.valuesObject): void {
+	translateForSortClient(value: typeof clientsValues[number]) {
+		this.translateForSort({ value, screen: 'isClients' });
+	}
+
+	translateForSortGroup(value: typeof groupsValues[number]) {
+		this.translateForSort({ value, screen: 'isGroups' });
+	}
+
+	translateForSort(
+		payload: { value: typeof agentsValues[number]; screen: 'isAgents' } | { value: typeof clientsValues[number]; screen: 'isClients' } | { value: typeof groupsValues[number]; screen: 'isGroups' },
+	) {
 		let i: number, arrayToSort: any[];
+		const { value, screen } = payload;
 
-		i = this.valuesObject[screen].findIndex(arr => arr === value);
+		switch (screen) {
+			case 'isAgents':
+				i = agentsValues.findIndex(arr => arr === value);
+				arrayToSort = this.goalsAgent$.value;
+				break;
+			case 'isClients':
+				i = clientsValues.findIndex(arr => arr === value);
+				arrayToSort = this.goalsClient$.value;
+				break;
+			case 'isGroups':
+				i = groupsValues.findIndex(arr => arr === value);
+				arrayToSort = this.goalsGroup$.value;
+				break;
 
-		if (screen === 'isAgents') {
-			arrayToSort = this.goalsAgent$.value;
-		}
-
-		if (screen === 'isClients') {
-			arrayToSort = this.goalsClient$.value;
+			default:
+				break;
 		}
 
 		if (i === undefined || i === -1) {
@@ -456,8 +736,19 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 		this._util.sortWithIndex(value, i, arrayToSort);
 
-		if (screen === 'isClients') {
-			this.goalsClient$.next([...this.goalsClient$.value]);
+		switch (screen) {
+			case 'isAgents':
+				this.goalsAgent$.next([...arrayToSort]);
+				break;
+			case 'isClients':
+				this.goalsClient$.next([...arrayToSort]);
+				break;
+			case 'isGroups':
+				this.goalsGroup$.next([...arrayToSort]);
+				break;
+
+			default:
+				break;
 		}
 	}
 }

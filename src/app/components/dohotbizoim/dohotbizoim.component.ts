@@ -25,6 +25,8 @@ export class DohotbizoimComponent extends BaseComponent implements OnInit {
 
 	hasUndeliveredEndpoint = false;
 
+	hasGroupGoals = this._ss.CustomerInformation.YaadGroup === '1';
+
 	endpointArray = ['/mobil/reports/get-agent-sales', '/mobil/reports/get-agent-orders', '/mobil/reports/hasBrands', '/mobil/user/agenthistory-undelivered/1'];
 
 	logo = MOBILITY_LOGO;

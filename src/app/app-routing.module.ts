@@ -190,6 +190,7 @@ const routes: Routes = [
 
 	//g
 	{ path: 'graph', loadChildren: () => import('./modules/graph/graph.module').then(m => m.GraphModule) },
+	{ path: 'group-goals', component: AdminGoalsComponent },
 
 	//h
 	{ path: 'help', component: HelpFormComponent, title: `${HOST} - Help` },

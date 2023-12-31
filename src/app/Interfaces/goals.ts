@@ -10,15 +10,19 @@ export interface ClientGoals {
 	Yaad1: number | null;
 	Yaad2: number | null;
 }
-export interface ClientGoalsDisplay {
-	Cl: string;
-	Cn: string;
+
+interface GoalDisplayBase {
 	total: number;
 	lastYearTotal: number;
 	advancementPercentage: number;
 	growthPercentage: number;
 	currentYearGoal: number;
 	previousYearGoal: number;
+}
+
+export interface ClientGoalsDisplay extends GoalDisplayBase {
+	Cl: string;
+	Cn: string;
 }
 
 export interface ClientGoalsYearly {
@@ -34,3 +38,38 @@ export interface ClientGoalsYearly {
 	Yaad1: number;
 	Yaad2?: number;
 }
+
+export interface GroupGoals {
+	AgentId: string;
+	Yy: number;
+	Mm: string;
+	GroupId: string;
+	GYaad: number;
+	GYaad2: number;
+	Tot: number;
+	Ltot: number;
+	GroupName: string;
+	AgentName: string;
+}
+
+export interface GroupGoalsDisplay extends GoalDisplayBase {
+	AgentId: string;
+	AgentName: string;
+	GroupId: string;
+	GroupName: string;
+}
+
+/*
+SELECT [AgentId]
+      ,[Yy]
+      ,[Mm]
+      ,[GroupId]
+      ,[GYaad]
+      ,[GYaad2]
+      ,[Tot]
+      ,[Ltot]
+      ,[GroupName]
+      ,[AgentName]
+  FROM [dbo].[GroupYaad]
+
+*/

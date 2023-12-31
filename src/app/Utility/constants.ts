@@ -1,5 +1,7 @@
 import { shouldDisplayDifferentLogo } from './functions';
 
+export const monthsHeb = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+
 let logo = 'logo';
 
 const shanaTova = '_ShanaTova';

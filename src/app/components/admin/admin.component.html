@@ -189,6 +189,16 @@
 							</div>
 							<span class="report-dashboard__item-text">ניהול יעדי לקוחות</span>
 						</div>
+						<div
+							class="report-dashboard__item report-dashboard__item_performence col"
+							*ngIf="_ss.CustomerInformation.YaadGroup === '1' && windowWidth > 700"
+							(click)="navigateAdminGoals('groups')"
+						>
+							<div class="report-dashboard__item-photo image">
+								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+							</div>
+							<span class="report-dashboard__item-text">ניהול יעדי מחלקות</span>
+						</div>
 
 						<div class="report-dashboard__item report-dashboard__item_products col" *ngIf="hasBrandsTablesAndQuery" (click)="router.navigate(['reports/brands-admin'])">
 							<div class="report-dashboard__item-photo image">

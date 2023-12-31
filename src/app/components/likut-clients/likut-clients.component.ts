@@ -167,6 +167,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	);
 
 	extra5State$: Subject<{ client: string; array: TruckDistributionExtra5Array[] }> = new BehaviorSubject({ array: [], client: '' });
+	onlyDocnum$ = new BehaviorSubject(false);
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
@@ -217,6 +218,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		if (this.isTruckLoading) {
 			this._truckLoading.refreshAllAdminTypes();
 			this._truckLoading.switchTaskAndTeudaNames('truck-loading');
+			if (this._truckLoading.parametersRecord.groupOnlyByDocNum) {
+				this.onlyDocnum$.next(true);
+			}
 			this.Admin = this._truckLoading.Admin.toLowerCase();
 			updateTasks.pipe(takeUntil(this.destroy$)).subscribe(async () => {
 				await this.updateTruckLoadingTasks();
@@ -226,6 +230,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		if (this.isTruckDistribution) {
 			this._truckLoading.refreshAllAdminTypes();
 			this._truckLoading.switchTaskAndTeudaNames('truck-distribution');
+			if (this._truckDistribution.parametersRecord.groupOnlyByDocNum) {
+				this.onlyDocnum$.next(true);
+			}
 			this.Admin = this._truckLoading.Admin.toLowerCase();
 			// updateTasks.pipe(takeUntil(this.destroy$)).subscribe(async () => {
 			// 	await this.updateTruckDistributionTasks();
@@ -754,8 +761,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	buildAllTruckTeudotObject(mode: TruckMode, buildAllClients = false) {
-		const onlyDocnumTruckDistribution = this._truckDistribution.parametersRecord.truckDistribution_GroupOnlyByDocNum;
-		const onlyDocnumTruckLoading = this._truckDistribution.parametersRecord.truckLoading_GroupOnlyByDocNum;
+		const onlyDocnumTruckDistribution = this._truckDistribution.parametersRecord.groupOnlyByDocNum;
+		const onlyDocnumTruckLoading = this._truckLoading.parametersRecord.groupOnlyByDocNum;
 
 		if (mode === 'truck-loading') {
 			this.allTruckLoadingTeudotObject$.next(
