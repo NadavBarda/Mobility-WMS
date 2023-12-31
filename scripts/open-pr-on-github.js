@@ -62,7 +62,7 @@ async function openPullRequest(options) {
 	});
 
 	req.on('error', e => {
-		console.error('Error:', e);
+		console.error('Error creating pull request: ', e.message);
 	});
 
 	req.write(requestData);
