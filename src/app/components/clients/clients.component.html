@@ -101,11 +101,11 @@
 							<!-- <div class="filter-sort__row-img image"></div> -->
 						</div>
 
-						<div class="filter-sort__row filter-sort__row_double"  >
-						<!-- <div class="filter-sort__row filter-sort__row_double"  [matBadge]="CityCheckedArray.length || null" matBadgePosition="before" matBadgeSize="small" matBadgeColor="primary" > -->
-							<div class="filter-sort__row-block"(click)="Sanen()">
+						<div class="filter-sort__row filter-sort__row_double">
+							<!-- <div class="filter-sort__row filter-sort__row_double"  [matBadge]="CityCheckedArray.length || null" matBadgePosition="before" matBadgeSize="small" matBadgeColor="primary" > -->
+							<div class="filter-sort__row-block" (click)="Sanen()">
 								<span class="filter-sort__row-name">סנן</span>
-								<div class="filter-sort__row-img image" >
+								<div class="filter-sort__row-img image">
 									<img src="/assets/images/filters/filter.svg" alt="photo" />
 								</div>
 							</div>
@@ -629,6 +629,21 @@
 
 				<div class="product-detail-add__popup-row">
 					<button class="product-detail-add__popup-button" (click)="CloseTeudaType()">חזור</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<div class="popup" *ngIf="isDuplicateOrderPopupShowing" style="z-index: 1999">
+	<div class="overlay"></div>
+	<div class="product-detail-add__popup popup__content">
+		<div class="product-detail__wrapper">
+			<div class="product-detail__item">
+				<div class="popup__close" style="position: absolute; top: 0px; background-color: black" (click)="CancelSendOpenTeudotOne()"></div>
+				<h3 style="text-align: center">הזמנה זו כבר שודרה, יש לבדוק מול המשרד</h3>
+				<div class="product-detail-add__popup-row">
+					<button class="product-detail-add__popup-button" (click)="closeDuplicateOrderPopupAndOpenDoctypeSelect()">הזמנה חדשה</button>
+					<button class="product-detail-add__popup-button" (click)="CancelSendOpenTeudotOne()">אוקי</button>
 				</div>
 			</div>
 		</div>

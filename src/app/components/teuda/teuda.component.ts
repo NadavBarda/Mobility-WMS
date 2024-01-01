@@ -2599,7 +2599,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				Expiry: { MM: expiry.month, YY: expiry.year },
 				PAN: number,
 				Payments: payments,
-				TransSum: amount,
+				TransSum: amount || +this.TotalSumOAllOrder,
 				CVV2: CVV,
 				ID: creditCardID,
 			};
@@ -2610,7 +2610,12 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 				if (response.err && shouldCountError) {
 					alert(response.msg);
-					console.error(creditBody);
+					console.error(response);
+					this.orderError = true;
+					this.OrderGood = false;
+					this.DrivingTruckPop = false;
+					this.BackArrowPop = true;
+					this._ss.OrderInProcess = false;
 
 					return;
 				}
@@ -2698,6 +2703,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				this.DrivingTruckPop = false;
 				this.BackArrowPop = true;
 				this._ss.OrderInProcess = false;
+
 				console.error(error);
 			}
 			return;

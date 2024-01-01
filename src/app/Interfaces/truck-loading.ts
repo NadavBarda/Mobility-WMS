@@ -31,6 +31,7 @@ export interface TruckLoadingMainSQL {
 	ImageName4: string | null;
 	TeudaType: number | null;
 	LineNum: number;
+	Company?: number;
 }
 
 export interface TruckLoadingSubSQL {

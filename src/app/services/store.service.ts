@@ -1629,6 +1629,13 @@ export class StoreService {
 		this.HearaNewOrder1 = this.HearaNewOrder2 = this.HearaNewOrder3 = this.HearaNewOrder4 = '';
 	}
 
+	cleanupForDoctype() {
+		this.Heara1 = this.Heara2 = this.Heara3 = this.Heara4 = 0;
+		this.NoObligoCheck = this.CheckMinPrice = 0;
+		this.DocType = this.DocTypeName = this.DocTypeShrion = null;
+		this.AllClientsHold = null;
+	}
+
 	cleanupReports() {
 		this.SaveTeudotDohot = null;
 	}

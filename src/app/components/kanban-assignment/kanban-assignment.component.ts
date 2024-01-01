@@ -629,7 +629,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 							this.buildClientNameAndID(c);
 						}
 
-						const identifier = getTaskIdentifier({ mode: 'truck-distribution', task: c, onlyDocnum: onlyDocnumTruckDistribution  });
+						const identifier = getTaskIdentifier({ mode: 'truck-distribution', task: c, onlyDocnum: onlyDocnumTruckDistribution });
 
 						p[identifier] ||= {};
 						p[identifier][c.DocNum] = c;

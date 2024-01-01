@@ -27,7 +27,7 @@ import {
 	StoredDistributionTaskIDB,
 } from 'src/app/Interfaces/truck-distribution';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { COLOR_FOR_GROUP_B, getTaskIdentifier, TEUDA_GROUP_B } from './methods';
+import { COLOR_FOR_COMPANY_2, COLOR_FOR_GROUP_B, getTaskColor, getTaskIdentifier, TEUDA_GROUP_B } from './methods';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
@@ -1275,7 +1275,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				address = (innerValues[0].Address && innerValues[0].Address && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '',
 				extra5Array: TruckDistributionExtra5Array[] = innerValues.filter(line => line.Extra5).map(line => ({ DocNum: line.DocNum, Extra5: line.Extra5 })),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
-				colorForBackground = groupB ? COLOR_FOR_GROUP_B : null,
+				colorForBackground = getTaskColor({ mode: 'truck-distribution', task: innerValues[0] }),
 				storageKey = `Task-${clientid},${status},${address}${groupB || ''}`;
 
 			if (!this._truckDistribution.parametersRecord.considerExtra5) {
@@ -1364,7 +1364,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				status = innerValues[0].LoadingStatus,
 				totalRow = innerValues.reduce((p, c) => p + +c.RowsNum, 0),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
-				colorForBackground = groupB ? COLOR_FOR_GROUP_B : null,
+				colorForBackground = getTaskColor({ mode: 'truck-loading', task: innerValues[0] }),
 				address = (innerValues[0].Address && innerValues[0].Address && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '';
 
 			const finalValues = { clientid, totalTeudot, teudot: teudotObject, totalRow, clientName, status, address, groupB, colorForBackground };

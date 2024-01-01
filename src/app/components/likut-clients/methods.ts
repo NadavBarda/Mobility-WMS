@@ -6,6 +6,9 @@ import { translateDateForWebISO } from 'src/app/Utility/functions';
 export const TEUDA_GROUP_A = [1, 4];
 export const TEUDA_GROUP_B = [3, 5];
 export const COLOR_FOR_GROUP_B = `#fbffb1`;
+export const COLOR_FOR_COMPANY_2 = `#b0dbff`;
+export const COLOR_FOR_COMPANY_3 = `#ffdaad`;
+
 
 type TruckDistributionInput = (
 	| { mode: TruckDistributionPath; task: TruckDistributionMainSQL }
@@ -64,4 +67,17 @@ export function getTaskIdentifier(options: TruckDistributionInput): string {
 	}
 
 	return identifier;
+}
+
+export function getTaskColor(options: TruckDistributionInput): string | null {
+	const { mode, task } = options;
+	if (mode === 'truck-distribution' || mode === 'truck-loading') {
+		if (task.TeudaType && TEUDA_GROUP_B.includes(task.TeudaType)) {
+			return COLOR_FOR_GROUP_B;
+		}
+		if (task.Company === 2) {
+			return COLOR_FOR_COMPANY_2;
+		}
+	}
+	return null;
 }
