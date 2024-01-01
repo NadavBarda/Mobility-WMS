@@ -5715,13 +5715,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (sectionSearchValue.length <= 2) {
 			this.Groups = this.GroupsSearch.filter(
 				grp =>
-					grp.GroupName.slice(0, sectionSearchValue.length) === sectionSearchValue.slice(0, sectionSearchValue.length) ||
-					grp.GroupId.slice(0, sectionSearchValue.length) === sectionSearchValue.slice(0, sectionSearchValue.length),
+					(grp.GroupName || '').toLowerCase().slice(0, sectionSearchValue.length) === sectionSearchValue.slice(0, sectionSearchValue.length) ||
+					(grp.GroupId || '').toLowerCase().slice(0, sectionSearchValue.length) === sectionSearchValue.slice(0, sectionSearchValue.length),
 			);
 			return;
 		}
 
-		this.Groups = this.GroupsSearch.filter(grp => grp.GroupName.indexOf(sectionSearchValue) > -1 || grp.GroupId.indexOf(sectionSearchValue) > -1);
+		this.Groups = this.GroupsSearch.filter(grp => (grp.GroupName || '').toLowerCase().indexOf(sectionSearchValue) > -1 || (grp.GroupId || '').toLowerCase().indexOf(sectionSearchValue) > -1);
 	}
 
 	handleGroupDiscountsClientAndCompanyFilter() {

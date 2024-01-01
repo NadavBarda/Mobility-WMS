@@ -134,7 +134,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V647.1';
+	VersionNumber = 'V647.2';
 
 	SaveTeudotDohot = null;
 
@@ -1627,6 +1627,13 @@ export class StoreService {
 		this.AutoMoveHovot = this.NoObligoCheck = this.CheckMinPrice = this.AutoMoveAgentOrders = 0;
 
 		this.HearaNewOrder1 = this.HearaNewOrder2 = this.HearaNewOrder3 = this.HearaNewOrder4 = '';
+	}
+
+	cleanupForDoctype() {
+		this.Heara1 = this.Heara2 = this.Heara3 = this.Heara4 = 0;
+		this.NoObligoCheck = this.CheckMinPrice = 0;
+		this.DocType = this.DocTypeName = this.DocTypeShrion = null;
+		this.AllClientsHold = null;
 	}
 
 	cleanupReports() {

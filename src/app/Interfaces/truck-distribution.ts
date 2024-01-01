@@ -35,6 +35,7 @@ export type TruckDistributionMainSQL = {
 	TeudaType: number | null;
 	LineNum: number | null;
 	DocType?: string;
+	Company?: number;
 };
 
 export type TruckDistributionNotFulfilled = {

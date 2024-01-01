@@ -1060,7 +1060,7 @@
 	<div class="overlay"></div>
 	<div class="product-detail-popup popup__content fixed wrapper">
 		<div class="product-detail__item">
-			<div class="popup__close" (click)="isCreditCardPopupOpen = false" style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
+			<div class="popup__close" (click)="toggleCreditCardPopup('close')" style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
 
 			<div>
 				<app-credit-card-payment (submitted)="handleCreditCardSubmit($event)" (resetted)="handleCreditCardFormReset()" [customText]="'אשר ושלח'"></app-credit-card-payment>

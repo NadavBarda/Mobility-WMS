@@ -25,6 +25,7 @@ import { Special, SpecialInCartObj } from 'src/app/Interfaces/special';
 import { OrderState, Product } from 'src/app/Interfaces/all-products';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { CreditOrderDoctypes } from 'src/app/Interfaces/credit-payment';
+import { CreditCardService } from 'src/app/services/credit-card.service';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -72,6 +73,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		private _user: UserService,
 		private _storage: StorageService,
 		private _style: AppStyleService,
+		private _cc: CreditCardService,
 	) {}
 
 	readonly form = this._fb.group({
@@ -172,6 +174,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	bizoimOfMonth = '';
 	bizoimReflect = '';
+
+	isDuplicateOrderPopupShowing = false;
 
 	readonly destroy$ = new Subject<void>();
 
@@ -610,6 +614,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					if (doc === '88') {
 						Type = 'הזמנה משריון';
 					}
+
+					if (this._cc.isDoctypeOfCreditTypeOrder(+doc)) return;
 					this.AllOpenTeudaArray.push({
 						Client_Name,
 						Type,
@@ -761,9 +767,56 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.router.navigate(['home']);
 	}
 
-	handleNavigateToProductsPage() {
+	async handleCheckForDuplicateCreditOrder(): Promise<'none' | 'exists' | 'error'> {
+		if (!this._cc.isDoctypeOfCreditTypeOrder(+this._ss.DocType)) return 'none';
+
+		const isOpenOrder = localStorage.getItem('AllOrder' + this._ss.ClientForRETURN + this._ss.DocType + this._ss.CompanyNum);
+
+		if (!isOpenOrder) return 'none';
+
+		const parsedOrder = JSON.parse(isOpenOrder)[0];
+
+		const doesExistAlready = await new Promise<'none' | 'exists' | 'error'>(resolve => {
+			this._ss.CheckConfirmedOrder(parsedOrder.TeudaNum).subscribe({
+				next: res => {
+					return resolve(typeof res === 'string' || res.recordset.length > 0 ? 'exists' : 'none');
+				},
+				error: err => {
+					resolve('error');
+				},
+			});
+		});
+
+		return doesExistAlready;
+	}
+
+	async handleNavigateToProductsPage() {
+		const result = await this.handleCheckForDuplicateCreditOrder();
+
+		switch (result) {
+			case 'exists':
+				localStorage.removeItem('AllOrder' + this._ss.ClientForRETURN + this._ss.DocType + this._ss.CompanyNum);
+				const clientID = this._ss.ClientForRETURN;
+				this._ss.cleanupForDoctype();
+				this._ss.ClientForRETURN = clientID;
+				this.LoadingClient = false;
+				this.isDuplicateOrderPopupShowing = true;
+				break;
+
+			case 'error':
+				alert('ישנה תקלת תקשורת, אנא נסה שנית');
+				return;
+			default:
+				break;
+		}
+
 		this._alert.handleAlertLogic(MsgType.enterProductsFromHour.msgType);
 		this.router.navigate(['products']);
+	}
+
+	closeDuplicateOrderPopupAndOpenDoctypeSelect() {
+		this.isDuplicateOrderPopupShowing = false;
+		this.MoveToProductsAzmana(this._ss.ClientForRETURN, this._ss.CompanyNum, 0, '');
 	}
 
 	OpenOrder;

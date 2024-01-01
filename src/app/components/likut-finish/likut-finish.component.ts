@@ -768,6 +768,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				address = '',
 				status = '';
 			if (this._truckDistribution.truckDistributionOpened.task) {
+				// clientid is docnum if LoadingAndDistribution_GroupByDocNum
 				({ clientid, address, status } = this._truckDistribution.truckDistributionOpened.task);
 				key = `Task-${clientid},${status},${address}`;
 			}
