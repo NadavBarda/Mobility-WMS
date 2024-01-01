@@ -34,7 +34,7 @@ import { TruckDistributionService } from 'src/app/services/truck-distribution.se
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';
-import { COLOR_FOR_GROUP_B, getTaskIdentifier, TEUDA_GROUP_B } from '../likut-clients/methods';
+import { COLOR_FOR_GROUP_B, getTaskColor, getTaskIdentifier, TEUDA_GROUP_B } from '../likut-clients/methods';
 import { KanbanAssignmentPopupComponent } from './kanban-assignment-popup/kanban-assignment-popup.component';
 import ScrollBooster from './scrollbooster';
 import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/functions';
@@ -676,7 +676,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				taskID = getTaskIdentifier({ mode: 'truck-distribution', task: innerValues[0] }),
 				PODDate = translateDateForWebISO(innerValues[0].PODDate).toISOString(),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
-				colorForBackground = groupB ? COLOR_FOR_GROUP_B : null;
+				colorForBackground = getTaskColor({ mode: 'truck-distribution', task: innerValues[0] });
 
 			const { LineNum, OpenedBy, AssignTo, Extra5 } = innerValues[0];
 
@@ -717,7 +717,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				totalRow = innerValues.reduce((p, c) => p + +c.RowsNum, 0),
 				LoadDate = translateDateForWebISO(innerValues[0].LoadDate).toISOString(),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
-				colorForBackground = groupB ? COLOR_FOR_GROUP_B : null;
+				colorForBackground = getTaskColor({ mode: 'truck-loading', task: innerValues[0] });
 
 			const { LineNum, OpenedBy, AssignTo } = innerValues[0];
 
