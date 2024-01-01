@@ -619,6 +619,8 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	}
 
 	buildAllTruckTeudotObject(buildAllClients = false) {
+		const onlyDocnumTruckDistribution = this._truckDistribution.parametersRecord.groupOnlyByDocNum;
+		const onlyDocnumTruckLoading = this._truckLoading.parametersRecord.groupOnlyByDocNum;
 		switch (this.pageMode$.value) {
 			case 'truck-distribution':
 				this.allTruckDistributionTeudotObject$.next(
@@ -627,7 +629,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 							this.buildClientNameAndID(c);
 						}
 
-						const identifier = getTaskIdentifier({ mode: 'truck-distribution', task: c });
+						const identifier = getTaskIdentifier({ mode: 'truck-distribution', task: c, onlyDocnum: onlyDocnumTruckDistribution  });
 
 						p[identifier] ||= {};
 						p[identifier][c.DocNum] = c;
@@ -643,7 +645,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 							this.buildClientNameAndID(c);
 						}
 
-						const identifier = getTaskIdentifier({ mode: 'truck-loading', task: c });
+						const identifier = getTaskIdentifier({ mode: 'truck-loading', task: c, onlyDocnum: onlyDocnumTruckLoading });
 
 						p[identifier] ||= {};
 						p[identifier][c.DocNum] = c;

@@ -1264,6 +1264,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	handleRefreshTruckDistributionSubjects(type: 'truckDistributionDisplay' | 'truckDistributionTotals') {
 		const values = Object.entries(this.allTruckDistributionTeudotObject$.value).map(([clientidWithComma, teudotObject]) => {
+			// clientid is docnum if LoadingAndDistribution_GroupByDocNum === '1'
 			const innerValues = Object.values(teudotObject),
 				clientid = clientidWithComma.split(',')[0],
 				totalTeudot = innerValues.length,
@@ -1355,6 +1356,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 	handleRefreshTruckLoadingSubjects(type: 'truckLoadingDisplay' | 'truckLoadingTotals') {
 		const values = Object.entries(this.allTruckLoadingTeudotObject$.value).map(([clientidWithComma, teudotObject]) => {
+			// clientid is docnum if LoadingAndDistribution_GroupByDocNum === '1'
 			const innerValues = Object.values(teudotObject),
 				clientid = clientidWithComma.split(',')[0],
 				totalTeudot = innerValues.length,

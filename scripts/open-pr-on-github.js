@@ -51,7 +51,6 @@ async function openPullRequest(options) {
 			if (!res.statusCode || res.statusCode < 199 || res.statusCode > 399) {
 				console.log('fetch failed');
 				console.log(prData);
-				console.log(res);
 				process.exit(1);
 			}
 

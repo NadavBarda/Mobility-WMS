@@ -19,6 +19,7 @@ import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { ItemPacks } from 'src/app/Interfaces/SQL-morning-responses';
 import { CreditCardService } from 'src/app/services/credit-card.service';
+import { BackendCreditTerms } from 'src/app/Interfaces/credit-payment';
 // import { SpecialInfoDialog } from '../products/products.component';
 
 type Heara = { text: string; id: number };
@@ -272,6 +273,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	// StoreService Locals
 	TotalOrderOverride: string = this._ss.CustomerInformation.TotalOrderOverride;
+
+	orderBodyForCreditCard: any = {};
 
 	async ngOnInit() {
 		//  if (navigator.geolocation) {
@@ -877,7 +880,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	SendTeudaFunction() {
 		if (this.isCreditCardOrder) {
-			this.isCreditCardPopupOpen = true;
+			this.toggleCreditCardPopup('open');
 			return;
 		}
 		if (this.isReclamationOrder) {
@@ -1560,6 +1563,30 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 					this.teudanumToDisplay = this.NewCart;
 
+					if (this.isCreditCardOrder) {
+						this.orderBodyForCreditCard = {
+							DATAString: JSON.stringify(this.AllOrder),
+							TeudaType: this._ss.DocType,
+							TeudaNum: this.NewCart,
+							AgentID: this._ss.AgentIdConnected,
+							Client_Name: this._ss.OneClientInfo.Client_Name,
+							TeudaTotalSum: this.CustDiscountShow,
+							TotalLines: this.AllOrder.length,
+							TeudaRemark: this._util.removeProblematicCharacters(this.HearaNewOrder || ''),
+							Company: this._ss.OneClientInfo.company,
+							Status: this.OrderStatusNumberSend,
+						};
+
+						if (this._ss.CustomerInformation.CustChange2 === '1') {
+							this.orderBodyForCreditCard.TeudaDeliveryCity = this._ss.OneClientInfo.CustCity;
+							this.orderBodyForCreditCard.TeudaSupplyDate = this.SupplyDateTeuda;
+							this.orderBodyForCreditCard.ClientId = this._ss.OneClientInfo.ClientId;
+						}
+
+						this.handleCreditCardSendOrder();
+						return;
+					}
+
 					if (this._ss.CustomerInformation.CustChange2 === '1') {
 						this._ss
 							.AllOrderStringExpended({
@@ -1743,18 +1770,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 										}
 
 										this.clearLocalStorageOfOrder();
-
-										// if (this.form.controls['Email'].value.length > 5) {
-										// 	this._ss
-										// 		.Email({
-										// 			Email: this.form.controls['Email'].value,
-										// 			TeudaNum: this.NewCart,
-										// 			Total: this.TotalSumOAllOrder,
-										// 			Teuda: JSON.stringify(this.AllOrder),
-										// 			CompanyName: this._ss.CustomerInformation.CustName,
-										// 		})
-										// 		.subscribe(res => {});
-										// }
 
 										this.BackArrowPop = true;
 										this.OrderGood = true;
@@ -2552,18 +2567,140 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	handleCreditCardFormReset() {
 		this._cc.resetFormValues();
-		// this.renewTotals();
 	}
 
-	handleCreditCardSubmit(payload: { status: 'cancel' } | { status: 'ok'; value: any }) {
-		this.isCreditCardPopupOpen = false;
+	toggleCreditCardPopup(mode: 'open' | 'close') {
+		this.isCreditCardPopupOpen = mode === 'open';
+	}
+
+	async handleCreditCardSubmit(payload: { status: 'cancel' } | { status: 'ok'; value: any }) {
 		if (payload.status === 'cancel') {
+			this.toggleCreditCardPopup('close');
 			return;
 		}
 
 		if (payload.status === 'ok') {
 			console.log(payload.value);
 			this._cc.creditCardFormValues$.next(payload.value);
+
+			this.toggleCreditCardPopup('close');
+			this.SendTeuda();
+		}
+	}
+
+	async handleCreditCardSendOrder() {
+		const body = this.orderBodyForCreditCard;
+
+		if (this._cc.hasAnyFormValues()) {
+			const { CVV, amount, creditCardID, expiry, number, payType, payments } = this._cc.creditCardFormValues$.value;
+			const creditBody = {
+				...body,
+				CreditTerms: BackendCreditTerms[payType.toUpperCase()],
+				Expiry: { MM: expiry.month, YY: expiry.year },
+				PAN: number,
+				Payments: payments,
+				TransSum: amount,
+				CVV2: CVV,
+				ID: creditCardID,
+			};
+			try {
+				const response = await this._cc.handlePostNewOrderWithCredit(creditBody);
+
+				const shouldCountError = response.msg !== 'Receipt already exists' && response.msg !== 'Receipt already paid with different amount';
+
+				if (response.err && shouldCountError) {
+					alert(response.msg);
+					console.error(creditBody);
+
+					return;
+				}
+
+				localStorage.setItem('res', JSON.stringify(response));
+
+				if (response === 'RequestError' || response === 'ConnectionError') {
+					throw response;
+				}
+
+				if (localStorage.getItem('DailyOrder') !== null) {
+					this.DailyOrderAllorder = localStorage.getItem('DailyOrder');
+					this.DailyOrderAllorder = JSON.parse(this.DailyOrderAllorder);
+					this.DailyOrder = this.DailyOrderAllorder;
+					this.AAABBB = [];
+					for (let x = 0; x < this.AllOrder.length; x++) {
+						this.AAABBB.push({
+							Product_Name: this.AllOrder[x].Product_Name,
+							TeudaQuantity: this.AllOrder[x].TeudaQuantity,
+							TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
+							Price: this.AllOrder[x].Price,
+							TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
+							TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
+							TeudaNum: this.AllOrder[x].TeudaNum,
+							Client_Name: this.AllOrder[x].Client_Name,
+							TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
+						});
+					}
+
+					this.DailyOrder.push({ Order: this.AAABBB });
+					localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+				} else {
+					this.AAABBB = [];
+					for (let x = 0; x < this.AllOrder.length; x++) {
+						this.AAABBB.push({
+							Product_Name: this.AllOrder[x].Product_Name,
+							TeudaQuantity: this.AllOrder[x].TeudaQuantity,
+							TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
+							Price: this.AllOrder[x].Price,
+							TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
+							TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
+							TeudaNum: this.AllOrder[x].TeudaNum,
+							Client_Name: this.AllOrder[x].Client_Name,
+							TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
+						});
+					}
+					this.DailyOrder.push({ Order: this.AAABBB });
+					localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+				}
+
+				this.clearLocalStorageOfOrder();
+
+				// if (this.form.controls['Email'].value.length > 5) {
+				// 	this._ss
+				// 		.Email({
+				// 			Email: this.form.controls['Email'].value,
+				// 			TeudaNum: this.NewCart,
+				// 			Total: this.TotalSumOAllOrder,
+				// 			Teuda: JSON.stringify(this.AllOrder),
+				// 			CompanyName: this._ss.CustomerInformation.CustName,
+				// 		})
+				// 		.subscribe(res => {});
+				// }
+
+				this.BackArrowPop = true;
+				this.OrderGood = true;
+				this._ss.OrderInProcess = false;
+				this.Vorder = true;
+				this._ss.TeudotDetails = null;
+				this._ss.Teudot = null;
+				this._ss.TeudotAll = null;
+				this.AllOrder = [];
+				this.TotalSumOAllOrder = 0;
+
+				for (let x = 0; x < this.AllClients.length; x++) {
+					if (this._ss.OneClientInfo.ClientId === this.AllClients[x].ClientId) {
+						this._ss.OneClientInfo.CustDiscount = this.AllClients[x].CustDiscount;
+					}
+				}
+			} catch (error) {
+				localStorage.setItem('err', JSON.stringify(error));
+
+				this.orderError = true;
+				this.OrderGood = false;
+				this.DrivingTruckPop = false;
+				this.BackArrowPop = true;
+				this._ss.OrderInProcess = false;
+				console.error(error);
+			}
+			return;
 		}
 	}
 }
