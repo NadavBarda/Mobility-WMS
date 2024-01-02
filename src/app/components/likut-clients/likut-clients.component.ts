@@ -1275,7 +1275,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				address = (innerValues[0].Address && innerValues[0].Address && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '',
 				extra5Array: TruckDistributionExtra5Array[] = innerValues.filter(line => line.Extra5).map(line => ({ DocNum: line.DocNum, Extra5: line.Extra5 })),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
-				colorForBackground = getTaskColor({ mode: 'truck-distribution', task: innerValues[0] }),
+				colorForBackground = innerValues[0].Color,
 				storageKey = `Task-${clientid},${status},${address}${groupB || ''}`;
 
 			if (!this._truckDistribution.parametersRecord.considerExtra5) {
@@ -1364,7 +1364,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				status = innerValues[0].LoadingStatus,
 				totalRow = innerValues.reduce((p, c) => p + +c.RowsNum, 0),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
-				colorForBackground = getTaskColor({ mode: 'truck-loading', task: innerValues[0] }),
+				colorForBackground = innerValues[0].Color,
 				address = (innerValues[0].Address && innerValues[0].Address && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '';
 
 			const finalValues = { clientid, totalTeudot, teudot: teudotObject, totalRow, clientName, status, address, groupB, colorForBackground };

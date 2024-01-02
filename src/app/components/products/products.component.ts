@@ -29,6 +29,7 @@ import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { arithmeticWithFloatingNumber, normalizeNumber } from 'src/app/Utility/functions';
 import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { StorageService } from 'src/app/services/storage.service';
+import { B2bService } from 'src/app/services/b2b.service';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -60,6 +61,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		public _text: TextService,
 		private _cookies: CookieService,
 		private _storage: StorageService,
+		public _b2b: B2bService,
 	) {}
 
 	form = this._fb.group({
@@ -124,6 +126,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	isCatalogAgent = false;
 	isB2BLeasing = false;
 	isB2BAgentNoPricesAndNoParameters = false;
+	isB2BAgentAndNoDiscountsAndDates = false;
 	ShowProfit;
 	AddProductTrueOrFalse;
 	SeeImages = 0;
@@ -221,6 +224,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	windowWidth = innerWidth;
 
 	canSeePrices = true;
+	canSeeDates = !this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
+	showItemExtra4InsteadOfBarcode = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 
 	allProductsMap: CustomMap<string, AllProducts> = new CustomMap();
 
@@ -296,12 +301,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	maxProductNameMobile = +this.maxProductName - 21;
 	showConcentratedStock = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('1');
 	showConcentratedPrice = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('2');
-	dontShowCalculatedDiscount = this._ss.CustomerInformation.CalculatedDiscount === '1';
+	dontShowCalculatedDiscount = this._ss.CustomerInformation.CalculatedDiscount === '1' || this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	hasWeightTypeUnitsBehaviors = this._ss.CustomerInformation.ProductWeightType === '1';
 	viewtypeBigItemSize = 400;
 	ignoreBelowMin = false;
 	showLastDatePriceAndQuantityInsteadOfBarcodes = this._ss.CustomerInformation.SeeBarcode === '8';
 	dontLimitBarcodeTo5DigitsInPopup = ['3', '4', '8'].includes(this._ss.CustomerInformation.SeeBarcode);
+	calculatePackagesTotalQuantity = this._ss.CustomerInformation.ShowTranslatedQuantity === '1';
 
 	isProduction = environment.production;
 	isTestEnvForPictureSnapScroll = location.href.includes('test.mobilityltd') || !this.isProduction;
@@ -316,6 +322,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	ProductName_AddItemExtra: string = this._ss.CustomerInformation.ProductName_AddItemExtra;
 	TotalOrderOverride: string = this._ss.CustomerInformation.TotalOrderOverride;
 	NoMinimum: boolean = this._ss.OneClientInfo && !!this._ss.OneClientInfo.NoMinimum;
+	ItemExtraTitle: string = this._ss.CustomerInformation.ItemExtraTitle;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
@@ -2351,7 +2358,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		// TODO shouldnt be manipulated directly, needs to be separated into display array and logic array
 		// kept together, ex: [string, string, {object:string}, {object,string}]
-		// refactor
+		// refactor to a Set<string>
 
 		let data = this.ItemRxtraSanenArray.find(ob => ob.ItemExtra1 === ItemExtra1);
 

@@ -50,13 +50,17 @@
 							"budgets": [
 								{
 									"type": "initial",
-									"maximumWarning": "500kb",
-									"maximumError": "20mb"
+									"maximumWarning": "500kb"
 								},
 								{
 									"type": "anyComponentStyle",
-									"maximumWarning": "2kb",
+									"maximumWarning": "10kb",
 									"maximumError": "1mb"
+								},
+								{
+									"type": "allScript",
+									"maximumError": "20mb",
+									"maximumWarning": "7mb"
 								}
 							],
 							"fileReplacements": [

@@ -9,6 +9,7 @@ import bb, { Chart, pie } from 'billboard.js';
 import { catchError, from, mergeMap, of, Subject, takeUntil } from 'rxjs';
 import { Users } from 'src/app/Interfaces/users';
 import { UtilService } from 'src/app/services/util.service';
+import { B2bService } from 'src/app/services/b2b.service';
 
 @Component({
 	selector: 'app-barcode-reader',
@@ -87,7 +88,7 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 
 	timeoutID;
 
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _zone: NgZone, private _acr: ActivatedRoute, private _util: UtilService) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _zone: NgZone, private _acr: ActivatedRoute, private _util: UtilService, public _b2b: B2bService) {}
 
 	ngOnInit(): void {
 		if (this._ss.CustomerInformation === null) {
@@ -206,7 +207,7 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 				.subscribe({
 					next: res => {
 						if (typeof res === 'object' && res.recordset) {
-							return resolve(res.recordset.filter(user => !['b2b', 'b2bL', 'b2bLM'].includes(user.Admin)));
+							return resolve(res.recordset.filter(user => !this._b2b.checkIfUserIsB2B(user.Admin)));
 						}
 
 						rej();

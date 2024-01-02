@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, map, Observable, shareReplay, Subscription } from 'rxjs';
+import { BehaviorSubject, map } from 'rxjs';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
+
+export const B2B_USERS = ['b2b', 'b2bp', 'b2bl', 'b2blm', 'b2bei'];
 
 @Injectable({
 	providedIn: 'root',
@@ -20,6 +22,7 @@ export class B2bService {
 	 * if user is b2bp or b2bm
 	 */
 	isB2BAgentNoPricesAndNoParameters$ = new BehaviorSubject(false);
+	isB2BAgentAndNoDiscountsAndDates$ = new BehaviorSubject(false);
 	canSeeDebtsAsB2B = new BehaviorSubject(false);
 
 	isAdminUser$ = new BehaviorSubject(false);
@@ -36,6 +39,7 @@ export class B2bService {
 		this.admin$.subscribe(newValue => {
 			this.isB2BAgent$.next(newValue && newValue.toLowerCase().includes('b2b'));
 			this.isB2BAgentNoPricesAndNoParameters$.next(newValue && (newValue.toLowerCase().includes('b2bp') || newValue.toLowerCase().includes('b2bm')));
+			this.isB2BAgentAndNoDiscountsAndDates$.next(newValue && newValue.toLowerCase().includes('b2bei'));
 			this.isAdminUser$.next(newValue === 'true');
 			this.shouldStopLoginIfAlreadyLoggedIn$.next(!newValue || !newValue.includes('catalog'));
 		});
@@ -45,5 +49,10 @@ export class B2bService {
 		this.admin$.next((newValue as AdminTypes) || this.Admin || (localStorage.getItem('Admin') as AdminTypes));
 		this.Admin = (newValue as AdminTypes) || this.Admin;
 		// this.canSeeDebtsAsB2B.next(this._ss.CustomerInformation)
+	}
+
+	checkIfUserIsB2B(admin: string) {
+		if (!admin) return false;
+		return B2B_USERS.includes(admin.toLowerCase());
 	}
 }

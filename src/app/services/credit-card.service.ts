@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import creditCardType, { getTypeInfo, types as CardType } from 'credit-card-type';
+// import creditCardType, { getTypeInfo, types as CardType } from 'credit-card-type';
 import { BehaviorSubject, defer, Observable } from 'rxjs';
 import { CreditFormValues } from '../components/credit-card-payment/credit-card-payment.component';
-import { AllCards, CreditOrderDoctypes, CreditParameters, PaymentLevel, ReceiptBodyWithPayment } from '../Interfaces/credit-payment';
+import { CreditOrderDoctypes, CreditParameters, ReceiptBodyWithPayment } from '../Interfaces/credit-payment';
 import { StoreService } from './store.service';
 
 @Injectable({
@@ -97,9 +97,9 @@ export class CreditCardService {
 		return data;
 	}
 
-	getCardType(cardNumber: string) {
-		return creditCardType(cardNumber);
-	}
+	// getCardType(cardNumber: string) {
+	// 	return creditCardType(cardNumber);
+	// }
 
 	hasParameters(parameters = this.parameters$.value): parameters is CreditParameters {
 		return Object.keys(parameters).length > 0;

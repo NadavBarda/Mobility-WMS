@@ -151,6 +151,7 @@ import { FitHeightToContentDirective } from './Directives/fit-height-to-content.
 import { LikutClientsWarehouseDialogComponent } from './components/likut-clients/likut-clients-warehouse-dialog.component';
 import { CreditCardPaymentComponent } from './components/credit-card-payment/credit-card-payment.component';
 import { MaskedInputComponent } from './components/masked-input/masked-input.component';
+import { DecideBarcodePipe } from './Pipes/decide-barcode.pipe';
 
 @NgModule({
 	declarations: [
@@ -285,6 +286,7 @@ import { MaskedInputComponent } from './components/masked-input/masked-input.com
 		LikutClientsWarehouseDialogComponent,
   CreditCardPaymentComponent,
   MaskedInputComponent,
+  DecideBarcodePipe,
 	],
 	imports: [
 		BrowserModule,
