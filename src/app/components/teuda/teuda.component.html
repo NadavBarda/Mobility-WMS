@@ -100,7 +100,7 @@
 							<div class="order-cart-gray__block-title">סה“כ {{ _text.packQuantityText }}</div>
 							<div class="order-cart-gray__block-number">{{ TotalArizot | number : '1.0-2' : 'en-US' }}</div>
 						</div>
-						<div class="order-cart-gray__block order-cart-gray__block_double">
+						<div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="showDates">
 							<div class="order-cart-gray__block-title">תאריך אספקה</div>
 							<form [formGroup]="form">
 								<input
@@ -122,7 +122,7 @@
 						</div>
 					</div>
 					<div class="order-cart-gray__row order-cart-gray__row_button row">
-						<button class="order-cart-gray__block-button order-cart-gray__block-button_green" (click)="SendTeudaFunction()" *ngIf="Mode && !isReclamationOrder">{{ sendOrderText }}</button>
+						<button class="order-cart-gray__block-button order-cart-gray__block-button_green" (click)="SendTeudaFunction()" *ngIf="Mode && !isReclamationOrder">{{ isCreditCardOrder ? sendOrderText : sendOrderTextGeneric }}</button>
 						<button class="order-cart-gray__block-button order-cart-gray__block-button_gray" (click)="SaveTeudaFunction()" *ngIf="!isReclamationOrder">שמור</button>
 						<div class="order-cart-gray__block-void" (click)="CancelOrderFunction()">מחק</div>
 					</div>
@@ -195,8 +195,13 @@
 										</div>
 										<div class="order-step__product-block-col order-step__product-block-col_text">
 											<div class="row">
-												<div class="order-step__product-block-text order-step__product-block-text_gray">ברקוד:</div>
-												<div class="order-step__product-block-text">{{ product.ItemBarcode }}</div>
+												<ng-container *ngIf="showItemExtra4InsteadOfBarcode; else itemExtra4InsteadOfBarcodeBlock">
+													<div class="order-step__product-block-text order-step__product-block-text_gray">ברקוד:</div>
+													<div class="order-step__product-block-text">{{ product.ItemBarcode }}</div>
+												</ng-container>
+												<ng-template #itemExtra4InsteadOfBarcodeBlock>
+													<div class="order-step__product-block-text">{{ product.ItemExtra4 || '' }}</div>
+												</ng-template>
 											</div>
 											<div class="row">
 												<div class="order-step__product-block-text order-step__product-block-text_gray">קוד פריט:</div>
@@ -492,13 +497,13 @@
 									<div class="order-step__block-row-text">{{ this.CustDiscountShowVat | number : '1.0-2' : 'en-US' }}</div>
 								</div>
 							</div>
-							<div class="order-step__block-row">
+							<div class="order-step__block-row" *ngIf="showDates">
 								<div class="order-step__block-row-double">
 									<div class="order-step__block-row-title">תאריך תשלום</div>
 									<input class="order-step__block-row-input" type="date" />
 								</div>
 							</div>
-							<div class="order-step__block-row">
+							<div class="order-step__block-row" *ngIf="showDates">
 								<div class="order-step__block-row-double">
 									<div class="order-step__block-row-title">
 										תאריך אספקה - {{ this.SupplyDateTeuda.toString().slice(8, 10) }}-{{ this.SupplyDateTeuda.toString().slice(5, 7) }}-{{ this.SupplyDateTeuda.toString().slice(0, 4) }}

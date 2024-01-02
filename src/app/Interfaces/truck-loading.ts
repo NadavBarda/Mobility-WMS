@@ -32,6 +32,7 @@ export interface TruckLoadingMainSQL {
 	TeudaType: number | null;
 	LineNum: number;
 	Company?: number;
+	Color?: string;
 }
 
 export interface TruckLoadingSubSQL {

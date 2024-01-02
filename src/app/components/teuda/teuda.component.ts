@@ -20,7 +20,7 @@ import { UserService } from 'src/app/services/user.service';
 import { ItemPacks } from 'src/app/Interfaces/SQL-morning-responses';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { BackendCreditTerms } from 'src/app/Interfaces/credit-payment';
-// import { SpecialInfoDialog } from '../products/products.component';
+import { B2bService } from 'src/app/services/b2b.service';
 
 type Heara = { text: string; id: number };
 
@@ -38,6 +38,7 @@ export type EmailRadioValues = 'none' | 'client' | 'user' | 'custom';
 })
 export class TeudaComponent implements OnInit, OnDestroy {
 	constructor(
+		public _b2b: B2bService,
 		public _cc: CreditCardService,
 		private router: Router,
 		private _fb: FormBuilder,
@@ -270,11 +271,15 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	isCreditCardPopupOpen = false;
 
 	sendOrderText = this.isCreditCardOrder ? 'מעבר לתשלום' : 'שלח ' + this._ss.DocTypeName;
+	sendOrderTextGeneric = 'שלח תעודה'
 
 	// StoreService Locals
 	TotalOrderOverride: string = this._ss.CustomerInformation.TotalOrderOverride;
 
 	orderBodyForCreditCard: any = {};
+
+	showDates = !this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
+	showItemExtra4InsteadOfBarcode = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 
 	async ngOnInit() {
 		//  if (navigator.geolocation) {

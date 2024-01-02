@@ -128,6 +128,7 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 		if (mode === 'close') {
 			if (this.signatureFinalized) {
 				this.isSignaturePopupOpen = false;
+				this.closePopup();
 				return;
 			}
 			this.isSignaturePopupOpen = this.signatureOK = false;

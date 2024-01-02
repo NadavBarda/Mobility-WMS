@@ -397,8 +397,8 @@
 										>
 											{{ ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? ap.Unit : 'באריזה ' + ap.ItemPack }}
 										</div>
-										<div class="product-detail__item-title-packaging" *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{ ap.ItemPack * ap.NetPrice | number : '1.0-2' }}</div>
-										<div class="product-detail__item-title-packaging" *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">
+										<div class="product-detail__item-title-packaging" *ngIf="ItemExtraTitle === '1'">{{ ap.ItemPack * ap.NetPrice | number : '1.0-2' }}</div>
+										<div class="product-detail__item-title-packaging" *ngIf="ItemExtraTitle === '1'">
 											{{ (100 - (ap.CPP / ap.NetPrice) * 100 | number : '1.0-2' : 'en-US') + '%' }}
 										</div>
 									</h2>
@@ -411,10 +411,10 @@
 												</div>
 												<div class="product-detail__item-info-wrapper" style="display: grid" *ngIf="SeeBarcode !== '5'">
 													<div class="product-detail__item-info-title" [style.color]="SeeBarcode === '2' ? 'blue' : 'black'">
-														{{ SeeBarcode === '2' ? ap.RE.split(':')[0] + ': ' : SeeBarcode !== '6' ? 'ברקוד:' : '' }}
+														{{ SeeBarcode === '2' ? ap.RE.split(':')[0] + ': ' : SeeBarcode !== '6' && !showItemExtra4InsteadOfBarcode ? 'ברקוד:' : '' }}
 													</div>
 													<div class="product-detail__item-info-number" [style.color]="SeeBarcode === '2' ? 'blue' : 'black'">
-														{{ SeeBarcode === '2' ? ap.RE.split(':')[1] : ap.ItemBarcode }}
+														{{ SeeBarcode === '2' ? ap.RE.split(':')[1] : showItemExtra4InsteadOfBarcode ? ap.ItemExtra4 || '' : ap.ItemBarcode }}
 													</div>
 													<!-- <div
 														class="product-detail__item-info-number"
@@ -486,7 +486,7 @@
 														*ngIf="!hasWeightTypeUnitsBehaviors || !ap.canToggleBoxesPacks; else productPopupBoxesToggleButton"
 														style="font-size: 15px; font-weight: bold"
 													>
-														{{ hasWeightTypeUnitsBehaviors ? (ap | weightTypeText : 'pack') : _text.packQuantityText }}
+														{{ hasWeightTypeUnitsBehaviors ? (ap | weightTypeText : 'pack') : _text.packQuantityText }} <span *ngIf="calculatePackagesTotalQuantity">({{ (ap.ItemPack || 1) * (ap.TeudaPackQuantity || 0) }})</span>
 													</div>
 													<ng-template #productPopupBoxesToggleButton>
 														<div
@@ -494,7 +494,8 @@
 															style="font-size: 15px; font-weight: bold; background: #e8e8e8; text-align: center; padding: 0 5px; border-radius: 5px"
 															(click)="toggleProductBetweenBoxesAndPacks(ap)"
 														>
-															{{ ap.packsWeightMode === 'boxes' ? 'קופסאות' : 'אריזות' }}
+															{{ ap.packsWeightMode === 'boxes' ? 'קופסאות' : 'אריזות'
+															}}<span *ngIf="calculatePackagesTotalQuantity">({{ (ap.ItemPack || 1) * (ap.TeudaPackQuantity || 0) }})</span>
 														</div>
 													</ng-template>
 													<div class="product-detail__item-count-text">
@@ -924,8 +925,8 @@
 										>
 											{{ ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? ap.Unit : 'באריזה ' + ap.ItemPack }}
 										</div>
-										<div class="product-detail__item-title-packaging" *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">{{ ap.ItemPack * ap.NetPrice | number : '1.0-2' }}</div>
-										<div class="product-detail__item-title-packaging" *ngIf="_ss.CustomerInformation.ItemExtraTitle === '1'">
+										<div class="product-detail__item-title-packaging" *ngIf="ItemExtraTitle === '1'">{{ ap.ItemPack * ap.NetPrice | number : '1.0-2' }}</div>
+										<div class="product-detail__item-title-packaging" *ngIf="ItemExtraTitle === '1'">
 											{{ (100 - (ap.CPP / ap.NetPrice) * 100 | number : '1.0-2' : 'en-US') + '%' }}
 										</div>
 									</h1>
@@ -938,11 +939,17 @@
 												</div>
 												<div class="product-detail__item-info-wrapper" *ngIf="SeeBarcode !== '5'">
 													<div class="product-detail__item-info-title" style="font-size: 15px; font-weight: bold" [style.color]="SeeBarcode === '2' ? 'blue' : 'black'">
-														{{ SeeBarcode === '2' ? ap.RE.split(':')[0] + ': ' : SeeBarcode !== '6' ? 'ברקוד:' : '' }}
+														{{ SeeBarcode === '2' ? ap.RE.split(':')[0] + ': ' : SeeBarcode !== '6' && !showItemExtra4InsteadOfBarcode ? 'ברקוד:' : '' }}
 													</div>
 													<div class="product-detail__item-info-number" style="font-size: 15px; font-weight: bold" [style.color]="SeeBarcode === '2' ? 'blue' : 'black'">
 														{{
-															SeeBarcode === '2' ? ap.RE.split(':')[1] : ap.ItemBarcode.length > 10 && !dontLimitBarcodeTo5DigitsInPopup ? ap.ItemBarcode.substring(5) : ap.ItemBarcode
+															SeeBarcode === '2'
+																? ap.RE.split(':')[1]
+																: showItemExtra4InsteadOfBarcode
+																? ap.ItemExtra4 || ''
+																: ap.ItemBarcode.length > 10 && !dontLimitBarcodeTo5DigitsInPopup
+																? ap.ItemBarcode.substring(5)
+																: ap.ItemBarcode
 														}}
 													</div>
 												</div>
@@ -1003,7 +1010,7 @@
 														*ngIf="!hasWeightTypeUnitsBehaviors || !ap.canToggleBoxesPacks; else productPopupBoxesToggleButton"
 														style="font-size: 15px; font-weight: bold"
 													>
-														{{ hasWeightTypeUnitsBehaviors ? (ap | weightTypeText : 'pack') : _text.packQuantityText }}
+														{{ hasWeightTypeUnitsBehaviors ? (ap | weightTypeText : 'pack') : _text.packQuantityText }} <span *ngIf="calculatePackagesTotalQuantity">({{ (ap.ItemPack || 1) * (ap.TeudaPackQuantity || 0) }})</span>
 													</div>
 													<ng-template #productPopupBoxesToggleButton>
 														<div
@@ -1011,7 +1018,8 @@
 															style="font-size: 15px; font-weight: bold; background: #e8e8e8; text-align: center; padding: 0 5px; border-radius: 5px"
 															(click)="toggleProductBetweenBoxesAndPacks(ap)"
 														>
-															{{ ap.packsWeightMode === 'boxes' ? 'קופסאות' : 'אריזות' }}
+															{{ ap.packsWeightMode === 'boxes' ? 'קופסאות' : 'אריזות'
+															}} <span *ngIf="calculatePackagesTotalQuantity">({{ (ap.ItemPack || 1) * (ap.TeudaPackQuantity || 0) }})</span>
 														</div>
 													</ng-template>
 													<div class="product-detail__item-count-text">
@@ -1782,10 +1790,17 @@
 										*ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing"
 									>
 										<ng-container *ngIf="SeeBarcode !== '7'">
-											<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes">ברקוד:</div>
+											<div
+												class="order-product__item-info-title"
+												*ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
+											>
+												ברקוד:
+											</div>
 											<div class="order-product__item-info-number" [ngClass]="{ 'color-green bold': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 												{{
-													showLastDatePriceAndQuantityInsteadOfBarcodes
+													showItemExtra4InsteadOfBarcode
+														? product.ItemExtra4 || ''
+														: showLastDatePriceAndQuantityInsteadOfBarcodes
 														? product.NumOfTimes
 															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 															: ''
@@ -1815,12 +1830,13 @@
 							<div class="order-product__item-block">
 								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 									<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
-										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText
+										}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
 									</h3>
 									<ng-template #productPopupWeightToggleButton>
 										<h3 class="product-detail__item-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
 											<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-												{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}
+												{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
 											</span>
 										</h3>
 									</ng-template>
@@ -2143,10 +2159,17 @@
 										*ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing"
 									>
 										<ng-container *ngIf="SeeBarcode !== '7'">
-											<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes">ברקוד:</div>
+											<div
+												class="order-product__item-info-title"
+												*ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
+											>
+												ברקוד:
+											</div>
 											<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 												{{
-													showLastDatePriceAndQuantityInsteadOfBarcodes
+													showItemExtra4InsteadOfBarcode
+														? product.ItemExtra4 || ''
+														: showLastDatePriceAndQuantityInsteadOfBarcodes
 														? product.NumOfTimes
 															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 															: ''
@@ -2176,11 +2199,12 @@
 							<div class="order-product__item-block">
 								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 									<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
-										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText
+										}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
 									</h3>
 									<ng-template #productPopupWeightToggleButton>
 										<h3 class="product-detail__item-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
-											<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px"> {{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} </span>
+											<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px"> {{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span></span>
 										</h3>
 									</ng-template>
 									<div class="order-product__item-info-count-box">
@@ -2516,10 +2540,17 @@
 									</div>
 									<!-- TODO Might be redundant, check if needs refactor -->
 									<div class="order-product__item-count" *ngIf="product.IsMainProduct !== 1 && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && SeeBarcode !== '7'">
-										<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes">ברקוד:</div>
+										<div
+											class="order-product__item-info-title"
+											*ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
+										>
+											ברקוד:
+										</div>
 										<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 											{{
-												showLastDatePriceAndQuantityInsteadOfBarcodes
+												showItemExtra4InsteadOfBarcode
+													? product.ItemExtra4 || ''
+													: showLastDatePriceAndQuantityInsteadOfBarcodes
 													? product.NumOfTimes
 														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 														: ''
@@ -2551,10 +2582,17 @@
 											"
 										>
 											<ng-container *ngIf="SeeBarcode !== '7'">
-												<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes">ברקוד:</div>
+												<div
+													class="order-product__item-info-title"
+													*ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
+												>
+													ברקוד:
+												</div>
 												<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 													{{
-														showLastDatePriceAndQuantityInsteadOfBarcodes
+														showItemExtra4InsteadOfBarcode
+															? product.ItemExtra4 || ''
+															: showLastDatePriceAndQuantityInsteadOfBarcodes
 															? product.NumOfTimes
 																? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 																: ''
@@ -2591,10 +2629,17 @@
 											"
 										>
 											<ng-container *ngIf="product.ItemBarcode && SeeBarcode !== '7'">
-												<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes">ברקוד:</div>
+												<div
+													class="order-product__item-info-title"
+													*ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
+												>
+													ברקוד:
+												</div>
 												<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 													{{
-														showLastDatePriceAndQuantityInsteadOfBarcodes
+														showItemExtra4InsteadOfBarcode
+															? product.ItemExtra4 || ''
+															: showLastDatePriceAndQuantityInsteadOfBarcodes
 															? product.NumOfTimes
 																? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 																: ''
@@ -2632,10 +2677,17 @@
 											"
 										>
 											<ng-container *ngIf="SeeBarcode !== '7'">
-												<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes">ברקוד:</div>
+												<div
+													class="order-product__item-info-title"
+													*ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
+												>
+													ברקוד:
+												</div>
 												<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 													{{
-														showLastDatePriceAndQuantityInsteadOfBarcodes
+														showItemExtra4InsteadOfBarcode
+															? product.ItemExtra4 || ''
+															: showLastDatePriceAndQuantityInsteadOfBarcodes
 															? product.NumOfTimes
 																? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 																: ''
@@ -2667,11 +2719,13 @@
 								<div class="order-product__item-block" *ngIf="ShowProduct !== '4'">
 									<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 										<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
-											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText
+											}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
 										</h3>
 										<ng-template #productPopupWeightToggleButton>
 											<h3 class="order-product__item-info-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
-												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px"> {{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}</span>
+												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px"> {{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}</span
+												> <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
 											</h3>
 										</ng-template>
 
@@ -2978,10 +3032,17 @@
 										"
 									>
 										<ng-container *ngIf="product.ItemBarcode && SeeBarcode !== '7'">
-											<div class="order-product__item-info-title" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes">ברקוד:</div>
+											<div
+												class="order-product__item-info-title"
+												*ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
+											>
+												ברקוד:
+											</div>
 											<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 												{{
-													showLastDatePriceAndQuantityInsteadOfBarcodes
+													showItemExtra4InsteadOfBarcode
+														? product.ItemExtra4 || ''
+														: showLastDatePriceAndQuantityInsteadOfBarcodes
 														? product.NumOfTimes
 															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 															: ''
@@ -3014,12 +3075,13 @@
 											<ng-template #quantityBlock>
 												<ng-container *ngIf="!hidePacks && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 													<h3 class="order-product__item-count-text" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
-														{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+														{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText
+														}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
 													</h3>
 													<ng-template #productPopupWeightToggleButton>
 														<h3 class="order-product__item-count-text" (click)="toggleProductBetweenBoxesAndPacks(product)">
 															<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-																{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}
+																{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
 															</span>
 														</h3>
 													</ng-template>
@@ -3300,10 +3362,17 @@
 										*ngIf="_ss.CustNum !== '10259' && _ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing"
 									>
 										<ng-container *ngIf="product.ItemBarcode && SeeBarcode !== '7'">
-											<div class="order-product__item-count-text" *ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes">ברקוד:</div>
+											<div
+												class="order-product__item-count-text"
+												*ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
+											>
+												ברקוד:
+											</div>
 											<div class="order-product__item-count-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 												{{
-													showLastDatePriceAndQuantityInsteadOfBarcodes
+													showItemExtra4InsteadOfBarcode
+														? product.ItemExtra4 || ''
+														: showLastDatePriceAndQuantityInsteadOfBarcodes
 														? product.NumOfTimes
 															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 															: ''
@@ -3338,12 +3407,13 @@
 										<ng-template #quantityBlock>
 											<ng-container *ngIf="!hidePacks && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 												<h3 class="order-product__item-count-text" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
-													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText
+													}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
 												</h3>
 												<ng-template #productPopupWeightToggleButton>
 													<h3 class="order-product__item-count-text" (click)="toggleProductBetweenBoxesAndPacks(product)">
 														<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-															{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}
+															{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
 														</span>
 													</h3>
 												</ng-template>
@@ -3553,7 +3623,9 @@
 											[style.color]="SeeBarcode === '2' ? 'blue' : null"
 										>
 											{{
-												showLastDatePriceAndQuantityInsteadOfBarcodes
+												showItemExtra4InsteadOfBarcode
+													? product.ItemExtra4 || ''
+													: showLastDatePriceAndQuantityInsteadOfBarcodes
 													? product.NumOfTimes
 														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 														: ''
@@ -3563,7 +3635,15 @@
 											}}
 										</div>
 										<div class="order-product__item-count-number" [style.color]="SeeBarcode === '2' ? 'blue' : null">
-											{{ showLastDatePriceAndQuantityInsteadOfBarcodes ? '' : SeeBarcode === '2' ? product.RE.split(':')[1] : product.ItemBarcode }}
+											{{
+												showItemExtra4InsteadOfBarcode
+													? product.ItemExtra4 || ''
+													: showLastDatePriceAndQuantityInsteadOfBarcodes
+													? ''
+													: SeeBarcode === '2'
+													? product.RE.split(':')[1]
+													: product.ItemBarcode
+											}}
 										</div>
 									</div>
 									<div class="order-product__item-count" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
@@ -3772,7 +3852,9 @@
 											[style.color]="SeeBarcode === '2' ? 'blue' : null"
 										>
 											{{
-												showLastDatePriceAndQuantityInsteadOfBarcodes
+												showItemExtra4InsteadOfBarcode
+													? ''
+													: showLastDatePriceAndQuantityInsteadOfBarcodes
 													? product.NumOfTimes
 														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 														: ''
@@ -3784,7 +3866,15 @@
 											}}
 										</div>
 										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550" [style.color]="SeeBarcode === '2' ? 'blue' : null">
-											{{ showLastDatePriceAndQuantityInsteadOfBarcodes ? '' : SeeBarcode === '2' ? product.RE.split(':')[1] : product.ItemBarcode }}
+											{{
+												showItemExtra4InsteadOfBarcode
+													? product.ItemExtra4 || ''
+													: showLastDatePriceAndQuantityInsteadOfBarcodes
+													? ''
+													: SeeBarcode === '2'
+													? product.RE.split(':')[1]
+													: product.ItemBarcode
+											}}
 										</div>
 									</div>
 
@@ -3840,12 +3930,13 @@
 								<div class="order-product__item-info-count order-product__item-info-count_big">
 									<ng-container *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 										<h3 class="order-product__item-info-count-title text-center" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
-											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText
+											}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
 										</h3>
 										<ng-template #productPopupWeightToggleButton>
 											<h3 class="order-product__item-info-count-title text-center" (click)="toggleProductBetweenBoxesAndPacks(product)">
 												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-													{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}
+													{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
 												</span>
 											</h3>
 										</ng-template>
@@ -4168,7 +4259,9 @@
 											[style.color]="SeeBarcode === '2' ? 'blue' : null"
 										>
 											{{
-												showLastDatePriceAndQuantityInsteadOfBarcodes
+												showItemExtra4InsteadOfBarcode
+													? ''
+													: showLastDatePriceAndQuantityInsteadOfBarcodes
 													? product.NumOfTimes
 														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 														: ''
@@ -4180,7 +4273,15 @@
 											}}
 										</div>
 										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550" [style.color]="SeeBarcode === '2' ? 'blue' : null">
-											{{ showLastDatePriceAndQuantityInsteadOfBarcodes ? '' : SeeBarcode === '2' ? product.RE.split(':')[1] : product.ItemBarcode }}
+											{{
+												showItemExtra4InsteadOfBarcode
+													? product.ItemExtra4 || ''
+													: showLastDatePriceAndQuantityInsteadOfBarcodes
+													? ''
+													: SeeBarcode === '2'
+													? product.RE.split(':')[1]
+													: product.ItemBarcode
+											}}
 										</div>
 									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
@@ -4218,12 +4319,13 @@
 								<div class="order-product__item-info-count order-product__item-info-count_big">
 									<ng-container *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 										<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton">
-											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText
+											}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
 										</h3>
 										<ng-template #productPopupWeightToggleButton>
 											<h3 class="order-product__item-info-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
 												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-													{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}
+													{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
 												</span>
 											</h3>
 										</ng-template>
@@ -4527,10 +4629,10 @@
 										*ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing && SeeBarcode !== '7' && !showLastDatePriceAndQuantityInsteadOfBarcodes"
 									>
 										<div class="order-product__item-info-title" style="font-size: 18px; font-weight: 550; white-space: nowrap" [style.color]="SeeBarcode === '2' ? 'blue' : null">
-											{{ SeeBarcode === '2' ? product.RE.split(':')[0] + ': ' : SeeBarcode !== '6' ? 'ברקוד:' : '' }}
+											{{ SeeBarcode === '2' ? product.RE.split(':')[0] + ': ' : SeeBarcode !== '6' && !showItemExtra4InsteadOfBarcode ? 'ברקוד:' : '' }}
 										</div>
 										<div class="order-product__item-info-number" style="font-size: 18px; font-weight: 550" [style.color]="SeeBarcode === '2' ? 'blue' : null">
-											{{ SeeBarcode === '2' ? product.RE.split(':')[1] : product.ItemBarcode }}
+											{{ showItemExtra4InsteadOfBarcode ? product.ItemExtra4 || '' : SeeBarcode === '2' ? product.RE.split(':')[1] : product.ItemBarcode }}
 										</div>
 									</div>
 									<div
@@ -4632,12 +4734,13 @@
 										style="font-size: 16px; font-weight: 550"
 										*ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton"
 									>
-										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText
+										}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
 									</h3>
 									<ng-template #productPopupWeightToggleButton>
 										<h3 class="order-product__item-info-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
 											<span style="font-size: 16px; font-weight: 550; background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-												{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}
+												{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
 											</span>
 										</h3>
 									</ng-template>
@@ -5233,7 +5336,7 @@
 					<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
 				</div>
 			</div>
-			<div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
+			<div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')" *ngIf="canSeeDates">
 				<div class="order-popup__row-first" (click)="Shchichim(1)">
 					<div class="order-popup__content-image image">
 						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />

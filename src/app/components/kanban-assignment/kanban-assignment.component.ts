@@ -676,7 +676,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				taskID = getTaskIdentifier({ mode: 'truck-distribution', task: innerValues[0] }),
 				PODDate = translateDateForWebISO(innerValues[0].PODDate).toISOString(),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
-				colorForBackground = getTaskColor({ mode: 'truck-distribution', task: innerValues[0] });
+				colorForBackground = innerValues[0].Color;
 
 			const { LineNum, OpenedBy, AssignTo, Extra5 } = innerValues[0];
 
@@ -717,7 +717,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				totalRow = innerValues.reduce((p, c) => p + +c.RowsNum, 0),
 				LoadDate = translateDateForWebISO(innerValues[0].LoadDate).toISOString(),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
-				colorForBackground = getTaskColor({ mode: 'truck-loading', task: innerValues[0] });
+				colorForBackground = innerValues[0].Color;
 
 			const { LineNum, OpenedBy, AssignTo } = innerValues[0];
 

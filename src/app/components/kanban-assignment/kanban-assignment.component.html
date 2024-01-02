@@ -202,7 +202,7 @@
 													</span>
 													<span data-draggable="true">{{ item.address }}</span>
 													<span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot }}</span>
-													<span class="text-over" *ngIf="item.status | taskTextVisibility : _truckLoading.Admin">{{ item.status | taskText : 'truck-distribution' }}</span>
+													<span class="text-over" *ngIf="item.status | taskTextVisibility : _truckLoading.Admin">{{ item.status | taskText : 'truck-loading' }}</span>
 												</div>
 											</div>
 										</ng-template>

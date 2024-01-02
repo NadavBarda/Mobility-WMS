@@ -36,6 +36,7 @@ export type TruckDistributionMainSQL = {
 	LineNum: number | null;
 	DocType?: string;
 	Company?: number;
+	Color?: string;
 };
 
 export type TruckDistributionNotFulfilled = {
