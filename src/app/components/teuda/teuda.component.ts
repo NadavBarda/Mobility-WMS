@@ -18,6 +18,7 @@ import { normalizeNumber } from 'src/app/Utility/functions';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { ItemPacks } from 'src/app/Interfaces/SQL-morning-responses';
+import { DocMinTeudaService, MinDocTeuda, MinDocTeudaBaseWithAction, MinDocTeudaRecord, whataction } from 'src/app/services/doc-min-teuda.service';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { BackendCreditTerms } from 'src/app/Interfaces/credit-payment';
 import { B2bService } from 'src/app/services/b2b.service';
@@ -38,6 +39,7 @@ export type EmailRadioValues = 'none' | 'client' | 'user' | 'custom';
 })
 export class TeudaComponent implements OnInit, OnDestroy {
 	constructor(
+		private _docMin: DocMinTeudaService,
 		public _b2b: B2bService,
 		public _cc: CreditCardService,
 		private router: Router,
@@ -257,6 +259,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && this._ss.DocType !== 74);
 	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1';
+	calculatePackagesTotalQuantity = this._ss.CustomerInformation.ShowTranslatedQuantity === '1';
 
 	canSeePrices = true;
 
@@ -271,7 +274,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	isCreditCardPopupOpen = false;
 
 	sendOrderText = this.isCreditCardOrder ? 'מעבר לתשלום' : 'שלח ' + this._ss.DocTypeName;
-	sendOrderTextGeneric = 'שלח תעודה'
+	sendOrderTextGeneric = 'שלח תעודה';
+
+	hasDocMinTeuda = this._docMin.hasMinDocTeuda;
+	allDocMinTeuda: MinDocTeudaBaseWithAction[] = [];
 
 	// StoreService Locals
 	TotalOrderOverride: string = this._ss.CustomerInformation.TotalOrderOverride;
@@ -429,6 +435,14 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		window.scrollTo(0, 0);
 
 		this.handleFormInteractivity();
+
+		this._docMin.refresh();
+
+		this.hasDocMinTeuda = this._docMin.hasMinDocTeuda;
+
+		if (this.hasDocMinTeuda) {
+			this.allDocMinTeuda = this._docMin.getRelevantDocMinTeuda(this._ss.OneClientInfo.company, this._ss.DocType, this._ss.OneClientInfo.ClientId);
+		}
 
 		if (this.canOpenEmailPopup) {
 			const doesClientHaveEmail = !!this._ss.OneClientInfo.CustEMail || !!this._ss.OneClientInfo.CustEmail || false;
@@ -1213,363 +1227,397 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	SendTeuda() {
 		if (this._ss.DocType === null || this._ss.DocTypeName === null || this._ss.DocType === undefined || this._ss.DocTypeName === undefined) {
 			this.router.navigate(['clients']);
+			return;
+		}
+
+		const docminHandle = this._docMin.handleDocMinTeudaActions(this.allDocMinTeuda, this.TotalSumOAllOrder);
+
+		if (!docminHandle) {
+			this.NoSendTeuda();
+			return;
+		}
+
+		if (this._ss.CustomerInformation.CustChangeCss5 === '1' && this._ss.CustomerInformation.CustNum === '20001' && this._ss.HearaNewOrder2 === '') {
+			alert('אנא בחר הערה 2');
 		} else {
-			if (this._ss.CustomerInformation.CustChangeCss5 === '1' && this._ss.CustomerInformation.CustNum === '20001' && this._ss.HearaNewOrder2 === '') {
-				alert('אנא בחר הערה 2');
+			if (this._ss.CustNum === '10159') {
+				this.HearaNewOrder += '-' + this.HearaExtra.map(heara => heara.HearaCommet).join('-');
+			}
+
+			const hasCustomRemarks = !!this._ss.HearotHeadForTeuda;
+
+			if (this._ss.Heara1 === 1 && this._ss.HearaNewOrder1 === '') {
+				alert('חייב להזין ' + (hasCustomRemarks ? 'הערה 1' : this._ss.HearotHeadForTeuda?.[0]?.NewHeadLine));
+			} else if (this._ss.Heara2 === 1 && this._ss.HearaNewOrder2 === '') {
+				alert('חייב להזין ' + (hasCustomRemarks ? 'הערה 2' : this._ss.HearotHeadForTeuda?.[1]?.NewHeadLine));
+			} else if (this._ss.Heara3 === 1 && this._ss.HearaNewOrder3 === '') {
+				alert('חייב להזין ' + (hasCustomRemarks ? 'הערה 3' : this._ss.HearotHeadForTeuda?.[2]?.NewHeadLine));
+			} else if (this._ss.Heara4 === 1 && this._ss.HearaNewOrder4 === '') {
+				alert('חייב להזין ' + hasCustomRemarks ? 'הערה 4' : this._ss.HearotHeadForTeuda?.[3]?.NewHeadLine);
 			} else {
-				if (this._ss.CustNum === '10159') {
-					this.HearaNewOrder += '-' + this.HearaExtra.map(heara => heara.HearaCommet).join('-');
+				this.showHideFourStep = false;
+				this.SendOrder = false;
+				this.orderProcess = true;
+				this.orderSuccess = true;
+
+				this._ss.OrderInProcess = true;
+
+				this.OrderInProgressLine = 'מכין נתונים';
+
+				this.interval = setInterval(() => {
+					if (this.timeLeft > 0) {
+						this.timeLeft--;
+					} else {
+						this.timeLeft = 30;
+					}
+				}, 1000);
+
+				this.BackArrowPop = false;
+				setTimeout(() => {
+					if (this.orderError === false && this.OrderGood === false) {
+						this.orderError = true;
+						this.OrderGood = false;
+						this.DrivingTruckPop = false;
+						this.BackArrowPop = true;
+						this._ss.OrderInProcess = false;
+					}
+				}, 45000);
+
+				if (Object.getOwnPropertyNames(this.specialsInCart).length) {
+					const orderWithoutSpecials = this.AllOrder.filter(ord => typeof ord.SpecialID !== 'number');
+
+					this.handlePopulateProductHash();
+
+					const specialTranslatedToProduct = Object.values(this.specialsInCart).reduce((prev, { special, quantity }) => {
+						const specialInAllOrder = this.AllOrder.filter(ord => typeof ord.SpecialID === 'number').reduce((prev, curr) => {
+							prev[curr.SpecialID] = curr;
+							return prev;
+						}, {});
+
+						for (const spc of special) {
+							const { TeudaQuantity, TeudaPackQuantity, TeudaBonusQuantity, TeudaItemNetPrice, ProductID, SpecialID } = spc;
+
+							const product = this.productsHash[ProductID];
+
+							const specialInOrder = specialInAllOrder[SpecialID] || {};
+
+							const { Product_Name, Price } = product;
+							const CPP = product.CPP || 0;
+							const ItemBarcode = product.ItemBarcode || '';
+							const ItemPack = product.ItemPack || 0;
+							const ItemPicName = product.ItemPicName || '';
+							const Stock = product.Stock || 0;
+							const BD = product.BD || 0;
+							const BP = product.BP || 0;
+							const BM = product.BM || 0;
+							const MinPrice = product.MinPrice || 0;
+							const qt = product.qt || 0;
+							const BS = product.BS || 0;
+							const PKD = product.PKD || 0;
+							const ChangePrice = product.ChangePrice || 0;
+							const ChangeDiscount = product.ChangeDiscount || 0;
+							const IfChangePriceOrDisc = OrderState.noChangeToProduct;
+							const Duplicate = specialInOrder.Duplicate || 'false';
+							const DuplicateOrder = specialInOrder.DuplicateOrder || '';
+							const PriceInInput = 0;
+							const Ptve = specialInOrder.Ptve || '';
+							const StatusInsertItem = specialInOrder.StatusInsertItem || '';
+							const CPPTotalRow = 0;
+
+							const YehidotPrice = TeudaQuantity * TeudaItemNetPrice;
+							const ArizotPrice = TeudaPackQuantity * ItemPack * TeudaItemNetPrice;
+							const TeudaTotalRow = YehidotPrice + ArizotPrice;
+
+							prev.push({
+								Stock,
+								ProductId: ProductID,
+								Product_Name,
+								Price: TeudaItemNetPrice,
+								ItemPack,
+								ItemBarcode,
+								ItemPicName,
+								BD,
+								BP,
+								BM,
+								MinPrice,
+								qt,
+								BS,
+								PKD,
+								CPP,
+								ChangePrice,
+								ChangeDiscount,
+								YehidotPrice: YehidotPrice * quantity,
+								ArizotPrice: ArizotPrice * quantity,
+								TeudaQuantity: TeudaQuantity * quantity,
+								TeudaPackQuantity: TeudaPackQuantity * quantity,
+								TeudaBonusQuantity: TeudaBonusQuantity * quantity,
+								IfChangePriceOrDisc,
+								TeudaBonusPackQuantity: 0,
+								TeudaRemark: '',
+								TeudaItemRemark: 'מבצע ' + SpecialID,
+								Duplicate,
+								DuplicateOrder,
+								PermPrice: Price,
+								PriceInInput,
+								Ptve,
+								StatusInsertItem,
+								TeudaTotalRow: TeudaTotalRow * quantity,
+								CPPTotalRow,
+								ProductName: Product_Name,
+							});
+						}
+
+						return prev;
+					}, []);
+
+					this.AllOrder = [...orderWithoutSpecials, ...specialTranslatedToProduct];
 				}
 
-				const hasCustomRemarks = !!this._ss.HearotHeadForTeuda;
-
-				if (this._ss.Heara1 === 1 && this._ss.HearaNewOrder1 === '') {
-					alert('חייב להזין ' + (hasCustomRemarks ? 'הערה 1' : this._ss.HearotHeadForTeuda?.[0]?.NewHeadLine));
-				} else if (this._ss.Heara2 === 1 && this._ss.HearaNewOrder2 === '') {
-					alert('חייב להזין ' + (hasCustomRemarks ? 'הערה 2' : this._ss.HearotHeadForTeuda?.[1]?.NewHeadLine));
-				} else if (this._ss.Heara3 === 1 && this._ss.HearaNewOrder3 === '') {
-					alert('חייב להזין ' + (hasCustomRemarks ? 'הערה 3' : this._ss.HearotHeadForTeuda?.[2]?.NewHeadLine));
-				} else if (this._ss.Heara4 === 1 && this._ss.HearaNewOrder4 === '') {
-					alert('חייב להזין ' + hasCustomRemarks ? 'הערה 4' : this._ss.HearotHeadForTeuda?.[3]?.NewHeadLine);
-				} else {
-					this.showHideFourStep = false;
-					this.SendOrder = false;
-					this.orderProcess = true;
-					this.orderSuccess = true;
-
-					this._ss.OrderInProcess = true;
-
-					this.OrderInProgressLine = 'מכין נתונים';
-
-					this.interval = setInterval(() => {
-						if (this.timeLeft > 0) {
-							this.timeLeft--;
-						} else {
-							this.timeLeft = 30;
-						}
-					}, 1000);
-
-					this.BackArrowPop = false;
-					setTimeout(() => {
-						if (this.orderError === false && this.OrderGood === false) {
-							this.orderError = true;
-							this.OrderGood = false;
-							this.DrivingTruckPop = false;
-							this.BackArrowPop = true;
-							this._ss.OrderInProcess = false;
-						}
-					}, 45000);
-
-					if (Object.getOwnPropertyNames(this.specialsInCart).length) {
-						const orderWithoutSpecials = this.AllOrder.filter(ord => typeof ord.SpecialID !== 'number');
-
-						this.handlePopulateProductHash();
-
-						const specialTranslatedToProduct = Object.values(this.specialsInCart).reduce((prev, { special, quantity }) => {
-							const specialInAllOrder = this.AllOrder.filter(ord => typeof ord.SpecialID === 'number').reduce((prev, curr) => {
-								prev[curr.SpecialID] = curr;
-								return prev;
-							}, {});
-
-							for (const spc of special) {
-								const { TeudaQuantity, TeudaPackQuantity, TeudaBonusQuantity, TeudaItemNetPrice, ProductID, SpecialID } = spc;
-
-								const product = this.productsHash[ProductID];
-
-								const specialInOrder = specialInAllOrder[SpecialID] || {};
-
-								const { Product_Name, Price } = product;
-								const CPP = product.CPP || 0;
-								const ItemBarcode = product.ItemBarcode || '';
-								const ItemPack = product.ItemPack || 0;
-								const ItemPicName = product.ItemPicName || '';
-								const Stock = product.Stock || 0;
-								const BD = product.BD || 0;
-								const BP = product.BP || 0;
-								const BM = product.BM || 0;
-								const MinPrice = product.MinPrice || 0;
-								const qt = product.qt || 0;
-								const BS = product.BS || 0;
-								const PKD = product.PKD || 0;
-								const ChangePrice = product.ChangePrice || 0;
-								const ChangeDiscount = product.ChangeDiscount || 0;
-								const IfChangePriceOrDisc = OrderState.noChangeToProduct;
-								const Duplicate = specialInOrder.Duplicate || 'false';
-								const DuplicateOrder = specialInOrder.DuplicateOrder || '';
-								const PriceInInput = 0;
-								const Ptve = specialInOrder.Ptve || '';
-								const StatusInsertItem = specialInOrder.StatusInsertItem || '';
-								const CPPTotalRow = 0;
-
-								const YehidotPrice = TeudaQuantity * TeudaItemNetPrice;
-								const ArizotPrice = TeudaPackQuantity * ItemPack * TeudaItemNetPrice;
-								const TeudaTotalRow = YehidotPrice + ArizotPrice;
-
-								prev.push({
-									Stock,
-									ProductId: ProductID,
-									Product_Name,
-									Price: TeudaItemNetPrice,
-									ItemPack,
-									ItemBarcode,
-									ItemPicName,
-									BD,
-									BP,
-									BM,
-									MinPrice,
-									qt,
-									BS,
-									PKD,
-									CPP,
-									ChangePrice,
-									ChangeDiscount,
-									YehidotPrice: YehidotPrice * quantity,
-									ArizotPrice: ArizotPrice * quantity,
-									TeudaQuantity: TeudaQuantity * quantity,
-									TeudaPackQuantity: TeudaPackQuantity * quantity,
-									TeudaBonusQuantity: TeudaBonusQuantity * quantity,
-									IfChangePriceOrDisc,
-									TeudaBonusPackQuantity: 0,
-									TeudaRemark: '',
-									TeudaItemRemark: 'מבצע ' + SpecialID,
-									Duplicate,
-									DuplicateOrder,
-									PermPrice: Price,
-									PriceInInput,
-									Ptve,
-									StatusInsertItem,
-									TeudaTotalRow: TeudaTotalRow * quantity,
-									CPPTotalRow,
-									ProductName: Product_Name,
-								});
-							}
-
-							return prev;
-						}, []);
-
-						this.AllOrder = [...orderWithoutSpecials, ...specialTranslatedToProduct];
+				for (let x = 0; x < this.AllOrder.length; x++) {
+					const order = this.AllOrder[x];
+					if (order.Duplicate !== 'false') {
+						order.ProductId = order.Duplicate;
 					}
 
-					for (let x = 0; x < this.AllOrder.length; x++) {
-						const order = this.AllOrder[x];
-						if (order.Duplicate !== 'false') {
-							order.ProductId = order.Duplicate;
+					order.TeudaType = this._ss.DocType;
+					order.Client_Id = this._ss.OneClientInfo.ClientId;
+
+					order.TeudaCreateDate = this.Date;
+					// order.TeudaCreateDate = order.TeudaCreateDate ?? this.Date
+
+					// order.ProductId =  order.ProductIdNoChange
+					order.TeudaLineNum = x + 1;
+					order.ProductName = order.Product_Name = this._util.removeProblematicCharacters(order.Product_Name || '');
+					order.TeudaQuantity = order.TeudaQuantity;
+					order.TeudaPackQuantity = order.TeudaPackQuantity;
+					order.TeudaBonusQuantity = order.TeudaBonusQuantity;
+					order.TeudaBonusPackQuantity = 0;
+					order.TeudaPrice = order.PermPrice;
+					order.TeudaItemNetPrice = order.Price;
+
+					// mor yam - teudaprice = teudaitemnetprice
+
+					order.TeudaItemProfit = order.CPP ? ((order.Price - order.CPP) / order.Price) * 100 : 0;
+					order.TeudaItemProfit = Math.max(Math.min(+order.TeudaItemProfit, 1000), -99.99);
+
+					order.TeudaItemDiscount = 0;
+					order.TeudaItemRemark = this._util.removeProblematicCharacters(order.TeudaItemRemark || '');
+					order.TeudaRemark = this._util.removeProblematicCharacters(this.HearaNewOrder || '');
+					order.TeudaTotalRow = order.YehidotPrice + order.ArizotPrice || order.TeudaTotalRow;
+					order.TeudaTotalSumBrouto = 0;
+					order.TeudaTotalSumBeforeVat = 0;
+					order.TeudaTotalSumVat = this.TotalSumOAllOrderPlusVat - this.TotalSumOAllOrder;
+					order.TeudaTotalSum = 0;
+					order.TeudaProfit = this.TotalSumOAllOrderProfit;
+					order.TeudaSupplyDate = this.SupplyDateTeuda;
+					order.TeudaVat = this._ss.OneClientInfo?.CustVat || 0;
+					order.TeudaDiscount = 0;
+					order.TeudaAgent = this._ss.AgentIdConnected;
+					order.CartId = 0;
+					order.Client_Name = this._util.removeProblematicCharacters(this._ss.OneClientInfo?.Client_Name || '');
+					order.Arizot = order.TeudaPackQuantity;
+					order.Amount = order.TeudaQuantity;
+					order.User_Name = this._util.removeProblematicCharacters(this._ss.UserNameConnected);
+					order.TeudaStatus = '';
+					order.PrintStatus = '';
+					order.EmailStatus = '';
+					order.CustEmail = '';
+					order.TeudaNumDupFrom = '';
+					order.TuedaErpDocNum = '';
+					order.TeuddaErpErrMessage = '';
+					order.TeudaRemark1 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder1 || '');
+					order.TeudaRemark2 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder2 || '');
+					order.TeudaRemark3 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder3 || '');
+					order.TeudaRemark4 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder4 || '');
+					order.TeudaRemark5 = this._util.removeProblematicCharacters(order.TeudaRemark5 || ''); // For CopyRemark == 1
+					order.TeudaDeliveryAddr = this._util.removeProblematicCharacters(this._ss.OneClientInfo?.Address || '');
+					order.TeudaDeliveryCity = this._util.removeProblematicCharacters(this._ss.OneClientInfo?.CustCity || '');
+					order.TeudaRef = '';
+					order.TeudaCompany = '';
+					order.TeudaUnitPerPack = order.ItemPack;
+					order.TotalLines = this.AllOrder.length;
+					order.PicName = this._util.removeProblematicCharacters(order.ItemPicName || '');
+					order.Stock = order.Stock;
+					order.Longitude = typeof this.location === 'string' ? '0' : this.location.longitude;
+					order.Latitude = typeof this.location === 'string' ? '0' : this.location.latitude;
+					order.TeudaTypeName = this._ss.DocTypeName;
+					order.TeudaCompany = this._ss.OneClientInfo.company;
+					order.Tve = this._ss.VersionNumber;
+					order.Sent = 'Regular';
+
+					switch (this.form.controls.emailRadio.value) {
+						case 'client':
+							order.CustEmail = this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail;
+							break;
+						case 'user':
+							order.CustEmail = this._user.agentEmail$.value;
+							break;
+						case 'custom':
+							order.CustEmail = this.form.controls.Email.value || '';
+							break;
+
+						default:
+							break;
+					}
+
+					if (this._ss.CustomerInformation.SeeDeliveryOptions === 1) {
+						order.TeudaDeliveryAddr = this.SupplyAdressTeuda;
+					}
+
+					if (order.Unit) {
+						delete order.Unit;
+					}
+
+					if (this.isLeasingOrder) {
+						order.TeudaRemark3 = this.mikum;
+					}
+
+					if (this._ss.CustomerInformation.SendDiscount === '1') {
+						if (order.ChangeDiscount) {
+							order.TeudaItemDiscount = order.ChangeDiscount;
 						}
 
-						order.TeudaType = this._ss.DocType;
-						order.Client_Id = this._ss.OneClientInfo.ClientId;
-
-						order.TeudaCreateDate = this.Date;
-						// order.TeudaCreateDate = order.TeudaCreateDate ?? this.Date
-
-						// order.ProductId =  order.ProductIdNoChange
-						order.TeudaLineNum = x + 1;
-						order.ProductName = order.Product_Name = this._util.removeProblematicCharacters(order.Product_Name || '');
-						order.TeudaQuantity = order.TeudaQuantity;
-						order.TeudaPackQuantity = order.TeudaPackQuantity;
-						order.TeudaBonusQuantity = order.TeudaBonusQuantity;
-						order.TeudaBonusPackQuantity = 0;
-						order.TeudaPrice = order.PermPrice;
-						order.TeudaItemNetPrice = order.Price;
-
-						// mor yam - teudaprice = teudaitemnetprice
-
-						order.TeudaItemProfit = order.CPP ? ((order.Price - order.CPP) / order.Price) * 100 : 0;
-						order.TeudaItemProfit = Math.max(Math.min(+order.TeudaItemProfit, 1000), -99.99);
-
-						order.TeudaItemDiscount = 0;
-						order.TeudaItemRemark = this._util.removeProblematicCharacters(order.TeudaItemRemark || '');
-						order.TeudaRemark = this._util.removeProblematicCharacters(this.HearaNewOrder || '');
-						order.TeudaTotalRow = order.YehidotPrice + order.ArizotPrice || order.TeudaTotalRow;
-						order.TeudaTotalSumBrouto = 0;
-						order.TeudaTotalSumBeforeVat = 0;
-						order.TeudaTotalSumVat = this.TotalSumOAllOrderPlusVat - this.TotalSumOAllOrder;
-						order.TeudaTotalSum = 0;
-						order.TeudaProfit = this.TotalSumOAllOrderProfit;
-						order.TeudaSupplyDate = this.SupplyDateTeuda;
-						order.TeudaVat = this._ss.OneClientInfo?.CustVat || 0;
-						order.TeudaDiscount = 0;
-						order.TeudaAgent = this._ss.AgentIdConnected;
-						order.CartId = 0;
-						order.Client_Name = this._util.removeProblematicCharacters(this._ss.OneClientInfo?.Client_Name || '');
-						order.Arizot = order.TeudaPackQuantity;
-						order.Amount = order.TeudaQuantity;
-						order.User_Name = this._util.removeProblematicCharacters(this._ss.UserNameConnected);
-						order.TeudaStatus = '';
-						order.PrintStatus = '';
-						order.EmailStatus = '';
-						order.CustEmail = '';
-						order.TeudaNumDupFrom = '';
-						order.TuedaErpDocNum = '';
-						order.TeuddaErpErrMessage = '';
-						order.TeudaRemark1 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder1 || '');
-						order.TeudaRemark2 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder2 || '');
-						order.TeudaRemark3 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder3 || '');
-						order.TeudaRemark4 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder4 || '');
-						order.TeudaRemark5 = this._util.removeProblematicCharacters(order.TeudaRemark5 || ''); // For CopyRemark == 1
-						order.TeudaDeliveryAddr = this._util.removeProblematicCharacters(this._ss.OneClientInfo?.Address || '');
-						order.TeudaDeliveryCity = this._util.removeProblematicCharacters(this._ss.OneClientInfo?.CustCity || '');
-						order.TeudaRef = '';
-						order.TeudaCompany = '';
-						order.TeudaUnitPerPack = order.ItemPack;
-						order.TotalLines = this.AllOrder.length;
-						order.PicName = this._util.removeProblematicCharacters(order.ItemPicName || '');
-						order.Stock = order.Stock;
-						order.Longitude = typeof this.location === 'string' ? '0' : this.location.longitude;
-						order.Latitude = typeof this.location === 'string' ? '0' : this.location.latitude;
-						order.TeudaTypeName = this._ss.DocTypeName;
-						order.TeudaCompany = this._ss.OneClientInfo.company;
-						order.Tve = this._ss.VersionNumber;
-						order.Sent = 'Regular';
-
-						switch (this.form.controls.emailRadio.value) {
-							case 'client':
-								order.CustEmail = this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail;
-								break;
-							case 'user':
-								order.CustEmail = this._user.agentEmail$.value;
-								break;
-							case 'custom':
-								order.CustEmail = this.form.controls.Email.value || '';
-								break;
-
-							default:
-								break;
+						if (order.PriceInInput) {
+							order.TeudaPrice = order.PriceInInput;
 						}
 
-						if (this._ss.CustomerInformation.SeeDeliveryOptions === 1) {
-							order.TeudaDeliveryAddr = this.SupplyAdressTeuda;
-						}
-
-						if (order.Unit) {
-							delete order.Unit;
-						}
-
-						if (this.isLeasingOrder) {
-							order.TeudaRemark3 = this.mikum;
-						}
-
-						if (this._ss.CustomerInformation.SendDiscount === '1') {
-							if (order.ChangeDiscount) {
-								order.TeudaItemDiscount = order.ChangeDiscount;
-							}
-
-							if (order.PriceInInput) {
-								order.TeudaPrice = order.PriceInInput;
-							}
-
-							if (order.IfChangePriceOrDisc === OrderState.changedPrice) {
-								order.TeudaItemDiscount = 0;
-							}
-						}
-
-						if (this.isCatalogAgent) {
-							order.TeudaRemark1 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark1.value);
-							order.TeudaRemark2 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark2.value);
-							order.TeudaRemark3 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark3.value);
-							order.TeudaRemark4 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark4.value);
-							order.TeudaRemark5 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark5.value); // For CopyRemark == 1
+						if (order.IfChangePriceOrDisc === OrderState.changedPrice) {
+							order.TeudaItemDiscount = 0;
 						}
 					}
 
-					for (let x = 0; x < this.AllOrder.length; x++) {
-						const order = this.AllOrder[x];
+					if (this.isCatalogAgent) {
+						order.TeudaRemark1 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark1.value);
+						order.TeudaRemark2 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark2.value);
+						order.TeudaRemark3 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark3.value);
+						order.TeudaRemark4 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark4.value);
+						order.TeudaRemark5 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark5.value); // For CopyRemark == 1
+					}
+				}
 
-						order.TeudaTotalSumBrouto = this.TotalSumOAllOrder;
-						order.TeudaDiscount = this._ss.OneClientInfo?.CustDiscount || 0;
-						let y = 100 - this._ss.OneClientInfo?.CustDiscount || 0;
-						y *= this.TotalSumOAllOrder;
-						y /= 100;
-						order.TeudaTotalSumBeforeVat = y;
+				for (let x = 0; x < this.AllOrder.length; x++) {
+					const order = this.AllOrder[x];
 
-						let z = (this._ss.OneClientInfo?.CustVat || 0) / 100;
-						z *= order.TeudaTotalSumBeforeVat;
-						order.TeudaTotalSumVat = z;
-						order.TeudaTotalSum = order.TeudaTotalSumBeforeVat + order.TeudaTotalSumVat;
+					order.TeudaTotalSumBrouto = this.TotalSumOAllOrder;
+					order.TeudaDiscount = this._ss.OneClientInfo?.CustDiscount || 0;
+					let y = 100 - this._ss.OneClientInfo?.CustDiscount || 0;
+					y *= this.TotalSumOAllOrder;
+					y /= 100;
+					order.TeudaTotalSumBeforeVat = y;
+
+					let z = (this._ss.OneClientInfo?.CustVat || 0) / 100;
+					z *= order.TeudaTotalSumBeforeVat;
+					order.TeudaTotalSumVat = z;
+					order.TeudaTotalSum = order.TeudaTotalSumBeforeVat + order.TeudaTotalSumVat;
+				}
+
+				for (let x = 0; x < this.AllOrder.length; x++) {
+					const order = this.AllOrder[x];
+					if (order.DuplicateOrder === 'true') {
+						this.OrderStatusNumberSend = '5';
 					}
 
-					for (let x = 0; x < this.AllOrder.length; x++) {
-						const order = this.AllOrder[x];
-						if (order.DuplicateOrder === 'true') {
-							this.OrderStatusNumberSend = '5';
-						}
+					if (order.Price !== order.PermPrice) {
+						let y = order.PermPrice - order.Price;
+						y /= order.PermPrice;
+						y *= 100;
 
-						if (order.Price !== order.PermPrice) {
-							let y = order.PermPrice - order.Price;
-							y /= order.PermPrice;
-							y *= 100;
+						order.TeudaItemDiscount = normalizeNumber(y);
 
-							order.TeudaItemDiscount = normalizeNumber(y);
-
-							if (this.OrderStatusNumber === '2') {
-								this.OrderStatusNumberSend = '2';
-							}
-						}
-
-						// if (this._ss.DocType === '17') {
-						// 	this.OrderStatusNumberSend = '0';
-						// }
-
-						if (this._ss.CustomerInformation.SendDiscount === '1') {
-							if (order.ChangeDiscount) {
-								order.TeudaItemDiscount = order.ChangeDiscount;
-							}
-
-							if (order.PriceInInput) {
-								order.TeudaPrice = order.PriceInInput;
-							}
-
-							if (order.IfChangePriceOrDisc === OrderState.changedPrice) {
-								order.TeudaItemDiscount = 0;
-							}
-						} else {
-							order.hasSendDiscount1 = false;
-						}
-
-						if (order.Type != null) {
-							if (order.weightMode === 'weight') {
-								order.Type = 1;
-							}
-							if (order.weightMode === 'singles') {
-								order.Type = 2;
-							}
-							if (order.packsWeightMode === 'boxes') {
-								order.Type = 3;
-							}
-							if (order.packsWeightMode === 'packs') {
-								order.Type = 4;
-							}
-						}
-
-						if (this.alternativeProductCalculations) {
-							order.Price = order.ChangePrice = order.TeudaItemNetPrice = order.NetPrice || order.Price || order.PriceInInput || order.ChangePrice || order.PermPrice || 0;
-							order.TeudaPrice = order.basePriceInputted || order.basePrice || order.ShowPrice || order.PermPrice || 0;
+						if (this.OrderStatusNumber === '2') {
+							this.OrderStatusNumberSend = '2';
 						}
 					}
 
-					const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord => ord.TeudaNum);
-					//TODO refactor this after V613.2
+					// if (this._ss.DocType === '17') {
+					// 	this.OrderStatusNumberSend = '0';
+					// }
 
-					this.NewCart = +new Date() + '000' + this._ss.AgentIdConnected;
+					if (this._ss.CustomerInformation.SendDiscount === '1') {
+						if (order.ChangeDiscount) {
+							order.TeudaItemDiscount = order.ChangeDiscount;
+						}
 
-					this.OrderInProgressLine = 'מספר תעודה' + this.NewCart + 'אנא המתן';
+						if (order.PriceInInput) {
+							order.TeudaPrice = order.PriceInInput;
+						}
 
-					if (isTeudaNumAlreadyExisting.length) {
-						const { TeudaNum } = isTeudaNumAlreadyExisting[0];
-
-						this.AllOrder = this.AllOrder.map(ord => ({ ...ord, TeudaNum }));
-
-						this.NewCart = TeudaNum;
+						if (order.IfChangePriceOrDisc === OrderState.changedPrice) {
+							order.TeudaItemDiscount = 0;
+						}
 					} else {
-						for (let x = 0; x < this.AllOrder.length; x++) {
-							this.AllOrder[x].TeudaNum = this.NewCart;
+						order.hasSendDiscount1 = false;
+					}
+
+					if (order.Type != null) {
+						if (order.weightMode === 'weight') {
+							order.Type = 1;
+						}
+						if (order.weightMode === 'singles') {
+							order.Type = 2;
+						}
+						if (order.packsWeightMode === 'boxes') {
+							order.Type = 3;
+						}
+						if (order.packsWeightMode === 'packs') {
+							order.Type = 4;
 						}
 					}
 
-					this.teudanumToDisplay = this.NewCart;
+					if (this.alternativeProductCalculations) {
+						order.Price = order.ChangePrice = order.TeudaItemNetPrice = order.NetPrice || order.Price || order.PriceInInput || order.ChangePrice || order.PermPrice || 0;
+						order.TeudaPrice = order.basePriceInputted || order.basePrice || order.ShowPrice || order.PermPrice || 0;
+					}
+				}
 
-					if (this.isCreditCardOrder) {
-						this.orderBodyForCreditCard = {
+				const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord => ord.TeudaNum);
+				//TODO refactor this after V613.2
+
+				this.NewCart = +new Date() + '000' + this._ss.AgentIdConnected;
+
+				this.OrderInProgressLine = 'מספר תעודה' + this.NewCart + 'אנא המתן';
+
+				if (isTeudaNumAlreadyExisting.length) {
+					const { TeudaNum } = isTeudaNumAlreadyExisting[0];
+
+					this.AllOrder = this.AllOrder.map(ord => ({ ...ord, TeudaNum }));
+
+					this.NewCart = TeudaNum;
+				} else {
+					for (let x = 0; x < this.AllOrder.length; x++) {
+						this.AllOrder[x].TeudaNum = this.NewCart;
+					}
+				}
+
+				this.teudanumToDisplay = this.NewCart;
+
+				if (this.isCreditCardOrder) {
+					this.orderBodyForCreditCard = {
+						DATAString: JSON.stringify(this.AllOrder),
+						TeudaType: this._ss.DocType,
+						TeudaNum: this.NewCart,
+						AgentID: this._ss.AgentIdConnected,
+						Client_Name: this._ss.OneClientInfo.Client_Name,
+						TeudaTotalSum: this.CustDiscountShow,
+						TotalLines: this.AllOrder.length,
+						TeudaRemark: this._util.removeProblematicCharacters(this.HearaNewOrder || ''),
+						Company: this._ss.OneClientInfo.company,
+						Status: this.OrderStatusNumberSend,
+					};
+
+					if (this._ss.CustomerInformation.CustChange2 === '1') {
+						this.orderBodyForCreditCard.TeudaDeliveryCity = this._ss.OneClientInfo.CustCity;
+						this.orderBodyForCreditCard.TeudaSupplyDate = this.SupplyDateTeuda;
+						this.orderBodyForCreditCard.ClientId = this._ss.OneClientInfo.ClientId;
+					}
+
+					this.handleCreditCardSendOrder();
+					return;
+				}
+
+				if (this._ss.CustomerInformation.CustChange2 === '1') {
+					this._ss
+						.AllOrderStringExpended({
 							DATAString: JSON.stringify(this.AllOrder),
 							TeudaType: this._ss.DocType,
 							TeudaNum: this.NewCart,
@@ -1580,234 +1628,208 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							TeudaRemark: this._util.removeProblematicCharacters(this.HearaNewOrder || ''),
 							Company: this._ss.OneClientInfo.company,
 							Status: this.OrderStatusNumberSend,
-						};
+							ClientId: this._ss.OneClientInfo.ClientId,
+							TeudaDeliveryCity: this._ss.OneClientInfo.CustCity,
+							TeudaSupplyDate: this.SupplyDateTeuda,
+						})
+						.subscribe(
+							res => {
+								console.log(res);
 
-						if (this._ss.CustomerInformation.CustChange2 === '1') {
-							this.orderBodyForCreditCard.TeudaDeliveryCity = this._ss.OneClientInfo.CustCity;
-							this.orderBodyForCreditCard.TeudaSupplyDate = this.SupplyDateTeuda;
-							this.orderBodyForCreditCard.ClientId = this._ss.OneClientInfo.ClientId;
-						}
+								localStorage.setItem('res', JSON.stringify(res));
 
-						this.handleCreditCardSendOrder();
-						return;
-					}
-
-					if (this._ss.CustomerInformation.CustChange2 === '1') {
-						this._ss
-							.AllOrderStringExpended({
-								DATAString: JSON.stringify(this.AllOrder),
-								TeudaType: this._ss.DocType,
-								TeudaNum: this.NewCart,
-								AgentID: this._ss.AgentIdConnected,
-								Client_Name: this._ss.OneClientInfo.Client_Name,
-								TeudaTotalSum: this.CustDiscountShow,
-								TotalLines: this.AllOrder.length,
-								TeudaRemark: this._util.removeProblematicCharacters(this.HearaNewOrder || ''),
-								Company: this._ss.OneClientInfo.company,
-								Status: this.OrderStatusNumberSend,
-								ClientId: this._ss.OneClientInfo.ClientId,
-								TeudaDeliveryCity: this._ss.OneClientInfo.CustCity,
-								TeudaSupplyDate: this.SupplyDateTeuda,
-							})
-							.subscribe(
-								res => {
-									console.log(res);
-
-									localStorage.setItem('res', JSON.stringify(res));
-
-									if (res === 'RequestError' || res === 'ConnectionError') {
-										this.orderError = true;
-										this.OrderGood = false;
-										this.DrivingTruckPop = false;
-										this.BackArrowPop = true;
-										this._ss.OrderInProcess = false;
-									} else {
-										if (localStorage.getItem('DailyOrder') !== null) {
-											this.DailyOrderAllorder = localStorage.getItem('DailyOrder');
-											this.DailyOrderAllorder = JSON.parse(this.DailyOrderAllorder);
-											this.DailyOrder = this.DailyOrderAllorder;
-											this.AAABBB = [];
-											for (let x = 0; x < this.AllOrder.length; x++) {
-												this.AAABBB.push({
-													Product_Name: this.AllOrder[x].Product_Name,
-													TeudaQuantity: this.AllOrder[x].TeudaQuantity,
-													TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
-													Price: this.AllOrder[x].Price,
-													TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
-													TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
-													TeudaNum: this.AllOrder[x].TeudaNum,
-													Client_Name: this.AllOrder[x].Client_Name,
-													TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
-												});
-											}
-
-											this.DailyOrder.push({ Order: this.AAABBB });
-											localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
-										} else {
-											this.AAABBB = [];
-											for (let x = 0; x < this.AllOrder.length; x++) {
-												this.AAABBB.push({
-													Product_Name: this.AllOrder[x].Product_Name,
-													TeudaQuantity: this.AllOrder[x].TeudaQuantity,
-													TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
-													Price: this.AllOrder[x].Price,
-													TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
-													TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
-													TeudaNum: this.AllOrder[x].TeudaNum,
-													Client_Name: this.AllOrder[x].Client_Name,
-													TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
-												});
-											}
-											this.DailyOrder.push({ Order: this.AAABBB });
-											localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
-										}
-
-										this.clearLocalStorageOfOrder();
-
-										// if (this.form.controls['Email'].value.length > 5) {
-										// 	this._ss
-										// 		.Email({
-										// 			Email: this.form.controls['Email'].value,
-										// 			TeudaNum: this.NewCart,
-										// 			Total: this.TotalSumOAllOrder,
-										// 			Teuda: JSON.stringify(this.AllOrder),
-										// 			CompanyName: this._ss.CustomerInformation.CustName,
-										// 		})
-										// 		.subscribe(res => {});
-										// }
-
-										this.BackArrowPop = true;
-										this.OrderGood = true;
-										this._ss.OrderInProcess = false;
-										this.Vorder = true;
-										this._ss.TeudotDetails = null;
-										this._ss.Teudot = null;
-										this._ss.TeudotAll = null;
-										this.AllOrder = [];
-										this.TotalSumOAllOrder = 0;
-
-										for (let x = 0; x < this.AllClients.length; x++) {
-											if (this._ss.OneClientInfo.ClientId === this.AllClients[x].ClientId) {
-												this._ss.OneClientInfo.CustDiscount = this.AllClients[x].CustDiscount;
-											}
-										}
-									}
-								},
-								err => {
-									console.log(err);
-
-									localStorage.setItem('err', JSON.stringify(err));
-
+								if (res === 'RequestError' || res === 'ConnectionError') {
 									this.orderError = true;
 									this.OrderGood = false;
 									this.DrivingTruckPop = false;
 									this.BackArrowPop = true;
 									this._ss.OrderInProcess = false;
-
-									// localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder.map(ord => ({...ord, failed:true}))));
-								},
-							);
-					} else {
-						this._ss
-							.AllOrderString({
-								DATAString: JSON.stringify(this.AllOrder),
-								TeudaType: this._ss.DocType,
-								TeudaNum: this.NewCart,
-								AgentID: this._ss.AgentIdConnected,
-								Client_Name: this._ss.OneClientInfo.Client_Name,
-								TeudaTotalSum: this.CustDiscountShow,
-								TotalLines: this.AllOrder.length,
-								TeudaRemark: this._util.removeProblematicCharacters(this.HearaNewOrder || ''),
-								Company: this._ss.OneClientInfo.company,
-								Status: this.OrderStatusNumberSend,
-							})
-							.subscribe(
-								res => {
-									console.log(res);
-
-									localStorage.setItem('res', JSON.stringify(res));
-
-									if (res === 'RequestError' || res === 'ConnectionError') {
-										this.orderError = true;
-										this.OrderGood = false;
-										this.DrivingTruckPop = false;
-										this.BackArrowPop = true;
-										this._ss.OrderInProcess = false;
-									} else {
-										if (localStorage.getItem('DailyOrder') !== null) {
-											this.DailyOrderAllorder = localStorage.getItem('DailyOrder');
-											this.DailyOrderAllorder = JSON.parse(this.DailyOrderAllorder);
-											this.DailyOrder = this.DailyOrderAllorder;
-											this.AAABBB = [];
-											for (let x = 0; x < this.AllOrder.length; x++) {
-												this.AAABBB.push({
-													Product_Name: this.AllOrder[x].Product_Name,
-													TeudaQuantity: this.AllOrder[x].TeudaQuantity,
-													TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
-													Price: this.AllOrder[x].Price,
-													TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
-													TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
-													TeudaNum: this.AllOrder[x].TeudaNum,
-													Client_Name: this.AllOrder[x].Client_Name,
-													TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
-												});
-											}
-
-											this.DailyOrder.push({ Order: this.AAABBB });
-											localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
-										} else {
-											this.AAABBB = [];
-											for (let x = 0; x < this.AllOrder.length; x++) {
-												this.AAABBB.push({
-													Product_Name: this.AllOrder[x].Product_Name,
-													TeudaQuantity: this.AllOrder[x].TeudaQuantity,
-													TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
-													Price: this.AllOrder[x].Price,
-													TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
-													TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
-													TeudaNum: this.AllOrder[x].TeudaNum,
-													Client_Name: this.AllOrder[x].Client_Name,
-													TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
-												});
-											}
-											this.DailyOrder.push({ Order: this.AAABBB });
-											localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+								} else {
+									if (localStorage.getItem('DailyOrder') !== null) {
+										this.DailyOrderAllorder = localStorage.getItem('DailyOrder');
+										this.DailyOrderAllorder = JSON.parse(this.DailyOrderAllorder);
+										this.DailyOrder = this.DailyOrderAllorder;
+										this.AAABBB = [];
+										for (let x = 0; x < this.AllOrder.length; x++) {
+											this.AAABBB.push({
+												Product_Name: this.AllOrder[x].Product_Name,
+												TeudaQuantity: this.AllOrder[x].TeudaQuantity,
+												TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
+												Price: this.AllOrder[x].Price,
+												TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
+												TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
+												TeudaNum: this.AllOrder[x].TeudaNum,
+												Client_Name: this.AllOrder[x].Client_Name,
+												TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
+											});
 										}
 
-										this.clearLocalStorageOfOrder();
+										this.DailyOrder.push({ Order: this.AAABBB });
+										localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+									} else {
+										this.AAABBB = [];
+										for (let x = 0; x < this.AllOrder.length; x++) {
+											this.AAABBB.push({
+												Product_Name: this.AllOrder[x].Product_Name,
+												TeudaQuantity: this.AllOrder[x].TeudaQuantity,
+												TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
+												Price: this.AllOrder[x].Price,
+												TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
+												TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
+												TeudaNum: this.AllOrder[x].TeudaNum,
+												Client_Name: this.AllOrder[x].Client_Name,
+												TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
+											});
+										}
+										this.DailyOrder.push({ Order: this.AAABBB });
+										localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+									}
 
-										this.BackArrowPop = true;
-										this.OrderGood = true;
-										this._ss.OrderInProcess = false;
-										this.Vorder = true;
-										this._ss.TeudotDetails = null;
-										this._ss.Teudot = null;
-										this._ss.TeudotAll = null;
-										this.AllOrder = [];
-										this.TotalSumOAllOrder = 0;
+									this.clearLocalStorageOfOrder();
 
-										for (let x = 0; x < this.AllClients.length; x++) {
-											if (this._ss.OneClientInfo.ClientId === this.AllClients[x].ClientId) {
-												this._ss.OneClientInfo.CustDiscount = this.AllClients[x].CustDiscount;
-											}
+									// if (this.form.controls['Email'].value.length > 5) {
+									// 	this._ss
+									// 		.Email({
+									// 			Email: this.form.controls['Email'].value,
+									// 			TeudaNum: this.NewCart,
+									// 			Total: this.TotalSumOAllOrder,
+									// 			Teuda: JSON.stringify(this.AllOrder),
+									// 			CompanyName: this._ss.CustomerInformation.CustName,
+									// 		})
+									// 		.subscribe(res => {});
+									// }
+
+									this.BackArrowPop = true;
+									this.OrderGood = true;
+									this._ss.OrderInProcess = false;
+									this.Vorder = true;
+									this._ss.TeudotDetails = null;
+									this._ss.Teudot = null;
+									this._ss.TeudotAll = null;
+									this.AllOrder = [];
+									this.TotalSumOAllOrder = 0;
+
+									for (let x = 0; x < this.AllClients.length; x++) {
+										if (this._ss.OneClientInfo.ClientId === this.AllClients[x].ClientId) {
+											this._ss.OneClientInfo.CustDiscount = this.AllClients[x].CustDiscount;
 										}
 									}
-								},
-								err => {
-									console.log(err);
+								}
+							},
+							err => {
+								console.log(err);
 
-									localStorage.setItem('err', JSON.stringify(err));
+								localStorage.setItem('err', JSON.stringify(err));
 
+								this.orderError = true;
+								this.OrderGood = false;
+								this.DrivingTruckPop = false;
+								this.BackArrowPop = true;
+								this._ss.OrderInProcess = false;
+
+								// localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder.map(ord => ({...ord, failed:true}))));
+							},
+						);
+				} else {
+					this._ss
+						.AllOrderString({
+							DATAString: JSON.stringify(this.AllOrder),
+							TeudaType: this._ss.DocType,
+							TeudaNum: this.NewCart,
+							AgentID: this._ss.AgentIdConnected,
+							Client_Name: this._ss.OneClientInfo.Client_Name,
+							TeudaTotalSum: this.CustDiscountShow,
+							TotalLines: this.AllOrder.length,
+							TeudaRemark: this._util.removeProblematicCharacters(this.HearaNewOrder || ''),
+							Company: this._ss.OneClientInfo.company,
+							Status: this.OrderStatusNumberSend,
+						})
+						.subscribe(
+							res => {
+								console.log(res);
+
+								localStorage.setItem('res', JSON.stringify(res));
+
+								if (res === 'RequestError' || res === 'ConnectionError') {
 									this.orderError = true;
 									this.OrderGood = false;
 									this.DrivingTruckPop = false;
 									this.BackArrowPop = true;
 									this._ss.OrderInProcess = false;
+								} else {
+									if (localStorage.getItem('DailyOrder') !== null) {
+										this.DailyOrderAllorder = localStorage.getItem('DailyOrder');
+										this.DailyOrderAllorder = JSON.parse(this.DailyOrderAllorder);
+										this.DailyOrder = this.DailyOrderAllorder;
+										this.AAABBB = [];
+										for (let x = 0; x < this.AllOrder.length; x++) {
+											this.AAABBB.push({
+												Product_Name: this.AllOrder[x].Product_Name,
+												TeudaQuantity: this.AllOrder[x].TeudaQuantity,
+												TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
+												Price: this.AllOrder[x].Price,
+												TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
+												TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
+												TeudaNum: this.AllOrder[x].TeudaNum,
+												Client_Name: this.AllOrder[x].Client_Name,
+												TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
+											});
+										}
 
-									// localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder.map(ord => ({...ord, failed:true}))));
-								},
-							);
-					}
+										this.DailyOrder.push({ Order: this.AAABBB });
+										localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+									} else {
+										this.AAABBB = [];
+										for (let x = 0; x < this.AllOrder.length; x++) {
+											this.AAABBB.push({
+												Product_Name: this.AllOrder[x].Product_Name,
+												TeudaQuantity: this.AllOrder[x].TeudaQuantity,
+												TeudaPackQuantity: this.AllOrder[x].TeudaPackQuantity,
+												Price: this.AllOrder[x].Price,
+												TeudaItemDiscount: this.AllOrder[x].TeudaItemDiscount,
+												TeudaTotalRow: this.AllOrder[x].TeudaTotalRow,
+												TeudaNum: this.AllOrder[x].TeudaNum,
+												Client_Name: this.AllOrder[x].Client_Name,
+												TeudaTotalSum: this.AllOrder[x].TeudaTotalSum,
+											});
+										}
+										this.DailyOrder.push({ Order: this.AAABBB });
+										localStorage.setItem('DailyOrder', JSON.stringify(this.DailyOrder));
+									}
+
+									this.clearLocalStorageOfOrder();
+
+									this.BackArrowPop = true;
+									this.OrderGood = true;
+									this._ss.OrderInProcess = false;
+									this.Vorder = true;
+									this._ss.TeudotDetails = null;
+									this._ss.Teudot = null;
+									this._ss.TeudotAll = null;
+									this.AllOrder = [];
+									this.TotalSumOAllOrder = 0;
+
+									for (let x = 0; x < this.AllClients.length; x++) {
+										if (this._ss.OneClientInfo.ClientId === this.AllClients[x].ClientId) {
+											this._ss.OneClientInfo.CustDiscount = this.AllClients[x].CustDiscount;
+										}
+									}
+								}
+							},
+							err => {
+								console.log(err);
+
+								localStorage.setItem('err', JSON.stringify(err));
+
+								this.orderError = true;
+								this.OrderGood = false;
+								this.DrivingTruckPop = false;
+								this.BackArrowPop = true;
+								this._ss.OrderInProcess = false;
+
+								// localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder.map(ord => ({...ord, failed:true}))));
+							},
+						);
 				}
 			}
 		}

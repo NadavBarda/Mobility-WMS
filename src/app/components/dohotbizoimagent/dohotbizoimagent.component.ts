@@ -23,6 +23,7 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 	public AllProducts;
 	public AllProductsSearch;
 	public Bizoim = [];
+	Bizoim$ = new BehaviorSubject<any[]>(this.Bizoim);
 
 	public BizoimCompany;
 
@@ -40,8 +41,14 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 
 	destroy$ = new Subject<void>();
 
-	total$: BehaviorSubject<number>;
-	average$: BehaviorSubject<number>;
+	//TODO turn these into pipes
+	total$ = new BehaviorSubject(0);
+	average$ = new BehaviorSubject(0);
+	totalLastYear$ = new BehaviorSubject(0);
+	totalYaad$ = new BehaviorSubject(0);
+	totalYaadPercentage$ = new BehaviorSubject(0);
+	averageYaad$ = new BehaviorSubject(0);
+	totalAhuz$ = new BehaviorSubject(0);
 
 	hasYaad = false;
 
@@ -113,8 +120,13 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 				}
 
 				const biz = this.Bizoim;
-				this.total$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0));
-				this.average$ = new BehaviorSubject(biz.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length);
+				this.total$.next(biz.reduce((p, c) => p + c.Tot, 0));
+				this.average$.next(this.total$.value / (new Date().getMonth() + 1));
+				this.totalLastYear$.next(biz.reduce((p, c) => p + c.Ltot, 0));
+				this.totalYaad$.next(biz.reduce((p, c) => p + (c.Yaad2 || c.Yaad || 0), 0));
+				this.averageYaad$.next(this.totalYaad$.value / this.Bizoim.length);
+				this.totalYaadPercentage$.next((this.total$.value / this.totalYaad$.value) * 100);
+				this.totalAhuz$.next(biz.reduce((p, c) => p + c.Ahuz, 0));
 			});
 		} else {
 			this.router.navigate(['login']);

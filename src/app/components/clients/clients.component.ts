@@ -26,6 +26,7 @@ import { OrderState, Product } from 'src/app/Interfaces/all-products';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { CreditOrderDoctypes } from 'src/app/Interfaces/credit-payment';
 import { CreditCardService } from 'src/app/services/credit-card.service';
+import { DocMinTeudaService, MinDocTeudaBaseWithActionAndDoctype } from 'src/app/services/doc-min-teuda.service';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -62,6 +63,7 @@ type TeudotStat = { all: number; orders: number; returns: number };
 })
 export class ClientsComponent implements OnInit, OnDestroy {
 	constructor(
+		private _docMin: DocMinTeudaService,
 		public _ss: StoreService,
 		public router: Router,
 		public _fb: FormBuilder,
@@ -207,6 +209,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	error: GeolocationPositionError | null = null;
 
 	canSeePrices = true;
+	hasMinDocTeuda = false;
 
 	readonly blockBeforeSendTeudaIfObligoWarning = this._ss.CustomerInformation?.BlockClientTeudaSend === '1';
 
@@ -240,6 +243,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		this._receipts.refreshReceiptsParameters();
+		this._docMin.refresh();
+		this.hasMinDocTeuda = this._docMin.hasMinDocTeuda;
 
 		this.online = window.navigator.onLine;
 
@@ -590,41 +595,58 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			for (const doc of [...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation]) {
 				const ls = localStorage.getItem('AllOrder' + ClientId + doc + company);
 
-				if (ls) {
-					const parsed = JSON.parse(ls);
-					console.log({ parsed });
+				if (!ls) continue;
 
-					this.totalOpenTeudot.count.all += 1;
+				const parsed = JSON.parse(ls);
 
-					let Type = 'הזמנה';
+				if (this.hasMinDocTeuda) {
+					let docMinArray: MinDocTeudaBaseWithActionAndDoctype[] = [];
+					docMinArray = this._docMin.getRelevantDocMinTeudaWithoutDoctype(company, ClientId);
 
-					if (doc === '7') {
-						Type = 'הצעת מחיר';
+					const docMin = docMinArray.find(docMin => docMin.doctype === +doc);
+
+					if (docMin?.minteuda > parsed.reduce((p, c) => p + +c.TeudaTotalRow, 0)) {
+						continue;
 					}
-
-					if (doc === '74') {
-						Type = 'ת. החזרה';
-						this.totalOpenTeudot.count.returns++;
-						this.totalOpenTeudot.sum.returns += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
-					} else {
-						this.totalOpenTeudot.count.orders++;
-						this.totalOpenTeudot.sum.orders += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
-					}
-
-					if (doc === '88') {
-						Type = 'הזמנה משריון';
-					}
-
-					if (this._cc.isDoctypeOfCreditTypeOrder(+doc)) return;
-					this.AllOpenTeudaArray.push({
-						Client_Name,
-						Type,
-						ClientId,
-						company,
-						Status: 'בשליחה..',
-						TypeNum: +doc,
-					});
 				}
+
+				this.totalOpenTeudot.count.all += 1;
+				let Type = 'הזמנה';
+
+				switch (doc) {
+					case '74':
+						Type = 'ת. החזרה';
+						break;
+
+					case '7':
+						Type = 'הצעת מחיר';
+						break;
+
+					case '88':
+						Type = 'הזמנה משריון';
+						break;
+
+					default:
+						break;
+				}
+
+				if (doc === '74') {
+					this.totalOpenTeudot.count.returns++;
+					this.totalOpenTeudot.sum.returns += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
+				} else {
+					this.totalOpenTeudot.count.orders++;
+					this.totalOpenTeudot.sum.orders += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
+				}
+
+				if (this._cc.isDoctypeOfCreditTypeOrder(+doc)) return;
+				this.AllOpenTeudaArray.push({
+					Client_Name,
+					Type,
+					ClientId,
+					company,
+					Status: 'בשליחה..',
+					TypeNum: +doc,
+				});
 			}
 		}
 
@@ -1885,104 +1907,124 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.ButtonsShowSentAllTeudot = false;
 		this.AllOrder = null;
 
+		if (this.hasMinDocTeuda) {
+			this.AllOpenTeudaArray = [];
+			this.Finish = true;
+			return;
+		}
+
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
+			const { ClientId, company, Client_Name } = this.AllClientsSearch[x];
+
+			let docMinArray: MinDocTeudaBaseWithActionAndDoctype[] = [];
+
+			if (this.hasMinDocTeuda) {
+				docMinArray = this._docMin.getRelevantDocMinTeudaWithoutDoctype(company, ClientId);
+
+				// const docMin = docMinArray.find(docMin => docMin.doctype === +doc);
+
+				// if (docMin?.minteuda > parsed.reduce((p, c) => p + +c.TeudaTotalRow, 0)) {
+				// 	continue;
+				// }
+			}
 			if (this.WichToSend === 11) {
-				if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '88' + this.AllClientsSearch[x].company) !== null) {
-					let data = this.SentArray.find(ob => ob.id === 'id' + this.AllClientsSearch[x].ClientId + '88' + this.AllClientsSearch[x].company);
+				if (localStorage.getItem('AllOrder' + ClientId + '88' + company) !== null) {
+					const doc = 88;
+					let data = this.SentArray.find(ob => ob.id === 'id' + ClientId + doc + company);
 
 					if (data === undefined) {
-						this.AllOrder = localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '88' + this.AllClientsSearch[x].company);
-						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '88' + this.AllClientsSearch[x].company));
+						this.AllOrder = localStorage.getItem('AllOrder' + ClientId + doc + company);
+						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + ClientId + doc + company));
 
-						this._ss.DocType = 88;
+						this._ss.DocType = doc;
 						this._ss.DocTypeName = 'הזמנה משריון';
 						this._ss.OneClientInfo = this.AllClientsSearch[x];
 						this.SentArray.push({
-							Client_Name: this.AllClientsSearch[x].Client_Name,
+							Client_Name: Client_Name,
 							Status: 'בשליחה..',
 							Type: 'הזמנה משריון',
-							id: 'id' + this.AllClientsSearch[x].ClientId + '88' + this.AllClientsSearch[x].company,
+							id: 'id' + ClientId + doc + company,
 						});
 						this.SendingTeuda();
 						break;
 					}
 				}
 
-				if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '11' + this.AllClientsSearch[x].company) !== null) {
-					let data = this.SentArray.find(ob => ob.id === 'id' + this.AllClientsSearch[x].ClientId + '11' + this.AllClientsSearch[x].company);
+				if (localStorage.getItem('AllOrder' + ClientId + '11' + company) !== null) {
+					let data = this.SentArray.find(ob => ob.id === 'id' + ClientId + '11' + company);
 
 					if (data === undefined) {
-						this.AllOrder = localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '11' + this.AllClientsSearch[x].company);
-						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '11' + this.AllClientsSearch[x].company));
+						this.AllOrder = localStorage.getItem('AllOrder' + ClientId + '11' + company);
+						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + ClientId + '11' + company));
 
 						this._ss.DocType = 11;
 						this._ss.DocTypeName = 'הזמנה';
 						this._ss.OneClientInfo = this.AllClientsSearch[x];
 						this.SentArray.push({
-							Client_Name: this.AllClientsSearch[x].Client_Name,
+							Client_Name: Client_Name,
 							Status: 'בשליחה..',
 							Type: 'הזמנה',
-							id: 'id' + this.AllClientsSearch[x].ClientId + '11' + this.AllClientsSearch[x].company,
+							id: 'id' + ClientId + '11' + company,
 						});
 						this.SendingTeuda();
 						break;
 					}
 				}
-				if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '170' + this.AllClientsSearch[x].company) !== null) {
-					let data = this.SentArray.find(ob => ob.id === 'id' + this.AllClientsSearch[x].ClientId + '170' + this.AllClientsSearch[x].company);
+				if (localStorage.getItem('AllOrder' + ClientId + '170' + company) !== null) {
+					let data = this.SentArray.find(ob => ob.id === 'id' + ClientId + '170' + company);
 
 					if (data === undefined) {
-						this.AllOrder = localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '170' + this.AllClientsSearch[x].company);
-						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '170' + this.AllClientsSearch[x].company));
+						this.AllOrder = localStorage.getItem('AllOrder' + ClientId + '170' + company);
+						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + ClientId + '170' + company));
 
 						this._ss.DocType = 170;
 						this._ss.DocTypeName = 'הזמנה נוספת ';
 						this._ss.OneClientInfo = this.AllClientsSearch[x];
 						this.SentArray.push({
-							Client_Name: this.AllClientsSearch[x].Client_Name,
+							Client_Name: Client_Name,
 							Status: 'בשליחה..',
 							Type: 'הזמנה נוספת',
-							id: 'id' + this.AllClientsSearch[x].ClientId + '170' + this.AllClientsSearch[x].company,
+							id: 'id' + ClientId + '170' + company,
 						});
 						this.SendingTeuda();
 						break;
 					}
 				}
-				if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '171' + this.AllClientsSearch[x].company) !== null) {
-					let data = this.SentArray.find(ob => ob.id === 'id' + this.AllClientsSearch[x].ClientId + '171' + this.AllClientsSearch[x].company);
+				if (localStorage.getItem('AllOrder' + ClientId + '171' + company) !== null) {
+					let data = this.SentArray.find(ob => ob.id === 'id' + ClientId + '171' + company);
 
 					if (data === undefined) {
-						this.AllOrder = localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '171' + this.AllClientsSearch[x].company);
-						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '171' + this.AllClientsSearch[x].company));
+						this.AllOrder = localStorage.getItem('AllOrder' + ClientId + '171' + company);
+						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + ClientId + '171' + company));
 
 						this._ss.DocType = 171;
 						this._ss.DocTypeName = 'הזמנה נוספת 1';
 						this._ss.OneClientInfo = this.AllClientsSearch[x];
 						this.SentArray.push({
-							Client_Name: this.AllClientsSearch[x].Client_Name,
+							Client_Name: Client_Name,
 							Status: 'בשליחה..',
 							Type: '1הזמנה נוספת',
-							id: 'id' + this.AllClientsSearch[x].ClientId + '171' + this.AllClientsSearch[x].company,
+							id: 'id' + ClientId + '171' + company,
 						});
 						this.SendingTeuda();
 						break;
 					}
 				}
-				if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '172' + this.AllClientsSearch[x].company) !== null) {
-					let data = this.SentArray.find(ob => ob.id === 'id' + this.AllClientsSearch[x].ClientId + '172' + this.AllClientsSearch[x].company);
+				if (localStorage.getItem('AllOrder' + ClientId + '172' + company) !== null) {
+					let data = this.SentArray.find(ob => ob.id === 'id' + ClientId + '172' + company);
 
 					if (data === undefined) {
-						this.AllOrder = localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '172' + this.AllClientsSearch[x].company);
-						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '172' + this.AllClientsSearch[x].company));
+						this.AllOrder = localStorage.getItem('AllOrder' + ClientId + '172' + company);
+						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + ClientId + '172' + company));
 
 						this._ss.DocType = 172;
 						this._ss.DocTypeName = 'הזמנה נוספת 2';
 						this._ss.OneClientInfo = this.AllClientsSearch[x];
 						this.SentArray.push({
-							Client_Name: this.AllClientsSearch[x].Client_Name,
+							Client_Name: Client_Name,
 							Status: 'בשליחה..',
 							Type: '2הזמנה נוספת',
-							id: 'id' + this.AllClientsSearch[x].ClientId + '172' + this.AllClientsSearch[x].company,
+							id: 'id' + ClientId + '172' + company,
 						});
 						this.SendingTeuda();
 						break;
@@ -1991,21 +2033,21 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 
 			if (this.WichToSend === 74) {
-				if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '74' + this.AllClientsSearch[x].company) !== null) {
-					let data = this.SentArray.find(ob => ob.id === 'id' + this.AllClientsSearch[x].ClientId + '74' + this.AllClientsSearch[x].company);
+				if (localStorage.getItem('AllOrder' + ClientId + '74' + company) !== null) {
+					let data = this.SentArray.find(ob => ob.id === 'id' + ClientId + '74' + company);
 
 					if (data === undefined) {
-						this.AllOrder = localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '74' + this.AllClientsSearch[x].company);
-						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '74' + this.AllClientsSearch[x].company));
+						this.AllOrder = localStorage.getItem('AllOrder' + ClientId + '74' + company);
+						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + ClientId + '74' + company));
 
 						this._ss.DocType = 74;
 						this._ss.DocTypeName = 'ת. החזרה';
 						this._ss.OneClientInfo = this.AllClientsSearch[x];
 						this.SentArray.push({
-							Client_Name: this.AllClientsSearch[x].Client_Name,
+							Client_Name: Client_Name,
 							Status: 'בשליחה..',
 							Type: 'ת. החזרה',
-							id: 'id' + this.AllClientsSearch[x].ClientId + '74' + this.AllClientsSearch[x].company,
+							id: 'id' + ClientId + '74' + company,
 						});
 						this.SendingTeuda();
 						break;
@@ -2014,21 +2056,21 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 
 			if (this.WichToSend === 7) {
-				if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '7' + this.AllClientsSearch[x].company) !== null) {
-					let data = this.SentArray.find(ob => ob.id === 'id' + this.AllClientsSearch[x].ClientId + '7' + this.AllClientsSearch[x].company);
+				if (localStorage.getItem('AllOrder' + ClientId + '7' + company) !== null) {
+					let data = this.SentArray.find(ob => ob.id === 'id' + ClientId + '7' + company);
 
 					if (data === undefined) {
-						this.AllOrder = localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '7' + this.AllClientsSearch[x].company);
-						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '7' + this.AllClientsSearch[x].company));
+						this.AllOrder = localStorage.getItem('AllOrder' + ClientId + '7' + company);
+						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + ClientId + '7' + company));
 
 						this._ss.DocType = 7;
 						this._ss.DocTypeName = 'הצעת מחיר';
 						this._ss.OneClientInfo = this.AllClientsSearch[x];
 						this.SentArray.push({
-							Client_Name: this.AllClientsSearch[x].Client_Name,
+							Client_Name: Client_Name,
 							Status: 'בשליחה..',
 							Type: 'הצעת מחיר',
-							id: 'id' + this.AllClientsSearch[x].ClientId + '7' + this.AllClientsSearch[x].company,
+							id: 'id' + ClientId + '7' + company,
 						});
 						this.SendingTeuda();
 						break;
@@ -2037,42 +2079,42 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 
 			if (this.WichToSend === 0) {
-				if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '88' + this.AllClientsSearch[x].company) !== null) {
-					let data = this.SentArray.find(ob => ob.id === 'id' + this.AllClientsSearch[x].ClientId + '88' + this.AllClientsSearch[x].company);
+				if (localStorage.getItem('AllOrder' + ClientId + '88' + company) !== null) {
+					let data = this.SentArray.find(ob => ob.id === 'id' + ClientId + '88' + company);
 
 					if (data === undefined) {
-						this.AllOrder = localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '88' + this.AllClientsSearch[x].company);
-						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '88' + this.AllClientsSearch[x].company));
+						this.AllOrder = localStorage.getItem('AllOrder' + ClientId + '88' + company);
+						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + ClientId + '88' + company));
 
 						this._ss.DocType = 88;
 						this._ss.DocTypeName = 'הזמנה משריון';
 						this._ss.OneClientInfo = this.AllClientsSearch[x];
 						this.SentArray.push({
-							Client_Name: this.AllClientsSearch[x].Client_Name,
+							Client_Name: Client_Name,
 							Status: 'בשליחה..',
 							Type: 'הזמנה משריון',
-							id: 'id' + this.AllClientsSearch[x].ClientId + '88' + this.AllClientsSearch[x].company,
+							id: 'id' + ClientId + '88' + company,
 						});
 						this.SendingTeuda();
 						break;
 					}
 				}
 
-				if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '11' + this.AllClientsSearch[x].company) !== null) {
-					let data = this.SentArray.find(ob => ob.id === 'id' + this.AllClientsSearch[x].ClientId + '11' + this.AllClientsSearch[x].company);
+				if (localStorage.getItem('AllOrder' + ClientId + '11' + company) !== null) {
+					let data = this.SentArray.find(ob => ob.id === 'id' + ClientId + '11' + company);
 
 					if (data === undefined) {
-						this.AllOrder = localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '11' + this.AllClientsSearch[x].company);
-						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '11' + this.AllClientsSearch[x].company));
+						this.AllOrder = localStorage.getItem('AllOrder' + ClientId + '11' + company);
+						this.AllOrder = JSON.parse(localStorage.getItem('AllOrder' + ClientId + '11' + company));
 
 						this._ss.DocType = 11;
 						this._ss.DocTypeName = 'הזמנה';
 						this._ss.OneClientInfo = this.AllClientsSearch[x];
 						this.SentArray.push({
-							Client_Name: this.AllClientsSearch[x].Client_Name,
+							Client_Name: Client_Name,
 							Status: 'בשליחה..',
 							Type: 'הזמנה',
-							id: 'id' + this.AllClientsSearch[x].ClientId + '11' + this.AllClientsSearch[x].company,
+							id: 'id' + ClientId + '11' + company,
 						});
 						this.SendingTeuda();
 						break;
@@ -3285,83 +3327,137 @@ export class ClientsComponent implements OnInit, OnDestroy {
 										setTimeout(() => {
 											this.AllOpenTeudaArray = [];
 											for (let x = 0; x < this.AllClientsSearch.length; x++) {
-												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '11' + this.AllClientsSearch[x].company) !== null) {
+												const { ClientId, company, Client_Name } = this.AllClientsSearch[x];
+												let docMinArray: MinDocTeudaBaseWithActionAndDoctype[] = [];
+												if (this.hasMinDocTeuda) {
+													docMinArray = this._docMin.getRelevantDocMinTeudaWithoutDoctype(company, ClientId);
+												}
+												if (localStorage.getItem('AllOrder' + ClientId + '11' + company) !== null) {
+													if (this.hasMinDocTeuda) {
+														const docMin = docMinArray.find(doc => doc.doctype === 11);
+
+														if (docMin?.minteuda > JSON.parse(localStorage.getItem('AllOrder' + ClientId + '11' + company)).reduce((p, c) => p + +c.TeudaTotalRow, 0)) {
+															continue;
+														}
+													}
 													this._ss.OneClientInfo = this.AllClientsSearch[x];
 													this.AllOpenTeudaArray.push({
-														Client_Name: this.AllClientsSearch[x].Client_Name,
+														Client_Name: Client_Name,
 														Status: 'בשליחה..',
 														Type: 'הזמנה',
 														TypeNum: 11,
-														ClientId: this.AllClientsSearch[x].ClientId,
-														company: this.AllClientsSearch[x].company,
+														ClientId: ClientId,
+														company: company,
 													});
 												}
 
-												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '170' + this.AllClientsSearch[x].company) !== null) {
+												if (localStorage.getItem('AllOrder' + ClientId + '170' + company) !== null) {
+													if (this.hasMinDocTeuda) {
+														const docMin = docMinArray.find(doc => doc.doctype === 170);
+
+														if (docMin?.minteuda > JSON.parse(localStorage.getItem('AllOrder' + ClientId + '170' + company)).reduce((p, c) => p + +c.TeudaTotalRow, 0)) {
+															continue;
+														}
+													}
 													this._ss.OneClientInfo = this.AllClientsSearch[x];
 													this.AllOpenTeudaArray.push({
-														Client_Name: this.AllClientsSearch[x].Client_Name,
+														Client_Name: Client_Name,
 														Status: 'בשליחה..',
 														Type: 'הזמנה',
 														TypeNum: 170,
-														ClientId: this.AllClientsSearch[x].ClientId,
-														company: this.AllClientsSearch[x].company,
+														ClientId: ClientId,
+														company: company,
 													});
 												}
-												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '171' + this.AllClientsSearch[x].company) !== null) {
+												if (localStorage.getItem('AllOrder' + ClientId + '171' + company) !== null) {
+													if (this.hasMinDocTeuda) {
+														const docMin = docMinArray.find(doc => doc.doctype === 171);
+
+														if (docMin?.minteuda > JSON.parse(localStorage.getItem('AllOrder' + ClientId + '171' + company)).reduce((p, c) => p + +c.TeudaTotalRow, 0)) {
+															continue;
+														}
+													}
 													this._ss.OneClientInfo = this.AllClientsSearch[x];
 													this.AllOpenTeudaArray.push({
-														Client_Name: this.AllClientsSearch[x].Client_Name,
+														Client_Name: Client_Name,
 														Status: 'בשליחה..',
 														Type: 'הזמנה',
 														TypeNum: 171,
-														ClientId: this.AllClientsSearch[x].ClientId,
-														company: this.AllClientsSearch[x].company,
+														ClientId: ClientId,
+														company: company,
 													});
 												}
-												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '172' + this.AllClientsSearch[x].company) !== null) {
+												if (localStorage.getItem('AllOrder' + ClientId + '172' + company) !== null) {
+													if (this.hasMinDocTeuda) {
+														const docMin = docMinArray.find(doc => doc.doctype === 172);
+
+														if (docMin?.minteuda > JSON.parse(localStorage.getItem('AllOrder' + ClientId + '172' + company)).reduce((p, c) => p + +c.TeudaTotalRow, 0)) {
+															continue;
+														}
+													}
 													this._ss.OneClientInfo = this.AllClientsSearch[x];
 													this.AllOpenTeudaArray.push({
-														Client_Name: this.AllClientsSearch[x].Client_Name,
+														Client_Name: Client_Name,
 														Status: 'בשליחה..',
 														Type: 'הזמנה',
 														TypeNum: 172,
-														ClientId: this.AllClientsSearch[x].ClientId,
-														company: this.AllClientsSearch[x].company,
+														ClientId: ClientId,
+														company: company,
 													});
 												}
-												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '7' + this.AllClientsSearch[x].company) !== null) {
+												if (localStorage.getItem('AllOrder' + ClientId + '7' + company) !== null) {
+													if (this.hasMinDocTeuda) {
+														const docMin = docMinArray.find(doc => doc.doctype === 7);
+
+														if (docMin?.minteuda > JSON.parse(localStorage.getItem('AllOrder' + ClientId + '7' + company)).reduce((p, c) => p + +c.TeudaTotalRow, 0)) {
+															continue;
+														}
+													}
 													this._ss.OneClientInfo = this.AllClientsSearch[x];
 													this.AllOpenTeudaArray.push({
-														Client_Name: this.AllClientsSearch[x].Client_Name,
+														Client_Name: Client_Name,
 														Status: 'בשליחה..',
 														Type: 'הצעת מחיר',
 														TypeNum: 7,
-														ClientId: this.AllClientsSearch[x].ClientId,
-														company: this.AllClientsSearch[x].company,
+														ClientId: ClientId,
+														company: company,
 													});
 												}
-												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '74' + this.AllClientsSearch[x].company) !== null) {
+												if (localStorage.getItem('AllOrder' + ClientId + '74' + company) !== null) {
+													if (this.hasMinDocTeuda) {
+														const docMin = docMinArray.find(doc => doc.doctype === 74);
+
+														if (docMin?.minteuda > JSON.parse(localStorage.getItem('AllOrder' + ClientId + '74' + company)).reduce((p, c) => p + +c.TeudaTotalRow, 0)) {
+															continue;
+														}
+													}
 													this._ss.OneClientInfo = this.AllClientsSearch[x];
 													this.AllOpenTeudaArray.push({
-														Client_Name: this.AllClientsSearch[x].Client_Name,
+														Client_Name: Client_Name,
 														Status: 'בשליחה..',
 														Type: 'ת. החזרה',
 														TypeNum: 74,
-														ClientId: this.AllClientsSearch[x].ClientId,
-														company: this.AllClientsSearch[x].company,
+														ClientId: ClientId,
+														company: company,
 													});
 												}
 
-												if (localStorage.getItem('AllOrder' + this.AllClientsSearch[x].ClientId + '88' + this.AllClientsSearch[x].company) !== null) {
+												if (localStorage.getItem('AllOrder' + ClientId + '88' + company) !== null) {
+													if (this.hasMinDocTeuda) {
+														const docMin = docMinArray.find(doc => doc.doctype === 88);
+
+														if (docMin?.minteuda > JSON.parse(localStorage.getItem('AllOrder' + ClientId + '88' + company)).reduce((p, c) => p + +c.TeudaTotalRow, 0)) {
+															continue;
+														}
+													}
 													this._ss.OneClientInfo = this.AllClientsSearch[x];
 													this.AllOpenTeudaArray.push({
-														Client_Name: this.AllClientsSearch[x].Client_Name,
+														Client_Name: Client_Name,
 														Status: 'בשליחה..',
 														Type: 'הזמנה משריון',
 														TypeNum: 88,
-														ClientId: this.AllClientsSearch[x].ClientId,
-														company: this.AllClientsSearch[x].company,
+														ClientId: ClientId,
+														company: company,
 													});
 												}
 											}
@@ -3987,6 +4083,23 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							next: res => {
 								if (res !== 'ConnectionError' && res !== 'RequestError') {
 									localStorage.setItem('Concentrate', compress(JSON.stringify(res.recordset)));
+								}
+
+								resolve();
+							},
+						});
+				});
+			}
+			if (this._ss.CustomerInformation.HasDocMinTeuda === '1') {
+				this.Status = 'מעדכן מינימום תעודה';
+				await new Promise<void>(resolve => {
+					this._ss
+						.getAllDocMinTeuda()
+						.pipe(catchError(() => throwError(() => resolve())))
+						.subscribe({
+							next: res => {
+								if (res !== 'ConnectionError' && res !== 'RequestError') {
+									this._docMin.storeMinDocTeuda(res.recordset);
 								}
 
 								resolve();

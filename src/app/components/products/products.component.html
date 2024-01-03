@@ -486,7 +486,7 @@
 														*ngIf="!hasWeightTypeUnitsBehaviors || !ap.canToggleBoxesPacks; else productPopupBoxesToggleButton"
 														style="font-size: 15px; font-weight: bold"
 													>
-														{{ hasWeightTypeUnitsBehaviors ? (ap | weightTypeText : 'pack') : _text.packQuantityText }} <span *ngIf="calculatePackagesTotalQuantity">({{ (ap.ItemPack || 1) * (ap.TeudaPackQuantity || 0) }})</span>
+														{{ hasWeightTypeUnitsBehaviors ? (ap | weightTypeText : 'pack') : _text.packQuantityText }} <span *ngIf="calculatePackagesTotalQuantity">({{ (ap.ItemPack || 1) * (ap.TeudaPackQuantity || 0) | number : '1.0-2' }})</span>
 													</div>
 													<ng-template #productPopupBoxesToggleButton>
 														<div
@@ -495,7 +495,7 @@
 															(click)="toggleProductBetweenBoxesAndPacks(ap)"
 														>
 															{{ ap.packsWeightMode === 'boxes' ? 'קופסאות' : 'אריזות'
-															}}<span *ngIf="calculatePackagesTotalQuantity">({{ (ap.ItemPack || 1) * (ap.TeudaPackQuantity || 0) }})</span>
+															}}<span *ngIf="calculatePackagesTotalQuantity">({{ (ap.ItemPack || 1) * (ap.TeudaPackQuantity || 0) | number : '1.0-2' }})</span>
 														</div>
 													</ng-template>
 													<div class="product-detail__item-count-text">
@@ -1010,7 +1010,7 @@
 														*ngIf="!hasWeightTypeUnitsBehaviors || !ap.canToggleBoxesPacks; else productPopupBoxesToggleButton"
 														style="font-size: 15px; font-weight: bold"
 													>
-														{{ hasWeightTypeUnitsBehaviors ? (ap | weightTypeText : 'pack') : _text.packQuantityText }} <span *ngIf="calculatePackagesTotalQuantity">({{ (ap.ItemPack || 1) * (ap.TeudaPackQuantity || 0) }})</span>
+														{{ hasWeightTypeUnitsBehaviors ? (ap | weightTypeText : 'pack') : _text.packQuantityText }} <span *ngIf="calculatePackagesTotalQuantity">({{ (ap.ItemPack || 1) * (ap.TeudaPackQuantity || 0) | number : '1.0-2' }})</span>
 													</div>
 													<ng-template #productPopupBoxesToggleButton>
 														<div
@@ -1019,7 +1019,7 @@
 															(click)="toggleProductBetweenBoxesAndPacks(ap)"
 														>
 															{{ ap.packsWeightMode === 'boxes' ? 'קופסאות' : 'אריזות'
-															}} <span *ngIf="calculatePackagesTotalQuantity">({{ (ap.ItemPack || 1) * (ap.TeudaPackQuantity || 0) }})</span>
+															}} <span *ngIf="calculatePackagesTotalQuantity">({{ (ap.ItemPack || 1) * (ap.TeudaPackQuantity || 0) | number : '1.0-2' }})</span>
 														</div>
 													</ng-template>
 													<div class="product-detail__item-count-text">
@@ -1831,12 +1831,12 @@
 								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 									<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
 										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText
-										}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
+										}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span>
 									</h3>
 									<ng-template #productPopupWeightToggleButton>
 										<h3 class="product-detail__item-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
 											<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-												{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
+												{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span>
 											</span>
 										</h3>
 									</ng-template>
@@ -2200,11 +2200,11 @@
 								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 									<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
 										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText
-										}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
+										}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span>
 									</h3>
 									<ng-template #productPopupWeightToggleButton>
 										<h3 class="product-detail__item-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
-											<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px"> {{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span></span>
+											<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px"> {{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span></span>
 										</h3>
 									</ng-template>
 									<div class="order-product__item-info-count-box">
@@ -2720,12 +2720,12 @@
 									<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 										<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
 											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText
-											}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
+											}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span>
 										</h3>
 										<ng-template #productPopupWeightToggleButton>
 											<h3 class="order-product__item-info-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
 												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px"> {{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}</span
-												> <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
+												> <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span>
 											</h3>
 										</ng-template>
 
@@ -3076,12 +3076,12 @@
 												<ng-container *ngIf="!hidePacks && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 													<h3 class="order-product__item-count-text" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
 														{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText
-														}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
+														}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span>
 													</h3>
 													<ng-template #productPopupWeightToggleButton>
 														<h3 class="order-product__item-count-text" (click)="toggleProductBetweenBoxesAndPacks(product)">
 															<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-																{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
+																{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span>
 															</span>
 														</h3>
 													</ng-template>
@@ -3408,12 +3408,12 @@
 											<ng-container *ngIf="!hidePacks && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 												<h3 class="order-product__item-count-text" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
 													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText
-													}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
+													}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span>
 												</h3>
 												<ng-template #productPopupWeightToggleButton>
 													<h3 class="order-product__item-count-text" (click)="toggleProductBetweenBoxesAndPacks(product)">
 														<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-															{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
+															{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span>
 														</span>
 													</h3>
 												</ng-template>
@@ -3931,12 +3931,12 @@
 									<ng-container *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 										<h3 class="order-product__item-info-count-title text-center" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
 											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText
-											}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
+											}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span>
 										</h3>
 										<ng-template #productPopupWeightToggleButton>
 											<h3 class="order-product__item-info-count-title text-center" (click)="toggleProductBetweenBoxesAndPacks(product)">
 												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-													{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
+													{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span>
 												</span>
 											</h3>
 										</ng-template>
@@ -4320,12 +4320,12 @@
 									<ng-container *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 										<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton">
 											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText
-											}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
+											}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span>
 										</h3>
 										<ng-template #productPopupWeightToggleButton>
 											<h3 class="order-product__item-info-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
 												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-													{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
+													{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span>
 												</span>
 											</h3>
 										</ng-template>
@@ -4735,12 +4735,12 @@
 										*ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton"
 									>
 										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText
-										}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
+										}} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span>
 									</h3>
 									<ng-template #productPopupWeightToggleButton>
 										<h3 class="order-product__item-info-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
 											<span style="font-size: 16px; font-weight: 550; background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-												{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) }})</span>
+												{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span>
 											</span>
 										</h3>
 									</ng-template>

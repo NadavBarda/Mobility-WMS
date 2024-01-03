@@ -33,6 +33,7 @@ import {
 	AllMGroup,
 	DocTypesNumToName,
 } from '../Interfaces/SQL-morning-responses';
+import { MinDocTeuda } from '../services/doc-min-teuda.service';
 import { SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
 import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
@@ -134,7 +135,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V647.3';
+	VersionNumber = 'V647.4';
 
 	SaveTeudotDohot = null;
 
@@ -1071,6 +1072,9 @@ export class StoreService {
 
 	checkIfImageExistInServer(file) {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-image-download/${file}`);
+	}
+	getAllDocMinTeuda(agentid = this.AgentIdConnected) {
+		return this.get<MinDocTeuda>(`mobil/user/min-teuda/${agentid}`);
 	}
 
 	getAgentSalesProductsQuantitiesDates(from?: Date | string, to?: Date | string, agents?: string | string[], groupAgents?: boolean) {
