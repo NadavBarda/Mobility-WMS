@@ -74,6 +74,15 @@
 						</td>
 						<td class="report-table__table-body-name" style="width: 100px" dir="ltr" *ngIf="ShowCompanys">{{ b.cm }}</td>
 					</tr>
+					<tr>
+						<td class="report-table__table-body-name" style="width: 100px">סה"כ</td>
+						<td class="report-table__table-body-name" style="width: 100px">{{ total$ | async | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" style="width: 100px" *ngIf="hasYaad">{{ totalYaad$ | async | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" style="width: 100px" *ngIf="hasYaad">{{ totalYaadPercentage$ | async | number : '1.0-2' : 'en-US' }}%</td>
+						<td class="report-table__table-body-name" style="width: 100px">{{ totalLastYear$ | async | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" style="width: 100px">{{ totalAhuz$ | async | number : '1.0-2' : 'en-US' }}%</td>
+						<td class="report-table__table-body-name" style="width: 100px" *ngIf="ShowCompanys"></td>
+					</tr>
 				</tbody>
 			</table>
 			<table class="report-table__table" cellspacing="0" *ngIf="Second && !loading">

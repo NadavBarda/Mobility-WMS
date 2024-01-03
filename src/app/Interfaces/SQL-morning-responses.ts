@@ -1,3 +1,5 @@
+import { doc } from 'prettier';
+
 type Product = {
 	IC: string;
 	qt: number;

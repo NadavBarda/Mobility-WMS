@@ -423,7 +423,7 @@
 						class="order-popup__row"
 						(click)="showHideSortPopup(false)"
 						style="margin-top: 25px"
-						*ngIf="(_b2b.isNotB2BAgent$ | async) || (!_ss.CustomerInformation.MinimumTotalOrderB2B && (_b2b.isB2BAgentNoPricesAndNoParameters$ | async) === false)"
+						*ngIf=" ((_b2b.isNotB2BAgent$ | async) || (!_ss.CustomerInformation.MinimumTotalOrderB2B && (_b2b.isB2BAgentNoPricesAndNoParameters$ | async) === false))"
 					>
 						<div class="order-popup__row-first" (click)="SendOpenTeudot()">
 							<div class="order-popup__content-title">שלח תעודות פתוחות (לפי סוג תעודה)</div>
