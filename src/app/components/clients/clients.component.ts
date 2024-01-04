@@ -2289,6 +2289,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.TotalSumOAllOrder = 0;
 
 		for (let x = 0; x < this.AllOrder.length; x++) {
+			this.AllOrder[x].ArizotPrice ||= 0;
+			this.AllOrder[x].YehidotPrice ||= 0;
 			this.AllOrder[x].TeudaTotalRow = this.AllOrder[x].ArizotPrice + this.AllOrder[x].YehidotPrice;
 			this.TotalSumOAllOrder += this.AllOrder[x].TeudaTotalRow;
 		}
@@ -2410,7 +2412,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					for (const spc of special) {
 						const { TeudaQuantity, TeudaPackQuantity, TeudaBonusQuantity, TeudaItemNetPrice, ProductID, SpecialID, ID } = spc;
 
-						const product = this.productsHash[ProductID];
+						const product = this.productsHash[ProductID.toLowerCase()];
 
 						const specialInOrder = specialInAllOrder[SpecialID] || {};
 
@@ -2440,6 +2442,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						const YehidotPrice = TeudaQuantity * TeudaItemNetPrice;
 						const ArizotPrice = TeudaPackQuantity * ItemPack * TeudaItemNetPrice;
 						const TeudaTotalRow = YehidotPrice + ArizotPrice;
+
+						this.TotalSumOAllOrder += TeudaTotalRow;
+
+						// weird logic block:
+						this.TotalSumOAllOrderPlusVat = this.TotalSumOAllOrder;
+						let y = (this.TotalSumOAllOrder * this._ss.OneClientInfo.CustVat) / 100;
+						this.TotalSumOAllOrderPlusVat += y;
+
+						this.CustDiscountShow = this.TotalSumOAllOrder;
+						const aa = (this._ss.OneClientInfo.CustDiscount * this.TotalSumOAllOrder) / 100;
+						this.CustDiscountShow -= aa;
+
+						this.CustDiscountShowVat = this.CustDiscountShow + y;
 
 						prev.push({
 							Stock,
@@ -2954,6 +2969,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.SendOpenTeudotOnePopConfirm = false;
 	}
 
+	resetSpecialsInCart() {
+		this.specialsInCart = {};
+	}
+
 	TeudaOne() {
 		setTimeout(() => {
 			this.orderProcess = true;
@@ -3003,7 +3022,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					for (const spc of special) {
 						const { TeudaQuantity, TeudaPackQuantity, TeudaBonusQuantity, TeudaItemNetPrice, ProductID, SpecialID, ID } = spc;
 
-						const product = this.productsHash[ProductID];
+						const product = this.productsHash[ProductID.toLowerCase()];
 
 						const specialInOrder = specialInAllOrder[SpecialID] || {};
 
@@ -4233,13 +4252,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 
 			this.productsHash = JSON.parse(decompress(products)).reduce((prev, curr) => {
-				prev[curr.ProductId] = curr;
+				prev[(curr.ProductId || '').toLowerCase()] = curr;
 				return prev;
 			}, {});
 		}
 	}
 
 	populateSpecials() {
+		this.resetSpecialsInCart();
 		for (const ord of this.AllOrder) {
 			if (typeof ord.SpecialID !== 'number') {
 				continue;

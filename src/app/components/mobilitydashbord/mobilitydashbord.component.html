@@ -602,8 +602,10 @@
 											<td class="report-table__table-body-quantity" *ngIf="SeeTrucks !== '1' || (SeeTrucks === '1' && t.TruckNum === '')">
 												<input type="checkbox" style="height: 20px; width: 20px" (change)="OrderChecked(t.TeudaNum, t.TeudaTotalSum)" />
 											</td>
-											<td class="report-table__table-body-quantity" *ngIf="isActualAdmin" (click)="AdminConfirmOrder(t.TeudaNum)">
-												<div class="dashboard-tables__table-button" *ngIf="t.Status === 2 && LoaingConfirm === false" style="color: #38d88b">הגדר</div>
+											<td class="report-table__table-body-quantity" *ngIf="isActualAdmin">
+												<div class="dashboard-tables__table-button" *ngIf="t.Status === 2 && LoaingConfirm === false" (click)="AdminConfirmOrder(t.TeudaNum)" style="color: #38d88b">
+													הגדר
+												</div>
 											</td>
 											<td class="report-table__table-body-quantity" *ngIf="_ss.CustomerInformation.PrintOrder === '1'">
 												<button

@@ -284,9 +284,9 @@ import { DecideBarcodePipe } from './Pipes/decide-barcode.pipe';
 		TaskTextVisibilityPipe,
 		FitHeightToContentDirective,
 		LikutClientsWarehouseDialogComponent,
-  CreditCardPaymentComponent,
-  MaskedInputComponent,
-  DecideBarcodePipe,
+		CreditCardPaymentComponent,
+		MaskedInputComponent,
+		DecideBarcodePipe,
 	],
 	imports: [
 		BrowserModule,

@@ -3386,7 +3386,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						this.handlePopulateProductHash();
 
 						const teudaQuantities = inCart.special.map(spc => ({
-							ItemPack: this.productsHash[spc.ProductID].ItemPack,
+							ItemPack: this.productsHash[spc.ProductID.toLowerCase()].ItemPack,
 							TeudaQuantity: spc.TeudaQuantity,
 							TeudaPackQuantity: spc.TeudaPackQuantity,
 						}));
@@ -6739,7 +6739,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	handlePopulateProductHash() {
 		if (!Object.getOwnPropertyNames(this.productsHash).length) {
 			this.productsHash = this.AllProductsSearch.reduce((prev, curr) => {
-				prev[curr.ProductId] = curr;
+				prev[(curr.ProductId || '').toLowerCase()] = curr;
 				return prev;
 			}, {});
 		}
@@ -6781,7 +6781,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			for (const sp of special) {
 				const { ProductID, TeudaItemNetPrice, TeudaPackQuantity, TeudaQuantity } = sp;
 
-				const { ItemPack } = this.productsHash[ProductID];
+				const { ItemPack } = this.productsHash[ProductID.toLowerCase()];
 
 				addToAllOrder.IDs.push(sp.ID);
 
@@ -6827,7 +6827,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	handleOpenSpecialDialog(specialID: number) {
 		this.handlePopulateProductHash();
 
-		const special = this.allSpecials.filter(spc => spc.SpecialID === specialID).map(spc => ({ ...this.productsHash[spc.ProductID], ...spc }));
+		const special = this.allSpecials.filter(spc => spc.SpecialID === specialID).map(spc => ({ ...this.productsHash[spc.ProductID.toLowerCase()], ...spc }));
 
 		this.dialog.open(SpecialInfoDialog, {
 			data: { special },

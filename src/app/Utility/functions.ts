@@ -111,11 +111,11 @@ function translateDate(date: Date | string, mode: 'fromSQL' | 'toSQL'): Date {
 	}
 
 	if (mode === 'fromSQL') {
-		return new Date(new Date(date).getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
+		return new Date(new Date(date).getTime() + new Date(date).getTimezoneOffset() * Time.minuteInMilliseconds);
 	}
 
 	if (mode === 'toSQL') {
-		return new Date(new Date(date).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
+		return new Date(new Date(date).getTime() - new Date(date).getTimezoneOffset() * Time.minuteInMilliseconds);
 	}
 
 	return new Date(date);
