@@ -208,10 +208,21 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		this.refreshSpecials();
 	}
 
-	private _filter(name: string): any[] {
+	private _filter(name: string): Product[] {
 		const filterValue = name.toLowerCase();
 
-		return this.allProducts.filter(product => product.Product_Name.toLowerCase().includes(filterValue) || product.ProductId.toLowerCase().includes(filterValue));
+		const returnArray = [];
+		const cutoff = 100;
+
+		for (let i = 0; i < this.allProducts.length; i++) {
+			if (returnArray.length > cutoff) break;
+			const product = this.allProducts[i];
+			if (product.Product_Name.toLowerCase().includes(filterValue) || product.ProductId.toLowerCase().includes(filterValue)) {
+				returnArray.push(product);
+			}
+		}
+
+		return returnArray;
 	}
 
 	displayFn(product: any): string {
@@ -347,7 +358,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	handleCloseProductsPopup() {
 		console.log(this.selectedProducts.value);
 		if (this.selectedProducts.value?.length) {
-			const allZero = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity < 1 && prd.TeudaPackQuantity < 1 && prd.TeudaQuantity < 1);
+			const allZero = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity <= 0 && prd.TeudaPackQuantity <= 0 && prd.TeudaQuantity <= 0);
 			let msg = 'אחד או יותר מהפריטים  ';
 			let originMsg = msg;
 

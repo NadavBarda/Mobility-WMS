@@ -510,8 +510,6 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			HexhSUm: 0,
 		});
 
-		// Server doesn't work with timezones, so we add hours to the date
-
 		for (const chq of this._receipts.chequesArray) {
 			body.receiptArray.push({
 				Sug: 2,

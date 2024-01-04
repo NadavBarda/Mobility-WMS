@@ -63,7 +63,7 @@ export class DocMinTeudaService {
 
 		const relevantDocMinTeuda = this.minDocTeudaRecord[company]?.[doctype];
 
-		if (!relevantDocMinTeuda.length) return [];
+		if (!relevantDocMinTeuda?.length) return [];
 
 		const withAction = relevantDocMinTeuda.filter((docMinTeuda): docMinTeuda is MinDocTeudaBaseWithAction => docMinTeuda.whataction !== whataction.noAction);
 

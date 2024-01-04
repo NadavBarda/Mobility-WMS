@@ -2289,6 +2289,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.TotalSumOAllOrder = 0;
 
 		for (let x = 0; x < this.AllOrder.length; x++) {
+			this.AllOrder[x].ArizotPrice ||= 0;
+			this.AllOrder[x].YehidotPrice ||= 0;
 			this.AllOrder[x].TeudaTotalRow = this.AllOrder[x].ArizotPrice + this.AllOrder[x].YehidotPrice;
 			this.TotalSumOAllOrder += this.AllOrder[x].TeudaTotalRow;
 		}
@@ -2440,6 +2442,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						const YehidotPrice = TeudaQuantity * TeudaItemNetPrice;
 						const ArizotPrice = TeudaPackQuantity * ItemPack * TeudaItemNetPrice;
 						const TeudaTotalRow = YehidotPrice + ArizotPrice;
+
+						this.TotalSumOAllOrder += TeudaTotalRow;
+
+						// weird logic block:
+						this.TotalSumOAllOrderPlusVat = this.TotalSumOAllOrder;
+						let y = (this.TotalSumOAllOrder * this._ss.OneClientInfo.CustVat) / 100;
+						this.TotalSumOAllOrderPlusVat += y;
+
+						this.CustDiscountShow = this.TotalSumOAllOrder;
+						const aa = (this._ss.OneClientInfo.CustDiscount * this.TotalSumOAllOrder) / 100;
+						this.CustDiscountShow -= aa;
+
+						this.CustDiscountShowVat = this.CustDiscountShow + y;
 
 						prev.push({
 							Stock,
@@ -2952,6 +2967,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	CancelSendOpenTeudotOnePopConfirm() {
 		this.SendOpenTeudotOnePopConfirm = false;
+	}
+
+	resetSpecialsInCart() {
+		this.specialsInCart = {};
 	}
 
 	TeudaOne() {
@@ -4240,6 +4259,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	populateSpecials() {
+		this.resetSpecialsInCart();
 		for (const ord of this.AllOrder) {
 			if (typeof ord.SpecialID !== 'number') {
 				continue;
