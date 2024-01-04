@@ -2412,7 +2412,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					for (const spc of special) {
 						const { TeudaQuantity, TeudaPackQuantity, TeudaBonusQuantity, TeudaItemNetPrice, ProductID, SpecialID, ID } = spc;
 
-						const product = this.productsHash[ProductID];
+						const product = this.productsHash[ProductID.toLowerCase()];
 
 						const specialInOrder = specialInAllOrder[SpecialID] || {};
 
@@ -3022,7 +3022,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					for (const spc of special) {
 						const { TeudaQuantity, TeudaPackQuantity, TeudaBonusQuantity, TeudaItemNetPrice, ProductID, SpecialID, ID } = spc;
 
-						const product = this.productsHash[ProductID];
+						const product = this.productsHash[ProductID.toLowerCase()];
 
 						const specialInOrder = specialInAllOrder[SpecialID] || {};
 
@@ -4252,7 +4252,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 
 			this.productsHash = JSON.parse(decompress(products)).reduce((prev, curr) => {
-				prev[curr.ProductId] = curr;
+				prev[(curr.ProductId || '').toLowerCase()] = curr;
 				return prev;
 			}, {});
 		}

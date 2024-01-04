@@ -719,7 +719,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	handleOpenSpecialDialog(specialID: number) {
 		this.handlePopulateProductHash();
 
-		const special = this.allSpecials.filter(spc => spc.SpecialID === specialID).map(spc => ({ ...this.productsHash[spc.ProductID], ...spc }));
+		const special = this.allSpecials.filter(spc => spc.SpecialID === specialID).map(spc => ({ ...this.productsHash[spc.ProductID.toLowerCase()], ...spc }));
 
 		this.dialog.open(SpecialInfoDialog, {
 			data: { special },
@@ -738,7 +738,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			}
 
 			this.productsHash = JSON.parse(decompress(products)).reduce((prev, curr) => {
-				prev[curr.ProductId] = curr;
+				prev[(curr.ProductId || '').toLowerCase()] = curr;
 				return prev;
 			}, {});
 		}
@@ -1297,7 +1297,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						for (const spc of special) {
 							const { TeudaQuantity, TeudaPackQuantity, TeudaBonusQuantity, TeudaItemNetPrice, ProductID, SpecialID } = spc;
 
-							const product = this.productsHash[ProductID];
+							const product = this.productsHash[ProductID.toLowerCase()];
 
 							const specialInOrder = specialInAllOrder[SpecialID] || {};
 
