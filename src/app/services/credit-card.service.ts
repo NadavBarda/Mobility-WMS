@@ -72,10 +72,6 @@ export class CreditCardService {
 
 		const data = await response.json();
 
-		if (data.error) {
-			throw new Error(data.error);
-		}
-
 		return data;
 	}
 	async handlePostNewOrderWithCredit(body: any) {
@@ -89,10 +85,6 @@ export class CreditCardService {
 		});
 
 		const data = await response.json();
-
-		if (data.error) {
-			throw new Error(data.error);
-		}
 
 		return data;
 	}

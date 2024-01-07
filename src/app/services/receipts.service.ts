@@ -29,6 +29,12 @@ export class ReceiptsService {
 	receiptSent = false;
 
 	sendingError = false;
+	sendingErroredWithTimeoutAndCredit = false;
+
+	creditFailureIdentifiers = {
+		teudaNum: '',
+		transactionID: '',
+	};
 
 	lastDocnumSent;
 
