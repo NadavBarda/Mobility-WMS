@@ -6,7 +6,7 @@
 				<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
 				<span style="color: white; font-size: 18px">חזרה</span>
 			</div>
-			<div class="header__title col">ניהול יעדי {{ isAgents ? 'סוכנים' : isGroups ? 'מחלקות' : 'לקוחות' }}</div>
+			<div class="header__title col">{{ isAdmin ? 'ניהול' : '' }} יעדי {{ isAgents ? 'סוכנים' : isGroups ? 'מחלקות' : 'לקוחות' }}</div>
 		</div>
 	</div>
 

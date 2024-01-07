@@ -14,35 +14,6 @@ import { UtilService } from 'src/app/services/util.service';
 import { monthsHeb } from 'src/app/Utility/constants';
 import { normalizeNumber } from 'src/app/Utility/functions';
 
-/**
- * Food data with nested structure.
- * Each node has a name and an optional list of children.
- */
-interface FoodNode {
-	name: string;
-	children?: FoodNode[];
-}
-
-const TREE_DATA: FoodNode[] = [
-	{
-		name: 'Fruit',
-		children: [{ name: 'Apple' }, { name: 'Banana' }, { name: 'Fruit loops' }],
-	},
-	{
-		name: 'Vegetables',
-		children: [
-			{
-				name: 'Green',
-				children: [{ name: 'Broccoli' }, { name: 'Brussels sprouts' }],
-			},
-			{
-				name: 'Orange',
-				children: [{ name: 'Pumpkins' }, { name: 'Carrots' }],
-			},
-		],
-	},
-];
-
 const toNormalNumber = ToNormalNumberPipe.prototype.transform;
 
 const goalsValues = ['currentYearGoal', 'total', 'advancementPercentage', 'lastYearTotal', 'growthPercentage'] as const;
@@ -58,14 +29,7 @@ const pageMode = ['agents', 'clients', 'groups'] as const;
 	styleUrls: ['./admin-goals.component.scss'],
 })
 export class AdminGoalsComponent implements OnInit, OnDestroy {
-	treeControl = new NestedTreeControl<FoodNode>(node => node.children);
-	dataSource = new MatTreeNestedDataSource<FoodNode>();
-
-	hasChild = (_: number, node: FoodNode) => !!node.children && node.children.length > 0;
-
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util: UtilService) {
-		this.dataSource.data = TREE_DATA;
-	}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util: UtilService) {}
 
 	goalsArrayDisplay;
 

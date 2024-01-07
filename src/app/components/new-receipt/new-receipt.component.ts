@@ -108,6 +108,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	destroy$ = new Subject<void>();
 
 	isSendingReceipt = false;
+	isSpecialTimeoutError = false;
 
 	canPayWithCreditCard = this._receipts.canPayWithCreditCard;
 	isEdittingExistingCard = false;
@@ -580,11 +581,16 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 				const shouldCountError = response.msg !== 'Receipt already exists' && response.msg !== 'Receipt already paid with different amount';
 
+				if (response.msg === 'request timed out') {
+					this.isSendingReceipt = false;
+					this._receipts.sendingErroredWithTimeoutAndCredit = true;
+					return;
+				}
+
 				if (response.err && shouldCountError) {
 					this.isSendingReceipt = false;
 					alert(response.msg);
 					console.error(creditBody);
-
 					return;
 				}
 
