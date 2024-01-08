@@ -152,6 +152,7 @@ import { LikutClientsWarehouseDialogComponent } from './components/likut-clients
 import { CreditCardPaymentComponent } from './components/credit-card-payment/credit-card-payment.component';
 import { MaskedInputComponent } from './components/masked-input/masked-input.component';
 import { DecideBarcodePipe } from './Pipes/decide-barcode.pipe';
+import { ErrorMessageWithTruckGifComponent } from './components/error-message-with-truck-gif/error-message-with-truck-gif.component';
 
 @NgModule({
 	declarations: [
@@ -287,6 +288,7 @@ import { DecideBarcodePipe } from './Pipes/decide-barcode.pipe';
 		CreditCardPaymentComponent,
 		MaskedInputComponent,
 		DecideBarcodePipe,
+  ErrorMessageWithTruckGifComponent,
 	],
 	imports: [
 		BrowserModule,

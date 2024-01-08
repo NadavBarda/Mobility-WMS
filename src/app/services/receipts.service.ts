@@ -4,6 +4,7 @@ import { decompress } from 'lz-string';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { NewReceiptBody, NewReceiptBodyWithClientName } from '../Interfaces/new-receipt-body';
 import { BanksList } from '../Interfaces/SQL-reports-responses';
+import { CreditCardService } from './credit-card.service';
 import { StoreService } from './store.service';
 
 export type Cheque = {
@@ -54,13 +55,14 @@ export class ReceiptsService {
 	useBanksList = false;
 	alertIfChequeIsFartherThanClosestDebt = false;
 	canPayWithCreditCard = false;
+	totalDebtMustBePaid = false;
 
 	emailForReceipt: null | string = null;
 
 	readonly shouldOpenEmailPopup$ = new BehaviorSubject<boolean>(false);
 	readonly emailOkToContinue$ = new BehaviorSubject<boolean>(false);
 
-	constructor(private http: HttpClient, private _ss: StoreService) {
+	constructor(private http: HttpClient, private _ss: StoreService, public _cc: CreditCardService) {
 		this.refreshReceiptsParameters();
 	}
 
@@ -78,6 +80,7 @@ export class ReceiptsService {
 		this.useBanksList = produceReceiptParameter.includes('6');
 		this.alertIfChequeIsFartherThanClosestDebt = produceReceiptParameter.includes('7');
 		this.canPayWithCreditCard = produceReceiptParameter.includes('8');
+		this.totalDebtMustBePaid = produceReceiptParameter.includes('9');
 	}
 
 	getAllReceipts(options) {
@@ -131,5 +134,22 @@ export class ReceiptsService {
 
 	getBanksList() {
 		return this._ss.get<BanksList>(`mobil/get-bank-list`);
+	}
+
+	resetAllState() {
+		this.lastDocnumSent = this.emailForReceipt = null;
+		this.receiptSent = this.sendingErroredWithTimeoutAndCredit = false;
+		this.chequesArray = [];
+		document.body.classList.remove('no-scroll');
+		this.shouldOpenEmailPopup$.next(false);
+		this.emailOkToContinue$.next(false);
+	}
+
+	handleFailedCreditCardPaymentAfterTimeout(payload: { TeudaNum: string; TransactionID: string }) {
+		this.creditFailureIdentifiers.teudaNum = payload.TeudaNum;
+		this.creditFailureIdentifiers.transactionID = payload.TransactionID;
+		this.sendingErroredWithTimeoutAndCredit = true;
+		this.chequesArray = [];
+		this._cc.resetFormValues();
 	}
 }

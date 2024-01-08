@@ -439,6 +439,11 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	checkIfLeftToPay(): boolean {
 		if (this.totalLeftToPay === 0) return true;
 
+		if (this._receipts.totalDebtMustBePaid) {
+			alert('סכום התשלום חייב להיות זהה לסכום החובות שסומנו');
+			return false;
+		}
+
 		const confirm = window.confirm('הוקש סכום שונה מסך כל החובות. האם להמשיך בהפקת הקבלה?');
 		return confirm;
 	}
@@ -583,7 +588,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 				if (response.msg === 'request timed out') {
 					this.isSendingReceipt = false;
-					this._receipts.sendingErroredWithTimeoutAndCredit = true;
+					this._receipts.handleFailedCreditCardPaymentAfterTimeout(response.payload);
 					return;
 				}
 

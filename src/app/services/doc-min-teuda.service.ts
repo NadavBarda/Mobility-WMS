@@ -113,13 +113,10 @@ export class DocMinTeudaService {
 
 	private buildMinDocTeudaRecord(minDocTeuda: MinDocTeuda[]) {
 		return minDocTeuda.reduce((p, c) => {
-			p[c.company] ||= {};
-			p[c.company][c.doctype] ||= [];
-			p[c.company][c.doctype].push({
-				clientid: c.clientid,
-				whataction: c.whataction,
-				minteuda: c.minteuda,
-			});
+			const { minteuda, whataction, clientid, doctype, company } = c;
+			p[company] ||= {};
+			p[company][doctype] ||= [];
+			p[company][doctype].push({ clientid, whataction, minteuda });
 			return p;
 		}, {} as MinDocTeudaRecord);
 	}
