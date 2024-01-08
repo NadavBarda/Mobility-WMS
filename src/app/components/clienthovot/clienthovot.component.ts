@@ -229,6 +229,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		this._receipts.lastDocnumSent = null;
 		this._receipts.emailForReceipt = null;
 		this._receipts.receiptSent = false;
+		this._receipts.sendingErroredWithTimeoutAndCredit = false;
 		this._receipts.chequesArray = [];
 		document.body.classList.remove('no-scroll');
 		this._receipts.shouldOpenEmailPopup$.next(false);

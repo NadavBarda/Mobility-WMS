@@ -22,6 +22,7 @@ import { DocMinTeudaService, MinDocTeuda, MinDocTeudaBaseWithAction, MinDocTeuda
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { BackendCreditTerms } from 'src/app/Interfaces/credit-payment';
 import { B2bService } from 'src/app/services/b2b.service';
+import { ReceiptsService } from 'src/app/services/receipts.service';
 
 type Heara = { text: string; id: number };
 
@@ -50,6 +51,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		private _util: UtilService,
 		public _text: TextService,
 		public _user: UserService,
+		public _receipts: ReceiptsService,
 	) {}
 
 	AllOrder = [];
@@ -369,8 +371,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		if (this.isCreditCardOrder) {
 			const parameters = this._cc.parameters$.value;
-			if (this._cc.hasParameters(parameters)) {
-			} else {
+			if (!this._cc.hasParameters(parameters)) {
 				this._cc.refreshParameters$.subscribe({
 					next: () => {
 						console.log('refreshed parameters');
@@ -2633,7 +2634,17 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			try {
 				const response = await this._cc.handlePostNewOrderWithCredit(creditBody);
 
-				const shouldCountError = response.msg !== 'Receipt already exists' && response.msg !== 'Receipt already paid with different amount';
+				
+
+				const shouldCountError =
+					response.msg !== 'Receipt already exists' && response.msg !== 'Receipt already paid with different amount' && response.msg !== 'Order already paid with different amount';
+
+				if (response.msg === 'request timed out') {
+					this._receipts.sendingErroredWithTimeoutAndCredit = false;
+					this._ss.OrderInProcess = false;
+					this._receipts.handleFailedCreditCardPaymentAfterTimeout(response.payload);
+					return;
+				}
 
 				if (response.err && shouldCountError) {
 					alert(response.msg);

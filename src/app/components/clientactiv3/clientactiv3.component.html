@@ -95,7 +95,7 @@
 							</div>
 							<div class="shop-activity__item-row row">
 								<div class="shop-activity__item-title">סיכום ביקור:</div>
-								<select class="shop-activity__item-select" formControlName="Reason">
+								<select class="shop-activity__item-select" formControlName="Reason" [multiple]="canSelectMultipleReasons || null">
 									<option value="{{ r.rid }}" *ngFor="let r of Reasons">{{ r.rds }}</option>
 								</select>
 							</div>

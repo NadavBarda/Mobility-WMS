@@ -52,6 +52,8 @@ export class Clientactiv2Component implements OnInit {
 
 	openOnExit = !!this._acr.snapshot.queryParams['exit'];
 
+	canSelectMultipleReasons = this._ss.CustomerInformation?.VisitMultipleReasons === '1';
+
 	ngOnInit(): void {
 		if (this._ss.OneClientInfo === null) {
 			this.router.navigate(['clients']);

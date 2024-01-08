@@ -149,7 +149,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 								}
 							}
 							try {
-								this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString);
+								this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString || '{}');
 							} catch (err) {
 								this.AllClients[y].string = '';
 							}

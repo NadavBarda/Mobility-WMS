@@ -60,6 +60,8 @@ export class ClientactivComponent implements OnInit {
 
 	openOnExit = this._acr.snapshot.queryParams['exit'] === 'true';
 
+	canSelectMultipleReasons = this._ss.CustomerInformation?.VisitMultipleReasons === '1';
+
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
 	ngOnInit(): void {
