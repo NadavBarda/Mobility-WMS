@@ -13,6 +13,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
 import { monthsHeb } from 'src/app/Utility/constants';
 import { normalizeNumber } from 'src/app/Utility/functions';
+import { goals as dummyGoals } from './dummy-group-goals';
 
 const toNormalNumber = ToNormalNumberPipe.prototype.transform;
 
@@ -172,7 +173,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	}
 
 	handleGroupClick(row: GroupGoalsDisplay) {
-		if (this.isAdmin) return;
+		// if (this.isAdmin) return;
 		this.selectedDrill$.next({ type: 'groups', field1: row.AgentId, field2: row.GroupId });
 		this.main = !this.main;
 	}
@@ -210,7 +211,8 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		this.handleClientEdit();
 	}
 
-	handleEditButtonGroup(agent: string, group: string) {
+	handleEditButtonGroup(e: Event, agent: string, group: string) {
+		e.stopPropagation();
 		document.body.classList.add('no-scroll');
 
 		this.selectedToEdit = this.goals.filter(gl => gl['AgentId'] == agent && gl['GroupId'] == group);
@@ -416,6 +418,15 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	}
 
 	getGroupsGoals() {
+		if (this._ss.isLocalhost) {
+			this.goals = dummyGoals;
+			this.goals$.next(this.goals);
+			const arr = this.getGroupsGoalsFormatted();
+
+			this.Loading = false;
+			this.goalsGroup$.next(arr);
+			return;
+		}
 		const callbacks = {
 			next: res => {
 				if (typeof res === 'string') {

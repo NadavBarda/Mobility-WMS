@@ -22,7 +22,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 		private device: DeviceInfoService,
 		private http: HttpClient,
 		public _alert: AlertService,
-	) { }
+	) {}
 
 	form = this._fb.group({
 		Report: ['', Validators.required],
@@ -68,6 +68,8 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 	addToVisitAlertText = '';
 
 	openOnExit = !!this._acr.snapshot.queryParams['exit'];
+
+	canSelectMultipleReasons = this._ss.CustomerInformation?.VisitMultipleReasons === '1';
 
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
@@ -126,10 +128,12 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 							alert('ישנה תקלה,אנא נסה שנית מאוחר יותר - ביקור נשמר');
 							this.Loading = false;
 
+							const ResonID = Array.isArray(this.form.controls['Reason'].value) ? this.form.controls['Reason'].value[0] : this.form.controls['Reason'].value;
+
 							var newSave = {
 								VisitID: this.NewCartBikor,
 								ClientID: this._ss.OneClientInfo.ClientId,
-								ResonID: this.form.controls['Reason'].value,
+								ResonID,
 								Remark: this.StatusRemark,
 								PicName: parsed.PicName || '0',
 								company: this._ss.OneClientInfo.company,
@@ -147,10 +151,11 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 					err => {
 						alert('ישנה תקלה,אנא נסה שנית מאוחר יותר - ביקור נשמר');
 						this.Loading = false;
+						const ResonID = Array.isArray(this.form.controls['Reason'].value) ? this.form.controls['Reason'].value[0] : this.form.controls['Reason'].value;
 						var newSave = {
 							VisitID: this.NewCartBikor,
 							ClientID: this._ss.OneClientInfo.ClientId,
-							ResonID: this.form.controls['Reason'].value,
+							ResonID,
 							ResonVisitID: this.form.controls.reasonVisit.value,
 							Remark: this.StatusRemark,
 							PicName: parsed.PicName || '0',
@@ -179,7 +184,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 				this._ss.GetAllReportsAgentReasons().subscribe(res => {
 					if (typeof res === 'string') {
-						return
+						return;
 					}
 					this.Reasons = res;
 					this.Reasons = this.Reasons.recordset;
@@ -259,10 +264,19 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 		this.StatusRemark = this.form.controls['Report'].value;
 
-		for (let x = 0; x < this.Reasons.length; x++) {
-			if (this.form.controls['Reason'].value === this.Reasons[x].rid) {
-				this.ReasonRemark = this.Reasons[x].rds;
-				break;
+		if (this.canSelectMultipleReasons && this.form.controls['Reason'].value?.length) {
+			const statusRemarkReasonsText = 'סיבות שנבחרו: ' + (this.form.controls['Reason'].value as unknown as string[]).map(id => this.Reasons.find(r => r.rid === id)?.rds).join(', ') + '.';
+			const id = this.form.controls['Reason'].value[0];
+			this.ReasonRemark = this.Reasons.find(r => r.rid === id)?.rds ?? '';
+			if (this.ReasonRemark) {
+				this.StatusRemark = statusRemarkReasonsText + ' ' + this.StatusRemark;
+			}
+		} else {
+			for (let x = 0; x < this.Reasons.length; x++) {
+				if (this.form.controls['Reason'].value === this.Reasons[x].rid) {
+					this.ReasonRemark = this.Reasons[x].rds;
+					break;
+				}
 			}
 		}
 
@@ -278,12 +292,14 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 		this.NewCartBikor = this.NewCartBikor + '000' + this._ss.AgentIdConnected;
 
+		const ResonID = Array.isArray(this.form.controls['Reason'].value) ? this.form.controls['Reason'].value[0] : this.form.controls['Reason'].value;
+
 		this.BikorString = {
 			Enter: this.KnisaTime,
 			Exit: this.ExitTime,
 			VisitID: this.NewCartBikor,
 			ClientID: this._ss.OneClientInfo.ClientId,
-			ResonID: this.form.controls['Reason'].value,
+			ResonID,
 			Remark: this.StatusRemark,
 			PicName: this.image?.name || '0',
 			company: this._ss.OneClientInfo.company,
@@ -303,7 +319,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 				.BikorConfirmnew({
 					VisitID: this.NewCartBikor,
 					ClientID: this._ss.OneClientInfo.ClientId,
-					ResonID: this.form.controls['Reason'].value,
+					ResonID,
 					Remark: this.StatusRemark,
 					PicName: this.image?.name || '0',
 					company: this._ss.OneClientInfo.company,
@@ -330,10 +346,12 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 							alert('ישנה תקלה,אנא נסה שנית');
 							this.Loading = false;
 
+							const ResonID = Array.isArray(this.form.controls['Reason'].value) ? this.form.controls['Reason'].value[0] : this.form.controls['Reason'].value;
+
 							var save = {
 								VisitID: this.NewCartBikor,
 								ClientID: this._ss.OneClientInfo.ClientId,
-								ResonID: this.form.controls['Reason'].value,
+								ResonID,
 								Remark: this.StatusRemark,
 								PicName: this.image?.name || '0',
 								company: this._ss.OneClientInfo.company,
@@ -351,10 +369,11 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 					err => {
 						alert('ישנה תקלה,אנא נסה שנית');
 						this.Loading = false;
+						const ResonID = Array.isArray(this.form.controls['Reason'].value) ? this.form.controls['Reason'].value[0] : this.form.controls['Reason'].value;
 						var save = {
 							VisitID: this.NewCartBikor,
 							ClientID: this._ss.OneClientInfo.ClientId,
-							ResonID: this.form.controls['Reason'].value,
+							ResonID,
 							Remark: this.StatusRemark,
 							PicName: '0',
 							company: this._ss.OneClientInfo.company,
