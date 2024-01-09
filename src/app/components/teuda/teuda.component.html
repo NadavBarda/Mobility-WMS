@@ -350,7 +350,7 @@
 										</div>
 										<div class="order-step__product-block-box" *ngIf="this._ss.SeeTotalPrice !== '1'">
 											<div class="order-step__product-block-box-title">סה"כ</div>
-											<div class="order-step__product-block-box-price order-step__product-block-box-price_green">
+											<div class="order-step__product-block-box-price"  [ngClass]="{ 'order-step__product-block-box-price_green': product.Price !== product.PermPrice }">
 												{{ product.TeudaTotalRow | number : '1.0-2' : 'en-US' }}
 											</div>
 										</div>
@@ -372,6 +372,7 @@
 												type="text"
 												[placeholder]="product.TeudaItemRemark"
 												style="width: auto; height: 30px; font-size: 15px"
+												class="remark-input"
 												#remarkInput
 												(input)="handleChangeRemark(product, $event)"
 											/>
@@ -714,7 +715,7 @@
 						<ng-container *ngIf="!isReclamationOrder && !isCatalogAgent; else notRegularOrderBlock">
 							<div class="order-step__block-row">
 								<div class="order-step__block-row-title">חתימה</div>
-								<textarea class="order-step__block-row-textatea order-step__block-row-textatea_delete"></textarea>
+								<textarea class="order-step__block-row-textatea order-step__block-row-textatea_delete" class="remark-input"></textarea>
 								<div class="order-step__block-row-delete"></div>
 							</div>
 							<div class="order-step__block-row order-step__block-row_border-none">
