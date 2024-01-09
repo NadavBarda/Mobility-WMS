@@ -372,6 +372,7 @@
 												type="text"
 												[placeholder]="product.TeudaItemRemark"
 												style="width: auto; height: 30px; font-size: 15px"
+												class="remark-input"
 												#remarkInput
 												(input)="handleChangeRemark(product, $event)"
 											/>
@@ -714,7 +715,7 @@
 						<ng-container *ngIf="!isReclamationOrder && !isCatalogAgent; else notRegularOrderBlock">
 							<div class="order-step__block-row">
 								<div class="order-step__block-row-title">חתימה</div>
-								<textarea class="order-step__block-row-textatea order-step__block-row-textatea_delete"></textarea>
+								<textarea class="order-step__block-row-textatea order-step__block-row-textatea_delete" class="remark-input"></textarea>
 								<div class="order-step__block-row-delete"></div>
 							</div>
 							<div class="order-step__block-row order-step__block-row_border-none">
