@@ -27,6 +27,7 @@ import ChangedDate from 'src/app/Helpers/changedDate';
 import { CreditOrderDoctypes } from 'src/app/Interfaces/credit-payment';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { DocMinTeudaService, MinDocTeudaBaseWithActionAndDoctype } from 'src/app/services/doc-min-teuda.service';
+import { DoctypeService } from 'src/app/services/doctype.service';
 
 const staticDoctypeProps = {
 	DocParams: 0,
@@ -76,6 +77,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		private _storage: StorageService,
 		private _style: AppStyleService,
 		private _cc: CreditCardService,
+		public _doctype: DoctypeService,
 	) {}
 
 	readonly form = this._fb.group({
@@ -296,6 +298,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		if (docTypeFromLS) {
 			this.AllDocTypesSave = JSON.parse(decompress(docTypeFromLS));
+			this._doctype.buildDoctypeNamesRecord(this.AllDocTypesSave);
+
 		}
 
 		if (localStorage.getItem('Admin') !== null) {

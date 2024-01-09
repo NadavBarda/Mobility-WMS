@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy, ElementRef, Input, Inject, AfterViewInit } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, ElementRef, Input, Inject, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
@@ -62,6 +62,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private _cookies: CookieService,
 		private _storage: StorageService,
 		public _b2b: B2bService,
+		private _change:ChangeDetectorRef,
 	) {}
 
 	form = this._fb.group({
@@ -308,6 +309,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	showLastDatePriceAndQuantityInsteadOfBarcodes = this._ss.CustomerInformation.SeeBarcode === '8';
 	dontLimitBarcodeTo5DigitsInPopup = ['3', '4', '8'].includes(this._ss.CustomerInformation.SeeBarcode);
 	calculatePackagesTotalQuantity = this._ss.CustomerInformation.ShowTranslatedQuantity === '1';
+	readonly itemRemarkPlaceholder = 'הוסף הערה...';
 
 	isProduction = environment.production;
 	isTestEnvForPictureSnapScroll = location.href.includes('test.mobilityltd') || !this.isProduction;
@@ -3148,7 +3150,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 200);
 	}
 
-	KolHamozarim() {
+	KolHamozarim(options?: { sortAlphabetically: boolean }) {
 		this.virtualScroll.scrollToIndex(0);
 		this.SearchErrorPop = false;
 
@@ -3162,6 +3164,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.LastBoughtOn = false;
 
 		this.AllProducts = this.AllProductsSearch;
+
+		if (options?.sortAlphabetically) {
+			this._change.detach();
+			this.AllProductsSearch.sort((a, b) => (a.Product_Name || '').trim().localeCompare(b.Product_Name || ''));
+			this.AllProducts = [...this.AllProductsSearch];
+			this._change.detectChanges();
+			this._change.reattach();
+		}
 
 		for (let x = 0; x < this.AllProducts.length; x++) {
 			this.AllProducts[x].present.showContent = false;
@@ -6273,6 +6283,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (this._ss.CustomerInformation.ProductWeightType === '1') {
 			this.handleWeightTypeMarking();
+		}
+
+		if (this._ss.CustomerInformation.SortProductGroups === '1') {
+			this.groupSort.setValue('2');
+			this.GroupsSearch.sort((a, b) => a.GroupName.localeCompare(b.GroupName));
+			this.Groups.sort((a, b) => a.GroupName.localeCompare(b.GroupName));
 		}
 
 		this.GeneralFunction();

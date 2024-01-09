@@ -26,7 +26,7 @@
 			--popup_filter_height: 224px;
 		}
 	}
-	
+
 }
 
 @media screen and (min-width: 768px) {
@@ -470,6 +470,10 @@
 						line-height: 12px;
 						letter-spacing: 0;
 						color: black;
+
+						&.remark-input{
+							border:4px solid black;
+						}
 					}
 
 					&_active {
@@ -577,6 +581,10 @@
 
 			&_margin {
 				margin-top: 8px;
+			}
+
+			&_pad-left{
+				padding-left: 16px;
 			}
 
 			&_margin-top {

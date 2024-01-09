@@ -350,7 +350,7 @@
 										</div>
 										<div class="order-step__product-block-box" *ngIf="this._ss.SeeTotalPrice !== '1'">
 											<div class="order-step__product-block-box-title">סה"כ</div>
-											<div class="order-step__product-block-box-price order-step__product-block-box-price_green">
+											<div class="order-step__product-block-box-price"  [ngClass]="{ 'order-step__product-block-box-price_green': product.Price !== product.PermPrice }">
 												{{ product.TeudaTotalRow | number : '1.0-2' : 'en-US' }}
 											</div>
 										</div>

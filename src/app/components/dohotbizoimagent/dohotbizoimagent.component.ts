@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
-import { Subject, takeUntil, BehaviorSubject, Observable } from 'rxjs';
+import { Subject, takeUntil, BehaviorSubject, Observable, map, combineLatest } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
 
 @Component({
@@ -35,7 +35,7 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 	monthly = [];
 	monthly$ = new BehaviorSubject<any[]>(this.monthly);
 
-	loading = false;
+	loading = true;
 
 	month = new Date().getMonth();
 
@@ -49,6 +49,14 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 	totalYaadPercentage$ = new BehaviorSubject(0);
 	averageYaad$ = new BehaviorSubject(0);
 	totalAhuz$ = new BehaviorSubject(0);
+
+	totalMonth$ = this.monthly$.pipe(map(monthly => monthly.reduce((p, c) => p + c.tot, 0)));
+	totalLastYearMonth$ = this.monthly$.pipe(map(monthly => monthly.reduce((p, c) => p + c.ltot, 0)));
+	totalYaadMonth$ = this.monthly$.pipe(map(monthly => monthly.reduce((p, c) => p + c.yaad, 0)));
+	totalYaadPercentageMonth$ = combineLatest([this.totalMonth$, this.totalYaadMonth$]).pipe(map(([total, yaad]) => (total / yaad) * 100));
+	totalAhuzMonth$ = this.monthly$.pipe(map(monthly => monthly.reduce((p, c) => p + c.ahuz, 0)));
+	averageYaadMonth$ = this.monthly$.pipe(map(monthly => monthly.reduce((p, c) => p + c.yaad, 0) / monthly.length));
+	
 
 	hasYaad = false;
 
@@ -102,31 +110,39 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
-			this._ss.GetBizoim().subscribe(res => {
-				this.BizoimCompany = res;
-				this.BizoimCompany = this.BizoimCompany.recordset;
+			this._ss.GetBizoim().subscribe({
+				next: res => {
+					this.BizoimCompany = res;
+					this.BizoimCompany = this.BizoimCompany.recordset;
 
-				for (let x = 0; x < this.BizoimCompany.length; x++) {
-					const element = this.BizoimCompany[x];
-					if (element.Yaad2 || element.Yaad) {
-						element.currentYearGoal = element.Yaad2 || element.Yaad;
+					for (let x = 0; x < this.BizoimCompany.length; x++) {
+						const element = this.BizoimCompany[x];
+						if (element.Yaad2 || element.Yaad) {
+							element.currentYearGoal = element.Yaad2 || element.Yaad;
+						}
+						if (element.Yaad2 || element.Yaad) {
+							element.advancementPercentage = isFinite(element.Tot / (element.Yaad2 || element.Yaad)) ? (element.Tot / element.currentYearGoal) * 100 : 0;
+						}
+						if (this.BizoimCompany[x].cm === 1) {
+							this.Bizoim.push(this.BizoimCompany[x]);
+						}
 					}
-					if (element.Yaad2 || element.Yaad) {
-						element.advancementPercentage = isFinite(element.Tot / (element.Yaad2 || element.Yaad)) ? (element.Tot / element.currentYearGoal) * 100 : 0;
-					}
-					if (this.BizoimCompany[x].cm === 1) {
-						this.Bizoim.push(this.BizoimCompany[x]);
-					}
-				}
 
-				const biz = this.Bizoim;
-				this.total$.next(biz.reduce((p, c) => p + c.Tot, 0));
-				this.average$.next(this.total$.value / (new Date().getMonth() + 1));
-				this.totalLastYear$.next(biz.reduce((p, c) => p + c.Ltot, 0));
-				this.totalYaad$.next(biz.reduce((p, c) => p + (c.Yaad2 || c.Yaad || 0), 0));
-				this.averageYaad$.next(this.totalYaad$.value / this.Bizoim.length);
-				this.totalYaadPercentage$.next((this.total$.value / this.totalYaad$.value) * 100);
-				this.totalAhuz$.next(biz.reduce((p, c) => p + c.Ahuz, 0));
+					const biz = this.Bizoim;
+					this.total$.next(biz.reduce((p, c) => p + c.Tot, 0));
+					this.average$.next(this.total$.value / (new Date().getMonth() + 1));
+					this.totalLastYear$.next(biz.reduce((p, c) => p + c.Ltot, 0));
+					this.totalYaad$.next(biz.reduce((p, c) => p + (c.Yaad2 || c.Yaad || 0), 0));
+					this.averageYaad$.next(this.totalYaad$.value / this.Bizoim.length);
+					this.totalYaadPercentage$.next((this.total$.value / this.totalYaad$.value) * 100);
+					this.totalAhuz$.next(biz.reduce((p, c) => p + c.Ahuz, 0));
+
+					this.loading = false;
+				},
+				error: () => {
+					alert('ישנה תקלה בשרת');
+					history.back();
+				},
 			});
 		} else {
 			this.router.navigate(['login']);

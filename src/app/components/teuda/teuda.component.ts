@@ -569,11 +569,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.buildItempackRecord();
 		}
 
-		console.log(this.AllOrder && this.AllOrder[0]);
 		this.handleObligoCheck({ alertObligoWarning: true });
 		this.GeneralFunction();
 
-		console.log(this.AllOrder && this.AllOrder[0]);
+		console.log(this.AllOrder);
 
 		if (this.hasSpecials) {
 			this.populateSpecials();
@@ -2633,8 +2632,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			};
 			try {
 				const response = await this._cc.handlePostNewOrderWithCredit(creditBody);
-
-				
 
 				const shouldCountError =
 					response.msg !== 'Receipt already exists' && response.msg !== 'Receipt already paid with different amount' && response.msg !== 'Order already paid with different amount';

@@ -49,7 +49,7 @@ export class GetBackgroundDirective implements OnChanges {
 			}
 
 			if (!this.Azmana && !this.Ahzara && this.Azaha) {
-				color = 'var(--invalid-color)';
+				color = 'blue';
 			}
 
 			el.style.background = color;
