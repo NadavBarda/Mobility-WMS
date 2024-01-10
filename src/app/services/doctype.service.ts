@@ -1,5 +1,11 @@
 import { Injectable } from '@angular/core';
-import { AllDocTypes, DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
+import { AllDocTypes, DocTypeDefinitions, DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
+
+export const doctypeOptions = {
+	0: 'order',
+	1: 'return',
+	2: 'virtual',
+} as const;
 
 @Injectable({
 	providedIn: 'root',
@@ -7,6 +13,14 @@ import { AllDocTypes, DocTypesNumToName } from '../Interfaces/SQL-morning-respon
 export class DoctypeService {
 	private doctypeNamesRecord: Record<number, string> = {};
 	private doctypesPerClient: Record<string, number[]> = {};
+
+	doctypesSet: Set<number> = new Set();
+	doctypesDefinitions: DocTypeDefinitions[] = [];
+	typesOfDoctypes: { [P in typeof doctypeOptions[keyof typeof doctypeOptions]]: Set<number> } = {
+		order: new Set(),
+		return: new Set(),
+		virtual: new Set(),
+	};
 
 	constructor() {}
 
@@ -16,6 +30,7 @@ export class DoctypeService {
 			return;
 		}
 		this.doctypeNamesRecord = doctypes.reduce((acc, doctype) => {
+			this.doctypesSet.add(doctype.DocType);
 			acc[doctype.DocType] = doctype.DocName;
 			return acc;
 		}, {});
@@ -27,6 +42,7 @@ export class DoctypeService {
 			return;
 		}
 		this.doctypesPerClient = doctypes.reduce((acc, doctype) => {
+			this.doctypesSet.add(doctype.DocType);
 			acc[doctype.ClientID] ||= [];
 			acc[doctype.ClientID].push(doctype.DocType);
 			return acc;
@@ -35,9 +51,17 @@ export class DoctypeService {
 
 	buildDoctypeNamesAndDoctypesPerClient(doctypes: AllDocTypes[]): void {
 		for (const doctype of doctypes) {
+			this.doctypesSet.add(doctype.DocType);
 			this.doctypeNamesRecord[doctype.DocType] = doctype.DocName;
 			this.doctypesPerClient[doctype.ClientID] ||= [];
 			this.doctypesPerClient[doctype.ClientID].push(doctype.DocType);
+		}
+	}
+
+	buildDoctypesDefinitions(): void {
+		if (!this.doctypesDefinitions.length || !('Typeof' in this.doctypesDefinitions[0])) return;
+		for (const doctype of this.doctypesDefinitions) {
+			this.typesOfDoctypes[doctypeOptions[doctype.Typeof]].add(doctype.DocType);
 		}
 	}
 
@@ -55,6 +79,10 @@ export class DoctypeService {
 
 	resetDoctypeNames(): void {
 		this.doctypeNamesRecord = {};
+	}
+
+	resetDoctypesPerClient(): void {
+		this.doctypesPerClient = {};
 	}
 
 	getAllDoctypeNames(doctypes: number[]): { doctype: number; name: string }[] {

@@ -1052,6 +1052,7 @@
 // end response for web
 
 .report-table {
+
 	&__table {
 		&-head {
 			padding-left: var(--scrollbar-width);
@@ -1652,4 +1653,18 @@ section.sticky-headers {
 	top: 0;
 	left: 50%;
 	transform: translateX(-50%);
+}
+
+.header{
+	&__search{
+		position: relative;
+
+		& .totals{
+			width:100%;
+			position: absolute;
+			bottom: -20px;
+			color:#fff;
+			text-align:center;
+		}
+	}
 }

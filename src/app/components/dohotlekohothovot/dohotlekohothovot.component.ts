@@ -182,19 +182,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 			await this.handleAdminGetAllClients();
 		}
 
-		this.AllClientsSearch =
-			this.MainAc =
-			this.AllClients =
-				this.AllClients.filter(client => {
-					if (client.COD != 0) {
-						// Hijack loop to get longest name
-						this.longestName = Math.max(this.longestName, client.Client_Name.length);
-						return true;
-					}
-					return false;
-				});
-
-		console.log(this.AllClients);
+		this.handleSetLongestName();
 
 		this.allClientsSum$.next(this.AllClients.reduce((prev, curr) => prev + curr.COD, 0));
 
@@ -217,6 +205,25 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
+	}
+
+	handleSetLongestName() {
+		if (this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin?.length) {
+			this.longestName = this.AllClientsSearch.reduce((prev, curr) => Math.max(prev, curr.Client_Name.length), 0);
+			return;
+		}
+
+		this.AllClientsSearch =
+			this.MainAc =
+			this.AllClients =
+				this.AllClients.filter(client => {
+					if (client.COD != 0) {
+						// Hijack loop to get longest name
+						this.longestName = Math.max(this.longestName, client.Client_Name.length);
+						return true;
+					}
+					return false;
+				});
 	}
 
 	handleCheck(client) {
@@ -242,7 +249,8 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 			return;
 		}
 		if (this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin) {
-			this.AllClients = this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin;
+			this.AllClientsSearch = this.MainAc = this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin;
+			this.AllClients = this.AllClientsSearch.filter(client => this._ss.allClientsFromDohotLekohotHovotAdminSet.has(client.ClientId));
 			return;
 		}
 		try {
@@ -377,7 +385,8 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 			if (this._ss.OneClientInfoDebt) {
 				this._ss.ClientFromDohot = 1;
 
-				this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin = this.AllClients;
+				this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin = this.MainAc;
+				this._ss.allClientsFromDohotLekohotHovotAdminSet = new Set(this.AllClients.map(c => c.ClientId));
 
 				this.router.navigate(['client-hovot']);
 			}
@@ -560,30 +569,29 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	handleAdvancedSearch(action: 'clear' | 'all' | 'single') {
 		this.form.controls['ClientSearch'].setValue('');
 
-		if (action !== 'single') {
-			this.AllClients = this.AllClientsSearch;
-		} else {
-			if (this.agents.value?.length) {
-				this.AllClients = this.AllClientsSearch.filter(client => {
-					if (this.withSingleAgentQuery) {
-						if (this.agents.value.find(ag => ag.AgentID === client.CustAgentCode)) {
-							return true;
-						}
-					} else {
-						for (const a of client.agent) {
-							if (this.agents.value.find(ag => ag.AgentID === a)) {
-								return true;
-							}
-						}
-					}
-					return false;
-				});
-			} else {
-				this.AllClients = this.AllClientsSearch;
-			}
-		}
+		this.figureOutNewClientsValue(action);
 
 		this.refreshSubjects('allClientsSum');
+	}
+
+	figureOutNewClientsValue(action: 'clear' | 'all' | 'single') {
+		if (action !== 'single' || !this.agents.value?.length) {
+			this.AllClients = this.AllClientsSearch;
+			return;
+		}
+
+		this.AllClients = this.AllClientsSearch.filter(client => {
+			if (this.withSingleAgentQuery) {
+				return this.agents.value.some(ag => ag.AgentID === client.CustAgentCode);
+			} else {
+				for (const a of client.agent) {
+					if (this.agents.value.find(ag => ag.AgentID === a)) {
+						return true;
+					}
+				}
+			}
+			return false;
+		});
 	}
 
 	sortByChecked() {

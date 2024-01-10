@@ -23,6 +23,7 @@
 						<input class="header__search-input" type="text" placeholder="חפש" formControlName="Search" id="search-Input" style="text-align: center; direction: rtl" />
 					</form>
 					<button class="header__clear-icon" (click)="SearchClear()"></button>
+					<span class="totals"> מציג סה"כ ({{ Teudot?.length || 0 }}) תעודות</span>
 				</div>
 			</div>
 

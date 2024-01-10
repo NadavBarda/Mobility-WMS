@@ -30,6 +30,7 @@ import { arithmeticWithFloatingNumber, normalizeNumber } from 'src/app/Utility/f
 import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { B2bService } from 'src/app/services/b2b.service';
+import { DoctypeService } from 'src/app/services/doctype.service';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -62,7 +63,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private _cookies: CookieService,
 		private _storage: StorageService,
 		public _b2b: B2bService,
-		private _change:ChangeDetectorRef,
+		private _change: ChangeDetectorRef,
+		private _doctypes: DoctypeService,
 	) {}
 
 	form = this._fb.group({
@@ -293,7 +295,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	inlineConcentratedPopupSize = 124;
 	mediumConcentratedPopupSize = 350;
 	mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
-	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && this._ss.DocType !== 74 && !isSpecialRefundDoctype(this._ss.DocType));
+	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && !this.resolveIfDocIsOfReturnsType());
 	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1';
 	canShowClientYaad = this._ss.CustomerInformation.YaadClients === '2';
 	packQuantityText = this._ss.CustomerInformation.PackQuantityText === '1' ? 'כמות' : 'אריזות';
@@ -1000,7 +1002,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 							if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
 								for (let x = 0; x < this.AllProductsSearch.length; x++) {
-									if (this._ss.DocType === 74 || isSpecialRefundDoctype(this._ss.DocType)) {
+									if (this.resolveIfDocIsOfReturnsType()) {
 										this.AllProductsSearch[x].qt = 0;
 									}
 									if (this.AllProductsSearch[x].NumOfTimes > 0) {
@@ -1042,7 +1044,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								}
 							} else {
 								for (let x = 0; x < this.AllProductsSearch.length; x++) {
-									if (this._ss.DocType === 74 || isSpecialRefundDoctype(this._ss.DocType)) {
+									if (this.resolveIfDocIsOfReturnsType()) {
 										this.AllProductsSearch[x].qt = 0;
 									}
 								}
@@ -1290,7 +1292,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 								if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
 									for (let x = 0; x < this.AllProductsSearch.length; x++) {
-										if (this._ss.DocType === 74 || isSpecialRefundDoctype(this._ss.DocType)) {
+										if (this.resolveIfDocIsOfReturnsType()) {
 											this.AllProductsSearch[x].qt = 0;
 										}
 										if (this.AllProductsSearch[x].NumOfTimes > 0) {
@@ -1331,7 +1333,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									}
 								} else {
 									for (let x = 0; x < this.AllProductsSearch.length; x++) {
-										if (this._ss.DocType === 74 || isSpecialRefundDoctype(this._ss.DocType)) {
+										if (this.resolveIfDocIsOfReturnsType()) {
 											this.AllProductsSearch[x].qt = 0;
 										}
 									}
@@ -1586,7 +1588,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 						if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
 							for (let x = 0; x < this.AllProductsSearch.length; x++) {
-								if (this._ss.DocType === 74 || isSpecialRefundDoctype(this._ss.DocType)) {
+								if (this.resolveIfDocIsOfReturnsType()) {
 									this.AllProductsSearch[x].qt = 0;
 								}
 								if (this.AllProductsSearch[x].NumOfTimes > 0) {
@@ -1624,7 +1626,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							}
 						} else {
 							for (let x = 0; x < this.AllProductsSearch.length; x++) {
-								if (this._ss.DocType === 74 || isSpecialRefundDoctype(this._ss.DocType)) {
+								if (this.resolveIfDocIsOfReturnsType()) {
 									this.AllProductsSearch[x].qt = 0;
 								}
 								this.AllProducts = this.AllProductsSearch;
@@ -1855,7 +1857,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
 				for (let x = 0; x < this.AllProductsSearch.length; x++) {
-					if (this._ss.DocType === 74 || isSpecialRefundDoctype(this._ss.DocType)) {
+					if (this.resolveIfDocIsOfReturnsType()) {
 						this.AllProductsSearch[x].qt = 0;
 					}
 					if (this.AllProductsSearch[x].NumOfTimes > 0) {
@@ -1893,7 +1895,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			} else {
 				for (let x = 0; x < this.AllProductsSearch.length; x++) {
-					if (this._ss.DocType === 74 || isSpecialRefundDoctype(this._ss.DocType)) {
+					if (this.resolveIfDocIsOfReturnsType()) {
 						this.AllProductsSearch[x].qt = 0;
 					}
 					this.AllProducts = this.AllProductsSearch;
@@ -6216,7 +6218,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const { UnBlockQty } = this._ss.CustomerInformation,
 				{ DocType } = this._ss;
 
-			if (DocType === 74 || isSpecialRefundDoctype(DocType)) {
+			if (this.resolveIfDocIsOfReturnsType()) {
 				if (UnBlockQty === '1' || UnBlockQty === '3') {
 					this.shouldOverrideAgentProductQuantities = true;
 				}
@@ -6230,6 +6232,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				return;
 			}
 		}
+	}
+
+	resolveIfDocIsOfReturnsType(doc: string | number = this._ss.DocType) {
+		if (!this._doctypes.doctypesDefinitions.length) return isSpecialRefundDoctype(doc) || +doc === 74;
+		return isSpecialRefundDoctype(doc) || this._doctypes.typesOfDoctypes.return.has(+doc);
 	}
 
 	handleBlockInputs() {
@@ -6483,7 +6490,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleOnlyInPriceListParameter() {
-		if (this._ss.CustomerInformation.OnlyInClientPriceList !== '1' || this._ss.DocType === 74) return;
+		if (this._ss.CustomerInformation.OnlyInClientPriceList !== '1' || this.resolveIfDocIsOfReturnsType()) return;
 
 		const priceListSet = new Set(this.FilterMehironim.map(mehiron => mehiron.it));
 

@@ -24,6 +24,10 @@
 		</div>
 	</header>
 
+	<div class="flex-row" *ngIf="(device.isWebview$ | async) === false">
+		<app-excel-button [downloadFunction]="downloadExcel" [agents$]="agents$"></app-excel-button>
+	</div>
+
 	<div class="dashboard-tables__row dashboard-tables__row_scroll">
 		<table class="dashboard-tables__table-big table" cellspacing="0" cellpadding="0">
 			<thead class="table__head" #thead>

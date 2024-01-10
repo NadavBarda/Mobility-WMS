@@ -32,6 +32,7 @@ import {
 	ItemPacks,
 	AllMGroup,
 	DocTypesNumToName,
+	DocTypeDefinitions,
 } from '../Interfaces/SQL-morning-responses';
 import { MinDocTeuda } from '../services/doc-min-teuda.service';
 import { SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
@@ -135,7 +136,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V647.8';
+	VersionNumber = 'V647.9';
 
 	SaveTeudotDohot = null;
 
@@ -260,6 +261,7 @@ export class StoreService {
 
 	// use instead of sending query on back from client-hovot
 	copyOfAllClientsFromDohotLekohotHovotAdmin;
+	allClientsFromDohotLekohotHovotAdminSet = new Set<string>();
 
 	get = <TResponse = void>(path: string, params = new HttpParams()) => this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
 
@@ -368,6 +370,9 @@ export class StoreService {
 		return this.get<AllProductsPricess>(`mobil/user/allproductspricessnew/${this.AgentIdConnected}`);
 	}
 
+	GetAllDoctypesDefinitions() {
+		return this.get<DocTypeDefinitions>('mobil/user/docstype');
+	}
 	//GetAllClientChoosenDebt (11) ---> (טבלת מספר תעודות חובות)
 
 	GetOneClientInfoDebt(ClientId) {
