@@ -3,8 +3,10 @@ import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, fromEvent, Observable, Subscription } from 'rxjs';
+import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { StoreService } from 'src/app/services/store.service';
-import { UtilService } from 'src/app/services/util.service';
+import { ExcelObject, UtilService } from 'src/app/services/util.service';
+import { utils, writeFile } from 'xlsx';
 
 type AgentParams = { AgentID: string; UserName: string; Password: string };
 
@@ -14,7 +16,7 @@ type AgentParams = { AgentID: string; UserName: string; Password: string };
 	styleUrls: ['./admin-users.component.scss'],
 })
 export class AdminUsersComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _util: UtilService) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _util: UtilService, public device: DeviceInfoService) {}
 
 	agents = [];
 	agents$ = new BehaviorSubject([]);
@@ -85,7 +87,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 			this.router.navigate(['clients']);
 			return;
 		}
-		
+
 		this.canChangePassword();
 
 		if (localStorage.getItem('CustNum') !== null) {
@@ -329,5 +331,45 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 		this._util.sortWithIndex(value, i, arrayToSort);
 
 		this.agents$.next([...this.agents$.value]);
+	}
+
+	downloadExcel() {
+		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
+
+		// const longestStringInColumn: any = {};
+
+		dataObject.data = this.agents$.value.map(agent => {
+			const obj: { [key: string]: string | number } = {
+				'שם סוכן': agent.UserName,
+				'קוד סוכן': agent.AgentID,
+				סיסמה: agent.Password,
+				סטטוס: agent.Logged === '1' ? 'מחובר' : 'לא מחובר',
+				מנהל: agent.Admin,
+			};
+			if (this.hasB2BAgentResponsibleColumnArrivingFromSQLTable) {
+				obj['סוכן B2B'] = agent.ClientAgent;
+			}
+
+			// for (const entry of Object.entries(obj)) {
+			// 	longestStringInColumn[entry[0]] ??= 0;
+			// 	longestStringInColumn[entry[0]] = Math.max(String(entry[1]).length, longestStringInColumn[entry[0]], 3);
+			// }
+			return obj;
+		});
+
+		dataObject.filename = 'סוכנים';
+
+		// console.log({ longestStringInColumn });
+
+		const ws = utils.json_to_sheet(dataObject.data);
+
+		// ws['!cols'] = Object.values(longestStringInColumn).map((columnWidth: number) => ({ wch: columnWidth }));
+
+		const wb = utils.book_new();
+		if (!wb.Workbook) wb.Workbook = {};
+		if (!wb.Workbook.Names) wb.Workbook.Views = [{}];
+		wb.Workbook.Views[0].RTL = true;
+		utils.book_append_sheet(wb, ws, dataObject.filename);
+		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: dataObject.filename, compression: true, cellStyles: true });
 	}
 }

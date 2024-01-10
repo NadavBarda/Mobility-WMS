@@ -416,3 +416,20 @@ export type CustomerInformation = {
 	LastQuantityClick: string;
 	AgentPersonalAlert: string;
 };
+
+export type DocTypeDefinitions = {
+	DocType: number;
+	DocTypeName: string;
+	DocParams: number;
+	DocAllowB2B: number;
+	DocMustWrtRemark: number;
+	DocHidePrice: number;
+	DocUpdateStock: number;
+	DocCheckStock: number;
+	DocCheckMinPrice: number;
+	DocPs: number;
+	DocVS: number;
+	Typeof?: 0 | 1 | 2;
+	Color?: string;
+	DocOptions?: string;
+};

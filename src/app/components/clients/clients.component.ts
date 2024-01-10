@@ -294,12 +294,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		const docTypeFromLS = localStorage.getItem('AllDocTypesSave');
-
-		if (docTypeFromLS) {
-			this.AllDocTypesSave = JSON.parse(decompress(docTypeFromLS));
+		if ('AllDocTypesSave' in localStorage) {
+			this.AllDocTypesSave = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave')));
 			this._doctype.buildDoctypeNamesRecord(this.AllDocTypesSave);
+		}
 
+		if (!this._doctype.doctypesDefinitions.length && 'DocTypesDefinitions' in localStorage) {
+			const doctypesDefinitions = localStorage.getItem('DocTypesDefinitions');
+
+			if (doctypesDefinitions) {
+				this._doctype.doctypesDefinitions = JSON.parse(decompress(doctypesDefinitions));
+				this._doctype.buildDoctypesDefinitions();
+			}
 		}
 
 		if (localStorage.getItem('Admin') !== null) {
@@ -591,12 +597,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			temporaryArrayForExtraTeudaTypesFromCustomerInformation = (this.SearchExtraTeudaTypeFromSave as string).split(',');
 		}
 
+		if (this._doctype.doctypesSet.size) {
+			const modifiedToString = [...this._doctype.doctypesSet].map(d => d.toString());
+			temporaryArrayForExtraTeudaTypesFromCustomerInformation = [...new Set([...temporaryArrayForExtraTeudaTypesFromCustomerInformation, ...modifiedToString])];
+		}
+
 		this.totalOpenTeudot.sum.all = 0;
+
+		const allDoctypesToGoOver = [...new Set([...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation])];
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			const { Client_Name, ClientId, company } = this.AllClientsSearch[x];
 
-			for (const doc of [...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation]) {
+			for (const doc of allDoctypesToGoOver) {
 				const ls = localStorage.getItem('AllOrder' + ClientId + doc + company);
 
 				if (!ls) continue;
@@ -632,6 +645,32 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 					default:
 						break;
+				}
+
+				if (this._doctype.doesHaveExtraDoctypeDefinitions() && this._doctype.doctypesDefinitions.length) {
+					if (this._doctype.typesOfDoctypes.order.has(+doc)) {
+						Type = 'הזמנה';
+						this.totalOpenTeudot.count.orders++;
+						this.totalOpenTeudot.sum.orders += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
+					} else if (this._doctype.typesOfDoctypes.return.has(+doc)) {
+						Type = 'ת. החזרה';
+						this.totalOpenTeudot.count.returns++;
+						this.totalOpenTeudot.sum.returns += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
+					} else if (this._doctype.typesOfDoctypes.virtual.has(+doc)) {
+						Type = 'הצעת מחיר';
+						this.totalOpenTeudot.count.orders++;
+						this.totalOpenTeudot.sum.orders += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
+					}
+					if (this._cc.isDoctypeOfCreditTypeOrder(+doc)) return;
+					this.AllOpenTeudaArray.push({
+						Client_Name,
+						Type,
+						ClientId,
+						company,
+						Status: 'בשליחה..',
+						TypeNum: +doc,
+					});
+					continue;
 				}
 
 				if (doc === '74') {
@@ -859,11 +898,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			if (this.SearchExtraTeudaTypeFromSave?.length) {
 				temporaryArrayForExtraTeudaTypesFromCustomerInformation = (this.SearchExtraTeudaTypeFromSave as string).split(',');
 			}
+			if (this._doctype.doctypesSet.size) {
+				temporaryArrayForExtraTeudaTypesFromCustomerInformation = [...new Set([...temporaryArrayForExtraTeudaTypesFromCustomerInformation, ...this._doctype.doctypesSet])];
+			}
+
+			const allDoctypesToGoOver = [...new Set([...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation])];
 			for (let x = 0; x < this.AllClients.length; x++) {
 				const { ClientId, company } = this.AllClients[x];
 				const string = 'AllOrder' + ClientId;
 
-				for (const teudaType of [...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation]) {
+				for (const teudaType of allDoctypesToGoOver) {
 					const ls = localStorage.getItem(string + teudaType + company);
 
 					if (!ls) continue;
@@ -874,6 +918,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						this.failedTeudotArray.push(parsed);
 					}
 
+					if (this._doctype.doesHaveExtraDoctypeDefinitions() && this._doctype.doctypesDefinitions.length) {
+						if (this._doctype.typesOfDoctypes.order.has(+teudaType)) {
+							const total = parsed.reduce((p, c) => +p + c.TeudaTotalRow, 0);
+							this.AllClients[x].Azmana = datetime(new Date(parsed[0].TeudaCreateDate)) + ' - ' + new ToNormalNumberPipe().transform(total, 0, true);
+						} else if (this._doctype.typesOfDoctypes.return.has(+teudaType)) {
+							this.AllClients[x].Ahzara = datetime(new Date(parsed[0].TeudaCreateDate));
+						} else if (this._doctype.typesOfDoctypes.virtual.has(+teudaType)) {
+							this.AllClients[x].Azaha = datetime(new Date(parsed[0].TeudaCreateDate));
+						}
+						continue;
+					}
+
 					if (teudaType === '7') {
 						this.AllClients[x].Azaha = datetime(new Date(parsed[0].TeudaCreateDate));
 					}
@@ -882,7 +938,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						this.AllClients[x].Ahzara = datetime(new Date(parsed[0].TeudaCreateDate));
 					}
 
-					if ([...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation].slice(2).includes(teudaType)) {
+					if (allDoctypesToGoOver.slice(2).includes(teudaType)) {
 						const total = parsed.reduce((p, c) => +p + c.TeudaTotalRow, 0);
 						this.AllClients[x].Azmana = datetime(new Date(parsed[0].TeudaCreateDate)) + ' - ' + new ToNormalNumberPipe().transform(total, 0, true);
 						continue;
@@ -1172,8 +1228,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		if (this.SearchExtraTeudaTypeFromSave?.length) {
 			temporaryArrayForExtraTeudaTypesFromCustomerInformation = (this.SearchExtraTeudaTypeFromSave as string).split(',');
 		}
+		if (this._doctype.doctypesSet.size) {
+			temporaryArrayForExtraTeudaTypesFromCustomerInformation = [...new Set([...temporaryArrayForExtraTeudaTypesFromCustomerInformation, ...this._doctype.doctypesSet])];
+		}
+
+		const allDoctypesToGoOver = [...new Set([...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation])];
 		setTimeout(() => {
-			for (const TeudaNum of [...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation]) {
+			for (const TeudaNum of allDoctypesToGoOver) {
 				const doesOrderExistInLocalStorage = localStorage.getItem('AllOrder' + ClientId + TeudaNum + company);
 
 				if (!doesOrderExistInLocalStorage) continue;
@@ -1192,13 +1253,23 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					color = 'blue';
 				}
 
+				if (this._doctype.doesHaveExtraDoctypeDefinitions() && this._doctype.doctypesDefinitions.length) {
+					if (this._doctype.typesOfDoctypes.order.has(+TeudaNum)) {
+						color = 'var(--valid-color)';
+					} else if (this._doctype.typesOfDoctypes.return.has(+TeudaNum)) {
+						color = 'red';
+					} else if (this._doctype.typesOfDoctypes.virtual.has(+TeudaNum)) {
+						color = 'blue';
+					}
+				}
+
 				const doc = 'doc' + TeudaNum;
 				const numofitems = 'numofitems' + TeudaNum;
 
 				const docnameElement = document.getElementById(doc);
 				const docLengthElement = document.getElementById(numofitems);
 
-				if (TeudaNum !== '88') {
+				if (TeudaNum !== '88' || (this._doctype.doesHaveExtraDoctypeDefinitions() && this._doctype.doctypesDefinitions.length && !this._doctype.typesOfDoctypes.virtual.has(+TeudaNum))) {
 					if (docLengthElement) {
 						docLengthElement.innerHTML = '[' + order.length + ']';
 					}
@@ -1349,24 +1420,24 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					if (localStorage.getItem('AllDocTypesSave') !== null) {
 						this.DocTypePerClient = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave'))).filter(d => d.Company === company && d.ClientID === ClientId);
 
-						if (this._ss.isLocalhost) {
-							this.DocTypePerClient.push({
-								CheckMinPrice: 1,
-								NoObligoCheck: 0,
-								OpenBodd: 0,
-								MustCustRem1: 0,
-								MustCustRem2: 0,
-								MustCustRem3: 0,
-								MustCustRem4: 0,
-								AgentID: '10',
-								ClientID: '6404',
-								DocType: CreditOrderDoctypes.min,
-								DocName: 'הזמנת אשראי',
-								IsShrion: 0,
-								Company: 1,
-								Show: 1,
-							});
-						}
+						// if (this._ss.isLocalhost) {
+						// 	this.DocTypePerClient.push({
+						// 		CheckMinPrice: 1,
+						// 		NoObligoCheck: 0,
+						// 		OpenBodd: 0,
+						// 		MustCustRem1: 0,
+						// 		MustCustRem2: 0,
+						// 		MustCustRem3: 0,
+						// 		MustCustRem4: 0,
+						// 		AgentID: '10',
+						// 		ClientID: '6404',
+						// 		DocType: CreditOrderDoctypes.min,
+						// 		DocName: 'הזמנת אשראי',
+						// 		IsShrion: 0,
+						// 		Company: 1,
+						// 		Show: 1,
+						// 	});
+						// }
 
 						this.OpenTeudaType(ClientId);
 
@@ -1767,22 +1838,34 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		if (this.SearchExtraTeudaTypeFromSave?.length) {
 			temporaryArrayForExtraTeudaTypesFromCustomerInformation = (this.SearchExtraTeudaTypeFromSave as string).split(',');
 		}
+		if (this._doctype.doctypesSet.size) {
+			temporaryArrayForExtraTeudaTypesFromCustomerInformation = [...new Set([...temporaryArrayForExtraTeudaTypesFromCustomerInformation, ...this._doctype.doctypesSet])];
+		}
 
 		window.scrollTo(0, 0);
 
 		this.AllClients = [];
 
+		const allDoctypesToGoOver = [...new Set([...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation])];
+		const hasExtraDoctypeDefinitions = this._doctype.doesHaveExtraDoctypeDefinitions()  && this._doctype.doctypesDefinitions.length;
+
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			const { ClientId, company } = this.AllClientsSearch[x];
 
-			let lsString = [...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation];
+			let lsString = allDoctypesToGoOver;
 
 			if (val === 'returns') {
 				lsString = ['74'];
+				if (hasExtraDoctypeDefinitions) {
+					lsString = [...this._doctype.typesOfDoctypes.return];
+				}
 			}
 
 			if (val === 'all') {
 				lsString.push('74');
+				if (hasExtraDoctypeDefinitions) {
+					lsString = [...this._doctype.typesOfDoctypes.order, ...this._doctype.typesOfDoctypes.return, ...this._doctype.typesOfDoctypes.virtual];
+				}
 			}
 
 			if (lsString.some(ls => localStorage.getItem('AllOrder' + ClientId + ls + company) !== null)) {
@@ -3771,6 +3854,22 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							}
 
 							localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
+
+							resolve();
+						},
+					});
+			});
+			await new Promise<void>(resolve => {
+				this._ss
+					.GetAllDoctypesDefinitions()
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: res => {
+							if (typeof res === 'string' || !res.recordset) return resolve();
+
+							this._doctype.doctypesDefinitions = res.recordset;
+
+							localStorage.setItem('DocTypesDefinitions', compress(JSON.stringify(res.recordset)));
 
 							resolve();
 						},

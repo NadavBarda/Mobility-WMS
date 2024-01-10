@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { Subject, takeUntil } from 'rxjs';
-import mockRes from './mockRes';
+// import mockRes from './mockRes';
 import { TextService } from 'src/app/services/text.service';
 
 @Component({

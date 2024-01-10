@@ -581,10 +581,10 @@
 								<div class="order-step__block-row">
 									<div class="order-step__block-row-title">הערה ראשית</div>
 									<textarea
-										class="order-step__block-row-textatea"
+										class="order-step__block-row-textatea remark-input"
 										formControlName="HearaForOrder"
 										appTap
-										(doubleTap)="populateRemarkWithText('HearaForOrder')"
+										(tappedTwice)="populateRemarkWithText('HearaForOrder')"
 										placeholder="{{ this.HearaNewOrder }}"
 										maxlength="99"
 									></textarea>
@@ -597,7 +597,7 @@
 									</div>
 									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 1</div>
 									<form [formGroup]="form" (change)="SelectHearaTeuda1()">
-										<select formControlName="SelectHeara1">
+										<select formControlName="SelectHeara1" class="remark-input">
 											<option *ngFor="let sh of SelectHearotRes1" value="{{ sh.decc }}">{{ sh.decc }}</option>
 										</select>
 									</form>
@@ -610,11 +610,11 @@
 									</div>
 									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 1</div>
 									<input
-										class="order-step__block-row-input"
+										class="order-step__block-row-input remark-input"
 										type="text"
 										formControlName="HearaForOrder1"
 										appTap
-										(doubleTap)="populateRemarkWithText('HearaForOrder1')"
+										(tappedTwice)="populateRemarkWithText('HearaForOrder1')"
 										placeholder="{{ this._ss.HearaNewOrder1 }}"
 										maxlength="99"
 									/>
@@ -627,7 +627,7 @@
 									</div>
 									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 2</div>
 									<form [formGroup]="form" (change)="SelectHearaTeuda2()">
-										<select formControlName="SelectHeara2">
+										<select formControlName="SelectHeara2" class="remark-input">
 											<option *ngFor="let sh of SelectHearotRes2" value="{{ sh.decc }}">{{ sh.decc }}</option>
 										</select>
 									</form>
@@ -640,9 +640,9 @@
 									</div>
 									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 2</div>
 									<input
-										class="order-step__block-row-input"
+										class="order-step__block-row-input remark-input"
 										appTap
-										(doubleTap)="populateRemarkWithText('HearaForOrder2')"
+										(tappedTwice)="populateRemarkWithText('HearaForOrder2')"
 										type="text"
 										formControlName="HearaForOrder2"
 										placeholder="{{ this._ss.HearaNewOrder2 }}"
@@ -657,9 +657,9 @@
 									</div>
 									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 3</div>
 									<input
-										class="order-step__block-row-input"
+										class="order-step__block-row-input remark-input"
 										appTap
-										(doubleTap)="populateRemarkWithText('HearaForOrder3')"
+										(tappedTwice)="populateRemarkWithText('HearaForOrder3')"
 										type="text"
 										formControlName="HearaForOrder3"
 										placeholder="{{ this._ss.HearaNewOrder3 }}"
@@ -674,9 +674,9 @@
 									</div>
 									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 4</div>
 									<input
-										class="order-step__block-row-input"
+										class="order-step__block-row-input remark-input"
 										appTap
-										(doubleTap)="populateRemarkWithText('HearaForOrder4')"
+										(tappedTwice)="populateRemarkWithText('HearaForOrder4')"
 										type="text"
 										formControlName="HearaForOrder4"
 										placeholder="{{ this._ss.HearaNewOrder4 }}"
@@ -691,9 +691,9 @@
 										{{_ss.HearotHeadForTeuda?.[4]?.NewHeadLine || 'הערה 5' }}
 									</div>
 									<input
-										class="order-step__block-row-input"
+										class="order-step__block-row-input remark-input"
 										appTap
-										(doubleTap)="populateRemarkWithText('HearaForOrder5')"
+										(tappedTwice)="populateRemarkWithText('HearaForOrder5')"
 										type="text"
 										formControlName="HearaForOrder5"
 										placeholder="{{ this._ss.HearaNewOrder5 }}"
@@ -720,7 +720,7 @@
 							</div>
 							<div class="order-step__block-row order-step__block-row_border-none">
 								<div class="order-step__block-row-title">מאשר</div>
-								<input class="order-step__block-row-input" type="text" />
+								<input class="order-step__block-row-input remark-input" type="text" />
 							</div>
 						</ng-container>
 

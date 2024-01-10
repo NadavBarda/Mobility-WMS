@@ -1,31 +1,31 @@
-import { Directive, EventEmitter, Output, OnInit, HostListener, Input } from '@angular/core';
+import { Directive, EventEmitter, Output, OnInit, HostListener, Input, Host, ElementRef } from '@angular/core';
+import { fromEvent } from 'rxjs';
 
 @Directive({
 	selector: '[appTap]',
 })
 export class TapDirective implements OnInit {
 	@Output() tap = new EventEmitter();
-	@Output() doubleTap = new EventEmitter();
+	// @Output() doubleTap = new EventEmitter();
+	@Output() tappedTwice = new EventEmitter();
 	@Input() mobileOnly: 'true' | 'false' | boolean = false;
 	lastTap = 0;
 	tapCount = 0;
 	tapTimeout = null;
 	tapGesture = {
-		name: 'tap',
 		enabled: false,
 		interval: 250,
 	};
 	doubleTapGesture = {
-		name: 'doubleTap',
 		enabled: true,
 		interval: 300,
 	};
 
-	constructor() {}
-
 	ngOnInit() {
 		this.tapGesture.enabled = true;
 		this.doubleTapGesture.enabled = true;
+
+		// fromEvent(this.el.nativeElement,'touchstart').subscribe(e => console.log(e));
 	}
 
 	@HostListener('click', ['$event'])
@@ -48,7 +48,7 @@ export class TapDirective implements OnInit {
 		if (this.tapCount === 1 && this.tapGesture.enabled) {
 			this.tap.emit();
 		} else if (this.tapCount === 2 && this.doubleTapGesture.enabled) {
-			this.doubleTap.emit();
+			this.tappedTwice.emit();
 		}
 		this.resetTaps();
 	}

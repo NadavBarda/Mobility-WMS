@@ -1,5 +1,6 @@
 import { Component, ElementRef, Input, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
+import { BehaviorSubject } from 'rxjs';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
@@ -16,6 +17,7 @@ export class ExcelButtonComponent implements OnInit {
 	@Input() hideText?: boolean;
 	@Input() tableQuerySelector?: string;
 	@Input() AllClients?: any[];
+	@Input() agents$?: BehaviorSubject<any[]>;
 	@Input() radioControl?: FormControl<string>;
 
 	constructor(public device: DeviceInfoService, private _util: UtilService) {}
@@ -47,8 +49,6 @@ export class ExcelButtonComponent implements OnInit {
 			}
 
 			const wb = utils.table_to_book(table, { sheet: dataObject.filename.slice(0, 31), cellStyles: true });
-
-			console.log({ wb });
 
 			if (!wb.Workbook) wb.Workbook = {};
 			if (!wb.Workbook.Views) wb.Workbook.Views = [{}];
