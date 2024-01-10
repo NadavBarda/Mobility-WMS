@@ -16,6 +16,7 @@ export class DoctypeService {
 
 	doctypesSet: Set<number> = new Set();
 	doctypesDefinitions: DocTypeDefinitions[] = [];
+	hasExtraDoctypeDefinitions = false;
 	typesOfDoctypes: { [P in typeof doctypeOptions[keyof typeof doctypeOptions]]: Set<number> } = {
 		order: new Set(),
 		return: new Set(),
@@ -59,7 +60,10 @@ export class DoctypeService {
 	}
 
 	buildDoctypesDefinitions(): void {
-		if (!this.doctypesDefinitions.length || !('Typeof' in this.doctypesDefinitions[0])) return;
+		if (!this.doctypesDefinitions.length || !('Typeof' in this.doctypesDefinitions[0])) {
+			this.hasExtraDoctypeDefinitions = false;
+			return;
+		}
 		for (const doctype of this.doctypesDefinitions) {
 			this.typesOfDoctypes[doctypeOptions[doctype.Typeof]].add(doctype.DocType);
 		}
@@ -87,5 +91,9 @@ export class DoctypeService {
 
 	getAllDoctypeNames(doctypes: number[]): { doctype: number; name: string }[] {
 		return doctypes.map(doctype => ({ doctype, name: this.getDoctypeName(doctype) }));
+	}
+
+	doesHaveExtraDoctypeDefinitions(): boolean {
+		return this.hasExtraDoctypeDefinitions;
 	}
 }
