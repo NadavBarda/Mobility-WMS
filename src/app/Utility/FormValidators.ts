@@ -1,5 +1,4 @@
 import { FormGroup, ValidationErrors, FormControl } from '@angular/forms';
-import creditCardType from 'credit-card-type';
 
 export const cardsExpectedProperties = {
 	mastercard: {
@@ -24,7 +23,7 @@ export const cardsExpectedProperties = {
 	isracardDirect: {
 		length: 9,
 	},
-};
+} as const;
 
 // Credit Card Validators
 export function validateCreditExpiryMonth(group: FormGroup): ValidationErrors | null {
@@ -115,23 +114,21 @@ export function ValidateArrayLength(control: FormControl): ValidationErrors {
 }
 
 export function validateThatIsNumber(control: FormControl): ValidationErrors | null {
-	if (isNaN(+control.value)) {
+	if (!isFinite(+control.value)) {
 		return { notANumber: true };
 	}
 	return null;
 }
 
-function isIsraeliIdValid(id) {
+function isIsraeliIdValid(id: string | number) {
 	let strId = String(id).trim();
 	if (strId.length > 9) {
 		return false;
 	}
-	if (strId.length < 9) {
-		while (strId.length < 9) strId = '0' + strId;
-	}
-	let counter = 0,
-		rawVal,
-		actualVal;
+	strId = strId.padStart(9, '0');
+	let counter = 0;
+	let rawVal: number;
+	let actualVal: number;
 	for (let i = 0; i < strId.length; i++) {
 		rawVal = Number(strId[i]) * ((i % 2) + 1);
 		actualVal = rawVal > 9 ? rawVal - 9 : rawVal;

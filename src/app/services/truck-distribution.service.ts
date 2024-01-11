@@ -15,12 +15,22 @@ import {
 	TruckDistributionTaskDisplayWithAssignment,
 	TruckDistributionSavedTask,
 	TruckDistributionNotFulfilled,
+	PDFTextOptions,
 } from '../Interfaces/truck-distribution';
 import { AdminTypes } from '../Interfaces/users';
 import { IndexedDBService } from './indexed-db.service';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from './truck-loading.service';
+
+export const POD_DEFAULT_PDF_TEXT_OPTIONS: PDFTextOptions = {
+	id: '',
+	text: '',
+	top: 1,
+	page: 0,
+	right: 0,
+	size: 8,
+};
 
 @Injectable({
 	providedIn: 'root',
@@ -348,5 +358,17 @@ export class TruckDistributionService {
 		const tasks: TruckDistributionSavedTask[] = main.map(main => ({ main, sub: subs[main.DocNum] }));
 
 		this.savedTasks$.next(tasks);
+	}
+
+	getPDFTextOptions(): PDFTextOptions {
+		const options = { ...POD_DEFAULT_PDF_TEXT_OPTIONS };
+		if (!this._ss.CustomerInformation || !this._ss.CustomerInformation.LoadingAndDistribution_PODPDFOptions) return options;
+
+		try {
+			const parsed = JSON.parse(this._ss.CustomerInformation.LoadingAndDistribution_PODPDFOptions);
+			return { ...options, ...parsed };
+		} catch (error) {
+			return options;
+		}
 	}
 }

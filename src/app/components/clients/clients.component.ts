@@ -1847,7 +1847,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.AllClients = [];
 
 		const allDoctypesToGoOver = [...new Set([...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation])];
-		const hasExtraDoctypeDefinitions = this._doctype.doesHaveExtraDoctypeDefinitions()  && this._doctype.doctypesDefinitions.length;
+		const hasExtraDoctypeDefinitions = this._doctype.doesHaveExtraDoctypeDefinitions() && this._doctype.doctypesDefinitions.length;
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			const { ClientId, company } = this.AllClientsSearch[x];
