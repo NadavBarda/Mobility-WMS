@@ -1,17 +1,16 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectorRef, AfterViewInit } from '@angular/core';
-import { FormBuilder, FormControl, NonNullableFormBuilder } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { FormBuilder, FormControl } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
-import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, mergeMap, map, single, forkJoin, merge, filter, take, startWith, combineLatest } from 'rxjs';
-import { Product2 } from 'src/app/Interfaces/all-products';
-import { LikutMainSQL, LikutStatus, LikutSubSQL, LikutKabalaMainSQL, LikutKabalaSubSQL, LStatuses } from 'src/app/Interfaces/likut';
+import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest } from 'rxjs';
+import { LikutSubSQL, LikutKabalaSubSQL, LStatuses } from 'src/app/Interfaces/likut';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
-import { TruckDistributionTaskDisplayExtended, TruckDistributionMainSQL, TruckDistributionSubOpened, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
-import { TruckLoadingMainSQL, TruckLoadingSubOpened, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
+import { TruckDistributionSubOpened, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
+import { TruckLoadingSubOpened, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { AlertService } from 'src/app/services/alert.service';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
@@ -21,10 +20,11 @@ import { TextService } from 'src/app/services/text.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { UtilService } from 'src/app/services/util.service';
+import { MAX_DISCOUNT, MAX_PRODUCT_PRICE } from 'src/app/Utility/constants-products';
 import { formatNumberToMaxPrecision, genericSearchingFunction, normalizeNumber } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
-import { MAX_DISCOUNT, MAX_PRODUCT_PRICE } from '../products/products.component';
+// import { MAX_DISCOUNT, MAX_PRODUCT_PRICE } from '../products/products.component';
 
 type Opened = { opened?: boolean };
 

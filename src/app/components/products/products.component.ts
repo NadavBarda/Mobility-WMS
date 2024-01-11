@@ -31,19 +31,14 @@ import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { B2bService } from 'src/app/services/b2b.service';
 import { DoctypeService } from 'src/app/services/doctype.service';
+import { SPECIAL_REFUND_DOCTYPES } from 'src/app/Utility/constants-doctype';
+import { MAXIMUM_PACK_QUANTITY, MAXIMUM_QUANTITY, MAX_PRODUCT_PRICE, MAX_DISCOUNT, MAX_TOTAL_PRICE } from 'src/app/Utility/constants-products';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
 
-export const MAXIMUM_QUANTITY = 100_000_000;
-export const MAXIMUM_PACK_QUANTITY = MAXIMUM_QUANTITY / 100;
-export const MAX_PRODUCT_PRICE = MAXIMUM_QUANTITY / 100;
-export const MAX_TOTAL_PRICE = MAXIMUM_QUANTITY;
-export const MAX_DISCOUNT = 99.999;
-
-export const SPECIAL_REFUND_DOCTYPES = [174, 175, 176, 177, 178, 179];
 export function isSpecialRefundDoctype(doctype: number | string) {
-	return SPECIAL_REFUND_DOCTYPES.includes(+doctype);
+	return SPECIAL_REFUND_DOCTYPES.has(+doctype);
 }
 
 @Component({

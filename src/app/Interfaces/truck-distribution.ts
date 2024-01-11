@@ -204,4 +204,5 @@ export type PDFTextOptions = {
 	id: string;
 	size?: number;
 	right?: number;
+	page?: 0 | 1;
 };

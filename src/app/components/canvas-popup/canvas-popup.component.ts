@@ -290,13 +290,20 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	}
 
 	handleAddCustomTextToPage() {
-		const element = document.querySelector('.canvasWrapper');
+		const element = document.querySelector('.canvasWrapper') as HTMLElement | null;
 
 		if (!element) return;
 
 		if (this.textToRender?.length) {
-			const canvas = element as HTMLElement;
+			// let canvas = element as HTMLElement;
 			for (const text of this.textToRender) {
+				let canvas = element;
+				if (text.page === 1) {
+					const canvases = Array.from(document.querySelectorAll('.canvasWrapper'));
+					// text.top += canvases.length - 1;
+					canvas = canvases[canvases.length - 1] as HTMLElement;
+
+				}
 				this.handleRemoveAndTextSpan({ canvas, ...text });
 			}
 		}
@@ -314,10 +321,14 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 		const span = document.createElement('span');
 		if (top) {
 			top *= parseInt(canvas.style.height);
+			if (text){
+				const split = text.split('<br/>');
+				top -= split.length * size * this.zoom
+			}
 			span.style.top = top + 'px';
 		}
 
-		if (right) {
+		if (right != null) {
 			right *= parseInt(canvas.style.width);
 			span.style.right = right + 'px';
 			span.style.transformOrigin = 'right';

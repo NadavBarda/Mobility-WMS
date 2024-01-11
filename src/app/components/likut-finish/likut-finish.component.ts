@@ -13,7 +13,7 @@ import { LikutFinishBodyNewRoutes, LikutKabalaStatus, LikutMekabelFinishBody, Li
 import { TextService } from 'src/app/services/text.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingFinishBody, TruckModeStatuses } from 'src/app/Interfaces/truck-loading';
-import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
+import { POD_DEFAULT_PDF_TEXT_OPTIONS, TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { PDFTextOptions, StoredDistributionTaskIDB, TruckDistributionFinishBody, TruckDistributionSubSQL, TruckDistributionTaskDisplayExtended } from 'src/app/Interfaces/truck-distribution';
 import { compress, decompress } from 'lz-string';
 import { LoadingService } from 'src/app/services/loading.service';
@@ -127,6 +127,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
+	readonly defaultTextOptions = POD_DEFAULT_PDF_TEXT_OPTIONS;
+
 	useImage = false;
 	usePDF = false;
 	pdfSRC$ = new BehaviorSubject('');
@@ -150,13 +152,15 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 			const anyChanges = sub.filter(line => line.DocNum === relevantTeuda.DocNum && (line.PackQTY !== line.PODPackQTY || line.Quantity !== line.PODQuantity));
 
+			const PDFTextOptions = this._truckDistribution.getPDFTextOptions();
+
 			if (anyChanges.length) {
 				let finalText = '';
 
 				for (const change of anyChanges) {
 					finalText += `פריט ${change.ProductID} - סופקה כמות ${change.PODQuantity} (${change.PODPackQTY} אריזות)<br/>`;
 				}
-				text.push({ id: 'changes-text', top: 0.75, text: finalText, size: 8, right: 0.075 });
+				text.push({ ...PDFTextOptions, id: 'changes-text', text: finalText });
 			}
 
 			return text;
