@@ -362,10 +362,10 @@ export class TruckDistributionService {
 
 	getPDFTextOptions(): PDFTextOptions {
 		const options = { ...POD_DEFAULT_PDF_TEXT_OPTIONS };
-		if (!this._ss.CustomerInformation || !this._ss.CustomerInformation.POD_PDFOptions) return options;
+		if (!this._ss.CustomerInformation || !this._ss.CustomerInformation.LoadingAndDistribution_PODPDFOptions) return options;
 
 		try {
-			const parsed = JSON.parse(this._ss.CustomerInformation.POD_PDFOptions);
+			const parsed = JSON.parse(this._ss.CustomerInformation.LoadingAndDistribution_PODPDFOptions);
 			return { ...options, ...parsed };
 		} catch (error) {
 			return options;

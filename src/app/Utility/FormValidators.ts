@@ -1,5 +1,4 @@
 import { FormGroup, ValidationErrors, FormControl } from '@angular/forms';
-import creditCardType from 'credit-card-type';
 
 export const cardsExpectedProperties = {
 	mastercard: {
@@ -115,7 +114,7 @@ export function ValidateArrayLength(control: FormControl): ValidationErrors {
 }
 
 export function validateThatIsNumber(control: FormControl): ValidationErrors | null {
-	if (isNaN(+control.value)) {
+	if (!isFinite(+control.value)) {
 		return { notANumber: true };
 	}
 	return null;
