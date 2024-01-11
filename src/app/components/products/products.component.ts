@@ -6235,7 +6235,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	resolveIfDocIsOfReturnsType(doc: string | number = this._ss.DocType) {
-		if (!this._doctypes.doctypesDefinitions.length) return isSpecialRefundDoctype(doc) || +doc === 74;
+		if (!this._doctypes.doesHaveExtraDoctypeDefinitions()) return isSpecialRefundDoctype(doc) || +doc === 74;
 		return isSpecialRefundDoctype(doc) || this._doctypes.typesOfDoctypes.return.has(+doc);
 	}
 

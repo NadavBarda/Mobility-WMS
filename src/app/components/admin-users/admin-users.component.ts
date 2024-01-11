@@ -61,6 +61,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 	@ViewChild('tableRight') rightSideOfTable: ElementRef<HTMLTableCellElement>;
 	@ViewChild('header') header: ElementRef<HTMLHeadElement>;
 	@ViewChild('thead') thead: ElementRef<HTMLTableRowElement>;
+	@ViewChild('excelButtonBlock') excelButtonBlock: ElementRef<HTMLDivElement>;
 
 	ngOnInit(): void {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -281,10 +282,14 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 				this.rightSideOfTable.nativeElement.scrollIntoView();
 				const heights = [this.header.nativeElement.offsetHeight, this.thead.nativeElement.offsetHeight];
 
+				if (this.excelButtonBlock.nativeElement) {
+					heights.push(this.excelButtonBlock.nativeElement.offsetHeight);
+				}
+
 				const tbody = document.getElementById('first-table');
 
 				if (tbody) {
-					tbody.style.height = `calc(100vh - ${+heights[0] + +heights[1]}px)`;
+					tbody.style.height = `calc(100vh - ${heights.reduce((acc, curr) => acc + curr, 0)}px)`;
 				}
 			}, 10);
 			this.Loading = false;
