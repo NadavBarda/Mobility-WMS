@@ -1,7 +1,6 @@
 //@ts-check
-require('dotenv').config();
-
-const https = require('https');
+import 'dotenv/config';
+import https from 'node:https';
 
 const options = {
 	owner: 'RonStrauss',
