@@ -73,7 +73,7 @@ export class DoctypeService {
 		return this.doctypesPerClient[clientId].map(doctype => ({ DocType: doctype, DocTypeName: this.doctypeNamesRecord[doctype] }));
 	}
 
-	getDoctypeName(doctypeId: number): string {
+	getDoctypeName(doctypeId: number): string | undefined {
 		return this.doctypeNamesRecord[doctypeId];
 	}
 
@@ -95,5 +95,9 @@ export class DoctypeService {
 
 	doesHaveExtraDoctypeDefinitions(): boolean {
 		return this.hasExtraDoctypeDefinitions;
+	}
+
+	getAllDoctypes(): number[] {
+		return [...this.doctypesSet];
 	}
 }

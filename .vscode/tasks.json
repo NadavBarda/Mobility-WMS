@@ -5,15 +5,15 @@
             "type": "npm",
             "script": "start",
             "group": "none",
-            "label": "client",
+            "label": "dev",
             "detail": "ng serve"
         },
         {
             "type": "npm",
-            "script": "start:open",
+            "script": "start:dev",
             "group": "none",
-            "label": "client",
-            "detail": "ng serve -o",
+            "label": "dev",
+            "detail": "npm run start:dev",
             "runOptions": {
                 "runOn": "folderOpen"
             },

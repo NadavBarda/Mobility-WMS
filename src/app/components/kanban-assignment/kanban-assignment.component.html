@@ -87,6 +87,8 @@
 												*ngFor="let item of notAssignedDistributionArray"
 												(click)="toggleOpenTaskPopup(item)"
 												cdkDrag
+												[ngClass]="{ inaccessible: (item.status | taskTextVisibility : _truckLoading.Admin) }"
+												[cdkDragDisabled]="item.status | taskTextVisibility : _truckLoading.Admin"
 											>
 												<span data-draggable="true">
 													<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>
@@ -160,6 +162,8 @@
 												*ngFor="let item of notAssignedLoadingArray"
 												(click)="toggleOpenTaskPopup(item)"
 												cdkDrag
+												[ngClass]="{ inaccessible: (item.status | taskTextVisibility : _truckLoading.Admin) }"
+												[cdkDragDisabled]="item.status | taskTextVisibility : _truckLoading.Admin"
 											>
 												<span data-draggable="true">
 													<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>

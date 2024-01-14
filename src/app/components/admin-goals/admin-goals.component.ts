@@ -239,7 +239,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 				controlsObject[agent.Month] = new FormControl(['', [Validators.required, Validators.min(0)]]);
 			} else {
 				if (!this.isFirstTime) {
-					controlsObject[agent.Month] = new FormControl([agent.Yaad2 || 0, [Validators.min(0)]]);
+					controlsObject[agent.Month] = new FormControl([null, [Validators.min(0)]]);
 				}
 			}
 			this.goalsForm = this._fb.group(controlsObject);
@@ -325,8 +325,10 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		}
 		this.isSendingInfo = true;
 
-		for (const val of Object.entries(this.goalsForm.value)) {
-			if (val[1]) {
+		const value = Object.entries(this.goalsForm.value);
+
+		for (const val of value) {
+			if (typeof val[1] === 'number') {
 				try {
 					let custServer = this._ss.CustomerInformation.CustServer;
 					let url = this.isFirstTime ? '/mobil/admin-goals' : '/mobil/admin-goals-update';
@@ -661,9 +663,10 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	setupListeners() {
 		this._util.pipeASubjectDestoryer(this.goalsForm.valueChanges, this.destroy$).subscribe(() => {
 			const inputs = document.querySelectorAll('input[type="number"]');
+			if (!inputs.length) return;
 			for (const input of [...inputs]) {
 				const inp = input as HTMLInputElement;
-				inp.value = toNormalNumber(inp.value);
+				inp.value &&= toNormalNumber(inp.value);
 			}
 		});
 	}
