@@ -95,6 +95,7 @@ export class ClientactivComponent implements OnInit {
 		this.ConfirmSentReport = false;
 
 		this.clearAllState();
+		history.back();
 	}
 
 	public ConfirmBikor() {

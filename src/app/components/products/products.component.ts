@@ -265,7 +265,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	MGroups: AllMGroup[] = [];
 	MGroupsRecord: Record<string, { main: AllMGroup; sub: AllMGroup[] }> = {};
-	MGroupsMain = [];
+	MGroupsMain$ = new BehaviorSubject<AllMGroup[]>([]);
+	MGroupsMainDisplay$ = combineLatest([this.MGroupsMain$, this.form.controls.SectionSearch.valueChanges.pipe(startWith(this.form.controls.SectionSearch.value), shareReplay(1))]).pipe(
+		map(([mgroups, search]) => (search ? mgroups.filter(mg => mg.mgn.includes(search)) : mgroups)),
+	);
 	MGroupsSub = [];
 	hasMGroups = false;
 
@@ -642,7 +645,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			console.log(this.MGroupsRecord);
 
-			this.MGroupsMain = Object.values(this.MGroupsRecord).map(record => record.main);
+			this.MGroupsMain$.next(Object.values(this.MGroupsRecord).map(record => record.main));
 		}
 
 		this.Mode = this.online;
@@ -3010,6 +3013,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	handleShowChosenMahlakaMGroupSubGroup(input: { GroupId: string; GroupName: string }) {
 		this.AllProducts = this.AllProductsSearch.filter(product => product.IGC === input.GroupId && product.MGroup === this.selectedMainGroup.GroupId);
+
+		this.ChoosenSection = input.GroupName;
 	}
 
 	handleFilterButton(mode: 'popularOrAll' | 'basket') {
@@ -3155,6 +3160,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.SearchProductInAllProducts = false;
 		this.ChoosenSection = 'מוצרים';
+		this.showDepartmentsList = false;
 		this.AllProducts = [];
 		this.FormReset();
 
@@ -5719,6 +5725,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	SearchSection() {
 		window.scrollTo(0, 0);
 
+		if (this.hasMGroups) {
+			// is handled through .pipe
+			return;
+		}
 		const sectionSearchValue = this.form.controls.SectionSearch.value?.toLowerCase?.();
 
 		if (!sectionSearchValue) {

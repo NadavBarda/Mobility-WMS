@@ -621,6 +621,11 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	async handleGetAllClients() {
 		const getAllClientsFromStorage = () => {
+			if (this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin?.length) {
+				this.AllClientsSearch = this.MainAc = this._ss.copyOfAllClientsFromDohotLekohotHovotAdmin;
+				this.AllClients = this.AllClientsSearch.filter(client => this._ss.allClientsFromDohotLekohotHovotAdminSet.has(client.ClientId));
+				return;
+			}
 			const allClients = localStorage.getItem('AllClients');
 			if (!allClients) {
 				this.router.navigate(['login']);

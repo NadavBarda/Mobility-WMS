@@ -1,20 +1,12 @@
-require('dotenv').config();
-const path = require('path');
-const { exec } = require('child_process');
+//@ts-check
+import path from 'node:path';
+import { exec } from 'node:child_process';
+import 'dotenv/config';
+import fs from 'node:fs/promises';
 
-const withoutAssets = process.argv.find(arg => arg === '--partial' || arg === '-p');
+const { filename, angularOutDirectory, command } = resolveInitialParameters();
 
-const file = `client-${withoutAssets ? 'no' : 'with'}assets.zip`;
-const zipPATH = process.env.SEVEN_ZIP || process.argv[3] || '7z';
-const distDir = path.join(__dirname, '..', 'dist');
-
-if (process.argv.find(arg => arg === '-d' || arg === '--delete')) {
-	const result = deleteOldZip();
-
-	console.log('Delete:', result ? 'success' : 'failure');
-}
-
-const command = `"${zipPATH}" a -tzip ${withoutAssets ? '' : '-r'} "${path.join(distDir, file)}" "${path.join(distDir, 'client', '*.*')}"`;
+await handleDelete();
 
 exec(command, (error, stdout, stderr) => {
 	if (error) {
@@ -26,17 +18,61 @@ exec(command, (error, stdout, stderr) => {
 		return;
 	}
 	console.log(`7z Compressing: ${stdout.split('\n').filter(line => /ok\b/.test(line.toLowerCase()))}`);
-	process.emit(0);
 });
+
+// functions
 
 async function deleteOldZip() {
 	try {
-		const fs = require('node:fs/promises');
-
-		await fs.rm(path.join(distDir, file));
+		await fs.rm(path.join(angularOutDirectory, filename));
 
 		return true;
 	} catch (err) {
 		return false;
 	}
+}
+
+/**
+ * @returns {boolean}
+ */
+function resolveAssets() {
+	return process.argv.some(arg => arg === '--partial' || arg === '-p');
+}
+
+async function handleDelete() {
+	const result = await deleteOldZip();
+
+	console.log('Delete:', result ? 'success' : 'failure');
+}
+
+function resolveInitialParameters() {
+	const shouldNotIncludeAssets = resolveAssets();
+	const filename = resolveFilename(shouldNotIncludeAssets);
+
+	const angularOutDirectory = path.join(__dirname, '..', 'dist');
+
+	const zipPATH = process.env.SEVEN_ZIP || process.argv[3] || '7z';
+	const command = resolveCommandToExecute(zipPATH, shouldNotIncludeAssets);
+	return { filename, angularOutDirectory, command };
+}
+
+/**
+ * @param {boolean} shouldNotIncludeAssets
+ * @returns {'client-noassets.zip' | 'client-withassets.zip'}
+ */
+function resolveFilename(shouldNotIncludeAssets) {
+	if (shouldNotIncludeAssets) {
+		return 'client-noassets.zip';
+	}
+
+	return 'client-withassets.zip';
+}
+
+/**
+ * @param {string} zipPath
+ * @param {boolean} shouldNotIncludeAssets
+ * @returns {string}
+ */
+function resolveCommandToExecute(zipPath, shouldNotIncludeAssets) {
+	return `"${zipPath}" a -tzip ${shouldNotIncludeAssets ? '' : '-r'} "${path.join(angularOutDirectory, filename)}" "${path.join(angularOutDirectory, 'client', '*.*')}"`;
 }
