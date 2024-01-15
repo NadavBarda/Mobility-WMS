@@ -5205,7 +5205,7 @@
 				<!-- <div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div> -->
 			</div>
 			<ng-container *ngIf="!showDepartmentsList">
-				<div class="order-popup__row" *ngFor="let main of MGroupsMain" (click)="ShowChosenMahlaka(main.mg, main.mgn, true)" style="justify-content: space-between">
+				<div class="order-popup__row" *ngFor="let main of MGroupsMainDisplay$ | async" (click)="ShowChosenMahlaka(main.mg, main.mgn, true)" style="justify-content: space-between">
 					<div class="right flex justify-align-center">
 						<div class="order-popup__content-image image">
 							<!-- <img src="{{ CustImageDomain }}/mahlaka/{{ main.GroupId | encodeURI }}.jpg" alt="photo" crossorigin appFallbackSrc /> -->
@@ -5278,7 +5278,7 @@
 		</div>
 
 		<div class="order-popup__content" *ngIf="hasMGroups; else noMGroupsDepartments" style="padding-bottom: 100px">
-			<div class="order-popup__row" *ngFor="let main of MGroupsMain" (click)="showHideDepartmentsPopup(false)" style="justify-content: space-between">
+			<div class="order-popup__row" *ngFor="let main of MGroupsMainDisplay$ | async" (click)="showHideDepartmentsPopup(false)" style="justify-content: space-between">
 				<div class="flex justify-align-center">
 					<div class="order-popup__content-image image">
 						<!-- <img src="{{ CustImageDomain }}/mahlaka/{{ main.GroupId | encodeURI }}.jpg" alt="photo" crossorigin appFallbackSrc /> -->

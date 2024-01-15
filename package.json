@@ -3,8 +3,8 @@
 	"version": "0.0.0",
 	"scripts": {
 		"start": "ng s",
-		"open-dev-links": "cd ./scripts/ && npm run open-dev-links",
-		"start:dev": "npm run open-dev-links && npm run start:open",
+		"start-dev-env": "cd ./scripts/ && npm run start:dev-env",
+		"start:dev": "npm run start-dev-env && npm run start:open",
 		"start:open": "ng s -o",
 		"start:open-no-reload": "ng s -o --no-live-reload",
 		"start:open-no-host-check": "ng s -o --disable-host-check",
@@ -20,9 +20,8 @@
 		"build:zip-withassets": "ng b &&  npm run zip:with-assets",
 		"send-file": "node ./scripts/postTestZipFile.js client-withassets.zip",
 		"build-and-send-testfile": "npm run build:zip-withassets && npm run send-file",
-		"pre-zip:with-assets": "",
-		"zip:with-assets": "node ./scripts/handle7z -d",
-		"zip:no-assets": " node ./scripts/handle7z -p -d",
+		"zip:with-assets": "cd ./scripts/ && npm run zip:with-assets",
+		"zip:no-assets": "cd ./scripts/ && npm run zip:no-assets",
 		"open-PR-wth-schedule": "node ./scripts/open-pr-on-github.js",
 		"switch-nvm-version": "nvm use 16.14.2"
 	},

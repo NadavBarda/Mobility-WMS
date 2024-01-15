@@ -16,7 +16,7 @@ import { UtilService } from 'src/app/services/util.service';
 	styleUrls: ['./agent-sales-products-quantities-dates.component.scss'],
 })
 export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, private _util: UtilService) { }
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, private _util: UtilService) {}
 
 	dates = {
 		min: (() => {
@@ -192,9 +192,9 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 	handleClosePopup() {
 		this.mustPickDatePopup = false;
-		if (!this.hasPickedAtLeastOnce){
+		if (!this.hasPickedAtLeastOnce) {
 			history.back();
-			return
+			return;
 		}
 	}
 
@@ -392,11 +392,11 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 				this.loadingMainQuery = false;
 			},
-			error: err => { },
+			error: err => {},
 		});
 	}
 
-	getTeudotOfClient(ClientId: string) { }
+	getTeudotOfClient(ClientId: string) {}
 
 	async getAgents(): Promise<void> {
 		if (this._ss.CustomerInformation.Submanagers === '1') {

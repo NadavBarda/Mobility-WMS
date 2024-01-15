@@ -3,6 +3,8 @@
 	"version": "0.0.0",
 	"type": "module",
 	"scripts": {
+		"start:dev-env": "npm run open-dev-links && npm run open-postman",
+		"open-postman": "node ./open-postman.js",
 		"open-dev-links": "node ./open-dev-links.js",
 		"send-file": "node ./postTestZipFile.js client-withassets.zip",
 		"zip:with-assets": "node ./handle7z -d",
