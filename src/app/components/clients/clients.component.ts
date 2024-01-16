@@ -28,20 +28,25 @@ import { CreditOrderDoctypes } from 'src/app/Interfaces/credit-payment';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { DocMinTeudaService, MinDocTeudaBaseWithActionAndDoctype } from 'src/app/services/doc-min-teuda.service';
 import { DoctypeService } from 'src/app/services/doctype.service';
-import { DOCTYPE_DEFAULT_NAME } from 'src/app/Utility/constants-doctype';
+import {
+	ALL_CLIENTSIDE_ORDER_DOCTYPES,
+	DEFAULT_DOCTYPE_BY_TYPE,
+	DEFAULT_ORDER_DOCTYPE,
+	DEFAULT_RETURN_DOCTYPE,
+	DEFAULT_VIRTUAL_DOCTYPE,
+	DOCTYPE_DEFAULT_NAME,
+	RECLAMATION_RALLYANCE_DOCTYPE,
+} from 'src/app/Utility/constants-doctype';
+import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 
 export const TEUDA_TYPES = [
-	'74',
-	'7',
-	'88',
+	DEFAULT_VIRTUAL_DOCTYPE.toString(),
+	DEFAULT_RETURN_DOCTYPE.toString(),
+	...Array.from(ALL_CLIENTSIDE_ORDER_DOCTYPES).map(d => d.toString()),
 	'89',
 	'90',
 	'91',
 	'92',
-	'11',
-	'170',
-	'171',
-	'172',
 	'777',
 	...new Array(CreditOrderDoctypes.max - CreditOrderDoctypes.min + 1).fill(0).map((_, i) => (i + CreditOrderDoctypes.min).toString()),
 ];
@@ -170,7 +175,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	isOpenTeudotMenuOpen = false;
 
-	readonly itemSize = this.windowWidth > 768 ? 228.6 : 149;
+	readonly itemSize = this.windowWidth > TABLET_RESOLUTION_CUTOFF ? 228.6 : 149;
 
 	readonly failedTeudotArray = [];
 
@@ -1402,24 +1407,24 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					if (localStorage.getItem('AllDocTypesSave') !== null) {
 						this.DocTypePerClient = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave'))).filter(d => d.Company === company && d.ClientID === ClientId);
 
-						// if (this._ss.isLocalhost) {
-						// 	this.DocTypePerClient.push({
-						// 		CheckMinPrice: 1,
-						// 		NoObligoCheck: 0,
-						// 		OpenBodd: 0,
-						// 		MustCustRem1: 0,
-						// 		MustCustRem2: 0,
-						// 		MustCustRem3: 0,
-						// 		MustCustRem4: 0,
-						// 		AgentID: '10',
-						// 		ClientID: '6404',
-						// 		DocType: CreditOrderDoctypes.min,
-						// 		DocName: 'הזמנת אשראי',
-						// 		IsShrion: 0,
-						// 		Company: 1,
-						// 		Show: 1,
-						// 	});
-						// }
+						if (this._ss.isLocalhost) {
+							this.DocTypePerClient.push({
+								CheckMinPrice: 1,
+								NoObligoCheck: 0,
+								OpenBodd: 0,
+								MustCustRem1: 0,
+								MustCustRem2: 0,
+								MustCustRem3: 0,
+								MustCustRem4: 0,
+								AgentID: '10',
+								ClientID: '6404',
+								DocType: RECLAMATION_RALLYANCE_DOCTYPE,
+								DocName: 'רקלמציה',
+								IsShrion: 0,
+								Company: 1,
+								Show: 1,
+							});
+						}
 
 						this.OpenTeudaType(ClientId);
 
@@ -1970,6 +1975,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	WichToSend = 0;
 	AllOrder;
+
+	resolveSendOpenTeudotConfirm(teudaType: keyof typeof DEFAULT_DOCTYPE_BY_TYPE) {
+		const NumberTeuda = DEFAULT_DOCTYPE_BY_TYPE[teudaType];
+		const sendAll = 0;
+		this.SendOpenTeudotConfirm(NumberTeuda || sendAll);
+	}
 	SendOpenTeudotConfirm(NumberTeuda, multiCompany = false) {
 		const defaultNames = DOCTYPE_DEFAULT_NAME;
 
@@ -1998,8 +2009,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				// 	continue;
 				// }
 			}
-			if (this.WichToSend === 11) {
-				let arrayOfDocs = [88, 11, 170, 171, 172];
+			if (this.WichToSend === DEFAULT_ORDER_DOCTYPE) {
+				let arrayOfDocs = [...ALL_CLIENTSIDE_ORDER_DOCTYPES];
 
 				if (this._doctype.doesHaveExtraDoctypeDefinitions()) {
 					arrayOfDocs = [...this._doctype.typesOfDoctypes.order];
@@ -2037,8 +2048,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				}
 			}
 
-			if (this.WichToSend === 74) {
-				let arrayOfDocs = [74];
+			if (this.WichToSend === DEFAULT_RETURN_DOCTYPE) {
+				let arrayOfDocs = [DEFAULT_RETURN_DOCTYPE];
 				if (this._doctype.doesHaveExtraDoctypeDefinitions()) {
 					arrayOfDocs = [...this._doctype.typesOfDoctypes.return];
 				}
@@ -2115,7 +2126,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this.AllOrder = JSON.parse(localstorageCheck);
 
 					this._ss.DocType = doc;
-					let docname = this._doctype.getDoctypeName(+doc) || defaultNames[doc] || 'הזמנה'
+					let docname = this._doctype.getDoctypeName(+doc) || defaultNames[doc] || 'הזמנה';
 					this._ss.DocTypeName = docname;
 					this._ss.OneClientInfo = this.AllClientsSearch[x];
 					this.SentArray.push({

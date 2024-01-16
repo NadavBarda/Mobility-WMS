@@ -1,0 +1,19 @@
+<form [formGroup]="form">
+	<div class="row grid">
+		<h2>מספר זיהוי רקלמציה</h2>
+		<input type="text" class="form-control" formControlName="ID"  />
+	</div>
+	<hr />
+	<div class="row grid">
+		<h2>סוג תקלה</h2>
+		<select class="form-control select" formControlName="selectedReason" >
+			<option value="" disabled selected>בחר סוג תקלה</option>
+			<option *ngFor="let reason of mockReclamationReasons" [value]="reason.id">{{ reason.text }}</option>
+		</select>
+	</div>
+	<hr />
+	<div class="row grid">
+		<h2>הערה</h2>
+		<textarea class="form-control" formControlName="remark" ></textarea>
+	</div>
+</form>

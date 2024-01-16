@@ -23,6 +23,7 @@ import { CreditCardService } from 'src/app/services/credit-card.service';
 import { BackendCreditTerms } from 'src/app/Interfaces/credit-payment';
 import { B2bService } from 'src/app/services/b2b.service';
 import { ReceiptsService } from 'src/app/services/receipts.service';
+import { RECLAMATION_DOCTYPE } from 'src/app/Utility/constants-doctype';
 
 type Heara = { text: string; id: number };
 
@@ -302,7 +303,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		//      console.log("No support for geolocation")
 		//   }
 
-		if (this._ss.DocType === 555 || this.isReclamationOrder) {
+		if (this._ss.DocType === RECLAMATION_DOCTYPE || this.isReclamationOrder) {
 			this.isReclamationOrder = true;
 
 			this.showHideFourStep = true;
@@ -906,7 +907,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.handleReclamationOrder();
 			return;
 		}
-		if (this._ss.DocType === 555) return;
+		if (this._ss.DocType === RECLAMATION_DOCTYPE) return;
 
 		if (this.isLeasingOrder && !this.mikum) {
 			alert('חייב לבחור מיקום לפני שליחת תעודה');

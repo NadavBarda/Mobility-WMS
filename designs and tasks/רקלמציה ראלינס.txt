@@ -1,0 +1,52 @@
+החזרת רקלמציה - 
+לאחר לחיצה על פריט יופיע הפופאפ הבא - 
+
+מספר זיהוי רקלמציה - שדה חובה - RekID
+סוג תקלה  - שדה חובה בחירה בודדת מרשימה נפתחת  - SugTakala ( להציג רק סיבות SUG=1) 
+הערה חופשית - לא חובה - AgentRemark
+
+שלח בקשה 
+insert into
+מעבירים לטבלה RekId
+TeudaNum
+ClientId
+TeudaDate - datetime
+ProductId
+Qty = 1 
+RekID
+AgentRemark
+SugTakala = RecReason.Name (SUG1)
+
+טבלת סיבות - RecReason
+Sug = שיוך רשומות לעמוד
+Name = סיבה
+
+
+
+רקלמטור - 3 סוגי טיפול
+update
+
+לא מאושר - 
+RekStatus = 1
+RekRemark
+
+מאושר - 
+RekStatus = 2
+AhuzPizui
+ConfirmReason = RecReason.name (SUG 2)
+
+תביעה - 
+RekStatus = 3 
+Dot (numbers only) 'ERASED' if null
+Serial (numbers only) 'ERASED' if null
+OmekSulia
+SugTakalatYazran = RecReason.Name (SUG 3)
+RekRemark
+PIC1
+...
+PIC15
+
+
+
+
+

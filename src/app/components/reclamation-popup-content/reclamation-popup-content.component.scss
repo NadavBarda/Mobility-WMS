@@ -1,0 +1,28 @@
+:host {
+	width: 100%;
+}
+
+h2 {
+	margin: 0;
+}
+
+select{
+	&.ng-invalid {
+		color: gray;
+	}
+}
+
+.form-control{
+	border: 3px solid black;
+	&.ng-invalid.ng-touched {
+		border: 3px solid red;
+	}
+}
+
+option[disabled] {
+	display: none;
+}
+
+option{
+	color: black;
+}

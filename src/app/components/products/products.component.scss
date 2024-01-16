@@ -470,10 +470,6 @@
 						line-height: 12px;
 						letter-spacing: 0;
 						color: black;
-
-						&.remark-input{
-							border:4px solid black;
-						}
 					}
 
 					&_active {
@@ -2738,4 +2734,9 @@ input:disabled {
 	&-item{
 		width:50px;
 	}
+}
+
+.bigger-font{
+	font-size:20px;
+	line-height:20px;
 }
