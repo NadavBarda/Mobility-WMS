@@ -81,7 +81,7 @@ export class IndexedDBService extends Dexie {
 
 	async deleteImage(taskIdentifier: string) {
 		const task = await this.getImage(taskIdentifier);
-		if (task) {
+		if (task.length) {
 			return await this.images.delete(task[0].id);
 		}
 	}

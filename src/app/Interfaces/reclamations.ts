@@ -28,3 +28,25 @@ export type AllReclamationsResponse = {
 	CreateDate: Date;
 	AgentId: string;
 };
+
+export type RallyanceReclamationReasons = {
+	ID: string;
+	Sug: string;
+	Name: string;
+};
+
+export type RallyanceReclamationNewReclamationBody = {
+	TeudaNum: string;
+	ClientId: string;
+	TeudaDate: string;
+	ProductId: string;
+	RekID: string;
+	AgentRemark: string;
+	SugTakala: string;
+};
+
+export type RallyanceReclamationNewReclamationFormValues = {
+	RekID: string;
+	SugTakala: string;
+	AgentRemark: string;
+};

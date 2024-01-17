@@ -153,6 +153,7 @@ import { CreditCardPaymentComponent } from './components/credit-card-payment/cre
 import { MaskedInputComponent } from './components/masked-input/masked-input.component';
 import { DecideBarcodePipe } from './Pipes/decide-barcode.pipe';
 import { ErrorMessageWithTruckGifComponent } from './components/error-message-with-truck-gif/error-message-with-truck-gif.component';
+import { ReclamationPopupContentComponent } from './components/reclamation-popup-content/reclamation-popup-content.component';
 
 @NgModule({
 	declarations: [
@@ -289,6 +290,7 @@ import { ErrorMessageWithTruckGifComponent } from './components/error-message-wi
 		MaskedInputComponent,
 		DecideBarcodePipe,
   ErrorMessageWithTruckGifComponent,
+  ReclamationPopupContentComponent,
 	],
 	imports: [
 		BrowserModule,

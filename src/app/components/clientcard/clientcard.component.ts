@@ -9,6 +9,7 @@ import { MismachimService } from 'src/app/services/mismachim.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AllClients, AllDocTypes } from 'src/app/Interfaces/SQL-morning-responses';
+import { DEFAULT_RETURN_DOCTYPE } from 'src/app/Utility/constants-doctype';
 
 @Component({
 	selector: 'app-clientcard',
@@ -341,7 +342,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		this._ss.MivzaA = null;
 
 		this._ss.DocTypeName = 'ת.החזרה';
-		this._ss.DocType = 74;
+		this._ss.DocType = DEFAULT_RETURN_DOCTYPE;
 		this._ss.DocTypeShrion = 0;
 
 		this.router.navigate(['products']);

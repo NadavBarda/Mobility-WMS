@@ -341,9 +341,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		const { value } = this.chequeForm;
 		if (
 			this._receipts.chequesArray.length &&
-			!!this._receipts.chequesArray.find(chq => {
-				return value.accountNumber === chq.accountNumber && value.bank === chq.bank && value.branch === chq.branch && value.chequeNumber === chq.chequeNumber;
-			})
+			!!this._receipts.chequesArray.find(chq => value.accountNumber === chq.accountNumber && value.bank === chq.bank && value.branch === chq.branch && value.chequeNumber === chq.chequeNumber)
 		) {
 			alert('המחאה זו כבר קיימת ברשימה');
 			return;

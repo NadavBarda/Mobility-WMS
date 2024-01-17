@@ -11,7 +11,7 @@ import { environment } from 'src/environments/environment';
 import { TextService } from 'src/app/services/text.service';
 import { MarkerInfo, TeudaMarkerPopupData } from 'src/app/services/marker.service';
 import { UtilService } from 'src/app/services/util.service';
-import { DeviceInfoService } from 'src/app/services/device-info.service';
+import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { Users } from 'src/app/Interfaces/users';
 
 const TEUDA_TYPES = {
@@ -31,7 +31,7 @@ const TEUDA_TYPES = {
 	styleUrls: ['./mobilitydashbord.component.scss'],
 })
 export class MobilitydashbordComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _text: TextService, private _util: UtilService, public device: DeviceInfoService) {}
+	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _text: TextService, private _util: UtilService, public _device: DeviceInfoService) {}
 
 	form: FormGroup;
 	Teudot;
@@ -141,6 +141,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	];
 
 	allAgentsRecord: Record<string, Users> = {};
+	isTabletAndUpResolution = this._device.windowWidth$.value >= TABLET_RESOLUTION_CUTOFF;
 
 	ngOnInit(): void {
 		this._ss.OneClientInfoDebt = null;

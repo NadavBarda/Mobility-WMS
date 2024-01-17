@@ -13,7 +13,7 @@ import { AdminTypes } from 'src/app/Interfaces/users';
 import { TruckLoadingService, TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
 import { TextService } from 'src/app/services/text.service';
 import { CookieService } from 'ngx-cookie';
-import { BehaviorSubject, fromEvent, interval, mergeMap, Observable, of, race, Subject, Subscription, switchMap, takeUntil } from 'rxjs';
+import { BehaviorSubject, EMPTY, fromEvent, interval, mergeMap, Observable, of, race, Subject, Subscription, switchMap, takeUntil } from 'rxjs';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { TruckLoadingDeliveryLinesResponse, TruckLoadingNavigation } from 'src/app/Interfaces/truck-loading';
 import { ReceiptsService } from 'src/app/services/receipts.service';
@@ -951,10 +951,12 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 					if (clickCount >= CLICK_THRESHOLD) {
 						this.LoggoutPop = true;
 
-						this._storage.clearAllSavedData();
-						setTimeout(() => {
-							window.location.reload();
-						}, 1000);
+						this._storage.clearAllSavedData().then(() => {
+							setTimeout(() => {
+								window.location.reload();
+							}, 500);
+						});
+						return EMPTY;
 					}
 					return interval(TIME_INTERVAL).pipe(takeUntil(click$));
 				}),

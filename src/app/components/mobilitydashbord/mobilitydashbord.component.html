@@ -149,9 +149,9 @@
 							<h2 class="product-detail__item-title" style="margin: 0">עריכה של תאריך אספקת הזמנה</h2>
 
 							<div class="teuda-edit__section" style="margin: 0">
-								<h3 class="teuda-edit__title" *ngIf="windowWidth < 768" style="margin: 0">תאריך</h3>
+								<h3 class="teuda-edit__title" *ngIf="!isTabletAndUpResolution" style="margin: 0">תאריך</h3>
 								<div class="teuda-edit__input-block">
-									<div class="teuda-edit__input-block__title" *ngIf="windowWidth > 768">תאריך</div>
+									<div class="teuda-edit__input-block__title" *ngIf="isTabletAndUpResolution">תאריך</div>
 									<div class="teuda-edit__input-block__section">
 										<label for="TeudaSupplyDate">שנה ל:</label>
 										<input type="date" [min]="supplyDateOriginal" formControlName="TeudaSupplyDate" name="TeudaSupplyDate" style="font-size: 15px" />
@@ -243,9 +243,9 @@
 							<h2 class="product-detail__item-title" style="margin: 0">עריכה של {{ selectedProductToEdit.ProductName }}</h2>
 
 							<div class="teuda-edit__section" style="margin: 0">
-								<h3 class="teuda-edit__title" *ngIf="windowWidth < 768" style="margin: 0">יחידות</h3>
+								<h3 class="teuda-edit__title" *ngIf="!isTabletAndUpResolution" style="margin: 0">יחידות</h3>
 								<div class="teuda-edit__input-block">
-									<div class="teuda-edit__input-block__title" *ngIf="windowWidth > 768">יחידות</div>
+									<div class="teuda-edit__input-block__title" *ngIf="isTabletAndUpResolution">יחידות</div>
 									<div class="teuda-edit__input-block__section">
 										<label for="TeudaQuantity">שנה ל:</label>
 										<input type="number" formControlName="TeudaQuantity" name="TeudaQuantity" style="font-size: 15px" />
@@ -257,9 +257,9 @@
 								</div>
 							</div>
 							<div class="teuda-edit__section" style="margin: 0">
-								<h3 class="teuda-edit__title" *ngIf="windowWidth < 768" style="margin: 0">{{ _text.packQuantityText }}</h3>
+								<h3 class="teuda-edit__title" *ngIf="!isTabletAndUpResolution" style="margin: 0">{{ _text.packQuantityText }}</h3>
 								<div class="teuda-edit__input-block">
-									<div class="teuda-edit__input-block__title" *ngIf="windowWidth > 768">{{ _text.packQuantityText }}</div>
+									<div class="teuda-edit__input-block__title" *ngIf="isTabletAndUpResolution">{{ _text.packQuantityText }}</div>
 									<div class="teuda-edit__input-block__section">
 										<label for="TeudaPackQuantity">שנה ל:</label>
 										<input type="number" formControlName="TeudaPackQuantity" name="TeudaPackQuantity" style="font-size: 15px" />
@@ -271,9 +271,9 @@
 								</div>
 							</div>
 							<div class="teuda-edit__section" style="margin: 0">
-								<h3 class="teuda-edit__title" *ngIf="windowWidth < 768">בונוס</h3>
+								<h3 class="teuda-edit__title" *ngIf="!isTabletAndUpResolution">בונוס</h3>
 								<div class="teuda-edit__input-block">
-									<div class="teuda-edit__input-block__title" *ngIf="windowWidth > 768">בונוס</div>
+									<div class="teuda-edit__input-block__title" *ngIf="isTabletAndUpResolution">בונוס</div>
 									<div class="teuda-edit__input-block__section">
 										<label for="TeudaBonusQuantity">שנה ל:</label>
 										<input type="number" formControlName="TeudaBonusQuantity" name="TeudaBonusQuantity" style="font-size: 15px" />
@@ -285,9 +285,9 @@
 								</div>
 							</div>
 							<div class="teuda-edit__section" style="margin: 0">
-								<h3 class="teuda-edit__title" *ngIf="windowWidth < 768">מחיר</h3>
+								<h3 class="teuda-edit__title" *ngIf="!isTabletAndUpResolution">מחיר</h3>
 								<div class="teuda-edit__input-block">
-									<div class="teuda-edit__input-block__title" *ngIf="windowWidth > 768">מחיר</div>
+									<div class="teuda-edit__input-block__title" *ngIf="isTabletAndUpResolution">מחיר</div>
 									<div class="teuda-edit__input-block__section">
 										<label for="TeudaPrice">שנה ל:</label>
 										<input type="number" formControlName="TeudaPrice" name="TeudaPrice" style="font-size: 15px" />
@@ -300,9 +300,9 @@
 							</div>
 
 							<div class="teuda-edit__section" style="margin: 0">
-								<h3 class="teuda-edit__title" *ngIf="windowWidth < 768">הנחה למוצר</h3>
+								<h3 class="teuda-edit__title" *ngIf="!isTabletAndUpResolution">הנחה למוצר</h3>
 								<div class="teuda-edit__input-block">
-									<div class="teuda-edit__input-block__title" *ngIf="windowWidth > 768">הנחה למוצר</div>
+									<div class="teuda-edit__input-block__title" *ngIf="isTabletAndUpResolution">הנחה למוצר</div>
 									<div class="teuda-edit__input-block__section">
 										<label for="TeudaItemDiscount">שנה ל:</label>
 										<div style="position: relative">
@@ -445,7 +445,7 @@
 							<th style="background-color: white; width: 150px"><b>סומנו</b></th>
 							<th style="background-color: white; width: 150px"><b>שורות</b></th>
 							<th style="background-color: white; width: 150px"><b>סינון מתקדם</b></th>
-							<th style="background-color: white; width: 150px" *ngIf="(device.isWebview$ | async) === false"><b>הורד דוח</b></th>
+							<th style="background-color: white; width: 150px" *ngIf="(_device.isWebview$ | async) === false"><b>הורד דוח</b></th>
 						</tr>
 
 						<tr>
@@ -460,7 +460,7 @@
 									<div class="report-table__button" (click)="showFilterPopup = true"></div>
 								</div>
 							</td>
-							<td *ngIf="(device.isWebview$ | async) === false">
+							<td *ngIf="(_device.isWebview$ | async) === false">
 								<app-excel-button [hideText]="true" tableQuerySelector=".report-table__table"></app-excel-button>
 							</td>
 						</tr>
@@ -759,7 +759,7 @@
 <!-- start sort popup -->
 <div class="popup" *ngIf="showFilterPopup">
 	<div class="overlay"></div>
-	<div class="popup__close" (click)="showFilterPopup = false" style="top: 2em; z-index: 1002; box-shadow: inset 0px 0px 2px, 0 0 3px 2px" [style.left]="windowWidth > 768 ? '43%' : '2em'"></div>
+	<div class="popup__close" (click)="showFilterPopup = false" style="top: 2em; z-index: 1002; box-shadow: inset 0px 0px 2px, 0 0 3px 2px" [style.left]="isTabletAndUpResolution ? '43%' : '2em'"></div>
 	<div class="report-table-popup report-table-popup_sort popup__content" style="overflow-y: scroll">
 		<div class="report-table-popup__header">
 			<div class="report-table-popup__header-title">סינון מתקדם</div>

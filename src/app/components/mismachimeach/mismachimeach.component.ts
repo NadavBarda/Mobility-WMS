@@ -6,6 +6,7 @@ import { MismachimService } from 'src/app/services/mismachim.service';
 import { TextService } from 'src/app/services/text.service';
 import { EmailRadioValues } from '../teuda/teuda.component';
 import { UserService } from 'src/app/services/user.service';
+import { DeviceInfoService } from 'src/app/services/device-info.service';
 
 @Component({
 	selector: 'app-mismachimeach',
@@ -13,7 +14,15 @@ import { UserService } from 'src/app/services/user.service';
 	styleUrls: ['./mismachimeach.component.scss'],
 })
 export class MismachimeachComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _mismachim: MismachimService, public _text: TextService, public _user: UserService) {}
+	constructor(
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		public _mismachim: MismachimService,
+		public _text: TextService,
+		public _user: UserService,
+		public _device: DeviceInfoService,
+	) {}
 
 	public EachClientEachOrder: any = [];
 

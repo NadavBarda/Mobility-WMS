@@ -387,7 +387,7 @@
 											<h2 style="text-align: center">{{ ap.RE }}</h2>
 										</ng-template>
 									</ng-container>
-									<h2 class="product-detail__item-title">
+									<h2 class="product-detail__item-title" [ngClass]="{ 'bigger-font': isRallyanceReclamation }">
 										<!-- Product_Name -->
 										{{ ap | addItemExtraToName : ProductName_AddItemExtra }}
 										<div
@@ -402,7 +402,10 @@
 											{{ (100 - (ap.CPP / ap.NetPrice) * 100 | number : '1.0-2' : 'en-US') + '%' }}
 										</div>
 									</h2>
-									<ng-container *ngIf="!isCatalogAgent">
+									<div class="product-detail__item-block" *ngIf="isRallyanceReclamation">
+										<app-reclamation-popup-content [product]="ap" [CustImageDomain]="CustImageDomain" [DoctypeName]="DoctypeName" (submitted)="handleRallyanceReclamationSubmit($event)"></app-reclamation-popup-content>
+									</div>
+									<ng-container *ngIf="!isCatalogAgent && !isRallyanceReclamation">
 										<div class="product-detail__item-block">
 											<div class="product-detail__item-info">
 												<div class="product-detail__item-info-wrapper" style="display: grid">
@@ -756,22 +759,25 @@
 											</div>
 										</div>
 									</ng-container>
-									<div
-										class="product-detail__item-image image"
-										id="poo"
-										(click)="showHideProductDetailPopup(false)"
-										style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
-										*ngIf="!isTestEnvForPictureSnapScroll; else multipleImagesScrollBlock"
-									>
-										<img
-											src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
-											class="ItemPic"
-											appFallbackSrc
-											alt="photo"
-											crossorigin
-											style="height: 100%; object-fit: contain; margin: auto"
-										/>
-									</div>
+
+									<ng-container *ngIf="!isRallyanceReclamation">
+										<div
+											class="product-detail__item-image image"
+											id="poo"
+											(click)="showHideProductDetailPopup(false)"
+											style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
+											*ngIf="!isTestEnvForPictureSnapScroll; else multipleImagesScrollBlock"
+										>
+											<img
+												src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
+												class="ItemPic"
+												appFallbackSrc
+												alt="photo"
+												crossorigin
+												style="height: 100%; object-fit: contain; margin: auto"
+											/>
+										</div>
+									</ng-container>
 									<ng-template #multipleImagesScrollBlock>
 										<div class="scrollable-image-container">
 											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />
@@ -781,7 +787,7 @@
 										</div>
 									</ng-template>
 
-									<ng-container *ngIf="!isCatalogAgent">
+									<ng-container *ngIf="!isCatalogAgent && !isRallyanceReclamation">
 										<div class="product-detail__item-price-row" *ngIf="_ss.CustomerInformation.ProductDescription === '1' && ap.ItemExtra2">
 											{{ ap.ItemExtra2 }}
 										</div>
@@ -1832,7 +1838,7 @@
 								</div>
 							</div>
 							<div class="order-product__item-block">
-								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
+								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && !hidePacks && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 									<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
 										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
 										<span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2' }})</span>
@@ -2074,7 +2080,12 @@
 							id="Product{{ product.ProductId }}"
 							style="touch-action: manipulation"
 						>
-							<div class="order-product__item-present" [ngClass]="{ active: product.TeudaBonusQuantity }" *ngIf="product.present?.icon && !isB2BAgent" style="font-size: larger">
+							<div
+								class="order-product__item-present"
+								[ngClass]="{ active: product.TeudaBonusQuantity }"
+								*ngIf="product.present?.icon && !isB2BAgent && !isRallyanceReclamation"
+								style="font-size: larger"
+							>
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }}</span>
 							</div>
 
@@ -2202,7 +2213,7 @@
 								</div>
 							</div>
 							<div class="order-product__item-block">
-								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
+								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && !hidePacks && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 									<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
 										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
 										<span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2' }})</span>
@@ -2448,7 +2459,12 @@
 								style="touch-action: manipulation; min-height: 470px; flex: 1"
 								id="Product{{ product.ProductId }}"
 							>
-								<div class="order-product__item-present" [ngClass]="{ active: product.TeudaBonusQuantity }" *ngIf="product.present?.icon && !isB2BAgent" style="font-size: larger">
+								<div
+									class="order-product__item-present"
+									[ngClass]="{ active: product.TeudaBonusQuantity }"
+									*ngIf="product.present?.icon && !isB2BAgent && !isRallyanceReclamation"
+									style="font-size: larger"
+								>
 									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
 								</div>
 
@@ -2610,8 +2626,7 @@
 										</div>
 									</div>
 									<div
-										class="order-product__item-count order-product__item-count_margin flex-column justify-align-center bigger-font "
-
+										class="order-product__item-count order-product__item-count_margin flex-column justify-align-center bigger-font"
 										(click)="openSelectMlay(productsPerRowMedium * idx + +i)"
 										*ngIf="product.IsMainProduct !== 1 && (product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[productsPerRowMedium * idx + +i] : Admin)"
 									>
@@ -2729,7 +2744,7 @@
 									</div>
 								</div>
 								<div class="order-product__item-block" *ngIf="ShowProduct !== '4'">
-									<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
+									<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && !hidePacks && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 										<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
 											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
 											<span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2' }})</span>
@@ -2950,7 +2965,7 @@
 								<div
 									class="order-product__item-present"
 									[ngClass]="{ active: product.TeudaBonusQuantity }"
-									*ngIf="product.present?.icon && !isB2BAgent && !product.inSpecial"
+									*ngIf="product.present?.icon && !isB2BAgent && !product.inSpecial && !isRallyanceReclamation"
 									style="font-size: larger"
 								>
 									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -3289,7 +3304,7 @@
 								<div
 									class="order-product__item-present"
 									[ngClass]="{ active: product.TeudaBonusQuantity }"
-									*ngIf="product.present?.icon && !isB2BAgent && !product.inSpecial"
+									*ngIf="product.present?.icon && !isB2BAgent && !product.inSpecial && !isRallyanceReclamation"
 									style="font-size: larger"
 								>
 									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -3553,7 +3568,7 @@
 								<div
 									class="order-product__item-present"
 									[ngClass]="{ active: product.TeudaBonusQuantity }"
-									*ngIf="product.present?.icon && !isB2BAgent && !product.inSpecial"
+									*ngIf="product.present?.icon && !isB2BAgent && !product.inSpecial && !isRallyanceReclamation"
 									style="font-size: larger"
 								>
 									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
@@ -3735,7 +3750,12 @@
 							style="touch-action: manipulation"
 							id="Product{{ product.ProductId }}"
 						>
-							<div class="order-product__item-present" [ngClass]="{ active: product.TeudaBonusQuantity }" *ngIf="product.present?.icon && !isB2BAgent" style="font-size: larger">
+							<div
+								class="order-product__item-present"
+								[ngClass]="{ active: product.TeudaBonusQuantity }"
+								*ngIf="product.present?.icon && !isB2BAgent && !isRallyanceReclamation"
+								style="font-size: larger"
+							>
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
 							</div>
 
@@ -3942,7 +3962,7 @@
 							</div>
 							<div class="order-product__item-block" *ngIf="_ss.CustomerInformation.ShowInlineProduct !== '1' && _ss.CustomerInformation.ShowInlineProduct !== '2'">
 								<div class="order-product__item-info-count order-product__item-info-count_big">
-									<ng-container *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
+									<ng-container *ngIf="_ss.SeeArizot && !hidePacks && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 										<h3 class="order-product__item-info-count-title text-center" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canToggleBoxesPacks; else productPopupWeightToggleButton">
 											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
 											<span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2' }})</span>
@@ -4197,7 +4217,12 @@
 							style="touch-action: manipulation"
 							id="Product{{ product.ProductId }}"
 						>
-							<div class="order-product__item-present" [ngClass]="{ active: product.TeudaBonusQuantity }" *ngIf="product.present?.icon && !isB2BAgent" style="font-size: larger">
+							<div
+								class="order-product__item-present"
+								[ngClass]="{ active: product.TeudaBonusQuantity }"
+								*ngIf="product.present?.icon && !isB2BAgent && !isRallyanceReclamation"
+								style="font-size: larger"
+							>
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
 							</div>
 
@@ -4332,7 +4357,7 @@
 							</div>
 							<div class="order-product__item-block justify-evenly">
 								<div class="order-product__item-info-count order-product__item-info-count_big">
-									<ng-container *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
+									<ng-container *ngIf="_ss.SeeArizot && !hidePacks && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 										<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton">
 											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
 											<span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2' }})</span>
@@ -4569,7 +4594,12 @@
 							[ngClass]="{ 'main-background secondary-color': isAlternativeColors, 'inline-over768_opened': product.present.showContent, 'with-remark': addComment }"
 							id="Product{{ product.ProductId }}"
 						>
-							<div class="order-product__item-present" [ngClass]="{ active: product.TeudaBonusQuantity }" *ngIf="product.present?.icon && !isB2BAgent" style="font-size: larger">
+							<div
+								class="order-product__item-present"
+								[ngClass]="{ active: product.TeudaBonusQuantity }"
+								*ngIf="product.present?.icon && !isB2BAgent && !isRallyanceReclamation"
+								style="font-size: larger"
+							>
 								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
 							</div>
 
@@ -4744,7 +4774,7 @@
 								class="order-product__item-block order-product__item-block_center"
 								[ngClass]="{ 'justify-evenly': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88, height100: product.IsMainProduct === 1 }"
 							>
-								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
+								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && !hidePacks && (!hasWeightTypeUnitsBehaviors || !product.hidePacks)">
 									<h3
 										class="order-product__item-info-count-title"
 										style="font-size: 16px; font-weight: 550"
@@ -5344,7 +5374,7 @@
 				</div>
 			</div>
 			<div class="order-popup__row" (click)="showHideSortPopup(false, 'forget')">
-				<div class="order-popup__row-first" (click)="selectedGroup = { GroupId: '', GroupName: '' }; KolHamozarim({sortAlphabetically:true})">
+				<div class="order-popup__row-first" (click)="selectedGroup = { GroupId: '', GroupName: '' }; KolHamozarim({ sortAlphabetically: true })">
 					<div class="order-popup__content-image image">
 						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />
 					</div>
@@ -6011,7 +6041,7 @@
 									<div
 										class="order-product__item-present"
 										[ngClass]="{ active: prod.product.TeudaBonusQuantity }"
-										*ngIf="prod.product.present?.icon && !isB2BAgent && !prod.product.inSpecial"
+										*ngIf="prod.product.present?.icon && !isB2BAgent && !prod.product.inSpecial && !isRallyanceReclamation"
 										style="font-size: larger"
 									>
 										+<span id="Bonus{{ prod.product.ProductId }}"

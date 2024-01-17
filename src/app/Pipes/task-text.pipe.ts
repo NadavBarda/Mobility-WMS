@@ -11,7 +11,7 @@ export class TaskTextPipe implements PipeTransform {
 	transform(value: LikutStatus | LikutKabalaStatus, type: TruckOrLikutModes, isLockedOrderForDistribution?: boolean): string {
 		if (type === 'truck-distribution') {
 			if (isLockedOrderForDistribution) {
-				return 'נעול';
+				return 'שמור';
 			}
 			switch (value) {
 				case '0':

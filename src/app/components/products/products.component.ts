@@ -26,13 +26,14 @@ import { ProductCommentSelect } from 'src/app/Interfaces/SQL-reports-responses';
 import { SearchOptions, SearchPreferenceChoice } from '../search-preference/search-preference.component';
 import { CookieDict, CookieService } from 'ngx-cookie';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
-import { arithmeticWithFloatingNumber, normalizeNumber } from 'src/app/Utility/functions';
+import { arithmeticWithFloatingNumber, normalizeNumber, translateDateForSQLServer } from 'src/app/Utility/functions';
 import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { B2bService } from 'src/app/services/b2b.service';
 import { DoctypeService } from 'src/app/services/doctype.service';
-import { SPECIAL_REFUND_DOCTYPES } from 'src/app/Utility/constants-doctype';
+import { RECLAMATION_DOCTYPE, RECLAMATION_RALLYANCE_DOCTYPE, SPECIAL_REFUND_DOCTYPES } from 'src/app/Utility/constants-doctype';
 import { MAXIMUM_PACK_QUANTITY, MAXIMUM_QUANTITY, MAX_PRODUCT_PRICE, MAX_DISCOUNT, MAX_TOTAL_PRICE } from 'src/app/Utility/constants-products';
+import { RallyanceReclamationNewReclamationBody, RallyanceReclamationNewReclamationFormValues } from 'src/app/Interfaces/reclamations';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -129,6 +130,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	AddProductTrueOrFalse;
 	SeeImages = 0;
 	SeeImagesGeneral = 0;
+	DoctypeName;
 
 	logo = MOBILITY_LOGO;
 
@@ -281,6 +283,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	prioritizeFirstLetters = this._ss.CustomerInformation.SearchLogic === '2';
 	blockBeforeSendTeudaIfObligoWarning = this._ss.CustomerInformation.BlockClientTeudaSend === '1';
 	canPressLastQuantityAndFillQuantity = this._ss.CustomerInformation.LastQuantityClick === '1';
+	isRallyanceReclamation = this._ss.DocType === RECLAMATION_RALLYANCE_DOCTYPE;
 
 	// Template Variables
 	alternativeInlineView = this._ss.CustomerInformation.ShowInlineProduct === '1' || this._ss.CustomerInformation.ShowInlineProduct === '2';
@@ -362,7 +365,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.online = window.navigator.onLine;
 
-		if (this.windowWidth > 768) {
+		if (this.windowWidth > TABLET_RESOLUTION_CUTOFF) {
 			// if user is on PC. Currently only relevant for foie-gras
 
 			let setProductsPerRowInMediumViewIfWindowWidthLargerThan768 = this.productsPerRowMedium;
@@ -384,6 +387,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		window.scrollTo(0, 0);
 
 		const { Cm, company } = this._ss.OneClientInfo;
+
+		if (this.isRallyanceReclamation) {
+			this.handleRallyanceReclamation();
+			return;
+		}
 
 		this.FilterMigvanFilter = this._ss.FilterMigvan.filter(migvan => migvan.mig === Cm && migvan.cm === company);
 
@@ -2502,7 +2510,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	NoAmount = [];
 
 	MoveToTeuda() {
-		console.log(this.AllOrder);
+		if (this.isRallyanceReclamation) return;
 
 		const isCheckOk = this.performObligoOrBlockCheckOnChosenClient(false, true);
 
@@ -2537,7 +2545,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		if (this._ss.DocType === 555 && this.AllOrder.length > 1) {
+		if (this._ss.DocType === RECLAMATION_DOCTYPE && this.AllOrder.length > 1) {
 			this.InOrderProducts();
 			alert('הזמנת רקלמציה יכולה להכיל רק מוצר אחד, אנא בחר איזה מוצר להוריד');
 			return;
@@ -5774,11 +5782,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	offsetTop = null;
 
 	setProductSmallView(): string {
-		return this.windowWidth >= 768 ? this.viewTypes.Medium : this.viewTypes.Small;
+		return this.windowWidth >= TABLET_RESOLUTION_CUTOFF ? this.viewTypes.Medium : this.viewTypes.Small;
 	}
 
 	setProductMediumView(): string {
-		return this.windowWidth >= 768 ? this.viewTypes.Small : this.viewTypes.Medium;
+		return this.windowWidth >= TABLET_RESOLUTION_CUTOFF ? this.viewTypes.Small : this.viewTypes.Medium;
 	}
 
 	chooseViewType(type: string): void {
@@ -5883,7 +5891,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	showPresentContent(index): void {
-		if (this.alternativeProductCalculations) {
+		if (this.alternativeProductCalculations || this.isRallyanceReclamation) {
 			return;
 		}
 		this.AllProducts.forEach((product, i) => {
@@ -6048,7 +6056,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		let TeudaNum = new Date().getTime() + '000' + this._ss.AgentIdConnected;
 
 		// Reclamation can only have up to 16 digits
-		if (this._ss.DocType === 555) {
+		if (this._ss.DocType === RECLAMATION_DOCTYPE) {
 			TeudaNum = '' + new Date().getTime();
 		}
 
@@ -7395,6 +7403,79 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				product.weightMode = 'singles';
 			}
 		}
+	}
+
+	handleRallyanceReclamation() {
+		if (!this.isRallyanceReclamation) return;
+
+		this.hideSingles = this.hidePacks = true;
+
+		this.DoctypeName = this._ss.DocTypeName;
+		const products = localStorage.getItem('AllProducts');
+
+		if (!products) {
+			alert('יש לעדכן נתונים ');
+			history.back();
+		}
+
+		this.AllProducts = this.AllProductsSearch = JSON.parse(decompress(products));
+
+		// for (const product of this.AllProductsSearch) {
+
+		// }
+
+		this.Mode = this.online = window.navigator.onLine;
+
+		this._ss.checkConnection().subscribe({
+			next: res => {
+				this.online = true;
+				this.Mode = this.online;
+			},
+			error: err => {
+				if (err.status === 404) {
+					this.online = true;
+					this.Mode = this.online;
+				}
+			},
+		});
+	}
+
+	handleRallyanceReclamationSubmit(formValues: RallyanceReclamationNewReclamationFormValues) {
+		const { RekID, SugTakala, AgentRemark } = formValues;
+
+		if (!RekID || !SugTakala) {
+			alert('יש למלא את כל השדות');
+			return;
+		}
+
+		const TeudaNum = new Date().getTime() + '000' + RECLAMATION_RALLYANCE_DOCTYPE;
+
+		const body: RallyanceReclamationNewReclamationBody = {
+			AgentRemark,
+			RekID,
+			SugTakala,
+			TeudaNum,
+			ClientId: this._ss.OneClientInfo.ClientId,
+			ProductId: this.testpop[0].ProductId,
+			TeudaDate: translateDateForSQLServer().toISOString(),
+		};
+
+		this._ss
+			.submitRallyanceReclamationAgent(body)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: res => {
+					if (res === 'ConnectionError' || res === 'RequestError') {
+						alert('לא ניתן לשלוח תעודה זו כרגע');
+						return;
+					}
+
+					this.router.navigate(['teuda'], { queryParams: { ReclamationSuccess: true, TeudaNum }, replaceUrl: true });
+				},
+				error: () => {
+					alert('בעיה בהגשת התלונה');
+				},
+			});
 	}
 
 	toggleProductBetweenWeightAndSingles(product: Product2) {

@@ -14,6 +14,7 @@ import { Time, UtilService } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';
 import { PlannedVsUnplannedStatistics, VisitsService } from 'src/app/services/visits.service';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { DeviceInfoService } from 'src/app/services/device-info.service';
 
 @Component({
 	selector: 'app-planned-vs-unplanned',
@@ -29,6 +30,7 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 		private _util: UtilService,
 		public _loading: LoadingService,
 		public _visits: VisitsService,
+		public _device:DeviceInfoService,
 	) {}
 
 	dates = {

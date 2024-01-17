@@ -785,9 +785,9 @@
 					</button>
 				</div> -->
 				<div class="product-detail-add__popup-row" *ngIf="ButtonsShowSentAllTeudot === true">
-					<button class="product-detail-add__popup-button" (click)="SendOpenTeudotConfirm(11)" style="background-color: rgb(142, 141, 141); box-shadow: unset">הזמנות</button>
-					<button class="product-detail-add__popup-button" (click)="SendOpenTeudotConfirm(74)" style="background-color: rgb(142, 141, 141); box-shadow: unset">החזרות</button>
-					<button class="product-detail-add__popup-button" (click)="SendOpenTeudotConfirm(7)" style="background-color: rgb(142, 141, 141); box-shadow: unset">הצעות מחיר</button>
+					<button class="product-detail-add__popup-button" (click)="resolveSendOpenTeudotConfirm('order')" style="background-color: rgb(142, 141, 141); box-shadow: unset">הזמנות</button>
+					<button class="product-detail-add__popup-button" (click)="resolveSendOpenTeudotConfirm('return')" style="background-color: rgb(142, 141, 141); box-shadow: unset">החזרות</button>
+					<button class="product-detail-add__popup-button" (click)="resolveSendOpenTeudotConfirm('virtual')" style="background-color: rgb(142, 141, 141); box-shadow: unset">הצעות מחיר</button>
 				</div>
 			</div>
 		</div>
