@@ -4079,6 +4079,24 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				});
 			}
 
+			if (this._ss.CustomerInformation.HasRallyanceReclamation === '1'){
+				this.Status = 'מעדכן סיבות רקלמציה';
+				await new Promise<void>(resolve => {
+					this._ss
+						.getRallyanceReclamationReasons()
+						.pipe(catchError(() => throwError(() => resolve())))
+						.subscribe({
+							next: res => {
+								if (res !== 'ConnectionError' && res !== 'RequestError') {
+									localStorage.setItem('RecReason', compress(JSON.stringify(res.recordset)));
+								}
+
+								resolve();
+							},
+						});
+				});
+			}
+
 			if (this._receipts.sendAllOpenReceiptsOnMorningDBUpdate) {
 				this.Status = 'שולח קבלות פתוחות';
 

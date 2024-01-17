@@ -26,7 +26,6 @@
 			--popup_filter_height: 224px;
 		}
 	}
-
 }
 
 @media screen and (min-width: 768px) {
@@ -176,8 +175,6 @@
 		text-overflow: ellipsis;
 		max-width: 88vw;
 	}
-
-
 
 	/* style for big type of product */
 	&_big {
@@ -579,7 +576,7 @@
 				margin-top: 8px;
 			}
 
-			&_pad-left{
+			&_pad-left {
 				padding-left: 16px;
 			}
 
@@ -681,8 +678,8 @@
 				width: 100%;
 				margin-bottom: 10px;
 
-				&-blue{
-					color:#4141d8;
+				&-blue {
+					color: #4141d8;
 				}
 
 				&:last-child {
@@ -711,14 +708,13 @@
 					&:last-child {
 						padding-right: 15px;
 						padding-left: 0;
-
 					}
-					&:only-child{
-						padding:0;
+					&:only-child {
+						padding: 0;
 						text-align: center;
 
-						& .order-product__item-info-count-box{
-							justify-content:center;
+						& .order-product__item-info-count-box {
+							justify-content: center;
 						}
 					}
 				}
@@ -850,8 +846,8 @@
 			width: 50%;
 			padding-right: 55px;
 
-			&-red{
-				color:rgb(137 0 0 / 81%) !important;
+			&-red {
+				color: rgb(137 0 0 / 81%) !important;
 			}
 
 			&.pad0 {
@@ -883,8 +879,6 @@
 					&-number {
 						color: #38d88b;
 					}
-
-
 				}
 			}
 
@@ -930,10 +924,10 @@
 	border-radius: 0;
 	transform: translate(0);
 
-	&__row{
-		&__left{
-		display:flex;
-	}
+	&__row {
+		&__left {
+			display: flex;
+		}
 	}
 }
 
@@ -1430,7 +1424,7 @@
 				display: flex;
 				width: 100%;
 				margin-bottom: 10px;
-				font-weight:700;
+				font-weight: 700;
 
 				&:last-child {
 					margin-bottom: 0;
@@ -1898,7 +1892,6 @@
 
 				&.opened {
 					height: calc(var(--viewtype_big-itemsize) / 1.2 + 270);
-
 				}
 				&-image,
 				&-title,
@@ -2184,9 +2177,9 @@
 			&-info {
 				font-size: 16px;
 				line-height: 16px;
-				&-wrapper{
-					font-size:15px;
-					font-weight:700;
+				&-wrapper {
+					font-size: 15px;
+					font-weight: 700;
 				}
 			}
 
@@ -2719,24 +2712,25 @@ input:disabled {
 	}
 }
 
-.mivza-icon{
-	position:absolute;
-	bottom:1em;
-	right:1em;
-	display:flex;
-	gap:1em;
-	z-index:1;
+.mivza-icon {
+	position: absolute;
+	bottom: 1em;
+	right: 1em;
+	display: flex;
+	gap: 1em;
+	z-index: 1;
 
-	&-to-left{
-		right:unset;
-		left:1em;
+	&-to-left {
+		right: unset;
+		left: 1em;
 	}
-	&-item{
-		width:50px;
+	&-item {
+		width: 50px;
 	}
 }
 
-.bigger-font{
-	font-size:20px;
-	line-height:20px;
+.bigger-font {
+	font-size: 20px;
+	line-height: 20px;
 }
+

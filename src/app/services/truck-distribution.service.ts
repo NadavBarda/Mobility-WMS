@@ -17,6 +17,7 @@ import {
 	TruckDistributionNotFulfilled,
 	PDFTextOptions,
 } from '../Interfaces/truck-distribution';
+import { TruckModeStatuses } from '../Interfaces/truck-loading';
 import { AdminTypes } from '../Interfaces/users';
 import { IndexedDBService } from './indexed-db.service';
 import { StoreService } from './store.service';
@@ -39,6 +40,12 @@ export class TruckDistributionService {
 	constructor(private _ss: StoreService, private _text: TextService, private _idb: IndexedDBService) {
 		this.init();
 	}
+
+	readonly taskLineStatus: Record<string, TruckModeStatuses> = {
+		isOK: '1',
+		cancelled: '2',
+		mismatchedQuantity: '3',
+	};
 
 	uniqueText: Partial<typeof this._text.store> = {
 		mainTasks: `משימות הפצה`,
@@ -85,6 +92,7 @@ export class TruckDistributionService {
 		truckDistributionMap: false,
 		mobilityDashboard: false,
 		truckDistributionNotSupplied: false,
+		truckDistributionWasSupplied: false,
 	};
 
 	parametersRecord = {
@@ -137,6 +145,7 @@ export class TruckDistributionService {
 		this.reportsRecord.truckDistributionMap = splitReportsParameters.includes('5');
 		this.reportsRecord.mobilityDashboard = splitReportsParameters.includes('6');
 		this.reportsRecord.truckDistributionNotSupplied = splitReportsParameters.includes('7');
+		this.reportsRecord.truckDistributionWasSupplied = splitReportsParameters.includes('8');
 	}
 
 	getAllTruckDistributionTasksForMain(mode: 'assignment' | 'clientsTask' | 'password' | 'map' | 'not-fulfilled', options?: { onlyAssigned?: string; date?: string }) {

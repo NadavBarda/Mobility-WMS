@@ -95,6 +95,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	isAssignmentOfLikut = location.pathname.includes('-assignment');
 	isNotFulfilled = location.pathname.includes('-not-fulfilled');
 	isNoStatus = location.pathname.includes('-no-status');
+	isPODSupplied = location.pathname.includes('-supplied');
 
 	allTeudotNewRoutes: LikutMainSQL[] = [];
 	allTeudotNewRoutesObject$: BehaviorSubject<Record<string, LikutMainSQL[]>> = new BehaviorSubject({});
@@ -964,10 +965,14 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		if (this.isNoStatus) {
 			this.title = this._text.store.manageNoStatus;
 		}
+
+		if (this.isPODSupplied){
+			this.title = this._text.store.manageSuppliedTruckDistribution;
+		}
 	}
 
-	overrideTableHeaders(to: 'default' | 'no-status' | 'part' | 'assignment' = 'default') {
-		const mapArrayToHeader = (arr: string[]): typeof this._text.store.manageReportTableHeaders1 => arr.map(text => ({ text, element: ['אשר'].find(t => t === text) ? 'button' : 'th' }));
+	overrideTableHeaders(to: 'default' | 'no-status' | 'part' | 'assignment' | 'not-supplied' = 'default') {
+		const mapArrayToHeader = (arr: string[]): typeof this._text.store.manageReportTableHeaders1 => arr.map(text => ({ text, element: ['אשר', 'קובץ'].find(t => t === text) ? 'button' : 'th' }));
 		if (to === 'default') {
 			this._text.store.manageReportTableHeaders1 = mapArrayToHeader(['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס']);
 		}
@@ -981,6 +986,10 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 		if (to === 'assignment') {
 			this._text.store.manageReportTableHeaders1 = mapArrayToHeader(['תעודה', 'שם לקוח', 'ת. אספקה', 'שורות', 'בחר מלקט']);
+		}
+
+		if (to === 'not-supplied') {
+			this._text.store.manageReportTableHeaders1 = mapArrayToHeader(['סוג תעודה', 'אסמכתא', 'שם לקוח', 'משתמש', 'תאריך', 'שעה', 'שורות', 'קובץ']);
 		}
 	}
 

@@ -5,7 +5,7 @@ import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 
 import { Mismachim } from '../Interfaces/mismachim';
-import { AllReclamationsResponse, ReclamationReasonsResponse } from '../Interfaces/reclamations';
+import { AllReclamationsResponse, RallyanceReclamationNewReclamationBody, RallyanceReclamationReasons, ReclamationReasonsResponse } from '../Interfaces/reclamations';
 import { BrandResponse } from '../Interfaces/brand-response';
 import { CompaniesResponse } from '../Interfaces/companies';
 import { Invoices } from '../Interfaces/invoices';
@@ -136,7 +136,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V648.3';
+	VersionNumber = 'V648.4';
 
 	SaveTeudotDohot = null;
 
@@ -532,6 +532,14 @@ export class StoreService {
 
 	getItemPacks() {
 		return this.get<ItemPacks>(`mobil/user/itempacks/`);
+	}
+
+	getRallyanceReclamationReasons() {
+		return this.get<RallyanceReclamationReasons>(`mobil/reclamation-rallyance/reasons`);
+	}
+
+	submitRallyanceReclamationAgent(body: RallyanceReclamationNewReclamationBody) {
+		return this.post(`mobil/reclamation-rallyance`, body);
 	}
 	//Get Historya Parit(29) ---> ( היסטוריה פריט)
 

@@ -26,13 +26,14 @@ import { ProductCommentSelect } from 'src/app/Interfaces/SQL-reports-responses';
 import { SearchOptions, SearchPreferenceChoice } from '../search-preference/search-preference.component';
 import { CookieDict, CookieService } from 'ngx-cookie';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
-import { arithmeticWithFloatingNumber, normalizeNumber } from 'src/app/Utility/functions';
+import { arithmeticWithFloatingNumber, normalizeNumber, translateDateForSQLServer } from 'src/app/Utility/functions';
 import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { B2bService } from 'src/app/services/b2b.service';
 import { DoctypeService } from 'src/app/services/doctype.service';
 import { RECLAMATION_DOCTYPE, RECLAMATION_RALLYANCE_DOCTYPE, SPECIAL_REFUND_DOCTYPES } from 'src/app/Utility/constants-doctype';
 import { MAXIMUM_PACK_QUANTITY, MAXIMUM_QUANTITY, MAX_PRODUCT_PRICE, MAX_DISCOUNT, MAX_TOTAL_PRICE } from 'src/app/Utility/constants-products';
+import { RallyanceReclamationNewReclamationBody, RallyanceReclamationNewReclamationFormValues } from 'src/app/Interfaces/reclamations';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -129,6 +130,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	AddProductTrueOrFalse;
 	SeeImages = 0;
 	SeeImagesGeneral = 0;
+	DoctypeName;
 
 	logo = MOBILITY_LOGO;
 
@@ -7408,6 +7410,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.hideSingles = this.hidePacks = true;
 
+		this.DoctypeName = this._ss.DocTypeName;
 		const products = localStorage.getItem('AllProducts');
 
 		if (!products) {
@@ -7417,9 +7420,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.AllProducts = this.AllProductsSearch = JSON.parse(decompress(products));
 
-		for (const product of this.AllProductsSearch) {
-			
-		}
+		// for (const product of this.AllProductsSearch) {
+
+		// }
 
 		this.Mode = this.online = window.navigator.onLine;
 
@@ -7429,12 +7432,50 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.Mode = this.online;
 			},
 			error: err => {
-				if (err.status === 404){
+				if (err.status === 404) {
 					this.online = true;
 					this.Mode = this.online;
 				}
-			}
+			},
 		});
+	}
+
+	handleRallyanceReclamationSubmit(formValues: RallyanceReclamationNewReclamationFormValues) {
+		const { RekID, SugTakala, AgentRemark } = formValues;
+
+		if (!RekID || !SugTakala) {
+			alert('יש למלא את כל השדות');
+			return;
+		}
+
+		const TeudaNum = new Date().getTime() + '000' + RECLAMATION_RALLYANCE_DOCTYPE;
+
+		const body: RallyanceReclamationNewReclamationBody = {
+			AgentRemark,
+			RekID,
+			SugTakala,
+			TeudaNum,
+			ClientId: this._ss.OneClientInfo.ClientId,
+			ProductId: this.testpop[0].ProductId,
+			TeudaDate: translateDateForSQLServer().toISOString(),
+		};
+
+		this._ss
+			.submitRallyanceReclamationAgent(body)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: res => {
+					if (res === 'ConnectionError' || res === 'RequestError') {
+						alert('לא ניתן לשלוח תעודה זו כרגע');
+						return;
+					}
+
+					this.router.navigate(['teuda'], { queryParams: { ReclamationSuccess: true, TeudaNum }, replaceUrl: true });
+				},
+				error: () => {
+					alert('בעיה בהגשת התלונה');
+				},
+			});
 	}
 
 	toggleProductBetweenWeightAndSingles(product: Product2) {

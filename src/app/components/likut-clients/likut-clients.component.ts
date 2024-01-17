@@ -1618,7 +1618,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				try {
 					await this._indexedDB.deleteImage(key);
 					await this._indexedDB.deleteTruckDistributionTask(key);
-				} catch (err) {}
+				} catch (err) {
+					console.log(err);
+				}
 			}
 		}
 	}
@@ -1689,11 +1691,15 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 		// const teudotArray = Object.values(this._truckDistribution.truckDistributionOpened.sub);
 
+		const { mismatchedQuantity, isOK } = this._truckDistribution.taskLineStatus;
+
+		const resolvePODStatus = (task: TruckDistributionSubSQL): TruckModeStatuses => (task.PODPackQTY === task.PackQTY && task.PODQuantity === task.Quantity ? isOK : mismatchedQuantity);
+
 		body = teudotArray.map(task => ({
 			table: 'sub',
 			DocNum: task.DocNum,
 			ProductID: task.ProductID,
-			PODStatus: String(Number(task.PODStatus || 0) + 1) as TruckModeStatuses,
+			PODStatus: resolvePODStatus(task),
 			PODQuantity: task.PODQuantity,
 			PODPackQTY: task.PODPackQTY,
 		}));

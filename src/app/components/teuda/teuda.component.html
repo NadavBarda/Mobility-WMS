@@ -122,7 +122,9 @@
 						</div>
 					</div>
 					<div class="order-cart-gray__row order-cart-gray__row_button row">
-						<button class="order-cart-gray__block-button order-cart-gray__block-button_green" (click)="SendTeudaFunction()" *ngIf="Mode && !isReclamationOrder">{{ isCreditCardOrder ? sendOrderText : sendOrderTextGeneric }}</button>
+						<button class="order-cart-gray__block-button order-cart-gray__block-button_green" (click)="SendTeudaFunction()" *ngIf="Mode && !isReclamationOrder">
+							{{ isCreditCardOrder ? sendOrderText : sendOrderTextGeneric }}
+						</button>
 						<button class="order-cart-gray__block-button order-cart-gray__block-button_gray" (click)="SaveTeudaFunction()" *ngIf="!isReclamationOrder">שמור</button>
 						<div class="order-cart-gray__block-void" (click)="CancelOrderFunction()">מחק</div>
 					</div>
@@ -219,12 +221,13 @@
 												<h3 class="order-product__product-block-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.packsWeightMode; else productPopupWeightToggleButton">
 													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
 
-													<span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span>
+													<span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2' }})</span>
 												</h3>
 												<ng-template #productPopupWeightToggleButton>
 													<h3 class="order-product__product-block-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
 														<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-															{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }} <span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2'}})</span>
+															{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}
+															<span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2' }})</span>
 														</span>
 													</h3>
 												</ng-template>
@@ -350,7 +353,7 @@
 										</div>
 										<div class="order-step__product-block-box" *ngIf="this._ss.SeeTotalPrice !== '1'">
 											<div class="order-step__product-block-box-title">סה"כ</div>
-											<div class="order-step__product-block-box-price"  [ngClass]="{ 'order-step__product-block-box-price_green': product.Price !== product.PermPrice }">
+											<div class="order-step__product-block-box-price" [ngClass]="{ 'order-step__product-block-box-price_green': product.Price !== product.PermPrice }">
 												{{ product.TeudaTotalRow | number : '1.0-2' : 'en-US' }}
 											</div>
 										</div>
@@ -869,7 +872,7 @@
 							<button class="order-process__button" (click)="showHideProcess()">המשך ללקוח הבא</button>
 						</div>
 					</div>
-					<div class="order-process__row order-process__row_success" *ngIf="orderSuccess === true && orderError !== true">
+					<div class="order-process__row order-process__row_success" *ngIf="orderError !== true">
 						<div class="row">
 							<h2 class="order-process__title" *ngIf="OrderGood === true">!בוצע בהצלחה</h2>
 						</div>
@@ -900,7 +903,7 @@
 							<button class="order-process__button" (click)="ClientsPage()" *ngIf="OrderGood === true && (isB2BAgent || isCatalogAgent)">חזרה</button>
 						</div>
 						<div class="row">
-							<button class="order-process__button" (click)="MoveToDailyReport()" *ngIf="OrderGood === true && !isB2BAgent && !isCatalogAgent">צפה בתעודה</button>
+							<button class="order-process__button" (click)="MoveToDailyReport()" *ngIf="OrderGood === true && !isB2BAgent && !isCatalogAgent && !isRallyanceReclamation">צפה בתעודה</button>
 						</div>
 						<!-- <div class="row">
 						  <div class="order-process__text">הצג את {{this._ss.DocTypeName}}</div>

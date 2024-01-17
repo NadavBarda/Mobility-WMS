@@ -387,9 +387,7 @@
 											<h2 style="text-align: center">{{ ap.RE }}</h2>
 										</ng-template>
 									</ng-container>
-									<h2 class="product-detail__item-title"
-
-									[ngClass]="{'bigger-font':isRallyanceReclamation}">
+									<h2 class="product-detail__item-title" [ngClass]="{ 'bigger-font': isRallyanceReclamation }">
 										<!-- Product_Name -->
 										{{ ap | addItemExtraToName : ProductName_AddItemExtra }}
 										<div
@@ -404,8 +402,8 @@
 											{{ (100 - (ap.CPP / ap.NetPrice) * 100 | number : '1.0-2' : 'en-US') + '%' }}
 										</div>
 									</h2>
-									<div class="product-detail__item-block"  *ngIf="isRallyanceReclamation">
-										<app-reclamation-popup-content [product]="ap"></app-reclamation-popup-content>
+									<div class="product-detail__item-block" *ngIf="isRallyanceReclamation">
+										<app-reclamation-popup-content [product]="ap" [CustImageDomain]="CustImageDomain" [DoctypeName]="DoctypeName" (submitted)="handleRallyanceReclamationSubmit($event)"></app-reclamation-popup-content>
 									</div>
 									<ng-container *ngIf="!isCatalogAgent && !isRallyanceReclamation">
 										<div class="product-detail__item-block">
@@ -761,22 +759,25 @@
 											</div>
 										</div>
 									</ng-container>
-									<div
-										class="product-detail__item-image image"
-										id="poo"
-										(click)="showHideProductDetailPopup(false)"
-										style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
-										*ngIf="!isTestEnvForPictureSnapScroll; else multipleImagesScrollBlock"
-									>
-										<img
-											src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
-											class="ItemPic"
-											appFallbackSrc
-											alt="photo"
-											crossorigin
-											style="height: 100%; object-fit: contain; margin: auto"
-										/>
-									</div>
+
+									<ng-container *ngIf="!isRallyanceReclamation">
+										<div
+											class="product-detail__item-image image"
+											id="poo"
+											(click)="showHideProductDetailPopup(false)"
+											style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
+											*ngIf="!isTestEnvForPictureSnapScroll; else multipleImagesScrollBlock"
+										>
+											<img
+												src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
+												class="ItemPic"
+												appFallbackSrc
+												alt="photo"
+												crossorigin
+												style="height: 100%; object-fit: contain; margin: auto"
+											/>
+										</div>
+									</ng-container>
 									<ng-template #multipleImagesScrollBlock>
 										<div class="scrollable-image-container">
 											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />

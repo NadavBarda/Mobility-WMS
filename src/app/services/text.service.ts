@@ -35,6 +35,7 @@ export class TextService {
 		manageCertainStatusReportTitle: '',
 		manageNotFulfilled: 'לא לוקט',
 		manageNotFulfilledTruckDistribution: 'תעודות שלא סופקו',
+		manageSuppliedTruckDistribution: 'תעודות שסופקו',
 		manageReportTableHeaders1: <{ text: string; element: 'th' | 'button' }[]>[],
 		changeStatusConfirmation: 'האם הנך בטוח שתרצה לשנות סטטוס לתעודות אלה?',
 		noStatusChecked: 'לא סומנו תעודות',
