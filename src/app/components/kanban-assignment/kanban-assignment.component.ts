@@ -702,6 +702,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		});
 
 		values.sort((a, b) => a.LineNum - b.LineNum);
+		if (!values.length) return;
 		this.allTruckDistributionTeudotDisplay$.next(values);
 		console.log(this.allTruckDistributionTeudotDisplay$.value);
 		return;

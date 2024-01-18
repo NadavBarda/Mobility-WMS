@@ -16,6 +16,7 @@ import {
 	TruckDistributionSavedTask,
 	TruckDistributionNotFulfilled,
 	PDFTextOptions,
+	TruckDistributionPODSupplied,
 } from '../Interfaces/truck-distribution';
 import { TruckModeStatuses } from '../Interfaces/truck-loading';
 import { AdminTypes } from '../Interfaces/users';
@@ -41,11 +42,11 @@ export class TruckDistributionService {
 		this.init();
 	}
 
-	readonly taskLineStatus: Record<string, TruckModeStatuses> = {
+	readonly taskLineStatus = {
 		isOK: '1',
 		cancelled: '2',
 		mismatchedQuantity: '3',
-	};
+	} as const;
 
 	uniqueText: Partial<typeof this._text.store> = {
 		mainTasks: `משימות הפצה`,
@@ -62,7 +63,7 @@ export class TruckDistributionService {
 
 	truckDistributionOpened: { sub: TruckDistributionSubSQL[]; task: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string; remarks: string } } = {
 		sub: [],
-		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '', extra5Array: [] },
+		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '', date: '', extra5Array: [] },
 		finishOptions: { signature: '', remarks: '' },
 	};
 
@@ -184,6 +185,18 @@ export class TruckDistributionService {
 		return this._ss.get<TruckDistributionNotFulfilled>(`${this.pathEntry}/get-all-main-as-manager-not-fulfilled`);
 	}
 
+	getTruckDistributionPODSupplied() {
+		return this._ss.get<TruckDistributionPODSupplied>(`${this.pathEntry}/get-all-main-as-manager-supplied`);
+	}
+
+	getTruckDistributionPODSuppliedTaskForReport(docnum: string) {
+		let params = new HttpParams();
+
+		params = params.appendAll({ docnum });
+
+		return this._ss.get<TruckDistributionSubSQL>(`${this.pathEntry}/get-supplied-task-for-supplied-report`, params);
+	}
+
 	overrideText() {
 		this._text.updateTextStore(this.uniqueText);
 	}
@@ -196,7 +209,7 @@ export class TruckDistributionService {
 
 		this.truckDistributionOpened = {
 			sub: [],
-			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '', extra5Array: [] },
+			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '', date: '', extra5Array: [] },
 			finishOptions: { signature: '', remarks: '' },
 		};
 		this.deliveryLineChosen = { Extra1: null, Extra2: null, Name: '', UserID: '' };
@@ -379,5 +392,9 @@ export class TruckDistributionService {
 		} catch (error) {
 			return options;
 		}
+	}
+
+	resolvePODStatus(task: TruckDistributionSubSQL): TruckModeStatuses {
+		return task.PODPackQTY === task.PackQTY && task.PODQuantity === task.Quantity ? this.taskLineStatus.isOK : this.taskLineStatus.mismatchedQuantity;
 	}
 }

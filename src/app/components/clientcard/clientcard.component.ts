@@ -17,7 +17,7 @@ import { DEFAULT_RETURN_DOCTYPE } from 'src/app/Utility/constants-doctype';
 	styleUrls: ['./clientcard.component.scss'],
 })
 export class ClientcardComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, public _mismachim: MismachimService, private _alert: AlertService) { }
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, public _mismachim: MismachimService, private _alert: AlertService) {}
 
 	public form: FormGroup;
 	public OneClientInfo: AllClients = this._ss.OneClientInfo;
@@ -357,9 +357,13 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 					this.ChecksShow = this.ChecksShow.recordset;
 					this.HelpChecksShow = 1;
 
-					const splitStringDateDDMMYY = (date: string) => date.split('/').reverse().join();
+					let splitStringDateDDMMYY = (date: string) => date.split('/').reverse().join();
 
-					this.ChecksShow.sort((a, b) => new Date(splitStringDateDDMMYY(b.PayDate)).getTime() - new Date(splitStringDateDDMMYY(a.PayDate)).getTime())
+					if (this.ChecksShow.length && this.ChecksShow[0].PayDate.includes('-')) {
+						splitStringDateDDMMYY = (date: string) => date.split('-').reverse().join();
+					}
+
+					this.ChecksShow.sort((a, b) => new Date(splitStringDateDDMMYY(a.PayDate)).getTime() - new Date(splitStringDateDDMMYY(b.PayDate)).getTime());
 				},
 				err => {
 					alert('ישנה תקלה בשרת');

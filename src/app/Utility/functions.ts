@@ -151,10 +151,17 @@ export function formatNumberToMaxPrecision(input: number, maxPrecision = 3) {
  * @description This function is used to filter an array of objects based on the input string. It checks if the input string matches (or is a substring of) any of the values of the specified keys in the objects. The input string can be in any order and it doesn't have to match the order of the object's values. The function is case-insensitive and it can handle any type `T` that extends `Record<any, {truthy value}>`.
  * @example
  * // The function will return an array of objects where the 'name' or 'description' contains 'apple' and 'red' in any order.
- * genericSearchingFunction('red apple', [{name: 'Red Apple', description:'A tasty fruit'}, {name: 'Green Apple', description: 'A sour fruit'}, {name:'Red Shiny PrApple', description: 'A shiny red fruit'}, {name:'Banana', description: 'A yellow fruit'}], ['name', 'description'])
+ * genericSearchingFunction('red apple',
+ * [
+ * {name: 'Red Apple', description:'A tasty fruit'},
+ * {name: 'Green Apple', description: 'A sour fruit'},
+ * {name: 'Red Shiny PrApple', description: 'A shiny red fruit'},
+ * {name: 'Banana', description: 'A yellow fruit'}
+ * ], ['name', 'description'])
  * // => [{name: 'Red Apple', description:'A tasty fruit'}, {name:'Red Shiny PrApple', description: 'A shiny red fruit'}]
  */
 export function genericSearchingFunction<T extends Record<K, string | number | Date>, K extends keyof T>(input: string, arrayToSearch: T[], valuesToSearch: K[], sliceLength = 50): T[] {
+	if (!arrayToSearch.length) return arrayToSearch;
 	const inputLength = input.length || 0;
 
 	const finalArray = [];
@@ -193,3 +200,4 @@ export function genericSearchingFunction<T extends Record<K, string | number | D
 
 	return finalArray.slice(0, sliceLength);
 }
+

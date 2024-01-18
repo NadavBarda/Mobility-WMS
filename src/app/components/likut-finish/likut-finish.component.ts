@@ -616,15 +616,11 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		const teudotArray = Object.values(this._truckDistribution.truckDistributionOpened.sub);
 
-		const { mismatchedQuantity, isOK } = this._truckDistribution.taskLineStatus;
-
-		const resolvePODStatus = (task: TruckDistributionSubSQL): TruckModeStatuses => (task.PODPackQTY === task.PackQTY && task.PODQuantity === task.Quantity ? isOK : mismatchedQuantity);
-
 		body = teudotArray.map(task => ({
 			table: 'sub',
 			DocNum: task.DocNum,
 			ProductID: task.ProductID,
-			PODStatus: resolvePODStatus(task),
+			PODStatus: this._truckDistribution.resolvePODStatus(task),
 			PODQuantity: task.PODQuantity,
 			PODPackQTY: task.PODPackQTY,
 		}));
