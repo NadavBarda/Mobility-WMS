@@ -43,7 +43,10 @@ export class TruckLoadingService {
 		this.Admin &&= this.Admin.toLowerCase() as AdminTypes;
 	}
 
-	truckLoadOpened: { sub: TruckLoadingSubSQL[]; task: TruckLoadingDisplay } = { sub: [], task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '' } };
+	truckLoadOpened: { sub: TruckLoadingSubSQL[]; task: TruckLoadingDisplay } = {
+		sub: [],
+		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '' },
+	};
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 

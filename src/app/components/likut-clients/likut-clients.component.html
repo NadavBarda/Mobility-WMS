@@ -176,7 +176,10 @@
 									[ngStyle]="{ '--color': ac.CC, 'background-color': ac.colorForBackground || null }"
 									(click)="handleClicked(ac, 'truck-distribution')"
 								>
-									<div class="grid width100" [ngClass]="{ 'has-status': (ac.status | taskTextVisibility : Admin) || savedOrders[ac.clientid + ac.status + ac.address + (ac.groupB || '')] }">
+									<div
+										class="grid width100"
+										[ngClass]="{ 'has-status': (ac.status | taskTextVisibility : Admin) || savedOrders[ac.clientid + ac.status + ac.address + ac.date + (ac.groupB || '')] }"
+									>
 										<div class="bold text-overflow" style="text-align: center; min-height: 1.6em; max-height: 2em">
 											{{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}
 										</div>
@@ -221,8 +224,8 @@
 											</div>
 										</div>
 									</div>
-									<span class="text-over" *ngIf="(ac.status | taskTextVisibility : Admin) || savedOrders[ac.clientid + ac.status + ac.address + (ac.groupB || '')]">{{
-										ac.status | taskText : 'truck-distribution' : !!savedOrders[ac.clientid + ac.status + ac.address + (ac.groupB || '')]
+									<span class="text-over" *ngIf="(ac.status | taskTextVisibility : Admin) || savedOrders[ac.clientid + ac.status + ac.address + ac.date + (ac.groupB || '')]">{{
+										ac.status | taskText : 'truck-distribution' : !!savedOrders[ac.clientid + ac.status + ac.address + ac.date + (ac.groupB || '')]
 									}}</span>
 								</div>
 							</ng-container>

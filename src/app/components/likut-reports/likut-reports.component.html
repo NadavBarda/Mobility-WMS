@@ -56,17 +56,6 @@
 			<div class="product-detail__title">
 				{{ openedLikut.main.Client_Name }}
 			</div>
-			<!-- <div class="product-detail__title remarks" *ngIf="doesOpenedLikutHaveAnyRemarks$ | async">
-				<ng-container *ngIf="openedLikut[0].TeudaRemark">
-					<p><span style="font-weight: 700">הערת תעודה:</span> {{ openedLikut[0].TeudaRemark }}</p>
-				</ng-container>
-				<ng-container *ngIf="openedLikut[0].MelaketRemark">
-					<p><span style="font-weight: 700">הערת מלקט:</span> {{ openedLikut[0].MelaketRemark }}</p>
-				</ng-container>
-				<ng-container *ngIf="openedLikut[0].CheckerRemark">
-					<p><span style="font-weight: 700">הערת בודק:</span> {{ openedLikut[0].CheckerRemark }}</p>
-				</ng-container>
-			</div> -->
 			<div class="product-detail-popup popup__content">
 				<div class="popup__close" (click)="handleChangeLikutPopup('close')" style="width: 30px; height: 30px; background-color: black"></div>
 				<div class="product-detail__wrapper custom-scrollbar">
@@ -103,17 +92,6 @@
 			<div class="product-detail__title">
 				{{ openedLoadingTasks[0].Extra4 }}
 			</div>
-			<!-- <div class="product-detail__title remarks" *ngIf="doesOpenedLikutHaveAnyRemarks$ | async">
-				<ng-container *ngIf="openedLikut[0].TeudaRemark">
-					<p><span style="font-weight: 700">הערת תעודה:</span> {{ openedLikut[0].TeudaRemark }}</p>
-				</ng-container>
-				<ng-container *ngIf="openedLikut[0].MelaketRemark">
-					<p><span style="font-weight: 700">הערת מלקט:</span> {{ openedLikut[0].MelaketRemark }}</p>
-				</ng-container>
-				<ng-container *ngIf="openedLikut[0].CheckerRemark">
-					<p><span style="font-weight: 700">הערת בודק:</span> {{ openedLikut[0].CheckerRemark }}</p>
-				</ng-container>
-			</div> -->
 			<div class="product-detail-popup popup__content">
 				<div class="popup__close" (click)="handleChangeLikutPopup('close')" style="width: 30px; height: 30px; background-color: black"></div>
 				<div class="product-detail__wrapper custom-scrollbar">
@@ -127,6 +105,42 @@
 							<td>{{ pte.ClientID + ' - ' + pte.ClientName }}</td>
 							<td>{{ pte.DocNum }}</td>
 							<td>{{ pte.RowsNum }}</td>
+						</tr>
+					</table>
+				</div>
+			</div>
+		</div>
+
+		<div class="popup" *ngIf="(isTruckDistributionPopupOpen$ | async) && openedTruckDistrbution$ | async as openedTask" style="z-index: 555">
+			<div class="overlay" (click)="handleChangeLikutPopup('close')"></div>
+			<div class="product-detail__title">
+				{{ openedTask.main.ClientName }}
+				<p style="direction: rtl; font-size: 16px" *ngIf="openedTask.main.Comment"><span style="font-weight: 700">הערת תעודה:</span> {{ openedTask.main.Comment }}</p>
+			</div>
+			<!-- <div class="product-detail__title remarks" *ngIf="openedTask.main.Comment">
+				<p><span style="font-weight: 700">הערת תעודה:</span> {{ openedTask.main.Comment }}</p>
+			</div> -->
+			<div class="product-detail-popup popup__content">
+				<div class="popup__close" (click)="handleChangeLikutPopup('close')" style="width: 30px; height: 30px; background-color: black"></div>
+				<div class="product-detail__wrapper custom-scrollbar">
+					<table>
+						<tr>
+							<th #teudotTableNames>קוד פריט</th>
+							<th>שם פריט</th>
+							<th>כמות</th>
+							<th>סופק</th>
+							<th>אריזות</th>
+							<th>סופק</th>
+							<th>סטטוס</th>
+						</tr>
+						<tr *ngFor="let line of openedTask.sub">
+							<td>{{ line.ProductID }}</td>
+							<td>{{ line.ProductName }}</td>
+							<td>{{ line.Quantity }}</td>
+							<td>{{ line.PODQuantity }}</td>
+							<td>{{ line.PackQTY }}</td>
+							<td>{{ line.PODPackQTY }}</td>
+							<td>{{ line.PODStatus | podProductStatus }}</td>
 						</tr>
 					</table>
 				</div>
@@ -261,7 +275,7 @@
 										</table>
 									</ng-container>
 									<ng-template #truckDistributionTable>
-										<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + (tableHeight || 0) + ')' }" cellspacing="0">
+										<table class="report-table__table" *ngIf="!isPODSupplied; else PODSuppleidBlock" [ngStyle]="{ height: 'calc(99vh - ' + (tableHeight || 0) + ')' }" cellspacing="0">
 											<thead class="report-table__table-head" #thead>
 												<tr style="min-height: 53px">
 													<th class="report-table__table-head-name">תעודה</th>
@@ -283,6 +297,42 @@
 												</tr>
 											</tbody>
 										</table>
+										<ng-template #PODSuppleidBlock>
+											<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + (tableHeight || 0) + ')' }" cellspacing="0">
+												<thead class="report-table__table-head" #thead>
+													<tr style="min-height: 53px">
+														<th class="report-table__table-head-name">סוג מסמך</th>
+														<th class="report-table__table-head-code">אסמכתא</th>
+														<th class="report-table__table-head-quantity">לקוח</th>
+														<th class="report-table__table-head-quantity" style="width: 60px">משתמש</th>
+														<th class="report-table__table-head-quantity">תאריך</th>
+														<th class="report-table__table-head-quantity">שעה</th>
+														<th class="report-table__table-head-quantity">שורות</th>
+														<th class="report-table__table-head-quantity">קובץ</th>
+														<th class="report-table__table-head-quantity" *ngIf="PODSuppliedHasCompany">חברה</th>
+													</tr>
+												</thead>
+												<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + (tableHeight || 0) + ')' }">
+													<tr
+														*ngFor="let t of truckDistributionSuppliedTasksShown$ | async; let index = index"
+														[ngStyle]="{ color: t.Color || null }"
+														(click)="handleGetTruckDistributionDetails(t)"
+													>
+														<td class="report-table__table-body-code">{{ t.DocTypeName }}</td>
+														<td class="report-table__table-body-name-clickable" style="color: #38d88b">{{ t.DocNum }}</td>
+														<td class="report-table__table-body-quantity">{{ t.ClientName }}</td>
+														<td class="report-table__table-body-quantity" style="width: 60px">{{ t.AssignTo }}</td>
+														<td class="report-table__table-body-quantity">{{ t.PODDate | date : 'dd/MM/yy' : 'GMT' }}</td>
+														<td class="report-table__table-body-quantity">{{ t.PODDate | date : 'HH:mm' : 'GMT' }}</td>
+														<td class="report-table__table-body-quantity">{{ t.RowsNum }}</td>
+														<td class="report-table__table-body-quantity">
+															<button mat-raised-button color="primary" *ngIf="t.PDFfile" (click)="_util.stopEventPropogation($event); openPDFPopup(t)">פתח קובץ</button>
+														</td>
+														<td class="report-table__table-body-quantity" *ngIf="PODSuppliedHasCompany">{{ t.CompanyName }}</td>
+													</tr>
+												</tbody>
+											</table>
+										</ng-template>
 									</ng-template>
 								</ng-template>
 							</section>

@@ -9,7 +9,6 @@ export const COLOR_FOR_GROUP_B = `#fbffb1`;
 export const COLOR_FOR_COMPANY_2 = `#b0dbff`;
 export const COLOR_FOR_COMPANY_3 = `#ffdaad`;
 
-
 type TruckDistributionInput = (
 	| { mode: TruckDistributionPath; task: TruckDistributionMainSQL }
 	| { mode: TruckLoadingPath; task: TruckLoadingMainSQL }
@@ -23,11 +22,11 @@ function generateTaskIdentifier(input: TruckDistributionInput): string {
 		if (input.onlyDocnum) {
 			return `${task.DocNum}`;
 		}
-		return `${task.ClientID},${task.PODStatus}${task.Address || ''}${task.City || ''}${translateDateForWebISO(task.PODDate).toISOString() || ''}${task.AssignTo}`;
+		return `${task.ClientID},${task.PODStatus}${task.Address || ''}${task.City || ''}${(task.PODDate || '').slice(0, 10)}${task.AssignTo}`;
 	}
 	if (input.mode === 'truck-loading') {
 		const { task } = input;
-		return `${task.ClientID},${task.LoadingStatus}${task.Address || ''}${task.City || ''}${translateDateForWebISO(task.LoadDate).toISOString() || ''}${task.AssignTo}`;
+		return `${task.ClientID},${task.LoadingStatus}${task.Address || ''}${task.City || ''}${(task.LoadDate || '').slice(0, 10)}${task.AssignTo}`;
 	}
 	if (input.mode === 'likut') {
 		const { task } = input;

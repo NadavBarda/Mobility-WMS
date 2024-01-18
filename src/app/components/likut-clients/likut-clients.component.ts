@@ -1270,13 +1270,14 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				totalTeudot = innerValues.length,
 				clientName = innerValues[0].ClientName,
 				status = innerValues[0].PODStatus,
+				date = innerValues[0].PODDate.slice(0, 10),
 				totalRow = innerValues.reduce((p, c) => p + +c.RowsNum, 0),
 				phone = innerValues[0].Phone,
 				address = (innerValues[0].Address && innerValues[0].Address && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '',
 				extra5Array: TruckDistributionExtra5Array[] = innerValues.filter(line => line.Extra5).map(line => ({ DocNum: line.DocNum, Extra5: line.Extra5 })),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
 				colorForBackground = innerValues[0].Color,
-				storageKey = `Task-${clientid},${status},${address}${groupB || ''}`;
+				storageKey = `Task-${clientid},${status},${address}${date}${groupB || ''}`;
 
 			if (!this._truckDistribution.parametersRecord.considerExtra5) {
 				this.itemSize = 118;
@@ -1296,6 +1297,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				phone,
 				taskID: '',
 				storageKey,
+				date,
 				groupB,
 				colorForBackground,
 				extra5Array,
@@ -1362,12 +1364,13 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				totalTeudot = innerValues.length,
 				clientName = innerValues[0].ClientName,
 				status = innerValues[0].LoadingStatus,
+				date = innerValues[0].LoadDate.slice(0, 10),
 				totalRow = innerValues.reduce((p, c) => p + +c.RowsNum, 0),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
 				colorForBackground = innerValues[0].Color,
 				address = (innerValues[0].Address && innerValues[0].Address && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '';
 
-			const finalValues = { clientid, totalTeudot, teudot: teudotObject, totalRow, clientName, status, address, groupB, colorForBackground };
+			const finalValues = { clientid, totalTeudot, teudot: teudotObject, totalRow, clientName, status, address, groupB, date, colorForBackground };
 
 			return finalValues;
 		});
@@ -1530,7 +1533,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	async handleTruckDistributionClicked(task: TruckDistributionTaskDisplayExtended) {
-		if (TaskTextVisibilityPipe.prototype.transform(task.status, this.Admin) || this.savedOrders$.value[task.clientid + task.status + task.address + (task.groupB || '')]) return;
+		if (TaskTextVisibilityPipe.prototype.transform(task.status, this.Admin) || this.savedOrders$.value[task.clientid + task.status + task.address + task.date + (task.groupB || '')]) return;
 
 		try {
 			// const truckReponse = await this.checkIfTruckTaskCompleted(task);
@@ -1647,7 +1650,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 		this.savedOrders$.next(
 			savedTruckDistribution.reduce((p, c: StoredDistributionTaskIDB) => {
-				p[c.main.clientid + c.main.status + c.main.address + (c.main.groupB || '')] = c;
+				// todo add poddate
+				p[c.main.clientid + c.main.status + c.main.address + c.main.date + (c.main.groupB || '')] = c;
 				return p;
 			}, {}),
 		);
@@ -1691,15 +1695,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 		// const teudotArray = Object.values(this._truckDistribution.truckDistributionOpened.sub);
 
-		const { mismatchedQuantity, isOK } = this._truckDistribution.taskLineStatus;
-
-		const resolvePODStatus = (task: TruckDistributionSubSQL): TruckModeStatuses => (task.PODPackQTY === task.PackQTY && task.PODQuantity === task.Quantity ? isOK : mismatchedQuantity);
-
 		body = teudotArray.map(task => ({
 			table: 'sub',
 			DocNum: task.DocNum,
 			ProductID: task.ProductID,
-			PODStatus: resolvePODStatus(task),
+			PODStatus: this._truckDistribution.resolvePODStatus(task),
 			PODQuantity: task.PODQuantity,
 			PODPackQTY: task.PODPackQTY,
 		}));

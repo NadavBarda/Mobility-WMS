@@ -49,6 +49,20 @@ export type TruckDistributionNotFulfilled = {
 	ClientID: string;
 };
 
+export type TruckDistributionPODSupplied = {
+	DocNum: string;
+	DocTypeName: string;
+	ClientName: string;
+	AssignTo: string;
+	PODDate: string;
+	RowsNum: string;
+	PDFfile: string;
+	OrgPDF: string;
+	Color: string;
+	Comment: string;
+	CompanyName?: string;
+};
+
 export type TruckDistributionSubSQL = {
 	DocNum: string;
 	Barcode: null | string;
@@ -98,6 +112,7 @@ export type TruckDistributionTaskDisplayExtended = TruckDistributionTaskDisplay 
 	extra5Array?: TruckDistributionExtra5Array[];
 	isSending?: boolean;
 	sendingSuccess?: boolean;
+	date: string;
 };
 
 export type TruckDistributionFinishBody = {
