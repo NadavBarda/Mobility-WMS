@@ -264,7 +264,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	error: GeolocationPositionError | null = null;
 
 	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && !this.resolveIfDocIsOfReturnsType());
-	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1' || (this._ss.CustomerInformation.CustSeeArizot === '4' && this.resolveIfDocIsOfReturnsType());
+	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1' || (this._ss.CustomerInformation.CustSeeArizot === '4' && !this.resolveIfDocIsOfReturnsType());
 
 	calculatePackagesTotalQuantity = this._ss.CustomerInformation.ShowTranslatedQuantity === '1';
 

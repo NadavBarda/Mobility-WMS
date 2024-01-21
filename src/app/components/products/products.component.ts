@@ -293,7 +293,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	mediumConcentratedPopupSize = 350;
 	mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && !this.resolveIfDocIsOfReturnsType());
-	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1' || (this._ss.CustomerInformation.CustSeeArizot === '4' && this.resolveIfDocIsOfReturnsType());
+	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1' || (this._ss.CustomerInformation.CustSeeArizot === '4' && !this.resolveIfDocIsOfReturnsType());
 	canShowClientYaad = this._ss.CustomerInformation.YaadClients === '2';
 	packQuantityText = this._ss.CustomerInformation.PackQuantityText === '1' ? 'כמות' : 'אריזות';
 	showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
