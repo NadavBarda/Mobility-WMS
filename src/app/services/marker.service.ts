@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { circleMarker, Icon, IconOptions, LatLngExpression, LatLngTuple, Map, marker as Mark, Marker, polyline, Polyline } from 'leaflet';
 import { generateNewIcon } from '../components/map/map.component';
 import { TruckDistributionMainSQL } from '../Interfaces/truck-distribution';
+import { TruckDistributionService } from './truck-distribution.service';
 
 export type TeudaMarkerPopupData = { TeudaTotal: string; TeudaCreateDate: string };
 export type MarkerInfo<T> = { longitude: string; latitude: string; data: T };
@@ -22,7 +23,7 @@ interface PopupData {
 	providedIn: 'root',
 })
 export class MarkerService {
-	constructor() {}
+	constructor(private _truckDistribution: TruckDistributionService) {}
 
 	markers: Marker[] = [];
 	paths: Polyline[] = [];
@@ -110,9 +111,17 @@ export class MarkerService {
 			`כתובת: ${data.Address}`,
 			`מס' תעודה: ${data.DocNum}`,
 			`סוכן: ${data.AssignTo}`,
-			`הערה: ${data.Comment}`,
-			// `חתימה: <img style="max-width:100%;" src="${data.SignatureString}" >`,
 		];
+
+		if (data.Comment) {
+			details.push(`הערה: ${data.Comment}`);
+		}
+
+		details.push(`לקוח: ${data.ClientName}`);
+
+		// if (data.PDFfile) {
+		// 	details.push(`<a href="${this._truckDistribution.resolvePDFLink({ mode: 'PDFfile', filename: data.PDFfile })}" target="_blank">קובץ PDF</a>`);
+		// }
 		return details.map(detail => divOuterLeft + detail + '</div>').join('');
 	}
 

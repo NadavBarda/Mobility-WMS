@@ -68,7 +68,7 @@ import {
 	VisitsPlannedVsUnplanned,
 } from '../Interfaces/SQL-reports-responses';
 import { DeviceInfoService } from './device-info.service';
-import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.component';
+import { SubAppModes } from '../components/likut-clients/likut-clients.component';
 import { SecondGroup } from '../Interfaces/groups';
 import { StorageService } from './storage.service';
 
@@ -136,7 +136,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V648.5';
+	VersionNumber = 'V648.6';
 
 	SaveTeudotDohot = null;
 
@@ -362,7 +362,7 @@ export class StoreService {
 		return this.get<AllProducts>(`mobil/user/allproducts/${this.AgentIdConnected}`);
 	}
 
-	getAllProductsWithoutAgent(mode: TruckOrLikutModes) {
+	getAllProductsWithoutAgent(mode: SubAppModes) {
 		return this.get<AllProductsLikut>(`mobil/${mode}/all-products`);
 	}
 

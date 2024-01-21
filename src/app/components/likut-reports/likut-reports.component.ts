@@ -1114,10 +1114,10 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				alert('לא נמצא קובץ PDF');
 				return;
 			}
-			this.pdfSRC$.next(`${this._ss.CustomerInformation.CustServer}/podpdf/${teuda.PDFfile}`);
+			this.pdfSRC$.next(this._truckDistribution.resolvePDFLink({ filename: teuda.PDFfile, mode: 'PDFfile' }));
 			return;
 		}
-		this.pdfSRC$.next(`${this._ss.CustomerInformation.CustServer}/docout/${teuda.OrgPDF}`);
+		this.pdfSRC$.next(this._truckDistribution.resolvePDFLink({ filename: teuda.OrgPDF, mode: 'OrgPDF' }));
 	}
 
 	// setupTableData() {}

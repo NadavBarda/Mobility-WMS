@@ -80,6 +80,8 @@ import { PlannedVsUnplannedComponent } from './components/planned-vs-unplanned/p
 import { KanbanAssignmentComponent } from './components/kanban-assignment/kanban-assignment.component';
 import { MapDistributionComponent } from './components/map-distribution/map-distribution.component';
 import { CanLeavePageCustomGuard } from './Guards/can-leave-page-custom.guard';
+import { ReclamationTasksComponent } from './components/reclamation-tasks/reclamation-tasks.component';
+import { ReclamationFinishComponent } from './components/reclamation-finish/reclamation-finish.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -272,6 +274,17 @@ const routes: Routes = [
 	{ path: 'products', component: ProductsComponent, canActivate: [CanEnterPageGuard], title: `${HOST} - Products` },
 
 	//r
+	{
+		path: 'rallyance-reclamation',
+		title: `${HOST} - Rallyance-Reclamation`,
+		children: [
+			{ path: 'tasks', component: ReclamationTasksComponent },
+			{
+				path: 'finish',
+				component: ReclamationFinishComponent,
+			},
+		],
+	},
 	{
 		path: 'reports',
 		children: [

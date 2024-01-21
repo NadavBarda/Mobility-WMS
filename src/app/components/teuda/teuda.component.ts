@@ -24,6 +24,7 @@ import { BackendCreditTerms } from 'src/app/Interfaces/credit-payment';
 import { B2bService } from 'src/app/services/b2b.service';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { RECLAMATION_DOCTYPE, RECLAMATION_RALLYANCE_DOCTYPE } from 'src/app/Utility/constants-doctype';
+import { DoctypeService } from 'src/app/services/doctype.service';
 
 type Heara = { text: string; id: number };
 
@@ -53,6 +54,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		public _text: TextService,
 		public _user: UserService,
 		public _receipts: ReceiptsService,
+		private _doctypes: DoctypeService,
 	) {}
 
 	AllOrder = [];
@@ -261,8 +263,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	watchSubscription: Subscription | null = null;
 	error: GeolocationPositionError | null = null;
 
-	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && this._ss.DocType !== 74);
-	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1';
+	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && !this.resolveIfDocIsOfReturnsType());
+	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1' || (this._ss.CustomerInformation.CustSeeArizot === '4' && this.resolveIfDocIsOfReturnsType());
+
 	calculatePackagesTotalQuantity = this._ss.CustomerInformation.ShowTranslatedQuantity === '1';
 
 	canSeePrices = true;
@@ -2771,6 +2774,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			}
 			return;
 		}
+	}
+
+	resolveIfDocIsOfReturnsType(doc: string | number = this._ss.DocType) {
+		if (!this._doctypes.doesHaveExtraDoctypeDefinitions()) return this._doctypes.isSpecialRefundDoctype(doc) || +doc === 74;
+		return this._doctypes.isSpecialRefundDoctype(doc) || this._doctypes.typesOfDoctypes.return.has(+doc);
 	}
 }
 

@@ -1,5 +1,4 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.component';
 import { ProductDisplayLikutOrTruck } from '../components/likut-task/likut-task.component';
 import { StoreService } from '../services/store.service';
 

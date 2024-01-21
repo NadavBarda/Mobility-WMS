@@ -27,13 +27,15 @@ import { HebrewCalendar, HDate, Location, Event, CalOptions } from '@hebcal/core
 import { UserService } from 'src/app/services/user.service';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { StorageService } from 'src/app/services/storage.service';
-import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
+import { SubAppModes } from '../likut-clients/likut-clients.component';
 import { DomSanitizer } from '@angular/platform-browser';
 import { AppStyleService } from 'src/app/services/app-style.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { CustomerInformationOverrideModalComponent } from './customerInformationPopup.component';
 import { MatDialog } from '@angular/material/dialog';
+import { RallyanceReclamationNavigation } from 'src/app/Interfaces/reclamations';
 
+type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
 	selector: 'app-home',
 	templateUrl: './home.component.html',
@@ -137,6 +139,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	isTruckModeActive = false;
 	isB2BAgent = false;
 	isB2BAgentNoPricesAndNoParameters = false;
+	hasRallyanceReclamation = this._user.isRallyanceReclamator$.value;
 
 	async ngOnInit() {
 		this.initiateSubscribers();
@@ -415,7 +418,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		location.reload();
 	}
 
-	handleTruckOrLikutNavigation(options: LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation) {
+	handleSubAppNavigation(options: SubAppNavigation) {
 		const { mode, route } = options;
 		if (route.includes('/')) {
 			this.router.navigate([mode, ...route.split('/')]);
@@ -845,7 +848,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		const likut = this._likut.isLikutAppActiveWithAlternateRoutes$.value;
 		const trucks = this._truckLoading.isTruckLoadingOrTruckDistributionAppsActive$.value;
 		if (likut || trucks) {
-			let path: TruckOrLikutModes;
+			let path: SubAppModes;
 			if (likut) path = 'likut';
 			if (this._truckLoading.canStartDistribution) path = 'truck-distribution';
 			if (this._truckLoading.canStartLoading) path = 'truck-loading';
@@ -1044,6 +1047,9 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		});
 		this.pipeADestroyer(this._b2b.isB2BAgentNoPricesAndNoParameters$).subscribe(value => {
 			this.isB2BAgentNoPricesAndNoParameters = value;
+		});
+		this.pipeADestroyer(this._user.isRallyanceReclamator$).subscribe(value => {
+			this.hasRallyanceReclamation = value;
 		});
 	}
 

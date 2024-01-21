@@ -182,6 +182,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	readonly alternativeProductCalculations = this._ss.CustomerInformation?.CanChangePermPrice === '1';
 
 	readonly SearchExtraTeudaTypeFromSave = this._ss.CustomerInformation?.SearchExtraTeudaTypeFromSave;
+	readonly hasSendAllTeudot = this._ss.CustomerInformation?.HideSendAll !== '1';
 
 	location:
 		| string
