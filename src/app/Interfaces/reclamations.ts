@@ -28,6 +28,50 @@ export type AllReclamationsResponse = {
 	CreateDate: Date;
 	AgentId: string;
 };
+export const RallyanceReclamationRekStatuses = ['0', '1', '2', '3'] as const;
+
+export type RallyanceReclamationSQLOptionalProps = {
+	RekStatus: typeof RallyanceReclamationRekStatuses[number];
+	RekRemark: string;
+	AhuzPizui: string;
+	ConfirmReason: string;
+	DOT: string;
+	Serial: string;
+	SugTakaleYazran: string;
+	OmekSulia: string;
+	PRIStatus: string;
+	PIC1: string;
+	PIC2: string;
+	PIC3: string;
+	PIC4: string;
+	PIC5: string;
+	PIC6: string;
+	PIC7: string;
+	PIC8: string;
+	PIC9: string;
+	PIC10: string;
+	PIC11: string;
+	PIC12: string;
+	PIC13: string;
+	PIC14: string;
+	PIC15: string;
+	Color: string;
+};
+
+export type RallyanceReclamationSQLResponse = {
+	TeudaNum: string;
+	ClientId: string;
+	TeudaDate: string;
+	ProductId: string;
+	Qty: 1;
+	RekID: string;
+	AgentRemark: string;
+	SugTakala: string;
+	EmailStatus: string;
+	TeudaStatus: string;
+} & Partial<RallyanceReclamationSQLOptionalProps>;
+
+export const RallyanceReclamationPath = 'rallyance-reclamation' as const;
 
 export type RallyanceReclamationReasons = {
 	ID: string;
@@ -49,4 +93,13 @@ export type RallyanceReclamationNewReclamationFormValues = {
 	RekID: string;
 	SugTakala: string;
 	AgentRemark: string;
+};
+
+export const RALLYANCE_RECLAMATION_ROUTES = ['tasks', 'finish'] as const;
+
+export const RALLYANCE_RECLAMATOR_ADMIN = 'reclamator' as const;
+
+export type RallyanceReclamationNavigation = {
+	mode: typeof RallyanceReclamationPath;
+	route: typeof RALLYANCE_RECLAMATION_ROUTES[number];
 };

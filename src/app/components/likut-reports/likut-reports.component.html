@@ -39,11 +39,6 @@
 
 			<div class="pdf-wrapper">
 				<app-canvas-popup [pdfSRCInput$]="pdfSRC$" [useSignature]="false"></app-canvas-popup>
-				<!-- <app-canvas-popup
-					[pdfSRCInput$]="pdfSRC$"
-					[textToRender]="textToRender$ | async"
-					[useSignature]="false"
-				></app-canvas-popup> -->
 			</div>
 		</div>
 
@@ -316,6 +311,7 @@
 													<tr
 														*ngFor="let t of truckDistributionSuppliedTasksShown$ | async; let index = index"
 														[ngStyle]="{ color: t.Color || null }"
+														class="clickable"
 														(click)="handleGetTruckDistributionDetails(t)"
 													>
 														<td class="report-table__table-body-code">{{ t.DocTypeName }}</td>

@@ -34,6 +34,8 @@ export const POD_DEFAULT_PDF_TEXT_OPTIONS: PDFTextOptions = {
 	size: 8,
 };
 
+type PDFLinkOptions = { mode: 'PDFfile' | 'OrgPDF'; filename: string };
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -396,5 +398,16 @@ export class TruckDistributionService {
 
 	resolvePODStatus(task: TruckDistributionSubSQL): TruckModeStatuses {
 		return task.PODPackQTY === task.PackQTY && task.PODQuantity === task.Quantity ? this.taskLineStatus.isOK : this.taskLineStatus.mismatchedQuantity;
+	}
+
+	resolvePDFLink({ mode, filename }: PDFLinkOptions): string {
+		let path = '';
+
+		if (mode === 'PDFfile') {
+			path = `podpdf`;
+		} else {
+			path = `docout`;
+		}
+		return `${this._ss.CustomerInformation.CustServer}/${path}/${filename}`;
 	}
 }

@@ -40,7 +40,7 @@ import ScrollBooster from './scrollbooster';
 import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/functions';
 import { LikutMainSQL, LikutTaskDisplayWithAssignment, LikutUsers } from 'src/app/Interfaces/likut';
 import { LikutService } from 'src/app/services/likut.service';
-import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
+import { SubAppModes } from '../likut-clients/likut-clients.component';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 
@@ -167,7 +167,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 
 	agentsCheckboxContainerMode$ = new BehaviorSubject<TruckDistributionAgentSpread>(this._truckDistribution.reportAgentDisplay);
 
-	pageMode$ = new BehaviorSubject<TruckOrLikutModes>('truck-distribution');
+	pageMode$ = new BehaviorSubject<SubAppModes>('truck-distribution');
 	reportTitle$ = this.pageMode$.pipe(
 		map(page => {
 			switch (page) {
@@ -537,28 +537,27 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	}
 
 	setupPopupChangesSubsribers() {
-		this._truckDistribution.taskAssigmentPopupDateChange.pipe(takeUntil(this.destroy$)).subscribe({
-			next: async newValue => {
-				await this.handlePopupDateChange(newValue);
-			},
-		});
+		merge(this._truckDistribution.taskAssigmentPopupDateChange, this._truckLoading.taskAssigmentPopupDateChange)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe(async newValue => {
+				try {
+					await this.handlePopupDateChange(newValue);
+				} catch (error) {
+					console.error(error);
+					alert('ישנה תקלת תקשורת, נסה שנית מאוחר יותר');
+				}
+			});
 
-		this._truckDistribution.taskAssigmentPopupAgentChange.pipe(takeUntil(this.destroy$)).subscribe({
-			next: async newValue => {
-				await this.handlePopupAgentChange(newValue);
-			},
-		});
-		this._truckLoading.taskAssigmentPopupDateChange.pipe(takeUntil(this.destroy$)).subscribe({
-			next: async newValue => {
-				await this.handlePopupDateChange(newValue);
-			},
-		});
-
-		this._truckLoading.taskAssigmentPopupAgentChange.pipe(takeUntil(this.destroy$)).subscribe({
-			next: async newValue => {
-				await this.handlePopupAgentChange(newValue);
-			},
-		});
+		merge(this._truckDistribution.taskAssigmentPopupAgentChange, this._truckLoading.taskAssigmentPopupAgentChange)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe(async newValue => {
+				try {
+					await this.handlePopupAgentChange(newValue);
+				} catch (error) {
+					alert('ישנה תקלת תקשורת, נסה שנית מאוחר יותר');
+					console.error(error);
+				}
+			});
 	}
 
 	updateAllTasks() {
@@ -800,7 +799,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	}
 
 	resolvePageMode() {
-		let path: TruckOrLikutModes;
+		let path: SubAppModes;
 		if (location.pathname.includes('truck-loading')) path = 'truck-loading';
 		if (location.pathname.includes('truck-distribution')) path = 'truck-distribution';
 		if (location.pathname.includes('likut')) path = 'likut';

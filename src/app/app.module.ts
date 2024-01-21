@@ -155,6 +155,8 @@ import { DecideBarcodePipe } from './Pipes/decide-barcode.pipe';
 import { ErrorMessageWithTruckGifComponent } from './components/error-message-with-truck-gif/error-message-with-truck-gif.component';
 import { ReclamationPopupContentComponent } from './components/reclamation-popup-content/reclamation-popup-content.component';
 import { PodProductStatusPipe } from './Pipes/pod-product-status.pipe';
+import { ReclamationTasksComponent } from './components/reclamation-tasks/reclamation-tasks.component';
+import { ReclamationFinishComponent } from './components/reclamation-finish/reclamation-finish.component';
 
 @NgModule({
 	declarations: [
@@ -290,9 +292,11 @@ import { PodProductStatusPipe } from './Pipes/pod-product-status.pipe';
 		CreditCardPaymentComponent,
 		MaskedInputComponent,
 		DecideBarcodePipe,
-  ErrorMessageWithTruckGifComponent,
-  ReclamationPopupContentComponent,
-  PodProductStatusPipe,
+		ErrorMessageWithTruckGifComponent,
+		ReclamationPopupContentComponent,
+		PodProductStatusPipe,
+		ReclamationTasksComponent,
+		ReclamationFinishComponent,
 	],
 	imports: [
 		BrowserModule,

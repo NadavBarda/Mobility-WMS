@@ -3,7 +3,7 @@ import { EventEmitter, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject, map, Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.component';
+import { SubAppModes } from '../components/likut-clients/likut-clients.component';
 import {
 	TruckLoadingAssignmentTable,
 	TruckLoadingAssignmentUpdateDate,
@@ -235,7 +235,7 @@ export class TruckLoadingService {
 		this._text.updateTextStore(this.uniqueText);
 	}
 
-	switchTaskAndTeudaNames(mode: TruckOrLikutModes) {
+	switchTaskAndTeudaNames(mode: SubAppModes) {
 		if (mode === 'truck-distribution') {
 			this._truckDistribution.overrideText();
 			return;

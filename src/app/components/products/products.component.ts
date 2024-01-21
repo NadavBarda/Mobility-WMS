@@ -38,10 +38,6 @@ import { RallyanceReclamationNewReclamationBody, RallyanceReclamationNewReclamat
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
 
-export function isSpecialRefundDoctype(doctype: number | string) {
-	return SPECIAL_REFUND_DOCTYPES.has(+doctype);
-}
-
 @Component({
 	selector: 'app-products',
 	templateUrl: './products.component.html',
@@ -297,7 +293,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	mediumConcentratedPopupSize = 350;
 	mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && !this.resolveIfDocIsOfReturnsType());
-	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1';
+	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1' || (this._ss.CustomerInformation.CustSeeArizot === '4' && !this.resolveIfDocIsOfReturnsType());
 	canShowClientYaad = this._ss.CustomerInformation.YaadClients === '2';
 	packQuantityText = this._ss.CustomerInformation.PackQuantityText === '1' ? 'כמות' : 'אריזות';
 	showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
@@ -5525,6 +5521,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						this.AllProducts.push(arrayToSearch[i]);
 					}
 				}
+				if (this._ss.CustomerInformation.SortByStock === '1') {
+					this.handleSortByStock('visible');
+				}
 			}
 
 			if (productSearchValueLength > 2) {
@@ -5582,6 +5581,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.rankByExactResult(productSearchValue, val, val2);
 			}
 
+			if (this._ss.CustomerInformation.SortByStock === '1') {
+				this.handleSortByStock('visible');
+			}
+
 			return;
 		}
 
@@ -5596,6 +5599,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				) {
 					this.AllProducts.push(arrayToSearch[x]);
 				}
+			}
+			if (this._ss.CustomerInformation.SortByStock === '1') {
+				this.handleSortByStock('visible');
 			}
 		}
 
@@ -5667,6 +5673,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			if (this._ss.CustomerInformation.SearchLogic === '3') {
 				this.filterNonExactMatches(productSearchValue, val, 'Product_Name', 'Product_NameFilterd', 'ProductId', 'ProductIdFilterd', 'ItemBarcode', 'ItemExtra1');
+			}
+
+			if (this._ss.CustomerInformation.SortByStock === '1') {
+				this.handleSortByStock('visible');
 			}
 		}
 	}
@@ -6248,8 +6258,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	resolveIfDocIsOfReturnsType(doc: string | number = this._ss.DocType) {
-		if (!this._doctypes.doesHaveExtraDoctypeDefinitions()) return isSpecialRefundDoctype(doc) || +doc === 74;
-		return isSpecialRefundDoctype(doc) || this._doctypes.typesOfDoctypes.return.has(+doc);
+		if (!this._doctypes.doesHaveExtraDoctypeDefinitions()) return this._doctypes.isSpecialRefundDoctype(doc) || +doc === 74;
+		return this._doctypes.isSpecialRefundDoctype(doc) || this._doctypes.typesOfDoctypes.return.has(+doc);
 	}
 
 	handleBlockInputs() {
@@ -6311,6 +6321,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.Groups.sort((a, b) => a.GroupName.localeCompare(b.GroupName));
 		}
 
+		if (this._ss.CustomerInformation.SortByStock === '1') {
+			this.handleSortByStock('all');
+		}
+
 		this.GeneralFunction();
 	}
 
@@ -6363,6 +6377,36 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		console.log(this.originalItempackRecord, this.itempackRecord);
+	}
+
+	handleSortByStock(mode: 'all' | 'visible') {
+		this.AllProducts.sort((a, b) => {
+			if (a.Stock && !b.Stock) {
+				return -1;
+			}
+			if (!a.Stock && b.Stock) {
+				return 1;
+			}
+			return 0;
+		});
+		if (mode === 'visible') {
+			return;
+		}
+
+		const arrays = [this.AllProductsSearch, this.SaveSectionSearch, this.SaveSectionSearchOnlySpecPricessOrderByDate, this._ss.SpecPriceSs];
+
+		for (const array of arrays) {
+			if (!array || !Array.isArray(array)) continue;
+			array.sort((a, b) => {
+				if (a.Stock && !b.Stock) {
+					return -1;
+				}
+				if (!a.Stock && b.Stock) {
+					return 1;
+				}
+				return 0;
+			});
+		}
 	}
 
 	updateCookiesState() {

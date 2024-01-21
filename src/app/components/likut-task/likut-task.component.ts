@@ -23,7 +23,7 @@ import { UtilService } from 'src/app/services/util.service';
 import { MAX_DISCOUNT, MAX_PRODUCT_PRICE } from 'src/app/Utility/constants-products';
 import { formatNumberToMaxPrecision, genericSearchingFunction, normalizeNumber } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
-import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
+import { SubAppModes } from '../likut-clients/likut-clients.component';
 // import { MAX_DISCOUNT, MAX_PRODUCT_PRICE } from '../products/products.component';
 
 type Opened = { opened?: boolean };
@@ -124,7 +124,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	selectedProductForAddNewProductPopup$ = new BehaviorSubject<AllProducts>(null);
 	productsAlreadyAddedSet = new Set<string>();
 
-	pageMode$ = new BehaviorSubject<TruckOrLikutModes>(location.pathname.split('/')[1] as TruckOrLikutModes);
+	pageMode$ = new BehaviorSubject<SubAppModes>(location.pathname.split('/')[1] as SubAppModes);
 	isTrucks$ = this.pageMode$.pipe(map(page => page.includes('truck')));
 	isEditQuantityPopupShown$ = new BehaviorSubject(false);
 	isNormalPopupShown$ = this.isEditQuantityPopupShown$.pipe(map(value => value && !this.isLikutMekabel));
@@ -269,7 +269,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleSettingUpClientNameAndOtherText() {
-		switch (location.pathname.split('/')[1] as TruckOrLikutModes) {
+		switch (location.pathname.split('/')[1] as SubAppModes) {
 			case 'likut':
 				if (this.isLikutMekabel) {
 					this.clientName = this._likut.likutMekabelOpenedState.main.clientName;
@@ -495,7 +495,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	refreshSubjects(type: 'allProductsDisplay', mode: TruckOrLikutModes) {
+	refreshSubjects(type: 'allProductsDisplay', mode: SubAppModes) {
 		const productSearchValue: string = this.productSearch.value.toLowerCase();
 		const len = productSearchValue.length;
 

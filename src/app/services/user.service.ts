@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { RALLYANCE_RECLAMATOR_ADMIN } from '../Interfaces/reclamations';
 import { AdminTypes, LoginUser } from '../Interfaces/users';
 import { LS_KEYS, StorageService } from './storage.service';
 import { StoreService } from './store.service';
@@ -11,6 +12,7 @@ export class UserService {
 	agentEmail$ = new BehaviorSubject('');
 	isTestUser$ = new BehaviorSubject(false);
 	isAdmin$ = new BehaviorSubject(false);
+	isRallyanceReclamator$ = new BehaviorSubject(false);
 
 	constructor(private _ss: StoreService, private _storage: StorageService) {
 		this.handleInit();
@@ -26,9 +28,11 @@ export class UserService {
 			this.updateEmail(emailFromStorage);
 		}
 
-		const admin = this._ss.Admin;
+		let admin = this._ss.Admin;
+		admin ||= localStorage.getItem('Admin') as AdminTypes | null;
 		if (admin) {
 			this.isAdmin$.next(admin === 'true');
+			this.isRallyanceReclamator$.next(admin.toLowerCase().includes(RALLYANCE_RECLAMATOR_ADMIN));
 		}
 	}
 
@@ -43,16 +47,7 @@ export class UserService {
 	}
 
 	refreshUserParams() {
-		const emailFromStorage = localStorage.getItem('AgentEmail');
-		if (emailFromStorage) {
-			this.updateEmail(emailFromStorage);
-		}
-
-		let admin = this._ss.Admin;
-		admin ||= localStorage.getItem('Admin') as AdminTypes | null;
-		if (admin) {
-			this.isAdmin$.next(admin === 'true');
-		}
+		this.handleInit();
 	}
 
 	isLoggedIn() {

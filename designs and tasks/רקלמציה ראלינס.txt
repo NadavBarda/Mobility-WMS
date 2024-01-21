@@ -47,6 +47,12 @@ PIC1
 PIC15
 
 
+עדכונים:
+ - להביא clientname בשאילתות
+ - להוסיף ENDPOINT של 'for-reclamator'
+
+
+
 
 
 

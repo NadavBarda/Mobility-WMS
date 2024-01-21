@@ -17,7 +17,7 @@ import { POD_DEFAULT_PDF_TEXT_OPTIONS, TruckDistributionService } from 'src/app/
 import { PDFTextOptions, StoredDistributionTaskIDB, TruckDistributionFinishBody, TruckDistributionSubSQL, TruckDistributionTaskDisplayExtended } from 'src/app/Interfaces/truck-distribution';
 import { compress, decompress } from 'lz-string';
 import { LoadingService } from 'src/app/services/loading.service';
-import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
+import { SubAppModes } from '../likut-clients/likut-clients.component';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 
 // import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, version } from 'pdfjs-dist';
@@ -81,7 +81,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		extras: this._fb.array([]),
 	});
 
-	pageMode$ = new BehaviorSubject<TruckOrLikutModes>(location.pathname.split('/')[1] as TruckOrLikutModes);
+	pageMode$ = new BehaviorSubject<SubAppModes>(location.pathname.split('/')[1] as SubAppModes);
 
 	long = '0';
 

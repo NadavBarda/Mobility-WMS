@@ -36,10 +36,11 @@ import { TaskTextVisibilityPipe } from 'src/app/Pipes/task-text-visibility.pipe'
 import { LikutClientsWarehouseDialogComponent } from './likut-clients-warehouse-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { AllDocTypes, DocTypesNumToName } from 'src/app/Interfaces/SQL-morning-responses';
+import { RallyanceReclamationPath } from 'src/app/Interfaces/reclamations';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';
-export type TruckOrLikutModes = LikutMode | TruckMode;
+export type SubAppModes = LikutMode | TruckMode | typeof RallyanceReclamationPath;
 
 type clientIDWithStatusAndAddressAndCity = string;
 type DocNum = string;
@@ -149,8 +150,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	isLikut = location.pathname.includes('likut');
 	isTruckLoading = location.pathname.includes('truck-loading');
 	isTruckDistribution = location.pathname.includes('truck-distribution');
+	isRallyanceReclamation = location.pathname.includes('rallyance-reclamation');
 
-	pageMode$ = new BehaviorSubject<TruckOrLikutModes>('likut');
+	pageMode$ = new BehaviorSubject<SubAppModes>('likut');
 
 	isOnlyForPassword = location.pathname.includes('password');
 
@@ -1453,7 +1455,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			});
 	}
 
-	async handleClicked(task: TruckLoadingDisplay | TruckDistributionTaskDisplayExtended | LikutDisplayMain | LikutMekabelDisplay, mode: TruckOrLikutModes) {
+	async handleClicked(task: TruckLoadingDisplay | TruckDistributionTaskDisplayExtended | LikutDisplayMain | LikutMekabelDisplay, mode: SubAppModes) {
 		if (mode === 'likut') {
 			if (!this._likut.isLikutAppActiveWithAlternateRoutes$.value) throw 'New Routes likut app isnt active, did you mean to do this?';
 			this.handleLikutNewRoutesClicked(task as LikutDisplayMain);
@@ -1782,7 +1784,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	resolvePageMode() {
-		let page: TruckOrLikutModes = 'likut';
+		let page: SubAppModes = 'likut';
 
 		if (this.isTruckLoading) page = 'truck-loading';
 		if (this.isTruckDistribution) page = 'truck-distribution';

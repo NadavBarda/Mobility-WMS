@@ -393,7 +393,7 @@
 						class="order-popup__row"
 						(click)="showHideSortPopup(false)"
 						style="margin-top: 25px"
-						*ngIf="!hasMinDocTeuda && ((_b2b.isNotB2BAgent$ | async) || (!_ss.CustomerInformation.MinimumTotalOrderB2B && (_b2b.isB2BAgentNoPricesAndNoParameters$ | async) === false))"
+						*ngIf="!hasMinDocTeuda && ((_b2b.isNotB2BAgent$ | async) || (!_ss.CustomerInformation.MinimumTotalOrderB2B && (_b2b.isB2BAgentNoPricesAndNoParameters$ | async) === false)) && hasSendAllTeudot"
 					>
 						<div class="order-popup__row-first" (click)="SendOpenTeudotOne()">
 							<div class="order-popup__content-title">שלח תעודות פתוחות</div>
@@ -423,7 +423,7 @@
 						class="order-popup__row"
 						(click)="showHideSortPopup(false)"
 						style="margin-top: 25px"
-						*ngIf="!hasMinDocTeuda && ((_b2b.isNotB2BAgent$ | async) || (!_ss.CustomerInformation.MinimumTotalOrderB2B && (_b2b.isB2BAgentNoPricesAndNoParameters$ | async) === false))"
+						*ngIf="!hasMinDocTeuda && ((_b2b.isNotB2BAgent$ | async) || (!_ss.CustomerInformation.MinimumTotalOrderB2B && (_b2b.isB2BAgentNoPricesAndNoParameters$ | async) === false)) && hasSendAllTeudot"
 					>
 						<div class="order-popup__row-first" (click)="SendOpenTeudot()">
 							<div class="order-popup__content-title">שלח תעודות פתוחות (לפי סוג תעודה)</div>

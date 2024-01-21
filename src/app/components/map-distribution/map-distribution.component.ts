@@ -35,6 +35,8 @@ export class MapDistributionComponent implements OnInit {
 	recalculateMap$ = new BehaviorSubject(false);
 
 	agentsControl = new FormControl(this._truckDistribution.usersForAssignment$.value);
+	shouldShowPDFPopup$ = new BehaviorSubject(false);
+	pdfSRC$ = new BehaviorSubject('');
 
 	async ngOnInit() {
 		// this.getAllInitialTasks();
@@ -99,5 +101,30 @@ export class MapDistributionComponent implements OnInit {
 
 	openDialog() {
 		this._dialog.open(MapDistributionPopupComponent);
+	}
+
+	// initiaiteSubscriptions() {
+	// 	this.pipeADestroyer(this.shouldShowPDFPopup$).subscribe(boolean => {
+	// 		if (boolean) {
+	// 			document.body.classList.add('no-scroll');
+	// 			return;
+	// 		}
+	// 		document.body.classList.remove('no-scroll');
+	// 	});
+	// }
+
+	closePDFPopup() {
+		this.shouldShowPDFPopup$.next(false);
+		this.pdfSRC$.next('');
+	}
+
+	openPDFPopup(teuda: TruckDistributionMainSQL) {
+		if (!teuda.PDFfile) {
+			alert('לא נמצא קובץ PDF');
+			return;
+		}
+
+		this.shouldShowPDFPopup$.next(true);
+		this.pdfSRC$.next(this._truckDistribution.resolvePDFLink({ filename: teuda.PDFfile, mode: 'PDFfile' }));
 	}
 }

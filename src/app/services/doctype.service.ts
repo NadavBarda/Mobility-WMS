@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AllDocTypes, DocTypeDefinitions, DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
+import { SPECIAL_REFUND_DOCTYPES } from '../Utility/constants-doctype';
 
 export const doctypeOptions = {
 	0: 'order',
@@ -99,5 +100,9 @@ export class DoctypeService {
 
 	getAllDoctypes(): number[] {
 		return [...this.doctypesSet];
+	}
+
+	isSpecialRefundDoctype(doctype: number | string) {
+		return SPECIAL_REFUND_DOCTYPES.has(+doctype);
 	}
 }

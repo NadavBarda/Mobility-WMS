@@ -9,7 +9,7 @@ import { LikutService } from 'src/app/services/likut.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
-import { TruckOrLikutModes } from '../../likut-clients/likut-clients.component';
+import { SubAppModes } from '../../likut-clients/likut-clients.component';
 
 @Component({
 	selector: 'app-kanban-assignment-popup',
@@ -32,7 +32,7 @@ export class KanbanAssignmentPopupComponent implements OnInit, OnDestroy {
 	});
 
 	destroy$ = new Subject<void>();
-	pageMode$ = new BehaviorSubject<TruckOrLikutModes>('truck-distribution');
+	pageMode$ = new BehaviorSubject<SubAppModes>('truck-distribution');
 
 	ngOnInit(): void {
 		this.init();
@@ -82,7 +82,7 @@ export class KanbanAssignmentPopupComponent implements OnInit, OnDestroy {
 	}
 
 	resolvePageMode() {
-		let path: TruckOrLikutModes;
+		let path: SubAppModes;
 		if (location.pathname.includes('truck-loading')) path = 'truck-loading';
 		if (location.pathname.includes('truck-distribution')) path = 'truck-distribution';
 		this.pageMode$.next(path);

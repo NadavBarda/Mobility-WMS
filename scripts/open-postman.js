@@ -15,6 +15,8 @@ exec(command, (error, stdout, stderr) => {
 		console.log(`stderr: ${stderr}`);
 		return;
 	}
-	console.log(`Postman: ${stdout.split('\n').filter(line => /ok\b/.test(line.toLowerCase()))}`);
-	process.emit(0);
 });
+
+setTimeout(() => {
+	process.exit(0);
+}, 1000);

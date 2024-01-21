@@ -26,6 +26,16 @@
 			<!-- <h2 style="text-align: center" *ngIf="LoadingBack === true">טוען אנא המתן</h2> -->
 		</header>
 
+		<!-- <div class="popup" *ngIf="shouldShowPDFPopup$ | async" style="z-index: 1999">
+			<div class="overlay" style="z-index: 0" (click)="closePDFPopup()"></div>
+
+			<div class="popup__close" (click)="closePDFPopup()" style="width: 30px; height: 30px; background-color: black; top: 1rem; left: 1rem"></div>
+
+			<div class="pdf-wrapper">
+				<app-canvas-popup [pdfSRCInput$]="pdfSRC$" [useSignature]="false"></app-canvas-popup>
+			</div>
+		</div> -->
+
 		<div class="map-wrapper fullscreen">
 			<div class="map-controls above-map flex gap justify-align-center row">
 				<div class="block" class="gap justify-align-center" style="background: white; padding: 16px">
