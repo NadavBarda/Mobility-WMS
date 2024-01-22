@@ -4,7 +4,7 @@ import { exec } from 'child_process';
 
 const postmanPATH = process.env.POSTMAN_FILEPATH || process.argv[2] || 'postman';
 
-const command = `"${postmanPATH}"`;
+const command = `start "${postmanPATH}"`;
 
 exec(command, (error, stdout, stderr) => {
 	if (error) {
@@ -16,7 +16,3 @@ exec(command, (error, stdout, stderr) => {
 		return;
 	}
 });
-
-setTimeout(() => {
-	process.exit(0);
-}, 1000);

@@ -1,3 +1,5 @@
+import { RALLYANCE_RECLAMATION_APP_PATH } from '../services/reclamation.service';
+
 export type ReclamationReasonsResponse = {
 	FieldId: 'BODY' | 'LOCATION' | 'TAKALA' | 'ANS';
 	ResonCode: string;
@@ -66,12 +68,11 @@ export type RallyanceReclamationSQLResponse = {
 	Qty: 1;
 	RekID: string;
 	AgentRemark: string;
+	Client_Name: string;
 	SugTakala: string;
 	EmailStatus: string;
 	TeudaStatus: string;
 } & Partial<RallyanceReclamationSQLOptionalProps>;
-
-export const RallyanceReclamationPath = 'rallyance-reclamation' as const;
 
 export type RallyanceReclamationReasons = {
 	ID: string;
@@ -100,6 +101,6 @@ export const RALLYANCE_RECLAMATION_ROUTES = ['tasks', 'finish'] as const;
 export const RALLYANCE_RECLAMATOR_ADMIN = 'reclamator' as const;
 
 export type RallyanceReclamationNavigation = {
-	mode: typeof RallyanceReclamationPath;
+	mode: typeof RALLYANCE_RECLAMATION_APP_PATH;
 	route: typeof RALLYANCE_RECLAMATION_ROUTES[number];
 };

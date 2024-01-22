@@ -4,7 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { BehaviorSubject, combineLatest, map, startWith, Subject, takeUntil } from 'rxjs';
 import { TruckDistributionMainSQL, TruckDistributionUsers } from 'src/app/Interfaces/truck-distribution';
 import { MapDistributionService } from 'src/app/services/map-distribution.service';
-import { MarkerInfo } from 'src/app/services/marker.service';
+import { MarkerInfo, MarkerService } from 'src/app/services/marker.service';
 import { TextService } from 'src/app/services/text.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { Time, UtilService } from 'src/app/services/util.service';
@@ -23,6 +23,7 @@ export class MapDistributionComponent implements OnInit {
 		public _truckDistribution: TruckDistributionService,
 		private _dialog: MatDialog,
 		public _mapDistribution: MapDistributionService,
+		private _marker: MarkerService,
 	) {}
 
 	allTruckDistributionTeudot: TruckDistributionMainSQL[] = [];
@@ -97,6 +98,13 @@ export class MapDistributionComponent implements OnInit {
 				this.relevantTasks$.next(filtered);
 				this.recalculateMap$.next(!this.recalculateMap$.value);
 			});
+
+		this._marker.openPDF.pipe(takeUntil(this.destroy$)).subscribe(filename => {
+			const task = this.allTruckDistributionTeudot.find(task => task.PDFfile === filename);
+			if (task){
+				this.openPDFPopup(task);
+			}
+		});
 	}
 
 	openDialog() {

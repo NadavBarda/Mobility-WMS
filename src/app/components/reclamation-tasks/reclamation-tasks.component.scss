@@ -66,6 +66,10 @@
 	border-radius: 6px;
 	box-shadow: 0 0 14px rgba(97, 97, 97, 0.18);
 	direction: rtl;
+	display: grid;
+	grid-template-columns: 2fr 1fr; /* two columns each taking up half of the width */
+	grid-template-rows: 1fr 1fr; /* two rows each taking up half of the height */
+	gap: 6px; /* optional: space between grid items */
 
 	&.unmatched-quantities {
 		box-shadow: inset 0 0 13px var(--invalid-color), 0 0 14px rgba(97, 97, 97, 0.18);
@@ -269,8 +273,8 @@
 		direction: rtl;
 
 		&-block {
-			padding-left: 10px;
-			border-left: 1px solid #e8e8e8;
+			// padding-left: 10px;
+			// border-left: 1px solid #e8e8e8;
 
 			& img {
 				max-height: 25px;

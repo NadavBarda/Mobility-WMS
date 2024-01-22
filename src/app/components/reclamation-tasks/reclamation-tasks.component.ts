@@ -13,6 +13,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
 import { UtilService } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';
+import dummyResponse from './dummyResponse.json';
 
 @Component({
 	selector: 'app-reclamation-tasks',
@@ -20,22 +21,7 @@ import { environment } from 'src/environments/environment';
 	styleUrls: ['./reclamation-tasks.component.scss'],
 })
 export class ReclamationTasksComponent implements OnInit, OnDestroy {
-	constructor(
-		public _ss: StoreService,
-		private _fb: FormBuilder,
-		private _alert: AlertService,
-		private _loading: LoadingService,
-		private router: Router,
-		// public _likut: LikutService,
-		// public _truckLoading: TruckLoadingService,
-		// public _truckDistribution: TruckDistributionService,
-		public _text: TextService,
-		private _util: UtilService,
-		private _indexedDB: IndexedDBService,
-		private _style: AppStyleService,
-		private dialog: MatDialog,
-		private _reclamation: ReclamationService,
-	) {}
+	constructor(public _ss: StoreService, private _fb: FormBuilder, private router: Router, public _text: TextService, private _util: UtilService, private _reclamation: ReclamationService) {}
 
 	form = this._fb.nonNullable.group({
 		ClientSearch: [''],
@@ -101,6 +87,11 @@ export class ReclamationTasksComponent implements OnInit, OnDestroy {
 
 	handleUpdateTasks() {
 		this._ss.closeMenu();
+		// if (environment.development) {
+		// 	//@ts-ignore
+		// 	this.tasks$.next(dummyResponse);
+		// 	return;
+		// }
 		this.pipeADestroyer(this._reclamation.getReclamationTasks()).subscribe({
 			next: res => {
 				if (typeof res === 'string') {

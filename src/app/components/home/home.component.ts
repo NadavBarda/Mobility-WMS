@@ -34,6 +34,7 @@ import { AlertService } from 'src/app/services/alert.service';
 import { CustomerInformationOverrideModalComponent } from './customerInformationPopup.component';
 import { MatDialog } from '@angular/material/dialog';
 import { RallyanceReclamationNavigation } from 'src/app/Interfaces/reclamations';
+import { RALLYANCE_RECLAMATION_APP_PATH } from 'src/app/services/reclamation.service';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -140,6 +141,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	isB2BAgent = false;
 	isB2BAgentNoPricesAndNoParameters = false;
 	hasRallyanceReclamation = this._user.isRallyanceReclamator$.value;
+	rallyanceReclamationPath = RALLYANCE_RECLAMATION_APP_PATH;
 
 	async ngOnInit() {
 		this.initiateSubscribers();

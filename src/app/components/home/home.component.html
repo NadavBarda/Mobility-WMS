@@ -110,8 +110,8 @@
 						</div>
 						<div
 							class="menu__item"
-							(click)="handleSubAppNavigation({ mode: 'rallyance-reclamation', route: 'tasks' })"
-							(keydown.enter)="handleSubAppNavigation({ mode: 'rallyance-reclamation', route: 'tasks' })"
+							(click)="handleSubAppNavigation({ mode: rallyanceReclamationPath, route: 'tasks' })"
+							(keydown.enter)="handleSubAppNavigation({ mode: rallyanceReclamationPath, route: 'tasks' })"
 							*ngIf="hasRallyanceReclamation && !willNeedToUpdate"
 							tabindex="0"
 							role="button"
