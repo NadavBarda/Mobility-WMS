@@ -1,22 +1,10 @@
 import 'dotenv/config';
-
-import { exec } from 'child_process';
+import { spawn } from 'child_process';
 
 const postmanPATH = process.env.POSTMAN_FILEPATH || process.argv[2] || 'postman';
 
-const command = `"${postmanPATH}"`;
+const command = `start "" "${postmanPATH}"`;
 
-exec(command, (error, stdout, stderr) => {
-	if (error) {
-		console.log(`error: ${error.message}`);
-		return;
-	}
-	if (stderr) {
-		console.log(`stderr: ${stderr}`);
-		return;
-	}
-});
+const child = spawn(command, { shell: true, detached: true, stdio: 'ignore' });
 
-setTimeout(() => {
-	process.exit(0);
-}, 1000);
+child.unref();

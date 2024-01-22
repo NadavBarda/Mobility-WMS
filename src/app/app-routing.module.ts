@@ -82,6 +82,7 @@ import { MapDistributionComponent } from './components/map-distribution/map-dist
 import { CanLeavePageCustomGuard } from './Guards/can-leave-page-custom.guard';
 import { ReclamationTasksComponent } from './components/reclamation-tasks/reclamation-tasks.component';
 import { ReclamationFinishComponent } from './components/reclamation-finish/reclamation-finish.component';
+import { RALLYANCE_RECLAMATION_APP_PATH } from './services/reclamation.service';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -275,7 +276,7 @@ const routes: Routes = [
 
 	//r
 	{
-		path: 'rallyance-reclamation',
+		path: RALLYANCE_RECLAMATION_APP_PATH,
 		title: `${HOST} - Rallyance-Reclamation`,
 		children: [
 			{ path: 'tasks', component: ReclamationTasksComponent },

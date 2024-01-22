@@ -74,7 +74,8 @@
 
 				<div class="shop__cards row">
 					<cdk-virtual-scroll-viewport [itemSize]="itemSize" [minBufferPx]="itemSize * 5" [maxBufferPx]="itemSize * 5 * 2" class="example-viewport">
-						<div
+						<div class="shop__card shop__card-distribution" [ngStyle]="{ 'background-color': task.Color || null }" *cdkVirtualFor="let task of tasks$" (click)="handleClicked(task)">
+							<!-- <div
 							class="shop__card shop__card-distribution"
 							*cdkVirtualFor="let task of tasks$ | async; index as i"
 							[ngClass]="{
@@ -83,30 +84,21 @@
 							}"
 							[ngStyle]="{ '--color': task.CC, 'background-color': task.colorForBackground || null }"
 							(click)="handleClicked(task)"
-						>
-							<div class="grid width100">
+						> -->
 							<!-- <div class="grid width100" [ngClass]="{ 'has-status': (task.status | taskTextVisibility : 'melaketm') }"> -->
-								<div class="bold text-overflow" style="text-align: center; min-height: 1.6em; max-height: 2em">
-									{{ task.clientName + (task.clientid ? ' - ' + task.clientid : '') }}
-								</div>
-								<div class="flex justify-between rtl">
-									<div class="shop__card-info justify-align-center">
-										<div class="shop__card-info-block">
-											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalTeudot }}:</div>
-											<div class="shop__card-info-text">{{ task.totalTeudot }}</div>
-										</div>
-										<div class="shop__card-info-block">
-											<div class="shop__card-info-text shop__card-info-text_title">{{ _text.store.totalRow }}:</div>
-											<div class="shop__card-info-text">{{ task.totalRow }}</div>
-										</div>
-									</div>
-									<div class="shop__card-info flex flex-column justify-align-center text-balance text-align-center" style="flex: 1">
-										<div class="shop__card-title-text">{{ task.address }}</div>
-									</div>
-									<div class="shop__card-info justify-align-center"></div>
-								</div>
+							<div class="bold text-overflow justify-align-center" style="text-align: center; min-height: 1.6em; max-height: 2em">
+								{{ task.Client_Name + (task.ClientId ? ' - ' + task.ClientId : '') }}
 							</div>
-							<!-- <span class="text-over" *ngIf="task.status | taskTextVisibility : 'melaketm'">{{ task.status | taskText : 'truck-distribution' }}</span> -->
+							<div class="shop__card-info-block">
+								<div class="shop__card-info-text shop__card-info-text_title">מספר זיהוי רקלמציה</div>
+								<div class="shop__card-info-text">{{ task.RekID }}</div>
+							</div>
+							<div class="bold text-overflow justify-align-center" style="text-align: center; min-height: 1.6em; max-height: 2em">
+								{{ task.ProductId }}
+							</div>
+							<div class="bold text-overflow" style="text-align: center; min-height: 1.6em; max-height: 2em">
+								{{ task.PRIStatus }}
+							</div>
 						</div>
 					</cdk-virtual-scroll-viewport>
 				</div>

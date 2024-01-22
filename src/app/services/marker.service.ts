@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { EventEmitter, Injectable } from '@angular/core';
 import { circleMarker, Icon, IconOptions, LatLngExpression, LatLngTuple, Map, marker as Mark, Marker, polyline, Polyline } from 'leaflet';
 import { generateNewIcon } from '../components/map/map.component';
 import { TruckDistributionMainSQL } from '../Interfaces/truck-distribution';
@@ -28,6 +28,9 @@ export class MarkerService {
 	markers: Marker[] = [];
 	paths: Polyline[] = [];
 	agentColors: Record<string, number> = {};
+
+	openPDF = new EventEmitter<string>();
+	eventListenerCallback;
 
 	addCoordinates<T>(map: Map, coords: MarkerInfo<T>[]) {
 		for (const coord of coords) {
@@ -93,6 +96,16 @@ export class MarkerService {
 			const icon: Icon<IconOptions> = generateNewIcon({ className: `filter-hue-${this.agentColors[data.AssignTo]}` });
 
 			marker.bindPopup(this.generateTruckPopupTemplate(data));
+			marker.on('popupopen', () => {
+				const pdfButtons = document.querySelectorAll('.marker-pdf-button');
+				if (pdfButtons) {
+					for (const pdfButton of Array.from(pdfButtons)) {
+						pdfButton.addEventListener('click', () => {
+							this.openPDF.emit(data.PDFfile);
+						});
+					}
+				}
+			});
 			marker.setIcon(icon);
 			return;
 		}
@@ -119,9 +132,13 @@ export class MarkerService {
 
 		details.push(`לקוח: ${data.ClientName}`);
 
-		// if (data.PDFfile) {
-		// 	details.push(`<a href="${this._truckDistribution.resolvePDFLink({ mode: 'PDFfile', filename: data.PDFfile })}" target="_blank">קובץ PDF</a>`);
-		// }
+		/* href="${this._truckDistribution.resolvePDFLink({
+					mode: 'PDFfile',
+					filename: data.PDFfile,
+				})}" */
+		if (data.PDFfile) {
+			details.push(`<button class="marker-pdf-button">קובץ PDF</button>`);
+		}
 		return details.map(detail => divOuterLeft + detail + '</div>').join('');
 	}
 

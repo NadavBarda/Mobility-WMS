@@ -36,11 +36,13 @@ import { TaskTextVisibilityPipe } from 'src/app/Pipes/task-text-visibility.pipe'
 import { LikutClientsWarehouseDialogComponent } from './likut-clients-warehouse-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { AllDocTypes, DocTypesNumToName } from 'src/app/Interfaces/SQL-morning-responses';
-import { RallyanceReclamationPath } from 'src/app/Interfaces/reclamations';
+import { RALLYANCE_RECLAMATION_APP_PATH } from 'src/app/services/reclamation.service';
+// import { RallyanceReclamationPath } from 'src/app/Interfaces/reclamations';
+
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';
-export type SubAppModes = LikutMode | TruckMode | typeof RallyanceReclamationPath;
+export type SubAppModes = LikutMode | TruckMode | typeof RALLYANCE_RECLAMATION_APP_PATH;
 
 type clientIDWithStatusAndAddressAndCity = string;
 type DocNum = string;

@@ -3917,7 +3917,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						localStorage.setItem('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
 
 						if (verifiedUser.Email) {
-							localStorage.setItem('AgentEmail', verifiedUser.Password);
+							localStorage.setItem('AgentEmail', verifiedUser.Email);
 							this._user.updateEmail(verifiedUser.Email);
 						}
 
