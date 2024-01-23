@@ -38,6 +38,7 @@ import {
 	RECLAMATION_RALLYANCE_DOCTYPE,
 } from 'src/app/Utility/constants-doctype';
 import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
+import { ReclamationService } from 'src/app/services/reclamation.service';
 
 export const TEUDA_TYPES = [
 	DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -74,6 +75,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		private _style: AppStyleService,
 		private _cc: CreditCardService,
 		public _doctype: DoctypeService,
+		private _reclamation: ReclamationService,
 	) {}
 
 	readonly form = this._fb.group({
@@ -4080,16 +4082,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				});
 			}
 
-			if (this._ss.CustomerInformation.HasRallyanceReclamation === '1'){
+			if (this._ss.CustomerInformation.HasRallyanceReclamation === '1') {
 				this.Status = 'מעדכן סיבות רקלמציה';
 				await new Promise<void>(resolve => {
-					this._ss
-						.getRallyanceReclamationReasons()
+					this._reclamation
+						.getAllReclamationReasons()
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: res => {
 								if (res !== 'ConnectionError' && res !== 'RequestError') {
-									localStorage.setItem('RecReason', compress(JSON.stringify(res.recordset)));
+									localStorage.setItem(this._reclamation.reasonsStorageName, compress(JSON.stringify(res.recordset)));
 								}
 
 								resolve();

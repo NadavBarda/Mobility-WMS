@@ -258,7 +258,9 @@
 							</mat-radio-button>
 						</mat-radio-group>
 						<div style="text-align: center">
-							<button mat-raised-button color="primary" [disabled]="emailInput.invalid && emailRadios.value === 'user'">{{ (_receipts.shouldOpenEmailPopup$ | async) ? 'אשר' : 'שלח' }}</button>
+							<button mat-raised-button color="primary" [disabled]="emailInput.invalid && emailRadios.value === 'custom'">
+								{{ (_receipts.shouldOpenEmailPopup$ | async) ? 'אשר' : 'שלח' }}
+							</button>
 						</div>
 					</form>
 				</div>

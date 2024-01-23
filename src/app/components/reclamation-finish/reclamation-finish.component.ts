@@ -1,54 +1,37 @@
+import { HttpClient } from '@angular/common/http';
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
-import { BehaviorSubject, map, Observable, Subject } from 'rxjs';
-import { RallyanceReclamationRekStatuses } from 'src/app/Interfaces/reclamations';
-import { TruckDistributionFinishBody } from 'src/app/Interfaces/truck-distribution';
-import { LikutService } from 'src/app/services/likut.service';
-import { OnlineStatusService } from 'src/app/services/online-status.service';
+import { FormBuilder, Validators } from '@angular/forms';
+import { BehaviorSubject, catchError, combineLatest, from, map, Observable, startWith, Subject, switchMap } from 'rxjs';
+import { RallyanceReclamationReclamatorPatchBody, RallyanceReclamationRekStatuses } from 'src/app/Interfaces/reclamations';
 import { ReclamationService } from 'src/app/services/reclamation.service';
 import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
-import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { TruckLoadingService } from 'src/app/services/truck-loading.service';
-import { UtilService, Time } from 'src/app/services/util.service';
+import { UtilService } from 'src/app/services/util.service';
 @Component({
 	selector: 'app-reclamation-finish',
 	templateUrl: './reclamation-finish.component.html',
 	styleUrls: ['./reclamation-finish.component.scss'],
 })
 export class ReclamationFinishComponent implements OnInit, OnDestroy, AfterViewInit {
-	constructor(
-		private _fb: FormBuilder,
-		public _ss: StoreService,
-		public _online: OnlineStatusService,
-		public _likut: LikutService,
-		public _text: TextService,
-		public _truckLoading: TruckLoadingService,
-		public _truckDistribution: TruckDistributionService,
-		private _util: UtilService,
-		public _reclamation: ReclamationService,
-	) {}
+	constructor(private _fb: FormBuilder, public _ss: StoreService, public _text: TextService, private _util: UtilService, public _reclamation: ReclamationService, private http: HttpClient) {}
 
 	windowWidth = innerWidth;
 
 	orderProcess = false;
 
-	online = false;
-
 	isSendingOrder = false;
 
-	//! Changed date is necessary for SQL. doesn't know how to deal with datetime. check .ReadmeMD file note
-	Date = new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
-
 	form = this._fb.nonNullable.group({
-		name: [''],
-		remarks: [''],
-		deliveryLine: [''],
-		extras: this._fb.array([]),
+		RekRemark: [''],
+		AhuzPizui: [''],
+		ConfirmReason: [''],
+		DOT: [''],
+		SERIAL: [''],
+		OmekSulia: [''],
+		SugTakalatYazran: [''],
 	});
 
 	destroy$ = new Subject<void>();
-	imageArray = new Array(this._truckLoading.howManyPicturesCanAttach).fill(1).map((_, i) => i + 1);
 
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
@@ -56,8 +39,8 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy, AfterViewI
 	rekID$ = this.selectedTask$.pipe(map(task => task?.RekID));
 	clientName$ = this.selectedTask$.pipe(map(task => task?.Client_Name));
 	productID$ = this.selectedTask$.pipe(map(task => task?.ProductId));
-	productName$ = this.selectedTask$.pipe(map(() => 'product_name'));
-	// productName$ = this.selectedTask$.pipe(map(task => task?.ProductName));
+	// productName$ = this.selectedTask$.pipe(map(() => 'product_name'));
+	productName$ = this.selectedTask$.pipe(map(task => task?.Product_Name));
 	sugTakala$ = this.selectedTask$.pipe(map(task => task?.SugTakala));
 	agentRemark$ = this.selectedTask$.pipe(map(task => task?.AgentRemark));
 
@@ -80,12 +63,30 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy, AfterViewI
 		}),
 	);
 
+	reclamationReasons$ = combineLatest([this._reclamation.sugRecReasons$.pipe(startWith(this._reclamation.sugRecReasons$.value)), this.taskRekStatus$]).pipe(
+		map(([reasons, status]) => {
+			return reasons.filter(reason => reason.Sug === status);
+		}),
+	);
+
 	taskPopupForApproved$ = this.taskRekStatus$.pipe(map(status => status === this.statusesEnum.approved));
 	taskPopupForNotApproved$ = this.taskRekStatus$.pipe(map(status => status === this.statusesEnum.notApproved));
 	taskPopupForSentForClaim$ = this.taskRekStatus$.pipe(map(status => status === this.statusesEnum.sentForClaim));
 
+	images = [];
+
 	ngOnInit() {
 		window.scrollTo(0, 0);
+
+		if (!this._reclamation.selectedTask$.value) {
+			alert('לא נבחרה תביעה');
+			history.back();
+			return;
+		}
+
+		this._reclamation.getReclamationReasons();
+		this._reclamation.sugRecReasons$.subscribe(console.log);
+		this.reclamationReasons$.subscribe(console.log);
 	}
 
 	ngAfterViewInit(): void {
@@ -111,7 +112,7 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy, AfterViewI
 		this.BackToProducts();
 	}
 
-	decideWhichMethodToUseForSend() {
+	handleFormSubmit() {
 		if (this.isSendingOrder) return;
 
 		if (this.form.invalid) {
@@ -119,124 +120,169 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy, AfterViewI
 			return;
 		}
 
-		this.sendTruckDistributionTask();
+		this.sendTask();
 	}
 
-	sendTruckDistributionTask() {
-		const { remarks } = this.form.value;
-
-		// if (!this.signaturePad) return;
-
+	sendTask() {
 		this.isSendingOrder = true;
-		let body: TruckDistributionFinishBody[];
 
-		const teudotArray = Object.values(this._truckDistribution.truckDistributionOpened.sub);
+		const body: RallyanceReclamationReclamatorPatchBody = {
+			RekStatus: this.taskRekStatus$.value,
+		};
+		switch (this.taskRekStatus$.value) {
+			case this.statusesEnum.notApproved:
+				if (this.form.controls.RekRemark.value) {
+					body.RekRemark = this.form.controls.RekRemark.value;
+				}
+				break;
 
-		body = teudotArray.map(task => ({
-			table: 'sub',
-			DocNum: task.DocNum,
-			ProductID: task.ProductID,
-			PODStatus: this._truckDistribution.resolvePODStatus(task),
-			PODQuantity: task.PODQuantity,
-			PODPackQTY: task.PODPackQTY,
-		}));
+			case this.statusesEnum.approved:
+				if (this.form.controls.AhuzPizui.value) {
+					body.AhuzPizui = this.form.controls.AhuzPizui.value;
+				}
+				body.ConfirmReason = this.form.controls.ConfirmReason.value;
 
-		// const haluka = this._truckLoading.deliveryLineChosen.UserID || this._truckLoading.truckDeliveryLines$.value.find(line => line.UserID === this.form.controls.deliveryLine.value).UserID;
+				break;
+			case this.statusesEnum.sentForClaim:
+				body.DOT = this.form.controls.DOT.value || 'ERASED';
+				body.SERIAL = this.form.controls.SERIAL.value || 'ERASED';
+				body.SugTakalatYazran = this.form.controls.SugTakalatYazran.value;
 
-		// const extras = Object.fromEntries(
-		// 	Object.entries(this.controlsObject).map(entry => {
-		// 		entry[1] = entry[1].value;
-		// 		return entry;
-		// 	}),
-		// );
+				if (this.form.controls.OmekSulia.value) {
+					body.OmekSulia = this.form.controls.OmekSulia.value;
+				}
+				for (const index in this.images) {
+					const control = this.images[index];
+					if (control) {
+						body['PIC' + (Number(index) + 1)] = this.selectedTask$.value.RekID + '-' + (Number(index) + 1) + '.jpg';
+					}
+				}
+				break;
+			default:
+				break;
+		}
 
-		// let Coordinates = {};
-
-		// if (typeof this.location !== 'string') {
-		// 	Coordinates = { Coordinates: JSON.stringify(this.location) };
-		// }
-
-		// const images: Record<Images, string> = Object.entries(this.images).reduce((p, c) => {
-		// 	const num = c[0][c[0].length - 1];
-		// 	p[c[0] as Images] = `${this.generatedTaskID}-${num}.jpg`;
-		// 	return p;
-		// }, {} as Record<Images, string>);
-
-		// const taskBody: TruckDistributionFinishBody[] = Object.values(this._truckDistribution.truckDistributionOpened.task.teudot).map(task => ({
-		// 	table: 'main',
-		// 	DocNum: task.DocNum,
-		// 	DocID: task.DocID,
-		// 	Comment: remarks,
-		// 	SignatureString: this.signatureState$.value.dataURL,
-		// 	PODDate: translateDateForSQLServer().toISOString(),
-		// 	PODStatus: String(Number(this.taskStatus) + 1) as TruckModeStatuses,
-		// 	PODID: this.generatedTaskID,
-		// 	...extras,
-		// 	...Coordinates,
-		// 	...images,
-		// }));
-
-		// this._truckDistribution.finishTruckDistributionTask(body.concat(taskBody)).subscribe({
-		// 	next: res => {
-		// 		this.isSendingOrder = false;
-		// 		if (typeof res === 'string') {
-		// 			alert(this._text.store.couldntPatch);
-		// 			return;
-		// 		}
-		// 		this._truckDistribution.resetTruckDistributionState({ clearStored: true });
-		// 		this.orderProcess = true;
-		// 	},
-		// 	error: () => {
-		// 		alert(this._text.store.couldntPatch);
-		// 		this.isSendingOrder = false;
-		// 	},
-		// });
+		this._reclamation.sendReclamationTaskAsReclamator(body, this.selectedTask$.value.TeudaNum).subscribe({
+			next: res => {
+				this.isSendingOrder = false;
+				if (typeof res === 'string') {
+					alert(this._text.store.couldntPatch);
+					return;
+				}
+				this._reclamation.resetState();
+				this.taskRekStatus$.next(this.statusesEnum.noStatus);
+				this.orderProcess = true;
+			},
+			error: () => {
+				alert(this._text.store.couldntPatch);
+				this.isSendingOrder = false;
+			},
+		});
 	}
 
-	async setImage(event: Event, number) {
+	async setImage(event: Event, number: number) {
 		const input = event.target as HTMLInputElement;
 		input.classList.remove('error');
 		input.classList.add('uploading');
-		const selectedFile = input.files[0];
-		if (!selectedFile) {
-			input.classList.add('error');
+
+		if (!input?.files?.length) {
+			input.classList.remove('uploading', 'success');
+			this.images[number] = '';
 			return;
 		}
-		// let file = new File([selectedFile], `${this.generatedTaskID}-${number}.jpg`, { type: selectedFile.type });
-		// if (this.isLikutMekabel) {
-		let file = new File([selectedFile], `${this._likut.likutMekabelOpenedState.main.rows[0].TeudaNum}.jpg`, { type: selectedFile.type });
-		// }
-		let bool;
 
-		try {
-			bool = await this.resolveFileUploadHandler(file);
-		} catch (err) {
-			console.error(err);
-			bool = false;
-		}
-		// if (bool) {
-		// 	if (this.isLikutMekabel) {
-		// 		this.likutMekabelImageUploaded = true;
-		// 		input.classList.remove('uploading');
-		// 		return;
-		// 	}
-		// 	this.images['ImageName' + number] = file;
-		// } else {
-		// 	input.classList.add('error');
+		const fileReader = new FileReader();
+		fileReader.readAsArrayBuffer(input.files[0]);
 
-		// 	if (this.isTruckDistribution) {
-		// 		try {
-		// 			await this._indexedDB.storeImage({ taskIdentifier: this._truckDistribution.truckDistributionOpened.task.storageKey, imageFile: file, uploaded: false });
-		// 			// this.images['ImageName' + number] = file;
-		// 			input.classList.remove('error');
-		// 		} catch (err) {
-		// 			alert('לא ניתן להעלות או לשמור תמונה');
-		// 		}
-		// 	}
-		// }
+		fileReader.addEventListener('load', () => {
+			const arrayBuffer = fileReader.result as ArrayBuffer;
+			const blob = new Blob([arrayBuffer], { type: input.files[0].type });
+			const file = new File([blob], `${this._reclamation.selectedTask$.value.RekID} - ${+number + 1}.jpg`, { type: input.files[0].type });
 
-		input.classList.remove('uploading');
+			this.handleFileUpload(file)
+				.pipe(
+					switchMap(bool => {
+						if (bool) {
+							this.images[number] = file;
+						} else {
+							input.classList.add('error');
+						}
+						return from([bool]);
+					}),
+				)
+				.subscribe({
+					next: () => {
+						console.log(input);
+						input.classList.remove('uploading');
+						input.classList.add('success');
+						// input.files
+					},
+					error: error => {
+						console.log(error);
+						input.classList.add('error');
+						input.classList.remove('uploading');
+					},
+				});
+		});
 	}
+
+	handleFileUpload(file: File): Observable<boolean> {
+		const fd = new FormData();
+		fd.append(file.name, file);
+
+		return this.http.post(`${this._ss.CustomerInformation.CustServer}/${this._reclamation.path}/upload-camera-picture`, fd).pipe(
+			map(() => true), // If the response is successful, return true
+			catchError(error => {
+				console.log(error);
+				return from([false]);
+			}),
+		);
+	}
+
+	// async setImage(event: Event, number) {
+	// 	const input = event.target as HTMLInputElement;
+	// 	input.classList.remove('error');
+	// 	input.classList.add('uploading');
+	// 	const selectedFile = input.files[0];
+	// 	if (!selectedFile) {
+	// 		input.classList.add('error');
+	// 		return;
+	// 	}
+	// 	// let file = new File([selectedFile], `${this.generatedTaskID}-${number}.jpg`, { type: selectedFile.type });
+	// 	// if (this.isLikutMekabel) {
+	// 	let file = new File([selectedFile], `${this._likut.likutMekabelOpenedState.main.rows[0].TeudaNum}.jpg`, { type: selectedFile.type });
+	// 	// }
+	// 	let bool;
+
+	// 	try {
+	// 		bool = await this.resolveFileUploadHandler(file);
+	// 	} catch (err) {
+	// 		console.error(err);
+	// 		bool = false;
+	// 	}
+	// 	// if (bool) {
+	// 	// 	if (this.isLikutMekabel) {
+	// 	// 		this.likutMekabelImageUploaded = true;
+	// 	// 		input.classList.remove('uploading');
+	// 	// 		return;
+	// 	// 	}
+	// 	// 	this.images['ImageName' + number] = file;
+	// 	// } else {
+	// 	// 	input.classList.add('error');
+
+	// 	// 	if (this.isTruckDistribution) {
+	// 	// 		try {
+	// 	// 			await this._indexedDB.storeImage({ taskIdentifier: this._truckDistribution.truckDistributionOpened.task.storageKey, imageFile: file, uploaded: false });
+	// 	// 			// this.images['ImageName' + number] = file;
+	// 	// 			input.classList.remove('error');
+	// 	// 		} catch (err) {
+	// 	// 			alert('לא ניתן להעלות או לשמור תמונה');
+	// 	// 		}
+	// 	// 	}
+	// 	// }
+
+	// 	input.classList.remove('uploading');
+	// }
 
 	async resolveFileUploadHandler(file: File): Promise<boolean> {
 		// switch (this.pageMode$.value) {
@@ -261,11 +307,48 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy, AfterViewI
 
 	openTaskPopup(type: typeof RallyanceReclamationRekStatuses[number]) {
 		this.taskRekStatus$.next(type);
+
+		this.handleFormInit(type);
+	}
+
+	handleFormInit(type: typeof RallyanceReclamationRekStatuses[number]) {
+		this.stripAllFormValidators();
+		switch (type) {
+			case this.statusesEnum.approved:
+				this.form.controls.ConfirmReason.setValidators(Validators.required);
+				break;
+			case this.statusesEnum.sentForClaim:
+				this.form.controls.SugTakalatYazran.setValidators(Validators.required);
+				break;
+
+			default:
+				break;
+		}
+	}
+
+	stripAllFormValidators() {
+		for (const key in this.form.controls) {
+			this.form.controls[key].setValidators(null);
+		}
+	}
+
+	handleClickOutsideTaskPopup(e: Event) {
+		if ((e.target as HTMLElement).classList.contains('overlay')) {
+			this.cancelSendAndClosePopup();
+		}
 	}
 
 	cancelSendAndClosePopup() {
 		this.taskRekStatus$.next(this.statusesEnum.noStatus);
+		this.form.reset();
+		this.images = [];
+	}
+
+	getButtonClass(color: string) {
+		return { ['buttons-row-button-' + color]: true };
+	}
+
+	addImageControl() {
+		this.images.push('');
 	}
 }
-
-type Images = 'ImageName1' | 'ImageName2' | 'ImageName3' | 'ImageName4';

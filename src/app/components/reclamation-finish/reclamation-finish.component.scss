@@ -820,6 +820,12 @@
 	flex-wrap: wrap;
 	justify-content: center;
 	direction: rtl;
+	max-height: 87%;
+}
+
+.popup__content-wrapper {
+	overflow: auto;
+	max-height: 83vh;
 }
 
 .order-cart__popup-image {
@@ -1373,7 +1379,7 @@ header {
 		background-color: #e8e8e8;
 		color: #ffffff;
 		cursor: pointer;
-		padding:12px;
+		padding: 12px;
 
 		&-green {
 			background-color: var(--valid-color);
@@ -1390,4 +1396,30 @@ header {
 			box-shadow: 1px 4px 14px rgba(58, 58, 255, 0.45);
 		}
 	}
+}
+
+select {
+	width: 100%;
+}
+
+textarea {
+	resize: none;
+	height: 7rem;
+}
+
+.red-underlined {
+	text-decoration: underline red 6px;
+	color: red;
+}
+
+.success {
+	border: var(--valid-color) 1px solid;
+}
+
+.uploading {
+	border: #3b3bff 1px solid;
+}
+
+.error {
+	border: var(--invalid-color) 1px solid;
 }

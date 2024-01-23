@@ -200,7 +200,7 @@
 								</mat-radio-button>
 							</mat-radio-group>
 							<div style="text-align: center">
-								<button mat-raised-button color="primary" [disabled]="emailInput.invalid && !emailRadios.value">שלח</button>
+								<button mat-raised-button color="primary" [disabled]="emailInput.invalid&& emailRadios.value === 'custom'">שלח</button>
 							</div>
 						</form>
 					</div>

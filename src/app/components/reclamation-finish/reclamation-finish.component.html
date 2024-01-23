@@ -77,7 +77,7 @@
 								<img src="/assets/images/basket/process/save.gif" alt="photo" />
 							</div>
 						</div>
-						<!-- <button class="order-step__block-button order-step__block-button_green" (click)="backToLikutClients()">{{ _text.store.backToLikut }}</button> -->
+						<button class="order-step__block-button order-step__block-button_green" (click)="BackToProducts()">{{ _text.store.backToLikut }}</button>
 					</div>
 				</div>
 			</section>
@@ -86,32 +86,77 @@
 </div>
 
 <div class="popup" *ngIf="isTaskPopupOpen$ | async">
-	<div class="overlay"></div>
+	<div class="overlay" (click)="handleClickOutsideTaskPopup($event)"></div>
+
 	<div class="order-cart__popup popup__content">
 		<div class="popup__close" (click)="cancelSendAndClosePopup()"></div>
-		<div class="order-cart__popup-image image">
-			<img src="/assets/images/basket/cancel-icon.gif" alt="photo" />
-		</div>
-		<h1 class="order-cart__popup-title">רקלמציה - {{ rekID$ | async }}</h1>
-		<h2 class="order-cart__popup-title">{{ taskPopupTitle$ | async }}</h2>
-
-		<form [formGroup]="form">
-			<div class="wrapper" *ngIf="taskPopupForApproved$ | async">
-				<div class="order-cart__popup-block row">
-					<div class="order-step__block-row-title">אחוז פיצוי</div>
-					<input class="order-step__block-row-input remark-input" appTap type="text" formControlName="AhuzPizui" />
-				</div>
-				<div class="order-cart__popup-block row">
-					<div class="order-step__block-row-title">סיבת אישור</div>
-					<select name="" id="">
-						<option [value]="item" *ngFor="let item of [1, 2, 3]">{{ item }}</option>
-					</select>
-				</div>
+		<div class="order-cart__popup popup__content-wrapper">
+			<div class="order-cart__popup-image image">
+				<img src="/assets/images/basket/cancel-icon.gif" alt="photo" />
 			</div>
-			<!-- <button class="order-cart__popup-button" (click)="cancelSendAndClosePopup()">
-				{{ _text.store.declineReturn }}
-			</button> -->
-			<!-- <button class="order-cart__popup-button" (click)="decideWhichMethodToUseForSend()" style="background-color: #38d88b">{{ _text.store.confirmContinue }}</button> -->
-		</form>
+			<h1 class="order-cart__popup-title">רקלמציה - {{ rekID$ | async }}</h1>
+			<h2 class="order-cart__popup-title">{{ taskPopupTitle$ | async }}</h2>
+			<form [formGroup]="form" (ngSubmit)="handleFormSubmit()">
+				<div class="wrapper" *ngIf="taskPopupForNotApproved$ | async">
+					<div class="order-cart__popup-block row">
+						<div class="order-step__block-row-title">הערה</div>
+						<textarea class="order-step__block-row-input remark-input" appTap formControlName="RekRemark"></textarea>
+					</div>
+					<ng-container *ngTemplateOutlet="cancelSendButton; context: { $implicit: 'red' }"></ng-container>
+				</div>
+				<div class="wrapper" *ngIf="taskPopupForApproved$ | async">
+					<div class="order-cart__popup-block row">
+						<div class="order-step__block-row-title">אחוז פיצוי</div>
+						<input class="order-step__block-row-input remark-input" appTap type="text" formControlName="AhuzPizui" />
+					</div>
+					<div class="order-cart__popup-block row">
+						<div class="order-step__block-row-title">סיבת אישור</div>
+						<select name="" id="" formControlName="ConfirmReason">
+							<option [value]="item.Name" *ngFor="let item of reclamationReasons$ | async">{{ item.Name }}</option>
+						</select>
+						<span class="invalid-color" *ngIf="form.controls.ConfirmReason.touched && form.controls.ConfirmReason.invalid"> יש לבחור סיבת אישור כדי לשלוח </span>
+					</div>
+					<ng-container *ngTemplateOutlet="cancelSendButton; context: { $implicit: 'green' }"></ng-container>
+				</div>
+				<div class="wrapper" *ngIf="taskPopupForSentForClaim$ | async">
+					<div class="order-cart__popup-block row">
+						<div class="order-step__block-row-title">DOT</div>
+						<input class="order-step__block-row-input remark-input" appTap type="text" placeholder="ERASED" formControlName="DOT" />
+					</div>
+					<div class="order-cart__popup-block row">
+						<div class="order-step__block-row-title">SERIAL</div>
+						<input class="order-step__block-row-input remark-input" appTap type="text" placeholder="ERASED" formControlName="SERIAL" />
+					</div>
+					<div class="order-cart__popup-block row">
+						<div class="order-step__block-row-title">עומק סוליה</div>
+						<input class="order-step__block-row-input remark-input" appTap type="text" formControlName="OmekSulia" />
+					</div>
+					<div class="order-cart__popup-block row">
+						<div class="order-step__block-row-title">סוג תקלת יצרן</div>
+						<select formControlName="SugTakalatYazran">
+							<option [value]="item.Name" *ngFor="let item of reclamationReasons$ | async">{{ item.Name }}</option>
+						</select>
+						<span class="invalid-color" *ngIf="form.controls.SugTakalatYazran.touched && form.controls.SugTakalatYazran.invalid"> יש לבחור סוג תקלה כדי לשלוח תביעה </span>
+					</div>
+					<div class="order-cart__popup-block row">
+						<div class="order-step__block-row-title">הערה</div>
+						<textarea class="order-step__block-row-input remark-input" appTap formControlName="RekRemark"></textarea>
+					</div>
+					<div class="order-cart__popup-block row">
+						<div class="order-step__block-row-title">הוסף תמונות</div>
+						<input type="file" [ngClass]="{ success: images[i] }" *ngFor="let image of images; index as i" type="file" accept="image/*" capture="camera" (change)="setImage($event, i)" />
+						<button type="button" class="buttons-row-button buttons-row-button_green" (click)="addImageControl()">הוסף תמונה</button>
+					</div>
+					<ng-container *ngTemplateOutlet="cancelSendButton; context: { $implicit: 'blue' }"></ng-container>
+				</div>
+			</form>
+		</div>
 	</div>
 </div>
+
+<ng-template #cancelSendButton let-color>
+	<div class="buttons-row">
+		<button class="buttons-row-button" type="submit" [ngClass]="getButtonClass(color)">שלח</button>
+		<button class="buttons-row-button" type="button" (click)="cancelSendAndClosePopup()">{{ _text.store.declineReturn }}</button>
+	</div>
+</ng-template>

@@ -4,6 +4,8 @@ import { Input } from '@angular/core';
 import { decompress } from 'lz-string';
 import { StoreService } from 'src/app/services/store.service';
 import { RallyanceReclamationNewReclamationFormValues, RallyanceReclamationReasons, ReclamationReasonsResponse } from 'src/app/Interfaces/reclamations';
+import { ReclamationService } from 'src/app/services/reclamation.service';
+import { map } from 'rxjs';
 
 @Component({
 	selector: 'app-reclamation-popup-content',
@@ -15,12 +17,14 @@ export class ReclamationPopupContentComponent implements OnInit {
 	@Input() CustImageDomain: string;
 	@Input() DoctypeName: string;
 	@Output() submitted = new EventEmitter<RallyanceReclamationNewReclamationFormValues>();
-	constructor(private _fb: FormBuilder) {}
+	constructor(private _fb: FormBuilder, private _reclamation: ReclamationService) {}
 
 	reclamationReasons: RallyanceReclamationReasons[] = [
 		{ Name: 'מוצר פגום', ID: '0', Sug: '1' },
 		{ Name: 'מוצר חסר', ID: '1', Sug: '1' },
 	];
+
+	reclamationReasons$ = this._reclamation.sugRecReasons$.pipe(map((reasons: RallyanceReclamationReasons[]) => reasons.filter(reason => reason.Sug === '1')));
 
 	form = this._fb.nonNullable.group({
 		RekID: ['', [Validators.required]],
@@ -29,21 +33,13 @@ export class ReclamationPopupContentComponent implements OnInit {
 	});
 
 	ngOnInit(): void {
-		const reasons = localStorage.getItem('RecReason');
+		this._reclamation.init();
 
-		if (!reasons) {
+		if (!this._reclamation.sugRecReasons$.value.length) {
 			alert('יש לעדכן נתונים בכדי לבצע רקלמציה');
 			history.back();
 			return;
 		}
-
-		const parsed: RallyanceReclamationReasons[] = JSON.parse(decompress(reasons));
-
-		if (!parsed.length) {
-			return;
-		}
-
-		this.reclamationReasons = parsed.filter(reason => reason.Sug === '1');
 	}
 
 	submit() {

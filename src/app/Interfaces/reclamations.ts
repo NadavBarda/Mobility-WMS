@@ -60,6 +60,9 @@ export type RallyanceReclamationSQLOptionalProps = {
 	Color: string;
 };
 
+type Pics = 'PIC1' | 'PIC2' | 'PIC3' | 'PIC4' | 'PIC5' | 'PIC6' | 'PIC7' | 'PIC8' | 'PIC9' | 'PIC10' | 'PIC11' | 'PIC12' | 'PIC13' | 'PIC14' | 'PIC15';
+export type RallyanceReclamationPics = Partial<Record<Pics, string>>;
+
 export type RallyanceReclamationSQLResponse = {
 	TeudaNum: string;
 	ClientId: string;
@@ -69,6 +72,7 @@ export type RallyanceReclamationSQLResponse = {
 	RekID: string;
 	AgentRemark: string;
 	Client_Name: string;
+	Product_Name: string;
 	SugTakala: string;
 	EmailStatus: string;
 	TeudaStatus: string;
@@ -104,3 +108,16 @@ export type RallyanceReclamationNavigation = {
 	mode: typeof RALLYANCE_RECLAMATION_APP_PATH;
 	route: typeof RALLYANCE_RECLAMATION_ROUTES[number];
 };
+
+export type RallyanceReclamationReclamatorPatchBody = Partial<
+	{
+		RekRemark: string;
+		AhuzPizui: string;
+		ConfirmReason: string;
+		DOT: string;
+		SERIAL: string;
+		OmekSulia: string;
+		SugTakalatYazran: string;
+		RekStatus: typeof RallyanceReclamationRekStatuses[number];
+	} & RallyanceReclamationPics
+>;

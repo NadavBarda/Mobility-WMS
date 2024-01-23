@@ -39,7 +39,7 @@ export class ClienthovoteachComponent implements OnInit {
 	windowWidth = window.innerWidth;
 
 	emailRadios = new FormControl<EmailRadioValues>('client');
-	emailInput = new FormControl('', [Validators.required]);
+	emailInput = new FormControl('', [Validators.required, Validators.email]);
 
 	showItemInPack = true;
 
