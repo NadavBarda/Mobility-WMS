@@ -61,6 +61,7 @@ export class DoctypeService {
 	}
 
 	buildDoctypesDefinitions(): void {
+		this.hasExtraDoctypeDefinitions = true;
 		if (!this.doctypesDefinitions.length || !('Typeof' in this.doctypesDefinitions[0])) {
 			this.hasExtraDoctypeDefinitions = false;
 			return;

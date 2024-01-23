@@ -48,11 +48,7 @@ PIC15
 
 
 עדכונים:
- - להביא clientname בשאילתות
- - להוסיף ENDPOINT של 'for-reclamator'
-
-
-
-
-
-
+ - להביא clientname בשאילתות - בוצע
+ - להוסיף ENDPOINT של 'for-reclamator' - בוצע
+- להוסיף עמודת Color - בוצע
+- להביא productname בשאילתות - בוצע

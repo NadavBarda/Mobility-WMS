@@ -5,6 +5,7 @@ import { BehaviorSubject } from 'rxjs';
 import {
 	RallyanceReclamationNavigation,
 	RallyanceReclamationReasons,
+	RallyanceReclamationReclamatorPatchBody,
 	RallyanceReclamationRekStatuses,
 	RallyanceReclamationSQLResponse,
 	RALLYANCE_RECLAMATION_ROUTES,
@@ -21,7 +22,8 @@ export class ReclamationService {
 
 	private readonly appPath = RALLYANCE_RECLAMATION_APP_PATH;
 
-	private readonly path = 'mobil/reclamation-rallyance';
+	public readonly path = 'mobil/reclamation-rallyance';
+	public readonly reasonsStorageName = 'RecReason';
 
 	allTasks$ = new BehaviorSubject<RallyanceReclamationSQLResponse[]>([]);
 	selectedTask$ = new BehaviorSubject<RallyanceReclamationSQLResponse | null>(null);
@@ -38,12 +40,14 @@ export class ReclamationService {
 		return this._ss.get<RallyanceReclamationSQLResponse>(`${this.path}/for-reclamator`);
 	}
 
-	getReclamationReasons() {
+	getReclamationReasons({ force }: { force?: boolean } = {}) {
+		if (this.sugRecReasons$.value.length && !force) {
+			return;
+		}
 		const reasons = localStorage.getItem('RecReason');
 
 		if (!reasons) {
-			// alert('יש לעדכן נתונים בכדי לבצע רקלמציה');
-			// history.back();
+			console.log('no reasons');
 			return;
 		}
 
@@ -54,16 +58,27 @@ export class ReclamationService {
 		}
 
 		this.sugRecReasons$.next(parsed);
-		// return this._ss.get<RallyanceReclamationReasons>(`${this.path}/reasons`);
 	}
 
 	init() {
-		this.getReclamationReasons();
-		// this.getReclamationTasks().subscribe(tasks => this.allTasks$.next(tasks));
+		this.getReclamationReasons({ force: true });
 	}
 
 	navigateToReclamatorTasks = (whereTo: typeof RALLYANCE_RECLAMATION_ROUTES[number]) => this.router.navigate([this.appPath, whereTo]);
 
 	resetTask = () => this.selectedTask$.next(null);
 	selectNewTask = (task: RallyanceReclamationSQLResponse) => this.selectedTask$.next(task);
+
+	getAllReclamationReasons() {
+		return this._ss.get<RallyanceReclamationReasons>(`${this.path}/reasons`);
+	}
+
+	sendReclamationTaskAsReclamator(task: RallyanceReclamationReclamatorPatchBody, TeudaNum: string) {
+		return this._ss.patch(`${this.path}/${TeudaNum}`, task);
+	}
+
+	resetState() {
+		this.selectedTask$.next(null);
+		this.allTasks$.next([]);
+	}
 }

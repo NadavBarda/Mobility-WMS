@@ -101,7 +101,7 @@ export class MapDistributionComponent implements OnInit {
 
 		this._marker.openPDF.pipe(takeUntil(this.destroy$)).subscribe(filename => {
 			const task = this.allTruckDistributionTeudot.find(task => task.PDFfile === filename);
-			if (task){
+			if (task) {
 				this.openPDFPopup(task);
 			}
 		});
