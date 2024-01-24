@@ -38,6 +38,8 @@ import { RallyanceReclamationNewReclamationBody, RallyanceReclamationNewReclamat
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
 
+type GroupSumDisplay = { GroupSum: string; Total: number };
+
 @Component({
 	selector: 'app-products',
 	templateUrl: './products.component.html',
@@ -216,6 +218,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
 	reverseProductExtraInfoOrder = this._ss.CustomerInformation.ProductExtraInfoOrder === '1';
+
+	hasGroupSum = ['1', '2'].includes(this._ss.CustomerInformation.GroupSum);
+	isGroupSumPopupOpen = false;
+	groupSumStore: Record<string, GroupSumDisplay> = {};
+	groupSumDisplay: GroupSumDisplay[] = [];
 
 	windowWidth = innerWidth;
 
@@ -2560,6 +2567,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		if (this.hasGroupSum && !this.isGroupSumPopupOpen) {
+			this.isGroupSumPopupOpen = true;
+			this.prepareGroupSumDisplay();
+			return;
+		}
+
 		this.ShowMainTeudaIcon = false;
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
 		this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch;
@@ -3450,6 +3463,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+				if (this.hasGroupSum) {
+					this.refreshGroupSumStore();
+					this.handleUpdateGroupSumStore();
+				}
 
 				setTimeout(() => {
 					for (let x = 0; x < this.AllOrder.length; x++) {
@@ -5266,6 +5284,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			order.Type = product.Type;
 		}
 
+		if (product.GroupSum) {
+			order.GroupSum = product.GroupSum;
+		}
+
 		this.toggleMarkGroupWithProductInOrder({ product, isInOrder: true });
 
 		const orderToPush: AllOrderOverwrites = { ...order, ...overwriteProperties };
@@ -6338,7 +6360,38 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.handleSortByStock('all');
 		}
 
+		if (this.hasGroupSum) {
+			this.buildGroupSumStore();
+		}
+
 		this.GeneralFunction();
+	}
+
+	buildGroupSumStore() {
+		this.groupSumStore = this.AllProductsSearch.reduce((prev, curr) => {
+			prev[curr.GroupSum] = { GroupSum: curr.GroupSum, Total: 0 };
+			return prev;
+		}, {});
+	}
+
+	refreshGroupSumStore() {
+		for (const group in this.groupSumStore) {
+			this.groupSumStore[group].Total = 0;
+		}
+	}
+
+	handleUpdateGroupSumStore() {
+		for (const product of this.AllOrder) {
+			this.groupSumStore[product.GroupSum] ||= { GroupSum: product.GroupSum, Total: 0 };
+			this.groupSumStore[product.GroupSum].Total += product.TeudaTotalRow;
+		}
+	}
+
+	prepareGroupSumDisplay() {
+		this.groupSumDisplay = Object.values(this.groupSumStore);
+		if (this._ss.CustomerInformation.GroupSum === '2') {
+			this.groupSumDisplay = this.groupSumDisplay.filter(grp => grp.Total);
+		}
 	}
 
 	// resolveParameters() {}
