@@ -171,10 +171,12 @@ export type TruckDistributionDeliveryLinesResponse = {
 	Extra1: string | null;
 	Extra2: string | null;
 };
+export type TruckDistributionExtraNumbers = 'Extra1' | 'Extra2' | 'Extra3' | 'Extra4' | 'Extra5';
 export type TruckDistributionExtrasResponse = {
-	EName: 'Extra1' | 'Extra2' | 'Extra3' | 'Extra4' | 'Extra5';
+	EName: TruckDistributionExtraNumbers;
 	HebName: string;
 	MustFill: 0 | 1;
+	DisplayInMap: '0' | '1';
 };
 
 export type StoredDistributionTask = { sub: TruckDistributionSubSQL[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string; remarks: string; Coordinates?: string } };

@@ -1,9 +1,14 @@
-require('dotenv').config();
-const request = require('request'),
-	fs = require('fs'),
-	path = require('path'),
-	start = performance.now(),
-	file = path.join(__dirname, '..', 'dist', process.argv[2] || 'client-withassets.zip');
+//@ts-check
+import 'dotenv/config';
+import path from 'node:path';
+// import { exec } from 'node:child_process';
+import fs from 'node:fs';
+import request from 'request';
+const start = performance.now();
+console.log('cwd', process.cwd());
+const file = path.join(process.cwd(), 'dist', process.argv[2] || 'client-withassets.zip');
+
+console.log({ file });
 
 process.stdout.write('Uploading new test version to test.mobilityltd.net..');
 
@@ -50,6 +55,6 @@ request(options, function (error, response) {
 
 function clearIntervalAndCleanOutput() {
 	clearInterval(i);
-	process.stdout.clearLine();
+	process.stdout.clearLine(0);
 	process.stdout.cursorTo(0);
 }

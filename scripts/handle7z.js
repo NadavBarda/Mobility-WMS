@@ -49,10 +49,10 @@ function resolveInitialParameters() {
 	const shouldNotIncludeAssets = resolveAssets();
 	const filename = resolveFilename(shouldNotIncludeAssets);
 
-	const angularOutDirectory = path.join(__dirname, '..', 'dist');
+	const angularOutDirectory = path.join(process.cwd(), '..', 'dist');
 
 	const zipPATH = process.env.SEVEN_ZIP || process.argv[3] || '7z';
-	const command = resolveCommandToExecute(zipPATH, shouldNotIncludeAssets);
+	const command = resolveCommandToExecute(zipPATH, shouldNotIncludeAssets, angularOutDirectory, filename);
 	return { filename, angularOutDirectory, command };
 }
 
@@ -71,8 +71,10 @@ function resolveFilename(shouldNotIncludeAssets) {
 /**
  * @param {string} zipPath
  * @param {boolean} shouldNotIncludeAssets
+ * @param {string} angularOutDirectory
+ * @param {string} filename
  * @returns {string}
  */
-function resolveCommandToExecute(zipPath, shouldNotIncludeAssets) {
+function resolveCommandToExecute(zipPath, shouldNotIncludeAssets,angularOutDirectory,filename) {
 	return `"${zipPath}" a -tzip ${shouldNotIncludeAssets ? '' : '-r'} "${path.join(angularOutDirectory, filename)}" "${path.join(angularOutDirectory, 'client', '*.*')}"`;
 }

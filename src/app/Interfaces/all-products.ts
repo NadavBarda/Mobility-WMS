@@ -29,6 +29,7 @@ export interface Product2 extends Product {
 	packsWeightMode?: 'boxes' | 'packs';
 	originalItemPack?: number;
 	Unit?:string;
+	GroupSum?: string;
 }
 
 type Base = 'base';
@@ -79,6 +80,7 @@ export interface AllOrder {
 	Type?: number;
 	originalItemPack?: number;
 	packsWeightMode?: 'boxes' | 'packs';
+	GroupSum?: string;
 }
 export interface AllOrderOverwrites extends Partial<AllOrder> {}
 

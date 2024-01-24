@@ -403,7 +403,12 @@
 										</div>
 									</h2>
 									<div class="product-detail__item-block" *ngIf="isRallyanceReclamation">
-										<app-reclamation-popup-content [product]="ap" [CustImageDomain]="CustImageDomain" [DoctypeName]="DoctypeName" (submitted)="handleRallyanceReclamationSubmit($event)"></app-reclamation-popup-content>
+										<app-reclamation-popup-content
+											[product]="ap"
+											[CustImageDomain]="CustImageDomain"
+											[DoctypeName]="DoctypeName"
+											(submitted)="handleRallyanceReclamationSubmit($event)"
+										></app-reclamation-popup-content>
 									</div>
 									<ng-container *ngIf="!isCatalogAgent && !isRallyanceReclamation">
 										<div class="product-detail__item-block">
@@ -5699,6 +5704,28 @@
 
 				<div class="product-detail-add__popup-row">
 					<button class="product-detail-add__popup-button" (click)="shouldStockPopupShow = false">חזור</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<div class="popup" *ngIf="isGroupSumPopupOpen" style="z-index: 999">
+	<div class="overlay"></div>
+	<div class="product-detail-add__popup popup__content">
+		<div class="popup__close" (click)="isGroupSumPopupOpen = false" style="margin-top: 50px; background-color: black"></div>
+		<div class="product-detail__wrapper">
+			<div class="product-detail__item">
+				<div class="product-detail-add__popup-row">
+					<h4 class="product-detail-add__popup-title">סיכום {{_ss.DocName}} לפי מחלקות</h4>
+				</div>
+				<div class="product-detail-add__popup-row flex-column" style="gap:10px;">
+					<div class="product-detail-add__popup-label" style="margin:0;border-bottom:1px solid black;" *ngFor="let product of groupSumDisplay">
+						<h3 class="product-detail-add__popup-label-title">{{ product.GroupSum }}: {{ product.Total | number : '1.0-2' }}</h3>
+					</div>
+				</div>
+
+				<div class="product-detail-add__popup-row">
+					<button class="product-detail-add__popup-button" (click)="MoveToTeuda()">המשך</button>
 				</div>
 			</div>
 		</div>

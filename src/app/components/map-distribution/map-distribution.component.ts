@@ -44,6 +44,12 @@ export class MapDistributionComponent implements OnInit {
 
 		this.openDialog();
 
+		try {
+			await this.getExtras();
+		} catch (err) {
+			console.error(err);
+		}
+
 		this._truckDistribution.usersForAssignment$.pipe(takeUntil(this.destroy$)).subscribe(users => {
 			this.agentsControl.setValue(users);
 		});
@@ -55,6 +61,28 @@ export class MapDistributionComponent implements OnInit {
 		this._dialog.afterAllClosed.subscribe(() => {
 			this.coordinates$.next([]);
 			this.getAllInitialTasks();
+		});
+	}
+
+	getExtras() {
+		return new Promise<void>((resolve, reject) => {
+			if (this._truckDistribution.extras$.value.length) {
+				return resolve();
+			}
+
+			this._truckDistribution.getTruckDistributionExtras().subscribe({
+				next: res => {
+					if (typeof res === 'string') {
+						return;
+					}
+
+					this._truckDistribution.extras$.next(res.recordset);
+					resolve();
+				},
+				error: () => {
+					reject();
+				},
+			});
 		});
 	}
 

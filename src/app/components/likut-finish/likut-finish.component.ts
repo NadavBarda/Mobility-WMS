@@ -350,6 +350,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 						requiredArray.push(Validators.required);
 					}
 					const control = new FormControl('', requiredArray);
+					this.controlsObject[extra.EName] = control;
 					this.form.controls.extras.push(control);
 				}
 			}
