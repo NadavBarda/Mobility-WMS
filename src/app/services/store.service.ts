@@ -66,6 +66,7 @@ import {
 	TeudaFromAllTeudot,
 	TotalAgentPerDay,
 	VisitsPlannedVsUnplanned,
+	YaadGvia,
 } from '../Interfaces/SQL-reports-responses';
 import { DeviceInfoService } from './device-info.service';
 import { SubAppModes } from '../components/likut-clients/likut-clients.component';
@@ -136,7 +137,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V648.9';
+	VersionNumber = 'V649';
 
 	SaveTeudotDohot = null;
 
@@ -1001,6 +1002,11 @@ export class StoreService {
 
 	AgentsForAdmin() {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/agentsforadmin/' + this.AgentIdConnected);
+	}
+
+	getYaadGvia({ onlyAgent }: { onlyAgent?: boolean } = {}) {
+		const endpoint = `mobil/reports/get-yaad-gvia`;
+		return this.get<YaadGvia>(`${endpoint}/${onlyAgent ? this.AgentIdConnected : 'admin'}`);
 	}
 
 	getB2BOnlyOrders() {

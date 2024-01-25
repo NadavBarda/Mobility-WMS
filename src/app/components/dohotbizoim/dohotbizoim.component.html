@@ -176,6 +176,16 @@
 						</div>
 						<span class="report-dashboard__item-text">ביקורים</span>
 					</div>
+					<div
+						class="report-dashboard__item report-dashboard__item_products col"
+						(click)="router.navigate(['reports', 'yaad-gvia-agent'])"
+						*ngIf="hasYaadGvia && !_ss.blockPaths['reports/yaad-gvia-agent']"
+					>
+						<div class="report-dashboard__item-photo image">
+							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
+						</div>
+						<span class="report-dashboard__item-text">יעדי גבייה</span>
+					</div>
 				</div>
 			</div>
 		</section>

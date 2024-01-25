@@ -83,6 +83,7 @@ import { CanLeavePageCustomGuard } from './Guards/can-leave-page-custom.guard';
 import { ReclamationTasksComponent } from './components/reclamation-tasks/reclamation-tasks.component';
 import { ReclamationFinishComponent } from './components/reclamation-finish/reclamation-finish.component';
 import { RALLYANCE_RECLAMATION_APP_PATH } from './services/reclamation.service';
+import { YaadGviaReportComponent } from './components/yaad-gvia-report/yaad-gvia-report.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -299,6 +300,8 @@ const routes: Routes = [
 			{ path: 'group-sales', component: GroupSalesAllComponent },
 			{ path: 'group-sales-admin', component: GroupSalesAllComponent },
 			{ path: 'sales-vs-returns', component: SalesVsReturnsComponent },
+			{ path: 'yaad-gvia-agent', component: YaadGviaReportComponent },
+			{ path: 'yaad-gvia-admin', component: YaadGviaReportComponent },
 		],
 	},
 

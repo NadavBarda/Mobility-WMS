@@ -157,6 +157,7 @@ import { ReclamationPopupContentComponent } from './components/reclamation-popup
 import { PodProductStatusPipe } from './Pipes/pod-product-status.pipe';
 import { ReclamationTasksComponent } from './components/reclamation-tasks/reclamation-tasks.component';
 import { ReclamationFinishComponent } from './components/reclamation-finish/reclamation-finish.component';
+import { YaadGviaReportComponent } from './components/yaad-gvia-report/yaad-gvia-report.component';
 
 @NgModule({
 	declarations: [
@@ -297,6 +298,7 @@ import { ReclamationFinishComponent } from './components/reclamation-finish/recl
 		PodProductStatusPipe,
 		ReclamationTasksComponent,
 		ReclamationFinishComponent,
+  YaadGviaReportComponent,
 	],
 	imports: [
 		BrowserModule,
