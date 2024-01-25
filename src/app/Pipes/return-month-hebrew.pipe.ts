@@ -5,8 +5,9 @@ import { monthsHeb } from '../Utility/constants';
 	name: 'returnMonthHebrew',
 })
 export class ReturnMonthHebrewPipe implements PipeTransform {
-	transform(value: number | string): string | null {
+	transform(value: number | string, decrementByOne?: boolean): string | null {
 		const arr = monthsHeb;
+		value = decrementByOne ? +value - 1 : value;
 
 		if ((typeof value === 'number' || !isNaN(+value)) && +value >= 0 && +value <= 11) {
 			return arr[+value];
