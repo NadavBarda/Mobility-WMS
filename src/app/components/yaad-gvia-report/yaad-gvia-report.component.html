@@ -119,7 +119,7 @@
 								</tr>
 							</thead>
 							<tbody class="report-table__table-body">
-								<tr *ngFor="let yaad of yaadGvia" class="clickable" (click)="moveToThirdPageAdmin({ id: yaad.agentid, name: yaad.agentname })">
+								<tr *ngFor="let yaad of yaadGvia" (click)="moveToThirdPageAdmin({ id: yaad.agentid, name: yaad.agentname })">
 									<td class="report-table__table-body-name">{{ yaad.agentid }} - {{ yaad.agentname }}</td>
 									<td class="report-table__table-body-name">{{ yaad.tothov | number : '1.0-2' }}</td>
 									<td class="report-table__table-body-name">{{ yaad.gviathismonth | number : '1.0-2' }}</td>
@@ -156,8 +156,7 @@
 									<th class="report-table__table-head-name" style="width: 150px">מספר</th>
 									<th class="report-table__table-head-name" style="width: 150px">סה"כ</th>
 									<th class="report-table__table-head-name" style="width: 150px">תאריך</th>
-									<th class="report-table__table-head-name" style="width: 150px">סוכן</th>
-									<!-- <th class="report-table__table-head-name" style="width: 150px">עמידה ביעד</th> -->
+									<!-- <th class="report-table__table-head-name" style="width: 150px">סוכן</th> -->
 								</tr>
 							</thead>
 							<tbody class="report-table__table-body">
@@ -166,8 +165,7 @@
 									<td class="report-table__table-body-name">{{ kabala.Docnumber }}</td>
 									<td class="report-table__table-body-name">{{ kabala.tftal | number : '1.0-2' }}</td>
 									<td class="report-table__table-body-name">{{ kabala.DocDate | date : 'dd/MM/yy' : 'GMT' }}</td>
-									<td class="report-table__table-body-name">{{ kabala.orgagent  }}</td>
-									<!-- <td class="report-table__table-body-name">{{ kabala.SuF }}</td> -->
+									<!-- <td class="report-table__table-body-name">{{ kabala.orgagent  }}</td> -->
 								</tr>
 							</tbody>
 						</table>
