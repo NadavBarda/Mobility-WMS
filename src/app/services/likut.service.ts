@@ -40,45 +40,6 @@ export const userAdminToValue = {
 } as const;
 
 export const DEFAULT_DOCTYPE_MEKABEL = { num: 11, name: 'קבלה למחסן' } as const;
-export const DUMMY_LIKUT_MEKABEL_SUPPLIER_WAREHOUSE = {
-	warehouse: {
-		WarehouseId: '1',
-		WarehouseName: 'מחסן 1',
-	},
-	supplier: {
-		AM: 0,
-		AO: 0,
-		DSP: 0,
-		BCU: 0,
-		BCO: 0,
-		CPL: '999',
-		DocTypeName: 'הזמנה',
-		DocType: 11,
-		ClientId: '9007',
-		Client_Name: 'סופר אגמים נתניה (שותפות אגמים לקמעונאות גרנות)',
-		Ldt: null,
-		CustCity: 'נתניה',
-		CustEMail: 'judyt@markolitly.co.il',
-		Address: 'שדרות האגם כנרת 6',
-		CustDiscount: 0,
-		CMC: 0,
-		Cm: '2',
-		COC: 0,
-		COD: 0,
-		PTN: 'מזומן',
-		CustVat: 17,
-		HM: 2,
-		CE1: '',
-		CE2: '',
-		CE3: '',
-		CE4: '',
-		CE5: '',
-		Hearot: '',
-		Phone: '09-8994425 הנ"ח 09-8800690 052',
-		company: 1,
-		CC: '',
-	},
-} as const;
 
 type LikutMekabelOpened = {
 	main: LikutMekabelDisplay;
@@ -140,6 +101,7 @@ export class LikutService {
 	showLikutExtra1InParenthesis = false;
 	dontShowParenthesisAtAll = false;
 	refreshStockOnTaskEntryAndShowStockInsteadOfBarcode = false;
+	getBarcodeFromSubTable = false;
 
 	private readonly pathEntry = 'likut';
 
@@ -281,6 +243,10 @@ export class LikutService {
 
 		if (this._ss.CustomerInformation?.LikutRefreshStock) {
 			this.refreshStockOnTaskEntryAndShowStockInsteadOfBarcode = this._ss.CustomerInformation.LikutRefreshStock === '1';
+		}
+
+		if (this._ss.CustomerInformation?.LikutBarcode){
+			this.getBarcodeFromSubTable = this._ss.CustomerInformation.LikutBarcode === '1';
 		}
 	}
 

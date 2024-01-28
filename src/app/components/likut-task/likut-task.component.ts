@@ -85,7 +85,23 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	isCheckerReturnPopupOpen$ = new BehaviorSubject(false);
 	isMelaketReleasePopupOpen$ = new BehaviorSubject(false);
 
+	pageMode$ = new BehaviorSubject<SubAppModes>(location.pathname.split('/')[1] as SubAppModes);
 	likutProductDisplayNewRoutes$ = new BehaviorSubject<LikutProductDisplayNewRoute[]>([]);
+	isTrucks$ = this.pageMode$.pipe(map(page => page.includes('truck')));
+	isEditQuantityPopupShown$ = new BehaviorSubject(false);
+	isNormalPopupShown$ = this.isEditQuantityPopupShown$.pipe(map(value => value && !this.isLikutMekabel));
+	isLikutMekabelPopupShown$ = this.isEditQuantityPopupShown$.pipe(map(value => value && this.isLikutMekabel));
+
+	totalHandled$ = combineLatest([this.likutProductDisplayNewRoutes$, this.isEditQuantityPopupShown$]).pipe(
+		map(([products]) => {
+			if (this._likut.isCheckerAgent) {
+				console.log(this.checkboxState);
+				return Object.values(this.checkboxState).filter(value => value).length;
+			}
+			console.log('object');
+			return products.filter(product => product.likut.LikutQty > 0 || product.likut.LikutPackQty > 0).length;
+		}),
+	);
 
 	likutMekabelDisplay$ = new BehaviorSubject<LikutMekabelDisplay[]>([]);
 
@@ -124,11 +140,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	selectedProductForAddNewProductPopup$ = new BehaviorSubject<AllProducts>(null);
 	productsAlreadyAddedSet = new Set<string>();
 
-	pageMode$ = new BehaviorSubject<SubAppModes>(location.pathname.split('/')[1] as SubAppModes);
-	isTrucks$ = this.pageMode$.pipe(map(page => page.includes('truck')));
-	isEditQuantityPopupShown$ = new BehaviorSubject(false);
-	isNormalPopupShown$ = this.isEditQuantityPopupShown$.pipe(map(value => value && !this.isLikutMekabel));
-	isLikutMekabelPopupShown$ = this.isEditQuantityPopupShown$.pipe(map(value => value && this.isLikutMekabel));
 	productToBeDeleted$ = new BehaviorSubject<LikutMekabelDisplay | null>(null);
 	melaketProductToBeDeleted$ = new BehaviorSubject<LikutProductDisplayNewRoute | null>(null);
 	isDeleteProductPopupShown$ = combineLatest([this.productToBeDeleted$, this.melaketProductToBeDeleted$]).pipe(map(values => values.some(value => !!value)));
@@ -151,6 +162,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	canAddNewItemsAsMelaket = this._likut.isMelaketAgentAndCanAddNewItems;
 	teudaName = this._text.store.teudaName;
 	showStockInsteadOfBarcode = this._likut.refreshStockOnTaskEntryAndShowStockInsteadOfBarcode;
+	showBarcodeFromLikut = this._likut.getBarcodeFromSubTable;
 
 	// StoreService Locals
 	CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;
@@ -226,9 +238,12 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.handleSettingUpClientNameAndOtherText();
 
 		this.allProducts = (products as AllProducts[]).reduce((p, c) => {
+			delete c.Stock;
 			p[c.ProductId] = c;
 			return p;
 		}, {});
+
+		this.handleForgetOriginalStock();
 
 		await this.handleBuildStockRecord(products);
 
@@ -691,6 +706,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			if (this._likut.isCheckerAgent) {
 				if ('mismatchedQuantitiesToShowChecker' in this.currentlyEdittedTask) {
 					this.currentlyEdittedTask.mismatchedQuantitiesToShowChecker = !this.validQuantitiesState[itemID + ' - ' + docID];
+					this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
 				}
 				return false;
 			}
@@ -808,8 +824,12 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 			const { TeudaNum, ProductId } = line.likut;
 
+			this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value]);
+			this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
+
 			const state = this.checkboxState[ProductId + ' - ' + TeudaNum];
 			if (this._likut.isCheckerAgent) {
+				this._change.detectChanges();
 				return;
 			}
 			const likutProduct = this._likut.likutOpenedNewRoutesState.sub.find(likut => likut.ProductId === line.product.ProductId && likut.TeudaNum === line.likut.TeudaNum);
@@ -827,6 +847,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			} else {
 				console.log('i should never show');
 			}
+
+			this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value]);
+			this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
 		}
 	}
 
@@ -1399,6 +1422,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	populateCheckboxState(mode: 'truckLoading' | 'likutNewRoutes' | 'likutMekabel') {
+		this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value]);
+		this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
 		if (this._likut.isCheckerAgent) return;
 
 		if (mode === 'likutNewRoutes') {
@@ -1715,6 +1740,21 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value, productDisplay]);
 
 		return productDisplay;
+	}
+
+	handleForgetOriginalStock() {
+		if (this.isLikutMekabel) {
+			for (const product of this._likut.likutMekabelOpenedState.main.rows) {
+				delete product.Stock;
+			}
+			return;
+		}
+
+		if (this.isLikut) {
+			for (const product of this._likut.likutOpenedNewRoutesState.sub) {
+				delete product.Stock;
+			}
+		}
 	}
 
 	handleGenerateLikutMekabelDisplayFromAllProducts(product: AllProducts): LikutMekabelDisplay {
