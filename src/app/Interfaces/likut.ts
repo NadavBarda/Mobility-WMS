@@ -89,6 +89,7 @@ export type LikutSubSQL = {
 	TeudaPackQuantity: number;
 	TeudaBonusQuantity: number;
 	TeudaBonusPackQuantity: number;
+	TeudaPrice: number | null;
 	TeudaItemRemark: string;
 	Amount: number;
 	Arizot: number;

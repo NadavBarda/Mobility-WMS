@@ -72,6 +72,7 @@ import { DeviceInfoService } from './device-info.service';
 import { SubAppModes } from '../components/likut-clients/likut-clients.component';
 import { SecondGroup } from '../Interfaces/groups';
 import { StorageService } from './storage.service';
+import { Receipt, ReceiptForGvia } from '../Interfaces/receipt';
 
 export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
@@ -137,7 +138,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V649';
+	VersionNumber = 'V649.1';
 
 	SaveTeudotDohot = null;
 
@@ -1513,6 +1514,10 @@ export class StoreService {
 		}
 
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-all-receipts/${ClientId}`, { params });
+	}
+
+	getAllVKabalaReceiptsGviaReport() {
+		return this.get<ReceiptForGvia>(`mobil/get-all-receipts/`);
 	}
 
 	//=====================================================================================================================================================================================================================================================================>

@@ -246,8 +246,8 @@ $top-gray: 76px;
 			opacity: 0.5;
 		}
 
-		&-added{
-			background:rgb(143 255 178 / 58%);
+		&-added {
+			background: rgb(143 255 178 / 58%);
 		}
 
 		&-matches-search {
@@ -2653,6 +2653,7 @@ input:disabled {
 	height: 100%;
 	object-fit: contain;
 	min-width: 84px;
+	position: relative;
 }
 
 .content {
@@ -2699,4 +2700,12 @@ input:disabled {
 div .valid-background {
 	background-color: var(--valid-color);
 	box-shadow: 1px 4px 14px var(--valid-color-rgba);
+}
+
+.stock {
+	position: absolute;
+	top: 2px;
+	right: 22px;
+	direction: ltr;
+	font-weight: 700;
 }

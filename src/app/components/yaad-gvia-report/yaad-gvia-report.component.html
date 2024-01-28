@@ -47,7 +47,7 @@
 						<table class="report-table__table" cellspacing="0" *ngIf="firstPage$ | async">
 							<thead class="report-table__table-head">
 								<tr>
-									<th class="report-table__table-head-name" style="width: 150px">שנה</th>
+									<th class="report-table__table-head-name" style="width: 150px">חודש</th>
 									<th class="report-table__table-head-name" style="width: 150px">יעד גביה</th>
 									<th class="report-table__table-head-name" style="width: 150px">גביה בפועל</th>
 									<th class="report-table__table-head-name" style="width: 150px">עמידה ביעד</th>
@@ -80,7 +80,7 @@
 										</tr>
 									</ng-container>
 								</ng-container>
-								<tr class="clickable" (click)="moveToSecondPageAdmin(yaadGvia[1].yy)">
+								<!-- <tr class="clickable" (click)="moveToSecondPageAdmin(yaadGvia[1].yy)">
 									<td class="report-table__table-body-name">
 										<div class="flex gap align-center">
 											<span>{{ yaadGvia[1].yy }}</span>
@@ -105,7 +105,7 @@
 											<td class="report-table__table-body-name">{{ month.ahuzgvia ? (month.ahuzgvia | number : '1.0-2') + '%' : 0 }}</td>
 										</tr>
 									</ng-container>
-								</ng-container>
+								</ng-container> -->
 								<ng-container [ngTemplateOutlet]="totalsBlock"></ng-container>
 							</tbody>
 						</table>
@@ -139,14 +139,36 @@
 								</tr>
 							</thead>
 							<tbody class="report-table__table-body">
-								<tr *ngFor="let yaad of yaadGvia; index as i">
+								<tr *ngFor="let yaad of yaadGvia; index as i" (click)="moveToFourthPage(yaad.mm)">
 									<td class="report-table__table-body-name">{{ yaad.mm | returnMonthHebrew : true }}</td>
 									<td class="report-table__table-body-name">{{ yaad.tothov | number : '1.0-2' }}</td>
 									<td class="report-table__table-body-name">{{ yaad.gviathismonth | number : '1.0-2' }}</td>
 									<td class="report-table__table-body-name">{{ yaad.ahuzgvia ? (yaad.ahuzgvia | number : '1.0-2') + '%' : 0 }}</td>
 								</tr>
 
-								<ng-container [ngTemplateOutlet]="totalsBlock"></ng-container>
+								<ng-container [ngTemplateOutlet]="totalsBlock" *ngIf="isAdmin"></ng-container>
+							</tbody>
+						</table>
+						<table class="report-table__table" cellspacing="0" *ngIf="FourthPage$ | async">
+							<thead class="report-table__table-head">
+								<tr>
+									<th class="report-table__table-head-name" style="width: 150px">לקוח</th>
+									<th class="report-table__table-head-name" style="width: 150px">מספר</th>
+									<th class="report-table__table-head-name" style="width: 150px">סה"כ</th>
+									<th class="report-table__table-head-name" style="width: 150px">תאריך</th>
+									<th class="report-table__table-head-name" style="width: 150px">סוכן</th>
+									<!-- <th class="report-table__table-head-name" style="width: 150px">עמידה ביעד</th> -->
+								</tr>
+							</thead>
+							<tbody class="report-table__table-body">
+								<tr *ngFor="let kabala of kabalaDisplay$ | async" [ngStyle]="{ color: kabala.ignorecalcbizua === '1' ? 'red' : null }">
+									<td class="report-table__table-body-name">{{ kabala.ClientID }}</td>
+									<td class="report-table__table-body-name">{{ kabala.Docnumber }}</td>
+									<td class="report-table__table-body-name">{{ kabala.tftal | number : '1.0-2' }}</td>
+									<td class="report-table__table-body-name">{{ kabala.DocDate | date : 'dd/MM/yy' : 'GMT' }}</td>
+									<td class="report-table__table-body-name">{{ kabala.orgagent  }}</td>
+									<!-- <td class="report-table__table-body-name">{{ kabala.SuF }}</td> -->
+								</tr>
 							</tbody>
 						</table>
 						<ng-template #totalsBlock>

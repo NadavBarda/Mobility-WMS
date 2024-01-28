@@ -2,9 +2,11 @@ import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/co
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { BehaviorSubject, Subject, Observable, catchError, throwError, takeUntil, of, from, mergeMap, map, forkJoin, switchMap, combineLatest, shareReplay, delay } from 'rxjs';
+import { Receipt, ReceiptForGvia } from 'src/app/Interfaces/receipt';
 import { YaadGvia } from 'src/app/Interfaces/SQL-reports-responses';
 import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 import { UtilService } from 'src/app/services/util.service';
+import { translateDateForWebISO } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { BaseComponent } from '../base-component/base.component';
 import yaadmock from './yaadMock.json';
@@ -77,10 +79,11 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 
 	private defaultPageTitle = 'יעדי גבייה';
 
-	currentPage$ = new BehaviorSubject<'First' | 'Second' | 'Third'>('First');
+	currentPage$ = new BehaviorSubject<'First' | 'Second' | 'Third' | 'Fourth'>('First');
 	firstPage$ = this.currentPage$.pipe(map(page => page === 'First'));
 	secondPage$ = this.currentPage$.pipe(map(page => page === 'Second'));
 	thirdPage$ = this.currentPage$.pipe(map(page => page === 'Third'));
+	FourthPage$ = this.currentPage$.pipe(map(page => page === 'Fourth'));
 
 	excelFilename$: Observable<string> = this.currentPage$.pipe(
 		delay(0),
@@ -108,6 +111,7 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 	allYaadGvia$ = new BehaviorSubject<YaadGvia[]>([]);
 	selectedAgent$ = new BehaviorSubject({ name: '', id: '' });
 	agentIsSelected$ = this.selectedAgent$.pipe(map(agent => !!agent.id));
+	selectedMonthKabala$ = new BehaviorSubject<number>(0);
 	expandedYearlyViewSelectedYear$ = new BehaviorSubject<number>(0);
 	isExpandedYearlyViewOpen$ = this.expandedYearlyViewSelectedYear$.pipe(map(year => !!year));
 
@@ -131,17 +135,61 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 			});
 		}),
 	);
+
+	allAgentKabala$ = new BehaviorSubject<ReceiptForGvia[]>([]);
+	kabalaDisplay$ = combineLatest([this.allAgentKabala$, this.selectedMonthKabala$, this.selectedAgent$]).pipe(
+		map(([allKabala, selectedMonth, selectedAgent]) => {
+			console.log({ selectedMonth, selectedAgent });
+			if (!selectedMonth || !selectedAgent?.id) return [];
+			// console.log(
+			// 	Object.values(
+			// 		allKabala.reduce((prev, curr) => {
+			// 			prev[curr.Docnumber] = curr;
+			// 			return prev;
+			// 		}, {} as Record<string, ReceiptForGvia>),
+			// 	).filter(
+			// 		kabala =>
+			// 			new Date(translateDateForWebISO(kabala.DocDate)).getMonth() + 1 === selectedMonth &&
+			// 			new Date(translateDateForWebISO(kabala.DocDate)).getFullYear() === this.currentYear &&
+			// 			kabala.orgagent === selectedAgent.id,
+			// 	),
+			// 	selectedAgent.id,
+			// );
+			console.log(
+					allKabala.filter(
+					kabala =>
+						new Date(translateDateForWebISO(kabala.DocDate)).getMonth() + 1 === selectedMonth &&
+						new Date(translateDateForWebISO(kabala.DocDate)).getFullYear() === this.currentYear &&
+						kabala.orgagent === selectedAgent.id,
+				),
+				selectedAgent.id,
+			);
+			return Object.values(
+				allKabala.reduce((prev, curr) => {
+					prev[curr.Docnumber + curr.ClientID + curr.tftal] = curr;
+					return prev;
+				}, {} as Record<string, ReceiptForGvia>),
+			).filter(
+				kabala =>
+					new Date(translateDateForWebISO(kabala.DocDate)).getMonth() + 1 === selectedMonth &&
+					new Date(translateDateForWebISO(kabala.DocDate)).getFullYear() === this.currentYear &&
+					kabala.orgagent === selectedAgent.id,
+			);
+		}),
+	);
+
 	yaadGviaDisplay$: Observable<YaadGvia[]> = combineLatest([this.currentPage$, this.allYaadGvia$, this.selectedAgent$, this.selectedYear$]).pipe(
 		switchMap(([currentPage, allYaad, selectedAgent, selectedYear]) => {
-			return of(allYaad.filter(gvia => gvia.yy !== this.currentYear || gvia.mm <= this.currentMonth)).pipe(
+			return of(allYaad.filter(gvia => gvia.yy === this.currentYear)).pipe(
 				map(arr => {
 					if (!arr.length) return arr;
 					switch (currentPage) {
 						case 'First':
-							return new Array(2).fill(0).map((_, i) => {
+							// return new Array(2).fill(0).map((_, i) => {
+							return new Array(1).fill(0).map((_, i) => {
 								const year = this.currentYear - i;
-								const tothov = arr.filter(gvia => gvia.yy === year).reduce((p, c) => p + +c.tothov, 0);
-								const gviathismonth = arr.filter(gvia => gvia.yy === year).reduce((p, c) => p + c.gviathismonth, 0);
+								const tothov = arr.filter(gvia => gvia.yy === year && gvia.mm <= this.currentMonth).reduce((p, c) => p + +c.tothov, 0);
+								const gviathismonth = arr.filter(gvia => gvia.yy === year && gvia.mm <= this.currentMonth).reduce((p, c) => p + c.gviathismonth, 0);
 								return {
 									yy: year,
 									mm: 0,
@@ -154,7 +202,7 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 								};
 							});
 						case 'Second':
-							const currentYearData = arr.filter(gvia => gvia.yy === selectedYear);
+							const currentYearData = arr.filter(gvia => gvia.yy === selectedYear && gvia.mm === this.currentMonth);
 							const groupedByAgent = currentYearData.reduce((grouped, gvia) => {
 								(grouped[gvia.agentid] = grouped[gvia.agentid] || []).push(gvia);
 								return grouped;
@@ -191,6 +239,20 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 									agentid: selectedAgent.id,
 								};
 							});
+						case 'Fourth':
+							// have .length > 0 for ngIf with dummy data
+							return [
+								{
+									yy: 0,
+									mm: 0,
+									tothov: 0,
+									gviathismonth: 0,
+									ahuzgvia: 0,
+									cm: '1',
+									agentname: '',
+									agentid: '',
+								},
+							];
 						default:
 							return [];
 					}
@@ -290,6 +352,11 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 				if (this.agentsToGet?.length) {
 					allYaadGvia = allYaadGvia.filter(gvia => this.agentsToGet.includes(gvia.agentid));
 				}
+				if (this.isAgent) {
+					this.selectedAgent$.next({ id: this._ss.AgentIdConnected, name: this._ss.UserNameConnected });
+					this.selectedYear$.next(this.currentYear);
+					this.currentPage$.next('Third');
+				}
 				this.allYaadGvia$.next(allYaadGvia);
 				this.loading = false;
 			},
@@ -312,8 +379,36 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 	}
 
 	moveToThirdPageAdmin({ id, name }: { id: string; name: string }) {
+		return;
 		this.currentPage$.next('Third');
 		this.selectedAgent$.next({ id, name });
+	}
+
+	async moveToFourthPage(month: number) {
+		if (!this.allAgentKabala$.value.length) {
+			try {
+				await new Promise<void>((resolve, reject) => {
+					this._ss.getAllVKabalaReceiptsGviaReport().subscribe({
+						next: res => {
+							if (typeof res === 'string') {
+								reject();
+								return;
+							}
+							this.allAgentKabala$.next(res.recordset);
+							resolve();
+						},
+						error: err => {
+							reject();
+						},
+					});
+				});
+			} catch (error) {
+				alert('ישנה תקלת תקשורת, נסו שנית מאוחר יותר');
+				return;
+			}
+		}
+		this.selectedMonthKabala$.next(month);
+		this.currentPage$.next('Fourth');
 	}
 
 	handleYearlyViewToggle(e: Event, year: number) {
@@ -334,16 +429,21 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 				this.currentPage$.next('First');
 				this.selectedYear$.next(0);
 				this.selectedAgent$.next({ id: '', name: '' });
+				this.allAgentKabala$.next([]);
 				break;
 			case 'Third':
 				if (this.isAgent) {
-					this.currentPage$.next('First');
-					this.selectedYear$.next(0);
-					this.selectedAgent$.next({ id: '', name: '' });
+					history.back();
 					return;
 				}
 				this.currentPage$.next('Second');
 				this.selectedAgent$.next({ id: '', name: '' });
+				this.selectedMonthKabala$.next(0);
+				this.allAgentKabala$.next([]);
+				break;
+			case 'Fourth':
+				this.currentPage$.next('Third');
+				this.selectedMonthKabala$.next(0);
 				break;
 
 			default:

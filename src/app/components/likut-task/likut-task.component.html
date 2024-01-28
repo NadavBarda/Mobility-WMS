@@ -57,12 +57,19 @@
 				<div
 					class="filter-sort__row filter-sort__row_double content-button valid-background secondary-color"
 					style="right: unset; left: 6px"
-					*ngIf="isNewTask || _likut.isMelaketAgentAndCanAddNewItems"
+					*ngIf="isNewTask || _likut.isMelaketAgentAndCanAddNewItems; else totalShownHandledBlock"
 				>
 					<div class="filter-sort__row-block" style="margin: 0" (click)="openAddNewProductForMekabelPopup()">
 						<span class="filter-sort__row-name">הוסף פריט</span>
 					</div>
 				</div>
+				<ng-template #totalShownHandledBlock>
+					<!-- <div class="filter-sort__row filter-sort__row_double content-button" style="right: unset; left: 6px" *ngIf="isLikut">
+						<div class="filter-sort__row-block" style="margin: 0">
+							<span class="filter-sort__row-name">פריטים {{ totalShown$ | async }} / {{ totalHandled$ | async }}</span>
+						</div>
+					</div> -->
+				</ng-template>
 				<div class="filter-sort__row filter-sort__row_double content-button" *ngIf="_likut.isMelaketAgent || isTruckLoading || isTruckDistribution || isLikutMekabel">
 					<div class="filter-sort__row-block" (click)="handleMelaketGoBack()">
 						<span class="filter-sort__row-name">{{ _text.store.goBack }}</span>
@@ -178,6 +185,7 @@
 							<ng-container *ngIf="!isLikutMekabel; else likutMekabelBlock">
 								<div
 									class="order-product__item"
+									[ngStyle]="{ 'background-color': line.likut.Color || null }"
 									[ngClass]="{
 										'order-product__item-opened': line.opened,
 										'order-product__item-added': line.likut.LStatus === LStatuses.isDuplicated,
@@ -185,8 +193,12 @@
 										'order-product__item-doesnt-exist': !line.product,
 										'order-product__item-mismatched-quantities': line.mismatchedQuantitiesToShowChecker
 									}"
-									*cdkVirtualFor="let line of likutProductDisplayNewRoutes$ | async; let i = index"
+									*cdkVirtualFor="let line of likutProductDisplayNewRoutes$; let i = index"
 								>
+									<div class="stock" *ngIf="showStockInsteadOfBarcode && line?.product?.Stock">
+										{{ line.product.Stock }}
+									</div>
+
 									<img
 										src="{{ CustImageDomain }}/{{ line.product?.ItemPicName | encodeURI }}.jpg"
 										crossorigin
@@ -200,11 +212,12 @@
 										<ng-container *ngIf="line.product; else productInactiveBlock">
 											<p style="text-wrap: balance">{{ line.product.Product_Name.slice(0, isMobile ? 70 : 100) }}</p>
 											<div class="flex gap">
+												<span *ngIf="showBarcodeFromLikut"> {{ line.likut.Barcode }}</span>
 												<span>{{ showStockInsteadOfBarcode ? line.likut.Barcode : line.product.ItemBarcode }}</span>
 												<ng-container *ngIf="showLikutExtra2NearBarcode">
 													<span> - </span>
 													<span>
-														<b> {{ line.likut.LikutExtra2 }} </b>
+														<b> {{ line.likut.TeudaPrice }} </b>
 													</span>
 												</ng-container>
 											</div>
@@ -278,11 +291,12 @@
 							<ng-template #likutMekabelBlock>
 								<div
 									class="order-product__item"
+									[ngStyle]="{ 'background-color': line.likut.Color || null }"
 									[ngClass]="{
 										'order-product__item-opened': line.likut.opened,
 										'order-product__item-matches-search': line.matchesSearch
 									}"
-									*cdkVirtualFor="let line of likutMekabelDisplay$ | async; let i = index"
+									*cdkVirtualFor="let line of likutMekabelDisplay$; let i = index"
 								>
 									<img
 										src="{{ CustImageDomain }}/{{ line.likut.ItemPicName | encodeURI }}.jpg"
@@ -293,14 +307,13 @@
 										(click)="handlePopupOpen(line)"
 									/>
 									<div class="product-line product-line-middle flex-column justify-align-center">
-										<!-- <p>{{ _text.store.teudaNum }}: {{ line.likut.TeudaNum }}</p> -->
 										<p style="text-wrap: balance">{{ line.likut.ProductName.slice(0, isMobile ? 70 : 100) }}</p>
 										<div class="flex gap">
 											<span>{{ showStockInsteadOfBarcode ? line.likut.Barcode : line.likut.Barcode }}</span>
 											<ng-container *ngIf="showLikutExtra2NearBarcode">
 												<span> - </span>
 												<span>
-													<b> {{ line.likut.LikutExtra2 }} </b>
+													<b> {{ line.likut.TeudaPrice }} </b>
 												</span>
 											</ng-container>
 										</div>
@@ -495,7 +508,7 @@
 									{{ _text.store.quantityOrdered['0-3'] }}
 								</div>
 
-								<h3>{{ currentlyEdittedTask.likut.LikutExtra2 }}</h3>
+								<h3>{{ currentlyEdittedTask.likut.TeudaPrice }}</h3>
 							</div>
 
 							<div class="product-detail-popup-column">
