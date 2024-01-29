@@ -6364,7 +6364,27 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.buildGroupSumStore();
 		}
 
+		this.handleHideSinglesAndPacksIfParameterIsOn();
+
 		this.GeneralFunction();
+	}
+
+	handleHideSinglesAndPacksIfParameterIsOn() {
+		if (this._ss.CustomerInformation.HideQuantityWhenNoStock !== '1') return;
+
+		for (const product of this.AllProductsSearch) {
+			if (product.Stock > 0) continue;
+			product.hideSingles = true;
+			product.hidePacks = true;
+		}
+
+		// if (this.AllProducts?.length) {
+		// 	for (const product of this.AllProducts) {
+		// 		if (product.Stock > 0) continue;
+		// 		product.hideSingles = true;
+		// 		product.hidePacks = true;
+		// 	}
+		// }
 	}
 
 	buildGroupSumStore() {
@@ -7419,7 +7439,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleBigViewTypeItemSize() {
-		const considerZoom = (num: number) => (this.windowWidth >= TABLET_RESOLUTION_CUTOFF ? num / 1.2 : num);
+		// const considerZoom = (num: number) => (this.windowWidth >= TABLET_RESOLUTION_CUTOFF ? num / 1.2 : num);
 		if (this._ss.CustomerInformation.ProductBigViewOptions === '1') {
 			const height: number = ['.order-header', '.order-gray', '.order-filters']
 				.map(className => {

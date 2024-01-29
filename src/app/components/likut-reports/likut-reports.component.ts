@@ -844,12 +844,12 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	handleOpenStatusChangePopup(mode: NewStatusFromNull, teudanum?: string) {
 		this.popupMode$.next(mode);
-		if (mode === 'cancel') {
-			if (!teudanum) throw 'needs a teudanum';
-			this.teudaNumsToChangeStatus = [teudanum];
-			this.isChangeStatusesPopupConfirmationOpen$.next(true);
-			return;
-		}
+		// if (mode === 'cancel') {
+		// 	if (!teudanum) throw 'needs a teudanum';
+		// 	this.teudaNumsToChangeStatus = [teudanum];
+		// 	this.isChangeStatusesPopupConfirmationOpen$.next(true);
+		// 	return;
+		// }
 		const teudaNums = Object.entries(this.checkboxState).filter(entry => entry[1]);
 		if (!teudaNums.length) {
 			alert(this._text.store.noStatusChecked);
@@ -890,49 +890,32 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	changeStatusForTheseLikutFromNoStatus() {
 		const mode = this.popupMode$.value;
+		let endpoint: 'assign-status-from-null-to-activate' | 'assign-status-from-null-to-cancelled';
 		if (mode === 'activate') {
-			this.pipeADestroyer(this._ss.patchMainAndTaskForLikut('assign-status-from-null-to-activate', this.teudaNumsToChangeStatus)).subscribe({
-				next: res => {
-					if (typeof res === 'string') return alert(this._text.store.couldntPatch);
-
-					this.teudaNumsToChangeStatus = [];
-					this.checkboxState = {};
-
-					this.getAllNoStatus();
-
-					this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
-						direction: 'rtl',
-						panelClass: ['snack-bar'],
-					});
-				},
-				error: () => {
-					alert(this._text.store.taskConnectionError);
-				},
-			});
-			return;
+			endpoint = 'assign-status-from-null-to-activate';
 		}
-
 		if (mode === 'cancel') {
-			this.pipeADestroyer(this._ss.patchMainAndTaskForLikut('assign-status-from-null-to-cancelled', this.teudaNumsToChangeStatus)).subscribe({
-				next: res => {
-					if (typeof res === 'string') return alert(this._text.store.couldntPatch);
-
-					this.teudaNumsToChangeStatus = [];
-					this.checkboxState = {};
-
-					this.getAllNoStatus();
-
-					this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
-						direction: 'rtl',
-						panelClass: ['snack-bar'],
-					});
-				},
-				error: () => {
-					alert(this._text.store.taskConnectionError);
-				},
-			});
-			return;
+			endpoint = 'assign-status-from-null-to-cancelled';
 		}
+
+		this.pipeADestroyer(this._ss.patchMainAndTaskForLikut(endpoint, this.teudaNumsToChangeStatus)).subscribe({
+			next: res => {
+				if (typeof res === 'string') return alert(this._text.store.couldntPatch);
+
+				this.teudaNumsToChangeStatus = [];
+				this.checkboxState = {};
+
+				this.getAllNoStatus();
+
+				this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
+					direction: 'rtl',
+					panelClass: ['snack-bar'],
+				});
+			},
+			error: () => {
+				alert(this._text.store.taskConnectionError);
+			},
+		});
 	}
 
 	// assignThisLikutToSelectedUser(ev: MatSelectChange, teuda: LikutDisplay) {

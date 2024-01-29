@@ -184,9 +184,19 @@
 												*ngFor="let header of _text.store.manageReportTableHeaders1.slice(2); index as i"
 											>
 												<ng-container *ngIf="header.element === 'button'; else normalReportHeader">
-													<button mat-raised-button color="primary" *ngIf="isNoStatus" (click)="handleOpenStatusChangePopup('activate')">
+													<!-- <button mat-raised-button color="primary" *ngIf="isNoStatus" (click)="handleOpenStatusChangePopup('activate')">
 														{{ header.text }}
-													</button>
+													</button> -->
+
+													<mat-button-toggle-group *ngIf="isNoStatus">
+														<mat-button-toggle style="background-color: var(--valid-color); color: var(--secondary-color)" (click)="handleOpenStatusChangePopup('activate')"
+															>אשר</mat-button-toggle
+														>
+														<mat-button-toggle style="background-color: var(--invalid-color); color: var(--secondary-color)" (click)="handleOpenStatusChangePopup('cancel')"
+															>מחק</mat-button-toggle
+														>
+													</mat-button-toggle-group>
+
 													<button mat-raised-button color="primary" *ngIf="isManageSpecificStatuses" (click)="handleOpenStatusChangePopup('activate')">
 														{{ header.text }}
 													</button>
@@ -231,9 +241,9 @@
 											<td class="report-table__table-body-quantity" *ngIf="isManageSpecificStatuses || isNoStatus">
 												<div class="flex gap justify-align-center">
 													<mat-checkbox color="primary" [(ngModel)]="checkboxState[t.TeudaNum]"></mat-checkbox>
-													<ng-container *ngIf="isNoStatus">
+													<!-- <ng-container *ngIf="isNoStatus">
 														<button mat-raised-button color="warn" (click)="handleOpenStatusChangePopup('cancel', t.TeudaNum)">בטל</button>
-													</ng-container>
+													</ng-container> -->
 												</div>
 											</td>
 											<td class="report-table__table-body-quantity" *ngIf="isAssignmentOfLikut" style="width: 60px">
@@ -453,7 +463,14 @@
 	<div class="product-detail-add__popup popup__content">
 		<div class="popup__close" (click)="isChangeStatusesPopupConfirmationOpen$.next(false)"></div>
 
-		<h2 style="text-align: center">{{ _text.store.changeStatusConfirmation }}</h2>
+		<h2 style="text-align: center">
+			{{ _text.store.changeStatusConfirmation[0] }}
+			<ng-container [ngSwitch]="popupMode$ | async">
+				<span *ngSwitchCase="'activate'" class="valid-color">לאשר</span>
+				<span *ngSwitchCase="'cancel'" class="invalid-color">למחוק</span>
+			</ng-container>
+			{{ _text.store.changeStatusConfirmation[1] }}
+		</h2>
 		<h4 style="text-align: center">{{ teudaNumsToChangeStatus }}</h4>
 
 		<div class="flex gap justify-align-center">

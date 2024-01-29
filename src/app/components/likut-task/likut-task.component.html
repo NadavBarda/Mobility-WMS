@@ -36,7 +36,8 @@
 						/>
 						<button class="header__clear-icon header__barcode-icon" (click)="handleBarcodePopupOpen()"></button>
 						<button class="header__clear-icon" (click)="SearchClear()"></button>
-						<span class="search-info"> {{ _text.store.showingNumberOfProducts[0] }} ({{ totalShown$ | async }}) {{ _text.store.showingNumberOfProducts[1] }}</span>
+						<span class="search-info" *ngIf="!isLikut"> {{ _text.store.showingNumberOfProducts[0] }} ({{ totalShown$ | async }}) {{ _text.store.showingNumberOfProducts[1] }}</span>
+						<span class="search-info total-active" *ngIf="isLikut"> פריטים {{ totalShown$ | async }} / {{ totalHandled$ | async }}</span>
 					</div>
 
 					<!-- Search line option keyup ends and main manu-->
@@ -57,19 +58,19 @@
 				<div
 					class="filter-sort__row filter-sort__row_double content-button valid-background secondary-color"
 					style="right: unset; left: 6px"
-					*ngIf="isNewTask || _likut.isMelaketAgentAndCanAddNewItems; else totalShownHandledBlock"
+					*ngIf="isNewTask || _likut.isMelaketAgentAndCanAddNewItems"
 				>
 					<div class="filter-sort__row-block" style="margin: 0" (click)="openAddNewProductForMekabelPopup()">
 						<span class="filter-sort__row-name">הוסף פריט</span>
 					</div>
 				</div>
-				<ng-template #totalShownHandledBlock>
-					<!-- <div class="filter-sort__row filter-sort__row_double content-button" style="right: unset; left: 6px" *ngIf="isLikut">
+				<!-- <ng-template #totalShownHandledBlock>
+					<div class="filter-sort__row filter-sort__row_double content-button" style="right: unset; left: 6px" *ngIf="isLikut">
 						<div class="filter-sort__row-block" style="margin: 0">
 							<span class="filter-sort__row-name">פריטים {{ totalShown$ | async }} / {{ totalHandled$ | async }}</span>
 						</div>
-					</div> -->
-				</ng-template>
+					</div>
+				</ng-template> -->
 				<div class="filter-sort__row filter-sort__row_double content-button" *ngIf="_likut.isMelaketAgent || isTruckLoading || isTruckDistribution || isLikutMekabel">
 					<div class="filter-sort__row-block" (click)="handleMelaketGoBack()">
 						<span class="filter-sort__row-name">{{ _text.store.goBack }}</span>

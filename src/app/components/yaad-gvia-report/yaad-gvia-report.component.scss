@@ -675,5 +675,19 @@
 
 .hidden {
 	opacity: 0;
-	transition: all .1s;
+	transition: all 0.1s;
+}
+
+.ahuz-yaad {
+	padding: 3px 10px;
+	border-radius: 6px;
+	font-weight: 500;
+}
+
+.invalid-background{
+	background: #ff5959;
+}
+
+.valid-background{
+	background: #4de34d;
 }

@@ -1497,6 +1497,16 @@ a {
 	}
 }
 
+.warning{
+	&-color{
+		color: #ffa452;
+	}
+
+	&-background{
+		background: #ffa452;
+	}
+}
+
 .drop-shadow {
 	filter: drop-shadow(2px 4px 6px black);
 }
