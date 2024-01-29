@@ -6,7 +6,7 @@ import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
-import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest } from 'rxjs';
+import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay } from 'rxjs';
 import { LikutSubSQL, LikutKabalaSubSQL, LStatuses } from 'src/app/Interfaces/likut';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
 import { TruckDistributionSubOpened, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
@@ -93,9 +93,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	isLikutMekabelPopupShown$ = this.isEditQuantityPopupShown$.pipe(map(value => value && this.isLikutMekabel));
 
 	totalHandled$ = combineLatest([this.likutProductDisplayNewRoutes$, this.isEditQuantityPopupShown$]).pipe(
+		delay(0),
 		map(([products]) => {
 			if (this._likut.isCheckerAgent) {
-				console.log(this.checkboxState);
+				// console.log(this.checkboxState);
 				return Object.values(this.checkboxState).filter(value => value).length;
 			}
 			console.log('object');
@@ -847,9 +848,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			} else {
 				console.log('i should never show');
 			}
-
-			this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value]);
-			this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
 		}
 	}
 
@@ -1422,8 +1420,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	populateCheckboxState(mode: 'truckLoading' | 'likutNewRoutes' | 'likutMekabel') {
-		this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value]);
-		this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
+		// this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value]);
+		// this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
 		if (this._likut.isCheckerAgent) return;
 
 		if (mode === 'likutNewRoutes') {

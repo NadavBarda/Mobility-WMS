@@ -2441,6 +2441,20 @@ tr:nth-child(even) {
 	bottom: -1rem;
 	right: 50%;
 	transform: translateX(50%);
+
+	&.total-active {
+		bottom: -20px;
+		font-size: 20px;
+		font-weight: 700;
+	}
+}
+
+@media screen and (min-width: $breakpoint-mobile) {
+	.search-info {
+		&.total-active {
+			bottom: -18px;
+		}
+	}
 }
 
 *.no-after {

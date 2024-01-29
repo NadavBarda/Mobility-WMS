@@ -1,10 +1,12 @@
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
+import { all } from 'cypress/types/bluebird';
 import { BehaviorSubject, Subject, Observable, catchError, throwError, takeUntil, of, from, mergeMap, map, forkJoin, switchMap, combineLatest, shareReplay, delay } from 'rxjs';
 import { Receipt, ReceiptForGvia } from 'src/app/Interfaces/receipt';
 import { YaadGvia } from 'src/app/Interfaces/SQL-reports-responses';
 import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
+import { LoadingService } from 'src/app/services/loading.service';
 import { UtilService } from 'src/app/services/util.service';
 import { translateDateForWebISO } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
@@ -16,15 +18,17 @@ const ThirdValues = ['mm', 'tot', 'ltot', 'ahuz', 'cm', 'MM', 'Tot', 'currentYea
 const FourthValues = ['Cl', 'cn', 'tot', 'ltot', 'ahuz', 'cm'] as const;
 const FifthValues = ['dd', 'dn', 'tsum'] as const;
 const SixthValues = ['pr', 'pn', 'prc', 'qu', 'ds'] as const;
-// const dummyValue = [''] as const;
+const dummyValue = [''] as const;
 
-const valuesObject = {
-	Second: SecondValues,
-	Third: ThirdValues,
-	Fourth: FourthValues,
-	Fifth: FifthValues,
-	Sixth: SixthValues,
-} as const;
+// const valuesObject = {
+// 	Second: SecondValues,
+// 	Third: ThirdValues,
+// 	Fourth: FourthValues,
+// 	Fifth: FifthValues,
+// 	Sixth: SixthValues,
+// } as const;
+
+const possiblePages = ['First', 'Second', 'Third', 'Fourth', 'Fifth'] as const;
 
 @Component({
 	selector: 'app-yaad-gvia-report',
@@ -32,7 +36,7 @@ const valuesObject = {
 	styleUrls: ['./yaad-gvia-report.component.scss'],
 })
 export class YaadGviaReportComponent extends BaseComponent implements OnInit, OnDestroy {
-	constructor(public router: Router, public _fb: FormBuilder, public _util: UtilService, private _acr: ActivatedRoute) {
+	constructor(public router: Router, public _fb: FormBuilder, public _util: UtilService, private _acr: ActivatedRoute, private _loading: LoadingService) {
 		super();
 	}
 
@@ -79,22 +83,36 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 
 	private defaultPageTitle = 'יעדי גבייה';
 
-	currentPage$ = new BehaviorSubject<'First' | 'Second' | 'Third' | 'Fourth'>('First');
+	currentPage$ = new BehaviorSubject<'First' | 'Second' | 'Third' | 'Fourth' | 'Fifth'>('First');
 	firstPage$ = this.currentPage$.pipe(map(page => page === 'First'));
 	secondPage$ = this.currentPage$.pipe(map(page => page === 'Second'));
 	thirdPage$ = this.currentPage$.pipe(map(page => page === 'Third'));
-	FourthPage$ = this.currentPage$.pipe(map(page => page === 'Fourth'));
+	fourthPage$ = this.currentPage$.pipe(map(page => page === 'Fourth'));
+	fifthPage$ = this.currentPage$.pipe(map(page => page === 'Fifth'));
 
 	excelFilename$: Observable<string> = this.currentPage$.pipe(
 		delay(0),
 		map(page => {
 			let title = this.defaultPageTitle;
 
-			if (page === 'Second' || page === 'Third') {
+			const index = possiblePages.indexOf(page);
+
+			if (index < 1) return title;
+
+			if (index > 0){
 				title += ' - ' + this.selectedYear$.value;
 			}
-			if (page === 'Third') {
+
+			if (index > 1){
 				title += ' - ' + this.selectedAgent$.value.name;
+			}
+
+			if (index > 2){
+				title += ' - ' + new ReturnMonthHebrewPipe().transform(this.selectedMonthKabala$.value, true);
+			}
+
+			if (index > 3){
+				title += ' - ' + this.selectedKabalaNumber$.value;
 			}
 
 			return title;
@@ -112,6 +130,7 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 	selectedAgent$ = new BehaviorSubject({ name: '', id: '' });
 	agentIsSelected$ = this.selectedAgent$.pipe(map(agent => !!agent.id));
 	selectedMonthKabala$ = new BehaviorSubject<number>(0);
+	selectedKabalaNumber$ = new BehaviorSubject<string>('');
 	expandedYearlyViewSelectedYear$ = new BehaviorSubject<number>(0);
 	isExpandedYearlyViewOpen$ = this.expandedYearlyViewSelectedYear$.pipe(map(year => !!year));
 
@@ -137,34 +156,18 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 	);
 
 	allAgentKabala$ = new BehaviorSubject<ReceiptForGvia[]>([]);
-	kabalaDisplay$ = combineLatest([this.allAgentKabala$, this.selectedMonthKabala$, this.selectedAgent$]).pipe(
-		map(([allKabala, selectedMonth, selectedAgent]) => {
-			console.log({ selectedMonth, selectedAgent });
+	kabalaDisplay$ = combineLatest([this.allAgentKabala$, this.selectedMonthKabala$, this.selectedAgent$, this.selectedKabalaNumber$]).pipe(
+		map(([allKabala, selectedMonth, selectedAgent, selectedKabalaNumber]) => {
 			if (!selectedMonth || !selectedAgent?.id) return [];
-			// console.log(
-			// 	Object.values(
-			// 		allKabala.reduce((prev, curr) => {
-			// 			prev[curr.Docnumber] = curr;
-			// 			return prev;
-			// 		}, {} as Record<string, ReceiptForGvia>),
-			// 	).filter(
-			// 		kabala =>
-			// 			new Date(translateDateForWebISO(kabala.DocDate)).getMonth() + 1 === selectedMonth &&
-			// 			new Date(translateDateForWebISO(kabala.DocDate)).getFullYear() === this.currentYear &&
-			// 			kabala.orgagent === selectedAgent.id,
-			// 	),
-			// 	selectedAgent.id,
-			// );
-			console.log(
-					allKabala.filter(
-					kabala =>
-						new Date(translateDateForWebISO(kabala.DocDate)).getMonth() + 1 === selectedMonth &&
-						new Date(translateDateForWebISO(kabala.DocDate)).getFullYear() === this.currentYear &&
-						kabala.orgagent === selectedAgent.id,
-				),
-				selectedAgent.id,
-			);
-			return Object.values(
+			this._loading.changeLoadingStatuses({ isLoading: true });
+
+			if (selectedKabalaNumber) {
+				const newKabala = allKabala.filter(kabala => kabala.Docnumber === selectedKabalaNumber && kabala.orgagent === selectedAgent.id);
+				this._loading.changeLoadingStatuses({ isLoading: false });
+				return newKabala;
+			}
+
+			const newKabala = Object.values(
 				allKabala.reduce((prev, curr) => {
 					prev[curr.Docnumber + curr.ClientID + curr.tftal] = curr;
 					return prev;
@@ -175,7 +178,10 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 					new Date(translateDateForWebISO(kabala.DocDate)).getFullYear() === this.currentYear &&
 					kabala.orgagent === selectedAgent.id,
 			);
+			this._loading.changeLoadingStatuses({ isLoading: false });
+			return newKabala;
 		}),
+		shareReplay(1),
 	);
 
 	yaadGviaDisplay$: Observable<YaadGvia[]> = combineLatest([this.currentPage$, this.allYaadGvia$, this.selectedAgent$, this.selectedYear$]).pipe(
@@ -240,6 +246,7 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 								};
 							});
 						case 'Fourth':
+						case 'Fifth':
 							// have .length > 0 for ngIf with dummy data
 							return [
 								{
@@ -357,6 +364,10 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 					this.selectedYear$.next(this.currentYear);
 					this.currentPage$.next('Third');
 				}
+				if (this.isAdmin) {
+					this.selectedYear$.next(this.currentYear);
+					this.currentPage$.next('Second');
+				}
 				this.allYaadGvia$.next(allYaadGvia);
 				this.loading = false;
 			},
@@ -384,7 +395,14 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 		this.selectedAgent$.next({ id, name });
 	}
 
+	moveToFifthPage(kabalaDocNum: string) {
+		this._loading.changeLoadingStatuses({ isLoading: true });
+		this.selectedKabalaNumber$.next(kabalaDocNum);
+		this.currentPage$.next('Fifth');
+	}
+
 	async moveToFourthPage(month: number) {
+		this._loading.changeLoadingStatuses({ isLoading: true });
 		if (!this.allAgentKabala$.value.length) {
 			try {
 				await new Promise<void>((resolve, reject) => {
@@ -430,6 +448,9 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 				this.selectedYear$.next(0);
 				this.selectedAgent$.next({ id: '', name: '' });
 				this.allAgentKabala$.next([]);
+				if (this.isAdmin) {
+					history.back();
+				}
 				break;
 			case 'Third':
 				if (this.isAgent) {
@@ -445,10 +466,23 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 				this.currentPage$.next('Third');
 				this.selectedMonthKabala$.next(0);
 				break;
+			case 'Fifth':
+				this.currentPage$.next('Fourth');
+				this.selectedKabalaNumber$.next('');
+				break;
 
 			default:
 				break;
 		}
+	}
+
+	ngClassColorForRow(row: YaadGvia) {
+		const ahuzgvia = row.ahuzgvia;
+		let className = null;
+		if (!ahuzgvia || ahuzgvia < 50) className = 'invalid-background';
+		if (ahuzgvia >= 50 && ahuzgvia <= 100) className = 'warning-background';
+		if (ahuzgvia > 100) className = 'valid-background';
+		return { [className]: true };
 	}
 
 	public SearchClear() {
@@ -466,35 +500,35 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 		// this.AgentsSalesAllFourth = this.AllClientsSearch.filter(client => client.Client_Name.toString().match(pattern)?.length);
 	}
 
-	translateForSort(value: typeof valuesObject[typeof screen][number], screen: keyof typeof valuesObject) {
-		let i: number, arrayToSort: any[];
+	// translateForSort(value: typeof valuesObject[typeof screen][number], screen: keyof typeof valuesObject) {
+	// 	let i: number, arrayToSort: any[];
 
-		if (screen === 'Second') {
-			arrayToSort = this.hasAgentsGoals ? this.AgentsSalesAllSecondWithGoals$.value : this.AgentsSalesAllSecond;
-		}
+	// 	if (screen === 'Second') {
+	// 		arrayToSort = this.hasAgentsGoals ? this.AgentsSalesAllSecondWithGoals$.value : this.AgentsSalesAllSecond;
+	// 	}
 
-		if (screen === 'Third') {
-			arrayToSort = this.AgentsSalesAllThird;
-		}
+	// 	if (screen === 'Third') {
+	// 		arrayToSort = this.AgentsSalesAllThird;
+	// 	}
 
-		if (screen === 'Fourth') {
-			arrayToSort = this.AgentsSalesAllFourth;
-		}
+	// 	if (screen === 'Fourth') {
+	// 		arrayToSort = this.AgentsSalesAllFourth;
+	// 	}
 
-		if (screen === 'Fifth') {
-			arrayToSort = this.AgentsSalesAllFifth;
-		}
-		if (screen === 'Sixth') {
-			arrayToSort = this.OneTeudaInfo;
-		}
+	// 	if (screen === 'Fifth') {
+	// 		arrayToSort = this.AgentsSalesAllFifth;
+	// 	}
+	// 	if (screen === 'Sixth') {
+	// 		arrayToSort = this.OneTeudaInfo;
+	// 	}
 
-		i = valuesObject[screen].findIndex(arr => arr === value);
+	// 	i = valuesObject[screen].findIndex(arr => arr === value);
 
-		if (i === undefined || i === -1) {
-			console.log('i should never show');
-			return;
-		}
+	// 	if (i === undefined || i === -1) {
+	// 		console.log('i should never show');
+	// 		return;
+	// 	}
 
-		this._util.sortWithIndex(value, i, arrayToSort);
-	}
+	// 	this._util.sortWithIndex(value, i, arrayToSort);
+	// }
 }
