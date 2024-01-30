@@ -108,7 +108,11 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		tasks: [],
 	}));
 
-	form = this._fb.nonNullable.group({
+	form: FormGroup<{
+		date: FormControl<Date>;
+		agentsArray: FormControl<string[]>;
+		agent?: FormControl<boolean>;
+	}> = this._fb.nonNullable.group({
 		date: [new Date()],
 		agentsArray: [<string[]>[]],
 	});
@@ -775,6 +779,31 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		// values.sort((a, b) => a.LineNum - b.LineNum);
 		// this.allLikutTeudotDisplay$.next(values);
 		// return;
+	}
+
+	handleToggleAllAgents() {
+		switch (this.agentsCheckboxContainerMode$.value) {
+			case 'multiselect':
+				const enableOrDisable = this.form.controls.agentsArray.value.length === 0;
+				if (enableOrDisable) {
+					this.form.controls.agentsArray.setValue(this.resolveAgentsArr().map(agent => agent.agentID));
+				} else {
+					this.form.controls.agentsArray.setValue([]);
+				}
+				break;
+			case 'wrap':
+				const agentsFormControls = Object.entries(this.form.controls).filter((control): control is [string, FormControl<boolean>] => control[0] !== 'date' && control[0] !== 'agentsArray');
+				const enableOrDisableWrap = agentsFormControls.some(([key, value]) => value.value === false);
+
+				for (const [key, control] of agentsFormControls) {
+					control.setValue(enableOrDisableWrap);
+				}
+
+				break;
+
+			default:
+				break;
+		}
 	}
 
 	fillAgentsArrayFormControl() {

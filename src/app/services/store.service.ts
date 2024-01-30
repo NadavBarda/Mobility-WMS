@@ -33,6 +33,7 @@ import {
 	AllMGroup,
 	DocTypesNumToName,
 	DocTypeDefinitions,
+	MustIncludeProducts,
 } from '../Interfaces/SQL-morning-responses';
 import { MinDocTeuda } from '../services/doc-min-teuda.service';
 import { SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
@@ -138,7 +139,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V649.2';
+	VersionNumber = 'V649.3';
 
 	SaveTeudotDohot = null;
 
@@ -534,6 +535,10 @@ export class StoreService {
 
 	getItemPacks() {
 		return this.get<ItemPacks>(`mobil/user/itempacks/`);
+	}
+
+	getMustIncludeProducts() {
+		return this.get<MustIncludeProducts>('mobil/products/must-include-products');
 	}
 
 	getRallyanceReclamationReasons() {

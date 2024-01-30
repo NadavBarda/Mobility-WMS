@@ -43,6 +43,7 @@
 									<mat-checkbox *ngFor="let agent of agentsLoading" color="primary" (change)="recalculateScrollEdges()" [formControlName]="agent.agentID"> {{ agent.name }}</mat-checkbox>
 								</ng-container>
 							</ng-container>
+							<button mat-raised-button color="primary" (click)="handleToggleAllAgents()">בחר הכל</button>
 						</form>
 
 						<ng-container *ngSwitchCase="'multiselect'">

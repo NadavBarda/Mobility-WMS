@@ -1306,6 +1306,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	CloseTeudaType() {
 		this.shopFilterPop = false;
+		if (this._b2b.isB2BAgent$.value || this.isCatalogAgent) {
+			this.router.navigate(['home'], { replaceUrl: true });
+		}
 	}
 
 	MoveToProductsOrderType(DocType, DocName, DocTypeShrion, NoObligoCheck, CheckMinPrice, MustCustRem1, MustCustRem2, MustCustRem3, MustCustRem4) {
@@ -4146,6 +4149,21 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					}
 				}
 			}
+			this.Status = 'מעדכן מוצרי חובה';
+			await new Promise<void>(resolve => {
+				this._ss
+					.getMustIncludeProducts()
+					.pipe(catchError(() => of('')))
+					.subscribe({
+						next: res => {
+							if (typeof res !== 'string' && res.recordset.length) {
+								localStorage.setItem('MustIncludeProducts', compress(JSON.stringify(res.recordset)));
+							}
+
+							resolve();
+						},
+					});
+			});
 			if (this._receipts.useBanksList) {
 				this.Status = 'מוריד רשימת בנקים';
 				await new Promise<void>(resolve => {

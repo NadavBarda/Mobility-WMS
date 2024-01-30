@@ -29,48 +29,49 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 	windowWidth = innerWidth;
 
-	endpointsDictionary = {
-		agentSalesOrdersQuantitiesDates: {
-			endpoint: '/mobil/reports/get-agent-orders',
-			exists: false,
-		},
-		agentSalesProductsQuantitiesDates: {
-			endpoint: '/mobil/reports/get-agent-sales',
-			exists: false,
-		},
-		brandsTablesAndQuery: {
-			endpoint: '/mobil/reports/hasBrands',
-			exists: false,
-		},
-		invoiceQuery: {
-			endpoint: '/mobil/reports/daily-invoices',
-			exists: false,
-		},
-		undeliveredEndpoint: {
-			endpoint: '/mobil/user/adminhistory-undelivered/1',
-			exists: false,
-		},
-		allocations: {
-			endpoint: '/mobil/reports/get-allocations/admin',
-			exists: false,
-		},
-		agentGvia: {
-			endpoint: '/mobil/debt/agent-gvia',
-			exists: false,
-		},
-		alerts: {
-			endpoint: '/mobil/alerts',
-			exists: false,
-		},
-		concentratedSales: {
-			endpoint: '/mobil/reports/get-concentrated-sales-per-agents',
-			exists: false,
-		},
-		specials: {
-			endpoint: '/mobil/reports/get-specials',
-			exists: false,
-		},
-	};
+	// TODO replace endpoints array with dictionary
+	// endpointsDictionary = {
+	// 	agentSalesOrdersQuantitiesDates: {
+	// 		endpoint: '/mobil/reports/get-agent-orders',
+	// 		exists: false,
+	// 	},
+	// 	agentSalesProductsQuantitiesDates: {
+	// 		endpoint: '/mobil/reports/get-agent-sales',
+	// 		exists: false,
+	// 	},
+	// 	brandsTablesAndQuery: {
+	// 		endpoint: '/mobil/reports/hasBrands',
+	// 		exists: false,
+	// 	},
+	// 	invoiceQuery: {
+	// 		endpoint: '/mobil/reports/daily-invoices',
+	// 		exists: false,
+	// 	},
+	// 	undeliveredEndpoint: {
+	// 		endpoint: '/mobil/user/adminhistory-undelivered/1',
+	// 		exists: false,
+	// 	},
+	// 	allocations: {
+	// 		endpoint: '/mobil/reports/get-allocations/admin',
+	// 		exists: false,
+	// 	},
+	// 	agentGvia: {
+	// 		endpoint: '/mobil/debt/agent-gvia',
+	// 		exists: false,
+	// 	},
+	// 	alerts: {
+	// 		endpoint: '/mobil/alerts',
+	// 		exists: false,
+	// 	},
+	// 	concentratedSales: {
+	// 		endpoint: '/mobil/reports/get-concentrated-sales-per-agents',
+	// 		exists: false,
+	// 	},
+	// 	specials: {
+	// 		endpoint: '/mobil/reports/get-specials',
+	// 		exists: false,
+	// 	},
+	// };
 
 	hasAgentSalesProductsQuantitiesDates = false;
 
@@ -137,10 +138,10 @@ export class AdminComponent extends BaseComponent implements OnInit {
 		this._receipts.refreshReceiptsParameters();
 		this._visits.resetAll();
 
-		if (environment.development) {
-			this.hasYaadGvia = true;
-			return;
-		}
+		// if (environment.development) {
+		// 	this.hasYaadGvia = true;
+		// 	return;
+		// }
 
 		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 

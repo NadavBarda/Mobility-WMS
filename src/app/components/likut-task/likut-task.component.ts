@@ -96,7 +96,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		delay(0),
 		map(([products]) => {
 			if (this._likut.isCheckerAgent) {
-				// console.log(this.checkboxState);
 				return Object.values(this.checkboxState).filter(value => value).length;
 			}
 			console.log('object');
