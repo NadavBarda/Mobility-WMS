@@ -10,7 +10,7 @@ import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
 import { AllOrder, AllOrderOverwrites, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
-import { AllMGroup, AllProducts, ConcentratedProducts, ItemPacks, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
+import { AllMGroup, AllProducts, ConcentratedProducts, ItemPacks, MustIncludeProducts, MustIncludeProductsParsed, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
@@ -2573,6 +2573,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		// check must-include-products
+		const result = this.handleCheckMustIncludeProducts();
+
+		switch (result) {
+			case 'ok':
+				break;
+			case 'stop':
+				alert('לא ניתן לסיים את התעודה ללא מוצרי חובה');
+				return;
+			case 'alert':
+				const promptUser = prompt('ישנם מוצרי חובה חסרים. האם להמשיך?');
+				if (!promptUser) return;
+				break;
+			default:
+				break;
+		}
+
 		this.ShowMainTeudaIcon = false;
 		this._ss.BackToProductsFromTeuda = this.AllProducts;
 		this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch;
@@ -2599,6 +2616,55 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this._alert.handleAlertLogic(MsgType.moveToTeudaScreenFromHour.msgType);
 
 		this.router.navigate(['teuda']);
+	}
+
+	handleCheckMustIncludeProducts(): 'ok' | 'stop' | 'alert' {
+		if (!this._ss.CustomerInformation) return 'ok';
+		const storedMustIncludeProducts = localStorage.getItem('MustIncludeProducts');
+
+		if (!storedMustIncludeProducts) return 'ok';
+
+		const parsed: MustIncludeProducts[] = JSON.parse(decompress(storedMustIncludeProducts));
+
+		const relevantLines: MustIncludeProductsParsed[] = parsed
+			.filter(
+				line =>
+					(!line.doctype || line.doctype === this._ss.DocType) &&
+					(!line.agent || line.agent === this._ss.AgentIdConnected) &&
+					(!line.clientid || line.clientid === this._ss.OneClientInfo.ClientId),
+			)
+			.map(line => ({ ...line, JSON: JSON.parse(line.JSON) }));
+
+		if (!relevantLines.length) return 'ok';
+
+		const activeProducts = new Set(this.AllOrder.map(order => order.ProductId.toLowerCase()));
+
+		const operators = {
+			gt: (a: number, b: number) => a > b,
+			lt: (a: number, b: number) => a < b,
+			gtTotal: (a: number, b: number) => a > b,
+			ltTotal: (a: number, b: number) => a < b,
+		};
+
+		for (const mustIncludeLine of relevantLines) {
+			if (!mustIncludeLine.JSON.productsA.some(product => !activeProducts.has(product.toLowerCase()))) continue;
+
+			let quantitiesA = [...activeProducts].map(product => {
+				const order = this.AllOrder.find(order => order.ProductId.toLowerCase() === product.toLowerCase());
+
+				if (!order) return 0;
+
+				return (order.TeudaPackQuantity || 0) * (order.ItemPack || 1) + (order.TeudaQuantity || 0);
+			});
+
+			if (mustIncludeLine.JSON.operator === 'gtTotal' || mustIncludeLine.JSON.operator === 'ltTotal') {
+				quantitiesA = [quantitiesA.reduce((acc, curr) => acc + curr, 0)];
+			}
+
+			// TODO continue this logic
+		}
+
+		return 'ok';
 	}
 
 	BackToClients() {
@@ -6370,7 +6436,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleHideSinglesAndPacksIfParameterIsOn() {
-		if (this._ss.CustomerInformation.HideQuantityWhenNoStock !== '1') return;
+		if (this._ss.CustomerInformation.HideQuantityWhenNoStockWithDoctype === '0' || !this._ss.CustomerInformation.HideQuantityWhenNoStockWithDoctype) return;
+		const split: number[] = this._ss.CustomerInformation.HideQuantityWhenNoStockWithDoctype.split('_').map(string => Number(string));
+
+		if (!split.includes(this._ss.DocType)) return;
 
 		for (const product of this.AllProductsSearch) {
 			if (product.Stock > 0) continue;

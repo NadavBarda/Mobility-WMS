@@ -1,5 +1,3 @@
-import { doc } from 'prettier';
-
 type Product = {
 	IC: string;
 	qt: number;
@@ -415,6 +413,21 @@ export type CustomerInformation = {
 	ProductBigViewOptions: string;
 	LastQuantityClick: string;
 	AgentPersonalAlert: string;
+	SortCities: string;
+	LoadingAndDistribution_GroupByDocNum: string;
+	LikutRefreshStock: string;
+	YaadGroup: string;
+	ShowTranslatedQuantity: string;
+	HasDocMinTeuda: string;
+	VisitMultipleReasons: string;
+	SortProductGroups: string;
+	LoadingAndDistribution_PODPDFOptions: string;
+	HasRallyanceReclamation: string;
+	HideSendAll: string;
+	SortByStock: string;
+	GroupSum: string;
+	LikutBarcode: string;
+	HideQuantityWhenNoStock: string;
 };
 
 export type DocTypeDefinitions = {
@@ -432,4 +445,22 @@ export type DocTypeDefinitions = {
 	Typeof?: 0 | 1 | 2;
 	Color?: string;
 	DocOptions?: string;
+};
+
+export type MustIncludeProducts = {
+	id: number;
+	clientid: string;
+	agent: string;
+	doctype: number;
+	JSON: string;
+};
+
+export type MustIncludeProductsParsed = Omit<MustIncludeProducts, 'JSON'> & {
+	JSON: {
+		productsA: string[];
+		productsB: string[];
+		operator: 'gt' | 'lt' | 'gtTotal' | 'ltTotal';
+		quantity: number;
+		action: 'block' | 'alert';
+	};
 };

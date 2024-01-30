@@ -7,8 +7,7 @@ import { RALLYANCE_RECLAMATION_APP_PATH } from '../services/reclamation.service'
 @Injectable()
 export class LoadingInterceptor implements HttpInterceptor {
 	constructor(private _loading: LoadingService) {}
-
-	// TODO refactor into opposite - where NOT to open popup, should be shorter
+	
 	private readonly openPopupInThesePaths = ['alert', 'likut', 'truck-loading', 'truck-distribution', 'activ', 'planned-vs-unplanned', RALLYANCE_RECLAMATION_APP_PATH];
 
 	intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {

@@ -477,10 +477,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 
 		if (this.canOpenEmailPopup) {
-			const doesClientHaveEmail = !!this._ss.OneClientInfo.CustEMail || !!this._ss.OneClientInfo.CustEmail || false;
+			const clientEmail: string | false = this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail || false;
 
-			if (doesClientHaveEmail) {
-				this.clientHasEmail = this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail;
+			if (!!clientEmail) {
+				this.clientHasEmail = clientEmail;
 
 				if (this._ss.CustomerInformation.CanSendEmail.includes('5')) {
 					this.form.controls.emailRadio.setValue('client');

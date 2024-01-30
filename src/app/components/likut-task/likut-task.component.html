@@ -236,7 +236,7 @@
 													: ((line.likut.TeudaQuantity + line.likut.TeudaPackQuantity * line.likut.ItemPack) / line.likut.ItemPack | number : '1.0-2')
 											}})</span
 										>
-										<div class="product-line-left-column flex-column justify-align-center gap" *ngIf="line.likut.LStatus !== LStatuses.isDuplicated">
+										<div class="product-line-left-column flex-column justify-align-center gap" *ngIf="_likut.isCheckerAgent || line.likut.LStatus !== LStatuses.isDuplicated">
 											<div class="product-line-left-column-up">
 												<div class="product-line-left-column-up-title">
 													{{ _text.store.ordered }}
@@ -244,13 +244,13 @@
 												<div class="product-line-left-column-up-number">
 													<span *ngIf="worksInBothSinglesAndPackQuantity">יח': </span>
 													<ng-container [ngSwitch]="LikutType">
-														<span *ngSwitchCase="'0'">{{ line.likut.TeudaQuantity }}</span>
-														<span *ngSwitchCase="'1'">{{ line.likut.TeudaQuantity }}</span>
-														<span *ngSwitchCase="'2'">{{ line.likut.TeudaPackQuantity }}</span>
+														<span *ngSwitchCase="'0'">{{ line.likut.TeudaQuantity || 0 }}</span>
+														<span *ngSwitchCase="'1'">{{ line.likut.TeudaQuantity || 0 }}</span>
+														<span *ngSwitchCase="'2'">{{ line.likut.TeudaPackQuantity || 0 }}</span>
 													</ng-container>
 												</div>
 												<div class="product-line-left-column-up-number">
-													<ng-container *ngIf="worksInBothSinglesAndPackQuantity"> <span>אר': </span>{{ line.likut.TeudaPackQuantity }}</ng-container>
+													<ng-container *ngIf="worksInBothSinglesAndPackQuantity"> <span>אר': </span>{{ line.likut.TeudaPackQuantity || 0 }}</ng-container>
 												</div>
 											</div>
 											<div class="product-line-left-column-down">
