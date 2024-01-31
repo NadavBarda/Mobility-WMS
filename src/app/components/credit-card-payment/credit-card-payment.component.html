@@ -58,21 +58,23 @@
 				</mat-form-field>
 			</ng-container>
 			<ng-container *ngIf="hasPayments && cardTypeControl.value !== 'isracardDirect'">
-				<mat-form-field color="primary">
-					<mat-label>סוג תשלום</mat-label>
-					<mat-select formControlName="payType" #payTypeControl>
-						<mat-option value="credit">רגיל</mat-option>
-						<mat-option value="payments">תשלומים</mat-option>
-					</mat-select>
-				</mat-form-field>
-				<mat-form-field color="primary" *ngIf="payTypeControl.value === 'payments'">
-					<mat-label>תשלומים</mat-label>
-					<mat-select formControlName="payments">
-						<mat-option *ngFor="let paymentLevel of availablePayments$ | async" [value]="paymentLevel.payments">
-							{{ paymentLevel.payments }}
-						</mat-option>
-					</mat-select>
-				</mat-form-field>
+				<ng-container *ngIf="availablePayments$ | async as paymentLevels">
+					<mat-form-field color="primary">
+						<mat-label>סוג תשלום</mat-label>
+						<mat-select formControlName="payType" #payTypeControl>
+							<mat-option value="credit">רגיל</mat-option>
+							<mat-option value="payments" *ngIf="paymentLevels.length">תשלומים</mat-option>
+						</mat-select>
+					</mat-form-field>
+					<mat-form-field color="primary" *ngIf="payTypeControl.value === 'payments' && paymentLevels.length">
+						<mat-label>תשלומים</mat-label>
+						<mat-select formControlName="payments">
+							<mat-option *ngFor="let paymentLevel of paymentLevels" [value]="paymentLevel.payments">
+								{{ paymentLevel.payments }}
+							</mat-option>
+						</mat-select>
+					</mat-form-field>
+				</ng-container>
 			</ng-container>
 			<ng-container *ngIf="needsToSpecifyAmount">
 				<mat-form-field color="primary" *ngIf="!isEdittingExistingCard; else amountEdittingBlock">

@@ -89,10 +89,6 @@ export class CreditCardService {
 		return data;
 	}
 
-	// getCardType(cardNumber: string) {
-	// 	return creditCardType(cardNumber);
-	// }
-
 	hasParameters(parameters = this.parameters$.value): parameters is CreditParameters {
 		return Object.keys(parameters).length > 0;
 	}

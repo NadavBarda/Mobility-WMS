@@ -1414,6 +1414,22 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						this.DocTypePerClient = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave'))).filter(d => d.Company === company && d.ClientID === ClientId);
 
 						if (this._ss.isLocalhost) {
+							// this.DocTypePerClient.push({
+							// 	CheckMinPrice: 1,
+							// 	NoObligoCheck: 0,
+							// 	OpenBodd: 0,
+							// 	MustCustRem1: 0,
+							// 	MustCustRem2: 0,
+							// 	MustCustRem3: 0,
+							// 	MustCustRem4: 0,
+							// 	AgentID: '10',
+							// 	ClientID: '6404',
+							// 	DocType: RECLAMATION_RALLYANCE_DOCTYPE,
+							// 	DocName: 'רקלמציה',
+							// 	IsShrion: 0,
+							// 	Company: 1,
+							// 	Show: 1,
+							// });
 							this.DocTypePerClient.push({
 								CheckMinPrice: 1,
 								NoObligoCheck: 0,
@@ -1422,10 +1438,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 								MustCustRem2: 0,
 								MustCustRem3: 0,
 								MustCustRem4: 0,
-								AgentID: '10',
-								ClientID: '6404',
-								DocType: RECLAMATION_RALLYANCE_DOCTYPE,
-								DocName: 'רקלמציה',
+								AgentID: '16',
+								ClientID: 'אורן משי נתיבות',
+								DocType: 310,
+								DocName: 'אשראי',
 								IsShrion: 0,
 								Company: 1,
 								Show: 1,
@@ -4149,21 +4165,23 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					}
 				}
 			}
-			this.Status = 'מעדכן מוצרי חובה';
-			await new Promise<void>(resolve => {
-				this._ss
-					.getMustIncludeProducts()
-					.pipe(catchError(() => of('')))
-					.subscribe({
-						next: res => {
-							if (typeof res !== 'string' && res.recordset.length) {
-								localStorage.setItem('MustIncludeProducts', compress(JSON.stringify(res.recordset)));
-							}
+			if (this._ss.CustomerInformation.MustIncludeProducts === '1') {
+				this.Status = 'מעדכן מוצרי חובה';
+				await new Promise<void>(resolve => {
+					this._ss
+						.getMustIncludeProducts()
+						.pipe(catchError(() => of('')))
+						.subscribe({
+							next: res => {
+								if (typeof res !== 'string' && res.recordset.length) {
+									localStorage.setItem('MustIncludeProducts', compress(JSON.stringify(res.recordset)));
+								}
 
-							resolve();
-						},
-					});
-			});
+								resolve();
+							},
+						});
+				});
+			}
 			if (this._receipts.useBanksList) {
 				this.Status = 'מוריד רשימת בנקים';
 				await new Promise<void>(resolve => {

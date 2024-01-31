@@ -96,6 +96,7 @@ const routes: Routes = [
 			{ path: '', component: AdminComponent },
 			{ path: 'allocation-per-agent', component: ReportTableComponent },
 			{ path: 'manage-alerts', component: AlertManagerComponent },
+			{ path: 'manage-must-include-products', component: SpecialsComponent },
 		],
 		title: `${HOST} - Admin Reports`,
 	},

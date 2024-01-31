@@ -121,9 +121,12 @@ export class AlertService {
 		});
 	}
 
-	customAlert(alert: Alert[] | string) {
+	customAlert(alert: Alert[] | string | string[]) {
 		if (typeof alert === 'string') {
 			alert = [{ ...dummyAlert, Msg: alert }] as Alert[];
+		}
+		if (Array.isArray(alert) && typeof alert[0] === 'string'){
+			alert = alert.map(msg => ({ ...dummyAlert, Msg: msg }));
 		}
 		this.dialog.open(AlertDialogComponent, {
 			width: '250px',
