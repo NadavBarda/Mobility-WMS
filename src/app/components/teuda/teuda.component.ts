@@ -25,6 +25,8 @@ import { B2bService } from 'src/app/services/b2b.service';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { RECLAMATION_DOCTYPE, RECLAMATION_RALLYANCE_DOCTYPE } from 'src/app/Utility/constants-doctype';
 import { DoctypeService } from 'src/app/services/doctype.service';
+import { AlertService } from 'src/app/services/alert.service';
+import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
 
 type Heara = { text: string; id: number };
 
@@ -55,6 +57,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		public _user: UserService,
 		public _receipts: ReceiptsService,
 		private _doctypes: DoctypeService,
+		private _alert: AlertService,
+		private _mustIncludeProducts: MustIncludeProductsService,
 	) {}
 
 	AllOrder = [];
@@ -929,6 +933,26 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	}
 
 	SendTeudaFunction() {
+		// check must-include-products
+		const mustIncludeCheck = this._mustIncludeProducts.handleCheckMustIncludeProducts(this.AllOrder);
+
+		switch (mustIncludeCheck.result) {
+			case 'ok':
+				break;
+			case 'stop':
+				// alert(`לא ניתן לסיים ללא מוצרי חובה. ${mustIncludeCheck.productIds.join(', ')}`);
+				const arr = [`לא ניתן לסיים ללא מוצרי חובה.`, ...mustIncludeCheck.productIds.map(id => ` ${id}`)];
+				this._alert.customAlert(arr);
+				// TODO replace popup with _alert service popup
+				// products-list.map to product names of groupB
+				return;
+			case 'alert':
+				const promptUser = confirm(`שים לב, ישנם מוצרי חובה לתעודה זו. האם להמשיך?${mustIncludeCheck.productIds.join(', ')}`);
+				if (!promptUser) return;
+				break;
+			default:
+				break;
+		}
 		if (this.isCreditCardOrder) {
 			this.toggleCreditCardPopup('open');
 			return;
@@ -1260,6 +1284,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.router.navigate(['clients']);
 			return;
 		}
+
+		
 
 		const docminHandle = this._docMin.handleDocMinTeudaActions(this.allDocMinTeuda, this.TotalSumOAllOrder);
 
@@ -2629,6 +2655,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	toggleCreditCardPopup(mode: 'open' | 'close') {
 		this.isCreditCardPopupOpen = mode === 'open';
+		this._cc.creditCardFormValues$.next({ ...this._cc.creditCardFormValues$.value, amount: this.TotalSumOAllOrderPlusVat });
 	}
 
 	async handleCreditCardSubmit(payload: { status: 'cancel' } | { status: 'ok'; value: any }) {
@@ -2638,7 +2665,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 
 		if (payload.status === 'ok') {
-			console.log(payload.value);
 			this._cc.creditCardFormValues$.next(payload.value);
 
 			this.toggleCreditCardPopup('close');

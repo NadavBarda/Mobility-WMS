@@ -93,9 +93,12 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 	hasYaadGvia = false;
 
+	hasSpecials = false;
+
 	hasBikurimPlannedVsUnplanned = this._ss.CustomerInformation.VisitsPlannedVsUnplanned === '1';
 
-	hasSpecials = false;
+	hasMustIncludeProducts = this._ss.CustomerInformation.MustIncludeProducts === '1';
+
 
 	endpointArray = [
 		'/mobil/reports/get-agent-sales',

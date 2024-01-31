@@ -34,6 +34,7 @@ import { DoctypeService } from 'src/app/services/doctype.service';
 import { RECLAMATION_DOCTYPE, RECLAMATION_RALLYANCE_DOCTYPE, SPECIAL_REFUND_DOCTYPES } from 'src/app/Utility/constants-doctype';
 import { MAXIMUM_PACK_QUANTITY, MAXIMUM_QUANTITY, MAX_PRODUCT_PRICE, MAX_DISCOUNT, MAX_TOTAL_PRICE } from 'src/app/Utility/constants-products';
 import { RallyanceReclamationNewReclamationBody, RallyanceReclamationNewReclamationFormValues } from 'src/app/Interfaces/reclamations';
+import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -59,6 +60,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		public _b2b: B2bService,
 		private _change: ChangeDetectorRef,
 		private _doctypes: DoctypeService,
+		private _mustIncludeProducts: MustIncludeProductsService,
 	) {}
 
 	form = this._fb.group({
@@ -2574,16 +2576,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		// check must-include-products
-		const result = this.handleCheckMustIncludeProducts();
+		const mustIncludeCheck = this._mustIncludeProducts.handleCheckMustIncludeProducts(this.AllOrder);
 
-		switch (result) {
+		switch (mustIncludeCheck.result) {
 			case 'ok':
 				break;
 			case 'stop':
-				alert('לא ניתן לסיים את התעודה ללא מוצרי חובה');
+				// alert(`לא ניתן לסיים ללא מוצרי חובה. ${mustIncludeCheck.productIds.join(', ')}`);
+				const arr = [`לא ניתן לסיים ללא מוצרי חובה.`, ...mustIncludeCheck.productIds.map(id => ` ${id}`)];
+				this._alert.customAlert(arr);
+				// TODO replace popup with _alert service popup
+				// products-list.map to product names of groupB
 				return;
 			case 'alert':
-				const promptUser = prompt('ישנם מוצרי חובה חסרים. האם להמשיך?');
+				const promptUser = confirm(`שים לב, ישנם מוצרי חובה לתעודה זו. האם להמשיך?${mustIncludeCheck.productIds.join(', ')}`);
 				if (!promptUser) return;
 				break;
 			default:
@@ -2616,55 +2622,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this._alert.handleAlertLogic(MsgType.moveToTeudaScreenFromHour.msgType);
 
 		this.router.navigate(['teuda']);
-	}
-
-	handleCheckMustIncludeProducts(): 'ok' | 'stop' | 'alert' {
-		if (!this._ss.CustomerInformation) return 'ok';
-		const storedMustIncludeProducts = localStorage.getItem('MustIncludeProducts');
-
-		if (!storedMustIncludeProducts) return 'ok';
-
-		const parsed: MustIncludeProducts[] = JSON.parse(decompress(storedMustIncludeProducts));
-
-		const relevantLines: MustIncludeProductsParsed[] = parsed
-			.filter(
-				line =>
-					(!line.doctype || line.doctype === this._ss.DocType) &&
-					(!line.agent || line.agent === this._ss.AgentIdConnected) &&
-					(!line.clientid || line.clientid === this._ss.OneClientInfo.ClientId),
-			)
-			.map(line => ({ ...line, JSON: JSON.parse(line.JSON) }));
-
-		if (!relevantLines.length) return 'ok';
-
-		const activeProducts = new Set(this.AllOrder.map(order => order.ProductId.toLowerCase()));
-
-		const operators = {
-			gt: (a: number, b: number) => a > b,
-			lt: (a: number, b: number) => a < b,
-			gtTotal: (a: number, b: number) => a > b,
-			ltTotal: (a: number, b: number) => a < b,
-		};
-
-		for (const mustIncludeLine of relevantLines) {
-			if (!mustIncludeLine.JSON.productsA.some(product => !activeProducts.has(product.toLowerCase()))) continue;
-
-			let quantitiesA = [...activeProducts].map(product => {
-				const order = this.AllOrder.find(order => order.ProductId.toLowerCase() === product.toLowerCase());
-
-				if (!order) return 0;
-
-				return (order.TeudaPackQuantity || 0) * (order.ItemPack || 1) + (order.TeudaQuantity || 0);
-			});
-
-			if (mustIncludeLine.JSON.operator === 'gtTotal' || mustIncludeLine.JSON.operator === 'ltTotal') {
-				quantitiesA = [quantitiesA.reduce((acc, curr) => acc + curr, 0)];
-			}
-
-			// TODO continue this logic
-		}
-
-		return 'ok';
 	}
 
 	BackToClients() {

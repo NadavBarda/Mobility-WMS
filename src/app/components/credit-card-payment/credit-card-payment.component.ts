@@ -48,7 +48,7 @@ export class CreditCardPaymentComponent implements OnInit, OnDestroy {
 
 	maskedCardNumber = '';
 
-	submitText =  'אשר פרטי אשראי';
+	submitText = 'אשר פרטי אשראי';
 
 	form = this._fb.nonNullable.group(
 		{
@@ -203,9 +203,15 @@ export class CreditCardPaymentComponent implements OnInit, OnDestroy {
 			}
 		});
 
-		this.pipeADestroyer(this.form.controls.payType.valueChanges).subscribe(payType => {
+		this.pipeADestroyer(combineLatest([this.form.controls.payType.valueChanges, this.availablePayments$])).subscribe(([payType, availablePayments]) => {
 			if (payType === 'credit') {
 				this.form.controls.payments.setValue(1);
+				this.form.controls.payments.clearValidators();
+				return;
+			}
+			if (payType === 'payments' && availablePayments.length) {
+				this.form.controls.payments.setValue(availablePayments[0].payments ?? 2);
+				this.form.controls.payments.setValidators([Validators.required]);
 			}
 		});
 

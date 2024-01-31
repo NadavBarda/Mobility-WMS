@@ -11,7 +11,7 @@ import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { specialMock } from './specialMock';
 // import { allocationMock } from './allocationMock';
 import { specialPostBody, specialPatchBodyEdit, Special, SpecialObjectHash } from './../../Interfaces/special';
-import { AllProducts } from './../../Interfaces/SQL-morning-responses';
+import { AllProducts, MustIncludeProductsParsed } from './../../Interfaces/SQL-morning-responses';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TextService } from 'src/app/services/text.service';
@@ -51,6 +51,8 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	allProducts: Product[] = [];
 	allProductsSearch$ = new Observable<Product[]>();
 
+	allMustIncludeProducts$ = new BehaviorSubject<MustIncludeProductsParsed[]>([]);
+
 	loading = true;
 
 	specialSuccess = false;
@@ -88,6 +90,17 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		Company: [this.companyNum, [Validators.required, isCompanyValid(this.allowedCompanies)]],
 		MaxInCart: [0, Validators.min(0)],
 		selectedProducts: this.selectedProducts,
+	});
+
+	mustIncludeForm = this._fb.nonNullable.group({
+		clients: [<string[]>[]],
+		agents: [<string[]>[]],
+		doctypes: [<number[]>[]],
+		operator: ['gt', Validators.required],
+		productsA: [<string[]>[]],
+		productsB: [<string[]>[]],
+		quantity: [0, Validators.required],
+		
 	});
 
 	addProductPressed = false;
