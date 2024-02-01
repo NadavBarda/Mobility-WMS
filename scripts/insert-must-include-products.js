@@ -1,12 +1,5 @@
 //@ts-check
 
-/*
-
-	{ name: 'clientid', sqltype: sql.NVarChar },
-	{ name: 'agent', sqltype: sql.NVarChar },
-	{ name: 'doctype', sqltype: sql.Int },
-	{ name: 'JSON', sqltype: sql.NVarChar },
-*/
 const json = {
 	clientid: '6404',
 	agent: '10',
@@ -15,7 +8,7 @@ const json = {
 		productsA: ['8435495805106'],
 		productsB: ['841058005285'],
 		operator: 'gtTotal',
-		action: 'stop',
+		action: 'alert',
 		quantity: 5,
 	}),
 };
@@ -31,9 +24,6 @@ const options = {
 	method,
 	headers,
 };
-
-// console.log({ object: JSON.stringify(json) });
-// process.exit(0);
 
 (async () => {
 	try {

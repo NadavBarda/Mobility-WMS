@@ -873,15 +873,26 @@
 						</div>
 					</div>
 					<div class="order-process__row order-process__row_success" *ngIf="orderError !== true">
-						<div class="row">
-							<h2 class="order-process__title" *ngIf="OrderGood === true">!בוצע בהצלחה</h2>
-						</div>
-						<div class="row">
-							<div class="order-process__descrip" *ngIf="OrderGood === true">{{ this._ss.DocTypeName }} התקבלה בהצלחה</div>
-						</div>
-						<div class="row">
-							<div class="order-process__descrip" *ngIf="OrderGood === true">{{ isReclamationOrder ? reclamationID : this.NewCart }} מספר אישור</div>
-						</div>
+						<ng-container *ngIf="OrderGood === true">
+							<div class="row">
+								<h2 class="order-process__title">!בוצע בהצלחה</h2>
+							</div>
+							<div class="row">
+								<div class="order-process__descrip">{{ this._ss.DocTypeName }} התקבלה בהצלחה</div>
+							</div>
+							<div class="row">
+								<div class="order-process__descrip">{{ isReclamationOrder ? reclamationID : this.NewCart }} מספר אישור</div>
+							</div>
+
+							<ng-container *ngIf="isCreditCardOrder">
+								<div class="row">
+									<div class="order-process__descrip">{{ transactionID }} מספר אישור מפעיל</div>
+								</div>
+								<div class="row">
+									<div class="order-process__descrip">{{ authManpikNoShovarNumber }} מספר שובר</div>
+								</div>
+							</ng-container>
+						</ng-container>
 						<div class="row">
 							<div class="order-process__descrip" *ngIf="OrderGood !== true">{{ this.OrderInProgressLine }}</div>
 						</div>
@@ -1077,7 +1088,7 @@
 			<div class="popup__close" (click)="toggleCreditCardPopup('close')" style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
 
 			<div>
-				<app-credit-card-payment (submitted)="handleCreditCardSubmit($event)"  (resetted)="handleCreditCardFormReset()" [customText]="'אשר ושלח'"></app-credit-card-payment>
+				<app-credit-card-payment (submitted)="handleCreditCardSubmit($event)" (resetted)="handleCreditCardFormReset()" [customText]="'אשר ושלח'"></app-credit-card-payment>
 			</div>
 		</div>
 	</div>

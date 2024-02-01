@@ -456,12 +456,14 @@ export type MustIncludeProducts = {
 };
 
 export type MustIncludeProductsActions = 'stop' | 'alert';
+export const mustIncludeOperators = ['gt', 'lt', 'gtTotal', 'ltTotal'] as const;
+export type MustIncludeProductsOperators = typeof mustIncludeOperators[number];
 
 export type MustIncludeProductsParsed = Omit<MustIncludeProducts, 'JSON'> & {
 	JSON: {
 		productsA: string[];
 		productsB: string[];
-		operator: 'gt' | 'lt' | 'gtTotal' | 'ltTotal';
+		operator: MustIncludeProductsOperators;
 		quantity: number;
 		action: MustIncludeProductsActions;
 	};

@@ -5,21 +5,18 @@
 			<div class="content">
 				<div class="header__block row">
 					<div class="header__arrow col image" (click)="BackToDohot()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
-					<div class="header__title col">{{ 'ניהול מבצעים' }}</div>
-					<!-- <div class="header__title col">{{ isAllocationPage ? 'ניהול הקצאות' : 'ניהול מבצעים' }}</div> -->
+					<div class="header__title col">{{ title$ | async }}</div>
 					<div class="header__burger col image">
 						<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
 					</div>
 				</div>
 			</div>
-
-			<!-- <h2 style="text-align: center" *ngIf="LoadingBack === true">טוען אנא המתן</h2> -->
 		</header>
 
 		<section class="report-table" style="margin-top: 40px">
 			<div class="content">
-				<div style="display: flex; justify-content: space-between; align-items: center">
-					<div class="product-detail__button flex justify-align-center" (click)="showHideFilterPopup(true)">מבצע חדש</div>
+				<div style="display: flex; justify-content: space-between; align-items: center" *ngIf="!loading">
+					<div class="product-detail__button flex justify-align-center" (click)="handleOpenDrawer()">{{ openDrawerTitle$ | async }}</div>
 				</div>
 
 				<div class="report-table__row report-table__row_between"></div>
@@ -29,38 +26,68 @@
 						<mat-spinner color="primary"></mat-spinner>
 					</div>
 					<mat-progress-bar *ngIf="isLoadingProgressBarShowing" style="position: absolute" mode="indeterminate"></mat-progress-bar>
-					<table class="report-table__table" cellspacing="0" *ngIf="allSpecials.length && !loading">
-						<!-- <table class="report-table__table" cellspacing="0" *ngIf="FilterLoading === false && allSpecials.length"> -->
-						<thead class="report-table__table-head">
-							<tr>
-								<th class="report-table__table-head-name" style="width: 40px">קוד</th>
-								<th class="report-table__table-head-name" style="width: 200px">שם</th>
-								<th class="report-table__table-head-name" style="width: 100px">התחלה</th>
-								<th class="report-table__table-head-name" style="width: 100px">סיום</th>
-								<th class="report-table__table-head-name" style="width: 100px">חברה</th>
-								<!-- <th class="report-table__table-head-name" style="width: 100px">עריכה</th> -->
-								<th class="report-table__table-head-name" style="width: 300px">סטטוס</th>
-							</tr>
-						</thead>
-						<tbody class="report-table__table-body">
-							<tr *ngFor="let ata of allSpecials$ | async; index as i">
-								<td class="report-table__table-body-name">{{ ata.SpecialID }}</td>
-								<td class="report-table__table-body-name">{{ ata.Name }}</td>
-								<td class="report-table__table-body-name">{{ ata.StartDate | date : 'dd/MM/yy' }}</td>
-								<td class="report-table__table-body-name">{{ ata.EndDate | date : 'dd/MM/yy' }}</td>
-								<td class="report-table__table-body-name">{{ ata.Company }}</td>
-								<td class="report-table__table-body-name bold">
-									<mat-button-toggle-group name="specialStatus" (change)="handleChangeSpecialStatus($event, ata.SpecialID, ata.SpecialStatus)" [value]="ata.SpecialStatus">
-										<mat-button-toggle #button0 [value]="0">פעיל</mat-button-toggle>
-										<mat-button-toggle #button1 [value]="1">לא פעיל</mat-button-toggle>
-										<mat-button-toggle #button2 [value]="2">פעיל ללא הגבלה</mat-button-toggle>
-									</mat-button-toggle-group>
-								</td>
-							</tr>
-						</tbody>
-					</table>
+					<ng-container *ngIf="allMustIncludeProductsDisplay$ | async as allMustIncludeProducts">
+						<ng-container *ngIf="!loading">
+							<table class="report-table__table" cellspacing="0" *ngIf="isSpecialsMode && allSpecials.length">
+								<!-- <table class="report-table__table" cellspacing="0" *ngIf="FilterLoading === false && allSpecials.length"> -->
+								<thead class="report-table__table-head">
+									<tr>
+										<th class="report-table__table-head-name" style="width: 40px">קוד</th>
+										<th class="report-table__table-head-name" style="width: 200px">שם</th>
+										<th class="report-table__table-head-name" style="width: 100px">התחלה</th>
+										<th class="report-table__table-head-name" style="width: 100px">סיום</th>
+										<th class="report-table__table-head-name" style="width: 100px">חברה</th>
+										<!-- <th class="report-table__table-head-name" style="width: 100px">עריכה</th> -->
+										<th class="report-table__table-head-name" style="width: 300px">סטטוס</th>
+									</tr>
+								</thead>
+								<tbody class="report-table__table-body">
+									<tr *ngFor="let ata of allSpecials$ | async; index as i">
+										<td class="report-table__table-body-name">{{ ata.SpecialID }}</td>
+										<td class="report-table__table-body-name">{{ ata.Name }}</td>
+										<td class="report-table__table-body-name">{{ ata.StartDate | date : 'dd/MM/yy' }}</td>
+										<td class="report-table__table-body-name">{{ ata.EndDate | date : 'dd/MM/yy' }}</td>
+										<td class="report-table__table-body-name">{{ ata.Company }}</td>
+										<td class="report-table__table-body-name bold">
+											<mat-button-toggle-group name="specialStatus" (change)="handleChangeSpecialStatus($event, ata.SpecialID, ata.SpecialStatus)" [value]="ata.SpecialStatus">
+												<mat-button-toggle #button0 [value]="0">פעיל</mat-button-toggle>
+												<mat-button-toggle #button1 [value]="1">לא פעיל</mat-button-toggle>
+												<mat-button-toggle #button2 [value]="2">פעיל ללא הגבלה</mat-button-toggle>
+											</mat-button-toggle-group>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+							<table class="report-table__table" cellspacing="0" *ngIf="isMustIncludeProductsMode">
+								<!-- <table class="report-table__table" cellspacing="0" *ngIf="FilterLoading === false && allSpecials.length"> -->
+								<thead class="report-table__table-head">
+									<tr>
+										<!-- <th class="report-table__table-head-name" style="width: 40px">קוד</th> -->
+										<!-- <th class="report-table__table-head-name" style="width: 200px">שם</th> -->
+										<th class="report-table__table-head-name" style="width: 100px">סוכן</th>
+										<th class="report-table__table-head-name" style="width: 100px">לקוח</th>
+										<th class="report-table__table-head-name" style="width: 100px">סוג תעודה</th>
+										<th class="report-table__table-head-name" style="width: 100px">ערוך</th>
+									</tr>
+								</thead>
+								<tbody class="report-table__table-body">
+									<tr *ngFor="let mustIncludeLine of allMustIncludeProducts; index as i">
+										<!-- <td class="report-table__table-body-name">{{ mustIncludeLine.id }}</td> -->
+										<td class="report-table__table-body-name">{{ mustIncludeLine.agent || 'כל הסוכנים' }}</td>
+										<td class="report-table__table-body-name">{{ mustIncludeLine.clientid || 'כל הלקוחות' }}</td>
+										<td class="report-table__table-body-name">{{ mustIncludeLine.doctype || 'כל התעודות' }}</td>
+										<td class="report-table__table-body-name">
+											<button mat-icon-button (click)="handleOpenEditMustIncludeProduct(mustIncludeLine)">
+												<mat-icon color="primary">edit</mat-icon>
+											</button>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</ng-container>
 
-					<h1 *ngIf="!allSpecials.length">אין נתונים להציג</h1>
+						<h1 *ngIf="!allSpecials.length && !allMustIncludeProducts.length && !loading">אין נתונים להציג</h1>
+					</ng-container>
 					<!-- <h1 *ngIf="FilterLoading === false && !allSpecials.length">אין נתונים להציג</h1> -->
 				</div>
 				<!-- <ng-template #allocationTable>
@@ -126,8 +153,8 @@
 							<button mat-raised-button color="primary" (click)="closeDrawer()">סגור</button>
 						</div>
 
-						<ng-template #specialChangeBlock>
-							<form [formGroup]="form" dir="rtl" autocomplete="off" class="flex flex-column gap" (ngSubmit)="handleFormSubmit()">
+						<ng-template #specialChangeBlock [ngSwitch]="pageMode$ | async">
+							<form *ngSwitchCase="'specials'" [formGroup]="form" dir="rtl" autocomplete="off" class="flex flex-column gap" (ngSubmit)="handleFormSubmit()">
 								<mat-form-field color="primary">
 									<mat-label>שם</mat-label>
 									<input matInput placeholder="שם" type="text" formControlName="Name" required />
@@ -174,23 +201,23 @@
 									</mat-radio-group>
 								</div>
 								<!--
-								<div class="flex gap">
-									<mat-form-field color="primary" appearance="fill">
-										<mat-error *ngIf="form.controls.clients.invalid">שדה חסר או אינו תקין</mat-error>
-										<mat-label>לקוחות</mat-label>
-										<mat-select formControlName="clients" multiple placeholder="לקוחות">
-											<mat-option *ngFor="let client of allClients" value="{{ client }}">{{ client.Client_Name }}</mat-option>
-										</mat-select>
-									</mat-form-field>
-									<button mat-raised-button color="primary" class="button-inside-form-field" type="button" (click)="resetClientSelection()">אפס</button>
-								</div> -->
+									<div class="flex gap">
+										<mat-form-field color="primary" appearance="fill">
+											<mat-error *ngIf="form.controls.clients.invalid">שדה חסר או אינו תקין</mat-error>
+											<mat-label>לקוחות</mat-label>
+											<mat-select formControlName="clients" multiple placeholder="לקוחות">
+												<mat-option *ngFor="let client of allClients" value="{{ client }}">{{ client.Client_Name }}</mat-option>
+											</mat-select>
+										</mat-form-field>
+										<button mat-raised-button color="primary" class="button-inside-form-field" type="button" (click)="resetClientSelection()">אפס</button>
+									</div> -->
 								<!-- <mat-form-field color="primary" appearance="fill">
-									<mat-error *ngIf="form.controls.products.invalid">שדה חסר או אינו תקין</mat-error>
-									<mat-label>מוצרים</mat-label>
-									<mat-select formControlName="products" multiple placeholder="מוצרים">
-										<mat-option *ngFor="let product of allProducts" value="{{ product }}">{{ product.Product_Name }}</mat-option>
-									</mat-select>
-								</mat-form-field> -->
+										<mat-error *ngIf="form.controls.products.invalid">שדה חסר או אינו תקין</mat-error>
+										<mat-label>מוצרים</mat-label>
+										<mat-select formControlName="products" multiple placeholder="מוצרים">
+											<mat-option *ngFor="let product of allProducts" value="{{ product }}">{{ product.Product_Name }}</mat-option>
+										</mat-select>
+									</mat-form-field> -->
 								<button mat-raised-button color="primary" type="button" (click)="handleProductPopupOpen()">
 									{{ isEdittingSpecial ? '' : 'הוסף' }} מוצרים <span *ngIf="selectedProducts.value.length">({{ selectedProducts.value.length }})</span>
 								</button>
@@ -200,6 +227,180 @@
 									</span>
 									<button class="report-table-popup__button" [ngClass]="{ darken: form.invalid }">{{ isEdittingSpecial ? 'ערוך' : 'אשר' }}</button>
 								</div>
+							</form>
+							<form *ngSwitchCase="'must-include'" [formGroup]="mustIncludeForm" dir="rtl" autocomplete="off" class="flex flex-column gap" (ngSubmit)="handleMustIncludeFormSubmit()">
+								<!-- <mat-form-field color="primary">
+									<mat-label>שם</mat-label>
+									<input matInput placeholder="שם" type="text" formControlName="Name" required />
+									<mat-error>שדה חסר או אינו תקין</mat-error>
+								</mat-form-field> -->
+								<!-- <mat-form-field color="primary">
+									<mat-label>התראה</mat-label>
+									<input matInput placeholder="התראה" type="text" formControlName="Msg" required />
+									<mat-error>שדה חסר או אינו תקין</mat-error>
+								</mat-form-field> -->
+								<!-- <mat-form-field color="primary" *ngIf="!isOnlyAgentAlerts">
+									<mat-label>סוג התראה</mat-label>
+									<mat-select formControlName="MsgType">
+										<mat-option *ngFor="let type of msgTypes" [value]="type.msgType">
+											{{ type.msgText }}
+										</mat-option>
+									</mat-select>
+									<mat-error *ngIf="form.controls.MsgType.invalid">שדה חסר או אינו תקין</mat-error>
+								</mat-form-field> -->
+								<!-- <mat-form-field color="primary" *ngIf="shouldAllowTimeSelection$ | async">
+									<mat-label>בחר שעה</mat-label>
+									<input matInput placeholder="התראה" type="time" formControlName="time" required />
+									<mat-error *ngIf="form.controls.time.invalid">שדה חסר או אינו תקין</mat-error>
+								</mat-form-field> -->
+
+								<mat-checkbox formControlName="shouldAffectAllClients" color="primary">כל הלקוחות</mat-checkbox>
+
+								<ng-container *ngIf="shouldShowClientAutocomplete$ | async">
+									<mat-form-field color="primary">
+										<mat-label>בחר לקוח</mat-label>
+										<input type="text" matInput [matAutocomplete]="auto" formControlName="clientsSearch" />
+										<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnClients" (optionSelected)="handleAutocompleteSelect($event, 'clients')">
+											<mat-option *ngFor="let client of allClientsDisplay$ | async" [value]="client.ClientId" style="direction: rtl">
+												<span style="unicode-bidi: isolate">{{ client.ClientId }}</span> -
+												<span style="unicode-bidi: isolate">{{ client.Client_Name }}</span>
+											</mat-option>
+										</mat-autocomplete>
+									</mat-form-field>
+									<mat-chip-list dir="rtl">
+										<mat-chip *ngFor="let client of mustIncludeForm.controls.clients.value; let i = index" style="padding: 0 12px">
+											{{ client }}
+											<button matChipRemove (click)="chipClicked(i, 'clients')">
+												<mat-icon>cancel</mat-icon>
+											</button>
+										</mat-chip>
+										<mat-error *ngIf="mustIncludeForm.controls.clients.getError('invalidArray') && mustIncludeForm.controls.clients.touched"
+											>יש לבחור לפחות לקוח אחד, או לסמן מחדש 'כל הלקוחות'</mat-error
+										>
+									</mat-chip-list>
+								</ng-container>
+								<ng-container *ngIf="shouldAllowAgentSelection">
+									<mat-checkbox formControlName="shouldAffectAllAgents" color="primary">כל הסוכנים</mat-checkbox>
+
+									<ng-container *ngIf="shouldShowAgentAutocomplete$ | async">
+										<mat-form-field color="primary">
+											<mat-label>בחר סוכן</mat-label>
+											<input type="text" matInput [matAutocomplete]="auto" formControlName="agentsSearch" />
+											<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnClients" (optionSelected)="handleAutocompleteSelect($event, 'clients')">
+												<mat-option *ngFor="let agent of allAgentsDisplay$ | async" [value]="agent.AgentID" style="direction: rtl">
+													<span style="unicode-bidi: isolate">{{ agent.AgentID }}</span> -
+													<span style="unicode-bidi: isolate">{{ agent.UserName }}</span>
+												</mat-option>
+											</mat-autocomplete>
+										</mat-form-field>
+										<mat-chip-list dir="rtl">
+											<mat-chip *ngFor="let agent of mustIncludeForm.controls.agents.value; let i = index" style="padding: 0 12px">
+												{{ agent }}
+												<button matChipRemove (click)="chipClicked(i, 'agents')">
+													<mat-icon>cancel</mat-icon>
+												</button>
+											</mat-chip>
+											<mat-error *ngIf="mustIncludeForm.controls.agents.getError('invalidArray') && mustIncludeForm.controls.agents.touched">יש לבחור לפחות סוכן אחד'</mat-error>
+										</mat-chip-list>
+									</ng-container>
+								</ng-container>
+								<ng-container>
+									<mat-form-field color="primary" style="width: 70vw">
+										<mat-label>פריטי בסיס</mat-label>
+										<input type="text" matInput [matAutocomplete]="auto" formControlName="productsASearch" />
+										<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleAutocompleteSelect($event, 'productsA')">
+											<mat-option *ngFor="let product of productsADisplay$ | async" [value]="product.ProductId" style="direction: rtl">
+												<span style="unicode-bidi: isolate">{{ product.ProductId }}</span> -
+												<span style="unicode-bidi: isolate">{{ product.Product_Name }}</span>
+											</mat-option>
+										</mat-autocomplete>
+									</mat-form-field>
+									<mat-chip-list dir="rtl">
+										<mat-chip *ngFor="let productA of mustIncludeForm.controls.productsA.value; let i = index" style="padding: 0 12px">
+											{{ productA }}
+											<button matChipRemove (click)="chipClicked(i, 'productsA')">
+												<mat-icon>cancel</mat-icon>
+											</button>
+										</mat-chip>
+										<mat-error *ngIf="mustIncludeForm.controls.productsA.getError('invalidArray') && mustIncludeForm.controls.productsA.touched">יש לבחור לפחות פריט אחד'</mat-error>
+									</mat-chip-list>
+								</ng-container>
+								<ng-container>
+									<mat-form-field color="primary" style="width: 70vw">
+										<mat-label>פריטי חובה</mat-label>
+										<input type="text" matInput [matAutocomplete]="auto" formControlName="productsBSearch" />
+										<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleAutocompleteSelect($event, 'productsB')">
+											<mat-option *ngFor="let product of productsBDisplay$ | async" [value]="product.ProductId" style="direction: rtl">
+												<span style="unicode-bidi: isolate">{{ product.ProductId }}</span> -
+												<span style="unicode-bidi: isolate">{{ product.Product_Name }}</span>
+											</mat-option>
+										</mat-autocomplete>
+									</mat-form-field>
+									<mat-chip-list dir="rtl">
+										<mat-chip *ngFor="let productB of mustIncludeForm.controls.productsB.value; let i = index" style="padding: 0 12px">
+											{{ productB }}
+											<button matChipRemove (click)="chipClicked(i, 'productsB')">
+												<mat-icon>cancel</mat-icon>
+											</button>
+										</mat-chip>
+										<mat-error *ngIf="mustIncludeForm.controls.productsB.getError('invalidArray') && mustIncludeForm.controls.productsB.touched">יש לבחור לפחות פריט אחד'</mat-error>
+									</mat-chip-list>
+								</ng-container>
+								<!-- <ng-container *ngIf="(shouldAllowAgentSelection$ | async) && !isOnlyAgentAlerts">
+									<mat-checkbox formControlName="shouldAffectAllAgents" color="primary">כל הסוכנים</mat-checkbox>
+
+									<ng-container *ngIf="shouldShowAgentAutocomplete$ | async">
+										<mat-form-field color="primary">
+											<mat-label>בחר סוכן</mat-label>
+											<input type="text" matInput [matAutocomplete]="auto" formControlName="agentsSearch" />
+											<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnAgents" (optionSelected)="handleAutocompleteSelect($event, 'agents')">
+												<mat-option *ngFor="let agent of allAgents$ | async" [value]="agent" style="direction: rtl">
+													<span style="unicode-bidi: isolate">{{ agent.AgentID }}</span> -
+													<span style="unicode-bidi: isolate">{{ agent.UserName }}</span>
+												</mat-option>
+											</mat-autocomplete>
+										</mat-form-field>
+										<mat-chip-list dir="rtl">
+											<mat-chip *ngFor="let agent of form.controls.agents.value; let i = index" style="padding: 0 12px">
+												{{ agent.UserName }}
+												<button matChipRemove (click)="chipClicked(i, 'agents')">
+													<mat-icon>cancel</mat-icon>
+												</button>
+											</mat-chip>
+											<mat-error *ngIf="form.controls.agents.getError('invalidArray') && form.controls.agents.touched">יש לבחור לפחות סוכן אחד, או לסמן מחדש 'כל הסוכנים'</mat-error>
+										</mat-chip-list>
+									</ng-container>
+								</ng-container> -->
+								<!-- <mat-checkbox formControlName="shouldBlockAgent" color="primary">עצירת סוכן</mat-checkbox> -->
+
+								<!-- <div *ngIf="shouldShowStatusSelection" class="flex radio-row">
+									<label>סטטוס: </label>
+									<mat-radio-group formControlName="Active" color="primary">
+										<mat-radio-button value="0">פעיל</mat-radio-button>
+										<mat-radio-button value="1">לא פעיל</mat-radio-button>
+										<mat-radio-button value="2">תקופה</mat-radio-button>
+									</mat-radio-group>
+								</div> -->
+
+								<!-- <ng-container *ngIf="shouldShowDateSelection$ | async">
+									<mat-form-field color="primary">
+										<mat-label>משך התראה</mat-label>
+										<mat-error *ngIf="form.controls.StartDate.invalid || form.controls.EndDate.invalid">תאריך אינו תקין</mat-error>
+										<mat-date-range-input [rangePicker]="picker" [min]="dates.min" [max]="dates.max" (click)="picker.open()">
+											<input matStartDate readonly="true" formControlName="StartDate" />
+											<input matEndDate readonly="true" formControlName="EndDate" />
+										</mat-date-range-input>
+										<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+										<mat-date-range-picker #picker></mat-date-range-picker>
+									</mat-form-field>
+									<div class="flex justify-evenly">
+										<button mat-stroked-button color="primary" type="button" (click)="handleDateChange('month')">חודש</button>
+										<button mat-stroked-button color="primary" type="button" (click)="handleDateChange('year')">שנה</button>
+									</div>
+								</ng-container> -->
+								<!-- <div class="report-table-popup__button-wrapper" style="position: relative">
+									<button class="report-table-popup__button" [ngClass]="{ darken: form.invalid }">{{ isEdittingAlert ? 'ערוך' : 'אשר' }}</button>
+								</div> -->
 							</form>
 						</ng-template>
 					</div>

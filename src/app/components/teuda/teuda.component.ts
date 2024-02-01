@@ -88,6 +88,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	CustDiscountShow = 0;
 	CustDiscountShowVat = 0;
 
+	transactionID = '';
+	authManpikNoShovarNumber = '';
+
 	StatusOrder = 0;
 
 	online;
@@ -932,7 +935,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	SendTeudaFunction() {
+	async SendTeudaFunction() {
 		// check must-include-products
 		const mustIncludeCheck = this._mustIncludeProducts.handleCheckMustIncludeProducts(this.AllOrder);
 
@@ -940,14 +943,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			case 'ok':
 				break;
 			case 'stop':
-				// alert(`לא ניתן לסיים ללא מוצרי חובה. ${mustIncludeCheck.productIds.join(', ')}`);
-				const arr = [`לא ניתן לסיים ללא מוצרי חובה.`, ...mustIncludeCheck.productIds.map(id => ` ${id}`)];
-				this._alert.customAlert(arr);
-				// TODO replace popup with _alert service popup
-				// products-list.map to product names of groupB
+				this._alert.customAlert([`לא ניתן לסיים ללא מוצרי חובה.`, ...mustIncludeCheck.productIds.map(id => ` ${id}`)]);
 				return;
 			case 'alert':
-				const promptUser = confirm(`שים לב, ישנם מוצרי חובה לתעודה זו. האם להמשיך?${mustIncludeCheck.productIds.join(', ')}`);
+				const promptUser = await this._alert.customConfirmAlert([`שים לב, ישנם מוצרי חובה לתעודה זו. האם להמשיך?`, ...mustIncludeCheck.productIds.map(id => ` ${id}`)]);
 				if (!promptUser) return;
 				break;
 			default:
@@ -1284,8 +1283,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.router.navigate(['clients']);
 			return;
 		}
-
-		
 
 		const docminHandle = this._docMin.handleDocMinTeudaActions(this.allDocMinTeuda, this.TotalSumOAllOrder);
 
@@ -2710,6 +2707,14 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					this._ss.OrderInProcess = false;
 
 					return;
+				}
+
+				if (response.authManpikNo) {
+					this.authManpikNoShovarNumber = response.authManpikNo;
+				}
+
+				if (response.TransactionID) {
+					this.transactionID = response.TransactionID;
 				}
 
 				localStorage.setItem('res', JSON.stringify(response));

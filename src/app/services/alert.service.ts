@@ -125,12 +125,31 @@ export class AlertService {
 		if (typeof alert === 'string') {
 			alert = [{ ...dummyAlert, Msg: alert }] as Alert[];
 		}
-		if (Array.isArray(alert) && typeof alert[0] === 'string'){
+		if (Array.isArray(alert) && typeof alert[0] === 'string') {
 			alert = alert.map(msg => ({ ...dummyAlert, Msg: msg }));
 		}
 		this.dialog.open(AlertDialogComponent, {
 			width: '250px',
 			data: { alerts: alert },
+		});
+	}
+
+	customConfirmAlert(alert: Alert[] | string | string[]) {
+		return new Promise<boolean>(resolve => {
+			if (typeof alert === 'string') {
+				alert = [{ ...dummyAlert, Msg: alert }] as Alert[];
+			}
+			if (Array.isArray(alert) && typeof alert[0] === 'string') {
+				alert = alert.map(msg => ({ ...dummyAlert, Msg: msg }));
+			}
+			const dialogRef = this.dialog.open(AlertDialogComponent, {
+				width: '250px',
+				data: { alerts: alert, confirmAction: true },
+			});
+
+			dialogRef.afterClosed().subscribe(result => {
+				resolve(result);
+			});
 		});
 	}
 

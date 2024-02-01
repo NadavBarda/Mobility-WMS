@@ -7,10 +7,10 @@ export const CreditOrderDoctypes = {
 
 export const BackendCreditTerms = {
 	CREDIT: 1,
-	DEBIT: 3,
+	DIRECT: 3,
 	PAYMENTS: 8,
 	1: 'CREDIT',
-	3: 'DEBIT',
+	3: 'DIRECT',
 	8: 'PAYMENTS',
 } as const;
 
