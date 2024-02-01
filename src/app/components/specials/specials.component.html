@@ -307,11 +307,11 @@
 								<ng-container>
 									<mat-form-field color="primary" style="width: 70vw">
 										<mat-label>פריטי בסיס</mat-label>
-										<input type="text" matInput [matAutocomplete]="auto" formControlName="productsASearch" />
-										<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleAutocompleteSelect($event, 'productsA')">
-											<mat-option *ngFor="let product of productsADisplay$ | async" [value]="product.ProductId" style="direction: rtl">
-												<span style="unicode-bidi: isolate">{{ product.ProductId }}</span> -
-												<span style="unicode-bidi: isolate">{{ product.Product_Name }}</span>
+										<input type="text" matInput [matAutocomplete]="autoA" formControlName="productsASearch" />
+										<mat-autocomplete #autoA="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleAutocompleteSelect($event, 'productsA')">
+											<mat-option *ngFor="let productA of productsADisplay$ | async" [value]="productA.ProductId" style="direction: rtl">
+												<span style="unicode-bidi: isolate">{{ productA.ProductId }}</span> -
+												<span style="unicode-bidi: isolate">{{ productA.Product_Name }}</span>
 											</mat-option>
 										</mat-autocomplete>
 									</mat-form-field>
@@ -328,11 +328,11 @@
 								<ng-container>
 									<mat-form-field color="primary" style="width: 70vw">
 										<mat-label>פריטי חובה</mat-label>
-										<input type="text" matInput [matAutocomplete]="auto" formControlName="productsBSearch" />
-										<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleAutocompleteSelect($event, 'productsB')">
-											<mat-option *ngFor="let product of productsBDisplay$ | async" [value]="product.ProductId" style="direction: rtl">
-												<span style="unicode-bidi: isolate">{{ product.ProductId }}</span> -
-												<span style="unicode-bidi: isolate">{{ product.Product_Name }}</span>
+										<input type="text" matInput [matAutocomplete]="autoB" formControlName="productsBSearch" />
+										<mat-autocomplete #autoB="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleAutocompleteSelect($event, 'productsB')">
+											<mat-option *ngFor="let productB of productsBDisplay$ | async" [value]="productB.ProductId" style="direction: rtl">
+												<span style="unicode-bidi: isolate">{{ productB.ProductId }}</span> -
+												<span style="unicode-bidi: isolate">{{ productB.Product_Name }}</span>
 											</mat-option>
 										</mat-autocomplete>
 									</mat-form-field>

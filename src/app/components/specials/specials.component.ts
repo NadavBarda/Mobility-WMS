@@ -184,16 +184,24 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		map(value => value.filter(v => !this.mustIncludeForm.controls.agents.value.includes(v.AgentID))),
 	);
 
-	productsADisplay$ = combineLatest([this.mustIncludeForm.controls.productsASearch.valueChanges.pipe(startWith('')), this.allProductsA$]).pipe(
+	productsADisplay$ = combineLatest([
+		this.mustIncludeForm.controls.productsASearch.valueChanges.pipe(startWith('')),
+		this.allProductsA$,
+		this.mustIncludeForm.controls.productsBSearch.valueChanges.pipe(startWith('')),
+	]).pipe(
 		map(([value, products]) => {
 			return (
 				value ? products.filter(product => product.Product_Name.toLowerCase().includes(value.toLowerCase()) || product.ProductId.toLowerCase().includes(value.toLowerCase())) : products
 			).slice(0, 50);
 		}),
-		map(value => value.filter(v => !this.mustIncludeForm.controls.productsA.value.includes(v.ProductId))),
+		map(value => value.filter(v => !this.mustIncludeForm.controls.productsA.value.includes(v.ProductId) && !this.mustIncludeForm.controls.productsB.value.includes(v.ProductId))),
 	);
 
-	productsBDisplay$ = combineLatest([this.mustIncludeForm.controls.productsBSearch.valueChanges.pipe(startWith('')), this.allProductsB$]).pipe(
+	productsBDisplay$ = combineLatest([
+		this.mustIncludeForm.controls.productsBSearch.valueChanges.pipe(startWith('')),
+		this.allProductsB$,
+		this.mustIncludeForm.controls.productsASearch.valueChanges.pipe(startWith('')),
+	]).pipe(
 		map(([value, products]) => {
 			console.log(this.mustIncludeForm.value);
 			return (
