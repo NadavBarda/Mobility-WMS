@@ -2527,7 +2527,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	NoAmount = [];
 
-	MoveToTeuda() {
+	async MoveToTeuda() {
 		if (this.isRallyanceReclamation) return;
 
 		const isCheckOk = this.performObligoOrBlockCheckOnChosenClient(false, true);
@@ -2582,14 +2582,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			case 'ok':
 				break;
 			case 'stop':
-				// alert(`לא ניתן לסיים ללא מוצרי חובה. ${mustIncludeCheck.productIds.join(', ')}`);
-				const arr = [`לא ניתן לסיים ללא מוצרי חובה.`, ...mustIncludeCheck.productIds.map(id => ` ${id}`)];
-				this._alert.customAlert(arr);
-				// TODO replace popup with _alert service popup
-				// products-list.map to product names of groupB
+				this._alert.customAlert([`לא ניתן לסיים ללא מוצרי חובה.`, ...mustIncludeCheck.productIds.map(id => ` ${id}`)]);
 				return;
 			case 'alert':
-				const promptUser = confirm(`שים לב, ישנם מוצרי חובה לתעודה זו. האם להמשיך?${mustIncludeCheck.productIds.join(', ')}`);
+				const promptUser = await this._alert.customConfirmAlert([`שים לב, ישנם מוצרי חובה לתעודה זו. האם להמשיך?`, ...mustIncludeCheck.productIds.map(id => ` ${id}`)]);
+
 				if (!promptUser) return;
 				break;
 			default:
@@ -2657,23 +2654,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		// TODO Figure out how to denest this. Last Time I tried it broke the app for some users
 		if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + (+this._ss.OneClientInfo.AddObligo || 0) < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
-		} else {
-			if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
-				if (useParameterToBlockFromSending && this.blockBeforeSendTeudaIfObligoWarning) {
-					alert('חסימה עקב חריגת אובליגו');
-					// history.back();
-					return false;
-				}
-				alert('התראה: חריגת אובליגו ');
-			}
-
-			if (this._ss.OneClientInfo.BCO === 2 && this._ss.NoObligoCheck !== 1) {
-				alert(' חסימה עקב חריגת אובליגו ');
-				this.router.navigate(['clients']);
+			return true;
+		}
+		if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
+			if (useParameterToBlockFromSending && this.blockBeforeSendTeudaIfObligoWarning) {
+				alert('חסימה עקב חריגת אובליגו');
+				// history.back();
 				return false;
 			}
+			alert('התראה: חריגת אובליגו ');
+		}
+
+		if (this._ss.OneClientInfo.BCO === 2 && this._ss.NoObligoCheck !== 1) {
+			alert(' חסימה עקב חריגת אובליגו ');
+			this.router.navigate(['clients']);
+			return false;
 		}
 
 		return true;

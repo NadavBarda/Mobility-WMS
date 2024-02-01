@@ -8,7 +8,7 @@ import { Alert, MsgType, MsgTypeText } from 'src/app/Interfaces/alerts';
 	styleUrls: ['./alert-dialog.component.scss'],
 })
 export class AlertDialogComponent implements OnDestroy {
-	constructor(private dialogRef: MatDialogRef<AlertDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: { alerts: Alert[] }) {}
+	constructor(private dialogRef: MatDialogRef<AlertDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: { alerts: Alert[]; confirmAction?: boolean }) {}
 
 	ngOnDestroy(): void {
 		if (this.data.alerts.some(alert => alert.JSON.block)) {
@@ -19,6 +19,9 @@ export class AlertDialogComponent implements OnDestroy {
 	messages = this.data.alerts.map(alert => alert.Msg);
 
 	onNoClick(): void {
-		this.dialogRef.close();
+		this.dialogRef.close(false);
+	}
+	onYesClick(): void {
+		this.dialogRef.close(true);
 	}
 }

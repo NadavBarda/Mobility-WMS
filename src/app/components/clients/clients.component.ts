@@ -39,6 +39,8 @@ import {
 } from 'src/app/Utility/constants-doctype';
 import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { ReclamationService } from 'src/app/services/reclamation.service';
+import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
+import { MatDialog } from '@angular/material/dialog';
 
 export const TEUDA_TYPES = [
 	DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -76,6 +78,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		private _cc: CreditCardService,
 		public _doctype: DoctypeService,
 		private _reclamation: ReclamationService,
+		private _mustIncludeProducts: MustIncludeProductsService,
+		private dialog: MatDialog,
 	) {}
 
 	readonly form = this._fb.group({
@@ -2216,7 +2220,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	ResForConfirmedOrder;
 
-	SendingTeuda() {
+	async SendingTeuda() {
 		const isEmptyProduct = this.AllOrder.find(order => !order.TeudaPackQuantity && !order.TeudaQuantity && !order.TeudaBonusQuantity && order.SpecialID == null);
 
 		if (isEmptyProduct) {
@@ -2224,6 +2228,31 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.ButtonsShowSentAllTeudotOne = false;
 			this.CancelSendOpenTeudotOne();
 			return;
+		}
+
+		// check must-include-products
+		const mustIncludeCheck = this._mustIncludeProducts.handleCheckMustIncludeProducts(this.AllOrder);
+
+		switch (mustIncludeCheck.result) {
+			case 'ok':
+				break;
+			case 'stop':
+				this._alert.customAlert([`לא ניתן לסיים ללא מוצרי חובה.`, ...mustIncludeCheck.productIds.map(id => ` ${id}`)]);
+				this.ButtonsShowSentAllTeudotOne = false;
+				this.dialog.afterAllClosed.subscribe(() => {
+					this.CancelSendOpenTeudotOne();
+				});
+				return;
+			case 'alert':
+				const promptUser = await this._alert.customConfirmAlert([`שים לב, ישנם מוצרי חובה לתעודה זו. האם להמשיך?`, ...mustIncludeCheck.productIds.map(id => ` ${id}`)]);
+
+				if (!promptUser) {
+					this.ButtonsShowSentAllTeudotOne = false;
+					this.CancelSendOpenTeudotOne();
+				}
+				break;
+			default:
+				break;
 		}
 
 		this.TotalSumOAllOrder = 0;
@@ -2815,7 +2844,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		window.location.reload();
 	}
 
-	SendOpenTeudotOneConfirm(ClientId, TypeNum, company, Type) {
+	async SendOpenTeudotOneConfirm(ClientId, TypeNum, company, Type) {
 		if (TypeNum === null) {
 			alert('ישנה שגיאה בשליחת התעודה');
 			return;
@@ -2841,6 +2870,31 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.ButtonsShowSentAllTeudotOne = false;
 			this.CancelSendOpenTeudotOne();
 			return;
+		}
+
+		// check must-include-products
+		const mustIncludeCheck = this._mustIncludeProducts.handleCheckMustIncludeProducts(this.AllOrder);
+
+		switch (mustIncludeCheck.result) {
+			case 'ok':
+				break;
+			case 'stop':
+				this._alert.customAlert([`לא ניתן לסיים ללא מוצרי חובה.`, ...mustIncludeCheck.productIds.map(id => ` ${id}`)]);
+				this.ButtonsShowSentAllTeudotOne = false;
+				this.dialog.afterAllClosed.subscribe(() => {
+					this.CancelSendOpenTeudotOne();
+				});
+				return;
+			case 'alert':
+				const promptUser = await this._alert.customConfirmAlert([`שים לב, ישנם מוצרי חובה לתעודה זו. האם להמשיך?`, ...mustIncludeCheck.productIds.map(id => ` ${id}`)]);
+
+				if (!promptUser) {
+					this.ButtonsShowSentAllTeudotOne = false;
+					this.CancelSendOpenTeudotOne();
+				}
+				break;
+			default:
+				break;
 		}
 
 		this.ButtonsShowSentAllTeudotOne = true;

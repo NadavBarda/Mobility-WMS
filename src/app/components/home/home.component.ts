@@ -35,6 +35,7 @@ import { CustomerInformationOverrideModalComponent } from './customerInformation
 import { MatDialog } from '@angular/material/dialog';
 import { RallyanceReclamationNavigation } from 'src/app/Interfaces/reclamations';
 import { RALLYANCE_RECLAMATION_APP_PATH } from 'src/app/services/reclamation.service';
+import { CreditCardService } from 'src/app/services/credit-card.service';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -62,6 +63,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		private _style: AppStyleService,
 		public _alert: AlertService,
 		private dialog: MatDialog,
+		private _cc: CreditCardService,
 	) {
 		super();
 	}
@@ -886,6 +888,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.refreshServicesParameters();
 		this._user.refreshUserParams();
 		this._alert.refreshAlertsParams();
+		this._cc.refreshParameters();
 	}
 
 	refreshCustomerParameters() {

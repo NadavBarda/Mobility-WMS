@@ -16,6 +16,9 @@ export class MustIncludeProductsService {
 	};
 	constructor(private _ss: StoreService) {}
 
+	showAgentSelectionInManagement = false;
+	showDoctypeSelectionInManagement = false;
+
 	private checkResult(result: 'ok' | MustIncludeProductsActions, productIds: string[]): { result: 'ok' | MustIncludeProductsActions; productIds: string[] } {
 		return { result, productIds };
 	}

@@ -39,6 +39,9 @@ export class ReceiptsService {
 
 	lastDocnumSent;
 
+	lastTransactionID = '';
+	lastAuthManpikNoShovarNumber = '';
+
 	receiptsWaitingToBeSent: NewReceiptBodyWithClientName[] = [];
 
 	//TODO move parameters to store
@@ -138,6 +141,7 @@ export class ReceiptsService {
 
 	resetAllState() {
 		this.lastDocnumSent = this.emailForReceipt = null;
+		this.lastTransactionID = this.lastAuthManpikNoShovarNumber = '';
 		this.receiptSent = this.sendingErroredWithTimeoutAndCredit = false;
 		this.chequesArray = [];
 		document.body.classList.remove('no-scroll');
