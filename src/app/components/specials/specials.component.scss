@@ -809,10 +809,6 @@ tbody {
 	margin: 1.34375em;
 }
 
-.gap {
-	gap: 16px;
-}
-
 * {
 	& td {
 		&.bold {
@@ -877,4 +873,14 @@ input::-webkit-inner-spin-button {
 /* Firefox */
 input[type='number'] {
 	-moz-appearance: textfield;
+}
+
+.must-include-form {
+	overflow: auto;
+	max-height: 90vh;
+}
+
+mat-accordion{
+	overflow: auto;
+	
 }

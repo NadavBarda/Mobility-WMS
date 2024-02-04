@@ -11,7 +11,7 @@ $custom-typography: mat.define-typography-config(
 
 $custom-theme: mat.define-light-theme(
 	(
-		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,,,,,,
+		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,,,,,,,
 	)
 );
 
@@ -26,6 +26,7 @@ body {
 	overscroll-behavior: none;
 	accent-color: var(--main-color);
 	-webkit-font-smoothing: antialiased;
+
 }
 
 body {
@@ -87,6 +88,10 @@ button {
 	--viewtype_big-itemsize: 644px;
 	--viewtype_big-image: 644px;
 }
+
+// body{
+// 	font-size:var(--base-font-size, 16px) !important;
+// }
 
 .order-popup__content {
 	overflow: auto;
@@ -1497,12 +1502,12 @@ a {
 	}
 }
 
-.warning{
-	&-color{
+.warning {
+	&-color {
 		color: #ffa452;
 	}
 
-	&-background{
+	&-background {
 		background: #ffa452;
 	}
 }
@@ -1893,27 +1898,26 @@ snack-bar-container.snack-bar {
 	color: var(--valid-color) !important;
 }
 
-
-.mat-button-toggle-appearance-standard{
+.mat-button-toggle-appearance-standard {
 	background: var(--main-color);
-	color:var(--secondary-color);
- }
+	color: var(--secondary-color);
+}
 
-mat-form-field.bold-placeholder input{
+mat-form-field.bold-placeholder input {
 	font-weight: 700 !important;
 }
 
-.fixed-table-headers{
-	position:sticky;
-	top:0;
-	background:white;
+.fixed-table-headers {
+	position: sticky;
+	top: 0;
+	background: white;
 }
 
-.remark-input{
+.remark-input {
 	border: 4px solid black !important;
 }
 
-.marker-pdf-button{
+.marker-pdf-button {
 	width: 100%;
 	border-radius: 40px;
 	font-size: 12px;

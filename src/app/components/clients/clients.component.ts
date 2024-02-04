@@ -406,8 +406,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		//   localStorage.removeItem('NavigateToClientSection')
 		// }
 
-		// Cleanup from products, teuda, clientcard,client-hovot components
-		this._ss.cleanupForProductsPage();
+		this.cleanupForOtherPages();
 
 		this._ss.UserNameConnected = localStorage.getItem('UserName');
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
@@ -714,6 +713,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.destroy$.next();
 		this.destroy$.complete();
+	}
+
+	cleanupForOtherPages() {
+		// Cleanup from products, teuda, clientcard,client-hovot components
+		this._ss.cleanupForProductsPage();
+
+		this._mustIncludeProducts.cleanup();
 	}
 
 	Sapakim() {
@@ -4222,13 +4228,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			if (this._ss.CustomerInformation.MustIncludeProducts === '1') {
 				this.Status = 'מעדכן מוצרי חובה';
 				await new Promise<void>(resolve => {
-					this._ss
+					this._mustIncludeProducts
 						.getMustIncludeProducts()
 						.pipe(catchError(() => of('')))
 						.subscribe({
 							next: res => {
 								if (typeof res !== 'string' && res.recordset.length) {
-									localStorage.setItem('MustIncludeProducts', compress(JSON.stringify(res.recordset)));
+									this._mustIncludeProducts.replaceStoredMustIncludeProducts(res.recordset);
 								}
 
 								resolve();

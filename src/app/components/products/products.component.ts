@@ -368,6 +368,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		if (this._ss.CustomerInformation.MustIncludeProducts === '1') {
+			this._mustIncludeProducts.fetchRelevantMustIncludeProductsForCurrentTeuda();
+		}
+
 		this.online = window.navigator.onLine;
 
 		if (this.windowWidth > TABLET_RESOLUTION_CUTOFF) {

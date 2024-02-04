@@ -455,16 +455,21 @@ export type MustIncludeProducts = {
 	JSON: string;
 };
 
-export type MustIncludeProductsActions = 'stop' | 'alert';
+export type MustIncludeProductsPOSTBody = Omit<MustIncludeProducts, 'id'>;
+
+
 export const mustIncludeOperators = ['gt', 'lt', 'gtTotal', 'ltTotal'] as const;
+export const mustIncludeActions = ['stop', 'alert'] as const;
+export type MustIncludeProductsActions = typeof mustIncludeActions[number];
 export type MustIncludeProductsOperators = typeof mustIncludeOperators[number];
+export type MustIncludeProductsJSONPart = {
+	productsA: string[];
+	productsB: string[];
+	operator: MustIncludeProductsOperators;
+	quantity: number;
+	action: MustIncludeProductsActions;
+};
 
 export type MustIncludeProductsParsed = Omit<MustIncludeProducts, 'JSON'> & {
-	JSON: {
-		productsA: string[];
-		productsB: string[];
-		operator: MustIncludeProductsOperators;
-		quantity: number;
-		action: MustIncludeProductsActions;
-	};
+	JSON: MustIncludeProductsJSONPart;
 };

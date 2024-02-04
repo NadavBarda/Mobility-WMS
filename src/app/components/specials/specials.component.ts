@@ -4,20 +4,33 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { FormControl } from '@angular/forms';
-import { BehaviorSubject, combineLatest, map, Observable, shareReplay, startWith, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, delay, map, Observable, shareReplay, startWith, Subject, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 // import { Users } from 'src/app/Interfaces/users';
 import { specialMock } from './specialMock';
 // import { allocationMock } from './allocationMock';
 import { specialPostBody, specialPatchBodyEdit, Special, SpecialObjectHash } from './../../Interfaces/special';
-import { AllClients, AllProducts, DocTypesNumToName, mustIncludeOperators, MustIncludeProductsOperators, MustIncludeProductsParsed } from './../../Interfaces/SQL-morning-responses';
+import {
+	AllClients,
+	AllProducts,
+	DocTypesNumToName,
+	mustIncludeActions,
+	mustIncludeOperators,
+	MustIncludeProducts,
+	MustIncludeProductsActions,
+	MustIncludeProductsJSONPart,
+	MustIncludeProductsOperators,
+	MustIncludeProductsParsed,
+	MustIncludeProductsPOSTBody,
+} from './../../Interfaces/SQL-morning-responses';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TextService } from 'src/app/services/text.service';
 import { Users } from 'src/app/Interfaces/users';
-import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
-import { ValidateArrayLength } from 'src/app/Utility/FormValidators';
+import { MustIncludeProductsForm, MustIncludeProductsService } from 'src/app/services/must-include-products.service';
+import { ValidateArrayLength, validateThatIsNumber } from 'src/app/Utility/FormValidators';
+import { AlertService } from 'src/app/services/alert.service';
 
 type ArrayValues = 'agents' | 'clients' | 'productsA' | 'productsB';
 interface Product extends AllProducts {
@@ -55,6 +68,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		private _snackBar: MatSnackBar,
 		public _text: TextService,
 		private _mustIncludeProducts: MustIncludeProductsService,
+		private _alert: AlertService,
 	) {}
 
 	allSpecials: Special[] = [];
@@ -65,13 +79,10 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	allMustIncludeProducts$ = new BehaviorSubject<MustIncludeProductsParsed[]>([]);
 	allMustIncludeProductsDisplay$ = this.allMustIncludeProducts$.pipe(
-		map(products => {
-			return products;
-			// return products.map(product => {
-			// 	const { JSON, ...rest } = product;
-			// 	return { ...rest, ...JSON };
-			// });
-		}),
+		// map(products => {
+		// 	return products;
+		// }),
+		shareReplay(1),
 	);
 
 	isSpecialsMode = location.pathname.includes('specials');
@@ -145,21 +156,33 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		clients: [<string[]>[]],
 		agents: [<string[]>[]],
 		doctypes: [<number[]>[]],
-		operator: [<MustIncludeProductsOperators>'gt', Validators.required],
-		productsA: [<string[]>[]],
-		productsB: [<string[]>[]],
-		quantity: [0, Validators.required],
+		operator: new FormControl<MustIncludeProductsOperators>('gt', { nonNullable: true, validators: Validators.required }),
+		productsA: new FormControl<string[]>([], { nonNullable: true, validators: [ValidateArrayLength, Validators.required] }),
+		productsB: new FormControl<string[]>([], { nonNullable: true, validators: [ValidateArrayLength, Validators.required] }),
+		quantity: [<number>null, [Validators.required, Validators.min(1), validateThatIsNumber]],
+		action: [<MustIncludeProductsActions>'', Validators.required],
 		shouldAffectAllClients: [true],
 		shouldAffectAllAgents: [true],
 		shouldAffectAllDocTypes: [true],
 		clientsSearch: [''],
 		agentsSearch: [''],
+		doctypesSearch: [''],
 		productsASearch: [''],
 		productsBSearch: [''],
 	});
-	mustincludeOperators = mustIncludeOperators;
-	shouldShowClientAutocomplete$ = this.mustIncludeForm.controls.shouldAffectAllClients.valueChanges.pipe(map(val => !val));
-	shouldShowAgentAutocomplete$ = this.mustIncludeForm.controls.shouldAffectAllAgents.valueChanges.pipe(map(val => !val));
+	mustIncludeOperators = mustIncludeOperators;
+	mustIncludeActions = mustIncludeActions;
+	shouldShowClientAutocomplete$ = this.mustIncludeForm.controls.shouldAffectAllClients.valueChanges.pipe(
+		delay(0),
+		startWith(this.mustIncludeForm.controls.shouldAffectAllClients.value),
+		map(val => !val),
+	);
+	shouldShowAgentAutocomplete$ = this.mustIncludeForm.controls.shouldAffectAllAgents.valueChanges.pipe(
+		startWith(this.mustIncludeForm.controls.shouldAffectAllAgents.value),
+		map(val => !val),
+	);
+
+	edittedIDMustIncludeProduct: number | null = null;
 
 	allClients$ = new BehaviorSubject<AllClients[]>([]);
 	allAgents$ = new BehaviorSubject<Users[]>([]);
@@ -203,7 +226,6 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		this.mustIncludeForm.controls.productsASearch.valueChanges.pipe(startWith('')),
 	]).pipe(
 		map(([value, products]) => {
-			console.log(this.mustIncludeForm.value);
 			return (
 				value ? products.filter(product => product.Product_Name.toLowerCase().includes(value.toLowerCase()) || product.ProductId.toLowerCase().includes(value.toLowerCase())) : products
 			).slice(0, 50);
@@ -225,19 +247,6 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	isLoadingProgressBarShowing = false;
 
-	// isAllocationPage = location.pathname.includes('allocation');
-	// allocationPopupOpen = false;
-	// selectedAllocationProduct = new FormControl<Product | string>('');
-
-	// allocationForm = this._fb.nonNullable.group({
-	// 	agent: ['', [Validators.required]],
-	// 	units: [null, [Validators.required, Validators.min(0)]],
-	// 	status: [true, [Validators.required, Validators.min(0)]],
-	// 	startDate: [this.getDate('min'), Validators.required],
-	// 	endDate: [this.getDate('max'), Validators.required],
-	// 	products: this.products,
-	// });
-
 	ngOnInit(): void {
 		this.pageMode$.next(this.isMustIncludeProductsMode ? 'must-include' : 'specials');
 		this._date.setLocale('he-il');
@@ -257,61 +266,9 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			this.companyNum = 0;
 		}
 
-		const clients = localStorage.getItem('AllClients'),
-			products = localStorage.getItem('AllProducts');
+		this.populateData();
 
-		if (!clients || !products) {
-			alert('אנא עדכן נתונים');
-			this.router.navigate(['home']);
-		}
-
-		this.allClients$.next(JSON.parse(decompress(clients)));
-
-		this.allProducts = JSON.parse(decompress(products));
-		const filteredProducts = this.allProducts.filter(product => product.company === this.companyNum);
-
-		this.allProducts = filteredProducts;
-		this.allProductsA$.next([...filteredProducts]);
-		this.allProductsB$.next([...filteredProducts]);
-
-		this.allProductsSearch$ = this.products.valueChanges.pipe(
-			startWith(''),
-			map(value => {
-				const name = typeof value === 'string' ? value : value?.Product_Name;
-				return name ? this._filter(name as string) : this.allProducts.filter(product => product.company === this.form.controls.Company.value).slice(0, 50);
-			}),
-		);
-
-		this.form.controls.Status.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
-			next: val => {
-				if (val === 2) {
-					this.form.controls.StartDate.reset();
-					this.form.controls.StartDate.disable();
-					this.form.controls.EndDate.reset();
-					this.form.controls.EndDate.disable();
-					return;
-				}
-
-				this.form.controls.StartDate.enable();
-				this.form.controls.EndDate.enable();
-			},
-		});
-
-		// this._ss.GetAllAgents().subscribe({
-		// 	next: res => {
-		// 		if (res === 'ConnectionError' || res === 'RequestError') {
-		// 			alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
-		// 			history.back();
-		// 			return;
-		// 		}
-
-		// 		this.agents = res.recordset;
-		// 	},
-		// 	error: err => {
-		// 		alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
-		// 		history.back();
-		// 	},
-		// });
+		this.handleFormInteractivity();
 
 		if (this.isSpecialsMode) {
 			this.getAllSpecials();
@@ -320,10 +277,6 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		if (this.isMustIncludeProductsMode) {
 			this.getMustIncludeProducts();
 		}
-
-		this.form.controls.Company.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
-			this.selectedProducts.setValue([]);
-		});
 
 		// if (this.isAllocationPage) {
 		// 	this.allAllocations$.next(this.allAllocations);
@@ -362,6 +315,82 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		}
 
 		return returnArray;
+	}
+
+	populateData() {
+		const clients = localStorage.getItem('AllClients'),
+			products = localStorage.getItem('AllProducts');
+
+		if (!clients || !products) {
+			alert('אנא עדכן נתונים');
+			this.router.navigate(['home']);
+			return;
+		}
+
+		this.allClients$.next(JSON.parse(decompress(clients)));
+
+		this.allProducts = JSON.parse(decompress(products));
+		const filteredProducts = this.allProducts.filter(product => product.company === this.companyNum);
+
+		this.allProducts = filteredProducts;
+
+		if (this.isSpecialsMode) return;
+		this.allProductsA$.next([...filteredProducts]);
+		this.allProductsB$.next([...filteredProducts]);
+	}
+
+	handleFormInteractivity() {
+		if (this.isMustIncludeProductsMode) {
+			combineLatest([
+				this.mustIncludeForm.controls.shouldAffectAllAgents.valueChanges.pipe(startWith(true)),
+				this.mustIncludeForm.controls.shouldAffectAllDocTypes.valueChanges.pipe(startWith(true)),
+				this.mustIncludeForm.controls.shouldAffectAllClients.valueChanges.pipe(startWith(true)),
+			])
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: newValuesArray => {
+						const arrayToValues = ['agents', 'doctypes', 'clients'];
+						for (const index in arrayToValues) {
+							const value = newValuesArray[index];
+							const control = this.mustIncludeForm.controls[arrayToValues[index]];
+							if (value) {
+								control.disable();
+								control.setValue([]);
+								continue;
+							}
+							control.enable();
+							control.setValidators([Validators.required, ValidateArrayLength]);
+						}
+					},
+				});
+			return;
+		}
+		this.allProductsSearch$ = this.products.valueChanges.pipe(
+			startWith(''),
+			map(value => {
+				const name = typeof value === 'string' ? value : value?.Product_Name;
+				return name ? this._filter(name as string) : this.allProducts.filter(product => product.company === this.form.controls.Company.value).slice(0, 50);
+			}),
+		);
+
+		this.form.controls.Status.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
+			next: val => {
+				if (val === 2) {
+					this.form.controls.StartDate.reset();
+					this.form.controls.StartDate.disable();
+					this.form.controls.EndDate.reset();
+					this.form.controls.EndDate.disable();
+					return;
+				}
+
+				this.form.controls.StartDate.enable();
+				this.form.controls.EndDate.enable();
+			},
+		});
+
+		this.form.controls.Company.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
+			this.selectedProducts.setValue([]);
+		});
 	}
 
 	displayFn(product: any): string {
@@ -414,7 +443,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	getMustIncludeProducts() {
 		this.loading = true;
-		this._ss.getMustIncludeProducts().subscribe({
+		this._mustIncludeProducts.getMustIncludeProducts().subscribe({
 			next: res => {
 				if (res === 'ConnectionError' || res === 'RequestError') {
 					alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
@@ -430,6 +459,8 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 						return {};
 					}
 				};
+
+				this._mustIncludeProducts.replaceStoredMustIncludeProducts(res.recordset);
 
 				this.allMustIncludeProducts$.next(res.recordset.map(item => ({ ...item, JSON: parseOrEmpty(item.JSON) })));
 
@@ -452,20 +483,108 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	}
 
 	handleOpenEditMustIncludeProduct(product?: MustIncludeProductsParsed) {
-		// this.mustIncludeForm.controls.clients.setValue(product.JSON.clients);
-		// this.mustIncludeForm.controls.agents.setValue(product.JSON.agents);
-		// this.mustIncludeForm.controls.doctypes.setValue(product.JSON.doctypes);
-		// this.mustIncludeForm.controls.operator.setValue(product.JSON.operator);
-		// this.mustIncludeForm.controls.productsA.setValue(product.JSON.productsA);
-		// this.mustIncludeForm.controls.productsB.setValue(product.JSON.productsB);
-		// this.mustIncludeForm.controls.quantity.setValue(product.JSON.quantity);
+		setTimeout(() => {
+			this.isEdittingSpecial = !!product;
+			if (product) {
+				this.edittedIDMustIncludeProduct = product.id;
+				this.mustIncludeForm.controls.agents.disable();
+				this.mustIncludeForm.controls.shouldAffectAllAgents.disable();
+				this.mustIncludeForm.controls.agentsSearch.disable();
+				this.mustIncludeForm.controls.clients.disable();
+				this.mustIncludeForm.controls.clientsSearch.disable();
+				this.mustIncludeForm.controls.shouldAffectAllClients.disable();
+				this.mustIncludeForm.controls.doctypes.disable();
+				this.mustIncludeForm.controls.doctypesSearch.disable();
+				this.mustIncludeForm.controls.shouldAffectAllDocTypes.disable();
+				if (product.agent) {
+					this.mustIncludeForm.controls.shouldAffectAllAgents.setValue(false);
+					this.mustIncludeForm.controls.agents.setValue([product.agent]);
+				}
 
-		if (product) {
-			this.mustIncludeForm.patchValue(product.JSON);
-		}
+				if (product.clientid) {
+					this.mustIncludeForm.controls.shouldAffectAllClients.setValue(false);
+					this.mustIncludeForm.controls.clients.setValue([product.clientid]);
+				}
+
+				if (product.doctype) {
+					this.mustIncludeForm.controls.shouldAffectAllDocTypes.setValue(false);
+					this.mustIncludeForm.controls.doctypes.setValue([product.doctype]);
+				}
+
+				this.mustIncludeForm.controls.operator.setValue(product.JSON.operator);
+				this.mustIncludeForm.controls.productsA.setValue(product.JSON.productsA);
+				this.mustIncludeForm.controls.productsB.setValue(product.JSON.productsB);
+				this.mustIncludeForm.controls.quantity.setValue(product.JSON.quantity);
+				this.mustIncludeForm.controls.action.setValue(product.JSON.action);
+			}
+		}, 0);
 
 		this.form.disable();
 		this.showHideFilterPopup(true);
+	}
+
+	async handleConfirmDeleteMustIncludeProduct(product: MustIncludeProductsParsed) {
+		const result = await this._alert.customConfirmAlert('האם למחוק שורה זו? שים לב, פעולה זו בלתי הפיכה');
+
+		if (!result) return;
+
+		this.loading = true;
+
+		this._mustIncludeProducts.handleDELETEMustIncludeProducts(product.id).subscribe({
+			next: res => {
+				this.loading = false;
+				if (typeof res === 'string') {
+					alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
+					return;
+				}
+
+				this._snackBar.open('שורה נמחקה בהצלחה', 'סגור', { duration: 3000 });
+
+				this.getMustIncludeProducts();
+			},
+			error: err => {
+				alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
+				this.loading = false;
+			},
+		});
+	}
+
+	async handleConfirmEditMustIncludeProduct() {
+		const result = await this._alert.customConfirmAlert('האם לעדכן שורה זו?');
+
+		if (!result) return;
+
+		this.loading = true;
+
+		const body: Partial<MustIncludeProductsPOSTBody> = {
+			JSON: JSON.stringify({
+				productsA: this.mustIncludeForm.controls.productsA.value,
+				productsB: this.mustIncludeForm.controls.productsB.value,
+				operator: this.mustIncludeForm.controls.operator.value,
+				quantity: this.mustIncludeForm.controls.quantity.value,
+				action: this.mustIncludeForm.controls.action.value,
+			}),
+		};
+
+		this._mustIncludeProducts.handlePATCHMustIncludeProducts(this.edittedIDMustIncludeProduct, body).subscribe({
+			next: res => {
+				this.loading = false;
+				if (typeof res === 'string') {
+					alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
+					return;
+				}
+
+				this._snackBar.open('שורה עודכנה בהצלחה', 'סגור', { duration: 3000 });
+
+				this.closeDrawer();
+
+				this.getMustIncludeProducts();
+			},
+			error: err => {
+				alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
+				this.loading = false;
+			},
+		});
 	}
 
 	// handleEditExistingSpecial(id: Special['SpecialID']) {
@@ -521,6 +640,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		this.mustIncludeForm.controls[mode + 'Search'].reset();
 	}
 	chipClicked(i, mode: ArrayValues) {
+		if (this.isEdittingSpecial && ['agents', 'clients', 'doctypes'].includes(mode)) return;
 		this.mustIncludeForm.controls[mode].value.splice(i, 1);
 		this.mustIncludeForm.controls[mode + 'Search'].reset();
 		this.mustIncludeForm.controls[mode].updateValueAndValidity();
@@ -536,6 +656,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		this.selectedProducts.reset();
 		this.specialSuccess = false;
 		this.form.enable();
+		this.edittedIDMustIncludeProduct = null;
 		this.showHideFilterPopup(false);
 	}
 
@@ -686,66 +807,61 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		});
 	}
 	async handleMustIncludeFormSubmit() {
-		this.mustIncludeForm.markAllAsTouched();
-		return;
-		// if (!this.selectedProducts.value.length) {
-		// 	this.shouldShowNoProductsError = true;
-		// 	return;
-		// }
-		// if (this.form.invalid) return;
+		if (this.form.invalid) {
+			this.mustIncludeForm.markAllAsTouched();
+			return;
+		}
 
-		// this.loading = true;
+		if (this.isEdittingSpecial) {
+			await this.handleConfirmEditMustIncludeProduct();
+			return;
+		}
 
-		// let lastID;
+		this.loading = true;
 
-		// if (!this.isEdittingSpecial) {
-		// 	lastID = await this.getLastID();
-		// }
+		const { clients, agents, doctypes, operator, productsA, productsB, quantity, action, shouldAffectAllClients, shouldAffectAllAgents, shouldAffectAllDocTypes } = this.mustIncludeForm.value;
 
-		// const { Name, Company, EndDate, StartDate, Status, selectedProducts, MaxInCart, SpecialDescription } = this.form.value;
+		const jsonBody: MustIncludeProductsJSONPart = {
+			action,
+			operator,
+			productsA,
+			productsB,
+			quantity,
+		};
 
-		// const body: specialPostBody[] = selectedProducts.map(prd => ({
-		// 	Name,
-		// 	Company,
-		// 	SpecialDescription,
-		// 	EndDate: EndDate || new Date(),
-		// 	StartDate: StartDate || new Date(),
-		// 	MaxInCart: isNaN(+MaxInCart) ? 0 : MaxInCart,
-		// 	SpecialID: (+lastID || 0) + 1,
-		// 	SpecialStatus: +Status,
-		// 	ProductID: prd.ProductId,
-		// 	TeudaItemNetPrice: prd.TeudaItemNetPrice,
-		// 	TeudaQuantity: prd.TeudaQuantity,
-		// 	TeudaBonusQuantity: prd.TeudaBonusQuantity,
-		// 	TeudaPackQuantity: prd.TeudaPackQuantity,
-		// 	Stock: 0,
-		// 	Client_Id: '0',
-		// }));
-		// const body = {Name,Company} = this.form.value
+		const clientsLines = shouldAffectAllClients ? [''] : clients;
+		const agentsLines = shouldAffectAllAgents ? [''] : agents;
+		const doctypesLines = shouldAffectAllDocTypes ? [0] : doctypes;
 
-		// this._ss.postNewSpecial(body).subscribe({
-		// 	next: res => {
-		// 		this.loading = false;
+		const requestBody: MustIncludeProductsPOSTBody[] = new Array(clientsLines.length * agentsLines.length * doctypesLines.length).fill('').map((_, i) => ({
+			clientid: clientsLines[i % clientsLines.length],
+			agent: agentsLines[i % agentsLines.length],
+			doctype: doctypesLines[i % doctypesLines.length],
+			JSON: JSON.stringify(jsonBody),
+		}));
 
-		// 		if (res === 'ConnectionError' || res === 'RequestError') {
-		// 			console.log(res);
-		// 			alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
-		// 			this.specialSuccess = false;
-		// 			return;
-		// 		}
+		this._mustIncludeProducts.handlePOSTnewMustIncludeProducts({ lines: requestBody }).subscribe({
+			next: res => {
+				this.loading = false;
 
-		// 		this.specialSuccess = true;
+				if (res === 'ConnectionError' || res === 'RequestError') {
+					console.log(res);
+					alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
+					this.specialSuccess = false;
+					return;
+				}
 
-		// 		this.allSpecials = res.recordset;
-		// 		this.form.reset();
-		// 		this.refreshSpecials();
-		// 	},
-		// 	error: err => {
-		// 		console.log(err);
-		// 		alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
-		// 		this.specialSuccess = this.loading = false;
-		// 	},
-		// });
+				this.specialSuccess = true;
+				this.mustIncludeForm.reset();
+
+				this.getMustIncludeProducts();
+			},
+			error: err => {
+				console.log(err);
+				alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
+				this.specialSuccess = this.loading = false;
+			},
+		});
 	}
 	// handleAllocationFormSubmit() {
 	// 	alert('Form submitted successfully');
@@ -827,6 +943,54 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			});
 		} catch (error) {
 			return;
+		}
+	}
+
+	operatorToText(operator: MustIncludeProductsOperators) {
+		switch (operator) {
+			case 'gt':
+				return 'גדול מ';
+			case 'lt':
+				return 'קטן מ';
+			case 'gtTotal':
+				return 'גדול מ סך הכל';
+			case 'ltTotal':
+				return 'קטן מ סך הכל';
+			default:
+				return '';
+		}
+	}
+
+	actionToText(action: MustIncludeProductsActions) {
+		switch (action) {
+			case 'alert':
+				return 'התראה';
+			case 'stop':
+				return 'עצירה';
+			default:
+				return '';
+		}
+	}
+
+	submitButtonText() {
+		switch (this.pageMode$.value) {
+			case 'specials':
+				return this.isEdittingSpecial ? 'ערוך' : 'הוסף';
+			case 'must-include':
+				return this.isEdittingSpecial ? 'ערוך' : 'הוסף';
+			default:
+				return '';
+		}
+	}
+
+	openedDrawerTitleText() {
+		switch (this.pageMode$.value) {
+			case 'specials':
+				return this.isEdittingSpecial ? 'עריכת מבצע' : 'הוספת מבצע חדש';
+			case 'must-include':
+				return this.isEdittingSpecial ? 'עריכת כללי כלול' : 'הוספת כללי כלול חדש';
+			default:
+				return '';
 		}
 	}
 

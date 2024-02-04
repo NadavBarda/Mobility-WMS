@@ -88,7 +88,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	CustDiscountShow = 0;
 	CustDiscountShowVat = 0;
 
-	transactionID = '';
 	authManpikNoShovarNumber = '';
 
 	StatusOrder = 0;
@@ -2711,10 +2710,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 				if (response.authManpikNo) {
 					this.authManpikNoShovarNumber = response.authManpikNo;
-				}
-
-				if (response.TransactionID) {
-					this.transactionID = response.TransactionID;
 				}
 
 				localStorage.setItem('res', JSON.stringify(response));

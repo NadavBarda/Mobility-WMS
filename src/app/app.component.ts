@@ -33,6 +33,12 @@ export class AppComponent implements OnInit {
 			}
 		}
 
+		// const root: HTMLElement = document.querySelector(':root');
+
+		// if (root){
+		// 	root.style.setProperty('--base-font-size', environment.baseFontSize);
+		// }
+
 		this._style.handleSetCSSVariablesBasedOnCustomerParameters();
 
 		if (window.location.href.includes('test.')) {

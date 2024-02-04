@@ -6,6 +6,7 @@ import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
 import { Subject, takeUntil, BehaviorSubject, Observable, map, combineLatest } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
+import { normalizeNumber, normalizeNumberToFormattedString } from 'src/app/Utility/functions';
 
 @Component({
 	selector: 'app-dohotbizoimagent',
@@ -56,7 +57,6 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 	totalYaadPercentageMonth$ = combineLatest([this.totalMonth$, this.totalYaadMonth$]).pipe(map(([total, yaad]) => (total / yaad) * 100));
 	totalAhuzMonth$ = this.monthly$.pipe(map(monthly => monthly.reduce((p, c) => p + c.ahuz, 0)));
 	averageYaadMonth$ = this.monthly$.pipe(map(monthly => monthly.reduce((p, c) => p + c.yaad, 0) / monthly.length));
-	
 
 	hasYaad = false;
 
@@ -94,7 +94,7 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 		window.scrollTo(0, 0);
 
 		this.form = this._fb.group({
-			Company: ['', Validators.required],
+			Company: [1, Validators.required],
 		});
 
 		this._ss
@@ -135,7 +135,7 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 					this.totalYaad$.next(biz.reduce((p, c) => p + (c.Yaad2 || c.Yaad || 0), 0));
 					this.averageYaad$.next(this.totalYaad$.value / this.Bizoim.length);
 					this.totalYaadPercentage$.next((this.total$.value / this.totalYaad$.value) * 100);
-					this.totalAhuz$.next(biz.reduce((p, c) => p + c.Ahuz, 0));
+					this.totalAhuz$.next((this.total$.value / this.totalLastYear$.value) * 100);
 
 					this.loading = false;
 				},
@@ -215,7 +215,8 @@ export class DohotbizoimagentComponent implements OnInit, OnDestroy {
 			const biz = this.Bizoim.slice(0, new Date().getMonth() + 1);
 
 			this.total$.next(biz.reduce((p, c) => p + c.Tot, 0));
-			this.average$.next(biz.reduce((p, c) => p + c.Tot, 0) / biz.length);
+			this.totalLastYear$.next(biz.reduce((p, c) => p + c.Ltot, 0));
+			this.totalAhuz$.next((this.total$.value / this.totalLastYear$.value) * 100);
 		}
 	}
 
