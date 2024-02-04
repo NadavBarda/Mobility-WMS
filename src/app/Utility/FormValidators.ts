@@ -107,7 +107,7 @@ export function validateIsraeliIDControlValidator(control: FormControl): Validat
 
 // General Validators
 export function ValidateArrayLength(control: FormControl): ValidationErrors {
-	if (!control.value.length) {
+	if (!control.value?.length) {
 		return { invalidArray: true };
 	}
 	return null;

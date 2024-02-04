@@ -24,9 +24,11 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ClipboardModule } from '@angular/cdk/clipboard';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { MatTreeModule } from '@angular/material/tree';
+import { MatExpansionModule } from '@angular/material/expansion';
 
 const modules = [
 	MatProgressSpinnerModule,
+	MatExpansionModule,
 	MatFormFieldModule,
 	MatSelectModule,
 	MatIconModule,

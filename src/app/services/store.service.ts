@@ -139,7 +139,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V649.5';
+	VersionNumber = 'V649.6';
 
 	SaveTeudotDohot = null;
 
@@ -537,9 +537,6 @@ export class StoreService {
 		return this.get<ItemPacks>(`mobil/user/itempacks/`);
 	}
 
-	getMustIncludeProducts() {
-		return this.get<MustIncludeProducts>('mobil/products/must-include-products');
-	}
 
 	getRallyanceReclamationReasons() {
 		return this.get<RallyanceReclamationReasons>(`mobil/reclamation-rallyance/reasons`);
@@ -559,7 +556,7 @@ export class StoreService {
 	}
 	//get bizoim(30) ---> (ביצועים סוכן)
 
-	GetBizoim(cm = 1) {
+	GetBizoim() {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimmonths/' + this.AgentIdConnected);
 	}
 

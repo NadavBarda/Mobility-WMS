@@ -1,8 +1,51 @@
+import { HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { decompress } from 'lz-string';
+import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { compress, decompress } from 'lz-string';
+import { BehaviorSubject } from 'rxjs';
 import { AllOrder, Product2 } from '../Interfaces/all-products';
-import { MustIncludeProducts, MustIncludeProductsActions, MustIncludeProductsParsed } from '../Interfaces/SQL-morning-responses';
+import { MustIncludeProducts, MustIncludeProductsActions, MustIncludeProductsOperators, MustIncludeProductsParsed, MustIncludeProductsPOSTBody } from '../Interfaces/SQL-morning-responses';
 import { StoreService } from './store.service';
+
+/*
+
+	mustIncludeForm: MustIncludeProductsForm = this._fb.nonNullable.group({
+		clients: [<string[]>[]],
+		agents: [<string[]>[]],
+		doctypes: [<number[]>[]],
+		operator: [<MustIncludeProductsOperators>'gt', Validators.required],
+		productsA: [<string[]>[], [Validators.required]],
+		productsB: [<string[]>[]],
+		quantity: [<number>null, Validators.required],
+		action: [<MustIncludeProductsActions>'', Validators.required],
+		shouldAffectAllClients: [true],
+		shouldAffectAllAgents: [true],
+		shouldAffectAllDocTypes: [true],
+		clientsSearch: [''],
+		agentsSearch: [''],
+		productsASearch: [''],
+		productsBSearch: [''],
+	});
+*/
+
+export type MustIncludeProductsForm = FormGroup<{
+	clients: FormControl<string[]>;
+	agents: AbstractControl<string[]>;
+	doctypes: AbstractControl<number[]>;
+	operator: AbstractControl<MustIncludeProductsOperators>;
+	productsA: AbstractControl<string[]>;
+	productsB: AbstractControl<string[]>;
+	quantity: AbstractControl<number>;
+	action: AbstractControl<MustIncludeProductsActions>;
+	shouldAffectAllClients: AbstractControl<boolean>;
+	shouldAffectAllAgents: AbstractControl<boolean>;
+	shouldAffectAllDoctypes: AbstractControl<boolean>;
+	clientsSearch: AbstractControl<string>;
+	agentsSearch: AbstractControl<string>;
+	productsASearch: AbstractControl<string>;
+	productsBSearch: AbstractControl<string>;
+}>;
 
 @Injectable({
 	providedIn: 'root',
@@ -14,32 +57,28 @@ export class MustIncludeProductsService {
 		gtTotal: (a: number, b: number) => a > b,
 		ltTotal: (a: number, b: number) => a < b,
 	};
-	constructor(private _ss: StoreService) {}
+	constructor(private _ss: StoreService, private snackbar: MatSnackBar) {}
 
 	showAgentSelectionInManagement = false;
 	showDoctypeSelectionInManagement = false;
+
+	relevantMustIncludeProductsForCurrentTeuda$ = new BehaviorSubject<MustIncludeProducts[]>([]);
+
+	readonly path = 'mobil/products/must-include-products';
 
 	private checkResult(result: 'ok' | MustIncludeProductsActions, productIds: string[]): { result: 'ok' | MustIncludeProductsActions; productIds: string[] } {
 		return { result, productIds };
 	}
 
+	cleanup(){
+		this.relevantMustIncludeProductsForCurrentTeuda$.next([]);
+	}
+
 	handleCheckMustIncludeProducts(allOrder: AllOrder[]): { result: 'ok' | MustIncludeProductsActions; productIds: string[] } {
 		const productIds = [];
 		if (this._ss.CustomerInformation.MustIncludeProducts !== '1') return this.checkResult('ok', productIds);
-		const storedMustIncludeProducts = localStorage.getItem('MustIncludeProducts');
 
-		if (!storedMustIncludeProducts) return this.checkResult('ok', productIds);
-
-		const parsed: MustIncludeProducts[] = JSON.parse(decompress(storedMustIncludeProducts));
-
-		const relevantLines: MustIncludeProductsParsed[] = parsed
-			.filter(
-				line =>
-					(!line.doctype || line.doctype === this._ss.DocType) &&
-					(!line.agent || line.agent === this._ss.AgentIdConnected) &&
-					(!line.clientid || line.clientid === this._ss.OneClientInfo.ClientId),
-			)
-			.map(line => (!line ? line : { ...line, JSON: JSON.parse(line.JSON) }));
+		const relevantLines: MustIncludeProductsParsed[] = this.getRelevantMustIncludeProductsForCurrentTeuda().map(line => (!line ? line : { ...line, JSON: JSON.parse(line.JSON) }));
 
 		if (!relevantLines.length) return this.checkResult('ok', productIds);
 
@@ -79,5 +118,71 @@ export class MustIncludeProductsService {
 		}
 
 		return this.checkResult('ok', productIds);
+	}
+
+	replaceStoredMustIncludeProducts(mustIncludeProducts: MustIncludeProducts[]) {
+		localStorage.setItem('MustIncludeProducts', compress(JSON.stringify(mustIncludeProducts)));
+		this.relevantMustIncludeProductsForCurrentTeuda$.next(mustIncludeProducts);
+	}
+
+	fetchRelevantMustIncludeProductsForCurrentTeuda() {
+
+		if (this.relevantMustIncludeProductsForCurrentTeuda$.value.length) return;
+
+		const query = {
+			doctype: this._ss.DocType,
+			agent: this._ss.AgentIdConnected,
+			clientid: this._ss.OneClientInfo.ClientId,
+		};
+
+		this._ss.get<MustIncludeProducts>(this.path, new HttpParams({ fromObject: query })).subscribe({
+			next: relevantLines => {
+				if (typeof relevantLines === 'string') {
+					return;
+				}
+
+				this.relevantMustIncludeProductsForCurrentTeuda$.next(relevantLines.recordset);
+			},
+			error: error => {
+				return;
+			},
+		});
+	}
+
+	private getRelevantMustIncludeProductsForCurrentTeuda() {
+		const relevantInMemory = this.relevantMustIncludeProductsForCurrentTeuda$.value;
+
+		if (relevantInMemory.length) return relevantInMemory;
+
+		const storedMustIncludeProducts = localStorage.getItem('MustIncludeProducts');
+
+		if (!storedMustIncludeProducts) return [];
+
+		const parsed: MustIncludeProducts[] = JSON.parse(decompress(storedMustIncludeProducts));
+
+		const relevantLines: MustIncludeProducts[] = parsed.filter(
+			line =>
+				(!line.doctype || line.doctype === this._ss.DocType) && (!line.agent || line.agent === this._ss.AgentIdConnected) && (!line.clientid || line.clientid === this._ss.OneClientInfo.ClientId),
+		);
+
+		this.relevantMustIncludeProductsForCurrentTeuda$.next(relevantLines);
+
+		return relevantLines;
+	}
+
+	getMustIncludeProducts() {
+		return this._ss.get<MustIncludeProducts>(this.path);
+	}
+
+	handlePOSTnewMustIncludeProducts(body: { lines: MustIncludeProductsPOSTBody[] }) {
+		return this._ss.post(this.path, body);
+	}
+
+	handlePATCHMustIncludeProducts(id: string | number, body: Partial<MustIncludeProductsPOSTBody>) {
+		return this._ss.patch(`${this.path}/${id}`, body);
+	}
+
+	handleDELETEMustIncludeProducts(id: string | number) {
+		return this._ss.delete(`${this.path}/${id}`);
 	}
 }
