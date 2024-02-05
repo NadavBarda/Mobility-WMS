@@ -380,7 +380,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				for (let x = 0; x < this.Teudot.length; x++) {
 					const teuda = this.Teudot[x];
 
-					teuda.TeudaTypeName = TEUDA_TYPES[teuda.TeudaType];
+					teuda.TeudaTypeName ||= TEUDA_TYPES[teuda.TeudaType];
 
 					if (this.SeeTrucks === '1') {
 						for (let y = 0; y < this.LocalSaveTrucksSent.length; y++) {
@@ -494,7 +494,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					const teuda = this.Teudot[x];
 					companiesSet.add(teuda.Company);
 
-					teuda.TeudaTypeName = TEUDA_TYPES[teuda.TeudaType];
+					teuda.TeudaTypeName ||= TEUDA_TYPES[teuda.TeudaType];
 
 					if (this.SeeTrucks === '1') {
 						for (let y = 0; y < this.LocalSaveTrucksSent.length; y++) {

@@ -122,31 +122,34 @@ export class AlertService {
 	}
 
 	customAlert(alert: Alert[] | string | string[]) {
-		if (typeof alert === 'string') {
-			alert = [{ ...dummyAlert, Msg: alert }] as Alert[];
-		}
-		if (Array.isArray(alert) && typeof alert[0] === 'string') {
-			alert = alert.map(msg => ({ ...dummyAlert, Msg: msg }));
-		}
-		this.dialog.open(AlertDialogComponent, {
-			width: '250px',
-			data: { alerts: alert },
-		});
+		this.handleCustomAlert(alert);
+	}
+
+	customAlertConfirmWithoutCancel(alert: Alert[] | string | string[]) {
+		this.handleCustomAlert(alert, { confirmActionWithoutCancel: true });
 	}
 
 	customConfirmAlert(alert: Alert[] | string | string[]) {
-		return new Promise<boolean>(resolve => {
-			if (typeof alert === 'string') {
-				alert = [{ ...dummyAlert, Msg: alert }] as Alert[];
-			}
-			if (Array.isArray(alert) && typeof alert[0] === 'string') {
-				alert = alert.map(msg => ({ ...dummyAlert, Msg: msg }));
-			}
-			const dialogRef = this.dialog.open(AlertDialogComponent, {
-				width: '250px',
-				data: { alerts: alert, confirmAction: true },
-			});
+		return this.handleCustomAlert(alert, { confirmAction: true });
+	}
 
+	private handleCustomAlert(alert: Alert[] | string | string[], options?: { confirmAction?: boolean; confirmActionWithoutCancel?: boolean }) {
+		if (typeof alert === 'string') {
+			alert = [{ ...dummyAlert, Msg: alert }] as Alert[];
+		}
+
+		if (Array.isArray(alert) && typeof alert[0] === 'string') {
+			alert = alert.map(msg => ({ ...dummyAlert, Msg: msg }));
+		}
+
+		const dialogRef = this.dialog.open(AlertDialogComponent, {
+			width: '250px',
+			data: { alerts: alert, ...options },
+		});
+
+		if (!options?.confirmAction) return null;
+
+		return new Promise<boolean>(resolve => {
 			dialogRef.afterClosed().subscribe(result => {
 				resolve(result);
 			});

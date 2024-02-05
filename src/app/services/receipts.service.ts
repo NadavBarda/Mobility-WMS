@@ -40,7 +40,8 @@ export class ReceiptsService {
 	lastDocnumSent;
 
 	lastTransactionID = '';
-	lastAuthManpikNoShovarNumber = '';
+	lastAuthManpikNo = '';
+	lastShovarNum = '';
 
 	receiptsWaitingToBeSent: NewReceiptBodyWithClientName[] = [];
 
@@ -141,7 +142,7 @@ export class ReceiptsService {
 
 	resetAllState() {
 		this.lastDocnumSent = this.emailForReceipt = null;
-		this.lastTransactionID = this.lastAuthManpikNoShovarNumber = '';
+		this.lastTransactionID = this.lastAuthManpikNo = this.lastShovarNum = '';
 		this.receiptSent = this.sendingErroredWithTimeoutAndCredit = false;
 		this.chequesArray = [];
 		document.body.classList.remove('no-scroll');

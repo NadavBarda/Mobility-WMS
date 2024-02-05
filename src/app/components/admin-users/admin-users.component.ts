@@ -234,7 +234,30 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 		this.sortArr[i] = !bool;
 	}
 
+	forceDisconnectNextUpdate(agentID: string) {
+		this.Loading = true;
+		this._ss.forceDisconnectUserNextUpdate(agentID).subscribe({
+			next: res => {
+				this.Loading = false;
+				if (typeof res === 'string') {
+					alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
+					return;
+				}
+
+				this.getAllAgents();
+			},
+			error: err => {
+				alert('שגיאת שרת');
+				this.Loading = false;
+			},
+		});
+	}
+
 	AdminAgentLoggout(AgentID) {
+		if (this._ss.CustomerInformation.HasForceDisconnect === '1') {
+			this.forceDisconnectNextUpdate(AgentID);
+			return;
+		}
 		this.Loading = true;
 		this._ss.UpdateUserLogged({ AgentID: AgentID }).subscribe(
 			res => {
@@ -271,6 +294,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 	}
 
 	getAllAgents() {
+		this.Loading = true;
 		this._ss.GetAllAgents(this.agentsToGet).subscribe((res: any) => {
 			this.agents = res.recordset;
 			this.agents$.next(this.agents);

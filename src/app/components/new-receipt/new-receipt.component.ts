@@ -12,7 +12,7 @@ import { BanksList, HovotHeaders } from 'src/app/Interfaces/SQL-reports-response
 import { normalizeNumber, normalizeNumberToFormattedString, translateDateForSQLServer } from 'src/app/Utility/functions';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { CreditFormValues } from '../credit-card-payment/credit-card-payment.component';
-import { BackendCreditTerms, CreditParameters } from 'src/app/Interfaces/credit-payment';
+import { BackendCreditTerms, CreditParameters, RecieiptSuccessResponse } from 'src/app/Interfaces/credit-payment';
 
 export type ClosePopupValues = 'close' | 'error';
 export type EmailPopupState = 'open' | 'close';
@@ -596,6 +596,11 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 					console.error(creditBody);
 					return;
 				}
+
+				const payload = response.payload as RecieiptSuccessResponse['extraResponse'];
+
+				this._receipts.lastAuthManpikNo = payload.authManpikNo;
+				this._receipts.lastShovarNum = payload.shovarNum;
 
 				this.handleReceiptSubmitSuccess();
 			} catch (error) {

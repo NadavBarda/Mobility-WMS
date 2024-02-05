@@ -7,6 +7,9 @@
 		<button mat-button (click)="onYesClick()" cdkFocusInitial>אישור</button>
 		<button mat-button (click)="onNoClick()" cdkFocusInitial>בטל</button>
 	</ng-container>
+	<ng-container *ngIf="data.confirmActionWithoutCancel">
+		<button mat-button (click)="onNoClick()" cdkFocusInitial>הבנתי</button>
+	</ng-container>
 	<ng-template #normalCloseBlock>
 		<button mat-button mat-dialog-close cdkFocusInitial>סגור</button>
 	</ng-template>
