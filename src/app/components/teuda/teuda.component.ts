@@ -88,7 +88,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	CustDiscountShow = 0;
 	CustDiscountShowVat = 0;
 
-	authManpikNoShovarNumber = '';
+	authManpikNo = '';
+	shovarNum = '';
 
 	StatusOrder = 0;
 
@@ -312,6 +313,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		//   } else {
 		//      console.log("No support for geolocation")
 		//   }
+
+		if (this._b2b.isB2BAgentAndNoDiscountsAndDates$.value) {
+			this._alert.customAlertConfirmWithoutCancel(`מינימום לאספקה 5000 ש"ח`);
+		}
 
 		if (this._ss.DocType === RECLAMATION_RALLYANCE_DOCTYPE) {
 			const query = new URLSearchParams(location.search);
@@ -1651,7 +1656,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						TeudaNum: this.NewCart,
 						AgentID: this._ss.AgentIdConnected,
 						Client_Name: this._ss.OneClientInfo.Client_Name,
-						TeudaTotalSum: this.CustDiscountShow,
+						TeudaTotalSum: this.CustDiscountShowVat || this.TotalSumOAllOrderPlusVat,
 						TotalLines: this.AllOrder.length,
 						TeudaRemark: this._util.removeProblematicCharacters(this.HearaNewOrder || ''),
 						Company: this._ss.OneClientInfo.company,
@@ -2709,7 +2714,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				}
 
 				if (response.authManpikNo) {
-					this.authManpikNoShovarNumber = response.authManpikNo;
+					this.authManpikNo = response.authManpikNo;
+				}
+
+				if (response.shovarNum) {
+					this.shovarNum = response.shovarNum;
 				}
 
 				localStorage.setItem('res', JSON.stringify(response));

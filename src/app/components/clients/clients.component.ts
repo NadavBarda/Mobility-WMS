@@ -720,6 +720,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._ss.cleanupForProductsPage();
 
 		this._mustIncludeProducts.cleanup();
+
+		this._receipts.resetAllState();
 	}
 
 	Sapakim() {

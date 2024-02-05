@@ -139,7 +139,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V649.6';
+	VersionNumber = 'V649.7';
 
 	SaveTeudotDohot = null;
 
@@ -344,6 +344,14 @@ export class StoreService {
 		});
 	}
 
+	forceDisconnectUserNextUpdate(AgentID: string) {
+		return this.patch('mobil/user/force-disconnect', { AgentID });
+	}
+
+	checkCurrentLoggedStatusForUser(AgentID: string) {
+		return this.get<{ Logged: '0' | '1' | '2' }>(`mobil/user/logged-status/${AgentID}`);
+	}
+
 	// change password
 
 	changeAgentPassword(body) {
@@ -536,7 +544,6 @@ export class StoreService {
 	getItemPacks() {
 		return this.get<ItemPacks>(`mobil/user/itempacks/`);
 	}
-
 
 	getRallyanceReclamationReasons() {
 		return this.get<RallyanceReclamationReasons>(`mobil/reclamation-rallyance/reasons`);

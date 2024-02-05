@@ -13,6 +13,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
 import { monthsHeb } from 'src/app/Utility/constants';
 import { normalizeNumber } from 'src/app/Utility/functions';
+import { environment } from 'src/environments/environment';
 import { goals as dummyGoals } from './dummy-group-goals';
 
 const toNormalNumber = ToNormalNumberPipe.prototype.transform;
@@ -90,6 +91,14 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 	main = true;
 
+	hasMultipleCompanies = false;
+
+	form = this._fb.group({
+		company: [1],
+	});
+
+	companies: { CompanyName: string; Company: number }[] = [];
+
 	ngOnInit(): void {
 		this.isAgents = this._acr.snapshot.queryParamMap.get('type') === 'agents';
 		this.isClients = this._acr.snapshot.queryParamMap.get('type') === 'clients';
@@ -110,6 +119,43 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			}
 
 			this._ss.CustomerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation')));
+		}
+
+		// if (this._ss.CustomerInformation.HasMultipleCompanies > 1) {
+		// 	this.hasMultipleCompanies = true;
+		// }
+
+		// if (environment.development) {
+		// 	this.hasMultipleCompanies = true;
+		// }
+
+		if (this.hasMultipleCompanies) {
+			this._ss.GetCompaniesWithoutAgent().subscribe({
+				next: res => {
+					if (typeof res === 'string') {
+						alert('חלה תקלה בהבאת חברות. נסו שנית');
+						return;
+					}
+
+					this.companies = res.recordset;
+				},
+				error: err => {
+					console.log('couldnt get all companies, trying to get companies of agent');
+					this._ss.GetComppanys().subscribe({
+						next: res => {
+							if (typeof res === 'string') {
+								alert('חלה תקלה בהבאת חברות. נסו שנית');
+								return;
+							}
+
+							this.companies = res.recordset;
+						},
+						error: err => {
+							alert('שגיאת שרת');
+						},
+					});
+				},
+			});
 		}
 
 		const [username, agentid] = ['UserName', 'AgentId'].map(key => localStorage.getItem(key));

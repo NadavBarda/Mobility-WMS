@@ -223,7 +223,8 @@
 					<h3 style="text-align: center">{{ this._ss.OneClientInfo.Client_Name }}</h3>
 					<h4 style="text-align: center">מזהה עסקה: {{ _receipts.lastDocnumSent }}</h4>
 					<ng-container *ngIf="_receipts.canPayWithCreditCard">
-						<h4 style="text-align: center">מספר שובר: {{ _receipts.lastAuthManpikNoShovarNumber }}</h4>
+						<h4 style="text-align: center">מספר מנפיק: {{ _receipts.lastAuthManpikNo }}</h4>
+						<h4 style="text-align: center">מספר שובר: {{ _receipts.lastShovarNum }}</h4>
 						<h4 style="text-align: center">מספר מפעיל חיצוני: {{ _receipts.lastTransactionID }}</h4>
 					</ng-container>
 					<div class="auth__help-image image">

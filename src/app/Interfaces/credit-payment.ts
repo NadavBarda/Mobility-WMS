@@ -73,3 +73,22 @@ export interface ReceiptBodyWithPayment extends NewReceiptBody {
 	CVV2?: string;
 	ID?: string;
 }
+
+export type RecieiptSuccessResponse = {
+	recordsets: any[];
+	output: any;
+	rowsAffected: number[];
+	finalQuery: string;
+	extraResponse: {
+		uid: string;
+		pan: string;
+		rrn: string;
+		addendum1: string;
+		authManpikNo: string;
+		cardType: string;
+		amount: number;
+		MerchantNote: string;
+		shovarNum: string;
+		TransactionID: string;
+	};
+};

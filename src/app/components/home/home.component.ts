@@ -150,6 +150,28 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.setupClickTracker();
 		this._b2b.refreshAdmin();
 
+		if (this._ss.CustomerInformation?.HasForceDisconnect === '1' && this._ss.AgentIdConnected) {
+			this._ss.checkCurrentLoggedStatusForUser(this._ss.AgentIdConnected).subscribe({
+				next: res => {
+					if (typeof res === 'string') {
+						return;
+					}
+
+					const { Logged } = res.recordset[0];
+
+					if (Logged === '2') {
+						this.LoggoutPop = true;
+						setTimeout(() => {
+							this.deleteAndReload();
+						}, 500);
+					}
+				},
+				error: err => {
+					return;
+				},
+			});
+		}
+
 		if (this.Admin && this.Admin.toLowerCase().includes('bi')) {
 			this.isBIUser = true;
 		}

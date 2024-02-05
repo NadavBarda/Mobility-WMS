@@ -97,6 +97,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		}
 
 		this._receipts.refreshReceiptsParameters();
+		this._receipts.resetAllState();
 
 		this.addressToShow = this.OneClientInfo.CE5 == 'AA' ? this.OneClientInfo.CE1 : `${this.OneClientInfo.Address}, ${this.OneClientInfo.CustCity}`;
 
