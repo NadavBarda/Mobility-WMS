@@ -139,7 +139,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V649.7';
+	VersionNumber = 'V649.8';
 
 	SaveTeudotDohot = null;
 
@@ -1051,7 +1051,7 @@ export class StoreService {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/dohot-agent-division-sales/${this.AgentIdConnected}/${this.CompanyNum || 1}`);
 	}
 
-	getAgentsGoals(agents = [], cm = 0) {
+	getAgentsGoals(agents = [], cm: number | number[] = 0) {
 		const params = new HttpParams({ fromObject: { agents, cm } });
 
 		return this.get<AgentGoals>(`mobil/admin-goals`, params);

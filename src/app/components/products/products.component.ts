@@ -229,7 +229,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	windowWidth = innerWidth;
 
 	canSeePrices = true;
+	isB2BAndShouldSeeHistoryButton = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	canSeeDates = !this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
+	canSeeStock = !this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
+	shouldSeeBadatzLogo = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	showItemExtra4InsteadOfBarcode = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 
 	allProductsMap: CustomMap<string, AllProducts> = new CustomMap();
@@ -333,6 +336,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	TotalOrderOverride: string = this._ss.CustomerInformation.TotalOrderOverride;
 	NoMinimum: boolean = this._ss.OneClientInfo && !!this._ss.OneClientInfo.NoMinimum;
 	ItemExtraTitle: string = this._ss.CustomerInformation.ItemExtraTitle;
+
+	readonly badatzLogo = `${this.CustImageDomain}/badaz.jpg`;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {

@@ -301,6 +301,12 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	showDates = !this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	showItemExtra4InsteadOfBarcode = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 
+	showSignatureStep = !this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
+	replaceStepThreeTitle = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
+	showOnlyMainRemark = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
+
+	stepThreeTitle = this.replaceStepThreeTitle ? 'הערה - כאן ניתן לכתוב בקשות מיוחדות ונשתדל להתייחס אליהן' : 'הערות';
+
 	async ngOnInit() {
 		//  if (navigator.geolocation) {
 		//       navigator.geolocation.getCurrentPosition((position)=>{

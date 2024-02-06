@@ -543,36 +543,14 @@
 									</div>
 								</div>
 							</ng-container>
-							<!--
-							<div class="order-step__block-row">
-									<div class="order-step__block-row-double">
-									<div class="order-step__block-row-title">דוא"ל</div>
-									<form [formGroup]="form">
-										<input class="order-step__block-row-input" type="text" formControlName="Email" />
-									</form>
-								</div>
-							</div>
-						-->
-							<!-- <div class="order-step__block-row">
-								 <label class="order-step__block-row-checkbox custom-checkbox">
-									<input type="checkbox">
-									<span class="custom-checkbox__checkmark"></span>
-									<div class="order-step__block-row-title">לשלוח {{this._ss.DocTypeName}} לדוא"ל</div>
-								 </label>
-							  </div> -->
-							<!-- <div class="order-step__block-row order-step__block-row_border-none" >
-								 <div class="order-step__block-row-double">
-									<div class="order-step__block-row-title">אסמכתא 1</div>
-									<input class="order-step__block-row-input" type="text">
-								 </div>
-							  </div> -->
+
 							<button class="order-step__block-button" (click)="showHideSecondStepFunctionNext()">המשך</button>
 						</div>
 					</div>
 					<div class="order-step__row row">
 						<div class="order-step__item" (click)="showHideThreeStepFunction()">
 							<div class="order-step__item-number">3</div>
-							<div class="order-step__item-title">הערות</div>
+							<div class="order-step__item-title">{{ stepThreeTitle }}</div>
 							<div class="order-step__item-edit"></div>
 						</div>
 						<div class="order-step__block" *ngIf="showHideThreeStep === true">
@@ -584,7 +562,7 @@
 							</div>
 							<form [formGroup]="form" (keyup)="HearaForOrder()">
 								<div class="order-step__block-row">
-									<div class="order-step__block-row-title">הערה ראשית</div>
+									<div class="order-step__block-row-title"  *ngIf="!showOnlyMainRemark">הערה ראשית</div>
 									<textarea
 										class="order-step__block-row-textatea remark-input"
 										formControlName="HearaForOrder"
@@ -595,122 +573,125 @@
 									></textarea>
 								</div>
 							</form>
-							<div *ngIf="this._ss.CustomerInformation.CustChangeCss5 === '1'">
-								<div class="order-step__block-row">
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
-										{{ this._ss.HearotHeadForTeuda[0]?.NewHeadLine }}
+
+							<ng-container *ngIf="!showOnlyMainRemark">
+								<div *ngIf="this._ss.CustomerInformation.CustChangeCss5 === '1'">
+									<div class="order-step__block-row">
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
+											{{ this._ss.HearotHeadForTeuda[0]?.NewHeadLine }}
+										</div>
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 1</div>
+										<form [formGroup]="form" (change)="SelectHearaTeuda1()">
+											<select formControlName="SelectHeara1" class="remark-input">
+												<option *ngFor="let sh of SelectHearotRes1" value="{{ sh.decc }}">{{ sh.decc }}</option>
+											</select>
+										</form>
 									</div>
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 1</div>
-									<form [formGroup]="form" (change)="SelectHearaTeuda1()">
-										<select formControlName="SelectHeara1" class="remark-input">
-											<option *ngFor="let sh of SelectHearotRes1" value="{{ sh.decc }}">{{ sh.decc }}</option>
-										</select>
-									</form>
 								</div>
-							</div>
-							<form [formGroup]="form" (keyup)="HearaForOrder(1)" *ngIf="this._ss.CustomerInformation.CustChangeCss5 !== '1'">
-								<div class="order-step__block-row">
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
-										{{ this._ss.HearotHeadForTeuda[0]?.NewHeadLine }}
+								<form [formGroup]="form" (keyup)="HearaForOrder(1)" *ngIf="this._ss.CustomerInformation.CustChangeCss5 !== '1'">
+									<div class="order-step__block-row">
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
+											{{ this._ss.HearotHeadForTeuda[0]?.NewHeadLine }}
+										</div>
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 1</div>
+										<input
+											class="order-step__block-row-input remark-input"
+											type="text"
+											formControlName="HearaForOrder1"
+											appTap
+											(tappedTwice)="populateRemarkWithText('HearaForOrder1')"
+											placeholder="{{ this._ss.HearaNewOrder1 }}"
+											maxlength="99"
+										/>
 									</div>
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 1</div>
-									<input
-										class="order-step__block-row-input remark-input"
-										type="text"
-										formControlName="HearaForOrder1"
-										appTap
-										(tappedTwice)="populateRemarkWithText('HearaForOrder1')"
-										placeholder="{{ this._ss.HearaNewOrder1 }}"
-										maxlength="99"
-									/>
-								</div>
-							</form>
-							<form [formGroup]="form" *ngIf="this._ss.CustomerInformation.CustChangeCss5 === '1' && SelectHearotRes2.length">
-								<div class="order-step__block-row">
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
-										{{ this._ss.HearotHeadForTeuda[1]?.NewHeadLine }}
+								</form>
+								<form [formGroup]="form" *ngIf="this._ss.CustomerInformation.CustChangeCss5 === '1' && SelectHearotRes2.length">
+									<div class="order-step__block-row">
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
+											{{ this._ss.HearotHeadForTeuda[1]?.NewHeadLine }}
+										</div>
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 2</div>
+										<form [formGroup]="form" (change)="SelectHearaTeuda2()">
+											<select formControlName="SelectHeara2" class="remark-input">
+												<option *ngFor="let sh of SelectHearotRes2" value="{{ sh.decc }}">{{ sh.decc }}</option>
+											</select>
+										</form>
 									</div>
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 2</div>
-									<form [formGroup]="form" (change)="SelectHearaTeuda2()">
-										<select formControlName="SelectHeara2" class="remark-input">
-											<option *ngFor="let sh of SelectHearotRes2" value="{{ sh.decc }}">{{ sh.decc }}</option>
-										</select>
-									</form>
-								</div>
-							</form>
-							<form [formGroup]="form" (keyup)="HearaForOrder(2)" *ngIf="this._ss.CustomerInformation.CustChangeCss5 !== '1' || !SelectHearotRes2.length">
-								<div class="order-step__block-row">
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
-										{{ this._ss.HearotHeadForTeuda[1]?.NewHeadLine }}
+								</form>
+								<form [formGroup]="form" (keyup)="HearaForOrder(2)" *ngIf="this._ss.CustomerInformation.CustChangeCss5 !== '1' || !SelectHearotRes2.length">
+									<div class="order-step__block-row">
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
+											{{ this._ss.HearotHeadForTeuda[1]?.NewHeadLine }}
+										</div>
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 2</div>
+										<input
+											class="order-step__block-row-input remark-input"
+											appTap
+											(tappedTwice)="populateRemarkWithText('HearaForOrder2')"
+											type="text"
+											formControlName="HearaForOrder2"
+											placeholder="{{ this._ss.HearaNewOrder2 }}"
+											maxlength="99"
+										/>
 									</div>
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 2</div>
-									<input
-										class="order-step__block-row-input remark-input"
-										appTap
-										(tappedTwice)="populateRemarkWithText('HearaForOrder2')"
-										type="text"
-										formControlName="HearaForOrder2"
-										placeholder="{{ this._ss.HearaNewOrder2 }}"
-										maxlength="99"
-									/>
-								</div>
-							</form>
-							<form [formGroup]="form" (keyup)="HearaForOrder(3)">
-								<div class="order-step__block-row">
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
-										{{ this._ss.HearotHeadForTeuda[2]?.NewHeadLine }}
+								</form>
+								<form [formGroup]="form" (keyup)="HearaForOrder(3)">
+									<div class="order-step__block-row">
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
+											{{ this._ss.HearotHeadForTeuda[2]?.NewHeadLine }}
+										</div>
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 3</div>
+										<input
+											class="order-step__block-row-input remark-input"
+											appTap
+											(tappedTwice)="populateRemarkWithText('HearaForOrder3')"
+											type="text"
+											formControlName="HearaForOrder3"
+											placeholder="{{ this._ss.HearaNewOrder3 }}"
+											maxlength="99"
+										/>
 									</div>
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 3</div>
-									<input
-										class="order-step__block-row-input remark-input"
-										appTap
-										(tappedTwice)="populateRemarkWithText('HearaForOrder3')"
-										type="text"
-										formControlName="HearaForOrder3"
-										placeholder="{{ this._ss.HearaNewOrder3 }}"
-										maxlength="99"
-									/>
-								</div>
-							</form>
-							<form [formGroup]="form" (keyup)="HearaForOrder(4)">
-								<div class="order-step__block-row">
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
-										{{ this._ss.HearotHeadForTeuda[3]?.NewHeadLine }}
+								</form>
+								<form [formGroup]="form" (keyup)="HearaForOrder(4)">
+									<div class="order-step__block-row">
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
+											{{ this._ss.HearotHeadForTeuda[3]?.NewHeadLine }}
+										</div>
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 4</div>
+										<input
+											class="order-step__block-row-input remark-input"
+											appTap
+											(tappedTwice)="populateRemarkWithText('HearaForOrder4')"
+											type="text"
+											formControlName="HearaForOrder4"
+											placeholder="{{ this._ss.HearaNewOrder4 }}"
+											maxlength="99"
+										/>
 									</div>
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 4</div>
-									<input
-										class="order-step__block-row-input remark-input"
-										appTap
-										(tappedTwice)="populateRemarkWithText('HearaForOrder4')"
-										type="text"
-										formControlName="HearaForOrder4"
-										placeholder="{{ this._ss.HearaNewOrder4 }}"
-										maxlength="99"
-									/>
-								</div>
-							</form>
-							<form [formGroup]="form" (keyup)="HearaForOrder(5)" *ngIf="_ss.CustomerInformation.CopyRemark === '1'">
-								<div class="order-step__block-row">
-									<div class="order-step__block-row-title">
-										<!-- TODO reuse this logic instead of if === null ... -->
-										{{_ss.HearotHeadForTeuda?.[4]?.NewHeadLine || 'הערה 5' }}
+								</form>
+								<form [formGroup]="form" (keyup)="HearaForOrder(5)" *ngIf="_ss.CustomerInformation.CopyRemark === '1'">
+									<div class="order-step__block-row">
+										<div class="order-step__block-row-title">
+											<!-- TODO reuse this logic instead of if === null ... -->
+											{{_ss.HearotHeadForTeuda?.[4]?.NewHeadLine || 'הערה 5' }}
+										</div>
+										<input
+											class="order-step__block-row-input remark-input"
+											appTap
+											(tappedTwice)="populateRemarkWithText('HearaForOrder5')"
+											type="text"
+											formControlName="HearaForOrder5"
+											placeholder="{{ this._ss.HearaNewOrder5 }}"
+											maxlength="99"
+										/>
 									</div>
-									<input
-										class="order-step__block-row-input remark-input"
-										appTap
-										(tappedTwice)="populateRemarkWithText('HearaForOrder5')"
-										type="text"
-										formControlName="HearaForOrder5"
-										placeholder="{{ this._ss.HearaNewOrder5 }}"
-										maxlength="99"
-									/>
-								</div>
-							</form>
-							<button class="order-step__block-button" (click)="showHideThreeStepFunctionNext()">המשך</button>
+								</form>
+								<button class="order-step__block-button" (click)="showHideThreeStepFunctionNext()">המשך</button>
+							</ng-container>
 						</div>
 					</div>
 				</ng-container>
-				<div class="order-step__row row">
+				<div class="order-step__row row" *ngIf="showSignatureStep">
 					<div class="order-step__item" (click)="showHideFourStepFunction()">
 						<div class="order-step__item-number" *ngIf="!isReclamationOrder && !isCatalogAgent">4</div>
 						<div class="order-step__item-title">{{ isReclamationOrder || isCatalogAgent ? 'פרטים' : 'חתימה' }}</div>
