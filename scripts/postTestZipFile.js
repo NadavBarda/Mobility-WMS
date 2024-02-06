@@ -5,10 +5,10 @@ import path from 'node:path';
 import fs from 'node:fs';
 import request from 'request';
 const start = performance.now();
-console.log('cwd', process.cwd());
+// console.log('cwd', process.cwd());
 const file = path.join(process.cwd(), 'dist', process.argv[2] || 'client-withassets.zip');
 
-console.log({ file });
+console.log(`uploading file: ${process.argv[2] || 'client-withassets.zip'}`);
 
 process.stdout.write('Uploading new test version to test.mobilityltd.net..');
 

@@ -652,7 +652,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						this.totalOpenTeudot.count.orders++;
 						this.totalOpenTeudot.sum.orders += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
 					}
-					if (this._cc.isDoctypeOfCreditTypeOrder(+doc)) return;
+					if (this._cc.isDoctypeOfCreditTypeOrder(+doc)) continue;
 					this.AllOpenTeudaArray.push({
 						Client_Name,
 						Type,
@@ -672,7 +672,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this.totalOpenTeudot.sum.orders += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
 				}
 
-				if (this._cc.isDoctypeOfCreditTypeOrder(+doc)) return;
+				if (this._cc.isDoctypeOfCreditTypeOrder(+doc)) continue;
 				const typeFromDB = this._doctype.getDoctypeName(+doc);
 				Type = typeFromDB || Type;
 				this.AllOpenTeudaArray.push({
@@ -1442,22 +1442,22 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							// 	Company: 1,
 							// 	Show: 1,
 							// });
-							this.DocTypePerClient.push({
-								CheckMinPrice: 1,
-								NoObligoCheck: 0,
-								OpenBodd: 0,
-								MustCustRem1: 0,
-								MustCustRem2: 0,
-								MustCustRem3: 0,
-								MustCustRem4: 0,
-								AgentID: '16',
-								ClientID: 'אורן משי נתיבות',
-								DocType: 310,
-								DocName: 'אשראי',
-								IsShrion: 0,
-								Company: 1,
-								Show: 1,
-							});
+							// this.DocTypePerClient.push({
+							// 	CheckMinPrice: 1,
+							// 	NoObligoCheck: 0,
+							// 	OpenBodd: 0,
+							// 	MustCustRem1: 0,
+							// 	MustCustRem2: 0,
+							// 	MustCustRem3: 0,
+							// 	MustCustRem4: 0,
+							// 	AgentID: '16',
+							// 	ClientID: 'אורן משי נתיבות',
+							// 	DocType: 310,
+							// 	DocName: 'אשראי',
+							// 	IsShrion: 0,
+							// 	Company: 1,
+							// 	Show: 1,
+							// });
 						}
 
 						this.OpenTeudaType(ClientId);

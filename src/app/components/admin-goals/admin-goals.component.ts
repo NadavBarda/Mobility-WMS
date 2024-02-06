@@ -6,7 +6,7 @@ import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from
 import { MatTreeNestedDataSource } from '@angular/material/tree';
 import { ActivatedRoute, Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, combineLatest, fromEvent, map, merge, Observable, of, Subject, Subscription, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, fromEvent, map, merge, Observable, of, startWith, Subject, Subscription, takeUntil } from 'rxjs';
 import { ClientGoals, ClientGoalsDisplay, GroupGoals, GroupGoalsDisplay } from 'src/app/Interfaces/goals';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { StoreService } from 'src/app/services/store.service';
@@ -74,8 +74,6 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 	Months = monthsHeb;
 
-	history = history;
-
 	Loading = true;
 
 	searchControl = new FormControl<string>('', { nonNullable: true });
@@ -98,6 +96,13 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	});
 
 	companies: { CompanyName: string; Company: number }[] = [];
+	goalsPerCompany$ = new BehaviorSubject<{ Company: number; Goals: any[] }[]>([]);
+	goalsAgentDisplay$ = combineLatest([this.form.controls.company.valueChanges.pipe(startWith(1)), this.goalsAgent$]).pipe(
+		map(([cm, goals]) => {
+			console.log(goals);
+			return this.hasMultipleCompanies ? goals.filter(arr => +arr.cm === +cm) : goals;
+		}),
+	);
 
 	ngOnInit(): void {
 		this.isAgents = this._acr.snapshot.queryParamMap.get('type') === 'agents';
@@ -121,41 +126,8 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			this._ss.CustomerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation')));
 		}
 
-		// if (this._ss.CustomerInformation.HasMultipleCompanies > 1) {
-		// 	this.hasMultipleCompanies = true;
-		// }
-
-		// if (environment.development) {
-		// 	this.hasMultipleCompanies = true;
-		// }
-
-		if (this.hasMultipleCompanies) {
-			this._ss.GetCompaniesWithoutAgent().subscribe({
-				next: res => {
-					if (typeof res === 'string') {
-						alert('חלה תקלה בהבאת חברות. נסו שנית');
-						return;
-					}
-
-					this.companies = res.recordset;
-				},
-				error: err => {
-					console.log('couldnt get all companies, trying to get companies of agent');
-					this._ss.GetComppanys().subscribe({
-						next: res => {
-							if (typeof res === 'string') {
-								alert('חלה תקלה בהבאת חברות. נסו שנית');
-								return;
-							}
-
-							this.companies = res.recordset;
-						},
-						error: err => {
-							alert('שגיאת שרת');
-						},
-					});
-				},
-			});
+		if ((this._ss.CustomerInformation.HasMultipleCompanies > 0 && this.isAgents) || environment.development) {
+			this.hasMultipleCompanies = true;
 		}
 
 		const [username, agentid] = ['UserName', 'AgentId'].map(key => localStorage.getItem(key));
@@ -176,31 +148,33 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			}
 		});
 
-		if (this._ss.CustomerInformation.Submanagers == '1' && this.isAdmin) {
-			if (!this._ss.agentsOfSubmanager.length) {
-				this._ss.getAdminAgents().subscribe({
-					next: res => {
-						if (typeof res == 'string') {
-							alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
-							return;
-						}
-
-						this.agentsToGet = res.recordset.map(obj => obj.Agent);
-						this.agentsToGet.push(this._ss.AgentIdConnected);
-
-						this.getGoalsAndUpdate();
-					},
-					error: err => {
-						alert('שגיאת שרת');
-					},
-				});
-			} else {
-				this.agentsToGet = this._ss.agentsOfSubmanager;
-				this.getGoalsAndUpdate();
-			}
-		} else {
+		if (!this.isAdmin || this._ss.CustomerInformation.Submanagers !== '1') {
 			this.getGoalsAndUpdate();
+			return;
 		}
+
+		if (this._ss.agentsOfSubmanager.length) {
+			this.agentsToGet = this._ss.agentsOfSubmanager;
+			this.getGoalsAndUpdate();
+			return;
+		}
+
+		this._ss.getAdminAgents().subscribe({
+			next: res => {
+				if (typeof res == 'string') {
+					alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+					return;
+				}
+
+				this.agentsToGet = res.recordset.map(obj => obj.Agent);
+				this.agentsToGet.push(this._ss.AgentIdConnected);
+
+				this.getGoalsAndUpdate();
+			},
+			error: err => {
+				alert('שגיאת שרת');
+			},
+		});
 	}
 
 	ngOnDestroy(): void {
@@ -239,6 +213,10 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		}
 
 		this.selectedToEdit = this.goals.filter(gl => gl[column] == identifier);
+
+		if (this.hasMultipleCompanies) {
+			this.selectedToEdit = this.selectedToEdit.filter(arr => arr.cm === +this.form.controls.company.value);
+		}
 
 		this.totalLastYearSales = this.selectedToEdit.reduce((a, b) => a + b.Ltot, 0);
 		this.totalYaad2 = this.selectedToEdit.reduce((a, b) => a + b.Yaad2, 0);
@@ -374,7 +352,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		const value = Object.entries(this.goalsForm.value);
 
 		for (const val of value) {
-			if (typeof val[1] === 'number') {
+			if (isFinite(+val[1]) && val[1] !== null) {
 				try {
 					let custServer = this._ss.CustomerInformation.CustServer;
 					let url = this.isFirstTime ? '/mobil/admin-goals' : '/mobil/admin-goals-update';
@@ -384,8 +362,13 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 						identifier = 'Cl';
 					}
 					custServer = custServer + url;
+					let company = '';
 
-					const res = await fetch(`${custServer}/${val[0].trim()}/${val[1]}/${this.selectedToEdit[0][identifier]}`);
+					if (this.hasMultipleCompanies) {
+						company = `/${this.form.controls.company.value}`;
+					}
+
+					const res = await fetch(`${custServer}/${val[0].trim()}/${val[1]}/${this.selectedToEdit[0][identifier]}${company}`);
 					const data = await res.json();
 					if (!data?.rowsAffected[0]) throw Error();
 					this.infoSendingMessage = this.infoSendingMessage.length < 9 ? this.infoSendingMessage + '.' : 'מעדכן';
@@ -434,8 +417,13 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	getGoalsAndUpdate() {
+	async getGoalsAndUpdate() {
 		if (this.isAgents) {
+			await this.handleGetCompanies();
+			if (this.hasMultipleCompanies) {
+				this.getAgentGoals(this.companies.length);
+				return;
+			}
 			this.getAgentGoals();
 			return;
 		}
@@ -448,9 +436,57 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		this.getClientsGoals();
 	}
 
-	getAgentGoals() {
-		this._ss.getAgentsGoals(this.agentsToGet).subscribe({
-			next: (res: any) => {
+	async handleGetCompanies() {
+		if (!this.hasMultipleCompanies) return;
+		return await new Promise<void>((resolve, reject) => {
+			this._ss.GetCompaniesWithoutAgent().subscribe({
+				next: res => {
+					if (typeof res === 'string') {
+						alert('חלה תקלה בהבאת חברות. נסו שנית');
+						return;
+					}
+
+					this.companies = res.recordset;
+
+					this.form.controls.company.setValue(res.recordset[0].Company);
+
+					resolve();
+				},
+				error: err => {
+					if (err.status !== 404) {
+						alert('שגיאת שרת');
+						return;
+					}
+					console.log('couldnt get all companies, trying to get companies of agent');
+					this._ss.GetComppanys().subscribe({
+						next: res => {
+							if (typeof res === 'string') {
+								alert('חלה תקלה בהבאת חברות. נסו שנית');
+								return;
+							}
+
+							this.companies = res.recordset;
+
+							this.form.controls.company.setValue(res.recordset[0].Company);
+
+							resolve();
+						},
+						error: err => {
+							alert('שגיאת שרת');
+						},
+					});
+				},
+			});
+		});
+	}
+
+	getAgentGoals(cm?: number) {
+		this._ss.getAgentsGoals(this.agentsToGet, cm).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					alert('לא ניתן להביא נתונים. נסו שנית מאוחר יותר.');
+					return history.back();
+				}
 				this.goals = res.recordset;
 				this.goals$.next(this.goals);
 				const arr = this.getAgentsGoalsFormatted();
@@ -460,7 +496,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			},
 			error: err => {
 				alert('שגיאת תקשורת, אנא נסה שנית מאוחר יותר.');
-				this.history.back();
+				history.back();
 			},
 		});
 	}
@@ -479,7 +515,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			next: res => {
 				if (typeof res === 'string') {
 					alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
-					return this.history.back();
+					return history.back();
 				}
 				this.goals = res.recordset as GroupGoals[];
 				this.goals$.next(this.goals);
@@ -490,7 +526,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			},
 			error: err => {
 				alert('שגיאת תקשורת, אנא נסה שנית מאוחר יותר.');
-				this.history.back();
+				history.back();
 			},
 		};
 		if (!this.isAdmin) {
@@ -506,9 +542,9 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	}
 
 	getAgentsGoalsFormatted() {
-		return this.goals
+		const goals = this.goals
 			.reduce((prev, curr) => {
-				const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode && arr?.GroupId == curr.GroupId);
+				const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode && arr?.GroupId == curr.GroupId && arr.cm === curr.cm);
 				if (agent) {
 					agent.currentYearGoal += curr.Year == this.year ? curr.Yaad2 || curr.Yaad : null;
 					agent.previousYearGoal += curr.Year == this.year ? null : curr.Yaad2 || curr.Yaad;
@@ -522,6 +558,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 						previousYearGoal: curr.Year == this.year ? 0 : curr.Yaad2 || curr.Yaad,
 						total: curr.Tot || 0,
 						lastYearTotal: curr.Ltot || 0,
+						cm: curr.cm,
 					});
 				}
 				return prev;
@@ -535,6 +572,8 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 				}
 				return gl;
 			});
+
+		return goals;
 	}
 
 	getGroupsGoalsFormatted() {
@@ -576,7 +615,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			next: res => {
 				if (res === 'ConnectionError' || res === 'RequestError') {
 					alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
-					return this.history.back();
+					return history.back();
 				}
 
 				this.goals = res.recordset;

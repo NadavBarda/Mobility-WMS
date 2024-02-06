@@ -61,7 +61,7 @@
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
-					<tr *ngFor="let g of goalsAgent$ | async">
+					<tr *ngFor="let g of goalsAgentDisplay$ | async">
 						<td class="report-table__table-body-name">{{ g.AgentCode }}</td>
 						<td class="report-table__table-body-name">{{ g.AgentName }}</td>
 						<td class="report-table__table-body-name">{{ g.currentYearGoal ? (g.currentYearGoal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
