@@ -22,7 +22,6 @@ import { compress, decompress } from 'lz-string';
 import { MatDialog, MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { BluetoothService } from 'src/app/services/bluetooth.service';
 // import { PanZoomAPI, PanZoomConfig } from 'ngx-panzoom';
 // import * as Hammer from 'hammerjs';
 
@@ -44,7 +43,6 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		private http: HttpClient,
 		private dialog: MatDialog,
 		@Inject(DOCUMENT) private document,
-		private _ble: BluetoothService,
 	) {
 		// const pdfWorkerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.js`;
 		// GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
@@ -505,13 +503,9 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 	}
 
 	requestBluetoothDevice() {
-		this._ble.discover().subscribe({
-			next: device => {
-				console.log('Got device:', device);
-			},
-			error: error => {
-				console.error('Error getting device:', error);
-			},
+		//@ts-ignore
+		window.navigator.bluetooth.requestDevice({ acceptAllDevices: true }).then(device => {
+			console.log('Got device:', device);
 		});
 	}
 
