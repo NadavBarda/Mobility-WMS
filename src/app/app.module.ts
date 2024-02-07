@@ -158,6 +158,7 @@ import { PodProductStatusPipe } from './Pipes/pod-product-status.pipe';
 import { ReclamationTasksComponent } from './components/reclamation-tasks/reclamation-tasks.component';
 import { ReclamationFinishComponent } from './components/reclamation-finish/reclamation-finish.component';
 import { YaadGviaReportComponent } from './components/yaad-gvia-report/yaad-gvia-report.component';
+import { IsB2BSpecialProductPipe } from './Pipes/is-hatam.pipe';
 
 @NgModule({
 	declarations: [
@@ -298,7 +299,8 @@ import { YaadGviaReportComponent } from './components/yaad-gvia-report/yaad-gvia
 		PodProductStatusPipe,
 		ReclamationTasksComponent,
 		ReclamationFinishComponent,
-  YaadGviaReportComponent,
+		YaadGviaReportComponent,
+		IsB2BSpecialProductPipe,
 	],
 	imports: [
 		BrowserModule,

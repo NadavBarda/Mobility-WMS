@@ -371,7 +371,7 @@
 									[NumOfTimes]="ap.NumOfTimes"
 									[IC]="ap.IC"
 								></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(ap)" *ngIf="!isB2BAgent">
+								<button mat-icon-button class="expand-icon" (click)="openDialog(ap)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
@@ -395,7 +395,13 @@
 											(click)="GetItemPackOptions(ap)"
 											*ngIf="(ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (ap.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')"
 										>
-											{{ ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? ap.Unit : 'באריזה ' + ap.ItemPack }}
+											{{
+												ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1'
+													? ap.Unit
+													: (ap | isB2BSpecialProduct) === 'inKilograms' && shouldSeeBadatzLogo
+													? ap.ItemPack + ' קילו'
+													: 'באריזה ' + ap.ItemPack
+											}}
 										</div>
 										<div class="product-detail__item-title-packaging" *ngIf="ItemExtraTitle === '1'">{{ ap.ItemPack * ap.NetPrice | number : '1.0-2' }}</div>
 										<div class="product-detail__item-title-packaging" *ngIf="ItemExtraTitle === '1'">
@@ -425,8 +431,8 @@
 														{{ SeeBarcode === '2' ? ap.RE.split(':')[1] : showItemExtra4InsteadOfBarcode ? ap.ItemExtra4 || '' : ap.ItemBarcode }}
 													</div>
 												</div>
-												<div class="order-product__item-info-count" style="width: 100%" *ngIf="shouldSeeBadatzLogo">
-													<img [src]="badatzLogo" class="row" />
+												<div class="order-product__item-info-count" style="width: 70px" *ngIf="shouldSeeBadatzLogo">
+													<img [src]="(ap | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
 												</div>
 												<ng-container *ngIf="canSeeStock">
 													<div
@@ -909,7 +915,7 @@
 									[NumOfTimes]="ap.NumOfTimes"
 									[IC]="ap.IC"
 								></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(ap)" *ngIf="!isB2BAgent">
+								<button mat-icon-button class="expand-icon" (click)="openDialog(ap)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
@@ -931,7 +937,13 @@
 											(click)="GetItemPackOptions(ap)"
 											*ngIf="(ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (ap.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')"
 										>
-											{{ ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? ap.Unit : 'באריזה ' + ap.ItemPack }}
+											{{
+												ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1'
+													? ap.Unit
+													: (ap | isB2BSpecialProduct) === 'inKilograms' && shouldSeeBadatzLogo
+													? ap.ItemPack + ' קילו'
+													: 'באריזה ' + ap.ItemPack
+											}}
 										</div>
 										<div class="product-detail__item-title-packaging" *ngIf="ItemExtraTitle === '1'">{{ ap.ItemPack * ap.NetPrice | number : '1.0-2' }}</div>
 										<div class="product-detail__item-title-packaging" *ngIf="ItemExtraTitle === '1'">
@@ -961,8 +973,8 @@
 														}}
 													</div>
 												</div>
-												<div class="order-product__item-info-count" style="width: 100%" *ngIf="shouldSeeBadatzLogo">
-													<img [src]="badatzLogo" class="row" />
+												<div class="order-product__item-info-count" style="width: 90px" *ngIf="shouldSeeBadatzLogo">
+													<img [src]="(ap | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
 												</div>
 												<ng-container *ngIf="canSeeStock">
 													<div
@@ -1742,7 +1754,7 @@
 								[NumOfTimes]="product.NumOfTimes"
 								[IC]="product.IC"
 							></div>
-							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent">
+							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
@@ -1797,7 +1809,15 @@
 									[ngSwitch]="product.IsMainProduct === 1"
 								>
 									<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.ProductId]?.length || 0 }}</ng-container>
-									<ng-container *ngSwitchCase="false"> {{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }} </ng-container>
+									<ng-container *ngSwitchCase="false">
+										{{
+											product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1'
+												? product.Unit
+												: (product | isB2BSpecialProduct) === 'inKilograms' && shouldSeeBadatzLogo
+												? product.ItemPack + ' קילו'
+												: 'באריזה ' + product.ItemPack
+										}}
+									</ng-container>
 								</div>
 							</h2>
 							<div class="order-product__item-block" *ngIf="product.IsMainProduct !== 1">
@@ -1831,6 +1851,9 @@
 									<div class="order-product__item-info-wrapper" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
 										<div class="order-product__item-info-title">ת אחרון:</div>
 										<div class="order-product__item-info-number">{{ product.DocCreateDateDisplay }}</div>
+									</div>
+									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
+										<div class="order-product__item-info-title b2bei-hatam-text">ללא חשש קיטניות</div>
 									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '1' && SeeProductId !== '3'">
 										<div class="order-product__item-info-title">קוד פריט:</div>
@@ -1878,7 +1901,7 @@
 									</div>
 								</div>
 								<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
-									<img [src]="badatzLogo" class="row" />
+									<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
 								</div>
 								<ng-container *ngIf="product.IsMainProduct !== 1 && canSeeStock">
 									<div
@@ -2121,7 +2144,7 @@
 								[NumOfTimes]="product.NumOfTimes"
 								[IC]="product.IC"
 							></div>
-							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent">
+							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
@@ -2175,7 +2198,15 @@
 									[ngSwitch]="product.IsMainProduct === 1"
 								>
 									<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.ProductId]?.length || 0 }}</ng-container>
-									<ng-container *ngSwitchCase="false"> {{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }} </ng-container>
+									<ng-container *ngSwitchCase="false">
+										{{
+											product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1'
+												? product.Unit
+												: (product | isB2BSpecialProduct) === 'inKilograms' && shouldSeeBadatzLogo
+												? product.ItemPack + ' קילו'
+												: 'באריזה ' + product.ItemPack
+										}}
+									</ng-container>
 								</div>
 							</h2>
 							<div class="order-product__item-block" *ngIf="product.IsMainProduct !== 1">
@@ -2209,6 +2240,9 @@
 									<div class="order-product__item-info-wrapper" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
 										<div class="order-product__item-info-title">ת אחרון:</div>
 										<div class="order-product__item-info-number">{{ product.DocCreateDateDisplay }}</div>
+									</div>
+									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
+										<div class="order-product__item-info-title b2bei-hatam-text">ללא חשש קיטניות</div>
 									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '1' && SeeProductId !== '3'">
 										<div class="order-product__item-info-title">קוד פריט:</div>
@@ -2255,8 +2289,8 @@
 										<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)"></button>
 									</div>
 								</div>
-								<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
-									<img [src]="badatzLogo" class="row" />
+								<div class="order-product__item-info-count" style="width: 70px" *ngIf="shouldSeeBadatzLogo">
+									<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
 								</div>
 								<ng-container *ngIf="product.IsMainProduct !== 1 && canSeeStock">
 									<div
@@ -2503,7 +2537,7 @@
 									[NumOfTimes]="product.NumOfTimes"
 									[IC]="product.IC"
 								></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent">
+								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
@@ -2550,7 +2584,15 @@
 										[ngSwitch]="product.IsMainProduct === 1"
 									>
 										<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.ProductId]?.length || 0 }}</ng-container>
-										<ng-container *ngSwitchCase="false"> {{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }} </ng-container>
+										<ng-container *ngSwitchCase="false">
+											{{
+												product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1'
+													? product.Unit
+													: (product | isB2BSpecialProduct) === 'inKilograms' && shouldSeeBadatzLogo
+													? product.ItemPack + ' קילו'
+													: 'באריזה ' + product.ItemPack
+											}}
+										</ng-container>
 									</div>
 								</h2>
 								<div class="order-product__item-block" *ngIf="SeeProductId !== '1' && ShowProduct !== '5' && product.IsMainProduct !== 1 && SeeProductId !== '3'">
@@ -2571,6 +2613,9 @@
 										product.IsMainProduct !== 1
 									"
 								>
+									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
+										<div class="order-product__item-info-title b2bei-hatam-text">ללא חשש קיטניות</div>
+									</div>
 									<div class="order-product__item-count" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
 										<div class="order-product__item-count-text">ת אחרון:</div>
 										<div class="order-product__item-count-number">{{ product.DocCreateDateDisplay }}</div>
@@ -2595,7 +2640,7 @@
 								</div>
 								<div class="order-product__item-block" *ngIf="!isCatalogAgent">
 									<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
-										<img [src]="badatzLogo" class="row" />
+										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
 									</div>
 									<div
 										class="order-product__item-count order-product__item-count_margin flex-column"
@@ -3005,7 +3050,7 @@
 									[NumOfTimes]="product.NumOfTimes"
 									[IC]="product.IC"
 								></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent">
+								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
@@ -3052,7 +3097,26 @@
 										{{ concentratedProducts[product.ProductId]?.length || 0 }}
 									</div>
 								</h2>
-								<div appSetCardStyle size="small" type="info" *ngIf="ShowProduct !== '1' && !isAlternativeShowProduct && product.IsMainProduct !== 1">
+
+								<div
+									appSetCardStyle
+									size="small"
+									[ngClass]="{
+										'small-under768-general0-info': shouldSeeBadatzLogo
+									}"
+									type="info"
+									*ngIf="ShowProduct !== '1' && !isAlternativeShowProduct && product.IsMainProduct !== 1"
+								>
+									<div
+										class="order-product__item-info-title b2bei-hatam-text"
+										style="position: absolute; top: -14px; right: 0px"
+										*ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'"
+									>
+										ללא חשש קיטניות
+									</div>
+									<div class="order-product__item-info-count small-under768-general0-info-badatz" *ngIf="shouldSeeBadatzLogo">
+										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
+									</div>
 									<div class="order-product__item-count" *ngIf="SeeProductId !== '1' && SeeProductId !== '2' && SeeProductId !== '3'">
 										<div class="order-product__item-count-text">קוד:</div>
 										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
@@ -3185,9 +3249,6 @@
 													</div>
 												</ng-container>
 											</ng-template>
-										</div>
-										<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
-											<img [src]="badatzLogo" class="row" style="max-height: 50px; width: auto" />
 										</div>
 										<ng-container *ngIf="product.IsMainProduct !== 1 && canSeeStock">
 											<div
@@ -3351,7 +3412,7 @@
 									[NumOfTimes]="product.NumOfTimes"
 									[IC]="product.IC"
 								></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent">
+								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
@@ -3399,7 +3460,26 @@
 										{{ concentratedProducts[product.ProductId]?.length || 0 }}
 									</div>
 								</h2>
-								<div appSetCardStyle size="small" type="info" *ngIf="ShowProduct !== '1' && product.IsMainProduct !== 1">
+								<div
+									appSetCardStyle
+									size="small"
+									type="info"
+									[ngClass]="{
+										'small-above768-info': shouldSeeBadatzLogo
+									}"
+									*ngIf="ShowProduct !== '1' && product.IsMainProduct !== 1"
+								>
+									<div
+										class="order-product__item-info-title b2bei-hatam-text"
+										style="position: absolute; top: -12px; right: 0"
+										*ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'"
+									>
+										ללא חשש קיטניות
+									</div>
+
+									<div class="order-product__item-info-count small-above768-info-badatz" *ngIf="shouldSeeBadatzLogo">
+										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
+									</div>
 									<div class="order-product__item-count" *ngIf="SeeProductId !== '1' && SeeProductId !== '3'">
 										<div class="order-product__item-count-text">קוד:</div>
 										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
@@ -3526,9 +3606,7 @@
 											</ng-container>
 										</ng-template>
 									</div>
-									<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
-										<img [src]="badatzLogo" class="row" style="max-height: 50px; width: auto"  />
-									</div>
+
 									<ng-container *ngIf="product.IsMainProduct !== 1 && canSeeStock">
 										<div
 											class="order-product__item-count order-product__item-count_margin bigger-font"
@@ -3620,7 +3698,7 @@
 									[NumOfTimes]="product.NumOfTimes"
 									[IC]="product.IC"
 								></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent">
+								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
@@ -3807,7 +3885,7 @@
 								[NumOfTimes]="product.NumOfTimes"
 								[IC]="product.IC"
 							></div>
-							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent && !product.SpecialID">
+							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="(!isB2BAgent && !product.SpecialID) || isB2BAndShouldSeeHistoryButton">
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
@@ -3854,7 +3932,15 @@
 									[ngSwitch]="product.IsMainProduct === 1"
 								>
 									<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.ProductId]?.length || 0 }}</ng-container>
-									<ng-container *ngSwitchCase="false"> {{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }} </ng-container>
+									<ng-container *ngSwitchCase="false">
+										{{
+											product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1'
+												? product.Unit
+												: (product | isB2BSpecialProduct) === 'inKilograms' && shouldSeeBadatzLogo
+												? product.ItemPack + ' קילו'
+												: 'באריזה ' + product.ItemPack
+										}}
+									</ng-container>
 								</div>
 							</h2>
 							<ng-template #alternativeInlineBlock>
@@ -3878,7 +3964,13 @@
 										>
 											<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.ProductId]?.length || 0 }}</ng-container>
 											<ng-container *ngSwitchCase="false">
-												{{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }}
+												{{
+													product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1'
+														? product.Unit
+														: (product | isB2BSpecialProduct) === 'inKilograms' && shouldSeeBadatzLogo
+														? product.ItemPack + ' קילו'
+														: 'באריזה ' + product.ItemPack
+												}}
 											</ng-container>
 										</div>
 									</div>
@@ -3944,6 +4036,9 @@
 											{{ product.DocCreateDateDisplay }}
 										</div>
 									</div>
+									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
+										<div class="order-product__item-info-title b2bei-hatam-text">ללא חשש קיטניות</div>
+									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '3'">
 										<div class="order-product__item-info-title" style="font-size: 16px; font-weight: 550">קוד:</div>
 										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550">
@@ -3970,9 +4065,6 @@
 									<div *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 && !isB2BAgent">
 										<div class="order-product__item-price-title">מחיר</div>
 										<div class="order-product__item-count-number">{{ product.ItemExtra4 | number : '1.0-2' : 'en-US' }}</div>
-									</div>
-									<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
-										<img [src]="badatzLogo" class="row" />
 									</div>
 									<app-stock-flag
 										[product]="product"
@@ -4027,6 +4119,9 @@
 											</div>
 											<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)" style="position: relative; right: 10px"></button>
 										</div>
+										<div class="order-product__item-info-count badatz-inline-under768-general0-logo" *ngIf="shouldSeeBadatzLogo">
+											<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
+										</div>
 									</ng-container>
 									<app-stock-flag
 										[product]="product"
@@ -4047,6 +4142,7 @@
 											appFallbackSrc
 											alt="photo"
 											crossorigin
+											[ngClass]="{ 'ItemPic-with-badatz-inline-under768-general0-logo': shouldSeeBadatzLogo }"
 											style="height: 100%; object-fit: contain; margin: auto"
 										/>
 									</div>
@@ -4056,7 +4152,7 @@
 									</div>
 								</div>
 
-								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr">
+								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="!shouldSeeBadatzLogo">
 									<!-- //TODO see if ngif can be on main div or ruins layout -->
 									<ng-container *ngIf="!hideSingles && !product.hideSingles">
 										<h3
@@ -4096,9 +4192,6 @@
 											<button class="order-product__item-info-count-button" (click)="YehidotMinus(product)" style="position: relative; left: 10px"></button>
 										</div>
 									</ng-container>
-									<div class="order-product__item-info-count" style="width: 100%" *ngIf="shouldSeeBadatzLogo">
-										<img [src]="badatzLogo" class="row" />
-									</div>
 									<app-stock-flag
 										[product]="product"
 										[Stock]="showTranslatedStock ? product.Stock / product.ItemPack : product.Stock"
@@ -4282,7 +4375,7 @@
 								[NumOfTimes]="product.NumOfTimes"
 								[IC]="product.IC"
 							></div>
-							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent">
+							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
@@ -4317,7 +4410,15 @@
 									[ngSwitch]="product.IsMainProduct === 1"
 								>
 									<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.ProductId]?.length || 0 }}</ng-container>
-									<ng-container *ngSwitchCase="false"> {{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }} </ng-container>
+									<ng-container *ngSwitchCase="false">
+										{{
+											product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1'
+												? product.Unit
+												: (product | isB2BSpecialProduct) === 'inKilograms' && shouldSeeBadatzLogo
+												? product.ItemPack + ' קילו'
+												: 'באריזה ' + product.ItemPack
+										}}
+									</ng-container>
 								</div>
 							</h2>
 							<div class="order-product__item-block">
@@ -4363,6 +4464,9 @@
 										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550">
 											{{ product.DocCreateDateDisplay }}
 										</div>
+									</div>
+									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
+										<div class="order-product__item-info-title b2bei-hatam-text">ללא חשש קיטניות</div>
 									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '3'">
 										<div class="order-product__item-info-title" style="font-size: 16px; font-weight: 550">קוד:</div>
@@ -4427,7 +4531,7 @@
 									</ng-container>
 								</div>
 								<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
-									<img [src]="badatzLogo" class="row" />
+									<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
 								</div>
 								<app-stock-flag
 									[product]="product"
@@ -4478,7 +4582,7 @@
 										</div>
 									</ng-container>
 									<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
-										<img [src]="badatzLogo" class="row" />
+										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
 									</div>
 									<app-stock-flag
 										[product]="product"
@@ -4664,7 +4768,7 @@
 								[NumOfTimes]="product.NumOfTimes"
 								[IC]="product.IC"
 							></div>
-							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent">
+							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
@@ -4703,7 +4807,15 @@
 									[ngSwitch]="product.IsMainProduct === 1"
 								>
 									<ng-container *ngSwitchCase="true">{{ concentratedProducts[product.ProductId]?.length || 0 }}</ng-container>
-									<ng-container *ngSwitchCase="false"> {{ product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1' ? product.Unit : 'באריזה ' + product.ItemPack }} </ng-container>
+									<ng-container *ngSwitchCase="false">
+										{{
+											product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1'
+												? product.Unit
+												: (product | isB2BSpecialProduct) === 'inKilograms' && shouldSeeBadatzLogo
+												? product.ItemPack + ' קילו'
+												: 'באריזה ' + product.ItemPack
+										}}
+									</ng-container>
 								</div>
 							</h2>
 
@@ -4729,6 +4841,9 @@
 											{{ product.DocCreateDateDisplay }}
 										</div>
 									</div>
+									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
+										<div class="order-product__item-info-title b2bei-hatam-text">ללא חשש קיטניות</div>
+									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '3' && !showLastDatePriceAndQuantityInsteadOfBarcodes">
 										<div class="order-product__item-info-title" style="font-size: 18px; font-weight: 550">קוד:</div>
 										<div class="order-product__item-info-number" style="font-size: 18px; font-weight: 550">
@@ -4742,8 +4857,8 @@
 										</div>
 									</div>
 								</div>
-								<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
-									<img [src]="badatzLogo" class="row" />
+								<div class="order-product__item-info-count" style="width: 60px" *ngIf="shouldSeeBadatzLogo">
+									<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
 								</div>
 								<ng-container *ngIf="canSeeStock">
 									<div
@@ -5922,7 +6037,7 @@
 									[NumOfTimes]="prod.product.NumOfTimes"
 									[IC]="prod.product.IC"
 								></div>
-								<button mat-icon-button class="expand-icon" style="z-index: 1" (click)="openDialog(prod.product)" *ngIf="!isB2BAgent">
+								<button mat-icon-button class="expand-icon" style="z-index: 1" (click)="openDialog(prod.product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 								<div class="order-product__item-info-count order-product__item-info-count_image" style="margin: 0; padding: 0; flex: 1" (click)="MoveToProductCard(prod.product, 0)">
@@ -6119,7 +6234,7 @@
 										[NumOfTimes]="prod.product.NumOfTimes"
 										[IC]="prod.product.IC"
 									></div>
-									<button mat-icon-button class="expand-icon" (click)="openDialog(prod.product)" *ngIf="!isB2BAgent">
+									<button mat-icon-button class="expand-icon" (click)="openDialog(prod.product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 										<mat-icon>unfold_more</mat-icon>
 									</button>
 

@@ -502,6 +502,17 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 	 */
 	}
 
+	requestBluetoothDevice() {
+		//@ts-ignore
+		window.navigator.bluetooth.requestDevice({ acceptAllDevices: true }).then(device => {
+			console.log('Got device:', device);
+		});
+	}
+
+	openPrintDialog() {
+		window.print();
+	}
+
 	togglePDFPopup() {
 		this.shouldShowPDFPopup$.next(!this.shouldShowPDFPopup$.value);
 	}
