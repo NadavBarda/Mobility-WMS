@@ -2734,3 +2734,36 @@ input:disabled {
 	line-height: 20px;
 }
 
+.badatz-inline-under768-general0-logo {
+	width: 68px;
+	position: absolute;
+	bottom: -3px;
+	right: 48%;
+	transform: translateX(50%);
+}
+
+.ItemPic-with-badatz-inline-under768-general0-logo {
+	width: 150px;
+}
+
+.small-under768-general0-info,
+.small-above768-info {
+	height: 108px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-evenly;
+
+	&-badatz {
+		position: absolute;
+		left: -9px;
+		top: 17%;
+		width: 60px;
+	}
+}
+
+.b2bei-hatam-text {
+	font-size: 16px;
+	font-weight: 550;
+	color: var(--invalid-color);
+	text-shadow: 1px 1px 2px black;
+}

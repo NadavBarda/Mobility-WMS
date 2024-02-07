@@ -102,9 +102,9 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		agentID: driver.AgentID,
 		tasks: [],
 	}));
-	agentsLikut: { name: string; agentID: string; tasks: LikutTaskDisplayWithAssignment[] }[] = this._likut.usersForAssignment$.value.map(driver => ({
-		name: driver.melaketname,
-		agentID: driver.melaketid,
+	agentsLikut: { name: string; agentID: string; tasks: LikutTaskDisplayWithAssignment[] }[] = this._likut.usersForAssignment$.value.map(melaket => ({
+		name: melaket.melaketname,
+		agentID: melaket.melaketid,
 		tasks: [],
 	}));
 
@@ -537,10 +537,10 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 			});
 
 		this.updateAllTasks();
-		this.setupPopupChangesSubsribers();
+		this.setupPopupChangesSubscribers();
 	}
 
-	setupPopupChangesSubsribers() {
+	setupPopupChangesSubscribers() {
 		merge(this._truckDistribution.taskAssigmentPopupDateChange, this._truckLoading.taskAssigmentPopupDateChange)
 			.pipe(takeUntil(this.destroy$))
 			.subscribe(async newValue => {

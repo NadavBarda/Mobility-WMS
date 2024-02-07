@@ -338,6 +338,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	ItemExtraTitle: string = this._ss.CustomerInformation.ItemExtraTitle;
 
 	readonly badatzLogo = `${this.CustImageDomain}/badaz.jpg`;
+	readonly hatamLogo = `${this.CustImageDomain}/hatam.png`;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
@@ -6085,41 +6086,45 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	HistoryaParit(ProductId) {
 		this.loadingHistoryaParit = true;
 
-		if (this.HistoryaParitPop === false) {
-			if (this.HistoryaParitVar === null) {
-				this._ss.GetAllHistoryaParitClientService(ProductId).subscribe({
-					next: res => {
-						this.HistoryaParitVar = res;
-						this.HistoryaParitVar = this.HistoryaParitVar.recordset;
-						this.loadingHistoryaParit = false;
-
-						this.teudaLength = this.HistoryaParitVar?.[0]?.DocDocNum?.length;
-
-						this.HistoryaParitVar.sort((a, b) => new Date(b.DocCreateDate).getTime() - new Date(a.DocCreateDate).getTime());
-
-						setTimeout(() => {
-							this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView();
-						}, 10);
-					},
-					error: () => {
-						this.HistoryaParitVar = null;
-						this.loadingHistoryaParit = false;
-					},
-				});
-			} else {
-				this.loadingHistoryaParit = false;
-
-				setTimeout(() => {
-					this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView();
-				}, 10);
-			}
-
-			this.HistoryaParitPop = true;
-			this.loadingHistoryaParit = false;
-		} else {
+		if (this.HistoryaParitPop !== false) {
 			this.HistoryaParitPop = false;
 			this.loadingHistoryaParit = false;
+			if (this.isB2BAndShouldSeeHistoryButton) {
+				this.HistoryaParitVar = null;
+			}
+			return;
 		}
+
+		if (this.HistoryaParitVar === null) {
+			this._ss.GetAllHistoryaParitClientService(ProductId).subscribe({
+				next: res => {
+					this.HistoryaParitVar = res;
+					this.HistoryaParitVar = this.HistoryaParitVar.recordset;
+					this.loadingHistoryaParit = false;
+
+					this.teudaLength = this.HistoryaParitVar?.[0]?.DocDocNum?.length;
+
+					this.HistoryaParitVar.sort((a, b) => new Date(b.DocCreateDate).getTime() - new Date(a.DocCreateDate).getTime());
+
+					setTimeout(() => {
+						this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView();
+					}, 10);
+				},
+				error: () => {
+					this.HistoryaParitVar = null;
+					this.loadingHistoryaParit = false;
+				},
+			});
+		} else {
+			this.loadingHistoryaParit = false;
+
+			setTimeout(() => {
+				this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView();
+			}, 10);
+		}
+
+		this.HistoryaParitPop = true;
+		this.loadingHistoryaParit = false;
 	}
 
 	handleTeudaNum() {
@@ -6204,6 +6209,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	async openDialog(product) {
+		if (this.isB2BAndShouldSeeHistoryButton) {
+			this.HistoryaParit(product.ProductId);
+			return;
+		}
+
 		if (this.isCatalogAgent) return;
 		this.MinAlertChangePrice = false;
 		this.MinAlertChangeDiscount = false;
