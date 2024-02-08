@@ -70,6 +70,7 @@ export type LikutMainSQL = {
 	QuantitiesMatch: number | null;
 	AreaId?: string | null;
 	AreaName?: string;
+	LineNum: number;
 };
 
 export type LikutTaskDisplayWithAssignment = LikutDisplayMain & {
@@ -77,6 +78,7 @@ export type LikutTaskDisplayWithAssignment = LikutDisplayMain & {
 	OpenedBy: string;
 	LikutDate: string;
 	LineNum: number;
+	colorForBackground?: string;
 };
 
 export type LikutSubSQL = {
@@ -110,7 +112,7 @@ export const LStatuses = {
 	isDuplicated: '5',
 } as const;
 
-type LikutDisplayBase = { clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: string };
+type LikutDisplayBase = { clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: LikutStatus };
 type LikutFromLikutMain = { teudot: Record<string, LikutMainSQL>; address: string; city: string; quantitiesMatch: boolean };
 
 export type LikutDisplayMain = LikutDisplayBase & LikutFromLikutMain;

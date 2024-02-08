@@ -1853,7 +1853,7 @@
 										<div class="order-product__item-info-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
-										<div class="order-product__item-info-title b2bei-hatam-text">ללא חשש קיטניות</div>
+										<div class="order-product__item-info-title b2bei-hatam-text">{{ hatamText }}</div>
 									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '1' && SeeProductId !== '3'">
 										<div class="order-product__item-info-title">קוד פריט:</div>
@@ -2242,7 +2242,7 @@
 										<div class="order-product__item-info-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
-										<div class="order-product__item-info-title b2bei-hatam-text">ללא חשש קיטניות</div>
+										<div class="order-product__item-info-title b2bei-hatam-text">{{ hatamText }}</div>
 									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '1' && SeeProductId !== '3'">
 										<div class="order-product__item-info-title">קוד פריט:</div>
@@ -2614,7 +2614,7 @@
 									"
 								>
 									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
-										<div class="order-product__item-info-title b2bei-hatam-text">ללא חשש קיטניות</div>
+										<div class="order-product__item-info-title b2bei-hatam-text">{{ hatamText }}</div>
 									</div>
 									<div class="order-product__item-count" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
 										<div class="order-product__item-count-text">ת אחרון:</div>
@@ -3109,10 +3109,10 @@
 								>
 									<div
 										class="order-product__item-info-title b2bei-hatam-text"
-										style="position: absolute; top: -14px; right: 0px"
+										style="position: absolute; top: -24px; right: 0px"
 										*ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'"
 									>
-										ללא חשש קיטניות
+										{{ hatamText }}
 									</div>
 									<div class="order-product__item-info-count small-under768-general0-info-badatz" *ngIf="shouldSeeBadatzLogo">
 										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
@@ -3474,7 +3474,7 @@
 										style="position: absolute; top: -12px; right: 0"
 										*ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'"
 									>
-										ללא חשש קיטניות
+										{{ hatamText }}
 									</div>
 
 									<div class="order-product__item-info-count small-above768-info-badatz" *ngIf="shouldSeeBadatzLogo">
@@ -4037,7 +4037,7 @@
 										</div>
 									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
-										<div class="order-product__item-info-title b2bei-hatam-text">ללא חשש קיטניות</div>
+										<div class="order-product__item-info-title b2bei-hatam-text">{{ hatamText }}</div>
 									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '3'">
 										<div class="order-product__item-info-title" style="font-size: 16px; font-weight: 550">קוד:</div>
@@ -4466,7 +4466,7 @@
 										</div>
 									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
-										<div class="order-product__item-info-title b2bei-hatam-text">ללא חשש קיטניות</div>
+										<div class="order-product__item-info-title b2bei-hatam-text">{{ hatamText }}</div>
 									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '3'">
 										<div class="order-product__item-info-title" style="font-size: 16px; font-weight: 550">קוד:</div>
@@ -4842,7 +4842,7 @@
 										</div>
 									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
-										<div class="order-product__item-info-title b2bei-hatam-text">ללא חשש קיטניות</div>
+										<div class="order-product__item-info-title b2bei-hatam-text">{{ hatamText }}</div>
 									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '3' && !showLastDatePriceAndQuantityInsteadOfBarcodes">
 										<div class="order-product__item-info-title" style="font-size: 18px; font-weight: 550">קוד:</div>

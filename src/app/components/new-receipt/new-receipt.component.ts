@@ -86,7 +86,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	year = 31_104_000_000;
 
-	dates = { min: new Date(new Date().getTime() - this.year), max: new Date(new Date().getTime() + this.year * 10) }; // 10 years max
+	dates = { min: new Date(new Date().getTime() - Time.day * 2 - this.year / 2), max: new Date(new Date().getTime() + this.year * 10) }; // 10 years max
 
 	farthestDebtDate: Date;
 
@@ -416,6 +416,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 		if (!this.checkIfDebtIsCloserThanAllCheques()) {
 			alert(`תאריך הצ'קים רחוק יותר מתאריכי החוב`);
+			if (this._receipts.blockIfChequeIsFartherThanClosestDebt) return;
 		}
 
 		if (!this._receipts.handleEmailCheckAndEmitPopupOpenIfNeedBe()) {

@@ -131,7 +131,7 @@
 						<div class="order-cart-gray__block-void" (click)="CancelOrderFunction()">מחק</div>
 					</div>
 					<div class="order-cart-gray__row row" style="flex-direction: column; justify-content: center; margin: 1rem 0" *ngIf="canOpenEmailPopup" (click)="isEmailPickPopupOpen = true">
-						<button class="order-cart-gray__block-button order-cart-gray__block-button_gray">דוא"ל</button>
+						<button class="order-cart-gray__block-button order-cart-gray__block-button_gray" style="max-width: fit-content; padding-inline: 1em">דוא"ל לשליחה</button>
 						<form [formGroup]="form">
 							<ng-container [ngSwitch]="form.controls.emailRadio.value">
 								<ng-container *ngSwitchCase="'custom'">
@@ -562,7 +562,7 @@
 							</div>
 							<form [formGroup]="form" (keyup)="HearaForOrder()">
 								<div class="order-step__block-row">
-									<div class="order-step__block-row-title"  *ngIf="!showOnlyMainRemark">הערה ראשית</div>
+									<div class="order-step__block-row-title" *ngIf="!showOnlyMainRemark">הערה ראשית</div>
 									<textarea
 										class="order-step__block-row-textatea remark-input"
 										formControlName="HearaForOrder"

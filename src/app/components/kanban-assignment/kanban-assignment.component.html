@@ -215,6 +215,79 @@
 								</ng-container>
 							</div>
 						</div>
+						<div
+							class="dashboard-tables__row dashboard-tables__row_scroll margin-top custom-scrollbar"
+							[ngClass]="{ 'with-select': (agentsCheckboxContainerMode$ | async) === 'multiselect' }"
+							#scrollable
+							*ngSwitchCase="'likut'"
+							dir="rtl"
+						>
+						<h1>hello!!!</h1>
+
+							<div cdkDropListGroup class="flex scroll-me">
+								<ng-container *ngIf="notAssignedLikut$ | async as notAssignedLikutArray">
+									<div class="example-container" *ngIf="notAssignedLikutArray.length">
+										<h2>לא משוייך</h2>
+										<div cdkDropList [cdkDropListData]="notAssignedLikutArray" class="example-list" (cdkDropListDropped)="dropLikut($event, null)">
+											<div
+												class="rtl example-box"
+												[ngStyle]="{ 'background-color': item.colorForBackground || null }"
+												data-draggable="true"
+												*ngFor="let item of notAssignedLikutArray"
+												(click)="toggleOpenTaskPopup(item)"
+												cdkDrag
+												[ngClass]="{ inaccessible: (item.status | taskTextVisibility : _likut.Admin) }"
+												[cdkDragDisabled]="item.status | taskTextVisibility : _likut.Admin"
+											>
+												<span data-draggable="true">
+													<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>
+												</span>
+												<span data-draggable="true">{{ item.address }}</span>
+												<span data-draggable="true">
+													<span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot }}</span>
+												</span>
+											</div>
+										</div>
+									</div>
+								</ng-container>
+								<ng-container *ngFor="let agent of agentsLikut$ | async">
+									<ng-container [ngSwitch]="agentsCheckboxContainerMode$ | async">
+										<ng-container *ngSwitchCase="'wrap'">
+											<div class="example-container" *ngIf="form.controls[agent.agentID].value">
+												<ng-container [ngTemplateOutlet]="boxBlock"></ng-container>
+											</div>
+										</ng-container>
+										<ng-container *ngSwitchCase="'multiselect'">
+											<div class="example-container" *ngIf="form.controls.agentsArray.value.includes(agent.agentID)">
+												<ng-container [ngTemplateOutlet]="boxBlock"></ng-container>
+											</div>
+										</ng-container>
+										<ng-template #boxBlock>
+											<h2>{{ agent.agentID }} - {{ agent.name }}</h2>
+											<div cdkDropList [cdkDropListData]="agent.tasks" class="example-list" (cdkDropListDropped)="dropLikut($event, agent.agentID)">
+												<div
+													class="rtl example-box"
+													[ngClass]="{ inaccessible: item.OpenedBy || (item.status | taskTextVisibility : _likut.Admin) }"
+													[ngStyle]="{ 'background-color': item.colorForBackground || null }"
+													data-draggable="true"
+													*ngFor="let item of agent.tasks"
+													(click)="toggleOpenTaskPopup(item)"
+													cdkDrag
+													[cdkDragDisabled]="item.OpenedBy || (item.status | taskTextVisibility : _likut.Admin)"
+												>
+													<span data-draggable="true">
+														<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>
+													</span>
+													<span data-draggable="true">{{ item.address }}</span>
+													<span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot }}</span>
+													<span class="text-over" *ngIf="item.status | taskTextVisibility : _likut.Admin">{{ item.status | taskText : 'likut' }}</span>
+												</div>
+											</div>
+										</ng-template>
+									</ng-container>
+								</ng-container>
+							</div>
+						</div>
 					</ng-container>
 				</div>
 			</div>
