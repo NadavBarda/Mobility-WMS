@@ -58,6 +58,7 @@ export class ReceiptsService {
 	sendAllOpenReceiptsOnMorningDBUpdate = false;
 	useBanksList = false;
 	alertIfChequeIsFartherThanClosestDebt = false;
+	blockIfChequeIsFartherThanClosestDebt = false;
 	canPayWithCreditCard = false;
 	totalDebtMustBePaid = false;
 
@@ -85,6 +86,9 @@ export class ReceiptsService {
 		this.alertIfChequeIsFartherThanClosestDebt = produceReceiptParameter.includes('7');
 		this.canPayWithCreditCard = produceReceiptParameter.includes('8');
 		this.totalDebtMustBePaid = produceReceiptParameter.includes('9');
+		this.blockIfChequeIsFartherThanClosestDebt = produceReceiptParameter.includes('10');
+
+		this.alertIfChequeIsFartherThanClosestDebt ||= this.blockIfChequeIsFartherThanClosestDebt;
 	}
 
 	getAllReceipts(options) {

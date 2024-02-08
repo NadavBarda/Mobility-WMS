@@ -8,6 +8,7 @@ import {
 	LikutDisplayMain,
 	LikutFinishBodyNewRoutes,
 	LikutKabalaStatus,
+	LikutMainSQL,
 	LikutMekabelDisplay,
 	LikutMekabelFinishBody,
 	LikutMekabelFinishBodyForUnexistingTask,
@@ -96,6 +97,8 @@ export class LikutService {
 	canSeeDashboard = false;
 
 	canSeeNoStatus = false;
+
+	canSeeAssignUsersKanban = false;
 
 	canSeeLikutExtra2NearBarcode = false;
 	showLikutExtra1InParenthesis = false;
@@ -221,6 +224,7 @@ export class LikutService {
 		this.canSeeManageNotFulfilled = reportsSplit.includes('3');
 		this.canSeeDashboard = reportsSplit.includes('4');
 		this.canSeeNoStatus = reportsSplit.includes('5');
+		this.canSeeAssignUsersKanban = reportsSplit.includes('6');
 	}
 
 	handleLikutInit() {
@@ -245,7 +249,7 @@ export class LikutService {
 			this.refreshStockOnTaskEntryAndShowStockInsteadOfBarcode = this._ss.CustomerInformation.LikutRefreshStock === '1';
 		}
 
-		if (this._ss.CustomerInformation?.LikutBarcode){
+		if (this._ss.CustomerInformation?.LikutBarcode) {
 			this.getBarcodeFromSubTable = this._ss.CustomerInformation.LikutBarcode === '1';
 		}
 	}
@@ -417,13 +421,13 @@ export class LikutService {
 	private getAllLikutUsers(mode: 'all' | 'assignment') {
 		let path = '';
 		if (mode === 'all') {
-			path = 'get-all-likut-users';
+			path = 'get-all-users-for-assignment-kanban';
 		}
 
 		if (mode === 'assignment') {
 			path = 'get-all-users-for-assignment-kanban';
 		}
-		return this._ss.get<LikutUsers>(`${this.pathEntry}/${path}`);
+		return this._ss.get<LikutUsers>(`mobil/${this.pathEntry}/${path}`);
 	}
 
 	updateLikutUsers() {
@@ -595,5 +599,9 @@ export class LikutService {
 			} as LikutSubSQL,
 			product,
 		};
+	}
+
+	getAllKanbanTasks() {
+		return this._ss.get<LikutMainSQL>(`mobil/${this.pathEntry}/get-all-for-assignment-kanban`);
 	}
 }

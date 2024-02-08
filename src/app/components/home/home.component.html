@@ -182,7 +182,12 @@
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageNoStatus }}</div>
 							</div>
-							<div class="menu__item no-margin" tabindex="0" *ngIf="!isProduction" (click)="handleSubAppNavigation({ mode: 'likut', route: 'assign-users-tasks' })">
+							<div
+								class="menu__item no-margin"
+								tabindex="0"
+								*ngIf="!isProduction"
+								(click)="handleSubAppNavigation({ mode: 'likut', route: 'assign-users-tasks' })"
+							>
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReportLikut }}</div>
 							</div>

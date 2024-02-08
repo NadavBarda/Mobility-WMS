@@ -102,6 +102,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		agentID: driver.AgentID,
 		tasks: [],
 	}));
+	// TODO LikutUsers type is wrongly defined.
 	agentsLikut: { name: string; agentID: string; tasks: LikutTaskDisplayWithAssignment[] }[] = this._likut.usersForAssignment$.value.map(melaket => ({
 		name: melaket.melaketname,
 		agentID: melaket.melaketid,
@@ -151,21 +152,15 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		}),
 	);
 
-	notAssignedLikut$ = combineLatest([this.allLikutTeudotDisplay$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
-		map(([tasks, selectedDate]) =>
-			tasks.filter(task => task.AssignedTo === null && Intl.DateTimeFormat('he-IL').format(new Date(task.LikutDate)) === Intl.DateTimeFormat('he-IL').format(selectedDate)),
-		),
-	);
+	notAssignedLikut$ = this.allLikutTeudotDisplay$.pipe(map(tasks => tasks.filter(task => task.AssignedTo === null)));
 
-	agentsLikut$ = combineLatest([this.allLikutTeudotDisplay$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
-		map(([tasks, selectedDate]) => {
+	agentsLikut$ = this.allLikutTeudotDisplay$.pipe(
+		map(tasks => {
 			tasks.sort((a, b) => a.LineNum - b.LineNum);
-			return this.agentsLoading.map(agent => {
-				return {
-					...agent,
-					tasks: tasks.filter(task => task.AssignedTo === agent.agentID && Intl.DateTimeFormat('he-IL').format(new Date(task.LikutDate)) === Intl.DateTimeFormat('he-IL').format(selectedDate)),
-				};
-			});
+			return this.agentsLikut.map(agent => ({
+				...agent,
+				tasks: tasks.filter(task => task.AssignedTo === agent.agentID),
+			}));
 		}),
 	);
 
@@ -265,6 +260,34 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		}
 	}
 	async dropLoading(event: CdkDragDrop<TruckLoadingTaskDisplayWithAssignment[]>, agentID: string | null) {
+		if (event.previousContainer === event.container && event.currentIndex === event.previousIndex) return;
+		try {
+			let body: TruckLoadingAssignmentUpdateLineNum[] = [];
+			if (event.previousContainer === event.container) {
+				moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
+			} else {
+				const result = await this.changeTaskAgent({ DocNum: Object.keys(event.previousContainer.data[event.previousIndex].teudot), AssignTo: agentID });
+				if (!result) throw new Error('fetch failed');
+				transferArrayItem(event.previousContainer.data, event.container.data, event.previousIndex, event.currentIndex);
+				body = this.reorderTasksAccordingToContainerAndPrepareBody(event.previousContainer);
+			}
+			body = body.concat(this.reorderTasksAccordingToContainerAndPrepareBody(event.container));
+
+			const result = await this.changeTasksLineNum(body);
+
+			if (!result) {
+				throw new Error('couldnt patch');
+			}
+
+			this.updateAllTasks();
+
+			this.taskUpdateSuccessfullyAlert();
+		} catch (error) {
+			console.log(error);
+			alert('תקלת תקשורת');
+		}
+	}
+	async dropLikut(event: CdkDragDrop<LikutTaskDisplayWithAssignment[]>, agentID: string | null) {
 		if (event.previousContainer === event.container && event.currentIndex === event.previousIndex) return;
 		try {
 			let body: TruckLoadingAssignmentUpdateLineNum[] = [];
@@ -392,7 +415,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	}
 
 	reorderTasksAccordingToContainerAndPrepareBody(
-		container: CdkDropList<(TruckDistributionTaskDisplayWithAssignment | TruckLoadingTaskDisplayWithAssignment)[]>,
+		container: CdkDropList<(TruckDistributionTaskDisplayWithAssignment | TruckLoadingTaskDisplayWithAssignment | LikutTaskDisplayWithAssignment)[]>,
 	): (TruckDistributionAssignmentUpdateLineNum | TruckLoadingAssignmentUpdateLineNum)[] {
 		const body: { LineNum: number; DocNum: string }[] = [];
 		for (const i in container.data) {
@@ -408,7 +431,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		return body;
 	}
 
-	toggleOpenTaskPopup(task: TruckDistributionTaskDisplayWithAssignment | TruckLoadingTaskDisplayWithAssignment) {
+	toggleOpenTaskPopup(task: TruckDistributionTaskDisplayWithAssignment | TruckLoadingTaskDisplayWithAssignment | LikutTaskDisplayWithAssignment) {
 		this._dialog.open(KanbanAssignmentPopupComponent, { data: task });
 	}
 
@@ -530,6 +553,9 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 					case 'truck-loading':
 						this.handleRefreshTruckLoadingSubjects();
 						break;
+					case 'likut':
+						this.handleRefreshLikutSubjects();
+						break;
 
 					default:
 						break;
@@ -599,10 +625,28 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 					},
 				});
 		}
+
+		if (this.pageMode$.value === 'likut') {
+			this._likut
+				.getAllKanbanTasks()
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') return;
+
+						this.allLikutTeudot = res.recordset;
+
+						this.buildData();
+					},
+					error: err => {
+						console.error(err);
+					},
+				});
+		}
 	}
 
 	buildData() {
-		this.buildAllTruckTeudotObject(true);
+		this.buildAllTasksObject(true);
 
 		switch (this.pageMode$.value) {
 			case 'truck-distribution':
@@ -610,6 +654,9 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				break;
 			case 'truck-loading':
 				this.handleRefreshTruckLoadingSubjects();
+				break;
+			case 'likut':
+				this.handleRefreshLikutSubjects();
 				break;
 
 			default:
@@ -621,7 +668,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		return true;
 	}
 
-	buildAllTruckTeudotObject(buildAllClients = false) {
+	buildAllTasksObject(buildAllClients = false) {
 		const onlyDocnumTruckDistribution = this._truckDistribution.parametersRecord.groupOnlyByDocNum;
 		const onlyDocnumTruckLoading = this._truckLoading.parametersRecord.groupOnlyByDocNum;
 		switch (this.pageMode$.value) {
@@ -658,12 +705,33 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				);
 				break;
 
+			case 'likut':
+				this.allLikutTeudotObject$.next(
+					this.allLikutTeudot.reduce((p, c) => {
+						if (buildAllClients) {
+							this.buildClientNameAndID(c);
+						}
+
+						const identifier = getTaskIdentifier({ mode: 'likut', task: c });
+
+						p[identifier] ||= {};
+						p[identifier][c.TeudaNum] = c;
+
+						return p;
+					}, {}),
+				);
+				break;
+
 			default:
 				break;
 		}
 	}
 
-	buildClientNameAndID(task: TruckDistributionMainSQL | TruckLoadingMainSQL) {
+	buildClientNameAndID(task: TruckDistributionMainSQL | TruckLoadingMainSQL | LikutMainSQL) {
+		if (this.isLikutMainSQL(task)) {
+			this.AllClients[task.Client_Id] = { clientName: task.Client_Name, clientId: task.Client_Id };
+			return;
+		}
 		this.AllClients[task.ClientID] = { clientName: task.ClientName, clientId: task.ClientID };
 	}
 
@@ -750,35 +818,37 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		return;
 	}
 	handleRefreshLikutSubjects() {
-		//TODO add LineNum in likutmain at dolina. cant get connection
-		// const values = Object.entries(this.allLikutTeudotObject$.value).map(([clientidWithComma, teudotObject]) => {
-		// 	const innerValues = Object.values(teudotObject),
-		// 		clientid = clientidWithComma.split(',')[0],
-		// 		clientName = innerValues[0].Client_Name,
-		// 		status = innerValues[0].LikutStatus,
-		// 		address = (innerValues[0].Address && innerValues[0].City && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '',
-		// 		totalTeudot = innerValues.length,
-		// 		totalRow = innerValues.reduce((p, c) => p + +c.TotalLines, 0),
-		// 		LikutDate = translateDateForWebISO(innerValues[0].LikutDate).toISOString();
-		// 	const { LineNum, OpenedBy, AssignedTo } = innerValues[0];
-		// 	const finalValues: LikutTaskDisplayWithAssignment = {
-		// 		clientid,
-		// 		teudot: teudotObject,
-		// 		clientName,
-		// 		status,
-		// 		address,
-		// 		AssignedTo,
-		// 		LikutDate,
-		// 		LineNum,
-		// 		totalTeudot,
-		// 		OpenedBy,
-		// 		totalRow,
-		// 	};
-		// 	return finalValues;
-		// });
-		// values.sort((a, b) => a.LineNum - b.LineNum);
-		// this.allLikutTeudotDisplay$.next(values);
-		// return;
+		const values = Object.entries(this.allLikutTeudotObject$.value).map(([clientidWithComma, teudotObject]) => {
+			const innerValues = Object.values(teudotObject),
+				clientid = clientidWithComma.split(',')[0],
+				clientName = innerValues[0].Client_Name,
+				status = innerValues[0].LikutStatus,
+				address = (innerValues[0].Address && innerValues[0].City && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '',
+				totalTeudot = innerValues.length,
+				quantitiesMatch = !!innerValues[0].QuantitiesMatch,
+				totalRow = innerValues.reduce((p, c) => p + +c.TotalLines, 0),
+				LikutDate = translateDateForWebISO(innerValues[0].LikutDate).toISOString();
+			const { LineNum, OpenedBy, AssignedTo } = innerValues[0];
+			const finalValues: LikutTaskDisplayWithAssignment = {
+				clientid,
+				teudot: teudotObject,
+				clientName,
+				status,
+				address,
+				city: address,
+				AssignedTo,
+				LikutDate,
+				LineNum,
+				totalTeudot,
+				OpenedBy,
+				quantitiesMatch,
+				totalRow,
+			};
+			return finalValues;
+		});
+		values.sort((a, b) => a.LineNum - b.LineNum);
+		this.allLikutTeudotDisplay$.next(values);
+		return;
 	}
 
 	handleToggleAllAgents() {
@@ -853,6 +923,10 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 			default:
 				break;
 		}
+	}
+
+	isLikutMainSQL(task: TruckDistributionMainSQL | TruckLoadingMainSQL | LikutMainSQL): task is LikutMainSQL {
+		return 'Client_Name' in task;
 	}
 }
 

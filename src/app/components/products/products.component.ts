@@ -339,6 +339,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	readonly badatzLogo = `${this.CustImageDomain}/badaz.jpg`;
 	readonly hatamLogo = `${this.CustImageDomain}/hatam.png`;
+	readonly hatamText = `לח"ק`
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
@@ -3226,6 +3227,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.LastBoughtOn = false;
 
 		this.AllProducts = this.AllProductsSearch;
+
+		if (this._b2b.isB2BAgentAndNoDiscountsAndDates$.value) {
+			this._change.detach();
+			this.handleSortByNumOfTimes('visible');
+			this._change.detectChanges();
+			this._change.reattach();
+		}
 
 		if (options?.sortAlphabetically) {
 			this._change.detach();
@@ -6398,6 +6406,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.handleSortByStock('all');
 		}
 
+		if (this._b2b.isB2BAgentAndNoDiscountsAndDates$.value) {
+			this.handleSortByNumOfTimes('all');
+		}
+
 		if (this.hasGroupSum) {
 			this.buildGroupSumStore();
 		}
@@ -6531,6 +6543,33 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				if (!a.Stock && b.Stock) {
 					return 1;
 				}
+				return 0;
+			});
+		}
+	}
+
+	handleSortByNumOfTimes(mode: 'all' | 'visible') {
+		const withNumOfTimes = this.AllProducts.filter(prd => prd.NumOfTimes);
+		withNumOfTimes.sort((a, b) => b.NumOfTimes - a.NumOfTimes);
+		// sort this.AllProducts by leading with products that have NumOfTimes
+		this.AllProducts.sort((a, b) => {
+			const order = withNumOfTimes.indexOf(b) - withNumOfTimes.indexOf(a);
+			return order || 0;
+		});
+
+		if (mode === 'visible') {
+			return;
+		}
+
+		const arrays = [this.AllProductsSearch, this.SaveSectionSearch, this.SaveSectionSearchOnlySpecPricessOrderByDate, this._ss.SpecPriceSs];
+
+		for (const array of arrays) {
+			if (!array || !Array.isArray(array)) continue;
+			const withNumOfTimes = array.filter(prd => prd.NumOfTimes);
+			withNumOfTimes.sort((a, b) => b.NumOfTimes - a.NumOfTimes);
+			array.sort((a, b) => {
+				const order = withNumOfTimes.indexOf(b) - withNumOfTimes.indexOf(a);
+				if (order) return order;
 				return 0;
 			});
 		}
