@@ -102,6 +102,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		agentID: driver.AgentID,
 		tasks: [],
 	}));
+	// TODO LikutUsers type is wrongly defined.
 	agentsLikut: { name: string; agentID: string; tasks: LikutTaskDisplayWithAssignment[] }[] = this._likut.usersForAssignment$.value.map(melaket => ({
 		name: melaket.melaketname,
 		agentID: melaket.melaketid,
