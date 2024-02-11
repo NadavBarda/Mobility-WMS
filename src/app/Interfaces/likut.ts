@@ -105,6 +105,7 @@ export type LikutSubSQL = {
 	LikutExtra2: string | null;
 	LikutPackQty: number | null;
 	LikutPrice?: number | null;
+	Eitur?: string;
 };
 
 export const LStatuses = {
@@ -259,3 +260,15 @@ export type NewLikutMekabelWarehouseFormResult = {
 	warehouse: MekabelWarehouse;
 	supplier: AllClients;
 };
+
+export type LikutKanbanUsers = {
+	AgentID: string;
+	Admin: string;
+	UserName: string;
+};
+
+type LikutAssignmentUpdateBodyBase = { TeudaNum: string };
+
+export type LikutAssignmentUpdateLineNum = LikutAssignmentUpdateBodyBase & { LineNum: number };
+// export type LikutAssignmentUpdateDate = LikutAssignmentUpdateBodyBase & { LoadDate: string };
+export type LikutAssignmentUpdateAgent = { TeudaNum: string[]; AssignTo: string };

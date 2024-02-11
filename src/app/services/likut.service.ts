@@ -5,6 +5,7 @@ import { BehaviorSubject } from 'rxjs';
 import SignaturePad from 'signature_pad';
 import { LikutProductDisplayNewRoute } from '../components/likut-task/likut-task.component';
 import {
+	LikutAssignmentUpdateLineNum,
 	LikutDisplayMain,
 	LikutFinishBodyNewRoutes,
 	LikutKabalaStatus,
@@ -22,7 +23,7 @@ import {
 	NewLikutMekabelWarehouseFormResult,
 } from '../Interfaces/likut';
 import { AllProducts, DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
-import { AdminTypes } from '../Interfaces/users';
+import { AdminTypes, Users } from '../Interfaces/users';
 import { translateDateForSQLServer } from '../Utility/functions';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
@@ -100,19 +101,18 @@ export class LikutService {
 
 	canSeeAssignUsersKanban = false;
 
-	canSeeLikutExtra2NearBarcode = false;
+	canSeeTeudaPrice = false;
 	showLikutExtra1InParenthesis = false;
 	dontShowParenthesisAtAll = false;
-	refreshStockOnTaskEntryAndShowStockInsteadOfBarcode = false;
+	refreshStockOnTaskEntry = false;
 	getBarcodeFromSubTable = false;
 
-	private readonly pathEntry = 'likut';
+	private readonly pathEntry = 'mobil/likut';
 
 	isLikutAppActive$ = new BehaviorSubject(false);
 	isLikutAppActiveWithAlternateRoutes$ = new BehaviorSubject(false);
 
-	users$ = new BehaviorSubject<LikutUsers[]>([]);
-	usersForAssignment$ = new BehaviorSubject<LikutUsers[]>([]);
+	usersForAssignment$ = new BehaviorSubject<Users[]>([]);
 
 	likutMekabelDoctypes$ = new BehaviorSubject<DocTypesNumToName[]>([]);
 	likutMekabelWarehouses$ = new BehaviorSubject<MekabelWarehouse[]>([]);
@@ -238,7 +238,7 @@ export class LikutService {
 
 	populateLikutExtraParameters() {
 		if (this._ss.CustomerInformation?.LikutPrice) {
-			this.canSeeLikutExtra2NearBarcode = this._ss.CustomerInformation.LikutPrice === '1';
+			this.canSeeTeudaPrice = this._ss.CustomerInformation.LikutPrice === '1';
 		}
 		if (this._ss.CustomerInformation?.LikutRemarkExtra1) {
 			this.showLikutExtra1InParenthesis = this._ss.CustomerInformation.LikutRemarkExtra1 === '1';
@@ -246,7 +246,8 @@ export class LikutService {
 		}
 
 		if (this._ss.CustomerInformation?.LikutRefreshStock) {
-			this.refreshStockOnTaskEntryAndShowStockInsteadOfBarcode = this._ss.CustomerInformation.LikutRefreshStock === '1';
+			const split = this._ss.CustomerInformation.LikutRefreshStock.split('_');
+			this.refreshStockOnTaskEntry = split.includes('1');
 		}
 
 		if (this._ss.CustomerInformation?.LikutBarcode) {
@@ -418,32 +419,16 @@ export class LikutService {
 		};
 	}
 
-	private getAllLikutUsers(mode: 'all' | 'assignment') {
+	private getLikutUsersForKanban() {
 		let path = '';
-		if (mode === 'all') {
-			path = 'get-all-users-for-assignment-kanban';
-		}
 
-		if (mode === 'assignment') {
-			path = 'get-all-users-for-assignment-kanban';
-		}
-		return this._ss.get<LikutUsers>(`mobil/${this.pathEntry}/${path}`);
-	}
+		path = 'get-all-users-for-assignment-kanban';
 
-	updateLikutUsers() {
-		this.getAllLikutUsers('all').subscribe({
-			next: res => {
-				if (typeof res === 'string') {
-					return;
-				}
-
-				this.users$.next(res.recordset);
-			},
-		});
+		return this._ss.get<Users>(`${this.pathEntry}/${path}`);
 	}
 
 	updateLikutUsersForAssignment() {
-		this.getAllLikutUsers('assignment').subscribe({
+		this.getLikutUsersForKanban().subscribe({
 			next: res => {
 				if (typeof res === 'string') {
 					return;
@@ -477,7 +462,7 @@ export class LikutService {
 		fd.append(file.name, file);
 
 		try {
-			const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/${this.pathEntry}/upload-camera-picture-mekabel`, {
+			const res = await fetch(`${this._ss.CustomerInformation.CustServer}/${this.pathEntry}/upload-camera-picture-mekabel`, {
 				method: 'POST',
 				body: fd,
 			});
@@ -602,6 +587,17 @@ export class LikutService {
 	}
 
 	getAllKanbanTasks() {
-		return this._ss.get<LikutMainSQL>(`mobil/${this.pathEntry}/get-all-for-assignment-kanban`);
+		return this._ss.get<LikutMainSQL>(`${this.pathEntry}/get-all-for-assignment-kanban`);
+	}
+
+	assignKanbanTaskToAgent(body: { TeudaNum: string[]; AssignTo: string; LikutStatus?: string }) {
+		const LikutStatus = body.AssignTo ? '1' : '0';
+		body.LikutStatus = LikutStatus;
+		return this._ss.patch(`${this.pathEntry}/set-assignment-agent-kanban`, body);
+	}
+
+	assignKanbanTaskLineNum(lines: LikutAssignmentUpdateLineNum[]) {
+		const body = { lines };
+		return this._ss.patch(`${this.pathEntry}/set-assignment-linenum-kanban`, body);
 	}
 }

@@ -11,7 +11,7 @@ import { StoreService } from 'src/app/services/store.service';
 
 // implements OnInit
 export class StockFlagComponent {
-	@Input() product: Product;
+	@Input() product: Partial<Product>;
 	@Input() Stock: number;
 	@Input() ShowMlay: boolean = false;
 	@Input() Admin: AdminTypes | null;

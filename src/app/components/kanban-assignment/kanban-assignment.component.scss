@@ -1736,6 +1736,7 @@ section.sticky-headers {
 	margin: 0 25px 25px 0;
 	display: inline-block;
 	vertical-align: top;
+	transition: all 0.2s ease-in-out;
 
 	// &:last-of-type {
 	// 	padding-left: 50px;
@@ -1749,6 +1750,7 @@ section.sticky-headers {
 	border-radius: 4px;
 	overflow: hidden;
 	display: block;
+	transition: all 0.2s ease-in-out;
 }
 
 .example-box {
