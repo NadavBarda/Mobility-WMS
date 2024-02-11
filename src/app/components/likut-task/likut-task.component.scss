@@ -2666,7 +2666,7 @@ input:disabled {
 .ItemPic {
 	height: 100%;
 	object-fit: contain;
-	min-width: 84px;
+	max-width: 76px;
 	position: relative;
 }
 
@@ -2716,10 +2716,23 @@ div .valid-background {
 	box-shadow: 1px 4px 14px var(--valid-color-rgba);
 }
 
-.stock {
+.line-extras {
 	position: absolute;
-	top: 2px;
 	right: 22px;
 	direction: ltr;
 	font-weight: 700;
+
+	&.stock{
+		top:0;
+	}
+	&.eitur{
+		bottom:2px;
+	}
+}
+
+
+
+.product-name{
+	text-wrap: balance;
+	padding-inline: 10px;
 }

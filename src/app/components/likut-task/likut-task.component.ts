@@ -98,7 +98,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			if (this._likut.isCheckerAgent) {
 				return Object.values(this.checkboxState).filter(value => value).length;
 			}
-			console.log('object');
 			return products.filter(product => product.likut.LikutQty > 0 || product.likut.LikutPackQty > 0).length;
 		}),
 	);
@@ -158,11 +157,12 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	worksInPackQuantity = false;
 	showLikutExtra1InParenthesis = this._likut.showLikutExtra1InParenthesis;
 	dontShowParenthesisAtAll = this._likut.dontShowParenthesisAtAll;
-	showLikutExtra2NearBarcode = this._likut.canSeeLikutExtra2NearBarcode;
+	canSeeTeudaPrice = this._likut.canSeeTeudaPrice;
 	canAddNewItemsAsMelaket = this._likut.isMelaketAgentAndCanAddNewItems;
 	teudaName = this._text.store.teudaName;
-	showStockInsteadOfBarcode = this._likut.refreshStockOnTaskEntryAndShowStockInsteadOfBarcode;
+	refreshStockOnEntryAndDisplay = this._likut.refreshStockOnTaskEntry;
 	showBarcodeFromLikut = this._likut.getBarcodeFromSubTable;
+	showEitur: boolean | null = null;
 
 	// StoreService Locals
 	CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;
@@ -330,7 +330,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	async handleBuildStockRecord(products: AllProducts[]) {
-		if (!this._likut.refreshStockOnTaskEntryAndShowStockInsteadOfBarcode || !this.isLikut) {
+		if (!this.refreshStockOnEntryAndDisplay || !this.isLikut) {
 			return;
 		}
 
@@ -453,6 +453,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		const len = productSearchValue.length;
 
 		let allProducts: LikutProductDisplayNewRoute[] = this._likut.likutOpenedNewRoutesState.sub.map(likut => ({ product: this.allProducts[likut.ProductId], likut }));
+
+		if (this.showEitur === null) {
+			this.showEitur = allProducts.some(product => product.likut.Eitur);
+		}
 
 		if (len) {
 			const splitValue = productSearchValue.split(' ');

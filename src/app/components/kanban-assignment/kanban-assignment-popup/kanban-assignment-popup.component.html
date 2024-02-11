@@ -7,7 +7,7 @@
 		<h4 *ngIf="determineDistributionTask(data)">תעודות: {{ data.totalTeudot }} / שורות: {{ data.totalLines }}</h4>
 		<h4 *ngIf="determineLoadingTask(data)">תעודות: {{ data.totalTeudot }} / שורות: {{ data.totalRow }}</h4>
 		<form dir="rtl" class="grid" [formGroup]="form">
-			<mat-form-field color="primary">
+			<mat-form-field color="primary" *ngIf="shouldShowDate">
 				<mat-label>שנה תאריך</mat-label>
 				<input readonly="true" formControlName="date" matInput [matDatepicker]="picker" (click)="picker.open()" />
 				<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
@@ -25,6 +25,13 @@
 				<mat-select formControlName="agent">
 					<mat-option [value]="''">ללא שיוך</mat-option>
 					<mat-option *ngFor="let driver of _truckLoading.usersForAssignment$ | async" [value]="driver.AgentID">{{ driver.AgentID }} - {{ driver.UserName }}</mat-option>
+				</mat-select>
+			</mat-form-field>
+			<mat-form-field color="primary" *ngIf="determineLikutTask(data)">
+				<mat-label>שנה סוכן</mat-label>
+				<mat-select formControlName="agent">
+					<mat-option [value]="''">ללא שיוך</mat-option>
+					<mat-option *ngFor="let agent of _likut.usersForAssignment$ | async" [value]="agent.AgentID">{{ agent.AgentID }} - {{ agent.UserName }}</mat-option>
 				</mat-select>
 			</mat-form-field>
 		</form>

@@ -1,6 +1,6 @@
 <!-- markup taken from mobility-dashbord -->
 
-<div class="main-wrapper">
+<div class="main-wrapper" *ngIf="pageMode$ | async as page">
 	<div class="main-content">
 		<!-- global markup for header -->
 		<header class="header">
@@ -15,7 +15,7 @@
 					</div>
 				</div>
 			</div>
-			<div class="report-table__row">
+			<div class="report-table__row" *ngIf="page !== 'likut'">
 				<div class="flex justify-align-center" style="margin: 25px 25px 0">
 					<form [formGroup]="form" dir="rtl" style="background: white; border-radius: 10px">
 						<mat-form-field appearance="fill" color="primary">
@@ -35,12 +35,15 @@
 				<div class="dashboard-tables__wrapper">
 					<div class="flex flex-wrap" style="margin-inline: 25px" [ngSwitch]="agentsCheckboxContainerMode$ | async">
 						<form [formGroup]="form" dir="rtl" class="justify-align-center gap flex-wrap" *ngSwitchCase="'wrap'">
-							<ng-container [ngSwitch]="pageMode$ | async">
+							<ng-container [ngSwitch]="page">
 								<ng-container *ngSwitchCase="'truck-distribution'">
 									<mat-checkbox *ngFor="let agent of agentsDistribution" color="primary" (change)="recalculateScrollEdges()" [formControlName]="agent.agentID"> {{ agent.name }}</mat-checkbox>
 								</ng-container>
 								<ng-container *ngSwitchCase="'truck-loading'">
 									<mat-checkbox *ngFor="let agent of agentsLoading" color="primary" (change)="recalculateScrollEdges()" [formControlName]="agent.agentID"> {{ agent.name }}</mat-checkbox>
+								</ng-container>
+								<ng-container *ngSwitchCase="'likut'">
+									<mat-checkbox *ngFor="let agent of agentsLikut" color="primary" (change)="recalculateScrollEdges()" [formControlName]="agent.agentID"> {{ agent.name }}</mat-checkbox>
 								</ng-container>
 							</ng-container>
 							<button mat-raised-button color="primary" (click)="handleToggleAllAgents()">בחר הכל</button>
@@ -48,7 +51,7 @@
 
 						<ng-container *ngSwitchCase="'multiselect'">
 							<form [formGroup]="form" dir="rtl" class="justify-align-center gap flex-wrap">
-								<ng-container [ngSwitch]="pageMode$ | async">
+								<ng-container [ngSwitch]="page">
 									<ng-container *ngSwitchCase="'truck-distribution'">
 										<mat-form-field color="primary" appearance="fill" dir="rtl">
 											<mat-select multiple formControlName="agentsArray">
@@ -68,7 +71,7 @@
 						</ng-container>
 					</div>
 
-					<ng-container [ngSwitch]="pageMode$ | async">
+					<ng-container [ngSwitch]="page">
 						<div
 							class="dashboard-tables__row dashboard-tables__row_scroll margin-top custom-scrollbar"
 							[ngClass]="{ 'with-select': (agentsCheckboxContainerMode$ | async) === 'multiselect' }"
@@ -96,8 +99,8 @@
 												</span>
 												<span data-draggable="true">{{ item.address }}</span>
 												<span data-draggable="true">
-													<span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot }}</span
-													><span data-draggable="true">{{ item | taskAssignmentExtraDisplay }}</span>
+													<span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot }}</span>
+													<span data-draggable="true">{{ item | taskAssignmentExtraDisplay }}</span>
 												</span>
 											</div>
 										</div>
