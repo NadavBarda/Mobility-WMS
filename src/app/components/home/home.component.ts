@@ -1,7 +1,7 @@
 import { Component, ElementRef, inject, NgZone, OnDestroy, OnInit, Sanitizer, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { NgUpdateService } from 'src/app/services/ng-update.service';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
@@ -9,11 +9,11 @@ import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
 import { LikutService, LIKUT_ADMIN_TYPES } from 'src/app/services/likut.service';
 import { MatSelectChange } from '@angular/material/select';
-import { AdminTypes } from 'src/app/Interfaces/users';
+import { AdminTypes, Users } from 'src/app/Interfaces/users';
 import { TruckLoadingService, TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
 import { TextService } from 'src/app/services/text.service';
 import { CookieService } from 'ngx-cookie';
-import { BehaviorSubject, EMPTY, fromEvent, interval, mergeMap, Observable, of, race, Subject, Subscription, switchMap, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, EMPTY, fromEvent, interval, map, mergeMap, Observable, of, race, startWith, Subject, Subscription, switchMap, takeUntil } from 'rxjs';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { TruckLoadingDeliveryLinesResponse, TruckLoadingNavigation } from 'src/app/Interfaces/truck-loading';
 import { ReceiptsService } from 'src/app/services/receipts.service';
@@ -36,6 +36,9 @@ import { MatDialog } from '@angular/material/dialog';
 import { RallyanceReclamationNavigation } from 'src/app/Interfaces/reclamations';
 import { RALLYANCE_RECLAMATION_APP_PATH } from 'src/app/services/reclamation.service';
 import { CreditCardService } from 'src/app/services/credit-card.service';
+import { DateAdapter } from '@angular/material/core';
+import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
+import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -64,6 +67,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		public _alert: AlertService,
 		private dialog: MatDialog,
 		private _cc: CreditCardService,
+		private _date: DateAdapter<any, 'he-IL'>,
 	) {
 		super();
 	}
@@ -128,9 +132,41 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	isProduction = environment.production;
 
+	isNewTruckDistributionTaskPopupOpen$ = new BehaviorSubject(false);
+
 	reportsEndpointsArray = new Array(11).fill(`${this._ss.CustomerInformation?.CustServer}/mobil/reports/dynamic-reports/report`).map((endpoint, i) => endpoint + i + '?checkIfExistsInIndex=true');
 
 	private destroy$ = new Subject<void>();
+
+	truckDistributionNewTaskForm = this._fb.nonNullable.group({
+		client: [<string>'', [Validators.required, this.validateClient.bind(this)]],
+		agentsSearch: [''],
+		agents: [<string>'', [Validators.required, this.validateAgent.bind(this)]],
+		date: [new Date(), Validators.required],
+		typeofTask: ['', Validators.required],
+		remarks: [''],
+	})
+	allClients$ = new BehaviorSubject<AllClients[]>([]);
+	allAgents$ = this._truckDistribution.usersForAssignment$;
+
+	allClientsDisplay$ = this.truckDistributionNewTaskForm.controls.client.valueChanges.pipe(
+		startWith(''),
+		map(value => this._filter<AllClients>(value || '', this.allClients$.value, 'ClientId')),
+	);
+	allAgentsDisplay$ = combineLatest([this.truckDistributionNewTaskForm.controls.agentsSearch.valueChanges.pipe(startWith('')), this.allAgents$]).pipe(
+		map(([value, agents]) => {
+			return (value ? agents.filter(agent => agent.UserName.toLowerCase().includes(value.toLowerCase()) || agent.AgentID.toLowerCase().includes(value.toLowerCase())) : agents).slice(
+				0,
+				50,
+			);
+		}),
+		map(value => value.filter(v => this.truckDistributionNewTaskForm.controls.agents.value !== v.AgentID)),
+	);
+
+	typeofTasks$ = new BehaviorSubject([
+		{ type: '1', 'name': 'קבלה' },
+		{ type: '2', 'name': 'החזרה' },
+	])
 
 	showSuppliersButton = false;
 	showClientsButton = true;
@@ -146,6 +182,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	rallyanceReclamationPath = RALLYANCE_RECLAMATION_APP_PATH;
 
 	async ngOnInit() {
+		this._date.setLocale('he-IL');
 		this.initiateSubscribers();
 		this.setupClickTracker();
 		this._b2b.refreshAdmin();
@@ -737,6 +774,103 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		);
 	}
 
+	async togglePopupTruckDistributionNewTask(mode: 'open' | 'close') {
+		if (mode === 'close') {
+			this.isNewTruckDistributionTaskPopupOpen$.next(false);
+			this.truckDistributionNewTaskForm.reset();
+			return
+		}
+
+		if (!this.AllClients?.length) {
+			await this.handleGetAllClients();
+			if (!this.AllClients?.length) {
+				this.AllClients = [
+					{
+						"AM": 0,
+						"AO": 0,
+						"DSP": 0,
+						"BCU": 0,
+						"BCO": 1,
+						"CPL": "1",
+						"DocTypeName": "הזמנה",
+						"DocType": 11,
+						"ClientId": "5677",
+						"Client_Name": "RISOTTO - ריזוטו - ש'ק מזומן",
+						"Ldt": "31-01-2024",
+						"CustCity": "עכו",
+						"CustEMail": null,
+						"Address": "שפירא 26/9",
+						"CustDiscount": null,
+						"CMC": 1000000,
+						"Cm": "0",
+						"COC": 0,
+						"COD": -21.7,
+						"PTN": "0",
+						"CustVat": 17,
+						"HM": 1,
+						"CE1": "עכו",
+						"CE2": null,
+						"CE3": "פעיל                ",
+						"CE4": null,
+						"CE5": null,
+						"Hearot": "",
+						"Phone": "0545514445",
+						"company": 1,
+						"CC": "Green",
+						"Azmana": false,
+						"Ahzara": false,
+						"Azaha": false,
+						"Knisa": "false",
+						"Exit": "false"
+					}
+				]
+			}
+			this.allClients$.next(this.AllClients)
+		}
+		if (!this._truckDistribution.usersForAssignment$.value.length) {
+			this._truckDistribution.updateDistributionUsersForAssignment();
+		}
+		this.isNewTruckDistributionTaskPopupOpen$.next(true);
+	}
+
+	displayFnClients(client: AllClients): string {
+		return client && client.Client_Name && client.ClientId ? `${client.ClientId} - ${client.Client_Name}` : '';
+	}
+	displayFnAgents(agent: Users): string {
+		return agent?.UserId && agent?.UserName ? `${agent.UserId} - ${agent.UserName}` : '';
+	}
+	handleAutocompleteSelect(event: MatAutocompleteSelectedEvent, mode: 'clients' | 'agents'): void {
+		this.truckDistributionNewTaskForm.controls[mode].setValue(event.option.value);
+		this.truckDistributionNewTaskForm.controls[mode + 'Search'].reset();
+	}
+
+	validateClient(control: FormControl) {
+		if (!this.allClients$?.value) return null
+		if (!this.allClients$.value.find(client => client.ClientId === control.value)) {
+			return { noClient: true }
+		}
+		return null
+	}
+	validateAgent(control: FormControl) {
+		if (!this.allAgents$?.value) return null
+		if (!this.allAgents$.value.find(agent => agent.AgentID === control.value)) {
+			return { noAgent: true }
+		}
+		return null
+	}
+
+	handleErrorText(control:'client'|'agent'){
+		if (control === 'agent'){
+			if (this.truckDistributionNewTaskForm.controls.agents.hasError('noAgent')) return 'יש לבחור נהג מרשימת הנהגים'
+		}
+
+		if (control === 'client'){
+			if (this.truckDistributionNewTaskForm.controls.client.hasError('noClient')) return 'יש לבחור לקוח מרשימת הלקוחות'
+		}
+
+		return '';
+	}
+
 	HasMultiplleCompanysPop = false;
 	ShowCompanys;
 	isMovingToSuppliers = false;
@@ -1078,6 +1212,12 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.pipeADestroyer(this._user.isRallyanceReclamator$).subscribe(value => {
 			this.hasRallyanceReclamation = value;
 		});
+	}
+
+	private _filter<T>(value: string | number, array: T[], key: keyof T extends string ? keyof T : never): T[] {
+		const filterValue = String(value).toLowerCase();
+
+		return array.filter(item => String(item[key]).toLowerCase().includes(filterValue));
 	}
 
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {

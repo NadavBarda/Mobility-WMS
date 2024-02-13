@@ -24,6 +24,7 @@ import { IndexedDBService } from './indexed-db.service';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from './truck-loading.service';
+import { environment } from 'src/environments/environment';
 
 export const POD_DEFAULT_PDF_TEXT_OPTIONS: PDFTextOptions = {
 	id: '',
@@ -96,6 +97,7 @@ export class TruckDistributionService {
 		mobilityDashboard: false,
 		truckDistributionNotSupplied: false,
 		truckDistributionWasSupplied: false,
+		truckDistributionCanGenerateNewTask: false,
 	};
 
 	parametersRecord = {
@@ -149,6 +151,10 @@ export class TruckDistributionService {
 		this.reportsRecord.mobilityDashboard = splitReportsParameters.includes('6');
 		this.reportsRecord.truckDistributionNotSupplied = splitReportsParameters.includes('7');
 		this.reportsRecord.truckDistributionWasSupplied = splitReportsParameters.includes('8');
+
+		if (environment.development) {
+			this.reportsRecord.truckDistributionCanGenerateNewTask = true;
+		}
 	}
 
 	getAllTruckDistributionTasksForMain(mode: 'assignment' | 'clientsTask' | 'password' | 'map' | 'not-fulfilled', options?: { onlyAssigned?: string; date?: string }) {
@@ -225,7 +231,7 @@ export class TruckDistributionService {
 		try {
 			await this._idb.deleteImage(key);
 			await this._idb.deleteTruckDistributionTask(key);
-		} catch (error) {}
+		} catch (error) { }
 	}
 
 	updateDistributionUsers() {
