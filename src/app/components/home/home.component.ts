@@ -21,7 +21,7 @@ import { DOCUMENT } from '@angular/common';
 import { B2bService } from 'src/app/services/b2b.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { LikutNavigation } from 'src/app/Interfaces/likut';
-import { TruckDistributionNavigation } from 'src/app/Interfaces/truck-distribution';
+import { TruckDistributionNavigation, TruckDistributionUsers } from 'src/app/Interfaces/truck-distribution';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { HebrewCalendar, HDate, Location, Event, CalOptions } from '@hebcal/core';
 import { UserService } from 'src/app/services/user.service';
@@ -39,6 +39,7 @@ import { CreditCardService } from 'src/app/services/credit-card.service';
 import { DateAdapter } from '@angular/material/core';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+import { translateDateForSQLServer } from 'src/app/Utility/functions';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -140,33 +141,29 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	truckDistributionNewTaskForm = this._fb.nonNullable.group({
 		client: [<string>'', [Validators.required, this.validateClient.bind(this)]],
-		agentsSearch: [''],
-		agents: [<string>'', [Validators.required, this.validateAgent.bind(this)]],
+		agent: [<string>'', [Validators.required, this.validateAgent.bind(this)]],
 		date: [new Date(), Validators.required],
 		typeofTask: ['', Validators.required],
 		remarks: [''],
-	})
+	});
 	allClients$ = new BehaviorSubject<AllClients[]>([]);
 	allAgents$ = this._truckDistribution.usersForAssignment$;
 
-	allClientsDisplay$ = this.truckDistributionNewTaskForm.controls.client.valueChanges.pipe(
-		startWith(''),
-		map(value => this._filter<AllClients>(value || '', this.allClients$.value, 'ClientId')),
+	truckDistributionNewTaskSubmitStatus$ = new BehaviorSubject<'idle' | 'loading' | 'success' | 'error'>('idle');
+
+	allClientsDisplay$ = combineLatest([this.truckDistributionNewTaskForm.controls.client.valueChanges.pipe(startWith('')), this.allClients$]).pipe(
+		map(([value, clients]) => this._filter<AllClients>(value || '', clients, ['ClientId', 'Client_Name'])),
 	);
-	allAgentsDisplay$ = combineLatest([this.truckDistributionNewTaskForm.controls.agentsSearch.valueChanges.pipe(startWith('')), this.allAgents$]).pipe(
-		map(([value, agents]) => {
-			return (value ? agents.filter(agent => agent.UserName.toLowerCase().includes(value.toLowerCase()) || agent.AgentID.toLowerCase().includes(value.toLowerCase())) : agents).slice(
-				0,
-				50,
-			);
-		}),
-		map(value => value.filter(v => this.truckDistributionNewTaskForm.controls.agents.value !== v.AgentID)),
+	allAgentsDisplay$ = combineLatest([this.truckDistributionNewTaskForm.controls.agent.valueChanges.pipe(startWith('')), this.allAgents$]).pipe(
+		map(([value, agents]) => this._filter<TruckDistributionUsers>(value || '', agents, ['AgentID', 'UserName'])),
 	);
 
+	today = new Date();
+
 	typeofTasks$ = new BehaviorSubject([
-		{ type: '1', 'name': 'קבלה' },
-		{ type: '2', 'name': 'החזרה' },
-	])
+		{ type: '1', name: 'קבלה' },
+		{ type: '2', name: 'החזרה' },
+	]);
 
 	showSuppliersButton = false;
 	showClientsButton = true;
@@ -778,7 +775,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		if (mode === 'close') {
 			this.isNewTruckDistributionTaskPopupOpen$.next(false);
 			this.truckDistributionNewTaskForm.reset();
-			return
+			return;
 		}
 
 		if (!this.AllClients?.length) {
@@ -786,46 +783,46 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			if (!this.AllClients?.length) {
 				this.AllClients = [
 					{
-						"AM": 0,
-						"AO": 0,
-						"DSP": 0,
-						"BCU": 0,
-						"BCO": 1,
-						"CPL": "1",
-						"DocTypeName": "הזמנה",
-						"DocType": 11,
-						"ClientId": "5677",
-						"Client_Name": "RISOTTO - ריזוטו - ש'ק מזומן",
-						"Ldt": "31-01-2024",
-						"CustCity": "עכו",
-						"CustEMail": null,
-						"Address": "שפירא 26/9",
-						"CustDiscount": null,
-						"CMC": 1000000,
-						"Cm": "0",
-						"COC": 0,
-						"COD": -21.7,
-						"PTN": "0",
-						"CustVat": 17,
-						"HM": 1,
-						"CE1": "עכו",
-						"CE2": null,
-						"CE3": "פעיל                ",
-						"CE4": null,
-						"CE5": null,
-						"Hearot": "",
-						"Phone": "0545514445",
-						"company": 1,
-						"CC": "Green",
-						"Azmana": false,
-						"Ahzara": false,
-						"Azaha": false,
-						"Knisa": "false",
-						"Exit": "false"
-					}
-				]
+						AM: 0,
+						AO: 0,
+						DSP: 0,
+						BCU: 0,
+						BCO: 1,
+						CPL: '1',
+						DocTypeName: 'הזמנה',
+						DocType: 11,
+						ClientId: '5677',
+						Client_Name: "RISOTTO - ריזוטו - ש'ק מזומן",
+						Ldt: '31-01-2024',
+						CustCity: 'עכו',
+						CustEMail: null,
+						Address: 'שפירא 26/9',
+						CustDiscount: null,
+						CMC: 1000000,
+						Cm: '0',
+						COC: 0,
+						COD: -21.7,
+						PTN: '0',
+						CustVat: 17,
+						HM: 1,
+						CE1: 'עכו',
+						CE2: null,
+						CE3: 'פעיל                ',
+						CE4: null,
+						CE5: null,
+						Hearot: '',
+						Phone: '0545514445',
+						company: 1,
+						CC: 'Green',
+						Azmana: false,
+						Ahzara: false,
+						Azaha: false,
+						Knisa: 'false',
+						Exit: 'false',
+					},
+				];
 			}
-			this.allClients$.next(this.AllClients)
+			this.allClients$.next(this.AllClients);
 		}
 		if (!this._truckDistribution.usersForAssignment$.value.length) {
 			this._truckDistribution.updateDistributionUsersForAssignment();
@@ -833,43 +830,88 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.isNewTruckDistributionTaskPopupOpen$.next(true);
 	}
 
-	displayFnClients(client: AllClients): string {
-		return client && client.Client_Name && client.ClientId ? `${client.ClientId} - ${client.Client_Name}` : '';
-	}
-	displayFnAgents(agent: Users): string {
-		return agent?.UserId && agent?.UserName ? `${agent.UserId} - ${agent.UserName}` : '';
-	}
-	handleAutocompleteSelect(event: MatAutocompleteSelectedEvent, mode: 'clients' | 'agents'): void {
-		this.truckDistributionNewTaskForm.controls[mode].setValue(event.option.value);
-		this.truckDistributionNewTaskForm.controls[mode + 'Search'].reset();
-	}
-
 	validateClient(control: FormControl) {
-		if (!this.allClients$?.value) return null
+		if (!this.allClients$?.value) return null;
 		if (!this.allClients$.value.find(client => client.ClientId === control.value)) {
-			return { noClient: true }
+			return { noClient: true };
 		}
-		return null
+		return null;
 	}
 	validateAgent(control: FormControl) {
-		if (!this.allAgents$?.value) return null
+		if (!this.allAgents$?.value) return null;
 		if (!this.allAgents$.value.find(agent => agent.AgentID === control.value)) {
-			return { noAgent: true }
+			return { noAgent: true };
 		}
-		return null
+		return null;
 	}
 
-	handleErrorText(control:'client'|'agent'){
-		if (control === 'agent'){
-			if (this.truckDistributionNewTaskForm.controls.agents.hasError('noAgent')) return 'יש לבחור נהג מרשימת הנהגים'
+	handleErrorText(control: 'client' | 'agent') {
+		if (control === 'agent') {
+			if (this.truckDistributionNewTaskForm.controls.agent.hasError('noAgent')) return 'יש לבחור נהג מרשימת הנהגים';
 		}
 
-		if (control === 'client'){
-			if (this.truckDistributionNewTaskForm.controls.client.hasError('noClient')) return 'יש לבחור לקוח מרשימת הלקוחות'
+		if (control === 'client') {
+			if (this.truckDistributionNewTaskForm.controls.client.hasError('noClient')) return 'יש לבחור לקוח מרשימת הלקוחות';
 		}
 
 		return '';
 	}
+
+	handleTruckDistributionNewTaskFormSubmit() {
+		if (this.truckDistributionNewTaskForm.invalid) {
+			this.truckDistributionNewTaskForm.markAllAsTouched();
+			return;
+		}
+
+		this.truckDistributionNewTaskSubmitStatus$.next('loading');
+
+		const client = this.allClients$.value.find(client => client.ClientId === this.truckDistributionNewTaskForm.value.client);
+		const agent = this.allAgents$.value.find(agent => agent.AgentID === this.truckDistributionNewTaskForm.value.agent);
+		const date = translateDateForSQLServer(this.truckDistributionNewTaskForm.value.date).toISOString();
+		const { remarks, typeofTask } = this.truckDistributionNewTaskForm.value;
+
+		this._truckDistribution.handleCreateNewTask({ typeofTask: typeofTask || '0', client, agent, date, remarks }).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					this.truckDistributionNewTaskSubmitStatus$.next('error');
+					return;
+				}
+				this.truckDistributionNewTaskSubmitStatus$.next('success');
+				this.togglePopupTruckDistributionNewTask('close');
+			},
+			error: err => {
+				this.truckDistributionNewTaskSubmitStatus$.next('error');
+			},
+		});
+
+		setTimeout(() => {
+			this.truckDistributionNewTaskSubmitStatus$.next(Math.random() > 0.5 ? 'success' : 'error');
+		}, 3000);
+
+		// const { client, agent, date, typeofTask, remarks } = this.truckDistributionNewTaskForm.value;
+
+		// const formattedDate = this._util.formatDateToSQL(date);
+
+		// const task = {
+		// 	ClientId: client,
+		// 	AgentID: agent,
+		// 	Date: formattedDate,
+		// 	TaskType: typeofTask,
+		// 	Remarks: remarks,
+		// };
+
+		// this._truckDistribution.addNewTask(task).subscribe({
+		// 	next: res => {
+		// 		this._alert.success('המשימה נוספה בהצלחה');
+		// 		this.togglePopupTruckDistributionNewTask('close');
+		// 	},
+		// 	error: err => {
+		// 		this._alert.error('אירעה שגיאה בהוספת המשימה');
+		// 	},
+		// });
+	}
+
+	handleTruckDistributionNewTaskFormSubmitStatus(status: 'success' | 'error') {}
 
 	HasMultiplleCompanysPop = false;
 	ShowCompanys;
@@ -1214,10 +1256,17 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	private _filter<T>(value: string | number, array: T[], key: keyof T extends string ? keyof T : never): T[] {
+	private _filter<T>(value: string | number, array: T[], keys: (keyof T)[]): T[] {
 		const filterValue = String(value).toLowerCase();
 
-		return array.filter(item => String(item[key]).toLowerCase().includes(filterValue));
+		return array.filter(item => {
+			for (const key of keys) {
+				if (String(item[key]).toLowerCase().includes(filterValue)) {
+					return true;
+				}
+			}
+			return false;
+		});
 	}
 
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {

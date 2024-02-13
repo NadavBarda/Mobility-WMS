@@ -18,13 +18,14 @@ import {
 	PDFTextOptions,
 	TruckDistributionPODSupplied,
 } from '../Interfaces/truck-distribution';
-import { TruckModeStatuses } from '../Interfaces/truck-loading';
+import { TruckLoadingMainSQL, TruckModeStatuses } from '../Interfaces/truck-loading';
 import { AdminTypes } from '../Interfaces/users';
 import { IndexedDBService } from './indexed-db.service';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from './truck-loading.service';
 import { environment } from 'src/environments/environment';
+import { AllClients } from '../Interfaces/SQL-morning-responses';
 
 export const POD_DEFAULT_PDF_TEXT_OPTIONS: PDFTextOptions = {
 	id: '',
@@ -231,7 +232,7 @@ export class TruckDistributionService {
 		try {
 			await this._idb.deleteImage(key);
 			await this._idb.deleteTruckDistributionTask(key);
-		} catch (error) { }
+		} catch (error) {}
 	}
 
 	updateDistributionUsers() {
@@ -415,5 +416,23 @@ export class TruckDistributionService {
 			path = `docout`;
 		}
 		return `${this._ss.CustomerInformation.CustServer}/${path}/${filename}`;
+	}
+
+	handleCreateNewTask(body: { client: AllClients; agent: TruckDistributionUsers; date: string; remarks: string; typeofTask: string }) {
+		const newDocNum = new Date().getTime().toString() + '000' + body.typeofTask;
+		const translatedBody: Partial<TruckDistributionMainSQL> = {
+			DocID: newDocNum,
+			DocNum: newDocNum,
+			DocType: body.typeofTask,
+			Address: body.client.Address,
+			City: body.client.CustCity,
+			ClientID: body.client.ClientId,
+			ClientName: body.client.Client_Name,
+			AssignTo: body.agent.AgentID,
+			PODDate: body.date,
+			TeudaType: +body.typeofTask,
+			PODStatus: '0',
+		};
+		return this._ss.post(`${this.pathEntry}/create-new-task`, translatedBody);
 	}
 }

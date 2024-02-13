@@ -37,6 +37,7 @@ export type TruckDistributionMainSQL = {
 	DocType?: string;
 	Company?: number;
 	Color?: string;
+	TypeofDoc?: string;
 };
 
 export type TruckDistributionNotFulfilled = {
@@ -99,6 +100,7 @@ export type TruckDistributionTaskDisplay = {
 	totalTeudot: number;
 	groupB?: boolean;
 	colorForBackground?: string;
+	typeofDoc?: string;
 };
 
 export type TruckDistributionExtra5Array = {

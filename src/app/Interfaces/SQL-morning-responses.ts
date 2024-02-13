@@ -200,6 +200,7 @@ export interface AllClients extends DocTypesNumToName {
 	CustMobile?: string;
 	AddObligo?: number;
 	Knisa?: string;
+	Coordinates?:string;
 }
 
 export interface ProductGroups {

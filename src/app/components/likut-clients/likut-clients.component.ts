@@ -27,7 +27,7 @@ import {
 	StoredDistributionTaskIDB,
 } from 'src/app/Interfaces/truck-distribution';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { COLOR_FOR_COMPANY_2, COLOR_FOR_GROUP_B, getTaskColor, getTaskIdentifier, TEUDA_GROUP_B } from './methods';
+import { getTaskIdentifier, TEUDA_GROUP_B } from './methods';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
@@ -37,8 +37,10 @@ import { LikutClientsWarehouseDialogComponent } from './likut-clients-warehouse-
 import { MatDialog } from '@angular/material/dialog';
 import { AllDocTypes, DocTypesNumToName } from 'src/app/Interfaces/SQL-morning-responses';
 import { RALLYANCE_RECLAMATION_APP_PATH } from 'src/app/services/reclamation.service';
+import { ReceiptsService } from 'src/app/services/receipts.service';
+import { CreditCardService } from 'src/app/services/credit-card.service';
+import { ClosePopupValues } from '../new-receipt/new-receipt.component';
 // import { RallyanceReclamationPath } from 'src/app/Interfaces/reclamations';
-
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';
@@ -71,6 +73,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		private _indexedDB: IndexedDBService,
 		private _style: AppStyleService,
 		private dialog: MatDialog,
+		public _receipts: ReceiptsService,
+		private _cc: CreditCardService,
 	) {}
 
 	form = this._fb.nonNullable.group({
@@ -172,6 +176,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	extra5State$: Subject<{ client: string; array: TruckDistributionExtra5Array[] }> = new BehaviorSubject({ array: [], client: '' });
 	onlyDocnum$ = new BehaviorSubject(false);
+
+	isNewReceiptPopupOpen$ = new BehaviorSubject(false);
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
@@ -1306,6 +1312,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				colorForBackground,
 				extra5Array,
 			};
+			if (innerValues[0].TypeofDoc) {
+				finalValues.typeofDoc = innerValues[0].TypeofDoc;
+			}
 
 			return finalValues;
 		});
@@ -1537,6 +1546,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	async handleTruckDistributionClicked(task: TruckDistributionTaskDisplayExtended) {
+		if (task.typeofDoc === '1') {
+			//popup receipt
+		}
+
 		if (TaskTextVisibilityPipe.prototype.transform(task.status, this.Admin) || this.savedOrders$.value[task.clientid + task.status + task.address + task.date + (task.groupB || '')]) return;
 
 		try {
@@ -1768,6 +1781,54 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		});
 	}
 
+	toggleReceiptPopup(mode: 'open' | 'close') {
+		if (mode === 'open') {
+			this.isNewReceiptPopupOpen$.next(true);
+			return;
+		}
+
+		this.isNewReceiptPopupOpen$.next(false);
+	}
+
+	closeReceiptPopup() {
+		if ((!this._receipts.receiptSent && this._receipts.chequesArray.length) || this._cc.hasAnyFormValues()) {
+			const decision = confirm('האם אתה בטוח שתרצה לסגור את מסך הקבלות? הפרטים שהוכנסו לא יישמרו');
+			if (!decision) return;
+		}
+
+		history.back();
+
+		this.handleReceiptsReset();
+	}
+
+	handleReceiptsReset() {
+		this._receipts.lastDocnumSent = null;
+		this._receipts.emailForReceipt = null;
+		this._receipts.receiptSent = false;
+		this._receipts.sendingErroredWithTimeoutAndCredit = false;
+		this._receipts.chequesArray = [];
+		document.body.classList.remove('no-scroll');
+		this._receipts.shouldOpenEmailPopup$.next(false);
+		this._receipts.emailOkToContinue$.next(false);
+		this._cc.resetFormValues();
+	}
+
+	handleReceiptPopupCloseFromChild(value: ClosePopupValues) {
+		if (value === 'close') {
+			this.closeReceiptPopup();
+		}
+
+		if (value === 'error') {
+			this.receiptSendFailed();
+		}
+
+		this._receipts.emailForReceipt = null;
+	}
+	receiptSendFailed() {
+		alert('ישנה תקלה בשרת או בחיבור שלכם, אנא נסו לשלוח קבלה זו ממסך הלקוחות במועד מאוחר יותר.');
+		history.back();
+		this.handleReceiptsReset();
+	}
 	ClearClientSearch() {
 		this.form.controls.ClientSearch.reset();
 		this.SearchClient();

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { BaseComponent } from '../base-component/base.component';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
+import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashboard-item.component';
 
 @Component({
 	selector: 'app-dohotmotzarim',
@@ -13,7 +14,14 @@ import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 export class DohotmotzarimComponent extends BaseComponent implements OnInit {
 	history = history;
 
-	logo=MOBILITY_LOGO;
+	logo = MOBILITY_LOGO;
+
+	items: ReportDashboardItemInput[] = [
+		{ text: 'ריכוז מלאי', icon: 'products', path: 'dohot-motzarim-mlay' },
+		{ text: '(לקוח- מוצרים) דו"ח ', icon: 'products', path: 'doh-mechira' },
+		{ text: '(מוצר - לקוחות) דו"ח ', icon: 'products', path: 'dohot-motzarim-reverse' },
+
+	];
 
 	constructor(public router: Router, public _fb: FormBuilder) {
 		super();

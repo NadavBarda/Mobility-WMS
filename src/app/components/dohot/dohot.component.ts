@@ -5,6 +5,9 @@ import { compress, decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
+import { icons } from 'src/app/Interfaces/assets';
+
+type Icons = keyof typeof icons;
 
 @Component({
 	selector: 'app-dohot',
@@ -30,7 +33,18 @@ export class DohotComponent extends BaseComponent implements OnInit {
 
 	client = null;
 
-	logo=MOBILITY_LOGO;
+	logo = MOBILITY_LOGO;
+
+	readonly normalDohotItems: { text: string; icon: Icons; path: string }[] = [
+		{ icon: 'products', text: 'מוצרים', path: 'dohot-motzarim' },
+		{ icon: 'performence', text: 'ביצועים', path: 'dohot-bizoim' },
+		{ icon: 'customers', text: 'לקוחות', path: 'dohot-lekohot' },
+		{ icon: 'certificates', text: 'תעודות', path: 'dohot-teudot' },
+	];
+
+	readonly adminItem = { icon: 'performence', text: 'דף מנהל', path: 'admin' } as const;
+	readonly agentSeeDashboardItem = { icon: 'performence', text: 'תמונת מצב', path: 'mobilitydashbord' } as const;
+	readonly b2bItems: { text: string; icon: 'products'; path: string }[] = [{ text: 'חובות', path: 'dohot-b2b', icon: 'products' }];
 
 	ngOnInit(): void {
 		if (this.isB2B) {
