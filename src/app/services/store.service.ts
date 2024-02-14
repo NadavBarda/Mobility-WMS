@@ -34,6 +34,7 @@ import {
 	DocTypesNumToName,
 	DocTypeDefinitions,
 	MustIncludeProducts,
+	Activities,
 } from '../Interfaces/SQL-morning-responses';
 import { MinDocTeuda } from '../services/doc-min-teuda.service';
 import { SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
@@ -974,6 +975,10 @@ export class StoreService {
 	//prices(66) ---> (מסלולים)
 	GetMaslol() {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/maslol/' + this.AgentIdConnected);
+	}
+
+	insertNewMaslol(body: Partial<Activities>) {
+		return this.post(`mobil/maslol/${body.OwnerAgentID}`, body);
 	}
 	// =====> הנחות קבוצתיות לפי חברה
 

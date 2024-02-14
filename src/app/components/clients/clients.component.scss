@@ -260,7 +260,7 @@
 				background-image: url('/assets/images/bikur-out.svg');
 			}
 			&-in{
-				background-color: #5dacff;
+				background-color: var(--visit-blue);
 				background-image: url('/assets/images/bikur-in.svg');
 			}
 		}
@@ -652,7 +652,7 @@
 			}
 
 			&-name {
-				
+
 				font-weight: 400;
 			}
 
@@ -1100,7 +1100,6 @@
 
 /* product detail add popup styles */
 .product-detail-add__popup {
-	direction: rtl;
 
 	&-title {
 		width: 100%;

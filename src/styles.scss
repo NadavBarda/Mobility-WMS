@@ -11,7 +11,7 @@ $custom-typography: mat.define-typography-config(
 
 $custom-theme: mat.define-light-theme(
 	(
-		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,,,,,,,
+		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,,,,,,,,
 	)
 );
 
@@ -26,7 +26,6 @@ body {
 	overscroll-behavior: none;
 	accent-color: var(--main-color);
 	-webkit-font-smoothing: antialiased;
-
 }
 
 body {
@@ -84,6 +83,8 @@ button {
 	--breakpoint-tablet: 1100px;
 	--menu-button-main-color: var(--main-color);
 	--menu-button-secondary-color: var(--secondary-color);
+
+	--visit-blue: #5dacff;
 
 	--viewtype_big-itemsize: 644px;
 	--viewtype_big-image: 644px;
@@ -1926,4 +1927,8 @@ mat-form-field.bold-placeholder input {
 	line-height: 32px;
 	background-color: #e8e8e8;
 	cursor: pointer;
+}
+
+.timepicker__actions {
+	gap: 10px;
 }

@@ -1,4 +1,4 @@
-import { FormGroup, ValidationErrors, FormControl } from '@angular/forms';
+import { FormGroup, ValidationErrors, FormControl, ValidatorFn } from '@angular/forms';
 
 export const cardsExpectedProperties = {
 	mastercard: {
@@ -135,4 +135,13 @@ function isIsraeliIdValid(id: string | number) {
 		counter += actualVal;
 	}
 	return counter % 10 === 0;
+}
+
+export function validateMinDateForDateControl(minDate: Date | string | number): ValidatorFn {
+	return (control: FormControl): ValidationErrors | null => {
+		if (new Date(control.value) < new Date(minDate)) {
+			return { minDate: true };
+		}
+		return null;
+	};
 }

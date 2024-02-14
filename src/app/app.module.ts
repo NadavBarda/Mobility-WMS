@@ -161,6 +161,7 @@ import { YaadGviaReportComponent } from './components/yaad-gvia-report/yaad-gvia
 import { IsB2BSpecialProductPipe } from './Pipes/is-hatam.pipe';
 import { CustomSvgComponent } from './components/svg/custom-svg.component';
 import { ReportDashboardItemComponent } from './components/report-dashboard-item/report-dashboard-item.component';
+import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 
 @NgModule({
 	declarations: [
@@ -304,7 +305,7 @@ import { ReportDashboardItemComponent } from './components/report-dashboard-item
 		YaadGviaReportComponent,
 		IsB2BSpecialProductPipe,
 		CustomSvgComponent,
-  ReportDashboardItemComponent,
+		ReportDashboardItemComponent,
 	],
 	imports: [
 		BrowserModule,
@@ -329,6 +330,7 @@ import { ReportDashboardItemComponent } from './components/report-dashboard-item
 		CookieModule.withOptions(),
 		CanvasPopupComponent,
 		PdfViewerModule,
+		NgxMaterialTimepickerModule.setOpts('he-IL'),
 	],
 	providers: [
 		{

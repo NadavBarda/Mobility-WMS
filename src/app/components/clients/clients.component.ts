@@ -37,7 +37,7 @@ import {
 	DOCTYPE_DEFAULT_NAME,
 	RECLAMATION_RALLYANCE_DOCTYPE,
 } from 'src/app/Utility/constants-doctype';
-import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
+import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { ReclamationService } from 'src/app/services/reclamation.service';
 import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -66,6 +66,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		private _docMin: DocMinTeudaService,
 		public _ss: StoreService,
 		public router: Router,
+		public _device: DeviceInfoService,
 		public _fb: FormBuilder,
 		public _receipts: ReceiptsService,
 		private _util: UtilService,
@@ -180,6 +181,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	};
 
 	isOpenTeudotMenuOpen = false;
+	today = new Date();
 
 	readonly itemSize = this.windowWidth > TABLET_RESOLUTION_CUTOFF ? 228.6 : 149;
 
@@ -495,8 +497,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				this.AllClients.push(this._ss.AllClientsHold[x]);
 			}
-
-			// this.showingOnlyMaslul = true;
 		} else {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				for (let y = 0; y < this.PendingBikor.length; y++) {
@@ -1041,23 +1041,31 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.resetOtherFilters();
 
+		const company = this._ss.CompanyNum;
+		const today = this.Date.toISOString().slice(0, 10);
 		if (this.form.controls['MaslulDate'].value === '' || this.form.controls['MaslulDate'].value === null) {
 			if (localStorage.getItem('Maslul') !== null) {
 				this.AllClients = [];
 				this.Maslul = decompress(localStorage.getItem('Maslul'));
 				this.Maslul = JSON.parse(this.Maslul);
 
-				for (let x = 0; x < this.Maslul.length; x++) {
-					for (let y = 0; y < this.AllClientsSearch.length; y++) {
-						if (
-							this.Maslul[x].cm === this._ss.CompanyNum &&
-							this.Maslul[x].cl === this.AllClientsSearch[y].ClientId &&
-							this.Maslul[x].dt.toString().slice(0, 10) === this.Date.toISOString().toString().slice(0, 10)
-						) {
-							this.AllClients.push(this.AllClientsSearch[y]);
-						}
-					}
+				if (!Array.isArray(this.Maslul)) {
+					setTimeout(() => {
+						this.GeneralFunction();
+					}, 1000);
+					return;
 				}
+
+				this.Maslul = this.Maslul.filter(m => m.cm === company && m.dt.slice(0, 10) === today);
+
+				const clients = this.AllClientsSearch.reduce((acc, client) => {
+					if (this.Maslul.some(m => m.cl === client.ClientId)) {
+						acc.push(client);
+					}
+					return acc;
+				}, []);
+
+				this.AllClients = clients;
 
 				// this.showingOnlyMaslul = true;
 				setTimeout(() => {
@@ -1072,19 +1080,24 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 						localStorage.setItem('Maslul', compress(JSON.stringify(this.Maslul)));
 
-						for (let x = 0; x < this.Maslul.length; x++) {
-							for (let y = 0; y < this.AllClientsSearch.length; y++) {
-								if (
-									this.Maslul[x].cm === this._ss.CompanyNum &&
-									this.Maslul[x].cl === this.AllClientsSearch[y].ClientId &&
-									this.Maslul[x].dt.toString().slice(0, 10) === this.Date.toISOString().toString().slice(0, 10)
-								) {
-									this.AllClients.push(this.AllClientsSearch[y]);
-								}
-							}
+						if (!Array.isArray(this.Maslul)) {
+							setTimeout(() => {
+								this.GeneralFunction();
+							}, 1000);
+							return;
 						}
 
-						// this.showingOnlyMaslul = true;
+						this.Maslul = this.Maslul.filter(m => m.cm === company && m.dt.slice(0, 10) === today);
+
+						const clients = this.AllClientsSearch.reduce((acc, client) => {
+							if (this.Maslul.some(m => m.cl === client.ClientId)) {
+								acc.push(client);
+							}
+							return acc;
+						}, []);
+
+						this.AllClients = clients;
+
 						setTimeout(() => {
 							this.GeneralFunction();
 						}, 1000);
@@ -1100,17 +1113,25 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this.Maslul = decompress(localStorage.getItem('Maslul'));
 				this.Maslul = JSON.parse(this.Maslul);
 
-				for (let x = 0; x < this.Maslul.length; x++) {
-					for (let y = 0; y < this.AllClientsSearch.length; y++) {
-						if (
-							this.Maslul[x].cm === this._ss.CompanyNum &&
-							this.Maslul[x].cl === this.AllClientsSearch[y].ClientId &&
-							this.Maslul[x].dt.toString().slice(0, 10) === this.form.controls['MaslulDate'].value
-						) {
-							this.AllClients.push(this.AllClientsSearch[y]);
-						}
-					}
+				const dateValue = this.form.controls['MaslulDate'].value;
+
+				if (!Array.isArray(this.Maslul)) {
+					setTimeout(() => {
+						this.GeneralFunction();
+					}, 1000);
+					return;
 				}
+
+				this.Maslul = this.Maslul.filter(m => m.cm === company && m.dt.slice(0, 10) === dateValue);
+
+				const clients = this.AllClientsSearch.reduce((acc, client) => {
+					if (this.Maslul.some(m => m.cl === client.ClientId)) {
+						acc.push(client);
+					}
+					return acc;
+				}, []);
+
+				this.AllClients = clients;
 
 				// this.showingOnlyMaslul = true;
 				setTimeout(() => {

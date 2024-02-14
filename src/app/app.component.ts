@@ -22,9 +22,10 @@ export class AppComponent implements OnInit {
 	router$;
 	historyChange$;
 
-	constructor(private _title: Title, public _ss: StoreService, public _router: Router, private _style: AppStyleService) {}
+	constructor(private _title: Title, public _ss: StoreService, public _router: Router, private _style: AppStyleService, private _date: DateAdapter<any, 'he-IL'>) {}
 
 	ngOnInit() {
+		this._date.setLocale('he-IL');
 		if (!this._ss.CustomerInformation) {
 			const ls = localStorage.getItem('CustomerInformation');
 

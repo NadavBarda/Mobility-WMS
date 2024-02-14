@@ -200,7 +200,7 @@ export interface AllClients extends DocTypesNumToName {
 	CustMobile?: string;
 	AddObligo?: number;
 	Knisa?: string;
-	Coordinates?:string;
+	Coordinates?: string;
 }
 
 export interface ProductGroups {
@@ -458,7 +458,6 @@ export type MustIncludeProducts = {
 
 export type MustIncludeProductsPOSTBody = Omit<MustIncludeProducts, 'id'>;
 
-
 export const mustIncludeOperators = ['gt', 'lt', 'gtTotal', 'ltTotal'] as const;
 export const mustIncludeActions = ['stop', 'alert'] as const;
 export type MustIncludeProductsActions = typeof mustIncludeActions[number];
@@ -473,4 +472,32 @@ export type MustIncludeProductsJSONPart = {
 
 export type MustIncludeProductsParsed = Omit<MustIncludeProducts, 'JSON'> & {
 	JSON: MustIncludeProductsJSONPart;
+};
+
+export type V_Maslul = {
+	id: number;
+	ag: string;
+	cl: string;
+	dt: string;
+	rem: string;
+	cm: number;
+};
+
+export type Activities = {
+	ActivityID: string;
+	OwnerAgentID: string;
+	ClientID: string;
+	DocType: number;
+	DocNum: string;
+	ActivityTypeID: number;
+	DateTime: string;
+	Remark: string;
+	ResultID: string;
+	RegardingID: string;
+	IsClosed: boolean;
+	IsCanceled: boolean;
+	FollowUpDetails: string;
+	ArrivalTime: string;
+	DepartureTime: string;
+	Company: number;
 };
