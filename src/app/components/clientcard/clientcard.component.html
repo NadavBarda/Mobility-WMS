@@ -72,6 +72,18 @@
 						</div>
 						<span class="client-profile__button-text">ביקורים</span>
 					</div>
+					<div
+						class="client-profile__button col"
+						style="background: var(--visit-blue)"
+						[ngClass]="{ 'client-profile__button_active': isShopActive }"
+						(click)="toggleMaslulNewTaskForm('open')"
+						*ngIf="canCreateNewMaslul"
+					>
+						<div class="client-profile__button-image client-profile__button-image_big image" style="max-width: unset; width: 14px">
+							<img src="/assets/images/meeting_32.png" alt="image" />
+						</div>
+						<span class="client-profile__button-text">קבע פגישה</span>
+					</div>
 				</div>
 				<div class="client-profile__block row clickable" (click)="ShowContacts = true" *ngIf="!isPartOfPopup">
 					<div class="client-profile__image image col">
@@ -233,7 +245,13 @@
 					</div>
 					<div class="client-profile__title col" style="font-size: 19px; font-weight: 600">כתובת</div>
 					<div class="client-profile__value col justify-align-center">
-						<a href="https://waze.com/ul?q={{ addressToShow }}" target="_blank" rel="noopener noreferrer" style="font-size: 19px; font-weight: 600">{{ addressToShow }}</a>
+						<a
+							[href]="'https://waze.com/ul?' + (OneClientInfo.Coordinates ? 'll=' + OneClientInfo.Coordinates : 'q=' + addressToShow) + '&navigate=yes'"
+							target="_blank"
+							rel="noopener noreferrer"
+							style="font-size: 19px; font-weight: 600"
+							>{{ addressToShow }}</a
+						>
 					</div>
 					<div class="client-profile__icon image col">
 						<img src="/assets/images/client-profile/simple-icons_waze.svg" alt="image" />
@@ -347,6 +365,65 @@
 						<div class="client-info__number col">{{ OneClientInfo.ClientId }}</div>
 					</div>
 				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="popup" *ngIf="isCreatingNewMaslul$ | async" style="z-index: 900; direction: rtl">
+	<div class="overlay"></div>
+	<div class="product-detail-add__popup popup__content" [ngSwitch]="newMaslulSubmitStatus$ | async">
+		<div class="popup__close" (click)="toggleMaslulNewTaskForm('close')"></div>
+		<form class="grid row gap" *ngSwitchCase="'idle'" style="place-items: center" [formGroup]="newMaslulForm" dir="rtl" (ngSubmit)="handleMaslulFormSubmit()">
+			<ng-container *ngIf="_device.shouldntShowNativeControls$ | async; else nativeDateFormControlBlock">
+				<mat-form-field color="primary" style="max-width: 180px">
+					<mat-label>בחר תאריך</mat-label>
+					<input [min]="today" readonly="true" formControlName="date" matInput [matDatepicker]="datePicker" (click)="datePicker.open()" />
+					<mat-datepicker-toggle matSuffix [for]="datePicker"></mat-datepicker-toggle>
+					<mat-datepicker #datePicker></mat-datepicker>
+					<mat-error> יש לבחור תאריך </mat-error>
+				</mat-form-field>
+				<div class="grid">
+					<label for="time">בחר שעה</label>
+					<input [ngxTimepicker]="timePicker" [format]="24" formControlName="time" name="time" readonly />
+					<ngx-material-timepicker #timePicker [confirmBtnTmpl]="timePickerConfirmButton" [cancelBtnTmpl]="timePickerCancelButton"></ngx-material-timepicker>
+					<ng-container *ngIf="newMaslulForm.get('time').touched">
+						<span class="invalid-color" *ngIf="newMaslulForm.get('time').invalid">יש לבחור שעה</span>
+					</ng-container>
+					<ng-template #timePickerConfirmButton>
+						<button mat-raised-button type="button" color="primary">אישור</button>
+					</ng-template>
+					<ng-template #timePickerCancelButton>
+						<button mat-raised-button type="button">בטל</button>
+					</ng-template>
+					<span class="invalid-color" *ngIf="newMaslulForm.get('time').touched && newMaslulForm.getError('invalidTime')">יש לבחור שעה מאוחרת יותר</span>
+				</div>
+			</ng-container>
+			<ng-template #nativeDateFormControlBlock>
+				<label for="date">בחר תאריך</label>
+				<input type="datetime-local" formControlName="date" name="date" />
+				<ng-container *ngIf="newMaslulForm.get('date').touched">
+					<span class="valid-color" *ngIf="newMaslulForm.get('date').valid">תאריך תקין</span>
+					<span class="invalid-color" *ngIf="newMaslulForm.get('date').invalid">תאריך לא תקין</span>
+				</ng-container>
+			</ng-template>
+			<div class="row gap justify-align-center">
+				<button mat-raised-button type="submit" color="primary">אישור</button>
+				<button mat-raised-button type="button" (click)="toggleMaslulNewTaskForm('close')">ביטול</button>
+			</div>
+		</form>
+		<div class="grid justify-align-center row">
+			<mat-spinner *ngSwitchCase="'loading'"></mat-spinner>
+			<div *ngSwitchCase="'success'" class="row grid gap">
+				<div class="popup-title client-info__title col" style="text-align: center; color: var(--valid-color)">פגישה נקבעה בהצלחה!</div>
+				<div class="order-process__image image" style="width: min(300px, 75vw)">
+					<img src="/assets/images/basket/process/save.gif" alt="photo" />
+				</div>
+				<button mat-raised-button color="primary" (click)="toggleMaslulNewTaskForm('close')">אישור</button>
+			</div>
+			<div *ngSwitchCase="'error'" class="row grid gap">
+				<div class="invalid-color">אירעה שגיאה בעת יצירת המשימה, נסו שנית מאוחר יותר</div>
+				<button mat-raised-button (click)="newMaslulSubmitStatus$.next('idle')">הבנתי</button>
 			</div>
 		</div>
 	</div>

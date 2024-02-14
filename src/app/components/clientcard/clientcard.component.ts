@@ -1,15 +1,19 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { decompress } from 'lz-string';
-import { Subject, Subscription, takeUntil } from 'rxjs';
+import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
+import { compress, decompress } from 'lz-string';
+import { BehaviorSubject, Subject, Subscription, takeUntil } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { MismachimService } from 'src/app/services/mismachim.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
-import { AllClients, AllDocTypes } from 'src/app/Interfaces/SQL-morning-responses';
+import { Activities, AllClients, AllDocTypes } from 'src/app/Interfaces/SQL-morning-responses';
 import { DEFAULT_RETURN_DOCTYPE } from 'src/app/Utility/constants-doctype';
+import { validateMinDateForDateControl } from 'src/app/Utility/FormValidators';
+import { DeviceInfoService } from 'src/app/services/device-info.service';
+import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
 	selector: 'app-clientcard',
@@ -17,7 +21,16 @@ import { DEFAULT_RETURN_DOCTYPE } from 'src/app/Utility/constants-doctype';
 	styleUrls: ['./clientcard.component.scss'],
 })
 export class ClientcardComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, public _mismachim: MismachimService, private _alert: AlertService) {}
+	constructor(
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		public _receipts: ReceiptsService,
+		public _mismachim: MismachimService,
+		private _alert: AlertService,
+		public _device: DeviceInfoService,
+		private snackbar: MatSnackBar,
+	) {}
 
 	public form: FormGroup;
 	public OneClientInfo: AllClients = this._ss.OneClientInfo;
@@ -51,6 +64,16 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 	showNewOrderButton = false;
 
+	today = new Date();
+
+	canCreateNewMaslul = this._ss.CustomerInformation?.MaslulCanCreateNew === '1';
+	isCreatingNewMaslul$ = new BehaviorSubject(false);
+	newMaslulForm = this._fb.nonNullable.group({
+		date: ['', [Validators.required, validateMinDateForDateControl(this.today)]],
+		time: ['', Validators.required],
+	});
+	newMaslulSubmitStatus$ = new BehaviorSubject<'idle' | 'loading' | 'success' | 'error'>('idle');
+
 	ngOnInit(): void {
 		this._mismachim.docTypes = [];
 		this._mismachim.allMismachimClient = [];
@@ -67,6 +90,8 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		if (this.Admin && this.Admin.includes('b2b')) {
 			this.isB2BAgent = true;
 		}
+
+		this.handleSetupMaslulForm();
 
 		window.scrollTo(0, 0);
 
@@ -513,5 +538,122 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 	handleNavigationToVisitsReport() {
 		this.router.navigate(['activ'], { queryParams: { clientid: this.OneClientInfo.ClientId } });
+	}
+
+	handleSetupMaslulForm() {
+		if (this._device.shouldShowNativeControls$.value) {
+			this.newMaslulForm.controls.time.disable();
+			return;
+		}
+
+		this.newMaslulForm.controls.time.setValidators([Validators.required]);
+		this.newMaslulForm.controls.date.setValidators([Validators.required]);
+
+		this.newMaslulForm.setValidators([
+			(group: FormGroup) => {
+				const date = group.get('date').value;
+				const time = group.get('time').value;
+
+				console.log('time', time);
+
+				if (!date || !time || !isFinite(+date)) return { required: true };
+
+				const [hours, minutes] = time.split(':');
+
+				const timeDate = new Date(date);
+				timeDate.setHours(+hours, +minutes);
+
+				const today = new Date().toISOString().slice(0, 10);
+				const chosenDate = translateDateForSQLServer(date).toISOString().slice(0, 10);
+
+				if (chosenDate === today && timeDate < new Date()) {
+					return { invalidTime: true };
+				}
+
+				return null;
+			},
+		]);
+
+		this.newMaslulForm.updateValueAndValidity();
+
+		console.log(this.newMaslulForm);
+	}
+
+	toggleMaslulNewTaskForm(mode: 'open' | 'close') {
+		if (mode === 'open') {
+			this.newMaslulForm.reset();
+
+			this.newMaslulSubmitStatus$.next('idle');
+			this.isCreatingNewMaslul$.next(true);
+		}
+
+		if (mode === 'close') {
+			this.isCreatingNewMaslul$.next(false);
+		}
+	}
+
+	handleMaslulFormSubmit() {
+		if (this.newMaslulForm.invalid) {
+			this.newMaslulForm.markAllAsTouched();
+			return;
+		}
+
+		this.newMaslulSubmitStatus$.next('loading');
+
+		const { date, time } = this.newMaslulForm.value;
+		const dateObj = new Date(date);
+
+		if (this.newMaslulForm.controls.time.enabled) {
+			const [hours, minutes] = time.split(':');
+			dateObj.setHours(+hours, +minutes);
+		}
+
+		const formattedDate = translateDateForSQLServer(dateObj);
+		const agent = this._ss.AgentIdConnected;
+		const client = this.OneClientInfo.ClientId;
+
+		const newMaslul: Partial<Activities> = {
+			ActivityID: `M${agent}${client}${formattedDate.toISOString().slice(0, 10)}`,
+			ClientID: client,
+			Company: this.OneClientInfo.company,
+			DateTime: formattedDate.toISOString(),
+			ActivityTypeID: 1,
+			OwnerAgentID: agent,
+		};
+
+		this._ss
+			.insertNewMaslol(newMaslul)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: () => {
+					this._ss.GetMaslol().subscribe({
+						next: (res: any) => {
+							if (typeof res === 'string') return;
+
+							localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
+						},
+						error: () => {
+							this.snackbar.open('שגיאה בטעינת המשימות', 'סגור', { duration: 5000 });
+							this.newMaslulSubmitStatus$.next('error');
+						},
+						complete: () => {
+							this.newMaslulSubmitStatus$.next('success');
+						},
+					});
+				},
+				error: () => {
+					this.newMaslulSubmitStatus$.next('error');
+				},
+			});
+	}
+
+	handleErrorText(mode: 'client' | 'date' | 'time') {
+		if (mode === 'date') {
+			return this.newMaslulForm.get('date').hasError('required') ? 'שדה חובה' : '';
+		}
+		if (mode === 'time') {
+			return this.newMaslulForm.get('time').hasError('required') ? 'שדה חובה' : '';
+		}
+		return '';
 	}
 }

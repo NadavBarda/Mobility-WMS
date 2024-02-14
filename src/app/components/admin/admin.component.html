@@ -26,30 +26,7 @@
 				<ng-container *ngIf="_ss.CustomerInformation.AlternativeAdminReports === '1'; else alternativeAdminReportsBlock">
 					<app-barcode-reader></app-barcode-reader>
 					<div class="report-dashboard__row row report-dashboard__row_alternative">
-						<div class="report-dashboard__item__alternative report-dashboard__item_products col" (click)="router.navigate(['admin-reports-company'])">
-							<div class="report-dashboard__item-photo image">
-								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
-							</div>
-							<span class="report-dashboard__item-text">דוחות חברה</span>
-						</div>
-						<div class="report-dashboard__item__alternative report-dashboard__item_products col" (click)="MoveToDashbord()">
-							<div class="report-dashboard__item-photo image">
-								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
-							</div>
-							<span class="report-dashboard__item-text">ניהול הזמנות</span>
-						</div>
-						<div class="report-dashboard__item__alternative report-dashboard__item_products col" (click)="router.navigate(['dohot-lekohot-hovot-admin'])">
-							<div class="report-dashboard__item-photo image">
-								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
-							</div>
-							<span class="report-dashboard__item-text">ריכוז חובות</span>
-						</div>
-						<div class="report-dashboard__item__alternative report-dashboard__item_products col" (click)="router.navigate(['admin-manage-company'])">
-							<div class="report-dashboard__item-photo image">
-								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
-							</div>
-							<span class="report-dashboard__item-text">ניהול חברה</span>
-						</div>
+						<app-report-dashboard-item *ngFor="let item of alternativeAdminLayoutItems" class="report-dashboard__item__alternative" [requiredProperties]="item"></app-report-dashboard-item>
 					</div>
 				</ng-container>
 				<ng-template #alternativeAdminReportsBlock>

@@ -9,6 +9,7 @@ import { AgentGviaService } from 'src/app/services/agent-gvia.service';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { VisitsService } from 'src/app/services/visits.service';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
+import { icons } from 'src/app/Interfaces/assets';
 
 @Component({
 	selector: 'app-admin',
@@ -28,50 +29,6 @@ export class AdminComponent extends BaseComponent implements OnInit {
 	logo = MOBILITY_LOGO;
 
 	windowWidth = innerWidth;
-
-	// TODO replace endpoints array with dictionary
-	// endpointsDictionary = {
-	// 	agentSalesOrdersQuantitiesDates: {
-	// 		endpoint: '/mobil/reports/get-agent-orders',
-	// 		exists: false,
-	// 	},
-	// 	agentSalesProductsQuantitiesDates: {
-	// 		endpoint: '/mobil/reports/get-agent-sales',
-	// 		exists: false,
-	// 	},
-	// 	brandsTablesAndQuery: {
-	// 		endpoint: '/mobil/reports/hasBrands',
-	// 		exists: false,
-	// 	},
-	// 	invoiceQuery: {
-	// 		endpoint: '/mobil/reports/daily-invoices',
-	// 		exists: false,
-	// 	},
-	// 	undeliveredEndpoint: {
-	// 		endpoint: '/mobil/user/adminhistory-undelivered/1',
-	// 		exists: false,
-	// 	},
-	// 	allocations: {
-	// 		endpoint: '/mobil/reports/get-allocations/admin',
-	// 		exists: false,
-	// 	},
-	// 	agentGvia: {
-	// 		endpoint: '/mobil/debt/agent-gvia',
-	// 		exists: false,
-	// 	},
-	// 	alerts: {
-	// 		endpoint: '/mobil/alerts',
-	// 		exists: false,
-	// 	},
-	// 	concentratedSales: {
-	// 		endpoint: '/mobil/reports/get-concentrated-sales-per-agents',
-	// 		exists: false,
-	// 	},
-	// 	specials: {
-	// 		endpoint: '/mobil/reports/get-specials',
-	// 		exists: false,
-	// 	},
-	// };
 
 	hasAgentSalesProductsQuantitiesDates = false;
 
@@ -99,6 +56,12 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 	hasMustIncludeProducts = this._ss.CustomerInformation.MustIncludeProducts === '1';
 
+	alternativeAdminLayoutItems: { path: string; text: string; icon: keyof typeof icons }[] = [
+		{ path: 'admin-reports-company', text: 'דוחות חברה' },
+		{ path: 'mobilitydashbord', text: 'ניהול הזמנות' },
+		{ path: 'dohot-lekohot-hovot-admin', text: 'ריכוז חובות' },
+		{ path: 'admin-manage-company', text: 'ניהול חברה' },
+	].map(item => ({ ...item, icon: 'performence' }));
 
 	endpointArray = [
 		'/mobil/reports/get-agent-sales',

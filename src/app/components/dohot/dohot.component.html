@@ -26,84 +26,37 @@
 		<section class="report-dashboard" *ngIf="Loading === false">
 			<div class="container">
 				<div class="report-dashboard__row row" style="position: relative; bottom: 55px" *ngIf="!isB2B; else b2bBlock">
-					<div class="report-dashboard__item report-dashboard__item_products col" *ngIf="!_ss.blockPaths['dohot-motzarim']" (click)="_router.navigate(['dohot-motzarim'])">
-						<div class="report-dashboard__item-photo image">
-							<img src="/assets/images/report/products-icon.svg" alt="photo" />
-						</div>
-						<span class="report-dashboard__item-text">מוצרים</span>
-					</div>
-					<div class="report-dashboard__item report-dashboard__item_performence col" (click)="_router.navigate(['dohot-bizoim'])" *ngIf="!_ss.blockPaths['dohot-bizoim']">
-						<div class="report-dashboard__item-photo image">
-							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
-						</div>
-						<span class="report-dashboard__item-text">ביצועים</span>
-					</div>
-					<div class="report-dashboard__item report-dashboard__item_customers col" (click)="_router.navigate(['dohot-lekohot'])" *ngIf="!_ss.blockPaths['dohot-lekohot']">
-						<div class="report-dashboard__item-photo image">
-							<img src="/assets/images/report/customers-icon.svg" alt="photo" />
-						</div>
-						<span class="report-dashboard__item-text">לקוחות</span>
-					</div>
-					<div class="report-dashboard__item report-dashboard__item_certificates col" (click)="_router.navigate(['dohot-teudot'])" *ngIf="!_ss.blockPaths['dohot-teudot']">
-						<div class="report-dashboard__item-photo image">
-							<img src="/assets/images/report/certificates-icon.svg" alt="photo" />
-						</div>
-						<span class="report-dashboard__item-text">תעודות</span>
-					</div>
-
-					<div class="report-dashboard__item report-dashboard__item_performence col" *ngIf="Admin === 'true'" (click)="MoveToAdmin()">
-						<div class="report-dashboard__item-photo image">
-							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
-						</div>
-						<span class="report-dashboard__item-text">דף מנהל</span>
-					</div>
-					<div
-						class="report-dashboard__item report-dashboard__item_performence col"
+					<app-report-dashboard-item *ngFor="let item of normalDohotItems" [requiredProperties]="item"></app-report-dashboard-item>
+					<app-report-dashboard-item [requiredProperties]="adminItem" *ngIf="Admin === 'true'"></app-report-dashboard-item>
+					<app-report-dashboard-item
+						[requiredProperties]="agentSeeDashboardItem"
 						*ngIf="(Admin === 'false' && _ss.CustomerInformation.AgentSeeDashboard === '1') || (Admin && Admin.includes('dashboard') && _ss.CustomerInformation.AgentSeeDashboard === '2')"
-						(click)="_router.navigate(['mobilitydashbord'])"
-					>
-						<div class="report-dashboard__item-photo image">
-							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
-						</div>
-						<span class="report-dashboard__item-text">תמונת מצב</span>
-					</div>
-					<!-- <div
-						class="report-dashboard__item report-dashboard__item_performence col"
-						*ngIf="Admin && Admin.includes('password') && _ss.CustomerInformation?.AgentSeeTemporaryPassword === '1'"
-						(click)="_router.navigate(['temporary-password'])"
-					>
-						<div class="report-dashboard__item-photo image">
-							<img src="/assets/images/report/performence-icon.svg" alt="photo" />
-						</div>
-						<span class="report-dashboard__item-text">סיסמה זמנית</span>
-					</div> -->
+					></app-report-dashboard-item>
 				</div>
 				<ng-template #b2bBlock>
 					<div class="report-dashboard__row row" style="position: relative; bottom: 55px">
-						<div class="report-dashboard__item report-dashboard__item_products col" (click)="handleNavigation('debts')" *ngIf="!isB2BL">
-							<div class="report-dashboard__item-photo image">
-								<img src="/assets/images/report/products-icon.svg" alt="photo" />
-							</div>
-							<span class="report-dashboard__item-text">חובות</span>
-						</div>
-						<div class="report-dashboard__item report-dashboard__item_products col" (click)="handleNavigation('dashboard')" *ngIf="isB2BL || isB2BLM">
-							<div class="report-dashboard__item-photo image">
-								<img src="/assets/images/report/products-icon.svg" alt="photo" />
-							</div>
-							<span class="report-dashboard__item-text">מעקב הזמנות</span>
-						</div>
-						<div class="report-dashboard__item report-dashboard__item_products col" (click)="handleNavigation('branches')" *ngIf="isB2BL || isB2BLM">
-							<div class="report-dashboard__item-photo image">
-								<img src="/assets/images/report/products-icon.svg" alt="photo" />
-							</div>
-							<span class="report-dashboard__item-text">איתור סניפים</span>
-						</div>
-						<div class="report-dashboard__item report-dashboard__item_products col" (click)="_router.navigate(['dohot-bizoim-azmanot-b2b-to-agent'])">
-							<div class="report-dashboard__item-photo image">
-								<img src="/assets/images/report/products-icon.svg" alt="photo" />
-							</div>
-							<span class="report-dashboard__item-text">דוח הזמנות</span>
-						</div>
+						<app-report-dashboard-item
+							[requiredProperties]="{ text: 'חובות', icon: 'products' }"
+							(click)="handleNavigation('debts')"
+							*ngIf="!isB2BL"
+							[ignoreClick]="true"
+						></app-report-dashboard-item>
+
+						<app-report-dashboard-item
+							[requiredProperties]="{ text: 'מעקב הזמנות', icon: 'products' }"
+							(click)="handleNavigation('dashboard')"
+							*ngIf="isB2BL || isB2BLM"
+							[ignoreClick]="true"
+						></app-report-dashboard-item>
+
+						<app-report-dashboard-item
+							[requiredProperties]="{ text: 'איתור סניפים', icon: 'products' }"
+							(click)="handleNavigation('branches')"
+							*ngIf="isB2BL || isB2BLM"
+							[ignoreClick]="true"
+						></app-report-dashboard-item>
+
+						<app-report-dashboard-item [requiredProperties]="{ text: 'דוח הזמנות', icon: 'products', path: 'dohot-bizoim-azmanot-b2b-to-agent' }"></app-report-dashboard-item>
 					</div>
 				</ng-template>
 			</div>

@@ -9,20 +9,20 @@ export const COLOR_FOR_GROUP_B = `#fbffb1`;
 export const COLOR_FOR_COMPANY_2 = `#b0dbff`;
 export const COLOR_FOR_COMPANY_3 = `#ffdaad`;
 
-type TruckDistributionInput = (
+type TaskIdentifierInput = (
 	| { mode: TruckDistributionPath; task: TruckDistributionMainSQL }
 	| { mode: TruckLoadingPath; task: TruckLoadingMainSQL }
 	| { mode: LikutPath; task: LikutMainSQL }
 	| { mode: 'likut-mekabel'; task: LikutKabalaMainSQL }
 ) & { onlyDocnum?: boolean };
 
-function generateTaskIdentifier(input: TruckDistributionInput): string {
+function generateTaskIdentifier(input: TaskIdentifierInput): string {
 	if (input.mode === 'truck-distribution') {
 		const { task } = input;
 		if (input.onlyDocnum) {
 			return `${task.DocNum}`;
 		}
-		return `${task.ClientID},${task.PODStatus}${task.Address || ''}${task.City || ''}${(task.PODDate || '').slice(0, 10)}${task.AssignTo}`;
+		return `${task.ClientID},${task.PODStatus}${task.Address || ''}${task.City || ''}${(task.PODDate || '').slice(0, 10)}${task.AssignTo}${task.TypeofDoc || ''}`;
 	}
 	if (input.mode === 'truck-loading') {
 		const { task } = input;
@@ -39,7 +39,7 @@ function generateTaskIdentifier(input: TruckDistributionInput): string {
 	return '';
 }
 
-export function getTaskIdentifier(options: TruckDistributionInput): string {
+export function getTaskIdentifier(options: TaskIdentifierInput): string {
 	const { mode, task } = options;
 	let identifier = '';
 	let usingTeudaTypeSeparator = '';
@@ -68,7 +68,7 @@ export function getTaskIdentifier(options: TruckDistributionInput): string {
 	return identifier;
 }
 
-export function getTaskColor(options: TruckDistributionInput): string | null {
+export function getTaskColor(options: TaskIdentifierInput): string | null {
 	const { mode, task } = options;
 	if (mode === 'truck-distribution' || mode === 'truck-loading') {
 		if (task.TeudaType && TEUDA_GROUP_B.includes(task.TeudaType)) {

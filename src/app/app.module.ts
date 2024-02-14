@@ -159,6 +159,9 @@ import { ReclamationTasksComponent } from './components/reclamation-tasks/reclam
 import { ReclamationFinishComponent } from './components/reclamation-finish/reclamation-finish.component';
 import { YaadGviaReportComponent } from './components/yaad-gvia-report/yaad-gvia-report.component';
 import { IsB2BSpecialProductPipe } from './Pipes/is-hatam.pipe';
+import { CustomSvgComponent } from './components/svg/custom-svg.component';
+import { ReportDashboardItemComponent } from './components/report-dashboard-item/report-dashboard-item.component';
+import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 
 @NgModule({
 	declarations: [
@@ -301,6 +304,8 @@ import { IsB2BSpecialProductPipe } from './Pipes/is-hatam.pipe';
 		ReclamationFinishComponent,
 		YaadGviaReportComponent,
 		IsB2BSpecialProductPipe,
+		CustomSvgComponent,
+		ReportDashboardItemComponent,
 	],
 	imports: [
 		BrowserModule,
@@ -325,6 +330,7 @@ import { IsB2BSpecialProductPipe } from './Pipes/is-hatam.pipe';
 		CookieModule.withOptions(),
 		CanvasPopupComponent,
 		PdfViewerModule,
+		NgxMaterialTimepickerModule.setOpts('he-IL'),
 	],
 	providers: [
 		{
