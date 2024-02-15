@@ -191,6 +191,7 @@
 					&-count {
 						&-image {
 							height: 300px;
+							position: relative;
 
 							&.IsMainProduct {
 								height: 430px;
@@ -1329,6 +1330,10 @@
 
 		&-wrapper {
 			padding: 15px 0;
+		}
+
+		&-image {
+			position: relative;
 		}
 
 		&-corner {
@@ -2761,9 +2766,22 @@ input:disabled {
 	}
 }
 
+.b2bei-img {
+	width: min(100%, 80px);
+}
+
 .b2bei-hatam-text {
 	font-size: 16px;
 	font-weight: 550;
 	color: var(--invalid-color);
 	text-shadow: 1px 1px 2px black;
+}
+
+.b2b-hatam-text-PNG {
+	position: absolute;
+	top: 0;
+	right: 50%;
+	height: auto;
+	width: min(100%, 140px);
+	transform: translateX(50%);
 }

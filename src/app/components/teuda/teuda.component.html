@@ -569,7 +569,7 @@
 										appTap
 										(tappedTwice)="populateRemarkWithText('HearaForOrder')"
 										placeholder="{{ this.HearaNewOrder }}"
-										maxlength="99"
+										[maxlength]="maxRemarkLength"
 									></textarea>
 								</div>
 							</form>

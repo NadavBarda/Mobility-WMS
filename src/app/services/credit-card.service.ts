@@ -13,8 +13,6 @@ export class CreditCardService {
 	constructor(private http: HttpClient, private _ss: StoreService) {}
 	parameters$ = new BehaviorSubject<CreditParameters | {}>({});
 
-	// cardLevels: Record<typeof AllCards[number], PaymentLevel[]> = {} as Record<typeof AllCards[number], PaymentLevel[]>;
-
 	creditCardFormValues$ = new BehaviorSubject<CreditFormValues>({});
 
 	refreshParameters$: Observable<CreditParameters> = defer(
@@ -55,7 +53,7 @@ export class CreditCardService {
 				this.parameters$.next(parameters);
 			},
 			error: error => {
-				console.error(error);
+				// console.error(error);
 			},
 		});
 	}

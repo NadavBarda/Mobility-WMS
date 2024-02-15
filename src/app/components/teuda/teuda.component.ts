@@ -226,7 +226,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		{ text: "מס' ח.פ / ת.ז", maxLength: 9, type: 'number' },
 	];
 
-	catalogForm = this._fb.group({
+	readonly catalogForm = this._fb.group({
 		teudaRemark1: ['', [Validators.required, Validators.maxLength(30)]],
 		teudaRemark2: ['', [Validators.required, Validators.maxLength(50)]],
 		teudaRemark3: ['', [Validators.required, Validators.maxLength(10)]],
@@ -234,29 +234,29 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		teudaRemark5: ['', [Validators.required, Validators.maxLength(9)]],
 	});
 
-	reclamationLists: {
+	readonly reclamationLists: {
 		BODY?: ReclamationReasonsResponse[];
 		LOCATION?: ReclamationReasonsResponse[];
 		TAKALA?: ReclamationReasonsResponse[];
 		ANS?: ReclamationReasonsResponse[];
 	} = {};
 
-	LOCATION$ = new Subject<ReclamationReasonsResponse[]>();
+	readonly LOCATION$ = new Subject<ReclamationReasonsResponse[]>();
 
-	requestErrorAndAllOrderLength = 'קיימת בעיה בשליחת ' + this._ss.DocTypeName + '. תעודתך נשמרה ותוכל לנסות לשלוח אותה שוב במועד מאוחר יותר.';
+	readonly requestErrorAndAllOrderLength = 'קיימת בעיה בשליחת ' + this._ss.DocTypeName + '. תעודתך נשמרה ותוכל לנסות לשלוח אותה שוב במועד מאוחר יותר.';
 	// requestDelayedButMaybePassed = this._ss.DocTypeName + ' מספר ' + this.teudanumToDisplay + ' מתעכבת בשליחה אך ייתכן שעברה בהצלחה. מומלץ לברר במערכת לגבי מצבה.';
 
 	teudaRemark5ShowPrice;
 
 	reclamationID;
 
-	allSpecials = this._ss.allSpecials;
-	allSpecials$ = new BehaviorSubject<Special[]>(this.allSpecials);
-	specialsInCart: SpecialInCartObj = {};
+	readonly allSpecials = this._ss.allSpecials;
+	readonly allSpecials$ = new BehaviorSubject<Special[]>(this.allSpecials);
+	readonly specialsInCart: SpecialInCartObj = {};
 
 	productsHash: { [key: string]: Product } = {};
 
-	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
+	readonly alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
 
 	location:
 		| string
@@ -270,42 +270,45 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	watchSubscription: Subscription | null = null;
 	error: GeolocationPositionError | null = null;
 
-	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && !this.resolveIfDocIsOfReturnsType());
-	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1' || (this._ss.CustomerInformation.CustSeeArizot === '4' && !this.resolveIfDocIsOfReturnsType());
+	readonly hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && !this.resolveIfDocIsOfReturnsType());
+	readonly hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1' || (this._ss.CustomerInformation.CustSeeArizot === '4' && !this.resolveIfDocIsOfReturnsType());
 
-	calculatePackagesTotalQuantity = this._ss.CustomerInformation.ShowTranslatedQuantity === '1';
+	readonly calculatePackagesTotalQuantity = this._ss.CustomerInformation.ShowTranslatedQuantity === '1';
 
 	canSeePrices = true;
 
 	itempackRecord: Record<string, ItemPacks[]> = {};
 
-	canOpenEmailPopup = this._ss.CustomerInformation.CanSendEmail && (this._ss.CustomerInformation.CanSendEmail.includes('3') || this._ss.CustomerInformation.CanSendEmail.includes('5'));
+	readonly canOpenEmailPopup = this._ss.CustomerInformation.CanSendEmail && (this._ss.CustomerInformation.CanSendEmail.includes('3') || this._ss.CustomerInformation.CanSendEmail.includes('5'));
 
-	showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
-	hasWeightTypeUnitsBehaviors = this._ss.CustomerInformation.ProductWeightType === '1';
+	readonly showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
+	readonly hasWeightTypeUnitsBehaviors = this._ss.CustomerInformation.ProductWeightType === '1';
 
-	isCreditCardOrder = this._cc.isDoctypeOfCreditTypeOrder(this._ss.DocType);
+	readonly isCreditCardOrder = this._cc.isDoctypeOfCreditTypeOrder(this._ss.DocType);
 	isCreditCardPopupOpen = false;
 
-	sendOrderText = this.isCreditCardOrder ? 'מעבר לתשלום' : 'שלח ' + this._ss.DocTypeName;
-	sendOrderTextGeneric = 'שלח תעודה';
+	readonly sendOrderText = this.isCreditCardOrder ? 'מעבר לתשלום' : 'שלח ' + this._ss.DocTypeName;
+	readonly sendOrderTextGeneric = 'שלח תעודה';
 
-	hasDocMinTeuda = this._docMin.hasMinDocTeuda;
+	hasDocMinTeuda = false;
 	allDocMinTeuda: MinDocTeudaBaseWithAction[] = [];
 
 	// StoreService Locals
-	TotalOrderOverride: string = this._ss.CustomerInformation.TotalOrderOverride;
+	readonly TotalOrderOverride: string = this._ss.CustomerInformation.TotalOrderOverride;
 
 	orderBodyForCreditCard: any = {};
 
-	showDates = !this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
-	showItemExtra4InsteadOfBarcode = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
+	readonly showDates = !this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
+	readonly showItemExtra4InsteadOfBarcode = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 
 	showSignatureStep = !this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
-	replaceStepThreeTitle = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
-	showOnlyMainRemark = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
+	readonly replaceStepThreeTitle = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
+	readonly showOnlyMainRemark = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
+	needsToConfirmBeforeSending = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 
-	stepThreeTitle = this.replaceStepThreeTitle ? 'הערה - כאן ניתן לכתוב בקשות מיוחדות ונשתדל להתייחס אליהן' : 'הערות';
+	readonly stepThreeTitle = this.replaceStepThreeTitle ? 'הערה - כאן ניתן לכתוב בקשות מיוחדות ונשתדל להתייחס אליהן' : 'הערות';
+
+	readonly maxRemarkLength = (this._ss.CustomerInformation?.MaxRemarkLength as number) || 99;
 
 	async ngOnInit() {
 		//  if (navigator.geolocation) {
@@ -321,7 +324,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		//   }
 
 		if (this._b2b.isB2BAgentAndNoDiscountsAndDates$.value) {
-			this._alert.customAlertConfirmWithoutCancel(`מינימום לאספקה 5000 ש"ח`);
+			this._alert.customAlertConfirmWithoutCancel(this._b2b.entryTeudaText);
 		}
 
 		if (this._ss.DocType === RECLAMATION_RALLYANCE_DOCTYPE) {
@@ -446,6 +449,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 			this.isCatalogAgent = this.Admin.includes('Catalog');
 
+			// TODO Move this to b2b service
 			if (this.isB2BAgent) {
 				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
 				if ((this.Admin as string).toLowerCase().includes('b2bp')) {
@@ -962,6 +966,17 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			default:
 				break;
 		}
+
+		if (this.needsToConfirmBeforeSending) {
+			this._alert.customConfirmAlert(this._b2b.confirmBeforeSendText).then(res => {
+				if (!res) return;
+
+				this.needsToConfirmBeforeSending = false;
+				this.SendTeudaFunction();
+			});
+			return;
+		}
+
 		if (this.isCreditCardOrder) {
 			this.toggleCreditCardPopup('open');
 			return;
@@ -1551,11 +1566,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					}
 
 					if (this.isCatalogAgent) {
-						order.TeudaRemark1 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark1.value);
-						order.TeudaRemark2 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark2.value);
-						order.TeudaRemark3 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark3.value);
-						order.TeudaRemark4 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark4.value);
-						order.TeudaRemark5 = this._util.removeProblematicCharacters(this.catalogForm.controls.teudaRemark5.value); // For CopyRemark == 1
+						for (const num of [1, 2, 3, 4, 5]) {
+							// teudaremark5 for CopyRemark == 1
+							order[`TeudaRemark${num}`] = this._util.removeProblematicCharacters(this.catalogForm.controls[`teudaRemark${num}`].value);
+						}
 					}
 				}
 

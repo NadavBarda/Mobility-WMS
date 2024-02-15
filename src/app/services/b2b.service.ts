@@ -35,6 +35,10 @@ export class B2bService {
 
 	shouldStopLoginIfAlreadyLoggedIn$ = new BehaviorSubject(false);
 
+	readonly entryTeudaText = `מינימום לאספקה 5000 ש"ח`
+	readonly confirmBeforeSendText = `אני מאשר הזמנה זו ומתחייב לתשלומה המלא ,גם אם לא אצרוך את
+	ההזמנה מכל סיבה שהיא שאינה תלויה בספק.`
+
 	private initialInit() {
 		this.admin$.subscribe(newValue => {
 			this.isB2BAgent$.next(newValue && newValue.toLowerCase().includes('b2b'));
