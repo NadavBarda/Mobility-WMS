@@ -140,7 +140,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V650.2';
+	VersionNumber = 'V650.3';
 
 	SaveTeudotDohot = null;
 
@@ -188,7 +188,7 @@ export class StoreService {
 	ProductCompany = null;
 
 	BackToProductsFromTeuda = null;
-
+	BackToProductsOnlineStatus = null;
 	BackToProductsFromTeudaSectionName = null;
 
 	//CustNum From Users table, not CustomerInformation
@@ -1657,6 +1657,7 @@ export class StoreService {
 			this.MivzaA =
 			this.HearotHeadForTeuda =
 			this.BackToProductsFromTeuda =
+			this.BackToProductsOnlineStatus =
 			this.BackToProductsFromTeudaSectionName =
 			this.allProductsSearchForTeudaCheck =
 			this.allProductsSearchByDateForSchichim =

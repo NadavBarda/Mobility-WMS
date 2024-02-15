@@ -339,7 +339,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	readonly badatzLogo = `${this.CustImageDomain}/badaz.jpg`;
 	readonly hatamLogo = `${this.CustImageDomain}/hatam.png`;
-	readonly hatamText = `לח"ק`
+	readonly hatamText = `ללא חשש קיטניות`;
+	readonly hatamTextPNG = 'assets/images/pngs/hatamText.png';
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	async ngOnInit() {
@@ -689,6 +690,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.AllProductsSearch = this._ss.SpecPriceSs;
 
 			this.AllProducts = this._ss.BackToProductsFromTeuda;
+
+			this.Mode = this._ss.BackToProductsOnlineStatus ?? this.Mode;
 
 			this.ChoosenSection = this._ss.BackToProductsFromTeudaSectionName;
 
@@ -2521,14 +2524,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	MoveToDohot() {
-		this._ss.BackToProductsFromTeuda = this.AllProducts;
-		this._ss.BackToProductsFromTeudaSectionName = this.ChoosenSection;
+		this.saveStateWhenNavigating('partial');
 
 		this._ss.FromProductsToDohot = true;
 		this.router.navigate(['dohot']);
 	}
 
 	MoveToDailyReport() {
+		this.saveStateWhenNavigating('partial');
 		this.router.navigate(['daily-report']);
 	}
 
@@ -2605,10 +2608,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		this.ShowMainTeudaIcon = false;
-		this._ss.BackToProductsFromTeuda = this.AllProducts;
-		this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch;
-		this._ss.allProductsSearchByDateForSchichim = this.SaveSectionSearchOnlySpecPricessOrderByDate;
-		this._ss.BackToProductsFromTeudaSectionName = this.ChoosenSection;
+		this.saveStateWhenNavigating('full');
 
 		if (this._ss.OrderInProcess !== false) {
 			this.ShowMainTeudaIcon = true;
@@ -2687,10 +2687,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	MoveToHovot() {
-		this._ss.BackToProductsFromTeuda = this.AllProducts;
-		this._ss.BackToProductsFromTeudaSectionName = this.ChoosenSection;
-		this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch;
-		this._ss.allProductsSearchByDateForSchichim = this.SaveSectionSearchOnlySpecPricessOrderByDate;
+		this.saveStateWhenNavigating('full');
 
 		this._ss.BackFromClientCard = true;
 
@@ -2702,10 +2699,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	MoveToClientCard() {
-		this._ss.BackToProductsFromTeuda = this.AllProducts;
-		this._ss.BackToProductsFromTeudaSectionName = this.ChoosenSection;
-		this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch;
-		this._ss.allProductsSearchByDateForSchichim = this.SaveSectionSearchOnlySpecPricessOrderByDate;
+		this.saveStateWhenNavigating('full');
 
 		this._ss.BackFromClientCard = true;
 		if (this.isB2BAgent) {
@@ -6416,6 +6410,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.handleHideSinglesAndPacksIfParameterIsOn();
 
+		// this._ss.checkConnection().subscribe({
+		// 	next: () => {},
+		// 	error: res => {
+		// 		if (res?.status === 404) {
+		// 			this.Mode = true;
+		// 			return;
+		// 		}
+
+		// 		this.Mode = false;
+		// 	},
+		// });
+
 		this.GeneralFunction();
 	}
 
@@ -7772,5 +7778,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const productIGCSet = new Set(this.AllProductsSearch.map(product => product.IGC));
 
 		this.Groups = this.GroupsSearch = this.GroupsSearch.filter(group => productIGCSet.has(group.GroupId));
+	}
+
+	saveStateWhenNavigating(mode: 'full' | 'partial') {
+		this._ss.BackToProductsFromTeuda = this.AllProducts;
+		this._ss.BackToProductsFromTeudaSectionName = this.ChoosenSection;
+		this._ss.BackToProductsOnlineStatus = this.Mode;
+
+		if (mode === 'partial') return;
+
+		this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch;
+		this._ss.allProductsSearchByDateForSchichim = this.SaveSectionSearchOnlySpecPricessOrderByDate;
 	}
 }

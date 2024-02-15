@@ -20,7 +20,7 @@
 							<div class="expand-click-area" *ngIf="_ss.CustomerInformation.HeaderDisplay === '1'"></div>
 							<div class="header__basket-image" [ngClass]="{ bigger: _ss.CustomerInformation.HeaderDisplay === '1' }">
 								<div class="header__basket-image-number">
-									{{ AllOrder.length }}
+									{{ AllOrder?.length || 0 }}
 								</div>
 								<span
 									class="header__basket-text"
@@ -62,7 +62,7 @@
 						</form>
 						<button class="header__clear-icon header__barcode-icon" (click)="handleBarcodePopupOpen()"></button>
 						<button class="header__clear-icon" (click)="SearchClear()"></button>
-						<span class="search-info"> מציג ({{ AllProducts.length }}) מוצרים</span>
+						<span class="search-info"> מציג ({{ AllProducts?.length || 0 }}) מוצרים</span>
 					</div>
 
 					<!-- Search line option keyup ends and main manu-->
@@ -86,7 +86,7 @@
 							/>
 						</form>
 						<button class="header__clear-icon" (click)="SearchClear()"></button>
-						<span class="search-info"> מציג ({{ AllProducts.length }}) מוצרים</span>
+						<span class="search-info"> מציג ({{ AllProducts?.length || 0 }}) מוצרים</span>
 					</div>
 
 					<!-- Search line option click ends  and main manu -->
@@ -105,7 +105,6 @@
 				<div class="order-gray__row row">
 					<div class="order-gray__title order-gray__title_bold">
 						{{ _ss.DocTypeName }} - <span [ngStyle]="{ color: Mode ? 'green' : 'red' }">{{ Mode ? 'ONLINE' : 'OFFLINE' }}</span>
-						<!-- {{ isCatalogAgent ? 'בקשה להצעת מחיר' : _ss.DocTypeName }} - <span [ngStyle]="{ color: Mode ? 'green' : 'red' }">{{ Mode ? 'ONLINE' : 'OFFLINE' }}</span> -->
 					</div>
 					<div class="order-gray__title">{{ isCatalogAgent ? '' : _ss.OneClientInfo?.Client_Name }}</div>
 					<div class="order-gray__title" *ngIf="canShowClientYaad">
@@ -197,7 +196,7 @@
 							</div>
 							<div
 								class="filter-sort__row"
-								*ngIf="!ItemExtraOneSearch.length || (isB2BAgent && (_ss.CustomerInformation.ProductsFilterRow === '1' || _ss.CustomerInformation.ProductsFilterRow === '2'))"
+								*ngIf="!ItemExtraOneSearch?.length || (isB2BAgent && (_ss.CustomerInformation.ProductsFilterRow === '1' || _ss.CustomerInformation.ProductsFilterRow === '2'))"
 								(click)="handleFilterButton('popularOrAll')"
 							>
 								<span class="filter-sort__row-name">{{ LastBoughtOn ? (windowWidth < 900 ? 'מוצרים' : 'כל המוצרים') : 'פופולרי' }}</span>
@@ -225,17 +224,13 @@
 								class="filter-sort__row filter-sort__row_double"
 								*ngIf="!isB2BAgent || (_ss.CustomerInformation.ProductsFilterRow !== '1' && _ss.CustomerInformation.ProductsFilterRow !== '2')"
 							>
-								<div class="filter-sort__row-block" (click)="OpenSanen()" *ngIf="ItemExtraOneSearch && ItemExtraOneSearch.length">
+								<div class="filter-sort__row-block" (click)="OpenSanen()" *ngIf="ItemExtraOneSearch?.length">
 									<span class="filter-sort__row-name">סנן</span>
 									<div class="filter-sort__row-img image">
 										<img src="/assets/images/filters/filter.svg" alt="photo" />
 									</div>
 								</div>
-								<div
-									class="filter-sort__row-block filter-sort__row-block_active"
-									[attr.data-show-before]="!!ItemExtraOneSearch && !!ItemExtraOneSearch.length"
-									(click)="showHideSortPopup(true, 'remember')"
-								>
+								<div class="filter-sort__row-block filter-sort__row-block_active" [attr.data-show-before]="!!ItemExtraOneSearch?.length" (click)="showHideSortPopup(true, 'remember')">
 									<span class="filter-sort__row-name">מיין</span>
 									<div class="filter-sort__row-img image">
 										<img src="/assets/images/filters/arrows.svg" alt="photo" />
@@ -269,11 +264,7 @@
 										<img src="/assets/images/filters/filter.svg" alt="photo" />
 									</div>
 								</div>
-								<div
-									class="filter-sort__row-block filter-sort__row-block_active"
-									[attr.data-show-before]="!!ItemExtraOneSearch && !!ItemExtraOneSearch.length"
-									(click)="showHideSortPopup(true, 'remember')"
-								>
+								<div class="filter-sort__row-block filter-sort__row-block_active" [attr.data-show-before]="!!ItemExtraOneSearch?.length" (click)="showHideSortPopup(true, 'remember')">
 									<span class="filter-sort__row-name">מיין</span>
 									<div class="filter-sort__row-img image">
 										<img src="/assets/images/filters/arrows.svg" alt="photo" />
@@ -432,7 +423,7 @@
 													</div>
 												</div>
 												<div class="order-product__item-info-count" style="width: 70px" *ngIf="shouldSeeBadatzLogo">
-													<img [src]="(ap | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
+													<img [src]="(ap | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
 												</div>
 												<ng-container *ngIf="canSeeStock">
 													<div
@@ -767,11 +758,11 @@
 									<ng-container *ngIf="!isRallyanceReclamation">
 										<div
 											class="product-detail__item-image image"
-											id="poo"
 											(click)="showHideProductDetailPopup(false)"
 											style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
 											*ngIf="!isTestEnvForPictureSnapScroll; else multipleImagesScrollBlock"
 										>
+											<img *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 											<img
 												src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
 												class="ItemPic"
@@ -967,14 +958,14 @@
 																? ap.RE.split(':')[1]
 																: showItemExtra4InsteadOfBarcode
 																? ap.ItemExtra4 || ''
-																: ap.ItemBarcode.length > 10 && !dontLimitBarcodeTo5DigitsInPopup
-																? ap.ItemBarcode.substring(5)
+																: ap.ItemBarcode?.length > 10 && !dontLimitBarcodeTo5DigitsInPopup
+																? ap.ItemBarcode?.substring(5)
 																: ap.ItemBarcode
 														}}
 													</div>
 												</div>
 												<div class="order-product__item-info-count" style="width: 90px" *ngIf="shouldSeeBadatzLogo">
-													<img [src]="(ap | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
+													<img [src]="(ap | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
 												</div>
 												<ng-container *ngIf="canSeeStock">
 													<div
@@ -1274,7 +1265,7 @@
 											</div>
 										</div>
 										<div class="order-product__item-present-block order-product__item-present-block_big" style="font-size: 16px; font-weight: 600" *ngIf="ShowExtraHearot">
-											<div class="order-product__item-present-block-input order-product__item-present-block-input_big" *ngIf="CommentsProductChoose.length">
+											<div class="order-product__item-present-block-input order-product__item-present-block-input_big" *ngIf="CommentsProductChoose?.length">
 												<span>בחר הערה: </span>
 												<form [formGroup]="form" (change)="HearaProduct(ap)">
 													<select formControlName="HearaForProduct" style="height: 20px">
@@ -1317,6 +1308,7 @@
 										(click)="showHideProductDetailPopup(false)"
 										style="height: 350px; max-width: 100%; margin: auto; display: flex; justify-content: center"
 									>
+										<img *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 										<img
 											src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
 											class="ItemPic"
@@ -1776,6 +1768,7 @@
 								style="max-width: 95vw; margin: auto; display: flex; justify-content: center"
 								[ngClass]="{ IsMainProduct: product.IsMainProduct === 1 }"
 							>
+								<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 								<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" appFallbackSrc alt="photo" crossorigin style="margin: auto" />
 							</div>
 
@@ -1852,9 +1845,6 @@
 										<div class="order-product__item-info-title">ת אחרון:</div>
 										<div class="order-product__item-info-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
-									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
-										<div class="order-product__item-info-title b2bei-hatam-text">{{ hatamText }}</div>
-									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '1' && SeeProductId !== '3'">
 										<div class="order-product__item-info-title">קוד פריט:</div>
 										<div class="order-product__item-info-number">{{ product.ProductId }}</div>
@@ -1901,7 +1891,7 @@
 									</div>
 								</div>
 								<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
-									<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
+									<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
 								</div>
 								<ng-container *ngIf="product.IsMainProduct !== 1 && canSeeStock">
 									<div
@@ -1913,8 +1903,8 @@
 									</div>
 									<div
 										class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
-										[ngClass]="{ 'justify-align-center': ('' + product.Stock).length < 5 }"
-										[style.padding]="('' + product.Stock).length < 5 ? '0px' : null"
+										[ngClass]="{ 'justify-align-center': ('' + product.Stock)?.length < 5 }"
+										[style.padding]="('' + product.Stock)?.length < 5 ? '0px' : null"
 										(click)="openSelectMlay(i)"
 										*ngIf="product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[i] : Admin"
 									>
@@ -1927,8 +1917,8 @@
 									<div
 										class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
 										(click)="openMlayPopup(product)"
-										[ngClass]="{ 'justify-align-center': ('' + product.Stock).length < 5 }"
-										[style.padding]="('' + product.Stock).length < 5 ? '0px' : null"
+										[ngClass]="{ 'justify-align-center': ('' + product.Stock)?.length < 5 }"
+										[style.padding]="('' + product.Stock)?.length < 5 ? '0px' : null"
 										*ngIf="product.BS | shouldStockShow : 'productBrowser' : false : Admin"
 									>
 										<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? product.Stock / product.ItemPack : product.Stock">!</div>
@@ -2166,6 +2156,7 @@
 								style="max-width: 80vw; margin: auto; display: flex; justify-content: center"
 								[ngClass]="{ IsMainProduct: product.IsMainProduct === 1 }"
 							>
+								<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 								<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
 							</div>
 
@@ -2241,9 +2232,6 @@
 										<div class="order-product__item-info-title">ת אחרון:</div>
 										<div class="order-product__item-info-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
-									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
-										<div class="order-product__item-info-title b2bei-hatam-text">{{ hatamText }}</div>
-									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '1' && SeeProductId !== '3'">
 										<div class="order-product__item-info-title">קוד פריט:</div>
 										<div class="order-product__item-info-number">{{ product.ProductId }}</div>
@@ -2290,7 +2278,7 @@
 									</div>
 								</div>
 								<div class="order-product__item-info-count" style="width: 70px" *ngIf="shouldSeeBadatzLogo">
-									<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
+									<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
 								</div>
 								<ng-container *ngIf="product.IsMainProduct !== 1 && canSeeStock">
 									<div
@@ -2302,8 +2290,8 @@
 									</div>
 									<div
 										class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
-										[ngClass]="{ 'justify-align-center': ('' + product.Stock).length < 5 }"
-										[style.padding]="('' + product.Stock).length < 5 ? '0px' : null"
+										[ngClass]="{ 'justify-align-center': ('' + product.Stock)?.length < 5 }"
+										[style.padding]="('' + product.Stock)?.length < 5 ? '0px' : null"
 										(click)="openSelectMlay(i)"
 										*ngIf="product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[i] : Admin"
 									>
@@ -2316,8 +2304,8 @@
 									<div
 										class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
 										(click)="openMlayPopup(product)"
-										[ngClass]="{ 'justify-align-center': ('' + product.Stock).length < 5 }"
-										[style.padding]="('' + product.Stock).length < 5 ? '0px' : null"
+										[ngClass]="{ 'justify-align-center': ('' + product.Stock)?.length < 5 }"
+										[style.padding]="('' + product.Stock)?.length < 5 ? '0px' : null"
 										*ngIf="product.BS | shouldStockShow : 'productBrowser' : false : Admin"
 									>
 										<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? product.Stock / product.ItemPack : product.Stock">!</div>
@@ -2559,6 +2547,7 @@
 									[ngClass]="{ IsMainProduct: product.IsMainProduct === 1 }"
 									size="med"
 								>
+									<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 									<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
 								</div>
 								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product, 0)" appSetCardStyle size="med">
@@ -2613,9 +2602,6 @@
 										product.IsMainProduct !== 1
 									"
 								>
-									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
-										<div class="order-product__item-info-title b2bei-hatam-text">{{ hatamText }}</div>
-									</div>
 									<div class="order-product__item-count" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
 										<div class="order-product__item-count-text">ת אחרון:</div>
 										<div class="order-product__item-count-number">{{ product.DocCreateDateDisplay }}</div>
@@ -2640,7 +2626,7 @@
 								</div>
 								<div class="order-product__item-block" *ngIf="!isCatalogAgent">
 									<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
-										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
+										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
 									</div>
 									<div
 										class="order-product__item-count order-product__item-count_margin flex-column"
@@ -3079,6 +3065,7 @@
 									size="small"
 									type="image"
 								>
+									<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 									<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
 								</div>
 								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product, 0)" appSetCardStyle size="small" type="image">
@@ -3107,15 +3094,8 @@
 									type="info"
 									*ngIf="ShowProduct !== '1' && !isAlternativeShowProduct && product.IsMainProduct !== 1"
 								>
-									<div
-										class="order-product__item-info-title b2bei-hatam-text"
-										style="position: absolute; top: -24px; right: 0px"
-										*ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'"
-									>
-										{{ hatamText }}
-									</div>
 									<div class="order-product__item-info-count small-under768-general0-info-badatz" *ngIf="shouldSeeBadatzLogo">
-										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
+										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
 									</div>
 									<div class="order-product__item-count" *ngIf="SeeProductId !== '1' && SeeProductId !== '2' && SeeProductId !== '3'">
 										<div class="order-product__item-count-text">קוד:</div>
@@ -3442,6 +3422,7 @@
 									type="image"
 									over768="true"
 								>
+									<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 									<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
 								</div>
 								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product, 0)" appSetCardStyle size="small" type="image">
@@ -3469,16 +3450,8 @@
 									}"
 									*ngIf="ShowProduct !== '1' && product.IsMainProduct !== 1"
 								>
-									<div
-										class="order-product__item-info-title b2bei-hatam-text"
-										style="position: absolute; top: -12px; right: 0"
-										*ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'"
-									>
-										{{ hatamText }}
-									</div>
-
 									<div class="order-product__item-info-count small-above768-info-badatz" *ngIf="shouldSeeBadatzLogo">
-										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
+										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
 									</div>
 									<div class="order-product__item-count" *ngIf="SeeProductId !== '1' && SeeProductId !== '3'">
 										<div class="order-product__item-count-text">קוד:</div>
@@ -3975,6 +3948,7 @@
 										</div>
 									</div>
 									<div class="order-product__item-title-alternative-left">
+										<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 										<img
 											src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
 											class="ItemPic"
@@ -4036,9 +4010,7 @@
 											{{ product.DocCreateDateDisplay }}
 										</div>
 									</div>
-									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
-										<div class="order-product__item-info-title b2bei-hatam-text">{{ hatamText }}</div>
-									</div>
+
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '3'">
 										<div class="order-product__item-info-title" style="font-size: 16px; font-weight: 550">קוד:</div>
 										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550">
@@ -4120,7 +4092,7 @@
 											<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)" style="position: relative; right: 10px"></button>
 										</div>
 										<div class="order-product__item-info-count badatz-inline-under768-general0-logo" *ngIf="shouldSeeBadatzLogo">
-											<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
+											<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
 										</div>
 									</ng-container>
 									<app-stock-flag
@@ -4136,6 +4108,7 @@
 
 								<div class="order-product__item-info-count" (click)="MoveToProductCard(product, 0)" style="display: flex; justify-content: center">
 									<div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image" style="height: 100px; margin: auto; display: flex; justify-content: center">
+										<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 										<img
 											src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
 											class="ItemPic"
@@ -4465,9 +4438,7 @@
 											{{ product.DocCreateDateDisplay }}
 										</div>
 									</div>
-									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
-										<div class="order-product__item-info-title b2bei-hatam-text">{{ hatamText }}</div>
-									</div>
+
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '3'">
 										<div class="order-product__item-info-title" style="font-size: 16px; font-weight: 550">קוד:</div>
 										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550">
@@ -4531,7 +4502,7 @@
 									</ng-container>
 								</div>
 								<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
-									<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
+									<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
 								</div>
 								<app-stock-flag
 									[product]="product"
@@ -4582,7 +4553,7 @@
 										</div>
 									</ng-container>
 									<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
-										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
+										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
 									</div>
 									<app-stock-flag
 										[product]="product"
@@ -4841,9 +4812,7 @@
 											{{ product.DocCreateDateDisplay }}
 										</div>
 									</div>
-									<div class="order-product__item-info-wrapper" *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'">
-										<div class="order-product__item-info-title b2bei-hatam-text">{{ hatamText }}</div>
-									</div>
+
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '3' && !showLastDatePriceAndQuantityInsteadOfBarcodes">
 										<div class="order-product__item-info-title" style="font-size: 18px; font-weight: 550">קוד:</div>
 										<div class="order-product__item-info-number" style="font-size: 18px; font-weight: 550">
@@ -4858,7 +4827,7 @@
 									</div>
 								</div>
 								<div class="order-product__item-info-count" style="width: 60px" *ngIf="shouldSeeBadatzLogo">
-									<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="row" />
+									<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
 								</div>
 								<ng-container *ngIf="canSeeStock">
 									<div
@@ -4985,6 +4954,7 @@
 											'max-width': product.IsMainProduct !== 1 ? null : 'unset'
 										}"
 									>
+										<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 										<img
 											[src]="SeeImages === 1 ? logo : CustImageDomain + '/' + (product | getImageNameFrom | encodeURI) + '.jpg'"
 											crossorigin
@@ -5314,7 +5284,7 @@
 						src="/assets/images/header/clear-icon.svg"
 						alt="search"
 						class="sanen-search-clear-button"
-						*ngIf="ItemRxtraSanenArray.length || form.controls.ExtraSearch.value?.length"
+						*ngIf="ItemRxtraSanenArray?.length || form.controls.ExtraSearch.value?.length"
 						(click)="clearSanen()"
 					/>
 					<input class="header__search-input" type="text" placeholder="חפש" formControlName="ExtraSearch" style="text-align: center" dir="rtl" />
@@ -5525,7 +5495,7 @@
 					<div class="order-popup__content-image image">
 						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />
 					</div>
-					<div class="order-popup__content-title">כל המוצרים - {{ AllProductsSearch.length }}</div>
+					<div class="order-popup__content-title">כל המוצרים - {{ AllProductsSearch?.length || 0 }}</div>
 					<!-- <div class="order-popup__content-number"></div> -->
 					<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
 				</div>
@@ -5585,7 +5555,7 @@
 					<div class="order-popup__content-image image">
 						<img src="{{ CustImageDomain }}/companylogo.jpg" crossorigin alt="photo" appFallbackSrc />
 					</div>
-					<div class="order-popup__content-title">מוצרים בסל - {{ AllOrder.length }}</div>
+					<div class="order-popup__content-title">מוצרים בסל - {{ AllOrder?.length || 0 }}</div>
 					<!-- <div class="order-popup__content-number"></div> -->
 					<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
 				</div>
@@ -5790,7 +5760,7 @@
 		<div class="popup__close" (click)="handleCloseSpecialsPopup()" style="width: 30px; height: 30px; background-color: black"></div>
 
 		<div class="product-detail__wrapper2 custom-scrollbar">
-			<table class="report-table__table" cellspacing="0" *ngIf="allSpecials.length; else noSpecialsBlock" style="display: table">
+			<table class="report-table__table" cellspacing="0" *ngIf="allSpecials?.length; else noSpecialsBlock" style="display: table">
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name" style="width: 200px">שם</th>
@@ -6042,6 +6012,7 @@
 								</button>
 								<div class="order-product__item-info-count order-product__item-info-count_image" style="margin: 0; padding: 0; flex: 1" (click)="MoveToProductCard(prod.product, 0)">
 									<div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image" style="height: 100%">
+										<!-- <img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" /> -->
 										<img
 											src="{{ CustImageDomain }}/{{ prod.product | getImageNameFrom | encodeURI }}.jpg"
 											crossorigin
@@ -6247,6 +6218,7 @@
 										size="small"
 										type="image"
 									>
+										<!-- <img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" /> -->
 										<img
 											src="{{ CustImageDomain }}/{{ prod.product | getImageNameFrom | encodeURI }}.jpg"
 											class="ItemPic"

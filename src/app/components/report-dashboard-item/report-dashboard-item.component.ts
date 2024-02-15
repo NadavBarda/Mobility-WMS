@@ -7,6 +7,7 @@ export type ReportDashboardItemInput = {
 	path: string | string[];
 	text: string;
 	icon: keyof typeof icons;
+	ignoreClick?: boolean;
 };
 
 @Component({
