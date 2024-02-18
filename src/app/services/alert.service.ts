@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { ChangeDetectorRef, Injectable, NgZone } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, map } from 'rxjs';
@@ -46,7 +46,7 @@ export class AlertService {
 		),
 	);
 
-	constructor(private _ss: StoreService, private dialog: MatDialog, private _user: UserService) {
+	constructor(private _ss: StoreService, private dialog: MatDialog, private _user: UserService, private zone: NgZone) {
 		this.Alerts = JSON.parse(decompress(localStorage.getItem('Alerts') || emptyArrayCompressed));
 		this.refreshAlertsParams();
 	}

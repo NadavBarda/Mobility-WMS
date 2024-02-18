@@ -40,6 +40,7 @@ import { DateAdapter } from '@angular/material/core';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { LoadingStatuses } from 'src/app/Interfaces/util';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -149,7 +150,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	allClients$ = new BehaviorSubject<AllClients[]>([]);
 	allAgents$ = this._truckDistribution.usersForAssignment$;
 
-	truckDistributionNewTaskSubmitStatus$ = new BehaviorSubject<'idle' | 'loading' | 'success' | 'error'>('idle');
+	truckDistributionNewTaskSubmitStatus$ = new BehaviorSubject<LoadingStatuses>('idle');
 
 	allClientsDisplay$ = combineLatest([this.truckDistributionNewTaskForm.controls.client.valueChanges.pipe(startWith('')), this.allClients$]).pipe(
 		map(([value, clients]) => this._filter<AllClients>(value || '', clients, ['ClientId', 'Client_Name'])),

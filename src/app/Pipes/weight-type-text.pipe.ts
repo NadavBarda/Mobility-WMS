@@ -10,6 +10,7 @@ const defaultPack = 'אריזות';
 })
 export class WeightTypeTextPipe implements PipeTransform {
 	transform(product: Product, quantity: 'single' | 'pack'): string {
+		if (!product) return '';
 		if (quantity === 'single') {
 			if (!('Type' in product)) return defaultSingle;
 			if ('weightMode' in product) {

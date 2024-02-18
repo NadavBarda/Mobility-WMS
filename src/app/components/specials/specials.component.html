@@ -185,6 +185,15 @@
 									<mat-error *ngIf="form.controls.Company.hasError('companyNotInAllowedValues')">חברה לא תקינה</mat-error>
 									<mat-error *ngIf="form.controls.Company.hasError('needsValueForProductPopup')">יש לבחור חברה לפני בחירת מוצרים</mat-error>
 								</mat-form-field>
+								<mat-form-field color="primary" *ngIf="canPickSpecialsType">
+									<mat-label>סוג מבצע</mat-label>
+									<mat-select formControlName="SpecialType">
+										<mat-option *ngFor="let type of typeOfSpecials" [value]="type.value" style="direction: rtl">
+											{{ type.text }}
+										</mat-option>
+									</mat-select>
+									<mat-error>יש לבחור אחד</mat-error>
+								</mat-form-field>
 								<mat-form-field color="primary">
 									<mat-label>הגבלת מבצע לתעודה</mat-label>
 									<input matInput placeholder="מקסימום" type="number" formControlName="MaxInCart" min="0" />
@@ -199,24 +208,6 @@
 										<mat-radio-button [value]="2">פעיל ללא תאריך</mat-radio-button>
 									</mat-radio-group>
 								</div>
-								<!--
-									<div class="flex gap">
-										<mat-form-field color="primary" appearance="fill">
-											<mat-error *ngIf="form.controls.clients.invalid">שדה חסר או אינו תקין</mat-error>
-											<mat-label>לקוחות</mat-label>
-											<mat-select formControlName="clients" multiple placeholder="לקוחות">
-												<mat-option *ngFor="let client of allClients" value="{{ client }}">{{ client.Client_Name }}</mat-option>
-											</mat-select>
-										</mat-form-field>
-										<button mat-raised-button color="primary" class="button-inside-form-field" type="button" (click)="resetClientSelection()">אפס</button>
-									</div> -->
-								<!-- <mat-form-field color="primary" appearance="fill">
-										<mat-error *ngIf="form.controls.products.invalid">שדה חסר או אינו תקין</mat-error>
-										<mat-label>מוצרים</mat-label>
-										<mat-select formControlName="products" multiple placeholder="מוצרים">
-											<mat-option *ngFor="let product of allProducts" value="{{ product }}">{{ product.Product_Name }}</mat-option>
-										</mat-select>
-									</mat-form-field> -->
 								<button mat-raised-button color="primary" type="button" (click)="handleProductPopupOpen()">
 									{{ isEdittingSpecial ? '' : 'הוסף' }} מוצרים <span *ngIf="selectedProducts.value.length">({{ selectedProducts.value.length }})</span>
 								</button>
@@ -402,13 +393,13 @@
 			<button class="order-cart__popup-button" *ngIf="!isEdittingSpecial" (click)="handleCloseProductsPopup()">אשר</button>
 			<button class="order-cart__popup-button order-cart__popup-button_send" (click)="handleCloseProductsPopup()">סגור</button>
 		</div>
-		<div class="order-cart__popup-block row" *ngIf="!isEdittingSpecial">
+		<div class="order-cart__popup-block row" *ngIf="!isEdittingSpecial && canSeeAddNewProductButton">
 			<div class="product-detail__button flex justify-align-center" (click)="addProductPressed = true">הוסף פריט</div>
 		</div>
 
 		<form [formGroup]="form" style="width: 100%" dir="rtl" *ngIf="addProductPressed">
 			<mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
-				<mat-label>מוצרים</mat-label>
+				<mat-label>לחץ לחיפוש מוצר</mat-label>
 				<input type="text" matInput [formControl]="products" [matAutocomplete]="auto" />
 				<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="handleProductSelect($event)">
 					<mat-option *ngFor="let product of allProductsSearch$ | async" [value]="product" style="direction: rtl">
@@ -486,4 +477,5 @@
 		</div>
 	</div>
 </div>
+
 <!-- end markup for products popup  popup -->

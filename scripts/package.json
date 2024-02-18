@@ -9,7 +9,8 @@
 		"send-file:with-assets": "node ./postTestZipFile.js client-withassets.zip",
 		"zip:with-assets": "node ./handle7z -d",
 		"zip:no-assets": " node ./handle7z -p -d",
-		"open-PR-wth-schedule": "node ./open-pr-on-github.js"
+		"open-PR-wth-schedule": "node ./open-pr-on-github.js",
+		"puppeteer": "node ./puppeteer.js"
 	},
 	"private": true
 }

@@ -14,6 +14,7 @@ import { validateMinDateForDateControl } from 'src/app/Utility/FormValidators';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { LoadingStatuses } from 'src/app/Interfaces/util';
 
 @Component({
 	selector: 'app-clientcard',
@@ -72,7 +73,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		date: ['', [Validators.required, validateMinDateForDateControl(this.today)]],
 		time: ['', Validators.required],
 	});
-	newMaslulSubmitStatus$ = new BehaviorSubject<'idle' | 'loading' | 'success' | 'error'>('idle');
+	newMaslulSubmitStatus$ = new BehaviorSubject<LoadingStatuses>('idle');
 
 	ngOnInit(): void {
 		this._mismachim.docTypes = [];

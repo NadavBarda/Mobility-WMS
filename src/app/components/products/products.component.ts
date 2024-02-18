@@ -253,6 +253,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	concentratedProductsShown$: Observable<ConcentratedProductsDisplay[]>;
 	concentratedPoductsTotalQuantity$: Observable<number>;
 	concentratedPoductsTotalQuantityPlaceholder$ = new BehaviorSubject({ singles: 0, packs: 0 });
+	cocentratedSpecialsCart$ = new BehaviorSubject({});
+	anyConcentratedSpecialsInCart$ = this.cocentratedSpecialsCart$.pipe(map(cart => Object.keys(cart).length > 0));
+	isConcentratedSpecialViewOpen = false;
 	@ViewChild('concentratedSingles') concentratedSinglesInput: ElementRef<HTMLInputElement>;
 	@ViewChild('concentratedPacks') concentratedPacksInput: ElementRef<HTMLInputElement>;
 
@@ -552,7 +555,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if (concentrated) {
 				const parsed = JSON.parse(decompress(concentrated));
 				this._ss.allConcentratedProducts = parsed;
-				console.log({ parsed });
 			}
 		}
 
@@ -6997,6 +6999,28 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	handlePrepareSpecialForNonSetSpecialType(special: Special[], action: 'increment' | 'decrement', quantity: number) {
+		const { SpecialID: specialID } = special[0];
+
+		const concentratedSpecialsInCart = this.cocentratedSpecialsCart$.value;
+
+		concentratedSpecialsInCart[specialID] ||= { special, quantity: 0 };
+
+		if (action === 'increment') {
+			concentratedSpecialsInCart[specialID].quantity += quantity;
+		}
+
+		if (action === 'decrement') {
+			concentratedSpecialsInCart[specialID].quantity -= quantity;
+		}
+
+		if (concentratedSpecialsInCart[specialID].quantity <= 0) {
+			delete concentratedSpecialsInCart[specialID];
+		}
+
+		this.cocentratedSpecialsCart$.next(concentratedSpecialsInCart);
+	}
+
 	handleChangeSpecialInCart(specialObj: Special, action: 'increment' | 'decrement', quantity: number) {
 		const { SpecialID: specialID } = specialObj;
 
@@ -7007,6 +7031,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const special = this.allSpecials.filter(sp => sp.SpecialID === specialID);
 
 		const specialInCart = this.specialsInCart[specialID];
+
+		if (specialObj.SpecialType === 1 || specialObj.SpecialType === 2) {
+			this.handlePrepareSpecialForNonSetSpecialType(special, action, quantity);
+			return;
+		}
 
 		if (action === 'increment') {
 			this.handleIncrementSpecialInCart(special, specialInCart, quantity);
@@ -7128,9 +7157,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
 				}
 
-				// typescript doesn't understand the logic here for some reason (4.9.4)
-				//@ts-ignore
-				return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
+				return Intl.Collator('he-il', opt).compare(a[sortValue as string], b[sortValue as string]);
 			};
 
 			if (this.AllProducts) {
