@@ -2,6 +2,11 @@
 	font-weight: 700;
 }
 
+.text-2xl {
+	font-size: 1.5rem; /* 24px */
+	line-height: 2rem; /* 32px */
+}
+
 .grid {
 	display: grid;
 }
@@ -60,7 +65,8 @@
 	height: fit-content;
 }
 
-.position-relative {
+.position-relative,
+.relative {
 	position: relative;
 }
 
@@ -100,20 +106,20 @@
 	}
 }
 
-.no-before{
-	&::before{
-		display:none;
+.no-before {
+	&::before {
+		display: none;
 	}
 }
 
-.pb{
-	&-6{
+.pb {
+	&-6 {
 		padding-bottom: 1.5rem;
 	}
 }
 
-.color{
-	&-green{
-		color:green;
+.color {
+	&-green {
+		color: green;
 	}
 }

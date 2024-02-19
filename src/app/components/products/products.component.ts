@@ -35,6 +35,7 @@ import { RECLAMATION_DOCTYPE, RECLAMATION_RALLYANCE_DOCTYPE, SPECIAL_REFUND_DOCT
 import { MAXIMUM_PACK_QUANTITY, MAXIMUM_QUANTITY, MAX_PRODUCT_PRICE, MAX_DISCOUNT, MAX_TOTAL_PRICE } from 'src/app/Utility/constants-products';
 import { RallyanceReclamationNewReclamationBody, RallyanceReclamationNewReclamationFormValues } from 'src/app/Interfaces/reclamations';
 import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
+import { MatTabChangeEvent } from '@angular/material/tabs';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -253,9 +254,37 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	concentratedProductsShown$: Observable<ConcentratedProductsDisplay[]>;
 	concentratedPoductsTotalQuantity$: Observable<number>;
 	concentratedPoductsTotalQuantityPlaceholder$ = new BehaviorSubject({ singles: 0, packs: 0 });
-	cocentratedSpecialsCart$ = new BehaviorSubject({});
+	cocentratedSpecialsCart$ = new BehaviorSubject<Record<string, SpecialInCart & { order: AllOrder[] }>>({});
 	anyConcentratedSpecialsInCart$ = this.cocentratedSpecialsCart$.pipe(map(cart => Object.keys(cart).length > 0));
-	isConcentratedSpecialViewOpen = false;
+	concentratedSpecialCurrentlyEditting$ = new BehaviorSubject<(SpecialInCart & { products: Product2[] }) | null>(null);
+	concentratedSpecialCurrentlyEdittingAllOrder$ = new BehaviorSubject<AllOrder[]>([]);
+	concentratedSpecialCurrentlyEdittingQuantities$ = combineLatest([
+		this.concentratedSpecialCurrentlyEditting$,
+		this.concentratedProductsUnderMain$,
+		this.concentratedSpecialCurrentlyEdittingAllOrder$,
+	]).pipe(
+		map(([special, productsUnderMain, specialAllOrder]) => {
+			let needed = 0,
+				current = 0;
+			if (!special || !productsUnderMain?.length) {
+				return { needed, current };
+			}
+
+			const relevantSpecial = special.special[0];
+
+			const mainProduct = this.productsHash[relevantSpecial.ProductID] as Product2;
+
+			needed = relevantSpecial.TeudaQuantity + (relevantSpecial.TeudaPackQuantity * mainProduct?.ItemPack || 0);
+
+			current = specialAllOrder.reduce((quantity, order) => {
+				const product = this.productsHash[order.ProductId] as Product2;
+				return quantity + (product?.TeudaQuantity || 0) + (product?.TeudaPackQuantity || 0) * (product?.ItemPack || 0);
+			}, 0);
+
+			return { needed, current };
+		}),
+	);
+	isConcentratedSpecialViewOpen$ = this.concentratedSpecialCurrentlyEditting$.pipe(map(special => !!special));
 	@ViewChild('concentratedSingles') concentratedSinglesInput: ElementRef<HTMLInputElement>;
 	@ViewChild('concentratedPacks') concentratedPacksInput: ElementRef<HTMLInputElement>;
 
@@ -5338,6 +5367,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	CommentsProductChoose: ProductCommentSelect[];
 	NewHearotParitWithClientId;
 
+	tabChange(event: MatTabChangeEvent) {
+		console.log(event);
+	}
+
+	concentratedMoveToProductCard(product: Product2, number) {
+		if (this.concentratedSpecialCurrentlyEditting$.value) return;
+		this.MoveToProductCard(product, number);
+	}
+
 	MoveToProductCard(product: Product2, number) {
 		const { ProductId } = product;
 		if (this.isB2BLeasing || !ProductId) return;
@@ -5465,8 +5503,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 100);
 	}
 
-	openConcentratedProductPopup(product: Product2) {
-		const mainID = product.ProductId;
+	openConcentratedProductPopup(product: Product2 | string) {
+		let mainID = '';
+
+		if (typeof product === 'string') {
+			mainID = product;
+		} else {
+			mainID = product.ProductId;
+		}
 
 		const productsRecord: Record<string, Product2> = this.AllProductsSearch.reduce((p, c: Product2) => {
 			if (!c.ProductId) return p;
@@ -6990,6 +7034,39 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	// 	this.AllProducts = this.AllOrder.filter(ord => ord.specialID).map(ord => ({...this.productsHash[ord.Duplicate],...ord,present:{icon: true,showContent:false}}))
 	// }
 
+	handleOpenConcentratedSpecialsPopup(event: Event, concentratedSpecial: SpecialInCart) {
+		event.stopPropagation();
+		console.log(concentratedSpecial);
+		const { special, quantity } = concentratedSpecial;
+		// const products =
+		this.openConcentratedProductPopup(special[0].ProductID);
+		const specialInCart = this.cocentratedSpecialsCart$.value[special[0].SpecialID];
+		if (specialInCart) {
+			const dictionary = specialInCart.order.reduce((prev, curr) => {
+				prev[curr.ProductId] = curr;
+				return prev;
+			}, {});
+			const concentratedProductsUnderMain = this.concentratedProductsUnderMain$.value;
+			const products = concentratedProductsUnderMain.map(product => {
+				return this.productsHash[product.product.ProductId.toLowerCase()];
+			});
+			this.concentratedSpecialCurrentlyEditting$.next({ special, quantity, products });
+
+			for (const product of concentratedProductsUnderMain) {
+				const productInCart = dictionary[product.product.ProductId];
+				product.product = { ...product.product };
+				product.product.TeudaPackQuantity = 0;
+				product.product.TeudaQuantity = 0;
+				product.product.TeudaBonusQuantity = 0;
+				if (!productInCart) continue;
+				product.product.TeudaPackQuantity = productInCart.TeudaPackQuantity;
+				product.product.TeudaQuantity = productInCart.TeudaQuantity;
+				product.product.TeudaBonusQuantity = productInCart.TeudaBonusQuantity;
+			}
+		}
+		this.isSpecialsPopupOpen = false;
+	}
+
 	handlePopulateProductHash() {
 		if (!Object.getOwnPropertyNames(this.productsHash).length) {
 			this.productsHash = this.AllProductsSearch.reduce((prev, curr) => {
@@ -7004,7 +7081,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const concentratedSpecialsInCart = this.cocentratedSpecialsCart$.value;
 
-		concentratedSpecialsInCart[specialID] ||= { special, quantity: 0 };
+		concentratedSpecialsInCart[specialID] ||= { special, quantity: 0, order: [] };
 
 		if (action === 'increment') {
 			concentratedSpecialsInCart[specialID].quantity += quantity;
