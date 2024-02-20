@@ -10,11 +10,12 @@ import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil, filter
 import { Alert, alertActivity, AlertInDatabase, AlertPostBody, MsgType, MsgTypeOptions } from 'src/app/Interfaces/alerts';
 import { Users } from 'src/app/Interfaces/users';
 import { AlertService } from 'src/app/services/alert.service';
-import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
+import { StoreService } from 'src/app/services/store.service';
 import { AtLeast } from 'src/app/Interfaces/util';
 import { LoadingService } from 'src/app/services/loading.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { ValidateArrayLength } from 'src/app/Utility/FormValidators';
+import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 
 // type MsgText = typeof text[number];
 const activeArray = ['0', '1', '2'] as const;

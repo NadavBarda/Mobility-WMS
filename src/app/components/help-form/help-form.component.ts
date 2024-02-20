@@ -61,9 +61,7 @@ export class HelpFormComponent implements OnInit {
 		this.agentEmail ||= localStorage.getItem('AgentEmail');
 
 		if (this.agentID) {
-			this.form.controls.text.setValue(`מספר סוכן: ${this.agentID}
-
-`);
+			this.form.controls.text.setValue('מספר סוכן: ' + this.agentID + '\n\n');
 		}
 		if (this.UserNameConnected) {
 			this.form.controls.name.setValue(this.UserNameConnected);

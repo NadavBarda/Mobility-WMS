@@ -213,7 +213,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	readonly hasVisitsNoSale = this._ss.CustomerInformation?.VisitsHasNoSaleOption === '1' && (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.CustChange1 === '2');
 
-	isSuppliersPage$ = new BehaviorSubject(location.pathname.includes('suppliers'));
+	readonly isSuppliersPage$ = new BehaviorSubject(location.pathname.includes('suppliers'));
 
 	//template
 	readonly hasBikurIcon = this._ss.CustomerInformation?.ShowVisitInClientsPage === '1';

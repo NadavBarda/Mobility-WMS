@@ -254,14 +254,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	concentratedProductsShown$: Observable<ConcentratedProductsDisplay[]>;
 	concentratedPoductsTotalQuantity$: Observable<number>;
 	concentratedPoductsTotalQuantityPlaceholder$ = new BehaviorSubject({ singles: 0, packs: 0 });
-	cocentratedSpecialsCart$ = new BehaviorSubject<Record<string, SpecialInCart & { order: AllOrder[] }>>({});
-	anyConcentratedSpecialsInCart$ = this.cocentratedSpecialsCart$.pipe(map(cart => Object.keys(cart).length > 0));
+	concentratedSpecialsCart$ = new BehaviorSubject<Record<string, SpecialInCart & { order: AllOrder[] }>>({});
+	anyConcentratedSpecialsInCart$ = this.concentratedSpecialsCart$.pipe(map(cart => Object.keys(cart).length > 0));
 	concentratedSpecialCurrentlyEditting$ = new BehaviorSubject<(SpecialInCart & { products: Product2[] }) | null>(null);
-	concentratedSpecialCurrentlyEdittingAllOrder$ = new BehaviorSubject<AllOrder[]>([]);
+	concentratedSpecialIntermediateCurrentlyEdittingQuantities$ = new BehaviorSubject<Record<string, SpecialInCart & { order: AllOrder[] }>>({});
+	concentratedSpecialsCartWithIntermediateQuantities$ = combineLatest([this.concentratedSpecialsCart$, this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$]).pipe(
+		map(([cart, intermediate]) => {
+			const newCart = { ...cart };
+			for (const key in intermediate) {
+				newCart[key] = intermediate[key];
+			}
+			return newCart;
+		}),
+	);
 	concentratedSpecialCurrentlyEdittingQuantities$ = combineLatest([
 		this.concentratedSpecialCurrentlyEditting$,
 		this.concentratedProductsUnderMain$,
-		this.concentratedSpecialCurrentlyEdittingAllOrder$,
+		this.concentratedSpecialsCartWithIntermediateQuantities$,
 	]).pipe(
 		map(([special, productsUnderMain, specialAllOrder]) => {
 			let needed = 0,
@@ -276,7 +285,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			needed = relevantSpecial.TeudaQuantity + (relevantSpecial.TeudaPackQuantity * mainProduct?.ItemPack || 0);
 
-			current = specialAllOrder.reduce((quantity, order) => {
+			const specialAllOrderIntermediate = specialAllOrder[relevantSpecial.SpecialID];
+
+			if (!specialAllOrderIntermediate) {
+				return { needed, current };
+			}
+
+			current = specialAllOrderIntermediate.order.reduce((quantity, order) => {
 				const product = this.productsHash[order.ProductId] as Product2;
 				return quantity + (product?.TeudaQuantity || 0) + (product?.TeudaPackQuantity || 0) * (product?.ItemPack || 0);
 			}, 0);
@@ -5371,6 +5386,38 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		console.log(event);
 	}
 
+	concentratedSpecialArizotPlus(productID: string) {
+		const special = this.concentratedSpecialCurrentlyEditting$.value.special[0];
+		if (!special) return;
+
+		const order = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[special.SpecialID].order;
+
+		const product = order.find(p => p.ProductId === productID);
+		if (!product) return;
+
+		product.TeudaPackQuantity++;
+
+		this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.next({
+			...this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value,
+		});
+	}
+
+	concentratedSpecialYehidotPlus(productID: string) {
+		const special = this.concentratedSpecialCurrentlyEditting$.value.special[0];
+		if (!special) return;
+
+		const order = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[special.SpecialID].order;
+
+		const product = order.find(p => p.ProductId === productID);
+		if (!product) return;
+
+		product.TeudaQuantity++;
+
+		this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.next({
+			...this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value,
+		});
+	}
+
 	concentratedMoveToProductCard(product: Product2, number) {
 		if (this.concentratedSpecialCurrentlyEditting$.value) return;
 		this.MoveToProductCard(product, number);
@@ -6276,7 +6323,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		console.log(this.testpop);
 
-		this.GeneralFunction();
+		if (!Object.keys(this.concentratedSpecialCurrentlyEditting$.value).length) {
+			this.GeneralFunction();
+		}
 
 		//PRODUCT IS IN LOWER CASE !!!!!!!!!
 		setTimeout(() => {
@@ -6782,12 +6831,28 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	setupConcentratedProductsFormInteractivity() {
 		if (!this._ss.allConcentratedProducts.length) return;
 
+		if (this.hasSpecials) {
+			this.isConcentratedProductPopupShowing$.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
+				// console.log(this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value);
+				if (!boolean) {
+					this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.next({});
+				}
+			});
+		}
+
 		const searchValue$ = this.concentratedProductsForm.controls.concentratedProductsSearch.valueChanges.pipe(startWith(''));
 		const itemSizeValue$ = this.concentratedProductsForm.controls.concentratedProductsItemSize.valueChanges.pipe(startWith([]));
 		const itemColorValue$ = this.concentratedProductsForm.controls.concentratedProductsItemColor.valueChanges.pipe(startWith([]));
 
-		this.concentratedProductsShown$ = combineLatest([this.concentratedProductsUnderMain$, searchValue$, itemSizeValue$, itemColorValue$]).pipe(
-			map(([allProducts, searchValue, itemSizeValues, itemColorValues]) => {
+		this.concentratedProductsShown$ = combineLatest([
+			this.concentratedProductsUnderMain$,
+			searchValue$,
+			itemSizeValue$,
+			itemColorValue$,
+			this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$,
+			this.concentratedSpecialCurrentlyEditting$,
+		]).pipe(
+			map(([allProducts, searchValue, itemSizeValues, itemColorValues, concentratedSpecialsCart, specialCurrentlyEditting]) => {
 				let filteredProducts: ConcentratedProductsDisplay[] = [...allProducts];
 				const stringSearchArray: ConcentratedProductsDisplay[] = [];
 
@@ -6854,6 +6919,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					filteredProducts = filterProductIds(itemColorValues, 'ItemColor');
 				}
 
+				if (concentratedSpecialsCart && specialCurrentlyEditting) {
+					const special = concentratedSpecialsCart[specialCurrentlyEditting.special[0].SpecialID];
+
+					for (const item of special.order) {
+						const product = filteredProducts.find(prod => prod.product.ProductId === item.ProductId);
+
+						if (product){
+							product.product.TeudaPackQuantity = item.TeudaPackQuantity;
+							product.product.TeudaQuantity = item.TeudaQuantity;
+						}
+					}
+				}
+
 				return filteredProducts;
 			}),
 		);
@@ -6865,6 +6943,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.isConcentratedProductPopupShowing$.pipe(takeUntil(this.destroy$)).subscribe(() => {
 			this.concentratedPoductsTotalQuantityPlaceholder$.next({ packs: 0, singles: 0 });
 		});
+	}
+
+	resetConcentratedProductsFormFilterSelections() {
+		this.concentratedProductsForm.controls.concentratedProductsItemSize.reset();
+		this.concentratedProductsForm.controls.concentratedProductsItemColor.reset();
 	}
 
 	handleBuildConcentratedProductsList() {
@@ -7040,7 +7123,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const { special, quantity } = concentratedSpecial;
 		// const products =
 		this.openConcentratedProductPopup(special[0].ProductID);
-		const specialInCart = this.cocentratedSpecialsCart$.value[special[0].SpecialID];
+		const specialInCart = this.concentratedSpecialsCart$.value[special[0].SpecialID] || this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[special[0].SpecialID];
 		if (specialInCart) {
 			const dictionary = specialInCart.order.reduce((prev, curr) => {
 				prev[curr.ProductId] = curr;
@@ -7079,7 +7162,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	handlePrepareSpecialForNonSetSpecialType(special: Special[], action: 'increment' | 'decrement', quantity: number) {
 		const { SpecialID: specialID } = special[0];
 
-		const concentratedSpecialsInCart = this.cocentratedSpecialsCart$.value;
+		const concentratedSpecialsInCart = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value;
 
 		concentratedSpecialsInCart[specialID] ||= { special, quantity: 0, order: [] };
 
@@ -7095,7 +7178,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			delete concentratedSpecialsInCart[specialID];
 		}
 
-		this.cocentratedSpecialsCart$.next(concentratedSpecialsInCart);
+		this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.next(concentratedSpecialsInCart);
 	}
 
 	handleChangeSpecialInCart(specialObj: Special, action: 'increment' | 'decrement', quantity: number) {

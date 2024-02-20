@@ -29,7 +29,7 @@ export interface Product2 extends Product {
 	weightMode?: 'weight' | 'singles';
 	packsWeightMode?: 'boxes' | 'packs';
 	originalItemPack?: number;
-	Unit?:string;
+	Unit?: string;
 	GroupSum?: string;
 }
 

@@ -9,7 +9,7 @@ import { SQLError } from 'src/app/Interfaces/SQL-interfaces';
 import { visistsPlannedVsUnplannedStatuses, VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
 import { Users } from 'src/app/Interfaces/users';
 import { LoadingService } from 'src/app/services/loading.service';
-import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
+import { StoreService } from 'src/app/services/store.service';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';
 import { PlannedVsUnplannedStatistics, VisitsService } from 'src/app/services/visits.service';
@@ -30,7 +30,7 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 		private _util: UtilService,
 		public _loading: LoadingService,
 		public _visits: VisitsService,
-		public _device:DeviceInfoService,
+		public _device: DeviceInfoService,
 	) {}
 
 	dates = {
