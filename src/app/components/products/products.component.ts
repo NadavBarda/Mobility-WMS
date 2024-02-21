@@ -267,36 +267,67 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			return newCart;
 		}),
 	);
+	concentratedSpecialTabsSelectedIndex$ = new BehaviorSubject<number>(0);
+	concentratedSpecialTabsText$ = this.concentratedSpecialTabsSelectedIndex$.pipe(map(index => (index === 0 ? 'קנה' : 'קבל')));
+
 	concentratedSpecialCurrentlyEdittingQuantities$ = combineLatest([
 		this.concentratedSpecialCurrentlyEditting$,
 		this.concentratedProductsUnderMain$,
 		this.concentratedSpecialsCartWithIntermediateQuantities$,
+		this.concentratedSpecialTabsSelectedIndex$,
 	]).pipe(
-		map(([special, productsUnderMain, specialAllOrder]) => {
-			let needed = 0,
-				current = 0;
+		map(([special, productsUnderMain, specialAllOrder, selectedIndex]) => {
+			let mustPurchaseNeeded = 0,
+				mustPurchaseCurrent = 0,
+				receiveBonusNeeded = 0,
+				receiveBonusCurrent = 0;
 			if (!special || !productsUnderMain?.length) {
-				return { needed, current };
+				return { mustPurchaseNeeded, mustPurchaseCurrent };
 			}
 
 			const relevantSpecial = special.special[0];
 
 			const mainProduct = this.productsHash[relevantSpecial.ProductID] as Product2;
 
-			needed = relevantSpecial.TeudaQuantity + (relevantSpecial.TeudaPackQuantity * mainProduct?.ItemPack || 0);
-
 			const specialAllOrderIntermediate = specialAllOrder[relevantSpecial.SpecialID];
 
 			if (!specialAllOrderIntermediate) {
-				return { needed, current };
+				return { mustPurchaseNeeded, mustPurchaseCurrent };
 			}
 
-			current = specialAllOrderIntermediate.order.reduce((quantity, order) => {
+			mustPurchaseNeeded = (relevantSpecial.TeudaQuantity + relevantSpecial.TeudaPackQuantity * (mainProduct?.ItemPack || 1)) * special.quantity;
+
+			mustPurchaseCurrent = specialAllOrderIntermediate.order.reduce((quantity, order) => {
 				const product = this.productsHash[order.ProductId] as Product2;
-				return quantity + (product?.TeudaQuantity || 0) + (product?.TeudaPackQuantity || 0) * (product?.ItemPack || 0);
+				return quantity + (order?.TeudaQuantity || 0) + (order?.TeudaPackQuantity || 0) * (product?.ItemPack || 0);
 			}, 0);
 
-			return { needed, current };
+			if (!selectedIndex) {
+				return {
+					current: mustPurchaseCurrent,
+					needed: mustPurchaseNeeded,
+					mustPurchaseNeeded,
+					mustPurchaseCurrent,
+					mustPurchaseQuantitiesLeft: mustPurchaseCurrent - mustPurchaseNeeded,
+				};
+			}
+
+			receiveBonusNeeded = relevantSpecial.TeudaBonusQuantity * special.quantity;
+
+			receiveBonusCurrent = specialAllOrderIntermediate.order.reduce((quantity, order) => {
+				return quantity + (order?.TeudaBonusQuantity || 0);
+			}, 0);
+
+			return {
+				mustPurchaseNeeded,
+				mustPurchaseCurrent,
+				receiveBonusNeeded,
+				receiveBonusCurrent,
+				current: receiveBonusCurrent,
+				needed: receiveBonusNeeded,
+				mustPurchaseQuantitiesLeft: mustPurchaseCurrent - mustPurchaseNeeded,
+				receiveBonusQuantitiesLeft: receiveBonusCurrent - receiveBonusNeeded,
+			};
 		}),
 	);
 	isConcentratedSpecialViewOpen$ = this.concentratedSpecialCurrentlyEditting$.pipe(map(special => !!special));
@@ -5384,34 +5415,76 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	tabChange(event: MatTabChangeEvent) {
 		console.log(event);
+		this.concentratedSpecialTabsSelectedIndex$.next(event.index);
 	}
 
-	concentratedSpecialArizotPlus(productID: string) {
+	concentratedSpecialQuantityChange(product: Product2, quantity: 'packs' | 'singles' | 'bonus', mode: 'minus' | 'plus', amount: number) {
+		const quantityToProperty: Record<typeof quantity, keyof Product2> = {
+			packs: 'TeudaPackQuantity',
+			singles: 'TeudaQuantity',
+			bonus: 'TeudaBonusQuantity',
+		};
 		const special = this.concentratedSpecialCurrentlyEditting$.value.special[0];
 		if (!special) return;
 
 		const order = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[special.SpecialID].order;
 
-		const product = order.find(p => p.ProductId === productID);
-		if (!product) return;
+		const quantityProperty = quantityToProperty[quantity];
 
-		product.TeudaPackQuantity++;
+		const productInOrder = order.find(p => p.ProductId === product.ProductId);
+		if (mode === 'minus') {
+			if (!productInOrder) return;
 
-		this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.next({
-			...this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value,
-		});
-	}
+			productInOrder[quantityProperty] = Math.max(productInOrder[quantityProperty] - amount, 0);
 
-	concentratedSpecialYehidotPlus(productID: string) {
-		const special = this.concentratedSpecialCurrentlyEditting$.value.special[0];
-		if (!special) return;
+			if (quantity !== 'bonus') {
+				if (productInOrder.TeudaQuantity === 0 && productInOrder.TeudaPackQuantity === 0) {
+					order.splice(order.indexOf(productInOrder), 1);
+				}
+			}
+		}
 
-		const order = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[special.SpecialID].order;
-
-		const product = order.find(p => p.ProductId === productID);
-		if (!product) return;
-
-		product.TeudaQuantity++;
+		if (mode === 'plus') {
+			if (!productInOrder) {
+				const newOrderItem: AllOrder = {
+					ArizotPrice: 0,
+					ChangeDiscount: 0,
+					ChangePrice: 0,
+					PermPrice: product.Price,
+					Price: product.Price,
+					Product_Name: product.Product_Name,
+					ProductId: product.ProductId,
+					TeudaBonusQuantity: quantity === 'bonus' ? amount : 0,
+					TeudaPackQuantity: quantity === 'packs' ? amount : 0,
+					TeudaQuantity: quantity === 'singles' ? amount : 0,
+					YehidotPrice: product.Price,
+					Stock: product.Stock,
+					ItemPack: product.ItemPack,
+					ItemPicName: product.ItemPicName,
+					BS: product.BS,
+					qt: product.qt,
+					BD: product.BD,
+					BP: product.BP,
+					BM: product.BM,
+					PKD: product.PKD,
+					CPP: product.CPP,
+					MinPrice: product.MinPrice,
+					IfChangePriceOrDisc: OrderState.noChangeToProduct,
+					TeudaBonusPackQuantity: 0,
+					TeudaRemark: this.duplicateOrderTeudaRemark || '',
+					TeudaItemRemark: '',
+					Duplicate: 'false',
+					DuplicateOrder: String(this.isDuplicateOrder),
+					PriceInInput: product.Price,
+					Ptve: this._ss.VersionNumber,
+					StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
+					ItemBarcode: product.ItemBarcode,
+				};
+				order.push(newOrderItem);
+			} else {
+				productInOrder[quantityProperty] = productInOrder[quantityProperty] + amount;
+			}
+		}
 
 		this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.next({
 			...this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value,
@@ -6922,12 +6995,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				if (concentratedSpecialsCart && specialCurrentlyEditting) {
 					const special = concentratedSpecialsCart[specialCurrentlyEditting.special[0].SpecialID];
 
+					if (!special) return filteredProducts;
+
 					for (const item of special.order) {
 						const product = filteredProducts.find(prod => prod.product.ProductId === item.ProductId);
 
-						if (product){
-							product.product.TeudaPackQuantity = item.TeudaPackQuantity;
-							product.product.TeudaQuantity = item.TeudaQuantity;
+						if (product) {
+							product.product.TeudaPackQuantity = item.TeudaPackQuantity || 0;
+							product.product.TeudaQuantity = item.TeudaQuantity || 0;
+							product.product.TeudaBonusQuantity = item.TeudaBonusQuantity || 0;
 						}
 					}
 				}
@@ -7119,9 +7195,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	handleOpenConcentratedSpecialsPopup(event: Event, concentratedSpecial: SpecialInCart) {
 		event.stopPropagation();
-		console.log(concentratedSpecial);
 		const { special, quantity } = concentratedSpecial;
-		// const products =
+		this.concentratedProductPopupView$.next('inline');
 		this.openConcentratedProductPopup(special[0].ProductID);
 		const specialInCart = this.concentratedSpecialsCart$.value[special[0].SpecialID] || this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[special[0].SpecialID];
 		if (specialInCart) {
@@ -7369,12 +7444,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					throw new Error();
 				}
 
-				if (!('BarcodeDetector' in window)) {
+				if (!window.BarcodeDetector) {
 					alert('קורא ברקוד אינו נתמך במכשיר זה');
 					throw new Error();
 				}
 
-				if (!navigator.mediaDevices || !('getUserMedia' in navigator.mediaDevices)) {
+				if (!window.navigator.mediaDevices || !('getUserMedia' in window.navigator.mediaDevices)) {
 					alert('אין גישה למצלמה');
 					throw new Error();
 				}
@@ -7388,16 +7463,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				audio: false,
 			};
 
-			navigator.mediaDevices
+			window.navigator.mediaDevices
 				.getUserMedia(constraints)
 				.then(async stream => {
 					this.video.srcObject = stream;
 					this.video.play();
 
 					this.mediaStream = stream;
-					const formats = ['code_39', 'codabar', 'ean_13', 'code_128'];
+					const formats: SupportedFormats[] = ['code_39', 'codabar', 'ean_13', 'code_128'];
 
-					//@ts-ignore
 					const barcodeFormatsDetect = new window.BarcodeDetector({ formats });
 
 					if (!barcodeFormatsDetect) {
@@ -7405,8 +7479,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						return;
 					}
 
-					// Create new barcode detector with all supported formats
-					//@ts-ignore
 					const barcodeDetector = new window.BarcodeDetector({ formats });
 
 					// Detect code function

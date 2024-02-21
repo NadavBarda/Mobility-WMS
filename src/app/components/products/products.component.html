@@ -5893,7 +5893,7 @@
 					</div>
 				</div>
 
-				<div class="order-filters__row row order-filters__row-popup" [ngClass]="{ 'with-quantity-text': _ss.SeeArizot || !hideSingles }">
+				<div class="order-filters__row row order-filters__row-popup relative" [ngClass]="{ 'with-quantity-text': _ss.SeeArizot || !hideSingles }">
 					<div class="flex justify-between">
 						<div class="filter-sort__box gap">
 							<form [formGroup]="concentratedProductsForm">
@@ -5913,7 +5913,12 @@
 								</mat-form-field>
 							</form>
 						</div>
-						<div class="filter-sort__row filter-sort__row_view" [ngStyle]="{ scale: windowWidth > 768 ? 1.3 : 1.5 }" style="padding: 11px 11px 0; min-width: 90px">
+						<div
+							*ngIf="(isConcentratedSpecialViewOpen$ | async) === false"
+							class="filter-sort__row filter-sort__row_view"
+							[ngStyle]="{ scale: windowWidth > 768 ? 1.3 : 1.5 }"
+							style="padding: 11px 11px 0; min-width: 90px"
+						>
 							<div
 								class="filter-sort__row-view-type filter-sort__row-view-type_medium"
 								[ngClass]="{ 'filter-sort__row-view-type_active': (concentratedProductPopupView$ | async) === 'medium' }"
@@ -5927,12 +5932,15 @@
 						</div>
 					</div>
 					<div class="flex justify-evenly">
-						<div *ngIf="isConcentratedSpecialViewOpen$ | async; else normalConcentratedTotalQuantityBlock">
+						<ng-container *ngIf="isConcentratedSpecialViewOpen$ | async; else normalConcentratedTotalQuantityBlock">
 							<ng-container *ngIf="concentratedSpecialCurrentlyEdittingQuantities$ | async as quantities">
-								קנה (<span>{{ quantities.current }}</span> מתוך <span>{{ quantities.needed }}</span
-								>)
+								<div class="text-2xl" [ngClass]="{ 'quantities-ok': quantities.current === quantities.needed }">
+									{{ concentratedSpecialTabsText$ | async }} (<span>{{ quantities.current }}</span> מתוך <span>{{ quantities.needed }}</span
+									>)
+								</div>
+								<button class="concentrated-special-button-submit text-xl" [disabled]="quantities.mustPurchaseQuantitiesLeft === 0 && quantities.receiveBonusQuantitiesLeft === 0">סיים</button>
 							</ng-container>
-						</div>
+						</ng-container>
 
 						<ng-template #normalConcentratedTotalQuantityBlock>
 							<div>
@@ -6015,11 +6023,17 @@
 							<mat-tab-group
 								class="row text-2xl bold"
 								animationDuration="0ms"
+								[selectedIndex]="concentratedSpecialTabsSelectedIndex$ | async"
 								(selectedTabChange)="tabChange($event)"
 								*ngIf="concentratedSpecialCurrentlyEdittingQuantities$ | async as quantities"
 							>
-								<mat-tab labelClass="flex-1 text-2xl bold" label="קנה"></mat-tab>
-								<mat-tab labelClass="flex-1 text-2xl bold" [disabled]="quantities.needed !== quantities.current" label="קבל"></mat-tab>
+								<mat-tab labelClass="flex-1 text-2xl bold" #matTabElement0 [label]="'קנה ' + (quantities.mustPurchaseQuantitiesLeft !== 0 ? '🅾' : '✅')"></mat-tab>
+								<mat-tab
+									labelClass="flex-1 text-2xl bold"
+									#matTabElement1
+									[disabled]="!!quantities.mustPurchaseQuantitiesLeft"
+									[label]="'קבל ' + (quantities.receiveBonusQuantitiesLeft !== 0 ? '🅾' : '✅')"
+								></mat-tab>
 							</mat-tab-group>
 						</div>
 						<cdk-virtual-scroll-viewport
@@ -6170,67 +6184,115 @@
 												style="transform: none"
 												[ngClass]="{ 'justify-evenly': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 }"
 											>
-												<div class="order-product__item-info-count order-product__item-info-count_big" style="padding: 0; width: 100%" *ngIf="_ss.SeeArizot && !prod.product.hidePacks">
-													<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">
-														{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
-													</h3>
-													<div class="order-product__item-info-count-box" style="position: relative">
-														<button
-															class="order-product__item-info-count-button order-product__item-info-count-button_add"
-															(click)="ArizotPlus(prod.product)"
-															style="position: relative"
-														></button>
-														<div
-															class="order-product__item-info-count-input"
-															(click)="concentratedMoveToProductCard(prod.product, 2)"
-															*ngIf="prod.product.qt === 0 || prod.product.qt === 2"
-															[ngClass]="{ active: prod.product.TeudaPackQuantity }"
-															style="font-weight: 700; font-size: 20px"
-														>
-															{{ prod.product.TeudaPackQuantity }}
+												<ng-container [ngSwitch]="concentratedSpecialTabsSelectedIndex$ | async">
+													<ng-container *ngIf="concentratedSpecialCurrentlyEdittingQuantities$ | async as quantities">
+														<ng-container *ngSwitchCase="0">
+															<div
+																class="order-product__item-info-count order-product__item-info-count_big"
+																style="padding: 0; width: 100%"
+																*ngIf="_ss.SeeArizot && !prod.product.hidePacks"
+															>
+																<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">
+																	{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+																</h3>
+																<div class="order-product__item-info-count-box" style="position: relative">
+																	<button
+																		class="order-product__item-info-count-button order-product__item-info-count-button_add"
+																		(click)="quantities.mustPurchaseQuantitiesLeft ? null : concentratedSpecialQuantityChange(prod.product, 'packs', 'plus', 1)"
+																		style="position: relative"
+																	></button>
+																	<div
+																		class="order-product__item-info-count-input"
+																		(click)="concentratedMoveToProductCard(prod.product, 2)"
+																		*ngIf="prod.product.qt === 0 || prod.product.qt === 2"
+																		[ngClass]="{ active: prod.product.TeudaPackQuantity }"
+																		style="font-weight: 700; font-size: 20px"
+																	>
+																		{{ prod.product.TeudaPackQuantity }}
+																	</div>
+																	<div
+																		class="order-product__item-info-count-input"
+																		*ngIf="prod.product.qt === 1 || prod.product.qt === 3"
+																		style="font-weight: 700; font-size: 20px; color: red"
+																	>
+																		{{ prod.product.TeudaPackQuantity }}
+																	</div>
+																	<button
+																		class="order-product__item-info-count-button"
+																		(click)="concentratedSpecialQuantityChange(prod.product, 'packs', 'minus', 1)"
+																		style="position: relative"
+																	></button>
+																</div>
+															</div>
+															<div
+																class="order-product__item-info-count order-product__item-info-count_big"
+																*ngIf="!hideSingles && !prod.product.hideSingles"
+																style="padding: 0; width: 100%"
+																dir="ltr"
+															>
+																<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot" style="font-size: 16px; font-weight: 550">יחידות</h3>
+																<div class="order-product__item-info-count-box" style="position: relative">
+																	<button
+																		class="order-product__item-info-count-button order-product__item-info-count-button_add"
+																		(click)="!quantities.mustPurchaseQuantitiesLeft ? null : concentratedSpecialQuantityChange(prod.product, 'singles', 'plus', 1)"
+																		style="position: relative"
+																	></button>
+																	<div
+																		class="order-product__item-info-count-input"
+																		(click)="concentratedMoveToProductCard(prod.product, 1)"
+																		*ngIf="prod.product.qt === 0 || prod.product.qt === 3"
+																		[ngClass]="{ active: prod.product.TeudaQuantity }"
+																		style="font-weight: 700; font-size: 20px"
+																	>
+																		{{ prod.product.TeudaQuantity }}
+																	</div>
+																	<div
+																		class="order-product__item-info-count-input"
+																		*ngIf="prod.product.qt === 1 || prod.product.qt === 2"
+																		style="font-weight: 700; font-size: 20px; color: red"
+																	>
+																		{{ prod.product.TeudaQuantity }}
+																	</div>
+																	<button
+																		class="order-product__item-info-count-button"
+																		(click)="concentratedSpecialQuantityChange(prod.product, 'singles', 'minus', 1)"
+																		style="position: relative"
+																	></button>
+																</div>
+															</div>
+														</ng-container>
+														<div class="order-product__item-info-count order-product__item-info-count_big" *ngSwitchCase="1" style="padding: 0; width: 100%" dir="ltr">
+															<div class="order-product__item-info-count-box" style="position: relative">
+																<button
+																	class="order-product__item-info-count-button order-product__item-info-count-button_add"
+																	(click)="!quantities.receiveBonusQuantitiesLeft ? null : concentratedSpecialQuantityChange(prod.product, 'bonus', 'plus', 1)"
+																	style="position: relative"
+																></button>
+																<div
+																	class="order-product__item-info-count-input"
+																	(click)="concentratedMoveToProductCard(prod.product, 1)"
+																	*ngIf="prod.product.qt === 0 || prod.product.qt === 3"
+																	[ngClass]="{ active: prod.product.TeudaBonusQuantity }"
+																	style="font-weight: 700; font-size: 20px"
+																>
+																	{{ prod.product.TeudaBonusQuantity }}
+																</div>
+																<div
+																	class="order-product__item-info-count-input"
+																	*ngIf="prod.product.qt === 1 || prod.product.qt === 2"
+																	style="font-weight: 700; font-size: 20px; color: red"
+																>
+																	{{ prod.product.TeudaBonusQuantity }}
+																</div>
+																<button
+																	class="order-product__item-info-count-button"
+																	(click)="concentratedSpecialQuantityChange(prod.product, 'bonus', 'minus', 1)"
+																	style="position: relative"
+																></button>
+															</div>
 														</div>
-														<div
-															class="order-product__item-info-count-input"
-															*ngIf="prod.product.qt === 1 || prod.product.qt === 3"
-															style="font-weight: 700; font-size: 20px; color: red"
-														>
-															{{ prod.product.TeudaPackQuantity }}
-														</div>
-														<button class="order-product__item-info-count-button" (click)="ArizotMinus(prod.product)" style="position: relative"></button>
-													</div>
-												</div>
-												<div
-													class="order-product__item-info-count order-product__item-info-count_big"
-													*ngIf="!hideSingles && !prod.product.hideSingles"
-													style="padding: 0; width: 100%"
-													dir="ltr"
-												>
-													<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot" style="font-size: 16px; font-weight: 550">יחידות</h3>
-													<div class="order-product__item-info-count-box" style="position: relative">
-														<button
-															class="order-product__item-info-count-button order-product__item-info-count-button_add"
-															(click)="concentratedSpecialYehidotPlus(prod.product)"
-															style="position: relative"
-														></button>
-														<div
-															class="order-product__item-info-count-input"
-															(click)="concentratedMoveToProductCard(prod.product, 1)"
-															*ngIf="prod.product.qt === 0 || prod.product.qt === 3"
-															[ngClass]="{ active: prod.product.TeudaQuantity }"
-															style="font-weight: 700; font-size: 20px"
-														>
-															{{ prod.product.TeudaQuantity }}
-														</div>
-														<div
-															class="order-product__item-info-count-input"
-															*ngIf="prod.product.qt === 1 || prod.product.qt === 2"
-															style="font-weight: 700; font-size: 20px; color: red"
-														>
-															{{ prod.product.TeudaQuantity }}
-														</div>
-														<button class="order-product__item-info-count-button" (click)="YehidotMinus(prod.product)" style="position: relative"></button>
-													</div>
-												</div>
+													</ng-container>
+												</ng-container>
 											</div>
 										</div>
 									</div>

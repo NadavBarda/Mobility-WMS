@@ -26,7 +26,7 @@
 			--popup_filter_height: 224px;
 		}
 		&.with-concentrated-special{
-			--popup_filter_height:268px;
+			--popup_filter_height:278px;
 		}
 	}
 }
@@ -2787,4 +2787,25 @@ input:disabled {
 	height: auto;
 	width: min(100%, 140px);
 	transform: translateX(50%);
+}
+
+.quantities-ok {
+	box-shadow: 0 0 9px 2px #00ff00ad, inset 0 0 2px 1px #00ff00ad;
+	border-radius: 3px;
+	padding: 4px 10px;
+}
+
+.concentrated-special-button-submit{
+	position:absolute;
+	background:var(--valid-color);
+	color:var(--secondary-color);
+	left: 100px;
+	top: 50%;
+	transform: translateY(-50%);
+	transition: all .2s ease-in-out;
+	border:none;
+	border-radius: 4px;
+	&:disabled{
+		background: gray;
+	}
 }

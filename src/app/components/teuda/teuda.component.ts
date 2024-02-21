@@ -1443,6 +1443,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 								TeudaTotalRow: TeudaTotalRow * quantity,
 								CPPTotalRow,
 								ProductName: Product_Name,
+								SpecialID
 							});
 						}
 
