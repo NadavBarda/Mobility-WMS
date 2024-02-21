@@ -5938,7 +5938,7 @@
 									{{ concentratedSpecialTabsText$ | async }} (<span>{{ quantities.current }}</span> מתוך <span>{{ quantities.needed }}</span
 									>)
 								</div>
-								<button class="concentrated-special-button-submit text-xl" [disabled]="quantities.mustPurchaseQuantitiesLeft === 0 && quantities.receiveBonusQuantitiesLeft === 0">סיים</button>
+								<button class="concentrated-special-button-submit text-xl" [disabled]="quantities.mustPurchaseQuantitiesLeft !== 0 && quantities.receiveBonusQuantitiesLeft !== 0">סיים</button>
 							</ng-container>
 						</ng-container>
 
