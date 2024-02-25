@@ -3,7 +3,7 @@ import { Routes, RouterModule } from '@angular/router';
 import { AdminComponent } from './components/admin/admin.component';
 import { AdminactivComponent } from './components/adminactiv/adminactiv.component';
 import { AdminbizoaazmanotComponent } from './components/adminbizoaazmanot/adminbizoaazmanot.component';
-import { AdminbizoahevraComponent } from './components/adminbizoahevra/adminbizoahevra.component';
+import { AdminBizoaHevraComponent } from './components/admin-bizoa-hevra/admin-bizoa-hevra.component';
 import { AdminbizoateudotComponent } from './components/adminbizoateudot/adminbizoateudot.component';
 import { AdmincakeComponent } from './components/admincake/admincake.component';
 import { AdmindohotproductsComponent } from './components/admindohotproducts/admindohotproducts.component';
@@ -23,7 +23,7 @@ import { DohbakaraComponent } from './components/dohbakara/dohbakara.component';
 import { DohmechiraComponent } from './components/dohmechira/dohmechira.component';
 import { DohotComponent } from './components/dohot/dohot.component';
 import { DohotbizoimComponent } from './components/dohotbizoim/dohotbizoim.component';
-import { DohotbizoimagentComponent } from './components/dohotbizoimagent/dohotbizoimagent.component';
+import { DohotBizoimAgentComponent } from './components/dohot-bizoim-agent/dohot-bizoim-agent.component';
 import { DohotbizoimazmanotComponent } from './components/dohotbizoimazmanot/dohotbizoimazmanot.component';
 import { DohotbizoimgviaComponent } from './components/dohotbizoimgvia/dohotbizoimgvia.component';
 import { DohotbizoimlekohotComponent } from './components/dohotbizoimlekohot/dohotbizoimlekohot.component';
@@ -119,7 +119,7 @@ const routes: Routes = [
 			{ path: ':day', component: PlannedVsUnplannedComponent },
 		],
 	},
-	{ path: 'admin-bizoa-hevra', component: AdminbizoahevraComponent },
+	{ path: 'admin-bizoa-hevra', component: AdminBizoaHevraComponent },
 	{ path: 'admin-bizoa-teudot', component: AdminbizoateudotComponent },
 	{ path: 'admin-bizoa-teudot-undelivered', component: AdminbizoateudotComponent },
 	{ path: 'admin-cake', component: AdmincakeComponent },
@@ -167,7 +167,7 @@ const routes: Routes = [
 	{ path: 'dohot', component: DohotComponent, title: `${HOST} - Reports` },
 	{ path: 'dohot-b2b', component: DohotComponent },
 	{ path: 'dohot-bizoim', component: DohotbizoimComponent },
-	{ path: 'dohot-bizoim-agent', component: DohotbizoimagentComponent },
+	{ path: 'dohot-bizoim-agent', component: DohotBizoimAgentComponent },
 	{ path: 'dohot-bizoim-agent-division', component: DohotBizoimAgentDivisionComponent },
 	{ path: 'dohot-bizoim-azmanot', component: DohotbizoimazmanotComponent },
 	{ path: 'dohot-bizoim-azmanot-b2b-only', component: DohotbizoimazmanotComponent },

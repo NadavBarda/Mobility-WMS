@@ -11,7 +11,7 @@ $custom-typography: mat.define-typography-config(
 
 $custom-theme: mat.define-light-theme(
 	(
-		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,,,,,,,,
+		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,,,,,,,,,
 	)
 );
 
@@ -143,12 +143,17 @@ a {
 	padding: 1em;
 	gap: 2em;
 	width: 100%;
+	// position: sticky;
+	// top: 0;
+	// z-index: 1;
+	// background: white;
 
 	& .box {
 		display: flex;
 		flex-direction: column;
 		font-size: 22px;
 		gap: 0.2em;
+		// background: white;
 	}
 }
 
@@ -1933,8 +1938,8 @@ mat-form-field.bold-placeholder input {
 	gap: 10px;
 }
 
-.mat-tab-label.flex-1{
-	flex:1;
+.mat-tab-label.flex-1 {
+	flex: 1;
 	&.text-2xl {
 		font-size: 1.5rem; /* 24px */
 		line-height: 2rem; /* 32px */

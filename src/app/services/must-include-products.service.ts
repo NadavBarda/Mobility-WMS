@@ -82,14 +82,14 @@ export class MustIncludeProductsService {
 
 		if (!relevantLines.length) return this.checkResult('ok', productIds);
 
-		const activeProducts = new Set(allOrder.map(order => order.ProductId.toLowerCase()));
+		const activeProducts = new Set(allOrder.map(order => order.ProductId?.toLowerCase()));
 
 		for (const mustIncludeLine of relevantLines) {
-			if (!mustIncludeLine.JSON.productsA.some(product => activeProducts.has(product.toLowerCase()))) continue;
+			if (!mustIncludeLine.JSON.productsA.some(product => activeProducts.has(product?.toLowerCase()))) continue;
 
 			let quantitiesA = [...activeProducts]
 				.map(product => {
-					const order = allOrder.find(order => order.ProductId.toLowerCase() === product.toLowerCase());
+					const order = allOrder.find(order => order.ProductId?.toLowerCase() === product?.toLowerCase());
 
 					if (!order) return 0;
 
@@ -105,9 +105,9 @@ export class MustIncludeProductsService {
 
 			if (areQuantitiesOk) continue;
 
-			const productsB = mustIncludeLine.JSON.productsB.map(product => product.toLowerCase());
+			const productsB = mustIncludeLine.JSON.productsB.map(product => product?.toLowerCase());
 			const quantitiesB = new Set(
-				allOrder.filter(product => productsB.includes(product.ProductId.toLowerCase()) && (product.TeudaPackQuantity || product.TeudaQuantity)).map(product => product.ProductId.toLowerCase()),
+				allOrder.filter(product => productsB.includes(product.ProductId?.toLowerCase()) && (product.TeudaPackQuantity || product.TeudaQuantity)).map(product => product.ProductId?.toLowerCase()),
 			);
 
 			const areProductsOk = productsB.every(product => activeProducts.has(product) && quantitiesB.has(product));

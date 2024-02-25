@@ -469,6 +469,19 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 	 */
 	}
 
+	async handleShare() {
+		try {
+			await navigator.share({
+			  text: "An MDN article to learn how to share data between apps",
+			  url: "https://developer.mozilla.org/docs/Web/Progressive_web_apps/How_to/Share_data_between_apps",
+			});
+
+			console.log("The URL was successfully shared");
+		 } catch (err) {
+			console.error(`The URL could not be shared: ${err}`);
+		 }
+	}
+
 	requestBluetoothDevice() {
 		//@ts-ignore
 		window.navigator.bluetooth.requestDevice({ acceptAllDevices: true }).then(device => {

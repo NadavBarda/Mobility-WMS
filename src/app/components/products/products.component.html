@@ -356,11 +356,11 @@
 									class="order-product__item-corner"
 									[attr.id]="ap.TeudaPackQuantity > 0 || ap.TeudaQuantity > 0 || ap.TeudaBonusQuantity > 0 ? undefined : 'InOrder' + ap.ProductId"
 									appGetBorderColor
-									[TeudaPackQuantity]="ap.TeudaPackQuantity"
-									[TeudaQuantity]="ap.TeudaQuantity"
-									[TeudaBonusQuantity]="ap.TeudaBonusQuantity"
-									[NumOfTimes]="ap.NumOfTimes"
-									[IC]="ap.IC"
+									[TeudaPackQuantity]="ap.TeudaPackQuantity || 0"
+									[TeudaQuantity]="ap.TeudaQuantity || 0"
+									[TeudaBonusQuantity]="ap.TeudaBonusQuantity || 0"
+									[NumOfTimes]="ap.NumOfTimes || 0"
+									[IC]="ap.IC || ''"
 								></div>
 								<button mat-icon-button class="expand-icon" (click)="openDialog(ap)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 									<mat-icon>unfold_more</mat-icon>
@@ -900,11 +900,11 @@
 									class="order-product__item-corner"
 									[attr.id]="ap.TeudaPackQuantity > 0 || ap.TeudaQuantity > 0 || ap.TeudaBonusQuantity > 0 ? undefined : 'InOrder' + ap.ProductId"
 									appGetBorderColor
-									[TeudaPackQuantity]="ap.TeudaPackQuantity"
-									[TeudaQuantity]="ap.TeudaQuantity"
-									[TeudaBonusQuantity]="ap.TeudaBonusQuantity"
-									[NumOfTimes]="ap.NumOfTimes"
-									[IC]="ap.IC"
+									[TeudaPackQuantity]="ap.TeudaPackQuantity || 0"
+									[TeudaQuantity]="ap.TeudaQuantity || 0"
+									[TeudaBonusQuantity]="ap.TeudaBonusQuantity || 0"
+									[NumOfTimes]="ap.NumOfTimes || 0"
+									[IC]="ap.IC || ''"
 								></div>
 								<button mat-icon-button class="expand-icon" (click)="openDialog(ap)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 									<mat-icon>unfold_more</mat-icon>
@@ -941,7 +941,15 @@
 											{{ (100 - (ap.CPP / ap.NetPrice) * 100 | number : '1.0-2' : 'en-US') + '%' }}
 										</div>
 									</h1>
-									<ng-container *ngIf="!isCatalogAgent">
+									<div class="product-detail__item-block" *ngIf="isRallyanceReclamation">
+										<app-reclamation-popup-content
+											[product]="ap"
+											[CustImageDomain]="CustImageDomain"
+											[DoctypeName]="DoctypeName"
+											(submitted)="handleRallyanceReclamationSubmit($event)"
+										></app-reclamation-popup-content>
+									</div>
+									<ng-container *ngIf="!isCatalogAgent && !isRallyanceReclamation">
 										<div class="product-detail__item-block">
 											<div class="product-detail__item-info" style="gap: 10px">
 												<div class="product-detail__item-info-wrapper">
@@ -1304,6 +1312,7 @@
 									</ng-container>
 
 									<div
+										*ngIf="!isRallyanceReclamation"
 										class="product-detail__item-image image"
 										(click)="showHideProductDetailPopup(false)"
 										style="height: 350px; max-width: 100%; margin: auto; display: flex; justify-content: center"
@@ -1322,7 +1331,7 @@
 									<div class="product-detail__item-price-row" *ngIf="_ss.CustomerInformation.ProductDescription === '1' && ap.ItemExtra2">
 										{{ ap.ItemExtra2 }}
 									</div>
-									<ng-container *ngIf="!isCatalogAgent">
+									<ng-container *ngIf="!isCatalogAgent && !isRallyanceReclamation">
 										<div class="product-detail__item-price-row" [ngClass]="{ 'justify-evenly': windowWidth < 1100 }" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 											<button class="product-detail__item-button" (click)="HistoryaParit(ap.ProductId)">היסטוריה</button>
 											<ng-container *ngIf="!isB2BAndShouldSeeHistoryButton">
@@ -1740,11 +1749,11 @@
 								class="order-product__item-corner"
 								[attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder' + product.ProductId"
 								appGetBorderColor
-								[TeudaPackQuantity]="product.TeudaPackQuantity"
-								[TeudaQuantity]="product.TeudaQuantity"
-								[TeudaBonusQuantity]="product.TeudaBonusQuantity"
-								[NumOfTimes]="product.NumOfTimes"
-								[IC]="product.IC"
+								[TeudaPackQuantity]="product.TeudaPackQuantity || 0"
+								[TeudaQuantity]="product.TeudaQuantity || 0"
+								[TeudaBonusQuantity]="product.TeudaBonusQuantity || 0"
+								[NumOfTimes]="product.NumOfTimes || 0"
+								[IC]="product.IC || ''"
 							></div>
 							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 								<mat-icon>unfold_more</mat-icon>
@@ -1963,7 +1972,7 @@
 							<div
 								class="order-product__item-block order-product__item-block_present"
 								[attr.id]="'product-present-' + i"
-								*ngIf="product.present.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices"
+								*ngIf="product.present?.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices"
 							>
 								<div class="order-product__item-present-row row">
 									<div class="order-product__item-present-block" (click)="Mehiron(product)">
@@ -2099,7 +2108,7 @@
 						<div
 							class="order-product__item"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
-							[ngClass]="{ 'main-background secondary-color': isAlternativeColors, opened: product.present.showContent }"
+							[ngClass]="{ 'main-background secondary-color': isAlternativeColors, opened: product.present?.showContent }"
 							id="Product{{ product.ProductId }}"
 							style="touch-action: manipulation"
 						>
@@ -2128,11 +2137,11 @@
 								class="order-product__item-corner"
 								[attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder' + product.ProductId"
 								appGetBorderColor
-								[TeudaPackQuantity]="product.TeudaPackQuantity"
-								[TeudaQuantity]="product.TeudaQuantity"
-								[TeudaBonusQuantity]="product.TeudaBonusQuantity"
-								[NumOfTimes]="product.NumOfTimes"
-								[IC]="product.IC"
+								[TeudaPackQuantity]="product.TeudaPackQuantity || 0"
+								[TeudaQuantity]="product.TeudaQuantity || 0"
+								[TeudaBonusQuantity]="product.TeudaBonusQuantity || 0"
+								[NumOfTimes]="product.NumOfTimes || 0"
+								[IC]="product.IC || ''"
 							></div>
 							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 								<mat-icon>unfold_more</mat-icon>
@@ -2354,7 +2363,7 @@
 							<div
 								class="order-product__item-block order-product__item-block_present"
 								id="{{ 'product-present-' + i }}"
-								*ngIf="product.present.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices"
+								*ngIf="product.present?.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices"
 							>
 								<div class="order-product__item-present-row row">
 									<div class="order-product__item-present-block" (click)="Mehiron(product)">
@@ -2519,11 +2528,11 @@
 									class="order-product__item-corner"
 									[attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder' + product.ProductId"
 									appGetBorderColor
-									[TeudaPackQuantity]="product.TeudaPackQuantity"
-									[TeudaQuantity]="product.TeudaQuantity"
-									[TeudaBonusQuantity]="product.TeudaBonusQuantity"
-									[NumOfTimes]="product.NumOfTimes"
-									[IC]="product.IC"
+									[TeudaPackQuantity]="product.TeudaPackQuantity || 0"
+									[TeudaQuantity]="product.TeudaQuantity || 0"
+									[TeudaBonusQuantity]="product.TeudaBonusQuantity || 0"
+									[NumOfTimes]="product.NumOfTimes || 0"
+									[IC]="product.IC || ''"
 								></div>
 								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 									<mat-icon>unfold_more</mat-icon>
@@ -2859,7 +2868,7 @@
 								<div
 									class="order-product__item-block order-product__item-block_present"
 									id="{{ 'product-present-' + i }}"
-									*ngIf="product.present.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices"
+									*ngIf="product.present?.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices"
 								>
 									<div class="order-product__item-present-row row">
 										<div class="order-product__item-present-block">
@@ -3030,11 +3039,11 @@
 									class="order-product__item-corner"
 									[attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder' + product.ProductId"
 									appGetBorderColor
-									[TeudaPackQuantity]="product.TeudaPackQuantity"
-									[TeudaQuantity]="product.TeudaQuantity"
-									[TeudaBonusQuantity]="product.TeudaBonusQuantity"
-									[NumOfTimes]="product.NumOfTimes"
-									[IC]="product.IC"
+									[TeudaPackQuantity]="product.TeudaPackQuantity || 0"
+									[TeudaQuantity]="product.TeudaQuantity || 0"
+									[TeudaBonusQuantity]="product.TeudaBonusQuantity || 0"
+									[NumOfTimes]="product.NumOfTimes || 0"
+									[IC]="product.IC || ''"
 								></div>
 								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 									<mat-icon>unfold_more</mat-icon>
@@ -3386,11 +3395,11 @@
 									class="order-product__item-corner"
 									[attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder' + product.ProductId"
 									appGetBorderColor
-									[TeudaPackQuantity]="product.TeudaPackQuantity"
-									[TeudaQuantity]="product.TeudaQuantity"
-									[TeudaBonusQuantity]="product.TeudaBonusQuantity"
-									[NumOfTimes]="product.NumOfTimes"
-									[IC]="product.IC"
+									[TeudaPackQuantity]="product.TeudaPackQuantity || 0"
+									[TeudaQuantity]="product.TeudaQuantity || 0"
+									[TeudaBonusQuantity]="product.TeudaBonusQuantity || 0"
+									[NumOfTimes]="product.NumOfTimes || 0"
+									[IC]="product.IC || ''"
 								></div>
 								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 									<mat-icon>unfold_more</mat-icon>
@@ -3665,11 +3674,11 @@
 									class="order-product__item-corner"
 									[attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder' + product.ProductId"
 									appGetBorderColor
-									[TeudaPackQuantity]="product.TeudaPackQuantity"
-									[TeudaQuantity]="product.TeudaQuantity"
-									[TeudaBonusQuantity]="product.TeudaBonusQuantity"
-									[NumOfTimes]="product.NumOfTimes"
-									[IC]="product.IC"
+									[TeudaPackQuantity]="product.TeudaPackQuantity || 0"
+									[TeudaQuantity]="product.TeudaQuantity || 0"
+									[TeudaBonusQuantity]="product.TeudaBonusQuantity || 0"
+									[NumOfTimes]="product.NumOfTimes || 0"
+									[IC]="product.IC || ''"
 								></div>
 								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 									<mat-icon>unfold_more</mat-icon>
@@ -3852,11 +3861,11 @@
 								class="order-product__item-corner"
 								[attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder' + product.ProductId"
 								appGetBorderColor
-								[TeudaPackQuantity]="product.TeudaPackQuantity"
-								[TeudaQuantity]="product.TeudaQuantity"
-								[TeudaBonusQuantity]="product.TeudaBonusQuantity"
-								[NumOfTimes]="product.NumOfTimes"
-								[IC]="product.IC"
+								[TeudaPackQuantity]="product.TeudaPackQuantity || 0"
+								[TeudaQuantity]="product.TeudaQuantity || 0"
+								[TeudaBonusQuantity]="product.TeudaBonusQuantity || 0"
+								[NumOfTimes]="product.NumOfTimes || 0"
+								[IC]="product.IC || ''"
 							></div>
 							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="(!isB2BAgent && !product.SpecialID) || isB2BAndShouldSeeHistoryButton">
 								<mat-icon>unfold_more</mat-icon>
@@ -4342,11 +4351,11 @@
 								class="order-product__item-corner"
 								[attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder' + product.ProductId"
 								appGetBorderColor
-								[TeudaPackQuantity]="product.TeudaPackQuantity"
-								[TeudaQuantity]="product.TeudaQuantity"
-								[TeudaBonusQuantity]="product.TeudaBonusQuantity"
-								[NumOfTimes]="product.NumOfTimes"
-								[IC]="product.IC"
+								[TeudaPackQuantity]="product.TeudaPackQuantity || 0"
+								[TeudaQuantity]="product.TeudaQuantity || 0"
+								[TeudaBonusQuantity]="product.TeudaBonusQuantity || 0"
+								[NumOfTimes]="product.NumOfTimes || 0"
+								[IC]="product.IC || ''"
 							></div>
 							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 								<mat-icon>unfold_more</mat-icon>
@@ -4569,7 +4578,7 @@
 							<div
 								class="order-product__item-block order-product__item-block_present"
 								id="{{ 'product-present-' + i }}"
-								*ngIf="product.present.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices"
+								*ngIf="product.present?.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices"
 							>
 								<div class="order-product__item-present-row row">
 									<div class="order-product__item-present-block" (click)="Mehiron(product)">
@@ -4705,7 +4714,7 @@
 							id="{{ 'product-present-' + i }}"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
 							style="touch-action: manipulation"
-							[ngClass]="{ 'main-background secondary-color': isAlternativeColors, 'inline-over768_opened': product.present.showContent, 'with-remark': addComment }"
+							[ngClass]="{ 'main-background secondary-color': isAlternativeColors, 'inline-over768_opened': product.present?.showContent, 'with-remark': addComment }"
 							id="Product{{ product.ProductId }}"
 						>
 							<div
@@ -4733,11 +4742,11 @@
 								class="order-product__item-corner"
 								[attr.id]="product.TeudaPackQuantity > 0 || product.TeudaQuantity > 0 || product.TeudaBonusQuantity > 0 ? undefined : 'InOrder' + product.ProductId"
 								appGetBorderColor
-								[TeudaPackQuantity]="product.TeudaPackQuantity"
-								[TeudaQuantity]="product.TeudaQuantity"
-								[TeudaBonusQuantity]="product.TeudaBonusQuantity"
-								[NumOfTimes]="product.NumOfTimes"
-								[IC]="product.IC"
+								[TeudaPackQuantity]="product.TeudaPackQuantity || 0"
+								[TeudaQuantity]="product.TeudaQuantity || 0"
+								[TeudaBonusQuantity]="product.TeudaBonusQuantity || 0"
+								[NumOfTimes]="product.NumOfTimes || 0"
+								[IC]="product.IC || ''"
 							></div>
 							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton">
 								<mat-icon>unfold_more</mat-icon>
@@ -5008,7 +5017,7 @@
 								</div>
 							</div>
 
-							<div class="order-product__item-block order-product__item-block_present" *ngIf="product.present.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices">
+							<div class="order-product__item-block order-product__item-block_present" *ngIf="product.present?.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices">
 								<div class="order-product__item-present-row row">
 									<div class="order-product__item-present-block" (click)="Mehiron(product)">
 										<div class="order-product__item-present-block-title">מחירון</div>
@@ -5699,7 +5708,7 @@
 <!-- end markup for logout popup -->
 
 <!-- markup for popup -->
-<div class="popup" *ngIf="StockAlert === true">
+<div class="popup" *ngIf="StockAlert === true" [ngStyle]="{ 'z-index': (isConcentratedProductPopupShowing$ | async) === true ? 9999 : null }">
 	<div class="overlay"></div>
 	<div class="order-cart__popup popup__content">
 		<div class="popup__close" (click)="CloseStockAlert()"></div>
@@ -5893,7 +5902,10 @@
 					</div>
 				</div>
 
-				<div class="order-filters__row row order-filters__row-popup relative" [ngClass]="{ 'with-quantity-text': _ss.SeeArizot || !hideSingles }">
+				<div
+					class="order-filters__row row order-filters__row-popup relative"
+					[ngClass]="{ 'with-quantity-text': _ss.SeeArizot || !hideSingles, 'with-concentrated-special': isConcentratedSpecialViewOpen$ | async }"
+				>
 					<div class="flex justify-between">
 						<div class="filter-sort__box gap">
 							<form [formGroup]="concentratedProductsForm">
@@ -5938,7 +5950,7 @@
 									{{ concentratedSpecialTabsText$ | async }} (<span>{{ quantities.current }}</span> מתוך <span>{{ quantities.needed }}</span
 									>)
 								</div>
-								<button class="concentrated-special-button-submit text-xl" [disabled]="quantities.mustPurchaseQuantitiesLeft !== 0 && quantities.receiveBonusQuantitiesLeft !== 0">סיים</button>
+								<button class="concentrated-special-button-submit text-xl" [disabled]="!quantities.canFinish" (click)="handleFinishSpecialConcentrated()">סיים</button>
 							</ng-container>
 						</ng-container>
 
@@ -6032,7 +6044,7 @@
 									labelClass="flex-1 text-2xl bold"
 									#matTabElement1
 									[disabled]="!!quantities.mustPurchaseQuantitiesLeft"
-									[label]="'קבל ' + (quantities.receiveBonusQuantitiesLeft !== 0 ? '🅾' : '✅')"
+									[label]="'קבל ' + (quantities.receiveBonusQuantitiesLeft !== 0 ? (matTabElement1.isActive ? '🅾' : '🟦') : '✅')"
 								></mat-tab>
 							</mat-tab-group>
 						</div>

@@ -1,17 +1,50 @@
 {
-  "name": "mobility",
-  "short_name": "mobility",
-  "theme_color": "#1976d2",
-  "background_color": "#fafafa",
-  "display": "standalone",
-  "scope": "./",
-  "start_url": "./",
-  "icons": [
-    {
-      "src": "assets/logo.svg",
-      "sizes": "72x72",
-      "type": "image/png",
-      "purpose": "maskable any"
-    }
-  ]
+	"name": "מוביליטי - מסופון",
+	"short_name": "מוביליטי",
+	"theme_color": "#ffffff",
+	"dir": "rtl",
+	"lang": "he",
+	"description": "פתרונות מסופונים לסוכנים",
+	"background_color": "#fafafa",
+	"display": "standalone",
+	"scope": "./",
+	"start_url": "./",
+	"icons": [
+		{
+			"src": "assets/images/logo.svg",
+			"sizes": "85x56",
+			"type": "image/svg+xml"
+		},
+		{
+			"src": "assets/images/logo.png",
+			"sizes": "260x260",
+			"type": "image/png"
+		}
+	],
+	"shortcuts": [
+		{
+			"name": "דוחות",
+			"url": "/dohot",
+			"icons": [{ "src": "/assets/images/logo_96.png", "sizes": "96x96" }]
+		},
+		{
+			"name": "הזמנות",
+			"url": "/clients",
+			"icons": [{ "src": "/assets/images/logo_96.png", "sizes": "96x96" }]
+		}
+	],
+	"screenshots": [
+		{
+			"src": "assets/images/PWA_IMAGES/result3.jpg",
+			"type": "image/jpg",
+			"sizes": "386x601",
+			"form_factor": "narrow"
+		},
+		{
+			"src": "assets/images/PWA_IMAGES/result.jpg",
+			"type": "image/jpg",
+			"sizes": "1852x957",
+			"form_factor": "wide"
+		}
+	]
 }

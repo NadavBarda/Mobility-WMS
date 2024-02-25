@@ -9,11 +9,11 @@ import { UtilService } from 'src/app/services/util.service';
 import { normalizeNumber, normalizeNumberToFormattedString } from 'src/app/Utility/functions';
 
 @Component({
-	selector: 'app-dohotbizoimagent',
-	templateUrl: './dohotbizoimagent.component.html',
-	styleUrls: ['./dohotbizoimagent.component.scss'],
+	selector: 'app-dohot-bizoim-agent',
+	templateUrl: './dohot-bizoim-agent.component.html',
+	styleUrls: ['./dohot-bizoim-agent.component.scss'],
 })
-export class DohotbizoimagentComponent implements OnInit, OnDestroy {
+export class DohotBizoimAgentComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService) {}
 
 	toogleInput = false;

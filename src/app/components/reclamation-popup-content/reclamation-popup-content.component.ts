@@ -5,7 +5,7 @@ import { decompress } from 'lz-string';
 import { StoreService } from 'src/app/services/store.service';
 import { RallyanceReclamationNewReclamationFormValues, RallyanceReclamationReasons, ReclamationReasonsResponse } from 'src/app/Interfaces/reclamations';
 import { ReclamationService } from 'src/app/services/reclamation.service';
-import { map } from 'rxjs';
+import { map, take } from 'rxjs';
 
 @Component({
 	selector: 'app-reclamation-popup-content',
@@ -19,10 +19,7 @@ export class ReclamationPopupContentComponent implements OnInit {
 	@Output() submitted = new EventEmitter<RallyanceReclamationNewReclamationFormValues>();
 	constructor(private _fb: FormBuilder, private _reclamation: ReclamationService) {}
 
-	reclamationReasons: RallyanceReclamationReasons[] = [
-		{ Name: 'מוצר פגום', ID: '0', Sug: '1' },
-		{ Name: 'מוצר חסר', ID: '1', Sug: '1' },
-	];
+	reclamationReasons: RallyanceReclamationReasons[] = [];
 
 	reclamationReasons$ = this._reclamation.sugRecReasons$.pipe(map((reasons: RallyanceReclamationReasons[]) => reasons.filter(reason => reason.Sug === '1')));
 
@@ -40,6 +37,10 @@ export class ReclamationPopupContentComponent implements OnInit {
 			history.back();
 			return;
 		}
+
+		this.reclamationReasons$.pipe(take(1)).subscribe((reasons: RallyanceReclamationReasons[]) => {
+			this.reclamationReasons = reasons;
+		});
 	}
 
 	submit() {
@@ -47,7 +48,7 @@ export class ReclamationPopupContentComponent implements OnInit {
 			this.form.markAllAsTouched();
 			return;
 		}
-		const values = { ...this.form.value, SugTakala: this.reclamationReasons.find(x => +x.ID == +this.form.value.SugTakala).Name } as RallyanceReclamationNewReclamationFormValues;
+		const values = { ...this.form.value, SugTakala: this.reclamationReasons.find(x => +x.ID === +this.form.value.SugTakala).Name } as RallyanceReclamationNewReclamationFormValues;
 		this.submitted.emit(values);
 	}
 }
