@@ -10,7 +10,7 @@ import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 // import { Users } from 'src/app/Interfaces/users';
 import { specialMock } from './specialMock';
 // import { allocationMock } from './allocationMock';
-import { specialPostBody, specialPatchBodyEdit, Special, SpecialObjectHash } from './../../Interfaces/special';
+import { specialPostBody, specialPatchBodyEdit, Special, SpecialObjectHash, typeOfSpecials } from './../../Interfaces/special';
 import {
 	AllClients,
 	AllProducts,
@@ -141,6 +141,11 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	multiCompany = false;
 
+	canPickSpecialsType = this._ss.CustomerInformation?.HasSpecialsType === '1';
+	typeOfSpecials = typeOfSpecials;
+
+	canSeeAddNewProductButton = true;
+
 	form = this._fb.nonNullable.group({
 		Name: ['', Validators.required],
 		SpecialDescription: ['', Validators.required],
@@ -150,6 +155,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		Company: [this.companyNum, [Validators.required, isCompanyValid(this.allowedCompanies)]],
 		MaxInCart: [0, Validators.min(0)],
 		selectedProducts: this.selectedProducts,
+		SpecialType: [0],
 	});
 
 	mustIncludeForm = this._fb.nonNullable.group({
@@ -369,6 +375,13 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			startWith(''),
 			map(value => {
 				const name = typeof value === 'string' ? value : value?.Product_Name;
+				if (this.form.controls.SpecialType.value === 2) {
+					return name ? this._filter(name as string).filter(product => product.IsMainProduct === 1) : this.allProducts.filter(product => product.IsMainProduct).slice(0, 50);
+				}
+
+				if (this.form.controls.SpecialType.value === 1) {
+					return name ? this._filter(name as string).filter(product => !product.IsMainProduct) : this.allProducts.filter(product => !product.IsMainProduct).slice(0, 50);
+				}
 				return name ? this._filter(name as string) : this.allProducts.filter(product => product.company === this.form.controls.Company.value).slice(0, 50);
 			}),
 		);
@@ -391,6 +404,12 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		this.form.controls.Company.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
 			this.selectedProducts.setValue([]);
 		});
+
+		this.form.controls.SpecialType.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
+			next: val => {
+				this.selectedProducts.reset();
+			},
+		});
 	}
 
 	displayFn(product: any): string {
@@ -410,7 +429,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	productInputsChanged(origin: 'TeudaQuantity' | 'TeudaPackQuantity' | 'TeudaBonusQuantity' | 'TeudaItemNetPrice', event: KeyboardEvent, i) {
 		const isNum = /\d/.test(event.key);
-		console.log(isNum);
+		// console.log(isNum);
 		if (!isNum && event.key !== '.') {
 			if (event.target instanceof HTMLInputElement) {
 				event.target.value = null;
@@ -615,18 +634,26 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	handleDateChange(val: 'month' | 'year') {
 		const start = new Date(this.form.controls.StartDate.value);
+		const newDate = new Date(this.form.controls.StartDate.value);
 
 		if (val === 'month') {
-			start.setMonth(start.getMonth() + 1);
+			newDate.setMonth(start.getMonth() + 1);
 		}
 
-		const date = val === 'month' ? start : new Date(new Date(this.form.controls.StartDate.value).getTime() + 1000 * 60 * 60 * 24 * 365);
-		this.form.controls.EndDate.setValue(date);
+		if (val === 'year') {
+			newDate.setFullYear(start.getFullYear() + 1);
+		}
+
+		this.form.controls.EndDate.setValue(newDate);
 	}
 
 	removeItem(i: number) {
 		this.selectedProducts.value.splice(i, 1);
 		this.selectedProducts.setValue(this.selectedProducts.value);
+
+		if (!this.selectedProducts.value.length) {
+			this.addProductPressed = true;
+		}
 	}
 
 	// removeItemFromDB(product:any){
@@ -682,33 +709,45 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	}
 
 	handleCloseProductsPopup() {
-		console.log(this.selectedProducts.value);
-		if (this.selectedProducts.value?.length) {
-			const allZero = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity <= 0 && prd.TeudaPackQuantity <= 0 && prd.TeudaQuantity <= 0);
-			let msg = 'אחד או יותר מהפריטים  ';
-			let originMsg = msg;
+		if (!this.selectedProducts.value?.length) {
+			this.isProductsPopupOpen = false;
+			return;
+		}
 
-			if (allZero.length) {
-				msg += 'בכמות 0. ';
-			}
-			const illegalQuantity = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity < 0 || prd.TeudaPackQuantity < 0 || prd.TeudaQuantity < 0);
+		const allZero = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity <= 0 && prd.TeudaPackQuantity <= 0 && prd.TeudaQuantity <= 0);
+		let msg = 'אחד או יותר מהפריטים  ';
+		const originMsg = msg;
 
-			if (illegalQuantity.length) {
-				msg += 'בכמות שלילית. ';
-			}
+		if (allZero.length) {
+			msg += 'בכמות 0. ';
+		}
 
-			const illegalNumber = this.selectedProducts.value.filter(prd => isNaN(+prd.TeudaBonusQuantity) || isNaN(+prd.TeudaItemNetPrice) || isNaN(+prd.TeudaPackQuantity) || isNaN(+prd.TeudaQuantity));
-
-			if (illegalNumber.length) {
-				msg += 'בעייתי';
-				console.log(illegalNumber);
-			}
-
-			if (msg !== originMsg) {
-				alert(msg + 'אנא הכניסו כמות או הורידו את הפריט');
-				return;
+		if (this.form.controls.SpecialType.value !== 0) {
+			const allZeroBonus = this.selectedProducts.value.some(prd => prd.TeudaBonusQuantity <= 0);
+			if (allZeroBonus) {
+				msg += 'בכמות בונוס 0. ';
 			}
 		}
+
+		const illegalQuantity = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity < 0 || prd.TeudaPackQuantity < 0 || prd.TeudaQuantity < 0);
+
+		if (illegalQuantity.length) {
+			msg += 'בכמות שלילית. ';
+		}
+
+		const illegalNumber = this.selectedProducts.value.filter(
+			prd => !isFinite(+prd.TeudaBonusQuantity) || !isFinite(+prd.TeudaItemNetPrice) || !isFinite(+prd.TeudaPackQuantity) || !isFinite(+prd.TeudaQuantity),
+		);
+
+		if (illegalNumber.length) {
+			msg += 'בעייתי';
+		}
+
+		if (msg !== originMsg) {
+			alert(msg + 'אנא הכניסו כמות או הורידו את הפריט');
+			return;
+		}
+
 		this.isProductsPopupOpen = false;
 	}
 
@@ -720,6 +759,13 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			return;
 		}
 		this.isProductsPopupOpen = true;
+
+		if (this.form.controls.SpecialType.value !== 0) {
+			this.canSeeAddNewProductButton = false;
+			if (!this.selectedProducts.value.length) {
+				this.addProductPressed = true;
+			}
+		}
 	}
 
 	ngOnDestroy(): void {
@@ -761,7 +807,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			lastID = await this.getLastID();
 		}
 
-		const { Name, Company, EndDate, StartDate, Status, selectedProducts, MaxInCart, SpecialDescription } = this.form.value;
+		const { Name, Company, EndDate, StartDate, Status, selectedProducts, MaxInCart, SpecialDescription, SpecialType } = this.form.value;
 
 		const body: specialPostBody[] = selectedProducts.map(prd => ({
 			Name,

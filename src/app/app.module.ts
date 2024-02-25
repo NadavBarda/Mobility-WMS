@@ -27,11 +27,11 @@ import { DohotlekohotComponent } from './components/dohotlekohot/dohotlekohot.co
 import { DohotlekohothovotComponent } from './components/dohotlekohothovot/dohotlekohothovot.component';
 import { GraphComponent } from './components/graph/graph.component';
 import { DohotbizoimComponent } from './components/dohotbizoim/dohotbizoim.component';
-import { DohotbizoimagentComponent } from './components/dohotbizoimagent/dohotbizoimagent.component';
+import { DohotBizoimAgentComponent } from './components/dohot-bizoim-agent/dohot-bizoim-agent.component';
 import { DohotbizoimlekohotComponent } from './components/dohotbizoimlekohot/dohotbizoimlekohot.component';
 import { AdminComponent } from './components/admin/admin.component';
 import { AdminbizoateudotComponent } from './components/adminbizoateudot/adminbizoateudot.component';
-import { AdminbizoahevraComponent } from './components/adminbizoahevra/adminbizoahevra.component';
+import { AdminBizoaHevraComponent } from './components/admin-bizoa-hevra/admin-bizoa-hevra.component';
 import { DohbakaraComponent } from './components/dohbakara/dohbakara.component';
 import { DohmechiraComponent } from './components/dohmechira/dohmechira.component';
 import { DohotbizoimgviaComponent } from './components/dohotbizoimgvia/dohotbizoimgvia.component';
@@ -187,11 +187,11 @@ import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 		DohotlekohotComponent,
 		DohotlekohothovotComponent,
 		DohotbizoimComponent,
-		DohotbizoimagentComponent,
+		DohotBizoimAgentComponent,
 		DohotbizoimlekohotComponent,
 		AdminComponent,
 		AdminbizoateudotComponent,
-		AdminbizoahevraComponent,
+		AdminBizoaHevraComponent,
 		DohbakaraComponent,
 		DohmechiraComponent,
 		DohotbizoimgviaComponent,

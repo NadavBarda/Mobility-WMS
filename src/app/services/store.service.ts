@@ -37,7 +37,7 @@ import {
 	Activities,
 } from '../Interfaces/SQL-morning-responses';
 import { MinDocTeuda } from '../services/doc-min-teuda.service';
-import { SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
+import { ResponseFromExpress, SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
 import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
@@ -75,8 +75,6 @@ import { SubAppModes } from '../components/likut-clients/likut-clients.component
 import { SecondGroup } from '../Interfaces/groups';
 import { StorageService } from './storage.service';
 import { Receipt, ReceiptForGvia } from '../Interfaces/receipt';
-
-export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
 
 @Injectable({
 	providedIn: 'root',
@@ -140,7 +138,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V650.3';
+	VersionNumber = 'V650.4';
 
 	SaveTeudotDohot = null;
 
@@ -267,15 +265,15 @@ export class StoreService {
 	copyOfAllClientsFromDohotLekohotHovotAdmin;
 	allClientsFromDohotLekohotHovotAdminSet = new Set<string>();
 
-	get = <TResponse = void>(path: string, params = new HttpParams()) => this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
+	get = <TResponse = any>(path: string, params = new HttpParams()) => this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
 
-	delete = <TResponse = void>(path: string, params = new HttpParams()) => this.http.delete<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
+	delete = <TResponse = any>(path: string, params = new HttpParams()) => this.http.delete<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
 
-	post = <TResponse = void>(path: string, body: Record<string, any>) => this.http.post<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
+	post = <TResponse = any>(path: string, body: Record<string, any>) => this.http.post<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
 
-	put = <TResponse = void>(path: string, body: Record<string, any>) => this.http.put<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
+	put = <TResponse = any>(path: string, body: Record<string, any>) => this.http.put<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
 
-	patch = <TResponse = void>(path: string, body: Record<string, any>) => this.http.patch<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
+	patch = <TResponse = any>(path: string, body: Record<string, any>) => this.http.patch<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
 
 	//===========================================================================================================================================>
 	//Email

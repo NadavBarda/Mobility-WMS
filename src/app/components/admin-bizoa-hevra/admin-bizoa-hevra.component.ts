@@ -25,11 +25,11 @@ const valuesObject = {
 } as const;
 
 @Component({
-	selector: 'app-adminbizoahevra',
-	templateUrl: './adminbizoahevra.component.html',
-	styleUrls: ['./adminbizoahevra.component.scss'],
+	selector: 'app-admin-bizoa-hevra',
+	templateUrl: './admin-bizoa-hevra.component.html',
+	styleUrls: ['./admin-bizoa-hevra.component.scss'],
 })
-export class AdminbizoahevraComponent extends BaseComponent implements OnInit, OnDestroy {
+export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, OnDestroy {
 	constructor(public router: Router, public _fb: FormBuilder, public _util: UtilService, private _acr: ActivatedRoute) {
 		super();
 	}

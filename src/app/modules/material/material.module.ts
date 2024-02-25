@@ -25,8 +25,10 @@ import { ClipboardModule } from '@angular/cdk/clipboard';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { MatTreeModule } from '@angular/material/tree';
 import { MatExpansionModule } from '@angular/material/expansion';
+import { MatTabsModule } from '@angular/material/tabs';
 
 const modules = [
+	MatTabsModule,
 	MatProgressSpinnerModule,
 	MatExpansionModule,
 	MatFormFieldModule,

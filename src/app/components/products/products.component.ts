@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { Subscription, Observable, fromEvent, catchError, throwError, takeUntil, BehaviorSubject, Subject, map, startWith, combineLatest, shareReplay, merge } from 'rxjs';
+import { Subscription, Observable, fromEvent, catchError, throwError, takeUntil, BehaviorSubject, Subject, map, startWith, combineLatest, shareReplay, merge, take } from 'rxjs';
 import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -35,6 +35,7 @@ import { RECLAMATION_DOCTYPE, RECLAMATION_RALLYANCE_DOCTYPE, SPECIAL_REFUND_DOCT
 import { MAXIMUM_PACK_QUANTITY, MAXIMUM_QUANTITY, MAX_PRODUCT_PRICE, MAX_DISCOUNT, MAX_TOTAL_PRICE } from 'src/app/Utility/constants-products';
 import { RallyanceReclamationNewReclamationBody, RallyanceReclamationNewReclamationFormValues } from 'src/app/Interfaces/reclamations';
 import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
+import { MatTabChangeEvent } from '@angular/material/tabs';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -253,6 +254,91 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	concentratedProductsShown$: Observable<ConcentratedProductsDisplay[]>;
 	concentratedPoductsTotalQuantity$: Observable<number>;
 	concentratedPoductsTotalQuantityPlaceholder$ = new BehaviorSubject({ singles: 0, packs: 0 });
+
+	hasConcentratedSpecials = this._ss.CustomerInformation?.HasSpecialsType === '1';
+	concentratedSpecialsCart$ = new BehaviorSubject<Record<string, SpecialInCart & { order: AllOrder[] }>>({});
+	anyConcentratedSpecialsInCart$ = this.concentratedSpecialsCart$.pipe(map(cart => Object.keys(cart).length > 0));
+	concentratedSpecialCurrentlyEditting$ = new BehaviorSubject<(SpecialInCart & { products: Product2[] }) | null>(null);
+	concentratedSpecialIntermediateCurrentlyEdittingQuantities$ = new BehaviorSubject<Record<string, SpecialInCart & { order: AllOrder[] }>>({});
+	concentratedSpecialsCartWithIntermediateQuantities$ = combineLatest([this.concentratedSpecialsCart$, this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$]).pipe(
+		map(([cart, intermediate]) => {
+			const newCart = { ...cart };
+			for (const key in intermediate) {
+				newCart[key] = intermediate[key];
+			}
+			return newCart;
+		}),
+	);
+	concentratedSpecialTabsSelectedIndex$ = new BehaviorSubject<number>(0);
+	concentratedSpecialTabsText$ = this.concentratedSpecialTabsSelectedIndex$.pipe(map(index => (index === 0 ? 'קנה' : 'קבל')));
+
+	concentratedSpecialCurrentlyEdittingQuantities$ = combineLatest([
+		this.concentratedSpecialCurrentlyEditting$,
+		this.concentratedProductsUnderMain$,
+		this.concentratedSpecialsCartWithIntermediateQuantities$,
+		this.concentratedSpecialTabsSelectedIndex$,
+	]).pipe(
+		map(([special, productsUnderMain, specialAllOrder, selectedIndex]) => {
+			let mustPurchaseNeeded = 0,
+				mustPurchaseCurrent = 0,
+				receiveBonusNeeded = 0,
+				receiveBonusCurrent = 0,
+				canFinish = false;
+			if (!special || !productsUnderMain?.length) {
+				return { mustPurchaseNeeded, mustPurchaseCurrent, canFinish };
+			}
+
+			const relevantSpecial = special.special[0];
+
+			const mainProduct = this.productsHash[relevantSpecial.ProductID] as Product2;
+
+			const specialAllOrderIntermediate = specialAllOrder[relevantSpecial.SpecialID];
+
+			if (!specialAllOrderIntermediate) {
+				return { mustPurchaseNeeded, mustPurchaseCurrent, canFinish };
+			}
+
+			mustPurchaseNeeded = (relevantSpecial.TeudaQuantity + relevantSpecial.TeudaPackQuantity * (mainProduct?.ItemPack || 1)) * special.quantity;
+
+			mustPurchaseCurrent = specialAllOrderIntermediate.order.reduce((quantity, order) => {
+				const product = this.productsHash[order.ProductId] as Product2;
+				return quantity + (order?.TeudaQuantity || 0) + (order?.TeudaPackQuantity || 0) * (product?.ItemPack || 0);
+			}, 0);
+
+			if (!selectedIndex) {
+				return {
+					current: mustPurchaseCurrent,
+					needed: mustPurchaseNeeded,
+					mustPurchaseNeeded,
+					mustPurchaseCurrent,
+					mustPurchaseQuantitiesLeft: mustPurchaseCurrent - mustPurchaseNeeded,
+					canFinish,
+				};
+			}
+
+			receiveBonusNeeded = relevantSpecial.TeudaBonusQuantity * special.quantity;
+
+			receiveBonusCurrent = specialAllOrderIntermediate.order.reduce((quantity, order) => {
+				return quantity + (order?.TeudaBonusQuantity || 0);
+			}, 0);
+
+			const mustPurchaseQuantitiesLeft = mustPurchaseCurrent - mustPurchaseNeeded;
+			const receiveBonusQuantitiesLeft = receiveBonusCurrent - receiveBonusNeeded;
+
+			return {
+				mustPurchaseNeeded,
+				mustPurchaseCurrent,
+				receiveBonusNeeded,
+				receiveBonusCurrent,
+				current: receiveBonusCurrent,
+				needed: receiveBonusNeeded,
+				mustPurchaseQuantitiesLeft,
+				receiveBonusQuantitiesLeft,
+				canFinish: mustPurchaseQuantitiesLeft === 0 && receiveBonusQuantitiesLeft === 0,
+			};
+		}),
+	);
+	isConcentratedSpecialViewOpen$ = this.concentratedSpecialCurrentlyEditting$.pipe(map(special => !!special));
 	@ViewChild('concentratedSingles') concentratedSinglesInput: ElementRef<HTMLInputElement>;
 	@ViewChild('concentratedPacks') concentratedPacksInput: ElementRef<HTMLInputElement>;
 
@@ -552,7 +638,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if (concentrated) {
 				const parsed = JSON.parse(decompress(concentrated));
 				this._ss.allConcentratedProducts = parsed;
-				console.log({ parsed });
 			}
 		}
 
@@ -2836,6 +2921,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	InOrderProducts() {
+		if (this.isRallyanceReclamation) return;
 		this.virtualScroll.scrollToIndex(0);
 		window.scrollTo(0, 0);
 		this.SearchErrorPop = false;
@@ -3115,6 +3201,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	Shchichim(num: number) {
+		if (this.isRallyanceReclamation) return;
+
 		const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
 
 		this.virtualScroll.scrollToIndex(0);
@@ -3237,13 +3325,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this._change.reattach();
 		}
 
-		for (let x = 0; x < this.AllProducts.length; x++) {
-			this.AllProducts[x].present.showContent = false;
+		if (!this.isRallyanceReclamation) {
+			for (let x = 0; x < this.AllProducts.length; x++) {
+				this.AllProducts[x].present.showContent = false;
+			}
 		}
 
 		this.SearchProducts();
 
-		this.Groups = [...this.GroupsSearch];
+		if (!this.isRallyanceReclamation) {
+			this.Groups = [...this.GroupsSearch];
+		}
 
 		setTimeout(() => {
 			this.GeneralFunction();
@@ -4864,57 +4956,58 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const yehidotInput = this.form.controls.Yehidot;
 
 		if (((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) || SpecialID) {
-		} else {
-			yehidotInput.reset();
-			arizotInput.reset();
+			return;
+		}
 
-			let order = this.AllOrder.find(ob => ob.ProductId === ProductId);
+		yehidotInput.reset();
+		arizotInput.reset();
 
-			const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88;
+		let order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-			if (!order) {
-				if (
-					(BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) &&
-					(Stock < ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ItemPack)) &&
-					!this.shouldOverrideAgentProductQuantities
-				) {
-					this.StockAlert = true;
-					yehidotInput.reset();
-					arizotInput.reset();
-				}
+		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88;
 
-				if ((BS === 1 || BS === 4) && (Stock < ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ItemPack)) && !this.shouldOverrideAgentProductQuantities) {
-					this.StockAlert = true;
-					yehidotInput.reset();
-					arizotInput.reset();
-				} else {
-					const overwrite: AllOrderOverwrites = {
-						TeudaPackQuantity: 1,
-						ArizotPrice: Price * ItemPack,
-					};
-
-					if (dontTouchPriceOrDiscount) {
-						overwrite.dontTouchPriceOrDiscount = true;
-					}
-					order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
-				}
-			} else {
-				const check = order.TeudaPackQuantity * ItemPack + order.TeudaQuantity + ItemPack;
-
-				if (BS === 1 && (Stock < check || (isRallyanceWithDoctype88 && +product.ItemExtra5 < check)) && !this.shouldOverrideAgentProductQuantities) {
-					this.StockAlert = true;
-					yehidotInput.reset();
-					arizotInput.reset();
-				} else {
-					order.TeudaPackQuantity = arithmeticWithFloatingNumber({ number: order.TeudaPackQuantity, action: 'increment' });
-					order.ArizotPrice = order.TeudaPackQuantity * ItemPack * order.Price;
-
-					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-				}
+		if (!order) {
+			if (
+				(BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) &&
+				(Stock < ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ItemPack)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
+				this.StockAlert = true;
+				yehidotInput.reset();
+				arizotInput.reset();
 			}
 
-			this.GeneralFunction();
+			if ((BS === 1 || BS === 4) && (Stock < ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ItemPack)) && !this.shouldOverrideAgentProductQuantities) {
+				this.StockAlert = true;
+				yehidotInput.reset();
+				arizotInput.reset();
+			} else {
+				const overwrite: AllOrderOverwrites = {
+					TeudaPackQuantity: 1,
+					ArizotPrice: Price * ItemPack,
+				};
+
+				if (dontTouchPriceOrDiscount) {
+					overwrite.dontTouchPriceOrDiscount = true;
+				}
+				order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
+			}
+		} else {
+			const check = order.TeudaPackQuantity * ItemPack + order.TeudaQuantity + ItemPack;
+
+			if (BS === 1 && (Stock < check || (isRallyanceWithDoctype88 && +product.ItemExtra5 < check)) && !this.shouldOverrideAgentProductQuantities) {
+				this.StockAlert = true;
+				yehidotInput.reset();
+				arizotInput.reset();
+			} else {
+				order.TeudaPackQuantity = arithmeticWithFloatingNumber({ number: order.TeudaPackQuantity, action: 'increment' });
+				order.ArizotPrice = order.TeudaPackQuantity * ItemPack * order.Price;
+
+				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+			}
 		}
+
+		this.GeneralFunction();
 	}
 
 	ArizotMinus(product: Product) {
@@ -5336,6 +5429,140 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	CommentsProductChoose: ProductCommentSelect[];
 	NewHearotParitWithClientId;
 
+	handleFinishSpecialConcentrated() {
+		this.concentratedSpecialsCartWithIntermediateQuantities$.pipe(take(1)).subscribe(console.log),
+			console.log({
+				'concentratedSpecialCurrentlyEditting$.value': this.concentratedSpecialCurrentlyEditting$.value,
+				'concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value': this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value,
+				'concentratedSpecialsCart$.value': this.concentratedSpecialsCart$.value,
+			});
+	}
+
+	tabChange(event: MatTabChangeEvent) {
+		this.concentratedSpecialTabsSelectedIndex$.next(event.index);
+	}
+
+	concentratedSpecialQuantityChange(product: Product2, quantity: 'packs' | 'singles' | 'bonus', mode: 'minus' | 'plus', amount: number) {
+		const quantityToProperty: Record<typeof quantity, keyof Product2> = {
+			packs: 'TeudaPackQuantity',
+			singles: 'TeudaQuantity',
+			bonus: 'TeudaBonusQuantity',
+		};
+		const special = this.concentratedSpecialCurrentlyEditting$.value.special[0];
+		if (!special) return;
+
+		const order = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[special.SpecialID].order;
+
+		const quantityProperty = quantityToProperty[quantity];
+
+		const productInOrder = order.find(p => p.ProductId === product.ProductId);
+		if (mode === 'minus') {
+			if (!productInOrder) return;
+
+			productInOrder[quantityProperty] = Math.max(productInOrder[quantityProperty] - amount, 0);
+
+			if (productInOrder.TeudaQuantity === 0 && productInOrder.TeudaPackQuantity === 0 && productInOrder.TeudaBonusQuantity === 0) {
+				order.splice(order.indexOf(productInOrder), 1);
+			}
+		}
+
+		if (mode === 'plus') {
+			// calculate stock
+
+			const { Stock, qt, BS } = product;
+			if (!this.shouldOverrideAgentProductQuantities) {
+				if (quantity === 'packs' && (qt === 1 || qt === 3)) return;
+
+				if (quantity === 'singles' && (qt === 1 || qt === 2)) return;
+			}
+
+			const incomingQuantity = quantity === 'packs' ? amount * product.ItemPack : amount;
+
+			if (!productInOrder) {
+				// replace itempack with relevant quantities
+				if (!this.shouldOverrideAgentProductQuantities) {
+					if (quantity === 'packs' && Stock < incomingQuantity) {
+						if (BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) {
+							this.StockAlert = true;
+						}
+
+						if (BS === 1 || BS === 4) {
+							this.StockAlert = true;
+							return;
+						}
+					}
+
+					if (quantity === 'singles' && Stock <= 0) {
+						if (BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) {
+							this.StockAlert = true;
+						}
+
+						if (BS === 1 || BS === 2 || BS === 4) {
+							this.StockAlert = true;
+							return;
+						}
+					}
+				}
+
+				const newOrderItem: AllOrder = {
+					ArizotPrice: 0,
+					ChangeDiscount: 0,
+					ChangePrice: 0,
+					PermPrice: product.Price,
+					Price: product.Price,
+					Product_Name: product.Product_Name,
+					ProductId: product.ProductId,
+					TeudaBonusQuantity: quantity === 'bonus' ? amount : 0,
+					TeudaPackQuantity: quantity === 'packs' ? amount : 0,
+					TeudaQuantity: quantity === 'singles' ? amount : 0,
+					YehidotPrice: product.Price,
+					Stock: product.Stock,
+					ItemPack: product.ItemPack,
+					ItemPicName: product.ItemPicName,
+					BS: product.BS,
+					qt: product.qt,
+					BD: product.BD,
+					BP: product.BP,
+					BM: product.BM,
+					PKD: product.PKD,
+					CPP: product.CPP,
+					MinPrice: product.MinPrice,
+					IfChangePriceOrDisc: OrderState.noChangeToProduct,
+					TeudaBonusPackQuantity: 0,
+					TeudaRemark: this.duplicateOrderTeudaRemark || '',
+					TeudaItemRemark: '',
+					Duplicate: 'false',
+					DuplicateOrder: String(this.isDuplicateOrder),
+					PriceInInput: product.Price,
+					Ptve: this._ss.VersionNumber,
+					StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
+					ItemBarcode: product.ItemBarcode,
+				};
+				order.push(newOrderItem);
+			} else {
+				const packs = productInOrder.TeudaPackQuantity * product.ItemPack;
+				const singles = productInOrder.TeudaQuantity;
+				const bonus = productInOrder.TeudaBonusQuantity;
+				const check = packs + singles + bonus + incomingQuantity;
+
+				if (BS === 1 && Stock < check && !this.shouldOverrideAgentProductQuantities) {
+					this.StockAlert = true;
+					return;
+				}
+				productInOrder[quantityProperty] = productInOrder[quantityProperty] + amount;
+			}
+		}
+
+		this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.next({
+			...this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value,
+		});
+	}
+
+	concentratedMoveToProductCard(product: Product2, number) {
+		if (this.concentratedSpecialCurrentlyEditting$.value) return;
+		this.MoveToProductCard(product, number);
+	}
+
 	MoveToProductCard(product: Product2, number) {
 		const { ProductId } = product;
 		if (this.isB2BLeasing || !ProductId) return;
@@ -5463,8 +5690,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 100);
 	}
 
-	openConcentratedProductPopup(product: Product2) {
-		const mainID = product.ProductId;
+	openConcentratedProductPopup(product: Product2 | string) {
+		let mainID = '';
+
+		if (typeof product === 'string') {
+			mainID = product;
+		} else {
+			mainID = product.ProductId;
+		}
 
 		const productsRecord: Record<string, Product2> = this.AllProductsSearch.reduce((p, c: Product2) => {
 			if (!c.ProductId) return p;
@@ -5866,9 +6099,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	chooseViewType(type: string): void {
-		for (let i = 0; i < this.AllProducts.length; i++) {
-			const element = this.AllProducts[i];
-			element.present.showContent = false;
+		if (!this.isRallyanceReclamation) {
+			for (let i = 0; i < this.AllProducts.length; i++) {
+				const element = this.AllProducts[i];
+				element.present.showContent = false;
+			}
 		}
 		this.productType = type;
 		window.scrollTo(0, 0);
@@ -6230,7 +6465,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		console.log(this.testpop);
 
-		this.GeneralFunction();
+		if (!this.concentratedSpecialCurrentlyEditting$.value || !Object.keys(this.concentratedSpecialCurrentlyEditting$.value).length) {
+			this.GeneralFunction();
+		}
 
 		//PRODUCT IS IN LOWER CASE !!!!!!!!!
 		setTimeout(() => {
@@ -6736,12 +6973,29 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	setupConcentratedProductsFormInteractivity() {
 		if (!this._ss.allConcentratedProducts.length) return;
 
+		if (this.hasSpecials) {
+			this.isConcentratedProductPopupShowing$.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
+				if (!boolean) {
+					this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.next({});
+					this.concentratedSpecialCurrentlyEditting$.next(null);
+					this.concentratedSpecialTabsSelectedIndex$.next(0);
+				}
+			});
+		}
+
 		const searchValue$ = this.concentratedProductsForm.controls.concentratedProductsSearch.valueChanges.pipe(startWith(''));
 		const itemSizeValue$ = this.concentratedProductsForm.controls.concentratedProductsItemSize.valueChanges.pipe(startWith([]));
 		const itemColorValue$ = this.concentratedProductsForm.controls.concentratedProductsItemColor.valueChanges.pipe(startWith([]));
 
-		this.concentratedProductsShown$ = combineLatest([this.concentratedProductsUnderMain$, searchValue$, itemSizeValue$, itemColorValue$]).pipe(
-			map(([allProducts, searchValue, itemSizeValues, itemColorValues]) => {
+		this.concentratedProductsShown$ = combineLatest([
+			this.concentratedProductsUnderMain$,
+			searchValue$,
+			itemSizeValue$,
+			itemColorValue$,
+			this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$,
+			this.concentratedSpecialCurrentlyEditting$,
+		]).pipe(
+			map(([allProducts, searchValue, itemSizeValues, itemColorValues, concentratedSpecialsCart, specialCurrentlyEditting]) => {
 				let filteredProducts: ConcentratedProductsDisplay[] = [...allProducts];
 				const stringSearchArray: ConcentratedProductsDisplay[] = [];
 
@@ -6808,6 +7062,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					filteredProducts = filterProductIds(itemColorValues, 'ItemColor');
 				}
 
+				if (concentratedSpecialsCart && specialCurrentlyEditting) {
+					const special = concentratedSpecialsCart[specialCurrentlyEditting.special[0].SpecialID];
+
+					if (!special) return filteredProducts;
+
+					for (const item of special.order) {
+						const product = filteredProducts.find(prod => prod.product.ProductId === item.ProductId);
+
+						if (product) {
+							product.product.TeudaPackQuantity = item.TeudaPackQuantity || 0;
+							product.product.TeudaQuantity = item.TeudaQuantity || 0;
+							product.product.TeudaBonusQuantity = item.TeudaBonusQuantity || 0;
+						}
+					}
+				}
+
 				return filteredProducts;
 			}),
 		);
@@ -6819,6 +7089,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.isConcentratedProductPopupShowing$.pipe(takeUntil(this.destroy$)).subscribe(() => {
 			this.concentratedPoductsTotalQuantityPlaceholder$.next({ packs: 0, singles: 0 });
 		});
+	}
+
+	resetConcentratedProductsFormFilterSelections() {
+		this.concentratedProductsForm.controls.concentratedProductsItemSize.reset();
+		this.concentratedProductsForm.controls.concentratedProductsItemColor.reset();
 	}
 
 	handleBuildConcentratedProductsList() {
@@ -6988,6 +7263,38 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	// 	this.AllProducts = this.AllOrder.filter(ord => ord.specialID).map(ord => ({...this.productsHash[ord.Duplicate],...ord,present:{icon: true,showContent:false}}))
 	// }
 
+	handleOpenConcentratedSpecialsPopup(event: Event, concentratedSpecial: SpecialInCart) {
+		event.stopPropagation();
+		const { special, quantity } = concentratedSpecial;
+		this.concentratedProductPopupView$.next('inline');
+		this.openConcentratedProductPopup(special[0].ProductID);
+		const specialInCart = this.concentratedSpecialsCart$.value[special[0].SpecialID] || this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[special[0].SpecialID];
+		if (specialInCart) {
+			const dictionary = specialInCart.order.reduce((prev, curr) => {
+				prev[curr.ProductId] = curr;
+				return prev;
+			}, {});
+			const concentratedProductsUnderMain = this.concentratedProductsUnderMain$.value;
+			const products = concentratedProductsUnderMain.map(product => {
+				return this.productsHash[product.product.ProductId.toLowerCase()];
+			});
+			this.concentratedSpecialCurrentlyEditting$.next({ special, quantity, products });
+
+			for (const product of concentratedProductsUnderMain) {
+				const productInCart = dictionary[product.product.ProductId];
+				product.product = { ...product.product };
+				product.product.TeudaPackQuantity = 0;
+				product.product.TeudaQuantity = 0;
+				product.product.TeudaBonusQuantity = 0;
+				if (!productInCart) continue;
+				product.product.TeudaPackQuantity = productInCart.TeudaPackQuantity;
+				product.product.TeudaQuantity = productInCart.TeudaQuantity;
+				product.product.TeudaBonusQuantity = productInCart.TeudaBonusQuantity;
+			}
+		}
+		this.isSpecialsPopupOpen = false;
+	}
+
 	handlePopulateProductHash() {
 		if (!Object.getOwnPropertyNames(this.productsHash).length) {
 			this.productsHash = this.AllProductsSearch.reduce((prev, curr) => {
@@ -6995,6 +7302,32 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				return prev;
 			}, {});
 		}
+	}
+
+	handlePrepareSpecialForNonSetSpecialType(special: Special[], action: 'increment' | 'decrement', quantity: number) {
+		const { SpecialID: specialID, MaxInCart } = special[0];
+
+		const concentratedSpecialsInCart = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value;
+
+		concentratedSpecialsInCart[specialID] ||= { special, quantity: 0, order: [] };
+
+		if (action === 'increment') {
+			if (MaxInCart && MaxInCart <= concentratedSpecialsInCart[specialID].quantity) {
+				alert('אין אפשרות להוסיף מבצע זה מכיוון שהוא הגיע למכסה');
+			} else {
+				concentratedSpecialsInCart[specialID].quantity += quantity;
+			}
+		}
+
+		if (action === 'decrement') {
+			concentratedSpecialsInCart[specialID].quantity -= quantity;
+		}
+
+		if (concentratedSpecialsInCart[specialID].quantity <= 0) {
+			delete concentratedSpecialsInCart[specialID];
+		}
+
+		this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.next(concentratedSpecialsInCart);
 	}
 
 	handleChangeSpecialInCart(specialObj: Special, action: 'increment' | 'decrement', quantity: number) {
@@ -7007,6 +7340,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const special = this.allSpecials.filter(sp => sp.SpecialID === specialID);
 
 		const specialInCart = this.specialsInCart[specialID];
+
+		if ((specialObj.SpecialType === 1 || specialObj.SpecialType === 2) && this.hasConcentratedSpecials) {
+			this.handlePrepareSpecialForNonSetSpecialType(special, action, quantity);
+			return;
+		}
 
 		if (action === 'increment') {
 			this.handleIncrementSpecialInCart(special, specialInCart, quantity);
@@ -7128,9 +7466,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					return result ? result : Intl.Collator('he-il', opt).compare(a[sortValue[0]] + a[sortValue[1]], b[sortValue[0]] + b[sortValue[1]]);
 				}
 
-				// typescript doesn't understand the logic here for some reason (4.9.4)
-				//@ts-ignore
-				return Intl.Collator('he-il', opt).compare(a[sortValue], b[sortValue]);
+				return Intl.Collator('he-il', opt).compare(a[sortValue as string], b[sortValue as string]);
 			};
 
 			if (this.AllProducts) {
@@ -7182,12 +7518,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					throw new Error();
 				}
 
-				if (!('BarcodeDetector' in window)) {
+				if (!window.BarcodeDetector) {
 					alert('קורא ברקוד אינו נתמך במכשיר זה');
 					throw new Error();
 				}
 
-				if (!navigator.mediaDevices || !('getUserMedia' in navigator.mediaDevices)) {
+				if (!window.navigator.mediaDevices || !('getUserMedia' in window.navigator.mediaDevices)) {
 					alert('אין גישה למצלמה');
 					throw new Error();
 				}
@@ -7201,16 +7537,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				audio: false,
 			};
 
-			navigator.mediaDevices
+			window.navigator.mediaDevices
 				.getUserMedia(constraints)
 				.then(async stream => {
 					this.video.srcObject = stream;
 					this.video.play();
 
 					this.mediaStream = stream;
-					const formats = ['code_39', 'codabar', 'ean_13', 'code_128'];
+					const formats: SupportedFormats[] = ['code_39', 'codabar', 'ean_13', 'code_128'];
 
-					//@ts-ignore
 					const barcodeFormatsDetect = new window.BarcodeDetector({ formats });
 
 					if (!barcodeFormatsDetect) {
@@ -7218,8 +7553,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						return;
 					}
 
-					// Create new barcode detector with all supported formats
-					//@ts-ignore
 					const barcodeDetector = new window.BarcodeDetector({ formats });
 
 					// Detect code function

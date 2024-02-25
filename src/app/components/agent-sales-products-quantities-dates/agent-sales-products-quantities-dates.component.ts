@@ -7,8 +7,9 @@ import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil } from 'rxjs'
 import { Bizoim, BizoimClient, BizoimClientResponse, BizoimConcentrated } from 'src/app/Interfaces/agent-sales-quantities';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 
-import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
+import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
+import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 
 @Component({
 	selector: 'app-agent-sales-products-quantities-dates',

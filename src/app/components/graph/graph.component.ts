@@ -1,5 +1,5 @@
 import { Component, NgZone, OnDestroy, OnInit } from '@angular/core';
-import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
+import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
@@ -7,6 +7,7 @@ import bb, { Chart, pie } from 'billboard.js';
 import { catchError, from, mergeMap, of, Subject, takeUntil } from 'rxjs';
 import { Users } from 'src/app/Interfaces/users';
 import { AdminAgentsSalesThird } from 'src/app/Interfaces/SQL-reports-responses';
+import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 
 @Component({
 	selector: 'app-graph',

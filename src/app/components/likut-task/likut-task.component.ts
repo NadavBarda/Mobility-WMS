@@ -959,8 +959,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					alert('no video element');
 					throw new Error();
 				}
-
-				if (!('BarcodeDetector' in window)) {
+				if (!window.BarcodeDetector) {
 					alert(this._text.store.barcodeError.unsupported);
 					throw new Error();
 				}
@@ -987,17 +986,16 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 					this.mediaStream = stream;
 
-					const formats = ['code_39', 'codabar', 'ean_13', 'code_128'];
+					const formats: SupportedFormats[] = ['code_39', 'codabar', 'ean_13', 'code_128'];
 
-					// needs index because window doesnt have barcodedetector
-					const barcodeFormatsDetect = new window['BarcodeDetector']({ formats });
+					const barcodeFormatsDetect = new window.BarcodeDetector({ formats });
 
 					if (!barcodeFormatsDetect) {
 						alert(this._text.store.barcodeError.unsupported);
 						return;
 					}
 
-					const barcodeDetector = new window['BarcodeDetector']({ formats });
+					const barcodeDetector = new window.BarcodeDetector({ formats });
 
 					const detectCode = async () => {
 						if (!('detect' in barcodeDetector) || !this.video || this.video.paused) {

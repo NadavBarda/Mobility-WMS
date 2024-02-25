@@ -23,12 +23,13 @@ export interface Product2 extends Product {
 	state?: Set<Base> | Set<Stateful>;
 	TeudaPackQuantity?: number;
 	TeudaQuantity?: number;
+	TeudaBonusQuantity?: number;
 	Weight?: number;
 	Type?: number;
 	weightMode?: 'weight' | 'singles';
 	packsWeightMode?: 'boxes' | 'packs';
 	originalItemPack?: number;
-	Unit?:string;
+	Unit?: string;
 	GroupSum?: string;
 }
 

@@ -21,7 +21,7 @@ export class DohotbizoimComponent extends BaseComponent implements OnInit {
 	items: ReportDashboardItemInput[] = [
 		{ path: 'dohot-bizoim-agent', text: 'ביצועים סוכן' },
 		{ path: 'dohot-bizoim-lekohot', text: 'ביצועים לקוחות חודש' },
-		{ path: 'dohot-bizoim-year', text: 'ביצועים לקוחות שנה' },
+		{ path: 'bizoim-lekohot-year', text: 'ביצועים לקוחות שנה' },
 		{ path: 'dohot-bizoim-gvia', text: 'קבלות' },
 		{ path: 'dohot-bizoim-azmanot', text: 'ביצועים הזמנות' },
 		{ path: 'activ', text: 'ביקורים' },

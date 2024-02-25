@@ -8,22 +8,12 @@ import SignaturePad from 'signature_pad';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { liveQuery } from 'dexie';
-import { WindowWithBarcodeDetector } from 'src/app/Interfaces/window-with-barcode-generator';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { StoreService } from 'src/app/services/store.service';
-// import { PDFDocument } from 'pdf-lib';
-
-// import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, version } from 'pdfjs-dist';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { lorem } from './lorem';
-// import jsPDF from 'jspdf';
 import { HttpClient } from '@angular/common/http';
-import { compress, decompress } from 'lz-string';
-import { MatDialog, MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatButtonModule } from '@angular/material/button';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-// import { PanZoomAPI, PanZoomConfig } from 'ngx-panzoom';
-// import * as Hammer from 'hammerjs';
+import { MatDialog,  } from '@angular/material/dialog';
 
 @Component({
 	selector: 'app-developer-info',
@@ -39,10 +29,6 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		public _idb: IndexedDBService,
 		public device: DeviceInfoService,
 		public _ss: StoreService,
-		private _zone: NgZone,
-		private http: HttpClient,
-		private dialog: MatDialog,
-		@Inject(DOCUMENT) private document,
 	) {
 		// const pdfWorkerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.js`;
 		// GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
@@ -71,31 +57,14 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 	detectedCode = '';
 	intervalID;
 
-	// entries$ = liveQuery(() => this._idb.allData.toArray());
-
 	lorem = lorem.split(' ');
-
-	// win: WindowWithBarcodeDetector;
 
 	count = 0;
 
 	shouldShowPDFPopup$ = new BehaviorSubject(false);
 	destroy$ = new Subject<void>();
 
-	// readonly panZoomConfig: PanZoomConfig = new PanZoomConfig({ zoomLevels: 3, neutralZoomLevel: 0.2, initialZoomLevel: 0.4 });
-	// private readonly panZoomAPI: BehaviorSubject<PanZoomAPI> = this.panZoomConfig.api;
-
 	async ngOnInit() {
-		// from(this.entries$)
-		// 	.pipe(take(1))
-		// 	.subscribe({
-		// 		next: res => {
-		// 			if (res.length < 10) {
-		// 				const arr = this.lorem.map(m => ({ data: { name: m } }));
-		// 				this._idb.myData.bulkAdd(arr);
-		// 			}
-		// 		},
-		// 	});
 
 		this.shouldShowPDFPopup$.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
 			if (boolean) {
@@ -151,7 +120,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		if (this.videoElement) this.video = this.videoElement.nativeElement;
 		const results = document.querySelector('#results') as HTMLDivElement;
 
-		if (!('BarcodeDetector' in window)) {
+		if (!window.BarcodeDetector) {
 			results.innerHTML += `<br/><p>barcode detector not supported<p>`;
 			return;
 		}
@@ -173,14 +142,13 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 					this.mediaStream = stream;
 
 					results.innerHTML += `<br/><p>got userMedia<p>`;
-					//@ts-ignore
 					const barcodeFormatsDetect = new window.BarcodeDetector({ formats: ['code_39', 'codabar', 'ean_13'] });
 
 					if (!barcodeFormatsDetect) {
 						results.innerHTML += `<br/><p>barcode detector not supported<p>`;
 					}
 					// Save all formats to formats var
-					let formats = ['code_39', 'codabar', 'ean_13'];
+					let formats:SupportedFormats[] = ['code_39', 'codabar', 'ean_13'];
 
 					console.log(formats);
 					if (!formats || !formats.length) {
@@ -190,7 +158,6 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 						// results.innerHTML += `<br/><p>supports: ${formats.join(' | ')}<p>`;
 					}
 					// Create new barcode detector with all supported formats
-					//@ts-ignore
 					const barcodeDetector = new window.BarcodeDetector({ formats });
 
 					results.innerHTML += `<br/><p>barcode detector created<p>`;
@@ -500,6 +467,19 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 			},
 		});
 	 */
+	}
+
+	async handleShare() {
+		try {
+			await navigator.share({
+			  text: "An MDN article to learn how to share data between apps",
+			  url: "https://developer.mozilla.org/docs/Web/Progressive_web_apps/How_to/Share_data_between_apps",
+			});
+
+			console.log("The URL was successfully shared");
+		 } catch (err) {
+			console.error(`The URL could not be shared: ${err}`);
+		 }
 	}
 
 	requestBluetoothDevice() {

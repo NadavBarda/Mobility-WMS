@@ -75,6 +75,6 @@ function resolveFilename(shouldNotIncludeAssets) {
  * @param {string} filename
  * @returns {string}
  */
-function resolveCommandToExecute(zipPath, shouldNotIncludeAssets,angularOutDirectory,filename) {
+function resolveCommandToExecute(zipPath, shouldNotIncludeAssets, angularOutDirectory, filename) {
 	return `"${zipPath}" a -tzip ${shouldNotIncludeAssets ? '' : '-r'} "${path.join(angularOutDirectory, filename)}" "${path.join(angularOutDirectory, 'client', '*.*')}"`;
 }

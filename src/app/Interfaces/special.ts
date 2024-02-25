@@ -1,3 +1,11 @@
+export const specialsValues = ['סט', 'קנה קבל', 'קנה קבל מרכז'] as const;
+export const typeOfSpecials = specialsValues.map((value, index) => ({ text: value, value: index }));
+const specialsTypesEnum = {
+	NORMAL: 0,
+	BUY_GET: 1,
+	BUY_GET_MAIN_PRODUCT: 2,
+} as const;
+
 export type Special = {
 	ID: number;
 	SpecialID: number;
@@ -14,7 +22,7 @@ export type Special = {
 	TeudaBonusQuantity: number;
 	TeudaItemNetPrice: number;
 	MaxInCart: number;
-	SpecialType: number;
+	SpecialType: typeof specialsTypesEnum[keyof typeof specialsTypesEnum];
 	PriceCode: string;
 	SpecialExtra1: string;
 	SpecialExtra2: string;

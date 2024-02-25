@@ -25,6 +25,7 @@ export class UtilService {
 	sortArr = [true];
 
 	// create new regex instance, since reusing the same one can lead to false negatives
+	// https://stackoverflow.com/questions/1520800/why-does-a-regexp-with-global-flag-give-wrong-results
 	problematicCharactersRegex = () => new RegExp(/[&%,'"\/\\<>=*]/g);
 
 	sortWithIndex(valueToSortBy: string, i: number, arrayToSort: any[]) {
@@ -60,7 +61,16 @@ export class UtilService {
 	 * @returns sanitized string
 	 */
 	removeProblematicCharacters(str: string): string {
-		return str.replace(this.problematicCharactersRegex(), '');
+		return this.replaceNewLinesWithSpaces(str).replace(this.problematicCharactersRegex(), '');
+	}
+
+	/**
+	 * Replace new line characters with spaces.
+	 * @param str input string
+	 * @returns sanitized string
+	 */
+	replaceNewLinesWithSpaces(str: string): string {
+		return str.replaceAll(/\n/g, ' ');
 	}
 
 	/**

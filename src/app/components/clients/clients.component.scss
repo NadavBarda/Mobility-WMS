@@ -253,13 +253,13 @@
 			background-image: url('/assets/images/shop-return/basket-refresh.svg');
 		}
 
-		&_bikur{
+		&_bikur {
 			background-size: contain;
-			&-out{
+			&-out {
 				background-color: rgb(250, 106, 106);
 				background-image: url('/assets/images/bikur-out.svg');
 			}
-			&-in{
+			&-in {
 				background-color: var(--visit-blue);
 				background-image: url('/assets/images/bikur-in.svg');
 			}
@@ -652,7 +652,6 @@
 			}
 
 			&-name {
-
 				font-weight: 400;
 			}
 
@@ -1100,7 +1099,6 @@
 
 /* product detail add popup styles */
 .product-detail-add__popup {
-
 	&-title {
 		width: 100%;
 		padding: 20px 0;
