@@ -134,7 +134,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	Datee;
 
-	Admin;
+	Admin = localStorage.getItem('Admin') || undefined;
 
 	isCatalogAgent = false;
 
@@ -152,13 +152,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	LoadingClient = false;
 
-	ManualUpdate = 'false';
-	Updating = 'false';
+	ManualUpdate = localStorage.getItem('ManualUpdate') ?? 'false';
+	Updating = localStorage.getItem('Updating') ?? 'false';
 
 	readonly windowWidth = innerWidth;
 
-	WorkOfflineShow = false;
-	WorkOnLineShow = true;
+	WorkOnLineShow = localStorage.getItem('work') !== null;
+	WorkOfflineShow = !this.WorkOnLineShow;
 	ConfirmOffline = false;
 
 	PendingBikor;
@@ -244,11 +244,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.online = window.navigator.onLine;
 
-		if (localStorage.getItem('work') !== null) {
-			this.WorkOnLineShow = false;
-			this.WorkOfflineShow = true;
-		}
-
 		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) {
 			this.router.navigate(['login']);
 			return;
@@ -302,10 +297,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (localStorage.getItem('Admin') !== null) {
-			this.Admin = localStorage.getItem('Admin');
-		}
-
 		if (this.Admin && (this.Admin as string).toLowerCase().includes('catalog')) {
 			this.isCatalogAgent = true;
 		}
@@ -318,16 +309,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (localStorage.getItem('ManualUpdate') !== null) {
-			this.ManualUpdate = localStorage.getItem('ManualUpdate');
-		}
-
-		if (localStorage.getItem('Updating') !== null) {
-			this.Updating = localStorage.getItem('Updating');
-		}
-
-		if (localStorage.getItem('CustNum') !== null) {
-			this._ss.CustNum = localStorage.getItem('CustNum');
+		this._ss.CustNum = localStorage.getItem('CustNum') ?? this._ss.CustNum;
+		if (this._ss.CustNum === '11111') {
+			this.ShowSapakim = true;
 		}
 
 		this.PendingBikor = [];
@@ -350,9 +334,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this._ss.CustNum === '11111') {
-			this.ShowSapakim = true;
-		}
 
 		this.online = window.navigator.onLine;
 
@@ -400,13 +381,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				// window.location.reload()
 			}
 		}
-
-		// if(this._ss.OneClientInfo !== null){
-		//   this._ss.ClientForRETURN = this._ss.OneClientInfo.ClientId
-
-		// }else{
-		//   localStorage.removeItem('NavigateToClientSection')
-		// }
 
 		this.cleanupForOtherPages();
 
@@ -687,13 +661,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 
 		this.totalOpenTeudot.sum.all = this.totalOpenTeudot.sum.orders + -this.totalOpenTeudot.sum.returns;
-
-		// if (this._ss.isLocalhost){
-		// 	const url = location.href;
-		// 	if (url.includes('open-on-hovot')) {
-		// 		this.MoveToClientHovot(this.AllClients[0]);
-		// 	}
-		// }
 
 		if ((this._b2b.isB2BAgent$.value || this.isCatalogAgent) && this.AllClients.length === 1) {
 			this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
