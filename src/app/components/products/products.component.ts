@@ -1805,8 +1805,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			const shouldKeepOrder = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0 || typeof order.SpecialID === 'number');
 
+			const localstorageIdentifier = 'AllOrder' + ClientId + this._ss.DocType + company;
+
 			if (!shouldKeepOrder.length) {
-				localStorage.removeItem('AllOrder' + ClientId + this._ss.DocType + company);
+				this.clearAllOrderLocalStorage(localstorageIdentifier);
 				return;
 			}
 
@@ -3226,7 +3228,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			}
 
-			if (hasDefaultOrderBy) {
+			if (hasDefaultOrderBy && this._ss.CustomerInformation.SortByStock !== '1') {
 				this.SaveSectionSearch.sort((a, b) => {
 					return Intl.Collator('he', opt).compare(a.DefaultOrderBY || a.DefaultOrderBy, b.DefaultOrderBY || b.DefaultOrderBy);
 				});
@@ -3675,13 +3677,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.concentratedProductsUnderMain$.next(this.concentratedProductsUnderMain$.value);
 
 				if (existing) {
-					localStorage.removeItem('AllOrder' + lsIdentifier);
-
-					const localStorageArrToCheck = ['HearaNewOrder', 'HearaNewOrder1', 'HearaNewOrder2', 'HearaNewOrder3', 'HearaNewOrder4', 'SupplyDateTeuda'];
-
-					for (const string of localStorageArrToCheck) {
-						localStorage.removeItem(string + lsIdentifier);
-					}
+					this.clearAllOrderLocalStorage(lsIdentifier);
 
 					this.FormReset();
 				}
@@ -5071,15 +5067,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			localStorage.setItem('AllOrder' + lsIdentifier, JSON.stringify(this.AllOrder));
 
 			if (this.AllOrder.length === 0) {
-				localStorage.removeItem('AllOrder' + lsIdentifier);
-
-				const localStorageArrToCheck = ['HearaNewOrder', 'HearaNewOrder1', 'HearaNewOrder2', 'HearaNewOrder3', 'HearaNewOrder4', 'SupplyDateTeuda'];
-
-				for (const string of localStorageArrToCheck) {
-					if (localStorage.getItem(string + lsIdentifier) !== null) {
-						localStorage.removeItem(string + lsIdentifier);
-					}
-				}
+				this.clearAllOrderLocalStorage(lsIdentifier);
 
 				this.TotalSumOAllOrder = 0;
 			}
@@ -5786,6 +5774,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (!productSearchValue) {
 			this.AllProducts = arrayToSearch;
+
+			if (this._ss.CustomerInformation.SortByStock === '1') {
+				this.handleSortByStock('visible');
+			}
 
 			return;
 		}
@@ -6762,6 +6754,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleSortByStock(mode: 'all' | 'visible') {
+		this._change.detach();
+
 		this.AllProducts.sort((a, b) => {
 			if (a.Stock && !b.Stock) {
 				return -1;
@@ -6771,7 +6765,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 			return 0;
 		});
+
+		this.AllProducts = [...this.AllProducts];
+
 		if (mode === 'visible') {
+			this._change.detectChanges();
+			this._change.reattach();
 			return;
 		}
 
@@ -6789,6 +6788,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				return 0;
 			});
 		}
+		this._change.detectChanges();
+		this._change.reattach();
 	}
 
 	handleSortByNumOfTimes(mode: 'all' | 'visible') {
@@ -8122,5 +8123,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this._ss.allProductsSearchForTeudaCheck = this.AllProductsSearch;
 		this._ss.allProductsSearchByDateForSchichim = this.SaveSectionSearchOnlySpecPricessOrderByDate;
+	}
+
+	clearAllOrderLocalStorage(identifier: string) {
+		const relevantLocalStorageKeys = ['AllOrder', 'HearaNewOrder', 'HearaNewOrder1', 'HearaNewOrder2', 'HearaNewOrder3', 'HearaNewOrder4', 'SupplyDateTeuda'];
+
+		for (const key of relevantLocalStorageKeys) {
+			localStorage.removeItem(key + identifier);
+		}
 	}
 }
