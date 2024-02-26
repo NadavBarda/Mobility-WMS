@@ -11,7 +11,7 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
 // import { Platform, } from '@angular/cdk/platform';
 import { AllOrder, AllOrderOverwrites, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
 import { AllMGroup, AllProducts, ConcentratedProducts, ItemPacks, MustIncludeProducts, MustIncludeProductsParsed, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
-import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
+import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash, specialsTypesEnum } from 'src/app/Interfaces/special';
 import ChangedDate from 'src/app/Helpers/changedDate';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
 import { CustomMap, Password, UtilService, EmptyPromise } from 'src/app/services/util.service';
@@ -3542,6 +3542,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					order.TeudaPackQuantity = Math.min(order.TeudaPackQuantity, MAXIMUM_PACK_QUANTITY);
 
 					if (typeof order.SpecialID === 'number') {
+						if (this.hasConcentratedSpecials && (order.SpecialType === 1 || order.SpecialType === 2)) {
+							this.TotalSumOAllOrder += order.TeudaTotalRow = order.TeudaItemNetPrice;
+
+							this.totalQuantities.packQuantity += order.special[0].TeudaPackQuantity;
+							this.totalQuantities.quantity += order.special[0].TeudaQuantity + order.special[0].TeudaBonusQuantity;
+
+							continue;
+						}
 						this.TotalSumOAllOrder += order.TeudaTotalRow = order.TeudaItemNetPrice * order.quantity;
 						if (!this.specialsInCart[order.SpecialID]) {
 							this.specialsInCart[order.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === order.SpecialID), quantity: 0 };
@@ -5418,12 +5426,48 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	NewHearotParitWithClientId;
 
 	handleFinishSpecialConcentrated() {
-		this.concentratedSpecialsCartWithIntermediateQuantities$.pipe(take(1)).subscribe(console.log),
-			console.log({
-				'concentratedSpecialCurrentlyEditting$.value': this.concentratedSpecialCurrentlyEditting$.value,
-				'concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value': this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value,
-				'concentratedSpecialsCart$.value': this.concentratedSpecialsCart$.value,
-			});
+		const { special, order, quantity } = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[this.concentratedSpecialCurrentlyEditting$.value.special[0].SpecialID];
+
+		// push to allorder
+
+		const filteredOrder = order.filter(p => p.TeudaQuantity > 0 || p.TeudaPackQuantity > 0 || p.TeudaBonusQuantity > 0);
+
+		// remove from allorder if already exists
+
+		const indexOfSpecial = this.AllOrder.findIndex(ob => ob.SpecialID === special[0].SpecialID);
+
+		if (indexOfSpecial > -1) {
+			this.AllOrder.splice(indexOfSpecial, 1);
+		}
+
+		const firstSpecial = special[0];
+
+		const allOrderObject = {
+			order: filteredOrder,
+			special,
+			quantity,
+			SpecialID: firstSpecial.SpecialID,
+			TeudaItemNetPrice: filteredOrder.reduce((acc, p) => acc + (p.TeudaQuantity + p.TeudaPackQuantity * p.ItemPack) * firstSpecial.TeudaItemNetPrice, 0),
+			StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
+			Ptve: this._ss.VersionNumber,
+			DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
+			TeudaRemark: this.duplicateOrderTeudaRemark || '',
+			TeudaItemRemark: firstSpecial.Name,
+			SpecialType: firstSpecial.SpecialType,
+		};
+		this.concentratedSpecialsCart$.next({
+			...this.concentratedSpecialsCart$.value,
+			[firstSpecial.SpecialID]: { ...allOrderObject },
+		});
+
+		this.AllOrder.push(allOrderObject);
+
+		this.handleTeudaNum();
+		this.handleTeudaCreateDate();
+
+		this.GeneralFunction();
+
+		this.isConcentratedProductPopupShowing$.next(false);
 	}
 
 	tabChange(event: MatTabChangeEvent) {
@@ -7199,6 +7243,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				sp => sp.SpecialStatus !== 1 && ((new Date(sp.StartDate).getTime() <= today && new Date(sp.EndDate).getTime() >= today) || sp.SpecialStatus === 2),
 			);
 
+			if (this.hasConcentratedSpecials) {
+				// this._ss.allSpecials = this.allSpecials = this.allSpecials.filter(sp => sp.SpecialType === specialsTypesEnum.NORMAL);
+
+				this.concentratedSpecialsCart$.next(
+					this.AllOrder.filter(ord => typeof ord.SpecialID === 'number' && ord.SpecialType !== specialsTypesEnum.NORMAL).reduce((prev, curr) => {
+						prev[curr.SpecialID] ||= { ...curr };
+						return prev;
+					}, {}),
+				);
+			}
+
 			for (const ord of this.AllOrder) {
 				if (typeof ord.SpecialID === 'number') {
 					this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
@@ -7308,27 +7363,28 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	handlePrepareSpecialForNonSetSpecialType(special: Special[], action: 'increment' | 'decrement', quantity: number) {
 		const { SpecialID: specialID, MaxInCart } = special[0];
 
-		const concentratedSpecialsInCart = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value;
+		const concentratedSpecialsInCartEditting = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value;
+		const concentratedSpecialsInCart = this.concentratedSpecialsCart$.value;
 
-		concentratedSpecialsInCart[specialID] ||= { special, quantity: 0, order: [] };
+		concentratedSpecialsInCartEditting[specialID] ||= concentratedSpecialsInCart[specialID] ? JSON.parse(JSON.stringify(concentratedSpecialsInCart[specialID])) : { special, quantity: 0, order: [] };
 
 		if (action === 'increment') {
-			if (MaxInCart && MaxInCart <= concentratedSpecialsInCart[specialID].quantity) {
+			if (MaxInCart && MaxInCart <= concentratedSpecialsInCartEditting[specialID].quantity) {
 				alert('אין אפשרות להוסיף מבצע זה מכיוון שהוא הגיע למכסה');
 			} else {
-				concentratedSpecialsInCart[specialID].quantity += quantity;
+				concentratedSpecialsInCartEditting[specialID].quantity += quantity;
 			}
 		}
 
 		if (action === 'decrement') {
-			concentratedSpecialsInCart[specialID].quantity -= quantity;
+			concentratedSpecialsInCartEditting[specialID].quantity -= quantity;
 		}
 
-		if (concentratedSpecialsInCart[specialID].quantity <= 0) {
-			delete concentratedSpecialsInCart[specialID];
+		if (concentratedSpecialsInCartEditting[specialID].quantity <= 0) {
+			delete concentratedSpecialsInCartEditting[specialID];
 		}
 
-		this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.next(concentratedSpecialsInCart);
+		this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.next(concentratedSpecialsInCartEditting);
 	}
 
 	handleChangeSpecialInCart(specialObj: Special, action: 'increment' | 'decrement', quantity: number) {
@@ -7503,7 +7559,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
 			TeudaRemark: this.duplicateOrderTeudaRemark || '',
 			TeudaItemRemark: special.Name,
-			quantity: quantity ? quantity : special.MaxInCart || 1,
+			quantity: quantity || special.MaxInCart || 1,
 		};
 	}
 

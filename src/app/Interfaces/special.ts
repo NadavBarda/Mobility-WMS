@@ -1,6 +1,6 @@
 export const specialsValues = ['סט', 'קנה קבל', 'קנה קבל מרכז'] as const;
 export const typeOfSpecials = specialsValues.map((value, index) => ({ text: value, value: index }));
-const specialsTypesEnum = {
+export const specialsTypesEnum = {
 	NORMAL: 0,
 	BUY_GET: 1,
 	BUY_GET_MAIN_PRODUCT: 2,

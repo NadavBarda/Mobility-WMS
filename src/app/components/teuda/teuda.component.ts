@@ -1282,7 +1282,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	}
 
 	GeneraldiscountClient() {
-		this._ss.OneClientInfo.CustDiscount = this.form.controls['Cd'].value ? this.form.controls['Cd'].value : 0;
+		this._ss.OneClientInfo.CustDiscount = this.form.controls['Cd'].value || 0;
 
 		for (const item of this.AllOrder) {
 			item.TeudaDiscount = this._ss.OneClientInfo.CustDiscount;
