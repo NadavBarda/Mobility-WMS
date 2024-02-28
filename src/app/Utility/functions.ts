@@ -29,6 +29,13 @@ export function normalizeNumberToFormattedString(input: number, options: { maxim
 	return Intl.NumberFormat('en-IL', { maximumFractionDigits, minimumFractionDigits, useGrouping }).format(+input);
 }
 
+export function normalizeNumberToMaxTwoDecimal(input: number | string): number {
+	return +normalizeNumberToFormattedString(+input, { useGrouping: false }) || 0;
+}
+export function normalizeNumberToMaxThreeDecimal(input: number | string): number {
+	return +normalizeNumberToFormattedString(+input, { useGrouping: false, maximumFractionDigits: 3 }) || 0;
+}
+
 function morphNumberToHardLimit(input: number, options: { mode: 'upper' | 'lower'; min: number; max: number }): number {
 	const { mode, min, max } = options;
 	if (mode === 'upper') {
@@ -200,4 +207,3 @@ export function genericSearchingFunction<T extends Record<K, string | number | D
 
 	return finalArray.slice(0, sliceLength);
 }
-

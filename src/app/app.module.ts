@@ -162,6 +162,7 @@ import { IsB2BSpecialProductPipe } from './Pipes/is-hatam.pipe';
 import { CustomSvgComponent } from './components/svg/custom-svg.component';
 import { ReportDashboardItemComponent } from './components/report-dashboard-item/report-dashboard-item.component';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
+import { SetTextColorToFitBackgroundContrastDirective } from './Directives/set-text-color-to-fit-background-contrast.directive';
 
 @NgModule({
 	declarations: [
@@ -306,6 +307,7 @@ import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 		IsB2BSpecialProductPipe,
 		CustomSvgComponent,
 		ReportDashboardItemComponent,
+  SetTextColorToFitBackgroundContrastDirective,
 	],
 	imports: [
 		BrowserModule,

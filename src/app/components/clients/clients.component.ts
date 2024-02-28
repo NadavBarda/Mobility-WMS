@@ -2215,6 +2215,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	OrderInProgressLine;
 
 	ResForConfirmedOrder;
+	readonly hasConcentratedSpecials = this._ss.CustomerInformation?.HasSpecialsType === '1';
 
 	async SendingTeuda() {
 		const isEmptyProduct = this.AllOrder.find(order => !order.TeudaPackQuantity && !order.TeudaQuantity && !order.TeudaBonusQuantity && order.SpecialID == null);
@@ -2374,6 +2375,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						return prev;
 					}, {});
 
+					if (this.hasConcentratedSpecials && special[0].SpecialType !== 0) {
+						const allOrder = specialInAllOrder[special[0].SpecialID];
+						if (!allOrder) return prev;
+
+						for (const order of allOrder.order) {
+							prev.push(order);
+						}
+						return prev;
+					}
+
 					for (const spc of special) {
 						const { TeudaQuantity, TeudaPackQuantity, TeudaBonusQuantity, TeudaItemNetPrice, ProductID, SpecialID, ID } = spc;
 
@@ -2402,7 +2413,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						const PriceInInput = 0;
 						const Ptve = specialInOrder.Ptve || '';
 						const StatusInsertItem = specialInOrder.StatusInsertItem || '';
-						const CPPTotalRow = 0;
+						const CPPTotalRow = (TeudaPackQuantity * ItemPack + TeudaQuantity) * CPP;
 
 						const YehidotPrice = TeudaQuantity * TeudaItemNetPrice;
 						const ArizotPrice = TeudaPackQuantity * ItemPack * TeudaItemNetPrice;

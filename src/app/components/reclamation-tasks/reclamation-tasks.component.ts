@@ -43,7 +43,7 @@ export class ReclamationTasksComponent implements OnInit, OnDestroy {
 
 	zoomLevel = this.windowWidth > 767 && this.windowWidth < 1099 ? 1.2 : 1;
 
-	itemSize = this.windowWidth > 768 ? 80 : 72;
+	itemSize = this.windowWidth > 768 ? (this.windowWidth > 1099 ? 146 : 106) : 82;
 
 	isLocal = !environment.production;
 
@@ -78,9 +78,9 @@ export class ReclamationTasksComponent implements OnInit, OnDestroy {
 	}
 
 	getReclamationTasks() {
-		if (this._reclamation.allTasks$.value.length) {
-			return;
-		}
+		// if (this._reclamation.allTasks$.value.length) {
+		// 	return;
+		// }
 
 		this.handleUpdateTasks();
 	}

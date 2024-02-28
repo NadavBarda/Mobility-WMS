@@ -74,29 +74,25 @@
 
 				<div class="shop__cards row">
 					<cdk-virtual-scroll-viewport [itemSize]="itemSize" [minBufferPx]="itemSize * 5" [maxBufferPx]="itemSize * 5 * 2" class="example-viewport">
-						<div class="shop__card shop__card-distribution" [ngStyle]="{ 'background-color': task.Color || null }" *cdkVirtualFor="let task of tasks$" (click)="handleClicked(task)">
-							<!-- <div
+						<div
 							class="shop__card shop__card-distribution"
-							*cdkVirtualFor="let task of tasks$ | async; index as i"
-							[ngClass]="{
-								'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && task.CC,
-								'with-extra5 flex': task.extra5Array.length
-							}"
-							[ngStyle]="{ '--color': task.CC, 'background-color': task.colorForBackground || null }"
+							appSetTextColorToFitBackgroundContrast
+							style="place-items: center"
+							[ngStyle]="{ 'background-color': task.Color || null }"
+							*cdkVirtualFor="let task of tasks$"
 							(click)="handleClicked(task)"
-						> -->
-							<!-- <div class="grid width100" [ngClass]="{ 'has-status': (task.status | taskTextVisibility : 'melaketm') }"> -->
-							<div class="bold text-overflow justify-align-center" style="text-align: center; min-height: 1.6em; max-height: 2em">
+						>
+							<div class="bold text-overflow row" style="text-align: center; min-height: 1.6em; max-height: 2em">
 								{{ task.Client_Name + (task.ClientId ? ' - ' + task.ClientId : '') }}
 							</div>
 							<div class="shop__card-info-block">
 								<div class="shop__card-info-text shop__card-info-text_title">מספר זיהוי רקלמציה</div>
 								<div class="shop__card-info-text">{{ task.RekID }}</div>
 							</div>
-							<div class="bold text-overflow justify-align-center" style="text-align: center; min-height: 1.6em; max-height: 2em">
+							<div class="bold text-overflow row" style="text-align: center; min-height: 1.6em; max-height: 2em">
 								{{ task.ProductId }}
 							</div>
-							<div class="bold text-overflow" style="text-align: center; min-height: 1.6em; max-height: 2em">
+							<div class="bold text-overflow row" style="text-align: center; min-height: 1.6em; max-height: 2em">
 								{{ task.PRIStatus }}
 							</div>
 						</div>
