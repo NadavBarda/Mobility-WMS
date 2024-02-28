@@ -310,6 +310,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	readonly maxRemarkLength = (this._ss.CustomerInformation?.MaxRemarkLength as number) || 99;
 
+	readonly hasConcentratedSpecials = this._ss.CustomerInformation?.HasSpecialsType === '1';
+
 	async ngOnInit() {
 		//  if (navigator.geolocation) {
 		//       navigator.geolocation.getCurrentPosition((position)=>{
@@ -852,6 +854,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				order.TeudaTotalRow = order.ArizotPrice + order.YehidotPrice;
 			} else {
 				order.TeudaTotalRow = order.TeudaItemNetPrice * order.quantity;
+				if (this.hasConcentratedSpecials) {
+					order.TeudaTotalRow = order.TeudaItemNetPrice;
+				}
 			}
 			this.TotalSumOAllOrder += order.TeudaTotalRow;
 			this.Pikadon += (order.TeudaQuantity + order.TeudaPackQuantity * order.ItemPack) * (order.PKD || 0);
@@ -1372,6 +1377,16 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							prev[curr.SpecialID] = curr;
 							return prev;
 						}, {});
+
+						if (this.hasConcentratedSpecials && special[0].SpecialType !== 0) {
+							const allOrder = specialInAllOrder[special[0].SpecialID];
+							if (!allOrder) return prev;
+
+							for (const order of allOrder.order) {
+								prev.push(order);
+							}
+							return prev;
+						}
 
 						for (const spc of special) {
 							const { TeudaQuantity, TeudaPackQuantity, TeudaBonusQuantity, TeudaItemNetPrice, ProductID, SpecialID } = spc;

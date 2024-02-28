@@ -5779,8 +5779,11 @@
 				<ng-container *ngIf="concentratedSpecialsCartWithIntermediateQuantities$ | async as concentratedSpecialsCartWithIntermediateQuantities">
 					<tbody class="report-table__table-body">
 						<tr *ngFor="let ata of allSpecials$ | async; index as i" class="relative">
-							<td class="report-table__table-body-name clickable" (click)="handleOpenSpecialDialog(ata.SpecialID)">
+							<td class="report-table__table-body-name clickable" style="white-space: break-spaces" (click)="handleOpenSpecialDialog(ata.SpecialID)">
 								{{ ata.Name }}
+								<span *ngIf="concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID]">
+									({{ concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID].TeudaItemNetPrice | number : '1.0-2' : 'en-US' }})
+								</span>
 								<button
 									mat-raised-button
 									color="primary"

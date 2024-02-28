@@ -398,7 +398,7 @@
 													alt="photo"
 												/>
 											</div>
-											<div class="order-step__product-block-col order-step__product-block-col_input">
+											<div *ngIf="!hasConcentratedSpecials" class="order-step__product-block-col order-step__product-block-col_input">
 												<div class="row" [ngClass]="{ expandable: product.TeudaQuantity > 9999 }">
 													<h3 class="order-product__product-block-count-title">כמות</h3>
 													<div class="order-product__product-block-count-row">
