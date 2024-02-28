@@ -26,7 +26,14 @@ import { ProductCommentSelect } from 'src/app/Interfaces/SQL-reports-responses';
 import { SearchOptions, SearchPreferenceChoice } from '../search-preference/search-preference.component';
 import { CookieDict, CookieService } from 'ngx-cookie';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
-import { arithmeticWithFloatingNumber, normalizeNumber, normalizeNumberToFormattedString, normalizeNumberToMaxThreeDecimal, normalizeNumberToMaxTwoDecimal, translateDateForSQLServer } from 'src/app/Utility/functions';
+import {
+	arithmeticWithFloatingNumber,
+	normalizeNumber,
+	normalizeNumberToFormattedString,
+	normalizeNumberToMaxThreeDecimal,
+	normalizeNumberToMaxTwoDecimal,
+	translateDateForSQLServer,
+} from 'src/app/Utility/functions';
 import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { B2bService } from 'src/app/services/b2b.service';
@@ -5541,38 +5548,39 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 
 				const newOrderItem: AllOrder = {
-					ArizotPrice: quantity === 'packs' ? special.TeudaItemNetPrice * amount * product.ItemPack : 0,
-					ChangeDiscount: 0,
-					ChangePrice: 0,
-					PermPrice: special.TeudaItemNetPrice,
-					Price: special.TeudaItemNetPrice,
-					Product_Name: product.Product_Name,
-					ProductId: product.ProductId,
-					TeudaBonusQuantity: quantity === 'bonus' ? amount : 0,
-					TeudaPackQuantity: quantity === 'packs' ? amount : 0,
-					TeudaQuantity: quantity === 'singles' ? amount : 0,
-					YehidotPrice: quantity === 'singles' ? special.TeudaItemNetPrice * amount : 0,
 					Stock: product.Stock,
+					ProductId: product.ProductId,
+					Product_Name: product.Product_Name,
+					Price: special.TeudaItemNetPrice,
 					ItemPack: product.ItemPack,
-					ItemPicName: product.ItemPicName,
-					BS: product.BS,
-					qt: product.qt,
+					ItemBarcode: product.ItemBarcode,
 					BD: product.BD,
 					BP: product.BP,
 					BM: product.BM,
+					MinPrice: product.MinPrice,
+					qt: product.qt,
+					BS: product.BS,
 					PKD: product.PKD,
 					CPP: product.CPP,
-					MinPrice: product.MinPrice,
+					ChangePrice: 0,
+					ChangeDiscount: 0,
+					ArizotPrice: quantity === 'packs' ? special.TeudaItemNetPrice * amount * product.ItemPack : 0,
+					YehidotPrice: quantity === 'singles' ? special.TeudaItemNetPrice * amount : 0,
+					TeudaQuantity: quantity === 'singles' ? amount : 0,
+					TeudaPackQuantity: quantity === 'packs' ? amount : 0,
+					TeudaBonusQuantity: quantity === 'bonus' ? amount : 0,
 					IfChangePriceOrDisc: OrderState.noChangeToProduct,
 					TeudaBonusPackQuantity: 0,
 					TeudaRemark: this.duplicateOrderTeudaRemark || '',
-					TeudaItemRemark: '',
+					TeudaItemRemark: 'מבצע ' + special.SpecialID,
 					Duplicate: 'false',
 					DuplicateOrder: String(this.isDuplicateOrder),
+					PermPrice: special.TeudaItemNetPrice,
 					PriceInInput: product.Price,
 					Ptve: this._ss.VersionNumber,
 					StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
-					ItemBarcode: product.ItemBarcode,
+					ItemPicName: product.ItemPicName,
+					CPPTotalRow: (product.TeudaPackQuantity * product.ItemPack + product.TeudaQuantity) * product.CPP,
 				};
 				order.push(newOrderItem);
 				productInOrder = newOrderItem;
@@ -7379,7 +7387,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const concentratedSpecialsInCartEditting = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value;
 		const concentratedSpecialsInCart = this.concentratedSpecialsCart$.value;
 
-		concentratedSpecialsInCartEditting[specialID] ||= concentratedSpecialsInCart[specialID] ? JSON.parse(JSON.stringify(concentratedSpecialsInCart[specialID])) : { special, quantity: 0, order: [] };
+		concentratedSpecialsInCartEditting[specialID] = concentratedSpecialsInCart[specialID] ? JSON.parse(JSON.stringify(concentratedSpecialsInCart[specialID])) : { special, quantity: 0, order: [] };
 
 		if (action === 'increment') {
 			if (MaxInCart && MaxInCart <= concentratedSpecialsInCartEditting[specialID].quantity) {

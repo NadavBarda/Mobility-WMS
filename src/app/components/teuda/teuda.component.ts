@@ -1416,7 +1416,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							const PriceInInput = 0;
 							const Ptve = specialInOrder.Ptve || '';
 							const StatusInsertItem = specialInOrder.StatusInsertItem || '';
-							const CPPTotalRow = 0;
+							const CPPTotalRow = (TeudaPackQuantity * ItemPack + TeudaQuantity) * CPP;
 
 							const YehidotPrice = TeudaQuantity * TeudaItemNetPrice;
 							const ArizotPrice = TeudaPackQuantity * ItemPack * TeudaItemNetPrice;

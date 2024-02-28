@@ -6213,7 +6213,7 @@
 																<div class="order-product__item-info-count-box" style="position: relative">
 																	<button
 																		class="order-product__item-info-count-button order-product__item-info-count-button_add"
-																		(click)="quantities.mustPurchaseQuantitiesLeft ? null : concentratedSpecialQuantityChange(prod.product, 'packs', 'plus', 1)"
+																		(click)="!quantities.mustPurchaseQuantitiesLeft ? null : concentratedSpecialQuantityChange(prod.product, 'packs', 'plus', 1)"
 																		style="position: relative"
 																	></button>
 																	<div

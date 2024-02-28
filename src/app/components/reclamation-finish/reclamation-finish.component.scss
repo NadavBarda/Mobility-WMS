@@ -1,3 +1,7 @@
+* {
+	zoom: 1;
+}
+
 /* order cart style */
 .order-header {
 	padding-top: 20px;
@@ -1135,10 +1139,6 @@
 		right: initial;
 		left: 4%;
 		transform: translateY(-50%);
-	}
-
-	.order-cart__popup {
-		padding-top: 40px;
 	}
 
 	.order-cart__popup-image {
