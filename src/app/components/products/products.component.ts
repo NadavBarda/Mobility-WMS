@@ -6399,9 +6399,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 					this.HistoryaParitVar.sort((a, b) => new Date(b.DocCreateDate).getTime() - new Date(a.DocCreateDate).getTime());
 
+					if (this.HistoryaParitVar?.length) {
 					setTimeout(() => {
 						this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView();
 					}, 10);
+					}
 				},
 				error: () => {
 					this.HistoryaParitVar = null;
@@ -6411,9 +6413,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		} else {
 			this.loadingHistoryaParit = false;
 
+			if (this.HistoryaParitVar?.length) {
 			setTimeout(() => {
 				this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView();
 			}, 10);
+			}
 		}
 
 		this.HistoryaParitPop = true;

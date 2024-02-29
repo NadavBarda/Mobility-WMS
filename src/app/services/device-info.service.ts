@@ -11,6 +11,7 @@ export const DESKTOP_RESOLUTION_CUTOFF = 1100;
 export class DeviceInfoService {
 	constructor(private _platform: Platform) {}
 	isWebview$ = new BehaviorSubject(navigator.userAgent && navigator.userAgent.includes('wv'));
+	isSamsungBrowser$ = new BehaviorSubject(navigator.userAgent && navigator.userAgent.includes('SamsungBrowser'));
 	shouldShowNativeControls$ = new BehaviorSubject(this._platform.ANDROID || this._platform.IOS || innerWidth < 500);
 	shouldntShowNativeControls$ = this.shouldShowNativeControls$.pipe(map(v => !v));
 
