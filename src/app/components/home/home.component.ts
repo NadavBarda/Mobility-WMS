@@ -23,7 +23,6 @@ import { TruckDistributionService } from 'src/app/services/truck-distribution.se
 import { LikutNavigation } from 'src/app/Interfaces/likut';
 import { TruckDistributionNavigation, TruckDistributionUsers } from 'src/app/Interfaces/truck-distribution';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
-import { HebrewCalendar, HDate, Location, Event, CalOptions } from '@hebcal/core';
 import { UserService } from 'src/app/services/user.service';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { StorageService } from 'src/app/services/storage.service';
@@ -41,6 +40,7 @@ import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
+import { DeviceInfoService } from 'src/app/services/device-info.service';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -70,6 +70,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		private dialog: MatDialog,
 		private _cc: CreditCardService,
 		private _date: DateAdapter<any, 'he-IL'>,
+		public _device: DeviceInfoService,
 	) {
 		super();
 	}
@@ -228,15 +229,15 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 		this._ss.cleanupReports();
 		try {
-			if ('getBattery' in window.navigator) {
-				const navigatoryOverrideForBattery: any = window.navigator;
-				const batteryLevel = await navigatoryOverrideForBattery.getBattery();
+			// samsung browser doesn't support getBattery, even if it is present in navigator. no error, just early return of ngOnInit
+			if (!this._device.isSamsungBrowser$.value || !('getBattery' in window.navigator)) {
+				throw new Error();
+			}
+			const navigatoryOverrideForBattery: any = window.navigator;
+			const batteryLevel = await navigatoryOverrideForBattery.getBattery();
 
-				if (batteryLevel) {
-					this.battery = batteryLevel.level * 100;
-
-					// alert('הסוללה שלך נמוכה, יש להחליף אותה');
-				}
+			if (batteryLevel) {
+				this.battery = batteryLevel.level * 100;
 			}
 		} catch (error) {
 			this.battery = 'לא ניתן לקבל נתונים';
