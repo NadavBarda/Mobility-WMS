@@ -761,7 +761,7 @@
 											(click)="showHideProductDetailPopup(false)"
 											style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
 										>
-										<!-- <div
+											<!-- <div
 											class="product-detail__item-image image"
 											(click)="showHideProductDetailPopup(false)"
 											style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
@@ -5786,7 +5786,7 @@
 						<tr *ngFor="let ata of allSpecials$ | async; index as i" class="relative">
 							<td class="report-table__table-body-name clickable" style="white-space: break-spaces" (click)="handleOpenSpecialDialog(ata.SpecialID)">
 								{{ ata.Name }}
-								<span *ngIf="concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID]">
+								<span *ngIf="concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID]?.TeudaItemNetPrice">
 									({{ concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID].TeudaItemNetPrice | number : '1.0-2' : 'en-US' }})
 								</span>
 								<button
@@ -6223,19 +6223,18 @@
 																	></button>
 																	<div
 																		class="order-product__item-info-count-input"
-																		(click)="concentratedMoveToProductCard(prod.product, 2)"
 																		*ngIf="prod.product.qt === 0 || prod.product.qt === 2"
 																		[ngClass]="{ active: prod.product.TeudaPackQuantity }"
 																		style="font-weight: 700; font-size: 20px"
 																	>
-																		{{ prod.product.TeudaPackQuantity }}
+																		{{ prod.product.TeudaPackQuantity || 0 }}
 																	</div>
 																	<div
 																		class="order-product__item-info-count-input"
 																		*ngIf="prod.product.qt === 1 || prod.product.qt === 3"
 																		style="font-weight: 700; font-size: 20px; color: red"
 																	>
-																		{{ prod.product.TeudaPackQuantity }}
+																		{{ prod.product.TeudaPackQuantity || 0 }}
 																	</div>
 																	<button
 																		class="order-product__item-info-count-button"
@@ -6259,19 +6258,18 @@
 																	></button>
 																	<div
 																		class="order-product__item-info-count-input"
-																		(click)="concentratedMoveToProductCard(prod.product, 1)"
 																		*ngIf="prod.product.qt === 0 || prod.product.qt === 3"
 																		[ngClass]="{ active: prod.product.TeudaQuantity }"
 																		style="font-weight: 700; font-size: 20px"
 																	>
-																		{{ prod.product.TeudaQuantity }}
+																		{{ prod.product.TeudaQuantity || 0 }}
 																	</div>
 																	<div
 																		class="order-product__item-info-count-input"
 																		*ngIf="prod.product.qt === 1 || prod.product.qt === 2"
 																		style="font-weight: 700; font-size: 20px; color: red"
 																	>
-																		{{ prod.product.TeudaQuantity }}
+																		{{ prod.product.TeudaQuantity || 0 }}
 																	</div>
 																	<button
 																		class="order-product__item-info-count-button"
@@ -6288,22 +6286,10 @@
 																	(click)="!quantities.receiveBonusQuantitiesLeft ? null : concentratedSpecialQuantityChange(prod.product, 'bonus', 'plus', 1)"
 																	style="position: relative"
 																></button>
-																<div
-																	class="order-product__item-info-count-input"
-																	(click)="concentratedMoveToProductCard(prod.product, 1)"
-																	*ngIf="prod.product.qt === 0 || prod.product.qt === 3"
-																	[ngClass]="{ active: prod.product.TeudaBonusQuantity }"
-																	style="font-weight: 700; font-size: 20px"
-																>
-																	{{ prod.product.TeudaBonusQuantity }}
+																<div class="order-product__item-info-count-input" [ngClass]="{ active: prod.product.TeudaBonusQuantity }" style="font-weight: 700; font-size: 20px">
+																	{{ prod.product.TeudaBonusQuantity || 0 }}
 																</div>
-																<div
-																	class="order-product__item-info-count-input"
-																	*ngIf="prod.product.qt === 1 || prod.product.qt === 2"
-																	style="font-weight: 700; font-size: 20px; color: red"
-																>
-																	{{ prod.product.TeudaBonusQuantity }}
-																</div>
+
 																<button
 																	class="order-product__item-info-count-button"
 																	(click)="concentratedSpecialQuantityChange(prod.product, 'bonus', 'minus', 1)"

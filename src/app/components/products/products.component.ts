@@ -6400,9 +6400,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this.HistoryaParitVar.sort((a, b) => new Date(b.DocCreateDate).getTime() - new Date(a.DocCreateDate).getTime());
 
 					if (this.HistoryaParitVar?.length) {
-					setTimeout(() => {
-						this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView();
-					}, 10);
+						setTimeout(() => {
+							this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView();
+						}, 10);
 					}
 				},
 				error: () => {
@@ -6414,9 +6414,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.loadingHistoryaParit = false;
 
 			if (this.HistoryaParitVar?.length) {
-			setTimeout(() => {
-				this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView();
-			}, 10);
+				setTimeout(() => {
+					this.rightSideOfTableHistoriyaOrDohot.nativeElement.scrollIntoView();
+				}, 10);
 			}
 		}
 
@@ -7136,6 +7136,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 					if (!special) return filteredProducts;
 
+					if (!special.order?.length)
+						return filteredProducts.map(prod => ({ ...prod, product: { ...prod.product, TeudaPackQuantity: 0, TeudaQuantity: 0, TeudaBonusQuantity: 0 } }));
+
 					for (const item of special.order) {
 						const product = filteredProducts.find(prod => prod.product.ProductId === item.ProductId);
 
@@ -7391,7 +7394,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const concentratedSpecialsInCartEditting = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value;
 		const concentratedSpecialsInCart = this.concentratedSpecialsCart$.value;
 
-		concentratedSpecialsInCartEditting[specialID] = concentratedSpecialsInCart[specialID] ? JSON.parse(JSON.stringify(concentratedSpecialsInCart[specialID])) : { special, quantity: 0, order: [] };
+		concentratedSpecialsInCartEditting[specialID] ||= concentratedSpecialsInCart[specialID] ? JSON.parse(JSON.stringify(concentratedSpecialsInCart[specialID])) : { special, quantity: 0, order: [] };
 
 		if (action === 'increment') {
 			if (MaxInCart && MaxInCart <= concentratedSpecialsInCartEditting[specialID].quantity) {
@@ -7407,6 +7410,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (concentratedSpecialsInCartEditting[specialID].quantity <= 0) {
 			delete concentratedSpecialsInCartEditting[specialID];
+			delete concentratedSpecialsInCart[specialID];
+			delete this.specialsInCart[specialID];
+			this.concentratedSpecialsCart$.next(concentratedSpecialsInCart);
+			this.refreshSpecials();
+			this.AllOrder = this.AllOrder.filter(ord => ord.SpecialID !== specialID);
+			this.GeneralFunction();
 		}
 
 		this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.next(concentratedSpecialsInCartEditting);
