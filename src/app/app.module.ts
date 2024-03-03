@@ -18,7 +18,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DohotComponent } from './components/dohot/dohot.component';
 import { MobilitydashbordComponent } from './components/mobilitydashbord/mobilitydashbord.component';
 import { DailyreportComponent } from './components/dailyreport/dailyreport.component';
-import { DailyreporteachComponent } from './components/dailyreporteach/dailyreporteach.component';
+import { DailyReportEachComponent } from './components/dailyreporteach/daily-report-each.component';
 import { DohotteudotComponent } from './components/dohotteudot/dohotteudot.component';
 import { DohotteudoteachComponent } from './components/dohotteudoteach/dohotteudoteach.component';
 import { DohotmotzarimComponent } from './components/dohotmotzarim/dohotmotzarim.component';
@@ -163,6 +163,7 @@ import { CustomSvgComponent } from './components/svg/custom-svg.component';
 import { ReportDashboardItemComponent } from './components/report-dashboard-item/report-dashboard-item.component';
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import { SetTextColorToFitBackgroundContrastDirective } from './Directives/set-text-color-to-fit-background-contrast.directive';
+import { SliderToggleComponent } from './components/slider-toggle/slider-toggle.component';
 
 @NgModule({
 	declarations: [
@@ -180,7 +181,7 @@ import { SetTextColorToFitBackgroundContrastDirective } from './Directives/set-t
 		DohotComponent,
 		MobilitydashbordComponent,
 		DailyreportComponent,
-		DailyreporteachComponent,
+		DailyReportEachComponent,
 		DohotteudotComponent,
 		DohotteudoteachComponent,
 		DohotmotzarimComponent,
@@ -307,7 +308,8 @@ import { SetTextColorToFitBackgroundContrastDirective } from './Directives/set-t
 		IsB2BSpecialProductPipe,
 		CustomSvgComponent,
 		ReportDashboardItemComponent,
-  SetTextColorToFitBackgroundContrastDirective,
+		SetTextColorToFitBackgroundContrastDirective,
+  SliderToggleComponent,
 	],
 	imports: [
 		BrowserModule,

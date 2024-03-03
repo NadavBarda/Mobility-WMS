@@ -29,6 +29,7 @@ export type Special = {
 	SpecialDescription: string;
 	length?: number;
 	Color?: string;
+	BonusType?: SpecialBonusType;
 };
 
 export interface specialPostBody extends specialPatchBodyEdit {
@@ -55,7 +56,11 @@ export interface specialPostBody extends specialPatchBodyEdit {
 	// PriceCode: number;
 	MaxInCart: number;
 	Name: string;
+	BonusType?: SpecialBonusType;
 }
+
+export type SpecialBonusType = 'single' | 'packs';
+
 export interface specialPatchBodyEdit {
 	SpecialID: number;
 	SpecialStatus: number;

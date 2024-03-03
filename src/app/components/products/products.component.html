@@ -760,8 +760,13 @@
 											class="product-detail__item-image image"
 											(click)="showHideProductDetailPopup(false)"
 											style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
-											*ngIf="!isTestEnvForPictureSnapScroll; else multipleImagesScrollBlock"
 										>
+											<!-- <div
+											class="product-detail__item-image image"
+											(click)="showHideProductDetailPopup(false)"
+											style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
+											*ngIf="!isTestEnvForPictureSnapScroll; else multipleImagesScrollBlock"
+										> -->
 											<img *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 											<img
 												src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
@@ -773,14 +778,14 @@
 											/>
 										</div>
 									</ng-container>
-									<ng-template #multipleImagesScrollBlock>
+									<!-- <ng-template #multipleImagesScrollBlock>
 										<div class="scrollable-image-container">
 											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />
 											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />
 											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />
 											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />
 										</div>
-									</ng-template>
+									</ng-template> -->
 
 									<ng-container *ngIf="!isCatalogAgent && !isRallyanceReclamation">
 										<div class="product-detail__item-price-row" *ngIf="_ss.CustomerInformation.ProductDescription === '1' && ap.ItemExtra2">
@@ -5781,7 +5786,7 @@
 						<tr *ngFor="let ata of allSpecials$ | async; index as i" class="relative">
 							<td class="report-table__table-body-name clickable" style="white-space: break-spaces" (click)="handleOpenSpecialDialog(ata.SpecialID)">
 								{{ ata.Name }}
-								<span *ngIf="concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID]">
+								<span *ngIf="concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID]?.TeudaItemNetPrice">
 									({{ concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID].TeudaItemNetPrice | number : '1.0-2' : 'en-US' }})
 								</span>
 								<button
@@ -5950,7 +5955,8 @@
 						<ng-container *ngIf="isConcentratedSpecialViewOpen$ | async; else normalConcentratedTotalQuantityBlock">
 							<ng-container *ngIf="concentratedSpecialCurrentlyEdittingQuantities$ | async as quantities">
 								<div class="text-2xl" [ngClass]="{ 'quantities-ok': quantities.current === quantities.needed }">
-									{{ concentratedSpecialTabsText$ | async }} (<span>{{ quantities.current }}</span> מתוך <span>{{ quantities.needed }}</span
+									{{ concentratedSpecialTabsText$ | async }} (<span>{{ quantities.current | number : '1.0-2' : 'en-US' }}</span> מתוך
+									<span>{{ quantities.needed | number : '1.0-2' : 'en-US' }}</span
 									>)
 								</div>
 								<button class="concentrated-special-button-submit text-xl" [disabled]="!quantities.canFinish" (click)="handleFinishSpecialConcentrated()">סיים</button>
@@ -6218,19 +6224,18 @@
 																	></button>
 																	<div
 																		class="order-product__item-info-count-input"
-																		(click)="concentratedMoveToProductCard(prod.product, 2)"
 																		*ngIf="prod.product.qt === 0 || prod.product.qt === 2"
 																		[ngClass]="{ active: prod.product.TeudaPackQuantity }"
 																		style="font-weight: 700; font-size: 20px"
 																	>
-																		{{ prod.product.TeudaPackQuantity }}
+																		{{ prod.product.TeudaPackQuantity || 0 }}
 																	</div>
 																	<div
 																		class="order-product__item-info-count-input"
 																		*ngIf="prod.product.qt === 1 || prod.product.qt === 3"
 																		style="font-weight: 700; font-size: 20px; color: red"
 																	>
-																		{{ prod.product.TeudaPackQuantity }}
+																		{{ prod.product.TeudaPackQuantity || 0 }}
 																	</div>
 																	<button
 																		class="order-product__item-info-count-button"
@@ -6254,19 +6259,18 @@
 																	></button>
 																	<div
 																		class="order-product__item-info-count-input"
-																		(click)="concentratedMoveToProductCard(prod.product, 1)"
 																		*ngIf="prod.product.qt === 0 || prod.product.qt === 3"
 																		[ngClass]="{ active: prod.product.TeudaQuantity }"
 																		style="font-weight: 700; font-size: 20px"
 																	>
-																		{{ prod.product.TeudaQuantity }}
+																		{{ prod.product.TeudaQuantity || 0 }}
 																	</div>
 																	<div
 																		class="order-product__item-info-count-input"
 																		*ngIf="prod.product.qt === 1 || prod.product.qt === 2"
 																		style="font-weight: 700; font-size: 20px; color: red"
 																	>
-																		{{ prod.product.TeudaQuantity }}
+																		{{ prod.product.TeudaQuantity || 0 }}
 																	</div>
 																	<button
 																		class="order-product__item-info-count-button"
@@ -6277,28 +6281,20 @@
 															</div>
 														</ng-container>
 														<div class="order-product__item-info-count order-product__item-info-count_big" *ngSwitchCase="1" style="padding: 0; width: 100%" dir="ltr">
+															<h3 class="order-product__item-info-count-title" *ngIf="!hideSingles && !prod.product.hideSingles" style="font-size: 16px; font-weight: 550">יחידות</h3>
+															<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot && !prod.product.hidePacks" style="font-size: 16px; font-weight: 550">
+																{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+															</h3>
 															<div class="order-product__item-info-count-box" style="position: relative">
 																<button
 																	class="order-product__item-info-count-button order-product__item-info-count-button_add"
 																	(click)="!quantities.receiveBonusQuantitiesLeft ? null : concentratedSpecialQuantityChange(prod.product, 'bonus', 'plus', 1)"
 																	style="position: relative"
 																></button>
-																<div
-																	class="order-product__item-info-count-input"
-																	(click)="concentratedMoveToProductCard(prod.product, 1)"
-																	*ngIf="prod.product.qt === 0 || prod.product.qt === 3"
-																	[ngClass]="{ active: prod.product.TeudaBonusQuantity }"
-																	style="font-weight: 700; font-size: 20px"
-																>
-																	{{ prod.product.TeudaBonusQuantity }}
+																<div class="order-product__item-info-count-input" [ngClass]="{ active: prod.product.TeudaBonusQuantity }" style="font-weight: 700; font-size: 20px">
+																	{{ prod.product.TeudaBonusQuantity || 0 }}
 																</div>
-																<div
-																	class="order-product__item-info-count-input"
-																	*ngIf="prod.product.qt === 1 || prod.product.qt === 2"
-																	style="font-weight: 700; font-size: 20px; color: red"
-																>
-																	{{ prod.product.TeudaBonusQuantity }}
-																</div>
+
 																<button
 																	class="order-product__item-info-count-button"
 																	(click)="concentratedSpecialQuantityChange(prod.product, 'bonus', 'minus', 1)"

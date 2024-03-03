@@ -18,7 +18,7 @@ import { ClientsComponent } from './components/clients/clients.component';
 import { ClientteudotComponent } from './components/clientteudot/clientteudot.component';
 import { ClientteudoteachComponent } from './components/clientteudoteach/clientteudoteach.component';
 import { DailyreportComponent } from './components/dailyreport/dailyreport.component';
-import { DailyreporteachComponent } from './components/dailyreporteach/dailyreporteach.component';
+import { DailyReportEachComponent } from './components/dailyreporteach/daily-report-each.component';
 import { DohbakaraComponent } from './components/dohbakara/dohbakara.component';
 import { DohmechiraComponent } from './components/dohmechira/dohmechira.component';
 import { DohotComponent } from './components/dohot/dohot.component';
@@ -156,7 +156,7 @@ const routes: Routes = [
 	{ path: 'daily-invoices', component: DailyInvoicesComponent },
 	{ path: 'daily-invoices-admin', component: DailyInvoicesComponent },
 	{ path: 'daily-report', component: DailyreportComponent },
-	{ path: 'daily-report-each', component: DailyreporteachComponent },
+	{ path: 'daily-report-each', component: DailyReportEachComponent },
 	{ path: 'dashboard-receipts', component: DashboardReceiptsComponent },
 	{ path: 'dashboard-receipts-agent', component: DashboardReceiptsComponent },
 	{ path: 'developer-info', loadChildren: () => import('./modules/developer/developer.module').then(m => m.DeveloperInfoModule) },

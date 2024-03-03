@@ -294,7 +294,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	handleGetLikutDetails(task: LikutDisplayNewRoute) {
 		const teudanumArray = [task.TeudaNum];
-		this.pipeADestroyer(this._ss.getLikutByTeudaNumSub(teudanumArray)).subscribe({
+		this.pipeADestroyer(this._ss.getLikutByTeudaNumSubHistory(teudanumArray)).subscribe({
 			next: res => {
 				if (typeof res === 'string') {
 					alert(this._text.store.taskConnectionError);

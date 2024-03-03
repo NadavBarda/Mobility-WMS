@@ -880,7 +880,19 @@ input[type='number'] {
 	max-height: 90vh;
 }
 
-mat-accordion{
+mat-accordion {
 	overflow: auto;
-	
+}
+
+.popup__content {
+	& * {
+		zoom: initial;
+	}
+}
+
+.mat-slider-prefix{
+	cursor:pointer;
+	user-select: none;
+	margin:0;
+	margin-inline-end: 0.5rem;
 }

@@ -10,7 +10,7 @@ import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 // import { Users } from 'src/app/Interfaces/users';
 import { specialMock } from './specialMock';
 // import { allocationMock } from './allocationMock';
-import { specialPostBody, specialPatchBodyEdit, Special, SpecialObjectHash, typeOfSpecials } from './../../Interfaces/special';
+import { specialPostBody, specialPatchBodyEdit, Special, SpecialObjectHash, typeOfSpecials, SpecialBonusType } from './../../Interfaces/special';
 import {
 	AllClients,
 	AllProducts,
@@ -31,6 +31,8 @@ import { Users } from 'src/app/Interfaces/users';
 import { MustIncludeProductsForm, MustIncludeProductsService } from 'src/app/services/must-include-products.service';
 import { ValidateArrayLength, validateThatIsNumber } from 'src/app/Utility/FormValidators';
 import { AlertService } from 'src/app/services/alert.service';
+import { environment } from 'src/environments/environment';
+import { SliderToggleChangeEvent } from '../slider-toggle/slider-toggle.component';
 
 type ArrayValues = 'agents' | 'clients' | 'productsA' | 'productsB';
 interface Product extends AllProducts {
@@ -128,7 +130,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	// clients = new FormControl<string[]>([],Validators.required);
 	products = new FormControl<Product | string>('');
 
-	selectedProducts = new FormControl<Product[]>([], { nonNullable: true, validators: ValidateArrayLength });
+	selectedProducts = new FormControl<(Product & { bonusType: SpecialBonusType })[]>([], { nonNullable: true, validators: ValidateArrayLength });
 	specialStatusControl = new FormControl<0 | 1 | 2>(0, { nonNullable: true, validators: Validators.required });
 
 	isEdittingSpecial = false;
@@ -142,6 +144,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	multiCompany = false;
 
 	canPickSpecialsType = this._ss.CustomerInformation?.HasSpecialsType === '1';
+	canPickBonusType = this._ss.CustomerInformation?.HasSpecialsTypeBonusPacks === '1' || environment.development;
 	typeOfSpecials = typeOfSpecials;
 
 	canSeeAddNewProductButton = true;
@@ -419,7 +422,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	handleProductSelect(event: MatAutocompleteSelectedEvent): void {
 		this.selectedProducts.setValue([
 			...this.selectedProducts.value,
-			{ ...event.option.value, TeudaBonusQuantity: 0, TeudaPackQuantity: 0, TeudaQuantity: 0, TeudaItemNetPrice: event.option.value.Price },
+			{ ...event.option.value, TeudaBonusQuantity: 0, TeudaPackQuantity: 0, TeudaQuantity: 0, TeudaItemNetPrice: event.option.value.Price, bonusType: 'single' },
 		]);
 		this.products.reset();
 		this.addProductPressed = false;
@@ -760,11 +763,9 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		}
 		this.isProductsPopupOpen = true;
 
-		if (this.form.controls.SpecialType.value !== 0) {
-			this.canSeeAddNewProductButton = false;
-			if (!this.selectedProducts.value.length) {
-				this.addProductPressed = true;
-			}
+		this.canSeeAddNewProductButton = this.form.controls.SpecialType.value === 0;
+		if (this.form.controls.SpecialType.value !== 0 && !this.selectedProducts.value.length) {
+			this.addProductPressed = true;
 		}
 	}
 
@@ -825,6 +826,8 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			TeudaPackQuantity: prd.TeudaPackQuantity,
 			Stock: 0,
 			Client_Id: '0',
+			SpecialType,
+			BonusType: prd.bonusType || 'single',
 		}));
 		// const body = {Name,Company} = this.form.value
 
@@ -1057,6 +1060,16 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 				},
 			});
 		});
+	}
+
+	log(content) {
+		console.log(content);
+	}
+
+	toggleProductBonusType(i: number, newValue: SliderToggleChangeEvent) {
+		const newBonusType = newValue === 'label' ? 'packs' : 'single';
+		this.selectedProducts.value[i].bonusType = newBonusType;
+		this.selectedProducts.setValue(this.selectedProducts.value);
 	}
 }
 

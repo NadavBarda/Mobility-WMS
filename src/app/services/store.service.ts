@@ -138,7 +138,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V650.6';
+	VersionNumber = 'V650.7';
 
 	SaveTeudotDohot = null;
 
@@ -1455,6 +1455,9 @@ export class StoreService {
 	}
 	getLikutByTeudaNumSub(TeudaNum: string[]) {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
+	}
+	getLikutByTeudaNumSubHistory(TeudaNum: string[]) {
+		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub-history`, { TeudaNum });
 	}
 
 	getAllForLikutReport(mode: 'all' | 'all-history' | 'all-after-checker' | 'unassigned' | 'not-fulfilled' | 'no-status') {

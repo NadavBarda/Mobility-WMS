@@ -26,8 +26,10 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 import { MatTreeModule } from '@angular/material/tree';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatTabsModule } from '@angular/material/tabs';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 const modules = [
+	MatSlideToggleModule,
 	MatTabsModule,
 	MatProgressSpinnerModule,
 	MatExpansionModule,

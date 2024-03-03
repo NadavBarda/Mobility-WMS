@@ -16,7 +16,7 @@ import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { AllClientsLocal } from 'src/app/Interfaces/clients';
 import { B2bService } from 'src/app/services/b2b.service';
 import { environment } from 'src/environments/environment';
-import { normalizeNumber } from 'src/app/Utility/functions';
+import { normalizeNumber, normalizeNumberToMaxThreeDecimal } from 'src/app/Utility/functions';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { StorageService } from 'src/app/services/storage.service';
@@ -333,7 +333,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this.ShowExit = true;
 			}
 		}
-
 
 		this.online = window.navigator.onLine;
 
@@ -2376,10 +2375,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					}, {});
 
 					if (this.hasConcentratedSpecials && special[0].SpecialType !== 0) {
+						const bonusType = special[0].BonusType;
 						const allOrder = specialInAllOrder[special[0].SpecialID];
 						if (!allOrder) return prev;
 
 						for (const order of allOrder.order) {
+							if (bonusType === 'packs') {
+								order.TeudaBonusQuantity = normalizeNumberToMaxThreeDecimal(order.TeudaBonusQuantity * order.ItemPack);
+							}
 							prev.push(order);
 						}
 						return prev;
