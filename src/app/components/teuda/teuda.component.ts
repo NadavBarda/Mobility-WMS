@@ -7,14 +7,14 @@ import { BehaviorSubject, Subject, Subscription, takeUntil } from 'rxjs';
 import { ReclamationReasonsResponse } from 'src/app/Interfaces/reclamations';
 import { Product } from 'src/app/Interfaces/product';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
-import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash } from 'src/app/Interfaces/special';
+import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash, specialsTypesEnum } from 'src/app/Interfaces/special';
 import { MatDialog } from '@angular/material/dialog';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { OrderState, Product2 } from 'src/app/Interfaces/all-products';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { TextService } from 'src/app/services/text.service';
-import { normalizeNumber } from 'src/app/Utility/functions';
+import { normalizeNumber, normalizeNumberToMaxThreeDecimal } from 'src/app/Utility/functions';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { ItemPacks } from 'src/app/Interfaces/SQL-morning-responses';
@@ -1379,11 +1379,15 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							return prev;
 						}, {});
 
-						if (this.hasConcentratedSpecials && special[0].SpecialType !== 0) {
+						if (this.hasConcentratedSpecials && special[0].SpecialType !== specialsTypesEnum.NORMAL) {
+							const bonusType = special[0].BonusType;
 							const allOrder = specialInAllOrder[special[0].SpecialID];
 							if (!allOrder) return prev;
 
 							for (const order of allOrder.order) {
+								if (bonusType === 'packs') {
+									order.TeudaBonusQuantity = normalizeNumberToMaxThreeDecimal(order.TeudaBonusQuantity * order.ItemPack);
+								}
 								prev.push(order);
 							}
 							return prev;

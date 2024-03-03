@@ -465,6 +465,8 @@
 									(keyup)="productInputsChanged('TeudaBonusQuantity', $event, i)"
 								/>
 							</mat-form-field>
+
+							<app-slider-toggle (checkedChange)="toggleProductBonusType(i, $event)" *ngIf="canPickBonusType" label="אר'" prefixLabel="יח'"></app-slider-toggle>
 						</td>
 						<td *ngIf="!isEdittingSpecial">
 							<button mat-icon-button (click)="removeItem(i)">

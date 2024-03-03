@@ -325,8 +325,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			receiveBonusNeeded = relevantSpecial.TeudaBonusQuantity * special.quantity;
 
+			const multiplyBonusByItemPack = specialAllOrderIntermediate.special[0].BonusType === 'packs';
+
+			if (multiplyBonusByItemPack) {
+				receiveBonusNeeded *= mainProduct?.ItemPack || 1;
+			}
+
 			receiveBonusCurrent = specialAllOrderIntermediate.order.reduce((quantity, order) => {
-				return quantity + (order?.TeudaBonusQuantity || 0);
+				const product = this.productsHash[order.ProductId] as Product2;
+
+				return quantity + (order?.TeudaBonusQuantity || 0) * (multiplyBonusByItemPack ? product?.ItemPack || 0 : 1);
 			}, 0);
 
 			const mustPurchaseQuantitiesLeft = mustPurchaseCurrent - mustPurchaseNeeded;
@@ -341,7 +349,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				needed: receiveBonusNeeded,
 				mustPurchaseQuantitiesLeft,
 				receiveBonusQuantitiesLeft,
-				canFinish: mustPurchaseQuantitiesLeft === 0 && receiveBonusQuantitiesLeft === 0,
+				canFinish: mustPurchaseQuantitiesLeft < 1 && mustPurchaseQuantitiesLeft > -1 && receiveBonusQuantitiesLeft < 1 && receiveBonusQuantitiesLeft > -1,
 			};
 		}),
 	);
@@ -7136,8 +7144,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 					if (!special) return filteredProducts;
 
-					if (!special.order?.length)
-						return filteredProducts.map(prod => ({ ...prod, product: { ...prod.product, TeudaPackQuantity: 0, TeudaQuantity: 0, TeudaBonusQuantity: 0 } }));
+					if (!special.order?.length) return filteredProducts.map(prod => ({ ...prod, product: { ...prod.product, TeudaPackQuantity: 0, TeudaQuantity: 0, TeudaBonusQuantity: 0 } }));
 
 					for (const item of special.order) {
 						const product = filteredProducts.find(prod => prod.product.ProductId === item.ProductId);

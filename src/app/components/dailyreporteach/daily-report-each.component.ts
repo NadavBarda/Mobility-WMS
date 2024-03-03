@@ -8,11 +8,11 @@ import { Order } from 'src/app/Interfaces/order';
 import { TextService } from 'src/app/services/text.service';
 
 @Component({
-	selector: 'app-dailyreporteach',
-	templateUrl: './dailyreporteach.component.html',
-	styleUrls: ['./dailyreporteach.component.scss'],
+	selector: 'app-daily-report-each',
+	templateUrl: './daily-report-each.component.html',
+	styleUrls: ['./daily-report-each.component.scss'],
 })
-export class DailyreporteachComponent implements OnInit {
+export class DailyReportEachComponent implements OnInit {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
 
 	public TeudotDetailsEach = this._ss.TeudotDetailsEach || [{ Client_Name: '' }];
@@ -91,13 +91,6 @@ export class DailyreporteachComponent implements OnInit {
 		}
 
 		console.log({ TeudotDetailsEach: this.TeudotDetailsEach, DocTypePerClient: this.DocTypePerClient });
-
-		// const allDocTypeLS = localStorage.getItem('AllDocTypesSave')
-
-		// if (allDocTypeLS) {
-		//   this.clientAllDocTypes = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave')))
-		//   console.log(this.clientAllDocTypes);
-		// }
 
 		const [{ TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5 }] = this.TeudotDetailsEach;
 		this.remarksArr = [TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5];
@@ -269,238 +262,9 @@ export class DailyreporteachComponent implements OnInit {
 	}
 
 	getRemarkHeader(i: number) {
-		switch (i) {
-			case 0:
-				return 'הערה ראשית';
-			case 1:
-				return 'הערה 1';
-			case 2:
-				return 'הערה 2';
-			case 3:
-				return 'הערה 3';
-			case 4:
-				return 'הערה 4';
-
-			default:
-				return 'הערה 5';
+		if (i === 0) {
+			return 'הערה ראשית';
 		}
+		return `הערה ${i}`;
 	}
-
-	// @ViewChild('toPrint', { static: true }) content: ElementRef;
-
-	// public SavePDF(): void {
-	//   const doc = new jsPDF();
-	//   // console.log(doc.getFontList())
-	//   doc.text("Hello!", 10, 10);
-
-	//   doc.setFont('P5sMzZCDf9_T_10bxCF8jA');
-
-	// doc.addFont('https://fonts.gstatic.com/s/arimo/v27/P5sMzZCDf9_T_10XxCF8jA.woff2', 'Arimo', 'normal', '500')
-	// doc.setFont('Arimo')
-
-	// doc.setFont('Arial')
-
-	// doc.setR2L(true)
-
-	// doc.text("שלום!", 10, 20);
-	// doc.text("World!", 10, 30);
-	// doc.save("a4.pdf");
-	// const content:HTMLElement = this.content.nativeElement
-	// content.style.display = 'block'
-	// setTimeout(() => {
-
-	// doc.html(content,{callback:()=>{
-	//   // content.style.display = 'hidden'
-	//   doc
-	//   doc.save('a4.pdf')
-	// },  autoPaging: 'text',x:0,y:0})
-
-	// },0)
-
-	//     // const DATA = this.content.nativeElement;
-	//     // html2canvas(DATA).then(canvas => {
-	//     //   const FILEURI = canvas.toDataURL()
-	//     //   const doc: jsPDF = new jsPDF();
-	//     //   doc.addImage(FILEURI, 'PNG', 0, 0, 820,3058.1875 )
-	//     //   doc.save()
-
-	//     // })
-	//     // doc.html(DATA, {
-
-	//     //    callback: (doc) => {
-	//     //      doc.output("dataurlnewwindow");
-	//     //    }
-	//     // });
-
-	//     const content = this.content.nativeElement;
-	//     // const doc = new jsPDF({orientation:'p',unit:'px',format:'a4',hotfixes:['px_scaling']});
-	//     // doc.html(content,{callback: function (doc) {
-	//     //   doc.save();
-	//     // }, x:0,y:0,width:400,windowWidth:820});
-
-	//     // doc.save('test.pdf');
-
-	//     // const options = {background: "white", height: this.content.nativeElement.clientHeight, width: this.content.nativeElement.clientWidth};
-
-	//     html2canvas(this.content.nativeElement,{}).then((canvas) => {
-
-	//       //Initialize JSPDF
-	//       let doc = new jsPDF();
-	//     //   //Converting canvas to Image
-	//     //   canvas.toBlob(function(blob) {
-	//     //     saveAs(blob, 'my_image.jpg');
-	//     //   });
-	//     let imgData = canvas.toDataURL();
-
-	//     // this.saveAs(imgData, 'file-name.png');
-	//     //Add image Canvas to PDF
-	//     doc.addImage(imgData, 'PNG', 0, 0,800,3500);
-
-	//     let pdfOutput = doc.output();
-	//     // using ArrayBuffer will allow you to put image inside PDF
-	//     let buffer = new ArrayBuffer(pdfOutput.length);
-	//     let array = new Uint8Array(buffer);
-	//     for (let i = 0; i < pdfOutput.length; i++) {
-	//         array[i] = pdfOutput.charCodeAt(i);
-	//     }
-
-	//     // //Name of pdf
-	//     const fileName = "example.pdf";
-
-	//     // // Make file
-	//     doc.save(fileName);
-
-	//     });
-	//   }
-
-	//  public generatePdf(){
-	//     setTimeout(() => {
-
-	//     const content = this.content.nativeElement;
-
-	//     html2canvas(content,{
-	//               onclone: function(){
-	//                 content.style.display = 'block';
-	//               },scale: 2}).then(canvas => {
-
-	//           //detect browser
-	//           // let browserName = this.browserName;
-
-	//           const paddingTop = 12;
-	//           const imgWidth = 210;
-	//           const pageHeight = 297;
-	//           const imgHeight = canvas.height * 210 / canvas.width;
-	//           let heightLeft = imgHeight;
-	//           const pdf = new jsPDF('p', 'mm', 'a4');
-	//           let position = paddingTop;
-
-	//           const canvas4pdf = canvas.toDataURL("image/png");
-
-	//           pdf.addImage(canvas4pdf , 'PNG', 0, position, imgWidth, imgHeight);
-	//           heightLeft -= pageHeight;
-
-	//           while(heightLeft > 1){
-	//             position = heightLeft - imgHeight + paddingTop;
-	//             pdf.addPage();
-	//             pdf.addImage(canvas4pdf , 'PNG', 0, position, imgWidth, imgHeight);
-	//             heightLeft -= pageHeight;
-	//           }
-
-	//           // pdf.setProperties({title:this.titleCaseWord(this.formType)});
-
-	//           // if(browserName=='chrome'){
-	//             //require blob for chrome view
-	//             pdf.save()
-	//           // }else{
-	//           //   pdf.output('dataurlnewwindow');
-	//           // }
-	//     })
-	//   }, 0)
-
-	// }
-
-	// public async printPDFWithPdfme() {
-	//   const url = 'https://pdf-lib.js.org/assets/ubuntu/Ubuntu-R.ttf'
-	//   const fontBytes = await fetch(url).then(res => res.arrayBuffer())
-
-	//   const pdfDoc = await PDFDocument.create()
-
-	//   // pdfDoc.registerFontkit(fontkit)
-	//   const customFont = await pdfDoc.embedFont(fontBytes)
-
-	//   const page = pdfDoc.addPage()
-
-	//   const text = 'This is text in an embedded font!'
-	//   const textSize = 35
-	//   const textWidth = customFont.widthOfTextAtSize(text, textSize)
-	//   const textHeight = customFont.heightAtSize(textSize)
-
-	//   page.drawText(text, {
-	//     x: 40,
-	//     y: 450,
-	//     size: textSize,
-	//     font: customFont,
-	//     color: rgb(0, 0.53, 0.71),
-	//   })
-	//   page.drawRectangle({
-	//     x: 40,
-	//     y: 450,
-	//     width: textWidth,
-	//     height: textHeight,
-	//     borderColor: rgb(1, 0, 0),
-	//     borderWidth: 1.5,
-	//   })
-
-	//   const pdfBytes = await pdfDoc.save()
-
-	//   const blob = new Blob([pdfBytes.buffer], { type: 'application/pdf' });
-	//   window.open(URL.createObjectURL(blob));
-	//   //   const font:Font = {
-	//   //     Arimo: {
-	//   //       data: await fetch('assets/fonts/Arimo.ttf').then((res) => res.arrayBuffer()),
-	//   //       fallback:true
-	//   //     }
-	//   //   }
-	//   //   const options = {
-	//   //     marginHorizontal:10,
-	//   //     marginVertical:10
-	//   //   }
-	//   //   const template: Template = {
-	//   //     basePdf: BLANK_PDF,
-
-	//   //     schemas: [
-	//   //       {
-	//   //         a: {
-	//   //           type: 'text',
-	//   //           position: { x: 150 - options.marginHorizontal, y: 0 + options.marginVertical },
-	//   //           width: 30,
-	//   //           height: 10,
-	//   //           alignment:'right'
-	//   //         },
-	//   //         b: {
-	//   //           type: 'text',
-	//   //           position: { x: 150 - options.marginHorizontal, y: 10  + options.marginVertical},
-	//   //           width: 10,
-	//   //           height: 10,
-	//   //         },
-	//   //         c: {
-	//   //           type: 'text',
-	//   //           position: { x: 150 - options.marginHorizontal, y: 20 + options.marginVertical },
-	//   //           width: 10,
-	//   //           height: 10,
-	//   //         },
-	//   //       },
-	//   //     ],
-	//   //   };
-	//   //   const inputs = [{ a: 'מוביליטי', b: 'ב', c: 'ג' }];
-
-	//   // generate({ template, inputs,options:{font} }).then((pdf) => {
-	//   //   console.log(pdf);
-
-	//   //   //Browser
-	//   //    const blob = new Blob([pdf.buffer], { type: 'application/pdf' });
-	//   //    window.open(URL.createObjectURL(blob));
-	//   //    return pdf
-	//   // })
-	// }
 }

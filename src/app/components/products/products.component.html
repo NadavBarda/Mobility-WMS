@@ -5955,7 +5955,8 @@
 						<ng-container *ngIf="isConcentratedSpecialViewOpen$ | async; else normalConcentratedTotalQuantityBlock">
 							<ng-container *ngIf="concentratedSpecialCurrentlyEdittingQuantities$ | async as quantities">
 								<div class="text-2xl" [ngClass]="{ 'quantities-ok': quantities.current === quantities.needed }">
-									{{ concentratedSpecialTabsText$ | async }} (<span>{{ quantities.current }}</span> מתוך <span>{{ quantities.needed }}</span
+									{{ concentratedSpecialTabsText$ | async }} (<span>{{ quantities.current | number : '1.0-2' : 'en-US' }}</span> מתוך
+									<span>{{ quantities.needed | number : '1.0-2' : 'en-US' }}</span
 									>)
 								</div>
 								<button class="concentrated-special-button-submit text-xl" [disabled]="!quantities.canFinish" (click)="handleFinishSpecialConcentrated()">סיים</button>
@@ -6280,6 +6281,10 @@
 															</div>
 														</ng-container>
 														<div class="order-product__item-info-count order-product__item-info-count_big" *ngSwitchCase="1" style="padding: 0; width: 100%" dir="ltr">
+															<h3 class="order-product__item-info-count-title" *ngIf="!hideSingles && !prod.product.hideSingles" style="font-size: 16px; font-weight: 550">יחידות</h3>
+															<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot && !prod.product.hidePacks" style="font-size: 16px; font-weight: 550">
+																{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+															</h3>
 															<div class="order-product__item-info-count-box" style="position: relative">
 																<button
 																	class="order-product__item-info-count-button order-product__item-info-count-button_add"
