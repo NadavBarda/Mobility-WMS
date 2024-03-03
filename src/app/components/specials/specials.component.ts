@@ -825,6 +825,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			TeudaPackQuantity: prd.TeudaPackQuantity,
 			Stock: 0,
 			Client_Id: '0',
+			SpecialType,
 		}));
 		// const body = {Name,Company} = this.form.value
 

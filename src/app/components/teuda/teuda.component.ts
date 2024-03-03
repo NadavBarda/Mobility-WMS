@@ -1216,8 +1216,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		product.TeudaPackQuantity = Math.max(product.TeudaPackQuantity - 1, 0);
 
 		// if (product.TeudaPackQuantity > 0) {
-		product.ArizotPrice = product.TeudaPackQuantity * ItemPack;
-		product.ArizotPrice = product.ArizotPrice * Price;
+		product.ArizotPrice = product.TeudaPackQuantity * ItemPack * Price;
 		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
 		if (product.TeudaQuantity === 0 && product.TeudaPackQuantity === 0 && product.TeudaBonusQuantity === 0) {
@@ -1230,56 +1229,58 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		this.GeneralFunction();
 	}
 
-	YehidotInput({ Stock, ProductId, ItemPack, qt, BS }) {
+	YehidotInput(product) {
+		const { Stock, ProductId, ItemPack, qt, BS, TeudaQuantity, TeudaPackQuantity, TeudaBonusQuantity } = product;
 		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
 			return;
 		}
-		if (BS === 1 && Stock < this.form.controls['Yehidot'].value + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack) {
+		const yehidotInput = this.form.controls['Yehidot'];
+		const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
+		if (BS === 1 && Stock < yehidotInput.value + order.TeudaPackQuantity * ItemPack) {
 			this.StockAlert = true;
 			this.form.controls['Arizot'].reset();
-			this.form.controls['Yehidot'].reset();
-		} else {
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = this.form.controls['Yehidot'].value;
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
-				+this.form.controls['Yehidot'].value * this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
-			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+			yehidotInput.reset();
+			this.GeneralFunction();
+			return;
 		}
-		if (this.form.controls['Yehidot'].value === null) {
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity = 0;
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].YehidotPrice =
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity *
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
+
+		order.TeudaQuantity = +yehidotInput.value || 0;
+		order.YehidotPrice = order.TeudaQuantity * (order.NetPrice || order.Price);
+		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+		if (product.TeudaQuantity <= 0 && product.TeudaPackQuantity <= 0 && product.TeudaBonusQuantity <= 0) {
+			this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
+			this.AllProducts = this.AllOrder;
+
 			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 		}
 
 		this.GeneralFunction();
 	}
 
-	ArizotInput({ Stock, ProductId, ItemPack, qt, BS }) {
+	ArizotInput(product) {
+		const { Stock, ProductId, ItemPack, qt, BS } = product;
 		if ((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) {
 			return;
 		}
-		if (BS === 1 && Stock < +this.form.controls['Arizot'].value * ItemPack + this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaQuantity) {
+		const arizotInput = this.form.controls['Arizot'];
+		const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
+		if (BS === 1 && Stock < +arizotInput.value * ItemPack + order.TeudaQuantity) {
 			this.StockAlert = true;
-			this.form.controls['Arizot'].reset();
+			arizotInput.reset();
 			this.form.controls['Yehidot'].reset();
-		} else {
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = this.form.controls['Arizot'].value;
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack;
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice *
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
-			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+			this.GeneralFunction();
+			return;
 		}
+		order.TeudaPackQuantity = arizotInput.value || 0;
+		order.ArizotPrice = order.TeudaPackQuantity * ItemPack * (order.NetPrice || order.Price);
 
-		if (this.form.controls['Arizot'].value === null) {
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity = 0;
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].TeudaPackQuantity * ItemPack;
-			this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice =
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ArizotPrice *
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price;
+		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+		if (product.TeudaQuantity <= 0 && product.TeudaPackQuantity <= 0 && product.TeudaBonusQuantity <= 0) {
+			this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
+			this.AllProducts = this.AllOrder;
+
 			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 		}
 
@@ -1945,43 +1946,34 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		if (MinPrice > this.form.controls.ChangePrice.value && BM !== 0 && +this.form.controls.ChangePrice.value > 0) {
 		} else {
 			if (this.form.controls.ChangePrice.value !== null) {
+				const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 				if (!+this.form.controls.ChangePrice.value) {
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = OrderState.noChangeToProduct;
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = Price;
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0;
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price;
+					order.IfChangePriceOrDisc = OrderState.noChangeToProduct;
+					order.ChangePrice = Price;
+					order.ChangeDiscount = 0;
 
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price =
-						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PermPrice;
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput =
-						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PermPrice;
-
-					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+					order.Price = order.PriceInInput = order.PermPrice;
 				} else {
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = OrderState.changedPrice;
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = this.form.controls.ChangePrice.value;
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = this.dis;
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = this.form.controls.ChangePrice.value;
+					order.IfChangePriceOrDisc = OrderState.changedPrice;
+					order.ChangePrice = this.form.controls.ChangePrice.value;
+					order.ChangeDiscount = this.dis;
+					order.Price = this.form.controls.ChangePrice.value;
 
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0;
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput = this.form.controls.ChangePrice.value;
-
-					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+					order.ChangeDiscount = 0;
+					order.PriceInInput = this.form.controls.ChangePrice.value;
 				}
+				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
 		}
 
 		setTimeout(() => {
 			if (this.form.controls.ChangePrice.value === null) {
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = OrderState.noChangeToProduct;
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = 0;
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0;
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price;
+				const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
+				order.IfChangePriceOrDisc = OrderState.noChangeToProduct;
+				order.ChangePrice = order.ChangeDiscount = 0;
+				order.Price = Price;
 
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price =
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PermPrice;
-				this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PriceInInput =
-					this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].PermPrice;
+				order.Price = order.PriceInInput = order.PermPrice;
 
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
