@@ -55,7 +55,8 @@ async function openPullRequest(options) {
 
 			const prNumber = prData.number;
 
-			console.log(`Pull Request created successfully!`, 'Link: https://github.com/RonStrauss/Mobility-Client/pull/' + prNumber);
+			console.log(`Pull Request created successfully!`);
+			console.log('Link: https://github.com/RonStrauss/Mobility-Client/pull/' + prNumber);
 		});
 	});
 
