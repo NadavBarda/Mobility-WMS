@@ -219,7 +219,10 @@
 												<ng-container *ngIf="canSeeTeudaPrice">
 													<span> - </span>
 													<span>
-														<b> {{ line.likut.TeudaPrice }} </b>
+														<b>
+															{{ line.likut.TeudaPrice }}
+															<span class="valid-color" *ngIf="line.likut.LikutPrice !== line.likut.TeudaPrice">({{ line.likut.LikutPrice }})</span>
+														</b>
 													</span>
 												</ng-container>
 											</div>
@@ -408,6 +411,7 @@
 							{{ _text.store.quantityUpdateTitle }}
 						</h1>
 						<h1 class="order-gray__title_bold text-align-center">{{ currentlyEdittedTask.product.Product_Name }}</h1>
+						<h1 class="order-gray__title_bold text-align-center" *ngIf="currentlyEdittedTask.likut.TeudaItemRemark">{{ currentlyEdittedTask.likut.TeudaItemRemark }}</h1>
 						<!-- <h1 class="order-gray__title_bold text-align-center" *ngIf="currentlyEdittedTask.likut.LikutExtra1 && currentlyEdittedTask.likut.LikutExtra1 !== '0'">
 						{{ currentlyEdittedTask.likut.LikutExtra1 }}
 					</h1> -->

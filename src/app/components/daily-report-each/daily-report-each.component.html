@@ -193,14 +193,26 @@
 					<img src="/assets/images/basket/cancel-icon.gif" alt="photo" />
 				</div>
 				<h2 class="order-cart__popup-title">לשכפל את התעודה ?</h2>
-				<div class="order-cart__popup-block row">
-					<button class="order-cart__popup-button" (click)="DuplicateOrder(11)" *ngIf="agentInfo.ordon">הזמנה</button>
-					<button class="order-cart__popup-button" style="background-color: red" (click)="DuplicateOrder(74)" *ngIf="agentInfo.reton">החזרה</button>
-					<button class="order-cart__popup-button" style="background-color: blue" (click)="DuplicateOrder(7)" *ngIf="agentInfo.hazaon">
-						{{ _ss.CustomerInformation.CustNum === '61' ? ' ה.מחיר' : 'ה.מחיר ראשוני"' }}
-					</button>
-					<button class="order-cart__popup-button" (click)="DuplicateOrder(170)" *ngIf="_ss.CustomerInformation.CustNum === '61'">ה.מחיר סופית</button>
+
+				<div class="grid row" *ngIf="DocTypePerClient?.length; else defaultDoctypes">
+					<div class="shop-filter__row" style="position: relative" *ngFor="let dtpc of DocTypePerClient" (click)="DuplicateOrder(dtpc.DocType)">
+						<label class="shop-filter__radio custom-radio" style="font-weight: bold" id="doc{{ dtpc.DocType }}">
+							{{ dtpc.DocName }} <span id="numofitems{{ dtpc.DocType }}"></span>
+							<input type="radio" name="shop-filter" />
+							<span class="custom-radio__checkmark"></span>
+						</label>
+					</div>
 				</div>
+				<ng-template #defaultDoctypes>
+					<div class="order-cart__popup-block row">
+						<button class="order-cart__popup-button" (click)="DuplicateOrder(11)" *ngIf="agentInfo.ordon">הזמנה</button>
+						<button class="order-cart__popup-button" style="background-color: red" (click)="DuplicateOrder(74)" *ngIf="agentInfo.reton">החזרה</button>
+						<button class="order-cart__popup-button" style="background-color: blue" (click)="DuplicateOrder(7)" *ngIf="agentInfo.hazaon">
+							{{ _ss.CustomerInformation.CustNum === '61' ? ' ה.מחיר' : 'ה.מחיר ראשוני"' }}
+						</button>
+						<button class="order-cart__popup-button" (click)="DuplicateOrder(170)" *ngIf="_ss.CustomerInformation.CustNum === '61'">ה.מחיר סופית</button>
+					</div>
+				</ng-template>
 			</div>
 		</div>
 		<!-- end markup for popup -->

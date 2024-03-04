@@ -24,7 +24,7 @@ import { TextService } from 'src/app/services/text.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { Time, UtilService } from 'src/app/services/util.service';
-import { genericSearchingFunction } from 'src/app/Utility/functions';
+import { genericSearchingFunction, genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { TEUDA_TYPES } from '../clients/clients.component';
 import truckDistributionMock from './truckDistributionSuppliedMock.json';
@@ -105,6 +105,9 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	isNotFulfilled = location.pathname.includes('-not-fulfilled');
 	isNoStatus = location.pathname.includes('-no-status');
 	isPODSupplied = location.pathname.includes('-supplied');
+	isOnlyManage = !this.isAssignmentOfLikut && !this.isNotFulfilled && !this.isNoStatus && !this.isManageSpecificStatuses && !this.isPODSupplied;
+
+	isOnlyAgent$ = new BehaviorSubject(false);
 
 	allTeudotNewRoutes: LikutMainSQL[] = [];
 	allTeudotNewRoutesObject$: BehaviorSubject<Record<string, LikutMainSQL[]>> = new BehaviorSubject({});
@@ -114,9 +117,12 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	truckLoadingAllUsers$: BehaviorSubject<TruckLoadingUsers[]> = new BehaviorSubject([]);
 
 	truckDistributionAllTasks$: BehaviorSubject<TruckDistributionNotFulfilled[]> = new BehaviorSubject([]);
-	truckDistributionTasksShown$ = combineLatest([this.truckDistributionAllTasks$, this.form.controls.ClientSearch.valueChanges.pipe(startWith(''))]).pipe(
-		map(([tasks, inputValue]) => {
-			return genericSearchingFunction(inputValue, tasks, ['ClientName', 'DocNum', 'ClientID', 'AssignTo'], 400);
+	truckDistributionTasksShown$ = combineLatest([this.truckDistributionAllTasks$, this.form.controls.ClientSearch.valueChanges.pipe(startWith('')), this.isOnlyAgent$]).pipe(
+		map(([tasks, inputValue, isOnlyAgent]) => {
+			if (isOnlyAgent) {
+				tasks = tasks.filter(task => task.AssignTo === this._ss.AgentIdConnected);
+			}
+			return genericSearchingFunctionWithoutNullChecks(inputValue, tasks, ['ClientName', 'DocNum', 'ClientID', 'AssignTo'], 400);
 		}),
 	);
 	truckDistributionSuppliedTasks$: BehaviorSubject<TruckDistributionPODSupplied[]> = new BehaviorSubject([]);
@@ -191,6 +197,10 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	async ngOnInit() {
 		this._ss.OneClientInfoDebt = null;
+
+		if (location.pathname.includes('only-agent')) {
+			this.isOnlyAgent$.next(true);
+		}
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -294,7 +304,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	handleGetLikutDetails(task: LikutDisplayNewRoute) {
 		const teudanumArray = [task.TeudaNum];
-		this.pipeADestroyer(this._ss.getLikutByTeudaNumSubHistory(teudanumArray)).subscribe({
+		const callbacks = {
 			next: res => {
 				if (typeof res === 'string') {
 					alert(this._text.store.taskConnectionError);
@@ -313,7 +323,12 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				alert(this._text.store.taskConnectionError);
 				this._router.navigate(['home'], { replaceUrl: true });
 			},
-		});
+		};
+		if (this.isOnlyManage) {
+			this.pipeADestroyer(this._ss.getLikutByTeudaNumSubHistory(teudanumArray)).subscribe(callbacks);
+			return;
+		}
+		this.pipeADestroyer(this._ss.getLikutByTeudaNumSub(teudanumArray)).subscribe(callbacks);
 	}
 
 	handleGetTruckDistributionDetails(task: TruckDistributionPODSupplied) {
@@ -1014,6 +1029,10 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 		if (this.isNotFulfilled) {
 			if (this.isTruckDistribution) {
+				if (this.isOnlyAgent$.value) {
+					this.title = `דוח משימות`;
+					return;
+				}
 				this.title = this._text.store.manageNotFulfilledTruckDistribution;
 				return;
 			}

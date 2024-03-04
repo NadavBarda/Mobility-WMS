@@ -440,7 +440,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	}
 
 	sendLikutNewRoutes() {
-		if (!this.checkIfAnyQuantityIsMismatched('likut')) {
+		if (!this.checkIfAnyQuantityIsMismatched('likut') && !this._likut.isCheckerAgent && !this._likut.isCheckerAgentAndCanEdit ) {
 			this.isMismatchedQuantityPopupOpen$.next(true);
 			return;
 		}

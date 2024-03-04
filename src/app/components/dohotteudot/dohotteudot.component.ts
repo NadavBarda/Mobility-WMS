@@ -102,18 +102,18 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this._ss.SaveTeudotDohot === null || !this._ss.SaveTeudotDohot.length) {
+		// if (this._ss.SaveTeudotDohot === null || !this._ss.SaveTeudotDohot.length) {
 			this.handleGetAllTeudot();
-		} else {
-			this.Loading = false;
-			this.LoadingBack = true;
+		// } else {
+		// 	this.Loading = false;
+		// 	this.LoadingBack = true;
 
-			this.AllClients = this.AllClientsSearch = this._ss.SaveTeudotDohot;
+		// 	this.AllClients = this.AllClientsSearch = this._ss.SaveTeudotDohot;
 
-			this.setupLongestClientName();
+		// 	this.setupLongestClientName();
 
-			this.LoadingBack = false;
-		}
+		// 	this.LoadingBack = false;
+		// }
 
 		this.form.controls['Page'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
 			this.numOfItemsPerPage = Number(val);

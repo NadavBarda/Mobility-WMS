@@ -194,7 +194,18 @@ export type TruckDistributionTaskDisplayWithAssignment = TruckDistributionTaskDi
 	Extra5?: string;
 };
 
-export const TRUCK_DISTRIBUTION_ROUTES = ['clients', 'password', 'tasks', 'finish', 'manage-assignment', 'assign-users-tasks', 'distribution-map', 'manage-not-fulfilled', 'manage-supplied'] as const;
+export const TRUCK_DISTRIBUTION_ROUTES = [
+	'clients',
+	'password',
+	'tasks',
+	'finish',
+	'manage-assignment',
+	'assign-users-tasks',
+	'distribution-map',
+	'manage-not-fulfilled',
+	'manage-not-fulfilled-only-agent',
+	'manage-supplied',
+] as const;
 
 export type TruckDistributionNavigation = {
 	mode: TruckDistributionPath;

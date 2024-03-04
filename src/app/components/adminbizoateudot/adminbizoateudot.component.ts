@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
@@ -8,6 +8,7 @@ import { BehaviorSubject, combineLatest, map, Observable, Subject, takeUntil } f
 import { BaseComponent } from '../base-component/base.component';
 import { VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
 import { Time } from 'src/app/services/util.service';
+import { TextService } from 'src/app/services/text.service';
 
 @Component({
 	selector: 'app-adminbizoateudot',
@@ -15,7 +16,7 @@ import { Time } from 'src/app/services/util.service';
 	styleUrls: ['./adminbizoateudot.component.scss'],
 })
 export class AdminbizoateudotComponent extends BaseComponent implements OnInit, OnDestroy {
-	constructor(public router: Router, public _fb: FormBuilder) {
+	constructor(public router: Router, public _fb: FormBuilder, public _text: TextService) {
 		super();
 	}
 
@@ -38,6 +39,14 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 	public FilterLoading = false;
 
 	public LoadingBack = false;
+
+	public LoadingSeeTeuda = false;
+	public SeeTeudaLoaded = false;
+	public selectedTeudaToOpenPopup: { Client_Name?: string; DocRemark?: string; DocCustCode?: string; DocDocNum?: string } = {};
+	TeudotEach = [];
+	document = document;
+	shouldColorRedAndBolden = false;
+	custVAT = this._ss.valueAddedTax;
 
 	Math = window.Math;
 
@@ -127,6 +136,13 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 			this.getAllTeudot();
 		}
 
+		if (this._ss.CustomerInformation.DisplayWithVat === '1') {
+			// is 0
+			if (!this._ss.valueAddedTax) {
+				this._ss.valueAddedTax = this.custVAT = JSON.parse(decompress(localStorage.getItem('AllClients')))[0].CustVat;
+			}
+		}
+
 		this.form.controls.Page.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
 			this.numOfItemsPerPage = Number(val);
 			this.currentPage = Math.ceil(this.AllClients.length / val) < this.currentPage ? Math.ceil(this.AllClients.length / val) : this.currentPage;
@@ -144,17 +160,103 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 			return;
 		}
 
-		if (this._ss.SaveTeudotDohot === null) {
+		// if (this._ss.SaveTeudotDohot === null) {
+		this._ss
+			.GetAllTeudotAdmin(this._ss.AdminCompanyChosen, this.agentsToGet)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: (res: any) => {
+					if (!res.recordset || !res.recordset.length) {
+						this.Loading = false;
+						alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
+						history.back();
+						return;
+					}
+
+					this.Loading = false;
+
+					this.AllClientsSearch = res;
+					this.AllClientsSearch = this.AllClientsSearch.recordset;
+					this._ss.SaveTeudotDohot = this.AllClientsSearch;
+
+					let total = 0;
+
+					for (let x = 0; x < this.AllClientsSearch.length; x++) {
+						this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].DocCustCode;
+						// if (this.Doc instanceof Map)
+						this.Doc.set(this.AllClientsSearch[x].DocTypeName, this.AllClientsSearch[x].DocTypeName);
+
+						this.AgentMap.set(this.AllClientsSearch[x].AgentId, this.AllClientsSearch[x].AgentId);
+
+						total += +this.AllClientsSearch[x].DocTotalSum || 0;
+					}
+
+					this.total$.next(total);
+
+					for (const val of this.Doc.values()) {
+						this.DocArr.push(val);
+					}
+					for (const val of this.AgentMap.values()) {
+						this.AgentArray.push(val);
+					}
+
+					this.AgentArray.sort((a, b) => a - b);
+
+					// this._ss.adminBizoaSearchArrays = {
+					// 	DocArr: this.DocArr,
+					// 	AgentArray: this.AgentArray,
+					// };
+
+					this.AllClients = this.AllClientsSearch;
+
+					console.log(this.AllClients);
+				},
+				error: err => {
+					this.Loading = false;
+					alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
+					history.back();
+				},
+			});
+		// } else {
+		// 	this.Loading = false;
+		// 	this.LoadingBack = true;
+
+		// 	this.AllClients = this.AllClientsSearch = this._ss.SaveTeudotDohot;
+
+		// 	this.total$.next(this.AllClients.reduce((p, c) => p + (+c.DocTotalSum || 0), 0));
+		// 	if (this._ss.adminBizoaSearchArrays?.DocArr?.length && this._ss.adminBizoaSearchArrays?.AgentArray?.length) {
+		// 		this.AgentArray = [...this._ss.adminBizoaSearchArrays.AgentArray];
+		// 		this.DocArr = [...this._ss.adminBizoaSearchArrays.DocArr];
+		// 	} else {
+		// 		for (const client of this.AllClients) {
+		// 			this.AgentMap.set(client.AgentId, client.AgentId);
+		// 			this.Doc.set(client.DocTypeName, client.DocTypeName);
+		// 		}
+		// 		for (const val of this.Doc.values()) {
+		// 			this.DocArr.push(val);
+		// 		}
+		// 		for (const val of this.AgentMap.values()) {
+		// 			this.AgentArray.push(val);
+		// 		}
+		// 	}
+
+		// 	this.LoadingBack = false;
+		// }
+	}
+
+	async getOnlyUndeliveredTeudot() {
+		return await new Promise<void>(resolve => {
+			// if (this._ss.SaveTeudotDohot === null) {
 			this._ss
-				.GetAllTeudotAdmin(this._ss.AdminCompanyChosen, this.agentsToGet)
+				.getAllTeudotUndeliveredAdmin(false, this._ss.AdminCompanyChosen, this.agentsToGet)
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: (res: any) => {
-						if (!res.recordset || !res.recordset.length) {
+						if (typeof res === 'string' || !res.recordset) {
 							this.Loading = false;
 							alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
 							history.back();
-							return;
+							return resolve();
 						}
 
 						this.Loading = false;
@@ -167,11 +269,9 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 
 						for (let x = 0; x < this.AllClientsSearch.length; x++) {
 							this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].DocCustCode;
-							// if (this.Doc instanceof Map)
 							this.Doc.set(this.AllClientsSearch[x].DocTypeName, this.AllClientsSearch[x].DocTypeName);
 
 							this.AgentMap.set(this.AllClientsSearch[x].AgentId, this.AllClientsSearch[x].AgentId);
-
 							total += +this.AllClientsSearch[x].DocTotalSum || 0;
 						}
 
@@ -186,137 +286,54 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 
 						this.AgentArray.sort((a, b) => a - b);
 
-						this._ss.adminBizoaSearchArrays = {
-							DocArr: this.DocArr,
-							AgentArray: this.AgentArray,
-						};
+						// this._ss.adminBizoaSearchArrays = {
+						// 	DocArr: this.DocArr,
+						// 	AgentArray: this.AgentArray,
+						// };
 
 						this.AllClients = this.AllClientsSearch;
 
-						console.log(this.AllClients);
+						resolve();
 					},
 					error: err => {
+						console.log(err);
 						this.Loading = false;
 						alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
 						history.back();
+						resolve();
 					},
 				});
-		} else {
-			this.Loading = false;
-			this.LoadingBack = true;
+			// } else {
+			// 	this.Loading = false;
+			// 	this.LoadingBack = true;
 
-			this.AllClients = this.AllClientsSearch = this._ss.SaveTeudotDohot;
+			// 	this.AllClients = this.AllClientsSearch = this._ss.SaveTeudotDohot;
 
-			this.total$.next(this.AllClients.reduce((p, c) => p + (+c.DocTotalSum || 0), 0));
-			if (this._ss.adminBizoaSearchArrays?.DocArr.length && this._ss.adminBizoaSearchArrays?.AgentArray.length) {
-				this.AgentArray = this._ss.adminBizoaSearchArrays.AgentArray;
-				this.DocArr = this._ss.adminBizoaSearchArrays.DocArr;
-			} else {
-				for (const client of this.AllClients) {
-					this.AgentMap.set(client.AgentId, client.AgentId);
-					this.Doc.set(client.DocTypeName, client.DocTypeName);
-				}
-				for (const val of this.Doc.values()) {
-					this.DocArr.push(val);
-				}
-				for (const val of this.AgentMap.values()) {
-					this.AgentArray.push(val);
-				}
-			}
+			// 	let total = 0;
 
-			this.LoadingBack = false;
-		}
-	}
+			// 	if (this._ss.adminBizoaSearchArrays?.DocArr.length && this._ss.adminBizoaSearchArrays?.AgentArray.length) {
+			// 		this.AgentArray = this._ss.adminBizoaSearchArrays.AgentArray;
+			// 		this.DocArr = this._ss.adminBizoaSearchArrays.DocArr;
+			// 	} else {
+			// 		for (const client of this.AllClients) {
+			// 			this.AgentMap.set(client.AgentId, client.AgentId);
+			// 			this.Doc.set(client.DocTypeName, client.DocTypeName);
+			// 			total += +client.DocTotalSum || 0;
+			// 		}
 
-	async getOnlyUndeliveredTeudot() {
-		return await new Promise<void>(resolve => {
-			if (this._ss.SaveTeudotDohot === null) {
-				this._ss
-					.getAllTeudotUndeliveredAdmin(false, this._ss.AdminCompanyChosen, this.agentsToGet)
-					.pipe(takeUntil(this.destroy$))
-					.subscribe({
-						next: (res: any) => {
-							if (typeof res === 'string' || !res.recordset) {
-								this.Loading = false;
-								alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
-								history.back();
-								return;
-							}
+			// 		this.total$.next(total);
 
-							this.Loading = false;
+			// 		for (const val of this.Doc.values()) {
+			// 			this.DocArr.push(val);
+			// 		}
+			// 		for (const val of this.AgentMap.values()) {
+			// 			this.AgentArray.push(val);
+			// 		}
+			// 	}
 
-							this.AllClientsSearch = res;
-							this.AllClientsSearch = this.AllClientsSearch.recordset;
-							this._ss.SaveTeudotDohot = this.AllClientsSearch;
-
-							let total = 0;
-
-							for (let x = 0; x < this.AllClientsSearch.length; x++) {
-								this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].DocCustCode;
-								this.Doc.set(this.AllClientsSearch[x].DocTypeName, this.AllClientsSearch[x].DocTypeName);
-
-								this.AgentMap.set(this.AllClientsSearch[x].AgentId, this.AllClientsSearch[x].AgentId);
-								total += +this.AllClientsSearch[x].DocTotalSum || 0;
-							}
-
-							this.total$.next(total);
-
-							for (const val of this.Doc.values()) {
-								this.DocArr.push(val);
-							}
-							for (const val of this.AgentMap.values()) {
-								this.AgentArray.push(val);
-							}
-
-							this.AgentArray.sort((a, b) => a - b);
-
-							this._ss.adminBizoaSearchArrays = {
-								DocArr: this.DocArr,
-								AgentArray: this.AgentArray,
-							};
-
-							this.AllClients = this.AllClientsSearch;
-
-							resolve();
-						},
-						error: err => {
-							console.log(err);
-							this.Loading = false;
-							alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
-							history.back();
-						},
-					});
-			} else {
-				this.Loading = false;
-				this.LoadingBack = true;
-
-				this.AllClients = this.AllClientsSearch = this._ss.SaveTeudotDohot;
-
-				let total = 0;
-
-				if (this._ss.adminBizoaSearchArrays?.DocArr.length && this._ss.adminBizoaSearchArrays?.AgentArray.length) {
-					this.AgentArray = this._ss.adminBizoaSearchArrays.AgentArray;
-					this.DocArr = this._ss.adminBizoaSearchArrays.DocArr;
-				} else {
-					for (const client of this.AllClients) {
-						this.AgentMap.set(client.AgentId, client.AgentId);
-						this.Doc.set(client.DocTypeName, client.DocTypeName);
-						total += +client.DocTotalSum || 0;
-					}
-
-					this.total$.next(total);
-
-					for (const val of this.Doc.values()) {
-						this.DocArr.push(val);
-					}
-					for (const val of this.AgentMap.values()) {
-						this.AgentArray.push(val);
-					}
-				}
-
-				this.LoadingBack = false;
-				resolve();
-			}
+			// 	this.LoadingBack = false;
+			// 	resolve();
+			// }
 		});
 	}
 
@@ -365,6 +382,8 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
+
+		document.body.classList.remove('no-scroll');
 	}
 
 	toogleInput = false;
@@ -481,20 +500,20 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 	public PickMonth = 0;
 	public PickDay = 0;
 
-	public TeudaClicked(DocDocNum, DocDocType, Company, AgentId) {
-		this.Loading = true;
+	// public TeudaClicked(DocDocNum, DocDocType, Company, AgentId) {
+	// 	this.Loading = true;
 
-		this.HelpAllClients = [];
-		this._ss
-			.GetOneTeudaAgentNew({ DocDocNum, DocDocType }, Company, AgentId)
-			.pipe(takeUntil(this.destroy$))
-			.subscribe(res => {
-				this._ss.TeudotDetailsEach = res;
-				this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset;
+	// 	this.HelpAllClients = [];
+	// 	this._ss
+	// 		.GetOneTeudaAgentNew({ DocDocNum, DocDocType }, Company, AgentId)
+	// 		.pipe(takeUntil(this.destroy$))
+	// 		.subscribe(res => {
+	// 			this._ss.TeudotDetailsEach = res;
+	// 			this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset;
 
-				this.router.navigate(['dohot-teudot-each']);
-			});
-	}
+	// 			this.router.navigate(['dohot-teudot-each']);
+	// 		});
+	// }
 	public BackToDohot() {
 		history.back();
 	}
@@ -550,5 +569,37 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 			{ active: false, name: 'prevMonth' },
 			{ active: false, name: '30Days' },
 		];
+	}
+
+	@ViewChild('teudotTableNames') rightSideOfTeudaProducts: ElementRef<HTMLTableCellElement>;
+
+	public TeudaClicked(DocDocNum, DocDocType, Company, AgentId) {
+		this.LoadingSeeTeuda = true;
+
+		document.body.classList.add('no-scroll');
+
+		this.HelpAllClients = [];
+		this._ss.GetOneTeudaAgentNew({ DocDocNum, DocDocType }, Company, AgentId).subscribe(
+			(res: any) => {
+				this.TeudotEach = res.recordset;
+				// this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset
+
+				this.selectedTeudaToOpenPopup = this.TeudotEach[0];
+				this.shouldColorRedAndBolden = this.TeudotEach[0]?.DocDocType == '3' || this.TeudotEach[0].DocDocType == '5';
+				setTimeout(() => {
+					this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
+				}, 10);
+
+				if (this._ss.CustomerInformation.DisplayWithVat === '1') {
+					this.TeudotEach = this.TeudotEach.map(td => ({ ...td, DocPrice: td.DocPrice * (1 + this.custVAT / 100), DocTotalRow: td.DocTotalRow * (1 + this.custVAT / 100) }));
+				}
+				this.SeeTeudaLoaded = true;
+				this.LoadingSeeTeuda = false;
+
+				// this.router.navigate(['dohotteudoteach'])
+			},
+
+			//TODO remove unnecesary dependancies and variables from dohotteudoteach
+		);
 	}
 }

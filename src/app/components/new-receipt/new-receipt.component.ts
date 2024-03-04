@@ -25,14 +25,9 @@ type DebtArray = {
 
 type Branches = { Branch_Name: string; Branch_Code: number };
 
-type BanksRecord = Record<
-	string,
-	{
-		Bank_Name: string;
-		Bank_Code: number;
-		branches: Branches[];
-	}
->;
+type Banks = { Bank_Name: string; Bank_Code: number; branches: Branches[] };
+
+type BanksRecord = Record<string, Banks>;
 
 @Component({
 	selector: 'app-new-receipt',
