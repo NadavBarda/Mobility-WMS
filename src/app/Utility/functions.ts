@@ -207,3 +207,66 @@ export function genericSearchingFunction<T extends Record<K, string | number | D
 
 	return finalArray.slice(0, sliceLength);
 }
+/**
+ * @template T
+ * @param {string} input - The text to search.
+ * @param {T[]} arrayToSearch - The array to search in.
+ * @param {(keyof T)[]} valuesToSearch - The keys of the array to search in.
+ * @returns {T[]} - The filtered array.
+ * @description This function is used to filter an array of objects based on the input string. It checks if the input string matches (or is a substring of) any of the values of the specified keys in the objects. The input string can be in any order and it doesn't have to match the order of the object's values. The function is case-insensitive and it can handle any type `T` that extends `Record<any, {truthy value}>`.
+ * @example
+ * // The function will return an array of objects where the 'name' or 'description' contains 'apple' and 'red' in any order.
+ * genericSearchingFunction('red apple',
+ * [
+ * {name: 'Red Apple', description:'A tasty fruit'},
+ * {name: 'Green Apple', description: 'A sour fruit'},
+ * {name: 'Red Shiny PrApple', description: 'A shiny red fruit'},
+ * {name: 'Banana', description: 'A yellow fruit'}
+ * ], ['name', 'description'])
+ * // => [{name: 'Red Apple', description:'A tasty fruit'}, {name:'Red Shiny PrApple', description: 'A shiny red fruit'}]
+ */
+export function genericSearchingFunctionWithoutNullChecks<T extends Record<K, string | number | Date>, K extends keyof T>(
+	input: string,
+	arrayToSearch: T[],
+	valuesToSearch: K[],
+	sliceLength = 50,
+): T[] {
+	if (!arrayToSearch.length) return arrayToSearch;
+	const inputLength = input.length || 0;
+
+	const finalArray = [];
+
+	if (!inputLength) {
+		return arrayToSearch.slice(0, sliceLength);
+	}
+
+	try {
+		valuesToSearch.map(valueToSearch => arrayToSearch[0][valueToSearch]?.toString() || '');
+	} catch (error) {
+		console.error('values must have toString method or be a string');
+		return arrayToSearch.slice(0, sliceLength);
+	}
+
+	const splitValue = input.split(' ');
+
+	for (let i = 0; i < arrayToSearch.length; i++) {
+		let counter = 0;
+
+		const mappedValues = valuesToSearch.map(valueToSearch => (arrayToSearch[i][valueToSearch] || '').toString().replace(/\s/g, '').toLowerCase());
+		const allStrings = mappedValues.every(value => typeof value === 'string');
+
+		if (!allStrings) continue;
+
+		for (let j = 0; j < splitValue.length; j++) {
+			if (mappedValues.some(value => value.indexOf(splitValue[j]) > -1)) {
+				counter++;
+			}
+		}
+
+		if (counter >= splitValue.length) {
+			finalArray.push(arrayToSearch[i]);
+		}
+	}
+
+	return finalArray.slice(0, sliceLength);
+}

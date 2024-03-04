@@ -18,7 +18,7 @@ import { ClientsComponent } from './components/clients/clients.component';
 import { ClientteudotComponent } from './components/clientteudot/clientteudot.component';
 import { ClientteudoteachComponent } from './components/clientteudoteach/clientteudoteach.component';
 import { DailyreportComponent } from './components/dailyreport/dailyreport.component';
-import { DailyReportEachComponent } from './components/dailyreporteach/daily-report-each.component';
+import { DailyReportEachComponent } from './components/daily-report-each/daily-report-each.component';
 import { DohbakaraComponent } from './components/dohbakara/dohbakara.component';
 import { DohmechiraComponent } from './components/dohmechira/dohmechira.component';
 import { DohotComponent } from './components/dohot/dohot.component';
@@ -337,6 +337,10 @@ const routes: Routes = [
 			},
 			{
 				path: 'manage-not-fulfilled',
+				component: LikutReportsComponent,
+			},
+			{
+				path: 'manage-not-fulfilled-only-agent',
 				component: LikutReportsComponent,
 			},
 			{

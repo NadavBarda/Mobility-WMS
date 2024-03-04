@@ -296,3 +296,54 @@
 	</div>
 </div>
 <!-- end markup for sort popup -->
+
+<div class="popup" *ngIf="LoadingSeeTeuda || SeeTeudaLoaded" style="z-index: 555">
+	<div class="overlay"></div>
+
+	<div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup.Client_Name">
+		{{ selectedTeudaToOpenPopup.Client_Name }}
+	</div>
+	<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup.DocRemark"><span style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup.DocRemark }}</div>
+	<div class="product-detail-popup popup__content">
+		<div
+			class="popup__close"
+			(click)="SeeTeudaLoaded = false; LoadingSeeTeuda = false; TeudotEach = []; document.body.classList.remove('no-scroll'); selectedTeudaToOpenPopup = {}; shouldColorRedAndBolden = false"
+			style="width: 30px; height: 30px; background-color: black"
+			*ngIf="!LoadingSeeTeuda"
+		></div>
+		<div class="product-detail__wrapper">
+			<table *ngIf="SeeTeudaLoaded">
+				<tr>
+					<th #teudotTableNames>שם פריט</th>
+					<th>קוד פריט</th>
+					<th>יחידות</th>
+					<th>{{ _text.packQuantityText }}</th>
+					<th>מחיר יחידה</th>
+					<!-- <th> הנחה</th> -->
+					<!-- <th> מחיר נטו</th> -->
+					<th>סכום</th>
+					<!-- <th> הערה</th> -->
+				</tr>
+				<tr *ngFor="let pte of TeudotEach">
+					<td>{{ pte.DocItemName }}</td>
+					<td>{{ pte.DocItemCode }}</td>
+					<td>{{ pte.DocQuantity }}</td>
+					<td>{{ pte.DocPackQuantity }}</td>
+					<td [style.fontWeight]="shouldColorRedAndBolden ? '600' : null" [style.color]="shouldColorRedAndBolden ? 'red' : null">
+						{{ pte.DocPrice | number : '1.0-2' }}
+					</td>
+					<!-- <td>{{pte.DocDiscount}}</td> -->
+					<!-- <td>{{pte.TeudaItemNetPrice | number: '1.0-2'}}</td> -->
+					<td [style.fontWeight]="shouldColorRedAndBolden ? '600' : null" [style.color]="shouldColorRedAndBolden ? 'red' : null">
+						{{ pte.DocTotalRow | number : '1.0-2' }}
+					</td>
+					<!-- <td>{{pte.DocItemRemark}}</td> -->
+				</tr>
+			</table>
+			<div class="product-detail__wrapper__already-sent" *ngIf="LoadingSeeTeuda">
+				טוען תעודה, אנא המתינו...
+				<mat-spinner diameter="50" color="primary"></mat-spinner>
+			</div>
+		</div>
+	</div>
+</div>

@@ -330,6 +330,15 @@
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.dashboard }}</div>
 							</div>
 						</ng-container>
+						<div
+							class="menu__item no-margin"
+							tabindex="0"
+							*ngIf="_truckLoading.canStartDistribution"
+							(click)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'manage-not-fulfilled-only-agent' })"
+						>
+							<img src="/assets/images/reports.svg" alt="mobility" />
+							<div class="menu__item-text menu__item-text-higher-line-height">דוח משימות</div>
+						</div>
 						<div class="menu__item no-margin" tabindex="0" *ngIf="_truckLoading.canStartLoading" (click)="handleSubAppNavigation({ mode: 'truck-loading', route: 'clients' })">
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction }}</div>
