@@ -2259,8 +2259,18 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	showHideThreeStepFunction() {
 		window.scrollTo(0, 0);
-		if (this.showHideThreeStep === false) {
-			if (this._ss.HearotHeadForTeuda === null) {
+
+		if (this.showHideThreeStep !== false) {
+			this.showHideThreeStep = false;
+			return;
+		}
+
+		if (this._ss.HearotHeadForTeuda === null) {
+			const hearotFromStorage = localStorage.getItem('HearotHeadForTeuda');
+
+			if (hearotFromStorage) {
+				this._ss.HearotHeadForTeuda = JSON.parse(decompress(hearotFromStorage));
+			} else {
 				this._ss.GetHearotForTeuda().subscribe(res => {
 					console.log(res);
 
@@ -2271,14 +2281,12 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					}
 				});
 			}
-
-			this.showHideThreeStep = true;
-			this.showHideFirstStep = false;
-			this.showHideSecondStep = false;
-			this.showHideFourStep = false;
-		} else {
-			this.showHideThreeStep = false;
 		}
+
+		this.showHideThreeStep = true;
+		this.showHideFirstStep = false;
+		this.showHideSecondStep = false;
+		this.showHideFourStep = false;
 	}
 
 	showHideFourStepFunction() {
@@ -2312,7 +2320,14 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		window.scrollTo(0, 0);
 		this.showHideSecondStep = false;
 		this.showHideThreeStep = true;
+
 		if (this._ss.HearotHeadForTeuda === null) {
+			const hearotFromStorage = localStorage.getItem('HearotHeadForTeuda');
+
+			if (hearotFromStorage) {
+				this._ss.HearotHeadForTeuda = JSON.parse(decompress(hearotFromStorage));
+				return;
+			}
 			this._ss.GetHearotForTeuda().subscribe(res => {
 				this._ss.HearotHeadForTeuda = res;
 				this._ss.HearotHeadForTeuda = this._ss.HearotHeadForTeuda.recordset;

@@ -1034,15 +1034,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								}
 							} else {
 								//--בדיקה לפתיחת מחיר לפי תעודה
-								if (this._ss.DocTypeShrion === 2 || this._ss.DocTypeShrion === 3) {
-									for (let x = 0; x < this.AllProductsSearch.length; x++) {
-										this.AllProductsSearch[x].BP = 0;
-										this.AllProductsSearch[x].BD = 0;
-									}
-									if (this._ss.DocTypeShrion === 3) {
-										this._ss.CheckMinPrice = 1;
-									}
-								}
+								this.handleDocTypeShrionIsShrion();
 
 								//--בדיקה לפתיחת מחיר לפי תעודה
 
@@ -1127,8 +1119,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							//--נקנו לאחרונה
 
 							if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
+								const isReturnDoctype = this.resolveIfDocIsOfReturnsType();
 								for (let x = 0; x < this.AllProductsSearch.length; x++) {
-									if (this.resolveIfDocIsOfReturnsType()) {
+									if (isReturnDoctype) {
 										this.AllProductsSearch[x].qt = 0;
 									}
 									if (this.AllProductsSearch[x].NumOfTimes > 0) {
@@ -1169,8 +1162,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									}
 								}
 							} else {
-								for (let x = 0; x < this.AllProductsSearch.length; x++) {
-									if (this.resolveIfDocIsOfReturnsType()) {
+								if (this.resolveIfDocIsOfReturnsType()) {
+									for (let x = 0; x < this.AllProductsSearch.length; x++) {
 										this.AllProductsSearch[x].qt = 0;
 									}
 								}
@@ -1378,16 +1371,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									}
 								} else {
 									//--בדיקה לפתיחת מחיר לפי תעודה
-									if (this._ss.DocTypeShrion === 2 || this._ss.DocTypeShrion === 3) {
-										for (let x = 0; x < this.AllProductsSearch.length; x++) {
-											this.AllProductsSearch[x].BP = 0;
-											this.AllProductsSearch[x].BD = 0;
-										}
-										if (this._ss.DocTypeShrion === 3) {
-											this._ss.CheckMinPrice = 1;
-										}
-									}
-									//--בדיקה לפתיחת מחיר לפי תעודה
+									this.handleDocTypeShrionIsShrion();
 
 									this._ss.SpecPriceSs = this.AllProductsSearch;
 									this.OnlyRespondVAllProducts = this.AllProductsSearch;
@@ -1417,8 +1401,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								//--נקנו לאחרונה
 
 								if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
+									const isReturnDoctype = this.resolveIfDocIsOfReturnsType();
 									for (let x = 0; x < this.AllProductsSearch.length; x++) {
-										if (this.resolveIfDocIsOfReturnsType()) {
+										if (isReturnDoctype) {
 											this.AllProductsSearch[x].qt = 0;
 										}
 										if (this.AllProductsSearch[x].NumOfTimes > 0) {
@@ -1458,8 +1443,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 										}
 									}
 								} else {
-									for (let x = 0; x < this.AllProductsSearch.length; x++) {
-										if (this.resolveIfDocIsOfReturnsType()) {
+									if (this.resolveIfDocIsOfReturnsType()) {
+										for (let x = 0; x < this.AllProductsSearch.length; x++) {
 											this.AllProductsSearch[x].qt = 0;
 										}
 									}
@@ -1674,16 +1659,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							}
 						} else {
 							//--בדיקה לפתיחת מחיר לפי תעודה
-							if (this._ss.DocTypeShrion === 2 || this._ss.DocTypeShrion === 3) {
-								for (let x = 0; x < this.AllProductsSearch.length; x++) {
-									this.AllProductsSearch[x].BP = 0;
-									this.AllProductsSearch[x].BD = 0;
-								}
-								if (this._ss.DocTypeShrion === 3) {
-									this._ss.CheckMinPrice = 1;
-								}
-							}
-							//--בדיקה לפתיחת מחיר לפי תעודה
+							this.handleDocTypeShrionIsShrion();
 
 							this._ss.SpecPriceSs = this.AllProductsSearch;
 							this.OnlyRespondVAllProducts = this.AllProductsSearch;
@@ -1713,8 +1689,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						//--נקנו לאחרונה
 
 						if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
+							const isReturnDoctype = this.resolveIfDocIsOfReturnsType();
 							for (let x = 0; x < this.AllProductsSearch.length; x++) {
-								if (this.resolveIfDocIsOfReturnsType()) {
+								if (isReturnDoctype) {
 									this.AllProductsSearch[x].qt = 0;
 								}
 								if (this.AllProductsSearch[x].NumOfTimes > 0) {
@@ -1751,12 +1728,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								}
 							}
 						} else {
-							for (let x = 0; x < this.AllProductsSearch.length; x++) {
-								if (this.resolveIfDocIsOfReturnsType()) {
+							if (this.resolveIfDocIsOfReturnsType()) {
+								for (let x = 0; x < this.AllProductsSearch.length; x++) {
 									this.AllProductsSearch[x].qt = 0;
 								}
-								this.AllProducts = this.AllProductsSearch;
 							}
+							this.AllProducts = this.AllProductsSearch;
 
 							if (this.HasMahlakotMain !== 1) {
 								this.filterOnlyRelevantGroups();
@@ -1945,16 +1922,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			} else {
 				//--בדיקה לפתיחת מחיר לפי תעודה
-				if (this._ss.DocTypeShrion === 2 || this._ss.DocTypeShrion === 3) {
-					for (let x = 0; x < this.AllProductsSearch.length; x++) {
-						this.AllProductsSearch[x].BP = 0;
-						this.AllProductsSearch[x].BD = 0;
-					}
-					if (this._ss.DocTypeShrion === 3) {
-						this._ss.CheckMinPrice = 1;
-					}
-				}
-				//--בדיקה לפתיחת מחיר לפי תעודה
+				this.handleDocTypeShrionIsShrion();
 
 				this._ss.SpecPriceSs = this.AllProductsSearch;
 				this.OnlyRespondVAllProducts = this.AllProductsSearch;
@@ -2175,11 +2143,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	ShowTotal() {
-		if (this._ss.SeeTotalPrice === '1') {
-			this._ss.SeeTotalPrice = '0';
-		} else {
-			this._ss.SeeTotalPrice = '1';
-		}
+		this._ss.SeeTotalPrice = this._ss.SeeTotalPrice === '1' ? '0' : '1';
 	}
 
 	Heshbonit;
@@ -3409,8 +3373,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// const from = Math.floor( (this.AllOrder[x].TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)  / this._ss.MivzaA[y].BonusGet)
-								// this.AllOrder[x].TeudaBonusQuantity = Math.floor( (this.AllOrder[x].TeudaQuantity + this.AllOrder[x].TeudaPackQuantity * this.AllOrder[x].ItemPack)  / this._ss.MivzaA[y].FromQty) * this._ss.MivzaA[y].BonusGet
 							}
 
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
@@ -3516,6 +3478,131 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					if (
 						this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId &&
 						this._ss.MivzaA[y].Level === 5 &&
+						this.AllOrder[x].IfChangePriceOrDisc === OrderState.noChangeToProduct
+					) {
+						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+							if (this._ss.OneClientInfo.HM === 1) {
+								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+							}
+							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
+
+							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
+							if (this._ss.OneClientInfo.HM === 1) {
+								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+							}
+							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
+
+							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+						}
+					}
+					if (
+						this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId &&
+						this._ss.MivzaA[y].Level === 6 &&
+						this.AllOrder[x].IfChangePriceOrDisc === OrderState.noChangeToProduct
+					) {
+						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+							if (this._ss.OneClientInfo.HM === 1) {
+								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+							}
+							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
+
+							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
+							if (this._ss.OneClientInfo.HM === 1) {
+								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+							}
+							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
+
+							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+						}
+					}
+					if (
+						this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId &&
+						this._ss.MivzaA[y].Level === 7 &&
+						this.AllOrder[x].IfChangePriceOrDisc === OrderState.noChangeToProduct
+					) {
+						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+							if (this._ss.OneClientInfo.HM === 1) {
+								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+							}
+							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
+
+							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
+							if (this._ss.OneClientInfo.HM === 1) {
+								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+							}
+							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
+
+							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+						}
+					}
+					if (
+						this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId &&
+						this._ss.MivzaA[y].Level === 8 &&
+						this.AllOrder[x].IfChangePriceOrDisc === OrderState.noChangeToProduct
+					) {
+						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+							if (this._ss.OneClientInfo.HM === 1) {
+								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+							}
+							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
+
+							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
+							if (this._ss.OneClientInfo.HM === 1) {
+								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+							}
+							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
+
+							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+						}
+					}
+					if (
+						this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId &&
+						this._ss.MivzaA[y].Level === 9 &&
+						this.AllOrder[x].IfChangePriceOrDisc === OrderState.noChangeToProduct
+					) {
+						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+							if (this._ss.OneClientInfo.HM === 1) {
+								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+							}
+							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
+
+							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
+							if (this._ss.OneClientInfo.HM === 1) {
+								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+							}
+							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
+							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
+
+							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+						}
+					}
+					if (
+						this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId &&
+						this._ss.MivzaA[y].Level === 10 &&
 						this.AllOrder[x].IfChangePriceOrDisc === OrderState.noChangeToProduct
 					) {
 						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
@@ -8222,6 +8309,31 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		for (const key of relevantLocalStorageKeys) {
 			localStorage.removeItem(key + identifier);
+		}
+	}
+
+	handleDocTypeShrionIsShrion() {
+		if (!this._ss.DocTypeShrion || ![2, 3, 7].includes(this._ss.DocTypeShrion)) return;
+
+		const openPricesAndDiscounts = this._ss.DocTypeShrion === 2 || this._ss.DocTypeShrion === 3;
+		const onlyWorkInSinglesAndBlockPacks = this._ss.DocTypeShrion === 7;
+
+		if (this._ss.DocTypeShrion === 3) {
+			this._ss.CheckMinPrice = 1;
+		}
+
+		if (this._ss.DocTypeShrion === 2 || this._ss.DocTypeShrion === 3 || this._ss.DocTypeShrion === 7) {
+			for (let x = 0; x < this.AllProductsSearch.length; x++) {
+				if (openPricesAndDiscounts) {
+					this.AllProductsSearch[x].BP = 0;
+					this.AllProductsSearch[x].BD = 0;
+				}
+				if (onlyWorkInSinglesAndBlockPacks) {
+					this.AllProductsSearch[x].hidePacks = true;
+					this.AllProductsSearch[x].hideSingles = false;
+					this.AllProductsSearch[x].qt = 3;
+				}
+			}
 		}
 	}
 }

@@ -35,6 +35,7 @@ import {
 	DocTypeDefinitions,
 	MustIncludeProducts,
 	Activities,
+	HearotHeadForTeuda,
 } from '../Interfaces/SQL-morning-responses';
 import { MinDocTeuda } from '../services/doc-min-teuda.service';
 import { ResponseFromExpress, SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
@@ -138,7 +139,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V650.8';
+	VersionNumber = 'V650.9';
 
 	SaveTeudotDohot = null;
 
@@ -912,7 +913,7 @@ export class StoreService {
 	}
 	//get Hearot teuda (58) ---> (הערות תעודה)
 	GetHearotForTeuda() {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/hearotforteuda');
+		return this.get<HearotHeadForTeuda>('mobil/hearotforteuda');
 	}
 	//get hovot by month and year  (59) ---> ( חובות שנה חודש)
 

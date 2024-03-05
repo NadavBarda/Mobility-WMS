@@ -1322,6 +1322,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._ss.DocTypeName = DocName;
 		this._ss.DocType = DocType;
 		this._ss.DocTypeShrion = DocTypeShrion;
+		if (environment.development) {
+			this._ss.DocTypeShrion = 7;
+		}
 		this._ss.CheckMinPrice = CheckMinPrice;
 
 		this._ss.AllClientsHold = this.AllClients;
@@ -1376,12 +1379,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							this._ss.DocTypeName = 'הזמנה';
 							this._ss.DocType = 11;
 							this._ss.DocTypeShrion = 0;
+							if (environment.development) {
+								this._ss.DocTypeShrion = 7;
+							}
 						}
 
 						if (this._ss.OneClientInfo.AM === 1) {
 							this._ss.DocTypeName = 'הצעת מחיר';
 							this._ss.DocType = 7;
 							this._ss.DocTypeShrion = 0;
+							if (environment.development) {
+								this._ss.DocTypeShrion = 7;
+							}
 						}
 						this._ss.AllClientsHold = this.AllClients;
 						this.LoadingClient = true;
@@ -1625,6 +1634,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							this._ss.DocTypeName = DocTypeName;
 							this._ss.DocType = DocType;
 							this._ss.DocTypeShrion = 0;
+							if (environment.development) {
+								this._ss.DocTypeShrion = 7;
+							}
 							this._ss.AllClientsHold = this.AllClients;
 							this.LoadingClient = true;
 							setTimeout(() => {
@@ -1659,6 +1671,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this._ss.DocTypeName = 'ת.החזרה';
 			this._ss.DocType = 74;
 			this._ss.DocTypeShrion = 0;
+			if (environment.development) {
+				this._ss.DocTypeShrion = 7;
+			}
 			this._ss.AllClientsHold = this.AllClients;
 			this.LoadingClient = true;
 			setTimeout(() => {
@@ -3810,6 +3825,29 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						});
 				});
 			}
+
+			this.Status = 'מעדכן הערות...';
+			await new Promise<void>((resolve, reject) => {
+				this._ss
+					.GetHearotForTeuda()
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: res => {
+							if (typeof res === 'string') return resolve();
+
+							if (!res.recordset.length) {
+								this._ss.HearotHeadForTeuda = null;
+								return resolve();
+							}
+
+							this._ss.HearotHeadForTeuda = res.recordset;
+
+							localStorage.setItem('HearotHeadForTeuda', compress(JSON.stringify(res.recordset)));
+
+							resolve();
+						},
+					});
+			});
 
 			this.Status = 'מעדכן מחירים...';
 			await new Promise<void>((resolve, reject) => {

@@ -501,3 +501,8 @@ export type Activities = {
 	DepartureTime: string;
 	Company: number;
 };
+
+export type HearotHeadForTeuda = {
+	FName: string;
+	NewHeadLine: string;
+};
