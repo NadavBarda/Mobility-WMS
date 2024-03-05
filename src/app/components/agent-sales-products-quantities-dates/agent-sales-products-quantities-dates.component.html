@@ -2,7 +2,7 @@
 <header class="header">
 	<div class="content">
 		<div class="header__block row">
-			<div class="header__arrow col image" (click)="history.back()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
+			<div class="header__arrow col image" (click)="handleNavigation()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
 			<div class="header__title col">{{ isConcentrated ? 'ריכוז מכירות לפריט' : 'מכירות סוכן לפי פריט' }}</div>
 			<div class="header__burger col image">
 				<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->

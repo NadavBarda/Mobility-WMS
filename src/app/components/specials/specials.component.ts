@@ -10,7 +10,7 @@ import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 // import { Users } from 'src/app/Interfaces/users';
 import { specialMock } from './specialMock';
 // import { allocationMock } from './allocationMock';
-import { specialPostBody, specialPatchBodyEdit, Special, SpecialObjectHash, typeOfSpecials, SpecialBonusType } from './../../Interfaces/special';
+import { specialPostBody, specialPatchBodyEdit, Special, SpecialObjectHash, typeOfSpecials, SpecialBonusType, specialsTypesEnum } from './../../Interfaces/special';
 import {
 	AllClients,
 	AllProducts,
@@ -145,7 +145,7 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 
 	canPickSpecialsType = this._ss.CustomerInformation?.HasSpecialsType === '1';
 	canPickBonusType = this._ss.CustomerInformation?.HasSpecialsTypeBonusPacks === '1' || environment.development;
-	typeOfSpecials = typeOfSpecials;
+	typeOfSpecials = typeOfSpecials.filter(item => item.value !== specialsTypesEnum.BUY_GET); // TODO implement buy get
 
 	canSeeAddNewProductButton = true;
 
@@ -378,11 +378,11 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 			startWith(''),
 			map(value => {
 				const name = typeof value === 'string' ? value : value?.Product_Name;
-				if (this.form.controls.SpecialType.value === 2) {
+				if (this.form.controls.SpecialType.value === specialsTypesEnum.BUY_GET_MAIN_PRODUCT) {
 					return name ? this._filter(name as string).filter(product => product.IsMainProduct === 1) : this.allProducts.filter(product => product.IsMainProduct).slice(0, 50);
 				}
 
-				if (this.form.controls.SpecialType.value === 1) {
+				if (this.form.controls.SpecialType.value === specialsTypesEnum.BUY_GET) {
 					return name ? this._filter(name as string).filter(product => !product.IsMainProduct) : this.allProducts.filter(product => !product.IsMainProduct).slice(0, 50);
 				}
 				return name ? this._filter(name as string) : this.allProducts.filter(product => product.company === this.form.controls.Company.value).slice(0, 50);

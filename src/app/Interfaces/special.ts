@@ -2,7 +2,7 @@ export const specialsValues = ['סט', 'קנה קבל', 'קנה קבל מרכז'
 export const typeOfSpecials = specialsValues.map((value, index) => ({ text: value, value: index }));
 export const specialsTypesEnum = {
 	NORMAL: 0,
-	BUY_GET: 1,
+	BUY_GET: 1, // need to add functionality
 	BUY_GET_MAIN_PRODUCT: 2,
 } as const;
 

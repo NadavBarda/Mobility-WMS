@@ -270,8 +270,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	watchSubscription: Subscription | null = null;
 	error: GeolocationPositionError | null = null;
 
-	readonly hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && !this.resolveIfDocIsOfReturnsType());
-	readonly hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1' || (this._ss.CustomerInformation.CustSeeArizot === '4' && !this.resolveIfDocIsOfReturnsType());
+	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && !this.resolveIfDocIsOfReturnsType());
+	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1' || (this._ss.CustomerInformation.CustSeeArizot === '4' && !this.resolveIfDocIsOfReturnsType());
 
 	readonly calculatePackagesTotalQuantity = this._ss.CustomerInformation.ShowTranslatedQuantity === '1';
 
@@ -2259,8 +2259,18 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	showHideThreeStepFunction() {
 		window.scrollTo(0, 0);
-		if (this.showHideThreeStep === false) {
-			if (this._ss.HearotHeadForTeuda === null) {
+
+		if (this.showHideThreeStep !== false) {
+			this.showHideThreeStep = false;
+			return;
+		}
+
+		if (this._ss.HearotHeadForTeuda === null) {
+			const hearotFromStorage = localStorage.getItem('HearotHeadForTeuda');
+
+			if (hearotFromStorage) {
+				this._ss.HearotHeadForTeuda = JSON.parse(decompress(hearotFromStorage));
+			} else {
 				this._ss.GetHearotForTeuda().subscribe(res => {
 					console.log(res);
 
@@ -2271,14 +2281,12 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					}
 				});
 			}
-
-			this.showHideThreeStep = true;
-			this.showHideFirstStep = false;
-			this.showHideSecondStep = false;
-			this.showHideFourStep = false;
-		} else {
-			this.showHideThreeStep = false;
 		}
+
+		this.showHideThreeStep = true;
+		this.showHideFirstStep = false;
+		this.showHideSecondStep = false;
+		this.showHideFourStep = false;
 	}
 
 	showHideFourStepFunction() {
@@ -2312,7 +2320,14 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		window.scrollTo(0, 0);
 		this.showHideSecondStep = false;
 		this.showHideThreeStep = true;
+
 		if (this._ss.HearotHeadForTeuda === null) {
+			const hearotFromStorage = localStorage.getItem('HearotHeadForTeuda');
+
+			if (hearotFromStorage) {
+				this._ss.HearotHeadForTeuda = JSON.parse(decompress(hearotFromStorage));
+				return;
+			}
 			this._ss.GetHearotForTeuda().subscribe(res => {
 				this._ss.HearotHeadForTeuda = res;
 				this._ss.HearotHeadForTeuda = this._ss.HearotHeadForTeuda.recordset;
@@ -2844,9 +2859,27 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	}
 
 	resolveIfDocIsOfReturnsType(doc: string | number = this._ss.DocType) {
-		if (!this._doctypes.doesHaveExtraDoctypeDefinitions()) return this._doctypes.isSpecialRefundDoctype(doc) || +doc === 74;
-		return this._doctypes.isSpecialRefundDoctype(doc) || this._doctypes.typesOfDoctypes.return.has(+doc);
+		const isTypeReturn = !this._doctypes.doesHaveExtraDoctypeDefinitions() ? +doc === 74 : this._doctypes.typesOfDoctypes.return.has(+doc);
+
+		return this._doctypes.isSpecialRefundDoctype(doc) || isTypeReturn;
 	}
+
+	// handleDocTypeShrionIsShrion() {
+	// 	if (!this._ss.DocTypeShrion || ![2, 3, 7].includes(this._ss.DocTypeShrion)) return;
+
+	// 	const openPricesAndDiscounts = this._ss.DocTypeShrion === 2 || this._ss.DocTypeShrion === 3;
+	// 	const onlyWorkInSinglesAndBlockPacks = this._ss.DocTypeShrion === 7;
+
+	// 	if (this._ss.DocTypeShrion === 3) {
+	// 		this._ss.CheckMinPrice = 1;
+	// 	}
+
+	// 	if (onlyWorkInSinglesAndBlockPacks) {
+	// 		this.hideSingles = false;
+	// 		this.hidePacks = true;
+	// 		this._ss.SeeArizot = false;
+	// 	}
+	// }
 }
 
 type Images = 'image1' | 'image2' | 'image3' | 'image4';

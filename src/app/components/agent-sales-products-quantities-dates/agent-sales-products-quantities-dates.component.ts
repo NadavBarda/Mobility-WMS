@@ -76,8 +76,9 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	hasGetAgentSalesNextQuery = false;
 
 	First = true;
+	FirstScrollY = 0;
 	Second = false;
-	Third = false;
+	// Third = false;
 
 	isConcentrated = location.pathname.includes('concentrated');
 
@@ -362,6 +363,8 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 		this.loadingMainQuery = true;
 
+		this.FirstScrollY = window.scrollY;
+
 		const { from, to, Agent } = this.form.value;
 
 		let toAdd = [];
@@ -388,6 +391,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 				this.BizoimClients$.next(res.recordset.map(rcd => ({ Client_Name: rcd.Client_Name, ClientId: rcd.ClientId, totqty: rcd.DocQuantity || rcd.totqty, totsum: rcd.DocPrice || rcd.totsum })));
 				this.Second = true;
 				this.First = false;
+				window.scrollTo(0, 0);
 
 				this.refreshSubjects('BizoimClients');
 
@@ -395,6 +399,24 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 			},
 			error: err => {},
 		});
+	}
+
+	handleNavigation() {
+		if (this.First) {
+			history.back();
+			return;
+		}
+
+		if (this.Second) {
+			this.Second = false;
+			this.First = true;
+			this.BizoimClients$.next([]);
+			this.refreshSubjects('Bizoim');
+			setTimeout(() => {
+				window.scrollTo(0, this.FirstScrollY);
+			}, 0);
+			return;
+		}
 	}
 
 	getTeudotOfClient(ClientId: string) {}
