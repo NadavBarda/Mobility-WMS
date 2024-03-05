@@ -270,8 +270,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	watchSubscription: Subscription | null = null;
 	error: GeolocationPositionError | null = null;
 
-	readonly hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && !this.resolveIfDocIsOfReturnsType());
-	readonly hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1' || (this._ss.CustomerInformation.CustSeeArizot === '4' && !this.resolveIfDocIsOfReturnsType());
+	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && !this.resolveIfDocIsOfReturnsType());
+	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1' || (this._ss.CustomerInformation.CustSeeArizot === '4' && !this.resolveIfDocIsOfReturnsType());
 
 	readonly calculatePackagesTotalQuantity = this._ss.CustomerInformation.ShowTranslatedQuantity === '1';
 
@@ -2859,9 +2859,27 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	}
 
 	resolveIfDocIsOfReturnsType(doc: string | number = this._ss.DocType) {
-		if (!this._doctypes.doesHaveExtraDoctypeDefinitions()) return this._doctypes.isSpecialRefundDoctype(doc) || +doc === 74;
-		return this._doctypes.isSpecialRefundDoctype(doc) || this._doctypes.typesOfDoctypes.return.has(+doc);
+		const isTypeReturn = !this._doctypes.doesHaveExtraDoctypeDefinitions() ? +doc === 74 : this._doctypes.typesOfDoctypes.return.has(+doc);
+
+		return this._doctypes.isSpecialRefundDoctype(doc) || isTypeReturn;
 	}
+
+	// handleDocTypeShrionIsShrion() {
+	// 	if (!this._ss.DocTypeShrion || ![2, 3, 7].includes(this._ss.DocTypeShrion)) return;
+
+	// 	const openPricesAndDiscounts = this._ss.DocTypeShrion === 2 || this._ss.DocTypeShrion === 3;
+	// 	const onlyWorkInSinglesAndBlockPacks = this._ss.DocTypeShrion === 7;
+
+	// 	if (this._ss.DocTypeShrion === 3) {
+	// 		this._ss.CheckMinPrice = 1;
+	// 	}
+
+	// 	if (onlyWorkInSinglesAndBlockPacks) {
+	// 		this.hideSingles = false;
+	// 		this.hidePacks = true;
+	// 		this._ss.SeeArizot = false;
+	// 	}
+	// }
 }
 
 type Images = 'image1' | 'image2' | 'image3' | 'image4';

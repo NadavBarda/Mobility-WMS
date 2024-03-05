@@ -1792,12 +1792,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	cleanupOrFilterOrder() {
+		// TODO add CustomerInformation parameter whether to filter/delete order
 		if (this._ss.OneClientInfo) {
 			const { ClientId, company } = this._ss.OneClientInfo;
 
 			const shouldKeepOrder = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0 || typeof order.SpecialID === 'number');
 
-			const localstorageIdentifier = 'AllOrder' + ClientId + this._ss.DocType + company;
+			const localstorageIdentifier: string = ClientId + this._ss.DocType + company;
 
 			if (!shouldKeepOrder.length) {
 				this.clearAllOrderLocalStorage(localstorageIdentifier);
@@ -1805,7 +1806,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 
 			if (shouldKeepOrder.length !== this.AllOrder.length) {
-				localStorage.setItem('AllOrder' + ClientId + this._ss.DocType + company, JSON.stringify(shouldKeepOrder));
+				localStorage.setItem('AllOrder' + localstorageIdentifier, JSON.stringify(shouldKeepOrder));
 			}
 		}
 	}
@@ -3373,6 +3374,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
@@ -3383,6 +3385,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3392,6 +3395,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						} else {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this.AllOrder[x].PermPrice;
 							this.AllOrder[x].ChangePrice = this.AllOrder[x].PermPrice;
@@ -3408,6 +3412,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3417,6 +3422,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3433,6 +3439,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3442,6 +3449,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3458,6 +3466,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3467,6 +3476,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3483,6 +3493,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3492,6 +3503,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3508,6 +3520,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3517,6 +3530,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3533,6 +3547,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3542,6 +3557,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3558,6 +3574,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3567,6 +3584,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3583,6 +3601,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3592,6 +3611,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3608,6 +3628,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -3617,6 +3638,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
 							if (this._ss.OneClientInfo.HM === 1) {
 								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
+								// this.AllOrder[x].HasMivza = true;
 							}
 							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
 							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
@@ -8322,17 +8344,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this._ss.CheckMinPrice = 1;
 		}
 
+		// if (onlyWorkInSinglesAndBlockPacks) {
+		// 	this.hideSingles = false;
+		// 	this.hidePacks = true;
+		// 	this._ss.SeeArizot = false;
+		// }
+
 		if (this._ss.DocTypeShrion === 2 || this._ss.DocTypeShrion === 3 || this._ss.DocTypeShrion === 7) {
 			for (let x = 0; x < this.AllProductsSearch.length; x++) {
 				if (openPricesAndDiscounts) {
 					this.AllProductsSearch[x].BP = 0;
 					this.AllProductsSearch[x].BD = 0;
 				}
-				if (onlyWorkInSinglesAndBlockPacks) {
-					this.AllProductsSearch[x].hidePacks = true;
-					this.AllProductsSearch[x].hideSingles = false;
-					this.AllProductsSearch[x].qt = 3;
-				}
+				// if (onlyWorkInSinglesAndBlockPacks) {
+				// 	this.AllProductsSearch[x].hidePacks = true;
+				// 	this.AllProductsSearch[x].hideSingles = false;
+				// 	this.AllProductsSearch[x].qt = 3;
+				// }
 			}
 		}
 	}
