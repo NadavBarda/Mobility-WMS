@@ -1792,22 +1792,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	cleanupOrFilterOrder() {
-		// TODO add CustomerInformation parameter whether to filter/delete order
-		if (this._ss.OneClientInfo) {
-			const { ClientId, company } = this._ss.OneClientInfo;
+		if (!this._ss.OneClientInfo || this._ss.CustomerInformation.DontRemoveProductsWithoutQuantityOnExit === '1') return;
 
-			const shouldKeepOrder = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0 || typeof order.SpecialID === 'number');
+		const { ClientId, company } = this._ss.OneClientInfo;
 
-			const localstorageIdentifier: string = ClientId + this._ss.DocType + company;
+		const shouldKeepOrder = this.AllOrder.filter(order => order.TeudaPackQuantity > 0 || order.TeudaQuantity > 0 || order.TeudaBonusQuantity > 0 || typeof order.SpecialID === 'number');
 
-			if (!shouldKeepOrder.length) {
-				this.clearAllOrderLocalStorage(localstorageIdentifier);
-				return;
-			}
+		const localstorageIdentifier: string = ClientId + this._ss.DocType + company;
 
-			if (shouldKeepOrder.length !== this.AllOrder.length) {
-				localStorage.setItem('AllOrder' + localstorageIdentifier, JSON.stringify(shouldKeepOrder));
-			}
+		if (!shouldKeepOrder.length) {
+			this.clearAllOrderLocalStorage(localstorageIdentifier);
+			return;
+		}
+
+		if (shouldKeepOrder.length !== this.AllOrder.length) {
+			localStorage.setItem('AllOrder' + localstorageIdentifier, JSON.stringify(shouldKeepOrder));
 		}
 	}
 
