@@ -13,7 +13,7 @@ import { AlertService } from 'src/app/services/alert.service';
 import { StoreService } from 'src/app/services/store.service';
 import { AtLeast } from 'src/app/Interfaces/util';
 import { LoadingService } from 'src/app/services/loading.service';
-import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
+import { AllClients, DocTypeDefinitions } from 'src/app/Interfaces/SQL-morning-responses';
 import { ValidateArrayLength } from 'src/app/Utility/FormValidators';
 import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 
@@ -34,9 +34,9 @@ const formDefaultValue = {
 	agents: [],
 	agentsSearch: '',
 	doctypes: [],
-	// docty
 	shouldAffectAllClients: true,
 	shouldAffectAllAgents: true,
+	shouldAffectAllDocTypes: true,
 	shouldBlockAgent: false,
 	StartDate: minDate,
 	EndDate: minDate,
@@ -117,8 +117,10 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		clientsSearch: [''],
 		agents: [<Users[]>[]],
 		agentsSearch: [''],
+		doctypes: [<DocTypeDefinitions[]>[]],
 		shouldAffectAllClients: [true],
 		shouldAffectAllAgents: [true],
+		shouldAffectAllDocTypes: [true],
 		shouldBlockAgent: [false],
 		StartDate: [this.dates.min],
 		EndDate: [this.dates.min],
@@ -127,12 +129,15 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	shouldShowClientAutocomplete$ = new BehaviorSubject(false);
 	shouldShowAgentAutocomplete$ = new BehaviorSubject(false);
 	shouldShowDateSelection$ = new BehaviorSubject(false);
+	shouldShowDoctypeSelection$ = new BehaviorSubject(false);
 
 	showClientAutocomplete$ = this.form.controls.shouldAffectAllClients.valueChanges.pipe(map(value => value));
 	showAgentAutocomplete$ = this.form.controls.shouldAffectAllAgents.valueChanges.pipe(map(value => value));
+	showDoctypeAutocomplete$ = this.form.controls.shouldAffectAllDocTypes.valueChanges.pipe(map(value => value));
 
 	shouldAllowClientSelection$ = new BehaviorSubject(false);
 	shouldAllowAgentSelection$ = new BehaviorSubject(false);
+	shouldAllowDoctypeSelection$ = new BehaviorSubject(false);
 	shouldAllowTimeSelection$ = new BehaviorSubject(false);
 
 	addProductPressed = false;
@@ -423,7 +428,25 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	setFormInteractivity() {
 		this._date.setLocale('he-il');
 
-		const { MsgType: MsgTypeControl, clients, agents, time, shouldAffectAllClients, shouldAffectAllAgents, Active, StartDate, EndDate } = this.form.controls;
+		const { MsgType: MsgTypeControl, clients, agents, doctypes, time, shouldAffectAllClients, shouldAffectAllAgents, shouldAffectAllDocTypes, Active, StartDate, EndDate } = this.form.controls;
+
+		const shouldAffectAll = [
+			{
+				valueChange: shouldAffectAllClients,
+				affected: clients,
+				subject: this.shouldShowClientAutocomplete$,
+			},
+			{
+				valueChange: shouldAffectAllAgents,
+				affected: agents,
+				subject: this.shouldShowAgentAutocomplete$,
+			},
+			{
+				valueChange: shouldAffectAllDocTypes,
+				affected: doctypes,
+				subject: this.shouldShowDoctypeSelection$,
+			},
+		];
 
 		MsgTypeControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(type => {
 			if (MsgTypeOptions[type].clients && !shouldAffectAllClients.value) {
@@ -438,6 +461,13 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			} else {
 				agents.clearValidators();
 				agents.setErrors(null);
+			}
+
+			if (MsgTypeOptions[type].doctypes && !shouldAffectAllDocTypes.value) {
+				doctypes.setValidators([Validators.required, ValidateArrayLength]);
+			} else {
+				doctypes.clearValidators();
+				doctypes.setErrors(null);
 			}
 
 			if (MsgTypeOptions[type].timeSensitive) {
@@ -455,27 +485,18 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			this.shouldAllowTimeSelection$.next(MsgTypeOptions[type].timeSensitive);
 		});
 
-		shouldAffectAllClients.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
-			if (boolean) {
-				clients.clearValidators();
-				clients.reset();
-			} else {
-				clients.setValidators([Validators.required, ValidateArrayLength]);
-				clients.updateValueAndValidity();
-			}
-			this.shouldShowClientAutocomplete$.next(!boolean);
-		});
-
-		shouldAffectAllAgents.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
-			if (boolean) {
-				agents.clearValidators();
-				agents.reset();
-			} else {
-				agents.setValidators([Validators.required, ValidateArrayLength]);
-				agents.updateValueAndValidity();
-			}
-			this.shouldShowAgentAutocomplete$.next(!boolean);
-		});
+		for (const { valueChange, affected, subject } of shouldAffectAll) {
+			valueChange.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
+				if (boolean) {
+					affected.clearValidators();
+					affected.reset();
+				} else {
+					affected.setValidators([Validators.required, ValidateArrayLength]);
+					affected.updateValueAndValidity();
+				}
+				subject.next(!boolean);
+			});
+		}
 
 		Active.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
 			const boolean = value === '2';
