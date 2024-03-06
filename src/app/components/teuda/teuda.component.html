@@ -86,7 +86,7 @@
 					</div>
 					<div class="order-cart-gray__row row">
 						<div class="order-cart-gray__block order-cart-gray__block_double">
-							<div class="order-cart-gray__block-title">סה“כ פריטים</div>
+							<div class="order-cart-gray__block-title">סה"כ פריטים</div>
 							<div class="order-cart-gray__block-number">{{ this.AllOrder.length }}</div>
 						</div>
 						<div
@@ -99,7 +99,7 @@
 							</div>
 						</div>
 						<div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="this.TotalArizot !== 0">
-							<div class="order-cart-gray__block-title">סה“כ {{ _text.packQuantityText }}</div>
+							<div class="order-cart-gray__block-title">סה"כ {{ _text.packQuantityText }}</div>
 							<div class="order-cart-gray__block-number">{{ TotalArizot | number : '1.0-2' : 'en-US' }}</div>
 						</div>
 						<div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="showDates">
@@ -481,7 +481,7 @@
 									<div class="order-step__block-row-text">{{ this.TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}</div>
 								</div>
 								<div class="order-step__block-row-double">
-									<div class="order-step__block-row-title">+מע“מ</div>
+									<div class="order-step__block-row-title">+מע"מ</div>
 									<div class="order-step__block-row-text">{{ this.TotalSumOAllOrderPlusVat | number : '1.0-2' : 'en-US' }}</div>
 								</div>
 							</div>
@@ -497,11 +497,11 @@
 							</div>
 							<div class="order-step__block-row" *ngIf="!isB2BAgent && (_ss.OneClientInfo.DSP !== 2 || TotalOrderOverride === '1')">
 								<div class="order-step__block-row-double">
-									<div class="order-step__block-row-title">סה“כ לאחר הנחת לקוח</div>
+									<div class="order-step__block-row-title">סה"כ לאחר הנחת לקוח</div>
 									<div class="order-step__block-row-text">{{ this.CustDiscountShow | number : '1.0-2' : 'en-US' }}</div>
 								</div>
 								<div class="order-step__block-row-double">
-									<div class="order-step__block-row-title">+מע“מ לאחר הנחת לקוח</div>
+									<div class="order-step__block-row-title">+מע"מ לאחר הנחת לקוח</div>
 									<div class="order-step__block-row-text">{{ this.CustDiscountShowVat | number : '1.0-2' : 'en-US' }}</div>
 								</div>
 							</div>

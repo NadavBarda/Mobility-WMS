@@ -1147,8 +1147,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	private setupClickTracker() {
 		let clickCount = 0;
-		const CLICK_THRESHOLD = 12;
-		const TIME_INTERVAL = 400;
+		const CLICK_THRESHOLD = 14;
+		const TIME_INTERVAL = 1600;
 
 		const click$ = fromEvent(this.clickToLogoutElement.nativeElement, 'click');
 
