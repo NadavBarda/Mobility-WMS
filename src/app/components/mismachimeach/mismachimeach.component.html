@@ -141,9 +141,9 @@
 						</div>
 					</div>
 
-					<!-- <div class="client-details__action row">
-        <button class="client-details__block-button">שכפל הזמנה</button>
-      </div> -->
+					<div class="client-details__action row" *ngIf="canDuplicate && DocTypePerClient.length">
+						<button class="client-details__block-button" (click)="PopDuplicate = true">שכפל הזמנה</button>
+					</div>
 				</div>
 			</div>
 		</section>
@@ -190,6 +190,43 @@
 					<mat-spinner></mat-spinner>
 				</div>
 			</ng-template>
+		</div>
+	</div>
+</div>
+
+<div class="popup" *ngIf="PopDuplicate">
+	<div class="overlay"></div>
+	<div class="order-cart__popup popup__content">
+		<div class="popup__close" (click)="PopDuplicate = false"></div>
+		<div class="order-cart__popup-image image">
+			<img src="/assets/images/basket/cancel-icon.gif" alt="photo" />
+		</div>
+		<h2 class="order-cart__popup-title">לשכפל את התעודה ?</h2>
+
+		<div class="grid row">
+			<div class="shop-filter__row" style="position: relative" *ngFor="let dtpc of DocTypePerClient" (click)="DuplicateOrder(dtpc.DocType)">
+				<label class="shop-filter__radio custom-radio" style="font-weight: bold" id="doc{{ dtpc.DocType }}">
+					{{ dtpc.DocName }} <span id="numofitems{{ dtpc.DocType }}"></span>
+					<input type="radio" name="shop-filter" />
+					<span class="custom-radio__checkmark"></span>
+				</label>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="popup" *ngIf="ConfirmPop === true">
+	<div class="overlay"></div>
+	<div class="order-cart__popup popup__content">
+		<div class="popup__close" (click)="Exit()"></div>
+		<div class="order-cart__popup-image image">
+			<img src="/assets/images/basket/cancel-icon.gif" alt="photo" />
+		</div>
+		<h2 class="order-cart__popup-title">תעודה שוכפלה בהצלחה</h2>
+		<div class="order-cart__popup-block row">
+			<button class="order-cart__popup-button order-cart__popup-button_send" (click)="Exit()">חזור</button>
+
+			<button class="order-cart__popup-button" (click)="WatchOrderDuplicate()">צפה בתעודה</button>
 		</div>
 	</div>
 </div>

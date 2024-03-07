@@ -40,8 +40,6 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy {
 
 	DocTypePerClient = [];
 
-	AllDocTypesSave;
-
 	history = history;
 
 	showItemInPack = true;
@@ -75,14 +73,13 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy {
 
 		if (localStorage.getItem('AllDocTypesSave') !== null) {
 			this.DocTypePerClient = [];
-			this.AllDocTypesSave = decompress(localStorage.getItem('AllDocTypesSave'));
-			this.AllDocTypesSave = JSON.parse(this.AllDocTypesSave);
+			const AllDocTypesSave = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave'))) || [];
 
 			const { Client_Id, TeudaCompany: company } = this.EachClientEachOrder[0];
 
-			for (let x = 0; x < this.AllDocTypesSave.length; x++) {
-				if (this.AllDocTypesSave[x].Company == company && this.AllDocTypesSave[x].ClientID == Client_Id) {
-					this.DocTypePerClient.push(this.AllDocTypesSave[x]);
+			for (let x = 0; x < AllDocTypesSave.length; x++) {
+				if (AllDocTypesSave[x].Company == company && AllDocTypesSave[x].ClientID == Client_Id) {
+					this.DocTypePerClient.push(AllDocTypesSave[x]);
 				}
 			}
 		}

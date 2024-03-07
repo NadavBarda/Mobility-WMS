@@ -13,3 +13,18 @@ export interface Mismachim {
 	Company: number;
 	DocTypeName: string;
 }
+
+export interface MismachimEach extends Mismachim {
+	DocLineNum: number;
+	DocItemCode: string;
+	DocItemName: string;
+	DocQuantity: number;
+	DocPackQuantity: number;
+	DocPrice: number;
+	DocDiscount: number;
+	DocTotalRow: number;
+	DocItemRemark: string;
+	DocOrderBy: number;
+	DocPicName: string;
+	ItemPack?: number;
+}

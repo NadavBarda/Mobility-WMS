@@ -4,7 +4,7 @@ import { environment } from '../../environments/environment';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 
-import { Mismachim } from '../Interfaces/mismachim';
+import { Mismachim, MismachimEach } from '../Interfaces/mismachim';
 import { AllReclamationsResponse, RallyanceReclamationNewReclamationBody, RallyanceReclamationReasons, ReclamationReasonsResponse } from '../Interfaces/reclamations';
 import { BrandResponse } from '../Interfaces/brand-response';
 import { CompaniesResponse } from '../Interfaces/companies';
@@ -679,11 +679,9 @@ export class StoreService {
 		Company,
 		AgentId = this.AgentIdConnected,
 	) {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/teudahistory/' + docParams.DocDocNum.replace(/\s/g, '') + '/' + Company + '/' + AgentId, {
-			params: {
-				DocDocType: docParams.DocDocType,
-			},
-		});
+		let params = new HttpParams();
+		params = params.set('DocDocType', docParams.DocDocType);
+		return this.get<MismachimEach>('mobil/user/teudahistory/' + docParams.DocDocNum.replace(/\s/g, '') + '/' + Company + '/' + AgentId, params);
 	}
 
 	//changed admin true (36) ---> (הוספת מנהל דשבורד)
