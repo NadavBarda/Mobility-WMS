@@ -28,3 +28,36 @@ export interface MismachimEach extends Mismachim {
 	DocPicName: string;
 	ItemPack?: number;
 }
+
+export type MismachimEachDuplicateResponse = {
+	AgentId: string;
+	TeudaNum: string;
+	TeudaType: number;
+	TeudaCreateDate: string;
+	Client_Id: string;
+	Company: number;
+	ProductId: string;
+	Product_Name: string;
+	Stock: number;
+	Price: number;
+	Discount: number;
+	TotalQty: number;
+	NetPrice: number;
+	TeudaQuantity: number;
+	TeudaPackQuantity: number;
+	ItemPack: number;
+	TeudaBonusQuantity: number;
+	ItemBarcode: string;
+	ChangePrice: number;
+	ItemPicName: string;
+	BD: number;
+	BM: number;
+	BS: number;
+	BP: number;
+	MinPrice: number;
+	qt: number;
+	PKD: string;
+	CPP: number;
+	PriceInInput: number;
+	PermPrice: number;
+};

@@ -141,7 +141,7 @@
 						</div>
 					</div>
 
-					<div class="client-details__action row" *ngIf="canDuplicate && DocTypePerClient.length">
+					<div class="client-details__action row" *ngIf="anyDoctypesToDuplicate$ | async">
 						<button class="client-details__block-button" (click)="PopDuplicate = true">שכפל הזמנה</button>
 					</div>
 				</div>
@@ -204,9 +204,9 @@
 		<h2 class="order-cart__popup-title">לשכפל את התעודה ?</h2>
 
 		<div class="grid row">
-			<div class="shop-filter__row" style="position: relative" *ngFor="let dtpc of DocTypePerClient" (click)="DuplicateOrder(dtpc.DocType)">
-				<label class="shop-filter__radio custom-radio" style="font-weight: bold" id="doc{{ dtpc.DocType }}">
-					{{ dtpc.DocName }} <span id="numofitems{{ dtpc.DocType }}"></span>
+			<div class="shop-filter__row" style="position: relative" *ngFor="let doc of doctypeDisplay$ | async" (click)="DuplicateOrder(doc)">
+				<label class="shop-filter__radio custom-radio" style="font-weight: bold">
+					{{ doc.doctypeName }}
 					<input type="radio" name="shop-filter" />
 					<span class="custom-radio__checkmark"></span>
 				</label>

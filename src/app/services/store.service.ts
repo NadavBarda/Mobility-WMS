@@ -4,7 +4,7 @@ import { environment } from '../../environments/environment';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 
-import { Mismachim, MismachimEach } from '../Interfaces/mismachim';
+import { Mismachim, MismachimEach, MismachimEachDuplicateResponse } from '../Interfaces/mismachim';
 import { AllReclamationsResponse, RallyanceReclamationNewReclamationBody, RallyanceReclamationReasons, ReclamationReasonsResponse } from '../Interfaces/reclamations';
 import { BrandResponse } from '../Interfaces/brand-response';
 import { CompaniesResponse } from '../Interfaces/companies';
@@ -139,7 +139,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V651';
+	VersionNumber = 'V651.1';
 
 	SaveTeudotDohot = null;
 
@@ -1081,6 +1081,10 @@ export class StoreService {
 
 	checkIfPDFExistInServer(directory, filename) {
 		return this.http.post(`${this.CustomerInformation.CustServer}/mobil/does-pdf-exist`, { directory, filename });
+	}
+
+	getAllDuplicateRowsForTeuda({ Client_Id, TeudaNum, AgentId, company, TeudaCreateDate }: { Client_Id: string; TeudaNum: string; AgentId: string; company: number; TeudaCreateDate: string }) {
+		return this.get<MismachimEachDuplicateResponse>(`mobil/teuda/duplicate/${Client_Id}/${TeudaNum}/${AgentId}/${company}/${TeudaCreateDate}`);
 	}
 
 	sendPDFThroughEmail(to, path, filename) {

@@ -87,9 +87,9 @@ export interface AllOrderOverwrites extends Partial<AllOrder> {}
 
 // Product State In All Order - Translations
 // Not fully implemented
-export enum OrderState {
-	noChangeToProduct,
-	changedPrice,
-	changedDiscount,
-	changedBothDiscountAndPrice,
-}
+export const OrderState = {
+	noChangeToProduct: 0,
+	changedPrice: 1,
+	changedDiscount: 2,
+	changedBothDiscountAndPrice: 3,
+} as const;
