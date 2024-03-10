@@ -7,6 +7,12 @@ import { TextService } from 'src/app/services/text.service';
 import { EmailRadioValues } from '../teuda/teuda.component';
 import { UserService } from 'src/app/services/user.service';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
+import { decompress } from 'lz-string';
+import { Order } from 'src/app/Interfaces/order';
+import { Mismachim, MismachimEach, MismachimEachDuplicateResponse } from 'src/app/Interfaces/mismachim';
+import { environment } from 'src/environments/environment';
+import { BehaviorSubject, combineLatest, map, Observable, Subject } from 'rxjs';
+import { OrderState } from 'src/app/Interfaces/all-products';
 
 @Component({
 	selector: 'app-mismachimeach',
@@ -24,7 +30,7 @@ export class MismachimeachComponent implements OnInit {
 		public _device: DeviceInfoService,
 	) {}
 
-	public EachClientEachOrder: any = [];
+	public EachClientEachOrder: MismachimEach[] = [];
 
 	OneClientInfo = this._ss.OneClientInfo;
 
@@ -51,6 +57,17 @@ export class MismachimeachComponent implements OnInit {
 	emailRadios = new FormControl<EmailRadioValues>('custom');
 	emailInput = new FormControl('', [Validators.required, Validators.email]);
 
+	doctypes$ = new BehaviorSubject<MismachimEachDuplicateResponse[]>([]);
+	doctypeNames$ = new BehaviorSubject<{ [doctype: string]: string }>({});
+	doctypeDisplay$ = combineLatest([this.doctypes$, this.doctypeNames$]).pipe(
+		map(([doctypes, doctypeNames]) => Object.entries(doctypeNames).map(([doctype, doctypeName]) => ({ doctype, doctypeName, lines: doctypes }))),
+	);
+	anyDoctypesToDuplicate$ = this.doctypeDisplay$.pipe(map(doctype => doctype.length > 0));
+
+	canDuplicate = this._ss.CustomerInformation.CanDuplicateMismachim === '1' || environment.development;
+	public PopDuplicate = false;
+	public ConfirmPop = false;
+
 	ngOnInit(): void {
 		if (this._ss.OneClientInfo === null) {
 			this.router.navigate(['clients']);
@@ -66,8 +83,50 @@ export class MismachimeachComponent implements OnInit {
 		}
 
 		this._ss.GetOneTeudaAgentNew(this._mismachim.chosenMismachParameters, this._ss.OneClientInfo.company).subscribe(res => {
-			this.EachClientEachOrder = res;
-			this.EachClientEachOrder = this.EachClientEachOrder.recordset;
+			if (typeof res === 'string') {
+				alert('ישנה תקלת תקשורת, אנא נסה שנית או מאוחר יותר.');
+				return;
+			}
+
+			this.EachClientEachOrder = res.recordset;
+
+			if (this.canDuplicate) {
+				const { DocCustCode, AgentId, Company, DocCreateDate, DocDocNum, DocDocType } = this.EachClientEachOrder[0];
+				this._ss.getAllDuplicateRowsForTeuda({ Client_Id: DocCustCode, AgentId, company: Company, TeudaCreateDate: DocCreateDate, TeudaNum: DocDocNum }).subscribe({
+					next: res => {
+						if (typeof res === 'string') {
+							alert('ישנה תקלת תקשורת, אנא נסה שנית או מאוחר יותר.');
+							return;
+						}
+
+						const relevantRows = res.recordset.filter(row => row.TeudaType === DocDocType);
+
+						this.doctypes$.next(relevantRows);
+					},
+					error: err => {
+						console.error(err);
+					},
+				});
+			}
+
+			if (localStorage.getItem('AllDocTypesSave') !== null) {
+				const AllDocTypesSave = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave')));
+
+				const { DocCustCode: Client_Id, Company: company } = this.EachClientEachOrder[0];
+
+				console.log(AllDocTypesSave[0]);
+
+				const doctypeNames = AllDocTypesSave.reduce((acc, row) => {
+					if (row.Company == company && row.ClientID == Client_Id) {
+						acc[row.DocType] = row.DocName;
+					}
+					return acc;
+				}, {});
+
+				console.log(doctypeNames);
+
+				this.doctypeNames$.next(doctypeNames);
+			}
 
 			if (this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('4') && this.EachClientEachOrder?.[0]?.DocPicName) {
 				this._ss.checkIfPDFExistInServer(this.pdfFolderLookup, this.EachClientEachOrder?.[0]?.DocPicName).subscribe({
@@ -125,5 +184,70 @@ export class MismachimeachComponent implements OnInit {
 
 	public BackToMismachim() {
 		this.router.navigate(['mismachim']);
+	}
+
+	public DuplicateOrder(Doc: typeof this.doctypeDisplay$ extends Observable<Array<infer T>> ? T : never) {
+		const AllOrder = [];
+
+		const clientID = Doc.lines[0].Client_Id;
+		const Type = Doc.doctype;
+		const company = Doc.lines[0].Company;
+
+		const newDate = new Date();
+
+		for (let x = 0; x < Doc.lines.length; x++) {
+			const original = Doc.lines[x];
+			const order: Partial<Order> = {
+				Stock: original.Stock,
+				ProductId: original.ProductId,
+				Product_Name: original.Product_Name,
+				Price: original.NetPrice,
+				PermPrice: original.PermPrice,
+				ItemPack: original.ItemPack,
+				TeudaQuantity: original.TeudaQuantity,
+				TeudaPackQuantity: original.TeudaPackQuantity,
+				TeudaBonusQuantity: original.TeudaBonusQuantity,
+				YehidotPrice: original.TeudaQuantity * original.NetPrice,
+				ArizotPrice: original.TeudaPackQuantity * original.ItemPack * original.NetPrice,
+				NetPrice: original.NetPrice,
+				ItemBarcode: original.ItemBarcode,
+				TeudaItemRemark: '',
+				TeudaRemark: '',
+				ChangePrice: original.ChangePrice,
+				ChangeDiscount: original.Discount,
+				ItemPicName: original.ItemPicName,
+				BD: original.BD,
+				BP: original.BP,
+				BM: original.BM,
+				BS: original.BS,
+				MinPrice: original.MinPrice,
+				qt: original.qt,
+				PKD: +original.PKD,
+				CPP: original.CPP,
+				Ptve: this._ss.VersionNumber,
+				TeudaTotalRow: original.NetPrice * original.TotalQty,
+				Duplicate: 'true',
+				DuplicateOrder: 'true',
+				IfChangePriceOrDisc: OrderState.changedBothDiscountAndPrice,
+				PriceInInput: original.PriceInInput,
+				TeudaNum: newDate.getTime() + '000' + this._ss.AgentIdConnected,
+				TeudaCreateDate: newDate.toISOString(),
+			};
+
+			AllOrder.push(order);
+		}
+
+		localStorage.setItem('AllOrder' + clientID + Type + company, JSON.stringify(AllOrder));
+
+		this.ConfirmPop = true;
+		this.PopDuplicate = false;
+	}
+
+	public Exit() {
+		this.ConfirmPop = false;
+	}
+
+	public WatchOrderDuplicate() {
+		this.router.navigate(['clients']);
 	}
 }

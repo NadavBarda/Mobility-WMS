@@ -4,7 +4,7 @@ import { environment } from '../../environments/environment';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 
-import { Mismachim } from '../Interfaces/mismachim';
+import { Mismachim, MismachimEach, MismachimEachDuplicateResponse } from '../Interfaces/mismachim';
 import { AllReclamationsResponse, RallyanceReclamationNewReclamationBody, RallyanceReclamationReasons, ReclamationReasonsResponse } from '../Interfaces/reclamations';
 import { BrandResponse } from '../Interfaces/brand-response';
 import { CompaniesResponse } from '../Interfaces/companies';
@@ -139,7 +139,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V651';
+	VersionNumber = 'V651.1';
 
 	SaveTeudotDohot = null;
 
@@ -679,11 +679,9 @@ export class StoreService {
 		Company,
 		AgentId = this.AgentIdConnected,
 	) {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/teudahistory/' + docParams.DocDocNum.replace(/\s/g, '') + '/' + Company + '/' + AgentId, {
-			params: {
-				DocDocType: docParams.DocDocType,
-			},
-		});
+		let params = new HttpParams();
+		params = params.set('DocDocType', docParams.DocDocType);
+		return this.get<MismachimEach>('mobil/user/teudahistory/' + docParams.DocDocNum.replace(/\s/g, '') + '/' + Company + '/' + AgentId, params);
 	}
 
 	//changed admin true (36) ---> (הוספת מנהל דשבורד)
@@ -1083,6 +1081,10 @@ export class StoreService {
 
 	checkIfPDFExistInServer(directory, filename) {
 		return this.http.post(`${this.CustomerInformation.CustServer}/mobil/does-pdf-exist`, { directory, filename });
+	}
+
+	getAllDuplicateRowsForTeuda({ Client_Id, TeudaNum, AgentId, company, TeudaCreateDate }: { Client_Id: string; TeudaNum: string; AgentId: string; company: number; TeudaCreateDate: string }) {
+		return this.get<MismachimEachDuplicateResponse>(`mobil/teuda/duplicate/${Client_Id}/${TeudaNum}/${AgentId}/${company}/${TeudaCreateDate}`);
 	}
 
 	sendPDFThroughEmail(to, path, filename) {
