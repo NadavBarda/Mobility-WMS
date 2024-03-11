@@ -226,6 +226,7 @@ export class DailyReportEachComponent implements OnInit {
 				TeudaNum: newDate.getTime() + '000' + this._ss.AgentIdConnected,
 				TeudaCreateDate: newDate.toISOString(),
 				basePrice: original.basePrice || original.ShowPrice || original.PermPrice,
+				TeudaNumDupFrom: original.TeudaNum,
 			};
 
 			if (this._ss.CustomerInformation.CopyRemark === '1') {

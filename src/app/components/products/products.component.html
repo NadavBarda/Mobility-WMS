@@ -5368,7 +5368,7 @@
 			</div>
 		</div>
 		<div class="order-popup__content" *ngIf="hasMGroups; else noMGroupsNoDepartments" style="padding-bottom: 100px">
-			<div class="order-popup__row" (click)="ShowChosenMahlaka('ALL_DEPARTMENTS', 'ALL_DEPARTMENTS')" (click)="showHideDepartmentsPopup(false)">
+			<div class="order-popup__row" (click)="ShowChosenMahlaka(allDepartmentsValue, allDepartmentsValue)" (click)="showHideDepartmentsPopup(false)">
 				<div class="order-popup__content-image image">
 					<img src="{{ CustImageDomain }}/mahlaka/logo.jpg" alt="photo" crossorigin appFallbackSrc />
 				</div>

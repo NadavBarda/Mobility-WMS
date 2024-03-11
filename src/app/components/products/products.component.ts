@@ -49,6 +49,8 @@ type ConcentratedProductsDisplay = { product: Product2; concentrated: Concentrat
 
 type GroupSumDisplay = { GroupSum: string; Total: number };
 
+export const allDepartmentsValue = 'ALL_DEPARTMENTS';
+
 @Component({
 	selector: 'app-products',
 	templateUrl: './products.component.html',
@@ -141,6 +143,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	DoctypeName;
 
 	logo = MOBILITY_LOGO;
+	allDepartmentsValue = allDepartmentsValue;
 
 	ShowExtraHearot = false;
 	SeeDateOrNumOfTimes = null;
@@ -375,7 +378,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	cookiesState: CookieDict = {};
 
 	MGroups: AllMGroup[] = [];
-	MGroupsRecord: Record<string, { main: AllMGroup; sub: AllMGroup[] }> = {};
+	MGroupsRecord: Record<string, { main: AllMGroup & { hasOnlyOneSub?: boolean }; sub: AllMGroup[] }> = {};
 	MGroupsMain$ = new BehaviorSubject<AllMGroup[]>([]);
 	MGroupsMainDisplay$ = combineLatest([this.MGroupsMain$, this.form.controls.SectionSearch.valueChanges.pipe(startWith(this.form.controls.SectionSearch.value), shareReplay(1))]).pipe(
 		map(([mgroups, search]) => (search ? mgroups.filter(mg => mg.mgn.includes(search)) : mgroups)),
@@ -765,11 +768,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.MGroupsRecord = this.MGroups.reduce((prev, curr) => {
 				prev[curr.mg] ||= { main: curr, sub: [] };
 				prev[curr.mg].sub.push(curr);
+				prev[curr.mg].main.hasOnlyOneSub = prev[curr.mg].sub.length === 1;
 
 				return prev;
 			}, this.MGroupsRecord);
-
-			console.log(this.MGroupsRecord);
 
 			this.MGroupsMain$.next(Object.values(this.MGroupsRecord).map(record => record.main));
 		}
@@ -3036,7 +3038,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		this.virtualScroll.scrollToIndex(0);
-		if (GroupId === 'ALL_DEPARTMENTS') {
+		if (GroupId === allDepartmentsValue) {
 			if (this.hasMGroups && this.showDepartmentsList) {
 				this.AllProducts = this.AllProductsSearch.filter(prd => prd.MGroup === this.selectedMainGroup.GroupId);
 				this.showHideDepartmentsPopup(false);
@@ -3123,7 +3125,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	handleShowChosenMahlakaMGroup(input: { GroupId: string; GroupName: string }) {
 		if (!this.showDepartmentsList) {
-			this.Groups = this.MGroupsRecord[input.GroupId].sub;
+			const mainGroup = this.MGroupsRecord[input.GroupId];
+			if (mainGroup.main.hasOnlyOneSub){
+				this.handleShowChosenMahlakaMGroupSubGroup(input);
+				this.showHideDepartmentsPopup(false);
+				return;
+			}
+			this.Groups = mainGroup.sub;
 			this.selectedMainGroup = input;
 			this.showDepartmentsList = !this.showDepartmentsList;
 		} else {
