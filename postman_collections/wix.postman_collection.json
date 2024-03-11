@@ -1,0 +1,281 @@
+{
+	"info": {
+		"_postman_id": "605caf63-531b-4476-8695-430b7dd01272",
+		"name": "wix",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "15333806"
+	},
+	"item": [
+		{
+			"name": "get all inventory",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"auth": {
+					"type": "apikey",
+					"apikey": [
+						{
+							"key": "value",
+							"value": "IST.eyJraWQiOiJQb3pIX2FDMiIsImFsZyI6IlJTMjU2In0.eyJkYXRhIjoie1wiaWRcIjpcImVjN2U0NzkwLTFiNTAtNDE1NS05NDY4LWJkNmZjNjAzZjMzMlwiLFwiaWRlbnRpdHlcIjp7XCJ0eXBlXCI6XCJhcHBsaWNhdGlvblwiLFwiaWRcIjpcIjRiNDE5ZjNlLWEyMTEtNDY2Mi1hN2ZmLWNjZmJjNjZhZDM3N1wifSxcInRlbmFudFwiOntcInR5cGVcIjpcImFjY291bnRcIixcImlkXCI6XCI3NjBlZWJhOS0xOTViLTQyZDYtYWVlZS03Mzk5ZjBlOThkZDZcIn19IiwiaWF0IjoxNzA5NzIyNTgwfQ.MnKoXFeDFbWizr5NYtJPjypxMqNoz4lC7M3vmlxyW5oxz-OAY8FFki0doUTVuW-egDPKYsdwAwRAhVUbFvYK0lA20pByXlpPDQHsS-2dfk6DSmTuIGkJh5MrJYng_2YV4UTR3rignyusSQNCH9KQBPQ9wQW2zz5ZcCrk4MIW3GpUJ6Z-g5L0Vu5yrrvhV58_Yp9XIyqcEPW5KdCFpXucV5RgHGdQxZoWFxCwjkZOqsagPpRsPfI9Jqzwp6lkVtllzNNApoXyX88sYkG_bg3EXEYF9k_tqA326lLQTfZhlhi-mnqGXLzGXZt3pSfPdwJIxwlKLb5PJKmCPhIBvwqKvw",
+							"type": "string"
+						},
+						{
+							"key": "key",
+							"value": "Authorization",
+							"type": "string"
+						}
+					]
+				},
+				"method": "GET",
+				"header": [
+					{
+						"key": "wix-site-id",
+						"value": "2141d657-f4c0-4c80-9dd7-6da4a8098d0d",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"product\":{\r\n        \"stock\":{\r\n            \"quantity\":0\r\n        }\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://www.wixapis.com/stores/v2/inventoryItems/query",
+					"protocol": "https",
+					"host": [
+						"www",
+						"wixapis",
+						"com"
+					],
+					"path": [
+						"stores",
+						"v2",
+						"inventoryItems",
+						"query"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get non-variant product",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "wix-site-id",
+						"value": "",
+						"type": "text",
+						"disabled": true
+					}
+				],
+				"url": {
+					"raw": "https://www.wixapis.com/stores-reader/v1/products/:id",
+					"protocol": "https",
+					"host": [
+						"www",
+						"wixapis",
+						"com"
+					],
+					"path": [
+						"stores-reader",
+						"v1",
+						"products",
+						":id"
+					],
+					"variable": [
+						{
+							"key": "id",
+							"value": "353bc08f-5929-3e08-e74b-90ab5ce701c7"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get all products",
+			"request": {
+				"auth": {
+					"type": "apikey",
+					"apikey": [
+						{
+							"key": "value",
+							"value": "IST.eyJraWQiOiJQb3pIX2FDMiIsImFsZyI6IlJTMjU2In0.eyJkYXRhIjoie1wiaWRcIjpcImVjN2U0NzkwLTFiNTAtNDE1NS05NDY4LWJkNmZjNjAzZjMzMlwiLFwiaWRlbnRpdHlcIjp7XCJ0eXBlXCI6XCJhcHBsaWNhdGlvblwiLFwiaWRcIjpcIjRiNDE5ZjNlLWEyMTEtNDY2Mi1hN2ZmLWNjZmJjNjZhZDM3N1wifSxcInRlbmFudFwiOntcInR5cGVcIjpcImFjY291bnRcIixcImlkXCI6XCI3NjBlZWJhOS0xOTViLTQyZDYtYWVlZS03Mzk5ZjBlOThkZDZcIn19IiwiaWF0IjoxNzA5NzIyNTgwfQ.MnKoXFeDFbWizr5NYtJPjypxMqNoz4lC7M3vmlxyW5oxz-OAY8FFki0doUTVuW-egDPKYsdwAwRAhVUbFvYK0lA20pByXlpPDQHsS-2dfk6DSmTuIGkJh5MrJYng_2YV4UTR3rignyusSQNCH9KQBPQ9wQW2zz5ZcCrk4MIW3GpUJ6Z-g5L0Vu5yrrvhV58_Yp9XIyqcEPW5KdCFpXucV5RgHGdQxZoWFxCwjkZOqsagPpRsPfI9Jqzwp6lkVtllzNNApoXyX88sYkG_bg3EXEYF9k_tqA326lLQTfZhlhi-mnqGXLzGXZt3pSfPdwJIxwlKLb5PJKmCPhIBvwqKvw",
+							"type": "string"
+						},
+						{
+							"key": "key",
+							"value": "Authorization",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "wix-site-id",
+						"value": "2141d657-f4c0-4c80-9dd7-6da4a8098d0d",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://www.wixapis.com/stores-reader/v1/products/query",
+					"protocol": "https",
+					"host": [
+						"www",
+						"wixapis",
+						"com"
+					],
+					"path": [
+						"stores-reader",
+						"v1",
+						"products",
+						"query"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "search order",
+			"request": {
+				"auth": {
+					"type": "apikey",
+					"apikey": [
+						{
+							"key": "value",
+							"value": "IST.eyJraWQiOiJQb3pIX2FDMiIsImFsZyI6IlJTMjU2In0.eyJkYXRhIjoie1wiaWRcIjpcImVjN2U0NzkwLTFiNTAtNDE1NS05NDY4LWJkNmZjNjAzZjMzMlwiLFwiaWRlbnRpdHlcIjp7XCJ0eXBlXCI6XCJhcHBsaWNhdGlvblwiLFwiaWRcIjpcIjRiNDE5ZjNlLWEyMTEtNDY2Mi1hN2ZmLWNjZmJjNjZhZDM3N1wifSxcInRlbmFudFwiOntcInR5cGVcIjpcImFjY291bnRcIixcImlkXCI6XCI3NjBlZWJhOS0xOTViLTQyZDYtYWVlZS03Mzk5ZjBlOThkZDZcIn19IiwiaWF0IjoxNzA5NzIyNTgwfQ.MnKoXFeDFbWizr5NYtJPjypxMqNoz4lC7M3vmlxyW5oxz-OAY8FFki0doUTVuW-egDPKYsdwAwRAhVUbFvYK0lA20pByXlpPDQHsS-2dfk6DSmTuIGkJh5MrJYng_2YV4UTR3rignyusSQNCH9KQBPQ9wQW2zz5ZcCrk4MIW3GpUJ6Z-g5L0Vu5yrrvhV58_Yp9XIyqcEPW5KdCFpXucV5RgHGdQxZoWFxCwjkZOqsagPpRsPfI9Jqzwp6lkVtllzNNApoXyX88sYkG_bg3EXEYF9k_tqA326lLQTfZhlhi-mnqGXLzGXZt3pSfPdwJIxwlKLb5PJKmCPhIBvwqKvw",
+							"type": "string"
+						},
+						{
+							"key": "key",
+							"value": "Authorization",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "wix-site-id",
+						"value": "2141d657-f4c0-4c80-9dd7-6da4a8098d0d",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://www.wixapis.com/stores-reader/v1/products/query",
+					"protocol": "https",
+					"host": [
+						"www",
+						"wixapis",
+						"com"
+					],
+					"path": [
+						"stores-reader",
+						"v1",
+						"products",
+						"query"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "update variants",
+			"request": {
+				"auth": {
+					"type": "apikey",
+					"apikey": [
+						{
+							"key": "value",
+							"value": "IST.eyJraWQiOiJQb3pIX2FDMiIsImFsZyI6IlJTMjU2In0.eyJkYXRhIjoie1wiaWRcIjpcImVjN2U0NzkwLTFiNTAtNDE1NS05NDY4LWJkNmZjNjAzZjMzMlwiLFwiaWRlbnRpdHlcIjp7XCJ0eXBlXCI6XCJhcHBsaWNhdGlvblwiLFwiaWRcIjpcIjRiNDE5ZjNlLWEyMTEtNDY2Mi1hN2ZmLWNjZmJjNjZhZDM3N1wifSxcInRlbmFudFwiOntcInR5cGVcIjpcImFjY291bnRcIixcImlkXCI6XCI3NjBlZWJhOS0xOTViLTQyZDYtYWVlZS03Mzk5ZjBlOThkZDZcIn19IiwiaWF0IjoxNzA5NzIyNTgwfQ.MnKoXFeDFbWizr5NYtJPjypxMqNoz4lC7M3vmlxyW5oxz-OAY8FFki0doUTVuW-egDPKYsdwAwRAhVUbFvYK0lA20pByXlpPDQHsS-2dfk6DSmTuIGkJh5MrJYng_2YV4UTR3rignyusSQNCH9KQBPQ9wQW2zz5ZcCrk4MIW3GpUJ6Z-g5L0Vu5yrrvhV58_Yp9XIyqcEPW5KdCFpXucV5RgHGdQxZoWFxCwjkZOqsagPpRsPfI9Jqzwp6lkVtllzNNApoXyX88sYkG_bg3EXEYF9k_tqA326lLQTfZhlhi-mnqGXLzGXZt3pSfPdwJIxwlKLb5PJKmCPhIBvwqKvw",
+							"type": "string"
+						},
+						{
+							"key": "key",
+							"value": "Authorization",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "wix-site-id",
+						"value": "2141d657-f4c0-4c80-9dd7-6da4a8098d0d",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://www.wixapis.com/stores-reader/v1/products/query",
+					"protocol": "https",
+					"host": [
+						"www",
+						"wixapis",
+						"com"
+					],
+					"path": [
+						"stores-reader",
+						"v1",
+						"products",
+						"query"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"auth": {
+		"type": "apikey",
+		"apikey": [
+			{
+				"key": "value",
+				"value": "IST.eyJraWQiOiJQb3pIX2FDMiIsImFsZyI6IlJTMjU2In0.eyJkYXRhIjoie1wiaWRcIjpcImVjN2U0NzkwLTFiNTAtNDE1NS05NDY4LWJkNmZjNjAzZjMzMlwiLFwiaWRlbnRpdHlcIjp7XCJ0eXBlXCI6XCJhcHBsaWNhdGlvblwiLFwiaWRcIjpcIjRiNDE5ZjNlLWEyMTEtNDY2Mi1hN2ZmLWNjZmJjNjZhZDM3N1wifSxcInRlbmFudFwiOntcInR5cGVcIjpcImFjY291bnRcIixcImlkXCI6XCI3NjBlZWJhOS0xOTViLTQyZDYtYWVlZS03Mzk5ZjBlOThkZDZcIn19IiwiaWF0IjoxNzA5NzIyNTgwfQ.MnKoXFeDFbWizr5NYtJPjypxMqNoz4lC7M3vmlxyW5oxz-OAY8FFki0doUTVuW-egDPKYsdwAwRAhVUbFvYK0lA20pByXlpPDQHsS-2dfk6DSmTuIGkJh5MrJYng_2YV4UTR3rignyusSQNCH9KQBPQ9wQW2zz5ZcCrk4MIW3GpUJ6Z-g5L0Vu5yrrvhV58_Yp9XIyqcEPW5KdCFpXucV5RgHGdQxZoWFxCwjkZOqsagPpRsPfI9Jqzwp6lkVtllzNNApoXyX88sYkG_bg3EXEYF9k_tqA326lLQTfZhlhi-mnqGXLzGXZt3pSfPdwJIxwlKLb5PJKmCPhIBvwqKvw",
+				"type": "string"
+			},
+			{
+				"key": "key",
+				"value": "Authorization",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"const headerKey = 'wix-site-id'",
+					"const headerValue = pm.collectionVariables.get(headerKey);",
+					"",
+					"pm.request.headers.add({ key:headerKey, value: headerValue })",
+					"",
+					"console.log('added')"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "wix-site-id",
+			"value": "2141d657-f4c0-4c80-9dd7-6da4a8098d0d",
+			"type": "string"
+		}
+	]
+}

@@ -49,6 +49,8 @@ type ConcentratedProductsDisplay = { product: Product2; concentrated: Concentrat
 
 type GroupSumDisplay = { GroupSum: string; Total: number };
 
+export const allDepartmentsValue = 'ALL_DEPARTMENTS';
+
 @Component({
 	selector: 'app-products',
 	templateUrl: './products.component.html',
@@ -141,6 +143,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	DoctypeName;
 
 	logo = MOBILITY_LOGO;
+	allDepartmentsValue = allDepartmentsValue;
 
 	ShowExtraHearot = false;
 	SeeDateOrNumOfTimes = null;
@@ -768,8 +771,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				return prev;
 			}, this.MGroupsRecord);
-
-			console.log(this.MGroupsRecord);
 
 			this.MGroupsMain$.next(Object.values(this.MGroupsRecord).map(record => record.main));
 		}
@@ -3036,7 +3037,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		this.virtualScroll.scrollToIndex(0);
-		if (GroupId === 'ALL_DEPARTMENTS') {
+		if (GroupId === allDepartmentsValue) {
 			if (this.hasMGroups && this.showDepartmentsList) {
 				this.AllProducts = this.AllProductsSearch.filter(prd => prd.MGroup === this.selectedMainGroup.GroupId);
 				this.showHideDepartmentsPopup(false);

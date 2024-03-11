@@ -62,7 +62,7 @@ export class MismachimeachComponent implements OnInit {
 	doctypeDisplay$ = combineLatest([this.doctypes$, this.doctypeNames$]).pipe(
 		map(([doctypes, doctypeNames]) => Object.entries(doctypeNames).map(([doctype, doctypeName]) => ({ doctype, doctypeName, lines: doctypes }))),
 	);
-	anyDoctypesToDuplicate$ = this.doctypeDisplay$.pipe(map(doctype => doctype.length > 0));
+	anyDoctypesToDuplicate$ = this.doctypes$.pipe(map(doctype => doctype.length > 0));
 
 	canDuplicate = this._ss.CustomerInformation.CanDuplicateMismachim === '1' || environment.development;
 	public PopDuplicate = false;
@@ -226,12 +226,13 @@ export class MismachimeachComponent implements OnInit {
 				CPP: original.CPP,
 				Ptve: this._ss.VersionNumber,
 				TeudaTotalRow: original.NetPrice * original.TotalQty,
-				Duplicate: 'true',
+				Duplicate: 'false',
 				DuplicateOrder: 'true',
 				IfChangePriceOrDisc: OrderState.changedBothDiscountAndPrice,
 				PriceInInput: original.PriceInInput,
 				TeudaNum: newDate.getTime() + '000' + this._ss.AgentIdConnected,
 				TeudaCreateDate: newDate.toISOString(),
+				TeudaNumDupFrom: original.TeudaNum,
 			};
 
 			AllOrder.push(order);

@@ -2540,7 +2540,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				order.PrintStatus = '';
 				order.EmailStatus = '';
 				order.CustEmail = '';
-				order.TeudaNumDupFrom = '';
+				order.TeudaNumDupFrom ||= '';
 				order.TuedaErpDocNum = '';
 				order.TeuddaErpErrMessage = '';
 				order.TeudaRemark = this._util.removeProblematicCharacters(order.TeudaRemark || this.HearaNewOrder || '');
@@ -3161,7 +3161,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this.AllOrder[x].PrintStatus = '';
 				this.AllOrder[x].EmailStatus = '';
 				this.AllOrder[x].CustEmail = '';
-				this.AllOrder[x].TeudaNumDupFrom = '';
+				this.AllOrder[x].TeudaNumDupFrom ||= '';
 				this.AllOrder[x].TuedaErpDocNum = '';
 				this.AllOrder[x].TeuddaErpErrMessage = '';
 				this.AllOrder[x].TeudaRemark = this._util.removeProblematicCharacters(this.AllOrder[x].TeudaRemark || this.HearaNewOrder || '');

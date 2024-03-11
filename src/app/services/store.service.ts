@@ -139,7 +139,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V651.1';
+	VersionNumber = 'V651.2';
 
 	SaveTeudotDohot = null;
 
@@ -265,6 +265,8 @@ export class StoreService {
 	// use instead of sending query on back from client-hovot
 	copyOfAllClientsFromDohotLekohotHovotAdmin;
 	allClientsFromDohotLekohotHovotAdminSet = new Set<string>();
+
+	clientRemarks: Record<string, string>;
 
 	get = <TResponse = any>(path: string, params = new HttpParams()) => this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
 

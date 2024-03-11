@@ -75,6 +75,9 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 	});
 	newMaslulSubmitStatus$ = new BehaviorSubject<LoadingStatuses>('idle');
 
+	remarkControl = new FormControl('', { nonNullable: true });
+	isClientRemarkPopupOpen$ = new BehaviorSubject(false);
+
 	ngOnInit(): void {
 		this._mismachim.docTypes = [];
 		this._mismachim.allMismachimClient = [];
@@ -293,6 +296,9 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 				this.handleAutoMovesAfterLoad('after-teudot');
 			}
 		}
+
+		// get personal client remarks
+		this.handlePopulateAndInputClientRemark();
 	}
 
 	ngOnDestroy(): void {
@@ -656,5 +662,26 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 			return this.newMaslulForm.get('time').hasError('required') ? 'שדה חובה' : '';
 		}
 		return '';
+	}
+
+	handlePopulateAndInputClientRemark() {
+		this.handlePopulateClientRemark();
+
+		this._ss.clientRemarks[this.OneClientInfo.ClientId] ||= '';
+
+		this.remarkControl.setValue(this._ss.clientRemarks[this.OneClientInfo.ClientId]);
+
+		this.remarkControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(remark => {
+			this._ss.clientRemarks[this.OneClientInfo.ClientId] = remark;
+			localStorage.setItem('ClientRemarks', compress(JSON.stringify(this._ss.clientRemarks)));
+		});
+	}
+
+	handlePopulateClientRemark() {
+		if (this._ss.clientRemarks) return;
+
+		const clientsRemarks = localStorage.getItem('ClientRemarks');
+
+		this._ss.clientRemarks = clientsRemarks ? JSON.parse(decompress(clientsRemarks)) : {};
 	}
 }

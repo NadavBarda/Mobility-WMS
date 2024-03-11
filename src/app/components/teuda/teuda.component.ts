@@ -1522,7 +1522,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					order.PrintStatus = '';
 					order.EmailStatus = '';
 					order.CustEmail = '';
-					order.TeudaNumDupFrom = '';
+					order.TeudaNumDupFrom ||= '';
 					order.TuedaErpDocNum = '';
 					order.TeuddaErpErrMessage = '';
 					order.TeudaRemark1 = this._util.removeProblematicCharacters(this._ss.HearaNewOrder1 || '');
