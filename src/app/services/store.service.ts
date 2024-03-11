@@ -266,6 +266,8 @@ export class StoreService {
 	copyOfAllClientsFromDohotLekohotHovotAdmin;
 	allClientsFromDohotLekohotHovotAdminSet = new Set<string>();
 
+	clientRemarks: Record<string, string>;
+
 	get = <TResponse = any>(path: string, params = new HttpParams()) => this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
 
 	delete = <TResponse = any>(path: string, params = new HttpParams()) => this.http.delete<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });

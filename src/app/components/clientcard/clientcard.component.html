@@ -277,6 +277,16 @@
 						<img src="/assets/images/client-profile/rejected-arrow.svg" alt="image" />
 					</div>
 				</div>
+				<div class="client-profile__block row" (click)="isClientRemarkPopupOpen$.next(true)">
+					<div class="client-profile__image image col">
+						<img src="/assets/images/client-profile/comment-icon.svg" alt="image" />
+					</div>
+					<div class="client-profile__title col" style="font-size: 19px; font-weight: 600">הערות אישיות</div>
+					<div class="client-profile__value col justify-align-center" style="font-size: 19px; font-weight: 600"></div>
+					<div class="client-profile__icon client-profile__icon_arrow-left client-profile__icon_arrow-gray image col">
+						<img src="/assets/images/client-profile/rejected-arrow.svg" alt="image" />
+					</div>
+				</div>
 				<div>
 					<div
 						class="client-profile__block client-profile__block-rejected row"
@@ -344,6 +354,21 @@
 		<h2 class="client-profile__popup-title">{{ this._ss.OneClientInfo.CE5 }}</h2>
 		<div class="client-profile__popup-block">
 			<button class="client-profile__popup-button" (click)="ShowContacts = false" style="margin: auto; background-color: red">סגור</button>
+		</div>
+	</div>
+</div>
+
+<div class="popup" *ngIf="isClientRemarkPopupOpen$ | async">
+	<div class="overlay"></div>
+	<div class="client-profile__popup popup__content grid gap place-center" style="padding: 2em; place-items: center">
+		<div class="popup__close" (click)="isClientRemarkPopupOpen$.next(false)"></div>
+		<h2 class="client-profile__popup-title">הערות לקוח</h2>
+
+		<div class="client-profile__popup-block">
+			<textarea [formControl]="remarkControl" name="clientRemark" id="clientRemark" cols="30" rows="10" dir="rtl"></textarea>
+		</div>
+		<div class="client-profile__popup-block row">
+			<button class="client-profile__popup-button" (click)="isClientRemarkPopupOpen$.next(false)" style="margin: auto; background-color: red">סגור</button>
 		</div>
 	</div>
 </div>
