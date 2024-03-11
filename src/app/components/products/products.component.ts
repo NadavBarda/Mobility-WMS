@@ -378,7 +378,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	cookiesState: CookieDict = {};
 
 	MGroups: AllMGroup[] = [];
-	MGroupsRecord: Record<string, { main: AllMGroup & { hasOnlyOneSub?: boolean }; sub: AllMGroup[] }> = {};
+	MGroupsRecord: Record<string, { main: AllMGroup; sub: AllMGroup[] }> = {};
 	MGroupsMain$ = new BehaviorSubject<AllMGroup[]>([]);
 	MGroupsMainDisplay$ = combineLatest([this.MGroupsMain$, this.form.controls.SectionSearch.valueChanges.pipe(startWith(this.form.controls.SectionSearch.value), shareReplay(1))]).pipe(
 		map(([mgroups, search]) => (search ? mgroups.filter(mg => mg.mgn.includes(search)) : mgroups)),
@@ -768,7 +768,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.MGroupsRecord = this.MGroups.reduce((prev, curr) => {
 				prev[curr.mg] ||= { main: curr, sub: [] };
 				prev[curr.mg].sub.push(curr);
-				prev[curr.mg].main.hasOnlyOneSub = prev[curr.mg].sub.length === 1;
 
 				return prev;
 			}, this.MGroupsRecord);
@@ -3125,13 +3124,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	handleShowChosenMahlakaMGroup(input: { GroupId: string; GroupName: string }) {
 		if (!this.showDepartmentsList) {
-			const mainGroup = this.MGroupsRecord[input.GroupId];
-			if (mainGroup.main.hasOnlyOneSub){
-				this.handleShowChosenMahlakaMGroupSubGroup(input);
-				this.showHideDepartmentsPopup(false);
-				return;
-			}
-			this.Groups = mainGroup.sub;
+			this.Groups = this.MGroupsRecord[input.GroupId].sub;
 			this.selectedMainGroup = input;
 			this.showDepartmentsList = !this.showDepartmentsList;
 		} else {
