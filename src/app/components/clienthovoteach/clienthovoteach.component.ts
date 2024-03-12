@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
@@ -6,17 +6,26 @@ import { Location } from '@angular/common';
 import { TextService } from 'src/app/services/text.service';
 import { EmailRadioValues } from '../teuda/teuda.component';
 import { UserService } from 'src/app/services/user.service';
+import { BehaviorSubject, Observable, Subject, combineLatest, map, startWith, takeUntil } from 'rxjs';
+import { SeeOneHov } from 'src/app/Interfaces/SQL-reports-responses';
+import { SearchInputComponent } from '../search-input/search-input.component';
+import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
 
 @Component({
 	selector: 'app-clienthovoteach',
 	templateUrl: './clienthovoteach.component.html',
 	styleUrls: ['./clienthovoteach.component.scss'],
 })
-export class ClienthovoteachComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, public _text: TextService, public _user: UserService) {}
+export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestroy {
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, public _text: TextService, public _user: UserService) { }
+
+	@ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
 
 	public form: FormGroup;
 	public EachClientEachHov;
+	EachClientEachHov$ = new BehaviorSubject<SeeOneHov[]>([]);
+	searchInputValue = new BehaviorSubject<string>('');
+	EachClientEachHovDisplay$ = this.EachClientEachHov$.asObservable();
 
 	OneClientInfo;
 
@@ -45,12 +54,15 @@ export class ClienthovoteachComponent implements OnInit {
 
 	public Admin;
 
+	destroy$ = new Subject<void>();
+
 	ngOnInit(): void {
 		this.EachClientEachHov = this._ss.EachClientEachHov;
+		this.EachClientEachHov$.next(structuredClone(this.EachClientEachHov));
 		this.OneClientInfo = this._ss.OneClientInfo;
 		this.determineIfClientHasEmail();
 
-		if (!this.clientHasEmail){
+		if (!this.clientHasEmail) {
 			this.emailRadios.setValue('custom')
 		}
 
@@ -102,6 +114,21 @@ export class ClienthovoteachComponent implements OnInit {
 		});
 
 		// console.log({hovot:this._ss.OneClientInfoDebt});
+
+	}
+
+	ngAfterViewInit(): void {
+		this.EachClientEachHovDisplay$ = combineLatest([this.EachClientEachHov$, this.searchInputComponent.valueChanges.pipe(startWith(''))]).pipe(
+			map(([hovot, searchValue]) => {
+				if (!searchValue) return hovot;
+
+				return genericSearchingFunctionWithoutNullChecks(searchValue, hovot, ['DocItemName', 'DocItemCode']);
+			}));
+	}
+
+	ngOnDestroy(): void {
+		this.destroy$.next();
+		this.destroy$.complete();
 	}
 
 	public BackToClientHovot() {
@@ -154,4 +181,5 @@ export class ClienthovoteachComponent implements OnInit {
 			},
 		});
 	}
+
 }

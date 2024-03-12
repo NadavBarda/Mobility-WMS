@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, Inject, OnDestroy } from '@angular/core';
+import { Component, OnInit, HostListener, Inject, OnDestroy, ViewChild, AfterViewInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -7,16 +7,24 @@ import { decompress } from 'lz-string';
 import { LoginResponse } from 'src/app/Interfaces/login-response';
 import { Order } from 'src/app/Interfaces/order';
 import { TextService } from 'src/app/services/text.service';
+import { SearchInputComponent } from '../search-input/search-input.component';
+import { BehaviorSubject, Subject, combineLatest, map, startWith } from 'rxjs';
+import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
+import { DailyReportEachTeuda } from 'src/app/Interfaces/SQL-reports-responses';
 
 @Component({
 	selector: 'app-clientteudoteach',
 	templateUrl: './clientteudoteach.component.html',
 	styleUrls: ['./clientteudoteach.component.scss'],
 })
-export class ClientteudoteachComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
+export class ClientteudoteachComponent implements OnInit, OnDestroy, AfterViewInit {
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) { }
 
-	public EachClientEachOrder = this._ss.EachClientEachOrder;
+	@ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
+
+	public EachClientEachOrder:DailyReportEachTeuda[] = this._ss.EachClientEachOrder;
+	eachClientEachOrder$ = new BehaviorSubject(this.EachClientEachOrder);
+	eachClientEachOrderDisplay$ = this.eachClientEachOrder$.asObservable();
 	addressToDisplay =
 		this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
 			? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
@@ -43,6 +51,8 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy {
 	history = history;
 
 	showItemInPack = true;
+
+	destroy$ = new Subject<void>();
 
 	ngOnInit(): void {
 		window.scrollTo(0, 0);
@@ -98,9 +108,9 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy {
 						this.canReplicateTeuda = JSON.parse(recordset[0].DATAString);
 						console.log({ rep: this.canReplicateTeuda });
 					}
-				} catch (error) {}
+				} catch (error) { }
 			},
-			err => {},
+			err => { },
 		);
 	}
 
@@ -110,6 +120,20 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy {
 			this._ss.cleanupForProductsPage();
 			this._ss.OneClientInfo = client;
 		}
+
+		this.destroy$.next();
+		this.destroy$.complete();
+	}
+
+	ngAfterViewInit(): void {
+		this.eachClientEachOrderDisplay$ = combineLatest([this.eachClientEachOrder$, this.searchInputComponent.valueChanges.pipe(startWith(''))]).pipe(
+			map(([orders, search]) => {
+				if (!search) return orders;
+
+				return genericSearchingFunctionWithoutNullChecks(search, orders, ['ProductName', 'ProductId']);
+
+				
+			}));
 	}
 
 	//can't have .filter in ngif in template

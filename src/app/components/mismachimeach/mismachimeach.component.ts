@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
@@ -11,15 +11,17 @@ import { decompress } from 'lz-string';
 import { Order } from 'src/app/Interfaces/order';
 import { Mismachim, MismachimEach, MismachimEachDuplicateResponse } from 'src/app/Interfaces/mismachim';
 import { environment } from 'src/environments/environment';
-import { BehaviorSubject, combineLatest, map, Observable, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, Observable, startWith, Subject } from 'rxjs';
 import { OrderState } from 'src/app/Interfaces/all-products';
+import { SearchInputComponent } from '../search-input/search-input.component';
+import { genericSearchingFunction, genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
 
 @Component({
 	selector: 'app-mismachimeach',
 	templateUrl: './mismachimeach.component.html',
 	styleUrls: ['./mismachimeach.component.scss'],
 })
-export class MismachimeachComponent implements OnInit {
+export class MismachimeachComponent implements OnInit, AfterViewInit {
 	constructor(
 		public _ss: StoreService,
 		public router: Router,
@@ -28,9 +30,15 @@ export class MismachimeachComponent implements OnInit {
 		public _text: TextService,
 		public _user: UserService,
 		public _device: DeviceInfoService,
-	) {}
+	) { }
 
 	public EachClientEachOrder: MismachimEach[] = [];
+	EachClientEachOrder$ = new BehaviorSubject<MismachimEach[]>([]);
+	
+	@ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
+
+	eachClientEachOrderDisplay$ = this.EachClientEachOrder$.asObservable();
+
 
 	OneClientInfo = this._ss.OneClientInfo;
 
@@ -74,6 +82,8 @@ export class MismachimeachComponent implements OnInit {
 			return;
 		}
 
+
+
 		this.showItemInPack = this._ss.CustomerInformation.HideQuantityInPack !== '1';
 
 		this.clientHasEmail = !!this.OneClientInfo.CustEMail || !!this.OneClientInfo.CustEmail || false;
@@ -89,6 +99,7 @@ export class MismachimeachComponent implements OnInit {
 			}
 
 			this.EachClientEachOrder = res.recordset;
+			this.EachClientEachOrder$.next(this.EachClientEachOrder);
 
 			if (this.canDuplicate) {
 				const { DocCustCode, AgentId, Company, DocCreateDate, DocDocNum, DocDocType } = this.EachClientEachOrder[0];
@@ -137,6 +148,19 @@ export class MismachimeachComponent implements OnInit {
 				});
 			}
 		});
+	}
+
+	ngAfterViewInit(): void {
+		this.eachClientEachOrderDisplay$ = combineLatest([this.EachClientEachOrder$, this.searchInputComponent.valueChanges.pipe(startWith(''))]).pipe(
+			map(([eachClientEachOrder, productSearch]) => {
+				if (!productSearch) {
+					return eachClientEachOrder;
+				}
+
+				return genericSearchingFunctionWithoutNullChecks(productSearch, eachClientEachOrder, ['DocItemName', 'DocItemCode']);
+	
+				}),
+		);
 	}
 
 	formatStringWithEncodedSlashes(str: string) {

@@ -164,6 +164,7 @@ import { ReportDashboardItemComponent } from './components/report-dashboard-item
 import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import { SetTextColorToFitBackgroundContrastDirective } from './Directives/set-text-color-to-fit-background-contrast.directive';
 import { SliderToggleComponent } from './components/slider-toggle/slider-toggle.component';
+import { SearchInputComponent } from './components/search-input/search-input.component';
 
 @NgModule({
 	declarations: [
@@ -310,6 +311,7 @@ import { SliderToggleComponent } from './components/slider-toggle/slider-toggle.
 		ReportDashboardItemComponent,
 		SetTextColorToFitBackgroundContrastDirective,
 		SliderToggleComponent,
+  SearchInputComponent,
 	],
 	imports: [
 		BrowserModule,

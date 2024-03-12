@@ -43,4 +43,4 @@ export interface Submanagers {
 	Agent: string;
 }
 
-export type AdminTypes = 'true' | 'false' | 'b2b' | 'b2bL' | 'b2bLM' | 'b2bM' | 'simple' | 'dashboard' | 'password' | 'melaket' | 'checker' | 'checkerM' | 'Catalog' | 'Mekabel';
+export type AdminTypes = 'true' | 'false' | 'b2b' | 'b2bL' | 'b2bLM' | 'b2bM' | 'simple' | 'dashboard' | 'password' | 'melaket' | 'checker' | 'checkerM' | 'Catalog' | 'Mekabel' | 'b2bei' | 'b2bnh' | 'b2bp' ;
