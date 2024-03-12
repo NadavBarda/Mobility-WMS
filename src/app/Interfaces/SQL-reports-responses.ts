@@ -167,7 +167,7 @@ export interface AdminAgentsSalesThird extends AdminAgentsSalesSecond {
 	mm: number;
 }
 
-export interface BIReports extends Record<string, string | number> {}
+export interface BIReports extends Record<string, string | number> { }
 
 export type VisitsPlannedVsUnplanned = {
 	ActivityID: string;
@@ -234,3 +234,93 @@ export type YaadGvia = {
 	ahuzgvia: number;
 	agentname: string;
 };
+
+export type DailyReportEachTeuda = {
+
+	Stock: number
+	ProductId: string
+	Product_Name: string
+	Price: number
+	ItemPack: number
+	ItemBarcode: string
+	ItemPicName: string
+	BD: number
+	BP: number
+	BM: number
+	MinPrice: number
+	qt: number
+	BS: number
+	PKD: number
+	CPP: number
+	ChangePrice: number
+	ChangeDiscount: number
+	YehidotPrice: number
+	ArizotPrice: number
+	TeudaQuantity: number
+	TeudaPackQuantity: number
+	TeudaBonusQuantity: number
+	IfChangePriceOrDisc: number
+	TeudaBonusPackQuantity: number
+	TeudaRemark: string
+	TeudaItemRemark: string
+	Duplicate: string
+	DuplicateOrder: string
+	PermPrice: number
+	PriceInInput: number
+	Ptve: string
+	StatusInsertItem: string
+	TeudaNum: string
+	TeudaCreateDate: string
+	TeudaTotalRow: number
+	CPPTotalRow: number
+	TeudaType: number
+	Client_Id: string
+	TeudaLineNum: number
+	ProductName: string
+	TeudaPrice: number
+	TeudaItemNetPrice: number
+	TeudaItemProfit: number
+	TeudaItemDiscount: number
+	TeudaTotalSumBrouto: number
+	TeudaTotalSumBeforeVat: number
+	TeudaTotalSumVat: number
+	TeudaTotalSum: number
+	TeudaProfit: number
+	TeudaSupplyDate: string
+	TeudaVat: number
+	TeudaDiscount: number
+	TeudaAgent: string
+	CartId: number
+	Client_Name: string
+	Arizot: number
+	Amount: number
+	User_Name: string
+	TeudaStatus: string
+	PrintStatus: string
+	EmailStatus: string
+	CustEmail: string
+	TeudaNumDupFrom: string
+	TuedaErpDocNum: string
+	TeuddaErpErrMessage: string
+	TeudaRemark1: string
+	TeudaRemark2: string
+	TeudaRemark3: string
+	TeudaRemark4: string
+	TeudaRemark5: string
+	TeudaDeliveryAddr: string
+	TeudaDeliveryCity: string
+	TeudaRef: string
+	TeudaCompany: number
+	TeudaUnitPerPack: number
+	TotalLines: number
+	PicName: string
+	Longitude: string
+	Latitude: string
+	TeudaTypeName: string
+	Tve: string
+	Sent: string
+	hasSendDiscount1: boolean
+	TeudaDate: string
+
+
+}

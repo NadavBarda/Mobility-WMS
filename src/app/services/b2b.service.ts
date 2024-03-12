@@ -3,7 +3,7 @@ import { BehaviorSubject, map } from 'rxjs';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
 
-export const B2B_USERS = ['b2b', 'b2bp', 'b2bl', 'b2blm', 'b2bei'];
+export const B2B_USERS = ['b2b', 'b2bp', 'b2bl', 'b2blm', 'b2bei', 'b2bnh'];
 
 @Injectable({
 	providedIn: 'root',
@@ -23,6 +23,7 @@ export class B2bService {
 	 */
 	isB2BAgentNoPricesAndNoParameters$ = new BehaviorSubject(false);
 	isB2BAgentAndNoDiscountsAndDates$ = new BehaviorSubject(false);
+	isB2BAgentAndNoDiscountsAndDatesWithoutAlertWhenEnter$ = new BehaviorSubject(false);
 	canSeeDebtsAsB2B = new BehaviorSubject(false);
 
 	isAdminUser$ = new BehaviorSubject(false);
@@ -43,7 +44,8 @@ export class B2bService {
 		this.admin$.subscribe(newValue => {
 			this.isB2BAgent$.next(newValue && newValue.toLowerCase().includes('b2b'));
 			this.isB2BAgentNoPricesAndNoParameters$.next(newValue && (newValue.toLowerCase().includes('b2bp') || newValue.toLowerCase().includes('b2bm')));
-			this.isB2BAgentAndNoDiscountsAndDates$.next(newValue && newValue.toLowerCase().includes('b2bei'));
+			this.isB2BAgentAndNoDiscountsAndDates$.next(newValue && (newValue.toLowerCase().includes('b2bei') || newValue.toLowerCase().includes('b2bnh')));
+			this.isB2BAgentAndNoDiscountsAndDatesWithoutAlertWhenEnter$.next(this.isB2BAgentAndNoDiscountsAndDates$.value && newValue !== 'b2bei');
 			this.isAdminUser$.next(newValue === 'true');
 			this.shouldStopLoginIfAlreadyLoggedIn$.next(!newValue || !newValue.includes('catalog'));
 		});

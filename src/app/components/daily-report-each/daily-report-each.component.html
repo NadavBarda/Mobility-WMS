@@ -79,7 +79,8 @@
 							</div>
 						</div>
 					</div>
-					<div class="client-details__block" *ngFor="let eceo of TeudotDetailsEach">
+					<app-search-input></app-search-input>
+					<div class="client-details__block" *ngFor="let eceo of teudotDetailsEachDisplay$ | async">
 						<div class="row">
 							<h2 class="client__product-title">
 								{{ eceo.ProductName }}

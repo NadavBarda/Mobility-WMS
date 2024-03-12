@@ -59,7 +59,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		private _doctypes: DoctypeService,
 		private _alert: AlertService,
 		private _mustIncludeProducts: MustIncludeProductsService,
-	) {}
+	) { }
 
 	AllOrder = [];
 	AllOrderSwitch;
@@ -261,9 +261,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	location:
 		| string
 		| {
-				latitude: number;
-				longitude: number;
-		  } = '';
+			latitude: number;
+			longitude: number;
+		} = '';
 	position: GeolocationPosition | null = null;
 	toggle = false;
 	currentPositionUrl: SafeResourceUrl | null = null;
@@ -313,6 +313,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	readonly hasConcentratedSpecials = this._ss.CustomerInformation?.HasSpecialsType === '1';
 
 	async ngOnInit() {
+
+
+
 		//  if (navigator.geolocation) {
 		//       navigator.geolocation.getCurrentPosition((position)=>{
 		//         this.long =  "" + position.coords.longitude + "";
@@ -325,8 +328,12 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		//      console.log("No support for geolocation")
 		//   }
 
-		if (this._b2b.isB2BAgentAndNoDiscountsAndDates$.value) {
+		if (this._b2b.isB2BAgentAndNoDiscountsAndDates$.value && !this._b2b.isB2BAgentAndNoDiscountsAndDatesWithoutAlertWhenEnter$.value) {
 			this._alert.customAlertConfirmWithoutCancel(this._b2b.entryTeudaText);
+		}
+
+		if (this._b2b.isB2BAgentAndNoDiscountsAndDatesWithoutAlertWhenEnter$.value) {
+			this.needsToConfirmBeforeSending = false;
 		}
 
 		if (this._ss.DocType === RECLAMATION_RALLYANCE_DOCTYPE) {
@@ -827,7 +834,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					this.SelectHearotRessupply = res;
 					this.SelectHearotRessupply = this.SelectHearotRessupply.recordset;
 				},
-				err => {},
+				err => { },
 			);
 		}
 	}
@@ -2227,7 +2234,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handleChangeBonus(i: number, event) {}
+	handleChangeBonus(i: number, event) { }
 
 	showHideFirstStepFunction() {
 		this.form.controls['Arizot'].reset();
@@ -2442,11 +2449,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				for (let z = 0; z < 50; z++) {
 					if (
 						this.AllProductsSearch[x].Product_Name.toString().slice(z, this.form.controls.ProductSearch.value.length + z) ===
-							this.form.controls.ProductSearch.value.toString().slice(0, this.form.controls.ProductSearch.value.length) ||
+						this.form.controls.ProductSearch.value.toString().slice(0, this.form.controls.ProductSearch.value.length) ||
 						this.AllProductsSearch[x].ProductId.toString().slice(z, this.form.controls.ProductSearch.value.length + z) ===
-							this.form.controls.ProductSearch.value.toString().slice(0, this.form.controls.ProductSearch.value.length) ||
+						this.form.controls.ProductSearch.value.toString().slice(0, this.form.controls.ProductSearch.value.length) ||
 						this.AllProductsSearch[x].ItemBarcode.toString().slice(z, this.form.controls.ProductSearch.value.length + z) ===
-							this.form.controls.ProductSearch.value.toString().slice(0, this.form.controls.ProductSearch.value.length)
+						this.form.controls.ProductSearch.value.toString().slice(0, this.form.controls.ProductSearch.value.length)
 					) {
 						let data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[x].ProductId);
 						if (data === undefined) {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
@@ -6,16 +6,27 @@ import { compress, decompress } from 'lz-string';
 import { LoginResponse } from 'src/app/Interfaces/login-response';
 import { Order } from 'src/app/Interfaces/order';
 import { TextService } from 'src/app/services/text.service';
+import { SearchInputComponent } from '../search-input/search-input.component';
+import { BehaviorSubject, Subject, combineLatest, map, startWith } from 'rxjs';
+import { DailyReportEachTeuda, TDataOneStringTeuda, TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-reports-responses';
+import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
 
 @Component({
 	selector: 'app-daily-report-each',
 	templateUrl: './daily-report-each.component.html',
 	styleUrls: ['./daily-report-each.component.scss'],
 })
-export class DailyReportEachComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
+export class DailyReportEachComponent implements OnInit, OnDestroy, AfterViewInit {
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) { }
 
-	public TeudotDetailsEach = this._ss.TeudotDetailsEach || [{ Client_Name: '' }];
+	public TeudotDetailsEach: DailyReportEachTeuda[] = this._ss.TeudotDetailsEach || [{ Client_Name: '' }];
+
+	TeudotDetailsEach$ = new BehaviorSubject<DailyReportEachTeuda[]>(this.TeudotDetailsEach);
+
+	@ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
+
+	teudotDetailsEachDisplay$ = this.TeudotDetailsEach$.asObservable();
+
 
 	public AllOrder = [];
 
@@ -41,6 +52,7 @@ export class DailyReportEachComponent implements OnInit {
 
 	showItemInPack = true;
 
+	destroy$ = new Subject<void>();
 	// addressToDisplay = this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
 	// ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
 	// : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || 'לא קיימת'
@@ -92,6 +104,20 @@ export class DailyReportEachComponent implements OnInit {
 		const [{ TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5 }] = this.TeudotDetailsEach;
 		this.remarksArr = [TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5];
 		this.anyRemarksAtAll = this.remarksArr.filter(rmrk => rmrk).length > 0;
+	}
+
+	ngOnDestroy(): void {
+		this.destroy$.next();
+		this.destroy$.complete();
+	}
+
+	ngAfterViewInit(): void {
+		this.teudotDetailsEachDisplay$ = combineLatest([this.TeudotDetailsEach$, this.searchInputComponent.valueChanges.pipe(startWith(''))]).pipe(
+			map(([teudotDetailsEach, searchValue]) => {
+				if (!searchValue) return teudotDetailsEach;
+
+				return genericSearchingFunctionWithoutNullChecks(searchValue, teudotDetailsEach, ['ProductName', 'ProductId']);
+			}))
 	}
 
 	public BackToClientTeudot() {

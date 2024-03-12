@@ -236,16 +236,13 @@ export function genericSearchingFunctionWithoutNullChecks<T extends Record<K, st
 
 	const finalArray = [];
 
-	if (!inputLength) {
+	if (!inputLength || !arrayToSearch.length) {
 		return arrayToSearch.slice(0, sliceLength);
 	}
 
-	try {
-		valuesToSearch.map(valueToSearch => arrayToSearch[0][valueToSearch]?.toString() || '');
-	} catch (error) {
-		console.error('values must have toString method or be a string');
-		return arrayToSearch.slice(0, sliceLength);
-	}
+
+	valuesToSearch.map(valueToSearch => arrayToSearch[0][valueToSearch]?.toString?.() || '');
+
 
 	const splitValue = input.split(' ');
 
