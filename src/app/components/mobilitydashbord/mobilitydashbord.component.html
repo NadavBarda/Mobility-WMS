@@ -395,6 +395,27 @@
 							<td>{{ pte.TeudaItemProfit }}</td>
 							<td>{{ pte.TeudaItemRemark }}</td>
 						</tr>
+						<tr class="fixed-table-footers">
+							<th>
+								<span class="footer-separator"></span>
+								סה"כ
+							</th>
+							<th>
+								<span class="footer-separator"></span>
+							</th>
+							<th>
+								<span class="footer-separator"></span>
+								{{ selectedTeudaTotals.TeudaQuantity | number : '1.0-2' }}
+							</th>
+							<th><span class="footer-separator"></span>{{ selectedTeudaTotals.TeudaPackQuantity | number : '1.0-2' }}</th>
+							<th><span class="footer-separator"></span>{{ selectedTeudaTotals.TeudaBonusQuantity | number : '1.0-2' }}</th>
+							<th><span class="footer-separator"></span>{{ selectedTeudaTotals.TeudaPrice | number : '1.0-2' }}</th>
+							<th><span class="footer-separator"></span>{{ selectedTeudaTotals.TeudaItemDiscount | number : '1.0-2' }}</th>
+							<th><span class="footer-separator"></span>{{ selectedTeudaTotals.TeudaItemNetPrice | number : '1.0-2' }}</th>
+							<th><span class="footer-separator"></span>{{ selectedTeudaTotals.TeudaTotalRow | number : '1.0-2' }}</th>
+							<th><span class="footer-separator"></span>{{ selectedTeudaTotals.TeudaItemProfit | number : '1.0-2' }}</th>
+							<th><span class="footer-separator"></span></th>
+						</tr>
 					</table>
 					<div class="product-detail__wrapper__already-sent" *ngIf="LoadingSeeTeuda">
 						טוען תעודה, אנא המתינו...

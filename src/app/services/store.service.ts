@@ -76,6 +76,7 @@ import { SubAppModes } from '../components/likut-clients/likut-clients.component
 import { SecondGroup } from '../Interfaces/groups';
 import { StorageService } from './storage.service';
 import { Receipt, ReceiptForGvia } from '../Interfaces/receipt';
+import { decompress } from 'lz-string';
 
 @Injectable({
 	providedIn: 'root',
@@ -139,7 +140,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V651.3';
+	VersionNumber = 'V651.4';
 
 	SaveTeudotDohot = null;
 
@@ -1620,6 +1621,14 @@ export class StoreService {
 	burgerMenuNoScroll = false;
 
 	buttonWidth = Math.min(window.innerWidth / 15, 30);
+
+	handlePopulateClientRemarks() {
+		if (this.clientRemarks) return;
+
+		const clientsRemarks = localStorage.getItem('ClientRemarks');
+
+		this.clientRemarks = clientsRemarks ? JSON.parse(decompress(clientsRemarks)) : {};
+	}
 
 	//TODO might be shorter to list the secondary color pages
 

@@ -6,9 +6,9 @@ import { Directive, ElementRef, OnChanges, OnInit } from '@angular/core';
 export class SetTextColorToFitBackgroundContrastDirective implements OnChanges, OnInit {
 	constructor(private element: ElementRef) {}
 
-  ngOnInit() {
-    this.ngOnChanges();
-  }
+	ngOnInit() {
+		this.ngOnChanges();
+	}
 
 	ngOnChanges() {
 		const el: HTMLDivElement = this.element.nativeElement;
@@ -17,7 +17,7 @@ export class SetTextColorToFitBackgroundContrastDirective implements OnChanges, 
 
 		const bgColor = getComputedStyle(el).backgroundColor;
 
-		if (!bgColor || !bgColor.includes('rgb')) return;
+		if (!bgColor || !bgColor.includes('rgb') || bgColor === 'rgba(0, 0, 0, 0)') return;
 
 		const red = parseInt(bgColor.split(',')[0].split('(')[1]);
 		const green = parseInt(bgColor.split(',')[1]);

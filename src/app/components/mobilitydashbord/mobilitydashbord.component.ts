@@ -1115,6 +1115,16 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	selectedTeudaToOpenPopup = null;
 	selectedTeudaToOpenPopupRemarks = [];
+	selectedTeudaTotals = {
+		TeudaQuantity: 0,
+		TeudaPackQuantity: 0,
+		TeudaBonusQuantity: 0,
+		TeudaPrice: 0,
+		TeudaItemDiscount: 0,
+		TeudaItemNetPrice: 0,
+		TeudaTotalRow: 0,
+		TeudaItemProfit: 0,
+	};
 	seeTeuda(TeudaNum, index) {
 		const teudaRemarkProperties = ['TeudaRemark1', 'TeudaRemark2', 'TeudaRemark3', 'TeudaRemark4', 'TeudaRemark5'];
 		this.selectedTeudaToOpenPopup = (this.isAutoluxb2bDashboard ? this.autoluxDisplayArray$.value : this.Teudot)[index];
@@ -1139,6 +1149,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 							this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
 						}, 10);
 
+						this.selectedTeudaTotals = this.buildTotalTeuda(this.TeudotTableEach);
+
 						return;
 					}
 
@@ -1159,6 +1171,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 							this.SeeTeudaLoaded = true;
 							this.LoadingSeeTeuda = false;
 
+							this.selectedTeudaTotals = this.buildTotalTeuda(this.TeudotEach);
+
 							this.openedTeudaClientName ||= this.TeudotEach[0].Client_Name;
 							setTimeout(() => {
 								this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
@@ -1170,7 +1184,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 							this.document.body.classList.remove('no-scroll');
 						},
 					);
-				}, 200);
+				}, 100);
 			},
 			err => {
 				alert('שגיאת שרת, אנא נסו שנית');
@@ -1537,5 +1551,31 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			}
 		}
 		return returnValue;
+	}
+
+	buildTotalTeuda(teudaArray) {
+		return teudaArray.reduce(
+			(acc, curr) => {
+				acc.TeudaQuantity += +curr.TeudaQuantity;
+				acc.TeudaPackQuantity += +curr.TeudaPackQuantity;
+				acc.TeudaBonusQuantity += +curr.TeudaBonusQuantity;
+				acc.TeudaPrice += +curr.TeudaPrice;
+				acc.TeudaItemDiscount += +curr.TeudaItemDiscount;
+				acc.TeudaItemNetPrice += +curr.TeudaItemNetPrice;
+				acc.TeudaTotalRow += +curr.TeudaTotalRow;
+				acc.TeudaItemProfit += +curr.TeudaItemProfit;
+				return acc;
+			},
+			{
+				TeudaQuantity: 0,
+				TeudaPackQuantity: 0,
+				TeudaBonusQuantity: 0,
+				TeudaPrice: 0,
+				TeudaItemDiscount: 0,
+				TeudaItemNetPrice: 0,
+				TeudaTotalRow: 0,
+				TeudaItemProfit: 0,
+			},
+		);
 	}
 }
