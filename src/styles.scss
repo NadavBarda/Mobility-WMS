@@ -11,7 +11,7 @@ $custom-typography: mat.define-typography-config(
 
 $custom-theme: mat.define-light-theme(
 	(
-		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,,,,,,,,,
+		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,,,,,,,,,,
 	)
 );
 
@@ -1915,8 +1915,19 @@ mat-form-field.bold-placeholder input {
 
 .fixed-table-headers {
 	position: sticky;
-	top: 0;
+	inset-block-start: 0;
 	background: white;
+}
+
+.fixed-table-footers {
+	position: sticky;
+	inset-block-end: 0;
+	background: white;
+	// box-shadow: inset 0px 1px 6px 1px black;
+	// position: relative;
+	& th{
+		position:relative;
+	}
 }
 
 .remark-input {

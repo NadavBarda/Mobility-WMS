@@ -221,6 +221,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
+	clientRemarks = {};
+
 	async ngOnInit() {
 		if (!this._storage.getAndParseFromStorage('AllClients', { onlyCheckIfExist: true })) {
 			alert('אנא עדכן נתונים');
@@ -237,6 +239,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this._ss.CustomerInformation = this._storage.getAndParseFromStorage('CustomerInformation');
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+
+		this._ss.handlePopulateClientRemarks();
+
+		this.clientRemarks = structuredClone(this._ss.clientRemarks);
 
 		this._receipts.refreshReceiptsParameters();
 		this._docMin.refresh();

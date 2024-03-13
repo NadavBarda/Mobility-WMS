@@ -665,7 +665,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 	}
 
 	handlePopulateAndInputClientRemark() {
-		this.handlePopulateClientRemark();
+		this._ss.handlePopulateClientRemarks();
 
 		this._ss.clientRemarks[this.OneClientInfo.ClientId] ||= '';
 
@@ -675,13 +675,5 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 			this._ss.clientRemarks[this.OneClientInfo.ClientId] = remark;
 			localStorage.setItem('ClientRemarks', compress(JSON.stringify(this._ss.clientRemarks)));
 		});
-	}
-
-	handlePopulateClientRemark() {
-		if (this._ss.clientRemarks) return;
-
-		const clientsRemarks = localStorage.getItem('ClientRemarks');
-
-		this._ss.clientRemarks = clientsRemarks ? JSON.parse(decompress(clientsRemarks)) : {};
 	}
 }

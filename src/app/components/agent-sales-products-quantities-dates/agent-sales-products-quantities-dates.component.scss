@@ -1,3 +1,6 @@
+@use '../../../variables' as *;
+@use '../../../mixins' as *;
+
 /* start report table styles */
 .report-table {
 	direction: rtl;
@@ -605,4 +608,10 @@
 		line-height: 22px;
 	}
 	/* end style for popup search */
+}
+
+@media screen and (min-width: $breakpoint-mobile) {
+	.flex-row .box {
+		font-size: 18px;
+	}
 }

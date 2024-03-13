@@ -72,7 +72,7 @@
 						</div>
 						<span class="client-profile__button-text">ביקורים</span>
 					</div>
-					<div class="client-profile__button col" (click)="isClientRemarkPopupOpen$.next(true)">
+					<div class="client-profile__button col" [ngClass]="{'has-remarks':remarkControl.value}" (click)="isClientRemarkPopupOpen$.next(true)">
 						<div class="client-profile__button-image image">
 							<img src="/assets/images/meeting_32.png" alt="image" />
 						</div>
@@ -361,7 +361,7 @@
 		<h2 class="client-profile__popup-title">הערות לקוח</h2>
 
 		<div class="client-profile__popup-block">
-			<textarea [formControl]="remarkControl" style="font-weight: 800;font-size:x-large" name="clientRemark" id="clientRemark" cols="18" rows="10" dir="rtl"></textarea>
+			<textarea [formControl]="remarkControl" style="font-weight: 800; font-size: 18px" name="clientRemark" id="clientRemark" cols="24" rows="10" dir="rtl"></textarea>
 		</div>
 		<div class="client-profile__popup-block row">
 			<button class="client-profile__popup-button" (click)="isClientRemarkPopupOpen$.next(false)" style="margin: auto; background-color: red">סגור</button>
