@@ -242,7 +242,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this._ss.handlePopulateClientRemarks();
 
-		this.clientRemarks = structuredClone(this._ss.clientRemarks);
+		// this.clientRemarks = structuredClone(this._ss.clientRemarks);
 
 		this._receipts.refreshReceiptsParameters();
 		this._docMin.refresh();
