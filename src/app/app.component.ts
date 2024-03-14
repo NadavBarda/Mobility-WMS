@@ -40,7 +40,7 @@ export class AppComponent implements OnInit {
 		// 	root.style.setProperty('--base-font-size', environment.baseFontSize);
 		// }
 
-		this._style.handleSetCSSVariablesBasedOnCustomerParameters();
+		this._style.handleInit();
 
 		if (window.location.href.includes('test.')) {
 			this._title.setTitle('Test Env');

@@ -242,7 +242,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this._ss.handlePopulateClientRemarks();
 
-		// this.clientRemarks = structuredClone(this._ss.clientRemarks);
+		this.clientRemarks = structuredClone(this._ss.clientRemarks);
 
 		this._receipts.refreshReceiptsParameters();
 		this._docMin.refresh();
@@ -552,7 +552,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			});
 		}
 
-		this._style.handleSetCSSVariablesBasedOnCustomerParameters();
+		this._style.handleInit();
 
 		// TODO think of a way to utilize this much much faster algorithm. need to change localstorage allorder keys to use separators ({clientid}-{doc}-{company})
 		// const allOrdersInLocalStorage = Object.keys(localStorage).filter(key => key.includes('AllOrder'))
@@ -4406,6 +4406,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		localStorage.setItem('PendingBikor', JSON.stringify({ Knisa: clientid }));
 
 		this.handleBikurShortcutNavigate(this._ss.OneClientInfo, true);
+	}
+
+	handleNavigateToClientCardWithRemark(clickEvent: Event, clientId: string) {
+		clickEvent.stopPropagation();
+		this._ss.openRemarksOnClientCardEntry = true;
+		this.MoveToClientCard(clientId);
 	}
 
 	TODOS() {

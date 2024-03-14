@@ -40,15 +40,16 @@
 
 	&__title {
 		&.remarks {
-			top: initial;
-			font-size: 14px;
-			line-break: anywhere;
-			bottom: 1vh;
-			width: 80%;
+			// top: initial;
+			// font-size: 14px;
+			// bottom: 1vh;
 			font-weight: 600;
 			letter-spacing: 0;
 			direction: rtl;
-			line-height: 14px;
+			line-height: 18px;
+			width: 80%;
+			line-break: anywhere;
+			font-size: 18px;
 		}
 		position: absolute;
 		background-color: white;
@@ -467,7 +468,7 @@
 			padding: 0.5rem;
 			line-height: initial;
 			&.remarks {
-				font-size: 11px;
+				font-size: 14px;
 			}
 		}
 	}
@@ -1671,4 +1672,10 @@ section.sticky-headers {
 	background: black;
 	right: 0;
 	height: 2px;
+}
+
+.popup__content {
+	&.with-remark {
+		top: 62%;
+	}
 }

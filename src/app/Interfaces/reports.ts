@@ -61,3 +61,13 @@ export type DebtSummedPerAgentAndClient = {
 	company: number;
 	CC: string;
 };
+
+export type TDashDocSub = {
+	tn: string;
+	dn: string;
+	date1: string;
+	qty: number;
+	pack: number;
+	prc: number;
+	dsc: number;
+};

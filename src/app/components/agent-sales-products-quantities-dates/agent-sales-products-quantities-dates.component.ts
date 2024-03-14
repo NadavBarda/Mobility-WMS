@@ -3,13 +3,14 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil } from 'rxjs';
+import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil, combineLatest, map } from 'rxjs';
 import { Bizoim, BizoimClient, BizoimClientResponse, BizoimConcentrated } from 'src/app/Interfaces/agent-sales-quantities';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
 import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
+import { TDashDocSub } from 'src/app/Interfaces/reports';
 
 @Component({
 	selector: 'app-agent-sales-products-quantities-dates',
@@ -45,6 +46,19 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	Bizoim$ = new BehaviorSubject<Bizoim[]>(this.Bizoim);
 	BizoimClients: BizoimClientResponse[] = [];
 	BizoimClients$ = new BehaviorSubject<BizoimClient[]>([]);
+	BizoimTeudot$ = new BehaviorSubject<TDashDocSub[]>([]);
+	BizoimTeudotDisplay$ = combineLatest([this.BizoimTeudot$, this.form.valueChanges]).pipe(
+		map(([teudot, form]) => {
+			const { from, to } = form;
+
+			if (!teudot.length) return teudot;
+
+			return teudot.filter(t => {
+				const date = new Date('20' + t.date1.split('-').reverse().join('-'));
+				return date >= from && date <= to;
+			});
+		}),
+	);
 
 	BizoimConcentrated: BizoimConcentrated[] = [];
 	BizoimConcentrated$ = new BehaviorSubject<BizoimConcentrated[]>(this.BizoimConcentrated);
@@ -78,13 +92,15 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	First = true;
 	FirstScrollY = 0;
 	Second = false;
-	// Third = false;
+	Third = false;
 
 	isConcentrated = location.pathname.includes('concentrated');
 
 	isOrders = location.pathname.includes('orders');
 
 	agentsToGet = [];
+
+	productIDChosen = '';
 
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
@@ -363,6 +379,8 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 		this.loadingMainQuery = true;
 
+		this.productIDChosen = productid;
+
 		this.FirstScrollY = window.scrollY;
 
 		const { from, to, Agent } = this.form.value;
@@ -388,7 +406,9 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 				console.log(this.BizoimClients);
 
-				this.BizoimClients$.next(res.recordset.map(rcd => ({ Client_Name: rcd.Client_Name, ClientId: rcd.ClientId, totqty: rcd.DocQuantity || rcd.totqty, totsum: rcd.DocPrice || rcd.totsum })));
+				this.BizoimClients$.next(
+					res.recordset.map(rcd => ({ ...rcd, Client_Name: rcd.Client_Name, ClientId: rcd.ClientId, totqty: rcd.DocQuantity || rcd.totqty, totsum: rcd.DocPrice || rcd.totsum })),
+				);
 				this.Second = true;
 				this.First = false;
 				window.scrollTo(0, 0);
@@ -397,7 +417,9 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 				this.loadingMainQuery = false;
 			},
-			error: err => {},
+			error: err => {
+				console.log(err);
+			},
 		});
 	}
 
@@ -417,9 +439,40 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 			}, 0);
 			return;
 		}
+
+		if (this.Third) {
+			this.Third = false;
+			this.Second = true;
+			this.refreshSubjects('BizoimClients');
+			this.BizoimTeudot$.next([]);
+			return;
+		}
 	}
 
-	getTeudotOfClient(ClientId: string) {}
+	getTeudotOfClient(ClientId: string) {
+		if (this.isConcentrated || this.isOrders || this.form.controls.Agent.value?.length) return;
+
+		this._ss.GetProductTeudaService(this.productIDChosen, ClientId).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					alert('לא ניתן לקבל תעודות עבור לקוח זה כרגע');
+					return;
+				}
+
+				if (!res.recordset.length) {
+					alert('לא נמצאו תעודות עבור לקוח זה');
+					return;
+				}
+
+				this.BizoimTeudot$.next(res.recordset);
+				this.Third = true;
+				this.Second = false;
+			},
+			error: err => {
+				alert('שגיאה בקבלת נתונים');
+			},
+		});
+	}
 
 	async getAgents(): Promise<void> {
 		if (this._ss.CustomerInformation.Submanagers === '1') {
