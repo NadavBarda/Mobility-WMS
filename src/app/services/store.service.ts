@@ -42,7 +42,7 @@ import { ResponseFromExpress, SQLError, SQLResponse } from '../Interfaces/SQL-in
 import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
-import { BizoimGviaResponse, ByDate, DebtSummedPerAgentAndClient } from '../Interfaces/reports';
+import { BizoimGviaResponse, ByDate, DebtSummedPerAgentAndClient, TDashDocSub } from '../Interfaces/reports';
 import {
 	LikutFinishBodyNewRoutes,
 	LikutKabalaMainSQL,
@@ -140,7 +140,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V651.4';
+	VersionNumber = 'V651.5';
 
 	SaveTeudotDohot = null;
 
@@ -268,6 +268,7 @@ export class StoreService {
 	allClientsFromDohotLekohotHovotAdminSet = new Set<string>();
 
 	clientRemarks: Record<string, string>;
+	openRemarksOnClientCardEntry = false;
 
 	get = <TResponse = any>(path: string, params = new HttpParams()) => this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
 
@@ -865,7 +866,7 @@ export class StoreService {
 
 		ProductId = encodeURIComponent(ProductId);
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/productteudaadmin/' + ProductId + '/' + ClientId);
+		return this.get<TDashDocSub>(`mobil/productteudaadmin/${ProductId}/${ClientId}`);
 	}
 	//ADMIN get products teuda (54) ---> (ביקורים מנהל)
 

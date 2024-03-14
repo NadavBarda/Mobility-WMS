@@ -37,6 +37,7 @@
 							"./node_modules/leaflet/dist/leaflet.css",
 							"./node_modules/billboard.js/dist/billboard.min.css",
 							"src/styles.scss",
+							"src/material_overwrites.scss",
 							"src/_utility.scss",
 							"src/theme.scss",
 							"src/ng-multiselect-dropdown.theme.scss"

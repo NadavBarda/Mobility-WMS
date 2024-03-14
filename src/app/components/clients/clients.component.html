@@ -147,11 +147,19 @@
 									<span style="color: blue; margin: 0 5px" *ngIf="!ac.Azmana && !ac.Ahzara && ac.Azaha">{{ ac.Azaha }}</span>
 								</p>
 								<div
-									class="shop__card-title"
+									class="shop__card-title rtl"
 									(click)="MoveToClientCard(ac.ClientId)"
 									[ngClass]="{ 'shop__card-title-pad-right': +ac.Client_Name?.length > 38 && ac.Hearot && ac.Hearot.trim().length }"
 								>
-									<div class="shop__card-title-text" appGetTextColor [Knisa]="ac.Knisa" [Exit]="ac.Exit">{{ ac.Client_Name }}</div>
+									<div class="shop__card-title-text" appGetTextColor [Knisa]="ac.Knisa" [Exit]="ac.Exit">
+										{{ ac.Client_Name }}
+										<mat-icon
+											svgIcon="envelope-exclamation-fill"
+											style="color: #72d972"
+											(click)="handleNavigateToClientCardWithRemark($event, ac.ClientId)"
+											*ngIf="clientRemarks[ac.ClientId]"
+										></mat-icon>
+									</div>
 								</div>
 								<div class="shop__card-number">
 									<strong>{{ ac.ClientId }}</strong> - {{ ac.Address && ac.CustCity ? ac.Address + ',' + ac.CustCity : ac.Address || ac.CustCity || '' }}

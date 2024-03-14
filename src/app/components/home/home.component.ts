@@ -247,7 +247,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			this._text.store.homeScreenAction = 'התחל בדיקה';
 		}
 
-		this._style.handleSetCSSVariablesBasedOnCustomerParameters();
+		this._style.handleInit();
 
 		if (this._storage.getAndParseFromStorage('res', { onlyCheckIfExist: true })) {
 			this.resa = this._storage.getAndParseFromStorage('res', { decompressLZ: false });

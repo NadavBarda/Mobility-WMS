@@ -1125,6 +1125,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		TeudaTotalRow: 0,
 		TeudaItemProfit: 0,
 	};
+	selectedTeudaTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow', 'TeudaItemProfit', ''];
 	seeTeuda(TeudaNum, index) {
 		const teudaRemarkProperties = ['TeudaRemark1', 'TeudaRemark2', 'TeudaRemark3', 'TeudaRemark4', 'TeudaRemark5'];
 		this.selectedTeudaToOpenPopup = (this.isAutoluxb2bDashboard ? this.autoluxDisplayArray$.value : this.Teudot)[index];

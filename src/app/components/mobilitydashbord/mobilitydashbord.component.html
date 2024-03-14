@@ -360,12 +360,15 @@
 			<div class="overlay"></div>
 			<div class="product-detail__title" *ngIf="openedTeudaClientName">
 				{{ openedTeudaClientName }}
+				<span *ngIf="selectedTeudaToOpenPopup?.TeudaNewNum || selectedTeudaToOpenPopup?.TeudaNum">
+					{{ selectedTeudaToOpenPopup?.TeudaNewNum || selectedTeudaToOpenPopup?.TeudaNum.slice(7, 13) }}</span
+				>
+				<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark">
+					<span>הערת תעודה:</span> {{ selectedTeudaToOpenPopup.TeudaRemark }}.
+					<span *ngIf="selectedTeudaToOpenPopupRemarks.length">{{ (selectedTeudaToOpenPopupRemarks | filterArray).join() }}.</span>
+				</div>
 			</div>
-			<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark">
-				<span style="font-weight: 700">הערת תעודה:</span> {{ selectedTeudaToOpenPopup?.TeudaRemark }}.
-				<span *ngIf="selectedTeudaToOpenPopupRemarks.length">{{ (selectedTeudaToOpenPopupRemarks | filterArray).join() }}.</span>
-			</div>
-			<div class="product-detail-popup popup__content">
+			<div class="product-detail-popup popup__content" [ngClass]="{ 'with-remark': selectedTeudaToOpenPopup?.TeudaRemark }">
 				<div class="popup__close" (click)="handleCloseTeudaPopup()" style="width: 30px; height: 30px; background-color: black" *ngIf="!LoadingSeeTeuda"></div>
 				<div class="product-detail__wrapper">
 					<table *ngIf="SeeTeudaLoaded">
@@ -385,36 +388,21 @@
 						<tr *ngFor="let pte of TeudotTableEach.length ? TeudotTableEach : TeudotEach">
 							<td>{{ pte.ProductName }}</td>
 							<td>{{ pte.ProductId }}</td>
-							<td>{{ pte.TeudaQuantity }}</td>
-							<td>{{ pte.TeudaPackQuantity }}</td>
-							<td [ngClass]="{ 'invalid-color': pte.TeudaBonusQuantity > 0 }">{{ pte.TeudaBonusQuantity }}</td>
-							<td>{{ pte.TeudaPrice }}</td>
-							<td>{{ pte.TeudaItemDiscount }}</td>
-							<td>{{ pte.TeudaItemNetPrice | number : '1.0-2' }}</td>
-							<td>{{ pte.TeudaTotalRow | number : '1.0-2' }}</td>
-							<td>{{ pte.TeudaItemProfit }}</td>
+							<td>{{ pte.TeudaQuantity | number : '1.0-3' }}</td>
+							<td>{{ pte.TeudaPackQuantity | number : '1.0-3' }}</td>
+							<td [ngClass]="{ 'invalid-color': pte.TeudaBonusQuantity > 0 }">{{ pte.TeudaBonusQuantity | number : '1.0-3' }}</td>
+							<td>{{ pte.TeudaPrice | number : '1.0-3' }}</td>
+							<td>{{ pte.TeudaItemDiscount | number : '1.0-3' }}</td>
+							<td>{{ pte.TeudaItemNetPrice | number : '1.0-3' }}</td>
+							<td>{{ pte.TeudaTotalRow | number : '1.0-3' }}</td>
+							<td>{{ pte.TeudaItemProfit | number : '1.0-3' }}</td>
 							<td>{{ pte.TeudaItemRemark }}</td>
 						</tr>
 						<tr class="fixed-table-footers">
-							<th>
+							<th *ngFor="let row of selectedTeudaTotalsArray">
 								<span class="footer-separator"></span>
-								סה"כ
+								{{ selectedTeudaTotals[row] !== undefined ? (selectedTeudaTotals[row] | number : '1.0-2') : row }}
 							</th>
-							<th>
-								<span class="footer-separator"></span>
-							</th>
-							<th>
-								<span class="footer-separator"></span>
-								{{ selectedTeudaTotals.TeudaQuantity | number : '1.0-2' }}
-							</th>
-							<th><span class="footer-separator"></span>{{ selectedTeudaTotals.TeudaPackQuantity | number : '1.0-2' }}</th>
-							<th><span class="footer-separator"></span>{{ selectedTeudaTotals.TeudaBonusQuantity | number : '1.0-2' }}</th>
-							<th><span class="footer-separator"></span>{{ selectedTeudaTotals.TeudaPrice | number : '1.0-2' }}</th>
-							<th><span class="footer-separator"></span>{{ selectedTeudaTotals.TeudaItemDiscount | number : '1.0-2' }}</th>
-							<th><span class="footer-separator"></span>{{ selectedTeudaTotals.TeudaItemNetPrice | number : '1.0-2' }}</th>
-							<th><span class="footer-separator"></span>{{ selectedTeudaTotals.TeudaTotalRow | number : '1.0-2' }}</th>
-							<th><span class="footer-separator"></span>{{ selectedTeudaTotals.TeudaItemProfit | number : '1.0-2' }}</th>
-							<th><span class="footer-separator"></span></th>
 						</tr>
 					</table>
 					<div class="product-detail__wrapper__already-sent" *ngIf="LoadingSeeTeuda">

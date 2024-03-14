@@ -299,6 +299,10 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 		// get personal client remarks
 		this.handlePopulateAndInputClientRemark();
+		if (this._ss.openRemarksOnClientCardEntry){
+			this.isClientRemarkPopupOpen$.next(true);
+			this._ss.openRemarksOnClientCardEntry = false;
+		}
 	}
 
 	ngOnDestroy(): void {

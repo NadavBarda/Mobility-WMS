@@ -527,7 +527,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			// 	}
 			// }
 
-			this._style.handleSetCSSVariablesBasedOnCustomerParameters();
+			this._style.handleInit();
 
 			if (this.isLikut) {
 				if (this._likut.isMekabel) {
