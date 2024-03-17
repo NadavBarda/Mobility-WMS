@@ -7524,6 +7524,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			concentratedSpecialsInCartEditting[specialID].quantity -= quantity;
 		}
 
+		concentratedSpecialsInCartEditting[specialID].quantitiesDifferentButNotSavedYet =
+			(concentratedSpecialsInCartEditting[specialID].quantity || 0) !== (concentratedSpecialsInCart[specialID]?.quantity || 0);
+
 		if (concentratedSpecialsInCartEditting[specialID].quantity <= 0) {
 			delete concentratedSpecialsInCartEditting[specialID];
 			delete concentratedSpecialsInCart[specialID];

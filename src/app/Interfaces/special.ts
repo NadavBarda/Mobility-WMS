@@ -77,4 +77,5 @@ export type SpecialInCartObj = {
 export type SpecialInCart = {
 	special: Special[];
 	quantity: number;
+	quantitiesDifferentButNotSavedYet?: boolean;
 };

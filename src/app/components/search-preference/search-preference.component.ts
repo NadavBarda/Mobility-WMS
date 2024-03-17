@@ -37,7 +37,7 @@ export class SearchPreferenceComponent implements OnInit, OnDestroy {
 		{ value: 'Barcode', text: 'ברקוד' },
 	];
 
-	destory$ = new Subject<void>();
+	destroy$ = new Subject<void>();
 
 	constructor(private _ss: StoreService, private _snackbar: MatSnackBar) {}
 
@@ -48,25 +48,25 @@ export class SearchPreferenceComponent implements OnInit, OnDestroy {
 	}
 
 	ngOnDestroy(): void {
-		this.destory$.next();
-		this.destory$.complete();
+		this.destroy$.next();
+		this.destroy$.complete();
 
 		this._snackbar.dismiss();
 	}
 
 	populatePreference() {
 		const stored = localStorage.getItem('searchPreference');
-		if (stored) {
-			if (stored.includes('-') && stored.split('-')[0] === 'startFrom') {
-				const [startFrom, option] = stored.split('-');
+		if (!stored) return;
 
-				this.preferenceRadioControl.setValue('startFrom');
-				this.preferenceSelectControl.setValue(option as SearchOptions);
-				return;
-			}
+		if (stored.includes('-') && stored.split('-')[0] === 'startFrom') {
+			const [_, option] = stored.split('-');
 
-			this.preferenceRadioControl.setValue(stored as SearchPreferenceChoice);
+			this.preferenceRadioControl.setValue('startFrom');
+			this.preferenceSelectControl.setValue(option as SearchOptions);
+			return;
 		}
+
+		this.preferenceRadioControl.setValue(stored as SearchPreferenceChoice);
 	}
 
 	handleExtraInitialSearchOptions() {
@@ -79,7 +79,7 @@ export class SearchPreferenceComponent implements OnInit, OnDestroy {
 	}
 
 	handleInteractivity() {
-		this.preferenceRadioControl.valueChanges.pipe(takeUntil(this.destory$)).subscribe(newValue => {
+		this.preferenceRadioControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(newValue => {
 			if (newValue === 'startFrom') {
 				this.preferenceSelectControl.setValue(this.preferenceSelectControl.value);
 				return;
@@ -87,7 +87,7 @@ export class SearchPreferenceComponent implements OnInit, OnDestroy {
 
 			this.saveLocally(newValue, 'searchPreference');
 		});
-		this.preferenceSelectControl.valueChanges.pipe(takeUntil(this.destory$)).subscribe(newValue => {
+		this.preferenceSelectControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(newValue => {
 			this.saveLocally(newValue, 'searchOption');
 			this.preferenceSelectChanged.emit(newValue);
 		});

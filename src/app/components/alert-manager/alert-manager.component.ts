@@ -33,6 +33,8 @@ const formDefaultValue = {
 	clientsSearch: '',
 	agents: [],
 	agentsSearch: '',
+	doctypes: [],
+	// docty
 	shouldAffectAllClients: true,
 	shouldAffectAllAgents: true,
 	shouldBlockAgent: false,
