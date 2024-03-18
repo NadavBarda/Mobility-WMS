@@ -10,7 +10,7 @@ import { BrandResponse } from '../Interfaces/brand-response';
 import { CompaniesResponse } from '../Interfaces/companies';
 import { Invoices } from '../Interfaces/invoices';
 import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
-import { specialPostBody, specialPatchBodyEdit, Special } from './../Interfaces/special';
+import { specialPostBody, specialPatchBodyEdit, Special, SpecialsFather, SpecialsSon, SpecialsFatherSon, SpecialsFatherSonObj } from './../Interfaces/special';
 import { GroupSales } from '../components/group-sales-all/GroupSales';
 import { ClientGoals, ClientGoalsYearly, GroupGoals } from '../Interfaces/goals';
 import { BizoimClientResponse } from '../Interfaces/agent-sales-quantities';
@@ -140,7 +140,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V651.5';
+	VersionNumber = 'V651.6';
 
 	SaveTeudotDohot = null;
 
@@ -249,6 +249,9 @@ export class StoreService {
 	performance = [];
 
 	allSpecials: Special[] = [];
+	allFatherSpecials: SpecialsFather[] = [];
+	allSonSpecials: SpecialsSon[] = [];
+	specialsFatherSonGrouped: SpecialsFatherSonObj = {};
 
 	blockPaths = {};
 
@@ -1316,7 +1319,15 @@ export class StoreService {
 	}
 
 	getAllSpecials() {
-		return this.http.get<ResponseFromExpress<Special>>(`${this.CustomerInformation.CustServer}/mobil/get-specials/all`);
+		return this.get<Special>(`mobil/get-specials/all`);
+	}
+
+	getAllFatherSpecials() {
+		return this.get<SpecialsFather>(`mobil/get-specials/father`);
+	}
+
+	getAllSonSpecials() {
+		return this.get<SpecialsSon>(`mobil/get-specials/son`);
 	}
 
 	postNewSpecial(body: specialPostBody[]) {
@@ -1582,14 +1593,11 @@ export class StoreService {
 	}
 
 	postTeudaProductEdits(body) {
-		return this.http.post(this.CustomerInformation.CustServer + '/mobil/Editme', body, {
-			headers: { 'Content-type': 'application/json' },
-			responseType: 'text',
-		});
+		return this.post('mobil/Editme', body);
 	}
 
 	postTeudaStatusChange(value) {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/editteudastatus/' + value);
+		return this.get('mobil/editteudastatus/' + value);
 	}
 
 	postTeudaStatusChangeOnestring(value) {

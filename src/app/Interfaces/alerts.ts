@@ -36,6 +36,7 @@ export interface AlertPostBody extends AtLeast<Alert, 'Msg'> {
 // timeSensitive - only certain time
 // onlyOnce - alert only once per day/update
 // block - not implemented yet
+// TODO implement doctypes in alert manage, and alert logic
 const baseMessageOptions = { clients: true, agents: true, timeSensitive: false, onlyOnce: false, block: false, doctypes: false } as const;
 
 export const MsgType = {

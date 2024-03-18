@@ -4,6 +4,7 @@ export const specialsTypesEnum = {
 	NORMAL: 0,
 	BUY_GET: 1, // need to add functionality
 	BUY_GET_MAIN_PRODUCT: 2,
+	FATHER_SON: 4,
 } as const;
 
 export type Special = {
@@ -78,4 +79,40 @@ export type SpecialInCart = {
 	special: Special[];
 	quantity: number;
 	quantitiesDifferentButNotSavedYet?: boolean;
+};
+
+export type SpecialsFather = {
+	ID: number;
+	SpecialID: number;
+	Line: number | null;
+	ProductId: string;
+	ProductName: string | null;
+	Price: number | null;
+	Quantity: number | null;
+	Extra: string | null;
+	Extra2: string | null;
+	Color: string | null;
+	FStatus: string | null;
+};
+
+export type SpecialsSon = {
+	ID: number;
+	FatherID: number;
+	ProductId: string | null;
+	ProductName: string | null;
+	Quantity: number | null;
+	Limit: number | null;
+	Extra: string | null;
+	Extra2: string | null;
+	Color: string | null;
+	SStatus: string | null;
+};
+
+export type SpecialsFatherSon = {
+	father: SpecialsFather;
+	son: SpecialsSon[];
+};
+
+export type SpecialsFatherSonObj = {
+	[fatherID: string]: SpecialsFatherSon;
 };

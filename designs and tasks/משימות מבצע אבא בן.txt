@@ -7,7 +7,7 @@
 מבצעים - 
 סוג מבצע חדש, יוקם אוטומטית בSQL, סוג מבצע 4. (SpecialType === 4)
 לקוחות-
-להביא בטעינת בוקר SpecialsFather, SpecialsSon.
+להביא בטעינת בוקר SpecialsFather, SpecialsSon. - בוצע
 
 מוצרים -
 להביא מבצעים (FATHER/SON) בכניסה לתעודה.

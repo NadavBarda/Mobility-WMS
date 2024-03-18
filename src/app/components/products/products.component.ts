@@ -11,8 +11,7 @@ import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dial
 // import { Platform, } from '@angular/cdk/platform';
 import { AllOrder, AllOrderOverwrites, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
 import { AllMGroup, AllProducts, ConcentratedProducts, ItemPacks, MustIncludeProducts, MustIncludeProductsParsed, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
-import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash, specialsTypesEnum } from 'src/app/Interfaces/special';
-import ChangedDate from 'src/app/Helpers/changedDate';
+import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash, SpecialsFather, SpecialsFatherSon, SpecialsFatherSonObj, SpecialsSon, specialsTypesEnum } from 'src/app/Interfaces/special';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
 import { CustomMap, Password, UtilService, EmptyPromise } from 'src/app/services/util.service';
 import { AdminTypes } from 'src/app/Interfaces/users';
@@ -209,7 +208,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	duplicateOrderTeudaRemark = '';
 
 	allSpecials: Special[] = [];
+	allFatherSpecials: SpecialsFather[] = [];
+	allSonSpecials: SpecialsSon[] = [];
 	allSpecials$ = new BehaviorSubject<Special[]>(this.allSpecials);
+	allSpecialsFatherToSon$ = new BehaviorSubject<Record<string, SpecialsFatherSon[]>>({});
+	displayedFathersWithState$ = new BehaviorSubject<(SpecialsFather & { isReadyToBeAdded: boolean })[]>([]);
+	isFatherSpecialsPopupOpen$ = this.displayedFathersWithState$.pipe(map(fathers => fathers?.length > 0));
+	displayedSonsWithState$ = new BehaviorSubject<(SpecialsSon & { ItemPack?: number; TeudaQuantity?: number; TeudaPackQuantity?: number; Stock?: number; BS?: number; isDisabled: boolean })[]>([]);
+
+	isSonSpecialsPopupOpen = false;
 
 	isSpecialsPopupOpen = false;
 
@@ -7378,12 +7385,92 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				},
 			});
 		});
+		await new Promise<void>(resolve => {
+			this._ss.getAllFatherSpecials().subscribe({
+				next: res => {
+					if (res === 'ConnectionError' || res === 'RequestError') {
+						if (this._ss.allFatherSpecials.length) {
+							this.allFatherSpecials = this._ss.allFatherSpecials;
+
+							return resolve();
+						}
+
+						const ls = localStorage.getItem('allFatherSpecials');
+						if (ls) {
+							this.allFatherSpecials = this._ss.allFatherSpecials = JSON.parse(decompress(ls));
+						}
+						return resolve();
+					}
+
+					this.allFatherSpecials = this._ss.allFatherSpecials = res.recordset;
+
+					localStorage.setItem('allFatherSpecials', compress(JSON.stringify(this._ss.allFatherSpecials)));
+
+					resolve();
+				},
+				error: () => {
+					if (this._ss.allFatherSpecials.length) {
+						this.allFatherSpecials = this._ss.allFatherSpecials;
+						return resolve();
+					}
+
+					const hasAllSpecials = this._storage.getAndParseFromStorage('allFatherSpecials', { onlyCheckIfExist: true });
+					if (!hasAllSpecials) {
+						this.allSpecials = [];
+						return resolve();
+					}
+
+					this.allFatherSpecials = this._ss.allFatherSpecials = this._storage.getAndParseFromStorage('allFatherSpecials');
+					resolve();
+				},
+			});
+		});
+		await new Promise<void>(resolve => {
+			this._ss.getAllSonSpecials().subscribe({
+				next: res => {
+					if (res === 'ConnectionError' || res === 'RequestError') {
+						if (this._ss.allSonSpecials.length) {
+							this.allSonSpecials = this._ss.allSonSpecials;
+
+							return resolve();
+						}
+
+						const ls = localStorage.getItem('allSonSpecials');
+						if (ls) {
+							this._ss.allSonSpecials = this.allSonSpecials = JSON.parse(decompress(ls));
+						}
+						return resolve();
+					}
+
+					this._ss.allSonSpecials = this.allSonSpecials = res.recordset;
+
+					localStorage.setItem('allSonSpecials', compress(JSON.stringify(this._ss.allSonSpecials)));
+
+					resolve();
+				},
+				error: () => {
+					if (this._ss.allSonSpecials.length) {
+						this.allSonSpecials = this._ss.allSonSpecials;
+						return resolve();
+					}
+
+					const hasallSonSpecials = this._storage.getAndParseFromStorage('allSonSpecials', { onlyCheckIfExist: true });
+					if (!hasallSonSpecials) {
+						this.allSonSpecials = [];
+						return resolve();
+					}
+
+					this.allSonSpecials = this._ss.allSonSpecials = this._storage.getAndParseFromStorage('allSonSpecials');
+					resolve();
+				},
+			});
+		});
 
 		if (this.allSpecials.length) {
-			const today = new ChangedDate().getChangedTime().getTime();
+			const translatedDateOfToday = translateDateForSQLServer(new Date()).getTime();
 
 			this._ss.allSpecials = this.allSpecials = this.allSpecials.filter(
-				sp => sp.SpecialStatus !== 1 && ((new Date(sp.StartDate).getTime() <= today && new Date(sp.EndDate).getTime() >= today) || sp.SpecialStatus === 2),
+				sp => sp.SpecialStatus !== 1 && ((new Date(sp.StartDate).getTime() <= translatedDateOfToday && new Date(sp.EndDate).getTime() >= translatedDateOfToday) || sp.SpecialStatus === 2),
 			);
 
 			if (this.hasConcentratedSpecials) {
@@ -7392,6 +7479,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						prev[curr.SpecialID] ||= { ...curr };
 						return prev;
 					}, {}),
+				);
+			}
+
+			if (this.allFatherSpecials.length && this.allSonSpecials.length) {
+				this.allSpecialsFatherToSon$.next(
+					this.allFatherSpecials.reduce((prev, curr) => {
+						prev['' + curr.SpecialID] ||= [];
+						prev[curr.SpecialID].push({ father: curr, son: this.allSonSpecials.filter(son => son.FatherID === curr.ID) });
+
+						return prev;
+					}, {} as Record<string, SpecialsFatherSon[]>),
 				);
 			}
 
@@ -7463,9 +7561,26 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	handleOpenConcentratedSpecialsPopup(event: Event, concentratedSpecial: SpecialInCart) {
 		event.stopPropagation();
 		const { special, quantity } = concentratedSpecial;
+		const singleSpecial = special[0];
+
+		if (singleSpecial.SpecialType === specialsTypesEnum.FATHER_SON) {
+			// handle father-son
+			// show father popup first, then son with quantities.
+
+			const fathers = this.allSpecialsFatherToSon$.value[singleSpecial.SpecialID];
+			if (!fathers?.length) {
+				alert('לא ניתן להוסיף מבצע זה כרגע');
+				return;
+			}
+
+			// handle mark isReadyToBeAdded true if all sons are in cart
+			this.displayedFathersWithState$.next(fathers.map(fatherSong => ({ ...fatherSong.father, isReadyToBeAdded: false })));
+			return
+		}
+
 		this.concentratedProductPopupView$.next('inline');
-		this.openConcentratedProductPopup(special[0].ProductID);
-		const specialInCart = this.concentratedSpecialsCart$.value[special[0].SpecialID] || this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[special[0].SpecialID];
+		this.openConcentratedProductPopup(singleSpecial.ProductID);
+		const specialInCart = this.concentratedSpecialsCart$.value[singleSpecial.SpecialID] || this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[singleSpecial.SpecialID];
 		if (specialInCart) {
 			const dictionary = specialInCart.order.reduce((prev, curr) => {
 				prev[curr.ProductId] = curr;
@@ -7476,7 +7591,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				return this.productsHash[product.product.ProductId.toLowerCase()];
 			});
 			this.concentratedSpecialCurrentlyEditting$.next({ special, quantity, products });
-			if (!this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[special[0].SpecialID]) {
+			if (!this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[singleSpecial.SpecialID]) {
 				this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.next(this.concentratedSpecialsCart$.value);
 			}
 
@@ -7493,6 +7608,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 		}
 		this.isSpecialsPopupOpen = false;
+	}
+
+	handleOpenFatherSonsPopup(father: SpecialsFather) {
+		const relevantSons = this.allSpecialsFatherToSon$.value[father.SpecialID].find(fatherSon => fatherSon.father.SpecialID === father.SpecialID)?.son;
+		console.log(relevantSons);
 	}
 
 	handlePopulateProductHash() {
@@ -7551,7 +7671,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const specialInCart = this.specialsInCart[specialID];
 
-		if ((specialObj.SpecialType === specialsTypesEnum.BUY_GET || specialObj.SpecialType === specialsTypesEnum.BUY_GET_MAIN_PRODUCT) && this.hasConcentratedSpecials) {
+		// check if hasConcentratedSpecials because of bug, that was fixed only for concentrated specials
+		// specials table has a bug where specialtype wasn't properly set, and took specialstatus instead
+		if (specialObj.SpecialType !== specialsTypesEnum.NORMAL && this.hasConcentratedSpecials) {
 			this.handlePrepareSpecialForNonSetSpecialType(special, action, quantity);
 			return;
 		}
