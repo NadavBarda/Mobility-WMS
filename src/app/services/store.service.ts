@@ -10,7 +10,7 @@ import { BrandResponse } from '../Interfaces/brand-response';
 import { CompaniesResponse } from '../Interfaces/companies';
 import { Invoices } from '../Interfaces/invoices';
 import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
-import { specialPostBody, specialPatchBodyEdit, Special } from './../Interfaces/special';
+import { specialPostBody, specialPatchBodyEdit, Special, SpecialsFather, SpecialsSon, SpecialsFatherSon, SpecialsFatherSonObj } from './../Interfaces/special';
 import { GroupSales } from '../components/group-sales-all/GroupSales';
 import { ClientGoals, ClientGoalsYearly, GroupGoals } from '../Interfaces/goals';
 import { BizoimClientResponse } from '../Interfaces/agent-sales-quantities';
@@ -249,6 +249,9 @@ export class StoreService {
 	performance = [];
 
 	allSpecials: Special[] = [];
+	allFatherSpecials: SpecialsFather[] = [];
+	allSonSpecials: SpecialsSon[] = [];
+	specialsFatherSonGrouped: SpecialsFatherSonObj = {};
 
 	blockPaths = {};
 
@@ -1316,7 +1319,15 @@ export class StoreService {
 	}
 
 	getAllSpecials() {
-		return this.http.get<ResponseFromExpress<Special>>(`${this.CustomerInformation.CustServer}/mobil/get-specials/all`);
+		return this.get<Special>(`mobil/get-specials/all`);
+	}
+
+	getAllFatherSpecials() {
+		return this.get<SpecialsFather>(`mobil/get-specials/father`);
+	}
+
+	getAllSonSpecials() {
+		return this.get<SpecialsSon>(`mobil/get-specials/son`);
 	}
 
 	postNewSpecial(body: specialPostBody[]) {

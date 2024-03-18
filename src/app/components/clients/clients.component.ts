@@ -16,14 +16,13 @@ import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { AllClientsLocal } from 'src/app/Interfaces/clients';
 import { B2bService } from 'src/app/services/b2b.service';
 import { environment } from 'src/environments/environment';
-import { normalizeNumber, normalizeNumberToMaxThreeDecimal } from 'src/app/Utility/functions';
+import { normalizeNumber, normalizeNumberToMaxThreeDecimal, translateDateForSQLServer } from 'src/app/Utility/functions';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { AppStyleService } from 'src/app/services/app-style.service';
 import { Special, SpecialInCartObj } from 'src/app/Interfaces/special';
 import { OrderState, Product } from 'src/app/Interfaces/all-products';
-import ChangedDate from 'src/app/Helpers/changedDate';
 import { CreditOrderDoctypes } from 'src/app/Interfaces/credit-payment';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { DocMinTeudaService, MinDocTeudaBaseWithActionAndDoctype } from 'src/app/services/doc-min-teuda.service';
@@ -4099,7 +4098,41 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 							this._ss.allSpecials = res.recordset;
 
-							localStorage.setItem('allSpecials', JSON.stringify(this._ss.allSpecials));
+							localStorage.setItem('allSpecials', compress(JSON.stringify(this._ss.allSpecials)));
+
+							resolve();
+						},
+					});
+			});
+			// father
+			await new Promise<void>(resolve => {
+				this._ss
+					.getAllFatherSpecials()
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: res => {
+							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
+
+							this._ss.allFatherSpecials = res.recordset;
+
+							localStorage.setItem('allFatherSpecials', compress(JSON.stringify(this._ss.allFatherSpecials)));
+
+							resolve();
+						},
+					});
+			});
+			// son
+			await new Promise<void>(resolve => {
+				this._ss
+					.getAllSonSpecials()
+					.pipe(catchError(() => throwError(() => resolve())))
+					.subscribe({
+						next: res => {
+							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
+
+							this._ss.allSonSpecials = res.recordset;
+
+							localStorage.setItem('allSonSpecials', compress(JSON.stringify(this._ss.allSonSpecials)));
 
 							resolve();
 						},
@@ -4385,10 +4418,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.allSpecials = this._ss.allSpecials = this._storage.getAndParseFromStorage('allSpecials');
 
 		if (this._ss.allSpecials.length) {
-			const today = new ChangedDate().getChangedTime().getTime();
+			const translatedDateOfToday = translateDateForSQLServer(new Date()).getTime();
 
 			this._ss.allSpecials = this.allSpecials = this.allSpecials.filter(
-				sp => sp.SpecialStatus !== 1 && ((new Date(sp.StartDate).getTime() <= today && new Date(sp.EndDate).getTime() >= today) || sp.SpecialStatus === 2),
+				sp => sp.SpecialStatus !== 1 && ((new Date(sp.StartDate).getTime() <= translatedDateOfToday && new Date(sp.EndDate).getTime() >= translatedDateOfToday) || sp.SpecialStatus === 2),
 			);
 
 			for (const ord of this.AllOrder) {

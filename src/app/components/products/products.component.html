@@ -5894,6 +5894,29 @@
 	</div>
 </div>
 
+<div class="popup" *ngIf="isFatherSpecialsPopupOpen$ | async" style="z-index: 999">
+	<div class="overlay"></div>
+	<div class="product-detail-add__popup popup__content">
+		<div class="popup__close" (click)="displayedFathersWithState$.next([])" style="margin-top: 50px; background-color: black"></div>
+		<div class="product-detail__wrapper">
+			<div class="product-detail__item">
+				<div class="product-detail-add__popup-row">
+					<h4 class="product-detail-add__popup-title">מבצע מיוחד</h4>
+				</div>
+				<div class="product-detail-add__popup-row flex-column" style="gap: 10px">
+					<div class="product-detail-add__popup-label" style="margin: 0; border-bottom: 1px solid black" (click)="handleOpenFatherSonsPopup(father)" *ngFor="let father of displayedFathersWithState$ | async as fathers">
+						<h3 class="product-detail-add__popup-label-title">{{ father.ProductName || 'ללא שם' }}</h3>
+					</div>
+				</div>
+
+				<div class="product-detail-add__popup-row">
+					<button class="product-detail-add__popup-button" (click)="MoveToTeuda()">המשך</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
 <div class="popup" *ngIf="isConcentratedProductPopupShowing$ | async" style="z-index: 553">
 	<div class="overlay"></div>
 	<div class="product-detail-add__popup popup__content normal-zoom" style="height: 94vh; width: 95vw; padding: 0">

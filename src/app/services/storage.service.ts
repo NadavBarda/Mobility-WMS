@@ -29,6 +29,8 @@ export const DB_KEYS = [
 	'Banks',
 	'LikutMekabelWarehouses',
 	'LikutMekabelDoctypes',
+	'allFatherSpecials',
+	'allSonSpecials',
 ] as const;
 export const LS_KEYS = [
 	'CustomerInformation',
