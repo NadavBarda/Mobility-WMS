@@ -33,12 +33,12 @@
 		<!-- markup for product detail popup -->
 		<div class="popup" *ngIf="isTeudaEditPopupOpen" style="z-index: 1002">
 			<div class="overlay"></div>
-			<div class="product-detail__title remarks" *ngIf="EdittedTeudaRemark">
-				<span style="font-weight: 700">הערת תעודה:</span> {{ EdittedTeudaRemark }}.
-				<span *ngIf="selectedTeudaToOpenPopupRemarks.length">{{ (selectedTeudaToOpenPopupRemarks | filterArray).join() }}.</span>
-			</div>
 			<div class="product-detail__title" *ngIf="openedTeudaClientName">
 				{{ openedTeudaClientName }}
+				<div class="sub-title" *ngIf="EdittedTeudaRemark">
+					<span style="font-weight: 700">הערת תעודה:</span> {{ EdittedTeudaRemark }}.
+					<span *ngIf="selectedTeudaToOpenPopupRemarks.length">{{ (selectedTeudaToOpenPopupRemarks | filterArray).join() }}.</span>
+				</div>
 			</div>
 			<div class="product-detail-popup popup__content">
 				<div class="popup__close" (click)="toggleTeudaPopup('close')" style="width: 30px; height: 30px; background-color: black"></div>
@@ -85,6 +85,13 @@
 									<app-custom-svg [svg]="'delete'" (click)="deleteProductFromTeuda($event, pte.ProductId)"></app-custom-svg>
 								</div>
 							</td>
+						</tr>
+
+						<tr class="fixed-table-footers">
+							<th *ngFor="let row of selectedTeudaWithEditTotalsArray">
+								<span class="footer-separator"></span>
+								{{ selectedTeudaTotals[row] !== undefined ? ( selectedTeudaTotals[row] | number : '1.0-2') : row }}
+							</th>
 						</tr>
 					</table>
 					<div class="product-detail__wrapper__already-sent" *ngIf="shouldShowTeudaAlreadyChangedPopup">
@@ -363,7 +370,7 @@
 				<span *ngIf="selectedTeudaToOpenPopup?.TeudaNewNum || selectedTeudaToOpenPopup?.TeudaNum">
 					{{ selectedTeudaToOpenPopup?.TeudaNewNum || selectedTeudaToOpenPopup?.TeudaNum.slice(7, 13) }}</span
 				>
-				<div class="product-detail__title remarks" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark">
+				<div class="sub-title" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark">
 					<span>הערת תעודה:</span> {{ selectedTeudaToOpenPopup.TeudaRemark }}.
 					<span *ngIf="selectedTeudaToOpenPopupRemarks.length">{{ (selectedTeudaToOpenPopupRemarks | filterArray).join() }}.</span>
 				</div>

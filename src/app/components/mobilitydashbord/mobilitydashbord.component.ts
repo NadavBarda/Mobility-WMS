@@ -768,6 +768,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					}
 				}
 
+				this.buildTotalTeuda(this.ProductsToEdit, 'edit');
+
 				console.log(res);
 			},
 			err => {
@@ -830,9 +832,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}
 
 		if (mode === 'open') {
-			this.isTeudaEditPopupOpen =
-				// this.LoadingSeeTeuda =
-				true;
+			this.isTeudaEditPopupOpen = true;
 		}
 	}
 
@@ -840,43 +840,47 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	messageToShowAfterEdit = 'תעודה זו כבר נערכה ואושרה';
 
 	SendEditedProduct() {
+		const { TeudaQuantity: quantity, TeudaPackQuantity: packQuantity, TeudaBonusQuantity: bonus, TeudaItemDiscount: discount, TeudaPrice: price } = this.form.value;
+		const currentProduct = this.ProductsToEdit[this.productIndex];
+		const ItemPack = this.selectedProductToEdit.TeudaUnitPerPack;
+
 		this._ss
 			.postTeudaProductEdits({
 				ProductId: this.MyProductId,
 				TeudaNum: this.TeudaNumToEdit,
-				TeudaQuantity: this.form.controls['TeudaQuantity'].value,
-				TeudaPackQuantity: this.form.controls['TeudaPackQuantity'].value,
-				TeudaBonusQuantity: this.form.controls['TeudaBonusQuantity'].value,
-				TeudaItemDiscount: this.form.controls['TeudaItemDiscount'].value,
-				TeudaPrice: this.form.controls['TeudaPrice'].value,
-				TeudaItemNetPrice: Number(this.form.controls['TeudaPrice'].value * (1 - this.form.controls['TeudaItemDiscount'].value / 100)).toFixed(2),
-				TeudaTotalRow: Number(
-					(this.form.controls['TeudaQuantity'].value + this.form.controls['TeudaPackQuantity'].value * this.selectedProductToEdit.TeudaUnitPerPack) *
-						(this.form.controls['TeudaPrice'].value * (1 - this.form.controls['TeudaItemDiscount'].value / 100)),
-				).toFixed(2),
+				TeudaQuantity: quantity,
+				TeudaPackQuantity: packQuantity,
+				TeudaBonusQuantity: bonus,
+				TeudaItemDiscount: discount,
+				TeudaPrice: price,
+				TeudaItemNetPrice: Number(price * (1 - discount / 100)).toFixed(2),
+				TeudaTotalRow: Number((quantity + packQuantity * ItemPack) * (price * (1 - discount / 100))).toFixed(2),
 			})
-			.subscribe(
-				res => {
-					this.ProductsToEdit[this.productIndex].TeudaQuantity = this.form.controls['TeudaQuantity'].value;
-					this.ProductsToEdit[this.productIndex].TeudaPackQuantity = this.form.controls['TeudaPackQuantity'].value;
-					this.ProductsToEdit[this.productIndex].TeudaBonusQuantity = this.form.controls['TeudaBonusQuantity'].value;
-					this.ProductsToEdit[this.productIndex].TeudaPrice = this.form.controls['TeudaPrice'].value;
-					this.ProductsToEdit[this.productIndex].TeudaItemDiscount = this.form.controls['TeudaItemDiscount'].value;
-					this.ProductsToEdit[this.productIndex].TeudaItemNetPrice = Number(this.form.controls['TeudaPrice'].value * (1 - this.form.controls['TeudaItemDiscount'].value / 100)).toFixed(2);
-					this.shouldShowButtonRow = null;
-					this.ProductsToEdit[this.productIndex].TeudaTotalRow = Number(
-						(this.form.controls['TeudaQuantity'].value + this.form.controls['TeudaPackQuantity'].value * this.selectedProductToEdit.TeudaUnitPerPack) *
-							Math.round(this.form.controls['TeudaPrice'].value * (1 - this.form.controls['TeudaItemDiscount'].value / 100)),
-					).toFixed(2);
+			.subscribe({
+				next: res => {
+					if (typeof res === 'string') {
+						alert('ארעה שגיאה,אנא נסה שנית');
+						return;
+					}
+					currentProduct.TeudaQuantity = quantity;
+					currentProduct.TeudaPackQuantity = packQuantity;
+					currentProduct.TeudaBonusQuantity = bonus;
+					currentProduct.TeudaPrice = price;
+					currentProduct.TeudaItemDiscount = discount;
+					currentProduct.TeudaItemNetPrice = Number(price * (1 - discount / 100)).toFixed(2);
+					currentProduct.TeudaTotalRow = Number((quantity + packQuantity * ItemPack) * Math.round(price * (1 - discount / 100))).toFixed(2);
 
+					this.shouldShowButtonRow = null;
 					this.sendEditedProductStatus = 'שינויים נקלטו בהצלחה!';
 					this.changesToTeudaMade = true;
+
+					this.buildTotalTeuda(this.ProductsToEdit, 'edit');
 				},
-				err => {
+				error: err => {
 					console.error(err);
 					alert('ארעה שגיאה,אנא נסה שנית');
 				},
-			);
+			});
 	}
 
 	shouldSupplyDateEditPopupShow = false;
@@ -1126,6 +1130,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		TeudaItemProfit: 0,
 	};
 	selectedTeudaTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow', 'TeudaItemProfit', ''];
+	selectedTeudaWithEditTotalsArray = [...this.selectedTeudaTotalsArray.slice(0, -2), ''];
 	seeTeuda(TeudaNum, index) {
 		const teudaRemarkProperties = ['TeudaRemark1', 'TeudaRemark2', 'TeudaRemark3', 'TeudaRemark4', 'TeudaRemark5'];
 		this.selectedTeudaToOpenPopup = (this.isAutoluxb2bDashboard ? this.autoluxDisplayArray$.value : this.Teudot)[index];
@@ -1150,7 +1155,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 							this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
 						}, 10);
 
-						this.selectedTeudaTotals = this.buildTotalTeuda(this.TeudotTableEach);
+						this.buildTotalTeuda(this.TeudotTableEach, 'openTeuda');
 
 						return;
 					}
@@ -1172,7 +1177,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 							this.SeeTeudaLoaded = true;
 							this.LoadingSeeTeuda = false;
 
-							this.selectedTeudaTotals = this.buildTotalTeuda(this.TeudotEach);
+							this.buildTotalTeuda(this.TeudotEach, 'openTeuda');
 
 							this.openedTeudaClientName ||= this.TeudotEach[0].Client_Name;
 							setTimeout(() => {
@@ -1554,17 +1559,24 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		return returnValue;
 	}
 
-	buildTotalTeuda(teudaArray) {
-		return teudaArray.reduce(
+	buildTotalTeuda(teudaArray, mode: 'edit' | 'openTeuda') {
+		const keys = ['TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow'];
+		if (mode === 'openTeuda') {
+			keys.push('TeudaItemProfit');
+		}
+		// if (mode === 'edit') {
+		// const oldKeys = [...keys];
+		// for (const key of oldKeys) {
+		// 	keys.push(key + 'Original');
+		// 	startingObject[key + 'Original'] = 0;
+		// }
+		// }
+		this.selectedTeudaTotals = teudaArray.reduce(
 			(acc, curr) => {
-				acc.TeudaQuantity += +curr.TeudaQuantity;
-				acc.TeudaPackQuantity += +curr.TeudaPackQuantity;
-				acc.TeudaBonusQuantity += +curr.TeudaBonusQuantity;
-				acc.TeudaPrice += +curr.TeudaPrice;
-				acc.TeudaItemDiscount += +curr.TeudaItemDiscount;
-				acc.TeudaItemNetPrice += +curr.TeudaItemNetPrice;
-				acc.TeudaTotalRow += +curr.TeudaTotalRow;
-				acc.TeudaItemProfit += +curr.TeudaItemProfit;
+				for (const key of keys) {
+					acc[key] += +(curr[key] || 0);
+				}
+
 				return acc;
 			},
 			{

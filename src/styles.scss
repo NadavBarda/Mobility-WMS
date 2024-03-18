@@ -11,7 +11,7 @@ $custom-typography: mat.define-typography-config(
 
 $custom-theme: mat.define-light-theme(
 	(
-		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,,,,,,,,,,
+		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,,,,,,,,,,,,
 	)
 );
 
@@ -1556,7 +1556,6 @@ snack-bar-container.snack-bar {
 	transform: translateY(-50%);
 }
 
-
 .report-dashboard__item {
 	height: var(--report-dashboard-item-height);
 }
@@ -1610,7 +1609,6 @@ snack-bar-container.snack-bar {
 		color: var(--secondary-color);
 	}
 }
-
 
 .leaflet-touch .leaflet-control-attribution {
 	display: none;
@@ -1829,11 +1827,9 @@ snack-bar-container.snack-bar {
 	}
 }
 
-
 .force-valid-color {
 	color: var(--valid-color) !important;
 }
-
 
 .fixed-table-headers {
 	position: sticky;
@@ -1845,13 +1841,22 @@ snack-bar-container.snack-bar {
 	position: sticky;
 	inset-block-end: 0;
 	background: white;
-	& th{
-		position:relative;
+	& th {
+		position: relative;
 	}
 }
 
 .remark-input {
 	border: 4px solid black !important;
+}
+
+.sub-title {
+	font-weight: 600;
+	letter-spacing: 0;
+	direction: rtl;
+	line-height: 18px;
+	word-break: auto-phrase;
+	font-size: 18px;
 }
 
 .marker-pdf-button {
@@ -1917,6 +1922,3 @@ snack-bar-container.snack-bar {
 		transition-timing-function: cubic-bezier(0.26, 0.71, 0.76, 0.94);
 	}
 }
-
-
-
