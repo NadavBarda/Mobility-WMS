@@ -140,7 +140,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V651.5';
+	VersionNumber = 'V651.6';
 
 	SaveTeudotDohot = null;
 
@@ -1582,14 +1582,11 @@ export class StoreService {
 	}
 
 	postTeudaProductEdits(body) {
-		return this.http.post(this.CustomerInformation.CustServer + '/mobil/Editme', body, {
-			headers: { 'Content-type': 'application/json' },
-			responseType: 'text',
-		});
+		return this.post('mobil/Editme', body);
 	}
 
 	postTeudaStatusChange(value) {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/editteudastatus/' + value);
+		return this.get('mobil/editteudastatus/' + value);
 	}
 
 	postTeudaStatusChangeOnestring(value) {
