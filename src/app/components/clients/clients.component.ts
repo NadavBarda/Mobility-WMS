@@ -1960,7 +1960,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 		if (value) {
 			setTimeout(() => {
-				document.querySelector('.order-popup.order-popup_sort.popup__content').classList.add('open');
+				const popupContent = document.querySelector('.order-popup.order-popup_sort.popup__content');
+				if (popupContent) popupContent.classList.add('open');
 			}, 10);
 			this.showSortPopup = value;
 
@@ -1971,7 +1972,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		} else {
 			setTimeout(() => {
-				document.querySelector('.order-popup.order-popup_sort.popup__content').classList.remove('open');
+				const popupContent = document.querySelector('.order-popup.order-popup_sort.popup__content');
+				if (popupContent) popupContent.classList.remove('open');
 			}, 10);
 			setTimeout(() => {
 				this.showSortPopup = value;

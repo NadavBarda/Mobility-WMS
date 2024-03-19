@@ -129,3 +129,11 @@
 		color: green;
 	}
 }
+
+
+.no-zoom{
+	zoom:1 !important;
+	& *{
+		zoom:1 !important;
+	}
+}

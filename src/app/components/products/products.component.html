@@ -5894,6 +5894,73 @@
 	</div>
 </div>
 
+<div class="popup" *ngIf="isSonSpecialsPopupOpen$ | async" style="z-index: 9999">
+	<div class="overlay"></div>
+	<div class="product-detail-add__popup popup__content">
+		<div class="popup__close" (click)="displayedSonsWithState$.next({ quantityToReach: 0, sons: [] })" style="margin-top: 50px; background-color: black"></div>
+		<div class="product-detail__wrapper">
+			<div class="product-detail__item">
+				<div class="product-detail-add__popup-row">
+					<h4 class="product-detail-add__popup-title">מבצע מיוחד</h4>
+				</div>
+				<div class="product-detail-add__popup-row flex-column" style="gap: 10px" *ngIf="displayedSonsWithState$ | async as sonsState">
+					<div class="flex justify-between" *ngIf="sonsQuantities$ | async as quantities">
+						<div class="product-detail-add__popup-label-title">כמות {{ quantities.current | number : '1.0-3' }} / {{ quantities.need | number : '1.0-3' }}</div>
+						<button mat-raised-button [disabled]="quantities.current - quantities.need < -0.2" color="primary">סיים</button>
+					</div>
+					<div class="product-detail-add__popup-label" style="margin: 0 0 10px 0; padding: 10px; border-bottom: 1px solid black" *ngFor="let son of sonsState.sons">
+						<h3 class="product-detail-add__popup-label-title" style="text-align: center; font-weight: 800; font-size: 16px">
+							{{ son.ProductName || son.ProductId }} <span *ngIf="son.isDisabled"> - לא פעיל</span>
+						</h3>
+						<div class="flex justify-between no-zoom" *ngIf="!son.isDisabled">
+							<div class="order-product__item-info-count-box flex-column flex">
+								<h6 class="product-detail-add__popup-label-title text-align-center">יחידות</h6>
+								<div class="flex">
+									<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="handleSonQuantityChange('add', 'single', son)"></button>
+									<form class="flex" (input)="stopKeyupEventIfKey($event)">
+										<input
+											class="order-product__item-info-count-box"
+											type="text"
+											inputmode="numeric"
+											min="0"
+											readonly
+											[placeholder]="son.TeudaQuantity"
+											autocomplete="off"
+											style="font-size: 15px; font-weight: bold; border: #38d88b solid 1px; width: 50px; text-align: center"
+										/>
+									</form>
+									<button class="order-product__item-info-count-button" (click)="handleSonQuantityChange('subtract', 'single', son)" style="position: relative"></button>
+								</div>
+							</div>
+							<app-stock-flag [BS]="son.BS" [Stock]="son.Stock"></app-stock-flag>
+							<div class="order-product__item-info-count-box flex-column flex">
+								<h6 class="product-detail-add__popup-label-title text-align-center">
+									אריזות <span *ngIf="son.TeudaPackQuantity">({{ son.TeudaPackQuantity * son.ItemPack | number : '1.0-3' }})</span>
+								</h6>
+								<div class="flex">
+									<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="handleSonQuantityChange('add', 'pack', son)"></button>
+									<form class="flex" (input)="stopKeyupEventIfKey($event)">
+										<input
+											class="order-product__item-info-count-box"
+											type="text"
+											inputmode="numeric"
+											min="0"
+											readonly
+											[placeholder]="son.TeudaPackQuantity"
+											autocomplete="off"
+											style="font-size: 15px; font-weight: bold; border: #38d88b solid 1px; width: 50px; text-align: center"
+										/>
+									</form>
+									<button class="order-product__item-info-count-button" (click)="handleSonQuantityChange('subtract', 'pack', son)" style="position: relative"></button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
 <div class="popup" *ngIf="isFatherSpecialsPopupOpen$ | async" style="z-index: 999">
 	<div class="overlay"></div>
 	<div class="product-detail-add__popup popup__content">
@@ -5904,14 +5971,19 @@
 					<h4 class="product-detail-add__popup-title">מבצע מיוחד</h4>
 				</div>
 				<div class="product-detail-add__popup-row flex-column" style="gap: 10px">
-					<div class="product-detail-add__popup-label" style="margin: 0; border-bottom: 1px solid black" (click)="handleOpenFatherSonsPopup(father)" *ngFor="let father of displayedFathersWithState$ | async as fathers">
+					<div
+						class="product-detail-add__popup-label"
+						style="margin: 0; border-bottom: 1px solid black"
+						(click)="handleOpenFatherSonsPopup(father)"
+						*ngFor="let father of displayedFathersWithState$ | async as fathers"
+					>
 						<h3 class="product-detail-add__popup-label-title">{{ father.ProductName || 'ללא שם' }}</h3>
 					</div>
 				</div>
 
-				<div class="product-detail-add__popup-row">
+				<!-- <div class="product-detail-add__popup-row">
 					<button class="product-detail-add__popup-button" (click)="MoveToTeuda()">המשך</button>
-				</div>
+				</div> -->
 			</div>
 		</div>
 	</div>

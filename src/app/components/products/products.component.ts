@@ -4,18 +4,29 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { Subscription, Observable, fromEvent, catchError, throwError, takeUntil, BehaviorSubject, Subject, map, startWith, combineLatest, shareReplay, merge, take } from 'rxjs';
+import { Subscription, Observable, fromEvent, catchError, throwError, takeUntil, BehaviorSubject, Subject, map, startWith, combineLatest, shareReplay, merge, take, firstValueFrom } from 'rxjs';
 import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
 import { AllOrder, AllOrderOverwrites, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
 import { AllMGroup, AllProducts, ConcentratedProducts, ItemPacks, MustIncludeProducts, MustIncludeProductsParsed, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
-import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash, SpecialsFather, SpecialsFatherSon, SpecialsFatherSonObj, SpecialsSon, specialsTypesEnum } from 'src/app/Interfaces/special';
+import {
+	Special,
+	SpecialInCart,
+	SpecialInCartObj,
+	SpecialObjectHash,
+	SpecialsFather,
+	SpecialsFatherSon,
+	SpecialsFatherSonObj,
+	SpecialsFatherWithState,
+	SpecialsSon,
+	SpecialsSonWithState,
+	specialsTypesEnum,
+} from 'src/app/Interfaces/special';
 import { SpecialInfoDialog } from '../specials/special-dialog.component';
 import { CustomMap, Password, UtilService, EmptyPromise } from 'src/app/services/util.service';
 import { AdminTypes } from 'src/app/Interfaces/users';
-import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { environment } from 'src/environments/environment';
@@ -120,7 +131,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	CommentsProduct;
 	Mode;
 	testpop = [];
-	stockSortDescending = true;
+	stockSortDescending = false;
 	LastBoughtOn = false;
 	OnMivza = false;
 	showSortPopupSanen = false;
@@ -212,11 +223,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	allSonSpecials: SpecialsSon[] = [];
 	allSpecials$ = new BehaviorSubject<Special[]>(this.allSpecials);
 	allSpecialsFatherToSon$ = new BehaviorSubject<Record<string, SpecialsFatherSon[]>>({});
-	displayedFathersWithState$ = new BehaviorSubject<(SpecialsFather & { isReadyToBeAdded: boolean })[]>([]);
+	displayedFathersWithState$ = new BehaviorSubject<SpecialsFatherWithState[]>([]);
 	isFatherSpecialsPopupOpen$ = this.displayedFathersWithState$.pipe(map(fathers => fathers?.length > 0));
-	displayedSonsWithState$ = new BehaviorSubject<(SpecialsSon & { ItemPack?: number; TeudaQuantity?: number; TeudaPackQuantity?: number; Stock?: number; BS?: number; isDisabled: boolean })[]>([]);
+	displayedSonsWithState$ = new BehaviorSubject<{ quantityToReach: number; sons: SpecialsSonWithState[] }>({ quantityToReach: 0, sons: [] });
+	sonsQuantities$ = this.displayedSonsWithState$.pipe(
+		map(sonsState => {
+			const need = sonsState.quantityToReach;
+			let current = 0;
+			if (sonsState.sons?.length) {
+				current = sonsState.sons.reduce((acc, son) => acc + (son?.TeudaQuantity || 0) + (son?.TeudaPackQuantity || 0) * (son.ItemPack || 1), 0);
+			}
 
-	isSonSpecialsPopupOpen = false;
+			return { need, current };
+		}),
+	);
+
+	isSonSpecialsPopupOpen$ = this.displayedSonsWithState$.pipe(map(sonsState => sonsState.sons?.length > 0));
 
 	isSpecialsPopupOpen = false;
 
@@ -231,8 +253,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	};
 
 	month = new Date().getMonth();
-
-	toNormalNumber = new ToNormalNumberPipe();
 
 	yaadObject = { avg: 0, tot: 0, yaad: 0 };
 
@@ -1004,10 +1024,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 							if (this.AllOrder.length > 0) {
 								for (let x = 0; x < this.AllOrder.length; x++) {
+									const order = this.AllOrder[x];
 									for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-										if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
-											this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice;
-											this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount;
+										if (order.ProductId === this._ss.SpecPriceSs[y].ProductId && order.Price === order.PermPrice) {
+											order.Price = this._ss.SpecPriceSs[y].NetPrice;
+											order.ChangeDiscount = this._ss.SpecPriceSs[y].discount;
 										}
 									}
 								}
@@ -2820,7 +2841,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		e.preventDefault();
 	}
 
-	FormReset() {
+	FormReset({ resetSectionSearch }: { resetSectionSearch?: boolean } = { resetSectionSearch: true }) {
 		this.form.controls.ItemPackInput.reset();
 		this.form.controls.Yehidot.reset();
 		this.form.controls.Arizot.reset();
@@ -2830,7 +2851,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.form.controls.ChangeBasePrice.reset();
 		this.form.controls.ChangeDiscount.reset();
 		this.form.controls.HearaForProduct.reset();
-		this.form.controls.SectionSearch.reset();
+		if (resetSectionSearch) {
+			this.form.controls.SectionSearch.reset();
+		}
 		this.form.controls.Yehidot.reset();
 		this.form.controls.Arizot.reset();
 	}
@@ -2881,28 +2904,29 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	MlayMinusPlus() {
 		this.virtualScroll.scrollToIndex(0);
-		this.isLoadingPopupOpen = true;
 
 		this.SearchErrorPop = false;
 		this.showHideSortBlock(false);
-		this.AllProducts = [];
 		this.SearchProductInAllProducts = false;
-		this.ChoosenSection = 'מוצרים';
+		// this.ChoosenSection = 'מוצרים';
 
 		this.FormReset();
 
 		const bool = this.stockSortDescending;
 
 		// Don't mutate original Array with .sort()
-		this.AllProducts = [...this.AllProductsSearch].sort(function (a, b) {
+		this.AllProducts = [...(this.AllProducts || [])].sort(function (a, b) {
 			return bool ? a.Stock - b.Stock : b.Stock - a.Stock;
 		});
+		// this.AllProducts = [...this.AllProductsSearch].sort(function (a, b) {
+		// 	return bool ? a.Stock - b.Stock : b.Stock - a.Stock;
+		// });
 
 		this.stockSortDescending = !this.stockSortDescending;
 
 		setTimeout(() => {
 			// this.AllProducts = this.AllProductsSearch
-			this.isLoadingPopupOpen = false;
+			// this.isLoadingPopupOpen = false;
 			this.GeneralFunction();
 		}, 500);
 
@@ -2915,6 +2939,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		window.scrollTo(0, 0);
 		this.SearchErrorPop = false;
 		this.SearchProductInAllProducts = true;
+		this.stockSortDescending = false;
 		this.ChoosenSection = 'מוצרים בסל';
 		this.AllProducts = [];
 		this.SaveSectionSearch = [];
@@ -2962,7 +2987,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// this.AllProducts = [];
 		// this.SaveSectionSearch = [];
 		this.FormReset();
-
+		this.stockSortDescending = false;
 		this.LastBoughtOn = false;
 
 		const items = this.filterOutItems(this._ss.CustomerInformation.SpecialOnlyIfRemarkContains === '1');
@@ -3003,6 +3028,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.SearchErrorPop = false;
 		this.SearchProductInAllProducts = true;
+		this.stockSortDescending = false;
 		this.ChoosenSection = ItemExtra1;
 		this.AllProducts = [];
 		this.SaveSectionSearch = [];
@@ -3038,6 +3064,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	selectedMainGroup = { GroupId: '', GroupName: '' };
 
 	ShowChosenMahlaka(GroupId, GroupName, mGroup = false) {
+		this.stockSortDescending = false;
 		if (mGroup) {
 			this.handleShowChosenMahlakaMGroup({ GroupId, GroupName });
 			return;
@@ -3147,6 +3174,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleFilterButton(mode: 'popularOrAll' | 'basket') {
+		this.stockSortDescending = false;
 		if (mode === 'basket') {
 			this.InOrderProducts();
 			return;
@@ -3191,6 +3219,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	Shchichim(num: number) {
 		if (this.isRallyanceReclamation) return;
+		this.stockSortDescending = false;
 
 		const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
 
@@ -3332,6 +3361,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleLastBoughtOnFilter(range: 30 | 60) {
+		this.stockSortDescending = false;
 		const dateRange = new Date(new Date().getTime() - 1000 * 60 * 60 * 24 * range);
 		this.AllProducts = this.AllProductsSearch.filter(
 			ap => new Date((ap.DocCreateDateDisplay && ap.DocCreateDateDisplay.split('-').reverse().join('-')) || 0).getTime() < dateRange.getTime() && ap.docquantity > 0,
@@ -5960,6 +5990,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const rankExactSearchResult = this.rankExactSearchResult;
 		const prioritizeFirstLetters = this.prioritizeFirstLetters;
 
+		this.stockSortDescending = false;
+
 		if (!productSearchValue) {
 			this.AllProducts = arrayToSearch;
 
@@ -7574,8 +7606,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 
 			// handle mark isReadyToBeAdded true if all sons are in cart
-			this.displayedFathersWithState$.next(fathers.map(fatherSong => ({ ...fatherSong.father, isReadyToBeAdded: false })));
-			return
+			this.displayedFathersWithState$.next(fathers.map(fatherSon => ({ ...fatherSon.father, isReadyToBeAdded: false, cantInteract: fatherSon.father.Quantity < 0 })));
+			return;
 		}
 
 		this.concentratedProductPopupView$.next('inline');
@@ -7611,9 +7643,69 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleOpenFatherSonsPopup(father: SpecialsFather) {
-		const relevantSons = this.allSpecialsFatherToSon$.value[father.SpecialID].find(fatherSon => fatherSon.father.SpecialID === father.SpecialID)?.son;
-		console.log(relevantSons);
+		const relevantSons = this.allSpecialsFatherToSon$.value[father.SpecialID].find(fatherSon => fatherSon.father.ID === father.ID)?.son;
+		for (const son of relevantSons) {
+			const sonWithState = son as SpecialsSonWithState;
+			const product = this.productsHash[son.ProductId.toLowerCase()] as Product2;
+			sonWithState.isDisabled = !product;
+
+			if (!product) {
+				continue;
+			}
+
+			sonWithState.BS = product.BS;
+			sonWithState.ItemPack = product.ItemPack;
+			sonWithState.Stock = product.Stock;
+			sonWithState.qt = product.qt;
+			sonWithState.TeudaPackQuantity = sonWithState.TeudaQuantity = 0;
+		}
+		this.displayedSonsWithState$.next({ quantityToReach: father.Quantity, sons: relevantSons as SpecialsSonWithState[] });
+		console.log(this.displayedSonsWithState$.value);
 	}
+
+	async handleSonQuantityChange(mode: 'add' | 'subtract', quantityType: 'single' | 'pack', item: SpecialsSonWithState) {
+		const totalQuantity = await firstValueFrom(this.sonsQuantities$);
+		const key = quantityType === 'single' ? 'TeudaQuantity' : 'TeudaPackQuantity';
+		const quantityTranslate = (key: string) => 1 * (key === 'TeudaQuantity' ? 1 : item.ItemPack);
+		if (mode === 'add' && totalQuantity.current + quantityTranslate(key) <= totalQuantity.need) {
+			if (quantityType === 'pack') {
+				if ((item.qt === 1 || item.qt === 3) && !this.shouldOverrideAgentProductQuantities) {
+					return;
+				}
+
+				if (item.Stock < item.ItemPack * (item.TeudaPackQuantity + 1)) {
+					if (item.BS === 2 || item.BS === 5 || (item.BS === 3 && this._ss.BlockMlayParam3 === true)) {
+						this.StockAlert = true;
+					}
+					if (item.BS === 1 || item.BS === 4) {
+						this.StockAlert = true;
+						return;
+					}
+				}
+			}
+
+			/*
+	(BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) &&
+				(Stock < ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ItemPack)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
+				this.StockAlert = true;
+				yehidotInput.reset();
+				arizotInput.reset();
+			}
+
+			if ((BS === 1 || BS === 4) && (Stock < ItemPack |
+			*/
+
+			item[key] = Math.min(item.Limit, item[key] + 1);
+		}
+		if (mode === 'subtract' && item[key] > 0) {
+			item[key] = Math.max(0, item[key] - 1);
+		}
+		this.displayedSonsWithState$.next(this.displayedSonsWithState$.value);
+	}
+
+	// handleChangeSonsQuantity
 
 	handlePopulateProductHash() {
 		if (!Object.getOwnPropertyNames(this.productsHash).length) {
