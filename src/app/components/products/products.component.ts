@@ -131,7 +131,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	CommentsProduct;
 	Mode;
 	testpop = [];
-	stockSortDescending = true;
+	stockSortDescending = false;
 	LastBoughtOn = false;
 	OnMivza = false;
 	showSortPopupSanen = false;
@@ -2841,7 +2841,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		e.preventDefault();
 	}
 
-	FormReset() {
+	FormReset({ resetSectionSearch }: { resetSectionSearch?: boolean } = { resetSectionSearch: true }) {
 		this.form.controls.ItemPackInput.reset();
 		this.form.controls.Yehidot.reset();
 		this.form.controls.Arizot.reset();
@@ -2851,7 +2851,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.form.controls.ChangeBasePrice.reset();
 		this.form.controls.ChangeDiscount.reset();
 		this.form.controls.HearaForProduct.reset();
-		this.form.controls.SectionSearch.reset();
+		if (resetSectionSearch) {
+			this.form.controls.SectionSearch.reset();
+		}
 		this.form.controls.Yehidot.reset();
 		this.form.controls.Arizot.reset();
 	}
@@ -2902,28 +2904,29 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	MlayMinusPlus() {
 		this.virtualScroll.scrollToIndex(0);
-		this.isLoadingPopupOpen = true;
 
 		this.SearchErrorPop = false;
 		this.showHideSortBlock(false);
-		this.AllProducts = [];
 		this.SearchProductInAllProducts = false;
-		this.ChoosenSection = 'מוצרים';
+		// this.ChoosenSection = 'מוצרים';
 
 		this.FormReset();
 
 		const bool = this.stockSortDescending;
 
 		// Don't mutate original Array with .sort()
-		this.AllProducts = [...this.AllProductsSearch].sort(function (a, b) {
+		this.AllProducts = [...this.AllProducts].sort(function (a, b) {
 			return bool ? a.Stock - b.Stock : b.Stock - a.Stock;
 		});
+		// this.AllProducts = [...this.AllProductsSearch].sort(function (a, b) {
+		// 	return bool ? a.Stock - b.Stock : b.Stock - a.Stock;
+		// });
 
 		this.stockSortDescending = !this.stockSortDescending;
 
 		setTimeout(() => {
 			// this.AllProducts = this.AllProductsSearch
-			this.isLoadingPopupOpen = false;
+			// this.isLoadingPopupOpen = false;
 			this.GeneralFunction();
 		}, 500);
 
@@ -2936,6 +2939,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		window.scrollTo(0, 0);
 		this.SearchErrorPop = false;
 		this.SearchProductInAllProducts = true;
+		this.stockSortDescending = false;
 		this.ChoosenSection = 'מוצרים בסל';
 		this.AllProducts = [];
 		this.SaveSectionSearch = [];
@@ -2983,7 +2987,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// this.AllProducts = [];
 		// this.SaveSectionSearch = [];
 		this.FormReset();
-
+		this.stockSortDescending = false;
 		this.LastBoughtOn = false;
 
 		const items = this.filterOutItems(this._ss.CustomerInformation.SpecialOnlyIfRemarkContains === '1');
@@ -3024,6 +3028,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.SearchErrorPop = false;
 		this.SearchProductInAllProducts = true;
+		this.stockSortDescending = false;
 		this.ChoosenSection = ItemExtra1;
 		this.AllProducts = [];
 		this.SaveSectionSearch = [];
@@ -3059,6 +3064,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	selectedMainGroup = { GroupId: '', GroupName: '' };
 
 	ShowChosenMahlaka(GroupId, GroupName, mGroup = false) {
+		this.stockSortDescending = false;
 		if (mGroup) {
 			this.handleShowChosenMahlakaMGroup({ GroupId, GroupName });
 			return;
@@ -3168,6 +3174,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleFilterButton(mode: 'popularOrAll' | 'basket') {
+		this.stockSortDescending = false;
 		if (mode === 'basket') {
 			this.InOrderProducts();
 			return;
@@ -3212,6 +3219,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	Shchichim(num: number) {
 		if (this.isRallyanceReclamation) return;
+		this.stockSortDescending = false;
 
 		const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
 
@@ -3353,6 +3361,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleLastBoughtOnFilter(range: 30 | 60) {
+		this.stockSortDescending = false;
 		const dateRange = new Date(new Date().getTime() - 1000 * 60 * 60 * 24 * range);
 		this.AllProducts = this.AllProductsSearch.filter(
 			ap => new Date((ap.DocCreateDateDisplay && ap.DocCreateDateDisplay.split('-').reverse().join('-')) || 0).getTime() < dateRange.getTime() && ap.docquantity > 0,
@@ -5981,6 +5990,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const rankExactSearchResult = this.rankExactSearchResult;
 		const prioritizeFirstLetters = this.prioritizeFirstLetters;
 
+		this.stockSortDescending = false;
+
 		if (!productSearchValue) {
 			this.AllProducts = arrayToSearch;
 
@@ -7657,6 +7668,35 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const key = quantityType === 'single' ? 'TeudaQuantity' : 'TeudaPackQuantity';
 		const quantityTranslate = (key: string) => 1 * (key === 'TeudaQuantity' ? 1 : item.ItemPack);
 		if (mode === 'add' && totalQuantity.current + quantityTranslate(key) <= totalQuantity.need) {
+			if (quantityType === 'pack') {
+				if ((item.qt === 1 || item.qt === 3) && !this.shouldOverrideAgentProductQuantities) {
+					return;
+				}
+
+				if (item.Stock < item.ItemPack * (item.TeudaPackQuantity + 1)) {
+					if (item.BS === 2 || item.BS === 5 || (item.BS === 3 && this._ss.BlockMlayParam3 === true)) {
+						this.StockAlert = true;
+					}
+					if (item.BS === 1 || item.BS === 4) {
+						this.StockAlert = true;
+						return;
+					}
+				}
+			}
+
+			/*
+	(BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) &&
+				(Stock < ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ItemPack)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
+				this.StockAlert = true;
+				yehidotInput.reset();
+				arizotInput.reset();
+			}
+
+			if ((BS === 1 || BS === 4) && (Stock < ItemPack |
+			*/
+
 			item[key] = Math.min(item.Limit, item[key] + 1);
 		}
 		if (mode === 'subtract' && item[key] > 0) {
@@ -7664,6 +7704,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 		this.displayedSonsWithState$.next(this.displayedSonsWithState$.value);
 	}
+
+	// handleChangeSonsQuantity
 
 	handlePopulateProductHash() {
 		if (!Object.getOwnPropertyNames(this.productsHash).length) {

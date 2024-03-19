@@ -2,7 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from '../services/store.service';
 
-type BelowStock = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export type BelowStock = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 @Pipe({
 	name: 'shouldStockShow',

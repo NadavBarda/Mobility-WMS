@@ -1,6 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Product } from 'src/app/Interfaces/product';
 import { AdminTypes } from 'src/app/Interfaces/users';
+import { BelowStock } from 'src/app/Pipes/should-stock-show.pipe';
 import { StoreService } from 'src/app/services/store.service';
 
 @Component({
@@ -18,6 +19,7 @@ export class StockFlagComponent {
 	@Input() showArrivalDate: boolean = true;
 	@Input() isB2BLeasing = false;
 	@Input() isMoveStockInline = false;
+	@Input() BS: BelowStock;
 
 	windowWidth = window.innerWidth;
 	// showTranslatedStock: boolean;
