@@ -95,6 +95,8 @@ export type SpecialsFather = {
 	FStatus: string | null;
 };
 
+export type SpecialsFatherWithState = SpecialsFather & { isReadyToBeAdded: boolean; cantInteract: boolean };
+
 export type SpecialsSon = {
 	ID: number;
 	FatherID: number;
@@ -107,6 +109,8 @@ export type SpecialsSon = {
 	Color: string | null;
 	SStatus: string | null;
 };
+
+export type SpecialsSonWithState = SpecialsSon & { ItemPack?: number; TeudaQuantity?: number; TeudaPackQuantity?: number; Stock?: number; BS?: number; qt?: number; isDisabled: boolean };
 
 export type SpecialsFatherSon = {
 	father: SpecialsFather;
