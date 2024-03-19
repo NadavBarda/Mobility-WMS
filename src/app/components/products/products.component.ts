@@ -2915,7 +2915,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const bool = this.stockSortDescending;
 
 		// Don't mutate original Array with .sort()
-		this.AllProducts = [...this.AllProducts].sort(function (a, b) {
+		this.AllProducts = [...(this.AllProducts || [])].sort(function (a, b) {
 			return bool ? a.Stock - b.Stock : b.Stock - a.Stock;
 		});
 		// this.AllProducts = [...this.AllProductsSearch].sort(function (a, b) {
