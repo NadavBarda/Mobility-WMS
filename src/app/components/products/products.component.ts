@@ -2864,7 +2864,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.ExtraMlayClient = true;
 		if (this._ss.burgerMenu) this.showHideMenu(false);
 
-		this.showHideSortBlock(false);
+		this.toggleSortBlock(false);
 
 		this.FormReset();
 		this._ss.RefreshMlayService().subscribe({
@@ -2894,7 +2894,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					}
 				}
 
-				this.stockSortDescending = true;
+				this.stockSortDescending = false;
 			},
 			error: () => {
 				this.ExtraMlayClient = false;
@@ -2905,30 +2905,32 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	MlayMinusPlus() {
 		this.virtualScroll.scrollToIndex(0);
 
-		this.SearchErrorPop = false;
-		this.showHideSortBlock(false);
-		this.SearchProductInAllProducts = false;
+		// this.SearchErrorPop = false;
+		// this.showHideSortBlock(false);
+		// this.SearchProductInAllProducts = false;
 		// this.ChoosenSection = 'מוצרים';
 
-		this.FormReset();
+		// this.FormReset();
 
-		const bool = this.stockSortDescending;
-
+		// if allproducts is null, reassign so sort can be called
 		// Don't mutate original Array with .sort()
-		this.AllProducts = [...(this.AllProducts || [])].sort(function (a, b) {
-			return bool ? a.Stock - b.Stock : b.Stock - a.Stock;
-		});
+		this.AllProducts = [...(this.AllProducts || [])];
+		const sortingFunction = this.stockSortDescending ? (a: Product2, b: Product2) => a.Stock - b.Stock : (a: Product2, b: Product2) => b.Stock - a.Stock;
+
+		this.AllProducts.sort(sortingFunction);
+
 		// this.AllProducts = [...this.AllProductsSearch].sort(function (a, b) {
 		// 	return bool ? a.Stock - b.Stock : b.Stock - a.Stock;
 		// });
 
+		this.SearchErrorPop = !!this.AllOrder.length;
 		this.stockSortDescending = !this.stockSortDescending;
 
 		setTimeout(() => {
 			// this.AllProducts = this.AllProductsSearch
 			// this.isLoadingPopupOpen = false;
 			this.GeneralFunction();
-		}, 500);
+		}, 100);
 
 		this.showHideSortPopup(false, 'remember');
 	}
@@ -3197,7 +3199,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.AllProducts = this.AllProducts.filter(prod => prod.IGC === GroupId);
 			this.ChoosenSection = GroupName;
 
-			this.showHideSortBlock(true);
+			this.toggleSortBlock(true);
 		}
 	}
 
@@ -3316,11 +3318,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.virtualScroll.scrollToIndex(0);
 		this.SearchErrorPop = false;
 
-		this.showHideSortBlock(false);
+		this.toggleSortBlock(false);
 
 		this.SearchProductInAllProducts = false;
 		this.ChoosenSection = 'מוצרים';
 		this.showDepartmentsList = false;
+		// this.stockSortDescending = false;
 		this.AllProducts = [];
 		this.FormReset();
 
@@ -6331,17 +6334,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	showHideSortAndDepartments(bool: boolean) {
-		this.showHideSortBlock(bool);
+		this.toggleSortBlock(bool);
 		this.showHideDepartmentsPopup(bool);
 	}
 
-	showHideSortBlock(value: boolean): void {
+	toggleSortBlock(value: boolean): void {
 		this.filterSortActive = value;
 		this.filterSortBlock = value;
 	}
 
 	showHideDepartmentsPopup(value: boolean): void {
-		this.addRemoveBodyClass(value);
+		this.toggleBodyScrollClass(value);
 
 		this.showDepartmentsPopup = value;
 
@@ -6392,25 +6395,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	showHideSortPopup(value: boolean, key: string): void {
-		this.addRemoveBodyClass(value);
+		this.toggleBodyScrollClass(value);
 
 		this.showSortPopup = value;
 
 		//TODO Needs to be rewritten as unclosured dependency to affect
 		// ? What's the point of this part ? What was the intention ?
-		if (key == 'forget') {
+		if (key === 'forget') {
 			document.querySelectorAll('ItemExtra1').forEach((el: HTMLDivElement) => {
 				el.style.backgroundColor = 'white';
 			});
 		}
 	}
 
-	addRemoveBodyClass(value: boolean): void {
-		if (value) {
-			document.body.classList.add('no-scroll');
-		} else {
-			document.body.classList.remove('no-scroll');
-		}
+	toggleBodyScrollClass(value: boolean): void {
+		const addOrRemove = value ? 'add' : 'remove';
+		document.body.classList[addOrRemove]('no-scroll');
 	}
 
 	showPresentContent(index): void {
@@ -6431,7 +6431,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	showHideProductDetailPopup(value: boolean): void {
 		this.profitNumber = 0;
-		this.addRemoveBodyClass(value);
+		this.toggleBodyScrollClass(value);
 
 		this.showProductDetailPopup = value;
 
@@ -6489,7 +6489,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	// }
 
 	showHideAddPopup(value: boolean): void {
-		this.addRemoveBodyClass(value);
+		this.toggleBodyScrollClass(value);
 		this.showHideProductDetailPopup(!value);
 		this.MinAlertChangePrice = false;
 		this.MinAlertChangeDiscount = false;
