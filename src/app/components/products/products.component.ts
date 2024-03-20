@@ -739,8 +739,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								this.Groups[x].GroupId = this.Groups[x].mg;
 							}
 
-							this.GroupsSearch = this.Groups;
-							this._ss.SaveMainGroups = this.Groups;
+							this.GroupsSearch = this._ss.SaveMainGroups = this.Groups;
 							console.log(this.Groups);
 
 							this.groupNamesRecord = (this.Groups as any[]).reduce((p, c) => {
@@ -2458,6 +2457,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 			this.GroupsSearch = this.Groups;
 		}
+
+		if (this.SearchProductInAllProducts) {
+			const relevantIGCs = new Set(this.SaveSectionSearch.map(p => p.IGC));
+			this.Groups = this.GroupsSearch = this.Groups.filter(group => relevantIGCs.has(group.GroupId));
+		}
 	}
 
 	OpenSanen() {
@@ -2923,7 +2927,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// 	return bool ? a.Stock - b.Stock : b.Stock - a.Stock;
 		// });
 
-		this.SearchErrorPop = !!this.AllOrder.length;
+		this.SearchErrorPop = !this.AllProducts.length;
 		this.stockSortDescending = !this.stockSortDescending;
 
 		setTimeout(() => {
@@ -3161,6 +3165,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	handleShowChosenMahlakaMGroup(input: { GroupId: string; GroupName: string }) {
 		if (!this.showDepartmentsList) {
 			this.Groups = this.MGroupsRecord[input.GroupId].sub;
+			if (this.SearchProductInAllProducts) {
+				this.Groups = this.Groups.filter(group => this.SaveSectionSearch.some(product => product.IGC === group.GroupId));
+			}
 			this.selectedMainGroup = input;
 			this.showDepartmentsList = !this.showDepartmentsList;
 		} else {
@@ -3300,6 +3307,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC));
 
 			this.Groups = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId));
+		} else {
+			// const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC));
+			// this.Groups = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId));
 		}
 
 		for (let x = 0; x < this.AllProducts.length; x++) {
@@ -3323,6 +3333,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.SearchProductInAllProducts = false;
 		this.ChoosenSection = 'מוצרים';
 		this.showDepartmentsList = false;
+		
 		// this.stockSortDescending = false;
 		this.AllProducts = [];
 		this.FormReset();
@@ -6360,11 +6371,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}, 0);
 		}
 
-		if (this.HasMainGroup === '1') {
-			// this.HasMahlakotMain = 1
-			// this.Groups = this._ss.SaveMainGroups
-			// this.GroupsSearch = this._ss.SaveMainGroups
-		}
+		// if (this.HasMainGroup === '1' && !this.hasMGroups) {
+		// 	this.HasMahlakotMain = 1;
+		// 	this.Groups = this._ss.SaveMainGroups;
+		// 	this.GroupsSearch = this._ss.SaveMainGroups;
+		// 	if (this.SearchProductInAllProducts) {
+		// 		const relevantIGCs = new Set(this.SaveSectionSearch.map(p => p.IGC));
+		// 		console.log(relevantIGCs);
+		// 		this.Groups = this.GroupsSearch = this._ss.SaveMainGroups.filter(p => relevantIGCs.has(p.mg));
+		// 	}
+		// }
 	}
 
 	changeDepartmentSort(ev: { source: MatRadioButton; value: string }): void {
