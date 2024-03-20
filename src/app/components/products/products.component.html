@@ -5713,7 +5713,7 @@
 <!-- end markup for logout popup -->
 
 <!-- markup for popup -->
-<div class="popup" *ngIf="StockAlert === true" [ngStyle]="{ 'z-index': (isConcentratedProductPopupShowing$ | async) === true ? 9999 : null }">
+<div class="popup" *ngIf="StockAlert === true" [ngStyle]="{ 'z-index': (isConcentratedProductPopupShowing$ | async) === true || (isSonSpecialsPopupOpen$ | async) === true ? 999999 : null }">
 	<div class="overlay"></div>
 	<div class="order-cart__popup popup__content">
 		<div class="popup__close" (click)="CloseStockAlert()"></div>

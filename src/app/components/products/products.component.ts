@@ -3333,7 +3333,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.SearchProductInAllProducts = false;
 		this.ChoosenSection = 'מוצרים';
 		this.showDepartmentsList = false;
-		
+
 		// this.stockSortDescending = false;
 		this.AllProducts = [];
 		this.FormReset();
@@ -7685,9 +7685,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const quantityTranslate = (key: string) => 1 * (key === 'TeudaQuantity' ? 1 : item.ItemPack);
 		if (mode === 'add' && totalQuantity.current + quantityTranslate(key) <= totalQuantity.need) {
 			if (quantityType === 'pack') {
-				if ((item.qt === 1 || item.qt === 3) && !this.shouldOverrideAgentProductQuantities) {
-					return;
-				}
+				if ((item.qt === 1 || item.qt === 3) && !this.shouldOverrideAgentProductQuantities) return;
+
 
 				if (item.Stock < item.ItemPack * (item.TeudaPackQuantity + 1)) {
 					if (item.BS === 2 || item.BS === 5 || (item.BS === 3 && this._ss.BlockMlayParam3 === true)) {
@@ -7700,18 +7699,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			}
 
-			/*
-	(BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) &&
-				(Stock < ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ItemPack)) &&
-				!this.shouldOverrideAgentProductQuantities
-			) {
-				this.StockAlert = true;
-				yehidotInput.reset();
-				arizotInput.reset();
-			}
+			if (quantityType === 'single') {
+				if ((item.qt === 2 || item.qt === 1) && !this.shouldOverrideAgentProductQuantities) return
 
-			if ((BS === 1 || BS === 4) && (Stock < ItemPack |
-			*/
+				if (item.Stock < item.TeudaQuantity + 1) {
+					if (item.BS === 5 || (item.BS === 3 && this._ss.BlockMlayParam3) || item.BS === 6) {
+						this.StockAlert = true;
+					}
+					if (item.BS === 1 || item.BS === 2 || item.BS === 4) {
+						this.StockAlert = true;
+						return;
+					}
+				}
+			}
 
 			item[key] = Math.min(item.Limit, item[key] + 1);
 		}
