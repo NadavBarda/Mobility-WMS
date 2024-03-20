@@ -188,7 +188,7 @@
 					</div>
 					<ng-container *ngIf="!isCatalogAgent">
 						<ng-container *ngIf="windowWidth < 768">
-							<div class="filter-sort__row" [ngClass]="{ 'filter-sort__row_active': filterSortActive }" (click)="showHideSortBlock(true); showHideDepartmentsPopup(true)">
+							<div class="filter-sort__row" [ngClass]="{ 'filter-sort__row_active': filterSortActive }" (click)="toggleSortBlock(true); showHideDepartmentsPopup(true)">
 								<span class="filter-sort__row-name">מחלקות</span>
 								<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
 									<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
@@ -239,7 +239,7 @@
 							</div>
 						</ng-container>
 						<div class="filter-sort__box" *ngIf="windowWidth >= 768">
-							<div class="filter-sort__row" [ngClass]="{ 'filter-sort__row_active': filterSortActive }" (click)="showHideSortBlock(true); showHideDepartmentsPopup(true)">
+							<div class="filter-sort__row" [ngClass]="{ 'filter-sort__row_active': filterSortActive }" (click)="toggleSortBlock(true); showHideDepartmentsPopup(true)">
 								<span class="filter-sort__row-name">מחלקות</span>
 								<div class="filter-sort__row-img filter-sort__row-img_active filter-sort__row-img_layer image">
 									<img src="/assets/images/filters/layers-icon.svg" alt="photo" />
@@ -5713,7 +5713,7 @@
 <!-- end markup for logout popup -->
 
 <!-- markup for popup -->
-<div class="popup" *ngIf="StockAlert === true" [ngStyle]="{ 'z-index': (isConcentratedProductPopupShowing$ | async) === true ? 9999 : null }">
+<div class="popup" *ngIf="StockAlert === true" [ngStyle]="{ 'z-index': (isConcentratedProductPopupShowing$ | async) === true || (isSonSpecialsPopupOpen$ | async) === true ? 999999 : null }">
 	<div class="overlay"></div>
 	<div class="order-cart__popup popup__content">
 		<div class="popup__close" (click)="CloseStockAlert()"></div>

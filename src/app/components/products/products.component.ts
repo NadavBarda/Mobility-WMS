@@ -739,8 +739,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								this.Groups[x].GroupId = this.Groups[x].mg;
 							}
 
-							this.GroupsSearch = this.Groups;
-							this._ss.SaveMainGroups = this.Groups;
+							this.GroupsSearch = this._ss.SaveMainGroups = this.Groups;
 							console.log(this.Groups);
 
 							this.groupNamesRecord = (this.Groups as any[]).reduce((p, c) => {
@@ -2458,6 +2457,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 			this.GroupsSearch = this.Groups;
 		}
+
+		if (this.SearchProductInAllProducts) {
+			const relevantIGCs = new Set(this.SaveSectionSearch.map(p => p.IGC));
+			this.Groups = this.GroupsSearch = this.Groups.filter(group => relevantIGCs.has(group.GroupId));
+		}
 	}
 
 	OpenSanen() {
@@ -2864,7 +2868,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.ExtraMlayClient = true;
 		if (this._ss.burgerMenu) this.showHideMenu(false);
 
-		this.showHideSortBlock(false);
+		this.toggleSortBlock(false);
 
 		this.FormReset();
 		this._ss.RefreshMlayService().subscribe({
@@ -2894,7 +2898,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					}
 				}
 
-				this.stockSortDescending = true;
+				this.stockSortDescending = false;
 			},
 			error: () => {
 				this.ExtraMlayClient = false;
@@ -2905,30 +2909,32 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	MlayMinusPlus() {
 		this.virtualScroll.scrollToIndex(0);
 
-		this.SearchErrorPop = false;
-		this.showHideSortBlock(false);
-		this.SearchProductInAllProducts = false;
+		// this.SearchErrorPop = false;
+		// this.showHideSortBlock(false);
+		// this.SearchProductInAllProducts = false;
 		// this.ChoosenSection = 'מוצרים';
 
-		this.FormReset();
+		// this.FormReset();
 
-		const bool = this.stockSortDescending;
-
+		// if allproducts is null, reassign so sort can be called
 		// Don't mutate original Array with .sort()
-		this.AllProducts = [...(this.AllProducts || [])].sort(function (a, b) {
-			return bool ? a.Stock - b.Stock : b.Stock - a.Stock;
-		});
+		this.AllProducts = [...(this.AllProducts || [])];
+		const sortingFunction = this.stockSortDescending ? (a: Product2, b: Product2) => a.Stock - b.Stock : (a: Product2, b: Product2) => b.Stock - a.Stock;
+
+		this.AllProducts.sort(sortingFunction);
+
 		// this.AllProducts = [...this.AllProductsSearch].sort(function (a, b) {
 		// 	return bool ? a.Stock - b.Stock : b.Stock - a.Stock;
 		// });
 
+		this.SearchErrorPop = !this.AllProducts.length;
 		this.stockSortDescending = !this.stockSortDescending;
 
 		setTimeout(() => {
 			// this.AllProducts = this.AllProductsSearch
 			// this.isLoadingPopupOpen = false;
 			this.GeneralFunction();
-		}, 500);
+		}, 100);
 
 		this.showHideSortPopup(false, 'remember');
 	}
@@ -3159,6 +3165,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	handleShowChosenMahlakaMGroup(input: { GroupId: string; GroupName: string }) {
 		if (!this.showDepartmentsList) {
 			this.Groups = this.MGroupsRecord[input.GroupId].sub;
+			if (this.SearchProductInAllProducts) {
+				this.Groups = this.Groups.filter(group => this.SaveSectionSearch.some(product => product.IGC === group.GroupId));
+			}
 			this.selectedMainGroup = input;
 			this.showDepartmentsList = !this.showDepartmentsList;
 		} else {
@@ -3197,7 +3206,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.AllProducts = this.AllProducts.filter(prod => prod.IGC === GroupId);
 			this.ChoosenSection = GroupName;
 
-			this.showHideSortBlock(true);
+			this.toggleSortBlock(true);
 		}
 	}
 
@@ -3298,6 +3307,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC));
 
 			this.Groups = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId));
+		} else {
+			// const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC));
+			// this.Groups = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId));
 		}
 
 		for (let x = 0; x < this.AllProducts.length; x++) {
@@ -3316,11 +3328,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.virtualScroll.scrollToIndex(0);
 		this.SearchErrorPop = false;
 
-		this.showHideSortBlock(false);
+		this.toggleSortBlock(false);
 
 		this.SearchProductInAllProducts = false;
 		this.ChoosenSection = 'מוצרים';
 		this.showDepartmentsList = false;
+
+		// this.stockSortDescending = false;
 		this.AllProducts = [];
 		this.FormReset();
 
@@ -6331,17 +6345,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	showHideSortAndDepartments(bool: boolean) {
-		this.showHideSortBlock(bool);
+		this.toggleSortBlock(bool);
 		this.showHideDepartmentsPopup(bool);
 	}
 
-	showHideSortBlock(value: boolean): void {
+	toggleSortBlock(value: boolean): void {
 		this.filterSortActive = value;
 		this.filterSortBlock = value;
 	}
 
 	showHideDepartmentsPopup(value: boolean): void {
-		this.addRemoveBodyClass(value);
+		this.toggleBodyScrollClass(value);
 
 		this.showDepartmentsPopup = value;
 
@@ -6357,11 +6371,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}, 0);
 		}
 
-		if (this.HasMainGroup === '1') {
-			// this.HasMahlakotMain = 1
-			// this.Groups = this._ss.SaveMainGroups
-			// this.GroupsSearch = this._ss.SaveMainGroups
-		}
+		// if (this.HasMainGroup === '1' && !this.hasMGroups) {
+		// 	this.HasMahlakotMain = 1;
+		// 	this.Groups = this._ss.SaveMainGroups;
+		// 	this.GroupsSearch = this._ss.SaveMainGroups;
+		// 	if (this.SearchProductInAllProducts) {
+		// 		const relevantIGCs = new Set(this.SaveSectionSearch.map(p => p.IGC));
+		// 		console.log(relevantIGCs);
+		// 		this.Groups = this.GroupsSearch = this._ss.SaveMainGroups.filter(p => relevantIGCs.has(p.mg));
+		// 	}
+		// }
 	}
 
 	changeDepartmentSort(ev: { source: MatRadioButton; value: string }): void {
@@ -6392,25 +6411,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	showHideSortPopup(value: boolean, key: string): void {
-		this.addRemoveBodyClass(value);
+		this.toggleBodyScrollClass(value);
 
 		this.showSortPopup = value;
 
 		//TODO Needs to be rewritten as unclosured dependency to affect
 		// ? What's the point of this part ? What was the intention ?
-		if (key == 'forget') {
+		if (key === 'forget') {
 			document.querySelectorAll('ItemExtra1').forEach((el: HTMLDivElement) => {
 				el.style.backgroundColor = 'white';
 			});
 		}
 	}
 
-	addRemoveBodyClass(value: boolean): void {
-		if (value) {
-			document.body.classList.add('no-scroll');
-		} else {
-			document.body.classList.remove('no-scroll');
-		}
+	toggleBodyScrollClass(value: boolean): void {
+		const addOrRemove = value ? 'add' : 'remove';
+		document.body.classList[addOrRemove]('no-scroll');
 	}
 
 	showPresentContent(index): void {
@@ -6431,7 +6447,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	showHideProductDetailPopup(value: boolean): void {
 		this.profitNumber = 0;
-		this.addRemoveBodyClass(value);
+		this.toggleBodyScrollClass(value);
 
 		this.showProductDetailPopup = value;
 
@@ -6489,7 +6505,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	// }
 
 	showHideAddPopup(value: boolean): void {
-		this.addRemoveBodyClass(value);
+		this.toggleBodyScrollClass(value);
 		this.showHideProductDetailPopup(!value);
 		this.MinAlertChangePrice = false;
 		this.MinAlertChangeDiscount = false;
@@ -7669,9 +7685,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const quantityTranslate = (key: string) => 1 * (key === 'TeudaQuantity' ? 1 : item.ItemPack);
 		if (mode === 'add' && totalQuantity.current + quantityTranslate(key) <= totalQuantity.need) {
 			if (quantityType === 'pack') {
-				if ((item.qt === 1 || item.qt === 3) && !this.shouldOverrideAgentProductQuantities) {
-					return;
-				}
+				if ((item.qt === 1 || item.qt === 3) && !this.shouldOverrideAgentProductQuantities) return;
+
 
 				if (item.Stock < item.ItemPack * (item.TeudaPackQuantity + 1)) {
 					if (item.BS === 2 || item.BS === 5 || (item.BS === 3 && this._ss.BlockMlayParam3 === true)) {
@@ -7684,18 +7699,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			}
 
-			/*
-	(BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) &&
-				(Stock < ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ItemPack)) &&
-				!this.shouldOverrideAgentProductQuantities
-			) {
-				this.StockAlert = true;
-				yehidotInput.reset();
-				arizotInput.reset();
-			}
+			if (quantityType === 'single') {
+				if ((item.qt === 2 || item.qt === 1) && !this.shouldOverrideAgentProductQuantities) return
 
-			if ((BS === 1 || BS === 4) && (Stock < ItemPack |
-			*/
+				if (item.Stock < item.TeudaQuantity + 1) {
+					if (item.BS === 5 || (item.BS === 3 && this._ss.BlockMlayParam3) || item.BS === 6) {
+						this.StockAlert = true;
+					}
+					if (item.BS === 1 || item.BS === 2 || item.BS === 4) {
+						this.StockAlert = true;
+						return;
+					}
+				}
+			}
 
 			item[key] = Math.min(item.Limit, item[key] + 1);
 		}
