@@ -2459,10 +2459,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.GroupsSearch = this.Groups;
 		}
 
-		if (this.SearchProductInAllProducts) {
-			const relevantIGCs = new Set(this.SaveSectionSearch.map(p => p.IGC));
-			this.Groups = this.GroupsSearch = this.Groups.filter(group => relevantIGCs.has(group.GroupId));
-		}
+		// if (this.SearchProductInAllProducts) {
+		// 	const relevantIGCs = new Set(this.SaveSectionSearch.map(p => p.IGC));
+		// 	this.Groups = this.GroupsSearch = this.Groups.filter(group => relevantIGCs.has(group.GroupId));
+		// }
 	}
 
 	OpenSanen() {
@@ -3166,9 +3166,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	handleShowChosenMahlakaMGroup(input: { GroupId: string; GroupName: string }) {
 		if (!this.showDepartmentsList) {
 			this.Groups = this.MGroupsRecord[input.GroupId].sub;
-			if (this.SearchProductInAllProducts) {
-				this.Groups = this.Groups.filter(group => this.SaveSectionSearch.some(product => product.IGC === group.GroupId));
-			}
+			// if (this.SearchProductInAllProducts) {
+			// 	this.Groups = this.Groups.filter(group => this.SaveSectionSearch.some(product => product.IGC === group.GroupId));
+			// }
 			this.selectedMainGroup = input;
 			this.showDepartmentsList = !this.showDepartmentsList;
 		} else {
