@@ -120,6 +120,8 @@ export type SpecialsSonWithState = SpecialsSon & {
 	isDisabled: boolean;
 	hidePacks?: boolean;
 	hideSingles?: boolean;
+	previousTeudaQuantity?: number;
+	previousTeudaPackQuantity?: number;
 };
 
 export type SpecialsFatherSon = {

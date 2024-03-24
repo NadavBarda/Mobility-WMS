@@ -223,16 +223,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	allSonSpecials: SpecialsSon[] = [];
 	allSpecials$ = new BehaviorSubject<Special[]>(this.allSpecials);
 	allSpecialsFatherToSon$ = new BehaviorSubject<Record<string, SpecialsFatherSon[]>>({});
-	allSpecialsFatherToSonIntermediateWithQuantities$ = new BehaviorSubject<Record<string, SpecialsFatherSon[]>>({});
+	// allSpecialsFatherToSonIntermediateWithQuantities$ = new BehaviorSubject<Record<string, SpecialsFatherSon[]>>({});
 	displayedFathersWithState$ = new BehaviorSubject<SpecialsFatherWithState[]>([]);
 	isFatherSpecialsPopupOpen$ = this.displayedFathersWithState$.pipe(map(fathers => fathers?.length > 0));
+	canSubmitFathersSpecialToCart$ = this.displayedFathersWithState$.pipe(map(fathers => fathers?.length && fathers.every(father => father.isReadyToBeAdded)));
 	displayedSonsWithState$ = new BehaviorSubject<{ quantityToReach: number; sons: SpecialsSonWithState[] }>({ quantityToReach: 0, sons: [] });
 	sonsQuantities$ = this.displayedSonsWithState$.pipe(
 		map(sonsState => {
 			const need = sonsState.quantityToReach;
 			let current = 0;
 			if (sonsState.sons?.length) {
-				current = sonsState.sons.reduce((acc, son) => acc + (son?.TeudaQuantity || 0) + (son?.TeudaPackQuantity || 0) * (son.ItemPack || 1), 0);
+				current = sonsState.sons.reduce((acc, son) => acc + (son?.TeudaPackQuantity || 0) * (son.ItemPack || 1) + (son?.TeudaQuantity || 0), 0);
 			}
 
 			return { need, current };
@@ -7540,7 +7541,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						return prev;
 					}, {} as Record<string, SpecialsFatherSon[]>),
 				);
-				this.allSpecialsFatherToSonIntermediateWithQuantities$.next({ ...this.allSpecialsFatherToSon$.value });
+				// this.allSpecialsFatherToSonIntermediateWithQuantities$.next({ ...this.allSpecialsFatherToSon$.value, ...this.allSpecialsFatherToSonIntermediateWithQuantities$.value });
 			}
 
 			for (const ord of this.AllOrder) {
@@ -7660,8 +7661,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.isSpecialsPopupOpen = false;
 	}
 
-	handleOpenFatherSonsPopup(father: SpecialsFather) {
+	handleOpenFatherSonsPopup(father: SpecialsFatherWithState) {
+		if (father.cantInteract) return;
 		const relevantSons = this.allSpecialsFatherToSon$.value[father.SpecialID].find(fatherSon => fatherSon.father.ID === father.ID)?.son;
+		// const relevantSonsFromIntermediate = this.allSpecialsFatherToSonIntermediateWithQuantities$.value[father.SpecialID].find(fatherSon => fatherSon.father.ID === father.ID)?.son;
 		for (const son of relevantSons) {
 			const sonWithState = son as SpecialsSonWithState;
 			const product = this.productsHash[son.ProductId.toLowerCase()] as Product2;
@@ -7675,7 +7678,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			sonWithState.ItemPack = product.ItemPack;
 			sonWithState.Stock = product.Stock;
 			sonWithState.qt = product.qt;
-			sonWithState.TeudaPackQuantity = sonWithState.TeudaQuantity = 0;
+
+			sonWithState.TeudaPackQuantity ||= 0;
+			sonWithState.TeudaQuantity ||= 0;
+
 			sonWithState.hidePacks = product.hidePacks;
 			sonWithState.hideSingles = product.hideSingles;
 		}
@@ -7722,6 +7728,38 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			item[key] = Math.max(0, item[key] - 1);
 		}
 		this.displayedSonsWithState$.next(this.displayedSonsWithState$.value);
+	}
+
+	handleFatherSonSpecialSonPopupCloseOrConfirm(mode: 'close' | 'submit') {
+		const sons = this.displayedSonsWithState$.value.sons;
+		const father = this.displayedFathersWithState$.value.find(f => f.ID === sons[0].FatherID);
+
+		if (mode === 'submit') {
+			for (const son of sons) {
+				son.previousTeudaQuantity = son.TeudaQuantity;
+				son.previousTeudaPackQuantity = son.TeudaPackQuantity;
+			}
+		}
+
+		if (mode === 'close') {
+			for (const son of sons) {
+				son.TeudaQuantity = son.previousTeudaQuantity || 0;
+				son.TeudaPackQuantity = son.previousTeudaPackQuantity || 0;
+			}
+		}
+
+		father.isReadyToBeAdded = Math.abs(sons.reduce((prev, curr) => prev + curr.TeudaPackQuantity * curr.ItemPack + curr.TeudaQuantity, 0) - father.Quantity) <= 0.1;
+		this.displayedFathersWithState$.next(this.displayedFathersWithState$.value);
+		this.displayedSonsWithState$.next({ quantityToReach: 0, sons: [] });
+	}
+
+	addFatherSonSpecialToCart(){
+		const fatherSonState = this.displayedFathersWithState$.value;
+		const allOrder = this.AllOrder;
+		const father = fatherSonState.find(father => father.isReadyToBeAdded);
+		if (!father) return;
+		
+
 	}
 
 	handlePopulateProductHash() {

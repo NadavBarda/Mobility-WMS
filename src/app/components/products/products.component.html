@@ -5897,7 +5897,7 @@
 <div class="popup" *ngIf="isSonSpecialsPopupOpen$ | async" style="z-index: 9999">
 	<div class="overlay"></div>
 	<div class="product-detail-add__popup popup__content">
-		<div class="popup__close" (click)="displayedSonsWithState$.next({ quantityToReach: 0, sons: [] })" style="margin-top: 50px; background-color: black"></div>
+		<div class="popup__close" (click)="handleFatherSonSpecialSonPopupCloseOrConfirm('close')" style="margin-top: 50px; background-color: black"></div>
 		<div class="product-detail__wrapper">
 			<div class="product-detail__item">
 				<div class="product-detail-add__popup-row">
@@ -5906,14 +5906,14 @@
 				<div class="product-detail-add__popup-row flex-column" style="gap: 10px" *ngIf="displayedSonsWithState$ | async as sonsState">
 					<div class="flex justify-between" *ngIf="sonsQuantities$ | async as quantities">
 						<div class="product-detail-add__popup-label-title">כמות {{ quantities.current | number : '1.0-3' }} / {{ quantities.need | number : '1.0-3' }}</div>
-						<button mat-raised-button [disabled]="quantities.current - quantities.need < -0.2" color="primary">סיים</button>
+						<button mat-raised-button [disabled]="quantities.current - quantities.need < -0.2" color="primary" (click)="handleFatherSonSpecialSonPopupCloseOrConfirm('submit')">סיים</button>
 					</div>
 					<div class="product-detail-add__popup-label" style="margin: 0 0 10px 0; padding: 10px; border-bottom: 1px solid black" *ngFor="let son of sonsState.sons">
 						<h3 class="product-detail-add__popup-label-title" style="text-align: center; font-weight: 800; font-size: 16px">
 							{{ son.ProductName || son.ProductId }} <span *ngIf="son.isDisabled"> - לא פעיל</span>
 						</h3>
 						<div class="flex justify-between no-zoom" *ngIf="!son.isDisabled">
-							<div class="order-product__item-info-count-box flex-column flex"  *ngIf="(!hideSingles || shouldOverrideAgentProductQuantities) && !son.hideSingles">
+							<div class="order-product__item-info-count-box flex-column flex" *ngIf="(!hideSingles || shouldOverrideAgentProductQuantities) && !son.hideSingles">
 								<h6 class="product-detail-add__popup-label-title text-align-center">יחידות</h6>
 								<div class="flex">
 									<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="handleSonQuantityChange('add', 'single', son)"></button>
@@ -5934,9 +5934,9 @@
 								</div>
 							</div>
 							<app-stock-flag [BS]="son.BS" [Stock]="son.Stock"></app-stock-flag>
-							<div class="order-product__item-info-count-box flex-column flex"  *ngIf="(_ss.SeeArizot || shouldOverrideAgentProductQuantities) && !son.hidePacks">
+							<div class="order-product__item-info-count-box flex-column flex" *ngIf="(_ss.SeeArizot || shouldOverrideAgentProductQuantities) && !son.hidePacks">
 								<h6 class="product-detail-add__popup-label-title text-align-center">
-									{{_text.packQuantityText}} <span *ngIf="calculatePackagesTotalQuantity && son.TeudaPackQuantity">({{ son.TeudaPackQuantity * son.ItemPack | number : '1.0-3' }})</span>
+									{{ _text.packQuantityText }} <span *ngIf="calculatePackagesTotalQuantity && son.TeudaPackQuantity">({{ son.TeudaPackQuantity * son.ItemPack | number : '1.0-3' }})</span>
 								</h6>
 								<div class="flex">
 									<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="handleSonQuantityChange('add', 'pack', son)"></button>
@@ -5976,11 +5976,13 @@
 					<div
 						class="product-detail-add__popup-label"
 						style="margin: 0; border-bottom: 1px solid black"
+						[ngStyle]="{ background: father.cantInteract ? 'gray' : null }"
 						(click)="handleOpenFatherSonsPopup(father)"
 						*ngFor="let father of displayedFathersWithState$ | async as fathers"
 					>
-						<h3 class="product-detail-add__popup-label-title">{{ father.ProductName || 'ללא שם' }}</h3>
+						<h3 class="product-detail-add__popup-label-title">{{ father.ProductName || 'ללא שם' }} <span *ngIf="father.isReadyToBeAdded">✅</span></h3>
 					</div>
+					<button mat-raised-button [disabled]="(canSubmitFathersSpecialToCart$ | async) === false">הוסף לעגלה</button>
 				</div>
 
 				<!-- <div class="product-detail-add__popup-row">
