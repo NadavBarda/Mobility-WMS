@@ -110,7 +110,19 @@ export type SpecialsSon = {
 	SStatus: string | null;
 };
 
-export type SpecialsSonWithState = SpecialsSon & { ItemPack?: number; TeudaQuantity?: number; TeudaPackQuantity?: number; Stock?: number; BS?: number; qt?: number; isDisabled: boolean };
+export type SpecialsSonWithState = SpecialsSon & {
+	ItemPack?: number;
+	TeudaQuantity?: number;
+	TeudaPackQuantity?: number;
+	Stock?: number;
+	BS?: number;
+	qt?: number;
+	isDisabled: boolean;
+	hidePacks?: boolean;
+	hideSingles?: boolean;
+	previousTeudaQuantity?: number;
+	previousTeudaPackQuantity?: number;
+};
 
 export type SpecialsFatherSon = {
 	father: SpecialsFather;
