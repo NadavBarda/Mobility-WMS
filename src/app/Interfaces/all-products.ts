@@ -31,6 +31,8 @@ export interface Product2 extends Product {
 	originalItemPack?: number;
 	Unit?: string;
 	GroupSum?: string;
+	hidePacks?: boolean;
+	hideSingles?: boolean;
 }
 
 type Base = 'base';

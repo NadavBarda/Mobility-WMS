@@ -223,6 +223,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	allSonSpecials: SpecialsSon[] = [];
 	allSpecials$ = new BehaviorSubject<Special[]>(this.allSpecials);
 	allSpecialsFatherToSon$ = new BehaviorSubject<Record<string, SpecialsFatherSon[]>>({});
+	allSpecialsFatherToSonIntermediateWithQuantities$ = new BehaviorSubject<Record<string, SpecialsFatherSon[]>>({});
 	displayedFathersWithState$ = new BehaviorSubject<SpecialsFatherWithState[]>([]);
 	isFatherSpecialsPopupOpen$ = this.displayedFathersWithState$.pipe(map(fathers => fathers?.length > 0));
 	displayedSonsWithState$ = new BehaviorSubject<{ quantityToReach: number; sons: SpecialsSonWithState[] }>({ quantityToReach: 0, sons: [] });
@@ -7539,6 +7540,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						return prev;
 					}, {} as Record<string, SpecialsFatherSon[]>),
 				);
+				this.allSpecialsFatherToSonIntermediateWithQuantities$.next({ ...this.allSpecialsFatherToSon$.value });
 			}
 
 			for (const ord of this.AllOrder) {
@@ -7674,6 +7676,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			sonWithState.Stock = product.Stock;
 			sonWithState.qt = product.qt;
 			sonWithState.TeudaPackQuantity = sonWithState.TeudaQuantity = 0;
+			sonWithState.hidePacks = product.hidePacks;
+			sonWithState.hideSingles = product.hideSingles;
 		}
 		this.displayedSonsWithState$.next({ quantityToReach: father.Quantity, sons: relevantSons as SpecialsSonWithState[] });
 		console.log(this.displayedSonsWithState$.value);
@@ -7687,12 +7691,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if (quantityType === 'pack') {
 				if ((item.qt === 1 || item.qt === 3) && !this.shouldOverrideAgentProductQuantities) return;
 
-
 				if (item.Stock < item.ItemPack * (item.TeudaPackQuantity + 1)) {
-					if (item.BS === 2 || item.BS === 5 || (item.BS === 3 && this._ss.BlockMlayParam3 === true)) {
+					if ((item.BS === 2 || item.BS === 5 || (item.BS === 3 && this._ss.BlockMlayParam3 === true)) && !item.TeudaPackQuantity) {
 						this.StockAlert = true;
 					}
-					if (item.BS === 1 || item.BS === 4) {
+					if (item.BS === 1 || (item.BS === 4 && !item.TeudaPackQuantity)) {
 						this.StockAlert = true;
 						return;
 					}
@@ -7700,13 +7703,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 
 			if (quantityType === 'single') {
-				if ((item.qt === 2 || item.qt === 1) && !this.shouldOverrideAgentProductQuantities) return
+				if ((item.qt === 2 || item.qt === 1) && !this.shouldOverrideAgentProductQuantities) return;
 
 				if (item.Stock < item.TeudaQuantity + 1) {
-					if (item.BS === 5 || (item.BS === 3 && this._ss.BlockMlayParam3) || item.BS === 6) {
+					if ((item.BS === 5 || (item.BS === 3 && this._ss.BlockMlayParam3) || item.BS === 6) && !item.TeudaQuantity) {
 						this.StockAlert = true;
 					}
-					if (item.BS === 1 || item.BS === 2 || item.BS === 4) {
+					if (item.BS === 1 || ((item.BS === 2 || item.BS === 4) && !item.TeudaQuantity)) {
 						this.StockAlert = true;
 						return;
 					}
@@ -7715,13 +7718,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			item[key] = Math.min(item.Limit, item[key] + 1);
 		}
-		if (mode === 'subtract' && item[key] > 0) {
+		if (mode === 'subtract') {
 			item[key] = Math.max(0, item[key] - 1);
 		}
 		this.displayedSonsWithState$.next(this.displayedSonsWithState$.value);
 	}
-
-	// handleChangeSonsQuantity
 
 	handlePopulateProductHash() {
 		if (!Object.getOwnPropertyNames(this.productsHash).length) {

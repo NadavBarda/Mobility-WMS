@@ -5913,7 +5913,7 @@
 							{{ son.ProductName || son.ProductId }} <span *ngIf="son.isDisabled"> - לא פעיל</span>
 						</h3>
 						<div class="flex justify-between no-zoom" *ngIf="!son.isDisabled">
-							<div class="order-product__item-info-count-box flex-column flex">
+							<div class="order-product__item-info-count-box flex-column flex"  *ngIf="(!hideSingles || shouldOverrideAgentProductQuantities) && !son.hideSingles">
 								<h6 class="product-detail-add__popup-label-title text-align-center">יחידות</h6>
 								<div class="flex">
 									<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="handleSonQuantityChange('add', 'single', son)"></button>
@@ -5926,6 +5926,7 @@
 											readonly
 											[placeholder]="son.TeudaQuantity"
 											autocomplete="off"
+											[attr.disabled]="shouldOverrideAgentProductQuantities ? null : son.qt === 1 || son.qt === 2 || null"
 											style="font-size: 15px; font-weight: bold; border: #38d88b solid 1px; width: 50px; text-align: center"
 										/>
 									</form>
@@ -5933,9 +5934,9 @@
 								</div>
 							</div>
 							<app-stock-flag [BS]="son.BS" [Stock]="son.Stock"></app-stock-flag>
-							<div class="order-product__item-info-count-box flex-column flex">
+							<div class="order-product__item-info-count-box flex-column flex"  *ngIf="(_ss.SeeArizot || shouldOverrideAgentProductQuantities) && !son.hidePacks">
 								<h6 class="product-detail-add__popup-label-title text-align-center">
-									אריזות <span *ngIf="son.TeudaPackQuantity">({{ son.TeudaPackQuantity * son.ItemPack | number : '1.0-3' }})</span>
+									{{_text.packQuantityText}} <span *ngIf="calculatePackagesTotalQuantity && son.TeudaPackQuantity">({{ son.TeudaPackQuantity * son.ItemPack | number : '1.0-3' }})</span>
 								</h6>
 								<div class="flex">
 									<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="handleSonQuantityChange('add', 'pack', son)"></button>
@@ -5947,6 +5948,7 @@
 											min="0"
 											readonly
 											[placeholder]="son.TeudaPackQuantity"
+											[attr.disabled]="shouldOverrideAgentProductQuantities ? null : ap.qt === 1 || ap.qt === 3 || null"
 											autocomplete="off"
 											style="font-size: 15px; font-weight: bold; border: #38d88b solid 1px; width: 50px; text-align: center"
 										/>
