@@ -5982,12 +5982,12 @@
 					>
 						<h3 class="product-detail-add__popup-label-title">{{ father.ProductName || 'ללא שם' }} <span *ngIf="father.isReadyToBeAdded">✅</span></h3>
 					</div>
-					<button mat-raised-button [disabled]="(canSubmitFathersSpecialToCart$ | async) === false">הוסף לעגלה</button>
+					<!-- <button mat-raised-button [disabled]="(canSubmitFathersSpecialToCart$ | async) === false">הוסף לעגלה</button> -->
 				</div>
 
-				<!-- <div class="product-detail-add__popup-row">
-					<button class="product-detail-add__popup-button" (click)="MoveToTeuda()">המשך</button>
-				</div> -->
+				<div class="product-detail-add__popup-row">
+					<button class="product-detail-add__popup-button" [disabled]="true" (click)="addFatherSonSpecialToCart()">המשך</button>
+				</div>
 			</div>
 		</div>
 	</div>

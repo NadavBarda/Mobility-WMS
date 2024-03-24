@@ -7757,8 +7757,52 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const fatherSonState = this.displayedFathersWithState$.value;
 		const allOrder = this.AllOrder;
 		const father = fatherSonState.find(father => father.isReadyToBeAdded);
+		// const allSons 
 		if (!father) return;
-		
+
+
+		/* 	const { special, order, quantity } = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[this.concentratedSpecialCurrentlyEditting$.value.special[0].SpecialID];
+
+		// push to allorder
+
+		const filteredOrder = order.filter(p => p.TeudaQuantity > 0 || p.TeudaPackQuantity > 0 || p.TeudaBonusQuantity > 0);
+
+		// remove from allorder if already exists
+
+		const indexOfSpecial = this.AllOrder.findIndex(ob => ob.SpecialID === special[0].SpecialID);
+
+		if (indexOfSpecial > -1) {
+			this.AllOrder.splice(indexOfSpecial, 1);
+		}
+
+		const firstSpecial = special[0];
+
+		const allOrderObject = {
+			order: filteredOrder,
+			special,
+			quantity,
+			SpecialID: firstSpecial.SpecialID,
+			TeudaItemNetPrice: normalizeNumberToMaxTwoDecimal(filteredOrder.reduce((acc, p) => acc + (p.TeudaQuantity + p.TeudaPackQuantity * p.ItemPack) * firstSpecial.TeudaItemNetPrice, 0)),
+			StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
+			Ptve: this._ss.VersionNumber,
+			DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
+			TeudaRemark: this.duplicateOrderTeudaRemark || '',
+			TeudaItemRemark: firstSpecial.Name,
+			SpecialType: firstSpecial.SpecialType,
+		};
+		this.concentratedSpecialsCart$.next({
+			...this.concentratedSpecialsCart$.value,
+			[firstSpecial.SpecialID]: { ...allOrderObject },
+		});
+
+		this.AllOrder.push(allOrderObject);
+
+		this.handleTeudaNum();
+		this.handleTeudaCreateDate();
+
+		this.GeneralFunction();
+
+		this.isConcentratedProductPopupShowing$.next(false); */
 
 	}
 
