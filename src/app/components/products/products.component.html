@@ -5906,7 +5906,7 @@
 				<div class="product-detail-add__popup-row flex-column" style="gap: 10px" *ngIf="displayedSonsWithState$ | async as sonsState">
 					<div class="flex justify-between" *ngIf="sonsQuantities$ | async as quantities">
 						<div class="product-detail-add__popup-label-title">כמות {{ quantities.current | number : '1.0-3' }} / {{ quantities.need | number : '1.0-3' }}</div>
-						<button mat-raised-button [disabled]="quantities.current - quantities.need < -0.2" color="primary" (click)="handleFatherSonSpecialSonPopupCloseOrConfirm('submit')">סיים</button>
+						<button mat-raised-button [disabled]="!quantities.areQuantitiesOK" color="primary" (click)="handleFatherSonSpecialSonPopupCloseOrConfirm('submit')">סיים</button>
 					</div>
 					<div class="product-detail-add__popup-label" style="margin: 0 0 10px 0; padding: 10px; border-bottom: 1px solid black" *ngFor="let son of sonsState.sons">
 						<h3 class="product-detail-add__popup-label-title" style="text-align: center; font-weight: 800; font-size: 16px">
@@ -5985,8 +5985,9 @@
 					<!-- <button mat-raised-button [disabled]="(canSubmitFathersSpecialToCart$ | async) === false">הוסף לעגלה</button> -->
 				</div>
 
-				<div class="product-detail-add__popup-row">
-					<button class="product-detail-add__popup-button" [disabled]="true" (click)="addFatherSonSpecialToCart()">המשך</button>
+				<div class="product-detail-add__popup-row" *ngIf="canSubmitFathersSpecialToCartState$ | async as submitState">
+					<button mat-raised-button  [disabled]="!submitState.canSubmit" (click)="addFatherSonSpecialToCart()">המשך</button>
+					<!-- <button mat-raised-button class="product-detail-add__popup-button" [ngClass]="{inactive: !submitState.canSubmit}" [disabled]="!submitState.canSubmit" (click)="addFatherSonSpecialToCart()">המשך</button> -->
 				</div>
 			</div>
 		</div>
