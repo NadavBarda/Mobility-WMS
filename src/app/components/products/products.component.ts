@@ -7608,6 +7608,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				return { ...fatherSon.father, isReadyToBeAdded, cantInteract, Quantity };
 			};
 
+			// add special to intermediate cart
+			// const { SpecialID: specialID, MaxInCart } = special[0];
+
+			// const concentratedSpecialsInCartEditting = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value;
+			// const concentratedSpecialsInCart = this.concentratedSpecialsCart$.value;
+
+			// concentratedSpecialsInCartEditting[specialID] ||= concentratedSpecialsInCart[specialID] ? JSON.parse(JSON.stringify(concentratedSpecialsInCart[specialID])) : { special, quantity: 0, order: [] };
+
 			// handle mark isReadyToBeAdded true if all sons are in cart
 			this.displayedFathersWithState$.next(fathers.map(transformToFatherSonWithState));
 			return;
