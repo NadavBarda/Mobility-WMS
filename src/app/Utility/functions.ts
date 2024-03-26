@@ -231,18 +231,14 @@ export function genericSearchingFunctionWithoutNullChecks<T extends Record<K, st
 	valuesToSearch: K[],
 	sliceLength = 50,
 ): T[] {
-	if (!arrayToSearch.length) return arrayToSearch;
+	if (!arrayToSearch?.length) return arrayToSearch;
 	const inputLength = input.length || 0;
 
 	const finalArray = [];
 
-	if (!inputLength || !arrayToSearch.length) {
+	if (!inputLength) {
 		return arrayToSearch.slice(0, sliceLength);
 	}
-
-
-	valuesToSearch.map(valueToSearch => arrayToSearch[0][valueToSearch]?.toString?.() || '');
-
 
 	const splitValue = input.split(' ');
 
@@ -266,4 +262,10 @@ export function genericSearchingFunctionWithoutNullChecks<T extends Record<K, st
 	}
 
 	return finalArray.slice(0, sliceLength);
+}
+
+export function genericSimpleFilterFunction<T>(value: string | number, array: T[], key: keyof T extends string ? keyof T : never): T[] {
+	const filterValue = String(value).toLowerCase();
+
+	return array.filter(item => String(item[key]).toLowerCase().includes(filterValue));
 }
