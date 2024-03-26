@@ -235,7 +235,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			let areQuantitiesOK = false;
 			if (sonsState.sons?.length) {
 				current = sonsState.sons.reduce((acc, son) => acc + (son?.TeudaPackQuantity || 0) * (son.ItemPack || 1) + (son?.TeudaQuantity || 0), 0);
-				areQuantitiesOK = Math.abs(current - need) < 0.1
+				areQuantitiesOK = Math.abs(current - need) < 0.1;
 			}
 
 			return { need, current, areQuantitiesOK };
@@ -7591,9 +7591,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			const specialQuantity = quantity;
 
-			if (specialInCart) {
-			}
-
 			const transformToFatherSonWithState = (fatherSon: SpecialsFatherSon): SpecialsFatherWithState => {
 				const [cantInteract, isReadyToBeAdded] = Array(2).fill(fatherSon.father.Quantity <= 0);
 				const Quantity = fatherSon.father.Quantity * specialQuantity;
@@ -7601,22 +7598,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					for (const son of fatherSon.son) {
 						const sonInCart = specialInCart.order.find(ord => ord.ProductId === son.ProductId);
 						if (!sonInCart) continue;
-						(son as SpecialsSonWithState).TeudaPackQuantity = sonInCart.TeudaPackQuantity;
-						(son as SpecialsSonWithState).TeudaQuantity = sonInCart.TeudaQuantity;
+						(son as SpecialsSonWithState).TeudaPackQuantity = sonInCart.TeudaPackQuantity || 0;
+						(son as SpecialsSonWithState).TeudaQuantity = sonInCart.TeudaQuantity || 0;
 					}
 				}
 				return { ...fatherSon.father, isReadyToBeAdded, cantInteract, Quantity };
 			};
 
-			// add special to intermediate cart
-			// const { SpecialID: specialID, MaxInCart } = special[0];
+			const concentratedSpecialsInCartEditting = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value;
+			const concentratedSpecialsInCart = this.concentratedSpecialsCart$.value;
 
-			// const concentratedSpecialsInCartEditting = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value;
-			// const concentratedSpecialsInCart = this.concentratedSpecialsCart$.value;
+			concentratedSpecialsInCartEditting[singleSpecial.SpecialID] ||= concentratedSpecialsInCart[singleSpecial.SpecialID]
+				? JSON.parse(JSON.stringify(concentratedSpecialsInCart[singleSpecial.SpecialID]))
+				: { special, quantity: 0, order: [] };
 
-			// concentratedSpecialsInCartEditting[specialID] ||= concentratedSpecialsInCart[specialID] ? JSON.parse(JSON.stringify(concentratedSpecialsInCart[specialID])) : { special, quantity: 0, order: [] };
-
-			// handle mark isReadyToBeAdded true if all sons are in cart
 			this.displayedFathersWithState$.next(fathers.map(transformToFatherSonWithState));
 			return;
 		}
@@ -7728,8 +7723,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (mode === 'submit') {
 			for (const son of sons) {
+				son.TeudaQuantity ||= 0;
+				son.TeudaPackQuantity ||= 0;
 				son.previousTeudaQuantity = son.TeudaQuantity;
 				son.previousTeudaPackQuantity = son.TeudaPackQuantity;
+				son.ItemPack ||= 1;
 			}
 		}
 
@@ -7767,12 +7765,76 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const allOrderArray: AllOrder[] = [];
 
+		// add fathers with negative quantity as discount to cart
+		const fathersWithNegativeQuantity = fatherSonState.filter(father => father.Quantity < 0);
+		for (const father of fathersWithNegativeQuantity) {
+			const asSon = {
+				...father,
+				Color: '',
+				Extra: '',
+				Extra2: '',
+				FatherID: father.ID,
+				ID: 0,
+				isDisabled: true,
+				Limit: 0,
+				ProductId: father.ProductId,
+				ProductName: father.ProductName,
+				Quantity: father.Quantity,
+				SStatus: '',
+			} as SpecialsSonWithState & SpecialsFather;
+			sons.push(asSon);
+		}
 		for (const son of sons) {
 			const product: Product2 = this.productsHash[son.ProductId.toLowerCase()];
 
-			if (!product) continue;
+			const isFather = 'SpecialID' in son;
+			const asFather = son as unknown as SpecialsFatherWithState;
 
-			const newOrderItem: AllOrder = {
+			if (!product) {
+				if (!isFather) continue;
+				const dummyProductForFather = {
+					Stock: 0,
+					ProductId: asFather.ProductId || '',
+					Product_Name: asFather.ProductName || '',
+					ItemPack: 1,
+					ItemBarcode: '',
+					BD: 0,
+					BP: 0,
+					BM: 0,
+					MinPrice: 0,
+					qt: 0,
+					BS: 0,
+					PKD: 0,
+					CPP: 0,
+					ChangePrice: 0,
+					ChangeDiscount: 0,
+					Price: 0,
+					ArizotPrice: 0,
+					// calculate either arizot or yehidot, doesnt matter which, but no itempack if no product
+					YehidotPrice: singleSpecial.TeudaItemNetPrice * quantity * asFather.Quantity,
+					TeudaPackQuantity: 0,
+					TeudaQuantity: 0,
+					TeudaBonusQuantity: 0,
+					TeudaBonusPackQuantity: 0,
+					TeudaRemark: this.duplicateOrderTeudaRemark || '',
+					IfChangePriceOrDisc: OrderState.noChangeToProduct,
+					TeudaItemRemark: 'מבצע ' + singleSpecial.SpecialID,
+					Duplicate: 'false',
+					DuplicateOrder: String(this.isDuplicateOrder),
+					PermPrice: 0,
+					PriceInInput: 0,
+					Ptve: this._ss.VersionNumber,
+					StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
+					ItemPicName: '',
+					CPPTotalRow: 0,
+					isFather: true,
+				};
+
+				allOrderArray.push(dummyProductForFather);
+				continue;
+			}
+
+			const newOrderItem: AllOrder & { isFather?: boolean } = {
 				Stock: product.Stock,
 				ProductId: product.ProductId,
 				Product_Name: product.Product_Name,
@@ -7806,6 +7868,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
 				ItemPicName: product.ItemPicName,
 				CPPTotalRow: (son.TeudaPackQuantity * son.ItemPack + son.TeudaQuantity) * product.CPP,
+				isFather,
 			};
 
 			allOrderArray.push(newOrderItem);

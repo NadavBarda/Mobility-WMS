@@ -2814,10 +2814,17 @@ input:disabled {
 	border-radius: 4px;
 	padding: 12px;
 	font-size: 24px;
-	&:valid:hover {
-		// background
-	}
+
 	&:disabled {
 		background: gray;
+	}
+}
+
+@media (max-width: $breakpoint-mobile) {
+	.product-detail__wrapper2 {
+		& .specials-table {
+			margin: 0;
+			width: 100%;
+		}
 	}
 }

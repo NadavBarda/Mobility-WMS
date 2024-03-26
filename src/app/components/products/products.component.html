@@ -5774,7 +5774,7 @@
 		<div class="popup__close" (click)="handleCloseSpecialsPopup()" style="width: 30px; height: 30px; background-color: black"></div>
 
 		<div class="product-detail__wrapper2 custom-scrollbar">
-			<table class="report-table__table" cellspacing="0" *ngIf="allSpecials?.length; else noSpecialsBlock" style="display: table">
+			<table class="report-table__table specials-table" cellspacing="0" *ngIf="allSpecials?.length; else noSpecialsBlock" style="display: table">
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name" style="width: 200px">שם</th>
@@ -5785,19 +5785,18 @@
 					<tbody class="report-table__table-body">
 						<tr *ngFor="let ata of allSpecials$ | async; index as i" class="relative">
 							<td class="report-table__table-body-name clickable" style="white-space: break-spaces" (click)="handleOpenSpecialDialog(ata.SpecialID)">
-								{{ ata.Name }}
-								<span *ngIf="concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID]?.TeudaItemNetPrice">
-									({{ concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID].TeudaItemNetPrice | number : '1.0-2' : 'en-US' }})
-								</span>
 								<button
 									mat-raised-button
 									color="primary"
-									style="position: absolute; right: -33%; top: 0"
 									(click)="handleOpenConcentratedSpecialsPopup($event, concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID])"
 									*ngIf="concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID]"
 								>
 									בחר
 								</button>
+								{{ ata.Name }}
+								<span *ngIf="concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID]?.TeudaItemNetPrice">
+									({{ concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID].TeudaItemNetPrice | number : '1.0-2' : 'en-US' }})
+								</span>
 							</td>
 							<td class="report-table__table-body-name">
 								<div class="order-product__item-info-count-box" style="justify-content: center">
@@ -5901,7 +5900,7 @@
 		<div class="product-detail__wrapper">
 			<div class="product-detail__item">
 				<div class="product-detail-add__popup-row">
-					<h4 class="product-detail-add__popup-title">מבצע מיוחד</h4>
+					<h4 class="product-detail-add__popup-title">בחר כמויות</h4>
 				</div>
 				<div class="product-detail-add__popup-row flex-column" style="gap: 10px" *ngIf="displayedSonsWithState$ | async as sonsState">
 					<div class="flex justify-between" *ngIf="sonsQuantities$ | async as quantities">
@@ -5970,7 +5969,7 @@
 		<div class="product-detail__wrapper">
 			<div class="product-detail__item">
 				<div class="product-detail-add__popup-row">
-					<h4 class="product-detail-add__popup-title">מבצע מיוחד</h4>
+					<h4 class="product-detail-add__popup-title">בחר כמויות</h4>
 				</div>
 				<div class="product-detail-add__popup-row flex-column" style="gap: 10px">
 					<div
@@ -5980,13 +5979,15 @@
 						(click)="handleOpenFatherSonsPopup(father)"
 						*ngFor="let father of displayedFathersWithState$ | async as fathers"
 					>
-						<h3 class="product-detail-add__popup-label-title">{{ father.ProductName || 'ללא שם' }} <span *ngIf="father.isReadyToBeAdded">✅</span></h3>
+						<h3 class="product-detail-add__popup-label-title">
+							{{ father.ProductName || 'ללא שם' }} <span *ngIf="father.isReadyToBeAdded">({{ father.Quantity }}) ✅</span>
+						</h3>
 					</div>
 					<!-- <button mat-raised-button [disabled]="(canSubmitFathersSpecialToCart$ | async) === false">הוסף לעגלה</button> -->
 				</div>
 
 				<div class="product-detail-add__popup-row" *ngIf="canSubmitFathersSpecialToCartState$ | async as submitState">
-					<button mat-raised-button  [disabled]="!submitState.canSubmit" (click)="addFatherSonSpecialToCart()">המשך</button>
+					<button mat-raised-button [disabled]="!submitState.canSubmit" (click)="addFatherSonSpecialToCart()">המשך</button>
 					<!-- <button mat-raised-button class="product-detail-add__popup-button" [ngClass]="{inactive: !submitState.canSubmit}" [disabled]="!submitState.canSubmit" (click)="addFatherSonSpecialToCart()">המשך</button> -->
 				</div>
 			</div>

@@ -291,23 +291,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		this.allDoctypes$.next(this._doctype.doctypesDefinitions);
 	}
 
-	// getAllAlerts() {
-	// 	this.loading = true;
-
-	// 	this._ss.getAlerts().subscribe({
-	// 		next: res => {
-	// 			if (res === 'ConnectionError' || res === 'RequestError') {
-	// 				alert('ישנה תקלת תקשורת');
-	// 				return;
-	// 			}
-
-	// 			this.allAlerts = res.recordset;
-	// 			console.log(res);
-	// 			this.refreshAlerts();
-	// 		},
-	// 	});
-	// }
-
 	handleGetSubmanagersFirst() {
 		if (this._ss.CustomerInformation.Submanagers !== '1') {
 			this.getAllUsers();
@@ -357,10 +340,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			});
 	}
 
-	// handleProductSubmit() {
-	// 	this.isProductsPopupOpen = false;
-	// }
-
 	closeDrawer() {
 		this.isEdittingAlert = false;
 		this.form.reset();
@@ -369,19 +348,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		this.showHideFilterPopup(false);
 	}
 
-	activateSpecial(id: number) {
-		// this.allSpecials = specialMock.map(item => {
-		// 	if (item.SpecialID == id) {
-		// 		item.SpecialStatus = !item.SpecialStatus;
-		// 	}
-		// 	return item;
-		// });
-	}
-
 	refreshAlerts() {
 		this._loading.changeLoadingStatuses({ isLoading: true });
-
-		// this.allAlerts = this.allAlerts.map(alert => ({ ...alert, JSON: JSON.parse(alert.JSON) }));
 
 		let alerts = this.allAlerts;
 		if (this.isOnlyAgentAlerts) {
@@ -392,47 +360,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		console.log(this.allAlerts);
 		this._loading.changeLoadingStatuses({ isLoading: false });
 	}
-
-	// handleCloseProductsPopup() {
-	// 	console.log(this.selectedProducts.value);
-	// 	if (this.selectedProducts.value?.length) {
-	// 		const allZero = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity < 1 && prd.TeudaPackQuantity < 1 && prd.TeudaQuantity < 1);
-	// 		let msg = 'אחד או יותר מהפריטים  ';
-	// 		let originMsg = msg;
-
-	// 		if (allZero.length) {
-	// 			msg += 'בכמות 0. ';
-	// 		}
-	// 		const illegalQuantity = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity < 0 || prd.TeudaPackQuantity < 0 || prd.TeudaQuantity < 0);
-
-	// 		if (illegalQuantity.length) {
-	// 			msg += 'בכמות שלילית. ';
-	// 		}
-
-	// 		const illegalNumber = this.selectedProducts.value.filter(prd => isNaN(+prd.TeudaBonusQuantity) || isNaN(+prd.TeudaItemNetPrice) || isNaN(+prd.TeudaPackQuantity) || isNaN(+prd.TeudaQuantity));
-
-	// 		if (illegalNumber.length) {
-	// 			msg += 'בעייתי';
-	// 			console.log(illegalNumber);
-	// 		}
-
-	// 		if (msg !== originMsg) {
-	// 			alert(msg + 'אנא הכניסו כמות או הורידו את הפריט');
-	// 			return;
-	// 		}
-	// 	}
-	// 	this.isProductsPopupOpen = false;
-	// }
-
-	// handleProductPopupOpen() {
-	// 	this.shouldShowNoProductsError = false;
-	// 	if (this.form.controls.Company.invalid) {
-	// 		this.form.controls.Company.setErrors({ needsValueForProductPopup: true });
-	// 		this.form.controls.Company.markAsTouched();
-	// 		return;
-	// 	}
-	// 	this.isProductsPopupOpen = true;
-	// }
 
 	ngOnDestroy(): void {
 		this.destroy$.next();

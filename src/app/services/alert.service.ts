@@ -10,7 +10,7 @@ import { UserService } from './user.service';
 import { UtilService } from './util.service';
 
 //if localstorage is empty
-const emptyArrayCompressed = compress(JSON.stringify(new Array()));
+const emptyArrayCompressed = compress(JSON.stringify([]));
 
 const dummyAlert: Alert = { Active: '0', Company: 1, CreateDate: '', Extra1: '', Extra2: '', ID: 1, Msg: '', MsgType: '1000', Name: '', JSON: {} };
 
@@ -46,7 +46,7 @@ export class AlertService {
 		),
 	);
 
-	constructor(private _ss: StoreService, private dialog: MatDialog, private _user: UserService, private zone: NgZone) {
+	constructor(private _ss: StoreService, private dialog: MatDialog, private _user: UserService) {
 		this.Alerts = JSON.parse(decompress(localStorage.getItem('Alerts') || emptyArrayCompressed));
 		this.refreshAlertsParams();
 	}
