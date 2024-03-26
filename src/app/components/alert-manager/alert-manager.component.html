@@ -93,7 +93,7 @@
 					</ng-container>
 
 					<ng-template #noAlertsBlock>
-						<h1 >אין נתונים להציג</h1>
+						<h1>אין נתונים להציג</h1>
 					</ng-template>
 					<!-- <h1 *ngIf="FilterLoading === false && !allSpecials.length">אין נתונים להציג</h1> -->
 				</div>
@@ -200,7 +200,33 @@
 										</mat-chip-list>
 									</ng-container>
 								</ng-container>
-								<!-- <mat-checkbox formControlName="shouldBlockAgent" color="primary">עצירת סוכן</mat-checkbox> -->
+								<ng-container *ngIf="(shouldAllowDoctypeSelection$ | async) && !isOnlyAgentAlerts">
+									<mat-checkbox formControlName="shouldAffectAllDoctypes" color="primary">כל סוגי התעודות</mat-checkbox>
+
+									<ng-container *ngIf="shouldShowDoctypeSelection$ | async">
+										<mat-form-field color="primary">
+											<mat-label>בחר תעודות</mat-label>
+											<input type="text" matInput [matAutocomplete]="auto" formControlName="doctypesSearch" />
+											<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnDoctypes" (optionSelected)="handleAutocompleteSelect($event, 'doctypes')">
+												<mat-option *ngFor="let doctype of allDoctypesDisplay$ | async" [value]="doctype" style="direction: rtl">
+													<span style="unicode-bidi: isolate">{{ doctype.DocType }}</span> -
+													<span style="unicode-bidi: isolate">{{ doctype.DocTypeName }}</span>
+												</mat-option>
+											</mat-autocomplete>
+										</mat-form-field>
+										<mat-chip-list dir="rtl">
+											<mat-chip *ngFor="let doctype of form.controls.doctypes.value; let i = index" style="padding: 0 12px">
+												{{ doctype.DocTypeName }}
+												<button matChipRemove (click)="chipClicked(i, 'doctypes')">
+													<mat-icon>cancel</mat-icon>
+												</button>
+											</mat-chip>
+											<mat-error *ngIf="form.controls.agents.getError('invalidArray') && form.controls.doctypes.touched">
+												יש לבחור לפחות סוג תעודה אחד, או לסמן מחדש 'כל סוגי התעודות '
+											</mat-error>
+										</mat-chip-list>
+									</ng-container>
+								</ng-container>
 
 								<div *ngIf="shouldShowStatusSelection" class="flex radio-row">
 									<label>סטטוס: </label>
