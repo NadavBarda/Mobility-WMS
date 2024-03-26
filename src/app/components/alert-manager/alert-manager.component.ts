@@ -6,16 +6,19 @@ import { DateAdapter } from '@angular/material/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil, filter, merge, tap } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil, filter, merge, tap, firstValueFrom, combineLatest } from 'rxjs';
 import { Alert, alertActivity, AlertInDatabase, AlertPostBody, MsgType, MsgTypeOptions } from 'src/app/Interfaces/alerts';
 import { Users } from 'src/app/Interfaces/users';
 import { AlertService } from 'src/app/services/alert.service';
 import { StoreService } from 'src/app/services/store.service';
 import { AtLeast } from 'src/app/Interfaces/util';
 import { LoadingService } from 'src/app/services/loading.service';
-import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
+import { AllClients, DocTypeDefinitions } from 'src/app/Interfaces/SQL-morning-responses';
 import { ValidateArrayLength } from 'src/app/Utility/FormValidators';
 import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
+import { UtilService } from 'src/app/services/util.service';
+import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
+import { DoctypeService } from 'src/app/services/doctype.service';
 
 // type MsgText = typeof text[number];
 const activeArray = ['0', '1', '2'] as const;
@@ -34,15 +37,16 @@ const formDefaultValue = {
 	agents: [],
 	agentsSearch: '',
 	doctypes: [],
-	// docty
+	doctypesSearch: '',
 	shouldAffectAllClients: true,
 	shouldAffectAllAgents: true,
+	shouldAffectAllDoctypes: true,
 	shouldBlockAgent: false,
 	StartDate: minDate,
 	EndDate: minDate,
 };
 
-type ArrayValues = 'agents' | 'clients';
+type ArrayValues = 'agents' | 'clients' | 'doctypes';
 
 @Component({
 	selector: 'app-alert-manager',
@@ -59,6 +63,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		public _alert: AlertService,
 		public _loading: LoadingService,
 		private _acr: ActivatedRoute,
+		private _doctype: DoctypeService,
 	) {}
 
 	allAlerts: Alert[] = this._alert.Alerts;
@@ -82,6 +87,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	destroy$: Subject<void> = new Subject();
 
+	private _filter = genericSearchingFunctionWithoutNullChecks;
+
 	msgTypes: typeof MsgType[keyof typeof MsgType][] = Object.values(MsgType).sort((a, b) => +a.msgType - +b.msgType);
 	allClients: AllClients[] = [];
 	allClients$ = new Observable<AllClients[]>();
@@ -90,6 +97,10 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	allAgents: Users[] = [];
 	allAgents$ = new Observable<Users[]>();
 	allAgentsRecord: Record<string, Users> = {};
+
+	allDoctypes$ = new BehaviorSubject<DocTypeDefinitions[]>([]);
+	allDoctypesDisplay$: Observable<DocTypeDefinitions[]>;
+	allDoctypesRecord$: Observable<Record<string, DocTypeDefinitions>> = this.allDoctypes$.pipe(map(arr => arr.reduce((p, c) => ({ ...p, [c.DocType]: c }), {})));
 
 	agentsToGet = [];
 
@@ -117,8 +128,11 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		clientsSearch: [''],
 		agents: [<Users[]>[]],
 		agentsSearch: [''],
+		doctypes: [<DocTypeDefinitions[]>[]],
+		doctypesSearch: [''],
 		shouldAffectAllClients: [true],
 		shouldAffectAllAgents: [true],
+		shouldAffectAllDoctypes: [true],
 		shouldBlockAgent: [false],
 		StartDate: [this.dates.min],
 		EndDate: [this.dates.min],
@@ -127,12 +141,15 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	shouldShowClientAutocomplete$ = new BehaviorSubject(false);
 	shouldShowAgentAutocomplete$ = new BehaviorSubject(false);
 	shouldShowDateSelection$ = new BehaviorSubject(false);
+	shouldShowDoctypeSelection$ = new BehaviorSubject(false);
 
 	showClientAutocomplete$ = this.form.controls.shouldAffectAllClients.valueChanges.pipe(map(value => value));
 	showAgentAutocomplete$ = this.form.controls.shouldAffectAllAgents.valueChanges.pipe(map(value => value));
+	showDoctypeAutocomplete$ = this.form.controls.shouldAffectAllDoctypes.valueChanges.pipe(map(value => value));
 
 	shouldAllowClientSelection$ = new BehaviorSubject(false);
 	shouldAllowAgentSelection$ = new BehaviorSubject(false);
+	shouldAllowDoctypeSelection$ = new BehaviorSubject(false);
 	shouldAllowTimeSelection$ = new BehaviorSubject(false);
 
 	addProductPressed = false;
@@ -200,6 +217,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		this.handleGetSubmanagersFirst();
 
+		this.handlePopulateDoctypes();
+
 		this._ss.CompanyNumForDuplicate = null;
 
 		window.scrollTo(0, 0);
@@ -224,32 +243,22 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	private _filterClients(name: string): AllClients[] {
-		const filterValue = name.toLowerCase();
-
-		return this.allClients.filter(client => client.Client_Name.toLowerCase().includes(filterValue) || client.ClientId.toLowerCase().includes(filterValue)).slice(0, 50);
+	displayFnClients(client: AllClients) {
+		return _displayFn({ mode: 'clients', value: client });
 	}
 
-	private _filterAgents(name: string): Users[] {
-		console.log(name);
-		const filterValue = name.toLowerCase();
-
-		return this.allAgents.filter(ag => ag.UserName.toLowerCase().includes(filterValue) || ag.AgentID.toLowerCase().includes(filterValue)).slice(0, 50);
+	displayFnAgents(agent: Users) {
+		return _displayFn({ mode: 'agents', value: agent });
 	}
 
-	displayFnClients(client: AllClients): string {
-		return client && client.Client_Name && client.ClientId ? `${client.ClientId} - ${client.Client_Name}` : '';
-	}
-
-	displayFnAgents(agent: Users): string {
-		return agent?.UserId && agent?.UserName ? `${agent.UserId} - ${agent.UserName}` : '';
+	displayFnDoctypes(doctype: DocTypeDefinitions) {
+		return _displayFn({ mode: 'doctypes', value: doctype });
 	}
 
 	chipClicked(i, mode: ArrayValues) {
 		this.form.controls[mode].value.splice(i, 1);
 		this.form.controls[mode + 'Search'].reset();
 		this.form.controls[mode].updateValueAndValidity();
-		// this.form.control[mode].value('');
 	}
 
 	handleAutocompleteSelect(event: MatAutocompleteSelectedEvent, mode: ArrayValues): void {
@@ -257,22 +266,30 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		this.form.controls[mode + 'Search'].reset();
 	}
 
-	// getAllAlerts() {
-	// 	this.loading = true;
+	async handlePopulateDoctypes() {
+		if (!this._doctype.doctypesDefinitions?.length) {
+			const docsFromStorage = localStorage.getItem('DocTypesDefinitions');
+			if (docsFromStorage) {
+				this._doctype.doctypesDefinitions = JSON.parse(decompress(docsFromStorage));
+				this.allDoctypes$.next(this._doctype.doctypesDefinitions);
+				return;
+			}
+			try {
+				const res = await firstValueFrom(this._ss.GetAllDoctypesDefinitions());
+				if (typeof res === 'string') throw new Error('ConnectionError');
+				this._doctype.doctypesDefinitions = res.recordset;
+				localStorage.setItem('DocTypesDefinitions', compress(JSON.stringify(this._doctype.doctypesDefinitions)));
+				this.allDoctypes$.next(this._doctype.doctypesDefinitions);
+				return;
+			} catch (error) {
+				alert('לא ניתן להביא סוגי תעודות');
+				this.form.controls.shouldAffectAllDoctypes.disable({ onlySelf: true });
+				return;
+			}
+		}
 
-	// 	this._ss.getAlerts().subscribe({
-	// 		next: res => {
-	// 			if (res === 'ConnectionError' || res === 'RequestError') {
-	// 				alert('ישנה תקלת תקשורת');
-	// 				return;
-	// 			}
-
-	// 			this.allAlerts = res.recordset;
-	// 			console.log(res);
-	// 			this.refreshAlerts();
-	// 		},
-	// 	});
-	// }
+		this.allDoctypes$.next(this._doctype.doctypesDefinitions);
+	}
 
 	handleGetSubmanagersFirst() {
 		if (this._ss.CustomerInformation.Submanagers !== '1') {
@@ -323,10 +340,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			});
 	}
 
-	// handleProductSubmit() {
-	// 	this.isProductsPopupOpen = false;
-	// }
-
 	closeDrawer() {
 		this.isEdittingAlert = false;
 		this.form.reset();
@@ -335,19 +348,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		this.showHideFilterPopup(false);
 	}
 
-	activateSpecial(id: number) {
-		// this.allSpecials = specialMock.map(item => {
-		// 	if (item.SpecialID == id) {
-		// 		item.SpecialStatus = !item.SpecialStatus;
-		// 	}
-		// 	return item;
-		// });
-	}
-
 	refreshAlerts() {
 		this._loading.changeLoadingStatuses({ isLoading: true });
-
-		// this.allAlerts = this.allAlerts.map(alert => ({ ...alert, JSON: JSON.parse(alert.JSON) }));
 
 		let alerts = this.allAlerts;
 		if (this.isOnlyAgentAlerts) {
@@ -358,47 +360,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		console.log(this.allAlerts);
 		this._loading.changeLoadingStatuses({ isLoading: false });
 	}
-
-	// handleCloseProductsPopup() {
-	// 	console.log(this.selectedProducts.value);
-	// 	if (this.selectedProducts.value?.length) {
-	// 		const allZero = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity < 1 && prd.TeudaPackQuantity < 1 && prd.TeudaQuantity < 1);
-	// 		let msg = 'אחד או יותר מהפריטים  ';
-	// 		let originMsg = msg;
-
-	// 		if (allZero.length) {
-	// 			msg += 'בכמות 0. ';
-	// 		}
-	// 		const illegalQuantity = this.selectedProducts.value.filter(prd => prd.TeudaBonusQuantity < 0 || prd.TeudaPackQuantity < 0 || prd.TeudaQuantity < 0);
-
-	// 		if (illegalQuantity.length) {
-	// 			msg += 'בכמות שלילית. ';
-	// 		}
-
-	// 		const illegalNumber = this.selectedProducts.value.filter(prd => isNaN(+prd.TeudaBonusQuantity) || isNaN(+prd.TeudaItemNetPrice) || isNaN(+prd.TeudaPackQuantity) || isNaN(+prd.TeudaQuantity));
-
-	// 		if (illegalNumber.length) {
-	// 			msg += 'בעייתי';
-	// 			console.log(illegalNumber);
-	// 		}
-
-	// 		if (msg !== originMsg) {
-	// 			alert(msg + 'אנא הכניסו כמות או הורידו את הפריט');
-	// 			return;
-	// 		}
-	// 	}
-	// 	this.isProductsPopupOpen = false;
-	// }
-
-	// handleProductPopupOpen() {
-	// 	this.shouldShowNoProductsError = false;
-	// 	if (this.form.controls.Company.invalid) {
-	// 		this.form.controls.Company.setErrors({ needsValueForProductPopup: true });
-	// 		this.form.controls.Company.markAsTouched();
-	// 		return;
-	// 	}
-	// 	this.isProductsPopupOpen = true;
-	// }
 
 	ngOnDestroy(): void {
 		this.destroy$.next();
@@ -423,7 +384,25 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	setFormInteractivity() {
 		this._date.setLocale('he-il');
 
-		const { MsgType: MsgTypeControl, clients, agents, time, shouldAffectAllClients, shouldAffectAllAgents, Active, StartDate, EndDate } = this.form.controls;
+		const { MsgType: MsgTypeControl, clients, agents, doctypes, time, shouldAffectAllClients, shouldAffectAllAgents, shouldAffectAllDoctypes, Active, StartDate, EndDate } = this.form.controls;
+
+		const shouldAffectAll = [
+			{
+				valueChange: shouldAffectAllClients,
+				affected: clients,
+				subject: this.shouldShowClientAutocomplete$,
+			},
+			{
+				valueChange: shouldAffectAllAgents,
+				affected: agents,
+				subject: this.shouldShowAgentAutocomplete$,
+			},
+			{
+				valueChange: shouldAffectAllDoctypes,
+				affected: doctypes,
+				subject: this.shouldShowDoctypeSelection$,
+			},
+		];
 
 		MsgTypeControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(type => {
 			if (MsgTypeOptions[type].clients && !shouldAffectAllClients.value) {
@@ -440,6 +419,13 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				agents.setErrors(null);
 			}
 
+			if (MsgTypeOptions[type].doctypes && !shouldAffectAllDoctypes.value) {
+				doctypes.setValidators([Validators.required, ValidateArrayLength]);
+			} else {
+				doctypes.clearValidators();
+				doctypes.setErrors(null);
+			}
+
 			if (MsgTypeOptions[type].timeSensitive) {
 				time.setValidators(Validators.required);
 				if (!time.value) {
@@ -453,29 +439,21 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			this.shouldAllowClientSelection$.next(MsgTypeOptions[type].clients);
 			this.shouldAllowAgentSelection$.next(MsgTypeOptions[type].agents);
 			this.shouldAllowTimeSelection$.next(MsgTypeOptions[type].timeSensitive);
+			this.shouldAllowDoctypeSelection$.next(MsgTypeOptions[type].doctypes);
 		});
 
-		shouldAffectAllClients.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
-			if (boolean) {
-				clients.clearValidators();
-				clients.reset();
-			} else {
-				clients.setValidators([Validators.required, ValidateArrayLength]);
-				clients.updateValueAndValidity();
-			}
-			this.shouldShowClientAutocomplete$.next(!boolean);
-		});
-
-		shouldAffectAllAgents.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
-			if (boolean) {
-				agents.clearValidators();
-				agents.reset();
-			} else {
-				agents.setValidators([Validators.required, ValidateArrayLength]);
-				agents.updateValueAndValidity();
-			}
-			this.shouldShowAgentAutocomplete$.next(!boolean);
-		});
+		for (const { valueChange, affected, subject } of shouldAffectAll) {
+			valueChange.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
+				if (boolean) {
+					affected.clearValidators();
+					affected.reset();
+				} else {
+					affected.setValidators([Validators.required, ValidateArrayLength]);
+					affected.updateValueAndValidity();
+				}
+				subject.next(!boolean);
+			});
+		}
 
 		Active.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
 			const boolean = value === '2';
@@ -497,35 +475,21 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		this.allClients$ = this.form.controls.clientsSearch.valueChanges.pipe(
 			startWith(''),
-			map(value => (value && typeof value === 'string' ? this._filterClients(value) : this.allClients.slice(0, 50))),
+			map(value => (value && typeof value === 'string' ? this._filter(value, this.allClients, ['Client_Name', 'ClientId']) : this.allClients.slice(0, 50))),
 			map(value => value.filter(v => !clients.value.includes(v))),
 		);
 
 		this.allAgents$ = this.form.controls.agentsSearch.valueChanges.pipe(
 			startWith(''),
-			map(value => (value && typeof value === 'string' ? this._filterAgents(value) : this.allAgents)),
+			map(value => (value && typeof value === 'string' ? this._filter(value, this.allAgents, ['UserName', 'AgentID']) : this.allAgents)),
 			map(value => value.filter(v => !agents.value.includes(v))),
 		);
+
+		this.allDoctypesDisplay$ = combineLatest([this.form.controls.doctypesSearch.valueChanges.pipe(startWith('')), this.allDoctypes$]).pipe(
+			map(([value, doctypes]) => (value && typeof value === 'string' ? this._filter(value, doctypes, ['DocTypeName', 'DocType']) : doctypes)),
+			map(value => value.filter(v => !doctypes.value.includes(v))),
+		);
 	}
-
-	refreshForm() {
-		// const obj: typeof this.form.value = {};
-		// for (const v of Object.values(this.form.value)) {
-		// }
-		// this.form.setValue({
-		// 	Active
-		// })
-	}
-
-	// refreshFormObservables() {
-	// 	this.showClientAutocomplete$ = this.form.controls.shouldAffectAllClients.valueChanges.pipe(map(value => value));
-	// 	this.showAgentAutocomplete$ = this.form.controls.shouldAffectAllAgents.valueChanges.pipe(map(value => value));
-	// 	this.shouldShowDateSelection$ = this.form.controls.Active.valueChanges.pipe(map(value => value === '2'));
-
-	// 	this.shouldAllowClientSelection$ = this.form.controls.MsgType.valueChanges.pipe(map(value => MsgTypeOptions[value].clients));
-	// 	this.shouldAllowAgentSelection$ = this.form.controls.MsgType.valueChanges.pipe(map(value => MsgTypeOptions[value].agents));
-	// 	this.shouldAllowTimeSelection$ = this.form.controls.MsgType.valueChanges.pipe(map(value => MsgTypeOptions[value].timeSensitive));
-	// }
 
 	async handleFormSubmit() {
 		console.log(this.form);
@@ -534,7 +498,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		// this._loading.changeLoadingStatuses({ isLoading: true });
 
-		const { Active, Msg, MsgType, time, Name, agents, clients, shouldAffectAllAgents, shouldAffectAllClients, shouldBlockAgent, StartDate, EndDate } = this.form.value;
+		const { Active, Msg, MsgType, time, Name, agents, clients, shouldAffectAllAgents, shouldAffectAllDoctypes, shouldAffectAllClients, shouldBlockAgent, StartDate, EndDate } = this.form.value;
 
 		const alertBody: AtLeast<Alert, 'Msg'> = {
 			Name,
@@ -580,12 +544,11 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			alertBody.JSON = { ...alertBody.JSON, block: true };
 		}
 
+		if (MsgTypeOptions[MsgType].doctypes && !shouldAffectAllDoctypes) {
+			alertBody.JSON = { ...alertBody.JSON, doctypes: this.form.controls.doctypes.value.map(doctype => doctype.DocType) };
+		}
+
 		const body: AlertPostBody = { ...alertBody, JSON: JSON.stringify(alertBody.JSON) };
-
-		console.log(body);
-		// this._loading.changeLoadingStatuses({ isLoading: false });
-
-		// return;
 
 		if (this.isEdittingAlert) {
 			await this.handlePatchAlert(this.selectedAlertID, body);
@@ -804,5 +767,23 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	BackToDohot() {
 		history.back();
+	}
+}
+
+function _displayFn(options: { mode: 'clients'; value: AllClients } | { mode: 'agents'; value: Users } | { mode: 'doctypes'; value: DocTypeDefinitions }): string {
+	const { mode, value } = options;
+	switch (mode) {
+		case 'clients':
+			return value?.Client_Name && value?.ClientId ? `${value.ClientId} - ${value.Client_Name}` : '';
+
+		case 'agents':
+			return value?.UserId && value?.UserName ? `${value.UserId} - ${value.UserName}` : '';
+
+		case 'doctypes':
+			return value?.DocType && value?.DocTypeName ? `${value.DocType} - ${value.DocTypeName}` : '';
+
+		// unreachable
+		default:
+			return '';
 	}
 }

@@ -226,17 +226,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	// allSpecialsFatherToSonIntermediateWithQuantities$ = new BehaviorSubject<Record<string, SpecialsFatherSon[]>>({});
 	displayedFathersWithState$ = new BehaviorSubject<SpecialsFatherWithState[]>([]);
 	isFatherSpecialsPopupOpen$ = this.displayedFathersWithState$.pipe(map(fathers => fathers?.length > 0));
-	canSubmitFathersSpecialToCart$ = this.displayedFathersWithState$.pipe(map(fathers => fathers?.length && fathers.every(father => father.isReadyToBeAdded)));
+	canSubmitFathersSpecialToCartState$ = this.displayedFathersWithState$.pipe(map(fathers => ({ canSubmit: fathers?.length && fathers.every(father => father.isReadyToBeAdded) })));
 	displayedSonsWithState$ = new BehaviorSubject<{ quantityToReach: number; sons: SpecialsSonWithState[] }>({ quantityToReach: 0, sons: [] });
 	sonsQuantities$ = this.displayedSonsWithState$.pipe(
 		map(sonsState => {
 			const need = sonsState.quantityToReach;
 			let current = 0;
+			let areQuantitiesOK = false;
 			if (sonsState.sons?.length) {
 				current = sonsState.sons.reduce((acc, son) => acc + (son?.TeudaPackQuantity || 0) * (son.ItemPack || 1) + (son?.TeudaQuantity || 0), 0);
+				areQuantitiesOK = Math.abs(current - need) < 0.1;
 			}
 
-			return { need, current };
+			return { need, current, areQuantitiesOK };
 		}),
 	);
 
@@ -2338,12 +2340,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			PriceChange = 1;
 		}
 
-		for (let x = 0; x < this.AllProducts.length; x++) {
-			if (this.AllProducts[x].ProductId === ProductID) {
-				this.AllProducts[x].ItemPack = UnitPerPack;
-				this.AllProducts[x].Unit = Unit;
-				this.AllProducts[x].Price *= PriceChange;
-				this.AllProducts[x].NetPrice *= PriceChange;
+		const productArraysWithNetPrice = [this.AllProducts, this.AllProductsSearch, this.SaveSectionSearch];
+
+		for (const productArray of productArraysWithNetPrice) {
+			for (let x = 0; x < productArray.length; x++) {
+				if (productArray[x].ProductId !== ProductID) continue;
+				productArray[x].ItemPack = UnitPerPack;
+				productArray[x].Unit = Unit;
+				productArray[x].Price *= PriceChange;
+				productArray[x].NetPrice *= PriceChange;
 			}
 		}
 
@@ -2352,24 +2357,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.AllOrder[x].ItemPack = UnitPerPack;
 				this.AllOrder[x].Price *= PriceChange;
 				this.AllOrder[x].Unit = Unit;
-			}
-		}
-
-		for (let x = 0; x < this.AllProductsSearch.length; x++) {
-			if (this.AllProductsSearch[x].ProductId === ProductID) {
-				this.AllProductsSearch[x].ItemPack = UnitPerPack;
-				this.AllProductsSearch[x].Unit = Unit;
-				this.AllProductsSearch[x].Price *= PriceChange;
-				this.AllProductsSearch[x].NetPrice *= PriceChange;
-			}
-		}
-
-		for (let x = 0; x < this.SaveSectionSearch.length; x++) {
-			if (this.SaveSectionSearch[x].ProductId === ProductID) {
-				this.SaveSectionSearch[x].ItemPack = UnitPerPack;
-				this.SaveSectionSearch[x].Unit = Unit;
-				this.SaveSectionSearch[x].Price *= PriceChange;
-				this.SaveSectionSearch[x].NetPrice *= PriceChange;
 			}
 		}
 
@@ -2388,27 +2375,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	ChangeKamotProductInput(ProductID) {
 		const itemPackValue = +this.form.controls.ItemPackInput.value || 1;
 
-		for (let x = 0; x < this.AllProducts.length; x++) {
-			if (this.AllProducts[x].ProductId === ProductID) {
-				this.AllProducts[x].ItemPack = itemPackValue;
-			}
-		}
+		const productArrays = [this.AllProducts, this.AllOrder, this.AllProductsSearch, this.SaveSectionSearch];
 
-		for (let x = 0; x < this.AllOrder.length; x++) {
-			if (this.AllOrder[x].ProductId === ProductID) {
-				this.AllOrder[x].ItemPack = itemPackValue;
-			}
-		}
+		for (const productArray of productArrays) {
+			for (let x = 0; x < productArray.length; x++) {
+				if (productArray[x].ProductId !== ProductID) continue;
 
-		for (let x = 0; x < this.AllProductsSearch.length; x++) {
-			if (this.AllProductsSearch[x].ProductId === ProductID) {
-				this.AllProductsSearch[x].ItemPack = itemPackValue;
-			}
-		}
-
-		for (let x = 0; x < this.SaveSectionSearch.length; x++) {
-			if (this.SaveSectionSearch[x].ProductId === ProductID) {
-				this.SaveSectionSearch[x].ItemPack = itemPackValue;
+				productArray[x].ItemPack = itemPackValue;
 			}
 		}
 
@@ -3719,7 +3692,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					order.TeudaPackQuantity = Math.min(order.TeudaPackQuantity, MAXIMUM_PACK_QUANTITY);
 
 					if (typeof order.SpecialID === 'number') {
-						if (this.hasConcentratedSpecials && (order.SpecialType === specialsTypesEnum.BUY_GET || order.SpecialType === specialsTypesEnum.BUY_GET_MAIN_PRODUCT)) {
+						if (
+							this.hasConcentratedSpecials &&
+							(order.SpecialType === specialsTypesEnum.BUY_GET || order.SpecialType === specialsTypesEnum.BUY_GET_MAIN_PRODUCT || order.SpecialType === specialsTypesEnum.FATHER_SON)
+						) {
 							this.TotalSumOAllOrder += order.TeudaTotalRow = order.TeudaItemNetPrice;
 
 							this.totalQuantities.packQuantity += order.special[0].TeudaPackQuantity;
@@ -4019,45 +3995,34 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.form.controls.NewProductAddHeara.reset();
 	}
 
-	AddAhuz = 0;
-	AddPrice = 0;
-	AddArizot = 0;
-	AddKamot = 0;
-	PriceAhozTotal;
-	HelpCantChangeAdd = 0;
-
 	AddNewProduct(product: Product2) {
 		const { ProductId, Product_Name, ItemPack, Price } = product;
 
-		const range = { min: 1, max: 1000000 };
-		const delta = range.max - range.min;
+		const randomNumber = Math.ceil(this._util.randomNumber(1_000_000));
 
-		const randomNumber = Math.round(range.min + Math.random() * delta);
+		const AddAhuz = +this.form.controls.NewProductAddPriceAhuz.value || 0;
 
-		this.AddAhuz = +this.form.controls.NewProductAddPriceAhuz.value || 0;
+		const AddArizot = +this.form.controls.NewProductAddArizot.value || 0;
 
-		this.AddArizot = +this.form.controls.NewProductAddArizot.value || 0;
+		const AddPrice = +this.form.controls.NewProductAddPrice.value || Price || 0;
 
-		this.AddPrice = +this.form.controls.NewProductAddPrice.value || Price || 0;
-
-		this.AddKamot = +this.form.controls.NewProductAddKamot.value || 0;
+		const AddKamot = +this.form.controls.NewProductAddKamot.value || 0;
 
 		setTimeout(() => {
-			this.PriceAhozTotal = this.AddPrice * this.AddAhuz;
-			this.PriceAhozTotal /= 100;
-			this.HelpCantChangeAdd = this.AddPrice - this.PriceAhozTotal;
+			const PriceAhozTotal = (AddPrice * AddAhuz) / 100;
+			const HelpCantChangeAdd = AddPrice - PriceAhozTotal;
 
 			const overwrite = {
-				ProductId: JSON.stringify(randomNumber) + '12345',
+				ProductId: randomNumber + '12345',
 				Product_Name: String(this.form.controls.NewProductAdd.value || Product_Name),
-				Price: this.HelpCantChangeAdd,
-				TeudaQuantity: this.AddKamot,
-				TeudaPackQuantity: this.AddArizot,
-				YehidotPrice: normalizeNumberToMaxTwoDecimal(this.HelpCantChangeAdd * this.AddKamot),
-				ArizotPrice: normalizeNumberToMaxTwoDecimal(this.AddArizot * (ItemPack * this.HelpCantChangeAdd)),
+				Price: HelpCantChangeAdd,
+				TeudaQuantity: AddKamot,
+				TeudaPackQuantity: AddArizot,
+				YehidotPrice: normalizeNumberToMaxTwoDecimal(HelpCantChangeAdd * AddKamot),
+				ArizotPrice: normalizeNumberToMaxTwoDecimal(AddArizot * (ItemPack * HelpCantChangeAdd)),
 				TeudaItemRemark: this.form.controls.NewProductAddHeara.value,
-				ChangePrice: this.HelpCantChangeAdd,
-				ChangeDiscount: this.AddAhuz,
+				ChangePrice: HelpCantChangeAdd,
+				ChangeDiscount: AddAhuz,
 				Duplicate: ProductId,
 				PriceInInput: +this.form.controls.NewProductAddPrice.value,
 			};
@@ -4068,7 +4033,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.handleTeudaCreateDate();
 
 			setTimeout(() => {
-				order.PriceInInput = this.HelpCantChangeAdd;
+				order.PriceInInput = HelpCantChangeAdd;
 			}, 500);
 
 			this.AddedSuccess = true;
@@ -7614,24 +7579,45 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const { special, quantity } = concentratedSpecial;
 		const singleSpecial = special[0];
 
-		if (singleSpecial.SpecialType === specialsTypesEnum.FATHER_SON) {
-			// handle father-son
-			// show father popup first, then son with quantities.
+		const isFatherSonSpecial = singleSpecial.SpecialType === specialsTypesEnum.FATHER_SON;
 
+		const specialInCart = this.concentratedSpecialsCart$.value[singleSpecial.SpecialID] || this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[singleSpecial.SpecialID];
+		if (isFatherSonSpecial) {
 			const fathers = this.allSpecialsFatherToSon$.value[singleSpecial.SpecialID];
 			if (!fathers?.length) {
 				alert('לא ניתן להוסיף מבצע זה כרגע');
 				return;
 			}
 
-			// handle mark isReadyToBeAdded true if all sons are in cart
-			this.displayedFathersWithState$.next(fathers.map(fatherSon => ({ ...fatherSon.father, isReadyToBeAdded: false, cantInteract: fatherSon.father.Quantity < 0 })));
+			const specialQuantity = quantity;
+
+			const transformToFatherSonWithState = (fatherSon: SpecialsFatherSon): SpecialsFatherWithState => {
+				const [cantInteract, isReadyToBeAdded] = Array(2).fill(fatherSon.father.Quantity <= 0);
+				const Quantity = fatherSon.father.Quantity * specialQuantity;
+				if (specialInCart) {
+					for (const son of fatherSon.son) {
+						const sonInCart = specialInCart.order.find(ord => ord.ProductId === son.ProductId);
+						if (!sonInCart) continue;
+						(son as SpecialsSonWithState).TeudaPackQuantity = sonInCart.TeudaPackQuantity || 0;
+						(son as SpecialsSonWithState).TeudaQuantity = sonInCart.TeudaQuantity || 0;
+					}
+				}
+				return { ...fatherSon.father, isReadyToBeAdded, cantInteract, Quantity };
+			};
+
+			const concentratedSpecialsInCartEditting = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value;
+			const concentratedSpecialsInCart = this.concentratedSpecialsCart$.value;
+
+			concentratedSpecialsInCartEditting[singleSpecial.SpecialID] ||= concentratedSpecialsInCart[singleSpecial.SpecialID]
+				? JSON.parse(JSON.stringify(concentratedSpecialsInCart[singleSpecial.SpecialID]))
+				: { special, quantity: 0, order: [] };
+
+			this.displayedFathersWithState$.next(fathers.map(transformToFatherSonWithState));
 			return;
 		}
 
 		this.concentratedProductPopupView$.next('inline');
 		this.openConcentratedProductPopup(singleSpecial.ProductID);
-		const specialInCart = this.concentratedSpecialsCart$.value[singleSpecial.SpecialID] || this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[singleSpecial.SpecialID];
 		if (specialInCart) {
 			const dictionary = specialInCart.order.reduce((prev, curr) => {
 				prev[curr.ProductId] = curr;
@@ -7663,6 +7649,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	handleOpenFatherSonsPopup(father: SpecialsFatherWithState) {
 		if (father.cantInteract) return;
+		this.handlePopulateProductHash();
 		const relevantSons = this.allSpecialsFatherToSon$.value[father.SpecialID].find(fatherSon => fatherSon.father.ID === father.ID)?.son;
 		// const relevantSonsFromIntermediate = this.allSpecialsFatherToSonIntermediateWithQuantities$.value[father.SpecialID].find(fatherSon => fatherSon.father.ID === father.ID)?.son;
 		for (const son of relevantSons) {
@@ -7722,7 +7709,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			}
 
-			item[key] = Math.min(item.Limit, item[key] + 1);
+			item[key] = Math.min(totalQuantity.need, item[key] + 1);
 		}
 		if (mode === 'subtract') {
 			item[key] = Math.max(0, item[key] - 1);
@@ -7736,8 +7723,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (mode === 'submit') {
 			for (const son of sons) {
+				son.TeudaQuantity ||= 0;
+				son.TeudaPackQuantity ||= 0;
 				son.previousTeudaQuantity = son.TeudaQuantity;
 				son.previousTeudaPackQuantity = son.TeudaPackQuantity;
+				son.ItemPack ||= 1;
 			}
 		}
 
@@ -7753,13 +7743,165 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.displayedSonsWithState$.next({ quantityToReach: 0, sons: [] });
 	}
 
-	addFatherSonSpecialToCart(){
+	addFatherSonSpecialToCart() {
 		const fatherSonState = this.displayedFathersWithState$.value;
-		const allOrder = this.AllOrder;
-		const father = fatherSonState.find(father => father.isReadyToBeAdded);
-		if (!father) return;
-		
+		const allFatherSon = this.allSpecialsFatherToSon$.value;
 
+		const { special, quantity } = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[fatherSonState[0].SpecialID];
+
+		const singleSpecial = special[0];
+
+		const fathers = allFatherSon[fatherSonState[0].SpecialID];
+		const sons = fathers
+			.map(fatherObject => fatherObject.son as SpecialsSonWithState[])
+			.flat()
+			.filter(son => son.TeudaPackQuantity || son.TeudaQuantity);
+
+		const indexOfSpecial = this.AllOrder.findIndex(ob => ob.SpecialID === singleSpecial.SpecialID);
+
+		if (indexOfSpecial > -1) {
+			this.AllOrder.splice(indexOfSpecial, 1);
+		}
+
+		const allOrderArray: AllOrder[] = [];
+
+		// add fathers with negative quantity as discount to cart
+		const fathersWithNegativeQuantity = fatherSonState.filter(father => father.Quantity < 0);
+		for (const father of fathersWithNegativeQuantity) {
+			const asSon = {
+				...father,
+				Color: '',
+				Extra: '',
+				Extra2: '',
+				FatherID: father.ID,
+				ID: 0,
+				isDisabled: true,
+				Limit: 0,
+				ProductId: father.ProductId,
+				ProductName: father.ProductName,
+				Quantity: father.Quantity,
+				SStatus: '',
+			} as SpecialsSonWithState & SpecialsFather;
+			sons.push(asSon);
+		}
+		for (const son of sons) {
+			const product: Product2 = this.productsHash[son.ProductId.toLowerCase()];
+
+			const isFather = 'SpecialID' in son;
+			const asFather = son as unknown as SpecialsFatherWithState;
+
+			if (!product) {
+				if (!isFather) continue;
+				const dummyProductForFather = {
+					Stock: 0,
+					ProductId: asFather.ProductId || '',
+					Product_Name: asFather.ProductName || '',
+					ItemPack: 1,
+					ItemBarcode: '',
+					BD: 0,
+					BP: 0,
+					BM: 0,
+					MinPrice: 0,
+					qt: 0,
+					BS: 0,
+					PKD: 0,
+					CPP: 0,
+					ChangePrice: 0,
+					ChangeDiscount: 0,
+					Price: 0,
+					ArizotPrice: 0,
+					// calculate either arizot or yehidot, doesnt matter which, but no itempack if no product
+					YehidotPrice: singleSpecial.TeudaItemNetPrice * quantity * asFather.Quantity,
+					TeudaPackQuantity: 0,
+					TeudaQuantity: 0,
+					TeudaBonusQuantity: 0,
+					TeudaBonusPackQuantity: 0,
+					TeudaRemark: this.duplicateOrderTeudaRemark || '',
+					IfChangePriceOrDisc: OrderState.noChangeToProduct,
+					TeudaItemRemark: 'מבצע ' + singleSpecial.SpecialID,
+					Duplicate: 'false',
+					DuplicateOrder: String(this.isDuplicateOrder),
+					PermPrice: 0,
+					PriceInInput: 0,
+					Ptve: this._ss.VersionNumber,
+					StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
+					ItemPicName: '',
+					CPPTotalRow: 0,
+					isFather: true,
+				};
+
+				allOrderArray.push(dummyProductForFather);
+				continue;
+			}
+
+			const newOrderItem: AllOrder & { isFather?: boolean } = {
+				Stock: product.Stock,
+				ProductId: product.ProductId,
+				Product_Name: product.Product_Name,
+				ItemPack: product.ItemPack,
+				ItemBarcode: product.ItemBarcode,
+				BD: product.BD,
+				BP: product.BP,
+				BM: product.BM,
+				MinPrice: product.MinPrice,
+				qt: product.qt,
+				BS: product.BS,
+				PKD: product.PKD,
+				CPP: product.CPP,
+				ChangePrice: 0,
+				ChangeDiscount: 0,
+				Price: singleSpecial.TeudaItemNetPrice,
+				ArizotPrice: son.TeudaPackQuantity * son.ItemPack * singleSpecial.TeudaItemNetPrice || 0,
+				YehidotPrice: son.TeudaQuantity * singleSpecial.TeudaItemNetPrice || 0,
+				TeudaPackQuantity: son.TeudaPackQuantity,
+				TeudaQuantity: son.TeudaQuantity,
+				TeudaBonusQuantity: 0,
+				TeudaBonusPackQuantity: 0,
+				TeudaRemark: this.duplicateOrderTeudaRemark || '',
+				IfChangePriceOrDisc: OrderState.noChangeToProduct,
+				TeudaItemRemark: 'מבצע ' + singleSpecial.SpecialID,
+				Duplicate: 'false',
+				DuplicateOrder: String(this.isDuplicateOrder),
+				PermPrice: singleSpecial.TeudaItemNetPrice,
+				PriceInInput: product.Price,
+				Ptve: this._ss.VersionNumber,
+				StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
+				ItemPicName: product.ItemPicName,
+				CPPTotalRow: (son.TeudaPackQuantity * son.ItemPack + son.TeudaQuantity) * product.CPP,
+				isFather,
+			};
+
+			allOrderArray.push(newOrderItem);
+		}
+
+		const allOrderObject = {
+			order: allOrderArray,
+			special,
+			quantity,
+			SpecialID: singleSpecial.SpecialID,
+			TeudaItemNetPrice: normalizeNumberToMaxTwoDecimal(allOrderArray.reduce((acc, p) => acc + p.ArizotPrice + p.YehidotPrice, 0)),
+			StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
+			Ptve: this._ss.VersionNumber,
+			DuplicateOrder: this.isDuplicateOrder ? 'true' : 'false',
+			TeudaRemark: this.duplicateOrderTeudaRemark || '',
+			TeudaItemRemark: singleSpecial.Name,
+			SpecialType: singleSpecial.SpecialType,
+		};
+
+		this.concentratedSpecialsCart$.next({
+			...this.concentratedSpecialsCart$.value,
+			[singleSpecial.SpecialID]: { ...allOrderObject },
+		});
+		this.AllOrder.push(allOrderObject);
+
+		this.handleTeudaNum();
+		this.handleTeudaCreateDate();
+
+		this.GeneralFunction();
+
+		this.displayedFathersWithState$.next([]);
+		// activate subsriber that updates visible values of specials in cart
+		this.isConcentratedProductPopupShowing$.next(false);
 	}
 
 	handlePopulateProductHash() {
