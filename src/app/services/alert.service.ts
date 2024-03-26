@@ -95,6 +95,18 @@ export class AlertService {
 			filtered = onlyFromThisHourAndUp;
 		}
 
+		if (MsgTypeOptions[filterBy].doctypes) {
+			const doctypes = this._ss.DocType;
+			const onlyFromThisDoctype = filtered.filter(alert => {
+				if (!alert.JSON.doctypes?.length) return true;
+
+				return alert.JSON.doctypes.includes(doctypes);
+			});
+
+			if (!onlyFromThisDoctype.length) return [];
+			filtered = onlyFromThisDoctype;
+		}
+
 		return filtered;
 	}
 

@@ -16,7 +16,7 @@ export type Alert = {
 	CreateDate: string;
 	Company: number;
 	Name: string;
-	JSON: { clients?: string[]; agents?: string[]; time?: string; date?: { start: string; end: string }; block?: boolean; doctypes?: string[] };
+	JSON: { clients?: string[]; agents?: string[]; time?: string; date?: { start: string; end: string }; block?: boolean; doctypes?: number[] };
 };
 
 // before JSON.parse()
@@ -36,16 +36,15 @@ export interface AlertPostBody extends AtLeast<Alert, 'Msg'> {
 // timeSensitive - only certain time
 // onlyOnce - alert only once per day/update
 // block - not implemented yet
-// TODO implement doctypes in alert manage, and alert logic
-const baseMessageOptions = { clients: true, agents: true, timeSensitive: false, onlyOnce: false, block: false, doctypes: false } as const;
+const baseMessageOptions = { clients: true, agents: true, doctypes: false, timeSensitive: false, onlyOnce: false, block: false } as const;
 
 export const MsgType = {
 	afterUpdateLocal: { msgText: 'התראה לסוכן', msgType: '1000', options: { ...baseMessageOptions, clients: false, onlyOnce: true } },
 	clientCard: { msgText: 'כניסה לכרטיס לקוח', msgType: '2000', options: { ...baseMessageOptions } },
 	enterProducts: { msgText: 'התראה בהזמנת לקוח', msgType: '3000', options: { ...baseMessageOptions, doctypes: true } },
-	enterProductsFromHour: { msgText: 'התראה בהזמנת לקוח - מתוזמנת', msgType: '3010', options: { ...baseMessageOptions, timeSensitive: true } },
-	moveToTeudaScreen: { msgText: 'לפני סיום הזמנה', msgType: '4000', options: { ...baseMessageOptions } },
-	moveToTeudaScreenFromHour: { msgText: 'לפני סיום הזמנה - מתוזמנת', msgType: '4010', options: { ...baseMessageOptions, timeSensitive: true } },
+	enterProductsFromHour: { msgText: 'התראה בהזמנת לקוח - מתוזמנת', msgType: '3010', options: { ...baseMessageOptions, timeSensitive: true, doctypes: true } },
+	moveToTeudaScreen: { msgText: 'לפני סיום הזמנה', msgType: '4000', options: { ...baseMessageOptions, doctypes: true } },
+	moveToTeudaScreenFromHour: { msgText: 'לפני סיום הזמנה - מתוזמנת', msgType: '4010', options: { ...baseMessageOptions, timeSensitive: true, doctypes: true } },
 	newVisit: { msgText: 'ביקור חדש', msgType: '5000', options: { ...baseMessageOptions } },
 } as const;
 
