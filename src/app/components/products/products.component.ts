@@ -7599,7 +7599,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				const product = this.productsHash[fatherSon.father.ProductId.toLowerCase()] as Product2;
 
-				const ItemNetPrice = product ? product.PermPrice || product.ShowPrice || product.Price || 1 : singleSpecial.TeudaItemNetPrice;
+				const ItemNetPrice = fatherSon.father.Price || singleSpecial.TeudaItemNetPrice || product.Price || 1;
 
 				if (specialInCart) {
 					for (const son of fatherSon.son) {
@@ -7687,15 +7687,76 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		console.log(this.displayedSonsWithState$.value);
 	}
 
-	async handleSonQuantityChange(quantityType: 'single' | 'pack', item: SpecialsSonWithState) {
-		const totalQuantity = await firstValueFrom(this.sonsQuantities$);
-		// determine if changing one or more, and resolve to relevant method
+	async handleSonQuantityChange(event: Event, quantityType: 'single' | 'pack', item: SpecialsSonWithState, totalQuantity: { need: number; current: number }) {
+		// const totalQuantity = await firstValueFrom(this.sonsQuantities$);
+		const inputElement = event.target as HTMLInputElement;
+		const incomingValue = inputElement.value;
+		const valueKey = quantityType === 'single' ? 'TeudaQuantity' : 'TeudaPackQuantity';
+		const cancelEventAndResetInput = () => {
+			inputElement.value = '';
+			item[valueKey] = 0;
+
+		this.displayedSonsWithState$.next(this.displayedSonsWithState$.value);
+		};
+		const translatedQuantity = +incomingValue * (quantityType === 'single' ? 1 : item.ItemPack);
+		if (quantityType === 'pack') {
+			if ((item.qt === 1 || item.qt === 3) && !this.shouldOverrideAgentProductQuantities) {
+				cancelEventAndResetInput();
+				return;
+			}
+
+			// determine if changing one or more, and resolve to relevant method
+			if (+incomingValue > totalQuantity.current) {
+				if (+incomingValue - totalQuantity.current > translatedQuantity) {
+					this.handleSonQuantityChangeThroughInput(quantityType, item, inputElement, totalQuantity);
+					return;
+				}
+				this.handleSonQuantityChangeAddOrSubtractOne('add', quantityType, item, totalQuantity);
+				return;
+			}
+
+			if (+incomingValue < totalQuantity.current) {
+				if (totalQuantity.current - +incomingValue > translatedQuantity) {
+					this.handleSonQuantityChangeThroughInput(quantityType, item, inputElement, totalQuantity);
+					return;
+				}
+				this.handleSonQuantityChangeAddOrSubtractOne('subtract', quantityType, item, totalQuantity);
+				return;
+			}
+		}
+
+		if (quantityType === 'single') {
+			if (((item.qt === 2 || item.qt === 1) && !this.shouldOverrideAgentProductQuantities) || +incomingValue > totalQuantity.need || +incomingValue < 0) {
+				cancelEventAndResetInput();
+				return;
+			}
+
+			if (+incomingValue > totalQuantity.current) {
+				if (+incomingValue - totalQuantity.current > 1) {
+					this.handleSonQuantityChangeThroughInput(quantityType, item, inputElement, totalQuantity);
+					return;
+				}
+				this.handleSonQuantityChangeAddOrSubtractOne('add', quantityType, item, totalQuantity);
+				return;
+			}
+
+			if (+incomingValue < totalQuantity.current) {
+				if (totalQuantity.current - +incomingValue > 1) {
+					this.handleSonQuantityChangeThroughInput(quantityType, item, inputElement, totalQuantity);
+					return;
+				}
+				this.handleSonQuantityChangeAddOrSubtractOne('subtract', quantityType, item, totalQuantity);
+				return;
+			}
+		}
 	}
 
-	handleSonQuantityChangeThroughInput(quantityType: 'single' | 'pack', item: SpecialsSonWithState, totalQuantity: { need: number; current: number }) {
+	handleSonQuantityChangeThroughInput(quantityType: 'single' | 'pack', item: SpecialsSonWithState, inputElement: HTMLInputElement, totalQuantity: { need: number; current: number }) {
+		// if (quantityType === 'pack') {
 
-		if (quantityType === 'pack') {
-			
+		// }
+
+		if (quantityType === 'single') {
 		}
 	}
 

@@ -5784,19 +5784,20 @@
 				<ng-container *ngIf="concentratedSpecialsCartWithIntermediateQuantities$ | async as concentratedSpecialsCartWithIntermediateQuantities">
 					<tbody class="report-table__table-body">
 						<tr *ngFor="let ata of allSpecials$ | async; index as i" class="relative">
-							<td class="report-table__table-body-name clickable" style="white-space: break-spaces" (click)="handleOpenSpecialDialog(ata.SpecialID)">
-								<button
-									mat-raised-button
-									color="primary"
-									(click)="handleOpenConcentratedSpecialsPopup($event, concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID])"
-									*ngIf="concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID]"
-								>
-									בחר
-								</button>
-								{{ ata.Name }}
-								<span *ngIf="concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID]?.TeudaItemNetPrice">
-									({{ concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID].TeudaItemNetPrice | number : '1.0-2' : 'en-US' }})
-								</span>
+							<td
+								class="report-table__table-body-name clickable justify-center gap align-center"
+								[ngClass]="{ flex: concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID] }"
+								style="white-space: break-spaces"
+								(click)="handleOpenSpecialDialog(ata.SpecialID)"
+							>
+								<ng-container *ngIf="concentratedSpecialsCartWithIntermediateQuantities[ata.SpecialID] as specialInCart; else noExpandedSpecialBlock">
+									<button mat-raised-button color="primary" (click)="handleOpenConcentratedSpecialsPopup($event, specialInCart)">בחר</button>
+									<div>
+										{{ ata.Name }}
+										<span> ({{ specialInCart.TeudaItemNetPrice || 0 | number : '1.0-2' : 'en-US' }}) </span>
+									</div>
+								</ng-container>
+								<ng-template #noExpandedSpecialBlock> {{ ata.Name }} </ng-template>
 							</td>
 							<td class="report-table__table-body-name">
 								<div class="order-product__item-info-count-box" style="justify-content: center">
@@ -5924,8 +5925,8 @@
 											class="order-product__item-info-count-box"
 											type="text"
 											inputmode="numeric"
+											(input)="handleSonQuantityChange($event, 'single', son, quantities)"
 											min="0"
-											readonly
 											[placeholder]="son.TeudaQuantity"
 											autocomplete="off"
 											[attr.disabled]="shouldOverrideAgentProductQuantities ? null : son.qt === 1 || son.qt === 2 || null"
@@ -5945,21 +5946,27 @@
 									{{ _text.packQuantityText }} <span *ngIf="calculatePackagesTotalQuantity && son.TeudaPackQuantity">({{ son.TeudaPackQuantity * son.ItemPack | number : '1.0-3' }})</span>
 								</h6>
 								<div class="flex">
-									<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="handleSonQuantityChangeAddOrSubtractOne('add', 'pack', son, quantities)"></button>
+									<button
+										class="order-product__item-info-count-button order-product__item-info-count-button_add"
+										(click)="handleSonQuantityChangeAddOrSubtractOne('add', 'pack', son, quantities)"
+									></button>
 									<form class="flex" (input)="stopKeyupEventIfKey($event)">
 										<input
 											class="order-product__item-info-count-box"
 											type="text"
 											inputmode="numeric"
 											min="0"
-											readonly
 											[placeholder]="son.TeudaPackQuantity"
 											[attr.disabled]="shouldOverrideAgentProductQuantities ? null : son.qt === 1 || son.qt === 3 || null"
 											autocomplete="off"
 											style="font-size: 15px; font-weight: bold; border: #38d88b solid 1px; width: 50px; text-align: center"
 										/>
 									</form>
-									<button class="order-product__item-info-count-button" (click)="handleSonQuantityChangeAddOrSubtractOne('subtract', 'pack', son, quantities)" style="position: relative"></button>
+									<button
+										class="order-product__item-info-count-button"
+										(click)="handleSonQuantityChangeAddOrSubtractOne('subtract', 'pack', son, quantities)"
+										style="position: relative"
+									></button>
 								</div>
 							</div>
 						</div>
