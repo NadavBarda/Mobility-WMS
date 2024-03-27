@@ -51,12 +51,12 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy, AfterViewI
 	taskPopupTitle$ = this.taskRekStatus$.pipe(
 		map(status => {
 			switch (status) {
-				case '1':
+				case this.statusesEnum.notApproved:
 					return 'לא מאושר';
-				case '2':
-					return 'מאושר';
-				case '3':
+				case this.statusesEnum.sentForClaim:
 					return 'נשלח לתביעה';
+				case this.statusesEnum.approved:
+					return 'מאושר';
 				default:
 					return '';
 			}
@@ -65,7 +65,7 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy, AfterViewI
 
 	reclamationReasons$ = combineLatest([this._reclamation.sugRecReasons$.pipe(startWith(this._reclamation.sugRecReasons$.value)), this.taskRekStatus$]).pipe(
 		map(([reasons, status]) => {
-			return reasons.filter(reason => reason.Sug === status);
+			return reasons.filter(reason => reason.Sug === this._reclamation.getSugStatusFromRekStatus(status));
 		}),
 	);
 

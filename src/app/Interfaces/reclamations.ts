@@ -30,7 +30,8 @@ export type AllReclamationsResponse = {
 	CreateDate: Date;
 	AgentId: string;
 };
-export const RallyanceReclamationRekStatuses = ['0', '1', '2', '3'] as const;
+export const RallyanceReclamationRekStatuses = ['0', '3', '4', '5'] as const;
+export const RallyanceReclamationSugStatuses = ['1', '2'] as const;
 
 export type RallyanceReclamationSQLOptionalProps = {
 	RekStatus: typeof RallyanceReclamationRekStatuses[number];
@@ -80,7 +81,7 @@ export type RallyanceReclamationSQLResponse = {
 
 export type RallyanceReclamationReasons = {
 	ID: string;
-	Sug: string;
+	Sug: typeof RallyanceReclamationSugStatuses[number];
 	Name: string;
 };
 

@@ -84,6 +84,7 @@ export interface AllOrder {
 	originalItemPack?: number;
 	packsWeightMode?: 'boxes' | 'packs';
 	GroupSum?: string;
+	NetPrice?: number;
 }
 export interface AllOrderOverwrites extends Partial<AllOrder> {}
 

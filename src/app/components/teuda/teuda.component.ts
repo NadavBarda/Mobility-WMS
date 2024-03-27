@@ -1969,6 +1969,15 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 					order.ChangeDiscount = 0;
 					order.PriceInInput = this.form.controls.ChangePrice.value;
+
+					if (this._ss.CustomerInformation.KeepOfflinePrice === '1') {
+						order.NetPrice = this.form.controls.ChangePrice.value;
+						if (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.DiscountLogic === '2' || this._ss.CustomerInformation.DiscountLogic === '3') {
+							order.ChangeDiscount = this.dis;
+						} else {
+							order.ChangeDiscount = 0;
+						}
+					}
 				}
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
@@ -2105,34 +2114,36 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			if (MinPrice > this.HelpCantChange && BM === 4) {
 			}
 
-			let data = this.AllOrder.find(ob => ob.ProductId === ProductId);
+			const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 			// TODO How can this be undefined if it has to be in the array? Needs refactoring
-			if (data === undefined) {
+			if (order === undefined) {
 			} else {
 				if (this.form.controls.ChangeDiscount.value !== null) {
 					if (!this.form.controls.ChangeDiscount.value) {
-						if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc === OrderState.changedBothDiscountAndPrice) {
-							this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = OrderState.changedPrice;
+						if (order.IfChangePriceOrDisc === OrderState.changedBothDiscountAndPrice) {
+							order.IfChangePriceOrDisc = OrderState.changedPrice;
 						} else {
-							this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = OrderState.noChangeToProduct;
+							order.IfChangePriceOrDisc = OrderState.noChangeToProduct;
 						}
-						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = Price;
-						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = 0;
-						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price;
+						order.ChangePrice = Price;
+						order.ChangeDiscount = 0;
+						order.Price = Price;
 						localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 					} else {
-						if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc === OrderState.changedPrice) {
-							this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = OrderState.changedBothDiscountAndPrice;
+						if (order.IfChangePriceOrDisc === OrderState.changedPrice) {
+							order.IfChangePriceOrDisc = OrderState.changedBothDiscountAndPrice;
 						} else {
-							if (this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc === OrderState.noChangeToProduct) {
-								this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].IfChangePriceOrDisc = OrderState.changedDiscount;
+							if (order.IfChangePriceOrDisc === OrderState.noChangeToProduct) {
+								order.IfChangePriceOrDisc = OrderState.changedDiscount;
 							}
 						}
 
-						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangePrice = Price - this.PriceAhoz;
-						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].ChangeDiscount = this.form.controls.ChangeDiscount.value;
-						this.AllOrder[this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId))].Price = Price - this.PriceAhoz;
+						order.ChangeDiscount = this.form.controls.ChangeDiscount.value;
+						order.Price = order.ChangePrice = Price - this.PriceAhoz;
+						if (this._ss.CustomerInformation.KeepOfflinePrice === '1') {
+							order.NetPrice = Price - this.PriceAhoz;
+						}
 						localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 					}
 				}

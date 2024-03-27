@@ -14,6 +14,8 @@ import { StoreService } from './store.service';
 
 export const RALLYANCE_RECLAMATION_APP_PATH = 'reclamation-rallyance' as const;
 
+type RallyanceReclamationRekStatusesDictionaryKeys = 'noStatus' | 'notApproved' | 'sentForClaim' | 'approved';
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -31,10 +33,17 @@ export class ReclamationService {
 
 	readonly rallyanceReclamationRekStatusesDictionary = {
 		noStatus: '0',
-		notApproved: '1',
-		approved: '2',
-		sentForClaim: '3',
+		notApproved: '3',
+		sentForClaim: '4',
+		approved: '5',
 	} as const;
+
+	readonly rallyanceReclamationRekStatusesToSugStatuses = {
+		[this.rallyanceReclamationRekStatusesDictionary.approved]: '1',
+		[this.rallyanceReclamationRekStatusesDictionary.sentForClaim]: '2',
+	} as const;
+
+	readonly getSugStatusFromRekStatus = (rekStatus: typeof RallyanceReclamationRekStatuses[number]) => this.rallyanceReclamationRekStatusesToSugStatuses[rekStatus];
 
 	getReclamationTasks() {
 		return this._ss.get<RallyanceReclamationSQLResponse>(`${this.path}/for-reclamator`);
