@@ -5945,7 +5945,7 @@
 									{{ _text.packQuantityText }} <span *ngIf="calculatePackagesTotalQuantity && son.TeudaPackQuantity">({{ son.TeudaPackQuantity * son.ItemPack | number : '1.0-3' }})</span>
 								</h6>
 								<div class="flex">
-									<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="handleSonQuantityChange('add', 'pack', son)"></button>
+									<button class="order-product__item-info-count-button order-product__item-info-count-button_add" (click)="handleSonQuantityChangeAddOrSubtractOne('add', 'pack', son, quantities)"></button>
 									<form class="flex" (input)="stopKeyupEventIfKey($event)">
 										<input
 											class="order-product__item-info-count-box"
@@ -5959,7 +5959,7 @@
 											style="font-size: 15px; font-weight: bold; border: #38d88b solid 1px; width: 50px; text-align: center"
 										/>
 									</form>
-									<button class="order-product__item-info-count-button" (click)="handleSonQuantityChange('subtract', 'pack', son)" style="position: relative"></button>
+									<button class="order-product__item-info-count-button" (click)="handleSonQuantityChangeAddOrSubtractOne('subtract', 'pack', son, quantities)" style="position: relative"></button>
 								</div>
 							</div>
 						</div>
