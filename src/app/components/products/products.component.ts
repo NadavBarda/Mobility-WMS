@@ -7591,9 +7591,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			const specialQuantity = quantity;
 
+			this.handlePopulateProductHash();
+
 			const transformToFatherSonWithState = (fatherSon: SpecialsFatherSon): SpecialsFatherWithState => {
 				const [cantInteract, isReadyToBeAdded] = Array(2).fill(fatherSon.father.Quantity <= 0);
 				const Quantity = fatherSon.father.Quantity * specialQuantity;
+
+				const product = this.productsHash[fatherSon.father.ProductId.toLowerCase()] as Product2;
+
+				const ItemNetPrice = product ? product.PermPrice || product.ShowPrice || product.Price || 1 : singleSpecial.TeudaItemNetPrice;
+
 				if (specialInCart) {
 					for (const son of fatherSon.son) {
 						const sonInCart = specialInCart.order.find(ord => ord.ProductId === son.ProductId);
@@ -7602,7 +7609,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						(son as SpecialsSonWithState).TeudaQuantity = sonInCart.TeudaQuantity || 0;
 					}
 				}
-				return { ...fatherSon.father, isReadyToBeAdded, cantInteract, Quantity };
+				return { ...fatherSon.father, isReadyToBeAdded, cantInteract, Quantity, ItemNetPrice };
 			};
 
 			const concentratedSpecialsInCartEditting = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value;
@@ -7666,6 +7673,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			sonWithState.Stock = product.Stock;
 			sonWithState.qt = product.qt;
 
+			sonWithState.ProductName ||= product.Product_Name;
+
+			sonWithState.ItemNetPrice = father.ItemNetPrice;
+
 			sonWithState.TeudaPackQuantity ||= 0;
 			sonWithState.TeudaQuantity ||= 0;
 
@@ -7676,8 +7687,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		console.log(this.displayedSonsWithState$.value);
 	}
 
-	async handleSonQuantityChange(mode: 'add' | 'subtract', quantityType: 'single' | 'pack', item: SpecialsSonWithState) {
+	async handleSonQuantityChange(quantityType: 'single' | 'pack', item: SpecialsSonWithState) {
 		const totalQuantity = await firstValueFrom(this.sonsQuantities$);
+		// determine if changing one or more, and resolve to relevant method
+	}
+
+	handleSonQuantityChangeThroughInput(quantityType: 'single' | 'pack', item: SpecialsSonWithState, totalQuantity: { need: number; current: number }) {
+
+		if (quantityType === 'pack') {
+			
+		}
+	}
+
+	handleSonQuantityChangeAddOrSubtractOne(mode: 'add' | 'subtract', quantityType: 'single' | 'pack', item: SpecialsSonWithState, totalQuantity: { need: number; current: number }) {
 		const key = quantityType === 'single' ? 'TeudaQuantity' : 'TeudaPackQuantity';
 		const quantityTranslate = (key: string) => 1 * (key === 'TeudaQuantity' ? 1 : item.ItemPack);
 		if (mode === 'add' && totalQuantity.current + quantityTranslate(key) <= totalQuantity.need) {
@@ -7728,6 +7750,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				son.previousTeudaQuantity = son.TeudaQuantity;
 				son.previousTeudaPackQuantity = son.TeudaPackQuantity;
 				son.ItemPack ||= 1;
+				son.ItemNetPrice ||= father.ItemNetPrice;
 			}
 		}
 
@@ -7850,9 +7873,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				CPP: product.CPP,
 				ChangePrice: 0,
 				ChangeDiscount: 0,
-				Price: singleSpecial.TeudaItemNetPrice,
-				ArizotPrice: son.TeudaPackQuantity * son.ItemPack * singleSpecial.TeudaItemNetPrice || 0,
-				YehidotPrice: son.TeudaQuantity * singleSpecial.TeudaItemNetPrice || 0,
+				Price: son.ItemNetPrice,
+				ArizotPrice: son.TeudaPackQuantity * son.ItemPack * son.ItemNetPrice || 0,
+				YehidotPrice: son.TeudaQuantity * son.ItemNetPrice || 0,
 				TeudaPackQuantity: son.TeudaPackQuantity,
 				TeudaQuantity: son.TeudaQuantity,
 				TeudaBonusQuantity: 0,
@@ -7862,7 +7885,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				TeudaItemRemark: 'מבצע ' + singleSpecial.SpecialID,
 				Duplicate: 'false',
 				DuplicateOrder: String(this.isDuplicateOrder),
-				PermPrice: singleSpecial.TeudaItemNetPrice,
+				PermPrice: son.ItemNetPrice,
 				PriceInInput: product.Price,
 				Ptve: this._ss.VersionNumber,
 				StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
