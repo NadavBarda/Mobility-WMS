@@ -1604,6 +1604,15 @@ export class StoreService {
 		return this.get('mobil/get-teudot-for-agent/with-status/' + agent);
 	}
 
+	getTotalTeudotNumberForAgentThatNeedsConfirm(agent = this.AgentIdConnected) {
+		return this.get<{ total: number }>('mobil/get-teudot-for-agent/with-status/' + agent + '/count');
+	}
+
+	changeTeudotStatusToConfirmed(TeudaNum: string) {
+		const payload = { TeudaNum, withAgentId: this.AgentIdConnected };
+		return this.patch('mobil/edit-teuda-status-after-confirm/', payload);
+	}
+
 	postTeudaStatusChangeOnestring(value) {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/edit-teuda-status-onestring/' + value);
 	}

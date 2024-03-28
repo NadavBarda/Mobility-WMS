@@ -110,6 +110,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	Datetwo;
 
+	doesHaveTeudotForConfirming$ = new BehaviorSubject({ shouldShowButton: false, total: 0 });
+
 	datedate = '';
 	datetime = '';
 
@@ -246,8 +248,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._receipts.refreshReceiptsParameters();
 		this._docMin.refresh();
 		this.hasMinDocTeuda = this._docMin.hasMinDocTeuda;
-
-		this.handleGetTeudotForConfirm();
 
 		this.online = window.navigator.onLine;
 
@@ -392,6 +392,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this._ss.UserNameConnected = localStorage.getItem('UserName');
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+
+		this.handleShowTeudotNumberForConfirm();
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
@@ -807,18 +809,24 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.router.navigate(['home']);
 	}
 
-	handleGetTeudotForConfirm() {
+	handleShowTeudotNumberForConfirm() {
 		if (this._ss.CustomerInformation.EditTeuda !== '3') return;
 
-		this._ss.getAllTeudotForAgentConfirm().subscribe({
+		this.doesHaveTeudotForConfirming$.next({ shouldShowButton: true, total: 0 });
+
+		this._ss.getTotalTeudotNumberForAgentThatNeedsConfirm().subscribe({
 			next: res => {
 				if (typeof res === 'string') {
-					alert('לא ניתן להביא תעודות לאישור כעת, נסה שנית מאוחר יותר');
+					this.doesHaveTeudotForConfirming$.next({ shouldShowButton: false, total: 0 });
 					return;
 				}
-				const teudot = res.recordset;
+				this.doesHaveTeudotForConfirming$.next({ shouldShowButton: true, total: res.recordset[0]?.total || 0 });
 			},
 		});
+	}
+
+	navigateToTeudotForConfirm() {
+		this.router.navigate(['teudot-for-confirm']);
 	}
 
 	async handleCheckForDuplicateCreditOrder(): Promise<'none' | 'exists' | 'error'> {

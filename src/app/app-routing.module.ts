@@ -313,6 +313,7 @@ const routes: Routes = [
 	{ path: 'temporary-password', component: PasswordForBypassComponent },
 	{ path: 'tests', component: BarcodeReaderComponent },
 	{ path: 'teuda', component: TeudaComponent, canActivate: [CanEnterPageGuard], title: `${HOST} - Teuda` },
+	{ path: 'teudot-for-confirm', component: DohotbizoimazmanotComponent },
 	{
 		path: 'truck-distribution',
 		title: `${HOST} - Truck Distribution`,

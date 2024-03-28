@@ -44,13 +44,14 @@ export class B2bService {
 
 	private initialInit() {
 		this.admin$.subscribe(newValue => {
-			this.isB2BAgent$.next(newValue && newValue.toLowerCase().includes('b2b'));
-			this.isB2BAgentNoPricesAndNoParameters$.next(newValue && (newValue.toLowerCase().includes('b2bp') || newValue.toLowerCase().includes('b2bm')));
-			this.isB2BAgentAndNoDiscountsAndDates$.next(newValue && (newValue.toLowerCase().includes('b2bei') || newValue.toLowerCase().includes('b2bnh')));
+			newValue ??= newValue.toLowerCase() as AdminTypes;
+			this.isB2BAgent$.next(newValue && newValue.includes('b2b'));
+			this.isB2BAgentNoPricesAndNoParameters$.next(newValue && (newValue.includes('b2bp') || newValue.includes('b2bm')));
+			this.isB2BAgentAndNoDiscountsAndDates$.next(newValue && (newValue.includes('b2bei') || newValue.includes('b2bnh')));
 			this.isB2BAgentAndNoDiscountsAndDatesWithoutAlertWhenEnter$.next(this.isB2BAgentAndNoDiscountsAndDates$.value && newValue !== 'b2bei');
 			this.isAdminUser$.next(newValue === 'true');
 			this.shouldStopLoginIfAlreadyLoggedIn$.next(!newValue || !newValue.includes('catalog'));
-			this.canClickOnProductExtraInfoTriangle$.next(newValue && newValue.toLowerCase().includes('b2b1'));
+			this.canClickOnProductExtraInfoTriangle$.next(this.isB2BAgent$.value && newValue.includes('b2b1'));
 		});
 	}
 
