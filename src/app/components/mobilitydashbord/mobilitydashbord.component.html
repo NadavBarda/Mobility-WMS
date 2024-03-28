@@ -90,7 +90,7 @@
 						<tr class="fixed-table-footers">
 							<th *ngFor="let row of selectedTeudaWithEditTotalsArray">
 								<span class="footer-separator"></span>
-								{{ selectedTeudaTotals[row] !== undefined ? ( selectedTeudaTotals[row] | number : '1.0-2') : row }}
+								{{ selectedTeudaTotals[row] !== undefined ? (selectedTeudaTotals[row] | number : '1.0-2') : row }}
 							</th>
 						</tr>
 					</table>
@@ -497,12 +497,7 @@
 											<th class="report-table__table-head-name">
 												<app-mobilitydashbord-table-header title="תעודה" [headerForm]="headerSearchForm"> </app-mobilitydashbord-table-header>
 											</th>
-											<th
-												class="report-table__table-head-quantity"
-												*ngIf="((_ss.CustomerInformation.EditTeuda === '1' && !isB2BPage) || (_ss.CustomerInformation.EditTeuda === '2' && isB2BPage)) && isActualAdmin"
-											>
-												ערוך תעודה
-											</th>
+											<th class="report-table__table-head-quantity" *ngIf="canEditTeuda">ערוך תעודה</th>
 											<th class="report-table__table-head-code">
 												<app-mobilitydashbord-table-header title="שם לקוח" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
 											</th>
@@ -574,10 +569,7 @@
 											>
 												{{ t.TeudaNewNum }}
 											</td>
-											<td
-												class="report-table__table-body-name"
-												*ngIf="((_ss.CustomerInformation.EditTeuda === '1' && !isB2BPage) || (_ss.CustomerInformation.EditTeuda === '2' && isB2BPage)) && isActualAdmin"
-											>
+											<td class="report-table__table-body-name" *ngIf="canEditTeuda">
 												<button (click)="EditTeuda(t.TeudaNewNum, t.TeudaNum, index)" *ngIf="t.TeudaStatus && t.TeudaStatus !== 1 && t.TeudaStatus !== 0 && t.TeudaStatus !== 3">
 													<span>ערוך</span>
 												</button>
@@ -617,6 +609,15 @@
 											<td class="report-table__table-body-quantity" *ngIf="isActualAdmin">
 												<div class="dashboard-tables__table-button" *ngIf="t.Status === 2 && LoaingConfirm === false" (click)="AdminConfirmOrder(t.TeudaNum)" style="color: #38d88b">
 													הגדר
+												</div>
+												<!-- TODO update teuda to teudastatus = 4 backend -->
+												<div
+													class="dashboard-tables__table-button"
+													*ngIf="_ss.CustomerInformation.EditTeuda === '3' && t.TeudaStatus === 3 && LoaingConfirm === false"
+													(click)="(true)"
+													style="color: #38d88b"
+												>
+													אשר
 												</div>
 											</td>
 											<td class="report-table__table-body-quantity" *ngIf="_ss.CustomerInformation.PrintOrder === '1'">

@@ -3,7 +3,7 @@ import { BehaviorSubject, map } from 'rxjs';
 import { AdminTypes } from '../Interfaces/users';
 import { StoreService } from './store.service';
 
-export const B2B_USERS = ['b2b', 'b2bp', 'b2bl', 'b2blm', 'b2bei', 'b2bnh'];
+export const B2B_USERS = ['b2b', 'b2bp', 'b2bl', 'b2blm', 'b2bei', 'b2bnh', 'b2b1'];
 
 @Injectable({
 	providedIn: 'root',
@@ -26,6 +26,8 @@ export class B2bService {
 	isB2BAgentAndNoDiscountsAndDatesWithoutAlertWhenEnter$ = new BehaviorSubject(false);
 	canSeeDebtsAsB2B = new BehaviorSubject(false);
 
+	canClickOnProductExtraInfoTriangle$ = new BehaviorSubject(false);
+
 	isAdminUser$ = new BehaviorSubject(false);
 
 	//template
@@ -36,9 +38,9 @@ export class B2bService {
 
 	shouldStopLoginIfAlreadyLoggedIn$ = new BehaviorSubject(false);
 
-	readonly entryTeudaText = `מינימום לאספקה 5000 ש"ח`
+	readonly entryTeudaText = `מינימום לאספקה 5000 ש"ח`;
 	readonly confirmBeforeSendText = `אני מאשר הזמנה זו ומתחייב לתשלומה המלא ,גם אם לא אצרוך את
-	ההזמנה מכל סיבה שהיא שאינה תלויה בספק.`
+	ההזמנה מכל סיבה שהיא שאינה תלויה בספק.`;
 
 	private initialInit() {
 		this.admin$.subscribe(newValue => {
@@ -48,6 +50,7 @@ export class B2bService {
 			this.isB2BAgentAndNoDiscountsAndDatesWithoutAlertWhenEnter$.next(this.isB2BAgentAndNoDiscountsAndDates$.value && newValue !== 'b2bei');
 			this.isAdminUser$.next(newValue === 'true');
 			this.shouldStopLoginIfAlreadyLoggedIn$.next(!newValue || !newValue.includes('catalog'));
+			this.canClickOnProductExtraInfoTriangle$.next(newValue && newValue.toLowerCase().includes('b2b1'));
 		});
 	}
 

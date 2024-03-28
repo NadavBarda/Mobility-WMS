@@ -247,6 +247,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._docMin.refresh();
 		this.hasMinDocTeuda = this._docMin.hasMinDocTeuda;
 
+		this.handleGetTeudotForConfirm();
+
 		this.online = window.navigator.onLine;
 
 		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) {
@@ -803,6 +805,20 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	BackToHome() {
 		this.router.navigate(['home']);
+	}
+
+	handleGetTeudotForConfirm() {
+		if (this._ss.CustomerInformation.EditTeuda !== '3') return;
+
+		this._ss.getAllTeudotForAgentConfirm().subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					alert('לא ניתן להביא תעודות לאישור כעת, נסה שנית מאוחר יותר');
+					return;
+				}
+				const teudot = res.recordset;
+			},
+		});
 	}
 
 	async handleCheckForDuplicateCreditOrder(): Promise<'none' | 'exists' | 'error'> {
