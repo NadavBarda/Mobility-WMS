@@ -110,6 +110,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	Datetwo;
 
+	doesHaveTeudotForConfirming$ = new BehaviorSubject({ shouldShowButton: false, total: 0 });
+
 	datedate = '';
 	datetime = '';
 
@@ -390,6 +392,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this._ss.UserNameConnected = localStorage.getItem('UserName');
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+
+		this.handleShowTeudotNumberForConfirm();
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
@@ -803,6 +807,26 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	BackToHome() {
 		this.router.navigate(['home']);
+	}
+
+	handleShowTeudotNumberForConfirm() {
+		if (this._ss.CustomerInformation.EditTeuda !== '3') return;
+
+		this.doesHaveTeudotForConfirming$.next({ shouldShowButton: true, total: 0 });
+
+		this._ss.getTotalTeudotNumberForAgentThatNeedsConfirm().subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					this.doesHaveTeudotForConfirming$.next({ shouldShowButton: false, total: 0 });
+					return;
+				}
+				this.doesHaveTeudotForConfirming$.next({ shouldShowButton: true, total: res.recordset[0]?.total || 0 });
+			},
+		});
+	}
+
+	navigateToTeudotForConfirm() {
+		this.router.navigate(['teudot-for-confirm']);
 	}
 
 	async handleCheckForDuplicateCreditOrder(): Promise<'none' | 'exists' | 'error'> {

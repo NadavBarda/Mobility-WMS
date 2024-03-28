@@ -94,6 +94,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	isLoadingDistributionManager = location.pathname.includes('truck-distribution-or-loading');
 	isRegularDashboard = !this.isB2BPage && !this.isLikutManager && !this.isAutoluxb2bDashboard;
 	isActualAdmin = false;
+	canEditTeuda = false;
 
 	isNonProduction = !environment.production;
 
@@ -173,6 +174,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				this.isActualAdmin = true;
 			}
 		}
+
+		this.canEditTeuda =
+			((this._ss.CustomerInformation.EditTeuda === '1' || this._ss.CustomerInformation.EditTeuda === '3') && this.isActualAdmin) ||
+			(this.isB2BPage && this._ss.CustomerInformation.EditTeuda === '2');
 
 		//TODO refactor to one if statement
 		if (

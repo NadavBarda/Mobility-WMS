@@ -3,11 +3,12 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, debounceTime, map, Observable, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, concatMap, debounceTime, forkJoin, map, merge, Observable, Subject, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { TextService } from 'src/app/services/text.service';
 import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/functions';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 type DocType = {
 	DocType: string;
@@ -21,6 +22,7 @@ const pathsToPage = {
 	'brands-admin': 'brandsAdmin',
 	brands: 'brands',
 	'dohot-bizoim-azmanot': 'bizoimAzmanot',
+	'teudot-for-confirm': 'teudotForConfirm',
 } as const;
 
 type PossiblePaths = keyof typeof pathsToPage;
@@ -32,7 +34,7 @@ type PageMode = typeof pathsToPage[PossiblePaths];
 	styleUrls: ['./dohotbizoimazmanot.component.scss'],
 })
 export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, public _text: TextService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, public _text: TextService, private snackbar: MatSnackBar) {}
 
 	public form = this._fb.group({
 		Search: [''],
@@ -50,6 +52,8 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	LoadingSeeTeuda = false;
 	SeeTeudaLoaded = false;
 
+	loadingChangeStatusTeuda = false;
+
 	selectedTeudaToOpenPopup = null;
 
 	destroy$: Subject<void> = new Subject();
@@ -64,8 +68,17 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 	isNotReclamation$ = this.pageMode$.pipe(map(page => page !== 'reclamation'));
 	isRemarkPopupOpen = false;
+	isNotTeudotForConfirm$ = this.pageMode$.pipe(map(page => page !== 'teudotForConfirm'));
+	shouldSearchBarBeVisible$ = this.isNotTeudotForConfirm$.pipe(map(Boolean));
+	shouldShowFilterAndTotalRow$ = forkJoin([this.isNotReclamation$, this.isNotTeudotForConfirm$]).pipe(map(([isNotReclamation, isNotTeudotForConfirm]) => isNotReclamation && isNotTeudotForConfirm));
 
-	title$ = this.pageMode$.pipe(map(page => this.getPageTitle(page)));
+	selectedTeudaNumForConfirm$ = new BehaviorSubject<string>(null);
+	// TODO figure out requirements for this
+	doesHaveAgentIdColumn$ = new BehaviorSubject<boolean>(false);
+
+	title$ = this.pageMode$.pipe(map(this.getPageTitle));
+
+	lastColumnTitle$ = this.pageMode$.pipe(map(this.getLastColumnTitle));
 
 	docTypes;
 	docTypesControl = new FormControl<Array<DocType>>([], { nonNullable: true });
@@ -406,6 +419,31 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		}, this.docTypeHash);
 	}
 
+	sendToConfirm(teudaNum: string) {
+		this.loadingChangeStatusTeuda = true;
+
+		this._ss.changeTeudotStatusToConfirmed(teudaNum).subscribe({
+			next: res => {
+				this.loadingChangeStatusTeuda = false;
+
+				if (typeof res === 'string') {
+					alert('לא ניתן לאשר תעודה זו, נסה שנית מאוחר יותר');
+					return;
+				}
+
+				this.snackbar.open(`תעודה ${teudaNum} אושרה בהצלחה`, 'סגור', { duration: 3000, direction: 'rtl' });
+				this.selectedTeudaNumForConfirm$.next(null);
+
+				this.resolveInitialDatabaseCall();
+
+			},
+			error: () => {
+				alert('שגיאת שרת, נסה שנית מאוחר יותר');
+				this.loadingChangeStatusTeuda = false;
+			},
+		});
+	}
+
 	resolveInitialDatabaseCall() {
 		const callbackAfterSubscribing = (HTTPRequest: Observable<any>) =>
 			HTTPRequest.pipe(takeUntil(this.destroy$)).subscribe({
@@ -449,6 +487,9 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			case 'reclamation':
 				callbackAfterSubscribing(this._ss.handleGetAllReclamationOrders());
 				break;
+			case 'teudotForConfirm':
+				callbackAfterSubscribing(this._ss.getAllTeudotForAgentConfirm());
+				break;
 
 			default:
 				//bizoimAzmanot
@@ -471,6 +512,8 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 				return 'brandsAdmin';
 			case includes('brands'):
 				return 'brands';
+			case includes('teudot-for-confirm'):
+				return 'teudotForConfirm';
 
 			default:
 				return 'bizoimAzmanot';
@@ -487,9 +530,21 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 				return 'ביצועים תעודות B2B';
 			case 'reclamation':
 				return 'תעודות רקלמציה';
+			case 'teudotForConfirm':
+				return 'תעודות לאישור';
 
 			default:
 				return 'ביצועים תעודות';
+		}
+	}
+
+	getLastColumnTitle(page: PageMode) {
+		switch (page) {
+			case 'teudotForConfirm':
+				return 'אשר';
+
+			default:
+				return 'סמן';
 		}
 	}
 }
