@@ -76,10 +76,15 @@
 								</thead>
 								<tbody class="report-table__table-body">
 									<tr *ngFor="let t of AllOrdersBitzoimPerAgent; let i = index">
-										<td class="report-table__table-body-name clickable" *ngIf="t.TeudaNewNum.length < 1" style="color: red" (click)="seeTeuda(t.TeudaNum, i)">
+										<td
+											class="report-table__table-body-name clickable"
+											*ngIf="t.TeudaNewNum.length < 1"
+											style="color: red"
+											(click)="seeTeuda(t.TeudaNum, i, t.TeudaNum.toString().slice(7, 13))"
+										>
 											{{ t.TeudaNum.toString().slice(7, 13) }}
 										</td>
-										<td class="report-table__table-body-name clickable" *ngIf="t.TeudaNewNum.length > 1" style="color: #38d88b" (click)="seeTeuda(t.TeudaNum, i)">
+										<td class="report-table__table-body-name clickable" *ngIf="t.TeudaNewNum.length > 1" style="color: #38d88b" (click)="seeTeuda(t.TeudaNum, i, t.TeudaNewNum)">
 											{{ t.TeudaNewNum }}
 										</td>
 										<td class="report-table__table-body-name">{{ t.Client_Name }}</td>
@@ -106,7 +111,7 @@
 										</td>
 										<ng-template #teudotForConfirmBlock>
 											<td class="report-table__table-body-quantity">
-												<button mat-raised-button (click)="selectedTeudaNumForConfirm$.next(t.TeudaNewNum)" color="primary">אשר</button>
+												<button mat-raised-button (click)="selectedTeudaNumForConfirm$.next({ TeudaNum: t.TeudaNum, TeudaNewNum: t.TeudaNewNum })" color="primary">אשר</button>
 											</td>
 										</ng-template>
 									</tr>
@@ -140,109 +145,6 @@
 				</div>
 			</div>
 		</section>
-
-		<div *ngIf="Last === true" style="margin-top: 100px; margin-right: 20px" dir="rtl">
-			<div class="dashboard-tables__row dashboard-tables__row_scroll" style="width: 100%">
-				<table class="dashboard-tables__table-big table" cellspacing="0" style="height: 800px">
-					<thead class="table__head">
-						<tr>
-							<th class="report-table__table-head-quantity">שם מוצר</th>
-							<th class="report-table__table-head-quantity">יחידות</th>
-							<th class="report-table__table-head-quantity">{{ _text.packQuantityText }}</th>
-							<th class="report-table__table-head-quantity">בונוס</th>
-							<ng-container *ngIf="canSeePrices">
-								<th class="report-table__table-head-quantity">מחיר</th>
-								<th class="report-table__table-head-quantity">מחיר נטו</th>
-								<th class="report-table__table-head-quantity">הנחה</th>
-								<th class="report-table__table-head-quantity">סכום שורה</th>
-							</ng-container>
-						</tr>
-					</thead>
-					<tbody id="second-table" class="table__body" style="height: 800px">
-						<tr class="dashboard-tables__table-big-row dashboard-tables__table-big-row_active" *ngFor="let t of TeudotTableEach">
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.ProductName }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaQuantity }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaPackQuantity }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaBonusQuantity }}</b>
-							</td>
-							<ng-container *ngIf="canSeePrices">
-								<td class="report-table__table-head-quantity">
-									<b>{{ t.TeudaPrice | number : '1.0-2' : 'en-US' }}</b>
-								</td>
-								<td class="report-table__table-head-quantity">
-									<b>{{ t.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}</b>
-								</td>
-								<td class="report-table__table-head-quantity">
-									<b>{{ t.TeudaItemDiscount | number : '1.0-2' : 'en-US' }}</b>
-								</td>
-								<td class="report-table__table-head-quantity">
-									<b>{{ t.TeudaTotalRow | number : '1.0-2' : 'en-US' }}</b>
-								</td>
-							</ng-container>
-						</tr>
-					</tbody>
-				</table>
-			</div>
-		</div>
-
-		<div *ngIf="Each === true" style="margin-top: 100px; margin-right: 20px" dir="rtl">
-			<div class="dashboard-tables__row dashboard-tables__row_scroll" style="height: 500px">
-				<table class="dashboard-tables__table-big table" cellspacing="0" style="height: 800px">
-					<thead class="table__head">
-						<tr>
-							<th class="report-table__table-head-quantity">שם מוצר</th>
-							<th class="report-table__table-head-quantity">יחידות</th>
-							<th class="report-table__table-head-quantity">{{ _text.packQuantityText }}</th>
-							<th class="report-table__table-head-quantity">בונוס</th>
-							<ng-container *ngIf="canSeePrices">
-								<th class="report-table__table-head-quantity">מחיר</th>
-								<th class="report-table__table-head-quantity">מחיר נטו</th>
-								<th class="report-table__table-head-quantity">הנחה</th>
-								<th class="report-table__table-head-quantity">סכום שורה</th>
-							</ng-container>
-						</tr>
-					</thead>
-					<tbody id="second-table" class="table__body" style="height: 800px">
-						<tr class="dashboard-tables__table-big-row dashboard-tables__table-big-row_active" *ngFor="let t of TeudotEach">
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.ProductName }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaQuantity }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaPackQuantity }}</b>
-							</td>
-							<td class="report-table__table-head-quantity">
-								<b>{{ t.TeudaBonusQuantity }}</b>
-							</td>
-							<ng-container *ngIf="canSeePrices">
-								<td class="report-table__table-head-quantity">
-									<b>{{ t.TeudaPrice | number : '1.0-2' : 'en-US' }}</b>
-								</td>
-								<td class="report-table__table-head-quantity">
-									<b>{{ t.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}</b>
-								</td>
-								<td class="report-table__table-head-quantity">
-									<b>{{ t.TeudaItemDiscount | number : '1.0-2' : 'en-US' }}</b>
-								</td>
-								<td class="report-table__table-head-quantity">
-									<b>{{ t.TeudaTotalRow | number : '1.0-2' : 'en-US' }}</b>
-								</td>
-							</ng-container>
-						</tr>
-					</tbody>
-				</table>
-			</div>
-		</div>
-
 		<!--  end dashboard-tables markup  -->
 	</div>
 
@@ -291,18 +193,27 @@
 
 	<div class="popup" *ngIf="LoadingSeeTeuda || SeeTeudaLoaded" style="z-index: 555">
 		<div class="overlay" (click)="handleClosePopup()"></div>
-		<div class="product-detail__title" *ngIf="selectedTeudaToOpenPopup?.Client_Name">
-			{{ selectedTeudaToOpenPopup?.Client_Name }}
+		<div class="product-detail__title">
+			<span *ngIf="selectedTeudaToOpenPopup?.Client_Name">
+				{{ selectedTeudaToOpenPopup.Client_Name }}
+			</span>
+			<span *ngIf="selectedTeudaNum">
+				{{ selectedTeudaNum }}
+			</span>
+			<div class="remarks" *ngIf="(remarks.length || selectedTeudaToOpenPopup.remark) && !isRemarkPopupOpen">
+				<span *ngIf="selectedTeudaToOpenPopup.remark" style="font-weight: 700">הערת תעודה ראשית: {{ selectedTeudaToOpenPopup.remark }}</span
+				><button *ngIf="remarks.length" mat-raised-button color="primary" (click)="isRemarkPopupOpen = true">הצג הערות</button>
+			</div>
 		</div>
-		<div class="product-detail__title remarks" *ngIf="(remarks.length || selectedTeudaToOpenPopup.remark) && !isRemarkPopupOpen">
-			<span *ngIf="selectedTeudaToOpenPopup.remark" style="font-weight: 700">הערת תעודה ראשית: {{ selectedTeudaToOpenPopup.remark }}</span
-			><button *ngIf="remarks.length" mat-raised-button color="primary" (click)="isRemarkPopupOpen = true">הצג הערות</button>
-		</div>
-		<div class="product-detail-popup popup__content" *ngIf="!isRemarkPopupOpen; else elseBlock">
+		<div
+			class="product-detail-popup popup__content"
+			[ngClass]="{ 'with-remark': (remarks.length || selectedTeudaToOpenPopup.remark) && !isRemarkPopupOpen }"
+			*ngIf="!isRemarkPopupOpen; else elseBlock"
+		>
 			<div class="popup__close" (click)="handleClosePopup()" style="width: 30px; height: 30px; background-color: black" *ngIf="!LoadingSeeTeuda"></div>
 			<div class="product-detail__wrapper">
 				<table *ngIf="SeeTeudaLoaded">
-					<tr>
+					<tr class="fixed-table-headers">
 						<th #teudotTableNames>שם פריט</th>
 						<th>קוד פריט</th>
 						<th>יחידות</th>
@@ -316,19 +227,57 @@
 						</ng-container>
 						<th>הערה</th>
 					</tr>
-					<tr *ngFor="let pte of TeudotTableEach.length ? TeudotTableEach : TeudotEach">
-						<td>{{ pte.ProductName }}</td>
-						<td>{{ pte.ProductId }}</td>
-						<td>{{ pte.TeudaQuantity }}</td>
-						<td>{{ pte.TeudaPackQuantity }}</td>
-						<td>{{ pte.TeudaBonusQuantity }}</td>
-						<ng-container *ngIf="canSeePrices">
-							<td>{{ pte.TeudaPrice }}</td>
-							<td>{{ pte.TeudaItemDiscount }}</td>
-							<td>{{ pte.TeudaItemNetPrice | number : '1.0-2' }}</td>
-							<td>{{ pte.TeudaTotalRow | number : '1.0-2' }}</td>
-						</ng-container>
-						<td>{{ pte.TeudaItemRemark }}</td>
+					<ng-container *ngIf="isNotTeudotForConfirm$ | async; else teudotForConfirmBlock">
+						<tr *ngFor="let pte of TeudotTableEach.length ? TeudotTableEach : TeudotEach">
+							<td>{{ pte.ProductName }}</td>
+							<td>{{ pte.ProductId }}</td>
+							<td>{{ pte.TeudaQuantity | number : '1.0-3' }}</td>
+							<td>{{ pte.TeudaPackQuantity | number : '1.0-3' }}</td>
+							<td>{{ pte.TeudaBonusQuantity | number : '1.0-3' }}</td>
+							<ng-container *ngIf="canSeePrices">
+								<td>{{ pte.TeudaPrice | number : '1.0-3' }}</td>
+								<td>{{ pte.TeudaItemDiscount | number : '1.0-2' }}</td>
+								<td>{{ pte.TeudaItemNetPrice | number : '1.0-3' }}</td>
+								<td>{{ pte.TeudaTotalRow | number : '1.0-3' }}</td>
+							</ng-container>
+							<td>{{ pte.TeudaItemRemark }}</td>
+						</tr>
+					</ng-container>
+					<ng-template #teudotForConfirmBlock>
+						<tr *ngFor="let pte of TeudotTableEach.length ? TeudotTableEach : TeudotEach">
+							<td>{{ pte.ProductName }}</td>
+							<td>{{ pte.ProductId }}</td>
+							<td>
+								<app-dohot-bizoim-azmanot-table-data [currentData]="pte.TeudaQuantity" [previousData]="pte.previousTeudaQuantity"></app-dohot-bizoim-azmanot-table-data>
+							</td>
+							<td>
+								<app-dohot-bizoim-azmanot-table-data [currentData]="pte.TeudaPackQuantity" [previousData]="pte.previousTeudaPackQuantity"></app-dohot-bizoim-azmanot-table-data>
+							</td>
+							<td>
+								<app-dohot-bizoim-azmanot-table-data [currentData]="pte.TeudaBonusQuantity" [previousData]="pte.previousTeudaBonusQuantity"></app-dohot-bizoim-azmanot-table-data>
+							</td>
+							<ng-container *ngIf="canSeePrices">
+								<td>
+									<app-dohot-bizoim-azmanot-table-data [currentData]="pte.TeudaPrice" [previousData]="pte.previousTeudaPrice"></app-dohot-bizoim-azmanot-table-data>
+								</td>
+								<td>
+									<app-dohot-bizoim-azmanot-table-data [currentData]="pte.TeudaItemDiscount" [previousData]="pte.previousTeudaItemDiscount"></app-dohot-bizoim-azmanot-table-data>
+								</td>
+								<td>
+									<app-dohot-bizoim-azmanot-table-data [currentData]="pte.TeudaItemNetPrice" [previousData]="pte.previousTeudaItemNetPrice"></app-dohot-bizoim-azmanot-table-data>
+								</td>
+								<td>
+									<app-dohot-bizoim-azmanot-table-data [currentData]="pte.TeudaTotalRow" [previousData]="pte.previousTeudaTotalRow"></app-dohot-bizoim-azmanot-table-data>
+								</td>
+							</ng-container>
+							<td>{{ pte.TeudaItemRemark }}</td>
+						</tr>
+					</ng-template>
+					<tr class="fixed-table-footers">
+						<th *ngFor="let row of selectedTeudaTotalsArray">
+							<span class="footer-separator"></span>
+							{{ selectedTeudaTotals[row] !== undefined ? (selectedTeudaTotals[row] | number : '1.0-2') : row }}
+						</th>
 					</tr>
 				</table>
 				<div class="product-detail__wrapper__already-sent" *ngIf="LoadingSeeTeuda">
@@ -357,26 +306,29 @@
 			</div>
 		</ng-template>
 	</div>
-	<div class="popup" *ngIf="selectedTeudaNumForConfirm$ | async as teudanum" style="z-index: 655">
-		<div class="overlay" (click)="selectedTeudaNumForConfirm$.next(null)"></div>
-		<div class="product-detail-popup popup__content">
-			<div class="popup__close" (click)="selectedTeudaNumForConfirm$.next(null)" style="width: 30px; height: 30px; background-color: black"></div>
-			<div class="product-detail__wrapper">
-				<div class="grid" *ngIf="!loadingChangeStatusTeuda" style="grid-template-columns: repeat(1, 1fr); grid-template-rows: 1fr 2fr">
-					<h2 class="text-align-center rtl">האם הנך בטוח שתרצה לאשר את תעודה מספר {{ teudanum }} ?</h2>
-					<div class="product-detail__wrapper__already-sent" style="height: initial; flex-direction: row">
-						<button mat-raised-button (click)="sendToConfirm(teudanum)" color="primary">שלח</button>
-						<button mat-raised-button (click)="selectedTeudaNumForConfirm$.next(null)">בטל</button>
-					</div>
-				</div>
-
-				<div class="product-detail__wrapper__already-sent" *ngIf="loadingChangeStatusTeuda">
-					טוען , אנא המתינו...
-					<mat-spinner diameter="50" color="primary"></mat-spinner>
+	<ng-container *ngIf="selectedTeudaNumForConfirm$ | async as teudaState">
+		<div class="popup" *ngIf="teudaState.TeudaNum" style="z-index: 655">
+			<div class="overlay" (click)="closeTeudaNumForConfirm()"></div>
+			<div class="product-detail-popup popup__content">
+				<div class="popup__close" (click)="closeTeudaNumForConfirm()" style="width: 30px; height: 30px; background-color: black"></div>
+				<div class="product-detail__wrapper">
+					<ng-container [ngSwitch]="teudaForConfirmLoadingState$ | async">
+						<div class="grid" *ngSwitchCase="'idle'" style="grid-template-columns: repeat(1, 1fr); grid-template-rows: 1fr 2fr">
+							<h2 class="text-align-center rtl">האם הנך בטוח שתרצה לאשר את תעודה מספר {{ teudaState.TeudaNewNum }} ?</h2>
+							<div class="product-detail__wrapper__already-sent" style="height: initial; flex-direction: row">
+								<button mat-raised-button (click)="sendToConfirm(teudaState.TeudaNum, teudaState.TeudaNewNum)" color="primary">שלח</button>
+								<button mat-raised-button (click)="closeTeudaNumForConfirm()">בטל</button>
+							</div>
+						</div>
+						<div class="product-detail__wrapper__already-sent" *ngSwitchCase="'loading'">
+							טוען , אנא המתינו...
+							<mat-spinner diameter="50" color="primary"></mat-spinner>
+						</div>
+					</ng-container>
 				</div>
 			</div>
 		</div>
-	</div>
+	</ng-container>
 </div>
 
 <div class="popup" *ngIf="isRemarkPopupOpen">

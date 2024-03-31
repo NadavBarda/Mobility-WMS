@@ -8,6 +8,7 @@ import { HttpClient } from '@angular/common/http';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { AlertService } from 'src/app/services/alert.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
+import { decompress } from 'lz-string';
 
 @Component({
 	selector: 'app-clientactiv',
@@ -62,12 +63,25 @@ export class ClientactivComponent implements OnInit {
 
 	canSelectMultipleReasons = this._ss.CustomerInformation?.VisitMultipleReasons === '1';
 
+	PendingBikor = [];
+	FinishBikor = [];
+
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
 	ngOnInit(): void {
 		if (!this._ss.OneClientInfo?.ClientId) {
 			history.back();
 			return;
+		}
+
+		const pendingBikors = localStorage.getItem('PendingBikor');
+		if (pendingBikors) {
+			this.PendingBikor = JSON.parse(pendingBikors);
+		}
+
+		const finishBikors = localStorage.getItem('FinishBikor');
+		if (finishBikors) {
+			this.FinishBikor = JSON.parse(finishBikors);
 		}
 
 		this._ss.GetAllReportsAgent().subscribe({
@@ -182,6 +196,27 @@ export class ClientactivComponent implements OnInit {
 							if (res !== 'RequestError') {
 								this.Loading = false;
 								this.ConfirmSentReport = true;
+
+								// const Knisa = this._ss.OneClientInfo.Client_Id
+
+								const date = translatedDate;
+								const clientID = this._ss.OneClientInfo.ClientId;
+								if (this.form.controls['Status'].value === 'enter') {
+									this._ss.OneClientInfo.Knisa = 'true';
+									localStorage.setItem('knisa' + clientID, JSON.stringify(date));
+									this.PendingBikor.push({ Knisa: clientID });
+									localStorage.setItem('PendingBikor', JSON.stringify(this.PendingBikor));
+								}
+								if (this.form.controls['Status'].value === 'exit') {
+									localStorage.removeItem('knisa' + clientID);
+									const pending = this.PendingBikor.find(ob => ob.Knisa === clientID);
+									if (pending) {
+										this.PendingBikor.splice(this.PendingBikor.indexOf(pending), 1);
+										localStorage.setItem('PendingBikor', JSON.stringify(this.PendingBikor));
+									}
+									this.FinishBikor.push({ Exit: clientID });
+									localStorage.setItem('FinishBikor', JSON.stringify(this.FinishBikor));
+								}
 							} else {
 								alert('ישנה תקלה,אנא נסה שנית');
 								this.Loading = false;

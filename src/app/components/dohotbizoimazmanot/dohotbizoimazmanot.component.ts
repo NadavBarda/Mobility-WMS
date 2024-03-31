@@ -9,6 +9,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
 import { TextService } from 'src/app/services/text.service';
 import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/functions';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { LoadingStatuses } from 'src/app/Interfaces/util';
 
 type DocType = {
 	DocType: string;
@@ -55,6 +56,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	loadingChangeStatusTeuda = false;
 
 	selectedTeudaToOpenPopup = null;
+	selectedTeudaNum = null;
 
 	destroy$: Subject<void> = new Subject();
 
@@ -72,9 +74,9 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	shouldSearchBarBeVisible$ = this.isNotTeudotForConfirm$.pipe(map(Boolean));
 	shouldShowFilterAndTotalRow$ = forkJoin([this.isNotReclamation$, this.isNotTeudotForConfirm$]).pipe(map(([isNotReclamation, isNotTeudotForConfirm]) => isNotReclamation && isNotTeudotForConfirm));
 
-	selectedTeudaNumForConfirm$ = new BehaviorSubject<string>(null);
-	// TODO figure out requirements for this
-	doesHaveAgentIdColumn$ = new BehaviorSubject<boolean>(false);
+	selectedTeudaNumForConfirm$ = new BehaviorSubject<{ TeudaNum: string; TeudaNewNum: string }>({ TeudaNum: '', TeudaNewNum: '' });
+	teudaForConfirmLoadingState$ = new BehaviorSubject<LoadingStatuses>('idle');
+	hasUserChangeColumnInTeudaSQLTable = false;
 
 	title$ = this.pageMode$.pipe(map(this.getPageTitle));
 
@@ -89,6 +91,18 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	datesFilter = [];
 
 	canSeePrices = true;
+
+	selectedTeudaTotals = {
+		TeudaQuantity: 0,
+		TeudaPackQuantity: 0,
+		TeudaBonusQuantity: 0,
+		TeudaPrice: 0,
+		TeudaItemDiscount: 0,
+		TeudaItemNetPrice: 0,
+		TeudaTotalRow: 0,
+		TeudaItemProfit: 0,
+	};
+	selectedTeudaTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow', ''];
 
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
@@ -245,14 +259,17 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	public Last = false;
 	@ViewChild('teudotTableNames') rightSideOfTeudaProducts: ElementRef<HTMLTableCellElement>;
 
-	public seeTeuda(TeudaNum, index) {
+	public seeTeuda(TeudaNum, index, teudaNumDisplay) {
 		document.body.classList.add('no-scroll');
 		this.selectedTeudaToOpenPopup = this.AllOrdersBitzoimPerAgent[index];
+		this.selectedTeudaNum = teudaNumDisplay;
 		console.log(this.selectedTeudaToOpenPopup);
 		this.LoadingSeeTeuda = true;
 		this._ss.GetTeudotFirst(TeudaNum).subscribe(
 			(res: any) => {
 				this.TeudotTableEach = res.recordset;
+
+				this.buildTotalTeuda(this.TeudotTableEach);
 
 				setTimeout(() => {
 					if (!this.TeudotTableEach.length) {
@@ -274,6 +291,8 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 								if (this.TeudotEach[0].TeudaRemark) this.selectedTeudaToOpenPopup.remark = this.TeudotEach[0].TeudaRemark;
 
+								this.buildTotalTeuda(this.TeudotEach);
+
 								this.SeeTeudaLoaded = true;
 								this.LoadingSeeTeuda = false;
 								setTimeout(() => {
@@ -284,6 +303,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 								alert('שגיאת שרת, אנא נסו שנית');
 								this.LoadingSeeTeuda = false;
 								document.body.classList.remove('no-scroll');
+								this.buildTotalTeuda([]);
 							},
 						);
 					} else {
@@ -292,7 +312,33 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 						if (this.TeudotTableEach[0].TeudaRemark) this.selectedTeudaToOpenPopup.remark = this.TeudotTableEach[0].TeudaRemark;
 
-						console.log(this.remarks);
+						// console.log(this.remarks);
+
+						if (this.pageMode$.value === 'teudotForConfirm') {
+							this._ss.GetTeudotEach(TeudaNum).subscribe({
+								next: (res: any) => {
+									if (!res.recordset) return;
+									const teudot = JSON.parse(res.recordset[0].DATAString);
+									console.log(teudot, this.TeudotTableEach);
+									// return;
+									for (const teuda of teudot) {
+										const originalTeuda = this.TeudotTableEach.find(t => t.TeudaRef === teuda.TeudaNum && t.ProductId === teuda.ProductId);
+										if (!originalTeuda) continue;
+										originalTeuda.previousTeudaQuantity = teuda.TeudaQuantity;
+										originalTeuda.previousTeudaPackQuantity = teuda.TeudaPackQuantity;
+										originalTeuda.previousTeudaPrice = teuda.TeudaPrice;
+										originalTeuda.previousTeudaBonusQuantity = teuda.TeudaBonusQuantity;
+										originalTeuda.previousTeudaItemDiscount = teuda.TeudaItemDiscount;
+										originalTeuda.previousTeudaItemNetPrice = teuda.TeudaItemNetPrice;
+										originalTeuda.previousTeudaTotalRow = teuda.TeudaTotalRow;
+										this.TeudotTableEach[this.TeudotTableEach.indexOf(originalTeuda)] = { ...originalTeuda };
+									}
+									this.TeudotTableEach = [...this.TeudotTableEach];
+									console.log(this.TeudotTableEach);
+								},
+								error: () => {},
+							});
+						}
 
 						setTimeout(() => {
 							this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
@@ -419,29 +465,35 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		}, this.docTypeHash);
 	}
 
-	sendToConfirm(teudaNum: string) {
-		this.loadingChangeStatusTeuda = true;
+	sendToConfirm(TeudaNum: string, TeudaNewNum: string) {
+		this.teudaForConfirmLoadingState$.next('loading');
 
-		this._ss.changeTeudotStatusToConfirmed(teudaNum).subscribe({
+		const body: {TeudaNum: string, TeudaNewNum: string, UserChange?:string} = { TeudaNum, TeudaNewNum };
+
+		if (this.hasUserChangeColumnInTeudaSQLTable) {
+			body.UserChange = this._ss.AgentIdConnected;
+		}
+
+		this._ss.changeTeudotStatusToConfirmed(body).subscribe({
 			next: res => {
-				this.loadingChangeStatusTeuda = false;
-
+				this.teudaForConfirmLoadingState$.next('idle');
 				if (typeof res === 'string') {
 					alert('לא ניתן לאשר תעודה זו, נסה שנית מאוחר יותר');
 					return;
 				}
-
-				this.snackbar.open(`תעודה ${teudaNum} אושרה בהצלחה`, 'סגור', { duration: 3000, direction: 'rtl' });
+				this.snackbar.open(`תעודה ${TeudaNum} אושרה בהצלחה`, 'סגור', { duration: 3000, direction: 'rtl' });
 				this.selectedTeudaNumForConfirm$.next(null);
-
 				this.resolveInitialDatabaseCall();
-
 			},
 			error: () => {
 				alert('שגיאת שרת, נסה שנית מאוחר יותר');
-				this.loadingChangeStatusTeuda = false;
+				this.teudaForConfirmLoadingState$.next('idle');
 			},
 		});
+	}
+
+	closeTeudaNumForConfirm() {
+		this.selectedTeudaNumForConfirm$.next({ TeudaNum: '', TeudaNewNum: '' });
 	}
 
 	resolveInitialDatabaseCall() {
@@ -451,6 +503,10 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 					if (!res.recordset) {
 						alert('ישנה תקלת תקשורת, נסה שנית מאוחר יותר');
 						return;
+					}
+
+					if (this.pageMode$.value === 'teudotForConfirm' && res.recordset.length) {
+						this.hasUserChangeColumnInTeudaSQLTable = 'UserChange' in res.recordset[0];
 					}
 
 					this.AllOrdersBitzoimPerAgentSave = this.AllOrdersBitzoimPerAgent = res.recordset;
@@ -546,5 +602,31 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			default:
 				return 'סמן';
 		}
+	}
+
+	buildTotalTeuda(teudaArray) {
+		const keys = ['TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity'];
+		let startingObject: Record<string, number> = {
+			TeudaQuantity: 0,
+			TeudaPackQuantity: 0,
+			TeudaBonusQuantity: 0,
+		};
+		if (this.canSeePrices) {
+			keys.push('TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow');
+			startingObject = {
+				...startingObject,
+				TeudaPrice: 0,
+				TeudaItemDiscount: 0,
+				TeudaItemNetPrice: 0,
+				TeudaTotalRow: 0,
+			};
+		}
+		this.selectedTeudaTotals = teudaArray.reduce((acc, curr) => {
+			for (const key of keys) {
+				acc[key] += +(curr[key] || 0);
+			}
+
+			return acc;
+		}, startingObject);
 	}
 }

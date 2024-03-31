@@ -10,7 +10,7 @@ export const B2B_USERS = ['b2b', 'b2bp', 'b2bl', 'b2blm', 'b2bei', 'b2bnh', 'b2b
 })
 //TODO Finish implementing this
 export class B2bService {
-	constructor(private _ss: StoreService) {
+	constructor() {
 		this.initialInit();
 	}
 
@@ -58,7 +58,6 @@ export class B2bService {
 	refreshAdmin(newValue?: string) {
 		this.admin$.next((newValue as AdminTypes) || this.Admin || (localStorage.getItem('Admin') as AdminTypes));
 		this.Admin = (newValue as AdminTypes) || this.Admin;
-		// this.canSeeDebtsAsB2B.next(this._ss.CustomerInformation)
 	}
 
 	checkIfUserIsB2B(admin: string) {
