@@ -614,7 +614,7 @@
 												<div
 													class="dashboard-tables__table-button"
 													*ngIf="_ss.CustomerInformation.EditTeuda === '3' && t.TeudaStatus === 3 && LoaingConfirm === false"
-													(click)="(true)"
+													(click)="toggleTeudaStatusConfirmPopup(t.TeudaNum,t.TeudaNewNum)"
 													style="color: #38d88b"
 												>
 													אשר
@@ -764,6 +764,36 @@
 		</div>
 	</div>
 	<!-- end markup for product detail add popup -->
+
+	<ng-container  *ngIf="teudaChangeStatusToConfirm$ | async as bothTeudot">
+		<div class="popup" *ngIf="bothTeudot.TeudaNum" style="z-index: 1999">
+			<div class="overlay"></div>
+			<div class="product-detail-add__popup popup__content">
+				<div class="popup__close" (click)="toggleTeudaStatusConfirmPopup()"></div>
+				<ng-container [ngSwitch]="teudaStatusChangeLoadingState$ | async">
+					<ng-container *ngSwitchCase="'idle'">
+						<h2 style="text-align: center">האם הנך בטוח שתרצה לאשר תעודה {{ bothTeudot.TeudaNewNum }} ?</h2>
+						<div class="flex justify-center gap">
+							<button class="product-detail-add__popup-button" (click)="handleTeudaStatusChange()" style="background-color: var(--valid-color)">אישור</button>
+							<button class="product-detail-add__popup-button" (click)="toggleTeudaStatusConfirmPopup()">חזור</button>
+						</div>
+					</ng-container>
+					<ng-container *ngSwitchCase="'loading'">
+						<h2 style="text-align: center">מבצע אישור תעודה {{ bothTeudot.TeudaNewNum }}...</h2>
+						<div class="flex justify-center">
+							<mat-spinner diameter="50" color="primary"></mat-spinner>
+						</div>
+					</ng-container>
+					<ng-container *ngSwitchCase="'error'">
+						<h2 style="text-align: center">אירעה שגיאה באישור תעודה {{ bothTeudot.TeudaNewNum }}</h2>
+						<div class="flex justify-center">
+							<button class="product-detail-add__popup-button" (click)="toggleTeudaStatusConfirmPopup()">חזור</button>
+						</div>
+					</ng-container>
+				</ng-container>
+			</div>
+		</div>
+	</ng-container>
 
 	<!-- end main menu markup -->
 </div>

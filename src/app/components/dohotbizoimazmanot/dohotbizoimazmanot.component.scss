@@ -714,6 +714,17 @@ tr:nth-child(even) {
 /* end style for popup search */
 /* end popup sort style */
 
+.remarks {
+	// top: initial;
+	font-size: 14px;
+	line-break: anywhere;
+	// bottom: 6vh;
+	width: fit-content;
+	border-radius: 6px;
+	font-weight: 600;
+	letter-spacing: 0;
+	direction: rtl;
+}
 .product-detail {
 	&-popup {
 		//max-height: 80vh;
@@ -721,19 +732,6 @@ tr:nth-child(even) {
 		//overflow-y: auto;
 	}
 	&__title {
-		&.remarks {
-			top: initial;
-			font-size: 14px;
-			line-break: anywhere;
-			bottom: 6vh;
-			width: fit-content;
-			// padding: 0;
-			border-radius: 6px;
-			// width: 80%;
-			font-weight: 600;
-			letter-spacing: 0;
-			direction: rtl;
-		}
 		position: absolute;
 		background-color: white;
 		z-index: 1001;
@@ -860,4 +858,10 @@ tr:nth-child(even) {
 
 .margin-bottom {
 	margin-bottom: 0.8rem;
+}
+
+.popup__content {
+	&.with-remark {
+		top: 62%;
+	}
 }

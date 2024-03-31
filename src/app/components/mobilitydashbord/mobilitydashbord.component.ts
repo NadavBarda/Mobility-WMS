@@ -5,7 +5,7 @@ import { FormGroup, FormBuilder, Validators, AbstractControl, FormControl } from
 import { decompress } from 'lz-string';
 // import jspdf from 'jspdf';
 // import html2canvas from 'html2canvas';
-import { BehaviorSubject, combineLatest, debounceTime, distinctUntilChanged, fromEvent, map, Observable, startWith, Subject, Subscription, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, debounceTime, distinctUntilChanged, fromEvent, map, Observable, startWith, Subject, Subscription, take, takeUntil } from 'rxjs';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { environment } from 'src/environments/environment';
 import { TextService } from 'src/app/services/text.service';
@@ -13,6 +13,8 @@ import { MarkerInfo, TeudaMarkerPopupData } from 'src/app/services/marker.servic
 import { UtilService } from 'src/app/services/util.service';
 import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { Users } from 'src/app/Interfaces/users';
+import { LoadingStatuses } from 'src/app/Interfaces/util';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 const TEUDA_TYPES = {
 	'11': 'הזמנה',
@@ -31,7 +33,15 @@ const TEUDA_TYPES = {
 	styleUrls: ['./mobilitydashbord.component.scss'],
 })
 export class MobilitydashbordComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, public _text: TextService, private _util: UtilService, public _device: DeviceInfoService) {}
+	constructor(
+		public _ss: StoreService,
+		private router: Router,
+		private _fb: FormBuilder,
+		public _text: TextService,
+		private _util: UtilService,
+		public _device: DeviceInfoService,
+		private snackbar: MatSnackBar,
+	) {}
 
 	form: FormGroup;
 	Teudot;
@@ -75,6 +85,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	LoadingBack = false;
 
 	showFilterPopup = false;
+
+	teudaChangeStatusToConfirm$ = new BehaviorSubject<{ TeudaNum: string; TeudaNewNum: string }>({ TeudaNum: '', TeudaNewNum: '' });
+	teudaStatusChangeLoadingState$ = new BehaviorSubject<LoadingStatuses>('idle');
+
+	hasUserChangeColumnInTeudaSQLTable = false;
 
 	minDate = new Date();
 
@@ -178,6 +193,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		this.canEditTeuda =
 			((this._ss.CustomerInformation.EditTeuda === '1' || this._ss.CustomerInformation.EditTeuda === '3') && this.isActualAdmin) ||
 			(this.isB2BPage && this._ss.CustomerInformation.EditTeuda === '2');
+
+		this.handleSetupTeudaStatusObserver();
 
 		//TODO refactor to one if statement
 		if (
@@ -412,6 +429,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 							},
 						});
 					}
+				}
+
+				if (this.Teudot.length) {
+					this.hasUserChangeColumnInTeudaSQLTable = 'UserChange' in this.Teudot[0];
 				}
 
 				if (coordinatesArray.length) {
@@ -1414,6 +1435,56 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		});
 	}
 
+	toggleTeudaStatusConfirmPopup(TeudaNum: string = '', TeudaNewNum: string = '') {
+		this.teudaChangeStatusToConfirm$.next({ TeudaNum, TeudaNewNum });
+		this.teudaStatusChangeLoadingState$.next('idle');
+	}
+
+	handleTeudaStatusChange() {
+		this.teudaStatusChangeLoadingState$.next('loading');
+
+		const { TeudaNum, TeudaNewNum } = this.teudaChangeStatusToConfirm$.value;
+
+		const body: {TeudaNum: string, TeudaNewNum: string, UserChange?:string} = { TeudaNum, TeudaNewNum };
+
+		if (this.hasUserChangeColumnInTeudaSQLTable) {
+			body.UserChange = this._ss.AgentIdConnected;
+		}
+
+		this._ss.changeTeudotStatusToConfirmed(body).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					this.teudaStatusChangeLoadingState$.next('error');
+					return;
+				}
+
+				const teuda = this.Teudot.find(td => td.TeudaNewNum === TeudaNewNum);
+				teuda.Status = teuda.TeudaStatus = 4;
+
+				this.teudaStatusChangeLoadingState$.next('success');
+			},
+			error: err => {
+				this.teudaStatusChangeLoadingState$.next('error');
+			},
+		});
+	}
+
+	handleSetupTeudaStatusObserver() {
+		if (!this.canEditTeuda) return;
+		combineLatest([this.teudaChangeStatusToConfirm$, this.teudaStatusChangeLoadingState$])
+			.pipe(takeUntil(this.destroy$))
+			.subscribe(([{ TeudaNewNum }, loadingState]) => {
+				const isSuccessful = loadingState === 'success';
+
+				if (isSuccessful) {
+					this.teudaStatusChangeLoadingState$.next('idle');
+					this.snackbar.open(`סטטוס תעודה ${TeudaNewNum} שונה בהצלחה`, 'סגור', { duration: 3000, direction: 'rtl' });
+					this.teudaChangeStatusToConfirm$.next(null);
+					return;
+				}
+			});
+	}
+
 	handleAutoluxMainSearch(searchValue: string) {
 		if (!searchValue) {
 			this.autoluxDisplayArray$.next(this.autoluxDisplayArray);
@@ -1569,13 +1640,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		if (mode === 'openTeuda') {
 			keys.push('TeudaItemProfit');
 		}
-		// if (mode === 'edit') {
-		// const oldKeys = [...keys];
-		// for (const key of oldKeys) {
-		// 	keys.push(key + 'Original');
-		// 	startingObject[key + 'Original'] = 0;
-		// }
-		// }
 		this.selectedTeudaTotals = teudaArray.reduce(
 			(acc, curr) => {
 				for (const key of keys) {

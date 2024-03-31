@@ -165,6 +165,7 @@ import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import { SetTextColorToFitBackgroundContrastDirective } from './Directives/set-text-color-to-fit-background-contrast.directive';
 import { SliderToggleComponent } from './components/slider-toggle/slider-toggle.component';
 import { SearchInputComponent } from './components/search-input/search-input.component';
+import { DohotBizoimAzmanotTableDataComponent } from './components/dohotbizoimazmanot/dohot-bizoim-azmanot-table-data.component';
 
 @NgModule({
 	declarations: [
@@ -311,7 +312,8 @@ import { SearchInputComponent } from './components/search-input/search-input.com
 		ReportDashboardItemComponent,
 		SetTextColorToFitBackgroundContrastDirective,
 		SliderToggleComponent,
-  SearchInputComponent,
+		SearchInputComponent,
+		DohotBizoimAzmanotTableDataComponent,
 	],
 	imports: [
 		BrowserModule,

@@ -140,7 +140,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V652.1';
+	VersionNumber = 'V652.2';
 
 	SaveTeudotDohot = null;
 
@@ -1608,8 +1608,12 @@ export class StoreService {
 		return this.get<{ total: number }>('mobil/get-teudot-for-agent/with-status/' + agent + '/count');
 	}
 
-	changeTeudotStatusToConfirmed(TeudaNum: string) {
-		const payload = { TeudaNum, withAgentId: this.AgentIdConnected };
+	changeTeudotStatusToConfirmed(input:{TeudaNum: string, TeudaNewNum: string, UserChange?:string}) {
+		const { TeudaNum, TeudaNewNum } = input;
+		const payload = { TeudaNum, TeudaNewNum };
+		if (input.UserChange){
+			payload['UserChange'] = input.UserChange;
+		}
 		return this.patch('mobil/edit-teuda-status-after-confirm/', payload);
 	}
 
