@@ -1,2 +1,0 @@
-echo \”[Husky] running pre-commit\”
-npm run bump-version
