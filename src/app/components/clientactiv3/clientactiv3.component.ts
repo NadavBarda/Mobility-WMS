@@ -56,8 +56,8 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 	public KnisaTime;
 	knisaTimeParsed;
 
-	public PendingBikor;
-	public FinishBikor;
+	PendingBikor = JSON.parse(localStorage.getItem('PendingBikor')) || [];
+	FinishBikor = JSON.parse(localStorage.getItem('FinishBikor')) || [];
 
 	VisitID = '';
 	image: File | null = null;
@@ -90,18 +90,6 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 			this.KnisaTime = JSON.parse(this.KnisaTime);
 			this.knisaTimeParsed = new Date(this.KnisaTime);
-		}
-
-		this.PendingBikor = [];
-		if (localStorage.getItem('PendingBikor') !== null) {
-			this.PendingBikor = localStorage.getItem('PendingBikor');
-			this.PendingBikor = JSON.parse(this.PendingBikor);
-		}
-
-		this.FinishBikor = [];
-		if (localStorage.getItem('FinishBikor') !== null) {
-			this.FinishBikor = localStorage.getItem('FinishBikor');
-			this.FinishBikor = JSON.parse(this.FinishBikor);
 		}
 
 		if (localStorage.getItem('SavedExit' + this._ss.OneClientInfo.ClientId) !== null) {

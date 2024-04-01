@@ -1578,6 +1578,14 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/' + TeudaNum);
 	}
 
+	getTeudotEachWithStatus(TeudaNum: string, TeudaStatus: number, checkIfExistsInIndex = false) {
+		let params = new HttpParams();
+		if (checkIfExistsInIndex) {
+			params = params.set('checkIfExistsInIndex', true);
+		}
+		return this.get(`mobil/editteuda/${TeudaNum}/${TeudaStatus}`, params);
+	}
+
 	GetTeudotFirst(TeudaNum) {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/dash/' + TeudaNum);
 	}
@@ -1601,20 +1609,19 @@ export class StoreService {
 	}
 
 	getAllTeudotForAgentConfirm(agent = this.AgentIdConnected) {
-		return this.get('mobil/get-teudot-for-agent/with-status/' + agent);
+		const statuses = [3];
+		const params = new HttpParams({ fromObject: { statuses: statuses.join(',') } });
+		return this.get(`mobil/edit-teudot/get-with-status/for-agent/${agent}`, params);
 	}
 
 	getTotalTeudotNumberForAgentThatNeedsConfirm(agent = this.AgentIdConnected) {
-		return this.get<{ total: number }>('mobil/get-teudot-for-agent/with-status/' + agent + '/count');
+		const statuses = [3];
+		const params = new HttpParams({ fromObject: { statuses: statuses.join(',') } });
+		return this.get<{ total: number }>(`mobil/edit-teudot/get-with-status/for-agent/${agent}/count`, params);
 	}
 
-	changeTeudotStatusToConfirmed(input:{TeudaNum: string, TeudaNewNum: string, UserChange?:string}) {
-		const { TeudaNum, TeudaNewNum } = input;
-		const payload = { TeudaNum, TeudaNewNum };
-		if (input.UserChange){
-			payload['UserChange'] = input.UserChange;
-		}
-		return this.patch('mobil/edit-teuda-status-after-confirm/', payload);
+	changeTeudotStatusToConfirmed(input: { TeudaNum: string; TeudaNewNum: string; UserChange?: string }) {
+		return this.patch('mobil/edit-teuda-status-after-confirm/', input);
 	}
 
 	postTeudaStatusChangeOnestring(value) {

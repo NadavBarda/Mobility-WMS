@@ -745,6 +745,11 @@ tr:nth-child(even) {
 		font-size: 28px;
 		width: 70%;
 		line-height: 3rem;
+
+		&.bottom {
+			top: unset;
+			bottom: 6vh;
+		}
 	}
 
 	&__wrapper {

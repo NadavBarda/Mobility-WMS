@@ -21,4 +21,6 @@ if (branchName === 'master' && mergeInProgress) {
 
 		fs.writeFileSync(filePath, result, 'utf8');
 	}
+} else {
+	console.log('Skipping bumping version number, not on master branch or no merge in progress.');
 }
