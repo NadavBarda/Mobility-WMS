@@ -2,7 +2,7 @@ name: Update Version Before Merge
 on:
    pull_request:
       types:
-         - synchronize
+         - opened
 
 jobs:
    update_version:
