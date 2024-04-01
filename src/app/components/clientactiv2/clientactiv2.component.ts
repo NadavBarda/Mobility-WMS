@@ -45,8 +45,8 @@ export class Clientactiv2Component implements OnInit {
 
 	public KnisaTime;
 
-	public PendingBikor;
-	public FinishBikor;
+	PendingBikor = JSON.parse(localStorage.getItem('PendingBikor')) || [];
+	FinishBikor = JSON.parse(localStorage.getItem('FinishBikor')) || [];
 
 	addToVisitAlertText = '';
 
@@ -70,18 +70,6 @@ export class Clientactiv2Component implements OnInit {
 			this.KnisaTime = localStorage.getItem('knisa' + this._ss.OneClientInfo.ClientId);
 
 			this.KnisaTime = JSON.parse(this.KnisaTime);
-		}
-
-		this.PendingBikor = [];
-		if (localStorage.getItem('PendingBikor') !== null) {
-			this.PendingBikor = localStorage.getItem('PendingBikor');
-			this.PendingBikor = JSON.parse(this.PendingBikor);
-		}
-
-		this.FinishBikor = [];
-		if (localStorage.getItem('FinishBikor') !== null) {
-			this.FinishBikor = localStorage.getItem('FinishBikor');
-			this.FinishBikor = JSON.parse(this.FinishBikor);
 		}
 
 		this._ss.GetAllReportsAgentnew().subscribe(res => {

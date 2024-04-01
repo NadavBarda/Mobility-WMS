@@ -1,0 +1,35 @@
+name: Update Version Before Merge
+on:
+   pull_request:
+      types:
+         - opened
+
+jobs:
+   update_version:
+      runs-on: ubuntu-latest
+      steps:
+         - name: Checkout code
+           uses: actions/checkout@v2
+           with:
+              fetch-depth: 0
+              ref: ${{ github.head_ref }}
+
+         - name: Update version
+           run: |
+              # Get the current version
+              version=$(grep -o "VersionNumber = 'V[0-9]*\.[0-9]*';" src/app/services/store.service.ts | grep -o "[0-9]*\.[0-9]*")
+
+              # Increment the version
+              new_version=$(echo "$version + 0.1" | bc)
+
+              # Update the version in the file
+              sed -i "s/VersionNumber = 'V$version';/VersionNumber = 'V$new_version';/g" src/app/services/store.service.ts
+
+         - name: Commit and push
+           run: |
+              git config --global user.email "github-actions[bot]@users.noreply.github.com"
+              git config --global user.name "github-actions[bot]"
+              git commit -am "Update version number"
+              git push
+           env:
+              GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

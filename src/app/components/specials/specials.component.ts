@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, AfterViewInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
@@ -33,6 +33,8 @@ import { ValidateArrayLength, validateThatIsNumber } from 'src/app/Utility/FormV
 import { AlertService } from 'src/app/services/alert.service';
 import { environment } from 'src/environments/environment';
 import { SliderToggleChangeEvent } from '../slider-toggle/slider-toggle.component';
+import { SearchInputComponent } from '../search-input/search-input.component';
+import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
 
 type ArrayValues = 'agents' | 'clients' | 'productsA' | 'productsB';
 interface Product extends AllProducts {
@@ -61,7 +63,7 @@ interface Product extends AllProducts {
 	templateUrl: './specials.component.html',
 	styleUrls: ['./specials.component.scss'],
 })
-export class SpecialsComponent implements OnInit, OnDestroy {
+export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 	constructor(
 		public _ss: StoreService,
 		private router: Router,
@@ -73,8 +75,12 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 		private _alert: AlertService,
 	) {}
 
+	@ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
+
 	allSpecials: Special[] = [];
 	allSpecials$ = new BehaviorSubject<Special[]>([]);
+
+	allSpecialsDisplay$ = this.allSpecials$.asObservable();
 
 	allProducts: Product[] = [];
 	allProductsSearch$ = new Observable<Product[]>();
@@ -772,6 +778,16 @@ export class SpecialsComponent implements OnInit, OnDestroy {
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
+	}
+
+	ngAfterViewInit(): void {
+		this.allSpecialsDisplay$ = combineLatest([this.allSpecials$, this.searchInputComponent.valueChanges.pipe(startWith(''))]).pipe(
+			map(([allSpecials, searchValue]) => {
+				if (!searchValue) return allSpecials;
+
+				return genericSearchingFunctionWithoutNullChecks(searchValue, allSpecials, ['SpecialID', 'Name']);
+			}),
+		);
 	}
 
 	showFilterPopup = false;

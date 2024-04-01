@@ -63,8 +63,8 @@ export class ClientactivComponent implements OnInit {
 
 	canSelectMultipleReasons = this._ss.CustomerInformation?.VisitMultipleReasons === '1';
 
-	PendingBikor = [];
-	FinishBikor = [];
+	PendingBikor = JSON.parse(localStorage.getItem('PendingBikor')) || [];
+	FinishBikor = JSON.parse(localStorage.getItem('FinishBikor')) || [];
 
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
@@ -72,16 +72,6 @@ export class ClientactivComponent implements OnInit {
 		if (!this._ss.OneClientInfo?.ClientId) {
 			history.back();
 			return;
-		}
-
-		const pendingBikors = localStorage.getItem('PendingBikor');
-		if (pendingBikors) {
-			this.PendingBikor = JSON.parse(pendingBikors);
-		}
-
-		const finishBikors = localStorage.getItem('FinishBikor');
-		if (finishBikors) {
-			this.FinishBikor = JSON.parse(finishBikors);
 		}
 
 		this._ss.GetAllReportsAgent().subscribe({

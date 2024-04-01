@@ -162,8 +162,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	WorkOfflineShow = !this.WorkOnLineShow;
 	ConfirmOffline = false;
 
-	PendingBikor;
-	FinishBikor;
+	PendingBikor = JSON.parse(localStorage.getItem('PendingBikor')) || [];
+	FinishBikor = JSON.parse(localStorage.getItem('FinishBikor')) || [];
+	DailyOrder = JSON.parse(localStorage.getItem('DailyOrder')) || [];
 	ShowKnisa = false;
 	ShowExit = false;
 
@@ -321,25 +322,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.ShowSapakim = true;
 		}
 
-		this.PendingBikor = [];
-		if (localStorage.getItem('PendingBikor') !== null) {
-			this.PendingBikor = localStorage.getItem('PendingBikor');
-			this.PendingBikor = JSON.parse(this.PendingBikor);
-
-			if (this.PendingBikor.length > 0) {
-				this.ShowKnisa = true;
-			}
-		}
-
-		this.FinishBikor = [];
-		if (localStorage.getItem('FinishBikor') !== null) {
-			this.FinishBikor = localStorage.getItem('FinishBikor');
-			this.FinishBikor = JSON.parse(this.FinishBikor);
-
-			if (this.FinishBikor.length > 0) {
-				this.ShowExit = true;
-			}
-		}
+		this.ShowKnisa = !!this.PendingBikor.length;
+		this.ShowExit = !!this.FinishBikor.length;
 
 		this.online = window.navigator.onLine;
 
@@ -2251,7 +2235,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	AllClientsHelp;
 
-	DailyOrder = [];
+	// DailyOrder = [];
 	DailyOrderAllorder;
 
 	OrderGood = false;
