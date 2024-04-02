@@ -1608,6 +1608,12 @@ export class StoreService {
 		return this.get('mobil/editteudastatus/' + value);
 	}
 
+	getAllTeudotForConfirmAdmin() {
+		const statuses = [2, 3];
+		const params = new HttpParams({ fromObject: { statuses } });
+		return this.get(`mobil/edit-teudot/get-with-status/for-admin`, params);
+	}
+
 	getAllTeudotForAgentConfirm(agent = this.AgentIdConnected) {
 		const statuses = [3];
 		const params = new HttpParams({ fromObject: { statuses: statuses.join(',') } });
@@ -1620,8 +1626,12 @@ export class StoreService {
 		return this.get<{ total: number }>(`mobil/edit-teudot/get-with-status/for-agent/${agent}/count`, params);
 	}
 
-	changeTeudotStatusToConfirmed(input: { TeudaNum: string; TeudaNewNum: string; UserChange?: string }) {
-		return this.patch('mobil/edit-teuda-status-after-confirm/', input);
+	changeTeudotStatusToConfirmed(body: { lines: Array<{ TeudaNum: string; TeudaLineNum: number; UserChange?: string }> }) {
+		return this.patch('mobil/edit-teuda-status-after-confirm/', body);
+	}
+
+	changeTeudaStatusToCustomStatus(body: { TeudaNum: string; TeudaStatus: number; UserChange?: string }) {
+		return this.patch('mobil/edit-teuda/update-to-custom-status', body);
 	}
 
 	postTeudaStatusChangeOnestring(value) {

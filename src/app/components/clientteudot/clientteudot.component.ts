@@ -2,6 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { NavigationBehaviorOptions, Router } from '@angular/router';
 import { TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-reports-responses';
+import { decompress } from 'lz-string';
+import { DocTypeDefinitions } from 'src/app/Interfaces/SQL-morning-responses';
 
 @Component({
 	selector: 'app-clientteudot',
@@ -18,6 +20,8 @@ export class ClientteudotComponent implements OnInit {
 	isLoading = this._ss.CustomerInformation?.CustGetInfoWhenEnter === '1';
 	history = history;
 	skipLocationChange = false;
+
+	doctypes: Record<number, string> = {};
 
 	ngOnInit(): void {
 		window.scrollTo(0, 0);
@@ -74,6 +78,16 @@ export class ClientteudotComponent implements OnInit {
 				this.handleCheckIfOnlyOneTeudaInArray();
 				return;
 			}
+		}
+
+		// get docstype
+
+		const docstype = localStorage.getItem('DocTypesDefinitions');
+		if (docstype) {
+			this.doctypes = JSON.parse(decompress(docstype)).reduce((acc, curr: DocTypeDefinitions) => {
+				acc[curr.DocType] = curr.DocTypeName;
+				return acc;
+			}, {});
 		}
 
 		this.handleCheckIfOnlyOneTeudaInArray();

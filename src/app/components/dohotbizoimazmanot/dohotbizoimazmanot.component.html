@@ -71,7 +71,7 @@
 											<th class="report-table__table-head-quantity">סוג תעודה</th>
 											<th class="report-table__table-head-quantity">ERP סטטוס</th>
 										</ng-container>
-										<th class="report-table__table-head-quantity">{{ lastColumnTitle$ | async }}</th>
+										<th class="report-table__table-head-quantity" [colSpan]="(isNotTeudotForConfirm$ | async) ? 1 : 2">{{ lastColumnTitle$ | async }}</th>
 									</tr>
 								</thead>
 								<tbody class="report-table__table-body">
@@ -122,6 +122,10 @@
 											<td class="report-table__table-body-quantity">
 												<!-- <button mat-raised-button color="primary">אשר</button> -->
 												<button mat-raised-button (click)="seeTeudaAgentForConfirm(t)" color="primary">אשר</button>
+											</td>
+											<td class="report-table__table-body-quantity">
+												<!-- <button mat-raised-button color="primary">אשר</button> -->
+												<button mat-raised-button (click)="selectedTeudaNumForConfirm$.next({ TeudaNum: t.TeudaNum, TeudaNewNum: t.TeudaNewNum, action: 'delete' })">בטל</button>
 											</td>
 										</ng-template>
 									</tr>
@@ -217,7 +221,14 @@
 		</div>
 		<div class="product-detail__title bottom" *ngIf="isTeudotForConfirm$ | async">
 			<!-- <button>שלח</button> -->
-			<button mat-raised-button disabled color="primary">שלח</button>
+			<button
+				mat-raised-button
+				[disabled]="(canSubmitTeudaConfirm$ | async) === false"
+				color="primary"
+				(click)="selectedTeudaNumForConfirm$.next({ TeudaNum: selectedTeudaToOpenPopup.TeudaNum, TeudaNewNum: selectedTeudaToOpenPopup.TeudaNewNum, action: 'confirm' })"
+			>
+				שלח
+			</button>
 		</div>
 		<div
 			class="product-detail-popup popup__content"
@@ -229,7 +240,7 @@
 				<ng-container *ngIf="SeeTeudaLoaded; else loadingSeeTeudaBlock">
 					<table>
 						<tr class="fixed-table-headers">
-							<th #teudotTableNames>שם פריט</th>
+							<th #teudotTableNames style="min-width: 140px">שם פריט</th>
 							<th>קוד פריט</th>
 							<th>יחידות</th>
 							<th>{{ _text.packQuantityText }}</th>
@@ -338,9 +349,10 @@
 				<div class="product-detail__wrapper">
 					<ng-container [ngSwitch]="teudaForConfirmLoadingState$ | async">
 						<div class="grid" *ngSwitchCase="'idle'" style="grid-template-columns: repeat(1, 1fr); grid-template-rows: 1fr 2fr">
-							<h2 class="text-align-center rtl">האם הנך בטוח שתרצה לאשר את תעודה מספר {{ teudaState.TeudaNewNum }} ?</h2>
+							<h2 class="text-align-center rtl">האם הנך בטוח שתרצה {{ teudaState.action === 'delete' ? 'לבטל' : 'לאשר' }} את תעודה מספר {{ teudaState.TeudaNewNum }} ?</h2>
 							<div class="product-detail__wrapper__already-sent" style="height: initial; flex-direction: row">
-								<button mat-raised-button (click)="sendToConfirm(teudaState.TeudaNum, teudaState.TeudaNewNum)" color="primary">שלח</button>
+								<button mat-raised-button *ngIf="teudaState.action === 'confirm'" (click)="sendToConfirm(teudaState.TeudaNum, teudaState.TeudaNewNum)" color="primary">שלח</button>
+								<button mat-raised-button *ngIf="teudaState.action === 'delete'" (click)="changeTeudaStatusToSix()" color="primary">מחק</button>
 								<button mat-raised-button (click)="closeTeudaNumForConfirm()">בטל</button>
 							</div>
 						</div>
