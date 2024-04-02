@@ -105,7 +105,13 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	};
 	selectedTeudaTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow', ''];
 
+	teudaConfirmCheckboxesFormArray = this._fb.array([]);
+	canSubmitTeudaConfirm$ = this.teudaConfirmCheckboxesFormArray.valueChanges.pipe(map(checkboxes => checkboxes.some(Boolean)));
+
 	ngOnInit(): void {
+
+		this.teudaConfirmCheckboxesFormArray.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(console.log)
+
 		this._date.setLocale('he-IL');
 		console.clear();
 
@@ -377,6 +383,12 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 				}
 
 				this.TeudotTableEach = res.recordset;
+
+				this.teudaConfirmCheckboxesFormArray.clear();
+
+				for (const row of this.TeudotTableEach) {
+					this.teudaConfirmCheckboxesFormArray.push(this._fb.control(false));
+				}
 
 				this.buildTotalTeuda(this.TeudotTableEach);
 

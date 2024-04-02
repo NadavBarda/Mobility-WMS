@@ -159,6 +159,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	allAgentsRecord: Record<string, Users> = {};
 	isTabletAndUpResolution = this._device.windowWidth$.value >= TABLET_RESOLUTION_CUTOFF;
 
+	pageTitle = 'תמונת מצב';
+
 	ngOnInit(): void {
 		this._ss.OneClientInfoDebt = null;
 

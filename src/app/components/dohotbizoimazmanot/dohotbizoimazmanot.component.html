@@ -120,7 +120,8 @@
 										</td>
 										<ng-template #teudotForConfirmBlock>
 											<td class="report-table__table-body-quantity">
-												<button mat-raised-button (click)="selectedTeudaNumForConfirm$.next({ TeudaNum: t.TeudaNum, TeudaNewNum: t.TeudaNewNum })" color="primary">אשר</button>
+												<!-- <button mat-raised-button color="primary">אשר</button> -->
+												<button mat-raised-button (click)="seeTeudaAgentForConfirm(t)" color="primary">אשר</button>
 											</td>
 										</ng-template>
 									</tr>
@@ -261,7 +262,7 @@
 							</tr>
 						</ng-container>
 						<ng-template #teudotForConfirmBlock>
-							<tr *ngFor="let pte of TeudotTableEach.length ? TeudotTableEach : TeudotEach">
+							<tr *ngFor="let pte of TeudotTableEach.length ? TeudotTableEach : TeudotEach; index as i">
 								<td>{{ pte.ProductName }}</td>
 								<td>{{ pte.ProductId }}</td>
 								<td>
@@ -289,7 +290,7 @@
 								</ng-container>
 								<td>{{ pte.TeudaItemRemark }}</td>
 								<td>
-									<mat-checkbox color="primary"></mat-checkbox>
+									<mat-checkbox [formControl]="teudaConfirmCheckboxesFormArray.at(i)" color="primary"></mat-checkbox>
 								</td>
 							</tr>
 						</ng-template>
