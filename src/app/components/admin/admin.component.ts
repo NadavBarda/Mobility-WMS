@@ -56,6 +56,8 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 	hasMustIncludeProducts = this._ss.CustomerInformation.MustIncludeProducts === '1';
 
+	hasTeudotForConfirm = this._ss.CustomerInformation.EditTeuda === '3';
+
 	alternativeAdminLayoutItems: { path: string; text: string; icon: keyof typeof icons }[] = [
 		{ path: 'admin-reports-company', text: 'דוחות חברה' },
 		{ path: 'mobilitydashbord', text: 'ניהול הזמנות' },

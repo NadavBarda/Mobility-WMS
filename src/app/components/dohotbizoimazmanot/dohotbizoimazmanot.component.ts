@@ -75,7 +75,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	shouldSearchBarBeVisible$ = this.isNotTeudotForConfirm$.pipe(map(Boolean));
 	shouldShowFilterAndTotalRow$ = forkJoin([this.isNotReclamation$, this.isNotTeudotForConfirm$]).pipe(map(([isNotReclamation, isNotTeudotForConfirm]) => isNotReclamation && isNotTeudotForConfirm));
 
-	selectedTeudaNumForConfirm$ = new BehaviorSubject<{ TeudaNum: string; TeudaNewNum: string }>({ TeudaNum: '', TeudaNewNum: '' });
+	selectedTeudaNumForConfirm$ = new BehaviorSubject<{ TeudaNum: string; TeudaNewNum: string; action?: 'delete' | 'confirm' }>({ TeudaNum: '', TeudaNewNum: '' });
 	teudaForConfirmLoadingState$ = new BehaviorSubject<LoadingStatuses>('idle');
 	hasUserChangeColumnInTeudaSQLTable = false;
 
@@ -104,6 +104,9 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		TeudaItemProfit: 0,
 	};
 	selectedTeudaTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow', ''];
+
+	teudaConfirmCheckboxesFormArray = this._fb.array([]);
+	canSubmitTeudaConfirm$ = this.teudaConfirmCheckboxesFormArray.valueChanges.pipe(map(checkboxes => checkboxes.some(Boolean)));
 
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
@@ -378,6 +381,12 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 				this.TeudotTableEach = res.recordset;
 
+				this.teudaConfirmCheckboxesFormArray.clear();
+
+				for (const row of this.TeudotTableEach) {
+					this.teudaConfirmCheckboxesFormArray.push(this._fb.control(false));
+				}
+
 				this.buildTotalTeuda(this.TeudotTableEach);
 
 				setTimeout(async () => {
@@ -425,6 +434,33 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			},
 			error: () => {
 				alert('שגיאת שרת, אנא נסו שנית');
+			},
+		});
+	}
+
+	changeTeudaStatusToSix() {
+		const body = { TeudaNum: this.selectedTeudaNumForConfirm$.value.TeudaNewNum, TeudaStatus: 6 };
+		if (this.hasUserChangeColumnInTeudaSQLTable) {
+			body['UserChange'] = this._ss.UserIdConnected;
+		}
+		this.teudaForConfirmLoadingState$.next('loading');
+		this._ss.changeTeudaStatusToCustomStatus(body).subscribe({
+			next: res => {
+				if (typeof res === 'string'){
+					alert('שגיאת שרת, אנא נסו שנית');
+					this.teudaForConfirmLoadingState$.next('idle');
+					return;
+				}
+				this.teudaForConfirmLoadingState$.next('idle');
+				this.snackbar.open(`תעודה ${this.selectedTeudaNumForConfirm$.value.TeudaNewNum} בוטלה בהצלחה`, 'סגור', { duration: 3000, direction: 'rtl' });
+				this.selectedTeudaNumForConfirm$.next(null);
+				this.selectedTeudaNum = null;
+				this.SeeTeudaLoaded = this.LoadingSeeTeuda = false;
+				this.resolveInitialDatabaseCall();
+			},
+			error: err => {
+				alert('שגיאת שרת, אנא נסו שנית');
+				this.teudaForConfirmLoadingState$.next('idle');
 			},
 		});
 	}
@@ -543,10 +579,18 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	sendToConfirm(TeudaNum: string, TeudaNewNum: string) {
 		this.teudaForConfirmLoadingState$.next('loading');
 
-		const body: { TeudaNum: string; TeudaNewNum: string; UserChange?: string } = { TeudaNum, TeudaNewNum };
+		const teudot = this.TeudotTableEach?.length ? this.TeudotTableEach : this.TeudotEach;
+
+		const selectedRows = this.teudaConfirmCheckboxesFormArray.value.map((checked, i) => ({ checked, ...teudot[i] })).filter(row => row.checked);
+
+		const body: { lines: Array<{ TeudaNum: string; TeudaLineNum: number; UserChange?: string }> } = {
+			lines: selectedRows.map(row => ({ TeudaNum: row.TeudaNum, TeudaLineNum: row.TeudaLineNum })),
+		};
 
 		if (this.hasUserChangeColumnInTeudaSQLTable) {
-			body.UserChange = this._ss.AgentIdConnected;
+			body.lines.forEach(line => {
+				line.UserChange = this._ss.AgentIdConnected;
+			});
 		}
 
 		this._ss.changeTeudotStatusToConfirmed(body).subscribe({
@@ -556,8 +600,10 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 					alert('לא ניתן לאשר תעודה זו, נסה שנית מאוחר יותר');
 					return;
 				}
-				this.snackbar.open(`תעודה ${TeudaNum} אושרה בהצלחה`, 'סגור', { duration: 3000, direction: 'rtl' });
+				this.snackbar.open(`תעודה ${TeudaNewNum} אושרה בהצלחה`, 'סגור', { duration: 3000, direction: 'rtl' });
 				this.selectedTeudaNumForConfirm$.next(null);
+				this.selectedTeudaNum = null;
+				this.SeeTeudaLoaded = this.LoadingSeeTeuda = false;
 				this.resolveInitialDatabaseCall();
 			},
 			error: () => {

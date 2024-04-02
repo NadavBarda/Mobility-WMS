@@ -12,7 +12,7 @@ export class GetTextColorDirective implements OnChanges {
 
 	ngOnChanges() {
 		const el: HTMLDivElement = this.element.nativeElement;
-		let color: 'orange' | 'var(--invalid-color)' | 'var(--valid-color)';
+		let color: 'orange' | 'var(--invalid-color)' | 'var(--visit-blue)';
 
 		if (!this.Knisa || !this.Exit || (this.Knisa === 'false' && this.Exit === 'false')) {
 			return;
@@ -23,7 +23,7 @@ export class GetTextColorDirective implements OnChanges {
 		}
 
 		if (this.Knisa === 'false' && this.Exit === 'true') {
-			color = 'var(--valid-color)';
+			color = 'var(--visit-blue)';
 		}
 
 		if (this.Knisa === 'true' && this.Exit === 'true') {

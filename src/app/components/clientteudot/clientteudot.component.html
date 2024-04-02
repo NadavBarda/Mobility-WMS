@@ -50,6 +50,11 @@
 						<span class="client-order__item-text client-order__item-text_bold" dir="rtl">{{ aodc.TeudaCreateDate | date : 'dd-MM-yyyy' }}</span>
 						<span class="client-order__item-text"></span>
 					</div>
+					<div class="client-order__item-row row" *ngIf="doctypes[aodc.TeudaType]">
+						<span class="client-order__item-title">סוג תעודה:</span>
+						<span class="client-order__item-text client-order__item-text_bold" dir="rtl">{{ doctypes[aodc.TeudaType] }}</span>
+						<span class="client-order__item-text"></span>
+					</div>
 					<div class="client-order__item-row client-order__item-row_summ row">
 						<div class="client-order__item-col client-order__item-col_border col">
 							<span class="client-order__item-title">סכום:</span>

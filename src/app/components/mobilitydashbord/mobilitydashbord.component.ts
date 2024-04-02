@@ -107,6 +107,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	isAutoluxb2bDashboard = location.pathname.includes('mobilitydashbord-B2B-autolux');
 	isLikutManager = location.pathname.includes('likut');
 	isLoadingDistributionManager = location.pathname.includes('truck-distribution-or-loading');
+	isTeudotForConfirm = location.pathname.includes('teudot-for-confirm');
 	isRegularDashboard = !this.isB2BPage && !this.isLikutManager && !this.isAutoluxb2bDashboard;
 	isActualAdmin = false;
 	canEditTeuda = false;
@@ -159,7 +160,17 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	allAgentsRecord: Record<string, Users> = {};
 	isTabletAndUpResolution = this._device.windowWidth$.value >= TABLET_RESOLUTION_CUTOFF;
 
+	pageTitle = `תמונת מצב - ${this._ss.CustomerInformation.CustName}`;
+
 	ngOnInit(): void {
+		if (this.isTeudotForConfirm) {
+			this.pageTitle = 'תעודות לאישור';
+		}
+
+		if (this.isAutoluxb2bDashboard) {
+			this.pageTitle = 'מעקב הזמנות';
+		}
+
 		this._ss.OneClientInfoDebt = null;
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -247,12 +258,13 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			Status: [null],
 		});
 
-		// TODO - check if this is needed, window width is changed only in development
-		fromEvent(window, 'resize')
-			.pipe(takeUntil(this.destroy$))
-			.subscribe((evt: any) => {
-				this.windowWidth = evt.currentTarget.innerWidth;
-			});
+		if (environment.development) {
+			fromEvent(window, 'resize')
+				.pipe(takeUntil(this.destroy$))
+				.subscribe((evt: any) => {
+					this.windowWidth = evt.currentTarget.innerWidth;
+				});
+		}
 
 		window.scrollTo(0, 0);
 
@@ -361,7 +373,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		this._ss.GetTeudotDashbord(this.agentsToGet).subscribe(
+		const storeServiceMethod = this.isTeudotForConfirm ? this._ss.getAllTeudotForConfirmAdmin.bind(this._ss) : this._ss.GetTeudotDashbord.bind(this._ss, this.agentsToGet);
+
+		storeServiceMethod().subscribe(
 			async (res: any) => {
 				if (typeof res === 'string') return;
 
@@ -556,7 +570,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	}
 
 	getAutoluxB2BDashboardInstead() {
-		this._ss.getB2BAutoluxDashboard(this._ss.AgentIdConnected.replaceAll('M', '')).subscribe({
+		this._ss.getAllTeudotForConfirmAdmin().subscribe({
 			next: (res: any) => {
 				this.autoluxDisplayArray = res.recordset;
 				this.autoluxDisplayArray$.next(this.autoluxDisplayArray);
@@ -997,6 +1011,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	messageToShowAfterDelete = 'מחיקת תעודה הינה בלתי הפיכה. להמשיך?';
 
 	deleteTeudaFromTeudaTable() {
+		if (this.isTeudotForConfirm) {
+			this.changeTeudaStatusToSix();
+			return;
+		}
+
 		if (this.canDeleteTeudaInOneQueryAndPermanently) {
 			this.permanentlyDeleteTeuda();
 			return;
@@ -1032,6 +1051,21 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	permanentlyDeleteTeuda() {
 		this._ss.permanentlyDeleteTeudaFromBothOneStringAndTeuda(this.TDataOneStringChangeStatusTeudaNum, this.TeudaNumToEdit).subscribe({
+			next: res => {
+				this.isTeudaEditPopupOpen = this.shouldShowTeudaAlreadyChangedPopup = false;
+				this.Teudot = this.Teudot.filter(td => td.TeudaNewNum != this.TeudaNumToEdit);
+				this.messageToShowAfterDelete = 'תעודה נמחקה, ניתן לסגור את החלון.';
+			},
+			error: err => {},
+		});
+	}
+
+	changeTeudaStatusToSix() {
+		const body = { TeudaNum: this.TeudaNumToEdit, TeudaStatus: 6 };
+		if (this.hasUserChangeColumnInTeudaSQLTable) {
+			body['UserChange'] = this._ss.UserIdConnected;
+		}
+		this._ss.changeTeudaStatusToCustomStatus(body).subscribe({
 			next: res => {
 				this.isTeudaEditPopupOpen = this.shouldShowTeudaAlreadyChangedPopup = false;
 				this.Teudot = this.Teudot.filter(td => td.TeudaNewNum != this.TeudaNumToEdit);
@@ -1443,12 +1477,16 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	handleTeudaStatusChange() {
 		this.teudaStatusChangeLoadingState$.next('loading');
 
-		const { TeudaNum, TeudaNewNum } = this.teudaChangeStatusToConfirm$.value;
+		const { TeudaNewNum } = this.teudaChangeStatusToConfirm$.value;
 
-		const body: {TeudaNum: string, TeudaNewNum: string, UserChange?:string} = { TeudaNum, TeudaNewNum };
+		const teuda = this.Teudot.find(td => td.TeudaNewNum === TeudaNewNum);
+
+		const body: { lines: Array<{ TeudaNum: string; TeudaLineNum: number; UserChange?: string }> } = {
+			lines: new Array(teuda.TotalLines).fill({ TeudaNum: TeudaNewNum, TeudaLineNum: 0 }).map((t, i) => ({ ...t, TeudaLineNum: +i + 1 })),
+		};
 
 		if (this.hasUserChangeColumnInTeudaSQLTable) {
-			body.UserChange = this._ss.AgentIdConnected;
+			body.lines.forEach(line => (line.UserChange = this._ss.AgentIdConnected));
 		}
 
 		this._ss.changeTeudotStatusToConfirmed(body).subscribe({
@@ -1459,7 +1497,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				}
 
 				const teuda = this.Teudot.find(td => td.TeudaNewNum === TeudaNewNum);
-				teuda.Status = teuda.TeudaStatus = 4;
+				this.Teudot.splice(this.Teudot.indexOf(teuda), 1);
 
 				this.teudaStatusChangeLoadingState$.next('success');
 			},

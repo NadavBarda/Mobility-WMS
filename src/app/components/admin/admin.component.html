@@ -283,6 +283,12 @@
 							</div>
 							<span class="report-dashboard__item-text">ריכוז מכירות לפריט</span>
 						</div>
+						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['teudot-for-confirm', 'admin'])" *ngIf="hasTeudotForConfirm">
+							<div class="report-dashboard__item-photo image">
+								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+							</div>
+							<span class="report-dashboard__item-text">תעודות לאישור</span>
+						</div>
 					</div>
 				</ng-template>
 			</div>
