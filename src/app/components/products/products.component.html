@@ -660,7 +660,7 @@
 										</div>
 										<div class="product-detail__item-price-row row" *ngIf="_ss.OneClientInfo.DSP !== 1 && _ss.OneClientInfo.DSP !== 2 && canSeePrices">
 											<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
-												<div class="order-product__item-present-block-title" style="font-size: 15px; font-weight: bold">{{ alternativeProductCalculations ? 'נטו' : 'מ. נטו' }}</div>
+												<div class="order-product__item-present-block-title" style="font-size: 15px; font-weight: bold">{{ alternativeProductCalculations ? 'מחיר' : 'מחיר' }}</div>
 												<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
 													<div style="color: red" *ngIf="MinAlertChangePrice === true">חריגה ממחיר מינימום</div>
 													<form [formGroup]="form" (keyup)="ChangePriceFunction(ap)">
