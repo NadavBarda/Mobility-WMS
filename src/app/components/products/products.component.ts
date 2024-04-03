@@ -2224,6 +2224,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			)
 			.subscribe(barcode => {
 				this.form.controls.ProductSearch.reset('', { onlySelf: true, emitEvent: false });
+				this.showHideProductDetailPopup(false);
+
+				const shouldOpenProductCard = barcode.slice(-5) === 'Enter';
+
+				if (shouldOpenProductCard) {
+					barcode = barcode.slice(0, -5);
+				}
+
 				const product = this.AllProductsSearch.find(product => product.ItemBarcode === barcode);
 
 				if (!product) {
@@ -2231,7 +2239,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					return;
 				}
 
-				this.MoveToProductCard(product, 0);
+				if (shouldOpenProductCard) {
+					this.MoveToProductCard(product, 0);
+				} else {
+					// scroll cdk virtual scroller to the product
+					const index = this.AllProducts.indexOf(product);
+					if (index > -1) this.virtualScroll.scrollToIndex(index);
+				}
 			});
 	}
 
@@ -6541,14 +6555,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.showProductDetailPopup = value;
 
-		if (this._ss.CustomerInformation.ShowFileDownload === '1' && value && this.picname) {
-			this.doesFileExistInFolder(this.picname, 'image-download');
-		}
-		if (this._ss.CustomerInformation.ShowSpecificationsFileDownload === '1' && value && this.specificationsFile) {
-			this.doesFileExistInFolder(this.specificationsFile, 'specifications-file');
-		}
-
-		if (!value) {
+		if (value) {
+			if (this._ss.CustomerInformation.ShowFileDownload === '1' && this.picname) {
+				this.doesFileExistInFolder(this.picname, 'image-download');
+			}
+			if (this._ss.CustomerInformation.ShowSpecificationsFileDownload === '1' && this.specificationsFile) {
+				this.doesFileExistInFolder(this.specificationsFile, 'specifications-file');
+			}
+		} else {
 			this.doesImageExist = '';
 			this.doesSpecificationFileExist = '';
 		}
