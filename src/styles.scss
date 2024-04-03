@@ -11,7 +11,7 @@ $custom-typography: mat.define-typography-config(
 
 $custom-theme: mat.define-light-theme(
 	(
-		typography: $custom-typography // ,color:(primary:#f65944),,,,,,,,,,,,,,,,,,,,,
+		typography: $custom-typography,
 	)
 );
 
@@ -686,84 +686,76 @@ a {
 			background-size: cover;
 		}
 	}
-}
 
-.header__block {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	position: relative;
-}
+	&__block {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		position: relative;
+	}
+	&__arrow {
+		max-width: 18px;
+		cursor: pointer;
+	}
+	&__title {
+		color: var(--secondary-color, white);
+		font-size: 22px;
+		font-style: normal;
+		font-weight: 700;
+		line-height: 16px;
+		letter-spacing: 0;
+		text-align: center;
 
-.header__arrow {
-	max-width: 18px;
-	cursor: pointer;
-}
+		&_hello {
+			direction: rtl;
 
-.header__title {
-	color: var(--secondary-color, white);
-	font-size: 22px;
-	font-style: normal;
-	font-weight: 700;
-	line-height: 16px;
-	letter-spacing: 0;
-	text-align: center;
+			&:before {
+				content: 'שלום,';
+				display: inline-block;
+				margin-left: 5px;
+				font-weight: 400;
+			}
+		}
+	}
 
-	&_hello {
-		direction: rtl;
+	&__burger {
+		max-width: 24px;
+		cursor: pointer;
+	}
+	&_white {
+		background-color: #ffffff;
+		& .header__title {
+			color: #000000;
+		}
+	}
 
-		&:before {
-			content: 'שלום,';
-			display: inline-block;
-			margin-left: 5px;
+	&__search {
+		position: relative;
+		width: 100%;
+		max-width: 206px;
+		&_small {
+			position: relative;
+			width: 100%;
+			max-width: 185px;
+		}
+		&-input {
+			width: 100%;
+			height: 36px;
+			padding-inline: 35px;
+			border: none;
+			border-radius: 5px;
+			font-size: 12px;
+			font-style: normal;
 			font-weight: 400;
+			line-height: 12px;
+			letter-spacing: 0;
+			text-align: right;
+			&::placeholder {
+				color: #c7c7c7;
+			}
 		}
 	}
 }
-
-.header__burger {
-	max-width: 24px;
-	cursor: pointer;
-}
-
-.header_white {
-	background-color: #ffffff;
-}
-
-.header_white .header__title {
-	color: #000000;
-}
-
-.header__search {
-	position: relative;
-	width: 100%;
-	max-width: 206px;
-}
-
-.header__search_small {
-	position: relative;
-	width: 100%;
-	max-width: 185px;
-}
-
-.header__search-input {
-	width: 100%;
-	height: 36px;
-	padding-inline: 35px;
-	border: none;
-	border-radius: 5px;
-	font-size: 12px;
-	font-style: normal;
-	font-weight: 400;
-	line-height: 12px;
-	letter-spacing: 0;
-	text-align: right;
-}
-
-.header__search-input::placeholder {
-	color: #c7c7c7;
-}
-
 .header__clear-icon {
 	position: absolute;
 	top: 50%;
@@ -772,12 +764,16 @@ a {
 	height: 25px;
 	padding: 0;
 	border: none;
+	border-radius: 5px;
 	background-image: url('./assets/images/header/clear-icon.svg');
 	background-color: transparent;
 	background-repeat: no-repeat;
 	background-size: cover;
 	transform: translateY(-50%);
 	cursor: pointer;
+	&:focus-within {
+		outline: 1px solid black;
+	}
 }
 
 .header__barcode-icon {
@@ -803,50 +799,7 @@ a {
 	cursor: pointer;
 }
 
-@-webkit-keyframes move_search {
-	from {
-		transform: rotate(0deg);
-	}
-
-	to {
-		transform: rotate(360deg);
-	}
-}
-
-@-moz-keyframes move_search {
-	from {
-		transform: rotate(0deg);
-	}
-
-	to {
-		transform: rotate(360deg);
-	}
-}
-
-@-o-keyframes move_search {
-	from {
-		transform: rotate(0deg);
-	}
-
-	to {
-		transform: rotate(360deg);
-	}
-}
-
-@keyframes move_search {
-	from {
-		transform: rotate(0deg);
-	}
-
-	to {
-		transform: rotate(360deg);
-	}
-}
-
 .header__search-icon_active img {
-	-webkit-animation: 1s linear 0s infinite normal move_search;
-	-moz-animation: 1s linear 0s infinite normal move_search;
-	-o-animation: 1s linear 0s infinite normal move_search;
 	animation: 1s linear 0s infinite normal move_search;
 }
 
@@ -1920,6 +1873,16 @@ snack-bar-container.snack-bar {
 				transition: y var(--transition-wait-time) ease-in, rotate var(--transition-wait-time) ease-in var(--transition-wait-time), opacity 0ms var(--transition-wait-time),
 					fill 0ms var(--transition-wait-time);
 			}
+		}
+	}
+
+	@keyframes move_search {
+		from {
+			transform: rotate(0deg);
+		}
+
+		to {
+			transform: rotate(360deg);
 		}
 	}
 }

@@ -137,7 +137,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		}
 
 		if (this.isTeudotForConfirm$.pipe(take(1)).subscribe(Boolean)) {
-			this.selectedTeudaTotalsArray.push('');
+			this.selectedTeudaTotalsArray.unshift('');
 		}
 
 		this.resolveInitialDatabaseCall();
@@ -265,7 +265,6 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	public TeudotEach;
 	public TeudotEachString;
 	public Last = false;
-	@ViewChild('teudotTableNames') rightSideOfTeudaProducts: ElementRef<HTMLTableCellElement>;
 
 	seeTeuda(TeudaNum, index, teudaNumDisplay) {
 		document.body.classList.add('no-scroll');
@@ -304,9 +303,6 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 
 								this.SeeTeudaLoaded = true;
 								this.LoadingSeeTeuda = false;
-								setTimeout(() => {
-									this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
-								}, 10);
 							},
 							err => {
 								alert('שגיאת שרת, אנא נסו שנית');
@@ -348,10 +344,6 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 								error: () => {},
 							});
 						}
-
-						setTimeout(() => {
-							this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
-						}, 10);
 					}
 				}, 200);
 			},
@@ -410,7 +402,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 							console.log(teudot, this.TeudotTableEach);
 
 							for (const teuda of teudot) {
-								const originalTeuda = this.TeudotTableEach.find(t => t.TeudaRef === teuda.TeudaNum && t.ProductId === teuda.ProductId);
+								const originalTeuda = this.TeudotTableEach.find(t => t.TeudaRef === teuda.TeudaNum && t.ProductId === teuda.ProductId && t.TeudaLineNum === teuda.TeudaLineNum);
 								if (!originalTeuda) continue;
 								originalTeuda.previousTeudaQuantity = teuda.TeudaQuantity;
 								originalTeuda.previousTeudaPackQuantity = teuda.TeudaPackQuantity;
@@ -426,10 +418,6 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 						},
 						error: () => {},
 					});
-
-					setTimeout(() => {
-						this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
-					}, 10);
 				}, 200);
 			},
 			error: () => {
@@ -446,7 +434,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		this.teudaForConfirmLoadingState$.next('loading');
 		this._ss.changeTeudaStatusToCustomStatus(body).subscribe({
 			next: res => {
-				if (typeof res === 'string'){
+				if (typeof res === 'string') {
 					alert('שגיאת שרת, אנא נסו שנית');
 					this.teudaForConfirmLoadingState$.next('idle');
 					return;

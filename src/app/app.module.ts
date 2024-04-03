@@ -166,6 +166,7 @@ import { SetTextColorToFitBackgroundContrastDirective } from './Directives/set-t
 import { SliderToggleComponent } from './components/slider-toggle/slider-toggle.component';
 import { SearchInputComponent } from './components/search-input/search-input.component';
 import { DohotBizoimAzmanotTableDataComponent } from './components/dohotbizoimazmanot/dohot-bizoim-azmanot-table-data.component';
+import { AreNumbersDifferentPipe } from './Pipes/are-numbers-different.pipe';
 
 @NgModule({
 	declarations: [
@@ -314,6 +315,7 @@ import { DohotBizoimAzmanotTableDataComponent } from './components/dohotbizoimaz
 		SliderToggleComponent,
 		SearchInputComponent,
 		DohotBizoimAzmanotTableDataComponent,
+  AreNumbersDifferentPipe,
 	],
 	imports: [
 		BrowserModule,

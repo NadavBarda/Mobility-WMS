@@ -202,8 +202,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}
 
 		this.canEditTeuda =
-			((this._ss.CustomerInformation.EditTeuda === '1' || this._ss.CustomerInformation.EditTeuda === '3') && this.isActualAdmin) ||
-			(this.isB2BPage && this._ss.CustomerInformation.EditTeuda === '2');
+			(this._ss.CustomerInformation.EditTeuda === '1' && this.isActualAdmin) ||
+			(this.isB2BPage && this._ss.CustomerInformation.EditTeuda === '2') ||
+			(this.isTeudotForConfirm && this._ss.CustomerInformation.EditTeuda === '3');
 
 		this.handleSetupTeudaStatusObserver();
 
@@ -884,43 +885,48 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		const currentProduct = this.ProductsToEdit[this.productIndex];
 		const ItemPack = this.selectedProductToEdit.TeudaUnitPerPack;
 
-		this._ss
-			.postTeudaProductEdits({
-				ProductId: this.MyProductId,
-				TeudaNum: this.TeudaNumToEdit,
-				TeudaQuantity: quantity,
-				TeudaPackQuantity: packQuantity,
-				TeudaBonusQuantity: bonus,
-				TeudaItemDiscount: discount,
-				TeudaPrice: price,
-				TeudaItemNetPrice: Number(price * (1 - discount / 100)).toFixed(2),
-				TeudaTotalRow: Number((quantity + packQuantity * ItemPack) * (price * (1 - discount / 100))).toFixed(2),
-			})
-			.subscribe({
-				next: res => {
-					if (typeof res === 'string') {
-						alert('ארעה שגיאה,אנא נסה שנית');
-						return;
-					}
-					currentProduct.TeudaQuantity = quantity;
-					currentProduct.TeudaPackQuantity = packQuantity;
-					currentProduct.TeudaBonusQuantity = bonus;
-					currentProduct.TeudaPrice = price;
-					currentProduct.TeudaItemDiscount = discount;
-					currentProduct.TeudaItemNetPrice = Number(price * (1 - discount / 100)).toFixed(2);
-					currentProduct.TeudaTotalRow = Number((quantity + packQuantity * ItemPack) * Math.round(price * (1 - discount / 100))).toFixed(2);
+		const body: Record<string, string | number> = {
+			ProductId: this.MyProductId,
+			TeudaNum: this.TeudaNumToEdit,
+			TeudaQuantity: quantity,
+			TeudaPackQuantity: packQuantity,
+			TeudaBonusQuantity: bonus,
+			TeudaItemDiscount: discount,
+			TeudaPrice: price,
+			TeudaItemNetPrice: Number(price * (1 - discount / 100)).toFixed(2),
+			TeudaTotalRow: Number((quantity + packQuantity * ItemPack) * Math.round(price * (1 - discount / 100))).toFixed(2),
+			TeudaLineNum: currentProduct.TeudaLineNum,
+		};
 
-					this.shouldShowButtonRow = null;
-					this.sendEditedProductStatus = 'שינויים נקלטו בהצלחה!';
-					this.changesToTeudaMade = true;
+		if (this.hasUserChangeColumnInTeudaSQLTable) {
+			body['UserChange'] = this._ss.UserIdConnected;
+		}
 
-					this.buildTotalTeuda(this.ProductsToEdit, 'edit');
-				},
-				error: err => {
-					console.error(err);
+		this._ss.postTeudaProductEdits(body).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
 					alert('ארעה שגיאה,אנא נסה שנית');
-				},
-			});
+					return;
+				}
+				currentProduct.TeudaQuantity = quantity;
+				currentProduct.TeudaPackQuantity = packQuantity;
+				currentProduct.TeudaBonusQuantity = bonus;
+				currentProduct.TeudaPrice = price;
+				currentProduct.TeudaItemDiscount = discount;
+				currentProduct.TeudaItemNetPrice = Number(price * (1 - discount / 100)).toFixed(2);
+				currentProduct.TeudaTotalRow = Number((quantity + packQuantity * ItemPack) * Math.round(price * (1 - discount / 100))).toFixed(2);
+
+				this.shouldShowButtonRow = null;
+				this.sendEditedProductStatus = 'שינויים נקלטו בהצלחה!';
+				this.changesToTeudaMade = true;
+
+				this.buildTotalTeuda(this.ProductsToEdit, 'edit');
+			},
+			error: err => {
+				console.error(err);
+				alert('ארעה שגיאה,אנא נסה שנית');
+			},
+		});
 	}
 
 	shouldSupplyDateEditPopupShow = false;

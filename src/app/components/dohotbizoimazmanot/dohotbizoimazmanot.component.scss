@@ -756,6 +756,7 @@ tr:nth-child(even) {
 		max-height: 50vh;
 		overflow-y: auto;
 		position: relative;
+		direction: rtl;
 
 		&.wrapper2 {
 			max-height: 70vh;

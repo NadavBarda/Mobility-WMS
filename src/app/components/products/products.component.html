@@ -58,6 +58,7 @@
 								dir="rtl"
 								id="productsearch"
 								autocomplete="off"
+								#productSearchInput
 							/>
 						</form>
 						<button class="header__clear-icon header__barcode-icon" (click)="handleBarcodePopupOpen()"></button>
@@ -1217,7 +1218,7 @@
 										</div>
 										<div class="product-detail__item-price-row row" *ngIf="_ss.OneClientInfo.DSP !== 1 && _ss.OneClientInfo.DSP !== 2 && canSeePrices" style="padding-bottom: 20px">
 											<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
-												<div class="product-detail__item-price-block-title" style="font-weight: bold; font-size: 20px">מ. נטו</div>
+												<div class="product-detail__item-price-block-title" style="font-weight: bold; font-size: 20px">מחיר</div>
 												<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
 													<div style="color: red" *ngIf="MinAlertChangePrice === true">חריגה ממחיר מינימום</div>
 													<form [formGroup]="form" (keyup)="ChangePriceFunction(ap)">

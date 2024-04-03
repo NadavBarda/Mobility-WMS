@@ -240,7 +240,10 @@
 				<ng-container *ngIf="SeeTeudaLoaded; else loadingSeeTeudaBlock">
 					<table>
 						<tr class="fixed-table-headers">
-							<th #teudotTableNames style="min-width: 140px">שם פריט</th>
+							<ng-container *ngIf="isTeudotForConfirm$ | async">
+								<th style="position: sticky; right: 0; z-index: 1; background: white">אשר</th>
+							</ng-container>
+							<th style="min-width: 140px">שם פריט</th>
 							<th>קוד פריט</th>
 							<th>יחידות</th>
 							<th>{{ _text.packQuantityText }}</th>
@@ -252,9 +255,6 @@
 								<th>מחיר סופי</th>
 							</ng-container>
 							<th>הערה</th>
-							<ng-container *ngIf="isTeudotForConfirm$ | async">
-								<th>אשר</th>
-							</ng-container>
 						</tr>
 						<ng-container *ngIf="isNotTeudotForConfirm$ | async; else teudotForConfirmBlock">
 							<tr *ngFor="let pte of TeudotTableEach.length ? TeudotTableEach : TeudotEach">
@@ -274,6 +274,9 @@
 						</ng-container>
 						<ng-template #teudotForConfirmBlock>
 							<tr *ngFor="let pte of TeudotTableEach.length ? TeudotTableEach : TeudotEach; index as i">
+								<td style="position: sticky; right: 0; z-index: 1; background: white">
+									<mat-checkbox [formControl]="teudaConfirmCheckboxesFormArray.at(i)" color="primary"></mat-checkbox>
+								</td>
 								<td>{{ pte.ProductName }}</td>
 								<td>{{ pte.ProductId }}</td>
 								<td>
@@ -300,9 +303,6 @@
 									</td>
 								</ng-container>
 								<td>{{ pte.TeudaItemRemark }}</td>
-								<td>
-									<mat-checkbox [formControl]="teudaConfirmCheckboxesFormArray.at(i)" color="primary"></mat-checkbox>
-								</td>
 							</tr>
 						</ng-template>
 						<tr class="fixed-table-footers">
