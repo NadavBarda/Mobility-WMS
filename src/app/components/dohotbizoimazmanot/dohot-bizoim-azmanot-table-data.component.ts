@@ -23,7 +23,7 @@ export class DohotBizoimAzmanotTableDataComponent implements OnInit {
 	ngOnInit(): void {
 		this.previousData = +Intl.NumberFormat('he-IL', { maximumFractionDigits: 2 }).format(this.previousData);
 		if (this.previousData != null && this.previousData !== this.currentData) {
-			this.showPreviousData = true;
+			this.showPreviousData = Math.abs(this.previousData - this.currentData) > 0.1;
 		}
 	}
 }

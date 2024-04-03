@@ -320,6 +320,15 @@
 					<div class="order-popup__header-title">בחר</div>
 				</div>
 				<div class="order-popup__content">
+					<ng-container *ngIf="doesHaveTeudotForConfirming$ | async as totalTeudotState">
+						<div class="order-popup__row" *ngIf="totalTeudotState.shouldShowButton" (click)="navigateToTeudotForConfirm()" style="margin-top: 25px">
+							<div class="order-popup__row-first">
+								<div class="order-popup__content-title">תעודות לאישור ({{ totalTeudotState.total }})</div>
+								<!-- <div class="order-popup__content-number"></div> -->
+								<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
+							</div>
+						</div>
+					</ng-container>
 					<div class="order-popup__row" style="margin-top: 25px">
 						<!-- <div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px"> -->
 
@@ -454,15 +463,7 @@
 							<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
 						</div>
 					</div>
-					<ng-container *ngIf="doesHaveTeudotForConfirming$ | async as totalTeudotState">
-						<div class="order-popup__row" *ngIf="totalTeudotState.shouldShowButton" (click)="navigateToTeudotForConfirm()" style="margin-top: 25px">
-							<div class="order-popup__row-first">
-								<div class="order-popup__content-title">תעודות לאישור ({{ totalTeudotState.total }})</div>
-								<!-- <div class="order-popup__content-number"></div> -->
-								<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
-							</div>
-						</div>
-					</ng-container>
+
 				</div>
 			</div>
 		</div>

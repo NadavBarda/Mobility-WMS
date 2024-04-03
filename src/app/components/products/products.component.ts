@@ -4,7 +4,25 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { Subscription, Observable, fromEvent, catchError, throwError, takeUntil, BehaviorSubject, Subject, map, startWith, combineLatest, shareReplay, merge, take, firstValueFrom } from 'rxjs';
+import {
+	Subscription,
+	Observable,
+	fromEvent,
+	catchError,
+	throwError,
+	takeUntil,
+	BehaviorSubject,
+	Subject,
+	map,
+	startWith,
+	combineLatest,
+	shareReplay,
+	merge,
+	take,
+	firstValueFrom,
+	filter,
+	scan,
+} from 'rxjs';
 import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -54,6 +72,7 @@ import { RallyanceReclamationNewReclamationBody, RallyanceReclamationNewReclamat
 import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
 import { MatTabChangeEvent } from '@angular/material/tabs';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
+import { Product as ProductWithFilters } from 'src/app/Interfaces/product';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
 
@@ -204,6 +223,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	@ViewChild('departmentsWrapperScroller2') departmentsWrapperScroller2: ElementRef<HTMLDivElement>;
 	@ViewChild('departmentsWrapperScroller3') departmentsWrapperScroller3: ElementRef<HTMLDivElement>;
 	@ViewChild('departmentsWrapperScroller4') departmentsWrapperScroller4: ElementRef<HTMLDivElement>;
+
+	@ViewChild('productSearchInput') productSearchInput: ElementRef<HTMLInputElement>;
 
 	// logic comes from CustomerInformation.UnBlockQty
 	// this.handleUnBlockQty()
@@ -2141,45 +2162,91 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	FilterProductName() {
-		// TODO Check if can be replaced
-		// for (let i = 0; i < this.AllProductsSearch.length; i++) {
-		//   product.Product_NameFilterd = product.Product_Name.replace(/[\/r]/gi,"")
-		// }
-
 		if (this._ss.BackToProductsFromTeuda) return;
 
-		const shouldSkipCharacter = (str: string): boolean => ['/', 'r', 'x', '+', '-', '*', '.'].includes(str);
+		const createRegEx = () => /[\/rx+\-*."]/g;
 
 		for (let x = 0; x < this.AllProductsSearch.length; x++) {
-			const product = this.AllProductsSearch[x];
+			const product = this.AllProductsSearch[x] as ProductWithFilters;
 
 			if (product.Product_Name) {
-				product.Product_Name = String(product.Product_Name).normalize('NFKD');
-				product.Product_NameFilterd = (product.Product_Name as string).toLowerCase();
+				product.Product_Name = product.Product_Name.normalize('NFKD');
+				product.Product_NameFilterd = product.Product_Name.toLowerCase().replace(createRegEx(), '');
 			} else {
 				console.log({ productWithoutName: product });
 				product.Product_Name = product.ProductId || '';
 			}
 			if (product.ProductId) {
-				product.ProductId = String(product.ProductId).normalize('NFKD');
-				product.ProductIdFilterd = product.ProductId.toLowerCase();
+				product.ProductId = product.ProductId.normalize('NFKD');
+				product.ProductIdFilterd = product.ProductId.toLowerCase().replace(createRegEx(), '');
 			} else {
 				console.log({ productWithoutID: product });
 				product.ProductId = product.Product_Name || '';
 			}
-
-			for (let y = 0; y < product.Product_NameFilterd?.length; y++) {
-				if (shouldSkipCharacter(product.Product_NameFilterd.slice(y, y + 1))) {
-					product.Product_NameFilterd = product.Product_NameFilterd.slice(0, y) + product.Product_NameFilterd.slice(y + 1);
-				}
-			}
-
-			for (let y = 0; y < product.ProductIdFilterd?.length; y++) {
-				if (shouldSkipCharacter(product.ProductIdFilterd.slice(y, y + 1))) {
-					product.ProductIdFilterd = product.ProductIdFilterd.slice(0, y) + product.ProductIdFilterd.slice(y + 1);
-				}
-			}
 		}
+	}
+
+	handleFilterBarcodeFromProductNames() {
+		if (this._ss.CustomerInformation.FilterBarcodesFromProductName !== '1') return;
+
+		const barcodeRegex = /בר\ ?-?קוד/g;
+
+		for (let x = 0; x < this.AllProductsSearch.length; x++) {
+			const product = this.AllProductsSearch[x] as ProductWithFilters;
+			product.Product_Name = product.Product_Name.normalize('NFKD');
+			product.Product_Name = product.Product_Name.replace(product.ItemBarcode, '').replace(barcodeRegex, '');
+		}
+	}
+
+	handleSetupKeyListeners() {
+		fromEvent<KeyboardEvent>(window, 'keydown')
+			.pipe(
+				takeUntil(this.destroy$),
+				filter(e => !(e.target instanceof HTMLInputElement)),
+				scan(
+					(acc, curr) => {
+						if (curr.key === '[') {
+							return { capture: true, keys: '', done: false };
+						}
+						if (curr.key === ']') {
+							return { capture: false, keys: acc.keys, done: true };
+						}
+						if (acc.capture) {
+							console.log(curr);
+							return { capture: true, keys: acc.keys + curr.key, done: false };
+						}
+						return acc;
+					},
+					{ capture: false, keys: '', done: false },
+				),
+				filter(acc => !acc.capture && acc.done),
+				map(acc => acc.keys),
+			)
+			.subscribe(barcode => {
+				this.form.controls.ProductSearch.reset('', { onlySelf: true, emitEvent: false });
+				this.showHideProductDetailPopup(false);
+
+				const shouldOpenProductCard = barcode.slice(-5) === 'Enter';
+
+				if (shouldOpenProductCard) {
+					barcode = barcode.slice(0, -5);
+				}
+
+				const product = this.AllProductsSearch.find(product => product.ItemBarcode === barcode);
+
+				if (!product) {
+					console.log('not found');
+					return;
+				}
+
+				if (shouldOpenProductCard) {
+					this.MoveToProductCard(product, 0);
+				} else {
+					// scroll cdk virtual scroller to the product
+					const index = this.AllProducts.indexOf(product);
+					if (index > -1) this.virtualScroll.scrollToIndex(index);
+				}
+			});
 	}
 
 	resolveQuantitiesLimitations() {
@@ -6488,14 +6555,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.showProductDetailPopup = value;
 
-		if (this._ss.CustomerInformation.ShowFileDownload === '1' && value && this.picname) {
-			this.doesFileExistInFolder(this.picname, 'image-download');
-		}
-		if (this._ss.CustomerInformation.ShowSpecificationsFileDownload === '1' && value && this.specificationsFile) {
-			this.doesFileExistInFolder(this.specificationsFile, 'specifications-file');
-		}
-
-		if (!value) {
+		if (value) {
+			if (this._ss.CustomerInformation.ShowFileDownload === '1' && this.picname) {
+				this.doesFileExistInFolder(this.picname, 'image-download');
+			}
+			if (this._ss.CustomerInformation.ShowSpecificationsFileDownload === '1' && this.specificationsFile) {
+				this.doesFileExistInFolder(this.specificationsFile, 'specifications-file');
+			}
+		} else {
 			this.doesImageExist = '';
 			this.doesSpecificationFileExist = '';
 		}
@@ -6863,6 +6930,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.handleAdjustVirtualViewportHeight();
 		this.updateCookiesState();
 		this.FilterProductName();
+		this.handleFilterBarcodeFromProductNames();
+		// TODO implement this
+		this.handleSetupKeyListeners();
 		this.handleSortProducts();
 		this.handleSpecialDoctype();
 		this.handleOnlyInPriceListParameter();
