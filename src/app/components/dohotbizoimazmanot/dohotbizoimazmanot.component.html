@@ -71,7 +71,7 @@
 											<th class="report-table__table-head-quantity">סוג תעודה</th>
 											<th class="report-table__table-head-quantity">ERP סטטוס</th>
 										</ng-container>
-										<th class="report-table__table-head-quantity" [colSpan]="(isNotTeudotForConfirm$ | async) ? 1 : 2">{{ lastColumnTitle$ | async }}</th>
+										<th class="report-table__table-head-quantity">{{ lastColumnTitle$ | async }}</th>
 									</tr>
 								</thead>
 								<tbody class="report-table__table-body">
@@ -121,12 +121,12 @@
 										<ng-template #teudotForConfirmBlock>
 											<td class="report-table__table-body-quantity">
 												<!-- <button mat-raised-button color="primary">אשר</button> -->
-												<button mat-raised-button (click)="seeTeudaAgentForConfirm(t)" color="primary">אשר</button>
+												<button mat-raised-button (click)="seeTeudaAgentForConfirm(t)" color="primary">פתח</button>
 											</td>
-											<td class="report-table__table-body-quantity">
-												<!-- <button mat-raised-button color="primary">אשר</button> -->
-												<button mat-raised-button (click)="selectedTeudaNumForConfirm$.next({ TeudaNum: t.TeudaNum, TeudaNewNum: t.TeudaNewNum, action: 'delete' })">בטל</button>
-											</td>
+											<!-- <td class="report-table__table-body-quantity"> -->
+											<!-- <button mat-raised-button color="primary">אשר</button> -->
+											<!-- <button mat-raised-button (click)="selectedTeudaNumForConfirm$.next({ TeudaNum: t.TeudaNum, TeudaNewNum: t.TeudaNewNum, action: 'delete' })">בטל</button> -->
+											<!-- </td> -->
 										</ng-template>
 									</tr>
 								</tbody>
@@ -219,15 +219,23 @@
 				><button *ngIf="remarks.length" mat-raised-button color="primary" (click)="isRemarkPopupOpen = true">הצג הערות</button>
 			</div>
 		</div>
-		<div class="product-detail__title bottom" *ngIf="isTeudotForConfirm$ | async">
-			<!-- <button>שלח</button> -->
+		<div class="product-detail__title bottom" dir="rtl" *ngIf="isTeudotForConfirm$ | async">
 			<button
 				mat-raised-button
 				[disabled]="(canSubmitTeudaConfirm$ | async) === false"
 				color="primary"
+				style="background: var(--valid-color) !important"
 				(click)="selectedTeudaNumForConfirm$.next({ TeudaNum: selectedTeudaToOpenPopup.TeudaNum, TeudaNewNum: selectedTeudaToOpenPopup.TeudaNewNum, action: 'confirm' })"
 			>
 				שלח
+			</button>
+			<button
+				mat-raised-button
+				[disabled]="(canSubmitTeudaConfirm$ | async) === false"
+				color="primary"
+				(click)="selectedTeudaNumForConfirm$.next({ TeudaNum: selectedTeudaToOpenPopup.TeudaNum, TeudaNewNum: selectedTeudaToOpenPopup.TeudaNewNum, action: 'delete' })"
+			>
+				בטל
 			</button>
 		</div>
 		<div

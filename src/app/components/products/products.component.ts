@@ -2212,7 +2212,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							return { capture: false, keys: acc.keys, done: true };
 						}
 						if (acc.capture) {
-							console.log(curr);
 							return { capture: true, keys: acc.keys + curr.key, done: false };
 						}
 						return acc;
@@ -3479,292 +3478,47 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		for (let x = 0; x < this.AllOrder.length; x++) {
-			if (this._ss.MivzaA !== null && !this.AllOrder[x].passedCustGroup && typeof this.AllOrder[x].SpecialID !== 'number' && !this.AllOrder[x].dontTouchPriceOrDiscount) {
-				for (let y = 0; y < this._ss.MivzaA.length; y++) {
-					if (
-						this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId &&
-						this._ss.MivzaA[y].Level === 1 &&
-						this.AllOrder[x].IfChangePriceOrDisc === OrderState.noChangeToProduct
-					) {
-						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
+			const order = this.AllOrder[x];
+			const totalQuantity = order.TeudaQuantity + order.TeudaPackQuantity * order.ItemPack;
+
+			if (this._ss.MivzaA === null) break;
+
+			if (order.passedCustGroup || typeof order.SpecialID === 'number' || order.dontTouchPriceOrDiscount || order.IfChangePriceOrDisc !== OrderState.noChangeToProduct) continue;
+
+			for (let y = 0; y < this._ss.MivzaA.length; y++) {
+				const mivzaA = this._ss.MivzaA[y];
+
+				const levels = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+				const areQuantitiesInMivzaBoundries = totalQuantity >= mivzaA.FromQty && totalQuantity < mivzaA.ToQty;
+
+				if (mivzaA.ItemCode.toLowerCase() !== order.ProductId) continue;
+
+				if (mivzaA.Level === 1) {
 							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						} else {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this.AllOrder[x].PermPrice;
-							this.AllOrder[x].ChangePrice = this.AllOrder[x].PermPrice;
-							this.AllOrder[x].ChangeDiscount = 0;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						}
+						order.TeudaBonusQuantity = mivzaA.BonusGet;
 					}
-					if (
-						this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId &&
-						this._ss.MivzaA[y].Level === 2 &&
-						this.AllOrder[x].IfChangePriceOrDisc === OrderState.noChangeToProduct
-					) {
-						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
 
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
+					order.Price = order.ChangePrice = order.PermPrice;
+					order.ChangeDiscount = 0;
 
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						}
+					if (areQuantitiesInMivzaBoundries) {
+						order.Price = order.ChangePrice = mivzaA.NetPriceGet;
+						order.ChangeDiscount = mivzaA.DiscountGet;
 					}
-					if (
-						this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId &&
-						this._ss.MivzaA[y].Level === 3 &&
-						this.AllOrder[x].IfChangePriceOrDisc === OrderState.noChangeToProduct
-					) {
-						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						}
 					}
-					if (
-						this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId &&
-						this._ss.MivzaA[y].Level === 4 &&
-						this.AllOrder[x].IfChangePriceOrDisc === OrderState.noChangeToProduct
-					) {
-						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
 
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
+				if (levels.includes(mivzaA.Level) && areQuantitiesInMivzaBoundries) {
 							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						}
+						order.TeudaBonusQuantity = mivzaA.BonusGet;
 					}
-					if (
-						this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId &&
-						this._ss.MivzaA[y].Level === 5 &&
-						this.AllOrder[x].IfChangePriceOrDisc === OrderState.noChangeToProduct
-					) {
-						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						}
-					}
-					if (
-						this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId &&
-						this._ss.MivzaA[y].Level === 6 &&
-						this.AllOrder[x].IfChangePriceOrDisc === OrderState.noChangeToProduct
-					) {
-						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						}
-					}
-					if (
-						this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId &&
-						this._ss.MivzaA[y].Level === 7 &&
-						this.AllOrder[x].IfChangePriceOrDisc === OrderState.noChangeToProduct
-					) {
-						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						}
-					}
-					if (
-						this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId &&
-						this._ss.MivzaA[y].Level === 8 &&
-						this.AllOrder[x].IfChangePriceOrDisc === OrderState.noChangeToProduct
-					) {
-						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						}
-					}
-					if (
-						this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId &&
-						this._ss.MivzaA[y].Level === 9 &&
-						this.AllOrder[x].IfChangePriceOrDisc === OrderState.noChangeToProduct
-					) {
-						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						}
-					}
-					if (
-						this._ss.MivzaA[y].ItemCode.toLowerCase() === this.AllOrder[x].ProductId &&
-						this._ss.MivzaA[y].Level === 10 &&
-						this.AllOrder[x].IfChangePriceOrDisc === OrderState.noChangeToProduct
-					) {
-						if (this.AllOrder[x].TeudaQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						} else if (this.AllOrder[x].TeudaPackQuantity >= this._ss.MivzaA[y].FromQty && this.AllOrder[x].TeudaPackQuantity < this._ss.MivzaA[y].ToQty) {
-							if (this._ss.OneClientInfo.HM === 1) {
-								this.AllOrder[x].TeudaBonusQuantity = this._ss.MivzaA[y].BonusGet;
-								// this.AllOrder[x].HasMivza = true;
-							}
-							this.AllOrder[x].Price = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangePrice = this._ss.MivzaA[y].NetPriceGet;
-							this.AllOrder[x].ChangeDiscount = this._ss.MivzaA[y].DiscountGet;
-
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-						}
-					}
+					order.Price = mivzaA.NetPriceGet;
+					order.ChangePrice = mivzaA.NetPriceGet;
+					order.ChangeDiscount = mivzaA.DiscountGet;
 				}
-			}
+					}
 		}
+							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
 		//MIVZA
 

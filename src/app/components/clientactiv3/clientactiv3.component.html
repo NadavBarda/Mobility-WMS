@@ -98,6 +98,13 @@
 								<select class="shop-activity__item-select" formControlName="Reason" [multiple]="canSelectMultipleReasons || null">
 									<option value="{{ r.rid }}" *ngFor="let r of Reasons">{{ r.rds }}</option>
 								</select>
+								<!-- <mat-form-field dir="rtl" style="direction: rtl; text-align: right">
+									<mat-label dir="rtl">סיכום ביקור</mat-label>
+									<mat-select dir="rtl" formControlName="Reason" [multiple]="canSelectMultipleReasons || null">
+										<mat-option dir="rtl" *ngFor="let r of Reasons" [value]="r.rid">{{ r.rds }}</mat-option>
+									</mat-select>
+									<mat-error dir="rtl">יש לבחור סיבה</mat-error>
+								</mat-form-field> -->
 							</div>
 							<div class="shop-activity__item-row row" *ngIf="addToVisitAlertText">
 								<div class="shop-activity__item-title">{{ addToVisitAlertText }}</div>

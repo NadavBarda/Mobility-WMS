@@ -790,7 +790,9 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		this.EdittedTeudaRemark = this.Teudot[TeudaIndex].TeudaRemark;
 		this.selectedTeudaToOpenPopupRemarks = [];
 
-		this._ss.GetProductsToEditTeuda(value).subscribe(
+		const method = this.isTeudotForConfirm ? this._ss.GetTeudotFirst.bind(this._ss, { TeudaNum: valueOriginalNum, statuses: [2, 3] }) : this._ss.GetProductsToEditTeuda.bind(this._ss, value);
+
+		method().subscribe(
 			(res: any) => {
 				this.ProductsToEdit = res.recordset;
 
@@ -1067,10 +1069,15 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	}
 
 	changeTeudaStatusToSix() {
-		const body = { TeudaNum: this.TeudaNumToEdit, TeudaStatus: 6 };
+		const body = {
+			lines: this.ProductsToEdit.map(prd => ({ TeudaLineNum: prd.TeudaLineNum, TeudaStatus: 6, TeudaNum: this.TeudaNumToEdit })),
+		};
 		if (this.hasUserChangeColumnInTeudaSQLTable) {
-			body['UserChange'] = this._ss.UserIdConnected;
+			for (const line of body.lines) {
+				line['UserChange'] = this._ss.UserIdConnected;
+			}
 		}
+
 		this._ss.changeTeudaStatusToCustomStatus(body).subscribe({
 			next: res => {
 				this.isTeudaEditPopupOpen = this.shouldShowTeudaAlreadyChangedPopup = false;
@@ -1086,33 +1093,31 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		const decision = confirm('פעולה זו תנטרל את הפריט. האם להמשיך?');
 		if (decision) {
 			const productToEdit = this.ProductsToEdit.find(prd => prd.ProductId == ProductId);
-			this._ss
-				.postTeudaProductEdits({
-					ProductId,
-					TeudaNum: this.TeudaNumToEdit,
-					TeudaQuantity: 0,
-					TeudaPackQuantity: 0,
-					TeudaBonusQuantity: 0,
-					TeudaItemDiscount: productToEdit.TeudaItemDiscount,
-					TeudaPrice: productToEdit.TeudaPrice,
-					TeudaItemNetPrice: Number(productToEdit.TeudaPrice * (1 - productToEdit.TeudaItemDiscount / 100)).toFixed(2),
-					TeudaTotalRow: 0,
-				})
-				.subscribe(
-					res => {
-						alert('נא לאשר תעודה בסיום העריכה');
-						// this.TotalArray -= Number(Number(productToEdit.TeudaTotalRow).toFixed(2))
-						this.changesToTeudaMade = true;
-						productToEdit.TeudaTotalRow = productToEdit.TeudaQuantity = productToEdit.TeudaPackQuantity = productToEdit.TeudaBonusQuantity = 0;
-						productToEdit.TeudaItemNetPrice = Number(productToEdit.TeudaPrice * (1 - productToEdit.TeudaItemDiscount / 100)).toFixed(2);
-						// for (let x = 0; x < this.Teudot.length; x++) {
-						//   this.TotalArray += this.Teudot[x].TeudaTotalSum
-						// }
-					},
-					err => {
-						alert('שגיאת שרת, אנא נסו שנית.');
-					},
-				);
+			const body = {
+				ProductId,
+				TeudaNum: this.TeudaNumToEdit,
+				TeudaItemDiscount: productToEdit.TeudaItemDiscount,
+				TeudaPrice: productToEdit.TeudaPrice,
+				TeudaItemNetPrice: Number(productToEdit.TeudaPrice * (1 - productToEdit.TeudaItemDiscount / 100)).toFixed(2),
+				TeudaLineNum: productToEdit.TeudaLineNum,
+			};
+
+			body['TeudaQuantity'] = body['TeudaPackQuantity'] = body['TeudaBonusQuantity'] = body['TeudaTotalRow'] = 0;
+
+			if (this.hasUserChangeColumnInTeudaSQLTable) {
+				body['UserChange'] = this._ss.UserIdConnected;
+			}
+			this._ss.postTeudaProductEdits(body).subscribe(
+				res => {
+					alert('נא לאשר תעודה בסיום העריכה');
+					this.changesToTeudaMade = true;
+					productToEdit.TeudaTotalRow = productToEdit.TeudaQuantity = productToEdit.TeudaPackQuantity = productToEdit.TeudaBonusQuantity = 0;
+					productToEdit.TeudaItemNetPrice = Number(productToEdit.TeudaPrice * (1 - productToEdit.TeudaItemDiscount / 100)).toFixed(2);
+				},
+				err => {
+					alert('שגיאת שרת, אנא נסו שנית.');
+				},
+			);
 		}
 	}
 
@@ -1201,7 +1206,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		const teudaRemarkProperties = ['TeudaRemark1', 'TeudaRemark2', 'TeudaRemark3', 'TeudaRemark4', 'TeudaRemark5'];
 		this.selectedTeudaToOpenPopup = (this.isAutoluxb2bDashboard ? this.autoluxDisplayArray$.value : this.Teudot)[index];
 		this.LoadingSeeTeuda = true;
-		this._ss.GetTeudotFirst(TeudaNum).subscribe(
+		const body = { TeudaNum };
+		if (this.isTeudotForConfirm) {
+			body['statuses'] = [2, 3];
+		}
+		this._ss.GetTeudotFirst(body).subscribe(
 			(res: any) => {
 				this.TeudotTableEach = res.recordset;
 

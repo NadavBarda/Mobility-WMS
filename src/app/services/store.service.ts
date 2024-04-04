@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams, HttpParamsOptions } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
-import { filter } from 'rxjs/operators';
+import { filter, map } from 'rxjs/operators';
 
 import { Mismachim, MismachimEach, MismachimEachDuplicateResponse } from '../Interfaces/mismachim';
 import { AllReclamationsResponse, RallyanceReclamationNewReclamationBody, RallyanceReclamationReasons, ReclamationReasonsResponse } from '../Interfaces/reclamations';
@@ -78,6 +78,11 @@ import { StorageService } from './storage.service';
 import { Receipt, ReceiptForGvia } from '../Interfaces/receipt';
 import { decompress } from 'lz-string';
 
+type RequestArguementsWithBody = { path: string; body: Record<string, any>; params?: HttpParams };
+type RequestArguementsWithoutBody = { path: string; params?: HttpParams };
+
+type RequestArguements = ({ method: 'get' | 'delete' } & RequestArguementsWithoutBody) | ({ method: 'post' | 'put' | 'patch' } & RequestArguementsWithBody);
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -140,6 +145,7 @@ export class StoreService {
 
 	OrderInProcess = false;
 
+	// github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
 	VersionNumber = 'V652.5';
 
 	SaveTeudotDohot = null;
@@ -273,15 +279,22 @@ export class StoreService {
 	clientRemarks: Record<string, string>;
 	openRemarksOnClientCardEntry = false;
 
+	// TODO implement this
+	DailyOrder$ = new BehaviorSubject(JSON.parse(localStorage.getItem('DailyOrder')) || []);
+	clientWithOrderToday$ = this.DailyOrder$.pipe(map(order => order)); //map to clientIDs record;
+
 	get = <TResponse = any>(path: string, params = new HttpParams()) => this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
 
 	delete = <TResponse = any>(path: string, params = new HttpParams()) => this.http.delete<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
 
-	post = <TResponse = any>(path: string, body: Record<string, any>) => this.http.post<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
+	post = <TResponse = any>(path: string, body: Record<string, any>, params = new HttpParams()) =>
+		this.http.post<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body, { params });
 
-	put = <TResponse = any>(path: string, body: Record<string, any>) => this.http.put<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
+	put = <TResponse = any>(path: string, body: Record<string, any>, params = new HttpParams()) =>
+		this.http.put<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body, { params });
 
-	patch = <TResponse = any>(path: string, body: Record<string, any>) => this.http.patch<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
+	patch = <TResponse = any>(path: string, body: Record<string, any>, params = new HttpParams()) =>
+		this.http.patch<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body, { params });
 
 	//===========================================================================================================================================>
 	//Email
@@ -1586,8 +1599,12 @@ export class StoreService {
 		return this.get(`mobil/editteuda/${TeudaNum}/${TeudaStatus}`, params);
 	}
 
-	GetTeudotFirst(TeudaNum) {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/dash/' + TeudaNum);
+	GetTeudotFirst(body: { TeudaNum: string; statuses?: number[] }) {
+		let params = new HttpParams();
+		if (body.statuses) {
+			params = new HttpParams({ fromObject: { statuses: body.statuses } });
+		}
+		return this.get(`mobil/dash/${body.TeudaNum}`, params);
 	}
 
 	GetAllAgents(agents = []) {
@@ -1630,7 +1647,7 @@ export class StoreService {
 		return this.patch('mobil/edit-teuda-status-after-confirm/', body);
 	}
 
-	changeTeudaStatusToCustomStatus(body: { TeudaNum: string; TeudaStatus: number; UserChange?: string }) {
+	changeTeudaStatusToCustomStatus(body: { lines: { TeudaNum: string; TeudaLineNum: number; TeudaStatus: number; UserChange?: string }[] }) {
 		return this.patch('mobil/edit-teuda/update-to-custom-status', body);
 	}
 

@@ -44,7 +44,7 @@ export class B2bService {
 
 	private initialInit() {
 		this.admin$.subscribe(newValue => {
-			newValue ??= newValue.toLowerCase() as AdminTypes;
+			newValue &&= newValue.toLowerCase() as AdminTypes;
 			this.isB2BAgent$.next(newValue && newValue.includes('b2b'));
 			this.isB2BAgentNoPricesAndNoParameters$.next(newValue && (newValue.includes('b2bp') || newValue.includes('b2bm')));
 			this.isB2BAgentAndNoDiscountsAndDates$.next(newValue && (newValue.includes('b2bei') || newValue.includes('b2bnh')));
@@ -56,7 +56,8 @@ export class B2bService {
 	}
 
 	refreshAdmin(newValue?: string) {
-		this.admin$.next((newValue as AdminTypes) || this.Admin || (localStorage.getItem('Admin') as AdminTypes));
+		const admin = (newValue || this.Admin || localStorage.getItem('Admin')) as AdminTypes;
+		this.admin$.next(admin);
 		this.Admin = (newValue as AdminTypes) || this.Admin;
 	}
 
