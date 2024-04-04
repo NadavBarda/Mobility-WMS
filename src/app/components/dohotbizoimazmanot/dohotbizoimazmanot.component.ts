@@ -364,7 +364,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 		console.log(this.selectedTeudaToOpenPopup);
 		this.LoadingSeeTeuda = true;
 
-		this._ss.getTeudotEachWithStatus(TeudaNewNum, TeudaStatus).subscribe({
+		this._ss.GetTeudotFirst({ TeudaNum, statuses: [2, 3] }).subscribe({
 			next: res => {
 				if (typeof res === 'string') {
 					alert('שגיאת שרת, אנא נסו שנית');
@@ -427,11 +427,19 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	}
 
 	changeTeudaStatusToSix() {
-		const body = { TeudaNum: this.selectedTeudaNumForConfirm$.value.TeudaNewNum, TeudaStatus: 6 };
-		if (this.hasUserChangeColumnInTeudaSQLTable) {
-			body['UserChange'] = this._ss.UserIdConnected;
-		}
 		this.teudaForConfirmLoadingState$.next('loading');
+		const TeudaStatus = 6;
+		const TeudaNum = this.selectedTeudaNumForConfirm$.value.TeudaNewNum;
+		const teudot = this.TeudotTableEach;
+		const selectedRows = this.teudaConfirmCheckboxesFormArray.value.map((checked, i) => ({ checked, ...teudot[i] })).filter(row => row.checked);
+		const body = {
+			lines: selectedRows.map(row => ({ TeudaNum, TeudaLineNum: row.TeudaLineNum, TeudaStatus })),
+		};
+		if (this.hasUserChangeColumnInTeudaSQLTable) {
+			for (const line of body.lines) {
+				line['UserChange'] = this._ss.AgentIdConnected;
+			}
+		}
 		this._ss.changeTeudaStatusToCustomStatus(body).subscribe({
 			next: res => {
 				if (typeof res === 'string') {
@@ -706,7 +714,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	getLastColumnTitle(page: PageMode) {
 		switch (page) {
 			case 'teudotForConfirm':
-				return 'אשר';
+				return 'פעולות';
 
 			default:
 				return 'סמן';
