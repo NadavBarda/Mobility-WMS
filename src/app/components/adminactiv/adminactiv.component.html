@@ -152,6 +152,9 @@
 			<div class="popup-row" *ngIf="hasReasonVisitText">
 				<span class="bold">סיבת ביקור:</span> <span>{{ selectedActive.ResonVisitText }}</span>
 			</div>
+			<div class="popup-row" *ngIf="selectedActive.Ldt">
+				<span class="bold">הזמנה אחרונה:</span> <span>{{ selectedActive.Ldt }}</span>
+			</div>
 		</div>
 	</div>
 </div>
