@@ -3,7 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, concatMap, debounceTime, forkJoin, map, merge, Observable, Subject, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, concatMap, debounceTime, forkJoin, map, merge, Observable, Subject, take, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { TextService } from 'src/app/services/text.service';
@@ -73,7 +73,9 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	isNotTeudotForConfirm$ = this.pageMode$.pipe(map(page => page !== 'teudotForConfirm'));
 	isTeudotForConfirm$ = this.pageMode$.pipe(map(page => page === 'teudotForConfirm'));
 	shouldSearchBarBeVisible$ = this.isNotTeudotForConfirm$.pipe(map(Boolean));
-	shouldShowFilterAndTotalRow$ = forkJoin([this.isNotReclamation$, this.isNotTeudotForConfirm$]).pipe(map(([isNotReclamation, isNotTeudotForConfirm]) => isNotReclamation && isNotTeudotForConfirm));
+	shouldShowFilterAndTotalRow$ = combineLatest([this.isNotReclamation$, this.isNotTeudotForConfirm$]).pipe(
+		map(([isNotReclamation, isNotTeudotForConfirm]) => isNotReclamation && isNotTeudotForConfirm),
+	);
 
 	selectedTeudaNumForConfirm$ = new BehaviorSubject<{ TeudaNum: string; TeudaNewNum: string; action?: 'delete' | 'confirm' }>({ TeudaNum: '', TeudaNewNum: '' });
 	teudaForConfirmLoadingState$ = new BehaviorSubject<LoadingStatuses>('idle');
