@@ -95,9 +95,17 @@
 							</div>
 							<div class="shop-activity__item-row row">
 								<div class="shop-activity__item-title">סיכום ביקור:</div>
-								<select class="shop-activity__item-select" formControlName="Reason" [multiple]="canSelectMultipleReasons || null">
-									<option [value]="r.rid" *ngFor="let r of Reasons">{{ r.rds }}</option>
-								</select>
+								<ng-container *ngIf="canSelectMultipleReasons; else noMultipleReasonsBlock">
+									<select class="shop-activity__item-select" formControlName="Reason" multiple="true">
+										<option [value]="r.rid" *ngFor="let r of Reasons">{{ r.rds }}</option>
+									</select>
+								</ng-container>
+								<ng-template #noMultipleReasonsBlock>
+									<select class="shop-activity__item-select" formControlName="Reason">
+										<option disabled selected value>בחר סיבה</option>
+										<option [value]="r.rid" *ngFor="let r of Reasons">{{ r.rds }}</option>
+									</select>
+								</ng-template>
 								<!-- <mat-form-field dir="rtl" style="direction: rtl; text-align: right">
 									<mat-label dir="rtl">סיכום ביקור</mat-label>
 									<mat-select dir="rtl" formControlName="Reason" [multiple]="canSelectMultipleReasons || null">

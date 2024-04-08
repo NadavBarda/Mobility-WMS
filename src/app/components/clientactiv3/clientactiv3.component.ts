@@ -7,6 +7,7 @@ import { catchError, from, map, Observable, switchMap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { AlertService } from 'src/app/services/alert.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
+import { environment } from 'src/environments/environment';
 
 @Component({
 	selector: 'app-clientactiv3',
@@ -26,7 +27,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 	form = this._fb.group({
 		Report: ['', Validators.required],
-		Reason: ['', Validators.required],
+		Reason: [<string>'', Validators.required],
 		Status: ['', Validators.required],
 		reasonVisit: [<string | null>'', Validators.required],
 	});
@@ -74,6 +75,10 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
 	ngOnInit(): void {
+		if (environment.development) {
+			this.form.controls.Reason.valueChanges.subscribe(console.log);
+		}
+
 		if (this._ss.OneClientInfo === null) {
 			this.router.navigate(['clients']);
 			return;
@@ -164,7 +169,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 			if (localStorage.getItem('reasonsbikor') !== null) {
 				this.Reasons = localStorage.getItem('reasonsbikor');
 				this.Reasons = JSON.parse(this.Reasons);
-				console.log(this.Reasons);
+				// console.log(this.Reasons);
 			}
 			this._ss.GetAllReportsAgentnew().subscribe(res => {
 				this.ResAgentActivity = res;
@@ -252,7 +257,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 		this.StatusRemark = this.form.controls['Report'].value;
 
-		if (this.canSelectMultipleReasons && this.form.controls['Reason'].value?.length) {
+		if (this.canSelectMultipleReasons && this.form.controls.Reason.value?.length) {
 			const statusRemarkReasonsText = 'סיבות שנבחרו: ' + (this.form.controls['Reason'].value as unknown as string[]).map(id => this.Reasons.find(r => r.rid === id)?.rds).join(', ') + '.';
 			const id = this.form.controls['Reason'].value[0];
 			this.ReasonRemark = this.Reasons.find(r => r.rid === id)?.rds ?? '';
@@ -261,7 +266,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 			}
 		} else {
 			for (let x = 0; x < this.Reasons.length; x++) {
-				if (this.form.controls['Reason'].value === this.Reasons[x].rid) {
+				if (this.form.controls.Reason.value === this.Reasons[x].rid) {
 					this.ReasonRemark = this.Reasons[x].rds;
 					break;
 				}

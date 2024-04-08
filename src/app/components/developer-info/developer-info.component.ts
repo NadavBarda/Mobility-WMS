@@ -202,7 +202,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 				})
 				.catch(err => {
 					this.supportsVideo = false;
-					console.log(JSON.stringify(err));
+					console.log(JSON.stringify(err, Object.getOwnPropertyNames(err)));
 					alert(err);
 				});
 		} else {
