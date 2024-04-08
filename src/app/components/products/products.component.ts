@@ -7325,7 +7325,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 					const hasAllSpecials = this._storage.getAndParseFromStorage('allFatherSpecials', { onlyCheckIfExist: true });
 					if (!hasAllSpecials) {
-						this.allSpecials = [];
+						this.allFatherSpecials = [];
 						return resolve();
 					}
 
