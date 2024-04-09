@@ -1,8 +1,10 @@
 import { EventEmitter, Injectable } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { compress } from 'lz-string';
 import { BehaviorSubject } from 'rxjs';
 import SignaturePad from 'signature_pad';
+import { LikutTaskScanHistoryComponent } from '../components/likut-task/likut-task-scan-history.component';
 import { LikutProductDisplayNewRoute } from '../components/likut-task/likut-task.component';
 import {
 	LikutAssignmentUpdateLineNum,
@@ -21,6 +23,7 @@ import {
 	LStatuses,
 	MekabelWarehouse,
 	NewLikutMekabelWarehouseFormResult,
+	ScanHistoryItem,
 } from '../Interfaces/likut';
 import { AllProducts, DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
 import { AdminTypes, Users } from '../Interfaces/users';
@@ -52,10 +55,11 @@ type LikutMekabelOpened = {
 	providedIn: 'root',
 })
 export class LikutService {
-	constructor(private _ss: StoreService, private _text: TextService, private router: Router) {
+	constructor(private _ss: StoreService, private _text: TextService, private router: Router, private dialog: MatDialog) {
 		this.handleLikutInit();
 	}
-	likutOpenedNewRoutesState: { sub: LikutSubSQL[]; task: LikutDisplayMain } = {
+	likutOpenedNewRoutesState: { sub: LikutSubSQL[]; task: LikutDisplayMain; scan: ScanHistoryItem[] } = {
+		scan: [],
 		sub: [],
 		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },
 	};
@@ -106,6 +110,8 @@ export class LikutService {
 	dontShowParenthesisAtAll = false;
 	refreshStockOnTaskEntry = false;
 	getBarcodeFromSubTable = false;
+
+	hasScannerBehavior = false;
 
 	private readonly pathEntry = 'mobil/likut';
 
@@ -237,22 +243,22 @@ export class LikutService {
 	}
 
 	populateLikutExtraParameters() {
-		if (this._ss.CustomerInformation?.LikutPrice) {
-			this.canSeeTeudaPrice = this._ss.CustomerInformation.LikutPrice === '1';
-		}
-		if (this._ss.CustomerInformation?.LikutRemarkExtra1) {
+		if (!this._ss.CustomerInformation) return;
+
+		if (this._ss.CustomerInformation.LikutRemarkExtra1) {
 			this.showLikutExtra1InParenthesis = this._ss.CustomerInformation.LikutRemarkExtra1 === '1';
 			this.dontShowParenthesisAtAll = this._ss.CustomerInformation.LikutRemarkExtra1 === '2';
 		}
 
-		if (this._ss.CustomerInformation?.LikutRefreshStock) {
+		if (this._ss.CustomerInformation.LikutRefreshStock) {
 			const split = this._ss.CustomerInformation.LikutRefreshStock.split('_');
 			this.refreshStockOnTaskEntry = split.includes('1');
 		}
+		this.canSeeTeudaPrice = this._ss.CustomerInformation.LikutPrice === '1';
 
-		if (this._ss.CustomerInformation?.LikutBarcode) {
-			this.getBarcodeFromSubTable = this._ss.CustomerInformation.LikutBarcode === '1';
-		}
+		this.getBarcodeFromSubTable = this._ss.CustomerInformation.LikutBarcode === '1';
+
+		this.hasScannerBehavior = this._ss.CustomerInformation.LikutScanner === '1';
 	}
 
 	private replaceTextForLikut() {
@@ -393,6 +399,7 @@ export class LikutService {
 
 	resetLikutState() {
 		this.likutOpenedNewRoutesState = {
+			scan: [],
 			sub: [],
 			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },
 		};
@@ -584,6 +591,17 @@ export class LikutService {
 			} as LikutSubSQL,
 			product,
 		};
+	}
+
+	handleOpenScanHistoryPopup(barcode: string) {
+		const scans = this.likutOpenedNewRoutesState.scan.filter(scan => scan.barcode === barcode);
+		this.dialog.open(LikutTaskScanHistoryComponent, { data: scans });
+	}
+
+	handleAddScanToHistory({ barcode, weight, time, quantity }: { barcode: string; weight: number; time?: Date; quantity?: number }) {
+		time ??= new Date();
+		quantity ??= 1;
+		this.likutOpenedNewRoutesState.scan.push({ barcode, weight, time, quantity });
 	}
 
 	getAllKanbanTasks() {

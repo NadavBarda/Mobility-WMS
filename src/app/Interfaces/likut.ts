@@ -106,6 +106,7 @@ export type LikutSubSQL = {
 	LikutPackQty: number | null;
 	LikutPrice?: number | null;
 	Eitur?: string;
+	Barcode?: string;
 };
 
 export const LStatuses = {
@@ -191,6 +192,8 @@ export type LikutKabalaSubSQL = {
 	DiscountOut: number | null;
 	ItemRemark: string | null;
 };
+
+export type ScanHistoryItem = { barcode: string; time: Date; weight: number; quantity: number };
 
 export type LikutMekabelDisplay = {
 	clientid: string;

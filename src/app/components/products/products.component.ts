@@ -3495,7 +3495,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				if (mivzaA.ItemCode.toLowerCase() !== order.ProductId) continue;
 
 				if (mivzaA.Level === 1) {
-							if (this._ss.OneClientInfo.HM === 1) {
+					if (this._ss.OneClientInfo.HM === 1) {
 						order.TeudaBonusQuantity = mivzaA.BonusGet;
 					}
 
@@ -3506,19 +3506,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						order.Price = order.ChangePrice = mivzaA.NetPriceGet;
 						order.ChangeDiscount = mivzaA.DiscountGet;
 					}
-					}
+				}
 
 				if (levels.includes(mivzaA.Level) && areQuantitiesInMivzaBoundries) {
-							if (this._ss.OneClientInfo.HM === 1) {
+					if (this._ss.OneClientInfo.HM === 1) {
 						order.TeudaBonusQuantity = mivzaA.BonusGet;
 					}
 					order.Price = mivzaA.NetPriceGet;
 					order.ChangePrice = mivzaA.NetPriceGet;
 					order.ChangeDiscount = mivzaA.DiscountGet;
 				}
-					}
+			}
 		}
-							localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
 		//MIVZA
 
@@ -8515,10 +8515,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		for (const product of this.AllProductsSearch) {
 			if (product.Type == null) continue;
 
+			while (product.Type > 9) {
+				product.Type /= 10;
+			}
+			product.Type = Math.floor(product.Type);
+
 			if (product.Type === 1) {
 				product.canSwitchWeightSinglesQuantities = true;
 				product.weightMode = 'weight';
 			}
+
 			if (orderRecord[product.ProductId]) {
 				const { weightMode, packsWeightMode } = orderRecord[product.ProductId];
 				if (weightMode) product.weightMode = weightMode;
@@ -8545,6 +8551,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				product.hidePacks = true;
 				product.weightMode = 'singles';
 			}
+
+			if (product.Type === 6) {
+				product.canSwitchWeightSinglesQuantities = false;
+				product.weightMode = 'singles';
+				product.hidePacks = product.hideSingles = false;
+				product.packsWeightMode = 'packs';
+			}
 		}
 	}
 
@@ -8562,10 +8575,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		this.AllProducts = this.AllProductsSearch = JSON.parse(decompress(products));
-
-		// for (const product of this.AllProductsSearch) {
-
-		// }
 
 		this.Mode = this.online = window.navigator.onLine;
 

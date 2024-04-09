@@ -167,6 +167,7 @@ import { SliderToggleComponent } from './components/slider-toggle/slider-toggle.
 import { SearchInputComponent } from './components/search-input/search-input.component';
 import { DohotBizoimAzmanotTableDataComponent } from './components/dohotbizoimazmanot/dohot-bizoim-azmanot-table-data.component';
 import { AreNumbersDifferentPipe } from './Pipes/are-numbers-different.pipe';
+import { LikutTaskScanHistoryComponent } from './components/likut-task/likut-task-scan-history.component';
 
 @NgModule({
 	declarations: [
@@ -315,7 +316,8 @@ import { AreNumbersDifferentPipe } from './Pipes/are-numbers-different.pipe';
 		SliderToggleComponent,
 		SearchInputComponent,
 		DohotBizoimAzmanotTableDataComponent,
-  AreNumbersDifferentPipe,
+		AreNumbersDifferentPipe,
+		LikutTaskScanHistoryComponent,
 	],
 	imports: [
 		BrowserModule,

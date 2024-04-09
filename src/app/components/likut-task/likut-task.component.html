@@ -535,6 +535,9 @@
 								</div>
 							</div>
 						</div>
+						<div class="row flex justify-center">
+							<button mat-raised-button *ngIf="isLikutScannerActive" color="primary" (click)="_likut.handleOpenScanHistoryPopup(currentlyEdittedTask.likut.Barcode)">סריקות</button>
+						</div>
 					</div>
 				</div>
 			</ng-conatiner>
