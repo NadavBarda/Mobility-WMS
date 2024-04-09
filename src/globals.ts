@@ -25,7 +25,7 @@ declare global {
 
 	interface BarcodeDetector {
 		new (options?: BarcodeDetectorOptions): BarcodeDetector;
-		detect(image: HTMLImageElement | SVGImageElement | HTMLVideoElement | HTMLCanvasElement | ImageBitmap  | Blob | ImageData): Promise<DetectedBarcode[]>;
+		detect(image: HTMLImageElement | SVGImageElement | HTMLVideoElement | HTMLCanvasElement | ImageBitmap | Blob | ImageData): Promise<DetectedBarcode[]>;
 		getSupportedFormats(): Promise<SupportedFormats[]>;
 	}
 }

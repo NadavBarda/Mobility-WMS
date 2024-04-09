@@ -6,7 +6,7 @@ import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
-import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay } from 'rxjs';
+import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan } from 'rxjs';
 import { LikutSubSQL, LikutKabalaSubSQL, LStatuses } from 'src/app/Interfaces/likut';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
 import { TruckDistributionSubOpened, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
@@ -131,6 +131,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	isTruckLoading = location.pathname.includes('truck-loading');
 	isTruckDistribution = location.pathname.includes('truck-distribution');
 	isNewTask = this._acr.snapshot.queryParams['new'] === 'true';
+
+	isLikutScannerActive = this.isLikut && this._likut.hasScannerBehavior;
 
 	isAddNewProductForMekabelPopupOpen$ = new BehaviorSubject(false);
 	addProductFormControl = new FormControl('', { nonNullable: true });
@@ -262,6 +264,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		if (this._likut.isMelaketAgentAndCanAddNewItems) {
 			this.productsAlreadyAddedSet = new Set(this._likut.likutOpenedNewRoutesState.sub.map(sub => sub.ProductId));
 		}
+
+		this.handleLikutScannerFunctionality();
 	}
 
 	ngOnDestroy() {
@@ -1022,13 +1026,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 										if (this.isNewTask) {
 											const display = this.handleAddNewProductToTaskForMekabel(prod);
 											this.handleAddSelectedProductForMekabel(display);
-											this.handleBarcodePopupClose();
-
-											return;
+										} else {
+											const display = this.handleAddNewProductToTaskForMelaket(prod);
+											this.handleAddSelectedProductForMelaket(display);
 										}
-
-										const display = this.handleAddNewProductToTaskForMelaket(prod);
-										this.handleAddSelectedProductForMelaket(display);
 										this.handleBarcodePopupClose();
 
 										return;
@@ -1821,6 +1822,72 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	openScannerForAddNewProductPopup(e: Event) {
 		e.stopPropagation();
 		this.handleBarcodePopupOpen();
+	}
+
+	handleLikutScannerFunctionality() {
+		if (!this.isLikutScannerActive) return;
+
+		fromEvent<KeyboardEvent>(window, 'keydown')
+			.pipe(
+				takeUntil(this.destroy$),
+				filter(e => !(e.target instanceof HTMLInputElement)),
+				scan(
+					(acc, curr) => {
+						if (curr.key === '[') {
+							return { capture: true, keys: '', done: false };
+						}
+						if (curr.key === ']') {
+							return { capture: false, keys: acc.keys, done: true };
+						}
+						if (acc.capture) {
+							return { capture: true, keys: acc.keys + curr.key, done: false };
+						}
+						return acc;
+					},
+					{ capture: false, keys: '', done: false },
+				),
+				filter(acc => !acc.capture && acc.done),
+				map(acc => acc.keys),
+			)
+			.subscribe(barcodeScan => {
+				// this.form.controls.ProductSearch.reset('', { onlySelf: true, emitEvent: false });
+				// this.showHideProductDetailPopup(false);
+
+				const { barcode, weight } = this.deconstructBarcode(barcodeScan);
+
+				console.log({ barcode, weight });
+
+				if (!isFinite(+weight) || weight <= 0) {
+					console.log('not a valid weight');
+					return;
+				}
+
+				const product = this.likutProductDisplayNewRoutes$.value.find(product => product.likut.Barcode === barcode);
+
+				if (product) {
+					// handle add weight to teudaquantity and 1 to packquantity, add to scan history
+					this._likut.handleAddScanToHistory({ barcode, weight, quantity: 1 });
+					return;
+				}
+
+				this._snackbar.open(`${this._text.store.barcodeNotFound[0]} ${barcode} ${this._text.store.barcodeNotFound[1]}`, undefined, {
+					duration: 3000,
+					direction: 'rtl',
+					panelClass: ['snack-bar'],
+				});
+			});
+	}
+
+	deconstructBarcode(barcode: string): { barcode: string; weight: number } {
+		barcode = barcode
+			.trim()
+			.split('')
+			.filter(char => char !== '[' && char !== ']')
+			.join('');
+
+		const weight = +barcode.slice(7, 12) / 1000;
+		barcode = barcode.slice(1, 7);
+		return { barcode, weight };
 	}
 
 	displayFnProduct(input: AllProducts): string {
