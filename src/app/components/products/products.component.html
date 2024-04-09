@@ -1218,7 +1218,7 @@
 										</div>
 										<div class="product-detail__item-price-row row" *ngIf="_ss.OneClientInfo.DSP !== 1 && _ss.OneClientInfo.DSP !== 2 && canSeePrices" style="padding-bottom: 20px">
 											<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
-												<div class="product-detail__item-price-block-title" style="font-weight: bold; font-size: 20px">מחיר</div>
+												<div class="product-detail__item-price-block-title" style="font-weight: bold; font-size: 20px">{{ alternativeProductCalculations ? 'נטו' : 'מחיר' }}</div>
 												<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
 													<div style="color: red" *ngIf="MinAlertChangePrice === true">חריגה ממחיר מינימום</div>
 													<form [formGroup]="form" (keyup)="ChangePriceFunction(ap)">
@@ -6245,7 +6245,7 @@
 										<div class="flex justify-align-center">
 											<ng-container #stockBlock>
 												<div
-													class="order-product__item-info-count order-product__item-info-count_center bigger-font"
+													class="order-product__item-info-count order-product__item-info-count_center bigger-font-only-tablet"
 													(click)="openSelectMlay(i)"
 													*ngIf="prod.product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[i] : Admin"
 													style="padding: 0; width: 100%"
@@ -6264,7 +6264,7 @@
 													<ng-container *ngTemplateOutlet="priceInlineTemplate"></ng-container>
 												</div>
 												<div
-													class="order-product__item-info-count order-product__item-info-count_center bigger-font"
+													class="order-product__item-info-count order-product__item-info-count_center bigger-font-only-tablet"
 													(click)="openSelectMlay(i)"
 													*ngIf="prod.product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[i] : Admin"
 													style="padding: 0; width: 100%"
@@ -6287,7 +6287,7 @@
 													<ng-container *ngTemplateOutlet="priceInlineTemplate"></ng-container>
 												</div>
 												<div
-													class="order-product__item-info-count order-product__item-info-count_center bigger-font"
+													class="order-product__item-info-count order-product__item-info-count_center bigger-font-only-tablet"
 													style="padding: 0; transform: none; width: 100%"
 													(click)="openMlayPopup(prod.product)"
 													*ngIf="prod.product.BS | shouldStockShow : 'productBrowser' : false : Admin"
@@ -6510,7 +6510,7 @@
 										<div class="flex justify-align-center" *ngIf="ShowProduct !== '1'">
 											<ng-container *ngIf="showConcentratedStock">
 												<div
-													class="order-product__item-count order-product__item-count_margin bigger-font"
+													class="order-product__item-count order-product__item-count_margin bigger-font-only-tablet"
 													(click)="openSelectMlay(3 * idx + +i)"
 													*ngIf="prod.product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[3 * idx + +i] : Admin"
 												>
@@ -6521,7 +6521,7 @@
 													</div>
 												</div>
 												<div
-													class="order-product__item-count order-product__item-count_margin bigger-font"
+													class="order-product__item-count order-product__item-count_margin bigger-font-only-tablet"
 													(click)="openSelectMlay(3 * idx + +i)"
 													*ngIf="prod.product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[3 * idx + +i] : Admin"
 												>
@@ -6536,7 +6536,7 @@
 													</div>
 												</div>
 												<div
-													class="order-product__item-count order-product__item-count_margin bigger-font"
+													class="order-product__item-count order-product__item-count_margin bigger-font-only-tablet"
 													(click)="openMlayPopup(prod.product)"
 													*ngIf="prod.product.BS | shouldStockShow : 'productBrowser' : false : Admin"
 												>
@@ -6694,7 +6694,7 @@
 										<div class="flex justify-align-center">
 											<ng-container #stockBlock>
 												<div
-													class="order-product__item-info-count order-product__item-info-count_center bigger-font"
+													class="order-product__item-info-count order-product__item-info-count_center bigger-font-only-tablet"
 													(click)="openSelectMlay(i)"
 													*ngIf="prod.product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[i] : Admin"
 													style="padding: 0; width: 100%"
@@ -6713,7 +6713,7 @@
 													<ng-container *ngTemplateOutlet="priceInlineTemplate"></ng-container>
 												</div>
 												<div
-													class="order-product__item-info-count order-product__item-info-count_center bigger-font"
+													class="order-product__item-info-count order-product__item-info-count_center bigger-font-only-tablet"
 													(click)="openSelectMlay(i)"
 													*ngIf="prod.product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[i] : Admin"
 													style="padding: 0; width: 100%"
@@ -6736,7 +6736,7 @@
 													<ng-container *ngTemplateOutlet="priceInlineTemplate"></ng-container>
 												</div>
 												<div
-													class="order-product__item-info-count order-product__item-info-count_center bigger-font"
+													class="order-product__item-info-count order-product__item-info-count_center bigger-font-only-tablet"
 													style="padding: 0; transform: none; width: 100%"
 													(click)="openMlayPopup(prod.product)"
 													*ngIf="prod.product.BS | shouldStockShow : 'productBrowser' : false : Admin"
@@ -6921,7 +6921,7 @@
 										<div class="flex justify-align-center" *ngIf="ShowProduct !== '1'">
 											<ng-container *ngIf="showConcentratedStock">
 												<div
-													class="order-product__item-count order-product__item-count_margin bigger-font"
+													class="order-product__item-count order-product__item-count_margin bigger-font-only-tablet"
 													(click)="openSelectMlay(3 * idx + +i)"
 													*ngIf="prod.product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[3 * idx + +i] : Admin"
 												>
@@ -6932,7 +6932,7 @@
 													</div>
 												</div>
 												<div
-													class="order-product__item-count order-product__item-count_margin bigger-font"
+													class="order-product__item-count order-product__item-count_margin bigger-font-only-tablet"
 													(click)="openSelectMlay(3 * idx + +i)"
 													*ngIf="prod.product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[3 * idx + +i] : Admin"
 												>
@@ -6947,7 +6947,7 @@
 													</div>
 												</div>
 												<div
-													class="order-product__item-count order-product__item-count_margin bigger-font"
+													class="order-product__item-count order-product__item-count_margin bigger-font-only-tablet"
 													(click)="openMlayPopup(prod.product)"
 													*ngIf="prod.product.BS | shouldStockShow : 'productBrowser' : false : Admin"
 												>
