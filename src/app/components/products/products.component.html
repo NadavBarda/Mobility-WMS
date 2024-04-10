@@ -522,6 +522,7 @@
 														style="font-size: 15px; font-weight: bold"
 													>
 														{{ hasWeightTypeUnitsBehaviors ? (ap | weightTypeText : 'single') : 'יחידות' }}
+														<span *ngIf="hasWeightTypeUnitsBehaviors && ap.weightMode === 'singles'">({{ ap.TeudaQuantity * ap.Weight | number : '1.0-2' }})</span>
 													</div>
 													<ng-template #productPopupWeightToggleButton>
 														<div
@@ -530,6 +531,7 @@
 															(click)="toggleProductBetweenWeightAndSingles(ap)"
 														>
 															{{ ap.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+															<span *ngIf="ap.weightMode === 'singles'">({{ ap.TeudaQuantity * ap.Weight | number : '1.0-2' }})</span>
 														</div>
 													</ng-template>
 													<div class="product-detail__item-count-text">
@@ -1077,6 +1079,7 @@
 														style="text-align: center; font-size: 15px; font-weight: bold"
 													>
 														{{ hasWeightTypeUnitsBehaviors ? (ap | weightTypeText : 'single') : 'יחידות' }}
+														<span *ngIf="hasWeightTypeUnitsBehaviors && ap.weightMode === 'singles'">({{ ap.TeudaQuantity * ap.Weight | number : '1.0-2' }})</span>
 													</div>
 													<ng-template #productPopupWeightToggleButton>
 														<div
@@ -1085,6 +1088,7 @@
 															(click)="toggleProductBetweenWeightAndSingles(ap)"
 														>
 															{{ ap.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+															<span *ngIf="ap.weightMode === 'singles'">({{ ap.TeudaQuantity * ap.Weight | number : '1.0-2' }})</span>
 														</div>
 													</ng-template>
 													<div class="product-detail__item-count-text">
@@ -1736,7 +1740,9 @@
 							[attr.id]="'Product' + product.ProductId"
 						>
 							<div class="order-product__item-present" [ngClass]="{ active: product.TeudaBonusQuantity }" *ngIf="product.present?.icon && !isB2BAgent" style="font-size: larger">
-								+<span [attr.id]="'Bonus' + product.ProductId">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }}</span>
+								+<span [attr.id]="'Bonus' + product.ProductId">{{
+									product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack : product.weightMode : product.Weight
+								}}</span>
 							</div>
 
 							<img
@@ -1947,11 +1953,13 @@
 								<div class="order-product__item-info-count order-product__item-info-count_big" dir="ltr" *ngIf="!hideSingles && !product.hideSingles">
 									<h3 class="product-detail__item-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton">
 										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
+										<span *ngIf="hasWeightTypeUnitsBehaviors && product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
 									</h3>
 									<ng-template #productPopupWeightToggleButton>
 										<h3 class="product-detail__item-count-title" (click)="toggleProductBetweenWeightAndSingles(product)">
 											<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
 												{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+												<span *ngIf="product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
 											</span>
 										</h3>
 									</ng-template>
@@ -2124,7 +2132,9 @@
 								*ngIf="product.present?.icon && !isB2BAgent && !isRallyanceReclamation"
 								style="font-size: larger"
 							>
-								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }}</span>
+								+<span id="Bonus{{ product.ProductId }}">{{
+									product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack : product.weightMode : product.Weight
+								}}</span>
 							</div>
 
 							<img
@@ -2338,11 +2348,13 @@
 										*ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton"
 									>
 										{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
+										<span *ngIf="hasWeightTypeUnitsBehaviors && product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
 									</h3>
 									<ng-template #productPopupWeightToggleButton>
 										<h3 class="order-product__item-info-count-title" [ngClass]="{ 'text-align-center': !_ss.SeeArizot }" (click)="toggleProductBetweenWeightAndSingles(product)">
 											<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
 												{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+												<span *ngIf="product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
 											</span>
 										</h3>
 									</ng-template>
@@ -2515,7 +2527,9 @@
 									*ngIf="product.present?.icon && !isB2BAgent && !isRallyanceReclamation"
 									style="font-size: larger"
 								>
-									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
+									+<span id="Bonus{{ product.ProductId }}"
+										>{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack : product.weightMode : product.Weight }}
+									</span>
 								</div>
 
 								<img
@@ -2842,11 +2856,13 @@
 											[ngStyle]="{ textAlign: useSpecialsIcons && (product.mobmivza === '1' || product.wizmivza === '1') ? 'end' : null }"
 										>
 											{{ isCatalogAgent ? 'כמות' : hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
+											<span *ngIf="hasWeightTypeUnitsBehaviors && product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
 										</h3>
 										<ng-template #productPopupWeightToggleButton>
 											<h3 class="order-product__item-info-count-title" (click)="toggleProductBetweenWeightAndSingles(product)">
 												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
 													{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+													<span *ngIf="product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
 												</span>
 											</h3>
 										</ng-template>
@@ -3026,7 +3042,9 @@
 									*ngIf="product.present?.icon && !isB2BAgent && !product.inSpecial && !isRallyanceReclamation"
 									style="font-size: larger"
 								>
-									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
+									+<span id="Bonus{{ product.ProductId }}"
+										>{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack : product.weightMode : product.Weight }}
+									</span>
 								</div>
 
 								<img
@@ -3211,11 +3229,13 @@
 														*ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton"
 													>
 														{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
+														<span *ngIf="hasWeightTypeUnitsBehaviors && product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
 													</h3>
 													<ng-template #productPopupWeightToggleButton>
 														<h3 class="order-product__item-count-text text-center" (click)="toggleProductBetweenWeightAndSingles(product)">
 															<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
 																{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+																<span *ngIf="product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
 															</span>
 														</h3>
 													</ng-template>
@@ -3382,7 +3402,9 @@
 									*ngIf="product.present?.icon && !isB2BAgent && !product.inSpecial && !isRallyanceReclamation"
 									style="font-size: larger"
 								>
-									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
+									+<span id="Bonus{{ product.ProductId }}"
+										>{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack : product.weightMode : product.Weight }}
+									</span>
 								</div>
 
 								<img
@@ -3560,11 +3582,13 @@
 													*ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton"
 												>
 													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
+													<span *ngIf="hasWeightTypeUnitsBehaviors && product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
 												</h3>
 												<ng-template #productPopupWeightToggleButton>
 													<h3 class="order-product__item-count-text text-center" (click)="toggleProductBetweenWeightAndSingles(product)">
 														<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
 															{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+															<span *ngIf="product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
 														</span>
 													</h3>
 												</ng-template>
@@ -3661,7 +3685,9 @@
 									*ngIf="product.present?.icon && !isB2BAgent && !product.inSpecial && !isRallyanceReclamation"
 									style="font-size: larger"
 								>
-									+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
+									+<span id="Bonus{{ product.ProductId }}"
+										>{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack : product.weightMode : product.Weight }}
+									</span>
 								</div>
 
 								<img
@@ -3848,7 +3874,9 @@
 								*ngIf="product.present?.icon && !isB2BAgent && !isRallyanceReclamation"
 								style="font-size: larger"
 							>
-								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
+								+<span id="Bonus{{ product.ProductId }}"
+									>{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack : product.weightMode : product.Weight }}
+								</span>
 							</div>
 
 							<img
@@ -4148,11 +4176,13 @@
 											*ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton"
 										>
 											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
+											<span *ngIf="hasWeightTypeUnitsBehaviors && product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
 										</h3>
 										<ng-template #productPopupWeightToggleButton>
 											<h3 class="order-product__item-info-count-title text-center" (click)="toggleProductBetweenWeightAndSingles(product)">
 												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
 													{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+													<span *ngIf="product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
 												</span>
 											</h3>
 										</ng-template>
@@ -4338,7 +4368,9 @@
 								*ngIf="product.present?.icon && !isB2BAgent && !isRallyanceReclamation"
 								style="font-size: larger"
 							>
-								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
+								+<span id="Bonus{{ product.ProductId }}"
+									>{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack : product.weightMode : product.Weight }}
+								</span>
 							</div>
 
 							<img
@@ -4536,11 +4568,13 @@
 											*ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton"
 										>
 											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
+											<span *ngIf="hasWeightTypeUnitsBehaviors && product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
 										</h3>
 										<ng-template #productPopupWeightToggleButton>
 											<h3 class="order-product__item-info-count-title text-center" (click)="toggleProductBetweenWeightAndSingles(product)">
 												<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
 													{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+													<span *ngIf="product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
 												</span>
 											</h3>
 										</ng-template>
@@ -4729,7 +4763,9 @@
 								*ngIf="product.present?.icon && !isB2BAgent && !isRallyanceReclamation"
 								style="font-size: larger"
 							>
-								+<span id="Bonus{{ product.ProductId }}">{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack }} </span>
+								+<span id="Bonus{{ product.ProductId }}"
+									>{{ product.TeudaBonusQuantity | getBonusNumber : product.TeudaQuantity : product.TeudaPackQuantity : product.ItemPack : product.weightMode : product.Weight }}
+								</span>
 							</div>
 
 							<img
@@ -4990,11 +5026,13 @@
 											*ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton"
 										>
 											{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
+											<span *ngIf="hasWeightTypeUnitsBehaviors && product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
 										</h3>
 										<ng-template #productPopupWeightToggleButton>
 											<h3 class="order-product__item-info-count-title" (click)="toggleProductBetweenWeightAndSingles(product)">
 												<span style="font-size: 16px; font-weight: 550; background: #e8e8e8; padding: 0 5px; border-radius: 5px">
 													{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+													<span *ngIf="product.weightMode === 'singles'">({{ product.TeudaQuantity * product.Weight | number : '1.0-2' }})</span>
 												</span>
 											</h3>
 										</ng-template>
@@ -5984,7 +6022,7 @@
 		<div class="product-detail__wrapper">
 			<div class="product-detail__item">
 				<div class="product-detail-add__popup-row">
-					<h4 class="product-detail-add__popup-title">בחר כ	מויות</h4>
+					<h4 class="product-detail-add__popup-title">בחר כ מויות</h4>
 				</div>
 				<div class="product-detail-add__popup-row flex-column" style="gap: 10px">
 					<div
@@ -6460,7 +6498,10 @@
 											style="font-size: larger"
 										>
 											+<span id="Bonus{{ prod.product.ProductId }}"
-												>{{ prod.product.TeudaBonusQuantity | getBonusNumber : prod.product.TeudaQuantity : prod.product.TeudaPackQuantity : prod.product.ItemPack }}
+												>{{
+													prod.product.TeudaBonusQuantity
+														| getBonusNumber : prod.product.TeudaQuantity : prod.product.TeudaPackQuantity : prod.product.ItemPack : prod.product.weightMode : prod.product.Weight
+												}}
 											</span>
 										</div>
 										<div
@@ -6871,7 +6912,10 @@
 											style="font-size: larger"
 										>
 											+<span id="Bonus{{ prod.product.ProductId }}"
-												>{{ prod.product.TeudaBonusQuantity | getBonusNumber : prod.product.TeudaQuantity : prod.product.TeudaPackQuantity : prod.product.ItemPack }}
+												>{{
+													prod.product.TeudaBonusQuantity
+														| getBonusNumber : prod.product.TeudaQuantity : prod.product.TeudaPackQuantity : prod.product.ItemPack : prod.product.weightMode : prod.product.Weight
+												}}
 											</span>
 										</div>
 										<div

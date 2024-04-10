@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild, OnDestroy, ElementRef, Input, Inject, Aft
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
-import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
+import { CdkVirtualScrollRepeater, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
 import {
 	Subscription,
@@ -22,6 +22,7 @@ import {
 	firstValueFrom,
 	filter,
 	scan,
+	of,
 } from 'rxjs';
 import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
@@ -8512,18 +8513,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}, {});
 		}
 
-		for (const product of this.AllProductsSearch) {
-			if (product.Type == null) continue;
-
-			while (product.Type > 9) {
-				product.Type /= 10;
+		for (const i in this.AllProductsSearch) {
+			const product = this.AllProductsSearch[i];
+			if (product.Type == null) {
+				this.AllProductsSearch[i] = { ...product };
+				continue;
 			}
-			product.Type = Math.floor(product.Type);
 
-			if (product.Type === 1) {
+			const typeAsString = String(product.Type);
+
+			if (typeAsString.includes('1')) {
 				product.canSwitchWeightSinglesQuantities = true;
 				product.weightMode = 'weight';
 			}
+
+			product.hideSingles = product.hidePacks = typeAsString !== '0';
 
 			if (orderRecord[product.ProductId]) {
 				const { weightMode, packsWeightMode } = orderRecord[product.ProductId];
@@ -8537,28 +8541,39 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					}
 				}
 			} else {
-				if (product.Type === 5) {
+				if (typeAsString.includes('5')) {
 					product.canToggleBoxesPacks = true;
 					product.packsWeightMode = 'boxes';
 				}
 			}
 
-			if (product.Type === 3 || product.Type === 4 || product.Type === 5) {
-				product.hideSingles = true;
+			if (typeAsString.includes('1')) {
+				product.hideSingles = false;
 			}
 
-			if (product.Type === 2) {
-				product.hidePacks = true;
+			if (typeAsString.includes('3') || typeAsString.includes('4') || typeAsString.includes('5')) {
+				product.hidePacks = false;
+			}
+
+			if (typeAsString.includes('2')) {
+				product.hideSingles = false;
 				product.weightMode = 'singles';
 			}
 
-			if (product.Type === 6) {
+			if (typeAsString.includes('6')) {
 				product.canSwitchWeightSinglesQuantities = false;
 				product.weightMode = 'singles';
 				product.hidePacks = product.hideSingles = false;
 				product.packsWeightMode = 'packs';
 			}
+
+			this.AllProductsSearch[i] = { ...product };
 		}
+
+		this.virtualScroll.detach();
+		this.AllProducts = [...this.AllProducts];
+		this._change.detectChanges();
+		this._change.reattach();
 	}
 
 	handleRallyanceReclamation() {
