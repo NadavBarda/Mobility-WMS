@@ -468,6 +468,11 @@
 										<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement', LikutType !== '2' ? 'single' : 'pack')"></button>
 									</form>
 								</div>
+								<ng-container *ngIf="isLikutScannerActive">
+									<div class="filter-sort__row justify-align-center" *ngIf="totalScanQuantityForCurrentItem$ | async as quantities">
+										סה"כ משקל: {{ quantities.totalWeight | number : '1.0-3' }}
+									</div>
+								</ng-container>
 							</div>
 						</div>
 						<div
@@ -506,6 +511,11 @@
 										<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement', 'pack')"></button>
 									</form>
 								</div>
+								<!-- <ng-container *ngIf="isLikutScannerActive">
+									<div class="filter-sort__row justify-align-center" *ngIf="totalScanQuantityForCurrentItem$ | async as quantities">
+										סה"כ אריזות סרוקות: {{ quantities.totalQuantity | number : '1.0-2' }}
+									</div>
+								</ng-container> -->
 							</div>
 						</div>
 						<div style="display: flex; justify-content: space-between" *ngIf="_likut.isCheckerAgentAndCanEdit && canSeeTeudaPrice">
@@ -536,7 +546,15 @@
 							</div>
 						</div>
 						<div class="row flex justify-center">
-							<button mat-raised-button *ngIf="isLikutScannerActive" color="primary" (click)="_likut.handleOpenScanHistoryPopup(currentlyEdittedTask.likut.Barcode)">סריקות</button>
+							<button
+								mat-raised-button
+								*ngIf="isLikutScannerActive"
+								[disabled]="(anyScansForCurrentItem$ | async) === false"
+								color="primary"
+								(click)="_likut.handleOpenScanHistoryPopup(currentlyEdittedTask.likut.Barcode)"
+							>
+								סריקות
+							</button>
 						</div>
 					</div>
 				</div>

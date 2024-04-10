@@ -138,9 +138,9 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this.isTeudotForConfirm$.pipe(take(1)).subscribe(Boolean)) {
-			this.selectedTeudaTotalsArray.unshift('');
-		}
+		this.isTeudotForConfirm$.pipe(take(1)).subscribe(v => {
+			if (v) this.selectedTeudaTotalsArray.unshift('');
+		});
 
 		this.resolveInitialDatabaseCall();
 

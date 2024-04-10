@@ -1532,7 +1532,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 			const likutSub = await this.getOneTaskFromLikutSub(teudanums);
 
-			this._likut.likutOpenedNewRoutesState = { task, sub: likutSub, scan: [] };
+			this._likut.resetLikutState();
+
+			this._likut.likutOpenedNewRoutesState = { task, sub: likutSub };
 			if (!this.isLocal) {
 				await this.markLikutAsOpened(task);
 			}
