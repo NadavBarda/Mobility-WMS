@@ -193,7 +193,7 @@ export type LikutKabalaSubSQL = {
 	ItemRemark: string | null;
 };
 
-export type ScanHistoryItem = { barcode: string; time: Date; weight: number; quantity: number };
+export type ScanHistoryItem = { barcode: string; time: Date; weight: number; quantity: number; id: string };
 
 export type LikutMekabelDisplay = {
 	clientid: string;

@@ -144,6 +144,17 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	productToBeDeleted$ = new BehaviorSubject<LikutMekabelDisplay | null>(null);
 	melaketProductToBeDeleted$ = new BehaviorSubject<LikutProductDisplayNewRoute | null>(null);
 	isDeleteProductPopupShown$ = combineLatest([this.productToBeDeleted$, this.melaketProductToBeDeleted$]).pipe(map(values => values.some(value => !!value)));
+	totalScanQuantityForCurrentItem$ = combineLatest([this.isEditQuantityPopupShown$, this._likut.scans$]).pipe(
+		filter(([value]) => value),
+		map(() => this.currentlyEdittedTask),
+		filter((task): task is LikutProductDisplayNewRoute => this.isProductWithLikut(task)),
+		map(task =>
+			this._likut.scans$.value
+				.filter(scan => scan.barcode === task.likut.Barcode)
+				.reduce((p, c) => ({ totalWeight: p.totalWeight + c.weight, totalQuantity: p.totalQuantity + 1 }), { totalWeight: 0, totalQuantity: 0 }),
+		),
+	);
+	anyScansForCurrentItem$ = this.totalScanQuantityForCurrentItem$.pipe(map(value => !!value?.totalQuantity));
 
 	// isDeleteMelaketProductPopupShown$ = this.melaketProductToBeDeleted$.pipe(map(value => !!value));
 
@@ -1833,14 +1844,20 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				filter(e => !(e.target instanceof HTMLInputElement)),
 				scan(
 					(acc, curr) => {
-						if (curr.key === '[') {
-							return { capture: true, keys: '', done: false };
-						}
-						if (curr.key === ']') {
-							return { capture: false, keys: acc.keys, done: true };
+						switch (curr.key) {
+							case '[':
+								return { capture: true, keys: '', done: false };
+							case ']':
+								return { capture: false, keys: acc.keys, done: true };
+
+							default:
+								break;
 						}
 						if (acc.capture) {
 							return { capture: true, keys: acc.keys + curr.key, done: false };
+						}
+						if (acc.done) {
+							return { capture: false, keys: '', done: false };
 						}
 						return acc;
 					},

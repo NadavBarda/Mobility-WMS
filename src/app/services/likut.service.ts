@@ -2,7 +2,7 @@ import { EventEmitter, Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { compress } from 'lz-string';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, combineLatest, map } from 'rxjs';
 import SignaturePad from 'signature_pad';
 import { LikutTaskScanHistoryComponent } from '../components/likut-task/likut-task-scan-history.component';
 import { LikutProductDisplayNewRoute } from '../components/likut-task/likut-task.component';
@@ -31,6 +31,7 @@ import { translateDateForSQLServer } from '../Utility/functions';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { Time } from './util.service';
+import { nanoid } from 'nanoid';
 
 export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
 
@@ -58,8 +59,7 @@ export class LikutService {
 	constructor(private _ss: StoreService, private _text: TextService, private router: Router, private dialog: MatDialog) {
 		this.handleLikutInit();
 	}
-	likutOpenedNewRoutesState: { sub: LikutSubSQL[]; task: LikutDisplayMain; scan: ScanHistoryItem[] } = {
-		scan: [],
+	likutOpenedNewRoutesState: { sub: LikutSubSQL[]; task: LikutDisplayMain } = {
 		sub: [],
 		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },
 	};
@@ -83,6 +83,10 @@ export class LikutService {
 		},
 		extras: { signature: '', image: '', name: '', remark: '' },
 	};
+
+	scans$ = new BehaviorSubject<ScanHistoryItem[]>([]);
+	barcodeForScan$ = new BehaviorSubject<string>('');
+	scansDisplay$ = combineLatest([this.scans$, this.barcodeForScan$]).pipe(map(([scans, barcode]) => scans.filter(scan => scan.barcode === barcode)));
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
@@ -398,8 +402,9 @@ export class LikutService {
 	}
 
 	resetLikutState() {
+		this.scans$.next([]);
+		this.barcodeForScan$.next('');
 		this.likutOpenedNewRoutesState = {
-			scan: [],
 			sub: [],
 			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },
 		};
@@ -594,18 +599,19 @@ export class LikutService {
 	}
 
 	handleOpenScanHistoryPopup(barcode: string) {
-		const scans = this.likutOpenedNewRoutesState.scan.filter(scan => scan.barcode === barcode);
-		this.dialog.open(LikutTaskScanHistoryComponent, { data: scans });
+		this.barcodeForScan$.next(barcode);
+		this.dialog.open(LikutTaskScanHistoryComponent);
 	}
 
 	handleAddScanToHistory({ barcode, weight, time, quantity }: { barcode: string; weight: number; time?: Date; quantity?: number }) {
 		time ??= new Date();
 		quantity ??= 1;
-		this.likutOpenedNewRoutesState.scan.push({ barcode, weight, time, quantity });
+		this.scans$.next([...this.scans$.value, { barcode, weight, time, quantity, id: nanoid() }]);
 	}
 
-	handleRemoveScanFromHistory(time: Date) {
-		this.likutOpenedNewRoutesState.scan = this.likutOpenedNewRoutesState.scan.filter(scan => scan.time.getTime() !== time.getTime());
+	handleRemoveScanFromHistory(id: string) {
+		const scans = this.scans$.value.filter(scan => scan.id !== id);
+		this.scans$.next(scans);
 	}
 
 	getAllKanbanTasks() {
