@@ -604,6 +604,10 @@ export class LikutService {
 		this.likutOpenedNewRoutesState.scan.push({ barcode, weight, time, quantity });
 	}
 
+	handleRemoveScanFromHistory(time: Date) {
+		this.likutOpenedNewRoutesState.scan = this.likutOpenedNewRoutesState.scan.filter(scan => scan.time.getTime() !== time.getTime());
+	}
+
 	getAllKanbanTasks() {
 		return this._ss.get<LikutMainSQL>(`${this.pathEntry}/get-all-for-assignment-kanban`);
 	}
