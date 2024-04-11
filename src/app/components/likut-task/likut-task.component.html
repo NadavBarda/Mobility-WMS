@@ -183,115 +183,121 @@
 							</div>
 						</ng-container>
 						<ng-template #likutNewRoutesBlock>
-							<ng-container *ngIf="!isLikutMekabel; else likutMekabelBlock">
-								<div
-									class="order-product__item"
-									[ngStyle]="{ 'background-color': line.likut.Color || null }"
-									[ngClass]="{
-										'order-product__item-opened': line.opened,
-										'order-product__item-added': line.likut.LStatus === LStatuses.isDuplicated,
-										'order-product__item-matches-search': line.matchesSearch,
-										'order-product__item-doesnt-exist': !line.product,
-										'order-product__item-mismatched-quantities': line.mismatchedQuantitiesToShowChecker
-									}"
-									*cdkVirtualFor="let line of likutProductDisplayNewRoutes$; let i = index"
-								>
-									<app-stock-flag class="line-extras stock" *ngIf="refreshStockOnEntryAndDisplay && line?.product?.Stock" [Stock]="line.product.Stock" [product]="{ BS: 0 }"></app-stock-flag>
-									<div class="line-extras eitur" *ngIf="showEitur && line?.likut?.Eitur">
-										{{ line.likut.Eitur }}
-									</div>
-
-									<img
-										src="{{ CustImageDomain }}/{{ line.product?.ItemPicName | encodeURI }}.jpg"
-										crossorigin
-										class="ItemPic product-line-right"
-										appFallbackSrc
-										alt="photo"
-										(click)="handlePopupOpen(line)"
-									/>
-									<div class="product-line product-line-middle flex-column justify-align-center">
-										<p>{{ _text.store.teudaNum }}: {{ line.likut.TeudaNum }}</p>
-										<ng-container *ngIf="line.product; else productInactiveBlock">
-											<p class="product-name">{{ line.product.Product_Name.slice(0, isMobile ? 70 : 100) }}</p>
-											<div class="flex gap">
-												<span *ngIf="showBarcodeFromLikut"> {{ line.likut.Barcode }}</span>
-												<span>{{ line.product.ItemBarcode }}</span>
-												<ng-container *ngIf="canSeeTeudaPrice">
-													<span> - </span>
-													<span>
-														<b>
-															{{ line.likut.TeudaPrice }}
-															<span class="valid-color" *ngIf="line.likut.LikutPrice !== line.likut.TeudaPrice">({{ line.likut.LikutPrice }})</span>
-														</b>
-													</span>
-												</ng-container>
-											</div>
-										</ng-container>
-										<ng-template #productInactiveBlock>
-											<h1 class="invalid-color" style="margin: 0">לא פעיל</h1>
-											<p class="product-name" style="margin: 0">{{ (line.likut.ProductName || '').slice(0, isMobile ? 70 : 100) }}</p>
-										</ng-template>
-									</div>
-									<div class="product-line product-line-left flex gap justify-between position-relative">
-										<span *ngIf="(worksInBothSinglesAndPackQuantity || showLikutExtra1InParenthesis) && !dontShowParenthesisAtAll" class="product-line-left-column-up-number-itempack"
-											>({{
-												showLikutExtra1InParenthesis
-													? line.likut.LikutExtra1
-													: ((line.likut.TeudaQuantity + line.likut.TeudaPackQuantity * line.likut.ItemPack) / line.likut.ItemPack | number : '1.0-2')
-											}})</span
-										>
-										<div class="product-line-left-column flex-column justify-align-center gap" *ngIf="_likut.isCheckerAgent || line.likut.LStatus !== LStatuses.isDuplicated">
-											<div class="product-line-left-column-up">
-												<div class="product-line-left-column-up-title">
-													{{ _text.store.ordered }}
-												</div>
-												<div class="product-line-left-column-up-number">
-													<span *ngIf="worksInBothSinglesAndPackQuantity">יח': </span>
-													<ng-container [ngSwitch]="LikutType">
-														<span *ngSwitchCase="'0'">{{ line.likut.TeudaQuantity || 0 }}</span>
-														<span *ngSwitchCase="'1'">{{ line.likut.TeudaQuantity || 0 }}</span>
-														<span *ngSwitchCase="'2'">{{ line.likut.TeudaPackQuantity || 0 }}</span>
+							<ng-container *ngIf="_likut.totalsScanPerBarcode$ | async as totalsScan">
+								<ng-container *ngIf="!isLikutMekabel; else likutMekabelBlock">
+									<div
+										class="order-product__item"
+										[ngStyle]="{ 'background-color': line.likut.Color || null }"
+										[ngClass]="{
+											'order-product__item-opened': line.opened,
+											'order-product__item-added': line.likut.LStatus === LStatuses.isDuplicated,
+											'order-product__item-matches-search': line.matchesSearch,
+											'order-product__item-doesnt-exist': !line.product,
+											'order-product__item-mismatched-quantities': line.mismatchedQuantitiesToShowChecker
+										}"
+										*cdkVirtualFor="let line of likutProductDisplayNewRoutes$; let i = index"
+									>
+										<app-stock-flag
+											class="line-extras stock"
+											*ngIf="refreshStockOnEntryAndDisplay && line?.product?.Stock"
+											[Stock]="line.product.Stock"
+											[product]="{ BS: 0 }"
+										></app-stock-flag>
+										<div class="line-extras eitur" *ngIf="showEitur && line?.likut?.Eitur">
+											{{ line.likut.Eitur }}
+										</div>
+										<img
+											src="{{ CustImageDomain }}/{{ line.product?.ItemPicName | encodeURI }}.jpg"
+											crossorigin
+											class="ItemPic product-line-right"
+											appFallbackSrc
+											alt="photo"
+											(click)="handlePopupOpen(line)"
+										/>
+										<div class="product-line product-line-middle flex-column justify-align-center">
+											<p>{{ _text.store.teudaNum }}: {{ line.likut.TeudaNum }}</p>
+											<ng-container *ngIf="line.product; else productInactiveBlock">
+												<p class="product-name">{{ line.product.Product_Name.slice(0, isMobile ? 70 : 100) }}</p>
+												<div class="flex gap">
+													<span *ngIf="showBarcodeFromLikut"> {{ line.likut.Barcode }}</span>
+													<span>{{ line.product.ItemBarcode }}</span>
+													<ng-container *ngIf="canSeeTeudaPrice">
+														<span> - </span>
+														<span>
+															<b>
+																{{ line.likut.TeudaPrice }}
+																<span class="valid-color" *ngIf="line.likut.LikutPrice !== line.likut.TeudaPrice">({{ line.likut.LikutPrice }})</span>
+															</b>
+														</span>
 													</ng-container>
 												</div>
-												<div class="product-line-left-column-up-number">
-													<ng-container *ngIf="worksInBothSinglesAndPackQuantity"> <span>אר': </span>{{ line.likut.TeudaPackQuantity || 0 }}</ng-container>
+											</ng-container>
+											<ng-template #productInactiveBlock>
+												<h1 class="invalid-color" style="margin: 0">לא פעיל</h1>
+												<p class="product-name" style="margin: 0">{{ (line.likut.ProductName || '').slice(0, isMobile ? 70 : 100) }}</p>
+											</ng-template>
+										</div>
+										<div class="product-line product-line-left flex gap justify-between position-relative">
+											<span *ngIf="(worksInBothSinglesAndPackQuantity || showLikutExtra1InParenthesis) && !dontShowParenthesisAtAll" class="product-line-left-column-up-number-itempack"
+												>({{
+													showLikutExtra1InParenthesis
+														? line.likut.LikutExtra1
+														: ((line.likut.TeudaQuantity + line.likut.TeudaPackQuantity * line.likut.ItemPack) / line.likut.ItemPack | number : '1.0-2')
+												}})</span
+											>
+											<div class="product-line-left-column flex-column justify-align-center gap" *ngIf="_likut.isCheckerAgent || line.likut.LStatus !== LStatuses.isDuplicated">
+												<div class="product-line-left-column-up">
+													<div class="product-line-left-column-up-title">
+														{{ _text.store.ordered }}
+													</div>
+													<div class="product-line-left-column-up-number">
+														<span *ngIf="worksInBothSinglesAndPackQuantity">יח': </span>
+														<ng-container [ngSwitch]="LikutType">
+															<span *ngSwitchCase="'0'">{{ line.likut.TeudaQuantity || 0 }}</span>
+															<span *ngSwitchCase="'1'">{{ line.likut.TeudaQuantity || 0 }}</span>
+															<span *ngSwitchCase="'2'">{{ line.likut.TeudaPackQuantity || 0 }}</span>
+														</ng-container>
+													</div>
+													<div class="product-line-left-column-up-number">
+														<ng-container *ngIf="worksInBothSinglesAndPackQuantity"> <span>אר': </span>{{ line.likut.TeudaPackQuantity || 0 }}</ng-container>
+													</div>
+												</div>
+												<div class="product-line-left-column-down">
+													<mat-checkbox
+														color="primary"
+														[(ngModel)]="checkboxState[line.likut.ProductId + ' - ' + line.likut.TeudaNum]"
+														[disabled]="!line.product"
+														(click)="handleCheckboxPress(line)"
+													></mat-checkbox>
 												</div>
 											</div>
-											<div class="product-line-left-column-down">
-												<mat-checkbox
-													color="primary"
-													[(ngModel)]="checkboxState[line.likut.ProductId + ' - ' + line.likut.TeudaNum]"
-													[disabled]="!line.product"
-													(click)="handleCheckboxPress(line)"
-												></mat-checkbox>
+											<div class="product-line-left-column flex-column justify-align-center gap">
+												<div class="product-line-left-column-up">
+													<div class="product-line-left-column-up-title">
+														{{ _text.store.collected }}
+													</div>
+													<div class="product-line-left-column-up-number">
+														<ng-container [ngSwitch]="LikutType">
+															<span *ngSwitchCase="'0'">{{ (line.likut.LikutQty || 0) + (totalsScan[line.likut.Barcode]?.weight || 0) }}</span>
+															<span *ngSwitchCase="'1'">{{ (line.likut.LikutQty || 0) + (totalsScan[line.likut.Barcode]?.weight || 0) }}</span>
+															<span *ngSwitchCase="'2'">{{ (line.likut.LikutPackQty || 0) + (totalsScan[line.likut.Barcode]?.quantity || 0) }}</span>
+														</ng-container>
+													</div>
+													<div class="product-line-left-column-up-number">
+														<ng-container *ngIf="worksInBothSinglesAndPackQuantity">
+															<span> {{ (line.likut.LikutPackQty || 0) + (totalsScan[line.likut.Barcode]?.quantity || 0) }}</span>
+														</ng-container>
+													</div>
+												</div>
+												<div class="product-line-left-column-down" *ngIf="_likut.isMelaketAgent || _likut.isCheckerAgentAndCanEdit">
+													<button mat-icon-button aria-label="edit" class="product-line-left-column-down-button" [disabled]="!line.product" (click)="handlePopupOpen(line)">
+														<mat-icon>edit</mat-icon>
+													</button>
+												</div>
 											</div>
 										</div>
-										<div class="product-line-left-column flex-column justify-align-center gap">
-											<div class="product-line-left-column-up">
-												<div class="product-line-left-column-up-title">
-													{{ _text.store.collected }}
-												</div>
-												<div class="product-line-left-column-up-number">
-													<ng-container [ngSwitch]="LikutType">
-														<span *ngSwitchCase="'0'">{{ line.likut.LikutQty || 0 }}</span>
-														<span *ngSwitchCase="'1'">{{ line.likut.LikutQty || 0 }}</span>
-														<span *ngSwitchCase="'2'">{{ line.likut.LikutPackQty || 0 }}</span>
-													</ng-container>
-												</div>
-												<div class="product-line-left-column-up-number">
-													<ng-container *ngIf="worksInBothSinglesAndPackQuantity">
-														<span> {{ line.likut.LikutPackQty || 0 }}</span>
-													</ng-container>
-												</div>
-											</div>
-											<div class="product-line-left-column-down" *ngIf="_likut.isMelaketAgent || _likut.isCheckerAgentAndCanEdit">
-												<button mat-icon-button aria-label="edit" class="product-line-left-column-down-button" [disabled]="!line.product" (click)="handlePopupOpen(line)">
-													<mat-icon>edit</mat-icon>
-												</button>
-											</div>
-										</div>
 									</div>
-								</div>
+								</ng-container>
 							</ng-container>
 							<ng-template #likutMekabelBlock>
 								<div

@@ -27,14 +27,14 @@
 			<div class="fixed-header grid" [ngClass]="{ admin: isAdmin }" *ngIf="isAdmin; else nonAdminBlock">
 				<!-- <div class="report-table__button" (click)="showFilterPopup = true">סינון</div> -->
 				<div class="box form">
-					<form [formGroup]="form">
+					<form>
 						<ng-multiselect-dropdown
 							id="dropdown"
 							dir="rtl"
 							[placeholder]="'סנן סוכנים'"
 							[settings]="dropdownSettings"
 							[data]="dropdownList"
-							formControlName="agents"
+							[formControl]="agents"
 							(onSelect)="handleAdvancedSearch('single')"
 							(onDeSelect)="handleAdvancedSearch('single')"
 							(onSelectAll)="handleAdvancedSearch('all')"
@@ -51,11 +51,9 @@
 					<div class="report-table-popup__label-title">סה"כ סומנו</div>
 					<strong style="direction: ltr">{{ this.checkedArray$ | async | number : '1.0-2' : 'en-US' }}</strong>
 				</div>
-				<div class="box button">
+				<div class="box button gap flex justify-center">
 					<button mat-raised-button color="primary" (click)="newStyle = !newStyle">החלף עיצוב</button>
-				</div>
-				<div class="box button" *ngIf="!newStyle">
-					<app-excel-button></app-excel-button>
+					<app-excel-button *ngIf="!newStyle"></app-excel-button>
 				</div>
 			</div>
 			<ng-template #nonAdminBlock>

@@ -10,6 +10,7 @@ import { ReceiptsService } from 'src/app/services/receipts.service';
 import { VisitsService } from 'src/app/services/visits.service';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { icons } from 'src/app/Interfaces/assets';
+import { DohotService } from 'src/app/services/dohot.service';
 
 @Component({
 	selector: 'app-admin',
@@ -17,7 +18,7 @@ import { icons } from 'src/app/Interfaces/assets';
 	styleUrls: ['./admin.component.scss'],
 })
 export class AdminComponent extends BaseComponent implements OnInit {
-	constructor(public router: Router, public _fb: FormBuilder, private _agentGvia: AgentGviaService, public _receipts: ReceiptsService, private _visits: VisitsService) {
+	constructor(public router: Router, public _fb: FormBuilder, private _agentGvia: AgentGviaService, public _receipts: ReceiptsService, private _visits: VisitsService, private _dohot:DohotService) {
 		super();
 	}
 
@@ -105,6 +106,7 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 		this._receipts.refreshReceiptsParameters();
 		this._visits.resetAll();
+		this._dohot.resetAll();
 
 		// if (environment.development) {
 		// 	this.hasYaadGvia = true;

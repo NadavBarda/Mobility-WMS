@@ -9,6 +9,7 @@ import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
 import { ExcelObject } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
+import { DohotService } from 'src/app/services/dohot.service';
 
 @Component({
 	selector: 'app-dohotlekohothovot',
@@ -16,19 +17,19 @@ import { utils, writeFile } from 'xlsx';
 	styleUrls: ['./dohotlekohothovot.component.scss'],
 })
 export class DohotlekohothovotComponent implements OnInit, OnDestroy {
-	constructor(private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
+	constructor(private _ss: StoreService, private router: Router, private _fb: FormBuilder, public _dohot: DohotService) {}
 
 	AllClients;
 	AllClientsSearch;
 	AllProducts;
 	ItemExtraOne = [];
 
-	agents = new FormControl<{ AgentID: string; UserName: string }[]>([]);
+	agents = this._dohot.dohotLekohotHovotControl;
 
 	form = this._fb.group({
 		ClientSearch: ['', Validators.required],
 		Company: ['', Validators.required],
-		agents: this.agents,
+		// agents: this.agents,
 	});
 
 	ShowCompanys;
@@ -200,6 +201,9 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 				this._ss.OneClientInfo = null;
 			}
 		}, 100);
+
+		// value disappears between navigation if not re-set
+		this.agents.setValue([...this.agents.value]);
 	}
 
 	ngOnDestroy(): void {
@@ -512,8 +516,6 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 		if (this.form.controls['ClientSearch'].value === null) return;
 
-		this.agents.setValue([]);
-
 		window.scrollTo(0, 0);
 		this.AllClients = [];
 
@@ -522,6 +524,20 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 		if (!clientSearchValue) {
 			this.AllClients = this.AllClientsSearch;
+			if (this.agents.value?.length) {
+				this.AllClients = this.AllClients.filter(client => {
+					if (this.withSingleAgentQuery) {
+						return this.agents.value.some(ag => ag.AgentID === client.CustAgentCode);
+					} else {
+						for (const a of client.agent) {
+							if (this.agents.value.find(ag => ag.AgentID === a)) {
+								return true;
+							}
+						}
+					}
+					return false;
+				});
+			}
 			this.refreshSubjects('allClientsSum');
 			return;
 		}
@@ -563,11 +579,26 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 			}
 		}
 
+		if (this.agents.value?.length) {
+			this.AllClients = this.AllClients.filter(client => {
+				if (this.withSingleAgentQuery) {
+					return this.agents.value.some(ag => ag.AgentID === client.CustAgentCode);
+				} else {
+					for (const a of client.agent) {
+						if (this.agents.value.find(ag => ag.AgentID === a)) {
+							return true;
+						}
+					}
+				}
+				return false;
+			});
+		}
+
 		this.refreshSubjects('allClientsSum');
 	}
 
 	handleAdvancedSearch(action: 'clear' | 'all' | 'single') {
-		this.form.controls['ClientSearch'].setValue('');
+		// this.form.controls['ClientSearch'].setValue('');
 
 		this.figureOutNewClientsValue(action);
 
@@ -577,6 +608,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	figureOutNewClientsValue(action: 'clear' | 'all' | 'single') {
 		if (action !== 'single' || !this.agents.value?.length) {
 			this.AllClients = this.AllClientsSearch;
+			this.SearchClient();
 			return;
 		}
 
@@ -592,6 +624,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 			}
 			return false;
 		});
+		this.SearchClient();
 	}
 
 	sortByChecked() {

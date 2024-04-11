@@ -420,11 +420,22 @@
 														{{ SeeBarcode === '2' ? ap.RE.split(':')[0] + ': ' : SeeBarcode !== '6' && !showItemExtra4InsteadOfBarcode ? 'ברקוד:' : '' }}
 													</div>
 													<div class="product-detail__item-info-number" [style.color]="SeeBarcode === '2' ? 'blue' : 'black'">
-														{{ SeeBarcode === '2' ? ap.RE.split(':')[1] : showItemExtra4InsteadOfBarcode ? ap.ItemExtra4 || '' : ap.ItemBarcode }}
+														{{
+															SeeBarcode === '2'
+																? ap.RE.split(':')[1]
+																: showItemExtra4InsteadOfBarcode
+																? shouldSeeItemExtra4And3
+																	? ap.ItemExtra3
+																	: ap.ItemExtra4 || ''
+																: ap.ItemBarcode
+														}}
 													</div>
 												</div>
 												<div class="order-product__item-info-count" style="width: 70px" *ngIf="shouldSeeBadatzLogo">
-													<img [src]="(ap | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+													<ng-container *ngIf="shouldSeeItemExtra4And3; else normalBadatzImage">
+														<img *ngIf="ap.ItemExtra4" [src]="_ss.CustomerInformation.CustServer + '/assets/' + ap.ItemExtra4 + '.jpg'" class="b2bei-img" />
+													</ng-container>
+													<ng-template #normalBadatzImage><img [src]="(ap | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" /></ng-template>
 												</div>
 												<ng-container *ngIf="canSeeStock">
 													<div
@@ -770,7 +781,9 @@
 											style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
 											*ngIf="!isTestEnvForPictureSnapScroll; else multipleImagesScrollBlock"
 										> -->
-											<img *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+											<ng-container *ngIf="!shouldSeeItemExtra4And3"
+												><img *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG"
+											/></ng-container>
 											<img
 												src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
 												class="ItemPic"
@@ -973,15 +986,21 @@
 															SeeBarcode === '2'
 																? ap.RE.split(':')[1]
 																: showItemExtra4InsteadOfBarcode
-																? ap.ItemExtra4 || ''
+																? shouldSeeItemExtra4And3
+																	? ap.ItemExtra3
+																	: ap.ItemExtra4 || ''
 																: ap.ItemBarcode?.length > 10 && !dontLimitBarcodeTo5DigitsInPopup
 																? ap.ItemBarcode?.substring(5)
 																: ap.ItemBarcode
 														}}
 													</div>
 												</div>
+
 												<div class="order-product__item-info-count" style="width: 90px" *ngIf="shouldSeeBadatzLogo">
-													<img [src]="(ap | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+													<ng-container *ngIf="shouldSeeItemExtra4And3; else normalBadatzImage">
+														<img *ngIf="ap.ItemExtra4" [src]="_ss.CustomerInformation.CustServer + '/assets/' + ap.ItemExtra4 + '.jpg'" class="b2bei-img" />
+													</ng-container>
+													<ng-template #normalBadatzImage><img [src]="(ap | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" /></ng-template>
 												</div>
 												<ng-container *ngIf="canSeeStock">
 													<div
@@ -1327,7 +1346,9 @@
 										(click)="showHideProductDetailPopup(false)"
 										style="height: 350px; max-width: 100%; margin: auto; display: flex; justify-content: center"
 									>
-										<img *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+										<ng-container *ngIf="!shouldSeeItemExtra4And3"
+											><img *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG"
+										/></ng-container>
 										<img
 											src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
 											class="ItemPic"
@@ -1789,7 +1810,8 @@
 								style="max-width: 95vw; margin: auto; display: flex; justify-content: center"
 								[ngClass]="{ IsMainProduct: product.IsMainProduct === 1 }"
 							>
-								<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+								<ng-container  *ngIf="!shouldSeeItemExtra4And3">
+									<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" /></ng-container>
 								<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" appFallbackSrc alt="photo" crossorigin style="margin: auto" />
 							</div>
 
@@ -1850,7 +1872,9 @@
 											<div class="order-product__item-info-number" [ngClass]="{ 'color-green bold': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 												{{
 													showItemExtra4InsteadOfBarcode
-														? product.ItemExtra4 || ''
+														? shouldSeeItemExtra4And3
+															? product.ItemExtra3
+															: product.ItemExtra4 || ''
 														: showLastDatePriceAndQuantityInsteadOfBarcodes
 														? product.NumOfTimes
 															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
@@ -1911,6 +1935,14 @@
 										<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)"></button>
 									</div>
 								</div>
+								<!-- 
+									<div class="order-product__item-info-count" style="width: 90px" *ngIf="shouldSeeBadatzLogo">
+													<ng-container *ngIf="shouldSeeItemExtra4And3; else normalBadatzImage">
+														<img *ngIf="ap.ItemExtra4" [src]="_ss.CustomerInformation.CustServer + '/assets/' + ap.ItemExtra4 + '.jpg'" class="b2bei-img" />
+													</ng-container>
+													<ng-template #normalBadatzImage><img [src]="(ap | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" /></ng-template>
+												</div>
+								 -->
 								<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
 									<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
 								</div>
@@ -2241,7 +2273,9 @@
 											<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 												{{
 													showItemExtra4InsteadOfBarcode
-														? product.ItemExtra4 || ''
+														? shouldSeeItemExtra4And3
+															? product.ItemExtra3
+															: product.ItemExtra4 || ''
 														: showLastDatePriceAndQuantityInsteadOfBarcodes
 														? product.NumOfTimes
 															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
@@ -2647,7 +2681,7 @@
 											<span>ת' אחרון: {{ product.DocCreateDateDisplay }}</span> <span> | </span> <span>כ' אחרונה: {{ product.docquantity }}</span>
 										</div>
 										<div class="order-product__item-info-number" *ngIf="SeeBarcode !== '2' && !showLastDatePriceAndQuantityInsteadOfBarcodes">
-											{{ showItemExtra4InsteadOfBarcode ? product.ItemExtra4 || '' : product.ItemBarcode }}
+											{{ showItemExtra4InsteadOfBarcode ? (shouldSeeItemExtra4And3 ? product.ItemExtra3 : product.ItemExtra4 || '') : product.ItemBarcode }}
 										</div>
 										<div class="order-product__item-info-title" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[0] + ': ' }}</div>
 										<div class="order-product__item-info-number" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[1] }}</div>
@@ -2686,7 +2720,9 @@
 												<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 													{{
 														showItemExtra4InsteadOfBarcode
-															? product.ItemExtra4 || ''
+															? shouldSeeItemExtra4And3
+																? product.ItemExtra3
+																: product.ItemExtra4 || ''
 															: showLastDatePriceAndQuantityInsteadOfBarcodes
 															? product.NumOfTimes
 																? product.DocCreateDateDisplay + ' | (' + product.docquantity + ')'
@@ -2733,7 +2769,9 @@
 												<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 													{{
 														showItemExtra4InsteadOfBarcode
-															? product.ItemExtra4 || ''
+															? shouldSeeItemExtra4And3
+																? product.ItemExtra3
+																: product.ItemExtra4 || ''
 															: showLastDatePriceAndQuantityInsteadOfBarcodes
 															? product.NumOfTimes
 																? product.DocCreateDateDisplay + ' | (' + product.docquantity + ')'
@@ -2781,7 +2819,9 @@
 												<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 													{{
 														showItemExtra4InsteadOfBarcode
-															? product.ItemExtra4 || ''
+															? shouldSeeItemExtra4And3
+																? product.ItemExtra3
+																: product.ItemExtra4 || ''
 															: showLastDatePriceAndQuantityInsteadOfBarcodes
 															? product.NumOfTimes
 																? product.DocCreateDateDisplay + ' | ' + ' (' + product.docquantity + ')'
@@ -3157,7 +3197,9 @@
 											<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 												{{
 													showItemExtra4InsteadOfBarcode
-														? product.ItemExtra4 || ''
+														? shouldSeeItemExtra4And3
+															? product.ItemExtra3
+															: product.ItemExtra4 || ''
 														: showLastDatePriceAndQuantityInsteadOfBarcodes
 														? product.NumOfTimes
 															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
@@ -3508,7 +3550,9 @@
 											<div class="order-product__item-count-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
 												{{
 													showItemExtra4InsteadOfBarcode
-														? product.ItemExtra4 || ''
+														? shouldSeeItemExtra4And3
+															? product.ItemExtra3
+															: product.ItemExtra4 || ''
 														: showLastDatePriceAndQuantityInsteadOfBarcodes
 														? product.NumOfTimes
 															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
@@ -3769,7 +3813,9 @@
 										>
 											{{
 												showItemExtra4InsteadOfBarcode
-													? product.ItemExtra4 || ''
+													? shouldSeeItemExtra4And3
+														? product.ItemExtra3
+														: product.ItemExtra4 || ''
 													: showLastDatePriceAndQuantityInsteadOfBarcodes
 													? product.NumOfTimes
 														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
@@ -3782,7 +3828,9 @@
 										<div class="order-product__item-count-number" [style.color]="SeeBarcode === '2' ? 'blue' : null">
 											{{
 												showItemExtra4InsteadOfBarcode
-													? product.ItemExtra4 || ''
+													? shouldSeeItemExtra4And3
+														? product.ItemExtra3
+														: product.ItemExtra4 || ''
 													: showLastDatePriceAndQuantityInsteadOfBarcodes
 													? ''
 													: SeeBarcode === '2'
@@ -4037,7 +4085,9 @@
 										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550" [style.color]="SeeBarcode === '2' ? 'blue' : null">
 											{{
 												showItemExtra4InsteadOfBarcode
-													? product.ItemExtra4 || ''
+													? shouldSeeItemExtra4And3
+														? product.ItemExtra3
+														: product.ItemExtra4 || ''
 													: showLastDatePriceAndQuantityInsteadOfBarcodes
 													? ''
 													: SeeBarcode === '2'
@@ -4470,7 +4520,9 @@
 										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550" [style.color]="SeeBarcode === '2' ? 'blue' : null">
 											{{
 												showItemExtra4InsteadOfBarcode
-													? product.ItemExtra4 || ''
+													? shouldSeeItemExtra4And3
+														? product.ItemExtra3
+														: product.ItemExtra4 || ''
 													: showLastDatePriceAndQuantityInsteadOfBarcodes
 													? ''
 													: SeeBarcode === '2'
@@ -4851,7 +4903,15 @@
 											{{ SeeBarcode === '2' ? product.RE.split(':')[0] + ': ' : SeeBarcode !== '6' && !showItemExtra4InsteadOfBarcode ? 'ברקוד:' : '' }}
 										</div>
 										<div class="order-product__item-info-number" style="font-size: 18px; font-weight: 550" [style.color]="SeeBarcode === '2' ? 'blue' : null">
-											{{ showItemExtra4InsteadOfBarcode ? product.ItemExtra4 || '' : SeeBarcode === '2' ? product.RE.split(':')[1] : product.ItemBarcode }}
+											{{
+												showItemExtra4InsteadOfBarcode
+													? shouldSeeItemExtra4And3
+														? product.ItemExtra3
+														: product.ItemExtra4 || ''
+													: SeeBarcode === '2'
+													? product.RE.split(':')[1]
+													: product.ItemBarcode
+											}}
 										</div>
 									</div>
 									<div

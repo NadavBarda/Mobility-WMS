@@ -85,6 +85,31 @@ export class LikutService {
 	};
 
 	scans$ = new BehaviorSubject<ScanHistoryItem[]>([]);
+	scansStatePerBarcode$ = this.scans$.pipe(
+		map(scans =>
+			scans.reduce((p, c) => {
+				p[c.barcode] ||= [];
+				p[c.barcode].push(c);
+				return p;
+			}, {} as Record<string, ScanHistoryItem[]>),
+		),
+	);
+	totalsScanPerBarcode$ = this.scansStatePerBarcode$.pipe(
+		map(scans => {
+			const keys = Object.keys(scans);
+			return keys.reduce((p, c) => {
+				p[c] = scans[c].reduce(
+					(p, c) => {
+						p.weight += c.weight;
+						p.quantity += c.quantity;
+						return p;
+					},
+					{ weight: 0, quantity: 0 },
+				);
+				return p;
+			}, {} as Record<string, { weight: number; quantity: number }>);
+		}),
+	);
 	barcodeForScan$ = new BehaviorSubject<string>('');
 	scansDisplay$ = combineLatest([this.scans$, this.barcodeForScan$]).pipe(map(([scans, barcode]) => scans.filter(scan => scan.barcode === barcode)));
 
@@ -276,6 +301,11 @@ export class LikutService {
 		let body: LikutFinishBodyNewRoutes[];
 
 		const teudotArray = Object.values(this.likutOpenedNewRoutesState.sub);
+		const scanHistory = this.scans$.value.reduce((p, c) => {
+			p[c.barcode] ||= [];
+			p[c.barcode].push(c);
+			return p;
+		}, {} as Record<string, ScanHistoryItem[]>);
 
 		body = teudotArray.map(likut => ({
 			table: 'sub',
@@ -283,8 +313,8 @@ export class LikutService {
 			TeudaType: likut.TeudaType,
 			ProductId: likut.ProductId,
 			LStatus: likut.LStatus === LStatuses.isDuplicated ? LStatuses.isDuplicated : String(Number(taskStatus) + 1),
-			LikutPackQty: likut.LikutPackQty || 0,
-			LikutQty: likut.LikutQty || 0,
+			LikutPackQty: (likut.LikutPackQty || 0) + (scanHistory[likut.Barcode]?.reduce((p, c) => p + c.quantity, 0) || 0),
+			LikutQty: (likut.LikutQty || 0) + (scanHistory[likut.Barcode]?.reduce((p, c) => p + c.weight, 0) || 0),
 			LikutPrice: likut.LikutPrice || 0,
 			TeudaLineNum: likut.TeudaLineNum,
 		}));
