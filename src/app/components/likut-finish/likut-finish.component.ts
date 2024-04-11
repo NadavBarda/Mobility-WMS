@@ -112,6 +112,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	isTruckDistribution = location.pathname.includes('truck-distribution');
 	isNewTask = this._acr.snapshot.queryParams['new'] === 'true';
 
+	isLikutScannerActive = this.isLikut && this._likut.hasScannerBehavior;
+
 	signatureState$ = new BehaviorSubject({
 		signed: false,
 		dataURL: '',
@@ -370,6 +372,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		}
 
 		this.totalQuantities = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => p + +(c.LikutQty || 0) + +(c.LikutPackQty || 0), 0);
+		if (this.isLikutScannerActive){
+			this.totalQuantities += this._likut.scans$.value.reduce((p, c) => p + +(c.weight || 0), 0);
+		}
 		this.totalLinesProducts = this._likut.likutOpenedNewRoutesState.sub.length;
 		this.clientName = this._likut.likutOpenedNewRoutesState.task.clientName;
 		this.taskStatus = this._likut.likutOpenedNewRoutesState.task.status;

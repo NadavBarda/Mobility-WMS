@@ -14,6 +14,8 @@ export class GetTeudaStatusPipe implements PipeTransform {
 				return 'ממתין לאישור';
 			case 3:
 				return 'אושר';
+			case 9:
+				return 'כפול';
 			default:
 				return 'לא ידוע';
 		}

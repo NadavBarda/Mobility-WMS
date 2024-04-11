@@ -41,6 +41,7 @@ import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
+import { DohotService } from 'src/app/services/dohot.service';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -71,6 +72,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		private _cc: CreditCardService,
 		private _date: DateAdapter<any, 'he-IL'>,
 		public _device: DeviceInfoService,
+		private _dohot: DohotService,
 	) {
 		super();
 	}
@@ -185,6 +187,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.initiateSubscribers();
 		this.setupClickTracker();
 		this._b2b.refreshAdmin();
+		this._dohot.resetAll();
 
 		if (this._ss.CustomerInformation?.HasForceDisconnect === '1' && this._ss.AgentIdConnected) {
 			this._ss.checkCurrentLoggedStatusForUser(this._ss.AgentIdConnected).subscribe({

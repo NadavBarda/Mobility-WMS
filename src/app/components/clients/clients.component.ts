@@ -40,6 +40,7 @@ import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/de
 import { ReclamationService } from 'src/app/services/reclamation.service';
 import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
 import { MatDialog } from '@angular/material/dialog';
+import { DohotService } from 'src/app/services/dohot.service';
 
 export const TEUDA_TYPES = [
 	DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -80,6 +81,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		private _reclamation: ReclamationService,
 		private _mustIncludeProducts: MustIncludeProductsService,
 		private dialog: MatDialog,
+		private _dohot: DohotService,
 	) {}
 
 	readonly form = this._fb.group({
@@ -247,6 +249,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.clientRemarks = structuredClone(this._ss.clientRemarks);
 
 		this._receipts.refreshReceiptsParameters();
+		this._dohot.resetAll();
 		this._docMin.refresh();
 		this.hasMinDocTeuda = this._docMin.hasMinDocTeuda;
 

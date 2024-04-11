@@ -25,6 +25,7 @@ export class B2bService {
 	isB2BAgentAndNoDiscountsAndDates$ = new BehaviorSubject(false);
 	isB2BAgentAndNoDiscountsAndDatesWithoutAlertWhenEnter$ = new BehaviorSubject(false);
 	canSeeDebtsAsB2B = new BehaviorSubject(false);
+	isB2BAgentAndSeeExtraInfo$ = new BehaviorSubject(false);
 
 	canClickOnProductExtraInfoTriangle$ = new BehaviorSubject(false);
 
@@ -52,6 +53,7 @@ export class B2bService {
 			this.isAdminUser$.next(newValue === 'true');
 			this.shouldStopLoginIfAlreadyLoggedIn$.next(!newValue || !newValue.includes('catalog'));
 			this.canClickOnProductExtraInfoTriangle$.next(this.isB2BAgent$.value && newValue.includes('b2b1'));
+			this.isB2BAgentAndSeeExtraInfo$.next(newValue && newValue.includes('b2bnh'));
 		});
 	}
 

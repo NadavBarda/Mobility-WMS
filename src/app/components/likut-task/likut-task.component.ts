@@ -144,15 +144,19 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	productToBeDeleted$ = new BehaviorSubject<LikutMekabelDisplay | null>(null);
 	melaketProductToBeDeleted$ = new BehaviorSubject<LikutProductDisplayNewRoute | null>(null);
 	isDeleteProductPopupShown$ = combineLatest([this.productToBeDeleted$, this.melaketProductToBeDeleted$]).pipe(map(values => values.some(value => !!value)));
-	totalScanQuantityForCurrentItem$ = combineLatest([this.isEditQuantityPopupShown$, this._likut.scans$]).pipe(
-		filter(([value]) => value),
-		map(() => this.currentlyEdittedTask),
-		filter((task): task is LikutProductDisplayNewRoute => this.isProductWithLikut(task)),
-		map(task =>
-			this._likut.scans$.value
-				.filter(scan => scan.barcode === task.likut.Barcode)
-				.reduce((p, c) => ({ totalWeight: p.totalWeight + c.weight, totalQuantity: p.totalQuantity + 1 }), { totalWeight: 0, totalQuantity: 0 }),
-		),
+	totalScanQuantityForCurrentItem$ = combineLatest([this._likut.scansStatePerBarcode$, this.isEditQuantityPopupShown$]).pipe(
+		filter(([scans, value]) => value),
+		map(([scans]) => {
+			const task = this.currentlyEdittedTask;
+			if (!this.isProductWithLikut(task)) {
+				return null;
+			}
+			const totalScans = scans[task.likut.Barcode];
+			if (!totalScans) {
+				return null;
+			}
+			return totalScans.reduce((p, c) => ({ totalWeight: p.totalWeight + c.weight, totalQuantity: p.totalQuantity + 1 }), { totalWeight: 0, totalQuantity: 0 });
+		}),
 	);
 	anyScansForCurrentItem$ = this.totalScanQuantityForCurrentItem$.pipe(map(value => !!value?.totalQuantity));
 
