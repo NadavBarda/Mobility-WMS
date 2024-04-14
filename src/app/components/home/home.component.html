@@ -359,6 +359,7 @@
 
 					<!-- <div class="developer-buttons" *ngIf=" (_user.isTestUser$ | async)"> -->
 					<div class="developer-buttons" *ngIf="document.location.origin.match('localhost') || document.location.origin.match('test.mobilityltd') || !isProduction || (_user.isTestUser$ | async)">
+						<button mat-flat-button (click)="openBottomSheet()">Developer Buttons</button>
 						<button mat-flat-button (click)="openCustomerInformationOverrideModal()">Edit Local Customer Information</button>
 						<button mat-flat-button (click)="changeAdminStatus(Admin === 'true' ? 'false' : 'true')">
 							{{ (Admin === 'true' ? 'Remove' : 'Make') + ' Admin' }}
@@ -369,14 +370,9 @@
 								<mat-option *ngFor="let likut of adminTypes" [value]="likut">{{ likut }}</mat-option>
 							</mat-select>
 						</mat-form-field>
-						<button mat-flat-button (click)="deleteAndReload()">Delete localStorage and refresh</button>
-						<button mat-flat-button (click)="router.navigate(['developer-info'])">Developer info page</button>
 						<button mat-flat-button (click)="replaceSavedCustomerInformation()">replace custinfo</button>
 						<button mat-flat-button (click)="clearCache()">Clear Image Cache</button>
-						<button mat-flat-button (click)="setCookies()">Skip Password Check</button>
 						<button mat-flat-button (click)="_likut.setupTestingLikutMekabel()">Begin Testing Likut Mekabel New Task</button>
-
-						<!-- <button (click)="router.navigate(['barcode-reader'])">Go To Pdf View</button> -->
 					</div>
 				</div>
 			</div>

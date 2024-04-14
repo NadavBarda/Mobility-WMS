@@ -84,6 +84,7 @@ import { ReclamationTasksComponent } from './components/reclamation-tasks/reclam
 import { ReclamationFinishComponent } from './components/reclamation-finish/reclamation-finish.component';
 import { RALLYANCE_RECLAMATION_APP_PATH } from './services/reclamation.service';
 import { YaadGviaReportComponent } from './components/yaad-gvia-report/yaad-gvia-report.component';
+import { CanLeaveTeudaPageGuard } from './Guards/can-leave-teuda-page.guard';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -312,7 +313,7 @@ const routes: Routes = [
 	//t
 	{ path: 'temporary-password', component: PasswordForBypassComponent },
 	{ path: 'tests', component: BarcodeReaderComponent },
-	{ path: 'teuda', component: TeudaComponent, canActivate: [CanEnterPageGuard], title: `${HOST} - Teuda` },
+	{ path: 'teuda', component: TeudaComponent, canActivate: [CanEnterPageGuard], canDeactivate: [CanLeaveTeudaPageGuard], title: `${HOST} - Teuda` },
 	{
 		path: 'teudot-for-confirm',
 		children: [

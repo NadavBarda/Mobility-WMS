@@ -283,6 +283,8 @@ export class StoreService {
 	DailyOrder$ = new BehaviorSubject(JSON.parse(localStorage.getItem('DailyOrder')) || []);
 	clientWithOrderToday$ = this.DailyOrder$.pipe(map(order => order)); //map to clientIDs record;
 
+	canLeaveTeudaPage = true;
+
 	get = <TResponse = any>(path: string, params = new HttpParams()) => this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
 
 	delete = <TResponse = any>(path: string, params = new HttpParams()) => this.http.delete<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });

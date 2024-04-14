@@ -42,6 +42,8 @@ import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { DohotService } from 'src/app/services/dohot.service';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { HomeDeveloperButtonsComponent } from './homeDeveloperButtons.component';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -73,6 +75,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		private _date: DateAdapter<any, 'he-IL'>,
 		public _device: DeviceInfoService,
 		private _dohot: DohotService,
+		private bottomSheet: MatBottomSheet,
 	) {
 		super();
 	}
@@ -1066,7 +1069,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	setCookies() {
-		this._cookies.put('skipPassword', 'true', { domain: 'mobilityltd.net' });
+		const domain = environment.production ? 'mobilityltd' : 'localhost';
+		this._cookies.put('skipPassword', 'true', { domain });
 		this.logCookies();
 	}
 
@@ -1285,5 +1289,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			// width: '250px',
 			data: customerInformation,
 		});
+	}
+
+	openBottomSheet() {
+		this.bottomSheet.open(HomeDeveloperButtonsComponent);
+
 	}
 }

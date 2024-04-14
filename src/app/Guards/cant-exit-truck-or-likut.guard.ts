@@ -1,18 +1,22 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, CanDeactivate, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { Observable } from 'rxjs';
+import { LikutFinishComponent } from '../components/likut-finish/likut-finish.component';
+import { LikutTaskComponent } from '../components/likut-task/likut-task.component';
 import { LikutService } from '../services/likut.service';
 import { TruckDistributionService } from '../services/truck-distribution.service';
 import { TruckLoadingService } from '../services/truck-loading.service';
 
+type ComponentType = LikutTaskComponent | LikutFinishComponent;
+
 @Injectable({
 	providedIn: 'root',
 })
-export class CantExitTruckOrLikutGuard implements CanDeactivate<unknown> {
+export class CantExitTruckOrLikutGuard implements CanDeactivate<ComponentType> {
 	constructor(private _likut: LikutService, private _router: Router, private _truckLoading: TruckLoadingService, private _truckDistribution: TruckDistributionService) {}
 
 	canDeactivate(
-		component: unknown,
+		component: ComponentType,
 		currentRoute: ActivatedRouteSnapshot,
 		currentState: RouterStateSnapshot,
 		nextState?: RouterStateSnapshot,
