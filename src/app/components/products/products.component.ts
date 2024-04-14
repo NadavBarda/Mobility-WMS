@@ -3481,7 +3481,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		for (let x = 0; x < this.AllOrder.length; x++) {
 			const order = this.AllOrder[x];
-			const totalQuantity = order.TeudaQuantity + order.TeudaPackQuantity * order.ItemPack;
+			let totalQuantity = order.TeudaQuantity + order.TeudaPackQuantity * order.ItemPack;
+			if (order.weightMode === 'singles'){
+				totalQuantity = order.TeudaQuantity * (order.Weight || 1) + order.TeudaPackQuantity * order.ItemPack;
+			}
 
 			if (this._ss.MivzaA === null) break;
 

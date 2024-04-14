@@ -146,7 +146,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	// github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V653.1';
+	VersionNumber = 'V653.2';
 
 	SaveTeudotDohot = null;
 
@@ -282,6 +282,8 @@ export class StoreService {
 	// TODO implement this
 	DailyOrder$ = new BehaviorSubject(JSON.parse(localStorage.getItem('DailyOrder')) || []);
 	clientWithOrderToday$ = this.DailyOrder$.pipe(map(order => order)); //map to clientIDs record;
+
+	canLeaveTeudaPage = true;
 
 	get = <TResponse = any>(path: string, params = new HttpParams()) => this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
 

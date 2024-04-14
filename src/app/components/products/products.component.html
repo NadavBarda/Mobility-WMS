@@ -435,7 +435,9 @@
 													<ng-container *ngIf="shouldSeeItemExtra4And3; else normalBadatzImage">
 														<img *ngIf="ap.ItemExtra4" [src]="_ss.CustomerInformation.CustServer + '/assets/' + ap.ItemExtra4 + '.jpg'" class="b2bei-img" />
 													</ng-container>
-													<ng-template #normalBadatzImage><img [src]="(ap | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" /></ng-template>
+													<ng-template #normalBadatzImage>
+														<img [src]="(ap | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+													</ng-template>
 												</div>
 												<ng-container *ngIf="canSeeStock">
 													<div
@@ -579,7 +581,7 @@
 												<div
 													class="order-product__item-present-block order-product__item-present-block_big"
 													style="font-size: 16px; font-weight: 600; margin-top: 15px; margin-right: 15px"
-													*ngIf="_ss.OneClientInfo.DSP !== 2 && canSeePrices"
+													*ngIf="_ss.OneClientInfo.DSP !== 2 && canSeePrices && !shouldSeeItemExtra4And3"
 												>
 													<ng-container *ngIf="!alternativeProductCalculations">
 														<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
@@ -781,9 +783,9 @@
 											style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
 											*ngIf="!isTestEnvForPictureSnapScroll; else multipleImagesScrollBlock"
 										> -->
-											<ng-container *ngIf="!shouldSeeItemExtra4And3"
-												><img *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG"
-											/></ng-container>
+											<ng-container *ngIf="!shouldSeeItemExtra4And3">
+												<img *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+											</ng-container>
 											<img
 												src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
 												class="ItemPic"
@@ -1144,7 +1146,7 @@
 												<div
 													class="order-product__item-present-block order-product__item-present-block_big"
 													style="font-size: 21px; font-weight: 600; padding-top: 15px; margin-right: 35px"
-													*ngIf="_ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices"
+													*ngIf="_ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices && !shouldSeeItemExtra4And3"
 												>
 													<ng-container *ngIf="!alternativeProductCalculations">
 														<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
@@ -1346,9 +1348,9 @@
 										(click)="showHideProductDetailPopup(false)"
 										style="height: 350px; max-width: 100%; margin: auto; display: flex; justify-content: center"
 									>
-										<ng-container *ngIf="!shouldSeeItemExtra4And3"
-											><img *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG"
-										/></ng-container>
+										<ng-container *ngIf="!shouldSeeItemExtra4And3">
+											<img *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+										</ng-container>
 										<img
 											src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
 											class="ItemPic"
@@ -1810,8 +1812,9 @@
 								style="max-width: 95vw; margin: auto; display: flex; justify-content: center"
 								[ngClass]="{ IsMainProduct: product.IsMainProduct === 1 }"
 							>
-								<ng-container  *ngIf="!shouldSeeItemExtra4And3">
-									<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" /></ng-container>
+								<ng-container *ngIf="!shouldSeeItemExtra4And3">
+									<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+								</ng-container>
 								<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" appFallbackSrc alt="photo" crossorigin style="margin: auto" />
 							</div>
 
@@ -1935,16 +1938,14 @@
 										<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)"></button>
 									</div>
 								</div>
-								<!-- 
-									<div class="order-product__item-info-count" style="width: 90px" *ngIf="shouldSeeBadatzLogo">
-													<ng-container *ngIf="shouldSeeItemExtra4And3; else normalBadatzImage">
-														<img *ngIf="ap.ItemExtra4" [src]="_ss.CustomerInformation.CustServer + '/assets/' + ap.ItemExtra4 + '.jpg'" class="b2bei-img" />
-													</ng-container>
-													<ng-template #normalBadatzImage><img [src]="(ap | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" /></ng-template>
-												</div>
-								 -->
+
 								<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
-									<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+									<ng-container *ngIf="shouldSeeItemExtra4And3; else normalBadatzImage">
+										<img *ngIf="product.ItemExtra4" [src]="_ss.CustomerInformation.CustServer + '/assets/' + product.ItemExtra4 + '.jpg'" class="b2bei-img" />
+									</ng-container>
+									<ng-template #normalBadatzImage>
+										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+									</ng-template>
 								</div>
 								<ng-container *ngIf="product.IsMainProduct !== 1 && canSeeStock">
 									<div
@@ -2213,7 +2214,9 @@
 								style="max-width: 80vw; margin: auto; display: flex; justify-content: center"
 								[ngClass]="{ IsMainProduct: product.IsMainProduct === 1 }"
 							>
-								<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+								<ng-container *ngIf="!shouldSeeItemExtra4And3">
+									<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+								</ng-container>
 								<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
 							</div>
 
@@ -2336,8 +2339,15 @@
 										<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)"></button>
 									</div>
 								</div>
+
 								<div class="order-product__item-info-count" style="width: 70px" *ngIf="shouldSeeBadatzLogo">
-									<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+									<ng-container *ngIf="shouldSeeItemExtra4And3; else normalBadatzImage">
+										<img *ngIf="product.ItemExtra4" [src]="_ss.CustomerInformation.CustServer + '/assets/' + product.ItemExtra4 + '.jpg'" class="b2bei-img" />
+									</ng-container>
+									<ng-template #normalBadatzImage>
+										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+									</ng-template>
+
 								</div>
 								<ng-container *ngIf="product.IsMainProduct !== 1 && canSeeStock">
 									<div
@@ -2610,7 +2620,9 @@
 									[ngClass]="{ IsMainProduct: product.IsMainProduct === 1 }"
 									size="med"
 								>
-									<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+									<ng-container *ngIf="!shouldSeeItemExtra4And3">
+										<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+									</ng-container>
 									<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
 								</div>
 								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product, 0)" appSetCardStyle size="med">
@@ -2688,8 +2700,14 @@
 									</div>
 								</div>
 								<div class="order-product__item-block" *ngIf="!isCatalogAgent">
+
 									<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
-										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+										<ng-container *ngIf="shouldSeeItemExtra4And3; else normalBadatzImage">
+											<img *ngIf="product.ItemExtra4" [src]="_ss.CustomerInformation.CustServer + '/assets/' + product.ItemExtra4 + '.jpg'" class="b2bei-img" />
+										</ng-container>
+										<ng-template #normalBadatzImage>
+											<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+										</ng-template>
 									</div>
 									<div
 										class="order-product__item-count order-product__item-count_margin flex-column"
@@ -3138,7 +3156,9 @@
 									size="small"
 									type="image"
 								>
-									<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+									<ng-container *ngIf="!shouldSeeItemExtra4And3">
+										<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+									</ng-container>
 									<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
 								</div>
 								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product, 0)" appSetCardStyle size="small" type="image">
@@ -3168,7 +3188,12 @@
 									*ngIf="ShowProduct !== '1' && !isAlternativeShowProduct && product.IsMainProduct !== 1"
 								>
 									<div class="order-product__item-info-count small-under768-general0-info-badatz" *ngIf="shouldSeeBadatzLogo">
-										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+										<ng-container *ngIf="shouldSeeItemExtra4And3; else normalBadatzImage">
+											<img *ngIf="product.ItemExtra4" [src]="_ss.CustomerInformation.CustServer + '/assets/' + product.ItemExtra4 + '.jpg'" class="b2bei-img" />
+										</ng-container>
+										<ng-template #normalBadatzImage>
+											<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+										</ng-template>
 									</div>
 									<div class="order-product__item-count" *ngIf="SeeProductId !== '1' && SeeProductId !== '2' && SeeProductId !== '3'">
 										<div class="order-product__item-count-text">קוד:</div>
@@ -3501,7 +3526,9 @@
 									type="image"
 									over768="true"
 								>
-									<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+									<ng-container *ngIf="!shouldSeeItemExtra4And3">
+										<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+									</ng-container>
 									<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
 								</div>
 								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product, 0)" appSetCardStyle size="small" type="image">
@@ -3530,7 +3557,13 @@
 									*ngIf="ShowProduct !== '1' && product.IsMainProduct !== 1"
 								>
 									<div class="order-product__item-info-count small-above768-info-badatz" *ngIf="shouldSeeBadatzLogo">
-										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+
+										<ng-container *ngIf="shouldSeeItemExtra4And3; else normalBadatzImage">
+											<img *ngIf="product.ItemExtra4" [src]="_ss.CustomerInformation.CustServer + '/assets/' + product.ItemExtra4 + '.jpg'" class="b2bei-img" />
+										</ng-container>
+										<ng-template #normalBadatzImage>
+											<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+										</ng-template>
 									</div>
 									<div class="order-product__item-count" *ngIf="SeeProductId !== '1' && SeeProductId !== '3'">
 										<div class="order-product__item-count-text">קוד:</div>
@@ -4039,7 +4072,9 @@
 										</div>
 									</div>
 									<div class="order-product__item-title-alternative-left">
-										<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+										<ng-container *ngIf="!shouldSeeItemExtra4And3">
+											<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+										</ng-container>
 										<img
 											src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
 											class="ItemPic"
@@ -4185,7 +4220,12 @@
 											<button class="order-product__item-info-count-button" (click)="ArizotMinus(product)" style="position: relative; right: 10px"></button>
 										</div>
 										<div class="order-product__item-info-count badatz-inline-under768-general0-logo" *ngIf="shouldSeeBadatzLogo">
-											<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+											<ng-container *ngIf="shouldSeeItemExtra4And3; else normalBadatzImage">
+												<img *ngIf="product.ItemExtra4" [src]="_ss.CustomerInformation.CustServer + '/assets/' + product.ItemExtra4 + '.jpg'" class="b2bei-img" />
+											</ng-container>
+											<ng-template #normalBadatzImage>
+												<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+											</ng-template>
 										</div>
 									</ng-container>
 									<app-stock-flag
@@ -4201,7 +4241,9 @@
 
 								<div class="order-product__item-info-count" (click)="MoveToProductCard(product, 0)" style="display: flex; justify-content: center">
 									<div *ngIf="SeeImages === 0" class="order-product__item-info-count-image image" style="height: 100px; margin: auto; display: flex; justify-content: center">
-										<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+										<ng-container *ngIf="!shouldSeeItemExtra4And3">
+											<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+										</ng-container>
 										<img
 											src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
 											class="ItemPic"
@@ -4601,7 +4643,12 @@
 									</ng-container>
 								</div>
 								<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
-									<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+									<ng-container *ngIf="shouldSeeItemExtra4And3; else normalBadatzImage">
+										<img *ngIf="product.ItemExtra4" [src]="_ss.CustomerInformation.CustServer + '/assets/' + product.ItemExtra4 + '.jpg'" class="b2bei-img" />
+									</ng-container>
+									<ng-template #normalBadatzImage>
+										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+									</ng-template>
 								</div>
 								<app-stock-flag
 									[product]="product"
@@ -4654,7 +4701,12 @@
 										</div>
 									</ng-container>
 									<div class="order-product__item-info-count" *ngIf="shouldSeeBadatzLogo">
-										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+										<ng-container *ngIf="shouldSeeItemExtra4And3; else normalBadatzImage">
+											<img *ngIf="product.ItemExtra4" [src]="_ss.CustomerInformation.CustServer + '/assets/' + product.ItemExtra4 + '.jpg'" class="b2bei-img" />
+										</ng-container>
+										<ng-template #normalBadatzImage>
+											<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+										</ng-template>
 									</div>
 									<app-stock-flag
 										[product]="product"
@@ -4938,7 +4990,12 @@
 									</div>
 								</div>
 								<div class="order-product__item-info-count" style="width: 60px" *ngIf="shouldSeeBadatzLogo">
-									<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+									<ng-container *ngIf="shouldSeeItemExtra4And3; else normalBadatzImage">
+										<img *ngIf="product.ItemExtra4" [src]="_ss.CustomerInformation.CustServer + '/assets/' + product.ItemExtra4 + '.jpg'" class="b2bei-img" />
+									</ng-container>
+									<ng-template #normalBadatzImage>
+										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
+									</ng-template>
 								</div>
 								<ng-container *ngIf="canSeeStock">
 									<div
@@ -5065,7 +5122,9 @@
 											'max-width': product.IsMainProduct !== 1 ? null : 'unset'
 										}"
 									>
+									<ng-container *ngIf="!shouldSeeItemExtra4And3">
 										<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
+									</ng-container>
 										<img
 											[src]="SeeImages === 1 ? logo : CustImageDomain + '/' + (product | getImageNameFrom | encodeURI) + '.jpg'"
 											crossorigin
