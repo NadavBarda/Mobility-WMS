@@ -2,15 +2,18 @@
 <header class="header">
 	<div class="content">
 		<div class="header__block row">
-			<div class="header__arrow col image" (click)="BackToDohotBizoim()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
+			<div class="header__arrow col image no-print" (click)="BackToDohotBizoim()">
+				<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
+				<span style="color: white; font-size: 18px">חזרה</span>
+			</div>
 			<div class="header__title col">ביצועים לקוחות</div>
-			<div class="header__burger col image">
+			<div class="header__burger col image no-print">
 				<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
 			</div>
 		</div>
 	</div>
 
-	<div class="report-table__row">
+	<div class="report-table__row no-print">
 		<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
 			<form [formGroup]="form" (keyup)="SearchClient()">
 				<input class="header__search-input" type="text" placeholder=" חפש לקוח" formControlName="ClientSearch" style="text-align: center" />
@@ -25,7 +28,7 @@
 	<div class="content">
 		<h1 *ngIf="Loading === true" style="text-align: right; margin-top: 100px">טוען אנא המתן...</h1>
 
-		<div class="report-table__row report-table__row_between" style="margin-top: 100px">
+		<div class="report-table__row report-table__row_between no-print" style="margin-top: 100px">
 			<div *ngIf="HasMultipleCompanys === '2'" style="margin-left: 25px">
 				<form [formGroup]="form" (change)="ChangeCompany()">
 					<select formControlName="Company" style="width: 150px; height: 35px">
@@ -35,9 +38,13 @@
 			</div>
 		</div>
 
-		<div class="flex-row" style="position: relative">
-			<div class="box" >
+		<!-- <div class="show-only-in-print" style="margin: 40px; font-size: larger; text-align: center" *ngIf="isInAdminPage && agentsControl.value.length">
+			{{ agentsPrintDisplay$ | async }}
+		</div> -->
+		<div class="flex-row no-print" style="position: relative">
+			<div class="box">
 				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
+				<!-- <app-print-button></app-print-button> -->
 			</div>
 			<div class="box">
 				<b>סה"כ</b>
@@ -124,13 +131,14 @@
 <!-- start report table markup -->
 <section class="report-table" *ngIf="SecondPage === true">
 	<div class="content">
-		<div class="report-table__row report-table__row_between" style="margin-top: 100px; text-align: center">
+		<div class="report-table__row report-table__row_between no-print" style="margin-top: 100px; text-align: center">
 			{{ currentClientNameAndID }}
 		</div>
 
-		<div class="flex-row" style="position: relative">
+		<div class="flex-row no-print" style="position: relative">
 			<div class="box">
 				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
+				<!-- <app-print-button></app-print-button> -->
 			</div>
 			<div class="box">
 				<b>סה"כ</b>
@@ -210,9 +218,10 @@
 <!-- start report table markup -->
 <section class="report-table" *ngIf="ThirdPage === true">
 	<div class="content">
-		<div class="flex-row m-top" style="position: relative">
+		<div class="flex-row m-top no-print" style="position: relative">
 			<div class="box">
 				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
+				<!-- <app-print-button></app-print-button> -->
 			</div>
 			<div class="box">
 				<b>סה"כ</b>
@@ -262,9 +271,10 @@
 <!-- start report table markup -->
 <section class="report-table" *ngIf="FourthPage === true">
 	<div class="content">
-		<div class="flex-row m-top" style="position: relative">
+		<div class="flex-row m-top no-print" style="position: relative">
 			<div class="box">
 				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
+				<!-- <app-print-button></app-print-button> -->
 			</div>
 		</div>
 		<!-- <div class="flex-row m-top">

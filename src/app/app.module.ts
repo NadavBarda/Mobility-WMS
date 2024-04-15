@@ -168,6 +168,7 @@ import { SearchInputComponent } from './components/search-input/search-input.com
 import { DohotBizoimAzmanotTableDataComponent } from './components/dohotbizoimazmanot/dohot-bizoim-azmanot-table-data.component';
 import { AreNumbersDifferentPipe } from './Pipes/are-numbers-different.pipe';
 import { LikutTaskScanHistoryComponent } from './components/likut-task/likut-task-scan-history.component';
+import { PrintButtonComponent } from './components/print-button/print-button.component';
 
 @NgModule({
 	declarations: [
@@ -318,6 +319,7 @@ import { LikutTaskScanHistoryComponent } from './components/likut-task/likut-tas
 		DohotBizoimAzmanotTableDataComponent,
 		AreNumbersDifferentPipe,
 		LikutTaskScanHistoryComponent,
+  PrintButtonComponent,
 	],
 	imports: [
 		BrowserModule,

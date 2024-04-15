@@ -13,7 +13,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { CommonModule, DOCUMENT } from '@angular/common';
 import { lorem } from './lorem';
 import { HttpClient } from '@angular/common/http';
-import { MatDialog,  } from '@angular/material/dialog';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
 	selector: 'app-developer-info',
@@ -65,7 +65,6 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 	destroy$ = new Subject<void>();
 
 	async ngOnInit() {
-
 		this.shouldShowPDFPopup$.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
 			if (boolean) {
 				document.body.classList.add('no-scroll');
@@ -74,15 +73,18 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 			document.body.classList.remove('no-scroll');
 		});
 
-		if (!navigator || !navigator.geolocation || !navigator.geolocation.getCurrentPosition) {
-			let str = '';
-
+		if (!navigator?.geolocation?.getCurrentPosition) {
 			if (!navigator) {
 				alert('no navigator object detected');
-			} else if (!navigator.geolocation) {
+				return;
+			}
+			if (!navigator.geolocation) {
 				alert('no geolocation object detected');
-			} else if (!navigator.geolocation.getCurrentPosition) {
-				alert(' cant get current position with function');
+				return;
+			}
+			if (!navigator.geolocation.getCurrentPosition) {
+				alert('cant get current position with function');
+				return;
 			}
 		} else {
 			navigator.geolocation.getCurrentPosition(
@@ -110,7 +112,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 						default:
 							break;
 					}
-					console.log(JSON.stringify(err));
+					console.log(JSON.stringify(err, Object.getOwnPropertyNames(err)));
 					alert(msg);
 				},
 				{ enableHighAccuracy: true, timeout: 10000 },
@@ -148,7 +150,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 						results.innerHTML += `<br/><p>barcode detector not supported<p>`;
 					}
 					// Save all formats to formats var
-					let formats:SupportedFormats[] = ['code_39', 'codabar', 'ean_13'];
+					let formats: SupportedFormats[] = ['code_39', 'codabar', 'ean_13'];
 
 					console.log(formats);
 					if (!formats || !formats.length) {
@@ -235,7 +237,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 				this.changeDetectorRef.markForCheck();
 			},
 			error => {
-				console.log(JSON.stringify(error));
+				console.log(JSON.stringify(error, Object.getOwnPropertyNames(error)));
 				this.error = error;
 				this.changeDetectorRef.markForCheck();
 				alert(error.message);
@@ -279,7 +281,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 				this.video.play();
 			})
 			.catch(err => {
-				console.error(JSON.stringify(err));
+				console.error(JSON.stringify(err, Object.getOwnPropertyNames(err)));
 				alert(err);
 			});
 	}
@@ -472,14 +474,14 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 	async handleShare() {
 		try {
 			await navigator.share({
-			  text: "An MDN article to learn how to share data between apps",
-			  url: "https://developer.mozilla.org/docs/Web/Progressive_web_apps/How_to/Share_data_between_apps",
+				text: 'An MDN article to learn how to share data between apps',
+				url: 'https://developer.mozilla.org/docs/Web/Progressive_web_apps/How_to/Share_data_between_apps',
 			});
 
-			console.log("The URL was successfully shared");
-		 } catch (err) {
+			console.log('The URL was successfully shared');
+		} catch (err) {
 			console.error(`The URL could not be shared: ${err}`);
-		 }
+		}
 	}
 
 	requestBluetoothDevice() {

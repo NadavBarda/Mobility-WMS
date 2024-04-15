@@ -94,6 +94,10 @@ button {
 // 	font-size:var(--base-font-size, 16px) !important;
 // }
 
+.show-only-in-print{
+	display: none !important;
+}
+
 .order-popup__content {
 	overflow: auto;
 }

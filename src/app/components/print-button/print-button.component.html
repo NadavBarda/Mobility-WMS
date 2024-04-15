@@ -1,0 +1,4 @@
+<button mat-raised-button (click)="handleWhichFunctionToUse()" *ngIf="(device.isWebview$ | async) === false">
+	<mat-icon color="primary">print</mat-icon>
+	<ng-container *ngIf="!hideText">הדפס דוח</ng-container>
+</button>
