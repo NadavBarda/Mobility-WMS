@@ -5,7 +5,7 @@ import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms'
 import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
-import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
+import { Subject, takeUntil, catchError, of, from, mergeMap, map, startWith, combineLatest } from 'rxjs';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { read, utils, writeFile, writeFileXLSX } from 'xlsx';
 import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
@@ -101,6 +101,32 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 	teudaNum;
 
 	agentsToGet = [];
+
+	agentsPrintDisplay$ = this.agentsControl.valueChanges.pipe(
+		startWith([]),
+		map(agents => {
+			let stringPrefix = 'סוכנים: ';
+			if (agents.length) {
+				stringPrefix += agents
+					.map(ag => {
+						const agent = this.agents.find(a => a.id === ag);
+						return `${agent.id} - ${agent.name}`;
+					})
+					.join(' , ');
+			} else {
+				stringPrefix += 'כולם';
+			}
+
+			stringPrefix += '.';
+
+			// TODO fix - search doesn't take agent selection into account
+			// if (this.form.controls['ClientSearch']?.value) {
+			// 	stringPrefix += ` חיפוש לקוח: ${this.form.controls['ClientSearch']}.`;
+			// }
+
+			return stringPrefix;
+		}),
+	);
 
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////

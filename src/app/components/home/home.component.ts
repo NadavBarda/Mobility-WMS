@@ -1216,34 +1216,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.showLogoutPopup = value;
 	}
 
-	async clearCache() {
-		caches
-			.keys()
-			.then(async function (names) {
-				let bool = false;
-				for (let name of names) {
-					if (name.includes('images:cache') || name.includes('images:age')) {
-						const cache = await caches.open(name);
-						const allImagesCaches = await cache.keys();
-						for (const image of allImagesCaches) {
-							await cache.delete(image);
-						}
-						bool = true;
-					}
-				}
-				if (!bool) {
-					throw 'no images found';
-				}
-			})
-			.then(() => {
-				alert('images cache cleared!');
-			})
-			.catch(err => {
-				alert('error occured');
-				console.log(err);
-			});
-	}
-
 	initiateSubscribers() {
 		this.pipeADestroyer(this._update.noNewVersion$).subscribe(value => {
 			this.noNewVersion = value;

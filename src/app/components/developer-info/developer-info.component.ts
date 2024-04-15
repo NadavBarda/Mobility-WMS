@@ -73,15 +73,18 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 			document.body.classList.remove('no-scroll');
 		});
 
-		if (!navigator || !navigator.geolocation || !navigator.geolocation.getCurrentPosition) {
-			let str = '';
-
+		if (!navigator?.geolocation?.getCurrentPosition) {
 			if (!navigator) {
 				alert('no navigator object detected');
-			} else if (!navigator.geolocation) {
+				return;
+			}
+			if (!navigator.geolocation) {
 				alert('no geolocation object detected');
-			} else if (!navigator.geolocation.getCurrentPosition) {
-				alert(' cant get current position with function');
+				return;
+			}
+			if (!navigator.geolocation.getCurrentPosition) {
+				alert('cant get current position with function');
+				return;
 			}
 		} else {
 			navigator.geolocation.getCurrentPosition(

@@ -3482,7 +3482,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		for (let x = 0; x < this.AllOrder.length; x++) {
 			const order = this.AllOrder[x];
 			let totalQuantity = order.TeudaQuantity + order.TeudaPackQuantity * order.ItemPack;
-			if (order.weightMode === 'singles'){
+			if (order.weightMode === 'singles') {
 				totalQuantity = order.TeudaQuantity * (order.Weight || 1) + order.TeudaPackQuantity * order.ItemPack;
 			}
 
@@ -3610,13 +3610,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 						if (typeof order.SpecialID === 'number') continue;
 
-						let productInAllProducts: any = null;
-
-						if (this._ss.allConcentratedProducts.length) {
-							productInAllProducts = this.AllProductsSearch.find(ob => ob.ProductId === order.ProductId);
-						} else {
-							productInAllProducts = this.AllProducts.find(ob => ob.ProductId === order.ProductId);
-						}
+						const productInAllProducts: any = this.AllProducts.find(ob => ob.ProductId === order.ProductId);
 
 						let price = 0;
 
@@ -3644,6 +3638,38 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 							if (order.basePriceInputted) {
 								productInAllProducts.basePriceInputted = order.basePriceInputted;
+							}
+						}
+
+						if (this._ss.allConcentratedProducts.length) {
+							const product = this.AllProductsSearch.find(ob => ob.ProductId === order.ProductId);
+							let price = 0;
+
+							if (this.alternativeProductCalculations) {
+								price = order.NetPrice || order.Price || order.DocNetPrice || order.PermPrice || 0;
+							}
+
+							if (product) {
+								product.TeudaTotalRow = order.TeudaTotalRow;
+								product.TeudaQuantity = order.TeudaQuantity;
+								product.TeudaPackQuantity = order.TeudaPackQuantity;
+								product.TeudaBonusQuantity = order.TeudaBonusQuantity;
+								product.ChangePrice = order.ChangePrice || price;
+								product.ChangeDiscount = order.ChangeDiscount;
+								product.NetPrice = order.NetPrice || order.Price || price;
+								//  * (1 - ((order.ChangeDiscount || 0)/100))
+								product.Heara = order.TeudaItemRemark;
+								if (+order.PriceInInput) {
+									product.Price = order.PriceInInput;
+								}
+
+								if (order.Unit) {
+									product.Unit = order.Unit;
+								}
+
+								if (order.basePriceInputted) {
+									product.basePriceInputted = order.basePriceInputted;
+								}
 							}
 						}
 

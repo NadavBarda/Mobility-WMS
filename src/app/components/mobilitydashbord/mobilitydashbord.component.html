@@ -366,8 +366,8 @@
 				<span *ngIf="selectedTeudaToOpenPopup?.TeudaNewNum || selectedTeudaToOpenPopup?.TeudaNum">
 					{{ selectedTeudaToOpenPopup?.TeudaNewNum || selectedTeudaToOpenPopup?.TeudaNum.slice(7, 13) }}</span
 				>
-				<div class="sub-title" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark">
-					<span>הערת תעודה:</span> {{ selectedTeudaToOpenPopup.TeudaRemark }}.
+				<div class="sub-title" *ngIf="selectedTeudaToOpenPopup?.TeudaRemark || selectedTeudaToOpenPopupRemarks.length">
+					<span *ngIf="selectedTeudaToOpenPopup?.TeudaRemark">הערת תעודה: {{ selectedTeudaToOpenPopup.TeudaRemark }}.</span>
 					<span *ngIf="selectedTeudaToOpenPopupRemarks.length">{{ (selectedTeudaToOpenPopupRemarks | filterArray).join() }}.</span>
 				</div>
 			</div>

@@ -12,6 +12,7 @@ import { compress } from 'lz-string';
 import { CookieService } from 'ngx-cookie';
 import { BehaviorSubject, startWith, map } from 'rxjs';
 import { MaterialModule } from 'src/app/modules/material/material.module';
+import { AlertService } from 'src/app/services/alert.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { StoreService } from 'src/app/services/store.service';
 import { environment } from 'src/environments/environment';
@@ -43,6 +44,14 @@ import { environment } from 'src/environments/environment';
 					</div>
 				</span>
 			</a>
+			<a mat-list-item (click)="clearCache()">
+				<span mat-line>
+					<div class="flex justify-center gap">
+						<mat-icon>broken_image</mat-icon>
+						Clear Images Cache
+					</div>
+				</span>
+			</a>
 		</mat-nav-list>
 	`,
 	selector: 'app-home-developer-buttons',
@@ -59,6 +68,7 @@ export class HomeDeveloperButtonsComponent {
 		private bottomSheetRef: MatBottomSheetRef<HomeDeveloperButtonsComponent>,
 		private snackbar: MatSnackBar,
 		private _storage: StorageService,
+		private _alert: AlertService,
 	) {}
 
 	openLink(event: MouseEvent) {
@@ -84,5 +94,33 @@ export class HomeDeveloperButtonsComponent {
 	async deleteAndReload() {
 		await this._storage.clearAllSavedData();
 		location.reload();
+	}
+
+	async clearCache() {
+		caches
+			.keys()
+			.then(async function (names) {
+				let bool = false;
+				for (let name of names) {
+					if (name.includes('images:cache') || name.includes('images:age')) {
+						const cache = await caches.open(name);
+						const allImagesCaches = await cache.keys();
+						for (const image of allImagesCaches) {
+							await cache.delete(image);
+						}
+						bool = true;
+					}
+				}
+				if (!bool) {
+					throw 'no images found';
+				}
+			})
+			.then(() => {
+				this._alert.customAlert('Images Cache Cleared');
+			})
+			.catch(err => {
+				this._alert.customAlert('No Images Found');
+				console.log(err);
+			});
 	}
 }

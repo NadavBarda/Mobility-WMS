@@ -38,10 +38,13 @@
 			</div>
 		</div>
 
+		<!-- <div class="show-only-in-print" style="margin: 40px; font-size: larger; text-align: center" *ngIf="isInAdminPage && agentsControl.value.length">
+			{{ agentsPrintDisplay$ | async }}
+		</div> -->
 		<div class="flex-row no-print" style="position: relative">
 			<div class="box">
 				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
-				<app-print-button></app-print-button>
+				<!-- <app-print-button></app-print-button> -->
 			</div>
 			<div class="box">
 				<b>סה"כ</b>
@@ -128,13 +131,14 @@
 <!-- start report table markup -->
 <section class="report-table" *ngIf="SecondPage === true">
 	<div class="content">
-		<div class="report-table__row report-table__row_between" style="margin-top: 100px; text-align: center">
+		<div class="report-table__row report-table__row_between no-print" style="margin-top: 100px; text-align: center">
 			{{ currentClientNameAndID }}
 		</div>
 
-		<div class="flex-row" style="position: relative">
+		<div class="flex-row no-print" style="position: relative">
 			<div class="box">
 				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
+				<!-- <app-print-button></app-print-button> -->
 			</div>
 			<div class="box">
 				<b>סה"כ</b>
@@ -214,9 +218,10 @@
 <!-- start report table markup -->
 <section class="report-table" *ngIf="ThirdPage === true">
 	<div class="content">
-		<div class="flex-row m-top" style="position: relative">
+		<div class="flex-row m-top no-print" style="position: relative">
 			<div class="box">
 				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
+				<!-- <app-print-button></app-print-button> -->
 			</div>
 			<div class="box">
 				<b>סה"כ</b>
@@ -266,9 +271,10 @@
 <!-- start report table markup -->
 <section class="report-table" *ngIf="FourthPage === true">
 	<div class="content">
-		<div class="flex-row m-top" style="position: relative">
+		<div class="flex-row m-top no-print" style="position: relative">
 			<div class="box">
 				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
+				<!-- <app-print-button></app-print-button> -->
 			</div>
 		</div>
 		<!-- <div class="flex-row m-top">
