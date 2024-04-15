@@ -40,7 +40,8 @@
 							"src/material_overwrites.scss",
 							"src/_utility.scss",
 							"src/theme.scss",
-							"src/ng-multiselect-dropdown.theme.scss"
+							"src/ng-multiselect-dropdown.theme.scss",
+							"src/print-styles.scss"
 						],
 						"scripts": [],
 						"serviceWorker": true,

@@ -299,7 +299,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	shouldSeeBadatzLogo = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	showItemExtra4InsteadOfBarcode = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	canClickOnTriangleButton = this._b2b.canClickOnProductExtraInfoTriangle$.value;
-	shouldSeeItemExtra4And3 = this._b2b.isB2BAgentAndSeeExtraInfo$;
+	shouldSeeItemExtra4And3 = this._b2b.isB2BAgentAndSeeExtraInfo$.value;
 
 	allProductsMap: CustomMap<string, AllProducts> = new CustomMap();
 

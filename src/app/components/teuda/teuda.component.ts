@@ -2116,7 +2116,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		const { Stock, ProductId, ItemPack, MinPrice, BM, PriceInInput: Price, BS } = product;
 
 		this.form.controls.ChangePrice.reset();
-		if (this.form.controls.ChangeDiscount.value > 100) {
+		if (this.form.controls.ChangeDiscount.value >= 100) {
 			this.form.controls.ChangeDiscount.setValue(99.99);
 		}
 		this.PriceAhoz = Price * +this.form.controls.ChangeDiscount.value;

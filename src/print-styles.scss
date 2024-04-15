@@ -1,0 +1,27 @@
+@media print{
+    * {
+        background: transparent !important;
+    }
+    html, body{
+        margin: 0;
+        padding: 0;
+        width: 100%;
+    }
+
+    th, td {
+        border: solid #000;
+        border-width: 0 1px 1px 0;
+    }
+
+    footer, aside, nav, form, iframe, .menu, .hero, .adslot, .main-menu, img, button, svg {
+        display: none;
+      }
+
+    .no-print{
+        display: none !important;
+    }
+
+    .print-show{
+        display: block !important;
+    }
+}
