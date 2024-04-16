@@ -3643,6 +3643,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 
 		this._ss.ItemExtra = [...itemExtraObject['itemExtra1Set']];
+		if (this._ss.CustomerInformation.SortItemExtraAlphabetically === '1') {
+			this._ss.ItemExtra.sort(Intl.Collator().compare);
+		}
 		console.log(this._ss.itemExtraObject);
 	}
 

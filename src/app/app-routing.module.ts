@@ -256,6 +256,10 @@ const routes: Routes = [
 				path: 'manage-no-status',
 				component: LikutReportsComponent,
 			},
+			{
+				path: 'concentrated-quantities',
+				component: LikutReportsComponent,
+			},
 		],
 	},
 

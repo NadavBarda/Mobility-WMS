@@ -1,22 +1,14 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, Renderer2, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, AbstractControl } from '@angular/forms';
-import { MatOptionSelectionChange } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { FormBuilder, Validators } from '@angular/forms';
 import { MatSelectChange } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, fromEvent, takeUntil, debounceTime, distinctUntilChanged, catchError, throwError, map, filter, Observable, combineLatest, startWith } from 'rxjs';
-import { LikutDisplayMain, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
-import {
-	PDFTextOptions,
-	TruckDistributionMainSQL,
-	TruckDistributionNotFulfilled,
-	TruckDistributionPODSupplied,
-	TruckDistributionSubSQL,
-	TruckDistributionTaskDisplay,
-} from 'src/app/Interfaces/truck-distribution';
-import { TruckLoadingAssignmentTable, TruckLoadingDisplay, TruckLoadingMainSQL, TruckLoadingUsers } from 'src/app/Interfaces/truck-loading';
+import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith } from 'rxjs';
+import { LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
+import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
+import { TruckDistributionNotFulfilled, TruckDistributionPODSupplied, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
+import { TruckLoadingAssignmentTable, TruckLoadingMainSQL, TruckLoadingUsers } from 'src/app/Interfaces/truck-loading';
 import { LikutService } from 'src/app/services/likut.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
@@ -26,9 +18,7 @@ import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { genericSearchingFunction, genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
-import { TEUDA_TYPES } from '../clients/clients.component';
-import truckDistributionMock from './truckDistributionSuppliedMock.json';
-import truckDistributionSuppliedTaskMock from './truckDistributionSuppliedTaskMock.json';
+import likutConcentratedReportMock from './likut-concentrated-report-dummy-response.json';
 
 type LikutDisplayNewRoute = {
 	teudot: string[];
@@ -105,13 +95,18 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	isNotFulfilled = location.pathname.includes('-not-fulfilled');
 	isNoStatus = location.pathname.includes('-no-status');
 	isPODSupplied = location.pathname.includes('-supplied');
-	isOnlyManage = !this.isAssignmentOfLikut && !this.isNotFulfilled && !this.isNoStatus && !this.isManageSpecificStatuses && !this.isPODSupplied;
+	isConcentratedReport = location.pathname.includes('concentrated-quantities');
+	isOnlyManage = !this.isManageSpecificStatuses && !this.isAssignmentOfLikut && !this.isNotFulfilled && !this.isNoStatus && !this.isPODSupplied;
 
 	isOnlyAgent$ = new BehaviorSubject(false);
 
 	allTeudotNewRoutes: LikutMainSQL[] = [];
 	allTeudotNewRoutesObject$: BehaviorSubject<Record<string, LikutMainSQL[]>> = new BehaviorSubject({});
 	teudotDisplayNewRoute$: BehaviorSubject<LikutDisplayNewRoute[]> = new BehaviorSubject([]);
+
+	allTeudotItemsNewRoutes: LikutSubSQL[] = [];
+	allTeudotItemsNewRoutesObject$: BehaviorSubject<Record<string, LikutSubSQL[]>> = new BehaviorSubject({});
+	teudotItemsDisplayNewRoute$: BehaviorSubject<LikutSubSQL[]> = new BehaviorSubject([]);
 
 	truckLoadingAllAssignments$: BehaviorSubject<TruckLoadingAssignmentTable[]> = new BehaviorSubject([]);
 	truckLoadingAllUsers$: BehaviorSubject<TruckLoadingUsers[]> = new BehaviorSubject([]);
@@ -454,6 +449,12 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				return resolve();
 			}
 
+			if (this.isConcentratedReport) {
+				this.getAllConcentratedReport();
+				this.overrideTableHeaders('concentrated');
+				return resolve();
+			}
+
 			if (this.isPODSupplied) {
 				this.getAllPODSupplied();
 				return resolve();
@@ -576,6 +577,29 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				this.allTeudotNewRoutes = res.recordset;
 
 				this.determineIfShouldShowAreaColumn();
+
+				this.buildAllTeudotObject('likutNewRoutes');
+
+				this.refreshSubjectNewLikutRoutes('teudotDisplay');
+
+				this.refreshSubjectNewLikutRoutes('totalLikut');
+			},
+			error: () => {
+				alert(this._text.store.taskConnectionError);
+				this._router.navigate(['home'], { replaceUrl: true });
+			},
+		});
+		return;
+	}
+
+	getAllConcentratedReport() {
+		this.pipeADestroyer(this._ss.getAllForLikutReport('concentrated')).subscribe({
+			next: res => {
+				if (environment.development) {
+					// res = likutConcentratedReportMock as ResponseFromExpress<LikutSubSQL>;
+				}
+				if (typeof res === 'string') return;
+				this.allTeudotNewRoutes = res.recordset;
 
 				this.buildAllTeudotObject('likutNewRoutes');
 
@@ -1048,22 +1072,32 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	overrideTableHeaders(to: 'default' | 'no-status' | 'part' | 'assignment' = 'default') {
+	overrideTableHeaders(to: 'default' | 'no-status' | 'part' | 'assignment' | 'concentrated' = 'default') {
 		const mapArrayToHeader = (arr: string[]): typeof this._text.store.manageReportTableHeaders1 => arr.map(text => ({ text, element: ['אשר', 'קובץ'].find(t => t === text) ? 'button' : 'th' }));
-		if (to === 'default') {
-			this._text.store.manageReportTableHeaders1 = mapArrayToHeader(['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס']);
-		}
-		if (to === 'part') {
-			this._text.store.manageReportTableHeaders1 = mapArrayToHeader(['תעודה', 'אסמכתא', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר']);
+
+		let arrayValues = ['תעודה'];
+
+		switch (to) {
+			case 'default':
+				arrayValues = [...arrayValues, 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס'];
+				break;
+			case 'part':
+				arrayValues = [...arrayValues, 'אסמכתא', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר'];
+				break;
+			case 'no-status':
+				arrayValues = [...arrayValues, 'אסמכתא', 'שם לקוח', 'ת. הזמנה', 'ת. אספקה', 'שורות', 'אשר'];
+				break;
+			case 'assignment':
+				arrayValues = [...arrayValues, 'שם לקוח', 'ת. אספקה', 'שורות', 'בחר מלקט'];
+				break;
+			case 'concentrated':
+				arrayValues = ['מפתח', 'ברקוד', 'שם פריט', 'כמות כוללת'];
+				break;
+			default:
+				break;
 		}
 
-		if (to === 'no-status') {
-			this._text.store.manageReportTableHeaders1 = mapArrayToHeader(['תעודה', 'אסמכתא', 'שם לקוח', 'ת. הזמנה', 'ת. אספקה', 'שורות', 'אשר']);
-		}
-
-		if (to === 'assignment') {
-			this._text.store.manageReportTableHeaders1 = mapArrayToHeader(['תעודה', 'שם לקוח', 'ת. אספקה', 'שורות', 'בחר מלקט']);
-		}
+		this._text.store.manageReportTableHeaders1 = mapArrayToHeader(arrayValues);
 	}
 
 	determineIfShouldShowAreaColumn() {

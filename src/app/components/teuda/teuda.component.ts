@@ -913,6 +913,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		// if 0
 		this.TotalSumOAllOrderProfit ||= 1;
 
+										//  		    TOTAL_OF_ORDER_BEFORE    -      TOTAL_OF_CPP_ROW  /    TOTAL_OF_ORDER_BEFORE    *  100
 		this.TotalSumOAllOrderProfit = ((this.TotalSumOAllOrderProfit - this.AllOrderProfit) / this.TotalSumOAllOrderProfit) * 100;
 
 		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
