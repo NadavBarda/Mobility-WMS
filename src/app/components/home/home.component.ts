@@ -1265,6 +1265,5 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	openBottomSheet() {
 		this.bottomSheet.open(HomeDeveloperButtonsComponent);
-
 	}
 }

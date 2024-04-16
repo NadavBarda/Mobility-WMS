@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams, HttpParamsOptions } from '@angular/common/http';
 import { environment } from '../../environments/environment';
-import { BehaviorSubject, Observable, Subscription } from 'rxjs';
+import { BehaviorSubject, from, Observable, ObservableInput, of, Subscription } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 
 import { Mismachim, MismachimEach, MismachimEachDuplicateResponse } from '../Interfaces/mismachim';
@@ -1493,7 +1493,7 @@ export class StoreService {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub-history`, { TeudaNum });
 	}
 
-	getAllForLikutReport(mode: 'all' | 'all-history' | 'all-after-checker' | 'unassigned' | 'not-fulfilled' | 'no-status') {
+	getAllForLikutReport(mode: 'all' | 'all-history' | 'all-after-checker' | 'unassigned' | 'not-fulfilled' | 'no-status' | 'concentrated') {
 		let base = 'mobil/likut/get-main';
 		switch (mode) {
 			case 'all':
@@ -1508,9 +1508,41 @@ export class StoreService {
 				return this.get<LikutMainSQL>(`${base}-for-not-fulfilled`);
 			case 'no-status':
 				return this.get<LikutMainSQL>(`${base}-no-status-for-activate-likut`);
+			case 'concentrated':
+				console.log('not implemented yet, returning dummy response');
+				if (environment.development) {
+					const dummyResponse: ResponseFromExpress<LikutMainSQL> = {
+						output: {},
+						recordset: [],
+						recordsets: [[]],
+						rowsAffected: [0],
+					};
+					return of(dummyResponse);
+				}
+				return this.get<LikutMainSQL>(`${base}-concentrated`);
 
 			default:
 				return this.get<LikutMainSQL>('i should  never be reached');
+		}
+	}
+	getAllForLikutReportSubItems(mode: 'concentrated') {
+		let base = 'mobil/likut/get-sub';
+		switch (mode) {
+			case 'concentrated':
+				console.log('not implemented yet, returning dummy response');
+				if (environment.development) {
+					const dummyResponse: ResponseFromExpress<LikutSubSQL> = {
+						output: {},
+						recordset: [],
+						recordsets: [[]],
+						rowsAffected: [0],
+					};
+					return of(dummyResponse);
+				}
+				return this.get<LikutSubSQL>(`${base}-concentrated`);
+
+			default:
+				return of({ output: {}, recordset: [], recordsets: [[]], rowsAffected: [0], message: 'i should  never be reached' });
 		}
 	}
 

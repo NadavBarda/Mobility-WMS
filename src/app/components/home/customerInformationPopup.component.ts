@@ -1,11 +1,12 @@
+import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
 import { Component, Inject } from '@angular/core';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { compress } from 'lz-string';
-import { BehaviorSubject, startWith, map } from 'rxjs';
+import { BehaviorSubject, startWith, map, combineLatest } from 'rxjs';
+import { MaterialModule } from 'src/app/modules/material/material.module';
 import { StoreService } from 'src/app/services/store.service';
 
 @Component({
@@ -14,23 +15,35 @@ import { StoreService } from 'src/app/services/store.service';
 		<h1 mat-dialog-title>Customer Information Override</h1>
 		<form [formGroup]="form" (ngSubmit)="onSubmit()">
 			<div mat-dialog-content>
-				<input [formControl]="searchControl" placeholder="Search Property" />
-				<table>
-					<tr *ngFor="let row of displayedValues$ | async; let i = index">
-						<th>{{ row.header }}</th>
-						<td><input [placeholder]="row.value" [formControlName]="row.header" /></td>
-					</tr>
-				</table>
+				<div class="grid">
+					<mat-form-field appearance="fill" style="position:sticky;top:0;background:white;z-index:1;">
+						<mat-label>Search Property</mat-label>
+						<input matInput [formControl]="searchControl" />
+						<mat-hint>Press '/' to fill empty fields with placeholder values</mat-hint>
+					</mat-form-field>
+					<cdk-virtual-scroll-viewport itemSize="70.06" class="example-viewport custom-scrollbar">
+						<mat-form-field appearance="fill" *cdkVirtualFor="let row of displayedValues$; templateCacheSize: 0">
+							<mat-label>{{ row.header }}</mat-label>
+							<input matInput [placeholder]="'' + row.value" (keydown)="handleFillValueIfEmpty($event, row.header, row.value)" [formControlName]="row.header" />
+						</mat-form-field>
+					</cdk-virtual-scroll-viewport>
+				</div>
 			</div>
 			<div mat-dialog-actions>
-				<button mat-button (click)="onNoClick()">Cancel</button>
-				<button mat-button cdkFocusInitial>Ok</button>
-				<!-- <button mat-button [mat-dialog-close]="data" cdkFocusInitial>Ok</button> -->
+				<button mat-button type="button" (click)="onNoClick()">Cancel</button>
+				<button mat-button type="submit" cdkFocusInitial>Ok</button>
 			</div>
 		</form>
 	`,
 	standalone: true,
-	imports: [MatDialogModule, MatButtonModule, CommonModule, ReactiveFormsModule, MatSnackBarModule, FormsModule],
+	imports: [CommonModule, ReactiveFormsModule, FormsModule, MaterialModule, ScrollingModule],
+	styles: [
+		`
+			.example-viewport {
+				min-height: 50vh;
+			}
+		`,
+	],
 })
 export class CustomerInformationOverrideModalComponent {
 	constructor(
@@ -42,18 +55,17 @@ export class CustomerInformationOverrideModalComponent {
 	) {}
 
 	headers = Object.keys(this.data);
-	values = Object.values(this.data);
+	values: (string | number | null)[] = Object.values(this.data);
 
 	searchControl = new FormControl('', { nonNullable: true });
 
 	headersAndValues$ = new BehaviorSubject(this.headers.map((header, i) => ({ header, value: this.values[i] })));
 
-	displayedValues$ = this.searchControl.valueChanges.pipe(
-		startWith(''),
-		map(search => {
-			if (!search) return this.headersAndValues$.value;
+	displayedValues$ = combineLatest([this.searchControl.valueChanges.pipe(startWith('')), this.headersAndValues$]).pipe(
+		map(([search, values]) => {
+			if (!search) return [...values];
 
-			return this.headersAndValues$.value.filter(({ header, value }) => {
+			return [...values].filter(({ header, value }) => {
 				const searchRegex = new RegExp(search, 'i');
 
 				return searchRegex.test(header) || searchRegex.test(value as string);
@@ -61,7 +73,7 @@ export class CustomerInformationOverrideModalComponent {
 		}),
 	);
 
-	form = this._fb.nonNullable.group(this.headers.reduce((acc, curr, i) => ({ ...acc, [curr]: null }), {}));
+	form = this._fb.nonNullable.group(this.headers.reduce((acc, curr, i) => ({ ...acc, [curr]: [<string>null] }), {}));
 
 	onNoClick(): void {
 		this.dialogRef.close();
@@ -82,5 +94,12 @@ export class CustomerInformationOverrideModalComponent {
 
 		this._snack.open('Customer Information Saved', 'Ok', { duration: 2000 });
 		this.dialogRef.close();
+	}
+
+	handleFillValueIfEmpty(event: KeyboardEvent, controlName: string, placeholderValue: string | number) {
+		if (event.key === '/' && !this.form.get(controlName).value) {
+			event.preventDefault();
+			this.form.controls[controlName].setValue(placeholderValue || '');
+		}
 	}
 }

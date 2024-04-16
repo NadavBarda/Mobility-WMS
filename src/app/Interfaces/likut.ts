@@ -119,7 +119,19 @@ type LikutFromLikutMain = { teudot: Record<string, LikutMainSQL>; address: strin
 
 export type LikutDisplayMain = LikutDisplayBase & LikutFromLikutMain;
 
-export const LIKUT_ROUTES = ['clients', 'tasks', 'finish', 'manage', 'manage-part', 'manage-assignment', 'manage-not-fulfilled', 'manage-no-status', 'assign-users-tasks', 'clients/mekabel'] as const;
+export const LIKUT_ROUTES = [
+	'clients',
+	'tasks',
+	'finish',
+	'manage',
+	'manage-part',
+	'manage-assignment',
+	'manage-not-fulfilled',
+	'manage-no-status',
+	'assign-users-tasks',
+	'clients/mekabel',
+	'concentrated-quantities',
+] as const;
 
 export type LikutNavigation = {
 	mode: LikutPath;

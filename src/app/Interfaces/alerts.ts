@@ -24,10 +24,6 @@ export type AlertInDatabase = {
 	[K in keyof Alert]: K extends 'JSON' ? string : Alert[K];
 };
 
-// export interface AlertInDatabase extends Omit<Alert, 'JSON'> {
-// 	JSON: string;
-// }
-
 export interface AlertPostBody extends AtLeast<Alert, 'Msg'> {
 	JSON: string;
 }

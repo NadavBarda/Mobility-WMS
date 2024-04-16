@@ -247,6 +247,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	allSpecialsFatherToSon$ = new BehaviorSubject<Record<string, SpecialsFatherSon[]>>({});
 	// allSpecialsFatherToSonIntermediateWithQuantities$ = new BehaviorSubject<Record<string, SpecialsFatherSon[]>>({});
 	displayedFathersWithState$ = new BehaviorSubject<SpecialsFatherWithState[]>([]);
+	chosenFatherSpecialName$ = combineLatest([this.displayedFathersWithState$, this.allSpecials$]).pipe(
+		map(([fathers, allSpecials]) => (allSpecials?.length && fathers?.length ? allSpecials.find(special => special.SpecialID === fathers[0]?.SpecialID).Name : 'בחר כמויות')),
+	);
 	isFatherSpecialsPopupOpen$ = this.displayedFathersWithState$.pipe(map(fathers => fathers?.length > 0));
 	canSubmitFathersSpecialToCartState$ = this.displayedFathersWithState$.pipe(map(fathers => ({ canSubmit: fathers?.length && fathers.every(father => father.isReadyToBeAdded) })));
 	displayedSonsWithState$ = new BehaviorSubject<{ quantityToReach: number; sons: SpecialsSonWithState[] }>({ quantityToReach: 0, sons: [] });
@@ -7614,8 +7617,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	async handleSonQuantityChange(event: Event, quantityType: 'single' | 'pack', item: SpecialsSonWithState, totalQuantity: { need: number; current: number }) {
 		// const totalQuantity = await firstValueFrom(this.sonsQuantities$);
+
 		const inputElement = event.target as HTMLInputElement;
 		const incomingValue = inputElement.value;
+		if (incomingValue[incomingValue.length - 1] === '.') return;
 		const valueKey = quantityType === 'single' ? 'TeudaQuantity' : 'TeudaPackQuantity';
 		const cancelEventAndResetInput = () => {
 			inputElement.value = '';
@@ -7651,7 +7656,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		if (quantityType === 'single') {
-			if (((item.qt === 2 || item.qt === 1) && !this.shouldOverrideAgentProductQuantities) || +incomingValue > totalQuantity.need || +incomingValue < 0) {
+			if (((item.qt === 2 || item.qt === 1) && !this.shouldOverrideAgentProductQuantities) || +incomingValue + totalQuantity.current > totalQuantity.need || +incomingValue < 0) {
 				cancelEventAndResetInput();
 				return;
 			}
@@ -7677,15 +7682,28 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleSonQuantityChangeThroughInput(quantityType: 'single' | 'pack', item: SpecialsSonWithState, inputElement: HTMLInputElement, totalQuantity: { need: number; current: number }) {
+		const valueAsNumber = +inputElement.value;
 		// if (quantityType === 'pack') {
 
 		// }
 
 		if (quantityType === 'single') {
+			item.TeudaQuantity = Math.min(totalQuantity.need, valueAsNumber);
+			// inputElement.value = null;
 		}
+
+		const sonsState = this.displayedSonsWithState$.value;
+		const totalQuantityInSons = sonsState.sons.reduce((prev, curr) => prev + curr.TeudaPackQuantity * curr.ItemPack + curr.TeudaQuantity, 0);
+		// sonsState.quantityToReach = totalQuantity.need - totalQuantityInSons;
+		this.displayedSonsWithState$.next(sonsState);
 	}
 
 	handleSonQuantityChangeAddOrSubtractOne(mode: 'add' | 'subtract', quantityType: 'single' | 'pack', item: SpecialsSonWithState, totalQuantity: { need: number; current: number }) {
+		const inputs = document.querySelectorAll('.order-product__item-info-count-box');
+		for (const input of Array.from(inputs)) {
+			if (input instanceof HTMLInputElement) input.value = null;
+		}
+
 		const key = quantityType === 'single' ? 'TeudaQuantity' : 'TeudaPackQuantity';
 		const quantityTranslate = (key: string) => 1 * (key === 'TeudaQuantity' ? 1 : item.ItemPack);
 		if (mode === 'add' && totalQuantity.current + quantityTranslate(key) <= totalQuantity.need) {
