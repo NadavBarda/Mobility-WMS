@@ -4,6 +4,7 @@ export const specialsTypesEnum = {
 	NORMAL: 0,
 	BUY_GET: 1, // need to add functionality
 	BUY_GET_MAIN_PRODUCT: 2,
+	// no 3
 	FATHER_SON: 4,
 } as const;
 

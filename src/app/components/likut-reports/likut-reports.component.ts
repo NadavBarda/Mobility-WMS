@@ -593,13 +593,13 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	}
 
 	getAllConcentratedReport() {
-		this.pipeADestroyer(this._ss.getAllForLikutReport('concentrated')).subscribe({
+		this.pipeADestroyer(this._ss.getAllForLikutReportSubItems('concentrated')).subscribe({
 			next: res => {
 				if (environment.development) {
 					// res = likutConcentratedReportMock as ResponseFromExpress<LikutSubSQL>;
 				}
 				if (typeof res === 'string') return;
-				this.allTeudotNewRoutes = res.recordset;
+				// this.allTeudotNewRoutes = res.recordset;
 
 				this.buildAllTeudotObject('likutNewRoutes');
 

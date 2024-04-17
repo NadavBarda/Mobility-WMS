@@ -7443,6 +7443,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			}
 			this.isSpecialsPopupOpen = this.openSpecialsPopupOnEntry;
+
+			this.isFatherSpecialsPopupOpen$.pipe(takeUntil(this.destroy$)).subscribe(isOpen => {
+				if (!isOpen) {
+					this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.next({});
+				}
+			});
 		}
 
 		this.updatingSpecials = false;
@@ -7615,9 +7621,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		console.log(this.displayedSonsWithState$.value);
 	}
 
-	async handleSonQuantityChange(event: Event, quantityType: 'single' | 'pack', item: SpecialsSonWithState, totalQuantity: { need: number; current: number }) {
-		// const totalQuantity = await firstValueFrom(this.sonsQuantities$);
+	async handleSonQuantityKeydownBackspaceReset(event: KeyboardEvent, item: SpecialsSonWithState, quantityType: 'single' | 'pack') {
+		if (event.key !== 'Backspace') return;
 
+		const inputElement = event.target as HTMLInputElement;
+		if (inputElement.value) return;
+
+		const key = quantityType === 'single' ? 'TeudaQuantity' : 'TeudaPackQuantity';
+		item[key] = 0;
+		this.displayedSonsWithState$.next(this.displayedSonsWithState$.value);
+	}
+
+	async handleSonQuantityChange(event: Event, quantityType: 'single' | 'pack', item: SpecialsSonWithState, totalQuantity: { need: number; current: number }) {
 		const inputElement = event.target as HTMLInputElement;
 		const incomingValue = inputElement.value;
 		if (incomingValue[incomingValue.length - 1] === '.') return;
@@ -7628,73 +7643,63 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			this.displayedSonsWithState$.next(this.displayedSonsWithState$.value);
 		};
-		const translatedQuantity = +incomingValue * (quantityType === 'single' ? 1 : item.ItemPack);
-		if (quantityType === 'pack') {
-			if ((item.qt === 1 || item.qt === 3) && !this.shouldOverrideAgentProductQuantities) {
-				cancelEventAndResetInput();
-				return;
-			}
+		const translatedQuantity = quantityType === 'single' ? 1 : item.ItemPack;
+		const translatedIncomingQuantity = +incomingValue * translatedQuantity;
+		const itemTotalQuantity = item.TeudaQuantity + item.TeudaPackQuantity * item.ItemPack;
+		const qtCheck = quantityType === 'single' ? item.qt === 2 : item.qt === 3 || item.qt === 1;
 
-			// determine if changing one or more, and resolve to relevant method
-			if (+incomingValue > totalQuantity.current) {
-				if (+incomingValue - totalQuantity.current > translatedQuantity) {
-					this.handleSonQuantityChangeThroughInput(quantityType, item, inputElement, totalQuantity);
-					return;
-				}
-				this.handleSonQuantityChangeAddOrSubtractOne('add', quantityType, item, totalQuantity);
-				return;
-			}
-
-			if (+incomingValue < totalQuantity.current) {
-				if (totalQuantity.current - +incomingValue > translatedQuantity) {
-					this.handleSonQuantityChangeThroughInput(quantityType, item, inputElement, totalQuantity);
-					return;
-				}
-				this.handleSonQuantityChangeAddOrSubtractOne('subtract', quantityType, item, totalQuantity);
-				return;
-			}
+		if (
+			(qtCheck && !this.shouldOverrideAgentProductQuantities) ||
+			translatedIncomingQuantity + (totalQuantity.current - itemTotalQuantity) > totalQuantity.need ||
+			translatedIncomingQuantity < 0 ||
+			!isFinite(translatedIncomingQuantity)
+		) {
+			cancelEventAndResetInput();
+			return;
 		}
 
-		if (quantityType === 'single') {
-			if (((item.qt === 2 || item.qt === 1) && !this.shouldOverrideAgentProductQuantities) || +incomingValue + totalQuantity.current > totalQuantity.need || +incomingValue < 0) {
-				cancelEventAndResetInput();
-				return;
-			}
-
-			if (+incomingValue > totalQuantity.current) {
-				if (+incomingValue - totalQuantity.current > 1) {
-					this.handleSonQuantityChangeThroughInput(quantityType, item, inputElement, totalQuantity);
-					return;
-				}
-				this.handleSonQuantityChangeAddOrSubtractOne('add', quantityType, item, totalQuantity);
-				return;
-			}
-
-			if (+incomingValue < totalQuantity.current) {
-				if (totalQuantity.current - +incomingValue > 1) {
-					this.handleSonQuantityChangeThroughInput(quantityType, item, inputElement, totalQuantity);
-					return;
-				}
-				this.handleSonQuantityChangeAddOrSubtractOne('subtract', quantityType, item, totalQuantity);
-				return;
-			}
-		}
+		this.handleSonQuantityChangeThroughInput(quantityType, item, inputElement, totalQuantity);
 	}
 
 	handleSonQuantityChangeThroughInput(quantityType: 'single' | 'pack', item: SpecialsSonWithState, inputElement: HTMLInputElement, totalQuantity: { need: number; current: number }) {
 		const valueAsNumber = +inputElement.value;
-		// if (quantityType === 'pack') {
+		const totalIncomingQuantity = valueAsNumber * (quantityType === 'single' ? 1 : item.ItemPack);
+		const totalFinalQuantity = totalIncomingQuantity + (quantityType === 'single' ? item.TeudaPackQuantity * item.ItemPack : item.TeudaQuantity);
+		const showStockAlert = ({ resetInputValue }: { resetInputValue?: boolean } = {}) => {
+			this.StockAlert = true;
+			inputElement.value = resetInputValue ? null : inputElement.value;
+		};
 
-		// }
+		if (quantityType === 'pack') {
+			if (item.Stock < totalFinalQuantity) {
+				if ((item.BS === 2 || item.BS === 5 || (item.BS === 3 && this._ss.BlockMlayParam3 === true)) && !item.TeudaPackQuantity) {
+					showStockAlert();
+				}
+				if (item.BS === 1 || (item.BS === 4 && !item.TeudaPackQuantity)) {
+					showStockAlert({ resetInputValue: true });
+					return;
+				}
+			}
+			item.TeudaPackQuantity = Math.min(totalQuantity.need / item.ItemPack, valueAsNumber);
+		}
 
 		if (quantityType === 'single') {
+			if (item.Stock < totalFinalQuantity) {
+				if ((item.BS === 5 || (item.BS === 3 && this._ss.BlockMlayParam3) || item.BS === 6) && !item.TeudaQuantity) {
+					showStockAlert();
+				}
+
+				if (item.BS === 1 || ((item.BS === 2 || item.BS === 4) && !item.TeudaQuantity)) {
+					showStockAlert({ resetInputValue: true });
+
+					return;
+				}
+			}
+
 			item.TeudaQuantity = Math.min(totalQuantity.need, valueAsNumber);
-			// inputElement.value = null;
 		}
 
 		const sonsState = this.displayedSonsWithState$.value;
-		const totalQuantityInSons = sonsState.sons.reduce((prev, curr) => prev + curr.TeudaPackQuantity * curr.ItemPack + curr.TeudaQuantity, 0);
-		// sonsState.quantityToReach = totalQuantity.need - totalQuantityInSons;
 		this.displayedSonsWithState$.next(sonsState);
 	}
 
@@ -8066,6 +8071,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.handlePopulateProductHash();
 
 		const special = this.allSpecials.filter(spc => spc.SpecialID === specialID).map(spc => ({ ...this.productsHash[spc.ProductID.toLowerCase()], ...spc }));
+
+		// if (this.hasConcentratedSpecials && special[0].SpecialType === specialsTypesEnum.FATHER_SON) return;
 
 		this.dialog.open(SpecialInfoDialog, {
 			data: { special },
