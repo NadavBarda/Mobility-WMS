@@ -7443,6 +7443,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			}
 			this.isSpecialsPopupOpen = this.openSpecialsPopupOnEntry;
+
+			this.isFatherSpecialsPopupOpen$.pipe(takeUntil(this.destroy$)).subscribe(isOpen => {
+				if (!isOpen) {
+					this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.next({});
+				}
+			});
 		}
 
 		this.updatingSpecials = false;
@@ -7648,11 +7654,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			translatedIncomingQuantity < 0 ||
 			!isFinite(translatedIncomingQuantity)
 		) {
-				cancelEventAndResetInput();
-				return;
-			}
+			cancelEventAndResetInput();
+			return;
+		}
 
-					this.handleSonQuantityChangeThroughInput(quantityType, item, inputElement, totalQuantity);
+		this.handleSonQuantityChangeThroughInput(quantityType, item, inputElement, totalQuantity);
 	}
 
 	handleSonQuantityChangeThroughInput(quantityType: 'single' | 'pack', item: SpecialsSonWithState, inputElement: HTMLInputElement, totalQuantity: { need: number; current: number }) {
@@ -7671,8 +7677,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 				if (item.BS === 1 || (item.BS === 4 && !item.TeudaPackQuantity)) {
 					showStockAlert({ resetInputValue: true });
-				return;
-			}
+					return;
+				}
 			}
 			item.TeudaPackQuantity = Math.min(totalQuantity.need / item.ItemPack, valueAsNumber);
 		}
@@ -7686,8 +7692,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				if (item.BS === 1 || ((item.BS === 2 || item.BS === 4) && !item.TeudaQuantity)) {
 					showStockAlert({ resetInputValue: true });
 
-				return;
-			}
+					return;
+				}
 			}
 
 			item.TeudaQuantity = Math.min(totalQuantity.need, valueAsNumber);
@@ -8065,6 +8071,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.handlePopulateProductHash();
 
 		const special = this.allSpecials.filter(spc => spc.SpecialID === specialID).map(spc => ({ ...this.productsHash[spc.ProductID.toLowerCase()], ...spc }));
+
+		// if (this.hasConcentratedSpecials && special[0].SpecialType === specialsTypesEnum.FATHER_SON) return;
 
 		this.dialog.open(SpecialInfoDialog, {
 			data: { special },
