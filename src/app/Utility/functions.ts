@@ -1,7 +1,7 @@
 import { CalOptions, HebrewCalendar, Location } from '@hebcal/core';
 import { Time } from '../services/util.service';
 
-export type HebrewHolidays = 'Rosh Hashana';
+export type HebrewHolidays = 'Rosh Hashana' | 'Pesach' ;
 
 export function normalizeNumber(input: unknown, options: { max?: number; min?: number; lower?: boolean; upper?: boolean } = {}): number {
 	let morphedInput = Number(input);
@@ -56,6 +56,9 @@ export function shouldDisplayDifferentLogo(holiday: HebrewHolidays) {
 		case 'Rosh Hashana':
 			if (currentMonth < 7 || currentMonth > 9) return false;
 			break;
+		case 'Pesach':
+			if (currentMonth < 2 || currentMonth > 4) return false;
+			break;
 
 		default:
 			break;
@@ -72,6 +75,7 @@ export function shouldDisplayDifferentLogo(holiday: HebrewHolidays) {
 		il: true,
 		start: lastMonth,
 		end: nextMonth,
+		noRoshChodesh: true,
 	};
 
 	return checkIfHoliday(options, holiday);

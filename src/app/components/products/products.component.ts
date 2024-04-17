@@ -7628,7 +7628,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			this.displayedSonsWithState$.next(this.displayedSonsWithState$.value);
 		};
-		const translatedQuantity = +incomingValue * (quantityType === 'single' ? 1 : item.ItemPack);
+		if (event instanceof KeyboardEvent && event.key === 'Backspace' && !inputElement.value) {
+			cancelEventAndResetInput();
+			return;
+		}
+		const translatedQuantity = quantityType === 'single' ? 1 : item.ItemPack;
+		const translatedIncomingQuantity = +incomingValue * translatedQuantity;
+		const itemTotalQuantity = item.TeudaQuantity + item.TeudaPackQuantity * item.ItemPack;
 		if (quantityType === 'pack') {
 			if ((item.qt === 1 || item.qt === 3) && !this.shouldOverrideAgentProductQuantities) {
 				cancelEventAndResetInput();
@@ -7636,8 +7642,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 
 			// determine if changing one or more, and resolve to relevant method
-			if (+incomingValue > totalQuantity.current) {
-				if (+incomingValue - totalQuantity.current > translatedQuantity) {
+			if (translatedIncomingQuantity > totalQuantity.current) {
+				if (translatedIncomingQuantity - totalQuantity.current > translatedQuantity) {
 					this.handleSonQuantityChangeThroughInput(quantityType, item, inputElement, totalQuantity);
 					return;
 				}
@@ -7645,8 +7651,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				return;
 			}
 
-			if (+incomingValue < totalQuantity.current) {
-				if (totalQuantity.current - +incomingValue > translatedQuantity) {
+			if (translatedIncomingQuantity < totalQuantity.current) {
+				if (totalQuantity.current - translatedIncomingQuantity > translatedQuantity) {
 					this.handleSonQuantityChangeThroughInput(quantityType, item, inputElement, totalQuantity);
 					return;
 				}
@@ -7656,28 +7662,25 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		if (quantityType === 'single') {
-			if (((item.qt === 2 || item.qt === 1) && !this.shouldOverrideAgentProductQuantities) || +incomingValue + totalQuantity.current > totalQuantity.need || +incomingValue < 0) {
+			if (
+				((item.qt === 2 || item.qt === 1) && !this.shouldOverrideAgentProductQuantities) ||
+				translatedIncomingQuantity + totalQuantity.current > totalQuantity.need ||
+				translatedIncomingQuantity < 0 ||
+				!isFinite(translatedIncomingQuantity)
+			) {
 				cancelEventAndResetInput();
 				return;
 			}
 
-			if (+incomingValue > totalQuantity.current) {
-				if (+incomingValue - totalQuantity.current > 1) {
-					this.handleSonQuantityChangeThroughInput(quantityType, item, inputElement, totalQuantity);
-					return;
-				}
-				this.handleSonQuantityChangeAddOrSubtractOne('add', quantityType, item, totalQuantity);
+			const operator = translatedIncomingQuantity > itemTotalQuantity ? 'add' : 'subtract';
+			const difference = Math.abs(translatedIncomingQuantity - itemTotalQuantity);
+
+			if (difference > 1 || Math.floor(difference) !== difference) {
+				this.handleSonQuantityChangeThroughInput(quantityType, item, inputElement, totalQuantity);
 				return;
 			}
 
-			if (+incomingValue < totalQuantity.current) {
-				if (totalQuantity.current - +incomingValue > 1) {
-					this.handleSonQuantityChangeThroughInput(quantityType, item, inputElement, totalQuantity);
-					return;
-				}
-				this.handleSonQuantityChangeAddOrSubtractOne('subtract', quantityType, item, totalQuantity);
-				return;
-			}
+			this.handleSonQuantityChangeAddOrSubtractOne(operator, quantityType, item, totalQuantity);
 		}
 	}
 
