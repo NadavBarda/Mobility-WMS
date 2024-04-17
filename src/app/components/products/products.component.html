@@ -6110,6 +6110,7 @@
 											type="text"
 											inputmode="numeric"
 											(input)="handleSonQuantityChange($event, 'single', son, quantities)"
+											(keydown)="handleSonQuantityKeydownBackspaceReset($event, son, 'single')"
 											min="0"
 											[placeholder]="son.TeudaQuantity"
 											autocomplete="off"
