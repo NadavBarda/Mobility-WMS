@@ -52,7 +52,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		private _fb: FormBuilder,
 		public _likut: LikutService,
 		private _alert: AlertService,
-		private _snackbar: MatSnackBar,
+		private snackbar: MatSnackBar,
 		private _change: ChangeDetectorRef,
 		public _text: TextService,
 		public _truckLoading: TruckLoadingService,
@@ -1429,7 +1429,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	openSnackbarForNoBarcode(barcode: string) {
-		this._snackbar.open(`${this._text.store.barcodeNotFound[0]} ${barcode} ${this._text.store.barcodeNotFound[1]}`, undefined, {
+		this.snackbar.open(`${this._text.store.barcodeNotFound[0]} ${barcode} ${this._text.store.barcodeNotFound[1]}`, undefined, {
 			duration: 3000,
 			direction: 'rtl',
 			panelClass: ['snack-bar'],
@@ -1845,13 +1845,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		fromEvent<KeyboardEvent>(window, 'keydown')
 			.pipe(
 				takeUntil(this.destroy$),
-				filter(e => !(e.target instanceof HTMLInputElement)),
+				filter(e => !(e.target instanceof HTMLInputElement) && e.key.toLowerCase() !== 'shift'),
 				scan(
 					(acc, curr) => {
 						switch (curr.key) {
-							case '[':
+							case '$':
 								return { capture: true, keys: '', done: false };
-							case ']':
+							case '!':
 								return { capture: false, keys: acc.keys, done: true };
 
 							default:
@@ -1871,12 +1871,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				map(acc => acc.keys),
 			)
 			.subscribe(barcodeScan => {
-				// this.form.controls.ProductSearch.reset('', { onlySelf: true, emitEvent: false });
-				// this.showHideProductDetailPopup(false);
+				barcodeScan = barcodeScan.toLowerCase().replaceAll('shift', '');
 
 				const { barcode, weight } = this.deconstructBarcode(barcodeScan);
-
-				console.log({ barcode, weight });
 
 				if (!isFinite(+weight) || weight <= 0) {
 					console.log('not a valid weight');
@@ -1891,11 +1888,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					return;
 				}
 
-				this._snackbar.open(`${this._text.store.barcodeNotFound[0]} ${barcode} ${this._text.store.barcodeNotFound[1]}`, undefined, {
-					duration: 3000,
-					direction: 'rtl',
-					panelClass: ['snack-bar'],
-				});
+				this.openSnackbarForNoBarcode(barcode);
 			});
 	}
 

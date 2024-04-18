@@ -146,7 +146,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	// github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V653.5';
+	VersionNumber = 'V653.6';
 
 	SaveTeudotDohot = null;
 
@@ -285,21 +285,22 @@ export class StoreService {
 
 	canLeaveTeudaPage = true;
 
-	get = <TResponse = any>(path: string, params = new HttpParams()) => this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
+	get = <TResponse = any>(path: string, params = new HttpParams()) =>
+		this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, { params });
 
-	delete = <TResponse = any>(path: string, params = new HttpParams()) => this.http.delete<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
+	delete = <TResponse = any>(path: string, params = new HttpParams()) =>
+		this.http.delete<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, { params });
 
 	post = <TResponse = any>(path: string, body: Record<string, any>, params = new HttpParams()) =>
-		this.http.post<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body, { params });
+		this.http.post<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, body, { params });
 
 	put = <TResponse = any>(path: string, body: Record<string, any>, params = new HttpParams()) =>
-		this.http.put<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body, { params });
+		this.http.put<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, body, { params });
 
 	patch = <TResponse = any>(path: string, body: Record<string, any>, params = new HttpParams()) =>
-		this.http.patch<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body, { params });
+		this.http.patch<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, body, { params });
 
-	//===========================================================================================================================================>
-	//Email
+	// Unused
 	Email(body) {
 		return this.http.post(this.environmentApiUrl + '/Email', body, {
 			headers: { 'Content-type': 'application/json' },
@@ -309,7 +310,8 @@ export class StoreService {
 	//===========================================================================================================================================>
 
 	isConnectionFastEnough() {
-		return (window && window?.navigator && window.navigator['connection'] && window.navigator['connection']['downlink'] && window.navigator['connection']['downlink'] > 0.5) ?? true;
+		const downlink = window.navigator?.['connection']['downlink'];
+		return downlink == null ? downlink > 0.5 : true;
 	}
 
 	roundNumberTo2Decimals(num: number | string) {
@@ -478,7 +480,6 @@ export class StoreService {
 		const { agent, client, company } = options;
 
 		return this.get<GetAllPrices>(`mobil/user/specprice/${client}/${agent}/${company}`);
-		// .pipe(timeout(10),catchError(e=>of(new HttpErrorResponse({error:'not found',status:404}))))
 	}
 
 	// מוצרי לקוחות
@@ -548,7 +549,7 @@ export class StoreService {
 	//mlay refresh  (28) ---> ( רענון מלאי  )
 
 	RefreshMlayService() {
-		return this.http.get<ResponseFromExpress<MlayRes>>(this.CustomerInformation.CustServer + '/mobil/user/mlay/' + this.OneClientInfo.company);
+		return this.get<MlayRes>(`mobil/user/mlay/${this.OneClientInfo.company}`);
 	}
 
 	RefreshMlayServiceDefault1() {
