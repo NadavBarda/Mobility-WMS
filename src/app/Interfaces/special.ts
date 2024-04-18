@@ -94,6 +94,7 @@ export type SpecialsFather = {
 	Extra2: string | null;
 	Color: string | null;
 	FStatus: string | null;
+	Weight?:number;
 };
 
 export type SpecialsFatherWithState = SpecialsFather & { isReadyToBeAdded: boolean; cantInteract: boolean; ItemNetPrice: number};
@@ -109,6 +110,11 @@ export type SpecialsSon = {
 	Extra2: string | null;
 	Color: string | null;
 	SStatus: string | null;
+	Weight?: number;
+	Type?: number;
+	weightMode?: 'weight' | 'singles';
+	packsWeightMode?: 'boxes' | 'packs';
+	originalItemPack?: number;
 };
 
 export type SpecialsSonWithState = SpecialsSon & {
@@ -124,6 +130,7 @@ export type SpecialsSonWithState = SpecialsSon & {
 	ItemNetPrice?: number;
 	previousTeudaQuantity?: number;
 	previousTeudaPackQuantity?: number;
+	isFather?: boolean;
 };
 
 export type SpecialsFatherSon = {

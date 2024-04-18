@@ -9,7 +9,7 @@ import { Product } from 'src/app/Interfaces/product';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash, specialsTypesEnum } from 'src/app/Interfaces/special';
 import { MatDialog } from '@angular/material/dialog';
-import { SpecialInfoDialog } from '../specials/special-dialog.component';
+import { SpecialInfoDialogComponent } from '../specials/special-dialog.component';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { OrderState, Product2 } from 'src/app/Interfaces/all-products';
 import { SafeResourceUrl } from '@angular/platform-browser';
@@ -780,7 +780,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		const special = this.allSpecials.filter(spc => spc.SpecialID === specialID).map(spc => ({ ...this.productsHash[spc.ProductID.toLowerCase()], ...spc }));
 
-		this.dialog.open(SpecialInfoDialog, {
+		if (special.length && special[0].SpecialType === specialsTypesEnum.FATHER_SON) return;
+
+		this.dialog.open(SpecialInfoDialogComponent, {
 			data: { special },
 			maxHeight: '80vh',
 		});

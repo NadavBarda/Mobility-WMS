@@ -43,7 +43,7 @@ import {
 	SpecialsSonWithState,
 	specialsTypesEnum,
 } from 'src/app/Interfaces/special';
-import { SpecialInfoDialog } from '../specials/special-dialog.component';
+import { SpecialInfoDialogComponent } from '../specials/special-dialog.component';
 import { CustomMap, Password, UtilService, EmptyPromise } from 'src/app/services/util.service';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { MsgType } from 'src/app/Interfaces/alerts';
@@ -259,8 +259,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			let current = 0;
 			let areQuantitiesOK = false;
 			if (sonsState.sons?.length) {
-				current = sonsState.sons.reduce((acc, son) => acc + (son?.TeudaPackQuantity || 0) * (son.ItemPack || 1) + (son?.TeudaQuantity || 0), 0);
-				areQuantitiesOK = Math.abs(current - need) < 0.1;
+				current = sonsState.sons.reduce((acc, son) => acc + (son?.TeudaPackQuantity || 0) * (son.ItemPack || 1) + (son?.TeudaQuantity || 0) * (son.Weight || 1), 0);
+
+				areQuantitiesOK = Math.abs(current - need) < 0.02;
 			}
 
 			return { need, current, areQuantitiesOK };
@@ -6885,7 +6886,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			product.ItemPack = itempack[0].UnitPerPack;
 		}
 
-		console.log(this.originalItempackRecord, this.itempackRecord);
+		// console.log(this.originalItempackRecord, this.itempackRecord);
 	}
 
 	handleSortByStock(mode: 'all' | 'visible') {
@@ -7644,13 +7645,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.displayedSonsWithState$.next(this.displayedSonsWithState$.value);
 		};
 		const translatedQuantity = quantityType === 'single' ? 1 : item.ItemPack;
+		const translatedPreviousQuantity = quantityType === 'single' ? item.TeudaQuantity : item.TeudaPackQuantity * translatedQuantity;
 		const translatedIncomingQuantity = +incomingValue * translatedQuantity;
-		const itemTotalQuantity = item.TeudaQuantity + item.TeudaPackQuantity * item.ItemPack;
+		// const itemTotalQuantity = item.TeudaQuantity + item.TeudaPackQuantity * item.ItemPack;
 		const qtCheck = quantityType === 'single' ? item.qt === 2 : item.qt === 3 || item.qt === 1;
 
 		if (
 			(qtCheck && !this.shouldOverrideAgentProductQuantities) ||
-			translatedIncomingQuantity + (totalQuantity.current - itemTotalQuantity) > totalQuantity.need ||
+			translatedIncomingQuantity + (totalQuantity.current - translatedPreviousQuantity) > totalQuantity.need ||
 			translatedIncomingQuantity < 0 ||
 			!isFinite(translatedIncomingQuantity)
 		) {
@@ -7770,7 +7772,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		father.isReadyToBeAdded = Math.abs(sons.reduce((prev, curr) => prev + curr.TeudaPackQuantity * curr.ItemPack + curr.TeudaQuantity, 0) - father.Quantity) <= 0.1;
+		father.isReadyToBeAdded = Math.abs(sons.reduce((prev, curr) => prev + curr.TeudaPackQuantity * curr.ItemPack + curr.TeudaQuantity * (curr.Weight || 1), 0) - father.Quantity) <= 0.02;
 		this.displayedFathersWithState$.next(this.displayedFathersWithState$.value);
 		this.displayedSonsWithState$.next({ quantityToReach: 0, sons: [] });
 	}
@@ -7802,6 +7804,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		for (const father of fathersWithNegativeQuantity) {
 			const asSon = {
 				...father,
+				isFather: true,
 				Color: '',
 				Extra: '',
 				Extra2: '',
@@ -7809,9 +7812,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				ID: 0,
 				isDisabled: true,
 				Limit: 0,
-				ProductId: father.ProductId,
-				ProductName: father.ProductName,
-				Quantity: father.Quantity,
 				SStatus: '',
 			} as SpecialsSonWithState & SpecialsFather;
 			sons.push(asSon);
@@ -7840,10 +7840,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					CPP: 0,
 					ChangePrice: 0,
 					ChangeDiscount: 0,
-					Price: 0,
+					Price: asFather.Price,
 					ArizotPrice: 0,
 					// calculate either arizot or yehidot, doesnt matter which, but no itempack if no product
-					YehidotPrice: singleSpecial.TeudaItemNetPrice * quantity * asFather.Quantity,
+					YehidotPrice: asFather.Price * asFather.Quantity,
 					TeudaPackQuantity: 0,
 					TeudaQuantity: 0,
 					TeudaBonusQuantity: 0,
@@ -7882,11 +7882,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				CPP: product.CPP,
 				ChangePrice: 0,
 				ChangeDiscount: 0,
-				Price: son.ItemNetPrice,
-				ArizotPrice: son.TeudaPackQuantity * son.ItemPack * son.ItemNetPrice || 0,
-				YehidotPrice: son.TeudaQuantity * son.ItemNetPrice || 0,
-				TeudaPackQuantity: son.TeudaPackQuantity,
-				TeudaQuantity: son.TeudaQuantity,
+				Price: isFather ? asFather.Price : son.ItemNetPrice,
+				ArizotPrice: isFather ? 0 : son.TeudaPackQuantity * son.ItemPack * son.ItemNetPrice || 0,
+				YehidotPrice: isFather ? asFather.Price * asFather.Quantity : son.TeudaQuantity * (son.Weight || 1) * son.ItemNetPrice || 0,
+				TeudaPackQuantity: son.TeudaPackQuantity || 0,
+				TeudaQuantity: isFather ? asFather.Quantity : son.TeudaQuantity,
 				TeudaBonusQuantity: 0,
 				TeudaBonusPackQuantity: 0,
 				TeudaRemark: this.duplicateOrderTeudaRemark || '',
@@ -7899,7 +7899,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				Ptve: this._ss.VersionNumber,
 				StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
 				ItemPicName: product.ItemPicName,
-				CPPTotalRow: (son.TeudaPackQuantity * son.ItemPack + son.TeudaQuantity) * product.CPP,
+				CPPTotalRow: (isFather ? asFather.Quantity : son.TeudaPackQuantity * son.ItemPack + son.TeudaQuantity) * product.CPP,
 				isFather,
 			};
 
@@ -8070,11 +8070,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	handleOpenSpecialDialog(specialID: number) {
 		this.handlePopulateProductHash();
 
-		const special = this.allSpecials.filter(spc => spc.SpecialID === specialID).map(spc => ({ ...this.productsHash[spc.ProductID.toLowerCase()], ...spc }));
+		let special = this.allSpecials.filter(spc => spc.SpecialID === specialID).map(spc => ({ ...this.productsHash[spc.ProductID.toLowerCase()], ...spc }));
 
-		// if (this.hasConcentratedSpecials && special[0].SpecialType === specialsTypesEnum.FATHER_SON) return;
+		if (this.hasConcentratedSpecials && special.length && special[0].SpecialType === specialsTypesEnum.FATHER_SON) {
+			const fathers = this.allSpecialsFatherToSon$.value[specialID].map(fatherSon => ({ ...fatherSon.father, ...special[0], Product_Name: fatherSon.father.ProductName }));
+			special = fathers;
+		}
 
-		this.dialog.open(SpecialInfoDialog, {
+		this.dialog.open(SpecialInfoDialogComponent, {
 			data: { special },
 			maxHeight: '80vh',
 		});
@@ -8629,6 +8632,27 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.AllProducts = [...this.AllProducts];
 		this._change.detectChanges();
 		this._change.reattach();
+
+		if (this.allSonSpecials.length) {
+			this.handlePopulateProductHash();
+			for (const son of this.allSonSpecials) {
+				const product = this.productsHash[son.ProductId.toLowerCase()];
+				if (!product) continue;
+
+				if (product.originalItemPack) {
+					son.originalItemPack = product.originalItemPack || 1;
+				}
+
+				if (product.weightMode) {
+					son.weightMode = product.weightMode;
+					son.Weight = product.Weight;
+				}
+
+				if (product.packsWeightMode) {
+					son.packsWeightMode = product.packsWeightMode;
+				}
+			}
+		}
 	}
 
 	handleRallyanceReclamation() {

@@ -6070,7 +6070,8 @@
 						<div class="flex justify-between no-zoom align-center" *ngIf="!son.isDisabled">
 							<div class="order-product__item-info-count-box flex-column flex" *ngIf="(_ss.SeeArizot || shouldOverrideAgentProductQuantities) && !son.hidePacks">
 								<h6 class="product-detail-add__popup-label-title text-align-center">
-									{{ _text.packQuantityText }} <span *ngIf="calculatePackagesTotalQuantity && son.TeudaPackQuantity">({{ son.TeudaPackQuantity * son.ItemPack | number : '1.0-3' }})</span>
+									{{ son.packsWeightMode === 'boxes' ? 'קופסאות' : _text.packQuantityText }}
+									<span *ngIf="calculatePackagesTotalQuantity && son.TeudaPackQuantity">({{ son.TeudaPackQuantity * son.ItemPack | number : '1.0-3' }})</span>
 								</h6>
 								<div class="flex">
 									<button
@@ -6083,6 +6084,8 @@
 											type="text"
 											inputmode="numeric"
 											min="0"
+											(input)="handleSonQuantityChange($event, 'pack', son, quantities)"
+											(keydown)="handleSonQuantityKeydownBackspaceReset($event, son, 'pack')"
 											[placeholder]="son.TeudaPackQuantity"
 											[attr.disabled]="shouldOverrideAgentProductQuantities ? null : son.qt === 1 || son.qt === 3 || null"
 											autocomplete="off"
@@ -6098,7 +6101,10 @@
 							</div>
 							<app-stock-flag [BS]="son.BS" [Stock]="son.Stock"></app-stock-flag>
 							<div class="order-product__item-info-count-box flex-column flex" *ngIf="(!hideSingles || shouldOverrideAgentProductQuantities) && !son.hideSingles">
-								<h6 class="product-detail-add__popup-label-title text-align-center">יחידות</h6>
+								<h6 class="product-detail-add__popup-label-title text-align-center">
+									{{ hasWeightTypeUnitsBehaviors ? (son | weightTypeText : 'single') : 'יחידות' }}
+									<span *ngIf="hasWeightTypeUnitsBehaviors && son.weightMode === 'singles'">({{ son.TeudaQuantity * son.Weight | number : '1.0-2' }})</span>
+								</h6>
 								<div class="flex">
 									<button
 										class="order-product__item-info-count-button order-product__item-info-count-button_add"

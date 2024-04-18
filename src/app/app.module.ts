@@ -103,7 +103,7 @@ import { SalesVsReturnsComponent } from './components/sales-vs-returns/sales-vs-
 import { BranchesLookupComponent } from './components/branches-lookup/branches-lookup.component';
 import { OrderWithoutSpecialPipe } from './Pipes/order-without-special.pipe';
 import { PasswordForBypassComponent } from './components/password-for-bypass/password-for-bypass.component';
-import { SpecialInfoDialog } from './components/specials/special-dialog.component';
+import { SpecialInfoDialogComponent } from './components/specials/special-dialog.component';
 import { AdminManageCompanyComponent } from './components/admin-manage-company/admin-manage-company.component';
 import { AdminReportsCompanyComponent } from './components/admin-reports-company/admin-reports-company.component';
 import { FilterArrayPipe } from './Pipes/filter-array.pipe';
@@ -258,7 +258,7 @@ import { PrintButtonComponent } from './components/print-button/print-button.com
 		SalesVsReturnsComponent,
 		BranchesLookupComponent,
 		OrderWithoutSpecialPipe,
-		SpecialInfoDialog,
+		SpecialInfoDialogComponent,
 		PasswordForBypassComponent,
 		AdminManageCompanyComponent,
 		AdminReportsCompanyComponent,
@@ -319,7 +319,7 @@ import { PrintButtonComponent } from './components/print-button/print-button.com
 		DohotBizoimAzmanotTableDataComponent,
 		AreNumbersDifferentPipe,
 		LikutTaskScanHistoryComponent,
-  PrintButtonComponent,
+		PrintButtonComponent,
 	],
 	imports: [
 		BrowserModule,
