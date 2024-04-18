@@ -74,6 +74,7 @@ import { MustIncludeProductsService } from 'src/app/services/must-include-produc
 import { MatTabChangeEvent } from '@angular/material/tabs';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { Product as ProductWithFilters } from 'src/app/Interfaces/product';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
 
@@ -101,6 +102,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private _change: ChangeDetectorRef,
 		private _doctypes: DoctypeService,
 		private _mustIncludeProducts: MustIncludeProductsService,
+		private snackbar: MatSnackBar,
 	) {}
 
 	form = this._fb.group({
@@ -2211,10 +2213,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				filter(e => !(e.target instanceof HTMLInputElement)),
 				scan(
 					(acc, curr) => {
-						if (curr.key === '[') {
+						// start
+						if (curr.key === '$') {
 							return { capture: true, keys: '', done: false };
 						}
-						if (curr.key === ']') {
+						// end
+						if (curr.key === '!') {
 							return { capture: false, keys: acc.keys, done: true };
 						}
 						if (acc.capture) {
@@ -2231,7 +2235,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.form.controls.ProductSearch.reset('', { onlySelf: true, emitEvent: false });
 				this.showHideProductDetailPopup(false);
 
-				const shouldOpenProductCard = barcode.slice(-5) === 'Enter';
+				barcode = barcode.toLowerCase().replaceAll('shift', '');
+
+				const shouldOpenProductCard = barcode.slice(-5) === 'enter';
 
 				if (shouldOpenProductCard) {
 					barcode = barcode.slice(0, -5);
@@ -2240,17 +2246,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				const product = this.AllProductsSearch.find(product => product.ItemBarcode === barcode);
 
 				if (!product) {
-					console.log('not found');
+					this.snackbar.open(`${this._text.store.barcodeNotFound[0]} ${barcode} ${this._text.store.barcodeNotFound[1]}`, undefined, {
+						duration: 3000,
+						direction: 'rtl',
+						panelClass: ['snack-bar'],
+					});
 					return;
 				}
 
 				if (shouldOpenProductCard) {
 					this.MoveToProductCard(product, 0);
-				} else {
-					// scroll cdk virtual scroller to the product
-					const index = this.AllProducts.indexOf(product);
-					if (index > -1) this.virtualScroll.scrollToIndex(index);
+					return;
 				}
+				// scroll cdk virtual scroller to the product
+				const index = this.AllProducts.indexOf(product);
+				if (index > -1) this.virtualScroll.scrollToIndex(index);
 			});
 	}
 
