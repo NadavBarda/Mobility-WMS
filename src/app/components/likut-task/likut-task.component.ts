@@ -6,7 +6,7 @@ import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
-import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan } from 'rxjs';
+import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan, take } from 'rxjs';
 import { LikutSubSQL, LikutKabalaSubSQL, LStatuses } from 'src/app/Interfaces/likut';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
 import { TruckDistributionSubOpened, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
@@ -1880,6 +1880,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					return;
 				}
 
+				const currentlyEdittedTask = this.currentlyEdittedTask;
+
+				if (this.isEditQuantityPopupShown$.value && this.isProductWithLikut(currentlyEdittedTask)) {
+					this._likut.handleAddScanToHistory({ barcode: currentlyEdittedTask.likut.Barcode || '', weight, quantity: 1 });
+					return;
+				}
+
 				const product = this.likutProductDisplayNewRoutes$.value.find(product => product.likut.Barcode === barcode);
 
 				if (product) {
@@ -1896,7 +1903,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		barcode = barcode
 			.trim()
 			.split('')
-			.filter(char => char !== '[' && char !== ']')
+			.filter(char => char !== '$' && char !== '!')
 			.join('');
 
 		const weight = +barcode.slice(7, 12) / 1000;

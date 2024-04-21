@@ -1,10 +1,10 @@
 import { Component, OnInit, HostListener, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, FormControl } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, combineLatest, interval, map, Subject, takeUntil, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, interval, map, startWith, Subject, takeUntil, throwError } from 'rxjs';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
@@ -29,7 +29,7 @@ import {
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { getTaskIdentifier, TEUDA_GROUP_B } from './methods';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
-import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { getOnlyDistinctValues, translateDateForSQLServer } from 'src/app/Utility/functions';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { AppStyleService } from 'src/app/services/app-style.service';
 import { TaskTextVisibilityPipe } from 'src/app/Pipes/task-text-visibility.pipe';
@@ -88,9 +88,19 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	Loading = false;
 	hasReports = false;
 
+	filters$ = new BehaviorSubject<string[]>([]);
+	filterFormControl = new FormControl<string[]>([]);
+	filterFormControl$ = this.filterFormControl.valueChanges.pipe(startWith([]));
+
 	allTeudotNewRoute: LikutMainSQL[] = [];
 	allTeudotNewRouteObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<TeudaNum, LikutMainSQL>>> = new BehaviorSubject({});
 	allTeudotNewRouteTeudotDisplay$: BehaviorSubject<LikutDisplayMain[]> = new BehaviorSubject([]);
+	allTeudotNewRouteTeudotDisplayWithFitlers$ = combineLatest([this.allTeudotNewRouteTeudotDisplay$, this.filterFormControl$]).pipe(
+		map(([allTeudotNewRoute, filters]) => {
+			if (!filters.length) return allTeudotNewRoute;
+			return allTeudotNewRoute.filter(teuda => !filters.filter(filter => teuda.filter?.includes(filter)).length);
+		}),
+	);
 
 	allTruckLoadingTeudot: TruckLoadingMainSQL[] = [];
 	allTruckLoadingTeudotObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<DocNum, TruckLoadingMainSQL>>> = new BehaviorSubject({});
@@ -616,6 +626,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				onlyAssigned = false;
 			}
 
+			if (this._likut.isMelaketAgentAndCanFilterAllTasks) onlyAssigned = false;
+
 			this._ss
 				.getAllTeudotForLikutNewRoute({ role, assigned: onlyAssigned })
 				.pipe(takeUntil(this.destroy$))
@@ -825,6 +837,15 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			}, {}),
 		);
 		console.log(this.allTeudotNewRouteObject$.value);
+
+		if (this._likut.isMelaketAgentAndCanFilterAllTasks) {
+			// if (environment.development) {
+			// 	for (const teuda of this.allTeudotNewRoute) {
+			// 		teuda.Filter = Math.random() > 0.5 ? 'פתוח' : 'סגור';
+			// 	}
+			// }
+			this.filters$.next(getOnlyDistinctValues(this.allTeudotNewRoute, 'Filter'));
+		}
 	}
 
 	buildAllLikutMekabelTeudotObject(buildAllClients = false) {
@@ -1122,6 +1143,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			}
 
 			const finalValues: LikutDisplayMain = { clientid, totalRow, totalTeudot, teudot, clientName, status, address, city, quantitiesMatch: !!quantitiesMatch };
+			if (innerValues.filter(teuda => teuda.Filter)) {
+				finalValues.filter = innerValues.map(teuda => teuda.Filter);
+			}
 
 			return finalValues;
 		});

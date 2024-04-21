@@ -75,10 +75,26 @@
 							</ng-template>
 						</div>
 					</div>
+					<ng-container *ngIf="filters$ | async as filters">
+						<div class="header__block justify-evenly" *ngIf="filters.length">
+							<mat-form-field dir="rtl" style="text-align: right">
+								<mat-select multiple [formControl]="filterFormControl">
+									<mat-option *ngFor="let filter of filters">{{ filter }}</mat-option>
+								</mat-select>
+							</mat-form-field>
+						</div>
+					</ng-container>
 				</div>
 
 				<div class="shop__cards row">
-					<cdk-virtual-scroll-viewport [itemSize]="itemSize" [minBufferPx]="itemSize * 5" [maxBufferPx]="itemSize * 5 * 2" class="example-viewport" [ngSwitch]="pageMode$ | async">
+					<cdk-virtual-scroll-viewport
+						[itemSize]="itemSize"
+						[minBufferPx]="itemSize * 5"
+						[maxBufferPx]="itemSize * 5 * 2"
+						class="example-viewport"
+						[ngClass]="{ 'with-filter': (filters$ | async).length }"
+						[ngSwitch]="pageMode$ | async"
+					>
 						<ng-container *ngSwitchCase="'likut'">
 							<ng-container *ngIf="_likut.isMekabel; else allLikutTeudotBlock">
 								<div
@@ -110,7 +126,7 @@
 							<ng-template #allLikutTeudotBlock>
 								<div
 									class="shop__card"
-									*cdkVirtualFor="let ac of allTeudotNewRouteTeudotDisplay$ | async; index as i"
+									*cdkVirtualFor="let ac of allTeudotNewRouteTeudotDisplayWithFitlers$ | async; index as i"
 									[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC, 'unmatched-quantities': !ac.quantitiesMatch && _likut.isCheckerAgent }"
 									[ngStyle]="{ '--color': ac.CC }"
 									(click)="handleClicked(ac, 'likut')"

@@ -33,12 +33,13 @@ import { TextService } from './text.service';
 import { Time } from './util.service';
 import { nanoid } from 'nanoid';
 
-export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
+export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'melaketf', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
 
 export const userAdminToValue = {
 	isMelaketAgent: 'melaket',
 	isMelaketAgentAndCanGoOverQuantities: 'melaketm',
 	isMelaketAgentAndCanAddNewItems: 'melaketa',
+	isMelaketAgentAndCanFilterAllTasks: 'melaketf',
 	isCheckerAgent: 'checker',
 	isCheckerAndCanEdit: 'checkerm',
 	isLikutManager: 'likutmanager',
@@ -183,6 +184,7 @@ export class LikutService {
 		return (
 			this.likutAdminState(userAdminToValue.isMelaketAgentAndCanGoOverQuantities) ||
 			this.likutAdminState(userAdminToValue.isMelaketAgentAndCanAddNewItems) ||
+			this.likutAdminState(userAdminToValue.isMelaketAgentAndCanFilterAllTasks) ||
 			this.likutAdminState(userAdminToValue.isCheckerAndCanEdit)
 		);
 	}
@@ -195,6 +197,9 @@ export class LikutService {
 	}
 	get isMelaketAgentAndCanAddNewItems() {
 		return this.likutAdminState(userAdminToValue.isMelaketAgentAndCanAddNewItems);
+	}
+	get isMelaketAgentAndCanFilterAllTasks() {
+		return this.likutAdminState(userAdminToValue.isMelaketAgentAndCanFilterAllTasks);
 	}
 
 	get isCheckerAgent() {

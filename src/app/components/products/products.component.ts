@@ -57,6 +57,7 @@ import { CookieDict, CookieService } from 'ngx-cookie';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import {
 	arithmeticWithFloatingNumber,
+	getOnlyDistinctValues,
 	normalizeNumber,
 	normalizeNumberToFormattedString,
 	normalizeNumberToMaxThreeDecimal,
@@ -249,8 +250,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	allSpecialsFatherToSon$ = new BehaviorSubject<Record<string, SpecialsFatherSon[]>>({});
 	// allSpecialsFatherToSonIntermediateWithQuantities$ = new BehaviorSubject<Record<string, SpecialsFatherSon[]>>({});
 	displayedFathersWithState$ = new BehaviorSubject<SpecialsFatherWithState[]>([]);
-	chosenFatherSpecialName$ = combineLatest([this.displayedFathersWithState$, this.allSpecials$]).pipe(
-		map(([fathers, allSpecials]) => (allSpecials?.length && fathers?.length ? allSpecials.find(special => special.SpecialID === fathers[0]?.SpecialID).Name : 'בחר כמויות')),
+	chosenFatherSpecialNameAndQuantities$ = combineLatest([this.displayedFathersWithState$, this.allSpecials$]).pipe(
+		map(([fathers, allSpecials]) => {
+			const totalPrice = fathers.reduce((acc, father) => acc + father.Quantity * father.Price, 0);
+			return {
+				totalPrice,
+				name: allSpecials?.length && fathers?.length ? allSpecials.find(special => special.SpecialID === fathers[0]?.SpecialID).Name : 'בחר כמויות',
+			};
+		}),
 	);
 	isFatherSpecialsPopupOpen$ = this.displayedFathersWithState$.pipe(map(fathers => fathers?.length > 0));
 	canSubmitFathersSpecialToCartState$ = this.displayedFathersWithState$.pipe(map(fathers => ({ canSubmit: fathers?.length && fathers.every(father => father.isReadyToBeAdded) })));
@@ -7466,6 +7473,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	markProductsAsPartOfSpecial() {
+		let relevantFatherSpecialIDs = {};
+		if (this.allFatherSpecials.length) {
+			relevantFatherSpecialIDs = this.allFatherSpecials.reduce((prev, curr) => {
+				prev[curr.ProductId] ||= [];
+				prev[curr.ProductId].push(curr.SpecialID);
+				return prev;
+			}, {});
+		}
+
 		const hash = this.allSpecials.reduce((prev, curr) => {
 			prev[curr.ProductID] ||= [];
 			prev[curr.ProductID].push(curr.SpecialID);
@@ -7476,6 +7492,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.AllProductsSearch = this.AllProductsSearch.map(prd => {
 			if (hash[prd.ProductId]) {
 				prd.inSpecial = [...hash[prd.ProductId]];
+			}
+			if (relevantFatherSpecialIDs[prd.ProductId]) {
+				prd.inSpecial = [...(prd.inSpecial || []), ...relevantFatherSpecialIDs[prd.ProductId]];
 			}
 			return prd;
 		});
@@ -7542,7 +7561,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				const [cantInteract, isReadyToBeAdded] = Array(2).fill(fatherSon.father.Quantity <= 0);
 				const Quantity = fatherSon.father.Quantity * specialQuantity;
 
-				const product = this.productsHash[fatherSon.father.ProductId.toLowerCase()] as Product2;
+				const product = this.productsHash[fatherSon.father.ProductId?.toLowerCase()] as Product2;
 
 				const ItemNetPrice = fatherSon.father.Price || singleSpecial.TeudaItemNetPrice || product.Price || 1;
 
