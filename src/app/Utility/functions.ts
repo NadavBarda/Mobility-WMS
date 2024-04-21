@@ -1,7 +1,7 @@
 import { CalOptions, HebrewCalendar, Location } from '@hebcal/core';
 import { Time } from '../services/util.service';
 
-export type HebrewHolidays = 'Rosh Hashana' | 'Pesach' ;
+export type HebrewHolidays = 'Rosh Hashana' | 'Pesach';
 
 export function normalizeNumber(input: unknown, options: { max?: number; min?: number; lower?: boolean; upper?: boolean } = {}): number {
 	let morphedInput = Number(input);
@@ -272,4 +272,8 @@ export function genericSimpleFilterFunction<T>(value: string | number, array: T[
 	const filterValue = String(value).toLowerCase();
 
 	return array.filter(item => String(item[key]).toLowerCase().includes(filterValue));
+}
+
+export function getOnlyDistinctValues<T, K extends keyof T>(array: T[], key: K): T[K][] {
+	return Array.from(new Set(array.map(item => item[key])));
 }

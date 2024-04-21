@@ -57,6 +57,7 @@ import { CookieDict, CookieService } from 'ngx-cookie';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import {
 	arithmeticWithFloatingNumber,
+	getOnlyDistinctValues,
 	normalizeNumber,
 	normalizeNumberToFormattedString,
 	normalizeNumberToMaxThreeDecimal,
@@ -7466,6 +7467,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	markProductsAsPartOfSpecial() {
+		let relevantFatherSpecialIDs = {};
+		if (this.allFatherSpecials.length) {
+			relevantFatherSpecialIDs = this.allFatherSpecials.reduce((prev, curr) => {
+				prev[curr.ProductId] ||= [];
+				prev[curr.ProductId].push(curr.SpecialID);
+				return prev;
+			}, {});
+		}
+
 		const hash = this.allSpecials.reduce((prev, curr) => {
 			prev[curr.ProductID] ||= [];
 			prev[curr.ProductID].push(curr.SpecialID);
@@ -7476,6 +7486,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.AllProductsSearch = this.AllProductsSearch.map(prd => {
 			if (hash[prd.ProductId]) {
 				prd.inSpecial = [...hash[prd.ProductId]];
+			}
+			if (relevantFatherSpecialIDs[prd.ProductId]) {
+				prd.inSpecial = [...(prd.inSpecial || []), ...relevantFatherSpecialIDs[prd.ProductId]];
 			}
 			return prd;
 		});
