@@ -7542,7 +7542,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				const [cantInteract, isReadyToBeAdded] = Array(2).fill(fatherSon.father.Quantity <= 0);
 				const Quantity = fatherSon.father.Quantity * specialQuantity;
 
-				const product = this.productsHash[fatherSon.father.ProductId.toLowerCase()] as Product2;
+				const product = this.productsHash[fatherSon.father.ProductId?.toLowerCase()] as Product2;
 
 				const ItemNetPrice = fatherSon.father.Price || singleSpecial.TeudaItemNetPrice || product.Price || 1;
 

@@ -71,6 +71,7 @@ export type LikutMainSQL = {
 	AreaId?: string | null;
 	AreaName?: string;
 	LineNum: number;
+	// Filter1?: string | null;
 };
 
 export type LikutTaskDisplayWithAssignment = LikutDisplayMain & {

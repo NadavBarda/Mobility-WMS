@@ -33,12 +33,13 @@ import { TextService } from './text.service';
 import { Time } from './util.service';
 import { nanoid } from 'nanoid';
 
-export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
+export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'melaketf', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
 
 export const userAdminToValue = {
 	isMelaketAgent: 'melaket',
 	isMelaketAgentAndCanGoOverQuantities: 'melaketm',
 	isMelaketAgentAndCanAddNewItems: 'melaketa',
+	isMelaketAgentAndCanAddNewItemsAndGoOverQuantities: 'melaketf',
 	isCheckerAgent: 'checker',
 	isCheckerAndCanEdit: 'checkerm',
 	isLikutManager: 'likutmanager',
