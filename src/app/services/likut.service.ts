@@ -39,7 +39,7 @@ export const userAdminToValue = {
 	isMelaketAgent: 'melaket',
 	isMelaketAgentAndCanGoOverQuantities: 'melaketm',
 	isMelaketAgentAndCanAddNewItems: 'melaketa',
-	isMelaketAgentAndCanAddNewItemsAndGoOverQuantities: 'melaketf',
+	isMelaketAgentAndCanFilterAllTasks: 'melaketf',
 	isCheckerAgent: 'checker',
 	isCheckerAndCanEdit: 'checkerm',
 	isLikutManager: 'likutmanager',
@@ -184,6 +184,7 @@ export class LikutService {
 		return (
 			this.likutAdminState(userAdminToValue.isMelaketAgentAndCanGoOverQuantities) ||
 			this.likutAdminState(userAdminToValue.isMelaketAgentAndCanAddNewItems) ||
+			this.likutAdminState(userAdminToValue.isMelaketAgentAndCanFilterAllTasks) ||
 			this.likutAdminState(userAdminToValue.isCheckerAndCanEdit)
 		);
 	}
@@ -196,6 +197,9 @@ export class LikutService {
 	}
 	get isMelaketAgentAndCanAddNewItems() {
 		return this.likutAdminState(userAdminToValue.isMelaketAgentAndCanAddNewItems);
+	}
+	get isMelaketAgentAndCanFilterAllTasks() {
+		return this.likutAdminState(userAdminToValue.isMelaketAgentAndCanFilterAllTasks);
 	}
 
 	get isCheckerAgent() {

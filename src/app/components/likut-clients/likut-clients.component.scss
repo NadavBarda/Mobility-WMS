@@ -22,7 +22,7 @@
 	.example-viewport {
 		--top: 9.6rem;
 
-		&.bizoim {
+		&.bizoim,&.with-filter {
 			--top: 13.1rem;
 		}
 	}

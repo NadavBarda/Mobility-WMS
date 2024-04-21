@@ -71,7 +71,7 @@ export type LikutMainSQL = {
 	AreaId?: string | null;
 	AreaName?: string;
 	LineNum: number;
-	// Filter1?: string | null;
+	Filter?: string | null;
 };
 
 export type LikutTaskDisplayWithAssignment = LikutDisplayMain & {
@@ -116,7 +116,7 @@ export const LStatuses = {
 } as const;
 
 type LikutDisplayBase = { clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: LikutStatus };
-type LikutFromLikutMain = { teudot: Record<string, LikutMainSQL>; address: string; city: string; quantitiesMatch: boolean };
+type LikutFromLikutMain = { teudot: Record<string, LikutMainSQL>; address: string; city: string; quantitiesMatch: boolean; filter?: string[] };
 
 export type LikutDisplayMain = LikutDisplayBase & LikutFromLikutMain;
 

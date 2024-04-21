@@ -19,6 +19,7 @@ export class TaskTextVisibilityPipe implements PipeTransform {
 			case 'melaket':
 			case 'melaketm':
 			case 'melaketa':
+			case 'melaketf':
 				return taskStatus === '2' || taskStatus === '6';
 			case 'checker':
 			case 'checkerm':
