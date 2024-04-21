@@ -6143,14 +6143,18 @@
 	<div class="product-detail-add__popup popup__content">
 		<div class="popup__close" (click)="displayedFathersWithState$.next([])" style="margin-top: 50px; background-color: black"></div>
 		<div class="product-detail__wrapper">
-			<div class="product-detail__item flex flex-column gap" style="zoom:1">
-				<div class="flex justify-evenly rtl main-menu__logo-col-title" style="color: black; zoom:1">
-					<span>{{ chosenFatherSpecialName$ | async }}</span>
-					<!-- <span style="color: var(--valid-color)">{{ total | number : '1.0-2' }}</span> -->
+			<div class="product-detail__item flex flex-column gap" style="zoom: 1">
+				<div
+					class="flex justify-evenly main-menu__logo-col-title flex flex-column text-align-center"
+					style="color: black; zoom: 1"
+					*ngIf="chosenFatherSpecialNameAndQuantities$ | async as fatherTotalAndName"
+				>
+					<span>{{ fatherTotalAndName.name }}</span>
+					<span style="color: var(--valid-color)">{{ fatherTotalAndName.totalPrice | number : '1.0-2' }}</span>
 				</div>
-				<div class="product-detail__wrapper2 custom-scrollbar" style="zoom:1">
-					<table class="report-table__table no-width" cellspacing="0" style="display: table;zoom:1">
-						<thead class="report-table__table-head"  style="zoom:1">
+				<div class="product-detail__wrapper2 custom-scrollbar" style="zoom: 1">
+					<table class="report-table__table no-width" cellspacing="0" style="display: table; zoom: 1">
+						<thead class="report-table__table-head" style="zoom: 1">
 							<tr>
 								<th class="report-table__table-head-name">פריט</th>
 								<th class="report-table__table-head-name">כמות</th>
@@ -6158,17 +6162,17 @@
 								<th class="report-table__table-head-name">מוכן</th>
 							</tr>
 						</thead>
-						<tbody class="report-table__table-body" style="zoom:1">
+						<tbody class="report-table__table-body" style="zoom: 1">
 							<tr
 								*ngFor="let father of displayedFathersWithState$ | async as fathers"
 								(click)="handleOpenFatherSonsPopup(father)"
 								[ngStyle]="{ background: father.cantInteract ? 'var(--valid-color-rgba)' : null }"
 								class="clickable"
-								style="zoom:1"
+								style="zoom: 1"
 							>
 								<td class="report-table__table-body-name">{{ father.ProductName || 'ללא שם' }}</td>
 								<td class="report-table__table-body-name">{{ father.Quantity | number : '1.0-2' }}</td>
-								<td class="report-table__table-body-name">{{ father.Price | number : '1.0-2' }}</td>
+								<td class="report-table__table-body-name">{{ father.Price * father.Quantity | number : '1.0-2' }}</td>
 								<td class="report-table__table-body-name">{{ father.isReadyToBeAdded ? '✅' : '' }}</td>
 							</tr>
 						</tbody>
@@ -6177,7 +6181,6 @@
 
 				<div class="product-detail-add__popup-row justify-evenly" *ngIf="canSubmitFathersSpecialToCartState$ | async as submitState">
 					<button mat-raised-button [disabled]="!submitState.canSubmit" (click)="addFatherSonSpecialToCart()">המשך</button>
-
 				</div>
 			</div>
 		</div>

@@ -250,8 +250,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	allSpecialsFatherToSon$ = new BehaviorSubject<Record<string, SpecialsFatherSon[]>>({});
 	// allSpecialsFatherToSonIntermediateWithQuantities$ = new BehaviorSubject<Record<string, SpecialsFatherSon[]>>({});
 	displayedFathersWithState$ = new BehaviorSubject<SpecialsFatherWithState[]>([]);
-	chosenFatherSpecialName$ = combineLatest([this.displayedFathersWithState$, this.allSpecials$]).pipe(
-		map(([fathers, allSpecials]) => (allSpecials?.length && fathers?.length ? allSpecials.find(special => special.SpecialID === fathers[0]?.SpecialID).Name : 'בחר כמויות')),
+	chosenFatherSpecialNameAndQuantities$ = combineLatest([this.displayedFathersWithState$, this.allSpecials$]).pipe(
+		map(([fathers, allSpecials]) => {
+			const totalPrice = fathers.reduce((acc, father) => acc + father.Quantity * father.Price, 0);
+			return {
+				totalPrice,
+				name: allSpecials?.length && fathers?.length ? allSpecials.find(special => special.SpecialID === fathers[0]?.SpecialID).Name : 'בחר כמויות',
+			};
+		}),
 	);
 	isFatherSpecialsPopupOpen$ = this.displayedFathersWithState$.pipe(map(fathers => fathers?.length > 0));
 	canSubmitFathersSpecialToCartState$ = this.displayedFathersWithState$.pipe(map(fathers => ({ canSubmit: fathers?.length && fathers.every(father => father.isReadyToBeAdded) })));
