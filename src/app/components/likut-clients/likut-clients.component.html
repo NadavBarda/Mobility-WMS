@@ -79,7 +79,7 @@
 						<div class="header__block justify-evenly" *ngIf="filters.length">
 							<mat-form-field dir="rtl" style="text-align: right">
 								<mat-select multiple [formControl]="filterFormControl">
-									<mat-option *ngFor="let filter of filters">{{ filter }}</mat-option>
+									<mat-option [value]="filter" *ngFor="let filter of filters">{{ filter }}</mat-option>
 								</mat-select>
 							</mat-form-field>
 						</div>

@@ -90,7 +90,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	filters$ = new BehaviorSubject<string[]>([]);
 	filterFormControl = new FormControl<string[]>([]);
-	filterFormControl$ = this.filterFormControl.valueChanges.pipe(startWith([]));
+	filterFormControl$ = this.filterFormControl.valueChanges.pipe(startWith(<string[]>[]));
 
 	allTeudotNewRoute: LikutMainSQL[] = [];
 	allTeudotNewRouteObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<TeudaNum, LikutMainSQL>>> = new BehaviorSubject({});
