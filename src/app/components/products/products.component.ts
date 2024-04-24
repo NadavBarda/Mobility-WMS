@@ -7478,6 +7478,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			relevantFatherSpecialIDs = this.allFatherSpecials.reduce((prev, curr) => {
 				prev[curr.ProductId] ||= [];
 				prev[curr.ProductId].push(curr.SpecialID);
+				// TODO Find out if sons should be marked as well
+				// if (this.allSonSpecials.length){
+				// 	const sons = this.allSonSpecials.filter(son => son.FatherID === curr.ID);
+				// 	for (const son of sons) {
+				// 		prev[son.ProductId] ||= [];
+				// 		prev[son.ProductId].push(curr.SpecialID);
+				// 	}
+				// }
 				return prev;
 			}, {});
 		}
