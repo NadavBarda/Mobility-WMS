@@ -1070,6 +1070,11 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		if (this.isPODSupplied) {
 			this.title = this._text.store.manageSuppliedTruckDistribution;
 		}
+
+		if (this.isConcentratedReport){
+			this.title = this._text.store.concentratedReport;
+		
+		}
 	}
 
 	overrideTableHeaders(to: 'default' | 'no-status' | 'part' | 'assignment' | 'concentrated' = 'default') {

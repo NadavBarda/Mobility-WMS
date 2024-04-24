@@ -13,7 +13,7 @@
 	transition: all 0.2s ease-in-out;
 	@include custom-scrollbar;
 
-	&.bizoim {
+	&.bizoim,&.with-filter {
 		--top: 248px;
 	}
 }
