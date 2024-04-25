@@ -151,6 +151,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	shouldAllowAgentSelection$ = new BehaviorSubject(false);
 	shouldAllowDoctypeSelection$ = new BehaviorSubject(false);
 	shouldAllowTimeSelection$ = new BehaviorSubject(false);
+	// shouldAllowBlockSelection$ = new BehaviorSubject(false);
 
 	addProductPressed = false;
 
@@ -440,6 +441,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			this.shouldAllowAgentSelection$.next(MsgTypeOptions[type].agents);
 			this.shouldAllowTimeSelection$.next(MsgTypeOptions[type].timeSensitive);
 			this.shouldAllowDoctypeSelection$.next(MsgTypeOptions[type].doctypes);
+			// this.shouldAllowBlockSelection$.next(MsgTypeOptions[type].block);
 		});
 
 		for (const { valueChange, affected, subject } of shouldAffectAll) {
@@ -492,11 +494,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	}
 
 	async handleFormSubmit() {
-		console.log(this.form);
 		this.form.markAllAsTouched();
 		if (this.form.invalid) return;
-
-		// this._loading.changeLoadingStatuses({ isLoading: true });
 
 		const { Active, Msg, MsgType, time, Name, agents, clients, shouldAffectAllAgents, shouldAffectAllDoctypes, shouldAffectAllClients, shouldBlockAgent, StartDate, EndDate } = this.form.value;
 
@@ -508,11 +507,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			CreateDate: new Date().toISOString(),
 			JSON: {},
 		};
-
-		// const addDay = (date: Date): Date => {
-		// 	date.setDate(new Date(date).getDate() + 1);
-		// 	return date;
-		// };
 
 		const setTimeZero = (date: Date): Date => {
 			date.setHours(0);

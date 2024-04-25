@@ -17,14 +17,15 @@
 /***************************************************************************************************
  * BROWSER POLYFILLS
  */
-
-window.structuredClone ||= function (obj: any) {
-	console.log('using polyfill structuredClone');
-	if (obj === undefined || obj === null) {
-		return obj;
-	}
-	return JSON.parse(JSON.stringify(obj));
-};
+if (!window['structuredClone']) {
+	window.structuredClone = function <T = unknown>(obj: unknown): T {
+		console.log('using polyfill structuredClone');
+		if (obj === undefined || obj === null) {
+			return obj;
+		}
+		return JSON.parse(JSON.stringify(obj));
+	};
+}
 
 /**
  * By default, zone.js will patch all possible macroTask and DomEvents

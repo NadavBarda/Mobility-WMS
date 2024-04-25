@@ -1,4 +1,5 @@
 import { CalOptions, HebrewCalendar, Location } from '@hebcal/core';
+import { ResponseFromExpress } from '../Interfaces/SQL-interfaces';
 import { Time } from '../services/util.service';
 
 export type HebrewHolidays = 'Rosh Hashana' | 'Pesach';
@@ -276,4 +277,13 @@ export function genericSimpleFilterFunction<T>(value: string | number, array: T[
 
 export function getOnlyDistinctValues<T, K extends keyof T>(array: T[], key: K): T[K][] {
 	return Array.from(new Set(array.map(item => item[key])));
+}
+
+export function createEmptyMsSQLResponse<T = void>(response: T[] = []): ResponseFromExpress<T> {
+	return {
+		output: {},
+		recordsets: [response],
+		recordset: response,
+		rowsAffected: [response.length],
+	};
 }
