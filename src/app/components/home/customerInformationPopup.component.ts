@@ -18,7 +18,7 @@ import { StoreService } from 'src/app/services/store.service';
 				<div class="grid">
 					<mat-form-field appearance="fill" style="position:sticky;top:0;background:white;z-index:1;">
 						<mat-label>Search Property</mat-label>
-						<input matInput [formControl]="searchControl" />
+						<input matInput [formControl]="searchControl" cdkFocusInitial />
 						<mat-hint>Press '/' to fill empty fields with placeholder values</mat-hint>
 					</mat-form-field>
 					<cdk-virtual-scroll-viewport itemSize="70.06" class="example-viewport custom-scrollbar">
@@ -31,7 +31,7 @@ import { StoreService } from 'src/app/services/store.service';
 			</div>
 			<div mat-dialog-actions>
 				<button mat-button type="button" (click)="onNoClick()">Cancel</button>
-				<button mat-button type="submit" cdkFocusInitial>Ok</button>
+				<button mat-button type="submit">Ok</button>
 			</div>
 		</form>
 	`,
