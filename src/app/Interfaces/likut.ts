@@ -110,6 +110,15 @@ export type LikutSubSQL = {
 	Barcode?: string;
 };
 
+export type LikutConcentratedLine = {
+	AssignedTo: LikutMainSQL['AssignedTo'];
+	ProductId: LikutSubSQL['ProductId'];
+	ProductName: LikutSubSQL['ProductName'];
+	Barcode: LikutSubSQL['Barcode'];
+	TotalQuantity: number;
+	Filter: string;
+};
+
 export const LStatuses = {
 	regular: '0',
 	isDuplicated: '5',

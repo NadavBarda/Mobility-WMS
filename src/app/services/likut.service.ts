@@ -2,12 +2,13 @@ import { EventEmitter, Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { compress } from 'lz-string';
-import { BehaviorSubject, combineLatest, map } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, shareReplay, startWith } from 'rxjs';
 import SignaturePad from 'signature_pad';
 import { LikutTaskScanHistoryComponent } from '../components/likut-task/likut-task-scan-history.component';
 import { LikutProductDisplayNewRoute } from '../components/likut-task/likut-task.component';
 import {
 	LikutAssignmentUpdateLineNum,
+	LikutConcentratedLine,
 	LikutDisplayMain,
 	LikutFinishBodyNewRoutes,
 	LikutKabalaStatus,
@@ -27,11 +28,12 @@ import {
 } from '../Interfaces/likut';
 import { AllProducts, DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
 import { AdminTypes, Users } from '../Interfaces/users';
-import { translateDateForSQLServer } from '../Utility/functions';
+import { getOnlyDistinctValues, translateDateForSQLServer } from '../Utility/functions';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { Time } from './util.service';
 import { nanoid } from 'nanoid';
+import { FormControl } from '@angular/forms';
 
 export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'melaketf', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
 
@@ -154,6 +156,10 @@ export class LikutService {
 
 	likutMekabelDoctypes$ = new BehaviorSubject<DocTypesNumToName[]>([]);
 	likutMekabelWarehouses$ = new BehaviorSubject<MekabelWarehouse[]>([]);
+
+	filters$ = new BehaviorSubject<string[]>([]);
+	filterFormControl = new FormControl<string[]>([], { nonNullable: true });
+	filterFormControl$ = this.filterFormControl.valueChanges.pipe(startWith(<string[]>[]), shareReplay(1));
 
 	taskAssigmentPopupDateChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newDate: string }>();
 	taskAssigmentPopupAgentChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newAgent: string }>();
@@ -665,5 +671,10 @@ export class LikutService {
 	assignKanbanTaskLineNum(lines: LikutAssignmentUpdateLineNum[]) {
 		const body = { lines };
 		return this._ss.patch(`${this.pathEntry}/set-assignment-linenum-kanban`, body);
+	}
+
+	buildFilters(tasks: LikutMainSQL[] | LikutConcentratedLine[]) {
+		if (!tasks.length || !('Filter' in tasks[0])) return;
+		this.filters$.next(getOnlyDistinctValues<LikutMainSQL | LikutConcentratedLine, 'Filter'>(tasks, 'Filter'));
 	}
 }

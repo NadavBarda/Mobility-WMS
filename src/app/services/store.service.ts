@@ -77,6 +77,7 @@ import { SecondGroup } from '../Interfaces/groups';
 import { StorageService } from './storage.service';
 import { Receipt, ReceiptForGvia } from '../Interfaces/receipt';
 import { decompress } from 'lz-string';
+import { createEmptyMsSQLResponse } from '../Utility/functions';
 
 type RequestArguementsWithBody = { path: string; body: Record<string, any>; params?: HttpParams };
 type RequestArguementsWithoutBody = { path: string; params?: HttpParams };
@@ -146,7 +147,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	// github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V653.8';
+	VersionNumber = 'V653.9';
 
 	SaveTeudotDohot = null;
 
@@ -1494,7 +1495,7 @@ export class StoreService {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub-history`, { TeudaNum });
 	}
 
-	getAllForLikutReport(mode: 'all' | 'all-history' | 'all-after-checker' | 'unassigned' | 'not-fulfilled' | 'no-status' | 'concentrated') {
+	getAllForLikutReport(mode: 'all' | 'all-history' | 'all-after-checker' | 'unassigned' | 'not-fulfilled' | 'no-status') {
 		let base = 'mobil/likut/get-main';
 		switch (mode) {
 			case 'all':
@@ -1509,18 +1510,6 @@ export class StoreService {
 				return this.get<LikutMainSQL>(`${base}-for-not-fulfilled`);
 			case 'no-status':
 				return this.get<LikutMainSQL>(`${base}-no-status-for-activate-likut`);
-			case 'concentrated':
-				console.log('not implemented yet, returning dummy response');
-				if (environment.development) {
-					const dummyResponse: ResponseFromExpress<LikutMainSQL> = {
-						output: {},
-						recordset: [],
-						recordsets: [[]],
-						rowsAffected: [0],
-					};
-					return of(dummyResponse);
-				}
-				return this.get<LikutMainSQL>(`${base}-concentrated`);
 
 			default:
 				return this.get<LikutMainSQL>('i should  never be reached');
@@ -1530,20 +1519,11 @@ export class StoreService {
 		let base = 'mobil/likut/get-sub';
 		switch (mode) {
 			case 'concentrated':
-				console.log('not implemented yet, returning dummy response');
-				if (environment.development) {
-					const dummyResponse: ResponseFromExpress<LikutSubSQL> = {
-						output: {},
-						recordset: [],
-						recordsets: [[]],
-						rowsAffected: [0],
-					};
-					return of(dummyResponse);
-				}
-				return this.get<LikutSubSQL>(`${base}-concentrated`);
+				return this.get<LikutMainSQL & LikutSubSQL & { TotalQuantity: number; Filter: string }>(`${base}-concentrated`);
 
 			default:
-				return of({ output: {}, recordset: [], recordsets: [[]], rowsAffected: [0], message: 'i should  never be reached' });
+				console.log('i should  never be reached, returning mocked empty response');
+				return of(createEmptyMsSQLResponse<LikutMainSQL & LikutSubSQL & { TotalQuantity: number; Filter: string }>());
 		}
 	}
 

@@ -75,7 +75,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		private dialog: MatDialog,
 		public _receipts: ReceiptsService,
 		private _cc: CreditCardService,
-	) { }
+	) {}
 
 	form = this._fb.nonNullable.group({
 		ClientSearch: [''],
@@ -88,15 +88,12 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	Loading = false;
 	hasReports = false;
 
-	filters$ = new BehaviorSubject<string[]>([]);
-	filterFormControl = new FormControl<string[]>([], { nonNullable: true });
-	filterFormControl$ = this.filterFormControl.valueChanges.pipe(startWith(<string[]>[]));
-
 	allTeudotNewRoute: LikutMainSQL[] = [];
 	allTeudotNewRouteObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<TeudaNum, LikutMainSQL>>> = new BehaviorSubject({});
 	allTeudotNewRouteTeudotDisplay$: BehaviorSubject<LikutDisplayMain[]> = new BehaviorSubject([]);
-	allTeudotNewRouteTeudotDisplayWithFitlers$ = combineLatest([this.allTeudotNewRouteTeudotDisplay$, this.filterFormControl$]).pipe(
+	allTeudotNewRouteTeudotDisplayWithFitlers$ = combineLatest([this.allTeudotNewRouteTeudotDisplay$, this._likut.filterFormControl$]).pipe(
 		map(([allTeudotNewRoute, filters]) => {
+			console.log({ filters, allTeudotNewRoute });
 			if (!filters.length) return allTeudotNewRoute;
 			return allTeudotNewRoute.filter(teuda => filters.filter(filter => teuda.filter?.includes(filter)).length);
 		}),
@@ -192,6 +189,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
+		this._likut.filterFormControl.setValue(this._likut.filterFormControl.value);
 		this.resolvePageMode();
 
 		this.resetParameters();
@@ -460,7 +458,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 							if (!pdf) continue;
 							try {
 								await fetch(`${this._ss.CustomerInformation.CustServer}/docout/${pdf}`);
-							} catch (error) { }
+							} catch (error) {}
 						}
 
 						resolve();
@@ -839,12 +837,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		console.log(this.allTeudotNewRouteObject$.value);
 
 		if (this._likut.isMelaketAgentAndCanFilterAllTasks) {
-			// if (environment.development) {
-			// 	for (const teuda of this.allTeudotNewRoute) {
-			// 		teuda.Filter = Math.random() > 0.5 ? 'פתוח' : 'סגור';
-			// 	}
-			// }
-			this.filters$.next(getOnlyDistinctValues(this.allTeudotNewRoute, 'Filter'));
+			this._likut.filters$.next(getOnlyDistinctValues(this.allTeudotNewRoute, 'Filter'));
 		}
 	}
 
@@ -1156,42 +1149,42 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			const clients = !len
 				? this.AllClients
 				: Object.values(this.AllClients)
-					.filter(client => {
-						if (len && len <= 2) {
-							if ((client.clientName ?? '').toLowerCase().slice(0, len) === clientSearchValue || (client.clientId ?? '').toLowerCase().slice(0, len) === clientSearchValue) {
-								return true;
+						.filter(client => {
+							if (len && len <= 2) {
+								if ((client.clientName ?? '').toLowerCase().slice(0, len) === clientSearchValue || (client.clientId ?? '').toLowerCase().slice(0, len) === clientSearchValue) {
+									return true;
+								}
+								return false;
 							}
-							return false;
-						}
-						if (len > 2) {
-							const splitValue = clientSearchValue.split(' ');
+							if (len > 2) {
+								const splitValue = clientSearchValue.split(' ');
 
-							let counter = 0;
+								let counter = 0;
 
-							const clientNameWithoutSpaces = client.clientName.replace(/\s/g, '').toLowerCase(),
-								clientidWitoutSpaces = client.clientId.replace(/\s/g, '').toLowerCase();
+								const clientNameWithoutSpaces = client.clientName.replace(/\s/g, '').toLowerCase(),
+									clientidWitoutSpaces = client.clientId.replace(/\s/g, '').toLowerCase();
 
-							// V8 optimizes this if statement
-							if (typeof clientNameWithoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string') {
-								for (let j = 0; j < splitValue.length; j++) {
-									if ((clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[j]) > -1) || (clientidWitoutSpaces && clientidWitoutSpaces.indexOf(splitValue[j]) > -1)) {
-										counter++;
+								// V8 optimizes this if statement
+								if (typeof clientNameWithoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string') {
+									for (let j = 0; j < splitValue.length; j++) {
+										if ((clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[j]) > -1) || (clientidWitoutSpaces && clientidWitoutSpaces.indexOf(splitValue[j]) > -1)) {
+											counter++;
+										}
 									}
 								}
-							}
 
-							if (counter === splitValue.length) {
-								return true;
-							}
+								if (counter === splitValue.length) {
+									return true;
+								}
 
-							return false;
-						}
-						return true;
-					})
-					.reduce((p, c) => {
-						p[c.clientId] = c;
-						return p;
-					}, {});
+								return false;
+							}
+							return true;
+						})
+						.reduce((p, c) => {
+							p[c.clientId] = c;
+							return p;
+						}, {});
 
 			if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
 				console.log(values);
@@ -1250,42 +1243,42 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			const clients = !len
 				? this.AllClients
 				: Object.values(this.AllClients)
-					.filter(client => {
-						if (len && len <= 2) {
-							if ((client.clientName ?? '').toLowerCase().slice(0, len) === clientSearchValue || (client.clientId ?? '').toLowerCase().slice(0, len) === clientSearchValue) {
-								return true;
+						.filter(client => {
+							if (len && len <= 2) {
+								if ((client.clientName ?? '').toLowerCase().slice(0, len) === clientSearchValue || (client.clientId ?? '').toLowerCase().slice(0, len) === clientSearchValue) {
+									return true;
+								}
+								return false;
 							}
-							return false;
-						}
-						if (len > 2) {
-							const splitValue = clientSearchValue.split(' ');
+							if (len > 2) {
+								const splitValue = clientSearchValue.split(' ');
 
-							let counter = 0;
+								let counter = 0;
 
-							const clientNameWithoutSpaces = client.clientName.replace(/\s/g, '').toLowerCase(),
-								clientidWitoutSpaces = client.clientId.replace(/\s/g, '').toLowerCase();
+								const clientNameWithoutSpaces = client.clientName.replace(/\s/g, '').toLowerCase(),
+									clientidWitoutSpaces = client.clientId.replace(/\s/g, '').toLowerCase();
 
-							// V8 optimizes this if statement
-							if (typeof clientNameWithoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string') {
-								for (let j = 0; j < splitValue.length; j++) {
-									if ((clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[j]) > -1) || (clientidWitoutSpaces && clientidWitoutSpaces.indexOf(splitValue[j]) > -1)) {
-										counter++;
+								// V8 optimizes this if statement
+								if (typeof clientNameWithoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string') {
+									for (let j = 0; j < splitValue.length; j++) {
+										if ((clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[j]) > -1) || (clientidWitoutSpaces && clientidWitoutSpaces.indexOf(splitValue[j]) > -1)) {
+											counter++;
+										}
 									}
 								}
-							}
 
-							if (counter === splitValue.length) {
-								return true;
-							}
+								if (counter === splitValue.length) {
+									return true;
+								}
 
-							return false;
-						}
-						return true;
-					})
-					.reduce((p, c) => {
-						p[c.clientId] = c;
-						return p;
-					}, {});
+								return false;
+							}
+							return true;
+						})
+						.reduce((p, c) => {
+							p[c.clientId] = c;
+							return p;
+						}, {});
 
 			this.allTeudotLikutMekabelTeudotDisplay$.next(
 				values.filter(cl => {
@@ -1349,37 +1342,37 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			const clients = !len
 				? this.AllClients
 				: Object.values(this.AllClients)
-					.filter(client => {
-						if (len < 3) {
-							return (client.clientName ?? '').toLowerCase().slice(0, len) === clientSearchValue || (client.clientId ?? '').toLowerCase().slice(0, len) === clientSearchValue;
-						}
+						.filter(client => {
+							if (len < 3) {
+								return (client.clientName ?? '').toLowerCase().slice(0, len) === clientSearchValue || (client.clientId ?? '').toLowerCase().slice(0, len) === clientSearchValue;
+							}
 
-						const splitValue = clientSearchValue.split(' ');
+							const splitValue = clientSearchValue.split(' ');
 
-						let counter = 0;
+							let counter = 0;
 
-						const clientNameWithoutSpaces = client.clientName.replace(/\s/g, '').toLowerCase(),
-							clientidWitoutSpaces = client.clientId.replace(/\s/g, '').toLowerCase();
+							const clientNameWithoutSpaces = client.clientName.replace(/\s/g, '').toLowerCase(),
+								clientidWitoutSpaces = client.clientId.replace(/\s/g, '').toLowerCase();
 
-						// V8 optimizes this if statement
-						if (typeof clientNameWithoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string') {
-							for (let i = 0; i < splitValue.length; i++) {
-								if ((clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[i]) > -1) || (clientidWitoutSpaces && clientidWitoutSpaces.indexOf(splitValue[i]) > -1)) {
-									counter++;
+							// V8 optimizes this if statement
+							if (typeof clientNameWithoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string') {
+								for (let i = 0; i < splitValue.length; i++) {
+									if ((clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[i]) > -1) || (clientidWitoutSpaces && clientidWitoutSpaces.indexOf(splitValue[i]) > -1)) {
+										counter++;
+									}
 								}
 							}
-						}
 
-						if (counter === splitValue.length) {
-							return true;
-						}
+							if (counter === splitValue.length) {
+								return true;
+							}
 
-						return false;
-					})
-					.reduce((p, c) => {
-						p[c.clientId] = c;
-						return p;
-					}, {});
+							return false;
+						})
+						.reduce((p, c) => {
+							p[c.clientId] = c;
+							return p;
+						}, {});
 
 			this.allTruckDistributionTeudotDisplay$.next(len ? values.filter(v => clients[v.clientid]) : values);
 			return;
@@ -1418,37 +1411,37 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			const clients = !len
 				? this.AllClients
 				: Object.values(this.AllClients)
-					.filter(client => {
-						if (len < 3) {
-							return (client.clientName ?? '').toLowerCase().slice(0, len) === clientSearchValue || (client.clientId ?? '').toLowerCase().slice(0, len) === clientSearchValue;
-						}
+						.filter(client => {
+							if (len < 3) {
+								return (client.clientName ?? '').toLowerCase().slice(0, len) === clientSearchValue || (client.clientId ?? '').toLowerCase().slice(0, len) === clientSearchValue;
+							}
 
-						const splitValue = clientSearchValue.split(' ');
+							const splitValue = clientSearchValue.split(' ');
 
-						let counter = 0;
+							let counter = 0;
 
-						const clientNameWithoutSpaces = client.clientName.replace(/\s/g, '').toLowerCase(),
-							clientidWitoutSpaces = client.clientId.replace(/\s/g, '').toLowerCase();
+							const clientNameWithoutSpaces = client.clientName.replace(/\s/g, '').toLowerCase(),
+								clientidWitoutSpaces = client.clientId.replace(/\s/g, '').toLowerCase();
 
-						// V8 optimizes this if statement
-						if (typeof clientNameWithoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string') {
-							for (let i = 0; i < splitValue.length; i++) {
-								if ((clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[i]) > -1) || (clientidWitoutSpaces && clientidWitoutSpaces.indexOf(splitValue[i]) > -1)) {
-									counter++;
+							// V8 optimizes this if statement
+							if (typeof clientNameWithoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string') {
+								for (let i = 0; i < splitValue.length; i++) {
+									if ((clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[i]) > -1) || (clientidWitoutSpaces && clientidWitoutSpaces.indexOf(splitValue[i]) > -1)) {
+										counter++;
+									}
 								}
 							}
-						}
 
-						if (counter === splitValue.length) {
-							return true;
-						}
+							if (counter === splitValue.length) {
+								return true;
+							}
 
-						return false;
-					})
-					.reduce((p, c) => {
-						p[c.clientId] = c;
-						return p;
-					}, {});
+							return false;
+						})
+						.reduce((p, c) => {
+							p[c.clientId] = c;
+							return p;
+						}, {});
 
 			this.allTruckLoadingTeudotDisplay$.next(len ? values.filter(v => clients[v.clientid]) : values);
 			return;
@@ -1608,7 +1601,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 			try {
 				await this.markTruckTaskAsOpenedOrFree(docnums);
-			} catch (err) { }
+			} catch (err) {}
 
 			this._router.navigate(['truck-distribution', 'tasks']);
 		} catch (error) {
@@ -1902,9 +1895,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	SupplyDateTeuda = this.Date.toISOString().toString().slice(0, 10);
 
 	resetSelection(e: MouseEvent) {
-		if (!this.filterFormControl.value.length) return
+		if (!this._likut.filterFormControl.value.length) return;
 		this.stopPropogation(e);
-		this.filterFormControl.reset();
+		this._likut.filterFormControl.reset();
 	}
 
 	stopPropogation(e: MouseEvent) {

@@ -14,16 +14,17 @@
 <p>Supports scroll behavior: {{ supportsScrollBehavior }}</p>
 
 <p>MatIcon Example</p>
-<mat-icon>barcode</mat-icon>
+<div style="background: black;height:20px;width:20px;">
+	<mat-icon>barcode</mat-icon>
+</div>
 
 <p>User Agent:{{ userAgent }}</p>
 
 <p>Location: {{ location | json }}</p>
 
-<hr />
-
-<h2>Single position</h2>
-<div class="current-position">
+<div class="buttons-wrapper">
+	<hr />
+	<h2>Single position</h2>
 	<button class="primary-button" (click)="getCurrentPosition()">Get position</button>
 
 	<iframe *ngIf="!!currentPositionUrl" width="425" height="350" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" [src]="currentPositionUrl"></iframe>

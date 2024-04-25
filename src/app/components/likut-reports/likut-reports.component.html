@@ -4,17 +4,17 @@
 		<header class="header">
 			<div class="content">
 				<div class="header__block row">
-					<div class="header__arrow col image" (click)="history.back()">
+					<div class="header__arrow col image no-print" (click)="history.back()">
 						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
 					</div>
 					<div class="header__title col">{{ title }}</div>
 
-					<div class="header__burger col image" (click)="Restart()" style="text-decoration: underline">
+					<div class="header__burger col image no-print" (click)="Restart()" style="text-decoration: underline">
 						<b> איפוס </b>
 					</div>
 				</div>
 			</div>
-			<div class="report-table__row">
+			<div class="report-table__row no-print">
 				<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
 					<form [formGroup]="form">
 						<input
@@ -148,7 +148,7 @@
 				<div class="dashboard-tables__wrapper">
 					<table
 						style="font-size: 17px; position: sticky; top: 130px; z-index: 999"
-						class="filter-row"
+						class="filter-row no-print"
 						[ngStyle]="{ 'z-index': (isLikutViewPopupOpenNewRoutes$ | async) || (isTruckLoadingPopupOpen$ | async) ? '99' : '999' }"
 						*ngIf="!isTruckDistribution"
 					>
@@ -158,14 +158,18 @@
 
 						<tr>
 							<td>
-								<div class="justify-align-center">
+								<div class="justify-align-center gap">
 									<div class="report-table__button" (click)="showFilterPopup = true"></div>
+									<app-print-button></app-print-button>
 								</div>
 							</td>
 						</tr>
 					</table>
 
 					<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top">
+						<div class="show-only-in-print" style="margin-bottom: 20px; font-size: larger; text-align: center" *ngIf="isLikut">
+							{{ filterPrintDisplay$ | async }}
+						</div>
 						<b>
 							<section class="sticky-headers">
 								<table
@@ -180,7 +184,7 @@
 											<th class="report-table__table-head-code">{{ _text.store.manageReportTableHeaders1[1].text }}</th>
 											<th
 												class="report-table__table-head-quantity"
-												[ngClass]="{ 'width-60': (isAssignmentOfLikut && i === 2) || header.text === 'שורות' }"
+												[ngClass]="{ 'width-60': (isAssignmentOfLikut && i === 2) || header.text === 'שורות' || header.text === 'כמות' }"
 												*ngFor="let header of _text.store.manageReportTableHeaders1.slice(2); index as i"
 											>
 												<ng-container *ngIf="header.element === 'button'; else normalReportHeader">
@@ -259,11 +263,11 @@
 									</tbody>
 									<ng-template #concentratedReportBlock>
 										<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + (tableHeight || 1) + ')' }">
-											<tr *ngFor="let row of teudotItemsDisplayNewRoute$ | async">
-												<td class="report-table__table-body-name">{{ row.ProductId }}</td>
+											<tr *ngFor="let row of teudotItemsDisplayNewRouteShown$ | async">
+												<td class="report-table__table-body-name width-60">{{ row.ProductId }}</td>
 												<td class="report-table__table-body-quantity">{{ row.Barcode }}</td>
 												<td class="report-table__table-body-quantity">{{ row.ProductName }}</td>
-												<td class="report-table__table-body-quantity">{{ row.LikutQty }}</td>
+												<td class="report-table__table-body-quantity width-60">{{ row.TotalQuantity }}</td>
 											</tr>
 										</tbody>
 									</ng-template>
@@ -378,56 +382,73 @@
 			<div class="report-table-popup__content">
 				<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding"></div>
 				<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
-					<div class="report-table-popup__box">
-						<span class="report-table-popup__content-title">בחירת תקופה</span>
-						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
-							<label class="report-table-popup__label">
-								<div class="report-table-popup__label-title report-table-popup__label-title_gray">מתאריך</div>
-								<form [formGroup]="form">
-									<input type="date" formControlName="FromDate" (change)="handleDateChange('from')" />
-								</form>
-							</label>
+					<ng-container *ngIf="!isConcentratedReport">
+						<div class="report-table-popup__box">
+							<span class="report-table-popup__content-title">בחירת תקופה</span>
+							<div class="report-table-popup__row report-table-popup__row_padding-bottom">
+								<label class="report-table-popup__label">
+									<div class="report-table-popup__label-title report-table-popup__label-title_gray">מתאריך</div>
+									<form [formGroup]="form">
+										<input type="date" formControlName="FromDate" (change)="handleDateChange('from')" />
+									</form>
+								</label>
+							</div>
+							<div class="report-table-popup__row report-table-popup__row_padding-bottom">
+								<label class="report-table-popup__label">
+									<div class="report-table-popup__label-title report-table-popup__label-title_gray">עד תאריך</div>
+									<form [formGroup]="form">
+										<input type="date" formControlName="ToDate" (change)="handleDateChange('to')" />
+									</form>
+								</label>
+							</div>
 						</div>
-						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
-							<label class="report-table-popup__label">
-								<div class="report-table-popup__label-title report-table-popup__label-title_gray">עד תאריך</div>
-								<form [formGroup]="form">
-									<input type="date" formControlName="ToDate" (change)="handleDateChange('to')" />
-								</form>
-							</label>
+
+						<ng-container *ngIf="!isNoStatus && !isAssignmentOfLikut">
+							<div class="report-table-popup__box">
+								<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+									<span class="report-table-popup__content-title">מלקטים</span>
+								</div>
+								<div style="float: right; height: 75px">
+									<form [formGroup]="form" style="width: 150px">
+										<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
+											<mat-select formControlName="Agent" multiple>
+												<mat-option *ngFor="let a of agentsToFilter" [value]="a">{{ a }}</mat-option>
+											</mat-select>
+										</mat-form-field>
+									</form>
+								</div>
+							</div>
+							<div class="report-table-popup__box">
+								<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+									<span class="report-table-popup__content-title">סטטוס</span>
+								</div>
+								<div style="float: right; height: 75px">
+									<form [formGroup]="form" style="width: 150px">
+										<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
+											<mat-select formControlName="Status" multiple>
+												<mat-option *ngFor="let s of statusesToFilter" [value]="s">{{ s | taskText : 'likut' }}</mat-option>
+											</mat-select>
+										</mat-form-field>
+									</form>
+								</div>
+							</div>
+						</ng-container>
+					</ng-container>
+					<div class="report-table-popup__box" *ngIf="isConcentratedReport">
+						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+							<span class="report-table-popup__content-title">פילטר</span>
+						</div>
+						<div style="float: right; height: 75px; width: 150px">
+							<form [formGroup]="form" style="width: 150px">
+								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
+									<mat-select formControlName="filterColumn" multiple>
+										<mat-option *ngFor="let s of _likut.filters$ | async" [value]="s">{{ s }}</mat-option>
+									</mat-select>
+								</mat-form-field>
+							</form>
 						</div>
 					</div>
 
-					<ng-container *ngIf="!isNoStatus && !isAssignmentOfLikut">
-						<div class="report-table-popup__box">
-							<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-								<span class="report-table-popup__content-title">מלקטים</span>
-							</div>
-							<div style="float: right; height: 75px">
-								<form [formGroup]="form" style="width: 150px">
-									<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
-										<mat-select formControlName="Agent" multiple>
-											<mat-option *ngFor="let a of agentsToFilter" [value]="a">{{ a }}</mat-option>
-										</mat-select>
-									</mat-form-field>
-								</form>
-							</div>
-						</div>
-						<div class="report-table-popup__box" *ngIf="!isConcentratedReport">
-							<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-								<span class="report-table-popup__content-title">סטטוס</span>
-							</div>
-							<div style="float: right; height: 75px">
-								<form [formGroup]="form" style="width: 150px">
-									<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
-										<mat-select formControlName="Status" multiple>
-											<mat-option *ngFor="let s of statusesToFilter" [value]="s">{{ s | taskText : 'likut' }}</mat-option>
-										</mat-select>
-									</mat-form-field>
-								</form>
-							</div>
-						</div>
-					</ng-container>
 					<div class="report-table-popup__box" *ngIf="shouldShowAreaColumnInNoStatus">
 						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
 							<span class="report-table-popup__content-title">אזור</span>
