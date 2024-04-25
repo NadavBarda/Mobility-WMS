@@ -8,6 +8,7 @@ import { LikutTaskScanHistoryComponent } from '../components/likut-task/likut-ta
 import { LikutProductDisplayNewRoute } from '../components/likut-task/likut-task.component';
 import {
 	LikutAssignmentUpdateLineNum,
+	LikutConcentratedLine,
 	LikutDisplayMain,
 	LikutFinishBodyNewRoutes,
 	LikutKabalaStatus,
@@ -27,7 +28,7 @@ import {
 } from '../Interfaces/likut';
 import { AllProducts, DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
 import { AdminTypes, Users } from '../Interfaces/users';
-import { translateDateForSQLServer } from '../Utility/functions';
+import { getOnlyDistinctValues, translateDateForSQLServer } from '../Utility/functions';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { Time } from './util.service';
@@ -670,5 +671,10 @@ export class LikutService {
 	assignKanbanTaskLineNum(lines: LikutAssignmentUpdateLineNum[]) {
 		const body = { lines };
 		return this._ss.patch(`${this.pathEntry}/set-assignment-linenum-kanban`, body);
+	}
+
+	buildFilters(tasks: LikutMainSQL[] | LikutConcentratedLine[]) {
+		if (!tasks.length || !('Filter' in tasks[0])) return;
+		this.filters$.next(getOnlyDistinctValues<LikutMainSQL | LikutConcentratedLine, 'Filter'>(tasks, 'Filter'));
 	}
 }

@@ -186,11 +186,16 @@
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReportLikut }}</div>
 							</div>
-							<div class="menu__item no-margin" tabindex="0" *ngIf="_likut.canSeeConcentratedReport" (click)="handleSubAppNavigation({ mode: 'likut', route: 'concentrated-quantities' })">
-								<img src="/assets/images/reports.svg" alt="mobility" />
-								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.concentratedReport }}</div>
-							</div>
 						</ng-container>
+						<div
+							class="menu__item no-margin"
+							tabindex="0"
+							*ngIf="(_likut.isLikutManager || _likut.isMelaketAgentAndCanFilterAllTasks) && _likut.canSeeConcentratedReport"
+							(click)="handleSubAppNavigation({ mode: 'likut', route: 'concentrated-quantities' })"
+						>
+							<img src="/assets/images/reports.svg" alt="mobility" />
+							<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.concentratedReport }}</div>
+						</div>
 						<ng-container *ngIf="!_likut.isLikutManager">
 							<div class="menu__item no-margin" tabindex="0" *ngIf="!_likut.isMekabel; else likutMekabelBlock" (click)="handleSubAppNavigation({ mode: 'likut', route: 'clients' })">
 								<img src="/assets/images/customers.svg" alt="mobility" />

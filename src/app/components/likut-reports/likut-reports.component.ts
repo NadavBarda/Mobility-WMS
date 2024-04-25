@@ -4,8 +4,8 @@ import { MatSelectChange } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith } from 'rxjs';
-import { LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
+import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith, shareReplay } from 'rxjs';
+import { LikutConcentratedLine, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
 import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 import { TruckDistributionNotFulfilled, TruckDistributionPODSupplied, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingAssignmentTable, TruckLoadingMainSQL, TruckLoadingUsers } from 'src/app/Interfaces/truck-loading';
@@ -66,6 +66,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		Status: [<string[]>[]],
 		areas: [<string[]>[]],
 		ClientSearch: [''],
+		filterColumn: [<string[]>[]],
 	});
 
 	agentsToFilter = [];
@@ -104,9 +105,27 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	allTeudotNewRoutesObject$: BehaviorSubject<Record<string, LikutMainSQL[]>> = new BehaviorSubject({});
 	teudotDisplayNewRoute$: BehaviorSubject<LikutDisplayNewRoute[]> = new BehaviorSubject([]);
 
-	allTeudotItemsNewRoutes: LikutSubSQL[] = [];
-	allTeudotItemsNewRoutesObject$: BehaviorSubject<Record<string, LikutSubSQL[]>> = new BehaviorSubject({});
-	teudotItemsDisplayNewRoute$: BehaviorSubject<LikutSubSQL[]> = new BehaviorSubject([]);
+	teudotItemsDisplayNewRoute$: BehaviorSubject<LikutConcentratedLine[]> = new BehaviorSubject([]);
+	teudotItemsDisplayNewRouteShown$ = combineLatest([
+		this.teudotItemsDisplayNewRoute$,
+		this.form.controls.ClientSearch.valueChanges.pipe(startWith('')),
+		this.form.controls.filterColumn.valueChanges.pipe(startWith([])),
+	]).pipe(
+		map(([tasks, inputValue, filters]: [LikutConcentratedLine[], string, string[]]) => {
+			if (filters.length) {
+				tasks = tasks.filter(task => filters.includes(task.Filter));
+			}
+			return genericSearchingFunctionWithoutNullChecks(inputValue, tasks, ['ProductId', 'ProductName', 'AssignedTo', 'Barcode'], 400);
+		}),
+	);
+
+	filterPrintDisplay$ = this.form.controls.filterColumn.valueChanges.pipe(
+		startWith([]),
+		map(filters => {
+			return `סינון: ${filters.length ? filters.join(' , ') : 'ללא'}.`;
+		}),
+		shareReplay(1),
+	);
 
 	truckLoadingAllAssignments$: BehaviorSubject<TruckLoadingAssignmentTable[]> = new BehaviorSubject([]);
 	truckLoadingAllUsers$: BehaviorSubject<TruckLoadingUsers[]> = new BehaviorSubject([]);
@@ -599,13 +618,18 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 					// res = likutConcentratedReportMock as ResponseFromExpress<LikutSubSQL>;
 				}
 				if (typeof res === 'string') return;
-				// this.allTeudotNewRoutes = res.recordset;
+				this.teudotItemsDisplayNewRoute$.next(
+					res.recordset.map(teuda => ({
+						...teuda,
+						Barcode: teuda.Barcode || '',
+					})),
+				);
 
-				this.buildAllTeudotObject('likutNewRoutes');
+				this.buildAllTeudotObject('likutNewRoutesItems');
 
-				this.refreshSubjectNewLikutRoutes('teudotDisplay');
+				this.refreshSubjectNewLikutItemsRoutes('teudotDisplay');
 
-				this.refreshSubjectNewLikutRoutes('totalLikut');
+				this.refreshSubjectNewLikutItemsRoutes('totalLikut');
 			},
 			error: () => {
 				alert(this._text.store.taskConnectionError);
@@ -668,6 +692,11 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				this._router.navigate(['home'], { replaceUrl: true });
 			},
 		});
+	}
+
+	refreshSubjectNewLikutItemsRoutes(type: 'teudotDisplay' | 'totalLikut') {
+		const agentsSet = new Set<string>();
+		const day = Time.day;
 	}
 
 	refreshSubjectNewLikutRoutes(type: 'teudotDisplay' | 'totalLikut') {
@@ -1030,14 +1059,20 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		this.refreshSubjectNewLikutRoutes('teudotDisplay');
 	}
 
-	buildAllTeudotObject(mode: 'likutNewRoutes') {
-		this.allTeudotNewRoutesObject$.next(
-			this.allTeudotNewRoutes.reduce((p, c) => {
-				p[c.TeudaNum] ||= [];
-				p[c.TeudaNum].push(c);
-				return p;
-			}, {}),
-		);
+	buildAllTeudotObject(mode: 'likutNewRoutes' | 'likutNewRoutesItems') {
+		if (mode === 'likutNewRoutes') {
+			this.allTeudotNewRoutesObject$.next(
+				this.allTeudotNewRoutes.reduce((p, c) => {
+					p[c.TeudaNum] ||= [];
+					p[c.TeudaNum].push(c);
+					return p;
+				}, {}),
+			);
+		}
+
+		if (mode === 'likutNewRoutesItems') {
+			this._likut.buildFilters(this.teudotItemsDisplayNewRoute$.value);
+		}
 	}
 
 	handleTitle() {
@@ -1071,9 +1106,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			this.title = this._text.store.manageSuppliedTruckDistribution;
 		}
 
-		if (this.isConcentratedReport){
+		if (this.isConcentratedReport) {
 			this.title = this._text.store.concentratedReport;
-		
 		}
 	}
 
@@ -1096,7 +1130,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				arrayValues = [...arrayValues, 'שם לקוח', 'ת. אספקה', 'שורות', 'בחר מלקט'];
 				break;
 			case 'concentrated':
-				arrayValues = ['מפתח', 'ברקוד', 'שם פריט', 'כמות כוללת'];
+				arrayValues = ['מפתח', 'ברקוד', 'שם פריט', 'כמות'];
 				break;
 			default:
 				break;

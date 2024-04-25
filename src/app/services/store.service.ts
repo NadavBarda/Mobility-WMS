@@ -1530,17 +1530,7 @@ export class StoreService {
 		let base = 'mobil/likut/get-sub';
 		switch (mode) {
 			case 'concentrated':
-				console.log('not implemented yet, returning dummy response');
-				if (environment.development) {
-					const dummyResponse: ResponseFromExpress<LikutSubSQL> = {
-						output: {},
-						recordset: [],
-						recordsets: [[]],
-						rowsAffected: [0],
-					};
-					return of(dummyResponse);
-				}
-				return this.get<LikutSubSQL>(`${base}-concentrated`);
+				return this.get<LikutMainSQL & LikutSubSQL & { TotalQuantity: number; Filter: string }>(`${base}-concentrated`);
 
 			default:
 				return of({ output: {}, recordset: [], recordsets: [[]], rowsAffected: [0], message: 'i should  never be reached' });
