@@ -32,6 +32,7 @@ import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { Time } from './util.service';
 import { nanoid } from 'nanoid';
+import { FormControl } from '@angular/forms';
 
 export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'melaketf', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
 
@@ -154,6 +155,10 @@ export class LikutService {
 
 	likutMekabelDoctypes$ = new BehaviorSubject<DocTypesNumToName[]>([]);
 	likutMekabelWarehouses$ = new BehaviorSubject<MekabelWarehouse[]>([]);
+
+
+	filters$ = new BehaviorSubject<string[]>([]);
+	filterFormControl = new FormControl<string[]>([]);
 
 	taskAssigmentPopupDateChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newDate: string }>();
 	taskAssigmentPopupAgentChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newAgent: string }>();

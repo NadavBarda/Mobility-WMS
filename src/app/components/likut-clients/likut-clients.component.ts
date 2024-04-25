@@ -88,9 +88,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	Loading = false;
 	hasReports = false;
 
-	filters$ = new BehaviorSubject<string[]>([]);
-	filterFormControl = new FormControl<string[]>([], { nonNullable: true });
-	filterFormControl$ = this.filterFormControl.valueChanges.pipe(startWith(<string[]>[]));
+	filterFormControl$ = this._likut.filterFormControl.valueChanges.pipe(startWith([]));
 
 	allTeudotNewRoute: LikutMainSQL[] = [];
 	allTeudotNewRouteObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<TeudaNum, LikutMainSQL>>> = new BehaviorSubject({});
@@ -839,12 +837,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		console.log(this.allTeudotNewRouteObject$.value);
 
 		if (this._likut.isMelaketAgentAndCanFilterAllTasks) {
-			// if (environment.development) {
-			// 	for (const teuda of this.allTeudotNewRoute) {
-			// 		teuda.Filter = Math.random() > 0.5 ? 'פתוח' : 'סגור';
-			// 	}
-			// }
-			this.filters$.next(getOnlyDistinctValues(this.allTeudotNewRoute, 'Filter'));
+			this._likut.filters$.next(getOnlyDistinctValues(this.allTeudotNewRoute, 'Filter'));
 		}
 	}
 
