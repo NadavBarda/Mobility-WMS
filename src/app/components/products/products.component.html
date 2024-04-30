@@ -111,6 +111,7 @@
 					<div class="order-gray__title" *ngIf="canShowClientYaad">
 						מכירות: {{ yaadObject.tot | number : '1.0-2' }} | יעד: {{ yaadObject.yaad | number : '1.0-2' }} | {{ yaadObject.avg | number : '1.0-2' }}%
 					</div>
+					<div class="order-gray__title" *ngIf="showTotalTeudaProfitFromNumOfItems">רווחיות תעודה: {{ totalTeudaProfit | number : '1.0-2' }}%</div>
 					<!-- <div class="order-gray__title"><span>סה"כ {{_text.packQuantityText}}: {{totalQuantities.packQuantity}}</span> |<span> סה"כ יחידות: {{totalQuantities.quantity}}</span></div> -->
 				</div>
 			</div>
@@ -1777,7 +1778,7 @@
 
 							<div class="mivza-icon mivza-icon-to-left">
 								<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
-								<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+								<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" (click)="handleOpenMivzaPopup(product)" src="../../../assets/images/wizmivza.png" />
 							</div>
 
 							<div
@@ -2179,7 +2180,7 @@
 
 							<div class="mivza-icon mivza-icon-to-left">
 								<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
-								<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+								<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" (click)="handleOpenMivzaPopup(product)" src="../../../assets/images/wizmivza.png" />
 							</div>
 
 							<div
@@ -2584,7 +2585,7 @@
 
 								<div class="mivza-icon mivza-icon-to-left">
 									<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
-									<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+									<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" (click)="handleOpenMivzaPopup(product)" src="../../../assets/images/wizmivza.png" />
 								</div>
 
 								<div
@@ -3112,7 +3113,7 @@
 
 								<div class="mivza-icon mivza-icon-to-left">
 									<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
-									<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+									<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" (click)="handleOpenMivzaPopup(product)" src="../../../assets/images/wizmivza.png" />
 								</div>
 
 								<div
@@ -3481,7 +3482,7 @@
 
 								<div class="mivza-icon mivza-icon-to-left">
 									<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
-									<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+									<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" (click)="handleOpenMivzaPopup(product)" src="../../../assets/images/wizmivza.png" />
 								</div>
 
 								<div
@@ -3773,7 +3774,7 @@
 
 								<div class="mivza-icon mivza-icon-to-left">
 									<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
-									<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+									<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" (click)="handleOpenMivzaPopup(product)" src="../../../assets/images/wizmivza.png" />
 								</div>
 
 								<div
@@ -3966,7 +3967,7 @@
 
 							<div class="mivza-icon">
 								<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
-								<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+								<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" (click)="handleOpenMivzaPopup(product)" src="../../../assets/images/wizmivza.png" />
 							</div>
 
 							<div
@@ -4471,7 +4472,7 @@
 
 							<div class="mivza-icon">
 								<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
-								<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+								<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" (click)="handleOpenMivzaPopup(product)" src="../../../assets/images/wizmivza.png" />
 							</div>
 
 							<div
@@ -4878,7 +4879,7 @@
 
 							<div class="mivza-icon">
 								<img class="mivza-icon-item" *ngIf="product.mobmivza === '1'" (click)="openSpecialsPopupFiltered(product.inSpecial)" src="../../../assets/images/mobmivza.png" />
-								<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" src="../../../assets/images/wizmivza.png" />
+								<img class="mivza-icon-item" *ngIf="product.wizmivza === '1'" (click)="handleOpenMivzaPopup(product)" src="../../../assets/images/wizmivza.png" />
 							</div>
 
 							<div

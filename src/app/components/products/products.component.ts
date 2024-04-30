@@ -29,7 +29,7 @@ import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
 import { AllOrder, AllOrderOverwrites, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
-import { AllMGroup, AllProducts, ConcentratedProducts, ItemPacks, MustIncludeProducts, MustIncludeProductsParsed, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
+import { AllMGroup, AllProducts, ConcentratedProducts, ItemPacks, Mivza, MustIncludeProducts, MustIncludeProductsParsed, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
 import {
 	Special,
 	SpecialInCart,
@@ -77,6 +77,7 @@ import { MatTabChangeEvent } from '@angular/material/tabs';
 import { Product as ProductWithFilters } from 'src/app/Interfaces/product';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BarcodeService } from 'src/app/services/barcode.service';
+import { MivzaPopupComponent } from './mivza-popup/mivza-popup.component';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
 
@@ -220,6 +221,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	performance = this._ss.performance;
 
 	profitNumber = 0;
+	totalTeudaProfit = 0;
+	showTotalTeudaProfitFromNumOfItems = 0;
 
 	timeoutID: number;
 	prices$: Subscription;
@@ -552,6 +555,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (this._ss.CustomerInformation.MustIncludeProducts === '1') {
 			this._mustIncludeProducts.fetchRelevantMustIncludeProductsForCurrentTeuda();
+		}
+
+		if (this._ss.CustomerInformation.ShowTeudaProfitProductsPage > 0) {
+			this.showTotalTeudaProfitFromNumOfItems = +this._ss.CustomerInformation.ShowTeudaProfitProducts;
 		}
 
 		this.online = window.navigator.onLine;
@@ -3562,6 +3569,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		setTimeout(() => {
 			this.TotalSumOAllOrder = 0;
+			this.totalTeudaProfit = 0;
+			const shouldShowProfit = this.showTotalTeudaProfitFromNumOfItems && this.AllOrder.length >= this.showTotalTeudaProfitFromNumOfItems;
 			if (this.AllOrder.length !== 0) {
 				this.totalQuantities.quantity = 0;
 				this.totalQuantities.packQuantity = 0;
@@ -3628,6 +3637,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						this.totalQuantities.quantity += order.TeudaQuantity + order.TeudaPackQuantity * order.ItemPack;
 					}
 					this.totalQuantities.packQuantity += order.TeudaPackQuantity || 0;
+				}
+				if (shouldShowProfit) {
+					const totalSumOfAllOrder = this.TotalSumOAllOrder;
+					const totalCPPOfAllOrder = this.AllOrder.reduce((acc, order) => acc + (order.TeudaPackQuantity * (order.ItemPack || 1) + order.TeudaQuantity) * (order.CPP || 0), 0);
+
+					this.totalTeudaProfit = ((totalSumOfAllOrder - totalCPPOfAllOrder) / totalSumOfAllOrder) * 100;
 				}
 
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
@@ -8775,6 +8790,61 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					alert('בעיה בהגשת התלונה');
 				},
 			});
+	}
+
+	handleOpenMivzaPopup(product: Product2) {
+		if (!this._ss.MivzaA?.length) {
+			return;
+		}
+
+		let allProductMivza: Mivza[] = this._ss.MivzaA.filter(mivza => mivza.ItemCode.toLowerCase() === product.ProductId.toLowerCase());
+
+		if (!allProductMivza.length) {
+			if (this.isProduction) {
+				return;
+			}
+
+			allProductMivza = [
+				{
+					AgentID: '1107',
+					ClientID: '404698',
+					ItemCode: '1120010',
+					FromQty: 60,
+					ToQty: 144,
+					PriceGet: 4.9,
+					NetPriceGet: 4.9,
+					DiscountGet: 0,
+					BonusGet: 0,
+					PriceActive: true,
+					DiscountActive: false,
+					BonusActive: false,
+					Level: 1,
+					company: 1,
+				},
+				{
+					AgentID: '1107',
+					ClientID: '404698',
+					ItemCode: '1120010',
+					FromQty: 144,
+					ToQty: 999999,
+					PriceGet: 4.75,
+					NetPriceGet: 4.75,
+					DiscountGet: 0,
+					BonusGet: 0,
+					PriceActive: true,
+					DiscountActive: false,
+					BonusActive: false,
+					Level: 2,
+					company: 1,
+				},
+			];
+		}
+
+		this.dialog.open(MivzaPopupComponent, {
+			data: { mivza: allProductMivza, productName: product.Product_Name },
+			maxHeight: '80vh',
+			direction: 'rtl',
+		});
 	}
 
 	toggleProductBetweenWeightAndSingles(product: Product2) {

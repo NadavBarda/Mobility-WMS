@@ -169,6 +169,7 @@ import { DohotBizoimAzmanotTableDataComponent } from './components/dohotbizoimaz
 import { AreNumbersDifferentPipe } from './Pipes/are-numbers-different.pipe';
 import { LikutTaskScanHistoryComponent } from './components/likut-task/likut-task-scan-history.component';
 import { PrintButtonComponent } from './components/print-button/print-button.component';
+import { MivzaPopupComponent } from './components/products/mivza-popup/mivza-popup.component';
 
 @NgModule({
 	declarations: [
@@ -320,6 +321,7 @@ import { PrintButtonComponent } from './components/print-button/print-button.com
 		AreNumbersDifferentPipe,
 		LikutTaskScanHistoryComponent,
 		PrintButtonComponent,
+  MivzaPopupComponent,
 	],
 	imports: [
 		BrowserModule,
