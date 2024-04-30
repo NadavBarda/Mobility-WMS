@@ -637,15 +637,16 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this.showHideProductDetailPopup(true);
 
-		setTimeout(() => {
-			if (this.collectedInput) {
-				this.collectedInput.nativeElement.focus();
-				return;
-			}
-			if (this.collectedPacksInput) {
-				this.collectedPacksInput.nativeElement.focus();
-			}
-		}, 0);
+		// setTimeout(() => {
+		// 	if (this.isLikutScannerActive) return
+		// 	if (this.collectedInput) {
+		// 		this.collectedInput.nativeElement.focus();
+		// 		return;
+		// 	}
+		// 	if (this.collectedPacksInput) {
+		// 		this.collectedPacksInput.nativeElement.focus();
+		// 	}
+		// }, 0);
 	}
 
 	handleLikutMekabelPopupOpen(task: LikutMekabelDisplay) {

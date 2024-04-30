@@ -172,4 +172,20 @@ export class AlertService {
 		this.hasAgentsAlerts = this._ss.CustomerInformation?.AgentPersonalAlert === '1';
 		this.hasAgentsAlerts &&= !this._user.isAdmin$.value;
 	}
+
+	handleToggleBlurRootElement({ forceState }: { forceState?: 'blur' | 'unblur' } = {}) {
+		const appRoot = document.querySelector('app-root');
+		if (appRoot) {
+			switch (forceState) {
+				case 'blur':
+					appRoot.classList.add('blur');
+					break;
+				case 'unblur':
+					appRoot.classList.remove('blur');
+					break;
+				default:
+					appRoot.classList.toggle('blur');
+			}
+		}
+	}
 }

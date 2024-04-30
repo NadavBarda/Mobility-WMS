@@ -137,6 +137,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		}
 
 		if (!this.isPartOfPopup) {
+			this._alert.handleToggleBlurRootElement({ forceState: 'unblur' });
 			this._alert.handleAlertLogic(MsgType.clientCard.msgType);
 
 			if (this._ss.CustomerInformation.StartOrderFromClientCard && this.OneClientInfo.AO !== 1 && this.OneClientInfo.AM !== 1) {

@@ -130,10 +130,13 @@
 	}
 }
 
-
-.no-zoom{
-	zoom:1 !important;
-	& *{
-		zoom:1 !important;
+.no-zoom {
+	zoom: 1 !important;
+	& * {
+		zoom: 1 !important;
 	}
+}
+
+.blur {
+	filter: blur(10px);
 }

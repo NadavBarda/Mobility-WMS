@@ -19,6 +19,7 @@ import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 import { UtilService } from 'src/app/services/util.service';
 import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
 import { DoctypeService } from 'src/app/services/doctype.service';
+import { environment } from 'src/environments/environment';
 
 // type MsgText = typeof text[number];
 const activeArray = ['0', '1', '2'] as const;
@@ -151,7 +152,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	shouldAllowAgentSelection$ = new BehaviorSubject(false);
 	shouldAllowDoctypeSelection$ = new BehaviorSubject(false);
 	shouldAllowTimeSelection$ = new BehaviorSubject(false);
-	// shouldAllowBlockSelection$ = new BehaviorSubject(false);
+	shouldAllowBlockSelection$ = new BehaviorSubject(false);
 
 	addProductPressed = false;
 
@@ -441,7 +442,9 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			this.shouldAllowAgentSelection$.next(MsgTypeOptions[type].agents);
 			this.shouldAllowTimeSelection$.next(MsgTypeOptions[type].timeSensitive);
 			this.shouldAllowDoctypeSelection$.next(MsgTypeOptions[type].doctypes);
-			// this.shouldAllowBlockSelection$.next(MsgTypeOptions[type].block);
+			if (environment.development) {
+				this.shouldAllowBlockSelection$.next(MsgTypeOptions[type].block);
+			}
 		});
 
 		for (const { valueChange, affected, subject } of shouldAffectAll) {
