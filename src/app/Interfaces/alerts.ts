@@ -1,3 +1,4 @@
+import { environment } from 'src/environments/environment';
 import { AtLeast } from './util';
 
 export const alertActivity = {
@@ -32,10 +33,11 @@ export interface AlertPostBody extends AtLeast<Alert, 'Msg'> {
 // timeSensitive - only certain time
 // onlyOnce - alert only once per day/update
 // block - not implemented yet
-const baseMessageOptions = { clients: true, agents: true, doctypes: false, timeSensitive: false, onlyOnce: false, block: false } as const;
+const canUseBlock = true;
+const baseMessageOptions = { clients: true, agents: true, doctypes: false, timeSensitive: false, onlyOnce: false, block: canUseBlock } as const;
 
 export const MsgType = {
-	afterUpdateLocal: { msgText: 'התראה לסוכן', msgType: '1000', options: { ...baseMessageOptions, clients: false, onlyOnce: true } },
+	afterUpdateLocal: { msgText: 'התראה לסוכן', msgType: '1000', options: { ...baseMessageOptions, clients: false, onlyOnce: true, block: false } },
 	clientCard: { msgText: 'כניסה לכרטיס לקוח', msgType: '2000', options: { ...baseMessageOptions } },
 	enterProducts: { msgText: 'התראה בהזמנת לקוח', msgType: '3000', options: { ...baseMessageOptions, doctypes: true } },
 	enterProductsFromHour: { msgText: 'התראה בהזמנת לקוח - מתוזמנת', msgType: '3010', options: { ...baseMessageOptions, timeSensitive: true, doctypes: true } },

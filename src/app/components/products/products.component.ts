@@ -720,6 +720,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			});
 		}
 
+		this._alert.handleToggleBlurRootElement({ forceState: 'unblur' });
+
 		this._alert.handleAlertLogic(MsgType.enterProducts.msgType);
 
 		if (!this._ss.allConcentratedProducts.length && this._ss.CustomerInformation.ConcentratedProducts === '1') {

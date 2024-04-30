@@ -251,6 +251,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._receipts.refreshReceiptsParameters();
 		this._dohot.resetAll();
 		this._docMin.refresh();
+		this._alert.handleToggleBlurRootElement({ forceState: 'unblur' });
 		this.hasMinDocTeuda = this._docMin.hasMinDocTeuda;
 
 		this.online = window.navigator.onLine;
