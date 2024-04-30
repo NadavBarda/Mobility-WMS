@@ -150,7 +150,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 	multiCompany = false;
 
 	canPickSpecialsType = this._ss.CustomerInformation?.HasSpecialsType === '1';
-	canPickBonusType = this._ss.CustomerInformation?.HasSpecialsTypeBonusPacks === '1' || environment.development;
+	canPickBonusType = this._ss.CustomerInformation?.HasSpecialsTypeBonusPacks === '1';
 	typeOfSpecials = typeOfSpecials.filter(item => item.value !== specialsTypesEnum.BUY_GET); // TODO implement buy get
 
 	canSeeAddNewProductButton = true;

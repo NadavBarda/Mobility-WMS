@@ -906,16 +906,16 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		if (this._ss.OneClientInfo.CustDiscount) {
 			this.AllOrderProfit = this.AllOrderProfit - (this.AllOrderProfit * this._ss.OneClientInfo.CustDiscount) / 100;
-
-			this.TotalSumOAllOrderProfit ||= 1;
 		}
 
 		this.teudaRemark5ShowPrice = this.AllOrder?.[0]?.TeudaRemark5 || '';
 
 		// if 0
 		this.TotalSumOAllOrderProfit ||= 1;
+		// TOTAL_OF_ORDER_BEFORE = sum of TeudaTotalRow for each order.
+		// TOTAL_OF_CPP_ROW = sum of CPPTotalRow for each order.
 
-		// 								 		    TOTAL_OF_ORDER_BEFORE    -      TOTAL_OF_CPP_ROW  /    TOTAL_OF_ORDER_BEFORE    *  100
+		// 								   TOTAL_OF_ORDER_BEFORE    -   TOTAL_OF_CPP_ROW  /    TOTAL_OF_ORDER_BEFORE        *  100
 		this.TotalSumOAllOrderProfit = ((this.TotalSumOAllOrderProfit - this.AllOrderProfit) / this.TotalSumOAllOrderProfit) * 100;
 
 		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));

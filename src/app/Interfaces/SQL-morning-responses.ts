@@ -506,3 +506,20 @@ export type HearotHeadForTeuda = {
 	FName: string;
 	NewHeadLine: string;
 };
+
+export type Mivza = {
+	AgentID: string;
+	ClientID: string;
+	ItemCode: string;
+	FromQty: number;
+	ToQty: number;
+	PriceGet: number;
+	NetPriceGet: number;
+	DiscountGet: number;
+	BonusGet: number;
+	PriceActive: boolean;
+	DiscountActive: boolean;
+	BonusActive: boolean;
+	Level: number;
+	company: number;
+};

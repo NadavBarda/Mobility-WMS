@@ -17,7 +17,7 @@ export class CanLeaveTeudaPageGuard implements CanDeactivate<unknown> {
 	): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
 		if (!this._ss.canLeaveTeudaPage) {
 			this.router.navigate([currentState.url.slice(1)]);
-			this.snackbar.open('לא ניתן לעזוב את הדף לפני סיום שליחת', 'סגור', {
+			this.snackbar.open(' תעודה לא ניתן לעזוב את הדף לפני סיום שליחת', 'סגור', {
 				duration: 3000,
 				direction: 'rtl',
 				panelClass: ['snack-bar'],

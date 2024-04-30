@@ -7,6 +7,20 @@ import { specialsTypesEnum } from 'src/app/Interfaces/special';
 	selector: 'app-special-dialog',
 	templateUrl: 'special-dialog.component.html',
 	styleUrls: ['../products/products.component.scss'],
+	styles: [
+		`
+			.main-menu__logo-col-title {
+				color: black;
+				font-size: 18px;
+			}
+
+			@media (min-width: 768px) {
+				.main-menu__logo-col-title {
+					font-size: 24px;
+				}
+			}
+		`,
+	],
 })
 export class SpecialInfoDialogComponent {
 	constructor(public dialogRef: MatDialogRef<SpecialInfoDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any, public _ss: StoreService) {

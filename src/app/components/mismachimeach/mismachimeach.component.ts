@@ -72,7 +72,7 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 	);
 	anyDoctypesToDuplicate$ = this.doctypes$.pipe(map(doctype => doctype.length > 0));
 
-	canDuplicate = this._ss.CustomerInformation.CanDuplicateMismachim === '1' || environment.development;
+	canDuplicate = this._ss.CustomerInformation.CanDuplicateMismachim === '1';
 	public PopDuplicate = false;
 	public ConfirmPop = false;
 
