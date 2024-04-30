@@ -76,6 +76,7 @@ import { MatTabChangeEvent } from '@angular/material/tabs';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { Product as ProductWithFilters } from 'src/app/Interfaces/product';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { BarcodeService } from 'src/app/services/barcode.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
 
@@ -104,6 +105,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private _doctypes: DoctypeService,
 		private _mustIncludeProducts: MustIncludeProductsService,
 		private snackbar: MatSnackBar,
+		private _barcode: BarcodeService,
 	) {}
 
 	form = this._fb.group({
@@ -587,6 +589,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.handleUnBlockQty();
 		this.handleBlockInputs();
 		this.resolveQuantitiesLimitations();
+
+		this._barcode.updateCharacters();
 
 		if (this._ss.CustomerInformation.CustSeeImages === '1') {
 			this.SeeImages = 1;
@@ -2214,19 +2218,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleSetupKeyListeners() {
+		// fromEvent<KeyboardEvent>(window, 'keydown').subscribe(console.log);
 		fromEvent<KeyboardEvent>(window, 'keydown')
 			.pipe(
 				takeUntil(this.destroy$),
 				filter(e => !(e.target instanceof HTMLInputElement)),
 				scan(
 					(acc, curr) => {
-						// start
-						if (curr.key === '$') {
-							return { capture: true, keys: '', done: false };
-						}
-						// end
-						if (curr.key === '!') {
-							return { capture: false, keys: acc.keys, done: true };
+						if (!acc.done) {
+							// start
+							if (curr.key === this._barcode.barcodePrefixCharacter && !acc.capture) {
+								return { capture: true, keys: '', done: false };
+							}
+							// end
+							if (curr.key === this._barcode.barcodeSuffixCharacter && acc.capture) {
+								return { capture: false, keys: acc.keys, done: true };
+							}
 						}
 						if (acc.capture) {
 							return { capture: true, keys: acc.keys + curr.key, done: false };
@@ -2236,7 +2243,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					{ capture: false, keys: '', done: false },
 				),
 				filter(acc => !acc.capture && acc.done),
-				map(acc => acc.keys),
+				map(acc => {
+					acc.done = false;
+					return acc.keys;
+				}),
 			)
 			.subscribe(barcode => {
 				this.form.controls.ProductSearch.reset('', { onlySelf: true, emitEvent: false });
@@ -2266,7 +2276,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					return;
 				}
 				// scroll cdk virtual scroller to the product
-				const index = this.AllProducts.indexOf(product);
+				const index = this.AllProducts.findIndex(p => p.ProductId === product.ProductId);
 				if (index > -1) this.virtualScroll.scrollToIndex(index);
 			});
 	}

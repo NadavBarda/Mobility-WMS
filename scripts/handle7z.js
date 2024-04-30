@@ -51,7 +51,7 @@ function resolveInitialParameters() {
 
 	const angularOutDirectory = path.join(process.cwd(), '..', 'dist');
 
-	const zipPATH = process.env.SEVEN_ZIP || process.argv[3] || '7z';
+	const zipPATH = process.env.SEVEN_ZIP || '7z';
 	const command = resolveCommandToExecute(zipPATH, shouldNotIncludeAssets, angularOutDirectory, filename);
 	return { filename, angularOutDirectory, command };
 }

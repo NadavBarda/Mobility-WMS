@@ -13,6 +13,7 @@ import { TruckDistributionSubOpened, TruckDistributionSubSQL } from 'src/app/Int
 import { TruckLoadingSubOpened, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { AlertService } from 'src/app/services/alert.service';
+import { BarcodeService } from 'src/app/services/barcode.service';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { StoreService } from 'src/app/services/store.service';
@@ -60,6 +61,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		private _util: UtilService,
 		private _idb: IndexedDBService,
 		private _acr: ActivatedRoute,
+		private _barcode: BarcodeService,
 	) {}
 
 	productSearch = new FormControl('', { nonNullable: true });
@@ -239,6 +241,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this._likut.refreshAllAdminTypes();
 		this._truckLoading.refreshAllAdminTypes();
+		this._barcode.updateCharacters();
 
 		this.resolveQuantityTypesParametersFromCustomerInformation();
 
@@ -1848,27 +1851,28 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				filter(e => !(e.target instanceof HTMLInputElement) && e.key.toLowerCase() !== 'shift'),
 				scan(
 					(acc, curr) => {
-						switch (curr.key) {
-							case '$':
+						if (!acc.done) {
+							// start
+							if (curr.key === this._barcode.barcodePrefixCharacter && !acc.capture) {
 								return { capture: true, keys: '', done: false };
-							case '!':
+							}
+							// end
+							if (curr.key === this._barcode.barcodeSuffixCharacter && acc.capture) {
 								return { capture: false, keys: acc.keys, done: true };
-
-							default:
-								break;
+							}
 						}
 						if (acc.capture) {
 							return { capture: true, keys: acc.keys + curr.key, done: false };
-						}
-						if (acc.done) {
-							return { capture: false, keys: '', done: false };
 						}
 						return acc;
 					},
 					{ capture: false, keys: '', done: false },
 				),
 				filter(acc => !acc.capture && acc.done),
-				map(acc => acc.keys),
+				map(acc => {
+					acc.done = false;
+					return acc.keys;
+				}),
 			)
 			.subscribe(barcodeScan => {
 				barcodeScan = barcodeScan.toLowerCase().replaceAll('shift', '');
