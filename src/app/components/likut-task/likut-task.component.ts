@@ -1908,7 +1908,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		barcode = barcode
 			.trim()
 			.split('')
-			.filter(char => char !== '$' && char !== '!')
+			.filter(char => char !== this._barcode.barcodePrefixCharacter && char !== this._barcode.barcodeSuffixCharacter)
 			.join('');
 
 		const weight = +barcode.slice(7, 12) / 1000;

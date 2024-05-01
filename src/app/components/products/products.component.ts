@@ -2227,7 +2227,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleSetupKeyListeners() {
-		// fromEvent<KeyboardEvent>(window, 'keydown').subscribe(console.log);
 		fromEvent<KeyboardEvent>(window, 'keydown')
 			.pipe(
 				takeUntil(this.destroy$),
@@ -3113,7 +3112,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 200);
 	}
 
-	filterOutItems(onlyIfHasTextIn: boolean): any[] {
+	filterOutItems(onlyIfHasTextIn: boolean) {
 		const array = [];
 		if (onlyIfHasTextIn) {
 			for (let y = 0; y < this.AllProductsSearch.length; y++) {
@@ -6764,7 +6763,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.updateCookiesState();
 		this.FilterProductName();
 		this.handleFilterBarcodeFromProductNames();
-		// TODO implement this
 		this.handleSetupKeyListeners();
 		this.handleSortProducts();
 		this.handleSpecialDoctype();
@@ -6819,6 +6817,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.handleHideSinglesAndPacksIfParameterIsOn();
 
+		this.handleWizMivzaProductMarking();
+
 		// this._ss.checkConnection().subscribe({
 		// 	next: () => {},
 		// 	error: res => {
@@ -6853,6 +6853,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// 		product.hidePacks = true;
 		// 	}
 		// }
+	}
+
+	handleWizMivzaProductMarking() {
+		if (!this._ss.MivzaA) return;
+
+		const mivzaProductIDs = new Set(getOnlyDistinctValues(this._ss.MivzaA as Mivza[], 'ItemCode').map(id => id.toLowerCase()));
+
+		for (const product of this.AllProductsSearch) {
+			if (mivzaProductIDs.has((product.ProductId || '').toLowerCase())) {
+				product.wizmivza = '1';
+			}
+		}
 	}
 
 	buildGroupSumStore() {
