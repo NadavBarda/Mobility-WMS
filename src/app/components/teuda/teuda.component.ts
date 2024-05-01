@@ -861,7 +861,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				order.TeudaTotalRow = order.ArizotPrice + order.YehidotPrice;
 			} else {
 				order.TeudaTotalRow = order.TeudaItemNetPrice * order.quantity;
-				if (this.hasConcentratedSpecials) {
+				if (this.hasConcentratedSpecials && order.SpecialType === specialsTypesEnum.FATHER_SON) {
 					order.TeudaTotalRow = order.TeudaItemNetPrice;
 				}
 			}

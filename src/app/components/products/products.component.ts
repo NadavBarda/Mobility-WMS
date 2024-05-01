@@ -6917,6 +6917,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}, {});
 		}
 
+
 		for (const product of this.AllProductsSearch) {
 			const itempack = this.itempackRecord[product.ProductId];
 			if (!itempack) continue;
@@ -6940,6 +6941,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.originalItempackRecord[product.ProductId] = product.ItemPack;
 			product.Unit = itempack[0].Unit;
 			product.ItemPack = itempack[0].UnitPerPack;
+
+
 		}
 
 		// console.log(this.originalItempackRecord, this.itempackRecord);
@@ -8641,6 +8644,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleWeightTypeMarking() {
+
+		// berman (20820) weight reset
+		const shouldResetWeightToOneIfReturnDocType = this.resolveIfDocIsOfReturnsType();
+
 		let orderRecord: Record<string, Product2> = {};
 
 		if (this.AllOrder?.length) {
@@ -8705,6 +8712,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				product.packsWeightMode = 'packs';
 			}
 
+			if (shouldResetWeightToOneIfReturnDocType && 'Weight' in product){
+				product.Weight = 1;
+			}
+
 			this.AllProductsSearch[i] = { ...product };
 		}
 
@@ -8723,10 +8734,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					son.originalItemPack = product.originalItemPack || 1;
 				}
 
+				if (shouldResetWeightToOneIfReturnDocType && 'Weight' in product){
+					product.Weight = 1;
+				}
 				if (product.weightMode) {
 					son.weightMode = product.weightMode;
 					son.Weight = product.Weight;
 				}
+
 
 				if (product.packsWeightMode) {
 					son.packsWeightMode = product.packsWeightMode;
