@@ -5953,7 +5953,10 @@
 										<span> ({{ specialInCart.TeudaItemNetPrice || 0 | number : '1.0-2' : 'en-US' }}) </span>
 									</div>
 								</ng-container>
-								<ng-template #noExpandedSpecialBlock> {{ ata.Name }} </ng-template>
+								<ng-template #noExpandedSpecialBlock>
+									{{ ata.Name }}
+									<!-- <span *ngIf="ata.quantity">({{ ata.TeudaItemNetPrice * ata.quantity  }})</span> -->
+								</ng-template>
 							</td>
 							<td class="report-table__table-body-name">
 								<div class="order-product__item-info-count-box" style="justify-content: center">

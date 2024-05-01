@@ -566,7 +566,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this._ss.CustomerInformation.SendCoordinates === '1' && navigator?.geolocation?.getCurrentPosition) {
+		if (this._ss.CustomerInformation.SendCoordinates === '1' && navigator.geolocation?.getCurrentPosition) {
 			try {
 				navigator.geolocation.getCurrentPosition(
 					pos => {
@@ -716,6 +716,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		for (const ord of this.AllOrder) {
 			if (typeof ord.SpecialID !== 'number') {
 				continue;
+			}
+
+			// should divide by quantity to show per unit price
+			if (!('SpecialType' in ord)) {
+				ord.dontDivideByQuantity = true;
 			}
 
 			this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };

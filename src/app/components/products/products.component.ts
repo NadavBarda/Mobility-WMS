@@ -7478,7 +7478,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			if (this.hasConcentratedSpecials) {
 				this.concentratedSpecialsCart$.next(
-					this.AllOrder.filter(ord => typeof ord.SpecialID === 'number' && ord.SpecialType !== specialsTypesEnum.NORMAL).reduce((prev, curr) => {
+					this.AllOrder.filter(ord => typeof ord.SpecialID === 'number' && ord.SpecialType && ord.SpecialType !== specialsTypesEnum.NORMAL).reduce((prev, curr) => {
 						prev[curr.SpecialID] ||= { ...curr };
 						return prev;
 					}, {}),
