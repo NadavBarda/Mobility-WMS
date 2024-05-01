@@ -2227,7 +2227,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleSetupKeyListeners() {
-		// fromEvent<KeyboardEvent>(window, 'keydown').subscribe(console.log);
 		fromEvent<KeyboardEvent>(window, 'keydown')
 			.pipe(
 				takeUntil(this.destroy$),
@@ -3113,7 +3112,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 200);
 	}
 
-	filterOutItems(onlyIfHasTextIn: boolean): any[] {
+	filterOutItems(onlyIfHasTextIn: boolean) {
 		const array = [];
 		if (onlyIfHasTextIn) {
 			for (let y = 0; y < this.AllProductsSearch.length; y++) {
@@ -6764,7 +6763,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.updateCookiesState();
 		this.FilterProductName();
 		this.handleFilterBarcodeFromProductNames();
-		// TODO implement this
 		this.handleSetupKeyListeners();
 		this.handleSortProducts();
 		this.handleSpecialDoctype();
@@ -6819,6 +6817,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.handleHideSinglesAndPacksIfParameterIsOn();
 
+		this.handleWizMivzaProductMarking();
+
 		// this._ss.checkConnection().subscribe({
 		// 	next: () => {},
 		// 	error: res => {
@@ -6853,6 +6853,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// 		product.hidePacks = true;
 		// 	}
 		// }
+	}
+
+	handleWizMivzaProductMarking() {
+		if (!this._ss.MivzaA) return;
+
+		const mivzaProductIDs = new Set(getOnlyDistinctValues(this._ss.MivzaA as Mivza[], 'ItemCode').map(id => id.toLowerCase()));
+
+		for (const product of this.AllProductsSearch) {
+			if (mivzaProductIDs.has((product.ProductId || '').toLowerCase())) {
+				product.wizmivza = '1';
+			}
+		}
 	}
 
 	buildGroupSumStore() {
@@ -6905,6 +6917,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}, {});
 		}
 
+
 		for (const product of this.AllProductsSearch) {
 			const itempack = this.itempackRecord[product.ProductId];
 			if (!itempack) continue;
@@ -6928,6 +6941,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.originalItempackRecord[product.ProductId] = product.ItemPack;
 			product.Unit = itempack[0].Unit;
 			product.ItemPack = itempack[0].UnitPerPack;
+
+
 		}
 
 		// console.log(this.originalItempackRecord, this.itempackRecord);
@@ -7463,7 +7478,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			if (this.hasConcentratedSpecials) {
 				this.concentratedSpecialsCart$.next(
-					this.AllOrder.filter(ord => typeof ord.SpecialID === 'number' && ord.SpecialType !== specialsTypesEnum.NORMAL).reduce((prev, curr) => {
+					this.AllOrder.filter(ord => typeof ord.SpecialID === 'number' && ord.SpecialType && ord.SpecialType !== specialsTypesEnum.NORMAL).reduce((prev, curr) => {
 						prev[curr.SpecialID] ||= { ...curr };
 						return prev;
 					}, {}),
@@ -8629,6 +8644,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleWeightTypeMarking() {
+
+		// berman (20820) weight reset
+		const shouldResetWeightToOneIfReturnDocType = this.resolveIfDocIsOfReturnsType();
+
 		let orderRecord: Record<string, Product2> = {};
 
 		if (this.AllOrder?.length) {
@@ -8693,6 +8712,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				product.packsWeightMode = 'packs';
 			}
 
+			if (shouldResetWeightToOneIfReturnDocType && 'Weight' in product){
+				product.Weight = 1;
+			}
+
 			this.AllProductsSearch[i] = { ...product };
 		}
 
@@ -8711,10 +8734,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					son.originalItemPack = product.originalItemPack || 1;
 				}
 
+				if (shouldResetWeightToOneIfReturnDocType && 'Weight' in product){
+					product.Weight = 1;
+				}
 				if (product.weightMode) {
 					son.weightMode = product.weightMode;
 					son.Weight = product.Weight;
 				}
+
 
 				if (product.packsWeightMode) {
 					son.packsWeightMode = product.packsWeightMode;

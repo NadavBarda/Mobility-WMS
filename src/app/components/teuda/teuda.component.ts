@@ -566,7 +566,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this._ss.CustomerInformation.SendCoordinates === '1' && navigator?.geolocation?.getCurrentPosition) {
+		if (this._ss.CustomerInformation.SendCoordinates === '1' && navigator.geolocation?.getCurrentPosition) {
 			try {
 				navigator.geolocation.getCurrentPosition(
 					pos => {
@@ -718,6 +718,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				continue;
 			}
 
+			// should divide by quantity to show per unit price
+			if (!('SpecialType' in ord)) {
+				ord.dontDivideByQuantity = true;
+			}
+
 			this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
 			const special = this.specialsInCart[ord.SpecialID];
 			ord.SpecialName = special.special[0].Name;
@@ -861,7 +866,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				order.TeudaTotalRow = order.ArizotPrice + order.YehidotPrice;
 			} else {
 				order.TeudaTotalRow = order.TeudaItemNetPrice * order.quantity;
-				if (this.hasConcentratedSpecials) {
+				if (this.hasConcentratedSpecials && order.SpecialType === specialsTypesEnum.FATHER_SON) {
 					order.TeudaTotalRow = order.TeudaItemNetPrice;
 				}
 			}

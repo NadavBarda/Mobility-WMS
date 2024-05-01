@@ -21,7 +21,7 @@ import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { AppStyleService } from 'src/app/services/app-style.service';
-import { Special, SpecialInCartObj } from 'src/app/Interfaces/special';
+import { Special, SpecialInCartObj, specialsTypesEnum } from 'src/app/Interfaces/special';
 import { OrderState, Product } from 'src/app/Interfaces/all-products';
 import { CreditOrderDoctypes } from 'src/app/Interfaces/credit-payment';
 import { CreditCardService } from 'src/app/services/credit-card.service';
@@ -3056,6 +3056,20 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						prev[curr.SpecialID] = curr;
 						return prev;
 					}, {});
+
+					if (this.hasConcentratedSpecials && special[0].SpecialType !== specialsTypesEnum.NORMAL) {
+						const bonusType = special[0].BonusType;
+						const allOrder = specialInAllOrder[special[0].SpecialID];
+						if (!allOrder) return prev;
+
+						for (const order of allOrder.order) {
+							if (bonusType === 'packs') {
+								order.TeudaBonusQuantity = normalizeNumberToMaxThreeDecimal(order.TeudaBonusQuantity * order.ItemPack);
+							}
+							prev.push(order);
+						}
+						return prev;
+					}
 
 					for (const spc of special) {
 						const { TeudaQuantity, TeudaPackQuantity, TeudaBonusQuantity, TeudaItemNetPrice, ProductID, SpecialID, ID } = spc;

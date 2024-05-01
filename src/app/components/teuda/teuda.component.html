@@ -422,7 +422,13 @@
 											<div class="order-step__product-block-box">
 												<div class="order-step__product-block-box-title">מחיר מבצע</div>
 												<div class="order-step__product-block-box-price order-step__product-block-box-price_small">
-													{{ product.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}
+													{{ product.TeudaItemNetPrice / (product.dontDivideByQuantity ? 1 : product.quantity) | number : '1.0-2' : 'en-US' }}
+												</div>
+											</div>
+											<div class="order-step__product-block-box">
+												<div class="order-step__product-block-box-title">כמות בעגלה</div>
+												<div class="order-step__product-block-box-price order-step__product-block-box-price_small">
+													{{ product.quantity | number : '1.0-2' : 'en-US' }}
 												</div>
 											</div>
 											<div class="order-step__product-block-box" *ngIf="this._ss.SeeTotalPrice !== '1'">
