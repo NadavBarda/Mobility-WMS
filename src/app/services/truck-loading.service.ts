@@ -103,8 +103,8 @@ export class TruckLoadingService {
 	users$ = new BehaviorSubject<TruckLoadingUsers[]>([]);
 	usersForAssignment$ = new BehaviorSubject<TruckLoadingUsers[]>([]);
 
-	taskAssigmentPopupDateChange = new EventEmitter<{ task: TruckLoadingTaskDisplayWithAssignment; newDate: string }>();
-	taskAssigmentPopupAgentChange = new EventEmitter<{ task: TruckLoadingTaskDisplayWithAssignment; newAgent: string }>();
+	taskAssignmentPopupDateChange = new EventEmitter<{ task: TruckLoadingTaskDisplayWithAssignment; newDate: string }>();
+	taskAssignmentPopupAgentChange = new EventEmitter<{ task: TruckLoadingTaskDisplayWithAssignment; newAgent: string }>();
 
 	private readonly pathEntry = 'mobil/truck-loading';
 

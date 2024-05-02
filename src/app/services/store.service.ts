@@ -44,6 +44,7 @@ import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate, DebtSummedPerAgentAndClient, TDashDocSub } from '../Interfaces/reports';
 import {
+	LikutConcentratedLine,
 	LikutFinishBodyNewRoutes,
 	LikutKabalaMainSQL,
 	LikutKabalaSubSQL,
@@ -147,7 +148,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	// github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V654.2';
+	VersionNumber = 'V654.3';
 
 	SaveTeudotDohot = null;
 
@@ -1519,11 +1520,11 @@ export class StoreService {
 		let base = 'mobil/likut/get-sub';
 		switch (mode) {
 			case 'concentrated':
-				return this.get<LikutMainSQL & LikutSubSQL & { TotalQuantity: number; Filter: string }>(`${base}-concentrated`);
+				return this.get<LikutConcentratedLine>(`${base}-concentrated`);
 
 			default:
 				console.log('i should  never be reached, returning mocked empty response');
-				return of(createEmptyMsSQLResponse<LikutMainSQL & LikutSubSQL & { TotalQuantity: number; Filter: string }>());
+				return of(createEmptyMsSQLResponse<LikutConcentratedLine>());
 		}
 	}
 
