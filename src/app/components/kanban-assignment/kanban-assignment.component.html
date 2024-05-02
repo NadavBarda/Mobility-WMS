@@ -82,7 +82,9 @@
 							<div cdkDropListGroup class="flex scroll-me">
 								<ng-container *ngIf="notAssignedDistribution$ | async as notAssignedDistributionArray">
 									<div class="example-container" *ngIf="notAssignedDistributionArray?.length">
-										<h2>לא משוייך</h2>
+										<h2>
+											לא משוייך <span>({{ notAssignedDistributionArray.length }})</span>
+										</h2>
 										<div cdkDropList [cdkDropListData]="notAssignedDistributionArray" class="example-list" (cdkDropListDropped)="dropDistribution($event, null)">
 											<div
 												class="rtl example-box"
@@ -119,7 +121,9 @@
 											</div>
 										</ng-container>
 										<ng-template #boxBlock>
-											<h2>{{ agent.agentID }} - {{ agent.name }}</h2>
+											<h2>
+												{{ agent.agentID }} - {{ agent.name }} <span *ngIf="agent.tasks">({{ agent.tasks.length }})</span>
+											</h2>
 											<div cdkDropList [cdkDropListData]="agent.tasks" class="example-list" (cdkDropListDropped)="dropDistribution($event, agent.agentID)">
 												<div
 													class="rtl example-box"
@@ -157,7 +161,9 @@
 							<div cdkDropListGroup class="flex scroll-me">
 								<ng-container *ngIf="notAssignedLoading$ | async as notAssignedLoadingArray">
 									<div class="example-container" *ngIf="notAssignedLoadingArray.length">
-										<h2>לא משוייך</h2>
+										<h2>
+											לא משוייך <span>({{ notAssignedLoadingArray.length }})</span>
+										</h2>
 										<div cdkDropList [cdkDropListData]="notAssignedLoadingArray" class="example-list" (cdkDropListDropped)="dropLoading($event, null)">
 											<div
 												class="rtl example-box"
@@ -193,7 +199,9 @@
 											</div>
 										</ng-container>
 										<ng-template #boxBlock>
-											<h2>{{ agent.agentID }} - {{ agent.name }}</h2>
+											<h2>
+												{{ agent.agentID }} - {{ agent.name }} <span *ngIf="agent.tasks">({{ agent.tasks.length }})</span>
+											</h2>
 											<div cdkDropList [cdkDropListData]="agent.tasks" class="example-list" (cdkDropListDropped)="dropLoading($event, agent.agentID)">
 												<div
 													class="rtl example-box"
@@ -228,7 +236,9 @@
 							<div cdkDropListGroup class="flex scroll-me">
 								<ng-container *ngIf="notAssignedLikut$ | async as notAssignedLikutArray">
 									<div class="example-container" *ngIf="notAssignedLikutArray.length">
-										<h2>לא משוייך</h2>
+										<h2>
+											לא משוייך <span>({{ notAssignedLikutArray.length }})</span>
+										</h2>
 										<div cdkDropList [cdkDropListData]="notAssignedLikutArray" class="example-list" (cdkDropListDropped)="dropLikut($event, null)">
 											<div
 												class="rtl example-box"
@@ -240,9 +250,11 @@
 												[ngClass]="{ inaccessible: (item.status | taskTextVisibility : _likut.Admin) }"
 												[cdkDragDisabled]="item.status | taskTextVisibility : _likut.Admin"
 											>
-												<span data-draggable="true">
-													<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>
-												</span>
+												<div data-draggable="true" class="flex row justify-between">
+													<div class="right-side">
+														<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>
+													</div>
+												</div>
 												<span data-draggable="true">{{ item.address }}</span>
 												<span data-draggable="true">
 													<span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot }}</span>
@@ -264,7 +276,9 @@
 											</div>
 										</ng-container>
 										<ng-template #boxBlock>
-											<h2>{{ agent.agentID }} - {{ agent.name }}</h2>
+											<h2>
+												{{ agent.agentID }} - {{ agent.name }} <span *ngIf="agent.tasks">({{ agent.tasks.length }})</span>
+											</h2>
 											<div cdkDropList [cdkDropListData]="agent.tasks" class="example-list" (cdkDropListDropped)="dropLikut($event, agent.agentID)">
 												<div
 													class="rtl example-box"
@@ -276,11 +290,22 @@
 													cdkDrag
 													[cdkDragDisabled]="item.OpenedBy || (item.status | taskTextVisibility : _likut.Admin)"
 												>
-													<span data-draggable="true">
-														<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>
-													</span>
-													<span data-draggable="true">{{ item.address }}</span>
-													<span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot }}</span>
+													<div class="flex row justify-between">
+														<div data-draggable="true">
+															<span data-draggable="true">{{ item.clientid }}</span> - <span data-draggable="true">{{ item.clientName }}</span>
+														</div>
+														<div data-draggable="true" *ngIf="item.LikutExtra1">
+															<span data-draggable="true">{{ item.LikutExtra1 }}</span>
+														</div>
+													</div>
+													<div class="flex row justify-between">
+														<span data-draggable="true">{{ item.address }}</span>
+														<span data-draggable="true" *ngIf="item.LikutExtra2">{{ item.LikutExtra2 }}</span>
+													</div>
+													<div class="flex row justify-between">
+														<span data-draggable="true">סה"כ תעודות: {{ item.totalTeudot }}</span>
+														<span data-draggable="true" *ngIf="item.LikutExtra3">{{ item.LikutExtra3 }}</span>
+													</div>
 													<span class="text-over" *ngIf="item.status | taskTextVisibility : _likut.Admin">{{ item.status | taskText : 'likut' }}</span>
 												</div>
 											</div>

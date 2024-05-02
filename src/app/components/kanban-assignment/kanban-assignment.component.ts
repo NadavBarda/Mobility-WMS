@@ -341,6 +341,14 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		});
 	}
 
+	async changeTaskToCancelledLikut(body: { teudanum: string[] }) {
+		return await new Promise<boolean>((resolve, reject) => {
+			const callbacks = updateTaskCallbacks(resolve, reject);
+
+			this._likut.cancelLikutTask(body.teudanum).subscribe(callbacks);
+		});
+	}
+
 	async changeTasksLineNum(body: (TruckDistributionAssignmentUpdateLineNum | TruckLoadingAssignmentUpdateLineNum)[]) {
 		return await new Promise<boolean>((resolve, reject) => {
 			const callbacks = updateTaskCallbacks(resolve, reject);
@@ -422,6 +430,26 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 
 		try {
 			const result = await this.changeTaskAgentLikut(body);
+
+			if (!result) {
+				throw new Error('couldnt update date');
+			}
+
+			this.updateAllTasks();
+			this.taskUpdateSuccessfullyAlert();
+		} catch (error) {
+			console.log(error);
+			alert('תקלת תקשורת');
+		}
+	}
+
+	async handlePopupTaskDeleteLikut(data: { task: LikutTaskDisplayWithAssignment }) {
+		const body = {
+			teudanum: Object.keys(data.task.teudot),
+		};
+
+		try {
+			const result = await this.changeTaskToCancelledLikut(body);
 
 			if (!result) {
 				throw new Error('couldnt update date');
@@ -614,7 +642,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	}
 
 	setupPopupChangesSubscribers() {
-		merge(this._truckDistribution.taskAssigmentPopupDateChange, this._truckLoading.taskAssigmentPopupDateChange)
+		merge(this._truckDistribution.taskAssignmentPopupDateChange, this._truckLoading.taskAssignmentPopupDateChange)
 			.pipe(takeUntil(this.destroy$))
 			.subscribe(async newValue => {
 				try {
@@ -625,7 +653,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				}
 			});
 
-		merge(this._truckDistribution.taskAssigmentPopupAgentChange, this._truckLoading.taskAssigmentPopupAgentChange)
+		merge(this._truckDistribution.taskAssignmentPopupAgentChange, this._truckLoading.taskAssignmentPopupAgentChange)
 			.pipe(takeUntil(this.destroy$))
 			.subscribe(async newValue => {
 				try {
@@ -635,11 +663,21 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 					console.error(error);
 				}
 			});
-		merge(this._likut.taskAssigmentPopupAgentChange, this._likut.taskAssigmentPopupAgentChange)
+		merge(this._likut.taskAssignmentPopupAgentChange)
 			.pipe(takeUntil(this.destroy$))
 			.subscribe(async newValue => {
 				try {
 					await this.handlePopupAgentChangeLikut(newValue);
+				} catch (error) {
+					alert('ישנה תקלת תקשורת, נסה שנית מאוחר יותר');
+					console.error(error);
+				}
+			});
+		merge(this._likut.taskAssignmentPopupCancelTask)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe(async newValue => {
+				try {
+					await this.handlePopupTaskDeleteLikut({ task: newValue });
 				} catch (error) {
 					alert('ישנה תקלת תקשורת, נסה שנית מאוחר יותר');
 					console.error(error);
@@ -864,6 +902,9 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				totalTeudot = innerValues.length,
 				quantitiesMatch = !!innerValues[0].QuantitiesMatch,
 				totalRow = innerValues.reduce((p, c) => p + +c.TotalLines, 0),
+				LikutExtra1 = innerValues[0].LikutExtra1,
+				LikutExtra2 = innerValues[0].LikutExtra2,
+				LikutExtra3 = innerValues[0].LikutExtra3,
 				LikutDate = translateDateForWebISO(innerValues[0].LikutDate).toISOString();
 			const { LineNum, OpenedBy, AssignedTo } = innerValues[0];
 			const finalValues: LikutTaskDisplayWithAssignment = {
@@ -881,6 +922,12 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				quantitiesMatch,
 				totalRow,
 			};
+			if (LikutExtra1) finalValues.LikutExtra1 = LikutExtra1;
+			if (LikutExtra2) finalValues.LikutExtra2 = LikutExtra2;
+			if (LikutExtra3) finalValues.LikutExtra3 = LikutExtra3;
+
+
+
 			return finalValues;
 		});
 		values.sort((a, b) => a.LineNum - b.LineNum);

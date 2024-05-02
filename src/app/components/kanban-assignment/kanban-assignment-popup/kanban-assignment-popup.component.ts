@@ -73,10 +73,10 @@ export class KanbanAssignmentPopupComponent implements OnInit, OnDestroy {
 
 		this.form.controls.date.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
 			if (this.determineDistributionTask(this.data)) {
-				this._truckDistribution.taskAssigmentPopupDateChange.emit({ newDate: value, task: this.data });
+				this._truckDistribution.taskAssignmentPopupDateChange.emit({ newDate: value, task: this.data });
 			}
 			if (this.determineLoadingTask(this.data)) {
-				this._truckLoading.taskAssigmentPopupDateChange.emit({ newDate: value, task: this.data });
+				this._truckLoading.taskAssignmentPopupDateChange.emit({ newDate: value, task: this.data });
 			}
 			// if (this.determineLikutTask(this.data)) {
 			// 	this._likut.taskAssigmentPopupDateChange.emit({ newDate: value, task: this.data });
@@ -86,18 +86,33 @@ export class KanbanAssignmentPopupComponent implements OnInit, OnDestroy {
 		this.form.controls.agent.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
 			value ||= null;
 			if (this.determineDistributionTask(this.data)) {
-				this._truckDistribution.taskAssigmentPopupAgentChange.emit({ newAgent: value, task: this.data });
+				this._truckDistribution.taskAssignmentPopupAgentChange.emit({ newAgent: value, task: this.data });
 			}
 			if (this.determineLoadingTask(this.data)) {
-				this._truckLoading.taskAssigmentPopupAgentChange.emit({ newAgent: value, task: this.data });
+				this._truckLoading.taskAssignmentPopupAgentChange.emit({ newAgent: value, task: this.data });
 			}
 			if (this.determineLikutTask(this.data)) {
-				this._likut.taskAssigmentPopupAgentChange.emit({ newAgent: value, task: this.data });
+				this._likut.taskAssignmentPopupAgentChange.emit({ newAgent: value, task: this.data });
 			}
 		});
 	}
 
 	onNoClick(): void {
+		this.dialogRef.close();
+	}
+
+	deleteTask() {
+		const confirmation = confirm('האם אתה בטוח שברצונך למחוק משימה זו?');
+		if (!confirmation) return;
+		// if (this.determineDistributionTask(this.data)) {
+		// 	this._truckDistribution.deleteTask(this.data);
+		// }
+		// if (this.determineLoadingTask(this.data)) {
+		// 	this._truckLoading.deleteTask(this.data);
+		// }
+		if (this.determineLikutTask(this.data)) {
+			this._likut.taskAssignmentPopupCancelTask.emit(this.data);
+		}
 		this.dialogRef.close();
 	}
 

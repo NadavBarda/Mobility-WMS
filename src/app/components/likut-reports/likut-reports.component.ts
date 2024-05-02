@@ -5,7 +5,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith, shareReplay } from 'rxjs';
-import { LikutConcentratedLine, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
+import { LikutConcentratedLine, LikutConcentratedLineDisplay, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
 import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 import { TruckDistributionNotFulfilled, TruckDistributionPODSupplied, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingAssignmentTable, TruckLoadingMainSQL, TruckLoadingUsers } from 'src/app/Interfaces/truck-loading';
@@ -105,17 +105,17 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	allTeudotNewRoutesObject$: BehaviorSubject<Record<string, LikutMainSQL[]>> = new BehaviorSubject({});
 	teudotDisplayNewRoute$: BehaviorSubject<LikutDisplayNewRoute[]> = new BehaviorSubject([]);
 
-	teudotItemsDisplayNewRoute$: BehaviorSubject<LikutConcentratedLine[]> = new BehaviorSubject([]);
+	teudotItemsDisplayNewRoute$: BehaviorSubject<LikutConcentratedLineDisplay[]> = new BehaviorSubject([]);
 	teudotItemsDisplayNewRouteShown$ = combineLatest([
 		this.teudotItemsDisplayNewRoute$,
 		this.form.controls.ClientSearch.valueChanges.pipe(startWith('')),
 		this.form.controls.filterColumn.valueChanges.pipe(startWith([])),
 	]).pipe(
-		map(([tasks, inputValue, filters]: [LikutConcentratedLine[], string, string[]]) => {
+		map(([tasks, inputValue, filters]: [LikutConcentratedLineDisplay[], string, string[]]) => {
 			if (filters.length) {
-				tasks = tasks.filter(task => filters.includes(task.Filter));
+				tasks = tasks.filter(task => filters.some(filter => task.Filter.includes(filter)));
 			}
-			return genericSearchingFunctionWithoutNullChecks(inputValue, tasks, ['ProductId', 'ProductName', 'AssignedTo', 'Barcode'], 400);
+			return genericSearchingFunctionWithoutNullChecks(inputValue, tasks, ['ProductId', 'ProductName', 'Barcode'], 400);
 		}),
 	);
 
@@ -614,18 +614,15 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	getAllConcentratedReport() {
 		this.pipeADestroyer(this._ss.getAllForLikutReportSubItems('concentrated')).subscribe({
 			next: res => {
-				if (environment.development) {
-					// res = likutConcentratedReportMock as ResponseFromExpress<LikutSubSQL>;
-				}
 				if (typeof res === 'string') return;
-				this.teudotItemsDisplayNewRoute$.next(
-					res.recordset.map(teuda => ({
-						...teuda,
-						Barcode: teuda.Barcode || '',
-					})),
-				);
+				const items = res.recordset.map(item => ({
+					...item,
+					Barcode: item.Barcode || '',
+				}));
 
-				this.buildAllTeudotObject('likutNewRoutesItems');
+				this.teudotItemsDisplayNewRoute$.next(this.createLikutNewRoutesItemsGrouped(items));
+
+				this._likut.buildFilters(items);
 
 				this.refreshSubjectNewLikutItemsRoutes('teudotDisplay');
 
@@ -1071,8 +1068,29 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		}
 
 		if (mode === 'likutNewRoutesItems') {
-			this._likut.buildFilters(this.teudotItemsDisplayNewRoute$.value);
+			// this._likut.buildFilters(this.teudotItemsDisplayNewRoute$.value);
 		}
+	}
+
+	createLikutNewRoutesItemsGrouped(teudotItems: LikutConcentratedLine[]): LikutConcentratedLineDisplay[] {
+		const reducedPerProductIDToFilters = teudotItems.reduce((p, c) => {
+			p[c.ProductId] ||= { filters: [], totalQuantity: 0 };
+			p[c.ProductId].filters.push(c.Filter);
+			p[c.ProductId].totalQuantity += c.TeudaQuantity;
+			return p;
+		}, {} as Record<string, { filters: string[]; totalQuantity: number }>);
+
+		const reducedPerProductIDToTeuda = teudotItems.reduce((p, c) => {
+			p[c.ProductId] ||= [];
+			p[c.ProductId].push(c);
+			return p;
+		}, {} as Record<string, LikutConcentratedLine[]>);
+
+		return Object.entries(reducedPerProductIDToTeuda).map(([key, value]) => ({
+			...value[0],
+			Filter: reducedPerProductIDToFilters[key].filters,
+			TotalQuantity: reducedPerProductIDToFilters[key].totalQuantity,
+		}));
 	}
 
 	handleTitle() {

@@ -6856,7 +6856,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleWizMivzaProductMarking() {
-		if (!this._ss.MivzaA || !this.useSpecialsIcons) return;
+		if (!this._ss.MivzaA || this._ss.OneClientInfo.HM !== 1 || !this.useSpecialsIcons) return;
 
 		const mivzaProductIDs = new Set(getOnlyDistinctValues(this._ss.MivzaA as Mivza[], 'ItemCode').map(id => id.toLowerCase()));
 

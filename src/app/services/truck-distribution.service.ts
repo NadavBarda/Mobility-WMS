@@ -111,8 +111,8 @@ export class TruckDistributionService {
 	// ./Guards/can-leave-page-custom.guard
 	canLeaveCurrentPage = true;
 
-	taskAssigmentPopupDateChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newDate: string }>();
-	taskAssigmentPopupAgentChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newAgent: string }>();
+	taskAssignmentPopupDateChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newDate: string }>();
+	taskAssignmentPopupAgentChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newAgent: string }>();
 
 	savedTasks$ = new BehaviorSubject<TruckDistributionSavedTask[]>([]);
 

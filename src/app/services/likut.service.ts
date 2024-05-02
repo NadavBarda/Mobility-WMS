@@ -9,6 +9,7 @@ import { LikutProductDisplayNewRoute } from '../components/likut-task/likut-task
 import {
 	LikutAssignmentUpdateLineNum,
 	LikutConcentratedLine,
+	LikutConcentratedLineDisplay,
 	LikutDisplayMain,
 	LikutFinishBodyNewRoutes,
 	LikutKabalaStatus,
@@ -161,8 +162,9 @@ export class LikutService {
 	filterFormControl = new FormControl<string[]>([], { nonNullable: true });
 	filterFormControl$ = this.filterFormControl.valueChanges.pipe(startWith(<string[]>[]), shareReplay(1));
 
-	taskAssigmentPopupDateChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newDate: string }>();
-	taskAssigmentPopupAgentChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newAgent: string }>();
+	taskAssignmentPopupDateChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newDate: string }>();
+	taskAssignmentPopupAgentChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newAgent: string }>();
+	taskAssignmentPopupCancelTask = new EventEmitter<LikutTaskDisplayWithAssignment>();
 
 	uniqueText: Partial<typeof this._text.store> = {
 		homeScreenAction: 'התחל ליקוט',
@@ -676,5 +678,9 @@ export class LikutService {
 	buildFilters(tasks: LikutMainSQL[] | LikutConcentratedLine[]) {
 		if (!tasks.length || !('Filter' in tasks[0])) return;
 		this.filters$.next(getOnlyDistinctValues<LikutMainSQL | LikutConcentratedLine, 'Filter'>(tasks, 'Filter'));
+	}
+
+	cancelLikutTask(teudaNum: string[]) {
+		return this._ss.patchMainAndTaskForLikut('assign-status-from-null-to-cancelled', teudaNum);
 	}
 }

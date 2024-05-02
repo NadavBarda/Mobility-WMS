@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, combineLatest, interval, map, startWith, Subject, takeUntil, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, interval, map, startWith, Subject, take, takeUntil, throwError } from 'rxjs';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
@@ -93,7 +93,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	allTeudotNewRouteTeudotDisplay$: BehaviorSubject<LikutDisplayMain[]> = new BehaviorSubject([]);
 	allTeudotNewRouteTeudotDisplayWithFitlers$ = combineLatest([this.allTeudotNewRouteTeudotDisplay$, this._likut.filterFormControl$]).pipe(
 		map(([allTeudotNewRoute, filters]) => {
-			console.log({ filters, allTeudotNewRoute });
+			// console.log({ filters, allTeudotNewRoute });
 			if (!filters.length) return allTeudotNewRoute;
 			return allTeudotNewRoute.filter(teuda => filters.filter(filter => teuda.filter?.includes(filter)).length);
 		}),
@@ -115,7 +115,13 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	Date = new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 
-	totalTasks$ = new BehaviorSubject(0);
+	// totalTasks$ = new BehaviorSubject(0);
+	totalTasks$ = combineLatest([
+		this.allTeudotNewRouteTeudotDisplayWithFitlers$,
+		this.allTruckLoadingTeudotDisplay$,
+		this.allTruckDistributionTeudotDisplay$,
+		this.allTeudotLikutMekabelTeudotDisplay$,
+	]).pipe(map((arrays) => arrays.reduce((acc, curr) => acc + curr.length, 0)));
 	totalTasksCompleted$ = new BehaviorSubject(0);
 
 	status$ = new BehaviorSubject(this._text.store.updatingGeneral);
@@ -1198,8 +1204,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		}
 
 		if (type === 'totalLikutNewRoute') {
-			const filtered = values.filter(cl => cl.totalRow);
-			this.totalTasks$.next(filtered.length);
+			// const filtered = values.filter(cl => cl.totalRow);
+			// // this.totalTasks$.next(filtered.length);
 			const completedStatusArray = new Set();
 			if (this._likut.isMelaketAgent) {
 				completedStatusArray.add('2');
@@ -1207,7 +1213,12 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			if (this._likut.isCheckerAgent) {
 				completedStatusArray.add('3');
 			}
-			this.totalTasksCompleted$.next(filtered.filter(likut => completedStatusArray.has(likut.status)).length);
+			this.allTeudotNewRouteTeudotDisplayWithFitlers$.pipe(take(1)).subscribe({
+				next: teudotDisplay => {
+					// this.totalTasks$.next(teudotDisplay.length);
+					this.totalTasksCompleted$.next(teudotDisplay.filter(likut => completedStatusArray.has(likut.status)).length);
+				},
+			});
 			return;
 		}
 	}
@@ -1379,7 +1390,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		}
 
 		if (type === 'truckDistributionTotals') {
-			this.totalTasks$.next(values.length);
+			// this.totalTasks$.next(values.length);
 			const completedStatusArray = new Set('1');
 
 			this.totalTasksCompleted$.next(values.filter(likut => completedStatusArray.has(likut.status)).length);
@@ -1448,7 +1459,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		}
 
 		if (type === 'truckLoadingTotals') {
-			this.totalTasks$.next(values.length);
+			// this.totalTasks$.next(values.length);
 			const completedStatusArray = new Set('1');
 
 			this.totalTasksCompleted$.next(values.filter(likut => completedStatusArray.has(likut.status)).length);

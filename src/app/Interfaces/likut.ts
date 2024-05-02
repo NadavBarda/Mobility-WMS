@@ -58,6 +58,7 @@ export type LikutMainSQL = {
 	CheckerName: string | null;
 	LikutExtra1: string | null;
 	LikutExtra2: string | null;
+	LikutExtra3?: string | null;
 	LikutDate: string | null;
 	LikutSignature: string | null;
 	CheckerSignature: string | null;
@@ -79,6 +80,9 @@ export type LikutTaskDisplayWithAssignment = LikutDisplayMain & {
 	OpenedBy: string;
 	LikutDate: string;
 	LineNum: number;
+	LikutExtra1?: string;
+	LikutExtra2?: string;
+	LikutExtra3?: string;
 	colorForBackground?: string;
 };
 
@@ -111,12 +115,15 @@ export type LikutSubSQL = {
 };
 
 export type LikutConcentratedLine = {
-	AssignedTo: LikutMainSQL['AssignedTo'];
 	ProductId: LikutSubSQL['ProductId'];
 	ProductName: LikutSubSQL['ProductName'];
 	Barcode: LikutSubSQL['Barcode'];
-	TotalQuantity: number;
+	TeudaQuantity: LikutSubSQL['TeudaQuantity'];
 	Filter: string;
+};
+export type LikutConcentratedLineDisplay = Omit<Omit<LikutConcentratedLine, 'TeudaQuantity'>, 'Filter'> & {
+	Filter: string[];
+	TotalQuantity: number;
 };
 
 export const LStatuses = {

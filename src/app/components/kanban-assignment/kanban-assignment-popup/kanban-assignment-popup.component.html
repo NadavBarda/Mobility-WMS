@@ -36,7 +36,8 @@
 			</mat-form-field>
 		</form>
 	</div>
-	<div mat-dialog-actions>
+	<div mat-dialog-actions class="justify-between">
 		<button mat-button mat-dialog-close cdkFocusInitial>סגור</button>
+		<button mat-raised-button color="warn" (click)="deleteTask()">מחק משימה</button>
 	</div>
 </ng-container>
