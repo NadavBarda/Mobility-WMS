@@ -9,7 +9,6 @@ import { LikutProductDisplayNewRoute } from '../components/likut-task/likut-task
 import {
 	LikutAssignmentUpdateLineNum,
 	LikutConcentratedLine,
-	LikutConcentratedLineDisplay,
 	LikutDisplayMain,
 	LikutFinishBodyNewRoutes,
 	LikutKabalaStatus,

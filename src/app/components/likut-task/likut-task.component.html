@@ -173,7 +173,12 @@
 											</div>
 										</div>
 										<div class="product-line-left-column-down" *ngIf="isTruckLoading">
-											<mat-checkbox color="primary" [(ngModel)]="checkboxState[line.truckTask.Barcode]" disabled (click)="handleCheckboxPress(line)"></mat-checkbox>
+											<mat-checkbox
+												color="primary"
+												[(ngModel)]="checkboxState[line.truckTask.ProductID + '-' + line.truckTask.DocNum + '-' + line.truckTask.LineNum]"
+												disabled
+												(click)="handleCheckboxPress(line)"
+											></mat-checkbox>
 										</div>
 										<!-- <div class="product-line-left-column-down" *ngIf="isTruckDistribution">
 											<mat-checkbox color="primary" [(ngModel)]="checkboxState[line.truckTask.Barcode]" (click)="handleCheckboxPress(line)"></mat-checkbox>
@@ -238,13 +243,13 @@
 											</ng-template>
 										</div>
 										<div class="product-line product-line-left flex gap justify-between position-relative">
-											<span *ngIf="(worksInBothSinglesAndPackQuantity || showLikutExtra1InParenthesis) && !dontShowParenthesisAtAll" class="product-line-left-column-up-number-itempack"
-												>({{
+											<span *ngIf="(worksInBothSinglesAndPackQuantity || showLikutExtra1InParenthesis) && !dontShowParenthesisAtAll" class="product-line-left-column-up-number-itempack">
+												({{
 													showLikutExtra1InParenthesis
 														? line.likut.LikutExtra1
 														: ((line.likut.TeudaQuantity + line.likut.TeudaPackQuantity * line.likut.ItemPack) / line.likut.ItemPack | number : '1.0-2')
-												}})</span
-											>
+												}})
+											</span>
 											<div class="product-line-left-column flex-column justify-align-center gap" *ngIf="_likut.isCheckerAgent || line.likut.LStatus !== LStatuses.isDuplicated">
 												<div class="product-line-left-column-up">
 													<div class="product-line-left-column-up-title">
@@ -265,7 +270,7 @@
 												<div class="product-line-left-column-down">
 													<mat-checkbox
 														color="primary"
-														[(ngModel)]="checkboxState[line.likut.ProductId + ' - ' + line.likut.TeudaNum]"
+														[(ngModel)]="checkboxState[line.likut.ProductId + '-' + line.likut.TeudaNum + '-' + line.likut.TeudaLineNum]"
 														[disabled]="!line.product"
 														(click)="handleCheckboxPress(line)"
 													></mat-checkbox>
