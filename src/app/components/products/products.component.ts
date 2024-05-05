@@ -3534,7 +3534,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				const levels = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-				const areQuantitiesInMivzaBoundries = totalQuantity >= mivzaA.FromQty && totalQuantity < mivzaA.ToQty;
+				const areQuantitiesInTheMivzaBoundries = totalQuantity >= mivzaA.FromQty && totalQuantity < mivzaA.ToQty;
 
 				if (mivzaA.ItemCode.toLowerCase() !== order.ProductId) continue;
 
@@ -3546,13 +3546,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					order.Price = order.ChangePrice = order.PermPrice;
 					order.ChangeDiscount = 0;
 
-					if (areQuantitiesInMivzaBoundries) {
+					if (areQuantitiesInTheMivzaBoundries) {
 						order.Price = order.ChangePrice = mivzaA.NetPriceGet;
 						order.ChangeDiscount = mivzaA.DiscountGet;
 					}
 				}
 
-				if (levels.includes(mivzaA.Level) && areQuantitiesInMivzaBoundries) {
+				if (levels.includes(mivzaA.Level) && areQuantitiesInTheMivzaBoundries) {
 					if (this._ss.OneClientInfo.HM === 1) {
 						order.TeudaBonusQuantity = mivzaA.BonusGet;
 					}

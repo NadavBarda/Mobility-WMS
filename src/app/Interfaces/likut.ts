@@ -121,10 +121,6 @@ export type LikutConcentratedLine = {
 	TeudaQuantity: LikutSubSQL['TeudaQuantity'];
 	Filter: string;
 };
-export type LikutConcentratedLineDisplay = Omit<Omit<LikutConcentratedLine, 'TeudaQuantity'>, 'Filter'> & {
-	Filter: string[];
-	TotalQuantity: number;
-};
 
 export const LStatuses = {
 	regular: '0',

@@ -25,6 +25,7 @@ import { MAX_DISCOUNT, MAX_PRODUCT_PRICE } from 'src/app/Utility/constants-produ
 import { formatNumberToMaxPrecision, genericSearchingFunction, normalizeNumber } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { SubAppModes } from '../likut-clients/likut-clients.component';
+import { getLineIdentifier } from './methods';
 // import { MAX_DISCOUNT, MAX_PRODUCT_PRICE } from '../products/products.component';
 
 type Opened = { opened?: boolean };
@@ -78,8 +79,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	AllOrder = [];
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
-	checkboxState: { [productAndTeudaNum: string]: boolean } = {};
-	validQuantitiesState: { [productAndTeudaNum: string]: boolean } = {};
+	checkboxState: { [productIDAndTeudaNumAndLineNum: string]: boolean } = {};
+	validQuantitiesState: { [productIDAndTeudaNumAndLineNum: string]: boolean } = {};
 
 	clientName: string;
 
@@ -246,7 +247,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.resolveQuantityTypesParametersFromCustomerInformation();
 
 		if (this.isLikut) {
-			this.populateCheckboxState(this.isLikutMekabel ? 'likutMekabel' : 'likutNewRoutes');
+			const mode: Parameters<typeof this.populateCheckboxState>[0] = this.isLikutMekabel ? 'likutMekabel' : 'likutNewRoutes';
+			this.populateCheckboxState(mode);
 		}
 
 		// if (this.isTruckDistribution) {
@@ -279,6 +281,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this.totalShown$.next(this.productDisplay$.value.length || this.likutProductDisplayNewRoutes$.value.length || this.likutMekabelDisplay$.value.length);
 
+		// TODO see if needs adjusted. maybe can add more than 1 product per task
 		if (this._likut.isMelaketAgentAndCanAddNewItems) {
 			this.productsAlreadyAddedSet = new Set(this._likut.likutOpenedNewRoutesState.sub.map(sub => sub.ProductId));
 		}
@@ -690,12 +693,36 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
 
-		if (!this.handleChangeValidityColor({ collected, collectedPacks, docID, itemID, packs, singles, totalQuantity })) {
+		const mode: Parameters<typeof getLineIdentifier>[0]['mode'] = this.pageMode$.value;
+
+		let identifier = '';
+		if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+			const modeTyped = mode as 'likut';
+			identifier = getLineIdentifier({ mode: modeTyped, task: this.currentlyEdittedTask.likut });
+		}
+		if (this.isProductWithTruckLoading(this.currentlyEdittedTask)) {
+			const modeTyped = mode as 'truck-loading';
+			identifier = getLineIdentifier({ mode: modeTyped, task: this.currentlyEdittedTask.truckTask });
+		}
+
+		if (this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
+			const modeTyped = mode as 'truck-distribution';
+			identifier = getLineIdentifier({ mode: modeTyped, task: this.currentlyEdittedTask.truckTask });
+		}
+
+		if (this.isLikutMekabel) {
+			const modeTyped = mode as 'likut-mekabel';
+			identifier = getLineIdentifier({ mode: modeTyped, task: this.currentlyEdittedTaskLikutMekabel.likut });
+		}
+
+		if (!this.handleChangeValidityColor({ collected, collectedPacks, lineIdentifier: identifier, packs, singles, totalQuantity })) {
 			return;
 		}
 
 		// TODO What about collectedPAcks?
-		this.checkboxState[itemID + ' - ' + docID] = this.form.controls.collected.value === totalQuantity;
+		const { collected: collectedValue, collectedPacks: collectedPacksValue } = this.form.value;
+
+		this.checkboxState[identifier] = +collectedValue + +collectedPacksValue === totalQuantity;
 
 		// console.log(this.productDisplay$.value);
 		// this._change.detectChanges();
@@ -718,33 +745,33 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		return totalQuantity;
 	}
 
-	handleChangeValidityColor(quantities: { singles: number; packs: number; itemID: string; collected: number; collectedPacks: number; docID: string; totalQuantity: number }): boolean {
-		const { singles, packs, itemID, collected, collectedPacks, docID, totalQuantity } = quantities;
+	handleChangeValidityColor(quantities: { singles: number; packs: number; lineIdentifier: string; collected: number; collectedPacks: number; totalQuantity: number }): boolean {
+		const { singles, packs, collected, collectedPacks, lineIdentifier, totalQuantity } = quantities;
 
 		if (this.isLikutMekabel) {
-			this.validQuantitiesState[itemID] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
+			this.validQuantitiesState[lineIdentifier] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
 
-			this.checkboxState[itemID] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
+			this.checkboxState[lineIdentifier] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
 			return false;
 		}
 
 		if (this.worksInBothSinglesAndPackQuantity) {
-			this.validQuantitiesState[itemID + ' - ' + docID] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
+			this.validQuantitiesState[lineIdentifier] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
 			if (this._likut.isCheckerAgent) {
 				if ('mismatchedQuantitiesToShowChecker' in this.currentlyEdittedTask) {
-					this.currentlyEdittedTask.mismatchedQuantitiesToShowChecker = !this.validQuantitiesState[itemID + ' - ' + docID];
+					this.currentlyEdittedTask.mismatchedQuantitiesToShowChecker = !this.validQuantitiesState[lineIdentifier];
 					this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
 				}
 				return false;
 			}
-			this.checkboxState[itemID + ' - ' + docID] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
+			this.checkboxState[lineIdentifier] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
 			return false;
 		}
 
-		this.validQuantitiesState[itemID + ' - ' + docID] = this.form.controls.collected.value === totalQuantity;
+		this.validQuantitiesState[lineIdentifier] = this.form.controls.collected.value === totalQuantity;
 		if (this._likut.isCheckerAgent) {
 			if ('mismatchedQuantitiesToShowChecker' in this.currentlyEdittedTask) {
-				this.currentlyEdittedTask.mismatchedQuantitiesToShowChecker = !this.validQuantitiesState[itemID + ' - ' + docID];
+				this.currentlyEdittedTask.mismatchedQuantitiesToShowChecker = !this.validQuantitiesState[lineIdentifier];
 			}
 			return false;
 		}
@@ -831,10 +858,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleCheckboxPress(line: ProductDisplay | LikutProductDisplayNewRoute) {
-		if (this.isTruckLoading && 'truckTask' in line) {
+		if (this.isProductWithTruckLoading(line) && 'truckTask' in line) {
 			if (this._truckLoading.cantCheckLoadingTask) return;
 			// line.truckTask.opened = true;
-			this.checkboxState[line.truckTask.Barcode] = !this.checkboxState[line.truckTask.Barcode];
+			const identifier = getLineIdentifier({ mode: 'truck-loading', task: line.truckTask });
+			this.checkboxState[identifier] = !this.checkboxState[identifier];
 			const notOpened = this.productDisplay$.value.filter(prod => !prod.truckTask.opened);
 			const opened = this.productDisplay$.value.filter(prod => prod.truckTask.opened);
 			this.productDisplay$.next([...notOpened, ...opened]);
@@ -849,17 +877,17 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			line.opened = true;
 			if (!line.product) return;
 
-			const { TeudaNum, ProductId } = line.likut;
-
 			this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value]);
 			this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
 
-			const state = this.checkboxState[ProductId + ' - ' + TeudaNum];
+			const identifier = getLineIdentifier({ mode: 'likut', task: line.likut });
+
+			const state = this.checkboxState[identifier];
 			if (this._likut.isCheckerAgent) {
 				this._change.detectChanges();
 				return;
 			}
-			const likutProduct = this._likut.likutOpenedNewRoutesState.sub.find(likut => likut.ProductId === line.product.ProductId && likut.TeudaNum === line.likut.TeudaNum);
+			const likutProduct = this._likut.likutOpenedNewRoutesState.sub.find(likut => likut.TeudaNum === line.likut.TeudaNum && likut.TeudaLineNum === line.likut.TeudaLineNum);
 
 			if (likutProduct) {
 				if (this.worksInBothSinglesAndPackQuantity || this.worksInSinglesQuantity) {
@@ -880,8 +908,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	handleCheckboxPressLikutMekabel(line: LikutMekabelDisplay, event: MatCheckboxChange) {
 		line.opened = true;
 
-		const { ProductId } = line.likut;
-
 		const newCheckState = event.checked;
 
 		if (this.worksInBothSinglesAndPackQuantity || this.worksInSinglesQuantity) {
@@ -892,10 +918,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			line.likut.TeudaPackQtyKabala = newCheckState ? line.likut.TeudaPackQty : 0;
 		}
 
-		// this.checkboxState[ProductId] = !this.checkboxState[ProductId];
+		const lineIdentifier = getLineIdentifier({ mode: 'likut-mekabel', task: line.likut });
+
 		const { TeudaQty: singles, TeudaPackQty: packs, TeudaQtyKabala: collected, TeudaPackQtyKabala: collectedPacks } = line.likut;
 
-		this.handleChangeValidityColor({ collected, collectedPacks, docID: '', itemID: ProductId, packs, singles, totalQuantity: 0 });
+		this.handleChangeValidityColor({ collected, collectedPacks, lineIdentifier, packs, singles, totalQuantity: 0 });
 
 		this._change.detectChanges();
 	}
@@ -923,7 +950,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		let uncheckedItem = Object.entries(this.checkboxState).find(([productid, state]) => !state);
+		let uncheckedItem = Object.entries(this.checkboxState).find(([_, state]) => !state);
 
 		let array: (LikutSubSQL | TruckLoadingSubSQL)[];
 
@@ -1139,7 +1166,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	handleDeveloperCheckAll() {
 		if (this._likut.isCheckerAgent) {
 			this.checkboxState = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => {
-				p[c.ProductId + ' - ' + c.TeudaNum] = true;
+				const identifier = getLineIdentifier({ mode: 'likut', task: c });
+				p[identifier] = true;
 
 				return p;
 			}, {});
@@ -1226,10 +1254,32 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 				this.syncTaskQuantityWithForm({ quantity: this.worksInBothSinglesAndPackQuantity || this.worksInSinglesQuantity ? 'single' : 'pack' });
 
-				const { itemID, collected, collectedPacks, docID } = this.getCollectedInCurrentlyEdittedProduct();
+				const { collected, collectedPacks } = this.getCollectedInCurrentlyEdittedProduct();
 				const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
 
-				this.handleChangeValidityColor({ itemID, collected, collectedPacks, docID, packs, singles, totalQuantity });
+				let lineIdentifier = '';
+
+				if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+					const modeTyped = 'likut';
+					lineIdentifier = getLineIdentifier({ mode: modeTyped, task: this.currentlyEdittedTask.likut });
+				}
+
+				if (this.isProductWithTruckLoading(this.currentlyEdittedTask)) {
+					const modeTyped = 'truck-loading';
+					lineIdentifier = getLineIdentifier({ mode: modeTyped, task: this.currentlyEdittedTask.truckTask });
+				}
+
+				if (this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
+					const modeTyped = 'truck-distribution';
+					lineIdentifier = getLineIdentifier({ mode: modeTyped, task: this.currentlyEdittedTask.truckTask });
+				}
+
+				if (this.isLikutMekabel) {
+					const modeTyped = 'likut-mekabel';
+					lineIdentifier = getLineIdentifier({ mode: modeTyped, task: this.currentlyEdittedTaskLikutMekabel.likut });
+				}
+
+				this.handleChangeValidityColor({ lineIdentifier, collected, collectedPacks, packs, singles, totalQuantity });
 
 				if (this.isTruckDistribution) {
 					this.getOrSetDisplayTask('set', this.productDisplay$.value);
@@ -1255,7 +1305,29 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				const { itemID, collected, collectedPacks, docID } = this.getCollectedInCurrentlyEdittedProduct();
 				const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
 
-				this.handleChangeValidityColor({ itemID, collected, collectedPacks, docID, packs, singles, totalQuantity });
+				let lineIdentifier = '';
+
+				if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+					const modeTyped = 'likut';
+					lineIdentifier = getLineIdentifier({ mode: modeTyped, task: this.currentlyEdittedTask.likut });
+				}
+
+				if (this.isProductWithTruckLoading(this.currentlyEdittedTask)) {
+					const modeTyped = 'truck-loading';
+					lineIdentifier = getLineIdentifier({ mode: modeTyped, task: this.currentlyEdittedTask.truckTask });
+				}
+
+				if (this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
+					const modeTyped = 'truck-distribution';
+					lineIdentifier = getLineIdentifier({ mode: modeTyped, task: this.currentlyEdittedTask.truckTask });
+				}
+
+				if (this.isLikutMekabel) {
+					const modeTyped = 'likut-mekabel';
+					lineIdentifier = getLineIdentifier({ mode: modeTyped, task: this.currentlyEdittedTaskLikutMekabel.likut });
+				}
+
+				this.handleChangeValidityColor({ collected, collectedPacks, lineIdentifier, packs, singles, totalQuantity });
 
 				if (this.isTruckDistribution) {
 					this.getOrSetDisplayTask('set', this.productDisplay$.value);
@@ -1397,7 +1469,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			if ((this.isTruckLoading || this.isTruckDistribution) && this._truckLoading.checkAfterScanner) {
 				const line = this.productDisplay$.value[productIndex];
 				if (this.isProductWithTruckLoading(line)) {
-					this.checkboxState[line.truckTask.Barcode] = true;
+					const identifier = getLineIdentifier({ mode: 'truck-loading', task: line.truckTask });
+					this.checkboxState[identifier] = true;
 				}
 				return;
 			}
@@ -1410,7 +1483,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					if (likut) {
 						likut.TeudaQtyKabala = likut.TeudaQty;
 						likut.TeudaPackQtyKabala = likut.TeudaPackQty;
-						this.checkboxState[likut.ProductId] = true;
+						const identifier = getLineIdentifier({ mode: 'likut-mekabel', task: likut });
+						this.checkboxState[identifier] = true;
 					}
 					return;
 				}
@@ -1423,7 +1497,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				if (likut) {
 					likut.LikutQty = likut.TeudaQuantity;
 					likut.LikutPackQty = likut.TeudaPackQuantity;
-					this.checkboxState[likut.ProductId + ' - ' + likut.TeudaNum] = true;
+					const identifier = getLineIdentifier({ mode: 'likut', task: likut });
+					this.checkboxState[identifier] = true;
 				}
 			}
 			return;
@@ -1449,18 +1524,19 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			this.checkboxState = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => {
 				// let isQuantityCollected = false;
 				const singles = c.TeudaPackQuantity === c.LikutPackQty,
-					packs = c.TeudaQuantity === c.LikutQty;
+					packs = c.TeudaQuantity === c.LikutQty,
+					identifier = getLineIdentifier({ mode: 'likut', task: c });
 
 				if (this.worksInPackQuantity) {
-					p[c.ProductId + ' - ' + c.TeudaNum] = packs;
+					p[identifier] = packs;
 				}
 
 				if (this.worksInSinglesQuantity) {
-					p[c.ProductId + ' - ' + c.TeudaNum] = singles;
+					p[identifier] = singles;
 				}
 
 				if (this.worksInBothSinglesAndPackQuantity) {
-					p[c.ProductId + ' - ' + c.TeudaNum] = singles && packs;
+					p[identifier] = singles && packs;
 				}
 
 				return p;
@@ -1469,18 +1545,19 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		if (mode === 'likutMekabel') {
 			this.checkboxState = this._likut.likutMekabelOpenedState.main.rows.reduce((p, c) => {
 				const packs = c.TeudaPackQty === c.TeudaPackQtyKabala,
-					singles = c.TeudaQtyKabala === c.TeudaQty;
+					singles = c.TeudaQtyKabala === c.TeudaQty,
+					identifier = getLineIdentifier({ mode: 'likut-mekabel', task: c });
 
 				if (this.worksInPackQuantity) {
-					p[c.ProductId] = packs;
+					p[identifier] = packs;
 				}
 
 				if (this.worksInSinglesQuantity) {
-					p[c.ProductId] = singles;
+					p[identifier] = singles;
 				}
 
 				if (this.worksInBothSinglesAndPackQuantity) {
-					p[c.ProductId] = singles && packs;
+					p[identifier] = singles && packs;
 				}
 
 				return p;
@@ -1504,7 +1581,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					isQuantityCollected = c.Quantity === c.PODQuantity;
 				}
 
-				p[c.ProductID + ' - ' + c.DocNum] = isQuantityCollected;
+				const identifier = getLineIdentifier({ mode: 'truck-distribution', task: c });
+
+				p[identifier] = isQuantityCollected;
 
 				return p;
 			}, {});
@@ -1515,15 +1594,16 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		if (this.isLikutMekabel) {
 			this.validQuantitiesState = this._likut.likutMekabelOpenedState.main.rows.reduce((p, c) => {
 				const packs = c.TeudaPackQty === c.TeudaPackQtyKabala,
-					singles = c.TeudaQtyKabala === c.TeudaQty;
+					singles = c.TeudaQtyKabala === c.TeudaQty,
+					identifier = getLineIdentifier({ mode: 'likut-mekabel', task: c });
 				if (this.worksInBothSinglesAndPackQuantity) {
-					p[c.ProductId] = packs && singles;
+					p[identifier] = packs && singles;
 				}
 				if (this.worksInPackQuantity) {
-					p[c.ProductId] = packs;
+					p[identifier] = packs;
 				}
 				if (this.worksInSinglesQuantity) {
-					p[c.ProductId] = singles;
+					p[identifier] = singles;
 				}
 
 				return p;
@@ -1544,7 +1624,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				isQuantityCollected = c.LikutQty === c.TeudaQuantity;
 			}
 
-			p[c.ProductId + ' - ' + c.TeudaNum] = isQuantityCollected;
+			const identifier = getLineIdentifier({ mode: 'likut', task: c });
+
+			p[identifier] = isQuantityCollected;
 
 			return p;
 		}, {});
@@ -1566,7 +1648,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			if (this.isLikut && 'likut' in prod) {
 				const likut = this._likut.likutOpenedNewRoutesState.sub.find(opened => opened.ProductId === prod.product?.ProductId);
 				if (likut && !this._likut.isCheckerAgent && this._ss.CustomerInformation.LikutSearch === '1') {
-					this.checkboxState[likut.ProductId + ' - ' + likut.TeudaNum] = true;
+					const identifier = getLineIdentifier({ mode: 'likut', task: likut });
+					this.checkboxState[identifier] = true;
 
 					prod.opened = true;
 
@@ -1574,11 +1657,20 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					likut.LikutPackQty = likut.TeudaPackQuantity;
 				}
 			}
-			if (this.isProductWithTruckLoading(prod) && (this.isTruckLoading || this.isTruckDistribution)) {
-				const arr: (TruckLoadingSubSQL | TruckDistributionSubSQL)[] = this.isTruckDistribution ? this._truckDistribution.truckDistributionOpened.sub : this._truckLoading.truckLoadOpened.sub;
-				const truck = arr.find(opened => opened.Barcode === prod.truckTask.Barcode);
+			if (this.isProductWithTruckDistribution(prod)) {
+				const truck = this._truckDistribution.truckDistributionOpened.sub.find(opened => opened.Barcode === prod.truckTask.Barcode);
 				if (truck && this._truckLoading.checkAfterScanner) {
-					this.checkboxState[truck.Barcode] = true;
+					const identifier = getLineIdentifier({ mode: 'truck-distribution', task: truck });
+					this.checkboxState[identifier] = true;
+					prod.truckTask.opened = true;
+				}
+				return;
+			}
+			if (this.isProductWithTruckLoading(prod)) {
+				const truck = this._truckLoading.truckLoadOpened.sub.find(opened => opened.Barcode === prod.truckTask.Barcode);
+				if (truck && this._truckLoading.checkAfterScanner) {
+					const identifier = getLineIdentifier({ mode: 'truck-loading', task: truck });
+					this.checkboxState[identifier] = true;
 					prod.truckTask.opened = true;
 					this.productSearch.reset();
 				}
