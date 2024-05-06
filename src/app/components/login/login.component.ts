@@ -15,6 +15,7 @@ import { customerInformationMockTest, customerInformationMockIdan88, userRespons
 import { StorageService } from 'src/app/services/storage.service';
 import { B2bService } from 'src/app/services/b2b.service';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
+import { LOGO_TO_DISPLAY } from 'src/startup';
 
 @Component({
 	selector: 'app-login',
@@ -66,7 +67,7 @@ export class LoginComponent implements OnInit {
 		return this.cookieState['skipPassword'];
 	}
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
 
 	ngOnInit(): void {
 		this.online = window.navigator.onLine;

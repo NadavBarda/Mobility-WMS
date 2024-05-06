@@ -78,6 +78,7 @@ import { Product as ProductWithFilters } from 'src/app/Interfaces/product';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BarcodeService } from 'src/app/services/barcode.service';
 import { MivzaPopupComponent } from './mivza-popup/mivza-popup.component';
+import { LOGO_TO_DISPLAY } from 'src/startup';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
 
@@ -178,7 +179,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	SeeImagesGeneral = 0;
 	DoctypeName;
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
 	allDepartmentsValue = allDepartmentsValue;
 
 	ShowExtraHearot = false;
@@ -253,7 +254,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	allSonSpecials: SpecialsSon[] = [];
 	allSpecials$ = new BehaviorSubject<Special[]>(this.allSpecials);
 	allSpecialsFatherToSon$ = new BehaviorSubject<Record<string, SpecialsFatherSon[]>>({});
-	// allSpecialsFatherToSonIntermediateWithQuantities$ = new BehaviorSubject<Record<string, SpecialsFatherSon[]>>({});
 	displayedFathersWithState$ = new BehaviorSubject<SpecialsFatherWithState[]>([]);
 	chosenFatherSpecialNameAndQuantities$ = combineLatest([this.displayedFathersWithState$, this.allSpecials$]).pipe(
 		map(([fathers, allSpecials]) => {
@@ -558,7 +558,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		if (this._ss.CustomerInformation.ShowTeudaProfitProductsPage > 0) {
-			this.showTotalTeudaProfitFromNumOfItems = +this._ss.CustomerInformation.ShowTeudaProfitProducts;
+			this.showTotalTeudaProfitFromNumOfItems = +this._ss.CustomerInformation.ShowTeudaProfitProductsPage;
 		}
 
 		this.online = window.navigator.onLine;
@@ -1080,7 +1080,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									for (let x = 0; x < this.AllOrder.length; x++) {
 										const order = this.AllOrder[x];
 										for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-											if (order.ProductId === this._ss.SpecPriceSs[y].ProductId && order.Price === order.PermPrice) {
+											if ((order.ProductId || '').toLowerCase() === (this._ss.SpecPriceSs[y].ProductId || '').toLowerCase() && order.Price === order.PermPrice) {
 												order.Price = this._ss.SpecPriceSs[y].NetPrice;
 												order.ChangeDiscount = this._ss.SpecPriceSs[y].discount;
 											}
@@ -1091,8 +1091,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 							if (this._ss.OneClientInfo.Cm !== '0') {
 								for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
-									let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
-									let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
+									let data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it);
+									let data2 = this.AllProductsSearch.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it);
 
 									if (data === undefined && data2 !== undefined) {
 										this._ss.SpecPriceSs.push(data2);
@@ -1105,7 +1105,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								const orderMigvan = [];
 								if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
 									for (let x = 0; x < this.AllOrder.length; x++) {
-										const data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
+										const data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === (this.AllOrder[x].ProductId || '').toLowerCase());
 										if (data) {
 											orderMigvan.push(this.AllOrder[x]);
 										}
@@ -6917,7 +6917,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}, {});
 		}
 
-
 		for (const product of this.AllProductsSearch) {
 			const itempack = this.itempackRecord[product.ProductId];
 			if (!itempack) continue;
@@ -6941,8 +6940,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.originalItempackRecord[product.ProductId] = product.ItemPack;
 			product.Unit = itempack[0].Unit;
 			product.ItemPack = itempack[0].UnitPerPack;
-
-
 		}
 
 		// console.log(this.originalItempackRecord, this.itempackRecord);
@@ -8644,7 +8641,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleWeightTypeMarking() {
-
 		// berman (20820) weight reset
 		const shouldResetWeightToOneIfReturnDocType = this.resolveIfDocIsOfReturnsType();
 
@@ -8712,7 +8708,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				product.packsWeightMode = 'packs';
 			}
 
-			if (shouldResetWeightToOneIfReturnDocType && 'Weight' in product){
+			if (shouldResetWeightToOneIfReturnDocType && 'Weight' in product) {
 				product.Weight = 1;
 			}
 
@@ -8734,14 +8730,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					son.originalItemPack = product.originalItemPack || 1;
 				}
 
-				if (shouldResetWeightToOneIfReturnDocType && 'Weight' in product){
+				if (shouldResetWeightToOneIfReturnDocType && 'Weight' in product) {
 					product.Weight = 1;
 				}
 				if (product.weightMode) {
 					son.weightMode = product.weightMode;
 					son.Weight = product.Weight;
 				}
-
 
 				if (product.packsWeightMode) {
 					son.packsWeightMode = product.packsWeightMode;

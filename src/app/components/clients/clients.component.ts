@@ -41,6 +41,7 @@ import { ReclamationService } from 'src/app/services/reclamation.service';
 import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
 import { MatDialog } from '@angular/material/dialog';
 import { DohotService } from 'src/app/services/dohot.service';
+import { LOGO_TO_DISPLAY } from 'src/startup';
 
 export const TEUDA_TYPES = [
 	DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -92,7 +93,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	AllClients: AllClientsLocal[] = [];
 	AllClientsSearch;
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
 
 	AllProducts;
 	Loading = false;

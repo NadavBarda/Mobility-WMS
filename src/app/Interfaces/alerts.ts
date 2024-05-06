@@ -17,7 +17,7 @@ export type Alert = {
 	CreateDate: string;
 	Company: number;
 	Name: string;
-	JSON: { clients?: string[]; agents?: string[]; time?: string; date?: { start: string; end: string }; block?: boolean; doctypes?: number[] };
+	JSON: { clients?: string[]; agents?: string[]; time?: string; date?: { start: string; end: string }; block?: boolean; doctypes?: number[]; selectProfit?: number };
 };
 
 // before JSON.parse()
@@ -32,9 +32,8 @@ export interface AlertPostBody extends AtLeast<Alert, 'Msg'> {
 // agents - choose agents
 // timeSensitive - only certain time
 // onlyOnce - alert only once per day/update
-// block - not implemented yet
-const canUseBlock = true;
-const baseMessageOptions = { clients: true, agents: true, doctypes: false, timeSensitive: false, onlyOnce: false, block: canUseBlock } as const;
+// block - activates history.back() on alert close
+const baseMessageOptions = { clients: true, agents: true, doctypes: false, timeSensitive: false, onlyOnce: false, block: true, selectProfit: false } as const;
 
 export const MsgType = {
 	afterUpdateLocal: { msgText: 'התראה לסוכן', msgType: '1000', options: { ...baseMessageOptions, clients: false, onlyOnce: true, block: false } },
@@ -44,6 +43,7 @@ export const MsgType = {
 	moveToTeudaScreen: { msgText: 'לפני סיום הזמנה', msgType: '4000', options: { ...baseMessageOptions, doctypes: true } },
 	moveToTeudaScreenFromHour: { msgText: 'לפני סיום הזמנה - מתוזמנת', msgType: '4010', options: { ...baseMessageOptions, timeSensitive: true, doctypes: true } },
 	newVisit: { msgText: 'ביקור חדש', msgType: '5000', options: { ...baseMessageOptions } },
+	profitPerTeuda: { msgText: 'רווחיות תעודה', msgType: '6000', options: { ...baseMessageOptions, doctypes: true, selectProfit: true } },
 } as const;
 
 type MsgTypeOptions = {
