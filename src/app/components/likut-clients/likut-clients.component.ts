@@ -40,6 +40,7 @@ import { RALLYANCE_RECLAMATION_APP_PATH } from 'src/app/services/reclamation.ser
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { ClosePopupValues } from '../new-receipt/new-receipt.component';
+import { LOGO_TO_DISPLAY } from 'src/startup';
 // import { RallyanceReclamationPath } from 'src/app/Interfaces/reclamations';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
@@ -82,7 +83,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	});
 	AllClients: Record<clientId, { clientName: string; clientId: string }> = {};
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
 
 	AllProducts;
 	Loading = false;
@@ -121,7 +122,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this.allTruckLoadingTeudotDisplay$,
 		this.allTruckDistributionTeudotDisplay$,
 		this.allTeudotLikutMekabelTeudotDisplay$,
-	]).pipe(map((arrays) => arrays.reduce((acc, curr) => acc + curr.length, 0)));
+	]).pipe(map(arrays => arrays.reduce((acc, curr) => acc + curr.length, 0)));
 	totalTasksCompleted$ = new BehaviorSubject(0);
 
 	status$ = new BehaviorSubject(this._text.store.updatingGeneral);

@@ -28,6 +28,8 @@ import { DoctypeService } from 'src/app/services/doctype.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
 import { environment } from 'src/environments/environment';
+import { LOGO_TO_DISPLAY } from 'src/startup';
+import { MsgType } from 'src/app/Interfaces/alerts';
 
 type Heara = { text: string; id: number };
 
@@ -177,7 +179,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	Mode = navigator.onLine;
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
 
 	teudanumToDisplay = '';
 
@@ -1020,6 +1022,18 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		if (this._ss.DocType == 170 && +this.TotalSumOAllOrder < +this.AllOrder[0].TeudaRemark5) {
 			const decision = confirm('סכום התעודה אינו תואם את הסכום הנדרש. האם להמשיך בכל זאת?');
 			if (!decision) return;
+		}
+
+		// check profit alert
+		const alerts = this._alert.handleFilterRelevantAlerts(MsgType.profitPerTeuda.msgType);
+
+		if (alerts.length) {
+			const alertsWithPercentageAboveCurrent = alerts.filter(alert => alert.JSON.selectProfit > this.TotalSumOAllOrderProfit);
+
+			if (alertsWithPercentageAboveCurrent.length) {
+				this._alert.handleOpenAlertDialog(alertsWithPercentageAboveCurrent, MsgType.profitPerTeuda.msgType);
+				return;
+			}
 		}
 
 		this.orderProcess = true;

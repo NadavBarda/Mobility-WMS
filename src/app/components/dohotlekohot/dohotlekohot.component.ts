@@ -5,6 +5,7 @@ import { AgentGviaService } from 'src/app/services/agent-gvia.service';
 import { DebtByDateService } from 'src/app/services/debt-by-date.service';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashboard-item.component';
+import { LOGO_TO_DISPLAY } from 'src/startup';
 
 @Component({
 	selector: 'app-dohotlekohot',
@@ -20,7 +21,7 @@ export class DohotlekohotComponent extends BaseComponent implements OnInit {
 
 	endpointArray = ['/mobil/debt/agent-gvia', '/mobil/reports/debt-by-dates'];
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);

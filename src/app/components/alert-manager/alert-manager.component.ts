@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, NgModel, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, NgModel, ValidatorFn, Validators } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { DateAdapter } from '@angular/material/core';
@@ -39,6 +39,7 @@ const formDefaultValue = {
 	agentsSearch: '',
 	doctypes: [],
 	doctypesSearch: '',
+	percentagePerTeuda: <number>null,
 	shouldAffectAllClients: true,
 	shouldAffectAllAgents: true,
 	shouldAffectAllDoctypes: true,
@@ -131,6 +132,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		agentsSearch: [''],
 		doctypes: [<DocTypeDefinitions[]>[]],
 		doctypesSearch: [''],
+		percentagePerTeuda: [<number>null],
 		shouldAffectAllClients: [true],
 		shouldAffectAllAgents: [true],
 		shouldAffectAllDoctypes: [true],
@@ -153,6 +155,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	shouldAllowDoctypeSelection$ = new BehaviorSubject(false);
 	shouldAllowTimeSelection$ = new BehaviorSubject(false);
 	shouldAllowBlockSelection$ = new BehaviorSubject(false);
+	shouldAllowPercentagePerTeuda$ = new BehaviorSubject(false);
 
 	addProductPressed = false;
 
@@ -386,7 +389,20 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	setFormInteractivity() {
 		this._date.setLocale('he-il');
 
-		const { MsgType: MsgTypeControl, clients, agents, doctypes, time, shouldAffectAllClients, shouldAffectAllAgents, shouldAffectAllDoctypes, Active, StartDate, EndDate } = this.form.controls;
+		const {
+			MsgType: MsgTypeControl,
+			clients,
+			agents,
+			doctypes,
+			time,
+			shouldAffectAllClients,
+			shouldAffectAllAgents,
+			shouldAffectAllDoctypes,
+			Active,
+			StartDate,
+			EndDate,
+			percentagePerTeuda,
+		} = this.form.controls;
 
 		const shouldAffectAll = [
 			{
@@ -407,28 +423,32 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		];
 
 		MsgTypeControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(type => {
-			if (MsgTypeOptions[type].clients && !shouldAffectAllClients.value) {
-				clients.setValidators([Validators.required, ValidateArrayLength]);
-				this.form.updateValueAndValidity();
-			} else {
-				clients.clearValidators();
-				clients.setErrors(null);
-			}
-			if (MsgTypeOptions[type].agents && !shouldAffectAllAgents.value) {
-				agents.setValidators([Validators.required, ValidateArrayLength]);
-			} else {
-				agents.clearValidators();
-				agents.setErrors(null);
+			const msgType = MsgTypeOptions[type];
+
+			const controlsArray: { condition: boolean; control: FormControl; updateValidity?: boolean; customValidators?: ValidatorFn[] }[] = [
+				{ condition: msgType.clients && !shouldAffectAllClients.value, control: clients, customValidators: [ValidateArrayLength] },
+				{ condition: msgType.agents && !shouldAffectAllAgents.value, control: agents, customValidators: [ValidateArrayLength] },
+				{ condition: msgType.doctypes && !shouldAffectAllDoctypes.value, control: doctypes, customValidators: [ValidateArrayLength] },
+				{ condition: msgType.selectProfit, control: percentagePerTeuda, customValidators: [Validators.pattern(/^\d+(.\d{1,3})?$/)], updateValidity: true },
+			];
+
+			for (const { condition, control, updateValidity, customValidators } of controlsArray) {
+				if (condition) {
+					let validators = [Validators.required];
+					if (customValidators) {
+						validators = validators.concat(customValidators);
+					}
+					control.setValidators(validators);
+					if (updateValidity) {
+						control.updateValueAndValidity();
+					}
+				} else {
+					control.clearValidators();
+					control.setErrors(null);
+				}
 			}
 
-			if (MsgTypeOptions[type].doctypes && !shouldAffectAllDoctypes.value) {
-				doctypes.setValidators([Validators.required, ValidateArrayLength]);
-			} else {
-				doctypes.clearValidators();
-				doctypes.setErrors(null);
-			}
-
-			if (MsgTypeOptions[type].timeSensitive) {
+			if (msgType.timeSensitive) {
 				time.setValidators(Validators.required);
 				if (!time.value) {
 					time.setErrors({ required: true });
@@ -442,9 +462,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			this.shouldAllowAgentSelection$.next(MsgTypeOptions[type].agents);
 			this.shouldAllowTimeSelection$.next(MsgTypeOptions[type].timeSensitive);
 			this.shouldAllowDoctypeSelection$.next(MsgTypeOptions[type].doctypes);
-			if (environment.development) {
-				this.shouldAllowBlockSelection$.next(MsgTypeOptions[type].block);
-			}
+			this.shouldAllowBlockSelection$.next(MsgTypeOptions[type].block);
+			this.shouldAllowPercentagePerTeuda$.next(MsgTypeOptions[type].selectProfit);
 		});
 
 		for (const { valueChange, affected, subject } of shouldAffectAll) {
@@ -500,7 +519,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		this.form.markAllAsTouched();
 		if (this.form.invalid) return;
 
-		const { Active, Msg, MsgType, time, Name, agents, clients, shouldAffectAllAgents, shouldAffectAllDoctypes, shouldAffectAllClients, shouldBlockAgent, StartDate, EndDate } = this.form.value;
+		const { Active, Msg, MsgType, time, Name, agents, clients, shouldAffectAllAgents, shouldAffectAllDoctypes, shouldAffectAllClients, shouldBlockAgent, StartDate, EndDate, percentagePerTeuda } =
+			this.form.value;
 
 		const alertBody: AtLeast<Alert, 'Msg'> = {
 			Name,
@@ -543,6 +563,10 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		if (MsgTypeOptions[MsgType].doctypes && !shouldAffectAllDoctypes) {
 			alertBody.JSON = { ...alertBody.JSON, doctypes: this.form.controls.doctypes.value.map(doctype => doctype.DocType) };
+		}
+
+		if (MsgTypeOptions[MsgType].selectProfit) {
+			alertBody.JSON = { ...alertBody.JSON, selectProfit: percentagePerTeuda };
 		}
 
 		const body: AlertPostBody = { ...alertBody, JSON: JSON.stringify(alertBody.JSON) };

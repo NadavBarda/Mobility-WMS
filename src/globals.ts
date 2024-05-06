@@ -3,6 +3,8 @@ export {};
 declare global {
 	interface Window {
 		BarcodeDetector?: BarcodeDetector;
+		logo?: string;
+		MOBILITY_LOGO?: string;
 	}
 
 	type BarcodeDetectorOptions = {

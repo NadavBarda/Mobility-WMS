@@ -6,6 +6,7 @@ import { ReceiptsService } from 'src/app/services/receipts.service';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { environment } from 'src/environments/environment';
 import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashboard-item.component';
+import { LOGO_TO_DISPLAY } from 'src/startup';
 
 @Component({
 	selector: 'app-dohotbizoim',
@@ -29,7 +30,7 @@ export class DohotbizoimComponent extends BaseComponent implements OnInit {
 
 	endpointArray = ['/mobil/reports/get-agent-sales', '/mobil/reports/get-agent-orders', '/mobil/reports/hasBrands', '/mobil/user/agenthistory-undelivered/1', '/mobil/reports/get-yaad-gvia/admin'];
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);

@@ -111,7 +111,10 @@
 					<div class="order-gray__title" *ngIf="canShowClientYaad">
 						מכירות: {{ yaadObject.tot | number : '1.0-2' }} | יעד: {{ yaadObject.yaad | number : '1.0-2' }} | {{ yaadObject.avg | number : '1.0-2' }}%
 					</div>
-					<div class="order-gray__title" *ngIf="showTotalTeudaProfitFromNumOfItems">רווחיות תעודה: {{ totalTeudaProfit | number : '1.0-2' }}%</div>
+					<div class="order-gray__title" *ngIf="showTotalTeudaProfitFromNumOfItems && 
+					showTotalTeudaProfitFromNumOfItems <= AllOrder?.length">
+						רווחיות תעודה: {{ totalTeudaProfit | number : '1.0-2' }}%
+					</div>
 					<!-- <div class="order-gray__title"><span>סה"כ {{_text.packQuantityText}}: {{totalQuantities.packQuantity}}</span> |<span> סה"כ יחידות: {{totalQuantities.quantity}}</span></div> -->
 				</div>
 			</div>

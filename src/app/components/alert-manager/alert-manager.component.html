@@ -129,12 +129,12 @@
 								<mat-form-field color="primary">
 									<mat-label>שם</mat-label>
 									<input matInput placeholder="שם" type="text" formControlName="Name" required />
-									<mat-error *ngIf="form.controls.Name.invalid">שדה חסר או אינו תקין</mat-error>
+									<mat-error>שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field color="primary">
 									<mat-label>התראה</mat-label>
 									<input matInput placeholder="התראה" type="text" formControlName="Msg" required />
-									<mat-error *ngIf="form.controls.Msg.invalid">שדה חסר או אינו תקין</mat-error>
+									<mat-error>שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field color="primary" *ngIf="!isOnlyAgentAlerts">
 									<mat-label>סוג התראה</mat-label>
@@ -143,12 +143,17 @@
 											{{ type.msgText }}
 										</mat-option>
 									</mat-select>
-									<mat-error *ngIf="form.controls.MsgType.invalid">שדה חסר או אינו תקין</mat-error>
+									<mat-error>שדה חסר או אינו תקין</mat-error>
+								</mat-form-field>
+								<mat-form-field color="primary" *ngIf="shouldAllowPercentagePerTeuda$ | async">
+									<mat-label>אחוז רווחיות</mat-label>
+									<input matInput placeholder="רווחיות" type="text" inputmode="numeric" formControlName="percentagePerTeuda" />
+									<mat-error>שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field color="primary" *ngIf="shouldAllowTimeSelection$ | async">
 									<mat-label>בחר שעה</mat-label>
 									<input matInput placeholder="התראה" type="time" formControlName="time" required />
-									<mat-error *ngIf="form.controls.time.invalid">שדה חסר או אינו תקין</mat-error>
+									<mat-error>שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<ng-container *ngIf="shouldAllowClientSelection$ | async">
 									<mat-checkbox formControlName="shouldAffectAllClients" color="primary">כל הלקוחות</mat-checkbox>

@@ -1,33 +1,29 @@
-import { Component, ElementRef, inject, NgZone, OnDestroy, OnInit, Sanitizer, ViewChild } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
-import { compress, decompress } from 'lz-string';
+import { decompress } from 'lz-string';
 import { NgUpdateService } from 'src/app/services/ng-update.service';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
 import { LikutService, LIKUT_ADMIN_TYPES } from 'src/app/services/likut.service';
 import { MatSelectChange } from '@angular/material/select';
-import { AdminTypes, Users } from 'src/app/Interfaces/users';
+import { AdminTypes } from 'src/app/Interfaces/users';
 import { TruckLoadingService, TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
 import { TextService } from 'src/app/services/text.service';
 import { CookieService } from 'ngx-cookie';
-import { BehaviorSubject, combineLatest, EMPTY, fromEvent, interval, map, mergeMap, Observable, of, race, startWith, Subject, Subscription, switchMap, takeUntil } from 'rxjs';
-import { Time, UtilService } from 'src/app/services/util.service';
-import { TruckLoadingDeliveryLinesResponse, TruckLoadingNavigation } from 'src/app/Interfaces/truck-loading';
+import { BehaviorSubject, combineLatest, EMPTY, fromEvent, interval, map, mergeMap, Observable, startWith, Subject, takeUntil } from 'rxjs';
+import { UtilService } from 'src/app/services/util.service';
+import { TruckLoadingNavigation } from 'src/app/Interfaces/truck-loading';
 import { ReceiptsService } from 'src/app/services/receipts.service';
-import { DOCUMENT } from '@angular/common';
 import { B2bService } from 'src/app/services/b2b.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { LikutNavigation } from 'src/app/Interfaces/likut';
 import { TruckDistributionNavigation, TruckDistributionUsers } from 'src/app/Interfaces/truck-distribution';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { SubAppModes } from '../likut-clients/likut-clients.component';
-import { DomSanitizer } from '@angular/platform-browser';
 import { AppStyleService } from 'src/app/services/app-style.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { CustomerInformationOverrideModalComponent } from './customerInformationPopup.component';
@@ -37,13 +33,13 @@ import { RALLYANCE_RECLAMATION_APP_PATH } from 'src/app/services/reclamation.ser
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { DateAdapter } from '@angular/material/core';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
-import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { DohotService } from 'src/app/services/dohot.service';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { HomeDeveloperButtonsComponent } from './homeDeveloperButtons.component';
+import { LOGO_TO_DISPLAY } from 'src/startup';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -84,7 +80,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		disconnectInput: ['', Validators.required],
 	});
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
 
 	online = navigator.onLine;
 	DocsType;

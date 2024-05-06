@@ -41,6 +41,7 @@ import { ReclamationService } from 'src/app/services/reclamation.service';
 import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
 import { MatDialog } from '@angular/material/dialog';
 import { DohotService } from 'src/app/services/dohot.service';
+import { LOGO_TO_DISPLAY } from 'src/startup';
 
 export const TEUDA_TYPES = [
 	DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -92,7 +93,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	AllClients: AllClientsLocal[] = [];
 	AllClientsSearch;
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
 
 	AllProducts;
 	Loading = false;
@@ -194,7 +195,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	readonly alternativeProductCalculations = this._ss.CustomerInformation?.CanChangePermPrice === '1';
 
 	readonly SearchExtraTeudaTypeFromSave = this._ss.CustomerInformation?.SearchExtraTeudaTypeFromSave;
-	readonly hasSendAllTeudot = this._ss.CustomerInformation?.HideSendAll !== '1';
+
+	shouldDisableSendAllTeudot = this._ss.CustomerInformation?.HideSendAll === '1' || false;
 
 	location:
 		| string
@@ -528,6 +530,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 		this._alert.handleAlertLogic(MsgType.afterUpdateLocal.msgType);
+
+		// disable sendAll if profit/sendTeudaScreen alerts exist
+		// TODO remove this logic after add blocking/profit calculation to sendAll
+
+		const profitAlerts = this._alert.handleFilterRelevantAlerts(MsgType.profitPerTeuda.msgType);
+		const sendTeudaAlertWithBlock = this._alert.handleFilterRelevantAlerts(MsgType.moveToTeudaScreen.msgType).filter(t => t.JSON.block);
+		const sendTeudaAlertWithBlockTimeSensitive = this._alert.handleFilterRelevantAlerts(MsgType.moveToTeudaScreenFromHour.msgType).filter(t => t.JSON.block);
+
+		if (profitAlerts.length + sendTeudaAlertWithBlock.length + sendTeudaAlertWithBlockTimeSensitive.length > 0) {
+			this.shouldDisableSendAllTeudot = true;
+		}
 
 		if (this._ss.CustomerInformation.ClientsPageExtraInfo !== '1') {
 			this._ss.GetBizoim().subscribe({

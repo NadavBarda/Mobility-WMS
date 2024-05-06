@@ -5,6 +5,7 @@ import { compress, decompress } from 'lz-string';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { StoreService } from 'src/app/services/store.service';
 import { UserService } from 'src/app/services/user.service';
+import { LOGO_TO_DISPLAY } from 'src/startup';
 
 @Component({
 	selector: 'app-help-form',
@@ -24,7 +25,7 @@ export class HelpFormComponent implements OnInit {
 
 	agentEmail = this._user.agentEmail$.value;
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
 
 	// localStorage.setItem('AgentId', this._ss.AgentIdConnected)
 

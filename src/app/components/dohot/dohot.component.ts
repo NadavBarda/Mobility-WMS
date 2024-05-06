@@ -6,6 +6,7 @@ import { BaseComponent } from '../base-component/base.component';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { icons } from 'src/app/Interfaces/assets';
+import { LOGO_TO_DISPLAY } from 'src/startup';
 
 type Icons = keyof typeof icons;
 
@@ -33,7 +34,7 @@ export class DohotComponent extends BaseComponent implements OnInit {
 
 	client = null;
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
 
 	readonly normalDohotItems: { text: string; icon: Icons; path: string }[] = [
 		{ icon: 'products', text: 'מוצרים', path: 'dohot-motzarim' },
