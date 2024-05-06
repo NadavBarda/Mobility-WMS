@@ -195,7 +195,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	readonly alternativeProductCalculations = this._ss.CustomerInformation?.CanChangePermPrice === '1';
 
 	readonly SearchExtraTeudaTypeFromSave = this._ss.CustomerInformation?.SearchExtraTeudaTypeFromSave;
-	readonly hasSendAllTeudot = this._ss.CustomerInformation?.HideSendAll !== '1';
+
+	shouldDisableSendAllTeudot = this._ss.CustomerInformation?.HideSendAll === '1' || false;
 
 	location:
 		| string
@@ -529,6 +530,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 		this._alert.handleAlertLogic(MsgType.afterUpdateLocal.msgType);
+
+		// disable sendAll if profit/sendTeudaScreen alerts exist
+		// TODO remove this logic after add blocking/profit calculation to sendAll
+
+		const profitAlerts = this._alert.handleFilterRelevantAlerts(MsgType.profitPerTeuda.msgType);
+		const sendTeudaAlertWithBlock = this._alert.handleFilterRelevantAlerts(MsgType.moveToTeudaScreen.msgType).filter(t => t.JSON.block);
+		const sendTeudaAlertWithBlockTimeSensitive = this._alert.handleFilterRelevantAlerts(MsgType.moveToTeudaScreenFromHour.msgType).filter(t => t.JSON.block);
+
+		if (profitAlerts.length + sendTeudaAlertWithBlock.length + sendTeudaAlertWithBlockTimeSensitive.length > 0) {
+			this.shouldDisableSendAllTeudot = true;
+		}
 
 		if (this._ss.CustomerInformation.ClientsPageExtraInfo !== '1') {
 			this._ss.GetBizoim().subscribe({

@@ -43,7 +43,7 @@ export const MsgType = {
 	moveToTeudaScreen: { msgText: 'לפני סיום הזמנה', msgType: '4000', options: { ...baseMessageOptions, doctypes: true } },
 	moveToTeudaScreenFromHour: { msgText: 'לפני סיום הזמנה - מתוזמנת', msgType: '4010', options: { ...baseMessageOptions, timeSensitive: true, doctypes: true } },
 	newVisit: { msgText: 'ביקור חדש', msgType: '5000', options: { ...baseMessageOptions } },
-	profitPerTeuda: { msgText: 'רווחיות תעודה', msgType: '6000', options: { ...baseMessageOptions, doctypes: true, selectProfit: true } },
+	profitPerTeuda: { msgText: 'רווחיות תעודה', msgType: '6000', options: { ...baseMessageOptions, doctypes: true, selectProfit: true, block: false } },
 } as const;
 
 type MsgTypeOptions = {

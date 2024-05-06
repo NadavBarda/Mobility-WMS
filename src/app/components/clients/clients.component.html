@@ -420,7 +420,7 @@
 						*ngIf="
 							!hasMinDocTeuda &&
 							((_b2b.isNotB2BAgent$ | async) || (!_ss.CustomerInformation.MinimumTotalOrderB2B && (_b2b.isB2BAgentNoPricesAndNoParameters$ | async) === false)) &&
-							hasSendAllTeudot
+							!shouldDisableSendAllTeudot
 						"
 					>
 						<div class="order-popup__row-first" (click)="SendOpenTeudotOne()">
@@ -454,7 +454,7 @@
 						*ngIf="
 							!hasMinDocTeuda &&
 							((_b2b.isNotB2BAgent$ | async) || (!_ss.CustomerInformation.MinimumTotalOrderB2B && (_b2b.isB2BAgentNoPricesAndNoParameters$ | async) === false)) &&
-							hasSendAllTeudot
+							!shouldDisableSendAllTeudot
 						"
 					>
 						<div class="order-popup__row-first" (click)="SendOpenTeudot()">
@@ -463,7 +463,6 @@
 							<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
 						</div>
 					</div>
-
 				</div>
 			</div>
 		</div>
