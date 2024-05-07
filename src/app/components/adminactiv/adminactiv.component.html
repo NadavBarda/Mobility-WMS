@@ -15,14 +15,10 @@
 
 			<div class="report-table__row">
 				<div style="width: 99%; margin: auto">
-					<table style="width: 99%; margin: auto">
+					<!-- <table style="width: 99%; margin: auto">
 						<tr>
-							<!-- <th>
-                  <div (click)="FilterSearches()" >אישור</div>
-                  <button (click)="FilterSearches()" style="height: 30px;font-size: 20px;" >אישור </button>
-                </th> -->
 							<th>
-								<form [formGroup]="form" (change)="AgentReports()" *ngIf="isAdmin">
+								<form [formGroup]="form" *ngIf="isAdmin">
 									<div style="margin-bottom: 5px">בחר סוכן</div>
 									<select formControlName="Agent" style="height: 30px">
 										<option value="all">הכל</option>
@@ -31,7 +27,7 @@
 								</form>
 							</th>
 							<th>
-								<form [formGroup]="form" (change)="NameReports()">
+								<form [formGroup]="form">
 									<div style="margin-bottom: 5px">בחר לקוח</div>
 									<select formControlName="Name" style="height: 30px">
 										<option value="all">הכל</option>
@@ -40,18 +36,18 @@
 								</form>
 							</th>
 							<th>
-								<form [formGroup]="form" (change)="DateReports()">
+								<form [formGroup]="form">
 									<div style="margin-bottom: 5px">בחר תאריך</div>
 									<select formControlName="Date" style="height: 30px">
 										<option value="all">הכל</option>
-										<option *ngFor="let raa of Dates" value="{{ raa.CreateDate }}">
-											{{ raa.CreateDate | date : 'dd.MM.yyyy' }}
+										<option *ngFor="let raa of Dates" value="{{ raa }}">
+											{{ raa | date : 'dd.MM.yyyy' }}
 										</option>
 									</select>
 								</form>
 							</th>
 						</tr>
-					</table>
+					</table> -->
 				</div>
 				<!-- <div class="header__search header__search_small" style="width: 99%;margin: auto;margin-top: 10px;">
             <form [formGroup]="form" (keyup)="SearchClient()"  >
@@ -66,7 +62,7 @@
 
 		<!-- shop return activity markup -->
 		<section class="shop-activity" style="margin-top: 140px">
-			<div class="flex-row" style="justify-content: flex-end">
+			<div class="flex-row">
 				<div class="flex gap" *ngIf="(device.isWebview$ | async) === false">
 					<app-excel-button [downloadFunction]="downloadExcel" [AllClients]="AllClients" [radioControl]="radioControl"></app-excel-button>
 					<mat-radio-group color="primary" [formControl]="radioControl" class="justify-align-center gap" dir="rtl">
@@ -74,6 +70,7 @@
 						<mat-radio-button value="detailed">מפורט</mat-radio-button>
 					</mat-radio-group>
 				</div>
+				<div class="report-table__button filters" (click)="showFilterPopup = !showFilterPopup">סינון</div>
 			</div>
 			<!-- <div class="report-table__row report-table__row_full-width" > -->
 			<div class="report-table__row" style="overflow-x: auto">
@@ -88,7 +85,7 @@
 						</tr>
 					</thead>
 					<tbody class="report-table__table-body">
-						<tr *ngFor="let b of AllClients" (click)="openPopup(b)" class="border-bottom-black">
+						<tr *ngFor="let b of visitsDisplay$ | async; trackBy: trackBy" (click)="openPopup(b)" class="border-bottom-black">
 							<td class="report-table__table-body-name">{{ b.CreateDate | date : 'dd.MM.yyyy' }}</td>
 							<td class="report-table__table-body-name">{{ b.Client_Name ?? b.ClientName }}</td>
 							<td class="report-table__table-body-name">{{ b.ResDesc }}</td>
@@ -154,6 +151,84 @@
 			</div>
 			<div class="popup-row" *ngIf="selectedActive.Ldt">
 				<span class="bold">הזמנה אחרונה:</span> <span>{{ selectedActive.Ldt }}</span>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="popup" *ngIf="showFilterPopup">
+	<div class="overlay"></div>
+	<div class="popup__close" (click)="showFilterPopup = false" style="top: 2em; z-index: 1002; box-shadow: inset 0px 0px 2px, 0 0 3px 2px" [style.left]="isTabletAndUpResolution ? '43%' : '2em'"></div>
+	<div class="report-table-popup report-table-popup_sort popup__content" style="overflow-y: scroll">
+		<div class="report-table-popup__header rtl">
+			<div class="report-table-popup__header-title">סינון מתקדם</div>
+		</div>
+		<div class="report-table-popup__wrapper">
+			<div class="report-table-popup__content flex flex-column justify-center align-center">
+				<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding"></div>
+				<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
+					<!-- <div class="report-table-popup__box">
+						<span class="report-table-popup__content-title">בחירת תקופה</span>
+						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
+							<label class="report-table-popup__label">
+								<div class="report-table-popup__label-title report-table-popup__label-title_gray">מתאריך</div>
+								<form [formGroup]="form">
+								</form>
+							</label>
+						</div>
+						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
+							<label class="report-table-popup__label">
+								<div class="report-table-popup__label-title report-table-popup__label-title_gray">עד תאריך</div>
+								<form [formGroup]="form">
+								</form>
+							</label>
+						</div>
+					</div> -->
+					<form [formGroup]="form" dir="rtl">
+						<!-- <mat-form-field color="primary">
+							<mat-label>תקופה</mat-label>
+							<input readonly="true" formControlName="Date" (dateChange)="ChooseDate()" matInput [matDatepicker]="picker" [matDatepickerFilter]="dateFilterFunction" (click)="picker.open()" />
+							<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+							<mat-datepicker #picker></mat-datepicker>
+							<mat-error *ngIf="form.controls.from.invalid">תאריך אינו תקין</mat-error>
+						</mat-form-field> -->
+						<mat-form-field color="primary" class="row">
+							<mat-label>לפי תאריכים</mat-label>
+							<mat-date-range-input [dateFilter]="dateFilterFunction" [rangePicker]="picker" (click)="picker.open()">
+								<input matStartDate readonly="true" formControlName="from" />
+								<input matEndDate readonly="true" formControlName="to" />
+							</mat-date-range-input>
+							<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+							<mat-date-range-picker #picker></mat-date-range-picker>
+							<mat-error *ngIf="form.controls.from.invalid">תאריך אינו תקין</mat-error>
+						</mat-form-field>
+						<mat-form-field class="row">
+							<mat-label>לפי לקוח</mat-label>
+							<mat-select formControlName="Name">
+								<mat-option value="all">הכל</mat-option>
+								<mat-option *ngFor="let raa of Names" [value]="raa.ClientID">{{ raa.Client_Name }}</mat-option>
+							</mat-select>
+						</mat-form-field>
+						<mat-form-field class="row" *ngIf="isAdmin">
+							<mat-label>לפי סוכן</mat-label>
+							<mat-select formControlName="Agent">
+								<mat-option value="all">הכל</mat-option>
+								<mat-option *ngFor="let a of Agents" [value]="a.AgentID">{{ a.AgentID }} - {{ a.UserName }}</mat-option>
+							</mat-select>
+						</mat-form-field>
+					</form>
+					<!-- <app-mobilitydashbord-filter-box
+						*ngFor="let filter of filters"
+						[form]="form"
+						[title]="filter.title"
+						[controlValues]="filter.controlValues"
+						[formControlNameFilter]="filter.formControlName"
+					></app-mobilitydashbord-filter-box> -->
+				</div>
+				<div class="report-table-popup__button-wrapper">
+					<!-- <button class="report-table-popup__button" [attr.disabled]="dateInvalid ? true : null" [ngClass]="{ darken: dateInvalid }" (click)="handleAdvancedSearch()">הצג תוצאות</button> -->
+					<button mat-raised-button color="primary" (click)="resetFilters()">אפס סינונים</button>
+				</div>
 			</div>
 		</div>
 	</div>

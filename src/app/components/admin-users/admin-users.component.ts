@@ -365,7 +365,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 	downloadExcel() {
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
-		// const longestStringInColumn: any = {};
+		const hasB2BAgentResponsibleColumnArrivingFromSQLTable = this.agents$.value.some(agent => agent.ClientAgent);
 
 		dataObject.data = this.agents$.value.map(agent => {
 			const obj: { [key: string]: string | number } = {
@@ -375,24 +375,15 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 				סטטוס: agent.Logged === '1' ? 'מחובר' : 'לא מחובר',
 				מנהל: agent.Admin,
 			};
-			if (this.hasB2BAgentResponsibleColumnArrivingFromSQLTable) {
+			if (hasB2BAgentResponsibleColumnArrivingFromSQLTable) {
 				obj['סוכן B2B'] = agent.ClientAgent;
 			}
-
-			// for (const entry of Object.entries(obj)) {
-			// 	longestStringInColumn[entry[0]] ??= 0;
-			// 	longestStringInColumn[entry[0]] = Math.max(String(entry[1]).length, longestStringInColumn[entry[0]], 3);
-			// }
 			return obj;
 		});
 
 		dataObject.filename = 'סוכנים';
 
-		// console.log({ longestStringInColumn });
-
 		const ws = utils.json_to_sheet(dataObject.data);
-
-		// ws['!cols'] = Object.values(longestStringInColumn).map((columnWidth: number) => ({ wch: columnWidth }));
 
 		const wb = utils.book_new();
 		if (!wb.Workbook) wb.Workbook = {};

@@ -69,6 +69,7 @@ import {
 	TDataOneStringTeuda,
 	TeudaFromAllTeudot,
 	TotalAgentPerDay,
+	VisitClient,
 	VisitsPlannedVsUnplanned,
 	YaadGvia,
 } from '../Interfaces/SQL-reports-responses';
@@ -148,7 +149,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	// github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V654.5';
+	VersionNumber = 'V654.6';
 
 	SaveTeudotDohot = null;
 
@@ -895,8 +896,8 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/bikoradmin');
 	}
 
-	GetAllReportsAdminnew() {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/abikoradminnew');
+	allVisitsAdmin() {
+		return this.get<VisitClient>('/mobil/abikoradminnew');
 	}
 
 	//ADMIN get products teuda (55) ---> (ביקורים סוכן)

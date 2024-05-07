@@ -85,22 +85,21 @@ export function shouldDisplayDifferentLogo(holiday: HebrewHolidays) {
 function checkIfHoliday(options: CalOptions, searchFor: HebrewHolidays) {
 	const events = HebrewCalendar.calendar(options);
 
-	let ignoreValues: string[] = [];
+	let ignoreValues: string[] = ['Behemot', 'Pesach Sheni'];
 
-	if (searchFor === 'Rosh Hashana') {
-		ignoreValues.push('Behemot');
-	}
+	const { week } = Time;
 
 	for (const ev of events) {
 		const hd = ev.getDate();
 		const holidayDate = hd.greg();
 		const holiday = ev.render('en');
 
-		if (holiday.includes(searchFor) && !ignoreValues.filter(ignore => holiday.includes(ignore)).length) {
+		if (holiday.includes(searchFor) && !ignoreValues.some(ignore => holiday.includes(ignore))) {
 			const now = new Date().getTime();
-			const { week } = Time;
 			const holidayTime = holidayDate.getTime();
-			if (holidayTime >= now - week && now <= holidayTime + week) {
+			const timeDifference = Math.abs(now - holidayTime);
+
+			if (timeDifference < week) {
 				return true;
 			}
 		}

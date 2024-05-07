@@ -476,7 +476,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	isAlternativeColors = false;
 	isAlternativeShowProduct = this._ss.CustomerInformation.ShowProduct && ['7', '8', '9', '10'].includes(this._ss.CustomerInformation.ShowProduct);
 	smallViewItemSize = this.isAlternativeShowProduct ? 200 : 330;
-	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 251.99 * 1.2 : 254 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 251.99 * 1.2 : 257 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	inlineUnder768Size = this.alternativeInlineView ? 150 : 288;
 	inlineConcentratedPopupSize = 124;
 	mediumConcentratedPopupSize = 350;
@@ -5539,17 +5539,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	handleFinishSpecialConcentrated() {
 		const { special, order, quantity } = this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.value[this.concentratedSpecialCurrentlyEditting$.value.special[0].SpecialID];
 
-		// push to allorder
-
-		const filteredOrder = order.filter(p => p.TeudaQuantity > 0 || p.TeudaPackQuantity > 0 || p.TeudaBonusQuantity > 0);
-
 		// remove from allorder if already exists
-
+		const filteredOrder = order.filter(p => p.TeudaQuantity > 0 || p.TeudaPackQuantity > 0 || p.TeudaBonusQuantity > 0);
 		const indexOfSpecial = this.AllOrder.findIndex(ob => ob.SpecialID === special[0].SpecialID);
 
 		if (indexOfSpecial > -1) {
 			this.AllOrder.splice(indexOfSpecial, 1);
 		}
+		// push to allorder
 
 		const firstSpecial = special[0];
 
@@ -7892,7 +7889,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				ID: 0,
 				isDisabled: true,
 				Limit: 0,
-				SStatus: '',
+				SStatus: ''
 			} as SpecialsSonWithState & SpecialsFather;
 			sons.push(asSon);
 		}
@@ -7940,6 +7937,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					ItemPicName: '',
 					CPPTotalRow: 0,
 					isFather: true,
+					Quantity: asFather.Quantity,
 				};
 
 				allOrderArray.push(dummyProductForFather);
@@ -7980,7 +7978,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
 				ItemPicName: product.ItemPicName,
 				CPPTotalRow: (isFather ? asFather.Quantity : son.TeudaPackQuantity * son.ItemPack + son.TeudaQuantity) * product.CPP,
-				isFather,
+				isFather
 			};
 
 			allOrderArray.push(newOrderItem);
@@ -9003,5 +9001,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				// }
 			}
 		}
+	}
+
+	trackbyProducts(index: number, product: Product2) {
+		return product.ProductId;
 	}
 }

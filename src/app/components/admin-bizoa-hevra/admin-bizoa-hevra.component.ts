@@ -1,11 +1,8 @@
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { decompress } from 'lz-string';
 import { BehaviorSubject, catchError, from, map, mergeMap, Observable, of, Subject, takeUntil, throwError } from 'rxjs';
-import { ExcelObject, UtilService } from 'src/app/services/util.service';
-import { utils, writeFile } from 'xlsx';
+import { UtilService } from 'src/app/services/util.service';
 import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 import { BaseComponent } from '../base-component/base.component';
 
@@ -14,7 +11,6 @@ const ThirdValues = ['mm', 'tot', 'ltot', 'ahuz', 'cm', 'MM', 'Tot', 'currentYea
 const FourthValues = ['Cl', 'cn', 'tot', 'ltot', 'ahuz', 'cm'] as const;
 const FifthValues = ['dd', 'dn', 'tsum'] as const;
 const SixthValues = ['pr', 'pn', 'prc', 'qu', 'ds'] as const;
-// const dummyValue = [''] as const;
 
 const valuesObject = {
 	Second: SecondValues,
@@ -91,6 +87,7 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 		} else {
 			this.router.navigate(['login']);
+			return;
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
@@ -199,8 +196,6 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 	}
 
 	refreshSubjects(mode: 'agentsSalesAll' | 'agentsSalesAllSecond' | 'agentsSalesAllThird' | 'agentsSalesAllFourth' | 'agentsSalesAllFifth') {
-		let t = this._ss.CustomerInformation.CustChange3 == '1' || this._ss.CustomerInformation.YaadAgents == '1';
-
 		if (mode === 'agentsSalesAll') {
 			const byMonth = this.openedCompanyIndex !== null;
 			const arr = this.AgentsSalesAll.filter(sale => (byMonth ? sale.isMonth : !sale.isMonth));
