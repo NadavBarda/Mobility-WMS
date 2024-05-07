@@ -69,6 +69,7 @@ import {
 	TDataOneStringTeuda,
 	TeudaFromAllTeudot,
 	TotalAgentPerDay,
+	VisitClient,
 	VisitsPlannedVsUnplanned,
 	YaadGvia,
 } from '../Interfaces/SQL-reports-responses';
@@ -895,8 +896,8 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/bikoradmin');
 	}
 
-	GetAllReportsAdminnew() {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/abikoradminnew');
+	allVisitsAdmin() {
+		return this.get<VisitClient>('/mobil/abikoradminnew');
 	}
 
 	//ADMIN get products teuda (55) ---> (ביקורים סוכן)

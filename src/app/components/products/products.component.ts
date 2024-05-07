@@ -9004,4 +9004,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 		}
 	}
+
+	trackbyProducts(index: number, product: Product2) {
+		return product.ProductId;
+	}
 }

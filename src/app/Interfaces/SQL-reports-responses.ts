@@ -321,3 +321,19 @@ export type DailyReportEachTeuda = {
 	hasSendDiscount1: boolean;
 	TeudaDate: string;
 };
+
+export type VisitClient = {
+	VisitID: string;
+	ClientID: string;
+	CreateDate: string;
+	ResonID: string;
+	Remark: string;
+	ClientName: string;
+	company: number;
+	Latitude: string;
+	Longitude: string;
+	ResDesc: string;
+	AgentID: string;
+	VisitTimeZone: string;
+	DATAString: string;
+};

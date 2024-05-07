@@ -40,6 +40,7 @@ import { DohotService } from 'src/app/services/dohot.service';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { HomeDeveloperButtonsComponent } from './homeDeveloperButtons.component';
 import { LOGO_TO_DISPLAY } from 'src/startup';
+import { LikutWarehouseService, LIKUT_WAREHOUSE_ADMIN_TYPES } from 'src/app/services/likut-warehouse.service';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -72,6 +73,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		public _device: DeviceInfoService,
 		private _dohot: DohotService,
 		private bottomSheet: MatBottomSheet,
+		public _likutWarehouse: LikutWarehouseService,
 	) {
 		super();
 	}
@@ -93,7 +95,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	Date;
 	DateUpdate = new Date();
 
-	adminTypes = [...TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES, ...LIKUT_ADMIN_TYPES];
+	adminTypes = [...TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES, ...LIKUT_ADMIN_TYPES, ...LIKUT_WAREHOUSE_ADMIN_TYPES];
 
 	UpdateSystem = false;
 
@@ -175,11 +177,14 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	noNewVersion = false;
 	isLikutAppActive = false;
+	isLikutWarehouseActive = false;
 	isTruckModeActive = false;
 	isB2BAgent = false;
 	isB2BAgentNoPricesAndNoParameters = false;
 	hasRallyanceReclamation = this._user.isRallyanceReclamator$.value;
 	rallyanceReclamationPath = RALLYANCE_RECLAMATION_APP_PATH;
+
+	// buttonsMode
 
 	async ngOnInit() {
 		this._date.setLocale('he-IL');
@@ -1092,6 +1097,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this._user.refreshUserParams();
 		this._alert.refreshAlertsParams();
 		this._cc.refreshParameters();
+		this._likutWarehouse.updateParameters();
 	}
 
 	refreshCustomerParameters() {
@@ -1219,6 +1225,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.pipeADestroyer(this._likut.isLikutAppActive$).subscribe(value => {
 			this.isLikutAppActive = value;
 		});
+		this.pipeADestroyer(this._likutWarehouse.isLikutWarehouseAppActive$).subscribe(value => {
+			this.isLikutWarehouseActive = value;
+		});
+
 		this.pipeADestroyer(this._truckLoading.isTruckLoadingOrTruckDistributionAppsActive$).subscribe(value => {
 			this.isTruckModeActive = value;
 		});

@@ -22,7 +22,7 @@
                   <button (click)="FilterSearches()" style="height: 30px;font-size: 20px;" >אישור </button>
                 </th> -->
 							<th>
-								<form [formGroup]="form" (change)="AgentReports()" *ngIf="isAdmin">
+								<form [formGroup]="form" *ngIf="isAdmin">
 									<div style="margin-bottom: 5px">בחר סוכן</div>
 									<select formControlName="Agent" style="height: 30px">
 										<option value="all">הכל</option>
@@ -31,7 +31,7 @@
 								</form>
 							</th>
 							<th>
-								<form [formGroup]="form" (change)="NameReports()">
+								<form [formGroup]="form">
 									<div style="margin-bottom: 5px">בחר לקוח</div>
 									<select formControlName="Name" style="height: 30px">
 										<option value="all">הכל</option>
@@ -40,7 +40,7 @@
 								</form>
 							</th>
 							<th>
-								<form [formGroup]="form" (change)="DateReports()">
+								<form [formGroup]="form">
 									<div style="margin-bottom: 5px">בחר תאריך</div>
 									<select formControlName="Date" style="height: 30px">
 										<option value="all">הכל</option>
@@ -88,7 +88,7 @@
 						</tr>
 					</thead>
 					<tbody class="report-table__table-body">
-						<tr *ngFor="let b of AllClients" (click)="openPopup(b)" class="border-bottom-black">
+						<tr *ngFor="let b of visitsDisplay$ | async; trackBy: trackBy" (click)="openPopup(b)" class="border-bottom-black">
 							<td class="report-table__table-body-name">{{ b.CreateDate | date : 'dd.MM.yyyy' }}</td>
 							<td class="report-table__table-body-name">{{ b.Client_Name ?? b.ClientName }}</td>
 							<td class="report-table__table-body-name">{{ b.ResDesc }}</td>

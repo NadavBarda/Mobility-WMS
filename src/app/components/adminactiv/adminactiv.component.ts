@@ -10,27 +10,18 @@ import { DatePipe } from '@angular/common';
 import { LoadingService } from 'src/app/services/loading.service';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { BehaviorSubject, combineLatest, map, startWith } from 'rxjs';
+import { VisitClient } from 'src/app/Interfaces/SQL-reports-responses';
 
-type Active = {
-	VisitID: string;
-	ClientID: string;
-	CreateDate: string;
-	ResonID: string;
-	Remark: string;
-	ClientName: string;
+type Active = VisitClient & {
 	Client_Name: string;
-	company: number;
-	Latitude: string;
-	Longitude: string;
-	ResDesc: string;
-	AgentID: string;
-	VisitTimeZone: string;
-	DATAString: string;
 	string?: any;
 	ResonVisitText?: string;
 	Ldt?: string;
+	PicName?: string;
 };
 
+type RadioValues = 'basic' | 'detailed';
 @Component({
 	selector: 'app-adminactiv',
 	templateUrl: './adminactiv.component.html',
@@ -41,17 +32,15 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 		super();
 	}
 
-	public form = this._fb.group({
+	form = this._fb.group({
 		Agent: ['all', Validators.required],
 		Date: ['all', Validators.required],
 		Name: ['all', Validators.required],
-		ClientSearch: ['', Validators.required],
 	});
-	// showActivityProducts = true;
+	formValues$ = this.form.valueChanges.pipe(startWith(this.form.value));
 	burgerMenu = false;
 	burgerMenuNoScroll = false;
 	headerAbsolute = false;
-	// showLogoutPopup = false;
 
 	public Agents;
 	public AllClients;
@@ -74,9 +63,28 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 	shouldFilterByClient = this._acr.snapshot.queryParams['clientid'];
 
-	radioControl = new FormControl<string>('basic');
+	radioControl = new FormControl<RadioValues>('basic');
 
 	hasVisitsPictures = false;
+
+	visits$ = new BehaviorSubject<Active[]>([]);
+	visitsDisplay$ = combineLatest([this.visits$, this.formValues$]).pipe(
+		map(([visits, formValues]) => {
+			if (formValues.Name !== 'all') {
+				visits = visits.filter(v => v.ClientID === formValues.Name);
+			}
+
+			if (formValues.Agent !== 'all') {
+				visits = visits.filter(v => v.AgentID === formValues.Agent);
+			}
+
+			if (formValues.Date !== 'all') {
+				visits = visits.filter(v => v.CreateDate.slice(0, 10) === formValues.Date.slice(0, 10));
+			}
+
+			return visits;
+		}),
+	);
 
 	ngOnInit(): void {
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
@@ -84,10 +92,11 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 		} else {
 			this.router.navigate(['login']);
+			return;
 		}
 
-		this._ss.GetAllReportsAdminnew().subscribe({
-			next: async (res: any) => {
+		this._ss.allVisitsAdmin().subscribe({
+			next: async res => {
 				if (typeof res === 'string') {
 					alert('לא ניתן להביא ביקורים');
 					history.back();
@@ -95,6 +104,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 				}
 
 				this.AllClients = res.recordset;
+				this.visits$.next(this.AllClients);
 
 				const anyPictures = this.AllClients.some(visit => visit.PicName && visit.PicName !== '0');
 
@@ -185,7 +195,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 				if (this.shouldFilterByClient) {
 					this.form.controls.Name.setValue(this.shouldFilterByClient);
-					this.NameReports();
+					// this.NameReports();
 				}
 			},
 			error: () => {
@@ -197,110 +207,6 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 	public BackToAdmin() {
 		history.back();
-	}
-	public AgentReports() {
-		this.AllClients = [];
-
-		if (this.form.controls.Agent.value === 'all') {
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				this.AllClients.push(this.AllClientsSearch[x]);
-			}
-		} else {
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].AgentID === this.form.controls.Agent.value) {
-					this.AllClients.push(this.AllClientsSearch[x]);
-				}
-			}
-		}
-
-		this.FilterSearches();
-	}
-	public DateReports() {
-		this.AllClients = [];
-
-		if (this.form.controls.Date.value === 'all') {
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				this.AllClients.push(this.AllClientsSearch[x]);
-			}
-		} else {
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].CreateDate?.slice?.(0, 10) === translateDateForSQLServer(this.form.controls.Date.value).toISOString().slice(0, 10)) {
-					this.AllClients.push(this.AllClientsSearch[x]);
-				}
-			}
-		}
-
-		this.FilterSearches();
-	}
-	public NameReports() {
-		this.AllClients = [];
-
-		if (this.form.controls.Name.value === 'all') {
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				this.AllClients.push(this.AllClientsSearch[x]);
-			}
-		} else {
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].ClientID === this.form.controls.Name.value) {
-					this.AllClients.push(this.AllClientsSearch[x]);
-				}
-			}
-		}
-
-		this.FilterSearches();
-	}
-	public FilterSearches() {
-		if (this.form.controls.Agent.value === 'all' && this.form.controls.Date.value === 'all' && this.form.controls.Name.value === 'all') {
-			this.AllClients = [];
-
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				this.AllClients.push(this.AllClientsSearch[x]);
-			}
-		}
-
-		if (this.form.controls.Agent.value !== 'all' && this.form.controls.Date.value !== 'all' && this.form.controls.Name.value !== 'all') {
-			this.AllClients = [];
-
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (
-					this.AllClientsSearch[x].ClientID === this.form.controls.Name.value &&
-					this.AllClientsSearch[x].CreateDate === this.form.controls.Date.value &&
-					this.AllClientsSearch[x].AgentID === this.form.controls.Agent.value
-				) {
-					this.AllClients.push(this.AllClientsSearch[x]);
-				}
-			}
-		}
-
-		if (this.form.controls.Name.value === 'all' && this.form.controls.Date.value !== 'all' && this.form.controls.Agent.value !== 'all') {
-			this.AllClients = [];
-
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].CreateDate === this.form.controls.Date.value && this.AllClientsSearch[x].AgentID === this.form.controls.Agent.value) {
-					this.AllClients.push(this.AllClientsSearch[x]);
-				}
-			}
-		}
-
-		if (this.form.controls.Date.value === 'all' && this.form.controls.Agent.value !== 'all' && this.form.controls.Name.value !== 'all') {
-			this.AllClients = [];
-
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].ClientID === this.form.controls.Name.value && this.AllClientsSearch[x].AgentID === this.form.controls.Agent.value) {
-					this.AllClients.push(this.AllClientsSearch[x]);
-				}
-			}
-		}
-
-		if (this.form.controls.Agent.value === 'all' && this.form.controls.Date.value !== 'all' && this.form.controls.Name.value !== 'all') {
-			this.AllClients = [];
-
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].ClientID === this.form.controls.Name.value && this.AllClientsSearch[x].CreateDate === this.form.controls.Date.value) {
-					this.AllClients.push(this.AllClientsSearch[x]);
-				}
-			}
-		}
 	}
 
 	handleGetAgents() {
@@ -391,6 +297,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 		console.log(this.AllClients);
 
 		const longestStringInColumn: any = {};
+		const isAdmin = location.pathname.includes('admin');
 
 		dataObject.data = this.AllClients.map(b => {
 			const obj: { [key: string]: string | number } = {
@@ -398,7 +305,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 				לקוח: b.Client_Name ?? b.ClientName,
 				'סיכום ביקור': b.ResDesc,
 			};
-			if (this.isAdmin) {
+			if (isAdmin) {
 				obj['סוכן'] = b.AgentID;
 			}
 
@@ -438,5 +345,9 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 		wb.Workbook.Views[0].RTL = true;
 		utils.book_append_sheet(wb, ws, dataObject.filename);
 		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: dataObject.filename, compression: true, cellStyles: true });
+	}
+
+	trackBy(index: number, visit: Active): string {
+		return visit.ClientID;
 	}
 }
