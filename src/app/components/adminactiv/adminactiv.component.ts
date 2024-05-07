@@ -8,8 +8,8 @@ import { ExcelObject, formatAsDateOptions, UtilService } from 'src/app/services/
 import { utils, writeFile } from 'xlsx';
 import { DatePipe } from '@angular/common';
 import { LoadingService } from 'src/app/services/loading.service';
-import { DeviceInfoService } from 'src/app/services/device-info.service';
-import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
+import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/functions';
 import { BehaviorSubject, combineLatest, map, startWith } from 'rxjs';
 import { VisitClient } from 'src/app/Interfaces/SQL-reports-responses';
 
@@ -28,14 +28,24 @@ type RadioValues = 'basic' | 'detailed';
 	styleUrls: ['./adminactiv.component.scss'],
 })
 export class AdminactivComponent extends BaseComponent implements OnInit {
-	constructor(public router: Router, public _fb: FormBuilder, public _util: UtilService, private _loading: LoadingService, public device: DeviceInfoService, private _acr: ActivatedRoute) {
+	constructor(
+		public router: Router,
+		public _fb: FormBuilder,
+		public _util: UtilService,
+		private _loading: LoadingService,
+		public device: DeviceInfoService,
+		private _acr: ActivatedRoute,
+		private _device: DeviceInfoService,
+	) {
 		super();
 	}
 
 	form = this._fb.group({
-		Agent: ['all', Validators.required],
-		Date: ['all', Validators.required],
-		Name: ['all', Validators.required],
+		Agent: ['all'],
+		// Date: [<string[]>[], Validators.required],
+		from: [''],
+		to: [''],
+		Name: ['all'],
 	});
 	formValues$ = this.form.valueChanges.pipe(startWith(this.form.value));
 	burgerMenu = false;
@@ -51,6 +61,12 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 	public Dates = [];
 	public Names = [];
+	agents = [];
+	dateFilterFunction = (date: Date): boolean => {
+		const dates = this.Dates;
+
+		return date ? dates.includes(date.toISOString().slice(0, 10)) : false;
+	};
 
 	isAdmin = location.pathname.includes('admin');
 	hasString = false;
@@ -65,6 +81,10 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 	radioControl = new FormControl<RadioValues>('basic');
 
+	isTabletAndUpResolution = this._device.windowWidth$.value >= TABLET_RESOLUTION_CUTOFF;
+
+	showFilterPopup = false;
+
 	hasVisitsPictures = false;
 
 	visits$ = new BehaviorSubject<Active[]>([]);
@@ -78,8 +98,10 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 				visits = visits.filter(v => v.AgentID === formValues.Agent);
 			}
 
-			if (formValues.Date !== 'all') {
-				visits = visits.filter(v => v.CreateDate.slice(0, 10) === formValues.Date.slice(0, 10));
+			if (formValues.from && formValues.to) {
+				const from = new Date(formValues.from);
+				const to = new Date(formValues.to);
+				visits = visits.filter(v => translateDateForWebISO(v.CreateDate).getTime() >= from.getTime() && translateDateForWebISO(v.CreateDate).getTime() <= to.getTime());
 			}
 
 			return visits;
@@ -174,19 +196,21 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 					this.AllClientsSearch = this.AllClients;
 
-					for (let x = 0; x < this.AllClientsSearch.length; x++) {
-						let data = this.Dates.find(ob => ob.CreateDate.toString().slice(0, 10) === this.AllClientsSearch[x].CreateDate.toString().slice(0, 10));
-						if (data === undefined) {
-							this.Dates.push(this.AllClientsSearch[x]);
-						}
+					const hashTables = {
+						Agents: {} as Record<string, string>,
+						Dates: new Set<string>(),
+						Names: {} as Record<string, string>,
+					};
+
+					for (const client of this.AllClientsSearch) {
+						hashTables.Agents[client.AgentID] = client.UserName;
+						hashTables.Dates.add(client.CreateDate.toString().slice(0, 10));
+						hashTables.Names[client.ClientID] = client.ClientName ?? client.Client_Name ?? '';
 					}
 
-					for (let x = 0; x < this.AllClientsSearch.length; x++) {
-						let data = this.Names.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
-						if (data === undefined) {
-							this.Names.push(this.AllClientsSearch[x]);
-						}
-					}
+					this.Agents = Object.entries(hashTables.Agents).map(([AgentID, UserName]) => ({ AgentID, UserName }));
+					this.Dates = [...hashTables.Dates].sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+					this.Names = Object.entries(hashTables.Names).map(([ClientID, Client_Name]) => ({ ClientID, Client_Name }));
 				}
 
 				if (this.isAdmin) {
@@ -195,7 +219,6 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 				if (this.shouldFilterByClient) {
 					this.form.controls.Name.setValue(this.shouldFilterByClient);
-					// this.NameReports();
 				}
 			},
 			error: () => {
@@ -240,14 +263,25 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 	getAgentList() {
 		this._ss.GetAllAgents(this.agentsToGet).subscribe(res => {
-			this.Agents = res;
-			this.Agents = this.Agents.recordset;
+			if (typeof res === 'string') {
+				alert('לא ניתן להביא סוכנים');
+				history.back();
+				return;
+			}
 
 			if (this._ss.CustomerInformation.Submanagers === '1') {
 				const allowedAgents = new Set(this.Agents.map(ag => ag.AgentID));
 
 				this.AllClientsSearch = this.AllClientsSearch.filter(client => allowedAgents.has(client.AgentID));
 				this.AllClients = this.AllClients.filter(client => allowedAgents.has(client.AgentID));
+				this.Agents = this.Agents.filter(ag => allowedAgents.has(ag.AgentID));
+			}
+
+			for (let i = 0; i < res.recordset.length; i++) {
+				const agent = this.Agents.find(ag => ag.AgentID === res.recordset[i].AgentID);
+				if (agent) {
+					agent.UserName = res.recordset[i].UserName;
+				}
 			}
 
 			this._loading.changeLoadingStatuses({ isLoading: false });
@@ -284,10 +318,6 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 		this._util.sortWithIndex(value, i, arrayToSort);
 	}
-
-	// showHideLogoutPopup(value: boolean): void {
-	// 	this.showLogoutPopup = value;
-	// }
 
 	downloadExcel() {
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
@@ -349,5 +379,14 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 	trackBy(index: number, visit: Active): string {
 		return visit.ClientID;
+	}
+
+	resetFilters() {
+		this.form.setValue({
+			Agent: 'all',
+			from: '',
+			to: '',
+			Name: 'all',
+		});
 	}
 }

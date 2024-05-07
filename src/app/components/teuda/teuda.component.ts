@@ -1428,6 +1428,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						if (bonusType === 'packs') {
 							order.TeudaBonusQuantity = normalizeNumberToMaxThreeDecimal(order.TeudaBonusQuantity * order.ItemPack);
 						}
+						order.SpecialID = special[0].SpecialID;
+						order.quantity = allOrder.quantity;
+						order.SpecialType = special[0].SpecialType;
 						prev.push(order);
 					}
 					return prev;
@@ -1467,6 +1470,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					const ArizotPrice = TeudaPackQuantity * ItemPack * TeudaItemNetPrice;
 					const TeudaTotalRow = YehidotPrice + ArizotPrice;
 
+					const SpecialType = this.hasConcentratedSpecials ? special[0].SpecialType : 0;
+					const quantity = specialInOrder.quantity || 1;
+
 					prev.push({
 						Stock,
 						ProductId: ProductID,
@@ -1504,6 +1510,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						CPPTotalRow,
 						ProductName: Product_Name,
 						SpecialID,
+						SpecialType,
+						quantity,
 					});
 				}
 
