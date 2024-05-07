@@ -43,8 +43,8 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	form = this._fb.group({
 		Agent: ['all'],
 		// Date: [<string[]>[], Validators.required],
-		from: [''],
-		to: [''],
+		from: [<Date>null],
+		to: [<Date>null],
 		Name: ['all'],
 	});
 	formValues$ = this.form.valueChanges.pipe(startWith(this.form.value));
@@ -59,13 +59,13 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 	agentsToGet = [];
 
-	public Dates = [];
+	public Dates: string[] = [];
 	public Names = [];
 	agents = [];
 	dateFilterFunction = (date: Date): boolean => {
 		const dates = this.Dates;
 
-		return date ? dates.includes(date.toISOString().slice(0, 10)) : false;
+		return date ? dates.includes(translateDateForSQLServer(date).toISOString().slice(0, 10)) : false;
 	};
 
 	isAdmin = location.pathname.includes('admin');
@@ -99,9 +99,14 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 			}
 
 			if (formValues.from && formValues.to) {
-				const from = new Date(formValues.from);
-				const to = new Date(formValues.to);
-				visits = visits.filter(v => translateDateForWebISO(v.CreateDate).getTime() >= from.getTime() && translateDateForWebISO(v.CreateDate).getTime() <= to.getTime());
+				const { from, to } = formValues;
+				if (from.getTime() === to.getTime()) {
+					visits = visits.filter(v => v.CreateDate.slice(0, 10) === translateDateForSQLServer(formValues.from).toISOString().slice(0, 10));
+				} else {
+					const startOfDay = from.getTime();
+					const endOfDay = translateDateForSQLServer(new Date(to.getTime() + 86400000)).getTime();
+					visits = visits.filter(v => translateDateForWebISO(v.CreateDate).getTime() >= startOfDay && translateDateForWebISO(v.CreateDate).getTime() <= endOfDay);
+				}
 			}
 
 			return visits;
@@ -209,7 +214,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 					}
 
 					this.Agents = Object.entries(hashTables.Agents).map(([AgentID, UserName]) => ({ AgentID, UserName }));
-					this.Dates = [...hashTables.Dates].sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+					this.Dates = [...hashTables.Dates].sort((a, b) => new Date(translateDateForWebISO(a)).getTime() - new Date(translateDateForWebISO(b)).getTime());
 					this.Names = Object.entries(hashTables.Names).map(([ClientID, Client_Name]) => ({ ClientID, Client_Name }));
 				}
 
@@ -384,8 +389,8 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	resetFilters() {
 		this.form.setValue({
 			Agent: 'all',
-			from: '',
-			to: '',
+			from: null,
+			to: null,
 			Name: 'all',
 		});
 	}
