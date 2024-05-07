@@ -383,7 +383,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	}
 
 	trackBy(index: number, visit: Active): string {
-		return visit.ClientID;
+		return visit.VisitID;
 	}
 
 	resetFilters() {
