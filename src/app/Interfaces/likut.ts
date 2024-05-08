@@ -300,3 +300,16 @@ type LikutAssignmentUpdateBodyBase = { TeudaNum: string };
 export type LikutAssignmentUpdateLineNum = LikutAssignmentUpdateBodyBase & { LineNum: number };
 // export type LikutAssignmentUpdateDate = LikutAssignmentUpdateBodyBase & { LoadDate: string };
 export type LikutAssignmentUpdateAgent = { TeudaNum: string[]; AssignTo: string };
+
+export type LikutWarehouse = {
+	WarehouseID: string;
+	WarehouseName: string;
+	Type: string | null;
+	Details: string | null;
+};
+
+export type LikutPrinter = {
+	PrinterID: number;
+	PrinterName: string;
+	PrinterMAC: string | null;
+};

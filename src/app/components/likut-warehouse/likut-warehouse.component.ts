@@ -1,0 +1,102 @@
+import { Component, inject, OnInit } from '@angular/core';
+import { FormBuilder, FormControl } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
+import { icons } from 'src/app/Interfaces/assets';
+import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
+import { StoreService } from 'src/app/services/store.service';
+import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashboard-item.component';
+import { ReprintDialogComponent } from './likut-warehouse-reprint.component';
+
+const buttonPaths = ['/reprint', '/delete', '/create', '/transfer'] as const;
+
+type ButtonItemInput = Omit<ReportDashboardItemInput, 'path'> & { path: typeof buttonPaths[number] };
+
+@Component({
+	selector: 'app-likut-warehouse',
+	templateUrl: './likut-warehouse.component.html',
+	styleUrls: ['./likut-warehouse.component.scss'],
+})
+export class LikutWarehouseComponent implements OnInit {
+	constructor(public _ss: StoreService, public _likutWarehouse: LikutWarehouseService, private dialog: MatDialog) {}
+
+	readonly buttonPaths = buttonPaths;
+
+	buttonTypes: Record<keyof typeof this._likutWarehouse.actionsAvailable, ButtonItemInput> = {
+		reprint: {
+			icon: 'products',
+			path: '/reprint',
+			text: 'הדפסת תוויות',
+			ignoreClick: true,
+		},
+		palletDelete: {
+			icon: 'products',
+			path: '/delete',
+			text: 'הוצאת משטח',
+			ignoreClick: true,
+		},
+		palletCreate: {
+			icon: 'products',
+			path: '/create',
+			text: 'משטח חדש',
+			ignoreClick: true,
+		},
+		palletTransfer: {
+			icon: 'products',
+			path: '/transfer',
+			text: 'העברת משטח',
+			ignoreClick: true,
+		},
+	};
+	buttonsUserShoouldSee: ButtonItemInput[] = [];
+
+	iconDictionary = icons;
+
+	ngOnInit(): void {
+		this._likutWarehouse.updateParameters();
+		this._likutWarehouse.updatePrinters();
+		const { actionsAvailable } = this._likutWarehouse;
+		this.buttonsUserShoouldSee = Object.keys(actionsAvailable).reduce((p, c) => {
+			if (actionsAvailable[c]) {
+				p.push(this.buttonTypes[c]);
+			}
+			return p;
+		}, [] as ButtonItemInput[]);
+	}
+
+	handleButtonClick(path: typeof this.buttonPaths[number]) {
+		switch (path) {
+			case '/reprint':
+				this.dialog.open(ReprintDialogComponent, {
+					direction: 'rtl',
+				});
+				console.log('reprint clicked!');
+				break;
+			case '/delete':
+				// this.dialog.open(PalletDeleteDialogComponent);
+				break;
+			case '/create':
+				// this.dialog.open(PalletCreateDialogComponent);
+				break;
+			case '/transfer':
+				// this.dialog.open(PalletTransferDialogComponent);
+				break;
+
+			default:
+				break;
+		}
+	}
+
+	handleOpenReprintDialog() {}
+
+	getMainClass(icon: keyof typeof this.iconDictionary) {
+		return { ['report-dashboard__item_' + icon]: true };
+	}
+
+	getStyle() {
+		// if (this.maxWidth) return { 'max-width': `${this.maxWidth}px` };
+		return null;
+	}
+	navigateBack() {
+		return history.back();
+	}
+}

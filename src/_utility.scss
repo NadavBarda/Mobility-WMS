@@ -17,6 +17,13 @@
 	display: grid;
 }
 
+.place-items{
+	&-center {
+		place-items: center;
+	}
+
+}
+
 .gap {
 	gap: 16px;
 	&-s {

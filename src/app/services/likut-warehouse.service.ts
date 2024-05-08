@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Subscription } from 'rxjs';
+import { LikutPrinter, LikutWarehouse } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { LikutService } from './likut.service';
 import { StoreService } from './store.service';
@@ -11,7 +12,9 @@ export const LIKUT_WAREHOUSE_ADMIN_TYPES = ['melaketwarehouse'] as const;
 	providedIn: 'root',
 })
 export class LikutWarehouseService {
-	constructor(private _likut: LikutService, private _ss: StoreService) {}
+	constructor(private _likut: LikutService, private _ss: StoreService) {
+		this.init();
+	}
 
 	private Admin: AdminTypes | null = null;
 
@@ -22,12 +25,49 @@ export class LikutWarehouseService {
 
 	isLikutWarehouseAppActive$ = new BehaviorSubject<boolean>(false);
 
+	warehouses: LikutWarehouse[] = [];
+	lastWarehouseSelected$ = new BehaviorSubject<LikutWarehouse | null>(null);
+
+	printers$ = new BehaviorSubject<LikutPrinter[]>([]);
+	printerInLocalStorage$ = new BehaviorSubject<number | null>(null);
+	// lastPrinterSelected$ = new BehaviorSubject<LikutPrinter | null>(null);
+	// lastPrinterSelected$ = combineLatest([this.printers$, this.printerInLocalStorage$]).pipe(
+	// 	map(([printers, printerInLocalStorage]) => printers.find(p => p.PrinterID === printerInLocalStorage) || null),
+	// 	new BehaviorSubject<LikutPrinter | null>(null)
+	// );
+
+	lastSelectedSubsriber$: Subscription;
+
 	actionsAvailable = {
 		reprint: false,
 		palletDelete: false,
 		palletCreate: false,
 		palletTransfer: false,
 	};
+
+	readonly apiEntry = '/mobil/likut/warehouse';
+
+	init() {
+		this.updateParameters();
+
+		const printer = localStorage.getItem('lastPrinterSelected');
+		const warehouse = localStorage.getItem('lastWarehouseSelected');
+		if (printer) {
+			// this.lastPrinterSelected$.next(this.printers$.value.find(p => p.PrinterID === Number(printer)) || null);
+		}
+
+		// this.lastSelectedSubsriber$ = combineLatest([this.lastPrinterSelected$, this.lastWarehouseSelected$]).subscribe({
+		// 	next: ([printer, warehouse]) => {
+		// 		if (printer) {
+		// 			localStorage.setItem('lastPrinterSelected', String(printer.PrinterID));
+		// 		}
+
+		// 		if (warehouse) {
+		// 			localStorage.setItem('lastWarehouseSelected', warehouse.WarehouseID);
+		// 		}
+		// 	},
+		// });
+	}
 
 	updateParameters() {
 		this.updateAdminType();
@@ -71,5 +111,24 @@ export class LikutWarehouseService {
 		// 'melaketM' includes both melaket AND melaketm
 		if (!this.Admin) return false;
 		return this.Admin.toLowerCase().includes(value);
+	}
+
+	updatePrinters() {
+		this._ss.get<LikutPrinter>(`${this.apiEntry}/printers`).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					console.error(res);
+					return;
+				}
+				this.printers$.next(res.recordset);
+			},
+			error: err => {
+				console.error(err);
+			},
+		});
+	}
+
+	sendReprintRequest(palletID: string, printerID: string) {
+		return this._ss.put(`${this.apiEntry}/reprint/${palletID}/${printerID}`, {});
 	}
 }

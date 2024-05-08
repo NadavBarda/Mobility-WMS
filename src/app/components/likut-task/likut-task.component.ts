@@ -4,7 +4,7 @@ import { FormBuilder, FormControl } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, TitleStrategy } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan, take } from 'rxjs';
 import { LikutSubSQL, LikutKabalaSubSQL, LStatuses } from 'src/app/Interfaces/likut';
@@ -1937,36 +1937,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	handleLikutScannerFunctionality() {
 		if (!this.isLikutScannerActive) return;
-
-		fromEvent<KeyboardEvent>(window, 'keydown')
-			.pipe(
-				takeUntil(this.destroy$),
-				filter(e => !(e.target instanceof HTMLInputElement) && e.key.toLowerCase() !== 'shift'),
-				scan(
-					(acc, curr) => {
-						if (!acc.done) {
-							// start
-							if (curr.key === this._barcode.barcodePrefixCharacter && !acc.capture) {
-								return { capture: true, keys: '', done: false };
-							}
-							// end
-							if (curr.key === this._barcode.barcodeSuffixCharacter && acc.capture) {
-								return { capture: false, keys: acc.keys, done: true };
-							}
-						}
-						if (acc.capture) {
-							return { capture: true, keys: acc.keys + curr.key, done: false };
-						}
-						return acc;
-					},
-					{ capture: false, keys: '', done: false },
-				),
-				filter(acc => !acc.capture && acc.done),
-				map(acc => {
-					acc.done = false;
-					return acc.keys;
-				}),
-			)
+		
+		this._barcode.createBarcodeStream(this.destroy$)
 			.subscribe(barcodeScan => {
 				barcodeScan = barcodeScan.toLowerCase().replaceAll('shift', '');
 

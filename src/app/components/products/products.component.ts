@@ -1091,8 +1091,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 							if (this._ss.OneClientInfo.Cm !== '0') {
 								for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
-									let data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it);
-									let data2 = this.AllProductsSearch.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it);
+									if (!this.FilterMigvanFilter[m].it) continue;
+									let data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it.toLowerCase());
+									let data2 = this.AllProductsSearch.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it.toLowerCase());
 
 									if (data === undefined && data2 !== undefined) {
 										this._ss.SpecPriceSs.push(data2);
@@ -1430,8 +1431,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 								if (this._ss.OneClientInfo.Cm !== '0') {
 									for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
-										let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
-										let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
+										if (!this.FilterMigvanFilter[m].it) continue;
+										let data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it.toLowerCase());
+										let data2 = this.AllProductsSearch.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it.toLowerCase());
 
 										if (data === undefined && data2 !== undefined) {
 											this._ss.SpecPriceSs.push(data2);
@@ -1724,8 +1726,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 						if (this._ss.OneClientInfo.Cm !== '0') {
 							for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
-								let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
-								let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
+								if (!this.FilterMigvanFilter[m].it) continue;
+								let data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it);
+								let data2 = this.AllProductsSearch.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it);
 
 								if (data === undefined && data2 !== undefined) {
 									this._ss.SpecPriceSs.push(data2);
@@ -1992,8 +1995,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			if (this._ss.OneClientInfo.Cm !== '0') {
 				for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
-					let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
-					let data2 = this.AllProductsSearch.find(ob => ob.ProductId === this.FilterMigvanFilter[m].it);
+					if (!this.FilterMigvanFilter[m].it) continue;
+					let data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it);
+					let data2 = this.AllProductsSearch.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it);
 
 					if (data === undefined && data2 !== undefined) {
 						this._ss.SpecPriceSs.push(data2);
@@ -2227,66 +2231,37 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleSetupKeyListeners() {
-		fromEvent<KeyboardEvent>(window, 'keydown')
-			.pipe(
-				takeUntil(this.destroy$),
-				filter(e => !(e.target instanceof HTMLInputElement)),
-				scan(
-					(acc, curr) => {
-						if (!acc.done) {
-							// start
-							if (curr.key === this._barcode.barcodePrefixCharacter && !acc.capture) {
-								return { capture: true, keys: '', done: false };
-							}
-							// end
-							if (curr.key === this._barcode.barcodeSuffixCharacter && acc.capture) {
-								return { capture: false, keys: acc.keys, done: true };
-							}
-						}
-						if (acc.capture) {
-							return { capture: true, keys: acc.keys + curr.key, done: false };
-						}
-						return acc;
-					},
-					{ capture: false, keys: '', done: false },
-				),
-				filter(acc => !acc.capture && acc.done),
-				map(acc => {
-					acc.done = false;
-					return acc.keys;
-				}),
-			)
-			.subscribe(barcode => {
-				this.form.controls.ProductSearch.reset('', { onlySelf: true, emitEvent: false });
-				this.showHideProductDetailPopup(false);
+		this._barcode.createBarcodeStream(this.destroy$).subscribe(barcode => {
+			this.form.controls.ProductSearch.reset('', { onlySelf: true, emitEvent: false });
+			this.showHideProductDetailPopup(false);
 
-				barcode = barcode.toLowerCase().replaceAll('shift', '');
+			barcode = barcode.toLowerCase().replaceAll('shift', '');
 
-				const shouldOpenProductCard = barcode.slice(-5) === 'enter';
+			const shouldOpenProductCard = barcode.slice(-5) === 'enter';
 
-				if (shouldOpenProductCard) {
-					barcode = barcode.slice(0, -5);
-				}
+			if (shouldOpenProductCard) {
+				barcode = barcode.slice(0, -5);
+			}
 
-				const product = this.AllProductsSearch.find(product => product.ItemBarcode === barcode);
+			const product = this.AllProductsSearch.find(product => product.ItemBarcode === barcode);
 
-				if (!product) {
-					this.snackbar.open(`${this._text.store.barcodeNotFound[0]} ${barcode} ${this._text.store.barcodeNotFound[1]}`, undefined, {
-						duration: 3000,
-						direction: 'rtl',
-						panelClass: ['snack-bar'],
-					});
-					return;
-				}
+			if (!product) {
+				this.snackbar.open(`${this._text.store.barcodeNotFound[0]} ${barcode} ${this._text.store.barcodeNotFound[1]}`, undefined, {
+					duration: 3000,
+					direction: 'rtl',
+					panelClass: ['snack-bar'],
+				});
+				return;
+			}
 
-				if (shouldOpenProductCard) {
-					this.MoveToProductCard(product, 0);
-					return;
-				}
-				// scroll cdk virtual scroller to the product
-				const index = this.AllProducts.findIndex(p => p.ProductId === product.ProductId);
-				if (index > -1) this.virtualScroll.scrollToIndex(index);
-			});
+			if (shouldOpenProductCard) {
+				this.MoveToProductCard(product, 0);
+				return;
+			}
+			// scroll cdk virtual scroller to the product
+			const index = this.AllProducts.findIndex(p => p.ProductId === product.ProductId);
+			if (index > -1) this.virtualScroll.scrollToIndex(index);
+		});
 	}
 
 	resolveQuantitiesLimitations() {
@@ -7889,7 +7864,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				ID: 0,
 				isDisabled: true,
 				Limit: 0,
-				SStatus: ''
+				SStatus: '',
 			} as SpecialsSonWithState & SpecialsFather;
 			sons.push(asSon);
 		}
@@ -7978,7 +7953,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
 				ItemPicName: product.ItemPicName,
 				CPPTotalRow: (isFather ? asFather.Quantity : son.TeudaPackQuantity * son.ItemPack + son.TeudaQuantity) * product.CPP,
-				isFather
+				isFather,
 			};
 
 			allOrderArray.push(newOrderItem);
