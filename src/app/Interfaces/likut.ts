@@ -313,3 +313,20 @@ export type LikutPrinter = {
 	PrinterName: string;
 	PrinterMAC: string | null;
 };
+
+export type LikutPalletProducts = {
+	ProductName: string;
+	ProductId: string;
+	ItemPack: number;
+	Barcode: string;
+	PalletNum: number;
+	PacksPerPallet: number;
+	Color: string;
+	Extra1: string;
+	Extra2: string;
+	Extra3: string;
+	Active: string;
+	ItemPicName: string;
+	Tokef: string;
+	Kashrut: string;
+};

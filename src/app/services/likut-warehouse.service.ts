@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, combineLatest, Subscription } from 'rxjs';
-import { LikutPrinter, LikutWarehouse } from '../Interfaces/likut';
+import { LikutPalletProducts, LikutPrinter, LikutWarehouse } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { LikutService } from './likut.service';
 import { StoreService } from './store.service';
@@ -25,11 +25,14 @@ export class LikutWarehouseService {
 
 	isLikutWarehouseAppActive$ = new BehaviorSubject<boolean>(false);
 
-	warehouses: LikutWarehouse[] = [];
+	warehouses = []
+	warehouses$ = new BehaviorSubject<LikutWarehouse[]>([]);
 	lastWarehouseSelected$ = new BehaviorSubject<LikutWarehouse | null>(null);
 
 	printers$ = new BehaviorSubject<LikutPrinter[]>([]);
 	printerInLocalStorage$ = new BehaviorSubject<number | null>(null);
+
+	
 	// lastPrinterSelected$ = new BehaviorSubject<LikutPrinter | null>(null);
 	// lastPrinterSelected$ = combineLatest([this.printers$, this.printerInLocalStorage$]).pipe(
 	// 	map(([printers, printerInLocalStorage]) => printers.find(p => p.PrinterID === printerInLocalStorage) || null),
@@ -72,6 +75,11 @@ export class LikutWarehouseService {
 	updateParameters() {
 		this.updateAdminType();
 		this.updateActions();
+	}
+
+	updateLocalData(){
+		this.updatePrinters();
+	
 	}
 
 	private updateActions() {
@@ -126,6 +134,22 @@ export class LikutWarehouseService {
 				console.error(err);
 			},
 		});
+	}
+
+	updateProducts(){
+		this._ss.get<LikutPalletProducts>(`${this.apiEntry}/products`).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					console.error(res);
+					return;
+				}
+				this.warehouses = res.recordset;
+			},
+			error: err => {
+				console.error(err);
+			},
+		});
+	
 	}
 
 	sendReprintRequest(palletID: string, printerID: string) {

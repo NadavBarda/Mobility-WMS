@@ -20,10 +20,10 @@ import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service'
 	],
 })
 export class ReprintDialogComponent implements OnInit, OnDestroy {
-	constructor(public _likutWarehouse: LikutWarehouseService, private _fb: FormBuilder, private _barcode: BarcodeService, private snackbar:MatSnackBar) {}
+	constructor(public _likutWarehouse: LikutWarehouseService, private _fb: FormBuilder, private _barcode: BarcodeService, private snackbar: MatSnackBar) {}
 
 	form = this._fb.group({
-		printer: [<number>null, Validators.required],
+		printer: [<number | null>null, Validators.required],
 		pallet: ['', Validators.required],
 	});
 
@@ -64,7 +64,6 @@ export class ReprintDialogComponent implements OnInit, OnDestroy {
 				next: () => {
 					this.form.controls.pallet.reset();
 					this.form.controls.pallet.markAsUntouched();
-
 
 					this.loadingState$.next('success');
 

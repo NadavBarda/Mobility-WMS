@@ -1383,10 +1383,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								console.log(this.AllProductsSearch);
 								console.log(this._ss.SpecPriceSs);
 
+								const specPriceSsWithNumOfTimes = this._ss.SpecPriceSs.filter(spec => spec.NumOfTimes > 0);
+
 								for (let x = 0; x < this.AllProductsSearch.length; x++) {
-									for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-										if (this.AllProductsSearch[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this._ss.SpecPriceSs[y].NumOfTimes > 0) {
-											this.AllProductsSearch[x] = this._ss.SpecPriceSs[y];
+									for (let y = 0; y < specPriceSsWithNumOfTimes.length; y++) {
+										if (this.AllProductsSearch[x].ProductId === specPriceSsWithNumOfTimes[y].ProductId) {
+											this.AllProductsSearch[x] = specPriceSsWithNumOfTimes[y];
 										}
 									}
 								}

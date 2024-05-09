@@ -2,29 +2,30 @@
 <ng-container [ngSwitch]="loadingState$ | async">
 	<mat-spinner *ngSwitchCase="'loading'" color="primary"></mat-spinner>
 	<ng-container *ngSwitchCase="'idle'">
-		<form mat-dialog-content [formGroup]="form" #formElement>
-			<mat-form-field>
-				<mat-label>משטח</mat-label>
-				<input matInput formControlName="pallet" placeholder="בחר משטח" />
-				<mat-error>שדה חובה</mat-error>
-			</mat-form-field>
-			<mat-form-field>
-				<mat-label>מחסן</mat-label>
-				<mat-select formControlName="printer" placeholder="בחר מדפסת">
-					<mat-option *ngFor="let printer of _likutWarehouse.printers$ | async" [value]="printer.PrinterID">{{ printer.PrinterName }}</mat-option>
-				</mat-select>
-				<mat-error>שדה חובה</mat-error>
-			</mat-form-field>
-		</form>
+		<div mat-dialog-content>
+			<form [formGroup]="form" class="grid">
+				<mat-form-field>
+					<mat-label>משטח</mat-label>
+					<input matInput formControlName="pallet" placeholder="בחר משטח" />
+					<mat-error>שדה חובה</mat-error>
+				</mat-form-field>
+				<mat-form-field>
+					<mat-label>מחסן</mat-label>
+					<mat-select formControlName="printer" placeholder="בחר מדפסת">
+						<mat-option *ngFor="let printer of _likutWarehouse.printers$ | async" [value]="printer.PrinterID">{{ printer.PrinterName }}</mat-option>
+					</mat-select>
+					<mat-error>שדה חובה</mat-error>
+				</mat-form-field>
+			</form>
+		</div>
 		<div class="row" mat-dialog-actions>
 			<button mat-raised-button color="primary" (click)="sendReprintRequest()" [disabled]="form.invalid">שלח להדפסה</button>
-			<button mat-dialog-close mat-raised-button color="primary">סגור</button>
+			<button mat-dialog-close mat-raised-button>סגור</button>
 		</div>
 	</ng-container>
 	<ng-container *ngSwitchCase="'success'">
-		<div class="row">
-			<h2>ההדפסה נשלחה בהצלחה!</h2>
-		</div>
+		<h2 class="text-align-center valid-color">ההדפסה נשלחה בהצלחה!</h2>
+
 		<div class="order-process__image image">
 			<img src="/assets/images/basket/process/save.gif" alt="photo" />
 		</div>
@@ -39,4 +40,5 @@
 		<div class="row" mat-dialog-actions>
 			<button mat-raised-button color="primary" mat-dialog-close>סגור</button>
 		</div>
+	</ng-container>
 </ng-container>
