@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, combineLatest, Subscription } from 'rxjs';
+import { FormControl } from '@angular/forms';
+import { BehaviorSubject, combineLatest, map, shareReplay, Subscription } from 'rxjs';
 import { LikutPalletProducts, LikutPrinter, LikutWarehouse } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { LikutService } from './likut.service';
@@ -25,21 +26,25 @@ export class LikutWarehouseService {
 
 	isLikutWarehouseAppActive$ = new BehaviorSubject<boolean>(false);
 
-	warehouses = []
+	// warehouses = []
 	warehouses$ = new BehaviorSubject<LikutWarehouse[]>([]);
-	lastWarehouseSelected$ = new BehaviorSubject<LikutWarehouse | null>(null);
+	warehouseInLocalStorage$ = new BehaviorSubject<string | null>(null);
+	lastWarehouseSelected$ = combineLatest([this.warehouses$, this.warehouseInLocalStorage$]).pipe(
+		map(([warehouses, warehouseInLocalStorage]) => warehouses.find(w => w.WarehouseID === warehouseInLocalStorage) || null),
+	);
 
 	printers$ = new BehaviorSubject<LikutPrinter[]>([]);
 	printerInLocalStorage$ = new BehaviorSubject<number | null>(null);
+	lastPrinterSelected$ = combineLatest([this.printers$, this.printerInLocalStorage$]).pipe(
+		map(([printers, printerInLocalStorage]) => printers.find(p => p.PrinterID === printerInLocalStorage) || null),
+	);
 
-	
-	// lastPrinterSelected$ = new BehaviorSubject<LikutPrinter | null>(null);
-	// lastPrinterSelected$ = combineLatest([this.printers$, this.printerInLocalStorage$]).pipe(
-	// 	map(([printers, printerInLocalStorage]) => printers.find(p => p.PrinterID === printerInLocalStorage) || null),
-	// 	new BehaviorSubject<LikutPrinter | null>(null)
-	// );
+	products$ = new BehaviorSubject<LikutPalletProducts[]>([]);
 
-	lastSelectedSubsriber$: Subscription;
+	lastSelectedSubscriber$ = {
+		printer: this.lastPrinterSelected$.pipe(shareReplay(1)),
+		warehouse: this.lastWarehouseSelected$.pipe(shareReplay(1)),
+	};
 
 	actionsAvailable = {
 		reprint: false,
@@ -77,9 +82,10 @@ export class LikutWarehouseService {
 		this.updateActions();
 	}
 
-	updateLocalData(){
+	updateLocalData() {
 		this.updatePrinters();
-	
+		this.updateWarehouses();
+		this.updateProducts();
 	}
 
 	private updateActions() {
@@ -136,23 +142,45 @@ export class LikutWarehouseService {
 		});
 	}
 
-	updateProducts(){
+	updateWarehouses() {
+		this._ss.get<LikutWarehouse>(`${this.apiEntry}/warehouses`).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					console.error(res);
+					return;
+				}
+				this.warehouses$.next(res.recordset);
+			},
+			error: err => {
+				console.error(err);
+			},
+		});
+	}
+
+	updateProducts() {
 		this._ss.get<LikutPalletProducts>(`${this.apiEntry}/products`).subscribe({
 			next: res => {
 				if (typeof res === 'string') {
 					console.error(res);
 					return;
 				}
-				this.warehouses = res.recordset;
+				// this.warehouses$.next(res.recordset);
+				this.products$.next(res.recordset);
 			},
 			error: err => {
 				console.error(err);
 			},
 		});
-	
 	}
 
 	sendReprintRequest(palletID: string, printerID: string) {
 		return this._ss.put(`${this.apiEntry}/reprint/${palletID}/${printerID}`, {});
+	}
+
+	validateLikutPalletProduct(control: FormControl) {
+		if (!control.value || !this.products$.value.some(p => p.ProductId === control.value)) {
+			return { noBank: true };
+		}
+		return null;
 	}
 }

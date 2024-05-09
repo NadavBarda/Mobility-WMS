@@ -117,8 +117,6 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 			if (ls) {
 				this.allBanks$.next(JSON.parse(decompress(ls)));
-				// this.chequeForm.controls.bank.setValidators([]);
-				// this.chequeForm.controls.bankSelect.setValidators(Validators.required);
 			} else {
 				this._receipts.getBanksList().subscribe({
 					next: res => {
@@ -127,8 +125,6 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 						}
 
 						this.allBanks$.next(res.recordset);
-						// this.chequeForm.controls.bank.setValidators([]);
-						// this.chequeForm.controls.bankSelect.setValidators(Validators.required);
 					},
 					error: () => {},
 				});

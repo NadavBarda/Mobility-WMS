@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { FormGroup } from '@angular/forms';
+import { map, Observable, startWith, Subject, takeUntil } from 'rxjs';
 import { StoreService } from '../services/store.service';
 
 export type formatAsDateOptions = { isTrueISO?: boolean; onlyTime?: boolean };
@@ -141,6 +142,13 @@ export class UtilService {
 
 	randomNumber(limit?: number) {
 		return Math.random() * (limit || 1);
+	}
+
+	createFormValidStatusObservable(form: FormGroup) {
+		return form.statusChanges.pipe(
+			startWith(form.status),
+			map(status => status === 'VALID'),
+		);
 	}
 }
 

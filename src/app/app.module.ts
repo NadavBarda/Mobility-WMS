@@ -171,7 +171,7 @@ import { LikutTaskScanHistoryComponent } from './components/likut-task/likut-tas
 import { PrintButtonComponent } from './components/print-button/print-button.component';
 import { MivzaPopupComponent } from './components/products/mivza-popup/mivza-popup.component';
 import { LikutWarehouseComponent } from './components/likut-warehouse/likut-warehouse.component';
-import { ReprintDialogComponent } from './components/likut-warehouse/likut-warehouse-reprint.component';
+import { LikutWarehouseDialogComponent } from './components/likut-warehouse/likut-warehouse-dialog.component';
 
 @NgModule({
 	declarations: [
@@ -325,7 +325,7 @@ import { ReprintDialogComponent } from './components/likut-warehouse/likut-wareh
 		PrintButtonComponent,
 		MivzaPopupComponent,
 		LikutWarehouseComponent,
-		ReprintDialogComponent,
+		LikutWarehouseDialogComponent,
 	],
 	imports: [
 		BrowserModule,

@@ -1,7 +1,7 @@
 import { LIKUT_ADMIN_TYPES } from '../services/likut.service';
 import { AllClients } from './SQL-morning-responses';
 
-export type LikutStatus = '0' | '1' | '2' | '3' | '4' | '6';
+export type LikutStatus = '0' | '1' | '2' | '3' | '4' | '5' | '6';
 export type LikutPath = 'likut';
 
 export type LikutFinishBodyNewRoutes = {
@@ -316,11 +316,12 @@ export type LikutPrinter = {
 
 export type LikutPalletProducts = {
 	ProductName: string;
+	ForigenName: string;
 	ProductId: string;
 	ItemPack: number;
 	Barcode: string;
 	PalletNum: number;
-	PacksPerPallet: number;
+	PackPerPallet: number;
 	Color: string;
 	Extra1: string;
 	Extra2: string;

@@ -30,6 +30,8 @@ export class TaskTextVisibilityPipe implements PipeTransform {
 			case 'nahagmaamis':
 			case 'podmanager':
 				return taskStatus === '1' || taskStatus === '3';
+			case 'likutmanager':
+				return taskStatus === '5';
 			default:
 				return false;
 		}

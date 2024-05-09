@@ -5,7 +5,7 @@ import { icons } from 'src/app/Interfaces/assets';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 import { StoreService } from 'src/app/services/store.service';
 import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashboard-item.component';
-import { ReprintDialogComponent } from './likut-warehouse-reprint.component';
+import { LikutWarehouseDialogComponent } from './likut-warehouse-dialog.component';
 
 const buttonPaths = ['/reprint', '/delete', '/create', '/transfer'] as const;
 
@@ -53,7 +53,7 @@ export class LikutWarehouseComponent implements OnInit {
 
 	ngOnInit(): void {
 		this._likutWarehouse.updateParameters();
-		this._likutWarehouse.updatePrinters();
+		this._likutWarehouse.updateLocalData();
 		const { actionsAvailable } = this._likutWarehouse;
 		this.buttonsUserShoouldSee = Object.keys(actionsAvailable).reduce((p, c) => {
 			if (actionsAvailable[c]) {
@@ -66,16 +66,21 @@ export class LikutWarehouseComponent implements OnInit {
 	handleButtonClick(path: typeof this.buttonPaths[number]) {
 		switch (path) {
 			case '/reprint':
-				this.dialog.open(ReprintDialogComponent, {
+				this.dialog.open(LikutWarehouseDialogComponent, {
 					direction: 'rtl',
+					data: { titleToDisplay: 'הדפסה חוזרת', mode: 'reprint', buttonText: 'שלח להדפסה' },
 				});
-				console.log('reprint clicked!');
 				break;
 			case '/delete':
 				// this.dialog.open(PalletDeleteDialogComponent);
 				break;
 			case '/create':
-				// this.dialog.open(PalletCreateDialogComponent);
+				this.dialog.open(LikutWarehouseDialogComponent, {
+					direction: 'rtl',
+					width: '95vw',
+					maxWidth: '95vw',
+					data: { titleToDisplay: 'בחר פריט', mode: 'create-chooseProduct', buttonText: 'המשך' },
+				});
 				break;
 			case '/transfer':
 				// this.dialog.open(PalletTransferDialogComponent);
