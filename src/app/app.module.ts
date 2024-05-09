@@ -170,6 +170,8 @@ import { AreNumbersDifferentPipe } from './Pipes/are-numbers-different.pipe';
 import { LikutTaskScanHistoryComponent } from './components/likut-task/likut-task-scan-history.component';
 import { PrintButtonComponent } from './components/print-button/print-button.component';
 import { MivzaPopupComponent } from './components/products/mivza-popup/mivza-popup.component';
+import { LikutWarehouseComponent } from './components/likut-warehouse/likut-warehouse.component';
+import { LikutWarehouseDialogComponent } from './components/likut-warehouse/likut-warehouse-dialog.component';
 
 @NgModule({
 	declarations: [
@@ -321,7 +323,9 @@ import { MivzaPopupComponent } from './components/products/mivza-popup/mivza-pop
 		AreNumbersDifferentPipe,
 		LikutTaskScanHistoryComponent,
 		PrintButtonComponent,
-  MivzaPopupComponent,
+		MivzaPopupComponent,
+		LikutWarehouseComponent,
+		LikutWarehouseDialogComponent,
 	],
 	imports: [
 		BrowserModule,

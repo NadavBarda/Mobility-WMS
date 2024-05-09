@@ -250,7 +250,7 @@ export class LoginComponent implements OnInit {
 
 						if (
 							verifiedUser.Logged === '1' &&
-							!this._b2b.shouldStopLoginIfAlreadyLoggedIn$.value &&
+							this._b2b.shouldStopLoginIfAlreadyLoggedIn$.value &&
 							!this.isLocalhost &&
 							!this.skipPasswordCheckAndLoginCheck &&
 							(this._ss.CustomerInformation.CustExtra4 === '1' ||

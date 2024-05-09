@@ -68,6 +68,8 @@ export class TaskTextPipe implements PipeTransform {
 				return 'אושר';
 			case '4':
 				return 'טופל';
+			case '5':
+				return 'הופק';
 			case '6':
 				return 'בוטל';
 

@@ -1,7 +1,7 @@
 import { LIKUT_ADMIN_TYPES } from '../services/likut.service';
 import { AllClients } from './SQL-morning-responses';
 
-export type LikutStatus = '0' | '1' | '2' | '3' | '4' | '6';
+export type LikutStatus = '0' | '1' | '2' | '3' | '4' | '5' | '6';
 export type LikutPath = 'likut';
 
 export type LikutFinishBodyNewRoutes = {
@@ -300,3 +300,34 @@ type LikutAssignmentUpdateBodyBase = { TeudaNum: string };
 export type LikutAssignmentUpdateLineNum = LikutAssignmentUpdateBodyBase & { LineNum: number };
 // export type LikutAssignmentUpdateDate = LikutAssignmentUpdateBodyBase & { LoadDate: string };
 export type LikutAssignmentUpdateAgent = { TeudaNum: string[]; AssignTo: string };
+
+export type LikutWarehouse = {
+	WarehouseID: string;
+	WarehouseName: string;
+	Type: string | null;
+	Details: string | null;
+};
+
+export type LikutPrinter = {
+	PrinterID: number;
+	PrinterName: string;
+	PrinterMAC: string | null;
+};
+
+export type LikutPalletProducts = {
+	ProductName: string;
+	ForigenName: string;
+	ProductId: string;
+	ItemPack: number;
+	Barcode: string;
+	PalletNum: number;
+	PackPerPallet: number;
+	Color: string;
+	Extra1: string;
+	Extra2: string;
+	Extra3: string;
+	Active: string;
+	ItemPicName: string;
+	Tokef: string;
+	Kashrut: string;
+};

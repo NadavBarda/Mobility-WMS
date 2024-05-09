@@ -926,8 +926,6 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 			if (LikutExtra2) finalValues.LikutExtra2 = LikutExtra2;
 			if (LikutExtra3) finalValues.LikutExtra3 = LikutExtra3;
 
-
-
 			return finalValues;
 		});
 		values.sort((a, b) => a.LineNum - b.LineNum);

@@ -13,8 +13,28 @@
 	}
 }
 
+@media screen and (min-width: 768px) {
+	.lg\: {
+		&text- {
+			&xl {
+				font-size: 1.5rem;
+				line-height: 1.25rem;
+			}
+			&2xl {
+				font-size: 1.75rem;
+				line-height: 2.25rem;
+			}
+		}
+	}
+}
 .grid {
 	display: grid;
+}
+
+.place-items {
+	&-center {
+		place-items: center;
+	}
 }
 
 .gap {
