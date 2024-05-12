@@ -18,5 +18,21 @@
         "wallabyjs.quokka-vscode",
         "yatki.vscode-surround",
         "gruntfuggly.todo-tree",
+        "github.copilot",
+        "github.copilot-chat",
+        "wallabyjs.quokka-vscode",
+        "mhutchie.git-graph",
+        "pkief.material-icon-theme",
+        "maattdd.gitless",
+        "lllllllqw.jsdoc",
+        "yzhang.markdown-all-in-one",
+        "equinusocio.vsc-material-theme",
+        "equinusocio.vsc-material-theme-icons",
+        "zhuangtongfa.material-theme",
+        "adpyke.vscode-sql-formatter",
+        "meganrogge.template-string-converter",
+        "rcore.rcore-unused-css-classes",
+        "ms-vscode-remote.remote-wsl",
+        "redhat.vscode-xml"
     ]
 }

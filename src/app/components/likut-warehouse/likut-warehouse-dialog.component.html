@@ -7,7 +7,7 @@
 				<mat-form-field [formGroup]="chooseProductForm">
 					<mat-label>פריט</mat-label>
 					<input type="text" placeholder="פריט" aria-label="product" matInput formControlName="product" [matAutocomplete]="auto" />
-					<mat-autocomplete autoActiveFirstOption #auto="matAutocomplete">
+					<mat-autocomplete #auto="matAutocomplete">
 						<mat-option *ngFor="let product of filteredProducts$ | async" [value]="product.ProductId">
 							{{ product.ProductName }}
 						</mat-option>
@@ -37,7 +37,7 @@
 						<mat-form-field>
 							<mat-label>תוקף</mat-label>
 							<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-							<input matInput [min]="dateRange.min" [max]="dateRange.max" formControlName="date" [matDatepicker]="picker" />
+							<input matInput [min]="dateRange.min" [max]="dateRange.max" formControlName="date" (click)="picker.open()" [matDatepicker]="picker" readonly />
 							<mat-datepicker #picker></mat-datepicker>
 							<mat-error>שדה חובה</mat-error>
 						</mat-form-field>
@@ -88,7 +88,7 @@
 			</form>
 		</div>
 		<div class="row flex justify-between" mat-dialog-actions>
-			<button mat-dialog-close mat-raised-button>סגור</button>
+			<button mat-dialog-close mat-raised-button cdkFocusInitial>סגור</button>
 			<button mat-raised-button style="background: var(--valid-color)" (click)="handleDialogSubmit()" [disabled]="isSubmitButtonDisabled$ | async">{{ buttonText$ | async }}</button>
 		</div>
 	</ng-container>

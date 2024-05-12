@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { BehaviorSubject, combineLatest, map, shareReplay, Subscription } from 'rxjs';
-import { LikutPalletProducts, LikutPrinter, LikutWarehouse } from '../Interfaces/likut';
+import { Router } from '@angular/router';
+import { BehaviorSubject, combineLatest, map, of, shareReplay, Subscription } from 'rxjs';
+import { CreatePalletBody, LikutPaletteMoves, LikutPalletProducts, LikutPrinter, LikutWarehouse } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { LikutService } from './likut.service';
 import { StoreService } from './store.service';
@@ -13,7 +14,7 @@ export const LIKUT_WAREHOUSE_ADMIN_TYPES = ['melaketwarehouse'] as const;
 	providedIn: 'root',
 })
 export class LikutWarehouseService {
-	constructor(private _likut: LikutService, private _ss: StoreService) {
+	constructor(private _likut: LikutService, private _ss: StoreService, private router: Router) {
 		this.init();
 	}
 
@@ -25,6 +26,8 @@ export class LikutWarehouseService {
 	}, {} as Record<typeof LIKUT_WAREHOUSE_ADMIN_TYPES[number], boolean>);
 
 	isLikutWarehouseAppActive$ = new BehaviorSubject<boolean>(false);
+
+	lastTimePerformedAction: Date | null = null;
 
 	// warehouses = []
 	warehouses$ = new BehaviorSubject<LikutWarehouse[]>([]);
@@ -41,11 +44,6 @@ export class LikutWarehouseService {
 
 	products$ = new BehaviorSubject<LikutPalletProducts[]>([]);
 
-	lastSelectedSubscriber$ = {
-		printer: this.lastPrinterSelected$.pipe(shareReplay(1)),
-		warehouse: this.lastWarehouseSelected$.pipe(shareReplay(1)),
-	};
-
 	actionsAvailable = {
 		reprint: false,
 		palletDelete: false,
@@ -61,31 +59,35 @@ export class LikutWarehouseService {
 		const printer = localStorage.getItem('lastPrinterSelected');
 		const warehouse = localStorage.getItem('lastWarehouseSelected');
 		if (printer) {
-			// this.lastPrinterSelected$.next(this.printers$.value.find(p => p.PrinterID === Number(printer)) || null);
+			this.printerInLocalStorage$.next(Number(printer));
 		}
-
-		// this.lastSelectedSubsriber$ = combineLatest([this.lastPrinterSelected$, this.lastWarehouseSelected$]).subscribe({
-		// 	next: ([printer, warehouse]) => {
-		// 		if (printer) {
-		// 			localStorage.setItem('lastPrinterSelected', String(printer.PrinterID));
-		// 		}
-
-		// 		if (warehouse) {
-		// 			localStorage.setItem('lastWarehouseSelected', warehouse.WarehouseID);
-		// 		}
-		// 	},
-		// });
+		if (warehouse) {
+			this.warehouseInLocalStorage$.next(warehouse);
+		}
 	}
 
 	updateParameters() {
 		this.updateAdminType();
 		this.updateActions();
+		this.updateLastTimePerformedAction();
 	}
 
 	updateLocalData() {
 		this.updatePrinters();
 		this.updateWarehouses();
 		this.updateProducts();
+	}
+
+	private updateLastTimePerformedAction() {
+		if (this.lastTimePerformedAction) return;
+		const time = localStorage.getItem('lastTimePerformedAction');
+
+		this.lastTimePerformedAction = new Date(time ?? Date.now());
+	}
+
+	private overrideLastTimePerformedAction() {
+		this.lastTimePerformedAction = new Date();
+		localStorage.setItem('lastTimePerformedAction', this.lastTimePerformedAction.toString());
 	}
 
 	private updateActions() {
@@ -128,53 +130,94 @@ export class LikutWarehouseService {
 	}
 
 	updatePrinters() {
+		const shouldDisconnect = this.checkIfShouldDisconnect();
+		if (shouldDisconnect) {
+			localStorage.clear();
+			this.router.navigate(['login']);
+			return;
+		}
 		this._ss.get<LikutPrinter>(`${this.apiEntry}/printers`).subscribe({
 			next: res => {
 				if (typeof res === 'string') {
 					console.error(res);
 					return;
 				}
+				this.overrideLastTimePerformedAction();
 				this.printers$.next(res.recordset);
 			},
 			error: err => {
 				console.error(err);
+				alert('שגיאה בטעינת מדפסות');
 			},
 		});
 	}
 
 	updateWarehouses() {
+		const shouldDisconnect = this.checkIfShouldDisconnect();
+		if (shouldDisconnect) {
+			localStorage.clear();
+			this.router.navigate(['login']);
+			return;
+		}
 		this._ss.get<LikutWarehouse>(`${this.apiEntry}/warehouses`).subscribe({
 			next: res => {
 				if (typeof res === 'string') {
 					console.error(res);
 					return;
 				}
+				this.overrideLastTimePerformedAction();
 				this.warehouses$.next(res.recordset);
 			},
 			error: err => {
 				console.error(err);
+				alert('שגיאה בטעינת מחסנים');
 			},
 		});
 	}
 
 	updateProducts() {
+		const shouldDisconnect = this.checkIfShouldDisconnect();
+		if (shouldDisconnect) {
+			localStorage.clear();
+			this.router.navigate(['login']);
+			return;
+		}
 		this._ss.get<LikutPalletProducts>(`${this.apiEntry}/products`).subscribe({
 			next: res => {
 				if (typeof res === 'string') {
 					console.error(res);
 					return;
 				}
-				// this.warehouses$.next(res.recordset);
+				this.overrideLastTimePerformedAction();
 				this.products$.next(res.recordset);
 			},
 			error: err => {
 				console.error(err);
+				alert('שגיאה בטעינת מוצרים');
 			},
 		});
 	}
 
 	sendReprintRequest(palletID: string, printerID: string) {
+		const shouldDisconnect = this.checkIfShouldDisconnect();
+		if (shouldDisconnect) {
+			localStorage.clear();
+			this.router.navigate(['login']);
+			return of();
+		}
+		this.overrideLastTimePerformedAction();
 		return this._ss.put(`${this.apiEntry}/reprint/${palletID}/${printerID}`, {});
+	}
+
+	sendCreatePalletRequest(body: CreatePalletBody) {
+		const shouldDisconnect = this.checkIfShouldDisconnect();
+		if (shouldDisconnect) {
+			localStorage.clear();
+			this.router.navigate(['login']);
+			return of();
+		}
+		this.overrideLastTimePerformedAction();
+		return this._ss.post(`${this.apiEntry}/pallets`, body);
 	}
 
 	validateLikutPalletProduct(control: FormControl) {
@@ -182,5 +225,21 @@ export class LikutWarehouseService {
 			return { noBank: true };
 		}
 		return null;
+	}
+
+	checkIfShouldDisconnect(): boolean {
+		const disconnectionTimeoutParameter = this._ss.CustomerInformation?.LikutWarehouse_DisconnectionTimeout;
+
+		if (!this.lastTimePerformedAction) {
+			this.updateLastTimePerformedAction();
+		}
+
+		if (!disconnectionTimeoutParameter || disconnectionTimeoutParameter === '0' || !this.lastTimePerformedAction) {
+			return false;
+		}
+
+		const dateToCheckAgainst = new Date(Date.now() - Number(disconnectionTimeoutParameter) * 60 * 1000);
+
+		return this.lastTimePerformedAction < dateToCheckAgainst;
 	}
 }
