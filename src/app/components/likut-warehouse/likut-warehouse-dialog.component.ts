@@ -2,13 +2,14 @@ import { Component, OnInit, inject, OnDestroy, Inject } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { BehaviorSubject, combineLatest, filter, map, shareReplay, startWith, Subject, switchMap, take, takeUntil } from 'rxjs';
-import { LikutPalletProducts } from 'src/app/Interfaces/likut';
+import { BehaviorSubject, combineLatest, filter, fromEvent, map, merge, Observable, of, scan, shareReplay, startWith, Subject, switchMap, take, takeUntil } from 'rxjs';
+import { CreatePalletBody, LikutPalletProducts } from 'src/app/Interfaces/likut';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { BarcodeService } from 'src/app/services/barcode.service';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
+import { v4 as uuid } from 'uuid';
 
 type PageModes = 'reprint' | 'create-chooseProduct' | 'create-createPallet';
 
@@ -59,12 +60,10 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 
 	createPalletForm = this._fb.group({
 		date: [new Date(), Validators.required],
-		warehouse: [''],
-		// warehouse: ['', Validators.required],
+		warehouse: [<string | null>'', Validators.required],
 		palletNum: [1, Validators.required],
 		packsPerPallet: [<number | null>null, Validators.required],
-		printer: [''],
-		// printer: ['', Validators.required],
+		printer: [<number | null>null, Validators.required],
 	});
 
 	readonly dateRange = {
@@ -116,28 +115,72 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 
 	ngOnInit(): void {
 		this._barcode.updateCharacters();
-		// if (this._likutWarehouse.lastPrinterSelected$.value) {
-		// 	this.form.get('printer')?.setValue(this._likutWarehouse.lastPrinterSelected$.value.PrinterID);
-		// }
-		// this.dialogMode$
-		// 	.pipe(
-		// 		filter(mode => mode === 'reprint'),
-		// 		switchMap(() => this._likutWarehouse.printers$),
-		// 	)
-		// 	.subscribe(printers => {
-		// 		this.reprintForm.controls.printer.setValue(printers[0].PrinterID);
-		// 	});
+
+		this._likutWarehouse.lastPrinterSelected$.pipe(take(1)).subscribe(printer => {
+			this.reprintForm.controls.printer.setValue(printer?.PrinterID || null);
+			this.createPalletForm.controls.printer.setValue(printer?.PrinterID || null);
+		});
+
+		this._likutWarehouse.lastWarehouseSelected$.pipe(take(1)).subscribe(warehouse => {
+			this.createPalletForm.controls.warehouse.setValue(warehouse?.WarehouseID || null);
+		});
+
+		this.reprintForm.controls.printer.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(printer => {
+			if (!printer) return;
+			this._likutWarehouse.printerInLocalStorage$.next(printer);
+			localStorage.setItem('lastPrinterSelected', String(printer));
+		});
+
+		this.createPalletForm.controls.warehouse.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(warehouse => {
+			if (!warehouse) return;
+			this._likutWarehouse.warehouseInLocalStorage$.next(warehouse);
+			localStorage.setItem('lastWarehouseSelected', warehouse);
+		});
+
+		this.createPalletForm.controls.printer.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(printer => {
+			if (!printer) return;
+			this._likutWarehouse.printerInLocalStorage$.next(printer);
+			localStorage.setItem('lastPrinterSelected', String(printer));
+		});
+
 		this.dialogMode$.pipe(takeUntil(this.destroy$)).subscribe(mode => {
 			switch (mode) {
 				case 'reprint':
 					this._barcode
-						.createBarcodeStream(this.destroy$)
-						.pipe(takeUntil(this.chosenProduct$))
+						.createBarcodeStream()
+						.pipe(takeUntil(this.destroy$))
 						.subscribe(barcode => {
 							this.reprintForm.controls.pallet.setValue(barcode);
 						});
 					break;
 				case 'create-chooseProduct':
+					this._barcode
+						.createBarcodeStream()
+						.pipe(takeUntil(this.destroy$))
+						.subscribe(barcode => {
+							const product = this._likutWarehouse.products$.value.filter(p => p.Barcode === barcode);
+							if (product.length === 1) {
+								this.chosenProduct$.next(product[0]);
+								this.handleDialogSubmit();
+								return;
+							}
+
+							if (product.length > 1) {
+								this.snackbar.open('נמצאו מספר מוצרים עם ברקוד זה', 'סגור', {
+									direction: 'rtl',
+									panelClass: 'snackbar',
+									duration: 3000,
+								});
+								this.chooseProductForm.controls.product.setValue(product[0].ProductName);
+								return;
+							}
+
+							this.snackbar.open('לא נמצא מוצר עם הברקוד הזה', 'סגור', {
+								direction: 'rtl',
+								panelClass: 'snackbar',
+								duration: 3000,
+							});
+						});
 					this.chooseProductForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(formValues => {
 						const { product } = formValues;
 						const productObject = this._likutWarehouse.products$.value.find(p => p.ProductId === product);
@@ -145,7 +188,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 							this.chosenProduct$.next(productObject);
 						}
 					});
-					// todo handle barcode scanner
+
 					break;
 				case 'create-createPallet':
 					// TODO handle barcode scanner
@@ -157,13 +200,6 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 					break;
 			}
 		});
-
-		// this.form.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(formValues => {
-		// 	const { printer, pallet } = formValues;
-		// 	if (printer){
-		// 		this._likutWarehouse.lastPrinterSelected$.next(this._likutWarehouse.printers$.value.find(p => p.PrinterID === printer) || null);
-		// 	}
-		// });
 	}
 
 	ngOnDestroy(): void {
@@ -172,6 +208,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	}
 
 	sendReprintRequest() {
+		if (this.loadingState$.value === 'loading') return;
 		const { printer, pallet } = this.reprintForm.value;
 		this.loadingState$.next('loading');
 		this._likutWarehouse
@@ -194,16 +231,77 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 			});
 	}
 
+	sendCreatePalletRequest() {
+		if (this.createPalletForm.invalid || this.chosenProduct$.value === null) {
+			this.loadingState$.next('error');
+			return;
+		}
+		const { date, warehouse, palletNum, packsPerPallet, printer } = this.createPalletForm.value;
+		const { ItemPack, ProductId, Barcode, Extra1, Extra2, Extra3, Color } = this.chosenProduct$.value;
+		const body: CreatePalletBody = [];
+		for (let i = 0; i < palletNum; i++) {
+			const _id = uuid();
+			body.push({
+				table: 'LikutPalette',
+				ProductId: ProductId || '',
+				Barcode: Barcode || '',
+				PackQTY: packsPerPallet,
+				ItemPack: ItemPack || 1,
+				TokefDate: date,
+				Extra1: Extra1 || null,
+				Extra2: Extra2 || null,
+				Extra3: Extra3 || null,
+				Extra4: null,
+				Status: null,
+				Color: Color || null,
+				Active: null,
+				PrintStatus: 0,
+				PrinterID: printer,
+				_id,
+			});
+			body.push({
+				table: 'LikutPaletteMoves',
+				WarehouseID: warehouse,
+				Extra1: Extra1 || null,
+				Extra2: Extra2 || null,
+				Extra3: Extra3 || null,
+				UserID: this._ss.AgentIdConnected || null,
+				Color: Color || null,
+				ProductId: ProductId || '',
+				_id,
+			});
+		}
+		this.loadingState$.next('loading');
+		this._likutWarehouse
+			.sendCreatePalletRequest(body)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: () => {
+					this.createPalletForm.reset();
+					this.createPalletForm.markAsUntouched();
+
+					this.loadingState$.next('success');
+
+					setTimeout(() => {
+						this.loadingState$.next('idle');
+						this.dialogMode$.next('create-chooseProduct');
+					}, 3000);
+				},
+				error: () => {
+					this.loadingState$.next('error');
+				},
+			});
+	}
+
 	handleDialogSubmit() {
 		switch (this.dialogMode$.value) {
 			case 'reprint':
 				this.sendReprintRequest();
 				return;
 			case 'create-createPallet':
-				// this.sendCreatePalletRequest();
+				this.sendCreatePalletRequest();
 				return;
 			case 'create-chooseProduct':
-				this.dialogMode$.next('create-createPallet');
 				this.chosenProduct$.pipe(take(1)).subscribe(product => {
 					console.log(product);
 
@@ -217,6 +315,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 						this.createPalletForm.controls.date.setValue(date);
 					}
 				});
+				this.dialogMode$.next('create-createPallet');
 				return;
 
 			default:

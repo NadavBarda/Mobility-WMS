@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { BehaviorSubject, combineLatest, map, shareReplay, Subscription } from 'rxjs';
-import { LikutPalletProducts, LikutPrinter, LikutWarehouse } from '../Interfaces/likut';
+import { CreatePalletBody, LikutPaletteMoves, LikutPalletProducts, LikutPrinter, LikutWarehouse } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { LikutService } from './likut.service';
 import { StoreService } from './store.service';
@@ -41,11 +41,6 @@ export class LikutWarehouseService {
 
 	products$ = new BehaviorSubject<LikutPalletProducts[]>([]);
 
-	lastSelectedSubscriber$ = {
-		printer: this.lastPrinterSelected$.pipe(shareReplay(1)),
-		warehouse: this.lastWarehouseSelected$.pipe(shareReplay(1)),
-	};
-
 	actionsAvailable = {
 		reprint: false,
 		palletDelete: false,
@@ -61,20 +56,11 @@ export class LikutWarehouseService {
 		const printer = localStorage.getItem('lastPrinterSelected');
 		const warehouse = localStorage.getItem('lastWarehouseSelected');
 		if (printer) {
-			// this.lastPrinterSelected$.next(this.printers$.value.find(p => p.PrinterID === Number(printer)) || null);
+			this.printerInLocalStorage$.next(Number(printer));
 		}
-
-		// this.lastSelectedSubsriber$ = combineLatest([this.lastPrinterSelected$, this.lastWarehouseSelected$]).subscribe({
-		// 	next: ([printer, warehouse]) => {
-		// 		if (printer) {
-		// 			localStorage.setItem('lastPrinterSelected', String(printer.PrinterID));
-		// 		}
-
-		// 		if (warehouse) {
-		// 			localStorage.setItem('lastWarehouseSelected', warehouse.WarehouseID);
-		// 		}
-		// 	},
-		// });
+		if (warehouse) {
+			this.warehouseInLocalStorage$.next(warehouse);
+		}
 	}
 
 	updateParameters() {
@@ -175,6 +161,10 @@ export class LikutWarehouseService {
 
 	sendReprintRequest(palletID: string, printerID: string) {
 		return this._ss.put(`${this.apiEntry}/reprint/${palletID}/${printerID}`, {});
+	}
+
+	sendCreatePalletRequest(body: CreatePalletBody) {
+		return this._ss.post(`${this.apiEntry}/pallets`, body);
 	}
 
 	validateLikutPalletProduct(control: FormControl) {

@@ -1937,8 +1937,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	handleLikutScannerFunctionality() {
 		if (!this.isLikutScannerActive) return;
-		
-		this._barcode.createBarcodeStream(this.destroy$)
+
+		this._barcode
+			.createBarcodeStream()
+			.pipe(takeUntil(this.destroy$))
 			.subscribe(barcodeScan => {
 				barcodeScan = barcodeScan.toLowerCase().replaceAll('shift', '');
 

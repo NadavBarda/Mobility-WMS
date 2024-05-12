@@ -2233,37 +2233,40 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleSetupKeyListeners() {
-		this._barcode.createBarcodeStream(this.destroy$).subscribe(barcode => {
-			this.form.controls.ProductSearch.reset('', { onlySelf: true, emitEvent: false });
-			this.showHideProductDetailPopup(false);
+		this._barcode
+			.createBarcodeStream()
+			.pipe(takeUntil(this.destroy$))
+			.subscribe(barcode => {
+				this.form.controls.ProductSearch.reset('', { onlySelf: true, emitEvent: false });
+				this.showHideProductDetailPopup(false);
 
-			barcode = barcode.toLowerCase().replaceAll('shift', '');
+				barcode = barcode.toLowerCase().replaceAll('shift', '');
 
-			const shouldOpenProductCard = barcode.slice(-5) === 'enter';
+				const shouldOpenProductCard = barcode.slice(-5) === 'enter';
 
-			if (shouldOpenProductCard) {
-				barcode = barcode.slice(0, -5);
-			}
+				if (shouldOpenProductCard) {
+					barcode = barcode.slice(0, -5);
+				}
 
-			const product = this.AllProductsSearch.find(product => product.ItemBarcode === barcode);
+				const product = this.AllProductsSearch.find(product => product.ItemBarcode === barcode);
 
-			if (!product) {
-				this.snackbar.open(`${this._text.store.barcodeNotFound[0]} ${barcode} ${this._text.store.barcodeNotFound[1]}`, undefined, {
-					duration: 3000,
-					direction: 'rtl',
-					panelClass: ['snack-bar'],
-				});
-				return;
-			}
+				if (!product) {
+					this.snackbar.open(`${this._text.store.barcodeNotFound[0]} ${barcode} ${this._text.store.barcodeNotFound[1]}`, undefined, {
+						duration: 3000,
+						direction: 'rtl',
+						panelClass: ['snack-bar'],
+					});
+					return;
+				}
 
-			if (shouldOpenProductCard) {
-				this.MoveToProductCard(product, 0);
-				return;
-			}
-			// scroll cdk virtual scroller to the product
-			const index = this.AllProducts.findIndex(p => p.ProductId === product.ProductId);
-			if (index > -1) this.virtualScroll.scrollToIndex(index);
-		});
+				if (shouldOpenProductCard) {
+					this.MoveToProductCard(product, 0);
+					return;
+				}
+				// scroll cdk virtual scroller to the product
+				const index = this.AllProducts.findIndex(p => p.ProductId === product.ProductId);
+				if (index > -1) this.virtualScroll.scrollToIndex(index);
+			});
 	}
 
 	resolveQuantitiesLimitations() {

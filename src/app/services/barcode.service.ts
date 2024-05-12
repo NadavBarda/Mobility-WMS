@@ -21,9 +21,8 @@ export class BarcodeService {
 		this.barcodeSuffixCharacter = this._ss.CustomerInformation.BarcodeSuffixCharacter || this.barcodeSuffixCharacter;
 	}
 
-	createBarcodeStream(destroy$: Observable<any>): Observable<string> {
+	createBarcodeStream(): Observable<string> {
 		return fromEvent<KeyboardEvent>(window, 'keydown').pipe(
-			takeUntil(destroy$),
 			filter(e => !(e.target instanceof HTMLInputElement)),
 			scan(
 				(acc, curr) => {

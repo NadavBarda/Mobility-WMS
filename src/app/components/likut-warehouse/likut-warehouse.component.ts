@@ -68,6 +68,8 @@ export class LikutWarehouseComponent implements OnInit {
 			case '/reprint':
 				this.dialog.open(LikutWarehouseDialogComponent, {
 					direction: 'rtl',
+					width: '95vw',
+					maxWidth: '95vw',
 					data: { titleToDisplay: 'הדפסה חוזרת', mode: 'reprint', buttonText: 'שלח להדפסה' },
 				});
 				break;

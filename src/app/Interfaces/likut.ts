@@ -331,3 +331,69 @@ export type LikutPalletProducts = {
 	Tokef: string;
 	Kashrut: string;
 };
+
+export type LikutPaletteMoves = {
+	ID: number;
+	MoveID: number;
+	PaletteID: number;
+	Count: number;
+	MoveDate: Date;
+	WarehouseID: number;
+	Extra1: string | null;
+	Extra2: string | null;
+	Extra3: string | null;
+	UserID: string | null;
+	Color: string | null;
+};
+
+export type LikutPalette = {
+	ID: number;
+	PalleteID: number;
+	ProductId: string;
+	Barcode: string;
+	PackQTY: number;
+	ItemPack: number;
+	CreateDate: Date;
+	TokefDate: Date;
+	Extra1: string | null;
+	Extra2: string | null;
+	Extra3: string | null;
+	Extra4: string | null;
+	Status: string | null;
+	Color: string | null;
+	Active: number | null;
+	PrintStatus: number;
+	PrinterID: number;
+};
+
+export type CreatePalletBody = Array<
+	| {
+			table: 'LikutPalette'; // should include all the columns
+			ProductId: string;
+			Barcode: string;
+			PackQTY: number;
+			ItemPack: number;
+			TokefDate: Date;
+			Extra1: string | null;
+			Extra2: string | null;
+			Extra3: string | null;
+			Extra4: string | null;
+			Status: string | null;
+			Color: string | null;
+			Active: number | null;
+			PrintStatus: number;
+			PrinterID: number;
+			_id: string;
+	  }
+	| {
+			table: 'LikutPaletteMoves';
+			WarehouseID: string;
+			Extra1: string | null;
+			Extra2: string | null;
+			Extra3: string | null;
+			UserID: string | null;
+			Color: string | null;
+			ProductId: string;
+			_id: string;
+	  }
+>;
