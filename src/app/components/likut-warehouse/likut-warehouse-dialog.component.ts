@@ -47,6 +47,13 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	buttonText$ = new BehaviorSubject<string>(this.data.buttonText || 'שלח');
 
 	dialogMode$ = new BehaviorSubject<PageModes>(this.data.mode);
+	createPalletForm = this._fb.group({
+		date: [new Date(), Validators.required],
+		warehouse: [<string | null>'', Validators.required],
+		palletNum: [1, [Validators.required, Validators.max(100_000)]],
+		packsPerPallet: [<number | null>null, Validators.required],
+		printer: [<number | null>null, Validators.required],
+	});
 
 	chooseProductForm = this._fb.nonNullable.group({
 		product: [<string>'', this._likutWarehouse.validateLikutPalletProduct.bind(this._likutWarehouse)],
@@ -57,14 +64,6 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	);
 
 	chosenProduct$ = new BehaviorSubject<LikutPalletProducts | null>(null);
-
-	createPalletForm = this._fb.group({
-		date: [new Date(), Validators.required],
-		warehouse: [<string | null>'', Validators.required],
-		palletNum: [1, Validators.required],
-		packsPerPallet: [<number | null>null, Validators.required],
-		printer: [<number | null>null, Validators.required],
-	});
 
 	readonly dateRange = {
 		min: new Date(),
@@ -277,13 +276,14 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 			.pipe(takeUntil(this.destroy$))
 			.subscribe({
 				next: () => {
-					this.createPalletForm.reset();
+					// this.createPalletForm.reset();
 					this.createPalletForm.markAsUntouched();
 
 					this.loadingState$.next('success');
 
 					setTimeout(() => {
 						this.loadingState$.next('idle');
+						this.chooseProductForm.reset();
 						this.dialogMode$.next('create-chooseProduct');
 					}, 3000);
 				},
@@ -310,8 +310,8 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 						const tokef = isFinite(+product.Tokef) ? +product.Tokef : 0;
 						const date = new Date();
 						const month = date.getMonth();
+						date.setMonth(month + tokef + 1);
 						date.setDate(0);
-						date.setMonth(month + tokef);
 						this.createPalletForm.controls.date.setValue(date);
 					}
 				});
