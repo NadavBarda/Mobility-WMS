@@ -1592,6 +1592,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			order.TeudaCompany = this._ss.OneClientInfo.company;
 			order.Tve = this._ss.VersionNumber;
 			order.Sent = 'Regular';
+			order.SpecialType ??= null;
+			order.SpecialID ??= null;
+			order.quantity ??= null;
 
 			switch (this.form.controls.emailRadio.value) {
 				case 'client':

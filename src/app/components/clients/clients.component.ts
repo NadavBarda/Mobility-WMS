@@ -2430,6 +2430,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							if (bonusType === 'packs') {
 								order.TeudaBonusQuantity = normalizeNumberToMaxThreeDecimal(order.TeudaBonusQuantity * order.ItemPack);
 							}
+							order.SpecialID = special[0].SpecialID;
+							order.quantity = allOrder.quantity;
+							order.SpecialType = special[0].SpecialType;
 							prev.push(order);
 						}
 						return prev;
@@ -2468,6 +2471,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						const YehidotPrice = TeudaQuantity * TeudaItemNetPrice;
 						const ArizotPrice = TeudaPackQuantity * ItemPack * TeudaItemNetPrice;
 						const TeudaTotalRow = YehidotPrice + ArizotPrice;
+
+						const SpecialType = this.hasConcentratedSpecials ? special[0].SpecialType : 0;
+						const quantity = specialInOrder.quantity || 1;
 
 						this.TotalSumOAllOrder += TeudaTotalRow;
 
@@ -2518,6 +2524,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							TeudaTotalRow: TeudaTotalRow * quantity,
 							CPPTotalRow,
 							ProductName: Product_Name,
+							SpecialID,
+							SpecialType,
+							quantity,
 						});
 					}
 
@@ -2598,6 +2607,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				order.TeudaCompany = this._ss.OneClientInfo.company;
 				order.Tve = this._ss.VersionNumber;
 				order.Sent = 'Auto';
+				order.SpecialType ??= null;
+				order.SpecialID ??= null;
+				order.quantity ??= null;
 			}
 
 			const doesHaveDiscountButMissingInSomeItems = this.AllOrder.find(ord => ord.TeudaDiscount);
