@@ -400,9 +400,19 @@ export type CreatePalletBody = Array<
 	  }
 >;
 
+export type TransferPalletBody = {
+	PaletteID: number;
+	Count: 1 | -1;
+	WarehouseID: string;
+	UserID: string;
+	Extra1?: string;
+	Extra2?: string;
+	Extra3?: string;
+};
+
 export type LikutPalletValidation = {
 	PaletteID: number;
-	WarehouseID: number;
+	WarehouseID: string;
 	instock: number;
 	CreateDate: Date;
 	TokefDate: Date;
@@ -416,4 +426,4 @@ export type LikutDialogDataInput = {
 	buttonText: string;
 };
 
-export type LikutDialogPageModes = 'reprint' | 'create-chooseProduct' | 'create-createPallet' | 'transfer-chooseWarehouse' | 'transfer-transferPallet';
+export type LikutDialogPageModes = 'reprint' | 'create-chooseProduct' | 'create-createPallet' | 'transfer-chooseWarehouse' | 'transfer-transferPallet' | 'transfer-sendPalletOut';
