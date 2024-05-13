@@ -1,4 +1,4 @@
-<h1 mat-dialog-title style="font-weight: 800">{{ title$ | async }}</h1>
+<h1 mat-dialog-title *ngIf="(dialogMode$ | async) !== 'create-createPallet'" style="font-weight: 800; margin: 0">{{ title$ | async }}</h1>
 <ng-container [ngSwitch]="loadingState$ | async">
 	<mat-spinner *ngSwitchCase="'loading'" color="primary"></mat-spinner>
 	<ng-container *ngSwitchCase="'idle'">
@@ -8,26 +8,38 @@
 					<mat-label>פריט</mat-label>
 					<input type="text" placeholder="פריט" aria-label="product" matInput formControlName="product" [matAutocomplete]="auto" />
 					<mat-autocomplete #auto="matAutocomplete">
-						<mat-option *ngFor="let product of filteredProducts$ | async" [value]="product.ProductId">
-							{{ product.ProductName }}
+						<mat-option panelClass="flex flex-column" *ngFor="let product of filteredProducts$ | async" [value]="product.ProductId">
+							<!-- <div class="flex flex-column"> -->
+							<span> {{ product.ProductName }} </span> <span>{{ product.ForigenName }}</span>
+							<!-- </div> -->
 						</mat-option>
 					</mat-autocomplete>
+					<mat-error>שדה חובה</mat-error>
+				</mat-form-field>
+			</form>
+			<form [formGroup]="chooseWarehouseForm" *ngSwitchCase="'transfer-chooseWarehouse'" class="grid" style="font-size: large">
+				<mat-form-field>
+					<mat-label>מחסן</mat-label>
+					<mat-select formControlName="warehouse" placeholder="בחר מחסן">
+						<mat-option *ngFor="let warehouse of _likutWarehouse.warehouses$ | async" [value]="warehouse.WarehouseID">
+							{{ warehouse.WarehouseName }}
+						</mat-option>
+					</mat-select>
 					<mat-error>שדה חובה</mat-error>
 				</mat-form-field>
 			</form>
 
 			<ng-container *ngSwitchCase="'create-createPallet'">
 				<ng-container *ngIf="chosenProduct$ | async as product">
-					<img
-						style="position: absolute; top: 0; right: 0; width: 100%; max-height: 74px; max-width: 96px"
-						[src]="imageUrl + '/' + product.ItemPicName + '.jpg'"
-						appFallbackSrc
-						crossorigin="anonymous"
-						alt="product"
-					/>
 					<div>
-						<h2 class="text-align-center" style="font-weight: 800; margin: 0">{{ product.ProductName }}</h2>
-						<h2 class="text-align-center" style="font-weight: 800; margin: 0">{{ product.ForigenName }}</h2>
+						<div class="flex justify-evenly align-center">
+							<img style="max-height: 128px; max-width: 166px" [src]="imageUrl + '/' + product.ItemPicName + '.jpg'" appFallbackSrc crossorigin="anonymous" alt="product" />
+							<div class="flex flex-column">
+								<h2 class="text-align-center" style="font-weight: 800; margin: 0">{{ title$ | async }}</h2>
+								<h2 class="text-align-center" style="font-weight: 800; margin: 0">{{ product.ProductName }}</h2>
+								<h2 class="text-align-center" style="font-weight: 800; margin: 0">{{ product.ForigenName }}</h2>
+							</div>
+						</div>
 						<h3 style="font-weight: 800; margin: 0">ברקוד: {{ product.Barcode }}</h3>
 						<h3 style="font-weight: 800" class="flex justify-between">
 							<span>קוד פריט: {{ product.ProductId }}</span> <span>כמות בקרטון: {{ product.ItemPack }}</span>
@@ -86,6 +98,31 @@
 					<mat-error>שדה חובה</mat-error>
 				</mat-form-field>
 			</form>
+			<form
+				*ngSwitchCase="'transfer-transferPallet'"
+				[formGroup]="transferPalletForm"
+				class="grid"
+				style="font-size: large"
+				(ngSubmit)="palletTransferFormSubmit$.next(transferPalletForm.controls.pallet.value)"
+			>
+				<mat-form-field>
+					<mat-label>משטח</mat-label>
+					<input matInput formControlName="pallet" placeholder="הקלד משטח" />
+					<mat-error>שדה חובה</mat-error>
+				</mat-form-field>
+				<div class="flex flex-column gap" *ngIf="scannedPallets$ | async as pallets">
+					<div class="row flex justify-between" *ngFor="let pallet of pallets">
+						<div class="flex" style="max-height: 80px; flex: 1">
+							<img appFallbackSrc crossorigin="anonymous" style="width: 100%; object-fit: contain" alt="product" [src]="imageUrl + '/' + pallet.ProductId + '.jpg'" />
+						</div>
+						<div class="flex flex-column justify-center align-center" style="flex: 1">
+							<span><b>קוד:</b> {{ pallet.ProductId }}</span>
+							<span><b>משטח:</b> {{ pallet.PaletteID }}</span>
+							<span><b>תוקף:</b> {{ pallet.TokefDate | date : 'dd/MM/yy' : 'GMT' }}</span>
+						</div>
+					</div>
+				</div>
+			</form>
 		</div>
 		<div class="row flex justify-between" mat-dialog-actions>
 			<button mat-dialog-close mat-raised-button cdkFocusInitial>סגור</button>
@@ -93,7 +130,13 @@
 		</div>
 	</ng-container>
 	<ng-container *ngSwitchCase="'success'">
-		<h2 class="text-align-center valid-color">ההדפסה נשלחה בהצלחה!</h2>
+		<h2 class="text-align-center valid-color">{{ successMessage$ | async }}</h2>
+		<ng-container *ngIf="createdPalletIDs$ | async as palletIDs">
+			<h2 *ngIf="palletIDs.length">
+				<span>מספרי משטחים: </span>
+				<span *ngFor="let palletID of palletIDs; let last = last">{{ palletID }}{{ !last ? ', ' : '.' }}</span>
+			</h2>
+		</ng-container>
 
 		<div class="order-process__image image">
 			<img src="/assets/images/basket/process/save.gif" alt="photo" />
@@ -104,7 +147,7 @@
 	</ng-container>
 	<ng-container *ngSwitchCase="'error'">
 		<div class="row">
-			<h2>אירעה שגיאה בשליחת ההדפסה</h2>
+			<h2>אירעה שגיאה בשליחת הבקשה</h2>
 		</div>
 		<div class="row" mat-dialog-actions>
 			<button mat-raised-button color="primary" mat-dialog-close>סגור</button>

@@ -2,16 +2,36 @@ import { Component, OnInit, inject, OnDestroy, Inject } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { BehaviorSubject, combineLatest, filter, fromEvent, map, merge, Observable, of, scan, shareReplay, startWith, Subject, switchMap, take, takeUntil } from 'rxjs';
-import { CreatePalletBody, LikutPalletProducts } from 'src/app/Interfaces/likut';
+import {
+	BehaviorSubject,
+	catchError,
+	combineLatest,
+	concatMap,
+	filter,
+	fromEvent,
+	iif,
+	map,
+	merge,
+	Observable,
+	of,
+	scan,
+	shareReplay,
+	startWith,
+	Subject,
+	switchMap,
+	take,
+	takeUntil,
+	tap,
+	withLatestFrom,
+} from 'rxjs';
+import { CreatePalletBody, CreatePalletResponse, LikutDialogDataInput, LikutDialogPageModes, LikutPalletProducts, LikutPalletValidation, TransferPalletBody } from 'src/app/Interfaces/likut';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { BarcodeService } from 'src/app/services/barcode.service';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
+import { MAX_INT32 } from 'src/app/Utility/constants';
 import { v4 as uuid } from 'uuid';
-
-type PageModes = 'reprint' | 'create-chooseProduct' | 'create-createPallet';
 
 @Component({
 	selector: 'app-reprint-dialog',
@@ -35,18 +55,13 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		private _barcode: BarcodeService,
 		private snackbar: MatSnackBar,
 		@Inject(MAT_DIALOG_DATA)
-		private data: {
-			titleToDisplay: string;
-			mode: PageModes;
-			buttonText: string;
-		},
-		private _utility: UtilService,
+		private data: LikutDialogDataInput,
 	) {}
 
 	title$ = new BehaviorSubject<string>(this.data.titleToDisplay || '');
 	buttonText$ = new BehaviorSubject<string>(this.data.buttonText || 'שלח');
 
-	dialogMode$ = new BehaviorSubject<PageModes>(this.data.mode);
+	dialogMode$ = new BehaviorSubject<LikutDialogPageModes>(this.data.mode);
 	createPalletForm = this._fb.group({
 		date: [new Date(), Validators.required],
 		warehouse: [<string | null>'', Validators.required],
@@ -58,9 +73,15 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	chooseProductForm = this._fb.nonNullable.group({
 		product: [<string>'', this._likutWarehouse.validateLikutPalletProduct.bind(this._likutWarehouse)],
 	});
+	chooseWarehouseForm = this._fb.group({
+		warehouse: [<string | null>null, Validators.required],
+	});
+	transferPalletForm = this._fb.group({
+		pallet: [<string | null>null, Validators.required],
+	});
 	filteredProducts$ = this.chooseProductForm.controls.product.valueChanges.pipe(
 		startWith(''),
-		map(value => this._filter<LikutPalletProducts>(value || '', this._likutWarehouse.products$.value, 'ProductName')),
+		map(value => this._filter<LikutPalletProducts>(value || '', this._likutWarehouse.products$.value, ['ProductName', 'ProductId'])),
 	);
 
 	chosenProduct$ = new BehaviorSubject<LikutPalletProducts | null>(null);
@@ -90,8 +111,23 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		map(status => status === 'VALID'),
 	);
 
-	isSubmitButtonDisabled$ = combineLatest([this.dialogMode$, this.isReprintFormValid$, this.isCreatePalletFormValid$, this.isCreateChooseProductFormValid$]).pipe(
-		map(([mode, isReprintValid, isCreatePalletValid, isCreateChooseProductValid]) => {
+	isTransferChooseWarehouseFormValid$ = this.chooseWarehouseForm.statusChanges.pipe(
+		startWith(this.chooseWarehouseForm.status),
+		map(status => status === 'VALID'),
+	);
+
+	scannedPallets$ = new BehaviorSubject<LikutPalletValidation[]>([]);
+	isTransferPalletFormValid$ = this.scannedPallets$.pipe(map(pallets => pallets.length > 0));
+
+	isSubmitButtonDisabled$ = combineLatest([
+		this.dialogMode$,
+		this.isReprintFormValid$,
+		this.isCreatePalletFormValid$,
+		this.isCreateChooseProductFormValid$,
+		this.isTransferChooseWarehouseFormValid$,
+		this.isTransferPalletFormValid$,
+	]).pipe(
+		map(([mode, isReprintValid, isCreatePalletValid, isCreateChooseProductValid, isTransferChooseWarehouseFormValid, isTransferPalletFormValid]) => {
 			switch (mode) {
 				case 'reprint':
 					return !isReprintValid;
@@ -99,7 +135,12 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 					return !isCreateChooseProductValid;
 				case 'create-createPallet':
 					return !isCreatePalletValid;
+				case 'transfer-chooseWarehouse':
+					return !isTransferChooseWarehouseFormValid;
 
+				case 'transfer-transferPallet':
+				case 'transfer-sendPalletOut':
+					return !isTransferPalletFormValid;
 				default:
 					return false;
 			}
@@ -109,6 +150,28 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	destroy$ = new Subject<void>();
 
 	loadingState$ = new BehaviorSubject<LoadingStatuses>('idle');
+
+	successMessage$ = this.dialogMode$.pipe(
+		map(mode => {
+			switch (mode) {
+				case 'reprint':
+					return 'ההדפסה נשלחה בהצלחה!';
+				case 'create-createPallet':
+					return 'המשטח נוצר בהצלחה!';
+				case 'transfer-transferPallet':
+				case 'transfer-sendPalletOut':
+					return 'המשטח הועבר בהצלחה!';
+				default:
+					return '';
+			}
+		}),
+	);
+
+	createdPalletIDs$ = new BehaviorSubject<number[]>([]);
+
+	palletTransferFormSubmit$ = new BehaviorSubject<string>('');
+
+	palletIDStream$ = merge(this._barcode.createBarcodeStream(), this.palletTransferFormSubmit$.pipe(filter(pallet => !!pallet)));
 
 	imageUrl = this._ss.CustomerInformation.CustImageDomain;
 
@@ -194,6 +257,60 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 					this.title$.next('משטח חדש');
 					this.buttonText$.next('צור משטח');
 					break;
+				case 'transfer-transferPallet':
+					this.title$.next('העברת משטח');
+					this.buttonText$.next('העבר');
+					this.palletIDStream$
+						.pipe(
+							takeUntil(this.destroy$),
+							withLatestFrom(this.scannedPallets$),
+							concatMap(([PaletteID, scannedPallets]) =>
+								iif(
+									// sql server column type is int, so we need to check if the value is within the range of int32
+									() => +PaletteID <= MAX_INT32 && !scannedPallets.some(p => p.PaletteID === +PaletteID),
+									this._likutWarehouse.checkIfPalletIDValid(PaletteID).pipe(
+										map(pallet => ({ PaletteID, pallet, networkError: false })),
+										catchError(error => {
+											// Handle the network error here
+											console.error(error);
+
+											this.snackbar.open('ישנה תקלת תקשורת, נסו שנית', 'סגור', {
+												direction: 'rtl',
+												panelClass: 'snackbar',
+												duration: 3000,
+											});
+											return of({ PaletteID, pallet: null, networkError: true });
+										}),
+									),
+									of({ PaletteID, pallet: null, networkError: false }),
+								),
+							),
+							scan((acc, { PaletteID, pallet, networkError }) => {
+								if (!PaletteID || networkError) return acc;
+								if (acc.some(p => p.PaletteID === +PaletteID)) {
+									this.snackbar.open('משטח זה כבר קיים ברשימה זאת', 'סגור', {
+										direction: 'rtl',
+										panelClass: 'snackbar',
+										duration: 3000,
+									});
+									return acc;
+								}
+								if (pallet && !acc.some(p => p.PaletteID === +PaletteID)) {
+									return [...acc, pallet];
+								}
+
+								if (!pallet) {
+									this.snackbar.open('משטח זה אינו ניתן להעברה', 'סגור', {
+										direction: 'rtl',
+										panelClass: 'snackbar',
+										duration: 3000,
+									});
+								}
+								return acc;
+							}, [] as LikutPalletValidation[]),
+						)
+						.subscribe(this.scannedPallets$);
+					break;
 
 				default:
 					break;
@@ -275,22 +392,73 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 			.sendCreatePalletRequest(body)
 			.pipe(takeUntil(this.destroy$))
 			.subscribe({
-				next: () => {
-					// this.createPalletForm.reset();
+				next: (res: CreatePalletResponse) => {
 					this.createPalletForm.markAsUntouched();
+
+					if (res.err === true) {
+						this.loadingState$.next('error');
+						return;
+					}
+
+					this.createdPalletIDs$.next(res.palletIDs);
 
 					this.loadingState$.next('success');
 
 					setTimeout(() => {
+						const product = this.chosenProduct$.value;
 						this.loadingState$.next('idle');
-						this.chooseProductForm.reset();
-						this.dialogMode$.next('create-chooseProduct');
+						this.createPalletForm.setValue({
+							date: new Date(new Date().setMonth(new Date().getMonth() + (+product.Tokef || 0))),
+							warehouse,
+							palletNum: 1,
+							packsPerPallet: product.PackPerPallet,
+							printer,
+						});
+						// this.dialogMode$.next('create-chooseProduct');
 					}, 3000);
 				},
 				error: () => {
 					this.loadingState$.next('error');
 				},
 			});
+	}
+
+	sendTransferPalletRequest() {
+		this.loadingState$.next('loading');
+		const pallets = this.scannedPallets$.value;
+		const { warehouse } = this.chooseWarehouseForm.value;
+		const body: TransferPalletBody[] = pallets.map(p => ({
+			PaletteID: p.PaletteID,
+			WarehouseID: '' + p.WarehouseID,
+			Count: -1,
+			UserID: this._ss.AgentIdConnected || null,
+		}));
+		const loopCount = body.length;
+		for (let i = 0; i < loopCount; i++) {
+			const pallet = pallets[i];
+			body.push({
+				PaletteID: pallet.PaletteID,
+				WarehouseID: '' + warehouse,
+				Count: 1,
+				UserID: this._ss.AgentIdConnected || null,
+			});
+		}
+
+		this._likutWarehouse.sendTransferPalletRequest(body).subscribe({
+			next: () => {
+				this.loadingState$.next('success');
+				this.scannedPallets$.next([]);
+				setTimeout(() => {
+					this.loadingState$.next('idle');
+				}, 3000);
+			},
+			error: () => {
+				this.loadingState$.next('error');
+				setTimeout(() => {
+					this.loadingState$.next('idle');
+				}, 3000);
+			},
+		});
 	}
 
 	handleDialogSubmit() {
@@ -310,26 +478,34 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 						const tokef = isFinite(+product.Tokef) ? +product.Tokef : 0;
 						const date = new Date();
 						const month = date.getMonth();
-						date.setMonth(month + tokef + 1);
-						date.setDate(0);
+						date.setMonth(month + tokef);
 						this.createPalletForm.controls.date.setValue(date);
 					}
 				});
 				this.dialogMode$.next('create-createPallet');
 				return;
+			case 'transfer-chooseWarehouse':
+				this.dialogMode$.next('transfer-transferPallet');
+				break;
+			case 'transfer-transferPallet':
+				this.sendTransferPalletRequest();
+				break;
 
 			default:
 				break;
 		}
 	}
 
-	// handleChooseProduct() {
-	// 	this.dialogMode$.next('create-createPallet');
-	// }
-
-	private _filter<T>(value: string | number, array: T[], key: keyof T extends string ? keyof T : never): T[] {
+	private _filter<T>(value: string | number, array: T[], keys: Array<keyof T extends string ? keyof T : never>): T[] {
 		const filterValue = String(value).toLowerCase();
 
-		return array.filter(item => String(item[key]).toLowerCase().includes(filterValue));
+		return array.filter(item => {
+			for (const key of keys) {
+				if (String(item[key]).toLowerCase().includes(filterValue)) {
+					return true;
+				}
+			}
+			return false;
+		});
 	}
 }

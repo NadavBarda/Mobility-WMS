@@ -21,3 +21,9 @@ const MOBILITY_LOGO_PESACH = '/assets/images/logo_Passover2022.svg';
 
 export const ccExpiryMonths = Array.from({ length: 12 }, (_, i) => (i + 1).toString().padStart(2, '0'));
 export const ccExpiryYears = Array.from({ length: 10 }, (_, i) => (new Date().getFullYear() + i).toString().slice(-2));
+
+// utilities
+/**
+ * @description The maximum value of a 32-bit signed integer (2,147,483,647)
+ */
+export const MAX_INT32 = 2 ** 31 - 1;

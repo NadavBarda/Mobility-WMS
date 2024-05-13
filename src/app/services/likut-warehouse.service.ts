@@ -1,8 +1,9 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
-import { BehaviorSubject, combineLatest, map, of, shareReplay, Subscription } from 'rxjs';
-import { CreatePalletBody, LikutPaletteMoves, LikutPalletProducts, LikutPrinter, LikutWarehouse } from '../Interfaces/likut';
+import { BehaviorSubject, catchError, combineLatest, map, of, shareReplay, Subscription } from 'rxjs';
+import { CreatePalletBody, CreatePalletResponse, LikutPaletteMoves, LikutPalletProducts, LikutPalletValidation, LikutPrinter, LikutWarehouse, TransferPalletBody } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { LikutService } from './likut.service';
 import { StoreService } from './store.service';
@@ -14,7 +15,7 @@ export const LIKUT_WAREHOUSE_ADMIN_TYPES = ['melaketwarehouse'] as const;
 	providedIn: 'root',
 })
 export class LikutWarehouseService {
-	constructor(private _likut: LikutService, private _ss: StoreService, private router: Router) {
+	constructor(private _likut: LikutService, private _ss: StoreService, private router: Router, private http: HttpClient) {
 		this.init();
 	}
 
@@ -46,7 +47,7 @@ export class LikutWarehouseService {
 
 	actionsAvailable = {
 		reprint: false,
-		palletDelete: false,
+		palletSendOut: false,
 		palletCreate: false,
 		palletTransfer: false,
 	};
@@ -217,7 +218,18 @@ export class LikutWarehouseService {
 			return of();
 		}
 		this.overrideLastTimePerformedAction();
-		return this._ss.post(`${this.apiEntry}/pallets`, body);
+		return this.http.post<CreatePalletResponse>(`${this._ss.CustomerInformation.CustServer}${this.apiEntry}/pallets`, body);
+	}
+
+	sendTransferPalletRequest(body: TransferPalletBody[]) {
+		const shouldDisconnect = this.checkIfShouldDisconnect();
+		if (shouldDisconnect) {
+			localStorage.clear();
+			this.router.navigate(['login']);
+			return of();
+		}
+		this.overrideLastTimePerformedAction();
+		return this.http.post(`${this._ss.CustomerInformation.CustServer}${this.apiEntry}/pallet-moves`, body);
 	}
 
 	validateLikutPalletProduct(control: FormControl) {
@@ -241,5 +253,17 @@ export class LikutWarehouseService {
 		const dateToCheckAgainst = new Date(Date.now() - Number(disconnectionTimeoutParameter) * 60 * 1000);
 
 		return this.lastTimePerformedAction < dateToCheckAgainst;
+	}
+
+	checkIfPalletIDValid(palletID: string) {
+		return this._ss.get<LikutPalletValidation>(`${this.apiEntry}/pallets/${palletID}/is-pallet-ok`).pipe(
+			map(res => {
+				if (typeof res === 'string') {
+					console.error(res);
+					return null;
+				}
+				return res.recordset[0];
+			}),
+		);
 	}
 }

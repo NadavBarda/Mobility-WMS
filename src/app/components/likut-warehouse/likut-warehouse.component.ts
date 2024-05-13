@@ -2,6 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { icons } from 'src/app/Interfaces/assets';
+import { LikutDialogDataInput } from 'src/app/Interfaces/likut';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 import { StoreService } from 'src/app/services/store.service';
 import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashboard-item.component';
@@ -28,7 +29,7 @@ export class LikutWarehouseComponent implements OnInit {
 			text: 'הדפסת תוויות',
 			ignoreClick: true,
 		},
-		palletDelete: {
+		palletSendOut: {
 			icon: 'products',
 			path: '/delete',
 			text: 'הוצאת משטח',
@@ -64,33 +65,46 @@ export class LikutWarehouseComponent implements OnInit {
 	}
 
 	handleButtonClick(path: typeof this.buttonPaths[number]) {
+		let data: LikutDialogDataInput = {
+			buttonText: '',
+			titleToDisplay: '',
+			mode: 'reprint',
+		};
 		switch (path) {
 			case '/reprint':
-				this.dialog.open(LikutWarehouseDialogComponent, {
-					direction: 'rtl',
-					width: '95vw',
-					maxWidth: '95vw',
-					data: { titleToDisplay: 'הדפסה חוזרת', mode: 'reprint', buttonText: 'שלח להדפסה' },
-				});
+				data = {
+					buttonText: 'שלח להדפסה',
+					titleToDisplay: 'הדפסה חוזרת',
+					mode: 'reprint',
+				};
 				break;
 			case '/delete':
-				// this.dialog.open(PalletDeleteDialogComponent);
 				break;
 			case '/create':
-				this.dialog.open(LikutWarehouseDialogComponent, {
-					direction: 'rtl',
-					width: '95vw',
-					maxWidth: '95vw',
-					data: { titleToDisplay: 'בחר פריט', mode: 'create-chooseProduct', buttonText: 'המשך' },
-				});
+				data = {
+					buttonText: 'המשך',
+					titleToDisplay: 'בחר פריט',
+					mode: 'create-chooseProduct',
+				};
 				break;
 			case '/transfer':
-				// this.dialog.open(PalletTransferDialogComponent);
+				data = {
+					buttonText: 'המשך',
+					titleToDisplay: 'בחר מחסן',
+					mode: 'transfer-chooseWarehouse',
+				};
 				break;
 
 			default:
 				break;
 		}
+
+		this.dialog.open(LikutWarehouseDialogComponent, {
+			direction: 'rtl',
+			width: '95vw',
+			maxWidth: '95vw',
+			data,
+		});
 	}
 
 	handleOpenReprintDialog() {}
