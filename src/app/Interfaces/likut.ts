@@ -366,6 +366,8 @@ export type LikutPalette = {
 	PrinterID: number;
 };
 
+export type CreatePalletResponse = { err: true; msg: string } | { err: false; msg: string; palletIDs: number[] };
+
 export type CreatePalletBody = Array<
 	| {
 			table: 'LikutPalette'; // should include all the columns
@@ -397,3 +399,21 @@ export type CreatePalletBody = Array<
 			_id: string;
 	  }
 >;
+
+export type LikutPalletValidation = {
+	PaletteID: number;
+	WarehouseID: number;
+	instock: number;
+	CreateDate: Date;
+	TokefDate: Date;
+	ProductName: string;
+	ProductId: string;
+};
+
+export type LikutDialogDataInput = {
+	titleToDisplay: string;
+	mode: LikutDialogPageModes;
+	buttonText: string;
+};
+
+export type LikutDialogPageModes = 'reprint' | 'create-chooseProduct' | 'create-createPallet' | 'transfer-chooseWarehouse' | 'transfer-transferPallet';
