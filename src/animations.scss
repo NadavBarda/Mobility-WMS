@@ -1,0 +1,60 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+@media (prefers-reduced-motion: no-preference) {
+	.main-content {
+		transition-duration: 1s;
+		// transition-timing-function: ease;
+		transition-delay: 0s;
+		transition-property: transform, width, height, background, margin;
+	}
+
+	.main-menu {
+		transition: all 1.1s ease;
+	}
+
+	.main-menu_active {
+		transition: all 0.3s ease-out;
+	}
+
+	.filter-sort__row {
+		transition: all 0.3s;
+	}
+
+	.filter-sort__row-view-type {
+		transition: all 0.3s;
+	}
+
+	.hamburger-button {
+		transition: all 0.15s ease-in-out;
+
+		& .line {
+			transition: y var(--transition-exit-time) ease-in var(--transition-exit-time), rotate var(--transition-exit-time) ease-in, opacity 0ms var(--transition-exit-time),
+				fill var(--transition-exit-time);
+		}
+
+		&[aria-expanded='true'] {
+			& .line {
+				transition: y var(--transition-wait-time) ease-in, rotate var(--transition-wait-time) ease-in var(--transition-wait-time), opacity 0ms var(--transition-wait-time),
+					fill 0ms var(--transition-wait-time);
+			}
+		}
+	}
+
+	@keyframes move_search {
+		from {
+			transform: rotate(0deg);
+		}
+
+		to {
+			transform: rotate(360deg);
+		}
+	}
+}
+
+@media (max-width: $breakpoint-mobile) and (preferes-reduce-motion: no-preference) {
+	.main-content {
+		transition-duration: 0.75s;
+		transition-timing-function: cubic-bezier(0.26, 0.71, 0.76, 0.94);
+	}
+}

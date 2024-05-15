@@ -149,7 +149,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	// github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V654.9';
+	VersionNumber = 'V655.0';
 
 	SaveTeudotDohot = null;
 
@@ -552,11 +552,13 @@ export class StoreService {
 	//mlay refresh  (28) ---> ( רענון מלאי  )
 
 	RefreshMlayService() {
-		return this.get<MlayRes>(`mobil/user/mlay/${this.OneClientInfo.company}`);
+		const params = new HttpParams().set('agent', this.AgentIdConnected);
+		return this.get<MlayRes>(`mobil/user/mlay/${this.OneClientInfo.company}`, params);
 	}
 
 	RefreshMlayServiceDefault1() {
-		return this.http.get<ResponseFromExpress<MlayRes>>(this.CustomerInformation.CustServer + '/mobil/user/mlay/' + 1);
+		const params = new HttpParams().set('agent', this.AgentIdConnected);
+		return this.get<MlayRes>(`mobil/user/mlay/1`, params);
 	}
 	getStockFromStockTable() {
 		return this.get<StockOriginal>('mobil/user/mlay-original');
