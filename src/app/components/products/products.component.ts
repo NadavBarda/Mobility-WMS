@@ -7859,8 +7859,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// handle negative quantity as discount
 		for (const son of sons) {
 			if (son.Limit < 0) {
+				const father = fathers.find(father => father.father.ID === son.FatherID);
 				son.TeudaQuantity = son.Limit;
-				son.ItemNetPrice = fatherSonState[0].ItemNetPrice;
+				son.ItemNetPrice = father.father.Price;
 			}
 		}
 
