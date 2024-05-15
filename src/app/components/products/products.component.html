@@ -111,8 +111,7 @@
 					<div class="order-gray__title" *ngIf="canShowClientYaad">
 						מכירות: {{ yaadObject.tot | number : '1.0-2' }} | יעד: {{ yaadObject.yaad | number : '1.0-2' }} | {{ yaadObject.avg | number : '1.0-2' }}%
 					</div>
-					<div class="order-gray__title" *ngIf="showTotalTeudaProfitFromNumOfItems && 
-					showTotalTeudaProfitFromNumOfItems <= AllOrder?.length">
+					<div class="order-gray__title" *ngIf="showTotalTeudaProfitFromNumOfItems && showTotalTeudaProfitFromNumOfItems <= AllOrder?.length">
 						רווחיות תעודה: {{ totalTeudaProfit | number : '1.0-2' }}%
 					</div>
 					<!-- <div class="order-gray__title"><span>סה"כ {{_text.packQuantityText}}: {{totalQuantities.packQuantity}}</span> |<span> סה"כ יחידות: {{totalQuantities.quantity}}</span></div> -->
@@ -6061,12 +6060,12 @@
 	<div class="product-detail-add__popup popup__content">
 		<div class="popup__close" (click)="handleFatherSonSpecialSonPopupCloseOrConfirm('close')" style="margin-top: 50px; background-color: black"></div>
 		<div class="product-detail__wrapper custom-scrollbar">
-			<div class="product-detail__item" style="zoom: 1" *ngIf="sonsQuantities$ | async as quantities">
+			<div class="product-detail__item" style="zoom: 1;overflow: initial;" *ngIf="sonsQuantities$ | async as quantities">
 				<div class="product-detail-add__popup-row">
 					<h4 class="product-detail-add__popup-title" style="padding: 10px 0">בחר כמויות</h4>
 				</div>
 				<div class="product-detail-add__popup-row flex-column" style="gap: 10px; zoom: 1" *ngIf="displayedSonsWithState$ | async as sonsState">
-					<div class="flex justify-between">
+					<div class="flex justify-between sticky" style="z-index:1;">
 						<div class="product-detail-add__popup-label-title flex align-center">כמות {{ quantities.current | number : '1.0-3' }} / {{ quantities.need | number : '1.0-3' }}</div>
 						<button mat-raised-button [disabled]="!quantities.areQuantitiesOK" color="primary" (click)="handleFatherSonSpecialSonPopupCloseOrConfirm('submit')">סיים</button>
 					</div>

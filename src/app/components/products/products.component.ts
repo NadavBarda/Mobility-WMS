@@ -6792,6 +6792,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.buildGroupSumStore();
 		}
 
+		if (this._ss.CustomerInformation.SortItemExtra === '1') {
+			this.handleSortItemExtra();
+		}
+
 		this.handleHideSinglesAndPacksIfParameterIsOn();
 
 		this.handleWizMivzaProductMarking();
@@ -6986,6 +6990,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				return 0;
 			});
 		}
+	}
+
+	handleSortItemExtra(){
+		this.ItemExtraOne.sort((a,b) => a.localeCompare(b))
 	}
 
 	updateCookiesState() {

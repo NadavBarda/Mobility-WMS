@@ -41,7 +41,8 @@
 							"src/_utility.scss",
 							"src/theme.scss",
 							"src/ng-multiselect-dropdown.theme.scss",
-							"src/print-styles.scss"
+							"src/print-styles.scss",
+							"src/animations.scss"
 						],
 						"scripts": [],
 						"serviceWorker": true,
