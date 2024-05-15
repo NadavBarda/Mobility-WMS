@@ -552,11 +552,13 @@ export class StoreService {
 	//mlay refresh  (28) ---> ( רענון מלאי  )
 
 	RefreshMlayService() {
-		return this.get<MlayRes>(`mobil/user/mlay/${this.OneClientInfo.company}`);
+		const params = new HttpParams().set('agent', this.AgentIdConnected);
+		return this.get<MlayRes>(`mobil/user/mlay/${this.OneClientInfo.company}`, params);
 	}
 
 	RefreshMlayServiceDefault1() {
-		return this.http.get<ResponseFromExpress<MlayRes>>(this.CustomerInformation.CustServer + '/mobil/user/mlay/' + 1);
+		const params = new HttpParams().set('agent', this.AgentIdConnected);
+		return this.get<MlayRes>(`mobil/user/mlay/1`, params);
 	}
 	getStockFromStockTable() {
 		return this.get<StockOriginal>('mobil/user/mlay-original');
