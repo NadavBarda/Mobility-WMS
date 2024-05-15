@@ -6992,8 +6992,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handleSortItemExtra(){
-		this.ItemExtraOne.sort((a,b) => a.localeCompare(b))
+	handleSortItemExtra() {
+		this.ItemExtraOne.sort((a, b) => a.localeCompare(b));
 	}
 
 	updateCookiesState() {
@@ -7854,7 +7854,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const sons = fathers
 			.map(fatherObject => fatherObject.son as SpecialsSonWithState[])
 			.flat()
-			.filter(son => son.TeudaPackQuantity || son.TeudaQuantity);
+			.filter(son => son.TeudaPackQuantity || son.TeudaQuantity || son.Limit < 0);
+
+		// handle negative quantity as discount
+		for (const son of sons) {
+			if (son.Limit < 0) {
+				son.TeudaQuantity = son.Limit;
+				son.ItemNetPrice = fatherSonState[0].ItemNetPrice;
+			}
+		}
 
 		const indexOfSpecial = this.AllOrder.findIndex(ob => ob.SpecialID === singleSpecial.SpecialID);
 
@@ -7884,51 +7892,51 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		for (const son of sons) {
 			const product: Product2 = this.productsHash[son.ProductId.toLowerCase()];
 
-			const isFather = 'SpecialID' in son;
-			const asFather = son as unknown as SpecialsFatherWithState;
+			// const isFather = 'SpecialID' in son;
+			// const asFather = son as unknown as SpecialsFatherWithState;
 
 			if (!product) {
-				if (!isFather) continue;
-				const dummyProductForFather = {
-					Stock: 0,
-					ProductId: asFather.ProductId || '',
-					Product_Name: asFather.ProductName || '',
-					ItemPack: 1,
-					ItemBarcode: '',
-					BD: 0,
-					BP: 0,
-					BM: 0,
-					MinPrice: 0,
-					qt: 0,
-					BS: 0,
-					PKD: 0,
-					CPP: 0,
-					ChangePrice: 0,
-					ChangeDiscount: 0,
-					Price: asFather.Price,
-					ArizotPrice: 0,
-					// calculate either arizot or yehidot, doesnt matter which, but no itempack if no product
-					YehidotPrice: asFather.Price * asFather.Quantity,
-					TeudaPackQuantity: 0,
-					TeudaQuantity: 0,
-					TeudaBonusQuantity: 0,
-					TeudaBonusPackQuantity: 0,
-					TeudaRemark: this.duplicateOrderTeudaRemark || '',
-					IfChangePriceOrDisc: OrderState.noChangeToProduct,
-					TeudaItemRemark: 'מבצע ' + singleSpecial.SpecialID,
-					Duplicate: 'false',
-					DuplicateOrder: String(this.isDuplicateOrder),
-					PermPrice: 0,
-					PriceInInput: 0,
-					Ptve: this._ss.VersionNumber,
-					StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
-					ItemPicName: '',
-					CPPTotalRow: 0,
-					isFather: true,
-					Quantity: asFather.Quantity,
-				};
+				// if (!isFather) continue;
+				// const dummyProductForFather = {
+				// 	Stock: 0,
+				// 	ProductId: asFather.ProductId || '',
+				// 	Product_Name: asFather.ProductName || '',
+				// 	ItemPack: 1,
+				// 	ItemBarcode: '',
+				// 	BD: 0,
+				// 	BP: 0,
+				// 	BM: 0,
+				// 	MinPrice: 0,
+				// 	qt: 0,
+				// 	BS: 0,
+				// 	PKD: 0,
+				// 	CPP: 0,
+				// 	ChangePrice: 0,
+				// 	ChangeDiscount: 0,
+				// 	Price: asFather.Price,
+				// 	ArizotPrice: 0,
+				// 	// calculate either arizot or yehidot, doesnt matter which, but no itempack if no product
+				// 	YehidotPrice: asFather.Price * asFather.Quantity,
+				// 	TeudaPackQuantity: 0,
+				// 	TeudaQuantity: 0,
+				// 	TeudaBonusQuantity: 0,
+				// 	TeudaBonusPackQuantity: 0,
+				// 	TeudaRemark: this.duplicateOrderTeudaRemark || '',
+				// 	IfChangePriceOrDisc: OrderState.noChangeToProduct,
+				// 	TeudaItemRemark: 'מבצע ' + singleSpecial.SpecialID,
+				// 	Duplicate: 'false',
+				// 	DuplicateOrder: String(this.isDuplicateOrder),
+				// 	PermPrice: 0,
+				// 	PriceInInput: 0,
+				// 	Ptve: this._ss.VersionNumber,
+				// 	StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
+				// 	ItemPicName: '',
+				// 	CPPTotalRow: 0,
+				// 	isFather: true,
+				// 	Quantity: asFather.Quantity,
+				// };
 
-				allOrderArray.push(dummyProductForFather);
+				// allOrderArray.push(dummyProductForFather);
 				continue;
 			}
 
@@ -7948,11 +7956,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				CPP: product.CPP,
 				ChangePrice: 0,
 				ChangeDiscount: 0,
-				Price: isFather ? asFather.Price : son.ItemNetPrice,
-				ArizotPrice: isFather ? 0 : son.TeudaPackQuantity * son.ItemPack * son.ItemNetPrice || 0,
-				YehidotPrice: isFather ? asFather.Price * asFather.Quantity : son.TeudaQuantity * (son.Weight || 1) * son.ItemNetPrice || 0,
+				Price: son.ItemNetPrice,
+				ArizotPrice: son.TeudaPackQuantity * son.ItemPack * son.ItemNetPrice || 0,
+				YehidotPrice: son.TeudaQuantity * (son.Weight || 1) * son.ItemNetPrice || 0,
 				TeudaPackQuantity: son.TeudaPackQuantity || 0,
-				TeudaQuantity: isFather ? asFather.Quantity : son.TeudaQuantity,
+				TeudaQuantity: son.TeudaQuantity,
 				TeudaBonusQuantity: 0,
 				TeudaBonusPackQuantity: 0,
 				TeudaRemark: this.duplicateOrderTeudaRemark || '',
@@ -7965,8 +7973,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				Ptve: this._ss.VersionNumber,
 				StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
 				ItemPicName: product.ItemPicName,
-				CPPTotalRow: (isFather ? asFather.Quantity : son.TeudaPackQuantity * son.ItemPack + son.TeudaQuantity) * product.CPP,
-				isFather,
+				CPPTotalRow: (son.TeudaPackQuantity * son.ItemPack + son.TeudaQuantity) * product.CPP,
 			};
 
 			allOrderArray.push(newOrderItem);
