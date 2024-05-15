@@ -7860,7 +7860,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		for (const son of sons) {
 			if (son.Limit < 0) {
 				const father = fathers.find(father => father.father.ID === son.FatherID);
-				son.TeudaQuantity = son.Limit;
+				son.TeudaQuantity = son.Limit * quantity;
 				son.ItemNetPrice = father.father.Price;
 			}
 		}
