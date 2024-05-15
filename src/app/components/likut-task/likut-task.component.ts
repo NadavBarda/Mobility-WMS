@@ -95,16 +95,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	isNormalPopupShown$ = this.isEditQuantityPopupShown$.pipe(map(value => value && !this.isLikutMekabel));
 	isLikutMekabelPopupShown$ = this.isEditQuantityPopupShown$.pipe(map(value => value && this.isLikutMekabel));
 
-	totalHandled$ = combineLatest([this.likutProductDisplayNewRoutes$, this.isEditQuantityPopupShown$]).pipe(
-		delay(0),
-		map(([products]) => {
-			if (this._likut.isCheckerAgent) {
-				return Object.values(this.checkboxState).filter(value => value).length;
-			}
-			return products.filter(product => product.likut.LikutQty > 0 || product.likut.LikutPackQty > 0).length;
-		}),
-	);
-
 	likutMekabelDisplay$ = new BehaviorSubject<LikutMekabelDisplay[]>([]);
 
 	totalShown$ = new BehaviorSubject(0);
@@ -194,6 +184,21 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	@ViewChild('collectedPacks') collectedPacksInput: ElementRef<HTMLInputElement>;
 	@ViewChild('price') priceInput: ElementRef<HTMLInputElement>;
 	@ViewChild('discount') discountInput: ElementRef<HTMLInputElement>;
+
+	totalHandled$ = combineLatest([this.likutProductDisplayNewRoutes$, this.isEditQuantityPopupShown$, this._likut.scans$]).pipe(
+		delay(0),
+		map(([products, _, allScans]) => {
+			if (this._likut.isCheckerAgent) {
+				return Object.values(this.checkboxState).filter(value => value).length;
+			}
+			if (allScans.length) {
+				const activeProducts = new Set(allScans.map(scan => scan.barcode));
+				return products.filter(product => product.likut.LikutQty > 0 || product.likut.LikutPackQty > 0 || activeProducts.has(product.likut.Barcode || '')).length;
+			}
+			return products.filter(product => product.likut.LikutQty > 0 || product.likut.LikutPackQty > 0).length;
+		}),
+	);
+
 	async ngOnInit() {
 		let products: any = localStorage.getItem('AllProducts') || '';
 

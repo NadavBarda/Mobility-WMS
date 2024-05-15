@@ -121,7 +121,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			const grouped = Object.values(
 				tasks.reduce((acc, task) => {
 					acc[task.ProductId] ||= { ...task, TeudaQuantity: 0 };
-					acc[task.ProductId].TeudaQuantity += task.TeudaQuantity;
+					acc[task.ProductId].TeudaQuantity += +task.TeudaQuantity;
 
 					return acc;
 				}, {} as Record<string, LikutConcentratedLine>),
@@ -636,9 +636,9 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 				this._likut.buildFilters(items);
 
-				this.refreshSubjectNewLikutItemsRoutes('teudotDisplay');
+				// this.refreshSubjectNewLikutItemsRoutes('teudotDisplay');
 
-				this.refreshSubjectNewLikutItemsRoutes('totalLikut');
+				// this.refreshSubjectNewLikutItemsRoutes('totalLikut');
 			},
 			error: () => {
 				alert(this._text.store.taskConnectionError);
@@ -704,8 +704,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	}
 
 	refreshSubjectNewLikutItemsRoutes(type: 'teudotDisplay' | 'totalLikut') {
-		const agentsSet = new Set<string>();
-		const day = Time.day;
+
 	}
 
 	refreshSubjectNewLikutRoutes(type: 'teudotDisplay' | 'totalLikut') {

@@ -111,7 +111,11 @@
 						<ng-container *ngIf="isTrucks$ | async; else likutNewRoutesBlock">
 							<div
 								class="order-product__item"
-								[ngClass]="{ 'order-product__item-opened': line.truckTask.opened, 'order-product__item-matches-search': line.matchesSearch }"
+								[ngClass]="{
+									'order-product__item-opened': line.truckTask.opened,
+									'order-product__item-matches-search': line.matchesSearch,
+									'order-product__item-with-quantities': line.truckTask?.PODQuantity || line.truckTask?.PODPackQTY
+								}"
 								*cdkVirtualFor="let line of productDisplay$ | async; let i = index"
 							>
 								<img
@@ -198,7 +202,8 @@
 											'order-product__item-added': line.likut.LStatus === LStatuses.isDuplicated,
 											'order-product__item-matches-search': line.matchesSearch,
 											'order-product__item-doesnt-exist': !line.product,
-											'order-product__item-mismatched-quantities': line.mismatchedQuantitiesToShowChecker
+											'order-product__item-mismatched-quantities': line.mismatchedQuantitiesToShowChecker,
+											'order-product__item-with-quantities': line.likut?.LikutPackQty || line.likut?.LikutQty || totalsScan[line.likut?.Barcode]?.quantity
 										}"
 										*cdkVirtualFor="let line of likutProductDisplayNewRoutes$; let i = index"
 									>
@@ -310,7 +315,8 @@
 									[ngStyle]="{ 'background-color': line.likut.Color || null }"
 									[ngClass]="{
 										'order-product__item-opened': line.likut.opened,
-										'order-product__item-matches-search': line.matchesSearch
+										'order-product__item-matches-search': line.matchesSearch,
+										'order-product__item-with-quantities': line.likut?.TeudaQtyKabala || line.likut?.TeudaPackQtyKabala
 									}"
 									*cdkVirtualFor="let line of likutMekabelDisplay$; let i = index"
 								>

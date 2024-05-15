@@ -258,6 +258,10 @@ $top-gray: 76px;
 			box-shadow: 2px 2px 16px rgba(97, 97, 97, 0.2), inset 1px 1px 16px var(--invalid-color);
 		}
 
+		&-with-quantities {
+			border-right: 14px solid blue;
+		}
+
 		&-doesnt-exist {
 			opacity: 0.5;
 		}
