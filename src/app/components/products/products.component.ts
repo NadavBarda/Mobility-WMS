@@ -7873,71 +7873,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		const allOrderArray: AllOrder[] = [];
 
-		// add fathers with negative quantity as discount to cart
-		// const fathersWithNegativeQuantity = fatherSonState.filter(father => father.Quantity < 0);
-		// for (const father of fathersWithNegativeQuantity) {
-		// 	const asSon = {
-		// 		...father,
-		// 		isFather: true,
-		// 		Color: '',
-		// 		Extra: '',
-		// 		Extra2: '',
-		// 		FatherID: father.ID,
-		// 		ID: 0,
-		// 		isDisabled: true,
-		// 		Limit: 0,
-		// 		SStatus: '',
-		// 	} as SpecialsSonWithState & SpecialsFather;
-		// 	sons.push(asSon);
-		// }
 		for (const son of sons) {
 			const product: Product2 = this.productsHash[son.ProductId.toLowerCase()];
 
-			// const isFather = 'SpecialID' in son;
-			// const asFather = son as unknown as SpecialsFatherWithState;
-
 			if (!product) {
-				// if (!isFather) continue;
-				// const dummyProductForFather = {
-				// 	Stock: 0,
-				// 	ProductId: asFather.ProductId || '',
-				// 	Product_Name: asFather.ProductName || '',
-				// 	ItemPack: 1,
-				// 	ItemBarcode: '',
-				// 	BD: 0,
-				// 	BP: 0,
-				// 	BM: 0,
-				// 	MinPrice: 0,
-				// 	qt: 0,
-				// 	BS: 0,
-				// 	PKD: 0,
-				// 	CPP: 0,
-				// 	ChangePrice: 0,
-				// 	ChangeDiscount: 0,
-				// 	Price: asFather.Price,
-				// 	ArizotPrice: 0,
-				// 	// calculate either arizot or yehidot, doesnt matter which, but no itempack if no product
-				// 	YehidotPrice: asFather.Price * asFather.Quantity,
-				// 	TeudaPackQuantity: 0,
-				// 	TeudaQuantity: 0,
-				// 	TeudaBonusQuantity: 0,
-				// 	TeudaBonusPackQuantity: 0,
-				// 	TeudaRemark: this.duplicateOrderTeudaRemark || '',
-				// 	IfChangePriceOrDisc: OrderState.noChangeToProduct,
-				// 	TeudaItemRemark: 'מבצע ' + singleSpecial.SpecialID,
-				// 	Duplicate: 'false',
-				// 	DuplicateOrder: String(this.isDuplicateOrder),
-				// 	PermPrice: 0,
-				// 	PriceInInput: 0,
-				// 	Ptve: this._ss.VersionNumber,
-				// 	StatusInsertItem: this.Mode ? 'ONLINE' : 'OFFLINE',
-				// 	ItemPicName: '',
-				// 	CPPTotalRow: 0,
-				// 	isFather: true,
-				// 	Quantity: asFather.Quantity,
-				// };
-
-				// allOrderArray.push(dummyProductForFather);
 				continue;
 			}
 
@@ -8006,7 +7945,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.GeneralFunction();
 
 		this.displayedFathersWithState$.next([]);
-		// activate subsriber that updates visible values of specials in cart
+		// emit next value, to update visible values of specials in cart
 		this.isConcentratedProductPopupShowing$.next(false);
 	}
 
