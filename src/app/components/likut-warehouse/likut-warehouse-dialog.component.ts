@@ -76,7 +76,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	chooseWarehouseForm = this._fb.group({
 		warehouse: [<string | null>null, Validators.required],
 	});
-	transferPalletForm = this._fb.group({
+	transferOrSendoutPalletForm = this._fb.group({
 		pallet: [<string | null>null, Validators.required],
 	});
 	filteredProducts$ = this.chooseProductForm.controls.product.valueChanges.pipe(
@@ -139,7 +139,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 					return !isTransferChooseWarehouseFormValid;
 
 				case 'transfer-transferPallet':
-				case 'transfer-sendPalletOut':
+				case 'delete-sendPalletOut':
 					return !isTransferPalletFormValid;
 				default:
 					return false;
@@ -159,8 +159,9 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 				case 'create-createPallet':
 					return 'המשטח נוצר בהצלחה!';
 				case 'transfer-transferPallet':
-				case 'transfer-sendPalletOut':
 					return 'המשטח הועבר בהצלחה!';
+				case 'delete-sendPalletOut':
+					return 'המשטח הוצא בהצלחה!';
 				default:
 					return '';
 			}
@@ -257,9 +258,16 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 					this.title$.next('משטח חדש');
 					this.buttonText$.next('צור משטח');
 					break;
+
 				case 'transfer-transferPallet':
-					this.title$.next('העברת משטח');
-					this.buttonText$.next('העבר');
+				case 'delete-sendPalletOut':
+					if (this.dialogMode$.value === 'transfer-transferPallet') {
+						this.title$.next('העברת משטח');
+						this.buttonText$.next('העבר');
+					} else {
+						this.title$.next('הוצאת משטח');
+						this.buttonText$.next('הוצא');
+					}
 					this.palletIDStream$
 						.pipe(
 							takeUntil(this.destroy$),
@@ -285,20 +293,20 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 									of({ PaletteID, pallet: null, networkError: false }),
 								),
 							),
-							scan((acc, { PaletteID, pallet, networkError }) => {
-								if (!PaletteID || networkError) return acc;
-								if (acc.some(p => p.PaletteID === +PaletteID)) {
+							tap(({ PaletteID, pallet, networkError }) => {
+								if (!PaletteID || networkError) return;
+								if (this.scannedPallets$.value.some(p => p.PaletteID === +PaletteID)) {
 									this.snackbar.open('משטח זה כבר קיים ברשימה זאת', 'סגור', {
 										direction: 'rtl',
 										panelClass: 'snackbar',
 										duration: 3000,
 									});
-									return acc;
+									return;
 								}
-								if (pallet && !acc.some(p => p.PaletteID === +PaletteID)) {
-									return [...acc, pallet];
+								if (pallet && !this.scannedPallets$.value.some(p => p.PaletteID === +PaletteID)) {
+									this.scannedPallets$.next([...this.scannedPallets$.value, pallet]);
+									return;
 								}
-
 								if (!pallet) {
 									this.snackbar.open('משטח זה אינו ניתן להעברה', 'סגור', {
 										direction: 'rtl',
@@ -306,10 +314,9 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 										duration: 3000,
 									});
 								}
-								return acc;
-							}, [] as LikutPalletValidation[]),
+							}),
 						)
-						.subscribe(this.scannedPallets$);
+						.subscribe();
 					break;
 
 				default:
@@ -426,7 +433,10 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	sendTransferPalletRequest() {
 		this.loadingState$.next('loading');
 		const pallets = this.scannedPallets$.value;
-		const { warehouse } = this.chooseWarehouseForm.value;
+		let { warehouse } = this.chooseWarehouseForm.value;
+		if (this.dialogMode$.value === 'delete-sendPalletOut') {
+			warehouse = '99';
+		}
 		const body: TransferPalletBody[] = pallets.map(p => ({
 			PaletteID: p.PaletteID,
 			WarehouseID: '' + p.WarehouseID,
@@ -461,6 +471,10 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		});
 	}
 
+	removeScannedPallet(pallet: LikutPalletValidation) {
+		this.scannedPallets$.next(this.scannedPallets$.value.filter(p => p.PaletteID !== pallet.PaletteID));
+	}
+
 	handleDialogSubmit() {
 		switch (this.dialogMode$.value) {
 			case 'reprint':
@@ -487,6 +501,10 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 			case 'transfer-chooseWarehouse':
 				this.dialogMode$.next('transfer-transferPallet');
 				break;
+			case 'delete-chooseWarehouse':
+				this.dialogMode$.next('delete-sendPalletOut');
+				break;
+			case 'delete-sendPalletOut':
 			case 'transfer-transferPallet':
 				this.sendTransferPalletRequest();
 				break;

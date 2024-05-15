@@ -7865,22 +7865,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const allOrderArray: AllOrder[] = [];
 
 		// add fathers with negative quantity as discount to cart
-		const fathersWithNegativeQuantity = fatherSonState.filter(father => father.Quantity < 0);
-		for (const father of fathersWithNegativeQuantity) {
-			const asSon = {
-				...father,
-				isFather: true,
-				Color: '',
-				Extra: '',
-				Extra2: '',
-				FatherID: father.ID,
-				ID: 0,
-				isDisabled: true,
-				Limit: 0,
-				SStatus: '',
-			} as SpecialsSonWithState & SpecialsFather;
-			sons.push(asSon);
-		}
+		// const fathersWithNegativeQuantity = fatherSonState.filter(father => father.Quantity < 0);
+		// for (const father of fathersWithNegativeQuantity) {
+		// 	const asSon = {
+		// 		...father,
+		// 		isFather: true,
+		// 		Color: '',
+		// 		Extra: '',
+		// 		Extra2: '',
+		// 		FatherID: father.ID,
+		// 		ID: 0,
+		// 		isDisabled: true,
+		// 		Limit: 0,
+		// 		SStatus: '',
+		// 	} as SpecialsSonWithState & SpecialsFather;
+		// 	sons.push(asSon);
+		// }
 		for (const son of sons) {
 			const product: Product2 = this.productsHash[son.ProductId.toLowerCase()];
 

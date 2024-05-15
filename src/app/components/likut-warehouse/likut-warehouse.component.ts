@@ -53,6 +53,9 @@ export class LikutWarehouseComponent implements OnInit {
 	iconDictionary = icons;
 
 	ngOnInit(): void {
+		this._ss.UserNameConnected = localStorage.getItem('UserName');
+		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+
 		this._likutWarehouse.updateParameters();
 		this._likutWarehouse.updateLocalData();
 		const { actionsAvailable } = this._likutWarehouse;
@@ -79,6 +82,11 @@ export class LikutWarehouseComponent implements OnInit {
 				};
 				break;
 			case '/delete':
+				data = {
+					buttonText: 'המשך',
+					titleToDisplay: 'בחר מחסן',
+					mode: 'delete-chooseWarehouse',
+				};
 				break;
 			case '/create':
 				data = {
