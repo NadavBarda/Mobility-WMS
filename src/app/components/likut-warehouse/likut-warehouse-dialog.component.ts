@@ -43,6 +43,7 @@ import { v4 as uuid } from 'uuid';
 				place-items: center;
 				gap: 1rem;
 				position: relative;
+				padding: 60px 0;
 			}
 		`,
 	],
@@ -264,9 +265,6 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 					if (this.dialogMode$.value === 'transfer-transferPallet') {
 						this.title$.next('העברת משטח');
 						this.buttonText$.next('העבר');
-					} else {
-						this.title$.next('הוצאת משטח');
-						this.buttonText$.next('הוצא');
 					}
 					this.palletIDStream$
 						.pipe(
@@ -421,7 +419,10 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 							packsPerPallet: product.PackPerPallet,
 							printer,
 						});
-						// this.dialogMode$.next('create-chooseProduct');
+						setTimeout(() => {
+							// update status of the form, to refresh button state
+							this.createPalletForm.updateValueAndValidity();
+						}, 0);
 					}, 3000);
 				},
 				error: () => {
@@ -501,9 +502,9 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 			case 'transfer-chooseWarehouse':
 				this.dialogMode$.next('transfer-transferPallet');
 				break;
-			case 'delete-chooseWarehouse':
-				this.dialogMode$.next('delete-sendPalletOut');
-				break;
+			// case 'delete-chooseWarehouse':
+			// 	this.dialogMode$.next('delete-sendPalletOut');
+			// 	break;
 			case 'delete-sendPalletOut':
 			case 'transfer-transferPallet':
 				this.sendTransferPalletRequest();

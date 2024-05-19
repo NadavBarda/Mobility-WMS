@@ -86,6 +86,7 @@ import { RALLYANCE_RECLAMATION_APP_PATH } from './services/reclamation.service';
 import { YaadGviaReportComponent } from './components/yaad-gvia-report/yaad-gvia-report.component';
 import { CanLeaveTeudaPageGuard } from './Guards/can-leave-teuda-page.guard';
 import { LikutWarehouseComponent } from './components/likut-warehouse/likut-warehouse.component';
+import { LikutWarehouseReportsComponent } from './components/likut-warehouse-reports/likut-warehouse-reports.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -212,8 +213,11 @@ const routes: Routes = [
 			{
 				path: 'warehouse',
 				children: [
-					{ path: '', component: LikutWarehouseComponent },
-					// { path: 'create', component: LikutWarehouseComponent },
+					{ path: 'actions', component: LikutWarehouseComponent },
+					{ path: 'reports', children:[
+						{ path: 'inventory', component: LikutWarehouseReportsComponent },
+					]}
+
 				],
 			},
 			{

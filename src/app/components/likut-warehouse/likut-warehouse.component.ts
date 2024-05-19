@@ -1,9 +1,11 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
+import { Subject } from 'rxjs';
 import { icons } from 'src/app/Interfaces/assets';
 import { LikutDialogDataInput } from 'src/app/Interfaces/likut';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
 import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashboard-item.component';
 import { LikutWarehouseDialogComponent } from './likut-warehouse-dialog.component';
@@ -17,8 +19,8 @@ type ButtonItemInput = Omit<ReportDashboardItemInput, 'path'> & { path: typeof b
 	templateUrl: './likut-warehouse.component.html',
 	styleUrls: ['./likut-warehouse.component.scss'],
 })
-export class LikutWarehouseComponent implements OnInit {
-	constructor(public _ss: StoreService, public _likutWarehouse: LikutWarehouseService, private dialog: MatDialog) {}
+export class LikutWarehouseComponent implements OnInit, OnDestroy {
+	constructor(public _ss: StoreService, public _likutWarehouse: LikutWarehouseService, private dialog: MatDialog, private _loading: LoadingService) {}
 
 	readonly buttonPaths = buttonPaths;
 
@@ -52,6 +54,8 @@ export class LikutWarehouseComponent implements OnInit {
 
 	iconDictionary = icons;
 
+	destroy$ = new Subject<void>();
+
 	ngOnInit(): void {
 		this._ss.UserNameConnected = localStorage.getItem('UserName');
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
@@ -65,6 +69,11 @@ export class LikutWarehouseComponent implements OnInit {
 			}
 			return p;
 		}, [] as ButtonItemInput[]);
+	}
+
+	ngOnDestroy() {
+		this.destroy$.next();
+		this.destroy$.complete();
 	}
 
 	handleButtonClick(path: typeof this.buttonPaths[number]) {
@@ -83,9 +92,9 @@ export class LikutWarehouseComponent implements OnInit {
 				break;
 			case '/delete':
 				data = {
-					buttonText: 'המשך',
-					titleToDisplay: 'בחר מחסן',
-					mode: 'delete-chooseWarehouse',
+					buttonText: 'הוצא',
+					titleToDisplay: 'הוצאת משטח',
+					mode: 'delete-sendPalletOut',
 				};
 				break;
 			case '/create':

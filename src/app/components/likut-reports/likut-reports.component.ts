@@ -67,6 +67,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		areas: [<string[]>[]],
 		ClientSearch: [''],
 		filterColumn: [<string[]>[]],
+		filterColumn2: [<string[]>[]],
 	});
 
 	agentsToFilter = [];
@@ -111,11 +112,16 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		this.teudotItemsDisplayNewRoute$,
 		this.form.controls.ClientSearch.valueChanges.pipe(startWith('')),
 		this.form.controls.filterColumn.valueChanges.pipe(startWith([])),
+		this.form.controls.filterColumn2.valueChanges.pipe(startWith([])),
 	]).pipe(
 		// map(([tasks, inputValue, filters]: [LikutConcentratedLineDisplay[], string, string[]]) => {
-		map(([tasks, inputValue, filters]: [LikutConcentratedLine[], string, string[]]) => {
+		map(([tasks, inputValue, filters, filters2]: [LikutConcentratedLine[], string, string[], string[]]) => {
 			if (filters.length) {
-				tasks = tasks.filter(task => task.Filter && filters.includes(task.Filter));
+				tasks = tasks.filter(task => task.Filter && filters.includes(String(task.Filter)));
+			}
+
+			if (filters2.length) {
+				tasks = tasks.filter(task => task.filter2 && filters2.includes(String(task.filter2)));
 			}
 
 			const grouped = Object.values(
@@ -703,9 +709,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	refreshSubjectNewLikutItemsRoutes(type: 'teudotDisplay' | 'totalLikut') {
-
-	}
+	refreshSubjectNewLikutItemsRoutes(type: 'teudotDisplay' | 'totalLikut') {}
 
 	refreshSubjectNewLikutRoutes(type: 'teudotDisplay' | 'totalLikut') {
 		const agentsSet = new Set<string>();

@@ -173,6 +173,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	refreshStockOnEntryAndDisplay = this._likut.refreshStockOnTaskEntry;
 	showBarcodeFromLikut = this._likut.getBarcodeFromSubTable;
 	showEitur: boolean | null = null;
+	showTeudaItemRemark = this._likut.showTeudaItemRemark;
 
 	// StoreService Locals
 	CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;

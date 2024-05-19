@@ -119,7 +119,8 @@ export type LikutConcentratedLine = {
 	ProductName: LikutSubSQL['ProductName'];
 	Barcode: LikutSubSQL['Barcode'];
 	TeudaQuantity: LikutSubSQL['TeudaQuantity'];
-	Filter: string;
+	Filter: string | number;
+	filter2: string | number;
 };
 
 export const LStatuses = {
@@ -426,11 +427,24 @@ export type LikutDialogDataInput = {
 	buttonText: string;
 };
 
-export type LikutDialogPageModes =
-	| 'reprint'
-	| 'create-chooseProduct'
-	| 'create-createPallet'
-	| 'transfer-chooseWarehouse'
-	| 'transfer-transferPallet'
-	| 'delete-chooseWarehouse'
-	| 'delete-sendPalletOut';
+export type LikutDialogPageModes = 'reprint' | 'create-chooseProduct' | 'create-createPallet' | 'transfer-chooseWarehouse' | 'transfer-transferPallet' | 'delete-sendPalletOut';
+
+export type LikutWarehouseInventoryResponse = {
+	PaletteID: number;
+	WarehouseID: number;
+	instock: number;
+	CreateDate: string;
+	TokefDate: string;
+	ProductName: string | null;
+	ProductId: string | null;
+	PackQTY: number;
+};
+
+export type LikutWarehouseInventoryDisplay = {
+	ProductName: LikutWarehouseInventoryResponse['ProductName'];
+	ProductId: LikutWarehouseInventoryResponse['ProductId'];
+	WarehouseID: LikutWarehouseInventoryResponse['WarehouseID'];
+	TokefDate: Date;
+	instock: LikutWarehouseInventoryResponse['instock'];
+	PackQTY: LikutWarehouseInventoryResponse['PackQTY'];
+};
