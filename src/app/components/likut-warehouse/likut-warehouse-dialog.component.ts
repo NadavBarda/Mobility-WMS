@@ -420,6 +420,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 							printer,
 						});
 						setTimeout(() => {
+							// update status of the form, to refresh button state
 							this.createPalletForm.updateValueAndValidity();
 						}, 0);
 					}, 3000);

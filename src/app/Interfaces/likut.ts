@@ -427,3 +427,23 @@ export type LikutDialogDataInput = {
 };
 
 export type LikutDialogPageModes = 'reprint' | 'create-chooseProduct' | 'create-createPallet' | 'transfer-chooseWarehouse' | 'transfer-transferPallet' | 'delete-sendPalletOut';
+
+export type LikutWarehouseInventoryResponse = {
+	PaletteID: number;
+	WarehouseID: number;
+	instock: number;
+	CreateDate: string;
+	TokefDate: string;
+	ProductName: string | null;
+	ProductId: string | null;
+	PackQTY: number;
+};
+
+export type LikutWarehouseInventoryDisplay = {
+	ProductName: LikutWarehouseInventoryResponse['ProductName'];
+	ProductId: LikutWarehouseInventoryResponse['ProductId'];
+	WarehouseID: LikutWarehouseInventoryResponse['WarehouseID'];
+	TokefDate: Date;
+	instock: LikutWarehouseInventoryResponse['instock'];
+	PackQTY: LikutWarehouseInventoryResponse['PackQTY'];
+};

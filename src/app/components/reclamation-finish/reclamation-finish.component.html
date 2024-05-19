@@ -142,7 +142,7 @@
 						<div class="order-step__block-row-title">הערה</div>
 						<textarea class="order-step__block-row-input remark-input" appTap formControlName="RekRemark"></textarea>
 					</div>
-					<div class="order-cart__popup-block row">
+					<div class="order-cart__popup-block row" style="flex-wrap: nowrap; flex-direction: column; gap: 26px">
 						<div class="order-step__block-row-title">הוסף תמונות</div>
 						<input type="file" [ngClass]="{ success: images[i] }" *ngFor="let image of images; index as i" type="file" accept="image/*" capture="camera" (change)="setImage($event, i)" />
 						<button type="button" class="buttons-row-button buttons-row-button_green" (click)="addImageControl()">הוסף תמונה</button>

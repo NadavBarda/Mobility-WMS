@@ -3,7 +3,17 @@ import { Injectable } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { BehaviorSubject, catchError, combineLatest, map, of, shareReplay, Subscription } from 'rxjs';
-import { CreatePalletBody, CreatePalletResponse, LikutPaletteMoves, LikutPalletProducts, LikutPalletValidation, LikutPrinter, LikutWarehouse, TransferPalletBody } from '../Interfaces/likut';
+import {
+	CreatePalletBody,
+	CreatePalletResponse,
+	LikutPaletteMoves,
+	LikutPalletProducts,
+	LikutPalletValidation,
+	LikutPrinter,
+	LikutWarehouse,
+	LikutWarehouseInventoryResponse,
+	TransferPalletBody,
+} from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { LikutService } from './likut.service';
 import { StoreService } from './store.service';
@@ -265,5 +275,9 @@ export class LikutWarehouseService {
 				return res.recordset[0];
 			}),
 		);
+	}
+
+	getPalletInventoryReport() {
+		return this._ss.get<LikutWarehouseInventoryResponse>(`${this.apiEntry}/reports/inventory`);
 	}
 }

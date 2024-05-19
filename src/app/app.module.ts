@@ -172,6 +172,7 @@ import { PrintButtonComponent } from './components/print-button/print-button.com
 import { MivzaPopupComponent } from './components/products/mivza-popup/mivza-popup.component';
 import { LikutWarehouseComponent } from './components/likut-warehouse/likut-warehouse.component';
 import { LikutWarehouseDialogComponent } from './components/likut-warehouse/likut-warehouse-dialog.component';
+import { LikutWarehouseReportsComponent } from './components/likut-warehouse-reports/likut-warehouse-reports.component';
 
 @NgModule({
 	declarations: [
@@ -326,6 +327,7 @@ import { LikutWarehouseDialogComponent } from './components/likut-warehouse/liku
 		MivzaPopupComponent,
 		LikutWarehouseComponent,
 		LikutWarehouseDialogComponent,
+  LikutWarehouseReportsComponent,
 	],
 	imports: [
 		BrowserModule,
