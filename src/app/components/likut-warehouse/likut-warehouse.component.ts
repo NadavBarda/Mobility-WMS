@@ -83,9 +83,9 @@ export class LikutWarehouseComponent implements OnInit {
 				break;
 			case '/delete':
 				data = {
-					buttonText: 'המשך',
-					titleToDisplay: 'בחר מחסן',
-					mode: 'delete-chooseWarehouse',
+					buttonText: 'הוצא',
+					titleToDisplay: 'הוצאת משטח',
+					mode: 'delete-sendPalletOut',
 				};
 				break;
 			case '/create':

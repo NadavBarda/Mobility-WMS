@@ -426,11 +426,4 @@ export type LikutDialogDataInput = {
 	buttonText: string;
 };
 
-export type LikutDialogPageModes =
-	| 'reprint'
-	| 'create-chooseProduct'
-	| 'create-createPallet'
-	| 'transfer-chooseWarehouse'
-	| 'transfer-transferPallet'
-	| 'delete-chooseWarehouse'
-	| 'delete-sendPalletOut';
+export type LikutDialogPageModes = 'reprint' | 'create-chooseProduct' | 'create-createPallet' | 'transfer-chooseWarehouse' | 'transfer-transferPallet' | 'delete-sendPalletOut';
