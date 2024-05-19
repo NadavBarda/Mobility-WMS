@@ -12,7 +12,7 @@ import { AdminTypes } from 'src/app/Interfaces/users';
 import { TruckLoadingService, TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
 import { TextService } from 'src/app/services/text.service';
 import { CookieService } from 'ngx-cookie';
-import { BehaviorSubject, combineLatest, EMPTY, fromEvent, interval, map, mergeMap, Observable, startWith, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, EMPTY, fromEvent, interval, map, mergeMap, Observable, startWith, Subject, takeUntil, throwError } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
 import { TruckLoadingNavigation } from 'src/app/Interfaces/truck-loading';
 import { ReceiptsService } from 'src/app/services/receipts.service';
@@ -41,6 +41,7 @@ import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { HomeDeveloperButtonsComponent } from './homeDeveloperButtons.component';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { LikutWarehouseService, LIKUT_WAREHOUSE_ADMIN_TYPES } from 'src/app/services/likut-warehouse.service';
+import { LoadingService } from 'src/app/services/loading.service';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -50,6 +51,7 @@ type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistribu
 })
 export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	constructor(
+		private _loading: LoadingService,
 		private _fb: FormBuilder,
 		protected _update: NgUpdateService,
 		protected router: Router,
@@ -1052,8 +1054,59 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	UpdateDb() {
+	async UpdateDb() {
 		if (this._ss.burgerMenu) this.showHideMenu();
+		if (this._likutWarehouse.isLikutWarehouseAppActive$.value) {
+			this._loading.changeLoadingStatuses({ isLoading: true });
+			try {
+				await this.updateCustomerInformation();
+				await this._likutWarehouse.forceUpdateRemoteDB();
+				await new Promise<void>(resolve => {
+					const agentId = localStorage.getItem('AgentId');
+					const password = localStorage.getItem('Password');
+
+					if (!agentId || !password) return resolve();
+
+					this._ss
+						.loginService(agentId, password)
+						.pipe(catchError(() => throwError(() => resolve())))
+						.subscribe(async res => {
+							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) {
+								return resolve();
+							}
+
+							const verifiedUser = res.recordset[0];
+
+							this._ss.UserNameConnected = verifiedUser.UserName;
+							this._ss.AgentIdConnected = verifiedUser.AgentID;
+
+							localStorage.setItem('HasMultipleCompanys', verifiedUser.AgentExtra2);
+							localStorage.setItem('UserName', verifiedUser.UserName);
+							localStorage.setItem('SeeTotalPrice', verifiedUser.AgentExtra1);
+							localStorage.setItem('OrderStatus', verifiedUser.AgentPhoneMobile);
+							localStorage.setItem('Admin', verifiedUser.Admin);
+							localStorage.setItem('HasMainGroup', String(verifiedUser.HasMainGroup));
+							localStorage.setItem('IsHistFirst', String(verifiedUser.IsHistFirst));
+							localStorage.setItem('hazaon', String(verifiedUser.hazaon));
+							localStorage.setItem('ordon', String(verifiedUser.ordon));
+							localStorage.setItem('reton', String(verifiedUser.reton));
+							localStorage.setItem('ShowProfit', String(verifiedUser.ShowProfit));
+							localStorage.setItem('AddProduct', String(verifiedUser.AddProduct));
+							localStorage.setItem('CustNum', String(verifiedUser.CustNum));
+							localStorage.setItem('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
+
+							if (verifiedUser.Email) {
+								localStorage.setItem('AgentEmail', verifiedUser.Email);
+								this._user.updateEmail(verifiedUser.Email);
+							}
+
+							resolve();
+						});
+				});
+			} catch (error) {}
+			this._loading.changeLoadingStatuses({ isLoading: false });
+			return;
+		}
 		localStorage.removeItem('lastupdate');
 		this._storage.storeLocalDBUpdate('Updating', true, { compressLZ: false });
 		const likut = this._likut.isLikutAppActiveWithAlternateRoutes$.value;

@@ -119,7 +119,8 @@ export type LikutConcentratedLine = {
 	ProductName: LikutSubSQL['ProductName'];
 	Barcode: LikutSubSQL['Barcode'];
 	TeudaQuantity: LikutSubSQL['TeudaQuantity'];
-	Filter: string;
+	Filter: string | number;
+	filter2: string | number;
 };
 
 export const LStatuses = {

@@ -434,20 +434,37 @@
 							</div>
 						</ng-container>
 					</ng-container>
-					<div class="report-table-popup__box" *ngIf="isConcentratedReport">
-						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-							<span class="report-table-popup__content-title">פילטר</span>
+					<ng-container *ngIf="isConcentratedReport">
+						<div class="report-table-popup__box">
+							<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+								<span class="report-table-popup__content-title">פילטר</span>
+							</div>
+							<div style="float: right; height: 75px; width: 150px">
+								<form [formGroup]="form" style="width: 150px">
+									<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
+										<mat-select formControlName="filterColumn" multiple>
+											<mat-option *ngFor="let s of _likut.filters$ | async" [value]="s">{{ s }}</mat-option>
+										</mat-select>
+									</mat-form-field>
+								</form>
+							</div>
 						</div>
-						<div style="float: right; height: 75px; width: 150px">
-							<form [formGroup]="form" style="width: 150px">
-								<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
-									<mat-select formControlName="filterColumn" multiple>
-										<mat-option *ngFor="let s of _likut.filters$ | async" [value]="s">{{ s }}</mat-option>
-									</mat-select>
-								</mat-form-field>
-							</form>
+
+						<div class="report-table-popup__box">
+							<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+								<span class="report-table-popup__content-title">פילטר2</span>
+							</div>
+							<div style="float: right; height: 75px; width: 150px">
+								<form [formGroup]="form" style="width: 150px">
+									<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
+										<mat-select formControlName="filterColumn2" multiple>
+											<mat-option *ngFor="let s of _likut.filters2$ | async" [value]="s">{{ s }}</mat-option>
+										</mat-select>
+									</mat-form-field>
+								</form>
+							</div>
 						</div>
-					</div>
+					</ng-container>
 
 					<div class="report-table-popup__box" *ngIf="shouldShowAreaColumnInNoStatus">
 						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">

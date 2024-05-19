@@ -209,6 +209,20 @@ export class LikutWarehouseService {
 		});
 	}
 
+	async forceUpdateRemoteDB() {
+		return await new Promise<void>((resolve, reject) => {
+			fetch(`${this._ss.CustomerInformation.CustServer}${this.apiEntry}/updateLocals`)
+				.then(res => {
+					if (res.ok) {
+						resolve();
+					} else {
+						reject();
+					}
+				})
+				.catch(reject);
+		});
+	}
+
 	sendReprintRequest(palletID: string, printerID: string) {
 		const shouldDisconnect = this.checkIfShouldDisconnect();
 		if (shouldDisconnect) {

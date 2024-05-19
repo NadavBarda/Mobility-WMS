@@ -144,6 +144,7 @@ export class LikutService {
 	dontShowParenthesisAtAll = false;
 	refreshStockOnTaskEntry = false;
 	getBarcodeFromSubTable = false;
+	showTeudaItemRemark = false;
 
 	hasScannerBehavior = false;
 
@@ -158,6 +159,7 @@ export class LikutService {
 	likutMekabelWarehouses$ = new BehaviorSubject<MekabelWarehouse[]>([]);
 
 	filters$ = new BehaviorSubject<string[]>([]);
+	filters2$ = new BehaviorSubject<string[]>([]);
 	filterFormControl = new FormControl<string[]>([], { nonNullable: true });
 	filterFormControl$ = this.filterFormControl.valueChanges.pipe(startWith(<string[]>[]), shareReplay(1));
 
@@ -303,6 +305,8 @@ export class LikutService {
 		this.getBarcodeFromSubTable = this._ss.CustomerInformation.LikutBarcode === '1';
 
 		this.hasScannerBehavior = this._ss.CustomerInformation.LikutScanner === '1';
+
+		this.showTeudaItemRemark = this._ss.CustomerInformation.LikutItemRemark === '1';
 	}
 
 	private replaceTextForLikut() {
@@ -674,9 +678,12 @@ export class LikutService {
 		return this._ss.patch(`${this.pathEntry}/set-assignment-linenum-kanban`, body);
 	}
 
-	buildFilters(tasks: LikutMainSQL[] | LikutConcentratedLine[]) {
+	buildFilters(tasks: LikutConcentratedLine[]) {
 		if (!tasks.length || !('Filter' in tasks[0])) return;
-		this.filters$.next(getOnlyDistinctValues<LikutMainSQL | LikutConcentratedLine, 'Filter'>(tasks, 'Filter'));
+		this.filters$.next(getOnlyDistinctValues<LikutConcentratedLine, 'Filter'>(tasks, 'Filter').filter(Boolean).map(String));
+		this.filters2$.next(getOnlyDistinctValues<LikutConcentratedLine, 'filter2'>(tasks, 'filter2').filter(Boolean).map(String));
+
+		this.filters2$.next(['100', '200'])
 	}
 
 	cancelLikutTask(teudaNum: string[]) {
