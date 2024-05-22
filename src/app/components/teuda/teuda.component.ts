@@ -14,7 +14,7 @@ import { Time, UtilService } from 'src/app/services/util.service';
 import { OrderState, Product2 } from 'src/app/Interfaces/all-products';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { TextService } from 'src/app/services/text.service';
-import { normalizeNumber, normalizeNumberToMaxThreeDecimal } from 'src/app/Utility/functions';
+import { formatDecimalStringOrNumberToMaxThree, normalizeNumber, normalizeNumberToMaxThreeDecimal } from 'src/app/Utility/functions';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { ItemPacks } from 'src/app/Interfaces/SQL-morning-responses';
@@ -1536,27 +1536,28 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			// order.ProductId =  order.ProductIdNoChange
 			order.TeudaLineNum = x + 1;
 			order.ProductName = order.Product_Name = this._util.removeProblematicCharacters(order.Product_Name || '');
-			order.TeudaQuantity = order.TeudaQuantity;
-			order.TeudaPackQuantity = order.TeudaPackQuantity;
-			order.TeudaBonusQuantity = order.TeudaBonusQuantity;
+			order.TeudaQuantity = formatDecimalStringOrNumberToMaxThree(order.TeudaQuantity);
+			order.TeudaPackQuantity = formatDecimalStringOrNumberToMaxThree(order.TeudaPackQuantity);
+			order.TeudaBonusQuantity = formatDecimalStringOrNumberToMaxThree(order.TeudaBonusQuantity);
 			order.TeudaBonusPackQuantity = 0;
-			order.TeudaPrice = order.PermPrice;
-			order.TeudaItemNetPrice = order.Price;
+			order.TeudaPrice = formatDecimalStringOrNumberToMaxThree(order.PermPrice);
+			order.TeudaItemNetPrice = formatDecimalStringOrNumberToMaxThree(order.Price);
 
 			// mor yam - teudaprice = teudaitemnetprice
 
 			order.TeudaItemProfit = order.CPP ? ((order.Price - order.CPP) / order.Price) * 100 : 0;
 			order.TeudaItemProfit = Math.max(Math.min(+order.TeudaItemProfit, 1000), -99.99);
+			order.TeudaItemProfit = formatDecimalStringOrNumberToMaxThree(order.TeudaItemProfit);
 
 			order.TeudaItemDiscount = 0;
 			order.TeudaItemRemark = this._util.removeProblematicCharacters(order.TeudaItemRemark || '');
 			order.TeudaRemark = this._util.removeProblematicCharacters(this.HearaNewOrder || '');
-			order.TeudaTotalRow = order.YehidotPrice + order.ArizotPrice || order.TeudaTotalRow;
+			order.TeudaTotalRow = formatDecimalStringOrNumberToMaxThree(order.YehidotPrice + order.ArizotPrice || order.TeudaTotalRow);
 			order.TeudaTotalSumBrouto = 0;
 			order.TeudaTotalSumBeforeVat = 0;
-			order.TeudaTotalSumVat = this.TotalSumOAllOrderPlusVat - this.TotalSumOAllOrder;
+			order.TeudaTotalSumVat = formatDecimalStringOrNumberToMaxThree(this.TotalSumOAllOrderPlusVat - this.TotalSumOAllOrder);
 			order.TeudaTotalSum = 0;
-			order.TeudaProfit = this.TotalSumOAllOrderProfit;
+			order.TeudaProfit = formatDecimalStringOrNumberToMaxThree(this.TotalSumOAllOrderProfit);
 			order.TeudaSupplyDate = this.SupplyDateTeuda;
 			order.TeudaVat = this._ss.OneClientInfo?.CustVat || 0;
 			order.TeudaDiscount = 0;
@@ -1748,7 +1749,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				TeudaNum: this.NewCart,
 				AgentID: this._ss.AgentIdConnected,
 				Client_Name: this._ss.OneClientInfo.Client_Name,
-				TeudaTotalSum: this.CustDiscountShowVat || this.TotalSumOAllOrderPlusVat,
+				TeudaTotalSum: formatDecimalStringOrNumberToMaxThree(this.CustDiscountShowVat || this.TotalSumOAllOrderPlusVat),
 				TotalLines: this.AllOrder.length,
 				TeudaRemark: this._util.removeProblematicCharacters(this.HearaNewOrder || ''),
 				Company: this._ss.OneClientInfo.company,
@@ -1773,7 +1774,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					TeudaNum: this.NewCart,
 					AgentID: this._ss.AgentIdConnected,
 					Client_Name: this._ss.OneClientInfo.Client_Name,
-					TeudaTotalSum: this.CustDiscountShow,
+					TeudaTotalSum: formatDecimalStringOrNumberToMaxThree(this.CustDiscountShow),
 					TotalLines: this.AllOrder.length,
 					TeudaRemark: this._util.removeProblematicCharacters(this.HearaNewOrder || ''),
 					Company: this._ss.OneClientInfo.company,
@@ -1891,7 +1892,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					TeudaNum: this.NewCart,
 					AgentID: this._ss.AgentIdConnected,
 					Client_Name: this._ss.OneClientInfo.Client_Name,
-					TeudaTotalSum: this.CustDiscountShow,
+					TeudaTotalSum: formatDecimalStringOrNumberToMaxThree(this.CustDiscountShow),
 					TotalLines: this.AllOrder.length,
 					TeudaRemark: this._util.removeProblematicCharacters(this.HearaNewOrder || ''),
 					Company: this._ss.OneClientInfo.company,
