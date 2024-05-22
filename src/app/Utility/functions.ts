@@ -286,3 +286,9 @@ export function createEmptyMsSQLResponse<T = void>(response: T[] = []): Response
 		rowsAffected: [response.length],
 	};
 }
+
+export function formatDecimalStringOrNumberToMaxThree(input: number | string): number {
+	input ||= 0;
+	const number = typeof input === 'string' ? +input : input;
+	return +number.toLocaleString('he-IL', { maximumFractionDigits: 3, useGrouping: false });
+}

@@ -279,6 +279,17 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			this.allProductsForAddNewProductPopup = products;
 		}
 
+		if (this.isTruckDistribution) {
+			const task = this._truckDistribution.truckDistributionOpened.task;
+			const allOpenedTasks = Object.values(task.teudot);
+
+			const comments = allOpenedTasks.filter(task => task.Comment).map(task => task.Comment);
+
+			if (comments) {
+				this._alert.customAlertConfirmWithoutCancel(comments);
+			}
+		}
+
 		console.log(products);
 
 		this.handleUsingRefresh();

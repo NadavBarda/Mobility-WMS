@@ -130,12 +130,16 @@ export class MarkerService {
 	}
 	private generateTruckPopupTemplate(data: TruckDistributionMainSQL): string {
 		const divOuterLeft = '<div style="text-align:right;direction:rtl;">';
+		let user;
+		if (this._truckDistribution.usersForAssignment$.value){
+			user = this._truckDistribution.usersForAssignment$.value.find(user => user.AgentID === data.AssignTo);
+		}
 		//prettier-ignore
 		const details = [
 			`שעה: ${Intl.DateTimeFormat('en-il',{timeZone:'gmt', timeStyle:'medium'}).format(new Date(data.PODDate))}`,
 			`כתובת: ${data.Address}`,
 			`מס' תעודה: ${data.DocNum}`,
-			`סוכן: ${data.AssignTo}`,
+			`סוכן: ${data.AssignTo + (user ? ' - ' + user.UserName : '')}`,
 		];
 
 		if (data.Comment) {

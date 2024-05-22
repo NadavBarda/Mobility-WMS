@@ -63,6 +63,8 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	buttonText$ = new BehaviorSubject<string>(this.data.buttonText || 'שלח');
 
 	dialogMode$ = new BehaviorSubject<LikutDialogPageModes>(this.data.mode);
+
+	// forms
 	createPalletForm = this._fb.group({
 		date: [new Date(), Validators.required],
 		warehouse: [<string | null>'', Validators.required],
@@ -80,6 +82,11 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	transferOrSendoutPalletForm = this._fb.group({
 		pallet: [<string | null>null, Validators.required],
 	});
+
+	reprintForm = this._fb.group({
+		pallet: [<string | null>null, Validators.required],
+		printer: [<number | null>null, Validators.required],
+	});
 	filteredProducts$ = this.chooseProductForm.controls.product.valueChanges.pipe(
 		startWith(''),
 		map(value => this._filter<LikutPalletProducts>(value || '', this._likutWarehouse.products$.value, ['ProductName', 'ProductId'])),
@@ -91,11 +98,6 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		min: new Date(),
 		max: new Date(new Date().setFullYear(new Date().getFullYear() + 50)),
 	};
-
-	reprintForm = this._fb.group({
-		pallet: [<string | null>null, Validators.required],
-		printer: [<number | null>null, Validators.required],
-	});
 
 	isReprintFormValid$ = this.reprintForm.statusChanges.pipe(
 		startWith(this.reprintForm.status),
@@ -179,6 +181,8 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 
 	ngOnInit(): void {
 		this._barcode.updateCharacters();
+
+		this.handleFilterCharactersFromAllInputs();
 
 		this._likutWarehouse.lastPrinterSelected$.pipe(take(1)).subscribe(printer => {
 			this.reprintForm.controls.printer.setValue(printer?.PrinterID || null);
@@ -513,6 +517,26 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 			default:
 				break;
 		}
+	}
+
+	handleFilterCharactersFromAllInputs() {
+		const char = '*';
+		const initiateSubscription = (control: AbstractControl) => {
+			control.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(newValue => {
+				if (!newValue) return;
+				control.setValue(String(newValue).replaceAll(char, ''), { emitEvent: false });
+			});
+		};
+
+		initiateSubscription(this.reprintForm.controls.pallet);
+		initiateSubscription(this.reprintForm.controls.printer);
+		initiateSubscription(this.createPalletForm.controls.palletNum);
+		initiateSubscription(this.createPalletForm.controls.packsPerPallet);
+		initiateSubscription(this.createPalletForm.controls.printer);
+		initiateSubscription(this.createPalletForm.controls.warehouse);
+		initiateSubscription(this.chooseProductForm.controls.product);
+		initiateSubscription(this.chooseWarehouseForm.controls.warehouse);
+		initiateSubscription(this.transferOrSendoutPalletForm.controls.pallet);
 	}
 
 	private _filter<T>(value: string | number, array: T[], keys: Array<keyof T extends string ? keyof T : never>): T[] {
