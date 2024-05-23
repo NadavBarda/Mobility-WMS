@@ -2240,6 +2240,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.form.controls.ProductSearch.reset('', { onlySelf: true, emitEvent: false });
 				this.showHideProductDetailPopup(false);
 
+				// might be redundant since barcodeStream already filters shift
 				barcode = barcode.toLowerCase().replaceAll('shift', '');
 
 				const shouldOpenProductCard = barcode.slice(-5) === 'enter';

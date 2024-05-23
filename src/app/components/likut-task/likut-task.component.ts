@@ -1959,6 +1959,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			.createBarcodeStream()
 			.pipe(takeUntil(this.destroy$))
 			.subscribe(barcodeScan => {
+				// might be redundant since barcodeStream already filters shift
 				barcodeScan = barcodeScan.toLowerCase().replaceAll('shift', '');
 
 				const { barcode, weight } = this.deconstructBarcode(barcodeScan);
