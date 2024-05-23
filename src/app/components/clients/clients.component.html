@@ -16,45 +16,48 @@
 					</div>
 
 					<!-- option search start keyup 0-->
+					<ng-container *ngIf="!Loading">
+						<div class="header__search" *ngIf="this._ss.SearchStyle === 1">
+							<form [formGroup]="form" (keyup)="SearchClient()">
+								<input
+									class="header__search-input"
+									type="text"
+									placeholder="{{ this._ss.AllClientsHoldSearch }}"
+									formControlName="ClientSearch"
+									style="text-align: center; font-size: 17px; font-weight: 600"
+									dir="rtl"
+									id="clientsearch"
+									autocomplete="off"
+								/>
+							</form>
+							<button class="header__clear-icon" (click)="ClearClientSearch()"></button>
+							<span class="search-info"> מציג ({{ AllClients?.length || 0 }}) לקוחות</span>
+						</div>
 
-					<div class="header__search" *ngIf="this._ss.SearchStyle === 1">
-						<form [formGroup]="form" (keyup)="SearchClient()">
-							<input
-								class="header__search-input"
-								type="text"
-								placeholder="{{ this._ss.AllClientsHoldSearch }}"
-								formControlName="ClientSearch"
-								style="text-align: center; font-size: 17px; font-weight: 600"
-								dir="rtl"
-								id="clientsearch"
-								autocomplete="off"
-							/>
-						</form>
-						<button class="header__clear-icon" (click)="ClearClientSearch()"></button>
-					</div>
+						<!-- option search ends keyup -->
 
-					<!-- option search ends keyup -->
+						<!-- option search ends click 1-->
 
-					<!-- option search ends click 1-->
-
-					<div class="header__search" *ngIf="this._ss.SearchStyle === 0">
-						<button class="header__search-icon image" style="position: absolute; top: 50%; left: 5%" (click)="SearchClient()">
-							<img src="/assets/images/header-search.svg" alt="search" />
-						</button>
-						<form [formGroup]="form" (keyup.enter)="SearchClient()">
-							<input
-								class="header__search-input"
-								type="text"
-								placeholder="{{ this._ss.AllClientsHoldSearch }}"
-								formControlName="ClientSearch"
-								style="text-align: center; font-size: 17px; font-weight: 600"
-								dir="rtl"
-								id="clientsearch"
-								autocomplete="off"
-							/>
-						</form>
-						<button class="header__clear-icon" (click)="ClearClientSearch()"></button>
-					</div>
+						<div class="header__search" *ngIf="this._ss.SearchStyle === 0">
+							<button class="header__search-icon image" style="position: absolute; top: 50%; left: 5%" (click)="SearchClient()">
+								<img src="/assets/images/header-search.svg" alt="search" />
+							</button>
+							<form [formGroup]="form" (keyup.enter)="SearchClient()">
+								<input
+									class="header__search-input"
+									type="text"
+									placeholder="{{ this._ss.AllClientsHoldSearch }}"
+									formControlName="ClientSearch"
+									style="text-align: center; font-size: 17px; font-weight: 600"
+									dir="rtl"
+									id="clientsearch"
+									autocomplete="off"
+								/>
+							</form>
+							<button class="header__clear-icon" (click)="ClearClientSearch()"></button>
+							<span class="search-info"> מציג ({{ AllClients?.length || 0 }}) לקוחות</span>
+						</div>
+					</ng-container>
 					<!-- option search ends click -->
 					<div class="header__burger col image">
 						<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->

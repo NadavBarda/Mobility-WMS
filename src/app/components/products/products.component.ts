@@ -456,51 +456,50 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	MGroupsMainDisplay$ = combineLatest([this.MGroupsMain$, this.form.controls.SectionSearch.valueChanges.pipe(startWith(this.form.controls.SectionSearch.value), shareReplay(1))]).pipe(
 		map(([mgroups, search]) => (search ? mgroups.filter(mg => mg.mgn.includes(search)) : mgroups)),
 	);
-	MGroupsSub = [];
 	hasMGroups = false;
 
 	hasSpecials = false;
-	openSpecialsPopupOnEntry = true;
-	useSpecialsIcons = false;
+	readonly openSpecialsPopupOnEntry = this._ss.CustomerInformation.HasSpecials === '1';
+	readonly useSpecialsIcons = this._ss.CustomerInformation.HasSpecials === '3';
 
 	// Only Reference Once
-	rankExactSearchResult = this._ss.CustomerInformation.SearchLogic === '1';
-	prioritizeFirstLetters = this._ss.CustomerInformation.SearchLogic === '2';
-	blockBeforeSendTeudaIfObligoWarning = this._ss.CustomerInformation.BlockClientTeudaSend === '1';
-	canPressLastQuantityAndFillQuantity = this._ss.CustomerInformation.LastQuantityClick === '1';
-	isRallyanceReclamation = this._ss.DocType === RECLAMATION_RALLYANCE_DOCTYPE;
+	readonly rankExactSearchResult = this._ss.CustomerInformation.SearchLogic === '1';
+	readonly prioritizeFirstLetters = this._ss.CustomerInformation.SearchLogic === '2';
+	readonly blockBeforeSendTeudaIfObligoWarning = this._ss.CustomerInformation.BlockClientTeudaSend === '1';
+	readonly canPressLastQuantityAndFillQuantity = this._ss.CustomerInformation.LastQuantityClick === '1';
+	readonly isRallyanceReclamation = this._ss.DocType === RECLAMATION_RALLYANCE_DOCTYPE;
 
 	// Template Variables
-	alternativeInlineView = this._ss.CustomerInformation.ShowInlineProduct === '1' || this._ss.CustomerInformation.ShowInlineProduct === '2';
-	isMoveStockInline = this.windowWidth > 500 && this._ss.CustomerInformation.ShowInlineProduct === '3';
+	readonly alternativeInlineView = this._ss.CustomerInformation.ShowInlineProduct === '1' || this._ss.CustomerInformation.ShowInlineProduct === '2';
+	readonly isMoveStockInline = this.windowWidth > 500 && this._ss.CustomerInformation.ShowInlineProduct === '3';
 	isAlternativeColors = false;
-	isAlternativeShowProduct = this._ss.CustomerInformation.ShowProduct && ['7', '8', '9', '10'].includes(this._ss.CustomerInformation.ShowProduct);
-	smallViewItemSize = this.isAlternativeShowProduct ? 200 : 330;
-	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 251.99 * 1.2 : 257 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
-	inlineUnder768Size = this.alternativeInlineView ? 150 : 288;
-	inlineConcentratedPopupSize = 124;
-	mediumConcentratedPopupSize = 350;
-	mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+	readonly isAlternativeShowProduct = this._ss.CustomerInformation.ShowProduct && ['7', '8', '9', '10'].includes(this._ss.CustomerInformation.ShowProduct);
+	readonly smallViewItemSize = this.isAlternativeShowProduct ? 200 : 330;
+	readonly inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? (this.alternativeInlineView ? 158 : 251.99) * 1.2 : 257 / 2; // is tablet zoom css on, or pc putting 2 inline in 1 row.
+	readonly inlineUnder768Size = this.alternativeInlineView ? 150 : 288;
+	readonly inlineConcentratedPopupSize = 124;
+	readonly mediumConcentratedPopupSize = 350;
+	readonly mediumItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 490 * 1.2 : 490; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	hideSingles = false;
 	hidePacks = false;
-	canShowClientYaad = this._ss.CustomerInformation.YaadClients === '2';
-	packQuantityText = this._ss.CustomerInformation.PackQuantityText === '1' ? 'כמות' : 'אריזות';
-	showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
-	maxProductName = this._ss.CustomerInformation.MaxProductNameLength && +this._ss.CustomerInformation.MaxProductNameLength > 0 ? this._ss.CustomerInformation.MaxProductNameLength : 60;
-	maxProductNameMobile = +this.maxProductName - 21;
-	showConcentratedStock = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('1');
-	showConcentratedPrice = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('2');
-	dontShowCalculatedDiscount = this._ss.CustomerInformation.CalculatedDiscount === '1' || this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
-	hasWeightTypeUnitsBehaviors = this._ss.CustomerInformation.ProductWeightType === '1';
+	readonly canShowClientYaad = this._ss.CustomerInformation.YaadClients === '2';
+	readonly packQuantityText = this._ss.CustomerInformation.PackQuantityText === '1' ? 'כמות' : 'אריזות';
+	readonly showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
+	readonly maxProductName = this._ss.CustomerInformation.MaxProductNameLength && +this._ss.CustomerInformation.MaxProductNameLength > 0 ? this._ss.CustomerInformation.MaxProductNameLength : 60;
+	readonly maxProductNameMobile = +this.maxProductName - 21;
+	readonly showConcentratedStock = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('1');
+	readonly showConcentratedPrice = this._ss.CustomerInformation.ConcentratedProducts_Display && this._ss.CustomerInformation.ConcentratedProducts_Display.split('_').includes('2');
+	readonly dontShowCalculatedDiscount = this._ss.CustomerInformation.CalculatedDiscount === '1' || this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
+	readonly hasWeightTypeUnitsBehaviors = this._ss.CustomerInformation.ProductWeightType === '1';
 	viewtypeBigItemSize = 400;
-	ignoreBelowMin = false;
-	showLastDatePriceAndQuantityInsteadOfBarcodes = this._ss.CustomerInformation.SeeBarcode === '8';
-	dontLimitBarcodeTo5DigitsInPopup = ['3', '4', '8'].includes(this._ss.CustomerInformation.SeeBarcode);
-	calculatePackagesTotalQuantity = this._ss.CustomerInformation.ShowTranslatedQuantity === '1';
+	readonly ignoreBelowMin = false;
+	readonly showLastDatePriceAndQuantityInsteadOfBarcodes = this._ss.CustomerInformation.SeeBarcode === '8';
+	readonly dontLimitBarcodeTo5DigitsInPopup = ['3', '4', '8'].includes(this._ss.CustomerInformation.SeeBarcode);
+	readonly calculatePackagesTotalQuantity = this._ss.CustomerInformation.ShowTranslatedQuantity === '1';
 	readonly itemRemarkPlaceholder = 'הוסף הערה...';
 
-	isProduction = environment.production;
-	isTestEnvForPictureSnapScroll = location.href.includes('test.mobilityltd') || !this.isProduction;
+	readonly isProduction = environment.production;
+	readonly isTestEnvForPictureSnapScroll = location.href.includes('test.mobilityltd') || !this.isProduction;
 
 	// StoreService Locals
 	HideStock: string = this._ss.CustomerInformation.HideStock;
@@ -629,8 +628,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		console.log(this._ss.CustomerInformation);
 
 		this.hasSpecials = ['1', '2', '3'].includes(this._ss.CustomerInformation.HasSpecials);
-		this.openSpecialsPopupOnEntry = this._ss.CustomerInformation.HasSpecials === '1';
-		this.useSpecialsIcons = this._ss.CustomerInformation.HasSpecials === '3';
 
 		const ignoreMinPrice = localStorage.getItem('IgnorMinPrice');
 
@@ -2240,6 +2237,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.form.controls.ProductSearch.reset('', { onlySelf: true, emitEvent: false });
 				this.showHideProductDetailPopup(false);
 
+				// might be redundant since barcodeStream already filters shift
 				barcode = barcode.toLowerCase().replaceAll('shift', '');
 
 				const shouldOpenProductCard = barcode.slice(-5) === 'enter';
@@ -6662,8 +6660,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		});
 
 		if (!this.showProductDetailPopup) {
-			this.dialog.afterAllClosed.pipe(takeUntil(this.destroy$)).subscribe(() => {
+			this.dialog.afterAllClosed.pipe(take(1)).subscribe(() => {
 				this.testpop = null;
+				// this.showHideProductDetailPopup(false)
 			});
 		}
 	}

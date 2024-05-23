@@ -32,11 +32,11 @@
 		<div class="flex-row" style="margin-top: 100px">
 			<!-- <div *ngIf="ShowCompanys !==null">
 
-		  <form [formGroup]="form" (change)="ChangeCompany()">
+				<form [formGroup]="form" (change)="ChangeCompany()">
 			<select formControlName="Company" style="width: 150px;height: 35px;">
 			  <option *ngFor="let c of ShowCompanys" value="{{c.Company}}">{{c.CompanyName}}</option>
 			</select>
-		  </form>
+		</form>
 
 		</div> -->
 
@@ -62,6 +62,18 @@
 				<button mat-raised-button color="primary" (click)="mustPickDatePopup = true">אפס</button>
 			</div>
 			<app-excel-button></app-excel-button>
+		</div>
+		<div class="flex-row" *ngIf="hasPickedAtLeastOnce && !isConcentrated">
+			<div class="box">
+				<b>תקופה</b>
+				<span>{{ form.controls.to.value | date : 'dd/MM/yyyy' }} - {{ form.controls.from.value | date : 'dd/MM/yyyy' }}</span>
+			</div>
+			<div class="box" *ngIf="form.controls.Agent.value?.length">
+				<b>סוכנים</b>
+				<span>
+					{{ form.controls.Agent.value }}
+				</span>
+			</div>
 		</div>
 
 		<!-- <div class="flex-row">סינון סוכנים</div> -->

@@ -850,6 +850,10 @@
 													<div class="product-detail__item-more-block-title">תאריך אחרון שנקנה</div>
 													<div class="product-detail__item-more-block-text">{{ ap.DocCreateDateDisplay }}</div>
 												</div>
+												<div class="product-detail__item-more-block-row row" *ngIf="_ss.OneClientInfo.DSP !== 2 && canSeePrices">
+													<div class="product-detail__item-more-block-title">מחיר אחרון</div>
+													<div class="product-detail__item-more-block-text">{{ ap.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
+												</div>
 												<div class="product-detail__item-more-block-row row">
 													<div class="product-detail__item-more-block-title">מספר פעמים שנקנה</div>
 													<div class="product-detail__item-more-block-text">{{ ap.NumOfTimes }}</div>
@@ -1406,6 +1410,10 @@
 													<div class="product-detail__item-more-block-text" style="font-size: 20px">
 														{{ ap.DocCreateDateDisplay }}
 													</div>
+												</div>
+												<div class="product-detail__item-more-block-row row" *ngIf="_ss.OneClientInfo.DSP !== 2 && canSeePrices">
+													<div class="product-detail__item-more-block-title">מחיר אחרון</div>
+													<div class="product-detail__item-more-block-text">{{ ap.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
 												</div>
 												<div class="product-detail__item-more-block-row row">
 													<div class="product-detail__item-more-block-title" style="font-size: 20px">מספר פעמים שנקנה</div>
@@ -4094,6 +4102,7 @@
 							<div class="order-product__item-block">
 								<div class="order-product__item-info" [ngClass]="{ 'without-quantities': alternativeInlineView }">
 									<div
+										[ngClass]="{ 'with-special': product.wizmivza === '1' || product.mobmivza === '1' }"
 										class="order-product__item-info-wrapper"
 										*ngIf="product.IsMainProduct !== 1 && _ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing && SeeBarcode !== '7'"
 									>
@@ -4450,7 +4459,11 @@
 						<div
 							class="order-product__item inline-under768-general1"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
-							[ngClass]="{ 'main-background secondary-color': isAlternativeColors }"
+							[ngClass]="{
+								'main-background secondary-color': isAlternativeColors,
+
+								'without-quantities inline-under768-general1-smaller-height': alternativeInlineView
+							}"
 							style="touch-action: manipulation"
 							id="Product{{ product.ProductId }}"
 						>
@@ -4536,6 +4549,7 @@
 							<div class="order-product__item-block">
 								<div class="order-product__item-info">
 									<div
+										[ngClass]="{ 'with-special': product.wizmivza === '1' || product.mobmivza === '1' }"
 										class="order-product__item-info-wrapper"
 										*ngIf="product.IsMainProduct !== 1 && _ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing && SeeBarcode !== '7'"
 									>
@@ -4605,7 +4619,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="order-product__item-block justify-evenly">
+							<div class="order-product__item-block justify-evenly" *ngIf="_ss.CustomerInformation.ShowInlineProduct !== '1' && _ss.CustomerInformation.ShowInlineProduct !== '2'">
 								<div class="order-product__item-info-count order-product__item-info-count_big">
 									<ng-container *ngIf="_ss.SeeArizot && !hidePacks && !product.hidePacks">
 										<h3 class="order-product__item-info-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.canSwitchWeightSinglesQuantities; else productPopupWeightToggleButton">
@@ -4858,7 +4872,12 @@
 							id="{{ 'product-present-' + i }}"
 							*cdkVirtualFor="let product of AllProducts; let i = index"
 							style="touch-action: manipulation"
-							[ngClass]="{ 'main-background secondary-color': isAlternativeColors, 'inline-over768_opened': product.present?.showContent, 'with-remark': addComment }"
+							[ngClass]="{
+								'main-background secondary-color': isAlternativeColors,
+								'inline-over768_opened': product.present?.showContent,
+								'with-remark': addComment,
+								'without-quantities inline-over768-smaller-height': alternativeInlineView
+							}"
 							id="Product{{ product.ProductId }}"
 						>
 							<div
@@ -4948,6 +4967,7 @@
 							<div class="order-product__item-block" *ngIf="product.IsMainProduct !== 1">
 								<div class="order-product__item-info" *ngIf="!showLastDatePriceAndQuantityInsteadOfBarcodes || product.NumOfTimes">
 									<div
+										[ngClass]="{ 'with-special': product.wizmivza === '1' || product.mobmivza === '1' }"
 										class="order-product__item-info-wrapper"
 										*ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing && SeeBarcode !== '7' && !showLastDatePriceAndQuantityInsteadOfBarcodes"
 									>
@@ -5066,6 +5086,7 @@
 							</div>
 							<div
 								class="order-product__item-block order-product__item-block_center"
+								*ngIf="_ss.CustomerInformation.ShowInlineProduct !== '1' && _ss.CustomerInformation.ShowInlineProduct !== '2'"
 								[ngClass]="{ 'justify-evenly': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88, height100: product.IsMainProduct === 1 }"
 							>
 								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && !hidePacks && !product.hidePacks">
@@ -6060,12 +6081,12 @@
 	<div class="product-detail-add__popup popup__content">
 		<div class="popup__close" (click)="handleFatherSonSpecialSonPopupCloseOrConfirm('close')" style="margin-top: 50px; background-color: black"></div>
 		<div class="product-detail__wrapper custom-scrollbar">
-			<div class="product-detail__item" style="zoom: 1;overflow: initial;" *ngIf="sonsQuantities$ | async as quantities">
+			<div class="product-detail__item" style="zoom: 1; overflow: initial" *ngIf="sonsQuantities$ | async as quantities">
 				<div class="product-detail-add__popup-row">
 					<h4 class="product-detail-add__popup-title" style="padding: 10px 0">בחר כמויות</h4>
 				</div>
 				<div class="product-detail-add__popup-row flex-column" style="gap: 10px; zoom: 1" *ngIf="displayedSonsWithState$ | async as sonsState">
-					<div class="flex justify-between sticky" style="z-index:1;">
+					<div class="flex justify-between sticky" style="z-index: 1">
 						<div class="product-detail-add__popup-label-title flex align-center">כמות {{ quantities.current | number : '1.0-3' }} / {{ quantities.need | number : '1.0-3' }}</div>
 						<button mat-raised-button [disabled]="!quantities.areQuantitiesOK" color="primary" (click)="handleFatherSonSpecialSonPopupCloseOrConfirm('submit')">סיים</button>
 					</div>

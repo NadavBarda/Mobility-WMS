@@ -214,10 +214,7 @@ const routes: Routes = [
 				path: 'warehouse',
 				children: [
 					{ path: 'actions', component: LikutWarehouseComponent },
-					{ path: 'reports', children:[
-						{ path: 'inventory', component: LikutWarehouseReportsComponent },
-					]}
-
+					{ path: 'reports', children: [{ path: 'inventory', component: LikutWarehouseReportsComponent }] },
 				],
 			},
 			{

@@ -30,15 +30,14 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 		public _text: TextService,
 		public _user: UserService,
 		public _device: DeviceInfoService,
-	) { }
+	) {}
 
 	public EachClientEachOrder: MismachimEach[] = [];
 	EachClientEachOrder$ = new BehaviorSubject<MismachimEach[]>([]);
-	
+
 	@ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
 
 	eachClientEachOrderDisplay$ = this.EachClientEachOrder$.asObservable();
-
 
 	OneClientInfo = this._ss.OneClientInfo;
 
@@ -81,8 +80,6 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 			this.router.navigate(['clients']);
 			return;
 		}
-
-
 
 		this.showItemInPack = this._ss.CustomerInformation.HideQuantityInPack !== '1';
 
@@ -139,6 +136,14 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 				this.doctypeNames$.next(doctypeNames);
 			}
 
+			if (this._ss.CustomerInformation.CanSendEmail_AgentsSendInvoice && this._ss.CustomerInformation.CanSendEmail_AgentsSendInvoice !== '0') {
+				const agents = this._ss.CustomerInformation.CanSendEmail_AgentsSendInvoice.split('_');
+
+				if (!agents.includes(this._ss.AgentIdConnected)) {
+					return;
+				}
+			}
+
 			if (this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('4') && this.EachClientEachOrder?.[0]?.DocPicName) {
 				this._ss.checkIfPDFExistInServer(this.pdfFolderLookup, this.EachClientEachOrder?.[0]?.DocPicName).subscribe({
 					next: (value: any) => {
@@ -158,8 +163,7 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 				}
 
 				return genericSearchingFunctionWithoutNullChecks(productSearch, eachClientEachOrder, ['DocItemName', 'DocItemCode']);
-	
-				}),
+			}),
 		);
 	}
 
