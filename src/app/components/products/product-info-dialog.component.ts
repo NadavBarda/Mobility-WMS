@@ -14,6 +14,9 @@ export class ProductInfoDialogComponent {
 		}, 2000);
 	}
 
+	canSeePrices = this._ss.OneClientInfo.DSP !== 2
+	// && canSeePrices
+
 	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
 
 	reverseProductExtraInfoOrder = this._ss.CustomerInformation.ProductExtraInfoOrder === '1';

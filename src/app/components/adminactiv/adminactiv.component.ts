@@ -143,6 +143,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 				if (!this.isAdmin) {
 					this.AllClients = this.AllClients.filter(ac => ac.AgentID === this._ss.AgentIdConnected);
+					this.visits$.next(this.AllClients);
 				}
 
 				await new Promise<void>(resolve => {
@@ -280,6 +281,8 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 				this.AllClientsSearch = this.AllClientsSearch.filter(client => allowedAgents.has(client.AgentID));
 				this.AllClients = this.AllClients.filter(client => allowedAgents.has(client.AgentID));
 				this.Agents = this.Agents.filter(ag => allowedAgents.has(ag.AgentID));
+
+				this.visits$.next(this.AllClients);
 			}
 
 			for (let i = 0; i < res.recordset.length; i++) {

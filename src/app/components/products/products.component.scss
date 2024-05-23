@@ -280,6 +280,10 @@
 
 				&.without-quantities {
 					min-height: 130px;
+
+					& .with-special.order-product__item-info-wrapper{
+						justify-content:flex-end;
+					}
 				}
 
 				&-info {
@@ -2550,13 +2554,6 @@ tr:nth-child(even) {
 	transform: rotate(315deg);
 }
 
-.search-info {
-	position: absolute;
-	color: var(--secondary-color);
-	width: 100%;
-	text-align: center;
-}
-
 *.no-after {
 	&::after {
 		display: none;
@@ -2640,6 +2637,10 @@ input:disabled {
 
 .inline-over768 {
 	height: 237px;
+
+	&.without-quantities{
+		height:138px;
+	}
 
 	&-concentrated {
 		height: 100px;
