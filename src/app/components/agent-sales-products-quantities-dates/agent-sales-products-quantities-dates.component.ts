@@ -88,6 +88,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	loadingAgents = false;
 
 	hasGetAgentSalesNextQuery = false;
+	hasGetAgentOrdersNextQuery = false;
 
 	First = true;
 	FirstScrollY = 0;
@@ -131,17 +132,24 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 			}
 		}
 
-		fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-sales/0`)
-			.then(res => {
-				if (res.ok) {
-					return res.json();
+		const queries = [fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-sales/0`), fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-orders/0`)];
+
+		Promise.allSettled(queries)
+			.then(([getAgentSales, getAgentSalesOrders]) => {
+				if (getAgentSales.status === 'fulfilled') {
+					getAgentSales.value.json().then(bod => {
+						if (bod.msg) {
+							this.hasGetAgentSalesNextQuery = true;
+						}
+					});
 				}
-				// query not available, return nothing
-				return Promise;
-			})
-			.then(res => {
-				if (res.msg) {
-					this.hasGetAgentSalesNextQuery = true;
+
+				if (getAgentSalesOrders.status === 'fulfilled') {
+					getAgentSalesOrders.value.json().then(bod => {
+						if (bod.msg) {
+							this.hasGetAgentOrdersNextQuery = true;
+						}
+					});
 				}
 			})
 			.catch(err => {
@@ -375,7 +383,9 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	}
 
 	compareProductWithClients(productid: string) {
-		if (!this.hasGetAgentSalesNextQuery) return;
+		if (this.isOrders && !this.hasGetAgentOrdersNextQuery) return;
+		if (this.isConcentrated) return;
+		if (!this.isOrders && !this.isConcentrated && !this.hasGetAgentSalesNextQuery) return;
 
 		this.loadingMainQuery = true;
 
@@ -393,6 +403,34 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 		if (this.isAdmin && Agent && Agent.length) {
 			toAdd = [Agent, true];
+		}
+
+		if (this.isOrders) {
+			this._ss.getAgentSalesOrdersProductsQuantitiesDatesSpecificProduct(productid, from, to, ...toAdd).subscribe({
+				next: res => {
+					if (res === 'ConnectionError' || res === 'RequestError') {
+						console.log('Error:', res);
+						return;
+					}
+
+					this.BizoimClients = res.recordset;
+
+					this.BizoimClients$.next(
+						res.recordset.map(rcd => ({ ...rcd, Client_Name: rcd.Client_Name, ClientId: rcd.ClientId, totqty: rcd.DocQuantity || rcd.totqty, totsum: rcd.DocPrice || rcd.totsum })),
+					);
+					this.Second = true;
+					this.First = false;
+					window.scrollTo(0, 0);
+
+					this.refreshSubjects('BizoimClients');
+
+					this.loadingMainQuery = false;
+				},
+				error: err => {
+					console.log(err);
+				},
+			});
+			return;
 		}
 
 		this._ss.getAgentSalesProductsQuantitiesDatesSpecificProduct(productid, from, to, ...toAdd).subscribe({
@@ -450,7 +488,40 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	}
 
 	getTeudotOfClient(ClientId: string) {
-		if (this.isConcentrated || this.isOrders || this.form.controls.Agent.value?.length) return;
+		if (this.isConcentrated || this.form.controls.Agent.value?.length) return;
+		if (this.isOrders) {
+			if (!this.hasGetAgentOrdersNextQuery) return;
+
+			let agents;
+
+			if (this.isAdmin && this.form.controls.Agent.value?.length) {
+				agents = this.form.controls.Agent.value;
+			}
+
+			this._ss
+				.getAgentSalesOrdersProductsQuantitiesDatesSpecificProductSpecificClient(this.productIDChosen, ClientId, this.form.controls.from.value, this.form.controls.to.value, agents)
+				.subscribe({
+					next: res => {
+						if (res === 'ConnectionError' || res === 'RequestError') {
+							alert('שגיאה בקבלת נתונים');
+							return;
+						}
+
+						if (!res.recordset.length) {
+							alert('לא נמצאו תעודות עבור לקוח זה');
+							return;
+						}
+
+						this.BizoimTeudot$.next(res.recordset);
+						this.Third = true;
+						this.Second = false;
+					},
+					error: err => {
+						alert('שגיאה בקבלת נתונים');
+					},
+				});
+			return;
+		}
 
 		this._ss.GetProductTeudaService(this.productIDChosen, ClientId).subscribe({
 			next: res => {

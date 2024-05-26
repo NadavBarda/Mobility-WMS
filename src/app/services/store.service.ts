@@ -80,6 +80,7 @@ import { StorageService } from './storage.service';
 import { Receipt, ReceiptForGvia } from '../Interfaces/receipt';
 import { decompress } from 'lz-string';
 import { createEmptyMsSQLResponse } from '../Utility/functions';
+import { Teuda } from '../Interfaces/teuda';
 
 type RequestArguementsWithBody = { path: string; body: Record<string, any>; params?: HttpParams };
 type RequestArguementsWithoutBody = { path: string; params?: HttpParams };
@@ -149,7 +150,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	// github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V655.3';
+	VersionNumber = 'V655.4';
 
 	SaveTeudotDohot = null;
 
@@ -892,6 +893,14 @@ export class StoreService {
 
 		return this.get<TDashDocSub>(`mobil/productteudaadmin/${ProductId}/${ClientId}`);
 	}
+
+	GetProductTeudaServiceFromTeudaTable(ProductId, ClientId) {
+		ClientId = encodeURIComponent(ClientId);
+
+		ProductId = encodeURIComponent(ProductId);
+
+		return this.get<TeudaFromAllTeudot>(`mobil/productteudaadmin-teuda/${ProductId}/${ClientId}`);
+	}
 	//ADMIN get products teuda (54) ---> (ביקורים מנהל)
 
 	GetAllReportsAdmin() {
@@ -1218,6 +1227,57 @@ export class StoreService {
 		}
 
 		return this.http.get<ResponseFromExpress<BizoimClientResponse>>(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-sales/${productid}`, { params });
+	}
+
+	getAgentSalesOrdersProductsQuantitiesDatesSpecificProduct(productid: string, from?: Date | string, to?: Date | string, agents?: string | string[]) {
+		const params: Partial<getAgentSalesProductsQuantitiesDatesBody> = {};
+
+		if (from) {
+			if (from instanceof Date) {
+				from = from.toISOString();
+			}
+			params['from'] = from;
+		}
+
+		if (to) {
+			if (to instanceof Date) {
+				to = to.toISOString();
+			}
+			params['to'] = to;
+		}
+
+		if (agents) {
+			params['agents'] = agents;
+		}
+
+		return this.http.get<ResponseFromExpress<BizoimClientResponse>>(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-orders/${productid}`, { params });
+	}
+
+	getAgentSalesOrdersProductsQuantitiesDatesSpecificProductSpecificClient(productid: string, clientid: string, from?: Date | string, to?: Date | string, agents?: string | string[]) {
+		clientid = encodeURIComponent(clientid);
+
+		productid = encodeURIComponent(productid);
+		const params: Partial<getAgentSalesProductsQuantitiesDatesBody> = {};
+
+		if (from) {
+			if (from instanceof Date) {
+				from = from.toISOString();
+			}
+			params['from'] = from;
+		}
+
+		if (to) {
+			if (to instanceof Date) {
+				to = to.toISOString();
+			}
+			params['to'] = to;
+		}
+
+		if (agents) {
+			params['agents'] = agents;
+		}
+
+		return this.http.get<ResponseFromExpress<TDashDocSub>>(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-orders/${productid}/${clientid}`, { params });
 	}
 
 	getAgentSalesProductsQuantitiesDatesConcentrated(from?: Date | string, to?: Date | string, agents?: string | string[], groupAgents?: boolean) {
