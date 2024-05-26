@@ -15,6 +15,7 @@ import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/de
 import { Users } from 'src/app/Interfaces/users';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-reports-responses';
 
 const TEUDA_TYPES = {
 	'11': 'הזמנה',
@@ -293,7 +294,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			},
 		});
 
-		if (this._ss.CustomerInformation.Submanagers == '1' && !this.isLoadingDistributionManager) {
+		if (this._ss.CustomerInformation.Submanagers === '1' && !this.isLoadingDistributionManager) {
 			if (!this._ss.agentsOfSubmanager.length) {
 				this._ss.getAdminAgents().subscribe({
 					next: res => {
@@ -1686,6 +1687,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			}
 		}
 		return returnValue;
+	}
+
+	trackByFn(index: number, teuda: TeudaFromAllTeudot): string {
+		return teuda.TeudaNum;
 	}
 
 	buildTotalTeuda(teudaArray, mode: 'edit' | 'openTeuda') {

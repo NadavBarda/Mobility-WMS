@@ -25,9 +25,8 @@
 <!-- start report table markup -->
 <section class="report-table" style="margin-top: 50px">
 	<div class="content">
-
 		<div class="report-table__row report-table__row_between flex-column" style="margin-top: 50px">
-			<h2 style="text-align: center;" *ngIf="Third || Fourth">סוכן מס' {{ selectedAgent + (agentName.length ? ', ' + agentName : '') }}</h2>
+			<h2 style="text-align: center" *ngIf="Third || Fourth">סוכן מס' {{ selectedAgent + (agentName.length ? ', ' + agentName : '') }}</h2>
 			<h2 style="text-align: center" *ngIf="Fifth || Sixth">{{ clientName }}</h2>
 			<h2 style="text-align: center" *ngIf="Sixth">תעודה מספר {{ teudaNum }}</h2>
 			<!-- <div *ngIf="HasMultipleCompanys > 1">
@@ -102,7 +101,7 @@
 						<td class="report-table__table-body-name" *ngIf="hasAgentsGoals">{{ a.currentYearGoal ? (a.currentYearGoal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
 						<td class="report-table__table-body-name" *ngIf="hasAgentsGoals">{{ a.advancementPercentage ? (a.advancementPercentage | number : '1.0-2' : 'en-US') + '%' : 'אין נתון עדיין' }}</td>
 						<td class="report-table__table-body-name">{{ a.ltot | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name">{{ (a.ahuz | number : '1.0-2' : 'en-US') + '%' }}</td>
+						<td class="report-table__table-body-name">{{ +a.ahuz ? (a.ahuz | number : '1.0-2' : 'en-US') + '%' : a.ahuz }}</td>
 					</tr>
 				</tbody>
 			</table>
@@ -127,7 +126,7 @@
 						<td class="report-table__table-body-name">{{ a.ag + (a.agn ? ' - ' + a.agn : '') }}</td>
 						<td class="report-table__table-body-name">{{ a.tot | number : '1.0-2' : 'en-US' }}</td>
 						<td class="report-table__table-body-name">{{ a.ltot | number : '1.0-2' : 'en-US' }}</td>
-						<td class="report-table__table-body-name" data-t="n" [attr.data-v]="a.ahuz">{{ (a.ahuz | number : '1.0-2' : 'en-US') + '%' }}</td>
+						<td class="report-table__table-body-name" data-t="n" [attr.data-v]="a.ahuz">{{ +a.ahuz ? (a.ahuz | number : '1.0-2' : 'en-US') + '%' : a.ahuz }}</td>
 					</tr>
 				</tbody>
 				<ng-template #goalsTableBlockSecond>
@@ -162,7 +161,7 @@
 						<td class="report-table__table-body-name" style="width: 150px">{{ a.mm }}</td>
 						<td class="report-table__table-body-name" style="width: 150px">{{ a.tot | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name" style="width: 150px">{{ a.ltot | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name" style="width: 150px">{{ (a.ahuz | number : '1.0-2' : 'en-US') + '%' }}</td>
+						<td class="report-table__table-body-name" style="width: 150px">{{ +a.ahuz ? (a.ahuz | number : '1.0-2' : 'en-US') + '%' : a.ahuz }}</td>
 						<td class="report-table__table-body-name" style="width: 150px" *ngIf="ShowCompanys && ShowCompanys.length > 1">{{ a.cm }}</td>
 					</tr>
 				</tbody>
@@ -176,7 +175,7 @@
 								{{ a.growthPercentage ? (a.growthPercentage | number : '1.0-2' : 'en-US') + '%' : 'אין נתונים עדיין' }}
 							</td>
 							<td class="report-table__table-body-name" style="width: 100px" dir="ltr">{{ a.Ltot | number : '1.0-2' }}</td>
-							<td class="report-table__table-body-name" style="width: 100px" dir="ltr">{{ (a.Ahuz | number : '1.0-2' : 'en-US') + '%' }}</td>
+							<td class="report-table__table-body-name" style="width: 100px" dir="ltr">{{ +a.Ahuz ? (a.Ahuz | number : '1.0-2' : 'en-US') + '%' : a.Ahuz }}</td>
 							<td class="report-table__table-body-name" style="width: 100px" dir="ltr" *ngIf="ShowCompanys && ShowCompanys.length > 1">{{ a.cm }}</td>
 						</tr>
 					</tbody>
@@ -196,12 +195,12 @@
 				</thead>
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let a of AgentsSalesAllFourth" (click)="MoveToDohotBizoimLekohotEach(a.Cl, a.cm, a.cn)">
-						<td class="report-table__table-body-name" style="width: 150px">{{ a.Cl }}</td>
-						<td class="report-table__table-body-name" style="width: 150px">{{ a.cn }}</td>
-						<td class="report-table__table-body-name" style="width: 150px">{{ a.tot | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name" style="width: 150px">{{ a.ltot | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name" style="width: 150px">{{ (a.ahuz | number : '1.0-2' : 'en-US') + ' %' }}</td>
-						<td class="report-table__table-body-name" style="width: 150px" *ngIf="ShowCompanys && ShowCompanys.length > 1">{{ a.CompanyName || a.cm }}</td>
+						<td class="report-table__table-body-name">{{ a.Cl }}</td>
+						<td class="report-table__table-body-name">{{ a.cn }}</td>
+						<td class="report-table__table-body-name">{{ a.tot | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name">{{ a.ltot | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ a.ahuz ? (a.ahuz | number : '1.0-2' : 'en-US') + '%' : a.ahuz }}</td>
+						<td class="report-table__table-body-name" *ngIf="ShowCompanys && ShowCompanys.length > 1">{{ a.CompanyName || a.cm }}</td>
 					</tr>
 				</tbody>
 			</table>
@@ -216,9 +215,9 @@
 				</thead>
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let b of AgentsSalesAllFifth" (click)="OneTeuda(b.dn)">
-						<td class="report-table__table-body-name" style="width: 150px">{{ b.dd }}</td>
-						<td class="report-table__table-body-name" style="width: 150px">{{ b.dn }}</td>
-						<td class="report-table__table-body-name" style="width: 150px" dir="ltr">{{ b.tsum | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name">{{ b.dd }}</td>
+						<td class="report-table__table-body-name">{{ b.dn }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ b.tsum | number : '1.0-2' }}</td>
 					</tr>
 				</tbody>
 			</table>
@@ -239,7 +238,7 @@
 						<td class="report-table__table-body-name">{{ b.pn }}</td>
 						<td class="report-table__table-body-name">{{ b.prc | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name">{{ b.qu }}</td>
-						<td class="report-table__table-body-name">{{ b.ds ? (b.ds | number : '1.0-2' : 'en-US') + '%' : b.ds }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ +b.ds ? (b.ds | number : '1.0-2' : 'en-US') + '%' : b.ds }}</td>
 					</tr>
 				</tbody>
 			</table>

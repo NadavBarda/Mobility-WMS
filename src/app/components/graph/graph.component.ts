@@ -160,7 +160,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 					if (td.slice(0, 10) === this.TodayDate.toISOString().slice(0, 10)) {
 						this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
 						this.Total += sum1;
-						data.columns.push([ag + ' - ' + agn + ' - ' + sum1, sum1]);
+						data.columns.push([` ${ag} - ${agn} ${Intl.NumberFormat('he-IL').format(sum1)} `, sum1]);
 					}
 				}
 
