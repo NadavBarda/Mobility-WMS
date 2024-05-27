@@ -46,7 +46,7 @@
 		</form>
 
 		<div class="report-table__row report-table__row_between">
-			<div class="flex-row">
+			<div class="flex-row" *ngIf="isAdmin">
 				<app-excel-button [downloadFunction]="downloadExcel.bind(this)"></app-excel-button>
 			</div>
 		</div>
