@@ -146,7 +146,7 @@
 							<td class="report-table__table-body-name">{{ g.Mm - 1 | returnMonthHebrew }}</td>
 							<td class="report-table__table-body-name">{{ g.GYaad2 || g.GYaad ? (g.GYaad2 || g.GYaad | number : '1.0-2') : 'אין נתון עדיין' }}</td>
 							<td class="report-table__table-body-name">{{ g.Tot || 0 }}</td>
-							<td class="report-table__table-body-name">{{ g.Tot && (g.GYaad2 || g.GYaad) ? (g.Tot / (g.GYaad2 || g.GYaad) | number : '1.0-2') + '%' : 'אין נתון עדיין' }}</td>
+							<td class="report-table__table-body-name">{{ g.Tot && (g.GYaad2 || g.GYaad) ? ((g.Tot / (g.GYaad2 || g.GYaad)) * 100 | number : '1.0-2') + '%' : 'אין נתון עדיין' }}</td>
 							<td class="report-table__table-body-name">{{ g.Ltot || 0 }}</td>
 							<td class="report-table__table-body-name">{{ g.Tot && g.Ltot ? ((g.Tot / g.Ltot) * 100 | number : '1.0-2') + '%' : 'אין נתון עדיין' }}</td>
 						</tr>

@@ -25,8 +25,8 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	headers: { title: string; key: keyof LikutWarehouseInventoryDisplay; headerClass: string; bodyClass: string; isDate?: boolean }[] = [
 		{ title: 'מק"ט', key: 'ProductId', headerClass: 'report-table__table-head-name width-60', bodyClass: 'report-table__table-body-name width-60' },
 		{ title: 'שם פריט', key: 'ProductName', headerClass: 'report-table__table-head-code', bodyClass: 'report-table__table-body-quantity' },
-		{ title: 'מחסן', key: 'WarehouseID', headerClass: 'report-table__table-head-quantity', bodyClass: 'report-table__table-body-quantity' },
-		{ title: 'מלאי', key: 'instock', headerClass: 'report-table__table-head-quantity', bodyClass: 'report-table__table-body-quantity' },
+		{ title: 'מחסן', key: 'WarehouseID', headerClass: 'report-table__table-head-quantity width-60', bodyClass: 'report-table__table-body-quantity width-60' },
+		{ title: 'מלאי', key: 'instock', headerClass: 'report-table__table-head-quantity width-60', bodyClass: 'report-table__table-body-quantity width-60' },
 		{ title: 'תוקף', key: 'TokefDate', headerClass: 'report-table__table-head-quantity', bodyClass: 'report-table__table-body-quantity', isDate: true },
 	];
 
