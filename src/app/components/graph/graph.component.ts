@@ -412,11 +412,9 @@ export class GraphComponent implements OnInit, OnDestroy {
 					const { ag, agn, sum1 } = this.AdminSeeAgentsMain[x];
 					this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
 					this.Total += sum1;
-					columns.push([`${ag} - ${agn} - ${sum1}`, sum1]);
+					columns.push([`${ag} - ${agn} - ${Intl.NumberFormat('he-IL').format(sum1)}`, sum1]);
 				}
 			}
-
-			// this.columnsForLegend['first'] = columns;
 
 			columns.sort((a, b) => b[1] - a[1]);
 
@@ -453,7 +451,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 					const { tot } = this.monthsResData[i][this.selectedMonth];
 					this.monthTotal += tot;
 
-					columns.push([`${agentName} - ${tot}`, tot]);
+					columns.push([`${agentName} - ${Intl.NumberFormat('he-IL').format(tot)}`, tot]);
 				}
 			}
 

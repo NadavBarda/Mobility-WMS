@@ -38,6 +38,6 @@
 	</div>
 	<div mat-dialog-actions class="justify-between">
 		<button mat-button mat-dialog-close cdkFocusInitial>סגור</button>
-		<button mat-raised-button color="warn" (click)="deleteTask()">מחק משימה</button>
+		<button mat-raised-button color="warn" *ngIf="showTaskDeleteButton$ | async" (click)="deleteTask()">מחק משימה</button>
 	</div>
 </ng-container>

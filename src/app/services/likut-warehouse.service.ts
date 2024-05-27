@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, Sanitizer, SecurityContext } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import { BehaviorSubject, catchError, combineLatest, map, of, shareReplay, Subscription } from 'rxjs';
@@ -11,6 +11,7 @@ import {
 	LikutPalletValidation,
 	LikutPrinter,
 	LikutWarehouse,
+	LikutWarehouseButtons,
 	LikutWarehouseInventoryResponse,
 	TransferPalletBody,
 } from '../Interfaces/likut';
@@ -25,7 +26,7 @@ export const LIKUT_WAREHOUSE_ADMIN_TYPES = ['melaketwarehouse'] as const;
 	providedIn: 'root',
 })
 export class LikutWarehouseService {
-	constructor(private _likut: LikutService, private _ss: StoreService, private router: Router, private http: HttpClient) {
+	constructor(private _likut: LikutService, private _ss: StoreService, private router: Router, private http: HttpClient, private sanitizer: Sanitizer) {
 		this.init();
 	}
 
@@ -62,6 +63,8 @@ export class LikutWarehouseService {
 		palletTransfer: false,
 	};
 
+	actionsButtons$ = new BehaviorSubject<LikutWarehouseButtons[]>([]);
+
 	readonly apiEntry = '/mobil/likut/warehouse';
 
 	init() {
@@ -87,6 +90,7 @@ export class LikutWarehouseService {
 		this.updatePrinters();
 		this.updateWarehouses();
 		this.updateProducts();
+		// this.updateButtons();
 	}
 
 	private updateLastTimePerformedAction() {
@@ -206,6 +210,28 @@ export class LikutWarehouseService {
 				console.error(err);
 				alert('שגיאה בטעינת מוצרים');
 			},
+		});
+	}
+
+	updateButtons() {
+		const shouldDisconnect = this.checkIfShouldDisconnect();
+		if (shouldDisconnect) {
+			localStorage.clear();
+			this.router.navigate(['login']);
+			return;
+		}
+
+		this._ss.get<LikutWarehouseButtons>(`${this.apiEntry}/buttons`).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					console.error(res);
+					return;
+				}
+
+				this.overrideLastTimePerformedAction();
+				this.actionsButtons$.next(res.recordset.map(button => ({ ...button, URL: this.sanitizer.sanitize(SecurityContext.RESOURCE_URL, button.URL) })));
+			},
+			error: err => {},
 		});
 	}
 

@@ -10,10 +10,11 @@ import { BehaviorSubject, combineLatest, fromEvent, map, merge, Observable, of, 
 import { ClientGoals, ClientGoalsDisplay, GroupGoals, GroupGoalsDisplay } from 'src/app/Interfaces/goals';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { StoreService } from 'src/app/services/store.service';
-import { UtilService } from 'src/app/services/util.service';
+import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { monthsHeb } from 'src/app/Utility/constants';
 import { normalizeNumber } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
+import { utils, writeFile } from 'xlsx';
 import { goals as dummyGoals } from './dummy-group-goals';
 
 const toNormalNumber = ToNormalNumberPipe.prototype.transform;
@@ -502,15 +503,15 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	}
 
 	getGroupsGoals() {
-		if (this._ss.isLocalhost) {
-			this.goals = dummyGoals;
-			this.goals$.next(this.goals);
-			const arr = this.getGroupsGoalsFormatted();
+		// if (this._ss.isLocalhost) {
+		// 	this.goals = dummyGoals;
+		// 	this.goals$.next(this.goals);
+		// 	const arr = this.getGroupsGoalsFormatted();
 
-			this.Loading = false;
-			this.goalsGroup$.next(arr);
-			return;
-		}
+		// 	this.Loading = false;
+		// 	this.goalsGroup$.next(arr);
+		// 	return;
+		// }
 		const callbacks = {
 			next: res => {
 				if (typeof res === 'string') {
@@ -813,5 +814,31 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			default:
 				break;
 		}
+	}
+
+	downloadExcel() {
+		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
+
+		// const table = document.querySelector(this.tableQuerySelector || 'table');
+		const title = document.querySelector('.header__title');
+
+		if (title) {
+			dataObject.filename = title.textContent;
+		}
+
+		// const wb = utils.table_to_book(table, { sheet: dataObject.filename.slice(0, 31), cellStyles: true });
+		const wb = utils.book_new();
+		const dataToAddToWb = this.goals$.value;
+
+		const sheet = utils.json_to_sheet(dataToAddToWb);
+
+		utils.book_append_sheet(wb, sheet, 'Goals');
+
+		if (!wb.Workbook) wb.Workbook = {};
+		if (!wb.Workbook.Views) wb.Workbook.Views = [{}];
+		wb.Workbook.Views[0].RTL = true;
+
+		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
+		return;
 	}
 }

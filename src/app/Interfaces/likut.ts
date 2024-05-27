@@ -1,3 +1,4 @@
+import { LikutWarehouseService } from '../services/likut-warehouse.service';
 import { LIKUT_ADMIN_TYPES } from '../services/likut.service';
 import { AllClients } from './SQL-morning-responses';
 
@@ -447,4 +448,11 @@ export type LikutWarehouseInventoryDisplay = {
 	TokefDate: Date;
 	instock: LikutWarehouseInventoryResponse['instock'];
 	PackQTY: LikutWarehouseInventoryResponse['PackQTY'];
+};
+
+export type LikutWarehouseButtons = {
+	ID: number;
+	button_id: keyof typeof LikutWarehouseService.prototype.actionsAvailable;
+	text: string;
+	URL: string;
 };

@@ -1,7 +1,7 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { Subject } from 'rxjs';
+import { BehaviorSubject, map, Subject } from 'rxjs';
 import { icons } from 'src/app/Interfaces/assets';
 import { LikutDialogDataInput } from 'src/app/Interfaces/likut';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
@@ -50,6 +50,13 @@ export class LikutWarehouseComponent implements OnInit, OnDestroy {
 			ignoreClick: true,
 		},
 	};
+	// buttonsUserShoouldSee$ = this._likutWarehouse.actionsButtons$.pipe(
+	// 	map( (actions) => {
+	// 		actions.map( (action) => {
+	// 			return this.buttonTypes[action];
+	// 		})
+	// 	})
+	// )
 	buttonsUserShoouldSee: ButtonItemInput[] = [];
 
 	iconDictionary = icons;

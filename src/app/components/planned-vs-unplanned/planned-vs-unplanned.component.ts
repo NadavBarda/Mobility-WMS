@@ -39,7 +39,7 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 			d.setFullYear(d.getFullYear() - 3);
 			return d;
 		})(),
-		max: new Date(),
+		max: new Date(new Date().getTime() + Time.day * 30),
 	};
 
 	mustPickDatePopup = !this._visits.scrollYPosition$.value && !this._visits.visitsPerAgentStatistics$.value.length;

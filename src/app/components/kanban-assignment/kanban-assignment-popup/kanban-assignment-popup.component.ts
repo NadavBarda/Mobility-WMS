@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, map, Subject, takeUntil } from 'rxjs';
 import { LikutTaskDisplayWithAssignment } from 'src/app/Interfaces/likut';
 import { TruckDistributionTaskDisplayWithAssignment } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingTaskDisplayWithAssignment } from 'src/app/Interfaces/truck-loading';
@@ -37,6 +37,14 @@ export class KanbanAssignmentPopupComponent implements OnInit, OnDestroy {
 
 	destroy$ = new Subject<void>();
 	pageMode$ = new BehaviorSubject<SubAppModes>('truck-distribution');
+
+	showTaskDeleteButton$ = this.pageMode$.pipe(
+		map(mode => {
+			if (mode === 'likut') return true;
+
+			return false;
+		}),
+	);
 
 	ngOnInit(): void {
 		this.init();

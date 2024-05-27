@@ -1648,7 +1648,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			}
 
 			if (columnName === 'TeudaDate') {
-				teudaValue = teudaValue.slice(0, 10);
+				teudaValue = teudaValue.slice(0, 10).split('-').reverse().join('.');
 			}
 
 			const teudaValueWithoutSpaces = String(teudaValue).replace(/\s/g, '').toLowerCase(),

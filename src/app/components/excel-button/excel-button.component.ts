@@ -11,7 +11,7 @@ import { utils, writeFile } from 'xlsx';
 	templateUrl: './excel-button.component.html',
 	styleUrls: ['./excel-button.component.scss'],
 })
-export class ExcelButtonComponent implements OnInit {
+export class ExcelButtonComponent {
 	@Input() downloadFunction?: () => void;
 	@Input() filename?: string;
 	@Input() hideText?: boolean;
@@ -21,10 +21,6 @@ export class ExcelButtonComponent implements OnInit {
 	@Input() radioControl?: FormControl<string>;
 
 	constructor(public device: DeviceInfoService, private _util: UtilService) {}
-
-	ngOnInit(): void {
-		const emptyString = '';
-	}
 
 	handleWhichFunctionToUse() {
 		if (this.downloadFunction) {
