@@ -194,9 +194,10 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		});
 
 		this.reprintForm.controls.printer.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(printer => {
-			if (!printer) return;
-			this._likutWarehouse.printerInLocalStorage$.next(printer);
-			localStorage.setItem('lastPrinterSelected', String(printer));
+			if (printer) {
+				this._likutWarehouse.printerInLocalStorage$.next(printer);
+				localStorage.setItem('lastPrinterSelected', String(printer));
+			}
 		});
 
 		this.createPalletForm.controls.warehouse.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(warehouse => {
@@ -206,9 +207,10 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		});
 
 		this.createPalletForm.controls.printer.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(printer => {
-			if (!printer) return;
-			this._likutWarehouse.printerInLocalStorage$.next(printer);
-			localStorage.setItem('lastPrinterSelected', String(printer));
+			if (printer) {
+				this._likutWarehouse.printerInLocalStorage$.next(printer);
+				localStorage.setItem('lastPrinterSelected', String(printer));
+			}
 		});
 
 		this.dialogMode$.pipe(takeUntil(this.destroy$)).subscribe(mode => {
@@ -524,7 +526,9 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		const initiateSubscription = (control: AbstractControl) => {
 			control.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(newValue => {
 				if (!newValue) return;
-				control.setValue(String(newValue).replaceAll(char, ''), { emitEvent: false });
+
+				newValue = typeof newValue === 'number' ? newValue : newValue.replace(char, '');
+				control.setValue(newValue, { emitEvent: false });
 			});
 		};
 

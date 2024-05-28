@@ -285,7 +285,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 			const comments = allOpenedTasks.filter(task => task.Comment).map(task => task.Comment);
 
-			if (comments) {
+			if (comments.length) {
 				this._alert.customAlertConfirmWithoutCancel(comments);
 			}
 		}

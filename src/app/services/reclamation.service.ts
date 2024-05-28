@@ -36,6 +36,8 @@ export class ReclamationService {
 		notApproved: '3',
 		sentForClaim: '4',
 		approved: '5',
+		ApprovedAFTERSentForClaim: '6',
+		notApprovedAFTERSentForClaim: '7',
 	} as const;
 
 	readonly rallyanceReclamationRekStatusesToSugStatuses = {

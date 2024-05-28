@@ -27,6 +27,7 @@ export class ReclamationPopupContentComponent implements OnInit {
 		RekID: ['', [Validators.required]],
 		SugTakala: ['', [Validators.required]],
 		AgentRemark: ['', [Validators.maxLength(200)]],
+		DOT: ['', [Validators.maxLength(100)]],
 	});
 
 	ngOnInit(): void {

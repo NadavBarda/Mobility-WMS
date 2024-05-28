@@ -41,6 +41,9 @@ export class GraphComponent implements OnInit, OnDestroy {
 
 	public Total = 0;
 
+	public ShowCompanys = null;
+	public HasMultipleCompanys;
+
 	shouldShowCompanies: number = 0;
 
 	agentsToGet = [];
@@ -95,6 +98,21 @@ export class GraphComponent implements OnInit, OnDestroy {
 			}
 		}
 
+		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+
+		if (this.HasMultipleCompanys === '2') {
+			if (localStorage.getItem('ShowCompanys') !== null) {
+				this.ShowCompanys = localStorage.getItem('ShowCompanys');
+				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+			} else {
+				this._ss.GetComppanys().subscribe(res => {
+					this.ShowCompanys = res;
+					this.ShowCompanys = this.ShowCompanys.recordset;
+					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+				});
+			}
+		}
+
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
@@ -138,6 +156,19 @@ export class GraphComponent implements OnInit, OnDestroy {
 		} else {
 			this.router.navigate(['login']);
 		}
+	}
+
+	public ChangeCompany() {
+		// TODO handle company change
+		// this.SelectedMonth = [];
+
+		// for (let x = 0; x < this.MonthCompany.length; x++) {
+		// 	if (this.MonthCompany[x].cm === JSON.parse(this.form.controls['Company'].value)) {
+		// 		this.SelectedMonth.push(this.MonthCompany[x]);
+		// 	}
+		// }
+
+		// this.AllClientsSearch = this.SelectedMonth;
 	}
 
 	async getInitialStats() {

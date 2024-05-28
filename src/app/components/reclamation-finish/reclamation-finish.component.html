@@ -48,11 +48,21 @@
 								<div class="order-step__block-row-title">הערת סוכן</div>
 								<div class="order-step__block-row-text">{{ agentRemark$ | async }}</div>
 							</div>
+							<div class="order-step__block-row" *ngIf="agentDOT$ | async as DOT">
+								<div class="order-step__block-row-title">DOT</div>
+								<div class="order-step__block-row-text">{{ DOT }}</div>
+							</div>
 
 							<div class="buttons-row">
 								<button class="buttons-row-button buttons-row-button-green" (click)="openTaskPopup(statusesEnum.approved)">מאושר</button>
 								<button class="buttons-row-button buttons-row-button-red" (click)="openTaskPopup(statusesEnum.notApproved)">לא מאושר</button>
-								<button class="buttons-row-button buttons-row-button-blue" (click)="openTaskPopup(statusesEnum.sentForClaim)">נשלח לתביעה</button>
+								<button
+									class="buttons-row-button buttons-row-button-blue"
+									*ngIf="shouldDisplaySentForClaimButtonAndShowSelectReason$ | async"
+									(click)="openTaskPopup(statusesEnum.sentForClaim)"
+								>
+									נשלח לתביעה
+								</button>
 							</div>
 						</div>
 					</div>
@@ -109,7 +119,7 @@
 						<div class="order-step__block-row-title">אחוז פיצוי</div>
 						<input class="order-step__block-row-input remark-input" appTap type="text" formControlName="AhuzPizui" />
 					</div>
-					<div class="order-cart__popup-block row">
+					<div class="order-cart__popup-block row" *ngIf="shouldDisplaySentForClaimButtonAndShowSelectReason$ | async">
 						<div class="order-step__block-row-title">סיבת אישור</div>
 						<select name="" id="" formControlName="ConfirmReason">
 							<option [value]="item.Name" *ngFor="let item of reclamationReasons$ | async">{{ item.Name }}</option>
@@ -121,7 +131,8 @@
 				<div class="wrapper" *ngIf="taskPopupForSentForClaim$ | async">
 					<div class="order-cart__popup-block row">
 						<div class="order-step__block-row-title">DOT</div>
-						<input class="order-step__block-row-input remark-input" appTap type="text" placeholder="ERASED" formControlName="DOT" />
+						<input class="order-step__block-row-input remark-input" appTap type="text" placeholder="ERASED" formControlName="DOT" style="margin-bottom: 16px" />
+						<div class="order-step__block-row-text" (click)="fillInputWithValue()" *ngIf="agentDOT$ | async as DOT">{{ DOT }}</div>
 					</div>
 					<div class="order-cart__popup-block row">
 						<div class="order-step__block-row-title">SERIAL</div>

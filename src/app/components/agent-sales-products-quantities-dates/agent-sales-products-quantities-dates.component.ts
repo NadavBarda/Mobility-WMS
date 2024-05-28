@@ -136,20 +136,26 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 		Promise.allSettled(queries)
 			.then(([getAgentSales, getAgentSalesOrders]) => {
-				if (getAgentSales.status === 'fulfilled') {
-					getAgentSales.value.json().then(bod => {
-						if (bod.msg) {
-							this.hasGetAgentSalesNextQuery = true;
-						}
-					});
+				if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status !== 404) {
+					getAgentSales.value
+						.json()
+						.then(bod => {
+							if (bod.msg) {
+								this.hasGetAgentSalesNextQuery = true;
+							}
+						})
+						.catch(err => console.log(err));
 				}
 
-				if (getAgentSalesOrders.status === 'fulfilled') {
-					getAgentSalesOrders.value.json().then(bod => {
-						if (bod.msg) {
-							this.hasGetAgentOrdersNextQuery = true;
-						}
-					});
+				if (getAgentSalesOrders.status === 'fulfilled' && getAgentSalesOrders.value.status !== 404) {
+					getAgentSalesOrders.value
+						.json()
+						.then(bod => {
+							if (bod.msg) {
+								this.hasGetAgentOrdersNextQuery = true;
+							}
+						})
+						.catch(err => console.log(err));
 				}
 			})
 			.catch(err => {

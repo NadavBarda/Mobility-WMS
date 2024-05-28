@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { BehaviorSubject, catchError, combineLatest, from, map, Observable, startWith, Subject, switchMap } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, from, map, Observable, startWith, Subject, switchMap, take } from 'rxjs';
 import { RallyanceReclamationReclamatorPatchBody, RallyanceReclamationRekStatuses } from 'src/app/Interfaces/reclamations';
 import { ReclamationService } from 'src/app/services/reclamation.service';
 import { StoreService } from 'src/app/services/store.service';
@@ -12,7 +12,7 @@ import { UtilService } from 'src/app/services/util.service';
 	templateUrl: './reclamation-finish.component.html',
 	styleUrls: ['./reclamation-finish.component.scss'],
 })
-export class ReclamationFinishComponent implements OnInit, OnDestroy, AfterViewInit {
+export class ReclamationFinishComponent implements OnInit, OnDestroy {
 	constructor(private _fb: FormBuilder, public _ss: StoreService, public _text: TextService, private _util: UtilService, public _reclamation: ReclamationService, private http: HttpClient) {}
 
 	windowWidth = innerWidth;
@@ -39,12 +39,14 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy, AfterViewI
 	rekID$ = this.selectedTask$.pipe(map(task => task?.RekID));
 	clientName$ = this.selectedTask$.pipe(map(task => task?.Client_Name));
 	productID$ = this.selectedTask$.pipe(map(task => task?.ProductId));
-	// productName$ = this.selectedTask$.pipe(map(() => 'product_name'));
 	productName$ = this.selectedTask$.pipe(map(task => task?.Product_Name));
 	sugTakala$ = this.selectedTask$.pipe(map(task => task?.SugTakala));
 	agentRemark$ = this.selectedTask$.pipe(map(task => task?.AgentRemark));
+	agentDOT$ = this.selectedTask$.pipe(map(task => task?.DOT));
 
 	statusesEnum = this._reclamation.rallyanceReclamationRekStatusesDictionary;
+
+	shouldDisplaySentForClaimButtonAndShowSelectReason$ = this.selectedTask$.pipe(map(task => task?.RekStatus !== this.statusesEnum.sentForClaim));
 
 	taskRekStatus$ = new BehaviorSubject<typeof RallyanceReclamationRekStatuses[number]>(this.statusesEnum.noStatus);
 	isTaskPopupOpen$ = this.taskRekStatus$.pipe(map(status => status !== this.statusesEnum.noStatus));
@@ -89,10 +91,6 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy, AfterViewI
 		this.reclamationReasons$.subscribe(console.log);
 	}
 
-	ngAfterViewInit(): void {
-		console.log('view init');
-	}
-
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
@@ -129,6 +127,11 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy, AfterViewI
 		const body: RallyanceReclamationReclamatorPatchBody = {
 			RekStatus: this.taskRekStatus$.value,
 		};
+		this.shouldDisplaySentForClaimButtonAndShowSelectReason$.pipe(take(1)).subscribe(shouldDisplay => {
+			if (!shouldDisplay) {
+				body.RekStatus = this.taskRekStatus$.value === this.statusesEnum.approved ? this.statusesEnum.ApprovedAFTERSentForClaim : this.statusesEnum.notApprovedAFTERSentForClaim;
+			}
+		});
 		switch (this.taskRekStatus$.value) {
 			case this.statusesEnum.notApproved:
 				if (this.form.controls.RekRemark.value) {
@@ -239,68 +242,6 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy, AfterViewI
 		);
 	}
 
-	// async setImage(event: Event, number) {
-	// 	const input = event.target as HTMLInputElement;
-	// 	input.classList.remove('error');
-	// 	input.classList.add('uploading');
-	// 	const selectedFile = input.files[0];
-	// 	if (!selectedFile) {
-	// 		input.classList.add('error');
-	// 		return;
-	// 	}
-	// 	// let file = new File([selectedFile], `${this.generatedTaskID}-${number}.jpg`, { type: selectedFile.type });
-	// 	// if (this.isLikutMekabel) {
-	// 	let file = new File([selectedFile], `${this._likut.likutMekabelOpenedState.main.rows[0].TeudaNum}.jpg`, { type: selectedFile.type });
-	// 	// }
-	// 	let bool;
-
-	// 	try {
-	// 		bool = await this.resolveFileUploadHandler(file);
-	// 	} catch (err) {
-	// 		console.error(err);
-	// 		bool = false;
-	// 	}
-	// 	// if (bool) {
-	// 	// 	if (this.isLikutMekabel) {
-	// 	// 		this.likutMekabelImageUploaded = true;
-	// 	// 		input.classList.remove('uploading');
-	// 	// 		return;
-	// 	// 	}
-	// 	// 	this.images['ImageName' + number] = file;
-	// 	// } else {
-	// 	// 	input.classList.add('error');
-
-	// 	// 	if (this.isTruckDistribution) {
-	// 	// 		try {
-	// 	// 			await this._indexedDB.storeImage({ taskIdentifier: this._truckDistribution.truckDistributionOpened.task.storageKey, imageFile: file, uploaded: false });
-	// 	// 			// this.images['ImageName' + number] = file;
-	// 	// 			input.classList.remove('error');
-	// 	// 		} catch (err) {
-	// 	// 			alert('לא ניתן להעלות או לשמור תמונה');
-	// 	// 		}
-	// 	// 	}
-	// 	// }
-
-	// 	input.classList.remove('uploading');
-	// }
-
-	async resolveFileUploadHandler(file: File): Promise<boolean> {
-		// switch (this.pageMode$.value) {
-		// 	case 'truck-distribution':
-		// 		return await this._truckDistribution.handleFileUpload(file);
-		// 	case 'truck-loading':
-		// 		return await this._truckLoading.handleFileUpload(file);
-		// 	case 'likut-mekabel':
-		// 		return await this._likut.handleFileUploadLikutMekabel(file);
-
-		// 	default:
-		// 		return false;
-		// }
-		return Promise.resolve(false);
-	}
-
-	initiateSubscriptions() {}
-
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {
 		return this._util.pipeASubjectDestoryer(storeServiceMethod, this.destroy$);
 	}
@@ -315,7 +256,11 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy, AfterViewI
 		this.stripAllFormValidators();
 		switch (type) {
 			case this.statusesEnum.approved:
-				this.form.controls.ConfirmReason.setValidators(Validators.required);
+				this.shouldDisplaySentForClaimButtonAndShowSelectReason$.pipe(take(1)).subscribe(shouldDisplay => {
+					if (shouldDisplay) {
+						this.form.controls.ConfirmReason.setValidators(Validators.required);
+					}
+				});
 				break;
 			case this.statusesEnum.sentForClaim:
 				this.form.controls.SugTakalatYazran.setValidators(Validators.required);
@@ -350,5 +295,12 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy, AfterViewI
 
 	addImageControl() {
 		this.images.push('');
+	}
+
+	fillInputWithValue() {
+		this.agentDOT$.pipe(take(1)).subscribe(value => {
+			if (!value) return;
+			this.form.controls.DOT.setValue(value);
+		});
 	}
 }
