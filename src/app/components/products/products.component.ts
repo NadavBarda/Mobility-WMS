@@ -8709,7 +8709,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleRallyanceReclamationSubmit(formValues: RallyanceReclamationNewReclamationFormValues) {
-		const { RekID, SugTakala, AgentRemark } = formValues;
+		const { RekID, SugTakala, AgentRemark, DOT } = formValues;
 
 		if (!RekID || !SugTakala) {
 			alert('יש למלא את כל השדות');
@@ -8723,6 +8723,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			RekID,
 			SugTakala,
 			TeudaNum,
+			DOT,
 			ClientId: this._ss.OneClientInfo.ClientId,
 			ProductId: this.testpop[0].ProductId,
 			TeudaDate: translateDateForSQLServer().toISOString(),

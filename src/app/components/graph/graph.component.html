@@ -24,6 +24,13 @@
 							<span><strong>תאריך:</strong> {{ (dailyForm.controls.date.value && (dailyForm.controls.date.value | date : 'dd/MM/yy')) || 'לא נבחר תאריך' }}</span>
 							<span><strong>סה"כ:</strong> {{ Total | number : '1.0-2' }}</span>
 						</form>
+						<!-- <div *ngIf="ShowCompanys !== null">
+							<form [formGroup]="form" (change)="ChangeCompany()">
+								<select formControlName="Company" style="width: 150px; height: 35px">
+									<option *ngFor="let c of ShowCompanys" value="{{ c.Company }}">{{ c.CompanyName }}</option>
+								</select>
+							</form>
+						</div> -->
 						<div id="pieChart" *ngIf="loadedGraph"></div>
 						<div class="amounts-legend">
 							<span *ngFor="let item of columnsForLegend['first']">

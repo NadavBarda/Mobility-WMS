@@ -314,6 +314,7 @@ export type LikutPrinter = {
 	PrinterID: number;
 	PrinterName: string;
 	PrinterMAC: string | null;
+	PrinterDriver: string | null;
 };
 
 export type LikutPalletProducts = {

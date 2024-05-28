@@ -76,7 +76,7 @@
 					<cdk-virtual-scroll-viewport [itemSize]="itemSize" [minBufferPx]="itemSize * 5" [maxBufferPx]="itemSize * 5 * 2" class="example-viewport">
 						<div
 							class="shop__card shop__card-distribution"
-							appSetTextColorToFitBackgroundContrast
+							[appSetTextColorToFitBackgroundContrast]="task.Color || null"
 							style="place-items: center"
 							[ngStyle]="{ 'background-color': task.Color || null }"
 							*cdkVirtualFor="let task of tasks$"

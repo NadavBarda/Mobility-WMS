@@ -30,7 +30,7 @@ export type AllReclamationsResponse = {
 	CreateDate: Date;
 	AgentId: string;
 };
-export const RallyanceReclamationRekStatuses = ['0', '3', '4', '5'] as const;
+export const RallyanceReclamationRekStatuses = ['0', '3', '4', '5', '6', '7'] as const;
 export const RallyanceReclamationSugStatuses = ['1', '2'] as const;
 
 export type RallyanceReclamationSQLOptionalProps = {
@@ -93,12 +93,14 @@ export type RallyanceReclamationNewReclamationBody = {
 	RekID: string;
 	AgentRemark: string;
 	SugTakala: string;
+	DOT: string;
 };
 
 export type RallyanceReclamationNewReclamationFormValues = {
 	RekID: string;
 	SugTakala: string;
 	AgentRemark: string;
+	DOT: string;
 };
 
 export const RALLYANCE_RECLAMATION_ROUTES = ['tasks', 'finish'] as const;
