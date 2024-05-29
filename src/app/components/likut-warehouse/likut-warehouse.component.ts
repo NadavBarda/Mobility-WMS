@@ -1,7 +1,7 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { BehaviorSubject, map, Subject } from 'rxjs';
+import { BehaviorSubject, map, Subject, take } from 'rxjs';
 import { icons } from 'src/app/Interfaces/assets';
 import { LikutDialogDataInput } from 'src/app/Interfaces/likut';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
@@ -11,6 +11,8 @@ import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashbo
 import { LikutWarehouseDialogComponent } from './likut-warehouse-dialog.component';
 
 const buttonPaths = ['/reprint', '/delete', '/create', '/transfer'] as const;
+
+// const iconsForWarehouse = ['create-pallet', 'products'] as const;
 
 type ButtonItemInput = Omit<ReportDashboardItemInput, 'path'> & { path: typeof buttonPaths[number] };
 
@@ -26,37 +28,30 @@ export class LikutWarehouseComponent implements OnInit, OnDestroy {
 
 	buttonTypes: Record<keyof typeof this._likutWarehouse.actionsAvailable, ButtonItemInput> = {
 		reprint: {
-			icon: 'products',
+			icon: 'pallet-reprint',
 			path: '/reprint',
 			text: 'הדפסת תוויות',
 			ignoreClick: true,
 		},
 		palletSendOut: {
-			icon: 'products',
+			icon: 'pallet-send-out',
 			path: '/delete',
 			text: 'הוצאת משטח',
 			ignoreClick: true,
 		},
 		palletCreate: {
-			icon: 'products',
+			icon: 'create-pallet',
 			path: '/create',
 			text: 'משטח חדש',
 			ignoreClick: true,
 		},
 		palletTransfer: {
-			icon: 'products',
+			icon: 'pallet-transfer',
 			path: '/transfer',
 			text: 'העברת משטח',
 			ignoreClick: true,
 		},
 	};
-	// buttonsUserShoouldSee$ = this._likutWarehouse.actionsButtons$.pipe(
-	// 	map( (actions) => {
-	// 		actions.map( (action) => {
-	// 			return this.buttonTypes[action];
-	// 		})
-	// 	})
-	// )
 	buttonsUserShoouldSee: ButtonItemInput[] = [];
 
 	iconDictionary = icons;
@@ -70,6 +65,7 @@ export class LikutWarehouseComponent implements OnInit, OnDestroy {
 		this._likutWarehouse.updateParameters();
 		this._likutWarehouse.updateLocalData();
 		const { actionsAvailable } = this._likutWarehouse;
+
 		this.buttonsUserShoouldSee = Object.keys(actionsAvailable).reduce((p, c) => {
 			if (actionsAvailable[c]) {
 				p.push(this.buttonTypes[c]);
@@ -89,32 +85,52 @@ export class LikutWarehouseComponent implements OnInit, OnDestroy {
 			titleToDisplay: '',
 			mode: 'reprint',
 		};
+
+		const pathToTitleTextID = {
+			'/reprint': 'pallet-reprint-title',
+			'/delete': 'pallet-send-out-title',
+			'/create': 'create-pallet-title',
+			'/transfer': 'pallet-transfer-title',
+		};
+
+		const pathToButtonText = {
+			'/reprint': 'שלח להדפסה',
+			'/delete': 'הוצא',
+			'/create': 'המשך',
+			'/transfer': 'המשך',
+		};
+
+		// get title from observable, but before the switch statement
+		this._likutWarehouse.buttonsAndText$.pipe(take(1)).subscribe(val => {
+			data = { ...data, titleToDisplay: val[pathToTitleTextID[path]].main };
+		});
+
 		switch (path) {
 			case '/reprint':
 				data = {
+					...data,
 					buttonText: 'שלח להדפסה',
-					titleToDisplay: 'הדפסה חוזרת',
 					mode: 'reprint',
 				};
 				break;
 			case '/delete':
 				data = {
+					...data,
 					buttonText: 'הוצא',
-					titleToDisplay: 'הוצאת משטח',
 					mode: 'delete-sendPalletOut',
 				};
 				break;
 			case '/create':
 				data = {
+					...data,
 					buttonText: 'המשך',
-					titleToDisplay: 'בחר פריט',
 					mode: 'create-chooseProduct',
 				};
 				break;
 			case '/transfer':
 				data = {
+					...data,
 					buttonText: 'המשך',
-					titleToDisplay: 'בחר מחסן',
 					mode: 'transfer-chooseWarehouse',
 				};
 				break;

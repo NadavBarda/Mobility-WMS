@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, Sanitizer, SecurityContext } from '@angular/core';
+import { Injectable, SecurityContext } from '@angular/core';
 import { FormControl } from '@angular/forms';
+import { DomSanitizer } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { BehaviorSubject, catchError, combineLatest, map, of, shareReplay, Subscription } from 'rxjs';
 import {
@@ -22,11 +23,29 @@ import { StoreService } from './store.service';
 // TODO - Add the correct types, this is just a placeholder
 export const LIKUT_WAREHOUSE_ADMIN_TYPES = ['melaketwarehouse'] as const;
 
+export const defaultButtonsText = {
+	main_pallets: 'משטחים',
+	main_inventory_report: 'מלאי זמין',
+	'pallet-reprint': 'הדפסת תוויות',
+	'pallet-send-out': 'הוצאת משטח',
+	'create-pallet': 'משטח חדש',
+	'pallet-transfer': 'העברת משטח',
+	'pallet-reprint-title': 'הדפסת תוויות',
+	'pallet-reprint-confirm': 'הדפסת תוויות',
+	'pallet-send-out-title': 'הוצאת משטח',
+	'create-pallet-title': 'משטח חדש',
+	'pallet-transfer-title': 'העברת משטח',
+	'pallet-reprint-pallet-select': 'משטח',
+	'pallet-reprint-pallet-select-placeholder': 'הקלד משטח',
+	'pallet-reprint-printer-select': 'מדפסת',
+	'pallet-reprint-printer-select-placeholder': 'בחר מדפסת',
+};
+
 @Injectable({
 	providedIn: 'root',
 })
 export class LikutWarehouseService {
-	constructor(private _likut: LikutService, private _ss: StoreService, private router: Router, private http: HttpClient, private sanitizer: Sanitizer) {
+	constructor(private _likut: LikutService, private _ss: StoreService, private router: Router, private http: HttpClient, private sanitizer: DomSanitizer) {
 		this.init();
 	}
 
@@ -65,6 +84,27 @@ export class LikutWarehouseService {
 
 	actionsButtons$ = new BehaviorSubject<LikutWarehouseButtons[]>([]);
 
+	buttonsExtraText$ = new BehaviorSubject<Record<string, string>>({
+		main_pallets: '',
+		main_inventory_report: '',
+	});
+
+	buttonsAndText$ = this.actionsButtons$.pipe(
+		map(buttons => {
+			const defaultValues = Object.entries(defaultButtonsText).reduce((p, [k, v]) => {
+				p[k] = { main: v, sub: '' };
+				return p;
+			}, {} as Record<string, { main: string; sub: string }>);
+			return buttons.reduce((p, c) => {
+				p[c.button_id] = {
+					main: c.typeof === '0' || c.typeof === '1' ? defaultValues[c.button_id].main : c.text,
+					sub: c.typeof === '1' ? c.text : '',
+				};
+				return p;
+			}, defaultValues as Record<string, { main: string; sub: string }>);
+		}),
+	);
+
 	readonly apiEntry = '/mobil/likut/warehouse';
 
 	init() {
@@ -90,7 +130,7 @@ export class LikutWarehouseService {
 		this.updatePrinters();
 		this.updateWarehouses();
 		this.updateProducts();
-		// this.updateButtons();
+		this.updateButtons();
 	}
 
 	private updateLastTimePerformedAction() {
@@ -229,7 +269,7 @@ export class LikutWarehouseService {
 				}
 
 				this.overrideLastTimePerformedAction();
-				this.actionsButtons$.next(res.recordset.map(button => ({ ...button, URL: this.sanitizer.sanitize(SecurityContext.RESOURCE_URL, button.URL) })));
+				this.actionsButtons$.next(res.recordset);
 			},
 			error: err => {},
 		});

@@ -456,4 +456,6 @@ export type LikutWarehouseButtons = {
 	button_id: keyof typeof LikutWarehouseService.prototype.actionsAvailable;
 	text: string;
 	URL: string;
+	typeof: '0' | '1' | '2';
+	color: string;
 };

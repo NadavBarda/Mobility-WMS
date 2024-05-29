@@ -1,0 +1,52 @@
+<svg width="32" height="32" id="truck" xmlns="http://www.w3.org/2000/svg">
+	<defs></defs>
+	<g transform="translate(17 -1672.362)">
+		<path fill="#f8b84e" d="M5.378 1692.362H3.997v-4H14.5v4h-2.954"
+			style="stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.1px; stroke: rgb(0, 0, 0);"></path>
+		<path fill="#4bbfeb" d="M3.997 1682.362h5.73l4.766 6.02-10.504-.02z"
+			style="stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.1px; stroke: rgb(0, 0, 0);"></path>
+		<path fill="none" d="M6 1689.362h1.014"
+			style="stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.1px; stroke: rgb(0, 0, 0);"></path>
+		<path
+			style="line-height: normal; text-indent: 0px; text-align: start; text-decoration-line: none; text-decoration-style: solid; text-decoration-color: rgb(0, 0, 0); text-transform: none; isolation: auto; mix-blend-mode: normal; stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.1px; stroke: rgb(0, 0, 0);"
+			fill="#f17f53" fill-rule="evenodd" d="M14.5 1691.362v-1h-1.493c-.676-.01-.676 1.01 0 1z"
+			color="#000" font-family="sans-serif" font-weight="400" overflow="visible"></path>
+		<path
+			style="line-height: normal; text-indent: 0px; text-align: start; text-decoration-line: none; text-decoration-style: solid; text-decoration-color: rgb(0, 0, 0); text-transform: none; isolation: auto; mix-blend-mode: normal; stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.1px; stroke: rgb(0, 0, 0);"
+			fill="#f8b84e"
+			d="M4.499 1682.352h-.5l-.006 5.992a.5.5 0 0 0 .5.5l9.504.017a.5.5 0 0 0 .377-.829l-4.334-5.519a.5.5 0 0 0-.375-.172c-2.172 0-5.166.011-5.166.011zm.5.99h4.44l3.455 4.517-7.901-.014.006-4.504z"
+			color="#000" font-family="sans-serif" font-weight="400" overflow="visible"></path>
+		<path
+			style="line-height: normal; text-indent: 0px; text-align: start; text-decoration-line: none; text-decoration-style: solid; text-decoration-color: rgb(0, 0, 0); text-transform: none; isolation: auto; mix-blend-mode: normal; stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.1px; stroke: rgb(0, 0, 0);"
+			fill="#f8b84e" fill-rule="evenodd" d="M7.493 1682.861v6h1v-6z" color="#000"
+			font-family="sans-serif" font-weight="400" overflow="visible"></path>
+		<path d="M-16.5 1684.485v-5.123H4v13h-20.5v-5.17"
+			style="stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.1px; stroke: rgb(0, 0, 0); fill: rgb(79, 95, 92);"></path>
+		<path fill="#34485c" d="M-14.168 1694.362H-17v-2h32v2H-5.207z"
+			style="stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.1px; stroke: rgb(0, 0, 0);"></path>
+		<path fill="#576d7e" d="M8 1691.362a4 4 0 0 0-3.87 3h7.739a4 4 0 0 0-3.869-3z"
+			style="stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.1px; stroke: rgb(0, 0, 0);"></path>
+		<circle cx="-9" cy="1696.362" r="1" fill="none"
+			style="stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.1px; stroke: rgb(0, 0, 0);"></circle>
+		<g transform="translate(1 -1.5)">
+			<circle cx="7" cy="1696.862" r="3" fill="#2b4255"
+				style="stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.1px; stroke: rgb(0, 0, 0);"></circle>
+			<circle cx="7" cy="1696.862" r="1" fill="#e9eded"
+				style="stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.1px; stroke: rgb(0, 0, 0);"></circle>
+		</g>
+		<path d="M-16.5 1685.365h5.333l.014-.503.007-1.5 3.315 2.992-3.333 3.008.007-1.5-.01-.5H-16.5"
+			style="stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.1px; stroke: rgb(0, 0, 0); fill: rgb(254, 2, 2);"></path>
+		<path fill="#576d7e" d="M-9 1691.362a4 4 0 0 0-3.87 3h7.739a4 4 0 0 0-3.869-3z"
+			style="stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.1px; stroke: rgb(0, 0, 0);"></path>
+		<g transform="translate(-16 -1.5)">
+			<circle cx="7" cy="1696.862" r="3" fill="#2b4255"
+				style="stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.1px; stroke: rgb(0, 0, 0);"></circle>
+			<circle cx="7" cy="1696.862" r="1" fill="#e9eded"
+				style="stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.1px; stroke: rgb(0, 0, 0);"></circle>
+		</g>
+		<path
+			style="line-height: normal; text-indent: 0px; text-align: start; text-decoration-line: none; text-decoration-style: solid; text-decoration-color: rgb(0, 0, 0); text-transform: none; isolation: auto; mix-blend-mode: normal; stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.1px; stroke: rgb(0, 0, 0);"
+			fill="#f17f53" fill-rule="evenodd" d="M-16.5 1691.362v-1h1.978a.5.5 0 1 1 0 1H-16.5z"
+			color="#000" font-family="sans-serif" font-weight="400" overflow="visible"></path>
+	</g>
+</svg>

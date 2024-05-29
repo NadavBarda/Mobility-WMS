@@ -26,12 +26,15 @@
 		<section class="report-dashboard">
 			<div class="container">
 				<div class="report-dashboard__row row" style="position: relative; bottom: 55px">
-					<div *ngFor="let button of buttonsUserShoouldSee" [ngClass]="getMainClass(button.icon)" (click)="handleButtonClick(button.path)" class="justify-align-center col flex-column">
-						<div class="report-dashboard__item-photo image">
-							<img [src]="iconDictionary[button.icon]" alt="photo" />
+					<ng-container *ngIf="_likutWarehouse.buttonsAndText$ | async as buttonsAndText">
+						<div *ngFor="let button of buttonsUserShoouldSee" [ngClass]="getMainClass(button.icon)" (click)="handleButtonClick(button.path)" class="justify-align-center col flex-column">
+							<div class="report-dashboard__item-photo image">
+								<img [src]="iconDictionary[button.icon]" style="height: 40px" alt="photo" />
+							</div>
+							<span class="report-dashboard__item-text">{{ buttonsAndText[button.icon].main }}</span>
+							<span class="report-dashboard__item-text" *ngIf="buttonsAndText[button.icon].sub">{{ buttonsAndText[button.icon].sub }}</span>
 						</div>
-						<span class="report-dashboard__item-text">{{ button.text }}</span>
-					</div>
+					</ng-container>
 				</div>
 			</div>
 		</section>
