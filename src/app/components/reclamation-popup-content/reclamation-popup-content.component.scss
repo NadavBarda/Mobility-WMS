@@ -14,7 +14,7 @@ select {
 
 .form-control {
 	border: 3px solid black;
-	&.ng-invalid.ng-touched {
+	&.ng-invalid.ng-touched, .ng-invalid.ng-touched {
 		border: 3px solid red;
 	}
 }

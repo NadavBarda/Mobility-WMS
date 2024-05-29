@@ -12,6 +12,8 @@ import { UtilService } from 'src/app/services/util.service';
 import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 import { TDashDocSub } from 'src/app/Interfaces/reports';
 
+const date = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate(), 0, 0, 0);
+
 @Component({
 	selector: 'app-agent-sales-products-quantities-dates',
 	templateUrl: './agent-sales-products-quantities-dates.component.html',
@@ -32,8 +34,8 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	form = this._fb.group({
 		// Company: ['', Validators.required],
 		Search: [''],
-		from: [new Date(), Validators.required],
-		to: [new Date(), Validators.required],
+		from: [new Date(date), Validators.required],
+		to: [new Date(date), Validators.required],
 		Agent: [null],
 	});
 
@@ -47,18 +49,6 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	BizoimClients: BizoimClientResponse[] = [];
 	BizoimClients$ = new BehaviorSubject<BizoimClient[]>([]);
 	BizoimTeudot$ = new BehaviorSubject<TDashDocSub[]>([]);
-	BizoimTeudotDisplay$ = combineLatest([this.BizoimTeudot$, this.form.valueChanges]).pipe(
-		map(([teudot, form]) => {
-			const { from, to } = form;
-
-			if (!teudot.length) return teudot;
-
-			return teudot.filter(t => {
-				const date = new Date('20' + t.date1.split('-').reverse().join('-'));
-				return date >= from && date <= to;
-			});
-		}),
-	);
 
 	BizoimConcentrated: BizoimConcentrated[] = [];
 	BizoimConcentrated$ = new BehaviorSubject<BizoimConcentrated[]>(this.BizoimConcentrated);
@@ -100,6 +90,23 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	isOrders = location.pathname.includes('orders');
 
 	agentsToGet = [];
+
+	BizoimTeudotDisplay$ = combineLatest([this.BizoimTeudot$, this.form.valueChanges]).pipe(
+		map(([teudot, form]) => {
+			let { from, to } = form;
+
+			if (this.isOrders) return teudot;
+
+			from = translateDateForSQLServer(from);
+			to = translateDateForSQLServer(to);
+			to.setDate(to.getDate() + 1);
+
+			return teudot.filter(t => {
+				const date = new Date('20' + t.date1.split('-').reverse().join('-'));
+				return date >= from && date <= to;
+			});
+		}),
+	);
 
 	productIDChosen = '';
 
@@ -351,15 +358,11 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 		if (val === 'month') {
 			from.setMonth(from.getMonth() - 1);
-			// to.setMonth(to.getMonth() - 1);
 		} else {
 			from.setFullYear(from.getFullYear() - 1);
-			// to.setFullYear(to.getFullYear() - 1);
 		}
 
 		this.form.patchValue({ from, to });
-
-		// this.handleFormSubmit();
 	}
 
 	SearchClear() {
@@ -399,7 +402,15 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 		this.FirstScrollY = window.scrollY;
 
-		const { from, to, Agent } = this.form.value;
+		let { from, to, Agent } = this.form.value;
+
+		// if (from.getDate() === to.getDate() && from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear()) {
+		// }
+
+		from = translateDateForSQLServer(from);
+		to = translateDateForSQLServer(to);
+
+		to.setDate(to.getDate() + 1);
 
 		let toAdd = [];
 
@@ -504,28 +515,35 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 				agents = this.form.controls.Agent.value;
 			}
 
-			this._ss
-				.getAgentSalesOrdersProductsQuantitiesDatesSpecificProductSpecificClient(this.productIDChosen, ClientId, this.form.controls.from.value, this.form.controls.to.value, agents)
-				.subscribe({
-					next: res => {
-						if (res === 'ConnectionError' || res === 'RequestError') {
-							alert('שגיאה בקבלת נתונים');
-							return;
-						}
+			let { from, to } = this.form.value;
 
-						if (!res.recordset.length) {
-							alert('לא נמצאו תעודות עבור לקוח זה');
-							return;
-						}
+			from = translateDateForSQLServer(from);
+			to = translateDateForSQLServer(to);
 
-						this.BizoimTeudot$.next(res.recordset);
-						this.Third = true;
-						this.Second = false;
-					},
-					error: err => {
+			// if (from.getDate() === to.getDate() && from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear()) {
+			to.setDate(to.getDate() + 1);
+			// }
+
+			this._ss.getAgentSalesOrdersProductsQuantitiesDatesSpecificProductSpecificClient(this.productIDChosen, ClientId, from, to, agents).subscribe({
+				next: res => {
+					if (res === 'ConnectionError' || res === 'RequestError') {
 						alert('שגיאה בקבלת נתונים');
-					},
-				});
+						return;
+					}
+
+					if (!res.recordset.length) {
+						alert('לא נמצאו תעודות עבור לקוח זה');
+						return;
+					}
+
+					this.BizoimTeudot$.next(res.recordset);
+					this.Third = true;
+					this.Second = false;
+				},
+				error: err => {
+					alert('שגיאה בקבלת נתונים');
+				},
+			});
 			return;
 		}
 

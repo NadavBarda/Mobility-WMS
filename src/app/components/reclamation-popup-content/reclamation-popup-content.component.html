@@ -1,7 +1,10 @@
 <form [formGroup]="form" (ngSubmit)="submit()">
 	<div class="row grid">
 		<h2>מספר זיהוי רקלמציה</h2>
-		<input type="text" class="form-control" formControlName="RekID" />
+		<div class="form-control relative">
+			<input type="text" formControlName="RekID" class="row" style="height: 32px" />
+			<button class="header__clear-icon header__barcode-icon" style="top: unset; bottom: -8px" type="button" (click)="handleBarcodePopupOpen($event)"></button>
+		</div>
 		<span *ngIf="form.controls.RekID.invalid && form.controls.RekID.touched" class="error">יש להזין מספר זיהוי רקלמציה</span>
 	</div>
 	<hr />
@@ -18,6 +21,7 @@
 		<h2>הערה</h2>
 		<textarea class="form-control" formControlName="AgentRemark"></textarea>
 	</div>
+	<hr />
 	<div class="row grid">
 		<h2>DOT</h2>
 		<textarea class="form-control" formControlName="DOT"></textarea>
@@ -38,3 +42,14 @@
 		<button class="order-step__block-button order-step__block-button_green">שלח {{ DoctypeName }}</button>
 	</div>
 </form>
+
+<div class="popup" *ngIf="isBarcodePopupOpen" style="z-index: 555">
+	<div class="overlay"></div>
+	<div class="product-detail-popup popup__content">
+		<div class="popup__close" (click)="handleBarcodePopupClose()" style="width: 30px; height: 30px; background-color: black"></div>
+
+		<div class="product-detail__wrapper2 custom-scrollbar">
+			<video #videoElement id="video" width="100%" height="80%"></video>
+		</div>
+	</div>
+</div>
