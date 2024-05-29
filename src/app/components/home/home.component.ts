@@ -42,6 +42,7 @@ import { HomeDeveloperButtonsComponent } from './homeDeveloperButtons.component'
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { LikutWarehouseService, LIKUT_WAREHOUSE_ADMIN_TYPES } from 'src/app/services/likut-warehouse.service';
 import { LoadingService } from 'src/app/services/loading.service';
+import { icons } from 'src/app/Interfaces/assets';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -185,6 +186,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	isB2BAgentNoPricesAndNoParameters = false;
 	hasRallyanceReclamation = this._user.isRallyanceReclamator$.value;
 	rallyanceReclamationPath = RALLYANCE_RECLAMATION_APP_PATH;
+
+	iconDictionary = icons;
 
 	// buttonsMode
 
@@ -338,6 +341,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			}
 
 			console.log(this._ss.biUserAvailableReports);
+		}
+
+		if (this._likutWarehouse.isLikutWarehouseAppActive$.value) {
+			this._likutWarehouse.updateButtons();
 		}
 
 		if (this._storage.getAndParseFromStorage('lastupdate', { onlyCheckIfExist: true })) {

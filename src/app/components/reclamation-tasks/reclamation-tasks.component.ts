@@ -87,11 +87,7 @@ export class ReclamationTasksComponent implements OnInit, OnDestroy {
 
 	handleUpdateTasks() {
 		this._ss.closeMenu();
-		// if (environment.development) {
-		// 	//@ts-ignore
-		// 	this.tasks$.next(dummyResponse);
-		// 	return;
-		// }
+
 		this.pipeADestroyer(this._reclamation.getReclamationTasks()).subscribe({
 			next: res => {
 				if (typeof res === 'string') {

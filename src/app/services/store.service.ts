@@ -150,7 +150,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	// github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V655.6';
+	VersionNumber = 'V655.7';
 
 	SaveTeudotDohot = null;
 
@@ -1174,7 +1174,7 @@ export class StoreService {
 			params['groupAgents'] = true;
 		}
 
-		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-sales`, { params });
+		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-sales?dontTranslateDate=true`, { params });
 	}
 
 	getAgentSalesOrderssQuantitiesDates(from?: Date | string, to?: Date | string, agents?: string | string[], groupAgents?: boolean) {
@@ -1202,7 +1202,7 @@ export class StoreService {
 			params['groupAgents'] = true;
 		}
 
-		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-orders`, { params });
+		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-orders?dontTranslateDate=true`, { params });
 	}
 
 	getAgentSalesProductsQuantitiesDatesSpecificProduct(productid: string, from?: Date | string, to?: Date | string, agents?: string | string[]) {
@@ -1226,7 +1226,7 @@ export class StoreService {
 			params['agents'] = agents;
 		}
 
-		return this.http.get<ResponseFromExpress<BizoimClientResponse>>(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-sales/${productid}`, { params });
+		return this.http.get<ResponseFromExpress<BizoimClientResponse>>(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-sales/${productid}?dontTranslateDate=true`, { params });
 	}
 
 	getAgentSalesOrdersProductsQuantitiesDatesSpecificProduct(productid: string, from?: Date | string, to?: Date | string, agents?: string | string[]) {
@@ -1250,7 +1250,7 @@ export class StoreService {
 			params['agents'] = agents;
 		}
 
-		return this.http.get<ResponseFromExpress<BizoimClientResponse>>(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-orders/${productid}`, { params });
+		return this.http.get<ResponseFromExpress<BizoimClientResponse>>(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-orders/${productid}?dontTranslateDate=true`, { params });
 	}
 
 	getAgentSalesOrdersProductsQuantitiesDatesSpecificProductSpecificClient(productid: string, clientid: string, from?: Date | string, to?: Date | string, agents?: string | string[]) {
@@ -1277,7 +1277,7 @@ export class StoreService {
 			params['agents'] = agents;
 		}
 
-		return this.http.get<ResponseFromExpress<TDashDocSub>>(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-orders/${productid}/${clientid}`, { params });
+		return this.http.get<ResponseFromExpress<TDashDocSub>>(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-orders/${productid}/${clientid}?dontTranslateDate=true`, { params });
 	}
 
 	getAgentSalesProductsQuantitiesDatesConcentrated(from?: Date | string, to?: Date | string, agents?: string | string[], groupAgents?: boolean) {
