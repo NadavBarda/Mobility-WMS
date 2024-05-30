@@ -10,7 +10,7 @@ import { BaseComponent } from '../base-component/base.component';
 export class MenuButtonComponent extends BaseComponent implements OnInit {
 	@Input() shouldChangeToPositionInitial: boolean;
 
-	shouldFillMainColor = ['home', 'dohot', 'dohot-bizoim', 'dohot-lekohot', 'dohot-motzarim', 'admin-manage-company', 'admin-reports-company'];
+	shouldFillMainColor = ['home', 'dohot', 'dohot-bizoim', 'dohot-lekohot', 'dohot-motzarim', 'admin-manage-company', 'admin-reports-company', 'likut/warehouse/actions'];
 
 	constructor(private _router: Router) {
 		super();

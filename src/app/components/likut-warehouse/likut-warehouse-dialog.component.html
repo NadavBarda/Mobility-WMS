@@ -6,36 +6,44 @@
 			<div mat-dialog-content [ngSwitch]="dialogMode$ | async" dir="rtl" style="width: 110%">
 				<form *ngSwitchCase="'create-chooseProduct'" class="grid" style="font-size: large">
 					<mat-form-field [formGroup]="chooseProductForm">
-						<mat-label>פריט</mat-label>
-						<input type="text" placeholder="פריט" aria-label="product" matInput formControlName="product" [matAutocomplete]="auto" />
+						<mat-label>{{ buttonsAndText['create-pallet-product-select-label'] | buttonText }}</mat-label>
+						<input
+							type="text"
+							[placeholder]="buttonsAndText['create-pallet-product-select-placeholder'] | buttonText"
+							aria-label="product"
+							matInput
+							formControlName="product"
+							[matAutocomplete]="auto"
+						/>
 						<mat-autocomplete #auto="matAutocomplete">
 							<mat-option panelClass="flex flex-column" *ngFor="let product of filteredProducts$ | async" [value]="product.ProductId">
 								<span> {{ product.ProductName }} </span> <span>{{ product.ForigenName }}</span>
 							</mat-option>
 						</mat-autocomplete>
-						<mat-error>שדה חובה</mat-error>
+						<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 					</mat-form-field>
 				</form>
 				<form [formGroup]="chooseWarehouseForm" *ngSwitchCase="'transfer-chooseWarehouse'" class="grid" style="font-size: large">
 					<mat-form-field>
-						<mat-label>מחסן</mat-label>
-						<mat-select formControlName="warehouse" placeholder="בחר מחסן">
+						<mat-label>{{ buttonsAndText['pallet-transfer-warehouse-select-label'] | buttonText }}</mat-label>
+						<mat-select formControlName="warehouse" [placeholder]="buttonsAndText['pallet-transfer-warehouse-select-placeholder'] | buttonText">
 							<mat-option *ngFor="let warehouse of _likutWarehouse.warehouses$ | async" [value]="warehouse.WarehouseID">
 								{{ warehouse.WarehouseName }}
 							</mat-option>
 						</mat-select>
-						<mat-error>שדה חובה</mat-error>
+						<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 					</mat-form-field>
 				</form>
 				<form [formGroup]="chooseWarehouseForm" *ngSwitchCase="'delete-chooseWarehouse'" class="grid" style="font-size: large">
 					<mat-form-field>
-						<mat-label>מחסן</mat-label>
-						<mat-select formControlName="warehouse" placeholder="בחר מחסן">
+						<mat-label>{{ buttonsAndText['pallet-send-out-warehouse-select-label'] | buttonText }}</mat-label>
+
+						<mat-select formControlName="warehouse" [placeholder]="buttonsAndText['pallet-send-out-warehouse-select-placeholder'] | buttonText">
 							<mat-option *ngFor="let warehouse of _likutWarehouse.warehouses$ | async" [value]="warehouse.WarehouseID">
 								{{ warehouse.WarehouseName }}
 							</mat-option>
 						</mat-select>
-						<mat-error>שדה חובה</mat-error>
+						<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 					</mat-form-field>
 				</form>
 
@@ -50,62 +58,63 @@
 									<h2 class="text-align-center" style="font-weight: 800; margin: 0">{{ product.ForigenName }}</h2>
 								</div>
 							</div>
-							<h3 style="font-weight: 800; margin: 0">ברקוד: {{ product.Barcode }}</h3>
+							<h3 style="font-weight: 800; margin: 0">{{ buttonsAndText['create-pallet-barcode-label'] | buttonText }}: {{ product.Barcode }}</h3>
 							<h3 style="font-weight: 800" class="flex justify-between">
-								<span>קוד פריט: {{ product.ProductId }}</span> <span>כמות בקרטון: {{ product.ItemPack }}</span>
+								<span>{{ buttonsAndText['create-pallet-productID-label'] | buttonText }}: {{ product.ProductId }}</span>
+								<span>{{ buttonsAndText['create-pallet-itempack-label'] | buttonText }}: {{ product.ItemPack }}</span>
 							</h3>
 						</div>
 						<form [formGroup]="createPalletForm" class="grid" style="font-size: large">
 							<mat-form-field>
-								<mat-label>תוקף</mat-label>
+								<mat-label>{{ buttonsAndText['create-pallet-tokef-datepicker-label'] | buttonText }}</mat-label>
 								<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
 								<input matInput [min]="dateRange.min" [max]="dateRange.max" formControlName="date" (click)="picker.open()" [matDatepicker]="picker" readonly />
 								<mat-datepicker #picker></mat-datepicker>
-								<mat-error>שדה חובה</mat-error>
+								<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 							</mat-form-field>
 							<mat-form-field>
-								<mat-label>אריזות במשטח</mat-label>
+								<mat-label>{{ buttonsAndText['create-pallet-packperpallet-label'] | buttonText }}</mat-label>
 								<input matInput formControlName="packsPerPallet" [placeholder]="product.PackPerPallet + ''" inputmode="numeric" />
-								<mat-error>שדה חובה</mat-error>
+								<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 							</mat-form-field>
 							<mat-form-field>
-								<mat-label>מחסן</mat-label>
-								<mat-select formControlName="warehouse" placeholder="בחר מחסן">
+								<mat-label>{{ buttonsAndText['create-pallet-warehouse-select-label'] | buttonText }}</mat-label>
+								<mat-select formControlName="warehouse" [placeholder]="buttonsAndText['create-pallet-warehouse-select-placeholder'] | buttonText">
 									<mat-option *ngFor="let warehouse of _likutWarehouse.warehouses$ | async" [value]="warehouse.WarehouseID">
 										{{ warehouse.WarehouseName }}
 									</mat-option>
 								</mat-select>
-								<mat-error>שדה חובה</mat-error>
+								<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 							</mat-form-field>
 							<mat-form-field>
-								<mat-label>מדפסת</mat-label>
-								<mat-select formControlName="printer" placeholder="בחר מדפסת">
+								<mat-label>{{ buttonsAndText['create-pallet-printer-select-label'] | buttonText }}</mat-label>
+								<mat-select formControlName="printer" [placeholder]="buttonsAndText['create-pallet-printer-select-placeholder'] | buttonText">
 									<mat-option *ngFor="let printer of _likutWarehouse.printers$ | async" [value]="printer.PrinterID">
 										{{ printer.PrinterName }}
 									</mat-option>
 								</mat-select>
-								<mat-error>שדה חובה</mat-error>
+								<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 							</mat-form-field>
 							<mat-form-field>
-								<mat-label>מס משטחים</mat-label>
+								<mat-label>{{ buttonsAndText['create-pallet-palletnum-label'] | buttonText }}</mat-label>
 								<input matInput formControlName="palletNum" inputmode="numeric" />
-								<mat-error>שדה חובה</mat-error>
+								<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 							</mat-form-field>
 						</form>
 					</ng-container>
 				</ng-container>
 				<form *ngSwitchCase="'reprint'" [formGroup]="reprintForm" class="grid" style="font-size: large">
 					<mat-form-field>
-						<mat-label>{{ buttonsAndText['pallet-reprint-pallet-select'].main }}</mat-label>
-						<input matInput formControlName="pallet" [placeholder]="buttonsAndText['pallet-reprint-pallet-select-placeholder'].main" />
-						<mat-error>שדה חובה</mat-error>
+						<mat-label>{{ buttonsAndText['pallet-reprint-pallet-select-label'] | buttonText }}</mat-label>
+						<input matInput formControlName="pallet" [placeholder]="buttonsAndText['pallet-reprint-pallet-select-placeholder'] | buttonText" />
+						<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 					</mat-form-field>
 					<mat-form-field>
-						<mat-label>{{ buttonsAndText['pallet-reprint-printer-select'].main }}</mat-label>
-						<mat-select formControlName="printer" [placeholder]="buttonsAndText['pallet-reprint-printer-select-placeholder'].main">
+						<mat-label>{{ buttonsAndText['pallet-reprint-printer-select-label'] | buttonText }}</mat-label>
+						<mat-select formControlName="printer" [placeholder]="buttonsAndText['pallet-reprint-printer-select-placeholder'] | buttonText">
 							<mat-option *ngFor="let printer of _likutWarehouse.printers$ | async" [value]="printer.PrinterID">{{ printer.PrinterName }}</mat-option>
 						</mat-select>
-						<mat-error>שדה חובה</mat-error>
+						<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 					</mat-form-field>
 				</form>
 				<form
@@ -116,9 +125,9 @@
 					(ngSubmit)="palletTransferFormSubmit$.next(transferOrSendoutPalletForm.controls.pallet.value)"
 				>
 					<mat-form-field>
-						<mat-label>משטח</mat-label>
-						<input matInput formControlName="pallet" placeholder="הקלד משטח" />
-						<mat-error>שדה חובה</mat-error>
+						<mat-label>{{ buttonsAndText['pallet-transfer-palletID-label'] | buttonText }}</mat-label>
+						<input matInput formControlName="pallet" [placeholder]="buttonsAndText['pallet-transfer-palletID-placeholder'] | buttonText" />
+						<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 					</mat-form-field>
 					<div class="flex flex-column gap" *ngIf="scannedPallets$ | async as pallets">
 						<div class="row flex justify-between" *ngFor="let pallet of pallets">
@@ -131,9 +140,15 @@
 								<img appFallbackSrc crossorigin="anonymous" style="width: 100%; object-fit: contain" alt="product" [src]="imageUrl + '/' + pallet.ProductId + '.jpg'" />
 							</div>
 							<div class="flex flex-column justify-center align-center" style="flex: 1">
-								<span><b>קוד:</b> {{ pallet.ProductId }}</span>
-								<span><b>משטח:</b> {{ pallet.PaletteID }}</span>
-								<span><b>תוקף:</b> {{ pallet.TokefDate | date : 'dd/MM/yy' : 'GMT' }}</span>
+								<span>
+									<b>{{ buttonsAndText['pallet-transfer-pallet-list-productID-label'] | buttonText }}:</b> {{ pallet.ProductId }}
+								</span>
+								<span>
+									<b>{{ buttonsAndText['pallet-transfer-pallet-list-palletID-label'] | buttonText }}:</b> {{ pallet.PaletteID }}
+								</span>
+								<span>
+									<b>{{ buttonsAndText['pallet-transfer-pallet-list-tokef-label'] | buttonText }}:</b> {{ pallet.TokefDate | date : 'dd/MM/yy' : 'GMT' }}
+								</span>
 							</div>
 						</div>
 					</div>
@@ -146,9 +161,9 @@
 					(ngSubmit)="palletTransferFormSubmit$.next(transferOrSendoutPalletForm.controls.pallet.value)"
 				>
 					<mat-form-field>
-						<mat-label>משטח</mat-label>
-						<input matInput formControlName="pallet" placeholder="הקלד משטח" />
-						<mat-error>שדה חובה</mat-error>
+						<mat-label>{{ buttonsAndText['pallet-send-out-palletID-label'] | buttonText }}</mat-label>
+						<input matInput formControlName="pallet" [placeholder]="buttonsAndText['pallet-send-out-palletID-placeholder'] | buttonText" />
+						<mat-error> {{ buttonsAndText['required-field'] | buttonText }} </mat-error>
 					</mat-form-field>
 					<div class="flex flex-column gap" *ngIf="scannedPallets$ | async as pallets">
 						<div class="row flex justify-between" *ngFor="let pallet of pallets">
@@ -161,16 +176,27 @@
 								<img appFallbackSrc crossorigin="anonymous" style="width: 100%; object-fit: contain" alt="product" [src]="imageUrl + '/' + pallet.ProductId + '.jpg'" />
 							</div>
 							<div class="flex flex-column justify-center align-center" style="flex: 1">
-								<span><b>קוד:</b> {{ pallet.ProductId }}</span>
-								<span><b>משטח:</b> {{ pallet.PaletteID }}</span>
-								<span><b>תוקף:</b> {{ pallet.TokefDate | date : 'dd/MM/yy' : 'GMT' }}</span>
+								<span>
+									<b>{{ buttonsAndText['pallet-send-out-pallet-list-productID-label'] | buttonText }}:</b>
+									{{ pallet.ProductId }}
+								</span>
+								<span>
+									<b>{{ buttonsAndText['pallet-send-out-pallet-list-palletID-label'] | buttonText }}:</b>
+									{{ pallet.PaletteID }}
+								</span>
+								<span>
+									<b>{{ buttonsAndText['pallet-send-out-pallet-list-tokef-label'] | buttonText }}:</b>
+									{{ pallet.TokefDate | date : 'dd/MM/yy' : 'GMT' }}
+								</span>
 							</div>
 						</div>
 					</div>
 				</form>
 			</div>
 			<div class="row flex justify-between" mat-dialog-actions>
-				<button mat-dialog-close mat-raised-button cdkFocusInitial>סגור</button>
+				<button mat-dialog-close mat-raised-button cdkFocusInitial>
+					{{ buttonsAndText['close-button'] | buttonText }}
+				</button>
 				<button mat-raised-button style="background: var(--valid-color)" (click)="handleDialogSubmit()" [disabled]="isSubmitButtonDisabled$ | async">{{ buttonText$ | async }}</button>
 			</div>
 		</ng-container>
@@ -178,7 +204,7 @@
 			<h2 class="text-align-center valid-color">{{ successMessage$ | async }}</h2>
 			<ng-container *ngIf="createdPalletIDs$ | async as palletIDs">
 				<h2 *ngIf="palletIDs.length">
-					<span>מספרי משטחים: </span>
+					<span>{{ buttonsAndText['create-pallet-success-palletIDs'] | buttonText }} : </span>
 					<span *ngFor="let palletID of palletIDs; let last = last">{{ palletID }}{{ !last ? ', ' : '.' }}</span>
 				</h2>
 			</ng-container>
@@ -186,16 +212,16 @@
 			<div class="order-process__image image">
 				<img src="/assets/images/basket/process/save.gif" alt="photo" />
 			</div>
-			<!-- <div class="row" mat-dialog-actions>
-				<button mat-raised-button color="primary" mat-dialog-close>סגור</button>
-			</div> -->
 		</ng-container>
 		<ng-container *ngSwitchCase="'error'">
 			<div class="row">
-				<h2>אירעה שגיאה בשליחת הבקשה</h2>
+				<h2>{{ buttonsAndText['general-error-sending-request'].main }}</h2>
+				<h2 *ngIf="buttonsAndText['general-error-sending-request'].sub">{{ buttonsAndText['general-error-sending-request'].sub }}</h2>
 			</div>
 			<div class="row" mat-dialog-actions>
-				<button mat-raised-button color="primary" mat-dialog-close>סגור</button>
+				<button mat-raised-button color="primary" mat-dialog-close>
+					{{ buttonsAndText['close-button'] | buttonText }}
+				</button>
 			</div>
 		</ng-container>
 	</ng-container>

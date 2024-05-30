@@ -1,8 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { MatSelectChange } from '@angular/material/select';
-import { BehaviorSubject, combineLatest, map, startWith, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, startWith, Subject, take, takeUntil } from 'rxjs';
 import { LikutWarehouse, LikutWarehouseInventoryDisplay, LikutWarehouseInventoryResponse } from 'src/app/Interfaces/likut';
+import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 import { LoadingService } from 'src/app/services/loading.service';
 
@@ -22,12 +23,24 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	title$ = new BehaviorSubject('מלאי זמין');
 	showFilterPopup = false;
 
-	headers: { title: string; key: keyof LikutWarehouseInventoryDisplay; headerClass: string; bodyClass: string; isDate?: boolean }[] = [
-		{ title: 'מק"ט', key: 'ProductId', headerClass: 'report-table__table-head-name width-60', bodyClass: 'report-table__table-body-name width-60' },
-		{ title: 'שם פריט', key: 'ProductName', headerClass: 'report-table__table-head-code', bodyClass: 'report-table__table-body-quantity' },
-		{ title: 'מחסן', key: 'WarehouseID', headerClass: 'report-table__table-head-quantity width-60', bodyClass: 'report-table__table-body-quantity width-60' },
-		{ title: 'מלאי', key: 'instock', headerClass: 'report-table__table-head-quantity width-60', bodyClass: 'report-table__table-body-quantity width-60' },
-		{ title: 'תוקף', key: 'TokefDate', headerClass: 'report-table__table-head-quantity', bodyClass: 'report-table__table-body-quantity', isDate: true },
+	headers: { title: string; key: keyof LikutWarehouseInventoryDisplay; headerClass: string; bodyClass: string; textID: string; isDate?: boolean }[] = [
+		{ textID: 'inventory-report-productID-header', title: 'מק"ט', key: 'ProductId', headerClass: 'report-table__table-head-name width-60', bodyClass: 'report-table__table-body-name width-60' },
+		{ textID: 'inventory-report-product-name-header', title: 'שם פריט', key: 'ProductName', headerClass: 'report-table__table-head-code', bodyClass: 'report-table__table-body-quantity' },
+		{
+			textID: 'inventory-report-warehouse-header',
+			title: 'מחסן',
+			key: 'WarehouseID',
+			headerClass: 'report-table__table-head-quantity width-60',
+			bodyClass: 'report-table__table-body-quantity width-60',
+		},
+		{
+			textID: 'inventory-report-quantity-header',
+			title: 'מלאי',
+			key: 'instock',
+			headerClass: 'report-table__table-head-quantity width-60',
+			bodyClass: 'report-table__table-body-quantity width-60',
+		},
+		{ textID: 'inventory-report-tokef-header', title: 'תוקף', key: 'TokefDate', headerClass: 'report-table__table-head-quantity', bodyClass: 'report-table__table-body-quantity', isDate: true },
 	];
 
 	tableHeight: string | number = '';
@@ -78,8 +91,21 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 
 	destroy$ = new Subject<void>();
 
+	errorMessage = '';
+
 	ngOnInit(): void {
 		this.getInventoryReport();
+
+		const textPipe = ButtonTextPipe.prototype.transform;
+
+		this._likutWarehouse.buttonsAndText$.pipe(take(1)).subscribe(buttonsAndText => {
+			this.title$.next(textPipe(buttonsAndText['main_inventory_report']));
+			this.errorMessage = textPipe(buttonsAndText['inventory-report-request-error']);
+
+			for (const header of this.headers) {
+				header.title = textPipe(buttonsAndText[header.textID]);
+			}
+		});
 
 		window.scrollTo(0, 0);
 
@@ -154,7 +180,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 			.subscribe({
 				next: data => {
 					if (typeof data === 'string') {
-						alert('לא ניתן להציג את המלאי');
+						alert(this.errorMessage);
 						history.back();
 						return;
 					}
@@ -162,7 +188,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 					this.inventory$.next(data.recordset);
 				},
 				error: err => {
-					alert('לא ניתן להציג את המלאי');
+					alert(this.errorMessage);
 					history.back();
 				},
 			});

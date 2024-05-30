@@ -94,43 +94,39 @@ export class LikutWarehouseComponent implements OnInit, OnDestroy {
 		};
 
 		const pathToButtonText = {
-			'/reprint': 'שלח להדפסה',
-			'/delete': 'הוצא',
-			'/create': 'המשך',
-			'/transfer': 'המשך',
+			'/reprint': 'pallet-reprint-confirm-button',
+			'/delete': 'pallet-send-out-confirm-button',
+			'/create': 'create-pallet-confirm-button',
+			'/transfer': 'pallet-transfer-confirm-button',
 		};
 
 		// get title from observable, but before the switch statement
 		this._likutWarehouse.buttonsAndText$.pipe(take(1)).subscribe(val => {
-			data = { ...data, titleToDisplay: val[pathToTitleTextID[path]].main };
+			data = { ...data, titleToDisplay: val[pathToTitleTextID[path]].main, buttonText: val[pathToButtonText[path]].main };
 		});
 
 		switch (path) {
 			case '/reprint':
 				data = {
 					...data,
-					buttonText: 'שלח להדפסה',
 					mode: 'reprint',
 				};
 				break;
 			case '/delete':
 				data = {
 					...data,
-					buttonText: 'הוצא',
 					mode: 'delete-sendPalletOut',
 				};
 				break;
 			case '/create':
 				data = {
 					...data,
-					buttonText: 'המשך',
 					mode: 'create-chooseProduct',
 				};
 				break;
 			case '/transfer':
 				data = {
 					...data,
-					buttonText: 'המשך',
 					mode: 'transfer-chooseWarehouse',
 				};
 				break;
