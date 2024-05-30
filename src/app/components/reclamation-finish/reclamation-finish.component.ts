@@ -87,16 +87,12 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy {
 		}
 
 		this._reclamation.getReclamationReasons();
-		this._reclamation.sugRecReasons$.subscribe(console.log);
-		this.reclamationReasons$.subscribe(console.log);
 	}
 
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
 	}
-
-	async handlePopulateInfo() {}
 
 	BackToProducts() {
 		history.back();

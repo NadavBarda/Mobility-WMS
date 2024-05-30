@@ -24,7 +24,7 @@ import { LikutService } from 'src/app/services/likut.service';
 				<tbody>
 					<tr *ngFor="let scan of _likut.scansDisplay$ | async">
 						<td>{{ scan.barcode }}</td>
-						<td>{{ scan.weight }}</td>
+						<td>{{ scan.weight | number : '1.0-3' }}</td>
 						<td>{{ scan.time | date : 'HH:mm:ss' }}</td>
 						<td>
 							<button mat-icon-button (click)="_likut.handleRemoveScanFromHistory(scan.id)"><mat-icon color="primary">close</mat-icon></button>

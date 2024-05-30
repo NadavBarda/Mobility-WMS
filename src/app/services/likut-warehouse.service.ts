@@ -25,20 +25,90 @@ export const LIKUT_WAREHOUSE_ADMIN_TYPES = ['melaketwarehouse'] as const;
 
 export const defaultButtonsText = {
 	main_pallets: 'משטחים',
-	main_inventory_report: 'מלאי זמין',
+
+	// pallet-reprint
 	'pallet-reprint': 'הדפסת תוויות',
-	'pallet-send-out': 'הוצאת משטח',
-	'create-pallet': 'משטח חדש',
-	'pallet-transfer': 'העברת משטח',
 	'pallet-reprint-title': 'הדפסת תוויות',
-	'pallet-reprint-confirm': 'הדפסת תוויות',
-	'pallet-send-out-title': 'הוצאת משטח',
-	'create-pallet-title': 'משטח חדש',
-	'pallet-transfer-title': 'העברת משטח',
-	'pallet-reprint-pallet-select': 'משטח',
+	'pallet-reprint-pallet-select-label': 'משטח',
 	'pallet-reprint-pallet-select-placeholder': 'הקלד משטח',
-	'pallet-reprint-printer-select': 'מדפסת',
+	'pallet-reprint-printer-select-label': 'מדפסת',
 	'pallet-reprint-printer-select-placeholder': 'בחר מדפסת',
+	'pallet-reprint-confirm-button': 'שלח להדפסה',
+	'pallet-reprint-success-message': 'ההדפסה נשלחה בהצלחה!',
+
+	// pallet-transfer
+	'pallet-transfer': 'העברת משטח',
+	'pallet-transfer-title': 'העברת משטח',
+	'pallet-transfer-confirm-button': 'המשך',
+	'pallet-transfer-warehouse-select-label': 'מחסן',
+	'pallet-transfer-warehouse-select-placeholder': 'בחר מחסן',
+	'pallet-transfer-title-next-stage': 'העברת משטח',
+	'pallet-transfer-title-next-stage-button': 'העבר',
+	'pallet-transfer-palletID-label': 'משטח',
+	'pallet-transfer-palletID-placeholder': 'הקלד משטח',
+	'pallet-transfer-pallet-list-productID-label': 'קוד',
+	'pallet-transfer-pallet-list-palletID-label': 'משטח',
+	'pallet-transfer-pallet-list-tokef-label': 'תוקף',
+	'pallet-transfer-success-message': 'המשטח הועבר בהצלחה!',
+
+	// pallet-send-out
+	'pallet-send-out': 'הוצאת משטח',
+	'pallet-send-out-title': 'הוצאת משטח',
+	'pallet-send-out-confirm-button': 'המשך',
+	'pallet-send-out-palletID-label': 'משטח',
+	'pallet-send-out-palletID-placeholder': 'הקלד משטח',
+	'pallet-send-out-pallet-list-productID-label': 'קוד',
+	'pallet-send-out-pallet-list-palletID-label': 'משטח',
+	'pallet-send-out-pallet-list-tokef-label': 'תוקף',
+	'pallet-send-out-success-message': 'המשטח הוצא בהצלחה!',
+
+	// create-pallet
+	'create-pallet': 'משטח חדש',
+	'create-pallet-title': 'משטח חדש',
+	'create-pallet-confirm-button': 'המשך',
+	'create-pallet-product-select-label': 'פריט',
+	'create-pallet-product-select-placeholder': 'בחר פריט',
+	'create-pallet-barcode-label': 'ברקוד',
+	'create-pallet-productID-label': 'קוד פריט',
+	'create-pallet-itempack-label': 'כמות בקרטון',
+	'create-pallet-tokef-datepicker-label': 'תוקף',
+	'create-pallet-packperpallet-label': 'אריזות במשטח',
+	'create-pallet-warehouse-select-label': 'מחסן',
+	'create-pallet-warehouse-select-placeholder': 'בחר מחסן',
+	'create-pallet-printer-select-label': 'מדפסת',
+	'create-pallet-printer-select-placeholder': 'בחר מדפסת',
+	'create-pallet-palletnum-label': 'מס משטחים',
+	'create-pallet-next-stage-button': 'צור משטח',
+	'create-pallet-success-message': 'המשטח נוצר בהצלחה!',
+	'create-pallet-success-palletIDs': 'מספרי משטחים',
+
+	// snackbar
+	'snackbar-pallet-already-in-list': 'משטח זה כבר קיים ברשימה זאת',
+	'snackbar-pallet-cant-be-added': 'משטח זה אינו ניתן להעברה',
+	'snackbar-network-error': 'ישנה תקלת תקשורת, נסו שנית',
+	'snackbar-multiple-products-found': 'נמצאו מספר מוצרים עם ברקוד זה',
+	'snackbar-product-not-found': 'לא נמצא מוצר עם הברקוד הזה',
+
+	//inventory-report
+	main_inventory_report: 'מלאי זמין',
+	'inventory-report-reset': 'איפוס',
+	'inventory-report-search-placeholder': 'חפש',
+	'inventory-report-no-product-name': 'ללא שם',
+	'inventory-report-palletID-label': 'משטח',
+	'inventory-report-tokef-label': 'תאריך תוקף',
+	'inventory-report-packQTY-label': 'כמות',
+	'inventory-report-warehouse-select-label': 'מחסנים',
+	'inventory-report-request-error': 'לא ניתן להציג את המלאי',
+	'inventory-report-productID-header': 'מק"ט',
+	'inventory-report-product-name-header': 'שם פריט',
+	'inventory-report-warehouse-header': 'מחסן',
+	'inventory-report-quantity-header': 'מלאי',
+	'inventory-report-tokef-header': 'תוקף',
+
+	// general
+	'general-error-sending-request': 'אירעה שגיאה בשליחת הבקשה',
+	'close-button': 'סגור',
+	'required-field': 'שדה חובה',
 };
 
 @Injectable({

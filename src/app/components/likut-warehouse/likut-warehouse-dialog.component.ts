@@ -31,6 +31,7 @@ import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service'
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
 import { MAX_INT32 } from 'src/app/Utility/constants';
+import { environment } from 'src/environments/environment';
 import { v4 as uuid } from 'uuid';
 
 @Component({
@@ -99,25 +100,10 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		max: new Date(new Date().setFullYear(new Date().getFullYear() + 50)),
 	};
 
-	isReprintFormValid$ = this.reprintForm.statusChanges.pipe(
-		startWith(this.reprintForm.status),
-		map(status => status === 'VALID'),
-	);
-
-	isCreateChooseProductFormValid$ = this.chooseProductForm.statusChanges.pipe(
-		startWith(this.chooseProductForm.status),
-		map(status => status === 'VALID'),
-	);
-
-	isCreatePalletFormValid$ = this.createPalletForm.statusChanges.pipe(
-		startWith(this.createPalletForm.status),
-		map(status => status === 'VALID'),
-	);
-
-	isTransferChooseWarehouseFormValid$ = this.chooseWarehouseForm.statusChanges.pipe(
-		startWith(this.chooseWarehouseForm.status),
-		map(status => status === 'VALID'),
-	);
+	isReprintFormValid$ = this._isFormValid$(this.reprintForm);
+	isCreateChooseProductFormValid$ = this._isFormValid$(this.chooseProductForm);
+	isCreatePalletFormValid$ = this._isFormValid$(this.createPalletForm);
+	isTransferChooseWarehouseFormValid$ = this._isFormValid$(this.chooseWarehouseForm);
 
 	scannedPallets$ = new BehaviorSubject<LikutPalletValidation[]>([]);
 	isTransferPalletFormValid$ = this.scannedPallets$.pipe(map(pallets => pallets.length > 0));
@@ -154,20 +140,16 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 
 	loadingState$ = new BehaviorSubject<LoadingStatuses>('idle');
 
-	successMessage$ = this.dialogMode$.pipe(
-		map(mode => {
-			switch (mode) {
-				case 'reprint':
-					return 'ההדפסה נשלחה בהצלחה!';
-				case 'create-createPallet':
-					return 'המשטח נוצר בהצלחה!';
-				case 'transfer-transferPallet':
-					return 'המשטח הועבר בהצלחה!';
-				case 'delete-sendPalletOut':
-					return 'המשטח הוצא בהצלחה!';
-				default:
-					return '';
-			}
+	successMessage$ = combineLatest([this.dialogMode$, this._likutWarehouse.buttonsAndText$]).pipe(
+		map(([mode, buttonsAndText]) => {
+			const modeToTextID = {
+				reprint: 'pallet-reprint-success-message',
+				'create-createPallet': 'create-pallet-success-message',
+				'transfer-transferPallet': 'pallet-transfer-success-message',
+				'delete-sendPalletOut': 'pallet-send-out-success-message',
+			};
+			if (!modeToTextID[mode]) return '';
+			return buttonsAndText[modeToTextID[mode]].main + (buttonsAndText[modeToTextID[mode]].sub ? ' - ' + buttonsAndText[modeToTextID[mode]].sub : '');
 		}),
 	);
 
@@ -183,6 +165,10 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		this._barcode.updateCharacters();
 
 		this.handleFilterCharactersFromAllInputs();
+
+		// if (environment.development){
+		// 	this.loadingState$.next('success')
+		// }
 
 		this._likutWarehouse.lastPrinterSelected$.pipe(take(1)).subscribe(printer => {
 			this.reprintForm.controls.printer.setValue(printer?.PrinterID || null);
@@ -224,10 +210,9 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 						});
 					break;
 				case 'create-chooseProduct':
-					this._barcode
-						.createBarcodeStream()
+					combineLatest([this._barcode.createBarcodeStream(), this._likutWarehouse.buttonsAndText$])
 						.pipe(takeUntil(this.destroy$))
-						.subscribe(barcode => {
+						.subscribe(([barcode, buttonsAndText]) => {
 							const product = this._likutWarehouse.products$.value.filter(p => p.Barcode === barcode);
 							if (product.length === 1) {
 								this.chosenProduct$.next(product[0]);
@@ -236,7 +221,10 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 							}
 
 							if (product.length > 1) {
-								this.snackbar.open('נמצאו מספר מוצרים עם ברקוד זה', 'סגור', {
+								const message =
+									buttonsAndText['snackbar-multiple-products-found'].main +
+									(buttonsAndText['snackbar-multiple-products-found'].sub ? ' - ' + buttonsAndText['snackbar-multiple-products-found'].sub : '');
+								this.snackbar.open(message, 'סגור', {
 									direction: 'rtl',
 									panelClass: 'snackbar',
 									duration: 3000,
@@ -245,7 +233,9 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 								return;
 							}
 
-							this.snackbar.open('לא נמצא מוצר עם הברקוד הזה', 'סגור', {
+							const message =
+								buttonsAndText['snackbar-product-not-found'].main + (buttonsAndText['snackbar-product-not-found'].sub ? ' - ' + buttonsAndText['snackbar-product-not-found'].sub : '');
+							this.snackbar.open(message, 'סגור', {
 								direction: 'rtl',
 								panelClass: 'snackbar',
 								duration: 3000,
@@ -262,45 +252,47 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 					break;
 				case 'create-createPallet':
 					// TODO handle barcode scanner
-					this.title$.next('משטח חדש');
-					this.buttonText$.next('צור משטח');
+					this._likutWarehouse.buttonsAndText$.pipe(take(1)).subscribe(buttonsAndText => {
+						this.title$.next(buttonsAndText['create-pallet-title'].main);
+						this.buttonText$.next(buttonsAndText['create-pallet-next-stage-button'].main);
+					});
 					break;
 
 				case 'transfer-transferPallet':
 				case 'delete-sendPalletOut':
-					if (this.dialogMode$.value === 'transfer-transferPallet') {
-						this.title$.next('העברת משטח');
-						this.buttonText$.next('העבר');
-					}
+					this._likutWarehouse.buttonsAndText$.pipe(take(1)).subscribe(buttonsAndText => {
+						if (this.dialogMode$.value === 'transfer-transferPallet') {
+							this.title$.next(buttonsAndText['pallet-transfer-title-next-stage'].main);
+							this.buttonText$.next(buttonsAndText['pallet-transfer-title-next-stage-button'].main);
+						}
+					});
+
 					this.palletIDStream$
 						.pipe(
 							takeUntil(this.destroy$),
-							withLatestFrom(this.scannedPallets$),
-							concatMap(([PaletteID, scannedPallets]) =>
+							withLatestFrom(this.scannedPallets$, this._likutWarehouse.buttonsAndText$),
+							concatMap(([PaletteID, scannedPallets, buttonsAndText]) =>
 								iif(
 									// sql server column type is int, so we need to check if the value is within the range of int32
 									() => +PaletteID <= MAX_INT32 && !scannedPallets.some(p => p.PaletteID === +PaletteID),
 									this._likutWarehouse.checkIfPalletIDValid(PaletteID).pipe(
-										map(pallet => ({ PaletteID, pallet, networkError: false })),
+										map(pallet => ({ PaletteID, pallet, networkError: false, buttonsAndText })),
 										catchError(error => {
-											// Handle the network error here
-											console.error(error);
-
-											this.snackbar.open('ישנה תקלת תקשורת, נסו שנית', 'סגור', {
+											this.snackbar.open(buttonsAndText['snackbar-network-error'].main, 'סגור', {
 												direction: 'rtl',
 												panelClass: 'snackbar',
 												duration: 3000,
 											});
-											return of({ PaletteID, pallet: null, networkError: true });
+											return of({ PaletteID, pallet: null, networkError: true, buttonsAndText });
 										}),
 									),
-									of({ PaletteID, pallet: null, networkError: false }),
+									of({ PaletteID, pallet: null, networkError: false, buttonsAndText }),
 								),
 							),
-							tap(({ PaletteID, pallet, networkError }) => {
+							tap(({ PaletteID, pallet, networkError, buttonsAndText }) => {
 								if (!PaletteID || networkError) return;
 								if (this.scannedPallets$.value.some(p => p.PaletteID === +PaletteID)) {
-									this.snackbar.open('משטח זה כבר קיים ברשימה זאת', 'סגור', {
+									this.snackbar.open(buttonsAndText['snackbar-pallet-already-in-list'].main, 'סגור', {
 										direction: 'rtl',
 										panelClass: 'snackbar',
 										duration: 3000,
@@ -312,7 +304,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 									return;
 								}
 								if (!pallet) {
-									this.snackbar.open('משטח זה אינו ניתן להעברה', 'סגור', {
+									this.snackbar.open(buttonsAndText['snackbar-pallet-cant-be-added'].main, 'סגור', {
 										direction: 'rtl',
 										panelClass: 'snackbar',
 										duration: 3000,
@@ -508,9 +500,6 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 			case 'transfer-chooseWarehouse':
 				this.dialogMode$.next('transfer-transferPallet');
 				break;
-			// case 'delete-chooseWarehouse':
-			// 	this.dialogMode$.next('delete-sendPalletOut');
-			// 	break;
 			case 'delete-sendPalletOut':
 			case 'transfer-transferPallet':
 				this.sendTransferPalletRequest();
@@ -522,7 +511,8 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	}
 
 	handleFilterCharactersFromAllInputs() {
-		const char = '*';
+		// TODO handle both prefix and suffix, currently only prefix
+		const char = this._barcode.barcodePrefixCharacter;
 		const initiateSubscription = (control: AbstractControl) => {
 			control.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(newValue => {
 				if (!newValue) return;
@@ -531,16 +521,18 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 				control.setValue(newValue, { emitEvent: false });
 			});
 		};
-
-		initiateSubscription(this.reprintForm.controls.pallet);
-		initiateSubscription(this.reprintForm.controls.printer);
-		initiateSubscription(this.createPalletForm.controls.palletNum);
-		initiateSubscription(this.createPalletForm.controls.packsPerPallet);
-		initiateSubscription(this.createPalletForm.controls.printer);
-		initiateSubscription(this.createPalletForm.controls.warehouse);
-		initiateSubscription(this.chooseProductForm.controls.product);
-		initiateSubscription(this.chooseWarehouseForm.controls.warehouse);
-		initiateSubscription(this.transferOrSendoutPalletForm.controls.pallet);
+		const controls = [
+			this.reprintForm.controls.pallet,
+			this.reprintForm.controls.printer,
+			this.createPalletForm.controls.palletNum,
+			this.createPalletForm.controls.packsPerPallet,
+			this.createPalletForm.controls.printer,
+			this.createPalletForm.controls.warehouse,
+			this.chooseProductForm.controls.product,
+			this.chooseWarehouseForm.controls.warehouse,
+			this.transferOrSendoutPalletForm.controls.pallet,
+		];
+		controls.forEach(initiateSubscription);
 	}
 
 	private _filter<T>(value: string | number, array: T[], keys: Array<keyof T extends string ? keyof T : never>): T[] {
@@ -554,5 +546,12 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 			}
 			return false;
 		});
+	}
+
+	private _isFormValid$(form: FormGroup) {
+		return form.statusChanges.pipe(
+			startWith(form.status),
+			map(status => status === 'VALID'),
+		);
 	}
 }
