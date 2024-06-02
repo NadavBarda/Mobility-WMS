@@ -25,9 +25,7 @@
 		"zip:with-assets": "cd ./scripts/ && npm run zip:with-assets",
 		"zip:no-assets": "cd ./scripts/ && npm run zip:no-assets",
 		"open-PR-wth-schedule": "node ./scripts/open-pr-on-github.js",
-		"switch-nvm-version": "nvm use 16.14.2",
-		"prepare": "husky",
-		"bump-version": "node .husky/bump-version.js"
+		"switch-nvm-version": "nvm use 16.14.2"
 	},
 	"private": true,
 	"dependencies": {
@@ -76,7 +74,6 @@
 		"eslint-config-prettier": "^8.5.0",
 		"eslint-plugin-import": "^2.29.1",
 		"eslint-plugin-prettier": "^4.2.1",
-		"husky": "^9.0.11",
 		"jasmine-core": "~4.1.0",
 		"ngx-spec": "^2.1.5",
 		"node-sass": "^7.0.1",

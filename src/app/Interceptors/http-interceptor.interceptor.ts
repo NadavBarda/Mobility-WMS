@@ -8,7 +8,7 @@ import { RALLYANCE_RECLAMATION_APP_PATH } from '../services/reclamation.service'
 export class LoadingInterceptor implements HttpInterceptor {
 	constructor(private _loading: LoadingService) {}
 
-	private readonly openPopupInThesePaths = ['alert', 'likut', 'truck-loading', 'truck-distribution', 'activ', 'planned-vs-unplanned', RALLYANCE_RECLAMATION_APP_PATH];
+	private readonly openPopupInThesePaths = ['alert', 'activ', RALLYANCE_RECLAMATION_APP_PATH];
 
 	intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
 		for (const path of this.openPopupInThesePaths) {
