@@ -23,7 +23,6 @@ import { TruckDistributionNavigation, TruckDistributionUsers } from 'src/app/Int
 import { UserService } from 'src/app/services/user.service';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { StorageService } from 'src/app/services/storage.service';
-import { SubAppModes } from '../likut-clients/likut-clients.component';
 import { AppStyleService } from 'src/app/services/app-style.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { CustomerInformationOverrideModalComponent } from './customerInformationPopup.component';
@@ -1116,16 +1115,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		}
 		localStorage.removeItem('lastupdate');
 		this._storage.storeLocalDBUpdate('Updating', true, { compressLZ: false });
-		const likut = this._likut.isLikutAppActiveWithAlternateRoutes$.value;
-		const trucks = this._truckLoading.isTruckLoadingOrTruckDistributionAppsActive$.value;
-		if (likut || trucks) {
-			let path: SubAppModes;
-			if (likut) path = 'likut';
-			if (this._truckLoading.canStartDistribution) path = 'truck-distribution';
-			if (this._truckLoading.canStartLoading) path = 'truck-loading';
-			this.router.navigate([path, 'clients']);
-			return;
-		}
+
 		this.handleNavigateToClientsPage();
 	}
 
@@ -1187,30 +1177,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			this.showClientsButton = Suppliers !== '2' || !!this.AllClients.filter(ac => !ac.CE4 || !ac.CE4.toLowerCase().includes('supplier')).length;
 		}
 	}
-
-	// downloadImage(src,filename){
-	//   const image = new Image();
-	//   image.crossOrigin = 'Anonymous';
-
-	//   image.onload = function(){
-
-	//     const canvas = document.createElement('canvas'),
-	//     context = canvas.getContext('2d');
-
-	//     canvas.height = this['naturalHeight'];
-	//     canvas.width = this['naturalWidth'];
-	//     context.drawImage((this as HTMLImageElement), 0, 0);
-	//     const dataURL = canvas.toDataURL('image/jpeg'),
-	//           a = document.createElement('a')
-	//     a.href = dataURL
-	//     a.download = filename+'.jpg'
-	//     document.body.appendChild(a)
-	//     a.click()
-	//     document.body.removeChild(a)
-	//  };
-
-	//  image.src = src;
-	// }
 
 	@ViewChild('clickToLogoutElement', { static: true }) clickToLogoutElement: ElementRef;
 

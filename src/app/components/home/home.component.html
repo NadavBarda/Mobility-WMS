@@ -9,12 +9,7 @@
 	>
 		<div class="page">
 			<div class="header header-home">
-				<!-- <span style="position:absolute;bottom:-1rem;left:50%;translate:-50%">{{this.online ? 'ONLINE' : 'OFFLINE'}}</span> -->
 				<div class="nav-button">
-					<!-- <div class="nav-button__link-arrow image">
-            <img src="/assets/images/arrow-back.svg" alt="התנתק">
-          </div>
-          <a class="nav-button__link" (click)="DisconnectAndMoveToLogin()"> התנתק </a> -->
 					<div class="call-control" (click)="router.navigate(['help'])" *ngIf="Admin && !isB2BAgent && Admin !== 'Catalog'">
 						<span class="call-control__text"> קריאת שירות </span>
 						<img width="auto" height="16px" src="/assets/images/bell.svg" alt="''" class="call-control__icon" />
@@ -413,22 +408,7 @@
 		</div>
 	</div>
 
-	<!-- markup for popup -->
-	<!-- <div class="popup" *ngIf="DisconnectPop && LoggoutPop === false">
-		<div class="overlay"></div>
-		<div class="order-cart__popup popup__content">
-			<div class="popup__close" (click)="NoDisconnect()"></div>
-			<div class="order-cart__popup-image image">
-				<img src="/assets/images/basket/cancel-icon.gif" alt="photo" />
-			</div>
-			<h2 class="order-cart__popup-title">ברצונך להתנתק ?</h2>
-			<h2 class="order-cart__popup-title">כל התעודות הפתוחות יימחקו</h2>
-			<div class="order-cart__popup-block row">
-				<button class="order-cart__popup-button order-cart__popup-button_send" (click)="NoDisconnect()">לא, חזור</button>
-				<button class="order-cart__popup-button" (click)="YesDisconnect()">כן, התנתק</button>
-			</div>
-		</div>
-	</div> -->
+
 
 	<div class="popup" *ngIf="LoggoutPop">
 		<div class="overlay"></div>
@@ -438,78 +418,6 @@
 			</div>
 		</div>
 	</div>
-
-	<!-- <div class="popup" *ngIf="isNewTruckDistributionTaskPopupOpen$ | async">
-		<div class="overlay"></div>
-		<div class="order-cart__popup popup__content">
-			<div class="popup__close" (click)="togglePopupTruckDistributionNewTask('close')"></div>
-			<h2 class="order-cart__popup-title">הפק משימה</h2>
-			<div class="order-cart__popup-block row" [ngSwitch]="truckDistributionNewTaskSubmitStatus$ | async">
-				<form class="grid row" *ngSwitchCase="'idle'" style="place-items: center" [formGroup]="truckDistributionNewTaskForm" dir="rtl" (ngSubmit)="handleTruckDistributionNewTaskFormSubmit()">
-					<mat-form-field color="primary">
-						<mat-label>בחר לקוח</mat-label>
-						<input type="text" placeholder="לקוח" matInput [matAutocomplete]="autoClient" formControlName="client" />
-						<mat-autocomplete autoActiveFirstOption #autoClient="matAutocomplete">
-							<mat-option *ngFor="let client of allClientsDisplay$ | async" [value]="client.ClientId">
-								<span style="unicode-bidi: isolate">{{ client.ClientId }}</span> -
-								<span style="unicode-bidi: isolate">{{ client.Client_Name }}</span>
-							</mat-option>
-						</mat-autocomplete>
-						<mat-error>{{ handleErrorText('client') }}</mat-error>
-					</mat-form-field>
-					<mat-form-field color="primary" style="max-width: 180px">
-						<mat-label>בחר תאריך יעד</mat-label>
-						<input [min]="today" readonly="true" formControlName="date" matInput [matDatepicker]="picker" (click)="picker.open()" />
-						<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-						<mat-datepicker #picker></mat-datepicker>
-					</mat-form-field>
-					<mat-form-field color="primary" dir="rtl">
-						<mat-label dir="rtl">שיוך</mat-label>
-						<input type="text" placeholder="נהג" matInput [matAutocomplete]="autoAgent" formControlName="agent" />
-						<mat-autocomplete autoActiveFirstOption #autoAgent="matAutocomplete">
-							<mat-option *ngFor="let agent of allAgentsDisplay$ | async" [value]="agent.AgentID">
-								<span style="unicode-bidi: isolate">{{ agent.AgentID }}</span> -
-								<span style="unicode-bidi: isolate">{{ agent.UserName }}</span>
-							</mat-option>
-						</mat-autocomplete>
-						<mat-error>{{ handleErrorText('agent') }}</mat-error>
-					</mat-form-field>
-					<mat-form-field color="primary">
-						<mat-label>סוג משימה</mat-label>
-						<mat-select formControlName="typeofTask">
-							<mat-option *ngFor="let task of typeofTasks$ | async" [value]="task.type" style="direction: rtl">
-								{{ task.name }}
-							</mat-option>
-						</mat-select>
-						<mat-error>יש לבחור אחד</mat-error>
-					</mat-form-field>
-					<mat-form-field color="primary">
-						<mat-label>הערות למשימה</mat-label>
-						<textarea style="min-height: 100px" formControlName="remarks" matInput placeholder="הערות"></textarea>
-					</mat-form-field>
-					<div class="row gap justify-align-center">
-						<button mat-raised-button type="submit" color="primary">אישור</button>
-						<button mat-raised-button type="button" (click)="togglePopupTruckDistributionNewTask('close')">ביטול</button>
-					</div>
-				</form>
-				<div class="grid justify-align-center row">
-					<mat-spinner *ngSwitchCase="'loading'"></mat-spinner>
-					<div *ngSwitchCase="'success'" class="row grid gap">
-						<div class="valid-color order-cart__popup-title">המשימה נוצרה בהצלחה!</div>
-						<div class="order-process__image image" style="width: min(300px, 75vw)">
-							<img src="/assets/images/basket/process/save.gif" alt="photo" />
-						</div>
-						<button mat-raised-button color="primary" (click)="truckDistributionNewTaskSubmitStatus$.next('idle')">אישור</button>
-					</div>
-					<div *ngSwitchCase="'error'" class="row grid gap">
-						<div class="invalid-color">אירעה שגיאה בעת יצירת המשימה, נסו שנית מאוחר יותר</div>
-						<button mat-raised-button (click)="truckDistributionNewTaskSubmitStatus$.next('idle')">הבנתי</button>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div> -->
-	<!-- end markup for popup -->
 
 	<!-- markup for popup -->
 	<div class="popup" *ngIf="HasMultiplleCompanysPop">

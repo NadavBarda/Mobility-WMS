@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { SubAppModes } from '../components/likut-clients/likut-clients.component';
+// import { SubAppModes } from '../components/likut-clients/likut-clients.component';
 import { LikutKabalaStatus, LikutStatus } from '../Interfaces/likut';
 import { LikutService } from '../services/likut.service';
 
@@ -8,7 +8,7 @@ import { LikutService } from '../services/likut.service';
 })
 export class TaskTextPipe implements PipeTransform {
 	constructor(private _likut: LikutService) {}
-	transform(value: LikutStatus | LikutKabalaStatus, type: SubAppModes, isLockedOrderForDistribution?: boolean): string {
+	transform(value: LikutStatus | LikutKabalaStatus, type: string, isLockedOrderForDistribution?: boolean): string {
 		if (type === 'truck-distribution') {
 			if (isLockedOrderForDistribution) {
 				return 'שמור';

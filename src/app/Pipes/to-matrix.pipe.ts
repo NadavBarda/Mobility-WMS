@@ -1,7 +1,7 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-	name: 'toMatrix'
+	name: 'toMatrix',
 })
 export class ToMatrixPipe implements PipeTransform {
 	transform<T>(arr: T[], n: number): T[][] {

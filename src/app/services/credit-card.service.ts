@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 // import creditCardType, { getTypeInfo, types as CardType } from 'credit-card-type';
 import { BehaviorSubject, defer, Observable } from 'rxjs';
-import { CreditFormValues } from '../components/credit-card-payment/credit-card-payment.component';
+// import { CreditFormValues } from '../components/credit-card-payment/credit-card-payment.component';
 import { CreditOrderDoctypes, CreditParameters, ReceiptBodyWithPayment } from '../Interfaces/credit-payment';
 import { StoreService } from './store.service';
 
@@ -13,7 +13,7 @@ export class CreditCardService {
 	constructor(private http: HttpClient, private _ss: StoreService) {}
 	parameters$ = new BehaviorSubject<CreditParameters | {}>({});
 
-	creditCardFormValues$ = new BehaviorSubject<CreditFormValues>({});
+	creditCardFormValues$ = new BehaviorSubject<any>({});
 
 	refreshParameters$: Observable<CreditParameters> = defer(
 		() =>

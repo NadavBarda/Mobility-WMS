@@ -17,14 +17,14 @@ export type ReportDashboardItemInput = {
 })
 export class ReportDashboardItemComponent implements OnInit {
 	@Input() requiredProperties: Partial<ReportDashboardItemInput> = {};
-	@Input() ignoreClick: boolean = false;
+	@Input() ignoreClick = false;
 	// @Input() maxWidth: number = 0;
 
 	path: string | string[] = '';
 	text = '';
 	icon = '';
 
-	isBlocked: boolean = false;
+	isBlocked = false;
 
 	iconDictionary = icons;
 

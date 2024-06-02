@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { ProductDisplayLikutOrTruck } from '../components/likut-task/likut-task.component';
+// import { ProductDisplayLikutOrTruck } from '../components/likut-task/likut-task.component';
 import { StoreService } from '../services/store.service';
 
 @Pipe({
@@ -17,7 +17,7 @@ export class AreQuantitiesDifferentPipe implements PipeTransform {
 	private isTruckLoading = location.pathname.includes('truck-loading');
 	// private isTruckDistribution = location.pathname.includes('truck-distribution');
 
-	transform(mainValue: ProductDisplayLikutOrTruck, mode: 'truck' | 'likut', quantityType?: 'single' | 'pack' | 'both'): boolean {
+	transform(mainValue: any, mode: 'truck' | 'likut', quantityType?: 'single' | 'pack' | 'both'): boolean {
 		//truck path
 		if (mode.includes('truck') && 'truckTask' in mainValue && 'PODQuantity' in mainValue.truckTask) {
 			if (this.isTruckLoading) return false;

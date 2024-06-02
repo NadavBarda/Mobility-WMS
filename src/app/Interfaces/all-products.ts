@@ -86,7 +86,7 @@ export interface AllOrder {
 	GroupSum?: string;
 	NetPrice?: number;
 }
-export interface AllOrderOverwrites extends Partial<AllOrder> {}
+export type AllOrderOverwrites = Partial<AllOrder>;
 
 // Product State In All Order - Translations
 // Not fully implemented

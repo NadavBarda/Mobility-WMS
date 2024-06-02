@@ -11,8 +11,8 @@ export type SliderToggleChangeEvent = 'label' | 'prefix';
 export class SliderToggleComponent {
 	@ViewChild('slider') slider: MatSlideToggle;
 
-	@Input() label: string = '';
-	@Input() prefixLabel: string = '';
+	@Input() label = '';
+	@Input() prefixLabel = '';
 
 	@Input() color: 'primary' | 'accent' | 'warn' = 'primary';
 

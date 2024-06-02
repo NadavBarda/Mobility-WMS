@@ -70,7 +70,7 @@ export class MustIncludeProductsService {
 		return { result, productIds };
 	}
 
-	cleanup(){
+	cleanup() {
 		this.relevantMustIncludeProductsForCurrentTeuda$.next([]);
 	}
 
@@ -126,7 +126,6 @@ export class MustIncludeProductsService {
 	}
 
 	fetchRelevantMustIncludeProductsForCurrentTeuda() {
-
 		if (this.relevantMustIncludeProductsForCurrentTeuda$.value.length) return;
 
 		const query = {

@@ -1567,14 +1567,6 @@ snack-bar-container.snack-bar {
 	}
 }
 
-.leaflet-touch .leaflet-control-attribution {
-	display: none;
-}
-
-.leaflet-control-zoom.leaflet-bar.leaflet-control {
-	z-index: 5;
-}
-
 @media (max-width: 359px) {
 	.filter-sort__row {
 		padding: 10px;

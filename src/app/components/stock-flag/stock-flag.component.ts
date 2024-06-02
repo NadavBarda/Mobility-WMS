@@ -14,9 +14,9 @@ import { StoreService } from 'src/app/services/store.service';
 export class StockFlagComponent {
 	@Input() product: Partial<Product>;
 	@Input() Stock: number;
-	@Input() ShowMlay: boolean = false;
+	@Input() ShowMlay = false;
 	@Input() Admin: AdminTypes | null;
-	@Input() showArrivalDate: boolean = true;
+	@Input() showArrivalDate = true;
 	@Input() isB2BLeasing = false;
 	@Input() isMoveStockInline = false;
 	@Input() BS: BelowStock;

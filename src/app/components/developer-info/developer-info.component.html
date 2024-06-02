@@ -14,7 +14,7 @@
 <p>Supports scroll behavior: {{ supportsScrollBehavior }}</p>
 
 <p>MatIcon Example</p>
-<div style="background: black;height:20px;width:20px;">
+<div style="background: black; height: 20px; width: 20px">
 	<mat-icon>barcode</mat-icon>
 </div>
 
@@ -64,19 +64,7 @@
 	<h2>Download Image</h2>
 	<button class="primary-button"><a [href]="downloadImageURL">Download</a></button>
 
-	<!-- <div>
-		<p>Total Entries: {{ ((entries$ | async) || '').length }}</p>
-		<button (click)="startDelete()">Start Deletion</button>
-		<p *ngIf="count">Total deleted: {{ count }}</p>
-	</div> -->
 
-	<!-- <div *ngFor="let entry of entries$ | async">
-		<p>{{ entry.data.name }}</p>
-		<div>
-			<button (click)="_idb.deleteData('myData', entry.id)">delete</button>
-			<button (click)="deleteAfterXSeconds(entry.id)">delete after 10 seconds</button>
-		</div>
-	</div> -->
 	<hr />
 
 	<h2>Barcode Scanning Test</h2>
@@ -95,23 +83,13 @@
 	</ng-template>
 	<div id="results"></div>
 
-	<!-- <div class="row">
-			<div class="col-md-12">
-			  <div class="text-center">
-				 <h3>
-					<video ></video>
-				 </h3>
-			  </div>
-			</div>
-		 </div> -->
+
 
 	<h2>PDF Document</h2>
 	<button class="primary-button" (click)="generate()">Show Screenshot Of Page</button>
 	<button class="primary-button" (click)="togglePDFPopup()">Show PDF Content</button>
 
 	<div class="pdf-wrapper">
-		<!-- <canvas style="border: 1px black solid; background-color: #fff" *ngIf="shouldShow" id="signature"></canvas> -->
-		<!-- <app-canvas-popup [pdfSRCInput$]="pdfSRC" *ngIf="shouldShowPDFPopup$ | async" (closeEvent)="togglePDFPopup()"></app-canvas-popup> -->
 	</div>
 	<button class="primary-button" *ngIf="shouldShowPDFPopup$ | async" (click)="downloadPDF()">Download PDF</button>
 </div>

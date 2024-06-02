@@ -180,7 +180,7 @@
 									<div class="order-step__product-row-title">מחלקות</div>
 									<div class="order-step__product-row-number">256524</div>
 								 </div> -->
-								<div class="order-step__product-block" *ngIf="!product.SpecialID; else specialBlock">
+								<div class="order-step__product-block" *ngIf="!product.SpecialID">
 									<div class="order-step__product-close" (click)="DeleteProductFromTeuda(product.ProductId, product.Product_Name)"></div>
 									<h2 class="order-step__product-title">
 										{{ product.Product_Name }}<br />
@@ -385,61 +385,7 @@
 										<div class="order-step__product-block-edit" (click)="remarkInput.focus()"></div>
 									</div>
 								</div>
-								<ng-template #specialBlock>
-									<div class="order-step__product-block">
-										<!-- <div class="order-step__product-close" ></div> -->
-										<h2 class="order-step__product-title">{{ product.SpecialName }}<br /></h2>
-										<div class="order-step__product-block-row justify-evenly">
-											<div class="order-step__product-block-col order-step__product-block-col_image image" (click)="handleOpenSpecialDialog(product.SpecialID)">
-												<img
-													src="{{ this._ss.CustomerInformation.CustImageDomain }}/SPECIAL{{ product.SpecialID | encodeURI }}.jpg"
-													class="ItemPic"
-													onerror="this.onerror=null; this.src=MOBILITY_LOGO"
-													alt="photo"
-												/>
-											</div>
-											<div *ngIf="!hasConcentratedSpecials" class="order-step__product-block-col order-step__product-block-col_input">
-												<div class="row" [ngClass]="{ expandable: product.TeudaQuantity > 9999 }">
-													<h3 class="order-product__product-block-count-title">כמות</h3>
-													<div class="order-product__product-block-count-row">
-														<button
-															class="order-product__product-block-count-button order-product__product-block-count-button_add"
-															(click)="changeSpecialQuantity(product.SpecialID, 'increment', 1)"
-														></button>
-														<input
-															class="order-product__product-block-count-input"
-															type="number"
-															placeholder="{{ product.quantity }}"
-															id="Special{{ product.SpecialID }}"
-															[attr.disabled]="true"
-														/>
-														<button class="order-product__product-block-count-button" (click)="changeSpecialQuantity(product.SpecialID, 'decrement', 1)"></button>
-													</div>
-												</div>
-											</div>
-										</div>
-										<div class="order-step__product-block-row row justify-evenly">
-											<div class="order-step__product-block-box">
-												<div class="order-step__product-block-box-title">מחיר מבצע</div>
-												<div class="order-step__product-block-box-price order-step__product-block-box-price_small">
-													{{ product.TeudaItemNetPrice / (product.dontDivideByQuantity ? 1 : product.quantity) | number : '1.0-2' : 'en-US' }}
-												</div>
-											</div>
-											<div class="order-step__product-block-box">
-												<div class="order-step__product-block-box-title">כמות בעגלה</div>
-												<div class="order-step__product-block-box-price order-step__product-block-box-price_small">
-													{{ product.quantity | number : '1.0-2' : 'en-US' }}
-												</div>
-											</div>
-											<div class="order-step__product-block-box" *ngIf="this._ss.SeeTotalPrice !== '1'">
-												<div class="order-step__product-block-box-title">סה"כ</div>
-												<div class="order-step__product-block-box-price order-step__product-block-box-price_green">
-													{{ product.TeudaTotalRow | number : '1.0-2' : 'en-US' }}
-												</div>
-											</div>
-										</div>
-									</div>
-								</ng-template>
+
 							</div>
 							<button class="order-step__block-button" (click)="showHideFirstStepFunctionNext()">המשך</button>
 						</div>
@@ -835,7 +781,7 @@
 				</div>
 			</div>
 			<ng-template #leasingBlock>
-				<app-branches-lookup [searchString]="searchString" (mikumCode)="mikumSelected($event)"></app-branches-lookup>
+				<!-- <app-branches-lookup [searchString]="searchString" (mikumCode)="mikumSelected($event)"></app-branches-lookup> -->
 			</ng-template>
 		</section>
 		<!-- end order step section -->
@@ -1077,7 +1023,7 @@
 			<div class="popup__close" (click)="toggleCreditCardPopup('close')" style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
 
 			<div>
-				<app-credit-card-payment (submitted)="handleCreditCardSubmit($event)" (resetted)="handleCreditCardFormReset()" [customText]="'אשר ושלח'"></app-credit-card-payment>
+				<!-- <app-credit-card-payment (submitted)="handleCreditCardSubmit($event)" (resetted)="handleCreditCardFormReset()" [customText]="'אשר ושלח'"></app-credit-card-payment> -->
 			</div>
 		</div>
 	</div>

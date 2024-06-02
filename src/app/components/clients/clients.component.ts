@@ -994,7 +994,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	CityChecked(City) {
-		let data = this.CityCheckedArray.find(ob => ob.City === City);
+		const data = this.CityCheckedArray.find(ob => ob.City === City);
 
 		if (data === undefined) {
 			this.CityCheckedArray.push({ City: City });
@@ -2097,7 +2097,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this.AllOrder = JSON.parse(localstorageCheck);
 
 					this._ss.DocType = doc;
-					let docname = this._doctype.getDoctypeName(+doc) || defaultNames[doc];
+					const docname = this._doctype.getDoctypeName(+doc) || defaultNames[doc];
 					this._ss.DocTypeName = docname;
 					this._ss.OneClientInfo = this.AllClientsSearch[x];
 					this.SentArray.push({
@@ -2132,7 +2132,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this.AllOrder = JSON.parse(localstorageCheck);
 
 					this._ss.DocType = doc;
-					let docname = this._doctype.getDoctypeName(+doc) || defaultNames[doc];
+					const docname = this._doctype.getDoctypeName(+doc) || defaultNames[doc];
 					this._ss.DocTypeName = docname;
 					this._ss.OneClientInfo = this.AllClientsSearch[x];
 					this.SentArray.push({
@@ -2162,7 +2162,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this.AllOrder = JSON.parse(localstorageCheck);
 
 					this._ss.DocType = doc;
-					let docname = this._doctype.getDoctypeName(+doc) || defaultNames[doc];
+					const docname = this._doctype.getDoctypeName(+doc) || defaultNames[doc];
 					this._ss.DocTypeName = docname;
 					this._ss.OneClientInfo = this.AllClientsSearch[x];
 					this.SentArray.push({
@@ -2194,7 +2194,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this.AllOrder = JSON.parse(localstorageCheck);
 
 					this._ss.DocType = doc;
-					let docname = this._doctype.getDoctypeName(+doc) || defaultNames[doc] || 'הזמנה';
+					const docname = this._doctype.getDoctypeName(+doc) || defaultNames[doc] || 'הזמנה';
 					this._ss.DocTypeName = docname;
 					this._ss.OneClientInfo = this.AllClientsSearch[x];
 					this.SentArray.push({
@@ -2308,7 +2308,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 
 		this.TotalSumOAllOrderPlusVat = this.TotalSumOAllOrder;
-		let y = (this.TotalSumOAllOrder * this._ss.OneClientInfo.CustVat) / 100;
+		const y = (this.TotalSumOAllOrder * this._ss.OneClientInfo.CustVat) / 100;
 		this.TotalSumOAllOrderPlusVat += y;
 
 		this.CustDiscountShow = this.TotalSumOAllOrder;
@@ -2479,7 +2479,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 						// weird logic block:
 						this.TotalSumOAllOrderPlusVat = this.TotalSumOAllOrder;
-						let y = (this.TotalSumOAllOrder * this._ss.OneClientInfo.CustVat) / 100;
+						const y = (this.TotalSumOAllOrder * this._ss.OneClientInfo.CustVat) / 100;
 						this.TotalSumOAllOrderPlusVat += y;
 
 						this.CustDiscountShow = this.TotalSumOAllOrder;

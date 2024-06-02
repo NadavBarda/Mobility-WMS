@@ -167,7 +167,7 @@ export interface AdminAgentsSalesThird extends AdminAgentsSalesSecond {
 	mm: number;
 }
 
-export interface BIReports extends Record<string, string | number> {}
+export type BIReports = Record<string, string | number>;
 
 export type VisitsPlannedVsUnplanned = {
 	ActivityID: string;

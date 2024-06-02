@@ -264,7 +264,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 							if (this._ss.AllOrdersDetailsClient !== null && this._ss.AllOrdersDetailsClient !== undefined && this._ss.AllOrdersDetailsClient.length !== 0) {
 								for (let x = 0; x < this._ss.AllOrdersDetailsClient.length; x++) {
 									if (this._ss.AllOrdersDetailsClient[x].Client_Id === this._ss.OneClientInfo.ClientId) {
-										let data = this.TeudotPerClient.find(ob => ob.TeudaNum === this._ss.AllOrdersDetailsClient[x].TeudaNum);
+										const data = this.TeudotPerClient.find(ob => ob.TeudaNum === this._ss.AllOrdersDetailsClient[x].TeudaNum);
 										if (data === undefined) {
 											this.TeudotPerClient.push(this._ss.AllOrdersDetailsClient[x]);
 										}
@@ -284,7 +284,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 				if (this._ss.AllOrdersDetailsClient !== null && this._ss.AllOrdersDetailsClient !== undefined && this._ss.AllOrdersDetailsClient.length !== 0) {
 					for (let x = 0; x < this._ss.AllOrdersDetailsClient.length; x++) {
 						if (this._ss.AllOrdersDetailsClient[x].Client_Id === this._ss.OneClientInfo.ClientId) {
-							let data = this.TeudotPerClient.find(ob => ob.TeudaNum === this._ss.AllOrdersDetailsClient[x].TeudaNum);
+							const data = this.TeudotPerClient.find(ob => ob.TeudaNum === this._ss.AllOrdersDetailsClient[x].TeudaNum);
 							if (data === undefined) {
 								this.TeudotPerClient.push(this._ss.AllOrdersDetailsClient[x]);
 							}
@@ -300,7 +300,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 		// get personal client remarks
 		this.handlePopulateAndInputClientRemark();
-		if (this._ss.openRemarksOnClientCardEntry){
+		if (this._ss.openRemarksOnClientCardEntry) {
 			this.isClientRemarkPopupOpen$.next(true);
 			this._ss.openRemarksOnClientCardEntry = false;
 		}

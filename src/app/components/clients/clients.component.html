@@ -584,51 +584,6 @@
 	<!-- end main menu markup -->
 </div>
 
-<!-- if didn't heve filters result -->
-<!-- <section class="shop-filter-empty" *ngIf="emptyResult">
-	<div class="container">
-		<div class="shop-filter-empty__row row">
-			<div class="shop-filter-empty__photo image">
-				<img src="/assets/images/shop-return/no-filters-result.gif" alt="photo" />
-			</div>
-			<h2 class="shop-filter-empty__title">אופס, לא מצאנו את מה שחיפשתם</h2>
-			<h2 class="shop-filter-empty__title">כדאי לבדוק איות או לנסות לחפש לפי פרמטר אחר</h2>
-		</div>
-	</div>
-</section> -->
-<!-- end if didn't heve filters result -->
-
-<!-- markup for popup -->
-<!-- <div class="popup"  *ngIf="shopRange">
-	<div class="overlay"></div>
-	<div class="shop-range__popup popup__content">
-		<div class="popup__close" (click)="showHidePopup(false)"></div>
-		<h2 class="shop-range__popup-title">חפש לקוחות קרובים</h2>
-		<div class="shop-range__block">
-			<div class="shop-range__box">
-				<input class="shop-range__input" type="range" min="0" max="50" value="0" step="10" orient="vertical" />
-				<ul class="shop-range__list">
-					<li class="shop-range__list-item">0 ק"מ</li>
-					<li class="shop-range__list-item shop-range__list-item_active">10 ק"מ</li>
-					<li class="shop-range__list-item">20 ק"מ</li>
-					<li class="shop-range__list-item">30 ק"מ</li>
-					<li class="shop-range__list-item">40 ק"מ</li>
-					<li class="shop-range__list-item">50 ק"מ</li>
-				</ul>
-			</div>
-		</div>
-		<div class="shop-range__block">
-			<button class="shop-range__button" (click)="showHidePopup(false)">צא לדרך</button>
-		</div>
-	</div>
-</div> -->
-<!-- end markup for popup -->
-
-<!-- button back to top -->
-<!-- <div class="back-top" (click)="ScrollUp()" style="z-index: 300"></div> -->
-<!-- end button back to top -->
-
-<!-- start markup for product detail add popup -->
 <div class="popup" *ngIf="shopFilterPop === true" style="z-index: 999">
 	<div class="overlay"></div>
 	<div class="product-detail-add__popup popup__content">
@@ -644,7 +599,6 @@
 						MoveToProductsOrderType(dtpc.DocType, dtpc.DocName, dtpc.IsShrion, dtpc.NoObligoCheck, dtpc.CheckMinPrice, dtpc.MustCustRem1, dtpc.MustCustRem2, dtpc.MustCustRem3, dtpc.MustCustRem4)
 					"
 				>
-					<!-- <button *ngIf="dtpc.DocType === 11" style="    position: absolute; right: -9%; top: 50%; translate: 0 -50%; scale: 0.7;" mat-raised-button color="warn">שכפל</button> -->
 					<label class="shop-filter__radio custom-radio" style="font-weight: bold" id="doc{{ dtpc.DocType }}"
 						>{{ dtpc.DocName }} <span id="numofitems{{ dtpc.DocType }}"></span
 						><span *ngIf="OpenOrder[dtpc.DocType] && _ss.CustomerInformation.CustSeePrice !== '1' && (_ss.OneClientInfo.DSP !== 2 || TotalOrderOverride === '1')">
@@ -692,8 +646,6 @@
 	<div class="product-detail-add__popup popup__content">
 		<div class="product-detail__wrapper">
 			<div class="product-detail__item">
-				<!-- <div class="popup__close" style="position: absolute; top: 0px; background-color: black"
-					(click)="CancelSendOpenTeudotOne()"></div> -->
 				<div class="product-detail-add__popup-row">
 					<h2 class="product-detail-add__popup-title">נשלחו היום</h2>
 				</div>
@@ -763,8 +715,6 @@
 	<div class="product-detail-add__popup popup__content">
 		<div class="product-detail__wrapper">
 			<div class="product-detail__item">
-				<!-- <div class="popup__close" style="position: absolute; top: 0px; background-color: black"
-					(click)="CancelSendOpenTeudotOne()"></div> -->
 				<div class="product-detail-add__popup-row" *ngIf="ButtonsShowSentAllTeudot === true && AllOpenTeudaArray.length !== 0">
 					<h2 class="product-detail-add__popup-title">בחר סוג תעודה לשליחה</h2>
 				</div>
@@ -813,12 +763,6 @@
 						שלח הכל
 					</button>
 				</div>
-				<!-- <div class="product-detail-add__popup-row" *ngIf="ButtonsShowSentAllTeudot === true && HasMultipleCompanys > 1">
-					<button class="product-detail-add__popup-button" (click)="SendOpenTeudotConfirm(0,true)"
-						style="background-color: var(--valid-color); box-shadow: 1px 4px 14px var(--valid-color-rgba)">
-						שלח הכל (כל החברות)
-					</button>
-				</div> -->
 				<div class="product-detail-add__popup-row" *ngIf="ButtonsShowSentAllTeudot === true">
 					<button class="product-detail-add__popup-button" (click)="resolveSendOpenTeudotConfirm('order')" style="background-color: rgb(142, 141, 141); box-shadow: unset">הזמנות</button>
 					<button class="product-detail-add__popup-button" (click)="resolveSendOpenTeudotConfirm('return')" style="background-color: rgb(142, 141, 141); box-shadow: unset">החזרות</button>
@@ -836,9 +780,6 @@
 	<div class="product-detail-add__popup popup__content">
 		<div class="product-detail__wrapper">
 			<div class="product-detail__item">
-				<!-- <div class="popup__close" style="position: absolute; top: 0px; background-color: black"
-					(click)="CancelSendOpenTeudotOne()"></div> -->
-
 				<div class="product-detail-add__popup-row" *ngIf="ButtonsShowSentAllTeudotOne === true">
 					<h2 class="product-detail-add__popup-title">שולח תעודה ללקוח {{ this._ss.OneClientInfo.Client_Name }}...</h2>
 					<h2 class="product-detail-add__popup-title">אנא המתן לאישור...</h2>

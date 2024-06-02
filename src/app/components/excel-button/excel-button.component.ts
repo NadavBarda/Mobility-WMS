@@ -9,7 +9,6 @@ import { utils, writeFile } from 'xlsx';
 @Component({
 	selector: 'app-excel-button',
 	templateUrl: './excel-button.component.html',
-	styleUrls: ['./excel-button.component.scss'],
 })
 export class ExcelButtonComponent {
 	@Input() downloadFunction?: () => void;

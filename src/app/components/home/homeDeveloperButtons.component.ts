@@ -101,7 +101,7 @@ export class HomeDeveloperButtonsComponent {
 			.keys()
 			.then(async function (names) {
 				let bool = false;
-				for (let name of names) {
+				for (const name of names) {
 					if (name.includes('images:cache') || name.includes('images:age')) {
 						const cache = await caches.open(name);
 						const allImagesCaches = await cache.keys();

@@ -43,7 +43,7 @@ import {
 	SpecialsSonWithState,
 	specialsTypesEnum,
 } from 'src/app/Interfaces/special';
-import { SpecialInfoDialogComponent } from '../specials/special-dialog.component';
+// import { SpecialInfoDialogComponent } from '../specials/special-dialog.component';
 import { CustomMap, Password, UtilService, EmptyPromise } from 'src/app/services/util.service';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { MsgType } from 'src/app/Interfaces/alerts';
@@ -936,7 +936,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this._ss.ProductCompany[x].DocPrice = 0;
 					this._ss.ProductCompany[x].DocDiscount = 0;
 					this._ss.ProductCompany[x].docquantity = 0;
-					let strid = this._ss.ProductCompany[x].ProductId;
+					const strid = this._ss.ProductCompany[x].ProductId;
 					// this._ss.ProductCompany[x].Product_Name = str.toString().toLowerCase()
 					this._ss.ProductCompany[x].ProductId = strid.toString().toLowerCase();
 					this._ss.ProductCompany[x].present = { icon: true, showContent: false };
@@ -1021,7 +1021,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							// this.AllProductsSearch = this.AllProductsSearch.recordset
 							for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
 								this._ss.SpecPriceSs[z].present = { icon: true, showContent: false };
-								let strid = this._ss.SpecPriceSs[z].ProductId;
+								const strid = this._ss.SpecPriceSs[z].ProductId;
 								// this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
 								this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase();
 								this._ss.SpecPriceSs[z].TeudaQuantity = 0;
@@ -1089,8 +1089,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							if (this._ss.OneClientInfo.Cm !== '0') {
 								for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 									if (!this.FilterMigvanFilter[m].it) continue;
-									let data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it.toLowerCase());
-									let data2 = this.AllProductsSearch.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it.toLowerCase());
+									const data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it.toLowerCase());
+									const data2 = this.AllProductsSearch.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it.toLowerCase());
 
 									if (data === undefined && data2 !== undefined) {
 										this._ss.SpecPriceSs.push(data2);
@@ -1142,7 +1142,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 										this._ss.MivzaA = res;
 										this._ss.MivzaA = this._ss.MivzaA.recordset;
 										for (let z = 0; z < this._ss.MivzaA.length; z++) {
-											let str = this._ss.MivzaA[z].ItemCode;
+											const str = this._ss.MivzaA[z].ItemCode;
 											this._ss.MivzaA[z].ItemCode = str.toString().toLowerCase();
 										}
 
@@ -1392,7 +1392,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 								for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
 									this._ss.SpecPriceSs[z].present = { icon: true, showContent: false };
-									let strid = this._ss.SpecPriceSs[z].ProductId;
+									const strid = this._ss.SpecPriceSs[z].ProductId;
 									// this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
 									this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase();
 									this._ss.SpecPriceSs[z].TeudaQuantity = 0;
@@ -1431,8 +1431,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								if (this._ss.OneClientInfo.Cm !== '0') {
 									for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 										if (!this.FilterMigvanFilter[m].it) continue;
-										let data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it.toLowerCase());
-										let data2 = this.AllProductsSearch.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it.toLowerCase());
+										const data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it.toLowerCase());
+										const data2 = this.AllProductsSearch.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it.toLowerCase());
 
 										if (data === undefined && data2 !== undefined) {
 											this._ss.SpecPriceSs.push(data2);
@@ -1446,7 +1446,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 									if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
 										for (let x = 0; x < this.AllOrder.length; x++) {
-											let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
+											const data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
 											if (data === undefined) {
 											} else {
 												orderMigvan.push(this.AllOrder[x]);
@@ -1604,7 +1604,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						for (let z = 0; z < this.AllProductsSearch.length; z++) {
 							this.AllProductsSearch[z].present = { icon: true, showContent: false };
 							// this.AllProductsSearch[z].ProductIdNoChange = this.AllProductsSearch[z].ProductId
-							let strid = this.AllProductsSearch[z].ProductId;
+							const strid = this.AllProductsSearch[z].ProductId;
 							// this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
 							this.AllProductsSearch[z].ProductId = strid.toString().toLowerCase();
 							this.AllProductsSearch[z].TeudaQuantity = 0;
@@ -1687,7 +1687,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
 							this._ss.SpecPriceSs[z].present = { icon: true, showContent: false };
 							// this._ss.SpecPriceSs[z].ProductIdNoChange = this._ss.SpecPriceSs[z].ProductId
-							let strid = this._ss.SpecPriceSs[z].ProductId;
+							const strid = this._ss.SpecPriceSs[z].ProductId;
 							// this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
 							this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase();
 							this._ss.SpecPriceSs[z].TeudaQuantity = 0;
@@ -1726,8 +1726,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						if (this._ss.OneClientInfo.Cm !== '0') {
 							for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 								if (!this.FilterMigvanFilter[m].it) continue;
-								let data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it);
-								let data2 = this.AllProductsSearch.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it);
+								const data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it);
+								const data2 = this.AllProductsSearch.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it);
 
 								if (data === undefined && data2 !== undefined) {
 									this._ss.SpecPriceSs.push(data2);
@@ -1741,7 +1741,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 							if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
 								for (let x = 0; x < this.AllOrder.length; x++) {
-									let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
+									const data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
 									if (data === undefined) {
 									} else {
 										orderMigvan.push(this.AllOrder[x]);
@@ -1956,7 +1956,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
 				this._ss.SpecPriceSs[z].present = { icon: true, showContent: false };
-				let strid = this._ss.SpecPriceSs[z].ProductId;
+				const strid = this._ss.SpecPriceSs[z].ProductId;
 				// this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
 				this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase();
 				this._ss.SpecPriceSs[z].TeudaQuantity = 0;
@@ -1995,8 +1995,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if (this._ss.OneClientInfo.Cm !== '0') {
 				for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 					if (!this.FilterMigvanFilter[m].it) continue;
-					let data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it);
-					let data2 = this.AllProductsSearch.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it);
+					const data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it);
+					const data2 = this.AllProductsSearch.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it);
 
 					if (data === undefined && data2 !== undefined) {
 						this._ss.SpecPriceSs.push(data2);
@@ -2010,7 +2010,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
 					for (let x = 0; x < this.AllOrder.length; x++) {
-						let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
+						const data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
 						if (data === undefined) {
 						} else {
 							orderMigvan.push(this.AllOrder[x]);
@@ -2583,7 +2583,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// kept together, ex: [string, string, {object:string}, {object,string}]
 		// refactor to a Set<string>
 
-		let data = this.ItemRxtraSanenArray.find(ob => ob.ItemExtra1 === ItemExtra1);
+		const data = this.ItemRxtraSanenArray.find(ob => ob.ItemExtra1 === ItemExtra1);
 
 		const element = document.getElementById(ItemExtra1);
 
@@ -4969,7 +4969,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.form.controls.Yehidot.reset();
 			this.form.controls.Arizot.reset();
 
-			let productInExistingOrder = this.AllOrder.find(ob => ob.ProductId === ProductId);
+			const productInExistingOrder = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 			if (productInExistingOrder?.TeudaQuantity > 0) {
 				productInExistingOrder.TeudaQuantity = arithmeticWithFloatingNumber({ number: productInExistingOrder.TeudaQuantity, action: 'decrement' });
@@ -5422,7 +5422,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			} else {
 				data = this.AllProducts.find(ob => ob.ProductId === ProductId);
 			}
-			let data2 = this.testpop.find(ob => ob.ProductId === ProductId);
+			const data2 = this.testpop.find(ob => ob.ProductId === ProductId);
 			if (data) {
 				data.TeudaTotalRow = 0;
 				data.TeudaQuantity = 0;
@@ -5795,7 +5795,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.CommentsProduct = this.CommentsProduct.recordset;
 
 				for (let x = 0; x < this.CommentsProduct.length; x++) {
-					let str = this.CommentsProduct[x].HeadLineStr;
+					const str = this.CommentsProduct[x].HeadLineStr;
 					this.CommentsProduct[x].HeadLineStr = str.toString().toLowerCase();
 				}
 
@@ -6620,7 +6620,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this.CommentsProduct = this.CommentsProduct.recordset;
 
 					for (let x = 0; x < this.CommentsProduct.length; x++) {
-						let str = this.CommentsProduct[x].HeadLineStr;
+						const str = this.CommentsProduct[x].HeadLineStr;
 						this.CommentsProduct[x].HeadLineStr = str.toString().toLowerCase();
 					}
 
@@ -8089,10 +8089,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			special = fathers;
 		}
 
-		this.dialog.open(SpecialInfoDialogComponent, {
-			data: { special },
-			maxHeight: '80vh',
-		});
+		// this.dialog.open(SpecialInfoDialogComponent, {
+		// 	data: { special },
+		// 	maxHeight: '80vh',
+		// });
 	}
 
 	handleSortProducts() {
@@ -8293,7 +8293,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.AllProductsSearch = this._ss.SpecPriceSs = res.recordset;
 				for (let z = 0; z < this.AllProductsSearch.length; z++) {
 					this.AllProductsSearch[z].present = { icon: true, showContent: false };
-					let strid = this.AllProductsSearch[z].ProductId;
+					const strid = this.AllProductsSearch[z].ProductId;
 					// this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
 					this.AllProductsSearch[z].ProductId = strid.toString().toLowerCase();
 					this.AllProductsSearch[z].TeudaQuantity = 0;
@@ -8315,7 +8315,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							this._ss.MivzaA = res;
 							this._ss.MivzaA = this._ss.MivzaA.recordset;
 							for (let z = 0; z < this._ss.MivzaA.length; z++) {
-								let str = this._ss.MivzaA[z].ItemCode;
+								const str = this._ss.MivzaA[z].ItemCode;
 								this._ss.MivzaA[z].ItemCode = str.toString().toLowerCase();
 							}
 						},
@@ -8363,7 +8363,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					for (let z = 0; z < this.AllProductsSearch.length; z++) {
 						this.AllProductsSearch[z].present = { icon: true, showContent: false };
 						// this.AllProductsSearch[z].ProductIdNoChange = this.AllProductsSearch[z].ProductId
-						let strid = this.AllProductsSearch[z].ProductId;
+						const strid = this.AllProductsSearch[z].ProductId;
 						// this.AllProductsSearch[z].Product_Name = str.toString().toLowerCase()
 						this.AllProductsSearch[z].ProductId = strid.toString().toLowerCase();
 						this.AllProductsSearch[z].TeudaQuantity = this.AllProductsSearch[z].TeudaPackQuantity = this.AllProductsSearch[z].TeudaBonusQuantity = 0;

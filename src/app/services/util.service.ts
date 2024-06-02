@@ -158,7 +158,7 @@ export class EmptyPromise extends Promise<void> {}
 
 export class CustomMap<K extends string, V> {
 	private data: Record<K, V> = {} as Record<K, V>;
-	private size: number = 0;
+	private size = 0;
 
 	set(key: K, value: V): void {
 		if (!this.has(key)) {

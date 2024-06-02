@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { BehaviorSubject } from 'rxjs';
-import { MismachimDocTypes } from '../components/mismachim/Mismachim-DocTypes';
+// import { MismachimDocTypes } from '../components/mismachim/Mismachim-DocTypes';
 
 import { Mismachim } from '../Interfaces/mismachim';
 
@@ -14,9 +14,9 @@ export class MismachimService {
 	allMismachimClient: Mismachim[] = [];
 	allMismachimClient$ = new BehaviorSubject<Mismachim[]>(this.allMismachimClient);
 
-	docTypes: MismachimDocTypes[] = [];
+	docTypes: any[] = [];
 
-	docTypeControl = new FormControl<MismachimDocTypes[]>([]);
+	docTypeControl = new FormControl<any[]>([]);
 
 	chosenMismachParameters = {
 		DocDocType: '',

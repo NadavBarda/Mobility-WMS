@@ -405,10 +405,10 @@
 					<mat-error> יש לבחור תאריך </mat-error>
 				</mat-form-field>
 				<div class="grid">
-					<label for="time">בחר שעה</label>
-					<input [ngxTimepicker]="timePicker" [format]="24" formControlName="time" name="time" readonly />
-					<ngx-material-timepicker #timePicker [confirmBtnTmpl]="timePickerConfirmButton" [cancelBtnTmpl]="timePickerCancelButton"></ngx-material-timepicker>
-					<ng-container *ngIf="newMaslulForm.get('time').touched">
+					<!-- <label for="time">בחר שעה</label> -->
+					<!-- <input [ngxTimepicker]="timePicker" [format]="24" formControlName="time" name="time" readonly /> -->
+					<!-- <ngx-material-timepicker #timePicker [confirmBtnTmpl]="timePickerConfirmButton" [cancelBtnTmpl]="timePickerCancelButton"></ngx-material-timepicker> -->
+					<!-- <ng-container *ngIf="newMaslulForm.get('time').touched">
 						<span class="invalid-color" *ngIf="newMaslulForm.get('time').invalid">יש לבחור שעה</span>
 					</ng-container>
 					<ng-template #timePickerConfirmButton>
@@ -417,7 +417,7 @@
 					<ng-template #timePickerCancelButton>
 						<button mat-raised-button type="button">בטל</button>
 					</ng-template>
-					<span class="invalid-color" *ngIf="newMaslulForm.get('time').touched && newMaslulForm.getError('invalidTime')">יש לבחור שעה מאוחרת יותר</span>
+					<span class="invalid-color" *ngIf="newMaslulForm.get('time').touched && newMaslulForm.getError('invalidTime')">יש לבחור שעה מאוחרת יותר</span> -->
 				</div>
 			</ng-container>
 			<ng-template #nativeDateFormControlBlock>

@@ -5,8 +5,6 @@ import { StoreService } from 'src/app/services/store.service';
 @Component({
 	selector: 'app-base',
 	template: '',
-	// templateUrl: './base.component.html',
-	// styleUrls: ['./base.component.scss']
 })
 export class BaseComponent {
 	constructor() {

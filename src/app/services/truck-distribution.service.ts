@@ -296,7 +296,7 @@ export class TruckDistributionService {
 	}
 
 	markTaskAsOpenedByAgent(body: { DocNum: string[]; OpenedBy: string | null }) {
-		let base = `${this.pathEntry}/mark-sub-task-as`;
+		const base = `${this.pathEntry}/mark-sub-task-as`;
 
 		switch (body.OpenedBy) {
 			case null:

@@ -92,7 +92,7 @@ export type DocTypesNumToName = {
 	DocType: number;
 };
 
-export interface AllProducts extends Product {}
+export type AllProducts = Product;
 
 export interface AllProductsPricess {
 	ClientId: string;

@@ -150,7 +150,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 						results.innerHTML += `<br/><p>barcode detector not supported<p>`;
 					}
 					// Save all formats to formats var
-					let formats: SupportedFormats[] = ['code_39', 'codabar', 'ean_13'];
+					const formats: SupportedFormats[] = ['code_39', 'codabar', 'ean_13'];
 
 					console.log(formats);
 					if (!formats || !formats.length) {
@@ -431,44 +431,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 	}
 
 	async downloadPDF() {
-		/*
-		const pdfBytes = await this.http.get(this.pdfSRC, { responseType: 'arraybuffer' }).toPromise();
 
-		const pdfDoc = await PDFDocument.load(pdfBytes);
-		const [page] = pdfDoc.getPages();
-
-		const imageDataUri = this.signaturePad.toDataURL();
-
-		const image = await pdfDoc.embedPng(imageDataUri);
-		const imageSize = image.scale(0.5); // Adjust the scale as needed
-
-		const { width } = page.getSize();
-		const xOffset = width - imageSize.width - 10; // Adjust the positioning as needed
-		const yOffset = 10;
-
-		page.drawImage(image, {
-			x: xOffset,
-			y: yOffset,
-			width: imageSize.width,
-			height: imageSize.height,
-			opacity: 1,
-		});
-
-		const modifiedPdfBytes = await pdfDoc.save();
-
-		const blob = new Blob([modifiedPdfBytes], { type: 'application/pdf' });
-		const formData = new FormData();
-		formData.append('pdfFile', blob, 'modified_document.pdf'); // 'pdfFile' is the field name expected by the server
-
-		this.http.post('http://localhost:1000/upload', formData).subscribe({
-			next: response => {
-				console.log('File uploaded successfully!', response);
-			},
-			error: error => {
-				console.error('Error uploading file:', error);
-			},
-		});
-	 */
 	}
 
 	async handleShare() {

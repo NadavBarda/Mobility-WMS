@@ -3,9 +3,9 @@ import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { compress } from 'lz-string';
 import { BehaviorSubject, combineLatest, map, shareReplay, startWith } from 'rxjs';
-import SignaturePad from 'signature_pad';
-import { LikutTaskScanHistoryComponent } from '../components/likut-task/likut-task-scan-history.component';
-import { LikutProductDisplayNewRoute } from '../components/likut-task/likut-task.component';
+// import SignaturePad from 'signature_pad';
+// import { LikutTaskScanHistoryComponent } from '../components/likut-task/likut-task-scan-history.component';
+// import { LikutProductDisplayNewRoute } from '../components/likut-task/likut-task.component';
 import {
 	LikutAssignmentUpdateLineNum,
 	LikutConcentratedLine,
@@ -314,7 +314,7 @@ export class LikutService {
 		this._text.updateTextStore(this.uniqueText);
 	}
 
-	buildLikutFinishPayloadBody(formValues: { name: string; remarks: string }, signaturePad: SignaturePad, taskStatus: LikutStatus) {
+	buildLikutFinishPayloadBody(formValues: { name: string; remarks: string }, signaturePad: any, taskStatus: LikutStatus) {
 		const { name, remarks } = formValues;
 
 		let body: LikutFinishBodyNewRoutes[];
@@ -358,7 +358,7 @@ export class LikutService {
 
 		return body.concat(taskBody);
 	}
-	buildLikutMekabelFinishPayloadBody(formValues: { name: string; remarks: string }, signaturePad: SignaturePad, taskStatus: LikutKabalaStatus) {
+	buildLikutMekabelFinishPayloadBody(formValues: { name: string; remarks: string }, signaturePad: any, taskStatus: LikutKabalaStatus) {
 		const { name, remarks } = formValues;
 
 		let body: LikutMekabelFinishBody[];
@@ -398,7 +398,7 @@ export class LikutService {
 		return body.concat(taskBody);
 	}
 
-	buildLikutMekabelFinishPayloadBodyForNewTask(formValues: { name: string; remarks: string; teudaReference: string }, signaturePad: SignaturePad, taskStatus: LikutKabalaStatus) {
+	buildLikutMekabelFinishPayloadBodyForNewTask(formValues: { name: string; remarks: string; teudaReference: string }, signaturePad: any, taskStatus: LikutKabalaStatus) {
 		const { name, remarks, teudaReference } = formValues;
 
 		let body: LikutMekabelFinishBodyForUnexistingTask[];
@@ -614,7 +614,7 @@ export class LikutService {
 		this.router.navigate(['likut', 'tasks', 'mekabel'], { queryParams: { new: true } });
 	}
 
-	handleGenerateProductDisplayFromAllProducts(input: { product: AllProducts; isDuplicated: boolean }): LikutProductDisplayNewRoute {
+	handleGenerateProductDisplayFromAllProducts(input: { product: AllProducts; isDuplicated: boolean }): any {
 		const { TeudaNum, TeudaType } = Object.values(this.likutOpenedNewRoutesState.task.teudot)[0];
 		const { product, isDuplicated } = input;
 		return {
@@ -649,7 +649,7 @@ export class LikutService {
 
 	handleOpenScanHistoryPopup(barcode: string) {
 		this.barcodeForScan$.next(barcode);
-		this.dialog.open(LikutTaskScanHistoryComponent);
+		// this.dialog.open(LikutTaskScanHistoryComponent);
 	}
 
 	handleAddScanToHistory({ barcode, weight, time, quantity }: { barcode: string; weight: number; time?: Date; quantity?: number }) {
@@ -683,7 +683,7 @@ export class LikutService {
 		this.filters$.next(getOnlyDistinctValues<LikutConcentratedLine, 'Filter'>(tasks, 'Filter').filter(Boolean).map(String));
 		this.filters2$.next(getOnlyDistinctValues<LikutConcentratedLine, 'filter2'>(tasks, 'filter2').filter(Boolean).map(String));
 
-		this.filters2$.next(['100', '200'])
+		this.filters2$.next(['100', '200']);
 	}
 
 	cancelLikutTask(teudaNum: string[]) {

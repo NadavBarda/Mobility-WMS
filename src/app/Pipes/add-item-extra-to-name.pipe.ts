@@ -12,7 +12,7 @@ export class AddItemExtraToNamePipe implements PipeTransform {
 	};
 	transform(product: Product2, hasProductName_AddItemExtra?: string): string {
 		if (!hasProductName_AddItemExtra || hasProductName_AddItemExtra === '0') return product.Product_Name || '';
-		let string = product[this.valueToItemExtra[hasProductName_AddItemExtra]] || '';
+		const string = product[this.valueToItemExtra[hasProductName_AddItemExtra]] || '';
 		return `${product.Product_Name || ''} ${string}`;
 	}
 }

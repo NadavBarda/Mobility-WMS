@@ -94,10 +94,10 @@ export type SpecialsFather = {
 	Extra2: string | null;
 	Color: string | null;
 	FStatus: string | null;
-	Weight?:number;
+	Weight?: number;
 };
 
-export type SpecialsFatherWithState = SpecialsFather & { isReadyToBeAdded: boolean; cantInteract: boolean; ItemNetPrice: number};
+export type SpecialsFatherWithState = SpecialsFather & { isReadyToBeAdded: boolean; cantInteract: boolean; ItemNetPrice: number };
 
 export type SpecialsSon = {
 	ID: number;

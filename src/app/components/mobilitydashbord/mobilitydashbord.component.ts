@@ -9,7 +9,6 @@ import { BehaviorSubject, combineLatest, debounceTime, distinctUntilChanged, fro
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { environment } from 'src/environments/environment';
 import { TextService } from 'src/app/services/text.service';
-import { MarkerInfo, TeudaMarkerPopupData } from 'src/app/services/marker.service';
 import { UtilService } from 'src/app/services/util.service';
 import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { Users } from 'src/app/Interfaces/users';
@@ -409,7 +408,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					}
 				}
 
-				const coordinatesArray: MarkerInfo<TeudaMarkerPopupData>[] = [];
 				const companiesSet = new Set();
 				const doctypesSet = new Set<string>();
 				const agentsSet = new Set<string>();
@@ -434,26 +432,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					doctypesSet.add(teuda.TeudaTypeName);
 					agentsSet.add(teuda.AgentID);
 					statusesSet.add(teuda.Status);
-
-					if (teuda.Longitude && teuda.Latitude && teuda.Longitude !== '0' && teuda.Latitude !== '0') {
-						coordinatesArray.push({
-							longitude: teuda.Longitude,
-							latitude: teuda.Latitude,
-							data: {
-								TeudaCreateDate: this._util.formatAsDate(new Date(teuda.TeudaDate || teuda.TeudaCreateDate), { isTrueISO: true, onlyTime: false }),
-								TeudaTotal: this._util.formatAsNormalNumber(teuda.TeudaTotalSum),
-							},
-						});
-					}
 				}
 
 				if (this.Teudot.length) {
 					this.hasUserChangeColumnInTeudaSQLTable = 'UserChange' in this.Teudot[0];
-				}
-
-				if (coordinatesArray.length) {
-					this.coordinates = coordinatesArray;
-					this.shouldMapShow = true;
 				}
 
 				this.HasMultipleCompanys = companiesSet.size > 1;
@@ -1301,7 +1283,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				this.LoaingConfirm = false;
 
 				if (res !== 'RequestError') {
-					let data = this.Teudot.find(ob => ob.TeudaNum === num);
+					const data = this.Teudot.find(ob => ob.TeudaNum === num);
 
 					if (data !== undefined) {
 						this.Teudot[this.Teudot.indexOf(this.Teudot.find(ob => ob.TeudaNum === num))].Status = '0';
@@ -1323,7 +1305,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		this._ss.sendPostRequestToChangeTeudaPrintStatus(TeudaNewNum).subscribe({
 			next: res => {
 				if (res !== 'RequestError' && res !== 'ConnectionError') {
-					let data = this.Teudot.find(ob => ob.TeudaNewNum === TeudaNewNum);
+					const data = this.Teudot.find(ob => ob.TeudaNewNum === TeudaNewNum);
 					if (data !== undefined) {
 						this.Teudot[this.Teudot.indexOf(this.Teudot.find(ob => ob.TeudaNewNum === TeudaNewNum))].PrintStatus = 0;
 					}
@@ -1341,7 +1323,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	}
 
 	OrderChecked(TeudaNum, TeudaTotalSum) {
-		let data = this.ArrayChecked.find(ob => ob.TeudaNum === TeudaNum);
+		const data = this.ArrayChecked.find(ob => ob.TeudaNum === TeudaNum);
 
 		if (data !== undefined) {
 			this.ArrayChecked.splice(this.ArrayChecked.indexOf(this.ArrayChecked.find(ob => ob.TeudaNum === TeudaNum)), 1);
@@ -1372,18 +1354,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		this.isFullscreen = newValue;
 	}
 
-	translateTeudaToCoordinates(teuda: any, coordinates: MarkerInfo<TeudaMarkerPopupData>[]) {
-		if (teuda.Longitude && teuda.Latitude && teuda.Longitude !== '0' && teuda.Latitude !== '0') {
-			coordinates.push({
-				longitude: teuda.Longitude,
-				latitude: teuda.Latitude,
-				data: {
-					TeudaCreateDate: this._util.formatAsDate(new Date(teuda.TeudaDate || teuda.TeudaCreateDate), { isTrueISO: true, onlyTime: false }),
-					TeudaTotal: this._util.formatAsNormalNumber(teuda.TeudaTotalSum),
-				},
-			});
-		}
-	}
+	translateTeudaToCoordinates(teuda: any, coordinates: any) {}
 
 	updateFilterReference() {
 		this.filters = [
@@ -1398,11 +1369,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		const mainSearch$ = searchControl.valueChanges.pipe(startWith(''));
 		const headerFormSearch$ = this.headerSearchForm.valueChanges.pipe(startWith({}));
 
-		// isHeaderSearchFormInUse$ = this.headerSearchForm.valueChanges.pipe(
-		// 	startWith({}),
-		// 	map(v => !!Object.values(v).filter(v => v).length),
-		// );
-
 		headerFormSearch$.pipe(takeUntil(this.destroy$)).subscribe(formValue => {
 			if (Object.values(formValue).filter(v => v).length) {
 				searchControl.disable();
@@ -1411,15 +1377,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 			searchControl.enable();
 		});
-
-		// mainSearch$.pipe(takeUntil(this.destroy$)).subscribe(searchValue => {
-		// 	if (searchValue?.length) {
-		// 		this.headerSearchForm.disable();
-		// 		return;
-		// 	}
-
-		// 	this.headerSearchForm.enable();
-		// });
 
 		const headerForm = this.headerSearchForm;
 
@@ -1485,7 +1442,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	toggleTeudaStatusConfirmPopup(TeudaNum: string = '', TeudaNewNum: string = '') {
+	toggleTeudaStatusConfirmPopup(TeudaNum = '', TeudaNewNum = '') {
 		this.teudaChangeStatusToConfirm$.next({ TeudaNum, TeudaNewNum });
 		this.teudaStatusChangeLoadingState$.next('idle');
 	}

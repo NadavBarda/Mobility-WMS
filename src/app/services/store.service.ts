@@ -11,7 +11,6 @@ import { CompaniesResponse } from '../Interfaces/companies';
 import { Invoices } from '../Interfaces/invoices';
 import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
 import { specialPostBody, specialPatchBodyEdit, Special, SpecialsFather, SpecialsSon, SpecialsFatherSon, SpecialsFatherSonObj } from './../Interfaces/special';
-import { GroupSales } from '../components/group-sales-all/GroupSales';
 import { ClientGoals, ClientGoalsYearly, GroupGoals } from '../Interfaces/goals';
 import { BizoimClientResponse } from '../Interfaces/agent-sales-quantities';
 import { AdminTypes, LoginUser, Submanagers, Users } from '../Interfaces/users';
@@ -74,7 +73,6 @@ import {
 	YaadGvia,
 } from '../Interfaces/SQL-reports-responses';
 import { DeviceInfoService } from './device-info.service';
-import { SubAppModes } from '../components/likut-clients/likut-clients.component';
 import { SecondGroup } from '../Interfaces/groups';
 import { StorageService } from './storage.service';
 import { Receipt, ReceiptForGvia } from '../Interfaces/receipt';
@@ -401,7 +399,7 @@ export class StoreService {
 		return this.get<AllProducts>(`mobil/user/allproducts/${this.AgentIdConnected}`);
 	}
 
-	getAllProductsWithoutAgent(mode: SubAppModes) {
+	getAllProductsWithoutAgent(mode: string) {
 		return this.get<AllProductsLikut>(`mobil/${mode}/all-products`);
 	}
 
@@ -803,7 +801,7 @@ export class StoreService {
 	//Historya Agent (43) ---> (היסטוריה סוכן)
 
 	GetAllTeudotAdmin(Company, agents = []) {
-		let params = new HttpParams({ fromObject: { agents } });
+		const params = new HttpParams({ fromObject: { agents } });
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory/' + Company, {
 			...params,
@@ -1317,7 +1315,7 @@ export class StoreService {
 	}
 
 	handleGetLatestReclamationID() {
-		let params = new HttpParams({ fromObject: { getOnlyLastRekID: true } });
+		const params = new HttpParams({ fromObject: { getOnlyLastRekID: true } });
 		return this.http.get<SQLResponse<AllReclamationsResponse>>(`${this.CustomerInformation.CustServer}/mobil/reclamation/get-reclamations`, { params });
 	}
 
@@ -1334,11 +1332,11 @@ export class StoreService {
 	}
 
 	handleGetAllGroupSalesAdmin() {
-		return this.http.get<SQLResponse<GroupSales>>(`${this.CustomerInformation.CustServer}/mobil/reports/quantities-by-departments-admin`);
+		// return this.http.get<SQLResponse<GroupSales>>(`${this.CustomerInformation.CustServer}/mobil/reports/quantities-by-departments-admin`);
 	}
 
 	handleGetAllGroupSalesPerOneAgent() {
-		return this.http.get<SQLResponse<GroupSales>>(`${this.CustomerInformation.CustServer}/mobil/reports/quantities-by-departments/${this.AgentIdConnected}`);
+		// return this.http.get<SQLResponse<GroupSales>>(`${this.CustomerInformation.CustServer}/mobil/reports/quantities-by-departments/${this.AgentIdConnected}`);
 	}
 
 	handleGetYearlyGroupSalesAdmin(groupID: string) {
@@ -1560,7 +1558,7 @@ export class StoreService {
 	}
 
 	getAllForLikutReport(mode: 'all' | 'all-history' | 'all-after-checker' | 'unassigned' | 'not-fulfilled' | 'no-status') {
-		let base = 'mobil/likut/get-main';
+		const base = 'mobil/likut/get-main';
 		switch (mode) {
 			case 'all':
 				return this.get<LikutMainSQL>(`${base.slice(0, -5)}-all-main`);
@@ -1580,7 +1578,7 @@ export class StoreService {
 		}
 	}
 	getAllForLikutReportSubItems(mode: 'concentrated') {
-		let base = 'mobil/likut/get-sub';
+		const base = 'mobil/likut/get-sub';
 		switch (mode) {
 			case 'concentrated':
 				return this.get<LikutConcentratedLine>(`${base}-concentrated`);
@@ -1592,7 +1590,7 @@ export class StoreService {
 	}
 
 	patchMainAndTaskForLikut(mode: 'assign-status-from-null-to-activate' | 'confirm-checker' | 'assign-status-from-null-to-cancelled', teudanum: string | string[]) {
-		let base = 'mobil/likut/set-main-and-sub';
+		const base = 'mobil/likut/set-main-and-sub';
 		switch (mode) {
 			case 'assign-status-from-null-to-activate':
 				return this.patch<LikutMainSQL>(`${base}-status-for-activate-likut`, { TeudaNum: teudanum });

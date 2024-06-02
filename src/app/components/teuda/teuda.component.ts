@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormBuilder, Validators, FormControl, FormGroup } from '@angular/forms';
+import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, Subject, Subscription, takeUntil } from 'rxjs';
 import { ReclamationReasonsResponse } from 'src/app/Interfaces/reclamations';
@@ -9,16 +9,14 @@ import { Product } from 'src/app/Interfaces/product';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash, specialsTypesEnum } from 'src/app/Interfaces/special';
 import { MatDialog } from '@angular/material/dialog';
-import { SpecialInfoDialogComponent } from '../specials/special-dialog.component';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { OrderState, Product2 } from 'src/app/Interfaces/all-products';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { TextService } from 'src/app/services/text.service';
 import { formatDecimalStringOrNumberToMaxThree, normalizeNumber, normalizeNumberToMaxThreeDecimal } from 'src/app/Utility/functions';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { ItemPacks } from 'src/app/Interfaces/SQL-morning-responses';
-import { DocMinTeudaService, MinDocTeuda, MinDocTeudaBaseWithAction, MinDocTeudaRecord, whataction } from 'src/app/services/doc-min-teuda.service';
+import { DocMinTeudaService, MinDocTeudaBaseWithAction } from 'src/app/services/doc-min-teuda.service';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { BackendCreditTerms } from 'src/app/Interfaces/credit-payment';
 import { B2bService } from 'src/app/services/b2b.service';
@@ -27,7 +25,6 @@ import { RECLAMATION_DOCTYPE, RECLAMATION_RALLYANCE_DOCTYPE } from 'src/app/Util
 import { DoctypeService } from 'src/app/services/doctype.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
-import { environment } from 'src/environments/environment';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { MsgType } from 'src/app/Interfaces/alerts';
 
@@ -509,7 +506,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		if (this.canOpenEmailPopup) {
 			const clientEmail: string | false = this._ss.OneClientInfo.CustEMail || this._ss.OneClientInfo.CustEmail || false;
 
-			if (!!clientEmail) {
+			if (clientEmail) {
 				this.clientHasEmail = clientEmail;
 
 				if (this._ss.CustomerInformation.CanSendEmail.includes('5')) {
@@ -780,19 +777,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 
 		this.GeneralFunction();
-	}
-
-	handleOpenSpecialDialog(specialID: number) {
-		this.handlePopulateProductHash();
-
-		const special = this.allSpecials.filter(spc => spc.SpecialID === specialID).map(spc => ({ ...this.productsHash[spc.ProductID.toLowerCase()], ...spc }));
-
-		if (special.length && special[0].SpecialType === specialsTypesEnum.FATHER_SON) return;
-
-		this.dialog.open(SpecialInfoDialogComponent, {
-			data: { special },
-			maxHeight: '80vh',
-		});
 	}
 
 	handlePopulateProductHash() {
@@ -1124,7 +1108,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	CheckHeara(heara: Heara) {
 		const { text, id } = heara;
-		let data = this.HearaExtra.find(ob => ob.Heara === id);
+		const data = this.HearaExtra.find(ob => ob.Heara === id);
 
 		if (data !== undefined) {
 			this.HearaExtra.splice(heara.id - 1, 1);
@@ -1331,7 +1315,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	BackArrowPop = true;
 	OrderInProgressLine;
 
-	timeLeft: number = 30;
+	timeLeft = 30;
 	interval;
 
 	ResForConfirmedOrder;
@@ -2515,7 +2499,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						this.AllProductsSearch[x].ItemBarcode.toString().slice(z, this.form.controls.ProductSearch.value.length + z) ===
 							this.form.controls.ProductSearch.value.toString().slice(0, this.form.controls.ProductSearch.value.length)
 					) {
-						let data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[x].ProductId);
+						const data = this.AllProducts.find(ob => ob.ProductId === this.AllProductsSearch[x].ProductId);
 						if (data === undefined) {
 							this.AllProducts.push(this.AllProductsSearch[x]);
 						}
@@ -2883,18 +2867,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 				this.clearLocalStorageOfOrder();
 
-				// if (this.form.controls['Email'].value.length > 5) {
-				// 	this._ss
-				// 		.Email({
-				// 			Email: this.form.controls['Email'].value,
-				// 			TeudaNum: this.NewCart,
-				// 			Total: this.TotalSumOAllOrder,
-				// 			Teuda: JSON.stringify(this.AllOrder),
-				// 			CompanyName: this._ss.CustomerInformation.CustName,
-				// 		})
-				// 		.subscribe(res => {});
-				// }
-
 				this.BackArrowPop = true;
 				this.OrderGood = true;
 				this._ss.OrderInProcess = false;
@@ -2930,23 +2902,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		return this._doctypes.isSpecialRefundDoctype(doc) || isTypeReturn;
 	}
-
-	// handleDocTypeShrionIsShrion() {
-	// 	if (!this._ss.DocTypeShrion || ![2, 3, 7].includes(this._ss.DocTypeShrion)) return;
-
-	// 	const openPricesAndDiscounts = this._ss.DocTypeShrion === 2 || this._ss.DocTypeShrion === 3;
-	// 	const onlyWorkInSinglesAndBlockPacks = this._ss.DocTypeShrion === 7;
-
-	// 	if (this._ss.DocTypeShrion === 3) {
-	// 		this._ss.CheckMinPrice = 1;
-	// 	}
-
-	// 	if (onlyWorkInSinglesAndBlockPacks) {
-	// 		this.hideSingles = false;
-	// 		this.hidePacks = true;
-	// 		this._ss.SeeArizot = false;
-	// 	}
-	// }
 }
 
 type Images = 'image1' | 'image2' | 'image3' | 'image4';

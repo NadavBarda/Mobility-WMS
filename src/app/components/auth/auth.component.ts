@@ -9,7 +9,7 @@ import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 	templateUrl: './auth.component.html',
 	styleUrls: ['./auth.component.scss'],
 })
-export class AuthComponent implements OnInit {
+export class AuthComponent {
 	blockType = {
 		LoginForm: 'login-form',
 		HelpForm: 'help-form',
@@ -21,11 +21,9 @@ export class AuthComponent implements OnInit {
 	showSuccessBlock = false;
 	showCallBlock = false;
 
-	logo=MOBILITY_LOGO;
+	logo = MOBILITY_LOGO;
 
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
-
-	ngOnInit(): void {}
 
 	showHideForm(): void {
 		this.showHelpForm = !this.showHelpForm;

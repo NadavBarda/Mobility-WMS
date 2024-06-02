@@ -26,7 +26,7 @@
 		<div class="product-detail__item-more-block-title">תאריך אחרון שנקנה</div>
 		<div class="product-detail__item-more-block-text">{{ data.ap.DocCreateDateDisplay }}</div>
 	</div>
-	<div class="product-detail__item-more-block-row row" *ngIf="data.ap.DocNetPrice ">
+	<div class="product-detail__item-more-block-row row" *ngIf="data.ap.DocNetPrice">
 		<div class="product-detail__item-more-block-title">מחיר אחרון</div>
 		<div class="product-detail__item-more-block-text">{{ data.ap.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
 	</div>
@@ -40,7 +40,7 @@
 	</div>
 	<div class="product-detail__item-more-block-row row">
 		<div class="product-detail__item-more-block-title">מחלקה</div>
-		<div class="product-detail__item-more-block-text">{{ data.ap.IGC  }}</div>
+		<div class="product-detail__item-more-block-text">{{ data.ap.IGC }}</div>
 	</div>
 	<div class="product-detail__item-more-block-row row">
 		<div class="product-detail__item-more-block-title">שם סינון</div>

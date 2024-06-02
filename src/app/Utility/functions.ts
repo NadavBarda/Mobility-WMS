@@ -85,7 +85,7 @@ export function shouldDisplayDifferentLogo(holiday: HebrewHolidays) {
 function checkIfHoliday(options: CalOptions, searchFor: HebrewHolidays) {
 	const events = HebrewCalendar.calendar(options);
 
-	let ignoreValues: string[] = ['Behemot', 'Pesach Sheni'];
+	const ignoreValues: string[] = ['Behemot', 'Pesach Sheni'];
 
 	const { week } = Time;
 

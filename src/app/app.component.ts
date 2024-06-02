@@ -1,12 +1,11 @@
 import { Component, OnInit } from '@angular/core';
 import { DateAdapter } from '@angular/material/core';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { compress, decompress } from 'lz-string';
-import { filter, fromEvent, merge } from 'rxjs';
+import { NavigationEnd, Router } from '@angular/router';
+import { decompress } from 'lz-string';
+import { filter } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { AppStyleService } from './services/app-style.service';
-import { OnlineStatusService } from './services/online-status.service';
 import { StoreService } from './services/store.service';
 
 @Component({
@@ -34,12 +33,6 @@ export class AppComponent implements OnInit {
 			}
 		}
 
-		// const root: HTMLElement = document.querySelector(':root');
-
-		// if (root){
-		// 	root.style.setProperty('--base-font-size', environment.baseFontSize);
-		// }
-
 		this._style.handleInit();
 
 		if (window.location.href.includes('test.')) {
@@ -55,35 +48,5 @@ export class AppComponent implements OnInit {
 
 			this._ss.headerRelative = this._ss.headerAbsolute = this._ss.burgerMenuNoScroll = this._ss.burgerMenu = false;
 		});
-
-		const minute = 1000 * 60;
-
-		const hour = minute * 60;
-
-		setInterval(() => {
-			if (!this._ss.CustomerInformation) return;
-
-			if (this._ss.CustomerInformation.UpdateLogic === '2' || this._ss.CustomerInformation.UpdateLogic === '3') {
-				this._ss.GetAllClients().subscribe(res => {
-					if (typeof res === 'string') return;
-
-					localStorage.setItem('AllClients', compress(JSON.stringify(res.recordset)));
-				});
-			}
-		}, hour);
-
-		setInterval(() => {
-			if (!this._ss.CustomerInformation) return;
-
-			if (this._ss.CustomerInformation.UpdateLogic === '2' || this._ss.CustomerInformation.UpdateLogic === '3') {
-				this._ss.GetAllProducts().subscribe({
-					next: res => {
-						if (typeof res === 'string') return;
-
-						localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
-					},
-				});
-			}
-		}, hour + minute * 5);
 	}
 }

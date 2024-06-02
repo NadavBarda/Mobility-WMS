@@ -6,7 +6,13 @@ import { AlertService } from 'src/app/services/alert.service';
 @Component({
 	selector: 'app-alert-dialog',
 	templateUrl: './alert-dialog.component.html',
-	styleUrls: ['./alert-dialog.component.scss'],
+	styles: [
+		`
+			* {
+				direction: rtl;
+			}
+		`,
+	],
 })
 export class AlertDialogComponent implements OnDestroy, OnInit {
 	constructor(
