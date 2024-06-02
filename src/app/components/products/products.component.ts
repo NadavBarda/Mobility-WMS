@@ -2962,21 +2962,26 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					return;
 				}
 				const mlayResponseHash = res.recordset.reduce((prev, curr) => {
-					prev[curr.it] = curr;
+					if (curr.it) {
+						prev[curr.it.toLowerCase()] = curr;
+					}
 					return prev;
 				}, {});
 
 				for (let x = 0; x < this.AllProductsSearch.length; x++) {
-					if (mlayResponseHash[this.AllProductsSearch[x].ProductId]) {
-						this.AllProductsSearch[x].Stock = mlayResponseHash[this.AllProductsSearch[x].ProductId].mly;
+					const productid: string | number | null = this.AllProductsSearch[x].ProductId;
+					if (productid && mlayResponseHash[productid?.toString().toLowerCase()]) {
+						this.AllProductsSearch[x].Stock = mlayResponseHash[productid.toString().toLowerCase()].mly;
 					}
 				}
 
 				// TODO Might be redundant to loop here, since the objects are probably coming in from the same place.
+				// reference vs value
 
 				for (let x = 0; x < this.AllProducts.length; x++) {
-					if (mlayResponseHash[this.AllProducts[x].ProductId]) {
-						this.AllProducts[x].Stock = mlayResponseHash[this.AllProducts[x].ProductId].mly;
+					const productid: string | number | null = this.AllProducts[x].ProductId;
+					if (productid && mlayResponseHash[productid?.toString().toLowerCase()]) {
+						this.AllProducts[x].Stock = mlayResponseHash[productid.toString().toLowerCase()].mly;
 					}
 				}
 
