@@ -5,7 +5,6 @@ import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms'
 import { compress, decompress } from 'lz-string';
 import { environment } from '../../../environments/environment';
 import { Password, UtilService } from 'src/app/services/util.service';
-import { LikutService } from 'src/app/services/likut.service';
 import { AdminTypes, LoginUser } from 'src/app/Interfaces/users';
 import { CookieService } from 'ngx-cookie';
 import { AlertService } from 'src/app/services/alert.service';
@@ -28,7 +27,6 @@ export class LoginComponent implements OnInit {
 		public router: Router,
 		public _fb: FormBuilder,
 		private _util: UtilService,
-		private _likut: LikutService,
 		private _cookies: CookieService,
 		private _alert: AlertService,
 		private _user: UserService,
@@ -39,7 +37,7 @@ export class LoginComponent implements OnInit {
 	public form = this._fb.nonNullable.group({
 		AgentId: ['', Validators.required],
 		Password: ['', Validators.required],
-		CustomerNumber: ['', Validators.required],
+		CustomerNumber: ['10095', Validators.required],
 	});
 
 	public showLoginForm = true;
@@ -243,9 +241,6 @@ export class LoginComponent implements OnInit {
 						this._ss.UserNameConnected = verifiedUser.UserName;
 						this._ss.AgentIdConnected = verifiedUser.AgentID;
 
-						this._likut.Admin = verifiedUser.Admin as AdminTypes;
-
-						this._likut.handleLikutInit();
 						this._b2b.refreshAdmin(verifiedUser.Admin);
 
 						if (
@@ -253,9 +248,7 @@ export class LoginComponent implements OnInit {
 							this._b2b.shouldStopLoginIfAlreadyLoggedIn$.value &&
 							!this.isLocalhost &&
 							!this.skipPasswordCheckAndLoginCheck &&
-							(this._ss.CustomerInformation.CustExtra4 === '1' ||
-								(this._ss.CustomerInformation.CustExtra4 === '2' && !this._b2b.isAdminUser$.value && !this._b2b.isB2BAgent$.value) ||
-								this._likut.isLikutAppActive$.value)
+							(this._ss.CustomerInformation.CustExtra4 === '1' || (this._ss.CustomerInformation.CustExtra4 === '2' && !this._b2b.isAdminUser$.value && !this._b2b.isB2BAgent$.value))
 						) {
 							this.AlreadyLogged = true;
 							this.Loading = false;

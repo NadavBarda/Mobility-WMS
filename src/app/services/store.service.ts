@@ -43,20 +43,6 @@ import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
 import { BizoimGviaResponse, ByDate, DebtSummedPerAgentAndClient, TDashDocSub } from '../Interfaces/reports';
 import {
-	LikutConcentratedLine,
-	LikutFinishBodyNewRoutes,
-	LikutKabalaMainSQL,
-	LikutKabalaSubSQL,
-	LikutMainSQL,
-	LikutMekabelFinishBody,
-	LikutMekabelFinishBodyForUnexistingTask,
-	LikutStatus,
-	LikutSubSQL,
-	LikutUsers,
-	LStatuses,
-	MekabelWarehouse,
-} from '../Interfaces/likut';
-import {
 	AdminAgentsSalesSecond,
 	AdminAgentsSalesThird,
 	AgentGoals,
@@ -1465,155 +1451,12 @@ export class StoreService {
 		return this.get<T>(`mobil/debt/agent-gvia`, params);
 	}
 
-	getAllTeudotForLikutNewRoute(args: { role: 'melaket' | 'checker'; assigned: boolean }) {
-		let endpoint = 'mobil/likut';
-
-		if (args.role === 'melaket') {
-			endpoint += '/get-all-main-for-melaket';
-		}
-
-		if (args.role === 'checker') {
-			endpoint += '/get-all-main-for-checker';
-		}
-
-		if (args.assigned) {
-			endpoint += '-only-assigned/' + this.AgentIdConnected;
-		}
-
-		return this.get<LikutMainSQL>(endpoint);
-	}
-
-	getAllTeudotForLikutMekabel(args: { role: 'mekabel' }) {
-		let endpoint = 'mobil/likut';
-
-		if (args.role === 'mekabel') {
-			endpoint += '/get-all-for-mekabel';
-		}
-
-		return this.get<LikutKabalaMainSQL>(endpoint);
-	}
-
 	getLikutMekabelDocTypes() {
 		return this.get<DocTypesNumToName>(`mobil/likut/get-kabala-doc-types`);
 	}
 
-	getLikutMekabelWarehouses() {
-		return this.get<MekabelWarehouse>(`mobil/likut/get-kabala-warehouses`);
-	}
-
 	getLikutMekabelSuppliers() {
 		return this.get<AllClients>(`mobil/likut/get-kabala-suppliers`);
-	}
-
-	getLikutByTeudaNumMain(TeudaNum: string[] | string, mode: 'get' | 'mark' | 'freeup') {
-		let endpoint = 'mobil/likut/';
-		const body: { TeudaNum: string[] | string; OpenedBy?: string } = { TeudaNum };
-
-		if (mode === 'get') {
-			endpoint += 'get-one-main';
-		}
-		if (mode === 'mark' || mode === 'freeup') {
-			endpoint += 'mark-one-main-as-openedby';
-			body.OpenedBy = mode === 'freeup' ? null : this.AgentIdConnected;
-		}
-
-		return this.post<LikutMainSQL>(endpoint, body);
-	}
-
-	getLikutMekabelByTeudaNum(TeudaNum: string, mode: 'get') {
-		let endpoint = 'mobil/likut/';
-		const body: { TeudaNum: string[] | string } = { TeudaNum };
-
-		if (mode === 'get') {
-			endpoint += 'get-one-teuda-for-mekabel';
-		}
-
-		return this.post<LikutKabalaMainSQL>(endpoint, body);
-	}
-
-	finishAndSendLikutNewRoute(body: LikutFinishBodyNewRoutes[]) {
-		if (body.filter(row => row.table === 'sub' && row.LStatus === LStatuses.isDuplicated).length) {
-			return this.patch(`mobil/likut/finish-task-as-melaket-with-added-products`, body);
-		}
-		return this.patch(`mobil/likut/finish-task-as-melaket-or-checker`, body);
-	}
-
-	finishAndSendLikutMekabel(body: LikutMekabelFinishBody[]) {
-		return this.patch(`mobil/likut/finish-task-as-mekabel`, body);
-	}
-
-	finishAndSendLikutMekabelNewTask(body: LikutMekabelFinishBodyForUnexistingTask[]) {
-		return this.post(`mobil/likut/finish-task-as-mekabel-new-task`, body);
-	}
-
-	getLikutMekabelByTeudaNumSub(input: { TeudaNum: string; TeudaType: number }) {
-		const { TeudaNum, TeudaType } = input;
-		return this.post<LikutKabalaSubSQL>(`mobil/likut/get-all-sub-for-mekabel`, { TeudaNum, TeudaType });
-	}
-	getLikutByTeudaNumSub(TeudaNum: string[]) {
-		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
-	}
-	getLikutByTeudaNumSubHistory(TeudaNum: string[]) {
-		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub-history`, { TeudaNum });
-	}
-
-	getAllForLikutReport(mode: 'all' | 'all-history' | 'all-after-checker' | 'unassigned' | 'not-fulfilled' | 'no-status') {
-		const base = 'mobil/likut/get-main';
-		switch (mode) {
-			case 'all':
-				return this.get<LikutMainSQL>(`${base.slice(0, -5)}-all-main`);
-			case 'all-after-checker':
-				return this.get<LikutMainSQL>(`${base.slice(0, -5)}-task-with-checker-checked-status`);
-			case 'all-history':
-				return this.get<LikutMainSQL>(`${base.slice(0, -5)}-all-main-history`);
-			case 'unassigned':
-				return this.get<LikutMainSQL>(`${base}-for-assignment`);
-			case 'not-fulfilled':
-				return this.get<LikutMainSQL>(`${base}-for-not-fulfilled`);
-			case 'no-status':
-				return this.get<LikutMainSQL>(`${base}-no-status-for-activate-likut`);
-
-			default:
-				return this.get<LikutMainSQL>('i should  never be reached');
-		}
-	}
-	getAllForLikutReportSubItems(mode: 'concentrated') {
-		const base = 'mobil/likut/get-sub';
-		switch (mode) {
-			case 'concentrated':
-				return this.get<LikutConcentratedLine>(`${base}-concentrated`);
-
-			default:
-				console.log('i should  never be reached, returning mocked empty response');
-				return of(createEmptyMsSQLResponse<LikutConcentratedLine>());
-		}
-	}
-
-	patchMainAndTaskForLikut(mode: 'assign-status-from-null-to-activate' | 'confirm-checker' | 'assign-status-from-null-to-cancelled', teudanum: string | string[]) {
-		const base = 'mobil/likut/set-main-and-sub';
-		switch (mode) {
-			case 'assign-status-from-null-to-activate':
-				return this.patch<LikutMainSQL>(`${base}-status-for-activate-likut`, { TeudaNum: teudanum });
-			case 'assign-status-from-null-to-cancelled':
-				return this.patch<LikutMainSQL>(`${base}-status-for-cancel-likut`, { TeudaNum: teudanum });
-			case 'confirm-checker':
-				return this.patch<LikutMainSQL>(`mobil/likut/set-task-with-checker-checked-status`, { TeudaNum: teudanum });
-
-			default:
-				return this.get<LikutMainSQL>('i should  never be reached');
-		}
-	}
-
-	assignLikutToUserNewRoute(teudanum: string, user: string) {
-		return this.patch(`mobil/likut/assign-task-in-main-and-sub/${user}/${teudanum}`, {});
-	}
-
-	// getAllLikutUnassigned() {
-	// 	return this.get<LikutFromSql>(`mobil/likut/get-for-assignment`);
-	// }
-
-	getAllLikutUsers() {
-		return this.get<LikutUsers>(`mobil/likut/get-likut-users`);
 	}
 
 	getBIReport(report: string) {

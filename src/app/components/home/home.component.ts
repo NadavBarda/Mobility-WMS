@@ -6,20 +6,14 @@ import { NgUpdateService } from 'src/app/services/ng-update.service';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
-import { LikutService, LIKUT_ADMIN_TYPES } from 'src/app/services/likut.service';
 import { MatSelectChange } from '@angular/material/select';
 import { AdminTypes } from 'src/app/Interfaces/users';
-import { TruckLoadingService, TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
 import { TextService } from 'src/app/services/text.service';
 import { CookieService } from 'ngx-cookie';
 import { BehaviorSubject, catchError, combineLatest, EMPTY, fromEvent, interval, map, mergeMap, Observable, startWith, Subject, takeUntil, throwError } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
-import { TruckLoadingNavigation } from 'src/app/Interfaces/truck-loading';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { B2bService } from 'src/app/services/b2b.service';
-import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { LikutNavigation } from 'src/app/Interfaces/likut';
-import { TruckDistributionNavigation, TruckDistributionUsers } from 'src/app/Interfaces/truck-distribution';
 import { UserService } from 'src/app/services/user.service';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { StorageService } from 'src/app/services/storage.service';
@@ -39,11 +33,9 @@ import { DohotService } from 'src/app/services/dohot.service';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { HomeDeveloperButtonsComponent } from './homeDeveloperButtons.component';
 import { LOGO_TO_DISPLAY } from 'src/startup';
-import { LikutWarehouseService, LIKUT_WAREHOUSE_ADMIN_TYPES } from 'src/app/services/likut-warehouse.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { icons } from 'src/app/Interfaces/assets';
 
-type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
 	selector: 'app-home',
 	templateUrl: './home.component.html',
@@ -51,14 +43,10 @@ type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistribu
 })
 export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	constructor(
-		private _loading: LoadingService,
 		private _fb: FormBuilder,
 		protected _update: NgUpdateService,
 		protected router: Router,
 		protected _online: OnlineStatusService,
-		protected _likut: LikutService,
-		protected _truckLoading: TruckLoadingService,
-		protected _truckDistribution: TruckDistributionService,
 		protected _text: TextService,
 		protected _cookies: CookieService,
 		protected _util: UtilService,
@@ -75,7 +63,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		public _device: DeviceInfoService,
 		private _dohot: DohotService,
 		private bottomSheet: MatBottomSheet,
-		public _likutWarehouse: LikutWarehouseService,
 	) {
 		super();
 	}
@@ -97,8 +84,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	Date;
 	DateUpdate = new Date();
 
-	adminTypes = [...TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES, ...LIKUT_ADMIN_TYPES, ...LIKUT_WAREHOUSE_ADMIN_TYPES];
-
 	UpdateSystem = false;
 
 	datedate = '';
@@ -110,12 +95,11 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	Status = '...שולח תעודות';
 	StatusTwo = null;
-	HasMultipleCompanys;
+	HasMultipleCompanys = '2';
 	Spec;
 
 	LoggoutPop = false;
 	Admin: AdminTypes | null = this._storage.getAndParseFromStorage('Admin', { parseJSON: false, decompressLZ: false }) as null | AdminTypes;
-	isBIUser = false;
 
 	isCatalogUser = false;
 
@@ -154,16 +138,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		remarks: [''],
 	});
 	allClients$ = new BehaviorSubject<AllClients[]>([]);
-	allAgents$ = this._truckDistribution.usersForAssignment$;
 
 	truckDistributionNewTaskSubmitStatus$ = new BehaviorSubject<LoadingStatuses>('idle');
-
-	allClientsDisplay$ = combineLatest([this.truckDistributionNewTaskForm.controls.client.valueChanges.pipe(startWith('')), this.allClients$]).pipe(
-		map(([value, clients]) => this._filter<AllClients>(value || '', clients, ['ClientId', 'Client_Name'])),
-	);
-	allAgentsDisplay$ = combineLatest([this.truckDistributionNewTaskForm.controls.agent.valueChanges.pipe(startWith('')), this.allAgents$]).pipe(
-		map(([value, agents]) => this._filter<TruckDistributionUsers>(value || '', agents, ['AgentID', 'UserName'])),
-	);
 
 	today = new Date();
 
@@ -219,10 +195,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			});
 		}
 
-		if (this.Admin && this.Admin.toLowerCase().includes('bi')) {
-			this.isBIUser = true;
-		}
-
 		if (this._ss.CustomerInformation === null) {
 			const ls = this._storage.getAndParseFromStorage('CustomerInformation', { onlyCheckIfExist: true });
 			if (!ls) {
@@ -235,6 +207,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 		this._ss.CompanyName = null;
 		this._ss.CompanyNum = null;
+
+		this.getCompanies();
 
 		this.refreshAllParameters();
 
@@ -252,10 +226,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			}
 		} catch (error) {
 			this.battery = 'לא ניתן לקבל נתונים';
-		}
-
-		if (this._likut.isCheckerAgent) {
-			this._text.store.homeScreenAction = 'התחל בדיקה';
 		}
 
 		this._style.handleInit();
@@ -301,11 +271,11 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			this.determineWhetherShouldShowSuppliersButton();
 		}
 
-		this.HasMultipleCompanys = this._storage.getAndParseFromStorage('HasMultipleCompanys', { parseJSON: false, decompressLZ: false }) as string;
+		// this.HasMultipleCompanys = this._storage.getAndParseFromStorage('HasMultipleCompanys', { parseJSON: false, decompressLZ: false }) as string;
 
-		if (this.HasMultipleCompanys === '2') {
-			this._ss.AllClientsHold = null;
-		}
+		// if (this.HasMultipleCompanys === '2') {
+		this._ss.AllClientsHold = null;
+		// }
 
 		window.scrollTo(0, 0);
 
@@ -316,35 +286,9 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		if (!this._ss.isLocalhost) {
 			this._update.checkNewVersion();
 			await this._update.isNewUpdateActivated();
-
-			// if (this._update.isNewUpdateActivated()) {
-			// 	return location.reload();
-			// }
 		}
 
 		this.willNeedToUpdate = this.resolveWhetherWillNeedToUpdate();
-
-		if (this.isBIUser && !this._ss.biUserAvailableReports.length) {
-			for (const response of await Promise.allSettled(this.reportsEndpointsArray.map(endpoint => fetch(endpoint)))) {
-				if (response.status === 'fulfilled' && response.value.ok) {
-					const reportName = response.value.url.split('/')[response.value.url.split('/').length - 1];
-					this._ss.biUserAvailableReports.push(reportName.split('?')[0]);
-				}
-			}
-
-			const names = await fetch(`${this._ss.CustomerInformation?.CustServer}/mobil/reports/dynamic-reports/report-names`);
-
-			if (names.ok) {
-				const body = await names.json();
-				this._ss.biUserAvailableReports = (this._ss.biUserAvailableReports as string[]).map(report => body.recordset.find(b => b.ID === report.split('report')[report.split('report').length - 1]));
-			}
-
-			console.log(this._ss.biUserAvailableReports);
-		}
-
-		if (this._likutWarehouse.isLikutWarehouseAppActive$.value) {
-			this._likutWarehouse.updateButtons();
-		}
 
 		if (this._storage.getAndParseFromStorage('lastupdate', { onlyCheckIfExist: true })) {
 			this.Date = this._storage.getAndParseFromStorage('lastupdate', { decompressLZ: false });
@@ -371,10 +315,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 						this._storage.storeLocalDBUpdate('GroupName', this.GroupName, { compressLZ: false });
 
 						let method = this._ss.GetAllClients();
-
-						if (this._likut.isMekabel) {
-							method = this._ss.getLikutMekabelSuppliers();
-						}
 
 						method.subscribe(
 							res => {
@@ -435,10 +375,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 					let method = this._ss.GetAllClients();
 
-					if (this._likut.isMekabel && !this._ss.isLocalhost) {
-						method = this._ss.getLikutMekabelSuppliers();
-					}
-
 					method.subscribe({
 						next: (res: any) => {
 							this.AllClients = res.recordset;
@@ -495,14 +431,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		location.reload();
 	}
 
-	handleSubAppNavigation(options: SubAppNavigation) {
-		const { mode, route } = options;
-		if (route.includes('/')) {
-			this.router.navigate([mode, ...route.split('/')]);
-			return;
-		}
-		this.router.navigate([mode, route]);
-	}
+	handleSubAppNavigation(options: any) {}
 
 	deleteLocalstorageAfterFetchingAllClients() {
 		localStorage.removeItem('refresh');
@@ -841,9 +770,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			}
 			this.allClients$.next(this.AllClients);
 		}
-		if (!this._truckDistribution.usersForAssignment$.value.length) {
-			this._truckDistribution.updateDistributionUsersForAssignment();
-		}
+
 		this.isNewTruckDistributionTaskPopupOpen$.next(true);
 	}
 
@@ -855,10 +782,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		return null;
 	}
 	validateAgent(control: FormControl) {
-		if (!this.allAgents$?.value) return null;
-		if (!this.allAgents$.value.find(agent => agent.AgentID === control.value)) {
-			return { noAgent: true };
-		}
 		return null;
 	}
 
@@ -874,67 +797,14 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		return '';
 	}
 
-	handleTruckDistributionNewTaskFormSubmit() {
-		if (this.truckDistributionNewTaskForm.invalid) {
-			this.truckDistributionNewTaskForm.markAllAsTouched();
-			return;
-		}
-
-		this.truckDistributionNewTaskSubmitStatus$.next('loading');
-
-		const client = this.allClients$.value.find(client => client.ClientId === this.truckDistributionNewTaskForm.value.client);
-		const agent = this.allAgents$.value.find(agent => agent.AgentID === this.truckDistributionNewTaskForm.value.agent);
-		const date = translateDateForSQLServer(this.truckDistributionNewTaskForm.value.date).toISOString();
-		const { remarks, typeofTask } = this.truckDistributionNewTaskForm.value;
-
-		this._truckDistribution.handleCreateNewTask({ typeofTask: typeofTask || '0', client, agent, date, remarks }).subscribe({
-			next: res => {
-				if (typeof res === 'string') {
-					this.truckDistributionNewTaskSubmitStatus$.next('error');
-					return;
-				}
-				this.truckDistributionNewTaskSubmitStatus$.next('success');
-				this.togglePopupTruckDistributionNewTask('close');
-			},
-			error: err => {
-				this.truckDistributionNewTaskSubmitStatus$.next('error');
-			},
-		});
-
-		setTimeout(() => {
-			this.truckDistributionNewTaskSubmitStatus$.next(Math.random() > 0.5 ? 'success' : 'error');
-		}, 3000);
-
-		// const { client, agent, date, typeofTask, remarks } = this.truckDistributionNewTaskForm.value;
-
-		// const formattedDate = this._util.formatDateToSQL(date);
-
-		// const task = {
-		// 	ClientId: client,
-		// 	AgentID: agent,
-		// 	Date: formattedDate,
-		// 	TaskType: typeofTask,
-		// 	Remarks: remarks,
-		// };
-
-		// this._truckDistribution.addNewTask(task).subscribe({
-		// 	next: res => {
-		// 		this._alert.success('המשימה נוספה בהצלחה');
-		// 		this.togglePopupTruckDistributionNewTask('close');
-		// 	},
-		// 	error: err => {
-		// 		this._alert.error('אירעה שגיאה בהוספת המשימה');
-		// 	},
-		// });
-	}
+	handleTruckDistributionNewTaskFormSubmit() {}
 
 	handleTruckDistributionNewTaskFormSubmitStatus(status: 'success' | 'error') {}
 
 	HasMultiplleCompanysPop = false;
-	ShowCompanys;
-	isMovingToSuppliers = false;
+	ShowCompanys = [];
 
-	async MoveToClients(moveTo: 'clients' | 'suppliers' = 'clients') {
+	async MoveToClients(company: number) {
 		// is null || 'true'
 		const updating = this._storage.getAndParseFromStorage('Updating', { parseJSON: false, decompressLZ: false }) !== 'false';
 
@@ -951,8 +821,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			}
 
 			this.HasMultipleCompanys = this._storage.getAndParseFromStorage('HasMultipleCompanys', { parseJSON: false, decompressLZ: false }) as string;
-
-			this.isMovingToSuppliers = moveTo === 'suppliers';
 
 			if (this.HasMultipleCompanys === '2' && this.online === true) {
 				this.HasMultiplleCompanysPop = true;
@@ -981,24 +849,19 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 					if (this._ss.CustomerInformation.RefreshClients === '1') {
 						await this.handleGetAllClients();
 					}
-					this.handleNavigateToClientsPage(moveTo);
+					this.handleNavigateToClientsPage();
 				}
 			}
 		}, 50);
 	}
 
-	handleNavigateToClientsPage(path: 'clients' | 'suppliers' = 'clients') {
+	handleNavigateToClientsPage() {
 		const route = ['clients'];
-		if (path === 'suppliers' || this.isMovingToSuppliers) {
-			route.push('suppliers');
-		}
 		this.router.navigate(route);
 	}
 
 	NoChoose() {
 		this.HasMultiplleCompanysPop = false;
-
-		this.isMovingToSuppliers = false;
 
 		this.ShowOptions = true;
 	}
@@ -1038,7 +901,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			this.router.navigate(['dohot']);
 		} else {
 			this._ss.isMovingToDohot = true;
-			this.MoveToClients();
+			this.MoveToClients(1);
 		}
 	}
 
@@ -1047,7 +910,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			this.Loading = true;
 			this.router.navigate(['daily-report']);
 		} else {
-			this.MoveToClients();
+			this.MoveToClients(1);
 		}
 	}
 
@@ -1056,63 +919,13 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			this.Loading = true;
 			this.router.navigate(['dashboard-receipts-agent'], { queryParams: { date: 'today' } });
 		} else {
-			this.MoveToClients();
+			this.MoveToClients(1);
 		}
 	}
 
 	async UpdateDb() {
 		if (this._ss.burgerMenu) this.showHideMenu();
-		if (this._likutWarehouse.isLikutWarehouseAppActive$.value) {
-			this._loading.changeLoadingStatuses({ isLoading: true });
-			try {
-				await this.updateCustomerInformation();
-				await this._likutWarehouse.forceUpdateRemoteDB();
-				await new Promise<void>(resolve => {
-					const agentId = localStorage.getItem('AgentId');
-					const password = localStorage.getItem('Password');
 
-					if (!agentId || !password) return resolve();
-
-					this._ss
-						.loginService(agentId, password)
-						.pipe(catchError(() => throwError(() => resolve())))
-						.subscribe(async res => {
-							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) {
-								return resolve();
-							}
-
-							const verifiedUser = res.recordset[0];
-
-							this._ss.UserNameConnected = verifiedUser.UserName;
-							this._ss.AgentIdConnected = verifiedUser.AgentID;
-
-							localStorage.setItem('HasMultipleCompanys', verifiedUser.AgentExtra2);
-							localStorage.setItem('UserName', verifiedUser.UserName);
-							localStorage.setItem('SeeTotalPrice', verifiedUser.AgentExtra1);
-							localStorage.setItem('OrderStatus', verifiedUser.AgentPhoneMobile);
-							localStorage.setItem('Admin', verifiedUser.Admin);
-							localStorage.setItem('HasMainGroup', String(verifiedUser.HasMainGroup));
-							localStorage.setItem('IsHistFirst', String(verifiedUser.IsHistFirst));
-							localStorage.setItem('hazaon', String(verifiedUser.hazaon));
-							localStorage.setItem('ordon', String(verifiedUser.ordon));
-							localStorage.setItem('reton', String(verifiedUser.reton));
-							localStorage.setItem('ShowProfit', String(verifiedUser.ShowProfit));
-							localStorage.setItem('AddProduct', String(verifiedUser.AddProduct));
-							localStorage.setItem('CustNum', String(verifiedUser.CustNum));
-							localStorage.setItem('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
-
-							if (verifiedUser.Email) {
-								localStorage.setItem('AgentEmail', verifiedUser.Email);
-								this._user.updateEmail(verifiedUser.Email);
-							}
-
-							resolve();
-						});
-				});
-			} catch (error) {}
-			this._loading.changeLoadingStatuses({ isLoading: false });
-			return;
-		}
 		localStorage.removeItem('lastupdate');
 		this._storage.storeLocalDBUpdate('Updating', true, { compressLZ: false });
 
@@ -1134,12 +947,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		return this._cookies.get(key);
 	}
 
-	handleNewRouteLikutNavigation(mode: 'not-fulfilled') {
-		if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-			this.router.navigate(['likut', 'manage-not-fulfilled']);
-			return;
-		}
-	}
+	handleNewRouteLikutNavigation(mode: 'not-fulfilled') {}
 
 	refreshAllParameters() {
 		this.refreshCustomerParameters();
@@ -1147,7 +955,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this._user.refreshUserParams();
 		this._alert.refreshAlertsParams();
 		this._cc.refreshParameters();
-		this._likutWarehouse.updateParameters();
 	}
 
 	refreshCustomerParameters() {
@@ -1157,12 +964,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	refreshServicesParameters() {
-		this._truckDistribution.init();
-		this._likut.handleLikutInit();
-
-		this._truckLoading.resetTruckLoadingState();
-		this._truckLoading.handleTruckLoadingInit();
-
 		this._receipts.refreshReceiptsParameters();
 	}
 
@@ -1234,6 +1035,27 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		return updatingExists && this._storage.getAndParseFromStorage('Updating', { parseJSON: false, decompressLZ: false }) !== 'false';
 	}
 
+	getCompanies() {
+		if (this._storage.getAndParseFromStorage('ShowCompanys', { onlyCheckIfExist: true })) {
+			this.ShowCompanys = this._storage.getAndParseFromStorage('ShowCompanys', { decompressLZ: false });
+			for (const company of this.ShowCompanys) {
+				company.iconSRC = company.Company === 1 ? '/assets/images/autolux.png' : '/assets/images/technotire.png';
+			}
+		} else {
+			this._ss.GetComppanys().subscribe(res => {
+				if (res === 'RequestError' || res === 'ConnectionError') {
+					this.ShowCompanys = undefined;
+					return;
+				}
+				this.ShowCompanys = res.recordset;
+				for (const company of this.ShowCompanys) {
+					company.iconSRC = company.Company === 1 ? '/assets/images/autolux.png' : '/assets/images/technotire.png';
+				}
+				this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys, { compressLZ: false });
+			});
+		}
+	}
+
 	showHideMenu(): void {
 		this._ss.openMenuAndAnimateButton();
 	}
@@ -1247,16 +1069,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	initiateSubscribers() {
 		this.pipeADestroyer(this._update.noNewVersion$).subscribe(value => {
 			this.noNewVersion = value;
-		});
-		this.pipeADestroyer(this._likut.isLikutAppActive$).subscribe(value => {
-			this.isLikutAppActive = value;
-		});
-		this.pipeADestroyer(this._likutWarehouse.isLikutWarehouseAppActive$).subscribe(value => {
-			this.isLikutWarehouseActive = value;
-		});
-
-		this.pipeADestroyer(this._truckLoading.isTruckLoadingOrTruckDistributionAppsActive$).subscribe(value => {
-			this.isTruckModeActive = value;
 		});
 		this.pipeADestroyer(this._b2b.isB2BAgent$).subscribe(value => {
 			this.isB2BAgent = value;

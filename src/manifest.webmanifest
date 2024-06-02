@@ -11,22 +11,12 @@
 	"start_url": "./",
 	"icons": [
 		{
-			"src": "assets/images/logo.svg",
-			"sizes": "85x56",
-			"type": "image/svg+xml"
-		},
-		{
 			"src": "assets/images/logo.png",
-			"sizes": "260x260",
+			"sizes": "85x56",
 			"type": "image/png"
 		}
 	],
 	"shortcuts": [
-		{
-			"name": "דוחות",
-			"url": "/dohot",
-			"icons": [{ "src": "/assets/images/logo_96.png", "sizes": "96x96" }]
-		},
 		{
 			"name": "הזמנות",
 			"url": "/clients",

@@ -73,14 +73,9 @@ import { GetTeudaStatusPipe } from './Pipes/get-teuda-status.pipe';
 import { IsAlertActivePipe } from './Pipes/is-alert-active.pipe';
 import { IsB2BSpecialProductPipe } from './Pipes/is-hatam.pipe';
 import { OrderWithoutSpecialPipe } from './Pipes/order-without-special.pipe';
-import { PodProductStatusPipe } from './Pipes/pod-product-status.pipe';
 import { ReceiptTypePipe } from './Pipes/receipt-type.pipe';
 import { ShouldCheckboxBeMarkedPipe } from './Pipes/should-checkbox-be-marked.pipe';
 import { ShowProductPipe } from './Pipes/show-product.pipe';
-import { TaskAssignmentExtraDisplayPipe } from './Pipes/task-assignment-extra-display.pipe';
-import { TaskSendingStatusPipe } from './Pipes/task-sending-status.pipe';
-import { TaskTextVisibilityPipe } from './Pipes/task-text-visibility.pipe';
-import { TaskTextPipe } from './Pipes/task-text.pipe';
 import { ToNormalNumberPipe } from './Pipes/to-normal-number.pipe';
 import { VisitStatusTextPipe } from './Pipes/visit-status-text.pipe';
 import { WeightTypeDisplayPipe } from './Pipes/weight-type-display.pipe';
@@ -130,7 +125,6 @@ import { WeightTypeTextPipe } from './Pipes/weight-type-text.pipe';
 		LoadingComponent,
 		IsAlertActivePipe,
 		AlertDialogComponent,
-		TaskTextPipe,
 		GetImageNameFromPipe,
 		ExcelButtonComponent,
 		VisitStatusTextPipe,
@@ -139,19 +133,15 @@ import { WeightTypeTextPipe } from './Pipes/weight-type-text.pipe';
 		DatePipe,
 		TapDirective,
 		SearchPreferenceComponent,
-		TaskAssignmentExtraDisplayPipe,
 		MobilitydashbordFilterBoxComponent,
 		MobilitydashbordTableHeaderComponent,
-		TaskSendingStatusPipe,
 		AddItemExtraToNamePipe,
 		WeightTypeTextPipe,
 		WeightTypeDisplayPipe,
-		TaskTextVisibilityPipe,
 		FitHeightToContentDirective,
 		MaskedInputComponent,
 		DecideBarcodePipe,
 		ErrorMessageWithTruckGifComponent,
-		PodProductStatusPipe,
 		IsB2BSpecialProductPipe,
 		CustomSvgComponent,
 		ReportDashboardItemComponent,
@@ -171,8 +161,6 @@ import { WeightTypeTextPipe } from './Pipes/weight-type-text.pipe';
 		BrowserAnimationsModule,
 		ScrollingModule,
 		NgxSkeletonLoaderModule,
-		// MatCheckboxModule,
-		// PdfJsViewerModule,
 		ServiceWorkerModule.register('ngsw-worker.js', {
 			enabled: environment.production,
 			// Register the ServiceWorker as soon as the application is stable

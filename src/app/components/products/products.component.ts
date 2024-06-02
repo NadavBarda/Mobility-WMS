@@ -1,35 +1,15 @@
-import { Component, OnInit, ViewChild, OnDestroy, ElementRef, Input, Inject, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
-import { CdkVirtualScrollRepeater, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
+import { FormBuilder, Validators, FormControl } from '@angular/forms';
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import {
-	Subscription,
-	Observable,
-	fromEvent,
-	catchError,
-	throwError,
-	takeUntil,
-	BehaviorSubject,
-	Subject,
-	map,
-	startWith,
-	combineLatest,
-	shareReplay,
-	merge,
-	take,
-	firstValueFrom,
-	filter,
-	scan,
-	of,
-} from 'rxjs';
+import { Subscription, Observable, fromEvent, catchError, throwError, takeUntil, BehaviorSubject, Subject, map, startWith, combineLatest, shareReplay, take } from 'rxjs';
 import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-// import { Platform, } from '@angular/cdk/platform';
+import { MatDialog } from '@angular/material/dialog';
 import { AllOrder, AllOrderOverwrites, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
-import { AllMGroup, AllProducts, ConcentratedProducts, ItemPacks, Mivza, MustIncludeProducts, MustIncludeProductsParsed, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
+import { AllMGroup, AllProducts, ConcentratedProducts, ItemPacks, Mivza, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
 import {
 	Special,
 	SpecialInCart,
@@ -37,14 +17,13 @@ import {
 	SpecialObjectHash,
 	SpecialsFather,
 	SpecialsFatherSon,
-	SpecialsFatherSonObj,
 	SpecialsFatherWithState,
 	SpecialsSon,
 	SpecialsSonWithState,
 	specialsTypesEnum,
 } from 'src/app/Interfaces/special';
 // import { SpecialInfoDialogComponent } from '../specials/special-dialog.component';
-import { CustomMap, Password, UtilService, EmptyPromise } from 'src/app/services/util.service';
+import { CustomMap, Password, UtilService } from 'src/app/services/util.service';
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
@@ -54,12 +33,10 @@ import { TextService } from 'src/app/services/text.service';
 import { ProductCommentSelect } from 'src/app/Interfaces/SQL-reports-responses';
 import { SearchOptions, SearchPreferenceChoice } from '../search-preference/search-preference.component';
 import { CookieDict, CookieService } from 'ngx-cookie';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import {
 	arithmeticWithFloatingNumber,
 	getOnlyDistinctValues,
 	normalizeNumber,
-	normalizeNumberToFormattedString,
 	normalizeNumberToMaxThreeDecimal,
 	normalizeNumberToMaxTwoDecimal,
 	translateDateForSQLServer,
@@ -68,12 +45,11 @@ import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { B2bService } from 'src/app/services/b2b.service';
 import { DoctypeService } from 'src/app/services/doctype.service';
-import { RECLAMATION_DOCTYPE, RECLAMATION_RALLYANCE_DOCTYPE, SPECIAL_REFUND_DOCTYPES } from 'src/app/Utility/constants-doctype';
-import { MAXIMUM_PACK_QUANTITY, MAXIMUM_QUANTITY, MAX_PRODUCT_PRICE, MAX_DISCOUNT, MAX_TOTAL_PRICE } from 'src/app/Utility/constants-products';
+import { RECLAMATION_DOCTYPE, RECLAMATION_RALLYANCE_DOCTYPE } from 'src/app/Utility/constants-doctype';
+import { MAXIMUM_PACK_QUANTITY, MAXIMUM_QUANTITY } from 'src/app/Utility/constants-products';
 import { RallyanceReclamationNewReclamationBody, RallyanceReclamationNewReclamationFormValues } from 'src/app/Interfaces/reclamations';
 import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
 import { MatTabChangeEvent } from '@angular/material/tabs';
-// import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { Product as ProductWithFilters } from 'src/app/Interfaces/product';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { BarcodeService } from 'src/app/services/barcode.service';
@@ -817,7 +793,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				const groupCompany = localStorage.getItem('GroupName');
 				if (groupCompany) {
 					this.GroupsSearch = this.Groups = JSON.parse(groupCompany).filter(gc => gc.company === this._ss.OneClientInfo.company);
-					this.groupNamesRecord = (this.Groups as any[]).reduce((p, c) => {
+					this.groupNamesRecord = ((this.Groups || []) as any[]).reduce((p, c) => {
 						p[c.GroupId] = c;
 						return p;
 					});
