@@ -495,7 +495,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.GeneralFunction();
 		}, 101);
 
-		// const citySet = new Set();
 		const cityCounter: Record<string, number> = {};
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
@@ -675,13 +674,20 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.totalOpenTeudot.sum.all = this.totalOpenTeudot.sum.orders + -this.totalOpenTeudot.sum.returns;
 
-		if ((this._b2b.isB2BAgent$.value || this.isCatalogAgent) && this.AllClients.length === 1) {
-			this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
+		if (this._b2b.isB2BAgent$.value || this.isCatalogAgent) {
+			if (this.AllClients.length === 1) {
+				this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
+			}
 			return;
 		}
 
-		if (this._ss.CustomerInformation.MaslulDefaultClients === '1') {
-			this.maslol();
+		if (this._ss.CustomerInformation.MaslulDefaultClients === '1' && this._ss.AllClientsHold === null) {
+			try {
+				await this.maslolAsync();
+				if (!this.AllClients.length) {
+					this.ClearClientSearch();
+				}
+			} catch (error) {}
 		}
 	}
 
@@ -1166,6 +1172,148 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				});
 			}
 		}
+	}
+
+	async maslolAsync() {
+		return new Promise<void>(resolve => {
+			this.MaslulPickPop = false;
+
+			this.resetOtherFilters();
+
+			const company = this._ss.CompanyNum;
+			const today = this.Date.toISOString().slice(0, 10);
+			if (this.form.controls['MaslulDate'].value === '' || this.form.controls['MaslulDate'].value === null) {
+				if (localStorage.getItem('Maslul') !== null) {
+					this.AllClients = [];
+					this.Maslul = decompress(localStorage.getItem('Maslul'));
+					this.Maslul = JSON.parse(this.Maslul);
+
+					if (!Array.isArray(this.Maslul)) {
+						setTimeout(() => {
+							this.GeneralFunction();
+							resolve();
+						}, 1000);
+						return;
+					}
+
+					this.Maslul = this.Maslul.filter(m => m.cm === company && m.dt.slice(0, 10) === today);
+
+					const clients = this.AllClientsSearch.reduce((acc, client) => {
+						if (this.Maslul.some(m => m.cl === client.ClientId)) {
+							acc.push(client);
+						}
+						return acc;
+					}, []);
+
+					this.AllClients = clients;
+
+					// this.showingOnlyMaslul = true;
+					setTimeout(() => {
+						this.GeneralFunction();
+						resolve();
+					}, 1000);
+				} else {
+					this._ss.GetMaslol().subscribe({
+						next: res => {
+							this.AllClients = [];
+							this.Maslul = res;
+							this.Maslul = this.Maslul.recordset;
+
+							localStorage.setItem('Maslul', compress(JSON.stringify(this.Maslul)));
+
+							if (!Array.isArray(this.Maslul)) {
+								setTimeout(() => {
+									this.GeneralFunction();
+									resolve();
+								}, 1000);
+								return;
+							}
+
+							this.Maslul = this.Maslul.filter(m => m.cm === company && m.dt.slice(0, 10) === today);
+
+							const clients = this.AllClientsSearch.reduce((acc, client) => {
+								if (this.Maslul.some(m => m.cl === client.ClientId)) {
+									acc.push(client);
+								}
+								return acc;
+							}, []);
+
+							this.AllClients = clients;
+
+							setTimeout(() => {
+								this.GeneralFunction();
+								resolve();
+							}, 1000);
+						},
+						error: () => {
+							resolve();
+							alert('ישנה תקלה בשרת, לא ניתן להציג מסלול');
+						},
+					});
+				}
+			} else {
+				if (localStorage.getItem('Maslul') !== null) {
+					this.AllClients = [];
+					this.Maslul = decompress(localStorage.getItem('Maslul'));
+					this.Maslul = JSON.parse(this.Maslul);
+
+					const dateValue = this.form.controls['MaslulDate'].value;
+
+					if (!Array.isArray(this.Maslul)) {
+						setTimeout(() => {
+							resolve();
+							this.GeneralFunction();
+						}, 1000);
+						return;
+					}
+
+					this.Maslul = this.Maslul.filter(m => m.cm === company && m.dt.slice(0, 10) === dateValue);
+
+					const clients = this.AllClientsSearch.reduce((acc, client) => {
+						if (this.Maslul.some(m => m.cl === client.ClientId)) {
+							acc.push(client);
+						}
+						return acc;
+					}, []);
+
+					this.AllClients = clients;
+
+					// this.showingOnlyMaslul = true;
+					setTimeout(() => {
+						this.form.controls['MaslulDate'].reset();
+						resolve();
+						this.GeneralFunction();
+					}, 1000);
+				} else {
+					this._ss.GetMaslol().subscribe(res => {
+						this.AllClients = [];
+						this.Maslul = res;
+						this.Maslul = this.Maslul.recordset;
+
+						localStorage.setItem('Maslul', compress(JSON.stringify(this.Maslul)));
+
+						for (let x = 0; x < this.Maslul.length; x++) {
+							for (let y = 0; y < this.AllClientsSearch.length; y++) {
+								if (
+									this.Maslul[x].cm === this._ss.CompanyNum &&
+									this.Maslul[x].cl === this.AllClientsSearch[y].ClientId &&
+									this.Maslul[x].dt.toString().slice(0, 10) === this.form.controls['MaslulDate'].value
+								) {
+									this.AllClients.push(this.AllClientsSearch[y]);
+								}
+							}
+						}
+						// this.showingOnlyMaslul = true;
+
+						setTimeout(() => {
+							this.form.controls['MaslulDate'].reset();
+							resolve();
+							this.GeneralFunction();
+						}, 1000);
+					});
+				}
+			}
+		});
 	}
 
 	AskOfflineWork() {

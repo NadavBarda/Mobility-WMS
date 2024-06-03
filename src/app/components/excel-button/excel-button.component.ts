@@ -16,11 +16,8 @@ export class ExcelButtonComponent {
 	@Input() filename?: string;
 	@Input() hideText?: boolean;
 	@Input() tableQuerySelector?: string;
-	@Input() AllClients?: any[];
-	@Input() agents$?: BehaviorSubject<any[]>;
-	@Input() radioControl?: FormControl<string>;
 
-	constructor(public device: DeviceInfoService, private _util: UtilService) {}
+	constructor(public _device: DeviceInfoService) {}
 
 	handleWhichFunctionToUse() {
 		if (this.downloadFunction) {

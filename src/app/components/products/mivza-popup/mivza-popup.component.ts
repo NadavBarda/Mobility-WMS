@@ -13,11 +13,13 @@ import { ProductInfoDialogComponent } from '../product-info-dialog.component';
 			.main-menu__logo-col-title {
 				color: black;
 				font-size: 18px;
+				margin-bottom: 20px;
 			}
 
 			@media (min-width: 768px) {
 				.main-menu__logo-col-title {
 					font-size: 24px;
+					margin-bottom: 30px;
 				}
 			}
 		`,

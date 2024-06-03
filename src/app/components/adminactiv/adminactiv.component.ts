@@ -192,6 +192,9 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 							}
 							try {
 								this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString || '{}');
+								if ('Enter' in this.AllClients[y].string && 'Exit' in this.AllClients[y].string) {
+									this.hasString = true;
+								}
 							} catch (err) {
 								this.AllClients[y].string = '';
 							}
@@ -370,8 +373,6 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 		});
 
 		dataObject.filename = 'ביקורים';
-
-		console.log({ longestStringInColumn });
 
 		const ws = utils.json_to_sheet(dataObject.data);
 

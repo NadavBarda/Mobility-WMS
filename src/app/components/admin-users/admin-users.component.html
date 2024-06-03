@@ -25,7 +25,7 @@
 	</header>
 
 	<div class="flex-row" *ngIf="(device.isWebview$ | async) === false" #excelButtonBlock>
-		<app-excel-button [downloadFunction]="downloadExcel" [agents$]="agents$"></app-excel-button>
+		<app-excel-button [downloadFunction]="downloadExcel.bind(this)"></app-excel-button>
 	</div>
 
 	<div class="dashboard-tables__row dashboard-tables__row_scroll">
