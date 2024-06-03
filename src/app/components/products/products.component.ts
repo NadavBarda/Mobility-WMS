@@ -8946,4 +8946,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	trackbyProducts(index: number, product: Product2) {
 		return product.ProductId;
 	}
+
+	// handleSwipeCdkScrollerXAxis(direction:'right'|'left', origin:'inline-under768-general0'){
+	// 	if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88) {
+	// 		return;
+	// 	}
+	// }
+
+	// onSwipeRight(origin:'') {
+	// 	this.handleSwipeCdkScrollerXAxis('right', 'inline-under768-general0');
+	// }
+	// onSwipeLeft(origin: 'inline-under768-general0') {
+	// 	this.handleSwipeCdkScrollerXAxis('left', origin);
+	// }
 }

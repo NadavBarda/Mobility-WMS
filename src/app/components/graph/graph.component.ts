@@ -23,13 +23,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 			clearTimeout(this.timeoutID);
 		}
 
-		const charts = document.querySelectorAll('.bb');
-
-		charts.forEach(el => {
-			if (el) {
-				el.remove();
-			}
-		});
+		this.cleanupCharts();
 	}
 
 	public AdminSeeAgents;
@@ -77,6 +71,8 @@ export class GraphComponent implements OnInit, OnDestroy {
 		month: new FormControl(this.selectedMonth),
 	});
 
+	companyControl = new FormControl(1, {});
+
 	history = history;
 
 	monthArr = new Array(12).fill('').map((v, i) => i);
@@ -118,56 +114,57 @@ export class GraphComponent implements OnInit, OnDestroy {
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 		} else {
 			this.router.navigate(['login']);
+			return;
 		}
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this.form = this._fb.group({
-				Date: ['', Validators.required],
-			});
+		this.companyControl.disable({ emitEvent: false });
 
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		this.companyControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+			this.companyControl.disable({ emitEvent: false });
+			this.loadedGraph = false;
+			this.cleanupCharts();
+			this.getInitialStats();
+		});
 
-			if (this._ss.CustomerInformation.Submanagers == '1') {
-				if (!this._ss.agentsOfSubmanager.length) {
-					this._ss.getAdminAgents().subscribe({
-						next: res => {
-							if (typeof res == 'string') {
-								alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
-								return;
-							}
+		this.form = this._fb.group({
+			Date: ['', Validators.required],
+		});
 
-							this.agentsToGet = res.recordset.map(obj => obj.Agent);
-							this.agentsToGet.push(this._ss.AgentIdConnected);
+		if (this._ss.CustomerInformation.Submanagers == '1') {
+			if (!this._ss.agentsOfSubmanager.length) {
+				this._ss.getAdminAgents().subscribe({
+					next: res => {
+						if (typeof res == 'string') {
+							alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+							return;
+						}
 
-							this.getInitialStats();
-						},
-						error: err => {
-							alert('שגיאת שרת');
-						},
-					});
-				} else {
-					this.agentsToGet = this._ss.agentsOfSubmanager;
-					this.getInitialStats();
-				}
+						this.agentsToGet = res.recordset.map(obj => obj.Agent);
+						this.agentsToGet.push(this._ss.AgentIdConnected);
+
+						this.getInitialStats();
+					},
+					error: err => {
+						alert('שגיאת שרת');
+					},
+				});
 			} else {
+				this.agentsToGet = this._ss.agentsOfSubmanager;
 				this.getInitialStats();
 			}
 		} else {
-			this.router.navigate(['login']);
+			this.getInitialStats();
 		}
 	}
 
 	public ChangeCompany() {
 		// TODO handle company change
 		// this.SelectedMonth = [];
-
 		// for (let x = 0; x < this.MonthCompany.length; x++) {
 		// 	if (this.MonthCompany[x].cm === JSON.parse(this.form.controls['Company'].value)) {
 		// 		this.SelectedMonth.push(this.MonthCompany[x]);
 		// 	}
 		// }
-
 		// this.AllClientsSearch = this.SelectedMonth;
 	}
 
@@ -183,12 +180,14 @@ export class GraphComponent implements OnInit, OnDestroy {
 
 				const companiesSet: Set<number> = new Set();
 
+				const companySelected = this.companyControl.value;
+
 				for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
 					const { cm, td, ag, agn, sum1 } = this.AdminSeeAgentsMain[x];
 
 					companiesSet.add(cm);
 
-					if (td.slice(0, 10) === this.TodayDate.toISOString().slice(0, 10)) {
+					if (td.slice(0, 10) === this.TodayDate.toISOString().slice(0, 10) && cm === companySelected) {
 						this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
 						this.Total += sum1;
 						data.columns.push([` ${ag} - ${agn} ${Intl.NumberFormat('he-IL').format(sum1)} `, sum1]);
@@ -210,7 +209,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 
 				console.log({ agentsFromV_Users: this.agentsFromV_Users });
 
-				const agentsArr$ = this.agentsFromV_Users.map(ag => this._ss.AdminAgentsSalesThird(ag.AgentID, 1).pipe(catchError(err => of([]))));
+				const agentsArr$ = this.agentsFromV_Users.map(ag => this._ss.AdminAgentsSalesThird(ag.AgentID, companySelected).pipe(catchError(err => of([]))));
 
 				const MAX_PARALLEL_QUERIES = 1;
 				const observables = agentsArr$;
@@ -254,8 +253,9 @@ export class GraphComponent implements OnInit, OnDestroy {
 	}
 	async getYearlyStats() {
 		return await new Promise<any[]>((resolve, rej) => {
+			const companySelected = this.companyControl.value;
 			this._ss
-				.AdminAgentsSalesSecond(1)
+				.AdminAgentsSalesSecond(companySelected)
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: res => {
@@ -320,6 +320,8 @@ export class GraphComponent implements OnInit, OnDestroy {
 
 		this.loadedGraph = true;
 
+		this.companyControl.enable({ emitEvent: false });
+
 		const basicCurrencySetup = {
 			tooltip: {
 				format: {
@@ -376,7 +378,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 							this.router.navigate(['admin-bizoa-azmanot'], {
 								queryParams: {
 									date: typeof this.dailyForm.controls.date.value === 'object' ? this.dailyForm.controls.date.value.toISOString().slice(0, 10) : this.dailyForm.controls.date.value,
-									agent: name.split(' - ')[0],
+									agent: name.split(' - ')[0].trim(),
 								},
 							});
 						});
@@ -517,4 +519,16 @@ export class GraphComponent implements OnInit, OnDestroy {
 
 		this.isRotated = bool;
 	}
+
+	cleanupCharts() {
+		const charts = document.querySelectorAll('.bb');
+
+		charts.forEach(el => {
+			if (el) {
+				el.remove();
+			}
+		});
+	}
+
+	handleCompanyChange(e: Event) {}
 }

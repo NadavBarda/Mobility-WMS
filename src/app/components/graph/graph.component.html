@@ -73,5 +73,14 @@
 			</div>
 		</section>
 		<!-- end report graph markup -->
+
+		<form class="company-selection" *ngIf="shouldShowCompanies" dir="rtl">
+			<mat-form-field>
+				<mat-label>בחר חברה</mat-label>
+				<mat-select [formControl]="companyControl">
+					<mat-option *ngFor="let company of ShowCompanys" [value]="company.Company">{{ company.CompanyName }}</mat-option>
+				</mat-select>
+			</mat-form-field>
+		</form>
 	</div>
 </div>

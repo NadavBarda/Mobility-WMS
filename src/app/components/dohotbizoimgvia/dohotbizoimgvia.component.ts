@@ -39,6 +39,8 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 
 	reportSearch = null;
 
+	companiesDict = [];
+
 	admin = localStorage.getItem('Admin');
 
 	isInAdminPage = location.href.includes('admin');
@@ -81,11 +83,13 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 			if (localStorage.getItem('ShowCompanys') !== null) {
 				this.ShowCompanys = localStorage.getItem('ShowCompanys');
 				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+				this.fillCompanyDict();
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
 					this.ShowCompanys = res;
 					this.ShowCompanys = this.ShowCompanys.recordset;
 					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					this.fillCompanyDict();
 				});
 			}
 		}
@@ -523,10 +527,16 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	fillCompanyDict() {
+		for (const cm of this.ShowCompanys) {
+			this.companiesDict[cm.Company] = cm.CompanyName;
+		}
+	}
+
 	screens = ['Bizoim', 'SelectedYear', 'SelectedMonth'] as const;
 
 	BizoimValues = ['yy1', 'tsum', 'cash'] as const;
-	SelectedYearValues = ['Mm1', 'tsum', 'cash'] as const;
+	SelectedYearValues = ['Mm1', 'tsum', 'cash', 'cm'] as const;
 	SelectedMonthValues = ['yy1', 'Mm1', 'cn', 'cl', 'dn', 'dd', 'tsum', 'cash'] as const;
 
 	valuesObject = {

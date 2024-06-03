@@ -626,53 +626,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	HelpDisconnect;
 
-	// YesDisconnect() {
-	// 	this.Loading = true;
-
-	// 	if (this.online === true) {
-	// 		this.LoggoutPop = true;
-
-	// 		this._ss.UpdateUserLogged({ AgentID: this._ss.AgentIdConnected }).subscribe({
-	// 			next: res => {
-	// 				this._ss.loginServiceDisconnected(this._ss.AgentIdConnected).subscribe((res: any) => {
-	// 					this.HelpDisconnect = res.recordset;
-	// 					// this.HelpDisconnect = this.HelpDisconnect.recordset
-
-	// 					if (
-	// 						this.HelpDisconnect.length === 0 ||
-	// 						this.HelpDisconnect === null ||
-	// 						this.HelpDisconnect === undefined ||
-	// 						this.HelpDisconnect[0].Logged === '1' ||
-	// 						res === 'RequestError' ||
-	// 						res === 'ConnectionError'
-	// 					) {
-	// 						alert('אין אפשרות להתנתק, ישנה תקלה בשרת');
-	// 						this.Loading = false;
-	// 						this.LoggoutPop = false;
-	// 						this.DisconnectPop = false;
-	// 					} else {
-	// 						this._storage.clearAllSavedData();
-	// 						setTimeout(() => {
-	// 							window.location.reload();
-	// 						}, 2500);
-	// 					}
-	// 				});
-	// 			},
-	// 			error: err => {
-	// 				alert('אין אפשרות להתנתק, ישנה תקלה בשרת');
-	// 				this.Loading = false;
-	// 				this.LoggoutPop = false;
-	// 				this.DisconnectPop = false;
-	// 			},
-	// 		});
-	// 	} else {
-	// 		this.Loading = false;
-	// 		this.LoggoutPop = false;
-	// 		alert('אין חיבור לרשת בכדי להתנתק');
-	// 		this.DisconnectPop = false;
-	// 	}
-	// }
-
 	NoDisconnect() {
 		this.DisconnectPop = false;
 	}

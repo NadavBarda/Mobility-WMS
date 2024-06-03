@@ -556,3 +556,19 @@ form {
 .header{
   position:fixed;
 }
+
+.company-selection{
+  position: fixed;
+  display: flex;
+  direction: rtl;
+  text-align: right;
+  justify-content: center;
+  bottom:0;
+  left:50%;
+  transform: translateX(-50%);
+  width: min(100%, 600px);
+  border: 1px solid #f14668;
+  margin:0;
+  padding:15px 10px 0;
+  background: white;
+}
