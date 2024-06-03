@@ -495,23 +495,27 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.GeneralFunction();
 		}, 101);
 
-		const citySet = new Set();
+		// const citySet = new Set();
+		const cityCounter: Record<string, number> = {};
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			if (this.AllClientsSearch[x].CustCity) {
-				citySet.add(this.AllClientsSearch[x].CustCity);
+				cityCounter[this.AllClientsSearch[x].CustCity] = (cityCounter[this.AllClientsSearch[x].CustCity] || 0) + 1;
 			}
 		}
 
 		console.log(this.AllClientsSearch);
 
-		this.CustCitySearch = this.CustCity = [...citySet];
+		this.CustCitySearch = this.CustCity = Object.entries(cityCounter)
+			.sort((a, b) => b[1] - a[1])
+			.map(([city]) => city);
 
 		if (this._ss.CustomerInformation.SortCities === '1') {
 			const collator = new Intl.Collator('he', { sensitivity: 'base' });
 			this.CustCitySearch.sort(collator.compare);
 		}
-		this.form.controls.CitySearch.valueChanges.pipe(debounceTime(100), takeUntil(this.destroy$)).subscribe(val => {
+
+		this.form.controls.CitySearch.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
 			this.CustCity = val
 				? this.CustCitySearch.filter(city => city.toLowerCase().includes(val.toLowerCase()))
 				: [...this.CustCitySearch].sort(a => (this.CityCheckedArray.map(c => c.City).includes(a) ? -1 : 1));
