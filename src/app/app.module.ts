@@ -80,6 +80,8 @@ import { ToNormalNumberPipe } from './Pipes/to-normal-number.pipe';
 import { VisitStatusTextPipe } from './Pipes/visit-status-text.pipe';
 import { WeightTypeDisplayPipe } from './Pipes/weight-type-display.pipe';
 import { WeightTypeTextPipe } from './Pipes/weight-type-text.pipe';
+import { ClienthovotComponent } from './components/clienthovot/clienthovot.component';
+import { ClienthovoteachComponent } from './components/clienthovoteach/clienthovoteach.component';
 
 @NgModule({
 	declarations: [
@@ -151,6 +153,8 @@ import { WeightTypeTextPipe } from './Pipes/weight-type-text.pipe';
 		AreNumbersDifferentPipe,
 		MivzaPopupComponent,
 		ButtonTextPipe,
+		ClienthovotComponent,
+		ClienthovoteachComponent,
 	],
 	imports: [
 		BrowserModule,

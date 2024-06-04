@@ -13,6 +13,8 @@ import { PasswordForBypassComponent } from './components/password-for-bypass/pas
 import { CanEnterPageGuard } from './Guards/can-enter-page.guard';
 import { environment } from 'src/environments/environment';
 import { CanLeaveTeudaPageGuard } from './Guards/can-leave-teuda-page.guard';
+import { ClienthovotComponent } from './components/clienthovot/clienthovot.component';
+import { ClienthovoteachComponent } from './components/clienthovoteach/clienthovoteach.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -29,9 +31,9 @@ const routes: Routes = [
 			{ path: 'suppliers', title: `${HOST} - Supplier Clients`, component: ClientsComponent },
 		],
 	},
-	
-	// { path: 'client-hovot', component: ClienthovotComponent },
-	// { path: 'client-hovot-each', component: ClienthovoteachComponent },
+
+	{ path: 'client-hovot', component: ClienthovotComponent },
+	{ path: 'client-hovot-each', component: ClienthovoteachComponent },
 
 	//h
 	{ path: 'help', component: HelpFormComponent, title: `${HOST} - Help` },
