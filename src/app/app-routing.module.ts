@@ -29,6 +29,9 @@ const routes: Routes = [
 			{ path: 'suppliers', title: `${HOST} - Supplier Clients`, component: ClientsComponent },
 		],
 	},
+	
+	// { path: 'client-hovot', component: ClienthovotComponent },
+	// { path: 'client-hovot-each', component: ClienthovoteachComponent },
 
 	//h
 	{ path: 'help', component: HelpFormComponent, title: `${HOST} - Help` },
