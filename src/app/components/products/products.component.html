@@ -366,7 +366,7 @@
 									[NumOfTimes]="ap.NumOfTimes || 0"
 									[IC]="ap.IC || ''"
 								></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(ap)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton || canClickOnTriangleButton">
+								<button mat-icon-button class="expand-icon" (click)="openDialog(ap)">
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
@@ -936,7 +936,7 @@
 									[NumOfTimes]="ap.NumOfTimes || 0"
 									[IC]="ap.IC || ''"
 								></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(ap)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton || canClickOnTriangleButton">
+								<button mat-icon-button class="expand-icon" (click)="openDialog(ap)">
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
@@ -1801,7 +1801,7 @@
 								[NumOfTimes]="product.NumOfTimes || 0"
 								[IC]="product.IC || ''"
 							></div>
-							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton || canClickOnTriangleButton">
+							<button mat-icon-button class="expand-icon" (click)="openDialog(product)">
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
@@ -2203,7 +2203,7 @@
 								[NumOfTimes]="product.NumOfTimes || 0"
 								[IC]="product.IC || ''"
 							></div>
-							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton || canClickOnTriangleButton">
+							<button mat-icon-button class="expand-icon" (click)="openDialog(product)">
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
@@ -2608,7 +2608,7 @@
 									[NumOfTimes]="product.NumOfTimes || 0"
 									[IC]="product.IC || ''"
 								></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton || canClickOnTriangleButton">
+								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" >
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
@@ -3136,7 +3136,7 @@
 									[NumOfTimes]="product.NumOfTimes || 0"
 									[IC]="product.IC || ''"
 								></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton || canClickOnTriangleButton">
+								<button mat-icon-button class="expand-icon" (click)="openDialog(product)">
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
@@ -3505,7 +3505,7 @@
 									[NumOfTimes]="product.NumOfTimes || 0"
 									[IC]="product.IC || ''"
 								></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton || canClickOnTriangleButton">
+								<button mat-icon-button class="expand-icon" (click)="openDialog(product)">
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
@@ -3797,7 +3797,7 @@
 									[NumOfTimes]="product.NumOfTimes || 0"
 									[IC]="product.IC || ''"
 								></div>
-								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton || canClickOnTriangleButton">
+								<button mat-icon-button class="expand-icon" (click)="openDialog(product)" >
 									<mat-icon>unfold_more</mat-icon>
 								</button>
 
@@ -3990,7 +3990,7 @@
 								[NumOfTimes]="product.NumOfTimes || 0"
 								[IC]="product.IC || ''"
 							></div>
-							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="(!isB2BAgent && !product.SpecialID) || isB2BAndShouldSeeHistoryButton">
+							<button mat-icon-button class="expand-icon" (click)="openDialog(product)">
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
@@ -4500,7 +4500,7 @@
 								[NumOfTimes]="product.NumOfTimes || 0"
 								[IC]="product.IC || ''"
 							></div>
-							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton || canClickOnTriangleButton">
+							<button mat-icon-button class="expand-icon" (click)="openDialog(product)">
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
@@ -4913,7 +4913,7 @@
 								[NumOfTimes]="product.NumOfTimes || 0"
 								[IC]="product.IC || ''"
 							></div>
-							<button mat-icon-button class="expand-icon" (click)="openDialog(product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton || canClickOnTriangleButton">
+							<button mat-icon-button class="expand-icon" (click)="openDialog(product)">
 								<mat-icon>unfold_more</mat-icon>
 							</button>
 
@@ -6404,13 +6404,7 @@
 										[NumOfTimes]="prod.product.NumOfTimes"
 										[IC]="prod.product.IC"
 									></div>
-									<button
-										mat-icon-button
-										class="expand-icon"
-										style="z-index: 1"
-										(click)="openDialog(prod.product)"
-										*ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton || canClickOnTriangleButton"
-									>
+									<button mat-icon-button class="expand-icon" style="z-index: 1" (click)="openDialog(prod.product)">
 										<mat-icon>unfold_more</mat-icon>
 									</button>
 									<div class="order-product__item-info-count order-product__item-info-count_image" style="margin: 0; padding: 0; flex: 1">
@@ -6674,7 +6668,7 @@
 											[NumOfTimes]="prod.product.NumOfTimes"
 											[IC]="prod.product.IC"
 										></div>
-										<button mat-icon-button class="expand-icon" (click)="openDialog(prod.product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton || canClickOnTriangleButton">
+										<button mat-icon-button class="expand-icon" (click)="openDialog(prod.product)">
 											<mat-icon>unfold_more</mat-icon>
 										</button>
 										<div
@@ -6857,13 +6851,7 @@
 										[NumOfTimes]="prod.product.NumOfTimes"
 										[IC]="prod.product.IC"
 									></div>
-									<button
-										mat-icon-button
-										class="expand-icon"
-										style="z-index: 1"
-										(click)="openDialog(prod.product)"
-										*ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton || canClickOnTriangleButton"
-									>
+									<button mat-icon-button class="expand-icon" style="z-index: 1" (click)="openDialog(prod.product)">
 										<mat-icon>unfold_more</mat-icon>
 									</button>
 									<div
@@ -7088,7 +7076,7 @@
 											[NumOfTimes]="prod.product.NumOfTimes"
 											[IC]="prod.product.IC"
 										></div>
-										<button mat-icon-button class="expand-icon" (click)="openDialog(prod.product)" *ngIf="!isB2BAgent || isB2BAndShouldSeeHistoryButton || canClickOnTriangleButton">
+										<button mat-icon-button class="expand-icon" (click)="openDialog(prod.product)">
 											<mat-icon>unfold_more</mat-icon>
 										</button>
 										<div
