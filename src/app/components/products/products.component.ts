@@ -2941,6 +2941,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	ExtraMlayClient = false;
 	RefreshMlay() {
+		if ([89, 90, 91, 92].includes(this._ss.DocType)) {
+			return;
+		}
 		this.virtualScroll.scrollToIndex(0);
 		this.ExtraMlayClient = true;
 		if (this._ss.burgerMenu) this.showHideMenu(false);
