@@ -5380,13 +5380,16 @@
 			</div>
 
 			<ng-template #b2bBlock>
-				<div class="main-menu__row" *ngIf="!isCatalogAgent">
-					<!-- <div class="main-menu__col" (click)="BackToClients()">
+				<div class="main-menu__row">
+					<div class="main-menu__col">
 						<div class="main-menu__col-icon image">
-						<img src="/assets/images/burger/icon-person.svg" alt="icon" />
+							<img [src]="companyIconSRC" alt="icon" />
+						</div>
+						<div class="main-menu__col-title">{{ this._ss.CompanyName }}</div>
 					</div>
-					<div class="main-menu__col-title">חזרה</div>
-				</div> -->
+				</div>
+				<div class="main-menu__border"></div>
+				<div class="main-menu__row" *ngIf="!isCatalogAgent">
 					<div class="main-menu__col" *ngIf="Admin !== 'b2bL' && _ss.CustomerInformation.B2BOptions !== '3' && !isB2BAgentNoPricesAndNoParameters" (click)="MoveToHovot()">
 						<div class="main-menu__col-icon image">
 							<img src="/assets/images/burger/icon-person.svg" alt="icon" />
@@ -5394,20 +5397,9 @@
 						<div class="main-menu__col-title">חובות</div>
 					</div>
 				</div>
-				<!-- <div class="main-menu__border"></div> -->
 			</ng-template>
 
 			<ng-container *ngIf="!isCatalogAgent">
-				<div class="main-menu__border"></div>
-				<div class="main-menu__row">
-					<div class="main-menu__col" (click)="MoveToDailyReport()">
-						<div class="main-menu__col-icon image">
-							<img src="/assets/images/burger/icon-calendar.svg" alt="icon" />
-						</div>
-						<div class="main-menu__col-title">דו"ח יומי</div>
-					</div>
-				</div>
-
 				<div class="main-menu__border"></div>
 				<div class="main-menu__row">
 					<div class="main-menu__col" (click)="RefreshMlay()">

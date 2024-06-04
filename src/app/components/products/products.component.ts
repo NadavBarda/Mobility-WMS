@@ -134,6 +134,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	CommentsProduct;
 	Mode;
 	testpop = [];
+	ShowCompanys = [];
 	stockSortDescending = false;
 	LastBoughtOn = false;
 	OnMivza = false;
@@ -175,6 +176,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	FilterMehironim = [];
 
 	IgnorMinPrice;
+
+	companyIconSRC = '';
 
 	updatingProducts = false;
 	updatingSpecials = false;
@@ -521,6 +524,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.router.navigate(['home']);
 			}
 		});
+
+		if (this._storage.getAndParseFromStorage('ShowCompanys', { onlyCheckIfExist: true })) {
+			this.ShowCompanys = this._storage.getAndParseFromStorage('ShowCompanys', { decompressLZ: false });
+			this.companyIconSRC = this._ss.CompanyNum === 1 ? '/assets/images/autolux.png' : '/assets/images/technotire.png';
+		} else {
+			this._ss.GetComppanys().subscribe(res => {
+				if (res === 'RequestError' || res === 'ConnectionError') {
+					this.ShowCompanys = undefined;
+					return;
+				}
+				this.ShowCompanys = res.recordset;
+				this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys, { compressLZ: false });
+
+				this.companyIconSRC = this._ss.CompanyNum === 1 ? '/assets/images/autolux.png' : '/assets/images/technotire.png';
+			});
+		}
 
 		// Don't know why this is here, but it's here ¯\_(ツ)_/¯
 		if (this._ss.DocType === null) {

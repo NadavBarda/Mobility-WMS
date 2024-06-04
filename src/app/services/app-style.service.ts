@@ -20,6 +20,17 @@ export class AppStyleService {
 		this.handleSetCSSVariablesBasedOnCustomerParameters();
 
 		this.registerSVGIconForMaterialMatIconRegistry();
+
+		if (this._ss.CompanyNum === 1) {
+			this.updateCSSVariable({ variable: '--main-color', newValue: '#51115b' });
+			this.updateCSSVariable({ variable: '--main-color-alpha', newValue: '#51115b70' });
+			this.updateCSSVariable({ variable: '--secondary-color', newValue: 'white' });
+		}
+		if (this._ss.CompanyNum === 2) {
+			this.updateCSSVariable({ variable: '--main-color', newValue: '#fa6a11' });
+			this.updateCSSVariable({ variable: '--main-color-alpha', newValue: '#fa6a1170' });
+			this.updateCSSVariable({ variable: '--secondary-color', newValue: 'white' });
+		}
 	}
 
 	registerSVGIconForMaterialMatIconRegistry() {
@@ -41,7 +52,7 @@ export class AppStyleService {
 		const colorProperties: ColorProperties = {
 			mainColor,
 			mainColorAlpha: mainColor + '70',
-			textColor: useAlternativeColor ? 'black' : 'white',
+			textColor: 'white',
 		};
 
 		if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._b2b.isB2BAgent$.value) {

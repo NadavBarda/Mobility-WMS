@@ -4,7 +4,7 @@
 
 		<form [formGroup]="form" (ngSubmit)="Login()" *ngIf="showLoginForm" class="auth__form-base">
 			<fieldset class="auth__form">
-				<div class="auth__avatar image"></div>
+				<div class="auth__avatar image" style="background-image: url(https://autolux.mobilityltd.net:1003/assets/companylogo.jpg);"></div>
 				<ng-container *ngIf="isLocalhost">
 					<h2 style="margin: 4px">Fast Login</h2>
 					<mat-button-toggle-group color="primary" aria-label="Fast Login" (change)="loginLocalhost($event)">
