@@ -15,17 +15,6 @@ import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 	styleUrls: ['./graph.component.scss'],
 })
 export class GraphComponent implements OnInit, OnDestroy {
-	ngOnDestroy() {
-		this.destroy$.next();
-		this.destroy$.complete();
-
-		if (this.timeoutID != null) {
-			clearTimeout(this.timeoutID);
-		}
-
-		this.cleanupCharts();
-	}
-
 	public AdminSeeAgents;
 	public AgentPerDate;
 	public AgentPerDateOne;
@@ -155,6 +144,17 @@ export class GraphComponent implements OnInit, OnDestroy {
 		} else {
 			this.getInitialStats();
 		}
+	}
+
+	ngOnDestroy() {
+		this.destroy$.next();
+		this.destroy$.complete();
+
+		if (this.timeoutID != null) {
+			clearTimeout(this.timeoutID);
+		}
+
+		this.cleanupCharts();
 	}
 
 	public ChangeCompany() {
@@ -440,9 +440,11 @@ export class GraphComponent implements OnInit, OnDestroy {
 		if (e.target instanceof HTMLInputElement) {
 			const columns = [];
 			this.Total = 0;
+
+			const companySelected = this.companyControl.value;
 			for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
-				if (this.AdminSeeAgentsMain[x].td.slice(0, 10) === e.target.value) {
-					const { ag, agn, sum1 } = this.AdminSeeAgentsMain[x];
+				const { ag, agn, sum1, td, cm } = this.AdminSeeAgentsMain[x];
+				if (td.slice(0, 10) === e.target.value && cm === companySelected) {
 					this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
 					this.Total += sum1;
 					columns.push([`${ag} - ${agn} - ${Intl.NumberFormat('he-IL').format(sum1)}`, sum1]);
@@ -487,8 +489,6 @@ export class GraphComponent implements OnInit, OnDestroy {
 					columns.push([`${agentName} - ${Intl.NumberFormat('he-IL').format(tot)}`, tot]);
 				}
 			}
-
-			// this.columnsForLegend['second'] = columns;
 
 			columns.sort((a, b) => b[1] - a[1]);
 

@@ -52,6 +52,13 @@ export class TruckDistributionService {
 		mismatchedQuantity: '3',
 	} as const;
 
+	readonly taskLineMAINStatus = {
+		awaitingAssignment: '0',
+		done: '1',
+		approved: '2',
+		cancelled: '3',
+	};
+
 	uniqueText: Partial<typeof this._text.store> = {
 		mainTasks: `משימות הפצה`,
 		teudaName: `תעודת הפצה`,
@@ -113,6 +120,7 @@ export class TruckDistributionService {
 
 	taskAssignmentPopupDateChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newDate: string }>();
 	taskAssignmentPopupAgentChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newAgent: string }>();
+	taskAssignmentPopupCancelTask = new EventEmitter<TruckDistributionTaskDisplayWithAssignment>();
 
 	savedTasks$ = new BehaviorSubject<TruckDistributionSavedTask[]>([]);
 
@@ -324,6 +332,10 @@ export class TruckDistributionService {
 	assignKanbanTaskDate(lines: TruckDistributionAssignmentUpdateDate[]) {
 		const body = { lines };
 		return this._ss.patch(`${this.pathEntry}/set-assignment-date-kanban`, body);
+	}
+
+	assignKanbanTaskCancelStatus(body: { DocNum: string[] }) {
+		return this._ss.patch(`${this.pathEntry}/set-status/deleted`, body);
 	}
 
 	getDeliveryLinesList() {

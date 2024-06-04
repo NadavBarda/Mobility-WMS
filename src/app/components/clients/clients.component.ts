@@ -35,6 +35,7 @@ import {
 	DEFAULT_VIRTUAL_DOCTYPE,
 	DOCTYPE_DEFAULT_NAME,
 	RECLAMATION_RALLYANCE_DOCTYPE,
+	SPECIAL_RESERVED_ORDER_DOCTYPES,
 } from 'src/app/Utility/constants-doctype';
 import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { ReclamationService } from 'src/app/services/reclamation.service';
@@ -47,10 +48,7 @@ export const TEUDA_TYPES = [
 	DEFAULT_VIRTUAL_DOCTYPE.toString(),
 	DEFAULT_RETURN_DOCTYPE.toString(),
 	...Array.from(ALL_CLIENTSIDE_ORDER_DOCTYPES).map(d => d.toString()),
-	'89',
-	'90',
-	'91',
-	'92',
+	SPECIAL_RESERVED_ORDER_DOCTYPES.toString(),
 	'777',
 	...new Array(CreditOrderDoctypes.max - CreditOrderDoctypes.min + 1).fill(0).map((_, i) => (i + CreditOrderDoctypes.min).toString()),
 ];
