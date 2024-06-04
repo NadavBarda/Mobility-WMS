@@ -674,7 +674,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.shouldDisplayHistoryProductsFirst = true;
 		}
 
-		if (this._doctypes.isSpecialVirtualDoctype(this._ss.DocType)) {
+		if (this._doctypes.isSpecialReservedDoctype(this._ss.DocType)) {
 			this.shouldDisplayHistoryProductsFirst = false;
 		}
 
@@ -2946,7 +2946,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	ExtraMlayClient = false;
 	RefreshMlay() {
-		if (this._doctypes.isSpecialVirtualDoctype(this._ss.DocType)) {
+		if (this._doctypes.isSpecialReservedDoctype(this._ss.DocType)) {
 			return;
 		}
 		this.virtualScroll.scrollToIndex(0);
@@ -7083,8 +7083,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			return prev;
 		}, {});
 
-		this.AllProductsSearch = this.AllProductsSearch.filter(prd => filteredWithDoctypeHash[prd.ProductId]).map(prd => {
-			const { price, discount, extra5, stock, Stock } = filteredWithDoctypeHash[prd.ProductId];
+		this.AllProductsSearch = this.AllProductsSearch.filter(prd => filteredWithDoctypeHash[prd.ProductId.toLowerCase()]).map(prd => {
+			const { price, discount, extra5, stock, Stock } = filteredWithDoctypeHash[prd.ProductId.toLowerCase()];
 
 			if (extra5 === '1') {
 				prd.PermPrice = prd.ShowPrice = prd.Price;

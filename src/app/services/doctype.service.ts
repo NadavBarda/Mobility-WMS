@@ -107,7 +107,7 @@ export class DoctypeService {
 		return SPECIAL_REFUND_DOCTYPES.has(+doctype);
 	}
 
-	isSpecialVirtualDoctype(doctype: number | string): boolean {
+	isSpecialReservedDoctype(doctype: number | string): boolean {
 		return SPECIAL_RESERVED_ORDER_DOCTYPES.has(+doctype) || +doctype === DEFAULT_RESERVED_ORDER_DOCTYPE;
 	}
 }
