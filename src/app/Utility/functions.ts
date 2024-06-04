@@ -287,8 +287,11 @@ export function createEmptyMsSQLResponse<T = void>(response: T[] = []): Response
 	};
 }
 
-export function formatDecimalStringOrNumberToMaxThree(input: number | string): number {
+export function formatDecimalStringOrNumberToMaxThree(input: unknown): number {
 	input ||= 0;
-	const number = typeof input === 'string' ? +input : input;
+	let number = typeof input !== 'string' ? +input : +input;
+	if (!isFinite(number)) {
+		return 0;
+	}
 	return +number.toLocaleString('he-IL', { maximumFractionDigits: 3, useGrouping: false });
 }
