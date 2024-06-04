@@ -94,7 +94,7 @@
 }
 
 .form-control__validation-message--error {
-  color: var(--main-color);
+  color: var(--invalid-color);
 }
 
 .page {
@@ -105,7 +105,7 @@
   width: 100%;
   min-height: 100%;
   padding-bottom: 40px;
-  background: linear-gradient(0deg, #f65944 50%, #f65944 50%) no-repeat;
+  background: linear-gradient(0deg, var(--main-color) 50%, var(--main-color) 50%) no-repeat;
   background-position: center 22.5em;
 }
 
