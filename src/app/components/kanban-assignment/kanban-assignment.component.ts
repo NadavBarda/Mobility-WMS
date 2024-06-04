@@ -341,11 +341,20 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		});
 	}
 
-	async changeTaskToCancelledLikut(body: { teudanum: string[] }) {
+	async changeTaskToCancelled(body: { teudanum: string[] }) {
 		return await new Promise<boolean>((resolve, reject) => {
 			const callbacks = updateTaskCallbacks(resolve, reject);
 
-			this._likut.cancelLikutTask(body.teudanum).subscribe(callbacks);
+			switch (this.pageMode$.value) {
+				case 'likut':
+					this._likut.cancelLikutTask(body.teudanum).subscribe(callbacks);
+					break;
+				case 'truck-distribution':
+					this._truckDistribution.assignKanbanTaskCancelStatus({ DocNum: body.teudanum }).subscribe(callbacks);
+					break;
+				default:
+					break;
+			}
 		});
 	}
 
@@ -422,6 +431,27 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		}
 	}
 
+	async handlePopupTaskDeleteTrucks(data: { task: TruckDistributionTaskDisplayWithAssignment | TruckLoadingTaskDisplayWithAssignment; newAgent: string | null }) {
+		const body: TruckDistributionAssignmentUpdateAgent | TruckLoadingAssignmentUpdateAgent = {
+			AssignTo: data.newAgent,
+			DocNum: Object.keys(data.task.teudot),
+		};
+
+		try {
+			const result = await this.changeTaskAgent(body);
+
+			if (!result) {
+				throw new Error('couldnt update date');
+			}
+
+			this.updateAllTasks();
+			this.taskUpdateSuccessfullyAlert();
+		} catch (error) {
+			console.log(error);
+			alert('תקלת תקשורת');
+		}
+	}
+
 	async handlePopupAgentChangeLikut(data: { task: LikutTaskDisplayWithAssignment; newAgent: string | null }) {
 		const body: LikutAssignmentUpdateAgent = {
 			AssignTo: data.newAgent,
@@ -443,13 +473,13 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		}
 	}
 
-	async handlePopupTaskDeleteLikut(data: { task: LikutTaskDisplayWithAssignment }) {
+	async handlePopupTaskDelete(data: { task: LikutTaskDisplayWithAssignment | TruckDistributionTaskDisplayWithAssignment | TruckLoadingTaskDisplayWithAssignment }) {
 		const body = {
 			teudanum: Object.keys(data.task.teudot),
 		};
 
 		try {
-			const result = await this.changeTaskToCancelledLikut(body);
+			const result = await this.changeTaskToCancelled(body);
 
 			if (!result) {
 				throw new Error('couldnt update date');
@@ -673,11 +703,11 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 					console.error(error);
 				}
 			});
-		merge(this._likut.taskAssignmentPopupCancelTask)
+		merge(this._likut.taskAssignmentPopupCancelTask, this._truckDistribution.taskAssignmentPopupCancelTask)
 			.pipe(takeUntil(this.destroy$))
 			.subscribe(async newValue => {
 				try {
-					await this.handlePopupTaskDeleteLikut({ task: newValue });
+					await this.handlePopupTaskDelete({ task: newValue });
 				} catch (error) {
 					alert('ישנה תקלת תקשורת, נסה שנית מאוחר יותר');
 					console.error(error);

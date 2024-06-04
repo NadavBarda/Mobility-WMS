@@ -2,25 +2,27 @@ import { Pipe, PipeTransform } from '@angular/core';
 import { SubAppModes } from '../components/likut-clients/likut-clients.component';
 import { LikutKabalaStatus, LikutStatus } from '../Interfaces/likut';
 import { LikutService } from '../services/likut.service';
+import { TruckDistributionService } from '../services/truck-distribution.service';
 
 @Pipe({
 	name: 'taskText',
 })
 export class TaskTextPipe implements PipeTransform {
-	constructor(private _likut: LikutService) {}
+	constructor(private _likut: LikutService, private _truckDistribution: TruckDistributionService) {}
+	truckDistStatus = this._truckDistribution.taskLineMAINStatus;
 	transform(value: LikutStatus | LikutKabalaStatus, type: SubAppModes, isLockedOrderForDistribution?: boolean): string {
 		if (type === 'truck-distribution') {
 			if (isLockedOrderForDistribution) {
 				return 'שמור';
 			}
 			switch (value) {
-				case '0':
+				case this.truckDistStatus.awaitingAssignment:
 					return 'ממתין לשיוך';
-				case '1':
+				case this.truckDistStatus.done:
 					return 'בוצע';
-				case '2':
+				case this.truckDistStatus.approved:
 					return 'אושר';
-				case '3':
+				case this.truckDistStatus.cancelled:
 					return 'בוטל';
 				default:
 					break;

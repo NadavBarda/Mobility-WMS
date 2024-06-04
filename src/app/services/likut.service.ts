@@ -683,7 +683,7 @@ export class LikutService {
 		this.filters$.next(getOnlyDistinctValues<LikutConcentratedLine, 'Filter'>(tasks, 'Filter').filter(Boolean).map(String));
 		this.filters2$.next(getOnlyDistinctValues<LikutConcentratedLine, 'filter2'>(tasks, 'filter2').filter(Boolean).map(String));
 
-		this.filters2$.next(['100', '200'])
+		this.filters2$.next(['100', '200']);
 	}
 
 	cancelLikutTask(teudaNum: string[]) {

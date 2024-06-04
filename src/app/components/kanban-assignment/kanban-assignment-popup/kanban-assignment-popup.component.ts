@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { BehaviorSubject, map, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, map, of, Subject, takeUntil } from 'rxjs';
 import { LikutTaskDisplayWithAssignment } from 'src/app/Interfaces/likut';
 import { TruckDistributionTaskDisplayWithAssignment } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingTaskDisplayWithAssignment } from 'src/app/Interfaces/truck-loading';
@@ -38,13 +38,16 @@ export class KanbanAssignmentPopupComponent implements OnInit, OnDestroy {
 	destroy$ = new Subject<void>();
 	pageMode$ = new BehaviorSubject<SubAppModes>('truck-distribution');
 
-	showTaskDeleteButton$ = this.pageMode$.pipe(
-		map(mode => {
-			if (mode === 'likut') return true;
+	// showTaskDeleteButton$ = this.pageMode$.pipe(
+	// 	map(mode => {
+	// 		// if (mode === 'likut') return true;
 
-			return false;
-		}),
-	);
+	// 		// return false;
+	// 		return true
+	// 	}),
+	// );
+
+	showTaskDeleteButton$ = of(true);
 
 	ngOnInit(): void {
 		this.init();
@@ -112,9 +115,9 @@ export class KanbanAssignmentPopupComponent implements OnInit, OnDestroy {
 	deleteTask() {
 		const confirmation = confirm('האם אתה בטוח שברצונך למחוק משימה זו?');
 		if (!confirmation) return;
-		// if (this.determineDistributionTask(this.data)) {
-		// 	this._truckDistribution.deleteTask(this.data);
-		// }
+		if (this.determineDistributionTask(this.data)) {
+			this._truckDistribution.taskAssignmentPopupCancelTask.emit(this.data);
+		}
 		// if (this.determineLoadingTask(this.data)) {
 		// 	this._truckLoading.deleteTask(this.data);
 		// }
