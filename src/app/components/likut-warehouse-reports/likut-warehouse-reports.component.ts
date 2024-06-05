@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { MatSelectChange } from '@angular/material/select';
-import { BehaviorSubject, combineLatest, map, startWith, Subject, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, Observable, startWith, Subject, take, takeUntil } from 'rxjs';
 import { LikutWarehouse, LikutWarehouseInventoryDisplay, LikutWarehouseInventoryResponse } from 'src/app/Interfaces/likut';
 import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
@@ -20,42 +20,115 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		warehouses: [<number[]>[]],
 	});
 
-	title$ = new BehaviorSubject('מלאי זמין');
+	pageMode$ = new BehaviorSubject<'inventory-report' | 'inventory-scan'>('inventory-report');
+
+	title$ = combineLatest([this.pageMode$, this._likutWarehouse.buttonsAndText$]).pipe(
+		map(([mode, buttonsAndText]) => {
+			switch (mode) {
+				case 'inventory-report':
+					return buttonsAndText['main_inventory_report'];
+				case 'inventory-scan':
+					return buttonsAndText['inventory-scan-title'];
+
+				default:
+					return buttonsAndText['main_inventory_report'];
+			}
+		}),
+	);
 	showFilterPopup = false;
 
-	headers: { title: string; key: keyof LikutWarehouseInventoryDisplay; headerClass: string; bodyClass: string; textID: string; isDate?: boolean }[] = [
-		{ textID: 'inventory-report-productID-header', title: 'מק"ט', key: 'ProductId', headerClass: 'report-table__table-head-name width-60', bodyClass: 'report-table__table-body-name width-60' },
-		{ textID: 'inventory-report-product-name-header', title: 'שם פריט', key: 'ProductName', headerClass: 'report-table__table-head-code', bodyClass: 'report-table__table-body-quantity' },
-		{
-			textID: 'inventory-report-warehouse-header',
-			title: 'מחסן',
-			key: 'WarehouseID',
-			headerClass: 'report-table__table-head-quantity width-60',
-			bodyClass: 'report-table__table-body-quantity width-60',
-		},
-		{
-			textID: 'inventory-report-quantity-header',
-			title: 'מלאי',
-			key: 'instock',
-			headerClass: 'report-table__table-head-quantity width-60',
-			bodyClass: 'report-table__table-body-quantity width-60',
-		},
-		{ textID: 'inventory-report-tokef-header', title: 'תוקף', key: 'TokefDate', headerClass: 'report-table__table-head-quantity', bodyClass: 'report-table__table-body-quantity', isDate: true },
-	];
+	shouldDisplaySearchAndFilter$ = this.pageMode$.pipe(map(mode => mode === 'inventory-report'));
+
+	readonly defaultBodyClass = 'report-table__table-body-quantity';
+	readonly defaultHeaderClass = 'report-table__table-head-quantity';
+	readonly defaultClasses = {
+		headerClass: this.defaultHeaderClass,
+		bodyClass: this.defaultBodyClass,
+	};
+	readonly defaultClassWidth60 = {
+		headerClass: this.defaultHeaderClass + ' width-60',
+		bodyClass: this.defaultBodyClass + ' width-60',
+	};
+
+	headers$: Observable<Array<{ key: string; headerClass: string; bodyClass: string; textID: string; isDate?: boolean }>> = this.pageMode$.pipe(
+		map(mode => {
+			if (mode === 'inventory-report') {
+				return [
+					{
+						key: 'ProductId',
+						headerClass: 'report-table__table-head-name width-60',
+						bodyClass: 'report-table__table-body-name width-60',
+						textID: 'inventory-report-productID-header',
+					},
+					{ key: 'ProductName', headerClass: 'report-table__table-head-code', bodyClass: 'report-table__table-body-quantity', textID: 'inventory-report-product-name-header' },
+					{
+						...this.defaultClassWidth60,
+						key: 'WarehouseID',
+						textID: 'inventory-report-warehouse-header',
+					},
+					{
+						...this.defaultClassWidth60,
+						key: 'instock',
+						textID: 'inventory-report-quantity-header',
+					},
+					{
+						...this.defaultClasses,
+						key: 'TokefDate',
+						textID: 'inventory-report-tokef-header',
+						isDate: true,
+					},
+				];
+			}
+
+			if (mode === 'inventory-scan') {
+				return [
+					{
+						key: 'ProductId',
+						headerClass: 'report-table__table-head-name width-60',
+						bodyClass: 'report-table__table-body-name width-60',
+						textID: 'inventory-scan-productID-header',
+					},
+					{ key: 'ProductName', headerClass: 'report-table__table-head-code', bodyClass: 'report-table__table-body-quantity', textID: 'inventory-scan-product-name-header' },
+					{
+						...this.defaultClassWidth60,
+						key: 'instock',
+						textID: 'inventory-scan-quantity-header',
+					},
+					{
+						...this.defaultClasses,
+						key: 'totalScanned',
+						textID: 'inventory-scan-totalScan-header',
+					},
+				];
+			}
+
+			return [
+				{
+					bodyClass: '',
+					headerClass: '',
+					key: '',
+					textID: '',
+					title: '',
+					isDate: false,
+				},
+			];
+		}),
+	);
 
 	tableHeight: string | number = '';
 	windowWidth = window.innerWidth;
 
 	inventory$ = new BehaviorSubject<LikutWarehouseInventoryResponse[]>([]);
 
-	pageMode$ = new BehaviorSubject<'inventory' | 'pallets'>('inventory');
-
 	selectedLines$ = new BehaviorSubject<LikutWarehouseInventoryResponse[]>([]);
 
 	isPopupOpen$ = this.selectedLines$.pipe(map(lines => lines.length > 0));
 
-	displayValues$ = combineLatest([this.inventory$, this.form.controls.warehouses.valueChanges.pipe(startWith([])), this.form.controls.search.valueChanges.pipe(startWith(''))]).pipe(
-		map(([inventory, warehouses, search]) => {
+	displayValues$ = combineLatest([this.pageMode$, this.inventory$, this.form.controls.warehouses.valueChanges.pipe(startWith([])), this.form.controls.search.valueChanges.pipe(startWith(''))]).pipe(
+		map(([pageMode, inventory, warehouses, search]) => {
+			// if (pageMode === 'inventory-scan') {
+			// 	return inventory.map(i => ({ ...i, TokefDate: new Date(), instock: '0' }));
+			// }
 			let values = Object.values(
 				inventory.reduce((acc, curr) => {
 					const key = `${curr.ProductId}-${curr.WarehouseID}`;
@@ -76,6 +149,9 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 				// instead of breaking the key -> value pairs abstraction for the table, we just patch the string with the PackQTY
 				// feel free to refactor this to a more readable solution
 			).map(v => ({ ...v, instock: v.instock + ' (' + v.PackQTY + ')' }));
+			if (pageMode === 'inventory-scan') {
+				return values.map(v => ({ ...v, totalScanned: 0 }));
+			}
 			if (warehouses.length) {
 				values = values.filter(v => warehouses.includes(v.WarehouseID));
 			}
@@ -94,17 +170,16 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	errorMessage = '';
 
 	ngOnInit(): void {
+		if (location.pathname.includes('inventory-scan')) {
+			this.pageMode$.next('inventory-scan');
+		}
+
 		this.getInventoryReport();
 
 		const textPipe = ButtonTextPipe.prototype.transform;
 
 		this._likutWarehouse.buttonsAndText$.pipe(take(1)).subscribe(buttonsAndText => {
-			this.title$.next(textPipe(buttonsAndText['main_inventory_report']));
 			this.errorMessage = textPipe(buttonsAndText['inventory-report-request-error']);
-
-			for (const header of this.headers) {
-				header.title = textPipe(buttonsAndText[header.textID]);
-			}
 		});
 
 		window.scrollTo(0, 0);
@@ -134,27 +209,27 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	}
 
 	handleNavigation() {
-		switch (this.pageMode$.value) {
-			case 'pallets':
-				this.pageMode$.next('inventory');
-				break;
+		history.back();
+		// switch (this.pageMode$.value) {
+		// 	case 'pallets':
+		// 		this.pageMode$.next('inventory');
+		// 		break;
 
-			case 'inventory':
-				history.back();
-				return;
-			default:
-				break;
-		}
+		// 	case 'inventory':
+		// 		return;
+		// 	default:
+		// 		break;
+		// }
 	}
 
-	handleMoveToPalletsMode(line: LikutWarehouseInventoryDisplay) {
-		const body = {
-			ProductId: line.ProductId,
-			WarehouseID: line.WarehouseID,
-		};
+	// handleMoveToPalletsMode(line: LikutWarehouseInventoryDisplay) {
+	// 	const body = {
+	// 		ProductId: line.ProductId,
+	// 		WarehouseID: line.WarehouseID,
+	// 	};
 
-		// this._likutWarehouse.getPalletI
-	}
+	// 	// this._likutWarehouse.getPalletI
+	// }
 
 	Restart() {
 		location.reload();
@@ -174,6 +249,28 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	}
 
 	getInventoryReport() {
+		if (this.pageMode$.value === 'inventory-scan') {
+			this._likutWarehouse
+				.getInventoryScanReport()
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: data => {
+						if (typeof data === 'string' || !data) {
+							alert(this.errorMessage);
+							history.back();
+							return;
+						}
+
+						this.inventory$.next(data.recordset);
+					},
+					error: err => {
+						alert(this.errorMessage);
+						history.back();
+					},
+				});
+			return;
+		}
+
 		this._likutWarehouse
 			.getPalletInventoryReport()
 			.pipe(takeUntil(this.destroy$))

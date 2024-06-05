@@ -23,6 +23,9 @@ import { StoreService } from './store.service';
 // TODO - Add the correct types, this is just a placeholder
 export const LIKUT_WAREHOUSE_ADMIN_TYPES = ['melaketwarehouse'] as const;
 
+export const allActions = ['reprint', 'palletSendOut', 'palletCreate', 'palletTransfer', 'inventoryScan'] as const;
+export type AllLikutWarehouseActions = typeof allActions[number];
+
 export const defaultButtonsText = {
 	main_pallets: 'משטחים',
 
@@ -81,6 +84,22 @@ export const defaultButtonsText = {
 	'create-pallet-next-stage-button': 'צור משטח',
 	'create-pallet-success-message': 'המשטח נוצר בהצלחה!',
 	'create-pallet-success-palletIDs': 'מספרי משטחים',
+
+	// inventory-scan
+	'inventory-scan': 'סריקת מלאי',
+	'inventory-scan-title': 'סריקת מלאי',
+	'inventory-scan-confirm-button': 'המשך',
+	'inventory-scan-warehouse-select-label': 'מחסן',
+	'inventory-scan-warehouse-select-placeholder': 'בחר מחסן',
+	'inventory-scan-productID-header': 'מק"ט',
+	'inventory-scan-product-name-header': 'שם פריט',
+	'inventory-scan-warehouse-header': 'מחסן',
+	'inventory-scan-quantity-header': 'מלאי',
+	'inventory-scan-tokef-header': 'תוקף',
+	'inventory-scan-packs-header': "כמות אר'",
+	'inventory-scan-palletID-header': 'מזהה משטח',
+	'inventory-scan-totalScan-header': 'נסרק',
+	'inventory-scan-request-error': 'לא ניתן להציג את המלאי',
 
 	// snackbar
 	'snackbar-pallet-already-in-list': 'משטח זה כבר קיים ברשימה זאת',
@@ -145,11 +164,14 @@ export class LikutWarehouseService {
 
 	products$ = new BehaviorSubject<LikutPalletProducts[]>([]);
 
-	actionsAvailable = {
+	inventoryScanSelectedWarehouse$ = new BehaviorSubject<string | null>(null);
+
+	actionsAvailable: Record<AllLikutWarehouseActions, boolean> = {
 		reprint: false,
 		palletSendOut: false,
 		palletCreate: false,
 		palletTransfer: false,
+		inventoryScan: false,
 	};
 
 	actionsButtons$ = new BehaviorSubject<LikutWarehouseButtons[]>([]);
@@ -429,5 +451,13 @@ export class LikutWarehouseService {
 
 	getPalletInventoryReport() {
 		return this._ss.get<LikutWarehouseInventoryResponse>(`${this.apiEntry}/reports/inventory`);
+	}
+
+	getInventoryScanReport() {
+		if (!this.inventoryScanSelectedWarehouse$.value) {
+			return of(null);
+		}
+		const warehouseID = this.inventoryScanSelectedWarehouse$.value;
+		return this._ss.get<LikutWarehouseInventoryResponse>(`${this.apiEntry}/reports/inventory-scan/${warehouseID}`);
 	}
 }

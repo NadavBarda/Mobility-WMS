@@ -1,37 +1,15 @@
-import { Component, OnInit, inject, OnDestroy, Inject } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
+import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import {
-	BehaviorSubject,
-	catchError,
-	combineLatest,
-	concatMap,
-	filter,
-	fromEvent,
-	iif,
-	map,
-	merge,
-	Observable,
-	of,
-	scan,
-	shareReplay,
-	startWith,
-	Subject,
-	switchMap,
-	take,
-	takeUntil,
-	tap,
-	withLatestFrom,
-} from 'rxjs';
+import { Router } from '@angular/router';
+import { BehaviorSubject, catchError, combineLatest, concatMap, filter, iif, map, merge, of, startWith, Subject, take, takeUntil, tap, withLatestFrom } from 'rxjs';
 import { CreatePalletBody, CreatePalletResponse, LikutDialogDataInput, LikutDialogPageModes, LikutPalletProducts, LikutPalletValidation, TransferPalletBody } from 'src/app/Interfaces/likut';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { BarcodeService } from 'src/app/services/barcode.service';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 import { StoreService } from 'src/app/services/store.service';
-import { UtilService } from 'src/app/services/util.service';
 import { MAX_INT32 } from 'src/app/Utility/constants';
-import { environment } from 'src/environments/environment';
 import { v4 as uuid } from 'uuid';
 
 @Component({
@@ -58,6 +36,8 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		private snackbar: MatSnackBar,
 		@Inject(MAT_DIALOG_DATA)
 		private data: LikutDialogDataInput,
+		private router:Router,
+		private dialog: MatDialog,
 	) {}
 
 	title$ = new BehaviorSubject<string>(this.data.titleToDisplay || '');
@@ -503,6 +483,11 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 			case 'delete-sendPalletOut':
 			case 'transfer-transferPallet':
 				this.sendTransferPalletRequest();
+				break;
+			case 'inventory-scan':
+				this._likutWarehouse.inventoryScanSelectedWarehouse$.next(this.chooseWarehouseForm.value.warehouse);
+				this.dialog.closeAll();
+				this.router.navigate(['likut', 'warehouse', 'inventory-scan']);
 				break;
 
 			default:
