@@ -76,7 +76,11 @@
 											</tr>
 										</thead>
 										<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + (tableHeight || 1) + ')' }">
-											<tr *ngFor="let row of displayValues$ | async" (click)="handleNewPopupLines(row)">
+											<tr
+												*ngFor="let row of displayValuesPerPageMode$ | async"
+												(click)="handleNewPopupLines(row)"
+												[ngStyle]="{ background: row.isWarehouse99 ? 'red' : row.isOtherWarehouse ? 'yellow' : null }"
+											>
 												<td *ngFor="let data of headers$ | async" [class]="data.bodyClass">
 													{{ data.isDate ? (row[data.key] | date : 'dd/MM/yy' : 'GMT') : row[data.key] }}
 												</td>

@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { MatSelectChange } from '@angular/material/select';
-import { BehaviorSubject, catchError, combineLatest, concatMap, filter, iif, map, merge, Observable, of, startWith, Subject, take, takeUntil, tap, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, concatMap, filter, iif, map, merge, Observable, of, startWith, Subject, switchMap, take, takeUntil, tap, withLatestFrom } from 'rxjs';
 import { LikutPalletValidation, LikutWarehouse, LikutWarehouseInventoryDisplay, LikutWarehouseInventoryResponse } from 'src/app/Interfaces/likut';
 import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
 import { BarcodeService } from 'src/app/services/barcode.service';
@@ -20,7 +20,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 
 	form = this.fb.nonNullable.group({
 		search: [''],
-		warehouses: [<number[]>[]],
+		warehouses: [<string[]>[]],
 	});
 
 	pageMode$ = new BehaviorSubject<'inventory-report' | 'inventory-scan'>('inventory-report');
@@ -167,9 +167,30 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 
 	displayValues$ = combineLatest([this.pageMode$, this.inventory$, this.form.controls.warehouses.valueChanges.pipe(startWith([])), this.form.controls.search.valueChanges.pipe(startWith(''))]).pipe(
 		map(([pageMode, inventory, warehouses, search]) => {
-			// if (pageMode === 'inventory-scan') {
-			// 	return inventory.map(i => ({ ...i, TokefDate: new Date(), instock: '0' }));
-			// }
+			if (pageMode === 'inventory-scan') {
+				return Object.values(
+					inventory.reduce((acc, curr) => {
+						const key = `${curr.ProductId}`;
+						acc[key] ||= {
+							ProductId: curr.ProductId,
+							ProductName: curr.ProductName,
+							WarehouseID: curr.WarehouseID,
+							instock: 0,
+							TokefDate: new Date(),
+							PackQTY: 0,
+						};
+						const tokef = new Date(curr.TokefDate);
+						acc[key].instock += curr.instock;
+						acc[key].PackQTY += curr.PackQTY;
+						acc[key].TokefDate = tokef.getTime() < acc[key].TokefDate.getTime() ? tokef : acc[key].TokefDate;
+						return acc;
+					}, {} as Record<string, LikutWarehouseInventoryDisplay>),
+					// instead of breaking the key -> value pairs abstraction for the table, we just patch the string with the PackQTY
+					// feel free to refactor this to a more readable solution
+				).map(v => ({ ...v, instock: v.instock + ' (' + v.PackQTY + ')', totalScanned: 0 }));
+
+				// return inventory.map(i => ({ ...i, TokefDate: new Date(), instock: '0' }));
+			}
 			let values = Object.values(
 				inventory.reduce((acc, curr) => {
 					const key = `${curr.ProductId}-${curr.WarehouseID}`;
@@ -190,9 +211,9 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 				// instead of breaking the key -> value pairs abstraction for the table, we just patch the string with the PackQTY
 				// feel free to refactor this to a more readable solution
 			).map(v => ({ ...v, instock: v.instock + ' (' + v.PackQTY + ')' }));
-			if (pageMode === 'inventory-scan') {
-				return values.map(v => ({ ...v, totalScanned: 0 }));
-			}
+			// if (pageMode === 'inventory-scan') {
+			// 	return values.map(v => ({ ...v, totalScanned: 0 }));
+			// }
 			if (warehouses.length) {
 				values = values.filter(v => warehouses.includes(v.WarehouseID));
 			}
@@ -204,16 +225,89 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		}),
 	);
 
+	scannedPallets$ = new BehaviorSubject<LikutWarehouseInventoryResponse[]>([]);
+	scannedPalletsDictionaryByProductID$ = this.scannedPallets$.pipe(
+		map(pallets => {
+			return pallets.reduce((acc, curr) => {
+				const key = `${curr.ProductId}`;
+				acc[key] ||= [];
+				acc[key].push(curr);
+				return acc;
+			}, {} as Record<string, LikutWarehouseInventoryResponse[]>);
+		}),
+	);
+
+	palletIDStream$ = this._barcode.createBarcodeStream();
+
+	displayValuesScanInventory$ = combineLatest([this.inventory$, this.scannedPalletsDictionaryByProductID$, this._likutWarehouse.inventoryScanSelectedWarehouse$]).pipe(
+		map(([inventory, scannedPallets, selectedWarehouse]) => {
+			// add lines from scannedPallets to the inventory if they don't exist
+			// this is done to add products scanned but not in the inventory
+			const values = Object.values(
+				inventory.reduce((acc, curr) => {
+					const key = `${curr.ProductId}`;
+					const isWarehouse99 = scannedPallets[key]?.find(p => p.WarehouseID === '99') !== undefined;
+					const isOtherWarehouse = scannedPallets[key]?.find(p => p.WarehouseID !== selectedWarehouse) !== undefined;
+					acc[key] ||= {
+						ProductId: curr.ProductId,
+						ProductName: curr.ProductName,
+						WarehouseID: curr.WarehouseID,
+						instock: 0,
+						TokefDate: new Date(),
+						PackQTY: 0,
+						totalScanned: scannedPallets[key]?.length || 0,
+						isWarehouse99,
+						isOtherWarehouse,
+					};
+					const tokef = new Date(curr.TokefDate);
+					acc[key].instock += curr.instock;
+					acc[key].PackQTY += curr.PackQTY;
+					acc[key].TokefDate = tokef.getTime() < acc[key].TokefDate.getTime() ? tokef : acc[key].TokefDate;
+					return acc;
+				}, {} as Record<string, LikutWarehouseInventoryDisplay & { totalScanned: number; isWarehouse99: boolean; isOtherWarehouse: boolean }>),
+			).map(v => ({ ...v, instock: v.instock + ' (' + v.PackQTY + ')' }));
+
+			for (const [key, pallets] of Object.entries(scannedPallets)) {
+				if (!values.some(v => v.ProductId === key)) {
+					const isWarehouse99 = pallets.find(p => p.WarehouseID === '99') !== undefined;
+					const isOtherWarehouse = pallets.find(p => p.WarehouseID !== selectedWarehouse) !== undefined;
+					values.push({
+						ProductId: pallets[0].ProductId,
+						ProductName: pallets[0].ProductName,
+						WarehouseID: pallets[0].WarehouseID,
+						instock: pallets.reduce((acc, curr) => acc + curr.instock, 0) + ' (' + pallets.reduce((acc, curr) => acc + curr.PackQTY, 0) + ')',
+						TokefDate: new Date(),
+						PackQTY: pallets.reduce((acc, curr) => acc + curr.PackQTY, 0),
+						totalScanned: pallets.length,
+						isWarehouse99,
+						isOtherWarehouse,
+					});
+				}
+			}
+
+			return values;
+		}),
+	);
+
+	displayValuesPerPageMode$ = this.pageMode$.pipe(
+		switchMap(mode => {
+			if (mode === 'inventory-report') {
+				return this.displayValues$;
+			}
+
+			if (mode === 'inventory-scan') {
+				return this.displayValuesScanInventory$;
+			}
+
+			return of([]);
+		}),
+	);
+
 	warehouses$ = this.inventory$.pipe(map(inventory => Array.from(new Set(inventory.map(i => i.WarehouseID)))));
 
 	destroy$ = new Subject<void>();
 
 	errorMessage = '';
-	scannedPallets$ = new BehaviorSubject<LikutPalletValidation[]>([]);
-
-	palletTransferFormSubmit$ = new BehaviorSubject<string>('');
-
-	palletIDStream$ = merge(this._barcode.createBarcodeStream(), this.palletTransferFormSubmit$.pipe(filter(pallet => !!pallet)));
 
 	buttonTextPipe = ButtonTextPipe.prototype.transform;
 

@@ -433,7 +433,7 @@ export type LikutDialogPageModes = 'reprint' | 'create-chooseProduct' | 'create-
 
 export type LikutWarehouseInventoryResponse = {
 	PaletteID: number;
-	WarehouseID: number;
+	WarehouseID: string;
 	instock: number;
 	CreateDate: string;
 	TokefDate: string;

@@ -4,6 +4,7 @@ import { FormControl } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { BehaviorSubject, catchError, combineLatest, map, of, shareReplay, Subscription } from 'rxjs';
+import { environment } from 'src/environments/environment';
 import {
 	CreatePalletBody,
 	CreatePalletResponse,
@@ -252,6 +253,12 @@ export class LikutWarehouseService {
 		for (const action of Object.keys(this.actionsAvailable)) {
 			this.actionsAvailable[action] = split.includes(action);
 		}
+
+		if (environment.development) {
+			for (const action of Object.keys(this.actionsAvailable)) {
+				this.actionsAvailable[action] = true;
+			}
+		}
 	}
 
 	private updateAdminType() {
@@ -465,7 +472,6 @@ export class LikutWarehouseService {
 				return res.recordset[0];
 			}),
 		);
-
 	}
 
 	getPalletInventoryReport() {
