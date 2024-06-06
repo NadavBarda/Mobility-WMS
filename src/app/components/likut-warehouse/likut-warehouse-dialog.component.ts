@@ -1,12 +1,13 @@
 import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { BehaviorSubject, catchError, combineLatest, concatMap, filter, iif, map, merge, of, startWith, Subject, take, takeUntil, tap, withLatestFrom } from 'rxjs';
 import { CreatePalletBody, CreatePalletResponse, LikutDialogDataInput, LikutDialogPageModes, LikutPalletProducts, LikutPalletValidation, TransferPalletBody } from 'src/app/Interfaces/likut';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
+import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
 import { BarcodeService } from 'src/app/services/barcode.service';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 import { StoreService } from 'src/app/services/store.service';
 import { MAX_INT32 } from 'src/app/Utility/constants';
@@ -33,10 +34,10 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		public _likutWarehouse: LikutWarehouseService,
 		private _fb: FormBuilder,
 		private _barcode: BarcodeService,
-		private snackbar: MatSnackBar,
+		private _bottomPopup: BottomPopupService,
 		@Inject(MAT_DIALOG_DATA)
 		private data: LikutDialogDataInput,
-		private router:Router,
+		private router: Router,
 		private dialog: MatDialog,
 	) {}
 
@@ -141,6 +142,8 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 
 	imageUrl = this._ss.CustomerInformation.CustImageDomain;
 
+	buttonTextPipe = ButtonTextPipe.prototype.transform;
+
 	ngOnInit(): void {
 		this._barcode.updateCharacters();
 
@@ -201,25 +204,14 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 							}
 
 							if (product.length > 1) {
-								const message =
-									buttonsAndText['snackbar-multiple-products-found'].main +
-									(buttonsAndText['snackbar-multiple-products-found'].sub ? ' - ' + buttonsAndText['snackbar-multiple-products-found'].sub : '');
-								this.snackbar.open(message, 'סגור', {
-									direction: 'rtl',
-									panelClass: 'snackbar',
-									duration: 3000,
-								});
+								const message = this.buttonTextPipe(buttonsAndText['snackbar-multiple-products-found']);
+								this._bottomPopup.show(message);
 								this.chooseProductForm.controls.product.setValue(product[0].ProductName);
 								return;
 							}
 
-							const message =
-								buttonsAndText['snackbar-product-not-found'].main + (buttonsAndText['snackbar-product-not-found'].sub ? ' - ' + buttonsAndText['snackbar-product-not-found'].sub : '');
-							this.snackbar.open(message, 'סגור', {
-								direction: 'rtl',
-								panelClass: 'snackbar',
-								duration: 3000,
-							});
+							const message = this.buttonTextPipe(buttonsAndText['snackbar-product-not-found']);
+							this._bottomPopup.show(message);
 						});
 					this.chooseProductForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(formValues => {
 						const { product } = formValues;
@@ -258,11 +250,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 									this._likutWarehouse.checkIfPalletIDValid(PaletteID).pipe(
 										map(pallet => ({ PaletteID, pallet, networkError: false, buttonsAndText })),
 										catchError(error => {
-											this.snackbar.open(buttonsAndText['snackbar-network-error'].main, 'סגור', {
-												direction: 'rtl',
-												panelClass: 'snackbar',
-												duration: 3000,
-											});
+											this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-network-error']));
 											return of({ PaletteID, pallet: null, networkError: true, buttonsAndText });
 										}),
 									),
@@ -272,11 +260,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 							tap(({ PaletteID, pallet, networkError, buttonsAndText }) => {
 								if (!PaletteID || networkError) return;
 								if (this.scannedPallets$.value.some(p => p.PaletteID === +PaletteID)) {
-									this.snackbar.open(buttonsAndText['snackbar-pallet-already-in-list'].main, 'סגור', {
-										direction: 'rtl',
-										panelClass: 'snackbar',
-										duration: 3000,
-									});
+									this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-pallet-already-in-list']));
 									return;
 								}
 								if (pallet && !this.scannedPallets$.value.some(p => p.PaletteID === +PaletteID)) {
@@ -284,11 +268,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 									return;
 								}
 								if (!pallet) {
-									this.snackbar.open(buttonsAndText['snackbar-pallet-cant-be-added'].main, 'סגור', {
-										direction: 'rtl',
-										panelClass: 'snackbar',
-										duration: 3000,
-									});
+									this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-pallet-cant-be-added']));
 								}
 							}),
 						)

@@ -25,7 +25,7 @@ import {
 	MustIncludeProductsPOSTBody,
 } from './../../Interfaces/SQL-morning-responses';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
-import { MatSnackBar } from '@angular/material/snack-bar';
+
 import { TextService } from 'src/app/services/text.service';
 import { Users } from 'src/app/Interfaces/users';
 import { MustIncludeProductsForm, MustIncludeProductsService } from 'src/app/services/must-include-products.service';
@@ -35,6 +35,7 @@ import { environment } from 'src/environments/environment';
 import { SliderToggleChangeEvent } from '../slider-toggle/slider-toggle.component';
 import { SearchInputComponent } from '../search-input/search-input.component';
 import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 
 type ArrayValues = 'agents' | 'clients' | 'productsA' | 'productsB';
 interface Product extends AllProducts {
@@ -69,7 +70,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 		private router: Router,
 		private _fb: FormBuilder,
 		public _date: DateAdapter<any, 'he-il'>,
-		private _snackBar: MatSnackBar,
+		private _bottomPopup: BottomPopupService,
 		public _text: TextService,
 		private _mustIncludeProducts: MustIncludeProductsService,
 		private _alert: AlertService,
@@ -566,7 +567,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 					return;
 				}
 
-				this._snackBar.open('שורה נמחקה בהצלחה', 'סגור', { duration: 3000 });
+				this._bottomPopup.show('שורה נמחקה בהצלחה');
 
 				this.getMustIncludeProducts();
 			},
@@ -602,7 +603,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 					return;
 				}
 
-				this._snackBar.open('שורה עודכנה בהצלחה', 'סגור', { duration: 3000 });
+				this._bottomPopup.show('שורה עודכנה בהצלחה');
 
 				this.closeDrawer();
 
@@ -1001,11 +1002,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 			this.isLoadingProgressBarShowing = false;
 			e.source.buttonToggleGroup.value = newStatus;
 
-			this._snackBar.open('סטטוס מבצע הוחלף בהצלחה', undefined, {
-				duration: 3000,
-				direction: 'rtl',
-				panelClass: ['snack-bar'],
-			});
+			this._bottomPopup.show('סטטוס מבצע הוחלף בהצלחה');
 		} catch (error) {
 			return;
 		}

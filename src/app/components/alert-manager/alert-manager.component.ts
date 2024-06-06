@@ -3,7 +3,6 @@ import { AbstractControl, FormBuilder, FormControl, NgModel, ValidatorFn, Valida
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { DateAdapter } from '@angular/material/core';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil, filter, merge, tap, firstValueFrom, combineLatest } from 'rxjs';
@@ -20,6 +19,7 @@ import { UtilService } from 'src/app/services/util.service';
 import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
 import { DoctypeService } from 'src/app/services/doctype.service';
 import { environment } from 'src/environments/environment';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 
 // type MsgText = typeof text[number];
 const activeArray = ['0', '1', '2'] as const;
@@ -61,11 +61,11 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		private router: Router,
 		private _fb: FormBuilder,
 		public _date: DateAdapter<any, 'he-il'>,
-		private _snackBar: MatSnackBar,
 		public _alert: AlertService,
 		public _loading: LoadingService,
 		private _acr: ActivatedRoute,
 		private _doctype: DoctypeService,
+		private _bottomPopup: BottomPopupService,
 	) {}
 
 	allAlerts: Alert[] = this._alert.Alerts;
@@ -777,11 +777,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			} catch (error) {}
 		}
 
-		this._snackBar.open(msg, undefined, {
-			duration: 3000,
-			direction: 'rtl',
-			panelClass: ['snack-bar'],
-		});
+		this._bottomPopup.show(msg, { action: '' });
 
 		this.isLoadingProgressBarShowing = false;
 	}

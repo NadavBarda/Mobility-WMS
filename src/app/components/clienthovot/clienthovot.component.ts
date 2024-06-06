@@ -7,13 +7,13 @@ import { filter, fromEvent, Subject, take, takeUntil } from 'rxjs';
 import { decompress } from 'lz-string';
 import { Location } from '@angular/common';
 import { ReceiptsService } from 'src/app/services/receipts.service';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { UtilService } from 'src/app/services/util.service';
 import { ClosePopupValues } from '../new-receipt/new-receipt.component';
 import { EmailRadioValues } from '../teuda/teuda.component';
 import { UserService } from 'src/app/services/user.service';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { monthsHeb } from 'src/app/Utility/constants';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 
 interface OCIDWithRowNum extends OneClientInfoDebt {
 	rownum?: number;
@@ -30,7 +30,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		public router: Router,
 		public _fb: FormBuilder,
 		public _receipts: ReceiptsService,
-		private _snackBar: MatSnackBar,
+		private _bottomPopup: BottomPopupService,
 		private _util: UtilService,
 		public _user: UserService,
 		private _cc: CreditCardService,
@@ -178,7 +178,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		this.destroy$.next();
 		this.destroy$.complete();
 
-		this._snackBar.dismiss();
+		this._bottomPopup.dismiss();
 
 		this.handleReceiptsReset();
 	}
@@ -411,10 +411,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 					return;
 				}
 
-				this._snackBar.open(`חובות ללקוח ${Client_Name} נשלחו בהצלחה`, 'סגור', {
-					direction: 'rtl',
-					panelClass: ['snack-bar'],
-				});
+				this._bottomPopup.show(`חובות ללקוח ${Client_Name} נשלחו בהצלחה`);
 
 				this.shouldDisableSendButton = false;
 			},

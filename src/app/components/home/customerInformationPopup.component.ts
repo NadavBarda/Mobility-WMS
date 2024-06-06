@@ -3,10 +3,11 @@ import { CommonModule } from '@angular/common';
 import { Component, Inject } from '@angular/core';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
+
 import { compress } from 'lz-string';
 import { BehaviorSubject, startWith, map, combineLatest } from 'rxjs';
 import { MaterialModule } from 'src/app/modules/material/material.module';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { StoreService } from 'src/app/services/store.service';
 
 @Component({
@@ -51,7 +52,7 @@ export class CustomerInformationOverrideModalComponent {
 		@Inject(MAT_DIALOG_DATA) public data: any,
 		private _ss: StoreService,
 		private _fb: FormBuilder,
-		private _snack: MatSnackBar,
+		private _bottomPopup: BottomPopupService,
 	) {}
 
 	headers = Object.keys(this.data);
@@ -92,7 +93,7 @@ export class CustomerInformationOverrideModalComponent {
 
 		console.log(this.form.value);
 
-		this._snack.open('Customer Information Saved', 'Ok', { duration: 2000 });
+		this._bottomPopup.show('Customer Information Saved', { action: 'Ok', forgetDefaultOptions: true, options: { duration: 2000 } });
 		this.dialogRef.close();
 	}
 

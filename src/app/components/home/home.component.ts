@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
@@ -43,6 +43,7 @@ import { LOGO_TO_DISPLAY } from 'src/startup';
 import { LikutWarehouseService, LIKUT_WAREHOUSE_ADMIN_TYPES } from 'src/app/services/likut-warehouse.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { icons } from 'src/app/Interfaces/assets';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -188,8 +189,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	rallyanceReclamationPath = RALLYANCE_RECLAMATION_APP_PATH;
 
 	iconDictionary = icons;
-
-	// buttonsMode
 
 	async ngOnInit() {
 		this._date.setLocale('he-IL');

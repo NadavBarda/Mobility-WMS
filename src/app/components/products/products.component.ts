@@ -75,10 +75,10 @@ import { MustIncludeProductsService } from 'src/app/services/must-include-produc
 import { MatTabChangeEvent } from '@angular/material/tabs';
 // import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { Product as ProductWithFilters } from 'src/app/Interfaces/product';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { BarcodeService } from 'src/app/services/barcode.service';
 import { MivzaPopupComponent } from './mivza-popup/mivza-popup.component';
 import { LOGO_TO_DISPLAY } from 'src/startup';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
 
@@ -106,7 +106,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private _change: ChangeDetectorRef,
 		private _doctypes: DoctypeService,
 		private _mustIncludeProducts: MustIncludeProductsService,
-		private snackbar: MatSnackBar,
+		private _bottomPopup: BottomPopupService,
 		private _barcode: BarcodeService,
 	) {}
 
@@ -2249,11 +2249,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				const product = this.AllProductsSearch.find(product => product.ItemBarcode === barcode);
 
 				if (!product) {
-					this.snackbar.open(`${this._text.store.barcodeNotFound[0]} ${barcode} ${this._text.store.barcodeNotFound[1]}`, undefined, {
-						duration: 3000,
-						direction: 'rtl',
-						panelClass: ['snack-bar'],
-					});
+					this._bottomPopup.show(`${this._text.store.barcodeNotFound[0]} ${barcode} ${this._text.store.barcodeNotFound[1]}`, { action: '' });
 					return;
 				}
 

@@ -26,7 +26,6 @@ export class BarcodeService {
 			filter(e => !(e.target instanceof HTMLInputElement)),
 			scan(
 				(acc, curr) => {
-					console.log(curr);
 					if (curr.key.toLowerCase() === 'shift') return acc;
 					if (!acc.done) {
 						if (curr.key === this.barcodePrefixCharacter && !acc.capture) {

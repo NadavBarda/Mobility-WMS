@@ -4,7 +4,7 @@ import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
 import { DateFilterFn } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
+
 import { Router } from '@angular/router';
 import { BehaviorSubject, combineLatest, delay, map, merge, startWith, Subject, takeUntil, tap } from 'rxjs';
 import {
@@ -42,6 +42,7 @@ import { LikutAssignmentUpdateAgent, LikutAssignmentUpdateLineNum, LikutKanbanUs
 import { LikutService } from 'src/app/services/likut.service';
 import { SubAppModes } from '../likut-clients/likut-clients.component';
 import { Users } from 'src/app/Interfaces/users';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 
 type AgentWithTasks<T> = { name: string; agentID: string; tasks: T[] };
 
@@ -66,7 +67,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		public _text: TextService,
 		private _date: DateAdapter<any, 'he-IL'>,
 		public _util: UtilService,
-		private _snackbar: MatSnackBar,
+		private _bottomPopup: BottomPopupService,
 		private _alerts: AlertService,
 		private _dialog: MatDialog,
 		public _truckDistribution: TruckDistributionService,
@@ -508,7 +509,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	}
 
 	taskUpdateSuccessfullyAlert() {
-		this._snackbar.open('משימות עודכנו', 'הבנתי', { direction: 'rtl', duration: 3000 });
+		this._bottomPopup.show('משימות עודכנו', { action: 'הבנתי' });
 	}
 
 	reorderTasksAccordingToContainerAndPrepareBody(

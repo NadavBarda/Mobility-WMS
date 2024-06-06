@@ -1,7 +1,7 @@
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { MatSelectChange } from '@angular/material/select';
-import { MatSnackBar } from '@angular/material/snack-bar';
+
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith, shareReplay } from 'rxjs';
@@ -9,6 +9,7 @@ import { LikutConcentratedLine, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUse
 import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 import { TruckDistributionNotFulfilled, TruckDistributionPODSupplied, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingAssignmentTable, TruckLoadingMainSQL, TruckLoadingUsers } from 'src/app/Interfaces/truck-loading';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
@@ -51,7 +52,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		public _likut: LikutService,
 		public _truckLoading: TruckLoadingService,
 		private _loading: LoadingService,
-		private _snackbar: MatSnackBar,
+		private _bottomPopup: BottomPopupService,
 		public _text: TextService,
 		public _util: UtilService,
 		public _truckDistribution: TruckDistributionService,
@@ -957,10 +958,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 				this.getAllAfterCheckerChecked();
 
-				this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
-					direction: 'rtl',
-					panelClass: ['snack-bar'],
-				});
+				this._bottomPopup.show(this._text.store.taskUpdatedSuccess);
 			},
 			error: () => {
 				alert(this._text.store.taskConnectionError);
@@ -987,38 +985,13 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 				this.getAllNoStatus();
 
-				this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
-					direction: 'rtl',
-					panelClass: ['snack-bar'],
-				});
+				this._bottomPopup.show(this._text.store.taskUpdatedSuccess);
 			},
 			error: () => {
 				alert(this._text.store.taskConnectionError);
 			},
 		});
 	}
-
-	// assignThisLikutToSelectedUser(ev: MatSelectChange, teuda: LikutDisplay) {
-	// 	const user = ev.source.value;
-	// 	const teudanum = teuda.TeudaNum;
-
-	// 	this.pipeADestroyer(this._ss.assignTeuda(teudanum, user)).subscribe({
-	// 		next: res => {
-	// 			if (typeof res === 'string') return alert(this._text.store.couldntPatch);
-
-	// 			this.getAllUnassigned();
-
-	// 			this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
-	// 				direction: 'rtl',
-	// 				duration: 3000,
-	// 				panelClass: ['snack-bar'],
-	// 			});
-	// 		},
-	// 		error: () => {
-	// 			alert(this._text.store.couldntPatch);
-	// 		},
-	// 	});
-	// }
 
 	assignLikutNewRoute(ev: MatSelectChange, teudanum: string) {
 		const user = ev.source.value;
@@ -1028,11 +1001,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 				this.getAllUnassigned();
 
-				this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
-					direction: 'rtl',
-					duration: 3000,
-					panelClass: ['snack-bar'],
-				});
+				this._bottomPopup.show(this._text.store.taskUpdatedSuccess);
 			},
 			error: () => {
 				alert(this._text.store.couldntPatch);
@@ -1048,11 +1017,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 				this.getAllUnassigned();
 
-				this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
-					direction: 'rtl',
-					duration: 3000,
-					panelClass: ['snack-bar'],
-				});
+				this._bottomPopup.show(this._text.store.taskUpdatedSuccess);
 			},
 			error: () => {
 				alert(this._text.store.couldntPatch);
