@@ -8,8 +8,8 @@ import { DateAdapter } from '@angular/material/core';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { TextService } from 'src/app/services/text.service';
 import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/functions';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 
 type DocType = {
 	DocType: string;
@@ -35,7 +35,14 @@ type PageMode = typeof pathsToPage[PossiblePaths];
 	styleUrls: ['./dohotbizoimazmanot.component.scss'],
 })
 export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, public _text: TextService, private snackbar: MatSnackBar) {}
+	constructor(
+		public _ss: StoreService,
+		public router: Router,
+		public _fb: FormBuilder,
+		private _date: DateAdapter<any, 'he-IL'>,
+		public _text: TextService,
+		private _bottomPopup: BottomPopupService,
+	) {}
 
 	public form = this._fb.group({
 		Search: [''],
@@ -450,7 +457,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 					return;
 				}
 				this.teudaForConfirmLoadingState$.next('idle');
-				this.snackbar.open(`תעודה ${this.selectedTeudaNumForConfirm$.value.TeudaNewNum} בוטלה בהצלחה`, 'סגור', { duration: 3000, direction: 'rtl' });
+				this._bottomPopup.show(`תעודה ${this.selectedTeudaNumForConfirm$.value.TeudaNewNum} בוטלה בהצלחה`);
 				this.selectedTeudaNumForConfirm$.next(null);
 				this.selectedTeudaNum = null;
 				this.SeeTeudaLoaded = this.LoadingSeeTeuda = false;
@@ -598,7 +605,7 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 					alert('לא ניתן לאשר תעודה זו, נסה שנית מאוחר יותר');
 					return;
 				}
-				this.snackbar.open(`תעודה ${TeudaNewNum} אושרה בהצלחה`, 'סגור', { duration: 3000, direction: 'rtl' });
+				this._bottomPopup.show(`תעודה ${TeudaNewNum} אושרה בהצלחה`);
 				this.selectedTeudaNumForConfirm$.next(null);
 				this.selectedTeudaNum = null;
 				this.SeeTeudaLoaded = this.LoadingSeeTeuda = false;

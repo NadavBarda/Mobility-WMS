@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { combineLatest, delay, map, merge, Observable, of, startWith, Subject, switchMap, takeUntil } from 'rxjs';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { StoreService } from 'src/app/services/store.service';
 
 export type SearchPreferenceChoice = 'default' | 'rememberLast' | 'startFrom';
@@ -39,7 +39,7 @@ export class SearchPreferenceComponent implements OnInit, OnDestroy {
 
 	destroy$ = new Subject<void>();
 
-	constructor(private _ss: StoreService, private _snackbar: MatSnackBar) {}
+	constructor(private _ss: StoreService, private _bottomPopup:BottomPopupService) {}
 
 	ngOnInit(): void {
 		this.handleExtraInitialSearchOptions();
@@ -51,7 +51,7 @@ export class SearchPreferenceComponent implements OnInit, OnDestroy {
 		this.destroy$.next();
 		this.destroy$.complete();
 
-		this._snackbar.dismiss();
+		this._bottomPopup.dismiss();
 	}
 
 	populatePreference() {
@@ -101,7 +101,7 @@ export class SearchPreferenceComponent implements OnInit, OnDestroy {
 		if (key === 'searchOption') {
 			localStorage.setItem('searchPreference', `startFrom-${newValue}`);
 		}
-		this._snackbar.open('הגדרת חיפוש עודכנה בהצלחה', 'אוקי', { direction: 'rtl' });
+		this._bottomPopup.show('הגדרת חיפוש עודכנה בהצלחה');
 		return of(newValue).pipe(delay(200));
 	}
 }

@@ -1479,14 +1479,7 @@ a {
 	filter: drop-shadow(2px 4px 6px black);
 }
 
-snack-bar-container.snack-bar {
-	background: $main-color;
-	color: var(--secondary-color, white);
 
-	& button {
-		color: var(--secondary-color, white);
-	}
-}
 
 .report-dashboard {
 	& .container {

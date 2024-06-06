@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, View
 import { FormBuilder, FormControl } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatCheckboxChange } from '@angular/material/checkbox';
-import { MatSnackBar } from '@angular/material/snack-bar';
+
 import { ActivatedRoute, Router, TitleStrategy } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan, take } from 'rxjs';
@@ -14,6 +14,7 @@ import { TruckLoadingSubOpened, TruckLoadingSubSQL } from 'src/app/Interfaces/tr
 import { AdminTypes } from 'src/app/Interfaces/users';
 import { AlertService } from 'src/app/services/alert.service';
 import { BarcodeService } from 'src/app/services/barcode.service';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { StoreService } from 'src/app/services/store.service';
@@ -54,7 +55,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		private _fb: FormBuilder,
 		public _likut: LikutService,
 		private _alert: AlertService,
-		private snackbar: MatSnackBar,
+		private _bottomPopup: BottomPopupService,
 		private _change: ChangeDetectorRef,
 		public _text: TextService,
 		public _truckLoading: TruckLoadingService,
@@ -1525,11 +1526,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	openSnackbarForNoBarcode(barcode: string) {
-		this.snackbar.open(`${this._text.store.barcodeNotFound[0]} ${barcode} ${this._text.store.barcodeNotFound[1]}`, undefined, {
-			duration: 3000,
-			direction: 'rtl',
-			panelClass: ['snack-bar'],
-		});
+		this._bottomPopup.show(`${this._text.store.barcodeNotFound[0]} ${barcode} ${this._text.store.barcodeNotFound[1]}`, { action: '' });
 	}
 
 	populateCheckboxState(mode: 'truckLoading' | 'likutNewRoutes' | 'likutMekabel') {

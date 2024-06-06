@@ -14,8 +14,8 @@ import { UtilService } from 'src/app/services/util.service';
 import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { Users } from 'src/app/Interfaces/users';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-reports-responses';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 
 const TEUDA_TYPES = {
 	'11': 'הזמנה',
@@ -41,7 +41,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		public _text: TextService,
 		private _util: UtilService,
 		public _device: DeviceInfoService,
-		private snackbar: MatSnackBar,
+		private _bottomPopup: BottomPopupService,
 	) {}
 
 	form: FormGroup;
@@ -1532,7 +1532,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 				if (isSuccessful) {
 					this.teudaStatusChangeLoadingState$.next('idle');
-					this.snackbar.open(`סטטוס תעודה ${TeudaNewNum} שונה בהצלחה`, 'סגור', { duration: 3000, direction: 'rtl' });
+					this._bottomPopup.show(`סטטוס תעודה ${TeudaNewNum} שונה בהצלחה`);
 					this.teudaChangeStatusToConfirm$.next(null);
 					return;
 				}

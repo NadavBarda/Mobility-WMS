@@ -6,13 +6,14 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+
 import { Router } from '@angular/router';
 import { compress } from 'lz-string';
 import { CookieService } from 'ngx-cookie';
 import { BehaviorSubject, startWith, map } from 'rxjs';
 import { MaterialModule } from 'src/app/modules/material/material.module';
 import { AlertService } from 'src/app/services/alert.service';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { StoreService } from 'src/app/services/store.service';
 import { environment } from 'src/environments/environment';
@@ -66,7 +67,7 @@ export class HomeDeveloperButtonsComponent {
 		private _fb: FormBuilder,
 		public router: Router,
 		private bottomSheetRef: MatBottomSheetRef<HomeDeveloperButtonsComponent>,
-		private snackbar: MatSnackBar,
+		private _bottomPopup: BottomPopupService,
 		private _storage: StorageService,
 		private _alert: AlertService,
 	) {}
@@ -84,11 +85,7 @@ export class HomeDeveloperButtonsComponent {
 	addPasswordSkipCookieToDomain() {
 		const domain = environment.production ? 'mobilityltd' : 'localhost';
 		this._cookies.put('skipPassword', 'true', { domain });
-		this.snackbar.open('Cookie Added', 'Close', {
-			duration: 3000,
-			panelClass: ['snack-bar'],
-			verticalPosition: 'top',
-		});
+		this._bottomPopup.show('Cookie Added', { action: 'Close', options: { verticalPosition: 'top' } });
 	}
 
 	async deleteAndReload() {

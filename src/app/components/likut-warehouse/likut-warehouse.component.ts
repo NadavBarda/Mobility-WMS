@@ -4,17 +4,55 @@ import { MatDialog } from '@angular/material/dialog';
 import { BehaviorSubject, map, Subject, take } from 'rxjs';
 import { icons } from 'src/app/Interfaces/assets';
 import { LikutDialogDataInput } from 'src/app/Interfaces/likut';
-import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
+import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
+import { AllLikutWarehouseActions, LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
 import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashboard-item.component';
 import { LikutWarehouseDialogComponent } from './likut-warehouse-dialog.component';
 
-const buttonPaths = ['/reprint', '/delete', '/create', '/transfer'] as const;
+const buttonPaths = ['/reprint', '/delete', '/create', '/transfer', '/inventory-scan'] as const;
+type ButtonPaths = typeof buttonPaths[number];
 
-// const iconsForWarehouse = ['create-pallet', 'products'] as const;
+type ButtonItemInput = Omit<Omit<ReportDashboardItemInput, 'text'>, 'path'> & { path: ButtonPaths };
 
-type ButtonItemInput = Omit<ReportDashboardItemInput, 'path'> & { path: typeof buttonPaths[number] };
+const defaultButton = { ignoreClick: true };
+
+const buttonTypesAll: Record<AllLikutWarehouseActions, ButtonItemInput> = {
+	reprint: {
+		...defaultButton,
+		icon: 'pallet-reprint',
+		path: '/reprint',
+	},
+	palletSendOut: {
+		...defaultButton,
+		icon: 'pallet-send-out',
+		path: '/delete',
+	},
+	palletCreate: {
+		...defaultButton,
+		icon: 'create-pallet',
+		path: '/create',
+	},
+	palletTransfer: {
+		...defaultButton,
+		icon: 'pallet-transfer',
+		path: '/transfer',
+	},
+	inventoryScan: {
+		...defaultButton,
+		icon: 'inventory-scan',
+		path: '/inventory-scan',
+	},
+};
+
+const pathToButtonAndTitleTextID: Record<ButtonPaths, { button: string; title: string }> = {
+	'/reprint': { button: 'pallet-reprint-confirm-button', title: 'pallet-reprint-title' },
+	'/delete': { button: 'pallet-send-out-confirm-button', title: 'pallet-send-out-title' },
+	'/create': { button: 'create-pallet-confirm-button', title: 'create-pallet-title' },
+	'/transfer': { button: 'pallet-transfer-confirm-button', title: 'pallet-transfer-title' },
+	'/inventory-scan': { button: 'inventory-scan-confirm-button', title: 'inventory-scan-title' },
+};
 
 @Component({
 	selector: 'app-likut-warehouse',
@@ -22,41 +60,16 @@ type ButtonItemInput = Omit<ReportDashboardItemInput, 'path'> & { path: typeof b
 	styleUrls: ['./likut-warehouse.component.scss'],
 })
 export class LikutWarehouseComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public _likutWarehouse: LikutWarehouseService, private dialog: MatDialog, private _loading: LoadingService) {}
+	constructor(public _ss: StoreService, public _likutWarehouse: LikutWarehouseService, private dialog: MatDialog) {}
 
 	readonly buttonPaths = buttonPaths;
-
-	buttonTypes: Record<keyof typeof this._likutWarehouse.actionsAvailable, ButtonItemInput> = {
-		reprint: {
-			icon: 'pallet-reprint',
-			path: '/reprint',
-			text: 'הדפסת תוויות',
-			ignoreClick: true,
-		},
-		palletSendOut: {
-			icon: 'pallet-send-out',
-			path: '/delete',
-			text: 'הוצאת משטח',
-			ignoreClick: true,
-		},
-		palletCreate: {
-			icon: 'create-pallet',
-			path: '/create',
-			text: 'משטח חדש',
-			ignoreClick: true,
-		},
-		palletTransfer: {
-			icon: 'pallet-transfer',
-			path: '/transfer',
-			text: 'העברת משטח',
-			ignoreClick: true,
-		},
-	};
-	buttonsUserShoouldSee: ButtonItemInput[] = [];
+	buttonsUserShouldSee: ButtonItemInput[] = [];
 
 	iconDictionary = icons;
 
 	destroy$ = new Subject<void>();
+
+	buttonsAndText = ButtonTextPipe.prototype.transform;
 
 	ngOnInit(): void {
 		this._ss.UserNameConnected = localStorage.getItem('UserName');
@@ -66,9 +79,11 @@ export class LikutWarehouseComponent implements OnInit, OnDestroy {
 		this._likutWarehouse.updateLocalData();
 		const { actionsAvailable } = this._likutWarehouse;
 
-		this.buttonsUserShoouldSee = Object.keys(actionsAvailable).reduce((p, c) => {
+		const buttonTypes = structuredClone(buttonTypesAll);
+
+		this.buttonsUserShouldSee = Object.keys(actionsAvailable).reduce((p, c) => {
 			if (actionsAvailable[c]) {
-				p.push(this.buttonTypes[c]);
+				p.push(buttonTypes[c]);
 			}
 			return p;
 		}, [] as ButtonItemInput[]);
@@ -86,23 +101,11 @@ export class LikutWarehouseComponent implements OnInit, OnDestroy {
 			mode: 'reprint',
 		};
 
-		const pathToTitleTextID = {
-			'/reprint': 'pallet-reprint-title',
-			'/delete': 'pallet-send-out-title',
-			'/create': 'create-pallet-title',
-			'/transfer': 'pallet-transfer-title',
-		};
-
-		const pathToButtonText = {
-			'/reprint': 'pallet-reprint-confirm-button',
-			'/delete': 'pallet-send-out-confirm-button',
-			'/create': 'create-pallet-confirm-button',
-			'/transfer': 'pallet-transfer-confirm-button',
-		};
-
 		// get title from observable, but before the switch statement
 		this._likutWarehouse.buttonsAndText$.pipe(take(1)).subscribe(val => {
-			data = { ...data, titleToDisplay: val[pathToTitleTextID[path]].main, buttonText: val[pathToButtonText[path]].main };
+			const titleToDisplay = this.buttonsAndText(val[pathToButtonAndTitleTextID[path].title]);
+			const buttonText = this.buttonsAndText(val[pathToButtonAndTitleTextID[path].button]);
+			data = { ...data, titleToDisplay, buttonText };
 		});
 
 		switch (path) {
@@ -130,6 +133,12 @@ export class LikutWarehouseComponent implements OnInit, OnDestroy {
 					mode: 'transfer-chooseWarehouse',
 				};
 				break;
+			case '/inventory-scan':
+				data = {
+					...data,
+					mode: 'inventory-scan',
+				};
+				break;
 
 			default:
 				break;
@@ -143,16 +152,10 @@ export class LikutWarehouseComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	handleOpenReprintDialog() {}
-
 	getMainClass(icon: keyof typeof this.iconDictionary) {
 		return { ['report-dashboard__item_' + icon]: true };
 	}
 
-	getStyle() {
-		// if (this.maxWidth) return { 'max-width': `${this.maxWidth}px` };
-		return null;
-	}
 	navigateBack() {
 		return history.back();
 	}

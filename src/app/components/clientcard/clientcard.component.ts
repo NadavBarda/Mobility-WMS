@@ -13,8 +13,8 @@ import { DEFAULT_RETURN_DOCTYPE } from 'src/app/Utility/constants-doctype';
 import { validateMinDateForDateControl } from 'src/app/Utility/FormValidators';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 
 @Component({
 	selector: 'app-clientcard',
@@ -30,7 +30,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		public _mismachim: MismachimService,
 		private _alert: AlertService,
 		public _device: DeviceInfoService,
-		private snackbar: MatSnackBar,
+		private _bottomPopup: BottomPopupService,
 	) {}
 
 	public form: FormGroup;
@@ -300,7 +300,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 		// get personal client remarks
 		this.handlePopulateAndInputClientRemark();
-		if (this._ss.openRemarksOnClientCardEntry){
+		if (this._ss.openRemarksOnClientCardEntry) {
 			this.isClientRemarkPopupOpen$.next(true);
 			this._ss.openRemarksOnClientCardEntry = false;
 		}
@@ -645,7 +645,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 							localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
 						},
 						error: () => {
-							this.snackbar.open('שגיאה בטעינת המשימות', 'סגור', { duration: 5000 });
+							this._bottomPopup.show('שגיאה בטעינת המשימות', { options: { duration: 5000 } });
 							this.newMaslulSubmitStatus$.next('error');
 						},
 						complete: () => {

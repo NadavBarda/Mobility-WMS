@@ -7,13 +7,13 @@
 						<div class="header__arrow col image no-print" (click)="handleNavigation()">
 							<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
 						</div>
-						<div class="header__title col">{{ title$ | async }}</div>
+						<div class="header__title col">{{ title$ | async | buttonText }}</div>
 						<div class="header__burger col image no-print" (click)="Restart()" style="text-decoration: underline">
 							<b> {{ buttonsAndText['inventory-report-reset'] | buttonText }} </b>
 						</div>
 					</div>
 				</div>
-				<div class="report-table__row no-print">
+				<div class="report-table__row no-print" *ngIf="shouldDisplaySearchAndFilter$ | async">
 					<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
 						<form [formGroup]="form">
 							<input
@@ -40,14 +40,10 @@
 					<div class="product-detail__wrapper custom-scrollbar">
 						<table>
 							<tr>
-								<th #teudotTableNames>{{ buttonsAndText['inventory-report-palletID-label'] | buttonText }}</th>
-								<th>{{ buttonsAndText['inventory-report-tokef-label'] | buttonText }}</th>
-								<th>{{ buttonsAndText['inventory-report-packQTY-label'] | buttonText }}</th>
+								<th *ngFor="let header of popupHeaders$ | async">{{ buttonsAndText[header.textID] | buttonText }}</th>
 							</tr>
 							<tr *ngFor="let line of selectedLines">
-								<td>{{ line.PaletteID }}</td>
-								<td>{{ line.TokefDate | date : 'dd/MM/yy' : 'GMT' }}</td>
-								<td>{{ line.PackQTY }}</td>
+								<td *ngFor="let data of popupHeaders$ | async">{{ data.isDate ? (line[data.key] | date : 'dd/MM/yy' : 'GMT') : line[data.key] }}</td>
 							</tr>
 						</table>
 					</div>
@@ -57,7 +53,7 @@
 				<div class="content">
 					<div class="dashboard-tables__wrapper">
 						<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top">
-							<form [formGroup]="form" class="flex justify-center" dir="rtl">
+							<form [formGroup]="form" class="flex justify-center" dir="rtl" *ngIf="shouldDisplaySearchAndFilter$ | async">
 								<mat-form-field style="font-size: 18px">
 									<mat-label>{{ buttonsAndText['inventory-report-warehouse-select-label'] | buttonText }}</mat-label>
 									<mat-select formControlName="warehouses" multiple>
@@ -72,14 +68,20 @@
 									<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + (tableHeight || 0) + ')' }" cellspacing="0">
 										<thead class="report-table__table-head" #thead>
 											<tr style="height: 54px">
-												<th [class]="header.headerClass" *ngFor="let header of headers">
-													{{ header.title }}
-												</th>
+												<ng-container *ngIf="_likutWarehouse.buttonsAndText$ | async as buttonsAndText">
+													<th [class]="header.headerClass" *ngFor="let header of headers$ | async">
+														{{ buttonsAndText[header.textID] | buttonText }}
+													</th>
+												</ng-container>
 											</tr>
 										</thead>
 										<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + (tableHeight || 1) + ')' }">
-											<tr *ngFor="let row of displayValues$ | async" (click)="handleNewPopupLines(row)">
-												<td *ngFor="let data of headers" [class]="data.bodyClass">
+											<tr
+												*ngFor="let row of displayValuesPerPageMode$ | async"
+												(click)="handleNewPopupLines(row)"
+												[ngStyle]="{ background: row.isWarehouse99 ? 'red' : row.isOtherWarehouse ? 'yellow' : null }"
+											>
+												<td *ngFor="let data of headers$ | async" [class]="data.bodyClass">
 													{{ data.isDate ? (row[data.key] | date : 'dd/MM/yy' : 'GMT') : row[data.key] }}
 												</td>
 											</tr>

@@ -1,7 +1,6 @@
 import { HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject } from 'rxjs';
 import { AllOrder, Product2 } from '../Interfaces/all-products';
@@ -57,7 +56,7 @@ export class MustIncludeProductsService {
 		gtTotal: (a: number, b: number) => a > b,
 		ltTotal: (a: number, b: number) => a < b,
 	};
-	constructor(private _ss: StoreService, private snackbar: MatSnackBar) {}
+	constructor(private _ss: StoreService) {}
 
 	showAgentSelectionInManagement = false;
 	showDoctypeSelectionInManagement = false;

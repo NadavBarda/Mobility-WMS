@@ -592,33 +592,34 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		// TODO test the teuda check before production
 		if (this._ss.CustomerInformation.CheckStockBeforeSend === '1') {
 			// For replication of teudot through teudoteach.
-			if (this._ss.allProductsSearchForTeudaCheck) {
-				// object instead of array for faster checking. always choose object if main goal is to find something.
-				const productsObj = this._ss.allProductsSearchForTeudaCheck.reduce((prev, curr) => {
-					prev[curr.ProductId] = curr;
-					return prev;
-				}, {});
 
-				for (const prd of this.AllProducts) {
-					const prdCheck = productsObj[prd.ProductId];
-					if (!prdCheck) {
-						alert('פריט ' + prd.ProductId + ' אינו זמין יותר, אנא תקן את ההזמנה ונסה לשלוח שוב.');
-						this.router.navigate(['products']);
-						return;
-					}
-					// 0 if falsy. 0 also falsy, but returns 0
-					const itemTotalAmount = (prdCheck.TeudaPackQuantity || 0 + prdCheck.TeudaBonusPackQuantity || 0) * prdCheck.ItemPack + prdCheck.TeudaQuantity + prdCheck.TeudaBonusQuantity;
-
-					if (prdCheck.Stock < itemTotalAmount) {
-						alert('פריט ' + prd.ProductId + ' חורג מהמלאי הזמין, אנא תקנו פריט זה לפני שליחת התעודה.');
-						this.router.navigate(['products']);
-						return;
-					}
-				}
-			} else {
+			if (!this._ss.allProductsSearchForTeudaCheck) {
 				alert('לא ניתן לוודא מלאי או תקינות הזמנה, אנא נסו שנית');
 				this.router.navigate(['products']);
 				return;
+			}
+
+			// object instead of array for faster checking. always choose object if main goal is to find something.
+			const productsObj = this._ss.allProductsSearchForTeudaCheck.reduce((prev, curr) => {
+				prev[curr.ProductId] = curr;
+				return prev;
+			}, {});
+
+			for (const prd of this.AllProducts) {
+				const prdCheck = productsObj[prd.ProductId];
+				if (!prdCheck) {
+					alert('פריט ' + prd.ProductId + ' אינו זמין יותר, אנא תקן את ההזמנה ונסה לשלוח שוב.');
+					this.router.navigate(['products']);
+					return;
+				}
+				// 0 if falsy. 0 also falsy, but returns 0
+				const itemTotalAmount = (prdCheck.TeudaPackQuantity || 0 + prdCheck.TeudaBonusPackQuantity || 0) * prdCheck.ItemPack + prdCheck.TeudaQuantity + prdCheck.TeudaBonusQuantity;
+
+				if (prdCheck.Stock < itemTotalAmount) {
+					alert('פריט ' + prd.ProductId + ' חורג מהמלאי הזמין, אנא תקנו פריט זה לפני שליחת התעודה.');
+					this.router.navigate(['products']);
+					return;
+				}
 			}
 		}
 

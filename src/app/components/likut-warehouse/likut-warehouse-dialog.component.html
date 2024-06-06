@@ -34,6 +34,17 @@
 						<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 					</mat-form-field>
 				</form>
+				<form [formGroup]="chooseWarehouseForm" *ngSwitchCase="'inventory-scan'" class="grid" style="font-size: large">
+					<mat-form-field>
+						<mat-label>{{ buttonsAndText['inventory-scan-warehouse-select-label'] | buttonText }}</mat-label>
+						<mat-select formControlName="warehouse" [placeholder]="buttonsAndText['inventory-scan-warehouse-select-placeholder'] | buttonText">
+							<mat-option *ngFor="let warehouse of _likutWarehouse.warehouses$ | async" [value]="warehouse.WarehouseID">
+								{{ warehouse.WarehouseName }}
+							</mat-option>
+						</mat-select>
+						<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
+					</mat-form-field>
+				</form>
 				<form [formGroup]="chooseWarehouseForm" *ngSwitchCase="'delete-chooseWarehouse'" class="grid" style="font-size: large">
 					<mat-form-field>
 						<mat-label>{{ buttonsAndText['pallet-send-out-warehouse-select-label'] | buttonText }}</mat-label>
