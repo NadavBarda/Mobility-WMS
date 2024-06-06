@@ -4,6 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { BehaviorSubject, map, Subject, take } from 'rxjs';
 import { icons } from 'src/app/Interfaces/assets';
 import { LikutDialogDataInput } from 'src/app/Interfaces/likut';
+import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
 import { AllLikutWarehouseActions, LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
@@ -68,6 +69,8 @@ export class LikutWarehouseComponent implements OnInit, OnDestroy {
 
 	destroy$ = new Subject<void>();
 
+	buttonsAndText = ButtonTextPipe.prototype.transform;
+
 	ngOnInit(): void {
 		this._ss.UserNameConnected = localStorage.getItem('UserName');
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
@@ -100,7 +103,9 @@ export class LikutWarehouseComponent implements OnInit, OnDestroy {
 
 		// get title from observable, but before the switch statement
 		this._likutWarehouse.buttonsAndText$.pipe(take(1)).subscribe(val => {
-			data = { ...data, titleToDisplay: val[pathToButtonAndTitleTextID[path].title].main, buttonText: val[pathToButtonAndTitleTextID[path].button].main };
+			const titleToDisplay = this.buttonsAndText(val[pathToButtonAndTitleTextID[path].title]);
+			const buttonText = this.buttonsAndText(val[pathToButtonAndTitleTextID[path].button]);
+			data = { ...data, titleToDisplay, buttonText };
 		});
 
 		switch (path) {

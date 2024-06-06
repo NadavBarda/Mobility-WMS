@@ -100,6 +100,11 @@ export const defaultButtonsText = {
 	'inventory-scan-palletID-header': 'מזהה משטח',
 	'inventory-scan-totalScan-header': 'נסרק',
 	'inventory-scan-request-error': 'לא ניתן להציג את המלאי',
+	'inventory-scan-warehouse-label': 'מחסן',
+	'inventory-scan-palletID-label': 'משטח',
+	'inventory-scan-tokef-label': 'תוקף',
+	'inventory-scan-packQTY-label': 'כמות',
+	'inventory-scan-isScanned-label': 'נסרק',
 
 	// snackbar
 	'snackbar-pallet-already-in-list': 'משטח זה כבר קיים ברשימה זאת',
@@ -107,6 +112,7 @@ export const defaultButtonsText = {
 	'snackbar-network-error': 'ישנה תקלת תקשורת, נסו שנית',
 	'snackbar-multiple-products-found': 'נמצאו מספר מוצרים עם ברקוד זה',
 	'snackbar-product-not-found': 'לא נמצא מוצר עם הברקוד הזה',
+	'snackbar-pallet-scanned': 'המשטח נסרק בהצלחה',
 
 	//inventory-report
 	main_inventory_report: 'מלאי זמין',
@@ -447,6 +453,19 @@ export class LikutWarehouseService {
 				return res.recordset[0];
 			}),
 		);
+	}
+
+	checkIfInventoryScanPalletIDValid(palletID: string) {
+		return this._ss.get<LikutPalletValidation>(`${this.apiEntry}/pallets/${palletID}/is-pallet-ok/scan-inventory-check`).pipe(
+			map(res => {
+				if (typeof res === 'string') {
+					console.error(res);
+					return null;
+				}
+				return res.recordset[0];
+			}),
+		);
+
 	}
 
 	getPalletInventoryReport() {

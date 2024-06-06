@@ -1,11 +1,14 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { MatSelectChange } from '@angular/material/select';
-import { BehaviorSubject, combineLatest, map, Observable, startWith, Subject, take, takeUntil } from 'rxjs';
-import { LikutWarehouse, LikutWarehouseInventoryDisplay, LikutWarehouseInventoryResponse } from 'src/app/Interfaces/likut';
+import { BehaviorSubject, catchError, combineLatest, concatMap, filter, iif, map, merge, Observable, of, startWith, Subject, take, takeUntil, tap, withLatestFrom } from 'rxjs';
+import { LikutPalletValidation, LikutWarehouse, LikutWarehouseInventoryDisplay, LikutWarehouseInventoryResponse } from 'src/app/Interfaces/likut';
 import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
+import { BarcodeService } from 'src/app/services/barcode.service';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 import { LoadingService } from 'src/app/services/loading.service';
+import { MAX_INT32 } from 'src/app/Utility/constants';
 
 @Component({
 	selector: 'app-likut-warehouse-reports',
@@ -13,7 +16,7 @@ import { LoadingService } from 'src/app/services/loading.service';
 	styleUrls: ['./likut-warehouse-reports.component.scss'],
 })
 export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
-	constructor(private fb: FormBuilder, public _likutWarehouse: LikutWarehouseService, private _loading: LoadingService) {}
+	constructor(private fb: FormBuilder, public _likutWarehouse: LikutWarehouseService, private _loading: LoadingService, private _barcode: BarcodeService, private _bottomPopup: BottomPopupService) {}
 
 	form = this.fb.nonNullable.group({
 		search: [''],
@@ -115,6 +118,44 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		}),
 	);
 
+	popupHeaders$ = this.pageMode$.pipe(
+		map(mode => {
+			let textIDPrefix = 'inventory-report-';
+			let headers = [
+				{
+					key: 'PaletteID',
+					textID: 'palletID-label',
+				},
+				{
+					key: 'TokefDate',
+					textID: 'tokef-label',
+					isDate: true,
+				},
+				{
+					key: 'PackQTY',
+					textID: 'packQTY-label',
+				},
+			];
+
+			if (mode === 'inventory-scan') {
+				textIDPrefix = 'inventory-scan-';
+				headers = [
+					...headers,
+					{
+						key: 'WarehouseID',
+						textID: 'warehouse-label',
+					},
+					{
+						key: 'isScanned',
+						textID: 'isScanned-label',
+					},
+				];
+			}
+
+			return headers.map(header => ({ ...header, textID: textIDPrefix + header.textID }));
+		}),
+	);
+
 	tableHeight: string | number = '';
 	windowWidth = window.innerWidth;
 
@@ -168,10 +209,18 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	destroy$ = new Subject<void>();
 
 	errorMessage = '';
+	scannedPallets$ = new BehaviorSubject<LikutPalletValidation[]>([]);
+
+	palletTransferFormSubmit$ = new BehaviorSubject<string>('');
+
+	palletIDStream$ = merge(this._barcode.createBarcodeStream(), this.palletTransferFormSubmit$.pipe(filter(pallet => !!pallet)));
+
+	buttonTextPipe = ButtonTextPipe.prototype.transform;
 
 	ngOnInit(): void {
 		if (location.pathname.includes('inventory-scan')) {
 			this.pageMode$.next('inventory-scan');
+			this.setupBarcodeScanningLogic();
 		}
 
 		this.getInventoryReport();
@@ -246,6 +295,44 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		}
 		const { ProductId, WarehouseID } = line;
 		this.selectedLines$.next(this.inventory$.value.filter(line => line.WarehouseID === WarehouseID && line.ProductId === ProductId));
+	}
+
+	setupBarcodeScanningLogic() {
+		this.palletIDStream$
+			.pipe(
+				takeUntil(this.destroy$),
+				withLatestFrom(this.scannedPallets$, this._likutWarehouse.buttonsAndText$),
+				concatMap(([PaletteID, scannedPallets, buttonsAndText]) =>
+					iif(
+						// sql server column type is int, so we need to check if the value is within the range of int32
+						() => +PaletteID <= MAX_INT32 && !scannedPallets.some(p => p.PaletteID === +PaletteID),
+						this._likutWarehouse.checkIfInventoryScanPalletIDValid(PaletteID).pipe(
+							map(pallet => ({ PaletteID, pallet, networkError: false, buttonsAndText })),
+							catchError(error => {
+								this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-network-error']));
+								return of({ PaletteID, pallet: null, networkError: true, buttonsAndText });
+							}),
+						),
+						of({ PaletteID, pallet: null, networkError: false, buttonsAndText }),
+					),
+				),
+				tap(({ PaletteID, pallet, networkError, buttonsAndText }) => {
+					if (!PaletteID || networkError) return;
+					if (this.scannedPallets$.value.some(p => p.PaletteID === +PaletteID)) {
+						this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-pallet-already-in-list']));
+						return;
+					}
+					if (pallet && !this.scannedPallets$.value.some(p => p.PaletteID === +PaletteID)) {
+						this.scannedPallets$.next([...this.scannedPallets$.value, pallet]);
+						this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-pallet-scanned']));
+						return;
+					}
+					if (!pallet) {
+						this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-pallet-cant-be-added']));
+					}
+				}),
+			)
+			.subscribe();
 	}
 
 	getInventoryReport() {

@@ -40,14 +40,10 @@
 					<div class="product-detail__wrapper custom-scrollbar">
 						<table>
 							<tr>
-								<th #teudotTableNames>{{ buttonsAndText['inventory-report-palletID-label'] | buttonText }}</th>
-								<th>{{ buttonsAndText['inventory-report-tokef-label'] | buttonText }}</th>
-								<th>{{ buttonsAndText['inventory-report-packQTY-label'] | buttonText }}</th>
+								<th *ngFor="let header of popupHeaders$ | async">{{ buttonsAndText[header.textID] | buttonText }}</th>
 							</tr>
 							<tr *ngFor="let line of selectedLines">
-								<td>{{ line.PaletteID }}</td>
-								<td>{{ line.TokefDate | date : 'dd/MM/yy' : 'GMT' }}</td>
-								<td>{{ line.PackQTY }}</td>
+								<td *ngFor="let data of popupHeaders$ | async">{{ data.isDate ? (line[data.key] | date : 'dd/MM/yy' : 'GMT') : line[data.key] }}</td>
 							</tr>
 						</table>
 					</div>
@@ -57,7 +53,7 @@
 				<div class="content">
 					<div class="dashboard-tables__wrapper">
 						<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top">
-							<form [formGroup]="form" class="flex justify-center" dir="rtl" *ngIf="shouldDisplaySearchAndFilter$ | async"	>
+							<form [formGroup]="form" class="flex justify-center" dir="rtl" *ngIf="shouldDisplaySearchAndFilter$ | async">
 								<mat-form-field style="font-size: 18px">
 									<mat-label>{{ buttonsAndText['inventory-report-warehouse-select-label'] | buttonText }}</mat-label>
 									<mat-select formControlName="warehouses" multiple>
