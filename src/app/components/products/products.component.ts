@@ -3500,6 +3500,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		// TODO Instead of using an external parameter to skip all bonusget calculations, extract bonus blocking logic into here
+		// needs to add column 'BB' to localstorage AllOrder array, so could be calculated properly
 		const shouldSkipMivzaBonusGet = this._ss.CustomerInformation.Mivza_SkipBonusGet === '1';
 
 		for (let x = 0; x < this.AllOrder.length; x++) {
