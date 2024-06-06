@@ -248,6 +248,8 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 			this.First = true;
 			this.Second = false;
 
+			this.selectedMonth = undefined;
+
 			this.refreshSubjects('agentsSalesAll');
 		}
 
@@ -584,17 +586,15 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 	public ThirdPageAdminAgentsSales(ag, company, name = '') {
 		this.Second = false;
 		this.loading = true;
+		this.selectedAgent = ag;
+		this.agentName = name;
 		if (this.isInMonthView) {
 			this.FourthPageAdminAgentsSales(this.selectedMonth + 1, new Date().getFullYear(), ag, this.openedCompanyIndex + 1);
-
 			return;
 		}
 
-		console.log(company);
 		this.AgentsSalesAllThird = [];
 		this.Third = true;
-		this.selectedAgent = ag;
-		this.agentName = name;
 
 		if (this._ss.CustomerInformation.CustChange3 !== '1' && this._ss.CustomerInformation.YaadAgents !== '1') {
 			this._ss.AdminAgentsSalesThird(ag, company).subscribe(
@@ -834,8 +834,6 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 	}
 
 	populateFirstPageMonthsFromGoalsResponse(i: number, company: number) {
-		// const agentArr = this.agentsToGet.length ? this.agentsToGet : this.agentsFromV_Users
-
 		const goalsArr = this.generateGoalsArr(company, 'values');
 
 		let arr = new Array(12)
@@ -884,23 +882,25 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 	translateForSort(value: typeof valuesObject[typeof screen][number], screen: keyof typeof valuesObject) {
 		let i: number, arrayToSort: any[];
 
-		if (screen === 'Second') {
-			arrayToSort = this.hasAgentsGoals ? this.AgentsSalesAllSecondWithGoals$.value : this.AgentsSalesAllSecond;
-		}
+		switch (screen) {
+			case 'Second':
+				arrayToSort = this.hasAgentsGoals ? this.AgentsSalesAllSecondWithGoals$.value : this.AgentsSalesAllSecond;
+				break;
+			case 'Third':
+				arrayToSort = this.AgentsSalesAllThird;
+				break;
+			case 'Fourth':
+				arrayToSort = this.AgentsSalesAllFourth;
+				break;
+			case 'Fifth':
+				arrayToSort = this.AgentsSalesAllFifth;
+				break;
+			case 'Sixth':
+				arrayToSort = this.OneTeudaInfo;
+				break;
 
-		if (screen === 'Third') {
-			arrayToSort = this.AgentsSalesAllThird;
-		}
-
-		if (screen === 'Fourth') {
-			arrayToSort = this.AgentsSalesAllFourth;
-		}
-
-		if (screen === 'Fifth') {
-			arrayToSort = this.AgentsSalesAllFifth;
-		}
-		if (screen === 'Sixth') {
-			arrayToSort = this.OneTeudaInfo;
+			default:
+				break;
 		}
 
 		i = valuesObject[screen].findIndex(arr => arr === value);

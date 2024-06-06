@@ -26,6 +26,7 @@
 <section class="report-table" style="margin-top: 50px">
 	<div class="content">
 		<div class="report-table__row report-table__row_between flex-column" style="margin-top: 50px">
+			<h2 style="text-align: center" *ngIf="selectedMonth  !== undefined">חודש {{ selectedMonth | returnMonthHebrew }}</h2>
 			<h2 style="text-align: center" *ngIf="Third || Fourth">סוכן מס' {{ selectedAgent + (agentName.length ? ', ' + agentName : '') }}</h2>
 			<h2 style="text-align: center" *ngIf="Fifth || Sixth">{{ clientName }}</h2>
 			<h2 style="text-align: center" *ngIf="Sixth">תעודה מספר {{ teudaNum }}</h2>
