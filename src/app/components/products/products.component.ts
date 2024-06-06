@@ -3500,6 +3500,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		const shouldSkipMivzaBonusGet = this._ss.CustomerInformation.Mivza_SkipBonusGet === '1';
+
 		for (let x = 0; x < this.AllOrder.length; x++) {
 			const order = this.AllOrder[x];
 			let totalQuantity = order.TeudaQuantity + order.TeudaPackQuantity * order.ItemPack;
@@ -3521,7 +3523,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				if (mivzaA.ItemCode.toLowerCase() !== order.ProductId) continue;
 
 				if (mivzaA.Level === 1) {
-					if (this._ss.OneClientInfo.HM === 1) {
+					if (this._ss.OneClientInfo.HM === 1 && !shouldSkipMivzaBonusGet) {
 						order.TeudaBonusQuantity = mivzaA.BonusGet;
 					}
 
@@ -3535,7 +3537,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 
 				if (levels.includes(mivzaA.Level) && areQuantitiesInTheMivzaBoundries) {
-					if (this._ss.OneClientInfo.HM === 1) {
+					if (this._ss.OneClientInfo.HM === 1 && !shouldSkipMivzaBonusGet) {
 						order.TeudaBonusQuantity = mivzaA.BonusGet;
 					}
 					order.Price = mivzaA.NetPriceGet;
