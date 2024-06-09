@@ -174,6 +174,8 @@ import { LikutWarehouseComponent } from './components/likut-warehouse/likut-ware
 import { LikutWarehouseDialogComponent } from './components/likut-warehouse/likut-warehouse-dialog.component';
 import { LikutWarehouseReportsComponent } from './components/likut-warehouse-reports/likut-warehouse-reports.component';
 import { ButtonTextPipe } from './Pipes/button-text.pipe';
+import { ClientWalkOrderComponent } from './components/client-walk-order/client-walk-order.component';
+import { ClientWalkDialogComponent } from './components/client-walk-order/dialog/dialog.component';
 
 @NgModule({
 	declarations: [
@@ -328,8 +330,10 @@ import { ButtonTextPipe } from './Pipes/button-text.pipe';
 		MivzaPopupComponent,
 		LikutWarehouseComponent,
 		LikutWarehouseDialogComponent,
-  LikutWarehouseReportsComponent,
-  ButtonTextPipe,
+		LikutWarehouseReportsComponent,
+		ButtonTextPipe,
+		ClientWalkOrderComponent,
+		ClientWalkDialogComponent,
 	],
 	imports: [
 		BrowserModule,

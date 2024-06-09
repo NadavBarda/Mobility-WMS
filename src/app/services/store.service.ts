@@ -42,7 +42,7 @@ import { ResponseFromExpress, SQLError, SQLResponse } from '../Interfaces/SQL-in
 import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
-import { BizoimGviaResponse, ByDate, DebtSummedPerAgentAndClient, TDashDocSub } from '../Interfaces/reports';
+import { BizoimGviaResponse, ByDate, ClientWalkOrder, ClientWalkOrderPossibleDays, DebtSummedPerAgentAndClient, TDashDocSub } from '../Interfaces/reports';
 import {
 	LikutConcentratedLine,
 	LikutFinishBodyNewRoutes,
@@ -150,7 +150,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	// github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V656.2';
+	VersionNumber = 'V656.3';
 
 	SaveTeudotDohot = null;
 
@@ -1643,6 +1643,15 @@ export class StoreService {
 
 	getAllVKabalaReceiptsGviaReport() {
 		return this.get<ReceiptForGvia>(`mobil/get-all-receipts/`);
+	}
+
+	getClientWalkOrder(agent: string[] = []) {
+		let params = new HttpParams({ fromObject: { agent } });
+		return this.get<ClientWalkOrder>(`mobil/reports/maslul/client-walk-order`, params);
+	}
+
+	patchClientWalkOrder(body: { ClientID: string; walkOrder: string; day: ClientWalkOrderPossibleDays; dayValue: string }) {
+		return this.patch(`mobil/reports/maslul/client-walk-order`, body);
 	}
 
 	//=====================================================================================================================================================================================================================================================================>

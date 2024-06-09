@@ -54,6 +54,8 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 	hasSpecials = false;
 
+	hasClientWalkOrder = false;
+
 	hasBikurimPlannedVsUnplanned = this._ss.CustomerInformation.VisitsPlannedVsUnplanned === '1';
 
 	hasMustIncludeProducts = this._ss.CustomerInformation.MustIncludeProducts === '1';
@@ -77,6 +79,7 @@ export class AdminComponent extends BaseComponent implements OnInit {
 		'/mobil/alerts',
 		'/mobil/reports/get-concentrated-sales-per-agents',
 		'/mobil/reports/get-yaad-gvia/admin',
+		'/mobil/reports/maslul/client-walk-order',
 	];
 
 	async ngOnInit() {
@@ -117,7 +120,7 @@ export class AdminComponent extends BaseComponent implements OnInit {
 		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 
 		// if agentGvia false, doesn't reach last part of array
-		Promise.allSettled(fetchArray).then(([getAgentSales, getAgentSalesOrders, hasBrands, dailyInvoices, allocations, undelivered, alerts, concentrated, yaadGvia, agentGvia]) => {
+		Promise.allSettled(fetchArray).then(([getAgentSales, getAgentSalesOrders, hasBrands, dailyInvoices, allocations, undelivered, alerts, concentrated, yaadGvia, clientWalkOrder, agentGvia]) => {
 			if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === 400) this.hasAgentSalesProductsQuantitiesDates = true;
 			if (getAgentSalesOrders.status === 'fulfilled' && getAgentSalesOrders.value.status === 400) this.hasAgentSalesOrdersQuantitiesDates = true;
 			if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.hasBrandsTablesAndQuery = true;
@@ -140,9 +143,9 @@ export class AdminComponent extends BaseComponent implements OnInit {
 					}
 				});
 			}
-			if (!environment.production) {
-				this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
-			}
+			// if (!environment.production) {
+			// 	this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
+			// }
 
 			if (alerts.status === 'fulfilled' && alerts.value.ok) {
 				alerts.value.json().then(bod => {
@@ -156,6 +159,14 @@ export class AdminComponent extends BaseComponent implements OnInit {
 				yaadGvia.value.json().then(bod => {
 					if (bod.recordset?.[0]?.res === 1) {
 						this.hasYaadGvia = true;
+					}
+				});
+			}
+
+			if (clientWalkOrder.status === 'fulfilled' && clientWalkOrder.value.ok) {
+				clientWalkOrder.value.json().then(bod => {
+					if (bod.recordset?.[0]?.res === 1) {
+						this.hasClientWalkOrder = true;
 					}
 				});
 			}

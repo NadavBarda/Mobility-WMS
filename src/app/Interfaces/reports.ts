@@ -71,3 +71,26 @@ export type TDashDocSub = {
 	prc: number;
 	dsc: number;
 };
+
+export type ClientWalkOrder = {
+	ClientID: string;
+	ClientName: string;
+	AgentID: string;
+	Sunday: string;
+	Monday: string;
+	Tuesday: string;
+	Wednesday: string;
+	Thursday: string;
+	Friday: string;
+	Saturday: string;
+	WalkOrder: string;
+};
+
+export type ClientWalkOrderPossibleDays = 'Sunday' | 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday';
+
+export type ClientWalkOrderPatchBody = {
+	ClientID: string;
+	WalkOrder: string;
+	day: ClientWalkOrderPossibleDays;
+	dayValue: string;
+};

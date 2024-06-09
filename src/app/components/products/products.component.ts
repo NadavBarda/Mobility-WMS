@@ -497,6 +497,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	readonly dontLimitBarcodeTo5DigitsInPopup = ['3', '4', '8'].includes(this._ss.CustomerInformation.SeeBarcode);
 	readonly calculatePackagesTotalQuantity = this._ss.CustomerInformation.ShowTranslatedQuantity === '1';
 	readonly itemRemarkPlaceholder = 'הוסף הערה...';
+	readonly showOnlyBarcodeValue = this._ss.CustomerInformation.SeeBarcode === '6' || this._ss.CustomerInformation.SeeBarcode === '9';
+	readonly barcodeValueBiggerText = this._ss.CustomerInformation.SeeBarcode === '9';
 
 	readonly isProduction = environment.production;
 	readonly isTestEnvForPictureSnapScroll = location.href.includes('test.mobilityltd') || !this.isProduction;
