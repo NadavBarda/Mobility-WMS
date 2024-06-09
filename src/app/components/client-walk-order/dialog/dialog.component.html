@@ -1,0 +1,19 @@
+<form [formGroup]="form" (ngSubmit)="onFormSubmit()" dir="rtl">
+	<div mat-dialog-content style="overflow: initial">
+		<h2>עדכן יום</h2>
+		<mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
+			<mat-label>יום</mat-label>
+			<input type="text" matInput formControlName="dayValue" />
+			<mat-error>{{ getErrorMessage('dayValue') }}</mat-error>
+		</mat-form-field>
+		<mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
+			<mat-label>סדר הליכה</mat-label>
+			<input type="text" matInput formControlName="walkOrder" />
+			<mat-error>{{ getErrorMessage('walkOrder') }}</mat-error>
+		</mat-form-field>
+		<div mat-dialog-actions>
+			<button mat-button matDialogClose="cancel">ביטול</button>
+			<button mat-button [mat-dialog-close]="form.value" [disabled]="form.invalid" type="submit">אישור</button>
+		</div>
+	</div>
+</form>

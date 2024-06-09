@@ -81,8 +81,6 @@ export class LikutClientsWarehouseDialogComponent implements OnInit {
 		supplier: [<AllClients>null, Validators.required],
 	});
 
-	dialogRef: any;
-
 	ngOnInit() {
 		const clients = localStorage.getItem('AllClients');
 

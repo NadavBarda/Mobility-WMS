@@ -420,9 +420,9 @@
 												</div>
 												<div class="product-detail__item-info-wrapper" style="display: grid" *ngIf="SeeBarcode !== '5'">
 													<div class="product-detail__item-info-title" [style.color]="SeeBarcode === '2' ? 'blue' : 'black'">
-														{{ SeeBarcode === '2' ? ap.RE.split(':')[0] + ': ' : SeeBarcode !== '6' && !showItemExtra4InsteadOfBarcode ? 'ברקוד:' : '' }}
+														{{ SeeBarcode === '2' ? ap.RE.split(':')[0] + ': ' : !showOnlyBarcodeValue && !showItemExtra4InsteadOfBarcode ? 'ברקוד:' : '' }}
 													</div>
-													<div class="product-detail__item-info-number" [style.color]="SeeBarcode === '2' ? 'blue' : 'black'">
+													<div class="product-detail__item-info-number" [ngStyle]="{ color: SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 26 : 14 }">
 														{{
 															SeeBarcode === '2'
 																? ap.RE.split(':')[1]
@@ -987,10 +987,18 @@
 													<div class="product-detail__item-info-number">{{ ap.ProductId }}</div>
 												</div>
 												<div class="product-detail__item-info-wrapper" *ngIf="SeeBarcode !== '5'">
-													<div class="product-detail__item-info-title" style="font-size: 15px; font-weight: bold" [style.color]="SeeBarcode === '2' ? 'blue' : 'black'">
-														{{ SeeBarcode === '2' ? ap.RE.split(':')[0] + ': ' : SeeBarcode !== '6' && !showItemExtra4InsteadOfBarcode ? 'ברקוד:' : '' }}
+													<div
+														class="product-detail__item-info-title"
+														style="font-weight: bold"
+														[ngStyle]="{ color: SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 30 : 15 }"
+													>
+														{{ SeeBarcode === '2' ? ap.RE.split(':')[0] + ': ' : !showOnlyBarcodeValue && !showItemExtra4InsteadOfBarcode ? 'ברקוד:' : '' }}
 													</div>
-													<div class="product-detail__item-info-number" style="font-size: 15px; font-weight: bold" [style.color]="SeeBarcode === '2' ? 'blue' : 'black'">
+													<div
+														class="product-detail__item-info-number"
+														style="font-weight: bold"
+														[ngStyle]="{ color: SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 30 : 15 }"
+													>
 														{{
 															SeeBarcode === '2'
 																? ap.RE.split(':')[1]
@@ -1879,11 +1887,16 @@
 										<ng-container *ngIf="SeeBarcode !== '7'">
 											<div
 												class="order-product__item-info-title"
-												*ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
+												*ngIf="SeeBarcode !== '2' && !showOnlyBarcodeValue && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
 											>
 												ברקוד:
 											</div>
-											<div class="order-product__item-info-number" [ngClass]="{ 'color-green bold': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
+											<div
+												class="order-product__item-info-number"
+												[ngClass]="{ 'color-green bold': showLastDatePriceAndQuantityInsteadOfBarcodes }"
+												*ngIf="SeeBarcode !== '2'"
+												[ngStyle]="{ 'font-size.px': barcodeValueBiggerText ? 24 : 12 }"
+											>
 												{{
 													showItemExtra4InsteadOfBarcode
 														? shouldSeeItemExtra4And3
@@ -2280,11 +2293,16 @@
 										<ng-container *ngIf="SeeBarcode !== '7'">
 											<div
 												class="order-product__item-info-title"
-												*ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
+												*ngIf="SeeBarcode !== '2' && !showOnlyBarcodeValue && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
 											>
 												ברקוד:
 											</div>
-											<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
+											<div
+												class="order-product__item-info-number"
+												[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
+												*ngIf="SeeBarcode !== '2'"
+												[ngStyle]="{ 'font-size.px': barcodeValueBiggerText ? 24 : 12 }"
+											>
 												{{
 													showItemExtra4InsteadOfBarcode
 														? shouldSeeItemExtra4And3
@@ -2695,14 +2713,18 @@
 									<div class="order-product__item-count" *ngIf="product.IsMainProduct !== 1 && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && SeeBarcode !== '7'">
 										<div
 											class="order-product__item-info-title"
-											*ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
+											*ngIf="SeeBarcode !== '2' && !showOnlyBarcodeValue && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
 										>
 											ברקוד:
 										</div>
 										<div class="order-product__item-info-number color-green" style="font-size: 18px" *ngIf="showLastDatePriceAndQuantityInsteadOfBarcodes && product.NumOfTimes">
 											<span>ת' אחרון: {{ product.DocCreateDateDisplay }}</span> <span> | </span> <span>כ' אחרונה: {{ product.docquantity }}</span>
 										</div>
-										<div class="order-product__item-info-number" *ngIf="SeeBarcode !== '2' && !showLastDatePriceAndQuantityInsteadOfBarcodes">
+										<div
+											class="order-product__item-info-number"
+											*ngIf="SeeBarcode !== '2' && !showLastDatePriceAndQuantityInsteadOfBarcodes"
+											[ngStyle]="{ 'font-size.px': barcodeValueBiggerText ? 28 : 14 }"
+										>
 											{{ showItemExtra4InsteadOfBarcode ? (shouldSeeItemExtra4And3 ? product.ItemExtra3 : product.ItemExtra4 || '') : product.ItemBarcode }}
 										</div>
 										<div class="order-product__item-info-title" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[0] + ': ' }}</div>
@@ -2740,11 +2762,16 @@
 											<ng-container *ngIf="SeeBarcode !== '7'">
 												<div
 													class="order-product__item-info-title"
-													*ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
+													*ngIf="SeeBarcode !== '2' && !showOnlyBarcodeValue && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
 												>
 													ברקוד:
 												</div>
-												<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
+												<div
+													class="order-product__item-info-number"
+													[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
+													*ngIf="SeeBarcode !== '2'"
+													[ngStyle]="{ 'font-size.px': barcodeValueBiggerText ? 28 : 14 }"
+												>
 													{{
 														showItemExtra4InsteadOfBarcode
 															? shouldSeeItemExtra4And3
@@ -2789,11 +2816,16 @@
 											<ng-container *ngIf="product.ItemBarcode && SeeBarcode !== '7'">
 												<div
 													class="order-product__item-info-title"
-													*ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
+													*ngIf="SeeBarcode !== '2' && !showOnlyBarcodeValue && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
 												>
 													ברקוד:
 												</div>
-												<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
+												<div
+													class="order-product__item-info-number"
+													[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
+													*ngIf="SeeBarcode !== '2'"
+													[ngStyle]="{ 'font-size.px': barcodeValueBiggerText ? 28 : 14 }"
+												>
 													{{
 														showItemExtra4InsteadOfBarcode
 															? shouldSeeItemExtra4And3
@@ -2839,11 +2871,16 @@
 											<ng-container *ngIf="SeeBarcode !== '7'">
 												<div
 													class="order-product__item-info-title"
-													*ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
+													*ngIf="SeeBarcode !== '2' && !showOnlyBarcodeValue && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
 												>
 													ברקוד:
 												</div>
-												<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
+												<div
+													class="order-product__item-info-number"
+													[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
+													*ngIf="SeeBarcode !== '2'"
+													[ngStyle]="{ 'font-size.px': barcodeValueBiggerText ? 28 : 14 }"
+												>
 													{{
 														showItemExtra4InsteadOfBarcode
 															? shouldSeeItemExtra4And3
@@ -3224,11 +3261,16 @@
 										<ng-container *ngIf="product.ItemBarcode && SeeBarcode !== '7'">
 											<div
 												class="order-product__item-info-title"
-												*ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
+												*ngIf="SeeBarcode !== '2' && !showOnlyBarcodeValue && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
 											>
 												ברקוד:
 											</div>
-											<div class="order-product__item-info-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
+											<div
+												class="order-product__item-info-number"
+												[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
+												[ngStyle]="{ 'font-size.px': barcodeValueBiggerText ? 26 : 14 }"
+												*ngIf="SeeBarcode !== '2'"
+											>
 												{{
 													showItemExtra4InsteadOfBarcode
 														? shouldSeeItemExtra4And3
@@ -3584,11 +3626,16 @@
 										<ng-container *ngIf="product.ItemBarcode && SeeBarcode !== '7'">
 											<div
 												class="order-product__item-count-text"
-												*ngIf="SeeBarcode !== '2' && SeeBarcode !== '6' && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
+												*ngIf="SeeBarcode !== '2' && !showOnlyBarcodeValue && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
 											>
 												ברקוד:
 											</div>
-											<div class="order-product__item-count-number" [ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }" *ngIf="SeeBarcode !== '2'">
+											<div
+												class="order-product__item-count-number"
+												[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
+												[ngStyle]="{ 'font-size.px': barcodeValueBiggerText ? 30 : 14 }"
+												*ngIf="SeeBarcode !== '2'"
+											>
 												{{
 													showItemExtra4InsteadOfBarcode
 														? shouldSeeItemExtra4And3
@@ -4109,8 +4156,8 @@
 										<div
 											class="order-product__item-info-title"
 											[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
-											style="font-size: 16px; font-weight: 550"
-											[style.color]="SeeBarcode === '2' ? 'blue' : null"
+											style="font-weight: 550"
+											[ngStyle]="{ color: SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
 										>
 											{{
 												showItemExtra4InsteadOfBarcode
@@ -4121,12 +4168,16 @@
 														: ''
 													: SeeBarcode === '2'
 													? product.RE.split(':')[0] + ': '
-													: SeeBarcode !== '6'
+													: !showOnlyBarcodeValue
 													? 'ברקוד:'
 													: ''
 											}}
 										</div>
-										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550" [style.color]="SeeBarcode === '2' ? 'blue' : null">
+										<div
+											class="order-product__item-info-number"
+											style="font-weight: 550"
+											[ngStyle]="{ color: SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
+										>
 											{{
 												showItemExtra4InsteadOfBarcode
 													? shouldSeeItemExtra4And3
@@ -4556,8 +4607,8 @@
 										<div
 											class="order-product__item-info-title"
 											[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
-											style="font-size: 16px; font-weight: 550"
-											[style.color]="SeeBarcode === '2' ? 'blue' : null"
+											style="font-weight: 550"
+											[ngStyle]="{ color: SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
 										>
 											{{
 												showItemExtra4InsteadOfBarcode
@@ -4568,12 +4619,16 @@
 														: ''
 													: SeeBarcode === '2'
 													? product.RE.split(':')[0] + ': '
-													: SeeBarcode !== '6'
+													: !showOnlyBarcodeValue
 													? 'ברקוד:'
 													: ''
 											}}
 										</div>
-										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550" [style.color]="SeeBarcode === '2' ? 'blue' : null">
+										<div
+											class="order-product__item-info-number"
+											style="font-weight: 550"
+											[ngStyle]="{ color: SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
+										>
 											{{
 												showItemExtra4InsteadOfBarcode
 													? shouldSeeItemExtra4And3
@@ -4972,9 +5027,13 @@
 										*ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing && SeeBarcode !== '7' && !showLastDatePriceAndQuantityInsteadOfBarcodes"
 									>
 										<div class="order-product__item-info-title" style="font-size: 18px; font-weight: 550; white-space: nowrap" [style.color]="SeeBarcode === '2' ? 'blue' : null">
-											{{ SeeBarcode === '2' ? product.RE.split(':')[0] + ': ' : SeeBarcode !== '6' && !showItemExtra4InsteadOfBarcode ? 'ברקוד:' : '' }}
+											{{ SeeBarcode === '2' ? product.RE.split(':')[0] + ': ' : !showOnlyBarcodeValue && !showItemExtra4InsteadOfBarcode ? 'ברקוד:' : '' }}
 										</div>
-										<div class="order-product__item-info-number" style="font-size: 18px; font-weight: 550" [style.color]="SeeBarcode === '2' ? 'blue' : null">
+										<div
+											class="order-product__item-info-number"
+											style="font-weight: 550"
+											[ngStyle]="{ color: SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 30 : 18 }"
+										>
 											{{
 												showItemExtra4InsteadOfBarcode
 													? shouldSeeItemExtra4And3

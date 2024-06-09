@@ -42,7 +42,7 @@ import { ResponseFromExpress, SQLError, SQLResponse } from '../Interfaces/SQL-in
 import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
-import { BizoimGviaResponse, ByDate, DebtSummedPerAgentAndClient, TDashDocSub } from '../Interfaces/reports';
+import { BizoimGviaResponse, ByDate, ClientWalkOrder, ClientWalkOrderPossibleDays, DebtSummedPerAgentAndClient, TDashDocSub } from '../Interfaces/reports';
 import {
 	LikutConcentratedLine,
 	LikutFinishBodyNewRoutes,
@@ -1643,6 +1643,15 @@ export class StoreService {
 
 	getAllVKabalaReceiptsGviaReport() {
 		return this.get<ReceiptForGvia>(`mobil/get-all-receipts/`);
+	}
+
+	getClientWalkOrder(agent: string[] = []) {
+		let params = new HttpParams({ fromObject: { agent } });
+		return this.get<ClientWalkOrder>(`mobil/reports/maslul/client-walk-order`, params);
+	}
+
+	patchClientWalkOrder(body: { ClientID: string; walkOrder: string; day: ClientWalkOrderPossibleDays; dayValue: string }) {
+		return this.patch(`mobil/reports/maslul/client-walk-order`, body);
 	}
 
 	//=====================================================================================================================================================================================================================================================================>

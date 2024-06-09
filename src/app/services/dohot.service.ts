@@ -9,6 +9,6 @@ export class DohotService {
 	constructor() {}
 
 	resetAll() {
-		this.dohotLekohotHovotControl.reset();
+		this.dohotLekohotHovotControl.reset([]);
 	}
 }

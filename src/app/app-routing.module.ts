@@ -87,6 +87,7 @@ import { YaadGviaReportComponent } from './components/yaad-gvia-report/yaad-gvia
 import { CanLeaveTeudaPageGuard } from './Guards/can-leave-teuda-page.guard';
 import { LikutWarehouseComponent } from './components/likut-warehouse/likut-warehouse.component';
 import { LikutWarehouseReportsComponent } from './components/likut-warehouse-reports/likut-warehouse-reports.component';
+import { ClientWalkOrderComponent } from './components/client-walk-order/client-walk-order.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -100,6 +101,7 @@ const routes: Routes = [
 			{ path: 'allocation-per-agent', component: ReportTableComponent },
 			{ path: 'manage-alerts', component: AlertManagerComponent },
 			{ path: 'manage-must-include-products', component: SpecialsComponent },
+			{ path: 'client-walk-order', component: ClientWalkOrderComponent },
 		],
 		title: `${HOST} - Admin Reports`,
 	},
