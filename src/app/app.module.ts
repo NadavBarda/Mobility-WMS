@@ -238,7 +238,7 @@ import { ClientWalkDialogComponent } from './components/client-walk-order/dialog
 		DetermineInputTypePipe,
 		ReturnTimeFormattedPipe,
 		GetBackgroundDirective,
-		MenuButtonComponent,
+		// MenuButtonComponent,
 		NewReceiptComponent,
 		ShouldStockShowPipe,
 		SetViewPipe,
@@ -328,7 +328,7 @@ import { ClientWalkDialogComponent } from './components/client-walk-order/dialog
 		LikutTaskScanHistoryComponent,
 		PrintButtonComponent,
 		MivzaPopupComponent,
-		LikutWarehouseComponent,
+		// LikutWarehouseComponent,
 		LikutWarehouseDialogComponent,
 		LikutWarehouseReportsComponent,
 		ButtonTextPipe,
@@ -359,6 +359,7 @@ import { ClientWalkDialogComponent } from './components/client-walk-order/dialog
 		CanvasPopupComponent,
 		PdfViewerModule,
 		NgxMaterialTimepickerModule.setOpts('he-IL'),
+		MenuButtonComponent
 	],
 	providers: [
 		{

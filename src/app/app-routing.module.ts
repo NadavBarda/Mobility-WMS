@@ -85,7 +85,6 @@ import { ReclamationFinishComponent } from './components/reclamation-finish/recl
 import { RALLYANCE_RECLAMATION_APP_PATH } from './services/reclamation.service';
 import { YaadGviaReportComponent } from './components/yaad-gvia-report/yaad-gvia-report.component';
 import { CanLeaveTeudaPageGuard } from './Guards/can-leave-teuda-page.guard';
-import { LikutWarehouseComponent } from './components/likut-warehouse/likut-warehouse.component';
 import { LikutWarehouseReportsComponent } from './components/likut-warehouse-reports/likut-warehouse-reports.component';
 import { ClientWalkOrderComponent } from './components/client-walk-order/client-walk-order.component';
 
@@ -215,7 +214,7 @@ const routes: Routes = [
 			{
 				path: 'warehouse',
 				children: [
-					{ path: 'actions', component: LikutWarehouseComponent },
+					{ path: 'actions', loadComponent: () => import('./components/likut-warehouse/likut-warehouse.component').then(m => m.LikutWarehouseComponent)},
 					{ path: 'inventory-scan', component: LikutWarehouseReportsComponent },
 					{ path: 'reports', children: [{ path: 'inventory', component: LikutWarehouseReportsComponent }] },
 				],
