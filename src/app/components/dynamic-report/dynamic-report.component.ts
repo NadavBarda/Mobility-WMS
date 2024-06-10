@@ -2,7 +2,7 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } fr
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BehaviorSubject, Subject, Observable, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
-import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
+
 import { AppStyleService } from 'src/app/services/app-style.service';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService, ExcelObject } from 'src/app/services/util.service';

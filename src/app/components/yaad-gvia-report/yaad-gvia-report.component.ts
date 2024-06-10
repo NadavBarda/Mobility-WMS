@@ -5,7 +5,7 @@ import { all } from 'cypress/types/bluebird';
 import { BehaviorSubject, Subject, Observable, catchError, throwError, takeUntil, of, from, mergeMap, map, forkJoin, switchMap, combineLatest, shareReplay, delay } from 'rxjs';
 import { Receipt, ReceiptForGvia } from 'src/app/Interfaces/receipt';
 import { YaadGvia } from 'src/app/Interfaces/SQL-reports-responses';
-import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
+import { ReturnHebrewDatePipe } from 'src/app/Pipes/return-date-hebrew.pipe';
 import { LoadingService } from 'src/app/services/loading.service';
 import { UtilService } from 'src/app/services/util.service';
 import { translateDateForWebISO } from 'src/app/Utility/functions';
@@ -99,19 +99,19 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 
 			if (index < 1) return title;
 
-			if (index > 0){
+			if (index > 0) {
 				title += ' - ' + this.selectedYear$.value;
 			}
 
-			if (index > 1){
+			if (index > 1) {
 				title += ' - ' + this.selectedAgent$.value.name;
 			}
 
-			if (index > 2){
-				title += ' - ' + new ReturnMonthHebrewPipe().transform(this.selectedMonthKabala$.value, true);
+			if (index > 2) {
+				title += ' - ' + new ReturnHebrewDatePipe().transform(this.selectedMonthKabala$.value, 'month', true);
 			}
 
-			if (index > 3){
+			if (index > 3) {
 				title += ' - ' + this.selectedKabalaNumber$.value;
 			}
 

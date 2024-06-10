@@ -8,7 +8,7 @@ import { Users } from 'src/app/Interfaces/users';
 import { Subject, takeUntil, catchError, of, from, mergeMap, map, startWith, combineLatest } from 'rxjs';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { read, utils, writeFile, writeFileXLSX } from 'xlsx';
-import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
+import { ReturnHebrewDatePipe } from 'src/app/Pipes/return-date-hebrew.pipe';
 
 const screens = ['Bizoim', 'BizoimEach', 'BizoimEach2', 'OneTeudaInfo'] as const;
 
@@ -847,7 +847,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 	downloadExcel() {
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
-		const { transform } = new ReturnMonthHebrewPipe();
+		const { transform } = new ReturnHebrewDatePipe();
 
 		const table = document.querySelector('table');
 		const title = document.querySelector('.header__title');

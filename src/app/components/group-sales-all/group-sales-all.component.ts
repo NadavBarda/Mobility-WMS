@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, map, Observable, Subject, takeUntil } from 'rxjs';
 import { BrandResponse } from 'src/app/Interfaces/brand-response';
-import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
+import { ReturnHebrewDatePipe } from 'src/app/Pipes/return-date-hebrew.pipe';
 import { StoreService } from 'src/app/services/store.service';
 import { ExcelObject } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
@@ -410,7 +410,7 @@ export class GroupSalesAllComponent implements OnInit, OnDestroy {
 						break;
 
 					case 'Third':
-						return title + ' - ' + this.groupYearly[0].ItmsGrpNam + ' - ' + this.chosenYear + ' - ' + new ReturnMonthHebrewPipe().transform(+this.chosenMonth);
+						return title + ' - ' + this.groupYearly[0].ItmsGrpNam + ' - ' + this.chosenYear + ' - ' + new ReturnHebrewDatePipe().transform(+this.chosenMonth, 'month');
 
 					default:
 						break;

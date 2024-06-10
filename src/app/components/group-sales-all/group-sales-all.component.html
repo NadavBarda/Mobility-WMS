@@ -60,7 +60,7 @@
 				</div>
 			</div>
 			<h2 *ngIf="(Second || Third) && groupYearly && groupYearly.length && groupYearly[0].ItmsGrpNam">{{ groupYearly[0].ItmsGrpNam }}</h2>
-			<h2 *ngIf="Third && chosenMonth && chosenYear">{{ chosenYear + ' - ' + (+chosenMonth | returnMonthHebrew) }}</h2>
+			<h2 *ngIf="Third && chosenMonth && chosenYear">{{ chosenYear + ' - ' + (+chosenMonth | returnHebrewDate : 'month') }}</h2>
 		</div>
 
 		<!-- </div> -->
@@ -97,7 +97,7 @@
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let g of groupYearly$ | async; index as i">
 						<td class="report-table__table-body-name">
-							{{ i | returnMonthHebrew }}
+							{{ i | returnHebrewDate : 'month' }}
 						</td>
 						<td class="report-table__table-body-name" (click)="handleGetThirdPage(+i + 1, thisYear)" dir="ltr">
 							{{ g.yy1 | number : '1.0-2' }}

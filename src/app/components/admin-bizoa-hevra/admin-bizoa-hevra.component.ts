@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { BehaviorSubject, catchError, from, map, mergeMap, Observable, of, Subject, takeUntil, throwError } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
-import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
+import { ReturnHebrewDatePipe } from 'src/app/Pipes/return-date-hebrew.pipe';
 import { BaseComponent } from '../base-component/base.component';
 
 const SecondValues = ['ag', 'cm', 'tot', 'ltot', 'ahuz', 'AgentCode', 'total', 'currentYearGoal', 'growthPercentage', 'lastYearTotal', 'advancementPercentage', 'CompanyName'] as const;
@@ -944,7 +944,7 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 					case 'Third':
 						return 'ביצועי סוכן ' + this.selectedAgent + (this.agentName.length ? ', ' + this.agentName : '');
 					case 'Fourth':
-						return `ביצועים לקוחות - סוכן ${this.DayArray[0].ag} - ${new ReturnMonthHebrewPipe().transform(this.DayArray[1].mm - 1)} `;
+						return `ביצועים לקוחות - סוכן ${this.DayArray[0].ag} - ${new ReturnHebrewDatePipe().transform(this.DayArray[1].mm - 1)} `;
 					case 'Fifth':
 						return 'תעודות לקוח  ' + this.clientName;
 					case 'Sixth':
