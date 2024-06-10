@@ -31,7 +31,7 @@
 							<mat-icon>expand_more</mat-icon>
 						</span>
 						<select name="month" id="month" formControlName="month" class="input-styled select" #select (click)="rotate($event, !isRotated)">
-							<option *ngFor="let i of monthArr" [value]="i">{{ i | returnMonthHebrew }}</option>
+							<option *ngFor="let i of monthArr" [value]="i">{{ i | returnHebrewDate : 'month' }}</option>
 						</select>
 					</div>
 					<span><strong>סה"כ:</strong> {{ monthTotal | number : '1.0-2' }}</span>

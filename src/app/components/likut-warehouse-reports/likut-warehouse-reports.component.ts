@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { MatSelectChange } from '@angular/material/select';
 import { BehaviorSubject, catchError, combineLatest, concatMap, filter, iif, map, merge, Observable, of, startWith, Subject, switchMap, take, takeUntil, tap, withLatestFrom } from 'rxjs';
-import { LikutPalletValidation, LikutWarehouse, LikutWarehouseInventoryDisplay, LikutWarehouseInventoryResponse } from 'src/app/Interfaces/likut';
+import { LikutPalletValidation, LikutWarehouse, LikutWarehouseInventoryDisplay, LikutWarehouseInventoryDisplayWithScans, LikutWarehouseInventoryResponse } from 'src/app/Interfaces/likut';
 import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
 import { BarcodeService } from 'src/app/services/barcode.service';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
@@ -243,11 +243,13 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		map(([inventory, scannedPallets, selectedWarehouse]) => {
 			// add lines from scannedPallets to the inventory if they don't exist
 			// this is done to add products scanned but not in the inventory
+			const setOfOriginalInventoryProductIds = new Set(inventory.map(i => i.ProductId));
 			const values = Object.values(
 				inventory.reduce((acc, curr) => {
 					const key = `${curr.ProductId}`;
 					const isWarehouse99 = scannedPallets[key]?.find(p => p.WarehouseID === '99') !== undefined;
 					const isOtherWarehouse = scannedPallets[key]?.find(p => p.WarehouseID !== selectedWarehouse) !== undefined;
+					const isOtherWarehouseAndNewItem = isOtherWarehouse && !setOfOriginalInventoryProductIds.has(curr.ProductId);
 					acc[key] ||= {
 						ProductId: curr.ProductId,
 						ProductName: curr.ProductName,
@@ -258,19 +260,21 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 						totalScanned: scannedPallets[key]?.length || 0,
 						isWarehouse99,
 						isOtherWarehouse,
+						isOtherWarehouseAndNewItem,
 					};
 					const tokef = new Date(curr.TokefDate);
 					acc[key].instock += curr.instock;
 					acc[key].PackQTY += curr.PackQTY;
 					acc[key].TokefDate = tokef.getTime() < acc[key].TokefDate.getTime() ? tokef : acc[key].TokefDate;
 					return acc;
-				}, {} as Record<string, LikutWarehouseInventoryDisplay & { totalScanned: number; isWarehouse99: boolean; isOtherWarehouse: boolean }>),
+				}, {} as Record<string, LikutWarehouseInventoryDisplayWithScans>),
 			).map(v => ({ ...v, instock: v.instock + ' (' + v.PackQTY + ')' }));
 
 			for (const [key, pallets] of Object.entries(scannedPallets)) {
 				if (!values.some(v => v.ProductId === key)) {
 					const isWarehouse99 = pallets.find(p => p.WarehouseID === '99') !== undefined;
 					const isOtherWarehouse = pallets.find(p => p.WarehouseID !== selectedWarehouse) !== undefined;
+					const isOtherWarehouseAndNewItem = isOtherWarehouse && !values.some(v => v.ProductId === key);
 					values.push({
 						ProductId: pallets[0].ProductId,
 						ProductName: pallets[0].ProductName,
@@ -281,6 +285,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 						totalScanned: pallets.length,
 						isWarehouse99,
 						isOtherWarehouse,
+						isOtherWarehouseAndNewItem,
 					});
 				}
 			}
@@ -470,5 +475,21 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 					history.back();
 				},
 			});
+	}
+
+	getBackgroundColor(row: LikutWarehouseInventoryDisplayWithScans): `rgb(${number}, ${number}, ${number})` | '' {
+		if (row.isWarehouse99) {
+			//red
+			return 'rgb(255, 0, 0)';
+		}
+		if (row.isOtherWarehouseAndNewItem) {
+			// orange
+			return 'rgb(255, 165, 0)';
+		}
+		if (row.isOtherWarehouse) {
+			// yellow
+			return 'rgb(255, 255, 0)';
+		}
+		return '';
 	}
 }

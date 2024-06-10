@@ -26,7 +26,7 @@
 <section class="report-table" style="margin-top: 50px">
 	<div class="content">
 		<div class="report-table__row report-table__row_between flex-column" style="margin-top: 50px">
-			<h2 style="text-align: center" *ngIf="selectedMonth  !== undefined">חודש {{ selectedMonth | returnMonthHebrew }}</h2>
+			<h2 style="text-align: center" *ngIf="selectedMonth !== undefined">חודש {{ selectedMonth | returnHebrewDate : 'month' }}</h2>
 			<h2 style="text-align: center" *ngIf="Third || Fourth">סוכן מס' {{ selectedAgent + (agentName.length ? ', ' + agentName : '') }}</h2>
 			<h2 style="text-align: center" *ngIf="Fifth || Sixth">{{ clientName }}</h2>
 			<h2 style="text-align: center" *ngIf="Sixth">תעודה מספר {{ teudaNum }}</h2>
@@ -88,7 +88,7 @@
 					<tr *ngFor="let a of AgentsSalesAll; index as i" class="clickable" (click)="SecondPageAdminAgentsSales(a.cm, a.month)">
 						<td class="report-table__table-body-name">
 							<div class="flex gap align-center">
-								<span>{{ a.isMonth ? (a.month | returnMonthHebrew) : a.CompanyName }}</span>
+								<span>{{ a.isMonth ? (a.month | returnHebrewDate : 'month') : a.CompanyName }}</span>
 
 								<button
 									class="order-product__item-info-count-button"

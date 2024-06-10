@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { Component, OnInit, Input } from '@angular/core';
 import { Router } from '@angular/router';
 import { BaseComponent } from '../base-component/base.component';
@@ -6,6 +7,8 @@ import { BaseComponent } from '../base-component/base.component';
 	selector: 'app-menu-button',
 	templateUrl: './menu-button.component.html',
 	styleUrls: ['./menu-button.component.scss'],
+	standalone: true,
+	imports: [CommonModule],
 })
 export class MenuButtonComponent extends BaseComponent implements OnInit {
 	@Input() shouldChangeToPositionInitial: boolean;

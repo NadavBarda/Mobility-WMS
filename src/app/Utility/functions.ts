@@ -1,4 +1,5 @@
 import { CalOptions, HebrewCalendar, Location } from '@hebcal/core';
+import { ClientWalkOrderPossibleDays } from '../Interfaces/reports';
 import { ResponseFromExpress } from '../Interfaces/SQL-interfaces';
 import { Time } from '../services/util.service';
 
@@ -294,4 +295,23 @@ export function formatDecimalStringOrNumberToMaxThree(input: unknown): number {
 		return 0;
 	}
 	return +number.toLocaleString('he-IL', { maximumFractionDigits: 3, useGrouping: false });
+}
+
+export function dayToHebrewDay(day: ClientWalkOrderPossibleDays): string {
+	switch (day) {
+		case 'Sunday':
+			return 'ראשון';
+		case 'Monday':
+			return 'שני';
+		case 'Tuesday':
+			return 'שלישי';
+		case 'Wednesday':
+			return 'רביעי';
+		case 'Thursday':
+			return 'חמישי';
+		case 'Friday':
+			return 'שישי';
+		case 'Saturday':
+			return 'שבת';
+	}
 }

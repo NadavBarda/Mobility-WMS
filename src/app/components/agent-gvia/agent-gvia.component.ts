@@ -3,7 +3,6 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, NavigationStart, Router, Event as NavigationEvent, NavigationEnd, RouterEvent } from '@angular/router';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, Subject, takeUntil, Subscription } from 'rxjs';
-// import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService, ExcelObject } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';
@@ -466,7 +465,6 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 	downloadCSV() {
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
-		// const { transform } = new ReturnMonthHebrewPipe();
 
 		const table = document.querySelector('table');
 		const title = document.querySelector('.header__title');

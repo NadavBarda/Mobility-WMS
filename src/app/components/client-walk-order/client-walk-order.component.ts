@@ -1,19 +1,18 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
-import { DateAdapter } from '@angular/material/core';
+import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil, combineLatest, map, of, startWith } from 'rxjs';
-import { Bizoim, BizoimClient, BizoimClientResponse, BizoimConcentrated } from 'src/app/Interfaces/agent-sales-quantities';
-import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { Subject, BehaviorSubject, takeUntil, combineLatest, map, of, startWith, delay, take } from 'rxjs';
 import { Users } from 'src/app/Interfaces/users';
 import { StoreService } from 'src/app/services/store.service';
-import { UtilService } from 'src/app/services/util.service';
-import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
-import { ClientWalkOrder, ClientWalkOrderPossibleDays, TDashDocSub } from 'src/app/Interfaces/reports';
+import { ClientWalkOrder, ClientWalkOrderPossibleDays } from 'src/app/Interfaces/reports';
 import { MatDialog } from '@angular/material/dialog';
 import { ClientWalkDialogComponent } from './dialog/dialog.component';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
+import { DeviceInfoService } from 'src/app/services/device-info.service';
+import { dayToHebrewDay } from 'src/app/Utility/functions';
+
+type ClientWalkOrderDaysForm = { [k in ClientWalkOrderPossibleDays]: boolean };
 
 @Component({
 	selector: 'app-client-walk-order',
@@ -21,7 +20,7 @@ import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 	styleUrls: ['./client-walk-order.component.scss'],
 })
 export class ClientWalkOrderComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private dialog: MatDialog, private _bottomPopup: BottomPopupService) {}
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private dialog: MatDialog, private _bottomPopup: BottomPopupService, private _device: DeviceInfoService) {}
 
 	form = this._fb.nonNullable.group({
 		Search: [''],
@@ -41,9 +40,10 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 		}),
 	);
 
+	selectedDay$ = new BehaviorSubject<{ day: ClientWalkOrderPossibleDays | null }>({ day: null });
 	walkOrder$ = new BehaviorSubject<ClientWalkOrder[]>([]);
-	walkOrderDisplay$ = combineLatest([this.walkOrder$, this.form.controls.Search.valueChanges.pipe(startWith('')), this.AgentIDToName$]).pipe(
-		map(([walkOrder, search, agentName]) => {
+	walkOrderDisplay$ = combineLatest([this.walkOrder$, this.form.controls.Search.valueChanges.pipe(startWith('')), this.AgentIDToName$, this.selectedDay$]).pipe(
+		map(([walkOrder, search, agentName, selectedDay]) => {
 			if (search) {
 				const splitValue = search.split(' ').map(v => v.toLowerCase());
 				const arr = [];
@@ -77,8 +77,23 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 				}
 				walkOrder = arr;
 			}
+			const objectsWithWalkOrderValue = walkOrder.filter(obj => obj.WalkOrder);
+			const objectsWithoutWalkOrderValue = walkOrder.filter(obj => !obj.WalkOrder);
 
-			return walkOrder;
+			objectsWithWalkOrderValue.sort((a, b) => {
+				return +a.WalkOrder - +b.WalkOrder;
+			});
+			const day = selectedDay.day;
+
+			if (day) {
+				objectsWithWalkOrderValue.sort((a, b) => {
+					if (a[day] && !b[day]) return -1;
+					if (!a[day] && b[day]) return 1;
+					return 0;
+				});
+			}
+
+			return [...objectsWithWalkOrderValue, ...objectsWithoutWalkOrderValue];
 		}),
 	);
 
@@ -112,6 +127,22 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 	productIDChosen = '';
 
 	title$ = of('ניהול תכנון מסלול');
+	daysArray: Array<ClientWalkOrderPossibleDays> = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+	checkboxesForm = this._fb.nonNullable.group(Object.fromEntries(this.daysArray.map(day => [day, true])) as ClientWalkOrderDaysForm);
+
+	daysHeaders$ = combineLatest([this.checkboxesForm.valueChanges.pipe(startWith(this.checkboxesForm.value))]).pipe(
+		map(([checkboxes]): Array<ClientWalkOrderPossibleDays> => {
+			return Object.entries(checkboxes).reduce((acc, [day, isChecked]) => {
+				if (isChecked) {
+					acc.push(day);
+				}
+				return acc;
+			}, []);
+		}),
+	);
+
+	tableHeight: string | number = '';
 
 	ngOnInit(): void {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -162,6 +193,19 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 		this.destroy$.complete();
 	}
 
+	recalculateTableHeight() {
+		combineLatest([this._device.isDesktopResolution$, this._device.isNotTabletResolution$])
+			.pipe(take(1), delay(0))
+			.subscribe(shouldNotMultiplyByZoom => {
+				const total = document.querySelector('table').getBoundingClientRect().top;
+				this.tableHeight = `calc(99vh - ${shouldNotMultiplyByZoom.some(Boolean) ? total : total * 1.2}px)`;
+			});
+	}
+
+	toggleDaySelected(day: ClientWalkOrderPossibleDays) {
+		this.selectedDay$.next({ day: this.selectedDay$.value.day === day ? null : day });
+	}
+
 	handleClosePopup() {
 		this.mustPickDatePopup = false;
 		if (!this.hasPickedAtLeastOnce) {
@@ -200,6 +244,8 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 				this.loadingMainQuery = false;
 
 				this.form.controls.Search.setValue(this.form.controls.Search.value);
+
+				this.recalculateTableHeight();
 			},
 			error: err => {
 				this.handleError();
@@ -320,7 +366,7 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 		});
 
 		ref.afterClosed().subscribe((res: { dayValue: string; walkOrder: string }) => {
-			if (res) {
+			if (res && res.dayValue != undefined && res.walkOrder != undefined) {
 				this.updateAfterDialogClosed({ ...body, newWalkOrder: res.walkOrder, dayValue: res.dayValue });
 			}
 		});
@@ -330,47 +376,27 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 
 	sort(valueToSortBy: string, arrayToSort: string) {
 		const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
-
-		let bool: boolean, i: number;
-
-		let arrOverride: Bizoim[] | BizoimClient[];
-
-		if (this.form.controls.Search.value) {
-		}
-
-		switch (valueToSortBy) {
-			case 'ProductId':
-			case 'ClientId':
-				i = 0;
-				break;
-			case 'Product_Name':
-			case 'Client_Name':
-				i = 1;
-				break;
-			case 'totqty':
-				i = 2;
-				break;
-			case 'totsum':
-				i = 3;
-				break;
-
-			default:
-				console.log('I should never return');
-				return;
-		}
-		bool = this.sortArr[i];
-		this.sortArr = this.sortArr.map(_ => false);
-
-		this.sortArr[0] = bool;
-
-		const finalArr = arrOverride || this[arrayToSort];
-
-		if (bool) {
-			finalArr.sort((a, b) => new Intl.Collator('he', opt).compare(b[String(valueToSortBy)], a[String(valueToSortBy)]));
-		} else {
-			finalArr.sort((a, b) => new Intl.Collator('he', opt).compare(a[String(valueToSortBy)], b[String(valueToSortBy)]));
-		}
-
-		this.sortArr[i] = !bool;
 	}
+
+	indexToDay(index: number): ClientWalkOrderPossibleDays {
+		switch (index) {
+			case 0:
+			default:
+				return 'Sunday';
+			case 1:
+				return 'Monday';
+			case 2:
+				return 'Tuesday';
+			case 3:
+				return 'Wednesday';
+			case 4:
+				return 'Thursday';
+			case 5:
+				return 'Friday';
+			case 6:
+				return 'Saturday';
+		}
+	}
+
+	dayToHebrewDay = dayToHebrewDay;
 }

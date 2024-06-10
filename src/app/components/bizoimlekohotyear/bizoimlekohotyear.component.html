@@ -195,7 +195,7 @@
 					<tr *ngFor="let b of BizoimEach" (click)="MoveToDohotBizoimLekohotEach(b.cl, b.cm, b.Mm1, b.Yy1)">
 						<!-- ClientId, AgentId, Company, Year,Client_Name -->
 
-						<td class="report-table__table-body-name" style="width: 150px">{{ b.Mm1 - 1 | returnMonthHebrew }}</td>
+						<td class="report-table__table-body-name" style="width: 150px">{{ b.Mm1 - 1 | returnHebrewDate : 'month'  }}</td>
 
 						<td class="report-table__table-body-name" style="width: 150px; position: relative" dir="ltr">
 							{{ b.Tot ? (b.Tot | number : '1.0-2') : 'אין נתון' }}

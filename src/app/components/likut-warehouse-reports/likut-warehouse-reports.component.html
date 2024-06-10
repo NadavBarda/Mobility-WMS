@@ -79,7 +79,8 @@
 											<tr
 												*ngFor="let row of displayValuesPerPageMode$ | async"
 												(click)="handleNewPopupLines(row)"
-												[ngStyle]="{ background: row.isWarehouse99 ? 'red' : row.isOtherWarehouse ? 'yellow' : null }"
+												[ngStyle]="{ background: getBackgroundColor(row) }"
+												[appSetTextColorToFitBackgroundContrast]="getBackgroundColor(row)"
 											>
 												<td *ngFor="let data of headers$ | async" [class]="data.bodyClass">
 													{{ data.isDate ? (row[data.key] | date : 'dd/MM/yy' : 'GMT') : row[data.key] }}

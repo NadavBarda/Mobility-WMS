@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -8,6 +9,7 @@ import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
 import { AllLikutWarehouseActions, LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
+import { MenuButtonComponent } from '../menu-button/menu-button.component';
 import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashboard-item.component';
 import { LikutWarehouseDialogComponent } from './likut-warehouse-dialog.component';
 
@@ -58,6 +60,8 @@ const pathToButtonAndTitleTextID: Record<ButtonPaths, { button: string; title: s
 	selector: 'app-likut-warehouse',
 	templateUrl: './likut-warehouse.component.html',
 	styleUrls: ['./likut-warehouse.component.scss'],
+	standalone: true,
+	imports: [MenuButtonComponent, CommonModule],
 })
 export class LikutWarehouseComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public _likutWarehouse: LikutWarehouseService, private dialog: MatDialog) {}

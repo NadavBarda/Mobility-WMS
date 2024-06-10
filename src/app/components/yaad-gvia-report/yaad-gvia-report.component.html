@@ -26,11 +26,11 @@
 	<div class="content">
 		<div class="report-table__row report-table__row_between flex-column" style="margin-top: 50px">
 			<h2 style="text-align: center" *ngIf="selectedYear$ | async as selectedYear">{{ selectedYear }}</h2>
-			<h2 style="text-align: center" *ngIf="isAdmin">{{ currentMonth | returnMonthHebrew : true }}</h2>
+			<h2 style="text-align: center" *ngIf="isAdmin">{{ currentMonth | returnHebrewDate : 'month' : true }}</h2>
 			<ng-container *ngIf="agentIsSelected$ | async">
 				<h2 style="text-align: center" *ngIf="selectedAgent$ | async as selectedAgent">{{ selectedAgent.name }}</h2>
 			</ng-container>
-			<h2 style="text-align: center" *ngIf="selectedMonthKabala$ | async as selectedMonthKabala">{{ selectedMonthKabala | returnMonthHebrew : true }}</h2>
+			<h2 style="text-align: center" *ngIf="selectedMonthKabala$ | async as selectedMonthKabala">{{ selectedMonthKabala | returnHebrewDate : 'month' : true }}</h2>
 			<h2 style="text-align: center" *ngIf="selectedKabalaNumber$ | async as selectedKabalaNumber">{{ selectedKabalaNumber }}</h2>
 
 			<div class="flex-row" *ngIf="!loading">
@@ -119,7 +119,7 @@
 							</thead>
 							<tbody class="report-table__table-body">
 								<tr *ngFor="let yaad of yaadGvia; index as i" class="clickable" (click)="moveToFourthPage(yaad.mm)">
-									<td class="report-table__table-body-name">{{ yaad.mm | returnMonthHebrew : true }}</td>
+									<td class="report-table__table-body-name">{{ yaad.mm | returnHebrewDate : 'month' : true }}</td>
 									<td class="report-table__table-body-name">{{ yaad.tothov | number : '1.0-2' }}</td>
 									<td class="report-table__table-body-name">{{ yaad.gviathismonth | number : '1.0-2' }}</td>
 									<td class="report-table__table-body-name">{{ yaad.ahuzgvia ? (yaad.ahuzgvia | number : '1.0-2') + '%' : 0 }}</td>
@@ -165,7 +165,7 @@
 							<tbody class="report-table__table-body">
 								<tr *ngFor="let kabala of kabalaDisplay$ | async" [ngStyle]="{ color: kabala.ignorecalcbizua === '1' ? 'red' : null }">
 									<ng-container *ngIf="kabala.Sug === 1; else kabalaDetailsChequeBlock">
-										<td class="report-table__table-body-name" colspan="4" style="text-align: center; font-weight: 600;">מזומן</td>
+										<td class="report-table__table-body-name" colspan="4" style="text-align: center; font-weight: 600">מזומן</td>
 									</ng-container>
 									<ng-template #kabalaDetailsChequeBlock>
 										<td class="report-table__table-body-name">{{ kabala.CheqNumber }}</td>
