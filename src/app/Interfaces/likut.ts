@@ -451,6 +451,13 @@ export type LikutWarehouseInventoryDisplay = {
 	PackQTY: LikutWarehouseInventoryResponse['PackQTY'];
 };
 
+export type LikutWarehouseInventoryDisplayWithScans = LikutWarehouseInventoryDisplay & {
+	totalScanned: number;
+	isWarehouse99: boolean;
+	isOtherWarehouse: boolean;
+	isOtherWarehouseAndNewItem: boolean;
+};
+
 export type LikutWarehouseButtons = {
 	ID: number;
 	button_id: keyof typeof LikutWarehouseService.prototype.actionsAvailable;
