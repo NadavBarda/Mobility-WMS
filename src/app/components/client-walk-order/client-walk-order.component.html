@@ -39,40 +39,47 @@
 			<div class="box">
 				<button mat-raised-button color="primary" (click)="mustPickDatePopup = true">אפס</button>
 			</div>
+			<div class="box">
+				<form [formGroup]="checkboxesForm" class="flex gap" dir="rtl">
+					<mat-checkbox color="primary" *ngFor="let day of daysArray; index as i" [formControlName]="day">
+						{{ i | returnHebrewDate : 'day' }}
+					</mat-checkbox>
+				</form>
+			</div>
 		</div>
 
 		<!-- <div class="flex-row">סינון סוכנים</div> -->
 
-		<div class="report-table__row report-table__row_full-width" style="margin-right: 0px">
+		<div class="report-table__row report-table__row_full-width custom-scrollbar" style="margin-right: 0px" [ngStyle]="{ height: tableHeight }">
 			<table class="report-table__table" cellspacing="0">
-				<thead class="report-table__table-head">
-					<tr>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 150px">לקוח</th>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 100px">סוכן</th>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 50px">ראשון</th>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 50px">שני</th>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 50px">שלישי</th>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 50px">רביעי</th>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 50px">חמישי</th>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 50px">שישי</th>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 50px">שבת</th>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 50px">סדר הליכה</th>
-					</tr>
-				</thead>
-				<tbody class="report-table__table-body" *ngIf="AgentIDToName$ | async as agentName">
-					<tr *ngFor="let row of walkOrderDisplay$ | async">
-						<td class="report-table__table-body-name" style="word-break: break-all">{{ row.ClientID }} - {{ row.ClientName }}</td>
-						<td class="report-table__table-body-name">{{ agentName[row.AgentID] }}</td>
-						<td class="report-table__table-body-name clickable" (click)="handleDayClick(row, 'Sunday')">{{ row.Sunday }}</td>
-						<td class="report-table__table-body-name clickable" (click)="handleDayClick(row, 'Monday')">{{ row.Monday }}</td>
-						<td class="report-table__table-body-name clickable" (click)="handleDayClick(row, 'Tuesday')">{{ row.Tuesday }}</td>
-						<td class="report-table__table-body-name clickable" (click)="handleDayClick(row, 'Wednesday')">{{ row.Wednesday }}</td>
-						<td class="report-table__table-body-name clickable" (click)="handleDayClick(row, 'Thursday')">{{ row.Thursday }}</td>
-						<td class="report-table__table-body-name clickable" (click)="handleDayClick(row, 'Friday')">{{ row.Friday }}</td>
-						<td class="report-table__table-body-name clickable" (click)="handleDayClick(row, 'Saturday')">{{ row.Saturday }}</td>
-						<td class="report-table__table-body-name">{{ row.WalkOrder }}</td>
-					</tr>
-				</tbody>
+				<ng-container *ngIf="daysHeaders$ | async as days">
+					<thead class="report-table__table-head fixed-table-headers">
+						<tr>
+							<th class="report-table__table-head-name" style="width: 150px">לקוח</th>
+							<th class="report-table__table-head-name" style="width: 100px">סוכן</th>
+							<ng-container *ngIf="selectedDay$ | async as selectedDay">
+								<th
+									class="report-table__table-head-name sortable-clickable"
+									[ngClass]="{ active: selectedDay.day === day }"
+									(click)="toggleDaySelected(day)"
+									*ngFor="let day of days"
+									style="width: 50px"
+								>
+									{{ dayToHebrewDay(day) }}
+								</th>
+							</ng-container>
+							<th class="report-table__table-head-name" style="width: 50px">סדר הליכה</th>
+						</tr>
+					</thead>
+					<tbody class="report-table__table-body" *ngIf="AgentIDToName$ | async as agentName">
+						<tr *ngFor="let row of walkOrderDisplay$ | async">
+							<td class="report-table__table-body-name" style="word-break: break-all">{{ row.ClientID }} - {{ row.ClientName }}</td>
+							<td class="report-table__table-body-name">{{ agentName[row.AgentID] }}</td>
+							<td class="report-table__table-body-name clickable" *ngFor="let day of days; index as i" (click)="handleDayClick(row, day)">{{ row[day] }}</td>
+							<td class="report-table__table-body-name">{{ row.WalkOrder }}</td>
+						</tr>
+					</tbody>
+				</ng-container>
 			</table>
 		</div>
 	</div>

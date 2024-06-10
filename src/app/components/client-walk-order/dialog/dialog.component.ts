@@ -2,7 +2,7 @@ import { Component, Inject, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ClientWalkOrder, ClientWalkOrderPossibleDays } from 'src/app/Interfaces/reports';
-import { BottomPopupService } from 'src/app/services/bottom-popup.service';
+import { dayToHebrewDay } from 'src/app/Utility/functions';
 
 @Component({
 	selector: 'app-dialog',
@@ -17,9 +17,10 @@ export class ClientWalkDialogComponent implements OnInit {
 		walkOrder: ['', [Validators.required, Validators.pattern('^\\d{1,3}$')]],
 	});
 
+	title = '';
+
 	ngOnInit(): void {
-		console.log('im here!');
-		console.log(this.data);
+		this.title = `${this.data.row.ClientID} - ${this.data.row.ClientName} - ${dayToHebrewDay(this.data.day)}`
 	}
 
 	onFormSubmit() {

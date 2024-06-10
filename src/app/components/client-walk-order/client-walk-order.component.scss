@@ -4,103 +4,100 @@
 /* start report table styles */
 .report-table {
 	direction: rtl;
-}
 
-.report-table .content {
-	padding: 20px 20px 35px;
-}
+	& .content {
+		padding: 20px 20px 0;
+	}
 
-.report-table__row {
-	display: flex;
-}
+	&__row {
+		display: flex;
 
-.report-table__row_full-width {
-	width: calc(100% + 40px);
-	margin: 0 -20px;
-	overflow-x: auto;
-}
+		&_full-width {
+			overflow-x: auto;
+		}
 
-.report-table__row_between {
-	align-items: center;
-	justify-content: space-between;
-	padding-bottom: 15px;
-}
+		&_between {
+			align-items: center;
+			justify-content: space-between;
+			padding-bottom: 15px;
+		}
+	}
 
-.report-table__type {
-	width: 100%;
-	height: 36px;
-	margin-bottom: 15px;
-	padding-left: 28px;
-	padding-right: 5px;
-	border: 1px solid #dcdcdc;
-	border-radius: 3px;
-	font-size: 14px;
-	font-style: normal;
-	font-weight: 700;
-	line-height: 16px;
-	letter-spacing: 0;
-	background-color: #ffffff;
-	background-image: url('/assets/images/select-arrow.svg');
-	background-repeat: no-repeat;
-	background-size: 12px 6px;
-	background-position: 12px 52%;
-	-moz-appearance: none;
-	-webkit-appearance: none;
-}
+	&__type {
+		width: 100%;
+		height: 36px;
+		margin-bottom: 15px;
+		padding-left: 28px;
+		padding-right: 5px;
+		border: 1px solid #dcdcdc;
+		border-radius: 3px;
+		font-size: 14px;
+		font-style: normal;
+		font-weight: 700;
+		line-height: 16px;
+		letter-spacing: 0;
+		background-color: #ffffff;
+		background-image: url('/assets/images/select-arrow.svg');
+		background-repeat: no-repeat;
+		background-size: 12px 6px;
+		background-position: 12px 52%;
+		appearance: none;
 
-.report-table__type::-ms-expand {
-	display: none;
-}
+		&::-ms-expand {
+			display: none;
+		}
+	}
 
-.report-table__button {
-	width: 100%;
-	max-width: 128px;
-	min-height: 32px;
-	border-radius: 40px;
-	font-size: 12px;
-	font-style: normal;
-	font-weight: 700;
-	line-height: 32px;
-	text-align: center;
-	background-color: #e8e8e8;
-	cursor: pointer;
-	transition: all 0.3s;
-}
+	&__button {
+		width: 100%;
+		max-width: 128px;
+		min-height: 32px;
+		border-radius: 40px;
+		font-size: 12px;
+		font-style: normal;
+		font-weight: 700;
+		line-height: 32px;
+		text-align: center;
+		background-color: #e8e8e8;
+		cursor: pointer;
+		transition: all 0.3s;
 
-.report-table__button:before {
-	content: '';
-	display: inline-block;
-	width: 13px;
-	height: 13px;
-	margin-left: 5px;
-	vertical-align: middle;
-	background-image: url('/assets/images/report/pluss-icon.svg');
-	background-repeat: no-repeat;
-	background-size: cover;
-	transition: all 0.3s;
-}
+		&::before {
+			content: '';
+			display: inline-block;
+			width: 13px;
+			height: 13px;
+			margin-left: 5px;
+			vertical-align: middle;
+			background-image: url('/assets/images/report/pluss-icon.svg');
+			background-repeat: no-repeat;
+			background-size: cover;
+			transition: all 0.3s;
+		}
 
-.report-table__button_active {
-	color: #ffffff;
-	background-color: var(--main-color);
-}
+		&_active {
+			color: #ffffff;
+			background-color: var(--main-color);
 
-.report-table__button_active:before {
-	filter: invert(1);
-}
+			&::before {
+				filter: invert(1);
+			}
+		}
+	}
 
-.report-table__search-result {
-	padding-bottom: 15px;
-	font-size: 14px;
-	font-style: normal;
-	font-weight: 400;
-	line-height: 14px;
-	letter-spacing: 0;
-}
+	&__search-result {
+		padding-bottom: 15px;
+		font-size: 14px;
+		font-style: normal;
+		font-weight: 400;
+		line-height: 14px;
+		letter-spacing: 0;
 
-.report-table__search-result_bold {
-	font-size: 18px;
-	font-weight: 700;
+		&_bold {
+			font-size: 18px;
+			font-weight: 700;
+		}
+	}
 }
 
 /* styles for table */
@@ -614,4 +611,23 @@
 	.flex-row .box {
 		font-size: 18px;
 	}
+}
+
+.report-table__table-body tr {
+	box-shadow: inset 0 0 6px rgba(255, 143, 160, 0.05);
+	transition: box-shadow 0.3s ease-in-out;
+	&:hover {
+		box-shadow: inset 0 0 6px rgba(255, 143, 160, 0.75);
+	}
+
+	& td.clickable {
+		transition: box-shadow 0.1s ease-in-out;
+		&:hover {
+			box-shadow: inset 0 0 5px black;
+		}
+	}
+}
+
+.report-table__table-head :not(.sortable-clickable)::before {
+	display: none;
 }
