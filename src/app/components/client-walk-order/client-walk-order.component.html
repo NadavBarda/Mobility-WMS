@@ -22,6 +22,9 @@
 				/>
 			</form>
 			<button class="header__clear-icon" (click)="SearchClear()"></button>
+			<ng-container *ngIf="walkOrderDisplay$ | async as walkOrder">
+				<span class="search-info"> מציג ({{ walkOrder?.length || 0 }}) לקוחות</span>
+			</ng-container>
 		</div>
 	</div>
 </header>
@@ -48,8 +51,6 @@
 			</div>
 		</div>
 
-		<!-- <div class="flex-row">סינון סוכנים</div> -->
-
 		<div class="report-table__row report-table__row_full-width custom-scrollbar" style="margin-right: 0px" [ngStyle]="{ height: tableHeight }">
 			<table class="report-table__table" cellspacing="0">
 				<ng-container *ngIf="daysHeaders$ | async as days">
@@ -72,11 +73,13 @@
 						</tr>
 					</thead>
 					<tbody class="report-table__table-body" *ngIf="AgentIDToName$ | async as agentName">
-						<tr *ngFor="let row of walkOrderDisplay$ | async">
+						<tr *ngFor="let row of walkOrderDisplay$ | async; trackBy: trackBy">
 							<td class="report-table__table-body-name" style="word-break: break-all">{{ row.ClientID }} - {{ row.ClientName }}</td>
 							<td class="report-table__table-body-name">{{ agentName[row.AgentID] }}</td>
-							<td class="report-table__table-body-name clickable" *ngFor="let day of days; index as i" (click)="handleDayClick(row, day)">{{ row[day] }}</td>
-							<td class="report-table__table-body-name">{{ row.WalkOrder }}</td>
+							<td class="report-table__table-body-name clickable" *ngFor="let day of days; index as i; last as last" [ngClass]="{ lastDay: last }" (click)="handleDayClick(row, day)">
+								{{ row[day] !== '0' ? row[day] : '' }}
+							</td>
+							<td class="report-table__table-body-name">{{ row.WalkOrder !== '0' ? row.WalkOrder : '' }}</td>
 						</tr>
 					</tbody>
 				</ng-container>
