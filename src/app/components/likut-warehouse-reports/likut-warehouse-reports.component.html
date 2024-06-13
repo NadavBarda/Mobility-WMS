@@ -47,7 +47,7 @@
 								</tr>
 								<tr *ngFor="let line of selectedLines" [appSetTextColorToFitBackgroundContrast]="line.color" [ngStyle]="{ background: line.color || 'initial' }">
 									<td *ngFor="let data of popupHeaders$ | async">
-										<button mat-icon-button [ngStyle]="{ background: 'white' }" (click)="removeScannedPallet(line.PaletteID)" *ngIf="data.isButton && line.isScanned">
+										<button mat-icon-button style="background: white" (click)="removeScannedPallet(line.PaletteID)" *ngIf="data.isButton && line.isScanned">
 											<mat-icon color="primary">close</mat-icon>
 										</button>
 										{{ data.isButton ? '' : data.isDate ? (line[data.key] | date : 'dd/MM/yy' : 'GMT') : line[data.key] }}
