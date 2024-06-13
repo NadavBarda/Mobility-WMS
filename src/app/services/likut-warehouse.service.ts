@@ -105,7 +105,8 @@ export const defaultButtonsText = {
 	'inventory-scan-palletID-label': 'משטח',
 	'inventory-scan-tokef-label': 'תוקף',
 	'inventory-scan-packQTY-label': 'כמות',
-	'inventory-scan-isScanned-label': 'נסרק',
+	'inventory-scan-isScanned-label': 'סריקה',
+	'inventory-scan-no-pallet-found': 'לא נמצא משטח עם המזהה הזה',
 
 	// snackbar
 	'snackbar-pallet-already-in-list': 'משטח זה כבר קיים ברשימה זאת',
@@ -114,6 +115,7 @@ export const defaultButtonsText = {
 	'snackbar-multiple-products-found': 'נמצאו מספר מוצרים עם ברקוד זה',
 	'snackbar-product-not-found': 'לא נמצא מוצר עם הברקוד הזה',
 	'snackbar-pallet-scanned': 'המשטח נסרק בהצלחה',
+	'snackbar-pallet-scan-removed': 'המשטח הוסר מהרשימה בהצלחה',
 
 	//inventory-report
 	main_inventory_report: 'מלאי זמין',

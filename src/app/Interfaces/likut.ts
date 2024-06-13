@@ -458,6 +458,12 @@ export type LikutWarehouseInventoryDisplayWithScans = LikutWarehouseInventoryDis
 	isOtherWarehouseAndNewItem: boolean;
 };
 
+export type LikutWarehouseInventoryPopupWithScanInfo = LikutWarehouseInventoryResponse & {
+	isScanned?: boolean;
+	color?: string;
+	isInInventory: boolean;
+};
+
 export type LikutWarehouseButtons = {
 	ID: number;
 	button_id: keyof typeof LikutWarehouseService.prototype.actionsAvailable;

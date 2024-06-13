@@ -1,9 +1,9 @@
 <form [formGroup]="form" (ngSubmit)="onFormSubmit()" dir="rtl">
 	<div mat-dialog-content style="overflow: initial">
 		<h2>{{ title }}</h2>
-		<h2>עדכן יום</h2>
+		<!-- <h2>עדכן יום</h2> -->
 		<mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
-			<mat-label>יום</mat-label>
+			<mat-label>תדירות</mat-label>
 			<input type="text" matInput formControlName="dayValue" />
 			<mat-error>{{ getErrorMessage('dayValue') }}</mat-error>
 		</mat-form-field>

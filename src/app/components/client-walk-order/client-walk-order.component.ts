@@ -77,8 +77,8 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 				}
 				walkOrder = arr;
 			}
-			const objectsWithWalkOrderValue = walkOrder.filter(obj => obj.WalkOrder);
-			const objectsWithoutWalkOrderValue = walkOrder.filter(obj => !obj.WalkOrder);
+			const objectsWithWalkOrderValue = walkOrder.filter(obj => obj.WalkOrder && obj.WalkOrder !== '0');
+			const objectsWithoutWalkOrderValue = walkOrder.filter(obj => !obj.WalkOrder || obj.WalkOrder === '0');
 
 			objectsWithWalkOrderValue.sort((a, b) => {
 				return +a.WalkOrder - +b.WalkOrder;
@@ -372,10 +372,8 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	sortArr = [false, false, false, false];
-
-	sort(valueToSortBy: string, arrayToSort: string) {
-		const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
+	trackBy(index: number, walkOrder: ClientWalkOrder): string {
+		return walkOrder.ClientID;
 	}
 
 	indexToDay(index: number): ClientWalkOrderPossibleDays {
