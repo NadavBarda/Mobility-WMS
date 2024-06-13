@@ -29,26 +29,35 @@
 					</div>
 				</div>
 			</header>
-			<div class="popup" *ngIf="(isPopupOpen$ | async) && selectedLines$ | async as selectedLines" style="z-index: 555">
-				<div class="overlay" (click)="resolveHandlePopupClick(null)"></div>
-				<div class="product-detail__title">
-					<ng-container *ngIf="selectedLines[0].ProductName && selectedLines[0].ProductId; else noInfoTitle"> {{ selectedLines[0].ProductName }} - {{ selectedLines[0].ProductId }} </ng-container>
-					<ng-template #noInfoTitle> {{ buttonsAndText['inventory-report-no-product-name'] | buttonText }} </ng-template>
-				</div>
-				<div class="product-detail-popup popup__content">
-					<div class="popup__close" (click)="resolveHandlePopupClick(null)" style="width: 30px; height: 30px; background-color: black"></div>
-					<div class="product-detail__wrapper custom-scrollbar">
-						<table>
-							<tr>
-								<th *ngFor="let header of popupHeaders$ | async">{{ buttonsAndText[header.textID] | buttonText }}</th>
-							</tr>
-							<tr *ngFor="let line of selectedLines" [appSetTextColorToFitBackgroundContrast]="line.color" [ngStyle]="{ background: line.color || null }">
-								<td *ngFor="let data of popupHeaders$ | async">{{ data.isDate ? (line[data.key] | date : 'dd/MM/yy' : 'GMT') : line[data.key] }}</td>
-							</tr>
-						</table>
+			<ng-container *ngIf="selectedLines$ | async as selectedLines">
+				<div class="popup" *ngIf="isPopupOpen$ | async" style="z-index: 555">
+					<div class="overlay" (click)="resolveHandlePopupClick(null)"></div>
+					<div class="product-detail__title">
+						<ng-container *ngIf="selectedLines[0].ProductName && selectedLines[0].ProductId; else noInfoTitle">
+							{{ selectedLines[0].ProductName }} - {{ selectedLines[0].ProductId }}
+						</ng-container>
+						<ng-template #noInfoTitle> {{ buttonsAndText['inventory-report-no-product-name'] | buttonText }} </ng-template>
+					</div>
+					<div class="product-detail-popup popup__content">
+						<div class="popup__close" (click)="resolveHandlePopupClick(null)" style="width: 30px; height: 30px; background-color: black"></div>
+						<div class="product-detail__wrapper custom-scrollbar">
+							<table>
+								<tr>
+									<th *ngFor="let header of popupHeaders$ | async">{{ buttonsAndText[header.textID] | buttonText }}</th>
+								</tr>
+								<tr *ngFor="let line of selectedLines" [appSetTextColorToFitBackgroundContrast]="line.color" [ngStyle]="{ background: line.color || 'initial' }">
+									<td *ngFor="let data of popupHeaders$ | async">
+										<button mat-icon-button [ngStyle]="{ background: 'white' }" (click)="removeScannedPallet(line.PaletteID)" *ngIf="data.isButton && line.isScanned">
+											<mat-icon color="primary">close</mat-icon>
+										</button>
+										{{ data.isButton ? '' : data.isDate ? (line[data.key] | date : 'dd/MM/yy' : 'GMT') : line[data.key] }}
+									</td>
+								</tr>
+							</table>
+						</div>
 					</div>
 				</div>
-			</div>
+			</ng-container>
 			<section class="dashboard-tables" style="margin-top: 30px">
 				<div class="content">
 					<div class="dashboard-tables__wrapper">

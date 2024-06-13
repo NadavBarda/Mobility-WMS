@@ -461,6 +461,7 @@ export type LikutWarehouseInventoryDisplayWithScans = LikutWarehouseInventoryDis
 export type LikutWarehouseInventoryPopupWithScanInfo = LikutWarehouseInventoryResponse & {
 	isScanned?: boolean;
 	color?: string;
+	isInInventory: boolean;
 };
 
 export type LikutWarehouseButtons = {
