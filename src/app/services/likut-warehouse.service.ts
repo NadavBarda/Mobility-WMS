@@ -106,6 +106,7 @@ export const defaultButtonsText = {
 	'inventory-scan-tokef-label': 'תוקף',
 	'inventory-scan-packQTY-label': 'כמות',
 	'inventory-scan-isScanned-label': 'נסרק',
+	'inventory-scan-no-pallet-found': 'לא נמצא משטח עם המזהה הזה',
 
 	// snackbar
 	'snackbar-pallet-already-in-list': 'משטח זה כבר קיים ברשימה זאת',
