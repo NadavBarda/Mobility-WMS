@@ -1,22 +1,26 @@
 @mixin bigger-font {
-  font-size: 20px;
-  line-height: 20px;
+	font-size: 20px;
+	line-height: 20px;
 }
 
-@mixin valid-color-and-background{
-	color:white;
+@mixin valid-color-and-background {
+	color: white;
 	@include valid-background();
 }
 
 @mixin valid-background {
-  background: var(--valid-color);
-  box-shadow: 1px 4px 14px 0 var(--valid-color, #f65944);
+	background: var(--valid-color);
+	box-shadow: 1px 4px 14px 0 var(--valid-color, #f65944);
 }
 
-@mixin custom-scrollbar{
+@mixin custom-scrollbar {
 	scrollbar-gutter: stable;
 
-  &::-webkit-scrollbar {
+	&.no-gutter {
+		scrollbar-gutter: initial;
+	}
+
+	&::-webkit-scrollbar {
 		background: transparent;
 		width: var(--scrollbar-width, 8px);
 	}

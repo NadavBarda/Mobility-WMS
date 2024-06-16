@@ -472,3 +472,10 @@ export type LikutWarehouseButtons = {
 	typeof: '0' | '1' | '2';
 	color: string;
 };
+
+export type LikutWarehouseScanInventoryFinishBody = {
+	UserID: string;
+	WarehouseID: string;
+	DocID: string;
+	lines: { PaletteID: number; ProductID: string; PackQTY: number }[];
+};

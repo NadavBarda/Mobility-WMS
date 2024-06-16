@@ -5,7 +5,7 @@ import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, takeUntil, combineLatest, map, of, startWith, delay, take } from 'rxjs';
 import { Users } from 'src/app/Interfaces/users';
 import { StoreService } from 'src/app/services/store.service';
-import { ClientWalkOrder, ClientWalkOrderPossibleDays } from 'src/app/Interfaces/reports';
+import { ClientWalkOrder, ClientWalkOrderPossibleDays, ClientWalkOrderPossibleValues, clientWalkOrderValues } from 'src/app/Interfaces/reports';
 import { MatDialog } from '@angular/material/dialog';
 import { ClientWalkDialogComponent } from './dialog/dialog.component';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
@@ -143,6 +143,8 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 	);
 
 	tableHeight: string | number = '';
+
+	clientWalkTooltip = clientWalkOrderValues.map(({ value, text }) => `${value} - ${text}`).join('\n');
 
 	ngOnInit(): void {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////

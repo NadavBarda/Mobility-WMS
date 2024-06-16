@@ -1,8 +1,6 @@
 @use '../../../variables' as *;
 @use '../../../mixins' as *;
 
-
-
 // response for tablet
 @media (min-width: 768px) {
 	.product-detail {
@@ -50,6 +48,9 @@
 			font-weight: 600;
 			letter-spacing: 0;
 			direction: rtl;
+			border-radius: 5px;
+			width: fit-content;
+			background: var(--valid-color);
 		}
 		position: absolute;
 		background-color: white;
@@ -474,12 +475,12 @@
 	}
 }
 
-@media (768px <= width <= 1100px){
+@media (768px <= width <= 1100px) {
 	.product-detail {
 		&__title {
 			top: 0;
 			&.remarks {
-				bottom:0;
+				bottom: 0;
 			}
 		}
 	}
@@ -1170,9 +1171,9 @@ th {
 	border: 1px solid #dddddd;
 	text-align: center;
 	padding: 8px;
-	width: 6.25rem;
-	min-width: 6.25rem;
-	max-width: 6.25rem;
+	// width: 6.25rem;
+	// min-width: 6.25rem;
+	// max-width: 6.25rem;
 	word-break: break-word;
 
 	// min-width: 150px;
@@ -1578,9 +1579,8 @@ section.sticky-headers {
 	height: 550px;
 	overflow-x: hidden;
 	overflow-y: auto;
-	width:fit-content;
+	width: fit-content;
 	@include custom-scrollbar;
-
 }
 
 .sticky-headers tr {
@@ -1624,7 +1624,7 @@ section.sticky-headers {
 }
 
 p {
-	margin:0;
+	margin: 0;
 }
 
 .order-step__block-button {
@@ -1671,11 +1671,11 @@ p {
 	background-image: url('/assets/images/basket/okay-icon.svg');
 }
 
-.width-60{
-	width:60px;
+.width-60 {
+	width: 60px;
 }
 
-.pdf{
+.pdf {
 	&-viewer-controls-line {
 		display: flex;
 		justify-content: center;
@@ -1688,15 +1688,14 @@ p {
 		bottom: 90px;
 		background: none;
 
-		&__page-number{
-			width:30px;
-			height:30px;
+		&__page-number {
+			width: 30px;
+			height: 30px;
 			border: 3px solid var(--valid-color);
 			border-radius: 5px;
-			font-weight:700;
+			font-weight: 700;
 			display: grid;
 			place-items: center;
 		}
 	}
-
 }

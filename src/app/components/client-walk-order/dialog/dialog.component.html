@@ -3,8 +3,13 @@
 		<h2>{{ title }}</h2>
 		<!-- <h2>עדכן יום</h2> -->
 		<mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
+			<!--
+				<input type="text" matInput formControlName="dayValue" />
+				-->
 			<mat-label>תדירות</mat-label>
-			<input type="text" matInput formControlName="dayValue" />
+			<mat-select formControlName="dayValue">
+				<mat-option *ngFor="let day of selectValues" [value]="day.value"><b>{{ day.value }}</b> - {{ day.text }}</mat-option>
+			</mat-select>
 			<mat-error>{{ getErrorMessage('dayValue') }}</mat-error>
 		</mat-form-field>
 		<mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">

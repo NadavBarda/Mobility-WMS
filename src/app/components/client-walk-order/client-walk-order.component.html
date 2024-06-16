@@ -47,6 +47,7 @@
 					<mat-checkbox color="primary" *ngFor="let day of daysArray; index as i" [formControlName]="day">
 						{{ i | returnHebrewDate : 'day' }}
 					</mat-checkbox>
+					<mat-icon [matTooltip]="clientWalkTooltip" matTooltipClass="multiline-tooltip bigger-font-tooltip" color="primary" #walkOrderLegend="matTooltip">info_outline</mat-icon>
 				</form>
 			</div>
 		</div>

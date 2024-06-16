@@ -1,7 +1,7 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { ClientWalkOrder, ClientWalkOrderPossibleDays } from 'src/app/Interfaces/reports';
+import { ClientWalkOrder, ClientWalkOrderPossibleDays, clientWalkOrderValues } from 'src/app/Interfaces/reports';
 import { dayToHebrewDay } from 'src/app/Utility/functions';
 
 @Component({
@@ -18,6 +18,8 @@ export class ClientWalkDialogComponent implements OnInit {
 	});
 
 	title = '';
+
+	selectValues = clientWalkOrderValues;
 
 	ngOnInit(): void {
 		if (this.data.row) {

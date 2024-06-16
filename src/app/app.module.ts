@@ -359,7 +359,7 @@ import { ClientWalkDialogComponent } from './components/client-walk-order/dialog
 		CanvasPopupComponent,
 		PdfViewerModule,
 		NgxMaterialTimepickerModule.setOpts('he-IL'),
-		MenuButtonComponent
+		MenuButtonComponent,
 	],
 	providers: [
 		{
