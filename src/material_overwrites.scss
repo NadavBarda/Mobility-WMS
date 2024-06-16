@@ -49,3 +49,13 @@ snack-bar-container.snack-bar {
 		color: var(--secondary-color, white);
 	}
 }
+
+.mat-tooltip {
+	&.multiline-tooltip {
+		white-space: pre-line;
+	}
+	&.bigger-font-tooltip {
+		font-size: 17px;
+		line-height: 26px;
+	}
+}
