@@ -11,6 +11,7 @@ import {
 	LikutWarehouseInventoryResponse,
 } from 'src/app/Interfaces/likut';
 import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
+import { AlertService } from 'src/app/services/alert.service';
 import { BarcodeService } from 'src/app/services/barcode.service';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
@@ -31,7 +32,14 @@ type InventoryReportPopupHeader = {
 	// changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
-	constructor(private fb: FormBuilder, public _likutWarehouse: LikutWarehouseService, private _loading: LoadingService, private _barcode: BarcodeService, private _bottomPopup: BottomPopupService) {}
+	constructor(
+		private fb: FormBuilder,
+		public _likutWarehouse: LikutWarehouseService,
+		private _loading: LoadingService,
+		private _barcode: BarcodeService,
+		private _bottomPopup: BottomPopupService,
+		private _alert: AlertService,
+	) {}
 
 	form = this.fb.nonNullable.group({
 		search: [''],
@@ -63,7 +71,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		headerClass: this.defaultHeaderClass,
 		bodyClass: this.defaultBodyClass,
 	};
-	readonly defaultClassWidth60 = {
+	readonly defaultClassesWidth60 = {
 		headerClass: this.defaultHeaderClass + ' width-60',
 		bodyClass: this.defaultBodyClass + ' width-60',
 	};
@@ -80,12 +88,12 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 					},
 					{ key: 'ProductName', headerClass: 'report-table__table-head-code', bodyClass: 'report-table__table-body-quantity', textID: 'inventory-report-product-name-header' },
 					{
-						...this.defaultClassWidth60,
+						...this.defaultClassesWidth60,
 						key: 'WarehouseID',
 						textID: 'inventory-report-warehouse-header',
 					},
 					{
-						...this.defaultClassWidth60,
+						...this.defaultClassesWidth60,
 						key: 'instock',
 						textID: 'inventory-report-quantity-header',
 					},
@@ -108,12 +116,12 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 					},
 					{ key: 'ProductName', headerClass: 'report-table__table-head-code', bodyClass: 'report-table__table-body-quantity', textID: 'inventory-scan-product-name-header' },
 					{
-						...this.defaultClassWidth60,
+						...this.defaultClassesWidth60,
 						key: 'instock',
 						textID: 'inventory-scan-quantity-header',
 					},
 					{
-						...this.defaultClasses,
+						...this.defaultClassesWidth60,
 						key: 'totalScanned',
 						textID: 'inventory-scan-totalScan-header',
 					},
@@ -242,6 +250,10 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	);
 
 	scannedPallets$ = new BehaviorSubject<LikutWarehouseInventoryPopupWithScanInfo[]>([]);
+	anyScanned$ = this.scannedPallets$.pipe(map(pallets => pallets.length > 0));
+	totalValidScans$ = combineLatest([this.scannedPallets$, this._likutWarehouse.inventoryScanSelectedWarehouse$]).pipe(
+		map(([pallets, selectedWarehouse]) => pallets.filter(p => p.WarehouseID === selectedWarehouse).length),
+	);
 	scannedPalletsDictionaryByProductID$ = this.scannedPallets$.pipe(
 		map(pallets => {
 			return pallets.reduce((acc, curr) => {
@@ -323,14 +335,6 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 			return of([]);
 		}),
 	);
-	selectedLinesDisplay$ = combineLatest([this.displayValuesPerPageMode$, this.selectedLines$]).pipe(
-		map(([values, selectedLines]) => {
-			return values.map(v => {
-				const isSelected = selectedLines.some(s => s.ProductId === v.ProductId);
-				return { ...v, isSelected };
-			});
-		}),
-	);
 
 	warehouses$ = this.inventory$.pipe(map(inventory => Array.from(new Set(inventory.map(i => i.WarehouseID)))));
 
@@ -339,6 +343,24 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	errorMessage = '';
 
 	buttonTextPipe = ButtonTextPipe.prototype.transform;
+
+	openScanHistoryButtonTitle$ = this._likutWarehouse.buttonsAndText$.pipe(map(buttonsAndText => this.buttonTextPipe(buttonsAndText['inventory-scan-history-button-title'])));
+
+	isHistoryPopupOpen$ = new BehaviorSubject(false);
+
+	popupTitle$ = combineLatest([this.selectedLines$, this._likutWarehouse.buttonsAndText$, this.isHistoryPopupOpen$]).pipe(
+		map(([selectedLines, buttonsAndText, isOpen]) => {
+			if (isOpen) {
+				return this.buttonTextPipe(buttonsAndText['inventory-scan-history-popup-title']);
+			}
+
+			if (selectedLines.length && selectedLines[0].ProductName && selectedLines[0].ProductId) {
+				return selectedLines[0].ProductName + ' (' + selectedLines[0].ProductId + ')';
+			}
+
+			return this.buttonTextPipe(buttonsAndText['inventory-report-no-product-name']);
+		}),
+	);
 
 	ngOnInit(): void {
 		if (location.pathname.includes('inventory-scan')) {
@@ -414,6 +436,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	resolveHandlePopupClick(line: (Omit<LikutWarehouseInventoryDisplay, 'instock'> & { instock: string }) | null) {
 		if (!line) {
 			this.selectedLines$.next([]);
+			this.isHistoryPopupOpen$.next(false);
 			return;
 		}
 
@@ -425,6 +448,70 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		}
 
 		this.handlePopupClickInventoryScan(ProductId);
+	}
+
+	toggleAllScanHistoryPopup(mode: 'open' | 'close') {
+		if (mode === 'close') {
+			this.selectedLines$.next([]);
+			return;
+		}
+
+		combineLatest([this.inventory$, this.scannedPalletsDictionaryByProductID$, this._likutWarehouse.inventoryScanSelectedWarehouse$])
+			.pipe(take(1))
+			.subscribe(([inventory, scannedPalletsDictionary, selectedWarehouse]) => {
+				const linesToAdd: LikutWarehouseInventoryPopupWithScanInfo[] = [];
+				const selectedLines: LikutWarehouseInventoryPopupWithScanInfo[] = inventory;
+				const scanned = Object.values(scannedPalletsDictionary).flat();
+				for (const selected of selectedLines) {
+					const scannedPallet = scanned?.find(p => p.PaletteID === selected.PaletteID);
+					if (scannedPallet) {
+						selected.isScanned = true;
+						selected.color = 'var(--valid-color)';
+
+						if (scannedPallet.WarehouseID !== selectedWarehouse) {
+							selected.color = scannedPallet.WarehouseID === '99' ? 'var(--invalid-color)' : 'yellow';
+						}
+					}
+				}
+
+				for (const pallet of scanned || []) {
+					const notInCurrentWarehouse = pallet.WarehouseID !== selectedWarehouse;
+					if (notInCurrentWarehouse) {
+						pallet.color = pallet.WarehouseID === '99' ? 'var(--invalid-color)' : 'yellow';
+						pallet.isScanned = true;
+						linesToAdd.push(pallet);
+					}
+				}
+
+				this.selectedLines$.next([...selectedLines.filter(l => l.isScanned), ...linesToAdd].map(l => ({ ...l })));
+			});
+	}
+
+	prepareToSendData() {
+		this._likutWarehouse.buttonsAndText$.pipe(take(1)).subscribe(async buttonsAndText => {
+			const text = this.buttonTextPipe(buttonsAndText['inventory-scan-confirm-send']);
+			const result = await this._alert.customConfirmAlert(text);
+			if (!result) return;
+			this._loading.changeLoadingStatuses({ isLoading: true });
+			const body = this._likutWarehouse.prepareDataForSendInventoryScanReport(this.scannedPallets$.value);
+			this._likutWarehouse.sendInventoryScanReport(body).subscribe({
+				next: data => {
+					this._loading.changeLoadingStatuses({ isLoading: false });
+					if (typeof data === 'string') {
+						this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-network-error']));
+						return;
+					}
+
+					const id = data.lastID;
+					this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-inventory-scan-sent']) + ' ' + id);
+					history.back();
+				},
+				error: err => {
+					this._loading.changeLoadingStatuses({ isLoading: false });
+					this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-network-error']));
+				},
+			});
+		});
 	}
 
 	handlePopupClickInventoryReport(line: { ProductId; WarehouseID }) {
@@ -489,6 +576,14 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	}
 
 	setupBarcodeScanningLogic() {
+		this.isHistoryPopupOpen$.pipe(takeUntil(this.destroy$)).subscribe(isOpen => {
+			if (isOpen) {
+				this.toggleAllScanHistoryPopup('open');
+			} else {
+				this.toggleAllScanHistoryPopup('close');
+			}
+		});
+
 		this.palletIDStream$
 			.pipe(
 				takeUntil(this.destroy$),

@@ -3,7 +3,7 @@ import { Injectable, SecurityContext } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { BehaviorSubject, catchError, combineLatest, map, of, shareReplay, Subscription } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, delay, from, lastValueFrom, map, Observable, of, shareReplay, Subscription, throwError, withLatestFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import {
 	CreatePalletBody,
@@ -14,12 +14,15 @@ import {
 	LikutPrinter,
 	LikutWarehouse,
 	LikutWarehouseButtons,
+	LikutWarehouseInventoryDisplayWithScans,
 	LikutWarehouseInventoryResponse,
+	LikutWarehouseScanInventoryFinishBody,
 	TransferPalletBody,
 } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
 import { LikutService } from './likut.service';
 import { StoreService } from './store.service';
+import { v4 } from 'uuid';
 
 // TODO - Add the correct types, this is just a placeholder
 export const LIKUT_WAREHOUSE_ADMIN_TYPES = ['melaketwarehouse'] as const;
@@ -107,6 +110,9 @@ export const defaultButtonsText = {
 	'inventory-scan-packQTY-label': 'כמות',
 	'inventory-scan-isScanned-label': 'סריקה',
 	'inventory-scan-no-pallet-found': 'לא נמצא משטח עם המזהה הזה',
+	'inventory-scan-history-button-title': 'הצג סריקות',
+	'inventory-scan-history-popup-title': 'סריקות',
+	'inventory-scan-confirm-send': 'האם הנך בטוח שתרצה לסיים? פעולה זו סופית ואינה ניתנת לביטול',
 
 	// snackbar
 	'snackbar-pallet-already-in-list': 'משטח זה כבר קיים ברשימה זאת',
@@ -116,6 +122,7 @@ export const defaultButtonsText = {
 	'snackbar-product-not-found': 'לא נמצא מוצר עם הברקוד הזה',
 	'snackbar-pallet-scanned': 'המשטח נסרק בהצלחה',
 	'snackbar-pallet-scan-removed': 'המשטח הוסר מהרשימה בהצלחה',
+	'snackbar-inventory-scan-sent': 'הבקשה נשלחה בהצלחה. מזהה תנועה: ',
 
 	//inventory-report
 	main_inventory_report: 'מלאי זמין',
@@ -486,5 +493,44 @@ export class LikutWarehouseService {
 		}
 		const warehouseID = this.inventoryScanSelectedWarehouse$.value;
 		return this._ss.get<LikutWarehouseInventoryResponse>(`${this.apiEntry}/reports/inventory-scan/${warehouseID}`);
+	}
+
+	prepareDataForSendInventoryScanReport(scanHistory: LikutWarehouseInventoryResponse[]): LikutWarehouseScanInventoryFinishBody {
+		const WarehouseID = this.inventoryScanSelectedWarehouse$.value;
+		const DocID = v4();
+		return {
+			DocID,
+			WarehouseID,
+			UserID: this._ss.UserIdConnected,
+			lines: scanHistory.map(p => ({
+				ProductID: p.ProductId,
+				PaletteID: p.PaletteID,
+				PackQTY: p.PackQTY,
+			})),
+		};
+	}
+
+	sendInventoryScanReport(body: LikutWarehouseScanInventoryFinishBody) {
+		if (environment.development){
+			return of({ err: false, msg: 'הבקשה נשלחה בהצלחה', lastID: 0 }).pipe(delay(3000))
+		}
+		return from(
+			fetch(`${this._ss.CustomerInformation.CustServer}${this.apiEntry}/reports/inventory-scan-finish`, {
+				method: 'POST',
+				headers: {
+					'Content-Type': 'application/json',
+				},
+				body: JSON.stringify(body),
+			}).then(async res => {
+				if (!res.ok) {
+					if (res.status === 400) {
+						throw new Error('לא ניתן לסיים תהליך זה, אנא נסו שנית מאוחר יותר');
+					}
+					throw new Error('ישנה תקלת תקשורת, נסו שנית מאוחר יותר');
+				}
+				const data: { err: false; msg: string; lastID: number } = await res.json();
+				return data;
+			}),
+		);
 	}
 }
