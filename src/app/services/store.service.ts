@@ -96,7 +96,6 @@ export class StoreService {
 	}
 
 	UserNameConnected;
-	UserIdConnected;
 	AgentIdConnected;
 
 	OneClientInfo = null;

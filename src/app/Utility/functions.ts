@@ -315,3 +315,11 @@ export function dayToHebrewDay(day: ClientWalkOrderPossibleDays): string {
 			return 'שבת';
 	}
 }
+
+export function getDateAsID() {
+	return translateDate(new Date(), 'toSQL')
+		.toISOString()
+		.slice(2, 19)
+		.split(/[-: T]/)
+		.join('');
+}

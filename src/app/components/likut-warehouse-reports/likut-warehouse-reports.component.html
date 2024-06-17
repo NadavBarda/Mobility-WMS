@@ -36,7 +36,7 @@
 						{{ popupTitle$ | async }}
 					</div>
 					<div class="product-detail__title remarks" *ngIf="isHistoryPopupOpen$ | async">
-						<button mat-raised-button (click)="prepareToSendData()">שלח</button>
+						<button mat-raised-button (click)="prepareToSendData()">{{ buttonsAndText['inventory-scan-send-action'] | buttonText }}</button>
 					</div>
 					<div class="product-detail-popup popup__content">
 						<div class="popup__close" (click)="resolveHandlePopupClick(null)" style="width: 30px; height: 30px; background-color: black"></div>
@@ -80,7 +80,10 @@
 								<div class="flex justify-center" *ngIf="anyScanned$ | async" style="margin-bottom: 30px">
 									<button mat-raised-button color="primary" (click)="isHistoryPopupOpen$.next(true)">{{ openScanHistoryButtonTitle$ | async }}</button>
 								</div>
-								<div class="flex justify-center">
+								<div class="flex justify-align-center flex-column gap">
+									<button mat-icon-button (click)="isBarcodePopupOpen$.next(true)">
+										<mat-icon style="color: var(--valid-color)">add_circle</mat-icon>
+									</button>
 									<span>סה"כ נסרקו {{ totalValidScans$ | async }} / {{ (inventory$ | async).length }}</span>
 								</div>
 							</ng-template>
@@ -103,8 +106,11 @@
 												[ngStyle]="{ background: getBackgroundColor(row) }"
 												[appSetTextColorToFitBackgroundContrast]="getBackgroundColor(row)"
 											>
-												<td *ngFor="let data of headers$ | async" [class]="data.bodyClass">
+												<td *ngFor="let data of headers$ | async" [class]="data.bodyClass + ' relative'">
 													{{ data.isDate ? (row[data.key] | date : 'dd/MM/yy' : 'GMT') : row[data.key] }}
+													<mat-icon style="position: absolute; left: 10%; top: 50%; transform: translateY(-50%); color: var(--valid-color)" *ngIf="data.displayValid && row.isScansValid"
+														>check</mat-icon
+													>
 												</td>
 											</tr>
 										</tbody>
@@ -115,6 +121,24 @@
 					</div>
 				</div>
 			</section>
+			<div class="popup" *ngIf="isBarcodePopupOpen$ | async" style="z-index: 555">
+				<div class="overlay" (click)="isBarcodePopupOpen$.next(false)"></div>
+				<div class="product-detail-popup popup__content">
+					<div class="popup__close" (click)="isBarcodePopupOpen$.next(false)" style="width: 30px; height: 30px; background-color: black"></div>
+					<div class="product-detail__wrapper" style="padding: 20px">
+						<form [formGroup]="barcodePopupForm" dir="rtl" class="flex flex-column justify-align-center" (ngSubmit)="onBarcodeFormSubmit()">
+							<mat-form-field>
+								<mat-label>{{ buttonsAndText['inventory-scan-barcode-label'] | buttonText }}</mat-label>
+								<input matInput formControlName="barcode" #barcodeInput />
+							</mat-form-field>
+							<div class="flex justify-around row">
+								<button mat-raised-button style="background: var(--valid-color)">{{ buttonsAndText['inventory-scan-scan-action'] | buttonText }}</button>
+								<button mat-raised-button type="button" color="primary" (click)="isBarcodePopupOpen$.next(false)">{{ buttonsAndText['close-button'] | buttonText }}</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
 		</ng-container>
 	</div>
 </div>

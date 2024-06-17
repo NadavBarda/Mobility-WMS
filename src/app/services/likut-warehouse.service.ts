@@ -20,9 +20,9 @@ import {
 	TransferPalletBody,
 } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
+import { getDateAsID } from '../Utility/functions';
 import { LikutService } from './likut.service';
 import { StoreService } from './store.service';
-import { v4 } from 'uuid';
 
 // TODO - Add the correct types, this is just a placeholder
 export const LIKUT_WAREHOUSE_ADMIN_TYPES = ['melaketwarehouse'] as const;
@@ -90,8 +90,8 @@ export const defaultButtonsText = {
 	'create-pallet-success-palletIDs': 'מספרי משטחים',
 
 	// inventory-scan
-	'inventory-scan': 'סריקת מלאי',
-	'inventory-scan-title': 'סריקת מלאי',
+	'inventory-scan': 'ספירת מלאי',
+	'inventory-scan-title': 'ספירת מלאי',
 	'inventory-scan-confirm-button': 'המשך',
 	'inventory-scan-warehouse-select-label': 'מחסן',
 	'inventory-scan-warehouse-select-placeholder': 'בחר מחסן',
@@ -113,6 +113,9 @@ export const defaultButtonsText = {
 	'inventory-scan-history-button-title': 'הצג סריקות',
 	'inventory-scan-history-popup-title': 'סריקות',
 	'inventory-scan-confirm-send': 'האם הנך בטוח שתרצה לסיים? פעולה זו סופית ואינה ניתנת לביטול',
+	'inventory-scan-scan-action': 'סרוק',
+	'inventory-scan-send-action': 'שלח',
+	'inventory-scan-barcode-label': 'ברקוד',
 
 	// snackbar
 	'snackbar-pallet-already-in-list': 'משטח זה כבר קיים ברשימה זאת',
@@ -261,12 +264,6 @@ export class LikutWarehouseService {
 
 		for (const action of Object.keys(this.actionsAvailable)) {
 			this.actionsAvailable[action] = split.includes(action);
-		}
-
-		if (environment.development) {
-			for (const action of Object.keys(this.actionsAvailable)) {
-				this.actionsAvailable[action] = true;
-			}
 		}
 	}
 
@@ -436,13 +433,6 @@ export class LikutWarehouseService {
 		return this.http.post(`${this._ss.CustomerInformation.CustServer}${this.apiEntry}/pallet-moves`, body);
 	}
 
-	validateLikutPalletProduct(control: FormControl) {
-		if (!control.value || !this.products$.value.some(p => p.ProductId === control.value)) {
-			return { noBank: true };
-		}
-		return null;
-	}
-
 	checkIfShouldDisconnect(): boolean {
 		const disconnectionTimeoutParameter = this._ss.CustomerInformation?.LikutWarehouse_DisconnectionTimeout;
 
@@ -497,11 +487,10 @@ export class LikutWarehouseService {
 
 	prepareDataForSendInventoryScanReport(scanHistory: LikutWarehouseInventoryResponse[]): LikutWarehouseScanInventoryFinishBody {
 		const WarehouseID = this.inventoryScanSelectedWarehouse$.value;
-		const DocID = v4();
 		return {
-			DocID,
+			DocID: getDateAsID(),
 			WarehouseID,
-			UserID: this._ss.UserIdConnected,
+			UserID: this._ss.AgentIdConnected,
 			lines: scanHistory.map(p => ({
 				ProductID: p.ProductId,
 				PaletteID: p.PaletteID,
@@ -511,8 +500,8 @@ export class LikutWarehouseService {
 	}
 
 	sendInventoryScanReport(body: LikutWarehouseScanInventoryFinishBody) {
-		if (environment.development){
-			return of({ err: false, msg: 'הבקשה נשלחה בהצלחה', lastID: 0 }).pipe(delay(3000))
+		if (environment.development) {
+			return of({ err: false, msg: 'הבקשה נשלחה בהצלחה', lastID: 0 }).pipe(delay(3000));
 		}
 		return from(
 			fetch(`${this._ss.CustomerInformation.CustServer}${this.apiEntry}/reports/inventory-scan-finish`, {
@@ -532,5 +521,12 @@ export class LikutWarehouseService {
 				return data;
 			}),
 		);
+	}
+
+	validateLikutPalletProduct(control: FormControl) {
+		if (!control.value || !this.products$.value.some(p => p.ProductId === control.value)) {
+			return { noBank: true };
+		}
+		return null;
 	}
 }
