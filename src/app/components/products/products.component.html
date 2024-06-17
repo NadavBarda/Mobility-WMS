@@ -387,7 +387,7 @@
 										{{ ap | addItemExtraToName : ProductName_AddItemExtra }}
 										<div
 											class="product-detail__item-title-packaging"
-											(click)="GetItemPackOptions(ap)"
+											(click)="GetItemPackOptions(ap, $event)"
 											*ngIf="(ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (ap.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')"
 										>
 											{{
@@ -955,7 +955,7 @@
 										{{ ap | addItemExtraToName : ProductName_AddItemExtra }}
 										<div
 											class="product-detail__item-title-packaging"
-											(click)="GetItemPackOptions(ap)"
+											(click)="GetItemPackOptions(ap, $event)"
 											*ngIf="(ap.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (ap.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')"
 										>
 											{{
@@ -1858,7 +1858,7 @@
 								{{ product | addItemExtraToName : ProductName_AddItemExtra }}
 								<div
 									class="order-product__item-title-packaging"
-									(click)="GetItemPackOptions(product)"
+									(click)="GetItemPackOptions(product, $event)"
 									*ngIf="
 										(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') ||
 										(product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1') ||
@@ -2264,7 +2264,7 @@
 								{{ product | addItemExtraToName : ProductName_AddItemExtra }}
 								<div
 									class="order-product__item-title-packaging"
-									(click)="GetItemPackOptions(product)"
+									(click)="GetItemPackOptions(product, $event)"
 									*ngIf="
 										(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') ||
 										(product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1') ||
@@ -2667,7 +2667,7 @@
 									{{ (product | addItemExtraToName : ProductName_AddItemExtra).toString().slice(0, maxProductNameMobile) }}
 									<div
 										class="order-product__item-title-packaging"
-										(click)="GetItemPackOptions(product)"
+										(click)="GetItemPackOptions(product, $event)"
 										*ngIf="
 											(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') ||
 											(product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1') ||
@@ -4075,7 +4075,7 @@
 								}}
 								<div
 									class="order-product__item-title-packaging"
-									(click)="GetItemPackOptions(product)"
+									(click)="GetItemPackOptions(product, $event)"
 									*ngIf="
 										(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') ||
 										(product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1') ||
@@ -4097,7 +4097,8 @@
 							</h2>
 							<ng-template #alternativeInlineBlock>
 								<div class="order-product__item-title-alternative">
-									<div class="order-product__item-title-alternative-right order-product__item-title">
+									<div class="order-product__item-title-alternative-right order-product__item-title"
+									(click)="MoveToProductCard(product, 0)">
 										<!-- Product_Name -->
 										{{
 											(product | addItemExtraToName : ProductName_AddItemExtra)
@@ -4106,7 +4107,7 @@
 										}}
 										<div
 											class="order-product__item-title-packaging"
-											(click)="GetItemPackOptions(product)"
+											(click)="GetItemPackOptions(product, $event)"
 											*ngIf="
 												(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') ||
 												(product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1') ||
@@ -4577,7 +4578,7 @@
 								{{ product | addItemExtraToName : ProductName_AddItemExtra }}
 								<div
 									class="order-product__item-title-packaging"
-									(click)="GetItemPackOptions(product)"
+									(click)="GetItemPackOptions(product, $event)"
 									*ngIf="
 										(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') ||
 										(product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1') ||
@@ -4989,7 +4990,7 @@
 									</div>
 								</ng-template>
 							</ng-container>
-							<h2 class="order-product__item-title" [ngStyle]="{ margin: hasSpecials ? '28px 0 0 0' : null }">
+							<h2 class="order-product__item-title" (click)="MoveToProductCard(product, 2)" [ngStyle]="{ margin: hasSpecials ? '28px 0 0 0' : null }">
 								<!-- Product_Name -->
 								{{
 									(product | addItemExtraToName : ProductName_AddItemExtra)
@@ -4998,7 +4999,7 @@
 								}}
 								<div
 									class="order-product__item-title-packaging"
-									(click)="GetItemPackOptions(product)"
+									(click)="GetItemPackOptions(product, $event)"
 									*ngIf="
 										(product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') ||
 										(product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1') ||
