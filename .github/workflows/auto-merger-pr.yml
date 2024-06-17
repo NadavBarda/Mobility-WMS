@@ -1,22 +1,18 @@
 name: Merge Schedule
 on:
-  pull_request:
-    types:
-      - opened
-      - edited
-      - synchronize
-  schedule:
-    - cron: 0 17 * * *
+   pull_request:
+      types:
+         - opened
+         - edited
+         - synchronize
+   schedule:
+      - cron: 0 17 * * *
 jobs:
-  merge_schedule:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20.x'
-      - uses: gr2m/merge-schedule-action@v2
-        with:
-          automerge_fail_label: 'merge-schedule-failed'
-        env:
-          GITHUB_TOKEN:  ${{ secrets.TOKEN }}
-
+   merge_schedule:
+      runs-on: ubuntu-latest
+      steps:
+         - uses: gr2m/merge-schedule-action@v2.4.3
+           with:
+              automerge_fail_label: 'merge-schedule-failed'
+           env:
+              GITHUB_TOKEN: ${{ secrets.TOKEN }}

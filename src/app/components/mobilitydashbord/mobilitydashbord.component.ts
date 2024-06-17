@@ -721,7 +721,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 						setTimeout(() => {
 							this._ss
-								.UpdateTDataOneStringTruckAll({ DataString: JSON.stringify(this.SendTrucksSendOnly), TruckNum: this.form.controls['TruckAll'].value, UserID: this._ss.UserIdConnected })
+								.UpdateTDataOneStringTruckAll({ DataString: JSON.stringify(this.SendTrucksSendOnly), TruckNum: this.form.controls['TruckAll'].value, UserID: this._ss.AgentIdConnected })
 								.subscribe(
 									res => {
 										if (res === 'RequestError' || res === 'ConnectionError') {
@@ -902,7 +902,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		};
 
 		if (this.hasUserChangeColumnInTeudaSQLTable) {
-			body['UserChange'] = this._ss.UserIdConnected;
+			body['UserChange'] = this._ss.AgentIdConnected;
 		}
 
 		this._ss.postTeudaProductEdits(body).subscribe({
@@ -1075,7 +1075,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		};
 		if (this.hasUserChangeColumnInTeudaSQLTable) {
 			for (const line of body.lines) {
-				line['UserChange'] = this._ss.UserIdConnected;
+				line['UserChange'] = this._ss.AgentIdConnected;
 			}
 		}
 
@@ -1106,7 +1106,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			body['TeudaQuantity'] = body['TeudaPackQuantity'] = body['TeudaBonusQuantity'] = body['TeudaTotalRow'] = 0;
 
 			if (this.hasUserChangeColumnInTeudaSQLTable) {
-				body['UserChange'] = this._ss.UserIdConnected;
+				body['UserChange'] = this._ss.AgentIdConnected;
 			}
 			this._ss.postTeudaProductEdits(body).subscribe(
 				res => {
