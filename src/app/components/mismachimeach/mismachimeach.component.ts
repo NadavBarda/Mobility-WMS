@@ -15,6 +15,9 @@ import { BehaviorSubject, combineLatest, map, Observable, startWith, Subject } f
 import { OrderState } from 'src/app/Interfaces/all-products';
 import { SearchInputComponent } from '../search-input/search-input.component';
 import { genericSearchingFunction, genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
+import { Product } from 'src/app/Interfaces/product';
+
+type MismachimEachWithItemPicName = MismachimEach & { ItemPicName?: string };
 
 @Component({
 	selector: 'app-mismachimeach',
@@ -32,8 +35,8 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 		public _device: DeviceInfoService,
 	) {}
 
-	public EachClientEachOrder: MismachimEach[] = [];
-	EachClientEachOrder$ = new BehaviorSubject<MismachimEach[]>([]);
+	public EachClientEachOrder: MismachimEachWithItemPicName[] = [];
+	EachClientEachOrder$ = new BehaviorSubject<MismachimEachWithItemPicName[]>([]);
 
 	@ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
 
@@ -76,12 +79,23 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 	public ConfirmPop = false;
 
 	custImageServer = this._ss.CustomerInformation.CustImageDomain;
+	allProducts$ = new BehaviorSubject<Product[]>([]);
+	allProductsRecord$ = this.allProducts$.pipe(map(products => products.reduce((acc, product) => ({ ...acc, [product.ProductId]: product }), {})));
 
 	ngOnInit(): void {
 		if (this._ss.OneClientInfo === null) {
 			this.router.navigate(['clients']);
 			return;
 		}
+
+		const allProducts = localStorage.getItem('AllProducts');
+
+		if (allProducts === null) {
+			this.router.navigate(['clients']);
+			return;
+		}
+
+		this.allProducts$.next(JSON.parse(decompress(allProducts)));
 
 		this.showItemInPack = this._ss.CustomerInformation.HideQuantityInPack !== '1';
 
@@ -158,10 +172,16 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 	}
 
 	ngAfterViewInit(): void {
-		this.eachClientEachOrderDisplay$ = combineLatest([this.EachClientEachOrder$, this.searchInputComponent.valueChanges.pipe(startWith(''))]).pipe(
-			map(([eachClientEachOrder, productSearch]) => {
+		this.eachClientEachOrderDisplay$ = combineLatest([this.EachClientEachOrder$, this.searchInputComponent.valueChanges.pipe(startWith('')), this.allProductsRecord$]).pipe(
+			map(([eachClientEachOrder, productSearch, allProductsRecord]) => {
 				if (!productSearch) {
 					return eachClientEachOrder;
+				}
+
+				eachClientEachOrder = genericSearchingFunctionWithoutNullChecks(productSearch, eachClientEachOrder, ['DocItemName', 'DocItemCode']);
+
+				for (const order of eachClientEachOrder) {
+					order.ItemPicName ||= allProductsRecord[order.DocItemCode]?.ItemPicName;
 				}
 
 				return genericSearchingFunctionWithoutNullChecks(productSearch, eachClientEachOrder, ['DocItemName', 'DocItemCode']);
