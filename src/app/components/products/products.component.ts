@@ -2330,7 +2330,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	ProductPackOptionsPop = false;
 	Kamot;
 
-	GetItemPackOptions(product: Product2) {
+	GetItemPackOptions(product: Product2, e: Event) {
+		this.preventPropagation(e);
 		const { ProductId } = product;
 		if (this.hasWeightTypeUnitsBehaviors && !product.Unit) {
 			return;

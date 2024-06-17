@@ -1671,8 +1671,13 @@ p {
 	background-image: url('/assets/images/basket/okay-icon.svg');
 }
 
-.width-60 {
-	width: 60px;
+.width {
+	&-60 {
+		width: 60px;
+	}
+	&-120 {
+		width: 120px;
+	}
 }
 
 .pdf {
@@ -1698,4 +1703,12 @@ p {
 			place-items: center;
 		}
 	}
+}
+
+.fixed-table-headers{
+	z-index: 1;
+}
+
+header{
+	position: fixed;
 }

@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { MatSelectChange } from '@angular/material/select';
 import { BehaviorSubject, catchError, combineLatest, concatMap, filter, iif, map, merge, Observable, of, startWith, Subject, switchMap, take, takeUntil, tap, withLatestFrom } from 'rxjs';
 import {
@@ -24,6 +24,8 @@ type InventoryReportPopupHeader = {
 	isDate?: boolean;
 	isButton?: boolean;
 };
+
+type InventoryReportDisplayHeader = { key: string; headerClass: string; bodyClass: string; textID: string; isDate?: boolean; displayValid?: boolean };
 
 @Component({
 	selector: 'app-likut-warehouse-reports',
@@ -75,8 +77,12 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		headerClass: this.defaultHeaderClass + ' width-60',
 		bodyClass: this.defaultBodyClass + ' width-60',
 	};
+	readonly defaultClassesWidth120 = {
+		headerClass: this.defaultHeaderClass + ' width-120',
+		bodyClass: this.defaultBodyClass + ' width-120',
+	};
 
-	headers$: Observable<Array<{ key: string; headerClass: string; bodyClass: string; textID: string; isDate?: boolean }>> = this.pageMode$.pipe(
+	headers$: Observable<Array<InventoryReportDisplayHeader>> = this.pageMode$.pipe(
 		map(mode => {
 			if (mode === 'inventory-report') {
 				return [
@@ -86,7 +92,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 						bodyClass: 'report-table__table-body-name width-60',
 						textID: 'inventory-report-productID-header',
 					},
-					{ key: 'ProductName', headerClass: 'report-table__table-head-code', bodyClass: 'report-table__table-body-quantity', textID: 'inventory-report-product-name-header' },
+					{ key: 'ProductName', headerClass: 'report-table__table-head-code width-120', bodyClass: 'report-table__table-body-quantity width-120', textID: 'inventory-report-product-name-header' },
 					{
 						...this.defaultClassesWidth60,
 						key: 'WarehouseID',
@@ -98,7 +104,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 						textID: 'inventory-report-quantity-header',
 					},
 					{
-						...this.defaultClasses,
+						...this.defaultClassesWidth120,
 						key: 'TokefDate',
 						textID: 'inventory-report-tokef-header',
 						isDate: true,
@@ -114,7 +120,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 						bodyClass: 'report-table__table-body-name width-60',
 						textID: 'inventory-scan-productID-header',
 					},
-					{ key: 'ProductName', headerClass: 'report-table__table-head-code', bodyClass: 'report-table__table-body-quantity', textID: 'inventory-scan-product-name-header' },
+					{ key: 'ProductName', headerClass: 'report-table__table-head-code  width-120', bodyClass: 'report-table__table-body-quantity width-120', textID: 'inventory-scan-product-name-header' },
 					{
 						...this.defaultClassesWidth60,
 						key: 'instock',
@@ -124,6 +130,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 						...this.defaultClassesWidth60,
 						key: 'totalScanned',
 						textID: 'inventory-scan-totalScan-header',
+						displayValid: true,
 					},
 				];
 			}
@@ -265,19 +272,27 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		}),
 	);
 
-	palletIDStream$ = this._barcode.createBarcodeStream();
+	barcodePopupForm = this.fb.nonNullable.group({
+		barcode: [''],
+	});
+	palletIDPopupFormSubmit$ = new Subject<string>();
+	isBarcodePopupOpen$ = new BehaviorSubject(false);
+	@ViewChild('barcodeInput') barcodeInput: ElementRef<HTMLInputElement>;
+
+	palletIDStream$ = merge(this.palletIDPopupFormSubmit$, this._barcode.createBarcodeStream());
 
 	displayValuesScanInventory$ = combineLatest([this.inventory$, this.scannedPalletsDictionaryByProductID$, this._likutWarehouse.inventoryScanSelectedWarehouse$]).pipe(
 		map(([inventory, scannedPallets, selectedWarehouse]) => {
 			// add lines from scannedPallets to the inventory if they don't exist
 			// this is done to add products scanned but not in the inventory
-			const setOfOriginalInventoryProductIds = new Set(inventory.map(i => i.ProductId));
+			// const setOfOriginalInventoryProductIds = new Set(inventory.map(i => i.ProductId));
 			const values = Object.values(
 				inventory.reduce((acc, curr) => {
 					const key = `${curr.ProductId}`;
 					const isWarehouse99 = scannedPallets[key]?.find(p => p.WarehouseID === '99') !== undefined;
 					const isOtherWarehouse = scannedPallets[key]?.find(p => p.WarehouseID !== selectedWarehouse) !== undefined;
-					const isOtherWarehouseAndNewItem = isOtherWarehouse && !setOfOriginalInventoryProductIds.has(curr.ProductId);
+					// const isOtherWarehouseAndNewItem = isOtherWarehouse && !setOfOriginalInventoryProductIds.has(curr.ProductId);
+					const isScansValid = scannedPallets[key]?.length === curr.instock;
 					acc[key] ||= {
 						ProductId: curr.ProductId,
 						ProductName: curr.ProductName,
@@ -288,7 +303,8 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 						totalScanned: scannedPallets[key]?.length || 0,
 						isWarehouse99,
 						isOtherWarehouse,
-						isOtherWarehouseAndNewItem,
+						isOtherWarehouseAndNewItem: false,
+						isScansValid,
 					};
 					const tokef = new Date(curr.TokefDate);
 					acc[key].instock += curr.instock;
@@ -296,13 +312,11 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 					acc[key].TokefDate = tokef.getTime() < acc[key].TokefDate.getTime() ? tokef : acc[key].TokefDate;
 					return acc;
 				}, {} as Record<string, LikutWarehouseInventoryDisplayWithScans>),
-			).map(v => ({ ...v, instock: v.instock + ' (' + v.PackQTY + ')' }));
+			).map(v => ({ ...v, isScansValid: v.totalScanned === v.instock && !v.isOtherWarehouse, instock: v.instock + ' (' + v.PackQTY + ')' }));
 
 			for (const [key, pallets] of Object.entries(scannedPallets)) {
 				if (!values.some(v => v.ProductId === key)) {
-					const isWarehouse99 = pallets.find(p => p.WarehouseID === '99') !== undefined;
 					const isOtherWarehouse = pallets.find(p => p.WarehouseID !== selectedWarehouse) !== undefined;
-					const isOtherWarehouseAndNewItem = isOtherWarehouse && !values.some(v => v.ProductId === key);
 					values.push({
 						ProductId: pallets[0].ProductId,
 						ProductName: pallets[0].ProductName,
@@ -311,9 +325,10 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 						TokefDate: new Date(),
 						PackQTY: pallets.reduce((acc, curr) => acc + curr.PackQTY, 0),
 						totalScanned: pallets.length,
-						isWarehouse99,
+						isWarehouse99: pallets.find(p => p.WarehouseID === '99') !== undefined,
 						isOtherWarehouse,
-						isOtherWarehouseAndNewItem,
+						isOtherWarehouseAndNewItem: isOtherWarehouse && !values.some(v => v.ProductId === key),
+						isScansValid: false,
 					});
 				}
 			}
@@ -576,6 +591,14 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	}
 
 	setupBarcodeScanningLogic() {
+		this.isBarcodePopupOpen$.pipe(takeUntil(this.destroy$)).subscribe(isOpen => {
+			if (isOpen) {
+				setTimeout(() => {
+					this.barcodeInput.nativeElement.focus();
+				}, 0);
+			}
+		});
+
 		this.isHistoryPopupOpen$.pipe(takeUntil(this.destroy$)).subscribe(isOpen => {
 			if (isOpen) {
 				this.toggleAllScanHistoryPopup('open');
@@ -667,6 +690,13 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 					history.back();
 				},
 			});
+	}
+
+	onBarcodeFormSubmit() {
+		const { barcode } = this.barcodePopupForm.controls;
+		if (!barcode.value) return;
+		this.palletIDPopupFormSubmit$.next(barcode.value);
+		this.barcodePopupForm.reset();
 	}
 
 	getBackgroundColor(row: LikutWarehouseInventoryDisplayWithScans): `rgb(${number}, ${number}, ${number})` | '' {

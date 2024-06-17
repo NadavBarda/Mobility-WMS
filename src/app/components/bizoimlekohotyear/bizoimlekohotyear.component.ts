@@ -804,7 +804,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 				if (data !== undefined) {
 					this.MoveToDohotBizoimLekohotEachYear({
 						ClientId: data.cl || data.Cl,
-						AgentId: data.ag || this._ss.UserIdConnected,
+						AgentId: data.ag || this._ss.AgentIdConnected,
 						Company: data.cm,
 						Year: data.Yy1,
 						Client_Name: data.Client_Name || data.Cn,

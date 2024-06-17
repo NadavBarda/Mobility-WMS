@@ -456,6 +456,7 @@ export type LikutWarehouseInventoryDisplayWithScans = LikutWarehouseInventoryDis
 	isWarehouse99: boolean;
 	isOtherWarehouse: boolean;
 	isOtherWarehouseAndNewItem: boolean;
+	isScansValid: boolean;
 };
 
 export type LikutWarehouseInventoryPopupWithScanInfo = LikutWarehouseInventoryResponse & {
