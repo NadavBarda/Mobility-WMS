@@ -75,6 +75,8 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 	public PopDuplicate = false;
 	public ConfirmPop = false;
 
+	custImageServer = this._ss.CustomerInformation.CustImageDomain;
+
 	ngOnInit(): void {
 		if (this._ss.OneClientInfo === null) {
 			this.router.navigate(['clients']);
