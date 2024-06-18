@@ -11,8 +11,15 @@
 	&__wrapper {
 		cursor: grab;
 
+		&:has(.flip) {
+			cursor: unset;
+		}
+
 		&:active {
 			cursor: grabbing;
+			&:has(.flip) {
+				cursor: unset;
+			}
 			&:has(.cdk-drop-list-dragging) {
 				cursor: move;
 			}
@@ -1816,4 +1823,10 @@ section.sticky-headers {
 
 .scrollable {
 	overflow-x: scroll;
+}
+
+.flip {
+	transform: rotateX(180deg);
+	// & .cdk-drag-preview {
+	// 	cursor: initial;
 }
