@@ -31,11 +31,6 @@
 
 		<!--  dashboard-tables markup  -->
 		<section class="dashboard-tables">
-			<div class="row flex justify-center relative">
-				
-				<button mat-raised-button (click)="openBottomSheet()">אפשרויות</button>
-				
-			</div>
 			<div class="content">
 				<div class="dashboard-tables__wrapper">
 					<div class="flex flex-wrap" style="margin-inline: 25px" [ngSwitch]="agentsCheckboxContainerMode$ | async">
@@ -52,6 +47,7 @@
 								</ng-container>
 							</ng-container>
 							<button mat-raised-button color="primary" (click)="handleToggleAllAgents()">בחר הכל</button>
+							<button mat-raised-button (click)="openBottomSheet()">אפשרויות</button>
 						</form>
 
 						<ng-container *ngSwitchCase="'multiselect'">
@@ -72,6 +68,8 @@
 										</mat-form-field>
 									</ng-container>
 								</ng-container>
+
+								<button mat-raised-button (click)="openBottomSheet()">אפשרויות</button>
 							</form>
 						</ng-container>
 					</div>

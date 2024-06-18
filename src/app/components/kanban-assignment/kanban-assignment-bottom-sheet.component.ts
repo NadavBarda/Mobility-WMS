@@ -12,7 +12,7 @@ import { BehaviorSubject } from 'rxjs';
 			<a mat-list-item (click)="toggleScrollBooster()">
 				<span mat-line>
 					<div class="flex justify-center gap">
-						{{ (shouldDisableScrollBooster$ | async) === true ? 'גלילה ידנית' : 'גלילה עם לחצן' }}
+						{{ (shouldDisableScrollBooster$ | async) === true ? 'גלילת טאץ' : 'גלילה ידנית' }}
 					</div>
 				</span>
 			</a>
@@ -20,12 +20,7 @@ import { BehaviorSubject } from 'rxjs';
 	`,
 	// styleUrls: ['./kanban-assignment.component.scss'],
 	standalone: true,
-	imports: [
-		MatBottomSheetModule,
-		
-		MatListModule,
-		CommonModule,
-	],
+	imports: [MatBottomSheetModule, MatListModule, CommonModule],
 })
 export class KanbanAssignmentBottomSheetComponent {
 	bottomSheetRef = inject(MatBottomSheetRef<KanbanAssignmentBottomSheetComponent>);

@@ -630,7 +630,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 			likutUsers$ = this._likut.usersForAssignment$.pipe(startWith([] as LikutKanbanUsers[]));
 
 		combineLatest([formValueChanges$, distributionUsers$, loadingUsers$, likutUsers$])
-			.pipe(delay(0), takeUntil(this.destroy$))
+			.pipe(delay(1000), takeUntil(this.destroy$))
 			.subscribe(() => {
 				this.recalculateScrollEdges();
 			});
