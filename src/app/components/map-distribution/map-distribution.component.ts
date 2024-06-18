@@ -35,9 +35,27 @@ export class MapDistributionComponent implements OnInit {
 	shouldMapShow$ = this.coordinates$.pipe(map(array => !!array.length));
 	recalculateMap$ = new BehaviorSubject(false);
 
-	agentsControl = new FormControl(this._truckDistribution.usersForAssignment$.value);
+	agentsControl = new FormControl(this._truckDistribution.usersForAssignment$.value.map(user => user.AgentID));
 	shouldShowPDFPopup$ = new BehaviorSubject(false);
 	pdfSRC$ = new BehaviorSubject('');
+
+	totalTaskPerAgentID$ = this.relevantTasks$.pipe(
+		map(tasks =>
+			tasks.reduce((acc, task) => {
+				const agentID = task.data.AssignTo;
+
+				acc[agentID] ||= 0;
+				acc[agentID] += 1;
+				return acc;
+			}, {} as Record<string, number>),
+		),
+	);
+
+	usersForAssignmentWithTotalTasks$ = combineLatest([this._truckDistribution.usersForAssignment$, this.totalTaskPerAgentID$]).pipe(
+		map(([users, totalTasks]) => {
+			return users.map(user => ({ ...user, totalTasks: totalTasks[user.AgentID] || 0 }));
+		}),
+	);
 
 	async ngOnInit() {
 		// this.getAllInitialTasks();
@@ -51,7 +69,7 @@ export class MapDistributionComponent implements OnInit {
 		}
 
 		this._truckDistribution.usersForAssignment$.pipe(takeUntil(this.destroy$)).subscribe(users => {
-			this.agentsControl.setValue(users);
+			this.agentsControl.setValue(users.map(user => user.AgentID));
 		});
 
 		this.setupInteractivity();
@@ -109,7 +127,7 @@ export class MapDistributionComponent implements OnInit {
 
 	setupInteractivity() {
 		const tasks$ = this.coordinates$.pipe(startWith([] as MarkerInfo<TruckDistributionMainSQL>[]));
-		const users$ = this.agentsControl.valueChanges.pipe(startWith([] as TruckDistributionUsers[]));
+		const users$ = this.agentsControl.valueChanges.pipe(startWith([] as string[]));
 
 		combineLatest([tasks$, users$])
 			.pipe(takeUntil(this.destroy$))
@@ -120,7 +138,7 @@ export class MapDistributionComponent implements OnInit {
 					filtered = [];
 				}
 
-				const usersSet = new Set(users.map(user => user.AgentID));
+				const usersSet = new Set(users);
 				filtered = filtered.filter(task => usersSet.has(task.data.AssignTo));
 
 				this.relevantTasks$.next(filtered);
