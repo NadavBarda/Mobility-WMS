@@ -11,6 +11,7 @@ import { SeeOneHov } from 'src/app/Interfaces/SQL-reports-responses';
 import { SearchInputComponent } from '../search-input/search-input.component';
 import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
 import { Product } from 'src/app/Interfaces/product';
+import { decompress } from 'lz-string';
 
 type SeeOneHovWithItemPic = SeeOneHov & { ItemPicName?: string };
 
@@ -57,7 +58,7 @@ export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestro
 
 	public Admin;
 
-	allProducts$ = new BehaviorSubject<Product[]>(JSON.parse(localStorage.getItem('AllProducts') ?? '[]'));
+	allProducts$ = new BehaviorSubject<Product[]>([]);
 	allProductsRecord$ = this.allProducts$.pipe(map(products => products.reduce((acc, product) => ({ ...acc, [product.ProductId]: product }), {})));
 
 	destroy$ = new Subject<void>();
@@ -70,6 +71,12 @@ export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestro
 
 		if (!this.clientHasEmail) {
 			this.emailRadios.setValue('custom');
+		}
+
+		const products = localStorage.getItem('Products');
+
+		if (products) {
+			this.allProducts$.next(JSON.parse(decompress(products)));
 		}
 
 		window.scrollTo(0, 0);
