@@ -87,7 +87,7 @@ export type ClientWalkOrder = {
 };
 
 export type ClientWalkOrderPossibleDays = 'Sunday' | 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday';
-export type ClientWalkOrderPossibleValues = '1' | '2' | '3' | '4' | '5' | '6' | '7';
+export type ClientWalkOrderPossibleValues = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7';
 
 export const clientWalkOrderValues: Array<{ value: ClientWalkOrderPossibleValues; text: string }> = [
 	{ value: '7', text: 'פעם בחודש שבוע 1' },
@@ -97,6 +97,7 @@ export const clientWalkOrderValues: Array<{ value: ClientWalkOrderPossibleValues
 	{ value: '2', text: 'פעמיים בחודש שבוע 1+3' },
 	{ value: '6', text: 'פעמיים בחודש שבוע 2+4' },
 	{ value: '1', text: 'כל שבוע' },
+	{ value: '0', text: 'לא במסלול' }
 ];
 
 export type ClientWalkOrderPatchBody = {
