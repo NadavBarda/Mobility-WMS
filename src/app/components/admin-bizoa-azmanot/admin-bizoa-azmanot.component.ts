@@ -14,9 +14,9 @@ import { LoadingService } from 'src/app/services/loading.service';
 import { VisitsService } from 'src/app/services/visits.service';
 
 @Component({
-	selector: 'app-adminbizoaazmanot',
-	templateUrl: './adminbizoaazmanot.component.html',
-	styleUrls: ['./adminbizoaazmanot.component.scss'],
+	selector: 'app-admin-bizoa-azmanot',
+	templateUrl: './admin-bizoa-azmanot.component.html',
+	styleUrls: ['./admin-bizoa-azmanot.component.scss'],
 })
 export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	constructor(

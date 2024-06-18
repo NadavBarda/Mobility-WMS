@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 import { AdminComponent } from './components/admin/admin.component';
 import { AdminactivComponent } from './components/adminactiv/adminactiv.component';
-import { AdminbizoaazmanotComponent } from './components/adminbizoaazmanot/adminbizoaazmanot.component';
+import { AdminbizoaazmanotComponent } from './components/admin-bizoa-azmanot/admin-bizoa-azmanot.component';
 import { AdminBizoaHevraComponent } from './components/admin-bizoa-hevra/admin-bizoa-hevra.component';
 import { AdminbizoateudotComponent } from './components/adminbizoateudot/adminbizoateudot.component';
 import { AdmincakeComponent } from './components/admincake/admincake.component';
@@ -214,7 +214,7 @@ const routes: Routes = [
 			{
 				path: 'warehouse',
 				children: [
-					{ path: 'actions', loadComponent: () => import('./components/likut-warehouse/likut-warehouse.component').then(m => m.LikutWarehouseComponent)},
+					{ path: 'actions', loadComponent: () => import('./components/likut-warehouse/likut-warehouse.component').then(m => m.LikutWarehouseComponent) },
 					{ path: 'inventory-scan', component: LikutWarehouseReportsComponent },
 					{ path: 'reports', children: [{ path: 'inventory', component: LikutWarehouseReportsComponent }] },
 				],

@@ -36,7 +36,7 @@ import { DohbakaraComponent } from './components/dohbakara/dohbakara.component';
 import { DohmechiraComponent } from './components/dohmechira/dohmechira.component';
 import { DohotbizoimgviaComponent } from './components/dohotbizoimgvia/dohotbizoimgvia.component';
 import { DohotbizoimazmanotComponent } from './components/dohotbizoimazmanot/dohotbizoimazmanot.component';
-import { AdminbizoaazmanotComponent } from './components/adminbizoaazmanot/adminbizoaazmanot.component';
+import { AdminbizoaazmanotComponent } from './components/admin-bizoa-azmanot/admin-bizoa-azmanot.component';
 import { AdmindohotproductsComponent } from './components/admindohotproducts/admindohotproducts.component';
 // import { AdmincakeComponent } from './components/admincake/admincake.component';
 import { ClientactivComponent } from './components/clientactiv/clientactiv.component';
