@@ -28,6 +28,12 @@
 	&::-webkit-scrollbar-thumb {
 		background: var(--main-color);
 		border-radius: 10px;
+		&:hover {
+			background: color-mix(in lch, var(--main-color), rgb(54, 54, 54));
+		}
+		&:active:hover {
+			background: color-mix(in lch, var(--main-color), black);
+		}
 	}
 }
 
