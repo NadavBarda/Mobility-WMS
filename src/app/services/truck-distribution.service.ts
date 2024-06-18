@@ -162,6 +162,7 @@ export class TruckDistributionService {
 		this.reportsRecord.truckDistributionWasSupplied = splitReportsParameters.includes('8');
 
 		if (environment.development) {
+			console.log('setting generateNewTask to true, truck distribution service init()');
 			this.reportsRecord.truckDistributionCanGenerateNewTask = true;
 		}
 	}

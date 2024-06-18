@@ -1,5 +1,5 @@
 import { CdkDragDrop, CdkDropList, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
-import { AfterViewInit, AfterViewChecked, Component, ElementRef, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { AfterViewInit, AfterViewChecked, Component, ElementRef, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
 import { DateFilterFn } from '@angular/material/datepicker';
@@ -43,6 +43,8 @@ import { LikutService } from 'src/app/services/likut.service';
 import { SubAppModes } from '../likut-clients/likut-clients.component';
 import { Users } from 'src/app/Interfaces/users';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { KanbanAssignmentBottomSheetComponent } from './kanban-assignment-bottom-sheet.component';
 
 type AgentWithTasks<T> = { name: string; agentID: string; tasks: T[] };
 
@@ -60,24 +62,27 @@ type clientId = string;
 	styleUrls: ['./kanban-assignment.component.scss'],
 })
 export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewInit {
-	constructor(
-		public _ss: StoreService,
-		private router: Router,
-		private _fb: FormBuilder,
-		public _text: TextService,
-		private _date: DateAdapter<any, 'he-IL'>,
-		public _util: UtilService,
-		private _bottomPopup: BottomPopupService,
-		private _alerts: AlertService,
-		private _dialog: MatDialog,
-		public _truckDistribution: TruckDistributionService,
-		public _truckLoading: TruckLoadingService,
-		public _likut: LikutService,
-	) {}
+	_ss = inject(StoreService);
+	_text = inject(TextService);
+	private _fb = inject(FormBuilder);
+	private _date = inject<DateAdapter<any, 'he-IL'>>(DateAdapter);
+	_util = inject(UtilService);
+	private _bottomPopup = inject(BottomPopupService);
+	private _alerts = inject(AlertService);
+	private dialog = inject(MatDialog);
+	_truckDistribution = inject(TruckDistributionService);
+	_truckLoading = inject(TruckLoadingService);
+	_likut = inject(LikutService);
+
+	private bottomSheet = inject(MatBottomSheet);
+
+	constructor() {}
 
 	windowWidth = innerWidth;
 
 	today = new Date();
+
+	shouldDisableScrollBooster$ = new BehaviorSubject<boolean>(false);
 
 	allTruckDistributionTeudot: TruckDistributionMainSQL[] = [];
 	allTruckDistributionTeudotObject$: BehaviorSubject<Record<clientIDWithStatusAndAddressAndCity, Record<DocNum, TruckDistributionMainSQL>>> = new BehaviorSubject({});
@@ -195,16 +200,24 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		this.handleUpdateUsers();
 
 		this.fillAgentsArrayFormControl();
+
+		this.shouldDisableScrollBooster$.next(!!JSON.parse(localStorage.getItem('ScrollBoostKanban')));
 	}
 
 	ngAfterViewInit(): void {
-		this.setupScrollDrag();
+		if (!this.shouldDisableScrollBooster$.value) this.setupScrollDrag();
 	}
 
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
 	}
+
+	// toggleScrollBooster() {
+	// 	const newValue = !this.shouldDisableScrollBooster$.value;
+	// 	localStorage.setItem('ScrollBoostKanban', JSON.stringify(newValue));
+	// 	location.reload();
+	// }
 
 	scrollBooster: typeof ScrollBooster.prototype;
 	@ViewChild('scrollable') scrollableContainer: ElementRef<HTMLDivElement>;
@@ -544,7 +557,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	}
 
 	toggleOpenTaskPopup(task: TruckDistributionTaskDisplayWithAssignment | TruckLoadingTaskDisplayWithAssignment | LikutTaskDisplayWithAssignment) {
-		this._dialog.open(KanbanAssignmentPopupComponent, { data: task });
+		this.dialog.open(KanbanAssignmentPopupComponent, { data: task });
 	}
 
 	prepareData() {
@@ -617,7 +630,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 			likutUsers$ = this._likut.usersForAssignment$.pipe(startWith([] as LikutKanbanUsers[]));
 
 		combineLatest([formValueChanges$, distributionUsers$, loadingUsers$, likutUsers$])
-			.pipe(delay(0), takeUntil(this.destroy$))
+			.pipe(delay(1000), takeUntil(this.destroy$))
 			.subscribe(() => {
 				this.recalculateScrollEdges();
 			});
@@ -792,6 +805,10 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 
 	dateFilterFunction(date): boolean {
 		return true;
+	}
+
+	openBottomSheet() {
+		this.bottomSheet.open(KanbanAssignmentBottomSheetComponent);
 	}
 
 	buildAllTasksObject() {

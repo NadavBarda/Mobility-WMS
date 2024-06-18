@@ -79,12 +79,18 @@ import { BarcodeService } from 'src/app/services/barcode.service';
 import { MivzaPopupComponent } from './mivza-popup/mivza-popup.component';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
+// import { Fancybox } from '@fancyapps/ui';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
 
 type GroupSumDisplay = { GroupSum: string; Total: number };
 
 export const allDepartmentsValue = 'ALL_DEPARTMENTS';
+
+const gallery_options = {
+	slug: 'gallery',
+	startIndex: 0,
+};
 
 @Component({
 	selector: 'app-products',
@@ -6808,6 +6814,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.handleHideSinglesAndPacksIfParameterIsOn();
 
+		this.handleRemoveItemsIfQT();
+
 		this.handleWizMivzaProductMarking();
 
 		// this._ss.checkConnection().subscribe({
@@ -6856,6 +6864,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				product.wizmivza = '1';
 			}
 		}
+	}
+
+	handleRemoveItemsIfQT() {
+		if (this._ss.CustomerInformation.HideBlockedProduct && this._ss.CustomerInformation.HideBlockedProduct === '0') return;
+		const split: number[] = this._ss.CustomerInformation.HideBlockedProduct.split('_').map(Number);
+
+		if (!split.includes(this._ss.DocType)) return;
+
+		const callback = product => product.qt !== 1;
+
+		this.AllProductsSearch = this.AllProductsSearch.filter(callback);
+		this.AllProducts = this.AllProducts.filter(callback);
+		this.SaveSectionSearch = this.SaveSectionSearch.filter(callback);
+		this.SaveSectionSearchOnlySpecPricessOrderByDate = this.SaveSectionSearchOnlySpecPricessOrderByDate.filter(callback);
+		this._ss.SpecPriceSs = this._ss.SpecPriceSs.filter(callback);
 	}
 
 	buildGroupSumStore() {
@@ -8863,6 +8886,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.GeneralFunction();
 	}
+
+	// toggleGallery(galleryItems:string[]){
+	// 	if (!galleryItems) {
+	// 		Fancybox.close();
+	// 		setTimeout(() => {
+	// 			Fancybox.destroy();
+	// 		}, 0);
+	// 	} else {
+
+	// 	}
+	// }
 
 	getDepartmentsWrapperScrollerCurrentlyInDOM() {
 		return [this.departmentsWrapperScroller1, this.departmentsWrapperScroller2, this.departmentsWrapperScroller3, this.departmentsWrapperScroller4].find(w => w);

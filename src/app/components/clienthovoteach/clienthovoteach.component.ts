@@ -10,6 +10,10 @@ import { BehaviorSubject, Observable, Subject, combineLatest, map, startWith, ta
 import { SeeOneHov } from 'src/app/Interfaces/SQL-reports-responses';
 import { SearchInputComponent } from '../search-input/search-input.component';
 import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
+import { Product } from 'src/app/Interfaces/product';
+import { decompress } from 'lz-string';
+
+type SeeOneHovWithItemPic = SeeOneHov & { ItemPicName?: string };
 
 @Component({
 	selector: 'app-clienthovoteach',
@@ -17,13 +21,13 @@ import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/funct
 	styleUrls: ['./clienthovoteach.component.scss'],
 })
 export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, public _text: TextService, public _user: UserService) { }
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, public _text: TextService, public _user: UserService) {}
 
 	@ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
 
 	public form: FormGroup;
 	public EachClientEachHov;
-	EachClientEachHov$ = new BehaviorSubject<SeeOneHov[]>([]);
+	EachClientEachHov$ = new BehaviorSubject<SeeOneHovWithItemPic[]>([]);
 	searchInputValue = new BehaviorSubject<string>('');
 	EachClientEachHovDisplay$ = this.EachClientEachHov$.asObservable();
 
@@ -54,6 +58,9 @@ export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestro
 
 	public Admin;
 
+	allProducts$ = new BehaviorSubject<Product[]>([]);
+	allProductsRecord$ = this.allProducts$.pipe(map(products => products.reduce((acc, product) => ({ ...acc, [product.ProductId]: product }), {})));
+
 	destroy$ = new Subject<void>();
 
 	ngOnInit(): void {
@@ -63,7 +70,13 @@ export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestro
 		this.determineIfClientHasEmail();
 
 		if (!this.clientHasEmail) {
-			this.emailRadios.setValue('custom')
+			this.emailRadios.setValue('custom');
+		}
+
+		const products = localStorage.getItem('Products');
+
+		if (products) {
+			this.allProducts$.next(JSON.parse(decompress(products)));
 		}
 
 		window.scrollTo(0, 0);
@@ -114,16 +127,23 @@ export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestro
 		});
 
 		// console.log({hovot:this._ss.OneClientInfoDebt});
-
 	}
 
 	ngAfterViewInit(): void {
-		this.EachClientEachHovDisplay$ = combineLatest([this.EachClientEachHov$, this.searchInputComponent.valueChanges.pipe(startWith(''))]).pipe(
-			map(([hovot, searchValue]) => {
+		if (!this.searchInputComponent) return;
+		this.EachClientEachHovDisplay$ = combineLatest([this.EachClientEachHov$, this.searchInputComponent.valueChanges.pipe(startWith('')), this.allProductsRecord$]).pipe(
+			map(([hovot, searchValue, allProductsRecord]) => {
 				if (!searchValue) return hovot;
 
-				return genericSearchingFunctionWithoutNullChecks(searchValue, hovot, ['DocItemName', 'DocItemCode']);
-			}));
+				hovot = genericSearchingFunctionWithoutNullChecks(searchValue, hovot, ['DocItemName', 'DocItemCode']);
+
+				for (const product of hovot) {
+					product.ItemPicName ||= allProductsRecord[product.DocItemCode]?.ItemPicName;
+				}
+
+				return hovot;
+			}),
+		);
 	}
 
 	ngOnDestroy(): void {
@@ -181,5 +201,4 @@ export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestro
 			},
 		});
 	}
-
 }

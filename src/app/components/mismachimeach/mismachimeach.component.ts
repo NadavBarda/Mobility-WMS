@@ -95,7 +95,7 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 			return;
 		}
 
-		this.allProducts$.next(JSON.parse(decompress(allProducts)));
+		this.allProducts$.next(JSON.parse(decompress(allProducts) ?? '[]'));
 
 		this.showItemInPack = this._ss.CustomerInformation.HideQuantityInPack !== '1';
 
@@ -172,6 +172,7 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 	}
 
 	ngAfterViewInit(): void {
+		if (!this.searchInputComponent) return;
 		this.eachClientEachOrderDisplay$ = combineLatest([this.EachClientEachOrder$, this.searchInputComponent.valueChanges.pipe(startWith('')), this.allProductsRecord$]).pipe(
 			map(([eachClientEachOrder, productSearch, allProductsRecord]) => {
 				if (!productSearch) {
@@ -184,7 +185,7 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 					order.ItemPicName ||= allProductsRecord[order.DocItemCode]?.ItemPicName;
 				}
 
-				return genericSearchingFunctionWithoutNullChecks(productSearch, eachClientEachOrder, ['DocItemName', 'DocItemCode']);
+				return eachClientEachOrder;
 			}),
 		);
 	}
