@@ -5,8 +5,7 @@
 			<div class="content">
 				<div class="header__block row">
 					<div class="header__arrow col image" (click)="BackToClientHovot()">
-						<img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span
-							style="color: white; font-size: 18px">חזרה</span>
+						<img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span>
 					</div>
 					<div class="header__title col">פירוט חוב</div>
 					<div class="header__burger col image">
@@ -29,11 +28,9 @@
 							{{ this._ss.OneClientInfo.ClientId }}
 						</div>
 					</div>
-					<div class="row-title-left justify-align-center clickable" (click)="isEmailPickPopupOpen = true"
-						*ngIf="doesPDFExistInServer">
+					<div class="row-title-left justify-align-center clickable" (click)="isEmailPickPopupOpen = true" *ngIf="doesPDFExistInServer">
 						<div>
-							<button style="margin-left: 1em" color="primary"
-								mat-mini-fab><mat-icon>picture_as_pdf</mat-icon></button>
+							<button style="margin-left: 1em" color="primary" mat-mini-fab><mat-icon>picture_as_pdf</mat-icon></button>
 							שליחה כדוא"ל
 						</div>
 						<!-- <a [href]="_ss.CustomerInformation.CustServer + '/pdf-download-link/' + pdfFilepath" [download]="EachClientEachOrder?.[0]?.DocDocNum + '.pdf'">
@@ -52,110 +49,87 @@
 					<div class="client-details__item row">
 						<!-- <div class="client-details__item-status client-details__item-status_blue">סופק</div> -->
 						<div class="client-details__item-row client-details__item-row_margin row">
-							<span class="client-details__item-name client-details__item-name_bold"
-								style="font-size: 17px; font-weight: 550">אסמכתא</span>
-							<span class="client-details__item-name" style="font-size: 17px; font-weight: 550">{{
-								this.EachClientEachHov[0].DocDocNum }}#</span>
+							<span class="client-details__item-name client-details__item-name_bold" style="font-size: 17px; font-weight: 550">אסמכתא</span>
+							<span class="client-details__item-name" style="font-size: 17px; font-weight: 550">{{ this.EachClientEachHov[0].DocDocNum }}#</span>
 						</div>
 						<div class="client-details__item-row row">
-							<span class="client-details__item-title" style="font-size: 17px; font-weight: 550">תאריך
-								אספקה:</span>
-							<span class="client-details__item-text client-details__item-text_bold" dir="rtl"
-								style="font-size: 17px; font-weight: 550">{{
-								this.EachClientEachHov[0].DocSupplyDate.toString().slice(8, 10) }}-{{
-								this.EachClientEachHov[0].DocSupplyDate.toString().slice(5, 7) }}-{{
-								this.EachClientEachHov[0].DocSupplyDate.toString().slice(0, 4)
-								}}</span>
-							<span class="client-details__item-text"
-								style="font-size: 17px; font-weight: 550">7:00-19:00</span>
+							<span class="client-details__item-title" style="font-size: 17px; font-weight: 550">תאריך אספקה:</span>
+							<span class="client-details__item-text client-details__item-text_bold" dir="rtl" style="font-size: 17px; font-weight: 550"
+								>{{ this.EachClientEachHov[0].DocSupplyDate.toString().slice(8, 10) }}-{{ this.EachClientEachHov[0].DocSupplyDate.toString().slice(5, 7) }}-{{
+									this.EachClientEachHov[0].DocSupplyDate.toString().slice(0, 4)
+								}}</span
+							>
+							<span class="client-details__item-text" style="font-size: 17px; font-weight: 550">7:00-19:00</span>
 						</div>
 						<div class="client-details__item-row row">
-							<span class="client-details__item-title" style="font-size: 17px; font-weight: 550">תאריך
-								הזמנה:</span>
-							<span class="client-details__item-text client-details__item-text_bold" dir="rtl"
-								style="font-size: 17px; font-weight: 550">{{
-								this.EachClientEachHov[0].DocCreateDate.toString().slice(8, 10) }}-{{
-								this.EachClientEachHov[0].DocCreateDate.toString().slice(5, 7) }}-{{
-								this.EachClientEachHov[0].DocCreateDate.toString().slice(0, 4)
-								}}</span>
+							<span class="client-details__item-title" style="font-size: 17px; font-weight: 550">תאריך הזמנה:</span>
+							<span class="client-details__item-text client-details__item-text_bold" dir="rtl" style="font-size: 17px; font-weight: 550"
+								>{{ this.EachClientEachHov[0].DocCreateDate.toString().slice(8, 10) }}-{{ this.EachClientEachHov[0].DocCreateDate.toString().slice(5, 7) }}-{{
+									this.EachClientEachHov[0].DocCreateDate.toString().slice(0, 4)
+								}}</span
+							>
 						</div>
 						<div class="client-details__item-row row">
-							<span class="client-details__item-title"
-								style="font-size: 17px; font-weight: 550">כתובת:</span>
-							<span class="client-details__item-text client-details__item-text_bold"
-								style="font-size: 17px; font-weight: 550">{{ this._ss.OneClientInfo.Address }},{{
-								this._ss.OneClientInfo.CustCity }}</span>
+							<span class="client-details__item-title" style="font-size: 17px; font-weight: 550">כתובת:</span>
+							<span class="client-details__item-text client-details__item-text_bold" style="font-size: 17px; font-weight: 550"
+								>{{ this._ss.OneClientInfo.Address }},{{ this._ss.OneClientInfo.CustCity }}</span
+							>
 						</div>
 						<div class="client-details__item-row client-details__item-row_margin row">
-							<span class="client-details__item-title"
-								style="font-size: 17px; font-weight: 550">הערה:</span>
-							<span class="client-details__item-text client-details__item-text_bold"
-								style="font-size: 17px; font-weight: 550">{{ this._ss.currentlyChosenDebt.DebtRemark
-								}}</span>
+							<span class="client-details__item-title" style="font-size: 17px; font-weight: 550">הערה:</span>
+							<span class="client-details__item-text client-details__item-text_bold" style="font-size: 17px; font-weight: 550">{{ this._ss.currentlyChosenDebt.DebtRemark }}</span>
 						</div>
 						<div class="client-details__item-row client-details__item-row_summ row">
 							<div class="client-details__item-col client-details__item-col_border col">
-								<span class="client-details__item-title"
-									style="font-size: 17px; font-weight: 550">סכום:</span>
-								<span
-									class="client-details__item-text client-details__item-text_big client-details__item-text_price"
-									style="font-size: 19px; font-weight: 600">{{
+								<span class="client-details__item-title" style="font-size: 17px; font-weight: 550">סכום:</span>
+								<span class="client-details__item-text client-details__item-text_big client-details__item-text_price" style="font-size: 19px; font-weight: 600">{{
 									this.EachClientEachHov[0].DocTotalSumVat | number : '1.0-2' : 'en-US'
-									}}</span>
+								}}</span>
 							</div>
 							<div class="client-details__item-col col">
-								<span class="client-details__item-title" style="font-size: 17px; font-weight: 550">מספר
-									שורות:</span>
-								<span class="client-details__item-text client-details__item-text_big"
-									style="font-size: 17px; font-weight: 550">{{ this.EachClientEachHov.length }}</span>
+								<span class="client-details__item-title" style="font-size: 17px; font-weight: 550">מספר שורות:</span>
+								<span class="client-details__item-text client-details__item-text_big" style="font-size: 17px; font-weight: 550">{{ this.EachClientEachHov.length }}</span>
 							</div>
 						</div>
 					</div>
 					<app-search-input></app-search-input>
-					<div class="client-details__block" *ngFor="let eceo of EachClientEachHovDisplay$ 
-					 |async">
+					<div class="client-details__block" *ngFor="let eceo of EachClientEachHovDisplay$ | async">
 						<div class="row">
 							<div class="client__product-title" style="font-size: 17px; font-weight: 550">
 								{{ eceo.DocItemName }}
-								<span class="client__product-title-brackets" style="font-size: 14px; font-weight: 550"
-									*ngIf="this._ss.SeeArizot === true && showItemInPack">{{ eceo.DocPackQuantity }}
-									באריזה</span>
+								<span class="client__product-title-brackets" style="font-size: 14px; font-weight: 550" *ngIf="this._ss.SeeArizot === true && showItemInPack"
+									>{{ eceo.DocPackQuantity }} באריזה</span
+								>
 							</div>
 						</div>
 						<div class="client__product-block-row client__product-block-row_border row">
 							<div class="client__product-block-col client__product-block-col_image image">
-								<img src="{{ this._ss.CustomerInformation.CustImageDomain }}/{{ eceo.DocItemCode }}.jpg"
+								<img
+									src="{{ this._ss.CustomerInformation.CustImageDomain }}/{{ eceo.ItemPicName }}.jpg"
 									class="ItemPic"
 									onerror="this.onerror=null; this.src='/assets/images/no-product-icon.svg'"
-									alt="photo" />
+									alt="photo"
+								/>
 							</div>
 							<div class="client__product-block-col client__product-block-col_text">
 								<div class="row">
-									<div class="client__product-block-text client__product-block-text_gray"
-										style="font-size: 17px; font-weight: 550">ברקוד:</div>
+									<div class="client__product-block-text client__product-block-text_gray" style="font-size: 17px; font-weight: 550">ברקוד:</div>
 									<div class="client__product-block-text">לא קיים</div>
 								</div>
 								<div class="row">
-									<div class="client__product-block-text client__product-block-text_gray"
-										style="font-size: 17px; font-weight: 550">קוד פריט:</div>
-									<div class="client__product-block-text" style="font-size: 17px; font-weight: 550">{{
-										eceo.DocItemCode }}</div>
+									<div class="client__product-block-text client__product-block-text_gray" style="font-size: 17px; font-weight: 550">קוד פריט:</div>
+									<div class="client__product-block-text" style="font-size: 17px; font-weight: 550">{{ eceo.DocItemCode }}</div>
 								</div>
 							</div>
-							<div
-								class="client__product-block-col client__product-block-col_number client__product-block-col_border">
+							<div class="client__product-block-col client__product-block-col_number client__product-block-col_border">
 								<div class="row">
-									<h3 class="client__product-block-text client__product-block-text_gray"
-										style="font-size: 17px; font-weight: 550">יחידות</h3>
-									<div class="client__product-block-text" style="font-size: 17px; font-weight: 550">{{
-										eceo.DocQuantity }}</div>
+									<h3 class="client__product-block-text client__product-block-text_gray" style="font-size: 17px; font-weight: 550">יחידות</h3>
+									<div class="client__product-block-text" style="font-size: 17px; font-weight: 550">{{ eceo.DocQuantity }}</div>
 								</div>
 							</div>
-							<div class="client__product-block-col client__product-block-col_number"
-								*ngIf="this._ss.SeeArizot === true">
+							<div class="client__product-block-col client__product-block-col_number" *ngIf="this._ss.SeeArizot === true">
 								<div class="row">
-									<h3 class="client__product-block-text client__product-block-text_gray"
-										style="font-size: 17px; font-weight: 550">{{ _text.packQuantityText }}</h3>
+									<h3 class="client__product-block-text client__product-block-text_gray" style="font-size: 17px; font-weight: 550">{{ _text.packQuantityText }}</h3>
 									<div class="client__product-block-text" style="font-size: 17px; font-weight: 550">
 										{{ eceo.DocPackQuantity }}
 									</div>
@@ -164,32 +138,24 @@
 						</div>
 						<div class="client__product-block-row row">
 							<div class="client__product-block-box">
-								<div class="client__product-block-box-title" style="font-size: 17px; font-weight: 550">
-									מחיר יחידה</div>
-								<div class="client__product-block-box-price client__product-block-box-price_small"
-									style="font-size: 17px; font-weight: 550">
+								<div class="client__product-block-box-title" style="font-size: 17px; font-weight: 550">מחיר יחידה</div>
+								<div class="client__product-block-box-price client__product-block-box-price_small" style="font-size: 17px; font-weight: 550">
 									{{ eceo.DocPrice | number : '1.0-2' : 'en-US' }}
 								</div>
 							</div>
 							<div class="client__product-block-box">
-								<div class="client__product-block-box-title" style="font-size: 17px; font-weight: 550">
-									מחיר מעודכן</div>
-								<div class="client__product-block-box-price client__product-block-box-price_green client__product-block-box-price_small"
-									style="font-size: 17px; font-weight: 550">
+								<div class="client__product-block-box-title" style="font-size: 17px; font-weight: 550">מחיר מעודכן</div>
+								<div class="client__product-block-box-price client__product-block-box-price_green client__product-block-box-price_small" style="font-size: 17px; font-weight: 550">
 									{{ eceo.DocPrice | number : '1.0-2' : 'en-US' }}
 								</div>
 							</div>
 							<div class="client__product-block-box">
-								<div class="client__product-block-box-title" style="font-size: 17px; font-weight: 550">
-									הנחה %</div>
-								<div class="client__product-block-box-text" style="font-size: 17px; font-weight: 550">{{
-									eceo.DocDiscount | number : '1.0-2' : 'en-US' }}</div>
+								<div class="client__product-block-box-title" style="font-size: 17px; font-weight: 550">הנחה %</div>
+								<div class="client__product-block-box-text" style="font-size: 17px; font-weight: 550">{{ eceo.DocDiscount | number : '1.0-2' : 'en-US' }}</div>
 							</div>
 							<div class="client__product-block-box">
-								<div class="client__product-block-box-title" style="font-size: 17px; font-weight: 550">
-									סה"כ</div>
-								<div class="client__product-block-box-price client__product-block-box-price_green"
-									style="font-size: 17px; font-weight: 550" style="font-size: 17px; font-weight: 550">
+								<div class="client__product-block-box-title" style="font-size: 17px; font-weight: 550">סה"כ</div>
+								<div class="client__product-block-box-price client__product-block-box-price_green" style="font-size: 17px; font-weight: 550" style="font-size: 17px; font-weight: 550">
 									{{ eceo.DocTotalRow | number : '1.0-2' : 'en-US' }}
 								</div>
 							</div>
@@ -216,8 +182,7 @@
 	<div class="overlay"></div>
 	<div class="product-detail-popup popup__content fixed wrapper">
 		<div class="product-detail__item">
-			<div class="popup__close" (click)="handleClosePopup()"
-				style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
+			<div class="popup__close" (click)="handleClosePopup()" style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
 
 			<div *ngIf="!loadingEmailSend; else loadingBlock">
 				<ng-container *ngIf="!emailSentSuccessfully; else sent">
@@ -225,24 +190,20 @@
 
 					<div style="padding: 1rem">
 						<form (ngSubmit)="handleSubmitEmail()" style="display: grid">
-							<mat-radio-group color="primary" [ngClass]="{ 'radio-group': windowWidth > 768 }" dir="rtl"
-								[formControl]="emailRadios">
-								<mat-radio-button value="user" *ngIf="_user.agentEmail$ | async as email">כתובת סוכן -
-									{{ email }}</mat-radio-button>
-								<mat-radio-button value="client" [disabled]="!clientHasEmail || null">כתובת לקוח - {{
-									OneClientInfo.CustEmail || OneClientInfo.CustEMail || 'לא נמצאה כתובת לקוח'
-									}}</mat-radio-button>
+							<mat-radio-group color="primary" [ngClass]="{ 'radio-group': windowWidth > 768 }" dir="rtl" [formControl]="emailRadios">
+								<mat-radio-button value="user" *ngIf="_user.agentEmail$ | async as email">כתובת סוכן - {{ email }}</mat-radio-button>
+								<mat-radio-button value="client" [disabled]="!clientHasEmail || null"
+									>כתובת לקוח - {{ OneClientInfo.CustEmail || OneClientInfo.CustEMail || 'לא נמצאה כתובת לקוח' }}</mat-radio-button
+								>
 								<mat-radio-button value="custom">
 									<mat-form-field>
 										<mat-label>כתובת דוא"ל</mat-label>
-										<input matInput (focus)="emailRadios.setValue('custom')"
-											[formControl]="emailInput" dir="rtl" placeholder='כתובת דוא"ל' />
+										<input matInput (focus)="emailRadios.setValue('custom')" [formControl]="emailInput" dir="rtl" placeholder='כתובת דוא"ל' />
 									</mat-form-field>
 								</mat-radio-button>
 							</mat-radio-group>
 							<div style="text-align: center">
-								<button mat-raised-button color="primary"
-									[disabled]="emailInput.invalid&& emailRadios.value === 'custom'">שלח</button>
+								<button mat-raised-button color="primary" [disabled]="emailInput.invalid && emailRadios.value === 'custom'">שלח</button>
 							</div>
 						</form>
 					</div>
