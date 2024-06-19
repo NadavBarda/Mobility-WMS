@@ -74,7 +74,7 @@
 		</section>
 		<!-- end report graph markup -->
 
-		<form class="company-selection" *ngIf="shouldShowCompanies" dir="rtl">
+		<form class="company-selection" *ngIf="shouldShowCompanies > 1" dir="rtl">
 			<mat-form-field>
 				<mat-label>בחר חברה</mat-label>
 				<mat-select [formControl]="companyControl">
