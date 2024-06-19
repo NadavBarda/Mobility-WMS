@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams, HttpParamsOptions } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpParamsOptions, HttpResponse } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { BehaviorSubject, from, Observable, ObservableInput, of, Subscription } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
@@ -376,7 +376,8 @@ export class StoreService {
 	}
 
 	checkCurrentLoggedStatusForUser(AgentID: string) {
-		return this.get<{ Logged: '0' | '1' | '2' }>(`mobil/user/logged-status/${AgentID}`);
+		// return this.get<{ Logged: '0' | '1' | '2' }>(`mobil/user/logged-status/${AgentID}`);
+		return this.http.get<ResponseFromExpress<{ Logged: '0' | '1' | '2' }>>(this.CustomerInformation.CustServer + `/mobil/user/logged-status/${AgentID}`, { observe: 'response' });
 	}
 
 	// change password
