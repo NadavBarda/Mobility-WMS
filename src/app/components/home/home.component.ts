@@ -8,11 +8,11 @@ import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
 import { LikutService, LIKUT_ADMIN_TYPES } from 'src/app/services/likut.service';
 import { MatSelectChange } from '@angular/material/select';
-import { AdminTypes } from 'src/app/Interfaces/users';
+import { AdminTypes, Users } from 'src/app/Interfaces/users';
 import { TruckLoadingService, TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
 import { TextService } from 'src/app/services/text.service';
 import { CookieService } from 'ngx-cookie';
-import { BehaviorSubject, catchError, combineLatest, EMPTY, fromEvent, interval, map, mergeMap, Observable, startWith, Subject, takeUntil, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, EMPTY, fromEvent, interval, map, mergeMap, Observable, of, startWith, Subject, takeUntil, throwError } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
 import { TruckLoadingNavigation } from 'src/app/Interfaces/truck-loading';
 import { ReceiptsService } from 'src/app/services/receipts.service';
@@ -197,28 +197,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this._b2b.refreshAdmin();
 		this._dohot.resetAll();
 
-		if (this._ss.CustomerInformation?.HasForceDisconnect === '1' && this._ss.AgentIdConnected) {
-			this._ss.checkCurrentLoggedStatusForUser(this._ss.AgentIdConnected).subscribe({
-				next: res => {
-					if (typeof res === 'string') {
-						return;
-					}
-
-					const { Logged } = res.recordset[0];
-
-					if (Logged === '2') {
-						this.LoggoutPop = true;
-						setTimeout(() => {
-							this.deleteAndReload();
-						}, 500);
-					}
-				},
-				error: err => {
-					return;
-				},
-			});
-		}
-
 		if (this.Admin && this.Admin.toLowerCase().includes('bi')) {
 			this.isBIUser = true;
 		}
@@ -239,6 +217,41 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.refreshAllParameters();
 
 		this._ss.cleanupReports();
+		if (!this._user.isLoggedIn()) {
+			this._storage.clearAllSavedData();
+			this.router.navigate(['login']);
+			return;
+		}
+
+		this._ss.UserNameConnected = this._storage.getAndParseFromStorage('UserName', { parseJSON: false, decompressLZ: false }) as string;
+		this._ss.AgentIdConnected = this._storage.getAndParseFromStorage('AgentId', { parseJSON: false, decompressLZ: false }) as string;
+
+		if (this._ss.CustomerInformation?.HasForceDisconnect === '1' && this._ss.AgentIdConnected) {
+			this._ss.checkCurrentLoggedStatusForUser(this._ss.AgentIdConnected).subscribe({
+				next: res => {
+					if (typeof res === 'string' || typeof res.body === 'string' || !res.body.recordset.length) {
+						return;
+					}
+
+					this.handleShouldDisconnectUser(res.body.recordset[0]);
+				},
+				error: err => {
+					this._ss
+						.GetAllAgents()
+						.pipe(takeUntil(this.destroy$))
+						.subscribe({
+							next: res => {
+								if (typeof res === 'string') return;
+								this.handleShouldDisconnectUser(res.recordset);
+							},
+							error: err => {
+								console.log(err);
+							},
+						});
+					return;
+				},
+			});
+		}
 		try {
 			// samsung browser doesn't support getBattery, even if it is present in navigator. no error, just early return of ngOnInit
 			if (!this._device.isSamsungBrowser$.value || !('getBattery' in window.navigator)) {
@@ -268,11 +281,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			this.erra = this._storage.getAndParseFromStorage('err', { decompressLZ: false });
 		}
 
-		if (!this._user.isLoggedIn()) {
-			this._storage.clearAllSavedData();
-			this.router.navigate(['login']);
-		}
-
 		if (!this.online) {
 			await new Promise<void>(resolve => {
 				this._ss.checkConnection().subscribe({
@@ -292,9 +300,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 				});
 			});
 		}
-
-		this._ss.UserNameConnected = this._storage.getAndParseFromStorage('UserName', { parseJSON: false, decompressLZ: false }) as string;
-		this._ss.AgentIdConnected = this._storage.getAndParseFromStorage('AgentId', { parseJSON: false, decompressLZ: false }) as string;
 
 		if (this._storage.getAndParseFromStorage('AllClients', { onlyCheckIfExist: true })) {
 			this.AllClients = this._storage.getAndParseFromStorage('AllClients');
@@ -1283,5 +1288,15 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	openBottomSheet() {
 		this.bottomSheet.open(HomeDeveloperButtonsComponent);
+	}
+
+	handleShouldDisconnectUser(input: Users | Users[] | { Logged: string }) {
+		const user = Array.isArray(input) ? input.find(u => u.AgentID === this._ss.AgentIdConnected) : input;
+		if (this._user.shouldDisconnetUser(user)) {
+			this.LoggoutPop = true;
+			setTimeout(() => {
+				this.deleteAndReload();
+			}, 500);
+		}
 	}
 }

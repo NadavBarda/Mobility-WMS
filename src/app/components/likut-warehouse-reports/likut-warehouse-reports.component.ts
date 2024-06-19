@@ -48,7 +48,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		warehouses: [<string[]>[]],
 	});
 
-	pageMode$ = new BehaviorSubject<'inventory-report' | 'inventory-scan'>('inventory-report');
+	pageMode$ = new BehaviorSubject<'inventory-report' | 'inventory-scan' | 'all-inventory-report'>('inventory-report');
 
 	title$ = combineLatest([this.pageMode$, this._likutWarehouse.buttonsAndText$]).pipe(
 		map(([mode, buttonsAndText]) => {
@@ -57,6 +57,8 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 					return buttonsAndText['main_inventory_report'];
 				case 'inventory-scan':
 					return buttonsAndText['inventory-scan-title'];
+				case 'all-inventory-report':
+					return buttonsAndText['all-inventory-report-title'];
 
 				default:
 					return buttonsAndText['main_inventory_report'];
@@ -131,6 +133,30 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 						key: 'totalScanned',
 						textID: 'inventory-scan-totalScan-header',
 						displayValid: true,
+					},
+				];
+			}
+
+			if (mode === 'all-inventory-report') {
+				return [
+					{
+						key: 'ID',
+						headerClass: 'report-table__table-head-name width-60',
+						bodyClass: 'report-table__table-body-name width-60',
+						textID: 'all-inventory-report-ID-header',
+					},
+					{ key: 'UserID', headerClass: 'report-table__table-head-code width-120', bodyClass: 'report-table__table-body-quantity width-120', textID: 'all-inventory-report-userID-header' },
+					{
+						...this.defaultClassesWidth60,
+						key: 'WarehouseID',
+						textID: 'all-inventory-report-warehouse-header',
+					},
+
+					{
+						...this.defaultClassesWidth120,
+						key: 'CreateDate',
+						textID: 'all-inventory-report-create-date-header',
+						isDate: true,
 					},
 				];
 			}

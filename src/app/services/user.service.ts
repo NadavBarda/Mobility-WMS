@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { RALLYANCE_RECLAMATOR_ADMIN } from '../Interfaces/reclamations';
-import { AdminTypes, LoginUser } from '../Interfaces/users';
+import { AdminTypes, LoginUser, Users } from '../Interfaces/users';
 import { LS_KEYS, StorageService } from './storage.service';
 import { StoreService } from './store.service';
 
@@ -52,5 +52,10 @@ export class UserService {
 
 	isLoggedIn() {
 		return this._storage.doesKeyExistInStorage('UserName') && this._storage.doesKeyExistInStorage('AgentId');
+	}
+
+	shouldDisconnetUser(user: Users | { Logged: string }) {
+		const { Logged } = user;
+		return Logged === '2';
 	}
 }

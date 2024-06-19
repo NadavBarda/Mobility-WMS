@@ -157,6 +157,13 @@
 									{{ buttonsAndText['main_inventory_report'].sub }}
 								</div>
 							</div>
+							<!-- <div class="menu__item no-margin" tabindex="0" (click)="router.navigate(['likut', 'warehouse', 'reports', 'all-inventory'])">
+								<img src="/assets/images/reports.svg" alt="mobility" />
+								<div class="menu__item-text menu__item-text-higher-line-height">{{ buttonsAndText['all-inventory-report'].main }}</div>
+								<div class="menu__item-text menu__item-text-higher-line-height" style="margin: 0" *ngIf="buttonsAndText['main_inventory_report'].sub">
+									{{ buttonsAndText['all-inventory-report'].sub }}
+								</div>
+							</div> -->
 							<div class="menu__item no-margin" tabindex="0" (click)="router.navigate(['likut', 'warehouse', 'actions'])">
 								<img [src]="iconDictionary['pallet-warehouse']" alt="mobility" style="height: 52px" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ buttonsAndText['main_pallets'].main }}</div>
@@ -207,6 +214,15 @@
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReportLikut }}</div>
 							</div>
+							<ng-container *ngIf="_likutWarehouse.buttonsAndText$ | async as buttonsAndText">
+								<div class="menu__item no-margin" tabindex="0" *ngIf="_likut.canSeeLikutWarehouseInventoryReport" (click)="router.navigate(['likut', 'warehouse', 'reports', 'inventory'])">
+									<img src="/assets/images/reports.svg" alt="mobility" />
+									<div class="menu__item-text menu__item-text-higher-line-height">{{ buttonsAndText['main_inventory_report'].main }}</div>
+									<div class="menu__item-text menu__item-text-higher-line-height" style="margin: 0" *ngIf="buttonsAndText['main_inventory_report'].sub">
+										{{ buttonsAndText['main_inventory_report'].sub }}
+									</div>
+								</div>
+							</ng-container>
 						</ng-container>
 						<div
 							class="menu__item no-margin"

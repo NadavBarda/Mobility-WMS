@@ -6867,7 +6867,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleRemoveItemsIfQT() {
-		if (this._ss.CustomerInformation.HideBlockedProduct && this._ss.CustomerInformation.HideBlockedProduct === '0') return;
+		if (!this._ss.CustomerInformation.HideBlockedProduct || this._ss.CustomerInformation.HideBlockedProduct === '0') return;
 		const split: number[] = this._ss.CustomerInformation.HideBlockedProduct.split('_').map(Number);
 
 		if (!split.includes(this._ss.DocType)) return;
