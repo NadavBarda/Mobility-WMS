@@ -143,6 +143,10 @@ export const defaultButtonsText = {
 	'inventory-report-quantity-header': 'מלאי',
 	'inventory-report-tokef-header': 'תוקף',
 
+	//all-inventory-report
+	'all-inventory-report': 'ספירות מלאי',
+	'all-inventory-report-title': 'ספירות מלאי',
+
 	// general
 	'general-error-sending-request': 'אירעה שגיאה בשליחת הבקשה',
 	'close-button': 'סגור',
@@ -205,14 +209,14 @@ export class LikutWarehouseService {
 			const defaultValues = Object.entries(defaultButtonsText).reduce((p, [k, v]) => {
 				p[k] = { main: v, sub: '' };
 				return p;
-			}, {} as Record<string, { main: string; sub: string }>);
+			}, {} as Record<keyof typeof defaultButtonsText, { main: string; sub: string }>);
 			return buttons.reduce((p, c) => {
 				p[c.button_id] = {
 					main: c.typeof === '0' || c.typeof === '1' ? defaultValues[c.button_id].main : c.text,
 					sub: c.typeof === '1' ? c.text : '',
 				};
 				return p;
-			}, defaultValues as Record<string, { main: string; sub: string }>);
+			}, defaultValues as Record<keyof typeof defaultButtonsText, { main: string; sub: string }>);
 		}),
 	);
 

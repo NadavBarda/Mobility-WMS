@@ -216,7 +216,13 @@ const routes: Routes = [
 				children: [
 					{ path: 'actions', loadComponent: () => import('./components/likut-warehouse/likut-warehouse.component').then(m => m.LikutWarehouseComponent) },
 					{ path: 'inventory-scan', component: LikutWarehouseReportsComponent },
-					{ path: 'reports', children: [{ path: 'inventory', component: LikutWarehouseReportsComponent }] },
+					{
+						path: 'reports',
+						children: [
+							{ path: 'inventory', component: LikutWarehouseReportsComponent },
+							{ path: 'all-inventory', component: LikutWarehouseReportsComponent },
+						],
+					},
 				],
 			},
 			{

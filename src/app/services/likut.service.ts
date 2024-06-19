@@ -139,6 +139,8 @@ export class LikutService {
 
 	canSeeConcentratedReport = false;
 
+	canSeeLikutWarehouseInventoryReport = false;
+
 	canSeeTeudaPrice = false;
 	showLikutExtra1InParenthesis = false;
 	dontShowParenthesisAtAll = false;
@@ -277,6 +279,7 @@ export class LikutService {
 		this.canSeeNoStatus = reportsSplit.includes('5');
 		this.canSeeAssignUsersKanban = reportsSplit.includes('6');
 		this.canSeeConcentratedReport = reportsSplit.includes('7');
+		this.canSeeLikutWarehouseInventoryReport = reportsSplit.includes('8');
 	}
 
 	handleLikutInit() {
