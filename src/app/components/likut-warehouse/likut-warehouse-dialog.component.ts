@@ -1,9 +1,18 @@
-import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject, inject } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { BehaviorSubject, catchError, combineLatest, concatMap, filter, iif, map, merge, of, startWith, Subject, take, takeUntil, tap, withLatestFrom } from 'rxjs';
-import { CreatePalletBody, CreatePalletResponse, LikutDialogDataInput, LikutDialogPageModes, LikutPalletProducts, LikutPalletValidation, TransferPalletBody } from 'src/app/Interfaces/likut';
+import {
+	CreatePalletBody,
+	CreatePalletResponse,
+	LikutDialogDataInput,
+	LikutDialogPageModes,
+	LikutPaletteMoves,
+	LikutPalletProducts,
+	LikutPalletValidation,
+	TransferPalletBody,
+} from 'src/app/Interfaces/likut';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
 import { BarcodeService } from 'src/app/services/barcode.service';
@@ -29,17 +38,15 @@ import { v4 as uuid } from 'uuid';
 	],
 })
 export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
-	constructor(
-		public _ss: StoreService,
-		public _likutWarehouse: LikutWarehouseService,
-		private _fb: FormBuilder,
-		private _barcode: BarcodeService,
-		private _bottomPopup: BottomPopupService,
-		@Inject(MAT_DIALOG_DATA)
-		private data: LikutDialogDataInput,
-		private router: Router,
-		private dialog: MatDialog,
-	) {}
+	_ss = inject(StoreService);
+	_likutWarehouse = inject(LikutWarehouseService);
+	private fb = inject(FormBuilder);
+	private _barcode = inject(BarcodeService);
+	private _bottomPopup = inject(BottomPopupService);
+	private router = inject(Router);
+	private dialog = inject(MatDialog);
+
+	constructor(@Inject(MAT_DIALOG_DATA) private data: LikutDialogDataInput) {}
 
 	title$ = new BehaviorSubject<string>(this.data.titleToDisplay || '');
 	buttonText$ = new BehaviorSubject<string>(this.data.buttonText || 'שלח');
@@ -47,7 +54,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	dialogMode$ = new BehaviorSubject<LikutDialogPageModes>(this.data.mode);
 
 	// forms
-	createPalletForm = this._fb.group({
+	createPalletForm = this.fb.group({
 		date: [new Date(), Validators.required],
 		warehouse: [<string | null>'', Validators.required],
 		palletNum: [1, [Validators.required, Validators.max(100_000)]],
@@ -55,17 +62,17 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		printer: [<number | null>null, Validators.required],
 	});
 
-	chooseProductForm = this._fb.nonNullable.group({
+	chooseProductForm = this.fb.nonNullable.group({
 		product: [<string>'', this._likutWarehouse.validateLikutPalletProduct.bind(this._likutWarehouse)],
 	});
-	chooseWarehouseForm = this._fb.group({
+	chooseWarehouseForm = this.fb.group({
 		warehouse: [<string | null>null, Validators.required],
 	});
-	transferOrSendoutPalletForm = this._fb.group({
+	transferOrSendoutPalletForm = this.fb.group({
 		pallet: [<string | null>null, Validators.required],
 	});
 
-	reprintForm = this._fb.group({
+	reprintForm = this.fb.group({
 		pallet: [<string | null>null, Validators.required],
 		printer: [<number | null>null, Validators.required],
 	});
@@ -148,6 +155,8 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		this._barcode.updateCharacters();
 
 		this.handleFilterCharactersFromAllInputs();
+
+		this.handleDataPayload();
 
 		// if (environment.development){
 		// 	this.loadingState$.next('success')
@@ -475,6 +484,40 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	handleDataPayload() {
+		const { startFromWarehouse, startWithPallet } = this.data;
+
+		if (startFromWarehouse) {
+			switch (this.dialogMode$.value) {
+				case 'transfer-chooseWarehouse':
+				case 'transfer-transferPallet':
+					this.chooseWarehouseForm.controls.warehouse.setValue(startFromWarehouse);
+					break;
+
+				default:
+					break;
+			}
+		}
+
+		if (startWithPallet) {
+			switch (this.dialogMode$.value) {
+				case 'transfer-transferPallet':
+					this.palletTransferFormSubmit$.next(startWithPallet);
+					// .pipe(takeUntil(this.destroy$))
+					// .subscribe(pallet => {
+					// 	if (pallet) {
+					// 		this.scannedPallets$.next([...this.scannedPallets$.value, pallet]);
+					// 	}
+					// });
+
+					break;
+
+				default:
+					break;
+			}
+		}
+	}
+
 	handleFilterCharactersFromAllInputs() {
 		// TODO handle both prefix and suffix, currently only prefix
 		const char = this._barcode.barcodePrefixCharacter;
@@ -499,6 +542,18 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		];
 		controls.forEach(initiateSubscription);
 	}
+
+	// convertLikutPalletMovesToLikutPalletValidation(moves: LikutPaletteMoves[]): LikutPalletValidation[] {
+	// 	return moves.map(move => ({
+	// 		PaletteID: move.PaletteID,
+	// 		WarehouseID: move.WarehouseID,
+	// 		CreateDate: move.MoveDate,
+	// 		instock: move.Count,
+	// 		ProductId: move.ProductId,
+	// 		ProductName: move.ProductName,
+	// 		TokefDate: move.TokefDate,
+	// 	}));
+	// }
 
 	private _filter<T>(value: string | number, array: T[], keys: Array<keyof T extends string ? keyof T : never>): T[] {
 		const filterValue = String(value).toLowerCase();

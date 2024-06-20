@@ -341,7 +341,7 @@ export type LikutPaletteMoves = {
 	PaletteID: number;
 	Count: number;
 	MoveDate: Date;
-	WarehouseID: number;
+	WarehouseID: string;
 	Extra1: string | null;
 	Extra2: string | null;
 	Extra3: string | null;
@@ -427,6 +427,8 @@ export type LikutDialogDataInput = {
 	titleToDisplay: string;
 	mode: LikutDialogPageModes;
 	buttonText: string;
+	startFromWarehouse?: string;
+	startWithPallet?: string;
 };
 
 export type LikutDialogPageModes = 'reprint' | 'create-chooseProduct' | 'create-createPallet' | 'transfer-chooseWarehouse' | 'transfer-transferPallet' | 'delete-sendPalletOut' | 'inventory-scan';
@@ -459,6 +461,10 @@ export type LikutWarehouseInventoryDisplayWithScans = LikutWarehouseInventoryDis
 	isScansValid: boolean;
 };
 
+export type LikutWarehouseInventoryDisplayWithScansInstockString = Omit<LikutWarehouseInventoryDisplayWithScans, 'instock'> & {
+	instock: string;
+};
+
 export type LikutWarehouseInventoryPopupWithScanInfo = LikutWarehouseInventoryResponse & {
 	isScanned?: boolean;
 	color?: string;
@@ -479,4 +485,15 @@ export type LikutWarehouseScanInventoryFinishBody = {
 	WarehouseID: string;
 	DocID: string;
 	lines: { PaletteID: number; ProductID: string; PackQTY: number }[];
+};
+
+export type LikutWarehouseMoveResponse = {
+	ID: number;
+	DocID: string;
+	DocType: number;
+	DocCreateDate: string;
+	UserID: string;
+	WarehouseID: string;
+	Status: string;
+	PrintStatus: number;
 };

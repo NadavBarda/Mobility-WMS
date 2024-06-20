@@ -3,7 +3,7 @@
 	<ng-container *ngIf="_likutWarehouse.buttonsAndText$ | async as buttonsAndText">
 		<mat-spinner *ngSwitchCase="'loading'" color="primary"></mat-spinner>
 		<ng-container *ngSwitchCase="'idle'">
-			<div mat-dialog-content [ngSwitch]="dialogMode$ | async" dir="rtl" style="width: 110%">
+			<div mat-dialog-content [ngSwitch]="dialogMode$ | async" dir="rtl" style="padding: 0; width: 100%">
 				<form *ngSwitchCase="'create-chooseProduct'" class="grid" style="font-size: large">
 					<mat-form-field [formGroup]="chooseProductForm">
 						<mat-label>{{ buttonsAndText['create-pallet-product-select-label'] | buttonText }}</mat-label>

@@ -146,12 +146,21 @@ export const defaultButtonsText = {
 	//all-inventory-report
 	'all-inventory-report': 'ספירות מלאי',
 	'all-inventory-report-title': 'ספירות מלאי',
-
+	'all-inventory-report-ID-header': 'מזהה',
+	'all-inventory-report-userID-header': 'סוכן',
+	'all-inventory-report-warehouse-header': 'מחסן',
+	'all-inventory-report-create-date-header': 'תאריך יצירה',
+	'all-inventory-report-productID-header': 'מק"ט',
+	'all-inventory-report-palletID-header': 'משטח',
+	'all-inventory-report-product-name-header': 'שם פריט',
+	'all-inventory-report-org-warehouseID-header': 'מחסן',
 	// general
 	'general-error-sending-request': 'אירעה שגיאה בשליחת הבקשה',
 	'close-button': 'סגור',
 	'required-field': 'שדה חובה',
 };
+
+export type ButtonTextPossibleValues = keyof typeof defaultButtonsText;
 
 @Injectable({
 	providedIn: 'root',
@@ -453,7 +462,7 @@ export class LikutWarehouseService {
 		return this.lastTimePerformedAction < dateToCheckAgainst;
 	}
 
-	checkIfPalletIDValid(palletID: string) {
+	checkIfPalletIDValid(palletID: string | number) {
 		return this._ss.get<LikutPalletValidation>(`${this.apiEntry}/pallets/${palletID}/is-pallet-ok`).pipe(
 			map(res => {
 				if (typeof res === 'string') {
@@ -465,7 +474,7 @@ export class LikutWarehouseService {
 		);
 	}
 
-	checkIfInventoryScanPalletIDValid(palletID: string) {
+	checkIfInventoryScanPalletIDValid(palletID: string | number) {
 		return this._ss.get<LikutPalletValidation>(`${this.apiEntry}/pallets/${palletID}/is-pallet-ok/scan-inventory-check`).pipe(
 			map(res => {
 				if (typeof res === 'string') {
@@ -479,6 +488,12 @@ export class LikutWarehouseService {
 
 	getPalletInventoryReport() {
 		return this._ss.get<LikutWarehouseInventoryResponse>(`${this.apiEntry}/reports/inventory`);
+	}
+	getAllInventoryReport() {
+		return this._ss.get<LikutWarehouseInventoryResponse>(`${this.apiEntry}/reports/all-inventory`);
+	}
+	getAllInventoryReportMovements(movementID: string | number) {
+		return this._ss.get<LikutPaletteMoves>(`${this.apiEntry}/reports/all-inventory/${movementID}`);
 	}
 
 	getInventoryScanReport() {
