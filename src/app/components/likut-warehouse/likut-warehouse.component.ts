@@ -16,33 +16,26 @@ import { LikutWarehouseDialogComponent } from './likut-warehouse-dialog.componen
 const buttonPaths = ['/reprint', '/delete', '/create', '/transfer', '/inventory-scan'] as const;
 type ButtonPaths = typeof buttonPaths[number];
 
-type ButtonItemInput = Omit<Omit<ReportDashboardItemInput, 'text'>, 'path'> & { path: ButtonPaths };
-
-const defaultButton = { ignoreClick: true };
+type ButtonItemInput = { path: ButtonPaths; icon: keyof typeof icons };
 
 const buttonTypesAll: Record<AllLikutWarehouseActions, ButtonItemInput> = {
 	reprint: {
-		...defaultButton,
 		icon: 'pallet-reprint',
 		path: '/reprint',
 	},
 	palletSendOut: {
-		...defaultButton,
 		icon: 'pallet-send-out',
 		path: '/delete',
 	},
 	palletCreate: {
-		...defaultButton,
 		icon: 'create-pallet',
 		path: '/create',
 	},
 	palletTransfer: {
-		...defaultButton,
 		icon: 'pallet-transfer',
 		path: '/transfer',
 	},
 	inventoryScan: {
-		...defaultButton,
 		icon: 'inventory-scan',
 		path: '/inventory-scan',
 	},

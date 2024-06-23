@@ -9,6 +9,7 @@ import {
 	CreatePalletBody,
 	CreatePalletResponse,
 	LikutPaletteMoves,
+	LikutPaletteMovesAllInventory,
 	LikutPalletProducts,
 	LikutPalletValidation,
 	LikutPrinter,
@@ -183,6 +184,7 @@ export class LikutWarehouseService {
 
 	// warehouses = []
 	warehouses$ = new BehaviorSubject<LikutWarehouse[]>([]);
+	warehousesAll$ = new BehaviorSubject<LikutWarehouse[]>([]);
 	warehouseInLocalStorage$ = new BehaviorSubject<string | null>(null);
 	lastWarehouseSelected$ = combineLatest([this.warehouses$, this.warehouseInLocalStorage$]).pipe(
 		map(([warehouses, warehouseInLocalStorage]) => warehouses.find(w => w.WarehouseID === warehouseInLocalStorage) || null),
@@ -253,6 +255,7 @@ export class LikutWarehouseService {
 	updateLocalData() {
 		this.updatePrinters();
 		this.updateWarehouses();
+		this.updateWarehousesAll();
 		this.updateProducts();
 		this.updateButtons();
 	}
@@ -346,6 +349,28 @@ export class LikutWarehouseService {
 				}
 				this.overrideLastTimePerformedAction();
 				this.warehouses$.next(res.recordset);
+			},
+			error: err => {
+				console.error(err);
+				alert('שגיאה בטעינת מחסנים');
+			},
+		});
+	}
+	updateWarehousesAll() {
+		const shouldDisconnect = this.checkIfShouldDisconnect();
+		if (shouldDisconnect) {
+			localStorage.clear();
+			this.router.navigate(['login']);
+			return;
+		}
+		this._ss.get<LikutWarehouse>(`${this.apiEntry}/warehouses-all`).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					console.error(res);
+					return;
+				}
+				this.overrideLastTimePerformedAction();
+				this.warehousesAll$.next(res.recordset);
 			},
 			error: err => {
 				console.error(err);
@@ -493,7 +518,7 @@ export class LikutWarehouseService {
 		return this._ss.get<LikutWarehouseInventoryResponse>(`${this.apiEntry}/reports/all-inventory`);
 	}
 	getAllInventoryReportMovements(movementID: string | number) {
-		return this._ss.get<LikutPaletteMoves>(`${this.apiEntry}/reports/all-inventory/${movementID}`);
+		return this._ss.get<LikutPaletteMovesAllInventory>(`${this.apiEntry}/reports/all-inventory/${movementID}`);
 	}
 
 	getInventoryScanReport() {

@@ -113,6 +113,8 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 				case 'create-createPallet':
 					return !isCreatePalletValid;
 				case 'transfer-chooseWarehouse':
+				case 'transferFromAllInventoryReport':
+				case 'inventory-scan':
 					return !isTransferChooseWarehouseFormValid;
 
 				case 'transfer-transferPallet':
@@ -135,6 +137,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 				'create-createPallet': 'create-pallet-success-message',
 				'transfer-transferPallet': 'pallet-transfer-success-message',
 				'delete-sendPalletOut': 'pallet-send-out-success-message',
+				transferFromAllInventoryReport: 'pallet-transfer-success-message',
 			};
 			if (!modeToTextID[mode]) return '';
 			return buttonsAndText[modeToTextID[mode]].main + (buttonsAndText[modeToTextID[mode]].sub ? ' - ' + buttonsAndText[modeToTextID[mode]].sub : '');
@@ -427,6 +430,10 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 				this.loadingState$.next('success');
 				this.scannedPallets$.next([]);
 				setTimeout(() => {
+					if (this.dialogMode$.value === 'transferFromAllInventoryReport') {
+						this.dialog.closeAll();
+						return;
+					}
 					this.loadingState$.next('idle');
 				}, 3000);
 			},
@@ -471,6 +478,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 				break;
 			case 'delete-sendPalletOut':
 			case 'transfer-transferPallet':
+			case 'transferFromAllInventoryReport':
 				this.sendTransferPalletRequest();
 				break;
 			case 'inventory-scan':
@@ -488,30 +496,22 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		const { startFromWarehouse, startWithPallet } = this.data;
 
 		if (startFromWarehouse) {
-			switch (this.dialogMode$.value) {
-				case 'transfer-chooseWarehouse':
-				case 'transfer-transferPallet':
-					this.chooseWarehouseForm.controls.warehouse.setValue(startFromWarehouse);
-					break;
-
-				default:
-					break;
-			}
+			// switch (this.dialogMode$.value) {
+			// 	case 'transfer-chooseWarehouse':
+			// 	case 'transfer-transferPallet':
+			// 		this.chooseWarehouseForm.controls.warehouse.setValue(startFromWarehouse);
+			// 		break;
+			// 	default:
+			// 		break;
+			// }
 		}
 
 		if (startWithPallet) {
 			switch (this.dialogMode$.value) {
-				case 'transfer-transferPallet':
-					this.palletTransferFormSubmit$.next(startWithPallet);
-					// .pipe(takeUntil(this.destroy$))
-					// .subscribe(pallet => {
-					// 	if (pallet) {
-					// 		this.scannedPallets$.next([...this.scannedPallets$.value, pallet]);
-					// 	}
-					// });
+				case 'transferFromAllInventoryReport':
+					this.scannedPallets$.next([startWithPallet]);
 
 					break;
-
 				default:
 					break;
 			}
