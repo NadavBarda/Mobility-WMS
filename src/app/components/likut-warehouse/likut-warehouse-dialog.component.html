@@ -3,7 +3,7 @@
 	<ng-container *ngIf="_likutWarehouse.buttonsAndText$ | async as buttonsAndText">
 		<mat-spinner *ngSwitchCase="'loading'" color="primary"></mat-spinner>
 		<ng-container *ngSwitchCase="'idle'">
-			<div mat-dialog-content [ngSwitch]="dialogMode$ | async" dir="rtl" style="width: 110%">
+			<div mat-dialog-content [ngSwitch]="dialogMode$ | async" dir="rtl" style="padding: 0; width: 100%">
 				<form *ngSwitchCase="'create-chooseProduct'" class="grid" style="font-size: large">
 					<mat-form-field [formGroup]="chooseProductForm">
 						<mat-label>{{ buttonsAndText['create-pallet-product-select-label'] | buttonText }}</mat-label>
@@ -33,6 +33,35 @@
 						</mat-select>
 						<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 					</mat-form-field>
+				</form>
+				<form [formGroup]="chooseWarehouseForm" *ngSwitchCase="'transferFromAllInventoryReport'" class="grid" style="font-size: large">
+					<mat-form-field>
+						<mat-label>{{ buttonsAndText['pallet-transfer-warehouse-select-label'] | buttonText }}</mat-label>
+						<mat-select formControlName="warehouse" [placeholder]="buttonsAndText['pallet-transfer-warehouse-select-placeholder'] | buttonText">
+							<mat-option *ngFor="let warehouse of _likutWarehouse.warehousesAll$ | async" [value]="warehouse.WarehouseID">
+								{{ warehouse.WarehouseName }}
+							</mat-option>
+						</mat-select>
+						<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
+					</mat-form-field>
+					<div class="flex flex-column gap" *ngIf="scannedPallets$ | async as pallets">
+						<div class="row flex justify-between" *ngFor="let pallet of pallets">
+							<div class="flex" style="max-height: 80px; flex: 1">
+								<img appFallbackSrc crossorigin="anonymous" style="width: 100%; object-fit: contain" alt="product" [src]="imageUrl + '/' + pallet.ProductId + '.jpg'" />
+							</div>
+							<div class="flex flex-column justify-center align-center" style="flex: 1">
+								<span>
+									<b>{{ buttonsAndText['pallet-transfer-pallet-list-productID-label'] | buttonText }}:</b> {{ pallet.ProductId }}
+								</span>
+								<span>
+									<b>{{ buttonsAndText['pallet-transfer-pallet-list-palletID-label'] | buttonText }}:</b> {{ pallet.PaletteID }}
+								</span>
+								<span>
+									<b>{{ buttonsAndText['pallet-transfer-pallet-list-tokef-label'] | buttonText }}:</b> {{ pallet.TokefDate | date : 'dd/MM/yy' : 'GMT' }}
+								</span>
+							</div>
+						</div>
+					</div>
 				</form>
 				<form [formGroup]="chooseWarehouseForm" *ngSwitchCase="'inventory-scan'" class="grid" style="font-size: large">
 					<mat-form-field>

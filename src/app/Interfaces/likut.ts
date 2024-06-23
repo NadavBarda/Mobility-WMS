@@ -340,13 +340,30 @@ export type LikutPaletteMoves = {
 	MoveID: number;
 	PaletteID: number;
 	Count: number;
-	MoveDate: Date;
-	WarehouseID: number;
+	MoveDate: string;
+	WarehouseID: string;
 	Extra1: string | null;
 	Extra2: string | null;
 	Extra3: string | null;
 	UserID: string | null;
 	Color: string | null;
+};
+
+export type LikutPaletteMovesAllInventory = LikutPaletteMoves & {
+	Quantity: number;
+	instock: number;
+	PackQTY: number;
+	CreateDate: string;
+	OrgWarehouseID: string;
+	ProductName: string;
+	ProductID: string;
+	TokefDate: string;
+};
+
+export type LikutPaletteMovesAllInventoryDisplay = LikutPaletteMovesAllInventory & {
+	isOtherWarehouse: boolean;
+	isOtherWarehouseAndNewItem: boolean;
+	isWarehouse99: boolean;
 };
 
 export type LikutPalette = {
@@ -427,9 +444,19 @@ export type LikutDialogDataInput = {
 	titleToDisplay: string;
 	mode: LikutDialogPageModes;
 	buttonText: string;
+	startFromWarehouse?: string;
+	startWithPallet?: LikutPalletValidation;
 };
 
-export type LikutDialogPageModes = 'reprint' | 'create-chooseProduct' | 'create-createPallet' | 'transfer-chooseWarehouse' | 'transfer-transferPallet' | 'delete-sendPalletOut' | 'inventory-scan';
+export type LikutDialogPageModes =
+	| 'reprint'
+	| 'create-chooseProduct'
+	| 'create-createPallet'
+	| 'transfer-chooseWarehouse'
+	| 'transfer-transferPallet'
+	| 'delete-sendPalletOut'
+	| 'inventory-scan'
+	| 'transferFromAllInventoryReport';
 
 export type LikutWarehouseInventoryResponse = {
 	PaletteID: number;
@@ -459,6 +486,10 @@ export type LikutWarehouseInventoryDisplayWithScans = LikutWarehouseInventoryDis
 	isScansValid: boolean;
 };
 
+export type LikutWarehouseInventoryDisplayWithScansInstockString = Omit<LikutWarehouseInventoryDisplayWithScans, 'instock'> & {
+	instock: string;
+};
+
 export type LikutWarehouseInventoryPopupWithScanInfo = LikutWarehouseInventoryResponse & {
 	isScanned?: boolean;
 	color?: string;
@@ -479,4 +510,15 @@ export type LikutWarehouseScanInventoryFinishBody = {
 	WarehouseID: string;
 	DocID: string;
 	lines: { PaletteID: number; ProductID: string; PackQTY: number }[];
+};
+
+export type LikutWarehouseMoveResponse = {
+	ID: number;
+	DocID: string;
+	DocType: number;
+	DocCreateDate: string;
+	UserID: string;
+	WarehouseID: string;
+	Status: string;
+	PrintStatus: number;
 };

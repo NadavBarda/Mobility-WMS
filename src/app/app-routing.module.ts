@@ -220,7 +220,13 @@ const routes: Routes = [
 						path: 'reports',
 						children: [
 							{ path: 'inventory', component: LikutWarehouseReportsComponent },
-							{ path: 'all-inventory', component: LikutWarehouseReportsComponent },
+							{
+								path: 'all-inventory',
+								children: [
+									{ path: '', component: LikutWarehouseReportsComponent },
+									{ path: ':moveID', component: LikutWarehouseReportsComponent },
+								],
+							},
 						],
 					},
 				],
