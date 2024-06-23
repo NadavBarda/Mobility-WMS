@@ -7,6 +7,8 @@ import { BehaviorSubject, catchError, combineLatest, concatMap, filter, iif, map
 import {
 	LikutDialogDataInput,
 	LikutPaletteMoves,
+	LikutPaletteMovesAllInventory,
+	LikutPaletteMovesAllInventoryDisplay,
 	LikutPalletValidation,
 	LikutWarehouse,
 	LikutWarehouseInventoryDisplay,
@@ -68,6 +70,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 				case 'inventory-scan':
 					return buttonsAndText['inventory-scan-title'];
 				case 'all-inventory-report':
+				case 'all-inventory-report-specific-movement':
 					return buttonsAndText['all-inventory-report-title'];
 
 				default:
@@ -78,6 +81,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	showFilterPopup = false;
 
 	shouldDisplaySearchAndFilter$ = this.pageMode$.pipe(map(mode => mode !== 'inventory-scan'));
+	specificMovementID$ = new BehaviorSubject<string | null>(null);
 
 	readonly defaultBodyClass = 'report-table__table-body-quantity';
 	readonly defaultHeaderClass = 'report-table__table-head-quantity';
@@ -252,7 +256,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	windowWidth = window.innerWidth;
 
 	inventory$ = new BehaviorSubject<LikutWarehouseInventoryPopupWithScanInfo[]>([]);
-	inventoryMovements$ = new BehaviorSubject<LikutPaletteMoves[]>([]);
+	inventoryMovements$ = new BehaviorSubject<LikutPaletteMovesAllInventory[]>([]);
 
 	selectedLines$ = new BehaviorSubject<Array<LikutWarehouseInventoryPopupWithScanInfo>>([]);
 
@@ -305,13 +309,28 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		this.form.controls.search.valueChanges.pipe(startWith('')),
 	]).pipe(
 		map(([inventory, warehouses, search]) => {
-			let values = inventory;
+			let values: LikutPaletteMovesAllInventoryDisplay[] = inventory.map(i => ({
+				...i,
+				isOtherWarehouse: i.OrgWarehouseID !== i.WarehouseID,
+				isWarehouse99: i.OrgWarehouseID === '99',
+				// TODO currently, implementation for this is not done, so we just set it to false. Eventually, this scenario should be handled.
+				isOtherWarehouseAndNewItem: false,
+			}));
+
 			if (warehouses.length) {
-				values = values.filter(v => warehouses.includes(v.WarehouseID));
+				values = values.filter(v => warehouses.includes(v.OrgWarehouseID));
 			}
 			if (search) {
 				const formatted = search.toLowerCase().trim();
-				values = values.filter(v => v.WarehouseID?.toLowerCase().includes(formatted) || v.UserID?.toLowerCase().includes(formatted));
+				values = values.filter(
+					v =>
+						v.WarehouseID?.toLowerCase().includes(formatted) ||
+						v.OrgWarehouseID?.toLowerCase().includes(formatted) ||
+						v.UserID?.toLowerCase().includes(formatted) ||
+						String(v.PaletteID).toLowerCase().includes(formatted) ||
+						v.ProductName?.toLowerCase().includes(formatted) ||
+						v.ProductID?.toLowerCase().includes(formatted),
+				);
 			}
 			return values;
 		}),
@@ -350,6 +369,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 				inventory.reduce((acc, curr) => {
 					const key = `${curr.ProductId}`;
 					const record = acc[key] || this.createInventoryScanRecord(curr, { isOtherWarehouseAndNewItem: false, scannedPallets: scannedPallets[key], selectedWarehouse });
+					acc[key] = record;
 					record.totalScanned = scannedPallets[key]?.length || 0;
 					const tokef = new Date(curr.TokefDate);
 					record.instock += curr.instock;
@@ -394,7 +414,10 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		}),
 	);
 
-	warehouses$ = this.inventory$.pipe(map(inventory => Array.from(new Set(inventory.map(i => i.WarehouseID)))));
+	warehouses$ = merge(this.inventory$, this.inventoryMovements$).pipe(
+		filter(inventory => inventory.length > 0),
+		map(inventory => (this.isRowPalletMovement(inventory[0]) ? Array.from(new Set(inventory.map(i => i.OrgWarehouseID))) : Array.from(new Set(inventory.map(i => i.WarehouseID))))),
+	);
 
 	destroy$ = new Subject<void>();
 
@@ -432,6 +455,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 
 		if (location.pathname.includes('all-inventory/')) {
 			this.pageMode$.next('all-inventory-report-specific-movement');
+			this.specificMovementID$.next(this.route.snapshot.paramMap.get('moveID'));
 		}
 
 		this.getInventoryReport();
@@ -480,10 +504,15 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		this.form.reset();
 	}
 
-	resolveHandlePopupClick(line: LikutWarehouseInventoryDisplayWithScansInstockString | LikutPaletteMoves | null) {
+	resolveHandlePopupClick(line: LikutWarehouseInventoryDisplayWithScansInstockString | LikutPaletteMovesAllInventory | null) {
+		if (!line) {
+			this.selectedLines$.next([]);
+			this.isHistoryPopupOpen$.next(false);
+			return;
+		}
 		if (this.isRowPalletMovement(line)) {
 			if (this.pageMode$.value === 'all-inventory-report-specific-movement') {
-				this.openMovementPopup({ warehouseID: line.WarehouseID, palletID: line.PaletteID });
+				this.openMovementPopup({ pallet: line });
 			}
 			return;
 		}
@@ -491,11 +520,6 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		if (this.pageMode$.value === 'all-inventory-report') {
 			const row = line as unknown as LikutWarehouseMoveResponse;
 			this.router.navigate([row.ID], { relativeTo: this.route });
-			return;
-		}
-		if (!line) {
-			this.selectedLines$.next([]);
-			this.isHistoryPopupOpen$.next(false);
 			return;
 		}
 
@@ -830,20 +854,21 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		};
 	}
 
-	openMovementPopup(body: { warehouseID: string; palletID: number }) {
-		const { warehouseID, palletID } = body;
+	openMovementPopup(body: { pallet: LikutPaletteMovesAllInventory }) {
+		const { pallet } = body;
 		let data: LikutDialogDataInput = {
 			buttonText: '',
 			titleToDisplay: '',
-			mode: 'transfer-transferPallet',
-			startFromWarehouse: warehouseID,
-			startWithPallet: String(palletID),
+			mode: 'transferFromAllInventoryReport',
+			startWithPallet: this.createLikutValidationFromLikutMovesAllInventory(pallet),
 		};
+
+		this._likutWarehouse.updateWarehousesAll();
 
 		// get title from observable, but before the switch statement
 		this._likutWarehouse.buttonsAndText$.pipe(take(1)).subscribe(val => {
-			const titleToDisplay = this.buttonsAndText(val['pallet-transfer-title']);
-			const buttonText = this.buttonsAndText(val['pallet-transfer-confirm-button']);
+			const titleToDisplay = this.buttonsAndText(val['pallet-transfer-title-next-stage']);
+			const buttonText = this.buttonsAndText(val['pallet-transfer-title-next-stage-button']);
 			data = { ...data, titleToDisplay, buttonText };
 		});
 
@@ -871,7 +896,21 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		return '';
 	}
 
-	isRowPalletMovement(row: LikutWarehouseInventoryDisplayWithScansInstockString | LikutWarehouseInventoryDisplay | LikutPaletteMoves): row is LikutPaletteMoves {
+	createLikutValidationFromLikutMovesAllInventory(row: LikutPaletteMovesAllInventory): LikutPalletValidation {
+		return {
+			ProductId: row.ProductID,
+			ProductName: row.ProductName,
+			WarehouseID: row.OrgWarehouseID,
+			TokefDate: new Date(row.TokefDate),
+			CreateDate: new Date(row.CreateDate),
+			instock: row.instock,
+			PaletteID: row.PaletteID,
+		};
+	}
+
+	isRowPalletMovement(
+		row: LikutWarehouseInventoryDisplayWithScansInstockString | LikutWarehouseInventoryPopupWithScanInfo | LikutWarehouseInventoryDisplay | LikutPaletteMovesAllInventory,
+	): row is LikutPaletteMovesAllInventory {
 		return 'MoveID' in row;
 	}
 }

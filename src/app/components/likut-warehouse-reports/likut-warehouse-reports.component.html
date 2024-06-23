@@ -76,6 +76,7 @@
 									</mat-select>
 								</mat-form-field>
 							</form>
+							<h3 class="text-align-center" *ngIf="specificMovementID$ | async as specificMovement">מזהה תנועה: {{ specificMovement }}</h3>
 							<ng-template #inventoryScanSubmitBlock>
 								<div class="flex justify-center" *ngIf="anyScanned$ | async" style="margin-bottom: 30px">
 									<button mat-raised-button color="primary" (click)="isHistoryPopupOpen$.next(true)">{{ openScanHistoryButtonTitle$ | async }}</button>
