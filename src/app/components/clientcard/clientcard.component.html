@@ -423,10 +423,10 @@
 			<ng-template #nativeDateFormControlBlock>
 				<label for="date">בחר תאריך</label>
 				<input type="datetime-local" formControlName="date" name="date" />
-				<ng-container *ngIf="newMaslulForm.get('date').touched">
-					<span class="valid-color" *ngIf="newMaslulForm.get('date').valid">תאריך תקין</span>
-					<span class="invalid-color" *ngIf="newMaslulForm.get('date').invalid">תאריך לא תקין</span>
-				</ng-container>
+
+				<span [class]="(newMaslulForm.get('date').valid ? 'valid' : 'invalid') + '-color'" style="min-height: 1rem">
+					{{ newMaslulForm.get('date').touched || newMaslulForm.get('date').dirty ? (newMaslulForm.get('date').valid ? 'תאריך תקין' : 'תאריך לא תקין') : '' }}
+				</span>
 			</ng-template>
 			<div class="row gap justify-align-center">
 				<button mat-raised-button type="submit" color="primary">אישור</button>

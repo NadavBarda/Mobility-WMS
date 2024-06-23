@@ -78,6 +78,8 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 	remarkControl = new FormControl('', { nonNullable: true });
 	isClientRemarkPopupOpen$ = new BehaviorSubject(false);
 
+	// maslulFromMemory;
+
 	ngOnInit(): void {
 		this._mismachim.docTypes = [];
 		this._mismachim.allMismachimClient = [];
@@ -94,6 +96,14 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		if (this.Admin && this.Admin.includes('b2b')) {
 			this.isB2BAgent = true;
 		}
+
+		// if (this.canCreateNewMaslul) {
+		// 	const maslul = localStorage.getItem('Maslul');
+		// 	if (maslul) {
+		// 		this.maslulFromMemory = JSON.parse(decompress(maslul));
+		// 		console.log(this.maslulFromMemory);
+		// 	}
+		// }
 
 		this.handleSetupMaslulForm();
 
