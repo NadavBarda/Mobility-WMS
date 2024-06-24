@@ -6,7 +6,7 @@ import { Location } from '@angular/common';
 import { TextService } from 'src/app/services/text.service';
 import { EmailRadioValues } from '../teuda/teuda.component';
 import { UserService } from 'src/app/services/user.service';
-import { BehaviorSubject, Observable, Subject, combineLatest, map, startWith, takeUntil } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, map, startWith, takeUntil, take } from 'rxjs';
 import { SeeOneHov } from 'src/app/Interfaces/SQL-reports-responses';
 import { SearchInputComponent } from '../search-input/search-input.component';
 import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
@@ -59,7 +59,13 @@ export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestro
 	public Admin;
 
 	allProducts$ = new BehaviorSubject<Product[]>([]);
-	allProductsRecord$ = this.allProducts$.pipe(map(products => products.reduce((acc, product) => ({ ...acc, [product.ProductId]: product }), {})));
+	allProductsRecord$ = this.allProducts$.pipe(
+		map(products =>
+			this._ss.AllProductsFromLocalStorageDictionaryByProductID
+				? this._ss.AllProductsFromLocalStorageDictionaryByProductID
+				: products.reduce((acc, product) => ({ ...acc, [product.ProductId]: product }), {}),
+		),
+	);
 
 	destroy$ = new Subject<void>();
 
@@ -73,11 +79,23 @@ export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestro
 			this.emailRadios.setValue('custom');
 		}
 
-		const products = localStorage.getItem('Products');
+		if (!this._ss.AllProductsFromLocalStorage) {
+			const allProducts = localStorage.getItem('AllProducts');
 
-		if (products) {
-			this.allProducts$.next(JSON.parse(decompress(products)));
+			if (allProducts === null) {
+				this.router.navigate(['clients']);
+				return;
+			}
+
+			const parsed = JSON.parse(decompress(allProducts) ?? '[]');
+			this.allProducts$.next(parsed);
+			this._ss.AllProductsFromLocalStorage = parsed;
+			this._ss.createAllProductsDictionary();
+		} else {
+			this.allProducts$.next(this._ss.AllProductsFromLocalStorage);
 		}
+
+		this.markProductsWithItemPicName();
 
 		window.scrollTo(0, 0);
 
@@ -165,7 +183,7 @@ export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestro
 	}
 
 	determineIfClientHasEmail() {
-		this.clientHasEmail = Boolean(this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail);
+		this.clientHasEmail = !this.OneClientInfo || Boolean(this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail);
 	}
 
 	loadingEmailSend = false;
@@ -199,6 +217,14 @@ export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestro
 				alert('ישנה תקלת תקשורת, אנא נסה שנית או מאוחר יותר.');
 				this.loadingEmailSend = false;
 			},
+		});
+	}
+
+	markProductsWithItemPicName() {
+		this.allProductsRecord$.pipe(take(1)).subscribe(allProductsRecord => {
+			for (const product of this.EachClientEachHov$.value) {
+				product.ItemPicName ||= allProductsRecord[product.DocItemCode]?.ItemPicName;
+			}
 		});
 	}
 }

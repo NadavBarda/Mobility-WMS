@@ -219,7 +219,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			const ls5 = localStorage.getItem('AllProducts');
 
 			if (ls5 !== null) {
-				this._ss.ProductCompany = JSON.parse(decompress(ls5));
+				this._ss.AllProductsFromLocalStorage = JSON.parse(decompress(ls5));
 			}
 			// }
 		}

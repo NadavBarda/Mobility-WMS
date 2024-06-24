@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
@@ -11,7 +11,7 @@ import { StoreService } from 'src/app/services/store.service';
 	templateUrl: './brands-table.component.html',
 	styleUrls: ['./brands-table.component.scss'],
 })
-export class BrandsTableComponent implements OnInit {
+export class BrandsTableComponent implements OnInit, OnDestroy {
 	constructor(private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
 
 	toogleInput = false;

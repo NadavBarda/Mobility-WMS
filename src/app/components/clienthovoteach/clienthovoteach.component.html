@@ -104,12 +104,7 @@
 						</div>
 						<div class="client__product-block-row client__product-block-row_border row">
 							<div class="client__product-block-col client__product-block-col_image image">
-								<img
-									src="{{ this._ss.CustomerInformation.CustImageDomain }}/{{ eceo.ItemPicName }}.jpg"
-									class="ItemPic"
-									onerror="this.onerror=null; this.src='/assets/images/no-product-icon.svg'"
-									alt="photo"
-								/>
+								<img [src]="eceo.DocItemCode || eceo.ItemPicName | custImage" class="ItemPic" onerror="this.onerror=null; this.src='/assets/images/no-product-icon.svg'" alt="photo" />
 							</div>
 							<div class="client__product-block-col client__product-block-col_text">
 								<div class="row">

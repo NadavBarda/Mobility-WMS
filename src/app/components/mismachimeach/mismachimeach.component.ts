@@ -11,7 +11,7 @@ import { decompress } from 'lz-string';
 import { Order } from 'src/app/Interfaces/order';
 import { Mismachim, MismachimEach, MismachimEachDuplicateResponse } from 'src/app/Interfaces/mismachim';
 import { environment } from 'src/environments/environment';
-import { BehaviorSubject, combineLatest, map, Observable, startWith, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, Observable, startWith, Subject, take } from 'rxjs';
 import { OrderState } from 'src/app/Interfaces/all-products';
 import { SearchInputComponent } from '../search-input/search-input.component';
 import { genericSearchingFunction, genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
@@ -80,7 +80,13 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 
 	custImageServer = this._ss.CustomerInformation.CustImageDomain;
 	allProducts$ = new BehaviorSubject<Product[]>([]);
-	allProductsRecord$ = this.allProducts$.pipe(map(products => products.reduce((acc, product) => ({ ...acc, [product.ProductId]: product }), {})));
+	allProductsRecord$ = this.allProducts$.pipe(
+		map(products =>
+			this._ss.AllProductsFromLocalStorageDictionaryByProductID
+				? this._ss.AllProductsFromLocalStorageDictionaryByProductID
+				: products.reduce((acc, product) => ({ ...acc, [product.ProductId]: product }), {}),
+		),
+	);
 
 	ngOnInit(): void {
 		if (this._ss.OneClientInfo === null) {
@@ -88,14 +94,21 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 			return;
 		}
 
-		const allProducts = localStorage.getItem('AllProducts');
+		if (!this._ss.AllProductsFromLocalStorage) {
+			const allProducts = localStorage.getItem('AllProducts');
 
-		if (allProducts === null) {
-			this.router.navigate(['clients']);
-			return;
+			if (allProducts === null) {
+				this.router.navigate(['clients']);
+				return;
+			}
+
+			const parsed = JSON.parse(decompress(allProducts) ?? '[]');
+			this.allProducts$.next(parsed);
+			this._ss.AllProductsFromLocalStorage = parsed;
+			this._ss.createAllProductsDictionary();
+		} else {
+			this.allProducts$.next(this._ss.AllProductsFromLocalStorage);
 		}
-
-		this.allProducts$.next(JSON.parse(decompress(allProducts) ?? '[]'));
 
 		this.showItemInPack = this._ss.CustomerInformation.HideQuantityInPack !== '1';
 
@@ -111,8 +124,12 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 				return;
 			}
 
+			if (!res.recordset?.length) return;
+
 			this.EachClientEachOrder = res.recordset;
 			this.EachClientEachOrder$.next(this.EachClientEachOrder);
+
+			this.markProductsWithItemPicName();
 
 			if (this.canDuplicate) {
 				const { DocCustCode, AgentId, Company, DocCreateDate, DocDocNum, DocDocType } = this.EachClientEachOrder[0];
@@ -230,6 +247,14 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 				alert('ישנה תקלת תקשורת, אנא נסה שנית או מאוחר יותר.');
 				this.loadingEmailSend = false;
 			},
+		});
+	}
+
+	markProductsWithItemPicName() {
+		this.allProductsRecord$.pipe(take(1)).subscribe(allProductsRecord => {
+			for (const product of this.EachClientEachOrder$.value) {
+				product.ItemPicName ||= allProductsRecord[product.DocItemCode]?.ItemPicName;
+			}
 		});
 	}
 

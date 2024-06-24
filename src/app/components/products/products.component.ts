@@ -918,7 +918,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 									localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
 
-									this._ss.ProductCompany = res.recordset;
+									this._ss.AllProductsFromLocalStorage = res.recordset;
+									this._ss.createAllProductsDictionary();
 
 									this.updatingProducts = false;
 
@@ -937,26 +938,26 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 
 			this.AllProductsSearch = [];
-			for (let x = 0; x < this._ss.ProductCompany.length; x++) {
-				if (this._ss.ProductCompany[x].company === this._ss.OneClientInfo.company) {
-					this._ss.ProductCompany[x].NumOfTimes = 0;
-					this._ss.ProductCompany[x].DocNetPrice = 0;
-					this._ss.ProductCompany[x].DocPrice = 0;
-					this._ss.ProductCompany[x].DocDiscount = 0;
-					this._ss.ProductCompany[x].docquantity = 0;
-					let strid = this._ss.ProductCompany[x].ProductId;
-					// this._ss.ProductCompany[x].Product_Name = str.toString().toLowerCase()
-					this._ss.ProductCompany[x].ProductId = strid.toString().toLowerCase();
-					this._ss.ProductCompany[x].present = { icon: true, showContent: false };
-					this._ss.ProductCompany[x].TeudaQuantity = 0;
-					this._ss.ProductCompany[x].TeudaPackQuantity = 0;
-					this._ss.ProductCompany[x].TeudaBonusQuantity = 0;
-					this._ss.ProductCompany[x].ChangePrice = this._ss.ProductCompany[x].NetPrice;
-					this._ss.ProductCompany[x].ChangeDiscount = this._ss.ProductCompany[x].discount;
-					this._ss.ProductCompany[x].TeudaTotalRow = 0;
-					this._ss.ProductCompany[x].Heara = '';
-					this._ss.ProductCompany[x].ShowPrice = this._ss.ProductCompany[x].Price;
-					this.AllProductsSearch.push(this._ss.ProductCompany[x]);
+			for (let x = 0; x < this._ss.AllProductsFromLocalStorage.length; x++) {
+				if (this._ss.AllProductsFromLocalStorage[x].company === this._ss.OneClientInfo.company) {
+					this._ss.AllProductsFromLocalStorage[x].NumOfTimes = 0;
+					this._ss.AllProductsFromLocalStorage[x].DocNetPrice = 0;
+					this._ss.AllProductsFromLocalStorage[x].DocPrice = 0;
+					this._ss.AllProductsFromLocalStorage[x].DocDiscount = 0;
+					this._ss.AllProductsFromLocalStorage[x].docquantity = 0;
+					let strid = this._ss.AllProductsFromLocalStorage[x].ProductId;
+					// this._ss.AllProductsFromLocalStorage[x].Product_Name = str.toString().toLowerCase()
+					this._ss.AllProductsFromLocalStorage[x].ProductId = strid.toString().toLowerCase();
+					this._ss.AllProductsFromLocalStorage[x].present = { icon: true, showContent: false };
+					this._ss.AllProductsFromLocalStorage[x].TeudaQuantity = 0;
+					this._ss.AllProductsFromLocalStorage[x].TeudaPackQuantity = 0;
+					this._ss.AllProductsFromLocalStorage[x].TeudaBonusQuantity = 0;
+					this._ss.AllProductsFromLocalStorage[x].ChangePrice = this._ss.AllProductsFromLocalStorage[x].NetPrice;
+					this._ss.AllProductsFromLocalStorage[x].ChangeDiscount = this._ss.AllProductsFromLocalStorage[x].discount;
+					this._ss.AllProductsFromLocalStorage[x].TeudaTotalRow = 0;
+					this._ss.AllProductsFromLocalStorage[x].Heara = '';
+					this._ss.AllProductsFromLocalStorage[x].ShowPrice = this._ss.AllProductsFromLocalStorage[x].Price;
+					this.AllProductsSearch.push(this._ss.AllProductsFromLocalStorage[x]);
 				}
 			}
 

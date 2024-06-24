@@ -76,7 +76,7 @@
 						<div class="client-profile__button-image image">
 							<img src="/assets/images/meeting_32.png" alt="image" />
 						</div>
-						<span class="client-profile__button-text">הערות אישיות</span>
+						<span class="client-profile__button-text">הערות שלי</span>
 					</div>
 					<div
 						class="client-profile__button col"
@@ -88,7 +88,7 @@
 						<div class="client-profile__button-image client-profile__button-image_big image" style="max-width: unset; width: 14px">
 							<img src="/assets/images/meeting_32.png" alt="image" />
 						</div>
-						<span class="client-profile__button-text">קבע פגישה</span>
+						<span class="client-profile__button-text">פגישה</span>
 					</div>
 				</div>
 				<div class="client-profile__block row clickable" (click)="ShowContacts = true" *ngIf="!isPartOfPopup">
@@ -364,7 +364,7 @@
 			<textarea [formControl]="remarkControl" style="font-weight: 800; font-size: 18px" name="clientRemark" id="clientRemark" cols="24" rows="10" dir="rtl"></textarea>
 		</div>
 		<div class="client-profile__popup-block row">
-			<button class="client-profile__popup-button" (click)="isClientRemarkPopupOpen$.next(false)" style="margin: auto; background-color: red">סגור</button>
+			<button class="client-profile__popup-button" (click)="isClientRemarkPopupOpen$.next(false)" style="margin: auto; background-color: red; color: white">סגור</button>
 		</div>
 	</div>
 </div>
