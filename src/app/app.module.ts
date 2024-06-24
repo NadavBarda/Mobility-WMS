@@ -177,6 +177,7 @@ import { ButtonTextPipe } from './Pipes/button-text.pipe';
 import { ClientWalkOrderComponent } from './components/client-walk-order/client-walk-order.component';
 import { ClientWalkDialogComponent } from './components/client-walk-order/dialog/dialog.component';
 import { CustImagePipe } from './Pipes/cust-image.pipe';
+import { CountToTextPipe } from './Pipes/count-to-text.pipe';
 
 @NgModule({
 	declarations: [
@@ -336,6 +337,7 @@ import { CustImagePipe } from './Pipes/cust-image.pipe';
 		ClientWalkOrderComponent,
 		ClientWalkDialogComponent,
   CustImagePipe,
+  CountToTextPipe,
 	],
 	imports: [
 		BrowserModule,

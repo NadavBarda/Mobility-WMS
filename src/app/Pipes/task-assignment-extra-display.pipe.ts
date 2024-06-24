@@ -12,9 +12,9 @@ export class TaskAssignmentExtraDisplayPipe implements PipeTransform {
 		let output = '';
 
 		for (const number of this._truckDistribution.reportShowExtras) {
-			const text = value['Extra'+number];
+			const text = value['Extra' + number];
 
-			output += text ? ' |   '+text : '';
+			output += text ? ' |   ' + text : '';
 		}
 
 		return output;

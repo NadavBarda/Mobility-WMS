@@ -358,6 +358,7 @@ export type LikutPaletteMovesAllInventory = LikutPaletteMoves & {
 	ProductName: string;
 	ProductID: string;
 	TokefDate: string;
+	Color: string | null;
 };
 
 export type LikutPaletteMovesAllInventoryDisplay = LikutPaletteMovesAllInventory & {
@@ -438,6 +439,8 @@ export type LikutPalletValidation = {
 	TokefDate: Date;
 	ProductName: string;
 	ProductId: string;
+	PackQTY: number;
+	color: string;
 };
 
 export type LikutDialogDataInput = {
@@ -467,6 +470,7 @@ export type LikutWarehouseInventoryResponse = {
 	ProductName: string | null;
 	ProductId: string | null;
 	PackQTY: number;
+	Color: string | null;
 };
 
 export type LikutWarehouseInventoryDisplay = {
@@ -476,6 +480,7 @@ export type LikutWarehouseInventoryDisplay = {
 	TokefDate: Date;
 	instock: LikutWarehouseInventoryResponse['instock'];
 	PackQTY: LikutWarehouseInventoryResponse['PackQTY'];
+	Color: LikutWarehouseInventoryResponse['Color'];
 };
 
 export type LikutWarehouseInventoryDisplayWithScans = LikutWarehouseInventoryDisplay & {
