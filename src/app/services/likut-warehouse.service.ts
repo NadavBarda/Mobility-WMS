@@ -155,6 +155,19 @@ export const defaultButtonsText = {
 	'all-inventory-report-palletID-header': 'משטח',
 	'all-inventory-report-product-name-header': 'שם פריט',
 	'all-inventory-report-org-warehouseID-header': 'מחסן',
+
+	//pallet-movements-report
+	'pallet-movements-report': 'תנועות משטחים',
+	'pallet-movements-report-title': 'תנועות משטחים',
+	'pallet-movements-report-palletID-header': 'משטח',
+	'pallet-movements-report-productID-header': 'מק"ט',
+	'pallet-movements-report-product-name-header': 'שם פריט',
+	'pallet-movements-report-warehouseID-header': 'מחסן',
+	'pallet-movements-report-moveID-label': 'מזהה תנועה',
+	'pallet-movements-report-count-label': 'סוג תנועה',
+	'pallet-movements-report-move-date-label': 'תאריך',
+	'pallet-movements-report-userID-label': 'משתמש',
+
 	// general
 	'general-error-sending-request': 'אירעה שגיאה בשליחת הבקשה',
 	'close-button': 'סגור',
@@ -519,6 +532,14 @@ export class LikutWarehouseService {
 	}
 	getAllInventoryReportMovements(movementID: string | number) {
 		return this._ss.get<LikutPaletteMovesAllInventory>(`${this.apiEntry}/reports/all-inventory/${movementID}`);
+	}
+
+	getAllPalletMovementsReport() {
+		return this._ss.get<LikutPalletValidation>(`${this.apiEntry}/reports/pallet-movements`);
+	}
+
+	getPalletMovementsReport(palletID: string | number) {
+		return this._ss.get<LikutPaletteMoves>(`${this.apiEntry}/reports/pallet-movements/${palletID}`);
 	}
 
 	getInventoryScanReport() {

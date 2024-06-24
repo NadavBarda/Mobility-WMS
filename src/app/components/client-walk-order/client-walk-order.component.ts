@@ -87,8 +87,8 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 
 			if (day) {
 				objectsWithWalkOrderValue.sort((a, b) => {
-					if (a[day] && !b[day]) return -1;
-					if (!a[day] && b[day]) return 1;
+					if (+a[day] && !+b[day]) return -1;
+					if (!+a[day] && +b[day]) return 1;
 					return 0;
 				});
 			}

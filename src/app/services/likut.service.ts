@@ -34,6 +34,7 @@ import { TextService } from './text.service';
 import { Time } from './util.service';
 import { nanoid } from 'nanoid';
 import { FormControl } from '@angular/forms';
+import { environment } from 'src/environments/environment';
 
 export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'melaketf', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
 
@@ -142,6 +143,8 @@ export class LikutService {
 	canSeeLikutWarehouseInventoryReport = false;
 
 	canSeeLikutWarehouseAllInventoryReport = false;
+
+	canSeeLikutWarehousePalletMovementReport = false;
 
 	canSeeTeudaPrice = false;
 	showLikutExtra1InParenthesis = false;
@@ -283,6 +286,11 @@ export class LikutService {
 		this.canSeeConcentratedReport = reportsSplit.includes('7');
 		this.canSeeLikutWarehouseInventoryReport = reportsSplit.includes('8');
 		this.canSeeLikutWarehouseAllInventoryReport = reportsSplit.includes('9');
+		this.canSeeLikutWarehousePalletMovementReport = reportsSplit.includes('10');
+
+		if (environment.development){
+			this.canSeeLikutWarehousePalletMovementReport = true;
+		}
 	}
 
 	handleLikutInit() {

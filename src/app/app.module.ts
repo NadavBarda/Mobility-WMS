@@ -176,6 +176,8 @@ import { LikutWarehouseReportsComponent } from './components/likut-warehouse-rep
 import { ButtonTextPipe } from './Pipes/button-text.pipe';
 import { ClientWalkOrderComponent } from './components/client-walk-order/client-walk-order.component';
 import { ClientWalkDialogComponent } from './components/client-walk-order/dialog/dialog.component';
+import { CustImagePipe } from './Pipes/cust-image.pipe';
+import { CountToTextPipe } from './Pipes/count-to-text.pipe';
 
 @NgModule({
 	declarations: [
@@ -334,6 +336,8 @@ import { ClientWalkDialogComponent } from './components/client-walk-order/dialog
 		ButtonTextPipe,
 		ClientWalkOrderComponent,
 		ClientWalkDialogComponent,
+  CustImagePipe,
+  CountToTextPipe,
 	],
 	imports: [
 		BrowserModule,

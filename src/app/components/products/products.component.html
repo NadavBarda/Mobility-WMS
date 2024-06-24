@@ -789,14 +789,7 @@
 											<ng-container *ngIf="!shouldSeeItemExtra4And3">
 												<img *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 											</ng-container>
-											<img
-												src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
-												class="ItemPic"
-												appFallbackSrc
-												alt="photo"
-												crossorigin
-												style="height: 100%; object-fit: contain; margin: auto"
-											/>
+											<img [src]="ap | getImageNameFrom | custImage" class="ItemPic" appFallbackSrc alt="photo" crossorigin style="height: 100%; object-fit: contain; margin: auto" />
 										</div>
 									</ng-container>
 									<!-- <ng-template #multipleImagesScrollBlock>
@@ -1366,14 +1359,7 @@
 										<ng-container *ngIf="!shouldSeeItemExtra4And3">
 											<img *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 										</ng-container>
-										<img
-											src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg"
-											class="ItemPic"
-											appFallbackSrc
-											alt="photo"
-											crossorigin
-											style="height: 100%; object-fit: contain; margin: auto"
-										/>
+										<img [src]="ap | getImageNameFrom | custImage" class="ItemPic" appFallbackSrc alt="photo" crossorigin style="height: 100%; object-fit: contain; margin: auto" />
 									</div>
 
 									<div class="product-detail__item-price-row" *ngIf="_ss.CustomerInformation.ProductDescription === '1' && ap.ItemExtra2">
@@ -1834,7 +1820,7 @@
 								<ng-container *ngIf="!shouldSeeItemExtra4And3">
 									<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 								</ng-container>
-								<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" appFallbackSrc alt="photo" crossorigin style="margin: auto" />
+								<img [src]="product | getImageNameFrom | custImage" class="ItemPic" appFallbackSrc alt="photo" crossorigin style="margin: auto" />
 							</div>
 
 							<div
@@ -2241,7 +2227,7 @@
 								<ng-container *ngIf="!shouldSeeItemExtra4And3">
 									<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 								</ng-container>
-								<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
+								<img [src]="product | getImageNameFrom | custImage" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
 							</div>
 
 							<div
@@ -2651,7 +2637,7 @@
 									<ng-container *ngIf="!shouldSeeItemExtra4And3">
 										<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 									</ng-container>
-									<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
+									<img [src]="product | getImageNameFrom | custImage" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
 								</div>
 								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product, 0)" appSetCardStyle size="med">
 									<img [src]="logo" class="ItemPic" appFallbackSrc crossorigin alt="photo" style="margin: auto" />
@@ -3205,7 +3191,7 @@
 									<ng-container *ngIf="!shouldSeeItemExtra4And3">
 										<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 									</ng-container>
-									<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
+									<img [src]="product | getImageNameFrom | custImage" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
 								</div>
 								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product, 0)" appSetCardStyle size="small" type="image">
 									<img [src]="logo" class="ItemPic" appFallbackSrc crossorigin alt="photo" style="margin: auto" />
@@ -3580,7 +3566,7 @@
 									<ng-container *ngIf="!shouldSeeItemExtra4And3">
 										<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 									</ng-container>
-									<img src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
+									<img [src]="product | getImageNameFrom | custImage" class="ItemPic" crossorigin appFallbackSrc alt="photo" style="margin: auto" />
 								</div>
 								<div *ngIf="SeeImages === 1" class="order-product__item-info-count-image image" (click)="MoveToProductCard(product, 0)" appSetCardStyle size="small" type="image">
 									<img [src]="logo" class="ItemPic" crossorigin alt="photo" style="height: 100%; object-fit: contain; margin: auto" />
@@ -4097,8 +4083,7 @@
 							</h2>
 							<ng-template #alternativeInlineBlock>
 								<div class="order-product__item-title-alternative">
-									<div class="order-product__item-title-alternative-right order-product__item-title"
-									(click)="MoveToProductCard(product, 0)">
+									<div class="order-product__item-title-alternative-right order-product__item-title" (click)="MoveToProductCard(product, 0)">
 										<!-- Product_Name -->
 										{{
 											(product | addItemExtraToName : ProductName_AddItemExtra)
@@ -4132,7 +4117,7 @@
 											<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 										</ng-container>
 										<img
-											src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
+											[src]="product | getImageNameFrom | custImage"
 											class="ItemPic"
 											(click)="MoveToProductCard(product, 0)"
 											appFallbackSrc
@@ -4306,7 +4291,7 @@
 											<img *ngIf="shouldSeeBadatzLogo && (product | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
 										</ng-container>
 										<img
-											src="{{ CustImageDomain }}/{{ product | getImageNameFrom | encodeURI }}.jpg"
+											[src]="product | getImageNameFrom | custImage"
 											class="ItemPic"
 											appFallbackSrc
 											alt="photo"

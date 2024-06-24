@@ -872,7 +872,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
 				colorForBackground = innerValues[0].Color;
 
-			const { LineNum, OpenedBy, AssignTo, Extra5 } = innerValues[0];
+			const { LineNum, OpenedBy, AssignTo } = innerValues[0];
 
 			const finalValues: TruckDistributionTaskDisplayWithAssignment = {
 				clientid,
@@ -889,8 +889,11 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				totalTeudot,
 				OpenedBy,
 				totalLines,
-				Extra5: Extra5 || '',
 			};
+
+			for (const num of [1, 2, 3, 4, 5]) {
+				if (innerValues[0][`Extra${num}`]) finalValues[`Extra${num}`] = innerValues[0][`Extra${num}`];
+			}
 
 			return finalValues;
 		});
@@ -931,6 +934,10 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				OpenedBy,
 				totalRow,
 			};
+
+			for (const num of [1, 2, 3, 4, 5]) {
+				if (innerValues[0][`Extra${num}`]) finalValues[`Extra${num}`] = innerValues[0][`Extra${num}`];
+			}
 
 			return finalValues;
 		});

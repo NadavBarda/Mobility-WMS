@@ -81,6 +81,7 @@ import { Receipt, ReceiptForGvia } from '../Interfaces/receipt';
 import { decompress } from 'lz-string';
 import { createEmptyMsSQLResponse } from '../Utility/functions';
 import { Teuda } from '../Interfaces/teuda';
+import { Product2 } from '../Interfaces/all-products';
 
 type RequestArguementsWithBody = { path: string; body: Record<string, any>; params?: HttpParams };
 type RequestArguementsWithoutBody = { path: string; params?: HttpParams };
@@ -149,7 +150,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V657.0';
+	VersionNumber = 'V657.1';
 
 	SaveTeudotDohot = null;
 
@@ -194,7 +195,8 @@ export class StoreService {
 	AllProductsInfo = null;
 
 	AllProductsPricess = null;
-	ProductCompany = null;
+	AllProductsFromLocalStorage = null;
+	AllProductsFromLocalStorageDictionaryByProductID = null;
 
 	BackToProductsFromTeuda = null;
 	BackToProductsOnlineStatus = null;
@@ -1761,6 +1763,13 @@ export class StoreService {
 
 	permanentlyDeleteTeudaFromBothOneStringAndTeuda(TeudaNum = '', TeudaNewNum = '') {
 		return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-database`, { params: { TeudaNum, TeudaNewNum, checkIfImageExistInServer: true } });
+	}
+
+	createAllProductsDictionary() {
+		this.AllProductsFromLocalStorageDictionaryByProductID = this.AllProductsFromLocalStorage.reduce((acc, curr: Product2) => {
+			acc[curr.ProductId] = curr;
+			return acc;
+		}, {});
 	}
 
 	burgerMenu = false;

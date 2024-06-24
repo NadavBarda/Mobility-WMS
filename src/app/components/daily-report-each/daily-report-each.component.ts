@@ -17,7 +17,7 @@ import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/funct
 	styleUrls: ['./daily-report-each.component.scss'],
 })
 export class DailyReportEachComponent implements OnInit, OnDestroy, AfterViewInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) { }
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
 
 	public TeudotDetailsEach: DailyReportEachTeuda[] = this._ss.TeudotDetailsEach || [{ Client_Name: '' }];
 
@@ -26,7 +26,6 @@ export class DailyReportEachComponent implements OnInit, OnDestroy, AfterViewIni
 	@ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
 
 	teudotDetailsEachDisplay$ = this.TeudotDetailsEach$.asObservable();
-
 
 	public AllOrder = [];
 
@@ -117,7 +116,8 @@ export class DailyReportEachComponent implements OnInit, OnDestroy, AfterViewIni
 				if (!searchValue) return teudotDetailsEach;
 
 				return genericSearchingFunctionWithoutNullChecks(searchValue, teudotDetailsEach, ['ProductName', 'ProductId']);
-			}))
+			}),
+		);
 	}
 
 	public BackToClientTeudot() {

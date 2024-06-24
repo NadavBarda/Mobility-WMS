@@ -29,7 +29,7 @@ moveid מס' תנועה
 Count סוג תנועה - (1 כניסה, -1 יציאה) (לצבוע לפי Color)
 movedate תאריך
 warehouseid מחסן
-user משתמש (להציג רק שם משתמש)
+user משתמש (להציג USER - שם משתמש)
 
 select * from likutcheckinv - שאילתה ראשונה
 

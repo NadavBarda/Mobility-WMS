@@ -191,6 +191,10 @@ export type TruckDistributionTaskDisplayWithAssignment = TruckDistributionTaskDi
 	PODDate: string;
 	LineNum: number;
 	totalLines: number;
+	Extra1?: string;
+	Extra2?: string;
+	Extra3?: string;
+	Extra4?: string;
 	Extra5?: string;
 };
 

@@ -62,6 +62,30 @@
 					</div>
 				</div>
 			</ng-container>
+			<ng-container *ngIf="selectedLinesPalletMovementsDisplay$ | async as selectedLines">
+				<div class="popup" *ngIf="isPalletMovementsPopupOpen$ | async" style="z-index: 555">
+					<div class="overlay" (click)="resolveHandlePopupClick(null)"></div>
+					<div class="product-detail-popup popup__content">
+						<div class="popup__close" (click)="resolveHandlePopupClick(null)" style="width: 30px; height: 30px; background-color: black"></div>
+						<div class="product-detail__wrapper custom-scrollbar no-gutter">
+							<table>
+								<thead class="fixed-table-headers">
+									<tr>
+										<th *ngFor="let header of popupHeaders$ | async">{{ buttonsAndText[header.textID] | buttonText }}</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr *ngFor="let line of selectedLines" [appSetTextColorToFitBackgroundContrast]="line.Color" [ngStyle]="{ background: line.Color }">
+										<td *ngFor="let data of popupHeaders$ | async">
+											{{ data.isDate ? (line[data.key] | date : 'dd/MM/yy' : 'GMT') : (line[data.key] | countToText) }}
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</ng-container>
 			<section class="dashboard-tables" style="margin-top: 30px">
 				<div class="content">
 					<div class="dashboard-tables__wrapper">

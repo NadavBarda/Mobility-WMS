@@ -227,6 +227,19 @@
 										{{ buttonsAndText['all-inventory-report'].sub }}
 									</div>
 								</div>
+								<!-- TODO calculate parameter properly in likut service -->
+								<div
+									class="menu__item no-margin"
+									*ngIf="_likut.canSeeLikutWarehousePalletMovementReport"
+									tabindex="0"
+									(click)="router.navigate(['likut', 'warehouse', 'reports', 'pallet-movements'])"
+								>
+									<img src="/assets/images/reports.svg" alt="mobility" />
+									<div class="menu__item-text menu__item-text-higher-line-height">{{ buttonsAndText['pallet-movements-report'].main }}</div>
+									<div class="menu__item-text menu__item-text-higher-line-height" style="margin: 0" *ngIf="buttonsAndText['pallet-movements-report'].sub">
+										{{ buttonsAndText['pallet-movements-report'].sub }}
+									</div>
+								</div>
 							</ng-container>
 						</ng-container>
 						<div
