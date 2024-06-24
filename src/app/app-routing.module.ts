@@ -227,6 +227,7 @@ const routes: Routes = [
 									{ path: ':moveID', component: LikutWarehouseReportsComponent },
 								],
 							},
+							{ path: 'pallet-movements', component: LikutWarehouseReportsComponent },
 						],
 					},
 				],

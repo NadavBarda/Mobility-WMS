@@ -18,12 +18,14 @@ import {
 	LikutWarehouseInventoryResponse,
 	LikutWarehouseMoveResponse,
 } from 'src/app/Interfaces/likut';
+import { Users } from 'src/app/Interfaces/users';
 import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
 import { AlertService } from 'src/app/services/alert.service';
 import { BarcodeService } from 'src/app/services/barcode.service';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { ButtonTextPossibleValues, LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 import { LoadingService } from 'src/app/services/loading.service';
+import { StoreService } from 'src/app/services/store.service';
 import { MAX_INT32 } from 'src/app/Utility/constants';
 import { LikutWarehouseDialogComponent } from '../likut-warehouse/likut-warehouse-dialog.component';
 
@@ -52,6 +54,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	private _alert = inject(AlertService);
 	private route = inject(ActivatedRoute);
 	private dialog = inject(MatDialog);
+	private _ss = inject(StoreService);
 
 	constructor() {}
 
@@ -60,7 +63,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		warehouses: [<string[]>[]],
 	});
 
-	pageMode$ = new BehaviorSubject<'inventory-report' | 'inventory-scan' | 'all-inventory-report' | 'all-inventory-report-specific-movement'>('inventory-report');
+	pageMode$ = new BehaviorSubject<'inventory-report' | 'inventory-scan' | 'all-inventory-report' | 'all-inventory-report-specific-movement' | 'pallet-movements-report'>('inventory-report');
 
 	title$ = combineLatest([this.pageMode$, this._likutWarehouse.buttonsAndText$]).pipe(
 		map(([mode, buttonsAndText]) => {
@@ -72,6 +75,8 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 				case 'all-inventory-report':
 				case 'all-inventory-report-specific-movement':
 					return buttonsAndText['all-inventory-report-title'];
+				case 'pallet-movements-report':
+					return buttonsAndText['pallet-movements-report-title'];
 
 				default:
 					return buttonsAndText['main_inventory_report'];
@@ -207,6 +212,29 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 							textID: 'all-inventory-report-org-warehouseID-header',
 						},
 					];
+
+				case 'pallet-movements-report':
+					return [
+						{ key: 'PaletteID', headerClass: 'report-table__table-head-name width-60', bodyClass: 'report-table__table-body-name width-60', textID: 'pallet-movements-report-palletID-header' },
+						{
+							key: 'ProductId',
+							headerClass: 'report-table__table-head-code width-120',
+							bodyClass: 'report-table__table-body-quantity width-120',
+							textID: 'pallet-movements-report-productID-header',
+						},
+						{
+							key: 'ProductName',
+							headerClass: 'report-table__table-head-code width-120',
+							bodyClass: 'report-table__table-body-quantity width-120',
+							textID: 'pallet-movements-report-product-name-header',
+						},
+						{
+							key: 'WarehouseID',
+							headerClass: 'report-table__table-head-code width-120',
+							bodyClass: 'report-table__table-body-quantity width-120',
+							textID: 'pallet-movements-report-warehouseID-header',
+						},
+					];
 				default:
 					return [];
 			}
@@ -248,6 +276,17 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 				];
 			}
 
+			if (mode === 'pallet-movements-report') {
+				textIDPrefix = 'pallet-movements-report-';
+				headers = [
+					{ key: 'MoveID', textID: 'moveID-label' },
+					{ key: 'Count', textID: 'count-label' },
+					{ key: 'MoveDate', textID: 'move-date-label', isDate: true },
+					{ key: 'WarehouseID', textID: 'warehouseID-header' },
+					{ key: 'UserID', textID: 'userID-label' },
+				];
+			}
+
 			return headers.map(header => ({ ...header, textID: textIDPrefix + header.textID }));
 		}),
 	);
@@ -255,12 +294,31 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	tableHeight: string | number = '';
 	windowWidth = window.innerWidth;
 
+	users$ = new BehaviorSubject<Users[]>([]);
+
 	inventory$ = new BehaviorSubject<LikutWarehouseInventoryPopupWithScanInfo[]>([]);
 	inventoryMovements$ = new BehaviorSubject<LikutPaletteMovesAllInventory[]>([]);
+	inventoryPalletMovements$ = new BehaviorSubject<LikutPalletValidation[]>([]);
 
 	selectedLines$ = new BehaviorSubject<Array<LikutWarehouseInventoryPopupWithScanInfo>>([]);
+	selectedLinesPalletMovements$ = new BehaviorSubject<Array<LikutPaletteMoves>>([]);
+	selectedLinesPalletMovementsDisplay$ = combineLatest([this.selectedLinesPalletMovements$, this.users$]).pipe(
+		map(([lines, users]) => lines.map(line => ({ ...line, UserID: line.UserID + ' - ' + users.find(u => u.AgentID === line.UserID)?.UserName || '' }))),
+	);
+
+	selectedLinesDisplay$ = this.pageMode$.pipe(
+		switchMap(mode => {
+			switch (mode) {
+				case 'all-inventory-report-specific-movement':
+					return this.selectedLinesPalletMovements$;
+				default:
+					return this.selectedLines$;
+			}
+		}),
+	);
 
 	isPopupOpen$ = this.selectedLines$.pipe(map(lines => lines.length > 0));
+	isPalletMovementsPopupOpen$ = this.selectedLinesPalletMovements$.pipe(map(lines => lines.length > 0));
 
 	displayValues$ = combineLatest([this.inventory$, this.form.controls.warehouses.valueChanges.pipe(startWith([])), this.form.controls.search.valueChanges.pipe(startWith(''))]).pipe(
 		map(([inventory, warehouses, search]) => {
@@ -303,19 +361,42 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 			return values;
 		}),
 	);
+	displayValuesPalletMovements$ = combineLatest([
+		this.inventoryPalletMovements$,
+		this.form.controls.warehouses.valueChanges.pipe(startWith([])),
+		this.form.controls.search.valueChanges.pipe(startWith('')),
+	]).pipe(
+		map(([inventory, warehouses, search]) => {
+			let values = inventory;
+			if (warehouses.length) {
+				values = values.filter(v => warehouses.includes(v.WarehouseID));
+			}
+			if (search) {
+				const formatted = search.toLowerCase().trim();
+				values = values.filter(v => String(v.PaletteID)?.toLowerCase().includes(formatted) || v.ProductName?.toLowerCase().includes(formatted) || v.ProductId?.toLowerCase().includes(formatted));
+			}
+			return values;
+		}),
+	);
 	displayValuesAllInventorySpecificMovement$ = combineLatest([
 		this.inventoryMovements$,
 		this.form.controls.warehouses.valueChanges.pipe(startWith([])),
 		this.form.controls.search.valueChanges.pipe(startWith('')),
 	]).pipe(
 		map(([inventory, warehouses, search]) => {
-			let values: LikutPaletteMovesAllInventoryDisplay[] = inventory.map(i => ({
-				...i,
-				isOtherWarehouse: i.OrgWarehouseID !== i.WarehouseID,
-				isWarehouse99: i.OrgWarehouseID === '99',
-				// TODO currently, implementation for this is not done, so we just set it to false. Eventually, this scenario should be handled.
-				isOtherWarehouseAndNewItem: false,
-			}));
+			let values: LikutPaletteMovesAllInventoryDisplay[] = inventory.map(i => {
+				const isOtherWarehouse = i.OrgWarehouseID !== i.WarehouseID;
+				const isWarehouse99 = i.OrgWarehouseID === '99';
+				const value = {
+					...i,
+					isOtherWarehouse,
+					isWarehouse99,
+					Color: i.Color || (isOtherWarehouse ? null : 'var(--valid-color)'),
+					// TODO currently, implementation for this is not done, so we just set it to false. Eventually, this scenario should be handled.
+					isOtherWarehouseAndNewItem: false,
+				};
+				return value;
+			});
 
 			if (warehouses.length) {
 				values = values.filter(v => warehouses.includes(v.OrgWarehouseID));
@@ -370,6 +451,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 					const key = `${curr.ProductId}`;
 					const record = acc[key] || this.createInventoryScanRecord(curr, { isOtherWarehouseAndNewItem: false, scannedPallets: scannedPallets[key], selectedWarehouse });
 					acc[key] = record;
+					if (curr.Color) acc[key].Color = curr.Color;
 					record.totalScanned = scannedPallets[key]?.length || 0;
 					const tokef = new Date(curr.TokefDate);
 					record.instock += curr.instock;
@@ -380,6 +462,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 			).map(v => ({ ...v, isScansValid: v.totalScanned === v.instock && !v.isOtherWarehouse, instock: v.instock + ' (' + v.PackQTY + ')' }));
 
 			for (const [key, pallets] of Object.entries(scannedPallets)) {
+				// get Color from the first pallet that has a truthy Color
 				if (!values.some(v => v.ProductId === key)) {
 					const record: LikutWarehouseInventoryDisplayWithScansInstockString = {
 						...this.createInventoryScanRecord(pallets[0], { isOtherWarehouseAndNewItem: true, scannedPallets: pallets, selectedWarehouse }),
@@ -387,10 +470,13 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 						totalScanned: pallets.length,
 					};
 					record.PackQTY = pallets.reduce((acc, curr) => acc + curr.PackQTY, 0);
+
 					record.isOtherWarehouseAndNewItem = record.isOtherWarehouse && !values.some(v => v.ProductId === key);
 					record.isScansValid = false;
 					values.push(record);
 				}
+
+				values[values.findIndex(v => v.ProductId === key)].Color = pallets.find(p => p.Color)?.Color || '';
 			}
 
 			return values;
@@ -408,13 +494,15 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 					return this.displayValuesAllInventory$;
 				case 'all-inventory-report-specific-movement':
 					return this.displayValuesAllInventorySpecificMovement$;
+				case 'pallet-movements-report':
+					return this.displayValuesPalletMovements$;
 				default:
 					return of([]);
 			}
 		}),
 	);
 
-	warehouses$ = merge(this.inventory$, this.inventoryMovements$).pipe(
+	warehouses$ = merge(this.inventory$, this.inventoryMovements$, this.inventoryPalletMovements$).pipe(
 		filter(inventory => inventory.length > 0),
 		map(inventory => (this.isRowPalletMovement(inventory[0]) ? Array.from(new Set(inventory.map(i => i.OrgWarehouseID))) : Array.from(new Set(inventory.map(i => i.WarehouseID))))),
 	);
@@ -430,8 +518,8 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	isHistoryPopupOpen$ = new BehaviorSubject(false);
 
 	popupTitle$ = combineLatest([this.selectedLines$, this._likutWarehouse.buttonsAndText$, this.isHistoryPopupOpen$]).pipe(
-		map(([selectedLines, buttonsAndText, isOpen]) => {
-			if (isOpen) {
+		map(([selectedLines, buttonsAndText, isHistoryPopupOpen]) => {
+			if (isHistoryPopupOpen) {
 				return this.buttonTextPipe(buttonsAndText['inventory-scan-history-popup-title']);
 			}
 
@@ -456,6 +544,10 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		if (location.pathname.includes('all-inventory/')) {
 			this.pageMode$.next('all-inventory-report-specific-movement');
 			this.specificMovementID$.next(this.route.snapshot.paramMap.get('moveID'));
+		}
+
+		if (location.pathname.includes('pallet-movements')) {
+			this.pageMode$.next('pallet-movements-report');
 		}
 
 		this.getInventoryReport();
@@ -504,12 +596,19 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		this.form.reset();
 	}
 
-	resolveHandlePopupClick(line: LikutWarehouseInventoryDisplayWithScansInstockString | LikutPaletteMovesAllInventory | null) {
+	resolveHandlePopupClick(line: LikutWarehouseInventoryDisplayWithScansInstockString | LikutPaletteMovesAllInventory | LikutPalletValidation | null) {
 		if (!line) {
 			this.selectedLines$.next([]);
+			this.selectedLinesPalletMovements$.next([]);
 			this.isHistoryPopupOpen$.next(false);
 			return;
 		}
+
+		if (this.isLikutPalletValidation(line)) {
+			this.handlePopupClickPalletMovementsReport(line.PaletteID);
+			return;
+		}
+
 		if (this.isRowPalletMovement(line)) {
 			if (this.pageMode$.value === 'all-inventory-report-specific-movement') {
 				this.openMovementPopup({ pallet: line });
@@ -552,7 +651,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 						selected.color = 'var(--valid-color)';
 
 						if (scannedPallet.WarehouseID !== selectedWarehouse) {
-							selected.color = scannedPallet.WarehouseID === '99' ? 'var(--invalid-color)' : 'yellow';
+							selected.color = selected.Color || 'yellow';
 						}
 					}
 				}
@@ -560,7 +659,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 				for (const pallet of scanned || []) {
 					const notInCurrentWarehouse = pallet.WarehouseID !== selectedWarehouse;
 					if (notInCurrentWarehouse) {
-						pallet.color = pallet.WarehouseID === '99' ? 'var(--invalid-color)' : 'yellow';
+						pallet.color = pallet.Color || 'yellow';
 						pallet.isScanned = true;
 						linesToAdd.push(pallet);
 					}
@@ -633,6 +732,35 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 
 				this.selectedLines$.next([...selectedLines, ...linesToAdd].map(l => ({ ...l })));
 			});
+	}
+
+	handlePopupClickPalletMovementsReport(palletID: string | number) {
+		this._likutWarehouse.getPalletMovementsReport(palletID).subscribe({
+			next: data => {
+				if (typeof data === 'string') {
+					alert(this.errorMessage);
+					return;
+				}
+
+				this.selectedLinesPalletMovements$.next(data.recordset);
+
+				if (!this.users$.value?.length) {
+					this._ss.GetAllAgents().subscribe({
+						next: data => {
+							if (typeof data === 'string') {
+								alert(this.errorMessage);
+								return;
+							}
+							this.users$.next(data.recordset);
+						},
+						error: err => {},
+					});
+				}
+			},
+			error: err => {
+				alert(this.errorMessage);
+			},
+		});
 	}
 
 	removeScannedPallet(palletID: number) {
@@ -804,6 +932,27 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 					});
 				break;
 
+			case 'pallet-movements-report':
+				this._likutWarehouse
+					.getAllPalletMovementsReport()
+					.pipe(takeUntil(this.destroy$))
+					.subscribe({
+						next: data => {
+							if (typeof data === 'string') {
+								alert(this.errorMessage);
+								history.back();
+								return;
+							}
+
+							this.inventoryPalletMovements$.next(data.recordset);
+						},
+						error: err => {
+							alert(this.errorMessage);
+							history.back();
+						},
+					});
+				break;
+
 			default:
 				console.log('i shouldnt appear');
 		}
@@ -824,6 +973,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 			instock: 0,
 			TokefDate: new Date(),
 			PackQTY: 0,
+			Color: pallet.Color,
 		};
 	}
 
@@ -851,6 +1001,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 			isOtherWarehouse,
 			isOtherWarehouseAndNewItem,
 			isScansValid,
+			Color: pallet.Color,
 		};
 	}
 
@@ -880,11 +1031,13 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	getBackgroundColor(row: LikutWarehouseInventoryDisplayWithScans): `rgb(${number}, ${number}, ${number})` | '' {
-		if (row.isWarehouse99) {
-			//red
-			return 'rgb(255, 0, 0)';
-		}
+	getBackgroundColor(row: LikutWarehouseInventoryDisplayWithScans): string {
+		if (row.Color) return row.Color;
+
+		// if (row.isWarehouse99) {
+		// 	//red
+		// 	return 'rgb(255, 0, 0)';
+		// }
 		if (row.isOtherWarehouseAndNewItem) {
 			// orange
 			return 'rgb(255, 165, 0)';
@@ -905,12 +1058,30 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 			CreateDate: new Date(row.CreateDate),
 			instock: row.instock,
 			PaletteID: row.PaletteID,
+			PackQTY: row.PackQTY,
+			color: '',
 		};
 	}
 
 	isRowPalletMovement(
-		row: LikutWarehouseInventoryDisplayWithScansInstockString | LikutWarehouseInventoryPopupWithScanInfo | LikutWarehouseInventoryDisplay | LikutPaletteMovesAllInventory,
+		row:
+			| LikutWarehouseInventoryDisplayWithScansInstockString
+			| LikutWarehouseInventoryPopupWithScanInfo
+			| LikutWarehouseInventoryDisplay
+			| LikutPaletteMovesAllInventory
+			| LikutPaletteMoves
+			| LikutPalletValidation,
 	): row is LikutPaletteMovesAllInventory {
-		return 'MoveID' in row;
+		return 'OrgWarehouseID' in row;
+	}
+
+	isLikutPaletteMoves(
+		row: LikutPaletteMoves | LikutWarehouseInventoryPopupWithScanInfo | LikutWarehouseInventoryDisplayWithScansInstockString | LikutPaletteMovesAllInventory,
+	): row is LikutPaletteMoves {
+		return row && 'Count' in row && 'Extra1' in row;
+	}
+
+	isLikutPalletValidation(row: LikutWarehouseInventoryDisplayWithScansInstockString | LikutPaletteMovesAllInventory | LikutPalletValidation): row is LikutPalletValidation {
+		return row && !('MoveID' in row) && 'PaletteID' in row && typeof row.instock === 'number';
 	}
 }
