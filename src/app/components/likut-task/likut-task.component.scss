@@ -260,6 +260,7 @@ $top-gray: 76px;
 
 		&-with-quantities {
 			border-right: 14px solid blue;
+			transition: all 0.1s;
 		}
 
 		&-doesnt-exist {
