@@ -66,6 +66,7 @@ export type TruckLoadingDisplay = {
 	status: TruckModeStatuses;
 	address: string;
 	groupB?: boolean;
+	groupC?: boolean;
 	colorForBackground?: string;
 };
 

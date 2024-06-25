@@ -99,6 +99,7 @@ export type TruckDistributionTaskDisplay = {
 	taskID: string;
 	totalTeudot: number;
 	groupB?: boolean;
+	groupC?: boolean;
 	colorForBackground?: string;
 	typeofDoc?: string;
 };
