@@ -26,10 +26,13 @@ export class KanbanAssignmentNewTaskPopupComponent implements OnInit {
 	allClients$ = this._truckDistribution.clients$;
 	allAgents$ = this._truckDistribution.usersForAssignment$;
 
+	isLoadingClients$ = new BehaviorSubject<boolean>(false);
+
 	form = this.fb.group({
 		client: ['', this.isClientValid()],
 		date: ['', Validators.required],
 		agent: ['', this.isAgentValid()],
+		remarks: [''],
 	});
 
 	allClientsDisplay$ = combineLatest([this.form.controls.client.valueChanges.pipe(startWith('')), this.allClients$]).pipe(map(([value, clients]) => this._filterClient(value || '')));
@@ -42,6 +45,7 @@ export class KanbanAssignmentNewTaskPopupComponent implements OnInit {
 
 	ngOnInit(): void {
 		if (!this._truckDistribution.clients$.value.length) {
+			this.isLoadingClients$.next(true);
 			this._truckDistribution.getAllClientsFromClientsTable().subscribe({
 				next: res => {
 					if (typeof res === 'string') {
@@ -50,9 +54,11 @@ export class KanbanAssignmentNewTaskPopupComponent implements OnInit {
 						return;
 					}
 					this.allClients$.next(res.recordset);
+					this.isLoadingClients$.next(false);
 				},
 				error: err => {
-					console.log(err);
+					alert('לא ניתן לטעון את רשימת הלקוחות');
+					this.cancelAndClose();
 				},
 			});
 		}
