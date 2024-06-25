@@ -6,7 +6,7 @@ import { DateFilterFn } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
 
 import { Router } from '@angular/router';
-import { BehaviorSubject, combineLatest, delay, map, merge, startWith, Subject, takeUntil, tap } from 'rxjs';
+import { BehaviorSubject, combineLatest, delay, map, merge, Observable, startWith, Subject, takeUntil, tap } from 'rxjs';
 import {
 	TruckDistributionAgentSpread,
 	TruckDistributionMainSQL,
@@ -34,7 +34,7 @@ import { TruckDistributionService } from 'src/app/services/truck-distribution.se
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';
-import { COLOR_FOR_GROUP_B, getTaskColor, getTaskIdentifier, TEUDA_GROUP_B } from '../likut-clients/methods';
+import { COLOR_FOR_GROUP_B, getTaskColor, getTaskIdentifier, TEUDA_GROUP_B, TEUDA_GROUP_C } from '../likut-clients/methods';
 import { KanbanAssignmentPopupComponent } from './kanban-assignment-popup/kanban-assignment-popup.component';
 import ScrollBooster from './scrollbooster';
 import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/functions';
@@ -45,6 +45,7 @@ import { Users } from 'src/app/Interfaces/users';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { KanbanAssignmentBottomSheetComponent } from './kanban-assignment-bottom-sheet.component';
+import { KanbanAssignmentNewTaskPopupComponent } from './kanban-assignment-new-task-popup/kanban-assignment-new-task-popup.component';
 
 type AgentWithTasks<T> = { name: string; agentID: string; tasks: T[] };
 
@@ -629,11 +630,17 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 			loadingUsers$ = this._truckLoading.usersForAssignment$.pipe(startWith([] as TruckLoadingUsers[])),
 			likutUsers$ = this._likut.usersForAssignment$.pipe(startWith([] as LikutKanbanUsers[]));
 
-		combineLatest([formValueChanges$, distributionUsers$, loadingUsers$, likutUsers$])
-			.pipe(delay(1000), takeUntil(this.destroy$))
-			.subscribe(() => {
-				this.recalculateScrollEdges();
-			});
+		const changes$ = [formValueChanges$, distributionUsers$, loadingUsers$, likutUsers$];
+
+		const loopOptions: Parameters<typeof this.subsribeToChangesAndQueueScrollUpdates>[0][] = [
+			{ changes$, delayTime: 0, withDelay: false },
+			{ changes$, delayTime: 0 },
+			{ changes$, delayTime: 1000 },
+		];
+
+		for (let i = 0; i < 3; i++) {
+			this.subsribeToChangesAndQueueScrollUpdates(loopOptions[i]);
+		}
 
 		merge(distributionUsers$, loadingUsers$, likutUsers$)
 			.pipe(takeUntil(this.destroy$))
@@ -787,6 +794,10 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	buildData() {
 		this.buildAllTasksObject();
 
+		setTimeout(() => {
+			this.recalculateScrollEdges();
+		}, 8000);
+
 		switch (this.pageMode$.value) {
 			case 'truck-distribution':
 				this.handleRefreshTruckDistributionSubjects();
@@ -870,6 +881,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				taskID = getTaskIdentifier({ mode: 'truck-distribution', task: innerValues[0] }),
 				PODDate = translateDateForWebISO(innerValues[0].PODDate).toISOString(),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
+				groupC = TEUDA_GROUP_C.includes(innerValues[0].TeudaType),
 				colorForBackground = innerValues[0].Color;
 
 			const { LineNum, OpenedBy, AssignTo } = innerValues[0];
@@ -882,6 +894,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				address,
 				taskID,
 				groupB,
+				groupC,
 				colorForBackground,
 				AssignTo,
 				PODDate,
@@ -915,6 +928,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				totalRow = innerValues.reduce((p, c) => p + +c.RowsNum, 0),
 				LoadDate = translateDateForWebISO(innerValues[0].LoadDate).toISOString(),
 				groupB = TEUDA_GROUP_B.includes(innerValues[0].TeudaType),
+				groupC = TEUDA_GROUP_C.includes(innerValues[0].TeudaType),
 				colorForBackground = innerValues[0].Color;
 
 			const { LineNum, OpenedBy, AssignTo } = innerValues[0];
@@ -926,6 +940,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				status,
 				address,
 				groupB,
+				groupC,
 				colorForBackground,
 				AssignTo,
 				LoadDate,
@@ -1034,6 +1049,12 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		}
 	}
 
+	openNewTaskDialog() {
+		this.dialog.open(KanbanAssignmentNewTaskPopupComponent, {
+			autoFocus: 'first-header',
+		});
+	}
+
 	resolvePageMode() {
 		let path: SubAppModes;
 		if (location.pathname.includes('truck-loading')) path = 'truck-loading';
@@ -1063,6 +1084,26 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 
 	isLikutMainSQL(task: TruckDistributionMainSQL | TruckLoadingMainSQL | LikutMainSQL): task is LikutMainSQL {
 		return 'Client_Name' in task;
+	}
+
+	private subsribeToChangesAndQueueScrollUpdates(input: { changes$: Array<Observable<any>>; withDelay?: boolean; delayTime: number }) {
+		const { changes$, delayTime } = input;
+		const withDelay = input.withDelay ?? true;
+
+		if (withDelay) {
+			combineLatest(changes$)
+				.pipe(delay(delayTime), takeUntil(this.destroy$))
+				.subscribe(() => {
+					this.recalculateScrollEdges();
+				});
+			return;
+		}
+
+		combineLatest(changes$)
+			.pipe(takeUntil(this.destroy$))
+			.subscribe(() => {
+				this.recalculateScrollEdges();
+			});
 	}
 }
 

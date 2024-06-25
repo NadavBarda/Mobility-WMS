@@ -178,6 +178,7 @@ import { ClientWalkOrderComponent } from './components/client-walk-order/client-
 import { ClientWalkDialogComponent } from './components/client-walk-order/dialog/dialog.component';
 import { CustImagePipe } from './Pipes/cust-image.pipe';
 import { CountToTextPipe } from './Pipes/count-to-text.pipe';
+import { KanbanAssignmentNewTaskPopupComponent } from './components/kanban-assignment/kanban-assignment-new-task-popup/kanban-assignment-new-task-popup.component';
 
 @NgModule({
 	declarations: [
@@ -338,6 +339,7 @@ import { CountToTextPipe } from './Pipes/count-to-text.pipe';
 		ClientWalkDialogComponent,
   CustImagePipe,
   CountToTextPipe,
+  KanbanAssignmentNewTaskPopupComponent,
 	],
 	imports: [
 		BrowserModule,
