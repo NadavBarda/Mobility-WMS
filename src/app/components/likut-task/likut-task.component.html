@@ -259,7 +259,7 @@
 											<div class="product-line-left-column flex-column justify-align-center gap" *ngIf="_likut.isCheckerAgent || line.likut.LStatus !== LStatuses.isDuplicated">
 												<div class="product-line-left-column-up">
 													<div class="product-line-left-column-up-title">
-														{{ _text.store.ordered | number : '1.0-3' }}
+														{{ _text.store.ordered }}
 													</div>
 													<div class="product-line-left-column-up-number">
 														<span *ngIf="worksInBothSinglesAndPackQuantity">יח': </span>
@@ -285,7 +285,7 @@
 											<div class="product-line-left-column flex-column justify-align-center gap">
 												<div class="product-line-left-column-up">
 													<div class="product-line-left-column-up-title">
-														{{ _text.store.collected | number : '1.0-3' }}
+														{{ _text.store.collected }}
 													</div>
 													<div class="product-line-left-column-up-number">
 														<ng-container [ngSwitch]="LikutType">

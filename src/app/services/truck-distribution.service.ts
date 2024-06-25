@@ -86,6 +86,8 @@ export class TruckDistributionService {
 	drivers$ = new BehaviorSubject<TruckDistributionUsers[]>([]);
 	usersForAssignment$ = new BehaviorSubject<TruckDistributionUsers[]>([]);
 
+	clients$ = new BehaviorSubject<AllClients[]>([]);
+
 	extras$ = new BehaviorSubject<TruckDistributionExtrasResponse[]>([]);
 	extrasDisplay$ = this.extras$.pipe(map(extras => extras));
 
@@ -105,13 +107,13 @@ export class TruckDistributionService {
 		mobilityDashboard: false,
 		truckDistributionNotSupplied: false,
 		truckDistributionWasSupplied: false,
-		truckDistributionCanGenerateNewTask: false,
 	};
 
 	parametersRecord = {
 		considerExtra5: false,
 		showPDF: false,
 		groupOnlyByDocNum: false,
+		truckDistributionCanGenerateNewTask: false,
 		// showPDFWithoutPDFButton: false,
 	};
 
@@ -163,7 +165,7 @@ export class TruckDistributionService {
 
 		if (environment.development) {
 			console.log('setting generateNewTask to true, truck distribution service init()');
-			this.reportsRecord.truckDistributionCanGenerateNewTask = true;
+			this.parametersRecord.truckDistributionCanGenerateNewTask = true;
 		}
 	}
 
@@ -341,6 +343,10 @@ export class TruckDistributionService {
 
 	getDeliveryLinesList() {
 		return this._ss.get<TruckDistributionDeliveryLinesResponse>(`${this.pathEntry}/get-all-delivery-lines`);
+	}
+
+	getAllClientsFromClientsTable() {
+		return this._ss.get<AllClients>(`${this.pathEntry}/get-all-clients`);
 	}
 
 	async handleFileUpload(file: File) {
