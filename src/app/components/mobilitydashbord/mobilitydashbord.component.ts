@@ -14,7 +14,7 @@ import { UtilService } from 'src/app/services/util.service';
 import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { Users } from 'src/app/Interfaces/users';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
-import { TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-reports-responses';
+import { DashbordTeudot, TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-reports-responses';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { UserService } from 'src/app/services/user.service';
 
@@ -400,6 +400,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					});
 				}
 
+				if (res.recordset?.length && this._ss.CustomerInformation.FilterStatus9 === '1') {
+					res.recordset = (res.recordset as DashbordTeudot[]).filter(t => t.Status !== 9 && t.TeudaStatus !== 9);
+				}
+
 				this.Teudot = this.teudotOriginalResponse = res.recordset;
 
 				if (this.Teudot.length) {
@@ -516,6 +520,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 						}
 						return 0;
 					});
+				}
+
+				if (res.recordset?.length && this._ss.CustomerInformation.FilterStatus9 === '1') {
+					res.recordset = (res.recordset as DashbordTeudot[]).filter(t => t.Status !== 9 && t.TeudaStatus !== 9);
 				}
 
 				this.Teudot = this.teudotOriginalResponse = res.recordset;
