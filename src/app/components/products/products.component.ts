@@ -79,6 +79,7 @@ import { BarcodeService } from 'src/app/services/barcode.service';
 import { MivzaPopupComponent } from './mivza-popup/mivza-popup.component';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
+import { UserService } from 'src/app/services/user.service';
 // import { Fancybox } from '@fancyapps/ui';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -87,10 +88,10 @@ type GroupSumDisplay = { GroupSum: string; Total: number };
 
 export const allDepartmentsValue = 'ALL_DEPARTMENTS';
 
-const gallery_options = {
-	slug: 'gallery',
-	startIndex: 0,
-};
+// const gallery_options = {
+// 	slug: 'gallery',
+// 	startIndex: 0,
+// };
 
 @Component({
 	selector: 'app-products',
@@ -114,6 +115,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		private _mustIncludeProducts: MustIncludeProductsService,
 		private _bottomPopup: BottomPopupService,
 		private _barcode: BarcodeService,
+		private _user: UserService,
 	) {}
 
 	form = this._fb.group({
@@ -474,8 +476,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	readonly blockBeforeSendTeudaIfObligoWarning = this._ss.CustomerInformation.BlockClientTeudaSend === '1';
 	readonly canPressLastQuantityAndFillQuantity = this._ss.CustomerInformation.LastQuantityClick === '1';
 	readonly isRallyanceReclamation = this._ss.DocType === RECLAMATION_RALLYANCE_DOCTYPE;
+	readonly shouldBlockIfItemExtra5UnderQuantity = this._ss.CustomerInformation.CalculateStockAgainstItemExtra5 === '1';
+	readonly shouldWarnIfItemExtra5UnderQuantity = this._ss.CustomerInformation.CalculateStockAgainstItemExtra5 === '2';
 
 	// Template Variables
+	readonly showTestPriceInsteadOfLastDiscount = this._ss.CustomerInformation.ProductExtraInfo === '3' && this._user.isAdmin$.value;
 	readonly alternativeInlineView = this._ss.CustomerInformation.ShowInlineProduct === '1' || this._ss.CustomerInformation.ShowInlineProduct === '2';
 	readonly isMoveStockInline = this.windowWidth > 500 && this._ss.CustomerInformation.ShowInlineProduct === '3';
 	isAlternativeColors = false;
@@ -3829,11 +3834,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		let order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 		if (!order) {
-			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
+			if (
+				((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) ||
+				(this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 <= 0)
+			) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
+			if (((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) || (this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 <= 0)) {
 				this.StockAlert = true;
 			} else {
 				const overwrite: AllOrderOverwrites = {
@@ -3978,11 +3986,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		let order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 		if (!order) {
-			if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
+			if (
+				((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) ||
+				(this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 <= 0)
+			) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
+			if (((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) || (this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 <= 0)) {
 				this.StockAlert = true;
 			} else {
 				const overwrite = {
@@ -4066,11 +4077,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88;
 
 		if (!order) {
-			if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock < docquantity || (isRallyanceWithDoctype88 && +product.ItemExtra5 < docquantity))) {
+			if (
+				((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock < docquantity || (isRallyanceWithDoctype88 && +product.ItemExtra5 < docquantity))) ||
+				(this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 < docquantity)
+			) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock < docquantity || (isRallyanceWithDoctype88 && +product.ItemExtra5 < docquantity))) {
+			if (
+				((BS === 2 || BS === 4) && (Stock < docquantity || (isRallyanceWithDoctype88 && +product.ItemExtra5 < docquantity))) ||
+				(this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 < docquantity)
+			) {
 				this.StockAlert = true;
 			} else {
 				const overwrite: AllOrderOverwrites = {
@@ -4085,7 +4102,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
 			}
 		} else {
-			if (BS === 1 && (Stock < docquantity || (isRallyanceWithDoctype88 && +product.ItemExtra5 < docquantity))) {
+			if (
+				(BS === 1 && (Stock < docquantity || (isRallyanceWithDoctype88 && +product.ItemExtra5 < docquantity))) ||
+				((this.shouldWarnIfItemExtra5UnderQuantity || this.shouldBlockIfItemExtra5UnderQuantity) && +product.ItemExtra5 < docquantity)
+			) {
 				this.StockAlert = true;
 			} else {
 				order.TeudaQuantity = docquantity;
@@ -4169,11 +4189,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		let order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 		if (!order) {
-			if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
+			if (
+				((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) ||
+				(this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 <= 0)
+			) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
+			if (
+				(((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) || (this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 < 0)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
 				this.StockAlert = true;
 			} else {
 				const overwrite = {
@@ -4303,11 +4329,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		let order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
 		if (!order) {
-			if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
+			if (
+				((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) ||
+				(this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 <= 0)
+			) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
+			if (
+				(((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) || (this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 < 0)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
 				this.StockAlert = true;
 			} else {
 				const overwrite = {
@@ -4428,11 +4460,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// }
 
 		if (!order) {
-			if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
+			if (
+				((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) ||
+				(this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 <= 0)
+			) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
+			if (
+				(((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) || (this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 <= 0)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
 				this.StockAlert = true;
 			} else {
 				const overwrite: AllOrderOverwrites = {
@@ -4542,11 +4580,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const isRallyanceWithDoctype88 = this._ss.DocType === 88 && this._ss.CustomerInformation.SpecificCompanyVersion === '1';
 
 		if (!order) {
-			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +ItemExtra5 <= 0))) {
+			// if (this.shouldCalculateStockAgainstItemExtra5 && +product.ItemExtra5 < 0) {
+			// 	this.StockAlert = true;
+			// 	if (this._ss.CustomerInformation.CalculateStockAgainstItemExtra5 === '1') {
+			// 		return;
+			// 	}
+			// }
+			if (
+				((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +ItemExtra5 <= 0))) ||
+				(this.shouldWarnIfItemExtra5UnderQuantity && +ItemExtra5 <= 0)
+			) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
+			if (
+				(((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +ItemExtra5 <= 0))) || (this.shouldBlockIfItemExtra5UnderQuantity && +ItemExtra5 <= 0)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
 				this.StockAlert = true;
 			} else {
 				// const product = this.AllProducts.find(ob => ob.ProductId === ProductId)
@@ -4680,11 +4730,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const isRallyanceWithDoctype88 = this._ss.DocType === 88 && this._ss.CustomerInformation.SpecificCompanyVersion === '1';
 
 		if (!order) {
-			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +ItemExtra5 <= 0))) {
+			if (
+				((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +ItemExtra5 <= 0))) ||
+				(this.shouldWarnIfItemExtra5UnderQuantity && +ItemExtra5 <= 0)
+			) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
+			if (
+				(((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +ItemExtra5 <= 0))) || (this.shouldBlockIfItemExtra5UnderQuantity && +ItemExtra5 <= 0)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
 				this.StockAlert = true;
 			} else {
 				// const product = this.AllProducts.find(ob => ob.ProductId === ProductId)
@@ -4749,7 +4805,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			(BD === 1 && BP === 1) ||
 			(MinPrice > +DocNetPrice && this.isBelowMinActive(product, 'any') && this._ss.CheckMinPrice !== 1) ||
 			this._ss.CustomerInformation.BlockCopyCustPrice === '2' ||
-			(this._ss.CustomerInformation.ProductExtraInfo === '3' && this.Admin === 'true' && isDiscount) ||
+			(this.showTestPriceInsteadOfLastDiscount && isDiscount) ||
 			this.shouldDisablePriceAndDiscountInput ||
 			this.shouldDisableChangingInputs ||
 			this.shouldDisableChangingClickingFunctions
@@ -4761,11 +4817,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const isRallyanceWithDoctype88 = this._ss.DocType === 88 && this._ss.CustomerInformation.SpecificCompanyVersion === '1';
 
 		if (!order) {
-			if ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
+			if (
+				((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) ||
+				(this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 <= 0)
+			) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
+			if (
+				(((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) || (this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 < 0)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
 				this.StockAlert = true;
 			} else {
 				const overwrite: AllOrderOverwrites = {
@@ -4860,11 +4922,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const isRallyanceWithDoctype88 = this._ss.DocType === 88 && this._ss.CustomerInformation.SpecificCompanyVersion === '1';
 
 		if (!order) {
-			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
+			if (
+				((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) ||
+				(this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 <= 0)
+			) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
+			if (
+				(((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) || (this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 < 0)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
 				this.StockAlert = true;
 			} else {
 				const overwrite: AllOrderOverwrites = {
@@ -4897,11 +4965,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const normalizedValue = normalizeNumber(this.form.controls.Bonus.value, { max: MAXIMUM_PACK_QUANTITY });
 
 		if (!order) {
-			if ((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
+			// if (this.shouldCalculateStockAgainstItemExtra5 && +product.ItemExtra5 < 0) {
+			// 	this.StockAlert = true;
+			// 	if (this._ss.CustomerInformation.CalculateStockAgainstItemExtra5 === '1') {
+			// 		return;
+			// 	}
+			// }
+			if (
+				((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) ||
+				(this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 <= 0)
+			) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
+			if (
+				(((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) || (this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 <= 0)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
 				this.StockAlert = true;
 			} else {
 				const overwrite: AllOrderOverwrites = {
@@ -4939,11 +5019,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (!order) {
 			// TODO does this logic need to be separated from other one?
-			if ((BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) {
+			if (
+				((BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) ||
+				(this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 <= 0)
+			) {
 				this.StockAlert = true;
 			}
 
-			if ((BS === 1 || BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0)) && !this.shouldOverrideAgentProductQuantities) {
+			if (
+				(((BS === 1 || BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) ||
+					(this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 <= 0)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
 				this.StockAlert = true;
 			} else {
 				// BS === 1 added in commit #7729370
@@ -4962,9 +5049,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
 			}
 		} else {
-			const check = order.TeudaPackQuantity * ItemPack + order.TeudaQuantity;
+			const check: number = order.TeudaPackQuantity * ItemPack + order.TeudaQuantity;
 
-			if (BS === 1 && (Stock === check || (isRallyanceWithDoctype88 && +product.ItemExtra5 === check))) {
+			if (this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 === check) {
+				this.StockAlert = true;
+				yehidotInput.reset();
+				arizotInput.reset();
+			}
+
+			if ((BS === 1 && (Stock === check || (isRallyanceWithDoctype88 && +product.ItemExtra5 === check))) || (this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 === check)) {
 				this.StockAlert = true;
 				yehidotInput.reset();
 				arizotInput.reset();
@@ -5062,9 +5155,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const isRallyanceWithDoctype88 = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88;
 
 		if (!order) {
+			// if (this.shouldCalculateStockAgainstItemExtra5 && +product.ItemExtra5 < ItemPack) {
+			// 	this.StockAlert = true;
+			// 	yehidotInput.reset();
+			// 	arizotInput.reset();
+			// 	if (this._ss.CustomerInformation.CalculateStockAgainstItemExtra5 === '1') {
+			// 		return;
+			// 	}
+			// }
 			if (
-				(BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) &&
-				(Stock < ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ItemPack)) &&
+				(((BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) && (Stock < ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ItemPack))) ||
+					(this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 < ItemPack)) &&
 				!this.shouldOverrideAgentProductQuantities
 			) {
 				this.StockAlert = true;
@@ -5072,7 +5173,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				arizotInput.reset();
 			}
 
-			if ((BS === 1 || BS === 4) && (Stock < ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ItemPack)) && !this.shouldOverrideAgentProductQuantities) {
+			if (
+				(((BS === 1 || BS === 4) && (Stock < ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < ItemPack))) ||
+					(this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 < ItemPack)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
 				this.StockAlert = true;
 				yehidotInput.reset();
 				arizotInput.reset();
@@ -5098,7 +5203,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		} else {
 			const check = order.TeudaPackQuantity * ItemPack + order.TeudaQuantity + ItemPack;
 
-			if (BS === 1 && (Stock < check || (isRallyanceWithDoctype88 && +product.ItemExtra5 < check)) && !this.shouldOverrideAgentProductQuantities) {
+			if (this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 < check) {
+				this.StockAlert = true;
+				yehidotInput.reset();
+				arizotInput.reset();
+			}
+
+			if (
+				((BS === 1 && (Stock < check || (isRallyanceWithDoctype88 && +product.ItemExtra5 < check))) || (this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 < check)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
 				this.StockAlert = true;
 				yehidotInput.reset();
 				arizotInput.reset();
@@ -5246,8 +5360,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (!order) {
 			if (
-				(BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) &&
-				(Stock < yehidotInputAsNumber || (isRallyanceWithDoctype88 && +product.ItemExtra5 < yehidotInputAsNumber)) &&
+				(((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) &&
+					(Stock < yehidotInputAsNumber || (isRallyanceWithDoctype88 && +product.ItemExtra5 < yehidotInputAsNumber))) ||
+					(this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 < yehidotInputAsNumber)) &&
 				!this.shouldOverrideAgentProductQuantities
 			) {
 				this.StockAlert = true;
@@ -5255,8 +5370,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				arizotInput.reset();
 			}
 
-			if ((BS === 2 || BS === 4) && (Stock < yehidotInputAsNumber || (isRallyanceWithDoctype88 && +product.ItemExtra5 < yehidotInputAsNumber)) && !this.shouldOverrideAgentProductQuantities) {
-				console.log({ BS, Stock });
+			if (
+				(((BS === 2 || BS === 4) && (Stock < yehidotInputAsNumber || (isRallyanceWithDoctype88 && +product.ItemExtra5 < yehidotInputAsNumber))) ||
+					(this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 < yehidotInputAsNumber)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
+				// console.log({ BS, Stock });
 
 				this.StockAlert = true;
 				yehidotInput.reset();
@@ -5277,7 +5396,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		} else {
 			const quantitiesCheck = yehidotInputAsNumber + order.TeudaPackQuantity * ItemPack;
 
-			if (BS === 1 && (Stock < quantitiesCheck || (isRallyanceWithDoctype88 && +product.ItemExtra5 < quantitiesCheck)) && !this.shouldOverrideAgentProductQuantities) {
+			if (this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 < quantitiesCheck) {
+				this.StockAlert = true;
+			}
+
+			if (
+				((BS === 1 && (Stock < quantitiesCheck || (isRallyanceWithDoctype88 && +product.ItemExtra5 < quantitiesCheck))) ||
+					(this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 < quantitiesCheck)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
 				this.StockAlert = true;
 				yehidotInput.reset();
 				arizotInput.reset();
@@ -5382,15 +5509,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (!order) {
 			if (
-				(BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) &&
-				(Stock < arizotInputValueAsNumber * ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < arizotInputValueAsNumber * ItemPack))
+				((BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) &&
+					(Stock < arizotInputValueAsNumber * ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < arizotInputValueAsNumber * ItemPack))) ||
+				(this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 < arizotInputValueAsNumber * ItemPack)
 			) {
 				this.StockAlert = true;
 				YehidotInput.reset();
 				ArizotInput.reset();
 			}
 
-			if ((BS === 1 || BS === 4) && (Stock < arizotInputValueAsNumber * ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < arizotInputValueAsNumber * ItemPack))) {
+			if (
+				((BS === 1 || BS === 4) && (Stock < arizotInputValueAsNumber * ItemPack || (isRallyanceWithDoctype88 && +product.ItemExtra5 < arizotInputValueAsNumber * ItemPack))) ||
+				(this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 < arizotInputValueAsNumber * ItemPack)
+			) {
 				this.StockAlert = true;
 				YehidotInput.reset();
 				ArizotInput.reset();
@@ -5411,7 +5542,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		} else {
 			const calculatedQuantities = arizotInputValueAsNumber * ItemPack + order.TeudaQuantity;
 
-			if (BS === 1 && (Stock < calculatedQuantities || (isRallyanceWithDoctype88 && +product.ItemExtra5 < calculatedQuantities))) {
+			if (this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 < calculatedQuantities) {
+				this.StockAlert = true;
+			}
+
+			if (
+				(BS === 1 && (Stock < calculatedQuantities || (isRallyanceWithDoctype88 && +product.ItemExtra5 < calculatedQuantities))) ||
+				(this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 < calculatedQuantities)
+			) {
 				this.StockAlert = true;
 				YehidotInput.reset();
 				ArizotInput.reset();
@@ -5609,7 +5747,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (mode === 'plus') {
 			// calculate stock
 
-			const { Stock, qt, BS } = product;
+			const { Stock, qt, BS, ItemExtra5 } = product;
 			if (!this.shouldOverrideAgentProductQuantities) {
 				if (quantity === 'packs' && (qt === 1 || qt === 3)) return;
 
@@ -5621,25 +5759,37 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if (!productInOrder) {
 				// replace itempack with relevant quantities
 				if (!this.shouldOverrideAgentProductQuantities) {
-					if (quantity === 'packs' && Stock < incomingQuantity) {
-						if (BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) {
-							this.StockAlert = true;
-						}
+					if (quantity === 'packs') {
+						if (Stock < incomingQuantity) {
+							if (BS === 2 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) {
+								this.StockAlert = true;
+							}
 
-						if (BS === 1 || BS === 4) {
+							if (BS === 1 || BS === 4) {
+								this.StockAlert = true;
+								return;
+							}
+						}
+						if ((this.shouldBlockIfItemExtra5UnderQuantity || this.shouldWarnIfItemExtra5UnderQuantity) && +ItemExtra5 < incomingQuantity) {
 							this.StockAlert = true;
-							return;
+							if (this.shouldBlockIfItemExtra5UnderQuantity) return;
 						}
 					}
 
-					if (quantity === 'singles' && Stock <= 0) {
-						if (BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) {
-							this.StockAlert = true;
-						}
+					if (quantity === 'singles') {
+						if (Stock <= 0) {
+							if (BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) {
+								this.StockAlert = true;
+							}
 
-						if (BS === 1 || BS === 2 || BS === 4) {
+							if (BS === 1 || BS === 2 || BS === 4) {
+								this.StockAlert = true;
+								return;
+							}
+						}
+						if ((this.shouldBlockIfItemExtra5UnderQuantity || this.shouldWarnIfItemExtra5UnderQuantity) && +ItemExtra5 < 1) {
 							this.StockAlert = true;
-							return;
+							if (this.shouldBlockIfItemExtra5UnderQuantity) return;
 						}
 					}
 				}
@@ -5687,9 +5837,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				const bonus = productInOrder.TeudaBonusQuantity;
 				const check = packs + singles + bonus + incomingQuantity;
 
-				if (BS === 1 && Stock < check && !this.shouldOverrideAgentProductQuantities) {
-					this.StockAlert = true;
-					return;
+				if (!this.shouldOverrideAgentProductQuantities) {
+					if (this.shouldWarnIfItemExtra5UnderQuantity && +ItemExtra5 < check) {
+						this.StockAlert = true;
+					}
+					if ((BS === 1 && Stock < check) || (this.shouldBlockIfItemExtra5UnderQuantity && +ItemExtra5 < check)) {
+						this.StockAlert = true;
+						return;
+					}
 				}
 				productInOrder[quantityProperty] += amount;
 
@@ -7781,6 +7936,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					return;
 				}
 			}
+			if (this.shouldBlockIfItemExtra5UnderQuantity || this.shouldWarnIfItemExtra5UnderQuantity) {
+				if (+item.ItemExtra5 < totalFinalQuantity) {
+					if (this.shouldBlockIfItemExtra5UnderQuantity) {
+						showStockAlert({ resetInputValue: true });
+						return;
+					}
+					if (this.shouldWarnIfItemExtra5UnderQuantity) {
+						showStockAlert();
+					}
+				}
+			}
 			item.TeudaPackQuantity = Math.min(totalQuantity.need / item.ItemPack, valueAsNumber);
 		}
 
@@ -7796,7 +7962,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					return;
 				}
 			}
-
+			if (this.shouldBlockIfItemExtra5UnderQuantity || this.shouldWarnIfItemExtra5UnderQuantity) {
+				if (+item.ItemExtra5 < totalFinalQuantity) {
+					if (this.shouldBlockIfItemExtra5UnderQuantity) {
+						showStockAlert({ resetInputValue: true });
+						return;
+					}
+					if (this.shouldWarnIfItemExtra5UnderQuantity) {
+						showStockAlert();
+					}
+				}
+			}
 			item.TeudaQuantity = Math.min(totalQuantity.need, valueAsNumber);
 		}
 
@@ -7825,6 +8001,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						return;
 					}
 				}
+				if (item.ItemExtra5 < item.ItemPack * (item.TeudaPackQuantity + 1) && (this.shouldWarnIfItemExtra5UnderQuantity || this.shouldBlockIfItemExtra5UnderQuantity)) {
+					this.StockAlert = true;
+					if (this.shouldBlockIfItemExtra5UnderQuantity) return;
+				}
 			}
 
 			if (quantityType === 'single') {
@@ -7838,6 +8018,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						this.StockAlert = true;
 						return;
 					}
+				}
+				if (item.ItemExtra5 < item.TeudaQuantity + 1 && (this.shouldWarnIfItemExtra5UnderQuantity || this.shouldBlockIfItemExtra5UnderQuantity)) {
+					this.StockAlert = true;
+					if (this.shouldBlockIfItemExtra5UnderQuantity) return;
 				}
 			}
 

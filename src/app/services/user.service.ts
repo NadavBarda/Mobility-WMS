@@ -31,7 +31,7 @@ export class UserService {
 		let admin = this._ss.Admin;
 		admin ||= localStorage.getItem('Admin') as AdminTypes | null;
 		if (admin) {
-			this.isAdmin$.next(admin === 'true');
+			this.isAdmin$.next(admin === 'true' || admin.includes('true'));
 			this.isRallyanceReclamator$.next(admin.toLowerCase().includes(RALLYANCE_RECLAMATOR_ADMIN));
 		}
 	}

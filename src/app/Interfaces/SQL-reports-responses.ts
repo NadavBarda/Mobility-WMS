@@ -337,3 +337,23 @@ export type VisitClient = {
 	VisitTimeZone: string;
 	DATAString: string;
 };
+
+export type DashbordTeudot = {
+	TeudaNum: string;
+	TeudaType: number;
+	AgentID: string;
+	TeudaDate: string;
+	Status: number;
+	TeudaStatus: number;
+	Client_Name: string;
+	TeudaTotalSum: number;
+	TotalLines: number;
+	TeudaRemark: string;
+	Company: number;
+	TeudaNewNum: string;
+	TuedaErpDocNum: string;
+	Num1: string;
+	Type1: number;
+	TeudaShowDate: string;
+	TeudaShowTime: string;
+};

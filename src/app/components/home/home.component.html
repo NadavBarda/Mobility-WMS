@@ -655,15 +655,17 @@
 						</div>
 					</ng-container>
 
-					<div class="main-menu__border" *ngIf="Admin === 'true'"></div>
-					<div class="main-menu__row" *ngIf="Admin === 'true'">
-						<div class="main-menu__col" (click)="MoveAdmin()">
-							<div class="main-menu__col-icon image">
-								<img src="/assets/images/burger/icon-calendar.svg" alt="icon" />
+					<ng-container *ngIf="_user.isAdmin$ | async">
+						<div class="main-menu__border"></div>
+						<div class="main-menu__row">
+							<div class="main-menu__col" (click)="MoveAdmin()">
+								<div class="main-menu__col-icon image">
+									<img src="/assets/images/burger/icon-calendar.svg" alt="icon" />
+								</div>
+								<div class="main-menu__col-title">דף מנהל</div>
 							</div>
-							<div class="main-menu__col-title">דף מנהל</div>
 						</div>
-					</div>
+					</ng-container>
 
 					<div class="main-menu__border"></div>
 					<div class="main-menu__col">

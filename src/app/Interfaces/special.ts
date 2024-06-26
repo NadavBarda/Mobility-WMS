@@ -131,6 +131,7 @@ export type SpecialsSonWithState = SpecialsSon & {
 	previousTeudaQuantity?: number;
 	previousTeudaPackQuantity?: number;
 	isFather?: boolean;
+	ItemExtra5?: string | number;
 };
 
 export type SpecialsFatherSon = {

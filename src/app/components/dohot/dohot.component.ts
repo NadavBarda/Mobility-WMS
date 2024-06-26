@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
@@ -7,6 +7,7 @@ import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { icons } from 'src/app/Interfaces/assets';
 import { LOGO_TO_DISPLAY } from 'src/startup';
+import { UserService } from 'src/app/services/user.service';
 
 type Icons = keyof typeof icons;
 
@@ -16,6 +17,7 @@ type Icons = keyof typeof icons;
 	styleUrls: ['./dohot.component.scss'],
 })
 export class DohotComponent extends BaseComponent implements OnInit {
+	_user = inject(UserService);
 	constructor(public _router: Router) {
 		super();
 	}
@@ -31,6 +33,7 @@ export class DohotComponent extends BaseComponent implements OnInit {
 
 	isB2BL = false;
 	isB2BLM = false;
+	isActualAdmin = this._user.isAdmin$.value;
 
 	client = null;
 

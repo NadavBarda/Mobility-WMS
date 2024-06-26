@@ -27,10 +27,10 @@
 			<div class="container">
 				<div class="report-dashboard__row row" style="position: relative; bottom: 55px" *ngIf="!isB2B; else b2bBlock">
 					<app-report-dashboard-item *ngFor="let item of normalDohotItems" [requiredProperties]="item"></app-report-dashboard-item>
-					<app-report-dashboard-item [requiredProperties]="adminItem" *ngIf="Admin === 'true'"></app-report-dashboard-item>
+					<app-report-dashboard-item [requiredProperties]="adminItem" *ngIf="_user.isAdmin$ | async"></app-report-dashboard-item>
 					<app-report-dashboard-item
 						[requiredProperties]="agentSeeDashboardItem"
-						*ngIf="(Admin === 'false' && _ss.CustomerInformation.AgentSeeDashboard === '1') || (Admin && Admin.includes('dashboard') && _ss.CustomerInformation.AgentSeeDashboard === '2')"
+						*ngIf="(!isActualAdmin && _ss.CustomerInformation.AgentSeeDashboard === '1') || (Admin && Admin.includes('dashboard') && _ss.CustomerInformation.AgentSeeDashboard === '2')"
 					></app-report-dashboard-item>
 				</div>
 				<ng-template #b2bBlock>

@@ -148,7 +148,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	private destroy$ = new Subject<void>();
 
-
 	showSuppliersButton = false;
 	showClientsButton = true;
 

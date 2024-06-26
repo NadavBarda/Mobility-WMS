@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, OnDestroy, AfterViewInit, ViewChildren } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, OnDestroy, AfterViewInit, ViewChildren, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, AbstractControl, FormControl } from '@angular/forms';
@@ -14,8 +14,9 @@ import { UtilService } from 'src/app/services/util.service';
 import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { Users } from 'src/app/Interfaces/users';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
-import { TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-reports-responses';
+import { DashbordTeudot, TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-reports-responses';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
+import { UserService } from 'src/app/services/user.service';
 
 const TEUDA_TYPES = {
 	'11': 'הזמנה',
@@ -34,6 +35,7 @@ const TEUDA_TYPES = {
 	styleUrls: ['./mobilitydashbord.component.scss'],
 })
 export class MobilitydashbordComponent implements OnInit, OnDestroy {
+	_user = inject(UserService);
 	constructor(
 		public _ss: StoreService,
 		private router: Router,
@@ -64,7 +66,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	ArrayChecked = [];
 	HasMultipleCompanys;
 	SeeTrucks = '0';
-	Admin;
+	Admin: string | null;
 	LocalSaveTrucksSent = [];
 	LocalSaveTrucksSentHelp;
 
@@ -110,7 +112,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	isLoadingDistributionManager = location.pathname.includes('truck-distribution-or-loading');
 	isTeudotForConfirm = location.pathname.includes('teudot-for-confirm');
 	isRegularDashboard = !this.isB2BPage && !this.isLikutManager && !this.isAutoluxb2bDashboard;
-	isActualAdmin = false;
+	isActualAdmin = this._user.isAdmin$.value;
 	canEditTeuda = false;
 
 	isNonProduction = !environment.production;
@@ -197,7 +199,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		if (localStorage.getItem('Admin') !== null) {
 			this.Admin = localStorage.getItem('Admin');
 
-			if (this.Admin && (this.Admin.includes('manager') || this.Admin === 'true')) {
+			if (this.Admin && this.Admin.includes('manager')) {
 				this.isActualAdmin = true;
 			}
 		}
@@ -398,6 +400,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					});
 				}
 
+				if (res.recordset?.length && this._ss.CustomerInformation.FilterStatus9 === '1') {
+					res.recordset = (res.recordset as DashbordTeudot[]).filter(t => t.Status !== 9 && t.TeudaStatus !== 9);
+				}
+
 				this.Teudot = this.teudotOriginalResponse = res.recordset;
 
 				if (this.Teudot.length) {
@@ -514,6 +520,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 						}
 						return 0;
 					});
+				}
+
+				if (res.recordset?.length && this._ss.CustomerInformation.FilterStatus9 === '1') {
+					res.recordset = (res.recordset as DashbordTeudot[]).filter(t => t.Status !== 9 && t.TeudaStatus !== 9);
 				}
 
 				this.Teudot = this.teudotOriginalResponse = res.recordset;
