@@ -5106,10 +5106,15 @@
 										</div>
 									</div>
 								</ng-container>
-								<div class="order-product__item-count date" *ngIf="_ss.CustomerInformation.ProductExtraInfo === '1' && product.ItemExtra5 && !isB2BLeasing">
-									<div class="order-product__item-count-text">תאריך הגעה</div>
-									<div class="order-product__item-count-number" dir="ltr">{{ product.ItemExtra5 }}</div>
-								</div>
+								<ng-container *ngIf="!isB2BLeasing">
+									<div class="order-product__item-count date" *ngIf="_ss.CustomerInformation.ProductExtraInfo === '1' && product.ItemExtra5">
+										<div class="order-product__item-count-text">תאריך הגעה</div>
+										<div class="order-product__item-count-number" dir="ltr">{{ product.ItemExtra5 }}</div>
+									</div>
+									<div class="order-product__item-count date" *ngIf="_ss.CustomerInformation.ProductExtraInfo === '4' && product.ItemExtra1">
+										<div class="order-product__item-count-number" dir="ltr">{{ product.ItemExtra1 }}</div>
+									</div>
+								</ng-container>
 								<div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="_ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices && product.IsMainProduct !== 1">
 									<div class="order-product__item-price-title">{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : 'מ. נטו' }}</div>
 									<div class="order-product__item-count-number" [ngClass]="{ 'valid-color': product.NetPrice !== product.ShowPrice }">
