@@ -476,20 +476,28 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.ShowProfit = localStorage.getItem('ShowProfit');
 		}
 
-		const { AddToSupplyDate } = this._ss.CustomerInformation;
+		let { AddToSupplyDate } = this._ss.CustomerInformation;
+		const shouldSkipFridayAndSaturday = AddToSupplyDate && AddToSupplyDate[0] === '!';
+		const shouldOnlySkipSaturday = AddToSupplyDate && AddToSupplyDate[0] === '#';
+		if (shouldOnlySkipSaturday || shouldSkipFridayAndSaturday) {
+			AddToSupplyDate = AddToSupplyDate.slice(1);
+		}
 
-		if (AddToSupplyDate && !/\D/.test(AddToSupplyDate)) {
-			const time = Intl.DateTimeFormat('en-IL', { hour: '2-digit', minute: 'numeric', second: 'numeric' }).format(new Date()).slice(0, 2);
+		if (AddToSupplyDate !== '0' && isFinite(+AddToSupplyDate)) {
+			const formControl = this.form.controls.SupplyDate;
 
-			let toSubtract = 0;
-
-			if (+time >= 0 && +time < 6) {
-				toSubtract = 1;
+			const newDate = new Date(new Date(formControl.value).getTime() + Time.day * +AddToSupplyDate);
+			if (shouldSkipFridayAndSaturday) {
+				while (newDate.getDay() === 5 || newDate.getDay() === 6) {
+					newDate.setDate(newDate.getDate() + 1);
+				}
 			}
-
-			this.SupplyDateTeuda = new Date(this.Date.getTime() + 1000 * 60 * 60 * 24 * (+AddToSupplyDate - toSubtract)).toISOString().slice(0, 10);
-
-			this.form.controls.SupplyDate.setValue(this.SupplyDateTeuda);
+			if (shouldOnlySkipSaturday) {
+				while (newDate.getDay() === 6) {
+					newDate.setDate(newDate.getDate() + 1);
+				}
+			}
+			formControl.setValue(newDate.toISOString().slice(0, 10));
 		}
 
 		this.online = window.navigator.onLine;

@@ -2046,10 +2046,10 @@
 										*ngIf="!isB2BAgent && _ss.CustomerInformation.CustChangeCss === '0'"
 									>
 										<div class="order-product__item-present-block-title">
-											{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? 'מחיר בדיקה' : 'הנחה אחרונה' }}
+											{{ showTestPriceInsteadOfLastDiscount ? 'מחיר בדיקה' : 'הנחה אחרונה' }}
 										</div>
-										<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' }">
-											{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
+										<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': showTestPriceInsteadOfLastDiscount }">
+											{{ showTestPriceInsteadOfLastDiscount ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
 										</div>
 									</div>
 									<div
@@ -2060,7 +2060,7 @@
 										<div class="order-product__item-present-block-title">מחיר מינימום</div>
 										<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
-									<div class="order-product__item-present-block" *ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+									<div class="order-product__item-present-block" *ngIf="showTestPriceInsteadOfLastDiscount; else remarkElseBlock">
 										<div class="order-product__item-present-block-title">רווחיות שורה</div>
 										<div class="order-product__item-present-block-price no-price">
 											{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
@@ -2456,10 +2456,10 @@
 										*ngIf="!isB2BAgent && _ss.CustomerInformation.CustChangeCss === '0'"
 									>
 										<div class="order-product__item-present-block-title">
-											{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? 'מחיר בדיקה' : 'הנחה אחרונה' }}
+											{{ showTestPriceInsteadOfLastDiscount ? 'מחיר בדיקה' : 'הנחה אחרונה' }}
 										</div>
-										<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' }">
-											{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
+										<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': showTestPriceInsteadOfLastDiscount }">
+											{{ showTestPriceInsteadOfLastDiscount ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
 										</div>
 									</div>
 									<div
@@ -2470,7 +2470,7 @@
 										<div class="order-product__item-present-block-title">מחיר מינימום</div>
 										<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
-									<div class="order-product__item-present-block" *ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+									<div class="order-product__item-present-block" *ngIf="showTestPriceInsteadOfLastDiscount; else remarkElseBlock">
 										<div class="order-product__item-present-block-title">רווחיות שורה</div>
 										<div class="order-product__item-present-block-price no-price">
 											{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
@@ -2996,9 +2996,9 @@
 											(click)="ChangePriceClickLastPriceFunction(product, 'discount')"
 											*ngIf="!isB2BAgent && _ss.CustomerInformation.CustChangeCss === '0'"
 										>
-											<div class="order-product__item-present-block-title">{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? 'מחיר בדיקה' : 'הנחה אחרונה' }}</div>
-											<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' }">
-												{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
+											<div class="order-product__item-present-block-title">{{ showTestPriceInsteadOfLastDiscount ? 'מחיר בדיקה' : 'הנחה אחרונה' }}</div>
+											<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': showTestPriceInsteadOfLastDiscount }">
+												{{ showTestPriceInsteadOfLastDiscount ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
 											</div>
 										</div>
 										<div
@@ -3009,7 +3009,7 @@
 											<div class="order-product__item-present-block-title">מחיר מינימום</div>
 											<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 										</div>
-										<div class="order-product__item-present-block" *ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+										<div class="order-product__item-present-block" *ngIf="showTestPriceInsteadOfLastDiscount; else remarkElseBlock">
 											<div class="order-product__item-present-block-title">רווחיות שורה</div>
 											<div class="order-product__item-present-block-price no-price">
 												{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
@@ -4379,10 +4379,10 @@
 										*ngIf="!isB2BAgent && _ss.CustomerInformation.CustChangeCss === '0'"
 									>
 										<div class="order-product__item-present-block-title">
-											{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? 'מחיר בדיקה' : 'הנחה אחרונה' }}
+											{{ showTestPriceInsteadOfLastDiscount ? 'מחיר בדיקה' : 'הנחה אחרונה' }}
 										</div>
-										<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' }">
-											{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
+										<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': showTestPriceInsteadOfLastDiscount }">
+											{{ showTestPriceInsteadOfLastDiscount ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
 										</div>
 									</div>
 									<div
@@ -4393,7 +4393,7 @@
 										<div class="order-product__item-present-block-title">מחיר מינימום</div>
 										<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
-									<div class="order-product__item-present-block" *ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+									<div class="order-product__item-present-block" *ngIf="showTestPriceInsteadOfLastDiscount; else remarkElseBlock">
 										<div class="order-product__item-present-block-title">רווחיות שורה</div>
 										<div class="order-product__item-present-block-price no-price">
 											{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
@@ -4794,10 +4794,10 @@
 										*ngIf="!isB2BAgent && _ss.CustomerInformation.CustChangeCss === '0'"
 									>
 										<div class="order-product__item-present-block-title">
-											{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? 'מחיר בדיקה' : 'הנחה אחרונה' }}
+											{{ showTestPriceInsteadOfLastDiscount ? 'מחיר בדיקה' : 'הנחה אחרונה' }}
 										</div>
-										<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' }">
-											{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
+										<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': showTestPriceInsteadOfLastDiscount }">
+											{{ showTestPriceInsteadOfLastDiscount ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
 										</div>
 									</div>
 									<div
@@ -4808,7 +4808,7 @@
 										<div class="order-product__item-present-block-title">מחיר מינימום</div>
 										<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
-									<div class="order-product__item-present-block" *ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+									<div class="order-product__item-present-block" *ngIf="showTestPriceInsteadOfLastDiscount; else remarkElseBlock">
 										<div class="order-product__item-present-block-title">רווחיות שורה</div>
 										<div class="order-product__item-present-block-price no-price">
 											{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}
@@ -5267,10 +5267,10 @@
 										*ngIf="!isB2BAgent && _ss.CustomerInformation.CustChangeCss === '0'"
 									>
 										<div class="order-product__item-present-block-title">
-											{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? 'מחיר בדיקה' : 'הנחה אחרונה' }}
+											{{ showTestPriceInsteadOfLastDiscount ? 'מחיר בדיקה' : 'הנחה אחרונה' }}
 										</div>
-										<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' }">
-											{{ _ss.CustomerInformation.ProductExtraInfo === '3' && Admin === 'true' ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
+										<div class="order-product__item-present-block-percent" [ngClass]="{ 'no-percentage': showTestPriceInsteadOfLastDiscount }">
+											{{ showTestPriceInsteadOfLastDiscount ? product.CPP : (product.DocDiscount | number : '1.0-2' : 'en-US') }}
 										</div>
 									</div>
 									<div
@@ -5281,7 +5281,7 @@
 										<div class="order-product__item-present-block-title">מחיר מינימום</div>
 										<div class="order-product__item-present-block-price">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
-									<div class="order-product__item-present-block" *ngIf="Admin === 'true' && _ss.CustomerInformation.ProductExtraInfo === '3'; else remarkElseBlock">
+									<div class="order-product__item-present-block" *ngIf="showTestPriceInsteadOfLastDiscount; else remarkElseBlock">
 										<div class="order-product__item-present-block-title">רווחיות שורה</div>
 										<div class="order-product__item-present-block-price no-price">
 											{{ ((product.NetPrice - product.CPP) / product.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}

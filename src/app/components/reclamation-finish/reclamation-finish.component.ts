@@ -7,6 +7,7 @@ import { ReclamationService } from 'src/app/services/reclamation.service';
 import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
 import { UtilService } from 'src/app/services/util.service';
+import { environment } from 'src/environments/environment';
 @Component({
 	selector: 'app-reclamation-finish',
 	templateUrl: './reclamation-finish.component.html',
@@ -76,8 +77,13 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy {
 	taskPopupForSentForClaim$ = this.taskRekStatus$.pipe(map(status => status === this.statusesEnum.sentForClaim));
 
 	images = [];
+	readonly maxImages = 15;
 
 	ngOnInit() {
+		if (environment.development) {
+			this.taskRekStatus$.next(this.statusesEnum.sentForClaim);
+		}
+
 		window.scrollTo(0, 0);
 
 		if (!this._reclamation.selectedTask$.value) {
@@ -153,7 +159,7 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy {
 				for (const index in this.images) {
 					const control = this.images[index];
 					if (control) {
-						body['PIC' + (Number(index) + 1)] = this.selectedTask$.value.RekID + '-' + (Number(index) + 1) + '.jpg';
+						body['PIC' + (Number(index) + 1)] = this.selectedTask$.value.RekID + ' - ' + (Number(index) + 1) + '.jpg';
 					}
 				}
 				break;
@@ -191,7 +197,6 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy {
 		}
 
 		const fileReader = new FileReader();
-		fileReader.readAsArrayBuffer(input.files[0]);
 
 		fileReader.addEventListener('load', () => {
 			const arrayBuffer = fileReader.result as ArrayBuffer;
@@ -214,7 +219,7 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy {
 						console.log(input);
 						input.classList.remove('uploading');
 						input.classList.add('success');
-						// input.files
+						if (this.images.length < this.maxImages && this.images[this.images.length - 1]) this.addImageControl();
 					},
 					error: error => {
 						console.log(error);
@@ -223,6 +228,8 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy {
 					},
 				});
 		});
+
+		fileReader.readAsArrayBuffer(input.files[0]);
 	}
 
 	handleFileUpload(file: File): Observable<boolean> {
@@ -290,6 +297,10 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy {
 	}
 
 	addImageControl() {
+		if (this.images.length >= this.maxImages) {
+			alert('לא ניתן להוסיף יותר מ-15 תמונות');
+			return;
+		}
 		this.images.push('');
 	}
 
