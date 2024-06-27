@@ -510,6 +510,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	readonly itemRemarkPlaceholder = 'הוסף הערה...';
 	readonly showOnlyBarcodeValue = this._ss.CustomerInformation.SeeBarcode === '6' || this._ss.CustomerInformation.SeeBarcode === '9';
 	readonly barcodeValueBiggerText = this._ss.CustomerInformation.SeeBarcode === '9';
+	readonly addBarcodeValueToProductName = this._ss.CustomerInformation.SeeBarcode === '9';
 
 	readonly isProduction = environment.production;
 	readonly isTestEnvForPictureSnapScroll = location.href.includes('test.mobilityltd') || !this.isProduction;
@@ -7035,6 +7036,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.SaveSectionSearch = this.SaveSectionSearch.filter(callback);
 		this.SaveSectionSearchOnlySpecPricessOrderByDate = this.SaveSectionSearchOnlySpecPricessOrderByDate.filter(callback);
 		this._ss.SpecPriceSs = this._ss.SpecPriceSs.filter(callback);
+
+		// build groups again
+		if (this.HasMahlakotMain !== 1) {
+			this.filterOnlyRelevantGroups();
+		}
 	}
 
 	buildGroupSumStore() {
