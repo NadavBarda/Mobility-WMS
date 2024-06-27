@@ -1,8 +1,8 @@
-<div class="order-cart__popup popup__content" style="width: min(90vw, 900px)">
-	<div class="popup__close" (click)="cancelAndClose()"></div>
-	<h2 class="order-cart__popup-title">הפק משימה</h2>
+<div class="order-cart__popup">
+	<div class="popup__close" (click)="closePopup()"></div>
 	<div class="order-cart__popup-block row" [ngSwitch]="taskSubmitStatus$ | async">
 		<form class="grid row" *ngSwitchCase="'idle'" [formGroup]="form" dir="rtl" (ngSubmit)="handleTaskSubmit()">
+			<h2 class="order-cart__popup-title">הפק משימה</h2>
 			<ngx-skeleton-loader *ngIf="isLoadingClients$ | async; else clientsLoadedBlock" count="1" appearance="line"></ngx-skeleton-loader>
 			<ng-template #clientsLoadedBlock>
 				<mat-form-field color="primary">
@@ -41,13 +41,13 @@
 			</mat-form-field>
 			<div class="row gap justify-align-center">
 				<button mat-raised-button type="submit" color="primary">צור משימה</button>
-				<button mat-raised-button type="button" (click)="cancelAndClose()">ביטול</button>
+				<button mat-raised-button type="button" (click)="closePopup()">ביטול</button>
 			</div>
 		</form>
 		<div class="grid justify-align-center row">
 			<mat-spinner *ngSwitchCase="'loading'"></mat-spinner>
 			<div *ngSwitchCase="'success'" class="row grid gap">
-				<div class="valid-color order-cart__popup-title">המשימה נוצרה בהצלחה!</div>
+				<h1 class="valid-color order-cart__popup-title text-align-center">המשימה נוצרה בהצלחה!</h1>
 				<div class="order-process__image image" style="width: min(300px, 75vw)">
 					<img src="/assets/images/basket/process/save.gif" alt="photo" />
 				</div>

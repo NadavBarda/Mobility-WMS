@@ -1584,15 +1584,19 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		if (TaskTextVisibilityPipe.prototype.transform(task.status, this.Admin) || this.savedOrders$.value[task.clientid + task.status + task.address + task.date + (task.groupB || '')]) return;
 
 		try {
-			// const truckReponse = await this.checkIfTruckTaskCompleted(task);
-
-			// if (truckReponse !== false) {
-			// 	this._alert.customAlert(`${this._text.store.alreadyOpenedByMsg} ${truckReponse}`);
-			// 	return;
-			// }
-
 			const docnums = Object.keys(task.teudot);
 			let truckSub: TruckDistributionSubSQL[] = [];
+
+			if (task.groupC) {
+				await this.markTruckTaskAsOpenedOrFree(docnums);
+				this._truckDistribution.truckDistributionOpened = {
+					task,
+					sub: [],
+					finishOptions: this._truckDistribution.truckDistributionOpened.finishOptions,
+				};
+				this._router.navigate(['truck-distribution', 'finish']);
+				return;
+			}
 
 			try {
 				truckSub = await this.getOneOrMoreTruckTaskFromDistributionSub(docnums);

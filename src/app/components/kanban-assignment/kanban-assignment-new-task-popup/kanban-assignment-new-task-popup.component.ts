@@ -1,21 +1,22 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, ValidatorFn, Validators } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
-import { BehaviorSubject, combineLatest, map, startWith } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, startWith, Subject, takeUntil } from 'rxjs';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { TruckDistributionUsers } from 'src/app/Interfaces/truck-distribution';
 import { Users } from 'src/app/Interfaces/users';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { StoreService } from 'src/app/services/store.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { genericSearchingFunction } from 'src/app/Utility/functions';
+import { genericSearchingFunction, translateDateForSQLServer } from 'src/app/Utility/functions';
+import { environment } from 'src/environments/environment';
 
 @Component({
 	selector: 'app-kanban-assignment-new-task-popup',
 	templateUrl: './kanban-assignment-new-task-popup.component.html',
 	styleUrls: ['./kanban-assignment-new-task-popup.component.scss'],
 })
-export class KanbanAssignmentNewTaskPopupComponent implements OnInit {
+export class KanbanAssignmentNewTaskPopupComponent implements OnInit, OnDestroy {
 	_truckDistribution = inject(TruckDistributionService);
 	fb = inject(FormBuilder);
 	dialogRef = inject(MatDialogRef<KanbanAssignmentNewTaskPopupComponent>);
@@ -41,35 +42,83 @@ export class KanbanAssignmentNewTaskPopupComponent implements OnInit {
 
 	today = new Date();
 
+	destroy$ = new Subject<void>();
+
+	shouldRefreshTasks$ = new BehaviorSubject<boolean>(false);
+
 	constructor() {}
 
 	ngOnInit(): void {
-		if (!this._truckDistribution.clients$.value.length) {
-			this.isLoadingClients$.next(true);
-			this._truckDistribution.getAllClientsFromClientsTable().subscribe({
-				next: res => {
-					if (typeof res === 'string') {
-						alert('לא ניתן לטעון את רשימת הלקוחות');
-						this.cancelAndClose();
-						return;
-					}
-					this.allClients$.next(res.recordset);
-					this.isLoadingClients$.next(false);
-				},
-				error: err => {
+		if (this._truckDistribution.clients$.value.length) return;
+
+		this.isLoadingClients$.next(true);
+		this._truckDistribution.getAllClientsFromClientsTable().subscribe({
+			next: res => {
+				if (typeof res === 'string') {
 					alert('לא ניתן לטעון את רשימת הלקוחות');
-					this.cancelAndClose();
-				},
-			});
-		}
+					this.closePopup();
+					return;
+				}
+				this.allClients$.next(res.recordset);
+				this.isLoadingClients$.next(false);
+			},
+			error: err => {
+				alert('לא ניתן לטעון את רשימת הלקוחות');
+				this.closePopup();
+			},
+		});
 	}
 
-	cancelAndClose(): void {
-		this.dialogRef.close();
+	ngOnDestroy(): void {
+		this.destroy$.next();
+		this.destroy$.complete();
+
+		this.dialogRef.close(this.shouldRefreshTasks$.value);
+	}
+
+	closePopup(): void {
+		this.dialogRef.close(this.shouldRefreshTasks$.value);
 	}
 
 	handleTaskSubmit() {
-		console.log('submitting task');
+		if (this.form.invalid) {
+			this.form.markAllAsTouched();
+			return;
+		}
+		// this.dialogRef.close(this.form.value);
+
+		this.taskSubmitStatus$.next('loading');
+
+		const { client: clientValue, agent: agentValue, date: dateValue, remarks } = this.form.value;
+
+		const client = this.allClients$.value.find(client => client.ClientId === clientValue);
+		const agent = this.allAgents$.value.find(agent => agent.AgentID === agentValue);
+		const date = translateDateForSQLServer(new Date(dateValue));
+
+		// type 8888 hardcoded for now
+
+		this._truckDistribution
+			.handleCreateNewTask({ client, agent, date: date.toISOString(), typeofTask: 8888, remarks: remarks || '' })
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: res => {
+					if (typeof res === 'string') {
+						this.taskSubmitStatus$.next('error');
+						return;
+					}
+
+					this.taskSubmitStatus$.next('success');
+					this.shouldRefreshTasks$.next(true);
+
+					this.form.reset();
+					setTimeout(() => {
+						if (this.taskSubmitStatus$.value === 'success') this.taskSubmitStatus$.next('idle');
+					}, 3000);
+				},
+				error: err => {
+					this.taskSubmitStatus$.next('error');
+				},
+			});
 	}
 
 	private _filterClient(name: string | AllClients): AllClients[] {
