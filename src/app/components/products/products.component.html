@@ -382,7 +382,7 @@
 											<h2 style="text-align: center">{{ ap.RE }}</h2>
 										</ng-template>
 									</ng-container>
-									<h2 class="product-detail__item-title" [ngClass]="{ 'bigger-font': isRallyanceReclamation }">
+									<h2 class="product-detail__item-title relative" [ngClass]="{ 'bigger-font': isRallyanceReclamation }">
 										<!-- Product_Name -->
 										{{ ap | addItemExtraToName : ProductName_AddItemExtra }}
 										<div
@@ -418,7 +418,7 @@
 													<div class="product-detail__item-info-title">מק"ט:</div>
 													<div class="product-detail__item-info-number">{{ ap.ProductId }}</div>
 												</div>
-												<div class="product-detail__item-info-wrapper" style="display: grid" *ngIf="SeeBarcode !== '5'">
+												<div class="product-detail__item-info-wrapper" style="display: grid" *ngIf="SeeBarcode !== '5' && !addBarcodeValueToProductName">
 													<div class="product-detail__item-info-title" [style.color]="SeeBarcode === '2' ? 'blue' : 'black'">
 														{{ SeeBarcode === '2' ? ap.RE.split(':')[0] + ': ' : !showOnlyBarcodeValue && !showItemExtra4InsteadOfBarcode ? 'ברקוד:' : '' }}
 													</div>
@@ -943,7 +943,7 @@
 									<h2 *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && SeeBarcode !== '2' && _ss.CustomerInformation.DisplayRemark !== '1'" style="text-align: center">
 										{{ ap.RE }}
 									</h2>
-									<h1 class="product-detail__item-title">
+									<h1 class="product-detail__item-title relative">
 										<!-- Product_Name -->
 										{{ ap | addItemExtraToName : ProductName_AddItemExtra }}
 										<div
@@ -979,7 +979,7 @@
 													<div class="product-detail__item-info-title">מק"ט:</div>
 													<div class="product-detail__item-info-number">{{ ap.ProductId }}</div>
 												</div>
-												<div class="product-detail__item-info-wrapper" *ngIf="SeeBarcode !== '5'">
+												<div class="product-detail__item-info-wrapper" *ngIf="SeeBarcode !== '5' && !addBarcodeValueToProductName">
 													<div
 														class="product-detail__item-info-title"
 														style="font-weight: bold"
@@ -1839,9 +1839,10 @@
 							>
 								{{ product.RE }}
 							</div>
-							<h2 class="order-product__item-title" style="height: 40px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1' && SeeBarcode !== '2'">
+							<h2 class="order-product__item-title relative" style="height: 40px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1' && SeeBarcode !== '2'">
 								<!-- Product_Name -->
 								{{ product | addItemExtraToName : ProductName_AddItemExtra }}
+								<span class="arab-name" *ngIf="addBarcodeValueToProductName"> {{ product.ItemBarcode }} </span>
 								<div
 									class="order-product__item-title-packaging"
 									(click)="GetItemPackOptions(product, $event)"
@@ -1870,7 +1871,7 @@
 										class="order-product__item-info-wrapper"
 										*ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing"
 									>
-										<ng-container *ngIf="SeeBarcode !== '7'">
+										<ng-container *ngIf="SeeBarcode !== '7' && !addBarcodeValueToProductName">
 											<div
 												class="order-product__item-info-title"
 												*ngIf="SeeBarcode !== '2' && !showOnlyBarcodeValue && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
@@ -2245,9 +2246,11 @@
 							>
 								{{ product.RE }}
 							</div>
-							<h2 class="order-product__item-title" style="height: 40px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
+							<h2 class="order-product__item-title relative" style="height: 40px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
 								<!-- Product_Name -->
 								{{ product | addItemExtraToName : ProductName_AddItemExtra }}
+								<span class="arab-name" *ngIf="addBarcodeValueToProductName"> {{ product.ItemBarcode }} </span>
+
 								<div
 									class="order-product__item-title-packaging"
 									(click)="GetItemPackOptions(product, $event)"
@@ -2276,7 +2279,7 @@
 										class="order-product__item-info-wrapper"
 										*ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing"
 									>
-										<ng-container *ngIf="SeeBarcode !== '7'">
+										<ng-container *ngIf="SeeBarcode !== '7' && !addBarcodeValueToProductName">
 											<div
 												class="order-product__item-info-title"
 												*ngIf="SeeBarcode !== '2' && !showOnlyBarcodeValue && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
@@ -2648,9 +2651,10 @@
 								>
 									{{ product.RE }}
 								</div>
-								<h2 class="order-product__item-title" style="height: 50px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
+								<h2 class="order-product__item-title relative" style="height: 50px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
 									<!-- Product_Name -->
 									{{ (product | addItemExtraToName : ProductName_AddItemExtra).toString().slice(0, maxProductNameMobile) }}
+									<span class="arab-name" *ngIf="addBarcodeValueToProductName"> {{ product.ItemBarcode }} </span>
 									<div
 										class="order-product__item-title-packaging"
 										(click)="GetItemPackOptions(product, $event)"
@@ -2696,7 +2700,10 @@
 										<div class="order-product__item-count-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
 									<!-- TODO Might be redundant, check if needs refactor -->
-									<div class="order-product__item-count" *ngIf="product.IsMainProduct !== 1 && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && SeeBarcode !== '7'">
+									<div
+										class="order-product__item-count"
+										*ngIf="product.IsMainProduct !== 1 && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && SeeBarcode !== '7' && !addBarcodeValueToProductName"
+									>
 										<div
 											class="order-product__item-info-title"
 											*ngIf="SeeBarcode !== '2' && !showOnlyBarcodeValue && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
@@ -2745,7 +2752,7 @@
 												!isB2BLeasing
 											"
 										>
-											<ng-container *ngIf="SeeBarcode !== '7'">
+											<ng-container *ngIf="SeeBarcode !== '7' && !addBarcodeValueToProductName">
 												<div
 													class="order-product__item-info-title"
 													*ngIf="SeeBarcode !== '2' && !showOnlyBarcodeValue && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
@@ -2755,7 +2762,7 @@
 												<div
 													class="order-product__item-info-number"
 													[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
-													*ngIf="SeeBarcode !== '2'"
+													*ngIf="SeeBarcode !== '2' && !addBarcodeValueToProductName"
 													[ngStyle]="{ 'font-size.px': barcodeValueBiggerText ? 28 : 14 }"
 												>
 													{{
@@ -2799,7 +2806,7 @@
 												!isB2BLeasing
 											"
 										>
-											<ng-container *ngIf="product.ItemBarcode && SeeBarcode !== '7'">
+											<ng-container *ngIf="product.ItemBarcode && SeeBarcode !== '7' && !addBarcodeValueToProductName">
 												<div
 													class="order-product__item-info-title"
 													*ngIf="SeeBarcode !== '2' && !showOnlyBarcodeValue && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
@@ -2809,7 +2816,7 @@
 												<div
 													class="order-product__item-info-number"
 													[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
-													*ngIf="SeeBarcode !== '2'"
+													*ngIf="SeeBarcode !== '2' && !addBarcodeValueToProductName"
 													[ngStyle]="{ 'font-size.px': barcodeValueBiggerText ? 28 : 14 }"
 												>
 													{{
@@ -2854,7 +2861,7 @@
 												!isB2BLeasing
 											"
 										>
-											<ng-container *ngIf="SeeBarcode !== '7'">
+											<ng-container *ngIf="SeeBarcode !== '7' && !addBarcodeValueToProductName">
 												<div
 													class="order-product__item-info-title"
 													*ngIf="SeeBarcode !== '2' && !showOnlyBarcodeValue && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
@@ -2864,7 +2871,7 @@
 												<div
 													class="order-product__item-info-number"
 													[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
-													*ngIf="SeeBarcode !== '2'"
+													*ngIf="SeeBarcode !== '2' && !addBarcodeValueToProductName"
 													[ngStyle]="{ 'font-size.px': barcodeValueBiggerText ? 28 : 14 }"
 												>
 													{{
@@ -3205,6 +3212,8 @@
 								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
 									<!-- Product_Name -->
 									{{ (product | addItemExtraToName : ProductName_AddItemExtra).toString().slice(0, maxProductNameMobile) }}
+
+									<span class="arab-name arab-name-extra-bottom" *ngIf="addBarcodeValueToProductName"> {{ product.ItemBarcode }} </span>
 									<div class="order-product__item-title-packaging" *ngIf="product.IsMainProduct === 1">
 										{{ concentratedProducts[product.ProductId]?.length || 0 }}
 									</div>
@@ -3244,7 +3253,7 @@
 											!isB2BLeasing
 										"
 									>
-										<ng-container *ngIf="product.ItemBarcode && SeeBarcode !== '7'">
+										<ng-container *ngIf="product.ItemBarcode && SeeBarcode !== '7' && !addBarcodeValueToProductName">
 											<div
 												class="order-product__item-info-title"
 												*ngIf="SeeBarcode !== '2' && !showOnlyBarcodeValue && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
@@ -3255,7 +3264,7 @@
 												class="order-product__item-info-number"
 												[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
 												[ngStyle]="{ 'font-size.px': barcodeValueBiggerText ? 26 : 14 }"
-												*ngIf="SeeBarcode !== '2'"
+												*ngIf="SeeBarcode !== '2' && !addBarcodeValueToProductName"
 											>
 												{{
 													showItemExtra4InsteadOfBarcode
@@ -3577,9 +3586,11 @@
 								>
 									{{ product.RE }}
 								</div>
-								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px; margin: 0" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
+								<h2 class="order-product__item-title relative" style="height: 50px; font-size: 17px; margin: 0" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
 									<!-- Product_Name -->
 									{{ (product | addItemExtraToName : ProductName_AddItemExtra).toString().slice(0, maxProductNameMobile) }}
+
+									<span class="arab-name" *ngIf="addBarcodeValueToProductName"> {{ product.ItemBarcode }} </span>
 									<div class="order-product__item-title-packaging" *ngIf="product.IsMainProduct === 1">
 										{{ concentratedProducts[product.ProductId]?.length || 0 }}
 									</div>
@@ -3609,7 +3620,7 @@
 										class="order-product__item-count"
 										*ngIf="_ss.CustNum !== '10259' && _ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing"
 									>
-										<ng-container *ngIf="product.ItemBarcode && SeeBarcode !== '7'">
+										<ng-container *ngIf="product.ItemBarcode && SeeBarcode !== '7' && !addBarcodeValueToProductName">
 											<div
 												class="order-product__item-count-text"
 												*ngIf="SeeBarcode !== '2' && !showOnlyBarcodeValue && !showLastDatePriceAndQuantityInsteadOfBarcodes && !showItemExtra4InsteadOfBarcode"
@@ -3620,7 +3631,7 @@
 												class="order-product__item-count-number"
 												[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
 												[ngStyle]="{ 'font-size.px': barcodeValueBiggerText ? 30 : 14 }"
-												*ngIf="SeeBarcode !== '2'"
+												*ngIf="SeeBarcode !== '2' && !addBarcodeValueToProductName"
 											>
 												{{
 													showItemExtra4InsteadOfBarcode
@@ -3856,9 +3867,11 @@
 								>
 									{{ product.RE }}
 								</div>
-								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" (click)="MoveToProductCard(product, 0)">
+								<h2 class="order-product__item-title relative" style="height: 50px; font-size: 17px" (click)="MoveToProductCard(product, 0)">
 									<!-- Product_Name -->
 									{{ product | addItemExtraToName : ProductName_AddItemExtra }}
+
+									<span class="arab-name" *ngIf="addBarcodeValueToProductName"> {{ product.ItemBarcode }} </span>
 									<div class="order-product__item-title-packaging" *ngIf="product.IsMainProduct === 1">
 										{{ concentratedProducts[product.ProductId]?.length || 0 }}
 									</div>
@@ -4045,7 +4058,7 @@
 								{{ product.RE }}
 							</div>
 							<h2
-								class="order-product__item-title"
+								class="order-product__item-title relative"
 								style="height: 50px; font-size: 17px"
 								[ngStyle]="{ margin: hasSpecials ? '28px 0 0 0' : null }"
 								*ngIf="_ss.CustomerInformation.ShowInlineProduct !== '2'; else alternativeInlineBlock"
@@ -4059,6 +4072,8 @@
 												.slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? maxProductName : 90)
 										: ''
 								}}
+
+								<span class="arab-name" *ngIf="addBarcodeValueToProductName"> {{ product.ItemBarcode }} </span>
 								<div
 									class="order-product__item-title-packaging"
 									(click)="GetItemPackOptions(product, $event)"
@@ -4083,13 +4098,14 @@
 							</h2>
 							<ng-template #alternativeInlineBlock>
 								<div class="order-product__item-title-alternative">
-									<div class="order-product__item-title-alternative-right order-product__item-title" (click)="MoveToProductCard(product, 0)">
+									<div class="order-product__item-title-alternative-right order-product__item-title relative" (click)="MoveToProductCard(product, 0)">
 										<!-- Product_Name -->
 										{{
 											(product | addItemExtraToName : ProductName_AddItemExtra)
 												.toString()
 												.slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? 60 : 90)
 										}}
+										<span class="arab-name" *ngIf="addBarcodeValueToProductName"> {{ product.ItemBarcode }} </span>
 										<div
 											class="order-product__item-title-packaging"
 											(click)="GetItemPackOptions(product, $event)"
@@ -4137,13 +4153,22 @@
 									<div
 										[ngClass]="{ 'with-special': product.wizmivza === '1' || product.mobmivza === '1' }"
 										class="order-product__item-info-wrapper"
-										*ngIf="product.IsMainProduct !== 1 && _ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing && SeeBarcode !== '7'"
+										*ngIf="
+											product.IsMainProduct !== 1 &&
+											_ss.CustNum !== '10391' &&
+											_ss.CustNum !== '10263' &&
+											SeeBarcode !== '5' &&
+											!isB2BLeasing &&
+											SeeBarcode !== '7' &&
+											!addBarcodeValueToProductName
+										"
 									>
 										<div
 											class="order-product__item-info-title"
 											[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
 											style="font-weight: 550"
 											[ngStyle]="{ color: SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
+											*ngIf="!addBarcodeValueToProductName"
 										>
 											{{
 												showItemExtra4InsteadOfBarcode
@@ -4558,9 +4583,17 @@
 							>
 								{{ product.RE }}
 							</div>
-							<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" [ngStyle]="{ margin: hasSpecials ? '28px 0 0 0' : null }" (click)="MoveToProductCard(product, 0)">
+							<h2
+								class="order-product__item-title relative"
+								style="height: 50px; font-size: 17px"
+								[ngStyle]="{ margin: hasSpecials ? '28px 0 0 0' : null }"
+								(click)="MoveToProductCard(product, 0)"
+							>
 								<!-- Product_Name -->
 								{{ product | addItemExtraToName : ProductName_AddItemExtra }}
+
+								<span class="arab-name" *ngIf="addBarcodeValueToProductName"> {{ product.ItemBarcode }} </span>
+
 								<div
 									class="order-product__item-title-packaging"
 									(click)="GetItemPackOptions(product, $event)"
@@ -4588,13 +4621,22 @@
 									<div
 										[ngClass]="{ 'with-special': product.wizmivza === '1' || product.mobmivza === '1' }"
 										class="order-product__item-info-wrapper"
-										*ngIf="product.IsMainProduct !== 1 && _ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing && SeeBarcode !== '7'"
+										*ngIf="
+											product.IsMainProduct !== 1 &&
+											_ss.CustNum !== '10391' &&
+											_ss.CustNum !== '10263' &&
+											SeeBarcode !== '5' &&
+											!isB2BLeasing &&
+											SeeBarcode !== '7' &&
+											!addBarcodeValueToProductName
+										"
 									>
 										<div
 											class="order-product__item-info-title"
 											[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
 											style="font-weight: 550"
 											[ngStyle]="{ color: SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
+											*ngIf="!addBarcodeValueToProductName"
 										>
 											{{
 												showItemExtra4InsteadOfBarcode
@@ -4982,6 +5024,8 @@
 										.toString()
 										.slice(0, (product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || product.ItemPack ? maxProductName : 90)
 								}}
+
+								<span class="arab-name arab-name-extra-bottom" *ngIf="addBarcodeValueToProductName"> {{ product.ItemBarcode }} </span>
 								<div
 									class="order-product__item-title-packaging"
 									(click)="GetItemPackOptions(product, $event)"
@@ -5010,7 +5054,15 @@
 									<div
 										[ngClass]="{ 'with-special': product.wizmivza === '1' || product.mobmivza === '1' }"
 										class="order-product__item-info-wrapper"
-										*ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '5' && !isB2BLeasing && SeeBarcode !== '7' && !showLastDatePriceAndQuantityInsteadOfBarcodes"
+										*ngIf="
+											_ss.CustNum !== '10391' &&
+											_ss.CustNum !== '10263' &&
+											SeeBarcode !== '5' &&
+											!isB2BLeasing &&
+											SeeBarcode !== '7' &&
+											!showLastDatePriceAndQuantityInsteadOfBarcodes &&
+											!addBarcodeValueToProductName
+										"
 									>
 										<div class="order-product__item-info-title" style="font-size: 18px; font-weight: 550; white-space: nowrap" [style.color]="SeeBarcode === '2' ? 'blue' : null">
 											{{ SeeBarcode === '2' ? product.RE.split(':')[0] + ': ' : !showOnlyBarcodeValue && !showItemExtra4InsteadOfBarcode ? 'ברקוד:' : '' }}
@@ -6492,7 +6544,7 @@
 										</div>
 									</div>
 									<div class="grid" style="flex: 6">
-										<h2 class="order-product__item-title" style="overflow: hidden; white-space: nowrap; text-wrap: balance; margin: 0">
+										<h2 class="order-product__item-title relative" style="overflow: hidden; white-space: nowrap; text-wrap: balance; margin: 0">
 											<!-- Product_Name -->
 											{{ prod.product | addItemExtraToName : ProductName_AddItemExtra }}
 										</h2>
@@ -6944,7 +6996,7 @@
 										</div>
 									</div>
 									<div class="grid" style="flex: 6">
-										<h2 class="order-product__item-title" style="overflow: hidden; white-space: nowrap; text-wrap: balance; margin: 0">
+										<h2 class="order-product__item-title relative" style="overflow: hidden; white-space: nowrap; text-wrap: balance; margin: 0">
 											<!-- Product_Name -->
 											{{ prod.product | addItemExtraToName : ProductName_AddItemExtra }}
 										</h2>

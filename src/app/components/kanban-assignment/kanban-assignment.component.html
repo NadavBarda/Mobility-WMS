@@ -48,15 +48,17 @@
 							</ng-container>
 							<button mat-raised-button color="primary" (click)="handleToggleAllAgents()">בחר הכל</button>
 							<button mat-raised-button (click)="openBottomSheet()">אפשרויות</button>
-							<button
-								mat-raised-button
-								*ngIf="page === 'truck-distribution' && _truckDistribution.parametersRecord.truckDistributionCanGenerateNewTask"
-								style="background: rgb(37, 37, 255)"
-								[appSetTextColorToFitBackgroundContrast]="'rgb(37, 37, 255)'"
-								(click)="openNewTaskDialog()"
-							>
-								משימה חדשה
-							</button>
+							<ng-container *ngIf="newTaskButtonColor$ | async as color">
+								<button
+									mat-raised-button
+									*ngIf="page === 'truck-distribution' && _truckDistribution.parametersRecord.truckDistributionCanGenerateNewTask"
+									[ngStyle]="{ 'background-color': color }"
+									[appSetTextColorToFitBackgroundContrast]="color"
+									(click)="openNewTaskDialog()"
+								>
+									משימה חדשה
+								</button>
+							</ng-container>
 						</form>
 
 						<ng-container *ngSwitchCase="'multiselect'">

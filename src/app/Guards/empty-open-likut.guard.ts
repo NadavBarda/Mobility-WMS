@@ -12,16 +12,22 @@ export class EmptyOpenLikutGuard implements CanActivate {
 	constructor(private _likut: LikutService, private _truckLoading: TruckLoadingService, private _truckDistribution: TruckDistributionService) {}
 
 	canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
-		if (
-			!this._likut.likutOpenedNewRoutesState.sub.length &&
-			!this._truckLoading.truckLoadOpened.sub.length &&
-			!this._truckDistribution.truckDistributionOpened.sub.length &&
-			!this._likut.likutMekabelOpenedState.main?.rows?.length &&
-			!this._likut.likutMekabelOpenedState.main?.refrenceNumber
-		) {
+		if (!this._likut.likutOpenedNewRoutesState.sub.length && this.isTruckLoadingNotValid() && this.isTruckDistributionNotValid() && this.isLikutMekabelNotValid()) {
 			return false;
 		}
 
 		return true;
+	}
+
+	private isTruckDistributionNotValid(): boolean {
+		return !this._truckDistribution.truckDistributionOpened.sub.length && !this._truckDistribution.truckDistributionOpened.task.groupC;
+	}
+
+	private isLikutMekabelNotValid(): boolean {
+		return !this._likut.likutMekabelOpenedState.main?.rows?.length && !this._likut.likutMekabelOpenedState.main?.refrenceNumber;
+	}
+
+	private isTruckLoadingNotValid(): boolean {
+		return !this._truckLoading.truckLoadOpened.sub.length && !this._truckLoading.truckLoadOpened.task.groupC;
 	}
 }

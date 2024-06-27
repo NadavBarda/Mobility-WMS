@@ -184,7 +184,7 @@
 						</ng-container>
 
 						<ng-container *ngIf="savedOrders$ | async as savedOrders">
-							<ng-container #truckDistributionBlock *ngSwitchCase="'truck-distribution'">
+							<ng-container *ngSwitchCase="'truck-distribution'">
 								<div
 									class="shop__card shop__card-distribution"
 									*cdkVirtualFor="let ac of allTruckDistributionTeudotDisplay$ | async; index as i"

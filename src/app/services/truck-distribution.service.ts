@@ -17,6 +17,7 @@ import {
 	TruckDistributionNotFulfilled,
 	PDFTextOptions,
 	TruckDistributionPODSupplied,
+	TruckDistributionNewTaskBody,
 } from '../Interfaces/truck-distribution';
 import { TruckLoadingMainSQL, TruckModeStatuses } from '../Interfaces/truck-loading';
 import { AdminTypes } from '../Interfaces/users';
@@ -150,6 +151,10 @@ export class TruckDistributionService {
 		if (this._ss.CustomerInformation.LoadingAndDistribution_ShowPDF) {
 			const split = this._ss.CustomerInformation.LoadingAndDistribution_ShowPDF.split('_');
 			this.parametersRecord.showPDF = split.includes('1');
+		}
+
+		if (this._ss.CustomerInformation.LoadingAndDistribution_CanGenerateNewTask === '1') {
+			this.parametersRecord.truckDistributionCanGenerateNewTask = true;
 		}
 
 		if (!this._ss.CustomerInformation.LoadingAndDistribution_Manager_POD) return;
@@ -437,12 +442,11 @@ export class TruckDistributionService {
 		return `${this._ss.CustomerInformation.CustServer}/${path}/${filename}`;
 	}
 
-	handleCreateNewTask(body: { client: AllClients; agent: TruckDistributionUsers; date: string; remarks: string; typeofTask: string }) {
+	handleCreateNewTask(body: { client: AllClients; agent: TruckDistributionUsers; date: string; remarks: string; typeofTask: number }) {
 		const newDocNum = new Date().getTime().toString() + '000' + body.typeofTask;
-		const translatedBody: Partial<TruckDistributionMainSQL> = {
+		const translatedBody: Partial<TruckDistributionNewTaskBody> = {
 			DocID: newDocNum,
 			DocNum: newDocNum,
-			DocType: body.typeofTask,
 			Address: body.client.Address,
 			City: body.client.CustCity,
 			ClientID: body.client.ClientId,
@@ -452,6 +456,9 @@ export class TruckDistributionService {
 			TeudaType: +body.typeofTask,
 			PODStatus: '0',
 		};
+		if (environment.development) {
+			translatedBody.AssignTo = '';
+		}
 		return this._ss.post(`${this.pathEntry}/create-new-task`, translatedBody);
 	}
 }

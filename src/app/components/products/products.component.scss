@@ -2835,3 +2835,15 @@ input:disabled {
 	}
 }
 
+
+.arab-name{
+	position:absolute;
+	bottom:0;
+	right:50%;
+	font-size:28px;
+	width:100%;
+	transform:translateX(50%);
+	&-extra-bottom{
+		bottom:20px;
+	}
+}

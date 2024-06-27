@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
@@ -20,6 +20,7 @@ import { translateDateForSQLServer } from 'src/app/Utility/functions';
 
 // import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, version } from 'pdfjs-dist';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
+import { AlertService } from 'src/app/services/alert.service';
 
 type TruckDistributionOpened = { sub: TruckDistributionSubSQL[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string } };
 
@@ -38,6 +39,7 @@ type Form = FormGroup<{
 	styleUrls: ['./likut-finish.component.scss'],
 })
 export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
+	private _alert = inject(AlertService);
 	constructor(
 		private _router: Router,
 		private _fb: FormBuilder,
@@ -310,6 +312,18 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		}
 
 		if (this.isTruckDistribution) {
+			if (this._truckDistribution.truckDistributionOpened.task.groupC) {
+				if (this.isTruckDistribution) {
+					const task = this._truckDistribution.truckDistributionOpened.task;
+					const allOpenedTasks = Object.values(task.teudot);
+
+					const comments = allOpenedTasks.filter(task => task.Comment).map(task => task.Comment);
+
+					if (comments.length) {
+						this._alert.customAlertConfirmWithoutCancel(comments);
+					}
+				}
+			}
 			const { sub, task } = this._truckDistribution.truckDistributionOpened;
 			this.totalQuantities = sub.reduce((p, c) => p + +(c.PODPackQTY || 0) + +(c.PODQuantity || 0), 0);
 			this.totalLinesProducts = sub.length;

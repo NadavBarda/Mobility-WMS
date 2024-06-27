@@ -34,7 +34,7 @@ export type TruckDistributionMainSQL = {
 	Coordinates: string | null;
 	TeudaType: number | null;
 	LineNum: number | null;
-	DocType?: string;
+	reference?: string;
 	Company?: number;
 	Color?: string;
 	TypeofDoc?: string;
@@ -116,6 +116,7 @@ export type TruckDistributionTaskDisplayExtended = TruckDistributionTaskDisplay 
 	isSending?: boolean;
 	sendingSuccess?: boolean;
 	date: string;
+	// TeudaType: number;
 };
 
 export type TruckDistributionFinishBody = {
@@ -240,4 +241,31 @@ export type PDFTextOptions = {
 	size?: number;
 	right?: number;
 	page?: 0 | 1;
+};
+
+export type TruckDistributionNewTaskFormValues = {
+	client: string;
+	date: string;
+	agent: string;
+	remarks: string;
+};
+
+export type TruckDistributionNewTaskBody = {
+	DocID: TruckDistributionMainSQL['DocID'];
+	DocNum: TruckDistributionMainSQL['DocNum'];
+	AssignTo: TruckDistributionMainSQL['AssignTo'];
+	TeudaType: TruckDistributionMainSQL['TeudaType'];
+	ClientName: TruckDistributionMainSQL['ClientName'];
+	ClientID: TruckDistributionMainSQL['ClientID'];
+	Address: TruckDistributionMainSQL['Address'];
+	City: TruckDistributionMainSQL['City'];
+	PODStatus: TruckDistributionMainSQL['PODStatus'];
+	PODDate: TruckDistributionMainSQL['PODDate'];
+	// optionals
+	LoadDate?: TruckDistributionMainSQL['LoadDate'];
+	Comment?: TruckDistributionMainSQL['Comment'];
+	OrgPDF?: TruckDistributionMainSQL['OrgPDF'];
+	Extra1?: TruckDistributionMainSQL['Extra1'];
+	reference?: TruckDistributionMainSQL['reference'];
+	Company?: TruckDistributionMainSQL['Company'];
 };

@@ -6,7 +6,7 @@ import { DateFilterFn } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
 
 import { Router } from '@angular/router';
-import { BehaviorSubject, combineLatest, delay, map, merge, Observable, startWith, Subject, takeUntil, tap } from 'rxjs';
+import { BehaviorSubject, combineLatest, delay, filter, map, merge, Observable, startWith, Subject, take, takeUntil, tap } from 'rxjs';
 import {
 	TruckDistributionAgentSpread,
 	TruckDistributionMainSQL,
@@ -16,6 +16,7 @@ import {
 	TruckDistributionTaskDisplayWithAssignment,
 	TruckDistributionAssignmentUpdateAgent,
 	TruckDistributionUsers,
+	TruckDistributionNewTaskFormValues,
 } from 'src/app/Interfaces/truck-distribution';
 import {
 	TruckLoadingAssignmentUpdateAgent,
@@ -33,7 +34,6 @@ import { TextService } from 'src/app/services/text.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { Time, UtilService } from 'src/app/services/util.service';
-import { environment } from 'src/environments/environment';
 import { COLOR_FOR_GROUP_B, getTaskColor, getTaskIdentifier, TEUDA_GROUP_B, TEUDA_GROUP_C } from '../likut-clients/methods';
 import { KanbanAssignmentPopupComponent } from './kanban-assignment-popup/kanban-assignment-popup.component';
 import ScrollBooster from './scrollbooster';
@@ -82,6 +82,8 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	windowWidth = innerWidth;
 
 	today = new Date();
+
+	newTaskButtonColor$ = new BehaviorSubject<string>('rgb(37, 37, 255)');
 
 	shouldDisableScrollBooster$ = new BehaviorSubject<boolean>(false);
 
@@ -796,6 +798,9 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 
 		setTimeout(() => {
 			this.recalculateScrollEdges();
+		}, 5000);
+		setTimeout(() => {
+			this.recalculateScrollEdges();
 		}, 8000);
 
 		switch (this.pageMode$.value) {
@@ -1050,9 +1055,22 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	}
 
 	openNewTaskDialog() {
-		this.dialog.open(KanbanAssignmentNewTaskPopupComponent, {
+		const dialogRef = this.dialog.open(KanbanAssignmentNewTaskPopupComponent, {
 			autoFocus: 'first-header',
+			width: 'min(900px, 90vw)',
 		});
+
+		dialogRef
+			.afterClosed()
+			.pipe(
+				filter(res => !!res),
+				take(1),
+				takeUntil(this.destroy$),
+			)
+			.subscribe(() => {
+				console.log('new task/s added');
+				this.updateAllTasks();
+			});
 	}
 
 	resolvePageMode() {

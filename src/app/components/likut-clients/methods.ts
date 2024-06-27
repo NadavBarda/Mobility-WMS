@@ -45,8 +45,13 @@ export function getTaskIdentifier(options: TaskIdentifierInput): string {
 	const { mode, task } = options;
 	let identifier = '';
 	let usingTeudaTypeSeparator = '';
-	if (task.TeudaType && mode !== 'likut' && mode !== 'likut-mekabel' && TEUDA_GROUP_B.includes(task.TeudaType)) {
-		usingTeudaTypeSeparator = 'groupB';
+	if (task.TeudaType && mode !== 'likut' && mode !== 'likut-mekabel') {
+		if (TEUDA_GROUP_B.includes(task.TeudaType)) {
+			usingTeudaTypeSeparator = 'groupA';
+		}
+		if (TEUDA_GROUP_C.includes(task.TeudaType)) {
+			usingTeudaTypeSeparator = 'groupC';
+		}
 	}
 
 	switch (mode) {
