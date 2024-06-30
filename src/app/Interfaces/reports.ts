@@ -102,7 +102,7 @@ export const clientWalkOrderValues: Array<{ value: ClientWalkOrderPossibleValues
 
 export type ClientWalkOrderPatchBody = {
 	ClientID: string;
-	WalkOrder: string;
-	day: ClientWalkOrderPossibleDays;
-	dayValue: string;
+	WalkOrder?: string;
+	day?: ClientWalkOrderPossibleDays;
+	dayValue?: string;
 };

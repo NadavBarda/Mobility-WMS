@@ -3350,7 +3350,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.SaveSectionSearch = [];
 
 			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				if (this.AllProductsSearch[x].NumOfTimes > 0) {
+				if (this.AllProductsSearch[x].NumOfTimes > 0 && this.AllProductsSearch[x].docquantity) {
 					this.SaveSectionSearch.push(this.AllProductsSearch[x]);
 				}
 			}

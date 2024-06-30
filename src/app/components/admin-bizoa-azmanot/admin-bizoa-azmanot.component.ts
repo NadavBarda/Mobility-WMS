@@ -12,6 +12,7 @@ import { VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-respons
 import { environment } from 'src/environments/environment';
 import { LoadingService } from 'src/app/services/loading.service';
 import { VisitsService } from 'src/app/services/visits.service';
+import { translateDateForSQLServer } from 'src/app/Utility/functions';
 
 @Component({
 	selector: 'app-admin-bizoa-azmanot',
@@ -42,6 +43,8 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 		Date: [Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')],
 		ClientSearch: ['', Validators.required],
 		agents: this.agents,
+		from: [new Date(), Validators.required],
+		to: [new Date(), Validators.required],
 	});
 
 	TodayDate = new Date();
@@ -62,7 +65,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 	goToDateOfAgent: { agent?: string; date?: string } = {};
 
-	pageMode$ = new BehaviorSubject<'daily-sales' | 'planned-vs-unplanned' | ''>('');
+	pageMode$ = new BehaviorSubject<'daily-sales' | 'planned-vs-unplanned'>('daily-sales');
 
 	title$: Observable<string>;
 	showSearch$: Observable<boolean>;
@@ -83,8 +86,14 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 	maxVisitsLength = environment.production ? 0 : 0;
 
+	showDateSelection$ = this._visits.isViewingSpecificAgentAndStatus$.pipe(map(isViewing => !isViewing));
+
 	ngOnInit(): void {
 		this._date.setLocale('he-IL');
+
+		if (this.isVisitsPlannedVsUnplanned) {
+			this.pageMode$.next('planned-vs-unplanned');
+		}
 
 		this._acr.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
 			for (const key in params) {
@@ -173,36 +182,51 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	public Total = 0;
 
 	public ChooseDate() {
-		if (this.pageMode$.value === 'planned-vs-unplanned') return;
+		if (this.pageMode$.value === 'planned-vs-unplanned' || this.form.controls.from.invalid || this.form.controls.to.invalid) return;
 
 		this.Total = 0;
 
 		this.AdminSeeAgents = [];
 
-		let fixedDate = new Date(new Date(this.form.controls.Date.value).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
+		let { from, to } = this.form.value;
+
+		if (this.goToDateOfAgent.date) {
+			from = new Date(this.goToDateOfAgent.date);
+			to = new Date(this.goToDateOfAgent.date);
+		}
 
 		this.First = true;
 		this.Second = false;
 		this.Third = false;
 		this.Fourth = false;
 
-		if (this.goToDateOfAgent.date) {
-			fixedDate = new Date(this.goToDateOfAgent.date);
-		}
-
-		for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
-			if (this.AdminSeeAgentsMain[x].td.toString().slice(0, 10) === fixedDate.toISOString().slice(0, 10)) {
-				this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
-				this.Total += this.AdminSeeAgentsMain[x].sum1;
+		if (from.getTime() === to.getTime()) {
+			const fixedDate = translateDateForSQLServer(new Date(this.form.controls.from.value));
+			for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
+				if (this.AdminSeeAgentsMain[x].td.toString().slice(0, 10) === fixedDate.toISOString().slice(0, 10)) {
+					this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
+					this.Total += this.AdminSeeAgentsMain[x].sum1;
+				}
+			}
+		} else {
+			from = translateDateForSQLServer(from);
+			to = new Date(translateDateForSQLServer(to).getTime() + Time.hour);
+			for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
+				if (new Date(this.AdminSeeAgentsMain[x].td) >= from && new Date(this.AdminSeeAgentsMain[x].td) <= to) {
+					this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
+					this.Total += this.AdminSeeAgentsMain[x].sum1;
+				}
 			}
 		}
-
 		this.totalSum$ = new BehaviorSubject(this.Total);
 	}
 
 	public ResetDate() {
 		this.AdminSeeAgents = this.AdminSeeAgentsMain;
 		this.form.controls['Date'].reset();
+		this.form.controls.from.reset();
+		this.form.controls.to.reset();
+
 		this.Total = this.AdminSeeAgents.reduce((a, b) => a + b.sum1, 0);
 		this.totalSum$ = new BehaviorSubject(this.Total);
 	}
@@ -467,8 +491,6 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	}
 
 	setupPipes() {
-		this.pageMode$.next(this.isVisitsPlannedVsUnplanned ? 'planned-vs-unplanned' : 'daily-sales');
-
 		this.title$ = this.pageMode$.pipe(
 			map(page => {
 				switch (page) {
