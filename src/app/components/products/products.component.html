@@ -1890,7 +1890,7 @@
 															? product.ItemExtra3
 															: product.ItemExtra4 || ''
 														: showLastDatePriceAndQuantityInsteadOfBarcodes
-														? product.NumOfTimes
+														? product.docquantity
 															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 															: ''
 														: product.ItemBarcode
@@ -2298,7 +2298,7 @@
 															? product.ItemExtra3
 															: product.ItemExtra4 || ''
 														: showLastDatePriceAndQuantityInsteadOfBarcodes
-														? product.NumOfTimes
+														? product.docquantity
 															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 															: ''
 														: product.ItemBarcode
@@ -2771,7 +2771,7 @@
 																? product.ItemExtra3
 																: product.ItemExtra4 || ''
 															: showLastDatePriceAndQuantityInsteadOfBarcodes
-															? product.NumOfTimes
+															? product.docquantity
 																? product.DocCreateDateDisplay + ' | (' + product.docquantity + ')'
 																: ''
 															: product.ItemBarcode
@@ -2825,7 +2825,7 @@
 																? product.ItemExtra3
 																: product.ItemExtra4 || ''
 															: showLastDatePriceAndQuantityInsteadOfBarcodes
-															? product.NumOfTimes
+															? product.docquantity
 																? product.DocCreateDateDisplay + ' | (' + product.docquantity + ')'
 																: ''
 															: product.ItemBarcode
@@ -2880,7 +2880,7 @@
 																? product.ItemExtra3
 																: product.ItemExtra4 || ''
 															: showLastDatePriceAndQuantityInsteadOfBarcodes
-															? product.NumOfTimes
+															? product.docquantity
 																? product.DocCreateDateDisplay + ' | ' + ' (' + product.docquantity + ')'
 																: ''
 															: product.ItemBarcode
@@ -3272,7 +3272,7 @@
 															? product.ItemExtra3
 															: product.ItemExtra4 || ''
 														: showLastDatePriceAndQuantityInsteadOfBarcodes
-														? product.NumOfTimes
+														? product.docquantity
 															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 															: ''
 														: product.ItemBarcode
@@ -3639,7 +3639,7 @@
 															? product.ItemExtra3
 															: product.ItemExtra4 || ''
 														: showLastDatePriceAndQuantityInsteadOfBarcodes
-														? product.NumOfTimes
+														? product.docquantity
 															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 															: ''
 														: product.ItemBarcode
@@ -3904,7 +3904,7 @@
 														? product.ItemExtra3
 														: product.ItemExtra4 || ''
 													: showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.NumOfTimes
+													? product.docquantity
 														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 														: ''
 													: SeeBarcode === '2'
@@ -4174,7 +4174,7 @@
 												showItemExtra4InsteadOfBarcode
 													? ''
 													: showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.NumOfTimes
+													? product.docquantity
 														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 														: ''
 													: SeeBarcode === '2'
@@ -4642,7 +4642,7 @@
 												showItemExtra4InsteadOfBarcode
 													? ''
 													: showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.NumOfTimes
+													? product.docquantity
 														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 														: ''
 													: SeeBarcode === '2'
