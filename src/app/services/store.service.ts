@@ -42,7 +42,7 @@ import { ResponseFromExpress, SQLError, SQLResponse } from '../Interfaces/SQL-in
 import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
-import { BizoimGviaResponse, ByDate, ClientWalkOrder, ClientWalkOrderPossibleDays, DebtSummedPerAgentAndClient, TDashDocSub } from '../Interfaces/reports';
+import { BizoimGviaResponse, ByDate, ClientWalkOrder, ClientWalkOrderPatchBody, ClientWalkOrderPossibleDays, DebtSummedPerAgentAndClient, TDashDocSub } from '../Interfaces/reports';
 import {
 	LikutConcentratedLine,
 	LikutFinishBodyNewRoutes,
@@ -1652,8 +1652,12 @@ export class StoreService {
 		return this.get<ClientWalkOrder>(`mobil/reports/maslul/client-walk-order`, params);
 	}
 
-	patchClientWalkOrder(body: { ClientID: string; walkOrder: string; day: ClientWalkOrderPossibleDays; dayValue: string }) {
-		return this.patch(`mobil/reports/maslul/client-walk-order`, body);
+	patchClientWalkOrder(body: ClientWalkOrderPatchBody) {
+		return this.patch(`mobil/reports/maslul/client-walk-order`, { ...body, walkOrder: body.WalkOrder });
+	}
+
+	patchMultipleClientWalkOrder(body: { lines: ClientWalkOrderPatchBody[] }) {
+		return this.patch(`mobil/reports/maslul/client-walk-order/multiple`, body);
 	}
 
 	//=====================================================================================================================================================================================================================================================================>

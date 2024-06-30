@@ -5,12 +5,13 @@ import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, takeUntil, combineLatest, map, of, startWith, delay, take } from 'rxjs';
 import { Users } from 'src/app/Interfaces/users';
 import { StoreService } from 'src/app/services/store.service';
-import { ClientWalkOrder, ClientWalkOrderPossibleDays, ClientWalkOrderPossibleValues, clientWalkOrderValues } from 'src/app/Interfaces/reports';
+import { ClientWalkOrder, ClientWalkOrderPatchBody, ClientWalkOrderPossibleDays, ClientWalkOrderPossibleValues, clientWalkOrderValues } from 'src/app/Interfaces/reports';
 import { MatDialog } from '@angular/material/dialog';
 import { ClientWalkDialogComponent } from './dialog/dialog.component';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { dayToHebrewDay } from 'src/app/Utility/functions';
+import { environment } from 'src/environments/environment';
 
 type ClientWalkOrderDaysForm = { [k in ClientWalkOrderPossibleDays]: boolean };
 
@@ -255,10 +256,22 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	updateAfterDialogClosed(input: { day: ClientWalkOrderPossibleDays; dayValue: string; newWalkOrder: string; ClientID: string }) {
-		const { ClientID, day, dayValue, newWalkOrder } = input;
+	updateAfterDialogClosed(input: { day: ClientWalkOrderPossibleDays; dayValue: string; newWalkOrder: string; ClientID: string; agentID?: string }) {
+		const { ClientID, day, dayValue, newWalkOrder, agentID } = input;
 
-		this._ss.patchClientWalkOrder({ ClientID, walkOrder: newWalkOrder, day, dayValue }).subscribe({
+		let duplicateWalkOrder = this.walkOrder$.value.find(obj => obj.WalkOrder === newWalkOrder && obj.AgentID === agentID && obj.ClientID !== ClientID);
+
+		if (duplicateWalkOrder) {
+			if (duplicateWalkOrder.WalkOrder === newWalkOrder && duplicateWalkOrder.ClientID === ClientID && duplicateWalkOrder[day] === dayValue) {
+				return;
+			}
+			if (newWalkOrder && newWalkOrder !== '0') {
+				this.handleMoveAllConflictingWalkOrders(input);
+				return;
+			}
+		}
+
+		this._ss.patchClientWalkOrder({ ClientID, WalkOrder: newWalkOrder, day, dayValue }).subscribe({
 			next: res => {
 				if (res === 'ConnectionError' || res === 'RequestError') {
 					this.handleError();
@@ -279,6 +292,41 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 		alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
 		history.back();
 		return;
+	}
+
+	handleMoveAllConflictingWalkOrders(input: { day: ClientWalkOrderPossibleDays; dayValue: string; newWalkOrder: string; ClientID: string; agentID?: string }) {
+		const { day, dayValue, newWalkOrder, ClientID } = input;
+		let relevantWalkOrders = this.walkOrder$.value.filter(obj => +obj.WalkOrder && +obj.WalkOrder >= +newWalkOrder && obj.ClientID !== ClientID && obj.AgentID === input.agentID);
+
+		// if (environment.development) {
+		// 	relevantWalkOrders = relevantWalkOrders.filter(obj => obj.AgentID === input.agentID);
+		// }
+
+		let body: ClientWalkOrderPatchBody[] = relevantWalkOrders.map(obj => ({
+			ClientID: obj.ClientID,
+			WalkOrder: (+obj.WalkOrder + 1).toString(),
+		}));
+		// if (environment.development) {
+		// 	for (const obj of body) {
+		// 		obj.WalkOrder = '0';
+		// 	}
+		// }
+		body.push({ ClientID, WalkOrder: newWalkOrder, day, dayValue });
+		this._ss.patchMultipleClientWalkOrder({ lines: body }).subscribe({
+			next: res => {
+				if (res === 'ConnectionError' || res === 'RequestError') {
+					this.handleError();
+					return;
+				}
+
+				this._bottomPopup.show('הפריט עודכן בהצלחה');
+
+				this.handleFormSubmit();
+			},
+			error: err => {
+				this.handleError();
+			},
+		});
 	}
 
 	SearchClear() {
@@ -367,9 +415,9 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 			},
 		});
 
-		ref.afterClosed().subscribe((res: { dayValue: string; walkOrder: string }) => {
+		ref.afterClosed().subscribe((res?: { dayValue: string; walkOrder: string }) => {
 			if (res && res.dayValue != undefined && res.walkOrder != undefined) {
-				this.updateAfterDialogClosed({ ...body, newWalkOrder: res.walkOrder, dayValue: res.dayValue });
+				this.updateAfterDialogClosed({ ...body, newWalkOrder: res.walkOrder, dayValue: res.dayValue, agentID: row.AgentID });
 			}
 		});
 	}

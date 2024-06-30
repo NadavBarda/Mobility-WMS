@@ -6,8 +6,34 @@ import { dayToHebrewDay } from 'src/app/Utility/functions';
 
 @Component({
 	selector: 'app-dialog',
-	templateUrl: './dialog.component.html',
-	styleUrls: ['./dialog.component.scss'],
+	// templateUrl: './dialog.component.html',
+	template: `
+		<form [formGroup]="form" (ngSubmit)="onFormSubmit()" dir="rtl">
+			<div mat-dialog-content style="overflow: initial">
+				<h2>{{ title }}</h2>
+				<mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
+					<mat-label>תדירות</mat-label>
+					<mat-select formControlName="dayValue">
+						<mat-option *ngFor="let day of selectValues" [value]="day.value">
+							<b>{{ day.value }}</b> - {{ day.text }}
+						</mat-option>
+					</mat-select>
+					<mat-error>{{ getErrorMessage('dayValue') }}</mat-error>
+				</mat-form-field>
+				<mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
+					<mat-label>סדר הליכה</mat-label>
+					<input type="text" matInput formControlName="walkOrder" [placeholder]="existingWalkOrder" />
+					<mat-error>{{ getErrorMessage('walkOrder') }}</mat-error>
+				</mat-form-field>
+				<div mat-dialog-actions>
+					<button mat-button matDialogClose="cancel">ביטול</button>
+					<button mat-button [mat-dialog-close]="form.value" [disabled]="form.invalid" type="submit">אישור</button>
+				</div>
+			</div>
+		</form>
+	`,
+	// styleUrls: ['./dialog.component.scss'],
+	styles: [],
 })
 export class ClientWalkDialogComponent implements OnInit {
 	constructor(@Inject(MAT_DIALOG_DATA) public data: { day: ClientWalkOrderPossibleDays; row: ClientWalkOrder }, public dialogRef: MatDialogRef<ClientWalkDialogComponent>, private _fb: FormBuilder) {}
@@ -21,18 +47,18 @@ export class ClientWalkDialogComponent implements OnInit {
 
 	selectValues = clientWalkOrderValues;
 
+	existingWalkOrder = this.data.row?.WalkOrder || '';
+
 	ngOnInit(): void {
 		if (this.data.row) {
 			this.form.patchValue({
 				dayValue: this.data.row[this.data.day],
-				walkOrder: this.data.row.WalkOrder,
 			});
 		}
 		this.title = `${this.data.row.ClientID} - ${this.data.row.ClientName} - ${dayToHebrewDay(this.data.day)}`;
 	}
 
 	onFormSubmit() {
-		// const { dayValue, walkOrder } = this.form.value;
 		const { dayValue, walkOrder } = this.form.controls;
 		const output = {};
 		if (dayValue.valid || !dayValue.value) {
@@ -40,6 +66,9 @@ export class ClientWalkDialogComponent implements OnInit {
 		}
 		if (walkOrder.valid || !walkOrder.value) {
 			output['walkOrder'] = walkOrder.value || '0';
+		}
+		if (!walkOrder.touched && !walkOrder.value) {
+			output['walkOrder'] = this.existingWalkOrder;
 		}
 		this.dialogRef.close(output);
 	}

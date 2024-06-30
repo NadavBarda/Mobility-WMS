@@ -112,7 +112,7 @@ const routes: Routes = [
 		path: 'admin-bizoa-azmanot',
 		children: [
 			{ path: '', component: AdminbizoaazmanotComponent },
-			{ path: ':day', component: AdminbizoaazmanotComponent },
+			// { path: ':day', component: AdminbizoaazmanotComponent },
 			{ path: 'planned-vs-unplanned', children: [{ path: '', component: AdminbizoaazmanotComponent }] },
 		],
 	},
@@ -120,6 +120,8 @@ const routes: Routes = [
 		path: 'planned-vs-unplanned-admin',
 		children: [
 			{ path: '', component: PlannedVsUnplannedComponent },
+
+			// TODO is this in use?
 			{ path: ':day', component: PlannedVsUnplannedComponent },
 		],
 	},
