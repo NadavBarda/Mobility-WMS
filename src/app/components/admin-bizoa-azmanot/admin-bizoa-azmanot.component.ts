@@ -227,6 +227,9 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 		this.form.controls.from.reset();
 		this.form.controls.to.reset();
 
+		this.First = true;
+		this.Second = this.Third = this.Fourth = false;
+
 		this.Total = this.AdminSeeAgents.reduce((a, b) => a + b.sum1, 0);
 		this.totalSum$ = new BehaviorSubject(this.Total);
 	}

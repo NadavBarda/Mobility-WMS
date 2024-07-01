@@ -24,11 +24,11 @@
 <section class="report-table" [ngClass]="{ 'margin-top': (pageMode$ | async) === 'daily-sales', 'margin-top-extra': (pageMode$ | async) === 'planned-vs-unplanned' }">
 	<div class="content">
 		<form [formGroup]="form" dir="rtl">
-			<div class="row flex gap flex-wrap">
+			<div class="info-row">
 				<ng-container *ngIf="showDateSelection$ | async">
-					<mat-form-field color="primary" style="max-width: 30%">
+					<mat-form-field color="primary" class="datepicker">
 						<mat-label>לפי תאריך</mat-label>
-						<mat-date-range-input [rangePicker]="picker" [dateFilter]="dateFilterFunction">
+						<mat-date-range-input [rangePicker]="picker" [dateFilter]="dateFilterFunction" (click)="picker.open()">
 							<input matStartDate formControlName="from" readonly="true" />
 							<input matEndDate formControlName="to" readonly="true" (dateChange)="ChooseDate()" />
 						</mat-date-range-input>
@@ -38,13 +38,9 @@
 					<button mat-raised-button *ngIf="!isVisitsPlannedVsUnplanned" (click)="ResetDate()" style="height: 50%; align-self: center" color="primary">אפס</button>
 				</ng-container>
 				<app-excel-button></app-excel-button>
-				<div style="margin-top: 10px; font-size: 15.5px; font-weight: 425" *ngFor="let number of [1, 2, 3]">
-					<ng-container [ngSwitch]="number">
-						<ng-container *ngSwitchCase="1"> סה"כ: {{ totalSum$ | async | number : '1.0-2' : 'en-US' }} </ng-container>
-						<ng-container *ngSwitchCase="2">{{ ((Second || Third) && currentlyViewedAgent && '/ ' + currentlyViewedAgent) || '' }}</ng-container>
-						<ng-container *ngSwitchCase="3">{{ (Third && currentlyViewedClientTeuda && '/ ' + currentlyViewedClientTeuda) || '' }}</ng-container>
-					</ng-container>
-				</div>
+				<div style="font-size: 15.5px; font-weight: 425">סה"כ: {{ totalSum$ | async | number : '1.0-2' : 'en-US' }}</div>
+				<div style="font-size: 15.5px; font-weight: 425" *ngIf="(Second || Third) && currentlyViewedAgent">/ {{ currentlyViewedAgent }}</div>
+				<div style="font-size: 15.5px; font-weight: 425" *ngIf="Third && currentlyViewedClientTeuda">/ {{ currentlyViewedClientTeuda }}</div>
 			</div>
 		</form>
 

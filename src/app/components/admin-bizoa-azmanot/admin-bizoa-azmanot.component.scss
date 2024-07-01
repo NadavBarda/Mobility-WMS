@@ -574,6 +574,20 @@
 	/* end style for popup search */
 }
 
+.info-row {
+	flex-wrap: wrap;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 16px;
+	width:100%;
+
+	.datepicker{
+		width: min(100%, 400px);
+		font-size: larger;
+	}
+}
+
 .report-table__table-head :not(.sortable-clickable)::before {
 	display: none;
 }
