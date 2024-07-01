@@ -497,7 +497,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					newDate.setDate(newDate.getDate() + 1);
 				}
 			}
-			formControl.setValue(newDate.toISOString().slice(0, 10));
+			const finalDate = newDate.toISOString().slice(0, 10);
+			formControl.setValue(finalDate);
+			this.SupplyDateTeuda = finalDate;
 		}
 
 		this.online = window.navigator.onLine;
