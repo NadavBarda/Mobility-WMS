@@ -538,7 +538,13 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 
 		console.log({ agentsArr });
 
-		this.AgentsSalesAllSecond = agentsArr.map(agArr => ({ ...agArr, agn: agArr.UserName, ...this.monthOriginalRes[agArr.AgentID][month] }));
+		this.AgentsSalesAllSecond = agentsArr.map(agArr => ({
+			...agArr,
+			ag: agArr.ag ?? agArr.AgentID,
+			agn: agArr.UserName || '',
+			...(this.monthOriginalRes[agArr.AgentID]?.[month] ?? { tot: 0, ltot: 0, ahuz: 0 }),
+		}));
+		// .filter(ag => this.monthOriginalRes[ag.AgentID]?.[month]);
 
 		this.loading = false;
 		this.isInMonthView = true;
@@ -801,9 +807,9 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 				)
 				.subscribe({
 					next: (partialResults: any) => {
-						if (typeof partialResults === 'string') return;
+						if (typeof partialResults === 'string' || !partialResults.recordset.length) return;
 						if (partialResults.recordset) {
-							this.monthOriginalRes[partialResults.recordset[0].ag] = partialResults.recordset;
+							this.monthOriginalRes[partialResults.recordset[0]?.ag] = partialResults.recordset;
 						}
 
 						arr = arr.map((sales, i) => ({

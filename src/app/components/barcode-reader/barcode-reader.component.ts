@@ -145,7 +145,7 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 
 	async getInitialStats() {
 		this._ss
-			.GetAgentsList(this.agentsToGet)
+			.getTotalForAgentPerDay(this.agentsToGet)
 			.pipe(takeUntil(this.destroy$))
 			.subscribe(async (res: any) => {
 				this.AdminSeeAgents = [];

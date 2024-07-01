@@ -150,7 +150,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V657.5';
+	VersionNumber = 'V657.6';
 
 	SaveTeudotDohot = null;
 
@@ -854,7 +854,7 @@ export class StoreService {
 	}
 	//ADMIN see agents per days  (48) ---> (הזמנות סוכן מנהל)
 
-	GetAgentsList(agents = []) {
+	getTotalForAgentPerDay(agents = []) {
 		const params = new HttpParams({ fromObject: { agents } });
 
 		return this.get<TotalAgentPerDay>('mobil/client/adminseetotalagentsperday', params);

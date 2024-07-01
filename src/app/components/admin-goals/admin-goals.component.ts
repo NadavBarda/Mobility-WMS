@@ -468,7 +468,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 							this.companies = res.recordset;
 
-							this.form.controls.company.setValue(res.recordset[0].Company);
+							this.form.controls.company.setValue(res.recordset[0]?.Company || 1);
 
 							resolve();
 						},
