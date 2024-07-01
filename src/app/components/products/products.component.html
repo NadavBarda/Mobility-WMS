@@ -1869,7 +1869,7 @@
 								<div class="order-product__item-info">
 									<div
 										class="order-product__item-info-wrapper"
-										*ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing"
+										*ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && !hideBarcodeExceptInlineAndPopup && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing"
 									>
 										<ng-container *ngIf="SeeBarcode !== '7' && !addBarcodeValueToProductName">
 											<div
@@ -2277,7 +2277,7 @@
 								<div class="order-product__item-info">
 									<div
 										class="order-product__item-info-wrapper"
-										*ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing"
+										*ngIf="_ss.CustNum !== '10391' && _ss.CustNum !== '10263' && !hideBarcodeExceptInlineAndPopup && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing"
 									>
 										<ng-container *ngIf="SeeBarcode !== '7' && !addBarcodeValueToProductName">
 											<div
@@ -2686,7 +2686,7 @@
 								<div
 									class="order-product__item-block"
 									*ngIf="
-										SeeBarcode !== '1' &&
+										!hideBarcodeExceptInlineAndPopup &&
 										SeeBarcode !== '4' &&
 										_ss.CustomerInformation?.ShowProduct !== '2' &&
 										_ss.CustomerInformation?.ShowProduct !== '3' &&
@@ -2702,7 +2702,7 @@
 									<!-- TODO Might be redundant, check if needs refactor -->
 									<div
 										class="order-product__item-count"
-										*ngIf="product.IsMainProduct !== 1 && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && SeeBarcode !== '7' && !addBarcodeValueToProductName"
+										*ngIf="product.IsMainProduct !== 1 && !hideBarcodeExceptInlineAndPopup && SeeBarcode !== '4' && SeeBarcode !== '5' && SeeBarcode !== '7' && !addBarcodeValueToProductName"
 									>
 										<div
 											class="order-product__item-info-title"
@@ -2745,7 +2745,7 @@
 											class="order-product__item-count"
 											*ngIf="
 												product.IsMainProduct !== 1 &&
-												SeeBarcode !== '1' &&
+												!hideBarcodeExceptInlineAndPopup &&
 												SeeBarcode !== '4' &&
 												SeeBarcode !== '5' &&
 												(_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3') &&
@@ -2799,7 +2799,7 @@
 										<div
 											class="order-product__item-count"
 											*ngIf="
-												SeeBarcode !== '1' &&
+												!hideBarcodeExceptInlineAndPopup &&
 												SeeBarcode !== '4' &&
 												SeeBarcode !== '5' &&
 												(_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3') &&
@@ -2854,7 +2854,7 @@
 											class="order-product__item-count"
 											*ngIf="
 												product.IsMainProduct !== 1 &&
-												SeeBarcode !== '1' &&
+												!hideBarcodeExceptInlineAndPopup &&
 												SeeBarcode !== '4' &&
 												SeeBarcode !== '5' &&
 												(_ss.CustomerInformation?.ShowProduct === '2' || _ss.CustomerInformation?.ShowProduct === '3') &&
@@ -3247,7 +3247,7 @@
 											_ss.CustNum !== '10391' &&
 											_ss.CustNum !== '10265' &&
 											_ss.CustNum !== '10263' &&
-											SeeBarcode !== '1' &&
+											!hideBarcodeExceptInlineAndPopup &&
 											SeeBarcode !== '4' &&
 											SeeBarcode !== '5' &&
 											!isB2BLeasing
@@ -3618,7 +3618,15 @@
 									</div>
 									<div
 										class="order-product__item-count"
-										*ngIf="_ss.CustNum !== '10259' && _ss.CustNum !== '10391' && _ss.CustNum !== '10263' && SeeBarcode !== '1' && SeeBarcode !== '4' && SeeBarcode !== '5' && !isB2BLeasing"
+										*ngIf="
+											_ss.CustNum !== '10259' &&
+											_ss.CustNum !== '10391' &&
+											_ss.CustNum !== '10263' &&
+											!hideBarcodeExceptInlineAndPopup &&
+											SeeBarcode !== '4' &&
+											SeeBarcode !== '5' &&
+											!isB2BLeasing
+										"
 									>
 										<ng-container *ngIf="product.ItemBarcode && SeeBarcode !== '7' && !addBarcodeValueToProductName">
 											<div

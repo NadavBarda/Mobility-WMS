@@ -854,7 +854,7 @@ export class StoreService {
 	}
 	//ADMIN see agents per days  (48) ---> (הזמנות סוכן מנהל)
 
-	GetAgentsList(agents = []) {
+	getTotalForAgentPerDay(agents = []) {
 		const params = new HttpParams({ fromObject: { agents } });
 
 		return this.get<TotalAgentPerDay>('mobil/client/adminseetotalagentsperday', params);

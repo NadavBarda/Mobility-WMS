@@ -38,7 +38,7 @@ export class AdmincakeComponent implements OnInit {
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this._ss.GetAgentsList().subscribe(res => {
+		this._ss.getTotalForAgentPerDay().subscribe(res => {
 			this.Agentsres = res;
 			this.Agentsres = this.Agentsres.recordset;
 

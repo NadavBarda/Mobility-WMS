@@ -223,30 +223,34 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 		map(value => value.filter(v => !this.mustIncludeForm.controls.agents.value.includes(v.AgentID))),
 	);
 
+	productsValueCombined$ = combineLatest([this.mustIncludeForm.controls.productsA.valueChanges.pipe(startWith([])), this.mustIncludeForm.controls.productsB.valueChanges.pipe(startWith([]))]).pipe(
+		map(([productsA, productsB]) => [...productsA, ...productsB]),
+	);
+
 	productsADisplay$ = combineLatest([
 		this.mustIncludeForm.controls.productsASearch.valueChanges.pipe(startWith('')),
 		this.allProductsA$,
 		this.mustIncludeForm.controls.productsBSearch.valueChanges.pipe(startWith('')),
+		this.productsValueCombined$,
 	]).pipe(
-		map(([value, products]) => {
-			return (
-				value ? products.filter(product => product.Product_Name.toLowerCase().includes(value.toLowerCase()) || product.ProductId.toLowerCase().includes(value.toLowerCase())) : products
-			).slice(0, 50);
+		map(([value, products, searchB, productsCombined]) => {
+			return (value ? products.filter(product => product.Product_Name.toLowerCase().includes(value.toLowerCase()) || product.ProductId.toLowerCase().includes(value.toLowerCase())) : products)
+				.slice(0, 50)
+				.filter(v => !productsCombined.includes(v.ProductId));
 		}),
-		map(value => value.filter(v => !this.mustIncludeForm.controls.productsA.value.includes(v.ProductId) && !this.mustIncludeForm.controls.productsB.value.includes(v.ProductId))),
 	);
 
 	productsBDisplay$ = combineLatest([
 		this.mustIncludeForm.controls.productsBSearch.valueChanges.pipe(startWith('')),
 		this.allProductsB$,
 		this.mustIncludeForm.controls.productsASearch.valueChanges.pipe(startWith('')),
+		this.productsValueCombined$,
 	]).pipe(
-		map(([value, products]) => {
-			return (
-				value ? products.filter(product => product.Product_Name.toLowerCase().includes(value.toLowerCase()) || product.ProductId.toLowerCase().includes(value.toLowerCase())) : products
-			).slice(0, 50);
+		map(([value, products, searchA, productsCombined]) => {
+			return (value ? products.filter(product => product.Product_Name.toLowerCase().includes(value.toLowerCase()) || product.ProductId.toLowerCase().includes(value.toLowerCase())) : products)
+				.slice(0, 50)
+				.filter(v => !productsCombined.includes(v.ProductId));
 		}),
-		map(value => value.filter(v => !this.mustIncludeForm.controls.productsB.value.includes(v.ProductId) && !this.mustIncludeForm.controls.productsA.value.includes(v.ProductId))),
 	);
 
 	// TODO implement doctypes
@@ -277,7 +281,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		if (this._ss.CustomerInformation.HasMultipleCompanies === '1') {
+		if (this._ss.CustomerInformation.HasMultipleCompanies === '1' || +this._ss.CustomerInformation.HasMultipleCompanies > 1) {
 			this.multiCompany = true;
 			this.companyNum = 0;
 		}
@@ -787,6 +791,14 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 				if (!searchValue) return allSpecials;
 
 				return genericSearchingFunctionWithoutNullChecks(searchValue, allSpecials, ['SpecialID', 'Name']);
+			}),
+		);
+
+		this.allMustIncludeProductsDisplay$ = combineLatest([this.allMustIncludeProducts$, this.searchInputComponent.valueChanges.pipe(startWith(''))]).pipe(
+			map(([allMustIncludeProducts, searchValue]) => {
+				if (!searchValue) return allMustIncludeProducts;
+
+				return genericSearchingFunctionWithoutNullChecks(searchValue, allMustIncludeProducts, ['id', 'clientid']);
 			}),
 		);
 	}

@@ -303,7 +303,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	async getAgentList() {
 		// await this.handleGetAgentsList();
 		this._ss
-			.GetAgentsList(this.agentsToGet)
+			.getTotalForAgentPerDay(this.agentsToGet)
 			.pipe(takeUntil(this.destroy$))
 			.subscribe({
 				next: res => {

@@ -538,9 +538,13 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 
 		console.log({ agentsArr });
 
-		this.AgentsSalesAllSecond = agentsArr
-			.map(agArr => ({ ...agArr, agn: agArr.UserName || '', ...(this.monthOriginalRes[agArr.AgentID]?.[month] ?? {}) }))
-			// .filter(ag => this.monthOriginalRes[ag.AgentID]?.[month]);
+		this.AgentsSalesAllSecond = agentsArr.map(agArr => ({
+			...agArr,
+			ag: agArr.ag ?? agArr.AgentID,
+			agn: agArr.UserName || '',
+			...(this.monthOriginalRes[agArr.AgentID]?.[month] ?? { tot: 0, ltot: 0, ahuz: 0 }),
+		}));
+		// .filter(ag => this.monthOriginalRes[ag.AgentID]?.[month]);
 
 		this.loading = false;
 		this.isInMonthView = true;

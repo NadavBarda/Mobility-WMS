@@ -170,9 +170,13 @@ export class GraphComponent implements OnInit, OnDestroy {
 
 	async getInitialStats() {
 		this._ss
-			.GetAgentsList(this.agentsToGet)
+			.getTotalForAgentPerDay(this.agentsToGet)
 			.pipe(takeUntil(this.destroy$))
-			.subscribe(async (res: any) => {
+			.subscribe(async res => {
+				if (typeof res === 'string') {
+					alert('שגיאה בהבאת נתונים');
+					return history.back();
+				}
 				this.AdminSeeAgents = [];
 				this.AdminSeeAgentsMain = res.recordset;
 
@@ -238,8 +242,8 @@ export class GraphComponent implements OnInit, OnDestroy {
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: res => {
-						if (typeof res === 'object' && res.recordset) {
-							return resolve(res.recordset.filter(user => !['b2b', 'b2bL', 'b2bLM'].includes(user.Admin)));
+						if (typeof res === 'object' && res.recordset?.length) {
+							return resolve(res.recordset.filter(user => user.Admin && !user.Admin.toLowerCase().includes('b2b')));
 						}
 
 						rej();
