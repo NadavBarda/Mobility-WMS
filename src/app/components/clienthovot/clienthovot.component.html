@@ -158,14 +158,14 @@
 										[indeterminate]="true"
 									/>
 								</td>
-								<td class="report-table__table-body-name" *ngIf="_ss.prefersHovotFullTableDesign" (click)="MoveToHovEach(ocid.DebtDocNum, i)">
+								<td class="report-table__table-body-name" *ngIf="_ss.prefersHovotFullTableDesign" (click)="MoveToHovEach(ocid)">
 									{{ ocid.DebtDocNum }}
 								</td>
 								<td class="report-table__table-body-name" [ngClass]="{ 'invalid-color': ocid.DebtDocOpenToPay <= 0 }" id="hov{{ ocid.rownum }}">
 									{{ ocid.DebtDocOpenToPay | number : '1.0-2' }}
 								</td>
 
-								<td class="report-table__table-body-name" (click)="MoveToHovEach(ocid.DebtDocNum, i)">
+								<td class="report-table__table-body-name" (click)="MoveToHovEach(ocid)">
 									{{ ocid.DebtDocCreateDate | appDate : 'shortDate' }}
 								</td>
 								<td class="report-table__table-body-name">

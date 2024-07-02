@@ -428,10 +428,19 @@ export class StoreService {
 
 	//GetAllClientChoosenDebtEachDebt (12) ---> (טבלת חוב לכל תעודת חוב לפי מספר תעודה)
 
-	SeeOneHovTeudaService(ClientId, DocDocNum, agent = this.AgentIdConnected, doctype?, company = this.OneClientInfo?.company || 1) {
+	SeeOneHovTeudaService(arguements: { ClientId: string; DocDocNum: string; agent?: string; doctype?: number; company?: number; ignoreClientId?: boolean }) {
+		let params = new HttpParams();
+
+		let { DocDocNum, agent, doctype, company, ignoreClientId, ClientId } = arguements;
+
+		agent ??= this.AgentIdConnected;
+		company ??= this.OneClientInfo.company || 1;
+
 		ClientId = encodeURIComponent(ClientId);
 
-		let params = new HttpParams();
+		// if (ignoreClientId) {
+		// 	params = params.set('ignoreClientId', 'true');
+		// }
 
 		if (doctype) {
 			params = params.set('DocDocType', doctype);

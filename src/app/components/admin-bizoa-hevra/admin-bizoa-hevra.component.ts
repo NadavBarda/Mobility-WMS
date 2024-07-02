@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { BehaviorSubject, catchError, from, map, mergeMap, Observable, of, Subject, takeUntil, throwError } from 'rxjs';
@@ -26,28 +26,35 @@ const valuesObject = {
 	styleUrls: ['./admin-bizoa-hevra.component.scss'],
 })
 export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, OnDestroy {
-	constructor(public router: Router, public _fb: FormBuilder, public _util: UtilService, private _acr: ActivatedRoute) {
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	private _util = inject(UtilService);
+
+	constructor() {
 		super();
 	}
 
-	public form: FormGroup;
-	public AllClientsSearch;
-	public AgentsSalesAll;
-	public AgentsSalesAllSecond;
-	public AgentsSalesAllThird;
-	public AgentsSalesAllFourth;
-	public AgentsSalesAllFifth = [];
-	public OneTeudaInfo = [];
+	form = this.fb.group({
+		ClientSearch: ['', Validators.required],
+		Company: ['', Validators.required],
+	});
+	AllClientsSearch;
+	AgentsSalesAll;
+	AgentsSalesAllSecond;
+	AgentsSalesAllThird;
+	AgentsSalesAllFourth;
+	AgentsSalesAllFifth = [];
+	OneTeudaInfo = [];
 
-	public HasMultipleCompanys;
-	public ShowCompanys;
+	HasMultipleCompanys;
+	ShowCompanys;
 
-	public First = true;
-	public Second = false;
-	public Third = false;
-	public Fourth = false;
-	public Fifth = false;
-	public Sixth = false;
+	First = true;
+	Second = false;
+	Third = false;
+	Fourth = false;
+	Fifth = false;
+	Sixth = false;
 
 	loading = true;
 
@@ -134,11 +141,6 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 		} else {
 			this.ShowCompanys = [{ Company: 1, CompanyName: this._ss.CustomerInformation.CustName }];
 		}
-
-		this.form = this._fb.group({
-			ClientSearch: ['', Validators.required],
-			Company: ['', Validators.required],
-		});
 
 		if (this._ss.CustomerInformation.YaadAgents === '1') {
 			this.hasAgentsGoals = true;

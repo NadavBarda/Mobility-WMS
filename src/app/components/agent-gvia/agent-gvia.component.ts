@@ -374,8 +374,9 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 		// 	this.router.navigate(['client-hovot-each']);
 		// 	return;
 		// }
-		this._ss.SeeOneHovTeudaService(client, docnum, ag, doctype).subscribe(
-			(res: any) => {
+
+		this._ss.SeeOneHovTeudaService({ ClientId: client, DocDocNum: docnum, agent: ag, doctype }).subscribe({
+			next: res => {
 				// console.log(res);
 
 				if (res === 'ConnectionError' || res === 'RequestError') {
@@ -391,10 +392,10 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 
 				this.router.navigate(['client-hovot-each']);
 			},
-			err => {
+			error: err => {
 				alert('ישנה תקלה בשרת, לא היה ניתן להביא פירוט חובות');
 			},
-		);
+		});
 	}
 
 	resetAgentsAndColors() {

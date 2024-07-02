@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
@@ -20,16 +20,16 @@ import { translateDateForSQLServer } from 'src/app/Utility/functions';
 	styleUrls: ['./admin-bizoa-azmanot.component.scss'],
 })
 export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
-	constructor(
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		private _date: DateAdapter<any, 'he-IL'>,
-		private _acr: ActivatedRoute,
-		public _util: UtilService,
-		private _loading: LoadingService,
-		public _visits: VisitsService,
-	) {}
+	_ss = inject(StoreService);
+	router = inject(Router);
+	_util = inject(UtilService);
+	_visits = inject(VisitsService);
+	private fb = inject(FormBuilder);
+	private _date = inject(DateAdapter<any, 'he-IL'>);
+	private acr = inject(ActivatedRoute);
+	private _loading = inject(LoadingService);
+
+	constructor() {}
 
 	AdminSeeAgents;
 	AgentPerDate;
@@ -39,7 +39,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	agents = new FormControl<{ AgentID: string; UserName: string }[]>([]);
 	companyControl = new FormControl<number>(0);
 
-	form = this._fb.nonNullable.group({
+	form = this.fb.nonNullable.group({
 		Date: [Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')],
 		ClientSearch: ['', Validators.required],
 		agents: this.agents,
@@ -95,7 +95,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 			this.pageMode$.next('planned-vs-unplanned');
 		}
 
-		this._acr.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
+		this.acr.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
 			for (const key in params) {
 				if (Object.prototype.hasOwnProperty.call(params, key)) {
 					this.goToDateOfAgent[key] = params[key];

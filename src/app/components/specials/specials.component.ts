@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, AfterViewInit, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
@@ -65,16 +65,16 @@ interface Product extends AllProducts {
 	styleUrls: ['./specials.component.scss'],
 })
 export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
-	constructor(
-		public _ss: StoreService,
-		private router: Router,
-		private _fb: FormBuilder,
-		public _date: DateAdapter<any, 'he-il'>,
-		private _bottomPopup: BottomPopupService,
-		public _text: TextService,
-		private _mustIncludeProducts: MustIncludeProductsService,
-		private _alert: AlertService,
-	) {}
+	_ss = inject(StoreService);
+	_text = inject(TextService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	private _date = inject(DateAdapter<any, 'he-il'>);
+	private _bottomPopup = inject(BottomPopupService);
+	private _mustIncludeProducts = inject(MustIncludeProductsService);
+	private _alert = inject(AlertService);
+
+	constructor() {}
 
 	@ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
 
@@ -156,7 +156,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	canSeeAddNewProductButton = true;
 
-	form = this._fb.nonNullable.group({
+	form = this.fb.nonNullable.group({
 		Name: ['', Validators.required],
 		SpecialDescription: ['', Validators.required],
 		StartDate: [this.dates.min, Validators.required],
@@ -168,7 +168,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 		SpecialType: [0],
 	});
 
-	mustIncludeForm = this._fb.nonNullable.group({
+	mustIncludeForm = this.fb.nonNullable.group({
 		clients: [<string[]>[]],
 		agents: [<string[]>[]],
 		doctypes: [<number[]>[]],
@@ -1062,7 +1062,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 			case 'specials':
 				return this.isEdittingSpecial ? 'עריכת מבצע' : 'הוספת מבצע חדש';
 			case 'must-include':
-				return this.isEdittingSpecial ? 'עריכת כללי כלול' : 'הוספת כללי כלול חדש';
+				return this.isEdittingSpecial ? 'עריכת מוצרי חובה' : 'הוספת מוצרי חובה';
 			default:
 				return '';
 		}

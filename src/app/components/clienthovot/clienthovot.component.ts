@@ -272,28 +272,31 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
 	ChosenTeuda = null;
 
-	MoveToHovEach(DocNum, i) {
+	MoveToHovEach(debtInfo: OCIDWithRowNum) {
 		this.LoadingHov = this.Loading1 = true;
 
-		this._ss.SeeOneHovTeudaService(this.OneClientInfo.ClientId, DocNum).subscribe(
-			res => {
-				this._ss.EachClientEachHov = res;
-				this._ss.EachClientEachHov = this._ss.EachClientEachHov.recordset;
+		const { DebtCustCode, DebtDocNum, DebtDocType } = debtInfo;
 
-				this._ss.currentlyChosenDebt = this._ss.OneClientInfoDebt[i];
+		this._ss.SeeOneHovTeudaService({ ClientId: DebtCustCode, DocDocNum: DebtDocNum, doctype: DebtDocType, ignoreClientId: true }).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					alert('ישנה תקלה בשרת, לא היה ניתן להביא פירוט חובות');
+					this.LoadingHov = this.Loading1 = false;
+					return;
+				}
+				this._ss.EachClientEachHov = res.recordset;
 
-				window.scrollTo(0, 0);
-				this.ChosenTeuda = DocNum;
+				this._ss.currentlyChosenDebt = debtInfo;
+
+				this.ChosenTeuda = DebtDocNum;
 
 				this.router.navigate(['client-hovot-each']);
 			},
-			err => {
+			error: err => {
 				alert('ישנה תקלה בשרת, לא היה ניתן להביא פירוט חובות');
 				this.LoadingHov = this.Loading1 = false;
-				// this.router.navigate(['client-card']);
-				// history.back()
 			},
-		);
+		});
 	}
 	//==========================================================================================================================================================>
 
