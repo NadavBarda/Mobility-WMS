@@ -188,7 +188,7 @@
 											<mat-label>בחר סוכן</mat-label>
 											<input type="text" matInput [matAutocomplete]="auto" formControlName="agentsSearch" />
 											<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnAgents" (optionSelected)="handleAutocompleteSelect($event, 'agents')">
-												<mat-option *ngFor="let agent of allAgents$ | async" [value]="agent" style="direction: rtl">
+												<mat-option *ngFor="let agent of allAgentsDisplay$ | async" [value]="agent" style="direction: rtl">
 													<span style="unicode-bidi: isolate">{{ agent.AgentID }}</span> -
 													<span style="unicode-bidi: isolate">{{ agent.UserName }}</span>
 												</mat-option>
