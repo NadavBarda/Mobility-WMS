@@ -81,7 +81,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		private _mustIncludeProducts: MustIncludeProductsService,
 		private dialog: MatDialog,
 		private _dohot: DohotService,
-	) {}
+	) { }
 
 	readonly form = this._fb.group({
 		ClientSearch: ['', Validators.required],
@@ -199,9 +199,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	location:
 		| string
 		| {
-				latitude: number;
-				longitude: number;
-		  } = '';
+			latitude: number;
+			longitude: number;
+		} = '';
 	position: GeolocationPosition | null = null;
 	toggle = false;
 	currentPositionUrl: SafeResourceUrl | null = null;
@@ -212,6 +212,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	hasMinDocTeuda = false;
 
 	readonly blockBeforeSendTeudaIfObligoWarning = this._ss.CustomerInformation?.BlockClientTeudaSend === '1';
+	readonly blockBeforeSendTeudaIfClientBlocked = this._ss.CustomerInformation?.BlockClientTeudaSend === '2';
 
 	showingOnlyMaslul = false;
 
@@ -695,7 +696,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				if (!this.AllClients.length) {
 					this.ClearClientSearch();
 				}
-			} catch (error) {}
+			} catch (error) { }
 		}
 	}
 
@@ -2482,6 +2483,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		//2
 		this.TODOS();
+
+		if (this._ss.OneClientInfo.BCU === 1 && this.blockBeforeSendTeudaIfClientBlocked) {
+			this.SentArray[this.SentArray.indexOf(this.SentArray.find(ob => ob.id === 'id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company))].Status =
+				'לקוח חסום';
+			setTimeout(() => {
+				document.getElementById('id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company).style.color = 'red';
+				this.SendOpenTeudotConfirm(this.WichToSend);
+			}, 200);
+			this.HearaNewOrder = localStorage.getItem('HearaNewOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company) || '';
+			return;
+		}
 
 		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
 			this.Teuda();
