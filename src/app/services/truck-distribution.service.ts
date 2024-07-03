@@ -168,7 +168,7 @@ export class TruckDistributionService {
 		this.reportsRecord.truckDistributionNotSupplied = splitReportsParameters.includes('7');
 		this.reportsRecord.truckDistributionWasSupplied = splitReportsParameters.includes('8');
 
-		if (environment.development) {
+		if (environment.development && !this.parametersRecord.truckDistributionCanGenerateNewTask) {
 			console.log('setting generateNewTask to true, truck distribution service init()');
 			this.parametersRecord.truckDistributionCanGenerateNewTask = true;
 		}

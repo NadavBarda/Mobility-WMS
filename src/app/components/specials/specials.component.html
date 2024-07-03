@@ -39,7 +39,7 @@
 										<th class="report-table__table-head-name" style="width: 100px">התחלה</th>
 										<th class="report-table__table-head-name" style="width: 100px">סיום</th>
 										<th class="report-table__table-head-name" *ngIf="multiCompany" style="width: 100px">חברה</th>
-										<!-- <th class="report-table__table-head-name" style="width: 100px">עריכה</th> -->
+										<th class="report-table__table-head-name" *ngIf="canEditSpecial" style="width: 100px">עריכה</th>
 										<th class="report-table__table-head-name" style="width: 300px">סטטוס</th>
 									</tr>
 								</thead>
@@ -50,6 +50,9 @@
 										<td class="report-table__table-body-name">{{ ata.StartDate | date : 'dd/MM/yy' }}</td>
 										<td class="report-table__table-body-name">{{ ata.EndDate | date : 'dd/MM/yy' }}</td>
 										<td class="report-table__table-body-name" *ngIf="multiCompany">{{ ata.Company }}</td>
+										<td class="report-table__table-body-name" *ngIf="canEditSpecial">
+											<button mat-raised-button color="primary" (click)="handleEditExistingSpecial(ata.SpecialID)">עריכה</button>
+										</td>
 										<td class="report-table__table-body-name bold">
 											<mat-button-toggle-group name="specialStatus" (change)="handleChangeSpecialStatus($event, ata.SpecialID, ata.SpecialStatus)" [value]="ata.SpecialStatus">
 												<mat-button-toggle #button0 [value]="0">פעיל</mat-button-toggle>
@@ -118,7 +121,7 @@
 						</div>
 
 						<ng-template #specialChangeBlock [ngSwitch]="pageMode$ | async">
-							<form *ngSwitchCase="'specials'" [formGroup]="form" dir="rtl" autocomplete="off" class="flex flex-column gap" (ngSubmit)="handleFormSubmit()">
+							<form *ngSwitchCase="'specials'" [formGroup]="form" dir="rtl" autocomplete="off" class="flex flex-column gap" (ngSubmit)="handleSpecialFormSubmit()">
 								<mat-form-field color="primary">
 									<mat-label>שם</mat-label>
 									<input matInput placeholder="שם" type="text" formControlName="Name" required />
@@ -140,12 +143,12 @@
 									<mat-date-range-picker #picker></mat-date-range-picker>
 								</mat-form-field>
 								<div class="flex justify-evenly">
-									<button mat-stroked-button color="primary" type="button" [disabled]="isEdittingSpecial" (click)="handleDateChange('month')">חודש</button>
-									<button mat-stroked-button color="primary" type="button" [disabled]="isEdittingSpecial" (click)="handleDateChange('year')">שנה</button>
+									<button mat-stroked-button color="primary" type="button" (click)="handleDateChange('month')">חודש</button>
+									<button mat-stroked-button color="primary" type="button" (click)="handleDateChange('year')">שנה</button>
 								</div>
 								<mat-form-field color="primary" *ngIf="multiCompany">
 									<mat-label>חברה</mat-label>
-									<input matInput placeholder="חברה" type="number" formControlName="Company" required [readonly]="isEdittingSpecial" />
+									<input matInput placeholder="חברה" type="number" formControlName="Company" required />
 									<mat-error *ngIf="form.controls.Company.hasError('required')">שדה חסר או אינו תקין</mat-error>
 									<mat-error *ngIf="form.controls.Company.hasError('companyNotInAllowedValues')">חברה לא תקינה</mat-error>
 									<mat-error *ngIf="form.controls.Company.hasError('needsValueForProductPopup')">יש לבחור חברה לפני בחירת מוצרים</mat-error>
@@ -174,7 +177,7 @@
 									</mat-radio-group>
 								</div>
 								<button mat-raised-button color="primary" type="button" (click)="handleProductPopupOpen()">
-									{{ isEdittingSpecial ? '' : 'הוסף' }} מוצרים <span *ngIf="selectedProducts.value.length">({{ selectedProducts.value.length }})</span>
+									{{ isEdittingSpecial ? 'ערוך' : 'הוסף' }} מוצרים <span *ngIf="selectedProducts.value.length">({{ selectedProducts.value.length }})</span>
 								</button>
 								<div class="report-table-popup__button-wrapper" style="position: relative">
 									<span style="position: absolute; bottom: -20px; color: var(--invalid-color)" *ngIf="!selectedProducts.value.length && shouldShowNoProductsError">

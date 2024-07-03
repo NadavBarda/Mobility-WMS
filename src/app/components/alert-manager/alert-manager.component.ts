@@ -5,7 +5,7 @@ import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { DateAdapter } from '@angular/material/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil, filter, merge, tap, firstValueFrom, combineLatest } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil, filter, merge, tap, firstValueFrom, combineLatest, take } from 'rxjs';
 import { Alert, alertActivity, AlertInDatabase, AlertPostBody, MsgType, MsgTypeOptions } from 'src/app/Interfaces/alerts';
 import { Users } from 'src/app/Interfaces/users';
 import { AlertService } from 'src/app/services/alert.service';
@@ -96,9 +96,12 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	allClients$ = new Observable<AllClients[]>();
 	allClientsRecord: Record<string, AllClients> = {};
 
-	allAgents: Users[] = [];
-	allAgents$ = new Observable<Users[]>();
-	allAgentsRecord: Record<string, Users> = {};
+	// allAgents: Users[] = [];
+	// allAgents$ = new Observable<Users[]>();
+	// allAgentsRecord: Record<string, Users> = {};
+	allAgents$ = new BehaviorSubject<Users[]>([]);
+	allAgentsDisplay$: Observable<Users[]>;
+	allAgentsRecord$: Observable<Record<string, Users>> = this.allAgents$.pipe(map(arr => arr.reduce((p, c) => ({ ...p, [c.AgentID]: c }), {})));
 
 	allDoctypes$ = new BehaviorSubject<DocTypeDefinitions[]>([]);
 	allDoctypesDisplay$: Observable<DocTypeDefinitions[]>;
@@ -333,12 +336,13 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 						history.back();
 						return;
 					}
-					this.allAgents = res.recordset;
+					// this.allAgents = res.recordset;
+					this.allAgents$.next(res.recordset);
 
-					this.allAgentsRecord = this.allAgents.reduce((p, c) => {
-						p[c.AgentID] = c;
-						return p;
-					}, {});
+					// this.allAgentsRecord = this.allAgents.reduce((p, c) => {
+					// 	p[c.AgentID] = c;
+					// 	return p;
+					// }, {});
 					this.finishedSettingUpAllInformation$.next(true);
 					this.finishedSettingUpAllInformation$.complete();
 				},
@@ -503,9 +507,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 			map(value => value.filter(v => !clients.value.includes(v))),
 		);
 
-		this.allAgents$ = this.form.controls.agentsSearch.valueChanges.pipe(
-			startWith(''),
-			map(value => (value && typeof value === 'string' ? this._filter(value, this.allAgents, ['UserName', 'AgentID']) : this.allAgents)),
+		this.allAgentsDisplay$ = combineLatest([this.form.controls.agentsSearch.valueChanges.pipe(startWith('')), this.allAgents$]).pipe(
+			map(([value, agents]) => (value && typeof value === 'string' ? this._filter(value, agents, ['UserName', 'AgentID']) : agents)),
 			map(value => value.filter(v => !agents.value.includes(v))),
 		);
 
@@ -653,9 +656,13 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	openNewAlertDrawer(formData: Required<typeof this.form.value> = { ...formDefaultValue, MsgType: Object.values(MsgType)[0]['msgType'] }) {
 		this.showHideFilterPopup(true);
 		if (this.isOnlyAgentAlerts) {
-			formData.Active = alertActivity.byDate;
-			formData.shouldAffectAllAgents = false;
-			formData.agents = [this.allAgentsRecord[this._ss.AgentIdConnected]];
+			this.allAgentsRecord$.pipe(take(1)).subscribe({
+				next: record => {
+					formData.agents = [record[this._ss.AgentIdConnected]];
+					formData.Active = alertActivity.byDate;
+					formData.shouldAffectAllAgents = false;
+				},
+			});
 		}
 		this.form.setValue(formData);
 		setTimeout(() => {
@@ -674,10 +681,14 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 		values.Active = alertObject.Active;
 		values.Msg = alertObject.Msg;
 
-		const { agents, clients, date, time, block } = alert.JSON;
+		const { agents, clients, date, time, block, selectProfit } = alert.JSON;
 
 		if (agents?.length) {
-			values.agents = agents.map(agent => this.allAgentsRecord[agent]);
+			this.allAgentsRecord$.pipe(take(1)).subscribe({
+				next: record => {
+					values.agents = agents.map(agent => record[agent]);
+				},
+			});
 			values.shouldAffectAllAgents = false;
 			this.shouldShowAgentAutocomplete$.next(true);
 		}
@@ -700,6 +711,10 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 		if (block) {
 			values.shouldBlockAgent = block;
+		}
+
+		if (selectProfit && isFinite(+selectProfit)) {
+			values.percentagePerTeuda = +selectProfit;
 		}
 
 		this.openNewAlertDrawer({ ...values, MsgType: alert.MsgType });

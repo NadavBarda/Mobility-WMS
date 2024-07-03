@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
@@ -19,7 +19,14 @@ import { LOGO_TO_DISPLAY } from 'src/startup';
 	styleUrls: ['./admin.component.scss'],
 })
 export class AdminComponent extends BaseComponent implements OnInit {
-	constructor(public router: Router, public _fb: FormBuilder, private _agentGvia: AgentGviaService, public _receipts: ReceiptsService, private _visits: VisitsService, private _dohot: DohotService) {
+	router = inject(Router);
+	_receipts = inject(ReceiptsService);
+
+	private _agentGvia = inject(AgentGviaService);
+	private _visits = inject(VisitsService);
+	private _dohot = inject(DohotService);
+
+	constructor() {
 		super();
 	}
 

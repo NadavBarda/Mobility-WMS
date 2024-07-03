@@ -150,7 +150,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V657.6';
+	VersionNumber = 'V657.7';
 
 	SaveTeudotDohot = null;
 
@@ -428,10 +428,19 @@ export class StoreService {
 
 	//GetAllClientChoosenDebtEachDebt (12) ---> (טבלת חוב לכל תעודת חוב לפי מספר תעודה)
 
-	SeeOneHovTeudaService(ClientId, DocDocNum, agent = this.AgentIdConnected, doctype?, company = this.OneClientInfo?.company || 1) {
+	SeeOneHovTeudaService(arguements: { ClientId: string; DocDocNum: string; agent?: string; doctype?: number; company?: number; ignoreClientId?: boolean }) {
+		let params = new HttpParams();
+
+		let { DocDocNum, agent, doctype, company, ignoreClientId, ClientId } = arguements;
+
+		agent ??= this.AgentIdConnected;
+		company ??= this.OneClientInfo.company || 1;
+
 		ClientId = encodeURIComponent(ClientId);
 
-		let params = new HttpParams();
+		// if (ignoreClientId) {
+		// 	params = params.set('ignoreClientId', 'true');
+		// }
 
 		if (doctype) {
 			params = params.set('DocDocType', doctype);

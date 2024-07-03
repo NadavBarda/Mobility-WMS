@@ -460,6 +460,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	changeAdminStatus(string: AdminTypes) {
 		this._storage.storeLocalDBUpdate('Admin', string, { compressLZ: false, stringify: false });
 		this.Admin = string;
+		this._user.isAdmin$.next(string && string.toLowerCase().includes('true'));
 	}
 
 	async deleteAndReload() {
