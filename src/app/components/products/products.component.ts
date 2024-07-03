@@ -474,6 +474,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	readonly rankExactSearchResult = this._ss.CustomerInformation.SearchLogic === '1';
 	readonly prioritizeFirstLetters = this._ss.CustomerInformation.SearchLogic === '2';
 	readonly blockBeforeSendTeudaIfObligoWarning = this._ss.CustomerInformation.BlockClientTeudaSend === '1';
+	readonly blockBeforeSendTeudaIfClientBlocked = this._ss.CustomerInformation.BlockClientTeudaSend === '2';
 	readonly canPressLastQuantityAndFillQuantity = this._ss.CustomerInformation.LastQuantityClick === '1';
 	readonly isRallyanceReclamation = this._ss.DocType === RECLAMATION_RALLYANCE_DOCTYPE;
 	readonly shouldBlockIfItemExtra5UnderQuantity = this._ss.CustomerInformation.CalculateStockAgainstItemExtra5 === '1';
@@ -2738,7 +2739,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	async MoveToTeuda() {
 		if (this.isRallyanceReclamation) return;
 
-		const isCheckOk = this.performObligoOrBlockCheckOnChosenClient({ checkPassword: false, useParameterToBlockFromSending: true });
+		let isCheckOk = this.performObligoOrBlockCheckOnChosenClient({ checkPassword: false, useParameterToBlockFromSending: true });
+
+		if (this.blockBeforeSendTeudaIfClientBlocked && isCheckOk) {
+			isCheckOk = this.performObligoOrBlockCheckOnChosenClient({ checkPassword: true, useParameterToBlockFromSending: true });
+		}
 
 		if (!isCheckOk) {
 			return;
@@ -2856,8 +2861,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				})();
 			} else {
 				alert('לקוח חסום');
-				this.router.navigate(['clients']);
-				return false;
+				if (useParameterToBlockFromSending || !this.blockBeforeSendTeudaIfClientBlocked) {
+					this.router.navigate(['clients']);
+					return false;
+				}
 			}
 		}
 

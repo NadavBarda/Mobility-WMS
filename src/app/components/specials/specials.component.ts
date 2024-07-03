@@ -141,6 +141,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 	specialStatusControl = new FormControl<0 | 1 | 2>(0, { nonNullable: true, validators: Validators.required });
 
 	isEdittingSpecial = false;
+	canEditSpecial = false;
 
 	isProductsPopupOpen = false;
 
@@ -165,7 +166,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 		Company: [this.companyNum, [Validators.required, isCompanyValid(this.allowedCompanies)]],
 		MaxInCart: [0, Validators.min(0)],
 		selectedProducts: this.selectedProducts,
-		SpecialType: [0],
+		SpecialType: [<Special['SpecialType']>specialsTypesEnum.NORMAL],
 	});
 
 	mustIncludeForm = this.fb.nonNullable.group({
@@ -269,6 +270,11 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	ngOnInit(): void {
 		this.pageMode$.next(this.isMustIncludeProductsMode ? 'must-include' : 'specials');
+
+		if (environment.development && !this.canEditSpecial) {
+			this.canEditSpecial = true;
+			console.log('can edit special because of development mode');
+		}
 		this._date.setLocale('he-il');
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -620,31 +626,35 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 		});
 	}
 
-	// handleEditExistingSpecial(id: Special['SpecialID']) {
-	// 	const special = this.allSpecials.filter(item => item.SpecialID === id);
+	handleEditExistingSpecial(id: Special['SpecialID']) {
+		const special = this.allSpecials.filter(item => item.SpecialID === id);
 
-	// 	this.currentlyEdittedSpecial = special;
+		this.currentlyEdittedSpecial = special;
 
-	// 	this.form.controls.Name.setValue(special[0].Name);
-	// 	this.form.controls.StartDate.setValue(new Date(special[0].StartDate));
-	// 	this.form.controls.StartDate.disable();
-	// 	this.form.controls.EndDate.setValue(new Date(special[0].EndDate));
-	// 	this.form.controls.EndDate.disable();
-	// 	this.form.controls.Company.setValue(special[0].Company);
-	// 	this.form.controls.Status.setValue(special[0].SpecialStatus);
-	// 	this.form.controls.selectedProducts.setValue(
-	// 		special.map(item => ({
-	// 			...this.allProducts.find(product => product.ProductId === item.ProductID),
-	// 			TeudaItemNetPrice: item.TeudaItemNetPrice,
-	// 			TeudaQuantity: item.TeudaQuantity,
-	// 			TeudaPackQuantity: item.TeudaPackQuantity,
-	// 			TeudaBonusQuantity: item.TeudaBonusQuantity,
-	// 			ID: item.ID,
-	// 		})),
-	// 	);
-	// 	this.isEdittingSpecial = true;
-	// 	this.showHideFilterPopup(true);
-	// }
+		this.form.controls.Name.setValue(special[0].Name);
+		this.form.controls.Status.setValue(special[0].SpecialStatus);
+		this.form.controls.StartDate.setValue(new Date(special[0].StartDate));
+		this.form.controls.StartDate.setValidators([]);
+		this.form.controls.StartDate.disable();
+		this.form.controls.EndDate.setValue(new Date(special[0].EndDate));
+		this.form.controls.EndDate.setValidators([]);
+		this.form.controls.EndDate.disable();
+		this.form.controls.Company.setValue(special[0].Company);
+		this.form.controls.SpecialDescription.setValue(special[0].SpecialDescription);
+		this.form.controls.selectedProducts.setValue(
+			special.map(item => ({
+				...this.allProducts.find(product => product.ProductId === item.ProductID),
+				TeudaItemNetPrice: item.TeudaItemNetPrice,
+				TeudaQuantity: item.TeudaQuantity,
+				TeudaPackQuantity: item.TeudaPackQuantity,
+				TeudaBonusQuantity: item.TeudaBonusQuantity,
+				ID: item.ID,
+				bonusType: item.BonusType || 'single',
+			})),
+		);
+		this.isEdittingSpecial = true;
+		this.showHideFilterPopup(true);
+	}
 
 	handleDateChange(val: 'month' | 'year') {
 		const start = new Date(this.form.controls.StartDate.value);
@@ -816,7 +826,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 		return new Date(this.dates.max);
 	}
 
-	async handleFormSubmit() {
+	async handleSpecialFormSubmit() {
 		this.form.markAllAsTouched();
 		if (!this.selectedProducts.value.length) {
 			this.shouldShowNoProductsError = true;
