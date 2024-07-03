@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, OnDestroy, ElementRef, Input, Inject, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, ElementRef, Input, Inject, AfterViewInit, ChangeDetectorRef, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
@@ -99,26 +99,26 @@ export const allDepartmentsValue = 'ALL_DEPARTMENTS';
 	styleUrls: ['./products.component.scss'],
 })
 export class ProductsComponent implements OnInit, OnDestroy {
-	constructor(
-		public _ss: StoreService,
-		private router: Router,
-		private _fb: FormBuilder,
-		private dialog: MatDialog,
-		private _util: UtilService, //  public _idb:IndexedDBService
-		private _alert: AlertService,
-		public _text: TextService,
-		private _cookies: CookieService,
-		private _storage: StorageService,
-		public _b2b: B2bService,
-		private _change: ChangeDetectorRef,
-		private _doctypes: DoctypeService,
-		private _mustIncludeProducts: MustIncludeProductsService,
-		private _bottomPopup: BottomPopupService,
-		private _barcode: BarcodeService,
-		private _user: UserService,
-	) {}
+	_ss = inject(StoreService);
+	_text = inject(TextService);
+	_b2b = inject(B2bService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	private dialog = inject(MatDialog);
+	private _alert = inject(AlertService);
+	private _cookies = inject(CookieService);
+	private _storage = inject(StorageService);
+	private _doctypes = inject(DoctypeService);
+	private _bottomPopup = inject(BottomPopupService);
+	private _barcode = inject(BarcodeService);
+	private _user = inject(UserService);
+	private _mustIncludeProducts = inject(MustIncludeProductsService);
+	private _util = inject(UtilService);
+	private change = inject(ChangeDetectorRef);
 
-	form = this._fb.group({
+	constructor() {} //  public _idb:IndexedDBService
+
+	form = this.fb.group({
 		ProductSearch: ['', Validators.required],
 		SectionSearch: ['', Validators.required],
 		Yehidot: [<string | null>null, Validators.required],
@@ -140,7 +140,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		ItemPackInput: [<string | number | null>'', Validators.required],
 	});
 
-	concentratedProductsForm = this._fb.nonNullable.group({
+	concentratedProductsForm = this.fb.nonNullable.group({
 		concentratedProductsSearch: [''],
 		concentratedProductsItemSize: [<string[]>[]],
 		concentratedProductsItemColor: [<string[]>[]],
@@ -2738,7 +2738,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	async MoveToTeuda() {
 		if (this.isRallyanceReclamation) return;
 
-		const isCheckOk = this.performObligoOrBlockCheckOnChosenClient(false, true);
+		const isCheckOk = this.performObligoOrBlockCheckOnChosenClient({ checkPassword: false, useParameterToBlockFromSending: true });
 
 		if (!isCheckOk) {
 			return;
@@ -2830,7 +2830,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.router.navigate(['clients']);
 	}
 
-	performObligoOrBlockCheckOnChosenClient(checkPassword = true, useParameterToBlockFromSending = false): boolean {
+	performObligoOrBlockCheckOnChosenClient(arguements?: { checkPassword?: boolean; useParameterToBlockFromSending?: boolean }): boolean {
+		const checkPassword = arguements?.checkPassword ?? true;
+		const useParameterToBlockFromSending = arguements?.useParameterToBlockFromSending ?? false;
 		if (this._ss.OneClientInfo.BCU === 1 && checkPassword) {
 			if (this._ss.CustomerInformation.TemporaryPassword === '1') {
 				const input = prompt('לקוח זה חסום. אם ידועה לך סיסמה אנא הקש אותה כעת.');
@@ -3446,18 +3448,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.AllProducts = this.AllProductsSearch;
 
 		if (this._b2b.isB2BAgentAndNoDiscountsAndDates$.value) {
-			this._change.detach();
+			this.change.detach();
 			this.handleSortByNumOfTimes('visible');
-			this._change.detectChanges();
-			this._change.reattach();
+			this.change.detectChanges();
+			this.change.reattach();
 		}
 
 		if (options?.sortAlphabetically) {
-			this._change.detach();
+			this.change.detach();
 			this.AllProductsSearch.sort((a, b) => (a.Product_Name || '').trim().localeCompare(b.Product_Name || ''));
 			this.AllProducts = [...this.AllProductsSearch];
-			this._change.detectChanges();
-			this._change.reattach();
+			this.change.detectChanges();
+			this.change.reattach();
 		}
 
 		if (!this.isRallyanceReclamation) {
@@ -7123,7 +7125,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleSortByStock(mode: 'all' | 'visible') {
-		this._change.detach();
+		this.change.detach();
 
 		this.AllProducts.sort((a, b) => {
 			if (a.Stock && !b.Stock) {
@@ -7138,8 +7140,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.AllProducts = [...this.AllProducts];
 
 		if (mode === 'visible') {
-			this._change.detectChanges();
-			this._change.reattach();
+			this.change.detectChanges();
+			this.change.reattach();
 			return;
 		}
 
@@ -7157,8 +7159,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				return 0;
 			});
 		}
-		this._change.detectChanges();
-		this._change.reattach();
+		this.change.detectChanges();
+		this.change.reattach();
 	}
 
 	handleSortByNumOfTimes(mode: 'all' | 'visible') {
@@ -8875,8 +8877,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.virtualScroll.detach();
 		this.AllProducts = [...this.AllProducts];
-		this._change.detectChanges();
-		this._change.reattach();
+		this.change.detectChanges();
+		this.change.reattach();
 
 		if (this.allSonSpecials.length) {
 			this.handlePopulateProductHash();
