@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
@@ -12,13 +12,14 @@ import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { icons } from 'src/app/Interfaces/assets';
 import { DohotService } from 'src/app/services/dohot.service';
 import { LOGO_TO_DISPLAY } from 'src/startup';
+import { Subject } from 'rxjs';
 
 @Component({
 	selector: 'app-admin',
 	templateUrl: './admin.component.html',
 	styleUrls: ['./admin.component.scss'],
 })
-export class AdminComponent extends BaseComponent implements OnInit {
+export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 	router = inject(Router);
 	_receipts = inject(ReceiptsService);
 
@@ -88,6 +89,8 @@ export class AdminComponent extends BaseComponent implements OnInit {
 		'/mobil/reports/get-yaad-gvia/admin',
 		'/mobil/reports/maslul/client-walk-order',
 	];
+
+	destroy$ = new Subject<void>();
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);
@@ -197,6 +200,12 @@ export class AdminComponent extends BaseComponent implements OnInit {
 				});
 			}
 		}
+	}
+
+	ngOnDestroy(): void {
+		console.clear();
+		this.destroy$.next();
+		this.destroy$.complete();
 	}
 
 	public MoveToClients() {
