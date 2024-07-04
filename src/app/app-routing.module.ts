@@ -230,6 +230,10 @@ const routes: Routes = [
 								],
 							},
 							{ path: 'pallet-movements', component: LikutWarehouseReportsComponent },
+							{
+								path: 'manage-warehouse',
+								loadComponent: () => import('./components/likut-warehouse-manage-warehouses/likut-warehouse-manage-warehouses.component').then(m => m.LikutWarehouseManageWarehousesComponent),
+							},
 						],
 					},
 				],
