@@ -90,7 +90,6 @@
 							</table>
 							<h1 *ngIf="!allSpecials.length && !allMustIncludeProducts.length">אין נתונים להציג</h1>
 						</ng-container>
-
 					</ng-container>
 				</div>
 			</div>
@@ -183,7 +182,7 @@
 									<span style="position: absolute; bottom: -20px; color: var(--invalid-color)" *ngIf="!selectedProducts.value.length && shouldShowNoProductsError">
 										חייב לבחור מוצרים לפני אישור מבצע
 									</span>
-									<button class="report-table-popup__button" [ngClass]="{ darken: form.invalid }">{{ isEdittingSpecial ? 'ערוך' : 'אשר' }}</button>
+									<button class="report-table-popup__button" [ngClass]="{ darken: form.invalid }">אשר</button>
 								</div>
 							</form>
 							<form
@@ -358,10 +357,10 @@
 	<div class="overlay"></div>
 	<div class="order-cart__popup popup__content products">
 		<div class="order-cart__popup-block row">
-			<button class="order-cart__popup-button" *ngIf="!isEdittingSpecial" (click)="handleCloseProductsPopup()">אשר</button>
+			<button class="order-cart__popup-button" (click)="handleCloseProductsPopup()">אשר</button>
 			<button class="order-cart__popup-button order-cart__popup-button_send" (click)="handleCloseProductsPopup()">סגור</button>
 		</div>
-		<div class="order-cart__popup-block row" *ngIf="!isEdittingSpecial && canSeeAddNewProductButton">
+		<div class="order-cart__popup-block row" *ngIf="canSeeAddNewProductButton">
 			<div class="product-detail__button flex justify-align-center" (click)="addProductPressed = true">הוסף פריט</div>
 		</div>
 
@@ -385,7 +384,7 @@
 						<th style="min-width: 50px">יחידות</th>
 						<th style="min-width: 50px">מחיר</th>
 						<th style="min-width: 50px">בונוס</th>
-						<th style="min-width: 50px" *ngIf="!isEdittingSpecial">מחק</th>
+						<th style="min-width: 50px">מחק</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -393,50 +392,29 @@
 						<td>{{ product.ProductId + ' - ' + product.Product_Name }}</td>
 						<td>
 							<mat-form-field appearance="outline">
-								<input
-									matInput
-									type="number"
-									[disabled]="isEdittingSpecial"
-									[placeholder]="'' + product.TeudaPackQuantity"
-									min="0"
-									(keyup)="productInputsChanged('TeudaPackQuantity', $event, i)"
-								/>
+								<input matInput type="number" [placeholder]="'' + product.TeudaPackQuantity" min="0" (keyup)="productInputsChanged('TeudaPackQuantity', $event, i)" />
 							</mat-form-field>
 							<span>({{ product.ItemPack }})</span>
 						</td>
 						<td>
 							<mat-form-field appearance="outline">
-								<input matInput type="number" [disabled]="isEdittingSpecial" [placeholder]="'' + product.TeudaQuantity" min="0" (keyup)="productInputsChanged('TeudaQuantity', $event, i)" />
+								<input matInput type="number" [placeholder]="'' + product.TeudaQuantity" min="0" (keyup)="productInputsChanged('TeudaQuantity', $event, i)" />
 							</mat-form-field>
 						</td>
 						<td>
 							<mat-form-field appearance="outline">
-								<input
-									matInput
-									type="number"
-									[disabled]="isEdittingSpecial"
-									[placeholder]="'' + product.TeudaItemNetPrice"
-									(keyup)="productInputsChanged('TeudaItemNetPrice', $event, i)"
-									min="0"
-								/>
+								<input matInput type="number" [placeholder]="'' + product.TeudaItemNetPrice" (keyup)="productInputsChanged('TeudaItemNetPrice', $event, i)" min="0" />
 							</mat-form-field>
 							<span>({{ product.Price }})</span>
 						</td>
 						<td>
 							<mat-form-field appearance="outline">
-								<input
-									matInput
-									type="number"
-									[disabled]="isEdittingSpecial"
-									[placeholder]="'' + product.TeudaBonusQuantity"
-									min="0"
-									(keyup)="productInputsChanged('TeudaBonusQuantity', $event, i)"
-								/>
+								<input matInput type="number" [placeholder]="'' + product.TeudaBonusQuantity" min="0" (keyup)="productInputsChanged('TeudaBonusQuantity', $event, i)" />
 							</mat-form-field>
 
 							<app-slider-toggle (checkedChange)="toggleProductBonusType(i, $event)" *ngIf="canPickBonusType" label="אר'" prefixLabel="יח'"></app-slider-toggle>
 						</td>
-						<td *ngIf="!isEdittingSpecial">
+						<td>
 							<button mat-icon-button (click)="removeItem(i)">
 								<mat-icon color="primary">delete</mat-icon>
 							</button>

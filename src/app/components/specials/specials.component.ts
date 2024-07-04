@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { FormControl } from '@angular/forms';
-import { BehaviorSubject, combineLatest, delay, map, Observable, shareReplay, startWith, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, delay, map, Observable, shareReplay, startWith, Subject, take, takeUntil } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 // import { Users } from 'src/app/Interfaces/users';
@@ -273,7 +273,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		if (environment.development && !this.canEditSpecial) {
 			this.canEditSpecial = true;
-			console.log('can edit special because of development mode');
+			console.log('%c development mode:', 'color:lime;background:black;', ' edit special turned on');
 		}
 		this._date.setLocale('he-il');
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -408,10 +408,8 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		this.form.controls.Status.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
 			next: val => {
-				if (val === 2) {
-					this.form.controls.StartDate.reset();
+				if (val === 2 || val === 1) {
 					this.form.controls.StartDate.disable();
-					this.form.controls.EndDate.reset();
 					this.form.controls.EndDate.disable();
 					return;
 				}
@@ -526,15 +524,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 			this.isEdittingSpecial = !!product;
 			if (product) {
 				this.edittedIDMustIncludeProduct = product.id;
-				this.mustIncludeForm.controls.agents.disable();
-				this.mustIncludeForm.controls.shouldAffectAllAgents.disable();
-				this.mustIncludeForm.controls.agentsSearch.disable();
-				this.mustIncludeForm.controls.clients.disable();
-				this.mustIncludeForm.controls.clientsSearch.disable();
-				this.mustIncludeForm.controls.shouldAffectAllClients.disable();
-				this.mustIncludeForm.controls.doctypes.disable();
-				this.mustIncludeForm.controls.doctypesSearch.disable();
-				this.mustIncludeForm.controls.shouldAffectAllDocTypes.disable();
+				this.mustIncludeFormFiltersEnableOrDisable('disable');
 				if (product.agent) {
 					this.mustIncludeForm.controls.shouldAffectAllAgents.setValue(false);
 					this.mustIncludeForm.controls.agents.setValue([product.agent]);
@@ -560,6 +550,20 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		this.form.disable();
 		this.showHideFilterPopup(true);
+	}
+
+	mustIncludeFormFiltersEnableOrDisable(action: 'enable' | 'disable') {
+		const controls = ['agents', 'shouldAffectAllAgents', 'agentsSearch', 'clients', 'clientsSearch', 'shouldAffectAllClients', 'doctypes', 'doctypesSearch', 'shouldAffectAllDocTypes'];
+		if (action === 'enable') {
+			for (const control of controls) {
+				this.mustIncludeForm.controls[control].enable();
+			}
+			return;
+		}
+
+		for (const control of controls) {
+			this.mustIncludeForm.controls[control].disable();
+		}
 	}
 
 	async handleConfirmDeleteMustIncludeProduct(product: MustIncludeProductsParsed) {
@@ -657,6 +661,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 	}
 
 	handleDateChange(val: 'month' | 'year') {
+		if ([1, 2].includes(this.form.controls.Status.value)) return;
 		const start = new Date(this.form.controls.StartDate.value);
 		const newDate = new Date(this.form.controls.StartDate.value);
 
@@ -708,6 +713,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 		this.specialSuccess = false;
 		this.form.enable();
 		this.edittedIDMustIncludeProduct = null;
+		this.mustIncludeFormFiltersEnableOrDisable('enable');
 		this.showHideFilterPopup(false);
 	}
 
@@ -784,8 +790,8 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 		}
 		this.isProductsPopupOpen = true;
 
-		this.canSeeAddNewProductButton = this.form.controls.SpecialType.value === 0;
-		if (this.form.controls.SpecialType.value !== 0 && !this.selectedProducts.value.length) {
+		this.canSeeAddNewProductButton = this.form.controls.SpecialType.value === specialsTypesEnum.NORMAL;
+		if (this.form.controls.SpecialType.value !== specialsTypesEnum.NORMAL && !this.selectedProducts.value.length) {
 			this.addProductPressed = true;
 		}
 	}

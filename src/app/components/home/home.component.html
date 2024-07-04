@@ -240,6 +240,18 @@
 										{{ buttonsAndText['pallet-movements-report'].sub }}
 									</div>
 								</div>
+								<div
+									class="menu__item no-margin"
+									*ngIf="_likut.canSeeLikutWarehouseManageWarehouses"
+									tabindex="0"
+									(click)="router.navigate(['likut', 'warehouse', 'reports', 'manage-warehouse'])"
+								>
+									<img src="/assets/images/reports.svg" alt="mobility" />
+									<div class="menu__item-text menu__item-text-higher-line-height">{{ buttonsAndText['warehouse-manage'].main }}</div>
+									<div class="menu__item-text menu__item-text-higher-line-height" style="margin: 0" *ngIf="buttonsAndText['warehouse-manage'].sub">
+										{{ buttonsAndText['warehouse-manage'].sub }}
+									</div>
+								</div>
 							</ng-container>
 						</ng-container>
 						<div

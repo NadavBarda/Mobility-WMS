@@ -1368,22 +1368,22 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.HearaNewOrder += '-' + this.HearaExtra.map(heara => heara.HearaCommet).join('-');
 		}
 
-		const hasCustomRemarks = !!this._ss.HearotHeadForTeuda;
+		const hasCustomRemarks = !!this._ss.HearotHeadForTeuda?.length;
 
 		if (this._ss.Heara1 === 1 && this._ss.HearaNewOrder1 === '') {
-			alert('חייב להזין ' + (hasCustomRemarks ? 'הערה 1' : this._ss.HearotHeadForTeuda?.[0]?.NewHeadLine));
+			alert('חייב להזין ' + (hasCustomRemarks ? this._ss.HearotHeadForTeuda?.[0]?.NewHeadLine || 'הערה 1' : 'הערה 1'));
 			return;
 		}
 		if (this._ss.Heara2 === 1 && this._ss.HearaNewOrder2 === '') {
-			alert('חייב להזין ' + (hasCustomRemarks ? 'הערה 2' : this._ss.HearotHeadForTeuda?.[1]?.NewHeadLine));
+			alert('חייב להזין ' + (hasCustomRemarks ? this._ss.HearotHeadForTeuda?.[1]?.NewHeadLine || 'הערה 2' : 'הערה 2'));
 			return;
 		}
 		if (this._ss.Heara3 === 1 && this._ss.HearaNewOrder3 === '') {
-			alert('חייב להזין ' + (hasCustomRemarks ? 'הערה 3' : this._ss.HearotHeadForTeuda?.[2]?.NewHeadLine));
+			alert('חייב להזין ' + (hasCustomRemarks ? this._ss.HearotHeadForTeuda?.[2]?.NewHeadLine || 'הערה 3' : 'הערה 3'));
 			return;
 		}
 		if (this._ss.Heara4 === 1 && this._ss.HearaNewOrder4 === '') {
-			alert('חייב להזין ' + (hasCustomRemarks ? 'הערה 4' : this._ss.HearotHeadForTeuda?.[3]?.NewHeadLine));
+			alert('חייב להזין ' + (hasCustomRemarks ? this._ss.HearotHeadForTeuda?.[3]?.NewHeadLine || 'הערה 4' : 'הערה 4'));
 			return;
 		}
 		this.showHideFourStep = false;

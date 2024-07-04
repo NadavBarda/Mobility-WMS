@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, SecurityContext } from '@angular/core';
+import { inject, Injectable, SecurityContext } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -168,6 +168,15 @@ export const defaultButtonsText = {
 	'pallet-movements-report-move-date-label': 'תאריך',
 	'pallet-movements-report-userID-label': 'משתמש',
 
+	//warehouse-manage
+	'warehouse-manage': 'ניהול מחסנים',
+	'warehouse-manage-title': 'ניהול מחסנים',
+	'warehouse-manage-add-button': 'הוסף מחסן',
+	'warehouse-manage-add-title': 'הוספת מחסן',
+	'warehouse-manage-add-confirm-button': 'הוסף',
+	'warehouse-manage-add-name-label': 'שם מחסן',
+	'warehouse-manage-add-warehouseID-label': 'מזהה מחסן',
+
 	// general
 	'general-error-sending-request': 'אירעה שגיאה בשליחת הבקשה',
 	'close-button': 'סגור',
@@ -180,7 +189,10 @@ export type ButtonTextPossibleValues = keyof typeof defaultButtonsText;
 	providedIn: 'root',
 })
 export class LikutWarehouseService {
-	constructor(private _likut: LikutService, private _ss: StoreService, private router: Router, private http: HttpClient, private sanitizer: DomSanitizer) {
+	private _ss = inject(StoreService);
+	private router = inject(Router);
+	private http = inject(HttpClient);
+	constructor() {
 		this.init();
 	}
 
@@ -310,13 +322,13 @@ export class LikutWarehouseService {
 
 		this.isLikutWarehouseAppActive$.next(Object.values(this.likutWarehouseAdminTypes).some(admin => admin));
 	}
-	private likutAdminState(propertyToLookup: typeof LIKUT_WAREHOUSE_ADMIN_TYPES[number]) {
-		const val = this.likutWarehouseAdminTypes[propertyToLookup];
-		if (!this.isLikutWarehouseAppActive$.value) {
-			this.isLikutWarehouseAppActive$.next(val);
-		}
-		return val;
-	}
+	// private likutAdminState(propertyToLookup: typeof LIKUT_WAREHOUSE_ADMIN_TYPES[number]) {
+	// 	const val = this.likutWarehouseAdminTypes[propertyToLookup];
+	// 	if (!this.isLikutWarehouseAppActive$.value) {
+	// 		this.isLikutWarehouseAppActive$.next(val);
+	// 	}
+	// 	return val;
+	// }
 
 	private isAdminLowerCase(value: typeof LIKUT_WAREHOUSE_ADMIN_TYPES[number]) {
 		// 'melaketM' includes both melaket AND melaketm
@@ -593,5 +605,17 @@ export class LikutWarehouseService {
 			return { noBank: true };
 		}
 		return null;
+	}
+
+	createNewWarehouse(body: { WarehouseID: string; WarehouseName: string; Type?: string; Details?: string }) {
+		return this._ss.post(`${this.apiEntry}/warehouses`, body);
+	}
+
+	updateWarehouse(warehouseID: string, body: { WarehouseName: string; Type?: string; Details?: string }) {
+		return this._ss.put(`${this.apiEntry}/warehouses/${warehouseID}`, body);
+	}
+
+	deleteWarehouse(warehouseID: string) {
+		return this._ss.delete(`${this.apiEntry}/warehouses/${warehouseID}`);
 	}
 }
