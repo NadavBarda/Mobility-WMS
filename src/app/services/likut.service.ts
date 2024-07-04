@@ -1,4 +1,4 @@
-import { EventEmitter, Injectable } from '@angular/core';
+import { EventEmitter, inject, Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { compress } from 'lz-string';
@@ -35,6 +35,7 @@ import { Time } from './util.service';
 import { nanoid } from 'nanoid';
 import { FormControl } from '@angular/forms';
 import { environment } from 'src/environments/environment';
+import { ConsoleService } from './console.service';
 
 export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'melaketf', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
 
@@ -60,7 +61,12 @@ type LikutMekabelOpened = {
 	providedIn: 'root',
 })
 export class LikutService {
-	constructor(private _ss: StoreService, private _text: TextService, private router: Router, private dialog: MatDialog) {
+	private _console = inject(ConsoleService);
+	private _ss = inject(StoreService);
+	private _text = inject(TextService);
+	private router = inject(Router);
+	private dialog = inject(MatDialog);
+	constructor() {
 		this.handleLikutInit();
 	}
 	likutOpenedNewRoutesState: { sub: LikutSubSQL[]; task: LikutDisplayMain } = {
@@ -145,6 +151,8 @@ export class LikutService {
 	canSeeLikutWarehouseAllInventoryReport = false;
 
 	canSeeLikutWarehousePalletMovementReport = false;
+
+	canSeeLikutWarehouseManageWarehouses = false;
 
 	canSeeTeudaPrice = false;
 	showLikutExtra1InParenthesis = false;
@@ -276,20 +284,22 @@ export class LikutService {
 
 		const reportsSplit: string[] = this._ss.CustomerInformation.LikutReportsCanSee.split(',');
 
-		this.canSeeManageOrder = reportsSplit.includes('0');
-		this.canSeeManageCertainStatuses = reportsSplit.includes('1');
-		this.canSeeManageAndAssignLikut = reportsSplit.includes('2');
-		this.canSeeManageNotFulfilled = reportsSplit.includes('3');
-		this.canSeeDashboard = reportsSplit.includes('4');
-		this.canSeeNoStatus = reportsSplit.includes('5');
-		this.canSeeAssignUsersKanban = reportsSplit.includes('6');
-		this.canSeeConcentratedReport = reportsSplit.includes('7');
-		this.canSeeLikutWarehouseInventoryReport = reportsSplit.includes('8');
-		this.canSeeLikutWarehouseAllInventoryReport = reportsSplit.includes('9');
-		this.canSeeLikutWarehousePalletMovementReport = reportsSplit.includes('10');
+		this.canSeeManageOrder ||= reportsSplit.includes('0');
+		this.canSeeManageCertainStatuses ||= reportsSplit.includes('1');
+		this.canSeeManageAndAssignLikut ||= reportsSplit.includes('2');
+		this.canSeeManageNotFulfilled ||= reportsSplit.includes('3');
+		this.canSeeDashboard ||= reportsSplit.includes('4');
+		this.canSeeNoStatus ||= reportsSplit.includes('5');
+		this.canSeeAssignUsersKanban ||= reportsSplit.includes('6');
+		this.canSeeConcentratedReport ||= reportsSplit.includes('7');
+		this.canSeeLikutWarehouseInventoryReport ||= reportsSplit.includes('8');
+		this.canSeeLikutWarehouseAllInventoryReport ||= reportsSplit.includes('9');
+		this.canSeeLikutWarehousePalletMovementReport ||= reportsSplit.includes('10');
+		this.canSeeLikutWarehouseManageWarehouses ||= reportsSplit.includes('11');
 
-		if (environment.development){
-			this.canSeeLikutWarehousePalletMovementReport = true;
+		if (environment.development && !this.canSeeLikutWarehouseManageWarehouses) {
+			this.canSeeLikutWarehouseManageWarehouses = true;
+			this._console.log({ area: 'Likut', message: 'Forcing Likut Warehouse Manage Warehouses to true' });
 		}
 	}
 
