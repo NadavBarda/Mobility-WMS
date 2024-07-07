@@ -513,6 +513,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	readonly barcodeValueBiggerText = this._ss.CustomerInformation.SeeBarcode === '9';
 	readonly addBarcodeValueToProductName = this._ss.CustomerInformation.SeeBarcode === '9';
 	readonly hideBarcodeExceptInlineAndPopup = this._ss.CustomerInformation.SeeBarcode === '1';
+	readonly showProductRemarkExtraInMediumOrSmallView = !['1', '2'].includes(this._ss.CustomerInformation?.DisplayRemark);
+	readonly hideProductRemarkExtra = this._ss.CustomerInformation?.DisplayRemark === '1';
 
 	readonly isProduction = environment.production;
 	readonly isTestEnvForPictureSnapScroll = location.href.includes('test.mobilityltd') || !this.isProduction;

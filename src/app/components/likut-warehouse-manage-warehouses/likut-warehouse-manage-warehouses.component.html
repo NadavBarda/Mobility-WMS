@@ -5,7 +5,7 @@
 			<div class="content">
 				<div class="header__block row">
 					<div class="header__arrow col image" (click)="BackToDohot()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
-					<div class="header__title col">ניהול התראות</div>
+					<div class="header__title col">ניהול מחסנים</div>
 					<div class="header__burger col image">
 						<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
 					</div>
@@ -28,7 +28,7 @@
 						<mat-spinner color="primary"></mat-spinner>
 					</div>
 					<mat-progress-bar *ngIf="isLoadingProgressBarShowing" style="position: absolute" mode="indeterminate"></mat-progress-bar>
-					<ng-container *ngIf="warehouses$ | async as warehouses">
+					<ng-container *ngIf="warehousesDisplay$ | async as warehouses">
 						<table class="report-table__table" cellspacing="0" *ngIf="warehouses.length && !loading; else noWarehousesBlock" dir="rtl">
 							<thead class="report-table__table-head">
 								<tr>
@@ -44,8 +44,8 @@
 
 									<td class="report-table__table-body-name bold text-align-center">
 										<div class="flex gap">
-											<button mat-raised-button (click)="handleEditAlert(warehouse)">ערוך</button>
-											<button mat-raised-button color="primary" (click)="handleChangeAlert($event, warehouse.WarehouseID, 'delete')">מחק</button>
+											<button mat-raised-button [disabled]="!warehouse.canEdit" (click)="handleEditWarehouse(warehouse)">ערוך</button>
+											<button mat-raised-button [disabled]="!warehouse.canEdit" color="primary" (click)="handleDeleteWarehouse(warehouse.WarehouseID)">מחק</button>
 										</div>
 									</td>
 								</tr>
@@ -56,7 +56,6 @@
 					<ng-template #noWarehousesBlock>
 						<h1>אין נתונים להציג</h1>
 					</ng-template>
-					<!-- <h1 *ngIf="FilterLoading === false && !allSpecials.length">אין נתונים להציג</h1> -->
 				</div>
 			</div>
 		</section>
@@ -70,7 +69,7 @@
 		<div class="popup__close" (click)="closeDrawer()"></div>
 		<div class="report-table-popup__header">
 			<div class="report-table-popup__header-search"></div>
-			<div class="report-table-popup__header-title">{{ isEdittingWarehouse ? 'עריכת התראה' : 'התראה חדשה' }}</div>
+			<div class="report-table-popup__header-title">{{ warehouseDrawerTitle$ | async }}</div>
 		</div>
 		<div class="report-table-popup__wrapper">
 			<div class="report-table-popup__content">
@@ -81,7 +80,7 @@
 				<ng-template #formBlock>
 					<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
 						<div *ngIf="alertSuccess; else alertChangeBlock" style="width: 100%; display: grid; place-items: center">
-							<h3 style="text-align: center; color: var(--valid-color)">התראה {{ isEdittingWarehouse ? 'עודכנה' : 'נוספה' }} בהצלחה!</h3>
+							<h3 style="text-align: center; color: var(--valid-color)">מחסן {{ warehouseDrawerSuccess$ | async }} בהצלחה!</h3>
 							<button mat-raised-button color="primary" (click)="closeDrawer()">סגור</button>
 						</div>
 
@@ -90,16 +89,16 @@
 								<mat-form-field color="primary">
 									<mat-label>מזהה</mat-label>
 									<input matInput placeholder="שם" type="text" formControlName="WarehouseID" required />
-									<mat-error>שדה חסר או אינו תקין</mat-error>
+									<mat-error>{{ getValidationErrorMessage('WarehouseID') }}</mat-error>
 								</mat-form-field>
 								<mat-form-field color="primary">
 									<mat-label>שם מחסן</mat-label>
 									<input matInput placeholder="התראה" type="text" formControlName="WarehouseName" required />
-									<mat-error>שדה חסר או אינו תקין</mat-error>
+									<mat-error>{{ getValidationErrorMessage('WarehouseName') }}</mat-error>
 								</mat-form-field>
 
 								<div class="report-table-popup__button-wrapper" style="position: relative">
-									<button class="report-table-popup__button" [ngClass]="{ darken: form.invalid }">{{ isEdittingWarehouse ? 'ערוך' : 'אשר' }}</button>
+									<button class="report-table-popup__button" [ngClass]="{ darken: form.invalid }">{{ warehouseDrawerActionButton$ | async }}</button>
 								</div>
 							</form>
 						</ng-template>

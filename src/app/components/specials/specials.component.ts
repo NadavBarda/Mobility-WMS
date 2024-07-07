@@ -36,6 +36,8 @@ import { SliderToggleChangeEvent } from '../slider-toggle/slider-toggle.componen
 import { SearchInputComponent } from '../search-input/search-input.component';
 import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
+import { MatDialog } from '@angular/material/dialog';
+import { SpecialInfoDialogComponent } from './special-dialog.component';
 
 type ArrayValues = 'agents' | 'clients' | 'productsA' | 'productsB';
 interface Product extends AllProducts {
@@ -73,6 +75,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 	private _bottomPopup = inject(BottomPopupService);
 	private _mustIncludeProducts = inject(MustIncludeProductsService);
 	private _alert = inject(AlertService);
+	private dialog = inject(MatDialog);
 
 	constructor() {}
 
@@ -976,6 +979,19 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 	// 	return this.allAgents.filter(ag => ag.UserName.toLowerCase().includes(filterValue) || ag.AgentID.toLowerCase().includes(filterValue)).slice(0, 50);
 	// }
 
+	openSpecialDetails(specialID: number) {
+		const special = this.allSpecials
+			.filter(item => item.SpecialID === specialID)
+			.map(specialLine => {
+				const product = this.allProducts.find(prd => prd.ProductId === specialLine.ProductID);
+				return { ...specialLine, Product_Name: product?.Product_Name || '', ItemPack: product?.ItemPack || 1 };
+			});
+		this.dialog.open(SpecialInfoDialogComponent, {
+			data: { special },
+			maxHeight: '80vh',
+		});
+	}
+
 	displayFnClients(client: AllClients): string {
 		return client && client.Client_Name && client.ClientId ? `${client.ClientId} - ${client.Client_Name}` : '';
 	}
@@ -1111,6 +1127,14 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 		const newBonusType = newValue === 'label' ? 'packs' : 'single';
 		this.selectedProducts.value[i].bonusType = newBonusType;
 		this.selectedProducts.setValue(this.selectedProducts.value);
+	}
+
+	preventDefault(e: Event) {
+		e.preventDefault();
+	}
+
+	stopPropogation(e: Event) {
+		e.stopPropagation();
 	}
 }
 
