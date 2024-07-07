@@ -44,17 +44,22 @@
 									</tr>
 								</thead>
 								<tbody class="report-table__table-body">
-									<tr *ngFor="let ata of allSpecialsDisplay$ | async; index as i">
+									<tr *ngFor="let ata of allSpecialsDisplay$ | async; index as i" (click)="openSpecialDetails(ata.SpecialID)">
 										<td class="report-table__table-body-name">{{ ata.SpecialID }}</td>
 										<td class="report-table__table-body-name">{{ ata.Name }}</td>
 										<td class="report-table__table-body-name">{{ ata.StartDate | date : 'dd/MM/yy' }}</td>
 										<td class="report-table__table-body-name">{{ ata.EndDate | date : 'dd/MM/yy' }}</td>
 										<td class="report-table__table-body-name" *ngIf="multiCompany">{{ ata.Company }}</td>
 										<td class="report-table__table-body-name" *ngIf="canEditSpecial">
-											<button mat-raised-button color="primary" (click)="handleEditExistingSpecial(ata.SpecialID)">עריכה</button>
+											<button mat-raised-button color="primary" (click)="stopPropogation($event); handleEditExistingSpecial(ata.SpecialID)">עריכה</button>
 										</td>
 										<td class="report-table__table-body-name bold">
-											<mat-button-toggle-group name="specialStatus" (change)="handleChangeSpecialStatus($event, ata.SpecialID, ata.SpecialStatus)" [value]="ata.SpecialStatus">
+											<mat-button-toggle-group
+												name="specialStatus"
+												(click)="stopPropogation($event)"
+												(change)="handleChangeSpecialStatus($event, ata.SpecialID, ata.SpecialStatus)"
+												[value]="ata.SpecialStatus"
+											>
 												<mat-button-toggle #button0 [value]="0">פעיל</mat-button-toggle>
 												<mat-button-toggle #button1 [value]="1">לא פעיל</mat-button-toggle>
 												<mat-button-toggle #button2 [value]="2">פעיל ללא הגבלה</mat-button-toggle>

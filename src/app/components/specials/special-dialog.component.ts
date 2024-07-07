@@ -28,7 +28,7 @@ export class SpecialInfoDialogComponent {
 			this.specialName = data.special[0].Name;
 			this.isFatherSon = data.special[0].SpecialType === specialsTypesEnum.FATHER_SON;
 			for (const special of data.special) {
-				special.totalQuantity = special.TeudaQuantity + special.TeudaPackQuantity * special.ItemPack;
+				special.totalQuantity = special.TeudaQuantity + special.TeudaPackQuantity * (special.ItemPack || 1);
 				special.totalPrice = special.TeudaItemNetPrice * special.totalQuantity;
 				if (this.isFatherSon) {
 					special.totalQuantity = special.Quantity;

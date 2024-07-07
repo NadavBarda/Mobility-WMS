@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -8,6 +8,7 @@ import { HttpClient } from '@angular/common/http';
 import { AlertService } from 'src/app/services/alert.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { environment } from 'src/environments/environment';
+import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 
 @Component({
 	selector: 'app-clientactiv3',
@@ -15,17 +16,17 @@ import { environment } from 'src/environments/environment';
 	styleUrls: ['./clientactiv3.component.scss'],
 })
 export class Clientactiv3Component implements OnInit, OnDestroy {
-	constructor(
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		private _acr: ActivatedRoute,
-		private device: DeviceInfoService,
-		private http: HttpClient,
-		public _alert: AlertService,
-	) {}
+	_ss = inject(StoreService);
+	router = inject(Router);
+	fb = inject(FormBuilder);
+	acr = inject(ActivatedRoute);
+	_alert = inject(AlertService);
 
-	form = this._fb.group({
+	private device = inject(DeviceInfoService);
+	private http = inject(HttpClient);
+	constructor() {}
+
+	form = this.fb.group({
 		Report: ['', Validators.required],
 		Reason: [<string>'', Validators.required],
 		Status: ['', Validators.required],
@@ -68,7 +69,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 	addToVisitAlertText = '';
 
-	openOnExit = !!this._acr.snapshot.queryParams['exit'];
+	openOnExit = !!this.acr.snapshot.queryParams['exit'];
 
 	canSelectMultipleReasons = this._ss.CustomerInformation?.VisitMultipleReasons === '1';
 
@@ -76,6 +77,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 	ngOnInit(): void {
 		if (environment.development) {
+			FormattedLog.log({area: 'Clientactiv3Component', message: 'subscribe to form.controls.Reason.valueChanges'});
 			this.form.controls.Reason.valueChanges.subscribe(console.log);
 		}
 
@@ -203,7 +205,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 	}
 
 	ngOnDestroy(): void {
-		if (this._acr.snapshot.queryParams['exit']) {
+		if (this.acr.snapshot.queryParams['exit']) {
 			const clientid = this._ss.OneClientInfo?.ClientId;
 			localStorage.removeItem('knisa' + clientid);
 			localStorage.removeItem('PendingBikor');

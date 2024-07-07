@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, OnDestroy, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnInit, HostListener, OnDestroy, ViewChild, AfterViewInit, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -43,6 +43,7 @@ import { MustIncludeProductsService } from 'src/app/services/must-include-produc
 import { MatDialog } from '@angular/material/dialog';
 import { DohotService } from 'src/app/services/dohot.service';
 import { LOGO_TO_DISPLAY } from 'src/startup';
+import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 
 export const TEUDA_TYPES = [
 	DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -61,29 +62,30 @@ type TeudotStat = { all: number; orders: number; returns: number };
 	styleUrls: ['./clients.component.scss'],
 })
 export class ClientsComponent implements OnInit, OnDestroy {
-	constructor(
-		private _docMin: DocMinTeudaService,
-		public _ss: StoreService,
-		public router: Router,
-		public _device: DeviceInfoService,
-		public _fb: FormBuilder,
-		public _receipts: ReceiptsService,
-		private _util: UtilService,
-		private _alert: AlertService,
-		private _text: TextService,
-		public _b2b: B2bService,
-		private _user: UserService,
-		private _storage: StorageService,
-		private _style: AppStyleService,
-		private _cc: CreditCardService,
-		public _doctype: DoctypeService,
-		private _reclamation: ReclamationService,
-		private _mustIncludeProducts: MustIncludeProductsService,
-		private dialog: MatDialog,
-		private _dohot: DohotService,
-	) { }
+	_ss = inject(StoreService);
+	router = inject(Router);
+	_receipts = inject(ReceiptsService);
+	_b2b = inject(B2bService);
 
-	readonly form = this._fb.group({
+	// private _device = inject(DeviceInfoService);
+	private _doctype = inject(DoctypeService);
+	private fb = inject(FormBuilder);
+	private _docMin = inject(DocMinTeudaService);
+	private _util = inject(UtilService);
+	private _alert = inject(AlertService);
+	private _text = inject(TextService);
+	private _user = inject(UserService);
+	private _storage = inject(StorageService);
+	private _style = inject(AppStyleService);
+	private _cc = inject(CreditCardService);
+	private _reclamation = inject(ReclamationService);
+	private _mustIncludeProducts = inject(MustIncludeProductsService);
+	private dialog = inject(MatDialog);
+	private _dohot = inject(DohotService);
+
+	constructor() {}
+
+	readonly form = this.fb.group({
 		ClientSearch: ['', Validators.required],
 		CitySearch: ['', Validators.required],
 		MaslulDate: ['', Validators.required],
@@ -199,9 +201,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	location:
 		| string
 		| {
-			latitude: number;
-			longitude: number;
-		} = '';
+				latitude: number;
+				longitude: number;
+		  } = '';
 	position: GeolocationPosition | null = null;
 	toggle = false;
 	currentPositionUrl: SafeResourceUrl | null = null;
@@ -696,7 +698,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				if (!this.AllClients.length) {
 					this.ClearClientSearch();
 				}
-			} catch (error) { }
+			} catch (error) {}
 		}
 	}
 
@@ -1513,7 +1515,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._ss.DocTypeName = DocName;
 		this._ss.DocType = DocType;
 		this._ss.DocTypeShrion = DocTypeShrion;
-		if (environment.development) {
+		if (environment.development && this._ss.DocTypeShrion !== 7) {
+			FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
 			this._ss.DocTypeShrion = 7;
 		}
 		this._ss.CheckMinPrice = CheckMinPrice;
@@ -1570,7 +1573,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							this._ss.DocTypeName = 'הזמנה';
 							this._ss.DocType = 11;
 							this._ss.DocTypeShrion = 0;
-							if (environment.development) {
+							if (environment.development && this._ss.DocTypeShrion !== 7) {
+								FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
 								this._ss.DocTypeShrion = 7;
 							}
 						}
@@ -1579,7 +1583,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							this._ss.DocTypeName = 'הצעת מחיר';
 							this._ss.DocType = 7;
 							this._ss.DocTypeShrion = 0;
-							if (environment.development) {
+							if (environment.development && this._ss.DocTypeShrion !== 7) {
+								FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
 								this._ss.DocTypeShrion = 7;
 							}
 						}
@@ -1825,7 +1830,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							this._ss.DocTypeName = DocTypeName;
 							this._ss.DocType = DocType;
 							this._ss.DocTypeShrion = 0;
-							if (environment.development) {
+							if (environment.development && this._ss.DocTypeShrion !== 7) {
+								FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
 								this._ss.DocTypeShrion = 7;
 							}
 							this._ss.AllClientsHold = this.AllClients;
@@ -1862,7 +1868,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this._ss.DocTypeName = 'ת.החזרה';
 			this._ss.DocType = 74;
 			this._ss.DocTypeShrion = 0;
-			if (environment.development) {
+			if (environment.development && this._ss.DocTypeShrion !== 7) {
+				FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
 				this._ss.DocTypeShrion = 7;
 			}
 			this._ss.AllClientsHold = this.AllClients;
@@ -2485,8 +2492,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.TODOS();
 
 		if (this._ss.OneClientInfo.BCU === 1 && this.blockBeforeSendTeudaIfClientBlocked) {
-			this.SentArray[this.SentArray.indexOf(this.SentArray.find(ob => ob.id === 'id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company))].Status =
-				'לקוח חסום';
+			this.SentArray[this.SentArray.indexOf(this.SentArray.find(ob => ob.id === 'id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company))].Status = 'לקוח חסום';
 			setTimeout(() => {
 				document.getElementById('id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company).style.color = 'red';
 				this.SendOpenTeudotConfirm(this.WichToSend);

@@ -1,7 +1,7 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { NestedTreeControl } from '@angular/cdk/tree';
 import { DOCUMENT } from '@angular/common';
-import { Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, inject, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatTreeNestedDataSource } from '@angular/material/tree';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -12,6 +12,7 @@ import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { StoreService } from 'src/app/services/store.service';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { monthsHeb } from 'src/app/Utility/constants';
+import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 import { normalizeNumber } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { utils, writeFile } from 'xlsx';
@@ -32,7 +33,12 @@ const pageMode = ['agents', 'clients', 'groups'] as const;
 	styleUrls: ['./admin-goals.component.scss'],
 })
 export class AdminGoalsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _acr: ActivatedRoute, private _util: UtilService) {}
+	_ss = inject(StoreService);
+	router = inject(Router);
+	fb = inject(FormBuilder);
+	acr = inject(ActivatedRoute);
+	private _util = inject(UtilService);
+	constructor() {}
 
 	goalsArrayDisplay;
 
@@ -92,7 +98,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 	hasMultipleCompanies = false;
 
-	form = this._fb.group({
+	form = this.fb.group({
 		company: [1],
 	});
 
@@ -106,11 +112,11 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	);
 
 	ngOnInit(): void {
-		this.isAgents = this._acr.snapshot.queryParamMap.get('type') === 'agents';
-		this.isClients = this._acr.snapshot.queryParamMap.get('type') === 'clients';
-		this.isGroups = this._acr.snapshot.queryParamMap.get('type') === 'groups' || location.pathname.includes('group-goals');
+		this.isAgents = this.acr.snapshot.queryParamMap.get('type') === 'agents';
+		this.isClients = this.acr.snapshot.queryParamMap.get('type') === 'clients';
+		this.isGroups = this.acr.snapshot.queryParamMap.get('type') === 'groups' || location.pathname.includes('group-goals');
 
-		this.pageMode$.next(this._acr.snapshot.queryParamMap.get('type') as typeof pageMode[number]);
+		this.pageMode$.next(this.acr.snapshot.queryParamMap.get('type') as typeof pageMode[number]);
 
 		if (this.isGroups) {
 			this.pageMode$.next('groups');
@@ -127,8 +133,13 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			this._ss.CustomerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation')));
 		}
 
-		if ((this._ss.CustomerInformation.HasMultipleCompanies > 0 && this.isAgents) || environment.development) {
+		if (this._ss.CustomerInformation.HasMultipleCompanies > 0 && this.isAgents) {
 			this.hasMultipleCompanies = true;
+		}
+
+		if (!this.hasMultipleCompanies && environment.development) {
+			this.hasMultipleCompanies = true;
+			FormattedLog.log({ area: 'admin-goals', message: 'hasMultipleCompanies is true because of development environment' });
 		}
 
 		const [username, agentid] = ['UserName', 'AgentId'].map(key => localStorage.getItem(key));
@@ -267,7 +278,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 					controlsObject[agent.Month] = new FormControl([null, [Validators.min(0)]]);
 				}
 			}
-			this.goalsForm = this._fb.group(controlsObject);
+			this.goalsForm = this.fb.group(controlsObject);
 		}
 
 		this.setupListeners();
@@ -293,7 +304,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 					controlsObject[client.Mm] = new FormControl([null, [Validators.min(0)]]);
 				}
 			}
-			this.goalsForm = this._fb.group(controlsObject);
+			this.goalsForm = this.fb.group(controlsObject);
 		}
 
 		this.goalsForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: null | number) => {
@@ -329,7 +340,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 					controlsObject[client.Mm1] = new FormControl([null, [Validators.min(0)]]);
 				}
 			}
-			this.goalsForm = this._fb.group(controlsObject);
+			this.goalsForm = this.fb.group(controlsObject);
 		}
 
 		this.goalsForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: null | number) => {

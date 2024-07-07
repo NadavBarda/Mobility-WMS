@@ -32,6 +32,8 @@ export type Special = {
 	length?: number;
 	Color?: string;
 	BonusType?: SpecialBonusType;
+	ItemPack?: number;
+	Product_Name?: string;
 };
 
 export interface specialPostBody extends specialPatchBodyEdit {

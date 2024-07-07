@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy, EventEmitter } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, EventEmitter, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
@@ -56,15 +56,15 @@ import { environment } from 'src/environments/environment';
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LikutClientsWarehouseDialogComponent implements OnInit {
-	constructor(
-		public _ss: StoreService,
-		public _fb: FormBuilder,
-		private router: Router,
-		public _likut: LikutService,
-		public _truckLoading: TruckLoadingService,
-		public _truckDistribution: TruckDistributionService,
-		public _text: TextService,
-	) {}
+	_ss = inject(StoreService);
+	_fb = inject(FormBuilder);
+	router = inject(Router);
+	_likut = inject(LikutService);
+	_truckLoading = inject(TruckLoadingService);
+	_truckDistribution = inject(TruckDistributionService);
+	_text = inject(TextService);
+
+	constructor() {}
 
 	warehousesExample: MekabelWarehouse[] = [
 		{ WarehouseId: '1', WarehouseName: 'מחסן 1' },

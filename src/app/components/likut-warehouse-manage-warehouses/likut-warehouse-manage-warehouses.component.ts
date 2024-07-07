@@ -1,11 +1,11 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, NgModel, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, NgModel, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { DateAdapter } from '@angular/material/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil, filter, merge, tap, firstValueFrom, combineLatest, take } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil, filter, merge, tap, firstValueFrom, combineLatest, take, Subscription, throwError } from 'rxjs';
 import { Alert, alertActivity, AlertInDatabase, AlertPostBody, MsgType, MsgTypeOptions } from 'src/app/Interfaces/alerts';
 import { Users } from 'src/app/Interfaces/users';
 import { AlertService } from 'src/app/services/alert.service';
@@ -24,13 +24,6 @@ import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service'
 import { LikutWarehouse } from 'src/app/Interfaces/likut';
 import { MaterialModule } from 'src/app/modules/material/material.module';
 import { CommonModule } from '@angular/common';
-
-// type MsgText = typeof text[number];
-const activeArray = ['0', '1', '2'] as const;
-
-const YEAR = 31_104_000_000;
-const minDate = new Date();
-const maxDate = new Date(new Date().getTime() * YEAR * 10); // 10 years max
 
 @Component({
 	selector: 'app-likut-warehouse-manage-warehouses',
@@ -53,13 +46,13 @@ export class LikutWarehouseManageWarehousesComponent implements OnInit, OnDestro
 	constructor() {}
 
 	form = this.fb.nonNullable.group({
-		WarehouseID: ['', [Validators.required, this.validateIsUniqueID]],
+		WarehouseID: ['', [Validators.required, this.validateIsUniqueID.bind(this)]],
 		WarehouseName: ['', [Validators.required]],
 	});
 
 	warehouses$ = new BehaviorSubject<LikutWarehouse[]>([]);
-
-	selectedWarehouse$ = new BehaviorSubject<LikutWarehouse | null>(null);
+	warehousesDisplay$ = this.warehouses$.pipe(map(warehouses => warehouses.map(warehouse => ({ ...warehouse, canEdit: warehouse.Type !== '0' }))));
+	warehousesSubsripction: Subscription;
 
 	loading = false;
 
@@ -67,16 +60,16 @@ export class LikutWarehouseManageWarehousesComponent implements OnInit, OnDestro
 
 	destroy$: Subject<void> = new Subject();
 
-	isEdittingWarehouse = false;
-	selectedAlertID = null;
+	warehouseIDBeingEdited$ = new BehaviorSubject<string | null>(null);
+	warehouseDrawerTitle$ = this.warehouseIDBeingEdited$.pipe(map(id => (id ? 'עריכת מחסן' : 'מחסן חדש')));
+	warehouseDrawerSuccess$ = this.warehouseIDBeingEdited$.pipe(map(id => (id ? 'עודכן' : 'התווסף')));
+	warehouseDrawerActionButton$ = this.warehouseIDBeingEdited$.pipe(map(id => (id ? 'ערוך' : 'הוסף')));
 
 	isProductsPopupOpen = false;
 
 	isLoadingProgressBarShowing = false;
 
 	isDrawerOpen = false;
-
-	// isOnlyAgentAlerts = !location.pathname.includes('admin');
 
 	// shouldShowStatusSelection = !this.isOnlyAgentAlerts;
 
@@ -97,7 +90,7 @@ export class LikutWarehouseManageWarehousesComponent implements OnInit, OnDestro
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this.refreshWarehouses(true);
+		this.refreshWarehouses();
 
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
@@ -113,10 +106,10 @@ export class LikutWarehouseManageWarehousesComponent implements OnInit, OnDestro
 		this.destroy$.complete();
 	}
 
-	refreshWarehouses(andSubscribe = false) {
+	refreshWarehouses() {
 		this._likutWarehouse.updateWarehousesAll();
-		if (andSubscribe) {
-			this._likutWarehouse.warehousesAll$
+		if (!this.warehousesSubsripction) {
+			this.warehousesSubsripction = this._likutWarehouse.warehousesAll$
 				.asObservable()
 				.pipe(takeUntil(this.destroy$))
 				.subscribe(newValue => {
@@ -126,7 +119,7 @@ export class LikutWarehouseManageWarehousesComponent implements OnInit, OnDestro
 	}
 
 	closeDrawer() {
-		this.isEdittingWarehouse = false;
+		this.warehouseIDBeingEdited$.next(null);
 		this.form.reset();
 		this.alertSuccess = false;
 		this.form.enable();
@@ -141,14 +134,14 @@ export class LikutWarehouseManageWarehousesComponent implements OnInit, OnDestro
 		this.form.markAllAsTouched();
 		if (this.form.invalid) return;
 
-		// const { WarehouseID, WarehouseName } = this.form.value;
+		const { WarehouseID, WarehouseName } = this.form.value;
 
-		const body = { WarehouseID: this.form.controls.WarehouseID.value, WarehouseName: this.form.controls.WarehouseName.value };
+		const body = { WarehouseID, WarehouseName };
 
 		const callbacks = this.handleAfterRequest();
 
-		if (this.isEdittingWarehouse) {
-			this._likutWarehouse.updateWarehouse(body.WarehouseID, body).subscribe(callbacks);
+		if (this.warehouseIDBeingEdited$.value) {
+			this._likutWarehouse.updateWarehouse(this.warehouseIDBeingEdited$.value, body).subscribe(callbacks);
 			return;
 		}
 
@@ -180,147 +173,75 @@ export class LikutWarehouseManageWarehousesComponent implements OnInit, OnDestro
 		};
 	}
 
-	async handleDeleteAlert(warehouseID: string) {
-    if (this.isLoadingProgressBarShowing) return;
-		const ref = await this._alert.customConfirmAlert(`האם אתה בטוח שברצונך למחוק את מחסן ${warehouseID}?`);
+	openDrawer(formData: Required<typeof this.form.value> = { WarehouseID: '', WarehouseName: '' }) {
+		this.showHideFilterPopup(true);
+		this.form.setValue(formData);
 
-		if (!ref) return;
-
-		this._likutWarehouse.deleteWarehouse(warehouseID).subscribe(this.handleAfterRequest());
+		setTimeout(() => {
+			this.form.updateValueAndValidity();
+		}, 0);
 	}
 
-	handleDateChange(val: 'month' | 'year') {
-		// const start = new Date(this.form.controls.StartDate.value);
-		// if (val === 'month') {
-		// 	start.setMonth(start.getMonth() + 1);
-		// }
-		// const date = val === 'month' ? start : new Date(new Date(this.form.controls.StartDate.value).getTime() + 1000 * 60 * 60 * 24 * 365);
-		// this.form.controls.EndDate.setValue(date);
+	handleEditWarehouse(warehouse: LikutWarehouse) {
+		this.warehouseIDBeingEdited$.next(warehouse.WarehouseID);
+
+		this.form.controls.WarehouseID.disable();
+		this.openDrawer({ WarehouseID: warehouse.WarehouseID, WarehouseName: warehouse.WarehouseName });
 	}
 
-	openDrawer(...arg) {}
-	// openNewAlertDrawer(formData: Required<typeof this.form.value> = { ...formDefaultValue, MsgType: Object.values(MsgType)[0]['msgType'] }) {
-	// 	this.showHideFilterPopup(true);
-	// 	if (this.isOnlyAgentAlerts) {
-	// 		this.allAgentsRecord$.pipe(take(1)).subscribe({
-	// 			next: record => {
-	// 				formData.agents = [record[this._ss.AgentIdConnected]];
-	// 				formData.Active = alertActivity.byDate;
-	// 				formData.shouldAffectAllAgents = false;
-	// 			},
-	// 		});
-	// 	}
-	// 	this.form.setValue(formData);
-	// 	setTimeout(() => {
-	// 		this.form.updateValueAndValidity();
-	// 	}, 0);
-	// }
-
-	handleEditAlert(...alert) {
-		// this.isEdittingAlert = true;
-		// this.selectedAlertID = alert.ID;
-		// const values = structuredClone(formDefaultValue);
-		// const alertObject = structuredClone(alert);
-		// values.Name = alertObject.Name;
-		// values.Active = alertObject.Active;
-		// values.Msg = alertObject.Msg;
-		// const { agents, clients, date, time, block, selectProfit } = alert.JSON;
-		// if (agents?.length) {
-		// 	this.allAgentsRecord$.pipe(take(1)).subscribe({
-		// 		next: record => {
-		// 			values.agents = agents.map(agent => record[agent]);
-		// 		},
-		// 	});
-		// 	values.shouldAffectAllAgents = false;
-		// 	this.shouldShowAgentAutocomplete$.next(true);
-		// }
-		// if (clients?.length) {
-		// 	values.clients = clients.map(client => this.allClientsRecord[client]);
-		// 	values.shouldAffectAllClients = false;
-		// 	this.shouldShowClientAutocomplete$.next(true);
-		// }
-		// if (date) {
-		// 	values.StartDate = new Date(date.start);
-		// 	values.EndDate = new Date(date.end);
-		// 	this.shouldShowDateSelection$.next(true);
-		// }
-		// if (time) {
-		// 	values.time = time;
-		// }
-		// if (block) {
-		// 	values.shouldBlockAgent = block;
-		// }
-		// if (selectProfit && isFinite(+selectProfit)) {
-		// 	values.percentagePerTeuda = +selectProfit;
-		// }
-		// this.openDrawer({ ...values, MsgType: alert.MsgType });
-	}
-
-	async handleChangeAlert(
-		// e: MatButtonToggleChange | MouseEvent | PointerEvent | Event,
-		// alertID: number,
-		// action: 'patch' | 'delete' | 'patch-msg',
-		// options: { status?: string; input?: NgModel; i?: number } = {},
-		...args
-	) {
+	async handleDeleteWarehouse(warehouseID: string) {
 		if (this.isLoadingProgressBarShowing) return;
 
-		// const { status, i, input } = options;
+		const confirm = await this._alert.customConfirmAlert(`האם אתה בטוח שברצונך למחוק את מחסן ${warehouseID}?`);
 
-		// this.isLoadingProgressBarShowing = true;
+		if (!confirm) return;
 
-		// let msg = 'קרתה תקלה בתקשורת נתונים, אנא נסו שנית';
+		this.isLoadingProgressBarShowing = true;
 
-		// if (action === 'patch' && e instanceof MatButtonToggleChange) {
-		// 	const newStatus = e.value;
-		// 	e.source.buttonToggleGroup.value = status;
-		// 	try {
-		// 		// await this.handlePatchAlert(alertID, { Active: newStatus });
-		// 		e.source.buttonToggleGroup.value = newStatus;
-		// 		msg = 'סטטוס התראה הוחלף בהצלחה';
-		// 		this.alertSuccess = false;
-		// 	} catch (error) {}
-		// }
+		this._likutWarehouse
+			.deleteWarehouse(warehouseID)
+			.pipe(map(res => (typeof res === 'string' ? throwError(() => new Error(res)) : res)))
+			.subscribe({
+				next: res => {
+					this.isLoadingProgressBarShowing = false;
 
-		// if (action === 'delete' && !(e instanceof MatButtonToggleChange)) {
-		// 	try {
-		// 		await this.handleDeleteAlert(alertID);
-		// 		msg = 'התראה נמחקה בהצלחה';
-		// 		this.alertSuccess = false;
-		// 	} catch (error) {}
-		// }
+					this.refreshWarehouses();
 
-		// if (action === 'patch-msg' && !(e instanceof MatButtonToggleChange)) {
-		// const newMsg = input.value;
-		// const alert = this.allAlerts$.value[i];
-		// console.log(alert);
-		// if (!newMsg || newMsg === alert.Msg) {
-		// 	return;
-		// }
-		// try {
-		// 	await this.handlePatchAlert(alert.ID, { Msg: newMsg });
-		// 	input.reset();
-		// 	this.alertSuccess = false;
-		// 	msg = 'מלל התראה הוחלף בהצלחה';
-		// } catch (error) {}
-		// }
-
-		// this._bottomPopup.show(msg, { action: '' });
-
-		// this.isLoadingProgressBarShowing = false;
+					this._bottomPopup.show('מחסן נמחק בהצלחה', { action: '' });
+				},
+				error: err => {
+					this.isLoadingProgressBarShowing = false;
+					alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
+				},
+			});
 	}
 
 	BackToDohot() {
 		history.back();
 	}
 
-	validateIsUniqueID(control: AbstractControl): ValidatorFn {
-		return (control: AbstractControl): { [key: string]: any } | null => {
-			if (control.value === null) return null;
-			if (this.warehouses$.value.some(warehouse => warehouse.WarehouseID === control.value)) {
-				return { isUniqueID: true };
-			}
-			return null;
-		};
+	validateIsUniqueID(control: AbstractControl): ValidationErrors | null {
+		const value = control.value;
+		if (!value || typeof value !== 'string') return null;
+
+		const isUnique = this.warehouses$.value.every(({ WarehouseID }) => WarehouseID !== value);
+
+		return isUnique ? null : { isNotUnique: true };
+	}
+
+	isWarehouseNotEditable(warehouse: LikutWarehouse) {
+		return warehouse.Type === '0';
+	}
+
+	getValidationErrorMessage(controlName: string) {
+		if (this.form.controls[controlName].hasError('required')) {
+			return 'שדה חובה';
+		}
+
+		if (this.form.controls[controlName].hasError('isNotUnique')) {
+			return 'מחסן זה כבר קיים';
+		}
+
+		return '';
 	}
 }
