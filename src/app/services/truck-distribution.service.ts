@@ -1,5 +1,5 @@
 import { HttpParams } from '@angular/common/http';
-import { EventEmitter, Injectable } from '@angular/core';
+import { EventEmitter, inject, Injectable } from '@angular/core';
 import { BehaviorSubject, map } from 'rxjs';
 import {
 	TruckDistributionAgentSpread,
@@ -27,6 +27,7 @@ import { TextService } from './text.service';
 import { TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from './truck-loading.service';
 import { environment } from 'src/environments/environment';
 import { AllClients } from '../Interfaces/SQL-morning-responses';
+import { FormattedLog } from '../Utility/FormattedConsole';
 
 export const POD_DEFAULT_PDF_TEXT_OPTIONS: PDFTextOptions = {
 	id: '',
@@ -43,7 +44,10 @@ type PDFLinkOptions = { mode: 'PDFfile' | 'OrgPDF'; filename: string };
 	providedIn: 'root',
 })
 export class TruckDistributionService {
-	constructor(private _ss: StoreService, private _text: TextService, private _idb: IndexedDBService) {
+	private _ss = inject(StoreService);
+	private _text = inject(TextService);
+	private _idb = inject(IndexedDBService);
+	constructor() {
 		this.init();
 	}
 
@@ -169,7 +173,7 @@ export class TruckDistributionService {
 		this.reportsRecord.truckDistributionWasSupplied = splitReportsParameters.includes('8');
 
 		if (environment.development && !this.parametersRecord.truckDistributionCanGenerateNewTask) {
-			console.log('setting generateNewTask to true, truck distribution service init()');
+			FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionCanGenerateNewTask to true' });
 			this.parametersRecord.truckDistributionCanGenerateNewTask = true;
 		}
 	}

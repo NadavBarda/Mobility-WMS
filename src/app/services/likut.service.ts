@@ -35,7 +35,7 @@ import { Time } from './util.service';
 import { nanoid } from 'nanoid';
 import { FormControl } from '@angular/forms';
 import { environment } from 'src/environments/environment';
-import { ConsoleService } from './console.service';
+import { FormattedLog } from '../Utility/FormattedConsole';
 
 export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'melaketf', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
 
@@ -61,7 +61,6 @@ type LikutMekabelOpened = {
 	providedIn: 'root',
 })
 export class LikutService {
-	private _console = inject(ConsoleService);
 	private _ss = inject(StoreService);
 	private _text = inject(TextService);
 	private router = inject(Router);
@@ -299,7 +298,7 @@ export class LikutService {
 
 		if (environment.development && !this.canSeeLikutWarehouseManageWarehouses) {
 			this.canSeeLikutWarehouseManageWarehouses = true;
-			this._console.log({ area: 'Likut', message: 'Forcing Likut Warehouse Manage Warehouses to true' });
+			FormattedLog.log({ area: 'Likut', message: 'Forcing Likut Warehouse Manage Warehouses to true' });
 		}
 	}
 
