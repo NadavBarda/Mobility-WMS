@@ -4,13 +4,24 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { FormControl } from '@angular/forms';
-import { BehaviorSubject, combineLatest, delay, map, Observable, shareReplay, startWith, Subject, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, delay, map, Observable, of, shareReplay, startWith, Subject, switchMap, take, takeUntil, throwError } from 'rxjs';
 import { DateAdapter } from '@angular/material/core';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 // import { Users } from 'src/app/Interfaces/users';
 import { specialMock } from './specialMock';
 // import { allocationMock } from './allocationMock';
-import { specialPostBody, specialPatchBodyEdit, Special, SpecialObjectHash, typeOfSpecials, SpecialBonusType, specialsTypesEnum } from './../../Interfaces/special';
+import {
+	specialPostBody,
+	specialPatchBodyEdit,
+	Special,
+	SpecialObjectHash,
+	typeOfSpecials,
+	SpecialBonusType,
+	specialsTypesEnum,
+	SpecialsEditBody,
+	SpecialsEditBodyEditOrCreate,
+	SpecialsEditBodyDelete,
+} from './../../Interfaces/special';
 import {
 	AllClients,
 	AllProducts,
@@ -38,6 +49,9 @@ import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/funct
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { MatDialog } from '@angular/material/dialog';
 import { SpecialInfoDialogComponent } from './special-dialog.component';
+import { FormattedLog } from 'src/app/Utility/FormattedConsole';
+import { SQLError, SQLResponse } from 'src/app/Interfaces/SQL-interfaces';
+import { HttpClient } from '@angular/common/http';
 
 type ArrayValues = 'agents' | 'clients' | 'productsA' | 'productsB';
 interface Product extends AllProducts {
@@ -76,6 +90,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 	private _mustIncludeProducts = inject(MustIncludeProductsService);
 	private _alert = inject(AlertService);
 	private dialog = inject(MatDialog);
+	private http = inject(HttpClient);
 
 	constructor() {}
 
@@ -140,7 +155,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 	// clients = new FormControl<string[]>([],Validators.required);
 	products = new FormControl<Product | string>('');
 
-	selectedProducts = new FormControl<(Product & { bonusType: SpecialBonusType })[]>([], { nonNullable: true, validators: ValidateArrayLength });
+	selectedProducts = new FormControl<(Product & { bonusType: SpecialBonusType; ID?: number })[]>([], { nonNullable: true, validators: ValidateArrayLength });
 	specialStatusControl = new FormControl<0 | 1 | 2>(0, { nonNullable: true, validators: Validators.required });
 
 	isEdittingSpecial = false;
@@ -694,6 +709,34 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 	// 	this._ss.deleteItemFromSpecial(product.ID).subscribe({next:res=>{},error:err=>{}})
 	// }
 
+	async handleDeleteSpecial(id: Special['SpecialID']) {
+		const special = this.allSpecials.filter(item => item.SpecialID === id);
+		const confirm = await this._alert.customConfirmAlert(`האם הנך בטוח שברצונך למחוק מבצע ${id} - ${special[0].Name}?`);
+
+		if (!confirm) return;
+
+		this.isLoadingProgressBarShowing = true;
+
+		const lines = special.map(item => ({ mode: 'delete', ID: item.ID }));
+		let body = { lines };
+
+		this.http
+			.post<Array<SQLResponse<Special>> | SQLError>(`${this._ss.CustomerInformation.CustServer}/mobil/update-specials/create-update-delete`, body)
+			.pipe(switchMap(res => (typeof res === 'string' ? throwError(() => res) : of(res))))
+			.subscribe({
+				next: res => {
+					this.isLoadingProgressBarShowing = false;
+					this._bottomPopup.show('מבצע נמחק בהצלחה');
+					this.allSpecials = res[res.length - 1].recordset;
+					this.refreshSpecials();
+				},
+				error: err => {
+					this.isLoadingProgressBarShowing = false;
+					alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
+				},
+			});
+	}
+
 	handleAutocompleteSelect(event: MatAutocompleteSelectedEvent, mode: ArrayValues): void {
 		this.mustIncludeForm.controls[mode].setValue([...this.mustIncludeForm.controls[mode].value, event.option.value]);
 		this.mustIncludeForm.controls[mode + 'Search'].reset();
@@ -845,10 +888,10 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		this.loading = true;
 
-		// if (this.isEdittingSpecial) {
-		// 	await this.handlePostEditSpecial();
-		// 	return;
-		// }
+		if (this.isEdittingSpecial) {
+			this.handleSubmitEditExistingSpecial();
+			return;
+		}
 
 		let lastID;
 
@@ -866,7 +909,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 			StartDate: StartDate || new Date(),
 			MaxInCart: isNaN(+MaxInCart) ? 0 : MaxInCart,
 			SpecialID: (+lastID || 0) + 1,
-			SpecialStatus: +Status,
+			SpecialStatus: Status,
 			ProductID: prd.ProductId,
 			TeudaItemNetPrice: prd.TeudaItemNetPrice,
 			TeudaQuantity: prd.TeudaQuantity,
@@ -960,6 +1003,63 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 			},
 		});
 	}
+
+	handleSubmitEditExistingSpecial() {
+		const specialLinesRecord = this.currentlyEdittedSpecial.reduce((acc, item) => {
+			acc[item.ID] = item;
+			return acc;
+		}, {} as Record<number, Special>);
+
+		const { Name, Company, EndDate, StartDate, Status, MaxInCart, SpecialDescription, SpecialType } = this.form.value;
+		const { Client_Id, SpecialID, Color } = this.currentlyEdittedSpecial[0];
+		const staticValues: Partial<Special & { color?: string }> = {
+			Name,
+			Company,
+			SpecialDescription,
+			EndDate: EndDate || new Date(),
+			StartDate: StartDate || new Date(),
+			MaxInCart: isNaN(+MaxInCart) ? 0 : MaxInCart,
+			SpecialID,
+			Client_Id,
+			SpecialType,
+			SpecialStatus: Status,
+			Color: Color || '',
+			color: Color || '',
+		};
+
+		const lines: SpecialsEditBody[] = this.selectedProducts.value.map(prd => {
+			const specialLine = specialLinesRecord[prd.ID];
+			if (specialLine) {
+				return { mode: 'update', ...specialLine, ...prd, ...staticValues, ProductID: prd.ProductId } as SpecialsEditBodyEditOrCreate;
+			}
+			return { mode: 'create', ...prd, ...staticValues, ProductID: prd.ProductId } as SpecialsEditBodyEditOrCreate;
+		});
+
+		const deletedLines = Object.values(specialLinesRecord)
+			.filter(item => !this.selectedProducts.value.find(prd => prd.ID === item.ID))
+			.map(item => ({ mode: 'delete', ID: item.ID } as SpecialsEditBodyDelete));
+
+		const body: { lines: Array<SpecialsEditBodyEditOrCreate | SpecialsEditBodyDelete> } = { lines: [...lines, ...deletedLines] };
+
+		this.isLoadingProgressBarShowing = true;
+
+		this.http
+			.post<Array<SQLResponse<Special>> | SQLError>(`${this._ss.CustomerInformation.CustServer}/mobil/update-specials/create-update-delete`, body)
+			.pipe(switchMap(res => (typeof res === 'string' ? throwError(() => res) : of(res))))
+			.subscribe({
+				next: res => {
+					this.isLoadingProgressBarShowing = false;
+					this._bottomPopup.show('מבצע עודכן בהצלחה');
+					this.allSpecials = res[res.length - 1].recordset;
+					this.refreshSpecials();
+				},
+				error: err => {
+					this.isLoadingProgressBarShowing = false;
+					alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
+				},
+			});
+	}
+
 	// handleAllocationFormSubmit() {
 	// 	alert('Form submitted successfully');
 	// 	console.log(this.allocationForm.value);
@@ -1000,7 +1100,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 		return agent?.UserId && agent?.UserName ? `${agent.UserId} - ${agent.UserName}` : '';
 	}
 
-	handlePostEditSpecial(specialID: number, newStatus: number) {
+	handlePostEditSpecial(specialID: number, newStatus: Special['SpecialStatus']) {
 		return new Promise<void>((resolve, reject) => {
 			const body: specialPatchBodyEdit = {
 				SpecialID: specialID,

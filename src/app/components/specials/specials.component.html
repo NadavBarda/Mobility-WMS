@@ -41,6 +41,7 @@
 										<th class="report-table__table-head-name" *ngIf="multiCompany" style="width: 100px">חברה</th>
 										<th class="report-table__table-head-name" *ngIf="canEditSpecial" style="width: 100px">עריכה</th>
 										<th class="report-table__table-head-name" style="width: 300px">סטטוס</th>
+										<th class="report-table__table-head-name" *ngIf="canEditSpecial" style="width: 100px">מחיקת מבצע</th>
 									</tr>
 								</thead>
 								<tbody class="report-table__table-body">
@@ -51,7 +52,9 @@
 										<td class="report-table__table-body-name">{{ ata.EndDate | date : 'dd/MM/yy' }}</td>
 										<td class="report-table__table-body-name" *ngIf="multiCompany">{{ ata.Company }}</td>
 										<td class="report-table__table-body-name" *ngIf="canEditSpecial">
-											<button mat-raised-button color="primary" (click)="stopPropogation($event); handleEditExistingSpecial(ata.SpecialID)">עריכה</button>
+											<button mat-raised-button style="background: var(--visit-blue); color: white" (click)="stopPropogation($event); handleEditExistingSpecial(ata.SpecialID)">
+												עריכה
+											</button>
 										</td>
 										<td class="report-table__table-body-name bold">
 											<mat-button-toggle-group
@@ -64,6 +67,9 @@
 												<mat-button-toggle #button1 [value]="1">לא פעיל</mat-button-toggle>
 												<mat-button-toggle #button2 [value]="2">פעיל ללא הגבלה</mat-button-toggle>
 											</mat-button-toggle-group>
+										</td>
+										<td class="report-table__table-body-name" *ngIf="canEditSpecial">
+											<button mat-raised-button color="primary" (click)="stopPropogation($event); handleDeleteSpecial(ata.SpecialID)">מחק</button>
 										</td>
 									</tr>
 								</tbody>

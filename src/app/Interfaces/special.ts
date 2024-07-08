@@ -63,11 +63,41 @@ export interface specialPostBody extends specialPatchBodyEdit {
 	BonusType?: SpecialBonusType;
 }
 
+export type SpecialsEditBodyDelete = {
+	mode: 'delete';
+	ID: number;
+};
+
+export type SpecialsEditBodyEditOrCreate = {
+	mode: 'update' | 'create';
+	ID: number;
+	SpecialID: number;
+	StartDate: Date;
+	EndDate: Date;
+	Name: string;
+	ProductID: string;
+	Stock: number;
+	Client_Id: string;
+	Company: number;
+	TeudaQuantity: number;
+	TeudaPackQuantity: number;
+	TeudaBonusQuantity: number;
+	TeudaItemNetPrice: number;
+	SpecialStatus: Special['SpecialStatus'];
+	MaxInCart: number;
+	SpecialType: Special['SpecialType'];
+	Color: string;
+	SpecialDescription: string;
+	BonusType: Special['BonusType'];
+};
+
+export type SpecialsEditBody = SpecialsEditBodyDelete | SpecialsEditBodyEditOrCreate;
+
 export type SpecialBonusType = 'single' | 'packs';
 
 export interface specialPatchBodyEdit {
 	SpecialID: number;
-	SpecialStatus: number;
+	SpecialStatus: Special['SpecialStatus'];
 }
 
 export type SpecialObjectHash<T> = {
@@ -96,10 +126,10 @@ export type SpecialsFather = {
 	Extra2: string | null;
 	Color: string | null;
 	FStatus: string | null;
-	Weight?:number;
+	Weight?: number;
 };
 
-export type SpecialsFatherWithState = SpecialsFather & { isReadyToBeAdded: boolean; cantInteract: boolean; ItemNetPrice: number};
+export type SpecialsFatherWithState = SpecialsFather & { isReadyToBeAdded: boolean; cantInteract: boolean; ItemNetPrice: number };
 
 export type SpecialsSon = {
 	ID: number;
