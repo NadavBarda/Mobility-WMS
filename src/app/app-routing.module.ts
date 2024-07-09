@@ -87,8 +87,25 @@ import { YaadGviaReportComponent } from './components/yaad-gvia-report/yaad-gvia
 import { CanLeaveTeudaPageGuard } from './Guards/can-leave-teuda-page.guard';
 import { LikutWarehouseReportsComponent } from './components/likut-warehouse-reports/likut-warehouse-reports.component';
 import { ClientWalkOrderComponent } from './components/client-walk-order/client-walk-order.component';
+import { TruckDistributionNavigation, TRUCK_DISTRIBUTION_COMPONENTS, TRUCK_DISTRIBUTION_ROUTES } from './Interfaces/truck-distribution';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
+
+const truckDistributionRoutes: Array<TruckDistributionRoutes> = [
+	{ path: 'clients', component: LikutClientsComponent },
+	{ path: 'password', component: LikutClientsComponent },
+	{ path: 'manage-assignment', component: LikutReportsComponent },
+	{ path: 'manage-not-fulfilled', component: LikutReportsComponent },
+	{ path: 'manage-not-fulfilled-only-agent', component: LikutReportsComponent },
+	{ path: 'manage-supplied', component: LikutReportsComponent },
+	{ path: 'manage-returns', component: LikutReportsComponent },
+	{ path: 'assign-users-tasks', component: KanbanAssignmentComponent },
+	{ path: 'distribution-map', component: MapDistributionComponent },
+];
+type TruckDistributionRoutes = {
+	path: typeof TRUCK_DISTRIBUTION_ROUTES[number];
+	component: typeof TRUCK_DISTRIBUTION_COMPONENTS[number];
+};
 
 const routes: Routes = [
 	{ path: '', component: LoginComponent },
@@ -359,8 +376,6 @@ const routes: Routes = [
 		path: 'truck-distribution',
 		title: `${HOST} - Truck Distribution`,
 		children: [
-			{ path: 'clients', component: LikutClientsComponent },
-			{ path: 'password', component: LikutClientsComponent },
 			{
 				path: 'tasks',
 				component: LikutTaskComponent,
@@ -373,30 +388,7 @@ const routes: Routes = [
 				canActivate: [EmptyOpenLikutGuard],
 				canDeactivate: [CanLeavePageCustomGuard],
 			},
-			{
-				path: 'manage-assignment',
-				component: LikutReportsComponent,
-			},
-			{
-				path: 'manage-not-fulfilled',
-				component: LikutReportsComponent,
-			},
-			{
-				path: 'manage-not-fulfilled-only-agent',
-				component: LikutReportsComponent,
-			},
-			{
-				path: 'manage-supplied',
-				component: LikutReportsComponent,
-			},
-			{
-				path: 'assign-users-tasks',
-				component: KanbanAssignmentComponent,
-			},
-			{
-				path: 'distribution-map',
-				component: MapDistributionComponent,
-			},
+			...truckDistributionRoutes,
 		],
 	},
 	{

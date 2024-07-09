@@ -52,7 +52,12 @@
 										<td class="report-table__table-body-name">{{ ata.EndDate | date : 'dd/MM/yy' }}</td>
 										<td class="report-table__table-body-name" *ngIf="multiCompany">{{ ata.Company }}</td>
 										<td class="report-table__table-body-name" *ngIf="canEditSpecial">
-											<button mat-raised-button style="background: var(--visit-blue); color: white" (click)="stopPropogation($event); handleEditExistingSpecial(ata.SpecialID)">
+											<button
+												mat-raised-button
+												*ngIf="isSpecialEdittable(ata.SpecialType)"
+												style="background: var(--visit-blue); color: white"
+												(click)="stopPropogation($event); handleEditExistingSpecial(ata.SpecialID)"
+											>
 												עריכה
 											</button>
 										</td>
@@ -69,7 +74,9 @@
 											</mat-button-toggle-group>
 										</td>
 										<td class="report-table__table-body-name" *ngIf="canEditSpecial">
-											<button mat-raised-button color="primary" (click)="stopPropogation($event); handleDeleteSpecial(ata.SpecialID)">מחק</button>
+											<button mat-raised-button color="primary" *ngIf="isSpecialEdittable(ata.SpecialType)" (click)="stopPropogation($event); handleDeleteSpecial(ata.SpecialID)">
+												מחק
+											</button>
 										</td>
 									</tr>
 								</tbody>

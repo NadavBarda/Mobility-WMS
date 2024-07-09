@@ -159,7 +159,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 	specialStatusControl = new FormControl<0 | 1 | 2>(0, { nonNullable: true, validators: Validators.required });
 
 	isEdittingSpecial = false;
-	canEditSpecial = false;
+	canEditSpecial = true;
 
 	isProductsPopupOpen = false;
 
@@ -1235,6 +1235,10 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	stopPropogation(e: Event) {
 		e.stopPropagation();
+	}
+
+	isSpecialEdittable(type: Special['SpecialType']) {
+		return type === specialsTypesEnum.NORMAL;
 	}
 }
 

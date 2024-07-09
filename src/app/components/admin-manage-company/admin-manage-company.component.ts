@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
@@ -12,7 +12,10 @@ import { StoreService } from 'src/app/services/store.service';
 	styleUrls: ['./admin-manage-company.component.scss'],
 })
 export class AdminManageCompanyComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService) {}
+	router = inject(Router);
+	_ss = inject(StoreService);
+	_receipts = inject(ReceiptsService);
+	constructor() {}
 
 	public HasMultipleCompanys;
 	public HasMultiplleCompanysPop;
@@ -23,7 +26,7 @@ export class AdminManageCompanyComponent implements OnInit {
 
 	hasSpecials = false;
 
-	logo=MOBILITY_LOGO
+	logo = MOBILITY_LOGO;
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);

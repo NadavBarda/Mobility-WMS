@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { map, Observable, startWith, Subject, takeUntil } from 'rxjs';
+import { map, Observable, of, startWith, Subject, switchMap, takeUntil, throwError } from 'rxjs';
 import { StoreService } from '../services/store.service';
 
 export type formatAsDateOptions = { isTrueISO?: boolean; onlyTime?: boolean };
@@ -149,6 +149,10 @@ export class UtilService {
 			startWith(form.status),
 			map(status => status === 'VALID'),
 		);
+	}
+
+	pipeThrowIfSQLErrorToSubscriber<T>(observable: Observable<T>): Observable<T> {
+		return observable.pipe(switchMap(res => (typeof res === 'string' ? throwError(() => res) : of(res))));
 	}
 }
 

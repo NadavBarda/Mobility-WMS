@@ -1,3 +1,9 @@
+import { KanbanAssignmentComponent } from '../components/kanban-assignment/kanban-assignment.component';
+import { LikutClientsComponent } from '../components/likut-clients/likut-clients.component';
+import { LikutFinishComponent } from '../components/likut-finish/likut-finish.component';
+import { LikutReportsComponent } from '../components/likut-reports/likut-reports.component';
+import { LikutTaskComponent } from '../components/likut-task/likut-task.component';
+import { MapDistributionComponent } from '../components/map-distribution/map-distribution.component';
 import { TruckModeStatuses } from './truck-loading';
 
 export type TruckDistributionPath = 'truck-distribution';
@@ -211,7 +217,10 @@ export const TRUCK_DISTRIBUTION_ROUTES = [
 	'manage-not-fulfilled',
 	'manage-not-fulfilled-only-agent',
 	'manage-supplied',
+	'manage-returns',
 ] as const;
+
+export const TRUCK_DISTRIBUTION_COMPONENTS = [LikutClientsComponent, LikutTaskComponent, LikutFinishComponent, LikutReportsComponent, KanbanAssignmentComponent, MapDistributionComponent] as const;
 
 export type TruckDistributionNavigation = {
 	mode: TruckDistributionPath;
@@ -268,4 +277,39 @@ export type TruckDistributionNewTaskBody = {
 	Extra1?: TruckDistributionMainSQL['Extra1'];
 	reference?: TruckDistributionMainSQL['reference'];
 	Company?: TruckDistributionMainSQL['Company'];
+};
+
+export type TruckDistributionManageReturnResponse = {
+	ID: string;
+	DocID: string;
+	DocType: string;
+	DocNum: string;
+	LineNum: string;
+	Barcode: string;
+	PODStatus: string;
+	ProductID: string;
+	Quantity: number;
+	PackQTY: number;
+	Extra1: string | null;
+	Extra2: string | null;
+	Extra3: string | null;
+	Extra4: string | null;
+	Extra5: string | null;
+	ProductName: string;
+	PicName: string;
+	PODQuantity: number;
+	PODPackQTY: number;
+	Company: number | null;
+	reference: string | null;
+	PODDate: string;
+	TeudaType: number;
+	Comment: string;
+	Hotem: string;
+	Nahag: string;
+	RQTY: number;
+	RPackQTY: number;
+	ClientID: string;
+	ClientName: string;
+	OrgPDF: string;
+	DocTypeName: string;
 };

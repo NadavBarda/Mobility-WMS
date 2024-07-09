@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
@@ -11,14 +11,18 @@ import { StoreService } from 'src/app/services/store.service';
 	styleUrls: ['./admin-reports-company.component.scss'],
 })
 export class AdminReportsCompanyComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+
+	_ss = inject(StoreService);
+	router = inject(Router);
+	
+	constructor() {}
 
 	public HasMultipleCompanys;
 	public HasMultiplleCompanysPop;
 	public online;
 	public ShowCompanys;
 
-	logo=MOBILITY_LOGO;
+	logo = MOBILITY_LOGO;
 
 	hasAgentSalesProductsQuantitiesDates = false;
 
