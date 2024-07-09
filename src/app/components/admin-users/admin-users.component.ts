@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
@@ -16,7 +16,13 @@ type AgentParams = { AgentID: string; UserName: string; Password: string };
 	styleUrls: ['./admin-users.component.scss'],
 })
 export class AdminUsersComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _util: UtilService, public device: DeviceInfoService) {}
+	_ss = inject(StoreService);
+	_device = inject(DeviceInfoService);
+	private _fb = inject(FormBuilder);
+	private _util = inject(UtilService);
+	private router = inject(Router);
+
+	constructor() {}
 
 	agents = [];
 	agents$ = new BehaviorSubject([]);

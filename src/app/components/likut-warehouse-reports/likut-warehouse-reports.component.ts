@@ -85,7 +85,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	);
 	showFilterPopup = false;
 
-	shouldDisplaySearchAndFilter$ = this.pageMode$.pipe(map(mode => mode !== 'inventory-scan'));
+	shouldDisplaySearchAndFilterAndReset$ = this.pageMode$.pipe(map(mode => mode !== 'inventory-scan'));
 	specificMovementID$ = new BehaviorSubject<string | null>(null);
 
 	readonly defaultBodyClass = 'report-table__table-body-quantity';

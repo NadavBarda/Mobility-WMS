@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
@@ -28,19 +28,18 @@ type RadioValues = 'basic' | 'detailed';
 	styleUrls: ['./adminactiv.component.scss'],
 })
 export class AdminactivComponent extends BaseComponent implements OnInit {
-	constructor(
-		public router: Router,
-		public _fb: FormBuilder,
-		public _util: UtilService,
-		private _loading: LoadingService,
-		public device: DeviceInfoService,
-		private _acr: ActivatedRoute,
-		private _device: DeviceInfoService,
-	) {
+	_util = inject(UtilService);
+	_device = inject(DeviceInfoService);
+	private _loading = inject(LoadingService);
+	private acr = inject(ActivatedRoute);
+	private fb = inject(FormBuilder);
+	private router = inject(Router);
+
+	constructor() {
 		super();
 	}
 
-	form = this._fb.group({
+	form = this.fb.group({
 		Agent: ['all'],
 		// Date: [<string[]>[], Validators.required],
 		from: [<Date>null],
@@ -77,7 +76,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 	windowWidth = innerWidth;
 
-	shouldFilterByClient = this._acr.snapshot.queryParams['clientid'];
+	shouldFilterByClient = this.acr.snapshot.queryParams['clientid'];
 
 	radioControl = new FormControl<RadioValues>('basic');
 

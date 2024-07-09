@@ -18,6 +18,7 @@ import {
 	PDFTextOptions,
 	TruckDistributionPODSupplied,
 	TruckDistributionNewTaskBody,
+	TruckDistributionManageReturnResponse,
 } from '../Interfaces/truck-distribution';
 import { TruckLoadingMainSQL, TruckModeStatuses } from '../Interfaces/truck-loading';
 import { AdminTypes } from '../Interfaces/users';
@@ -28,6 +29,7 @@ import { TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from './truck-loading.serv
 import { environment } from 'src/environments/environment';
 import { AllClients } from '../Interfaces/SQL-morning-responses';
 import { FormattedLog } from '../Utility/FormattedConsole';
+import { UtilService } from './util.service';
 
 export const POD_DEFAULT_PDF_TEXT_OPTIONS: PDFTextOptions = {
 	id: '',
@@ -47,6 +49,7 @@ export class TruckDistributionService {
 	private _ss = inject(StoreService);
 	private _text = inject(TextService);
 	private _idb = inject(IndexedDBService);
+	private _util = inject(UtilService);
 	constructor() {
 		this.init();
 	}
@@ -112,6 +115,7 @@ export class TruckDistributionService {
 		mobilityDashboard: false,
 		truckDistributionNotSupplied: false,
 		truckDistributionWasSupplied: false,
+		truckDistributionReturns: false,
 	};
 
 	parametersRecord = {
@@ -171,10 +175,15 @@ export class TruckDistributionService {
 		this.reportsRecord.mobilityDashboard = splitReportsParameters.includes('6');
 		this.reportsRecord.truckDistributionNotSupplied = splitReportsParameters.includes('7');
 		this.reportsRecord.truckDistributionWasSupplied = splitReportsParameters.includes('8');
+		this.reportsRecord.truckDistributionReturns = splitReportsParameters.includes('9');
 
 		if (environment.development && !this.parametersRecord.truckDistributionCanGenerateNewTask) {
 			FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionCanGenerateNewTask to true' });
 			this.parametersRecord.truckDistributionCanGenerateNewTask = true;
+		}
+		if (environment.development && !this.reportsRecord.truckDistributionReturns) {
+			FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionReturns to true' });
+			this.reportsRecord.truckDistributionReturns = true;
 		}
 	}
 
@@ -352,6 +361,10 @@ export class TruckDistributionService {
 
 	getDeliveryLinesList() {
 		return this._ss.get<TruckDistributionDeliveryLinesResponse>(`${this.pathEntry}/get-all-delivery-lines`);
+	}
+
+	getAllReturns() {
+		return this._util.pipeThrowIfSQLErrorToSubscriber(this._ss.get<TruckDistributionManageReturnResponse>(`${this.pathEntry}/get-returns-for-manager`));
 	}
 
 	getAllClientsFromClientsTable() {

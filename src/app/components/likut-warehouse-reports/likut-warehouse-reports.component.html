@@ -8,12 +8,12 @@
 							<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
 						</div>
 						<div class="header__title col">{{ title$ | async | buttonText }}</div>
-						<div class="header__burger col image no-print" (click)="Restart()" style="text-decoration: underline">
+						<div class="header__burger col image no-print" *ngIf="shouldDisplaySearchAndFilterAndReset$ | async" (click)="Restart()" style="text-decoration: underline">
 							<b> {{ buttonsAndText['inventory-report-reset'] | buttonText }} </b>
 						</div>
 					</div>
 				</div>
-				<div class="report-table__row no-print" *ngIf="shouldDisplaySearchAndFilter$ | async">
+				<div class="report-table__row no-print" *ngIf="shouldDisplaySearchAndFilterAndReset$ | async">
 					<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
 						<form [formGroup]="form">
 							<input
@@ -90,7 +90,7 @@
 				<div class="content">
 					<div class="dashboard-tables__wrapper">
 						<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top">
-							<form [formGroup]="form" class="flex justify-center" dir="rtl" *ngIf="shouldDisplaySearchAndFilter$ | async; else inventoryScanSubmitBlock">
+							<form [formGroup]="form" class="flex justify-center" dir="rtl" *ngIf="shouldDisplaySearchAndFilterAndReset$ | async; else inventoryScanSubmitBlock">
 								<mat-form-field style="font-size: 18px">
 									<mat-label>{{ buttonsAndText['inventory-report-warehouse-select-label'] | buttonText }}</mat-label>
 									<mat-select formControlName="warehouses" multiple>
