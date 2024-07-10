@@ -321,7 +321,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	canSeePrices = true;
 	isB2BAndShouldSeeHistoryButton = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	canSeeDates = !this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
-	canSeeStock = !this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
+	canSeeStock = !this._b2b.isB2BAgentAndNoDiscountsAndDates$.value && this._ss.CustomerInformation.HideStock !== '6' && (!this._b2b.isB2BAgent$ || this._ss.CustomerInformation.B2BHideStock !== '1');
 	shouldSeeBadatzLogo = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	showItemExtra4InsteadOfBarcode = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	canClickOnTriangleButton = this._b2b.canClickOnProductExtraInfoTriangle$.value;

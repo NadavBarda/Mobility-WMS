@@ -478,4 +478,10 @@ export class TruckDistributionService {
 		}
 		return this._ss.post(`${this.pathEntry}/create-new-task`, translatedBody);
 	}
+
+	changeStatusOfReturnTask(DocID: string, action: 'approve' | 'reject') {
+		let params = new HttpParams();
+		params = params.appendAll({ action });
+		return this._util.pipeThrowIfSQLErrorToSubscriber(this._ss.patch(`${this.pathEntry}/set-returns-new-status`, { DocID }, params));
+	}
 }

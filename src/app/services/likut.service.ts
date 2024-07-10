@@ -295,11 +295,6 @@ export class LikutService {
 		this.canSeeLikutWarehouseAllInventoryReport ||= reportsSplit.includes('9');
 		this.canSeeLikutWarehousePalletMovementReport ||= reportsSplit.includes('10');
 		this.canSeeLikutWarehouseManageWarehouses ||= reportsSplit.includes('11');
-
-		if (environment.development && !this.canSeeLikutWarehouseManageWarehouses) {
-			this.canSeeLikutWarehouseManageWarehouses = true;
-			FormattedLog.log({ area: 'Likut', message: 'Forcing Likut Warehouse Manage Warehouses to true' });
-		}
 	}
 
 	handleLikutInit() {
