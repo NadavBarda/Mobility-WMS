@@ -3,7 +3,7 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { MatSelectChange } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith, shareReplay, switchMap } from 'rxjs';
+import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith, shareReplay, switchMap, merge } from 'rxjs';
 import { LikutConcentratedLine, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
 import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
@@ -223,18 +223,14 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	pdfSRC$ = new BehaviorSubject('');
 	currentPage$ = new BehaviorSubject(1);
 
-	totalShown$ = this.pageMode$.pipe(
-		switchMap(mode => {
-			switch (mode) {
-				case 'manage-returns':
-					return this.truckDistributionManagedReturnsDisplay$;
-				// case 'assignment':
-				// 	return this.truckLoadingAllAssignments$;
-				default:
-					return this.teudotDisplayNewRoute$;
-			}
-		}),
-	);
+	totalShown$ = combineLatest([
+		this.teudotDisplayNewRoute$,
+		this.truckDistributionManagedReturnsDisplay$,
+		this.truckLoadingAllAssignments$,
+		this.truckDistributionTasksShown$,
+		this.truckDistributionSuppliedTasksShown$,
+		this.teudotItemsDisplayNewRouteShown$,
+	]).pipe(map(arrays => arrays.reduce((acc, curr) => acc + curr?.length || 0, 0)));
 
 	async ngOnInit() {
 		this._ss.OneClientInfoDebt = null;

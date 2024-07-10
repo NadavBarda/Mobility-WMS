@@ -29,7 +29,7 @@
 					</form>
 					<button class="header__clear-icon" (click)="ClearClientSearch()"></button>
 				</div>
-				<span class="absolute" style="left: 50%; transform: translateX(-50%); color: white; padding-top: 4px" *ngIf="isManagePODReturns">מציג ( {{ (totalShown$ | async).length }} ) משימות</span>
+				<span class="absolute" style="left: 50%; transform: translateX(-50%); color: white; padding-top: 4px">מציג ( {{ totalShown$ | async }} ) משימות</span>
 			</div>
 		</header>
 
