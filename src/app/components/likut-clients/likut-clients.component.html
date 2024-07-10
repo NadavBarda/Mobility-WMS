@@ -196,7 +196,7 @@
 									(click)="handleClicked(ac, 'truck-distribution')"
 								>
 									<div
-										class="grid width100"
+										class="flex flex-column justify-evenly width100"
 										[ngClass]="{ 'has-status': (ac.status | taskTextVisibility : Admin) || savedOrders[ac.clientid + ac.status + ac.address + ac.date + (ac.groupB || '')] }"
 									>
 										<div class="bold text-overflow" style="text-align: center; min-height: 1.6em; max-height: 2em">

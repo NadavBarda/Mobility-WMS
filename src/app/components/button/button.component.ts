@@ -1,15 +1,27 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 
 @Component({
-  selector: 'app-button',
-  templateUrl: './button.component.html',
-  styleUrls: ['./button.component.scss']
+	selector: 'app-button',
+	template: `
+		<button mat-raised-button (click)="onClick()">
+			<ng-content></ng-content>
+		</button>
+	`,
+	// styleUrls: ['./button.component.scss'],
 })
 export class ButtonComponent implements OnInit {
+	@Input() color: 'primary' | 'accent' | 'warn';
+	@Input() type: 'submit' | 'button' = 'button';
+	@Input() disabled = false;
+	@Input() backgroundColor: string;
 
-  constructor() { }
+	@Output() clicked = new EventEmitter<void>();
 
-  ngOnInit(): void {
-  }
+	constructor() {}
 
+	ngOnInit(): void {}
+
+	onClick() {
+		this.clicked.emit();
+	}
 }

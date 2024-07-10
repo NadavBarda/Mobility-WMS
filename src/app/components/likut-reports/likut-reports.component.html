@@ -15,7 +15,7 @@
 				</div>
 			</div>
 			<div class="report-table__row no-print">
-				<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
+				<div class="header__search header__search_small relative" style="width: 99%; margin: auto; margin-top: 10px">
 					<form [formGroup]="form">
 						<input
 							class="header__search-input"
@@ -29,6 +29,7 @@
 					</form>
 					<button class="header__clear-icon" (click)="ClearClientSearch()"></button>
 				</div>
+				<span class="absolute" style="left: 50%; transform: translateX(-50%); color: white; padding-top: 4px" *ngIf="isManagePODReturns">מציג ( {{ (totalShown$ | async).length }} ) משימות</span>
 			</div>
 		</header>
 
@@ -148,8 +149,8 @@
 				<!-- <p style="direction: rtl; font-size: 16px" *ngIf="openedTask.main.Comment"><span style="font-weight: 700">הערת תעודה:</span> {{ openedTask.main.Comment }}</p> -->
 			</div>
 			<div class="product-detail__title remarks flex justify-around">
-				<button mat-raised-button style="background:var(--valid-color)">אשר</button>
-				<button mat-raised-button class="invalid-background">בטל</button>
+				<button mat-raised-button (click)="changeStatusForTruckDistribution('approve')" style="background: var(--valid-color); color: white">אשר</button>
+				<button mat-raised-button (click)="changeStatusForTruckDistribution('reject')" style="background: var(--invalid-color); color: white">בטל</button>
 			</div>
 			<div class="product-detail-popup popup__content">
 				<div class="popup__close" (click)="handleChangeLikutPopup('close')" style="width: 30px; height: 30px; background-color: black"></div>
@@ -166,7 +167,6 @@
 							<td>{{ line.ProductName }}</td>
 							<td>{{ line.RQTY }}</td>
 							<td>{{ line.RPackQTY }}</td>
-							
 						</tr>
 					</table>
 				</div>
@@ -345,7 +345,7 @@
 												</thead>
 												<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + (tableHeight || 0) + ')' }">
 													<tr *ngFor="let t of truckDistributionManagedReturnsDisplay$ | async; let index = index">
-														<td class="report-table__table-body-name-clickable" style="color: #38d88b" (click)="handleOpenPopupManageReturns(t.lines)" >
+														<td class="report-table__table-body-name-clickable" style="color: #38d88b" (click)="handleOpenPopupManageReturns(t.lines)">
 															<!-- <td class="report-table__table-body-name-clickable" style="color: #38d88b" (click)="openPDFPopup(t)"> -->
 															{{ t.DocNum }}
 														</td>

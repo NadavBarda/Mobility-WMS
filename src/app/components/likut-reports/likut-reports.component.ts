@@ -1,10 +1,9 @@
 import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { MatSelectChange } from '@angular/material/select';
-
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith, shareReplay } from 'rxjs';
+import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith, shareReplay, switchMap } from 'rxjs';
 import { LikutConcentratedLine, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
 import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
@@ -23,6 +22,7 @@ import { environment } from 'src/environments/environment';
 import likutConcentratedReportMock from './likut-concentrated-report-dummy-response.json';
 
 import { StorageService } from 'src/app/services/storage.service';
+import { AlertService } from 'src/app/services/alert.service';
 
 type LikutDisplayNewRoute = {
 	teudot: string[];
@@ -60,6 +60,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	private _loading = inject(LoadingService);
 	private _bottomPopup = inject(BottomPopupService);
 	private _storage = inject(StorageService);
+	private _alert = inject(AlertService);
 	constructor() {}
 
 	minDate = new Date();
@@ -106,6 +107,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	isConcentratedReport = location.pathname.includes('concentrated-quantities');
 	isManagePODReturns = location.pathname.includes('manage-returns');
 	isOnlyManage = !this.isManageSpecificStatuses && !this.isAssignmentOfLikut && !this.isNotFulfilled && !this.isNoStatus && !this.isPODSupplied;
+
+	pageMode$ = new BehaviorSubject<'' | 'manage-returns' | 'assignment'>('');
 
 	isOnlyAgent$ = new BehaviorSubject(false);
 
@@ -218,37 +221,20 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	shouldShowPDFPopup$ = new BehaviorSubject(false);
 	pdfSRC$ = new BehaviorSubject('');
-	// PDFURL$ = new BehaviorSubject<string>('');
 	currentPage$ = new BehaviorSubject(1);
-	// moreThanOnePage$ = this.PDFURL$.pipe(map(array => array.length > 1));
-	// textToRender$ = combineLatest([this.currentPage$, this.PDFURL$]).pipe(
-	// 	map(([currentPage, pdfArray]) => {
-	// 		const text: PDFTextOptions[] = [];
-	// 		if (!pdfArray.length) return text;
-	// 		const { sub, task } = this._truckDistribution.truckDistributionOpened;
 
-	// 		const relevantTeuda = Object.values(task.teudot).find(teuda => teuda.OrgPDF === pdfArray);
-
-	// 		console.log(pdfArray, relevantTeuda);
-
-	// 		if (relevantTeuda.Extra5 && this._truckDistribution.parametersRecord.considerExtra5) {
-	// 			text.push({ id: 'extra5-text', left: 0.5, top: 0.07, text: relevantTeuda.Extra5 });
-	// 		}
-
-	// 		const anyChanges = sub.filter(line => line.DocNum === relevantTeuda.DocNum && (line.PackQTY !== line.PODPackQTY || line.Quantity !== line.PODQuantity));
-
-	// 		if (anyChanges.length) {
-	// 			let finalText = '';
-
-	// 			for (const change of anyChanges) {
-	// 				finalText += `פריט ${change.ProductID} - סופקה כמות ${change.PODQuantity} (${change.PODPackQTY} אריזות)<br/>`;
-	// 			}
-	// 			text.push({ id: 'changes-text', top: 0.75, text: finalText, size: 8, right: 0.075 });
-	// 		}
-
-	// 		return text;
-	// 	}),
-	// );
+	totalShown$ = this.pageMode$.pipe(
+		switchMap(mode => {
+			switch (mode) {
+				case 'manage-returns':
+					return this.truckDistributionManagedReturnsDisplay$;
+				// case 'assignment':
+				// 	return this.truckLoadingAllAssignments$;
+				default:
+					return this.teudotDisplayNewRoute$;
+			}
+		}),
+	);
 
 	async ngOnInit() {
 		this._ss.OneClientInfoDebt = null;
@@ -256,7 +242,6 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		if (location.pathname.includes('only-agent')) {
 			this.isOnlyAgent$.next(true);
 		}
-
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {
@@ -287,6 +272,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				});
 		}
 
+		this.handleSetPageMode();
 		this.handleTitle();
 		this.overrideTableHeaders();
 		window.scrollTo(0, 0);
@@ -624,7 +610,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				next: res => {
 					if (typeof res === 'string') return;
 					this.truckDistributionManagedReturns$.next(res.recordset);
-					console.log(res.recordset);
+					// console.log(res.recordset);
 					resolve();
 				},
 				error: () => {
@@ -1038,6 +1024,25 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		});
 	}
 
+	async changeStatusForTruckDistribution(status: 'approve' | 'reject') {
+		if (!this.openedTruckDistributionManageReturns$.value?.length) return;
+		const { DocID, DocNum } = this.openedTruckDistributionManageReturns$.value[0];
+		const confirm = await this._alert.customConfirmAlert(`האם אתה בטוח שברצונך ל${status === 'approve' ? 'אשר' : 'בטל'} את תעודה ${DocNum}?`);
+
+		if (!confirm) return;
+
+		this._truckDistribution.changeStatusOfReturnTask(DocID, status).subscribe({
+			next: res => {
+				this._bottomPopup.show(this._text.store.taskUpdatedSuccess);
+
+				this.getAllPODReturns();
+			},
+			error: () => {
+				alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
+			},
+		});
+	}
+
 	changeStatusForTheseLikutFromNoStatus() {
 		const mode = this.popupMode$.value;
 		let endpoint: 'assign-status-from-null-to-activate' | 'assign-status-from-null-to-cancelled';
@@ -1143,6 +1148,17 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	// 		Filter: { key: reducedPerProductIDToFilters[key].filters, TeudaQuantity: reducedPerProductIDToFilters[key].totalQuantity },
 	// 	}));
 	// }
+
+	handleSetPageMode() {
+		if (this.isManagePODReturns) {
+			this.pageMode$.next('manage-returns');
+			return;
+		}
+		if (this.isAssignmentOfLikut) {
+			this.pageMode$.next('assignment');
+			return;
+		}
+	}
 
 	handleTitle() {
 		if (this.isManagePODReturns) {
