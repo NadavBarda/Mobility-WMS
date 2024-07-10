@@ -3425,7 +3425,7 @@
 										<div class="order-product__item-count-text">קוד:</div>
 										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
 									</div>
-									<div class="order-product__item-count" *ngIf="ShowProduct === '10' && product.IsMainProduct !== 1">
+									<div class="order-product__item-count" *ngIf="ShowProduct === '10' && product.IsMainProduct !== 1 && canSeePrices">
 										<div class="order-product__item-count-text">מ. נטו:</div>
 										<div class="order-product__item-count-number" [ngClass]="{ 'valid-color': product.NetPrice !== product.ShowPrice }">
 											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
@@ -3620,7 +3620,7 @@
 															? product.ItemExtra3
 															: product.ItemExtra4 || ''
 														: showLastDatePriceAndQuantityInsteadOfBarcodes
-														? product.docquantity
+														? product.docquantity && canSeePrices
 															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 															: ''
 														: product.ItemBarcode
@@ -3879,7 +3879,7 @@
 														? product.ItemExtra3
 														: product.ItemExtra4 || ''
 													: showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.docquantity
+													? product.docquantity && canSeePrices
 														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 														: ''
 													: SeeBarcode === '2'
@@ -4149,7 +4149,7 @@
 												showItemExtra4InsteadOfBarcode
 													? ''
 													: showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.docquantity
+													? product.docquantity && canSeePrices
 														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 														: ''
 													: SeeBarcode === '2'
@@ -4614,7 +4614,7 @@
 												showItemExtra4InsteadOfBarcode
 													? ''
 													: showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.docquantity
+													? product.docquantity && canSeePrices
 														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
 														: ''
 													: SeeBarcode === '2'

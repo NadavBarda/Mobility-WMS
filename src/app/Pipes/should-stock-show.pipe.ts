@@ -20,26 +20,26 @@ export class ShouldStockShowPipe implements PipeTransform {
 		const isB2BAgent = admin && admin.toLowerCase().includes('b2b');
 		const isB2BPAgent = isB2BAgent && admin.toLowerCase().includes('b2bp');
 
-		if (admin === 'b2bL' || admin === 'b2bLM') return false;
+		if (admin === 'b2bL' || admin === 'b2bLM' || HideStock === '6') return false;
 
 		if (place === 'StockToggle2' && (value === 3 || (HideStock && HideStock !== '0' && HideStock !== '1' && HideStock !== '2' && value === 0))) {
-			if (HideStock === '5' || HideStock === '6') return false;
+			if (HideStock === '5') return false;
 
 			return !!showMlay;
 		}
 		if (place === 'StockToggle1' && (value === 3 || (HideStock && HideStock !== '0' && HideStock !== '1' && HideStock !== '2' && value === 0))) {
-			if ((HideStock === '5' && (!isB2BAgent || isB2BPAgent)) || HideStock === '6') return false;
+			if (HideStock === '5' && (!isB2BAgent || isB2BPAgent)) return false;
 			return !showMlay;
 		}
 
 		if (place === 'productPopup' && (value === 1 || value === 6 || (HideStock !== '1' && HideStock !== '3' && HideStock !== '4' && value === 0))) {
-			if ((HideStock === '5' && isB2BAgent && !isB2BPAgent) || HideStock === '6') return false;
+			if (HideStock === '5' && isB2BAgent && !isB2BPAgent) return false;
 
 			return true;
 		}
 
 		if (place === 'productBrowser' && (value === 1 || value === 6 || (HideStock !== '1' && HideStock !== '2' && HideStock !== '3' && HideStock !== '4' && value === 0))) {
-			if ((HideStock === '5' && isB2BAgent && !isB2BPAgent) || HideStock === '6') return false;
+			if (HideStock === '5' && isB2BAgent && !isB2BPAgent) return false;
 
 			return true;
 		}
