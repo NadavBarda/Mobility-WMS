@@ -3,7 +3,7 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { MatSelectChange } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith, shareReplay, switchMap, merge } from 'rxjs';
+import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith, shareReplay, switchMap, merge, of } from 'rxjs';
 import { LikutConcentratedLine, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
 import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
@@ -23,6 +23,8 @@ import likutConcentratedReportMock from './likut-concentrated-report-dummy-respo
 
 import { StorageService } from 'src/app/services/storage.service';
 import { AlertService } from 'src/app/services/alert.service';
+import { FormattedLog } from 'src/app/Utility/FormattedConsole';
+import { HttpClient, HttpParams } from '@angular/common/http';
 
 type LikutDisplayNewRoute = {
 	teudot: string[];
@@ -61,6 +63,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	private _bottomPopup = inject(BottomPopupService);
 	private _storage = inject(StorageService);
 	private _alert = inject(AlertService);
+	private http = inject(HttpClient);
 	constructor() {}
 
 	minDate = new Date();
@@ -144,6 +147,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			);
 			return genericSearchingFunctionWithoutNullChecks(inputValue, grouped, ['ProductId', 'ProductName', 'Barcode'], 400);
 		}),
+		shareReplay(1),
 	);
 
 	filterPrintDisplay$ = this.form.controls.filterColumn.valueChanges.pipe(
@@ -232,7 +236,11 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		this.teudotItemsDisplayNewRouteShown$,
 	]).pipe(map(arrays => arrays.reduce((acc, curr) => acc + curr?.length || 0, 0)));
 
+	shouldShowExternalPrintButton$ = new BehaviorSubject(false);
+
 	async ngOnInit() {
+		this.checkIfHasPrintingEndpoint();
+
 		this._ss.OneClientInfoDebt = null;
 
 		if (location.pathname.includes('only-agent')) {
@@ -305,6 +313,18 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		this.destroy$.complete();
 		document.body.classList.remove('no-scroll');
 		this._loading.changeLoadingStatuses({ isLoading: false });
+	}
+
+	checkIfHasPrintingEndpoint() {
+		const params = new HttpParams({ fromObject: { checkIfExistsInIndex: true } });
+		this.http.post(`${this._ss.CustomerInformation.CustServer}/mobil/dynamic-printable-report/create-and-print`, {}, { params }).subscribe({
+			next: res => {
+				this.shouldShowExternalPrintButton$.next(true);
+			},
+			error: () => {
+				this.shouldShowExternalPrintButton$.next(false);
+			},
+		});
 	}
 
 	shouldClientCardPopupShow = false;
@@ -1291,7 +1311,103 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		this.pdfSRC$.next(this._truckDistribution.resolvePDFLink({ filename: teuda.OrgPDF, mode: 'OrgPDF' }));
 	}
 
+	sendExternalPrint() {
+		let endpoint = '/mobil/dynamic-printable-report/create-and-print';
+
+		if (environment.development) {
+			endpoint = 'http://localhost:1000' + endpoint;
+		} else {
+			endpoint = this._ss.CustomerInformation.CustServer + endpoint;
+		}
+
+		const body = this.preparePrintData();
+
+		body.payload.extraCSS = `
+		th{
+			border-bottom: 1px solid black;
+			text-align:start;
+		}
+`;
+
+		// body.payload.columns.data = [...body.payload.columns.values, ...body.payload.columns.values, ...body.payload.columns.values];
+		// body.payload.totalRows *= 3;
+
+		this.pipeADestroyer(this.http.post(endpoint, body)).subscribe({
+			next: res => {
+				console.log(res);
+				this._bottomPopup.show('דוח נשלח להדפסה');
+			},
+			error: () => {
+				alert('לא ניתן להדפיס את הדוח');
+			},
+		});
+	}
+
+	preparePrintData(): { payload: { title: string; subtitle: string; extraCSS?: string; columns: { displayColumnName: string; extraCSS?: string; data: any[] }[]; totalRows: number } } {
+		let data = [];
+
+		(this.pageMode$.value === 'manage-returns' ? of([]) : this.teudotItemsDisplayNewRouteShown$).subscribe({
+			next: value => (data = value),
+			error: () => {
+				alert('לא ניתן להדפיס את הדוח');
+			},
+		});
+
+		return {
+			payload: {
+				title: this.title,
+				subtitle: this.getPrinterSubstitle(),
+				columns: this.preparePrinterValues(data),
+				totalRows: data.length,
+			},
+		};
+	}
+
 	// setupTableData() {}
+
+	preparePrinterValues(data: LikutConcentratedLine[] | TruckDistributionManageReturnResponse[]): {
+		displayColumnName: string;
+		data: any[];
+	}[] {
+		if (this.isConcentratedReport) {
+			const finalValues = data as LikutConcentratedLine[];
+			const keyToColumnDisplay: Partial<Record<keyof LikutConcentratedLine, string>> = {
+				ProductId: 'מפתח',
+				Barcode: 'ברקוד',
+				ProductName: 'שם פריט',
+				TeudaQuantity: 'כמות',
+			};
+			return Object.keys(keyToColumnDisplay).map(key => ({
+				displayColumnName: keyToColumnDisplay[key],
+				data: finalValues.map(value => value[key]),
+			}));
+		}
+
+		return [];
+	}
+
+	getPrinterSubstitle() {
+		let sub = '';
+		// if (this.isConcentratedReport) {
+		// 	return 'דוח ריכוז';
+		// }
+
+		if (this.form.controls.filterColumn.value?.length) {
+			sub += `
+			סוכנים: ${this.form.controls.filterColumn.value.join(', ')}`;
+		}
+		if (this.form.controls.filterColumn2.value?.length) {
+			sub += `
+			סינון לפי: ${this.form.controls.filterColumn2.value.join(', ')}`;
+		}
+
+		if (this.form.controls.ClientSearch.value) {
+			sub += `
+			שדה חיפוש: '${this.form.controls.ClientSearch.value}'`;
+		}
+
+		return sub;
+	}
 
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {
 		return this._util.pipeASubjectDestoryer(storeServiceMethod, this.destroy$);
