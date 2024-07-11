@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, Validators, FormControl, FormGroup } from '@angular/forms';
@@ -30,6 +30,7 @@ import { MustIncludeProductsService } from 'src/app/services/must-include-produc
 import { environment } from 'src/environments/environment';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { MsgType } from 'src/app/Interfaces/alerts';
+import { ClientService } from 'src/app/services/client.service';
 
 type Heara = { text: string; id: number };
 
@@ -46,23 +47,24 @@ export type EmailRadioValues = 'none' | 'client' | 'user' | 'custom';
 	styleUrls: ['./teuda.component.scss'],
 })
 export class TeudaComponent implements OnInit, OnDestroy {
-	constructor(
-		private _docMin: DocMinTeudaService,
-		public _b2b: B2bService,
-		public _cc: CreditCardService,
-		private router: Router,
-		private _fb: FormBuilder,
-		public _ss: StoreService,
-		public _online: OnlineStatusService,
-		private dialog: MatDialog,
-		private _util: UtilService,
-		public _text: TextService,
-		public _user: UserService,
-		public _receipts: ReceiptsService,
-		private _doctypes: DoctypeService,
-		private _alert: AlertService,
-		private _mustIncludeProducts: MustIncludeProductsService,
-	) {}
+	_b2b = inject(B2bService);
+	_cc = inject(CreditCardService);
+	_ss = inject(StoreService);
+	_online = inject(OnlineStatusService);
+	_text = inject(TextService);
+	_user = inject(UserService);
+	_receipts = inject(ReceiptsService);
+
+	private _client = inject(ClientService);
+	private _docMin = inject(DocMinTeudaService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	private dialog = inject(MatDialog);
+	private _util = inject(UtilService);
+	private _doctypes = inject(DoctypeService);
+	private _alert = inject(AlertService);
+	private _mustIncludeProducts = inject(MustIncludeProductsService);
+	constructor() {}
 
 	AllOrder = [];
 	AllOrderSwitch;
@@ -127,7 +129,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	isRallyanceReclamation = false;
 
 	searchString: string | null = '';
-	form = this._fb.group({
+	form = this.fb.group({
 		Yehidot: ['', Validators.required],
 		Arizot: ['', Validators.required],
 		OrderBy: ['', Validators.required],
@@ -207,7 +209,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	TAKALA = new FormControl<string>(null, Validators.required);
 	ANS = new FormControl<string>(null, Validators.required);
 
-	reclamationForm = this._fb.group({
+	reclamationForm = this.fb.group({
 		CarNum: [null, [Validators.required, Validators.max(99999999999999999999), Validators.min(0)]],
 		BODY: this.BODY,
 		LOCATION: this.LOCATION,
@@ -229,7 +231,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		{ text: "מס' ח.פ / ת.ז", maxLength: 9, type: 'number' },
 	];
 
-	readonly catalogForm = this._fb.group({
+	readonly catalogForm = this.fb.group({
 		teudaRemark1: ['', [Validators.required, Validators.maxLength(30)]],
 		teudaRemark2: ['', [Validators.required, Validators.maxLength(50)]],
 		teudaRemark3: ['', [Validators.required, Validators.maxLength(10)]],
@@ -1146,17 +1148,14 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handleObligoCheck(options?: { alertObligoWarning: boolean }) {
-		const alertObligoWarning = options?.alertObligoWarning || false;
+	handleObligoCheck(options: { alertObligoWarning?: boolean } = { alertObligoWarning: false }) {
+		const alertObligoWarning = options.alertObligoWarning ?? false;
 
 		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
 			//מה קורה בתוך ההתניה
 		} else {
 			// CustOpenDebt + CustOpenChecks + sumallorder < CustMaxCredit || blockcustobligo ?
-			if (
-				this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder + (+this._ss.OneClientInfo.AddObligo || 0) < this._ss.OneClientInfo.CMC ||
-				this._ss.OneClientInfo.BCO === 0
-			) {
+			if (this._client.canPassObligoCheck({ addToCalculation: this.TotalSumOAllOrder })) {
 			} else {
 				if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1 && alertObligoWarning) {
 					alert('התראה: חריגת אובליגו ');
@@ -1326,7 +1325,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	}
 
 	GeneraldiscountClient() {
-		this._ss.OneClientInfo.CustDiscount = this.form.controls['Cd'].value || 0;
+		this._ss.OneClientInfo.CustDiscount = isFinite(+this.form.controls['Cd'].value) ? +this.form.controls['Cd'].value : 0;
 
 		for (const item of this.AllOrder) {
 			item.TeudaDiscount = this._ss.OneClientInfo.CustDiscount;

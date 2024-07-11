@@ -201,6 +201,12 @@ export interface AllClients extends DocTypesNumToName {
 	AddObligo?: number;
 	Knisa?: string;
 	Coordinates?: string;
+	UsedObligo?: number;
+	MainCustID?: string;
+	NoMinimum?: number;
+	CustBranch?: string;
+	CustBank?: string;
+	CustAccountNum?: string;
 }
 
 export interface ProductGroups {

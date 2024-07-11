@@ -44,6 +44,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { DohotService } from 'src/app/services/dohot.service';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { FormattedLog } from 'src/app/Utility/FormattedConsole';
+import { ClientService } from 'src/app/services/client.service';
 
 export const TEUDA_TYPES = [
 	DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -82,6 +83,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	private _mustIncludeProducts = inject(MustIncludeProductsService);
 	private dialog = inject(MatDialog);
 	private _dohot = inject(DohotService);
+	private _client = inject(ClientService);
 
 	constructor() {}
 
@@ -2504,10 +2506,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
 			this.Teuda();
 		} else {
-			if (
-				this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder + (+this._ss.OneClientInfo.AddObligo || 0) < this._ss.OneClientInfo.CMC ||
-				this._ss.OneClientInfo.BCO === 0
-			) {
+			if (this._client.canPassObligoCheck({ addToCalculation: this.TotalSumOAllOrder })) {
 				this.Teuda();
 			} else {
 				if (this._ss.OneClientInfo.BCO === 1 && !this.blockBeforeSendTeudaIfObligoWarning) {
@@ -3172,10 +3171,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
 			this.TeudaOne();
 		} else {
-			if (
-				this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + this.TotalSumOAllOrder + (+this._ss.OneClientInfo.AddObligo || 0) < this._ss.OneClientInfo.CMC ||
-				this._ss.OneClientInfo.BCO === 0
-			) {
+			if (this._client.canPassObligoCheck({ addToCalculation: this.TotalSumOAllOrder })) {
 				this.TeudaOne();
 			} else {
 				if (this._ss.OneClientInfo.BCO === 1) {

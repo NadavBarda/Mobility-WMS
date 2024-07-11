@@ -192,6 +192,7 @@
 								<div class="justify-align-center gap">
 									<div class="report-table__button" (click)="showFilterPopup = true"></div>
 									<app-print-button></app-print-button>
+									<button *ngIf="shouldShowExternalPrintButton$ | async" mat-raised-button (click)="sendExternalPrint()">שלח להדפסה</button>
 								</div>
 							</td>
 						</tr>

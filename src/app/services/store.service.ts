@@ -99,7 +99,7 @@ export class StoreService {
 	UserNameConnected;
 	AgentIdConnected;
 
-	OneClientInfo = null;
+	OneClientInfo: AllClients = null;
 	DocTypeName = null;
 	DocType: number | null = null;
 	DocTypeShrion = null;
@@ -150,7 +150,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V658.1';
+	VersionNumber = 'V658.2';
 
 	SaveTeudotDohot = null;
 

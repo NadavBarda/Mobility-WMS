@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { compress, decompress } from 'lz-string';
 import { StoreService } from './store.service';
 
-export type CompaniesNumber = 1 | 2 | 3 | 4;
+export type CompaniesNumber = number;
 
 export interface MinDocTeuda extends MinDocTeudaBase {
 	company: CompaniesNumber;

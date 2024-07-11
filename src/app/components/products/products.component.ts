@@ -80,6 +80,7 @@ import { MivzaPopupComponent } from './mivza-popup/mivza-popup.component';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { UserService } from 'src/app/services/user.service';
+import { ClientService } from 'src/app/services/client.service';
 // import { Fancybox } from '@fancyapps/ui';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -114,6 +115,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	private _user = inject(UserService);
 	private _mustIncludeProducts = inject(MustIncludeProductsService);
 	private _util = inject(UtilService);
+	private _client = inject(ClientService)
 	private change = inject(ChangeDetectorRef);
 
 	constructor() {} //  public _idb:IndexedDBService
@@ -321,7 +323,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	canSeePrices = true;
 	isB2BAndShouldSeeHistoryButton = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	canSeeDates = !this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
-	canSeeStock = !this._b2b.isB2BAgentAndNoDiscountsAndDates$.value && this._ss.CustomerInformation.HideStock !== '6' && (!this._b2b.isB2BAgent$ || this._ss.CustomerInformation.B2BHideStock !== '1');
+	canSeeStock =
+		!this._b2b.isB2BAgentAndNoDiscountsAndDates$.value && this._ss.CustomerInformation.HideStock !== '6' && (!this._b2b.isB2BAgent$.value || this._ss.CustomerInformation.B2BHideStock !== '1');
 	shouldSeeBadatzLogo = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	showItemExtra4InsteadOfBarcode = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	canClickOnTriangleButton = this._b2b.canClickOnProductExtraInfoTriangle$.value;
@@ -1297,9 +1300,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 								console.log('before prom', performance.now());
 								await new Promise<void>(resolve => {
+									const { MainCustID } = this._ss.OneClientInfo;
 									const isOnlyVProductsLength = !!this.OnlyRespondVAllProducts.length;
 									const isSaveSectionLength = !!this.SaveSectionSearchOnlySpecPricessOrderByDate.length;
-									this._ss.GetAllPrices(this._ss.OneClientInfo.MainCustID).subscribe({
+									this._ss.GetAllPrices({ client: MainCustID }).subscribe({
 										next: res => {
 											try {
 												if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset?.length) return resolve();
@@ -2870,7 +2874,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this._ss.OneClientInfo.COD + this._ss.OneClientInfo.COC + (+this._ss.OneClientInfo.AddObligo || 0) < this._ss.OneClientInfo.CMC || this._ss.OneClientInfo.BCO === 0) {
+		if (this._client.canPassObligoCheck()) {
 			return true;
 		}
 		if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
@@ -8521,7 +8525,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	handleShirionDoctypeOnInitWhenOnline() {
 		// doctype 888 for autolux
-		const overrideClientForDoctype888 = this._ss.DocType === 888 ? 99999999 : undefined;
+		const overrideClientForDoctype888 = this._ss.DocType === 888 ? '99999999' : undefined;
 
 		this._ss.GetAllPricesShirion(overrideClientForDoctype888).subscribe({
 			next: (res: any) => {
