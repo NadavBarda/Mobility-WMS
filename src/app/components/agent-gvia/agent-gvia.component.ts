@@ -13,6 +13,7 @@ import debtResult from './debt_result.json';
 import { SQLResponse } from '../../Interfaces/SQL-interfaces';
 
 import { AgentGviaService, colors, Gvia } from 'src/app/services/agent-gvia.service';
+import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 
 const FirstValues = ['DebtCustCode', 'CustOpenDebt', 'OwnerAgentID'] as const;
 const SecondValues = ['DebtDocNum', 'DocTypeName', 'DebtDocCreateDate', 'DebtDocToPayDate', 'DebtDocTotal', 'DebtDocOpenToPay', 'DebtRemark', 'PayTermName'] as const;
@@ -364,17 +365,6 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 	agentName = '';
 
 	public ThirdPageAdminAgentsSales(ag, client, docnum, doctype) {
-		// if (!environment.production) {
-		// 	this._ss.currentlyChosenDebt = debtResult[0];
-
-		// 	this._ss.EachClientEachHov = debtResult;
-
-		// 	this._ss.OneClientInfo = {};
-
-		// 	this.router.navigate(['client-hovot-each']);
-		// 	return;
-		// }
-
 		this._ss.SeeOneHovTeudaService({ ClientId: client, DocDocNum: docnum, agent: ag, doctype }).subscribe({
 			next: res => {
 				// console.log(res);
@@ -388,7 +378,7 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 
 				this._ss.EachClientEachHov = res.recordset;
 
-				this._ss.OneClientInfo = {};
+				this._ss.OneClientInfo = {} as AllClients;
 
 				this.router.navigate(['client-hovot-each']);
 			},
@@ -465,7 +455,6 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 
 	downloadCSV() {
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
-
 
 		const table = document.querySelector('table');
 		const title = document.querySelector('.header__title');

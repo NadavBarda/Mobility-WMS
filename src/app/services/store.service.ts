@@ -99,7 +99,7 @@ export class StoreService {
 	UserNameConnected;
 	AgentIdConnected;
 
-	OneClientInfo = null;
+	OneClientInfo: AllClients = null;
 	DocTypeName = null;
 	DocType: number | null = null;
 	DocTypeShrion = null;
