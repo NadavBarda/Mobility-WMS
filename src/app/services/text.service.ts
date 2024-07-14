@@ -7,7 +7,8 @@ import { StoreService } from './store.service';
 export class TextService {
 	constructor(private _ss: StoreService) {}
 
-	packQuantityText = this._ss.CustomerInformation?.PackQuantityText === '1' ? 'כמות' : 'אריזות';
+	packQuantityText = 'אריזות';
+	singleQuantityText = 'יחידות';
 
 	store = {
 		homeScreenAction: '',
@@ -98,6 +99,35 @@ export class TextService {
 	}
 
 	refreshCustomerParameters() {
-		this.packQuantityText = this._ss.CustomerInformation?.PackQuantityText === '1' ? 'כמות' : 'אריזות';
+		switch (this._ss.CustomerInformation?.PackQuantityText) {
+			case '1':
+				this.packQuantityText = 'כמות';
+				break;
+			case '2':
+				this.packQuantityText = 'קרטונים';
+				break;
+
+			default:
+				this.packQuantityText = 'אריזות';
+				break;
+		}
+
+		switch (this._ss.CustomerInformation?.SingleQuantityText) {
+			case '1':
+				this.singleQuantityText = 'משקל';
+				break;
+
+			default:
+				this.singleQuantityText = 'יחידות';
+				break;
+		}
+
+		if (this._ss.CustomerInformation?.PackQuantityText && !['0', '1', '2'].includes(this._ss.CustomerInformation.PackQuantityText)) {
+			this.packQuantityText = this._ss.CustomerInformation.PackQuantityText;
+		}
+
+		if (this._ss.CustomerInformation?.SingleQuantityText && !['0', '1'].includes(this._ss.CustomerInformation.SingleQuantityText)) {
+			this.singleQuantityText = this._ss.CustomerInformation.SingleQuantityText;
+		}
 	}
 }

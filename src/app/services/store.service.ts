@@ -82,6 +82,7 @@ import { decompress } from 'lz-string';
 import { createEmptyMsSQLResponse } from '../Utility/functions';
 import { Teuda } from '../Interfaces/teuda';
 import { Product2 } from '../Interfaces/all-products';
+import { DailyOrder } from '../Interfaces/order';
 
 type RequestArguementsWithBody = { path: string; body: Record<string, any>; params?: HttpParams };
 type RequestArguementsWithoutBody = { path: string; params?: HttpParams };
@@ -150,7 +151,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V658.2';
+	VersionNumber = 'V658.3';
 
 	SaveTeudotDohot = null;
 
@@ -285,8 +286,15 @@ export class StoreService {
 	openRemarksOnClientCardEntry = false;
 
 	// TODO implement this
-	DailyOrder$ = new BehaviorSubject(JSON.parse(localStorage.getItem('DailyOrder')) || []);
-	clientWithOrderToday$ = this.DailyOrder$.pipe(map(order => order)); //map to clientIDs record;
+	DailyOrder$ = new BehaviorSubject<DailyOrder[][]>(localStorage.getItem('DailyOrder') ? (JSON.parse(localStorage.getItem('DailyOrder')) as { Order: DailyOrder[] }[]).map(order => order.Order) : []);
+	clientWithOrderToday$ = this.DailyOrder$.pipe(
+		map(orders =>
+			orders.reduce((acc, order) => {
+				acc[order[0].Client_Name] = true;
+				return acc;
+			}, {}),
+		),
+	); //map to clientIDs record;
 
 	canLeaveTeudaPage = true;
 

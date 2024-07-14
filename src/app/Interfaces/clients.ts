@@ -7,4 +7,5 @@ export interface AllClientsLocal extends AllClients {
 	Azaha?: string | boolean;
 	Exit?: string;
 	Knisa?: string;
+	hasOrderedToday?: boolean;
 }
