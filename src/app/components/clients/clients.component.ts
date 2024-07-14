@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, debounceTime, distinctUntilChanged, of, Subject, Subscription, takeUntil, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, debounceTime, distinctUntilChanged, of, Subject, Subscription, take, takeUntil, throwError } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { Time, UtilService } from 'src/app/services/util.service';
@@ -257,6 +257,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._dohot.resetAll();
 		this._docMin.refresh();
 		this._alert.handleToggleBlurRootElement({ forceState: 'unblur' });
+		this._text.refreshCustomerParameters();
 		this.hasMinDocTeuda = this._docMin.hasMinDocTeuda;
 
 		this.online = window.navigator.onLine;
@@ -702,6 +703,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				}
 			} catch (error) {}
 		}
+
+		// this._ss.clientWithOrderToday$.pipe(take(1)).subscribe(clientDictionary => {
+		// 	if (!clientDictionary || !Object.keys(clientDictionary).length) return;
+
+		// 	for (const client of this.AllClients) {
+		// 		if (clientDictionary[client.Client_Name]) {
+		// 			client.hasOrderedToday = true;
+		// 		}
+		// 	}
+		// });
 	}
 
 	ngOnDestroy(): void {

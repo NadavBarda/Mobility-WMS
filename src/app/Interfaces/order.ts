@@ -85,3 +85,15 @@ export interface Order {
 	basePrice: number;
 	ShowPrice: number;
 }
+
+export type DailyOrder = {
+	Product_Name: string;
+	TeudaQuantity: number;
+	TeudaPackQuantity: number;
+	Price: number;
+	TeudaItemDiscount: number;
+	TeudaTotalRow: number;
+	TeudaNum: string;
+	Client_Name: string;
+	TeudaTotalSum: number;
+};

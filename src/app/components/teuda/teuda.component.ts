@@ -31,6 +31,7 @@ import { environment } from 'src/environments/environment';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { ClientService } from 'src/app/services/client.service';
+import { DailyOrder } from 'src/app/Interfaces/order';
 
 type Heara = { text: string; id: number };
 
@@ -119,7 +120,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	DailyOrder = [];
 	DailyOrderAllorder;
 
-	AAABBB = [];
+	AAABBB: DailyOrder[] = [];
 
 	Admin;
 	isB2BAgent = false;
@@ -316,6 +317,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	readonly maxRemarkLength = (this._ss.CustomerInformation?.MaxRemarkLength as number) || 99;
 
 	readonly hasConcentratedSpecials = this._ss.CustomerInformation?.HasSpecialsType === '1';
+	readonly packQuantityText = this._text.packQuantityText;
+	readonly singleQuantityText = this._text.singleQuantityText;
 
 	async ngOnInit() {
 		//  if (navigator.geolocation) {

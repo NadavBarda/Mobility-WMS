@@ -81,6 +81,7 @@ import { LOGO_TO_DISPLAY } from 'src/startup';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { UserService } from 'src/app/services/user.service';
 import { ClientService } from 'src/app/services/client.service';
+import { ProductsService } from 'src/app/services/products.service';
 // import { Fancybox } from '@fancyapps/ui';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -101,8 +102,8 @@ export const allDepartmentsValue = 'ALL_DEPARTMENTS';
 })
 export class ProductsComponent implements OnInit, OnDestroy {
 	_ss = inject(StoreService);
-	_text = inject(TextService);
 	_b2b = inject(B2bService);
+	private _text = inject(TextService);
 	private router = inject(Router);
 	private fb = inject(FormBuilder);
 	private dialog = inject(MatDialog);
@@ -115,8 +116,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	private _user = inject(UserService);
 	private _mustIncludeProducts = inject(MustIncludeProductsService);
 	private _util = inject(UtilService);
-	private _client = inject(ClientService)
+	private _client = inject(ClientService);
 	private change = inject(ChangeDetectorRef);
+	private _products = inject(ProductsService);
 
 	constructor() {} //  public _idb:IndexedDBService
 
@@ -498,7 +500,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	hideSingles = false;
 	hidePacks = false;
 	readonly canShowClientYaad = this._ss.CustomerInformation.YaadClients === '2';
-	readonly packQuantityText = this._ss.CustomerInformation.PackQuantityText === '1' ? 'כמות' : 'אריזות';
+	readonly packQuantityText = this._text.packQuantityText;
+	readonly singleQuantityText = this._text.singleQuantityText;
 	readonly showTranslatedStock = this._ss.CustomerInformation.StockWithItemPack === '1';
 	readonly maxProductName = this._ss.CustomerInformation.MaxProductNameLength && +this._ss.CustomerInformation.MaxProductNameLength > 0 ? this._ss.CustomerInformation.MaxProductNameLength : 60;
 	readonly maxProductNameMobile = +this.maxProductName - 21;
@@ -550,6 +553,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (!isCheckOk) {
 			return;
 		}
+
+		this._text.refreshCustomerParameters();
 
 		this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange');
 		this.windowVisibilitySubscription$ = this.windowVisibilityObservable$.pipe(takeUntil(this.destroy$)).subscribe(() => {
@@ -1226,14 +1231,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 							if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
 								const isReturnDoctype = this.resolveIfDocIsOfReturnsType();
-								for (let x = 0; x < this.AllProductsSearch.length; x++) {
-									if (isReturnDoctype) {
-										this.AllProductsSearch[x].qt = 0;
-									}
-									if (this.AllProductsSearch[x].NumOfTimes > 0) {
-										this.SaveSectionSearch.push(this.AllProductsSearch[x]);
-									}
-								}
+								this.SaveSectionSearch = this.SaveSectionSearch.concat(this._products.filterOutOnlyProductsWithHistory({ products: this.AllProductsSearch, resetQTAswell: isReturnDoctype }));
 
 								if (this.SaveSectionSearch.length !== 0) {
 									if (this.SeeDateOrNumOfTimes === 'true') {
@@ -1517,14 +1515,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 								if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
 									const isReturnDoctype = this.resolveIfDocIsOfReturnsType();
-									for (let x = 0; x < this.AllProductsSearch.length; x++) {
-										if (isReturnDoctype) {
-											this.AllProductsSearch[x].qt = 0;
-										}
-										if (this.AllProductsSearch[x].NumOfTimes > 0) {
-											this.SaveSectionSearch.push(this.AllProductsSearch[x]);
-										}
-									}
+									this.SaveSectionSearch = this.SaveSectionSearch.concat(
+										this._products.filterOutOnlyProductsWithHistory({ products: this.AllProductsSearch, resetQTAswell: isReturnDoctype }),
+									);
 									if (this.SaveSectionSearch.length !== 0) {
 										if (this.SeeDateOrNumOfTimes === 'true') {
 											this.SaveSectionSearch = this.SaveSectionSearchOnlySpecPricessOrderByDate;
@@ -1811,14 +1804,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 						if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
 							const isReturnDoctype = this.resolveIfDocIsOfReturnsType();
-							for (let x = 0; x < this.AllProductsSearch.length; x++) {
-								if (isReturnDoctype) {
-									this.AllProductsSearch[x].qt = 0;
-								}
-								if (this.AllProductsSearch[x].NumOfTimes > 0) {
-									this.SaveSectionSearch.push(this.AllProductsSearch[x]);
-								}
-							}
+							this.SaveSectionSearch = this.SaveSectionSearch.concat(this._products.filterOutOnlyProductsWithHistory({ products: this.AllProductsSearch, resetQTAswell: isReturnDoctype }));
 							if (this.SaveSectionSearch.length !== 0) {
 								if (this.SeeDateOrNumOfTimes === 'true') {
 									this.SaveSectionSearch = this.SaveSectionSearchOnlySpecPricessOrderByDate;
@@ -2079,14 +2065,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			//--נקנו לאחרונה
 
 			if (this.shouldDisplayHistoryProductsFirst && !this.isCatalogAgent) {
-				for (let x = 0; x < this.AllProductsSearch.length; x++) {
-					if (this.resolveIfDocIsOfReturnsType()) {
-						this.AllProductsSearch[x].qt = 0;
-					}
-					if (this.AllProductsSearch[x].NumOfTimes > 0) {
-						this.SaveSectionSearch.push(this.AllProductsSearch[x]);
-					}
-				}
+				const isReturnDoctype = this.resolveIfDocIsOfReturnsType();
+				this.SaveSectionSearch = this.SaveSectionSearch.concat(this._products.filterOutOnlyProductsWithHistory({ products: this.AllProductsSearch, resetQTAswell: isReturnDoctype }));
 				if (this.SaveSectionSearch.length !== 0) {
 					if (this.SeeDateOrNumOfTimes === 'true') {
 						this.SaveSectionSearch = this.SaveSectionSearchOnlySpecPricessOrderByDate;
@@ -2117,12 +2097,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					}
 				}
 			} else {
+				const isReturn = this.resolveIfDocIsOfReturnsType();
 				for (let x = 0; x < this.AllProductsSearch.length; x++) {
-					if (this.resolveIfDocIsOfReturnsType()) {
+					if (isReturn) {
 						this.AllProductsSearch[x].qt = 0;
 					}
-					this.AllProducts = this.AllProductsSearch;
 				}
+				this.AllProducts = this.AllProductsSearch;
 
 				if (this.HasMahlakotMain !== 1) {
 					this.filterOnlyRelevantGroups();
@@ -3245,11 +3226,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			}
 		} else {
-			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				if (this.AllProductsSearch[x].NumOfTimes > 0) {
-					this.SaveSectionSearch.push(this.AllProductsSearch[x]);
-				}
-			}
+			this.SaveSectionSearch = this.SaveSectionSearch.concat(this._products.filterOutOnlyProductsWithHistory({ products: this.AllProductsSearch }));
 
 			for (let x = 0; x < this.SaveSectionSearch.length; x++) {
 				if (this.SaveSectionSearch[x].IGC === GroupId) {
@@ -3363,13 +3340,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (num === 0) {
 			const hasDefaultOrderBy = this.AllProductsSearch[0]?.DefaultOrderBY || this.AllProductsSearch[0]?.DefaultOrderBy;
 
-			this.SaveSectionSearch = [];
-
-			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				if (this.AllProductsSearch[x].NumOfTimes > 0 && this.AllProductsSearch[x].docquantity) {
-					this.SaveSectionSearch.push(this.AllProductsSearch[x]);
-				}
-			}
+			this.SaveSectionSearch = this._products.filterOutOnlyProductsWithHistory({ products: this.AllProductsSearch });
 
 			if (hasDefaultOrderBy && this._ss.CustomerInformation.SortByStock !== '1') {
 				this.SaveSectionSearch.sort((a, b) => {

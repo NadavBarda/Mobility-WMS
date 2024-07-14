@@ -99,7 +99,7 @@
 							</div>
 						</div>
 						<div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="this.TotalArizot !== 0">
-							<div class="order-cart-gray__block-title">סה"כ {{ _text.packQuantityText }}</div>
+							<div class="order-cart-gray__block-title">סה"כ {{ packQuantityText }}</div>
 							<div class="order-cart-gray__block-number">{{ TotalArizot | number : '1.0-2' : 'en-US' }}</div>
 						</div>
 						<div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="showDates">
@@ -221,14 +221,14 @@
 										<div class="order-step__product-block-col order-step__product-block-col_input">
 											<div class="row" [ngClass]="{ expandable: product.TeudaQuantity > 9999 }" *ngIf="(this._ss.SeeArizot && !hidePacks) || shouldOverrideAgentProductQuantities">
 												<h3 class="order-product__product-block-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.packsWeightMode; else productPopupWeightToggleButton">
-													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : packQuantityText }}
 
 													<span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2' }})</span>
 												</h3>
 												<ng-template #productPopupWeightToggleButton>
 													<h3 class="order-product__product-block-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
 														<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-															{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}
+															{{ product.packsWeightMode === 'packs' ? packQuantityText : 'קופסאות' }}
 															<span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2' }})</span>
 														</span>
 													</h3>
@@ -251,12 +251,12 @@
 											</div>
 											<div class="row" [ngClass]="{ expandable: product.TeudaQuantity > 9999 }" *ngIf="!hideSingles">
 												<h3 class="order-product__product-block-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.weightMode; else productPopupWeightToggleButton">
-													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
+													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : singleQuantityText }}
 												</h3>
 												<ng-template #productPopupWeightToggleButton>
 													<h3 class="order-product__product-block-count-title" (click)="toggleProductBetweenWeightAndSingles(product)">
 														<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-															{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+															{{ product.weightMode === 'singles' ? singleQuantityText : 'משקל' }}
 														</span>
 													</h3>
 												</ng-template>

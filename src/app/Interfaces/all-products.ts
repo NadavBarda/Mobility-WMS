@@ -33,6 +33,8 @@ export interface Product2 extends Product {
 	GroupSum?: string;
 	hidePacks?: boolean;
 	hideSingles?: boolean;
+	NumOfTimes?: number;
+	docquantity?: number;
 }
 
 type Base = 'base';

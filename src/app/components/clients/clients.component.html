@@ -154,7 +154,7 @@
 									(click)="MoveToClientCard(ac.ClientId)"
 									[ngClass]="{ 'shop__card-title-pad-right': +ac.Client_Name?.length > 38 && ac.Hearot && ac.Hearot.trim().length }"
 								>
-									<div class="shop__card-title-text" appGetTextColor [Knisa]="ac.Knisa" [Exit]="ac.Exit">
+									<div class="shop__card-title-text" appGetTextColor [orderedToday]="ac.hasOrderedToday" [Knisa]="ac.Knisa" [Exit]="ac.Exit">
 										{{ ac.Client_Name }}
 										<mat-icon
 											svgIcon="envelope-exclamation-fill"

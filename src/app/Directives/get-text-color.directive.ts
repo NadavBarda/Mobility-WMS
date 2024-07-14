@@ -7,12 +7,19 @@ import { BooleanStrings } from '../Interfaces/util';
 export class GetTextColorDirective implements OnChanges {
 	@Input() Knisa?: BooleanStrings;
 	@Input() Exit?: BooleanStrings;
+	@Input() orderedToday?: boolean;
 
 	constructor(private element: ElementRef) {}
 
 	ngOnChanges() {
 		const el: HTMLDivElement = this.element.nativeElement;
-		let color: 'orange' | 'var(--invalid-color)' | 'var(--visit-blue)';
+		let color: 'orange' | 'var(--invalid-color)' | 'var(--visit-blue)' | 'blue';
+
+		// if (this.orderedToday) {
+		// 	color = 'blue';
+		// 	el.style.color = color;
+		// 	return;
+		// }
 
 		if (!this.Knisa || !this.Exit || (this.Knisa === 'false' && this.Exit === 'false')) {
 			return;

@@ -32,9 +32,6 @@ import { RallyanceReclamationNavigation } from 'src/app/Interfaces/reclamations'
 import { RALLYANCE_RECLAMATION_APP_PATH } from 'src/app/services/reclamation.service';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { DateAdapter } from '@angular/material/core';
-import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
-import { translateDateForSQLServer } from 'src/app/Utility/functions';
-import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { DohotService } from 'src/app/services/dohot.service';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
@@ -43,7 +40,6 @@ import { LOGO_TO_DISPLAY } from 'src/startup';
 import { LikutWarehouseService, LIKUT_WAREHOUSE_ADMIN_TYPES } from 'src/app/services/likut-warehouse.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { icons } from 'src/app/Interfaces/assets';
-import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -52,37 +48,38 @@ type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistribu
 	styleUrls: ['./home.component.scss'],
 })
 export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
-	constructor(
-		private _loading: LoadingService,
-		private _fb: FormBuilder,
-		protected _update: NgUpdateService,
-		protected router: Router,
-		protected _online: OnlineStatusService,
-		protected _likut: LikutService,
-		protected _truckLoading: TruckLoadingService,
-		protected _truckDistribution: TruckDistributionService,
-		protected _text: TextService,
-		protected _cookies: CookieService,
-		protected _util: UtilService,
-		protected _receipts: ReceiptsService,
-		public _b2b: B2bService,
-		public _user: UserService,
-		private _IDB: IndexedDBService,
-		private _storage: StorageService,
-		private _style: AppStyleService,
-		public _alert: AlertService,
-		private dialog: MatDialog,
-		private _cc: CreditCardService,
-		private _date: DateAdapter<any, 'he-IL'>,
-		public _device: DeviceInfoService,
-		private _dohot: DohotService,
-		private bottomSheet: MatBottomSheet,
-		public _likutWarehouse: LikutWarehouseService,
-	) {
+	_update = inject(NgUpdateService);
+	router = inject(Router);
+	_online = inject(OnlineStatusService);
+	_likut = inject(LikutService);
+	_truckLoading = inject(TruckLoadingService);
+	_truckDistribution = inject(TruckDistributionService);
+	_text = inject(TextService);
+	_cookies = inject(CookieService);
+	_util = inject(UtilService);
+	_receipts = inject(ReceiptsService);
+	_b2b = inject(B2bService);
+	_user = inject(UserService);
+	_alert = inject(AlertService);
+	_device = inject(DeviceInfoService);
+	_likutWarehouse = inject(LikutWarehouseService);
+
+	private _loading = inject(LoadingService);
+	private fb = inject(FormBuilder);
+	private _storage = inject(StorageService);
+	private _IDB = inject(IndexedDBService);
+	private _style = inject(AppStyleService);
+	private dialog = inject(MatDialog);
+	private _cc = inject(CreditCardService);
+	private _dohot = inject(DohotService);
+	private bottomSheet = inject(MatBottomSheet);
+	private _date = inject(DateAdapter<any, 'he-IL'>);
+
+	constructor() {
 		super();
 	}
 
-	protected form = this._fb.nonNullable.group({
+	protected form = this.fb.nonNullable.group({
 		disconnectInput: ['', Validators.required],
 	});
 
@@ -954,6 +951,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.populateHideReportBlockedPaths();
 
 		this.determineWhetherShouldShowSuppliersButton();
+
+		this._text.refreshCustomerParameters();
 	}
 
 	refreshServicesParameters() {
