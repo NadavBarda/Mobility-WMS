@@ -79,6 +79,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 	isClientRemarkPopupOpen$ = new BehaviorSubject(false);
 
 	// maslulFromMemory;
+	showUsedObligo = this._ss.CustomerInformation?.HideUsedObligo !== '1';
 
 	ngOnInit(): void {
 		this._mismachim.docTypes = [];
