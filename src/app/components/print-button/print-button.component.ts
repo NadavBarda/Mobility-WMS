@@ -2,8 +2,7 @@ import { Component, Input, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { BehaviorSubject } from 'rxjs';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
-import { UtilService, ExcelObject } from 'src/app/services/util.service';
-import { utils, writeFile } from 'xlsx';
+
 
 @Component({
 	selector: 'app-print-button',

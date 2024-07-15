@@ -9,7 +9,6 @@ import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { BizoimGviaResponse } from 'src/app/Interfaces/reports';
 import { SQLResponse } from '../../Interfaces/SQL-interfaces';
-import { utils, writeFile } from 'xlsx';
 
 @Component({
 	selector: 'app-dohotbizoimgvia',

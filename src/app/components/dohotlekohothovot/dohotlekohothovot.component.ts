@@ -7,8 +7,7 @@ import { Users } from 'src/app/Interfaces/users';
 import { BehaviorSubject, catchError, from, map, mergeMap, of, Subject, takeUntil } from 'rxjs';
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
-import { ExcelObject } from 'src/app/services/util.service';
-import { utils, writeFile } from 'xlsx';
+
 import { DohotService } from 'src/app/services/dohot.service';
 
 @Component({
