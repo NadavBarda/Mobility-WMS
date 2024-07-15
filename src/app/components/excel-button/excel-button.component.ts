@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, OnInit } from '@angular/core';
+import { Component, ElementRef, inject, Input, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { BehaviorSubject } from 'rxjs';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
@@ -15,6 +15,8 @@ export class ExcelButtonComponent {
 	@Input() filename?: string;
 	@Input() hideText?: boolean;
 	@Input() tableQuerySelector?: string;
+
+	private _util = inject(UtilService);
 
 	constructor(public _device: DeviceInfoService) {}
 
@@ -38,6 +40,7 @@ export class ExcelButtonComponent {
 		if (table) {
 			if (title) {
 				dataObject.filename = this.filename || title.textContent;
+				dataObject.filename = this._util.removeProblematicCharacters(dataObject.filename);
 			}
 
 			const wb = utils.table_to_book(table, { sheet: dataObject.filename.slice(0, 31), cellStyles: true });

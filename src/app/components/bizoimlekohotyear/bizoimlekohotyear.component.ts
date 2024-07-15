@@ -855,6 +855,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		if (table) {
 			if (title) {
 				dataObject.filename = title.textContent;
+				dataObject.filename = this._util.removeProblematicCharacters(dataObject.filename);
 			}
 
 			if (this.SecondPage) dataObject.filename = 'ביצועים לקוח  ' + this.currentClientNameAndID;

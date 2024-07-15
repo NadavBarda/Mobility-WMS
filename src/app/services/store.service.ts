@@ -151,7 +151,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V658.3';
+	VersionNumber = 'V658.4';
 
 	SaveTeudotDohot = null;
 
@@ -1783,7 +1783,7 @@ export class StoreService {
 	}
 
 	permanentlyDeleteTeudaFromBothOneStringAndTeuda(TeudaNum = '', TeudaNewNum = '') {
-		return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-database`, { params: { TeudaNum, TeudaNewNum, checkIfImageExistInServer: true } });
+		return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-database`, { params: { TeudaNum, TeudaNewNum } });
 	}
 
 	createAllProductsDictionary() {

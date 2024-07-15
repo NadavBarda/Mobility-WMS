@@ -6,8 +6,6 @@ import { BehaviorSubject, map, Observable, Subject, takeUntil } from 'rxjs';
 import { BrandResponse } from 'src/app/Interfaces/brand-response';
 import { ReturnHebrewDatePipe } from 'src/app/Pipes/return-date-hebrew.pipe';
 import { StoreService } from 'src/app/services/store.service';
-import { ExcelObject } from 'src/app/services/util.service';
-import { utils, writeFile } from 'xlsx';
 
 @Component({
 	selector: 'app-group-sales-all',

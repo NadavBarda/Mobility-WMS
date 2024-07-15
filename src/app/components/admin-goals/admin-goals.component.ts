@@ -835,9 +835,9 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 		if (title) {
 			dataObject.filename = title.textContent;
+			dataObject.filename = this._util.removeProblematicCharacters(dataObject.filename);
 		}
 
-		// const wb = utils.table_to_book(table, { sheet: dataObject.filename.slice(0, 31), cellStyles: true });
 		const wb = utils.book_new();
 		const dataToAddToWb = this.goals$.value;
 

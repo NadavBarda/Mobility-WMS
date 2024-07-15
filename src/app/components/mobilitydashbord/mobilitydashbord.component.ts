@@ -165,6 +165,21 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	pageTitle = `תמונת מצב - ${this._ss.CustomerInformation.CustName}`;
 
+	selectedTeudaToOpenPopup = null;
+	selectedTeudaToOpenPopupRemarks = [];
+	selectedTeudaTotals = {
+		TeudaQuantity: 0,
+		TeudaPackQuantity: 0,
+		TeudaBonusQuantity: 0,
+		TeudaPrice: 0,
+		TeudaItemDiscount: 0,
+		TeudaItemNetPrice: 0,
+		TeudaTotalRow: 0,
+		TeudaItemProfit: 0,
+	};
+	selectedTeudaTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', '', '', '', '', '', ''];
+	selectedTeudaWithEditTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow', ''];
+
 	ngOnInit(): void {
 		if (this.isTeudotForConfirm) {
 			this.pageTitle = 'תעודות לאישור';
@@ -386,6 +401,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				this.hasTeudaProfitColumn = res.recordset.some(teuda => teuda.TeudaProfit != undefined);
 				this.hasTeudaDeliveryCityColumn = res.recordset.some(teuda => teuda.TeudaDeliveryCity);
 				this.hasTeudaSupplyDateColumn = res.recordset.some(teuda => teuda.TeudaSupplyDate || teuda.SupplyDate);
+
+				if (this.hasTeudaProfitColumn) {
+					this.selectedTeudaTotalsArray[this.selectedTeudaTotalsArray.length - 2] = 'TeudaProfit';
+				}
 
 				//Dont respect query order in index.js
 				if (this._ss.CustomerInformation?.OrderByInDashboard !== '1') {
@@ -1199,20 +1218,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		window.location.reload();
 	}
 
-	selectedTeudaToOpenPopup = null;
-	selectedTeudaToOpenPopupRemarks = [];
-	selectedTeudaTotals = {
-		TeudaQuantity: 0,
-		TeudaPackQuantity: 0,
-		TeudaBonusQuantity: 0,
-		TeudaPrice: 0,
-		TeudaItemDiscount: 0,
-		TeudaItemNetPrice: 0,
-		TeudaTotalRow: 0,
-		TeudaItemProfit: 0,
-	};
-	selectedTeudaTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', '', '', '', '', '', ''];
-	selectedTeudaWithEditTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow', ''];
 	seeTeuda(TeudaNum, index) {
 		const teudaRemarkProperties = ['TeudaRemark1', 'TeudaRemark2', 'TeudaRemark3', 'TeudaRemark4', 'TeudaRemark5'];
 		this.selectedTeudaToOpenPopup = (this.isAutoluxb2bDashboard ? this.autoluxDisplayArray$.value : this.Teudot)[index];
@@ -1704,28 +1709,26 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	}
 
 	buildTotalTeuda(teudaArray, mode: 'edit' | 'openTeuda') {
-		const keys = ['TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow'];
-		if (mode === 'openTeuda') {
-			keys.push('TeudaItemProfit');
+		const keys = ['TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity'];
+		const startingObject = {
+			TeudaQuantity: 0,
+			TeudaPackQuantity: 0,
+			TeudaBonusQuantity: 0,
+			TeudaPrice: 0,
+			TeudaItemDiscount: 0,
+			TeudaItemNetPrice: 0,
+			TeudaTotalRow: 0,
+			TeudaItemProfit: 0,
+		};
+		if (this.hasTeudaProfitColumn && mode === 'openTeuda') {
+			startingObject['TeudaProfit'] = teudaArray?.[0].TeudaProfit;
 		}
-		this.selectedTeudaTotals = teudaArray.reduce(
-			(acc, curr) => {
-				for (const key of keys) {
-					acc[key] += +(curr[key] || 0);
-				}
+		this.selectedTeudaTotals = teudaArray.reduce((acc, curr) => {
+			for (const key of keys) {
+				acc[key] += +(curr[key] || 0);
+			}
 
-				return acc;
-			},
-			{
-				TeudaQuantity: 0,
-				TeudaPackQuantity: 0,
-				TeudaBonusQuantity: 0,
-				TeudaPrice: 0,
-				TeudaItemDiscount: 0,
-				TeudaItemNetPrice: 0,
-				TeudaTotalRow: 0,
-				TeudaItemProfit: 0,
-			},
-		);
+			return acc;
+		}, startingObject);
 	}
 }
