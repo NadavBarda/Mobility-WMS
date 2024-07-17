@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormBuilder, Validators, FormControl, FormGroup } from '@angular/forms';
+import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, Subject, Subscription, takeUntil } from 'rxjs';
 import { ReclamationReasonsResponse } from 'src/app/Interfaces/reclamations';
@@ -15,10 +15,9 @@ import { OrderState, Product2 } from 'src/app/Interfaces/all-products';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { TextService } from 'src/app/services/text.service';
 import { formatDecimalStringOrNumberToMaxThree, normalizeNumber, normalizeNumberToMaxThreeDecimal } from 'src/app/Utility/functions';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { ItemPacks } from 'src/app/Interfaces/SQL-morning-responses';
-import { DocMinTeudaService, MinDocTeuda, MinDocTeudaBaseWithAction, MinDocTeudaRecord, whataction } from 'src/app/services/doc-min-teuda.service';
+import { DocMinTeudaService, MinDocTeudaBaseWithAction } from 'src/app/services/doc-min-teuda.service';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { BackendCreditTerms } from 'src/app/Interfaces/credit-payment';
 import { B2bService } from 'src/app/services/b2b.service';
@@ -27,7 +26,6 @@ import { RECLAMATION_DOCTYPE, RECLAMATION_RALLYANCE_DOCTYPE } from 'src/app/Util
 import { DoctypeService } from 'src/app/services/doctype.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
-import { environment } from 'src/environments/environment';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { ClientService } from 'src/app/services/client.service';

@@ -1,10 +1,13 @@
-import { Directive, Input, ElementRef, OnChanges } from '@angular/core';
+import { Directive, Input, ElementRef, OnChanges, inject } from '@angular/core';
 import { StoreService } from '../services/store.service';
 
 @Directive({
 	selector: '[appGetBorderColor]',
 })
 export class GetBorderColorDirective implements OnChanges {
+	private element = inject(ElementRef);
+	private _ss = inject(StoreService);
+
 	@Input() TeudaPackQuantity;
 	@Input() TeudaQuantity;
 	@Input() TeudaBonusQuantity;
@@ -12,7 +15,7 @@ export class GetBorderColorDirective implements OnChanges {
 	@Input() IC;
 	@Input() CC;
 
-	constructor(private element: ElementRef, private _ss: StoreService) {}
+	constructor() {}
 
 	ngOnChanges() {
 		const el: HTMLDivElement = this.element.nativeElement;
