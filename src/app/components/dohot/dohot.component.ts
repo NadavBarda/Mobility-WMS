@@ -1,10 +1,8 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { icons } from 'src/app/Interfaces/assets';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { UserService } from 'src/app/services/user.service';

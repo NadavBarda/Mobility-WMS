@@ -2038,6 +2038,10 @@
 										<div class="order-product__item-present-block-title">מח אחרון</div>
 										<div class="order-product__item-present-block-price">{{ product.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
+									<div class="order-product__item-present-block" *ngIf="shouldB2BSeeCalculatedDiscountInfoDrawer">
+										<div class="order-product__item-present-block-title">הנחה מחושבת</div>
+										<div class="order-product__item-present-block-price">{{ (product.NetPrice / product.ShowPrice - 1) * -100 | number : '1.0-2' }}%</div>
+									</div>
 									<div
 										class="order-product__item-present-block"
 										(click)="ChangePriceClickLastPriceFunction(product, 'discount')"
@@ -2446,6 +2450,10 @@
 									<div class="order-product__item-present-block" (click)="ChangePriceClickLastPriceFunction(product, 'price')" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">מח אחרון</div>
 										<div class="order-product__item-present-block-price">{{ product.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
+									</div>
+									<div class="order-product__item-present-block" *ngIf="shouldB2BSeeCalculatedDiscountInfoDrawer">
+										<div class="order-product__item-present-block-title">הנחה מחושבת</div>
+										<div class="order-product__item-present-block-price">{{ (product.NetPrice / product.ShowPrice - 1) * -100 | number : '1.0-2' }}%</div>
 									</div>
 									<div
 										class="order-product__item-present-block"
@@ -2988,6 +2996,10 @@
 										<div class="order-product__item-present-block" (click)="ChangePriceClickLastPriceFunction(product, 'price')" *ngIf="!isB2BAgent">
 											<div class="order-product__item-present-block-title">מח אחרון</div>
 											<div class="order-product__item-present-block-price">{{ product.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
+										</div>
+										<div class="order-product__item-present-block" *ngIf="shouldB2BSeeCalculatedDiscountInfoDrawer">
+											<div class="order-product__item-present-block-title">הנחה מחושבת</div>
+											<div class="order-product__item-present-block-price">{{ (product.NetPrice / product.ShowPrice - 1) * -100 | number : '1.0-2' }}%</div>
 										</div>
 										<div
 											class="order-product__item-present-block"
@@ -4373,6 +4385,10 @@
 										<div class="order-product__item-present-block-title">מח אחרון</div>
 										<div class="order-product__item-present-block-price">{{ product.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
 									</div>
+									<div class="order-product__item-present-block" *ngIf="shouldB2BSeeCalculatedDiscountInfoDrawer">
+										<div class="order-product__item-present-block-title">הנחה מחושבת</div>
+										<div class="order-product__item-present-block-price">{{ (product.NetPrice / product.ShowPrice - 1) * -100 | number : '1.0-2' }}%</div>
+									</div>
 									<div
 										class="order-product__item-present-block"
 										(click)="ChangePriceClickLastPriceFunction(product, 'discount')"
@@ -4801,6 +4817,10 @@
 									<div class="order-product__item-present-block" (click)="ChangePriceClickLastPriceFunction(product, 'price')" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">מח אחרון</div>
 										<div class="order-product__item-present-block-price">{{ product.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
+									</div>
+									<div class="order-product__item-present-block" *ngIf="shouldB2BSeeCalculatedDiscountInfoDrawer">
+										<div class="order-product__item-present-block-title">הנחה מחושבת</div>
+										<div class="order-product__item-present-block-price">{{ (product.NetPrice / product.ShowPrice - 1) * -100 | number : '1.0-2' }}%</div>
 									</div>
 									<div
 										class="order-product__item-present-block"
@@ -5284,6 +5304,10 @@
 									<div class="order-product__item-present-block" (click)="ChangePriceClickLastPriceFunction(product, 'price')" *ngIf="!isB2BAgent">
 										<div class="order-product__item-present-block-title">מח אחרון</div>
 										<div class="order-product__item-present-block-price">{{ product.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
+									</div>
+									<div class="order-product__item-present-block" *ngIf="shouldB2BSeeCalculatedDiscountInfoDrawer">
+										<div class="order-product__item-present-block-title">הנחה מחושבת</div>
+										<div class="order-product__item-present-block-price">{{ (product.NetPrice / product.ShowPrice - 1) * -100 | number : '1.0-2' }}%</div>
 									</div>
 									<div
 										class="order-product__item-present-block"

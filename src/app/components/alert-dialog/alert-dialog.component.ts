@@ -1,4 +1,4 @@
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Inject, OnDestroy, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Alert, MsgType, MsgTypeText } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
@@ -9,11 +9,10 @@ import { AlertService } from 'src/app/services/alert.service';
 	styleUrls: ['./alert-dialog.component.scss'],
 })
 export class AlertDialogComponent implements OnDestroy, OnInit {
-	constructor(
-		private dialogRef: MatDialogRef<AlertDialogComponent>,
-		@Inject(MAT_DIALOG_DATA) public data: { alerts: Alert[]; confirmAction?: boolean; confirmActionWithoutCancel?: boolean },
-		private _alert: AlertService,
-	) {}
+	private dialogRef = inject(MatDialogRef<AlertDialogComponent>);
+	private _alert = inject(AlertService);
+
+	constructor(@Inject(MAT_DIALOG_DATA) public data: { alerts: Alert[]; confirmAction?: boolean; confirmActionWithoutCancel?: boolean }) {}
 
 	ngOnInit(): void {
 		if (this.shouldBlock) {

@@ -1,17 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
-import { compress, decompress } from 'lz-string';
-import { environment } from '../../../environments/environment';
+import { FormBuilder, Validators } from '@angular/forms';
 import { Password, UtilService } from 'src/app/services/util.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { AdminTypes, LoginUser } from 'src/app/Interfaces/users';
 import { CookieService } from 'ngx-cookie';
 import { AlertService } from 'src/app/services/alert.service';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
-import { customerInformationMockTest, customerInformationMockIdan88, userResponseMock } from './login-mock';
+import { customerInformationMockTest, userResponseMock } from './login-mock';
 import { StorageService } from 'src/app/services/storage.service';
 import { B2bService } from 'src/app/services/b2b.service';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
@@ -142,6 +139,7 @@ export class LoginComponent implements OnInit {
 
 	async Login(bool = false) {
 		this.AlreadyLogged = false;
+		this.online = window.navigator.onLine;
 
 		if (this.isLocalhost && bool) {
 			this.form.setValue({
@@ -209,7 +207,7 @@ export class LoginComponent implements OnInit {
 			return;
 		}
 
-		this._ss.GetCustInfo(customerNumberInput.trim()).subscribe(
+		this._ss.GetCustInfo({ CustomerNumber: customerNumberInput.trim(), agent: agentIdInput, mobilityPassword: passwordInput }).subscribe(
 			res => {
 				let overrideRes;
 
@@ -305,6 +303,11 @@ export class LoginComponent implements OnInit {
 				);
 			},
 			err => {
+				if (err.status === 404 && err.message) {
+					alert('מספר חברה לא תקין');
+					this.Loading = false;
+					return;
+				}
 				alert('תקלה בשרת');
 				this.ServerProblem = true;
 				this.Loading = false;

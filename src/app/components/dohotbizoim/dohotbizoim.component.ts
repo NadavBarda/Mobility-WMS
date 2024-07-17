@@ -3,8 +3,6 @@ import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { BaseComponent } from '../base-component/base.component';
 import { ReceiptsService } from 'src/app/services/receipts.service';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
-import { environment } from 'src/environments/environment';
 import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashboard-item.component';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 

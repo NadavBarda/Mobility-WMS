@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, NgModel, ValidatorFn, Validators } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
@@ -56,17 +56,17 @@ type ArrayValues = 'agents' | 'clients' | 'doctypes';
 	styleUrls: ['./alert-manager.component.scss'],
 })
 export class AlertManagerComponent implements OnInit, OnDestroy {
-	constructor(
-		public _ss: StoreService,
-		private router: Router,
-		private _fb: FormBuilder,
-		public _date: DateAdapter<any, 'he-il'>,
-		public _alert: AlertService,
-		public _loading: LoadingService,
-		private _acr: ActivatedRoute,
-		private _doctype: DoctypeService,
-		private _bottomPopup: BottomPopupService,
-	) {}
+	private _ss = inject(StoreService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	private dateAdapter = inject(DateAdapter<any, 'he-il'>);
+	private _alert = inject(AlertService);
+	private acr = inject(ActivatedRoute);
+	private _loading = inject(LoadingService);
+	private _doctype = inject(DoctypeService);
+	private _bottomPopup = inject(BottomPopupService);
+
+	constructor() {}
 
 	allAlerts: Alert[] = this._alert.Alerts;
 	allAlerts$ = new BehaviorSubject<Alert[]>(this.allAlerts);
@@ -123,7 +123,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	multiCompany = false;
 
-	form = this._fb.nonNullable.group({
+	form = this.fb.nonNullable.group({
 		Name: ['', Validators.required],
 		MsgType: [<typeof MsgType[keyof typeof MsgType]['msgType']>Object.values(MsgType)[0].msgType, Validators.required],
 		Msg: ['', Validators.required],
@@ -172,9 +172,9 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	shouldShowStatusSelection = !this.isOnlyAgentAlerts;
 
-	openNewAlertOnInit = this._acr.snapshot.queryParams['newAlert'];
+	openNewAlertOnInit = this.acr.snapshot.queryParams['newAlert'];
 
-	historyBackTwice = this._acr.snapshot.queryParams['backTwice'];
+	historyBackTwice = this.acr.snapshot.queryParams['backTwice'];
 
 	finishedSettingUpAllInformation$ = new BehaviorSubject<boolean>(false);
 
@@ -391,7 +391,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	}
 
 	setFormInteractivity() {
-		this._date.setLocale('he-il');
+		this.dateAdapter.setLocale('he-il');
 
 		const {
 			MsgType: MsgTypeControl,

@@ -3,7 +3,6 @@ import { Router } from '@angular/router';
 import { BaseComponent } from '../base-component/base.component';
 import { AgentGviaService } from 'src/app/services/agent-gvia.service';
 import { DebtByDateService } from 'src/app/services/debt-by-date.service';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashboard-item.component';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 

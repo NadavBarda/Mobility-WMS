@@ -27,6 +27,8 @@ export class B2bService {
 	canSeeDebtsAsB2B = new BehaviorSubject(false);
 	isB2BAgentAndSeeExtraInfo$ = new BehaviorSubject(false);
 
+	isB2BStockTake$ = new BehaviorSubject(false);
+
 	canClickOnProductExtraInfoTriangle$ = new BehaviorSubject(false);
 
 	isAdminUser$ = new BehaviorSubject(false);
@@ -47,6 +49,7 @@ export class B2bService {
 		this.admin$.subscribe(newValue => {
 			newValue &&= newValue.toLowerCase() as AdminTypes;
 			this.isB2BAgent$.next(newValue && newValue.includes('b2b'));
+			this.isB2BAgent$.next(newValue && newValue.includes('b2bsfira'));
 			this.isB2BAgentNoPricesAndNoParameters$.next(newValue && (newValue.includes('b2bp') || newValue.includes('b2bm')));
 			this.isB2BAgentAndNoDiscountsAndDates$.next(newValue && (newValue.includes('b2bei') || newValue.includes('b2bnh')));
 			this.isB2BAgentAndNoDiscountsAndDatesWithoutAlertWhenEnter$.next(this.isB2BAgentAndNoDiscountsAndDates$.value && newValue !== 'b2bei');

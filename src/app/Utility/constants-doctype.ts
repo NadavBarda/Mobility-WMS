@@ -22,6 +22,8 @@ export const DOCTYPE_DEFAULT_NAME: Record<number, string> = {
 export const RECLAMATION_DOCTYPE = 555;
 export const RECLAMATION_RALLYANCE_DOCTYPE = 1110;
 
+export const STOCKTAKE_DOCTYPE = 288;
+
 export const DEFAULT_DOCTYPE_BY_TYPE = {
 	virtual: DEFAULT_VIRTUAL_DOCTYPE,
 	order: DEFAULT_ORDER_DOCTYPE,

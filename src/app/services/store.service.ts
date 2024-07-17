@@ -151,7 +151,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V658.4';
+	VersionNumber = 'V658.5';
 
 	SaveTeudotDohot = null;
 
@@ -350,8 +350,10 @@ export class StoreService {
 	////////////////////////////////
 	//check CustNum User (0) ---> (בדיקת מספר חברה בשרת מוביליטי)
 
-	GetCustInfo(CustomerNumber) {
-		return this.http.get<ResponseFromExpress<CustomerInformation>>(this.environmentApiUrl + '/mobility/custinfo/' + CustomerNumber);
+	GetCustInfo(options: { CustomerNumber: string; agent: string; mobilityPassword: string }) {
+		const { CustomerNumber, agent, mobilityPassword } = options;
+		const params = new HttpParams().set('agent', agent).set('mobilityPassword', mobilityPassword);
+		return this.http.get<ResponseFromExpress<CustomerInformation>>(this.environmentApiUrl + '/mobility/custinfo/' + CustomerNumber, { params });
 
 		// return this.http.get("https://webclient.mobilityltd.net:3000"+'/mobility/custinfo/'+CustomerNumber)
 	}

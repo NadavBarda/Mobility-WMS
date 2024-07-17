@@ -1,9 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { BaseComponent } from '../base-component/base.component';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashboard-item.component';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 
