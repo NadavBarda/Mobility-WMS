@@ -1,15 +1,13 @@
-import { Component, OnInit, HostListener, Inject } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
-import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { DOCUMENT } from '@angular/common';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
+import { Component, OnInit } from '@angular/core';
+import { LOGO_TO_DISPLAY } from 'src/startup';
 @Component({
 	selector: 'app-auth',
 	templateUrl: './auth.component.html',
 	styleUrls: ['./auth.component.scss'],
 })
 export class AuthComponent implements OnInit {
+	constructor() {}
+
 	blockType = {
 		LoginForm: 'login-form',
 		HelpForm: 'help-form',
@@ -21,11 +19,11 @@ export class AuthComponent implements OnInit {
 	showSuccessBlock = false;
 	showCallBlock = false;
 
-	logo=MOBILITY_LOGO;
+	logo = '';
 
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
-
-	ngOnInit(): void {}
+	ngOnInit(): void {
+		this.logo = LOGO_TO_DISPLAY;
+	}
 
 	showHideForm(): void {
 		this.showHelpForm = !this.showHelpForm;

@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, NavigationStart, Router, Event as NavigationEvent, NavigationEnd, RouterEvent } from '@angular/router';
 import { decompress } from 'lz-string';
@@ -35,7 +35,13 @@ const valuesObject = {
 	styleUrls: ['./agent-gvia.component.scss'],
 })
 export class AgentGviaComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _util: UtilService, private _acr: ActivatedRoute, public _agentGvia: AgentGviaService) {}
+	_util = inject(UtilService);
+	_agentGvia = inject(AgentGviaService);
+	private _ss = inject(StoreService);
+	private router = inject(Router);
+	private acr = inject(ActivatedRoute);
+
+	constructor() {}
 
 	public AllClientsSearch;
 	public AgentsSalesAll: Gvia[] = this._agentGvia.AgentsSalesAll;
@@ -93,8 +99,8 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		if (this._acr.snapshot.queryParamMap.keys.length) {
-			this.clientid = this._acr.snapshot.queryParamMap.get('clientid');
+		if (this.acr.snapshot.queryParamMap.keys.length) {
+			this.clientid = this.acr.snapshot.queryParamMap.get('clientid');
 		}
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');

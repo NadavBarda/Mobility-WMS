@@ -1,10 +1,10 @@
-import { Component, OnInit, HostListener, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormBuilder, FormControl } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, combineLatest, interval, map, startWith, Subject, take, takeUntil, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, interval, map, Subject, take, takeUntil, throwError } from 'rxjs';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
@@ -28,20 +28,18 @@ import {
 } from 'src/app/Interfaces/truck-distribution';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { getTaskIdentifier, TEUDA_GROUP_B } from './methods';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { getOnlyDistinctValues, translateDateForSQLServer } from 'src/app/Utility/functions';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { AppStyleService } from 'src/app/services/app-style.service';
 import { TaskTextVisibilityPipe } from 'src/app/Pipes/task-text-visibility.pipe';
 import { LikutClientsWarehouseDialogComponent } from './likut-clients-warehouse-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
-import { AllDocTypes, DocTypesNumToName } from 'src/app/Interfaces/SQL-morning-responses';
+import { DocTypesNumToName } from 'src/app/Interfaces/SQL-morning-responses';
 import { RALLYANCE_RECLAMATION_APP_PATH } from 'src/app/services/reclamation.service';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { ClosePopupValues } from '../new-receipt/new-receipt.component';
 import { LOGO_TO_DISPLAY } from 'src/startup';
-// import { RallyanceReclamationPath } from 'src/app/Interfaces/reclamations';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';

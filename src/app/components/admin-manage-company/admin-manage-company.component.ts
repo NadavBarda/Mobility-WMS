@@ -2,9 +2,9 @@ import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { StoreService } from 'src/app/services/store.service';
+import { LOGO_TO_DISPLAY } from 'src/startup';
 
 @Component({
 	selector: 'app-admin-manage-company',
@@ -26,7 +26,7 @@ export class AdminManageCompanyComponent implements OnInit {
 
 	hasSpecials = false;
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);

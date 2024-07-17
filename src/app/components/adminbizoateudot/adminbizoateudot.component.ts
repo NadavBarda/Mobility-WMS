@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
@@ -16,7 +16,11 @@ import { TextService } from 'src/app/services/text.service';
 	styleUrls: ['./adminbizoateudot.component.scss'],
 })
 export class AdminbizoateudotComponent extends BaseComponent implements OnInit, OnDestroy {
-	constructor(public router: Router, public _fb: FormBuilder, public _text: TextService) {
+	private router = inject(Router);
+	private _text = inject(TextService);
+	private fb = inject(FormBuilder);
+
+	constructor() {
 		super();
 	}
 
@@ -84,7 +88,7 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 
 	maxVisitsLength = 0;
 
-	form = this._fb.group({
+	form = this.fb.group({
 		ClientSearch: ['', Validators.required],
 		FromDate: ['', Validators.required],
 		ToDate: ['', [Validators.required, Validators.min(this.minDate.getTime())]],
@@ -92,6 +96,8 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 		Agent: this.agentControl,
 		Page: this.numOfItemsPerPage,
 	});
+
+	packQuantityText = this._text.packQuantityText;
 
 	ngOnInit(): void {
 		this._ss.CompanyNumForDuplicate = null;

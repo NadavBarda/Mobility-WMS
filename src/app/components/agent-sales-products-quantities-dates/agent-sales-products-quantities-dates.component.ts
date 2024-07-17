@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
 import { Router } from '@angular/router';
@@ -20,7 +20,12 @@ const date = new Date(new Date().getFullYear(), new Date().getMonth(), new Date(
 	styleUrls: ['./agent-sales-products-quantities-dates.component.scss'],
 })
 export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _date: DateAdapter<any, 'he-IL'>, private _util: UtilService) {}
+	private _ss = inject(StoreService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	private dateAdapter = inject(DateAdapter<any, 'he-IL'>);
+
+	constructor() {}
 
 	dates = {
 		min: (() => {
@@ -31,7 +36,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 		max: new Date(),
 	};
 
-	form = this._fb.group({
+	form = this.fb.group({
 		// Company: ['', Validators.required],
 		Search: [''],
 		from: [new Date(date), Validators.required],
@@ -111,7 +116,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	productIDChosen = '';
 
 	ngOnInit(): void {
-		this._date.setLocale('he-IL');
+		this.dateAdapter.setLocale('he-IL');
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {

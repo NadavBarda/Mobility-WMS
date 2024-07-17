@@ -8,7 +8,6 @@ import { environment } from 'src/environments/environment';
 import { AgentGviaService } from 'src/app/services/agent-gvia.service';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { VisitsService } from 'src/app/services/visits.service';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { icons } from 'src/app/Interfaces/assets';
 import { DohotService } from 'src/app/services/dohot.service';
 import { LOGO_TO_DISPLAY } from 'src/startup';

@@ -1,9 +1,8 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { StoreService } from 'src/app/services/store.service';
+import { LOGO_TO_DISPLAY } from 'src/startup';
 
 @Component({
 	selector: 'app-admin-reports-company',
@@ -11,10 +10,9 @@ import { StoreService } from 'src/app/services/store.service';
 	styleUrls: ['./admin-reports-company.component.scss'],
 })
 export class AdminReportsCompanyComponent implements OnInit {
-
 	_ss = inject(StoreService);
 	router = inject(Router);
-	
+
 	constructor() {}
 
 	public HasMultipleCompanys;
@@ -22,7 +20,7 @@ export class AdminReportsCompanyComponent implements OnInit {
 	public online;
 	public ShowCompanys;
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
 
 	hasAgentSalesProductsQuantitiesDates = false;
 

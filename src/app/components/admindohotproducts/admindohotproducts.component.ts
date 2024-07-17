@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -10,7 +10,11 @@ import { decompress } from 'lz-string';
 	styleUrls: ['./admindohotproducts.component.scss'],
 })
 export class AdmindohotproductsComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	private _ss = inject(StoreService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+
+	constructor() {}
 
 	public form: FormGroup;
 
@@ -46,7 +50,7 @@ export class AdmindohotproductsComponent implements OnInit {
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this.form = this._fb.group({
+		this.form = this.fb.group({
 			ClientSearch: ['', Validators.required],
 			ProductSearch: ['', Validators.required],
 		});

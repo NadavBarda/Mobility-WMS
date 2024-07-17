@@ -1,8 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { compress, decompress } from 'lz-string';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
+import { decompress } from 'lz-string';
 import { StoreService } from 'src/app/services/store.service';
 import { UserService } from 'src/app/services/user.service';
 import { LOGO_TO_DISPLAY } from 'src/startup';
