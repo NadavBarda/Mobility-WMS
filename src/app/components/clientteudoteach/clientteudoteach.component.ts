@@ -18,11 +18,11 @@ import { DailyReportEachTeuda } from 'src/app/Interfaces/SQL-reports-responses';
 	styleUrls: ['./clientteudoteach.component.scss'],
 })
 export class ClientteudoteachComponent implements OnInit, OnDestroy, AfterViewInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) { }
+	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
 
 	@ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
 
-	public EachClientEachOrder:DailyReportEachTeuda[] = this._ss.EachClientEachOrder;
+	public EachClientEachOrder: DailyReportEachTeuda[] = this._ss.EachClientEachOrder;
 	eachClientEachOrder$ = new BehaviorSubject(this.EachClientEachOrder);
 	eachClientEachOrderDisplay$ = this.eachClientEachOrder$.asObservable();
 	addressToDisplay =
@@ -108,9 +108,9 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy, AfterViewIn
 						this.canReplicateTeuda = JSON.parse(recordset[0].DATAString);
 						console.log({ rep: this.canReplicateTeuda });
 					}
-				} catch (error) { }
+				} catch (error) {}
 			},
-			err => { },
+			err => {},
 		);
 	}
 
@@ -131,9 +131,8 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy, AfterViewIn
 				if (!search) return orders;
 
 				return genericSearchingFunctionWithoutNullChecks(search, orders, ['ProductName', 'ProductId']);
-
-				
-			}));
+			}),
+		);
 	}
 
 	//can't have .filter in ngif in template

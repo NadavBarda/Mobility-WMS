@@ -88,6 +88,7 @@ import { CanLeaveTeudaPageGuard } from './Guards/can-leave-teuda-page.guard';
 import { LikutWarehouseReportsComponent } from './components/likut-warehouse-reports/likut-warehouse-reports.component';
 import { ClientWalkOrderComponent } from './components/client-walk-order/client-walk-order.component';
 import { TruckDistributionNavigation, TRUCK_DISTRIBUTION_COMPONENTS, TRUCK_DISTRIBUTION_ROUTES } from './Interfaces/truck-distribution';
+import { MfaComponent } from './components/mfa/mfa.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -312,6 +313,7 @@ const routes: Routes = [
 
 	//m
 	{ path: 'manage-alerts', component: AlertManagerComponent, title: `${HOST} - Alerts` },
+	{ path: 'mfa', component: MfaComponent, title: `${HOST} - Authenticate` },
 	{ path: 'mobilitydashbord', component: MobilitydashbordComponent, title: `${HOST} - Dashboard` },
 	{ path: 'mobilitydashbord-B2B', component: MobilitydashbordComponent },
 	{ path: 'mobilitydashbord-B2B-autolux', component: MobilitydashbordComponent },

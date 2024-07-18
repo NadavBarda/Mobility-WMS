@@ -248,7 +248,7 @@ export class DailyReportEachComponent implements OnInit, OnDestroy, AfterViewIni
 				Duplicate: 'false',
 				DuplicateOrder: 'true',
 				IfChangePriceOrDisc: original.IfChangePriceOrDisc,
-				PriceInInput: original.Price,
+				PriceInInput: original.PriceInInput,
 				TeudaNum: newDate.getTime() + '000' + this._ss.AgentIdConnected,
 				TeudaCreateDate: newDate.toISOString(),
 				basePrice: original.basePrice || original.ShowPrice || original.PermPrice,

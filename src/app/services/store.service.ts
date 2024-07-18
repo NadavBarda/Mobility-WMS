@@ -83,6 +83,7 @@ import { createEmptyMsSQLResponse } from '../Utility/functions';
 import { Teuda } from '../Interfaces/teuda';
 import { Product2 } from '../Interfaces/all-products';
 import { DailyOrder } from '../Interfaces/order';
+import { MFAResponse, MFA_BYPASS_PASSWORD } from '../Interfaces/MFA-responses';
 
 type RequestArguementsWithBody = { path: string; body: Record<string, any>; params?: HttpParams };
 type RequestArguementsWithoutBody = { path: string; params?: HttpParams };
@@ -285,6 +286,12 @@ export class StoreService {
 	clientRemarks: Record<string, string>;
 	openRemarksOnClientCardEntry = false;
 
+	mfaInfo = {
+		customerNumber: '',
+		agent: '',
+		mobilityPassword: '',
+	};
+
 	// TODO implement this
 	DailyOrder$ = new BehaviorSubject<DailyOrder[][]>(localStorage.getItem('DailyOrder') ? (JSON.parse(localStorage.getItem('DailyOrder')) as { Order: DailyOrder[] }[]).map(order => order.Order) : []);
 	clientWithOrderToday$ = this.DailyOrder$.pipe(
@@ -350,8 +357,8 @@ export class StoreService {
 	////////////////////////////////
 	//check CustNum User (0) ---> (בדיקת מספר חברה בשרת מוביליטי)
 
-	GetCustInfo(options: { CustomerNumber: string; agent?: string; mobilityPassword?: string }) {
-		const { CustomerNumber, agent, mobilityPassword } = options;
+	GetCustInfo(options: { CustomerNumber: string; agent?: string; mobilityPassword?: string; bypassMFA?: boolean }) {
+		const { CustomerNumber, agent, mobilityPassword, bypassMFA } = options;
 		let params = new HttpParams();
 		if (agent) {
 			params = params.set('agent', agent);
@@ -359,9 +366,20 @@ export class StoreService {
 		if (mobilityPassword) {
 			params = params.set('mobilityPassword', mobilityPassword);
 		}
-		return this.http.get<ResponseFromExpress<CustomerInformation>>(this.environmentApiUrl + '/mobility/custinfo/' + CustomerNumber, { params });
+		if (bypassMFA) {
+			params = params.set('bypassMFA', MFA_BYPASS_PASSWORD);
+		}
+		return this.http.get<ResponseFromExpress<CustomerInformation> | { success: true }>(this.environmentApiUrl + '/mobility/custinfo/' + CustomerNumber, { params });
 
 		// return this.http.get("https://webclient.mobilityltd.net:3000"+'/mobility/custinfo/'+CustomerNumber)
+	}
+
+	loginWithMFA(body: { custnum: string; agent: string; mobilityPassword: string; mfaPassword: string }) {
+		const { agent, mobilityPassword, custnum, mfaPassword } = body;
+
+		let params = new HttpParams().set('agent', agent).set('mobilityPassword', mobilityPassword).set('mfaPassword', mfaPassword).set('custnum', custnum);
+
+		return this.http.get<MFAResponse>(this.environmentApiUrl + '/mobility/mfa/login', { params });
 	}
 
 	//Login User (1) ---> (התחברות למערכת)
@@ -1003,6 +1021,13 @@ export class StoreService {
 
 		return this.get<ProductCommentSelect>(`mobil/hearotforparit/${this.OneClientInfo.company}/${this.AgentIdConnected}/${ProductId}`);
 	}
+
+	// getClientExtraData(clientid: string) {
+	// 	clientid = encodeURIComponent(clientid);
+
+	// 	return this.get(`mobil/get-client-extra-data/${clientid}`);
+	// }
+
 	//headers type dohot for agent (61) ---> (כותרות דוחות לסוכן)
 
 	DinamicDohotFirst() {
