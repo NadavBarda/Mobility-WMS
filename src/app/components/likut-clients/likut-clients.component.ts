@@ -367,7 +367,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			try {
 				await new Promise<void>(resolve => {
 					this._ss
-						.GetCustInfo(this._ss.CustomerInformation.CustNum)
+
+					.GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum })
 						.pipe(catchError(() => throwError(() => resolve())))
 						.subscribe({
 							next: (res: any) => {

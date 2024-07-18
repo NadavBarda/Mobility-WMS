@@ -506,7 +506,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	async updateCustomerInformation() {
 		return await new Promise<void>(resolve => {
-			this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).subscribe({
+			this._ss.GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum }).subscribe({
 				next: (res: any) => {
 					console.log('got custinfo');
 					const custinfo = res.recordset;
@@ -686,7 +686,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this._ss.closeMenu();
 		this.Loading = true;
 
-		this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).subscribe(
+		this._ss.GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum }).subscribe(
 			res => {
 				this.Loading = false;
 
