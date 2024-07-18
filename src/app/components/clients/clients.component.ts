@@ -34,6 +34,7 @@ import {
 	DEFAULT_VIRTUAL_DOCTYPE,
 	DOCTYPE_DEFAULT_NAME,
 	SPECIAL_RESERVED_ORDER_DOCTYPES,
+	STOCKTAKE_DOCTYPE,
 } from 'src/app/Utility/constants-doctype';
 import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { ReclamationService } from 'src/app/services/reclamation.service';
@@ -66,7 +67,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	_receipts = inject(ReceiptsService);
 	_b2b = inject(B2bService);
 
-	// private _device = inject(DeviceInfoService);
 	private _doctype = inject(DoctypeService);
 	private fb = inject(FormBuilder);
 	private _docMin = inject(DocMinTeudaService);
@@ -688,7 +688,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		if (this._b2b.isB2BAgent$.value || this.isCatalogAgent) {
 			if (this.AllClients.length === 1) {
-				this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
+				let DocType = this.AllClients[0].DocType;
+				const shouldOverrideDoctype = localStorage.getItem('StockTakeNextOrder');
+				if (shouldOverrideDoctype) {
+					DocType = STOCKTAKE_DOCTYPE;
+				}
+				this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, DocType, this.AllClients[0].DocTypeName);
 			}
 			return;
 		}
@@ -4233,11 +4238,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.Status = 'מעדכן נתונים...';
 			await new Promise<void>(resolve => {
 				this._ss
-					.GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum })
+					.GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum, bypassMFA: true })
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
 						next: res => {
-							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
+							if (res === 'ConnectionError' || res === 'RequestError' || 'success' in res || !res.recordset) return resolve();
 
 							this._ss.CustomerInformation = res.recordset[0];
 

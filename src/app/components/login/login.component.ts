@@ -13,6 +13,7 @@ import { StorageService } from 'src/app/services/storage.service';
 import { B2bService } from 'src/app/services/b2b.service';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { LOGO_TO_DISPLAY } from 'src/startup';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 
 @Component({
 	selector: 'app-login',
@@ -31,6 +32,7 @@ export class LoginComponent implements OnInit {
 		private _user: UserService,
 		private _storage: StorageService,
 		private _b2b: B2bService,
+		private _bottomPopup: BottomPopupService,
 	) {}
 
 	public form = this._fb.nonNullable.group({
@@ -210,6 +212,23 @@ export class LoginComponent implements OnInit {
 		this._ss.GetCustInfo({ CustomerNumber: customerNumberInput.trim(), agent: agentIdInput, mobilityPassword: passwordInput }).subscribe(
 			res => {
 				let overrideRes;
+
+				if (typeof res === 'string') {
+					alert('תקלה בשרת');
+					this.Loading = false;
+					return;
+				}
+
+				if ('success' in res) {
+					this.router.navigate(['mfa'], { skipLocationChange: true });
+					this._ss.mfaInfo = {
+						agent: agentIdInput,
+						customerNumber: customerNumberInput,
+						mobilityPassword: passwordInput,
+					};
+					this._bottomPopup.show('אנא הזן קוד האימות שנשלח אליך');
+					return;
+				}
 
 				this._ss.CustomerInformation = overrideRes || res;
 				this._ss.CustomerInformation = this._ss.CustomerInformation.recordset;
