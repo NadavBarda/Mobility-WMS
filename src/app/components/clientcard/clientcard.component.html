@@ -20,14 +20,23 @@
 		<!-- client info for all client profile page -->
 		<section class="client-info" [ngStyle]="{ 'marginTop.px': !isPartOfPopup ? 100 : null }">
 			<div class="content">
-				<div class="row">
-					<div class="client-info__title col">
-						{{ this.OneClientInfo.Client_Name }}
+				<div class="flex justify-between rtl">
+					<div class="client-info-right">
+						<div class="row">
+							<div class="client-info__title col">
+								{{ this.OneClientInfo.Client_Name }}
+							</div>
+						</div>
+						<div class="client-info__block row">
+							<div class="client-info__number col">
+								{{ this.OneClientInfo.ClientId }}
+							</div>
+						</div>
 					</div>
-				</div>
-				<div class="client-info__block row">
-					<div class="client-info__number col">
-						{{ this.OneClientInfo.ClientId }}
+					<div class="client-info-left" *ngIf="clientExtraData.length">
+						<button mat-icon-button color="primary" (click)="handleOpenClientExtraDataPopup()">
+							<mat-icon svgIcon="mobility-info"></mat-icon>
+						</button>
 					</div>
 				</div>
 			</div>

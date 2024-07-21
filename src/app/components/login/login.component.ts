@@ -226,7 +226,6 @@ export class LoginComponent implements OnInit {
 						customerNumber: customerNumberInput,
 						mobilityPassword: passwordInput,
 					};
-					this._bottomPopup.show('אנא הזן קוד האימות שנשלח אליך');
 					return;
 				}
 

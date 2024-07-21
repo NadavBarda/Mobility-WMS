@@ -181,6 +181,7 @@ import { CountToTextPipe } from './Pipes/count-to-text.pipe';
 import { KanbanAssignmentNewTaskPopupComponent } from './components/kanban-assignment/kanban-assignment-new-task-popup/kanban-assignment-new-task-popup.component';
 import { ButtonComponent } from './components/button/button.component';
 import { MfaComponent } from './components/mfa/mfa.component';
+import { ClientExtraDataComponent } from './components/clientcard/client-extra-data/client-extra-data.component';
 
 @NgModule({
 	declarations: [
@@ -344,6 +345,7 @@ import { MfaComponent } from './components/mfa/mfa.component';
   KanbanAssignmentNewTaskPopupComponent,
   ButtonComponent,
   MfaComponent,
+  ClientExtraDataComponent,
 	],
 	imports: [
 		BrowserModule,

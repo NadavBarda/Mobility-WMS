@@ -62,6 +62,7 @@ import {
 	AdminAgentsSalesThird,
 	AgentGoals,
 	BIReports,
+	ClientExtraData,
 	GetAllPrices,
 	ProductCommentSelect,
 	Reasons,
@@ -152,7 +153,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V658.6';
+	VersionNumber = 'V658.7';
 
 	SaveTeudotDohot = null;
 
@@ -1022,11 +1023,13 @@ export class StoreService {
 		return this.get<ProductCommentSelect>(`mobil/hearotforparit/${this.OneClientInfo.company}/${this.AgentIdConnected}/${ProductId}`);
 	}
 
-	// getClientExtraData(clientid: string) {
-	// 	clientid = encodeURIComponent(clientid);
+	getClientExtraData(options: { clientid: string; agentid?: string; company?: number }) {
+		const clientid = encodeURIComponent(options.clientid);
+		const agentid = options.agentid || this.AgentIdConnected;
+		const company = options.company || this.OneClientInfo.company || 1;
 
-	// 	return this.get(`mobil/get-client-extra-data/${clientid}`);
-	// }
+		return this.get<ClientExtraData>(`mobil/user/clientcomments/${clientid}/${agentid}/${company}`);
+	}
 
 	//headers type dohot for agent (61) ---> (כותרות דוחות לסוכן)
 

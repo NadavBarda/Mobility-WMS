@@ -357,3 +357,14 @@ export type DashbordTeudot = {
 	TeudaShowDate: string;
 	TeudaShowTime: string;
 };
+
+export interface ClientExtraData {
+	AgentID: string;
+	ClientID: string;
+	HeadLineStr: string;
+	DataLineStr: string;
+	IfUrl: string;
+	orderby: number;
+	company: number;
+	InternalUrl: string;
+}

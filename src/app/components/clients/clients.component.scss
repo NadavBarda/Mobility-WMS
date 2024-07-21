@@ -218,6 +218,7 @@
 			background-image: url('/assets/images/shop-return/info-icon.svg');
 			background-repeat: no-repeat;
 			background-size: cover;
+			color:black;
 			cursor: pointer;
 		}
 	}
@@ -2244,15 +2245,14 @@ tr {
 
 .shop__card__with-color {
 	--color: transparent;
-}
-
-.shop__card__with-color::after {
-	content: '';
-	width: 17px;
-	height: calc(100% + 12px);
-	background: var(--color);
-	position: absolute;
-	right: -6px;
-	top: -6px;
-	border-radius: 17px 0 0 18px;
+	&::after {
+		content: '';
+		width: 17px;
+		height: calc(100% + 12px);
+		background: var(--color);
+		position: absolute;
+		right: -6px;
+		top: -6px;
+		border-radius: 17px 0 0 18px;
+	}
 }
