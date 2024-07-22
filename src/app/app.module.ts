@@ -182,6 +182,7 @@ import { KanbanAssignmentNewTaskPopupComponent } from './components/kanban-assig
 import { ButtonComponent } from './components/button/button.component';
 import { MfaComponent } from './components/mfa/mfa.component';
 import { ClientExtraDataComponent } from './components/clientcard/client-extra-data/client-extra-data.component';
+import { OpenOrdersReportComponent } from './components/open-orders-report/open-orders-report.component';
 
 @NgModule({
 	declarations: [
@@ -346,6 +347,7 @@ import { ClientExtraDataComponent } from './components/clientcard/client-extra-d
   ButtonComponent,
   MfaComponent,
   ClientExtraDataComponent,
+  OpenOrdersReportComponent,
 	],
 	imports: [
 		BrowserModule,

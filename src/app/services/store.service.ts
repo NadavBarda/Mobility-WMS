@@ -13,7 +13,7 @@ import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
 import { specialPostBody, specialPatchBodyEdit, Special, SpecialsFather, SpecialsSon, SpecialsFatherSon, SpecialsFatherSonObj } from './../Interfaces/special';
 import { GroupSales } from '../components/group-sales-all/GroupSales';
 import { ClientGoals, ClientGoalsYearly, GroupGoals } from '../Interfaces/goals';
-import { BizoimClientResponse } from '../Interfaces/agent-sales-quantities';
+import { BizoimClientResponse, BizoimConcentratedClients } from '../Interfaces/agent-sales-quantities';
 import { AdminTypes, LoginUser, Submanagers, Users } from '../Interfaces/users';
 import { Alert, AlertInDatabase, AlertPostBody } from '../Interfaces/alerts';
 import {
@@ -64,6 +64,7 @@ import {
 	BIReports,
 	ClientExtraData,
 	GetAllPrices,
+	OpenOrdersResponse,
 	ProductCommentSelect,
 	Reasons,
 	SeeOneHov,
@@ -1363,6 +1364,36 @@ export class StoreService {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-concentrated-sales-per-agents`, { params });
 	}
 
+	getAgentSalesProductsQuantitiesDatesConcentratedByProduct(clientID: string, options: { from?: Date | string; to?: Date | string; agents?: string | string[]; groupAgents?: boolean } = {}) {
+		const client = encodeURIComponent(clientID);
+		let { from, to, agents, groupAgents } = options;
+		let params = new HttpParams();
+
+		if (from) {
+			if (from instanceof Date) {
+				from = from.toISOString();
+			}
+			params = params.set('from', from);
+		}
+
+		if (to) {
+			if (to instanceof Date) {
+				to = to.toISOString();
+			}
+			params = params.set('to', to);
+		}
+
+		if (agents) {
+			params = params.set('agents', Array.isArray(agents) ? agents.join(',') : agents);
+		}
+
+		if (groupAgents) {
+			params = params.set('groupAgents', 'true');
+		}
+
+		return this.get<BizoimConcentratedClients>(`mobil/reports/get-concentrated-sales-per-agents/${client}`, params);
+	}
+
 	handleGetReasonsOfSelectForReclamation() {
 		return this.http.get<SQLResponse<ReclamationReasonsResponse>>(`${this.CustomerInformation.CustServer}/mobil/reclamation/get-reasons`);
 	}
@@ -1711,6 +1742,23 @@ export class StoreService {
 
 	patchMultipleClientWalkOrder(body: { lines: ClientWalkOrderPatchBody[] }) {
 		return this.patch(`mobil/reports/maslul/client-walk-order/multiple`, body);
+	}
+
+	getOpenedOrders(arguements: { agentId?: string; company?: string | number; OrderNum?: string } = {}) {
+		const { agentId, company, OrderNum } = arguements;
+		let params = new HttpParams();
+		let endpoint = 'mobil/reports/not-fulfilled';
+		if (agentId) {
+			params = params.set('agentId', agentId);
+		}
+		if (company) {
+			params = params.set('company', company.toString());
+		}
+		if (OrderNum) {
+			endpoint += `/${OrderNum}`;
+		}
+
+		return this.get<OpenOrdersResponse>(endpoint, params);
 	}
 
 	//=====================================================================================================================================================================================================================================================================>

@@ -295,6 +295,12 @@
 							</div>
 							<span class="report-dashboard__item-text">תעודות לאישור</span>
 						</div>
+						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['reports', 'open-orders-admin'])" *ngIf="hasNotFulfilled">
+							<div class="report-dashboard__item-photo image">
+								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+							</div>
+							<span class="report-dashboard__item-text">תעודות שלא סופקו</span>
+						</div>
 					</div>
 				</ng-template>
 			</div>
