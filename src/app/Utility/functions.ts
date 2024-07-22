@@ -323,3 +323,7 @@ export function getDateAsID() {
 		.split(/[-: T]/)
 		.join('');
 }
+
+export function isWindow(obj: unknown): obj is Window {
+	return obj === window;
+}

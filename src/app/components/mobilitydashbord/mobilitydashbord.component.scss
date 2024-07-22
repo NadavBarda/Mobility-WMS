@@ -1670,3 +1670,12 @@ section.sticky-headers {
 		top: 62%;
 	}
 }
+
+.virtual-viewport {
+	width: var(--mobilitydashbord-cdk-width, 90%);
+	height: var(--mobilitydashbord-cdk-height, 93%);
+	position: absolute;
+	top: var(--mobilitydashbord-cdk-top, 40px);
+	left: var(--mobilitydashbord-cdk-left, 70px);
+	transition: 0.3s;
+}

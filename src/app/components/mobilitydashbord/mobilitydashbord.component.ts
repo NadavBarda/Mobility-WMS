@@ -5,7 +5,7 @@ import { FormGroup, FormBuilder, Validators, AbstractControl, FormControl } from
 import { decompress } from 'lz-string';
 // import jspdf from 'jspdf';
 // import html2canvas from 'html2canvas';
-import { BehaviorSubject, combineLatest, debounceTime, distinctUntilChanged, fromEvent, map, Observable, startWith, Subject, Subscription, take, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, debounceTime, distinctUntilChanged, filter, fromEvent, map, Observable, startWith, Subject, Subscription, take, takeUntil } from 'rxjs';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { environment } from 'src/environments/environment';
 import { TextService } from 'src/app/services/text.service';
@@ -17,6 +17,8 @@ import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { DashbordTeudot, TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-reports-responses';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { UserService } from 'src/app/services/user.service';
+import { isWindow } from 'src/app/Utility/functions';
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 
 const TEUDA_TYPES = {
 	'11': 'הזמנה',
@@ -180,6 +182,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	selectedTeudaTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', '', '', '', '', '', ''];
 	selectedTeudaWithEditTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow', ''];
 
+	@ViewChild('thead') thead: ElementRef<HTMLTableSectionElement>;
+
 	ngOnInit(): void {
 		if (this.isTeudotForConfirm) {
 			this.pageTitle = 'תעודות לאישור';
@@ -279,9 +283,13 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 		if (environment.development) {
 			fromEvent(window, 'resize')
-				.pipe(takeUntil(this.destroy$))
-				.subscribe((evt: any) => {
-					this.windowWidth = evt.currentTarget.innerWidth;
+				.pipe(
+					takeUntil(this.destroy$),
+					map(e => (isWindow(e.currentTarget) ? e.currentTarget : false)),
+				)
+				.subscribe(wind => {
+					if (!wind) return;
+					this.windowWidth = wind.innerWidth;
 				});
 		}
 
@@ -353,6 +361,14 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				height *= 2.2;
 			}
 			this.tableHeight = height + 'px';
+
+			const root = document.querySelector<HTMLElement>(':root');
+
+			if (!root) return;
+
+			root.style.setProperty('--mobilitydashbord-cdk-height', `calc(99vh - ${this.thead.nativeElement.offsetHeight}px - ${height}px)`);
+			root.style.setProperty('--mobilitydashbord-cdk-top', `${this.thead.nativeElement.offsetHeight}px`);
+
 		}, 0);
 	}
 
