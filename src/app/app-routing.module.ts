@@ -89,6 +89,7 @@ import { LikutWarehouseReportsComponent } from './components/likut-warehouse-rep
 import { ClientWalkOrderComponent } from './components/client-walk-order/client-walk-order.component';
 import { TruckDistributionNavigation, TRUCK_DISTRIBUTION_COMPONENTS, TRUCK_DISTRIBUTION_ROUTES } from './Interfaces/truck-distribution';
 import { MfaComponent } from './components/mfa/mfa.component';
+import { OpenOrdersReportComponent } from './components/open-orders-report/open-orders-report.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -354,6 +355,8 @@ const routes: Routes = [
 			{ path: 'brands-admin', component: BrandsTableComponent },
 			{ path: 'group-sales', component: GroupSalesAllComponent },
 			{ path: 'group-sales-admin', component: GroupSalesAllComponent },
+			{ path: 'open-orders', component: OpenOrdersReportComponent },
+			{ path: 'open-orders-admin', component: OpenOrdersReportComponent },
 			{ path: 'sales-vs-returns', component: SalesVsReturnsComponent },
 			{ path: 'yaad-gvia-agent', component: YaadGviaReportComponent },
 			{ path: 'yaad-gvia-admin', component: YaadGviaReportComponent },

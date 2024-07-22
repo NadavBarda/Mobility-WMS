@@ -368,3 +368,19 @@ export interface ClientExtraData {
 	company: number;
 	InternalUrl: string;
 }
+
+export type OpenOrdersResponse = {
+	ClientId: string;
+	ClientName: string;
+	OrderNum: string;
+	OrderType: number;
+	OrderTypeName: string;
+	OrderDate: string;
+	ProductId: string;
+	ProductName: string;
+	Quantitiy: number;
+	Price: number;
+	Discount: number;
+	AgentId: string;
+	Company: string;
+};
