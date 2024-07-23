@@ -1116,9 +1116,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		const { DocType } = this._ss;
 
 		if (!hearaID) {
-			this.HearaNewOrder = remark;
+			this.HearaNewOrder = remark ? remark.slice(0, this.maxRemarkLength) : '';
 		} else {
-			this._ss['HearaNewOrder' + hearaID] = remark;
+			this._ss['HearaNewOrder' + hearaID] = remark ? remark.slice(0, this.maxRemarkLength) : '';
 		}
 
 		localStorage.setItem(`HearaNewOrder${hearaID}${ClientId}${DocType}${company}`, remark);
@@ -1366,6 +1366,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 		if (this._ss.CustNum === '10159') {
 			this.HearaNewOrder += '-' + this.HearaExtra.map(heara => heara.HearaCommet).join('-');
+			this.HearaNewOrder = this.HearaNewOrder.slice(0, this.maxRemarkLength);
 		}
 
 		const hasCustomRemarks = !!this._ss.HearotHeadForTeuda?.length;
