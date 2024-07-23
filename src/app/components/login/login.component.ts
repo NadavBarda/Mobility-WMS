@@ -14,6 +14,7 @@ import { B2bService } from 'src/app/services/b2b.service';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
 	selector: 'app-login',
@@ -59,7 +60,7 @@ export class LoginComponent implements OnInit {
 
 	public Privacy = false;
 
-	isLocalhost;
+	isDevelopment = environment.development;
 
 	cookieState: Record<string, string>;
 	get skipPasswordCheckAndLoginCheck() {
@@ -70,8 +71,6 @@ export class LoginComponent implements OnInit {
 
 	ngOnInit(): void {
 		this.online = window.navigator.onLine;
-
-		this.isLocalhost = !!location?.href?.includes('localhost');
 
 		window.scrollTo(0, 0);
 
@@ -143,7 +142,7 @@ export class LoginComponent implements OnInit {
 		this.AlreadyLogged = false;
 		this.online = window.navigator.onLine;
 
-		if (this.isLocalhost && bool) {
+		if (this.isDevelopment && bool) {
 			this.form.setValue({
 				AgentId: this.form.controls['AgentId'].value || '10',
 				Password: '0',
@@ -209,7 +208,9 @@ export class LoginComponent implements OnInit {
 			return;
 		}
 
-		this._ss.GetCustInfo({ CustomerNumber: customerNumberInput.trim(), agent: agentIdInput, mobilityPassword: passwordInput }).subscribe(
+		const bypassMFA = this.isDevelopment;
+
+		this._ss.GetCustInfo({ CustomerNumber: customerNumberInput.trim(), agent: agentIdInput, mobilityPassword: passwordInput, bypassMFA }).subscribe(
 			res => {
 				let overrideRes;
 
@@ -267,7 +268,7 @@ export class LoginComponent implements OnInit {
 						if (
 							verifiedUser.Logged === '1' &&
 							this._b2b.shouldStopLoginIfAlreadyLoggedIn$.value &&
-							!this.isLocalhost &&
+							!this.isDevelopment &&
 							!this.skipPasswordCheckAndLoginCheck &&
 							(this._ss.CustomerInformation.CustExtra4 === '1' ||
 								(this._ss.CustomerInformation.CustExtra4 === '2' && !this._b2b.isAdminUser$.value && !this._b2b.isB2BAgent$.value) ||
@@ -284,7 +285,7 @@ export class LoginComponent implements OnInit {
 							!this._b2b.isB2BAgent$.value &&
 							!this._b2b.shouldStopLoginIfAlreadyLoggedIn$.value &&
 							!this.skipPasswordCheckAndLoginCheck &&
-							!this.isLocalhost
+							!this.isDevelopment
 						) {
 							const pass = prompt('יש צורך בסיסמה נוספת. אנא צור קשר עם חברת מוביליטי 050-8992950');
 							const getPass = await this._util.getPasswordPIN({ AgentID: agentIdInput, CompanyNumber: customerNumberInput, company: 1, action: Password.generateLoginPassword, length: 6 });
