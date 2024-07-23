@@ -1,3 +1,16 @@
+@use '../../../../variables' as *;
+@use '../../../../mixins' as *;
+
 :host {
-    display: table-row;
+	display: table-row;
+}
+
+td {
+	border: 1px solid #dddddd;
+	text-align: center;
+	padding: 8px;
+	width: 6.25rem;
+	min-width: 6.25rem;
+	max-width: 6.25rem;
+	word-break: break-word;
 }

@@ -363,6 +363,8 @@ export type DashbordTeudot = {
 	TeudaTypeName?: string;
 	TeudaDeliveryCity?: string;
 	CompanyName?: string;
+	TruckNum?: string;
+	PrintStatus?: number;
 };
 
 export interface ClientExtraData {
