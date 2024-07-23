@@ -92,6 +92,8 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	Second = false;
 	Third = false;
 
+	shouldSecondTableShow$ = combineLatest([this.BizoimClients$, this.BizoimConcentratedClients$]).pipe(map(([clients, concentratedClients]) => !!(clients.length || concentratedClients.length)));
+
 	isConcentrated = location.pathname.includes('concentrated');
 
 	isOrders = location.pathname.includes('orders');
@@ -177,14 +179,9 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 						.catch(err => console.log(err));
 				}
 				if (getConcentratedSales.status === 'fulfilled' && getConcentratedSales.value.status !== 404) {
-					getConcentratedSales.value
-						.json()
-						.then(bod => {
-							if (bod.msg) {
-								this.hasGetAgentSalesNextQueryConcentrated = true;
-							}
-						})
-						.catch(err => console.log(err));
+					if (getConcentratedSales.value.ok) {
+						this.hasGetAgentSalesNextQueryConcentrated = true;
+					}
 				}
 			})
 			.catch(err => {
@@ -501,7 +498,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 					this.First = false;
 					window.scrollTo(0, 0);
 
-					this.refreshSubjects('BizoimClients');
+					this.refreshSubjects('BizoimConcentratedClients');
 
 					this.loadingMainQuery = false;
 				},
@@ -686,7 +683,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 		});
 	}
 
-	refreshSubjects(val: 'Bizoim' | 'BizoimClients' | 'BizoimConcentrated') {
+	refreshSubjects(val: 'Bizoim' | 'BizoimClients' | 'BizoimConcentrated' | 'BizoimConcentratedClients') {
 		if (this.isConcentrated) {
 			val = 'BizoimConcentrated';
 		}
@@ -705,6 +702,12 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 		if (val === 'BizoimConcentrated') {
 			this.bizoimTotalSum$.next(this.BizoimConcentrated$.getValue().length ? this.BizoimConcentrated$.value.reduce((p, c) => p + (+c.totavg || 0), 0) : 0);
 			this.bizoimAverageSum$.next(this.BizoimConcentrated$.value.length ? this.BizoimConcentrated$.value.reduce((p, c) => p + (+c.AvgPrice || 0), 0) / this.BizoimConcentrated$.value.length : 0);
+		}
+		if (val === 'BizoimConcentratedClients') {
+			this.bizoimTotalSum$.next(this.BizoimConcentratedClients$.getValue().length ? this.BizoimConcentratedClients$.value.reduce((p, c) => p + (+c.totavg || 0), 0) : 0);
+			this.bizoimAverageSum$.next(
+				this.BizoimConcentratedClients$.value.length ? this.BizoimConcentratedClients$.value.reduce((p, c) => p + (+c.AvgPrice || 0), 0) / this.BizoimConcentrated$.value.length : 0,
+			);
 		}
 	}
 
