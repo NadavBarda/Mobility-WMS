@@ -183,6 +183,7 @@ import { ButtonComponent } from './components/button/button.component';
 import { MfaComponent } from './components/mfa/mfa.component';
 import { ClientExtraDataComponent } from './components/clientcard/client-extra-data/client-extra-data.component';
 import { OpenOrdersReportComponent } from './components/open-orders-report/open-orders-report.component';
+import { ProfitToColorPipe } from './Pipes/profit-to-color.pipe';
 
 @NgModule({
 	declarations: [
@@ -348,6 +349,7 @@ import { OpenOrdersReportComponent } from './components/open-orders-report/open-
   MfaComponent,
   ClientExtraDataComponent,
   OpenOrdersReportComponent,
+  ProfitToColorPipe,
 	],
 	imports: [
 		BrowserModule,

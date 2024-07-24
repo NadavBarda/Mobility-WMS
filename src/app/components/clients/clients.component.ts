@@ -36,7 +36,7 @@ import {
 	SPECIAL_RESERVED_ORDER_DOCTYPES,
 	STOCKTAKE_DOCTYPE,
 } from 'src/app/Utility/constants-doctype';
-import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
+import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { ReclamationService } from 'src/app/services/reclamation.service';
 import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -66,6 +66,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	router = inject(Router);
 	_receipts = inject(ReceiptsService);
 	_b2b = inject(B2bService);
+	_device = inject(DeviceInfoService);
 
 	private _doctype = inject(DoctypeService);
 	private fb = inject(FormBuilder);
@@ -89,6 +90,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		ClientSearch: ['', Validators.required],
 		CitySearch: ['', Validators.required],
 		MaslulDate: ['', Validators.required],
+		orgAgents: [<string[]>[]],
 	});
 	AllClients: AllClientsLocal[] = [];
 	AllClientsSearch;
@@ -126,8 +128,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	AAABBB = [];
 
-	allSpecials = this._ss.allSpecials;
-	allSpecials$ = new BehaviorSubject<Special[]>(this.allSpecials);
+	allSpecials$ = new BehaviorSubject<Special[]>(this._ss.allSpecials);
 	specialsInCart: SpecialInCartObj = {};
 
 	hasSpecials = ['1', '2', '3'].includes(this._ss.CustomerInformation?.HasSpecials);
@@ -175,6 +176,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	bizoimOfMonth = '';
 	bizoimReflect = '';
+
+	canFilterByOriginalAgent = false;
+	originalAgentsToFilterBy: { value: string; display: string }[] = [];
 
 	isDuplicateOrderPopupShowing = false;
 
@@ -402,6 +406,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
 		this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
 
+
+		if (this.AllClientsSearch?.length && environment.development) {
+			this.canFilterByOriginalAgent = 'OrgAgent' in this.AllClientsSearch[0];
+			console.log('dev mode. canFilterByOriginalAgent:', this.canFilterByOriginalAgent);
+		}
+
 		if (this.isSuppliersPage$.value) {
 			this.AllClientsSearch = this.AllClientsSearch.filter(client => client.CE4 && client.CE4.toLowerCase().includes('supplier'));
 		} else {
@@ -497,6 +507,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				this.AllClients.push(this.AllClientsSearch[x]);
 			}
+		}
+
+		// filter org agents
+
+		if (this.canFilterByOriginalAgent) {
+			const agents = new Set(this.AllClients.map(c => c.OrgAgent || ''));
+			this.originalAgentsToFilterBy = Array.from(agents).map(agent => ({ value: agent, display: agent }));
 		}
 
 		setTimeout(() => {
@@ -4343,6 +4360,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
 
 							this._ss.allSpecials = res.recordset;
+							this.allSpecials$.next(this._ss.allSpecials);
 
 							localStorage.setItem('allSpecials', compress(JSON.stringify(this._ss.allSpecials)));
 
@@ -4643,7 +4661,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				continue;
 			}
 
-			this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
+			this.specialsInCart[ord.SpecialID] = { special: this.allSpecials$.value.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
 			const special = this.specialsInCart[ord.SpecialID];
 			ord.SpecialName = special.special[0].Name;
 		}
@@ -4651,28 +4669,30 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	tryToBuildSpecials() {
 		if (this._ss.allSpecials.length) {
-			this.allSpecials = this._ss.allSpecials;
+			this.allSpecials$.next(this._ss.allSpecials);
 			return;
 		}
 
 		const hasAllSpecials = this._storage.getAndParseFromStorage('allSpecials', { onlyCheckIfExist: true });
 		if (!hasAllSpecials) {
-			this.allSpecials = [];
+			this.allSpecials$.next([]);
 			return;
 		}
 
-		this.allSpecials = this._ss.allSpecials = this._storage.getAndParseFromStorage('allSpecials');
+		this._ss.allSpecials = this._storage.getAndParseFromStorage('allSpecials');
+		this.allSpecials$.next(this._ss.allSpecials);
 
 		if (this._ss.allSpecials.length) {
 			const translatedDateOfToday = translateDateForSQLServer(new Date()).getTime();
 
-			this._ss.allSpecials = this.allSpecials = this.allSpecials.filter(
+			this._ss.allSpecials = this.allSpecials$.value.filter(
 				sp => sp.SpecialStatus !== 1 && ((new Date(sp.StartDate).getTime() <= translatedDateOfToday && new Date(sp.EndDate).getTime() >= translatedDateOfToday) || sp.SpecialStatus === 2),
 			);
+			this.allSpecials$.next(this._ss.allSpecials);
 
 			for (const ord of this.AllOrder) {
 				if (typeof ord.SpecialID === 'number') {
-					this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
+					this.specialsInCart[ord.SpecialID] = { special: this.allSpecials$.value.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
 				}
 			}
 		}

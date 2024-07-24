@@ -103,7 +103,7 @@
 		<!-- order gray section -->
 		<section class="order-gray" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
 			<div class="content">
-				<div class="order-gray__row row">
+				<div class="order-gray__row row" [ngStyle]="{ background: AllOrder?.length ? (totalTeudaProfit | profitToColor : TeudaProfitColor) : null}">
 					<div class="order-gray__title order-gray__title_bold">
 						{{ _ss.DocTypeName }} - <span [ngStyle]="{ color: Mode ? 'green' : 'red' }">{{ Mode ? 'ONLINE' : 'OFFLINE' }}</span>
 					</div>
@@ -1545,7 +1545,6 @@
 				<!-- end markup for product popup -->
 
 				<!-- markup for product popup arizot-->
-
 
 				<div class="popup" *ngIf="DohotParitPop === true" style="z-index: 555">
 					<div class="overlay"></div>
@@ -5552,7 +5551,7 @@
 				<th>תיאור יחידת מידה</th>
 			</tr>
 			<tr *ngFor="let ppo of ProductPackOptions" (click)="ChangeKamotProduct(ppo.ProductID, ppo.UnitPerPack, ppo.PriceChange, ppo.Unit)">
-				<td [ngClass]="{'invalid-color':ppo.PriceChange !== 1}">{{ ppo.UnitPerPack }}</td>
+				<td [ngClass]="{ 'invalid-color': ppo.PriceChange !== 1 }">{{ ppo.UnitPerPack }}</td>
 				<td>{{ ppo.Unit }}</td>
 			</tr>
 		</table>
@@ -7036,7 +7035,6 @@
 														: 'באריזה ' + prod.product.ItemPack
 												}}
 											</div>
-
 										</h2>
 										<div class="flex justify-align-center">
 											<ng-container #stockBlock>

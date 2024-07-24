@@ -4,21 +4,7 @@ import { Router } from '@angular/router';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import {
-	Subscription,
-	Observable,
-	fromEvent,
-	catchError,
-	throwError,
-	takeUntil,
-	BehaviorSubject,
-	Subject,
-	map,
-	startWith,
-	combineLatest,
-	shareReplay,
-	take,
-} from 'rxjs';
+import { Subscription, Observable, fromEvent, catchError, throwError, takeUntil, BehaviorSubject, Subject, map, startWith, combineLatest, shareReplay, take } from 'rxjs';
 import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog } from '@angular/material/dialog';
@@ -74,6 +60,7 @@ import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { UserService } from 'src/app/services/user.service';
 import { ClientService } from 'src/app/services/client.service';
 import { ProductsService } from 'src/app/services/products.service';
+import { ProfitToColorPipe } from 'src/app/Pipes/profit-to-color.pipe';
 // import { Fancybox } from '@fancyapps/ui';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -229,6 +216,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	totalTeudaProfit = 0;
 	showTotalTeudaProfitFromNumOfItems = 0;
 
+	shouldChangeBackgroundBasedOnTeudaProfit = false;
+
 	timeoutID: number;
 	prices$: Subscription;
 
@@ -324,7 +313,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	canClickOnTriangleButton = this._b2b.canClickOnProductExtraInfoTriangle$.value;
 	shouldSeeItemExtra4And3 = this._b2b.isB2BAgentAndSeeExtraInfo$.value;
 
-	
 	allProductsMap: CustomMap<string, AllProducts> = new CustomMap();
 
 	isSearchOptionsPopupOpen$ = new BehaviorSubject(false);
@@ -386,9 +374,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			if (!specialAllOrderIntermediate) {
 				return { mustPurchaseNeeded, mustPurchaseCurrent, canFinish };
 			}
-			
+
 			mustPurchaseNeeded = (relevantSpecial.TeudaQuantity + relevantSpecial.TeudaPackQuantity * (mainProduct?.ItemPack || 1)) * special.quantity;
-			
+
 			mustPurchaseCurrent = specialAllOrderIntermediate.order.reduce((quantity, order) => {
 				const product = this.productsHash[order.ProductId] as Product2;
 				return quantity + (order?.TeudaQuantity || 0) + (order?.TeudaPackQuantity || 0) * (product?.ItemPack || 0);
@@ -453,7 +441,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	mediaStream: MediaStream;
 	detectedCode = '';
 	intervalID;
-	
+
 	cookiesState: CookieDict = {};
 
 	MGroups: AllMGroup[] = [];
@@ -531,6 +519,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	TotalOrderOverride: string = this._ss.CustomerInformation.TotalOrderOverride;
 	NoMinimum: boolean = this._ss.OneClientInfo && !!this._ss.OneClientInfo.NoMinimum;
 	ItemExtraTitle: string = this._ss.CustomerInformation.ItemExtraTitle;
+	TeudaProfitColor: string = this._ss.CustomerInformation.TeudaProfitColor;
 
 	readonly badatzLogo = `${this.CustImageDomain}/badaz.jpg`;
 	readonly hatamLogo = `${this.CustImageDomain}/hatam.png`;
@@ -580,6 +569,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (this._ss.CustomerInformation.ShowTeudaProfitProductsPage > 0) {
 			this.showTotalTeudaProfitFromNumOfItems = +this._ss.CustomerInformation.ShowTeudaProfitProductsPage;
 		}
+
+		// this.shouldChangeBackgroundBasedOnTeudaProfit = ProfitToColorPipe.hasProfitColor(this._ss.CustomerInformation.TeudaProfitColor);
 
 		this.online = window.navigator.onLine;
 
@@ -3621,12 +3612,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					}
 					this.totalQuantities.packQuantity += order.TeudaPackQuantity || 0;
 				}
-				if (shouldShowProfit) {
-					const totalSumOfAllOrder = this.TotalSumOAllOrder;
-					const totalCPPOfAllOrder = this.AllOrder.reduce((acc, order) => acc + (order.TeudaPackQuantity * (order.ItemPack || 1) + order.TeudaQuantity) * (order.CPP || 0), 0);
+				const totalSumOfAllOrder = this.TotalSumOAllOrder;
+				const totalCPPOfAllOrder = this.AllOrder.reduce((acc, order) => acc + (order.TeudaPackQuantity * (order.ItemPack || 1) + order.TeudaQuantity) * (order.CPP || 0), 0);
 
-					this.totalTeudaProfit = ((totalSumOfAllOrder - totalCPPOfAllOrder) / totalSumOfAllOrder) * 100;
-				}
+				this.totalTeudaProfit = ((totalSumOfAllOrder - totalCPPOfAllOrder) / totalSumOfAllOrder) * 100;
+				this.totalTeudaProfit = isFinite(+this.totalTeudaProfit) ? +this.totalTeudaProfit : 0;
 
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 

@@ -199,7 +199,7 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy, AfterViewIn
 				Duplicate: 'false',
 				DuplicateOrder: 'true',
 				IfChangePriceOrDisc: original.IfChangePriceOrDisc,
-				PriceInInput: original.Price,
+				PriceInInput: original.PriceInInput,
 				TeudaNum: new Date().getTime() + '000' + this._ss.AgentIdConnected,
 				TeudaCreateDate: new Date().toISOString(),
 				basePrice: original.basePrice || original.ShowPrice || original.PermPrice,

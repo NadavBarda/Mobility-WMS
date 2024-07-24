@@ -73,7 +73,7 @@
 		<section class="order-cart-gray" *ngIf="!orderProcess">
 			<div class="content">
 				<ng-container *ngIf="!isCatalogAgent; else catalogTitleBlock">
-					<div class="order-cart-gray__row row">
+					<div class="order-cart-gray__row row" [ngStyle]="{ background: TotalSumOAllOrderProfit | profitToColor : TeudaProfitColor }">
 						<div class="order-cart-gray__title">
 							{{ this._ss.DocTypeName }} - <span [ngStyle]="{ color: Mode ? 'green' : 'red' }">{{ Mode ? 'ONLINE' : 'OFFLINE' }}</span>
 							<!-- {{ this._ss.DocTypeName }} -

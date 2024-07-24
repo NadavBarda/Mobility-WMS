@@ -415,6 +415,32 @@
 							<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
 						</div>
 					</div>
+					<ng-container *ngIf="canFilterByOriginalAgent">
+						<div class="order-popup__row" style="margin-top: 25px">
+							<div class="order-popup__row-first">
+								<div class="order-popup__content-title">מיון לפי סוכני מקור</div>
+								<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
+							</div>
+						</div>
+						<div class="order-popup__row-drawer expanded rtl">
+							<form class="flex justify-center p-3 rtl" [formGroup]="form">
+								<mat-form-field dir="rtl" style="text-align: right" *ngIf="_device.shouldntShowNativeControls$ | async; else nativeSelectBlock">
+									<mat-select multiple formControlName="orgAgents">
+										<mat-option *ngFor="let agent of originalAgentsToFilterBy" [value]="agent.value">
+											{{ agent.display }}
+										</mat-option>
+									</mat-select>
+								</mat-form-field>
+								<ng-template #nativeSelectBlock>
+									<select style="min-width: 100px" multiple formControlName="orgAgents">
+										<option *ngFor="let agent of originalAgentsToFilterBy" [value]="agent.value">
+											{{ agent.display }}
+										</option>
+									</select>
+								</ng-template>
+							</form>
+						</div>
+					</ng-container>
 
 					<div
 						class="order-popup__row"

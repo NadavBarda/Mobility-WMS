@@ -276,6 +276,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	hideSingles = this._ss.CustomerInformation.CustSeeArizot === '2' || (this._ss.CustomerInformation.CustSeeArizot === '3' && !this.resolveIfDocIsOfReturnsType());
 	hidePacks = this._ss.CustomerInformation.CustSeeArizot === '1' || (this._ss.CustomerInformation.CustSeeArizot === '4' && !this.resolveIfDocIsOfReturnsType());
+	changeBackgroundBasedOnTeudaProfit: number | null = 0;
 
 	readonly calculatePackagesTotalQuantity = this._ss.CustomerInformation.ShowTranslatedQuantity === '1';
 
@@ -318,6 +319,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	readonly packQuantityText = this._text.packQuantityText;
 	readonly singleQuantityText = this._text.singleQuantityText;
 
+	readonly TeudaProfitColor: string = this._ss.CustomerInformation.TeudaProfitColor;
+
 	async ngOnInit() {
 		//  if (navigator.geolocation) {
 		//       navigator.geolocation.getCurrentPosition((position)=>{
@@ -337,6 +340,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		if (this._b2b.isB2BAgentAndNoDiscountsAndDatesWithoutAlertWhenEnter$.value) {
 			this.needsToConfirmBeforeSending = false;
+		}
+
+		if (this._ss.CustomerInformation.TeudaProfitColor > 0) {
+			this.changeBackgroundBasedOnTeudaProfit = +this._ss.CustomerInformation.TeudaProfitColor;
 		}
 
 		if (this._ss.DocType === RECLAMATION_RALLYANCE_DOCTYPE) {
