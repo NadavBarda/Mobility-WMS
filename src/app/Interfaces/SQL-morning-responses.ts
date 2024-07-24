@@ -207,6 +207,7 @@ export interface AllClients extends DocTypesNumToName {
 	CustBranch?: string;
 	CustBank?: string;
 	CustAccountNum?: string;
+	OrgAgent?: string;
 }
 
 export interface ProductGroups {
