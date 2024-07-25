@@ -184,6 +184,7 @@ import { MfaComponent } from './components/mfa/mfa.component';
 import { ClientExtraDataComponent } from './components/clientcard/client-extra-data/client-extra-data.component';
 import { OpenOrdersReportComponent } from './components/open-orders-report/open-orders-report.component';
 import { ProfitToColorPipe } from './Pipes/profit-to-color.pipe';
+import { MobilityCustomSelectComponent } from './components/mobility-custom-select/mobility-custom-select.component';
 
 @NgModule({
 	declarations: [
@@ -350,6 +351,7 @@ import { ProfitToColorPipe } from './Pipes/profit-to-color.pipe';
   ClientExtraDataComponent,
   OpenOrdersReportComponent,
   ProfitToColorPipe,
+  MobilityCustomSelectComponent,
 	],
 	imports: [
 		BrowserModule,

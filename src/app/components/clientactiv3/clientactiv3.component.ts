@@ -188,13 +188,11 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 						this.Reasons = res.recordset.filter(r => [0, 1].includes(r.rem));
 						this.reasonsForVisit = res.recordset.filter(r => [2, 3].includes(r.rem));
 
-						for (const key in this.reasonsForVisit) {
-							const element = this.reasonsForVisit[key];
-
+						for (const reason of this.reasonsForVisit) {
 							const visits = this.ResAgentActivity.filter(r => r.ResonVisitID);
 
 							for (const visit of visits) {
-								visit.ResonVisitIDText = element.rds;
+								visit.ResonVisitIDText = reason.rds;
 							}
 						}
 					}
