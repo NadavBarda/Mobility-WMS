@@ -433,7 +433,7 @@
 									</mat-select>
 								</mat-form-field>
 								<ng-template #nativeSelectBlock>
-									<select style="min-width: 100px" multiple formControlName="orgAgents">
+									<select style="min-width: 100px" multiple [formControl]="orgAgents">
 										<option *ngFor="let agent of originalAgentsToFilterBy" [value]="agent.value">
 											{{ agent.display }}
 										</option>
