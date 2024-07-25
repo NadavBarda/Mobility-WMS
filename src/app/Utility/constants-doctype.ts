@@ -4,6 +4,7 @@ export const DEFAULT_RETURN_DOCTYPE = 74;
 export const DEFAULT_ORDER_DOCTYPE = 11;
 export const DEFAULT_VIRTUAL_DOCTYPE = 7;
 export const DEFAULT_RESERVED_ORDER_DOCTYPE = 88;
+export const DEFAULT_SAPAKIM_DOCTYPE = 17;
 
 export const ALL_CLIENTSIDE_ORDER_DOCTYPES = new Set([11, 170, 171, 172, 88]);
 

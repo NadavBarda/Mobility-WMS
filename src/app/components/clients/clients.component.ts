@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, of, Subject, Subscription, takeUntil, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, of, startWith, Subject, Subscription, takeUntil, throwError } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { Time, UtilService } from 'src/app/services/util.service';
@@ -31,6 +31,7 @@ import {
 	DEFAULT_DOCTYPE_BY_TYPE,
 	DEFAULT_ORDER_DOCTYPE,
 	DEFAULT_RETURN_DOCTYPE,
+	DEFAULT_SAPAKIM_DOCTYPE,
 	DEFAULT_VIRTUAL_DOCTYPE,
 	DOCTYPE_DEFAULT_NAME,
 	SPECIAL_RESERVED_ORDER_DOCTYPES,
@@ -406,11 +407,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
 		this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
 
-
-		if (this.AllClientsSearch?.length && environment.development) {
+		if (this.AllClientsSearch?.length && this._user.isAdmin$.value && environment.development) {
 			this.canFilterByOriginalAgent = 'OrgAgent' in this.AllClientsSearch[0];
-			console.log('dev mode. canFilterByOriginalAgent:', this.canFilterByOriginalAgent);
 		}
+
+		// if (environment.development) {
+		// 	this.canFilterByOriginalAgent = true;
+		// 	console.log('dev mode. canFilterByOriginalAgent:', this.canFilterByOriginalAgent);
+		// }
 
 		if (this.isSuppliersPage$.value) {
 			this.AllClientsSearch = this.AllClientsSearch.filter(client => client.CE4 && client.CE4.toLowerCase().includes('supplier'));
@@ -760,7 +764,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.AllClients = [];
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
-			if (this.AllClientsSearch[x].DocType === 17) {
+			if (this.AllClientsSearch[x].DocType === DEFAULT_SAPAKIM_DOCTYPE) {
 				this.AllClients.push(this.AllClientsSearch[x]);
 			}
 		}
