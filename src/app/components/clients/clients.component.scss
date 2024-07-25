@@ -103,6 +103,13 @@
 			background-color: #38d88b;
 		}
 	}
+	&-org-agent {
+		position: absolute;
+		top: -2px;
+		left: 35px;
+		border-radius: 0 0 3px 3px;
+		font-size: 12px;
+	}
 
 	&-block {
 		position: relative;

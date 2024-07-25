@@ -1,10 +1,10 @@
 import { Component, OnInit, OnDestroy, ViewChild, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, of, Subject, Subscription, takeUntil, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, of, startWith, Subject, Subscription, takeUntil, throwError } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { Time, UtilService } from 'src/app/services/util.service';
@@ -31,6 +31,7 @@ import {
 	DEFAULT_DOCTYPE_BY_TYPE,
 	DEFAULT_ORDER_DOCTYPE,
 	DEFAULT_RETURN_DOCTYPE,
+	DEFAULT_SAPAKIM_DOCTYPE,
 	DEFAULT_VIRTUAL_DOCTYPE,
 	DOCTYPE_DEFAULT_NAME,
 	SPECIAL_RESERVED_ORDER_DOCTYPES,
@@ -90,8 +91,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		ClientSearch: ['', Validators.required],
 		CitySearch: ['', Validators.required],
 		MaslulDate: ['', Validators.required],
-		orgAgents: [<string[]>[]],
 	});
+	orgAgents = new FormControl(<string[]>[]);
 	AllClients: AllClientsLocal[] = [];
 	AllClientsSearch;
 
@@ -406,23 +407,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
 		this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
 
-
-		if (this.AllClientsSearch?.length && environment.development) {
+		if (this.AllClientsSearch?.length && this._user.isAdmin$.value && environment.development) {
 			this.canFilterByOriginalAgent = 'OrgAgent' in this.AllClientsSearch[0];
-			console.log('dev mode. canFilterByOriginalAgent:', this.canFilterByOriginalAgent);
 		}
 
-		if (this.isSuppliersPage$.value) {
-			this.AllClientsSearch = this.AllClientsSearch.filter(client => client.CE4 && client.CE4.toLowerCase().includes('supplier'));
-		} else {
-			if (this._ss.CustomerInformation.Suppliers) {
-				const { Suppliers } = this._ss.CustomerInformation;
+		// if (environment.development) {
+		// 	this.canFilterByOriginalAgent = true;
+		// 	console.log('dev mode. canFilterByOriginalAgent:', this.canFilterByOriginalAgent);
+		// }
 
-				if (['1', '2'].includes(Suppliers)) {
-					this.AllClientsSearch = this.AllClientsSearch.filter(ac => !ac.CE4 || !ac.CE4.toLowerCase().includes('supplier'));
-				}
-			}
-		}
+		this.AllClientsSearch = this.handleFilterSuppliers(this.AllClientsSearch);
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			const client = this.AllClientsSearch[x];
@@ -441,17 +435,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 			this.AllClientsSearch = this._ss.AllClientsTwoCompanys;
 
-			if (this.isSuppliersPage$.value) {
-				this.AllClientsSearch = this.AllClientsSearch.filter(client => client.CE4 && client.CE4.toLowerCase().includes('supplier'));
-			} else {
-				if (this._ss.CustomerInformation.Suppliers) {
-					const { Suppliers } = this._ss.CustomerInformation;
-
-					if (['1', '2'].includes(Suppliers)) {
-						this.AllClientsSearch = this.AllClientsSearch.filter(ac => !ac.CE4 || !ac.CE4.toLowerCase().includes('supplier'));
-					}
-				}
-			}
+			this.AllClientsSearch = this.handleFilterSuppliers(this.AllClientsSearch);
 
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				this.AllClientsSearch[x].Azmana = false;
@@ -508,6 +492,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this.AllClients.push(this.AllClientsSearch[x]);
 			}
 		}
+
+		this.orgAgents.valueChanges.pipe(startWith([]), takeUntil(this.destroy$)).subscribe(newValue => {
+			this.form.reset();
+			this._ss.AllClientsHoldSearch = 'חיפוש';
+			this.filterByOriginalAgents(newValue);
+		});
 
 		// filter org agents
 
@@ -754,13 +744,22 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._receipts.resetAllState();
 	}
 
+	filterByOriginalAgents(selectedAgents: string[]) {
+		if (!selectedAgents?.length) {
+			this.AllClients = this.AllClientsSearch;
+			return;
+		}
+
+		this.AllClients = this.AllClientsSearch.filter(c => selectedAgents.includes(c.OrgAgent));
+	}
+
 	Sapakim() {
 		// this.resetOtherFilters();
 		this.showHideMenu(false);
 		this.AllClients = [];
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
-			if (this.AllClientsSearch[x].DocType === 17) {
+			if (this.AllClientsSearch[x].DocType === DEFAULT_SAPAKIM_DOCTYPE) {
 				this.AllClients.push(this.AllClientsSearch[x]);
 			}
 		}
@@ -1985,6 +1984,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.CityCheckedArray = [];
 		this.SearchErrorPop = false;
 		this.form.reset();
+		this.orgAgents.reset([], { emitEvent: false });
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			this.AllClients.push(this.AllClientsSearch[x]);
 		}
@@ -2000,6 +2000,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	SearchClient() {
+		this.orgAgents.reset([], { emitEvent: false });
 		this._ss.AllClientsHoldSearch = this.form.controls['ClientSearch'].value;
 
 		const clientSearchValue: string = this.form.controls['ClientSearch'].value?.toLowerCase?.();
@@ -4665,6 +4666,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			const special = this.specialsInCart[ord.SpecialID];
 			ord.SpecialName = special.special[0].Name;
 		}
+	}
+
+	handleFilterSuppliers(clients: AllClientsLocal[]): AllClientsLocal[] {
+		if (this.isSuppliersPage$.value) {
+			return clients.filter(client => client.CE4 && client.CE4.toLowerCase().includes('supplier'));
+		}
+		if (!this._ss.CustomerInformation?.Suppliers || this._ss.CustomerInformation.Suppliers === '0') {
+			return clients;
+		}
+
+		return clients.filter(ac => !ac.CE4 || !ac.CE4.toLowerCase().includes('supplier'));
 	}
 
 	tryToBuildSpecials() {
