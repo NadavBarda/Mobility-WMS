@@ -140,6 +140,7 @@
 						>
 							<hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" />
 							<div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>
+							<div class="shop__card-org-agent" *ngIf="canFilterByOriginalAgent">סוכן מקור: {{ ac.OrgAgent }}</div>
 							<div class="shop__card-block shop__card-block_center">
 								<p
 									style="position: absolute; top: -21px"
@@ -423,9 +424,9 @@
 							</div>
 						</div>
 						<div class="order-popup__row-drawer expanded rtl">
-							<form class="flex justify-center p-3 rtl" [formGroup]="form">
+							<div class="flex justify-center p-3 rtl">
 								<mat-form-field dir="rtl" style="text-align: right" *ngIf="_device.shouldntShowNativeControls$ | async; else nativeSelectBlock">
-									<mat-select multiple formControlName="orgAgents">
+									<mat-select multiple [formControl]="orgAgents">
 										<mat-option *ngFor="let agent of originalAgentsToFilterBy" [value]="agent.value">
 											{{ agent.display }}
 										</mat-option>
@@ -438,7 +439,7 @@
 										</option>
 									</select>
 								</ng-template>
-							</form>
+							</div>
 						</div>
 					</ng-container>
 
