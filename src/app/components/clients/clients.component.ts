@@ -152,8 +152,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	ShirionProducts;
 
-	AllProductsPricess;
-
 	SpecPriceSs;
 
 	LoadingClient = false;
@@ -271,12 +269,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 
 		if (localStorage.getItem('Updating') === null) {
-			const ls = localStorage.getItem('SpecPriceSs');
-			const ls2 = localStorage.getItem('AllProductsPricess');
+			const SpecPriceSsLocalStorage = localStorage.getItem('SpecPriceSs');
+			const AllProductsPricess = localStorage.getItem('AllProductsPricess');
 
-			if (ls !== null && ls2 !== null && this._ss.AllProductsPricess === null && this._ss.AllProductsInfo === null) {
-				this._ss.AllProductsInfo = JSON.parse(decompress(ls));
-				this._ss.AllProductsPricess = JSON.parse(decompress(ls2));
+			if (
+				SpecPriceSsLocalStorage !== null &&
+				AllProductsPricess !== null &&
+				this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices === null &&
+				this._ss.V_AllProducts2CompWithNumOfTimes === null
+			) {
+				this._ss.V_AllProducts2CompWithNumOfTimes = JSON.parse(decompress(SpecPriceSsLocalStorage));
+				this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices = JSON.parse(decompress(AllProductsPricess));
 			}
 
 			if (!this._ss.FilterMigvan?.length) {
@@ -4124,14 +4127,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.GetAllProductsandpricesnew()
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: (res: any) => {
-							if (!res.recordset) return resolve();
+						next: res => {
+							if (typeof res === 'string') return resolve();
 
-							this.AllProductsPricess = res.recordset;
+							const AllProductsPricess = res.recordset;
 
 							// allproductspricessnew
 							// v_allproducts2comp
-							localStorage.setItem('AllProductsPricess', compress(JSON.stringify(this.AllProductsPricess)));
+							localStorage.setItem('AllProductsPricess', compress(JSON.stringify(AllProductsPricess)));
 
 							resolve();
 						},

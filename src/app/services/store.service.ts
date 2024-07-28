@@ -154,7 +154,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V659.1';
+	VersionNumber = 'V659.2';
 
 	SaveTeudotDohot = null;
 
@@ -194,11 +194,11 @@ export class StoreService {
 	AutoMoveHovot: 0 | 1 = 0;
 	AutoMoveAgentOrders: 0 | 1 = 0;
 
-	// V_AllProducts2Comp
+	// specpriceall
 	// go to only if offline
-	AllProductsInfo = null;
+	V_AllProducts2CompWithNumOfTimes = null;
 
-	AllProductsPricess = null;
+	V_AllProducts2CompWithoutNumOfTimesSpecialPrices = null;
 	AllProductsFromLocalStorage = null;
 	AllProductsFromLocalStorageDictionaryByProductID = null;
 
@@ -464,10 +464,10 @@ export class StoreService {
 
 	//GetAllClientChoosenDebtEachDebt (12) ---> (טבלת חוב לכל תעודת חוב לפי מספר תעודה)
 
-	SeeOneHovTeudaService(arguements: { ClientId: string; DocDocNum: string; agent?: string; doctype?: number; company?: number; ignoreClientId?: boolean }) {
+	SeeOneHovTeudaService(input: { ClientId: string; DocDocNum: string; agent?: string; doctype?: number; company?: number; ignoreClientId?: boolean }) {
 		let params = new HttpParams();
 
-		let { DocDocNum, agent, doctype, company, ignoreClientId, ClientId } = arguements;
+		let { DocDocNum, agent, doctype, company, ignoreClientId, ClientId } = input;
 
 		agent ??= this.AgentIdConnected;
 		company ??= this.OneClientInfo.company || 1;
@@ -1474,12 +1474,14 @@ export class StoreService {
 	}
 
 	getSalesVsReturnsPerAgentPerClientAdmin(agentcode, yy, clientid) {
+		clientid = encodeURIComponent(clientid);
 		const params = { company: this.CompanyNum || 1, agentcode, yy, clientid };
 
 		return this.http.get<ResponseFromExpress<SalesVsReturns.PerClient>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns/agent/clients`, { params });
 	}
 
 	getSalesVsReturnsPerAgentPerClientMonthAdmin(agentcode, yy, clientid, mm) {
+		clientid = encodeURIComponent(clientid);
 		const params = { company: this.CompanyNum || 1, agentcode, yy, clientid, mm };
 
 		return this.http.get<ResponseFromExpress<SalesVsReturns.PerMonth>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns/agent/clients/month`, { params });
