@@ -161,10 +161,8 @@
 	<div class="overlay"></div>
 	<div class="report-table-popup report-table-popup_sort popup__content">
 		<div class="popup__close" (click)="showHideFilterPopup(false)"></div>
-		<div class="report-table-popup__header" >
-			<div class="report-table-popup__header-search">
-
-			</div>
+		<div class="report-table-popup__header">
+			<div class="report-table-popup__header-search"></div>
 			<div class="report-table-popup__header-title">סינון מתקדם</div>
 		</div>
 		<div class="report-table-popup__wrapper">
@@ -179,46 +177,11 @@
 				</div>
 				<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
 					<div class="report-table-popup__box widen">
-						<div class="report-table-popup__row">
-							<label class="report-table-popup__label custom-checkbox" (click)="changeDateSort(0)">
-								<!-- <input type="checkbox">
-                <span class="custom-checkbox__checkmark"></span> -->
-								<div class="report-table-popup__label-title">הצג הכל</div>
+						<div class="report-table-popup__row" *ngFor="let date of dateSortArr; index as i">
+							<label class="report-table-popup__label custom-checkbox" (click)="changeDateSort(i)">
+								<div class="report-table-popup__label-title">{{ date.title }}</div>
 							</label>
-							<span class="active-sort" *ngIf="dateSortArr[0].active"><img src="assets/images/radio-button-active.svg" alt="" /></span>
-						</div>
-						<div class="report-table-popup__row" (click)="changeDateSort(1)">
-							<label class="report-table-popup__label custom-checkbox">
-								<!-- <input type="checkbox">
-                <span class="custom-checkbox__checkmark"></span> -->
-								<div class="report-table-popup__label-title">20 אחרונים</div>
-							</label>
-							<span class="active-sort" *ngIf="dateSortArr[1].active"><img src="assets/images/radio-button-active.svg" alt="" /></span>
-						</div>
-						<div class="report-table-popup__row" (click)="changeDateSort(2)">
-							<label class="report-table-popup__label custom-checkbox">
-								<!-- <input type="checkbox">
-                <span class="custom-checkbox__checkmark"></span> -->
-								<div class="report-table-popup__label-title">מתחילת החודש</div>
-							</label>
-							<span class="active-sort" *ngIf="dateSortArr[2].active"><img src="assets/images/radio-button-active.svg" alt="" /></span>
-						</div>
-
-						<div class="report-table-popup__row" (click)="changeDateSort(3)">
-							<label class="report-table-popup__label custom-checkbox">
-								<!-- <input type="checkbox">
-                <span class="custom-checkbox__checkmark"></span> -->
-								<div class="report-table-popup__label-title">חודש קודם</div>
-							</label>
-							<span class="active-sort" *ngIf="dateSortArr[3].active"><img src="assets/images/radio-button-active.svg" alt="" /></span>
-						</div>
-						<div class="report-table-popup__row" (click)="changeDateSort(4)">
-							<label class="report-table-popup__label custom-checkbox">
-								<!-- <input type="checkbox">
-                <span class="custom-checkbox__checkmark"></span> -->
-								<div class="report-table-popup__label-title">30 יום</div>
-							</label>
-							<span class="active-sort" *ngIf="dateSortArr[4].active"><img src="assets/images/radio-button-active.svg" alt="" /></span>
+							<span class="active-sort" *ngIf="date.active"><img src="assets/images/radio-button-active.svg" alt="" /></span>
 						</div>
 					</div>
 					<div class="report-table-popup__box">

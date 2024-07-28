@@ -12,6 +12,14 @@ import { TextService } from 'src/app/services/text.service';
 
 const DEFAULT_PAGE_SIZE = 50;
 
+const DATE_SORT_ARR = [
+	{ active: true, name: 'all', title: 'הצג הכל' },
+	{ active: false, name: 'last20', title: '20 אחרונים' },
+	{ active: false, name: 'monthStart', title: 'מתחילת החודש' },
+	{ active: false, name: 'prevMonth', title: 'חודש קודם' },
+	{ active: false, name: '30Days', title: '30 יום' },
+];
+
 @Component({
 	selector: 'app-adminbizoateudot',
 	templateUrl: './adminbizoateudot.component.html',
@@ -63,13 +71,7 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 
 	monthInMS = 1000 * 60 * 60 * 24 * 30;
 
-	dateSortArr: { name: string; active: boolean }[] = [
-		{ active: true, name: 'all' },
-		{ active: false, name: 'last20' },
-		{ active: false, name: 'monthStart' },
-		{ active: false, name: 'prevMonth' },
-		{ active: false, name: '30Days' },
-	];
+	dateSortArr: { name: string; active: boolean; title: string }[] = structuredClone(DATE_SORT_ARR);
 
 	minDate = new Date();
 
@@ -581,13 +583,7 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 	}
 
 	resetDateSort() {
-		this.dateSortArr = [
-			{ active: true, name: 'all' },
-			{ active: false, name: 'last20' },
-			{ active: false, name: 'monthStart' },
-			{ active: false, name: 'prevMonth' },
-			{ active: false, name: '30Days' },
-		];
+		this.dateSortArr = DATE_SORT_ARR.map(date => ({ ...date, active: false }));
 	}
 
 	@ViewChild('teudotTableNames') rightSideOfTeudaProducts: ElementRef<HTMLTableCellElement>;
