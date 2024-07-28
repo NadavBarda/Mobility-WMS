@@ -181,10 +181,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	dis = 0;
 
-	AllProductsPricess;
-
-	AllProductsInfo;
-
 	FilterMigvanFilter;
 
 	FilterMehironim = [];
@@ -1344,7 +1340,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						},
 						error: () => {
 							this.Mode = false;
-							if (this._ss.AllProductsInfo !== null && this._ss.AllProductsPricess !== null) {
+							if (this._ss.V_AllProducts2CompWithNumOfTimes !== null && this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices !== null) {
 								this._ss.SpecPriceSs = [];
 
 								// for (const price of this._ss.AllProductsPricess) {
@@ -1352,7 +1348,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								// }
 
 								// * hijacked prices filter to lower the loop counts. morph productid to be lowercase
-								const relevantPrices = this._ss.AllProductsPricess.filter(prdprice => {
+								const relevantPrices = this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices.filter(prdprice => {
 									prdprice.it = prdprice.it.toString().toLowerCase();
 									return prdprice.ClientId == this._ss.OneClientInfo.ClientId;
 								});
@@ -1378,9 +1374,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									}
 								}
 
-								for (let x = 0; x < this._ss.AllProductsInfo.length; x++) {
-									if (this._ss.AllProductsInfo[x].ClientId === this._ss.OneClientInfo.ClientId && this._ss.AllProductsInfo[x].company === this._ss.OneClientInfo.company) {
-										this._ss.SpecPriceSs.push(this._ss.AllProductsInfo[x]);
+								for (let x = 0; x < this._ss.V_AllProducts2CompWithNumOfTimes.length; x++) {
+									if (
+										this._ss.V_AllProducts2CompWithNumOfTimes[x].ClientId === this._ss.OneClientInfo.ClientId &&
+										this._ss.V_AllProducts2CompWithNumOfTimes[x].company === this._ss.OneClientInfo.company
+									) {
+										this._ss.SpecPriceSs.push(this._ss.V_AllProducts2CompWithNumOfTimes[x]);
 									}
 								}
 
@@ -1643,10 +1642,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					}
 				} else {
 					////
-					if (this._ss.AllProductsInfo !== null && this._ss.AllProductsPricess !== null) {
+					if (this._ss.V_AllProducts2CompWithNumOfTimes !== null && this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices !== null) {
 						this._ss.SpecPriceSs = [];
 
-						const relevantPrices = this._ss.AllProductsPricess.filter(prdprice => {
+						const relevantPrices = this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices.filter(prdprice => {
 							prdprice.it = prdprice.it.toString().toLowerCase();
 							return prdprice.ClientId == this._ss.OneClientInfo.ClientId;
 						});
@@ -1670,9 +1669,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							}
 						}
 
-						for (let x = 0; x < this._ss.AllProductsInfo.length; x++) {
-							if (this._ss.AllProductsInfo[x].ClientId === this._ss.OneClientInfo.ClientId && this._ss.AllProductsInfo[x].company === this._ss.OneClientInfo.company) {
-								this._ss.SpecPriceSs.push(this._ss.AllProductsInfo[x]);
+						for (let x = 0; x < this._ss.V_AllProducts2CompWithNumOfTimes.length; x++) {
+							if (
+								this._ss.V_AllProducts2CompWithNumOfTimes[x].ClientId === this._ss.OneClientInfo.ClientId &&
+								this._ss.V_AllProducts2CompWithNumOfTimes[x].company === this._ss.OneClientInfo.company
+							) {
+								this._ss.SpecPriceSs.push(this._ss.V_AllProducts2CompWithNumOfTimes[x]);
 							}
 						}
 
@@ -1906,11 +1908,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	getAllPricesError() {
 		this.Mode = false;
 
-		if (this._ss.AllProductsInfo !== null && this._ss.AllProductsPricess !== null) {
+		if (this._ss.V_AllProducts2CompWithNumOfTimes !== null && this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices !== null) {
 			this._ss.SpecPriceSs = [];
 
 			// * hijacked filter to lower the loop counts
-			const relevantPrices = this._ss.AllProductsPricess.filter(prdprice => {
+			const relevantPrices = this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices.filter(prdprice => {
 				prdprice.it = prdprice.it.toString().toLowerCase();
 				return prdprice.ClientId == this._ss.OneClientInfo.ClientId;
 			});
@@ -1935,9 +1937,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			}
 
-			for (let x = 0; x < this._ss.AllProductsInfo.length; x++) {
-				if (this._ss.AllProductsInfo[x].ClientId === this._ss.OneClientInfo.ClientId && this._ss.AllProductsInfo[x].company === this._ss.OneClientInfo.company) {
-					this._ss.SpecPriceSs.push(this._ss.AllProductsInfo[x]);
+			for (let x = 0; x < this._ss.V_AllProducts2CompWithNumOfTimes.length; x++) {
+				if (this._ss.V_AllProducts2CompWithNumOfTimes[x].ClientId === this._ss.OneClientInfo.ClientId && this._ss.V_AllProducts2CompWithNumOfTimes[x].company === this._ss.OneClientInfo.company) {
+					this._ss.SpecPriceSs.push(this._ss.V_AllProducts2CompWithNumOfTimes[x]);
 				}
 			}
 

@@ -10,6 +10,8 @@ import { VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-respons
 import { Time } from 'src/app/services/util.service';
 import { TextService } from 'src/app/services/text.service';
 
+const DEFAULT_PAGE_SIZE = 50;
+
 @Component({
 	selector: 'app-adminbizoateudot',
 	templateUrl: './adminbizoateudot.component.html',
@@ -56,7 +58,7 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 
 	agents: FormControl;
 
-	numOfItemsPerPage = 50;
+	numOfItemsPerPage = DEFAULT_PAGE_SIZE;
 	currentPage = 1;
 
 	monthInMS = 1000 * 60 * 60 * 24 * 30;
@@ -149,9 +151,14 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 			}
 		}
 
+		this.form.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
+			const { FromDate, ToDate } = this.form.controls;
+			this.searchActive = Boolean(val.Agent?.length || val.DocType?.length || val.ClientSearch || (FromDate.valid && ToDate.valid));
+		});
+
 		this.form.controls.Page.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
-			this.numOfItemsPerPage = Number(val);
-			this.currentPage = Math.ceil(this.AllClients.length / val) < this.currentPage ? Math.ceil(this.AllClients.length / val) : this.currentPage;
+			this.numOfItemsPerPage = Number(val || DEFAULT_PAGE_SIZE);
+			this.currentPage = Math.min(this.currentPage, Math.ceil(this.AllClients.length / val));
 		});
 		this.form.controls.FromDate.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
 			this.form.controls.ToDate.reset();
@@ -400,6 +407,11 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 	showLogoutPopup = false;
 
 	showHideFilterPopup(value): void {
+		// const { ToDate, FromDate } = this.form.controls;
+		// if (ToDate.invalid || FromDate.invalid) {
+		// 	ToDate.reset();
+		// 	FromDate.reset();
+		// }
 		this.showFilterPopup = value;
 	}
 
@@ -527,8 +539,9 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 	public SearchClear() {
 		window.scrollTo(0, 0);
 
+		const numOfItemsPerPage = this.numOfItemsPerPage;
 		this.form.reset();
-		this.form.controls.Page.setValue(this.form.controls.Page.value);
+		this.form.controls.Page.setValue(numOfItemsPerPage);
 		this.form.controls.Agent.setValue([]);
 		this.form.controls.DocType.setValue([]);
 		this.currentPage = 1;

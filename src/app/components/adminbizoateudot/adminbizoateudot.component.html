@@ -161,23 +161,13 @@
 	<div class="overlay"></div>
 	<div class="report-table-popup report-table-popup_sort popup__content">
 		<div class="popup__close" (click)="showHideFilterPopup(false)"></div>
-		<div class="report-table-popup__header" [ngClass]="{ 'report-table-popup__header_active': searchActive }">
+		<div class="report-table-popup__header" >
 			<div class="report-table-popup__header-search">
-				<!-- <input
-          type="text"
-          class="report-table-popup__header-input"
-          placeholder="חפש שם או קוד..."
 
-        > -->
-				<!-- <button
-          class="report-table-popup__header-search-clear"
-
-        ></button> -->
-				<button class="report-table-popup__header-search-button" *ngIf="searchActive"></button>
 			</div>
-			<div class="report-table-popup__header-title" *ngIf="!searchActive">סינון מתקדם</div>
+			<div class="report-table-popup__header-title">סינון מתקדם</div>
 		</div>
-		<div class="report-table-popup__wrapper" *ngIf="!searchActive">
+		<div class="report-table-popup__wrapper">
 			<div class="report-table-popup__content">
 				<!-- <label class="report-table-popup__label_all custom-checkbox">
           <input type="checkbox">
