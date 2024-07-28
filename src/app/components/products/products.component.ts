@@ -8951,46 +8951,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		let allProductMivza: Mivza[] = this._ss.MivzaA.filter(mivza => mivza.ItemCode.toLowerCase() === product.ProductId.toLowerCase());
 
-		if (!allProductMivza.length) {
-			if (this.isProduction) {
-				return;
-			}
-
-			allProductMivza = [
-				{
-					AgentID: '1107',
-					ClientID: '404698',
-					ItemCode: '1120010',
-					FromQty: 60,
-					ToQty: 144,
-					PriceGet: 4.9,
-					NetPriceGet: 4.9,
-					DiscountGet: 0,
-					BonusGet: 0,
-					PriceActive: true,
-					DiscountActive: false,
-					BonusActive: false,
-					Level: 1,
-					company: 1,
-				},
-				{
-					AgentID: '1107',
-					ClientID: '404698',
-					ItemCode: '1120010',
-					FromQty: 144,
-					ToQty: 999999,
-					PriceGet: 4.75,
-					NetPriceGet: 4.75,
-					DiscountGet: 0,
-					BonusGet: 0,
-					PriceActive: true,
-					DiscountActive: false,
-					BonusActive: false,
-					Level: 2,
-					company: 1,
-				},
-			];
-		}
+		if (!allProductMivza.length) return;
 
 		this.dialog.open(MivzaPopupComponent, {
 			data: { mivza: allProductMivza, productName: product.Product_Name },
