@@ -370,7 +370,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 			root.style.setProperty('--mobilitydashbord-cdk-height', `calc(99vh - ${this.thead.nativeElement.offsetHeight}px - ${height}px)`);
 			root.style.setProperty('--mobilitydashbord-cdk-top', `${this.thead.nativeElement.offsetHeight}px`);
-
 		}, 0);
 	}
 
