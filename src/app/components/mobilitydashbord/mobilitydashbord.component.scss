@@ -1168,7 +1168,7 @@ th {
 	// font-weight: 700;
 }
 
-tr:nth-child(even) {
+tr:nth-child(even), .custom-tr:nth-child(even) {
 	background-color: #dddddd;
 }
 

@@ -182,6 +182,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	selectedTeudaTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', '', '', '', '', '', ''];
 	selectedTeudaWithEditTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow', ''];
 
+	shouldUseCDKVirtualScroll = false;
+
 	@ViewChild('thead') thead: ElementRef<HTMLTableSectionElement>;
 
 	ngOnInit(): void {

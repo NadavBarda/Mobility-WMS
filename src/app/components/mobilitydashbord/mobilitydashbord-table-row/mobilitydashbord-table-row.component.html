@@ -1,0 +1,57 @@
+<!-- <tr
+	*cdkVirtualFor="let t of Teudot; let index = index; trackBy: trackByFn"
+	[ngStyle]="{
+		'box-shadow': t.TeudaStatus === 2 || t.TeudaStatus === 4 || t.TeudaStatus === 3 ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '',
+		'background-color': t.Color || null
+	}"
+> -->
+<td class="report-table__table-body-name-clickable" [ngStyle]="{ color: 'var(--' + (hasTeudaNewNum ? '' : 'in') + 'valid-color)' }" (click)="seeTeuda()">
+	{{ teuda.TeudaNewNum.length ? teuda.TeudaNewNum : teuda.TeudaNum.toString().slice(7, 13) }}
+</td>
+<td class="report-table__table-body-name" *ngIf="canEditTeuda">
+	<button (click)="editTeuda()" *ngIf="shouldDisplayEditTeudaButton">
+		<span>ערוך</span>
+	</button>
+</td>
+<td class="report-table__table-body-name clickable client-name" (click)="seeClient()">{{ teuda.Client_Name }}</td>
+<td class="report-table__table-body-name clickable client-name" *ngIf="hasClientIdColumn" (click)="seeClient()">{{ teuda[clientIdKey] }}</td>
+<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">{{ agentNameDisplay }}</td>
+<!-- <td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">
+	{{ allAgentsRecord[t.AgentID] ? allAgentsRecord[t.AgentID].AgentID + ' - ' + allAgentsRecord[t.AgentID].UserName : t.AgentID }}
+</td> -->
+<!-- ! Do not change number to currency. Yaron wants to keep it as number. 14/11/22 -->
+<td class="report-table__table-body-quantity" dir="ltr">{{ teuda.TeudaTotalSum | number : '1.0-2' }}</td>
+<td class="report-table__table-body-quantity" *ngIf="hasTeudaProfitColumn">{{ teuda.TeudaProfit }}</td>
+<td class="report-table__table-body-quantity">{{ teuda.TeudaShowDate.toString().slice(0, 2) }}.{{ teuda.TeudaShowDate.toString().slice(3, 5) }}.{{ teuda.TeudaShowDate.toString().slice(6, 10) }}</td>
+<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">{{ teuda.TeudaShowTime }}</td>
+<td class="report-table__table-body-quantity" *ngIf="hasTeudaSupplyDateColumn && !isTeudotForConfirm">
+	{{ teuda.SupplyDate ? (teuda.SupplyDate | date : 'dd.MM.yyyy') : teuda.TeudaSupplyDate }}
+</td>
+<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">{{ teuda.TotalLines }}</td>
+<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">{{ teuda.TeudaTypeName }}</td>
+<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">{{ teuda.TeudaStatus || teuda.Status }}</td>
+<td class="report-table__table-body-quantity" *ngIf="hasTeudaDeliveryCityColumn && !isTeudotForConfirm">
+	{{ teuda.TeudaDeliveryCity }}
+</td>
+<td class="report-table__table-body-quantity" *ngIf="HasMultipleCompanys && !isTeudotForConfirm">{{ teuda.Company + (teuda.CompanyName ? ' - ' + teuda.CompanyName : '') }}</td>
+<td class="report-table__table-body-quantity" (click)="chooseTrucks()" *ngIf="SeeTrucks === '1' && teuda.TruckNum === '' && isActualAdmin && !isTeudotForConfirm" style="color: red">בחר משאית</td>
+<td class="report-table__table-body-quantity" *ngIf="SeeTrucks === '1' && teuda.TruckNum !== '' && !isTeudotForConfirm" style="color: green">{{ teuda.TruckNum }}</td>
+<td class="report-table__table-body-quantity ERP" *ngIf="!isTeudotForConfirm" [ngStyle]="{ color: teuda.TuedaErpDocNum && teuda.TeudaStatus === 1 ? '#36c836' : 'initial' }">
+	{{ teuda.TuedaErpDocNum }}
+</td>
+<td class="report-table__table-body-quantity" *ngIf="(SeeTrucks !== '1' || (SeeTrucks === '1' && teuda.TruckNum === '')) && !isTeudotForConfirm">
+	<input type="checkbox" style="height: 20px; width: 20px" (change)="orderChecked()" />
+</td>
+<td class="report-table__table-body-quantity" *ngIf="isActualAdmin">
+	<div class="dashboard-tables__table-button" *ngIf="teuda.Status === 2 && LoaingConfirm === false" (click)="adminConfirmOrder()" style="color: #38d88b">הגדר</div>
+	<!-- TODO update teuda to teudastatus = 4 backend -->
+	<div class="dashboard-tables__table-button" *ngIf="isTeudotForConfirm && teuda.TeudaStatus === 3 && LoaingConfirm === false" (click)="toggleTeudaStatusConfirmPopup()" style="color: #38d88b">
+		אשר
+	</div>
+</td>
+<td class="report-table__table-body-quantity" *ngIf="canPrintOrders">
+	<button mat-raised-button color="primary" (click)="changeTeudaPrintStatus()" *ngIf="teuda.PrintStatus === 1 && LoaingConfirm === false && isActualAdmin && teuda.TeudaNewNum">
+		<mat-icon>print</mat-icon>
+	</button>
+</td>
+<!-- </tr> -->
