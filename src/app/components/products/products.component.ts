@@ -1906,8 +1906,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			}
 
-
-
 			const specPriceSsWithNumOfTimes = this._ss.SpecPriceSs.filter(spec => spec.NumOfTimes > 0).reduce((prev, curr) => {
 				prev[curr.ProductId] = curr;
 				return prev;
@@ -1935,6 +1933,21 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 
 			this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs;
+
+			/*
+
+			*/
+			const specPriceSsWithNumOfTimes2 = this._ss.SpecPriceSs.filter(spec => spec.NumOfTimes > 0).reduce((prev, curr) => {
+				prev[curr.ProductId] = curr;
+				return prev;
+			}, {});
+			// after specpriceSs productid is lowercased, loop again to catch the changes
+			// TODO refactor this ASAP
+			for (let x = 0; x < this.AllProductsSearch.length; x++) {
+				if (!specPriceSsWithNumOfTimes2[this.AllProductsSearch[x].ProductId]) continue;
+
+				this.AllProductsSearch[x] = specPriceSsWithNumOfTimes2[this.AllProductsSearch[x].ProductId];
+			}
 
 			if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
 				if (this.AllOrder.length > 0) {
