@@ -1502,7 +1502,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.shopFilterPop = true;
 
 		// הזמנה תמיד ראשונה ברשימת התעודות
-		this.DocTypePerClient.sort((a, b) => (a.DocType === 11 ? -1 : 1));
+		this.DocTypePerClient.sort((a, b) => (a.DocType === 11 ? -1 : 0));
 
 		this.handleSettingUpItemExtraArrays();
 
