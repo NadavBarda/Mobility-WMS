@@ -111,6 +111,11 @@
 		font-size: 12px;
 	}
 
+	&__open-teuda {
+		border-radius: 10px;
+		border: none;
+	}
+
 	&-block {
 		position: relative;
 		display: flex;
@@ -225,7 +230,7 @@
 			background-image: url('/assets/images/shop-return/info-icon.svg');
 			background-repeat: no-repeat;
 			background-size: cover;
-			color:black;
+			color: black;
 			cursor: pointer;
 		}
 	}

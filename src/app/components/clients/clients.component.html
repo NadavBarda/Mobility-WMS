@@ -138,7 +138,7 @@
 							[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC, 'shop__card-remark-open': show[i] }"
 							[ngStyle]="{ '--color': ac.CC }"
 						>
-							<hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" />
+							<hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" class="shop__card__open-teuda" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" />
 							<div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>
 							<div class="shop__card-org-agent" *ngIf="canFilterByOriginalAgent">סוכן מקור: {{ ac.OrgAgent }}</div>
 							<div class="shop__card-block shop__card-block_center">

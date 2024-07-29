@@ -154,7 +154,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V659.2';
+	VersionNumber = 'V659.3';
 
 	SaveTeudotDohot = null;
 
@@ -332,7 +332,7 @@ export class StoreService {
 	//===========================================================================================================================================>
 
 	isConnectionFastEnough() {
-		const downlink = window.navigator?.['connection']['downlink'];
+		const downlink = window.navigator['connection']?.['downlink'];
 		return downlink == null ? downlink > 0.5 : true;
 	}
 
@@ -1949,6 +1949,19 @@ export class StoreService {
 		this.AutoMoveHovot = this.NoObligoCheck = this.CheckMinPrice = this.AutoMoveAgentOrders = 0;
 
 		this.HearaNewOrder1 = this.HearaNewOrder2 = this.HearaNewOrder3 = this.HearaNewOrder4 = '';
+
+		if (this.V_AllProducts2CompWithNumOfTimes?.length) {
+			for (const product of this.V_AllProducts2CompWithNumOfTimes) {
+				delete product.hideSingles;
+				delete product.hidePacks;
+			}
+		}
+		if (this.V_AllProducts2CompWithoutNumOfTimesSpecialPrices?.length) {
+			for (const product of this.V_AllProducts2CompWithoutNumOfTimesSpecialPrices) {
+				delete product.hideSingles;
+				delete product.hidePacks;
+			}
+		}
 	}
 
 	cleanupForDoctype() {

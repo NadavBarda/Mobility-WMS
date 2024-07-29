@@ -385,8 +385,6 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 
 	moveToThirdPageAdmin({ id, name }: { id: string; name: string }) {
 		return;
-		this.currentPage$.next('Third');
-		this.selectedAgent$.next({ id, name });
 	}
 
 	moveToFifthPage(kabalaDocNum: string) {

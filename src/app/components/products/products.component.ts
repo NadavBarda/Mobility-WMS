@@ -166,14 +166,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	isB2BAgentAndNoDiscountsAndDates = false;
 	ShowProfit;
 	AddProductTrueOrFalse;
-	SeeImages = 0;
-	SeeImagesGeneral = 0;
+	SeeImages = Number(this._ss.CustomerInformation?.CustSeeImages === '1');
+	SeeImagesGeneral = Number(this._ss.CustomerInformation?.CustSeeImageGeneral === '1');
 	DoctypeName;
 
 	logo = LOGO_TO_DISPLAY;
 	allDepartmentsValue = allDepartmentsValue;
 
-	ShowExtraHearot = false;
+	ShowExtraHearot = this._ss.CustomerInformation?.CustChangeCss2 === '1' || this._ss.CustomerInformation?.CustChangeCss2 === '2';
 	SeeDateOrNumOfTimes = null;
 	ShowMainTeudaIcon = true;
 
@@ -606,18 +606,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this._barcode.updateCharacters();
 
-		if (this._ss.CustomerInformation.CustSeeImages === '1') {
-			this.SeeImages = 1;
-		}
-
-		if (this._ss.CustomerInformation.CustSeeImageGeneral === '1') {
-			this.SeeImagesGeneral = 1;
-		}
-
-		if (this._ss.CustomerInformation.CustChangeCss2 === '1' || this._ss.CustomerInformation.CustChangeCss2 === '2') {
-			this.ShowExtraHearot = true;
-		}
-
 		if (this._ss.CustNum === '10259' || this._ss.CustomerInformation.CustBlockParam3 === '1') {
 			this._ss.BlockMlayParam3 = false;
 		}
@@ -929,9 +917,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					});
 				} catch (error) {
 					alert('לא היה ניתן לעדכן את המוצרים, אנא נסה שנית מאוחר יותר');
-					// location.reload();
-					// this._ss.reloadWhenEnterClientsPage = true;
-
 					this.router.navigate(['clients'], { replaceUrl: true });
 					return;
 				}
@@ -1026,12 +1011,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								return;
 							}
 
-							// this.AllProductsSearch = res
-							// this.AllProductsSearch = this.AllProductsSearch.recordset
 							for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
 								this._ss.SpecPriceSs[z].present = { icon: true, showContent: false };
 								let strid = this._ss.SpecPriceSs[z].ProductId;
-								// this._ss.SpecPriceSs[z].Product_Name = str.toString().toLowerCase()
 								this._ss.SpecPriceSs[z].ProductId = strid.toString().toLowerCase();
 								this._ss.SpecPriceSs[z].TeudaQuantity = 0;
 								this._ss.SpecPriceSs[z].TeudaPackQuantity = 0;
@@ -1060,19 +1042,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 								if (prodMapObj.has(product.ProductId)) {
 									const prod = prodMapObj.get(product.ProductId);
-
-									// product.NetPrice = product.Price * ((100 - mehiron.dsc) / 100)
-									// product.MinPrice = mehiron.mn
-									// product.discount =
-									// product.CPP = mehiron.prof
-
-									// let obj:any = {}
 									if (prod.passedCustGroup) {
-										// obj.ChangeDiscount = obj.discount = prod.discount
-										// obj.ShowPrice = obj.Price =  prod.Price
-										// obj.NetPrice = obj.ChangePrice = prod.NetPrice
-										// obj.MinPrice = prod.MinPrice
-										// obj.CPP = prod.CPP
 										product.passedCustGroup = true;
 									}
 									prodMapObj.set(product.ProductId, product);
@@ -1081,15 +1051,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 							this.AllProductsSearch = Array.from(prodMapObj.values());
 
-							if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
-								if (this.AllOrder.length > 0) {
-									for (let x = 0; x < this.AllOrder.length; x++) {
-										const order = this.AllOrder[x];
-										for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-											if ((order.ProductId || '').toLowerCase() === (this._ss.SpecPriceSs[y].ProductId || '').toLowerCase() && order.Price === order.PermPrice) {
-												order.Price = this._ss.SpecPriceSs[y].NetPrice;
-												order.ChangeDiscount = this._ss.SpecPriceSs[y].discount;
-											}
+							if (this._ss.CustomerInformation.KeepOfflinePrice !== '1' && this.AllOrder.length > 0) {
+								for (let x = 0; x < this.AllOrder.length; x++) {
+									const order = this.AllOrder[x];
+									if (order.Price !== order.PermPrice) continue;
+									const productID = (order.ProductId || '').toLowerCase();
+									for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
+										if (productID === (this._ss.SpecPriceSs[y].ProductId || '').toLowerCase()) {
+											order.Price = this._ss.SpecPriceSs[y].NetPrice;
+											order.ChangeDiscount = this._ss.SpecPriceSs[y].discount;
 										}
 									}
 								}
@@ -1098,8 +1068,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							if (this._ss.OneClientInfo.Cm !== '0') {
 								for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 									if (!this.FilterMigvanFilter[m].it) continue;
-									let data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it.toLowerCase());
-									let data2 = this.AllProductsSearch.find(ob => (ob.ProductId || '').toLowerCase() === this.FilterMigvanFilter[m].it.toLowerCase());
+									const migvanProductID = this.FilterMigvanFilter[m].it.toLowerCase();
+									const data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === migvanProductID);
+									const data2 = this.AllProductsSearch.find(ob => (ob.ProductId || '').toLowerCase() === migvanProductID);
 
 									if (data === undefined && data2 !== undefined) {
 										this._ss.SpecPriceSs.push(data2);
@@ -1328,11 +1299,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 										},
 									});
 								});
-								console.log('after prom', performance.now());
 								this.isLoadingPopupOpen = false;
 							}
 							setTimeout(() => {
-								console.log('before init', performance.now());
 								map.clear();
 								// map2.clear();
 								this.postOnInitFunctions();
@@ -1343,35 +1312,30 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							if (this._ss.V_AllProducts2CompWithNumOfTimes !== null && this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices !== null) {
 								this._ss.SpecPriceSs = [];
 
-								// for (const price of this._ss.AllProductsPricess) {
-								//   price.it = price.toString().toLowerCase()
-								// }
-
 								// * hijacked prices filter to lower the loop counts. morph productid to be lowercase
 								const relevantPrices = this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices.filter(prdprice => {
 									prdprice.it = prdprice.it.toString().toLowerCase();
-									return prdprice.ClientId == this._ss.OneClientInfo.ClientId;
-								});
+									return prdprice.ClientId === this._ss.OneClientInfo.ClientId;
+								}).reduce((prev, curr) => {
+									prev[curr.it] = curr;
+									return prev;
+								}, {});
 
-								// TODO - refactor to use a map instead of a loop
 								for (let x = 0; x < this.AllProductsSearch.length; x++) {
-									for (let y = 0; y < relevantPrices.length; y++) {
-										// let strid = relevantPrices[y].it
-										// relevantPrices[y].it = strid.toString().toLowerCase()
-										if (relevantPrices[y].ClientId === this._ss.OneClientInfo.ClientId && relevantPrices[y].it === this.AllProductsSearch[x].ProductId) {
-											this.AllProductsSearch[x].Price = relevantPrices[y].prc;
+									if (!relevantPrices[this.AllProductsSearch[x].ProductId]) continue;
 
-											if (this._ss.CustomerInformation.OfflineLogic === '1') {
-												this.AllProductsSearch[x].NetPrice = relevantPrices[y].prc;
-												this.AllProductsSearch[x].Price = relevantPrices[y].prc / ((100 - relevantPrices[y].dsc) / 100);
-											}
+									const priceObject = relevantPrices[this.AllProductsSearch[x].ProductId];
+									this.AllProductsSearch[x].Price = priceObject.prc;
 
-											this.AllProductsSearch[x].discount = relevantPrices[y].dsc;
-											this.AllProductsSearch[x].MinPrice = relevantPrices[y].mn;
-											this.AllProductsSearch[x].CPP = relevantPrices[y].prof;
-											this._ss.SpecPriceSs.push(this.AllProductsSearch[x]);
-										}
+									if (this._ss.CustomerInformation.OfflineLogic === '1') {
+										this.AllProductsSearch[x].NetPrice = priceObject.prc;
+										this.AllProductsSearch[x].Price = priceObject.prc / ((100 - priceObject.dsc) / 100);
 									}
+
+									this.AllProductsSearch[x].discount = priceObject.dsc;
+									this.AllProductsSearch[x].MinPrice = priceObject.mn;
+									this.AllProductsSearch[x].CPP = priceObject.prof;
+									this._ss.SpecPriceSs.push(this.AllProductsSearch[x]);
 								}
 
 								for (let x = 0; x < this._ss.V_AllProducts2CompWithNumOfTimes.length; x++) {
@@ -1386,14 +1350,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								console.log(this.AllProductsSearch);
 								console.log(this._ss.SpecPriceSs);
 
-								const specPriceSsWithNumOfTimes = this._ss.SpecPriceSs.filter(spec => spec.NumOfTimes > 0);
+								const specPriceSsWithNumOfTimes = this._ss.SpecPriceSs.filter(spec => spec.NumOfTimes > 0).reduce((prev, curr) => {
+									prev[curr.ProductId] = curr;
+									return prev;
+								}, {});
 
 								for (let x = 0; x < this.AllProductsSearch.length; x++) {
-									for (let y = 0; y < specPriceSsWithNumOfTimes.length; y++) {
-										if (this.AllProductsSearch[x].ProductId === specPriceSsWithNumOfTimes[y].ProductId) {
-											this.AllProductsSearch[x] = specPriceSsWithNumOfTimes[y];
-										}
-									}
+									if (!specPriceSsWithNumOfTimes[this.AllProductsSearch[x].ProductId]) continue;
+
+									this.AllProductsSearch[x] = specPriceSsWithNumOfTimes[this.AllProductsSearch[x].ProductId];
 								}
 
 								for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
@@ -1647,26 +1612,26 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 						const relevantPrices = this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices.filter(prdprice => {
 							prdprice.it = prdprice.it.toString().toLowerCase();
-							return prdprice.ClientId == this._ss.OneClientInfo.ClientId;
-						});
+							return prdprice.ClientId === this._ss.OneClientInfo.ClientId;
+						}).reduce((prev, curr) => {
+							prev[curr.it] = curr;
+							return prev;
+						}, {});
 
 						for (let x = 0; x < this.AllProductsSearch.length; x++) {
-							for (let y = 0; y < relevantPrices.length; y++) {
-								// let strid = relevantPrices[y].it
-								// relevantPrices[y].it = strid.toString().toLowerCase()
-								if (relevantPrices[y].it === this.AllProductsSearch[x].ProductId) {
-									this.AllProductsSearch[x].Price = relevantPrices[y].prc;
+							if (!relevantPrices[this.AllProductsSearch[x].ProductId]) continue;
 
-									if (this._ss.CustomerInformation.OfflineLogic === '1') {
-										this.AllProductsSearch[x].NetPrice = relevantPrices[y].prc;
-										this.AllProductsSearch[x].Price = relevantPrices[y].prc / ((100 - relevantPrices[y].dsc) / 100);
-									}
-									this.AllProductsSearch[x].discount = relevantPrices[y].dsc;
-									this.AllProductsSearch[x].MinPrice = relevantPrices[y].mn;
-									this.AllProductsSearch[x].CPP = relevantPrices[y].prof;
-									this._ss.SpecPriceSs.push(this.AllProductsSearch[x]);
-								}
+							const priceObject = relevantPrices[this.AllProductsSearch[x].ProductId];
+							this.AllProductsSearch[x].Price = priceObject.prc;
+
+							if (this._ss.CustomerInformation.OfflineLogic === '1') {
+								this.AllProductsSearch[x].NetPrice = priceObject.prc;
+								this.AllProductsSearch[x].Price = priceObject.prc / ((100 - priceObject.dsc) / 100);
 							}
+							this.AllProductsSearch[x].discount = priceObject.dsc;
+							this.AllProductsSearch[x].MinPrice = priceObject.mn;
+							this.AllProductsSearch[x].CPP = priceObject.prof;
+							this._ss.SpecPriceSs.push(this.AllProductsSearch[x]);
 						}
 
 						for (let x = 0; x < this._ss.V_AllProducts2CompWithNumOfTimes.length; x++) {
@@ -1914,27 +1879,25 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			// * hijacked filter to lower the loop counts
 			const relevantPrices = this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices.filter(prdprice => {
 				prdprice.it = prdprice.it.toString().toLowerCase();
-				return prdprice.ClientId == this._ss.OneClientInfo.ClientId;
-			});
+				return prdprice.ClientId === this._ss.OneClientInfo.ClientId;
+			}).reduce((prev, curr) => {
+				prev[curr.it] = curr;
+				return prev;
+			}, {});
 
-			// TODO - refactor to use a map instead of a loop
 			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				for (let y = 0; y < relevantPrices.length; y++) {
-					// let strid = relevantPrices[y].it
-					// relevantPrices[y].it = strid.toString().toLowerCase()
-					if (relevantPrices[y].ClientId === this._ss.OneClientInfo.ClientId && relevantPrices[y].it === this.AllProductsSearch[x].ProductId) {
-						this.AllProductsSearch[x].Price = relevantPrices[y].prc;
+				if (!relevantPrices[this.AllProductsSearch[x].ProductId]) continue;
+				const priceObject = relevantPrices[this.AllProductsSearch[x].ProductId];
+				this.AllProductsSearch[x].Price = priceObject.prc;
 
-						if (this._ss.CustomerInformation.OfflineLogic === '1') {
-							this.AllProductsSearch[x].NetPrice = relevantPrices[y].prc;
-							this.AllProductsSearch[x].Price = relevantPrices[y].prc / ((100 - relevantPrices[y].dsc) / 100);
-						}
-						this.AllProductsSearch[x].discount = relevantPrices[y].dsc;
-						this.AllProductsSearch[x].MinPrice = relevantPrices[y].mn;
-						this.AllProductsSearch[x].CPP = relevantPrices[y].prof;
-						this._ss.SpecPriceSs.push(this.AllProductsSearch[x]);
-					}
+				if (this._ss.CustomerInformation.OfflineLogic === '1') {
+					this.AllProductsSearch[x].NetPrice = priceObject.prc;
+					this.AllProductsSearch[x].Price = priceObject.prc / ((100 - priceObject.dsc) / 100);
 				}
+				this.AllProductsSearch[x].discount = priceObject.dsc;
+				this.AllProductsSearch[x].MinPrice = priceObject.mn;
+				this.AllProductsSearch[x].CPP = priceObject.prof;
+				this._ss.SpecPriceSs.push(this.AllProductsSearch[x]);
 			}
 
 			for (let x = 0; x < this._ss.V_AllProducts2CompWithNumOfTimes.length; x++) {
@@ -1943,12 +1906,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 			}
 
+			const specPriceSsWithNumOfTimes = this._ss.SpecPriceSs.filter(spec => spec.NumOfTimes > 0).reduce((prev, curr) => {
+				prev[curr.ProductId] = curr;
+				return prev;
+			}, {});
+
 			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-					if (this.AllProductsSearch[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this._ss.SpecPriceSs[y].NumOfTimes > 0) {
-						this.AllProductsSearch[x] = this._ss.SpecPriceSs[y];
-					}
-				}
+				if (!specPriceSsWithNumOfTimes[this.AllProductsSearch[x].ProductId]) continue;
+
+				this.AllProductsSearch[x] = specPriceSsWithNumOfTimes[this.AllProductsSearch[x].ProductId];
 			}
 
 			for (let z = 0; z < this._ss.SpecPriceSs.length; z++) {
@@ -1968,12 +1934,19 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs;
 
-			for (let x = 0; x < this._ss.SpecPriceSs.length; x++) {
-				for (let y = 0; y < this.AllProductsSearch.length; y++) {
-					if (this._ss.SpecPriceSs[x].ProductId === this.AllProductsSearch[y].ProductId) {
-						this.AllProductsSearch[y] = this._ss.SpecPriceSs[x];
-					}
-				}
+			/*
+
+			*/
+			const specPriceSsWithNumOfTimes2 = this._ss.SpecPriceSs.filter(spec => spec.NumOfTimes > 0).reduce((prev, curr) => {
+				prev[curr.ProductId] = curr;
+				return prev;
+			}, {});
+			// after specpriceSs productid is lowercased, loop again to catch the changes
+			// TODO refactor this ASAP
+			for (let x = 0; x < this.AllProductsSearch.length; x++) {
+				if (!specPriceSsWithNumOfTimes2[this.AllProductsSearch[x].ProductId]) continue;
+
+				this.AllProductsSearch[x] = specPriceSsWithNumOfTimes2[this.AllProductsSearch[x].ProductId];
 			}
 
 			if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
@@ -6975,14 +6948,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			product.hideSingles = true;
 			product.hidePacks = true;
 		}
-
-		// if (this.AllProducts?.length) {
-		// 	for (const product of this.AllProducts) {
-		// 		if (product.Stock > 0) continue;
-		// 		product.hideSingles = true;
-		// 		product.hidePacks = true;
-		// 	}
-		// }
 	}
 
 	handleWizMivzaProductMarking() {
