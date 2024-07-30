@@ -9,7 +9,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 	`,
 	// styleUrls: ['./button.component.scss'],
 })
-export class ButtonComponent implements OnInit {
+export class ButtonComponent {
 	@Input() color: 'primary' | 'accent' | 'warn';
 	@Input() type: 'submit' | 'button' = 'button';
 	@Input() disabled = false;
@@ -18,8 +18,6 @@ export class ButtonComponent implements OnInit {
 	@Output() clicked = new EventEmitter<void>();
 
 	constructor() {}
-
-	ngOnInit(): void {}
 
 	onClick() {
 		this.clicked.emit();

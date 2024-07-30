@@ -60,8 +60,8 @@ import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { UserService } from 'src/app/services/user.service';
 import { ClientService } from 'src/app/services/client.service';
 import { ProductsService } from 'src/app/services/products.service';
-import { ProfitToColorPipe } from 'src/app/Pipes/profit-to-color.pipe';
-// import { Fancybox } from '@fancyapps/ui';
+import { GetImageNameFromPipe } from 'src/app/Pipes/get-image-name-from.pipe';
+// import { ProfitToColorPipe } from 'src/app/Pipes/profit-to-color.pipe';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
 
@@ -523,6 +523,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	readonly hatamTextPNG = 'assets/images/pngs/hatamText.png';
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
+
+	imageGallery = [];
+
 	async ngOnInit() {
 		this._ss.BackFromClientCard = false;
 
@@ -3330,7 +3333,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			this.ChoosenSection = 'תאריך';
 
-			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => prod.docquantity > 0);
+			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => !!prod.docquantity);
 
 			this.SearchProducts();
 		}
@@ -3338,7 +3341,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (num === 2) {
 			this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he', opt).compare(a.Product_Name, b.Product_Name));
 
-			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => prod.docquantity > 0);
+			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => !!prod.docquantity);
 
 			this.ChoosenSection = "א'-ב'";
 			this.SearchProducts();
@@ -3347,7 +3350,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (num === 3) {
 			this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he', opt).compare(a.ProductId, b.ProductId));
 
-			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => prod.docquantity > 0);
+			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => !!prod.docquantity);
 			this.ChoosenSection = 'מק"ט';
 
 			this.SearchProducts();
@@ -3428,7 +3431,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.stockSortDescending = false;
 		const dateRange = new Date(new Date().getTime() - 1000 * 60 * 60 * 24 * range);
 		this.AllProducts = this.AllProductsSearch.filter(
-			ap => new Date((ap.DocCreateDateDisplay && ap.DocCreateDateDisplay.split('-').reverse().join('-')) || 0).getTime() < dateRange.getTime() && ap.docquantity > 0,
+			ap => new Date((ap.DocCreateDateDisplay && ap.DocCreateDateDisplay.split('-').reverse().join('-')) || 0).getTime() < dateRange.getTime() && ap.docquantity !== 0,
 		).sort((a, b) => b.NumOfTimes - a.NumOfTimes);
 
 		// this.AllClients.sort((a,b) => new Date(b.Ldt || 0).getTime() - new Date(a.Ldt || 0).getTime())
@@ -5829,7 +5832,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// this._alert.handleAlertLogic(MsgType.productPopupOpen);
 
 		if (this.SeeImages === 0) {
+			const picname = new GetImageNameFromPipe(this._ss).transform(product);
 			this.picname = product.ItemPicName;
+			// this.refreshAvailableImages(picname);
 		}
 		if (this._ss.CustomerInformation.ShowSpecificationsFileDownload === '1' && product.ItemPicName) {
 			this.specificationsFile = 'S-' + product.ItemPicName;
@@ -9041,6 +9046,31 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		for (const key of relevantLocalStorageKeys) {
 			localStorage.removeItem(key + identifier);
 		}
+	}
+
+	async refreshAvailableImages(filename: string) {
+		this.imageGallery = [];
+		let imageGallery = new Array(4).fill(0).map((_, i) => `${this._ss.CustomerInformation.CustImageDomain}/images/${filename}-${i + 1}.jpg`);
+
+		const imagePromises = imageGallery.map((url, i) => {
+			return new Promise<void>((resolve, reject) => {
+				const img = new Image();
+				img.onload = () => {
+					this.imageGallery[i] = url;
+					resolve();
+				};
+				img.onerror = () => {
+					this.imageGallery[i] = '';
+					resolve();
+				};
+				img.src = url;
+			});
+		});
+
+		for (const prom of imagePromises){}
+
+		await Promise.allSettled(imagePromises);
+		this.imageGallery = this.imageGallery.filter(Boolean);
 	}
 
 	handleDocTypeShrionIsShrion() {

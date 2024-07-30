@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -16,17 +16,17 @@ import { decompress } from 'lz-string';
 	styleUrls: ['./clientactiv.component.scss'],
 })
 export class ClientactivComponent implements OnInit {
-	constructor(
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		public device: DeviceInfoService,
-		private http: HttpClient,
-		public _alert: AlertService,
-		private _acr: ActivatedRoute,
-	) {}
+	_ss = inject(StoreService);
+	_alert = inject(AlertService);
+	private http = inject(HttpClient);
+	private _device = inject(DeviceInfoService);
+	private router = inject(Router);
+	private acr = inject(ActivatedRoute);
+	private fb = inject(FormBuilder);
 
-	form = this._fb.nonNullable.group({
+	constructor() {}
+
+	form = this.fb.nonNullable.group({
 		Report: ['', Validators.required],
 		Reason: ['', Validators.required],
 		Status: ['', Validators.required],
@@ -48,7 +48,7 @@ export class ClientactivComponent implements OnInit {
 	public Loading = false;
 
 	readonly canAttachPicture = this._ss.CustomerInformation?.VisitsTakePicture === '1';
-	readonly isNotWebview$ = this.device.isWebview$.pipe(map(value => !value));
+	readonly isNotWebview$ = this._device.isWebview$.pipe(map(value => !value));
 
 	public RemCheck;
 
@@ -59,7 +59,7 @@ export class ClientactivComponent implements OnInit {
 
 	addToVisitAlertText = '';
 
-	openOnExit = this._acr.snapshot.queryParams['exit'] === 'true';
+	openOnExit = this.acr.snapshot.queryParams['exit'] === 'true';
 
 	canSelectMultipleReasons = this._ss.CustomerInformation?.VisitMultipleReasons === '1';
 

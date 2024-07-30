@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, OnDestroy } from '@angular/core';
+import { Component, OnInit, Inject, OnDestroy, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
@@ -30,7 +30,12 @@ const valuesObject = {
 	styleUrls: ['./bizoimlekohotyear.component.scss'],
 })
 export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, private _fb: FormBuilder, private _util: UtilService) {}
+	private _ss = inject(StoreService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	private _util = inject(UtilService);
+
+	constructor() {}
 
 	public form: FormGroup;
 	public AllProducts;
@@ -155,7 +160,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		this.form = this._fb.group({
+		this.form = this.fb.group({
 			Month: ['', Validators.required],
 			ClientSearch: ['', Validators.required],
 			Company: ['', Validators.required],

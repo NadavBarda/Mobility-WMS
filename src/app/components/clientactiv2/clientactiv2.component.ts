@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -12,9 +12,14 @@ import { IsAlertActivePipe } from 'src/app/Pipes/is-alert-active.pipe';
 	styleUrls: ['./clientactiv2.component.scss'],
 })
 export class Clientactiv2Component implements OnInit {
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _acr: ActivatedRoute, public _alert: AlertService) {}
+	_ss = inject(StoreService);
+	_alert = inject(AlertService);
+	private router = inject(Router);
+	private acr = inject(ActivatedRoute);
+	private fb = inject(FormBuilder);
+	constructor() {}
 
-	public form = this._fb.group({
+	public form = this.fb.group({
 		Report: [<string | null>'', Validators.required],
 		Reason: [<string | null>'', Validators.required],
 		reasonVisit: [<string | null>'', Validators.required],
@@ -50,7 +55,7 @@ export class Clientactiv2Component implements OnInit {
 
 	addToVisitAlertText = '';
 
-	openOnExit = !!this._acr.snapshot.queryParams['exit'];
+	openOnExit = !!this.acr.snapshot.queryParams['exit'];
 
 	canSelectMultipleReasons = this._ss.CustomerInformation?.VisitMultipleReasons === '1';
 

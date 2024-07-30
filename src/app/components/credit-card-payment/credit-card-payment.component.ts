@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, combineLatest, map, Observable, of, startWith, Subject, takeUntil } from 'rxjs';
 import { AllCards, BackendCreditTerms, CardProperties, CreditParameters, PaymentLevel } from 'src/app/Interfaces/credit-payment';
@@ -32,7 +32,11 @@ export type CreditFormValues = Partial<{
 	styleUrls: ['./credit-card-payment.component.scss'],
 })
 export class CreditCardPaymentComponent implements OnInit, OnDestroy {
-	constructor(public _CC: CreditCardService, private _fb: FormBuilder, private _util: UtilService) {}
+	_cc = inject(CreditCardService);
+	private fb = inject(FormBuilder);
+	private _util = inject(UtilService);
+
+	constructor() {}
 
 	@Output() submitted = new EventEmitter();
 	@Output() resetted = new EventEmitter();
@@ -44,13 +48,13 @@ export class CreditCardPaymentComponent implements OnInit, OnDestroy {
 	readonly years = [...ccExpiryYears];
 	readonly months = [...ccExpiryMonths];
 
-	formValues$ = this._CC.creditCardFormValues$;
+	formValues$ = this._cc.creditCardFormValues$;
 
 	maskedCardNumber = '';
 
 	submitText = 'אשר פרטי אשראי';
 
-	form = this._fb.nonNullable.group(
+	form = this.fb.nonNullable.group(
 		{
 			cardType: new FormControl<typeof AllCards[number] | null>(this.formValues$.value.cardType || 'mastercard', { validators: [Validators.required], nonNullable: true }),
 			number: new FormControl('', { validators: [Validators.required], nonNullable: true }),
@@ -95,8 +99,8 @@ export class CreditCardPaymentComponent implements OnInit, OnDestroy {
 	destroy$ = new Subject<void>();
 
 	ngOnInit() {
-		const parameters = this._CC.parameters$.value;
-		if (!this._CC.hasParameters(parameters)) {
+		const parameters = this._cc.parameters$.value;
+		if (!this._cc.hasParameters(parameters)) {
 			alert('יש צורך לעדכן נתונים לצורך תשלום באשראי');
 			this.handleCancel();
 			return;

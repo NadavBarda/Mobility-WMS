@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, OnDestroy, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
@@ -21,7 +21,12 @@ type SeeOneHovWithItemPic = SeeOneHov & { ItemPicName?: string };
 	styleUrls: ['./clienthovoteach.component.scss'],
 })
 export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, public _text: TextService, public _user: UserService) {}
+	_ss = inject(StoreService);
+	_text = inject(TextService);
+	_user = inject(UserService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	constructor() {}
 
 	@ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
 
@@ -125,7 +130,7 @@ export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestro
 			});
 		}
 
-		this.form = this._fb.group({
+		this.form = this.fb.group({
 			Client_Name: ['', Validators.required],
 			Product_Name: ['', Validators.required],
 			Amount: ['', Validators.required],

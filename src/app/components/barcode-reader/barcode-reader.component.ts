@@ -1,4 +1,4 @@
-import { Component, NgZone, PLATFORM_ID, Inject, OnDestroy, AfterViewInit, ElementRef, ViewChild, OnInit } from '@angular/core';
+import { Component, NgZone, PLATFORM_ID, Inject, OnDestroy, AfterViewInit, ElementRef, ViewChild, OnInit, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 // import KeenSlider, { KeenSliderInstance } from "keen-slider"
 import { StoreService } from 'src/app/services/store.service';
@@ -18,22 +18,14 @@ import { B2bService } from 'src/app/services/b2b.service';
 	styleUrls: ['./barcode-reader.component.scss'],
 })
 export class BarcodeReaderComponent implements OnDestroy, OnInit {
-	ngOnDestroy() {
-		this.destroy$.next();
-		this.destroy$.complete();
+	private _ss = inject(StoreService);
+	private _b2b = inject(B2bService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	private zone = inject(NgZone);
+	private _util = inject(UtilService);
 
-		if (this.timeoutID != null) {
-			clearTimeout(this.timeoutID);
-		}
-
-		const charts = document.querySelectorAll('.bb');
-
-		charts.forEach(el => {
-			if (el) {
-				el.remove();
-			}
-		});
-	}
+	constructor() {}
 
 	public AdminSeeAgents;
 	public AgentPerDate;
@@ -88,8 +80,6 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 
 	timeoutID;
 
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _zone: NgZone, private _acr: ActivatedRoute, private _util: UtilService, public _b2b: B2bService) {}
-
 	ngOnInit(): void {
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {
@@ -106,7 +96,7 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 		}
 
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this.form = this._fb.group({
+			this.form = this.fb.group({
 				Date: ['', Validators.required],
 			});
 
@@ -141,6 +131,22 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 		} else {
 			this.router.navigate(['login']);
 		}
+	}
+	ngOnDestroy() {
+		this.destroy$.next();
+		this.destroy$.complete();
+
+		if (this.timeoutID != null) {
+			clearTimeout(this.timeoutID);
+		}
+
+		const charts = document.querySelectorAll('.bb');
+
+		charts.forEach(el => {
+			if (el) {
+				el.remove();
+			}
+		});
 	}
 
 	async getInitialStats() {
@@ -344,7 +350,7 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 
 						console.log(this.chart.data());
 
-						this._zone.run(() => {
+						this.zone.run(() => {
 							this.router.navigate(['admin-bizoa-azmanot'], {
 								queryParams: {
 									date: typeof this.dailyForm.controls.date.value === 'object' ? this.dailyForm.controls.date.value.toISOString().slice(0, 10) : this.dailyForm.controls.date.value,

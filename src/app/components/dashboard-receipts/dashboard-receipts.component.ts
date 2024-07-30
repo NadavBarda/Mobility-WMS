@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, OnDestroy, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
@@ -15,42 +15,47 @@ import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 	styleUrls: ['./dashboard-receipts.component.scss'],
 })
 export class DashboardReceiptsComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, private _acr: ActivatedRoute) {}
+	_ss = inject(StoreService);
+	_receipts = inject(ReceiptsService);
+	private acr = inject(ActivatedRoute);
+	private fb = inject(FormBuilder);
+	private router = inject(Router);
+	constructor() {}
 
 	minDate = new Date();
 
-	public form = this._fb.group({
+	form = this.fb.group({
 		Search: [''],
 		FromDate: ['', Validators.required],
 		ToDate: ['', [Validators.required, Validators.min(this.minDate.getTime())]],
 		Agent: [null],
 		Status: [null],
 	});
-	public Teudot;
+	Teudot;
 	teudotOriginalResponse;
-	public AllTeudotReset;
-	public TeudotEach;
-	public TeudotEachString;
-	public Main = true;
-	public Each = false;
-	public Last = false;
-	public Loading = true;
-	public LoadingSeeTeuda = false;
-	public SeeTeudaLoaded = false;
-	public Agents;
-	public TeudotTableEach;
-	public LoaingConfirm = false;
-	public TotalArrayChecked = 0;
-	public TotalArray = 0;
-	public ArrayChecked = [];
-	public HasMultipleCompanys;
-	public SeeTrucks = '0';
-	public Admin;
-	public LocalSaveTrucksSent = [];
-	public LocalSaveTrucksSentHelp;
+	AllTeudotReset;
+	TeudotEach;
+	TeudotEachString;
+	Main = true;
+	Each = false;
+	Last = false;
+	Loading = true;
+	LoadingSeeTeuda = false;
+	SeeTeudaLoaded = false;
+	Agents;
+	TeudotTableEach;
+	LoaingConfirm = false;
+	TotalArrayChecked = 0;
+	TotalArray = 0;
+	ArrayChecked = [];
+	HasMultipleCompanys;
+	SeeTrucks = '0';
+	Admin;
+	LocalSaveTrucksSent = [];
+	LocalSaveTrucksSentHelp;
 
-	public AgentsForAdminArray;
-	public FilterTeudot = [];
+	AgentsForAdminArray;
+	FilterTeudot = [];
 
 	receipts: any[] = [];
 
@@ -68,9 +73,6 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 	LoadingBack = false;
 
 	showFilterPopup = false;
-
-	// Doc: Set<string> = new Set();
-	// DocArr = [];
 
 	AgentSet: Set<string> = new Set();
 	AgentArray = [];
@@ -91,8 +93,6 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 	isReceiptPopupOpen = false;
 
 	selectedReceipt: any;
-
-	// @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
 	ngOnInit(): void {
 		this._ss.OneClientInfoDebt = null;
@@ -309,7 +309,7 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 			this.AgentArray = [...this.AgentSet];
 			this.statusArray = [...this.statusSet];
 
-			if (this._acr.snapshot.queryParamMap.has('date')) {
+			if (this.acr.snapshot.queryParamMap.has('date')) {
 				const { Search, Agent, Status } = this.form.value;
 				this.form.setValue({ Search: Search || '', Agent: Agent || [], Status: Status || [], FromDate: this.minDate.toISOString().slice(0, 10), ToDate: this.minDate.toISOString().slice(0, 10) });
 				this.handleAdvancedSearch();

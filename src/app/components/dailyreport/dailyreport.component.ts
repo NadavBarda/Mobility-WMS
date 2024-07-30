@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -12,7 +12,10 @@ import { CompaniesResponse } from 'src/app/Interfaces/companies';
 	styleUrls: ['./dailyreport.component.scss'],
 })
 export class DailyreportComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	_ss = inject(StoreService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	constructor() {}
 
 	public form: FormGroup;
 	public Teudot;
@@ -38,8 +41,8 @@ export class DailyreportComponent implements OnInit {
 	docTypes = [];
 	companies: CompaniesResponse[] = [];
 
-	docTypeControl = this._fb.control('');
-	companyControl = this._fb.control('');
+	docTypeControl = this.fb.control('');
+	companyControl = this.fb.control('');
 
 	canSeePrice = true;
 
@@ -59,7 +62,7 @@ export class DailyreportComponent implements OnInit {
 
 		this._ss.CompanyNumForDuplicate = null;
 
-		this.form = this._fb.group({
+		this.form = this.fb.group({
 			Date: ['', Validators.required],
 		});
 

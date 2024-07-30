@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { NavigationBehaviorOptions, Router } from '@angular/router';
 import { TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-reports-responses';
@@ -11,7 +11,9 @@ import { DocTypeDefinitions } from 'src/app/Interfaces/SQL-morning-responses';
 	styleUrls: ['./clientteudot.component.scss'],
 })
 export class ClientteudotComponent implements OnInit {
-	constructor(public _ss: StoreService, public router: Router) {}
+	_ss = inject(StoreService);
+	private router = inject(Router);
+	constructor() {}
 
 	public AllOrdersDetailsClient = this._ss.AllOrdersDetailsClient;
 	public TeudotPerClient: TeudaFromAllTeudot[] = this._ss.TeudotPerClient;

@@ -167,7 +167,7 @@
 					</thead>
 					<tbody class="report-table__table-body">
 						<tr *ngFor="let b of bizoimTeudotDisplay">
-							<td class="report-table__table-body-name" style="width: 150px" dir="ltr">{{ b.date1 }}</td>
+							<td class="report-table__table-body-name" style="width: 150px" dir="ltr">{{ b.date1?.length > 10 ? (b.date1 | date : 'dd-MM-yy' : 'GMT') : b.date1 }}</td>
 							<td class="report-table__table-body-name" style="width: 150px">{{ b.qty }}</td>
 							<td class="report-table__table-body-name" style="width: 150px">{{ b.pack }}</td>
 							<td class="report-table__table-body-name" style="width: 150px">{{ b.prc }}</td>

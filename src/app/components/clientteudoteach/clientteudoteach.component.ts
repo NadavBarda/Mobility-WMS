@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, Inject, OnDestroy, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnInit, HostListener, Inject, OnDestroy, ViewChild, AfterViewInit, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -18,7 +18,10 @@ import { DailyReportEachTeuda } from 'src/app/Interfaces/SQL-reports-responses';
 	styleUrls: ['./clientteudoteach.component.scss'],
 })
 export class ClientteudoteachComponent implements OnInit, OnDestroy, AfterViewInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
+	_ss = inject(StoreService);
+	private router = inject(Router);
+	_text = inject(TextService);
+	constructor() {}
 
 	@ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
 
@@ -229,5 +232,9 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy, AfterViewIn
 		this.PopDuplicate = false;
 
 		this._ss.duplicatedTeudaAndCleanupForFilter = true;
+	}
+
+	navigateToClients() {
+		this.router.navigate(['clients']);
 	}
 }

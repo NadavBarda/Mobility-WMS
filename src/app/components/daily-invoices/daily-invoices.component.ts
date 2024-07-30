@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -13,18 +13,17 @@ import { StoreService } from 'src/app/services/store.service';
 	styleUrls: ['./daily-invoices.component.scss'],
 })
 export class DailyInvoicesComponent implements OnInit {
-	constructor(
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		private _date: DateAdapter<any, 'he-IL'>, //  private _acr:ActivatedRoute,
-	) {}
+	_ss = inject(StoreService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	private dateAdapter = inject(DateAdapter<any, 'he-IL'>);
+	constructor() {}
 
 	public AdminSeeAgents;
 	public AgentPerDate;
 	public AgentPerDateOne;
 	public AdminSeeAgentsMain;
-	public form = this._fb.group({
+	public form = this.fb.group({
 		from: [Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')],
 		to: [Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')],
 	});
@@ -82,7 +81,7 @@ export class DailyInvoicesComponent implements OnInit {
 	//==============================================================================================================================================>
 
 	ngOnInit(): void {
-		this._date.setLocale('he-IL');
+		this.dateAdapter.setLocale('he-IL');
 
 		//  this._acr.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
 		// 		for (const key in params) {
