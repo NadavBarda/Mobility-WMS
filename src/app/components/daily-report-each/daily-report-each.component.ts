@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
@@ -17,7 +17,10 @@ import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/funct
 	styleUrls: ['./daily-report-each.component.scss'],
 })
 export class DailyReportEachComponent implements OnInit, OnDestroy, AfterViewInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
+	_ss = inject(StoreService);
+	_text = inject(TextService);
+	private router = inject(Router);
+	constructor() {}
 
 	public TeudotDetailsEach: DailyReportEachTeuda[] = this._ss.TeudotDetailsEach || [{ Client_Name: '' }];
 

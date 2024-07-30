@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
@@ -12,7 +12,10 @@ import { StoreService } from 'src/app/services/store.service';
 	styleUrls: ['./brands-table.component.scss'],
 })
 export class BrandsTableComponent implements OnInit, OnDestroy {
-	constructor(private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
+	private _ss = inject(StoreService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	constructor() {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -70,7 +73,7 @@ export class BrandsTableComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		this.form = this._fb.group({
+		this.form = this.fb.group({
 			Company: ['', Validators.required],
 		});
 

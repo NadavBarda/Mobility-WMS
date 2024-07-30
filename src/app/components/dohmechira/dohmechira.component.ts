@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, Inject, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, HostListener, Inject, ViewChild, ElementRef, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -12,6 +12,12 @@ import { TextService } from 'src/app/services/text.service';
 	styleUrls: ['./dohmechira.component.scss'],
 })
 export class DohmechiraComponent implements OnInit {
+	_ss = inject(StoreService);
+	_text = inject(TextService);
+	private _fb = inject(FormBuilder);
+
+	constructor() {}
+
 	LoadingSeeTeuda = false;
 	HelpAllClients: any[];
 	TeudotEach: any;
@@ -21,23 +27,21 @@ export class DohmechiraComponent implements OnInit {
 	errorLoadingTeuda: boolean;
 	hasUpdatedQueryWithDocNumAndDocType = false;
 
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
+	form: FormGroup;
 
-	public form: FormGroup;
+	ProductsNumOfTimes;
 
-	public ProductsNumOfTimes;
+	AllProductsSearch;
 
-	public AllProductsSearch;
+	AllProducts;
 
-	public AllProducts;
+	AllClientsSearch;
 
-	public AllClientsSearch;
+	AllClients;
 
-	public AllClients;
+	First = true;
 
-	public First = true;
-
-	public Second = false;
+	Second = false;
 
 	reportSearch = null;
 	HasMultipleCompanys;

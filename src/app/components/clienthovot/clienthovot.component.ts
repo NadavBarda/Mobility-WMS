@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { NavigationStart, Router, RouterEvent } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
@@ -25,18 +25,18 @@ interface OCIDWithRowNum extends OneClientInfoDebt {
 	styleUrls: ['./clienthovot.component.scss'],
 })
 export class ClienthovotComponent implements OnInit, OnDestroy {
-	constructor(
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		public _receipts: ReceiptsService,
-		private _bottomPopup: BottomPopupService,
-		private _util: UtilService,
-		public _user: UserService,
-		private _cc: CreditCardService,
-	) {}
+	_ss = inject(StoreService);
+	_user = inject(UserService);
+	_receipts = inject(ReceiptsService);
+	private router = inject(Router);
+	private _util = inject(UtilService);
+	private _cc = inject(CreditCardService);
+	private _bottomPopup = inject(BottomPopupService);
+	private fb = inject(FormBuilder);
 
-	form = this._fb.group({
+	constructor() {}
+
+	form = this.fb.group({
 		CreateMonth: [null],
 		DueMonth: [null],
 	});
