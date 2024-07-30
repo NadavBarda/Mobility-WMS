@@ -103,7 +103,7 @@
 		<!-- order gray section -->
 		<section class="order-gray" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
 			<div class="content">
-				<div class="order-gray__row row" [ngStyle]="{ background: AllOrder?.length ? (totalTeudaProfit | profitToColor : TeudaProfitColor) : null}">
+				<div class="order-gray__row row" [ngStyle]="{ background: AllOrder?.length ? (totalTeudaProfit | profitToColor : TeudaProfitColor) : null }">
 					<div class="order-gray__title order-gray__title_bold">
 						{{ _ss.DocTypeName }} - <span [ngStyle]="{ color: Mode ? 'green' : 'red' }">{{ Mode ? 'ONLINE' : 'OFFLINE' }}</span>
 					</div>
@@ -776,15 +776,15 @@
 
 									<ng-container *ngIf="!isRallyanceReclamation">
 										<div
-											class="product-detail__item-image image"
 											(click)="showHideProductDetailPopup(false)"
+											class="product-detail__item-image image"
 											style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
+											*ngIf="!imageGallery.length; else multipleImagesScrollBlock"
 										>
 											<!-- <div
-											class="product-detail__item-image image"
-											(click)="showHideProductDetailPopup(false)"
+										class="product-detail__item-image image"
+										(click)="showHideProductDetailPopup(false)"
 											style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
-											*ngIf="!isTestEnvForPictureSnapScroll; else multipleImagesScrollBlock"
 										> -->
 											<ng-container *ngIf="!shouldSeeItemExtra4And3">
 												<img *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
@@ -792,14 +792,12 @@
 											<img [src]="ap | getImageNameFrom | custImage" class="ItemPic" appFallbackSrc alt="photo" crossorigin style="height: 100%; object-fit: contain; margin: auto" />
 										</div>
 									</ng-container>
-									<!-- <ng-template #multipleImagesScrollBlock>
-										<div class="scrollable-image-container">
-											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />
-											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />
-											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />
-											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />
+
+									<ng-template #multipleImagesScrollBlock>
+										<div class="scrollable-image-container" (click)="showHideProductDetailPopup(false)">
+											<img *ngFor="let url of imageGallery" [src]="url" class="scrollable-image-container__image" alt="photo" crossorigin />
 										</div>
-									</ng-template> -->
+									</ng-template>
 
 									<ng-container *ngIf="!isCatalogAgent && !isRallyanceReclamation">
 										<div class="product-detail__item-price-row" *ngIf="_ss.CustomerInformation.ProductDescription === '1' && ap.ItemExtra2">
@@ -1349,8 +1347,8 @@
 											</div>
 										</div>
 									</ng-container>
-
 									<div
+										#itemPicContainer
 										*ngIf="!isRallyanceReclamation"
 										class="product-detail__item-image image"
 										(click)="showHideProductDetailPopup(false)"

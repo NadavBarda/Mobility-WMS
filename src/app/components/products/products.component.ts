@@ -60,8 +60,8 @@ import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { UserService } from 'src/app/services/user.service';
 import { ClientService } from 'src/app/services/client.service';
 import { ProductsService } from 'src/app/services/products.service';
-import { ProfitToColorPipe } from 'src/app/Pipes/profit-to-color.pipe';
-// import { Fancybox } from '@fancyapps/ui';
+import { GetImageNameFromPipe } from 'src/app/Pipes/get-image-name-from.pipe';
+// import { ProfitToColorPipe } from 'src/app/Pipes/profit-to-color.pipe';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
 
@@ -523,6 +523,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	readonly hatamTextPNG = 'assets/images/pngs/hatamText.png';
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
+
+	imageGallery = [];
+
 	async ngOnInit() {
 		this._ss.BackFromClientCard = false;
 
@@ -5829,7 +5832,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// this._alert.handleAlertLogic(MsgType.productPopupOpen);
 
 		if (this.SeeImages === 0) {
+			const picname = new GetImageNameFromPipe(this._ss).transform(product);
 			this.picname = product.ItemPicName;
+			this.refreshAvailableImages(picname);
 		}
 		if (this._ss.CustomerInformation.ShowSpecificationsFileDownload === '1' && product.ItemPicName) {
 			this.specificationsFile = 'S-' + product.ItemPicName;
@@ -9041,6 +9046,29 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		for (const key of relevantLocalStorageKeys) {
 			localStorage.removeItem(key + identifier);
 		}
+	}
+
+	async refreshAvailableImages(filename: string) {
+		this.imageGallery = [];
+		let imageGallery = new Array(4).fill(0).map((_, i) => `${this._ss.CustomerInformation.CustImageDomain}/images/${filename}-${i + 1}.jpg`);
+
+		const imagePromises = imageGallery.map((url, i) => {
+			return new Promise<void>((resolve, reject) => {
+				const img = new Image();
+				img.onload = () => {
+					this.imageGallery[i] = url;
+					resolve();
+				};
+				img.onerror = () => {
+					this.imageGallery[i] = '';
+					resolve();
+				};
+				img.src = url;
+			});
+		});
+
+		await Promise.allSettled(imagePromises);
+		this.imageGallery = this.imageGallery.filter(Boolean);
 	}
 
 	handleDocTypeShrionIsShrion() {
