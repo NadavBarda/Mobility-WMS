@@ -3330,7 +3330,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			this.ChoosenSection = 'תאריך';
 
-			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => prod.docquantity > 0);
+			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => !!prod.docquantity);
 
 			this.SearchProducts();
 		}
@@ -3338,7 +3338,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (num === 2) {
 			this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he', opt).compare(a.Product_Name, b.Product_Name));
 
-			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => prod.docquantity > 0);
+			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => !!prod.docquantity);
 
 			this.ChoosenSection = "א'-ב'";
 			this.SearchProducts();
@@ -3347,7 +3347,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (num === 3) {
 			this.AllProducts = this.SaveSectionSearch = [...this.SaveSectionSearchOnlySpecPricessOrderByDate].sort((a, b) => new Intl.Collator('he', opt).compare(a.ProductId, b.ProductId));
 
-			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => prod.docquantity > 0);
+			this.AllProducts = this.SaveSectionSearch = this.SaveSectionSearch.filter(prod => !!prod.docquantity);
 			this.ChoosenSection = 'מק"ט';
 
 			this.SearchProducts();
@@ -3428,7 +3428,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.stockSortDescending = false;
 		const dateRange = new Date(new Date().getTime() - 1000 * 60 * 60 * 24 * range);
 		this.AllProducts = this.AllProductsSearch.filter(
-			ap => new Date((ap.DocCreateDateDisplay && ap.DocCreateDateDisplay.split('-').reverse().join('-')) || 0).getTime() < dateRange.getTime() && ap.docquantity > 0,
+			ap => new Date((ap.DocCreateDateDisplay && ap.DocCreateDateDisplay.split('-').reverse().join('-')) || 0).getTime() < dateRange.getTime() && ap.docquantity !== 0,
 		).sort((a, b) => b.NumOfTimes - a.NumOfTimes);
 
 		// this.AllClients.sort((a,b) => new Date(b.Ldt || 0).getTime() - new Date(a.Ldt || 0).getTime())

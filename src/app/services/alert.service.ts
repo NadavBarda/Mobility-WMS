@@ -170,7 +170,6 @@ export class AlertService {
 
 	refreshAlertsParams() {
 		this.hasAgentsAlerts = this._ss.CustomerInformation?.AgentPersonalAlert === '1';
-		this.hasAgentsAlerts &&= !this._user.isAdmin$.value;
 	}
 
 	handleToggleBlurRootElement({ forceState }: { forceState?: 'blur' | 'unblur' } = {}) {
