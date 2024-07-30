@@ -5834,7 +5834,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (this.SeeImages === 0) {
 			const picname = new GetImageNameFromPipe(this._ss).transform(product);
 			this.picname = product.ItemPicName;
-			this.refreshAvailableImages(picname);
+			// this.refreshAvailableImages(picname);
 		}
 		if (this._ss.CustomerInformation.ShowSpecificationsFileDownload === '1' && product.ItemPicName) {
 			this.specificationsFile = 'S-' + product.ItemPicName;
@@ -9066,6 +9066,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				img.src = url;
 			});
 		});
+
+		for (const prom of imagePromises){}
 
 		await Promise.allSettled(imagePromises);
 		this.imageGallery = this.imageGallery.filter(Boolean);
