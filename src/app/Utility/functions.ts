@@ -323,3 +323,21 @@ export function getDateAsID() {
 		.split(/[-: T]/)
 		.join('');
 }
+
+export function groupByKeyOfData<T, K extends keyof T>(input: { data: T[]; keyToGroupBy: K; asRecord?: boolean }): Record<K, T[]> | T[] {
+	const { data, keyToGroupBy, asRecord } = input;
+
+	const record = data.reduce((prev, curr) => {
+		prev[keyToGroupBy] ||= [];
+		prev[keyToGroupBy].push(curr);
+		return prev;
+	}, {} as Record<K, T[]>);
+
+	return asRecord ? record : Object.values(record);
+}
+
+export function sumOfKeyInData<T, K extends keyof T>(input: { data: T[]; keyToSum: K }): number {
+	const { data, keyToSum } = input;
+
+	return data.reduce((prev, curr) => prev + +curr[keyToSum], 0);
+}
