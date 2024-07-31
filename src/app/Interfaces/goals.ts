@@ -42,7 +42,7 @@ export interface ClientGoalsYearly {
 export interface GroupGoals {
 	AgentId: string;
 	Yy: number;
-	Mm: string;
+	Mm: number;
 	GroupId: string;
 	GYaad: number;
 	GYaad2: number;
@@ -50,6 +50,12 @@ export interface GroupGoals {
 	Ltot: number;
 	GroupName: string;
 	AgentName: string;
+}
+export interface GroupGoalsWithQuantity extends GroupGoals {
+	QTot: number;
+	QLtot: number;
+	QYaad: number;
+	Qyaad2: number;
 }
 
 export interface GroupGoalsDisplay extends GoalDisplayBase {
@@ -59,34 +65,4 @@ export interface GroupGoalsDisplay extends GoalDisplayBase {
 	GroupName: string;
 }
 
-/*
-SELECT [AgentId]
-      ,[Yy]
-      ,[Mm]
-      ,[GroupId]
-      ,[GYaad]
-      ,[GYaad2]
-      ,[Tot]
-      ,[Ltot]
-      ,[GroupName]
-      ,[AgentName]
-  FROM [dbo].[GroupYaad]
-
-*/
-
-export interface GroupGoalsWithQuantity {
-	AgentId: string;
-	Yy: number;
-	Mm: number;
-	GroupId: string;
-	GYaad: number;
-	GYaad2: number;
-	Tot: number;
-	Ltot: number;
-	GroupName: string;
-	AgentName: string;
-	QTot: number;
-	QLtot: number;
-	QYaad: number;
-	Qyaad2: number;
-}
+export type GroupGoalsUpdated = GroupGoals | GroupGoalsWithQuantity;

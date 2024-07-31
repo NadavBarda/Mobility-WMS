@@ -65,6 +65,7 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 			if (!month) return goals.filter(goal => goal.GroupId === group);
 			return goals.filter(goal => goal.GroupId === group && goal.Mm === month);
 		}),
+		map(goals => goals.filter(goal => goal.Yy === this.year)),
 	);
 
 	tableHeaders$ = combineLatest([this.pageMode$, this.selectedGroup$, this.selectedMonth$]).pipe(
@@ -148,15 +149,7 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 	goalsPerCompany$ = new BehaviorSubject<{ Company: number; Goals: any[] }[]>([]);
 
 	ngOnInit(): void {
-		// this.isAgents = this.acr.snapshot.queryParamMap.get('type') === 'agents';
-		// this.isClients = this.acr.snapshot.queryParamMap.get('type') === 'clients';
-		// this.isGroups = this.acr.snapshot.queryParamMap.get('type') === 'groups' || location.pathname.includes('group-goals');
-
 		this.pageMode$.next(this.acr.snapshot.queryParamMap.get('type') as typeof pageMode[number]);
-
-		// if (this.isGroups) {
-		// 	this.pageMode$.next('groups');
-		// }
 
 		if (this._ss.CustomerInformation === null) {
 			const CI = localStorage.getItem('CustomerInformation');
@@ -260,7 +253,22 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 
 	async handleGroupGoalsSubmit() {}
 
-	async getGoalsAndUpdate() {}
+	async getGoalsAndUpdate() {
+		switch (this.pageMode$.value) {
+			case 'agents':
+				// TODO - get agents goals
+				break;
+			case 'clients':
+				// TODO - get clients goals
+				break;
+			case 'groups':
+				this.getGroupsGoals();
+				break;
+
+			default:
+				break;
+		}
+	}
 
 	async handleGetCompanies() {
 		if (!this.hasMultipleCompanies) return;
@@ -343,12 +351,10 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 					alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
 					return history.back();
 				}
-				// this.goals = res.recordset as GroupGoals[];
-				// this.goals$.next(this.goals);
-				const arr = this.getGroupsGoalsFormatted();
+
+				this.goalsGroup$.next(res.recordset);
 
 				this.Loading = false;
-				// this.goalsGroup$.next(arr);
 			},
 			error: err => {
 				alert('שגיאת תקשורת, אנא נסה שנית מאוחר יותר.');
