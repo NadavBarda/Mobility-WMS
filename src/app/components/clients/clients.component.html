@@ -90,6 +90,7 @@
 								<img [src]="'/assets/images/filters/pointer' + (showingOnlyMaslul ? '-white' : '') + '.svg'" alt="photo" />
 							</div>
 						</div>
+						<button mat-raised-button color="primary" (click)="insertThreeMockOrders()" *ngIf="isDevelopmentWithTestUser">הכנס 3 הזמנות</button>
 						<!-- <div
 						class="filter-sort__row"
 						(click)="showHidePopup(true, popupType.range)"

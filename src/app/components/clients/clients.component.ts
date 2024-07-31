@@ -233,6 +233,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	clientRemarks = {};
 
+	isProduction = environment.production;
+	isDevelopmentWithTestUser = !this.isProduction && this._ss.CustomerInformation?.CustNum === '.30000';
+
 	async ngOnInit() {
 		if (!this._storage.getAndParseFromStorage('AllClients', { onlyCheckIfExist: true })) {
 			alert('אנא עדכן נתונים');
@@ -1042,9 +1045,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	filterByLastDateTeuda(range: 30 | 60) {
 		// this.resetOtherFilters();
 		const dateRange = new Date().getTime() - 1000 * 60 * 60 * 24 * range;
-		this.AllClients = this.AllClientsSearch.filter(ac => ac.Ldt && new Date(ac.Ldt.split('-').reverse().join('-')).getTime() < dateRange);
+		this.AllClients = this.AllClientsSearch.filter(ac => !ac.Ldt || new Date(ac.Ldt.split('-').reverse().join('-')).getTime() < dateRange);
 
-		this.AllClients.sort((a, b) => new Date(b.Ldt.split('-').reverse().join('-')).getTime() - new Date(a.Ldt.split('-').reverse().join('-')).getTime());
+		this.AllClients.sort((a, b) => {
+			const date1 = b.Ldt ? new Date(b.Ldt.split('-').reverse().join('-')).getTime() : 0;
+			const date2 = a.Ldt ? new Date(a.Ldt.split('-').reverse().join('-')).getTime() : 0;
+			return date1 - date2;
+		}).sort((a, b) => (a.Ldt ? 0 : -1));
 
 		this._ss.AllClientsHoldSearch = range + ' יום';
 	}
@@ -4735,5 +4742,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		// This is a recursive loop which keeps calling Teuda() and SendOpenTeudotConfirm() which then calls SendingTeuda() back, until all teudot are sent.
 		// It should be clearer, and easier to work with, in case of changes/breakpoints insertion in the future.
 		// TODO Refactor process.
+	}
+
+	async insertThreeMockOrders() {
+		try {
+			const orders = (await import('../../development_mocks/mock-orders.json')).default;
+
+			for (const key in orders) {
+				localStorage[key] = JSON.stringify(orders[key]);
+			}
+			location.reload();
+		} catch (error) {}
 	}
 }
