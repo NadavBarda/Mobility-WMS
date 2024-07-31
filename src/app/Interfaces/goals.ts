@@ -73,3 +73,20 @@ SELECT [AgentId]
   FROM [dbo].[GroupYaad]
 
 */
+
+export interface GroupGoalsWithQuantity {
+	AgentId: string;
+	Yy: number;
+	Mm: number;
+	GroupId: string;
+	GYaad: number;
+	GYaad2: number;
+	Tot: number;
+	Ltot: number;
+	GroupName: string;
+	AgentName: string;
+	QTot: number;
+	QLtot: number;
+	QYaad: number;
+	Qyaad2: number;
+}
