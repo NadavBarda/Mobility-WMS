@@ -4746,7 +4746,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	async insertThreeMockOrders() {
 		try {
-			const orders = (await import('../../development_mocks/mock-orders.json')).default;
+			const orders = (await import('src/assets/development_mocks/mock-orders.json')).default;
 
 			for (const key in orders) {
 				localStorage[key] = JSON.stringify(orders[key]);

@@ -268,7 +268,7 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 		}
 
 		if (!environment.production) {
-			import('../../development_mocks/agentGviaMockResponse.json').then(res => {
+			import('src/assets/development_mocks/agentGviaMockResponse.json').then(res => {
 				this.handlePopulateFirstPage(res.default as SQLResponse<Gvia>);
 			});
 			return;
