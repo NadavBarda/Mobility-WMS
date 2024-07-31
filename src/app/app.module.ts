@@ -185,6 +185,7 @@ import { ClientExtraDataComponent } from './components/clientcard/client-extra-d
 import { OpenOrdersReportComponent } from './components/open-orders-report/open-orders-report.component';
 import { ProfitToColorPipe } from './Pipes/profit-to-color.pipe';
 import { MobilityCustomSelectComponent } from './components/mobility-custom-select/mobility-custom-select.component';
+import { AdminGoalsReportComponent } from './components/admin-goals-report/admin-goals-report.component';
 
 @NgModule({
 	declarations: [
@@ -343,15 +344,16 @@ import { MobilityCustomSelectComponent } from './components/mobility-custom-sele
 		ButtonTextPipe,
 		ClientWalkOrderComponent,
 		ClientWalkDialogComponent,
-  CustImagePipe,
-  CountToTextPipe,
-  KanbanAssignmentNewTaskPopupComponent,
-  ButtonComponent,
-  MfaComponent,
-  ClientExtraDataComponent,
-  OpenOrdersReportComponent,
-  ProfitToColorPipe,
-  MobilityCustomSelectComponent,
+		CustImagePipe,
+		CountToTextPipe,
+		KanbanAssignmentNewTaskPopupComponent,
+		ButtonComponent,
+		MfaComponent,
+		ClientExtraDataComponent,
+		OpenOrdersReportComponent,
+		ProfitToColorPipe,
+		MobilityCustomSelectComponent,
+		AdminGoalsReportComponent,
 	],
 	imports: [
 		BrowserModule,

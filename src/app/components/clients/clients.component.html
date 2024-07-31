@@ -90,6 +90,7 @@
 								<img [src]="'/assets/images/filters/pointer' + (showingOnlyMaslul ? '-white' : '') + '.svg'" alt="photo" />
 							</div>
 						</div>
+						<button mat-raised-button color="primary" (click)="insertThreeMockOrders()" *ngIf="isDevelopmentWithTestUser">הכנס 3 הזמנות</button>
 						<!-- <div
 						class="filter-sort__row"
 						(click)="showHidePopup(true, popupType.range)"
@@ -847,6 +848,15 @@
 						שלח הכל
 					</button>
 				</div>
+				<!-- <div class="product-detail-add__popup-row" *ngIf="ButtonsShowSentAllTeudot === true">
+					<button
+						class="product-detail-add__popup-button"
+						(click)="SendOpenTeudotConfirm(0)"
+						style="background-color: var(--visit-blue); box-shadow: 1px 4px 14px color-mix(in lch, var(--visit-blue), transparent)"
+					>
+						לפי בחירה
+					</button>
+				</div> -->
 				<!-- <div class="product-detail-add__popup-row" *ngIf="ButtonsShowSentAllTeudot === true && HasMultipleCompanys > 1">
 					<button class="product-detail-add__popup-button" (click)="SendOpenTeudotConfirm(0,true)"
 						style="background-color: var(--valid-color); box-shadow: 1px 4px 14px var(--valid-color-rgba)">

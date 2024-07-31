@@ -69,11 +69,6 @@ type GroupSumDisplay = { GroupSum: string; Total: number };
 
 export const allDepartmentsValue = 'ALL_DEPARTMENTS';
 
-// const gallery_options = {
-// 	slug: 'gallery',
-// 	startIndex: 0,
-// };
-
 @Component({
 	selector: 'app-products',
 	templateUrl: './products.component.html',
@@ -5832,9 +5827,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// this._alert.handleAlertLogic(MsgType.productPopupOpen);
 
 		if (this.SeeImages === 0) {
-			const picname = new GetImageNameFromPipe(this._ss).transform(product);
-			this.picname = product.ItemPicName;
-			// this.refreshAvailableImages(picname);
+			this.picname = new GetImageNameFromPipe(this._ss).transform(product);
+		}
+
+		if (this._ss.CustomerInformation.HasGalleryImagesProduct === '1') {
+			this.refreshAvailableImages(this.picname);
 		}
 		if (this._ss.CustomerInformation.ShowSpecificationsFileDownload === '1' && product.ItemPicName) {
 			this.specificationsFile = 'S-' + product.ItemPicName;
@@ -8983,17 +8980,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.GeneralFunction();
 	}
 
-	// toggleGallery(galleryItems:string[]){
-	// 	if (!galleryItems) {
-	// 		Fancybox.close();
-	// 		setTimeout(() => {
-	// 			Fancybox.destroy();
-	// 		}, 0);
-	// 	} else {
-
-	// 	}
-	// }
-
 	getDepartmentsWrapperScrollerCurrentlyInDOM() {
 		return [this.departmentsWrapperScroller1, this.departmentsWrapperScroller2, this.departmentsWrapperScroller3, this.departmentsWrapperScroller4].find(w => w);
 	}
@@ -9066,8 +9052,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				img.src = url;
 			});
 		});
-
-		for (const prom of imagePromises){}
 
 		await Promise.allSettled(imagePromises);
 		this.imageGallery = this.imageGallery.filter(Boolean);

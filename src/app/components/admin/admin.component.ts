@@ -71,6 +71,8 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	hasTeudotForConfirm = this._ss.CustomerInformation.EditTeuda === '3';
 
+	isDevelopment = environment.development;
+
 	alternativeAdminLayoutItems: { path: string; text: string; icon: keyof typeof icons }[] = [
 		{ path: 'admin-reports-company', text: 'דוחות חברה' },
 		{ path: 'mobilitydashbord', text: 'ניהול הזמנות' },
@@ -259,7 +261,11 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.HasMultiplleCompanysPop = false;
 	}
 
-	navigateAdminGoals(to: 'agents' | 'clients' | 'groups') {
+	navigateAdminGoals(to: 'agents' | 'clients' | 'groups' | 'groups-report') {
+		if (to.includes('report')) {
+			this.router.navigate(['admin-goals-report'], { queryParams: { type: to.split('-')[0] } });
+			return;
+		}
 		this.router.navigate(['admin-goals'], { queryParams: { type: to } });
 	}
 

@@ -12,7 +12,7 @@ import { VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-respons
 import { environment } from 'src/environments/environment';
 import { LoadingService } from 'src/app/services/loading.service';
 import { VisitsService } from 'src/app/services/visits.service';
-import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { sumOfKeyInData, translateDateForSQLServer } from 'src/app/Utility/functions';
 
 @Component({
 	selector: 'app-admin-bizoa-azmanot',
@@ -31,7 +31,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 	constructor() {}
 
-	AdminSeeAgents;
+	AdminSeeAgents: any;
 	AgentPerDate;
 	AgentPerDateOne;
 	AdminSeeAgentsMain;
@@ -75,7 +75,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	currentlyViewedClientTeuda = '';
 
 	checkedArray = [];
-	checkedArray$ = new BehaviorSubject(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
+	checkedArray$ = new BehaviorSubject(sumOfKeyInData({ data: this.checkedArray, keyToSum: 'COD' }));
 
 	todayCutDate = Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-');
 
@@ -230,7 +230,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 		this.First = true;
 		this.Second = this.Third = this.Fourth = false;
 
-		this.Total = this.AdminSeeAgents.reduce((a, b) => a + b.sum1, 0);
+		this.Total = sumOfKeyInData({ data: this.AdminSeeAgents as any[], keyToSum: 'sum1' });
 		this.totalSum$ = new BehaviorSubject(this.Total);
 	}
 
@@ -337,7 +337,8 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 							this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
 						}
 					}
-					this.Total = this.AdminSeeAgents.reduce((a, b) => a + b.sum1, 0);
+
+					this.Total = sumOfKeyInData({ data: this.AdminSeeAgents as any[], keyToSum: 'sum1' });
 
 					this.totalSum$ = new BehaviorSubject(this.Total);
 
@@ -459,7 +460,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 		} else {
 			this.checkedArray.push(client);
 		}
-		this.checkedArray$.next(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
+		this.checkedArray$.next(sumOfKeyInData({ data: this.checkedArray, keyToSum: 'COD' }));
 	}
 
 	valuesObject = {
@@ -580,6 +581,6 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 			}),
 		);
 
-		this.totalSum$ = this.visitsDisplay$.pipe(map(visits => visits.reduce((a, b) => a + b.TeudaTotalSumBeforeVat, 0)));
+		this.totalSum$ = this.visitsDisplay$.pipe(map(visits => sumOfKeyInData({ data: visits, keyToSum: 'TeudaTotalSumBeforeVat' })));
 	}
 }

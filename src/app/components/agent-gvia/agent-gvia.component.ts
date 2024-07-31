@@ -7,8 +7,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { UtilService, ExcelObject } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';
 import { utils, writeFile } from 'xlsx';
-import mockResponse from './mockResponse.json';
-import debtResult from './debt_result.json';
+// import debtResult from './debt_result.json';
 
 import { SQLResponse } from '../../Interfaces/SQL-interfaces';
 
@@ -269,7 +268,9 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 		}
 
 		if (!environment.production) {
-			this.handlePopulateFirstPage(mockResponse as SQLResponse<Gvia>);
+			import('src/assets/development_mocks/agentGviaMockResponse.json').then(res => {
+				this.handlePopulateFirstPage(res.default as SQLResponse<Gvia>);
+			});
 			return;
 		}
 

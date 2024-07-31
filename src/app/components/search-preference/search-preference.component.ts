@@ -1,6 +1,6 @@
-import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { combineLatest, delay, map, merge, Observable, of, startWith, Subject, switchMap, takeUntil } from 'rxjs';
+import { delay, Observable, of, Subject, takeUntil } from 'rxjs';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { StoreService } from 'src/app/services/store.service';
 
@@ -39,7 +39,7 @@ export class SearchPreferenceComponent implements OnInit, OnDestroy {
 
 	destroy$ = new Subject<void>();
 
-	constructor(private _ss: StoreService, private _bottomPopup:BottomPopupService) {}
+	constructor(private _ss: StoreService, private _bottomPopup: BottomPopupService) {}
 
 	ngOnInit(): void {
 		this.handleExtraInitialSearchOptions();

@@ -12,7 +12,7 @@ import { Invoices } from '../Interfaces/invoices';
 import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
 import { specialPostBody, specialPatchBodyEdit, Special, SpecialsFather, SpecialsSon, SpecialsFatherSon, SpecialsFatherSonObj } from './../Interfaces/special';
 import { GroupSales } from '../components/group-sales-all/GroupSales';
-import { ClientGoals, ClientGoalsYearly, GroupGoals } from '../Interfaces/goals';
+import { ClientGoals, ClientGoalsYearly, GroupGoals, GroupGoalsUpdated } from '../Interfaces/goals';
 import { BizoimClientResponse, BizoimConcentratedClients } from '../Interfaces/agent-sales-quantities';
 import { AdminTypes, LoginUser, Submanagers, Users } from '../Interfaces/users';
 import { Alert, AlertInDatabase, AlertPostBody } from '../Interfaces/alerts';
@@ -154,7 +154,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V659.4';
+	VersionNumber = 'V659.5';
 
 	SaveTeudotDohot = null;
 
@@ -683,16 +683,16 @@ export class StoreService {
 		if (agent) {
 			path += `/${agent}`;
 		}
-		return this.get<ResponseFromExpress<GroupGoals>>(path);
+		return this.get<GroupGoals>(path);
 	}
 
 	// not implemented
 	getGoalsGroupsCustomAgents(agents, cm = 1) {
-		return this.post<ResponseFromExpress<GroupGoals>>(`mobil/goals/groups`, { agents });
+		return this.post<GroupGoalsUpdated>(`mobil/goals/groups`, { agents });
 	}
 
 	updateGroupGoals({ changesArray, GroupId, AgentId }: { changesArray: any[]; GroupId: string; AgentId: string }) {
-		return this.patch<ResponseFromExpress<GroupGoals>>(`mobil/goals/groups/${AgentId}/${GroupId}`, { changesArray });
+		return this.patch<GroupGoals>(`mobil/goals/groups/${AgentId}/${GroupId}`, { changesArray });
 	}
 
 	//get bizoim lekohot each(32) ---> ( כל אחד ביצועים לקוחות)

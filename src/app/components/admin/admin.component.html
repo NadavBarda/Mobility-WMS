@@ -191,6 +191,17 @@
 							<span class="report-dashboard__item-text">ביצועים מחלקות</span>
 						</div>
 
+						<div
+							class="report-dashboard__item report-dashboard__item_products col"
+							*ngIf="_ss.CustomerInformation.YaadGroup === '1' && isDevelopment"
+							(click)="navigateAdminGoals('groups-report')"
+						>
+							<div class="report-dashboard__item-photo image">
+								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+							</div>
+							<span class="report-dashboard__item-text">ביצועים מחלקות</span>
+						</div>
+
 						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['dashboard-receipts'])" *ngIf="_receipts.hasReceipts">
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />

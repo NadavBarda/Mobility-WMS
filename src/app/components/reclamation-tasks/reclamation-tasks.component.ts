@@ -13,7 +13,6 @@ import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
 import { UtilService } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';
-import dummyResponse from './dummyResponse.json';
 
 @Component({
 	selector: 'app-reclamation-tasks',
