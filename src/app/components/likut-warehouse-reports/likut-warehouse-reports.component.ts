@@ -45,9 +45,9 @@ type InventoryReportDisplayHeader = { key: string; headerClass: string; bodyClas
 	// changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
+	_likutWarehouse = inject(LikutWarehouseService);
 	private router = inject(Router);
 	private fb = inject(FormBuilder);
-	_likutWarehouse = inject(LikutWarehouseService);
 	private _loading = inject(LoadingService);
 	private _barcode = inject(BarcodeService);
 	private _bottomPopup = inject(BottomPopupService);
