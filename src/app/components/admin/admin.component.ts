@@ -259,7 +259,11 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.HasMultiplleCompanysPop = false;
 	}
 
-	navigateAdminGoals(to: 'agents' | 'clients' | 'groups') {
+	navigateAdminGoals(to: 'agents' | 'clients' | 'groups' | 'groups-report') {
+		if (to.includes('report')) {
+			this.router.navigate(['admin-goals-report'], { queryParams: { type: to } });
+			return;
+		}
 		this.router.navigate(['admin-goals'], { queryParams: { type: to } });
 	}
 
