@@ -13,7 +13,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { monthsHeb } from 'src/app/Utility/constants';
 import { FormattedLog } from 'src/app/Utility/FormattedConsole';
-import { normalizeNumber } from 'src/app/Utility/functions';
+import { groupByKeyOfData, normalizeNumber } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { utils, writeFile } from 'xlsx';
 
@@ -26,6 +26,12 @@ const groupsValues = ['GroupId', 'GroupName', 'AgentId', 'AgentName', ...goalsVa
 
 const pageMode = ['agents', 'clients', 'groups'] as const;
 type PageMode = typeof pageMode[number];
+
+type GenericGroupGoalsDisplay = GroupGoalsDisplay & {
+	Mm?: number;
+	AgentId?: string;
+	GroupId?: string;
+};
 
 @Component({
 	selector: 'app-admin-goals-report',
@@ -56,16 +62,68 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 		}),
 	);
 
+	sortBy$ = new BehaviorSubject<{ key: keyof GenericGroupGoalsDisplay | null; order: 'asc' | 'desc' }>({ key: null, order: 'asc' });
+
 	goalsGroup$ = new BehaviorSubject<GroupGoalsWithQuantity[]>([]);
-	selectedGroup$ = new BehaviorSubject<string | null>(null);
+	selectedGroup$ = new BehaviorSubject<{ id: string; text: string } | null>(null);
 	selectedMonth$ = new BehaviorSubject<number | null>(null);
-	displayValuesGroup$ = combineLatest([this.goalsGroup$, this.selectedGroup$, this.selectedMonth$]).pipe(
-		map(([goals, group, month]) => {
-			if (!group) return goals;
-			if (!month) return goals.filter(goal => goal.GroupId === group);
-			return goals.filter(goal => goal.GroupId === group && goal.Mm === month);
+	displayValuesGroup$ = combineLatest([this.goalsGroup$, this.selectedGroup$, this.selectedMonth$, this.sortBy$]).pipe(
+		map(([goals, group, month, sortBy]) => [goals.filter(goal => goal.Yy === this.year), group, month, sortBy] as const),
+		map(([goals, group, month, sortBy]) => {
+			if (!group) return [goals, 'GroupId', sortBy] as const;
+			if (!month) return [goals.filter(goal => goal.GroupId === group.id), 'Mm', sortBy] as const;
+			return [goals.filter(goal => goal.GroupId === group.id && goal.Mm === month), 'AgentId', sortBy] as const;
 		}),
-		map(goals => goals.filter(goal => goal.Yy === this.year)),
+		map(([goals, key, sortBy]): GroupGoalsDisplay[] => {
+			const values = Object.values(
+				goals.reduce((prev, curr) => {
+					const keyToUse = curr[key];
+					const agent = prev[keyToUse];
+					if (agent) {
+						agent.currentYearGoal += curr.GYaad2 || curr.GYaad;
+						agent.total += curr.Tot;
+						agent.lastYearTotal += curr.Ltot;
+					} else {
+						prev[keyToUse] = {
+							...curr,
+							[key]: keyToUse,
+							currentYearGoal: curr.GYaad2 || curr.GYaad || 0,
+							total: curr.Tot || 0,
+							lastYearTotal: curr.Ltot || 0,
+							advancementPercentage: 0,
+							growthPercentage: 0,
+							previousYearGoal: curr.GYaad2 || curr.GYaad || 0,
+						};
+					}
+					return prev;
+				}, {} as Record<string, GenericGroupGoalsDisplay>),
+			);
+			if (!sortBy.key || !values?.[0]) return values;
+
+			// TODO Implement sorting
+			// const byType = typeof values[0][sortBy.key];
+
+			// switch (byType) {
+			// 	case 'string':
+			// 		return values.sort((a, b) => (a[sortBy.key] as string).localeCompare(b[sortBy.key] as string));
+			// 	case 'number':
+			// 		return values.sort((a, b) => (a[sortBy.key] as number) - (b[sortBy.key] as number));
+			// 	default:
+			// 		return values;
+			// }
+			return values;
+		}),
+		map(arr =>
+			arr.map(obj => {
+				if (obj.total && obj.currentYearGoal) {
+					obj.advancementPercentage = (obj.total / obj.currentYearGoal) * 100;
+				}
+				if (obj.total && obj.lastYearTotal) {
+					obj.growthPercentage = (obj.total / obj.lastYearTotal) * 100;
+				}
+				return obj;
+			}),
+		),
 	);
 
 	tableHeaders$ = combineLatest([this.pageMode$, this.selectedGroup$, this.selectedMonth$]).pipe(
@@ -86,7 +144,7 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 		}),
 	);
 
-	tableData$ = combineLatest([this.pageMode$, this.selectedGroup$, this.selectedMonth$]).pipe(
+	tableData$: Observable<Array<{ key: keyof GenericGroupGoalsDisplay; format: 'none' | 'month' | 'number' }>> = combineLatest([this.pageMode$, this.selectedGroup$, this.selectedMonth$]).pipe(
 		map(([mode, group, month]) => {
 			switch (mode) {
 				case 'agents':
@@ -96,14 +154,20 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 					// TODO - add data for clients
 					return [];
 				case 'groups':
-					const baseData: Array<typeof goalsValues[number]> = ['currentYearGoal', 'total', 'advancementPercentage', 'lastYearTotal', 'growthPercentage'];
+					const baseData: Array<{ key: keyof GenericGroupGoalsDisplay; format: 'none' | 'month' | 'number' }> = [
+						{ key: 'currentYearGoal', format: 'number' },
+						{ key: 'total', format: 'number' },
+						{ key: 'advancementPercentage', format: 'number' },
+						{ key: 'lastYearTotal', format: 'number' },
+						{ key: 'growthPercentage', format: 'number' },
+					];
 					if (!group) {
-						return ['Group', ...baseData];
+						return [{ key: 'GroupName', format: 'none' }, ...baseData];
 					}
 					if (!month) {
-						return ['Mm', ...baseData];
+						return [{ key: 'Mm', format: 'month' }, ...baseData];
 					}
-					return ['Agent', ...baseData];
+					return [{ key: 'AgentName', format: 'none' }, ...baseData];
 			}
 		}),
 	);
@@ -166,10 +230,10 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 		// 	this.hasMultipleCompanies = true;
 		// }
 
-		if (!this.hasMultipleCompanies && environment.development) {
-			this.hasMultipleCompanies = true;
-			FormattedLog.log({ area: 'admin-goals', message: 'hasMultipleCompanies is true because of development environment' });
-		}
+		// if (!this.hasMultipleCompanies && environment.development) {
+		// 	this.hasMultipleCompanies = true;
+		// 	FormattedLog.log({ area: 'admin-goals', message: 'hasMultipleCompanies is true because of development environment' });
+		// }
 
 		const [username, agentid] = ['UserName', 'AgentId'].map(key => localStorage.getItem(key));
 
@@ -224,19 +288,16 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 	}
 
 	handleArrowPress() {
-		if (!this.main) {
-			this.main = !this.main;
-			// this.selectedDrill$.next(null);
+		if (this.selectedMonth$.value) {
+			this.selectedMonth$.next(null);
+			return;
+		}
+		if (this.selectedGroup$.value) {
+			this.selectedGroup$.next(null);
 			return;
 		}
 
 		history.back();
-	}
-
-	handleGroupClick(row: GroupGoalsDisplay) {
-		// if (this.isAdmin) return;
-		// this.selectedDrill$.next({ type: 'groups', field1: row.AgentId, field2: row.GroupId });
-		// this.main = !this.main;
 	}
 
 	handleEditButton(identifier: string) {}
@@ -531,6 +592,15 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 
 		// 	this.goalsAgent$.next(this.getAgentsGoalsFormatted().filter(agent => pattern().test(agent.AgentName || '')));
 		// }
+	}
+
+	handleRowClick(row: GenericGroupGoalsDisplay) {
+		if (this.selectedMonth$.value) return null;
+		if (this.selectedGroup$.value) {
+			this.selectedMonth$.next(row.Mm);
+			return;
+		}
+		this.selectedGroup$.next({ id: row.GroupId, text: row.GroupName });
 	}
 
 	SearchClear() {

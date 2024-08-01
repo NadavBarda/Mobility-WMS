@@ -324,6 +324,8 @@ export function getDateAsID() {
 		.join('');
 }
 
+export function groupByKeyOfData<T, K extends keyof T>(input: { data: T[]; keyToGroupBy: K; asRecord?: false }): T[];
+export function groupByKeyOfData<T, K extends keyof T>(input: { data: T[]; keyToGroupBy: K; asRecord: true }): Record<K, T[]>;
 export function groupByKeyOfData<T, K extends keyof T>(input: { data: T[]; keyToGroupBy: K; asRecord?: boolean }): Record<K, T[]> | T[] {
 	const { data, keyToGroupBy, asRecord } = input;
 

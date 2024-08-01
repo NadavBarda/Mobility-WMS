@@ -1,0 +1,8 @@
+ניהול נהגים
+להציג רק למנהל
+להביא LoadingUsers (get-truck-distribution-users)
+לאפשר להוסיף ולמחוק.
+לאפשר לערוך קו חלוקה DeliveryLine
+ללא כפילות AGENTID
+לאפשר לערוך DELIVERYLINE, CARNUM, PASSWORD, USERNAME, AGENTID
+בהקמה: חייב AGENT USERNAME PASSWORD, ובחירת נהג או מנהל (NAHAG PODMANGER)

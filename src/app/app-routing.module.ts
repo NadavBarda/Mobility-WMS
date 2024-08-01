@@ -91,6 +91,7 @@ import { TruckDistributionNavigation, TRUCK_DISTRIBUTION_COMPONENTS, TRUCK_DISTR
 import { MfaComponent } from './components/mfa/mfa.component';
 import { OpenOrdersReportComponent } from './components/open-orders-report/open-orders-report.component';
 import { AdminGoalsReportComponent } from './components/admin-goals-report/admin-goals-report.component';
+import { TruckDistributionDriversComponent } from './components/truck-distribution-drivers/truck-distribution-drivers.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -104,6 +105,7 @@ const truckDistributionRoutes: Array<TruckDistributionRoutes> = [
 	{ path: 'manage-returns', component: LikutReportsComponent },
 	{ path: 'assign-users-tasks', component: KanbanAssignmentComponent },
 	{ path: 'distribution-map', component: MapDistributionComponent },
+	{ path: 'manage-drivers', component: TruckDistributionDriversComponent },
 ];
 type TruckDistributionRoutes = {
 	path: typeof TRUCK_DISTRIBUTION_ROUTES[number];
