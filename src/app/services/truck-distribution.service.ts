@@ -116,6 +116,7 @@ export class TruckDistributionService {
 		truckDistributionNotSupplied: false,
 		truckDistributionWasSupplied: false,
 		truckDistributionReturns: false,
+		truckDistributionManageDrivers: false,
 	};
 
 	parametersRecord = {
@@ -176,14 +177,15 @@ export class TruckDistributionService {
 		this.reportsRecord.truckDistributionNotSupplied = splitReportsParameters.includes('7');
 		this.reportsRecord.truckDistributionWasSupplied = splitReportsParameters.includes('8');
 		this.reportsRecord.truckDistributionReturns = splitReportsParameters.includes('9');
+		this.reportsRecord.truckDistributionManageDrivers = splitReportsParameters.includes('10');
 
-		if (environment.development && !this.parametersRecord.truckDistributionCanGenerateNewTask) {
-			FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionCanGenerateNewTask to true' });
-			this.parametersRecord.truckDistributionCanGenerateNewTask = true;
-		}
-		if (environment.development && !this.reportsRecord.truckDistributionReturns) {
-			FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionReturns to true' });
-			this.reportsRecord.truckDistributionReturns = true;
+		// if (environment.development && !this.parametersRecord.truckDistributionCanGenerateNewTask) {
+		// 	FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionCanGenerateNewTask to true' });
+		// 	this.parametersRecord.truckDistributionCanGenerateNewTask = true;
+		// }
+		if (environment.development && !this.reportsRecord.truckDistributionManageDrivers) {
+			FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionManageDrivers to true' });
+			this.reportsRecord.truckDistributionManageDrivers = true;
 		}
 	}
 

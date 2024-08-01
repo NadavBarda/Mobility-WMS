@@ -4,6 +4,9 @@ import { LikutFinishComponent } from '../components/likut-finish/likut-finish.co
 import { LikutReportsComponent } from '../components/likut-reports/likut-reports.component';
 import { LikutTaskComponent } from '../components/likut-task/likut-task.component';
 import { MapDistributionComponent } from '../components/map-distribution/map-distribution.component';
+import { ReportTableComponent } from '../components/report-table/report-table.component';
+import { TruckDistributionDriversComponent } from '../components/truck-distribution-drivers/truck-distribution-drivers.component';
+import { TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from '../services/truck-loading.service';
 import { TruckModeStatuses } from './truck-loading';
 
 export type TruckDistributionPath = 'truck-distribution';
@@ -171,8 +174,11 @@ export type TruckDistributionAssignmentTable = {
 
 export type TruckDistributionUsers = {
 	AgentID: string;
-	Admin: string;
+	Admin: typeof TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES[number];
 	UserName: string;
+	Password?: string;
+	DeliveryLine?: string | null;
+	CarNum?: string | null;
 };
 
 export type TruckDistributionDeliveryLinesResponse = {
@@ -218,9 +224,18 @@ export const TRUCK_DISTRIBUTION_ROUTES = [
 	'manage-not-fulfilled-only-agent',
 	'manage-supplied',
 	'manage-returns',
+	'manage-drivers',
 ] as const;
 
-export const TRUCK_DISTRIBUTION_COMPONENTS = [LikutClientsComponent, LikutTaskComponent, LikutFinishComponent, LikutReportsComponent, KanbanAssignmentComponent, MapDistributionComponent] as const;
+export const TRUCK_DISTRIBUTION_COMPONENTS = [
+	LikutClientsComponent,
+	LikutTaskComponent,
+	LikutFinishComponent,
+	LikutReportsComponent,
+	KanbanAssignmentComponent,
+	MapDistributionComponent,
+	TruckDistributionDriversComponent,
+] as const;
 
 export type TruckDistributionNavigation = {
 	mode: TruckDistributionPath;

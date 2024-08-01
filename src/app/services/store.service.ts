@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpParamsOptions, HttpResponse } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { BehaviorSubject, from, Observable, ObservableInput, of, Subscription } from 'rxjs';
@@ -86,6 +86,7 @@ import { Teuda } from '../Interfaces/teuda';
 import { Product2 } from '../Interfaces/all-products';
 import { DailyOrder } from '../Interfaces/order';
 import { MFAResponse, MFA_BYPASS_PASSWORD } from '../Interfaces/MFA-responses';
+import { FormattedLog } from '../Utility/FormattedConsole';
 
 type RequestArguementsWithBody = { path: string; body: Record<string, any>; params?: HttpParams };
 type RequestArguementsWithoutBody = { path: string; params?: HttpParams };
@@ -96,7 +97,10 @@ type RequestArguements = ({ method: 'get' | 'delete' } & RequestArguementsWithou
 	providedIn: 'root',
 })
 export class StoreService {
-	constructor(private http: HttpClient, private _storage: StorageService) {
+	private http = inject(HttpClient);
+	private _storage = inject(StorageService);
+
+	constructor() {
 		this.updateCustomerState();
 	}
 
@@ -241,6 +245,7 @@ export class StoreService {
 	isLocalhost = location.href.includes('localhost');
 
 	environmentApiUrl = window.location.href.split(':')[0] == 'http' && !this.isLocalhost ? environment.HTTP.api_url : environment.HTTPS.api_url;
+	environmentMockApiUrl = environment.HTTP.api_url;
 
 	isOnline = true;
 	onlineObs$: Observable<Event>;
@@ -321,6 +326,11 @@ export class StoreService {
 
 	patch = <TResponse = any>(path: string, body: Record<string, any>, params = new HttpParams()) =>
 		this.http.patch<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, body, { params });
+
+	getMock = <TResponse = any>(path: string, params = new HttpParams()) => {
+		FormattedLog.log({ area: 'StoreService', message: `Mock API call to ${path}/mock` });
+		return this.http.get<ResponseFromExpress<TResponse>>(`${this.environmentMockApiUrl}/${(path[0] === '/' ? path.slice(1) : path) + '/mock'}`, { params });
+	};
 
 	// Unused
 	Email(body) {
@@ -682,6 +692,9 @@ export class StoreService {
 		let path = 'mobil/goals/groups';
 		if (agent) {
 			path += `/${agent}`;
+		}
+		if (environment.development) {
+			return this.getMock<GroupGoals>(path);
 		}
 		return this.get<GroupGoals>(path);
 	}
