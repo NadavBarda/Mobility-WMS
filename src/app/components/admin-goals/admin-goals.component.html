@@ -42,6 +42,10 @@
 						<option *ngFor="let company of companies" [value]="company.Company">{{ company.CompanyName }}</option>
 					</select>
 				</div>
+				<mat-button-toggle-group color="primary" *ngIf="canChangeSumOrQuantity$ | async" [formControl]="sumOrQuantityControl">
+					<mat-button-toggle [ngClass]="{ active: sumOrQuantityControl.value === 'sum' }" value="sum">סכום</mat-button-toggle>
+					<mat-button-toggle [ngClass]="{ active: sumOrQuantityControl.value === 'quantity' }" value="quantity">כמות</mat-button-toggle>
+				</mat-button-toggle-group>
 			</div>
 		</form>
 
@@ -54,7 +58,7 @@
 			<table class="report-table__table" cellspacing="0" *ngIf="isAgents">
 				<thead class="report-table__table-head" style="border: unset">
 					<tr>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSortAgent('AgentCode')" style="width: 4rem">מס'</th>
+						<th class="report-table__table-head-name sortable-clickable" [ngClass]="{ '': !isGroups }" (click)="translateForSortAgent('AgentCode')" style="width: 4rem">מס'</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSortAgent('AgentName')" style="width: 7rem">שם</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSortAgent('currentYearGoal')" style="width: 7rem">יעד</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSortAgent('total')" style="width: 7rem">מכירות השנה</th>
@@ -107,18 +111,18 @@
 			<table class="report-table__table" style="width: 98%" cellspacing="0" *ngIf="isGroups">
 				<thead class="report-table__table-head" style="border: unset">
 					<tr>
-						<th class="report-table__table-head-name sortable-clickable" *ngIf="isAdmin" (click)="translateForSortGroup('AgentId')" style="width: 12rem">סוכן</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSortGroup('GroupId')" style="width: 12rem">מחלקה</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSortGroup('currentYearGoal')" style="width: 7rem">יעד</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSortGroup('total')" style="width: 7rem">מכירות השנה</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSortGroup('advancementPercentage')" style="width: 5rem">אחוז התקדמות</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSortGroup('lastYearTotal')" style="width: 7rem">מכירות אשתקד</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSortGroup('growthPercentage')" style="width: 5rem">גידול שנתי</th>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 6rem" *ngIf="isAdmin">עריכה</th>
+						<th class="report-table__table-head-name" *ngIf="isAdmin" (click)="translateForSortGroup('AgentId')" style="width: 12rem">סוכן</th>
+						<th class="report-table__table-head-name" (click)="translateForSortGroup('GroupId')" style="width: 12rem">מחלקה</th>
+						<th class="report-table__table-head-name" (click)="translateForSortGroup('currentYearGoal')" style="width: 7rem">יעד</th>
+						<th class="report-table__table-head-name" (click)="translateForSortGroup('total')" style="width: 7rem">מכירות השנה</th>
+						<th class="report-table__table-head-name" (click)="translateForSortGroup('advancementPercentage')" style="width: 5rem">אחוז התקדמות</th>
+						<th class="report-table__table-head-name" (click)="translateForSortGroup('lastYearTotal')" style="width: 7rem">מכירות אשתקד</th>
+						<th class="report-table__table-head-name" (click)="translateForSortGroup('growthPercentage')" style="width: 5rem">גידול שנתי</th>
+						<th class="report-table__table-head-name" style="width: 6rem" *ngIf="isAdmin">עריכה</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
-					<tr *ngFor="let g of goalsGroup$ | async" style="vertical-align: middle" (click)="handleGroupClick(g)">
+					<tr *ngFor="let g of goalsGroupDisplay$ | async" style="vertical-align: middle" (click)="handleGroupClick(g)">
 						<td class="report-table__table-body-name" *ngIf="isAdmin" style="min-width: 200px">{{ g.AgentId }} - {{ g.AgentName }}</td>
 						<td class="report-table__table-body-name" style="min-width: 200px">{{ g.GroupId }} - {{ g.GroupName }}</td>
 						<td class="report-table__table-body-name">{{ g.currentYearGoal ? (g.currentYearGoal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
@@ -132,31 +136,33 @@
 			</table>
 		</div>
 		<ng-template #firstDrillBlock>
-			<div class="report-table__row report-table__row_full-width" style="margin-right: 0px">
-				<table class="report-table__table" style="width: 98%" cellspacing="0">
-					<h1 *ngIf="selectedDrill$ | async as goal"></h1>
-					<thead class="report-table__table-head" style="border: unset">
-						<tr>
-							<th class="report-table__table-head-name" style="width: 5rem">חודש</th>
-							<th class="report-table__table-head-name" style="width: 7rem">יעד</th>
-							<th class="report-table__table-head-name" style="width: 7rem">מכירות השנה</th>
-							<th class="report-table__table-head-name" style="width: 5rem">אחוז התקדמות</th>
-							<th class="report-table__table-head-name" style="width: 7rem">מכירות אשתקד</th>
-							<th class="report-table__table-head-name" style="width: 5rem">גידול שנתי</th>
-						</tr>
-					</thead>
-					<tbody class="report-table__table-body">
-						<tr *ngFor="let g of goalsDrilled$ | async" style="vertical-align: middle">
-							<td class="report-table__table-body-name">{{ g.Mm - 1 | returnHebrewDate : 'month' }}</td>
-							<td class="report-table__table-body-name">{{ g.GYaad2 || g.GYaad ? (g.GYaad2 || g.GYaad | number : '1.0-2') : 'אין נתון עדיין' }}</td>
-							<td class="report-table__table-body-name">{{ g.Tot || 0 }}</td>
-							<td class="report-table__table-body-name">{{ g.Tot && (g.GYaad2 || g.GYaad) ? ((g.Tot / (g.GYaad2 || g.GYaad)) * 100 | number : '1.0-2') + '%' : 'אין נתון עדיין' }}</td>
-							<td class="report-table__table-body-name">{{ g.Ltot || 0 }}</td>
-							<td class="report-table__table-body-name">{{ g.Tot && g.Ltot ? ((g.Tot / g.Ltot) * 100 | number : '1.0-2') + '%' : 'אין נתון עדיין' }}</td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
+			<ng-container *ngIf="selectedDrill$ | async as drill">
+				<h1>{{ drill.field1.text }} - {{ drill.field2.text }}</h1>
+				<div class="report-table__row report-table__row_full-width" style="margin-right: 0px">
+					<table class="report-table__table" style="width: 98%" cellspacing="0">
+						<thead class="report-table__table-head" style="border: unset">
+							<tr>
+								<th class="report-table__table-head-name" style="width: 5rem">חודש</th>
+								<th class="report-table__table-head-name" style="width: 7rem">יעד</th>
+								<th class="report-table__table-head-name" style="width: 7rem">השנה</th>
+								<th class="report-table__table-head-name" style="width: 5rem">אחוז התקדמות</th>
+								<th class="report-table__table-head-name" style="width: 7rem">אשתקד</th>
+								<th class="report-table__table-head-name" style="width: 5rem">גידול שנתי</th>
+							</tr>
+						</thead>
+						<tbody class="report-table__table-body">
+							<tr *ngFor="let g of goalsDrilled$ | async" style="vertical-align: middle">
+								<td class="report-table__table-body-name">{{ g.Mm - 1 | returnHebrewDate : 'month' }}</td>
+								<td class="report-table__table-body-name">{{ g.currentYearGoal ? (g.currentYearGoal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
+								<td class="report-table__table-body-name">{{ g.total || 0 | number : '1.0-2' }}</td>
+								<td class="report-table__table-body-name">{{ g.advancementPercentage ? (g.advancementPercentage | number : '1.0-2') + '%' : 'אין נתון עדיין' }}</td>
+								<td class="report-table__table-body-name">{{ g.lastYearTotal || 0 | number : '1.0-2' }}</td>
+								<td class="report-table__table-body-name">{{ g.growthPercentage ? (g.growthPercentage | number : '1.0-2') + '%' : 'אין נתון עדיין' }}</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</ng-container>
 		</ng-template>
 	</div>
 </section>

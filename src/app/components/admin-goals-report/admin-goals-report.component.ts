@@ -6,7 +6,7 @@ import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from
 import { MatTreeNestedDataSource } from '@angular/material/tree';
 import { ActivatedRoute, Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, combineLatest, fromEvent, map, merge, Observable, of, startWith, Subject, Subscription, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, fromEvent, map, merge, Observable, of, startWith, Subject, Subscription, takeUntil, withLatestFrom } from 'rxjs';
 import { ClientGoals, ClientGoalsDisplay, GroupGoals, GroupGoalsDisplay, GroupGoalsWithQuantity } from 'src/app/Interfaces/goals';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { StoreService } from 'src/app/services/store.service';
@@ -126,6 +126,20 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 		),
 	);
 
+	columnsThatHaveAtLeastOneValue$ = this.displayValuesGroup$.pipe(
+		map(displayValues => {
+			const columns = displayValues.reduce((prev, curr) => {
+				Object.keys(curr).forEach((key: keyof GenericGroupGoalsDisplay) => {
+					if (key === 'AgentId' || key === 'GroupId' || key === 'Mm') return;
+					if (curr[key]) prev.add(key);
+				});
+				return prev;
+			}, new Set<keyof GenericGroupGoalsDisplay>());
+
+			return Array.from(columns);
+		}),
+	);
+
 	tableHeaders$ = combineLatest([this.pageMode$, this.selectedGroup$, this.selectedMonth$]).pipe(
 		map(([mode, group, month]) => {
 			switch (mode) {
@@ -136,16 +150,27 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 					// TODO - add headers for clients
 					return [];
 				case 'groups':
-					const baseHeaders = ['יעד', 'מכירות השנה', 'אחוז התקדמות', 'מכירות אשתקד', 'גידול שנתי'];
-					if (!group) return ['מחלקה', ...baseHeaders];
-					if (!month) return ['חודש', ...baseHeaders];
-					return ['סוכן', ...baseHeaders];
+					const baseHeaders = [
+						{ key: 'currentYearGoal', text: 'יעד' },
+						{ key: 'total', text: 'מכירות השנה' },
+						{ key: 'advancementPercentage', text: 'אחוז התקדמות' },
+						{ key: 'lastYearTotal', text: 'מכירות אשתקד' },
+						{ key: 'growthPercentage', text: 'גידול שנתי' },
+					];
+					if (!group) return [{ key: 'GroupName', text: 'מחלקה' }, ...baseHeaders];
+					if (!month) return [{ key: 'Mm', text: 'חודש' }, ...baseHeaders];
+					return [{ key: 'AgentName', text: 'סוכן' }, ...baseHeaders];
+
+				default:
+					return [];
 			}
 		}),
+		withLatestFrom(this.columnsThatHaveAtLeastOneValue$),
+		map(([headers, columns]: [Array<{ key: keyof GenericGroupGoalsDisplay; text: string }>, Array<keyof GenericGroupGoalsDisplay>]) => headers.filter(header => columns.includes(header.key))),
 	);
 
-	tableData$: Observable<Array<{ key: keyof GenericGroupGoalsDisplay; format: 'none' | 'month' | 'number' }>> = combineLatest([this.pageMode$, this.selectedGroup$, this.selectedMonth$]).pipe(
-		map(([mode, group, month]) => {
+	tableData$ = combineLatest([this.pageMode$, this.selectedGroup$, this.selectedMonth$]).pipe(
+		map(([mode, group, month]): Array<{ key: keyof GenericGroupGoalsDisplay; format: 'none' | 'month' | 'number' }> => {
 			switch (mode) {
 				case 'agents':
 					// TODO - add data for agents
@@ -170,6 +195,8 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 					return [{ key: 'AgentName', format: 'none' }, ...baseData];
 			}
 		}),
+		withLatestFrom(this.tableHeaders$),
+		map(([data, headers]) => data.filter(d => headers.map(h => h.key).includes(d.key))),
 	);
 
 	year = new Date().getFullYear();
