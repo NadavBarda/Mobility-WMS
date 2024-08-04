@@ -71,7 +71,7 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 		map(([goals, group, month, sortBy]) => [goals.filter(goal => goal.Yy === this.year), group, month, sortBy] as const),
 		map(([goals, group, month, sortBy]) => {
 			if (!group) return [goals, 'GroupId', sortBy] as const;
-			if (!month) return [goals.filter(goal => goal.GroupId === group.id), 'Mm', sortBy] as const;
+			if (month == null) return [goals.filter(goal => goal.GroupId === group.id), 'Mm', sortBy] as const;
 			return [goals.filter(goal => goal.GroupId === group.id && goal.Mm === month), 'AgentId', sortBy] as const;
 		}),
 		map(([goals, key, sortBy]): GroupGoalsDisplay[] => {
@@ -93,6 +93,7 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 							advancementPercentage: 0,
 							growthPercentage: 0,
 							previousYearGoal: curr.GYaad2 || curr.GYaad || 0,
+							Mm: curr.Mm,
 						};
 					}
 					return prev;
@@ -130,7 +131,7 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 		map(displayValues => {
 			const columns = displayValues.reduce((prev, curr) => {
 				Object.keys(curr).forEach((key: keyof GenericGroupGoalsDisplay) => {
-					if (key === 'AgentId' || key === 'GroupId' || key === 'Mm') return;
+					// if (key === 'AgentId' || key === 'GroupId' || key === 'Mm') return;
 					if (curr[key]) prev.add(key);
 				});
 				return prev;
@@ -158,7 +159,7 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 						{ key: 'growthPercentage', text: 'גידול שנתי' },
 					];
 					if (!group) return [{ key: 'GroupName', text: 'מחלקה' }, ...baseHeaders];
-					if (!month) return [{ key: 'Mm', text: 'חודש' }, ...baseHeaders];
+					if (month == null) return [{ key: 'Mm', text: 'חודש' }, ...baseHeaders];
 					return [{ key: 'AgentName', text: 'סוכן' }, ...baseHeaders];
 
 				default:
@@ -189,7 +190,7 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 					if (!group) {
 						return [{ key: 'GroupName', format: 'none' }, ...baseData];
 					}
-					if (!month) {
+					if (month == null) {
 						return [{ key: 'Mm', format: 'month' }, ...baseData];
 					}
 					return [{ key: 'AgentName', format: 'none' }, ...baseData];
