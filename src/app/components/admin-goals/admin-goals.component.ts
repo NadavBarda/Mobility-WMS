@@ -46,6 +46,9 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 	sumOrQuantityControl = new FormControl(<'sum' | 'quantity'>'sum');
 	sumOrQuantityFilter$ = this.sumOrQuantityControl.valueChanges.pipe(startWith('sum'), shareReplay(1));
+
+	popupSumOrQuantityControl = new FormControl(<'sum' | 'quantity'>'sum');
+	popupSumOrQuantityFilter$ = this.popupSumOrQuantityControl.valueChanges.pipe(startWith('sum'), shareReplay(1));
 	goals = [];
 	goals$ = new BehaviorSubject(this.goals);
 	goalsClientFormatted: ClientGoalsDisplay[] = [];
@@ -147,6 +150,19 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 	Months = monthsHeb;
 
+	pageMode$ = new BehaviorSubject<typeof pageMode[number]>('agents');
+	groupMonthsDisplay$ = combineLatest([of(monthsHeb), this.popupSumOrQuantityFilter$]).pipe(
+		map(([months, filter]) => {
+			const yaadKey = filter === 'sum' ? 'GYaad' : 'QYaad';
+			const totalKey = filter === 'sum' ? 'Ltot' : 'QLtot';
+			return months.map(month => ({
+				month,
+				yaadKey,
+				totalKey,
+			}));
+		}),
+	);
+
 	Loading = true;
 
 	destroy$ = new Subject<void>();
@@ -155,8 +171,6 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	yearlyInputControl = new FormControl<number>(null, [Validators.min(12)]);
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
-
-	pageMode$ = new BehaviorSubject<typeof pageMode[number]>('agents');
 
 	main = true;
 
@@ -174,6 +188,10 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			return this.hasMultipleCompanies ? goals.filter(arr => +arr.cm === +cm) : goals;
 		}),
 	);
+
+	isProduction = !environment.development;
+
+	canSeeSumOrQuantityForPopup = true;
 
 	ngOnInit(): void {
 		this.isAgents = this.acr.snapshot.queryParamMap.get('type') === 'agents';
@@ -201,9 +219,14 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			this.hasMultipleCompanies = true;
 		}
 
-		if (!this.hasMultipleCompanies && environment.development) {
+		if (!this.hasMultipleCompanies && !this.isProduction) {
 			this.hasMultipleCompanies = true;
 			FormattedLog.log({ area: 'admin-goals', message: 'hasMultipleCompanies is true because of development environment' });
+		}
+
+		if (!this.isProduction){
+			this.canSeeSumOrQuantityForPopup = false;
+			FormattedLog.log({ area: 'admin-goals', message: 'canSeeSumOrQuantityForPopup is false because of development environment' });
 		}
 
 		const [username, agentid] = ['UserName', 'AgentId'].map(key => localStorage.getItem(key));

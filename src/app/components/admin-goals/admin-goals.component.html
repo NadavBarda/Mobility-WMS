@@ -197,6 +197,12 @@
 					<div class="flex gap justify-align-center">
 						<input [formControl]="yearlyInputControl" min="12" (input)="affectAllInputs('yearly')" type="number" name="yearly" id="yearly" placeholder="לפי יעד שנתי" />
 					</div>
+					<div class="flex gap justify-align-center" *ngIf="canSeeSumOrQuantityForPopup">
+						<mat-button-toggle-group color="primary" *ngIf="canChangeSumOrQuantity$ | async" [formControl]="popupSumOrQuantityControl">
+							<mat-button-toggle [ngClass]="{ active: popupSumOrQuantityControl.value === 'sum' }" value="sum">סכום</mat-button-toggle>
+							<mat-button-toggle [ngClass]="{ active: popupSumOrQuantityControl.value === 'quantity' }" value="quantity">כמות</mat-button-toggle>
+						</mat-button-toggle-group>
+					</div>
 				</div>
 
 				<table>
@@ -245,12 +251,12 @@
 							<tr></tr>
 						</tbody>
 						<tbody *ngSwitchCase="'groups'">
-							<tr *ngFor="let month of Months; let i = index">
-								<td>{{ month }}</td>
-								<td *ngIf="selectedToEdit[i].GYaad">{{ selectedToEdit[i].GYaad | number : '1.0-2' }}</td>
-								<td *ngIf="!selectedToEdit[i].GYaad"><input placeholder="0" type="number" [formControlName]="selectedToEdit[i].Mm" /></td>
-								<td>{{ selectedToEdit[i].Ltot | number : '1.0-2' }}</td>
-								<td *ngIf="!isFirstTime"><input type="number" [placeholder]="selectedToEdit[i].GYaad2 || 0" [formControlName]="selectedToEdit[i].Mm" /></td>
+							<tr *ngFor="let groupMonth of groupMonthsDisplay$ | async; let i = index">
+								<td>{{ groupMonth.month }}</td>
+								<td *ngIf="selectedToEdit[i][groupMonth.yaadKey]">{{ selectedToEdit[i][groupMonth.yaadKey] | number : '1.0-2' }}</td>
+								<td *ngIf="!selectedToEdit[i][groupMonth.yaadKey]"><input placeholder="0" type="number" [formControlName]="selectedToEdit[i].Mm" /></td>
+								<td>{{ selectedToEdit[i][groupMonth.totalKey] | number : '1.0-2' }}</td>
+								<td *ngIf="!isFirstTime"><input type="number" [placeholder]="selectedToEdit[i][groupMonth.yaadKey + '2'] || 0" [formControlName]="selectedToEdit[i].Mm" /></td>
 							</tr>
 
 							<tr>
