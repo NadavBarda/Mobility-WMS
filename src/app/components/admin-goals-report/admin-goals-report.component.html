@@ -68,7 +68,7 @@
 				<table class="report-table__table" cellspacing="0" *ngSwitchCase="'groups'">
 					<thead class="report-table__table-head" style="border: unset">
 						<tr>
-							<th class="report-table__table-head-name" *ngFor="let header of tableHeaders$ | async">
+							<th class="report-table__table-head-name" style="width: 30px" *ngFor="let header of tableHeaders$ | async">
 								{{ header.text }}
 							</th>
 						</tr>
