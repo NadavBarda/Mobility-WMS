@@ -158,7 +158,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V659.6';
+	VersionNumber = 'V659.7';
 
 	SaveTeudotDohot = null;
 
@@ -330,6 +330,11 @@ export class StoreService {
 	getMock = <TResponse = any>(path: string, params = new HttpParams()) => {
 		FormattedLog.log({ area: 'StoreService', message: `Mock API call to ${path}/mock` });
 		return this.http.get<ResponseFromExpress<TResponse>>(`${this.environmentMockApiUrl}/${(path[0] === '/' ? path.slice(1) : path) + '/mock'}`, { params });
+	};
+
+	postMock = <TResponse = any>(path: string, body: Record<string, any>, params = new HttpParams()) => {
+		FormattedLog.log({ area: 'StoreService', message: `Mock API call to ${path}/mock` });
+		return this.http.post<ResponseFromExpress<TResponse>>(`${this.environmentMockApiUrl}/${(path[0] === '/' ? path.slice(1) : path) + '/mock'}`, body, { params });
 	};
 
 	// Unused
@@ -701,6 +706,9 @@ export class StoreService {
 
 	// not implemented
 	getGoalsGroupsCustomAgents(agents, cm = 1) {
+		if (environment.development) {
+			return this.postMock<GroupGoals>(`mobil/goals/groups`, { agents });
+		}
 		return this.post<GroupGoalsUpdated>(`mobil/goals/groups`, { agents });
 	}
 

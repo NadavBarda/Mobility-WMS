@@ -6,7 +6,7 @@ import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from
 import { MatTreeNestedDataSource } from '@angular/material/tree';
 import { ActivatedRoute, Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, combineLatest, fromEvent, map, merge, Observable, of, startWith, Subject, Subscription, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, fromEvent, map, merge, Observable, of, shareReplay, startWith, Subject, Subscription, takeUntil, withLatestFrom } from 'rxjs';
 import { ClientGoals, ClientGoalsDisplay, GroupGoals, GroupGoalsDisplay, GroupGoalsWithQuantity } from 'src/app/Interfaces/goals';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { StoreService } from 'src/app/services/store.service';
@@ -62,37 +62,47 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 		}),
 	);
 
+	sumOrQuantityControl = new FormControl(<'sum' | 'quantity'>'sum');
+	sumOrQuantityFilter$ = this.sumOrQuantityControl.valueChanges.pipe(startWith('sum'));
+	canChangeSumOrQuantity$ = new BehaviorSubject<boolean>(false);
+
 	sortBy$ = new BehaviorSubject<{ key: keyof GenericGroupGoalsDisplay | null; order: 'asc' | 'desc' }>({ key: null, order: 'asc' });
 
 	goalsGroup$ = new BehaviorSubject<GroupGoalsWithQuantity[]>([]);
 	selectedGroup$ = new BehaviorSubject<{ id: string; text: string } | null>(null);
 	selectedMonth$ = new BehaviorSubject<number | null>(null);
-	displayValuesGroup$ = combineLatest([this.goalsGroup$, this.selectedGroup$, this.selectedMonth$, this.sortBy$]).pipe(
-		map(([goals, group, month, sortBy]) => [goals.filter(goal => goal.Yy === this.year), group, month, sortBy] as const),
-		map(([goals, group, month, sortBy]) => {
-			if (!group) return [goals, 'GroupId', sortBy] as const;
-			if (!month) return [goals.filter(goal => goal.GroupId === group.id), 'Mm', sortBy] as const;
-			return [goals.filter(goal => goal.GroupId === group.id && goal.Mm === month), 'AgentId', sortBy] as const;
+	displayValuesGroup$ = combineLatest([this.goalsGroup$, this.selectedGroup$, this.selectedMonth$, this.sortBy$, this.sumOrQuantityFilter$]).pipe(
+		map(([goals, group, month, sortBy, filter]) => [goals.filter(goal => goal.Yy === this.year), group, month, sortBy, filter] as const),
+		map(([goals, group, month, sortBy, filter]) => {
+			if (!group) return [goals, 'GroupId', sortBy, filter] as const;
+			if (month == null) return [goals.filter(goal => goal.GroupId === group.id), 'Mm', sortBy, filter] as const;
+			return [goals.filter(goal => goal.GroupId === group.id && goal.Mm === month), 'AgentId', sortBy, filter] as const;
 		}),
-		map(([goals, key, sortBy]): GroupGoalsDisplay[] => {
+		map(([goals, key, sortBy, filter]): GroupGoalsDisplay[] => {
 			const values = Object.values(
 				goals.reduce((prev, curr) => {
 					const keyToUse = curr[key];
+					const totalKey = filter === 'sum' ? 'Tot' : 'QTot';
+					const lastYearTotalKey = filter === 'sum' ? 'Ltot' : 'QLtot';
+					const currentYearGoalKey = filter === 'sum' ? 'GYaad2' : 'QYaad2';
+					const softCurrentYearGoalKey = filter === 'sum' ? 'GYaad' : 'QYaad';
+
 					const agent = prev[keyToUse];
 					if (agent) {
-						agent.currentYearGoal += curr.GYaad2 || curr.GYaad;
-						agent.total += curr.Tot;
-						agent.lastYearTotal += curr.Ltot;
+						agent.currentYearGoal += curr[currentYearGoalKey] || curr[softCurrentYearGoalKey] || 0;
+						agent.total += curr[totalKey] || 0;
+						agent.lastYearTotal += curr[lastYearTotalKey] || 0;
 					} else {
 						prev[keyToUse] = {
 							...curr,
 							[key]: keyToUse,
-							currentYearGoal: curr.GYaad2 || curr.GYaad || 0,
-							total: curr.Tot || 0,
-							lastYearTotal: curr.Ltot || 0,
+							currentYearGoal: curr[currentYearGoalKey] || curr[softCurrentYearGoalKey] || 0,
+							total: curr[totalKey] || 0,
+							lastYearTotal: curr[lastYearTotalKey] || 0,
 							advancementPercentage: 0,
 							growthPercentage: 0,
-							previousYearGoal: curr.GYaad2 || curr.GYaad || 0,
+							previousYearGoal: 0,
+							Mm: curr.Mm,
 						};
 					}
 					return prev;
@@ -126,6 +136,20 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 		),
 	);
 
+	columnsThatHaveAtLeastOneValue$ = this.displayValuesGroup$.pipe(
+		map(displayValues => {
+			const columns = displayValues.reduce((prev, curr) => {
+				Object.keys(curr).forEach((key: keyof GenericGroupGoalsDisplay) => {
+					// if (key === 'AgentId' || key === 'GroupId' || key === 'Mm') return;
+					if (curr[key]) prev.add(key);
+				});
+				return prev;
+			}, new Set<keyof GenericGroupGoalsDisplay>());
+
+			return Array.from(columns);
+		}),
+	);
+
 	tableHeaders$ = combineLatest([this.pageMode$, this.selectedGroup$, this.selectedMonth$]).pipe(
 		map(([mode, group, month]) => {
 			switch (mode) {
@@ -136,16 +160,27 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 					// TODO - add headers for clients
 					return [];
 				case 'groups':
-					const baseHeaders = ['יעד', 'מכירות השנה', 'אחוז התקדמות', 'מכירות אשתקד', 'גידול שנתי'];
-					if (!group) return ['מחלקה', ...baseHeaders];
-					if (!month) return ['חודש', ...baseHeaders];
-					return ['סוכן', ...baseHeaders];
+					const baseHeaders = [
+						{ key: 'currentYearGoal', text: 'יעד' },
+						{ key: 'total', text: 'מכירות השנה' },
+						{ key: 'advancementPercentage', text: 'אחוז התקדמות' },
+						{ key: 'lastYearTotal', text: 'מכירות אשתקד' },
+						{ key: 'growthPercentage', text: 'גידול שנתי' },
+					];
+					if (!group) return [{ key: 'GroupName', text: 'מחלקה' }, ...baseHeaders];
+					if (month == null) return [{ key: 'Mm', text: 'חודש' }, ...baseHeaders];
+					return [{ key: 'AgentName', text: 'סוכן' }, ...baseHeaders];
+
+				default:
+					return [];
 			}
 		}),
+		withLatestFrom(this.columnsThatHaveAtLeastOneValue$),
+		map(([headers, columns]: [Array<{ key: keyof GenericGroupGoalsDisplay; text: string }>, Array<keyof GenericGroupGoalsDisplay>]) => headers.filter(header => columns.includes(header.key))),
 	);
 
-	tableData$: Observable<Array<{ key: keyof GenericGroupGoalsDisplay; format: 'none' | 'month' | 'number' }>> = combineLatest([this.pageMode$, this.selectedGroup$, this.selectedMonth$]).pipe(
-		map(([mode, group, month]) => {
+	tableData$ = combineLatest([this.pageMode$, this.selectedGroup$, this.selectedMonth$]).pipe(
+		map(([mode, group, month]): Array<{ key: keyof GenericGroupGoalsDisplay; format: 'none' | 'month' | 'number' }> => {
 			switch (mode) {
 				case 'agents':
 					// TODO - add data for agents
@@ -164,12 +199,14 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 					if (!group) {
 						return [{ key: 'GroupName', format: 'none' }, ...baseData];
 					}
-					if (!month) {
+					if (month == null) {
 						return [{ key: 'Mm', format: 'month' }, ...baseData];
 					}
 					return [{ key: 'AgentName', format: 'none' }, ...baseData];
 			}
 		}),
+		withLatestFrom(this.tableHeaders$),
+		map(([data, headers]) => data.filter(d => headers.map(h => h.key).includes(d.key))),
 	);
 
 	year = new Date().getFullYear();
@@ -414,6 +451,11 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 				}
 
 				this.goalsGroup$.next(res.recordset);
+
+				if (res.recordset.length) {
+					const firstGoal = res.recordset[0] as GroupGoalsWithQuantity;
+					this.canChangeSumOrQuantity$.next('QTot' in firstGoal || 'QYaad' in firstGoal || 'Qyaad2' in firstGoal || 'QLtot' in firstGoal);
+				}
 
 				this.Loading = false;
 			},

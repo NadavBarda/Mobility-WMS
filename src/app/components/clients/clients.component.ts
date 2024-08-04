@@ -413,7 +413,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
 		this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
 
-		if (this.AllClientsSearch?.length && this._user.isAdmin$.value && environment.development) {
+		if (this.AllClientsSearch?.length && this._user.isAdmin$.value) {
 			this.canFilterByOriginalAgent = 'OrgAgent' in this.AllClientsSearch[0];
 		}
 
