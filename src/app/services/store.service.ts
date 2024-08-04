@@ -332,6 +332,11 @@ export class StoreService {
 		return this.http.get<ResponseFromExpress<TResponse>>(`${this.environmentMockApiUrl}/${(path[0] === '/' ? path.slice(1) : path) + '/mock'}`, { params });
 	};
 
+	postMock = <TResponse = any>(path: string, body: Record<string, any>, params = new HttpParams()) => {
+		FormattedLog.log({ area: 'StoreService', message: `Mock API call to ${path}/mock` });
+		return this.http.post<ResponseFromExpress<TResponse>>(`${this.environmentMockApiUrl}/${(path[0] === '/' ? path.slice(1) : path) + '/mock'}`, body, { params });
+	};
+
 	// Unused
 	Email(body) {
 		return this.http.post(this.environmentApiUrl + '/Email', body, {
@@ -701,6 +706,9 @@ export class StoreService {
 
 	// not implemented
 	getGoalsGroupsCustomAgents(agents, cm = 1) {
+		if (environment.development) {
+			return this.postMock<GroupGoals>(`mobil/goals/groups`, { agents });
+		}
 		return this.post<GroupGoalsUpdated>(`mobil/goals/groups`, { agents });
 	}
 

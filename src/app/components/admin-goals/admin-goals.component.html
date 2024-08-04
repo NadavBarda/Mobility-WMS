@@ -46,7 +46,7 @@
 		</form>
 
 		<div class="report-table__row report-table__row_between">
-			<div class="flex-row" *ngIf="isAdmin">
+			<div class="flex-row">
 				<mat-button-toggle-group color="primary" *ngIf="canChangeSumOrQuantity$ | async" [formControl]="sumOrQuantityControl">
 					<mat-button-toggle [ngClass]="{ active: sumOrQuantityControl.value === 'sum' }" value="sum">סכום</mat-button-toggle>
 					<mat-button-toggle [ngClass]="{ active: sumOrQuantityControl.value === 'quantity' }" value="quantity">כמות</mat-button-toggle>

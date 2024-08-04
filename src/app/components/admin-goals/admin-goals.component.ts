@@ -16,7 +16,6 @@ import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 import { normalizeNumber } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { utils, writeFile } from 'xlsx';
-import { goals as dummyGoals } from './dummy-group-goals';
 
 const toNormalNumber = ToNormalNumberPipe.prototype.transform;
 

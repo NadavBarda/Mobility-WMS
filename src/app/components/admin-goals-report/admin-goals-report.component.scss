@@ -1279,3 +1279,7 @@ input.ng-invalid.ng-touched {
 .report-table__table-head :not(.sortable-clickable)::before {
 	display: none;
 }
+.active {
+	background-color: var(--main-color);
+	color: white;
+}
