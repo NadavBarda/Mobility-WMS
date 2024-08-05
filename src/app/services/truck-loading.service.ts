@@ -107,6 +107,9 @@ export class TruckLoadingService {
 		truckDistributionMap: false,
 		mobilityDashboard: false,
 		truckDistributionNotSupplied: false,
+		truckDistributionWasSupplied: false,
+		truckDistributionReturns: false,
+		truckDistributionManageDrivers: false,
 	};
 
 	users$ = new BehaviorSubject<TruckLoadingUsers[]>([]);
@@ -202,6 +205,9 @@ export class TruckLoadingService {
 		this.reportsRecord.truckDistributionMap = splitReportsParameters.includes('5');
 		this.reportsRecord.mobilityDashboard = splitReportsParameters.includes('6');
 		this.reportsRecord.truckDistributionNotSupplied = splitReportsParameters.includes('7');
+		this.reportsRecord.truckDistributionWasSupplied = splitReportsParameters.includes('8');
+		this.reportsRecord.truckDistributionReturns = splitReportsParameters.includes('9');
+		this.reportsRecord.truckDistributionManageDrivers = splitReportsParameters.includes('10');
 
 		if (!this._ss.CustomerInformation.LoadingAndDistribution_CanAttachPictures) return;
 		this.howManyPicturesCanAttach = +this._ss.CustomerInformation?.LoadingAndDistribution_CanAttachPictures || 0;
