@@ -486,4 +486,14 @@ export class TruckDistributionService {
 		params = params.appendAll({ action });
 		return this._util.pipeThrowIfSQLErrorToSubscriber(this._ss.patch(`${this.pathEntry}/set-returns-new-status`, { DocID }, params));
 	}
+
+	handleCreateNewUser(body: { AgentID: string; UserName: string; Password: string; Admin: AdminTypes; DeliveryLine: string; CarNum: string }) {
+		return this._ss.put<TruckDistributionUsers>(`${this.pathEntry}/edit-or-create-truck-distribution-user`, body);
+	}
+	handleEditExistingUser(body: { AgentID: string; UserName: string; Password: string; Admin: AdminTypes; DeliveryLine: string; CarNum: string }) {
+		return this._ss.put<TruckDistributionUsers>(`${this.pathEntry}/edit-or-create-truck-distribution-user`, body);
+	}
+	handleDeleteUser(AgentID: string) {
+		return this._ss.delete<TruckDistributionUsers>(`${this.pathEntry}/delete-distribution-user/${AgentID}`);
+	}
 }

@@ -3,7 +3,7 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { MatSelectChange } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith, shareReplay, switchMap, merge, of } from 'rxjs';
+import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith, shareReplay, switchMap, merge, of, throwError } from 'rxjs';
 import { LikutConcentratedLine, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
 import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
@@ -31,6 +31,9 @@ import { StorageService } from 'src/app/services/storage.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { MatDialog } from '@angular/material/dialog';
+import { TruckDistributionDriversPopupComponent, TruckDistributionDriversPopupMode } from './truck-distribution-drivers-popup/truck-distribution-drivers-popup.component';
+import { Users } from 'src/app/Interfaces/users';
 
 @Component({
 	selector: 'app-truck-distribution-drivers',
@@ -45,12 +48,12 @@ export class TruckDistributionDriversComponent implements OnInit, OnDestroy {
 	_util = inject(UtilService);
 	_truckDistribution = inject(TruckDistributionService);
 
+	private matDialog = inject(MatDialog);
 	private router = inject(Router);
 	private fb = inject(FormBuilder);
 	private _loading = inject(LoadingService);
 	private _bottomPopup = inject(BottomPopupService);
 	private _storage = inject(StorageService);
-	private _alert = inject(AlertService);
 	private http = inject(HttpClient);
 	constructor() {}
 
@@ -67,40 +70,26 @@ export class TruckDistributionDriversComponent implements OnInit, OnDestroy {
 		filterColumn2: [<string[]>[]],
 	});
 
-	agentsToFilter = [];
-	statusesToFilter = [];
-	areasToFilter = [];
-
-	agentsToAssign: LikutUsers[] = [];
+	search$ = this.form.controls.ClientSearch.valueChanges.pipe(startWith(''));
 
 	Admin;
 
 	windowWidth: number;
 	history = history;
 
-	showFilterPopup = false;
-
 	destroy$: Subject<void> = new Subject();
 
 	drivers$ = this._truckDistribution.drivers$;
-	driversDisplay$ = this.drivers$.pipe(map(drivers => drivers));
+	// driversDisplay$ = this.drivers$.asObservable();
+	driversDisplay$ = combineLatest([this.drivers$, this.search$]).pipe(
+		map(([drivers, search]) => {
+			if (!search) return drivers;
+			return drivers.filter(driver => driver.UserName.includes(search));
+		}),
+	);
 
 	AllClients: Record<string, { Client_Name: string; Client_Id: string }> = {};
 	AllClientsFull$ = new BehaviorSubject<AllClients[]>([]);
-
-	isLikut = location.pathname.includes('likut');
-	isTruckLoading = location.pathname.includes('truck-loading');
-	isTruckDistribution = location.pathname.includes('truck-distribution');
-
-	AllProducts;
-	isManageSpecificStatuses = location.pathname.includes('-part');
-	isAssignmentOfLikut = location.pathname.includes('-assignment');
-	isNotFulfilled = location.pathname.includes('-not-fulfilled');
-	isNoStatus = location.pathname.includes('-no-status');
-	isPODSupplied = location.pathname.includes('-supplied');
-	isConcentratedReport = location.pathname.includes('concentrated-quantities');
-	isManagePODReturns = location.pathname.includes('manage-returns');
-	isOnlyManage = !this.isManageSpecificStatuses && !this.isAssignmentOfLikut && !this.isNotFulfilled && !this.isNoStatus && !this.isPODSupplied;
 
 	pageMode$ = new BehaviorSubject<'manage-drivers'>('manage-drivers');
 
@@ -115,11 +104,6 @@ export class TruckDistributionDriversComponent implements OnInit, OnDestroy {
 		}),
 	);
 
-	isOnlyAgent$ = new BehaviorSubject(false);
-
-	allTeudotNewRoutes: LikutMainSQL[] = [];
-	allTeudotNewRoutesObject$: BehaviorSubject<Record<string, LikutMainSQL[]>> = new BehaviorSubject({});
-
 	filterPrintDisplay$ = this.form.controls.filterColumn.valueChanges.pipe(
 		startWith([]),
 		map(filters => {
@@ -128,73 +112,9 @@ export class TruckDistributionDriversComponent implements OnInit, OnDestroy {
 		shareReplay(1),
 	);
 
-	truckLoadingAllAssignments$: BehaviorSubject<TruckLoadingAssignmentTable[]> = new BehaviorSubject([]);
-	truckLoadingAllUsers$: BehaviorSubject<TruckLoadingUsers[]> = new BehaviorSubject([]);
-
-	truckDistributionAllTasks$: BehaviorSubject<TruckDistributionNotFulfilled[]> = new BehaviorSubject([]);
-	truckDistributionTasksShown$ = combineLatest([this.truckDistributionAllTasks$, this.form.controls.ClientSearch.valueChanges.pipe(startWith('')), this.isOnlyAgent$]).pipe(
-		map(([tasks, inputValue, isOnlyAgent]) => {
-			if (isOnlyAgent) {
-				tasks = tasks.filter(task => task.AssignTo === this._ss.AgentIdConnected);
-			}
-			return genericSearchingFunctionWithoutNullChecks(inputValue, tasks, ['ClientName', 'DocNum', 'ClientID', 'AssignTo'], 600);
-		}),
-	);
-	truckDistributionSuppliedTasks$: BehaviorSubject<TruckDistributionPODSupplied[]> = new BehaviorSubject([]);
-	truckDistributionSuppliedTasksShown$ = combineLatest([this.truckDistributionSuppliedTasks$, this.form.controls.ClientSearch.valueChanges.pipe(startWith(''))]).pipe(
-		map(([tasks, inputValue]: [(TruckDistributionPODSupplied & { CompanyName: string })[], string]) => {
-			return genericSearchingFunction(inputValue, tasks, ['ClientName', 'DocNum', 'DocTypeName', 'AssignTo'], 600);
-		}),
-	);
-	truckDistributionManagedReturns$: BehaviorSubject<TruckDistributionManageReturnResponse[]> = new BehaviorSubject([]);
-	truckDistributionManagedReturnsDisplay$ = combineLatest([this.truckDistributionManagedReturns$, this.form.controls.ClientSearch.valueChanges.pipe(startWith(''))]).pipe(
-		map(([tasks, inputValue]: [TruckDistributionManageReturnResponse[], string]) => {
-			return genericSearchingFunctionWithoutNullChecks(inputValue, tasks, ['ClientName', 'DocNum', 'DocTypeName', 'Nahag', 'ClientID'], 600);
-		}),
-		map(tasks =>
-			Object.values(
-				tasks.reduce((acc, task) => {
-					acc[task.DocNum] ||= { ...task, lines: [] };
-					acc[task.DocNum].lines.push(task);
-					return acc;
-				}, {} as Record<string, TruckDistributionManageReturnResponse & { lines: TruckDistributionManageReturnResponse[] }>),
-			),
-		),
-	);
-
 	scrollY = 0;
 
 	tableHeight: string | number = '';
-
-	openedLikutNewRoute$ = new BehaviorSubject<{ main: LikutMainSQL; sub: LikutSubSQL[] }>(undefined);
-	openedTruckLoading$: BehaviorSubject<TruckLoadingMainSQL[]> = new BehaviorSubject([]);
-	openedTruckDistrbution$: BehaviorSubject<{ main: TruckDistributionPODSupplied; sub: TruckDistributionSubSQL[] }> = new BehaviorSubject(undefined);
-	openedTruckDistributionManageReturns$: BehaviorSubject<TruckDistributionManageReturnResponse[]> = new BehaviorSubject([]);
-	isLikutViewPopupOpenNewRoutes$ = this.openedLikutNewRoute$.pipe(map(value => value));
-	isTruckLoadingPopupOpen$ = this.openedTruckLoading$.pipe(map(value => value.length));
-	isTruckDistributionPopupOpen$ = this.openedTruckDistrbution$.pipe(map(value => !!value));
-	isTruckDistributionManageReturnsPopupOpen$ = this.openedTruckDistributionManageReturns$.pipe(map(value => value.length));
-
-	isChangeStatusesPopupConfirmationOpen$ = new BehaviorSubject(false);
-
-	checkboxState: { [teudaNum: string]: boolean } = {};
-
-	showQuantity = this._ss.CustomerInformation.LikutType === '0' || this._ss.CustomerInformation.LikutType === '1';
-	showPackQuantity = this._ss.CustomerInformation.LikutType === '0' || this._ss.CustomerInformation.LikutType === '2';
-	showLikutExtra1 = this._ss.CustomerInformation.LikutRemarkExtra1 === '1';
-
-	teudaNumsToChangeStatus: string[] = [];
-
-	PODSuppliedHasCompany = false;
-
-	title = this._text.store.manageTaskReportTitle;
-
-	shouldShowAreaColumnInNoStatus = false;
-	@ViewChild('teudotTableNames') rightSideOfPopup: ElementRef<HTMLTableCellElement>;
-
-	shouldShowPDFPopup$ = new BehaviorSubject(false);
-	pdfSRC$ = new BehaviorSubject('');
-	currentPage$ = new BehaviorSubject(1);
 
 	totalShown$ = combineLatest([this.driversDisplay$]).pipe(map(arrays => arrays.reduce((acc, curr) => acc + curr?.length || 0, 0)));
 
@@ -239,26 +159,18 @@ export class TruckDistributionDriversComponent implements OnInit, OnDestroy {
 				});
 		}
 
-    this.getInitialData();
-		this.handleSetPageMode();
-		this.handleTitle();
-		this.overrideTableHeaders();
+		this.getInitialData();
 		window.scrollTo(0, 0);
 
-		this.initiaiteSubscriptions();
-
 		// await this.updateTasks();
-
-		this.form.controls.FromDate.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
-			this.form.controls.ToDate.reset();
-
-			this.minDate = new Date(val);
-		});
 
 		setTimeout(() => {
 			const [header, filterRow] = document.querySelectorAll('header, .filter-row');
 
+			const buttonHeight = 60;
+
 			let height = header.getBoundingClientRect().height;
+			height += buttonHeight;
 
 			if (filterRow) {
 				height += filterRow.getBoundingClientRect().height;
@@ -312,293 +224,18 @@ export class TruckDistributionDriversComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handleChangeLikutPopup(stateToChange: 'open' | 'close') {
-		if (stateToChange === 'open') {
-			// this.openedLikut$.next(likut);
-			document.body.classList.add('no-scroll');
-
-			setTimeout(() => {
-				this.rightSideOfPopup.nativeElement.scrollIntoView();
-			}, 0);
-		}
-		if (stateToChange === 'close') {
-			this.openedTruckLoading$.next([]);
-			this.openedLikutNewRoute$.next(undefined);
-			this.openedTruckDistrbution$.next(undefined);
-			this.openedTruckDistributionManageReturns$.next([]);
-			document.body.classList.remove('no-scroll');
-		}
-	}
-
-	handleGetLikutDetails(task) {
-		const teudanumArray = [task.TeudaNum];
-		const callbacks = {
-			next: res => {
-				if (typeof res === 'string') {
-					alert(this._text.store.taskConnectionError);
-					this.router.navigate(['home'], { replaceUrl: true });
-					return;
-				}
-
-				this.openedLikutNewRoute$.next({ sub: res.recordset, main: this.allTeudotNewRoutesObject$.value[task.TeudaNum][0] });
-				document.body.classList.add('no-scroll');
-
-				setTimeout(() => {
-					this.rightSideOfPopup.nativeElement.scrollIntoView();
-				}, 0);
-			},
-			error: () => {
-				alert(this._text.store.taskConnectionError);
-				this.router.navigate(['home'], { replaceUrl: true });
-			},
-		};
-		if (this.isOnlyManage) {
-			this.pipeADestroyer(this._ss.getLikutByTeudaNumSubHistory(teudanumArray)).subscribe(callbacks);
-			return;
-		}
-		this.pipeADestroyer(this._ss.getLikutByTeudaNumSub(teudanumArray)).subscribe(callbacks);
-	}
-
-	handleGetTruckDistributionDetails(task: TruckDistributionPODSupplied) {
-		// if (this._ss.isLocalhost) {
-		// 	//@ts-ignore
-		// 	this.openedTruckDistrbution$.next({ main: task, sub: truckDistributionSuppliedTaskMock });
-		// 	document.body.classList.add('no-scroll');
-		// 	setTimeout(() => {
-		// 		this.rightSideOfPopup.nativeElement.scrollIntoView();
-		// 	}, 0);
-		// 	return;
-		// }
-		this.pipeADestroyer(this._truckDistribution.getTruckDistributionPODSuppliedTaskForReport(task.DocNum)).subscribe({
-			next: res => {
-				if (typeof res === 'string') {
-					alert(this._text.store.taskConnectionError);
-					this.router.navigate(['home'], { replaceUrl: true });
-					return;
-				}
-
-				this.openedTruckDistrbution$.next({ main: task, sub: res.recordset });
-				document.body.classList.add('no-scroll');
-				setTimeout(() => {
-					this.rightSideOfPopup.nativeElement.scrollIntoView();
-				}, 0);
-			},
-			error: () => {
-				alert(this._text.store.taskConnectionError);
-				this.router.navigate(['home'], { replaceUrl: true });
-			},
-		});
-	}
-
-	handleOpenPopupManageReturns(task: TruckDistributionManageReturnResponse[]) {
-		this.openedTruckDistributionManageReturns$.next(task);
-		document.body.classList.add('no-scroll');
-		setTimeout(() => {
-			this.rightSideOfPopup.nativeElement?.scrollIntoView();
-		}, 0);
-	}
-
-	handleGetTruckLoadingWaveDetails(wave: string) {
-		this.pipeADestroyer(this._truckLoading.getAllTruckLoadingTasksForMain('assignment', wave)).subscribe({
-			next: res => {
-				if (typeof res === 'string') {
-					alert(this._text.store.taskConnectionError);
-					this.router.navigate(['home'], { replaceUrl: true });
-					return;
-				}
-
-				this.openedTruckLoading$.next(res.recordset);
-				document.body.classList.add('no-scroll');
-
-				setTimeout(() => {
-					this.rightSideOfPopup.nativeElement.scrollIntoView();
-				}, 0);
-			},
-			error: () => {
-				alert(this._text.store.taskConnectionError);
-				this.router.navigate(['home'], { replaceUrl: true });
-			},
-		});
-	}
-
-	dateInvalid = false;
-
-	handleDateChange(val) {
-		if (val == 'from') {
-			this.dateInvalid = this.form.controls.FromDate.invalid || this.form.controls.ToDate.invalid;
-			console.log({ dateInvalid: this.dateInvalid, from: this.form.controls.FromDate.invalid, to: this.form.controls.ToDate.invalid });
-		} else {
-			if (!this.form.controls.FromDate.value || new Date(this.form.controls.FromDate.value).getTime() > new Date(this.form.controls.ToDate.value).getTime()) {
-				const msg = !this.form.controls.FromDate.value ? "ערך 'מתאריך' אינו תקין" : "ערך 'עד תאריך' אינו יכול להיות קטן מערך 'מתאריך'";
-				alert(msg);
-				this.dateInvalid = true;
-				this.form.controls.ToDate.reset();
-			} else {
-				this.dateInvalid = false;
-			}
-		}
-	}
-
-	handleAdvancedSearch() {
-		this.refreshSubjectNewLikutRoutes('teudotDisplay');
-		this.showFilterPopup = false;
-	}
-
 	Restart() {
 		window.location.reload();
 	}
 
-	checkAllOrders() {
-		const checkboxes = [...document.querySelectorAll('input[type=checkbox]')] as HTMLInputElement[];
-
-		for (const chkbx of checkboxes) {
-			chkbx.click();
-		}
-	}
-
-	async updateTasks() {
+	async updateDrivers() {
 		this._ss.closeMenu();
 		await new Promise<void>(async (resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
 
-			if (this.isManagePODReturns) {
-				this.getAllClients();
-				await this.getAllPODReturns();
-				return resolve();
-			}
-
-			if (this.isAssignmentOfLikut) {
-				this.getAllUnassigned();
-				this.overrideTableHeaders('assignment');
-
-				if (this.isTruckLoading) {
-					this.getTruckUsers();
-					return resolve();
-				}
-				this.getMelaketUsers();
-				return resolve();
-			}
-			if (this.isNotFulfilled) {
-				this.getAllNotFulfilled();
-
-				return resolve();
-			}
-
-			if (this.isNoStatus) {
-				this.overrideTableHeaders('no-status');
-				this.getAllNoStatus();
-				return resolve();
-			}
-
-			if (this.isManageSpecificStatuses) {
-				this.getAllAfterCheckerChecked();
-				this.overrideTableHeaders('part');
-				return resolve();
-			}
-
-			if (this.isConcentratedReport) {
-				// this.getAllConcentratedReport();
-				this.overrideTableHeaders('concentrated');
-				return resolve();
-			}
-
-			if (this.isPODSupplied) {
-				this.getAllPODSupplied();
-				return resolve();
-			}
-
-			this.pipeADestroyer(this._ss.getAllForLikutReport('all-history')).subscribe({
-				next: res => {
-					if (typeof res === 'string') return resolve();
-
-					this.allTeudotNewRoutes = res.recordset;
-
-					this.agentsToFilter = [...new Set(this.allTeudotNewRoutes.map(teuda => teuda.MelaketName))];
-					this.statusesToFilter = [...new Set(this.allTeudotNewRoutes.map(teuda => teuda.LikutStatus))];
-
-					console.log(res);
-
-					return resolve();
-				},
-				error: () => {
-					alert(this._text.store.taskConnectionError);
-					this.router.navigate(['home'], { replaceUrl: true });
-				},
-			});
-		});
-
-		this.buildAllTeudotObject('likutNewRoutes');
-
-		this.refreshSubjectNewLikutRoutes('teudotDisplay');
-
-		this.refreshSubjectNewLikutRoutes('totalLikut');
-
-		return;
-	}
-
-	getTruckUsers() {
-		this.pipeADestroyer(this._truckLoading.getAllTruckLoadingUsers()).subscribe({
-			next: res => {
-				if (typeof res === 'string') return;
-				this.truckLoadingAllUsers$.next(res.recordset);
-			},
-			error: () => {
-				alert(this._text.store.taskConnectionError);
-				this.router.navigate(['home'], { replaceUrl: true });
-			},
-		});
-	}
-
-	getAllUnassigned() {
-		if (this.isTruckLoading) {
-			this.pipeADestroyer(this._truckLoading.getTruckAssignment()).subscribe({
-				next: res => {
-					if (typeof res === 'string') return;
-					this.truckLoadingAllAssignments$.next(res.recordset);
-				},
-				error: () => {
-					alert(this._text.store.taskConnectionError);
-					this.router.navigate(['home'], { replaceUrl: true });
-				},
-			});
+			this._loading.changeLoadingStatuses({ isLoading: false });
 
 			return;
-		}
-
-		this.pipeADestroyer(this._ss.getAllForLikutReport('unassigned')).subscribe({
-			next: res => {
-				if (typeof res === 'string') return;
-				this.allTeudotNewRoutes = res.recordset;
-
-				this.buildAllTeudotObject('likutNewRoutes');
-
-				this.refreshSubjectNewLikutRoutes('teudotDisplay');
-
-				this.refreshSubjectNewLikutRoutes('totalLikut');
-			},
-			error: () => {
-				alert(this._text.store.taskConnectionError);
-				this.router.navigate(['home'], { replaceUrl: true });
-			},
-		});
-		return;
-	}
-
-	async getAllPODReturns() {
-		return await new Promise<void>((resolve, reject) => {
-			this.pipeADestroyer(this._truckDistribution.getAllReturns()).subscribe({
-				next: res => {
-					if (typeof res === 'string') return;
-					this.truckDistributionManagedReturns$.next(res.recordset);
-					// console.log(res.recordset);
-					resolve();
-				},
-				error: () => {
-					alert(this._text.store.taskConnectionError);
-					this.router.navigate(['home'], { replaceUrl: true });
-					reject();
-				},
-			});
 		});
 	}
 
@@ -611,460 +248,6 @@ export class TruckDistributionDriversComponent implements OnInit, OnDestroy {
 
 		this.AllClientsFull$.next(JSON.parse(decompress(localStorage.getItem('AllClients'))));
 	}
-
-	getAllNotFulfilled() {
-		if (this.isTruckDistribution) {
-			this.pipeADestroyer(this._truckDistribution.getTruckDistributionTasksNotFulfilled()).subscribe({
-				next: res => {
-					if (typeof res === 'string') return;
-					this.truckDistributionAllTasks$.next(res.recordset.map(task => ({ ...task, DocTypeName: task.DocTypeName || '' })));
-				},
-				error: () => {
-					alert(this._text.store.taskConnectionError);
-					this.router.navigate(['home'], { replaceUrl: true });
-				},
-			});
-			return;
-		}
-		this.pipeADestroyer(this._ss.getAllForLikutReport('not-fulfilled')).subscribe({
-			next: res => {
-				if (typeof res === 'string') return;
-				this.allTeudotNewRoutes = res.recordset;
-
-				this.buildAllTeudotObject('likutNewRoutes');
-
-				this.refreshSubjectNewLikutRoutes('teudotDisplay');
-
-				this.refreshSubjectNewLikutRoutes('totalLikut');
-			},
-			error: () => {
-				alert(this._text.store.taskConnectionError);
-				this.router.navigate(['home'], { replaceUrl: true });
-			},
-		});
-		return;
-	}
-
-	getAllNoStatus() {
-		this.pipeADestroyer(this._ss.getAllForLikutReport('no-status')).subscribe({
-			next: res => {
-				if (typeof res === 'string') return;
-				this.allTeudotNewRoutes = res.recordset;
-
-				this.determineIfShouldShowAreaColumn();
-
-				this.buildAllTeudotObject('likutNewRoutes');
-
-				this.refreshSubjectNewLikutRoutes('teudotDisplay');
-
-				this.refreshSubjectNewLikutRoutes('totalLikut');
-			},
-			error: () => {
-				alert(this._text.store.taskConnectionError);
-				this.router.navigate(['home'], { replaceUrl: true });
-			},
-		});
-		return;
-	}
-
-	getMelaketUsers() {
-		this.pipeADestroyer(this._ss.getAllLikutUsers()).subscribe({
-			next: res => {
-				if (typeof res === 'string') return;
-
-				this.agentsToAssign = res.recordset;
-			},
-			error: () => {
-				alert(this._text.store.taskConnectionError);
-				this.router.navigate(['home'], { replaceUrl: true });
-			},
-		});
-	}
-
-	getAllAfterCheckerChecked() {
-		this.pipeADestroyer(this._ss.getAllForLikutReport('all-after-checker')).subscribe({
-			next: res => {
-				if (typeof res === 'string') return;
-				this.allTeudotNewRoutes = res.recordset;
-
-				this.buildAllTeudotObject('likutNewRoutes');
-
-				this.refreshSubjectNewLikutRoutes('teudotDisplay');
-
-				this.refreshSubjectNewLikutRoutes('totalLikut');
-			},
-			error: () => {
-				alert(this._text.store.taskConnectionError);
-				this.router.navigate(['home'], { replaceUrl: true });
-			},
-		});
-	}
-
-	getAllPODSupplied() {
-		// if (this._ss.isLocalhost) {
-		// 	this.PODSuppliedHasCompany = true;
-		// 	this.truckDistributionSuppliedTasks$.next(truckDistributionMock);
-		// 	console.log(truckDistributionMock);
-		// 	return;
-		// }
-		this.pipeADestroyer(this._truckDistribution.getTruckDistributionPODSupplied()).subscribe({
-			next: res => {
-				if (typeof res === 'string') return;
-
-				this.PODSuppliedHasCompany = res.recordset.length && 'CompanyName' in res.recordset[0];
-
-				this.truckDistributionSuppliedTasks$.next(res.recordset.map(task => ({ ...task, CompanyName: task.CompanyName || '' })));
-			},
-			error: () => {
-				alert(this._text.store.taskConnectionError);
-				this.router.navigate(['home'], { replaceUrl: true });
-			},
-		});
-	}
-
-	refreshSubjectNewLikutItemsRoutes(type: 'teudotDisplay' | 'totalLikut') {}
-
-	refreshSubjectNewLikutRoutes(type: 'teudotDisplay' | 'totalLikut') {
-		const agentsSet = new Set<string>();
-		const statusesSet = new Set<string>();
-		const areasSet = new Set<string>();
-		const day = Time.hour * 24;
-
-		const values = Object.values(this.allTeudotNewRoutesObject$.value).map(teudot => {
-			const innerValues = teudot[0];
-			const {
-				Client_Id,
-				LikutStatus,
-				Client_Name,
-				LikutDate,
-				MelaketName: User_Name,
-				TeudaNum,
-				TotalLines,
-				TeudaCreateDate,
-				TeudaSupplyDate,
-				QuantitiesMatch,
-				TuedaErpDocNum,
-				AreaName,
-			} = innerValues;
-
-			agentsSet.add(User_Name);
-			statusesSet.add(LikutStatus);
-
-			if (AreaName) {
-				areasSet.add(AreaName);
-			}
-
-			const finalValues: {
-				Client_Id: string;
-				LikutStatus: LikutStatus;
-				Client_Name: string;
-				LikutDate: string;
-				User_Name: string;
-				TeudaNum: string;
-
-				TotalLines: number;
-				teudot: string[];
-				areAllQuantitiesCollected: boolean;
-				TeudaCreateDate: string;
-				TeudaSupplyDate: string;
-				TuedaErpDocNum: string;
-				AreaName?: string;
-			} = {
-				Client_Id,
-				LikutStatus,
-				Client_Name,
-				LikutDate,
-				User_Name,
-				TeudaNum,
-				TotalLines,
-				teudot: [...new Set(teudot.map(t => t.TeudaNum))],
-				areAllQuantitiesCollected: !!QuantitiesMatch,
-				TeudaCreateDate,
-				TeudaSupplyDate,
-				TuedaErpDocNum: TuedaErpDocNum || '',
-			};
-
-			if (AreaName) {
-				finalValues['AreaName'] = AreaName;
-			}
-
-			return finalValues;
-		});
-
-		this.agentsToFilter = [...agentsSet];
-		this.statusesToFilter = [...statusesSet].sort((a, b) => +a - +b);
-		this.areasToFilter = [...areasSet];
-
-		if (type === 'teudotDisplay') {
-			const clientSearchValue: string = this.form.controls['ClientSearch'].value?.toLowerCase?.();
-			const len = clientSearchValue?.length;
-			const { FromDate, ToDate, Agent, Status, areas } = this.form.value;
-
-			const filteredValues = (
-				!len
-					? values
-					: values.filter(teuda => {
-							if (len && len <= 2) {
-								if (
-									(teuda.Client_Name ?? '').toLowerCase().slice(0, len) === clientSearchValue ||
-									(teuda.Client_Id ?? '').toLowerCase().slice(0, len) === clientSearchValue ||
-									(teuda.TuedaErpDocNum ?? '').toLowerCase().slice(0, len) === clientSearchValue ||
-									(teuda.TeudaNum ?? '').toLowerCase().slice(0, len) === clientSearchValue
-								) {
-									return true;
-								}
-								return false;
-							}
-							if (len > 2) {
-								const splitValue = clientSearchValue.split(' ');
-
-								let counter = 0;
-
-								const clientNameWithoutSpaces = (teuda.Client_Name || '').replace(/\s/g, '').toLowerCase(),
-									clientidWitoutSpaces = (teuda.Client_Id || '').replace(/\s/g, '').toLowerCase(),
-									tuedaErpDocNumWitoutSpaces = (teuda.TuedaErpDocNum || '').replace(/\s/g, '').toLowerCase(),
-									teudaNum = teuda.TeudaNum.toLowerCase();
-
-								if (typeof clientNameWithoutSpaces === 'string' && typeof tuedaErpDocNumWitoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string' && typeof teudaNum === 'string') {
-									for (let j = 0; j < splitValue.length; j++) {
-										if (
-											(clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-											(clientidWitoutSpaces && clientidWitoutSpaces.indexOf(splitValue[j]) > -1) ||
-											(tuedaErpDocNumWitoutSpaces && tuedaErpDocNumWitoutSpaces.indexOf(splitValue[j]) > -1) ||
-											(teudaNum && teudaNum.indexOf(splitValue[j]) > -1)
-										) {
-											counter++;
-										}
-									}
-								}
-
-								if (counter === splitValue.length) {
-									return true;
-								}
-
-								return false;
-							}
-
-							return true;
-					  })
-			)
-				.filter(value => {
-					if (this.isNoStatus) {
-						if (
-							(FromDate &&
-								ToDate &&
-								!(
-									(new Date(value.TeudaCreateDate).getTime() >= new Date(FromDate).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds &&
-										new Date(value.TeudaCreateDate).getTime() <= new Date(ToDate).getTime() + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds) ||
-									(new Date(value.TeudaSupplyDate).getTime() >= new Date(FromDate).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds &&
-										new Date(value.TeudaSupplyDate).getTime() <= new Date(ToDate).getTime() + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds)
-								)) ||
-							(areas.length && !areas.includes(value.AreaName))
-						)
-							return false;
-						return true;
-					}
-					if (
-						(Agent.length && !Agent.includes(value.User_Name)) ||
-						(Status.length && !Status.includes(value.LikutStatus)) ||
-						(FromDate &&
-							ToDate &&
-							!(
-								new Date(value.LikutDate).getTime() >= new Date(FromDate).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds &&
-								new Date(value.LikutDate).getTime() <= new Date(ToDate).getTime() + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds
-							))
-					)
-						return false;
-					return true;
-				})
-				.reduce((p, c) => {
-					p[c.TeudaNum] = c;
-					return p;
-				}, {});
-		}
-
-		if (type === 'totalLikut') {
-			// const filtered = values.filter(cl => displayTheseStatusesSet.has(cl.LikutStatus));
-			// // this.totalLikut$.next(filtered.length);
-			// const completedStatusArray = new Set();
-			// if (this._likut.isMelaketAgent) {
-			// 	completedStatusArray.add('2');
-			// }
-			// if (this._likut.isCheckerAgent) {
-			// 	completedStatusArray.add('3');
-			// }
-			// // this.totalLikutCompleted$.next(filtered.filter(likut => completedStatusArray.has(likut.status)).length);
-		}
-	}
-
-	resetForm() {
-		for (const control of Object.values(this.form.controls)) {
-			control.reset();
-		}
-	}
-
-	handleOpenStatusChangePopup(mode, teudanum?: string) {
-		// if (mode === 'cancel') {
-		// 	if (!teudanum) throw 'needs a teudanum';
-		// 	this.teudaNumsToChangeStatus = [teudanum];
-		// 	this.isChangeStatusesPopupConfirmationOpen$.next(true);
-		// 	return;
-		// }
-		const teudaNums = Object.entries(this.checkboxState).filter(entry => entry[1]);
-		if (!teudaNums.length) {
-			alert(this._text.store.noStatusChecked);
-			return;
-		}
-
-		this.teudaNumsToChangeStatus = teudaNums.map(entry => entry[0]);
-
-		this.isChangeStatusesPopupConfirmationOpen$.next(true);
-	}
-
-	changeStatusForTheseLikut() {
-		this.isChangeStatusesPopupConfirmationOpen$.next(false);
-		if (this.isNoStatus) {
-			this.changeStatusForTheseLikutFromNoStatus();
-			return;
-		}
-
-		this.pipeADestroyer(this._ss.patchMainAndTaskForLikut('confirm-checker', this.teudaNumsToChangeStatus)).subscribe({
-			next: res => {
-				if (typeof res === 'string') return alert(this._text.store.couldntPatch);
-
-				this.teudaNumsToChangeStatus = [];
-				this.checkboxState = {};
-
-				this.getAllAfterCheckerChecked();
-
-				this._bottomPopup.show(this._text.store.taskUpdatedSuccess);
-			},
-			error: () => {
-				alert(this._text.store.taskConnectionError);
-			},
-		});
-	}
-
-	async changeStatusForTruckDistribution(status: 'approve' | 'reject') {
-		if (!this.openedTruckDistributionManageReturns$.value?.length) return;
-		const { DocID, DocNum } = this.openedTruckDistributionManageReturns$.value[0];
-		const confirm = await this._alert.customConfirmAlert(`האם אתה בטוח שברצונך ל${status === 'approve' ? 'אשר' : 'בטל'} את תעודה ${DocNum}?`);
-
-		if (!confirm) return;
-
-		this._truckDistribution.changeStatusOfReturnTask(DocID, status).subscribe({
-			next: res => {
-				this._bottomPopup.show(this._text.store.taskUpdatedSuccess);
-
-				this.getAllPODReturns();
-			},
-			error: () => {
-				alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
-			},
-		});
-	}
-
-	changeStatusForTheseLikutFromNoStatus() {
-		// 	const mode = this.popupMode$.value;
-		// 	let endpoint: 'assign-status-from-null-to-activate' | 'assign-status-from-null-to-cancelled';
-		// 	if (mode === 'activate') {
-		// 		endpoint = 'assign-status-from-null-to-activate';
-		// 	}
-		// 	if (mode === 'cancel') {
-		// 		endpoint = 'assign-status-from-null-to-cancelled';
-		// 	}
-		// 	this.pipeADestroyer(this._ss.patchMainAndTaskForLikut(endpoint, this.teudaNumsToChangeStatus)).subscribe({
-		// 		next: res => {
-		// 			if (typeof res === 'string') return alert(this._text.store.couldntPatch);
-		// 			this.teudaNumsToChangeStatus = [];
-		// 			this.checkboxState = {};
-		// 			this.getAllNoStatus();
-		// 			this._bottomPopup.show(this._text.store.taskUpdatedSuccess);
-		// 		},
-		// 		error: () => {
-		// 			alert(this._text.store.taskConnectionError);
-		// 		},
-		// 	});
-	}
-
-	assignLikutNewRoute(ev: MatSelectChange, teudanum: string) {
-		const user = ev.source.value;
-		this.pipeADestroyer(this._ss.assignLikutToUserNewRoute(teudanum, user)).subscribe({
-			next: res => {
-				if (typeof res === 'string') return alert(this._text.store.couldntPatch);
-
-				this.getAllUnassigned();
-
-				this._bottomPopup.show(this._text.store.taskUpdatedSuccess);
-			},
-			error: () => {
-				alert(this._text.store.couldntPatch);
-			},
-		});
-	}
-
-	assignNewTruckLoading(ev: MatSelectChange, Extra4: string) {
-		const AssignTo = ev.source.value;
-		this.pipeADestroyer(this._truckLoading.assignTaskToUser({ AssignTo, Extra4 })).subscribe({
-			next: res => {
-				if (typeof res === 'string') return alert(this._text.store.couldntPatch);
-
-				this.getAllUnassigned();
-
-				this._bottomPopup.show(this._text.store.taskUpdatedSuccess);
-			},
-			error: () => {
-				alert(this._text.store.couldntPatch);
-			},
-		});
-	}
-
-	ClearClientSearch() {
-		this.resetForm();
-		if (this.isTruckDistribution) return;
-		this.refreshSubjectNewLikutRoutes('teudotDisplay');
-	}
-
-	SearchClient() {
-		if (this.isTruckDistribution) return;
-		this.refreshSubjectNewLikutRoutes('teudotDisplay');
-	}
-
-	buildAllTeudotObject(mode: 'likutNewRoutes' | 'likutNewRoutesItems') {
-		if (mode === 'likutNewRoutes') {
-			this.allTeudotNewRoutesObject$.next(
-				this.allTeudotNewRoutes.reduce((p, c) => {
-					p[c.TeudaNum] ||= [];
-					p[c.TeudaNum].push(c);
-					return p;
-				}, {}),
-			);
-		}
-
-		if (mode === 'likutNewRoutesItems') {
-			// this._likut.buildFilters(this.teudotItemsDisplayNewRoute$.value);
-		}
-	}
-
-	// createLikutNewRoutesItemsGrouped(teudotItems: LikutConcentratedLine[]): LikutConcentratedLineDisplay[] {
-	// 	const reducedPerProductIDToFilters = teudotItems.reduce((p, c) => {
-	// 		p[c.ProductId] ||= { filters: [], totalQuantity: [] };
-	// 		p[c.ProductId].filters.push(c.Filter);
-	// 		p[c.ProductId].totalQuantity.push(c.TeudaQuantity);
-	// 		return p;
-	// 	}, {} as Record<string, { filters: string[]; totalQuantity: number[] }>);
-
-	// 	const reducedPerProductIDToTeuda = teudotItems.reduce((p, c) => {
-	// 		p[c.ProductId] ||= [];
-	// 		p[c.ProductId].push(c);
-	// 		return p;
-	// 	}, {} as Record<string, LikutConcentratedLine[]>);
-
-	// 	return Object.entries(reducedPerProductIDToTeuda).map(([key, value]) => ({
-	// 		...value[0],
-	// 		Filter: { key: reducedPerProductIDToFilters[key].filters, TeudaQuantity: reducedPerProductIDToFilters[key].totalQuantity },
-	// 	}));
-	// }
 
 	getInitialData() {
 		switch (this.pageMode$.value) {
@@ -1079,105 +262,16 @@ export class TruckDistributionDriversComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handleSetPageMode() {
-	}
-
-	handleTitle() {
-
-	}
-
-	overrideTableHeaders(to: 'default' | 'no-status' | 'part' | 'assignment' | 'concentrated' = 'default') {
-		const mapArrayToHeader = (arr: string[]): typeof this._text.store.manageReportTableHeaders1 => arr.map(text => ({ text, element: ['אשר', 'קובץ'].find(t => t === text) ? 'button' : 'th' }));
-
-		let arrayValues = ['תעודה'];
-
-		switch (to) {
-			case 'default':
-				arrayValues = [...arrayValues, 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס'];
-				break;
-			case 'part':
-				arrayValues = [...arrayValues, 'אסמכתא', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר'];
-				break;
-			case 'no-status':
-				arrayValues = [...arrayValues, 'אסמכתא', 'שם לקוח', 'ת. הזמנה', 'ת. אספקה', 'שורות', 'אשר'];
-				break;
-			case 'assignment':
-				arrayValues = [...arrayValues, 'שם לקוח', 'ת. אספקה', 'שורות', 'בחר מלקט'];
-				break;
-			case 'concentrated':
-				arrayValues = ['מפתח', 'ברקוד', 'שם פריט', 'כמות'];
-				break;
-			default:
-				break;
+	handleRowClick(payload: { action: TruckDistributionDriversPopupMode; row?: TruckDistributionUsers; e?: Event } = { action: 'add' }) {
+		const { action, row, e } = payload;
+		if (e) {
+			e.stopPropagation();
 		}
+		if (action === 'edit' && !row) return;
 
-		this._text.store.manageReportTableHeaders1 = mapArrayToHeader(arrayValues);
-	}
-
-	determineIfShouldShowAreaColumn() {
-		this.shouldShowAreaColumnInNoStatus = this.allTeudotNewRoutes.some(teuda => !!teuda.AreaId) || environment.development;
-		if (this.shouldShowAreaColumnInNoStatus) {
-			this._text.store.manageReportTableHeaders1.splice(2, 0, { text: 'אזור', element: 'th' });
-		}
-	}
-
-	changePage(action: 'next' | 'previous') {
-		// if (action === 'next') {
-		// 	this.currentPage$.next(Math.min(this.currentPage$.value + 1, this.PDFArray$.value.length));
-		// }
-		// if (action === 'previous') {
-		// 	this.currentPage$.next(Math.max(this.currentPage$.value - 1, 1));
-		// }
-	}
-
-	initiaiteSubscriptions() {
-		if (!this.isTruckDistribution) return;
-		// this.pipeADestroyer(this.currentPage$).subscribe(number => {
-		// 	this.pdfSRC$.next(this.PDFArray$.value[number - 1] || '');
-		// 	console.log(this.pdfSRC$.value);
-		// });
-		this.pipeADestroyer(this.shouldShowPDFPopup$).subscribe(boolean => {
-			if (boolean) {
-				document.body.classList.add('no-scroll');
-				return;
-			}
-			document.body.classList.remove('no-scroll');
+		this.matDialog.open(TruckDistributionDriversPopupComponent, {
+			data: { mode: action, row },
 		});
-	}
-
-	closePDFPopup() {
-		this.shouldShowPDFPopup$.next(false);
-		this.pdfSRC$.next('');
-	}
-
-	openPDFPopup(teuda: TruckDistributionNotFulfilled | TruckDistributionPODSupplied | TruckDistributionManageReturnResponse) {
-		if (!teuda.OrgPDF) {
-			alert('לא נמצא קובץ PDF');
-			return;
-		}
-
-		this.shouldShowPDFPopup$.next(true);
-		const isTeudaPODSupplied = (t): t is TruckDistributionPODSupplied => 'PDFfile' in t;
-		const isTeudaReturn = (t): t is TruckDistributionManageReturnResponse => 'RPackQTY' in t;
-		if (isTeudaReturn(teuda)) {
-			if (!teuda.OrgPDF) {
-				this.shouldShowPDFPopup$.next(false);
-				alert('לא נמצא קובץ PDF');
-				return;
-			}
-			this.pdfSRC$.next(this._truckDistribution.resolvePDFLink({ filename: teuda.OrgPDF, mode: 'PDFfile' }));
-			return;
-		}
-		if (this.isPODSupplied && isTeudaPODSupplied(teuda)) {
-			if (!teuda.PDFfile) {
-				this.shouldShowPDFPopup$.next(false);
-				alert('לא נמצא קובץ PDF');
-				return;
-			}
-			this.pdfSRC$.next(this._truckDistribution.resolvePDFLink({ filename: teuda.PDFfile, mode: 'PDFfile' }));
-			return;
-		}
-		this.pdfSRC$.next(this._truckDistribution.resolvePDFLink({ filename: teuda.OrgPDF, mode: 'OrgPDF' }));
 	}
 
 	sendExternalPrint() {
@@ -1197,9 +291,6 @@ export class TruckDistributionDriversComponent implements OnInit, OnDestroy {
 			text-align:start;
 		}
 `;
-
-		// body.payload.columns.data = [...body.payload.columns.values, ...body.payload.columns.values, ...body.payload.columns.values];
-		// body.payload.totalRows *= 3;
 
 		this.pipeADestroyer(this.http.post(endpoint, body)).subscribe({
 			next: res => {
@@ -1224,7 +315,8 @@ export class TruckDistributionDriversComponent implements OnInit, OnDestroy {
 
 		return {
 			payload: {
-				title: this.title,
+				// title: this.title,
+				title: '',
 				subtitle: this.getPrinterSubstitle(),
 				columns: this.preparePrinterValues(data),
 				totalRows: data.length,
@@ -1238,19 +330,19 @@ export class TruckDistributionDriversComponent implements OnInit, OnDestroy {
 		displayColumnName: string;
 		data: any[];
 	}[] {
-		if (this.isConcentratedReport) {
-			const finalValues = data as LikutConcentratedLine[];
-			const keyToColumnDisplay: Partial<Record<keyof LikutConcentratedLine, string>> = {
-				ProductId: 'מפתח',
-				Barcode: 'ברקוד',
-				ProductName: 'שם פריט',
-				TeudaQuantity: 'כמות',
-			};
-			return Object.keys(keyToColumnDisplay).map(key => ({
-				displayColumnName: keyToColumnDisplay[key],
-				data: finalValues.map(value => value[key]),
-			}));
-		}
+		// if (this.isConcentratedReport) {
+		// 	const finalValues = data as LikutConcentratedLine[];
+		// 	const keyToColumnDisplay: Partial<Record<keyof LikutConcentratedLine, string>> = {
+		// 		ProductId: 'מפתח',
+		// 		Barcode: 'ברקוד',
+		// 		ProductName: 'שם פריט',
+		// 		TeudaQuantity: 'כמות',
+		// 	};
+		// 	return Object.keys(keyToColumnDisplay).map(key => ({
+		// 		displayColumnName: keyToColumnDisplay[key],
+		// 		data: finalValues.map(value => value[key]),
+		// 	}));
+		// }
 
 		return [];
 	}

@@ -188,6 +188,7 @@ import { MobilityCustomSelectComponent } from './components/mobility-custom-sele
 import { AdminGoalsReportComponent } from './components/admin-goals-report/admin-goals-report.component';
 import { TruckDistributionDriversComponent } from './components/truck-distribution-drivers/truck-distribution-drivers.component';
 import { AdminToHebrewNamePipe } from './Pipes/admin-to-hebrew-name.pipe';
+import { TruckDistributionDriversPopupComponent } from './components/truck-distribution-drivers/truck-distribution-drivers-popup/truck-distribution-drivers-popup.component';
 
 @NgModule({
 	declarations: [
@@ -356,9 +357,9 @@ import { AdminToHebrewNamePipe } from './Pipes/admin-to-hebrew-name.pipe';
 		ProfitToColorPipe,
 		MobilityCustomSelectComponent,
 		AdminGoalsReportComponent,
-  TruckDistributionDriversComponent,
-  AdminToHebrewNamePipe,
-  TruckDistributionDriverPopupComponent,
+		TruckDistributionDriversComponent,
+		AdminToHebrewNamePipe,
+		TruckDistributionDriversPopupComponent,
 	],
 	imports: [
 		BrowserModule,
