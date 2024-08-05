@@ -5,4 +5,4 @@
 לאפשר לערוך קו חלוקה DeliveryLine
 ללא כפילות AGENTID
 לאפשר לערוך DELIVERYLINE, CARNUM, PASSWORD, USERNAME, AGENTID
-בהקמה: חייב AGENT USERNAME PASSWORD, ובחירת נהג או מנהל (NAHAG PODMANGER)
+בהקמה: חייב AGENT USERNAME PASSWORD (נוצר כנהג)

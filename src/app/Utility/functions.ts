@@ -290,7 +290,7 @@ export function createEmptyMsSQLResponse<T = void>(response: T[] = []): Response
 
 export function formatDecimalStringOrNumberToMaxThree(input: unknown): number {
 	input ||= 0;
-	let number = typeof input !== 'string' ? +input : +input;
+	const number = +input;
 	if (!isFinite(number)) {
 		return 0;
 	}

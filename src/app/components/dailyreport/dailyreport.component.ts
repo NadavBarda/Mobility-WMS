@@ -165,6 +165,9 @@ export class DailyreportComponent implements OnInit {
 			this.Loading = false;
 			for (let x = 0; x < this.Teudot.length; x++) {
 				this.TotalDay += this.Teudot[x].TeudaTotalSum;
+				if (!this.isMultiCompany) {
+					this.isMultiCompany = this.Teudot[x].Company !== 1;
+				}
 			}
 		}
 	}
