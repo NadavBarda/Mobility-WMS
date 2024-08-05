@@ -34,6 +34,15 @@ const userAdminToValue = {
 	isTruckDistributionManager: 'podmanager',
 } as const;
 
+export const adminToHebrewName = {
+	maamis: 'מעמיס',
+	nahag: 'נהג',
+	nahagm: 'נהג',
+	nahagmaamis: 'נהג ומעמיס',
+	loadingmanager: 'מנהל העמסה',
+	podmanager: 'מנהל הפצה',
+} as const;
+
 @Injectable({
 	providedIn: 'root',
 })

@@ -216,9 +216,9 @@
 									</thead>
 
 									<tbody class="report-table__table-body custom-scrollbar" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + (tableHeight || 1) + ')' }">
-										<tr *ngFor="let driver of driversDisplay$ | async">
+										<tr *ngFor="let driver of driversDisplay$ | async" class="clickable">
 											<td class="report-table__table-body-name">{{ driver.AgentID }} - {{ driver.UserName }}</td>
-											<td class="report-table__table-body-quantity">{{ driver.Admin }}</td>
+											<td class="report-table__table-body-quantity">{{ driver.Admin | adminToHebrewName }}</td>
 											<td class="report-table__table-body-quantity">{{ driver.Password }}</td>
 											<td class="report-table__table-body-quantity">{{ driver.DeliveryLine }}</td>
 											<td class="report-table__table-body-quantity">{{ driver.CarNum }}</td>
