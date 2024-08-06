@@ -113,13 +113,13 @@
 			<table class="report-table__table" style="width: 98%" cellspacing="0" *ngIf="isGroups">
 				<thead class="report-table__table-head" style="border: unset">
 					<tr>
-						<th class="report-table__table-head-name" *ngIf="isAdmin" (click)="translateForSortGroup('AgentId')" style="width: 12rem">סוכן</th>
-						<th class="report-table__table-head-name" (click)="translateForSortGroup('GroupId')" style="width: 12rem">מחלקה</th>
-						<th class="report-table__table-head-name" (click)="translateForSortGroup('currentYearGoal')" style="width: 7rem">יעד</th>
-						<th class="report-table__table-head-name" (click)="translateForSortGroup('total')" style="width: 7rem">מכירות השנה</th>
-						<th class="report-table__table-head-name" (click)="translateForSortGroup('advancementPercentage')" style="width: 5rem">אחוז התקדמות</th>
-						<th class="report-table__table-head-name" (click)="translateForSortGroup('lastYearTotal')" style="width: 7rem">מכירות אשתקד</th>
-						<th class="report-table__table-head-name" (click)="translateForSortGroup('growthPercentage')" style="width: 5rem">גידול שנתי</th>
+						<th class="report-table__table-head-name" *ngIf="isAdmin" style="width: 12rem">סוכן</th>
+						<th class="report-table__table-head-name" style="width: 12rem">מחלקה</th>
+						<th class="report-table__table-head-name" style="width: 7rem">יעד</th>
+						<th class="report-table__table-head-name" style="width: 7rem">השנה</th>
+						<th class="report-table__table-head-name" style="width: 5rem">אחוז התקדמות</th>
+						<th class="report-table__table-head-name" style="width: 7rem">אשתקד</th>
+						<th class="report-table__table-head-name" style="width: 5rem">גידול שנתי</th>
 						<th class="report-table__table-head-name" style="width: 6rem" *ngIf="isAdmin">עריכה</th>
 					</tr>
 				</thead>
@@ -210,7 +210,7 @@
 						<tr>
 							<th #TableStart>חודשים</th>
 							<th>יעד</th>
-							<th>מכירות אשתקד</th>
+							<th>אשתקד</th>
 							<th *ngIf="!isFirstTime">יעד מעודכן</th>
 						</tr>
 					</thead>
@@ -219,7 +219,9 @@
 							<tr *ngFor="let month of Months; let i = index">
 								<td>{{ month }}</td>
 								<td *ngIf="selectedToEdit[i].Yaad">{{ selectedToEdit[i].Yaad | number : '1.0-2' }}</td>
-								<td *ngIf="!selectedToEdit[i].Yaad"><input type="number" [formControlName]="selectedToEdit[i].Month" /></td>
+								<td *ngIf="!selectedToEdit[i].Yaad">
+									<input type="number" [formControlName]="selectedToEdit[i].Month" />
+								</td>
 								<td>{{ selectedToEdit[i].Ltot | number : '1.0-2' }}</td>
 								<td *ngIf="!isFirstTime"><input type="number" [placeholder]="selectedToEdit[i].Yaad2 ?? selectedToEdit[i].Yaad" [formControlName]="selectedToEdit[i].Month" /></td>
 							</tr>
@@ -254,7 +256,12 @@
 							<tr *ngFor="let groupMonth of groupMonthsDisplay$ | async; let i = index">
 								<td>{{ groupMonth.month }}</td>
 								<td *ngIf="selectedToEdit[i][groupMonth.yaadKey]">{{ selectedToEdit[i][groupMonth.yaadKey] | number : '1.0-2' }}</td>
-								<td *ngIf="!selectedToEdit[i][groupMonth.yaadKey]"><input placeholder="0" type="number" [formControlName]="selectedToEdit[i].Mm" /></td>
+								<td *ngIf="!selectedToEdit[i][groupMonth.yaadKey]">
+									<input placeholder="0" type="number" [formControlName]="selectedToEdit[i].Mm" />
+									<span class="percentage-calculation" [ngClass]="{ negative: getYaadPercentage(i) < 100 }" *ngIf="selectedToEdit[i][groupMonth.totalKey]"
+										>( {{ getYaadPercentage(i) | number : '1.0-2' }}% )</span
+									>
+								</td>
 								<td>{{ selectedToEdit[i][groupMonth.totalKey] | number : '1.0-2' }}</td>
 								<td *ngIf="!isFirstTime"><input type="number" [placeholder]="selectedToEdit[i][groupMonth.yaadKey + '2'] || 0" [formControlName]="selectedToEdit[i].Mm" /></td>
 							</tr>

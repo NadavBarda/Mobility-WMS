@@ -88,7 +88,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	goalsGroupDisplay$ = combineLatest([this.goalsGroupFormatted$, this.searchControl$, this.sumOrQuantityFilter$]).pipe(
 		map(([goals, search]) => {
 			if (!search) return goals;
-			const pattern = () => new RegExp(search.replace(/[\/*\+\-\?,]/g, ''), 'i');
+			const pattern = () => new RegExp(search.trim().replace(/[\/*\+\-\?,]/g, ''), 'i');
 			return goals.filter(group => pattern().test(group.GroupName) || pattern().test(group.AgentName));
 		}),
 		shareReplay(1),
@@ -191,7 +191,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 	isProduction = !environment.development;
 
-	canSeeSumOrQuantityForPopup = true;
+	canSeeSumOrQuantityForPopup = false;
 
 	ngOnInit(): void {
 		this.isAgents = this.acr.snapshot.queryParamMap.get('type') === 'agents';
@@ -224,8 +224,8 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			FormattedLog.log({ area: 'admin-goals', message: 'hasMultipleCompanies is true because of development environment' });
 		}
 
-		if (!this.isProduction){
-			this.canSeeSumOrQuantityForPopup = false;
+		if (!this.isProduction) {
+			this.canSeeSumOrQuantityForPopup = true;
 			FormattedLog.log({ area: 'admin-goals', message: 'canSeeSumOrQuantityForPopup is false because of development environment' });
 		}
 
@@ -942,5 +942,17 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
 		return;
+	}
+
+	getYaadPercentage(index: number): number {
+		const totalKey = this.popupSumOrQuantityControl.value === 'sum' ? 'Ltot' : 'QLtot';
+		if (this.isGroups) {
+			const selected = this.selectedToEdit[index];
+			const value = this.goalsForm.controls[selected.Mm]?.value;
+			const total = selected[totalKey];
+			return isFinite(+value) ? (+value / total) * 100 : 0;
+		}
+
+		return 0;
 	}
 }
