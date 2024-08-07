@@ -1,7 +1,9 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { environment } from 'src/environments/environment';
 import { RALLYANCE_RECLAMATOR_ADMIN } from '../Interfaces/reclamations';
 import { AdminTypes, LoginUser, Users } from '../Interfaces/users';
+import { LoadingService } from './loading.service';
 import { LS_KEYS, StorageService } from './storage.service';
 import { StoreService } from './store.service';
 
@@ -9,10 +11,14 @@ import { StoreService } from './store.service';
 	providedIn: 'root',
 })
 export class UserService {
+	private _loading = inject(LoadingService);
 	agentEmail$ = new BehaviorSubject('');
 	isTestUser$ = new BehaviorSubject(false);
 	isAdmin$ = new BehaviorSubject(false);
 	isRallyanceReclamator$ = new BehaviorSubject(false);
+
+	isCheckingUserLoggedStatus$ = new BehaviorSubject(false);
+	lastTimeUserLoggedChecked: number = 0;
 
 	constructor(private _ss: StoreService, private _storage: StorageService) {
 		this.handleInit();
@@ -55,7 +61,61 @@ export class UserService {
 	}
 
 	shouldDisconnetUser(user: Users | { Logged: string }) {
+		if (environment.development) {
+			return Math.random() > 0.9;
+		}
 		const { Logged } = user;
 		return Logged === '2';
+	}
+
+	initiateUserLoggedStatusCheck() {
+		if (this.isCheckingUserLoggedStatus$.value || !this._ss.AgentIdConnected || this.lastTimeUserLoggedChecked + 10000 > Date.now()) {
+			return;
+		}
+
+		this.isCheckingUserLoggedStatus$.next(true);
+
+		const agentId = this._ss.AgentIdConnected;
+
+		this._ss.checkCurrentLoggedStatusForUser(agentId).subscribe({
+			next: res => {
+				this.isCheckingUserLoggedStatus$.next(false);
+				if (typeof res === 'string' || typeof res.body === 'string' || !res.body.recordset.length) {
+					return;
+				}
+
+				this.handleShouldDisconnectUser(res.body.recordset[0]);
+			},
+			error: err => {
+				this._ss.GetAllAgents().subscribe({
+					next: res => {
+						this.isCheckingUserLoggedStatus$.next(false);
+						if (typeof res === 'string') return;
+						this.handleShouldDisconnectUser(res.recordset);
+					},
+					error: err => {
+						this.isCheckingUserLoggedStatus$.next(false);
+						console.log(err);
+					},
+				});
+				return;
+			},
+		});
+	}
+
+	handleShouldDisconnectUser(input: Users | Users[] | { Logged: string }) {
+		const user = Array.isArray(input) ? input.find(u => u.AgentID === this._ss.AgentIdConnected) : input;
+
+		this.lastTimeUserLoggedChecked = Date.now();
+		if (!this.shouldDisconnetUser(user)) return;
+		this.isCheckingUserLoggedStatus$.next(true);
+
+		// this.LoggoutPop = true;
+
+		this._loading.changeLoadingStatuses({ isLoading: true, newMessage: 'הנך מנותק מהמערכת' });
+		setTimeout(() => {
+			this._storage.clearAllSavedData();
+			location.reload();
+		}, 500);
 	}
 }
