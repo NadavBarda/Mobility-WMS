@@ -68,3 +68,10 @@ export interface BizoimConcentrated {
 	AvgPrice: number;
 	TeudaAgent?: string;
 }
+export interface BizoimConcentratedClients {
+	Client_Name: string;
+	Client_Id: string;
+	totavg: number;
+	AvgPrice: number;
+	TeudaAgent?: string;
+}

@@ -50,6 +50,17 @@ export const userAdminToValue = {
 	isMekabel: 'mekabel',
 } as const;
 
+export const adminToHebrewName = {
+	melaket: 'מלקט',
+	melaketm: 'מלקט',
+	melaketa: 'מלקט',
+	melaketf: 'מלקט',
+	checker: 'בודק',
+	checkerm: 'בודק',
+	likutmanager: 'מנהל ליקוט',
+	mekabel: 'מקבל',
+} as const;
+
 export const DEFAULT_DOCTYPE_MEKABEL = { num: 11, name: 'קבלה למחסן' } as const;
 
 type LikutMekabelOpened = {

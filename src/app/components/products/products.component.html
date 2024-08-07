@@ -103,7 +103,7 @@
 		<!-- order gray section -->
 		<section class="order-gray" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
 			<div class="content">
-				<div class="order-gray__row row">
+				<div class="order-gray__row row" [ngStyle]="{ background: AllOrder?.length ? (totalTeudaProfit | profitToColor : TeudaProfitColor) : null }">
 					<div class="order-gray__title order-gray__title_bold">
 						{{ _ss.DocTypeName }} - <span [ngStyle]="{ color: Mode ? 'green' : 'red' }">{{ Mode ? 'ONLINE' : 'OFFLINE' }}</span>
 					</div>
@@ -776,15 +776,15 @@
 
 									<ng-container *ngIf="!isRallyanceReclamation">
 										<div
-											class="product-detail__item-image image"
 											(click)="showHideProductDetailPopup(false)"
+											class="product-detail__item-image image"
 											style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
+											*ngIf="!imageGallery.length; else multipleImagesScrollBlock"
 										>
 											<!-- <div
-											class="product-detail__item-image image"
-											(click)="showHideProductDetailPopup(false)"
+										class="product-detail__item-image image"
+										(click)="showHideProductDetailPopup(false)"
 											style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
-											*ngIf="!isTestEnvForPictureSnapScroll; else multipleImagesScrollBlock"
 										> -->
 											<ng-container *ngIf="!shouldSeeItemExtra4And3">
 												<img *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'" class="b2b-hatam-text-PNG" [src]="hatamTextPNG" />
@@ -792,14 +792,12 @@
 											<img [src]="ap | getImageNameFrom | custImage" class="ItemPic" appFallbackSrc alt="photo" crossorigin style="height: 100%; object-fit: contain; margin: auto" />
 										</div>
 									</ng-container>
-									<!-- <ng-template #multipleImagesScrollBlock>
-										<div class="scrollable-image-container">
-											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />
-											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />
-											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />
-											<img src="{{ CustImageDomain }}/{{ ap | getImageNameFrom | encodeURI }}.jpg" class="scrollable-image-container__image" appFallbackSrc alt="photo" crossorigin />
+
+									<ng-template #multipleImagesScrollBlock>
+										<div class="scrollable-image-container" (click)="showHideProductDetailPopup(false)">
+											<img *ngFor="let url of imageGallery" [src]="url" class="scrollable-image-container__image" alt="photo" crossorigin />
 										</div>
-									</ng-template> -->
+									</ng-template>
 
 									<ng-container *ngIf="!isCatalogAgent && !isRallyanceReclamation">
 										<div class="product-detail__item-price-row" *ngIf="_ss.CustomerInformation.ProductDescription === '1' && ap.ItemExtra2">
@@ -1349,8 +1347,8 @@
 											</div>
 										</div>
 									</ng-container>
-
 									<div
+										#itemPicContainer
 										*ngIf="!isRallyanceReclamation"
 										class="product-detail__item-image image"
 										(click)="showHideProductDetailPopup(false)"
@@ -1545,31 +1543,6 @@
 				<!-- end markup for product popup -->
 
 				<!-- markup for product popup arizot-->
-				<div class="popup" *ngIf="ProductPackOptionsPop === true" style="z-index: 999">
-					<div class="overlay"></div>
-					<div class="product-detail-add__popup popup__content">
-						<div class="popup__close" (click)="CloseProductKmotPop()"></div>
-						<div class="product-detail-add__popup-row">
-							<h2 class="product-detail-add__popup-title">כמות באריזה לפריט {{ Kamot }}</h2>
-						</div>
-
-						<table style="text-align: center; width: 99%; margin: auto">
-							<tr>
-								<th>כמות ביחידת מידה ראשית</th>
-								<th>תיאור יחידת מידה</th>
-							</tr>
-							<tr *ngFor="let ppo of ProductPackOptions" (click)="ChangeKamotProduct(ppo.ProductID, ppo.UnitPerPack, ppo.PriceChange, ppo.Unit)">
-								<td *ngIf="ppo.PriceChange !== 1" style="color: red">{{ ppo.UnitPerPack }}</td>
-								<td *ngIf="ppo.PriceChange === 1">{{ ppo.UnitPerPack }}</td>
-								<td>{{ ppo.Unit }}</td>
-							</tr>
-						</table>
-
-						<div class="product-detail-add__popup-row">
-							<button class="product-detail-add__popup-button" (click)="CloseProductKmotPop()">חזור</button>
-						</div>
-					</div>
-				</div>
 
 				<div class="popup" *ngIf="DohotParitPop === true" style="z-index: 555">
 					<div class="overlay"></div>
@@ -5562,7 +5535,30 @@
 	</div>
 	<!-- end main menu markup -->
 </div>
+<div class="popup" *ngIf="ProductPackOptionsPop === true" style="z-index: 999">
+	<div class="overlay"></div>
+	<div class="product-detail-add__popup popup__content">
+		<div class="popup__close" (click)="CloseProductKmotPop()"></div>
+		<div class="product-detail-add__popup-row">
+			<h2 class="product-detail-add__popup-title">כמות באריזה לפריט {{ Kamot }}</h2>
+		</div>
 
+		<table style="text-align: center; width: 99%; margin: auto">
+			<tr>
+				<th>כמות ביחידת מידה ראשית</th>
+				<th>תיאור יחידת מידה</th>
+			</tr>
+			<tr *ngFor="let ppo of ProductPackOptions" (click)="ChangeKamotProduct(ppo.ProductID, ppo.UnitPerPack, ppo.PriceChange, ppo.Unit)">
+				<td [ngClass]="{ 'invalid-color': ppo.PriceChange !== 1 }">{{ ppo.UnitPerPack }}</td>
+				<td>{{ ppo.Unit }}</td>
+			</tr>
+		</table>
+
+		<div class="product-detail-add__popup-row">
+			<button class="product-detail-add__popup-button" (click)="CloseProductKmotPop()">חזור</button>
+		</div>
+	</div>
+</div>
 <!-- markup for sort popup sanen-->
 <div class="popup" *ngIf="showSortPopupSanen === true">
 	<div class="overlay"></div>
@@ -6542,7 +6538,26 @@
 									<div class="grid" style="flex: 6">
 										<h2 class="order-product__item-title relative" style="overflow: hidden; white-space: nowrap; text-wrap: balance; margin: 0">
 											<!-- Product_Name -->
-											{{ prod.product | addItemExtraToName : ProductName_AddItemExtra }}
+											{{
+												(prod.product | addItemExtraToName : ProductName_AddItemExtra)
+													.toString()
+													.slice(0, (prod.product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || prod.product.ItemPack ? maxProductName : 90)
+											}}
+
+											<span class="arab-name arab-name-extra-bottom" *ngIf="addBarcodeValueToProductName"> {{ prod.product.ItemBarcode }} </span>
+											<div
+												class="order-product__item-title-packaging"
+												(click)="GetItemPackOptions(prod.product, $event)"
+												*ngIf="(prod.product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (prod.product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')"
+											>
+												{{
+													prod.product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1'
+														? prod.product.Unit
+														: (prod.product | isB2BSpecialProduct) === 'inKilograms' && shouldSeeBadatzLogo
+														? prod.product.ItemPack + ' קילו'
+														: 'באריזה ' + prod.product.ItemPack
+												}}
+											</div>
 										</h2>
 										<div class="flex justify-align-center">
 											<ng-container #stockBlock>
@@ -6648,7 +6663,7 @@
 																*ngIf="_ss.SeeArizot && !prod.product.hidePacks"
 															>
 																<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">
-																	{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : packQuantityText }}
+																	{{ hasWeightTypeUnitsBehaviors ? (prod.product | weightTypeText : 'pack') : packQuantityText }}
 																</h3>
 																<div class="order-product__item-info-count-box" style="position: relative">
 																	<button
@@ -6684,7 +6699,9 @@
 																style="padding: 0; width: 100%"
 																dir="ltr"
 															>
-																<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot" style="font-size: 16px; font-weight: 550">{{ singleQuantityText }}</h3>
+																<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot" style="font-size: 16px; font-weight: 550">
+																	{{ hasWeightTypeUnitsBehaviors ? (prod.product | weightTypeText : 'single') : singleQuantityText }}
+																</h3>
 																<div class="order-product__item-info-count-box" style="position: relative">
 																	<button
 																		class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -6716,10 +6733,10 @@
 														</ng-container>
 														<div class="order-product__item-info-count order-product__item-info-count_big" *ngSwitchCase="1" style="padding: 0; width: 100%" dir="ltr">
 															<h3 class="order-product__item-info-count-title" *ngIf="!hideSingles && !prod.product.hideSingles" style="font-size: 16px; font-weight: 550">
-																{{ singleQuantityText }}
+																{{ hasWeightTypeUnitsBehaviors ? (prod.product | weightTypeText : 'single') : singleQuantityText }}
 															</h3>
 															<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot && !prod.product.hidePacks" style="font-size: 16px; font-weight: 550">
-																{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : packQuantityText }}
+																{{ hasWeightTypeUnitsBehaviors ? (prod.product | weightTypeText : 'pack') : packQuantityText }}
 															</h3>
 															<div class="order-product__item-info-count-box" style="position: relative">
 																<button
@@ -6874,7 +6891,7 @@
 										>
 											<div class="order-product__item-info-count order-product__item-info-count_big" style="width: 100%" *ngIf="_ss.SeeArizot && !prod.product.hidePacks">
 												<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550" *ngIf="!hideSingles">
-													{{ packQuantityText }}
+													{{ hasWeightTypeUnitsBehaviors ? (prod.product | weightTypeText : 'pack') : packQuantityText }}
 												</h3>
 												<div class="order-product__item-info-count-box" style="position: relative">
 													<button
@@ -6996,7 +7013,26 @@
 									<div class="grid" style="flex: 6">
 										<h2 class="order-product__item-title relative" style="overflow: hidden; white-space: nowrap; text-wrap: balance; margin: 0">
 											<!-- Product_Name -->
-											{{ prod.product | addItemExtraToName : ProductName_AddItemExtra }}
+											{{
+												(prod.product | addItemExtraToName : ProductName_AddItemExtra)
+													.toString()
+													.slice(0, (prod.product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || prod.product.ItemPack ? maxProductName : 90)
+											}}
+
+											<span class="arab-name arab-name-extra-bottom" *ngIf="addBarcodeValueToProductName"> {{ prod.product.ItemBarcode }} </span>
+											<div
+												class="order-product__item-title-packaging"
+												(click)="GetItemPackOptions(prod.product, $event)"
+												*ngIf="(prod.product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1') || (prod.product.ItemPack && _ss.CustomerInformation.HideQuantityInPack !== '1')"
+											>
+												{{
+													prod.product.Unit && _ss.CustomerInformation.ItemPackDisplay === '1'
+														? prod.product.Unit
+														: (prod.product | isB2BSpecialProduct) === 'inKilograms' && shouldSeeBadatzLogo
+														? prod.product.ItemPack + ' קילו'
+														: 'באריזה ' + prod.product.ItemPack
+												}}
+											</div>
 										</h2>
 										<div class="flex justify-align-center">
 											<ng-container #stockBlock>
@@ -7095,7 +7131,7 @@
 											>
 												<div class="order-product__item-info-count order-product__item-info-count_big" style="padding: 0; width: 100%" *ngIf="_ss.SeeArizot && !prod.product.hidePacks">
 													<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550">
-														{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : packQuantityText }}
+														{{ hasWeightTypeUnitsBehaviors ? (prod.product | weightTypeText : 'pack') : packQuantityText }}
 													</h3>
 													<div class="order-product__item-info-count-box" style="position: relative">
 														<button
@@ -7128,7 +7164,10 @@
 													style="padding: 0; width: 100%"
 													dir="ltr"
 												>
-													<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot" style="font-size: 16px; font-weight: 550">{{ singleQuantityText }}</h3>
+													<h3 class="order-product__item-info-count-title" *ngIf="_ss.SeeArizot" style="font-size: 16px; font-weight: 550">
+														{{ hasWeightTypeUnitsBehaviors ? (prod.product | weightTypeText : 'single') : singleQuantityText }}
+													</h3>
+
 													<div class="order-product__item-info-count-box" style="position: relative">
 														<button
 															class="order-product__item-info-count-button order-product__item-info-count-button_add"
@@ -7288,7 +7327,7 @@
 										>
 											<div class="order-product__item-info-count order-product__item-info-count_big" style="width: 100%" *ngIf="_ss.SeeArizot && !prod.product.hidePacks">
 												<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550" *ngIf="!hideSingles">
-													{{ packQuantityText }}
+													{{ hasWeightTypeUnitsBehaviors ? (prod.product | weightTypeText : 'pack') : packQuantityText }}
 												</h3>
 												<div class="order-product__item-info-count-box" style="position: relative">
 													<button
@@ -7312,7 +7351,9 @@
 												</div>
 											</div>
 											<div class="order-product__item-info-count order-product__item-info-count_big" style="width: 100%" dir="ltr" *ngIf="!hideSingles && !prod.product.hideSingles">
-												<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550" *ngIf="_ss.SeeArizot">{{ singleQuantityText }}</h3>
+												<h3 class="order-product__item-info-count-title" style="font-size: 16px; font-weight: 550" *ngIf="_ss.SeeArizot">
+													{{ hasWeightTypeUnitsBehaviors ? (prod.product | weightTypeText : 'single') : singleQuantityText }}
+												</h3>
 												<div class="order-product__item-info-count-box" [ngClass]="{ 'justify-center': !_ss.SeeArizot }" style="position: relative">
 													<button
 														class="order-product__item-info-count-button order-product__item-info-count-button_add"

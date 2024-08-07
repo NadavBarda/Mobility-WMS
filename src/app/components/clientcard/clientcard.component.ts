@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
@@ -15,6 +15,12 @@ import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
+import { ClientExtraData } from 'src/app/Interfaces/SQL-reports-responses';
+import { MatDialog } from '@angular/material/dialog';
+import { ClientExtraDataComponent } from './client-extra-data/client-extra-data.component';
+import { DomSanitizer } from '@angular/platform-browser';
+import { MatIconRegistry } from '@angular/material/icon';
+import { icons } from 'src/app/Interfaces/assets';
 
 @Component({
 	selector: 'app-clientcard',
@@ -22,16 +28,19 @@ import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 	styleUrls: ['./clientcard.component.scss'],
 })
 export class ClientcardComponent implements OnInit, OnDestroy {
-	constructor(
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		public _receipts: ReceiptsService,
-		public _mismachim: MismachimService,
-		private _alert: AlertService,
-		public _device: DeviceInfoService,
-		private _bottomPopup: BottomPopupService,
-	) {}
+	_ss = inject(StoreService);
+	router = inject(Router);
+	_fb = inject(FormBuilder);
+	_receipts = inject(ReceiptsService);
+	_mismachim = inject(MismachimService);
+	_device = inject(DeviceInfoService);
+	private _alert = inject(AlertService);
+	private _bottomPopup = inject(BottomPopupService);
+	private dialog = inject(MatDialog);
+	private iconRegistry = inject(MatIconRegistry);
+	private sanitizer = inject(DomSanitizer);
+
+	constructor() {}
 
 	public form: FormGroup;
 	public OneClientInfo: AllClients = this._ss.OneClientInfo;
@@ -81,10 +90,15 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 	// maslulFromMemory;
 	showUsedObligo = this._ss.CustomerInformation?.HideUsedObligo !== '1';
 
+	clientExtraData: ClientExtraData[] = [];
+	openedDialogs = [];
+
 	ngOnInit(): void {
 		this._mismachim.docTypes = [];
 		this._mismachim.allMismachimClient = [];
 		this._mismachim.scrollY = 0;
+
+		this.iconRegistry.addSvgIcon('mobility-info', this.sanitizer.bypassSecurityTrustResourceUrl(icons.info));
 
 		this._mismachim.docTypeControl.reset();
 
@@ -146,6 +160,15 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 		if (this.isPartOfPopup) {
 			this.custExtraArray = [];
 		}
+
+		this._ss.getClientExtraData({ clientid: this.OneClientInfo.ClientId }).subscribe({
+			next: res => {
+				if (typeof res === 'string') return;
+
+				this.clientExtraData = res.recordset;
+			},
+			error: () => {},
+		});
 
 		if (!this.isPartOfPopup) {
 			this._alert.handleToggleBlurRootElement({ forceState: 'unblur' });
@@ -323,6 +346,10 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 		if (typeof this.timeoutID == 'number') {
 			clearTimeout(this.timeoutID);
+		}
+
+		for (const dialog of this.openedDialogs) {
+			dialog.close();
 		}
 	}
 
@@ -691,5 +718,13 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 			this._ss.clientRemarks[this.OneClientInfo.ClientId] = remark;
 			localStorage.setItem('ClientRemarks', compress(JSON.stringify(this._ss.clientRemarks)));
 		});
+	}
+
+	handleOpenClientExtraDataPopup() {
+		const data = this.clientExtraData;
+
+		const ref = this.dialog.open(ClientExtraDataComponent, { data, width: '90vw', maxWidth: '600px' });
+
+		this.openedDialogs.push(ref);
 	}
 }

@@ -134,6 +134,10 @@
 	&-align-center {
 		text-align: center;
 	}
+
+	&-align-start{
+		text-align:start;
+	}
 }
 
 .no-before {
@@ -145,6 +149,21 @@
 .pb {
 	&-6 {
 		padding-bottom: 1.5rem;
+	}
+}
+
+.p{
+	&-1{
+		padding: 0.25rem;
+	}
+	&-2{
+		padding: 0.50rem;
+	}
+	&-3{
+		padding: 0.75rem;
+	}
+	&-6 {
+		padding: 1.5rem;
 	}
 }
 

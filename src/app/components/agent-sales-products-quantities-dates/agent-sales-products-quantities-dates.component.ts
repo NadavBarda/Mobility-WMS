@@ -4,7 +4,7 @@ import { DateAdapter } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil, combineLatest, map } from 'rxjs';
-import { Bizoim, BizoimClient, BizoimClientResponse, BizoimConcentrated } from 'src/app/Interfaces/agent-sales-quantities';
+import { Bizoim, BizoimClient, BizoimClientResponse, BizoimConcentrated, BizoimConcentratedClients } from 'src/app/Interfaces/agent-sales-quantities';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 
 import { StoreService } from 'src/app/services/store.service';
@@ -57,6 +57,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 	BizoimConcentrated: BizoimConcentrated[] = [];
 	BizoimConcentrated$ = new BehaviorSubject<BizoimConcentrated[]>(this.BizoimConcentrated);
+	BizoimConcentratedClients$ = new BehaviorSubject<BizoimConcentratedClients[]>([]);
 
 	BizoimCompany;
 
@@ -84,11 +85,14 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 	hasGetAgentSalesNextQuery = false;
 	hasGetAgentOrdersNextQuery = false;
+	hasGetAgentSalesNextQueryConcentrated = false;
 
 	First = true;
 	FirstScrollY = 0;
 	Second = false;
 	Third = false;
+
+	shouldSecondTableShow$ = combineLatest([this.BizoimClients$, this.BizoimConcentratedClients$]).pipe(map(([clients, concentratedClients]) => !!(clients.length || concentratedClients.length)));
 
 	isConcentrated = location.pathname.includes('concentrated');
 
@@ -114,6 +118,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	);
 
 	productIDChosen = '';
+	clientIDChosen = '';
 
 	ngOnInit(): void {
 		this.dateAdapter.setLocale('he-IL');
@@ -144,10 +149,14 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 			}
 		}
 
-		const queries = [fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-sales/0`), fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-orders/0`)];
+		const queries = [
+			fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-sales/0`),
+			fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-orders/0`),
+			fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-concentrated-sales-per-agents/test?checkIfExistsInIndex=true`),
+		];
 
 		Promise.allSettled(queries)
-			.then(([getAgentSales, getAgentSalesOrders]) => {
+			.then(([getAgentSales, getAgentSalesOrders, getConcentratedSales]) => {
 				if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status !== 404) {
 					getAgentSales.value
 						.json()
@@ -168,6 +177,11 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 							}
 						})
 						.catch(err => console.log(err));
+				}
+				if (getConcentratedSales.status === 'fulfilled' && getConcentratedSales.value.status !== 404) {
+					if (getConcentratedSales.value.ok) {
+						this.hasGetAgentSalesNextQueryConcentrated = true;
+					}
 				}
 			})
 			.catch(err => {
@@ -396,14 +410,17 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 		}
 	}
 
-	compareProductWithClients(productid: string) {
+	compareProductWithClients(productidOrClientID: string) {
 		if (this.isOrders && !this.hasGetAgentOrdersNextQuery) return;
-		if (this.isConcentrated) return;
+		if (this.isConcentrated && !this.hasGetAgentSalesNextQueryConcentrated) return;
 		if (!this.isOrders && !this.isConcentrated && !this.hasGetAgentSalesNextQuery) return;
 
 		this.loadingMainQuery = true;
 
-		this.productIDChosen = productid;
+		this.productIDChosen = productidOrClientID;
+		if (this.isConcentrated) {
+			this.clientIDChosen = productidOrClientID;
+		}
 
 		this.FirstScrollY = window.scrollY;
 
@@ -428,7 +445,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 		}
 
 		if (this.isOrders) {
-			this._ss.getAgentSalesOrdersProductsQuantitiesDatesSpecificProduct(productid, from, to, ...toAdd).subscribe({
+			this._ss.getAgentSalesOrdersProductsQuantitiesDatesSpecificProduct(productidOrClientID, from, to, ...toAdd).subscribe({
 				next: res => {
 					if (res === 'ConnectionError' || res === 'RequestError') {
 						console.log('Error:', res);
@@ -455,7 +472,44 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 			return;
 		}
 
-		this._ss.getAgentSalesProductsQuantitiesDatesSpecificProduct(productid, from, to, ...toAdd).subscribe({
+		if (this.isConcentrated) {
+			let agents = [];
+			let groupAgents = false;
+			if (!this.isAdmin) {
+				agents.push(this._ss.AgentIdConnected);
+			} else if (Agent?.length) {
+				agents = Agent;
+				groupAgents = true;
+			}
+
+			this._ss.getAgentSalesProductsQuantitiesDatesConcentratedByProduct(productidOrClientID, { from, to, agents, groupAgents }).subscribe({
+				next: res => {
+					if (res === 'ConnectionError' || res === 'RequestError') {
+						console.log('Error:', res);
+						return;
+					}
+
+					this.BizoimConcentratedClients$.next(res.recordset);
+
+					// this.BizoimClients$.next(
+					// 	res.recordset.map(rcd => ({ ...rcd, Client_Name: rcd.Client_Name, ClientId: rcd.ClientId, totqty: rcd.DocQuantity || rcd.totqty, totsum: rcd.DocPrice || rcd.totsum })),
+					// );
+					this.Second = true;
+					this.First = false;
+					window.scrollTo(0, 0);
+
+					this.refreshSubjects('BizoimConcentratedClients');
+
+					this.loadingMainQuery = false;
+				},
+				error: err => {
+					console.log(err);
+				},
+			});
+			return;
+		}
+
+		this._ss.getAgentSalesProductsQuantitiesDatesSpecificProduct(productidOrClientID, from, to, ...toAdd).subscribe({
 			next: res => {
 				if (res === 'ConnectionError' || res === 'RequestError') {
 					console.log('Error:', res);
@@ -629,7 +683,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 		});
 	}
 
-	refreshSubjects(val: 'Bizoim' | 'BizoimClients' | 'BizoimConcentrated') {
+	refreshSubjects(val: 'Bizoim' | 'BizoimClients' | 'BizoimConcentrated' | 'BizoimConcentratedClients') {
 		if (this.isConcentrated) {
 			val = 'BizoimConcentrated';
 		}
@@ -648,6 +702,12 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 		if (val === 'BizoimConcentrated') {
 			this.bizoimTotalSum$.next(this.BizoimConcentrated$.getValue().length ? this.BizoimConcentrated$.value.reduce((p, c) => p + (+c.totavg || 0), 0) : 0);
 			this.bizoimAverageSum$.next(this.BizoimConcentrated$.value.length ? this.BizoimConcentrated$.value.reduce((p, c) => p + (+c.AvgPrice || 0), 0) / this.BizoimConcentrated$.value.length : 0);
+		}
+		if (val === 'BizoimConcentratedClients') {
+			this.bizoimTotalSum$.next(this.BizoimConcentratedClients$.getValue().length ? this.BizoimConcentratedClients$.value.reduce((p, c) => p + (+c.totavg || 0), 0) : 0);
+			this.bizoimAverageSum$.next(
+				this.BizoimConcentratedClients$.value.length ? this.BizoimConcentratedClients$.value.reduce((p, c) => p + (+c.AvgPrice || 0), 0) / this.BizoimConcentrated$.value.length : 0,
+			);
 		}
 	}
 

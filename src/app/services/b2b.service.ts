@@ -28,6 +28,7 @@ export class B2bService {
 	isB2BAgentAndSeeExtraInfo$ = new BehaviorSubject(false);
 
 	isB2BStockTake$ = new BehaviorSubject(false);
+	isNextB2BOrderStockTake$ = new BehaviorSubject(false);
 
 	canClickOnProductExtraInfoTriangle$ = new BehaviorSubject(false);
 

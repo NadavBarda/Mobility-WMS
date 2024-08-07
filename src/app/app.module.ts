@@ -180,6 +180,15 @@ import { CustImagePipe } from './Pipes/cust-image.pipe';
 import { CountToTextPipe } from './Pipes/count-to-text.pipe';
 import { KanbanAssignmentNewTaskPopupComponent } from './components/kanban-assignment/kanban-assignment-new-task-popup/kanban-assignment-new-task-popup.component';
 import { ButtonComponent } from './components/button/button.component';
+import { MfaComponent } from './components/mfa/mfa.component';
+import { ClientExtraDataComponent } from './components/clientcard/client-extra-data/client-extra-data.component';
+import { OpenOrdersReportComponent } from './components/open-orders-report/open-orders-report.component';
+import { ProfitToColorPipe } from './Pipes/profit-to-color.pipe';
+import { MobilityCustomSelectComponent } from './components/mobility-custom-select/mobility-custom-select.component';
+import { AdminGoalsReportComponent } from './components/admin-goals-report/admin-goals-report.component';
+import { TruckDistributionDriversComponent } from './components/truck-distribution-drivers/truck-distribution-drivers.component';
+import { AdminToHebrewNamePipe } from './Pipes/admin-to-hebrew-name.pipe';
+import { TruckDistributionDriversPopupComponent } from './components/truck-distribution-drivers/truck-distribution-drivers-popup/truck-distribution-drivers-popup.component';
 
 @NgModule({
 	declarations: [
@@ -338,10 +347,19 @@ import { ButtonComponent } from './components/button/button.component';
 		ButtonTextPipe,
 		ClientWalkOrderComponent,
 		ClientWalkDialogComponent,
-  CustImagePipe,
-  CountToTextPipe,
-  KanbanAssignmentNewTaskPopupComponent,
-  ButtonComponent,
+		CustImagePipe,
+		CountToTextPipe,
+		KanbanAssignmentNewTaskPopupComponent,
+		ButtonComponent,
+		MfaComponent,
+		ClientExtraDataComponent,
+		OpenOrdersReportComponent,
+		ProfitToColorPipe,
+		MobilityCustomSelectComponent,
+		AdminGoalsReportComponent,
+		TruckDistributionDriversComponent,
+		AdminToHebrewNamePipe,
+		TruckDistributionDriversPopupComponent,
 	],
 	imports: [
 		BrowserModule,

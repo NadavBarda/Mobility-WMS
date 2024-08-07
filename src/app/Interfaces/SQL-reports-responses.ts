@@ -356,4 +356,40 @@ export type DashbordTeudot = {
 	Type1: number;
 	TeudaShowDate: string;
 	TeudaShowTime: string;
+	Color?: string;
+	TeudaProfit?: number;
+	SupplyDate?: string;
+	TeudaSupplyDate?: string;
+	TeudaTypeName?: string;
+	TeudaDeliveryCity?: string;
+	CompanyName?: string;
+	TruckNum?: string;
+	PrintStatus?: number;
+};
+
+export interface ClientExtraData {
+	AgentID: string;
+	ClientID: string;
+	HeadLineStr: string;
+	DataLineStr: string;
+	IfUrl: string;
+	orderby: number;
+	company: number;
+	InternalUrl: string;
+}
+
+export type OpenOrdersResponse = {
+	ClientId: string;
+	ClientName: string;
+	OrderNum: string;
+	OrderType: number;
+	OrderTypeName: string;
+	OrderDate: string;
+	ProductId: string;
+	ProductName: string;
+	Quantitiy: number;
+	Price: number;
+	Discount: number;
+	AgentId: string;
+	Company: string;
 };

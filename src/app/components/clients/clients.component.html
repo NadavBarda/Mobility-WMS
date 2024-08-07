@@ -90,6 +90,7 @@
 								<img [src]="'/assets/images/filters/pointer' + (showingOnlyMaslul ? '-white' : '') + '.svg'" alt="photo" />
 							</div>
 						</div>
+						<button mat-raised-button color="primary" (click)="insertThreeMockOrders()" *ngIf="isDevelopmentWithTestUser">הכנס 3 הזמנות</button>
 						<!-- <div
 						class="filter-sort__row"
 						(click)="showHidePopup(true, popupType.range)"
@@ -138,8 +139,9 @@
 							[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC, 'shop__card-remark-open': show[i] }"
 							[ngStyle]="{ '--color': ac.CC }"
 						>
-							<hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" />
+							<hr *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" class="shop__card__open-teuda" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" />
 							<div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>
+							<div class="shop__card-org-agent" *ngIf="canFilterByOriginalAgent">סוכן מקור: {{ ac.OrgAgent }}</div>
 							<div class="shop__card-block shop__card-block_center">
 								<p
 									style="position: absolute; top: -21px"
@@ -400,7 +402,7 @@
 						</div>
 					</div>
 
-					<div class="order-popup__row" *ngIf="_ss.CustomerInformation.SortByLastDateTeuda === '1'" (click)="showHideSortPopup(false)" style="margin-top: 25px">
+					<div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px">
 						<div class="order-popup__row-first" (click)="filterByLastDateTeuda(30)">
 							<div class="order-popup__content-title">לא קנו 30 יום</div>
 							<!-- <div class="order-popup__content-number"></div> -->
@@ -408,13 +410,46 @@
 						</div>
 					</div>
 
-					<div class="order-popup__row" *ngIf="_ss.CustomerInformation.SortByLastDateTeuda === '1'" (click)="showHideSortPopup(false)" style="margin-top: 25px">
+					<div class="order-popup__row" (click)="showHideSortPopup(false)" style="margin-top: 25px">
 						<div class="order-popup__row-first" (click)="filterByLastDateTeuda(60)">
 							<div class="order-popup__content-title">לא קנו 60 יום</div>
 							<!-- <div class="order-popup__content-number"></div> -->
 							<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
 						</div>
 					</div>
+					<ng-container *ngIf="canFilterByOriginalAgent">
+						<div class="order-popup__row" style="margin-top: 25px">
+							<div class="order-popup__row-first">
+								<div class="order-popup__content-title">מיון לפי סוכני מקור</div>
+								<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
+							</div>
+						</div>
+						<div class="order-popup__row-drawer expanded rtl">
+							<div class="flex justify-center p-3 rtl">
+								<!-- <mat-form-field dir="rtl" style="text-align: right" *ngIf="_device.shouldntShowNativeControls$ | async; else nativeSelectBlock">
+									<mat-select multiple [formControl]="orgAgents">
+										<mat-option *ngFor="let agent of originalAgentsToFilterBy" [value]="agent.value">
+											{{ agent.display }}
+										</mat-option>
+									</mat-select>
+								</mat-form-field>
+								<ng-template #nativeSelectBlock>
+									<select style="min-width: 100px" multiple [formControl]="orgAgents">
+										<option *ngFor="let agent of originalAgentsToFilterBy" [value]="agent.value">
+											{{ agent.display }}
+										</option>
+									</select>
+								</ng-template> -->
+								<app-mobility-custom-select
+									[multiple]="true"
+									[values]="originalAgentsToFilterBy"
+									displayKey="display"
+									valueKey="value"
+									[parentControl]="orgAgents"
+								></app-mobility-custom-select>
+							</div>
+						</div>
+					</ng-container>
 
 					<div
 						class="order-popup__row"
@@ -813,6 +848,15 @@
 						שלח הכל
 					</button>
 				</div>
+				<!-- <div class="product-detail-add__popup-row" *ngIf="ButtonsShowSentAllTeudot === true">
+					<button
+						class="product-detail-add__popup-button"
+						(click)="SendOpenTeudotConfirm(0)"
+						style="background-color: var(--visit-blue); box-shadow: 1px 4px 14px color-mix(in lch, var(--visit-blue), transparent)"
+					>
+						לפי בחירה
+					</button>
+				</div> -->
 				<!-- <div class="product-detail-add__popup-row" *ngIf="ButtonsShowSentAllTeudot === true && HasMultipleCompanys > 1">
 					<button class="product-detail-add__popup-button" (click)="SendOpenTeudotConfirm(0,true)"
 						style="background-color: var(--valid-color); box-shadow: 1px 4px 14px var(--valid-color-rgba)">

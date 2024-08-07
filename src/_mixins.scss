@@ -14,28 +14,38 @@
 }
 
 @mixin custom-scrollbar {
-	--scrollbar-width: 8px;
-	--scrollbar-width-halved: calc(var(--scrollbar-width, 8px) / 2);
-	--scrollbar-width-doubled: calc(var(--scrollbar-width, 8px) * 2);
-	scrollbar-gutter: stable;
-
-	&.no-gutter {
-		scrollbar-gutter: initial;
-	}
-
-	&::-webkit-scrollbar {
-		background: transparent;
-		width: var(--scrollbar-width, 8px);
-	}
-
-	&::-webkit-scrollbar-thumb {
-		background: var(--main-color);
-		border-radius: 10px;
-		&:hover {
-			background: color-mix(in lch, var(--main-color), rgb(54, 54, 54));
+	// firefox only scrollbar styling
+	@-moz-document url-prefix() {
+		@supports (scrollbar-color: auto) {
+			scrollbar-color: var(--main-color) transparent;
+			scrollbar-width: var(--scrollbar-width, 8px);
 		}
-		&:active:hover {
-			background: color-mix(in lch, var(--main-color), black);
+	}
+
+	@supports selector(::-webkit-scrollbar) {
+		--scrollbar-width: 8px;
+		--scrollbar-width-halved: calc(var(--scrollbar-width, 8px) / 2);
+		--scrollbar-width-doubled: calc(var(--scrollbar-width, 8px) * 2);
+		scrollbar-gutter: stable;
+
+		&.no-gutter {
+			scrollbar-gutter: initial;
+		}
+
+		&::-webkit-scrollbar {
+			background: transparent;
+			width: var(--scrollbar-width, 8px);
+		}
+
+		&::-webkit-scrollbar-thumb {
+			background: var(--main-color);
+			border-radius: 10px;
+			&:hover {
+				background: color-mix(in lch, var(--main-color), rgb(54, 54, 54));
+			}
+			&:active:hover {
+				background: color-mix(in lch, var(--main-color), black);
+			}
 		}
 	}
 

@@ -9,4 +9,5 @@ export const icons = {
 	'pallet-reprint': '/assets/images/report/pallet-reprint.svg',
 	'pallet-warehouse': '/assets/images/report/pallet-warehouse.svg',
 	'inventory-scan': '/assets/images/inventory-scan.svg',
+	info: '/assets/images/shop-return/info-icon.svg',
 } as const;

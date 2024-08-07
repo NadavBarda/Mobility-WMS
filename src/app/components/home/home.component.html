@@ -146,6 +146,16 @@
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text">הזמנה</div>
 						</div>
+						<div
+							class="menu__item"
+							*ngIf="_b2b.isB2BStockTake$ | async"
+							(click)="markNextOrderAsStockTakeAndMoveToClients()"
+							(keydown.enter)="markNextOrderAsStockTakeAndMoveToClients()"
+							tabindex="0"
+						>
+							<img src="/assets/images/customers.svg" alt="mobility" />
+							<div class="menu__item-text">ספירת מלאי</div>
+						</div>
 					</div>
 
 					<div class="menu" *ngIf="ShowOptions && Loading === false && !isB2BAgent && !isBIUser && !isTruckModeActive && noNewVersion && isLikutWarehouseActive">
@@ -404,6 +414,15 @@
 							>
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageReturnsTruckDistribution }}</div>
+							</div>
+							<div
+								class="menu__item no-margin"
+								tabindex="0"
+								*ngIf="_truckDistribution.reportsRecord.truckDistributionManageDrivers"
+								(click)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'manage-drivers' })"
+							>
+								<img src="/assets/images/reports.svg" alt="mobility" />
+								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageDriversTruckDistribution }}</div>
 							</div>
 							<div
 								class="menu__item no-margin"

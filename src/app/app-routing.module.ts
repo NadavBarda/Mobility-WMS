@@ -88,6 +88,10 @@ import { CanLeaveTeudaPageGuard } from './Guards/can-leave-teuda-page.guard';
 import { LikutWarehouseReportsComponent } from './components/likut-warehouse-reports/likut-warehouse-reports.component';
 import { ClientWalkOrderComponent } from './components/client-walk-order/client-walk-order.component';
 import { TruckDistributionNavigation, TRUCK_DISTRIBUTION_COMPONENTS, TRUCK_DISTRIBUTION_ROUTES } from './Interfaces/truck-distribution';
+import { MfaComponent } from './components/mfa/mfa.component';
+import { OpenOrdersReportComponent } from './components/open-orders-report/open-orders-report.component';
+import { AdminGoalsReportComponent } from './components/admin-goals-report/admin-goals-report.component';
+import { TruckDistributionDriversComponent } from './components/truck-distribution-drivers/truck-distribution-drivers.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -101,6 +105,7 @@ const truckDistributionRoutes: Array<TruckDistributionRoutes> = [
 	{ path: 'manage-returns', component: LikutReportsComponent },
 	{ path: 'assign-users-tasks', component: KanbanAssignmentComponent },
 	{ path: 'distribution-map', component: MapDistributionComponent },
+	{ path: 'manage-drivers', component: TruckDistributionDriversComponent },
 ];
 type TruckDistributionRoutes = {
 	path: typeof TRUCK_DISTRIBUTION_ROUTES[number];
@@ -122,6 +127,7 @@ const routes: Routes = [
 		title: `${HOST} - Admin Reports`,
 	},
 	{ path: 'admin-goals', component: AdminGoalsComponent },
+	{ path: 'admin-goals-report', component: AdminGoalsReportComponent },
 	{ path: 'admin-users', component: AdminUsersComponent },
 	{ path: 'admin-activ', component: AdminactivComponent },
 	{ path: 'activ', component: AdminactivComponent },
@@ -312,6 +318,7 @@ const routes: Routes = [
 
 	//m
 	{ path: 'manage-alerts', component: AlertManagerComponent, title: `${HOST} - Alerts` },
+	{ path: 'mfa', component: MfaComponent, title: `${HOST} - Authenticate` },
 	{ path: 'mobilitydashbord', component: MobilitydashbordComponent, title: `${HOST} - Dashboard` },
 	{ path: 'mobilitydashbord-B2B', component: MobilitydashbordComponent },
 	{ path: 'mobilitydashbord-B2B-autolux', component: MobilitydashbordComponent },
@@ -352,6 +359,8 @@ const routes: Routes = [
 			{ path: 'brands-admin', component: BrandsTableComponent },
 			{ path: 'group-sales', component: GroupSalesAllComponent },
 			{ path: 'group-sales-admin', component: GroupSalesAllComponent },
+			{ path: 'open-orders', component: OpenOrdersReportComponent },
+			{ path: 'open-orders-admin', component: OpenOrdersReportComponent },
 			{ path: 'sales-vs-returns', component: SalesVsReturnsComponent },
 			{ path: 'yaad-gvia-agent', component: YaadGviaReportComponent },
 			{ path: 'yaad-gvia-admin', component: YaadGviaReportComponent },

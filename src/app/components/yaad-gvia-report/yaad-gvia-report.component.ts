@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { all } from 'cypress/types/bluebird';
@@ -11,22 +11,6 @@ import { UtilService } from 'src/app/services/util.service';
 import { translateDateForWebISO } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { BaseComponent } from '../base-component/base.component';
-import yaadmock from './yaadMock.json';
-
-const SecondValues = ['ag', 'cm', 'tot', 'ltot', 'ahuz', 'AgentCode', 'total', 'currentYearGoal', 'growthPercentage', 'lastYearTotal', 'advancementPercentage', 'CompanyName'] as const;
-const ThirdValues = ['mm', 'tot', 'ltot', 'ahuz', 'cm', 'MM', 'Tot', 'currentYearGoal', 'Ltot', 'Ahuz'] as const;
-const FourthValues = ['Cl', 'cn', 'tot', 'ltot', 'ahuz', 'cm'] as const;
-const FifthValues = ['dd', 'dn', 'tsum'] as const;
-const SixthValues = ['pr', 'pn', 'prc', 'qu', 'ds'] as const;
-const dummyValue = [''] as const;
-
-// const valuesObject = {
-// 	Second: SecondValues,
-// 	Third: ThirdValues,
-// 	Fourth: FourthValues,
-// 	Fifth: FifthValues,
-// 	Sixth: SixthValues,
-// } as const;
 
 const possiblePages = ['First', 'Second', 'Third', 'Fourth', 'Fifth'] as const;
 
@@ -36,11 +20,23 @@ const possiblePages = ['First', 'Second', 'Third', 'Fourth', 'Fifth'] as const;
 	styleUrls: ['./yaad-gvia-report.component.scss'],
 })
 export class YaadGviaReportComponent extends BaseComponent implements OnInit, OnDestroy {
-	constructor(public router: Router, public _fb: FormBuilder, public _util: UtilService, private _acr: ActivatedRoute, private _loading: LoadingService) {
+	router = inject(Router);
+	private fb = inject(FormBuilder);
+	_util = inject(UtilService);
+	_loading = inject(LoadingService);
+
+	constructor() {
 		super();
 	}
 
-	public form: FormGroup;
+	readonly currentYear = new Date().getFullYear();
+	readonly currentMonth = new Date().getMonth() + 1;
+
+	public form = this.fb.group({
+		ClientSearch: ['', Validators.required],
+		Company: ['', Validators.required],
+		selectedMonthAndYear: [`${this.currentYear}-${String(this.currentMonth)}`, Validators.required],
+	});
 	public AllClientsSearch;
 	public AgentsSalesAll;
 	public AgentsSalesAllSecond;
@@ -122,11 +118,17 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 	title$: Observable<string> = of(this.defaultPageTitle);
 	showSearch$: Observable<boolean>;
 
-	readonly currentYear = new Date().getFullYear();
-	readonly currentMonth = new Date().getMonth() + 1;
 	selectedYear$ = new BehaviorSubject<number>(0);
+	customMonth$ = new BehaviorSubject<number>(0);
 
 	allYaadGvia$ = new BehaviorSubject<YaadGvia[]>([]);
+	adminMonthOptions$ = this.allYaadGvia$.pipe(
+		map(arr =>
+			[...new Set(arr.map(gvia => `${gvia.yy}-${gvia.mm}`))]
+				.sort((a, b) => (new Date(a).getTime() > new Date(b).getTime() ? 1 : -1))
+				.map(str => ({ value: str, viewValue: new ReturnHebrewDatePipe().transform(str.split('-')[1], 'month', true) + ' - ' + str.split('-')[0] })),
+		),
+	);
 	selectedAgent$ = new BehaviorSubject({ name: '', id: '' });
 	agentIsSelected$ = this.selectedAgent$.pipe(map(agent => !!agent.id));
 	selectedMonthKabala$ = new BehaviorSubject<number>(0);
@@ -184,9 +186,9 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 		shareReplay(1),
 	);
 
-	yaadGviaDisplay$: Observable<YaadGvia[]> = combineLatest([this.currentPage$, this.allYaadGvia$, this.selectedAgent$, this.selectedYear$]).pipe(
-		switchMap(([currentPage, allYaad, selectedAgent, selectedYear]) => {
-			return of(allYaad.filter(gvia => gvia.yy === this.currentYear)).pipe(
+	yaadGviaDisplay$: Observable<YaadGvia[]> = combineLatest([this.currentPage$, this.allYaadGvia$, this.selectedAgent$, this.selectedYear$, this.customMonth$]).pipe(
+		switchMap(([currentPage, allYaad, selectedAgent, selectedYear, customMonth]) => {
+			return of(allYaad.filter(gvia => gvia.yy === (selectedYear || this.currentYear))).pipe(
 				map(arr => {
 					if (!arr.length) return arr;
 					switch (currentPage) {
@@ -208,8 +210,11 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 								};
 							});
 						case 'Second':
-							const currentYearData = arr.filter(gvia => gvia.yy === selectedYear && gvia.mm === this.currentMonth);
-							const groupedByAgent = currentYearData.reduce((grouped, gvia) => {
+							let yearData = arr.filter(gvia => gvia.mm === this.currentMonth);
+							if (customMonth) {
+								yearData = arr.filter(gvia => gvia.mm === customMonth);
+							}
+							const groupedByAgent = yearData.reduce((grouped, gvia) => {
 								(grouped[gvia.agentid] = grouped[gvia.agentid] || []).push(gvia);
 								return grouped;
 							}, {} as Record<string, YaadGvia[]>);
@@ -218,7 +223,7 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 								const tothov = agentData.reduce((p, c) => p + +c.tothov, 0);
 								const gviathismonth = agentData.reduce((p, c) => p + c.gviathismonth, 0);
 								return {
-									yy: this.currentYear,
+									yy: selectedYear,
 									mm: 0,
 									tothov,
 									gviathismonth,
@@ -230,7 +235,7 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 							});
 
 						case 'Third':
-							const relevantYearAndAgentData = arr.filter(gvia => gvia.yy === selectedYear && gvia.agentid === selectedAgent.id);
+							const relevantYearAndAgentData = arr.filter(gvia => gvia.agentid === selectedAgent.id);
 							return relevantYearAndAgentData.map(gvia => {
 								const tothov = +gvia.tothov;
 								const gviathismonth = gvia.gviathismonth;
@@ -264,6 +269,7 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 							return [];
 					}
 				}),
+				map(arr => arr.sort((a, b) => (a.mm > b.mm ? 1 : -1))),
 			);
 		}),
 		shareReplay(1),
@@ -277,6 +283,12 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 	@ViewChild('secondTable') secondTable: ElementRef<HTMLTableElement>;
 
 	async ngOnInit() {
+		console.log(this.form.controls.selectedMonthAndYear.value);
+		this.form.controls.selectedMonthAndYear.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
+			this.selectedYear$.next(+val.split('-')[0]);
+			this.customMonth$.next(+val.split('-')[1]);
+		});
+
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
@@ -292,39 +304,35 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 			this.HasMultipleCompanys = Number(this._ss.CustomerInformation.HasMultipleCompanies) + 1;
 		}
 
-		this.form = this._fb.group({
-			ClientSearch: ['', Validators.required],
-			Company: ['', Validators.required],
-		});
-
 		if (this._ss.CustomerInformation.Submanagers !== '1' || this.isAgent) {
 			this.getFirstPage();
 			return;
 		}
 
-		if (!this._ss.agentsOfSubmanager.length) {
-			this._ss.getAdminAgents().subscribe({
-				next: res => {
-					if (typeof res == 'string') {
-						alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
-						return;
-					}
-
-					this.agentsToGet = res.recordset.map(obj => obj.Agent);
-					this.agentsToGet.push(this._ss.AgentIdConnected);
-
-					this._ss.agentsOfSubmanager = this.agentsToGet;
-
-					this.getFirstPage();
-				},
-				error: err => {
-					alert('שגיאת שרת');
-				},
-			});
-		} else {
+		if (this._ss.agentsOfSubmanager.length) {
 			this.agentsToGet = this._ss.agentsOfSubmanager;
 			this.getFirstPage();
+			return;
 		}
+
+		this._ss.getAdminAgents().subscribe({
+			next: res => {
+				if (typeof res == 'string') {
+					alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+					return;
+				}
+
+				this.agentsToGet = res.recordset.map(obj => obj.Agent);
+				this.agentsToGet.push(this._ss.AgentIdConnected);
+
+				this._ss.agentsOfSubmanager = this.agentsToGet;
+
+				this.getFirstPage();
+			},
+			error: err => {
+				alert('שגיאת שרת');
+			},
+		});
 	}
 
 	ngOnDestroy(): void {
@@ -333,20 +341,6 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 	}
 
 	getFirstPage() {
-		// if (environment.development) {
-		// 	let allYaadGvia = yaadmock.recordset;
-		// 	if (this.agentsToGet?.length) {
-		// 		allYaadGvia = allYaadGvia.filter(gvia => this.agentsToGet.includes(gvia.agentid));
-		// 	}
-
-		// 	if (this.isAgent) {
-		// 		allYaadGvia = allYaadGvia.filter(gvia => gvia.agentid === this._ss.AgentIdConnected);
-		// 	}
-		// 	this.allYaadGvia$.next(allYaadGvia);
-		// 	this.loading = false;
-		// 	return;
-		// }
-
 		this._ss.getYaadGvia({ onlyAgent: this.isAgent }).subscribe({
 			next: res => {
 				if (typeof res === 'string') {
@@ -391,8 +385,6 @@ export class YaadGviaReportComponent extends BaseComponent implements OnInit, On
 
 	moveToThirdPageAdmin({ id, name }: { id: string; name: string }) {
 		return;
-		this.currentPage$.next('Third');
-		this.selectedAgent$.next({ id, name });
 	}
 
 	moveToFifthPage(kabalaDocNum: string) {

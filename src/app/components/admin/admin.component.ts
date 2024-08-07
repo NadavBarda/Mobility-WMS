@@ -63,11 +63,15 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	hasClientWalkOrder = false;
 
+	hasNotFulfilled = false;
+
 	hasBikurimPlannedVsUnplanned = this._ss.CustomerInformation.VisitsPlannedVsUnplanned === '1';
 
 	hasMustIncludeProducts = this._ss.CustomerInformation.MustIncludeProducts === '1';
 
 	hasTeudotForConfirm = this._ss.CustomerInformation.EditTeuda === '3';
+
+	isDevelopment = environment.development;
 
 	alternativeAdminLayoutItems: { path: string; text: string; icon: keyof typeof icons }[] = [
 		{ path: 'admin-reports-company', text: 'דוחות חברה' },
@@ -87,6 +91,7 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 		'/mobil/reports/get-concentrated-sales-per-agents',
 		'/mobil/reports/get-yaad-gvia/admin',
 		'/mobil/reports/maslul/client-walk-order',
+		'/mobil/reports/not-fulfilled',
 	];
 
 	destroy$ = new Subject<void>();
@@ -129,57 +134,66 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 
 		// if agentGvia false, doesn't reach last part of array
-		Promise.allSettled(fetchArray).then(([getAgentSales, getAgentSalesOrders, hasBrands, dailyInvoices, allocations, undelivered, alerts, concentrated, yaadGvia, clientWalkOrder, agentGvia]) => {
-			if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === 400) this.hasAgentSalesProductsQuantitiesDates = true;
-			if (getAgentSalesOrders.status === 'fulfilled' && getAgentSalesOrders.value.status === 400) this.hasAgentSalesOrdersQuantitiesDates = true;
-			if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.hasBrandsTablesAndQuery = true;
-			if (dailyInvoices.status === 'fulfilled' && dailyInvoices.value.status === 400) this.hasInvoiceQuery = true;
-			if (undelivered.status === 'fulfilled' && undelivered.value.ok) this.hasUndeliveredEndpoint = true;
-			if (concentrated.status === 'fulfilled' && concentrated.value.ok) this.hasConcentratedSales = true;
+		Promise.allSettled(fetchArray).then(
+			([getAgentSales, getAgentSalesOrders, hasBrands, dailyInvoices, allocations, undelivered, alerts, concentrated, yaadGvia, clientWalkOrder, notFulfilled, agentGvia]) => {
+				if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === 400) this.hasAgentSalesProductsQuantitiesDates = true;
+				if (getAgentSalesOrders.status === 'fulfilled' && getAgentSalesOrders.value.status === 400) this.hasAgentSalesOrdersQuantitiesDates = true;
+				if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.hasBrandsTablesAndQuery = true;
+				if (dailyInvoices.status === 'fulfilled' && dailyInvoices.value.status === 400) this.hasInvoiceQuery = true;
+				if (undelivered.status === 'fulfilled' && undelivered.value.ok) this.hasUndeliveredEndpoint = true;
+				if (concentrated.status === 'fulfilled' && concentrated.value.ok) this.hasConcentratedSales = true;
 
-			if (allocations.status === 'fulfilled' && allocations.value.ok) {
-				allocations.value.json().then(bod => {
-					if (bod.recordset?.[0]?.res === 1) {
-						this.hasAllocations = true;
-					}
-				});
-			}
+				if (allocations.status === 'fulfilled' && allocations.value.ok) {
+					allocations.value.json().then(bod => {
+						if (bod.recordset?.[0]?.res === 1) {
+							this.hasAllocations = true;
+						}
+					});
+				}
 
-			if (agentGvia && agentGvia.status === 'fulfilled' && agentGvia.value.ok) {
-				agentGvia.value.json().then(bod => {
-					if (bod.recordset?.[0]?.res === 1) {
-						this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
-					}
-				});
-			}
-			// if (!environment.production) {
-			// 	this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
-			// }
+				if (agentGvia && agentGvia.status === 'fulfilled' && agentGvia.value.ok) {
+					agentGvia.value.json().then(bod => {
+						if (bod.recordset?.[0]?.res === 1) {
+							this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
+						}
+					});
+				}
+				// if (!environment.production) {
+				// 	this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
+				// }
 
-			if (alerts.status === 'fulfilled' && alerts.value.ok) {
-				alerts.value.json().then(bod => {
-					if (bod.recordset?.[0]?.res === 1) {
-						this.hasAlerts = true;
-					}
-				});
-			}
+				if (alerts.status === 'fulfilled' && alerts.value.ok) {
+					alerts.value.json().then(bod => {
+						if (bod.recordset?.[0]?.res === 1) {
+							this.hasAlerts = true;
+						}
+					});
+				}
 
-			if (yaadGvia.status === 'fulfilled' && yaadGvia.value.ok) {
-				yaadGvia.value.json().then(bod => {
-					if (bod.recordset?.[0]?.res === 1) {
-						this.hasYaadGvia = true;
-					}
-				});
-			}
+				if (yaadGvia.status === 'fulfilled' && yaadGvia.value.ok) {
+					yaadGvia.value.json().then(bod => {
+						if (bod.recordset?.[0]?.res === 1) {
+							this.hasYaadGvia = true;
+						}
+					});
+				}
 
-			if (clientWalkOrder.status === 'fulfilled' && clientWalkOrder.value.ok) {
-				clientWalkOrder.value.json().then(bod => {
-					if (bod.recordset?.[0]?.res === 1) {
-						this.hasClientWalkOrder = true;
-					}
-				});
-			}
-		});
+				if (clientWalkOrder.status === 'fulfilled' && clientWalkOrder.value.ok) {
+					clientWalkOrder.value.json().then(bod => {
+						if (bod.recordset?.[0]?.res === 1) {
+							this.hasClientWalkOrder = true;
+						}
+					});
+				}
+				if (notFulfilled.status === 'fulfilled' && notFulfilled.value.ok) {
+					notFulfilled.value.json().then(bod => {
+						if (bod.recordset?.[0]?.res === 1) {
+							this.hasNotFulfilled = true;
+						}
+					});
+				}
+			},
+		);
 
 		this.hasSpecials = ['1', '2', '3'].includes(this._ss.CustomerInformation.HasSpecials);
 
@@ -247,7 +261,11 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.HasMultiplleCompanysPop = false;
 	}
 
-	navigateAdminGoals(to: 'agents' | 'clients' | 'groups') {
+	navigateAdminGoals(to: 'agents' | 'clients' | 'groups' | 'groups-report') {
+		if (to.includes('report')) {
+			this.router.navigate(['admin-goals-report'], { queryParams: { type: to.split('-')[0] } });
+			return;
+		}
 		this.router.navigate(['admin-goals'], { queryParams: { type: to } });
 	}
 

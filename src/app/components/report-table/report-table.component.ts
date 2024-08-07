@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
 
@@ -14,6 +14,8 @@ export class ReportTableComponent implements OnInit, OnDestroy {
 
 	allocations = [];
 
+	pageMode$ = new BehaviorSubject<'allocations'>('allocations');
+
 	history = history;
 
 	loading = true;
@@ -21,6 +23,10 @@ export class ReportTableComponent implements OnInit, OnDestroy {
 	destroy$ = new Subject<void>();
 
 	ngOnInit(): void {
+		this.loadAllocations();
+	}
+
+	loadAllocations() {
 		this._ss
 			.getAllotcationReports()
 			.pipe(takeUntil(this.destroy$))

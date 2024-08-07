@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
@@ -21,9 +21,16 @@ type ClientWalkOrderDaysForm = { [k in ClientWalkOrderPossibleDays]: boolean };
 	styleUrls: ['./client-walk-order.component.scss'],
 })
 export class ClientWalkOrderComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private dialog: MatDialog, private _bottomPopup: BottomPopupService, private _device: DeviceInfoService) {}
+	_ss = inject(StoreService);
+	router = inject(Router);
+	private dialog = inject(MatDialog);
+	private _bottomPopup = inject(BottomPopupService);
+	private _device = inject(DeviceInfoService);
+	private fb = inject(FormBuilder);
 
-	form = this._fb.nonNullable.group({
+	constructor() {}
+
+	form = this.fb.nonNullable.group({
 		Search: [''],
 		Agent: [<string[]>[]],
 	});
@@ -130,7 +137,7 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 	title$ = of('ניהול תכנון מסלול');
 	daysArray: Array<ClientWalkOrderPossibleDays> = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-	checkboxesForm = this._fb.nonNullable.group(Object.fromEntries(this.daysArray.map(day => [day, true])) as ClientWalkOrderDaysForm);
+	checkboxesForm = this.fb.nonNullable.group(Object.fromEntries(this.daysArray.map(day => [day, true])) as ClientWalkOrderDaysForm);
 
 	daysHeaders$ = combineLatest([this.checkboxesForm.valueChanges.pipe(startWith(this.checkboxesForm.value))]).pipe(
 		map(([checkboxes]): Array<ClientWalkOrderPossibleDays> => {

@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, Inject, OnDestroy, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, OnInit, HostListener, Inject, OnDestroy, ViewChild, AfterViewInit, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -18,11 +18,14 @@ import { DailyReportEachTeuda } from 'src/app/Interfaces/SQL-reports-responses';
 	styleUrls: ['./clientteudoteach.component.scss'],
 })
 export class ClientteudoteachComponent implements OnInit, OnDestroy, AfterViewInit {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) { }
+	_ss = inject(StoreService);
+	private router = inject(Router);
+	_text = inject(TextService);
+	constructor() {}
 
 	@ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
 
-	public EachClientEachOrder:DailyReportEachTeuda[] = this._ss.EachClientEachOrder;
+	public EachClientEachOrder: DailyReportEachTeuda[] = this._ss.EachClientEachOrder;
 	eachClientEachOrder$ = new BehaviorSubject(this.EachClientEachOrder);
 	eachClientEachOrderDisplay$ = this.eachClientEachOrder$.asObservable();
 	addressToDisplay =
@@ -108,9 +111,9 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy, AfterViewIn
 						this.canReplicateTeuda = JSON.parse(recordset[0].DATAString);
 						console.log({ rep: this.canReplicateTeuda });
 					}
-				} catch (error) { }
+				} catch (error) {}
 			},
-			err => { },
+			err => {},
 		);
 	}
 
@@ -131,9 +134,8 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy, AfterViewIn
 				if (!search) return orders;
 
 				return genericSearchingFunctionWithoutNullChecks(search, orders, ['ProductName', 'ProductId']);
-
-				
-			}));
+			}),
+		);
 	}
 
 	//can't have .filter in ngif in template
@@ -200,7 +202,7 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy, AfterViewIn
 				Duplicate: 'false',
 				DuplicateOrder: 'true',
 				IfChangePriceOrDisc: original.IfChangePriceOrDisc,
-				PriceInInput: original.Price,
+				PriceInInput: original.PriceInInput,
 				TeudaNum: new Date().getTime() + '000' + this._ss.AgentIdConnected,
 				TeudaCreateDate: new Date().toISOString(),
 				basePrice: original.basePrice || original.ShowPrice || original.PermPrice,
@@ -230,5 +232,9 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy, AfterViewIn
 		this.PopDuplicate = false;
 
 		this._ss.duplicatedTeudaAndCleanupForFilter = true;
+	}
+
+	navigateToClients() {
+		this.router.navigate(['clients']);
 	}
 }

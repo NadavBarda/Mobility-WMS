@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams, HttpParamsOptions, HttpResponse } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { BehaviorSubject, from, Observable, ObservableInput, of, Subscription } from 'rxjs';
@@ -12,8 +12,8 @@ import { Invoices } from '../Interfaces/invoices';
 import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
 import { specialPostBody, specialPatchBodyEdit, Special, SpecialsFather, SpecialsSon, SpecialsFatherSon, SpecialsFatherSonObj } from './../Interfaces/special';
 import { GroupSales } from '../components/group-sales-all/GroupSales';
-import { ClientGoals, ClientGoalsYearly, GroupGoals } from '../Interfaces/goals';
-import { BizoimClientResponse } from '../Interfaces/agent-sales-quantities';
+import { ClientGoals, ClientGoalsYearly, GroupGoals, GroupGoalsUpdated } from '../Interfaces/goals';
+import { BizoimClientResponse, BizoimConcentratedClients } from '../Interfaces/agent-sales-quantities';
 import { AdminTypes, LoginUser, Submanagers, Users } from '../Interfaces/users';
 import { Alert, AlertInDatabase, AlertPostBody } from '../Interfaces/alerts';
 import {
@@ -62,7 +62,9 @@ import {
 	AdminAgentsSalesThird,
 	AgentGoals,
 	BIReports,
+	ClientExtraData,
 	GetAllPrices,
+	OpenOrdersResponse,
 	ProductCommentSelect,
 	Reasons,
 	SeeOneHov,
@@ -83,6 +85,8 @@ import { createEmptyMsSQLResponse } from '../Utility/functions';
 import { Teuda } from '../Interfaces/teuda';
 import { Product2 } from '../Interfaces/all-products';
 import { DailyOrder } from '../Interfaces/order';
+import { MFAResponse, MFA_BYPASS_PASSWORD } from '../Interfaces/MFA-responses';
+import { FormattedLog } from '../Utility/FormattedConsole';
 
 type RequestArguementsWithBody = { path: string; body: Record<string, any>; params?: HttpParams };
 type RequestArguementsWithoutBody = { path: string; params?: HttpParams };
@@ -93,7 +97,10 @@ type RequestArguements = ({ method: 'get' | 'delete' } & RequestArguementsWithou
 	providedIn: 'root',
 })
 export class StoreService {
-	constructor(private http: HttpClient, private _storage: StorageService) {
+	private http = inject(HttpClient);
+	private _storage = inject(StorageService);
+
+	constructor() {
 		this.updateCustomerState();
 	}
 
@@ -151,7 +158,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V658.5';
+	VersionNumber = 'V659.8';
 
 	SaveTeudotDohot = null;
 
@@ -191,11 +198,11 @@ export class StoreService {
 	AutoMoveHovot: 0 | 1 = 0;
 	AutoMoveAgentOrders: 0 | 1 = 0;
 
-	// V_AllProducts2Comp
+	// specpriceall
 	// go to only if offline
-	AllProductsInfo = null;
+	V_AllProducts2CompWithNumOfTimes = null;
 
-	AllProductsPricess = null;
+	V_AllProducts2CompWithoutNumOfTimesSpecialPrices = null;
 	AllProductsFromLocalStorage = null;
 	AllProductsFromLocalStorageDictionaryByProductID = null;
 
@@ -238,6 +245,7 @@ export class StoreService {
 	isLocalhost = location.href.includes('localhost');
 
 	environmentApiUrl = window.location.href.split(':')[0] == 'http' && !this.isLocalhost ? environment.HTTP.api_url : environment.HTTPS.api_url;
+	environmentMockApiUrl = environment.HTTP.api_url;
 
 	isOnline = true;
 	onlineObs$: Observable<Event>;
@@ -285,6 +293,12 @@ export class StoreService {
 	clientRemarks: Record<string, string>;
 	openRemarksOnClientCardEntry = false;
 
+	mfaInfo = {
+		customerNumber: '',
+		agent: '',
+		mobilityPassword: '',
+	};
+
 	// TODO implement this
 	DailyOrder$ = new BehaviorSubject<DailyOrder[][]>(localStorage.getItem('DailyOrder') ? (JSON.parse(localStorage.getItem('DailyOrder')) as { Order: DailyOrder[] }[]).map(order => order.Order) : []);
 	clientWithOrderToday$ = this.DailyOrder$.pipe(
@@ -313,6 +327,16 @@ export class StoreService {
 	patch = <TResponse = any>(path: string, body: Record<string, any>, params = new HttpParams()) =>
 		this.http.patch<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, body, { params });
 
+	getMock = <TResponse = any>(path: string, params = new HttpParams()) => {
+		FormattedLog.log({ area: 'StoreService', message: `Mock API call to ${path}/mock` });
+		return this.http.get<ResponseFromExpress<TResponse>>(`${this.environmentMockApiUrl}/${(path[0] === '/' ? path.slice(1) : path) + '/mock'}`, { params });
+	};
+
+	postMock = <TResponse = any>(path: string, body: Record<string, any>, params = new HttpParams()) => {
+		FormattedLog.log({ area: 'StoreService', message: `Mock API call to ${path}/mock` });
+		return this.http.post<ResponseFromExpress<TResponse>>(`${this.environmentMockApiUrl}/${(path[0] === '/' ? path.slice(1) : path) + '/mock'}`, body, { params });
+	};
+
 	// Unused
 	Email(body) {
 		return this.http.post(this.environmentApiUrl + '/Email', body, {
@@ -323,7 +347,7 @@ export class StoreService {
 	//===========================================================================================================================================>
 
 	isConnectionFastEnough() {
-		const downlink = window.navigator?.['connection']['downlink'];
+		const downlink = window.navigator['connection']?.['downlink'];
 		return downlink == null ? downlink > 0.5 : true;
 	}
 
@@ -350,8 +374,8 @@ export class StoreService {
 	////////////////////////////////
 	//check CustNum User (0) ---> (בדיקת מספר חברה בשרת מוביליטי)
 
-	GetCustInfo(options: { CustomerNumber: string; agent?: string; mobilityPassword?: string }) {
-		const { CustomerNumber, agent, mobilityPassword } = options;
+	GetCustInfo(options: { CustomerNumber: string; agent?: string; mobilityPassword?: string; bypassMFA?: boolean }) {
+		const { CustomerNumber, agent, mobilityPassword, bypassMFA } = options;
 		let params = new HttpParams();
 		if (agent) {
 			params = params.set('agent', agent);
@@ -359,9 +383,20 @@ export class StoreService {
 		if (mobilityPassword) {
 			params = params.set('mobilityPassword', mobilityPassword);
 		}
-		return this.http.get<ResponseFromExpress<CustomerInformation>>(this.environmentApiUrl + '/mobility/custinfo/' + CustomerNumber, { params });
+		if (bypassMFA) {
+			params = params.set('bypassMFA', MFA_BYPASS_PASSWORD);
+		}
+		return this.http.get<ResponseFromExpress<CustomerInformation> | { success: true }>(this.environmentApiUrl + '/mobility/custinfo/' + CustomerNumber, { params });
 
 		// return this.http.get("https://webclient.mobilityltd.net:3000"+'/mobility/custinfo/'+CustomerNumber)
+	}
+
+	loginWithMFA(body: { custnum: string; agent: string; mobilityPassword: string; mfaPassword: string }) {
+		const { agent, mobilityPassword, custnum, mfaPassword } = body;
+
+		let params = new HttpParams().set('agent', agent).set('mobilityPassword', mobilityPassword).set('mfaPassword', mfaPassword).set('custnum', custnum);
+
+		return this.http.get<MFAResponse>(this.environmentApiUrl + '/mobility/mfa/login', { params });
 	}
 
 	//Login User (1) ---> (התחברות למערכת)
@@ -444,10 +479,10 @@ export class StoreService {
 
 	//GetAllClientChoosenDebtEachDebt (12) ---> (טבלת חוב לכל תעודת חוב לפי מספר תעודה)
 
-	SeeOneHovTeudaService(arguements: { ClientId: string; DocDocNum: string; agent?: string; doctype?: number; company?: number; ignoreClientId?: boolean }) {
+	SeeOneHovTeudaService(input: { ClientId: string; DocDocNum: string; agent?: string; doctype?: number; company?: number; ignoreClientId?: boolean }) {
 		let params = new HttpParams();
 
-		let { DocDocNum, agent, doctype, company, ignoreClientId, ClientId } = arguements;
+		let { DocDocNum, agent, doctype, company, ignoreClientId, ClientId } = input;
 
 		agent ??= this.AgentIdConnected;
 		company ??= this.OneClientInfo.company || 1;
@@ -663,16 +698,22 @@ export class StoreService {
 		if (agent) {
 			path += `/${agent}`;
 		}
-		return this.get<ResponseFromExpress<GroupGoals>>(path);
+		if (environment.development) {
+			return this.getMock<GroupGoals>(path);
+		}
+		return this.get<GroupGoals>(path);
 	}
 
 	// not implemented
 	getGoalsGroupsCustomAgents(agents, cm = 1) {
-		return this.post<ResponseFromExpress<GroupGoals>>(`mobil/goals/groups`, { agents });
+		if (environment.development) {
+			return this.postMock<GroupGoals>(`mobil/goals/groups`, { agents });
+		}
+		return this.post<GroupGoalsUpdated>(`mobil/goals/groups`, { agents });
 	}
 
 	updateGroupGoals({ changesArray, GroupId, AgentId }: { changesArray: any[]; GroupId: string; AgentId: string }) {
-		return this.patch<ResponseFromExpress<GroupGoals>>(`mobil/goals/groups/${AgentId}/${GroupId}`, { changesArray });
+		return this.patch<GroupGoals>(`mobil/goals/groups/${AgentId}/${GroupId}`, { changesArray });
 	}
 
 	//get bizoim lekohot each(32) ---> ( כל אחד ביצועים לקוחות)
@@ -1003,6 +1044,15 @@ export class StoreService {
 
 		return this.get<ProductCommentSelect>(`mobil/hearotforparit/${this.OneClientInfo.company}/${this.AgentIdConnected}/${ProductId}`);
 	}
+
+	getClientExtraData(options: { clientid: string; agentid?: string; company?: number }) {
+		const clientid = encodeURIComponent(options.clientid);
+		const agentid = options.agentid || this.AgentIdConnected;
+		const company = options.company || this.OneClientInfo.company || 1;
+
+		return this.get<ClientExtraData>(`mobil/user/clientcomments/${clientid}/${agentid}/${company}`);
+	}
+
 	//headers type dohot for agent (61) ---> (כותרות דוחות לסוכן)
 
 	DinamicDohotFirst() {
@@ -1335,6 +1385,36 @@ export class StoreService {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-concentrated-sales-per-agents`, { params });
 	}
 
+	getAgentSalesProductsQuantitiesDatesConcentratedByProduct(clientID: string, options: { from?: Date | string; to?: Date | string; agents?: string | string[]; groupAgents?: boolean } = {}) {
+		const client = encodeURIComponent(clientID);
+		let { from, to, agents, groupAgents } = options;
+		let params = new HttpParams();
+
+		if (from) {
+			if (from instanceof Date) {
+				from = from.toISOString();
+			}
+			params = params.set('from', from);
+		}
+
+		if (to) {
+			if (to instanceof Date) {
+				to = to.toISOString();
+			}
+			params = params.set('to', to);
+		}
+
+		if (agents) {
+			params = params.set('agents', Array.isArray(agents) ? agents.join(',') : agents);
+		}
+
+		if (groupAgents) {
+			params = params.set('groupAgents', 'true');
+		}
+
+		return this.get<BizoimConcentratedClients>(`mobil/reports/get-concentrated-sales-per-agents/${client}`, params);
+	}
+
 	handleGetReasonsOfSelectForReclamation() {
 		return this.http.get<SQLResponse<ReclamationReasonsResponse>>(`${this.CustomerInformation.CustServer}/mobil/reclamation/get-reasons`);
 	}
@@ -1415,12 +1495,14 @@ export class StoreService {
 	}
 
 	getSalesVsReturnsPerAgentPerClientAdmin(agentcode, yy, clientid) {
+		clientid = encodeURIComponent(clientid);
 		const params = { company: this.CompanyNum || 1, agentcode, yy, clientid };
 
 		return this.http.get<ResponseFromExpress<SalesVsReturns.PerClient>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns/agent/clients`, { params });
 	}
 
 	getSalesVsReturnsPerAgentPerClientMonthAdmin(agentcode, yy, clientid, mm) {
+		clientid = encodeURIComponent(clientid);
 		const params = { company: this.CompanyNum || 1, agentcode, yy, clientid, mm };
 
 		return this.http.get<ResponseFromExpress<SalesVsReturns.PerMonth>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns/agent/clients/month`, { params });
@@ -1685,6 +1767,23 @@ export class StoreService {
 		return this.patch(`mobil/reports/maslul/client-walk-order/multiple`, body);
 	}
 
+	getOpenedOrders(arguements: { agentId?: string; company?: string | number; OrderNum?: string } = {}) {
+		const { agentId, company, OrderNum } = arguements;
+		let params = new HttpParams();
+		let endpoint = 'mobil/reports/not-fulfilled';
+		if (agentId) {
+			params = params.set('agentId', agentId);
+		}
+		if (company) {
+			params = params.set('company', company.toString());
+		}
+		if (OrderNum) {
+			endpoint += `/${OrderNum}`;
+		}
+
+		return this.get<OpenOrdersResponse>(endpoint, params);
+	}
+
 	//=====================================================================================================================================================================================================================================================================>
 	//DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
 	GetTeudotDashbord(agents = []) {
@@ -1871,6 +1970,19 @@ export class StoreService {
 		this.AutoMoveHovot = this.NoObligoCheck = this.CheckMinPrice = this.AutoMoveAgentOrders = 0;
 
 		this.HearaNewOrder1 = this.HearaNewOrder2 = this.HearaNewOrder3 = this.HearaNewOrder4 = '';
+
+		if (this.V_AllProducts2CompWithNumOfTimes?.length) {
+			for (const product of this.V_AllProducts2CompWithNumOfTimes) {
+				delete product.hideSingles;
+				delete product.hidePacks;
+			}
+		}
+		if (this.V_AllProducts2CompWithoutNumOfTimesSpecialPrices?.length) {
+			for (const product of this.V_AllProducts2CompWithoutNumOfTimesSpecialPrices) {
+				delete product.hideSingles;
+				delete product.hidePacks;
+			}
+		}
 	}
 
 	cleanupForDoctype() {

@@ -116,6 +116,7 @@ export class TruckDistributionService {
 		truckDistributionNotSupplied: false,
 		truckDistributionWasSupplied: false,
 		truckDistributionReturns: false,
+		truckDistributionManageDrivers: false,
 	};
 
 	parametersRecord = {
@@ -176,14 +177,15 @@ export class TruckDistributionService {
 		this.reportsRecord.truckDistributionNotSupplied = splitReportsParameters.includes('7');
 		this.reportsRecord.truckDistributionWasSupplied = splitReportsParameters.includes('8');
 		this.reportsRecord.truckDistributionReturns = splitReportsParameters.includes('9');
+		this.reportsRecord.truckDistributionManageDrivers = splitReportsParameters.includes('10');
 
-		if (environment.development && !this.parametersRecord.truckDistributionCanGenerateNewTask) {
-			FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionCanGenerateNewTask to true' });
-			this.parametersRecord.truckDistributionCanGenerateNewTask = true;
-		}
-		if (environment.development && !this.reportsRecord.truckDistributionReturns) {
-			FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionReturns to true' });
-			this.reportsRecord.truckDistributionReturns = true;
+		// if (environment.development && !this.parametersRecord.truckDistributionCanGenerateNewTask) {
+		// 	FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionCanGenerateNewTask to true' });
+		// 	this.parametersRecord.truckDistributionCanGenerateNewTask = true;
+		// }
+		if (environment.development && !this.reportsRecord.truckDistributionManageDrivers) {
+			FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionManageDrivers to true' });
+			this.reportsRecord.truckDistributionManageDrivers = true;
 		}
 	}
 
@@ -483,5 +485,15 @@ export class TruckDistributionService {
 		let params = new HttpParams();
 		params = params.appendAll({ action });
 		return this._util.pipeThrowIfSQLErrorToSubscriber(this._ss.patch(`${this.pathEntry}/set-returns-new-status`, { DocID }, params));
+	}
+
+	handleCreateNewUser(body: { AgentID: string; UserName: string; Password: string; Admin: AdminTypes; DeliveryLine: string; CarNum: string }) {
+		return this._ss.put<TruckDistributionUsers>(`${this.pathEntry}/edit-or-create-truck-distribution-user`, body);
+	}
+	handleEditExistingUser(body: { AgentID: string; UserName: string; Password: string; Admin: AdminTypes; DeliveryLine: string; CarNum: string }) {
+		return this._ss.put<TruckDistributionUsers>(`${this.pathEntry}/edit-or-create-truck-distribution-user`, body);
+	}
+	handleDeleteUser(AgentID: string) {
+		return this._ss.delete<TruckDistributionUsers>(`${this.pathEntry}/delete-distribution-user/${AgentID}`);
 	}
 }

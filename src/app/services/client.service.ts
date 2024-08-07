@@ -1,4 +1,7 @@
 import { inject, Injectable } from '@angular/core';
+import { FormBuilder } from '@angular/forms';
+import { BehaviorSubject } from 'rxjs';
+import { AllClientsLocal } from '../Interfaces/clients';
 import { AllClients } from '../Interfaces/SQL-morning-responses';
 import { StoreService } from './store.service';
 
@@ -12,6 +15,16 @@ type ObligoCheckOptions = {
 })
 export class ClientService {
 	private _ss = inject(StoreService);
+	// private fb = inject(FormBuilder);
+
+	// clients$ = new BehaviorSubject<AllClientsLocal[]>([]);
+	// selectedClient$ = new BehaviorSubject<AllClientsLocal | null>(null);
+
+	// clientPageForm = this.fb.nonNullable.group({
+	// 	search: [''],
+	// 	cities: [<string[]>[]],
+	// 	activeFilter: [<'outstanding-debt' | 'all' | 'teudot-all' | 'teudot-returns'>'outstanding-debt'],
+	// });
 
 	constructor() {}
 

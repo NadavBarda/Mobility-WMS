@@ -1,10 +1,10 @@
 import { Component, OnInit, OnDestroy, ViewChild, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, of, Subject, Subscription, takeUntil, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, of, startWith, Subject, Subscription, takeUntil, throwError } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { Time, UtilService } from 'src/app/services/util.service';
@@ -31,11 +31,13 @@ import {
 	DEFAULT_DOCTYPE_BY_TYPE,
 	DEFAULT_ORDER_DOCTYPE,
 	DEFAULT_RETURN_DOCTYPE,
+	DEFAULT_SAPAKIM_DOCTYPE,
 	DEFAULT_VIRTUAL_DOCTYPE,
 	DOCTYPE_DEFAULT_NAME,
 	SPECIAL_RESERVED_ORDER_DOCTYPES,
+	STOCKTAKE_DOCTYPE,
 } from 'src/app/Utility/constants-doctype';
-import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
+import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { ReclamationService } from 'src/app/services/reclamation.service';
 import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -65,8 +67,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	router = inject(Router);
 	_receipts = inject(ReceiptsService);
 	_b2b = inject(B2bService);
+	_device = inject(DeviceInfoService);
 
-	// private _device = inject(DeviceInfoService);
 	private _doctype = inject(DoctypeService);
 	private fb = inject(FormBuilder);
 	private _docMin = inject(DocMinTeudaService);
@@ -90,6 +92,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		CitySearch: ['', Validators.required],
 		MaslulDate: ['', Validators.required],
 	});
+	orgAgents = new FormControl(<string[]>[]);
 	AllClients: AllClientsLocal[] = [];
 	AllClientsSearch;
 
@@ -126,8 +129,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	AAABBB = [];
 
-	allSpecials = this._ss.allSpecials;
-	allSpecials$ = new BehaviorSubject<Special[]>(this.allSpecials);
+	allSpecials$ = new BehaviorSubject<Special[]>(this._ss.allSpecials);
 	specialsInCart: SpecialInCartObj = {};
 
 	hasSpecials = ['1', '2', '3'].includes(this._ss.CustomerInformation?.HasSpecials);
@@ -149,8 +151,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	AllDocTypesSave;
 
 	ShirionProducts;
-
-	AllProductsPricess;
 
 	SpecPriceSs;
 
@@ -175,6 +175,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	bizoimOfMonth = '';
 	bizoimReflect = '';
+
+	canFilterByOriginalAgent = false;
+	originalAgentsToFilterBy: { value: string; display: string }[] = [];
 
 	isDuplicateOrderPopupShowing = false;
 
@@ -230,6 +233,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	clientRemarks = {};
 
+	isProduction = environment.production;
+	isDevelopmentWithTestUser = !this.isProduction && this._ss.CustomerInformation?.CustNum === '.30000';
+
 	async ngOnInit() {
 		if (!this._storage.getAndParseFromStorage('AllClients', { onlyCheckIfExist: true })) {
 			alert('אנא עדכן נתונים');
@@ -266,12 +272,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 
 		if (localStorage.getItem('Updating') === null) {
-			const ls = localStorage.getItem('SpecPriceSs');
-			const ls2 = localStorage.getItem('AllProductsPricess');
+			const SpecPriceSsLocalStorage = localStorage.getItem('SpecPriceSs');
+			const AllProductsPricess = localStorage.getItem('AllProductsPricess');
 
-			if (ls !== null && ls2 !== null && this._ss.AllProductsPricess === null && this._ss.AllProductsInfo === null) {
-				this._ss.AllProductsInfo = JSON.parse(decompress(ls));
-				this._ss.AllProductsPricess = JSON.parse(decompress(ls2));
+			if (
+				SpecPriceSsLocalStorage !== null &&
+				AllProductsPricess !== null &&
+				this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices === null &&
+				this._ss.V_AllProducts2CompWithNumOfTimes === null
+			) {
+				this._ss.V_AllProducts2CompWithNumOfTimes = JSON.parse(decompress(SpecPriceSsLocalStorage));
+				this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices = JSON.parse(decompress(AllProductsPricess));
 			}
 
 			if (!this._ss.FilterMigvan?.length) {
@@ -402,17 +413,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
 		this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
 
-		if (this.isSuppliersPage$.value) {
-			this.AllClientsSearch = this.AllClientsSearch.filter(client => client.CE4 && client.CE4.toLowerCase().includes('supplier'));
-		} else {
-			if (this._ss.CustomerInformation.Suppliers) {
-				const { Suppliers } = this._ss.CustomerInformation;
-
-				if (['1', '2'].includes(Suppliers)) {
-					this.AllClientsSearch = this.AllClientsSearch.filter(ac => !ac.CE4 || !ac.CE4.toLowerCase().includes('supplier'));
-				}
-			}
+		if (this.AllClientsSearch?.length && this._user.isAdmin$.value) {
+			this.canFilterByOriginalAgent = 'OrgAgent' in this.AllClientsSearch[0];
 		}
+
+		// if (environment.development) {
+		// 	this.canFilterByOriginalAgent = true;
+		// 	console.log('dev mode. canFilterByOriginalAgent:', this.canFilterByOriginalAgent);
+		// }
+
+		this.AllClientsSearch = this.handleFilterSuppliers(this.AllClientsSearch);
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			const client = this.AllClientsSearch[x];
@@ -431,17 +441,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 			this.AllClientsSearch = this._ss.AllClientsTwoCompanys;
 
-			if (this.isSuppliersPage$.value) {
-				this.AllClientsSearch = this.AllClientsSearch.filter(client => client.CE4 && client.CE4.toLowerCase().includes('supplier'));
-			} else {
-				if (this._ss.CustomerInformation.Suppliers) {
-					const { Suppliers } = this._ss.CustomerInformation;
-
-					if (['1', '2'].includes(Suppliers)) {
-						this.AllClientsSearch = this.AllClientsSearch.filter(ac => !ac.CE4 || !ac.CE4.toLowerCase().includes('supplier'));
-					}
-				}
-			}
+			this.AllClientsSearch = this.handleFilterSuppliers(this.AllClientsSearch);
 
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				this.AllClientsSearch[x].Azmana = false;
@@ -497,6 +497,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				this.AllClients.push(this.AllClientsSearch[x]);
 			}
+		}
+
+		this.orgAgents.valueChanges.pipe(startWith([]), takeUntil(this.destroy$)).subscribe(newValue => {
+			this.form.reset();
+			this._ss.AllClientsHoldSearch = 'חיפוש';
+			this.filterByOriginalAgents(newValue);
+		});
+
+		// filter org agents
+
+		if (this.canFilterByOriginalAgent) {
+			const agents = new Set(this.AllClients.map(c => c.OrgAgent || ''));
+			this.originalAgentsToFilterBy = Array.from(agents).map(agent => ({ value: agent, display: agent }));
 		}
 
 		setTimeout(() => {
@@ -688,7 +701,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		if (this._b2b.isB2BAgent$.value || this.isCatalogAgent) {
 			if (this.AllClients.length === 1) {
-				this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, this.AllClients[0].DocType, this.AllClients[0].DocTypeName);
+				let DocType = this.AllClients[0].DocType;
+				const shouldOverrideDoctype = localStorage.getItem('StockTakeNextOrder');
+				if (shouldOverrideDoctype) {
+					DocType = STOCKTAKE_DOCTYPE;
+				}
+				this.MoveToProductsAzmana(this.AllClients[0].ClientId, this.AllClients[0].company, DocType, this.AllClients[0].DocTypeName);
 			}
 			return;
 		}
@@ -732,13 +750,22 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._receipts.resetAllState();
 	}
 
+	filterByOriginalAgents(selectedAgents: string[]) {
+		if (!selectedAgents?.length) {
+			this.AllClients = this.AllClientsSearch;
+			return;
+		}
+
+		this.AllClients = this.AllClientsSearch.filter(c => selectedAgents.includes(c.OrgAgent));
+	}
+
 	Sapakim() {
 		// this.resetOtherFilters();
 		this.showHideMenu(false);
 		this.AllClients = [];
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
-			if (this.AllClientsSearch[x].DocType === 17) {
+			if (this.AllClientsSearch[x].DocType === DEFAULT_SAPAKIM_DOCTYPE) {
 				this.AllClients.push(this.AllClientsSearch[x]);
 			}
 		}
@@ -1018,9 +1045,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	filterByLastDateTeuda(range: 30 | 60) {
 		// this.resetOtherFilters();
 		const dateRange = new Date().getTime() - 1000 * 60 * 60 * 24 * range;
-		this.AllClients = this.AllClientsSearch.filter(ac => ac.Ldt && new Date(ac.Ldt.split('-').reverse().join('-')).getTime() < dateRange);
+		this.AllClients = this.AllClientsSearch.filter(ac => !ac.Ldt || new Date(ac.Ldt.split('-').reverse().join('-')).getTime() < dateRange);
 
-		this.AllClients.sort((a, b) => new Date(b.Ldt.split('-').reverse().join('-')).getTime() - new Date(a.Ldt.split('-').reverse().join('-')).getTime());
+		this.AllClients.sort((a, b) => {
+			const date1 = b.Ldt ? new Date(b.Ldt.split('-').reverse().join('-')).getTime() : 0;
+			const date2 = a.Ldt ? new Date(a.Ldt.split('-').reverse().join('-')).getTime() : 0;
+			return date1 - date2;
+		}).sort((a, b) => (a.Ldt ? 0 : -1));
 
 		this._ss.AllClientsHoldSearch = range + ' יום';
 	}
@@ -1478,7 +1509,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.shopFilterPop = true;
 
 		// הזמנה תמיד ראשונה ברשימת התעודות
-		this.DocTypePerClient.sort((a, b) => (a.DocType === 11 ? -1 : 1));
+		this.DocTypePerClient.sort((a, b) => (a.DocType === 11 ? -1 : 0));
 
 		this.handleSettingUpItemExtraArrays();
 
@@ -1963,6 +1994,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.CityCheckedArray = [];
 		this.SearchErrorPop = false;
 		this.form.reset();
+		this.orgAgents.reset([], { emitEvent: false });
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			this.AllClients.push(this.AllClientsSearch[x]);
 		}
@@ -1978,6 +2010,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	SearchClient() {
+		this.orgAgents.reset([], { emitEvent: false });
 		this._ss.AllClientsHoldSearch = this.form.controls['ClientSearch'].value;
 
 		const clientSearchValue: string = this.form.controls['ClientSearch'].value?.toLowerCase?.();
@@ -4101,14 +4134,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.GetAllProductsandpricesnew()
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: (res: any) => {
-							if (!res.recordset) return resolve();
+						next: res => {
+							if (typeof res === 'string') return resolve();
 
-							this.AllProductsPricess = res.recordset;
+							const AllProductsPricess = res.recordset;
 
 							// allproductspricessnew
 							// v_allproducts2comp
-							localStorage.setItem('AllProductsPricess', compress(JSON.stringify(this.AllProductsPricess)));
+							localStorage.setItem('AllProductsPricess', compress(JSON.stringify(AllProductsPricess)));
 
 							resolve();
 						},
@@ -4233,11 +4266,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.Status = 'מעדכן נתונים...';
 			await new Promise<void>(resolve => {
 				this._ss
-					.GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum })
+					.GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum, bypassMFA: true })
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
 						next: res => {
-							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
+							if (res === 'ConnectionError' || res === 'RequestError' || 'success' in res || !res.recordset) return resolve();
 
 							this._ss.CustomerInformation = res.recordset[0];
 
@@ -4338,6 +4371,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset) return resolve();
 
 							this._ss.allSpecials = res.recordset;
+							this.allSpecials$.next(this._ss.allSpecials);
 
 							localStorage.setItem('allSpecials', compress(JSON.stringify(this._ss.allSpecials)));
 
@@ -4638,36 +4672,49 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				continue;
 			}
 
-			this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
+			this.specialsInCart[ord.SpecialID] = { special: this.allSpecials$.value.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
 			const special = this.specialsInCart[ord.SpecialID];
 			ord.SpecialName = special.special[0].Name;
 		}
 	}
 
+	handleFilterSuppliers(clients: AllClientsLocal[]): AllClientsLocal[] {
+		if (this.isSuppliersPage$.value) {
+			return clients.filter(client => client.CE4 && client.CE4.toLowerCase().includes('supplier'));
+		}
+		if (!this._ss.CustomerInformation?.Suppliers || this._ss.CustomerInformation.Suppliers === '0') {
+			return clients;
+		}
+
+		return clients.filter(ac => !ac.CE4 || !ac.CE4.toLowerCase().includes('supplier'));
+	}
+
 	tryToBuildSpecials() {
 		if (this._ss.allSpecials.length) {
-			this.allSpecials = this._ss.allSpecials;
+			this.allSpecials$.next(this._ss.allSpecials);
 			return;
 		}
 
 		const hasAllSpecials = this._storage.getAndParseFromStorage('allSpecials', { onlyCheckIfExist: true });
 		if (!hasAllSpecials) {
-			this.allSpecials = [];
+			this.allSpecials$.next([]);
 			return;
 		}
 
-		this.allSpecials = this._ss.allSpecials = this._storage.getAndParseFromStorage('allSpecials');
+		this._ss.allSpecials = this._storage.getAndParseFromStorage('allSpecials');
+		this.allSpecials$.next(this._ss.allSpecials);
 
 		if (this._ss.allSpecials.length) {
 			const translatedDateOfToday = translateDateForSQLServer(new Date()).getTime();
 
-			this._ss.allSpecials = this.allSpecials = this.allSpecials.filter(
+			this._ss.allSpecials = this.allSpecials$.value.filter(
 				sp => sp.SpecialStatus !== 1 && ((new Date(sp.StartDate).getTime() <= translatedDateOfToday && new Date(sp.EndDate).getTime() >= translatedDateOfToday) || sp.SpecialStatus === 2),
 			);
+			this.allSpecials$.next(this._ss.allSpecials);
 
 			for (const ord of this.AllOrder) {
 				if (typeof ord.SpecialID === 'number') {
-					this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
+					this.specialsInCart[ord.SpecialID] = { special: this.allSpecials$.value.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
 				}
 			}
 		}
@@ -4695,5 +4742,16 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		// This is a recursive loop which keeps calling Teuda() and SendOpenTeudotConfirm() which then calls SendingTeuda() back, until all teudot are sent.
 		// It should be clearer, and easier to work with, in case of changes/breakpoints insertion in the future.
 		// TODO Refactor process.
+	}
+
+	async insertThreeMockOrders() {
+		try {
+			const orders = (await import('src/assets/development_mocks/mock-orders.json')).default;
+
+			for (const key in orders) {
+				localStorage[key] = JSON.stringify(orders[key]);
+			}
+			location.reload();
+		} catch (error) {}
 	}
 }

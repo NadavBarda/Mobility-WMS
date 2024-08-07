@@ -26,7 +26,14 @@ export class DohotbizoimComponent extends BaseComponent implements OnInit {
 		{ path: 'activ', text: 'ביקורים' },
 	].map(item => ({ ...item, icon: 'customers' }));
 
-	endpointArray = ['/mobil/reports/get-agent-sales', '/mobil/reports/get-agent-orders', '/mobil/reports/hasBrands', '/mobil/user/agenthistory-undelivered/1', '/mobil/reports/get-yaad-gvia/admin'];
+	endpointArray = [
+		'/mobil/reports/get-agent-sales',
+		'/mobil/reports/get-agent-orders',
+		'/mobil/reports/hasBrands',
+		'/mobil/user/agenthistory-undelivered/1',
+		'/mobil/reports/get-yaad-gvia/admin',
+		'/mobil/reports/not-fulfilled',
+	];
 
 	logo = LOGO_TO_DISPLAY;
 
@@ -41,7 +48,7 @@ export class DohotbizoimComponent extends BaseComponent implements OnInit {
 
 		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 
-		Promise.allSettled(fetchArray).then(([getAgentSales, getAgentSalesOrders, hasBrands, undelivered, yaadGvia]) => {
+		Promise.allSettled(fetchArray).then(([getAgentSales, getAgentSalesOrders, hasBrands, undelivered, yaadGvia, notFulfilled]) => {
 			let totalIndex = 0;
 
 			if (undelivered.status === 'fulfilled' && undelivered.value.ok) {
@@ -89,6 +96,14 @@ export class DohotbizoimComponent extends BaseComponent implements OnInit {
 				yaadGvia.value.json().then(bod => {
 					if (bod.recordset?.[0]?.res === 1) {
 						this.mutateItemsArray({ path: ['reports', 'yaad-gvia-agent'], text: 'יעדי גביה' }, 13 + totalIndex);
+						totalIndex++;
+					}
+				});
+			}
+			if (notFulfilled.status === 'fulfilled' && notFulfilled.value.ok) {
+				notFulfilled.value.json().then(bod => {
+					if (bod.recordset?.[0]?.res === 1) {
+						this.mutateItemsArray({ path: ['reports', 'open-orders'], text: 'תעודות שלא סופקו' }, 14 + totalIndex);
 						totalIndex++;
 					}
 				});

@@ -6,7 +6,7 @@ import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from
 import { MatTreeNestedDataSource } from '@angular/material/tree';
 import { ActivatedRoute, Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, combineLatest, fromEvent, map, merge, Observable, of, startWith, Subject, Subscription, takeUntil } from 'rxjs';
+import { BehaviorSubject, combineLatest, fromEvent, map, merge, Observable, of, shareReplay, startWith, Subject, Subscription, takeUntil, withLatestFrom } from 'rxjs';
 import { ClientGoals, ClientGoalsDisplay, GroupGoals, GroupGoalsDisplay } from 'src/app/Interfaces/goals';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { StoreService } from 'src/app/services/store.service';
@@ -16,7 +16,6 @@ import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 import { normalizeNumber } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { utils, writeFile } from 'xlsx';
-import { goals as dummyGoals } from './dummy-group-goals';
 
 const toNormalNumber = ToNormalNumberPipe.prototype.transform;
 
@@ -42,12 +41,58 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 	goalsArrayDisplay;
 
+	searchControl = new FormControl<string>('', { nonNullable: true });
+	searchControl$ = this.searchControl.valueChanges.pipe(startWith(''));
+
+	sumOrQuantityControl = new FormControl(<'sum' | 'quantity'>'sum');
+	sumOrQuantityFilter$ = this.sumOrQuantityControl.valueChanges.pipe(startWith('sum'), shareReplay(1));
+
+	popupSumOrQuantityControl = new FormControl(<'sum' | 'quantity'>'sum');
+	popupSumOrQuantityFilter$ = this.popupSumOrQuantityControl.valueChanges.pipe(startWith('sum'), shareReplay(1));
 	goals = [];
 	goals$ = new BehaviorSubject(this.goals);
 	goalsClientFormatted: ClientGoalsDisplay[] = [];
 	goalsAgent$ = new BehaviorSubject(this.goals);
 	goalsClient$ = new BehaviorSubject<ClientGoalsDisplay[]>(this.goals);
-	goalsGroup$ = new BehaviorSubject<GroupGoalsDisplay[]>(this.goals);
+	goalsGroup$ = new BehaviorSubject<GroupGoals[]>(this.goals);
+	goalsGroupFormatted$: Observable<GroupGoalsDisplay[]> = combineLatest([this.goalsGroup$, this.sumOrQuantityFilter$]).pipe(
+		map(([goals, filter]) => {
+			const filterKeyTotal = filter === 'sum' ? 'Tot' : 'QTot';
+			const filterKeyCurrentGoal = filter === 'sum' ? 'GYaad2' : 'QYaad2';
+			const filterKeyPreviousGoal = filter === 'sum' ? 'GYaad' : 'QYaad';
+			const filterKeyLastYear = filter === 'sum' ? 'Ltot' : 'QLtot';
+
+			return goals.reduce((prev, curr) => {
+				const agent = prev.find(arr => arr?.AgentId == curr.AgentId && arr?.GroupId == curr.GroupId);
+				if (agent) {
+					agent.currentYearGoal += curr[filterKeyCurrentGoal] || curr[filterKeyPreviousGoal];
+					agent.previousYearGoal += curr[filterKeyPreviousGoal];
+					agent.total += curr[filterKeyTotal] || 0;
+					agent.lastYearTotal += curr[filterKeyLastYear] || 0;
+				} else {
+					prev.push({
+						AgentId: curr.AgentId,
+						AgentName: curr.AgentName,
+						GroupId: curr.GroupId,
+						GroupName: curr.GroupName,
+						currentYearGoal: curr[filterKeyCurrentGoal] || curr[filterKeyPreviousGoal],
+						previousYearGoal: curr[filterKeyPreviousGoal],
+						total: curr[filterKeyTotal] || 0,
+						lastYearTotal: curr[filterKeyLastYear] || 0,
+					});
+				}
+				return prev;
+			}, []);
+		}),
+	);
+	goalsGroupDisplay$ = combineLatest([this.goalsGroupFormatted$, this.searchControl$, this.sumOrQuantityFilter$]).pipe(
+		map(([goals, search]) => {
+			if (!search) return goals;
+			const pattern = () => new RegExp(search.trim().replace(/[\/*\+\-\?,]/g, ''), 'i');
+			return goals.filter(group => pattern().test(group.GroupName) || pattern().test(group.AgentName));
+		}),
+		shareReplay(1),
+	);
 	year = new Date().getFullYear();
 	shouldShowEditPopup = false;
 	goalsForm: FormGroup;
@@ -55,12 +100,36 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	resizeObservable$: Observable<Event>;
 	resizeSubscription$: Subscription = new Subscription();
 
-	selectedDrill$ = new BehaviorSubject<{ type: typeof pageMode[number]; field1: string; field2?: string }>(null);
-	goalsDrilled$ = combineLatest([this.goals$, this.selectedDrill$]).pipe(
-		map(([goals, drill]) =>
-			goals.filter(goal => goal[drill.type === 'groups' ? 'AgentId' : 'AgentCode'] === drill.field1 && (!drill.field2 || goal[drill.type === 'groups' ? 'GroupId' : 'Cl'] === drill.field2)),
-		),
+	selectedDrill$ = new BehaviorSubject<{ type: typeof pageMode[number]; field1: { value: string; text: string }; field2?: { value: string; text: string } }>(null);
+	goalsDrilled$: Observable<(GroupGoalsDisplay & { Mm: number })[]> = combineLatest([this.goals$, this.selectedDrill$, this.sumOrQuantityFilter$]).pipe(
+		map(([goals, drill]) => {
+			return drill
+				? goals.filter(
+						goal => goal[drill.type === 'groups' ? 'AgentId' : 'AgentCode'] === drill.field1.value && (!drill.field2 || goal[drill.type === 'groups' ? 'GroupId' : 'Cl'] === drill.field2.value),
+				  )
+				: goals;
+		}),
+		withLatestFrom(this.sumOrQuantityFilter$),
+		map(([goals, filter]) => {
+			const filterKeyTotal = filter === 'sum' ? 'Tot' : 'QTot';
+			const filterKeyCurrentGoal = filter === 'sum' ? 'GYaad2' : 'QYaad2';
+			const filterKeyPreviousGoal = filter === 'sum' ? 'GYaad' : 'QYaad';
+			const filterKeyLastYear = filter === 'sum' ? 'Ltot' : 'QLtot';
+
+			return goals.map((goal): GroupGoalsDisplay & GroupGoals => ({
+				...goal,
+				currentYearGoal: goal[filterKeyCurrentGoal] || goal[filterKeyPreviousGoal],
+				previousYearGoal: goal[filterKeyPreviousGoal],
+				total: goal[filterKeyTotal] || 0,
+				lastYearTotal: goal[filterKeyLastYear] || 0,
+				advancementPercentage: goal.total && goal.currentYearGoal ? (goal.total / goal.currentYearGoal) * 100 : 0,
+				growthPercentage: goal.total && goal.lastYearTotal ? (goal.total / goal.lastYearTotal) * 100 : 0,
+			}));
+		}),
+		shareReplay(1),
 	);
+
+	canChangeSumOrQuantity$ = new BehaviorSubject(false);
 
 	selectedToEdit;
 	totalYaad = 0;
@@ -81,9 +150,20 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 	Months = monthsHeb;
 
-	Loading = true;
+	pageMode$ = new BehaviorSubject<typeof pageMode[number]>('agents');
+	groupMonthsDisplay$ = combineLatest([of(monthsHeb), this.popupSumOrQuantityFilter$]).pipe(
+		map(([months, filter]) => {
+			const yaadKey = filter === 'sum' ? 'GYaad' : 'QYaad';
+			const totalKey = filter === 'sum' ? 'Ltot' : 'QLtot';
+			return months.map(month => ({
+				month,
+				yaadKey,
+				totalKey,
+			}));
+		}),
+	);
 
-	searchControl = new FormControl<string>('', { nonNullable: true });
+	Loading = true;
 
 	destroy$ = new Subject<void>();
 
@@ -91,8 +171,6 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	yearlyInputControl = new FormControl<number>(null, [Validators.min(12)]);
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
-
-	pageMode$ = new BehaviorSubject<typeof pageMode[number]>('agents');
 
 	main = true;
 
@@ -110,6 +188,10 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			return this.hasMultipleCompanies ? goals.filter(arr => +arr.cm === +cm) : goals;
 		}),
 	);
+
+	isProduction = !environment.development;
+
+	canSeeSumOrQuantityForPopup = false;
 
 	ngOnInit(): void {
 		this.isAgents = this.acr.snapshot.queryParamMap.get('type') === 'agents';
@@ -137,9 +219,14 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			this.hasMultipleCompanies = true;
 		}
 
-		if (!this.hasMultipleCompanies && environment.development) {
+		if (!this.hasMultipleCompanies && !this.isProduction) {
 			this.hasMultipleCompanies = true;
 			FormattedLog.log({ area: 'admin-goals', message: 'hasMultipleCompanies is true because of development environment' });
+		}
+
+		if (!this.isProduction) {
+			this.canSeeSumOrQuantityForPopup = true;
+			FormattedLog.log({ area: 'admin-goals', message: 'canSeeSumOrQuantityForPopup is false because of development environment' });
 		}
 
 		const [username, agentid] = ['UserName', 'AgentId'].map(key => localStorage.getItem(key));
@@ -206,7 +293,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 	handleGroupClick(row: GroupGoalsDisplay) {
 		// if (this.isAdmin) return;
-		this.selectedDrill$.next({ type: 'groups', field1: row.AgentId, field2: row.GroupId });
+		this.selectedDrill$.next({ type: 'groups', field1: { value: row.AgentId, text: row.AgentName }, field2: { value: row.GroupId, text: row.GroupName } });
 		this.main = !this.main;
 	}
 
@@ -531,10 +618,14 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 				}
 				this.goals = res.recordset as GroupGoals[];
 				this.goals$.next(this.goals);
-				const arr = this.getGroupsGoalsFormatted();
+				// const arr = this.getGroupsGoalsFormatted();
+
+				if (this.goals.length) {
+					this.canChangeSumOrQuantity$.next('QTot' in this.goals[0] || 'QYaad' in this.goals[0] || 'Qyaad2' in this.goals[0] || 'QLtot' in this.goals[0]);
+				}
 
 				this.Loading = false;
-				this.goalsGroup$.next(arr);
+				this.goalsGroup$.next(res.recordset as GroupGoals[]);
 			},
 			error: err => {
 				alert('שגיאת תקשורת, אנא נסה שנית מאוחר יותר.');
@@ -692,7 +783,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 				return;
 			}
 			if (page === 'groups') {
-				this.goalsGroup$.next(this.getGroupsGoalsFormatted());
+				// this.goalsGroup$.next(this.getGroupsGoalsFormatted());
 				return;
 			}
 
@@ -706,7 +797,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			}
 
 			if (page === 'groups') {
-				this.goalsGroup$.next(this.getGroupsGoalsFormatted().filter(group => pattern().test(group.GroupName || '') || pattern().test(group.AgentName || '')));
+				// this.goalsGroup$.next(this.getGroupsGoalsFormatted().filter(group => pattern().test(group.GroupName || '') || pattern().test(group.AgentName || '')));
 				return;
 			}
 
@@ -851,5 +942,17 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
 		return;
+	}
+
+	getYaadPercentage(index: number): number {
+		const totalKey = this.popupSumOrQuantityControl.value === 'sum' ? 'Ltot' : 'QLtot';
+		if (this.isGroups) {
+			const selected = this.selectedToEdit[index];
+			const value = this.goalsForm.controls[selected.Mm]?.value;
+			const total = selected[totalKey];
+			return isFinite(+value) ? (+value / total) * 100 : 0;
+		}
+
+		return 0;
 	}
 }

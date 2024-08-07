@@ -168,6 +168,16 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this._b2b.refreshAdmin();
 		this._dohot.resetAll();
 
+		// clean b2bsfira
+		localStorage.removeItem('StockTakeNextOrder');
+
+		//clean mfa
+		this._ss.mfaInfo = {
+			agent: '',
+			customerNumber: '',
+			mobilityPassword: '',
+		};
+
 		if (this.Admin && this.Admin.toLowerCase().includes('bi')) {
 			this.isBIUser = true;
 		}
@@ -506,7 +516,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	async updateCustomerInformation() {
 		return await new Promise<void>(resolve => {
-			this._ss.GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum }).subscribe({
+			this._ss.GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum, bypassMFA: true }).subscribe({
 				next: (res: any) => {
 					console.log('got custinfo');
 					const custinfo = res.recordset;
@@ -686,7 +696,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this._ss.closeMenu();
 		this.Loading = true;
 
-		this._ss.GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum }).subscribe(
+		this._ss.GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum, bypassMFA: true }).subscribe(
 			res => {
 				this.Loading = false;
 
@@ -773,6 +783,11 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 				}
 			}
 		}, 50);
+	}
+
+	markNextOrderAsStockTakeAndMoveToClients() {
+		localStorage.setItem('StockTakeNextOrder', '1');
+		this.MoveToClients();
 	}
 
 	handleNavigateToClientsPage(path: 'clients' | 'suppliers' = 'clients') {

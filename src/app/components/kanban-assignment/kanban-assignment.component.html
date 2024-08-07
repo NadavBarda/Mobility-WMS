@@ -37,13 +37,13 @@
 						<form [formGroup]="form" dir="rtl" class="justify-align-center gap flex-wrap" *ngSwitchCase="'wrap'">
 							<ng-container [ngSwitch]="page">
 								<ng-container *ngSwitchCase="'truck-distribution'">
-									<mat-checkbox *ngFor="let agent of agentsDistribution" color="primary" (change)="recalculateScrollEdges()" [formControlName]="agent.agentID"> {{ agent.name }}</mat-checkbox>
+									<mat-checkbox *ngFor="let agent of agents.distribution" color="primary" (change)="recalculateScrollEdges()" [formControlName]="agent.agentID"> {{ agent.name }}</mat-checkbox>
 								</ng-container>
 								<ng-container *ngSwitchCase="'truck-loading'">
-									<mat-checkbox *ngFor="let agent of agentsLoading" color="primary" (change)="recalculateScrollEdges()" [formControlName]="agent.agentID"> {{ agent.name }}</mat-checkbox>
+									<mat-checkbox *ngFor="let agent of agents.loading" color="primary" (change)="recalculateScrollEdges()" [formControlName]="agent.agentID"> {{ agent.name }}</mat-checkbox>
 								</ng-container>
 								<ng-container *ngSwitchCase="'likut'">
-									<mat-checkbox *ngFor="let agent of agentsLikut" color="primary" (change)="recalculateScrollEdges()" [formControlName]="agent.agentID"> {{ agent.name }}</mat-checkbox>
+									<mat-checkbox *ngFor="let agent of agents.likut" color="primary" (change)="recalculateScrollEdges()" [formControlName]="agent.agentID"> {{ agent.name }}</mat-checkbox>
 								</ng-container>
 							</ng-container>
 							<button mat-raised-button color="primary" (click)="handleToggleAllAgents()">בחר הכל</button>
@@ -67,14 +67,14 @@
 									<ng-container *ngSwitchCase="'truck-distribution'">
 										<mat-form-field color="primary" appearance="fill" dir="rtl">
 											<mat-select multiple formControlName="agentsArray">
-												<mat-option *ngFor="let agent of agentsDistribution" [value]="agent.agentID">{{ agent.name }}</mat-option>
+												<mat-option *ngFor="let agent of agents.distribution" [value]="agent.agentID">{{ agent.name }}</mat-option>
 											</mat-select>
 										</mat-form-field>
 									</ng-container>
 									<ng-container *ngSwitchCase="'truck-loading'">
 										<mat-form-field color="primary" appearance="fill" dir="rtl">
 											<mat-select multiple formControlName="agentsArray">
-												<mat-option *ngFor="let agent of agentsLoading" [value]="agent.agentID">{{ agent.name }}</mat-option>
+												<mat-option *ngFor="let agent of agents.loading" [value]="agent.agentID">{{ agent.name }}</mat-option>
 											</mat-select>
 										</mat-form-field>
 									</ng-container>

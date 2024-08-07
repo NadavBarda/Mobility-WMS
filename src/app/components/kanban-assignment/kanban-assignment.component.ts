@@ -4,7 +4,6 @@ import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
 import { DateFilterFn } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
-
 import { Router } from '@angular/router';
 import { BehaviorSubject, combineLatest, delay, filter, map, merge, Observable, startWith, Subject, take, takeUntil, tap } from 'rxjs';
 import {
@@ -48,6 +47,7 @@ import { KanbanAssignmentBottomSheetComponent } from './kanban-assignment-bottom
 import { KanbanAssignmentNewTaskPopupComponent } from './kanban-assignment-new-task-popup/kanban-assignment-new-task-popup.component';
 
 type AgentWithTasks<T> = { name: string; agentID: string; tasks: T[] };
+type AssignmentUsers = Users | TruckDistributionUsers | TruckLoadingUsers | LikutKanbanUsers;
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 
@@ -101,24 +101,11 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 
 	destroy$ = new Subject<void>();
 
-	// TODO write a generic function to handle these 3 similar functions
-	agentsDistribution: AgentWithTasks<TruckDistributionTaskDisplayWithAssignment>[] = this._truckDistribution.usersForAssignment$.value.map(driver => ({
-		name: driver.UserName,
-		agentID: driver.AgentID,
-		tasks: [],
-	}));
-
-	agentsLoading: AgentWithTasks<TruckLoadingTaskDisplayWithAssignment>[] = this._truckLoading.usersForAssignment$.value.map(driver => ({
-		name: driver.UserName,
-		agentID: driver.AgentID,
-		tasks: [],
-	}));
-
-	agentsLikut: AgentWithTasks<LikutTaskDisplayWithAssignment>[] = this._likut.usersForAssignment$.value.map(melaket => ({
-		name: melaket.UserName,
-		agentID: melaket.AgentID,
-		tasks: [],
-	}));
+	agents = {
+		distribution: getStartingAssignmentTasksArray<TruckDistributionTaskDisplayWithAssignment>(this._truckDistribution.usersForAssignment$.value),
+		loading: getStartingAssignmentTasksArray<TruckLoadingTaskDisplayWithAssignment>(this._truckLoading.usersForAssignment$.value),
+		likut: getStartingAssignmentTasksArray<LikutTaskDisplayWithAssignment>(this._likut.usersForAssignment$.value),
+	};
 
 	form: FormGroup<{
 		date: FormControl<Date>;
@@ -136,7 +123,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	agentsDistribution$ = combineLatest([this.allTruckDistributionTeudotDisplay$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
 		map(([tasks, selectedDate]) => {
 			tasks.sort((a, b) => a.LineNum - b.LineNum);
-			return this.agentsDistribution.map(agent => {
+			return this.agents.distribution.map(agent => {
 				return {
 					...agent,
 					tasks: tasks.filter(task => task.AssignTo === agent.agentID && Intl.DateTimeFormat('he-IL').format(new Date(task.PODDate)) === Intl.DateTimeFormat('he-IL').format(selectedDate)),
@@ -154,7 +141,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	agentsLoading$ = combineLatest([this.allTruckLoadingTeudotDisplay$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
 		map(([tasks, selectedDate]) => {
 			tasks.sort((a, b) => a.LineNum - b.LineNum);
-			return this.agentsLoading.map(agent => {
+			return this.agents.loading.map(agent => {
 				return {
 					...agent,
 					tasks: tasks.filter(task => task.AssignTo === agent.agentID && Intl.DateTimeFormat('he-IL').format(new Date(task.LoadDate)) === Intl.DateTimeFormat('he-IL').format(selectedDate)),
@@ -168,7 +155,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	agentsLikut$ = this.allLikutTeudotDisplay$.pipe(
 		map(tasks => {
 			tasks.sort((a, b) => a.LineNum - b.LineNum);
-			return this.agentsLikut.map(agent => ({
+			return this.agents.likut.map(agent => ({
 				...agent,
 				tasks: tasks.filter(task => task.AssignedTo === agent.agentID),
 			}));
@@ -566,7 +553,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	prepareData() {
 		if (this.pageMode$.value === 'truck-loading') {
 			this.form = this._fb.nonNullable.group(
-				this.agentsLoading.reduce(
+				this.agents.loading.reduce(
 					(prev, curr) => {
 						if (curr.agentID) {
 							prev[curr.agentID] = new FormControl<boolean>(true);
@@ -588,7 +575,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 			this.agentsLoading$ = combineLatest([this.allTruckLoadingTeudotDisplay$, this.form.controls.date.valueChanges.pipe(startWith(new Date()))]).pipe(
 				map(([tasks, selectedDate]) => {
 					tasks.sort((a, b) => a.LineNum - b.LineNum);
-					return this.agentsLoading.map(agent => {
+					return this.agents.loading.map(agent => {
 						return {
 							...agent,
 							tasks: tasks.filter(task => task.AssignTo === agent.agentID && Intl.DateTimeFormat('he-IL').format(new Date(task.LoadDate)) === Intl.DateTimeFormat('he-IL').format(selectedDate)),
@@ -599,7 +586,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		}
 		if (this.pageMode$.value === 'likut') {
 			this.form = this._fb.nonNullable.group(
-				this.agentsLikut.reduce(
+				this.agents.likut.reduce(
 					(prev, curr) => {
 						if (curr.agentID) {
 							prev[curr.agentID] = new FormControl<boolean>(true);
@@ -617,7 +604,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 			this.agentsLikut$ = this.allLikutTeudotDisplay$.pipe(
 				map(tasks => {
 					tasks.sort((a, b) => a.LineNum - b.LineNum);
-					return this.agentsLikut.map(agent => {
+					return this.agents.likut.map(agent => {
 						return {
 							...agent,
 							tasks: tasks.filter(task => task.AssignedTo === agent.agentID),
@@ -648,14 +635,14 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 			.pipe(takeUntil(this.destroy$))
 			.subscribe((agents: (TruckDistributionUsers | TruckLoadingUsers | LikutUsers)[]) => {
 				if (this.pageMode$.value === 'truck-distribution') {
-					this.agentsDistribution = (agents as TruckDistributionUsers[]).map(driver => ({ name: driver.UserName, agentID: driver.AgentID, tasks: [] }));
+					this.agents.distribution = getStartingAssignmentTasksArray(agents as TruckDistributionUsers[]);
 				}
 				if (this.pageMode$.value === 'truck-loading') {
-					this.agentsLoading = (agents as TruckLoadingUsers[]).map(driver => ({ name: driver.UserName, agentID: driver.AgentID, tasks: [] }));
+					this.agents.loading = getStartingAssignmentTasksArray(agents as TruckLoadingUsers[]);
 				}
 				if (this.pageMode$.value === 'likut') {
 					const agentsLikut = agents as LikutKanbanUsers[];
-					this.agentsLikut = agentsLikut.map(driver => ({ name: driver.UserName, agentID: driver.AgentID, tasks: [] }));
+					this.agents.likut = agentsLikut.map(driver => ({ name: driver.UserName, agentID: driver.AgentID, tasks: [] }));
 					for (const agent of agentsLikut) {
 						if (agent.AgentID && !this.form.controls[agent.AgentID]) {
 							//@ts-ignore
@@ -1042,12 +1029,12 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	resolveAgentsArr() {
 		switch (this.pageMode$.value) {
 			case 'truck-distribution':
-				return this.agentsDistribution;
+				return this.agents.distribution;
 
 			case 'truck-loading':
-				return this.agentsLoading;
+				return this.agents.loading;
 			case 'likut':
-				return this.agentsLikut;
+				return this.agents.likut;
 
 			default:
 				return [];
@@ -1139,4 +1126,7 @@ function updateTaskCallbacks(resolve: (value: boolean | PromiseLike<boolean>) =>
 			reject();
 		},
 	};
+}
+function getStartingAssignmentTasksArray<T>(array: Array<AssignmentUsers>): AgentWithTasks<T>[] {
+	return array.map(agent => ({ name: agent.UserName, agentID: agent.AgentID, tasks: [] }));
 }

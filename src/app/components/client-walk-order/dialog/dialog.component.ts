@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, inject, Inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ClientWalkOrder, ClientWalkOrderPossibleDays, clientWalkOrderValues } from 'src/app/Interfaces/reports';
@@ -36,7 +36,10 @@ import { dayToHebrewDay } from 'src/app/Utility/functions';
 	styles: [],
 })
 export class ClientWalkDialogComponent implements OnInit {
-	constructor(@Inject(MAT_DIALOG_DATA) public data: { day: ClientWalkOrderPossibleDays; row: ClientWalkOrder }, public dialogRef: MatDialogRef<ClientWalkDialogComponent>, private _fb: FormBuilder) {}
+	private dialogRef = inject(MatDialogRef<ClientWalkDialogComponent>);
+	private _fb = inject(FormBuilder);
+
+	constructor(@Inject(MAT_DIALOG_DATA) public data: { day: ClientWalkOrderPossibleDays; row: ClientWalkOrder }) {}
 
 	form = this._fb.nonNullable.group({
 		dayValue: ['', [Validators.pattern('^\\d{1,2}$'), Validators.max(12)]],

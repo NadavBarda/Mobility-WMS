@@ -16,7 +16,8 @@ type Icons = keyof typeof icons;
 })
 export class DohotComponent extends BaseComponent implements OnInit {
 	_user = inject(UserService);
-	constructor(public _router: Router) {
+	private _router = inject(Router);
+	constructor() {
 		super();
 	}
 

@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, Inject, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, inject, Inject, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { getSupportedInputTypes, Platform, supportsPassiveEventListeners, supportsScrollBehavior } from '@angular/cdk/platform';
 
 import { GeolocationService } from '@ng-web-apis/geolocation';
@@ -21,15 +21,14 @@ import { MatDialog } from '@angular/material/dialog';
 	styleUrls: ['./developer-info.component.scss'],
 })
 export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy {
-	constructor(
-		public platform: Platform,
-		private readonly geolocation$: GeolocationService,
-		public readonly domSanitizer: DomSanitizer,
-		private readonly changeDetectorRef: ChangeDetectorRef,
-		public _idb: IndexedDBService,
-		public device: DeviceInfoService,
-		public _ss: StoreService,
-	) {
+	platform = inject(Platform);
+	_idb = inject(IndexedDBService);
+	_device = inject(DeviceInfoService);
+	_ss = inject(StoreService);
+	private readonly _geolocation$ = inject(GeolocationService);
+	readonly domSanitizer = inject(DomSanitizer);
+	private readonly changeDetectorRef = inject(ChangeDetectorRef);
+	constructor() {
 		// const pdfWorkerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.js`;
 		// GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
 	}
@@ -231,7 +230,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 	}
 
 	getCurrentPosition() {
-		this.geolocation$.pipe(take(1)).subscribe(
+		this._geolocation$.pipe(take(1)).subscribe(
 			position => {
 				this.currentPositionUrl = this.getUrl(position);
 				this.changeDetectorRef.markForCheck();
