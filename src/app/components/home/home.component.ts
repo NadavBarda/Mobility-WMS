@@ -208,30 +208,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this._ss.AgentIdConnected = this._storage.getAndParseFromStorage('AgentId', { parseJSON: false, decompressLZ: false }) as string;
 
 		if (this._ss.CustomerInformation?.HasForceDisconnect === '1' && this._ss.AgentIdConnected) {
-			this._ss.checkCurrentLoggedStatusForUser(this._ss.AgentIdConnected).subscribe({
-				next: res => {
-					if (typeof res === 'string' || typeof res.body === 'string' || !res.body.recordset.length) {
-						return;
-					}
-
-					this.handleShouldDisconnectUser(res.body.recordset[0]);
-				},
-				error: err => {
-					this._ss
-						.GetAllAgents()
-						.pipe(takeUntil(this.destroy$))
-						.subscribe({
-							next: res => {
-								if (typeof res === 'string') return;
-								this.handleShouldDisconnectUser(res.recordset);
-							},
-							error: err => {
-								console.log(err);
-							},
-						});
-					return;
-				},
-			});
+			this._user.initiateUserLoggedStatusCheck();
 		}
 		try {
 			// samsung browser doesn't support getBattery, even if it is present in navigator. no error, just early return of ngOnInit
@@ -1122,15 +1099,5 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	openBottomSheet() {
 		this.bottomSheet.open(HomeDeveloperButtonsComponent);
-	}
-
-	handleShouldDisconnectUser(input: Users | Users[] | { Logged: string }) {
-		const user = Array.isArray(input) ? input.find(u => u.AgentID === this._ss.AgentIdConnected) : input;
-		if (this._user.shouldDisconnetUser(user)) {
-			this.LoggoutPop = true;
-			setTimeout(() => {
-				this.deleteAndReload();
-			}, 500);
-		}
 	}
 }
