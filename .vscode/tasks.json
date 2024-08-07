@@ -14,9 +14,6 @@
             "group": "none",
             "label": "dev",
             "detail": "npm run start:open",
-            "runOptions": {
-                "runOn": "folderOpen"
-            },
             "presentation": {
                 "group": "dev",
                 "clear": true
