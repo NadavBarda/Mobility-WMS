@@ -499,11 +499,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		this.orgAgents.valueChanges.pipe(startWith([]), takeUntil(this.destroy$)).subscribe(newValue => {
-			this.form.reset();
-			this._ss.AllClientsHoldSearch = 'חיפוש';
-			this.filterByOriginalAgents(newValue);
-		});
+		if (this.canFilterByOriginalAgent) {
+			this.orgAgents.valueChanges.pipe(startWith([]), takeUntil(this.destroy$)).subscribe(newValue => {
+				this.form.reset();
+				this._ss.AllClientsHoldSearch = 'חיפוש';
+				this.filterByOriginalAgents(newValue);
+			});
+		}
 
 		// filter org agents
 
