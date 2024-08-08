@@ -28,7 +28,6 @@ jobs:
 
          - name: Run script to generate presigned URL
            id: generate_url
-           #   set env variables for linux, and then run the script
            run: echo "UPLOAD_URL=$(node scripts/generate-presigned-r2-url.js)" >> $GITHUB_ENV
            continue-on-error: true
 
