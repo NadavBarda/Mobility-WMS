@@ -61,9 +61,6 @@ export class UserService {
 	}
 
 	shouldDisconnetUser(user: Users | { Logged: string }) {
-		if (environment.development) {
-			return Math.random() > 0.9;
-		}
 		const { Logged } = user;
 		return Logged === '2';
 	}
