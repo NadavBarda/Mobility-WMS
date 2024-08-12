@@ -271,6 +271,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		this._user.initiateUserLoggedStatusCheck();
+
 		if (localStorage.getItem('Updating') === null) {
 			const SpecPriceSsLocalStorage = localStorage.getItem('SpecPriceSs');
 			const AllProductsPricess = localStorage.getItem('AllProductsPricess');
