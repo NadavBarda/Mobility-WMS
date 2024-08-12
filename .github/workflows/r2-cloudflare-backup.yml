@@ -26,12 +26,9 @@ jobs:
            with:
               node-version: '20.x'
 
-         - name: Install dependencies
-           run: npm install
-
          - name: Run script to generate presigned URL
            id: generate_url
-           run: echo "UPLOAD_URL=$(node scripts/generate-presigned-r2-url.js)" >> $GITHUB_ENV
+           run: echo "UPLOAD_URL=$(npx -y generate-presigned-r2-url -b ${{ secrets.R2_BUCKET_NAME }} -a ${{ secrets.R2_ACCOUNT_ID }} -k ${{ secrets.R2_ACCESS_KEY_ID }} -s ${{ secrets.R2_SECRET_ACCESS_KEY }})" >> $GITHUB_ENV
            continue-on-error: true
 
          - name: Zip repository content
@@ -45,3 +42,11 @@ jobs:
                   --data-binary @repo-backup.zip
            env:
               UPLOAD_URL: ${{ env.UPLOAD_URL }}
+
+         - name: Notify success
+           if: success()
+           run: echo "Backup uploaded successfully."
+
+         - name: Notify failure
+           if: failure()
+           run: echo "Backup upload failed."
