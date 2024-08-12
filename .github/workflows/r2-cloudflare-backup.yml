@@ -8,9 +8,15 @@ jobs:
    build:
       runs-on: ubuntu-latest
 
+      env:
+         R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+         R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+         R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+         R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+
       steps:
          - name: Checkout code
-           uses: actions/checkout@v2
+           uses: actions/checkout@v4
            with:
               fetch-depth: 0
               ref: ${{ github.head_ref }}
@@ -22,9 +28,6 @@ jobs:
 
          - name: Install dependencies
            run: npm install
-
-         - name: Setup enviroment variables
-           run: R2_BUCKET_NAME=${{ secrets.R2_BUCKET_NAME }} && R2_ACCOUNT_ID=${{ secrets.R2_ACCOUNT_ID }} && R2_ACCESS_KEY_ID=${{ secrets.R2_ACCESS_KEY_ID }} && R2_SECRET_ACCESS_KEY=${{ secrets.R2_SECRET_ACCESS_KEY }}
 
          - name: Run script to generate presigned URL
            id: generate_url
