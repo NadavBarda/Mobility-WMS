@@ -8,12 +8,6 @@ jobs:
    build:
       runs-on: ubuntu-latest
 
-      env:
-         R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
-         R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
-         R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-         R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-
       steps:
          - name: Checkout code
            uses: actions/checkout@v4
@@ -35,7 +29,7 @@ jobs:
            run: zip -r repo-backup.zip .
 
          - name: Upload zip file
-           if: success() && steps.generate_url.outputs.UPLOAD_URL != ''
+           if: success() && ${{ env.UPLOAD_URL }} != ''
            run: |
               curl -X PUT "$UPLOAD_URL" \
                   -H "Content-Type: application/zip" \
