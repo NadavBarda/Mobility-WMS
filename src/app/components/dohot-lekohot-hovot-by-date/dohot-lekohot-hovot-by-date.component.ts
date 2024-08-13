@@ -1,4 +1,4 @@
-import { AfterViewChecked, AfterViewInit, Component, ElementRef, OnChanges, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, Component, ElementRef, inject, OnChanges, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
@@ -19,7 +19,12 @@ import { CompaniesResponse } from 'src/app/Interfaces/companies';
 	styleUrls: ['./dohot-lekohot-hovot-by-date.component.scss'],
 })
 export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
-	constructor(private _ss: StoreService, private router: Router, public _loading: LoadingService, private _router: Router, public _debtByDate: DebtByDateService) {}
+	_loading = inject(LoadingService);
+	_debtByDate = inject(DebtByDateService);
+
+	private _ss = inject(StoreService);
+	private router = inject(Router);
+	constructor() {}
 
 	navigate$: Subscription;
 
@@ -255,7 +260,7 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 
 			this._debtByDate.listenToNavigationAndResetWhenLeaving();
 
-			this._router.navigate(['client-card']);
+			this.router.navigate(['client-card']);
 		}
 	}
 

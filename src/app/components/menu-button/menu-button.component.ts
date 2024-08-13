@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { BaseComponent } from '../base-component/base.component';
 
@@ -15,7 +15,9 @@ export class MenuButtonComponent extends BaseComponent implements OnInit {
 
 	shouldFillMainColor = ['home', 'dohot', 'dohot-bizoim', 'dohot-lekohot', 'dohot-motzarim', 'admin-manage-company', 'admin-reports-company', 'likut/warehouse/actions'];
 
-	constructor(private _router: Router) {
+	private _router = inject(Router);
+
+	constructor() {
 		super();
 	}
 

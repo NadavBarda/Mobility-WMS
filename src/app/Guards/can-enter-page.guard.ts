@@ -1,3 +1,4 @@
+import { inject } from '@angular/core';
 import { Injectable } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRouteSnapshot, CanActivate, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
@@ -9,7 +10,10 @@ import { StoreService } from '../services/store.service';
 	providedIn: 'root',
 })
 export class CanEnterPageGuard implements CanActivate {
-	constructor(private _ss: StoreService, private _title: Title, private _router: Router) {}
+	private _ss = inject(StoreService);
+	private _title = inject(Title);
+	private _router = inject(Router);
+	constructor() {}
 	canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
 		if (
 			this._ss.DocType === null ||

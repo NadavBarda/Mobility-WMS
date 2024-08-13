@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
@@ -13,13 +13,17 @@ import { StoreService } from 'src/app/services/store.service';
 	styleUrls: ['./group-sales-all.component.scss'],
 })
 export class GroupSalesAllComponent implements OnInit, OnDestroy {
-	constructor(private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
+	private _ss = inject(StoreService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+
+	constructor() {}
 
 	toogleInput = false;
 	showFilterPopup = false;
 	searchActive = false;
 
-	form = this._fb.group({
+	form = this.fb.group({
 		search: '',
 		qtyOrMoney: <'qty' | 'money'>'money',
 	});

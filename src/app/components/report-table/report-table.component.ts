@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { StoreService } from 'src/app/services/store.service';
@@ -10,7 +10,9 @@ import { UtilService } from 'src/app/services/util.service';
 	styleUrls: ['./report-table.component.scss'],
 })
 export class ReportTableComponent implements OnInit, OnDestroy {
-	constructor(private _util: UtilService, private _ss: StoreService) {}
+	private _util = inject(UtilService);
+	private _ss = inject(StoreService);
+	constructor() {}
 
 	allocations = [];
 

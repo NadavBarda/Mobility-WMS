@@ -10,6 +10,8 @@ export const ALL_CLIENTSIDE_ORDER_DOCTYPES = new Set([11, 170, 171, 172, 88]);
 
 export const SPECIAL_RESERVED_ORDER_DOCTYPES = new Set([89, 90, 91, 92]);
 
+export const VAN_SALE_DOCTYPES = new Set([650, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660]);
+
 export const DOCTYPE_DEFAULT_NAME: Record<number, string> = {
 	88: 'הזמנה משריון',
 	11: 'הזמנה',

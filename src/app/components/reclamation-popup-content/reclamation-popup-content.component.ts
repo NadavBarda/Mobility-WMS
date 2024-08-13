@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, inject, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Input } from '@angular/core';
 import { decompress } from 'lz-string';
@@ -17,7 +17,10 @@ export class ReclamationPopupContentComponent implements OnInit, OnDestroy {
 	@Input() CustImageDomain: string;
 	@Input() DoctypeName: string;
 	@Output() submitted = new EventEmitter<RallyanceReclamationNewReclamationFormValues>();
-	constructor(private _fb: FormBuilder, private _reclamation: ReclamationService) {}
+
+	private fb = inject(FormBuilder);
+	private _reclamation = inject(ReclamationService);
+	constructor() {}
 
 	isBarcodePopupOpen = false;
 	supportsVideo = true;
@@ -31,7 +34,7 @@ export class ReclamationPopupContentComponent implements OnInit, OnDestroy {
 
 	reclamationReasons$ = this._reclamation.sugRecReasons$.pipe(map((reasons: RallyanceReclamationReasons[]) => reasons.filter(reason => reason.Sug === '1')));
 
-	form = this._fb.nonNullable.group({
+	form = this.fb.nonNullable.group({
 		RekID: ['', [Validators.required]],
 		SugTakala: ['', [Validators.required]],
 		AgentRemark: ['', [Validators.maxLength(200)]],

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AllDocTypes, DocTypeDefinitions, DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
-import { DEFAULT_RESERVED_ORDER_DOCTYPE, SPECIAL_REFUND_DOCTYPES, SPECIAL_RESERVED_ORDER_DOCTYPES } from '../Utility/constants-doctype';
+import { DEFAULT_RESERVED_ORDER_DOCTYPE, SPECIAL_REFUND_DOCTYPES, SPECIAL_RESERVED_ORDER_DOCTYPES, VAN_SALE_DOCTYPES } from '../Utility/constants-doctype';
 
 export const doctypeOptions = {
 	0: 'order',
@@ -105,6 +105,10 @@ export class DoctypeService {
 
 	isSpecialRefundDoctype(doctype: number | string) {
 		return SPECIAL_REFUND_DOCTYPES.has(+doctype);
+	}
+
+	isVanSaleDoctype(doctype: number | string) {
+		return VAN_SALE_DOCTYPES.has(+doctype);
 	}
 
 	isSpecialReservedDoctype(doctype: number | string): boolean {

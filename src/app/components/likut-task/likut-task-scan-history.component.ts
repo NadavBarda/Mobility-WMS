@@ -1,4 +1,4 @@
-import { Component, Inject, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Inject, OnDestroy, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Subject, takeUntil } from 'rxjs';
 import { ScanHistoryItem } from 'src/app/Interfaces/likut';
@@ -47,7 +47,10 @@ import { LikutService } from 'src/app/services/likut.service';
 	],
 })
 export class LikutTaskScanHistoryComponent implements OnInit, OnDestroy {
-	constructor(private dialogRef: MatDialogRef<LikutTaskScanHistoryComponent>, public _likut: LikutService, @Inject(MAT_DIALOG_DATA) public data: ScanHistoryItem[]) {}
+	_likut = inject(LikutService);
+	private dialogRef = inject(MatDialogRef<LikutTaskScanHistoryComponent>);
+
+	constructor(@Inject(MAT_DIALOG_DATA) public data: ScanHistoryItem[]) {}
 
 	destroy$ = new Subject<void>();
 

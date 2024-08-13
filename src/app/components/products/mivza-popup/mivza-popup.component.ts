@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, inject, Inject, OnInit } from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Mivza } from 'src/app/Interfaces/SQL-morning-responses';
 import { StoreService } from 'src/app/services/store.service';
@@ -25,12 +25,17 @@ import { ProductInfoDialogComponent } from '../product-info-dialog.component';
 		`,
 	],
 })
-export class MivzaPopupComponent {
+export class MivzaPopupComponent implements OnInit {
 	allMivza: Mivza[] = [];
 	productName = '';
-	constructor(private dialogRef: MatDialogRef<MivzaPopupComponent>, @Inject(MAT_DIALOG_DATA) private data: { mivza: Mivza[]; productName: string }, private _ss: StoreService) {
-		this.allMivza = data.mivza;
-		this.productName = data.productName;
+
+	private dialogRef = inject(MatDialogRef<MivzaPopupComponent>);
+
+	constructor(@Inject(MAT_DIALOG_DATA) private data: { mivza: Mivza[]; productName: string }) {}
+
+	ngOnInit(): void {
+		this.allMivza = this.data.mivza;
+		this.productName = this.data.productName;
 	}
 
 	onNoClick(): void {
