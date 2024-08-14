@@ -6,7 +6,7 @@ import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { catchError, from, map, Observable, switchMap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { AlertService } from 'src/app/services/alert.service';
-import { MsgType } from 'src/app/Interfaces/alerts';
+import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { environment } from 'src/environments/environment';
 import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 
@@ -441,8 +441,8 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 	newExitReprot() {
 		this.showActivityProducts = false;
-		this._alert.handleAlertLogic(MsgType.newVisit.msgType);
-		const anyAlerts = this._alert.handleFilterRelevantAlerts(MsgType.newVisit.msgType);
+		this._alert.handleAlertLogic(msgTypeTypes.newVisit);
+		const anyAlerts = this._alert.handleFilterRelevantAlerts(msgTypeTypes.newVisit);
 
 		if (!anyAlerts.length) return;
 

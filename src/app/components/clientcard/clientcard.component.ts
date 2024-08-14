@@ -7,7 +7,7 @@ import { BehaviorSubject, Subject, Subscription, takeUntil } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { MismachimService } from 'src/app/services/mismachim.service';
 import { AlertService } from 'src/app/services/alert.service';
-import { MsgType } from 'src/app/Interfaces/alerts';
+import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { Activities, AllClients, AllDocTypes } from 'src/app/Interfaces/SQL-morning-responses';
 import { DEFAULT_RETURN_DOCTYPE } from 'src/app/Utility/constants-doctype';
 import { validateMinDateForDateControl } from 'src/app/Utility/FormValidators';
@@ -172,7 +172,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 		if (!this.isPartOfPopup) {
 			this._alert.handleToggleBlurRootElement({ forceState: 'unblur' });
-			this._alert.handleAlertLogic(MsgType.clientCard.msgType);
+			this._alert.handleAlertLogic(msgTypeTypes.clientCard);
 
 			if (this._ss.CustomerInformation.StartOrderFromClientCard && this.OneClientInfo.AO !== 1 && this.OneClientInfo.AM !== 1) {
 				const doctypesave = localStorage.getItem('AllDocTypesSave');
@@ -582,7 +582,7 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 	}
 
 	handleNavigateToProductsPage() {
-		this._alert.handleAlertLogic(MsgType.enterProductsFromHour.msgType);
+		this._alert.handleAlertLogic(msgTypeTypes.enterProductsFromHour);
 		this.router.navigate(['products']);
 	}
 

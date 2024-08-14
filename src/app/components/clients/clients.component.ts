@@ -8,11 +8,11 @@ import { BehaviorSubject, catchError, of, startWith, Subject, Subscription, take
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { Time, UtilService } from 'src/app/services/util.service';
-import { MsgType } from 'src/app/Interfaces/alerts';
+import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { TextService } from 'src/app/services/text.service';
-import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
+import { AllClients, AllDocTypes } from 'src/app/Interfaces/SQL-morning-responses';
 import { AllClientsLocal } from 'src/app/Interfaces/clients';
 import { B2bService } from 'src/app/services/b2b.service';
 import { environment } from 'src/environments/environment';
@@ -25,7 +25,7 @@ import { OrderState, Product } from 'src/app/Interfaces/all-products';
 import { CreditOrderDoctypes } from 'src/app/Interfaces/credit-payment';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { DocMinTeudaService, MinDocTeudaBaseWithActionAndDoctype } from 'src/app/services/doc-min-teuda.service';
-import { DoctypeService } from 'src/app/services/doctype.service';
+import { DoctypeService, dummyDoctype } from 'src/app/services/doctype.service';
 import {
 	ALL_CLIENTSIDE_ORDER_DOCTYPES,
 	DEFAULT_DOCTYPE_BY_TYPE,
@@ -36,6 +36,7 @@ import {
 	DOCTYPE_DEFAULT_NAME,
 	SPECIAL_RESERVED_ORDER_DOCTYPES,
 	STOCKTAKE_DOCTYPE,
+	VAN_SALE_DOCTYPES,
 } from 'src/app/Utility/constants-doctype';
 import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { ReclamationService } from 'src/app/services/reclamation.service';
@@ -561,14 +562,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			await this.updateAllLocalStorage();
 			return;
 		}
-		this._alert.handleAlertLogic(MsgType.afterUpdateLocal.msgType);
+		this._alert.handleAlertLogic(msgTypeTypes.afterUpdateLocal);
 
 		// disable sendAll if profit/sendTeudaScreen alerts exist
 		// TODO remove this logic after add blocking/profit calculation to sendAll
 
-		const profitAlerts = this._alert.handleFilterRelevantAlerts(MsgType.profitPerTeuda.msgType);
-		const sendTeudaAlertWithBlock = this._alert.handleFilterRelevantAlerts(MsgType.moveToTeudaScreen.msgType).filter(t => t.JSON.block);
-		const sendTeudaAlertWithBlockTimeSensitive = this._alert.handleFilterRelevantAlerts(MsgType.moveToTeudaScreenFromHour.msgType).filter(t => t.JSON.block);
+		const profitAlerts = this._alert.handleFilterRelevantAlerts(msgTypeTypes.profitPerTeuda);
+		const sendTeudaAlertWithBlock = this._alert.handleFilterRelevantAlerts(msgTypeTypes.moveToTeudaScreen).filter(t => t.JSON.block);
+		const sendTeudaAlertWithBlockTimeSensitive = this._alert.handleFilterRelevantAlerts(msgTypeTypes.moveToTeudaScreenFromHour).filter(t => t.JSON.block);
 
 		if (profitAlerts.length + sendTeudaAlertWithBlock.length + sendTeudaAlertWithBlockTimeSensitive.length > 0) {
 			this.shouldDisableSendAllTeudot = true;
@@ -936,7 +937,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				break;
 		}
 
-		this._alert.handleAlertLogic(MsgType.enterProductsFromHour.msgType);
+		this._alert.handleAlertLogic(msgTypeTypes.enterProductsFromHour);
 		this.router.navigate(['products']);
 	}
 
@@ -1527,6 +1528,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		console.log(this.DocTypePerClient);
 
+		if (environment.development) {
+			FormattedLog.log({ area: 'OpenTeudaType', message: 'Adding Dummy Doctype' });
+
+			this.DocTypePerClient.push({
+				...dummyDoctype,
+				ClientID: ClientId,
+				DocName: 'VAN_SALE',
+				DocType: [...VAN_SALE_DOCTYPES][0],
+			} as AllDocTypes);
+		}
+
 		if (this.DocTypePerClient.length === 1) {
 			this.MoveToProductsOrderType(
 				this.DocTypePerClient[0].DocType,
@@ -1561,10 +1573,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._ss.DocTypeName = DocName;
 		this._ss.DocType = DocType;
 		this._ss.DocTypeShrion = DocTypeShrion;
-		if (environment.development && this._ss.DocTypeShrion !== 7) {
-			FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
-			this._ss.DocTypeShrion = 7;
-		}
+		// if (environment.development && this._ss.DocTypeShrion !== 7) {
+		// 	FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
+		// 	this._ss.DocTypeShrion = 7;
+		// }
 		this._ss.CheckMinPrice = CheckMinPrice;
 
 		this._ss.AllClientsHold = this.AllClients;

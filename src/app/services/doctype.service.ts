@@ -8,6 +8,23 @@ export const doctypeOptions = {
 	2: 'virtual',
 } as const;
 
+export const dummyDoctype: AllDocTypes = {
+	CheckMinPrice: 1,
+	NoObligoCheck: 0,
+	OpenBodd: 0,
+	MustCustRem1: 0,
+	MustCustRem2: 0,
+	MustCustRem3: 0,
+	MustCustRem4: 0,
+	AgentID: '',
+	ClientID: '',
+	DocType: 0,
+	DocName: 'בדיקה',
+	IsShrion: 0,
+	Company: 1,
+	Show: 1,
+};
+
 @Injectable({
 	providedIn: 'root',
 })

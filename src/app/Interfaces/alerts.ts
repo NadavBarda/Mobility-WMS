@@ -1,5 +1,5 @@
 import { environment } from 'src/environments/environment';
-import { AtLeast } from './util';
+import { AtLeast, TRecordTypeProperty } from './util';
 
 export const alertActivity = {
 	active: '0',
@@ -46,13 +46,15 @@ export const MsgType = {
 	profitPerTeuda: { msgText: 'רווחיות תעודה', msgType: '6000', options: { ...baseMessageOptions, doctypes: true, selectProfit: true, block: false } },
 } as const;
 
-type MsgTypeOptions = {
-	[K in keyof typeof MsgType as typeof MsgType[K]['msgType']]: typeof MsgType[K]['options'];
-};
+type MsgTypeKeys = keyof typeof MsgType;
 
-type MsgTypeText = {
-	[K in keyof typeof MsgType as typeof MsgType[K]['msgType']]: typeof MsgType[K]['msgText'];
-};
+export const msgTypeTypes: MsgTypeType = Object.fromEntries(Object.entries(MsgType).map(([name, msg]) => [name, msg.msgType])) as MsgTypeType;
+
+type MsgTypePropertyExtrator<K extends keyof typeof MsgType[MsgTypeKeys]> = TRecordTypeProperty<MsgTypeKeys, typeof MsgType, K>;
+
+type MsgTypeType = MsgTypePropertyExtrator<'msgType'>;
+type MsgTypeOptions = MsgTypePropertyExtrator<'options'>;
+type MsgTypeText = MsgTypePropertyExtrator<'msgText'>;
 
 export const MsgTypeOptions: MsgTypeOptions = Object.fromEntries(Object.values(MsgType).map(({ msgType, options }) => [msgType, options])) as MsgTypeOptions;
 
