@@ -36,7 +36,7 @@
 						<div style="text-decoration: underline" (click)="ShowTotal()" *ngIf="_ss.CustNum === '10259'">סה"כ</div>
 
 						<div *ngIf="_ss.CustNum !== '10259' && _ss.CustomerInformation.HeaderDisplay !== '1'">
-							<form [formGroup]="form" (change)="SearchProducts()">
+							<form [formGroup]="form" (change)="SearchProducts()" dir="rtl">
 								<select formControlName="SearchOptions" style="height: 20px; background: white">
 									<option *ngFor="let option of searchOptions" [value]="option.value">{{ option.text }}</option>
 								</select>

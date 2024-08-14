@@ -26,7 +26,7 @@ import {
 import { SpecialInfoDialogComponent } from '../specials/special-dialog.component';
 import { CustomMap, Password, UtilService } from 'src/app/services/util.service';
 import { AdminTypes } from 'src/app/Interfaces/users';
-import { MsgType } from 'src/app/Interfaces/alerts';
+import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { environment } from 'src/environments/environment';
 import { ProductInfoDialogComponent } from './product-info-dialog.component';
@@ -720,7 +720,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this._alert.handleToggleBlurRootElement({ forceState: 'unblur' });
 
-		this._alert.handleAlertLogic(MsgType.enterProducts.msgType);
+		this._alert.handleAlertLogic(msgTypeTypes.enterProducts);
 
 		if (!this._ss.allConcentratedProducts.length && this._ss.CustomerInformation.ConcentratedProducts === '1') {
 			const concentrated = localStorage.getItem('Concentrate');
@@ -2771,8 +2771,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
-		this._alert.handleAlertLogic(MsgType.moveToTeudaScreen.msgType);
-		this._alert.handleAlertLogic(MsgType.moveToTeudaScreenFromHour.msgType);
+		this._alert.handleAlertLogic(msgTypeTypes.moveToTeudaScreen);
+		this._alert.handleAlertLogic(msgTypeTypes.moveToTeudaScreenFromHour);
 
 		this.router.navigate(['teuda']);
 	}
@@ -5824,7 +5824,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (this.isCatalogAgent) number = null;
 
-		// this._alert.handleAlertLogic(MsgType.productPopupOpen);
 
 		if (this.SeeImages === 0) {
 			this.picname = new GetImageNameFromPipe(this._ss).transform(product);

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
@@ -16,7 +16,13 @@ import { DohotService } from 'src/app/services/dohot.service';
 	styleUrls: ['./dohotlekohothovot.component.scss'],
 })
 export class DohotlekohothovotComponent implements OnInit, OnDestroy {
-	constructor(private _ss: StoreService, private router: Router, private _fb: FormBuilder, public _dohot: DohotService) {}
+	_dohot = inject(DohotService);
+
+	private _ss = inject(StoreService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+
+	constructor() {}
 
 	AllClients;
 	AllClientsSearch;
@@ -25,7 +31,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	agents = this._dohot.dohotLekohotHovotControl;
 
-	form = this._fb.group({
+	form = this.fb.group({
 		ClientSearch: ['', Validators.required],
 		Company: ['', Validators.required],
 		// agents: this.agents,

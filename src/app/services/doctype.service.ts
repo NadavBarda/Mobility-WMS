@@ -1,12 +1,29 @@
 import { Injectable } from '@angular/core';
 import { AllDocTypes, DocTypeDefinitions, DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
-import { DEFAULT_RESERVED_ORDER_DOCTYPE, SPECIAL_REFUND_DOCTYPES, SPECIAL_RESERVED_ORDER_DOCTYPES } from '../Utility/constants-doctype';
+import { DEFAULT_RESERVED_ORDER_DOCTYPE, SPECIAL_REFUND_DOCTYPES, SPECIAL_RESERVED_ORDER_DOCTYPES, VAN_SALE_DOCTYPES } from '../Utility/constants-doctype';
 
 export const doctypeOptions = {
 	0: 'order',
 	1: 'return',
 	2: 'virtual',
 } as const;
+
+export const dummyDoctype: AllDocTypes = {
+	CheckMinPrice: 1,
+	NoObligoCheck: 0,
+	OpenBodd: 0,
+	MustCustRem1: 0,
+	MustCustRem2: 0,
+	MustCustRem3: 0,
+	MustCustRem4: 0,
+	AgentID: '',
+	ClientID: '',
+	DocType: 0,
+	DocName: 'בדיקה',
+	IsShrion: 0,
+	Company: 1,
+	Show: 1,
+};
 
 @Injectable({
 	providedIn: 'root',
@@ -105,6 +122,10 @@ export class DoctypeService {
 
 	isSpecialRefundDoctype(doctype: number | string) {
 		return SPECIAL_REFUND_DOCTYPES.has(+doctype);
+	}
+
+	isVanSaleDoctype(doctype: number | string) {
+		return VAN_SALE_DOCTYPES.has(+doctype);
 	}
 
 	isSpecialReservedDoctype(doctype: number | string): boolean {

@@ -3,7 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, Subject, Subscription, takeUntil } from 'rxjs';
+import { async, BehaviorSubject, interval, map, of, Subject, Subscription, switchMap, takeUntil, throwError } from 'rxjs';
 import { ReclamationReasonsResponse } from 'src/app/Interfaces/reclamations';
 import { Product } from 'src/app/Interfaces/product';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
@@ -30,6 +30,11 @@ import { LOGO_TO_DISPLAY } from 'src/startup';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { ClientService } from 'src/app/services/client.service';
 import { DailyOrder } from 'src/app/Interfaces/order';
+import { type } from 'cypress/types/jquery';
+import { environment } from 'src/environments/environment';
+import { FormattedLog } from 'src/app/Utility/FormattedConsole';
+import { LoadingService } from 'src/app/services/loading.service';
+import { SignatureComponent } from './signature/signature.component';
 
 type Heara = { text: string; id: number };
 
@@ -63,6 +68,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	private _doctypes = inject(DoctypeService);
 	private _alert = inject(AlertService);
 	private _mustIncludeProducts = inject(MustIncludeProductsService);
+	private _loading = inject(LoadingService);
 	constructor() {}
 
 	AllOrder = [];
@@ -291,6 +297,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	readonly isCreditCardOrder = this._cc.isDoctypeOfCreditTypeOrder(this._ss.DocType);
 	isCreditCardPopupOpen = false;
+
+	readonly isVanSaleOrder = this._doctypes.isVanSaleDoctype(this._ss.DocType);
 
 	readonly sendOrderText = this.isCreditCardOrder ? 'מעבר לתשלום' : 'שלח ' + this._ss.DocTypeName;
 	readonly sendOrderTextGeneric = 'שלח תעודה';
@@ -586,6 +594,41 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					this.form.controls.SupplyDate.setValue(this.SupplyDateTeuda);
 				}
 			}
+		}
+
+		// vansale block
+		if (this.isVanSaleOrder) {
+			// check teudanum duplication
+
+			this._loading.changeLoadingStatuses({ isLoading: true });
+
+			await new Promise<void>(resolve => {
+				const { TeudaNum } = this.AllOrder[0];
+				this._ss
+					.CheckConfirmedOrder(TeudaNum)
+					.pipe(
+						switchMap(res => (typeof res === 'string' ? throwError(() => new Error(res)) : of(res))),
+						takeUntil(this.destroy$),
+					)
+					.subscribe({
+						next: async res => {
+							if (res.recordset.length) {
+								this._alert.customAlertConfirmWithoutCancel('תעודה זו כבר נשלחה וקיימת במערכת, אנא התחל תעודה חדשה');
+								const identifier = 'AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company;
+
+								localStorage.removeItem(identifier);
+								this.AllOrder = this.AllOrderSwitch = this.AllProductsSearch = this.AllProducts = [];
+
+								this.router.navigate(['clients'], { replaceUrl: true });
+							}
+							return resolve();
+						},
+						error: err => {
+							return resolve();
+						},
+					});
+			});
+			this._loading.changeLoadingStatuses({ isLoading: false });
 		}
 
 		if (this._ss.CustomerInformation.SendCoordinates === '1' && navigator.geolocation?.getCurrentPosition) {
@@ -1008,6 +1051,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				break;
 		}
 
+		if (this.isVanSaleOrder) {
+			this.dialog.open(SignatureComponent);
+			return;
+		}
+
 		if (this.needsToConfirmBeforeSending) {
 			this._alert.customConfirmAlert(this._b2b.confirmBeforeSendText).then(res => {
 				if (!res) return;
@@ -1354,7 +1402,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	ResForConfirmedOrder;
 
+	isBusyPreparingAndSendingRequest = false;
+
 	SendTeuda() {
+		if (this.isBusyPreparingAndSendingRequest) return;
+		this.isBusyPreparingAndSendingRequest = true;
 		if (this._ss.DocType === null || this._ss.DocTypeName === null || this._ss.DocType === undefined || this._ss.DocTypeName === undefined) {
 			this.router.navigate(['clients']);
 			return;
@@ -1364,11 +1416,13 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		if (!docminHandle) {
 			this.NoSendTeuda();
+			this.isBusyPreparingAndSendingRequest = false;
 			return;
 		}
 
 		if (this._ss.CustomerInformation.CustChangeCss5 === '1' && this._ss.CustomerInformation.CustNum === '20001' && this._ss.HearaNewOrder2 === '') {
 			alert('אנא בחר הערה 2');
+			this.isBusyPreparingAndSendingRequest = false;
 			return;
 		}
 		if (this._ss.CustNum === '10159') {
@@ -1380,18 +1434,22 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		if (this._ss.Heara1 === 1 && this._ss.HearaNewOrder1 === '') {
 			alert('חייב להזין ' + (hasCustomRemarks ? this._ss.HearotHeadForTeuda?.[0]?.NewHeadLine || 'הערה 1' : 'הערה 1'));
+			this.isBusyPreparingAndSendingRequest = false;
 			return;
 		}
 		if (this._ss.Heara2 === 1 && this._ss.HearaNewOrder2 === '') {
 			alert('חייב להזין ' + (hasCustomRemarks ? this._ss.HearotHeadForTeuda?.[1]?.NewHeadLine || 'הערה 2' : 'הערה 2'));
+			this.isBusyPreparingAndSendingRequest = false;
 			return;
 		}
 		if (this._ss.Heara3 === 1 && this._ss.HearaNewOrder3 === '') {
 			alert('חייב להזין ' + (hasCustomRemarks ? this._ss.HearotHeadForTeuda?.[2]?.NewHeadLine || 'הערה 3' : 'הערה 3'));
+			this.isBusyPreparingAndSendingRequest = false;
 			return;
 		}
 		if (this._ss.Heara4 === 1 && this._ss.HearaNewOrder4 === '') {
 			alert('חייב להזין ' + (hasCustomRemarks ? this._ss.HearotHeadForTeuda?.[3]?.NewHeadLine || 'הערה 4' : 'הערה 4'));
+			this.isBusyPreparingAndSendingRequest = false;
 			return;
 		}
 		this.showHideFourStep = false;
@@ -1811,6 +1869,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						if (res === 'RequestError' || res === 'ConnectionError') {
 							this.orderError = true;
 							this.OrderGood = false;
+							this.isBusyPreparingAndSendingRequest = false;
 							this.DrivingTruckPop = false;
 							this.BackArrowPop = true;
 							this._ss.OrderInProcess = false;
@@ -1873,6 +1932,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							this.BackArrowPop = true;
 							this.OrderGood = true;
 							this._ss.OrderInProcess = false;
+							this.isBusyPreparingAndSendingRequest = false;
 							this.Vorder = true;
 							this._ss.TeudotDetails = null;
 							this._ss.Teudot = null;
@@ -1900,6 +1960,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						this._ss.OrderInProcess = false;
 						this._ss.canLeaveTeudaPage = true;
 
+						this.isBusyPreparingAndSendingRequest = false;
 						// localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder.map(ord => ({...ord, failed:true}))));
 					},
 				);
@@ -1929,6 +1990,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							this.DrivingTruckPop = false;
 							this.BackArrowPop = true;
 							this._ss.OrderInProcess = false;
+							this.isBusyPreparingAndSendingRequest = false;
 							this._ss.canLeaveTeudaPage = true;
 						} else {
 							if (localStorage.getItem('DailyOrder') !== null) {
@@ -1978,6 +2040,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							this._ss.OrderInProcess = false;
 							this.Vorder = true;
 							this._ss.TeudotDetails = null;
+							this.isBusyPreparingAndSendingRequest = false;
 							this._ss.Teudot = null;
 							this._ss.TeudotAll = null;
 							this.AllOrder = [];
@@ -1999,6 +2062,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 						this.orderError = true;
 						this.OrderGood = false;
 						this.DrivingTruckPop = false;
+						this.isBusyPreparingAndSendingRequest = false;
 						this.BackArrowPop = true;
 						this._ss.OrderInProcess = false;
 						this._ss.canLeaveTeudaPage = true;

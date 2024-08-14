@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { icon, IconOptions, LatLngTuple, Map, map, Marker, tileLayer } from 'leaflet';
 import { BehaviorSubject, Subject, delay, takeUntil, combineLatest } from 'rxjs';
 import { TruckDistributionMainSQL } from 'src/app/Interfaces/truck-distribution';
@@ -28,7 +28,8 @@ Marker.prototype.options.icon = iconDefault;
 	styleUrls: ['./map.component.scss'],
 })
 export class MapComponent implements AfterViewInit, OnDestroy {
-	constructor(private _marker: MarkerService, private _util: UtilService) {}
+	private _marker = inject(MarkerService);
+	constructor() {}
 
 	@Input() coordinates: MarkerInfo<TeudaMarkerPopupData>[] = [];
 	@Input() coordinatesDistribution: MarkerInfo<TruckDistributionMainSQL>[];

@@ -7,7 +7,7 @@ import { catchError, from, map, Observable, switchMap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { AlertService } from 'src/app/services/alert.service';
-import { MsgType } from 'src/app/Interfaces/alerts';
+import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { decompress } from 'lz-string';
 
 @Component({
@@ -233,8 +233,8 @@ export class ClientactivComponent implements OnInit {
 	newReport() {
 		this.refreshVisitID();
 		this.showActivityProducts = false;
-		this._alert.handleAlertLogic(MsgType.newVisit.msgType);
-		const anyAlerts = this._alert.handleFilterRelevantAlerts(MsgType.newVisit.msgType);
+		this._alert.handleAlertLogic(msgTypeTypes.newVisit);
+		const anyAlerts = this._alert.handleFilterRelevantAlerts(msgTypeTypes.newVisit);
 
 		if (!anyAlerts.length) return;
 

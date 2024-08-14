@@ -3,7 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { AlertService } from 'src/app/services/alert.service';
-import { alertActivity, MsgType } from 'src/app/Interfaces/alerts';
+import { alertActivity, MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { IsAlertActivePipe } from 'src/app/Pipes/is-alert-active.pipe';
 
 @Component({
@@ -239,8 +239,8 @@ export class Clientactiv2Component implements OnInit {
 
 	newExitReprot() {
 		this.showActivityProducts = false;
-		this._alert.handleAlertLogic(MsgType.newVisit.msgType);
-		const anyAlerts = this._alert.handleFilterRelevantAlerts(MsgType.newVisit.msgType);
+		this._alert.handleAlertLogic(msgTypeTypes.newVisit);
+		const anyAlerts = this._alert.handleFilterRelevantAlerts(msgTypeTypes.newVisit);
 
 		if (!anyAlerts.length) return;
 

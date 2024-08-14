@@ -6,7 +6,7 @@ import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, catchError, combineLatest, interval, map, Subject, take, takeUntil, throwError } from 'rxjs';
 import { Time, UtilService } from 'src/app/services/util.service';
-import { MsgType } from 'src/app/Interfaces/alerts';
+import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { LikutMainSQL, LikutDisplayMain, LikutSubSQL, LikutPath, LikutKabalaMainSQL, LikutKabalaSubSQL, LikutMekabelDisplay, NewLikutMekabelWarehouseFormResult } from 'src/app/Interfaces/likut';
@@ -530,7 +530,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				}, 300);
 			}
 		} else {
-			this._alert.handleAlertLogic(MsgType.afterUpdateLocal.msgType);
+			this._alert.handleAlertLogic(msgTypeTypes.afterUpdateLocal);
 
 			// if (environment.development) {
 			// 	const db = await this._indexedDB.getTruckDistributionDB();
@@ -592,7 +592,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	handleNavigateToProductsPage() {
-		this._alert.handleAlertLogic(MsgType.enterProductsFromHour.msgType);
+		this._alert.handleAlertLogic(msgTypeTypes.enterProductsFromHour);
 		this._router.navigate(['products']);
 	}
 

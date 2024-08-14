@@ -426,20 +426,6 @@
 						</div>
 						<div class="order-popup__row-drawer expanded rtl">
 							<div class="flex justify-center p-3 rtl">
-								<!-- <mat-form-field dir="rtl" style="text-align: right" *ngIf="_device.shouldntShowNativeControls$ | async; else nativeSelectBlock">
-									<mat-select multiple [formControl]="orgAgents">
-										<mat-option *ngFor="let agent of originalAgentsToFilterBy" [value]="agent.value">
-											{{ agent.display }}
-										</mat-option>
-									</mat-select>
-								</mat-form-field>
-								<ng-template #nativeSelectBlock>
-									<select style="min-width: 100px" multiple [formControl]="orgAgents">
-										<option *ngFor="let agent of originalAgentsToFilterBy" [value]="agent.value">
-											{{ agent.display }}
-										</option>
-									</select>
-								</ng-template> -->
 								<app-mobility-custom-select
 									[multiple]="true"
 									[values]="originalAgentsToFilterBy"

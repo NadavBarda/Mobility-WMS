@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { BehaviorSubject, catchError, combineLatest, from, map, Observable, startWith, Subject, switchMap, take } from 'rxjs';
 import { RallyanceReclamationReclamatorPatchBody, RallyanceReclamationRekStatuses } from 'src/app/Interfaces/reclamations';
@@ -14,7 +14,13 @@ import { environment } from 'src/environments/environment';
 	styleUrls: ['./reclamation-finish.component.scss'],
 })
 export class ReclamationFinishComponent implements OnInit, OnDestroy {
-	constructor(private _fb: FormBuilder, public _ss: StoreService, public _text: TextService, private _util: UtilService, public _reclamation: ReclamationService, private http: HttpClient) {}
+	_ss = inject(StoreService);
+	_text = inject(TextService);
+	_reclamation = inject(ReclamationService);
+	private _fb = inject(FormBuilder);
+	private _util = inject(UtilService);
+	private http = inject(HttpClient);
+	constructor() {}
 
 	windowWidth = innerWidth;
 
