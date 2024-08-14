@@ -31,6 +31,8 @@ import { MsgType } from 'src/app/Interfaces/alerts';
 import { ClientService } from 'src/app/services/client.service';
 import { DailyOrder } from 'src/app/Interfaces/order';
 import { type } from 'cypress/types/jquery';
+import { environment } from 'src/environments/environment';
+import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 
 type Heara = { text: string; id: number };
 
@@ -605,13 +607,21 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					)
 					.subscribe({
 						next: async res => {
+							if (environment.development) {
+								FormattedLog.log({ area: 'ngoninit', message: 'mimicking res.rescordset.length' });
+
+								this._alert.customAlertConfirmWithoutCancel('מספר תעודה זה כבר קיים במערכת. אנא נסה שוב עם מספר תעודה אחר.');
+								this.router.navigate(['products'], { replaceUrl: true });
+							}
 							if (res.recordset.length) {
 								this._alert.customAlertConfirmWithoutCancel('מספר תעודה זה כבר קיים במערכת. אנא נסה שוב עם מספר תעודה אחר.');
 								this.router.navigate(['products'], { replaceUrl: true });
-								return resolve();
 							}
+							return resolve();
 						},
-						error: err => {},
+						error: err => {
+							return resolve();
+						},
 					});
 			});
 		}
