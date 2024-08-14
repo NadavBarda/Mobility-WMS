@@ -77,7 +77,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 	ngOnInit(): void {
 		if (environment.development) {
-			FormattedLog.log({area: 'Clientactiv3Component', message: 'subscribe to form.controls.Reason.valueChanges'});
+			FormattedLog.log({ area: 'Clientactiv3Component', message: 'subscribe to form.controls.Reason.valueChanges' });
 			this.form.controls.Reason.valueChanges.subscribe(console.log);
 		}
 

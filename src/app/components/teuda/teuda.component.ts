@@ -3,7 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, Subject, Subscription, takeUntil } from 'rxjs';
+import { async, BehaviorSubject, interval, map, of, Subject, Subscription, switchMap, takeUntil, throwError } from 'rxjs';
 import { ReclamationReasonsResponse } from 'src/app/Interfaces/reclamations';
 import { Product } from 'src/app/Interfaces/product';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
@@ -30,6 +30,7 @@ import { LOGO_TO_DISPLAY } from 'src/startup';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { ClientService } from 'src/app/services/client.service';
 import { DailyOrder } from 'src/app/Interfaces/order';
+import { type } from 'cypress/types/jquery';
 
 type Heara = { text: string; id: number };
 
@@ -291,6 +292,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	readonly isCreditCardOrder = this._cc.isDoctypeOfCreditTypeOrder(this._ss.DocType);
 	isCreditCardPopupOpen = false;
+
+	readonly isVanSaleOrder = this._doctypes.isVanSaleDoctype(this._ss.DocType);
 
 	readonly sendOrderText = this.isCreditCardOrder ? 'מעבר לתשלום' : 'שלח ' + this._ss.DocTypeName;
 	readonly sendOrderTextGeneric = 'שלח תעודה';
@@ -586,6 +589,31 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					this.form.controls.SupplyDate.setValue(this.SupplyDateTeuda);
 				}
 			}
+		}
+
+		// vansale block
+		if (this.isVanSaleOrder) {
+			// check teudanum duplication
+
+			await new Promise<void>(resolve => {
+				const { TeudaNum } = this.AllOrder[0];
+				this._ss
+					.CheckConfirmedOrder(TeudaNum)
+					.pipe(
+						switchMap(res => (typeof res === 'string' ? throwError(() => new Error(res)) : of(res))),
+						takeUntil(this.destroy$),
+					)
+					.subscribe({
+						next: async res => {
+							if (res.recordset.length) {
+								this._alert.customAlertConfirmWithoutCancel('מספר תעודה זה כבר קיים במערכת. אנא נסה שוב עם מספר תעודה אחר.');
+								this.router.navigate(['products'], { replaceUrl: true });
+								return resolve();
+							}
+						},
+						error: err => {},
+					});
+			});
 		}
 
 		if (this._ss.CustomerInformation.SendCoordinates === '1' && navigator.geolocation?.getCurrentPosition) {
@@ -1006,6 +1034,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				break;
 			default:
 				break;
+		}
+
+		if (this._doctypes.isVanSaleDoctype(+this._ss.DocType)) {
+			// handle vanSale
 		}
 
 		if (this.needsToConfirmBeforeSending) {
