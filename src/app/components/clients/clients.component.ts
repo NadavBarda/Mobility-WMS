@@ -54,6 +54,7 @@ export const TEUDA_TYPES = [
 	SPECIAL_RESERVED_ORDER_DOCTYPES.toString(),
 	'777',
 	...new Array(CreditOrderDoctypes.max - CreditOrderDoctypes.min + 1).fill(0).map((_, i) => (i + CreditOrderDoctypes.min).toString()),
+	...Array.from(VAN_SALE_DOCTYPES).map(d => d.toString()),
 ];
 
 type TeudotStat = { all: number; orders: number; returns: number };

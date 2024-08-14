@@ -189,6 +189,7 @@ import { AdminGoalsReportComponent } from './components/admin-goals-report/admin
 import { TruckDistributionDriversComponent } from './components/truck-distribution-drivers/truck-distribution-drivers.component';
 import { AdminToHebrewNamePipe } from './Pipes/admin-to-hebrew-name.pipe';
 import { TruckDistributionDriversPopupComponent } from './components/truck-distribution-drivers/truck-distribution-drivers-popup/truck-distribution-drivers-popup.component';
+import { SignatureComponent } from './components/teuda/signature/signature.component';
 
 @NgModule({
 	declarations: [
@@ -360,6 +361,7 @@ import { TruckDistributionDriversPopupComponent } from './components/truck-distr
 		TruckDistributionDriversComponent,
 		AdminToHebrewNamePipe,
 		TruckDistributionDriversPopupComponent,
+  SignatureComponent,
 	],
 	imports: [
 		BrowserModule,
