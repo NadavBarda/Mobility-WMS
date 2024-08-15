@@ -1,22 +1,23 @@
-import { AfterViewInit, Component, inject, OnInit } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
+import { AfterViewInit, Component, ElementRef, Inject, inject, OnInit, ViewChild } from '@angular/core';
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import SignaturePad from 'signature_pad';
-import { SignatureService } from 'src/app/services/signature.service';
+import { AlertService } from 'src/app/services/alert.service';
 
 @Component({
 	selector: 'app-signature',
 	template: `
+		<h1 mat-dialog-title class="title" dir="rtl">חתימה</h1>
 		<div class="popup__signature-fullscreen__wrapper">
-			<canvas id="signature" width="270" (mousedown)="signatureOK = true" (pointerdown)="signatureOK = true"></canvas>
+			<canvas class="signature-canvas" #signature width="270" (mousedown)="signatureOK = true" (pointerdown)="signatureOK = true"></canvas>
 			<button class="order-step__block-button" (click)="finalizeSignature()" [ngClass]="{ 'order-step__block-button_green': signatureOK }">אשר חתימה</button>
-			<button class="order-step__block-button order-step__block-button_red" (click)="toggleSignaturePopupAndPrepareSignatureCanvas('close')">סגור</button>
+			<button class="order-step__block-button order-step__block-button_red" (click)="forgetAndClosePopup()">שכח</button>
 		</div>
 	`,
 	styleUrls: ['./signature.component.scss'],
 })
 export class SignatureComponent implements OnInit, AfterViewInit {
-	private _signature = inject(SignatureService);
 	private matDialogRef = inject(MatDialogRef);
+	private _alert = inject(AlertService);
 
 	isSignaturePopupOpen = false;
 	signatureOK = false;
@@ -25,7 +26,9 @@ export class SignatureComponent implements OnInit, AfterViewInit {
 
 	signaturePad: SignaturePad | undefined;
 
-	constructor() {}
+	constructor(@Inject(MAT_DIALOG_DATA) private data: { signature: string }) {}
+
+	@ViewChild('signature') signatureCanvas: ElementRef<HTMLCanvasElement> | undefined;
 
 	ngOnInit(): void {}
 
@@ -34,36 +37,31 @@ export class SignatureComponent implements OnInit, AfterViewInit {
 	}
 
 	finalizeSignature() {
+		if (!this.signatureOK) return;
 		this.signatureFinalized = true;
-		// this.signatureFinalizedEvent.emit(this.signaturePad.toDataURL());
-		this.toggleSignaturePopupAndPrepareSignatureCanvas('close');
+		this.toggleSignaturePopupAndPrepareSignatureCanvas();
 	}
 
-	toggleSignaturePopupAndPrepareSignatureCanvas(mode: 'open' | 'close') {
-		if (mode === 'close') {
-			if (this.signatureFinalized) {
-				this.isSignaturePopupOpen = false;
+	forgetAndClosePopup() {
+		this.signatureOK = this.signatureFinalized = false;
+		this.closePopup();
+	}
+
+	async toggleSignaturePopupAndPrepareSignatureCanvas() {
+		if (this.signatureFinalized) {
+			const confirmation = await this._alert.customConfirmAlert('האם להמשיך עם חתימה זו?');
+			if (confirmation) {
 				this.closePopup();
-				return;
 			}
-			this.isSignaturePopupOpen = this.signatureOK = false;
 			return;
 		}
-
-		if (mode === 'open') {
-			if (this.signatureFinalized) {
-				return;
-			}
-			this.isSignaturePopupOpen = true;
-
-			setTimeout(() => {
-				this.setupSignaturePad();
-			}, 0);
-		}
+		this.signatureOK = this.signatureFinalized = false;
+		this.closePopup();
+		return;
 	}
 
 	setupSignaturePad() {
-		const canvas = document.getElementById('signature') as HTMLCanvasElement | null;
+		const canvas = this.signatureCanvas?.nativeElement;
 
 		if (!canvas) {
 			this.isSignaturePopupOpen = false;
@@ -71,17 +69,32 @@ export class SignatureComponent implements OnInit, AfterViewInit {
 		}
 		this.signaturePad = new SignaturePad(canvas, {
 			backgroundColor: 'white',
-      
 		});
 
 		const ctx = canvas.getContext('2d');
 		if (!ctx) return;
+
+		if (this.data.signature) {
+			this.signaturePad
+				.fromDataURL(this.data.signature, {
+					width: 270,
+					height: 150,
+				})
+				.then(() => {
+					this.signatureOK = true;
+				});
+		}
+
 		ctx.strokeStyle = '#BADA55';
 		ctx.lineJoin = 'round';
 		ctx.lineCap = 'round';
 	}
 
 	closePopup() {
+		if (this.signatureOK) {
+			this.matDialogRef.close(this.signaturePad?.toDataURL() || '');
+			return;
+		}
 		this.matDialogRef.close();
 	}
 }

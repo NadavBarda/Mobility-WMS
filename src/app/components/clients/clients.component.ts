@@ -70,8 +70,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	_receipts = inject(ReceiptsService);
 	_b2b = inject(B2bService);
 	_device = inject(DeviceInfoService);
+	_doctype = inject(DoctypeService);
 
-	private _doctype = inject(DoctypeService);
 	private fb = inject(FormBuilder);
 	private _docMin = inject(DocMinTeudaService);
 	private _util = inject(UtilService);
@@ -200,6 +200,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	readonly alternativeProductCalculations = this._ss.CustomerInformation?.CanChangePermPrice === '1';
 
 	readonly SearchExtraTeudaTypeFromSave = this._ss.CustomerInformation?.SearchExtraTeudaTypeFromSave;
+
+	readonly showCreditInfo = this._ss.CustomerInformation?.ShowCreditInfo === '1';
+
+	readonly showObligoInfo = this._ss.CustomerInformation.ShowObligoInstead === '1';
+
+	readonly showNormalInfo = !this.showCreditInfo && !this.showObligoInfo;
 
 	shouldDisableSendAllTeudot = this._ss.CustomerInformation?.HideSendAll === '1' || false;
 
@@ -2412,6 +2418,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					arrayOfDocs = [...this._doctype.typesOfDoctypes.order, ...this._doctype.typesOfDoctypes.return, ...this._doctype.typesOfDoctypes.virtual];
 				}
 
+				arrayOfDocs = arrayOfDocs.filter(doc => !this._doctype.isVanSaleDoctype(doc));
+
 				for (const doc of arrayOfDocs) {
 					const uniqueIdentifier = ClientId + doc + company;
 					const localstorageCheck = localStorage.getItem('AllOrder' + uniqueIdentifier);
@@ -2525,6 +2533,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				break;
 			default:
 				break;
+		}
+
+		const isVanSaleOrder = this._doctype.isVanSaleDoctype(this.AllOrder[0].DocType);
+
+		if (isVanSaleOrder) {
+			alert('לא ניתן לשלוח תעודות ואן סייל ממסך הלקוחות');
+
+			this.CancelSendOpenTeudotOne();
+			return;
 		}
 
 		this.TotalSumOAllOrder = 0;
