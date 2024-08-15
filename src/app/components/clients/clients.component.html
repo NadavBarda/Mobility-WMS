@@ -906,7 +906,12 @@
 					<tr *ngFor="let sa of AllOpenTeudaArray">
 						<td style="padding-bottom: 10px; padding-top: 10px">{{ sa.Client_Name }}</td>
 						<td style="padding-bottom: 10px; padding-top: 10px">{{ sa.Type }}</td>
-						<td style="padding-bottom: 10px; padding-top: 10px"><u (click)="SendOpenTeudotOneConfirm(sa.ClientId, sa.TypeNum, sa.company, sa.Type)">שלח</u></td>
+						<td style="padding-bottom: 10px; padding-top: 10px">
+							<u *ngIf="!_doctype.isVanSaleDoctype(sa.TypeNum); else cannotSendBlock" (click)="SendOpenTeudotOneConfirm(sa.ClientId, sa.TypeNum, sa.company, sa.Type)">שלח</u>
+							<ng-template #cannotSendBlock>
+								<span> לא ניתן לשליחה ממסך זה</span>
+							</ng-template>
+						</td>
 					</tr>
 				</table>
 
@@ -992,12 +997,7 @@
 
 				<div class="product-detail-add__popup-row" *ngIf="!_receipts.receiptsWaitingToBeSent.length">
 					<h2 class="product-detail-add__popup-title" dir="rtl">
-						{{
-							allreceiptsSent
-								? 'כל הקבלות נשלחו!'
-								: 'אין
-						קבלות לשלוח '
-						}}
+						{{ allreceiptsSent ? 'כל הקבלות נשלחו!' : 'אין קבלות לשלוח ' }}
 					</h2>
 				</div>
 

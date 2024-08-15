@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, CanDeactivate, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
 import { Observable } from 'rxjs';
+import { StoreService } from '../services/store.service';
 import { TruckDistributionService } from '../services/truck-distribution.service';
 
 @Injectable({
@@ -9,6 +10,7 @@ import { TruckDistributionService } from '../services/truck-distribution.service
 export class CanLeavePageCustomGuard implements CanDeactivate<unknown> {
 	private _router = inject(Router);
 	private _truckDistribution = inject(TruckDistributionService);
+	// private
 	constructor() {}
 	canDeactivate(
 		component: unknown,

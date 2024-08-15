@@ -1061,7 +1061,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					if (!signature) return;
 
 					this.vanSaleSignature = signature;
-					this.SendTeudaFunction();
+					this.SendTeuda();
 				},
 			});
 

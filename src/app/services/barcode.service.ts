@@ -25,24 +25,24 @@ export class BarcodeService {
 		return fromEvent<KeyboardEvent>(window, 'keydown').pipe(
 			filter(e => !(e.target instanceof HTMLInputElement)),
 			scan(
-				(acc, curr) => {
-					if (curr.key.toLowerCase() === 'shift') return acc;
+				(acc, { key }) => {
+					if (key.toLowerCase() === 'shift') return acc;
 					if (!acc.done) {
-						if (curr.key === this.barcodePrefixCharacter && !acc.capture) {
+						if (key === this.barcodePrefixCharacter && !acc.capture) {
 							return { capture: true, keys: '', done: false };
 						}
-						if (curr.key === this.barcodeSuffixCharacter && acc.capture) {
+						if (key === this.barcodeSuffixCharacter && acc.capture) {
 							return { capture: false, keys: acc.keys, done: true };
 						}
 					}
 					if (acc.capture) {
-						return { capture: true, keys: acc.keys + curr.key, done: false };
+						return { capture: true, keys: acc.keys + key, done: false };
 					}
 					return acc;
 				},
 				{ capture: false, keys: '', done: false },
 			),
-			filter(acc => !acc.capture && acc.done),
+			filter(({ capture, done }) => !capture && done),
 			map(acc => {
 				acc.done = false;
 				return acc.keys;

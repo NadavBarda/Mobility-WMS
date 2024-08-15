@@ -6,10 +6,11 @@ import { AlertService } from 'src/app/services/alert.service';
 @Component({
 	selector: 'app-signature',
 	template: `
+		<h1 mat-dialog-title class="title" dir="rtl">חתימה</h1>
 		<div class="popup__signature-fullscreen__wrapper">
-			<canvas #signature width="270" (mousedown)="signatureOK = true" (pointerdown)="signatureOK = true"></canvas>
+			<canvas class="signature-canvas" #signature width="270" (mousedown)="signatureOK = true" (pointerdown)="signatureOK = true"></canvas>
 			<button class="order-step__block-button" (click)="finalizeSignature()" [ngClass]="{ 'order-step__block-button_green': signatureOK }">אשר חתימה</button>
-			<button class="order-step__block-button order-step__block-button_red" (click)="toggleSignaturePopupAndPrepareSignatureCanvas()">סגור</button>
+			<button class="order-step__block-button order-step__block-button_red" (click)="forgetAndClosePopup()">שכח</button>
 		</div>
 	`,
 	styleUrls: ['./signature.component.scss'],
@@ -36,22 +37,26 @@ export class SignatureComponent implements OnInit, AfterViewInit {
 	}
 
 	finalizeSignature() {
+		if (!this.signatureOK) return;
 		this.signatureFinalized = true;
-		// this.signatureFinalizedEvent.emit(this.signaturePad.toDataURL());
 		this.toggleSignaturePopupAndPrepareSignatureCanvas();
+	}
+
+	forgetAndClosePopup() {
+		this.signatureOK = this.signatureFinalized = false;
+		this.closePopup();
 	}
 
 	async toggleSignaturePopupAndPrepareSignatureCanvas() {
 		if (this.signatureFinalized) {
-			const confirmation = await this._alert.customConfirmAlert('האם לשלוח את התעודה?');
+			const confirmation = await this._alert.customConfirmAlert('האם להמשיך עם חתימה זו?');
 			if (confirmation) {
-				// this._signature.registerSignature(this.signaturePad.toDataURL());
 				this.closePopup();
 			}
-
 			return;
 		}
-		this.isSignaturePopupOpen = this.signatureOK = false;
+		this.signatureOK = this.signatureFinalized = false;
+		this.closePopup();
 		return;
 	}
 
