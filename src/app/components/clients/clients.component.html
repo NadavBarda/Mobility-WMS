@@ -179,32 +179,51 @@
 									*ngIf="hasBikurIcon"
 								></div>
 								<div class="shop__card-basket shop__card-basket_refresh" *ngIf="ac.DocType !== 0 && ac.AO !== 1 && ac.AM !== 1" (click)="MoveToProductsAhzara(ac)"></div>
-								<div class="shop__card-info">
-									<div class="shop__card-info-block" *ngIf="_ss.CustomerInformation.ShowObligoInstead !== '1'; else elseBlock" (click)="MoveToDailyReport({ source: 'card', client: ac })">
-										<div class="shop__card-info-text shop__card-info-text_title">הזמנה אחרונה:</div>
-										<div class="shop__card-info-text">{{ ac.Ldt }}</div>
-									</div>
-									<ng-template #elseBlock>
-										<div
-											class="shop__card-info-block"
-											(click)="MoveToClientHovot(ac.ClientId)"
-											[ngStyle]="{ border: (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) - +(ac.AddObligo || 0) >= 0 ? 'initial' : '3px solid red' }"
-										>
+								<div class="shop__card-info" style="flex: 1; justify-content: space-evenly">
+									<ng-container *ngIf="showNormalInfo">
+										<div class="shop__card-info-block" (click)="MoveToDailyReport({ source: 'card', client: ac })">
+											<div class="shop__card-info-text shop__card-info-text_title">הזמנה אחרונה:</div>
+											<div class="shop__card-info-text">{{ ac.Ldt }}</div>
+										</div>
+										<mat-divider vertical="true"></mat-divider>
+									</ng-container>
+
+									<ng-container *ngIf="showObligoInfo">
+										<div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)" [ngStyle]="{ border: (ac | openObligo) >= 0 ? 'initial' : '3px solid red' }">
 											<div class="shop__card-info-text shop__card-info-text_title">אובליגו זמין:</div>
-											<div
-												class="shop__card-info-text"
-												[ngStyle]="{ color: (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) - +(ac.AddObligo || 0) >= 0 ? '#38D88B' : 'black' }"
-												style="direction: ltr"
-											>
-												{{ (ac.CMC || 0) - (+(ac.COD || 0) + +(ac.COC || 0)) - +(ac.AddObligo || 0) }}
+											<div class="shop__card-info-text" [ngStyle]="{ color: (ac | openObligo) >= 0 ? '#38D88B' : 'black' }" style="direction: ltr">
+												{{ ac | openObligo }}
 											</div>
 										</div>
-									</ng-template>
-									<div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)" *ngIf="canSeePrices">
-										<div class="shop__card-info-text shop__card-info-text_title">חוב פתוח:</div>
-										<div class="shop__card-info-text shop__card-info-text_title" *ngIf="ac.COD <= 0" dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>
-										<div class="shop__card-info-text shop__card-info-text_title" style="color: red" *ngIf="ac.COD > 0" dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>
-									</div>
+
+										<mat-divider vertical="true"></mat-divider>
+									</ng-container>
+
+									<ng-container *ngIf="canSeePrices">
+										<div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)">
+											<div class="shop__card-info-text shop__card-info-text_title">חוב פתוח:</div>
+											<div class="shop__card-info-text shop__card-info-text_title" *ngIf="ac.COD <= 0" dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>
+											<div class="shop__card-info-text shop__card-info-text_title" style="color: red" *ngIf="ac.COD > 0" dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>
+										</div>
+										<ng-container *ngIf="showCreditInfo">
+											<mat-divider vertical="true"></mat-divider>
+											<div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)">
+												<div class="shop__card-info-text shop__card-info-text_title">אשראי:</div>
+												<div class="shop__card-info-text shop__card-info-text_title" dir="rtl">
+													<span>
+														{{ ac.CMC | number : '1.0-2' : 'en-US' }}
+													</span>
+												</div>
+											</div>
+											<mat-divider vertical="true"></mat-divider>
+											<div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)">
+												<div class="shop__card-info-text shop__card-info-text_title">אשראי מנוצל:</div>
+												<div class="shop__card-info-text shop__card-info-text_title" dir="ltr">
+													{{ ac.COD + ac.COC | number : '1.0-2' : 'en-US' }}
+												</div>
+											</div>
+										</ng-container>
+									</ng-container>
 								</div>
 								<div class="shop__card-basket" (click)="MoveToProductsAzmana(ac.ClientId, ac.company, ac.DocType, ac.DocTypeName)"></div>
 							</div>

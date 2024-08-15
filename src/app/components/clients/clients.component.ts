@@ -201,6 +201,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	readonly SearchExtraTeudaTypeFromSave = this._ss.CustomerInformation?.SearchExtraTeudaTypeFromSave;
 
+	readonly showCreditInfo = this._ss.CustomerInformation?.ShowCreditInfo === '1';
+
+	readonly showObligoInfo = this._ss.CustomerInformation.ShowObligoInstead === '1';
+
+	readonly showNormalInfo = !this.showCreditInfo && !this.showObligoInfo;
+
 	shouldDisableSendAllTeudot = this._ss.CustomerInformation?.HideSendAll === '1' || false;
 
 	location:
