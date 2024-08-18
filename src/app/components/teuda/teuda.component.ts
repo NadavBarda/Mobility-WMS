@@ -321,7 +321,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	readonly showOnlyMainRemark = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	needsToConfirmBeforeSending = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 
-	readonly blockBackPressAndKickFromPageAtEndOfProcess = this._ss.CustomerInformation.BlockBackPress === '1';
+	readonly blockBackPressAndKickFromPageAtEndOfProcess = this._ss.CustomerInformation.BlockBackPress === '1' || this._doctypes.isVanSaleDoctype(this._ss.DocType);
 
 	readonly stepThreeTitle = this.replaceStepThreeTitle ? 'הערה - כאן ניתן לכתוב בקשות מיוחדות ונשתדל להתייחס אליהן' : 'הערות';
 
@@ -1963,6 +1963,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 							}
 						}
 					}
+					if (this.isVanSaleOrder) {
+						setTimeout(() => {
+							this.router.navigate(['clients'], { replaceUrl: true });
+						}, 3000);
+					}
 				},
 				err => {
 					console.log(err);
@@ -1978,6 +1983,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 					this.isBusyPreparingAndSendingRequest = false;
 					// localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder.map(ord => ({...ord, failed:true}))));
+					if (this.isVanSaleOrder) {
+						setTimeout(() => {
+							this.router.navigate(['clients'], { replaceUrl: true });
+						}, 3000);
+					}
 				},
 			);
 		} else {
@@ -2070,7 +2080,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 								this._ss.OneClientInfo.CustDiscount = this.AllClients[x].CustDiscount;
 							}
 						}
-
+					}
+					if (this.isVanSaleOrder) {
 						setTimeout(() => {
 							this.router.navigate(['clients'], { replaceUrl: true });
 						}, 3000);
@@ -2088,6 +2099,12 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					this.BackArrowPop = true;
 					this._ss.OrderInProcess = false;
 					this._ss.canLeaveTeudaPage = true;
+
+					if (this.isVanSaleOrder) {
+						setTimeout(() => {
+							this.router.navigate(['clients'], { replaceUrl: true });
+						}, 3000);
+					}
 
 					// localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder.map(ord => ({...ord, failed:true}))));
 				},
