@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, of, startWith, Subject, Subscription, takeUntil, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, of, startWith, Subject, Subscription, switchMap, takeUntil, throwError } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { Time, UtilService } from 'src/app/services/util.service';
@@ -46,6 +46,7 @@ import { DohotService } from 'src/app/services/dohot.service';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 import { ClientService } from 'src/app/services/client.service';
+import { LoadingService } from 'src/app/services/loading.service';
 
 export const TEUDA_TYPES = [
 	DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -86,6 +87,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	private dialog = inject(MatDialog);
 	private _dohot = inject(DohotService);
 	private _client = inject(ClientService);
+	private _loading = inject(LoadingService);
 
 	constructor() {}
 
@@ -924,6 +926,48 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		return doesExistAlready;
 	}
 
+	async handleCheckForDuplicateTeudaNum(): Promise<boolean> {
+		const isVanSaleOrder = this._doctype.isVanSaleDoctype(+this._ss.DocType);
+
+		let returnValue = false;
+		if (!isVanSaleOrder) return returnValue;
+
+		this._loading.changeLoadingStatuses({ isLoading: true });
+
+		const order = localStorage.getItem('AllOrder' + this._ss.ClientForRETURN + this._ss.DocType + this._ss.CompanyNum);
+
+		if (!order) {
+			this._loading.changeLoadingStatuses({ isLoading: false });
+			return returnValue;
+		}
+		const { TeudaNum } = JSON.parse(order)[0];
+		return new Promise(resolve => {
+			this._ss
+				.CheckConfirmedOrder(TeudaNum)
+				.pipe(
+					switchMap(res => (typeof res === 'string' ? throwError(() => new Error(res)) : of(res))),
+					takeUntil(this.destroy$),
+				)
+				.subscribe({
+					next: async res => {
+						if (res.recordset.length) {
+							returnValue = true;
+							const identifier = 'AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company;
+
+							localStorage.removeItem(identifier);
+						}
+						this._loading.changeLoadingStatuses({ isLoading: false });
+						return resolve(returnValue);
+					},
+					error: err => {
+						returnValue = false;
+						this._loading.changeLoadingStatuses({ isLoading: false });
+						return resolve(returnValue);
+					},
+				});
+		});
+	}
+
 	async handleNavigateToProductsPage() {
 		const result = await this.handleCheckForDuplicateCreditOrder();
 
@@ -943,6 +987,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			default:
 				break;
 		}
+
+		try {
+			const isDuplicateTeudaNum = await this.handleCheckForDuplicateTeudaNum();
+
+			if (isDuplicateTeudaNum) {
+				window.location.reload();
+				return;
+			}
+		} catch (error) {}
 
 		this._alert.handleAlertLogic(msgTypeTypes.enterProductsFromHour);
 		this.router.navigate(['products']);
@@ -1618,11 +1671,270 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		if (this._ss.SpecPriceSs !== null) {
 			alert('מצטערים ארעה שגיאה,אנא נסה שנית');
 			window.location.reload();
-		} else {
-			if (this._ss.OneClientInfo.AO === 1 || this._ss.OneClientInfo.AM === 1) {
-				//  this.LoadingClient = true
+			return;
+		}
+		if (this._ss.OneClientInfo.AO === 1 || this._ss.OneClientInfo.AM === 1) {
+			//  this.LoadingClient = true
+
+			setTimeout(() => {
+				this.handleSettingUpItemExtraArrays();
 
 				setTimeout(() => {
+					for (let x = 0; x < this.AllClients.length; x++) {
+						if (this.AllClients[x].ClientId === ClientId) {
+							this._ss.OneClientInfo = this.AllClients[x];
+							break;
+						}
+					}
+					this._ss.ClientForRETURN = ClientId;
+
+					if (this._ss.OneClientInfo.AO === 1) {
+						this._ss.DocTypeName = 'הזמנה';
+						this._ss.DocType = 11;
+						this._ss.DocTypeShrion = 0;
+						// if (environment.development && this._ss.DocTypeShrion !== 7) {
+						// 	FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
+						// 	this._ss.DocTypeShrion = 7;
+						// }
+					}
+
+					if (this._ss.OneClientInfo.AM === 1) {
+						this._ss.DocTypeName = 'הצעת מחיר';
+						this._ss.DocType = 7;
+						this._ss.DocTypeShrion = 0;
+						// if (environment.development && this._ss.DocTypeShrion !== 7) {
+						// 	FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
+						// 	this._ss.DocTypeShrion = 7;
+						// }
+					}
+					this._ss.AllClientsHold = this.AllClients;
+					this.LoadingClient = true;
+
+					if (this._ss.CustomerInformation.LookupDoctypeBeforeEntry === '1') {
+						this.handleGetDoctypeParametersBeforeNavigateToProducts();
+					}
+					setTimeout(() => {
+						this.handleNavigateToProductsPage();
+					}, 100);
+				}, 100);
+			}, 10);
+		} else {
+			this.online = window.navigator.onLine;
+
+			for (let x = 0; x < this.AllClients.length; x++) {
+				if (this.AllClients[x].ClientId === ClientId) {
+					this._ss.OneClientInfo = this.AllClients[x];
+					break;
+				}
+			}
+			this._ss.ClientForRETURN = ClientId;
+
+			if (DocType === 0) {
+				this.shopFilterPop = true;
+				this.DocTypePerClient = [];
+
+				if (localStorage.getItem('AllDocTypesSave') !== null) {
+					this.DocTypePerClient = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave'))).filter(d => d.Company === company && d.ClientID === ClientId);
+
+					if (this._ss.isLocalhost) {
+						// this.DocTypePerClient.push({
+						// 	CheckMinPrice: 1,
+						// 	NoObligoCheck: 0,
+						// 	OpenBodd: 0,
+						// 	MustCustRem1: 0,
+						// 	MustCustRem2: 0,
+						// 	MustCustRem3: 0,
+						// 	MustCustRem4: 0,
+						// 	AgentID: '10',
+						// 	ClientID: '6404',
+						// 	DocType: RECLAMATION_RALLYANCE_DOCTYPE,
+						// 	DocName: 'רקלמציה',
+						// 	IsShrion: 0,
+						// 	Company: 1,
+						// 	Show: 1,
+						// });
+						// this.DocTypePerClient.push({
+						// 	CheckMinPrice: 1,
+						// 	NoObligoCheck: 0,
+						// 	OpenBodd: 0,
+						// 	MustCustRem1: 0,
+						// 	MustCustRem2: 0,
+						// 	MustCustRem3: 0,
+						// 	MustCustRem4: 0,
+						// 	AgentID: '16',
+						// 	ClientID: 'אורן משי נתיבות',
+						// 	DocType: 310,
+						// 	DocName: 'אשראי',
+						// 	IsShrion: 0,
+						// 	Company: 1,
+						// 	Show: 1,
+						// });
+					}
+
+					this.OpenTeudaType(ClientId);
+
+					this.paintTeudaTypesPopup(ClientId, company);
+				} else {
+					this._ss.GetDocTypePerClientAll().subscribe(
+						res => {
+							this.DocTypePerClient = [];
+							this.AllDocTypesSave = res;
+							this.AllDocTypesSave = this.AllDocTypesSave.recordset;
+
+							for (let x = 0; x < this.AllDocTypesSave.length; x++) {
+								this.AllDocTypesSave[x].Show = 1;
+							}
+
+							localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
+
+							for (let x = 0; x < this.AllDocTypesSave.length; x++) {
+								if (this.AllDocTypesSave[x].Company === company && this.AllDocTypesSave[x].ClientID === ClientId) {
+									this.DocTypePerClient.push(this.AllDocTypesSave[x]);
+								}
+							}
+
+							this.OpenTeudaType(ClientId);
+
+							this.paintTeudaTypesPopup(ClientId, company);
+						},
+						err => {
+							this._ss.GetDoTypePerClient(ClientId, company).subscribe(
+								res => {
+									this.DocTypePerClient = [];
+									this.DocTypePerClient = res;
+									this.DocTypePerClient = this.DocTypePerClient.recordset;
+									for (let x = 0; x < this.DocTypePerClient.length; x++) {
+										this.DocTypePerClient[x].Show = 1;
+									}
+
+									this.OpenTeudaType(ClientId);
+
+									this.paintTeudaTypesPopup(ClientId, company);
+								},
+								err => {
+									this.DocTypePerClient = [];
+
+									if (localStorage.getItem('hazaon') !== null) {
+										this.Hazaonvar = localStorage.getItem('hazaon');
+										this.Hazaonvar = JSON.parse(this.Hazaonvar);
+									} else {
+										this.Hazaonvar = 1;
+									}
+
+									if (localStorage.getItem('ordon') !== null) {
+										this.Ordonvar = localStorage.getItem('ordon');
+										this.Ordonvar = JSON.parse(this.Ordonvar);
+									} else {
+										this.Ordonvar = 1;
+									}
+
+									if (localStorage.getItem('reton') !== null) {
+										this.Retonvar = localStorage.getItem('reton');
+										this.Retonvar = JSON.parse(this.Retonvar);
+									} else {
+										this.Retonvar = 1;
+									}
+
+									if (this.Ordonvar === 1) {
+										this.DocTypePerClient.push({
+											DocType: 11,
+											DocName: 'הזמנה',
+											NoObligoCheck: 0,
+											Show: this.Ordonvar,
+											CheckMinPrice: 0,
+										});
+									}
+
+									if (this.Retonvar === 1) {
+										this.DocTypePerClient.push({
+											DocType: 74,
+											DocName: 'החזרה על תנאי',
+											NoObligoCheck: 0,
+											Show: this.Retonvar,
+											CheckMinPrice: 0,
+										});
+									}
+
+									if (this.Hazaonvar === 1) {
+										this.DocTypePerClient.push({
+											DocType: 7,
+											DocName: 'הצעת מחיר',
+											NoObligoCheck: 0,
+											Show: this.Hazaonvar,
+											CheckMinPrice: 0,
+										});
+									}
+
+									this.OpenTeudaType(ClientId);
+
+									this.paintTeudaTypesPopup(ClientId, company);
+								},
+							);
+						},
+					);
+				}
+				// }
+			} else {
+				if (DocType === 0) {
+					this.DocTypePerClient = [];
+
+					if (localStorage.getItem('hazaon') !== null) {
+						this.Hazaonvar = localStorage.getItem('hazaon');
+						this.Hazaonvar = JSON.parse(this.Hazaonvar);
+					} else {
+						this.Hazaonvar = 1;
+					}
+
+					if (localStorage.getItem('ordon') !== null) {
+						this.Ordonvar = localStorage.getItem('ordon');
+						this.Ordonvar = JSON.parse(this.Ordonvar);
+					} else {
+						this.Ordonvar = 1;
+					}
+
+					if (localStorage.getItem('reton') !== null) {
+						this.Retonvar = localStorage.getItem('reton');
+						this.Retonvar = JSON.parse(this.Retonvar);
+					} else {
+						this.Retonvar = 1;
+					}
+
+					if (this.Ordonvar === 1) {
+						this.DocTypePerClient.push({
+							DocType: 11,
+							DocName: 'הזמנה',
+							NoObligoCheck: 0,
+							Show: this.Ordonvar,
+							CheckMinPrice: 0,
+						});
+					}
+
+					if (this.Retonvar === 1) {
+						this.DocTypePerClient.push({
+							DocType: 74,
+							DocName: 'החזרה על תנאי',
+							NoObligoCheck: 0,
+							Show: this.Retonvar,
+							CheckMinPrice: 0,
+						});
+					}
+
+					if (this.Hazaonvar === 1) {
+						this.DocTypePerClient.push({
+							DocType: 7,
+							DocName: 'הצעת מחיר',
+							NoObligoCheck: 0,
+							Show: this.Hazaonvar,
+							CheckMinPrice: 0,
+						});
+					}
+
+					this.OpenTeudaType(ClientId);
+
+					this.paintTeudaTypesPopup(ClientId, company);
+				} else {
+					//  this.LoadingClient = true
+
 					this.handleSettingUpItemExtraArrays();
 
 					setTimeout(() => {
@@ -1634,278 +1946,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						}
 						this._ss.ClientForRETURN = ClientId;
 
-						if (this._ss.OneClientInfo.AO === 1) {
-							this._ss.DocTypeName = 'הזמנה';
-							this._ss.DocType = 11;
-							this._ss.DocTypeShrion = 0;
-							if (environment.development && this._ss.DocTypeShrion !== 7) {
-								FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
-								this._ss.DocTypeShrion = 7;
-							}
-						}
-
-						if (this._ss.OneClientInfo.AM === 1) {
-							this._ss.DocTypeName = 'הצעת מחיר';
-							this._ss.DocType = 7;
-							this._ss.DocTypeShrion = 0;
-							if (environment.development && this._ss.DocTypeShrion !== 7) {
-								FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
-								this._ss.DocTypeShrion = 7;
-							}
+						this._ss.DocTypeName = DocTypeName;
+						this._ss.DocType = DocType;
+						this._ss.DocTypeShrion = 0;
+						if (environment.development && this._ss.DocTypeShrion !== 7) {
+							FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
+							this._ss.DocTypeShrion = 7;
 						}
 						this._ss.AllClientsHold = this.AllClients;
 						this.LoadingClient = true;
-
-						if (this._ss.CustomerInformation.LookupDoctypeBeforeEntry === '1') {
-							this.handleGetDoctypeParametersBeforeNavigateToProducts();
-						}
 						setTimeout(() => {
 							this.handleNavigateToProductsPage();
 						}, 100);
 					}, 100);
-				}, 10);
-			} else {
-				this.online = window.navigator.onLine;
-
-				for (let x = 0; x < this.AllClients.length; x++) {
-					if (this.AllClients[x].ClientId === ClientId) {
-						this._ss.OneClientInfo = this.AllClients[x];
-						break;
-					}
-				}
-				this._ss.ClientForRETURN = ClientId;
-
-				if (DocType === 0) {
-					this.shopFilterPop = true;
-					this.DocTypePerClient = [];
-
-					if (localStorage.getItem('AllDocTypesSave') !== null) {
-						this.DocTypePerClient = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave'))).filter(d => d.Company === company && d.ClientID === ClientId);
-
-						if (this._ss.isLocalhost) {
-							// this.DocTypePerClient.push({
-							// 	CheckMinPrice: 1,
-							// 	NoObligoCheck: 0,
-							// 	OpenBodd: 0,
-							// 	MustCustRem1: 0,
-							// 	MustCustRem2: 0,
-							// 	MustCustRem3: 0,
-							// 	MustCustRem4: 0,
-							// 	AgentID: '10',
-							// 	ClientID: '6404',
-							// 	DocType: RECLAMATION_RALLYANCE_DOCTYPE,
-							// 	DocName: 'רקלמציה',
-							// 	IsShrion: 0,
-							// 	Company: 1,
-							// 	Show: 1,
-							// });
-							// this.DocTypePerClient.push({
-							// 	CheckMinPrice: 1,
-							// 	NoObligoCheck: 0,
-							// 	OpenBodd: 0,
-							// 	MustCustRem1: 0,
-							// 	MustCustRem2: 0,
-							// 	MustCustRem3: 0,
-							// 	MustCustRem4: 0,
-							// 	AgentID: '16',
-							// 	ClientID: 'אורן משי נתיבות',
-							// 	DocType: 310,
-							// 	DocName: 'אשראי',
-							// 	IsShrion: 0,
-							// 	Company: 1,
-							// 	Show: 1,
-							// });
-						}
-
-						this.OpenTeudaType(ClientId);
-
-						this.paintTeudaTypesPopup(ClientId, company);
-					} else {
-						this._ss.GetDocTypePerClientAll().subscribe(
-							res => {
-								this.DocTypePerClient = [];
-								this.AllDocTypesSave = res;
-								this.AllDocTypesSave = this.AllDocTypesSave.recordset;
-
-								for (let x = 0; x < this.AllDocTypesSave.length; x++) {
-									this.AllDocTypesSave[x].Show = 1;
-								}
-
-								localStorage.setItem('AllDocTypesSave', compress(JSON.stringify(this.AllDocTypesSave)));
-
-								for (let x = 0; x < this.AllDocTypesSave.length; x++) {
-									if (this.AllDocTypesSave[x].Company === company && this.AllDocTypesSave[x].ClientID === ClientId) {
-										this.DocTypePerClient.push(this.AllDocTypesSave[x]);
-									}
-								}
-
-								this.OpenTeudaType(ClientId);
-
-								this.paintTeudaTypesPopup(ClientId, company);
-							},
-							err => {
-								this._ss.GetDoTypePerClient(ClientId, company).subscribe(
-									res => {
-										this.DocTypePerClient = [];
-										this.DocTypePerClient = res;
-										this.DocTypePerClient = this.DocTypePerClient.recordset;
-										for (let x = 0; x < this.DocTypePerClient.length; x++) {
-											this.DocTypePerClient[x].Show = 1;
-										}
-
-										this.OpenTeudaType(ClientId);
-
-										this.paintTeudaTypesPopup(ClientId, company);
-									},
-									err => {
-										this.DocTypePerClient = [];
-
-										if (localStorage.getItem('hazaon') !== null) {
-											this.Hazaonvar = localStorage.getItem('hazaon');
-											this.Hazaonvar = JSON.parse(this.Hazaonvar);
-										} else {
-											this.Hazaonvar = 1;
-										}
-
-										if (localStorage.getItem('ordon') !== null) {
-											this.Ordonvar = localStorage.getItem('ordon');
-											this.Ordonvar = JSON.parse(this.Ordonvar);
-										} else {
-											this.Ordonvar = 1;
-										}
-
-										if (localStorage.getItem('reton') !== null) {
-											this.Retonvar = localStorage.getItem('reton');
-											this.Retonvar = JSON.parse(this.Retonvar);
-										} else {
-											this.Retonvar = 1;
-										}
-
-										if (this.Ordonvar === 1) {
-											this.DocTypePerClient.push({
-												DocType: 11,
-												DocName: 'הזמנה',
-												NoObligoCheck: 0,
-												Show: this.Ordonvar,
-												CheckMinPrice: 0,
-											});
-										}
-
-										if (this.Retonvar === 1) {
-											this.DocTypePerClient.push({
-												DocType: 74,
-												DocName: 'החזרה על תנאי',
-												NoObligoCheck: 0,
-												Show: this.Retonvar,
-												CheckMinPrice: 0,
-											});
-										}
-
-										if (this.Hazaonvar === 1) {
-											this.DocTypePerClient.push({
-												DocType: 7,
-												DocName: 'הצעת מחיר',
-												NoObligoCheck: 0,
-												Show: this.Hazaonvar,
-												CheckMinPrice: 0,
-											});
-										}
-
-										this.OpenTeudaType(ClientId);
-
-										this.paintTeudaTypesPopup(ClientId, company);
-									},
-								);
-							},
-						);
-					}
-					// }
-				} else {
-					if (DocType === 0) {
-						this.DocTypePerClient = [];
-
-						if (localStorage.getItem('hazaon') !== null) {
-							this.Hazaonvar = localStorage.getItem('hazaon');
-							this.Hazaonvar = JSON.parse(this.Hazaonvar);
-						} else {
-							this.Hazaonvar = 1;
-						}
-
-						if (localStorage.getItem('ordon') !== null) {
-							this.Ordonvar = localStorage.getItem('ordon');
-							this.Ordonvar = JSON.parse(this.Ordonvar);
-						} else {
-							this.Ordonvar = 1;
-						}
-
-						if (localStorage.getItem('reton') !== null) {
-							this.Retonvar = localStorage.getItem('reton');
-							this.Retonvar = JSON.parse(this.Retonvar);
-						} else {
-							this.Retonvar = 1;
-						}
-
-						if (this.Ordonvar === 1) {
-							this.DocTypePerClient.push({
-								DocType: 11,
-								DocName: 'הזמנה',
-								NoObligoCheck: 0,
-								Show: this.Ordonvar,
-								CheckMinPrice: 0,
-							});
-						}
-
-						if (this.Retonvar === 1) {
-							this.DocTypePerClient.push({
-								DocType: 74,
-								DocName: 'החזרה על תנאי',
-								NoObligoCheck: 0,
-								Show: this.Retonvar,
-								CheckMinPrice: 0,
-							});
-						}
-
-						if (this.Hazaonvar === 1) {
-							this.DocTypePerClient.push({
-								DocType: 7,
-								DocName: 'הצעת מחיר',
-								NoObligoCheck: 0,
-								Show: this.Hazaonvar,
-								CheckMinPrice: 0,
-							});
-						}
-
-						this.OpenTeudaType(ClientId);
-
-						this.paintTeudaTypesPopup(ClientId, company);
-					} else {
-						//  this.LoadingClient = true
-
-						this.handleSettingUpItemExtraArrays();
-
-						setTimeout(() => {
-							for (let x = 0; x < this.AllClients.length; x++) {
-								if (this.AllClients[x].ClientId === ClientId) {
-									this._ss.OneClientInfo = this.AllClients[x];
-									break;
-								}
-							}
-							this._ss.ClientForRETURN = ClientId;
-
-							this._ss.DocTypeName = DocTypeName;
-							this._ss.DocType = DocType;
-							this._ss.DocTypeShrion = 0;
-							if (environment.development && this._ss.DocTypeShrion !== 7) {
-								FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
-								this._ss.DocTypeShrion = 7;
-							}
-							this._ss.AllClientsHold = this.AllClients;
-							this.LoadingClient = true;
-							setTimeout(() => {
-								this.handleNavigateToProductsPage();
-							}, 100);
-						}, 100);
-					}
 				}
 			}
 		}
