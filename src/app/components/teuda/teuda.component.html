@@ -923,9 +923,12 @@
 								<img src="/assets/images/basket/process/error.gif" alt="photo" />
 							</div>
 						</div>
-						<div class="row">
-							<button class="order-process__button" (click)="ClientsPageError()">{{ isCatalogAgent ? 'חזרה' : 'המשך ללקוח הבא' }}</button>
-						</div>
+
+						<ng-container *ngIf="!isVanSaleOrder">
+							<div class="row">
+								<button class="order-process__button" (click)="ClientsPageError()">{{ isCatalogAgent ? 'חזרה' : 'המשך ללקוח הבא' }}</button>
+							</div>
+						</ng-container>
 					</div>
 				</div>
 			</ng-template>
