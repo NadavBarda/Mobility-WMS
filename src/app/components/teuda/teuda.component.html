@@ -898,13 +898,15 @@
 								<img src="/assets/images/basket/process/save.gif" alt="photo" />
 							</div>
 						</div>
-						<div class="row">
-							<button class="order-process__button" (click)="ClientsPage()" *ngIf="OrderGood === true && !isB2BAgent && !isCatalogAgent">המשך ללקוח הבא</button>
-							<button class="order-process__button" (click)="ClientsPage()" *ngIf="OrderGood === true && (isB2BAgent || isCatalogAgent)">חזרה</button>
-						</div>
-						<div class="row">
-							<button class="order-process__button" (click)="MoveToDailyReport()" *ngIf="OrderGood === true && !isB2BAgent && !isCatalogAgent && !isRallyanceReclamation">צפה בתעודה</button>
-						</div>
+						<ng-container *ngIf="!isVanSaleOrder">
+							<div class="row">
+								<button class="order-process__button" (click)="ClientsPage()" *ngIf="OrderGood === true && !isB2BAgent && !isCatalogAgent">המשך ללקוח הבא</button>
+								<button class="order-process__button" (click)="ClientsPage()" *ngIf="OrderGood === true && (isB2BAgent || isCatalogAgent)">חזרה</button>
+							</div>
+							<div class="row">
+								<button class="order-process__button" (click)="MoveToDailyReport()" *ngIf="OrderGood === true && !isB2BAgent && !isCatalogAgent && !isRallyanceReclamation">צפה בתעודה</button>
+							</div>
+						</ng-container>
 						<!-- <div class="row">
 						  <div class="order-process__text">הצג את {{this._ss.DocTypeName}}</div>
 						</div> -->
@@ -921,9 +923,12 @@
 								<img src="/assets/images/basket/process/error.gif" alt="photo" />
 							</div>
 						</div>
-						<div class="row">
-							<button class="order-process__button" (click)="ClientsPageError()">{{ isCatalogAgent ? 'חזרה' : 'המשך ללקוח הבא' }}</button>
-						</div>
+
+						<ng-container *ngIf="!isVanSaleOrder">
+							<div class="row">
+								<button class="order-process__button" (click)="ClientsPageError()">{{ isCatalogAgent ? 'חזרה' : 'המשך ללקוח הבא' }}</button>
+							</div>
+						</ng-container>
 					</div>
 				</div>
 			</ng-template>
