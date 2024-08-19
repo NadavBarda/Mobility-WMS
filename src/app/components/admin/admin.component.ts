@@ -65,13 +65,19 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	hasNotFulfilled = false;
 
-	hasBikurimPlannedVsUnplanned = this._ss.CustomerInformation.VisitsPlannedVsUnplanned === '1';
+	hiddenReports: Record<string, boolean> = {};
 
-	hasMustIncludeProducts = this._ss.CustomerInformation.MustIncludeProducts === '1';
+	readonly hasBikurimPlannedVsUnplanned = this._ss.CustomerInformation.VisitsPlannedVsUnplanned === '1';
 
-	hasTeudotForConfirm = this._ss.CustomerInformation.EditTeuda === '3';
+	readonly hasMustIncludeProducts = this._ss.CustomerInformation.MustIncludeProducts === '1';
 
-	isDevelopment = environment.development;
+	readonly hasTeudotForConfirm = this._ss.CustomerInformation.EditTeuda === '3';
+
+	readonly canGenerateTemporaryPassword = this._ss.CustomerInformation.TemporaryPassword === '1';
+
+	readonly hasReceipts = this._receipts.hasReceipts;
+
+	readonly isDevelopment = environment.development;
 
 	alternativeAdminLayoutItems: { path: string; text: string; icon: keyof typeof icons }[] = [
 		{ path: 'admin-reports-company', text: 'דוחות חברה' },
@@ -109,22 +115,19 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 		}
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (!this._ss.CustomerInformation) {
-			this.router.navigate(['login']);
-		}
-
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
+		if (!this._ss.CustomerInformation || localStorage.getItem('UserName') === null || localStorage.getItem('AgentId') === null) {
 			this.router.navigate(['login']);
 			return;
 		}
+
+		this._ss.UserNameConnected = localStorage.getItem('UserName');
+		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		this._receipts.refreshReceiptsParameters();
 		this._visits.resetAll();
 		this._dohot.resetAll();
+		this.populateHiddenReports();
 
 		// if (environment.development) {
 		// 	this.hasYaadGvia = true;
@@ -221,32 +224,8 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.destroy$.complete();
 	}
 
-	public MoveToClients() {
-		this.router.navigate(['clients']);
-	}
-
-	public BackToHome() {
-		this.router.navigate(['home']);
-	}
-
 	public BackToDohot() {
 		history.back();
-	}
-
-	public MoveToDashbord() {
-		this.router.navigate(['mobilitydashbord']);
-	}
-
-	public MoveToadminbizoahevra() {
-		this.router.navigate(['admin-bizoa-hevra']);
-	}
-
-	public MoveToadminbizoaazmanot() {
-		this.router.navigate(['admin-bizoa-azmanot']);
-	}
-
-	public MoveToadmindohotproducts() {
-		this.router.navigate(['admin-dohot-products']);
 	}
 
 	public CompanyChoosen(company) {
@@ -290,6 +269,16 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 			}
 		} else {
 			this.router.navigate([navPath]);
+		}
+	}
+
+	private populateHiddenReports() {
+		if (!this._ss.CustomerInformation.HiddenAdminReports || this._ss.CustomerInformation.HiddenAdminReports === '0') return;
+
+		const hiddenReports = this._ss.CustomerInformation.HiddenAdminReports.split('_');
+
+		for (const report of hiddenReports) {
+			this.hiddenReports[report] = true;
 		}
 	}
 }
