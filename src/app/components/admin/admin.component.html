@@ -32,14 +32,18 @@
 				<ng-template #alternativeAdminReportsBlock>
 					<!-- <app-barcode-reader></app-barcode-reader> -->
 					<div class="report-dashboard__row row" style="position: relative; bottom: 55px">
-						<div class="report-dashboard__item report-dashboard__item_products col" (click)="MoveToadminbizoahevra()">
+						<div class="report-dashboard__item report-dashboard__item_products col" *ngIf="!hiddenReports['admin-bizoa-hevra']" (click)="router.navigate(['admin-bizoa-hevra'])">
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">ביצועים חברה</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_products col" *ngIf="hasInvoiceQuery" (click)="router.navigate(['daily-invoices-admin'])">
+						<div
+							class="report-dashboard__item report-dashboard__item_products col"
+							*ngIf="hasInvoiceQuery && !hiddenReports['daily-invoices-admin']"
+							(click)="router.navigate(['daily-invoices-admin'])"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
@@ -48,7 +52,7 @@
 
 						<div
 							class="report-dashboard__item report-dashboard__item_products col"
-							*ngIf="_ss.CustomerInformation.ReportsOptions === '2' || _ss.CustomerInformation.ReportsOptions === '3'"
+							*ngIf="(_ss.CustomerInformation.ReportsOptions === '2' || _ss.CustomerInformation.ReportsOptions === '3') && !hiddenReports['reports/sales-vs-returns']"
 							(click)="router.navigate(['reports', 'sales-vs-returns'])"
 						>
 							<div class="report-dashboard__item-photo image">
@@ -57,61 +61,73 @@
 							<span class="report-dashboard__item-text">מכירות מול חזרות</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['graph'])">
+						<div class="report-dashboard__item report-dashboard__item_performence col" *ngIf="!hiddenReports['graph']" (click)="router.navigate(['graph'])">
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">גרף</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_products col" (click)="checkIfHasMultipleCompanys('admin-bizoa-teudot')">
+						<div class="report-dashboard__item report-dashboard__item_products col" *ngIf="!hiddenReports['admin-bizoa-teudot']" (click)="checkIfHasMultipleCompanys('admin-bizoa-teudot')">
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">ביצועים תעודות</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_products col" *ngIf="hasUndeliveredEndpoint" (click)="checkIfHasMultipleCompanys('admin-bizoa-teudot-undelivered')">
+						<div
+							class="report-dashboard__item report-dashboard__item_products col"
+							*ngIf="hasUndeliveredEndpoint && !hiddenReports['admin-bizoa-teudot-undelivered']"
+							(click)="checkIfHasMultipleCompanys('admin-bizoa-teudot-undelivered')"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">דוח לא סופק</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="MoveToadminbizoaazmanot()">
+						<div class="report-dashboard__item report-dashboard__item_performence col" *ngIf="!hiddenReports['admin-bizoa-azmanot']" (click)="router.navigate(['admin-bizoa-azmanot'])">
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">ביצועים הזמנות</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['bizoim-lekohot-year-admin'])">
+						<div
+							class="report-dashboard__item report-dashboard__item_performence col"
+							*ngIf="!hiddenReports['bizoim-lekohot-year-admin']"
+							(click)="router.navigate(['bizoim-lekohot-year-admin'])"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">ביצועים לקוחות</span>
 						</div>
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['dohot-bizoim-gvia-admin'])">
+						<div class="report-dashboard__item report-dashboard__item_performence col" *ngIf="!hiddenReports['dohot-bizoim-gvia-admin']" (click)="router.navigate(['dohot-bizoim-gvia-admin'])">
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">ביצועים גבייה</span>
 						</div>
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['dohot-lekohot-hovot-admin'])">
+						<div
+							class="report-dashboard__item report-dashboard__item_performence col"
+							*ngIf="!hiddenReports['dohot-lekohot-hovot-admin']"
+							(click)="router.navigate(['dohot-lekohot-hovot-admin'])"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">ריכוז חובות</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="MoveToadmindohotproducts()">
+						<div class="report-dashboard__item report-dashboard__item_performence col" *ngIf="!hiddenReports['admin-dohot-products']" (click)="router.navigate(['admin-dohot-products'])">
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">התפלגות מכירות פריט-לקוח</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="MoveToDashbord()">
+						<div class="report-dashboard__item report-dashboard__item_performence col" *ngIf="!hiddenReports['mobilitydashbord']" (click)="router.navigate(['mobilitydashbord'])">
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
@@ -120,7 +136,7 @@
 
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
-							*ngIf="_ss.CustomerInformation.B2BOptions === '1' || _ss.CustomerInformation.B2BOptions === '2'"
+							*ngIf="(_ss.CustomerInformation.B2BOptions === '1' || _ss.CustomerInformation.B2BOptions === '2') && !hiddenReports['mobilitydashbord-B2B']"
 							(click)="router.navigate(['mobilitydashbord-B2B'])"
 						>
 							<div class="report-dashboard__item-photo image">
@@ -129,20 +145,24 @@
 							<span class="report-dashboard__item-text">תמונת מצב - B2B</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['admin-activ'])">
+						<div class="report-dashboard__item report-dashboard__item_performence col" *ngIf="!hiddenReports['admin-activ']" (click)="router.navigate(['admin-activ'])">
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">ביקורים</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_performence col" *ngIf="hasBikurimPlannedVsUnplanned" (click)="router.navigate(['planned-vs-unplanned-admin'])">
+						<div
+							class="report-dashboard__item report-dashboard__item_performence col"
+							*ngIf="hasBikurimPlannedVsUnplanned && !hiddenReports['planned-vs-unplanned-admin']"
+							(click)="router.navigate(['planned-vs-unplanned-admin'])"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">ביקורים - תיכנון מול ביצוע</span>
 						</div>
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['admin-users'])">
+						<div class="report-dashboard__item report-dashboard__item_performence col" *ngIf="!hiddenReports['admin-users']" (click)="router.navigate(['admin-users'])">
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
@@ -173,7 +193,11 @@
 							<span class="report-dashboard__item-text">ניהול יעדי מחלקות</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_products col" *ngIf="hasBrandsTablesAndQuery" (click)="router.navigate(['reports/brands-admin'])">
+						<div
+							class="report-dashboard__item report-dashboard__item_products col"
+							*ngIf="hasBrandsTablesAndQuery && !hiddenReports['reports/brands-admin']"
+							(click)="router.navigate(['reports/brands-admin'])"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
@@ -182,7 +206,7 @@
 
 						<div
 							class="report-dashboard__item report-dashboard__item_products col"
-							*ngIf="_ss.CustomerInformation.ReportsOptions === '1' || _ss.CustomerInformation.ReportsOptions === '3'"
+							*ngIf="(_ss.CustomerInformation.ReportsOptions === '1' || _ss.CustomerInformation.ReportsOptions === '3') && !hiddenReports['reports/group-sales-admin']"
 							(click)="router.navigate(['reports/group-sales-admin'])"
 						>
 							<div class="report-dashboard__item-photo image">
@@ -198,7 +222,11 @@
 							<span class="report-dashboard__item-text">ביצועים מחלקות</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['dashboard-receipts'])" *ngIf="_receipts.hasReceipts">
+						<div
+							class="report-dashboard__item report-dashboard__item_performence col"
+							(click)="router.navigate(['dashboard-receipts'])"
+							*ngIf="hasReceipts && !hiddenReports['dashboard-receipts']"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
@@ -207,8 +235,8 @@
 
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
-							(click)="router.navigate(['reports/agent-sales-products-quantities-admin'])"
-							*ngIf="hasAgentSalesProductsQuantitiesDates"
+							(click)="router.navigate(['reports', 'agent-sales-products-quantities-admin'])"
+							*ngIf="hasAgentSalesProductsQuantitiesDates && !hiddenReports['reports/agent-sales-products-quantities-admin']"
 						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
@@ -218,8 +246,8 @@
 
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
-							(click)="router.navigate(['reports/agent-sales-orders-quantities-admin'])"
-							*ngIf="hasAgentSalesOrdersQuantitiesDates"
+							(click)="router.navigate(['reports', 'agent-sales-orders-quantities-admin'])"
+							*ngIf="hasAgentSalesOrdersQuantitiesDates && !hiddenReports['reports/agent-sales-orders-quantities-admin']"
 						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
@@ -230,7 +258,7 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
 							(click)="checkIfHasMultipleCompanys('temporary-password')"
-							*ngIf="_ss.CustomerInformation.TemporaryPassword === '1'"
+							*ngIf="canGenerateTemporaryPassword && !hiddenReports['temporary-password']"
 						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
@@ -238,48 +266,68 @@
 							<span class="report-dashboard__item-text">סיסמה זמנית</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['specials'])" *ngIf="hasSpecials">
+						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['specials'])" *ngIf="hasSpecials && !hiddenReports['specials']">
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">ניהול מבצעים</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['admin', 'allocation-per-agent'])" *ngIf="hasAllocations">
+						<div
+							class="report-dashboard__item report-dashboard__item_performence col"
+							(click)="router.navigate(['admin', 'allocation-per-agent'])"
+							*ngIf="hasAllocations && !hiddenReports['admin/allocation-per-agent']"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">הקצאות סוכנים</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['agent-gvia'])" *ngIf="hasAgentGvia">
+						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['agent-gvia'])" *ngIf="hasAgentGvia && !hiddenReports['agent-gvia']">
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">לקוחות לגבייה</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['reports', 'yaad-gvia-admin'])" *ngIf="hasYaadGvia">
+						<div
+							class="report-dashboard__item report-dashboard__item_performence col"
+							(click)="router.navigate(['reports', 'yaad-gvia-admin'])"
+							*ngIf="hasYaadGvia && !hiddenReports['reports/yaad-gvia-admin']"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">יעדי גבייה</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['admin', 'manage-alerts'])" *ngIf="hasAlerts">
+						<div
+							class="report-dashboard__item report-dashboard__item_performence col"
+							(click)="router.navigate(['admin', 'manage-alerts'])"
+							*ngIf="hasAlerts && !hiddenReports['admin/manage-alerts']"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">ניהול התראות</span>
 						</div>
 
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['admin', 'client-walk-order'])" *ngIf="hasClientWalkOrder">
+						<div
+							class="report-dashboard__item report-dashboard__item_performence col"
+							(click)="router.navigate(['admin', 'client-walk-order'])"
+							*ngIf="hasClientWalkOrder && !hiddenReports['admin/client-walk-order']"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">ניהול תיכנון מסלול</span>
 						</div>
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['admin', 'manage-must-include-products'])" *ngIf="hasMustIncludeProducts">
+						<div
+							class="report-dashboard__item report-dashboard__item_performence col"
+							(click)="router.navigate(['admin', 'manage-must-include-products'])"
+							*ngIf="hasMustIncludeProducts && !hiddenReports['admin/manage-must-include-products']"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
@@ -289,20 +337,28 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
 							(click)="router.navigate(['reports', 'concentrated-agent-sales-products-quantities-admin'])"
-							*ngIf="hasConcentratedSales"
+							*ngIf="hasConcentratedSales && !hiddenReports['reports/concentrated-agent-sales-products-quantities-admin']"
 						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">ריכוז מכירות לפריט</span>
 						</div>
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['teudot-for-confirm', 'admin'])" *ngIf="hasTeudotForConfirm">
+						<div
+							class="report-dashboard__item report-dashboard__item_performence col"
+							(click)="router.navigate(['teudot-for-confirm', 'admin'])"
+							*ngIf="hasTeudotForConfirm && !hiddenReports['teudot-for-confirm/admin']"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
 							<span class="report-dashboard__item-text">תעודות לאישור</span>
 						</div>
-						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['reports', 'open-orders-admin'])" *ngIf="hasNotFulfilled">
+						<div
+							class="report-dashboard__item report-dashboard__item_performence col"
+							(click)="router.navigate(['reports', 'open-orders-admin'])"
+							*ngIf="hasNotFulfilled && !hiddenReports['reports/open-orders-admin']"
+						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>
@@ -356,7 +412,7 @@
 				</div>
 			</div>
 			<div class="main-menu__row">
-				<div class="main-menu__col" (click)="MoveToClients()">
+				<div class="main-menu__col" (click)="router.navigate(['clients'])">
 					<div class="main-menu__col-icon image">
 						<img src="/assets/images/burger/icon-person.svg" alt="icon" />
 					</div>
@@ -366,7 +422,7 @@
 
 			<div class="main-menu__border"></div>
 			<div class="main-menu__row">
-				<div class="main-menu__col" (click)="BackToHome()">
+				<div class="main-menu__col" (click)="router.navigate(['home'])">
 					<div class="main-menu__col-icon image">
 						<img src="/assets/images/arrow-back.svg" alt="icon" />
 					</div>
