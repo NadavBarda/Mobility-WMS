@@ -5824,7 +5824,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (this.isCatalogAgent) number = null;
 
-
 		if (this.SeeImages === 0) {
 			this.picname = new GetImageNameFromPipe(this._ss).transform(product);
 		}
@@ -7204,8 +7203,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (!filteredWithDoctype.length) return;
 
-		// const set = new Set(filteredWithDoctype.map(spc => spc.ProductID));
-
 		const filteredWithDoctypeHash = filteredWithDoctype.reduce((prev, curr) => {
 			prev[curr.ProductID] = curr;
 			return prev;
@@ -7213,6 +7210,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.AllProductsSearch = this.AllProductsSearch.filter(prd => filteredWithDoctypeHash[prd.ProductId.toLowerCase()]).map(prd => {
 			const { price, discount, extra5, stock, Stock } = filteredWithDoctypeHash[prd.ProductId.toLowerCase()];
+
+			if (['1', '2'].includes(extra5)) {
+				// Unclear whether the name of the column is capitalized
+				prd.Stock = stock ?? Stock;
+			}
 
 			if (extra5 === '1') {
 				prd.PermPrice = prd.ShowPrice = prd.Price;
@@ -7222,37 +7224,25 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				prd.BD = prd.BP = prd.BB = 1;
 
-				// I dont remember if the name of the column is capitalized
-				prd.Stock = stock ?? Stock;
-
 				prd.Price = prd.NetPrice = price * (1 - discount / 100);
 				prd.dontTouchPriceOrDiscount = true;
 			}
 			return prd;
 		});
-		this.AllProducts = this.AllProducts.filter(prd => filteredWithDoctypeHash[prd.ProductId]);
-		// .map(prd => {
-		// 	const {price,discount,extra5} = filteredWithDoctypeHash[prd.ProductId]
-
-		// 	if (extra5 === '1'){
-		// 		prd.PermPrice = prd.Price
-		// 		prd.PriceInInput = prd.ChangePrice = price
-
-		// 		prd.ChangeDiscount = prd.discount = discount
-
-		// 		prd.Price = prd.NetPrice = price * (1 - (discount / 100))
-		// 		prd.dontTouchPriceOrDiscount = true
-		// 	}
-		// 	return prd
-		// })
+		this.AllProducts = this.AllProducts.filter(prd => filteredWithDoctypeHash[prd.ProductId.toLowerCase()]);
 
 		const byDate = this.SaveSectionSearchOnlySpecPricessOrderByDate;
 
 		if (byDate && byDate.length) {
 			this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate
-				.filter(prd => filteredWithDoctypeHash[prd.ProductId])
+				.filter(prd => filteredWithDoctypeHash[prd.ProductId.toLowerCase()])
 				.map(prd => {
-					const { price, discount, extra5 } = filteredWithDoctypeHash[prd.ProductId];
+					const { price, discount, extra5, stock, Stock } = filteredWithDoctypeHash[prd.ProductId.toLowerCase()];
+
+					if (['1', '2'].includes(extra5)) {
+						// Unclear whether the name of the column is capitalized
+						prd.Stock = stock ?? Stock;
+					}
 
 					if (extra5 === '1') {
 						prd.PermPrice = prd.Price;
