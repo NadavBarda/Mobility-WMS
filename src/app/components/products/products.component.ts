@@ -2914,7 +2914,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	ExtraMlayClient = false;
 	RefreshMlay() {
-		if (this._doctypes.isSpecialReservedDoctype(this._ss.DocType)) {
+		if (this._doctypes.isSpecialReservedDoctype(this._ss.DocType) ) {
 			return;
 		}
 		this.virtualScroll.scrollToIndex(0);
@@ -7211,9 +7211,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.AllProductsSearch = this.AllProductsSearch.filter(prd => filteredWithDoctypeHash[prd.ProductId.toLowerCase()]).map(prd => {
 			const { price, discount, extra5, stock, Stock } = filteredWithDoctypeHash[prd.ProductId.toLowerCase()];
 
-			if (['1', '2'].includes(extra5)) {
-				// Unclear whether the name of the column is capitalized
-				prd.Stock = stock ?? Stock;
+			if (extra5 === '2'){
+				// TODO fill with van sale logic
 			}
 
 			if (extra5 === '1') {
@@ -7223,6 +7222,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				prd.ChangeDiscount = prd.discount = discount;
 
 				prd.BD = prd.BP = prd.BB = 1;
+
+				prd.Stock = stock ?? Stock;
 
 				prd.Price = prd.NetPrice = price * (1 - discount / 100);
 				prd.dontTouchPriceOrDiscount = true;
