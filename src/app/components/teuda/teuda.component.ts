@@ -490,6 +490,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			}
 		}
 
+		if (this._ss.OneClientInfo.DSP === 2){
+			this.canSeePrices = false;
+		}
+
 		if (this.isCatalogAgent) {
 			this.showHideFourStep = true;
 		}
