@@ -658,6 +658,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 		}
 
+		if (this._ss.OneClientInfo.DSP === 2){
+			this.canSeePrices = false;
+		}
+
 		this.isAlternativeColors = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.isB2BAgent;
 
 		this.ShowProfit = localStorage.getItem('ShowProfit') ?? this.ShowProfit;
@@ -2914,7 +2918,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	ExtraMlayClient = false;
 	RefreshMlay() {
-		if (this._doctypes.isSpecialReservedDoctype(this._ss.DocType) ) {
+		if (this._doctypes.isSpecialReservedDoctype(this._ss.DocType) || this._doctypes.isVanSaleDoctype(this._ss.DocType)) {
 			return;
 		}
 		this.virtualScroll.scrollToIndex(0);
@@ -7209,11 +7213,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, {});
 
 		this.AllProductsSearch = this.AllProductsSearch.filter(prd => filteredWithDoctypeHash[prd.ProductId.toLowerCase()]).map(prd => {
-			const { price, discount, extra5, stock, Stock } = filteredWithDoctypeHash[prd.ProductId.toLowerCase()];
-
-			if (extra5 === '2'){
-				// TODO fill with van sale logic
-			}
+			const { price, discount, extra5, stock, Stock, BD, BP, BB, DocStock } = filteredWithDoctypeHash[prd.ProductId.toLowerCase()];
 
 			if (extra5 === '1') {
 				prd.PermPrice = prd.ShowPrice = prd.Price;
@@ -7228,6 +7228,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				prd.Price = prd.NetPrice = price * (1 - discount / 100);
 				prd.dontTouchPriceOrDiscount = true;
 			}
+
+			prd.BP = BP ?? prd.BP;
+			prd.BB = BB ?? prd.BB;
+			prd.BD = BD ?? prd.BD;
+			prd.Stock = DocStock ?? prd.Stock;
+
 			return prd;
 		});
 		this.AllProducts = this.AllProducts.filter(prd => filteredWithDoctypeHash[prd.ProductId.toLowerCase()]);
@@ -7238,22 +7244,25 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate
 				.filter(prd => filteredWithDoctypeHash[prd.ProductId.toLowerCase()])
 				.map(prd => {
-					const { price, discount, extra5, stock, Stock } = filteredWithDoctypeHash[prd.ProductId.toLowerCase()];
-
-					if (['1', '2'].includes(extra5)) {
-						// Unclear whether the name of the column is capitalized
-						prd.Stock = stock ?? Stock;
-					}
+					const { price, discount, extra5, stock, Stock, BP, BD, BB, DocStock } = filteredWithDoctypeHash[prd.ProductId.toLowerCase()];
 
 					if (extra5 === '1') {
 						prd.PermPrice = prd.Price;
 						prd.PriceInInput = prd.ChangePrice = price;
+
+						prd.Stock = stock ?? Stock;
 
 						prd.ChangeDiscount = prd.discount = discount;
 
 						prd.Price = prd.NetPrice = price * (1 - discount / 100);
 						prd.dontTouchPriceOrDiscount = true;
 					}
+
+					prd.BP = BP ?? prd.BP;
+					prd.BB = BB ?? prd.BB;
+					prd.BD = BD ?? prd.BD;
+					prd.Stock = DocStock ?? prd.Stock;
+
 					return prd;
 				});
 		}

@@ -12,7 +12,10 @@
 		<header class="order-header header" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
 			<div class="content">
 				<div class="header__block row">
-					<span class="header__basket-text header__basket-text-VAT" *ngIf="_ss.CustomerInformation.CustSeePrice !== '1' && _ss.CustomerInformation.DisplayWithVat === '3' && canSeePrices">
+					<span
+						class="header__basket-text header__basket-text-VAT"
+						*ngIf="_ss.CustomerInformation.CustSeePrice !== '1' && _ss.CustomerInformation.DisplayWithVat === '3' && (canSeePrices || TotalOrderOverride === '1')"
+					>
 						עם מע"מ: {{ TotalSumOAllOrder | toNormalNumber : _ss.OneClientInfo.CustVat }}
 					</span>
 					<div class="header__box" *ngIf="_ss.OrderInProcess === false && ShowMainTeudaIcon === true">
@@ -25,7 +28,7 @@
 								<span
 									class="header__basket-text"
 									[ngClass]="{ bigger: _ss.CustomerInformation.HeaderDisplay === '1' }"
-									*ngIf="_ss.CustomerInformation.CustSeePrice !== '1' && (_ss.OneClientInfo.DSP !== 2 || TotalOrderOverride === '1') && !isB2BLeasing && !isCatalogAgent && canSeePrices"
+									*ngIf="_ss.CustomerInformation.CustSeePrice !== '1' && (canSeePrices || TotalOrderOverride === '1') && !isB2BLeasing && !isCatalogAgent"
 								>
 									{{ TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}
 								</span>
@@ -584,7 +587,7 @@
 												<div
 													class="order-product__item-present-block order-product__item-present-block_big"
 													style="font-size: 16px; font-weight: 600; margin-top: 15px; margin-right: 15px"
-													*ngIf="_ss.OneClientInfo.DSP !== 2 && canSeePrices && !shouldSeeItemExtra4And3"
+													*ngIf="canSeePrices && !shouldSeeItemExtra4And3"
 												>
 													<ng-container *ngIf="!alternativeProductCalculations">
 														<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
@@ -606,7 +609,7 @@
 												<div
 													class="order-product__item-present-block order-product__item-present-block_big"
 													style="font-size: 16px; font-weight: 600; margin-top: 15px; margin-right: 15px"
-													*ngIf="MinAlertChangeDiscount === true && _ss.OneClientInfo.DSP !== 2 && canSeePrices"
+													*ngIf="MinAlertChangeDiscount === true && canSeePrices"
 												>
 													<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
 														מחיר מחושב:
@@ -626,7 +629,7 @@
 												</div>
 											</div>
 										</div>
-										<div class="product-detail__item-price-row row" *ngIf="_ss.OneClientInfo.DSP !== 1 && _ss.OneClientInfo.DSP !== 2 && canSeePrices">
+										<div class="product-detail__item-price-row row" *ngIf="_ss.OneClientInfo.DSP !== 1 && canSeePrices">
 											<div class="product-detail__item-price-block" (click)="Mehiron(ap)" *ngIf="!alternativeProductCalculations; else alternativeCalcBlock">
 												<div class="product-detail__item-price-block-title" style="font-size: 15px; font-weight: bolder">מחירון</div>
 												<div class="product-detail__item-price-blockr" style="font-size: 15px; font-weight: bolder">{{ ap.ShowPrice | number : '1.0-2' : 'en-US' }}</div>
@@ -677,7 +680,7 @@
 												<div class="product-detail__item--price-blockr" style="font-size: 15px; font-weight: bold">{{ ap.docquantity | number : '1.0-2' : 'en-US' }}</div>
 											</div>
 										</div>
-										<div class="product-detail__item-price-row row" *ngIf="_ss.OneClientInfo.DSP !== 1 && _ss.OneClientInfo.DSP !== 2 && canSeePrices">
+										<div class="product-detail__item-price-row row" *ngIf="_ss.OneClientInfo.DSP !== 1 && canSeePrices">
 											<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 												<div class="order-product__item-present-block-title" style="font-size: 15px; font-weight: bold">{{ alternativeProductCalculations ? 'מחיר' : 'מחיר' }}</div>
 												<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
@@ -841,7 +844,7 @@
 													<div class="product-detail__item-more-block-title">תאריך אחרון שנקנה</div>
 													<div class="product-detail__item-more-block-text">{{ ap.DocCreateDateDisplay }}</div>
 												</div>
-												<div class="product-detail__item-more-block-row row" *ngIf="_ss.OneClientInfo.DSP !== 2 && canSeePrices">
+												<div class="product-detail__item-more-block-row row" *ngIf="canSeePrices">
 													<div class="product-detail__item-more-block-title">מחיר אחרון</div>
 													<div class="product-detail__item-more-block-text">{{ ap.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
 												</div>
@@ -849,10 +852,7 @@
 													<div class="product-detail__item-more-block-title">מספר פעמים שנקנה</div>
 													<div class="product-detail__item-more-block-text">{{ ap.NumOfTimes }}</div>
 												</div>
-												<div
-													class="product-detail__item-more-block-row row"
-													*ngIf="ap.BM !== 3 && ap.BM !== 4 && _ss.CustomerInformation.HideMinPrice === '0' && _ss.OneClientInfo.DSP !== 2 && canSeePrices"
-												>
+												<div class="product-detail__item-more-block-row row" *ngIf="ap.BM !== 3 && ap.BM !== 4 && _ss.CustomerInformation.HideMinPrice === '0' && canSeePrices">
 													<div class="product-detail__item-more-block-title">מחיר מינימום</div>
 													<div class="product-detail__item-more-block-text">{{ ap.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 												</div>
@@ -1152,7 +1152,7 @@
 												<div
 													class="order-product__item-present-block order-product__item-present-block_big"
 													style="font-size: 21px; font-weight: 600; padding-top: 15px; margin-right: 35px"
-													*ngIf="_ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices && !shouldSeeItemExtra4And3"
+													*ngIf="!isB2BLeasing && canSeePrices && !shouldSeeItemExtra4And3"
 												>
 													<ng-container *ngIf="!alternativeProductCalculations">
 														<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
@@ -1174,7 +1174,7 @@
 												<div
 													class="order-product__item-present-block order-product__item-present-block_big"
 													style="font-size: 21px; font-weight: 600; padding-top: 15px; margin-right: 35px"
-													*ngIf="MinAlertChangeDiscount === true && _ss.OneClientInfo.DSP !== 2 && canSeePrices"
+													*ngIf="MinAlertChangeDiscount === true && canSeePrices"
 												>
 													<div class="order-product__item-present-block-input order-product__item-present-block-input_big">
 														מחיר מחושב: <span *ngIf="ap.NetPrice !== ap.ShowPrice" style="color: red">{{ dis | number : '1.0-2' : 'en-US' }} </span>
@@ -1192,11 +1192,7 @@
 												</div>
 											</div>
 										</div>
-										<div
-											class="product-detail__item-price-row row"
-											*ngIf="_ss.OneClientInfo.DSP !== 1 && _ss.OneClientInfo.DSP !== 2 && canSeePrices"
-											style="padding-top: 20px; padding-bottom: 20px"
-										>
+										<div class="product-detail__item-price-row row" *ngIf="_ss.OneClientInfo.DSP !== 1 && canSeePrices" style="padding-top: 20px; padding-bottom: 20px">
 											<div class="product-detail__item-price-block" (click)="Mehiron(ap)" *ngIf="!alternativeProductCalculations; else alternativeCalcBlock">
 												<div class="product-detail__item-price-block-title" style="font-weight: bolder">מחירון</div>
 												<div class="product-detail__item-price-blockr" style="font-weight: bolder; font-size: 20px">{{ ap.ShowPrice | number : '1.0-2' : 'en-US' }}</div>
@@ -1247,7 +1243,7 @@
 												<div class="product-detail__item--price-blockr" style="font-weight: bold; font-size: 20px">{{ ap.docquantity | number : '1.0-2' : 'en-US' }}</div>
 											</div>
 										</div>
-										<div class="product-detail__item-price-row row" *ngIf="_ss.OneClientInfo.DSP !== 1 && _ss.OneClientInfo.DSP !== 2 && canSeePrices" style="padding-bottom: 20px">
+										<div class="product-detail__item-price-row row" *ngIf="_ss.OneClientInfo.DSP !== 1 && canSeePrices" style="padding-bottom: 20px">
 											<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
 												<div class="product-detail__item-price-block-title" style="font-weight: bold; font-size: 20px">{{ alternativeProductCalculations ? 'נטו' : 'מחיר' }}</div>
 												<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
@@ -1403,7 +1399,7 @@
 														{{ ap.DocCreateDateDisplay }}
 													</div>
 												</div>
-												<div class="product-detail__item-more-block-row row" *ngIf="_ss.OneClientInfo.DSP !== 2 && canSeePrices">
+												<div class="product-detail__item-more-block-row row" *ngIf="canSeePrices">
 													<div class="product-detail__item-more-block-title">מחיר אחרון</div>
 													<div class="product-detail__item-more-block-text">{{ ap.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
 												</div>
@@ -1411,10 +1407,7 @@
 													<div class="product-detail__item-more-block-title" style="font-size: 20px">מספר פעמים שנקנה</div>
 													<div class="product-detail__item-more-block-text" style="font-size: 20px">{{ ap.NumOfTimes }}</div>
 												</div>
-												<div
-													class="product-detail__item-more-block-row row"
-													*ngIf="ap.BM !== 3 && ap.BM !== 4 && _ss.CustomerInformation.HideMinPrice === '0' && _ss.OneClientInfo.DSP !== 2 && canSeePrices"
-												>
+												<div class="product-detail__item-more-block-row row" *ngIf="ap.BM !== 3 && ap.BM !== 4 && _ss.CustomerInformation.HideMinPrice === '0' && canSeePrices">
 													<div class="product-detail__item-more-block-title" style="font-size: 20px">מחיר מינימום</div>
 													<div class="product-detail__item-more-block-text" style="font-size: 20px">{{ ap.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 												</div>
@@ -1556,7 +1549,7 @@
 										<th #historyaTableStart [ngStyle]="{ 'width.px': teudaLength && teudaLength > 6 ? teudaLength * 10 : 75 }">תעודה</th>
 										<th style="width: 100px">תאריך</th>
 										<th style="width: 60px">סוג תעודה</th>
-										<th style="width: 50px" *ngIf="_ss.OneClientInfo.DSP !== 2 && canSeePrices">סכום שורה</th>
+										<th style="width: 50px" *ngIf="canSeePrices">סכום שורה</th>
 									</tr>
 								</thead>
 								<tbody>
@@ -1564,7 +1557,7 @@
 										<td>{{ hp.DocDocNum }}</td>
 										<td>{{ hp.DocCreateDate | date : 'dd-MM-yyyy' }}</td>
 										<td>{{ hp.DocTypeName }}</td>
-										<td *ngIf="_ss.OneClientInfo.DSP !== 2 && canSeePrices">{{ hp.DocTotalRow | number : '1.0-2' }}</td>
+										<td *ngIf="canSeePrices">{{ hp.DocTotalRow | number : '1.0-2' }}</td>
 									</tr>
 								</tbody>
 							</table>
@@ -1588,7 +1581,7 @@
 									<th style="width: 100px">תאריך</th>
 									<th style="width: 60px">{{ singleQuantityText }}</th>
 									<th style="width: 60px">{{ packQuantityText }}</th>
-									<th style="width: 50px" *ngIf="_ss.OneClientInfo.DSP !== 2 && canSeePrices">מחיר</th>
+									<th style="width: 50px" *ngIf="canSeePrices">מחיר</th>
 									<th style="width: 50px">הנחה</th>
 								</tr>
 								<tr *ngFor="let hp of HistoryaParitVar" (click)="HeshbonitClick(hp.DocDocNum, hp.DocDocType, hp.Company)">
@@ -1596,7 +1589,7 @@
 									<td>{{ hp.DocCreateDate | date : 'dd-MM-yyyy' }}</td>
 									<td>{{ hp.DocQuantity }}</td>
 									<td>{{ hp.DocPackQuantity }}</td>
-									<td *ngIf="_ss.OneClientInfo.DSP !== 2 && canSeePrices">{{ hp.DocPrice | number : '1.0-2' }}</td>
+									<td *ngIf="canSeePrices">{{ hp.DocPrice | number : '1.0-2' }}</td>
 									<td>{{ hp.DocDiscount }}%</td>
 								</tr>
 							</table>
@@ -1677,17 +1670,17 @@
 									<th style="width: 180px" #historyaTableStart1>שם מוצר</th>
 									<th style="width: 60px">{{ singleQuantityText }}</th>
 									<th style="width: 60px">{{ packQuantityText }}</th>
-									<th style="width: 50px" *ngIf="_ss.OneClientInfo.DSP !== 2 && canSeePrices">מחיר</th>
+									<th style="width: 50px" *ngIf="canSeePrices">מחיר</th>
 									<th style="width: 50px">הנחה</th>
-									<th style="width: 60px" *ngIf="_ss.OneClientInfo.DSP !== 2 && canSeePrices">שורה</th>
+									<th style="width: 60px" *ngIf="canSeePrices">שורה</th>
 								</tr>
 								<tr *ngFor="let hp of Heshbonit">
 									<td>{{ hp.DocItemName }}</td>
 									<td>{{ hp.DocQuantity }}</td>
 									<td>{{ hp.DocPackQuantity }}</td>
-									<td *ngIf="_ss.OneClientInfo.DSP !== 2 && canSeePrices">{{ hp.DocPrice }}</td>
+									<td *ngIf="canSeePrices">{{ hp.DocPrice }}</td>
 									<td>{{ hp.DocDiscount }}</td>
-									<td *ngIf="_ss.OneClientInfo.DSP !== 2 && canSeePrices">{{ hp.DocTotalRow }}</td>
+									<td *ngIf="canSeePrices">{{ hp.DocTotalRow }}</td>
 									<!-- <td [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocItemName }}</td>
 									<td [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocQuantity }}</td>
 									<td [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocPackQuantity }}</td>
@@ -1879,7 +1872,7 @@
 										<div class="order-product__item-info-number">{{ product.ProductId }}</div>
 									</div>
 								</div>
-								<div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="_ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices && product.IsMainProduct !== 1">
+								<div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="!isB2BLeasing && canSeePrices && product.IsMainProduct !== 1">
 									<div class="order-product__item-price-title">מ. נטו</div>
 									<div class="order-product__item-count-number" [ngClass]="{ 'valid-color': product.NetPrice !== product.ShowPrice }">
 										{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
@@ -1997,11 +1990,7 @@
 									</div>
 								</div>
 							</div>
-							<div
-								class="order-product__item-block order-product__item-block_present"
-								[attr.id]="'product-present-' + i"
-								*ngIf="product.present?.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices"
-							>
+							<div class="order-product__item-block order-product__item-block_present" [attr.id]="'product-present-' + i" *ngIf="product.present?.showContent && !isB2BLeasing && canSeePrices">
 								<div class="order-product__item-present-row row">
 									<div class="order-product__item-present-block" (click)="Mehiron(product)">
 										<div class="order-product__item-present-block-title">מחירון</div>
@@ -2288,7 +2277,7 @@
 										<div class="order-product__item-info-number">{{ product.ProductId }}</div>
 									</div>
 								</div>
-								<div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="_ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices && product.IsMainProduct !== 1">
+								<div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="!isB2BLeasing && canSeePrices && product.IsMainProduct !== 1">
 									<div class="order-product__item-price-title">מ. נטו</div>
 									<div class="order-product__item-count-number" [ngClass]="{ 'valid-color': product.NetPrice !== product.ShowPrice }">
 										{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
@@ -2410,11 +2399,7 @@
 									</div>
 								</div>
 							</div>
-							<div
-								class="order-product__item-block order-product__item-block_present"
-								id="{{ 'product-present-' + i }}"
-								*ngIf="product.present?.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices"
-							>
+							<div class="order-product__item-block order-product__item-block_present" id="{{ 'product-present-' + i }}" *ngIf="product.present?.showContent && !isB2BLeasing && canSeePrices">
 								<div class="order-product__item-present-row row">
 									<div class="order-product__item-present-block" (click)="Mehiron(product)">
 										<div class="order-product__item-present-block-title">מחירון</div>
@@ -2865,7 +2850,7 @@
 											<div class="order-product__item-info-number" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[1] }}</div>
 										</div>
 									</div>
-									<ng-container *ngIf="ShowProduct !== '5' && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices && product.IsMainProduct !== 1">
+									<ng-container *ngIf="ShowProduct !== '5' && !isB2BLeasing && canSeePrices && product.IsMainProduct !== 1">
 										<div class="order-product__item-price" (click)="showPresentContent(productsPerRowMedium * idx + +i)">
 											<div class="order-product__item-price-title">מ. נטו</div>
 											<div class="order-product__item-count-number" [ngClass]="{ 'valid-color': product.NetPrice !== product.ShowPrice }">
@@ -2959,7 +2944,7 @@
 								<div
 									class="order-product__item-block order-product__item-block_present"
 									id="{{ 'product-present-' + i }}"
-									*ngIf="product.present?.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices"
+									*ngIf="product.present?.showContent && !isB2BLeasing && canSeePrices"
 								>
 									<div class="order-product__item-present-row row">
 										<div class="order-product__item-present-block">
@@ -3254,7 +3239,7 @@
 										<div class="order-product__item-count-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
 									<ng-container *ngIf="!isCatalogAgent; else catalogQuantityBlock">
-										<div class="order-product__item-count" *ngIf="_ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices && product.IsMainProduct !== 1">
+										<div class="order-product__item-count" *ngIf="!isB2BLeasing && canSeePrices && product.IsMainProduct !== 1">
 											<div class="order-product__item-count-text">מ. נטו:</div>
 											<div class="order-product__item-count-number" [ngClass]="{ 'valid-color': product.NetPrice !== product.ShowPrice }">
 												{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
@@ -3605,8 +3590,8 @@
 															? product.ItemExtra3
 															: product.ItemExtra4 || ''
 														: showLastDatePriceAndQuantityInsteadOfBarcodes
-														? product.docquantity && canSeePrices
-															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+														? product.docquantity
+															? product.DocCreateDateDisplay + ' ' + (canSeePrices ? (product.DocNetPrice | shekels) : '') + ' (' + product.docquantity + ')'
 															: ''
 														: product.ItemBarcode
 												}}
@@ -3619,10 +3604,7 @@
 										<div class="order-product__item-count-text">ת אחרון:</div>
 										<div class="order-product__item-count-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
-									<div
-										class="order-product__item-count"
-										*ngIf="_ss.CustomerInformation?.ShowProduct !== '1' && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices && product.IsMainProduct !== 1"
-									>
+									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation?.ShowProduct !== '1' && !isB2BLeasing && canSeePrices && product.IsMainProduct !== 1">
 										<div class="order-product__item-count-text">מ. נטו:</div>
 										<div class="order-product__item-count-number" [ngClass]="{ 'valid-color': product.NetPrice !== product.ShowPrice }">
 											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
@@ -3864,8 +3846,8 @@
 														? product.ItemExtra3
 														: product.ItemExtra4 || ''
 													: showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.docquantity && canSeePrices
-														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+													? product.docquantity
+														? product.DocCreateDateDisplay + ' ' + (canSeePrices ? (product.DocNetPrice | shekels) : '') + ' (' + product.docquantity + ')'
 														: ''
 													: SeeBarcode === '2'
 													? product.RE.split(':')[0] + ': '
@@ -3890,7 +3872,7 @@
 										<div class="order-product__item-count-text">ת אחרון:</div>
 										<div class="order-product__item-count-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
-									<div class="order-product__item-count" *ngIf="_ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices && product.IsMainProduct !== 1">
+									<div class="order-product__item-count" *ngIf="!isB2BLeasing && canSeePrices && product.IsMainProduct !== 1">
 										<div class="order-product__item-count-text">מ. נטו:</div>
 										<div class="order-product__item-count-number" [ngClass]="{ 'valid-color': product.NetPrice !== product.ShowPrice }">
 											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
@@ -4134,8 +4116,8 @@
 												showItemExtra4InsteadOfBarcode
 													? ''
 													: showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.docquantity && canSeePrices
-														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+													? product.docquantity
+														? product.DocCreateDateDisplay + ' ' + (canSeePrices ? (product.DocNetPrice | shekels) : '') + ' (' + product.docquantity + ')'
 														: ''
 													: SeeBarcode === '2'
 													? product.RE.split(':')[0] + ': '
@@ -4185,7 +4167,7 @@
 										'justify-around pad0': isMoveStockInline
 									}"
 									(click)="showPresentContent(i)"
-									*ngIf="_ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices && product.IsMainProduct !== 1"
+									*ngIf="!isB2BLeasing && canSeePrices && product.IsMainProduct !== 1"
 								>
 									<div>
 										<div class="order-product__item-price-title">{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : 'מ. נטו' }}</div>
@@ -4344,11 +4326,7 @@
 									></app-stock-flag>
 								</div>
 							</div>
-							<div
-								class="order-product__item-block order-product__item-block_present"
-								id="{{ 'product-present-' + i }}"
-								*ngIf="product.present?.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices"
-							>
+							<div class="order-product__item-block order-product__item-block_present" id="{{ 'product-present-' + i }}" *ngIf="product.present?.showContent && !isB2BLeasing && canSeePrices">
 								<div class="order-product__item-present-row row">
 									<div class="order-product__item-present-block" (click)="Mehiron(product)">
 										<div class="order-product__item-present-block-title">מחירון</div>
@@ -4603,8 +4581,8 @@
 												showItemExtra4InsteadOfBarcode
 													? ''
 													: showLastDatePriceAndQuantityInsteadOfBarcodes
-													? product.docquantity && canSeePrices
-														? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+													? product.docquantity
+														? product.DocCreateDateDisplay + ' ' + (canSeePrices ? (product.DocNetPrice | shekels) : '') + ' (' + product.docquantity + ')'
 														: ''
 													: SeeBarcode === '2'
 													? product.RE.split(':')[0] + ': '
@@ -4649,7 +4627,7 @@
 									class="order-product__item-price"
 									[ngClass]="{ 'flex justify-evenly pad0': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 }"
 									(click)="showPresentContent(i)"
-									*ngIf="_ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices && product.IsMainProduct !== 1"
+									*ngIf="!isB2BLeasing && canSeePrices && product.IsMainProduct !== 1"
 								>
 									<div>
 										<div class="order-product__item-price-title">{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : 'מ. נטו' }}</div>
@@ -4777,11 +4755,7 @@
 									></app-stock-flag>
 								</div>
 							</div>
-							<div
-								class="order-product__item-block order-product__item-block_present"
-								id="{{ 'product-present-' + i }}"
-								*ngIf="product.present?.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices"
-							>
+							<div class="order-product__item-block order-product__item-block_present" id="{{ 'product-present-' + i }}" *ngIf="product.present?.showContent && !isB2BLeasing && canSeePrices">
 								<div class="order-product__item-present-row row">
 									<div class="order-product__item-present-block" (click)="Mehiron(product)">
 										<div class="order-product__item-present-block-title">מחירון</div>
@@ -5132,7 +5106,7 @@
 										<div class="order-product__item-count-number" dir="ltr">{{ product.ItemExtra1 }}</div>
 									</div>
 								</ng-container>
-								<div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="_ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices && product.IsMainProduct !== 1">
+								<div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="!isB2BLeasing && canSeePrices && product.IsMainProduct !== 1">
 									<div class="order-product__item-price-title">{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : 'מ. נטו' }}</div>
 									<div class="order-product__item-count-number" [ngClass]="{ 'valid-color': product.NetPrice !== product.ShowPrice }">
 										{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
@@ -5145,7 +5119,7 @@
 								<div
 									class="order-product__item-price order-product__item-price-red"
 									(click)="showPresentContent(i)"
-									*ngIf="showLastDatePriceAndQuantityInsteadOfBarcodes && product.NumOfTimes"
+									*ngIf="showLastDatePriceAndQuantityInsteadOfBarcodes && product.NumOfTimes && canSeePrices"
 								>
 									<div class="order-product__item-price-title order-product__item-price-red">מחיר אחרון</div>
 									<div class="order-product__item-count-number">{{ product.DocNetPrice }}</div>
@@ -5268,7 +5242,7 @@
 								</div>
 							</div>
 
-							<div class="order-product__item-block order-product__item-block_present" *ngIf="product.present?.showContent && _ss.OneClientInfo.DSP !== 2 && !isB2BLeasing && canSeePrices">
+							<div class="order-product__item-block order-product__item-block_present" *ngIf="product.present?.showContent && !isB2BLeasing && canSeePrices">
 								<div class="order-product__item-present-row row">
 									<div class="order-product__item-present-block" (click)="Mehiron(product)">
 										<div class="order-product__item-present-block-title">מחירון</div>
