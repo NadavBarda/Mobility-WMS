@@ -658,7 +658,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this._ss.OneClientInfo.DSP === 2){
+		if (this._ss.OneClientInfo.DSP === 2) {
 			this.canSeePrices = false;
 		}
 
@@ -7213,7 +7213,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, {});
 
 		this.AllProductsSearch = this.AllProductsSearch.filter(prd => filteredWithDoctypeHash[prd.ProductId.toLowerCase()]).map(prd => {
-			const { price, discount, extra5, stock, Stock, BD, BP, BB, DocStock } = filteredWithDoctypeHash[prd.ProductId.toLowerCase()];
+			const { price, discount, extra5, stock, Stock, BD, BP, BB, BS, DocStock } = filteredWithDoctypeHash[prd.ProductId.toLowerCase()];
 
 			if (extra5 === '1') {
 				prd.PermPrice = prd.ShowPrice = prd.Price;
@@ -7223,6 +7223,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				prd.BD = prd.BP = prd.BB = 1;
 
+				// Unclear whether the right name is capital or not
 				prd.Stock = stock ?? Stock;
 
 				prd.Price = prd.NetPrice = price * (1 - discount / 100);
@@ -7232,6 +7233,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			prd.BP = BP ?? prd.BP;
 			prd.BB = BB ?? prd.BB;
 			prd.BD = BD ?? prd.BD;
+			prd.BS = BS ?? prd.BS;
 			prd.Stock = DocStock ?? prd.Stock;
 
 			return prd;
@@ -7244,12 +7246,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.SaveSectionSearchOnlySpecPricessOrderByDate = byDate
 				.filter(prd => filteredWithDoctypeHash[prd.ProductId.toLowerCase()])
 				.map(prd => {
-					const { price, discount, extra5, stock, Stock, BP, BD, BB, DocStock } = filteredWithDoctypeHash[prd.ProductId.toLowerCase()];
+					const { price, discount, extra5, stock, Stock, BP, BD, BB, BS, DocStock } = filteredWithDoctypeHash[prd.ProductId.toLowerCase()];
 
 					if (extra5 === '1') {
 						prd.PermPrice = prd.Price;
 						prd.PriceInInput = prd.ChangePrice = price;
 
+						// Unclear whether the right name is capital or not
 						prd.Stock = stock ?? Stock;
 
 						prd.ChangeDiscount = prd.discount = discount;
@@ -7261,6 +7264,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					prd.BP = BP ?? prd.BP;
 					prd.BB = BB ?? prd.BB;
 					prd.BD = BD ?? prd.BD;
+					prd.BS = BS ?? prd.BS;
+
 					prd.Stock = DocStock ?? prd.Stock;
 
 					return prd;
