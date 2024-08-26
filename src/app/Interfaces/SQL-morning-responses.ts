@@ -530,3 +530,21 @@ export type Mivza = {
 	Level: number;
 	company: number;
 };
+
+export type DocSpecialProduct = {
+	AgentID: string;
+	company: number;
+	ProductID: string;
+	DocType: number;
+	stock?: string;
+	Stock?: string;
+	price: string;
+	discount: string;
+	barcode: string;
+	extra5: string;
+	BP?: number;
+	BD?: number;
+	BB?: number;
+	BS?: number;
+	DocStock?: number;
+};

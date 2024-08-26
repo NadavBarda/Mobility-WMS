@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { compress, decompress } from 'lz-string';
 import { catchError, throwError } from 'rxjs';
 import { Product2 } from '../Interfaces/all-products';
+import { DocSpecialProduct } from '../Interfaces/SQL-morning-responses';
 import { StoreService } from './store.service';
 
 @Injectable({
@@ -28,15 +29,15 @@ export class ProductsService {
 		return products.filter(filterFn);
 	}
 
-	async getDocSpecialProductsHashMap(filterByDocType: number, isVanSale?: boolean) {
-		let specialDocProductIDs;
+	async getDocSpecialProductsHashMap(filterByDocType: number, isVanSale?: boolean): Promise<Record<string, DocSpecialProduct> | null> {
+		let specialDocProductIDs: DocSpecialProduct[] | null;
 		if (isVanSale) {
-			specialDocProductIDs = await new Promise<void>(resolve => {
+			specialDocProductIDs = await new Promise<DocSpecialProduct[] | null>(resolve => {
 				this._ss
 					.getDocSpecialProducts()
 					.pipe(catchError(() => throwError(() => resolve(null))))
 					.subscribe({
-						next: (res: any) => {
+						next: res => {
 							if (res !== 'ConnectionError' && res !== 'RequestError') {
 								localStorage.setItem('DocSpecialProducts', compress(JSON.stringify(res.recordset)));
 								return resolve(res.recordset);
@@ -60,6 +61,6 @@ export class ProductsService {
 		return filteredWithDoctype.reduce((prev, curr) => {
 			prev[curr.ProductID.toLowerCase()] = curr;
 			return prev;
-		}, {});
+		}, {} as Record<string, DocSpecialProduct>);
 	}
 }

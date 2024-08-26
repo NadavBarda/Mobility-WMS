@@ -10,7 +10,7 @@ import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
 import { AllOrder, AllOrderOverwrites, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
-import { AllMGroup, AllProducts, ConcentratedProducts, ItemPacks, Mivza, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
+import { AllMGroup, AllProducts, ConcentratedProducts, DocSpecialProduct, ItemPacks, Mivza, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
 import {
 	Special,
 	SpecialInCart,
@@ -7199,7 +7199,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	async handleSpecialDoctype() {
-		let filteredWithDoctypeHash;
+		let filteredWithDoctypeHash: Record<string, DocSpecialProduct> | null;
 		const isVanSale = this.isVanSale;
 		try {
 			if (isVanSale) {
@@ -7222,9 +7222,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				prd.BD = prd.BP = prd.BB = 1;
 
 				// Unclear whether the right name is capital or not
-				prd.Stock = stock ?? Stock;
+				prd.Stock = stock ?? Stock ?? prd.Stock;
 
-				prd.Price = prd.NetPrice = price * (1 - discount / 100);
+				prd.Price = prd.NetPrice = +price * (1 - +discount / 100);
 				prd.dontTouchPriceOrDiscount = true;
 			}
 
@@ -7251,11 +7251,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						prd.PriceInInput = prd.ChangePrice = price;
 
 						// Unclear whether the right name is capital or not
-						prd.Stock = stock ?? Stock;
+						prd.Stock = stock ?? Stock ?? prd.Stock;
 
 						prd.ChangeDiscount = prd.discount = discount;
 
-						prd.Price = prd.NetPrice = price * (1 - discount / 100);
+						prd.Price = prd.NetPrice = +price * (1 - +discount / 100);
 						prd.dontTouchPriceOrDiscount = true;
 					}
 

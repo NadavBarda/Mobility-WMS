@@ -11,11 +11,11 @@ import { BizoimGviaResponse } from 'src/app/Interfaces/reports';
 import { SQLResponse } from '../../Interfaces/SQL-interfaces';
 
 @Component({
-	selector: 'app-dohotbizoimgvia',
-	templateUrl: './dohotbizoimgvia.component.html',
-	styleUrls: ['./dohotbizoimgvia.component.scss'],
+	selector: 'app-dohot-bizoim-gvia',
+	templateUrl: './dohot-bizoim-gvia.component.html',
+	styleUrls: ['./dohot-bizoim-gvia.component.scss'],
 })
-export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
+export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, private _util: UtilService) {}
 
 	toogleInput = false;

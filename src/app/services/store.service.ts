@@ -36,6 +36,7 @@ import {
 	MustIncludeProducts,
 	Activities,
 	HearotHeadForTeuda,
+	DocSpecialProduct,
 } from '../Interfaces/SQL-morning-responses';
 import { MinDocTeuda } from '../services/doc-min-teuda.service';
 import { ResponseFromExpress, SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
@@ -61,6 +62,7 @@ import {
 	AdminAgentsSalesSecond,
 	AdminAgentsSalesThird,
 	AgentGoals,
+	AgentPerDayWithSingleDay,
 	BIReports,
 	ClientExtraData,
 	GetAllPrices,
@@ -932,8 +934,8 @@ export class StoreService {
 	}
 	//ADMIN see agents per days one agent one date  (50) ---> (שלב 3 הזמנות סוכן מנהל)
 
-	GetOneAzmanaAgentAdmonDateService(tn) {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/oneazamana/' + tn);
+	GetOneAzmanaAgentAdmonDateService(tn: string) {
+		return this.get<AgentPerDayWithSingleDay>('mobil/client/oneazamana/' + tn);
 	}
 	//ADMIN get products (51) ---> (מנהל - מוצרים)
 
@@ -1546,7 +1548,7 @@ export class StoreService {
 	}
 
 	getDocSpecialProducts(agent = this.AgentIdConnected, company = this.CompanyNum) {
-		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-products/doc-special/${agent}/${company}`);
+		return this.get<DocSpecialProduct>(`mobil/get-products/doc-special/${agent}/${company}`);
 	}
 
 	// Tzur agencies (צור סוכנויות) allocations הקצאות סוכן
