@@ -6866,7 +6866,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.handleFilterBarcodeFromProductNames();
 		this.handleSetupKeyListeners();
 		this.handleSortProducts();
-		this.handleSpecialDoctype();
+		await this.handleSpecialDoctype();
 		this.handleOnlyInPriceListParameter();
 		this.handleSortWhenEnter();
 		this.handleBuildConcentratedProductsList();
@@ -7196,21 +7196,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.handleLastBoughtOnFilter(days);
 	}
 
-	handleSpecialDoctype() {
-		const ls = localStorage.getItem('DocSpecialProducts');
-
-		const specialDocProductIDs = ls ? JSON.parse(decompress(ls)) : ls;
-
-		if (!specialDocProductIDs) return;
-
-		const filteredWithDoctype = specialDocProductIDs.filter(special => special.DocType === this._ss.DocType);
-
-		if (!filteredWithDoctype.length) return;
-
-		const filteredWithDoctypeHash = filteredWithDoctype.reduce((prev, curr) => {
-			prev[curr.ProductID] = curr;
-			return prev;
-		}, {});
+	async handleSpecialDoctype() {
+		let filteredWithDoctypeHash;
+		const isVanSale = this._doctypes.isVanSaleDoctype(this._ss.DocType);
+		try {
+			if (isVanSale) {
+				this.ExtraMlayClient = true;
+			}
+			filteredWithDoctypeHash = await this._products.getDocSpecialProductsHashMap(this._ss.DocType, isVanSale);
+		} catch (error) {}
+		this.ExtraMlayClient = false;
+		if (!filteredWithDoctypeHash) return;
 
 		this.AllProductsSearch = this.AllProductsSearch.filter(prd => filteredWithDoctypeHash[prd.ProductId.toLowerCase()]).map(prd => {
 			const { price, discount, extra5, stock, Stock, BD, BP, BB, BS, DocStock } = filteredWithDoctypeHash[prd.ProductId.toLowerCase()];
