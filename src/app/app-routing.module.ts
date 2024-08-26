@@ -25,7 +25,7 @@ import { DohotComponent } from './components/dohot/dohot.component';
 import { DohotbizoimComponent } from './components/dohotbizoim/dohotbizoim.component';
 import { DohotBizoimAgentComponent } from './components/dohot-bizoim-agent/dohot-bizoim-agent.component';
 import { DohotbizoimazmanotComponent } from './components/dohotbizoimazmanot/dohotbizoimazmanot.component';
-import { DohotbizoimgviaComponent } from './components/dohotbizoimgvia/dohotbizoimgvia.component';
+import { DohotBizoimGviaComponent } from './components/dohot-bizoim-gvia/dohot-bizoim-gvia.component';
 import { DohotbizoimlekohotComponent } from './components/dohotbizoimlekohot/dohotbizoimlekohot.component';
 import { DohotdinamicagentComponent } from './components/dohotdinamicagent/dohotdinamicagent.component';
 import { DohotlekohotComponent } from './components/dohotlekohot/dohotlekohot.component';
@@ -203,8 +203,8 @@ const routes: Routes = [
 	{ path: 'dohot-bizoim-azmanot-b2b-to-agent', component: DohotbizoimazmanotComponent },
 	{ path: 'dohot-bizoim-azmanot-brands', component: DohotbizoimazmanotComponent },
 	{ path: 'dohot-bizoim-azmanot-reclamations', component: DohotbizoimazmanotComponent },
-	{ path: 'dohot-bizoim-gvia-admin', component: DohotbizoimgviaComponent },
-	{ path: 'dohot-bizoim-gvia', component: DohotbizoimgviaComponent },
+	{ path: 'dohot-bizoim-gvia-admin', component: DohotBizoimGviaComponent },
+	{ path: 'dohot-bizoim-gvia', component: DohotBizoimGviaComponent },
 	{ path: 'dohot-bizoim-lekohot', component: DohotbizoimlekohotComponent },
 	{ path: 'dohot-bizoim-yaadim', component: DohotbizoimyaadimComponent },
 	{ path: 'dohot-dinamic-agent', component: DohotdinamicagentComponent },

@@ -6,6 +6,27 @@ export type TotalAgentPerDay = {
 	cm: number;
 };
 
+export type AgentPerDay = {
+	cl: string;
+	cn: string;
+	sum1: number;
+	tn: string;
+	dn: string;
+};
+
+export type AgentPerDayWithSingleDay = {
+	it: string;
+	itn: string;
+	qt: number;
+	pk: number;
+	unt: number;
+	bns: number;
+	net?: number;
+	prc: number;
+	dsc: number;
+	rem: string;
+};
+
 export type TeudaFromAllTeudot = {
 	TeudaNum: string;
 	TeudaType: number;

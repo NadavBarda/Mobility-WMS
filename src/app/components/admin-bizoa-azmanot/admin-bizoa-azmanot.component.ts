@@ -8,7 +8,7 @@ import { BehaviorSubject, combineLatest, filter, map, Observable, startWith, Sub
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { Users } from 'src/app/Interfaces/users';
 import { Time, UtilService } from 'src/app/services/util.service';
-import { VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
+import { AgentPerDay, AgentPerDayWithSingleDay, TotalAgentPerDay, VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
 import { environment } from 'src/environments/environment';
 import { LoadingService } from 'src/app/services/loading.service';
 import { VisitsService } from 'src/app/services/visits.service';
@@ -31,10 +31,10 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 	constructor() {}
 
-	AdminSeeAgents: any;
-	AgentPerDate;
-	AgentPerDateOne;
-	AdminSeeAgentsMain;
+	AgentPerDate: AgentPerDay[];
+	AgentPerDateOne: AgentPerDayWithSingleDay[];
+	AdminSeeAgents: TotalAgentPerDay[];
+	AdminSeeAgentsMain: TotalAgentPerDay[];
 
 	agents = new FormControl<{ AgentID: string; UserName: string }[]>([]);
 	companyControl = new FormControl<number>(0);
@@ -69,7 +69,10 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 	title$: Observable<string>;
 	showSearch$: Observable<boolean>;
-	totalSum$: Observable<number>;
+	totalSum$ = new BehaviorSubject(0);
+	totalSumDisplay$: Observable<number> = this.totalSum$.asObservable();
+
+	agentAndDaySelected$ = new BehaviorSubject<{ AgentID: string; UserName: string; dateString: string; company: number } | null>(null);
 
 	currentlyViewedAgent = '';
 	currentlyViewedClientTeuda = '';
@@ -145,31 +148,33 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		if (this._ss.CustomerInformation.Submanagers == '1') {
-			if (!this._ss.agentsOfSubmanager.length) {
-				this._ss.getAdminAgents().subscribe({
-					next: res => {
-						if (typeof res == 'string') {
-							alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
-							return;
-						}
-
-						this.agentsToGet = res.recordset.map(obj => obj.Agent);
-						this.agentsToGet.push(this._ss.AgentIdConnected);
-
-						this.getAgentList();
-					},
-					error: err => {
-						alert('שגיאת שרת');
-					},
-				});
-			} else {
-				this.agentsToGet = this._ss.agentsOfSubmanager;
-				this.getAgentList();
-			}
-		} else {
+		if (this._ss.CustomerInformation.Submanagers !== '1') {
 			this.getAgentList();
+			return;
 		}
+
+		if (this._ss.agentsOfSubmanager.length) {
+			this.agentsToGet = this._ss.agentsOfSubmanager;
+			this.getAgentList();
+			return;
+		}
+
+		this._ss.getAdminAgents().subscribe({
+			next: res => {
+				if (typeof res == 'string') {
+					alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+					return;
+				}
+
+				this.agentsToGet = res.recordset.map(obj => obj.Agent);
+				this.agentsToGet.push(this._ss.AgentIdConnected);
+
+				this.getAgentList();
+			},
+			error: err => {
+				alert('שגיאת תקשורת');
+			},
+		});
 	}
 
 	ngOnDestroy(): void {
@@ -179,12 +184,8 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 		this.destroy$.complete();
 	}
 
-	public Total = 0;
-
 	public ChooseDate() {
 		if (this.pageMode$.value === 'planned-vs-unplanned' || this.form.controls.from.invalid || this.form.controls.to.invalid) return;
-
-		this.Total = 0;
 
 		this.AdminSeeAgents = [];
 
@@ -198,14 +199,16 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 		this.First = true;
 		this.Second = false;
 		this.Third = false;
-		this.Fourth = false;
+		// this.Fourth = false;
+
+		let total = 0;
 
 		if (from.getTime() === to.getTime()) {
 			const fixedDate = translateDateForSQLServer(new Date(this.form.controls.from.value));
 			for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
 				if (this.AdminSeeAgentsMain[x].td.toString().slice(0, 10) === fixedDate.toISOString().slice(0, 10)) {
 					this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
-					this.Total += this.AdminSeeAgentsMain[x].sum1;
+					total += this.AdminSeeAgentsMain[x].sum1;
 				}
 			}
 		} else {
@@ -214,11 +217,11 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 			for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
 				if (new Date(this.AdminSeeAgentsMain[x].td) >= from && new Date(this.AdminSeeAgentsMain[x].td) <= to) {
 					this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
-					this.Total += this.AdminSeeAgentsMain[x].sum1;
+					total += this.AdminSeeAgentsMain[x].sum1;
 				}
 			}
 		}
-		this.totalSum$ = new BehaviorSubject(this.Total);
+		this.totalSum$.next(total);
 	}
 
 	public ResetDate() {
@@ -228,16 +231,17 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 		this.form.controls.to.reset();
 
 		this.First = true;
-		this.Second = this.Third = this.Fourth = false;
+		this.Second = false;
+		this.Third = false;
+		// this.Fourth = false;
 
-		this.Total = sumOfKeyInData({ data: this.AdminSeeAgents as any[], keyToSum: 'sum1' });
-		this.totalSum$ = new BehaviorSubject(this.Total);
+		this.totalSum$.next(sumOfKeyInData({ data: this.AdminSeeAgents as any[], keyToSum: 'sum1' }));
 	}
 
 	public First = true;
 	public Second = false;
 	public Third = false;
-	public Fourth = false;
+	// public Fourth = false;
 
 	public BackToAdmin() {
 		if (this.First === true) {
@@ -248,17 +252,37 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 		if (this.Second === true) {
 			this.First = true;
 			this.Second = false;
+
+			switch (this.pageMode$.value) {
+				default:
+				case 'planned-vs-unplanned':
+					break;
+
+				case 'daily-sales':
+					this.totalSum$.next(sumOfKeyInData({ data: this.AdminSeeAgents as any[], keyToSum: 'sum1' }));
+					break;
+			}
 		}
 
 		if (this.Third === true) {
 			this.Second = true;
 			this.Third = false;
+
+			switch (this.pageMode$.value) {
+				default:
+				case 'planned-vs-unplanned':
+					break;
+
+				case 'daily-sales':
+					this.totalSum$.next(sumOfKeyInData({ data: this.AgentPerDate, keyToSum: 'sum1' }));
+					break;
+			}
 		}
 
-		if (this.Fourth === true) {
-			this.Third = true;
-			this.Fourth = false;
-		}
+		// if (this.Fourth === true) {
+		// 	this.Third = true;
+		// 	this.Fourth = false;
+		// }
 	}
 
 	public GetSpecificAgentAndDay(ag, agn, td, cm) {
@@ -267,6 +291,8 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 		this.AgentPerDate = [];
 
 		this.currentlyViewedAgent = `${ag} - ${agn}`;
+
+		this.agentAndDaySelected$.next({ AgentID: ag, UserName: agn, dateString: td, company: cm });
 
 		this._ss.GetSpecificAgentAndDayService(ag, td, cm).subscribe({
 			next: (res: any) => {
@@ -277,8 +303,9 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 					return;
 				}
 
-				this.AgentPerDate = res;
-				this.AgentPerDate = this.AgentPerDate.recordset;
+				this.AgentPerDate = res.recordset;
+
+				this.totalSum$.next(sumOfKeyInData({ data: this.AgentPerDate, keyToSum: 'sum1' }));
 			},
 			error: err => {
 				alert('שגיאת שרת');
@@ -288,15 +315,20 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 			},
 		});
 	}
-	public GetOneAzmanaAgentAdmonDate(tn, cn) {
-		this.currentlyViewedClientTeuda = cn;
+	public GetOneAzmanaAgentAdmonDate({ teudaNumber, clientName, totalSum }: { teudaNumber: string; clientName: string; totalSum: number }) {
+		this.currentlyViewedClientTeuda = clientName;
 		this.Second = false;
 		this.Third = true;
 		this.AgentPerDateOne = [];
 
-		this._ss.GetOneAzmanaAgentAdmonDateService(tn).subscribe(res => {
-			this.AgentPerDateOne = res;
-			this.AgentPerDateOne = this.AgentPerDateOne.recordset.map(one => ({ ...one, net: one.prc * (1 - one.dsc / 100) }));
+		this._ss.GetOneAzmanaAgentAdmonDateService(teudaNumber).subscribe(res => {
+			if (typeof res === 'string' || !res.recordset) {
+				alert('ישנה תקלת תקשורת. נסו שנית מאוחר יותר');
+				return history.back();
+			}
+			this.AgentPerDateOne = res.recordset.map(one => ({ ...one, net: one.prc * (1 - one.dsc / 100) }));
+
+			this.totalSum$.next(totalSum);
 		});
 	}
 
@@ -314,17 +346,13 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 					this.AdminSeeAgents = [];
 					this.AdminSeeAgentsMain = res.recordset;
-					// this.AdminSeeAgentsMain = this.AdminSeeAgents;
 
 					const companiesSet: Set<number> = new Set();
 					const datesSet: Set<string> = new Set();
 
 					const todayCutDate = Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-');
 
-					let agentName;
-
 					for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
-						// Boy do I love Set. Much faster than .filter
 						companiesSet.add(this.AdminSeeAgentsMain[x].cm);
 
 						const fixedDate = new Date(new Date(this.AdminSeeAgentsMain[x].td).getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
@@ -338,9 +366,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 						}
 					}
 
-					this.Total = sumOfKeyInData({ data: this.AdminSeeAgents as any[], keyToSum: 'sum1' });
-
-					this.totalSum$ = new BehaviorSubject(this.Total);
+					this.totalSum$.next(sumOfKeyInData({ data: this.AdminSeeAgents as any[], keyToSum: 'sum1' }));
 
 					this.datesFilter = [...datesSet];
 
@@ -522,6 +548,20 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 				}
 			}),
 		);
+
+		// this.totalSum$ = combineLatest([this.agentAndDaySelected$, this.pageMode$]).pipe(
+		// 	map(([agentAndDaySelected, pageMode]) => {
+		// 		if (pageMode === 'daily-sales') {
+		// 			return this.Total;
+		// 		}
+
+		// 		if (pageMode === 'planned-vs-unplanned') {
+		// 			return sumOfKeyInData({ data: this.AdminSeeAgents as any[], keyToSum: 'sum1' });
+		// 		}
+
+		// 		return 0;
+		// 	}),
+		// );
 	}
 
 	setupPlannedVsUnplannedInteractivity() {
@@ -581,6 +621,6 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 			}),
 		);
 
-		this.totalSum$ = this.visitsDisplay$.pipe(map(visits => sumOfKeyInData({ data: visits, keyToSum: 'TeudaTotalSumBeforeVat' })));
+		this.totalSumDisplay$ = this.visitsDisplay$.pipe(map(visits => sumOfKeyInData({ data: visits, keyToSum: 'TeudaTotalSumBeforeVat' })));
 	}
 }

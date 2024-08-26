@@ -34,7 +34,7 @@ import { AdminbizoateudotComponent } from './components/adminbizoateudot/adminbi
 import { AdminBizoaHevraComponent } from './components/admin-bizoa-hevra/admin-bizoa-hevra.component';
 import { DohbakaraComponent } from './components/dohbakara/dohbakara.component';
 import { DohmechiraComponent } from './components/dohmechira/dohmechira.component';
-import { DohotbizoimgviaComponent } from './components/dohotbizoimgvia/dohotbizoimgvia.component';
+import { DohotBizoimGviaComponent } from './components/dohot-bizoim-gvia/dohot-bizoim-gvia.component';
 import { DohotbizoimazmanotComponent } from './components/dohotbizoimazmanot/dohotbizoimazmanot.component';
 import { AdminbizoaazmanotComponent } from './components/admin-bizoa-azmanot/admin-bizoa-azmanot.component';
 import { AdmindohotproductsComponent } from './components/admindohotproducts/admindohotproducts.component';
@@ -223,7 +223,7 @@ import { OpenObligoPipe } from './Pipes/open-obligo.pipe';
 		AdminBizoaHevraComponent,
 		DohbakaraComponent,
 		DohmechiraComponent,
-		DohotbizoimgviaComponent,
+		DohotBizoimGviaComponent,
 		DohotbizoimazmanotComponent,
 		AdminbizoaazmanotComponent,
 		AdmindohotproductsComponent,
@@ -362,8 +362,8 @@ import { OpenObligoPipe } from './Pipes/open-obligo.pipe';
 		TruckDistributionDriversComponent,
 		AdminToHebrewNamePipe,
 		TruckDistributionDriversPopupComponent,
-  SignatureComponent,
-  OpenObligoPipe,
+		SignatureComponent,
+		OpenObligoPipe,
 	],
 	imports: [
 		BrowserModule,

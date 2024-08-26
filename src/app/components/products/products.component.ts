@@ -10,7 +10,7 @@ import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
 import { AllOrder, AllOrderOverwrites, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
-import { AllMGroup, AllProducts, ConcentratedProducts, ItemPacks, Mivza, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
+import { AllMGroup, AllProducts, ConcentratedProducts, DocSpecialProduct, ItemPacks, Mivza, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
 import {
 	Special,
 	SpecialInCart,
@@ -167,6 +167,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	logo = LOGO_TO_DISPLAY;
 	allDepartmentsValue = allDepartmentsValue;
+
+	readonly isVanSale = this._doctypes.isVanSaleDoctype(this._ss.DocType);
 
 	ShowExtraHearot = this._ss.CustomerInformation?.CustChangeCss2 === '1' || this._ss.CustomerInformation?.CustChangeCss2 === '2';
 	SeeDateOrNumOfTimes = null;
@@ -2918,7 +2920,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	ExtraMlayClient = false;
 	RefreshMlay() {
-		if (this._doctypes.isSpecialReservedDoctype(this._ss.DocType) || this._doctypes.isVanSaleDoctype(this._ss.DocType)) {
+		if (this._doctypes.isSpecialReservedDoctype(this._ss.DocType) || this.isVanSale) {
 			return;
 		}
 		this.virtualScroll.scrollToIndex(0);
@@ -6866,7 +6868,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.handleFilterBarcodeFromProductNames();
 		this.handleSetupKeyListeners();
 		this.handleSortProducts();
-		this.handleSpecialDoctype();
+		await this.handleSpecialDoctype();
 		this.handleOnlyInPriceListParameter();
 		this.handleSortWhenEnter();
 		this.handleBuildConcentratedProductsList();
@@ -7196,21 +7198,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.handleLastBoughtOnFilter(days);
 	}
 
-	handleSpecialDoctype() {
-		const ls = localStorage.getItem('DocSpecialProducts');
-
-		const specialDocProductIDs = ls ? JSON.parse(decompress(ls)) : ls;
-
-		if (!specialDocProductIDs) return;
-
-		const filteredWithDoctype = specialDocProductIDs.filter(special => special.DocType === this._ss.DocType);
-
-		if (!filteredWithDoctype.length) return;
-
-		const filteredWithDoctypeHash = filteredWithDoctype.reduce((prev, curr) => {
-			prev[curr.ProductID] = curr;
-			return prev;
-		}, {});
+	async handleSpecialDoctype() {
+		let filteredWithDoctypeHash: Record<string, DocSpecialProduct> | null;
+		const isVanSale = this.isVanSale;
+		try {
+			if (isVanSale) {
+				this.ExtraMlayClient = true;
+			}
+			filteredWithDoctypeHash = await this._products.getDocSpecialProductsHashMap(this._ss.DocType, isVanSale);
+		} catch (error) {}
+		this.ExtraMlayClient = false;
+		if (!filteredWithDoctypeHash) return;
 
 		this.AllProductsSearch = this.AllProductsSearch.filter(prd => filteredWithDoctypeHash[prd.ProductId.toLowerCase()]).map(prd => {
 			const { price, discount, extra5, stock, Stock, BD, BP, BB, BS, DocStock } = filteredWithDoctypeHash[prd.ProductId.toLowerCase()];
@@ -7224,9 +7222,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				prd.BD = prd.BP = prd.BB = 1;
 
 				// Unclear whether the right name is capital or not
-				prd.Stock = stock ?? Stock;
+				prd.Stock = stock ?? Stock ?? prd.Stock;
 
-				prd.Price = prd.NetPrice = price * (1 - discount / 100);
+				prd.Price = prd.NetPrice = +price * (1 - +discount / 100);
 				prd.dontTouchPriceOrDiscount = true;
 			}
 
@@ -7253,11 +7251,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						prd.PriceInInput = prd.ChangePrice = price;
 
 						// Unclear whether the right name is capital or not
-						prd.Stock = stock ?? Stock;
+						prd.Stock = stock ?? Stock ?? prd.Stock;
 
 						prd.ChangeDiscount = prd.discount = discount;
 
-						prd.Price = prd.NetPrice = price * (1 - discount / 100);
+						prd.Price = prd.NetPrice = +price * (1 - +discount / 100);
 						prd.dontTouchPriceOrDiscount = true;
 					}
 

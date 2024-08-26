@@ -11,11 +11,11 @@ import { BizoimGviaResponse } from 'src/app/Interfaces/reports';
 import { SQLResponse } from '../../Interfaces/SQL-interfaces';
 
 @Component({
-	selector: 'app-dohotbizoimgvia',
-	templateUrl: './dohotbizoimgvia.component.html',
-	styleUrls: ['./dohotbizoimgvia.component.scss'],
+	selector: 'app-dohot-bizoim-gvia',
+	templateUrl: './dohot-bizoim-gvia.component.html',
+	styleUrls: ['./dohot-bizoim-gvia.component.scss'],
 })
-export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
+export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, private _util: UtilService) {}
 
 	toogleInput = false;
@@ -229,7 +229,7 @@ export class DohotbizoimgviaComponent implements OnInit, OnDestroy {
 	async handleGetAdminStatsMonthly(year) {
 		const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetBizoimGviaYearSelectedCustomAgent(year, ag.AgentID).pipe(catchError(err => of([]))));
 
-		const initialArr = new Array(12).fill({ cm: 1, yy1: year, Mm1: 0, tsum: 0, cash: 0 }).map((y, i) => ({ ...y, Mm1: (1 + +i > 9 ? 1 + +i : '0' + (1 + +i)) + '' }));
+		const initialArr = new Array(12).fill({ cm: 1, yy1: year, Mm1: 0, tsum: 0, cash: 0 }).map((y, i) => ({ ...y, Mm1: String(1 + +i).padStart(2, '0') }));
 
 		const MAX_PARALLEL_QUERIES = 1;
 		const observables = agentsArr$;
