@@ -168,6 +168,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	logo = LOGO_TO_DISPLAY;
 	allDepartmentsValue = allDepartmentsValue;
 
+	readonly isVanSale = this._doctypes.isVanSaleDoctype(this._ss.DocType);
+
 	ShowExtraHearot = this._ss.CustomerInformation?.CustChangeCss2 === '1' || this._ss.CustomerInformation?.CustChangeCss2 === '2';
 	SeeDateOrNumOfTimes = null;
 	ShowMainTeudaIcon = true;
@@ -2918,7 +2920,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	ExtraMlayClient = false;
 	RefreshMlay() {
-		if (this._doctypes.isSpecialReservedDoctype(this._ss.DocType) || this._doctypes.isVanSaleDoctype(this._ss.DocType)) {
+		if (this._doctypes.isSpecialReservedDoctype(this._ss.DocType) || this.isVanSale) {
 			return;
 		}
 		this.virtualScroll.scrollToIndex(0);
@@ -7198,7 +7200,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	async handleSpecialDoctype() {
 		let filteredWithDoctypeHash;
-		const isVanSale = this._doctypes.isVanSaleDoctype(this._ss.DocType);
+		const isVanSale = this.isVanSale;
 		try {
 			if (isVanSale) {
 				this.ExtraMlayClient = true;

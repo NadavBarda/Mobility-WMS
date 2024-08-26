@@ -39,7 +39,7 @@ export class ProductsService {
 						next: (res: any) => {
 							if (res !== 'ConnectionError' && res !== 'RequestError') {
 								localStorage.setItem('DocSpecialProducts', compress(JSON.stringify(res.recordset)));
-								return resolve(res);
+								return resolve(res.recordset);
 							}
 
 							return resolve(null);
@@ -58,7 +58,7 @@ export class ProductsService {
 		if (!filteredWithDoctype.length) return null;
 
 		return filteredWithDoctype.reduce((prev, curr) => {
-			prev[curr.ProductID] = curr;
+			prev[curr.ProductID.toLowerCase()] = curr;
 			return prev;
 		}, {});
 	}

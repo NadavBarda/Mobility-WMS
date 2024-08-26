@@ -321,7 +321,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	readonly showOnlyMainRemark = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	needsToConfirmBeforeSending = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 
-	readonly blockBackPressAndKickFromPageAtEndOfProcess = this._ss.CustomerInformation.BlockBackPress === '1' || this._doctypes.isVanSaleDoctype(this._ss.DocType);
+	readonly blockBackPressAndKickFromPageAtEndOfProcess = this._ss.CustomerInformation.BlockBackPress === '1' || this.isVanSaleOrder;
 
 	readonly stepThreeTitle = this.replaceStepThreeTitle ? 'הערה - כאן ניתן לכתוב בקשות מיוחדות ונשתדל להתייחס אליהן' : 'הערות';
 
