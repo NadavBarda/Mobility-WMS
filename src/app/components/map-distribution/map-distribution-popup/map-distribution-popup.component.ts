@@ -1,8 +1,6 @@
-import { Component, EventEmitter, inject, OnInit, Output } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { DateAdapter } from '@angular/material/core';
 import { MapDistributionService } from 'src/app/services/map-distribution.service';
-import { UtilService } from 'src/app/services/util.service';
 
 @Component({
 	selector: 'app-map-distribution-popup',
@@ -26,16 +24,11 @@ import { UtilService } from 'src/app/services/util.service';
 	`,
 	styleUrls: ['./map-distribution-popup.component.scss'],
 })
-export class MapDistributionPopupComponent implements OnInit {
+export class MapDistributionPopupComponent {
 	_mapDistribution = inject(MapDistributionService);
 
 	private fb = inject(FormBuilder);
-	private date = inject(DateAdapter);
 	constructor() {}
-
-	ngOnInit(): void {
-		this.date.setLocale('he-IL');
-	}
 
 	form = this.fb.group({
 		date: [new Date(), Validators.required],

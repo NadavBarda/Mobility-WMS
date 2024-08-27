@@ -1,7 +1,6 @@
 import { CdkDragDrop, CdkDropList, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { AfterViewInit, AfterViewChecked, Component, ElementRef, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { DateAdapter } from '@angular/material/core';
 import { DateFilterFn } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
@@ -66,7 +65,6 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	_ss = inject(StoreService);
 	_text = inject(TextService);
 	private _fb = inject(FormBuilder);
-	private _date = inject<DateAdapter<any, 'he-IL'>>(DateAdapter);
 	_util = inject(UtilService);
 	private _bottomPopup = inject(BottomPopupService);
 	private _alerts = inject(AlertService);
@@ -182,7 +180,6 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	);
 
 	ngOnInit(): void {
-		this._date.setLocale('he-IL');
 		this.resolvePageMode();
 
 		this.prepareData();

@@ -1,6 +1,5 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { DateAdapter } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil, combineLatest, map } from 'rxjs';
@@ -23,7 +22,6 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	private _ss = inject(StoreService);
 	private router = inject(Router);
 	private fb = inject(FormBuilder);
-	private dateAdapter = inject(DateAdapter<any, 'he-IL'>);
 
 	constructor() {}
 
@@ -121,7 +119,6 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	clientIDChosen = '';
 
 	ngOnInit(): void {
-		this.dateAdapter.setLocale('he-IL');
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {

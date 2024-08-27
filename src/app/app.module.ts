@@ -93,7 +93,7 @@ import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 import { ReceiptTypePipe } from './Pipes/receipt-type.pipe';
 import { DohotBizoimAgentDivisionComponent } from './components/dohot-bizoim-agent-division/dohot-bizoim-agent-division.component';
 import { AgentSalesProductsQuantitiesDatesComponent } from './components/agent-sales-products-quantities-dates/agent-sales-products-quantities-dates.component';
-import { MatNativeDateModule } from '@angular/material/core';
+import { DateAdapter, MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
 import { BrandsTableComponent } from './components/brands-table/brands-table.component';
 import { GroupSalesAllComponent } from './components/group-sales-all/group-sales-all.component';
 import { LoadingInterceptor } from './Interceptors/http-interceptor.interceptor';
@@ -396,6 +396,10 @@ import { OpenObligoPipe } from './Pipes/open-obligo.pipe';
 			provide: HTTP_INTERCEPTORS,
 			useClass: LoadingInterceptor,
 			multi: true,
+		},
+		{
+			provide: MAT_DATE_LOCALE,
+			useValue: 'he-IL',
 		},
 	],
 	bootstrap: [AppComponent],

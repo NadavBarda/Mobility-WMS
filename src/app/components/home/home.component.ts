@@ -31,7 +31,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { RallyanceReclamationNavigation } from 'src/app/Interfaces/reclamations';
 import { RALLYANCE_RECLAMATION_APP_PATH } from 'src/app/services/reclamation.service';
 import { CreditCardService } from 'src/app/services/credit-card.service';
-import { DateAdapter } from '@angular/material/core';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { DohotService } from 'src/app/services/dohot.service';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
@@ -73,7 +72,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	private _cc = inject(CreditCardService);
 	private _dohot = inject(DohotService);
 	private bottomSheet = inject(MatBottomSheet);
-	private _date = inject(DateAdapter<any, 'he-IL'>);
 
 	constructor() {
 		super();
@@ -162,7 +160,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	iconDictionary = icons;
 
 	async ngOnInit() {
-		this._date.setLocale('he-IL');
 		this.initiateSubscribers();
 		this.setupClickTracker();
 		this._b2b.refreshAdmin();

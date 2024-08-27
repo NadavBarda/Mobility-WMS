@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
@@ -19,7 +19,12 @@ type TeudotHistoryDisplay = TeudotHistoryResponse & {
 	styleUrls: ['./dohotteudot.component.scss'],
 })
 export class DohotteudotComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
+	_ss = inject(StoreService);
+	_text = inject(TextService);
+	private fb = inject(FormBuilder);
+	private router = inject(Router);
+
+	constructor() {}
 
 	AllClients: TeudotHistoryDisplay[] = [];
 	AllClientsSearch: TeudotHistoryDisplay[];
@@ -61,7 +66,7 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 	destroy$ = new Subject<void>();
 
-	form = this._fb.group({
+	form = this.fb.group({
 		Date: ['', Validators.required],
 		ClientSearch: ['', Validators.required],
 		FromDate: ['', Validators.required],

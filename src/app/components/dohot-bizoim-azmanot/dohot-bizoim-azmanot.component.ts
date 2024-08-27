@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, combineLatest, concatMap, debounceTime, forkJoin, map, merge, Observable, Subject, take, takeUntil } from 'rxjs';
-import { DateAdapter } from '@angular/material/core';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { TextService } from 'src/app/services/text.service';
 import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/functions';
@@ -39,10 +38,8 @@ export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
 	_fb = inject(FormBuilder);
 	_text = inject(TextService);
 	router = inject(Router);
-	private _date = inject(DateAdapter<any, 'he-IL'>);
 	private _bottomPopup = inject(BottomPopupService);
-	constructor() 
-	{}
+	constructor() {}
 
 	public form = this._fb.group({
 		Search: [''],
@@ -118,7 +115,6 @@ export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
 	canSubmitTeudaConfirm$ = this.teudaConfirmCheckboxesFormArray.valueChanges.pipe(map(checkboxes => checkboxes.some(Boolean)));
 
 	ngOnInit(): void {
-		this._date.setLocale('he-IL');
 		console.clear();
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////

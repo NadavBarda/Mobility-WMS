@@ -2,7 +2,6 @@ import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormBuilder, FormControl, NgModel, ValidatorFn, Validators } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
-import { DateAdapter } from '@angular/material/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, Observable, Subject, startWith, map, takeUntil, filter, merge, tap, firstValueFrom, combineLatest, take } from 'rxjs';
@@ -59,7 +58,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	private _ss = inject(StoreService);
 	private router = inject(Router);
 	private fb = inject(FormBuilder);
-	private dateAdapter = inject(DateAdapter<any, 'he-il'>);
 	private _alert = inject(AlertService);
 	private acr = inject(ActivatedRoute);
 	private _loading = inject(LoadingService);
@@ -391,7 +389,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	}
 
 	setFormInteractivity() {
-		this.dateAdapter.setLocale('he-il');
 
 		const {
 			MsgType: MsgTypeControl,

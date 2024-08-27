@@ -26,8 +26,8 @@ const DATE_SORT_ARR = [
 	styleUrls: ['./adminbizoateudot.component.scss'],
 })
 export class AdminbizoateudotComponent extends BaseComponent implements OnInit, OnDestroy {
-	private router = inject(Router);
 	private _text = inject(TextService);
+	private router = inject(Router);
 	private fb = inject(FormBuilder);
 
 	constructor() {
@@ -569,7 +569,7 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 		} else {
 			const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
 
-			this.AllClients = this.AllClientsSearch.filter(client => pattern.test(client.Client_Name || '') || pattern.test(client.ClientId || ''));
+			this.AllClients = this.AllClientsSearch.filter(client => pattern.test(client.Client_Name || '') || pattern.test(client.ClientId || '') || pattern.test(client.DocDocNum || ''));
 		}
 
 		this.total$.next(this.AllClients.reduce((p, c) => p + (+c.DocTotalSum || 0), 0));
