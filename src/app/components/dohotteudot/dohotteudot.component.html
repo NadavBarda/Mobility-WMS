@@ -16,9 +16,9 @@
 
 			<div class="report-table__row">
 				<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
-					<button class="header__search-icon image" style="position: absolute; top: 50%; left: 5%" (click)="SearchClient()">
+					<!-- <button class="header__search-icon image" style="position: absolute; top: 50%; left: 5%" (click)="SearchClient()">
 						<img src="/assets/images/header-search.svg" alt="search" />
-					</button>
+					</button> -->
 					<form [formGroup]="form" (ngSubmit)="SearchClient()">
 						<input class="header__search-input" type="text" placeholder="חפש לקוח" formControlName="ClientSearch" style="text-align: center" (input)="SearchClient()" />
 					</form>
