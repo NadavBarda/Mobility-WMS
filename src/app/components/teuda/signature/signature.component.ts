@@ -15,7 +15,7 @@ import { AlertService } from 'src/app/services/alert.service';
 	`,
 	styleUrls: ['./signature.component.scss'],
 })
-export class SignatureComponent implements OnInit, AfterViewInit {
+export class SignatureComponent implements AfterViewInit {
 	private matDialogRef = inject(MatDialogRef);
 	private _alert = inject(AlertService);
 
@@ -29,8 +29,6 @@ export class SignatureComponent implements OnInit, AfterViewInit {
 	constructor(@Inject(MAT_DIALOG_DATA) private data: { signature: string }) {}
 
 	@ViewChild('signature') signatureCanvas: ElementRef<HTMLCanvasElement> | undefined;
-
-	ngOnInit(): void {}
 
 	ngAfterViewInit(): void {
 		this.setupSignaturePad();
