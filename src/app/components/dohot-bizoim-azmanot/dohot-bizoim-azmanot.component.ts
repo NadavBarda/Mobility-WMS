@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, OnDestroy, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
@@ -30,19 +30,19 @@ type PossiblePaths = keyof typeof pathsToPage;
 type PageMode = typeof pathsToPage[PossiblePaths];
 
 @Component({
-	selector: 'app-dohotbizoimazmanot',
-	templateUrl: './dohotbizoimazmanot.component.html',
-	styleUrls: ['./dohotbizoimazmanot.component.scss'],
+	selector: 'app-dohot-bizoim-azmanot',
+	templateUrl: './dohot-bizoim-azmanot.component.html',
+	styleUrls: ['./dohot-bizoim-azmanot.component.scss'],
 })
-export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
-	constructor(
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		private _date: DateAdapter<any, 'he-IL'>,
-		public _text: TextService,
-		private _bottomPopup: BottomPopupService,
-	) {}
+export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
+	_ss = inject(StoreService);
+	_fb = inject(FormBuilder);
+	_text = inject(TextService);
+	router = inject(Router);
+	private _date = inject(DateAdapter<any, 'he-IL'>);
+	private _bottomPopup = inject(BottomPopupService);
+	constructor() 
+	{}
 
 	public form = this._fb.group({
 		Search: [''],

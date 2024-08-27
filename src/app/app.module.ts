@@ -26,7 +26,7 @@ import { DohotmotzarimmlayComponent } from './components/dohotmotzarimmlay/dohot
 import { DohotlekohotComponent } from './components/dohotlekohot/dohotlekohot.component';
 import { DohotlekohothovotComponent } from './components/dohotlekohothovot/dohotlekohothovot.component';
 import { GraphComponent } from './components/graph/graph.component';
-import { DohotbizoimComponent } from './components/dohotbizoim/dohotbizoim.component';
+import { DohotBizoimComponent } from './components/dohot-bizoim/dohot-bizoim.component';
 import { DohotBizoimAgentComponent } from './components/dohot-bizoim-agent/dohot-bizoim-agent.component';
 import { DohotbizoimlekohotComponent } from './components/dohotbizoimlekohot/dohotbizoimlekohot.component';
 import { AdminComponent } from './components/admin/admin.component';
@@ -35,7 +35,7 @@ import { AdminBizoaHevraComponent } from './components/admin-bizoa-hevra/admin-b
 import { DohbakaraComponent } from './components/dohbakara/dohbakara.component';
 import { DohmechiraComponent } from './components/dohmechira/dohmechira.component';
 import { DohotBizoimGviaComponent } from './components/dohot-bizoim-gvia/dohot-bizoim-gvia.component';
-import { DohotbizoimazmanotComponent } from './components/dohotbizoimazmanot/dohotbizoimazmanot.component';
+import { DohotBizoimAzmanotComponent } from './components/dohot-bizoim-azmanot/dohot-bizoim-azmanot.component';
 import { AdminbizoaazmanotComponent } from './components/admin-bizoa-azmanot/admin-bizoa-azmanot.component';
 import { AdmindohotproductsComponent } from './components/admindohotproducts/admindohotproducts.component';
 // import { AdmincakeComponent } from './components/admincake/admincake.component';
@@ -165,7 +165,7 @@ import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
 import { SetTextColorToFitBackgroundContrastDirective } from './Directives/set-text-color-to-fit-background-contrast.directive';
 import { SliderToggleComponent } from './components/slider-toggle/slider-toggle.component';
 import { SearchInputComponent } from './components/search-input/search-input.component';
-import { DohotBizoimAzmanotTableDataComponent } from './components/dohotbizoimazmanot/dohot-bizoim-azmanot-table-data.component';
+import { DohotBizoimAzmanotTableDataComponent } from './components/dohot-bizoim-azmanot/dohot-bizoim-azmanot-table-data.component';
 import { AreNumbersDifferentPipe } from './Pipes/are-numbers-different.pipe';
 import { LikutTaskScanHistoryComponent } from './components/likut-task/likut-task-scan-history.component';
 import { PrintButtonComponent } from './components/print-button/print-button.component';
@@ -215,7 +215,7 @@ import { OpenObligoPipe } from './Pipes/open-obligo.pipe';
 		DohotmotzarimmlayComponent,
 		DohotlekohotComponent,
 		DohotlekohothovotComponent,
-		DohotbizoimComponent,
+		DohotBizoimComponent,
 		DohotBizoimAgentComponent,
 		DohotbizoimlekohotComponent,
 		AdminComponent,
@@ -224,7 +224,7 @@ import { OpenObligoPipe } from './Pipes/open-obligo.pipe';
 		DohbakaraComponent,
 		DohmechiraComponent,
 		DohotBizoimGviaComponent,
-		DohotbizoimazmanotComponent,
+		DohotBizoimAzmanotComponent,
 		AdminbizoaazmanotComponent,
 		AdmindohotproductsComponent,
 		// AdmincakeComponent,

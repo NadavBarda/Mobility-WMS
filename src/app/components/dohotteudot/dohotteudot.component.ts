@@ -6,6 +6,12 @@ import { compress, decompress } from 'lz-string';
 import { Subject, takeUntil } from 'rxjs';
 // import mockRes from './mockRes';
 import { TextService } from 'src/app/services/text.service';
+import { TeudotHistoryResponse } from 'src/app/Interfaces/SQL-reports-responses';
+import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
+
+type TeudotHistoryDisplay = TeudotHistoryResponse & {
+	ClientId: string;
+};
 
 @Component({
 	selector: 'app-dohotteudot',
@@ -15,9 +21,8 @@ import { TextService } from 'src/app/services/text.service';
 export class DohotteudotComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
 
-	public AllClients = [];
-
-	public AllClientsSearch;
+	AllClients: TeudotHistoryDisplay[] = [];
+	AllClientsSearch: TeudotHistoryDisplay[];
 
 	public OneTeudaAgent;
 
@@ -103,7 +108,7 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 		}
 
 		// if (this._ss.SaveTeudotDohot === null || !this._ss.SaveTeudotDohot.length) {
-			this.handleGetAllTeudot();
+		this.handleGetAllTeudot();
 		// } else {
 		// 	this.Loading = false;
 		// 	this.LoadingBack = true;
@@ -462,34 +467,16 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 		} else {
 			const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
 
-			this.AllClients = this.AllClientsSearch.filter(client => pattern.test(client.Client_Name || '') || pattern.test(client.ClientId || ''));
+			this.AllClients = this.AllClientsSearch.filter(client => pattern.test(client.Client_Name || '') || pattern.test(client.ClientId || '') || pattern.test(client.DocDocNum || ''));
 		}
 
-		this.currentPage = Math.ceil(this.AllClients.length / this.numOfItemsPerPage) < this.currentPage ? Math.ceil(this.AllClients.length / this.numOfItemsPerPage) : this.currentPage;
+		this.currentPage = Math.min(Math.ceil(this.AllClients.length / this.numOfItemsPerPage), this.currentPage);
 
 		// if 0
 		this.currentPage = this.AllClients.length && !this.currentPage ? 1 : this.currentPage;
 	}
 
 	show: { [key: number]: boolean } = {};
-
-	public indexClose = null;
-
-	openSelect(index: number) {
-		if (this.indexClose !== null && this.indexClose !== index) {
-			this.show[this.indexClose] = false;
-		}
-
-		if (this.show[index] === false) {
-			this.show[index] = true;
-		} else {
-			this.show[index] = false;
-		}
-
-		setTimeout(() => {
-			this.indexClose = index;
-		}, 100);
-	}
 
 	considerClientSearch() {
 		window.scrollTo(0, 0);
@@ -502,9 +489,9 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 		const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
 
-		this.AllClients = this.AllClients.filter(client => pattern.test(client.Client_Name || '') || pattern.test(client.ClientId || ''));
+		this.AllClients = this.AllClients.filter(client => pattern.test(client.Client_Name || '') || pattern.test(client.ClientId || '') || pattern.test(client.DocDocNum || ''));
 
-		this.currentPage = Math.ceil(this.AllClients.length / this.numOfItemsPerPage) < this.currentPage ? Math.ceil(this.AllClients.length / this.numOfItemsPerPage) : this.currentPage;
+		this.currentPage = Math.min(Math.ceil(this.AllClients.length / this.numOfItemsPerPage), this.currentPage);
 
 		// if 0
 		this.currentPage = this.AllClients.length && !this.currentPage ? 1 : this.currentPage;

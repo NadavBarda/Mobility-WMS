@@ -414,3 +414,19 @@ export type OpenOrdersResponse = {
 	AgentId: string;
 	Company: string;
 };
+
+export type TeudotHistoryResponse = {
+	AgentId: string;
+	Client_Name: string;
+	dtorder: string;
+	DocRemark: string;
+	DocCustCode: string;
+	DocDocNum: string;
+	DocDocType: number;
+	DocCreateDate: string;
+	DocTotalSum: number;
+	DocTotalSumVat: number;
+	DocSupplyDate: string;
+	Company: number;
+	DocTypeName: string;
+};
