@@ -2,17 +2,15 @@ import { Component, OnInit, OnDestroy, Input, Output, LOCALE_ID, EventEmitter } 
 import { FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { StoreService } from 'src/app/services/store.service';
 import { ToNormalNumberPipe } from '../../Pipes/to-normal-number.pipe';
-import { BehaviorSubject, combineLatest, filter, map, mergeMap, Observable, of, reduce, startWith, Subject, take, takeUntil } from 'rxjs';
-import { DateAdapter } from '@angular/material/core';
+import { BehaviorSubject, filter, map, Observable, startWith, Subject, take } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { NewReceiptBody, NewReceiptBodyWithClientName, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
 import { compress, decompress } from 'lz-string';
 import { Time, UtilService } from 'src/app/services/util.service';
 import { BanksList, HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
-import { normalizeNumber, normalizeNumberToFormattedString, translateDateForSQLServer } from 'src/app/Utility/functions';
+import { normalizeNumberToFormattedString, translateDateForSQLServer } from 'src/app/Utility/functions';
 import { CreditCardService } from 'src/app/services/credit-card.service';
-import { CreditFormValues } from '../credit-card-payment/credit-card-payment.component';
-import { BackendCreditTerms, CreditParameters, RecieiptSuccessResponse } from 'src/app/Interfaces/credit-payment';
+import { BackendCreditTerms, RecieiptSuccessResponse } from 'src/app/Interfaces/credit-payment';
 
 export type ClosePopupValues = 'close' | 'error';
 export type EmailPopupState = 'open' | 'close';
@@ -40,7 +38,6 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 		public _cc: CreditCardService,
 		public _ss: StoreService,
 		private _fb: FormBuilder,
-		private _date: DateAdapter<any, 'he-IL'>,
 		public _receipts: ReceiptsService,
 		private _util: UtilService,
 	) {}
@@ -110,8 +107,6 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	canProduceReceiptWithoutFullPaymentWithCreditCard = false;
 
 	ngOnInit(): void {
-		this._date.setLocale('he-IL');
-
 		if (this._receipts.useBanksList) {
 			const ls = localStorage.getItem('Banks');
 

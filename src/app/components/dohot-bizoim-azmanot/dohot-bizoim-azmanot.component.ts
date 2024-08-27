@@ -1,10 +1,9 @@
-import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, OnDestroy, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, combineLatest, concatMap, debounceTime, forkJoin, map, merge, Observable, Subject, take, takeUntil } from 'rxjs';
-import { DateAdapter } from '@angular/material/core';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { TextService } from 'src/app/services/text.service';
 import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/functions';
@@ -30,19 +29,17 @@ type PossiblePaths = keyof typeof pathsToPage;
 type PageMode = typeof pathsToPage[PossiblePaths];
 
 @Component({
-	selector: 'app-dohotbizoimazmanot',
-	templateUrl: './dohotbizoimazmanot.component.html',
-	styleUrls: ['./dohotbizoimazmanot.component.scss'],
+	selector: 'app-dohot-bizoim-azmanot',
+	templateUrl: './dohot-bizoim-azmanot.component.html',
+	styleUrls: ['./dohot-bizoim-azmanot.component.scss'],
 })
-export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
-	constructor(
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		private _date: DateAdapter<any, 'he-IL'>,
-		public _text: TextService,
-		private _bottomPopup: BottomPopupService,
-	) {}
+export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
+	_ss = inject(StoreService);
+	_fb = inject(FormBuilder);
+	_text = inject(TextService);
+	router = inject(Router);
+	private _bottomPopup = inject(BottomPopupService);
+	constructor() {}
 
 	public form = this._fb.group({
 		Search: [''],
@@ -118,7 +115,6 @@ export class DohotbizoimazmanotComponent implements OnInit, OnDestroy {
 	canSubmitTeudaConfirm$ = this.teudaConfirmCheckboxesFormArray.valueChanges.pipe(map(checkboxes => checkboxes.some(Boolean)));
 
 	ngOnInit(): void {
-		this._date.setLocale('he-IL');
 		console.clear();
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////

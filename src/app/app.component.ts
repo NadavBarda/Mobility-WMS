@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { DateAdapter } from '@angular/material/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
@@ -22,10 +22,14 @@ export class AppComponent implements OnInit {
 	router$;
 	historyChange$;
 
-	constructor(private _title: Title, public _ss: StoreService, public _router: Router, private _style: AppStyleService, private _date: DateAdapter<any, 'he-IL'>) {}
+	_ss = inject(StoreService);
+	_router = inject(Router);
+	private _title = inject(Title);
+	private _style = inject(AppStyleService);
+
+	constructor() {}
 
 	ngOnInit() {
-		this._date.setLocale('he-IL');
 		if (!this._ss.CustomerInformation) {
 			const ls = localStorage.getItem('CustomerInformation');
 

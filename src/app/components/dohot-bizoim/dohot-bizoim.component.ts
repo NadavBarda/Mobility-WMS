@@ -7,11 +7,11 @@ import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashbo
 import { LOGO_TO_DISPLAY } from 'src/startup';
 
 @Component({
-	selector: 'app-dohotbizoim',
-	templateUrl: './dohotbizoim.component.html',
-	styleUrls: ['./dohotbizoim.component.scss'],
+	selector: 'app-dohot-bizoim',
+	templateUrl: './dohot-bizoim.component.html',
+	styleUrls: ['./dohot-bizoim.component.scss'],
 })
-export class DohotbizoimComponent extends BaseComponent implements OnInit {
+export class DohotBizoimComponent extends BaseComponent implements OnInit {
 	constructor(public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService) {
 		super();
 	}

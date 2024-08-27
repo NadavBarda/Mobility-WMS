@@ -5,11 +5,8 @@ import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/fo
 import { decompress } from 'lz-string';
 import { FormControl } from '@angular/forms';
 import { BehaviorSubject, combineLatest, delay, map, Observable, of, shareReplay, startWith, Subject, switchMap, take, takeUntil, throwError } from 'rxjs';
-import { DateAdapter } from '@angular/material/core';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
-// import { Users } from 'src/app/Interfaces/users';
 import { specialMock } from './specialMock';
-// import { allocationMock } from './allocationMock';
 import {
 	specialPostBody,
 	specialPatchBodyEdit,
@@ -85,7 +82,6 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 	_text = inject(TextService);
 	private router = inject(Router);
 	private fb = inject(FormBuilder);
-	private _date = inject(DateAdapter<any, 'he-il'>);
 	private _bottomPopup = inject(BottomPopupService);
 	private _mustIncludeProducts = inject(MustIncludeProductsService);
 	private _alert = inject(AlertService);
@@ -293,7 +289,6 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 			this.canEditSpecial = true;
 			console.log('%c development mode:', 'color:lime;background:black;', ' edit special turned on');
 		}
-		this._date.setLocale('he-il');
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation')) {

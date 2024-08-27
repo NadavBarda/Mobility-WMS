@@ -1,6 +1,5 @@
-import { AfterViewInit, Component, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { DateAdapter } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil, Observable, map, startWith, combineLatest, tap } from 'rxjs';
@@ -22,16 +21,13 @@ import { DeviceInfoService } from 'src/app/services/device-info.service';
 	styleUrls: ['./planned-vs-unplanned.component.scss'],
 })
 export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
-	constructor(
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		private _date: DateAdapter<any, 'he-IL'>,
-		private _util: UtilService,
-		public _loading: LoadingService,
-		public _visits: VisitsService,
-		public _device: DeviceInfoService,
-	) {}
+	_ss = inject(StoreService);
+	_loading = inject(LoadingService);
+	_visits = inject(VisitsService);
+	_device = inject(DeviceInfoService);
+	private router = inject(Router);
+
+	constructor() {}
 
 	dates = {
 		min: (() => {
@@ -81,8 +77,6 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 	totalAverage$: Observable<number>;
 
 	ngOnInit(): void {
-		this._date.setLocale('he-IL');
-
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {

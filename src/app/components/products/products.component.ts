@@ -169,6 +169,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	allDepartmentsValue = allDepartmentsValue;
 
 	readonly isVanSale = this._doctypes.isVanSaleDoctype(this._ss.DocType);
+	readonly isSpecialReserved = this._doctypes.isSpecialReservedDoctype(this._ss.DocType);
 
 	ShowExtraHearot = this._ss.CustomerInformation?.CustChangeCss2 === '1' || this._ss.CustomerInformation?.CustChangeCss2 === '2';
 	SeeDateOrNumOfTimes = null;
@@ -674,7 +675,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.shouldDisplayHistoryProductsFirst = true;
 		}
 
-		if (this._doctypes.isSpecialReservedDoctype(this._ss.DocType)) {
+		if (this.isSpecialReserved) {
 			this.shouldDisplayHistoryProductsFirst = false;
 		}
 
@@ -2920,7 +2921,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	ExtraMlayClient = false;
 	RefreshMlay() {
-		if (this._doctypes.isSpecialReservedDoctype(this._ss.DocType) || this.isVanSale) {
+		if (this.isSpecialReserved || this.isVanSale) {
 			return;
 		}
 		this.virtualScroll.scrollToIndex(0);
@@ -7210,6 +7211,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.ExtraMlayClient = false;
 		if (!filteredWithDoctypeHash) return;
 
+		// let orderHashMap;
+
+		// if (this.isVanSale) {
+		// 	orderHashMap = (this.AllOrder || []).reduce((prev, curr) => {
+		// 		prev[curr.ProductId] = curr;
+		// 		return prev;
+		// 	}, {});
+		// }
+
 		this.AllProductsSearch = this.AllProductsSearch.filter(prd => filteredWithDoctypeHash[prd.ProductId.toLowerCase()]).map(prd => {
 			const { price, discount, extra5, stock, Stock, BD, BP, BB, BS, DocStock } = filteredWithDoctypeHash[prd.ProductId.toLowerCase()];
 
@@ -7233,6 +7243,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			prd.BD = BD ?? prd.BD;
 			prd.BS = BS ?? prd.BS;
 			prd.Stock = DocStock ?? prd.Stock;
+
+			// if (this.isVanSale && orderHashMap) {
+			// 	 orderHashMap[prd.ProductId];
+			// }
 
 			return prd;
 		});

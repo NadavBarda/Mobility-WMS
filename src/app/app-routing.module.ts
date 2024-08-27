@@ -22,9 +22,9 @@ import { DailyReportEachComponent } from './components/daily-report-each/daily-r
 import { DohbakaraComponent } from './components/dohbakara/dohbakara.component';
 import { DohmechiraComponent } from './components/dohmechira/dohmechira.component';
 import { DohotComponent } from './components/dohot/dohot.component';
-import { DohotbizoimComponent } from './components/dohotbizoim/dohotbizoim.component';
+import { DohotBizoimComponent } from './components/dohot-bizoim/dohot-bizoim.component';
 import { DohotBizoimAgentComponent } from './components/dohot-bizoim-agent/dohot-bizoim-agent.component';
-import { DohotbizoimazmanotComponent } from './components/dohotbizoimazmanot/dohotbizoimazmanot.component';
+import { DohotBizoimAzmanotComponent } from './components/dohot-bizoim-azmanot/dohot-bizoim-azmanot.component';
 import { DohotBizoimGviaComponent } from './components/dohot-bizoim-gvia/dohot-bizoim-gvia.component';
 import { DohotbizoimlekohotComponent } from './components/dohotbizoimlekohot/dohotbizoimlekohot.component';
 import { DohotdinamicagentComponent } from './components/dohotdinamicagent/dohotdinamicagent.component';
@@ -195,14 +195,14 @@ const routes: Routes = [
 	//dohot
 	{ path: 'dohot', component: DohotComponent, title: `${HOST} - Reports` },
 	{ path: 'dohot-b2b', component: DohotComponent },
-	{ path: 'dohot-bizoim', component: DohotbizoimComponent },
+	{ path: 'dohot-bizoim', component: DohotBizoimComponent },
 	{ path: 'dohot-bizoim-agent', component: DohotBizoimAgentComponent },
 	{ path: 'dohot-bizoim-agent-division', component: DohotBizoimAgentDivisionComponent },
-	{ path: 'dohot-bizoim-azmanot', component: DohotbizoimazmanotComponent },
-	{ path: 'dohot-bizoim-azmanot-b2b-only', component: DohotbizoimazmanotComponent },
-	{ path: 'dohot-bizoim-azmanot-b2b-to-agent', component: DohotbizoimazmanotComponent },
-	{ path: 'dohot-bizoim-azmanot-brands', component: DohotbizoimazmanotComponent },
-	{ path: 'dohot-bizoim-azmanot-reclamations', component: DohotbizoimazmanotComponent },
+	{ path: 'dohot-bizoim-azmanot', component: DohotBizoimAzmanotComponent },
+	{ path: 'dohot-bizoim-azmanot-b2b-only', component: DohotBizoimAzmanotComponent },
+	{ path: 'dohot-bizoim-azmanot-b2b-to-agent', component: DohotBizoimAzmanotComponent },
+	{ path: 'dohot-bizoim-azmanot-brands', component: DohotBizoimAzmanotComponent },
+	{ path: 'dohot-bizoim-azmanot-reclamations', component: DohotBizoimAzmanotComponent },
 	{ path: 'dohot-bizoim-gvia-admin', component: DohotBizoimGviaComponent },
 	{ path: 'dohot-bizoim-gvia', component: DohotBizoimGviaComponent },
 	{ path: 'dohot-bizoim-lekohot', component: DohotbizoimlekohotComponent },
@@ -377,7 +377,7 @@ const routes: Routes = [
 	{
 		path: 'teudot-for-confirm',
 		children: [
-			{ path: '', component: DohotbizoimazmanotComponent },
+			{ path: '', component: DohotBizoimAzmanotComponent },
 			{ path: 'admin', component: MobilitydashbordComponent },
 		],
 	},

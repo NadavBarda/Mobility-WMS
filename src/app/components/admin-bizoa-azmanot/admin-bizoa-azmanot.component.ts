@@ -3,7 +3,6 @@ import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
-import { DateAdapter } from '@angular/material/core';
 import { BehaviorSubject, combineLatest, filter, map, Observable, startWith, Subject, take, takeUntil } from 'rxjs';
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { Users } from 'src/app/Interfaces/users';
@@ -25,7 +24,6 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	_util = inject(UtilService);
 	_visits = inject(VisitsService);
 	private fb = inject(FormBuilder);
-	private _date = inject(DateAdapter<any, 'he-IL'>);
 	private acr = inject(ActivatedRoute);
 	private _loading = inject(LoadingService);
 
@@ -92,8 +90,6 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	showDateSelection$ = this._visits.isViewingSpecificAgentAndStatus$.pipe(map(isViewing => !isViewing));
 
 	ngOnInit(): void {
-		this._date.setLocale('he-IL');
-
 		if (this.isVisitsPlannedVsUnplanned) {
 			this.pageMode$.next('planned-vs-unplanned');
 		}
