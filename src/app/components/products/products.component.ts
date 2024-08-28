@@ -669,7 +669,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			this.canSeePrices = false;
 		}
 
-		if (!this.canSeePrices) {
+		if (!this.canSeePrices || this.isB2BAgent) {
 			this.seeMinimumPriceInsteadOfStock = false;
 		}
 
