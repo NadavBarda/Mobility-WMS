@@ -131,12 +131,12 @@
 				</thead>
 				<tbody class="report-table__table-body">
 					<ng-container *ngIf="!isConcentrated; else secondConcentratedRow">
-						<tr *ngFor="let b of BizoimClients$ | async" (click)="getTeudotOfClient(b.ClientId)">
+						<tr *ngFor="let b of BizoimClientsDisplay$ | async" (click)="getTeudotOfClient(b.ClientId)">
 							<td class="report-table__table-body-name">{{ b.ClientId }}</td>
 							<td class="report-table__table-body-name">{{ b.Client_Name }}</td>
 							<td class="report-table__table-body-name">{{ b.totqty | number : '1.0-2' }}</td>
 							<td class="report-table__table-body-name">{{ b.totsum | number : '1.0-2' }}</td>
-							<td class="report-table__table-body-name" *ngIf="!isConcentrated && !isOrders">{{ b.totsum / b.totqty | number : '1.0-2' }}</td>
+							<td class="report-table__table-body-name" *ngIf="!isOrders">{{ b.totsum / b.totqty | number : '1.0-2' }}</td>
 							<td class="report-table__table-body-name" *ngIf="isAdmin && form.controls.Agent.value?.length">{{ b.AgentId }}</td>
 						</tr>
 					</ng-container>

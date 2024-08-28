@@ -1588,17 +1588,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		console.log(this.DocTypePerClient);
 
-		if (environment.development) {
-			FormattedLog.log({ area: 'OpenTeudaType', message: 'Adding Dummy Doctype' });
-
-			this.DocTypePerClient.push({
-				...dummyDoctype,
-				ClientID: ClientId,
-				DocName: 'VAN_SALE',
-				DocType: [...VAN_SALE_DOCTYPES][0],
-			} as AllDocTypes);
-		}
-
 		if (this.DocTypePerClient.length === 1) {
 			this.MoveToProductsOrderType(
 				this.DocTypePerClient[0].DocType,

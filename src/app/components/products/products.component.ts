@@ -301,11 +301,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	isB2BAndShouldSeeHistoryButton = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	canSeeDates = !this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	canSeeStock =
-		!this._b2b.isB2BAgentAndNoDiscountsAndDates$.value && this._ss.CustomerInformation.HideStock !== '6' && (!this._b2b.isB2BAgent$.value || this._ss.CustomerInformation.B2BHideStock !== '1');
+		!this._b2b.isB2BAgentAndNoDiscountsAndDates$.value &&
+		this._ss.CustomerInformation.HideStock !== '6' &&
+		this._ss.CustomerInformation.HideStock !== '7' &&
+		(!this._b2b.isB2BAgent$.value || this._ss.CustomerInformation.B2BHideStock !== '1');
 	shouldSeeBadatzLogo = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	showItemExtra4InsteadOfBarcode = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	canClickOnTriangleButton = this._b2b.canClickOnProductExtraInfoTriangle$.value;
 	shouldSeeItemExtra4And3 = this._b2b.isB2BAgentAndSeeExtraInfo$.value;
+	seeMinimumPriceInsteadOfStock = this._ss.CustomerInformation.HideStock === '7';
 
 	allProductsMap: CustomMap<string, AllProducts> = new CustomMap();
 
@@ -663,6 +667,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (this._ss.OneClientInfo.DSP === 2) {
 			this.canSeePrices = false;
+		}
+
+		if (!this.canSeePrices) {
+			this.seeMinimumPriceInsteadOfStock = false;
 		}
 
 		this.isAlternativeColors = this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this.isB2BAgent;

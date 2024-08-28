@@ -51,6 +51,31 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	Bizoim$ = new BehaviorSubject<Bizoim[]>(this.Bizoim);
 	BizoimClients: BizoimClientResponse[] = [];
 	BizoimClients$ = new BehaviorSubject<BizoimClient[]>([]);
+	BizoimClientsDisplay$ = this.BizoimClients$.pipe(
+		map(clients =>
+			Object.values<BizoimClient>(
+				clients.reduce((acc, curr) => {
+					acc[curr.ClientId + (curr.AgentId || '')] ||= {
+						ClientId: curr.ClientId,
+						Client_Name: curr.Client_Name,
+						totqty: 0,
+						totsum: 0,
+						AgentId: curr.AgentId || '',
+					};
+
+					if (!curr.AgentId) {
+						delete acc[curr.ClientId + (curr.AgentId || '')].AgentId;
+					}
+
+					acc[curr.ClientId + (curr.AgentId || '')].totqty += curr.totqty;
+					acc[curr.ClientId + (curr.AgentId || '')].totsum += curr.totsum;
+
+					return acc;
+				}, {} as Record<string, BizoimClient>),
+			),
+		),
+		map(clients => clients.map(c => ({ ...c, AvgPrice: c.totsum / c.totqty }))),
+	);
 	BizoimTeudot$ = new BehaviorSubject<TDashDocSub[]>([]);
 
 	BizoimConcentrated: BizoimConcentrated[] = [];
@@ -119,7 +144,6 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	clientIDChosen = '';
 
 	ngOnInit(): void {
-
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {
