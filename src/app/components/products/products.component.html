@@ -1878,6 +1878,12 @@
 										{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
 									</div>
 								</div>
+								<div class="order-product__item-price" *ngIf="seeMinimumPriceInsteadOfStock">
+									<div class="order-product__item-price-title">מ. מינימום</div>
+									<div class="order-product__item-count-number">
+										{{ product.MinPrice | number : '1.0-2' : 'en-US' }}
+									</div>
+								</div>
 							</div>
 							<div class="order-product__item-block">
 								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && !hidePacks && !product.hidePacks">
@@ -1921,6 +1927,7 @@
 										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
 									</ng-template>
 								</div>
+
 								<ng-container *ngIf="product.IsMainProduct !== 1 && canSeeStock">
 									<div
 										class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
@@ -2283,6 +2290,12 @@
 										{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
 									</div>
 								</div>
+								<div class="order-product__item-price" *ngIf="seeMinimumPriceInsteadOfStock">
+									<div class="order-product__item-price-title">מ. מינימום</div>
+									<div class="order-product__item-count-number">
+										{{ product.MinPrice | number : '1.0-2' : 'en-US' }}
+									</div>
+								</div>
 							</div>
 							<div class="order-product__item-block">
 								<div class="order-product__item-info-count order-product__item-info-count_big" *ngIf="_ss.SeeArizot && !hidePacks && !product.hidePacks">
@@ -2326,6 +2339,7 @@
 										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
 									</ng-template>
 								</div>
+
 								<ng-container *ngIf="product.IsMainProduct !== 1 && canSeeStock">
 									<div
 										class="order-product__item-info-count order-product__item-info-count_divider bigger-font"
@@ -2857,6 +2871,12 @@
 												{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
 											</div>
 										</div>
+										<div class="order-product__item-price" *ngIf="seeMinimumPriceInsteadOfStock">
+											<div class="order-product__item-price-title">מחיר מינימום</div>
+											<div class="order-product__item-count-number">
+												{{ product.MinPrice | number : '1.0-2' : 'en-US' }}
+											</div>
+										</div>
 										<div
 											class="order-product__item-price flex-column order-product__item-price-red"
 											(click)="showPresentContent(productsPerRowMedium * idx + +i)"
@@ -3330,6 +3350,10 @@
 												</ng-container>
 											</ng-template>
 										</div>
+										<div class="order-product__item-info-wrapper" *ngIf="seeMinimumPriceInsteadOfStock">
+											<div class="order-product__item-info-title">מחיר מינימום</div>
+											<div class="order-product__item-info-number">{{ product.MinPrice }}</div>
+										</div>
 										<ng-container *ngIf="product.IsMainProduct !== 1 && canSeeStock">
 											<div
 												class="order-product__item-count order-product__item-count_margin bigger-font"
@@ -3400,6 +3424,10 @@
 										<div class="order-product__item-count-number" [ngClass]="{ 'valid-color': product.NetPrice !== product.ShowPrice }">
 											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
 										</div>
+									</div>
+									<div class="order-product__item-info-wrapper" style="justify-content: center; align-items: center" *ngIf="seeMinimumPriceInsteadOfStock">
+										<div class="order-product__item-info-title">מחיר מינימום</div>
+										<div class="order-product__item-info-number">{{ product.MinPrice }}</div>
 									</div>
 									<ng-container *ngIf="product.IsMainProduct !== 1 && canSeeStock">
 										<div
@@ -3610,6 +3638,12 @@
 											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
+									<div class="order-product__item-count" *ngIf="seeMinimumPriceInsteadOfStock">
+										<div class="order-product__item-count-text">מ. מינימום</div>
+										<div class="order-product__item-count-number">
+											{{ product.MinPrice | number : '1.0-2' : 'en-US' }}
+										</div>
+									</div>
 									<div
 										class="order-product__item-count"
 										[ngClass]="{ 'flex justify-between': hidePacks || hideSingles }"
@@ -3695,7 +3729,6 @@
 											</ng-container>
 										</ng-template>
 									</div>
-
 									<ng-container *ngIf="product.IsMainProduct !== 1 && canSeeStock">
 										<div
 											class="order-product__item-count order-product__item-count_margin bigger-font"
@@ -3880,6 +3913,10 @@
 									</div>
 									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.BonusDisplay !== '1'">
 										<div class="order-product__item-count-number color-green">אר :{{ product.TeudaPackQuantity }} \ יח :{{ product.TeudaQuantity }}</div>
+									</div>
+									<div class="order-product__item-info-wrapper" style="justify-content: center; align-items: center" *ngIf="seeMinimumPriceInsteadOfStock">
+										<div class="order-product__item-info-title">מחיר מינימום</div>
+										<div class="order-product__item-info-number">{{ product.MinPrice }}</div>
 									</div>
 									<ng-container *ngIf="canSeeStock">
 										<div
@@ -4107,9 +4144,8 @@
 									>
 										<div
 											class="order-product__item-info-title"
-											[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
 											style="font-weight: 550"
-											[ngStyle]="{ color: SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
+											[ngStyle]="{ color: showLastDatePriceAndQuantityInsteadOfBarcodes ? 'green' : SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
 											*ngIf="!addBarcodeValueToProductName"
 										>
 											{{
@@ -4129,7 +4165,7 @@
 										<div
 											class="order-product__item-info-number"
 											style="font-weight: 550"
-											[ngStyle]="{ color: SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
+											[ngStyle]="{ color: showLastDatePriceAndQuantityInsteadOfBarcodes ? 'green' : SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
 										>
 											{{
 												showItemExtra4InsteadOfBarcode
@@ -4161,6 +4197,7 @@
 								</div>
 								<div
 									class="order-product__item-price"
+									style="gap: 14px"
 									[ngClass]="{
 										'flex justify-evenly pad0': _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88,
 										'without-quantities': alternativeInlineView,
@@ -4178,6 +4215,13 @@
 									<div *ngIf="_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 && !isB2BAgent">
 										<div class="order-product__item-price-title">מחיר</div>
 										<div class="order-product__item-count-number">{{ product.ItemExtra4 | number : '1.0-2' : 'en-US' }}</div>
+									</div>
+
+									<div *ngIf="seeMinimumPriceInsteadOfStock">
+										<div class="order-product__item-price-title">מחיר מינימום</div>
+										<div class="order-product__item-count-number">
+											{{ product.MinPrice | number : '1.0-2' : 'en-US' }}
+										</div>
 									</div>
 									<app-stock-flag
 										[product]="product"
@@ -4572,9 +4616,8 @@
 									>
 										<div
 											class="order-product__item-info-title"
-											[ngClass]="{ 'color-green': showLastDatePriceAndQuantityInsteadOfBarcodes }"
 											style="font-weight: 550"
-											[ngStyle]="{ color: SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
+											[ngStyle]="{ color: showLastDatePriceAndQuantityInsteadOfBarcodes ? 'green' :SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
 											*ngIf="!addBarcodeValueToProductName"
 										>
 											{{
@@ -4594,7 +4637,7 @@
 										<div
 											class="order-product__item-info-number"
 											style="font-weight: 550"
-											[ngStyle]="{ color: SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
+											[ngStyle]="{ color: showLastDatePriceAndQuantityInsteadOfBarcodes ? 'green' : SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
 										>
 											{{
 												showItemExtra4InsteadOfBarcode
@@ -5053,6 +5096,7 @@
 										<img [src]="(product | isB2BSpecialProduct) === 'hatam' ? hatamLogo : badatzLogo" class="b2bei-img" />
 									</ng-template>
 								</div>
+
 								<ng-container *ngIf="canSeeStock">
 									<div
 										class="order-product__item-info-count order-product__item-info-count_center bigger-font"
@@ -5106,6 +5150,12 @@
 										<div class="order-product__item-count-number" dir="ltr">{{ product.ItemExtra1 }}</div>
 									</div>
 								</ng-container>
+								<div class="order-product__item-price" *ngIf="seeMinimumPriceInsteadOfStock">
+									<div class="order-product__item-price-title">מחיר מינימום</div>
+									<div class="order-product__item-count-number">
+										{{ product.MinPrice | number : '1.0-2' : 'en-US' }}
+									</div>
+								</div>
 								<div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="!isB2BLeasing && canSeePrices && product.IsMainProduct !== 1">
 									<div class="order-product__item-price-title">{{ _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88 ? 'משוריין' : 'מ. נטו' }}</div>
 									<div class="order-product__item-count-number" [ngClass]="{ 'valid-color': product.NetPrice !== product.ShowPrice }">
