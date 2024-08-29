@@ -616,6 +616,7 @@
 				<div class="main-menu__logo-col">
 					<div class="main-menu__logo-col-title">{{ _ss.UserNameConnected }}</div>
 					<div class="main-menu__logo-col-descrip">{{ _ss.AgentIdConnected }}</div>
+					<div class="main-menu__logo-col-descrip" *ngIf="loggedCustomerNumber">{{ loggedCustomerNumber }}</div>
 				</div>
 			</div>
 			<!-- TODO combine these menus into 1 under ng-containers -->

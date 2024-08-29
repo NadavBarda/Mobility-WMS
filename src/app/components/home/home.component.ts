@@ -120,6 +120,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	ChangeCustNum = false;
 
+	loggedCustomerNumber = this._ss.CustomerInformation?.CustNum;
+
 	resa;
 	erra;
 
