@@ -183,10 +183,10 @@ export class TruckDistributionService {
 		// 	FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionCanGenerateNewTask to true' });
 		// 	this.parametersRecord.truckDistributionCanGenerateNewTask = true;
 		// }
-		if (environment.development && !this.reportsRecord.truckDistributionManageDrivers) {
-			FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionManageDrivers to true' });
-			this.reportsRecord.truckDistributionManageDrivers = true;
-		}
+		// if (environment.development && !this.reportsRecord.truckDistributionManageDrivers) {
+		// 	FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionManageDrivers to true' });
+		// 	this.reportsRecord.truckDistributionManageDrivers = true;
+		// }
 	}
 
 	getAllTruckDistributionTasksForMain(mode: 'assignment' | 'clientsTask' | 'password' | 'map' | 'not-fulfilled', options?: { onlyAssigned?: string; date?: string }) {

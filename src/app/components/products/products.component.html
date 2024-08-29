@@ -3915,7 +3915,7 @@
 										<div class="order-product__item-count-number color-green">אר :{{ product.TeudaPackQuantity }} \ יח :{{ product.TeudaQuantity }}</div>
 									</div>
 									<div class="order-product__item-info-wrapper" style="justify-content: center; align-items: center" *ngIf="seeMinimumPriceInsteadOfStock">
-										<div class="order-product__item-info-title">מחיר מינימום</div>
+										<div class="order-product__item-info-title">מינימום</div>
 										<div class="order-product__item-info-number">{{ product.MinPrice }}</div>
 									</div>
 									<ng-container *ngIf="canSeeStock">
@@ -4128,7 +4128,11 @@
 								</div>
 							</ng-template>
 							<div class="order-product__item-block">
-								<div class="order-product__item-info" [ngClass]="{ 'without-quantities': alternativeInlineView }">
+								<div
+									class="order-product__item-info"
+									[ngStyle]="{ width: showLastDatePriceAndQuantityInsteadOfBarcodes ? '100%' : null }"
+									[ngClass]="{ 'without-quantities': alternativeInlineView }"
+								>
 									<div
 										[ngClass]="{ 'with-special': product.wizmivza === '1' || product.mobmivza === '1' }"
 										class="order-product__item-info-wrapper"
@@ -4145,7 +4149,10 @@
 										<div
 											class="order-product__item-info-title"
 											style="font-weight: 550"
-											[ngStyle]="{ color: showLastDatePriceAndQuantityInsteadOfBarcodes ? 'green' : SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
+											[ngStyle]="{
+												color: showLastDatePriceAndQuantityInsteadOfBarcodes ? 'green' : SeeBarcode === '2' ? 'blue' : 'black',
+												'font-size.px': barcodeValueBiggerText ? 28 : 16
+											}"
 											*ngIf="!addBarcodeValueToProductName"
 										>
 											{{
@@ -4165,7 +4172,10 @@
 										<div
 											class="order-product__item-info-number"
 											style="font-weight: 550"
-											[ngStyle]="{ color: showLastDatePriceAndQuantityInsteadOfBarcodes ? 'green' : SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
+											[ngStyle]="{
+												color: showLastDatePriceAndQuantityInsteadOfBarcodes ? 'green' : SeeBarcode === '2' ? 'blue' : 'black',
+												'font-size.px': barcodeValueBiggerText ? 28 : 16
+											}"
 										>
 											{{
 												showItemExtra4InsteadOfBarcode
@@ -4218,7 +4228,7 @@
 									</div>
 
 									<div *ngIf="seeMinimumPriceInsteadOfStock">
-										<div class="order-product__item-price-title">מחיר מינימום</div>
+										<div class="order-product__item-price-title">מינימום</div>
 										<div class="order-product__item-count-number">
 											{{ product.MinPrice | number : '1.0-2' : 'en-US' }}
 										</div>
@@ -4617,7 +4627,10 @@
 										<div
 											class="order-product__item-info-title"
 											style="font-weight: 550"
-											[ngStyle]="{ color: showLastDatePriceAndQuantityInsteadOfBarcodes ? 'green' :SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
+											[ngStyle]="{
+												color: showLastDatePriceAndQuantityInsteadOfBarcodes ? 'green' : SeeBarcode === '2' ? 'blue' : 'black',
+												'font-size.px': barcodeValueBiggerText ? 28 : 16
+											}"
 											*ngIf="!addBarcodeValueToProductName"
 										>
 											{{
@@ -4637,7 +4650,10 @@
 										<div
 											class="order-product__item-info-number"
 											style="font-weight: 550"
-											[ngStyle]="{ color: showLastDatePriceAndQuantityInsteadOfBarcodes ? 'green' : SeeBarcode === '2' ? 'blue' : 'black', 'font-size.px': barcodeValueBiggerText ? 28 : 16 }"
+											[ngStyle]="{
+												color: showLastDatePriceAndQuantityInsteadOfBarcodes ? 'green' : SeeBarcode === '2' ? 'blue' : 'black',
+												'font-size.px': barcodeValueBiggerText ? 28 : 16
+											}"
 										>
 											{{
 												showItemExtra4InsteadOfBarcode
