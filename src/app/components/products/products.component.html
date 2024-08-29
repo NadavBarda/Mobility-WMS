@@ -3915,7 +3915,7 @@
 										<div class="order-product__item-count-number color-green">אר :{{ product.TeudaPackQuantity }} \ יח :{{ product.TeudaQuantity }}</div>
 									</div>
 									<div class="order-product__item-info-wrapper" style="justify-content: center; align-items: center" *ngIf="seeMinimumPriceInsteadOfStock">
-										<div class="order-product__item-info-title">מחיר מינימום</div>
+										<div class="order-product__item-info-title">מינימום</div>
 										<div class="order-product__item-info-number">{{ product.MinPrice }}</div>
 									</div>
 									<ng-container *ngIf="canSeeStock">
@@ -4218,7 +4218,7 @@
 									</div>
 
 									<div *ngIf="seeMinimumPriceInsteadOfStock">
-										<div class="order-product__item-price-title">מחיר מינימום</div>
+										<div class="order-product__item-price-title">מינימום</div>
 										<div class="order-product__item-count-number">
 											{{ product.MinPrice | number : '1.0-2' : 'en-US' }}
 										</div>
