@@ -3,6 +3,7 @@ import { BehaviorSubject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { RALLYANCE_RECLAMATOR_ADMIN } from '../Interfaces/reclamations';
 import { AdminTypes, LoginUser, Users } from '../Interfaces/users';
+import { FormattedLog } from '../Utility/FormattedConsole';
 import { LoadingService } from './loading.service';
 import { LS_KEYS, StorageService } from './storage.service';
 import { StoreService } from './store.service';
@@ -16,6 +17,7 @@ export class UserService {
 	isTestUser$ = new BehaviorSubject(false);
 	isAdmin$ = new BehaviorSubject(false);
 	isRallyanceReclamator$ = new BehaviorSubject(false);
+	isVanSaleUser$ = new BehaviorSubject(false);
 
 	isCheckingUserLoggedStatus$ = new BehaviorSubject(false);
 	lastTimeUserLoggedChecked: number = 0;
@@ -34,11 +36,15 @@ export class UserService {
 			this.updateEmail(emailFromStorage);
 		}
 
-		let admin = this._ss.Admin;
-		admin ||= localStorage.getItem('Admin') as AdminTypes | null;
+		const admin: AdminTypes | null = this._ss.Admin || (localStorage.getItem('Admin') as AdminTypes | null);
 		if (admin) {
 			this.isAdmin$.next(admin === 'true' || admin.includes('true'));
 			this.isRallyanceReclamator$.next(admin.toLowerCase().includes(RALLYANCE_RECLAMATOR_ADMIN));
+			this.isVanSaleUser$.next(admin.toLowerCase().includes('vansale'));
+			if (environment.development) {
+				this.isVanSaleUser$.next(true);
+				FormattedLog.log({ area: 'UserService', message: 'VanSaleUser is set to true in development mode' });
+			}
 		}
 	}
 

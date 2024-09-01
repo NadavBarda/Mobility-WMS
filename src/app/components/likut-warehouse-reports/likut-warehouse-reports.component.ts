@@ -326,7 +326,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 				inventory.reduce((acc, curr) => {
 					const key = `${curr.ProductId}-${curr.WarehouseID}`;
 					if (!acc[key]) {
-						acc[key] = this.createInventoryReportRecord(curr);
+						acc[key] = { ...this.createInventoryReportRecord(curr), TokefDate: new Date(curr.TokefDate) };
 					}
 					const record = acc[key];
 					const tokef = new Date(curr.TokefDate);
@@ -501,6 +501,21 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 			}
 		}),
 	);
+
+	isExcelButtonVisible$ = this.pageMode$.pipe(
+		map(mode => {
+			switch (mode) {
+				case 'inventory-report':
+				case 'pallet-movements-report':
+					return true;
+
+				default:
+					return false;
+			}
+		}),
+	);
+
+	totalLines$ = this.displayValuesPerPageMode$.pipe(map(values => values.length));
 
 	warehouses$ = merge(this.inventory$, this.inventoryMovements$, this.inventoryPalletMovements$).pipe(
 		filter(inventory => inventory.length > 0),
@@ -971,7 +986,6 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 			ProductName: pallet.ProductName,
 			WarehouseID: pallet.WarehouseID,
 			instock: 0,
-			TokefDate: new Date(),
 			PackQTY: 0,
 			Color: pallet.Color,
 		};

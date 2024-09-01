@@ -92,6 +92,7 @@ import { MfaComponent } from './components/mfa/mfa.component';
 import { OpenOrdersReportComponent } from './components/open-orders-report/open-orders-report.component';
 import { AdminGoalsReportComponent } from './components/admin-goals-report/admin-goals-report.component';
 import { TruckDistributionDriversComponent } from './components/truck-distribution-drivers/truck-distribution-drivers.component';
+import { VanSalePrintsComponent } from './components/van-sale-prints/van-sale-prints.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -426,6 +427,12 @@ const routes: Routes = [
 				component: KanbanAssignmentComponent,
 			},
 		],
+	},
+
+	//v
+	{
+		path: 'van-sale-prints',
+		component: VanSalePrintsComponent,
 	},
 
 	//*

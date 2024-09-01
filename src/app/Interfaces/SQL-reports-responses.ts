@@ -430,3 +430,10 @@ export type TeudotHistoryResponse = {
 	Company: number;
 	DocTypeName: string;
 };
+
+export type VanSalePrintHistory = {
+	TeudaNum: string;
+	ClientName: string;
+	PDFDate: string;
+	PDFFile: string;
+};

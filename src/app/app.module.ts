@@ -191,6 +191,7 @@ import { AdminToHebrewNamePipe } from './Pipes/admin-to-hebrew-name.pipe';
 import { TruckDistributionDriversPopupComponent } from './components/truck-distribution-drivers/truck-distribution-drivers-popup/truck-distribution-drivers-popup.component';
 import { SignatureComponent } from './components/teuda/signature/signature.component';
 import { OpenObligoPipe } from './Pipes/open-obligo.pipe';
+import { VanSalePrintsComponent } from './components/van-sale-prints/van-sale-prints.component';
 
 @NgModule({
 	declarations: [
@@ -364,6 +365,7 @@ import { OpenObligoPipe } from './Pipes/open-obligo.pipe';
 		TruckDistributionDriversPopupComponent,
 		SignatureComponent,
 		OpenObligoPipe,
+  VanSalePrintsComponent,
 	],
 	imports: [
 		BrowserModule,

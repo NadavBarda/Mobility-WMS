@@ -119,6 +119,10 @@
 							<img src="/assets/images/customers.svg" alt="mobility" />
 							<div class="menu__item-text">רקלמטור</div>
 						</div>
+						<div class="menu__item" (click)="navigateToVanSalePrints()" (keydown.enter)="navigateToVanSalePrints()" *ngIf="_user.isVanSaleUser$ | async" tabindex="0" role="button">
+							<img src="/assets/images/customers.svg" alt="mobility" />
+							<div class="menu__item-text">הדפסות</div>
+						</div>
 					</div>
 
 					<div class="menu" *ngIf="ShowOptions && Loading === false && isB2BAgent && !isBIUser && !isLikutAppActive && !isTruckModeActive && noNewVersion && !isLikutWarehouseActive">

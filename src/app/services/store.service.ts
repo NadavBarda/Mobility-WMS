@@ -73,6 +73,7 @@ import {
 	TDataOneStringTeuda,
 	TeudaFromAllTeudot,
 	TotalAgentPerDay,
+	VanSalePrintHistory,
 	VisitClient,
 	VisitsPlannedVsUnplanned,
 	YaadGvia,
@@ -160,7 +161,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V660.9';
+	VersionNumber = 'V661.0';
 
 	SaveTeudotDohot = null;
 
@@ -1893,6 +1894,10 @@ export class StoreService {
 
 	permanentlyDeleteTeudaFromBothOneStringAndTeuda(TeudaNum = '', TeudaNewNum = '') {
 		return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-database`, { params: { TeudaNum, TeudaNewNum } });
+	}
+
+	getVanSalePrintHistory() {
+		return this.get<VanSalePrintHistory>(`mobil/van-sale/get-pdfs`);
 	}
 
 	createAllProductsDictionary() {

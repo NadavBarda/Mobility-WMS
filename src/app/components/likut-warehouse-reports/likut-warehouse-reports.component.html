@@ -27,6 +27,7 @@
 						</form>
 						<button class="header__clear-icon" (click)="clearSearch()"></button>
 					</div>
+					<div class="total-shown no-print">מציג {{ totalLines$ | async }} שורות</div>
 				</div>
 			</header>
 			<ng-container *ngIf="selectedLines$ | async as selectedLines">
@@ -100,6 +101,9 @@
 									</mat-select>
 								</mat-form-field>
 							</form>
+							<div class="info-row">
+								<app-excel-button *ngIf="isExcelButtonVisible$ | async"></app-excel-button>
+							</div>
 							<h3 class="text-align-center" *ngIf="specificMovementID$ | async as specificMovement">ספירת מלאי מס': {{ specificMovement }}</h3>
 							<ng-template #inventoryScanSubmitBlock>
 								<div class="flex justify-center" *ngIf="anyScanned$ | async" style="margin-bottom: 30px">
