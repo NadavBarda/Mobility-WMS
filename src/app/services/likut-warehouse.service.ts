@@ -157,8 +157,8 @@ export const defaultButtonsText = {
 	'all-inventory-report-org-warehouseID-header': 'מחסן',
 
 	//pallet-movements-report
-	'pallet-movements-report': 'תנועות משטחים',
-	'pallet-movements-report-title': 'תנועות משטחים',
+	'pallet-movements-report': 'סטטוס משטחים',
+	'pallet-movements-report-title': 'סטטוס משטחים',
 	'pallet-movements-report-palletID-header': 'משטח',
 	'pallet-movements-report-productID-header': 'מק"ט',
 	'pallet-movements-report-product-name-header': 'שם פריט',
