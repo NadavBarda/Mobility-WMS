@@ -929,6 +929,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	navigateToVanSalePrints() {
+		this.router.navigate(['van-sale-prints']);
+	}
+
 	refreshAllParameters() {
 		this.refreshCustomerParameters();
 		this.refreshServicesParameters();

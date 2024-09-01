@@ -73,6 +73,7 @@ import {
 	TDataOneStringTeuda,
 	TeudaFromAllTeudot,
 	TotalAgentPerDay,
+	VanSalePrintHistory,
 	VisitClient,
 	VisitsPlannedVsUnplanned,
 	YaadGvia,
@@ -1893,6 +1894,10 @@ export class StoreService {
 
 	permanentlyDeleteTeudaFromBothOneStringAndTeuda(TeudaNum = '', TeudaNewNum = '') {
 		return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-database`, { params: { TeudaNum, TeudaNewNum } });
+	}
+
+	getVanSalePrintHistory() {
+		return this.get<VanSalePrintHistory>(`mobil/van-sale/get-pdfs`);
 	}
 
 	createAllProductsDictionary() {
