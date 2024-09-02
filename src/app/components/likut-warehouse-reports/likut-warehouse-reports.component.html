@@ -101,8 +101,13 @@
 									</mat-select>
 								</mat-form-field>
 							</form>
-							<div class="info-row">
-								<app-excel-button *ngIf="isExcelButtonVisible$ | async"></app-excel-button>
+							<div class="info-row" *ngIf="isExcelButtonVisible$ | async">
+								<app-excel-button></app-excel-button>
+								<!-- <app-excel-button [downloadFunction]="downloadExcel.bind(this)"></app-excel-button> -->
+								<!-- <mat-radio-group color="primary" [formControl]="excelRadioControl" class="justify-align-center gap" dir="rtl">
+									<mat-radio-button value="basic">מסוכם</mat-radio-button>
+									<mat-radio-button value="detailed">מפורט</mat-radio-button>
+								</mat-radio-group> -->
 							</div>
 							<h3 class="text-align-center" *ngIf="specificMovementID$ | async as specificMovement">ספירת מלאי מס': {{ specificMovement }}</h3>
 							<ng-template #inventoryScanSubmitBlock>

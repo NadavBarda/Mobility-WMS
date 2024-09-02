@@ -6937,6 +6937,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.handleWizMivzaProductMarking();
 
+		this.filterOnlyRelevantGroups();
+
 		// this._ss.checkConnection().subscribe({
 		// 	next: () => {},
 		// 	error: res => {
