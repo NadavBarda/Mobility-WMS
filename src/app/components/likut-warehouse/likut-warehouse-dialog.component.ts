@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, Inject, inject } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { DateAdapter } from '@angular/material/core';
 import { MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { BehaviorSubject, catchError, combineLatest, concatMap, filter, iif, map, merge, of, startWith, Subject, take, takeUntil, tap, withLatestFrom } from 'rxjs';
@@ -40,6 +41,7 @@ import { v4 as uuid } from 'uuid';
 export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	_ss = inject(StoreService);
 	_likutWarehouse = inject(LikutWarehouseService);
+	// private da = inject(DateAdapter<any, 'ar-eg'>);
 	private fb = inject(FormBuilder);
 	private _barcode = inject(BarcodeService);
 	private _bottomPopup = inject(BottomPopupService);
@@ -58,6 +60,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		date: [new Date(), Validators.required],
 		warehouse: [<string | null>'', Validators.required],
 		palletNum: [1, [Validators.required, Validators.max(100_000)]],
+		// extra4: [<string>'', Validators.required],
 		packsPerPallet: [<number | null>null, Validators.required],
 		printer: [<number | null>null, Validators.required],
 	});
@@ -155,6 +158,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	buttonTextPipe = ButtonTextPipe.prototype.transform;
 
 	ngOnInit(): void {
+		// this.da.setLocale('ar-eg');
 		this._barcode.updateCharacters();
 
 		this.handleFilterCharactersFromAllInputs();
@@ -327,7 +331,14 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 			this.loadingState$.next('error');
 			return;
 		}
-		const { date, warehouse, palletNum, packsPerPallet, printer } = this.createPalletForm.value;
+		const {
+			date,
+			warehouse,
+			palletNum,
+			packsPerPallet,
+			printer,
+			// , extra4
+		} = this.createPalletForm.value;
 		const { ItemPack, ProductId, Barcode, Extra1, Extra2, Extra3, Color } = this.chosenProduct$.value;
 		const body: CreatePalletBody = [];
 		for (let i = 0; i < palletNum; i++) {
@@ -343,6 +354,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 				Extra2: Extra2 || null,
 				Extra3: Extra3 || null,
 				Extra4: null,
+				// Extra4: extra4 || null,
 				Status: null,
 				Color: Color || null,
 				Active: null,
@@ -386,6 +398,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 							date: new Date(new Date().setMonth(new Date().getMonth() + (+product.Tokef || 0))),
 							warehouse,
 							palletNum: 1,
+							// extra4: '',
 							packsPerPallet: product.PackPerPallet,
 							printer,
 						});

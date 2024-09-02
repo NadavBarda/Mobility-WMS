@@ -81,6 +81,8 @@ export const defaultButtonsText = {
 	'create-pallet-itempack-label': 'כמות בקרטון',
 	'create-pallet-tokef-datepicker-label': 'תוקף',
 	'create-pallet-packperpallet-label': 'אריזות במשטח',
+	'create-pallet-extra4-label': 'הערה',
+	'create-pallet-extra4-placeholder': 'הקלד הערה',
 	'create-pallet-warehouse-select-label': 'מחסן',
 	'create-pallet-warehouse-select-placeholder': 'בחר מחסן',
 	'create-pallet-printer-select-label': 'מדפסת',
@@ -331,7 +333,6 @@ export class LikutWarehouseService {
 	// }
 
 	private isAdminLowerCase(value: typeof LIKUT_WAREHOUSE_ADMIN_TYPES[number]) {
-		// 'melaketM' includes both melaket AND melaketm
 		if (!this.Admin) return false;
 		return this.Admin.toLowerCase().includes(value);
 	}

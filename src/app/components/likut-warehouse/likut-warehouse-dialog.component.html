@@ -117,6 +117,11 @@
 								<input matInput formControlName="packsPerPallet" [placeholder]="product.PackPerPallet + ''" inputmode="numeric" />
 								<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 							</mat-form-field>
+							<!-- <mat-form-field>
+								<mat-label>{{ buttonsAndText['create-pallet-extra4-label'] | buttonText }}</mat-label>
+								<input matInput formControlName="extra4" [placeholder]="buttonsAndText['create-pallet-extra4-placeholder'] | buttonText" />
+								<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
+							</mat-form-field> -->
 							<mat-form-field>
 								<mat-label>{{ buttonsAndText['create-pallet-warehouse-select-label'] | buttonText }}</mat-label>
 								<mat-select formControlName="warehouse" [placeholder]="buttonsAndText['create-pallet-warehouse-select-placeholder'] | buttonText">
