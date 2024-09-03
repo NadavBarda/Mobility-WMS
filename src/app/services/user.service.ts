@@ -41,10 +41,6 @@ export class UserService {
 			this.isAdmin$.next(admin === 'true' || admin.includes('true'));
 			this.isRallyanceReclamator$.next(admin.toLowerCase().includes(RALLYANCE_RECLAMATOR_ADMIN));
 			this.isVanSaleUser$.next(admin.toLowerCase().includes('vansale'));
-			if (environment.development) {
-				this.isVanSaleUser$.next(true);
-				FormattedLog.log({ area: 'UserService', message: 'VanSaleUser is set to true in development mode' });
-			}
 		}
 	}
 

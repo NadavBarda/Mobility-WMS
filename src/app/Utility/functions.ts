@@ -230,12 +230,7 @@ export function genericSearchingFunction<T extends Record<K, string | number | D
  * ], ['name', 'description'])
  * // => [{name: 'Red Apple', description:'A tasty fruit'}, {name:'Red Shiny PrApple', description: 'A shiny red fruit'}]
  */
-export function genericSearchingFunctionWithoutNullChecks<T extends Record<K, string | number | Date>, K extends keyof T>(
-	input: string,
-	arrayToSearch: T[],
-	valuesToSearch: K[],
-	sliceLength = 50,
-): T[] {
+export function genericSearchingFunctionWithoutNullChecks<T, K extends keyof T>(input: string, arrayToSearch: T[], valuesToSearch: K[], sliceLength = 50): T[] {
 	if (!arrayToSearch?.length) return arrayToSearch;
 	const inputLength = input.length || 0;
 
@@ -245,7 +240,7 @@ export function genericSearchingFunctionWithoutNullChecks<T extends Record<K, st
 		return arrayToSearch.slice(0, sliceLength);
 	}
 
-	const splitValue = input.split(' ');
+	const splitValue = input.toLowerCase().split(' ');
 
 	for (let i = 0; i < arrayToSearch.length; i++) {
 		let counter = 0;

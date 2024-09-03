@@ -3,6 +3,7 @@ import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, ViewCh
 import { FormBuilder, Validators } from '@angular/forms';
 import { BehaviorSubject, catchError, combineLatest, from, map, Observable, startWith, Subject, switchMap, take } from 'rxjs';
 import { RallyanceReclamationReclamatorPatchBody, RallyanceReclamationRekStatuses } from 'src/app/Interfaces/reclamations';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { ReclamationService } from 'src/app/services/reclamation.service';
 import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
@@ -19,7 +20,7 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy {
 	_reclamation = inject(ReclamationService);
 	private _fb = inject(FormBuilder);
 	private _util = inject(UtilService);
-	private http = inject(HttpClient);
+	private _bottomPopup = inject(BottomPopupService);
 	constructor() {}
 
 	windowWidth = innerWidth;
@@ -82,7 +83,6 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy {
 	taskPopupForNotApproved$ = this.taskRekStatus$.pipe(map(status => status === this.statusesEnum.notApproved));
 	taskPopupForSentForClaim$ = this.taskRekStatus$.pipe(map(status => status === this.statusesEnum.sentForClaim));
 
-	images = [];
 	readonly maxImages = 15;
 
 	ngOnInit() {
@@ -126,6 +126,11 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		if (this._reclamation.imageUploadingQueue$.value.length) {
+			this._bottomPopup.show('אנא המתן לסיום העלאת תמונות');
+			return;
+		}
+
 		this.sendTask();
 	}
 
@@ -162,10 +167,11 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy {
 				if (this.form.controls.OmekSulia.value) {
 					body.OmekSulia = this.form.controls.OmekSulia.value;
 				}
-				for (const index in this.images) {
-					const control = this.images[index];
-					if (control) {
-						body['PIC' + (Number(index) + 1)] = this.selectedTask$.value.RekID + ' - ' + (Number(index) + 1) + '.jpg';
+				const images = this._reclamation.uploadedImages$.value;
+				for (const index in images) {
+					const imageName = images[index];
+					if (imageName) {
+						body['PIC' + (Number(index) + 1)] = imageName;
 					}
 				}
 				break;
@@ -189,66 +195,6 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy {
 				this.isSendingOrder = false;
 			},
 		});
-	}
-
-	async setImage(event: Event, number: number) {
-		const input = event.target as HTMLInputElement;
-		input.classList.remove('error');
-		input.classList.add('uploading');
-
-		if (!input?.files?.length) {
-			input.classList.remove('uploading', 'success');
-			this.images[number] = '';
-			return;
-		}
-
-		const fileReader = new FileReader();
-
-		fileReader.addEventListener('load', () => {
-			const arrayBuffer = fileReader.result as ArrayBuffer;
-			const blob = new Blob([arrayBuffer], { type: input.files[0].type });
-			const file = new File([blob], `${this._reclamation.selectedTask$.value.RekID} - ${+number + 1}.jpg`, { type: input.files[0].type });
-
-			this.handleFileUpload(file)
-				.pipe(
-					switchMap(bool => {
-						if (bool) {
-							this.images[number] = file;
-						} else {
-							input.classList.add('error');
-						}
-						return from([bool]);
-					}),
-				)
-				.subscribe({
-					next: () => {
-						console.log(input);
-						input.classList.remove('uploading');
-						input.classList.add('success');
-						if (this.images.length < this.maxImages && this.images[this.images.length - 1]) this.addImageControl();
-					},
-					error: error => {
-						console.log(error);
-						input.classList.add('error');
-						input.classList.remove('uploading');
-					},
-				});
-		});
-
-		fileReader.readAsArrayBuffer(input.files[0]);
-	}
-
-	handleFileUpload(file: File): Observable<boolean> {
-		const fd = new FormData();
-		fd.append(file.name, file);
-
-		return this.http.post(`${this._ss.CustomerInformation.CustServer}/${this._reclamation.path}/upload-camera-picture`, fd).pipe(
-			map(() => true), // If the response is successful, return true
-			catchError(error => {
-				console.log(error);
-				return from([false]);
-			}),
-		);
 	}
 
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {
@@ -295,19 +241,11 @@ export class ReclamationFinishComponent implements OnInit, OnDestroy {
 	cancelSendAndClosePopup() {
 		this.taskRekStatus$.next(this.statusesEnum.noStatus);
 		this.form.reset();
-		this.images = [];
+		this._reclamation.resetImages();
 	}
 
 	getButtonClass(color: string) {
 		return { ['buttons-row-button-' + color]: true };
-	}
-
-	addImageControl() {
-		if (this.images.length >= this.maxImages) {
-			alert('לא ניתן להוסיף יותר מ-15 תמונות');
-			return;
-		}
-		this.images.push('');
 	}
 
 	fillInputWithValue() {
