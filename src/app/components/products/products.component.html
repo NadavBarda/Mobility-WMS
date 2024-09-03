@@ -1681,14 +1681,10 @@
 									<td *ngIf="canSeePrices">{{ hp.DocPrice }}</td>
 									<td>{{ hp.DocDiscount }}</td>
 									<td *ngIf="canSeePrices">{{ hp.DocTotalRow }}</td>
-									<!-- <td [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocItemName }}</td>
-									<td [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocQuantity }}</td>
-									<td [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocPackQuantity }}</td>
-									<td *ngIf="_ss.OneClientInfo.DSP !== 2  && canSeePrices" [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocPrice }}</td>
-									<td [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocDiscount }}</td>
-									<td *ngIf="_ss.OneClientInfo.DSP !== 2  && canSeePrices" [ngClass]="{ 'invalid-color': hp.DocItemCode === ProductIdForBack }">{{ hp.DocTotalRow }}</td> -->
 								</tr>
 							</table>
+							<!-- TODO implement this -->
+							<!-- <app-mismachimeach [mismachim]="Heshbonit" *ngIf="Heshbonit?.length"></app-mismachimeach> -->
 
 							<div class="product-detail__wrapper2__loading" *ngIf="!Heshbonit?.length">
 								{{ loadingHeshbonit ? 'טוען היסטוריה, אנא המתינו...' : 'אין נתונים להציג' }}

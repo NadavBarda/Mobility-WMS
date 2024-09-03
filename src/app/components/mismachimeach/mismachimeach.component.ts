@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Input, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
@@ -25,6 +25,8 @@ type MismachimEachWithItemPicName = MismachimEach & { ItemPicName?: string };
 	styleUrls: ['./mismachimeach.component.scss'],
 })
 export class MismachimeachComponent implements OnInit, AfterViewInit {
+	@Input() mismachim: MismachimEach[] = [];
+
 	constructor(
 		public _ss: StoreService,
 		public router: Router,
@@ -117,6 +119,10 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 		if (this.clientHasEmail) {
 			this.emailRadios.setValue('client');
 		}
+
+		if (this.mismachim.length) {
+			this.EachClientEachOrder = this.mismachim;
+			return}
 
 		this._ss.GetOneTeudaAgentNew(this._mismachim.chosenMismachParameters, this._ss.OneClientInfo.company).subscribe(res => {
 			if (typeof res === 'string') {
