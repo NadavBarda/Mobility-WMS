@@ -192,6 +192,8 @@ import { TruckDistributionDriversPopupComponent } from './components/truck-distr
 import { SignatureComponent } from './components/teuda/signature/signature.component';
 import { OpenObligoPipe } from './Pipes/open-obligo.pipe';
 import { VanSalePrintsComponent } from './components/van-sale-prints/van-sale-prints.component';
+import { ReclamationFinishImageContainerComponent } from './components/reclamation-finish/reclamation-finish-image-container/reclamation-finish-image-container.component';
+import { ReclamationFinishImageUploadComponent } from './components/reclamation-finish/reclamation-finish-image-container/reclamation-finish-image-upload/reclamation-finish-image-upload.component';
 
 @NgModule({
 	declarations: [
@@ -366,6 +368,8 @@ import { VanSalePrintsComponent } from './components/van-sale-prints/van-sale-pr
 		SignatureComponent,
 		OpenObligoPipe,
   VanSalePrintsComponent,
+  ReclamationFinishImageContainerComponent,
+  ReclamationFinishImageUploadComponent,
 	],
 	imports: [
 		BrowserModule,

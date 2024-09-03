@@ -16,7 +16,7 @@
 					</div>
 
 					<div class="header__search">
-						<form [formGroup]="form" (keyup)="SearchClient()">
+						<form [formGroup]="form">
 							<input
 								class="header__search-input"
 								type="text"
@@ -28,6 +28,7 @@
 								autocomplete="off"
 							/>
 						</form>
+						<button class="header__clear-icon header__barcode-icon" (click)="handleBarcodePopupOpen()"></button>
 						<button class="header__clear-icon" (click)="ClearClientSearch()"></button>
 					</div>
 
@@ -79,7 +80,7 @@
 							[appSetTextColorToFitBackgroundContrast]="task.Color || null"
 							style="place-items: center"
 							[ngStyle]="{ 'background-color': task.Color || null }"
-							*cdkVirtualFor="let task of tasks$"
+							*cdkVirtualFor="let task of tasksDisplay$"
 							(click)="handleClicked(task)"
 						>
 							<div class="bold text-overflow row" style="text-align: center; min-height: 1.6em; max-height: 2em">
@@ -189,6 +190,17 @@
 		</div>
 	</div>
 	<!-- end main menu markup -->
+</div>
+
+<div class="popup" *ngIf="isBarcodePopupOpen" style="z-index: 555">
+	<div class="overlay"></div>
+	<div class="product-detail-popup popup__content">
+		<div class="popup__close" (click)="handleBarcodePopupClose()" style="width: 30px; height: 30px; background-color: black"></div>
+
+		<div class="product-detail__wrapper2 custom-scrollbar">
+			<video #videoElement id="video" width="100%" height="80%"></video>
+		</div>
+	</div>
 </div>
 
 <!-- start markup for product detail add popup -->

@@ -1,7 +1,8 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, tap } from 'rxjs';
 import {
 	RallyanceReclamationNavigation,
 	RallyanceReclamationReasons,
@@ -23,9 +24,13 @@ export class ReclamationService {
 	constructor(private _ss: StoreService, private router: Router) {}
 
 	private readonly appPath = RALLYANCE_RECLAMATION_APP_PATH;
+	private http = inject(HttpClient);
 
 	public readonly path = 'mobil/reclamation-rallyance';
 	public readonly reasonsStorageName = 'RecReason';
+
+	imageUploadingQueue$ = new BehaviorSubject<Array<string>>([]);
+	uploadedImages$ = new BehaviorSubject<Array<string>>([]);
 
 	allTasks$ = new BehaviorSubject<RallyanceReclamationSQLResponse[]>([]);
 	selectedTask$ = new BehaviorSubject<RallyanceReclamationSQLResponse | null>(null);
@@ -91,5 +96,31 @@ export class ReclamationService {
 	resetState() {
 		this.selectedTask$.next(null);
 		this.allTasks$.next([]);
+		this.resetImages();
+	}
+
+	uploadImageToServer(file: File) {
+		if (!file) {
+			throw new Error('no file');
+		}
+		const endpoint = `${this._ss.CustomerInformation.CustServer}/${this.path}/upload-camera-picture`;
+		const formData = new FormData();
+		formData.append('file', file);
+		this.imageUploadingQueue$.next([...this.imageUploadingQueue$.value, file.name]);
+		return this.http.post(`${endpoint}`, formData).pipe(
+			tap(() => {
+				const currentValue = this.imageUploadingQueue$.getValue();
+				this.imageUploadingQueue$.next(currentValue.filter(name => name !== file.name));
+			}),
+		);
+	}
+
+	addImageToUploadedImages(imageName: string) {
+		this.uploadedImages$.next([...this.uploadedImages$.value, imageName]);
+	}
+
+	resetImages() {
+		this.uploadedImages$.next([]);
+		this.imageUploadingQueue$.next([]);
 	}
 }
