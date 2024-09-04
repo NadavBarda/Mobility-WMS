@@ -682,7 +682,7 @@
 										</div>
 										<div class="product-detail__item-price-row row" *ngIf="_ss.OneClientInfo.DSP !== 1 && canSeePrices">
 											<div class="order-product__item-present-block" *ngIf="!isB2BAgent">
-												<div class="order-product__item-present-block-title" style="font-size: 15px; font-weight: bold">{{ alternativeProductCalculations ? 'מחיר' : 'מחיר' }}</div>
+												<div class="order-product__item-present-block-title" style="font-size: 15px; font-weight: bold">{{ alternativeProductCalculations ? 'נטו' : 'מחיר' }}</div>
 												<div class="order-product__item-present-block-input order-product__item-present-block-input_active">
 													<div style="color: red" *ngIf="MinAlertChangePrice === true">חריגה ממחיר מינימום</div>
 													<form [formGroup]="form" (keyup)="ChangePriceFunction(ap)">
@@ -1662,29 +1662,11 @@
 					<div class="overlay"></div>
 					<div class="product-detail__title">{{Heshbonit?.[0]?.DocTypeName || 'תעודה'}}</div>
 
-					<div class="product-detail-popup popup__content">
+					<div class="product-detail-popup popup__content" style="top: 58%">
 						<div class="popup__close" (click)="CloseHeshbonitPop()" style="width: 30px; height: 30px; background-color: black"></div>
-						<div class="product-detail__wrapper2 custom-scrollbar">
-							<table *ngIf="Heshbonit?.length" style="white-space: initial">
-								<tr>
-									<th style="width: 180px" #historyaTableStart1>שם מוצר</th>
-									<th style="width: 60px">{{ singleQuantityText }}</th>
-									<th style="width: 60px">{{ packQuantityText }}</th>
-									<th style="width: 50px" *ngIf="canSeePrices">מחיר</th>
-									<th style="width: 50px">הנחה</th>
-									<th style="width: 60px" *ngIf="canSeePrices">שורה</th>
-								</tr>
-								<tr *ngFor="let hp of Heshbonit">
-									<td>{{ hp.DocItemName }}</td>
-									<td>{{ hp.DocQuantity }}</td>
-									<td>{{ hp.DocPackQuantity }}</td>
-									<td *ngIf="canSeePrices">{{ hp.DocPrice }}</td>
-									<td>{{ hp.DocDiscount }}</td>
-									<td *ngIf="canSeePrices">{{ hp.DocTotalRow }}</td>
-								</tr>
-							</table>
+						<div class="product-detail__wrapper2 custom-scrollbar" style="max-height: 80vh">
 							<!-- TODO implement this -->
-							<!-- <app-mismachimeach [mismachim]="Heshbonit" *ngIf="Heshbonit?.length"></app-mismachimeach> -->
+							<app-mismachimeach [mismachim]="Heshbonit" [productIDToScrollTo]="testpop[0].ProductId" *ngIf="Heshbonit?.length" style="height: 80vh; display: block"></app-mismachimeach>
 
 							<div class="product-detail__wrapper2__loading" *ngIf="!Heshbonit?.length">
 								{{ loadingHeshbonit ? 'טוען היסטוריה, אנא המתינו...' : 'אין נתונים להציג' }}
