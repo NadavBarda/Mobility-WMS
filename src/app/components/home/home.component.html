@@ -479,6 +479,7 @@
 							</mat-select>
 						</mat-form-field>
 						<button mat-flat-button (click)="replaceSavedCustomerInformation()">replace custinfo</button>
+						<button mat-flat-button (click)="_locale.toggleLocale()">toggle locale</button>
 						<!-- <button mat-flat-button (click)="clearCache()">Clear Image Cache</button> -->
 						<!-- <button mat-flat-button (click)="_likut.setupTestingLikutMekabel()">Begin Testing Likut Mekabel New Task</button> -->
 					</div>
@@ -633,6 +634,12 @@
 						</div>
 						<div class="main-menu__col-title">עדכן נתונים</div>
 					</div>
+					<ng-container *ngIf="isLikutWarehouseActive">
+						<div class="main-menu__border"></div>
+						<div class="main-menu__col" (click)="openLanguageSelectionPopup()" style="margin-top: 25px">
+							<div class="main-menu__col-title">שפה</div>
+						</div>
+					</ng-container>
 					<div class="main-menu__border"></div>
 					<div class="main-menu__col" (click)="handleDisconnectionPopup('open')" style="margin-top: 25px">
 						<div class="main-menu__col-title">התנתקות</div>

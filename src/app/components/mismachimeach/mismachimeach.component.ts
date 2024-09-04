@@ -26,6 +26,7 @@ type MismachimEachWithItemPicName = MismachimEach & { ItemPicName?: string };
 })
 export class MismachimeachComponent implements OnInit, AfterViewInit {
 	@Input() mismachim: MismachimEach[] = [];
+	@Input() productIDToScrollTo: string;
 
 	constructor(
 		public _ss: StoreService,
@@ -90,6 +91,9 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 		),
 	);
 
+	isWholePage = location.pathname.includes('mismachim');
+	showBackButton = this.isWholePage;
+
 	ngOnInit(): void {
 		if (this._ss.OneClientInfo === null) {
 			this.router.navigate(['clients']);
@@ -120,81 +124,14 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 			this.emailRadios.setValue('client');
 		}
 
-		if (this.mismachim.length) {
-			this.EachClientEachOrder = this.mismachim;
-			return}
-
-		this._ss.GetOneTeudaAgentNew(this._mismachim.chosenMismachParameters, this._ss.OneClientInfo.company).subscribe(res => {
-			if (typeof res === 'string') {
-				alert('ישנה תקלת תקשורת, אנא נסה שנית או מאוחר יותר.');
-				return;
-			}
-
-			if (!res.recordset?.length) return;
-
-			this.EachClientEachOrder = res.recordset;
-			this.EachClientEachOrder$.next(this.EachClientEachOrder);
-
-			this.markProductsWithItemPicName();
-
-			if (this.canDuplicate) {
-				const { DocCustCode, AgentId, Company, DocCreateDate, DocDocNum, DocDocType } = this.EachClientEachOrder[0];
-				this._ss.getAllDuplicateRowsForTeuda({ Client_Id: DocCustCode, AgentId, company: Company, TeudaCreateDate: DocCreateDate, TeudaNum: DocDocNum }).subscribe({
-					next: res => {
-						if (typeof res === 'string') {
-							alert('ישנה תקלת תקשורת, אנא נסה שנית או מאוחר יותר.');
-							return;
-						}
-
-						const relevantRows = res.recordset.filter(row => row.TeudaType === DocDocType);
-
-						this.doctypes$.next(relevantRows);
-					},
-					error: err => {
-						console.error(err);
-					},
-				});
-			}
-
-			if (localStorage.getItem('AllDocTypesSave') !== null) {
-				const AllDocTypesSave = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave')));
-
-				const { DocCustCode: Client_Id, Company: company } = this.EachClientEachOrder[0];
-
-				console.log(AllDocTypesSave[0]);
-
-				const doctypeNames = AllDocTypesSave.reduce((acc, row) => {
-					if (row.Company == company && row.ClientID == Client_Id) {
-						acc[row.DocType] = row.DocName;
-					}
-					return acc;
-				}, {});
-
-				console.log(doctypeNames);
-
-				this.doctypeNames$.next(doctypeNames);
-			}
-
-			if (this._ss.CustomerInformation.CanSendEmail_AgentsSendInvoice && this._ss.CustomerInformation.CanSendEmail_AgentsSendInvoice !== '0') {
-				const agents = this._ss.CustomerInformation.CanSendEmail_AgentsSendInvoice.split('_');
-
-				if (!agents.includes(this._ss.AgentIdConnected)) {
-					return;
-				}
-			}
-
-			if (this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('4') && this.EachClientEachOrder?.[0]?.DocPicName) {
-				this._ss.checkIfPDFExistInServer(this.pdfFolderLookup, this.EachClientEachOrder?.[0]?.DocPicName).subscribe({
-					next: (value: any) => {
-						this.doesPDFExistInServer = true;
-						this.pdfFilepath = this.formatStringWithEncodedSlashes(value.pdf);
-					},
-				});
-			}
-		});
+		this.getEachClientEachOrder();
 	}
 
 	ngAfterViewInit(): void {
+		if (this.productIDToScrollTo && window[this.productIDToScrollTo]) {
+			const element = window[this.productIDToScrollTo] as HTMLElement;
+			element.scrollIntoView({ behavior: 'auto', block: 'center' });
+		}
 		if (!this.searchInputComponent) return;
 		this.eachClientEachOrderDisplay$ = combineLatest([this.EachClientEachOrder$, this.searchInputComponent.valueChanges.pipe(startWith('')), this.allProductsRecord$]).pipe(
 			map(([eachClientEachOrder, productSearch, allProductsRecord]) => {
@@ -211,6 +148,88 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 				return eachClientEachOrder;
 			}),
 		);
+	}
+
+	getEachClientEachOrder() {
+		if (this.mismachim.length) {
+			this.EachClientEachOrder = this.mismachim;
+			this.EachClientEachOrder$.next(this.EachClientEachOrder);
+			this.markAndSetUpInitialValues();
+			return;
+		}
+
+		this._ss.GetOneTeudaAgentNew(this._mismachim.chosenMismachParameters, this._ss.OneClientInfo.company).subscribe(res => {
+			if (typeof res === 'string') {
+				alert('ישנה תקלת תקשורת, אנא נסה שנית או מאוחר יותר.');
+				return;
+			}
+
+			if (!res.recordset?.length) return;
+
+			this.EachClientEachOrder = res.recordset;
+			this.EachClientEachOrder$.next(this.EachClientEachOrder);
+
+			this.markAndSetUpInitialValues();
+		});
+	}
+
+	markAndSetUpInitialValues() {
+		this.markProductsWithItemPicName();
+
+		if (this.canDuplicate) {
+			const { DocCustCode, AgentId, Company, DocCreateDate, DocDocNum, DocDocType } = this.EachClientEachOrder[0];
+			this._ss.getAllDuplicateRowsForTeuda({ Client_Id: DocCustCode, AgentId, company: Company, TeudaCreateDate: DocCreateDate, TeudaNum: DocDocNum }).subscribe({
+				next: res => {
+					if (typeof res === 'string') {
+						alert('ישנה תקלת תקשורת, אנא נסה שנית או מאוחר יותר.');
+						return;
+					}
+
+					const relevantRows = res.recordset.filter(row => row.TeudaType === DocDocType);
+
+					this.doctypes$.next(relevantRows);
+				},
+				error: err => {
+					console.error(err);
+				},
+			});
+		}
+
+		if (localStorage.getItem('AllDocTypesSave') !== null) {
+			const AllDocTypesSave = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave')));
+
+			const { DocCustCode: Client_Id, Company: company } = this.EachClientEachOrder[0];
+
+			console.log(AllDocTypesSave[0]);
+
+			const doctypeNames = AllDocTypesSave.reduce((acc, row) => {
+				if (row.Company == company && row.ClientID == Client_Id) {
+					acc[row.DocType] = row.DocName;
+				}
+				return acc;
+			}, {});
+
+			console.log(doctypeNames);
+
+			this.doctypeNames$.next(doctypeNames);
+		}
+
+		if (this._ss.CustomerInformation.CanSendEmail_AgentsSendInvoice && this._ss.CustomerInformation.CanSendEmail_AgentsSendInvoice !== '0') {
+			const agents = this._ss.CustomerInformation.CanSendEmail_AgentsSendInvoice.split('_');
+
+			if (!agents.includes(this._ss.AgentIdConnected)) {
+				return;
+			}
+		}
+
+		if (this._ss.CustomerInformation.CanSendEmail && this._ss.CustomerInformation.CanSendEmail.includes('4') && this.EachClientEachOrder?.[0]?.DocPicName) {
+			this._ss.checkIfPDFExistInServer(this.pdfFolderLookup, this.EachClientEachOrder?.[0]?.DocPicName).subscribe({
+				next: (value: any) => {
+					this.doesPDFExistInServer = true;
+					this.pdfFilepath = this.formatStringWithEncodedSlashes(value.pdf);
+				},
+			});
+		}
 	}
 
 	formatStringWithEncodedSlashes(str: string) {

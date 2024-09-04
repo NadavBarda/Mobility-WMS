@@ -194,6 +194,7 @@ import { OpenObligoPipe } from './Pipes/open-obligo.pipe';
 import { VanSalePrintsComponent } from './components/van-sale-prints/van-sale-prints.component';
 import { ReclamationFinishImageContainerComponent } from './components/reclamation-finish/reclamation-finish-image-container/reclamation-finish-image-container.component';
 import { ReclamationFinishImageUploadComponent } from './components/reclamation-finish/reclamation-finish-image-container/reclamation-finish-image-upload/reclamation-finish-image-upload.component';
+import { LocaleService } from './services/locale.service';
 
 @NgModule({
 	declarations: [
@@ -367,9 +368,9 @@ import { ReclamationFinishImageUploadComponent } from './components/reclamation-
 		TruckDistributionDriversPopupComponent,
 		SignatureComponent,
 		OpenObligoPipe,
-  VanSalePrintsComponent,
-  ReclamationFinishImageContainerComponent,
-  ReclamationFinishImageUploadComponent,
+		VanSalePrintsComponent,
+		ReclamationFinishImageContainerComponent,
+		ReclamationFinishImageUploadComponent,
 	],
 	imports: [
 		BrowserModule,
@@ -405,7 +406,8 @@ import { ReclamationFinishImageUploadComponent } from './components/reclamation-
 		},
 		{
 			provide: MAT_DATE_LOCALE,
-			useValue: 'he-IL',
+			useFactory: (localeService: LocaleService) => localeService.getLocale(),
+			deps: [LocaleService],
 		},
 	],
 	bootstrap: [AppComponent],

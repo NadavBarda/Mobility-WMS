@@ -39,6 +39,8 @@ import { LOGO_TO_DISPLAY } from 'src/startup';
 import { LikutWarehouseService, LIKUT_WAREHOUSE_ADMIN_TYPES } from 'src/app/services/likut-warehouse.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { icons } from 'src/app/Interfaces/assets';
+import { LocaleService } from 'src/app/services/locale.service';
+import { LanguageChangeComponent } from './language-change.component';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -62,6 +64,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	_alert = inject(AlertService);
 	_device = inject(DeviceInfoService);
 	_likutWarehouse = inject(LikutWarehouseService);
+	_locale = inject(LocaleService);
 
 	private _loading = inject(LoadingService);
 	private fb = inject(FormBuilder);
@@ -970,6 +973,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 			this.showClientsButton = Suppliers !== '2' || !!this.AllClients.filter(ac => !ac.CE4 || !ac.CE4.toLowerCase().includes('supplier')).length;
 		}
+	}
+
+	openLanguageSelectionPopup() {
+		this.dialog.open(LanguageChangeComponent);
 	}
 
 	// downloadImage(src,filename){
