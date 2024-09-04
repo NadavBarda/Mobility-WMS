@@ -4,7 +4,7 @@
 		<header class="header">
 			<div class="content">
 				<div class="header__block row">
-					<div class="header__arrow col image" (click)="history.back()">
+					<div class="header__arrow col image" *ngIf="showBackButton" (click)="history.back()">
 						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
 						<span style="color: white; font-size: 18px">חזרה</span>
 					</div>
@@ -83,7 +83,7 @@
 						</div>
 					</div>
 					<app-search-input></app-search-input>
-					<div class="client-details__block" *ngFor="let eceo of eachClientEachOrderDisplay$ | async">
+					<div class="client-details__block" [id]="eceo.DocItemCode" *ngFor="let eceo of eachClientEachOrderDisplay$ | async">
 						<div class="row">
 							<h2 class="client__product-title">
 								{{ eceo.DocItemName }}

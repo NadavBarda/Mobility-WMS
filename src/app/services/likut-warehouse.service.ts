@@ -23,6 +23,7 @@ import {
 import { AdminTypes } from '../Interfaces/users';
 import { getDateAsID } from '../Utility/functions';
 import { LikutService } from './likut.service';
+import { LOCALES, LocalesEnum, LocaleService, LOCALE_PREFERENCE } from './locale.service';
 import { StoreService } from './store.service';
 
 // TODO - Add the correct types, this is just a placeholder
@@ -194,6 +195,7 @@ export class LikutWarehouseService {
 	private _ss = inject(StoreService);
 	private router = inject(Router);
 	private http = inject(HttpClient);
+	private _locale = inject(LocaleService);
 	constructor() {
 		this.init();
 	}
@@ -242,16 +244,22 @@ export class LikutWarehouseService {
 		main_inventory_report: '',
 	});
 
-	buttonsAndText$ = this.actionsButtons$.pipe(
-		map(buttons => {
+	forcedButtonsAndTextTypeof$ = new BehaviorSubject<LocalesEnum | null>(localStorage.getItem('BUTTONS_TEXT_TYPEOF') as LocalesEnum | null);
+
+	buttonsAndText$ = combineLatest([this.actionsButtons$, this.forcedButtonsAndTextTypeof$]).pipe(
+		map(([buttons, forcedType]) => {
 			const defaultValues = Object.entries(defaultButtonsText).reduce((p, [k, v]) => {
 				p[k] = { main: v, sub: '' };
 				return p;
 			}, {} as Record<keyof typeof defaultButtonsText, { main: string; sub: string }>);
 			return buttons.reduce((p, c) => {
+				if (forcedType) {
+					c.typeof = forcedType;
+				}
+
 				p[c.button_id] = {
-					main: c.typeof === '0' || c.typeof === '1' ? defaultValues[c.button_id].main : c.text,
-					sub: c.typeof === '1' ? c.text : '',
+					main: c.typeof === LOCALE_PREFERENCE.HEBREW || c.typeof === LOCALE_PREFERENCE.DISPLAY_BOTH ? defaultValues[c.button_id].main : c.text,
+					sub: c.typeof === LOCALE_PREFERENCE.DISPLAY_BOTH ? c.text : '',
 				};
 				return p;
 			}, defaultValues as Record<keyof typeof defaultButtonsText, { main: string; sub: string }>);
@@ -618,5 +626,15 @@ export class LikutWarehouseService {
 
 	deleteWarehouse(warehouseID: string) {
 		return this._ss.delete(`${this.apiEntry}/warehouses/${warehouseID}`);
+	}
+
+	updateButtonsTextFrocedTypeof(type: LocalesEnum | null) {
+		this.forcedButtonsAndTextTypeof$.next(type);
+		if (type === null) {
+			localStorage.removeItem('BUTTONS_TEXT_TYPEOF');
+		} else {
+			localStorage.setItem('BUTTONS_TEXT_TYPEOF', type);
+		}
+		this._locale.setLocale(LOCALES[type] ?? null);
 	}
 }

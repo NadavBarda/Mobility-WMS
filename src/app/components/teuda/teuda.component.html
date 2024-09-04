@@ -310,7 +310,7 @@
 													<form [formGroup]="form" (keyup)="changeBasePrice(product)">
 														<input
 															type="number"
-															placeholder="{{ product.basePriceInputted || product.basePrice || 0 | number : '1.0-2' : 'en-US' }}"
+															placeholder="{{ product.basePriceInputted || product.basePrice || product.PermPrice || 0 | number : '1.0-2' : 'en-US' }}"
 															formControlName="ChangeBasePrice"
 															[attr.disabled]="
 																shouldOverrideAgentProductQuantities ? null : shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs ? true : product.BP === 1 || null
@@ -326,7 +326,7 @@
 													<form [formGroup]="form" (keyup)="ChangePriceFunctionAlternative(product)">
 														<input
 															type="number"
-															placeholder="{{ product.NetPrice | number : '1.0-2' : 'en-US' }}"
+															placeholder="{{ product.NetPrice || product.Price || 0 | number : '1.0-2' : 'en-US' }}"
 															formControlName="ChangePrice"
 															[attr.disabled]="
 																shouldOverrideAgentProductQuantities ? null : shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs ? true : product.BP === 1 || null

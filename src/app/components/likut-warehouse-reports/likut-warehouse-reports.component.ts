@@ -615,7 +615,8 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	}
 
 	Restart() {
-		location.reload();
+		// location.reload();
+		this.form.reset();
 	}
 
 	clearSearch() {
