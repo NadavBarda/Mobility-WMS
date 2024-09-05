@@ -6,9 +6,11 @@ import { BehaviorSubject, filter, map, Observable, startWith, Subject, take } fr
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { NewReceiptBody, NewReceiptBodyWithClientName, ReceiptArray } from 'src/app/Interfaces/new-receipt-body';
 import { compress, decompress } from 'lz-string';
-import { Time, UtilService } from 'src/app/services/util.service';
+import { UtilService } from 'src/app/services/util.service';
+import { Time } from 'src/app/Utility/constants';
 import { BanksList, HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
-import { normalizeNumberToFormattedString, translateDateForSQLServer } from 'src/app/Utility/functions';
+import { normalizeNumberToFormattedString } from 'src/app/Utility/functions';
+import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { BackendCreditTerms, RecieiptSuccessResponse } from 'src/app/Interfaces/credit-payment';
 

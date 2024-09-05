@@ -9,7 +9,7 @@ import { utils, writeFile } from 'xlsx';
 import { DatePipe } from '@angular/common';
 import { LoadingService } from 'src/app/services/loading.service';
 import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
-import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/functions';
+import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { BehaviorSubject, combineLatest, map, startWith } from 'rxjs';
 import { VanSalePrintHistory, VisitClient } from 'src/app/Interfaces/SQL-reports-responses';
 

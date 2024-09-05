@@ -5,13 +5,6 @@ import { StoreService } from '../services/store.service';
 
 export type formatAsDateOptions = { isTrueISO?: boolean; onlyTime?: boolean };
 
-export enum Time {
-	minuteInMilliseconds = 60000, // 1000 * 60
-	hour = minuteInMilliseconds * 60,
-	day = hour * 24,
-	week = day * 7,
-}
-
 export enum Password {
 	bypassBlockedClient = 1,
 	generateLoginPassword = 2,
@@ -161,7 +154,7 @@ export type ExcelObject = { data: any[]; headers?: string[]; filename: string; e
 export class EmptyPromise extends Promise<void> {}
 
 export class CustomMap<K extends string, V> {
-	private data: Record<K, V> = {} as Record<K, V>;
+	private data: Record<K, V> = Object.create(null) as Record<K, V>;
 	private size: number = 0;
 
 	set(key: K, value: V): void {

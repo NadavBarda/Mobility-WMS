@@ -9,10 +9,10 @@ import { visistsPlannedVsUnplannedStatuses, VisitsPlannedVsUnplanned } from 'src
 import { Users } from 'src/app/Interfaces/users';
 import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
-import { Time, UtilService } from 'src/app/services/util.service';
+import { Time } from 'src/app/Utility/constants';
 import { environment } from 'src/environments/environment';
 import { PlannedVsUnplannedStatistics, VisitsService } from 'src/app/services/visits.service';
-import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 
 @Component({

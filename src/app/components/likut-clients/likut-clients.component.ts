@@ -5,7 +5,8 @@ import { FormBuilder } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, catchError, combineLatest, interval, map, Subject, take, takeUntil, throwError } from 'rxjs';
-import { Time, UtilService } from 'src/app/services/util.service';
+import { UtilService } from 'src/app/services/util.service';
+import { Time } from 'src/app/Utility/constants';
 import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { LoadingService } from 'src/app/services/loading.service';
@@ -28,7 +29,9 @@ import {
 } from 'src/app/Interfaces/truck-distribution';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { getTaskIdentifier, TEUDA_GROUP_B } from './methods';
-import { getOnlyDistinctValues, translateDateForSQLServer } from 'src/app/Utility/functions';
+import { getOnlyDistinctValues } from 'src/app/Utility/functions';
+import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
+
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { AppStyleService } from 'src/app/services/app-style.service';
 import { TaskTextVisibilityPipe } from 'src/app/Pipes/task-text-visibility.pipe';

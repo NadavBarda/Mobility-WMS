@@ -7,8 +7,8 @@ import { MapDistributionService } from 'src/app/services/map-distribution.servic
 import { MarkerInfo, MarkerService } from 'src/app/services/marker.service';
 import { TextService } from 'src/app/services/text.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { Time, UtilService } from 'src/app/services/util.service';
-import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { UtilService } from 'src/app/services/util.service';
+import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { MapDistributionPopupComponent } from './map-distribution-popup/map-distribution-popup.component';
 
 @Component({

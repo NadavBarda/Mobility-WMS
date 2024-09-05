@@ -4,7 +4,8 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { BehaviorSubject, combineLatest, map, Observable, Subject, Subscription } from 'rxjs';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
-import { Time, UtilService } from 'src/app/services/util.service';
+import { UtilService } from 'src/app/services/util.service';
+import { Time } from 'src/app/Utility/constants';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { LikutService } from 'src/app/services/likut.service';
 import SignaturePad from 'signature_pad';
@@ -16,7 +17,7 @@ import { POD_DEFAULT_PDF_TEXT_OPTIONS, TruckDistributionService } from 'src/app/
 import { PDFTextOptions, StoredDistributionTaskIDB, TruckDistributionFinishBody, TruckDistributionSubSQL, TruckDistributionTaskDisplayExtended } from 'src/app/Interfaces/truck-distribution';
 import { decompress } from 'lz-string';
 import { SubAppModes } from '../likut-clients/likut-clients.component';
-import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 
 // import { getDocument, GlobalWorkerOptions, PDFDocumentProxy, version } from 'pdfjs-dist';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';

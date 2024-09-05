@@ -7,16 +7,18 @@ import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, catchError, of, startWith, Subject, Subscription, switchMap, takeUntil, throwError } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
-import { Time, UtilService } from 'src/app/services/util.service';
+import { UtilService } from 'src/app/services/util.service';
+import { Time } from 'src/app/Utility/constants';
 import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { TextService } from 'src/app/services/text.service';
-import { AllClients, AllDocTypes } from 'src/app/Interfaces/SQL-morning-responses';
+import { AllClients, AllDocTypes, GetAllPricesAll } from 'src/app/Interfaces/SQL-morning-responses';
 import { AllClientsLocal } from 'src/app/Interfaces/clients';
 import { B2bService } from 'src/app/services/b2b.service';
 import { environment } from 'src/environments/environment';
-import { formatDecimalStringOrNumberToMaxThree, normalizeNumber, normalizeNumberToMaxThreeDecimal, translateDateForSQLServer } from 'src/app/Utility/functions';
+import { formatDecimalStringOrNumberToMaxThree, normalizeNumber, normalizeNumberToMaxThreeDecimal } from 'src/app/Utility/functions';
+import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { UserService } from 'src/app/services/user.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { AppStyleService } from 'src/app/services/app-style.service';
@@ -156,7 +158,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	ShirionProducts;
 
-	SpecPriceSs;
+	SpecPriceSs: GetAllPricesAll[];
 
 	LoadingClient = false;
 
@@ -4269,8 +4271,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.GetAllPricesAll()
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: (res: any) => {
-							if (!res.recordset) return resolve();
+						next: res => {
+							if (typeof res === 'string' || !res.recordset) return resolve();
 							this.SpecPriceSs = res.recordset;
 
 							try {

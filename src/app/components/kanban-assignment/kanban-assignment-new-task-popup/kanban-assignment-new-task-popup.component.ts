@@ -8,7 +8,8 @@ import { Users } from 'src/app/Interfaces/users';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { StoreService } from 'src/app/services/store.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { genericSearchingFunction, translateDateForSQLServer } from 'src/app/Utility/functions';
+import { genericSearchingFunction } from 'src/app/Utility/functions';
+import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { environment } from 'src/environments/environment';
 
 @Component({

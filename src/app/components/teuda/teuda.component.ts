@@ -10,7 +10,8 @@ import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { Special, SpecialInCart, SpecialInCartObj, SpecialObjectHash, specialsTypesEnum } from 'src/app/Interfaces/special';
 import { MatDialog } from '@angular/material/dialog';
 import { SpecialInfoDialogComponent } from '../specials/special-dialog.component';
-import { Time, UtilService } from 'src/app/services/util.service';
+import { UtilService } from 'src/app/services/util.service';
+import { Time } from 'src/app/Utility/constants';
 import { OrderState, Product2 } from 'src/app/Interfaces/all-products';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { TextService } from 'src/app/services/text.service';
@@ -490,7 +491,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this._ss.OneClientInfo.DSP === 2){
+		if (this._ss.OneClientInfo.DSP === 2) {
 			this.canSeePrices = false;
 		}
 

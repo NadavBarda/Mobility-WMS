@@ -28,14 +28,15 @@ import {
 } from '../Interfaces/likut';
 import { AllProducts, DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
 import { AdminTypes, Users } from '../Interfaces/users';
-import { getOnlyDistinctValues, translateDateForSQLServer } from '../Utility/functions';
+import { getOnlyDistinctValues } from '../Utility/functions';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
-import { Time } from './util.service';
+// import { Time } from './util.service';
 import { nanoid } from 'nanoid';
 import { FormControl } from '@angular/forms';
 import { environment } from 'src/environments/environment';
 import { FormattedLog } from '../Utility/FormattedConsole';
+import { translateDateForSQLServer } from '../Utility/date_functions/SQL_ISO_adapter';
 
 export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'melaketf', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
 

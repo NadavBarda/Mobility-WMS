@@ -7,7 +7,6 @@ import { FormControl } from '@angular/forms';
 import { BehaviorSubject, combineLatest, map, Observable, Subject, takeUntil } from 'rxjs';
 import { BaseComponent } from '../base-component/base.component';
 import { VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
-import { Time } from 'src/app/services/util.service';
 import { TextService } from 'src/app/services/text.service';
 
 const DEFAULT_PAGE_SIZE = 50;

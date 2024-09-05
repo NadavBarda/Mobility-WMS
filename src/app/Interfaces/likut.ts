@@ -443,6 +443,8 @@ export type LikutPalletValidation = {
 	color: string;
 };
 
+export type LikutPalletValidationWithTimestamp = LikutPalletValidation & { timestamp: number };
+
 export type LikutDialogDataInput = {
 	titleToDisplay: string;
 	mode: LikutDialogPageModes;

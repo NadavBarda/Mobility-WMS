@@ -27,3 +27,10 @@ export const ccExpiryYears = Array.from({ length: 10 }, (_, i) => (new Date().ge
  * @description The maximum value of a 32-bit signed integer (2,147,483,647)
  */
 export const MAX_INT32 = 2 ** 31 - 1;
+
+export enum Time {
+	minuteInMilliseconds = 60000, // 1000 * 60
+	hour = minuteInMilliseconds * 60,
+	day = hour * 24,
+	week = day * 7,
+}

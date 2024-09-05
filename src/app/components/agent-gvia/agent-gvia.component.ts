@@ -13,6 +13,7 @@ import { SQLResponse } from '../../Interfaces/SQL-interfaces';
 
 import { AgentGviaService, colors, Gvia } from 'src/app/services/agent-gvia.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
+import { sumOfKeyInData } from 'src/app/Utility/functions';
 
 const FirstValues = ['DebtCustCode', 'CustOpenDebt', 'OwnerAgentID'] as const;
 const SecondValues = ['DebtDocNum', 'DocTypeName', 'DebtDocCreateDate', 'DebtDocToPayDate', 'DebtDocTotal', 'DebtDocOpenToPay', 'DebtRemark', 'PayTermName'] as const;
@@ -212,16 +213,19 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 	refreshSubjects(mode: 'agentsSalesAll' | 'agentsSalesAllSecond') {
 		if (mode === 'agentsSalesAll') {
 			const arr = this.AgentsSalesAll;
-			this.displayTotal$.next(arr.reduce((p, c) => p + c.CustOpenDebt, 0));
-			this.displayAverage$.next(arr.reduce((p, c) => p + c.CustOpenDebt, 0) / arr.length);
+
+			const total = sumOfKeyInData({ data: arr, keyToSum: 'CustOpenDebt' });
+			this.displayTotal$.next(total);
+			this.displayAverage$.next(total / arr.length);
 			return;
 		}
 
 		if (mode === 'agentsSalesAllSecond') {
 			const arr = this.AgentsSalesAllSecond;
 			if (!arr) return;
-			this.displayTotal$.next(arr.reduce((p, c) => p + c.DebtDocOpenToPay, 0));
-			this.displayAverage$.next(arr.reduce((p, c) => p + c.DebtDocOpenToPay, 0) / (arr.length || 1));
+			const total = sumOfKeyInData({ data: arr, keyToSum: 'DebtDocOpenToPay' });
+			this.displayTotal$.next(total);
+			this.displayAverage$.next(total / (arr.length || 1));
 			return;
 		}
 	}
