@@ -8,7 +8,8 @@ import { YaadGvia } from 'src/app/Interfaces/SQL-reports-responses';
 import { ReturnHebrewDatePipe } from 'src/app/Pipes/return-date-hebrew.pipe';
 import { LoadingService } from 'src/app/services/loading.service';
 import { UtilService } from 'src/app/services/util.service';
-import { translateDateForWebISO } from 'src/app/Utility/functions';
+import { translateDateForWebISO } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
+
 import { environment } from 'src/environments/environment';
 import { BaseComponent } from '../base-component/base.component';
 

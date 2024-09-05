@@ -6,12 +6,14 @@ import { decompress } from 'lz-string';
 import { BehaviorSubject, combineLatest, filter, map, Observable, startWith, Subject, take, takeUntil } from 'rxjs';
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { Users } from 'src/app/Interfaces/users';
-import { Time, UtilService } from 'src/app/services/util.service';
+import { UtilService } from 'src/app/services/util.service';
+import { Time } from 'src/app/Utility/constants';
 import { AgentPerDay, AgentPerDayWithSingleDay, TotalAgentPerDay, VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
 import { environment } from 'src/environments/environment';
 import { LoadingService } from 'src/app/services/loading.service';
 import { VisitsService } from 'src/app/services/visits.service';
-import { sumOfKeyInData, translateDateForSQLServer } from 'src/app/Utility/functions';
+import { sumOfKeyInData } from 'src/app/Utility/functions';
+import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 
 @Component({
 	selector: 'app-admin-bizoa-azmanot',

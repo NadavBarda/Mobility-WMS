@@ -34,14 +34,8 @@ import { TextService } from 'src/app/services/text.service';
 import { ProductCommentSelect } from 'src/app/Interfaces/SQL-reports-responses';
 import { SearchOptions, SearchPreferenceChoice } from '../search-preference/search-preference.component';
 import { CookieDict, CookieService } from 'ngx-cookie';
-import {
-	arithmeticWithFloatingNumber,
-	getOnlyDistinctValues,
-	normalizeNumber,
-	normalizeNumberToMaxThreeDecimal,
-	normalizeNumberToMaxTwoDecimal,
-	translateDateForSQLServer,
-} from 'src/app/Utility/functions';
+import { arithmeticWithFloatingNumber, getOnlyDistinctValues, normalizeNumber, normalizeNumberToMaxThreeDecimal, normalizeNumberToMaxTwoDecimal } from 'src/app/Utility/functions';
+import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { B2bService } from 'src/app/services/b2b.service';

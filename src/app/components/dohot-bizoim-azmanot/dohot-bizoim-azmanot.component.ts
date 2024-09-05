@@ -6,7 +6,7 @@ import { decompress } from 'lz-string';
 import { BehaviorSubject, combineLatest, concatMap, debounceTime, forkJoin, map, merge, Observable, Subject, take, takeUntil } from 'rxjs';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { TextService } from 'src/app/services/text.service';
-import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/functions';
+import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 

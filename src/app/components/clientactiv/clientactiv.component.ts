@@ -5,7 +5,7 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { catchError, from, map, Observable, switchMap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { AlertService } from 'src/app/services/alert.service';
 import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { decompress } from 'lz-string';

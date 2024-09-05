@@ -12,6 +12,7 @@ import {
 	LikutPaletteMoves,
 	LikutPalletProducts,
 	LikutPalletValidation,
+	LikutPalletValidationWithTimestamp,
 	TransferPalletBody,
 } from 'src/app/Interfaces/likut';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
@@ -96,7 +97,8 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	isCreatePalletFormValid$ = this._isFormValid$(this.createPalletForm);
 	isTransferChooseWarehouseFormValid$ = this._isFormValid$(this.chooseWarehouseForm);
 
-	scannedPallets$ = new BehaviorSubject<LikutPalletValidation[]>([]);
+	scannedPallets$ = new BehaviorSubject<LikutPalletValidationWithTimestamp[]>([]);
+	scannedPalletsDisplay$ = this.scannedPallets$.pipe(map(pallets => pallets.sort((a, b) => b.timestamp - a.timestamp)));
 	isTransferPalletFormValid$ = this.scannedPallets$.pipe(map(pallets => pallets.length > 0));
 
 	isSubmitButtonDisabled$ = combineLatest([
@@ -280,7 +282,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 									return;
 								}
 								if (pallet && !this.scannedPallets$.value.some(p => p.PaletteID === +PaletteID)) {
-									this.scannedPallets$.next([...this.scannedPallets$.value, pallet]);
+									this.scannedPallets$.next([...this.scannedPallets$.value, { ...pallet, timestamp: Date.now() }]);
 									return;
 								}
 								if (!pallet) {
@@ -522,7 +524,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		if (startWithPallet) {
 			switch (this.dialogMode$.value) {
 				case 'transferFromAllInventoryReport':
-					this.scannedPallets$.next([startWithPallet]);
+					this.scannedPallets$.next([{ ...startWithPallet, timestamp: Date.now() }]);
 
 					break;
 				default:

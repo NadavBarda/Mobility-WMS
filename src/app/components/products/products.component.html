@@ -1660,13 +1660,12 @@
 				<!-- markup for product detail popup -->
 				<div class="popup" *ngIf="HeshbonitClickPop === true" style="z-index: 10999">
 					<div class="overlay"></div>
-					<div class="product-detail__title">{{Heshbonit?.[0]?.DocTypeName || 'תעודה'}}</div>
+					<!-- <div class="product-detail__title">{{Heshbonit?.[0]?.DocTypeName || 'תעודה'}}</div> -->
 
-					<div class="product-detail-popup popup__content" style="top: 58%">
+					<div class="product-detail-popup popup__content" style="top: 52%">
 						<div class="popup__close" (click)="CloseHeshbonitPop()" style="width: 30px; height: 30px; background-color: black"></div>
-						<div class="product-detail__wrapper2 custom-scrollbar" style="max-height: 80vh">
-							<!-- TODO implement this -->
-							<app-mismachimeach [mismachim]="Heshbonit" [productIDToScrollTo]="testpop[0].ProductId" *ngIf="Heshbonit?.length" style="height: 80vh; display: block"></app-mismachimeach>
+						<div class="product-detail__wrapper2 custom-scrollbar" style="max-height: 90vh">
+							<app-mismachimeach [mismachim]="Heshbonit" [productIDToScrollTo]="testpop[0].ProductId" *ngIf="Heshbonit?.length" style="height: 90vh; display: block"></app-mismachimeach>
 
 							<div class="product-detail__wrapper2__loading" *ngIf="!Heshbonit?.length">
 								{{ loadingHeshbonit ? 'טוען היסטוריה, אנא המתינו...' : 'אין נתונים להציג' }}

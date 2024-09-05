@@ -1,29 +1,7 @@
 import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
-import { MatSelectChange } from '@angular/material/select';
-import { Router } from '@angular/router';
-import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith, shareReplay, switchMap, merge, of } from 'rxjs';
-import { LikutConcentratedLine, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
-import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
-import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
-import { TruckDistributionManageReturnResponse, TruckDistributionNotFulfilled, TruckDistributionPODSupplied, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
-import { TruckLoadingAssignmentTable, TruckLoadingMainSQL, TruckLoadingUsers } from 'src/app/Interfaces/truck-loading';
-import { BottomPopupService } from 'src/app/services/bottom-popup.service';
-import { LikutService } from 'src/app/services/likut.service';
-import { LoadingService } from 'src/app/services/loading.service';
+import { FormBuilder } from '@angular/forms';
+import { Subject, BehaviorSubject, takeUntil, map, combineLatest, startWith } from 'rxjs';
 import { StoreService } from 'src/app/services/store.service';
-import { TextService } from 'src/app/services/text.service';
-import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { TruckLoadingService } from 'src/app/services/truck-loading.service';
-import { Time, UtilService } from 'src/app/services/util.service';
-import { genericSearchingFunction, genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
-import { environment } from 'src/environments/environment';
-
-import { StorageService } from 'src/app/services/storage.service';
-import { AlertService } from 'src/app/services/alert.service';
-import { FormattedLog } from 'src/app/Utility/FormattedConsole';
-import { HttpClient, HttpParams } from '@angular/common/http';
 import { OpenOrdersResponse } from 'src/app/Interfaces/SQL-reports-responses';
 
 @Component({
@@ -33,16 +11,7 @@ import { OpenOrdersResponse } from 'src/app/Interfaces/SQL-reports-responses';
 })
 export class OpenOrdersReportComponent implements OnInit, OnDestroy, AfterViewInit {
 	private _ss = inject(StoreService);
-	private _text = inject(TextService);
-	private _util = inject(UtilService);
-
-	private router = inject(Router);
 	private fb = inject(FormBuilder);
-	private _loading = inject(LoadingService);
-	private _bottomPopup = inject(BottomPopupService);
-	private _storage = inject(StorageService);
-	private _alert = inject(AlertService);
-	private http = inject(HttpClient);
 	constructor() {}
 
 	form = this.fb.nonNullable.group({

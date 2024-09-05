@@ -5,6 +5,7 @@ import { BehaviorSubject, catchError, from, map, mergeMap, Observable, of, Subje
 import { UtilService } from 'src/app/services/util.service';
 import { ReturnHebrewDatePipe } from 'src/app/Pipes/return-date-hebrew.pipe';
 import { BaseComponent } from '../base-component/base.component';
+import { sumOfKeyInData } from 'src/app/Utility/functions';
 
 const SecondValues = ['ag', 'cm', 'tot', 'ltot', 'ahuz', 'AgentCode', 'total', 'currentYearGoal', 'growthPercentage', 'lastYearTotal', 'advancementPercentage', 'CompanyName'] as const;
 const ThirdValues = ['mm', 'tot', 'ltot', 'ahuz', 'cm', 'MM', 'Tot', 'currentYearGoal', 'Ltot', 'Ahuz'] as const;
