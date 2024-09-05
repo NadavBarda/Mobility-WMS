@@ -3,6 +3,7 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { ReclamationService } from 'src/app/services/reclamation.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
 	selector: 'app-reclamation-finish-image-upload',
@@ -68,6 +69,16 @@ export class ReclamationFinishImageUploadComponent implements OnDestroy, OnInit 
 
 		reader.onload = (e: ProgressEvent<FileReader>) => {
 			const preview: string = typeof e.target.result === 'string' ? e.target.result : URL.createObjectURL(file);
+
+			if (environment.development) {
+				console.log('skipping upload in development');
+				const safePreview: SafeUrl = this.sanitizer.sanitize(SecurityContext.URL, preview);
+				this.image$.next({ file, preview: safePreview });
+				this.status$.next('success');
+				this._bottomPopup.show('תמונה עלתה בהצלחה!');
+
+				return;
+			}
 
 			this.status$.next('uploading');
 			this.uploadImageToServer(file)
