@@ -27,6 +27,7 @@ type MismachimEachWithItemPicName = MismachimEach & { ItemPicName?: string };
 export class MismachimeachComponent implements OnInit, AfterViewInit {
 	@Input() mismachim: MismachimEach[] = [];
 	@Input() productIDToScrollTo: string;
+	@Input() doctypeName = '';
 
 	constructor(
 		public _ss: StoreService,
@@ -95,7 +96,7 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 	showBackButton = this.isWholePage;
 
 	ngOnInit(): void {
-		if (this._ss.OneClientInfo === null) {
+		if (this._ss.OneClientInfo === null && this.isWholePage) {
 			this.router.navigate(['clients']);
 			return;
 		}
@@ -230,6 +231,8 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 				},
 			});
 		}
+
+		this.doctypeName = this.EachClientEachOrder[0].DocTypeName ?? 'אסמכתא';
 	}
 
 	formatStringWithEncodedSlashes(str: string) {
