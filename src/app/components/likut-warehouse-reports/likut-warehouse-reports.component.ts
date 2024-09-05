@@ -3,7 +3,7 @@ import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSelectChange } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
-import { BehaviorSubject, catchError, combineLatest, concatMap, filter, iif, map, merge, Observable, of, startWith, Subject, switchMap, take, takeUntil, tap, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, concatMap, filter, iif, map, merge, Observable, of, shareReplay, startWith, Subject, switchMap, take, takeUntil, tap, withLatestFrom } from 'rxjs';
 import {
 	LikutDialogDataInput,
 	LikutPaletteMoves,
@@ -71,6 +71,10 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	});
 
 	excelRadioControl = new FormControl<RadioValues>('basic');
+	radioButtons = [
+		{ value: 'basic', text: 'מסוכם' },
+		{ value: 'detailed', text: 'מפורט' },
+	];
 
 	pageMode$ = new BehaviorSubject<'inventory-report' | 'inventory-scan' | 'all-inventory-report' | 'all-inventory-report-specific-movement' | 'pallet-movements-report'>('inventory-report');
 
@@ -329,8 +333,22 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	isPopupOpen$ = this.selectedLines$.pipe(map(lines => lines.length > 0));
 	isPalletMovementsPopupOpen$ = this.selectedLinesPalletMovements$.pipe(map(lines => lines.length > 0));
 
-	displayValues$ = combineLatest([this.inventory$, this.form.controls.warehouses.valueChanges.pipe(startWith([])), this.form.controls.search.valueChanges.pipe(startWith(''))]).pipe(
+	inventoryFiltered$ = combineLatest([this.inventory$, this.form.controls.warehouses.valueChanges.pipe(startWith([])), this.form.controls.search.valueChanges.pipe(startWith(''))]).pipe(
 		map(([inventory, warehouses, search]) => {
+			if (warehouses.length) {
+				inventory = inventory.filter(i => warehouses.includes(i.WarehouseID));
+			}
+			if (search) {
+				const formatted = search.toLowerCase().trim();
+				inventory = inventory.filter(i => i.ProductId?.toLowerCase().includes(formatted) || i.ProductName?.toLowerCase().includes(formatted));
+			}
+			return inventory;
+		}),
+		shareReplay(1),
+	);
+
+	displayValues$ = this.inventoryFiltered$.pipe(
+		map(inventory => {
 			let values = Object.values(
 				inventory.reduce((acc, curr) => {
 					const key = `${curr.ProductId}-${curr.WarehouseID}`;
@@ -347,13 +365,6 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 				// instead of breaking the key -> value pairs abstraction for the table, we just patch the string with the PackQTY
 				// feel free to refactor this to a more readable solution
 			).map(v => ({ ...v, instock: v.instock + ' (' + v.PackQTY + ')' }));
-			if (warehouses.length) {
-				values = values.filter(v => warehouses.includes(v.WarehouseID));
-			}
-			if (search) {
-				const formatted = search.toLowerCase().trim();
-				values = values.filter(v => v.ProductId?.toLowerCase().includes(formatted) || v.ProductName?.toLowerCase().includes(formatted));
-			}
 			return values;
 		}),
 	);
@@ -515,8 +526,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		map(mode => {
 			switch (mode) {
 				case 'inventory-report':
-					return false;
-				// return this._likut.isLikutManager;
+					return this._likut.isLikutManager;
 				case 'pallet-movements-report':
 					return true;
 
@@ -526,7 +536,10 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		}),
 	);
 
+	shouldDisplayTotalPackAndInStock$ = this.pageMode$.pipe(map(mode => mode === 'inventory-report'));
 	totalLines$ = this.displayValuesPerPageMode$.pipe(map(values => values.length));
+	totalPackQTY$ = this.displayValues$.pipe(map(values => values.reduce((acc, curr) => acc + curr.PackQTY, 0)));
+	totalInStock$ = this.displayValues$.pipe(map(values => values.reduce((acc, curr) => acc + +curr.instock.slice(0, curr.instock.indexOf('(')), 0)));
 
 	warehouses$ = merge(this.inventory$, this.inventoryMovements$, this.inventoryPalletMovements$).pipe(
 		filter(inventory => inventory.length > 0),
@@ -1058,86 +1071,103 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	}
 
 	downloadExcel() {
-		/*
-		const table = document.querySelector(this.tableQuerySelector || 'table');
-		const title = document.querySelector('.header__title');
-
-		console.log(table);
-
-		if (table) {
-			if (title) {
-				dataObject.filename = this.filename || title.textContent;
-				dataObject.filename = this._util.removeProblematicCharacters(dataObject.filename);
-			}
-
-			const wb = utils.table_to_book(table, { sheet: dataObject.filename.slice(0, 31), cellStyles: true });
-
-			if (!wb.Workbook) wb.Workbook = {};
-			if (!wb.Workbook.Views) wb.Workbook.Views = [{}];
-			wb.Workbook.Views[0].RTL = true;
-
-			writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
+		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
+		if (this.excelRadioControl.value === 'basic') {
+			this.generateRegularExcel(dataObject);
 			return;
 		}
-		*/
-
-		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
 		const getFormatOptions = (str: 'date' | 'hour'): formatAsDateOptions => ({ isTrueISO: true, onlyTime: str === 'hour' });
 
 		const longestStringInColumn: any = {};
 
-		dataObject.data = [].map(b => {
-			const obj: { [key: string]: string | number } = {
-				תאריך: this._util.formatAsDate(b.CreateDate, getFormatOptions('date')),
-				לקוח: b.Client_Name ?? b.ClientName,
-				'סיכום ביקור': b.ResDesc,
-			};
+		this.inventoryFiltered$.pipe(take(1)).subscribe(values => {
+			dataObject.data = values.map(b => {
+				const obj: { [key: string]: string | number } = {
+					'מק"ט': b.ProductId,
+					משטח: b.PaletteID,
+					פריט: b.ProductName,
+					מחסן: b.WarehouseID,
+					תוקף: this._util.formatAsDate(b.TokefDate, getFormatOptions('date')),
+					כמות: b.PackQTY,
+				};
 
-			if (this.excelRadioControl.value === 'detailed') {
-				obj['קוד לקוח'] = b.ClientID;
-				obj['פירוט'] = b.Remark;
-			}
+				for (const entry of Object.entries(obj)) {
+					longestStringInColumn[entry[0]] ??= 0;
+					longestStringInColumn[entry[0]] = Math.max(String(entry[1]).length, longestStringInColumn[entry[0]], 3);
+				}
+				return obj;
+			});
 
-			for (const entry of Object.entries(obj)) {
-				longestStringInColumn[entry[0]] ??= 0;
-				longestStringInColumn[entry[0]] = Math.max(String(entry[1]).length, longestStringInColumn[entry[0]], 3);
-			}
-			return obj;
+			this.title$.pipe(take(1)).subscribe(title => {
+				const buttonLevelText = this.radioButtons.find(r => r.value === this.excelRadioControl.value)?.text ?? '';
+				dataObject.filename = `${this._util.removeProblematicCharacters(this.buttonTextPipe(title))} - ${buttonLevelText}`;
+			});
+
+			// dataObject.filename = document.title;
+
+			const ws = utils.json_to_sheet(dataObject.data);
+
+			ws['!cols'] = Object.values(longestStringInColumn).map((columnWidth: number) => ({ wch: columnWidth }));
+
+			const wb = utils.book_new();
+			if (!wb.Workbook) wb.Workbook = {};
+			if (!wb.Workbook.Names) wb.Workbook.Views = [{}];
+			wb.Workbook.Views[0].RTL = true;
+			utils.book_append_sheet(wb, ws, dataObject.filename);
+			writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: dataObject.filename, compression: true, cellStyles: true });
 		});
-
-		dataObject.filename = 'ביקורים';
-
-		const ws = utils.json_to_sheet(dataObject.data);
-
-		ws['!cols'] = Object.values(longestStringInColumn).map((columnWidth: number) => ({ wch: columnWidth }));
-
-		const wb = utils.book_new();
-		if (!wb.Workbook) wb.Workbook = {};
-		if (!wb.Workbook.Names) wb.Workbook.Views = [{}];
-		wb.Workbook.Views[0].RTL = true;
-		utils.book_append_sheet(wb, ws, dataObject.filename);
-		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: dataObject.filename, compression: true, cellStyles: true });
 	}
 
+	// getExcelDataAndTitle(): ExcelObject {
+	// 	const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
+
+	// 	const getFormatOptions = (str: 'date' | 'hour'): formatAsDateOptions => ({ isTrueISO: true, onlyTime: str === 'hour' });
+
+	// 	return dataObject;
+	// }
+
 	generateRegularExcel(dataObject: ExcelObject): void {
-		const table = document.querySelector('table');
-		const title = document.querySelector('.header__title');
+		const getFormatOptions = (str: 'date' | 'hour'): formatAsDateOptions => ({ isTrueISO: true, onlyTime: str === 'hour' });
 
-		if (!table) {
-			throw new Error('Table not found');
-		}
+		const longestStringInColumn: any = {};
 
-		if (title) {
-			dataObject.filename = title.textContent;
-			dataObject.filename = this._util.removeProblematicCharacters(dataObject.filename);
-		}
+		this.displayValues$.pipe(take(1)).subscribe(values => {
+			dataObject.data = values.map(b => {
+				const obj: { [key: string]: string | number } = {
+					'מק"ט': b.ProductId,
+					פריט: b.ProductName,
+					מחסן: b.WarehouseID,
+					משטחים: b.instock.slice(0, b.instock.indexOf('(')),
+					מלאי: b.PackQTY,
+					תוקף: this._util.formatAsDate(b.TokefDate, getFormatOptions('date')),
+				};
 
-		const wb = utils.table_to_book(table, { sheet: dataObject.filename.slice(0, 31), cellStyles: true });
-		if (!wb.Workbook) wb.Workbook = {};
-		if (!wb.Workbook.Views) wb.Workbook.Views = [{}];
-		wb.Workbook.Views[0].RTL = true;
-		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
+				for (const entry of Object.entries(obj)) {
+					longestStringInColumn[entry[0]] ??= 0;
+					longestStringInColumn[entry[0]] = Math.max(String(entry[1]).length, longestStringInColumn[entry[0]], 3);
+				}
+				return obj;
+			});
+
+			this.title$.pipe(take(1)).subscribe(title => {
+				const buttonLevelText = this.radioButtons.find(r => r.value === this.excelRadioControl.value)?.text ?? '';
+				dataObject.filename = `${this._util.removeProblematicCharacters(this.buttonTextPipe(title))} - ${buttonLevelText}`;
+			});
+
+			// dataObject.filename = document.title;
+
+			const ws = utils.json_to_sheet(dataObject.data);
+
+			ws['!cols'] = Object.values(longestStringInColumn).map((columnWidth: number) => ({ wch: columnWidth }));
+
+			const wb = utils.book_new();
+			if (!wb.Workbook) wb.Workbook = {};
+			if (!wb.Workbook.Names) wb.Workbook.Views = [{}];
+			wb.Workbook.Views[0].RTL = true;
+			utils.book_append_sheet(wb, ws, dataObject.filename);
+			writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: dataObject.filename, compression: true, cellStyles: true });
+		});
 	}
 
 	getBackgroundColor(row: LikutWarehouseInventoryDisplayWithScans): string {

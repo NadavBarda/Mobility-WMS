@@ -1720,13 +1720,15 @@ header {
 .total-shown {
 	position: absolute;
 	top: 108%;
-	left: 50%;
-	transform: translateX(-50%);
 	color: var(--secondary-color);
+	left:0;
+	width: 100%;
+	text-align: center;
 }
 
 .info-row {
 	display: flex;
 	justify-content: center;
 	margin-bottom: 14px;
+	gap: 24px;
 }

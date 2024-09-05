@@ -523,7 +523,7 @@ export class LikutWarehouseService {
 
 	checkIfPalletIDValid(palletID: string | number) {
 		return this._ss.get<LikutPalletValidation>(`${this.apiEntry}/pallets/${palletID}/is-pallet-ok`).pipe(
-			map(res => {
+			map((res): LikutPalletValidation | null => {
 				if (typeof res === 'string') {
 					console.error(res);
 					return null;

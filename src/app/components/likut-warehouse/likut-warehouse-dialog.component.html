@@ -174,7 +174,7 @@
 						<input matInput formControlName="pallet" [placeholder]="buttonsAndText['pallet-transfer-palletID-placeholder'] | buttonText" />
 						<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 					</mat-form-field>
-					<div class="flex flex-column gap" *ngIf="scannedPallets$ | async as pallets">
+					<div class="flex flex-column gap" *ngIf="scannedPalletsDisplay$ | async as pallets">
 						<div class="row flex justify-between" *ngFor="let pallet of pallets">
 							<div class="grid place-items-center" style="max-height: 80px">
 								<button mat-icon-button color="warn" type="button" (click)="removeScannedPallet(pallet)">
