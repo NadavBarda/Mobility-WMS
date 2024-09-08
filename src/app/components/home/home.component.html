@@ -24,7 +24,7 @@
 					<img [src]="logo" alt="mobility" />
 				</div>
 				<div class="header-burger image"></div>
-				<img src="../../../assets/images/wartime-logo.png" alt="wartime-logo" class="under-logo-image" />
+				<img src="../../../assets/images/wartime-logo.png" *ngIf="shouldShowWartimeLogo" alt="wartime-logo" class="under-logo-image" />
 			</div>
 
 			<ng-container *ngIf="_alert.hasAgentsAlerts && !willNeedToUpdate">
@@ -164,14 +164,24 @@
 
 					<div class="menu" *ngIf="ShowOptions && Loading === false && !isB2BAgent && !isBIUser && !isTruckModeActive && noNewVersion && isLikutWarehouseActive">
 						<ng-container *ngIf="_likutWarehouse.buttonsAndText$ | async as buttonsAndText">
-							<div class="menu__item no-margin" tabindex="0" (click)="router.navigate(['likut', 'warehouse', 'reports', 'inventory'])">
+							<div
+								class="menu__item no-margin"
+								tabindex="0"
+								*ngIf="(_likutWarehouse.shouldFilterButtons$ | async) === false || (_likutWarehouse.actionButtonsAvailable$ | async)['main_inventory_report']"
+								(click)="router.navigate(['likut', 'warehouse', 'reports', 'inventory'])"
+							>
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ buttonsAndText['main_inventory_report'].main }}</div>
 								<div class="menu__item-text menu__item-text-higher-line-height" style="margin: 0" *ngIf="buttonsAndText['main_inventory_report'].sub">
 									{{ buttonsAndText['main_inventory_report'].sub }}
 								</div>
 							</div>
-							<div class="menu__item no-margin" tabindex="0" (click)="router.navigate(['likut', 'warehouse', 'actions'])">
+							<div
+								class="menu__item no-margin"
+								tabindex="0"
+								*ngIf="(_likutWarehouse.shouldFilterButtons$ | async) === false || (_likutWarehouse.actionButtonsAvailable$ | async)['main_pallets']"
+								(click)="router.navigate(['likut', 'warehouse', 'actions'])"
+							>
 								<img [src]="iconDictionary['pallet-warehouse']" alt="mobility" style="height: 52px" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ buttonsAndText['main_pallets'].main }}</div>
 								<div class="menu__item-text menu__item-text-higher-line-height" style="margin: 0" *ngIf="buttonsAndText['main_pallets'].sub">{{ buttonsAndText['main_pallets'].sub }}</div>
@@ -264,6 +274,18 @@
 									<div class="menu__item-text menu__item-text-higher-line-height">{{ buttonsAndText['warehouse-manage'].main }}</div>
 									<div class="menu__item-text menu__item-text-higher-line-height" style="margin: 0" *ngIf="buttonsAndText['warehouse-manage'].sub">
 										{{ buttonsAndText['warehouse-manage'].sub }}
+									</div>
+								</div>
+								<div
+									class="menu__item no-margin"
+									*ngIf="_likut.canSeeLikutWarehouseDateRangePalletMovementReport"
+									tabindex="0"
+									(click)="router.navigate(['likut', 'warehouse', 'reports', 'date-range-pallet-movement'])"
+								>
+									<img src="/assets/images/reports.svg" alt="mobility" />
+									<div class="menu__item-text menu__item-text-higher-line-height">{{ buttonsAndText['date-range-pallet-movement-report'].main }}</div>
+									<div class="menu__item-text menu__item-text-higher-line-height" style="margin: 0" *ngIf="buttonsAndText['date-range-pallet-movement-report'].sub">
+										{{ buttonsAndText['date-range-pallet-movement-report'].sub }}
 									</div>
 								</div>
 							</ng-container>

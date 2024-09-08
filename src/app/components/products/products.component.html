@@ -5165,7 +5165,7 @@
 									*ngIf="showLastDatePriceAndQuantityInsteadOfBarcodes && product.NumOfTimes && canSeePrices"
 								>
 									<div class="order-product__item-price-title order-product__item-price-red">מחיר אחרון</div>
-									<div class="order-product__item-count-number">{{ product.DocNetPrice }}</div>
+									<div class="order-product__item-count-number">{{ product.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
 								</div>
 							</div>
 							<div

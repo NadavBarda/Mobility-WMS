@@ -512,6 +512,8 @@ export type LikutWarehouseButtons = {
 	color: string;
 };
 
+export type LikutWarehouseAvailableButtons = Record<string, boolean>;
+
 export type LikutWarehouseScanInventoryFinishBody = {
 	UserID: string;
 	WarehouseID: string;
@@ -528,4 +530,20 @@ export type LikutWarehouseMoveResponse = {
 	WarehouseID: string;
 	Status: string;
 	PrintStatus: number;
+};
+
+export type LikutWarehousePalletMovementsByDateResponse = {
+	ID: number;
+	MoveID: number;
+	PaletteID: number;
+	Count: number;
+	MoveDate: string;
+	WarehouseID: string;
+	Extra1: any;
+	Extra2: any;
+	Extra3: any;
+	UserID: string;
+	Color: string;
+	ProductId: string;
+	ProductName: string;
 };
