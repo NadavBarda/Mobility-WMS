@@ -164,6 +164,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	iconDictionary = icons;
 
+	shouldShowWartimeLogo = this._ss.CustomerInformation?.HideWartimeLogo !== '1';
+
 	async ngOnInit() {
 		this.initiateSubscribers();
 		this.setupClickTracker();
