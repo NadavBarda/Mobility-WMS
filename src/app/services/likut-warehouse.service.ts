@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable, SecurityContext } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
@@ -17,6 +17,7 @@ import {
 	LikutWarehouseButtons,
 	LikutWarehouseInventoryDisplayWithScans,
 	LikutWarehouseInventoryResponse,
+	LikutWarehousePalletMovementsByDateResponse,
 	LikutWarehouseScanInventoryFinishBody,
 	TransferPalletBody,
 } from '../Interfaces/likut';
@@ -179,6 +180,18 @@ export const defaultButtonsText = {
 	'warehouse-manage-add-confirm-button': 'הוסף',
 	'warehouse-manage-add-name-label': 'שם מחסן',
 	'warehouse-manage-add-warehouseID-label': 'מזהה מחסן',
+
+	// date-range-pallet-movement-report
+	'date-range-pallet-movement-report': 'תנועות משטחים',
+	'date-range-pallet-movement-report-title': 'תנועות משטחים',
+	'date-range-pallet-movement-report-moveID-header': 'מזהה תנועה',
+	'date-range-pallet-movement-report-count-header': 'סוג תנועה',
+	'date-range-pallet-movement-report-move-date-header': 'תאריך',
+	'date-range-pallet-movement-report-warehouseID-header': 'מחסן',
+	'date-range-pallet-movement-report-userID-header': 'משתמש',
+	'date-range-pallet-movement-report-palletID-header': 'משטח',
+	'date-range-pallet-movement-report-productID-header': 'מק"ט',
+	'date-range-pallet-movement-report-product-name-header': 'שם פריט',
 
 	// general
 	'general-error-sending-request': 'אירעה שגיאה בשליחת הבקשה',
@@ -607,6 +620,13 @@ export class LikutWarehouseService {
 				return data;
 			}),
 		);
+	}
+
+	getPalletMovementReportByDateRange(fromDate: Date, toDate: Date) {
+		const from = fromDate.toISOString();
+		const to = toDate.toISOString();
+		let params = new HttpParams({ fromObject: { from, to } });
+		return this._ss.get<LikutWarehousePalletMovementsByDateResponse>(`${this.apiEntry}/reports/date-range-pallet-movement`, params);
 	}
 
 	validateLikutPalletProduct(control: FormControl) {

@@ -165,6 +165,8 @@ export class LikutService {
 
 	canSeeLikutWarehouseManageWarehouses = false;
 
+	canSeeLikutWarehouseDateRangePalletMovementReport = false;
+
 	canSeeTeudaPrice = false;
 	showLikutExtra1InParenthesis = false;
 	dontShowParenthesisAtAll = false;
@@ -307,6 +309,12 @@ export class LikutService {
 		this.canSeeLikutWarehouseAllInventoryReport ||= reportsSplit.includes('9');
 		this.canSeeLikutWarehousePalletMovementReport ||= reportsSplit.includes('10');
 		this.canSeeLikutWarehouseManageWarehouses ||= reportsSplit.includes('11');
+		this.canSeeLikutWarehouseDateRangePalletMovementReport ||= reportsSplit.includes('12');
+
+		if (environment.development) {
+			this.canSeeLikutWarehouseDateRangePalletMovementReport = true;
+			FormattedLog.log({ area: 'LikutService', message: 'Development environment, enabling LikutWarehouseDateRangePalletMovementReport' });
+		}
 	}
 
 	handleLikutInit() {

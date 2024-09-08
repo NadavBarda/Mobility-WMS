@@ -195,6 +195,7 @@ import { VanSalePrintsComponent } from './components/van-sale-prints/van-sale-pr
 import { ReclamationFinishImageContainerComponent } from './components/reclamation-finish/reclamation-finish-image-container/reclamation-finish-image-container.component';
 import { ReclamationFinishImageUploadComponent } from './components/reclamation-finish/reclamation-finish-image-container/reclamation-finish-image-upload/reclamation-finish-image-upload.component';
 import { LocaleService } from './services/locale.service';
+import { LikutWarehouseReportsWithDatepickerComponent } from './components/likut-warehouse-reports-with-datepicker/likut-warehouse-reports-with-datepicker.component';
 
 @NgModule({
 	declarations: [
@@ -371,6 +372,7 @@ import { LocaleService } from './services/locale.service';
 		VanSalePrintsComponent,
 		ReclamationFinishImageContainerComponent,
 		ReclamationFinishImageUploadComponent,
+  LikutWarehouseReportsWithDatepickerComponent,
 	],
 	imports: [
 		BrowserModule,

@@ -93,6 +93,7 @@ import { OpenOrdersReportComponent } from './components/open-orders-report/open-
 import { AdminGoalsReportComponent } from './components/admin-goals-report/admin-goals-report.component';
 import { TruckDistributionDriversComponent } from './components/truck-distribution-drivers/truck-distribution-drivers.component';
 import { VanSalePrintsComponent } from './components/van-sale-prints/van-sale-prints.component';
+import { LikutWarehouseReportsWithDatepickerComponent } from './components/likut-warehouse-reports-with-datepicker/likut-warehouse-reports-with-datepicker.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -254,6 +255,7 @@ const routes: Routes = [
 								],
 							},
 							{ path: 'pallet-movements', component: LikutWarehouseReportsComponent },
+							{ path: 'date-range-pallet-movement', component: LikutWarehouseReportsWithDatepickerComponent },
 							{
 								path: 'manage-warehouse',
 								loadComponent: () => import('./components/likut-warehouse-manage-warehouses/likut-warehouse-manage-warehouses.component').then(m => m.LikutWarehouseManageWarehousesComponent),

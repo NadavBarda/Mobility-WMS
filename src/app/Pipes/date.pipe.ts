@@ -30,7 +30,7 @@ const predefinedFormats: Record<Formats, Intl.DateTimeFormatOptions> = {
 	name: 'appDate',
 })
 export class DatePipe implements PipeTransform {
-	transform(value: Parameters<Intl.DateTimeFormat['format']>[0], format: Formats = 'short') {
+	transform(value: number | Date | string, format: Formats = 'short') {
 		if (!value) return '';
 		value = new Date(value);
 		return new Intl.DateTimeFormat(LOCALE, { timeZone: 'UTC', ...predefinedFormats[format] }).format(value);

@@ -1,5 +1,10 @@
 import { Time } from '../constants';
 
+export function todayWithZeroTime() {
+	const today = new Date();
+	return new Date(today.getFullYear(), today.getMonth(), today.getDate());
+}
+
 export function translateDateForSQLServer(date?: Date | string) {
 	return translateDate(date || new Date(), 'toSQL');
 }
