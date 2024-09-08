@@ -512,6 +512,8 @@ export type LikutWarehouseButtons = {
 	color: string;
 };
 
+export type LikutWarehouseAvailableButtons = Record<string, boolean>;
+
 export type LikutWarehouseScanInventoryFinishBody = {
 	UserID: string;
 	WarehouseID: string;

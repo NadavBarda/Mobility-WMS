@@ -42,14 +42,28 @@
 				<div class="box">
 					<button mat-raised-button color="primary" (click)="mustPickDatePopup = true">אפס</button>
 				</div>
-				<app-excel-button></app-excel-button>
+				<app-excel-button [downloadFunction]="downloadExcel.bind(this)"></app-excel-button>
 			</div>
-			<div class="flex-row" *ngIf="hasPickedAtLeastOnce">
-				<div class="box">
-					<b>תקופה</b>
-					<span>{{ form.controls.to.value | date : 'dd/MM/yyyy' }} - {{ form.controls.from.value | date : 'dd/MM/yyyy' }}</span>
+			<ng-container *ngIf="hasPickedAtLeastOnce">
+				<div class="flex-row">
+					<div class="box">
+						<b>תקופה</b>
+						<span>{{ form.controls.to.value | date : 'dd/MM/yyyy' }} - {{ form.controls.from.value | date : 'dd/MM/yyyy' }}</span>
+					</div>
+					<!-- </div>
+				<div class="flex-row" > -->
+					<form class="box" [formGroup]="form" dir="rtl">
+						<mat-form-field style="font-size: 18px; text-align: start">
+							<mat-label>{{ buttonsAndText['inventory-report-warehouse-select-label'] | buttonText }}</mat-label>
+							<mat-select formControlName="warehouses" multiple>
+								<mat-option *ngFor="let warehouse of warehouses$ | async" [value]="warehouse">
+									{{ warehouse }}
+								</mat-option>
+							</mat-select>
+						</mat-form-field>
+					</form>
 				</div>
-			</div>
+			</ng-container>
 
 			<!-- <div class="flex-row">סינון סוכנים</div> -->
 
@@ -70,7 +84,7 @@
 						</tr>
 					</thead>
 					<tbody class="report-table__table-body">
-						<tr *ngFor="let b of allPalletsDisplay$ | async">
+						<tr *ngFor="let b of allPalletsDisplay$ | async" [ngClass]="{ 'valid-row': b.Count > 0, 'invalid-row': b.Count < 0 }">
 							<td class="report-table__table-body-name">{{ b.MoveID }}</td>
 							<td class="report-table__table-body-name">{{ b.Count | countToText }}</td>
 							<td class="report-table__table-body-name">{{ b.MoveDate | appDate }}</td>
@@ -118,15 +132,6 @@
 						<button mat-raised-button type="button" (click)="changeDateValue('month')">חודש</button>
 						<button mat-raised-button type="button" (click)="changeDateValue('year')">שנה</button>
 					</div>
-
-					<mat-form-field style="font-size: 18px">
-						<mat-label>{{ buttonsAndText['inventory-report-warehouse-select-label'] | buttonText }}</mat-label>
-						<mat-select formControlName="warehouses" multiple>
-							<mat-option *ngFor="let warehouse of warehouses$ | async" [value]="warehouse">
-								{{ warehouse }}
-							</mat-option>
-						</mat-select>
-					</mat-form-field>
 
 					<button mat-raised-button color="primary" [disabled]="form.controls.to.invalid">בחר</button>
 				</form>

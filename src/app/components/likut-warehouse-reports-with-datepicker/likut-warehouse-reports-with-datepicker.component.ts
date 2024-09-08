@@ -2,14 +2,17 @@ import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, map, Subject, combineLatest, takeUntil, merge, filter } from 'rxjs';
+import { BehaviorSubject, map, Subject, combineLatest, takeUntil, merge, filter, startWith, take } from 'rxjs';
 import { Bizoim, BizoimClientResponse, BizoimClient, BizoimConcentrated, BizoimConcentratedClients } from 'src/app/Interfaces/agent-sales-quantities';
 import { LikutWarehousePalletMovementsByDateResponse } from 'src/app/Interfaces/likut';
 import { TDashDocSub } from 'src/app/Interfaces/reports';
 import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
+import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 import { StoreService } from 'src/app/services/store.service';
+import { ExcelObject, formatAsDateOptions, UtilService } from 'src/app/services/util.service';
 import { todayWithZeroTime, translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
+import { utils, writeFile } from 'xlsx';
 
 const date = todayWithZeroTime();
 
@@ -24,6 +27,7 @@ export class LikutWarehouseReportsWithDatepickerComponent implements OnInit, OnD
 	private _ss = inject(StoreService);
 	private router = inject(Router);
 	private fb = inject(FormBuilder);
+	private _util = inject(UtilService);
 
 	constructor() {}
 
@@ -46,30 +50,28 @@ export class LikutWarehouseReportsWithDatepickerComponent implements OnInit, OnD
 	mustPickDatePopup = true;
 	hasPickedAtLeastOnce = false;
 
-	// Bizoim: Bizoim[] = [];
-	// Bizoim$ = new BehaviorSubject<Bizoim[]>(this.Bizoim);
+	formValues = this.form.valueChanges.pipe(startWith(this.form.value));
 
 	allPallets$ = new BehaviorSubject<LikutWarehousePalletMovementsByDateResponse[]>([]);
-	allPalletsDisplay$ = combineLatest([this.allPallets$, this.form.controls.Search.valueChanges]).pipe(
-		map(([allPallets, search]) => {
-			if (search) {
-				return allPallets.filter(p => p.ProductId.includes(search) || p.ProductName.includes(search));
+	allPalletsDisplay$ = combineLatest([this.allPallets$, this.formValues]).pipe(
+		map(([allPallets, { Search, warehouses }]) => {
+			// let pallets = allPallets;
+			if (Search) {
+				Search = Search.toLowerCase().trim();
+				allPallets = allPallets.filter(p => p.ProductId.toLowerCase().includes(Search) || p.ProductName.toLowerCase().includes(Search));
+			}
+			if (warehouses.length) {
+				allPallets = allPallets.filter(p => warehouses.includes(p.WarehouseID));
 			}
 			return allPallets;
 		}),
 	);
-	warehouses$ = this._likutWarehouse.warehousesAll$.pipe(
+	warehouses$ = this.allPallets$.pipe(
 		filter(inventory => inventory.length > 0),
 		map(inventory => Array.from(new Set(inventory.map(i => i.WarehouseID)))),
 	);
 
 	totalAllPallets$ = this.allPalletsDisplay$.pipe(map(movements => movements.length));
-
-	BizoimCompany;
-
-	toogleInputNew = false;
-	reportSearch = null;
-	history = history;
 
 	destroy$ = new Subject<void>();
 
@@ -115,7 +117,7 @@ export class LikutWarehouseReportsWithDatepickerComponent implements OnInit, OnD
 	handleClosePopup() {
 		this.mustPickDatePopup = false;
 		if (!this.hasPickedAtLeastOnce) {
-			history.back();
+			this.handleNavigation();
 			return;
 		}
 	}
@@ -157,8 +159,6 @@ export class LikutWarehouseReportsWithDatepickerComponent implements OnInit, OnD
 				this.mustPickDatePopup = false;
 				this.hasPickedAtLeastOnce = true;
 
-				this.refreshSubjects('Bizoim');
-
 				this.loadingMainQuery = false;
 
 				this.form.controls.Search.setValue(this.form.controls.Search.value);
@@ -171,7 +171,7 @@ export class LikutWarehouseReportsWithDatepickerComponent implements OnInit, OnD
 
 	handleError() {
 		alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
-		this.history.back();
+		this.handleNavigation();
 		return;
 	}
 
@@ -199,80 +199,11 @@ export class LikutWarehouseReportsWithDatepickerComponent implements OnInit, OnD
 
 	clearEverything() {
 		// this.Bizoim$.next(this.Bizoim);
-
-		this.refreshSubjects('Bizoim');
+		// this.refreshSubjects('Bizoim');
 	}
 
 	handleNavigation() {
 		history.back();
-	}
-
-	// async getAgents(): Promise<void> {
-	// 	if (this._ss.CustomerInformation.Submanagers === '1') {
-	// 		this.agentsToGet = await this.getSubmanagerAgentsFirst();
-	// 	}
-
-	// 	this.getAgentUsers();
-	// }
-
-	// async getSubmanagerAgentsFirst(): Promise<string[]> {
-	// 	return await new Promise(resolve => {
-	// 		if (!this._ss.agentsOfSubmanager.length) {
-	// 			this._ss.getAdminAgents().subscribe({
-	// 				next: res => {
-	// 					if (typeof res === 'string') {
-	// 						alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
-	// 						resolve([]);
-	// 						history.back();
-	// 						return;
-	// 					}
-
-	// 					const agents = res.recordset.map(obj => obj.Agent);
-	// 					agents.push(this._ss.AgentIdConnected);
-	// 					this._ss.agentsOfSubmanager = agents;
-
-	// 					return resolve(agents);
-	// 				},
-	// 				error: err => {
-	// 					alert('שגיאת שרת');
-	// 				},
-	// 			});
-	// 		} else {
-	// 			resolve(this._ss.agentsOfSubmanager);
-	// 		}
-	// 	});
-	// }
-
-	// getAgentUsers() {
-	// 	this._ss.GetAllAgents(this.agentsToGet).subscribe({
-	// 		next: res => {
-	// 			if (res === 'ConnectionError' || res === 'RequestError') {
-	// 				alert('אירעה שגיאה בקבלת נתונים מהשרת, אנא נסה שנית');
-	// 				history.back();
-	// 				return;
-	// 			}
-
-	// 			this.AgentArray = res.recordset;
-	// 			this.loadingAgents = false;
-	// 		},
-	// 		error: err => {
-	// 			alert('אירעה שגיאה בקבלת נתונים מהשרת, אנא נסה שנית');
-	// 			history.back();
-	// 		},
-	// 	});
-	// }
-
-	refreshSubjects(mode: 'Bizoim' | 'BizoimClients' | 'BizoimConcentrated' | 'BizoimConcentratedClients' | 'BizoimTeudot') {
-		switch (mode) {
-			case 'Bizoim':
-				// this.bizoimTotalQuantity$.next(this.Bizoim$.value.length ? this.Bizoim$.value.reduce((p, c) => p + c.totqty, 0) : 0);
-				// this.bizoimTotalSum$.next(this.Bizoim$.value.length ? this.Bizoim$.value.reduce((p, c) => p + c.totsum, 0) : 0);
-				// this.bizoimAverageSum$.next(this.Bizoim$.value.length ? this.Bizoim$.value.reduce((p, c) => p + c.totsum, 0) / this.Bizoim$.value.length : 0);
-				break;
-
-			default:
-				break;
-		}
 	}
 
 	sortArr = [false, false, false, false];
@@ -318,5 +249,50 @@ export class LikutWarehouseReportsWithDatepickerComponent implements OnInit, OnD
 		}
 
 		this.sortArr[i] = !bool;
+	}
+
+	downloadExcel() {
+		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
+
+		const getFormatOptions = (str: 'date' | 'hour'): formatAsDateOptions => ({ isTrueISO: true, onlyTime: str === 'hour' });
+
+		const longestStringInColumn: any = {};
+
+		this.allPalletsDisplay$.pipe(take(1)).subscribe(values => {
+			dataObject.data = values.map(b => {
+				const obj: { [key: string]: string | number } = {
+					'מזהה תנועה': b.MoveID,
+					'סוג תנועה': b.MoveID,
+					תאריך: this._util.formatAsDate(b.MoveDate, getFormatOptions('date')),
+					שעה: this._util.formatAsDate(b.MoveDate, getFormatOptions('hour')),
+					מחסן: b.WarehouseID,
+					משתמש: b.UserID,
+					משטח: b.PaletteID,
+					'מק"ט': b.ProductId,
+					פריט: b.ProductName,
+				};
+
+				for (const entry of Object.entries(obj)) {
+					longestStringInColumn[entry[0]] ??= 0;
+					longestStringInColumn[entry[0]] = Math.max(String(entry[0]).length, String(entry[1]).length, longestStringInColumn[entry[0]], 3);
+				}
+				return obj;
+			});
+
+			this._likutWarehouse.buttonsAndText$.pipe(take(1)).subscribe(buttonsAndText => {
+				dataObject.filename = ButtonTextPipe.prototype.transform(buttonsAndText['date-range-pallet-movement-report']);
+			});
+
+			const ws = utils.json_to_sheet(dataObject.data);
+
+			ws['!cols'] = Object.values(longestStringInColumn).map((columnWidth: number) => ({ wch: columnWidth }));
+
+			const wb = utils.book_new();
+			if (!wb.Workbook) wb.Workbook = {};
+			if (!wb.Workbook.Names) wb.Workbook.Views = [{}];
+			wb.Workbook.Views[0].RTL = true;
+			utils.book_append_sheet(wb, ws, dataObject.filename);
+			writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: dataObject.filename, compression: true, cellStyles: true });
+		});
 	}
 }

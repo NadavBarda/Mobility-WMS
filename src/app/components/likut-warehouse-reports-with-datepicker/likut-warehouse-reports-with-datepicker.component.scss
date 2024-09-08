@@ -620,7 +620,16 @@
 	flex-wrap: wrap;
 }
 
-
 .report-table__table-head :not(.sortable-clickable)::before {
 	display: none;
+}
+
+.valid-row {
+	background-color: var(--valid-color) !important;
+	color: black;
+}
+
+.invalid-row {
+	background-color: var(--invalid-color) !important;
+	color: var(--secondary-color);
 }

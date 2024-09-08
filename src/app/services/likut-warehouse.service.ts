@@ -14,6 +14,7 @@ import {
 	LikutPalletValidation,
 	LikutPrinter,
 	LikutWarehouse,
+	LikutWarehouseAvailableButtons,
 	LikutWarehouseButtons,
 	LikutWarehouseInventoryDisplayWithScans,
 	LikutWarehouseInventoryResponse,
@@ -252,6 +253,9 @@ export class LikutWarehouseService {
 
 	actionsButtons$ = new BehaviorSubject<LikutWarehouseButtons[]>([]);
 
+	actionButtonsAvailable$ = new BehaviorSubject<LikutWarehouseAvailableButtons>({});
+	shouldFilterButtons$ = this.actionButtonsAvailable$.pipe(map(b => Object.keys(b).length > 0));
+
 	buttonsExtraText$ = new BehaviorSubject<Record<string, string>>({
 		main_pallets: '',
 		main_inventory_report: '',
@@ -298,6 +302,7 @@ export class LikutWarehouseService {
 		this.updateAdminType();
 		this.updateActions();
 		this.updateLastTimePerformedAction();
+		this.updateAvailableButtons();
 	}
 
 	updateLocalData() {
@@ -466,6 +471,35 @@ export class LikutWarehouseService {
 
 				this.overrideLastTimePerformedAction();
 				this.actionsButtons$.next(res.recordset);
+			},
+			error: err => {},
+		});
+	}
+
+	updateAvailableButtons() {
+		const shouldDisconnect = this.checkIfShouldDisconnect();
+		if (shouldDisconnect) {
+			localStorage.clear();
+			this.router.navigate(['login']);
+			return;
+		}
+
+		this._ss.get<{ AgentID: string; Button: string }>(`${this.apiEntry}/allowed-buttons`).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					console.error(res);
+					return;
+				}
+
+				this.overrideLastTimePerformedAction();
+				this.actionButtonsAvailable$.next(
+					res.recordset
+						.filter(r => r.AgentID === this._ss.AgentIdConnected)
+						.reduce((p, c) => {
+							p[c.Button] = true;
+							return p;
+						}, {} as Record<string, boolean>),
+				);
 			},
 			error: err => {},
 		});
