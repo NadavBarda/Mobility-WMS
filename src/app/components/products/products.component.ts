@@ -3806,6 +3806,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					PriceInInput: DocNetPrice,
 				};
 
+				
+
 				if (this._ss.CustomerInformation.KeepOfflinePrice === '1') {
 					overwrite.NetPrice = DocNetPrice;
 				}
