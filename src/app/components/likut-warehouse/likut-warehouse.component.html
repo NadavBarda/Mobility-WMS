@@ -30,7 +30,7 @@
 					<div class="report-dashboard__row row" style="position: relative; bottom: 55px">
 						<ng-container *ngFor="let button of buttonsUserShouldSee">
 							<div
-								*ngIf="(_likutWarehouse.shouldFilterButtons$ | async) === false || (_likutWarehouse.actionButtonsAvailable$ | async)[button.icon]"
+								*ngIf="buttonsAndText[button.icon] && !buttonsAndText[button.icon].shouldFilterButton"
 								[ngClass]="getMainClass(button.icon)"
 								(click)="handleButtonClick(button.path)"
 								class="justify-align-center col flex-column"
