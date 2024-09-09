@@ -456,12 +456,16 @@ export type LikutDialogDataInput = {
 export type LikutDialogPageModes =
 	| 'reprint'
 	| 'create-chooseProduct'
+	| 'create-w-chooseProduct'
 	| 'create-createPallet'
+	| 'create-w-createPallet'
 	| 'transfer-chooseWarehouse'
 	| 'transfer-transferPallet'
 	| 'delete-sendPalletOut'
 	| 'inventory-scan'
-	| 'transferFromAllInventoryReport';
+	| 'transferFromAllInventoryReport'
+	| 'pallet-info-choosePallet'
+	| 'pallet-info-palletInfo';
 
 export type LikutWarehouseInventoryResponse = {
 	PaletteID: number;

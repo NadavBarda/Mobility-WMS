@@ -31,7 +31,7 @@ import { StoreService } from './store.service';
 // TODO - Add the correct types, this is just a placeholder
 export const LIKUT_WAREHOUSE_ADMIN_TYPES = ['melaketwarehouse'] as const;
 
-export const allActions = ['reprint', 'palletSendOut', 'palletCreate', 'palletTransfer', 'inventoryScan'] as const;
+export const allActions = ['reprint', 'palletSendOut', 'palletCreate', 'palletTransfer', 'inventoryScan', 'palletCreateWarehouseW', 'palletInfo'] as const;
 export type AllLikutWarehouseActions = typeof allActions[number];
 
 export const defaultButtonsText = {
@@ -122,6 +122,11 @@ export const defaultButtonsText = {
 	'inventory-scan-scan-action': 'סרוק',
 	'inventory-scan-send-action': 'שלח',
 	'inventory-scan-barcode-label': 'ברקוד',
+
+	// pallet-info
+	'pallet-info': 'בדיקת משטח',
+	'pallet-info-title': 'בדיקת משטח',
+	'pallet-info-confirm-button': 'המשך',
 
 	// snackbar
 	'snackbar-pallet-already-in-list': 'משטח זה כבר קיים ברשימה זאת',
@@ -247,14 +252,15 @@ export class LikutWarehouseService {
 		reprint: false,
 		palletSendOut: false,
 		palletCreate: false,
+		palletCreateWarehouseW: false,
 		palletTransfer: false,
+		palletInfo: false,
 		inventoryScan: false,
 	};
 
 	actionsButtons$ = new BehaviorSubject<LikutWarehouseButtons[]>([]);
 
 	actionButtonsAvailable$ = new BehaviorSubject<LikutWarehouseAvailableButtons>({});
-	shouldFilterButtons$ = this.actionButtonsAvailable$.pipe(map(b => Object.keys(b).length > 0));
 
 	buttonsExtraText$ = new BehaviorSubject<Record<string, string>>({
 		main_pallets: '',
@@ -263,13 +269,17 @@ export class LikutWarehouseService {
 
 	forcedButtonsAndTextTypeof$ = new BehaviorSubject<LocalesEnum | null>(localStorage.getItem('BUTTONS_TEXT_TYPEOF') as LocalesEnum | null);
 
-	buttonsAndText$ = combineLatest([this.actionsButtons$, this.forcedButtonsAndTextTypeof$]).pipe(
-		map(([buttons, forcedType]) => {
+	buttonsAndText$ = combineLatest([this.actionsButtons$, this.forcedButtonsAndTextTypeof$, this.actionButtonsAvailable$]).pipe(
+		map(([buttons, forcedType, actionButtonsAvailable]) => {
+			const shouldFilterButtons = Object.keys(actionButtonsAvailable).length > 0;
 			const defaultValues = Object.entries(defaultButtonsText).reduce((p, [k, v]) => {
-				p[k] = { main: v, sub: '' };
+				p[k] = { main: v, sub: '', shouldFilterButton: shouldFilterButtons && !actionButtonsAvailable[k] };
 				return p;
-			}, {} as Record<keyof typeof defaultButtonsText, { main: string; sub: string }>);
+			}, {} as Record<keyof typeof defaultButtonsText, { main: string; sub: string; shouldFilterButton: boolean }>);
 			return buttons.reduce((p, c) => {
+				if (p[c.button_id].shouldFilterButton) {
+					return p;
+				}
 				if (forcedType) {
 					c.typeof = forcedType;
 				}
@@ -278,9 +288,11 @@ export class LikutWarehouseService {
 					main: c.typeof === LOCALE_PREFERENCE.HEBREW || c.typeof === LOCALE_PREFERENCE.DISPLAY_BOTH ? defaultValues[c.button_id].main : c.text,
 					sub: c.typeof === LOCALE_PREFERENCE.DISPLAY_BOTH ? c.text : '',
 				};
+
 				return p;
-			}, defaultValues as Record<keyof typeof defaultButtonsText, { main: string; sub: string }>);
+			}, structuredClone(defaultValues) as Record<keyof typeof defaultButtonsText, { main: string; sub: string; shouldFilterButton: boolean }>);
 		}),
+		// shareReplay(1),
 	);
 
 	readonly apiEntry = '/mobil/likut/warehouse';
@@ -478,7 +490,7 @@ export class LikutWarehouseService {
 
 	updateAvailableButtons() {
 		const shouldDisconnect = this.checkIfShouldDisconnect();
-		if (shouldDisconnect) {
+		if (shouldDisconnect || !this._ss.CustomerInformation) {
 			localStorage.clear();
 			this.router.navigate(['login']);
 			return;

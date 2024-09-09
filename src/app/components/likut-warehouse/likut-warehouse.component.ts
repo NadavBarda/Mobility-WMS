@@ -13,7 +13,7 @@ import { MenuButtonComponent } from '../menu-button/menu-button.component';
 import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashboard-item.component';
 import { LikutWarehouseDialogComponent } from './likut-warehouse-dialog.component';
 
-const buttonPaths = ['/reprint', '/delete', '/create', '/transfer', '/inventory-scan'] as const;
+const buttonPaths = ['/reprint', '/delete', '/create', '/create-warehouse-w', '/transfer', '/inventory-scan', '/pallet-info'] as const;
 type ButtonPaths = typeof buttonPaths[number];
 
 type ButtonItemInput = { path: ButtonPaths; icon: keyof typeof icons };
@@ -31,6 +31,14 @@ const buttonTypesAll: Record<AllLikutWarehouseActions, ButtonItemInput> = {
 		icon: 'create-pallet',
 		path: '/create',
 	},
+	palletCreateWarehouseW: {
+		icon: 'create-pallet',
+		path: '/create-warehouse-w',
+	},
+	palletInfo: {
+		icon: 'pallet-info',
+		path: '/pallet-info',
+	},
 	palletTransfer: {
 		icon: 'pallet-transfer',
 		path: '/transfer',
@@ -45,6 +53,8 @@ const pathToButtonAndTitleTextID: Record<ButtonPaths, { button: string; title: s
 	'/reprint': { button: 'pallet-reprint-confirm-button', title: 'pallet-reprint-title' },
 	'/delete': { button: 'pallet-send-out-confirm-button', title: 'pallet-send-out-title' },
 	'/create': { button: 'create-pallet-confirm-button', title: 'create-pallet-title' },
+	'/create-warehouse-w': { button: 'create-pallet-confirm-button', title: 'create-pallet-title' },
+	'/pallet-info': { button: 'pallet-info-confirm-button', title: 'pallet-info-title' },
 	'/transfer': { button: 'pallet-transfer-confirm-button', title: 'pallet-transfer-title' },
 	'/inventory-scan': { button: 'inventory-scan-confirm-button', title: 'inventory-scan-title' },
 };
@@ -124,6 +134,12 @@ export class LikutWarehouseComponent implements OnInit, OnDestroy {
 					mode: 'create-chooseProduct',
 				};
 				break;
+			case '/create-warehouse-w':
+				data = {
+					...data,
+					mode: 'create-w-chooseProduct',
+				};
+				break;
 			case '/transfer':
 				data = {
 					...data,
@@ -134,6 +150,12 @@ export class LikutWarehouseComponent implements OnInit, OnDestroy {
 				data = {
 					...data,
 					mode: 'inventory-scan',
+				};
+				break;
+			case '/pallet-info':
+				data = {
+					...data,
+					mode: 'pallet-info-choosePallet',
 				};
 				break;
 
