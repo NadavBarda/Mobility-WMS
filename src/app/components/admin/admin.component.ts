@@ -12,6 +12,8 @@ import { icons } from 'src/app/Interfaces/assets';
 import { DohotService } from 'src/app/services/dohot.service';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { Subject } from 'rxjs';
+import { LikutService } from 'src/app/services/likut.service';
+import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 
 @Component({
 	selector: 'app-admin',
@@ -21,6 +23,8 @@ import { Subject } from 'rxjs';
 export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 	router = inject(Router);
 	_receipts = inject(ReceiptsService);
+	_likut = inject(LikutService)
+	_likutWarehouse = inject(LikutWarehouseService)
 
 	private _agentGvia = inject(AgentGviaService);
 	private _visits = inject(VisitsService);

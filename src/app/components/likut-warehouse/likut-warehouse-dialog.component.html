@@ -4,7 +4,8 @@
 		<ng-container *ngIf="_likutWarehouse.buttonsAndText$ | async as buttonsAndText">
 			<mat-spinner *ngSwitchCase="'loading'" color="primary"></mat-spinner>
 			<ng-container *ngSwitchCase="'idle'">
-				<div mat-dialog-content [ngSwitch]="dialogMode" dir="rtl" style="padding: 0; width: 100%">
+				<div mat-dialog-content [ngSwitch]="dialogMode" dir="rtl" style="padding: 0; width: 100%; max-height: 80vh">
+					<!-- <form *ngSwitchCase="'create-chooseProduct'" class="grid" style="font-size: large"> -->
 					<form *ngIf="dialogMode === 'create-chooseProduct' || dialogMode === 'create-w-chooseProduct'" class="grid" style="font-size: large">
 						<mat-form-field [formGroup]="chooseProductForm">
 							<mat-label>{{ buttonsAndText['create-pallet-product-select-label'] | buttonText }}</mat-label>
@@ -89,6 +90,7 @@
 					</form>
 
 					<ng-container *ngIf="dialogMode === 'create-createPallet' || dialogMode === 'create-w-createPallet'">
+						<!-- <ng-container *ngSwitchCase="'create-createPallet'"> -->
 						<ng-container *ngIf="chosenProduct$ | async as product">
 							<div>
 								<div class="flex justify-evenly align-center">
@@ -238,10 +240,16 @@
 							</div>
 						</div>
 					</form>
-					<form *ngSwitchCase="'pallet-info-choosePallet'" [formGroup]="transferOrSendoutPalletForm" class="grid" style="font-size: large">
+					<form
+						*ngSwitchCase="'pallet-info-choosePallet'"
+						[formGroup]="transferOrSendoutPalletForm"
+						(ngSubmit)="palletInfoFormSubmit$.next(transferOrSendoutPalletForm.controls.pallet.value)"
+						class="grid"
+						style="font-size: large"
+					>
 						<mat-form-field>
 							<mat-label>{{ buttonsAndText['pallet-send-out-palletID-label'] | buttonText }}</mat-label>
-							<input matInput formControlName="pallet" [placeholder]="buttonsAndText['pallet-send-out-palletID-placeholder'] | buttonText" />
+							<input matInput [readonly]="_loading.isLoading$ | async" formControlName="pallet" [placeholder]="buttonsAndText['pallet-send-out-palletID-placeholder'] | buttonText" />
 							<mat-error> {{ buttonsAndText['required-field'] | buttonText }} </mat-error>
 						</mat-form-field>
 					</form>
@@ -262,12 +270,19 @@
 									<span>{{ buttonsAndText['create-pallet-itempack-label'] | buttonText }}: {{ product.ItemPack }}</span>
 								</h3>
 							</div>
-							<form [formGroup]="createPalletForm" class="grid" style="font-size: large">
+							<form [formGroup]="palletInfoForm" class="grid" style="font-size: large">
 								<mat-form-field>
 									<mat-label>{{ buttonsAndText['create-pallet-tokef-datepicker-label'] | buttonText }}</mat-label>
-									<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-									<input matInput [min]="dateRange.min" [max]="dateRange.max" formControlName="date" (click)="picker.open()" [matDatepicker]="picker" readonly />
-									<mat-datepicker #picker></mat-datepicker>
+									<mat-datepicker-toggle matSuffix [for]="pickerTokef"></mat-datepicker-toggle>
+									<input matInput [min]="dateRange.min" [max]="dateRange.max" formControlName="tokefDate" [matDatepicker]="pickerTokef" readonly />
+									<mat-datepicker #pickerTokef></mat-datepicker>
+									<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
+								</mat-form-field>
+								<mat-form-field>
+									<mat-label>{{ buttonsAndText['pallet-info-create-datepicker-label'] | buttonText }}</mat-label>
+									<mat-datepicker-toggle matSuffix [for]="pickerCreate"></mat-datepicker-toggle>
+									<input matInput [min]="dateRange.min" [max]="dateRange.max" formControlName="createDate" [matDatepicker]="pickerCreate" readonly />
+									<mat-datepicker #pickerCreate></mat-datepicker>
 									<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 								</mat-form-field>
 								<mat-form-field>
@@ -275,32 +290,25 @@
 									<input matInput formControlName="packsPerPallet" [placeholder]="product.PackPerPallet + ''" inputmode="numeric" />
 									<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 								</mat-form-field>
-								<mat-form-field *ngIf="shouldAddMainRemark$ | async">
+								<mat-form-field>
 									<mat-label>{{ buttonsAndText['create-pallet-extra4-label'] | buttonText }}</mat-label>
 									<input matInput formControlName="extra4" [placeholder]="buttonsAndText['create-pallet-extra4-placeholder'] | buttonText" />
 									<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 								</mat-form-field>
 								<mat-form-field>
 									<mat-label>{{ buttonsAndText['create-pallet-warehouse-select-label'] | buttonText }}</mat-label>
-									<mat-select formControlName="warehouse" [placeholder]="buttonsAndText['create-pallet-warehouse-select-placeholder'] | buttonText">
+									<input matInput formControlName="warehouse" />
+									<!-- <mat-label>{{ buttonsAndText['create-pallet-warehouse-select-label'] | buttonText }}</mat-label> -->
+									<!-- <mat-select formControlName="warehouse" [placeholder]="buttonsAndText['create-pallet-warehouse-select-placeholder'] | buttonText">
 										<mat-option *ngFor="let warehouse of _likutWarehouse.warehouses$ | async" [value]="warehouse.WarehouseID">
 											{{ warehouse.WarehouseName }}
 										</mat-option>
-									</mat-select>
+									</mat-select> -->
 									<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 								</mat-form-field>
 								<mat-form-field>
-									<mat-label>{{ buttonsAndText['create-pallet-printer-select-label'] | buttonText }}</mat-label>
-									<mat-select formControlName="printer" [placeholder]="buttonsAndText['create-pallet-printer-select-placeholder'] | buttonText">
-										<mat-option *ngFor="let printer of _likutWarehouse.printers$ | async" [value]="printer.PrinterID">
-											{{ printer.PrinterName }}
-										</mat-option>
-									</mat-select>
-									<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
-								</mat-form-field>
-								<mat-form-field>
-									<mat-label>{{ buttonsAndText['create-pallet-palletnum-label'] | buttonText }}</mat-label>
-									<input matInput formControlName="palletNum" inputmode="numeric" />
+									<mat-label>{{ buttonsAndText['pallet-info-user-label'] | buttonText }}</mat-label>
+									<input matInput formControlName="user" />
 									<mat-error>{{ buttonsAndText['required-field'] | buttonText }}</mat-error>
 								</mat-form-field>
 							</form>
@@ -311,7 +319,9 @@
 					<button mat-dialog-close mat-raised-button cdkFocusInitial>
 						{{ buttonsAndText['close-button'] | buttonText }}
 					</button>
-					<button mat-raised-button style="background: var(--valid-color)" (click)="handleDialogSubmit()" [disabled]="isSubmitButtonDisabled$ | async">{{ buttonText$ | async }}</button>
+					<button mat-raised-button *ngIf="shouldButtonShow$ | async" style="background: var(--valid-color)" (click)="handleDialogSubmit()" [disabled]="isSubmitButtonDisabled$ | async">
+						{{ buttonText$ | async }}
+					</button>
 				</div>
 			</ng-container>
 			<ng-container *ngSwitchCase="'success'">

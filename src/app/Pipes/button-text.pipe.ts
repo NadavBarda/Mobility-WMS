@@ -2,6 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
 	name: 'buttonText',
+	pure: false,
 })
 export class ButtonTextPipe implements PipeTransform {
 	transform(textObject: { main: string; sub: string }): string {
