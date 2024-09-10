@@ -27,6 +27,7 @@ import { ButtonTextPossibleValues, LikutWarehouseService } from 'src/app/service
 import { LikutService } from 'src/app/services/likut.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
+import { UserService } from 'src/app/services/user.service';
 import { ExcelObject, formatAsDateOptions, UtilService } from 'src/app/services/util.service';
 import { MAX_INT32 } from 'src/app/Utility/constants';
 import { utils, WorkBook, writeFile } from 'xlsx';
@@ -62,6 +63,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	private route = inject(ActivatedRoute);
 	private dialog = inject(MatDialog);
 	private _ss = inject(StoreService);
+	private _user = inject(UserService);
 
 	constructor() {}
 
@@ -522,11 +524,11 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		}),
 	);
 
-	isExcelButtonVisible$ = this.pageMode$.pipe(
-		map(mode => {
+	isExcelButtonVisible$ = combineLatest([this.pageMode$, this._user.isAdmin$]).pipe(
+		map(([mode, isAdmin]) => {
 			switch (mode) {
 				case 'inventory-report':
-					return this._likut.isLikutManager;
+					return this._likut.isLikutManager || isAdmin;
 				case 'pallet-movements-report':
 					return true;
 

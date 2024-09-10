@@ -32,7 +32,7 @@ const buttonTypesAll: Record<AllLikutWarehouseActions, ButtonItemInput> = {
 		path: '/create',
 	},
 	palletCreateWarehouseW: {
-		icon: 'create-pallet',
+		icon: 'create-warehouse-w',
 		path: '/create-warehouse-w',
 	},
 	palletInfo: {

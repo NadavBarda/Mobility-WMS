@@ -8,6 +8,7 @@ import { environment } from 'src/environments/environment';
 import {
 	CreatePalletBody,
 	CreatePalletResponse,
+	LikutPalette,
 	LikutPaletteMoves,
 	LikutPaletteMovesAllInventory,
 	LikutPalletProducts,
@@ -95,6 +96,10 @@ export const defaultButtonsText = {
 	'create-pallet-success-message': 'המשטח נוצר בהצלחה!',
 	'create-pallet-success-palletIDs': 'מספרי משטחים',
 
+	// create-warehouse-w
+	'create-warehouse-w': 'משטח חדש W',
+	'create-warehouse-w-title': 'משטח חדש W',
+
 	// inventory-scan
 	'inventory-scan': 'ספירת מלאי',
 	'inventory-scan-title': 'ספירת מלאי',
@@ -127,6 +132,8 @@ export const defaultButtonsText = {
 	'pallet-info': 'בדיקת משטח',
 	'pallet-info-title': 'בדיקת משטח',
 	'pallet-info-confirm-button': 'המשך',
+	'pallet-info-create-datepicker-label': 'תאריך יצירה',
+	'pallet-info-user-label': 'משתמש',
 
 	// snackbar
 	'snackbar-pallet-already-in-list': 'משטח זה כבר קיים ברשימה זאת',
@@ -203,7 +210,7 @@ export const defaultButtonsText = {
 	'general-error-sending-request': 'אירעה שגיאה בשליחת הבקשה',
 	'close-button': 'סגור',
 	'required-field': 'שדה חובה',
-};
+} as const;
 
 export type ButtonTextPossibleValues = keyof typeof defaultButtonsText;
 
@@ -262,11 +269,6 @@ export class LikutWarehouseService {
 
 	actionButtonsAvailable$ = new BehaviorSubject<LikutWarehouseAvailableButtons>({});
 
-	buttonsExtraText$ = new BehaviorSubject<Record<string, string>>({
-		main_pallets: '',
-		main_inventory_report: '',
-	});
-
 	forcedButtonsAndTextTypeof$ = new BehaviorSubject<LocalesEnum | null>(localStorage.getItem('BUTTONS_TEXT_TYPEOF') as LocalesEnum | null);
 
 	buttonsAndText$ = combineLatest([this.actionsButtons$, this.forcedButtonsAndTextTypeof$, this.actionButtonsAvailable$]).pipe(
@@ -277,9 +279,6 @@ export class LikutWarehouseService {
 				return p;
 			}, {} as Record<keyof typeof defaultButtonsText, { main: string; sub: string; shouldFilterButton: boolean }>);
 			return buttons.reduce((p, c) => {
-				if (p[c.button_id].shouldFilterButton) {
-					return p;
-				}
 				if (forcedType) {
 					c.typeof = forcedType;
 				}
@@ -287,15 +286,17 @@ export class LikutWarehouseService {
 				p[c.button_id] = {
 					main: c.typeof === LOCALE_PREFERENCE.HEBREW || c.typeof === LOCALE_PREFERENCE.DISPLAY_BOTH ? defaultValues[c.button_id].main : c.text,
 					sub: c.typeof === LOCALE_PREFERENCE.DISPLAY_BOTH ? c.text : '',
+					shouldFilterButton: p[c.button_id].shouldFilterButton,
 				};
 
 				return p;
-			}, structuredClone(defaultValues) as Record<keyof typeof defaultButtonsText, { main: string; sub: string; shouldFilterButton: boolean }>);
+			}, defaultValues as Record<keyof typeof defaultButtonsText, { main: string; sub: string; shouldFilterButton: boolean }>);
 		}),
-		// shareReplay(1),
 	);
 
 	readonly apiEntry = '/mobil/likut/warehouse';
+
+	// isLoadingPalletCheck$ = new BehaviorSubject<boolean>(false);
 
 	init() {
 		this.updateParameters();
@@ -604,6 +605,30 @@ export class LikutWarehouseService {
 		);
 	}
 
+	getPallet(palletID: string | number) {
+		return this._ss.get<LikutPalette>(`${this.apiEntry}/pallets/${palletID}`).pipe(
+			map(res => {
+				if (typeof res === 'string') {
+					console.error(res);
+					return null;
+				}
+				return res.recordset[0];
+			}),
+		);
+	}
+
+	getPalletInfoAfterScan(palletID: string | number) {
+		return combineLatest([this.checkIfInventoryScanPalletIDValid(palletID), this.getPallet(palletID)]).pipe(
+			map(([palletValidation, pallet]) => {
+				if (!palletValidation || !pallet) {
+					return null;
+				} else {
+					return { ...palletValidation, ...pallet };
+				}
+			}),
+		);
+	}
+
 	getPalletInventoryReport() {
 		return this._ss.get<LikutWarehouseInventoryResponse>(`${this.apiEntry}/reports/inventory`);
 	}
@@ -702,5 +727,13 @@ export class LikutWarehouseService {
 			localStorage.setItem('BUTTONS_TEXT_TYPEOF', type);
 		}
 		this._locale.setLocale(LOCALES[type] ?? null);
+	}
+
+	refreshObjectReferenceForButtonsTextTypeof() {
+		const newObject = {};
+		for (const [key, value] of Object.entries(this.actionButtonsAvailable$.value)) {
+			newObject[key] = value;
+		}
+		this.actionButtonsAvailable$.next(newObject);
 	}
 }

@@ -1,14 +1,35 @@
-import { Component, OnInit, OnDestroy, Inject, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
 import { MatDialog, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Router } from '@angular/router';
-import { BehaviorSubject, catchError, combineLatest, concatMap, filter, iif, map, merge, of, startWith, Subject, take, takeUntil, tap, withLatestFrom } from 'rxjs';
+import {
+	BehaviorSubject,
+	catchError,
+	combineLatest,
+	concatMap,
+	debounce,
+	debounceTime,
+	filter,
+	iif,
+	interval,
+	map,
+	merge,
+	of,
+	startWith,
+	Subject,
+	take,
+	takeUntil,
+	tap,
+	throttleTime,
+	withLatestFrom,
+} from 'rxjs';
 import {
 	CreatePalletBody,
 	CreatePalletResponse,
 	LikutDialogDataInput,
 	LikutDialogPageModes,
+	LikutPalette,
 	LikutPaletteMoves,
 	LikutPalletProducts,
 	LikutPalletValidation,
@@ -20,6 +41,7 @@ import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
 import { BarcodeService } from 'src/app/services/barcode.service';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
+import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
 import { MAX_INT32 } from 'src/app/Utility/constants';
 import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
@@ -35,14 +57,16 @@ import { v4 as uuid } from 'uuid';
 				place-items: center;
 				gap: 1rem;
 				position: relative;
-				padding: 60px 0;
+				padding: 10px 0;
 			}
 		`,
 	],
+	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	_ss = inject(StoreService);
 	_likutWarehouse = inject(LikutWarehouseService);
+	_loading = inject(LoadingService)
 
 	private fb = inject(FormBuilder);
 	private _barcode = inject(BarcodeService);
@@ -57,6 +81,8 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 
 	dialogMode$ = new BehaviorSubject<LikutDialogPageModes>(this.data.mode);
 
+	shouldButtonShow$ = this.dialogMode$.pipe(map(mode => mode !== 'pallet-info-choosePallet' && mode !== 'pallet-info-palletInfo'));
+
 	// forms
 	createPalletForm = this.fb.group({
 		date: [new Date(), Validators.required],
@@ -65,6 +91,16 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		extra4: [<string>''],
 		packsPerPallet: [<number | null>null, Validators.required],
 		printer: [<number | null>null, Validators.required],
+	});
+
+	// palletInfoWithProduct$ = new BehaviorSubject<(LikutPalette & LikutPalletProducts) | null>(null);
+	palletInfoForm = this.fb.group({
+		tokefDate: [new Date()],
+		createDate: [new Date()],
+		extra4: [<string>''],
+		packsPerPallet: [<number | null>null],
+		user: [<string>''],
+		warehouse: [<string | null>null],
 	});
 
 	chooseProductForm = this.fb.nonNullable.group({
@@ -156,8 +192,9 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	createdPalletIDs$ = new BehaviorSubject<number[]>([]);
 
 	palletTransferFormSubmit$ = new BehaviorSubject<string>('');
+	palletInfoFormSubmit$ = new BehaviorSubject<string>('');
 
-	palletIDStream$ = merge(this._barcode.createBarcodeStream(), this.palletTransferFormSubmit$.pipe(filter(pallet => !!pallet)));
+	palletIDStream$ = merge(this._barcode.createBarcodeStream(), merge(this.palletTransferFormSubmit$, this.palletInfoFormSubmit$).pipe(filter(pallet => !!pallet)));
 
 	imageUrl = this._ss.CustomerInformation.CustImageDomain;
 
@@ -167,6 +204,9 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	shouldAddMainRemark$ = new BehaviorSubject<boolean>(true);
 
 	ngOnInit(): void {
+
+		this.palletInfoForm.disable();
+
 		this._barcode.updateCharacters();
 
 		this.handleFilterCharactersFromAllInputs();
@@ -209,6 +249,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		});
 
 		this.dialogMode$.pipe(takeUntil(this.destroy$)).subscribe(mode => {
+			this._likutWarehouse.refreshObjectReferenceForButtonsTextTypeof();
 			switch (mode) {
 				case 'reprint':
 					this._barcode
@@ -313,12 +354,12 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 					this.palletIDStream$
 						.pipe(
 							takeUntil(this.destroy$),
-							withLatestFrom(this.scannedPallets$, this._likutWarehouse.buttonsAndText$),
-							concatMap(([PaletteID, scannedPallets, buttonsAndText]) =>
+							withLatestFrom(this._likutWarehouse.buttonsAndText$),
+							concatMap(([PaletteID, buttonsAndText]) =>
 								iif(
 									// sql server column type is int, so we need to check if the value is within the range of int32
-									() => +PaletteID <= MAX_INT32 && !scannedPallets.some(p => p.PaletteID === +PaletteID),
-									this._likutWarehouse.checkIfPalletIDValid(PaletteID).pipe(
+									() => +PaletteID <= MAX_INT32,
+									this._likutWarehouse.getPalletInfoAfterScan(PaletteID).pipe(
 										map(pallet => ({ PaletteID, pallet, networkError: false, buttonsAndText })),
 										catchError(error => {
 											this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-network-error']));
@@ -328,20 +369,49 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 									of({ PaletteID, pallet: null, networkError: false, buttonsAndText }),
 								),
 							),
-							tap(({ PaletteID, pallet, networkError, buttonsAndText }) => {
-								if (!PaletteID || networkError) return;
-								if (this.scannedPallets$.value.some(p => p.PaletteID === +PaletteID)) {
-									this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-pallet-already-in-list']));
-									return;
-								}
-								if (pallet && !this.scannedPallets$.value.some(p => p.PaletteID === +PaletteID)) {
-									this.scannedPallets$.next([...this.scannedPallets$.value, { ...pallet, timestamp: Date.now() }]);
-									return;
-								}
-								if (!pallet) {
-									this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-pallet-cant-be-added']));
-								}
-							}),
+							tap(
+								({
+									PaletteID,
+									pallet,
+									networkError,
+									buttonsAndText,
+								}: {
+									PaletteID: string;
+									pallet: (LikutPalletValidation & LikutPalette) | null;
+									networkError: boolean;
+									buttonsAndText: any;
+								}) => {
+									if (!PaletteID || networkError) return;
+									if (this.scannedPallets$.value.some(p => p.PaletteID === +PaletteID)) {
+										this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-pallet-already-in-list']));
+										return;
+									}
+									if (pallet) {
+										console.log(pallet);
+										const product = this._likutWarehouse.products$.value.find(p => p.ProductId === pallet.ProductId);
+										if (!product) {
+											this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-pallet-cant-be-added']));
+											return;
+										}
+										this.chosenProduct$.next(product);
+										this.palletInfoForm.setValue({
+											tokefDate: pallet.TokefDate,
+											createDate: pallet.CreateDate,
+											extra4: pallet.Extra4,
+											packsPerPallet: pallet.PackQTY,
+											user: pallet.OrigUserID,
+											warehouse: pallet.WarehouseID,
+											// warehouse: 'A2',
+										});
+										this.createPalletForm.disable();
+										this.dialogMode$.next('pallet-info-palletInfo');
+										return;
+									}
+									if (!pallet) {
+										this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-pallet-cant-be-added']));
+									}
+								},
+							),
 						)
 						.subscribe();
 					break;
@@ -602,10 +672,10 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		// TODO handle both prefix and suffix, currently only prefix
 		const char = this._barcode.barcodePrefixCharacter;
 		const initiateSubscription = (control: AbstractControl) => {
-			control.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(newValue => {
+			control.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((newValue: string | number) => {
 				if (!newValue) return;
 
-				newValue = typeof newValue === 'number' ? newValue : newValue.replace(char, '');
+				newValue = typeof newValue === 'number' ? newValue : newValue.replaceAll(char, '');
 				control.setValue(newValue, { emitEvent: false });
 			});
 		};

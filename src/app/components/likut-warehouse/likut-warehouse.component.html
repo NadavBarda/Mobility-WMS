@@ -15,8 +15,11 @@
 						<div class="header__arrow col image" (click)="navigateBack()">
 							<img src="/assets/images/header/back-arrow-black.svg" alt="arrow" /><span style="color: black; font-size: 18px">חזרה</span>
 						</div>
-						<div class="header__title col">{{ buttonsAndText['main_pallets'].main }}</div>
-						<div class="header__title col" *ngIf="buttonsAndText['main_pallets'].sub">{{ buttonsAndText['main_pallets'].sub }}</div>
+						<div class="header__title col">
+							{{ buttonsAndText['main_pallets'].main }}
+							<ng-container *ngIf="buttonsAndText['main_pallets'].sub"> - {{ buttonsAndText['main_pallets'].sub }} </ng-container>
+						</div>
+						<!-- <div class="header__title col">{{ buttonsAndText['main_pallets'].sub }}</div> -->
 						<div class="header__burger col image">
 							<!-- <img src="/assets/images/header/burger-red.svg" alt="burger"> -->
 						</div>

@@ -385,6 +385,8 @@ export type LikutPalette = {
 	Active: number | null;
 	PrintStatus: number;
 	PrinterID: number;
+	OrigUserID: string | null;
+	UserID: string | null;
 };
 
 export type CreatePalletResponse = { err: true; msg: string } | { err: false; msg: string; palletIDs: number[] };
