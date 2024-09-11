@@ -537,6 +537,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 			}
 		}),
 	);
+	shouldDisplayExcelRadioGroup$ = this.pageMode$.pipe(map(mode => mode !== 'pallet-movements-report'));
 
 	shouldDisplayTotalPackAndInStock$ = this.pageMode$.pipe(map(mode => mode === 'inventory-report'));
 	totalLines$ = this.displayValuesPerPageMode$.pipe(map(values => values.length));

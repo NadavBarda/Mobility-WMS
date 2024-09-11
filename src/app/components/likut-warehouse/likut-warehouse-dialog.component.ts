@@ -66,7 +66,7 @@ import { v4 as uuid } from 'uuid';
 export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	_ss = inject(StoreService);
 	_likutWarehouse = inject(LikutWarehouseService);
-	_loading = inject(LoadingService)
+	_loading = inject(LoadingService);
 
 	private fb = inject(FormBuilder);
 	private _barcode = inject(BarcodeService);
@@ -204,7 +204,6 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	shouldAddMainRemark$ = new BehaviorSubject<boolean>(true);
 
 	ngOnInit(): void {
-
 		this.palletInfoForm.disable();
 
 		this._barcode.updateCharacters();
@@ -267,9 +266,14 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 						this.createPalletForm.controls.palletNum.setValue(1);
 						this.createPalletForm.controls.palletNum.disable();
 					}
-					combineLatest([this._barcode.createBarcodeStream(), this._likutWarehouse.buttonsAndText$])
+					combineLatest([this._barcode.createBarcodeStream()])
+						// combineLatest([this._barcode.createBarcodeStream(), this._likutWarehouse.buttonsAndText$])
 						.pipe(takeUntil(this.destroy$))
-						.subscribe(([barcode, buttonsAndText]) => {
+						.subscribe(([barcode]) => {
+							let buttonsAndText = {};
+							this._likutWarehouse.buttonsAndText$.pipe(take(1)).subscribe(buttonsAndText => {
+								buttonsAndText = buttonsAndText;
+							});
 							const product = this._likutWarehouse.products$.value.filter(p => p.Barcode === barcode);
 							if (product.length === 1) {
 								this.chosenProduct$.next(product[0]);
@@ -279,12 +283,14 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 
 							if (product.length > 1) {
 								const message = this.buttonTextPipe(buttonsAndText['snackbar-multiple-products-found']);
+								// const message = 'poop';
 								this._bottomPopup.show(message);
 								this.chooseProductForm.controls.product.setValue(product[0].ProductName);
 								return;
 							}
 
 							const message = this.buttonTextPipe(buttonsAndText['snackbar-product-not-found']);
+							// const message = 'poop';
 							this._bottomPopup.show(message);
 						});
 					this.chooseProductForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(formValues => {
