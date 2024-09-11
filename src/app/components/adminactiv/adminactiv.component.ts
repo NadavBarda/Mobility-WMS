@@ -355,8 +355,8 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 				if (!this.hasString) {
 					obj['שעה'] = this._util.formatAsDate(b.CreateDate, getFormatOptions('hour'));
 				} else {
-					obj['כניסה'] = this._util.formatAsDate(b.string.Enter, getFormatOptions('hour'));
-					obj['יציאה'] = this._util.formatAsDate(b.string.Exit, getFormatOptions('hour'));
+					obj['כניסה'] = b.string.Enter ? this._util.formatAsDate(b.string.Enter, getFormatOptions('hour')) : 'לא קיים נתון';
+					obj['יציאה'] = b.string.Exit ? this._util.formatAsDate(b.string.Exit, getFormatOptions('hour')) : 'לא קיים נתון';
 				}
 
 				if (this.hasReasonVisitText) {
