@@ -4,13 +4,13 @@ import { Router } from '@angular/router';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { Subscription, Observable, fromEvent, catchError, throwError, takeUntil, BehaviorSubject, Subject, map, startWith, combineLatest, shareReplay, take } from 'rxjs';
+import { Subscription, Observable, fromEvent, catchError, throwError, takeUntil, BehaviorSubject, Subject, map, startWith, combineLatest, shareReplay, take, of } from 'rxjs';
 import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog } from '@angular/material/dialog';
 // import { Platform, } from '@angular/cdk/platform';
 import { AllOrder, AllOrderOverwrites, OrderState, Product, Product2 } from 'src/app/Interfaces/all-products';
-import { AllMGroup, AllProducts, ConcentratedProducts, DocSpecialProduct, ItemPacks, Mivza, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
+import { AllMGroup, AllProducts, ConcentratedProducts, DocSpecialProduct, ItemPacks, Mivza, ProductsMinimumQuantity, StockOriginal } from 'src/app/Interfaces/SQL-morning-responses';
 import {
 	Special,
 	SpecialInCart,
@@ -62,6 +62,13 @@ type ConcentratedProductsDisplay = { product: Product2; concentrated: Concentrat
 type GroupSumDisplay = { GroupSum: string; Total: number };
 
 export const allDepartmentsValue = 'ALL_DEPARTMENTS';
+
+type ProductMinimumQuantitySinglesAndPacks = {
+	singles: number;
+	packs: number;
+	singlesBehavior: 'round' | 'onlyInitial' | null;
+	packsBehavior: 'round' | 'onlyInitial' | null;
+};
 
 @Component({
 	selector: 'app-products',
@@ -304,6 +311,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	canClickOnTriangleButton = this._b2b.canClickOnProductExtraInfoTriangle$.value;
 	shouldSeeItemExtra4And3 = this._b2b.isB2BAgentAndSeeExtraInfo$.value;
 	seeMinimumPriceInsteadOfStock = this._ss.CustomerInformation.HideStock === '7';
+
+	productsMinimumQuantity: Record<string, ProductMinimumQuantitySinglesAndPacks> = {};
 
 	allProductsMap: CustomMap<string, AllProducts> = new CustomMap();
 
@@ -770,6 +779,30 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		} else {
 			this.allGroupDiscounts = this._ss.allGroupDiscounts;
 			this.handleGroupDiscountsClientAndCompanyFilter();
+		}
+
+		if (this._ss.CustomerInformation.HasProductMinimumQuantity === '1') {
+			await new Promise<void>(resolve => {
+				this._ss
+					.getProductsMinimumQuantity()
+					.pipe(catchError(() => of('')))
+					.subscribe({
+						next: res => {
+							let products: ProductsMinimumQuantity[] = [];
+							if (typeof res !== 'string' && res.recordset?.length) {
+								products = res.recordset;
+							} else {
+								const stored = localStorage.getItem('ProductsMinimumQuantity');
+								if (stored) {
+									products = JSON.parse(decompress(stored));
+								}
+							}
+
+							this.calculateProductMinimumQuantities(products);
+							resolve();
+						},
+					});
+			});
 		}
 
 		if (localStorage.getItem('HasMainGroup') !== null) {
@@ -3537,6 +3570,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					order.TeudaQuantity = Math.min(order.TeudaQuantity, MAXIMUM_QUANTITY);
 					order.TeudaPackQuantity = Math.min(order.TeudaPackQuantity, MAXIMUM_PACK_QUANTITY);
 
+					const minimumProductQuantity = this.productsMinimumQuantity[order.ProductId];
+					if (minimumProductQuantity) {
+						const { singlesBehavior, singles, packs, packsBehavior } = minimumProductQuantity;
+						const quantityKeys = [
+							{ key: 'TeudaQuantity', qt: singles, behavior: singlesBehavior },
+							{ key: 'TeudaPackQuantity', qt: packs, behavior: packsBehavior },
+						];
+						for (const { behavior, key, qt } of quantityKeys) {
+							if (qt) {
+								order[key] = Math.max(order[key], qt);
+								if (behavior === 'round') {
+									order[key] = order[key] + (order[key] % qt);
+								}
+							}
+						}
+					}
+
 					if (typeof order.SpecialID === 'number') {
 						if (
 							this.hasConcentratedSpecials &&
@@ -3805,8 +3855,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					Price: DocNetPrice,
 					PriceInInput: DocNetPrice,
 				};
-
-				
 
 				if (this._ss.CustomerInformation.KeepOfflinePrice === '1') {
 					overwrite.NetPrice = DocNetPrice;
@@ -5033,64 +5081,74 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const { ProductId, qt } = product;
 
 		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
-		} else {
-			this.form.controls.Yehidot.reset();
-			this.form.controls.Arizot.reset();
+			return;
+		}
+		this.form.controls.Yehidot.reset();
+		this.form.controls.Arizot.reset();
 
-			let productInExistingOrder = this.AllOrder.find(ob => ob.ProductId === ProductId);
+		let productInExistingOrder = this.AllOrder.find(ob => ob.ProductId === ProductId);
 
-			if (productInExistingOrder?.TeudaQuantity > 0) {
-				productInExistingOrder.TeudaQuantity = arithmeticWithFloatingNumber({ number: productInExistingOrder.TeudaQuantity, action: 'decrement' });
-				productInExistingOrder.TeudaQuantity = Math.max(productInExistingOrder.TeudaQuantity, 0);
-				productInExistingOrder.YehidotPrice = normalizeNumberToMaxTwoDecimal(productInExistingOrder.TeudaQuantity * productInExistingOrder.Price);
+		if (productInExistingOrder?.TeudaQuantity > 0) {
+			productInExistingOrder.TeudaQuantity = arithmeticWithFloatingNumber({ number: productInExistingOrder.TeudaQuantity, action: 'decrement' });
+			productInExistingOrder.TeudaQuantity = Math.max(productInExistingOrder.TeudaQuantity, 0);
+			const minimumProductQuantity = this.productsMinimumQuantity[ProductId];
+			if (productInExistingOrder.TeudaQuantity && minimumProductQuantity) {
+				const { singlesBehavior, singles } = minimumProductQuantity;
 
-				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
-
-				if (productInExistingOrder.TeudaQuantity === 0 && productInExistingOrder.TeudaPackQuantity === 0) {
-					if (this._ss.CustomerInformation.CustChange6 == '1' && productInExistingOrder.TeudaBonusQuantity > 0) {
-					} else {
-						let productInAllProducts: any = null;
-						if (this._ss.allConcentratedProducts.length) {
-							productInAllProducts = this.AllProductsSearch.find(ob => ob.ProductId === ProductId);
-						} else {
-							productInAllProducts = this.AllProducts.find(ob => ob.ProductId === ProductId);
-						}
-
-						if (productInAllProducts) {
-							const product = productInAllProducts;
-
-							product.TeudaTotalRow = 0;
-							product.TeudaQuantity = 0;
-							product.TeudaPackQuantity = 0;
-							product.TeudaBonusQuantity = 0;
-							product.ChangePrice = product.NetPrice;
-							product.ChangeDiscount = product.discount;
-							// product.NetPrice = product.Price
-						}
-
-						const productInPopup = this.testpop.find(ob => ob.ProductId === ProductId);
-
-						if (productInPopup) {
-							const product = productInPopup;
-
-							product.TeudaTotalRow = 0;
-							product.TeudaQuantity = 0;
-							product.TeudaPackQuantity = 0;
-							product.TeudaBonusQuantity = 0;
-							product.ChangePrice = product.NetPrice;
-							product.ChangeDiscount = product.discount;
-							// product.NetPrice = product.Price
-						}
-
-						this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
-						this.toggleMarkGroupWithProductInOrder({ product, isInOrder: false });
+				if (singles) {
+					if (singlesBehavior === 'onlyInitial' && productInExistingOrder.TeudaQuantity < singles) {
+						productInExistingOrder.TeudaQuantity = 0;
 					}
 				}
-
-				setTimeout(() => {
-					this.GeneralFunction();
-				}, 100);
 			}
+			productInExistingOrder.YehidotPrice = normalizeNumberToMaxTwoDecimal(productInExistingOrder.TeudaQuantity * productInExistingOrder.Price);
+
+			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
+
+			if (productInExistingOrder.TeudaQuantity === 0 && productInExistingOrder.TeudaPackQuantity === 0) {
+				if (this._ss.CustomerInformation.CustChange6 == '1' && productInExistingOrder.TeudaBonusQuantity > 0) {
+				} else {
+					let productInAllProducts: any = null;
+					if (this._ss.allConcentratedProducts.length) {
+						productInAllProducts = this.AllProductsSearch.find(ob => ob.ProductId === ProductId);
+					} else {
+						productInAllProducts = this.AllProducts.find(ob => ob.ProductId === ProductId);
+					}
+
+					if (productInAllProducts) {
+						const product = productInAllProducts;
+
+						product.TeudaTotalRow = 0;
+						product.TeudaQuantity = 0;
+						product.TeudaPackQuantity = 0;
+						product.TeudaBonusQuantity = 0;
+						product.ChangePrice = product.NetPrice;
+						product.ChangeDiscount = product.discount;
+						// product.NetPrice = product.Price
+					}
+
+					const productInPopup = this.testpop.find(ob => ob.ProductId === ProductId);
+
+					if (productInPopup) {
+						const product = productInPopup;
+
+						product.TeudaTotalRow = 0;
+						product.TeudaQuantity = 0;
+						product.TeudaPackQuantity = 0;
+						product.TeudaBonusQuantity = 0;
+						product.ChangePrice = product.NetPrice;
+						product.ChangeDiscount = product.discount;
+						// product.NetPrice = product.Price
+					}
+
+					this.AllOrder.splice(this.AllOrder.indexOf(this.AllOrder.find(ob => ob.ProductId === ProductId)), 1);
+					this.toggleMarkGroupWithProductInOrder({ product, isInOrder: false });
+				}
+			}
+
+			setTimeout(() => {
+				this.GeneralFunction();
+			}, 100);
 		}
 	}
 
@@ -5206,6 +5264,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		order.TeudaPackQuantity = arithmeticWithFloatingNumber({ number: order.TeudaPackQuantity, action: 'decrement' });
 		order.TeudaPackQuantity = Math.max(order.TeudaPackQuantity, 0);
+		const minimumProductQuantity = this.productsMinimumQuantity[ProductId];
+		if (minimumProductQuantity) {
+			const { packsBehavior, packs } = minimumProductQuantity;
+
+			if (packs) {
+				if (packsBehavior === 'onlyInitial' && order.TeudaPackQuantity < packs) {
+					order.TeudaPackQuantity = 0;
+				}
+			}
+		}
 		const price = this._ss.CustomerInformation.KeepOfflinePrice !== '1' ? order.Price : order.NetPrice;
 		order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaPackQuantity * ItemPack * price);
 
@@ -6936,6 +7004,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (this.HasMahlakotMain !== 1) {
 			this.filterOnlyRelevantGroups();
 		}
+
+		this.markProductsMinimumQuantities();
 
 		// this._ss.checkConnection().subscribe({
 		// 	next: () => {},
@@ -9110,6 +9180,51 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				// }
 			}
 		}
+	}
+
+	calculateProductMinimumQuantities(data: ProductsMinimumQuantity[]) {
+		data = data.filter(d => d.ClientID === this._ss.OneClientInfo.ClientId && d.Company === this._ss.OneClientInfo.company && this._ss.AgentIdConnected === d.AgentID);
+		this.productsMinimumQuantity = data.reduce((prev, curr) => {
+			const id = curr.ProductID.toLowerCase();
+			prev[id] ||= { packsBehavior: null, singlesBehavior: null, packs: 0, singles: 0 };
+
+			if (curr.QuantityType === '0') {
+				prev[id].singles = curr.Quantity;
+				prev[id].singlesBehavior = curr.Behavior === '0' ? 'onlyInitial' : 'round';
+			}
+
+			if (curr.QuantityType === '1') {
+				prev[id].packs = curr.Quantity;
+				prev[id].packsBehavior = curr.Behavior === '0' ? 'onlyInitial' : 'round';
+			}
+
+			return prev;
+		}, {} as typeof this.productsMinimumQuantity);
+	}
+
+	markProductsMinimumQuantities() {
+		if (!Object.keys(this.productsMinimumQuantity).length) return;
+
+		for (const product of this.AllProductsSearch) {
+			const { ProductId } = product;
+			const productMinimumEntry = this.productsMinimumQuantity[ProductId.toLowerCase()];
+			if (!productMinimumEntry) continue;
+			const { packs, singles, packsBehavior, singlesBehavior } = this.productsMinimumQuantity[ProductId.toLowerCase()];
+
+			if (packs) {
+				product.minimumPacks = packs;
+				product.minimumPacksBehavior = packsBehavior;
+			}
+
+			if (singles) {
+				product.minimumSingles = singles;
+				product.minimumSinglesBehavior = singlesBehavior;
+			}
+		}
+	}
+
+	handleProductsMinimumQuantityInOrder(input: { orderObject: AllOrder; product: Product2; mode: 'increment' | 'decrement' }) {
+		const { orderObject, product, mode } = input;
 	}
 
 	trackbyProducts(index: number, product: Product2) {
