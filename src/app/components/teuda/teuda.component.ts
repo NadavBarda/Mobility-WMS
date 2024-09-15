@@ -31,11 +31,11 @@ import { LOGO_TO_DISPLAY } from 'src/startup';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { ClientService } from 'src/app/services/client.service';
 import { DailyOrder } from 'src/app/Interfaces/order';
-import { type } from 'cypress/types/jquery';
 import { environment } from 'src/environments/environment';
 import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 import { LoadingService } from 'src/app/services/loading.service';
 import { SignatureComponent } from './signature/signature.component';
+import { ProductMinimumQuantitySinglesAndPacks, ProductsService } from 'src/app/services/products.service';
 
 type Heara = { text: string; id: number };
 
@@ -70,6 +70,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	private _alert = inject(AlertService);
 	private _mustIncludeProducts = inject(MustIncludeProductsService);
 	private _loading = inject(LoadingService);
+	private _products = inject(ProductsService);
 	constructor() {}
 
 	AllOrder = [];
@@ -266,6 +267,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	readonly specialsInCart: SpecialInCartObj = {};
 
 	productsHash: { [key: string]: Product } = {};
+
+	productsMinimumQuantity: Record<string, ProductMinimumQuantitySinglesAndPacks> = this._products.productsMinimumQuantity;
 
 	readonly alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
 
@@ -787,6 +790,27 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}, {});
 	}
 
+	markProductsMinimumQuantities() {
+		if (!Object.keys(this.productsMinimumQuantity).length) return;
+
+		for (const product of this.AllOrder) {
+			const { ProductId } = product;
+			const productMinimumEntry = this.productsMinimumQuantity[ProductId.toLowerCase()];
+			if (!productMinimumEntry) continue;
+			const { packs, singles, packsBehavior, singlesBehavior } = this.productsMinimumQuantity[ProductId.toLowerCase()];
+
+			if (packs) {
+				product.minimumPacks = packs;
+				product.minimumPacksBehavior = packsBehavior;
+			}
+
+			if (singles) {
+				product.minimumSingles = singles;
+				product.minimumSinglesBehavior = singlesBehavior;
+			}
+		}
+	}
+
 	populateSpecials() {
 		for (const ord of this.AllOrder) {
 			if (typeof ord.SpecialID !== 'number') {
@@ -1255,17 +1279,33 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	}
 
 	YehidotPlus(product) {
-		const { Stock, ItemPack, qt, BS, TeudaPackQuantity, TeudaQuantity, Price } = product;
+		const { Stock, ItemPack, qt, BS, TeudaPackQuantity, TeudaQuantity, Price, ProductId } = product;
 
 		if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) return;
 
 		this.form.controls['Arizot'].reset();
 		this.form.controls['Yehidot'].reset();
 
-		if (BS === 1 && Stock === TeudaPackQuantity * ItemPack + TeudaQuantity) {
+		let customQuantity = 1;
+
+		const minimumProductQuantity = this.productsMinimumQuantity[ProductId];
+		if (minimumProductQuantity) {
+			const { singlesBehavior, singles } = minimumProductQuantity;
+			const quantity = singles,
+				behavior = singlesBehavior;
+
+			if (quantity) {
+				customQuantity = quantity;
+				if (behavior === 'onlyInitial') {
+					customQuantity = 1;
+				}
+			}
+		}
+
+		if (BS === 1 && Stock === TeudaPackQuantity * ItemPack + TeudaQuantity + (customQuantity - 1)) {
 			this.StockAlert = true;
 		} else {
-			product.TeudaQuantity++;
+			product.TeudaQuantity += customQuantity;
 			product.YehidotPrice = product.TeudaQuantity * Price;
 		}
 
@@ -1282,6 +1322,21 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		product.TeudaQuantity = Math.max(product.TeudaQuantity - 1, 0);
 
+		const minimumProductQuantity = this.productsMinimumQuantity[ProductId];
+		if (product.TeudaQuantity && minimumProductQuantity) {
+			const { singlesBehavior, singles } = minimumProductQuantity;
+
+			if (singles) {
+				if (singlesBehavior === 'onlyInitial' && product.TeudaQuantity < singles) {
+					product.TeudaQuantity = 0;
+				}
+				if (singlesBehavior === 'round') {
+					product.TeudaQuantity = Math.floor((product.TeudaQuantity - 1) / singles) * singles;
+					product.TeudaQuantity = Math.max(product.TeudaQuantity, 0);
+				}
+			}
+		}
+
 		product.YehidotPrice = product.TeudaQuantity * Price;
 
 		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
@@ -1296,21 +1351,37 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	}
 
 	ArizotPlus(product) {
-		const { Stock, ItemPack, qt, BS, Price, TeudaPackQuantity, TeudaQuantity } = product;
+		const { Stock, ItemPack, qt, BS, Price, TeudaPackQuantity, TeudaQuantity, ProductId } = product;
 		if ((qt === 1 || qt === 3) && !this.shouldOverrideAgentProductQuantities) {
 			return;
 		}
 		this.form.controls['Arizot'].reset();
 		this.form.controls['Yehidot'].reset();
 
-		const check = TeudaPackQuantity * ItemPack + TeudaQuantity + ItemPack;
+		let customQuantity = 1;
+
+		const minimumProductQuantity = this.productsMinimumQuantity[ProductId];
+		if (minimumProductQuantity) {
+			const { packs, packsBehavior } = minimumProductQuantity;
+			const quantity = packs,
+				behavior = packsBehavior;
+
+			if (quantity) {
+				customQuantity = quantity;
+				if (behavior === 'onlyInitial') {
+					customQuantity = 1;
+				}
+			}
+		}
+
+		const check = TeudaPackQuantity * ItemPack + TeudaQuantity + ItemPack * customQuantity;
 
 		if (BS === 1 && Stock < check) {
 			this.form.controls['Arizot'].reset();
 			this.form.controls['Yehidot'].reset();
 			this.StockAlert = true;
 		} else {
-			product.TeudaPackQuantity++;
+			product.TeudaPackQuantity += customQuantity;
 			product.ArizotPrice = product.TeudaPackQuantity * ItemPack * Price;
 			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 		}
@@ -1326,6 +1397,21 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		this.form.controls['Yehidot'].reset();
 
 		product.TeudaPackQuantity = Math.max(product.TeudaPackQuantity - 1, 0);
+
+		const minimumProductQuantity = this.productsMinimumQuantity[ProductId];
+		if (product.TeudaPackQuantity && minimumProductQuantity) {
+			const { packs, packsBehavior } = minimumProductQuantity;
+
+			if (packs) {
+				if (packsBehavior === 'onlyInitial' && product.TeudaPackQuantity < packs) {
+					product.TeudaPackQuantity = 0;
+				}
+				if (packsBehavior === 'round') {
+					product.TeudaPackQuantity = Math.floor((product.TeudaPackQuantity - 1) / packs) * packs;
+					product.TeudaPackQuantity = Math.max(product.TeudaPackQuantity, 0);
+				}
+			}
+		}
 
 		// if (product.TeudaPackQuantity > 0) {
 		product.ArizotPrice = product.TeudaPackQuantity * ItemPack * Price;
@@ -1347,8 +1433,25 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			return;
 		}
 		const yehidotInput = this.form.controls['Yehidot'];
+		const yehidotInputAsNumber = +yehidotInput.value;
 		const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
-		if (BS === 1 && Stock < yehidotInput.value + order.TeudaPackQuantity * ItemPack) {
+		let customQuantity = 0;
+
+		const minimumProductQuantity = this.productsMinimumQuantity[ProductId];
+		if (minimumProductQuantity && yehidotInputAsNumber) {
+			const { singlesBehavior, singles } = minimumProductQuantity;
+			const quantity = singles,
+				behavior = singlesBehavior;
+
+			if (quantity) {
+				if (behavior === 'onlyInitial') {
+					customQuantity = Math.max(quantity, yehidotInputAsNumber);
+				} else {
+					customQuantity = Math.ceil(yehidotInputAsNumber / quantity) * quantity;
+				}
+			}
+		}
+		if (BS === 1 && Stock < (customQuantity || yehidotInputAsNumber) + order.TeudaPackQuantity * ItemPack) {
 			this.StockAlert = true;
 			this.form.controls['Arizot'].reset();
 			yehidotInput.reset();
@@ -1356,7 +1459,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		order.TeudaQuantity = +yehidotInput.value || 0;
+		order.TeudaQuantity = customQuantity || yehidotInputAsNumber || 0;
 		order.YehidotPrice = order.TeudaQuantity * (order.NetPrice || order.Price);
 		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
@@ -1376,15 +1479,32 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			return;
 		}
 		const arizotInput = this.form.controls['Arizot'];
+		const arizotInputAsNumber = +arizotInput.value;
 		const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
-		if (BS === 1 && Stock < +arizotInput.value * ItemPack + order.TeudaQuantity) {
+		let customQuantity = 0;
+
+		const minimumProductQuantity = this.productsMinimumQuantity[ProductId];
+		if (minimumProductQuantity && arizotInputAsNumber) {
+			const { packsBehavior, packs } = minimumProductQuantity;
+			const quantity = packs,
+				behavior = packsBehavior;
+
+			if (quantity) {
+				if (behavior === 'onlyInitial') {
+					customQuantity = Math.max(quantity, arizotInputAsNumber);
+				} else {
+					customQuantity = Math.ceil(arizotInputAsNumber / quantity) * quantity;
+				}
+			}
+		}
+		if (BS === 1 && Stock < (customQuantity || arizotInputAsNumber) * ItemPack + order.TeudaQuantity) {
 			this.StockAlert = true;
 			arizotInput.reset();
 			this.form.controls['Yehidot'].reset();
 			this.GeneralFunction();
 			return;
 		}
-		order.TeudaPackQuantity = arizotInput.value || 0;
+		order.TeudaPackQuantity = customQuantity || arizotInputAsNumber || 0;
 		order.ArizotPrice = order.TeudaPackQuantity * ItemPack * (order.NetPrice || order.Price);
 
 		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
