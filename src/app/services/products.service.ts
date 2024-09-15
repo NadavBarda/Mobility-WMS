@@ -1,15 +1,24 @@
 import { inject, Injectable } from '@angular/core';
 import { compress, decompress } from 'lz-string';
-import { catchError, throwError } from 'rxjs';
+import { catchError, of, throwError } from 'rxjs';
 import { Product2 } from '../Interfaces/all-products';
-import { DocSpecialProduct } from '../Interfaces/SQL-morning-responses';
+import { DocSpecialProduct, ProductsMinimumQuantity } from '../Interfaces/SQL-morning-responses';
 import { StoreService } from './store.service';
+
+export type ProductMinimumQuantitySinglesAndPacks = {
+	singles: number;
+	packs: number;
+	singlesBehavior: 'round' | 'onlyInitial' | null;
+	packsBehavior: 'round' | 'onlyInitial' | null;
+};
 
 @Injectable({
 	providedIn: 'root',
 })
 export class ProductsService {
 	private _ss = inject(StoreService);
+
+	productsMinimumQuantity: Record<string, ProductMinimumQuantitySinglesAndPacks> = {};
 
 	constructor() {}
 
@@ -62,5 +71,50 @@ export class ProductsService {
 			prev[curr.ProductID.toLowerCase()] = curr;
 			return prev;
 		}, {} as Record<string, DocSpecialProduct>);
+	}
+
+	async getProductsMinimumQuantity(): Promise<void> {
+		await new Promise<void>(resolve => {
+			this._ss
+				.getProductsMinimumQuantity()
+				.pipe(catchError(() => of({ recordset: [] })))
+				.subscribe({
+					next: res => {
+						let products: ProductsMinimumQuantity[] = [];
+						if (typeof res !== 'string' && res.recordset?.length) {
+							products = res.recordset;
+							localStorage.setItem('ProductsMinimumQuantity', compress(JSON.stringify(products)));
+						} else {
+							const stored = localStorage.getItem('ProductsMinimumQuantity');
+							if (stored) {
+								products = JSON.parse(decompress(stored));
+							}
+						}
+
+						this.calculateProductMinimumQuantities(products);
+						resolve();
+					},
+				});
+		});
+	}
+
+	calculateProductMinimumQuantities(data: ProductsMinimumQuantity[]) {
+		data = data.filter(d => d.ClientID === this._ss.OneClientInfo.ClientId && d.Company === this._ss.OneClientInfo.company && this._ss.AgentIdConnected === d.AgentID);
+		this.productsMinimumQuantity = data.reduce((prev, curr) => {
+			const id = curr.ProductID.toLowerCase();
+			prev[id] ||= { packsBehavior: null, singlesBehavior: null, packs: 0, singles: 0 };
+
+			if (curr.QuantityType === '0') {
+				prev[id].singles = curr.Quantity;
+				prev[id].singlesBehavior = curr.Behavior === '0' ? 'onlyInitial' : 'round';
+			}
+
+			if (curr.QuantityType === '1') {
+				prev[id].packs = curr.Quantity;
+				prev[id].packsBehavior = curr.Behavior === '0' ? 'onlyInitial' : 'round';
+			}
+
+			return prev;
+		}, {} as typeof this.productsMinimumQuantity);
 	}
 }

@@ -4676,6 +4676,23 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						});
 				});
 			}
+			if (this._ss.CustomerInformation.HasProductMinimumQuantity === '1') {
+				this.Status = 'מעדכן כמות מינימום';
+				await new Promise<void>(resolve => {
+					this._ss
+						.getProductsMinimumQuantity()
+						.pipe(catchError(() => of('')))
+						.subscribe({
+							next: res => {
+								if (typeof res !== 'string' && res.recordset.length) {
+									localStorage.setItem('ProductsMinimumQuantity', compress(JSON.stringify(res.recordset)));
+								}
+
+								resolve();
+							},
+						});
+				});
+			}
 			if (this._receipts.useBanksList) {
 				this.Status = 'מוריד רשימת בנקים';
 				await new Promise<void>(resolve => {

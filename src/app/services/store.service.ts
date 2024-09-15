@@ -37,6 +37,7 @@ import {
 	Activities,
 	HearotHeadForTeuda,
 	DocSpecialProduct,
+	ProductsMinimumQuantity,
 } from '../Interfaces/SQL-morning-responses';
 import { MinDocTeuda } from '../services/doc-min-teuda.service';
 import { ResponseFromExpress, SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
@@ -161,7 +162,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V661.8';
+	VersionNumber = 'V661.9';
 
 	SaveTeudotDohot = null;
 
@@ -1898,6 +1899,22 @@ export class StoreService {
 
 	getVanSalePrintHistory() {
 		return this.get<VanSalePrintHistory>(`mobil/van-sale/get-pdfs`);
+	}
+
+	getProductsMinimumQuantity(
+		input: {
+			agent?: string | string[];
+			company?: number | number[];
+			client?: string | string[];
+			product?: string | string[];
+			quantity?: number | number[];
+			type?: string;
+			behavior?: string;
+		} = {},
+	) {
+		const params = new HttpParams({ fromObject: input });
+
+		return this.get<ProductsMinimumQuantity>(`mobil/products-minimum-quantity`, params);
 	}
 
 	createAllProductsDictionary() {

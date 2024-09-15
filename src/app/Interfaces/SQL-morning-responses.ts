@@ -548,3 +548,13 @@ export type DocSpecialProduct = {
 	BS?: number;
 	DocStock?: number;
 };
+
+export type ProductsMinimumQuantity = {
+	AgentID: string;
+	ClientID: string;
+	ProductID: string;
+	Company: number;
+	Quantity: number;
+	QuantityType: string;
+	Behavior: string;
+};
