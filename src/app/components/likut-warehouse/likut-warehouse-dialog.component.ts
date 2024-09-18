@@ -1,3 +1,4 @@
+import { animate, query, stagger, style, transition, trigger } from '@angular/animations';
 import { Component, OnInit, OnDestroy, Inject, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
@@ -60,11 +61,11 @@ import { v4 as uuid } from 'uuid';
 				padding: 10px 0;
 			}
 
-			button{
-				font-size:large;
+			button {
+				font-size: large;
 			}
 
-			.pallet-wrapper{
+			.pallet-wrapper {
 				display: flex;
 				flex-direction: column;
 				gap: 1rem;
@@ -74,6 +75,16 @@ import { v4 as uuid } from 'uuid';
 		`,
 	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
+	animations: [
+		trigger('listAnimation', [
+			transition('* => *', [
+				query(':enter', [style({ opacity: 0, transform: 'translateY(-20px)' }), stagger('50ms', [animate('300ms ease-out', style({ opacity: 1, transform: 'translateY(0)' }))])], {
+					optional: true,
+				}),
+				query(':leave', [animate('300ms', style({ opacity: 0 }))], { optional: true }),
+			]),
+		]),
+	],
 })
 export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	_ss = inject(StoreService);

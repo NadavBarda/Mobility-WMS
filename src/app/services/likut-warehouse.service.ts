@@ -24,6 +24,7 @@ import {
 	TransferPalletBody,
 } from '../Interfaces/likut';
 import { AdminTypes } from '../Interfaces/users';
+import { FormattedLog } from '../Utility/FormattedConsole';
 import { getDateAsID } from '../Utility/functions';
 import { LikutService } from './likut.service';
 import { LOCALES, LocalesEnum, LocaleService, LOCALE_PREFERENCE } from './locale.service';
@@ -502,6 +503,11 @@ export class LikutWarehouseService {
 				if (typeof res === 'string') {
 					console.error(res);
 					return;
+				}
+
+				if (environment.development) {
+					FormattedLog.log({ area: 'LikutWarehouseService', message: 'Development mode - all buttons are available' });
+					res.recordset = [];
 				}
 
 				this.overrideLastTimePerformedAction();
