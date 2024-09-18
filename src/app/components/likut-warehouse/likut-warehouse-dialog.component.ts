@@ -1,3 +1,4 @@
+import { animate, query, stagger, state, style, transition, trigger } from '@angular/animations';
 import { Component, OnInit, OnDestroy, Inject, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
@@ -58,6 +59,37 @@ import { v4 as uuid } from 'uuid';
 				gap: 1rem;
 				position: relative;
 				padding: 10px 0;
+			}
+
+			button {
+				font-size: large;
+			}
+
+			.pallet-wrapper {
+				display: flex;
+				flex-direction: column;
+				gap: 1rem;
+				overflow-y: auto;
+				max-height: 60vh;
+			}
+
+			.pallet-row {
+				width: 100%;
+				display: flex;
+				justify-content: space-between;
+			}
+
+			@media (prefers-reduced-motion: no-preference) {
+				.pallet-row {
+					opacity: 0.2;
+					max-height: 1px;
+					transition: all 0.5s;
+
+					&.in {
+						opacity: 1;
+						max-height: 100%;
+					}
+				}
 			}
 		`,
 	],
@@ -589,8 +621,16 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	removeScannedPallet(pallet: LikutPalletValidation) {
-		this.scannedPallets$.next(this.scannedPallets$.value.filter(p => p.PaletteID !== pallet.PaletteID));
+	removeScannedPallet(input: { e: Event; pallet: LikutPalletValidation }) {
+		const { e, pallet } = input;
+		if (!('target' in e) || !(e.target instanceof HTMLElement)) return;
+		e.target.parentElement.parentElement.classList.remove('in');
+		e.target.parentElement.parentElement.parentElement.classList.remove('in');
+		e.target.parentElement.parentElement.parentElement.parentElement.classList.remove('in');
+
+		setTimeout(() => {
+			this.scannedPallets$.next(this.scannedPallets$.value.filter(p => p.PaletteID !== pallet.PaletteID));
+		}, 300);
 	}
 
 	handleDialogSubmit() {

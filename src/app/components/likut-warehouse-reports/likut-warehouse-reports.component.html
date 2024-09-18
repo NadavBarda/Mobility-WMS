@@ -84,7 +84,7 @@
 								<tbody>
 									<tr *ngFor="let line of selectedLines" [appSetTextColorToFitBackgroundContrast]="line.Color" [ngStyle]="{ background: line.Color }">
 										<td *ngFor="let data of popupHeaders$ | async">
-											{{ data.isDate ? (line[data.key] | date : 'dd/MM/yy' : 'GMT') : (line[data.key] | countToText) }}
+											{{ data.isDate ? (line[data.key] | date : 'dd/MM/yy HH:mm' : 'GMT') : data.shouldTranslateCount ? (line[data.key] | countToText) : line[data.key] }}
 										</td>
 									</tr>
 								</tbody>

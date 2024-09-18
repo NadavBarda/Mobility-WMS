@@ -38,6 +38,7 @@ type InventoryReportPopupHeader = {
 	textID: string;
 	isDate?: boolean;
 	isButton?: boolean;
+	shouldTranslateCount?: boolean;
 };
 
 type InventoryReportDisplayHeader = { key: string; headerClass: string; bodyClass: string; textID: ButtonTextPossibleValues; isDate?: boolean; displayValid?: boolean };
@@ -295,7 +296,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 				textIDPrefix = 'pallet-movements-report-';
 				headers = [
 					{ key: 'MoveID', textID: 'moveID-label' },
-					{ key: 'Count', textID: 'count-label' },
+					{ key: 'Count', textID: 'count-label', shouldTranslateCount: true },
 					{ key: 'MoveDate', textID: 'move-date-label', isDate: true },
 					{ key: 'WarehouseID', textID: 'warehouseID-header' },
 					{ key: 'UserID', textID: 'userID-label' },
