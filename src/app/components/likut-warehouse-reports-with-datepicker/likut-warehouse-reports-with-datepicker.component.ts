@@ -45,6 +45,7 @@ export class LikutWarehouseReportsWithDatepickerComponent implements OnInit, OnD
 		from: [new Date(date), Validators.required],
 		to: [new Date(date), Validators.required],
 		warehouses: [<string[]>[]],
+		users: [<string[]>[]],
 	});
 
 	mustPickDatePopup = true;
@@ -54,7 +55,7 @@ export class LikutWarehouseReportsWithDatepickerComponent implements OnInit, OnD
 
 	allPallets$ = new BehaviorSubject<LikutWarehousePalletMovementsByDateResponse[]>([]);
 	allPalletsDisplay$ = combineLatest([this.allPallets$, this.formValues]).pipe(
-		map(([allPallets, { Search, warehouses }]) => {
+		map(([allPallets, { Search, warehouses, users }]) => {
 			// let pallets = allPallets;
 			if (Search) {
 				Search = Search.toLowerCase().trim();
@@ -63,12 +64,21 @@ export class LikutWarehouseReportsWithDatepickerComponent implements OnInit, OnD
 			if (warehouses.length) {
 				allPallets = allPallets.filter(p => warehouses.includes(p.WarehouseID));
 			}
+
+			if (users.length) {
+				allPallets = allPallets.filter(p => users.includes(p.UserID));
+			}
 			return allPallets;
 		}),
 	);
 	warehouses$ = this.allPallets$.pipe(
 		filter(inventory => inventory.length > 0),
 		map(inventory => Array.from(new Set(inventory.map(i => i.WarehouseID)))),
+	);
+
+	users$ = this.allPallets$.pipe(
+		filter(inventory => inventory.length > 0),
+		map(inventory => Array.from(new Set(inventory.map(i => i.UserID)))),
 	);
 
 	totalAllPallets$ = this.allPalletsDisplay$.pipe(map(movements => movements.length));

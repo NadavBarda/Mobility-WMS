@@ -206,6 +206,7 @@ export const defaultButtonsText = {
 	'date-range-pallet-movement-report-palletID-header': 'משטח',
 	'date-range-pallet-movement-report-productID-header': 'מק"ט',
 	'date-range-pallet-movement-report-product-name-header': 'שם פריט',
+	'date-range-pallet-movement-report-userID-select-label': 'משתמשים',
 
 	// general
 	'general-error-sending-request': 'אירעה שגיאה בשליחת הבקשה',

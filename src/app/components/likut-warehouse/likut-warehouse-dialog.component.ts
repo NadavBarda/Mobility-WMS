@@ -77,13 +77,18 @@ import { v4 as uuid } from 'uuid';
 				width: 100%;
 				display: flex;
 				justify-content: space-between;
-				opacity: 0.4;
-				max-height: 1px;
-				transition: all 0.5s;
+			}
 
-				&.in {
-					opacity: 1;
-					max-height: 100%;
+			@media (prefers-reduced-motion: no-preference) {
+				.pallet-row {
+					opacity: 0.2;
+					max-height: 1px;
+					transition: all 0.5s;
+
+					&.in {
+						opacity: 1;
+						max-height: 100%;
+					}
 				}
 			}
 		`,

@@ -62,6 +62,16 @@
 							</mat-select>
 						</mat-form-field>
 					</form>
+					<form class="box" [formGroup]="form" dir="rtl">
+						<mat-form-field style="font-size: 18px; text-align: start">
+							<mat-label>{{ buttonsAndText['date-range-pallet-movement-report-userID-select-label'] | buttonText }}</mat-label>
+							<mat-select formControlName="users" multiple>
+								<mat-option *ngFor="let user of users$ | async" [value]="user">
+									{{ user }}
+								</mat-option>
+							</mat-select>
+						</mat-form-field>
+					</form>
 				</div>
 			</ng-container>
 

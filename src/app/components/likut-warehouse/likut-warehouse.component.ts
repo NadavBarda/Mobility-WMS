@@ -65,7 +65,7 @@ const pathToButtonAndTitleTextID: Record<ButtonPaths, { button: string; title: s
 	templateUrl: './likut-warehouse.component.html',
 	styleUrls: ['./likut-warehouse.component.scss'],
 	standalone: true,
-	imports: [MenuButtonComponent, CommonModule, BrowserAnimationsModule],
+	imports: [MenuButtonComponent, CommonModule],
 })
 export class LikutWarehouseComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public _likutWarehouse: LikutWarehouseService, private dialog: MatDialog) {}
