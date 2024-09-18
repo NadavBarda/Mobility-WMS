@@ -59,6 +59,18 @@ import { v4 as uuid } from 'uuid';
 				position: relative;
 				padding: 10px 0;
 			}
+
+			button{
+				font-size:large;
+			}
+
+			.pallet-wrapper{
+				display: flex;
+				flex-direction: column;
+				gap: 1rem;
+				overflow-y: auto;
+				max-height: 60vh;
+			}
 		`,
 	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
