@@ -266,7 +266,7 @@ export function formatDecimalStringOrNumberToMaxThree(input: unknown): number {
 	if (!isFinite(number)) {
 		return 0;
 	}
-	return +number.toLocaleString('he-IL', { maximumFractionDigits: 3, useGrouping: false });
+	return +number.toLocaleString('en-US', { maximumFractionDigits: 3, useGrouping: false });
 }
 
 export function dayToHebrewDay(day: ClientWalkOrderPossibleDays): string {
