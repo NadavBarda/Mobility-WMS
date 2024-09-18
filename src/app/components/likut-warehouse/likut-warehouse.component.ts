@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { BehaviorSubject, map, Subject, take } from 'rxjs';
 import { icons } from 'src/app/Interfaces/assets';
 import { LikutDialogDataInput } from 'src/app/Interfaces/likut';
@@ -64,7 +65,7 @@ const pathToButtonAndTitleTextID: Record<ButtonPaths, { button: string; title: s
 	templateUrl: './likut-warehouse.component.html',
 	styleUrls: ['./likut-warehouse.component.scss'],
 	standalone: true,
-	imports: [MenuButtonComponent, CommonModule],
+	imports: [MenuButtonComponent, CommonModule, BrowserAnimationsModule],
 })
 export class LikutWarehouseComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public _likutWarehouse: LikutWarehouseService, private dialog: MatDialog) {}

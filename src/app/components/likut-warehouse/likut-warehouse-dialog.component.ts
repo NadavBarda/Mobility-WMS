@@ -1,4 +1,4 @@
-import { animate, query, stagger, style, transition, trigger } from '@angular/animations';
+import { animate, query, stagger, state, style, transition, trigger } from '@angular/animations';
 import { Component, OnInit, OnDestroy, Inject, inject, ChangeDetectionStrategy } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DateAdapter } from '@angular/material/core';
@@ -72,19 +72,23 @@ import { v4 as uuid } from 'uuid';
 				overflow-y: auto;
 				max-height: 60vh;
 			}
+
+			.pallet-row {
+				width: 100%;
+				display: flex;
+				justify-content: space-between;
+				opacity: 0.4;
+				max-height: 1px;
+				transition: all 0.5s;
+
+				&.in {
+					opacity: 1;
+					max-height: 100%;
+				}
+			}
 		`,
 	],
 	changeDetection: ChangeDetectionStrategy.OnPush,
-	animations: [
-		trigger('listAnimation', [
-			transition('* => *', [
-				query(':enter', [style({ opacity: 0, transform: 'translateY(-20px)' }), stagger('50ms', [animate('300ms ease-out', style({ opacity: 1, transform: 'translateY(0)' }))])], {
-					optional: true,
-				}),
-				query(':leave', [animate('300ms', style({ opacity: 0 }))], { optional: true }),
-			]),
-		]),
-	],
 })
 export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	_ss = inject(StoreService);
@@ -612,8 +616,16 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	removeScannedPallet(pallet: LikutPalletValidation) {
-		this.scannedPallets$.next(this.scannedPallets$.value.filter(p => p.PaletteID !== pallet.PaletteID));
+	removeScannedPallet(input: { e: Event; pallet: LikutPalletValidation }) {
+		const { e, pallet } = input;
+		if (!('target' in e) || !(e.target instanceof HTMLElement)) return;
+		e.target.parentElement.parentElement.classList.remove('in');
+		e.target.parentElement.parentElement.parentElement.classList.remove('in');
+		e.target.parentElement.parentElement.parentElement.parentElement.classList.remove('in');
+
+		setTimeout(() => {
+			this.scannedPallets$.next(this.scannedPallets$.value.filter(p => p.PaletteID !== pallet.PaletteID));
+		}, 300);
 	}
 
 	handleDialogSubmit() {

@@ -49,7 +49,7 @@
 							<h3 *ngIf="pallets.length">
 								סה"כ <b>{{ pallets.length }}</b> נסרקו
 							</h3>
-							<div class="pallet-wrapper" @listAnimation>
+							<div class="pallet-wrapper">
 								<div class="row flex justify-between" *ngFor="let pallet of pallets">
 									<div class="flex" style="max-height: 80px; flex: 1">
 										<img appFallbackSrc crossorigin="anonymous" style="width: 100%; object-fit: contain" alt="product" [src]="imageUrl + '/' + pallet.ProductId + '.jpg'" />
@@ -186,10 +186,10 @@
 							<h3 *ngIf="pallets.length">
 								סה"כ <b>{{ pallets.length }}</b> נסרקו
 							</h3>
-							<div class="pallet-wrapper" @listAnimation>
+							<div class="pallet-wrapper">
 								<div class="row flex justify-between" *ngFor="let pallet of pallets">
 									<div class="grid place-items-center" style="max-height: 80px">
-										<button mat-icon-button color="warn" type="button" (click)="removeScannedPallet(pallet)">
+										<button mat-icon-button color="warn" type="button" (click)="removeScannedPallet({ e: $event, pallet })">
 											<mat-icon>cancel</mat-icon>
 										</button>
 									</div>
@@ -227,10 +227,10 @@
 							<h3 *ngIf="pallets.length">
 								סה"כ <b>{{ pallets.length }}</b> נסרקו
 							</h3>
-							<div class="pallet-wrapper" @listAnimation>
-								<div class="row flex justify-between" *ngFor="let pallet of pallets">
+							<div class="pallet-wrapper">
+								<div class="pallet-row in" *ngFor="let pallet of pallets">
 									<div class="grid place-items-center" style="max-height: 80px">
-										<button mat-icon-button color="warn" type="button" (click)="removeScannedPallet(pallet)">
+										<button mat-icon-button color="warn" type="button" (click)="removeScannedPallet({ e: $event, pallet })">
 											<mat-icon>cancel</mat-icon>
 										</button>
 									</div>
