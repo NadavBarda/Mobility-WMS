@@ -166,6 +166,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	shouldShowWartimeLogo = this._ss.CustomerInformation?.HideWartimeLogo !== '1';
 
+	canSeeB2BReports = false;
+
 	async ngOnInit() {
 		this.initiateSubscribers();
 		this.setupClickTracker();
@@ -1087,6 +1089,11 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		});
 		this.pipeADestroyer(this._b2b.isB2BAgent$).subscribe(value => {
 			this.isB2BAgent = value;
+			const B2BOptions = this._ss.CustomerInformation?.B2BOptions;
+			if (B2BOptions){
+				this.canSeeB2BReports = B2BOptions.includes('2') || B2BOptions.includes('4');
+			}
+			// this.canSeeB2BReports = this._ss.CustomerInformation
 		});
 		this.pipeADestroyer(this._b2b.isB2BAgentNoPricesAndNoParameters$).subscribe(value => {
 			this.isB2BAgentNoPricesAndNoParameters = value;

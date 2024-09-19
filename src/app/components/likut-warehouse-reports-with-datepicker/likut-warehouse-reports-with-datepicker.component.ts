@@ -8,6 +8,7 @@ import { LikutWarehousePalletMovementsByDateResponse } from 'src/app/Interfaces/
 import { TDashDocSub } from 'src/app/Interfaces/reports';
 import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
+import { CountToTextPipe } from 'src/app/Pipes/count-to-text.pipe';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 import { StoreService } from 'src/app/services/store.service';
 import { ExcelObject, formatAsDateOptions, UtilService } from 'src/app/services/util.service';
@@ -56,19 +57,7 @@ export class LikutWarehouseReportsWithDatepickerComponent implements OnInit, OnD
 	allPallets$ = new BehaviorSubject<LikutWarehousePalletMovementsByDateResponse[]>([]);
 	allPalletsDisplay$ = combineLatest([this.allPallets$, this.formValues]).pipe(
 		map(([allPallets, { Search, warehouses, users }]) => {
-			// let pallets = allPallets;
-			if (Search) {
-				Search = Search.toLowerCase().trim();
-				allPallets = allPallets.filter(p => p.ProductId.toLowerCase().includes(Search) || p.ProductName.toLowerCase().includes(Search));
-			}
-			if (warehouses.length) {
-				allPallets = allPallets.filter(p => warehouses.includes(p.WarehouseID));
-			}
-
-			if (users.length) {
-				allPallets = allPallets.filter(p => users.includes(p.UserID));
-			}
-			return allPallets;
+			return this.filterPallets(allPallets, { Search, warehouses, users });
 		}),
 	);
 	warehouses$ = this.allPallets$.pipe(
@@ -268,41 +257,68 @@ export class LikutWarehouseReportsWithDatepickerComponent implements OnInit, OnD
 
 		const longestStringInColumn: any = {};
 
-		this.allPalletsDisplay$.pipe(take(1)).subscribe(values => {
-			dataObject.data = values.map(b => {
-				const obj: { [key: string]: string | number } = {
-					'מזהה תנועה': b.MoveID,
-					'סוג תנועה': b.MoveID,
-					תאריך: this._util.formatAsDate(b.MoveDate, getFormatOptions('date')),
-					שעה: this._util.formatAsDate(b.MoveDate, getFormatOptions('hour')),
-					מחסן: b.WarehouseID,
-					משתמש: b.UserID,
-					משטח: b.PaletteID,
-					'מק"ט': b.ProductId,
-					פריט: b.ProductName,
-				};
+		const countPipe = CountToTextPipe.prototype.transform;
 
-				for (const entry of Object.entries(obj)) {
-					longestStringInColumn[entry[0]] ??= 0;
-					longestStringInColumn[entry[0]] = Math.max(String(entry[0]).length, String(entry[1]).length, longestStringInColumn[entry[0]], 3);
-				}
-				return obj;
-			});
+		let values = this.allPallets$.value;
 
-			this._likutWarehouse.buttonsAndText$.pipe(take(1)).subscribe(buttonsAndText => {
-				dataObject.filename = ButtonTextPipe.prototype.transform(buttonsAndText['date-range-pallet-movement-report']);
-			});
+		const { warehouses, users, Search } = this.form.value;
 
-			const ws = utils.json_to_sheet(dataObject.data);
+		values = this.filterPallets(values, { warehouses, users, Search });
 
-			ws['!cols'] = Object.values(longestStringInColumn).map((columnWidth: number) => ({ wch: columnWidth }));
+		dataObject.data = values.map(b => {
+			const obj: { [key: string]: string | number } = {
+				'מזהה תנועה': b.MoveID,
+				'סוג תנועה': countPipe(b.Count),
+				תאריך: this._util.formatAsDate(b.MoveDate, getFormatOptions('date')),
+				שעה: this._util.formatAsDate(b.MoveDate, getFormatOptions('hour')),
+				מחסן: b.WarehouseID,
+				משתמש: b.UserID,
+				משטח: b.PaletteID,
+				'מק"ט': b.ProductId,
+				פריט: b.ProductName,
+			};
 
-			const wb = utils.book_new();
-			if (!wb.Workbook) wb.Workbook = {};
-			if (!wb.Workbook.Names) wb.Workbook.Views = [{}];
-			wb.Workbook.Views[0].RTL = true;
-			utils.book_append_sheet(wb, ws, dataObject.filename);
-			writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: dataObject.filename, compression: true, cellStyles: true });
+			for (const [key, value] of Object.entries(obj)) {
+				longestStringInColumn[key] ??= 0;
+				longestStringInColumn[key] = Math.max(String(key).length, String(value).length, longestStringInColumn[key], 3);
+			}
+			return obj;
 		});
+
+		this._likutWarehouse.buttonsAndText$.pipe(take(1)).subscribe(buttonsAndText => {
+			dataObject.filename = ButtonTextPipe.prototype.transform(buttonsAndText['date-range-pallet-movement-report']);
+		});
+
+		const ws = utils.json_to_sheet(dataObject.data);
+
+		ws['!cols'] = Object.values(longestStringInColumn).map((columnWidth: number) => ({ wch: columnWidth }));
+
+		const wb = utils.book_new();
+		if (!wb.Workbook) wb.Workbook = {};
+		if (!wb.Workbook.Names) wb.Workbook.Views = [{}];
+		wb.Workbook.Views[0].RTL = true;
+		utils.book_append_sheet(wb, ws, dataObject.filename);
+		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: dataObject.filename, compression: true, cellStyles: true });
+	}
+
+	filterPallets(
+		pallets: LikutWarehousePalletMovementsByDateResponse[],
+		{ warehouses, users, Search }: { warehouses: string[]; users: string[]; Search: string },
+	): LikutWarehousePalletMovementsByDateResponse[] {
+		let filtered = pallets;
+
+		if (Search) {
+			Search = Search.toLowerCase().trim();
+			filtered = filtered.filter(p => p.ProductId.toLowerCase().includes(Search) || p.ProductName.toLowerCase().includes(Search));
+		}
+		if (warehouses.length) {
+			filtered = filtered.filter(p => warehouses.includes(p.WarehouseID));
+		}
+
+		if (users.length) {
+			filtered = filtered.filter(p => users.includes(p.UserID));
+		}
+
+		return filtered;
 	}
 }

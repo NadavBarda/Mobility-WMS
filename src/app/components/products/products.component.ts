@@ -292,6 +292,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	windowWidth = innerWidth;
 
 	canSeePrices = true;
+	canSeeTotalPrices = true;
 	isB2BAndShouldSeeHistoryButton = this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	canSeeDates = !this._b2b.isB2BAgentAndNoDiscountsAndDates$.value;
 	canSeeStock =
@@ -650,9 +651,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this._ss.AutoMoveHovot = 1;
 
 				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
+				this.canSeeTotalPrices = this.canSeePrices || this.TotalOrderOverride === '1';
 				if (this.Admin.toLowerCase().includes('b2bp')) {
 					this.isB2BAgentNoPricesAndNoParameters = true;
 					this.canSeePrices = false;
+					this.canSeeTotalPrices = true;
 				}
 			}
 
@@ -663,6 +666,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		if (this._ss.OneClientInfo.DSP === 2) {
 			this.canSeePrices = false;
+			this.canSeeTotalPrices = this.TotalOrderOverride === '1';
+		}
+
+		if (this.Admin && this.Admin.toLowerCase().includes('b2bp')) {
+			this.canSeePrices = false;
+			this.canSeeTotalPrices = true;
 		}
 
 		if (!this.canSeePrices || this.isB2BAgent) {

@@ -12,10 +12,7 @@
 		<header class="order-header header" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
 			<div class="content">
 				<div class="header__block row">
-					<span
-						class="header__basket-text header__basket-text-VAT"
-						*ngIf="_ss.CustomerInformation.CustSeePrice !== '1' && _ss.CustomerInformation.DisplayWithVat === '3' && (canSeePrices || TotalOrderOverride === '1')"
-					>
+					<span class="header__basket-text header__basket-text-VAT" *ngIf="_ss.CustomerInformation.CustSeePrice !== '1' && _ss.CustomerInformation.DisplayWithVat === '3' && canSeeTotalPrices">
 						עם מע"מ: {{ TotalSumOAllOrder | toNormalNumber : _ss.OneClientInfo.CustVat }}
 					</span>
 					<div class="header__box" *ngIf="_ss.OrderInProcess === false && ShowMainTeudaIcon === true">
@@ -28,7 +25,7 @@
 								<span
 									class="header__basket-text"
 									[ngClass]="{ bigger: _ss.CustomerInformation.HeaderDisplay === '1' }"
-									*ngIf="_ss.CustomerInformation.CustSeePrice !== '1' && (canSeePrices || TotalOrderOverride === '1') && !isB2BLeasing && !isCatalogAgent"
+									*ngIf="_ss.CustomerInformation.CustSeePrice !== '1' && canSeeTotalPrices && !isB2BLeasing && !isCatalogAgent"
 								>
 									{{ TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}
 								</span>

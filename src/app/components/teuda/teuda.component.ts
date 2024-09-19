@@ -291,6 +291,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	readonly calculatePackagesTotalQuantity = this._ss.CustomerInformation.ShowTranslatedQuantity === '1';
 
 	canSeePrices = true;
+	canSeeTotalPrices = true;
 
 	vanSaleSignature = '';
 
@@ -487,8 +488,10 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			// TODO Move this to b2b service
 			if (this.isB2BAgent) {
 				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
+				this.canSeeTotalPrices = this.canSeePrices || this.TotalOrderOverride === '1';
 				if ((this.Admin as string).toLowerCase().includes('b2bp')) {
 					this.canSeePrices = false;
+					this.canSeeTotalPrices = true;
 					this.isB2BAgentNoPricesAndNoParameters = true;
 				}
 			}
@@ -496,6 +499,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		if (this._ss.OneClientInfo.DSP === 2) {
 			this.canSeePrices = false;
+			this.canSeeTotalPrices = this.TotalOrderOverride === '1';
+		}
+		if (this.Admin && this.Admin.toLowerCase().includes('b2bp')) {
+			this.canSeePrices = false;
+			this.canSeeTotalPrices = true;
 		}
 
 		if (this.isCatalogAgent) {
