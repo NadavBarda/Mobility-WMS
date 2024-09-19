@@ -4,8 +4,13 @@ export const DEFAULT_RETURN_DOCTYPE = 74;
 export const DEFAULT_ORDER_DOCTYPE = 11;
 export const DEFAULT_VIRTUAL_DOCTYPE = 7;
 export const DEFAULT_RESERVED_ORDER_DOCTYPE = 88;
+export const DEFAULT_SAPAKIM_DOCTYPE = 17;
 
 export const ALL_CLIENTSIDE_ORDER_DOCTYPES = new Set([11, 170, 171, 172, 88]);
+
+export const SPECIAL_RESERVED_ORDER_DOCTYPES = new Set([89, 90, 91, 92]);
+
+export const VAN_SALE_DOCTYPES = new Set([650, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660]);
 
 export const DOCTYPE_DEFAULT_NAME: Record<number, string> = {
 	88: 'הזמנה משריון',
@@ -19,6 +24,8 @@ export const DOCTYPE_DEFAULT_NAME: Record<number, string> = {
 
 export const RECLAMATION_DOCTYPE = 555;
 export const RECLAMATION_RALLYANCE_DOCTYPE = 1110;
+
+export const STOCKTAKE_DOCTYPE = 288;
 
 export const DEFAULT_DOCTYPE_BY_TYPE = {
 	virtual: DEFAULT_VIRTUAL_DOCTYPE,

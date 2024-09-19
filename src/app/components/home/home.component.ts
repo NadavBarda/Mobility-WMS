@@ -26,7 +26,7 @@ import { RALLYANCE_RECLAMATION_APP_PATH } from 'src/app/services/reclamation.ser
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { DateAdapter } from '@angular/material/core';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
-import { translateDateForSQLServer } from 'src/app/Utility/functions';
+// import { translateDateForSQLServer } from 'src/app/Utility/functions';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { DohotService } from 'src/app/services/dohot.service';

@@ -7,7 +7,7 @@ import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, catchError, debounceTime, distinctUntilChanged, of, Subject, Subscription, takeUntil, throwError } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
-import { Time, UtilService } from 'src/app/services/util.service';
+import { UtilService } from 'src/app/services/util.service';
 import { MsgType } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { SafeResourceUrl } from '@angular/platform-browser';
@@ -16,7 +16,7 @@ import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { AllClientsLocal } from 'src/app/Interfaces/clients';
 import { B2bService } from 'src/app/services/b2b.service';
 import { environment } from 'src/environments/environment';
-import { formatDecimalStringOrNumberToMaxThree, normalizeNumber, normalizeNumberToMaxThreeDecimal, translateDateForSQLServer } from 'src/app/Utility/functions';
+import { formatDecimalStringOrNumberToMaxThree, normalizeNumber, normalizeNumberToMaxThreeDecimal } from 'src/app/Utility/functions';
 import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 import { UserService } from 'src/app/services/user.service';
 import { StorageService } from 'src/app/services/storage.service';
@@ -42,6 +42,7 @@ import { MustIncludeProductsService } from 'src/app/services/must-include-produc
 import { MatDialog } from '@angular/material/dialog';
 import { DohotService } from 'src/app/services/dohot.service';
 import { LOGO_TO_DISPLAY } from 'src/startup';
+import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 
 export const TEUDA_TYPES = [
 	DEFAULT_VIRTUAL_DOCTYPE.toString(),

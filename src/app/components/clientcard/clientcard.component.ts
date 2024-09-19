@@ -12,7 +12,9 @@ import { Activities, AllClients, AllDocTypes } from 'src/app/Interfaces/SQL-morn
 import { DEFAULT_RETURN_DOCTYPE } from 'src/app/Utility/constants-doctype';
 import { validateMinDateForDateControl } from 'src/app/Utility/FormValidators';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
-import { translateDateForSQLServer } from 'src/app/Utility/functions';
+// import { translateDateForSQLServer } from 'src/app/Utility/functions';
+
+import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 

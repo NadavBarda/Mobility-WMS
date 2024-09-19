@@ -1,6 +1,7 @@
 import { CalOptions, HebrewCalendar, Location } from '@hebcal/core';
 import { ResponseFromExpress } from '../Interfaces/SQL-interfaces';
-import { Time } from '../services/util.service';
+import { Time } from './constants';
+import { translateDate } from './date_functions/SQL_ISO_adapter';
 
 export type HebrewHolidays = 'Rosh Hashana' | 'Pesach';
 
@@ -85,7 +86,7 @@ export function shouldDisplayDifferentLogo(holiday: HebrewHolidays) {
 function checkIfHoliday(options: CalOptions, searchFor: HebrewHolidays) {
 	const events = HebrewCalendar.calendar(options);
 
-	const ignoreValues: string[] = ['Behemot', 'Pesach Sheni'];
+	let ignoreValues: string[] = ['Behemot', 'Pesach Sheni'];
 
 	const { week } = Time;
 
@@ -106,30 +107,6 @@ function checkIfHoliday(options: CalOptions, searchFor: HebrewHolidays) {
 	}
 
 	return false;
-}
-
-export function translateDateForSQLServer(date?: Date | string) {
-	return translateDate(date || new Date(), 'toSQL');
-}
-
-export function translateDateForWebISO(date?: Date | string) {
-	return translateDate(date || new Date(), 'fromSQL');
-}
-
-function translateDate(date: Date | string, mode: 'fromSQL' | 'toSQL'): Date {
-	if (typeof date === 'string') {
-		date = new Date(date);
-	}
-
-	if (mode === 'fromSQL') {
-		return new Date(new Date(date).getTime() + new Date(date).getTimezoneOffset() * Time.minuteInMilliseconds);
-	}
-
-	if (mode === 'toSQL') {
-		return new Date(new Date(date).getTime() - new Date(date).getTimezoneOffset() * Time.minuteInMilliseconds);
-	}
-
-	return new Date(date);
 }
 
 export function arithmeticWithFloatingNumber(options: { number: number; action: 'increment' | 'decrement'; precision?: number }) {
@@ -229,12 +206,7 @@ export function genericSearchingFunction<T extends Record<K, string | number | D
  * ], ['name', 'description'])
  * // => [{name: 'Red Apple', description:'A tasty fruit'}, {name:'Red Shiny PrApple', description: 'A shiny red fruit'}]
  */
-export function genericSearchingFunctionWithoutNullChecks<T extends Record<K, string | number | Date>, K extends keyof T>(
-	input: string,
-	arrayToSearch: T[],
-	valuesToSearch: K[],
-	sliceLength = 50,
-): T[] {
+export function genericSearchingFunctionWithoutNullChecks<T, K extends keyof T>(input: string, arrayToSearch: T[], valuesToSearch: K[], sliceLength = 50): T[] {
 	if (!arrayToSearch?.length) return arrayToSearch;
 	const inputLength = input.length || 0;
 
@@ -244,7 +216,7 @@ export function genericSearchingFunctionWithoutNullChecks<T extends Record<K, st
 		return arrayToSearch.slice(0, sliceLength);
 	}
 
-	const splitValue = input.split(' ');
+	const splitValue = input.toLowerCase().split(' ');
 
 	for (let i = 0; i < arrayToSearch.length; i++) {
 		let counter = 0;
@@ -287,8 +259,39 @@ export function createEmptyMsSQLResponse<T = void>(response: T[] = []): Response
 	};
 }
 
-export function formatDecimalStringOrNumberToMaxThree(input: number | string): number {
+export function formatDecimalStringOrNumberToMaxThree(input: unknown): number {
 	input ||= 0;
-	const number = typeof input === 'string' ? +input : input;
-	return +number.toLocaleString('he-IL', { maximumFractionDigits: 3, useGrouping: false });
+	const number = +input;
+	if (!isFinite(number)) {
+		return 0;
+	}
+	return +number.toLocaleString('en-US', { maximumFractionDigits: 3, useGrouping: false });
+}
+
+export function getDateAsID() {
+	return translateDate(new Date(), 'toSQL')
+		.toISOString()
+		.slice(2, 19)
+		.split(/[-: T]/)
+		.join('');
+}
+
+export function groupByKeyOfData<T, K extends keyof T>(input: { data: T[]; keyToGroupBy: K; asRecord?: false }): T[];
+export function groupByKeyOfData<T, K extends keyof T>(input: { data: T[]; keyToGroupBy: K; asRecord: true }): Record<K, T[]>;
+export function groupByKeyOfData<T, K extends keyof T>(input: { data: T[]; keyToGroupBy: K; asRecord?: boolean }): Record<K, T[]> | T[] {
+	const { data, keyToGroupBy, asRecord } = input;
+
+	const record = data.reduce((prev, curr) => {
+		prev[keyToGroupBy] ||= [];
+		prev[keyToGroupBy].push(curr);
+		return prev;
+	}, {} as Record<K, T[]>);
+
+	return asRecord ? record : Object.values(record);
+}
+
+export function sumOfKeyInData<T, K extends keyof T>(input: { data: T[]; keyToSum: K }): number {
+	const { data, keyToSum } = input;
+
+	return data.reduce((prev, curr) => prev + +curr[keyToSum], 0);
 }
