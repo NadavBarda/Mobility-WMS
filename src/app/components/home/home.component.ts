@@ -1036,7 +1036,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	navigateB2BOrderHistory(){
-		this.router.navigate(['b2b-order-history']);
+		this.router.navigate(['dohot-bizoim-azmanot-b2b-to-agent']);
 	}
 
 	getCompanies() {

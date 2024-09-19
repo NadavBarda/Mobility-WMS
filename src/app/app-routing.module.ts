@@ -15,6 +15,7 @@ import { environment } from 'src/environments/environment';
 import { CanLeaveTeudaPageGuard } from './Guards/can-leave-teuda-page.guard';
 import { ClienthovotComponent } from './components/clienthovot/clienthovot.component';
 import { ClienthovoteachComponent } from './components/clienthovoteach/clienthovoteach.component';
+import { DohotBizoimAzmanotComponent } from './components/dohot-bizoim-azmanot/dohot-bizoim-azmanot.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -31,9 +32,11 @@ const routes: Routes = [
 			{ path: 'suppliers', title: `${HOST} - Supplier Clients`, component: ClientsComponent },
 		],
 	},
-
 	{ path: 'client-hovot', component: ClienthovotComponent },
 	{ path: 'client-hovot-each', component: ClienthovoteachComponent },
+
+	//d
+	{ path: 'dohot-bizoim-azmanot-b2b-to-agent', component: DohotBizoimAzmanotComponent },
 
 	//h
 	{ path: 'help', component: HelpFormComponent, title: `${HOST} - Help` },
