@@ -1035,6 +1035,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		return updatingExists && this._storage.getAndParseFromStorage('Updating', { parseJSON: false, decompressLZ: false }) !== 'false';
 	}
 
+	navigateB2BOrderHistory(){
+		this.router.navigate(['b2b-order-history']);
+	}
+
 	getCompanies() {
 		if (this._storage.getAndParseFromStorage('ShowCompanys', { onlyCheckIfExist: true })) {
 			this.ShowCompanys = this._storage.getAndParseFromStorage('ShowCompanys', { decompressLZ: false });
