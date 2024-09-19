@@ -5496,15 +5496,17 @@
 					</div>
 				</div>
 
-				<div class="main-menu__border"></div>
-				<div class="main-menu__row">
-					<div class="main-menu__col" (click)="RefreshMlay()">
-						<div class="main-menu__col-icon image">
-							<img src="/assets/images/burger/icon-settings.svg" alt="icon" />
+				<ng-container *ngIf="canSeeStock">
+					<div class="main-menu__border"></div>
+					<div class="main-menu__row">
+						<div class="main-menu__col" (click)="RefreshMlay()">
+							<div class="main-menu__col-icon image">
+								<img src="/assets/images/burger/icon-settings.svg" alt="icon" />
+							</div>
+							<div class="main-menu__col-title">עדכן מלאי</div>
 						</div>
-						<div class="main-menu__col-title">עדכן מלאי</div>
 					</div>
-				</div>
+				</ng-container>
 			</ng-container>
 
 			<ng-container>
