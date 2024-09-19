@@ -22,7 +22,7 @@
 		<section class="shop-activity" style="margin-top: 140px">
 			<div class="flex-row">
 				<!-- <div class="flex gap" *ngIf="(_device.isWebview$ | async) === false">
-					<app-excel-button [downloadFunction]="downloadExcel.bind(this)"></app-excel-button>
+					<app-excel-button onlyEmit (clicked)="downloadExcel()"></app-excel-button>
 				</div> -->
 			</div>
 			<div class="report-table__row" style="overflow-x: auto">

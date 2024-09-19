@@ -64,7 +64,7 @@
 		<section class="shop-activity" style="margin-top: 140px">
 			<div class="flex-row">
 				<div class="flex gap" *ngIf="(_device.isWebview$ | async) === false">
-					<app-excel-button [downloadFunction]="downloadExcel.bind(this)"></app-excel-button>
+					<app-excel-button onlyEmit (clicked)="downloadExcel()"></app-excel-button>
 					<mat-radio-group color="primary" [formControl]="radioControl" class="justify-align-center gap" dir="rtl">
 						<mat-radio-button value="basic">בסיסי</mat-radio-button>
 						<mat-radio-button value="detailed">מפורט</mat-radio-button>

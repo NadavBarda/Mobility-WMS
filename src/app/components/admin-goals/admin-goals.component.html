@@ -53,7 +53,7 @@
 				</mat-button-toggle-group>
 			</div>
 			<div class="flex-row" *ngIf="isAdmin">
-				<app-excel-button [downloadFunction]="downloadExcel.bind(this)"></app-excel-button>
+				<app-excel-button (clicked)="downloadExcel()" onlyEmit></app-excel-button>
 			</div>
 		</div>
 		<div class="report-table__row report-table__row_full-width" style="margin-right: 0px" *ngIf="main; else firstDrillBlock">
