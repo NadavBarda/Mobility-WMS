@@ -311,6 +311,11 @@ export class LoginComponent implements OnInit {
 							this._user.updateEmail(verifiedUser.Email);
 						}
 
+						if (environment.development) {
+							this.router.navigate(['home']);
+							return;
+						}
+
 						this._ss.UpdateUserLoggedConnect({ AgentID: this._ss.AgentIdConnected }).subscribe(res => {
 							this.router.navigate(['home']);
 						});

@@ -42,7 +42,7 @@
 				<div class="box">
 					<button mat-raised-button color="primary" (click)="mustPickDatePopup = true">אפס</button>
 				</div>
-				<app-excel-button [downloadFunction]="downloadExcel.bind(this)"></app-excel-button>
+				<app-excel-button onlyEmit (clicked)="downloadExcel()"></app-excel-button>
 			</div>
 			<ng-container *ngIf="hasPickedAtLeastOnce">
 				<div class="flex-row">

@@ -109,7 +109,7 @@
 							</form>
 							<div class="info-row" *ngIf="isExcelButtonVisible$ | async">
 								<ng-container *ngIf="shouldDisplayExcelRadioGroup$ | async; else excelButtonBlockWithRadioSelectBlock">
-									<app-excel-button [downloadFunction]="downloadExcel.bind(this)"></app-excel-button>
+									<app-excel-button onlyEmit (clicked)="downloadExcel()"></app-excel-button>
 									<mat-radio-group color="primary" [formControl]="excelRadioControl" class="justify-align-center gap" dir="rtl">
 										<mat-radio-button *ngFor="let button of radioButtons" [value]="button.value">{{ button.text }}</mat-radio-button>
 									</mat-radio-group>

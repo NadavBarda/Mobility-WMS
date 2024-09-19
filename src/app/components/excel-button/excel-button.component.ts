@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, Input, OnInit } from '@angular/core';
+import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { BehaviorSubject } from 'rxjs';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
@@ -11,18 +11,20 @@ import { utils, writeFile } from 'xlsx';
 	styleUrls: ['./excel-button.component.scss'],
 })
 export class ExcelButtonComponent {
-	@Input() downloadFunction?: () => void;
+	@Input() onlyEmit?: string;
 	@Input() filename?: string;
 	@Input() hideText?: boolean;
 	@Input() tableQuerySelector?: string;
+
+	@Output() clicked = new EventEmitter<void>();
 
 	private _util = inject(UtilService);
 
 	constructor(public _device: DeviceInfoService) {}
 
 	handleWhichFunctionToUse() {
-		if (this.downloadFunction) {
-			this.downloadFunction();
+		this.clicked.emit();
+		if (this.onlyEmit != null) {
 			return;
 		}
 

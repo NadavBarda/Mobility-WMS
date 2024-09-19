@@ -14,7 +14,7 @@
 							<span
 								class="header__basket-text"
 								[ngClass]="{ bigger: _ss.CustomerInformation.HeaderDisplay === '1' }"
-								*ngIf="this._ss.SeeTotalPrice !== '1' && (canSeePrices || TotalOrderOverride === '1') && !isLeasingOrder && !isCatalogAgent"
+								*ngIf="this._ss.SeeTotalPrice !== '1' && canSeeTotalPrices && !isLeasingOrder && !isCatalogAgent"
 							>
 								{{ this.TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}
 							</span>
@@ -89,10 +89,7 @@
 							<div class="order-cart-gray__block-title">סה"כ פריטים</div>
 							<div class="order-cart-gray__block-number">{{ this.AllOrder.length }}</div>
 						</div>
-						<div
-							class="order-cart-gray__block order-cart-gray__block_double"
-							*ngIf="_ss.SeeTotalPrice !== '1' && (canSeePrices || TotalOrderOverride === '1') && canSeePrices && !isLeasingOrder"
-						>
+						<div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="_ss.SeeTotalPrice !== '1' && canSeeTotalPrices && canSeePrices && !isLeasingOrder">
 							<div class="order-cart-gray__block-title">סכום</div>
 							<div class="order-cart-gray__block-number order-cart-gray__block-number_price">
 								{{ (isCreditCardOrder ? CustDiscountShowVat || TotalSumOAllOrderPlusVat : TotalSumOAllOrder) | number : '1.0-2' : 'en-US' }}
@@ -481,7 +478,7 @@
 									<div class="order-step__block-row-text order-step__block-row-text_padding-top">{{ this.AllOrder.length }}</div>
 								</div>
 							</div>
-							<div class="order-step__block-row" *ngIf="canSeePrices || TotalOrderOverride === '1'">
+							<div class="order-step__block-row" *ngIf="canSeeTotalPrices">
 								<div class="order-step__block-row-double">
 									<div class="order-step__block-row-title">סה"כ</div>
 									<div class="order-step__block-row-text">{{ this.TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}</div>
@@ -501,7 +498,7 @@
 									<div class="order-step__block-row-text">%{{ this.TotalSumOAllOrderProfit | number : '1.0-2' : 'en-US' }}</div>
 								</div>
 							</div>
-							<div class="order-step__block-row" *ngIf="!isB2BAgent && (canSeePrices || TotalOrderOverride === '1')">
+							<div class="order-step__block-row" *ngIf="!isB2BAgent && canSeeTotalPrices">
 								<div class="order-step__block-row-double">
 									<div class="order-step__block-row-title">סה"כ לאחר הנחת לקוח</div>
 									<div class="order-step__block-row-text">{{ this.CustDiscountShow | number : '1.0-2' : 'en-US' }}</div>

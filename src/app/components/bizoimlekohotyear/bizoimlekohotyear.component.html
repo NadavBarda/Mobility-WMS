@@ -23,6 +23,10 @@
 	</div>
 </header>
 
+<ng-template #excelButton>
+	<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" onlyEmit (clicked)="downloadExcel()"></app-excel-button>
+</ng-template>
+
 <!-- start report table markup -->
 <section class="report-table" *ngIf="FirstPage === true">
 	<div class="content">
@@ -43,7 +47,7 @@
 		</div> -->
 		<div class="flex-row no-print" style="position: relative">
 			<div class="box">
-				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
+				<ng-container *ngTemplateOutlet="excelButton"></ng-container>
 				<!-- <app-print-button></app-print-button> -->
 			</div>
 			<div class="box">
@@ -137,7 +141,7 @@
 
 		<div class="flex-row no-print" style="position: relative">
 			<div class="box">
-				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
+				<ng-container *ngTemplateOutlet="excelButton"></ng-container>
 				<!-- <app-print-button></app-print-button> -->
 			</div>
 			<div class="box">
@@ -195,7 +199,7 @@
 					<tr *ngFor="let b of BizoimEach" (click)="MoveToDohotBizoimLekohotEach(b.cl, b.cm, b.Mm1, b.Yy1)">
 						<!-- ClientId, AgentId, Company, Year,Client_Name -->
 
-						<td class="report-table__table-body-name" style="width: 150px">{{ b.Mm1 - 1 | returnHebrewDate : 'month'  }}</td>
+						<td class="report-table__table-body-name" style="width: 150px">{{ b.Mm1 - 1 | returnHebrewDate : 'month' }}</td>
 
 						<td class="report-table__table-body-name" style="width: 150px; position: relative" dir="ltr">
 							{{ b.Tot ? (b.Tot | number : '1.0-2') : 'אין נתון' }}
@@ -220,7 +224,7 @@
 	<div class="content">
 		<div class="flex-row m-top no-print" style="position: relative">
 			<div class="box">
-				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
+				<ng-container *ngTemplateOutlet="excelButton"></ng-container>
 				<!-- <app-print-button></app-print-button> -->
 			</div>
 			<div class="box">
@@ -273,7 +277,7 @@
 	<div class="content">
 		<div class="flex-row m-top no-print" style="position: relative">
 			<div class="box">
-				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
+				<ng-container *ngTemplateOutlet="excelButton"></ng-container>
 				<!-- <app-print-button></app-print-button> -->
 			</div>
 		</div>
