@@ -9,6 +9,7 @@ import { TextService } from 'src/app/services/text.service';
 import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
+import { StorageService } from 'src/app/services/storage.service';
 
 type DocType = {
 	DocType: string;
@@ -39,6 +40,7 @@ export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
 	_text = inject(TextService);
 	router = inject(Router);
 	private _bottomPopup = inject(BottomPopupService);
+	private _storage = inject(StorageService);
 	constructor() {}
 
 	public form = this._fb.group({
@@ -89,6 +91,8 @@ export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
 
 	lastColumnTitle$ = this.pageMode$.pipe(map(this.getLastColumnTitle));
 
+	companyToNameRecord: Record<number, string> = {};
+
 	docTypes;
 	docTypesControl = new FormControl<Array<DocType>>([], { nonNullable: true });
 	docTypeHash: { [key: number]: string } = {};
@@ -131,6 +135,17 @@ export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 		} else {
 			this.router.navigate(['login']);
+		}
+
+		// get companies
+
+		if (this._storage.getAndParseFromStorage('ShowCompanys', { onlyCheckIfExist: true })) {
+			const companies = this._storage.getAndParseFromStorage('ShowCompanys', { decompressLZ: false });
+			if (companies?.length) {
+				for (const company of companies) {
+					this.companyToNameRecord[company.Company] = company.CompanyName;
+				}
+			}
 		}
 
 		if (this.pageMode$.value !== 'reclamation') {

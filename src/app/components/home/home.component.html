@@ -85,21 +85,25 @@
 						</ng-container>
 					</ng-container>
 
-					<div class="menu" *ngIf="ShowOptions && Loading === false && noNewVersion">
-						<div
-							class="menu__item"
-							*ngFor="let company of ShowCompanys"
-							(keydown.enter)="CompanyChoosen(company.Company, company.CompanyName)"
-							(click)="CompanyChoosen(company.Company, company.CompanyName)"
-							tabindex="0"
-							role="button"
-						>
-							<img [src]="company.iconSRC" alt="mobility" style="max-height: 50px" />
-							<div class="menu__item-text">{{ company.CompanyName }}</div>
+					<div class="menu-wrapper" *ngIf="ShowOptions && Loading === false && noNewVersion">
+						<div class="menu">
+							<div
+								class="menu__item"
+								*ngFor="let company of ShowCompanys"
+								(keydown.enter)="CompanyChoosen(company.Company, company.CompanyName)"
+								(click)="CompanyChoosen(company.Company, company.CompanyName)"
+								tabindex="0"
+								role="button"
+							>
+								<img [src]="company.iconSRC" alt="mobility" style="max-height: 50px" />
+								<div class="menu__item-text">{{ company.CompanyName }}</div>
+							</div>
 						</div>
-						<div class="menu__item" (keydown.enter)="navigateB2BOrderHistory()" (click)="navigateB2BOrderHistory()" tabindex="0" role="button">
-							<img [src]="iconDictionary['order-history']" alt="mobility" style="max-height: 50px" />
-							<div class="menu__item-text">הסטוריית הזמנות</div>
+						<div class="menu">
+							<div class="menu__item" (keydown.enter)="navigateB2BOrderHistory()" (click)="navigateB2BOrderHistory()" tabindex="0" role="button">
+								<img [src]="iconDictionary['order-history']" alt="mobility" style="max-height: 50px" />
+								<div class="menu__item-text">הסטוריית הזמנות</div>
+							</div>
 						</div>
 					</div>
 				</div>

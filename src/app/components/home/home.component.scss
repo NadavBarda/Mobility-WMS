@@ -163,7 +163,7 @@
 .menu {
 	display: grid;
 	gap: 20px;
-	justify-content: center;
+	place-items: center;
 
 	&__item {
 		background: #ffffff; /* grey shadow */
@@ -506,4 +506,9 @@
 		top: 60px;
 	}
 
+}
+.menu-wrapper{
+	display: flex;
+	justify-content: center;
+	gap:20px;
 }

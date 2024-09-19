@@ -83,6 +83,7 @@ import { WeightTypeTextPipe } from './Pipes/weight-type-text.pipe';
 import { ClienthovotComponent } from './components/clienthovot/clienthovot.component';
 import { ClienthovoteachComponent } from './components/clienthovoteach/clienthovoteach.component';
 import { DohotBizoimAzmanotComponent } from './components/dohot-bizoim-azmanot/dohot-bizoim-azmanot.component';
+import { DohotBizoimAzmanotTableDataComponent } from './components/dohot-bizoim-azmanot/dohot-bizoim-azmanot-table-data.component';
 
 @NgModule({
 	declarations: [
@@ -157,6 +158,7 @@ import { DohotBizoimAzmanotComponent } from './components/dohot-bizoim-azmanot/d
 		ClienthovotComponent,
 		ClienthovoteachComponent,
 		DohotBizoimAzmanotComponent,
+		DohotBizoimAzmanotTableDataComponent,
 	],
 	imports: [
 		BrowserModule,
