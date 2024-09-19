@@ -85,25 +85,17 @@
 						</ng-container>
 					</ng-container>
 
-					<div class="menu-wrapper" *ngIf="ShowOptions && Loading === false && noNewVersion">
-						<div class="menu">
-							<div
-								class="menu__item"
-								*ngFor="let company of ShowCompanys"
-								(keydown.enter)="CompanyChoosen(company.Company, company.CompanyName)"
-								(click)="CompanyChoosen(company.Company, company.CompanyName)"
-								tabindex="0"
-								role="button"
-							>
-								<img [src]="company.iconSRC" alt="mobility" style="max-height: 50px" />
-								<div class="menu__item-text">{{ company.CompanyName }}</div>
-							</div>
-						</div>
-						<div class="menu">
-							<div class="menu__item" (keydown.enter)="navigateB2BOrderHistory()" (click)="navigateB2BOrderHistory()" tabindex="0" role="button">
-								<img [src]="iconDictionary['order-history']" alt="mobility" style="max-height: 50px" />
-								<div class="menu__item-text">הסטוריית הזמנות</div>
-							</div>
+					<div class="menu" *ngIf="ShowOptions && Loading === false && noNewVersion">
+						<div
+							class="menu__item"
+							*ngFor="let company of ShowCompanys"
+							(keydown.enter)="CompanyChoosen(company.Company, company.CompanyName)"
+							(click)="CompanyChoosen(company.Company, company.CompanyName)"
+							tabindex="0"
+							role="button"
+						>
+							<img [src]="company.iconSRC" alt="mobility" style="max-height: 50px" />
+							<div class="menu__item-text">{{ company.CompanyName }}</div>
 						</div>
 					</div>
 				</div>
@@ -153,15 +145,19 @@
 						</div>
 					</div>
 				</ng-container>
-				<!-- <div class="main-menu__border"></div>
+				<!-- <div class="menu__item" (keydown.enter)="navigateB2BOrderHistory()" (click)="navigateB2BOrderHistory()" tabindex="0" role="button">
+								<img [src]="iconDictionary['order-history']" alt="mobility" style="max-height: 50px" />
+								<div class="menu__item-text">הסטוריית הזמנות</div>
+							</div> -->
+				<div class="main-menu__border"></div>
 				<div class="main-menu__row">
-					<div class="main-menu__col" (click)="MoveToDailyReport()">
+					<div class="main-menu__col" (click)="navigateB2BOrderHistory()">
 						<div class="main-menu__col-icon image">
-							<img src="/assets/images/burger/icon-calendar.svg" alt="icon" />
+							<img [src]="iconDictionary['order-history']" alt="icon" />
 						</div>
-						<div class="main-menu__col-title">דו"ח יומי</div>
+						<div class="main-menu__col-title">הסטוריית הזמנות</div>
 					</div>
-				</div> -->
+				</div>
 
 				<!-- <div class="main-menu__border" *ngIf="Admin === 'true'"></div>
 				<div class="main-menu__row" *ngIf="Admin === 'true'">
