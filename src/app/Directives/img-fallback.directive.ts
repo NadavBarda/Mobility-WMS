@@ -23,8 +23,8 @@ export class FallbacksrcDirective {
 		if (this._ss.CustomerInformation.DisplayLogo === '1') {
 			this.fallbackSrc = `${this._ss.CustomerInformation.CustImageDomain}/companylogo.jpg`;
 		}
-		if (this._ss.CustomerInformation.DisplayLogo === '2') {
-			this.fallbackSrc = `${this._ss.CustomerInformation.CustImageDomain}/placeholder-berman.png`;
+		if (this._ss.CustomerInformation.DisplayLogo?.length > 2) {
+			this.fallbackSrc = `${this._ss.CustomerInformation.CustImageDomain}/${this._ss.CustomerInformation.DisplayLogo}`;
 		}
 	}
 
