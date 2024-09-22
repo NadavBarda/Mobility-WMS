@@ -502,7 +502,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	readonly isProduction = environment.production;
 	readonly isTestEnvForPictureSnapScroll = location.href.includes('test.mobilityltd') || !this.isProduction;
-	readonly useBermanIcons = this._ss.CustomerInformation?.BermanIcons === '1' || !this.isProduction;
+	readonly useBermanIcons = this._ss.CustomerInformation?.BermanIcons === '1';
 
 	// StoreService Locals
 	HideStock: string = this._ss.CustomerInformation.HideStock;
@@ -821,7 +821,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							this.groupNamesRecord = (this.Groups as any[]).reduce((p, c) => {
 								p[c.GroupId] = c;
 								return p;
-							});
+							}, {});
 
 							localStorage.setItem('SaveMainGroups', JSON.stringify(this._ss.SaveMainGroups));
 
@@ -842,10 +842,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				const groupCompany = localStorage.getItem('GroupName');
 				if (groupCompany) {
 					this.GroupsSearch = this.Groups = JSON.parse(groupCompany).filter(gc => gc.company === this._ss.OneClientInfo.company);
-					this.groupNamesRecord = (this.Groups as any[]).reduce((p, c) => {
+					this.groupNamesRecord = ((this.Groups || []) as any[]).reduce((p, c) => {
 						p[c.GroupId] = c;
 						return p;
-					});
+					}, {});
 					console.log(this.Groups);
 				}
 			}
@@ -856,7 +856,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.groupNamesRecord = (this.Groups as any[]).reduce((p, c) => {
 					p[c.GroupId] = c;
 					return p;
-				});
+				}, {});
 				console.log(this.Groups);
 			}
 		}

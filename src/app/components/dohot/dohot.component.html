@@ -50,6 +50,13 @@
 						></app-report-dashboard-item>
 
 						<app-report-dashboard-item
+							[requiredProperties]="{ text: 'מסמכים', icon: 'products' }"
+							(click)="handleNavigation('mismachim')"
+							*ngIf="canSeeClientDocuments"
+							[ignoreClick]="true"
+						></app-report-dashboard-item>
+
+						<app-report-dashboard-item
 							[requiredProperties]="{ text: 'איתור סניפים', icon: 'products' }"
 							(click)="handleNavigation('branches')"
 							*ngIf="isB2BL || isB2BLM"
