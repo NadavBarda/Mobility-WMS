@@ -146,6 +146,11 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 						{
 							...this.defaultClassesWidth60,
 							key: 'instock',
+							textID: 'inventory-report-instock-header',
+						},
+						{
+							...this.defaultClassesWidth60,
+							key: 'PackQTY',
 							textID: 'inventory-report-quantity-header',
 						},
 						{
@@ -250,6 +255,12 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 							bodyClass: 'report-table__table-body-quantity width-120',
 							textID: 'pallet-movements-report-warehouseID-header',
 						},
+						{
+							key: 'Remark',
+							headerClass: 'report-table__table-head-code width-120',
+							bodyClass: 'report-table__table-body-quantity width-120',
+							textID: 'pallet-movements-report-remark-header',
+						},
 					];
 				default:
 					return [];
@@ -257,8 +268,24 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 		}),
 	);
 
-	popupHeaders$: Observable<Array<InventoryReportPopupHeader>> = this.pageMode$.pipe(
-		map(mode => {
+	tableHeight: string | number = '';
+	windowWidth = window.innerWidth;
+
+	users$ = new BehaviorSubject<Users[]>([]);
+
+	inventory$ = new BehaviorSubject<LikutWarehouseInventoryPopupWithScanInfo[]>([]);
+	inventoryMovements$ = new BehaviorSubject<LikutPaletteMovesAllInventory[]>([]);
+	inventoryPalletMovements$ = new BehaviorSubject<LikutPalletValidation[]>([]);
+
+	selectedLines$ = new BehaviorSubject<Array<LikutWarehouseInventoryPopupWithScanInfo>>([]);
+	selectedLinesPalletMovements$ = new BehaviorSubject<Array<LikutPaletteMoves>>([]);
+	selectedLinesPalletMovementsDisplay$ = combineLatest([this.selectedLinesPalletMovements$, this.users$]).pipe(
+		map(([lines, users]) => lines.map(line => ({ ...line, UserID: line.UserID + ' - ' + users.find(u => u.AgentID === line.UserID)?.UserName || '' }))),
+	);
+	shouldDisplayRemarkColumn$ = this.selectedLines$.pipe(map(lines => lines.some(l => l.Remark)));
+
+	popupHeaders$: Observable<Array<InventoryReportPopupHeader>> = combineLatest([this.pageMode$, this.shouldDisplayRemarkColumn$]).pipe(
+		map(([mode, hasRemarks]) => {
 			let textIDPrefix = 'inventory-report-';
 			let headers: Array<InventoryReportPopupHeader> = [
 				{
@@ -303,23 +330,18 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 				];
 			}
 
+			if (mode === 'inventory-report' && hasRemarks) {
+				headers = [
+					...headers,
+					{
+						key: 'Remark',
+						textID: 'remark-label',
+					},
+				];
+			}
+
 			return headers.map(header => ({ ...header, textID: textIDPrefix + header.textID }));
 		}),
-	);
-
-	tableHeight: string | number = '';
-	windowWidth = window.innerWidth;
-
-	users$ = new BehaviorSubject<Users[]>([]);
-
-	inventory$ = new BehaviorSubject<LikutWarehouseInventoryPopupWithScanInfo[]>([]);
-	inventoryMovements$ = new BehaviorSubject<LikutPaletteMovesAllInventory[]>([]);
-	inventoryPalletMovements$ = new BehaviorSubject<LikutPalletValidation[]>([]);
-
-	selectedLines$ = new BehaviorSubject<Array<LikutWarehouseInventoryPopupWithScanInfo>>([]);
-	selectedLinesPalletMovements$ = new BehaviorSubject<Array<LikutPaletteMoves>>([]);
-	selectedLinesPalletMovementsDisplay$ = combineLatest([this.selectedLinesPalletMovements$, this.users$]).pipe(
-		map(([lines, users]) => lines.map(line => ({ ...line, UserID: line.UserID + ' - ' + users.find(u => u.AgentID === line.UserID)?.UserName || '' }))),
 	);
 
 	selectedLinesDisplay$ = this.pageMode$.pipe(
@@ -367,7 +389,8 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 				}, {} as Record<string, LikutWarehouseInventoryDisplay>),
 				// instead of breaking the key -> value pairs abstraction for the table, we just patch the string with the PackQTY
 				// feel free to refactor this to a more readable solution
-			).map(v => ({ ...v, instock: v.instock + ' (' + v.PackQTY + ')' }));
+			);
+			// .map(v => ({ ...v, instock: v.instock + ' (' + v.PackQTY + ')' }));
 			return values;
 		}),
 	);
@@ -543,7 +566,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	shouldDisplayTotalPackAndInStock$ = this.pageMode$.pipe(map(mode => mode === 'inventory-report'));
 	totalLines$ = this.displayValuesPerPageMode$.pipe(map(values => values.length));
 	totalPackQTY$ = this.displayValues$.pipe(map(values => values.reduce((acc, curr) => acc + curr.PackQTY, 0)));
-	totalInStock$ = this.displayValues$.pipe(map(values => values.reduce((acc, curr) => acc + +curr.instock.slice(0, curr.instock.indexOf('(')), 0)));
+	totalInStock$ = this.displayValues$.pipe(map(values => values.reduce((acc, curr) => acc + curr.instock, 0)));
 
 	warehouses$ = merge(this.inventory$, this.inventoryMovements$, this.inventoryPalletMovements$).pipe(
 		filter(inventory => inventory.length > 0),
@@ -1142,7 +1165,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 					'מק"ט': b.ProductId,
 					פריט: b.ProductName,
 					מחסן: b.WarehouseID,
-					משטחים: b.instock.slice(0, b.instock.indexOf('(')),
+					משטחים: b.instock,
 					מלאי: b.PackQTY,
 					תוקף: this._util.formatAsDate(b.TokefDate, getFormatOptions('date')),
 				};

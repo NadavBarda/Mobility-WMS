@@ -2737,6 +2737,8 @@ input:disabled {
 	display: flex;
 	gap: 1em;
 	z-index: 1;
+	width:calc(100% - 1em);
+	justify-content:space-between;
 
 	&-to-left {
 		right: unset;

@@ -62,6 +62,9 @@
 											</button>
 											{{ data.isButton ? '' : data.isDate ? (line[data.key] | date : 'dd/MM/yy' : 'GMT') : line[data.key] }}
 										</td>
+										<!-- <td *ngIf="shouldDisplayRemarkColumn$ | async">
+											{{ line['Remark'] }}
+										</td> -->
 									</tr>
 								</tbody>
 							</table>

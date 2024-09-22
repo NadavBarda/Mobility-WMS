@@ -159,6 +159,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	isTruckModeActive = false;
 	isB2BAgent = false;
 	isB2BAgentNoPricesAndNoParameters = false;
+	isB2BAndCanSeeClientDocuments = false;
 	hasRallyanceReclamation = this._user.isRallyanceReclamator$.value;
 	rallyanceReclamationPath = RALLYANCE_RECLAMATION_APP_PATH;
 
@@ -1090,10 +1091,11 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.pipeADestroyer(this._b2b.isB2BAgent$).subscribe(value => {
 			this.isB2BAgent = value;
 			const B2BOptions = this._ss.CustomerInformation?.B2BOptions;
-			if (B2BOptions){
-				this.canSeeB2BReports = B2BOptions.includes('2') || B2BOptions.includes('4');
+			const B2BCanSeeMismachim = this._ss.CustomerInformation?.B2BCanSeeMismachim;
+			if (B2BOptions) {
+				this.canSeeB2BReports = B2BOptions.includes('2');
 			}
-			// this.canSeeB2BReports = this._ss.CustomerInformation
+			this.canSeeB2BReports ||= B2BCanSeeMismachim === '1';
 		});
 		this.pipeADestroyer(this._b2b.isB2BAgentNoPricesAndNoParameters$).subscribe(value => {
 			this.isB2BAgentNoPricesAndNoParameters = value;

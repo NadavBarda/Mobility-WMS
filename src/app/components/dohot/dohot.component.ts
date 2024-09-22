@@ -6,6 +6,8 @@ import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { icons } from 'src/app/Interfaces/assets';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { UserService } from 'src/app/services/user.service';
+import { environment } from 'src/environments/environment';
+import { MismachimService } from 'src/app/services/mismachim.service';
 
 type Icons = keyof typeof icons;
 
@@ -17,6 +19,7 @@ type Icons = keyof typeof icons;
 export class DohotComponent extends BaseComponent implements OnInit {
 	_user = inject(UserService);
 	private _router = inject(Router);
+	private _mismachim = inject(MismachimService);
 	constructor() {
 		super();
 	}
@@ -37,6 +40,9 @@ export class DohotComponent extends BaseComponent implements OnInit {
 	client = null;
 
 	logo = LOGO_TO_DISPLAY;
+
+	canSeeB2BOrders = false;
+	canSeeClientDocuments = false
 
 	readonly normalDohotItems: { text: string; icon: Icons; path: string }[] = [
 		{ icon: 'products', text: 'מוצרים', path: 'dohot-motzarim' },
@@ -62,6 +68,8 @@ export class DohotComponent extends BaseComponent implements OnInit {
 			}
 		}
 
+		this._mismachim.allMismachimClient = [];
+
 		if (this._ss.isMovingToDohot) this._ss.isMovingToDohot = false;
 
 		if (localStorage.getItem('Admin') !== null) {
@@ -75,10 +83,17 @@ export class DohotComponent extends BaseComponent implements OnInit {
 
 			this.isB2BL = this.Admin === 'b2bL';
 			this.isB2BLM = this.Admin === 'b2bLM';
+
+			this.canSeeClientDocuments = this._ss.CustomerInformation.B2BCanSeeMismachim === '1';
+			this.canSeeB2BOrders = this._ss.CustomerInformation.B2BOptions === '2';
 		}
 
 		if (localStorage.getItem('AgentId') === null) {
 			this._router.navigate(['clients']);
+		}
+
+		if (!this._ss.AgentIdConnected) {
+			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 		}
 
 		window.scrollTo(0, 0);
@@ -114,23 +129,26 @@ export class DohotComponent extends BaseComponent implements OnInit {
 		}
 	}
 
-	handleNavigation(route: 'debts' | 'branches' | 'dashboard') {
-		if (route) {
-			if (route === 'branches') {
-				this._router.navigate(['branches-lookup']);
-				return;
-			}
-			if (route === 'dashboard') {
-				this._router.navigate(['mobilitydashbord-B2B-autolux']);
-				return;
-			}
+	handleNavigation(route: 'debts' | 'branches' | 'dashboard' | 'mismachim') {
+		if (route === 'branches') {
+			this._router.navigate(['branches-lookup']);
+			return;
 		}
+		if (route === 'dashboard') {
+			this._router.navigate(['mobilitydashbord-B2B-autolux']);
+			return;
+		}
+
 		if (!this.client) {
 			alert('ישנה בעיה בקבלת נתוני לקוח, אנא נסה שנית מאוחר יותר');
 			return;
 		}
 
 		this._ss.OneClientInfo = this.client;
+		if (route === 'mismachim') {
+			this._router.navigate(['mismachim']);
+			return;
+		}
 		this._ss.AutoMoveHovot = 1;
 
 		this._router.navigate(['client-card']);

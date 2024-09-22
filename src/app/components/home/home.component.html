@@ -129,7 +129,7 @@
 						<div
 							class="menu__item"
 							tabindex="0"
-							*ngIf="_ss.CustomerInformation.B2BOptions === '2' && !isB2BAgentNoPricesAndNoParameters"
+							*ngIf="canSeeB2BReports && !isB2BAgentNoPricesAndNoParameters"
 							(click)="MoveToDohot('b2b')"
 							(keydown.enter)="MoveToDohot('b2b')"
 						>

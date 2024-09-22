@@ -154,13 +154,16 @@ export const defaultButtonsText = {
 	'inventory-report-palletID-label': 'משטח',
 	'inventory-report-tokef-label': 'תאריך תוקף',
 	'inventory-report-packQTY-label': 'כמות',
+	'inventory-report-remark-label': 'הערה',
 	'inventory-report-warehouse-select-label': 'מחסנים',
 	'inventory-report-request-error': 'לא ניתן להציג את המלאי',
 	'inventory-report-productID-header': 'מק"ט',
 	'inventory-report-product-name-header': 'שם פריט',
 	'inventory-report-warehouse-header': 'מחסן',
 	'inventory-report-quantity-header': 'מלאי',
+	'inventory-report-instock-header': 'משטחים',
 	'inventory-report-tokef-header': 'תוקף',
+	'inventory-report-remark-header': 'הערה',
 
 	//all-inventory-report
 	'all-inventory-report': 'ספירות מלאי',
@@ -185,6 +188,7 @@ export const defaultButtonsText = {
 	'pallet-movements-report-count-label': 'סוג תנועה',
 	'pallet-movements-report-move-date-label': 'תאריך',
 	'pallet-movements-report-userID-label': 'משתמש',
+	'pallet-movements-report-remark-header': 'הערה',
 
 	//warehouse-manage
 	'warehouse-manage': 'ניהול מחסנים',
