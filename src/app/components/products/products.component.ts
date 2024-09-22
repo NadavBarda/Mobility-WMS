@@ -502,7 +502,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	readonly isProduction = environment.production;
 	readonly isTestEnvForPictureSnapScroll = location.href.includes('test.mobilityltd') || !this.isProduction;
-	readonly useBermanIcons = this._ss.CustomerInformation?.UseBermanIcons === '1' || !this.isProduction;
+	readonly useBermanIcons = this._ss.CustomerInformation?.BermanIcons === '1' || !this.isProduction;
 
 	// StoreService Locals
 	HideStock: string = this._ss.CustomerInformation.HideStock;
