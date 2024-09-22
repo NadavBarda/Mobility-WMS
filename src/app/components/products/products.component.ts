@@ -524,7 +524,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	readonly wizmivzaBerman = `${this.CustImageDomain}/wizmivza-berman.png`;
 	readonly mobmivzaBerman = `${this.CustImageDomain}/mobmivza-berman.png`;
-	readonly basketBerman = `${this.CustImageDomain}/basket-berman.png`;
+	readonly basketBerman = `${this.CustImageDomain}/basket-berman.svg`;
 	readonly placeholderBerman = `${this.CustImageDomain}/placeholder-berman.png`;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
