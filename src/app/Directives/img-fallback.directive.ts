@@ -3,6 +3,7 @@ import { StoreService } from '../services/store.service';
 import { decompress } from 'lz-string';
 import { MOBILITY_LOGO } from '../Utility/constants';
 import { LOGO_TO_DISPLAY } from 'src/startup';
+import { environment } from 'src/environments/environment';
 
 @Directive({
 	selector: '[appFallbackSrc]',
@@ -21,6 +22,9 @@ export class FallbacksrcDirective {
 
 		if (this._ss.CustomerInformation.DisplayLogo === '1') {
 			this.fallbackSrc = `${this._ss.CustomerInformation.CustImageDomain}/companylogo.jpg`;
+		}
+		if (this._ss.CustomerInformation.DisplayLogo === '2') {
+			this.fallbackSrc = `${this._ss.CustomerInformation.CustImageDomain}/placeholder-berman.png`;
 		}
 	}
 

@@ -502,6 +502,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	readonly isProduction = environment.production;
 	readonly isTestEnvForPictureSnapScroll = location.href.includes('test.mobilityltd') || !this.isProduction;
+	readonly useBermanIcons = this._ss.CustomerInformation?.UseBermanIcons === '1' || !this.isProduction;
 
 	// StoreService Locals
 	HideStock: string = this._ss.CustomerInformation.HideStock;
@@ -520,6 +521,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	readonly hatamLogo = `${this.CustImageDomain}/hatam.png`;
 	readonly hatamText = `ללא חשש קיטניות`;
 	readonly hatamTextPNG = 'assets/images/pngs/hatamText.png';
+
+	readonly wizmivzaBerman = `${this.CustImageDomain}/wizmivza-berman.png`;
+	readonly mobmivzaBerman = `${this.CustImageDomain}/mobmivza-berman.png`;
+	readonly basketBerman = `${this.CustImageDomain}/basket-berman.png`;
+	readonly placeholderBerman = `${this.CustImageDomain}/placeholder-berman.png`;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
