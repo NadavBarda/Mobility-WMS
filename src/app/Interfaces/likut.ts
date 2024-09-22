@@ -479,6 +479,7 @@ export type LikutWarehouseInventoryResponse = {
 	ProductId: string | null;
 	PackQTY: number;
 	Color: string | null;
+	Remark?: string | null;
 };
 
 export type LikutWarehouseInventoryDisplay = {
