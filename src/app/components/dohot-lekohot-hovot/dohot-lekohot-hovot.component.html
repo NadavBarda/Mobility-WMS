@@ -52,7 +52,7 @@
 					<strong style="direction: ltr">{{ this.checkedArray$ | async | number : '1.0-2' : 'en-US' }}</strong>
 				</div>
 				<div class="box button gap flex justify-center">
-					<button mat-raised-button color="primary" (click)="newStyle = !newStyle">החלף עיצוב</button>
+					<button mat-raised-button color="primary" (click)="changeStyle()">החלף עיצוב</button>
 					<app-excel-button *ngIf="!newStyle"></app-excel-button>
 				</div>
 			</div>

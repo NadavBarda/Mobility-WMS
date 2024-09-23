@@ -196,7 +196,7 @@ import { ReclamationFinishImageContainerComponent } from './components/reclamati
 import { ReclamationFinishImageUploadComponent } from './components/reclamation-finish/reclamation-finish-image-container/reclamation-finish-image-upload/reclamation-finish-image-upload.component';
 import { LocaleService } from './services/locale.service';
 import { LikutWarehouseReportsWithDatepickerComponent } from './components/likut-warehouse-reports-with-datepicker/likut-warehouse-reports-with-datepicker.component';
-import { ReflectingArrowComponent } from './components/reflecting-arrow/reflecting-arrow.component';
+import { TrendArrowComponent } from './components/trend-arrow/trend-arrow.component';
 
 @NgModule({
 	declarations: [
@@ -374,7 +374,7 @@ import { ReflectingArrowComponent } from './components/reflecting-arrow/reflecti
 		ReclamationFinishImageContainerComponent,
 		ReclamationFinishImageUploadComponent,
 		LikutWarehouseReportsWithDatepickerComponent,
-  ReflectingArrowComponent,
+		TrendArrowComponent,
 	],
 	imports: [
 		BrowserModule,

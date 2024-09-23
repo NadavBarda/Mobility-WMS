@@ -92,9 +92,11 @@
 						<!-- <td class="report-table__table-body-name">{{b.Yy1}}</td> -->
 						<td class="report-table__table-body-name">{{ b.cl }}</td>
 						<td class="report-table__table-body-name">{{ b.cn }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ b.Tot | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ b.Tot | number : '1.0-2' }}<app-trend-arrow [number1]="b.Tot" [number2]="b.Ltot"></app-trend-arrow></td>
 						<td class="report-table__table-body-name" dir="ltr">{{ b.Ltot | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ b.ahuz && b.Ltot > 0 ? (b.ahuz | number : '1.0-2' : 'en-US') + '%' : 0 }}</td>
+						<td class="report-table__table-body-name" dir="ltr">
+							{{ b.ahuz && b.Ltot > 0 ? (b.ahuz | number : '1.0-2' : 'en-US') : 0 }}<app-trend-arrow [number1]="b.Tot" [number2]="b.Ltot"></app-trend-arrow>
+						</td>
 						<td class="report-table__table-body-name" *ngIf="HasMultipleCompanys > 1">{{ b.cm }}</td>
 					</tr>
 				</tbody>
@@ -173,7 +175,7 @@
 						<td class="report-table__table-body-name" style="width: 150px">{{ b.Mm1 }}</td>
 						<td class="report-table__table-body-name" style="width: 150px; position: relative" dir="ltr">
 							{{ b.Tot | number : '1.0-2' }}
-							<img *ngIf="b.ahuz !== 0 && b.Mm1 <= month + 1" [src]="b.ahuz < 100 ? '../../../assets/images/arrow-down-red.svg' : '../../../assets/images/arrow-up-green.svg'" class="arrow" />
+							<app-trend-arrow *ngIf="b.ahuz !== 0 && b.Mm1 <= month + 1" [number1]="b.Tot" [number2]="b.Ltot" [absolute]="true"></app-trend-arrow>
 						</td>
 						<td class="report-table__table-body-name" style="width: 150px" dir="ltr">{{ b.Ltot | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name" style="width: 150px" dir="ltr">{{ b.ahuz && b.Ltot > 0 ? (b.ahuz | number : '1.0-2' : 'en-US') + '%' : 0 }}</td>
@@ -203,7 +205,7 @@
 						<td class="report-table__table-body-name" style="width: 150px; position: relative" dir="ltr">
 							{{ b.Tot ? (b.Tot | number : '1.0-2') : 'אין נתון' }}
 
-							<img *ngIf="b.ahuz !== 0 && b.Mm1 <= month + 1" [src]="b.ahuz < 100 ? '../../../assets/images/arrow-down-red.svg' : '../../../assets/images/arrow-up-green.svg'" class="arrow" />
+							<app-trend-arrow *ngIf="b.ahuz !== 0 && b.Mm1 <= month + 1" [number1]="b.Tot" [number2]="b.Ltot" [absolute]="true"></app-trend-arrow>
 						</td>
 						<td class="report-table__table-body-name" dir="ltr">{{ (b.Yaad1 && b.Yaad1 | number : '1.0-2') || 'אין נתון' }}</td>
 						<td class="report-table__table-body-name" dir="ltr">{{ (b.advancementPercentage && b.advancementPercentage | number : '1.0-2') || 'אין נתון' }}</td>
