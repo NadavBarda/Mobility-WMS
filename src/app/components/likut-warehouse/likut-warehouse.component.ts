@@ -4,7 +4,7 @@ import { FormBuilder, FormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { BehaviorSubject, map, Subject, take } from 'rxjs';
-import { icons } from 'src/app/Interfaces/assets';
+import { icons } from 'src/app/Utility/assets';
 import { LikutDialogDataInput } from 'src/app/Interfaces/likut';
 import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
 import { AllLikutWarehouseActions, LikutWarehouseService } from 'src/app/services/likut-warehouse.service';

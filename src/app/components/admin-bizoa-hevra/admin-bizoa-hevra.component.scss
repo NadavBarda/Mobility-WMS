@@ -632,6 +632,7 @@
 	position: relative;
 	opacity: 1;
 	transition: all 0.2s;
+	justify-content: space-evenly;
 }
 
 .report-table__table-head :not(.sortable-clickable)::before {

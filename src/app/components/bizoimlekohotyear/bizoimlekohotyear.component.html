@@ -47,8 +47,12 @@
 		</div> -->
 		<div class="flex-row no-print" style="position: relative">
 			<div class="box">
-				<ng-container *ngTemplateOutlet="excelButton"></ng-container>
-				<!-- <app-print-button></app-print-button> -->
+				<mat-form-field color="primary" appearance="fill" dir="rtl" style="text-align: right" *ngIf="isInAdminPage">
+					<mat-label dir="rtl">סוכנים</mat-label>
+					<mat-select dir="rtl" [formControl]="agentsControl" multiple (valueChange)="handleMatSelectChange($event)">
+						<mat-option *ngFor="let a of agents" value="{{ a.id }}">{{ a.id + ' - ' + a.name }}</mat-option>
+					</mat-select>
+				</mat-form-field>
 			</div>
 			<div class="box">
 				<b>סה"כ</b>
@@ -63,12 +67,8 @@
 				</span>
 			</div>
 			<div class="box">
-				<mat-form-field color="primary" appearance="fill" dir="rtl" style="text-align: right" *ngIf="isInAdminPage">
-					<mat-label dir="rtl">סוכנים</mat-label>
-					<mat-select dir="rtl" [formControl]="agentsControl" multiple (valueChange)="handleMatSelectChange($event)">
-						<mat-option *ngFor="let a of agents" value="{{ a.id }}">{{ a.id + ' - ' + a.name }}</mat-option>
-					</mat-select>
-				</mat-form-field>
+				<ng-container *ngTemplateOutlet="excelButton"></ng-container>
+				<!-- <app-print-button></app-print-button> -->
 			</div>
 		</div>
 
@@ -135,15 +135,11 @@
 <!-- start report table markup -->
 <section class="report-table" *ngIf="SecondPage === true">
 	<div class="content">
-		<div class="report-table__row report-table__row_between no-print" style="margin-top: 100px; text-align: center">
+		<div class="report-table__row report-table__row_between no-print" style="margin-top: 100px; text-align: center; font-size: 18px">
 			{{ currentClientNameAndID }}
 		</div>
 
 		<div class="flex-row no-print" style="position: relative">
-			<div class="box">
-				<ng-container *ngTemplateOutlet="excelButton"></ng-container>
-				<!-- <app-print-button></app-print-button> -->
-			</div>
 			<div class="box">
 				<b>סה"כ</b>
 				<span>
@@ -155,6 +151,9 @@
 				<span>
 					{{ bizoimEachAverage$ | async | number : '1.0-2' }}
 				</span>
+			</div>
+			<div class="box">
+				<ng-container *ngTemplateOutlet="excelButton"></ng-container>
 			</div>
 		</div>
 
@@ -224,10 +223,6 @@
 	<div class="content">
 		<div class="flex-row m-top no-print" style="position: relative">
 			<div class="box">
-				<ng-container *ngTemplateOutlet="excelButton"></ng-container>
-				<!-- <app-print-button></app-print-button> -->
-			</div>
-			<div class="box">
 				<b>סה"כ</b>
 				<span>
 					{{ bizoimEach2Total$ | async | number : '1.0-2' }}
@@ -238,6 +233,9 @@
 				<span>
 					{{ bizoimEach2Average$ | async | number : '1.0-2' }}
 				</span>
+			</div>
+			<div class="box">
+				<ng-container *ngTemplateOutlet="excelButton"></ng-container>
 			</div>
 			<!-- <div class="box">
         <mat-form-field color="primary" appearance="fill" dir="rtl">

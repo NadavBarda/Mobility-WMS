@@ -3,7 +3,7 @@ import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatIconRegistry } from '@angular/material/icon';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { icons } from 'src/app/Interfaces/assets';
+import { icons } from 'src/app/Utility/assets';
 import { ClientExtraData } from 'src/app/Interfaces/SQL-reports-responses';
 
 @Component({

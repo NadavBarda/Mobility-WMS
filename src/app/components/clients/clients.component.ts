@@ -49,6 +49,7 @@ import { LOGO_TO_DISPLAY } from 'src/startup';
 import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 import { ClientService } from 'src/app/services/client.service';
 import { LoadingService } from 'src/app/services/loading.service';
+import { icons } from 'src/app/Utility/assets';
 
 export const TEUDA_TYPES = [
 	DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -247,6 +248,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	isProduction = environment.production;
 	isDevelopmentWithTestUser = !this.isProduction && this._ss.CustomerInformation?.CustNum === '.30000';
+
+	readonly arrowUp = icons['arrow-up'];
+	readonly arrowDown = icons['arrow-down'];
 
 	async ngOnInit() {
 		if (!this._storage.getAndParseFromStorage('AllClients', { onlyCheckIfExist: true })) {

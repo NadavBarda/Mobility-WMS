@@ -79,7 +79,7 @@
 					<h3 class="performance-line clickable" *ngIf="bizoimOfMonth" (click)="router.navigate(['dohot-bizoim-agent'])">
 						ביצועים החודש:
 						<span style="position: relative">
-							<img *ngIf="bizoimReflect" [src]="bizoimReflect === 'down' ? '../../../assets/images/arrow-down-red.svg' : '../../../assets/images/arrow-up-green.svg'" class="arrow" />
+							<img *ngIf="bizoimReflect" [src]="bizoimReflect === 'down' ? arrowDown : arrowUp" class="arrow" />
 							{{ bizoimOfMonth | number : '1.0-2' }}
 						</span>
 					</h3>

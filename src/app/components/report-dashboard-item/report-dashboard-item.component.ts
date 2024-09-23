@@ -1,7 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { StoreService } from 'src/app/services/store.service';
-import { icons } from 'src/app/Interfaces/assets';
+import { icons } from 'src/app/Utility/assets';
 
 export type ReportDashboardItemInput = {
 	path: string | string[];

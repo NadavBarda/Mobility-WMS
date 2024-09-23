@@ -28,6 +28,9 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 	@Input() mismachim: MismachimEach[] = [];
 	@Input() productIDToScrollTo: string;
 	@Input() doctypeName = '';
+	@Input() Client_Name = '';
+	@Input() Client_Id = '';
+	@Input() ClientEmail = '';
 
 	constructor(
 		public _ss: StoreService,
@@ -101,6 +104,9 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 			return;
 		}
 
+		this.Client_Name ||= this._ss.OneClientInfo?.Client_Name || '';
+		this.Client_Id ||= this._ss.OneClientInfo?.ClientId || '';
+
 		if (!this._ss.AllProductsFromLocalStorage) {
 			const allProducts = localStorage.getItem('AllProducts');
 
@@ -119,7 +125,7 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 
 		this.showItemInPack = this._ss.CustomerInformation.HideQuantityInPack !== '1';
 
-		this.clientHasEmail = !!this.OneClientInfo.CustEMail || !!this.OneClientInfo.CustEmail || false;
+		this.clientHasEmail = !!this.OneClientInfo?.CustEMail || !!this.OneClientInfo?.CustEmail || false;
 
 		if (this.clientHasEmail) {
 			this.emailRadios.setValue('client');
@@ -155,6 +161,9 @@ export class MismachimeachComponent implements OnInit, AfterViewInit {
 		if (this.mismachim.length) {
 			this.EachClientEachOrder = this.mismachim;
 			this.EachClientEachOrder$.next(this.EachClientEachOrder);
+			this.Client_Name = this.EachClientEachOrder[0].Client_Name;
+			this.Client_Id = this.EachClientEachOrder[0].DocCustCode;
+			this.ClientEmail = '';
 			this.markAndSetUpInitialValues();
 			return;
 		}

@@ -42,17 +42,17 @@
 				<div class="box" *ngIf="!Sixth">
 					<b>סה"כ</b>
 					<span>
-						{{ displayTotal$ | async | number : '1.0-2' }}
+						{{ displayTotal$ | async | number : '1.0-0' }}
 					</span>
 				</div>
 				<div class="box" *ngIf="!Second && !Sixth">
-					<b>ממוצע</b>
+					<b>ממוצע {{ First ? ' חודשי' : '' }}</b>
 					<span>
-						{{ displayAverage$ | async | number : '1.0-2' }}
+						{{ displayAverage$ | async | number : '1.0-0' }}
 					</span>
 				</div>
 				<div class="box">
-					<app-excel-button *ngIf="!First" [filename]="excelFilename$ | async"></app-excel-button>
+					<app-excel-button [filename]="excelFilename$ | async"></app-excel-button>
 				</div>
 			</div>
 		</div>
@@ -81,7 +81,7 @@
 						<th class="report-table__table-head-name" style="width: 150px" *ngIf="hasAgentsGoals">יעד שנתי</th>
 						<th class="report-table__table-head-name" *ngIf="hasAgentsGoals" style="width: 150px">קצב התקדמות</th>
 						<th class="report-table__table-head-name" style="width: 150px">מכירות אשתקד</th>
-						<th class="report-table__table-head-name" style="width: 150px">גידול שנתי</th>
+						<th class="report-table__table-head-name" style="width: 150px">אחוז שינוי</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
@@ -98,11 +98,11 @@
 								></button>
 							</div>
 						</td>
-						<td class="report-table__table-body-name">{{ a.tot | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name"><img class="arrow" style="position: static; height: auto" [src]="a.ltot > a.tot ? arrowDown : arrowUp" />{{ a.tot | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name" *ngIf="hasAgentsGoals">{{ a.currentYearGoal ? (a.currentYearGoal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
-						<td class="report-table__table-body-name" *ngIf="hasAgentsGoals">{{ a.advancementPercentage ? (a.advancementPercentage | number : '1.0-2' : 'en-US') + '%' : 'אין נתון עדיין' }}</td>
+						<td class="report-table__table-body-name" *ngIf="hasAgentsGoals">{{ a.advancementPercentage ? (a.advancementPercentage | number : '1.0-2' : 'en-US') : 'אין נתון עדיין' }}</td>
 						<td class="report-table__table-body-name">{{ a.ltot | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name">{{ +a.ahuz ? (a.ahuz | number : '1.0-2' : 'en-US') + '%' : a.ahuz }}</td>
+						<td class="report-table__table-body-name">{{ +a.ahuz ? (a.ahuz | number : '1.0-2' : 'en-US') : a.ahuz }}</td>
 					</tr>
 				</tbody>
 			</table>
@@ -118,7 +118,7 @@
 							קצב התקדמות
 						</th>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'lastYearTotal' : 'ltot', 'Second')">מכירות אשתקד</th>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'growthPercentage' : 'ahuz', 'Second')">גידול שנתי</th>
+						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'growthPercentage' : 'ahuz', 'Second')">אחוז שינוי</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body" *ngIf="!hasAgentsGoals; else goalsTableBlockSecond">
@@ -127,7 +127,7 @@
 						<td class="report-table__table-body-name">{{ a.ag + (a.agn ? ' - ' + a.agn : '') }}</td>
 						<td class="report-table__table-body-name">{{ a.tot | number : '1.0-2' : 'en-US' }}</td>
 						<td class="report-table__table-body-name">{{ a.ltot | number : '1.0-2' : 'en-US' }}</td>
-						<td class="report-table__table-body-name" data-t="n" [attr.data-v]="a.ahuz">{{ +a.ahuz ? (a.ahuz | number : '1.0-2' : 'en-US') + '%' : a.ahuz }}</td>
+						<td class="report-table__table-body-name" data-t="n" [attr.data-v]="a.ahuz">{{ +a.ahuz ? (a.ahuz | number : '1.0-2' : 'en-US') : a.ahuz }}</td>
 					</tr>
 				</tbody>
 				<ng-template #goalsTableBlockSecond>
@@ -137,9 +137,9 @@
 							<td class="report-table__table-body-name">{{ a.AgentCode + (a.AgentName ? ' - ' + a.AgentName : '') }}</td>
 							<td class="report-table__table-body-name">{{ a.total | number : '1.0-2' }}</td>
 							<td class="report-table__table-body-name">{{ a.currentYearGoal ? (a.currentYearGoal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
-							<td class="report-table__table-body-name">{{ a.advancementPercentage ? ((a.advancementPercentage | number : '1.0-2') || 0) + '%' : 'אין נתון עדיין' }}</td>
+							<td class="report-table__table-body-name">{{ a.advancementPercentage ? (a.advancementPercentage | number : '1.0-2') || 0 : 'אין נתון עדיין' }}</td>
 							<td class="report-table__table-body-name">{{ a.lastYearTotal | number : '1.0-2' }}</td>
-							<td class="report-table__table-body-name">{{ a.growthPercentage ? (a.growthPercentage | number : '1.0-2') + '%' : 'אין נתון עדיין' }}</td>
+							<td class="report-table__table-body-name">{{ a.growthPercentage ? (a.growthPercentage | number : '1.0-2') : 'אין נתון עדיין' }}</td>
 						</tr>
 					</tbody>
 				</ng-template>
@@ -162,7 +162,7 @@
 						<td class="report-table__table-body-name" style="width: 150px">{{ a.mm }}</td>
 						<td class="report-table__table-body-name" style="width: 150px">{{ a.tot | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name" style="width: 150px">{{ a.ltot | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name" style="width: 150px">{{ +a.ahuz ? (a.ahuz | number : '1.0-2' : 'en-US') + '%' : a.ahuz }}</td>
+						<td class="report-table__table-body-name" style="width: 150px">{{ +a.ahuz ? (a.ahuz | number : '1.0-2' : 'en-US') : a.ahuz }}</td>
 						<td class="report-table__table-body-name" style="width: 150px" *ngIf="ShowCompanys && ShowCompanys.length > 1">{{ a.cm }}</td>
 					</tr>
 				</tbody>
@@ -173,10 +173,10 @@
 							<td class="report-table__table-body-name" style="width: 100px" dir="ltr">{{ a.Tot | number : '1.0-2' }}</td>
 							<td class="report-table__table-body-name" style="width: 100px" dir="ltr">{{ a.currentYearGoal ? (a.currentYearGoal | number : '1.0-2') : 'אין נתונים עדיין' }}</td>
 							<td class="report-table__table-body-name" style="width: 100px" dir="ltr">
-								{{ a.growthPercentage ? (a.growthPercentage | number : '1.0-2' : 'en-US') + '%' : 'אין נתונים עדיין' }}
+								{{ a.growthPercentage ? (a.growthPercentage | number : '1.0-2' : 'en-US') : 'אין נתונים עדיין' }}
 							</td>
 							<td class="report-table__table-body-name" style="width: 100px" dir="ltr">{{ a.Ltot | number : '1.0-2' }}</td>
-							<td class="report-table__table-body-name" style="width: 100px" dir="ltr">{{ +a.Ahuz ? (a.Ahuz | number : '1.0-2' : 'en-US') + '%' : a.Ahuz }}</td>
+							<td class="report-table__table-body-name" style="width: 100px" dir="ltr">{{ +a.Ahuz ? (a.Ahuz | number : '1.0-2' : 'en-US') : a.Ahuz }}</td>
 							<td class="report-table__table-body-name" style="width: 100px" dir="ltr" *ngIf="ShowCompanys && ShowCompanys.length > 1">{{ a.cm }}</td>
 						</tr>
 					</tbody>
@@ -200,7 +200,7 @@
 						<td class="report-table__table-body-name">{{ a.cn }}</td>
 						<td class="report-table__table-body-name">{{ a.tot | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name">{{ a.ltot | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ a.ahuz ? (a.ahuz | number : '1.0-2' : 'en-US') + '%' : a.ahuz }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ a.ahuz ? (a.ahuz | number : '1.0-2' : 'en-US') : a.ahuz }}</td>
 						<td class="report-table__table-body-name" *ngIf="ShowCompanys && ShowCompanys.length > 1">{{ a.CompanyName || a.cm }}</td>
 					</tr>
 				</tbody>
@@ -239,7 +239,7 @@
 						<td class="report-table__table-body-name">{{ b.pn }}</td>
 						<td class="report-table__table-body-name">{{ b.prc | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name">{{ b.qu }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ +b.ds ? (b.ds | number : '1.0-2' : 'en-US') + '%' : b.ds }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ +b.ds ? (b.ds | number : '1.0-2' : 'en-US') : b.ds }}</td>
 					</tr>
 				</tbody>
 			</table>

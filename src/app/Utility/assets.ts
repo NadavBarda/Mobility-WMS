@@ -12,4 +12,6 @@ export const icons = {
 	'inventory-scan': '/assets/images/inventory-scan.svg',
 	'pallet-info': '/assets/images/inventory-scan.svg',
 	info: '/assets/images/shop-return/info-icon.svg',
+	'arrow-down': '/assets/images/arrow-down-red.svg',
+	'arrow-up': '/assets/images/arrow-up-green.svg',
 } as const;

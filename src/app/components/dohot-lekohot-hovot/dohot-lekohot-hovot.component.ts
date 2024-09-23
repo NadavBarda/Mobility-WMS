@@ -11,9 +11,9 @@ import { HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
 import { DohotService } from 'src/app/services/dohot.service';
 
 @Component({
-	selector: 'app-dohotlekohothovot',
-	templateUrl: './dohotlekohothovot.component.html',
-	styleUrls: ['./dohotlekohothovot.component.scss'],
+	selector: 'app-dohot-lekohot-hovot',
+	templateUrl: './dohot-lekohot-hovot.component.html',
+	styleUrls: ['./dohot-lekohot-hovot.component.scss'],
 })
 export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	_dohot = inject(DohotService);
@@ -62,7 +62,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 
 	TotalArray = 0;
 
-	newStyle = true;
+	newStyle = this._dohot.dohotLekohotHovotStyle === 'summed';
 
 	checkedArray = [];
 	checkedArray$ = new BehaviorSubject(this.checkedArray.reduce((prev, curr) => prev + curr.COD, 0));
@@ -214,6 +214,11 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
+	}
+
+	changeStyle() {
+		this._dohot.changeStyle();
+		this.newStyle = !this.newStyle;
 	}
 
 	handleSetLongestName() {
