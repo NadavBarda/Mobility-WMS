@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
-import { icons } from 'src/app/Interfaces/assets';
+import { icons } from 'src/app/Utility/assets';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { UserService } from 'src/app/services/user.service';
 import { environment } from 'src/environments/environment';
@@ -42,9 +42,9 @@ export class DohotComponent extends BaseComponent implements OnInit {
 	logo = LOGO_TO_DISPLAY;
 
 	canSeeB2BOrders = false;
-	canSeeClientDocuments = false
+	canSeeClientDocuments = false;
 
-	readonly normalDohotItems: { text: string; icon: Icons; path: string }[] = [
+	normalDohotItems: { text: string; icon: Icons; path: string }[] = [
 		{ icon: 'products', text: 'מוצרים', path: 'dohot-motzarim' },
 		{ icon: 'performence', text: 'ביצועים', path: 'dohot-bizoim' },
 		{ icon: 'customers', text: 'לקוחות', path: 'dohot-lekohot' },
@@ -67,6 +67,8 @@ export class DohotComponent extends BaseComponent implements OnInit {
 				this.client = client || allClients[0];
 			}
 		}
+
+		this.normalDohotItems = this.normalDohotItems.filter(item => !this._ss.blockPaths[item.path]);
 
 		this._mismachim.allMismachimClient = [];
 

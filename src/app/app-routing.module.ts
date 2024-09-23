@@ -30,7 +30,7 @@ import { DohotbizoimlekohotComponent } from './components/dohotbizoimlekohot/doh
 import { DohotdinamicagentComponent } from './components/dohotdinamicagent/dohotdinamicagent.component';
 import { DohotlekohotComponent } from './components/dohotlekohot/dohotlekohot.component';
 import { DohotlekohotbydateComponent } from './components/dohotlekohotbydate/dohotlekohotbydate.component';
-import { DohotlekohothovotComponent } from './components/dohotlekohothovot/dohotlekohothovot.component';
+import { DohotlekohothovotComponent } from './components/dohot-lekohot-hovot/dohot-lekohot-hovot.component';
 import { DohotmotzarimComponent } from './components/dohotmotzarim/dohotmotzarim.component';
 import { DohotmotzarimmlayComponent } from './components/dohotmotzarimmlay/dohotmotzarimmlay.component';
 import { DohotmotzarimreverseComponent } from './components/dohotmotzarimreverse/dohotmotzarimreverse.component';

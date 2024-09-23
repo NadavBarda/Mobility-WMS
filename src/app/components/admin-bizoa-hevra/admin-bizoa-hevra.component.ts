@@ -6,6 +6,7 @@ import { UtilService } from 'src/app/services/util.service';
 import { ReturnHebrewDatePipe } from 'src/app/Pipes/return-date-hebrew.pipe';
 import { BaseComponent } from '../base-component/base.component';
 import { sumOfKeyInData } from 'src/app/Utility/functions';
+import { icons } from 'src/app/Utility/assets';
 
 const SecondValues = ['ag', 'cm', 'tot', 'ltot', 'ahuz', 'AgentCode', 'total', 'currentYearGoal', 'growthPercentage', 'lastYearTotal', 'advancementPercentage', 'CompanyName'] as const;
 const ThirdValues = ['mm', 'tot', 'ltot', 'ahuz', 'cm', 'MM', 'Tot', 'currentYearGoal', 'Ltot', 'Ahuz'] as const;
@@ -88,6 +89,9 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 	title$: Observable<string>;
 	showSearch$: Observable<boolean>;
 	@ViewChild('secondTable') secondTable: ElementRef<HTMLTableElement>;
+
+	readonly arrowUp = icons['arrow-up'];
+	readonly arrowDown = icons['arrow-down'];
 
 	async ngOnInit() {
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {

@@ -20,7 +20,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ClientExtraDataComponent } from './client-extra-data/client-extra-data.component';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MatIconRegistry } from '@angular/material/icon';
-import { icons } from 'src/app/Interfaces/assets';
+import { icons } from 'src/app/Utility/assets';
 
 @Component({
 	selector: 'app-clientcard',

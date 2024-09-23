@@ -24,7 +24,7 @@ import { DohotteudoteachComponent } from './components/dohotteudoteach/dohotteud
 import { DohotmotzarimComponent } from './components/dohotmotzarim/dohotmotzarim.component';
 import { DohotmotzarimmlayComponent } from './components/dohotmotzarimmlay/dohotmotzarimmlay.component';
 import { DohotlekohotComponent } from './components/dohotlekohot/dohotlekohot.component';
-import { DohotlekohothovotComponent } from './components/dohotlekohothovot/dohotlekohothovot.component';
+import { DohotlekohothovotComponent } from './components/dohot-lekohot-hovot/dohot-lekohot-hovot.component';
 import { GraphComponent } from './components/graph/graph.component';
 import { DohotBizoimComponent } from './components/dohot-bizoim/dohot-bizoim.component';
 import { DohotBizoimAgentComponent } from './components/dohot-bizoim-agent/dohot-bizoim-agent.component';
@@ -196,6 +196,7 @@ import { ReclamationFinishImageContainerComponent } from './components/reclamati
 import { ReclamationFinishImageUploadComponent } from './components/reclamation-finish/reclamation-finish-image-container/reclamation-finish-image-upload/reclamation-finish-image-upload.component';
 import { LocaleService } from './services/locale.service';
 import { LikutWarehouseReportsWithDatepickerComponent } from './components/likut-warehouse-reports-with-datepicker/likut-warehouse-reports-with-datepicker.component';
+import { TrendArrowComponent } from './components/trend-arrow/trend-arrow.component';
 
 @NgModule({
 	declarations: [
@@ -372,7 +373,8 @@ import { LikutWarehouseReportsWithDatepickerComponent } from './components/likut
 		VanSalePrintsComponent,
 		ReclamationFinishImageContainerComponent,
 		ReclamationFinishImageUploadComponent,
-  LikutWarehouseReportsWithDatepickerComponent,
+		LikutWarehouseReportsWithDatepickerComponent,
+		TrendArrowComponent,
 	],
 	imports: [
 		BrowserModule,

@@ -52,7 +52,7 @@
 					<strong style="direction: ltr">{{ this.checkedArray$ | async | number : '1.0-2' : 'en-US' }}</strong>
 				</div>
 				<div class="box button gap flex justify-center">
-					<button mat-raised-button color="primary" (click)="newStyle = !newStyle">החלף עיצוב</button>
+					<button mat-raised-button color="primary" (click)="changeStyle()">החלף עיצוב</button>
 					<app-excel-button *ngIf="!newStyle"></app-excel-button>
 				</div>
 			</div>
@@ -64,7 +64,7 @@
 					</div>
 					<mat-divider vertical="true"></mat-divider>
 					<div class="box" style="border: none">
-						<button mat-raised-button color="primary" (click)="newStyle = !newStyle">החלף עיצוב</button>
+						<button mat-raised-button color="primary" (click)="changeStyle()">החלף עיצוב</button>
 					</div>
 					<div class="box button" *ngIf="!newStyle">
 						<app-excel-button></app-excel-button>
@@ -139,11 +139,17 @@
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let ac of AllClients; trackBy: trackBy" style="cursor: pointer" id="Client{{ ac.ClientId }}">
 						<td class="report-table__table-body-code">{{ ac.ClientId }}</td>
-						<td class="report-table__table-body-name" (click)="navigateToHovot($event, ac.ClientId, ac.company)">
+						<td class="report-table__table-body-name" (click)="handleOpenPopup($event, ac)">
 							{{ ac.Client_Name }}
 						</td>
 						<td class="report-table__table-body-quantity" *ngIf="withSingleAgentQuery" dir="rtl">{{ ac.CustAgentCode }} - {{ ac.AgentName }}</td>
-						<td class="report-table__table-body-quantity" [style.fontWeight]="ac.COD < 0 ? '700' : null" [style.color]="ac.COD < 0 ? 'red' : null" dir="ltr">
+						<td
+							class="report-table__table-body-quantity"
+							[style.fontWeight]="ac.COD < 0 ? '700' : null"
+							[style.color]="ac.COD < 0 ? 'red' : null"
+							dir="ltr"
+							(click)="navigateToHovot($event, ac.ClientId, ac.company)"
+						>
 							{{ ac.COD | number : '1.0-2' }}
 						</td>
 						<td class="report-table__table-body-quantity" dir="ltr">{{ ac.CMC | number : '1.0-2' }}</td>

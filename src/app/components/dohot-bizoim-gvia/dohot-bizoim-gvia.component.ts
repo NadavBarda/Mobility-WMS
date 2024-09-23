@@ -44,6 +44,8 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 
 	isInAdminPage = location.href.includes('admin');
 
+	title = this.isInAdminPage ? 'ביצועים גבייה' : 'קבלות';
+
 	destroy$ = new Subject<void>();
 
 	agentsForAdmin = [];
@@ -182,14 +184,15 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 						arrayWithSuccessfulRequestsAsIndex.push(false);
 						return;
 					}
-					if (partialResults.recordset.length) {
+					const anyGvia = !!partialResults?.recordset?.length;
+
+					if (anyGvia) {
+						partialResults.recordset = partialResults.recordset.filter(r => r.yy1 === new Date().getFullYear() + '');
 						this.gviaAdminRes = this.gviaAdminRes.concat(partialResults);
-						arrayWithSuccessfulRequestsAsIndex.push(true);
-					} else {
-						arrayWithSuccessfulRequestsAsIndex.push(false);
 					}
 
-					this.anyGvia ||= partialResults.recordset && !!partialResults.recordset.length;
+					arrayWithSuccessfulRequestsAsIndex.push(anyGvia);
+					this.anyGvia ||= anyGvia;
 				},
 				complete: () => {
 					if (this.anyGvia) {

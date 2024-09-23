@@ -4,7 +4,7 @@
 		<ng-container *ngIf="_likutWarehouse.buttonsAndText$ | async as buttonsAndText">
 			<mat-spinner *ngSwitchCase="'loading'" color="primary"></mat-spinner>
 			<ng-container *ngSwitchCase="'idle'">
-				<div mat-dialog-content [ngSwitch]="dialogMode" dir="rtl" style="padding: 0; width: 100%; max-height: 80vh">
+				<div mat-dialog-content [ngSwitch]="dialogMode" dir="rtl" style="padding: 0; width: 100%; max-height: 70vh">
 					<form *ngIf="dialogMode === 'create-chooseProduct' || dialogMode === 'create-w-chooseProduct'" class="grid" style="font-size: large">
 						<mat-form-field [formGroup]="chooseProductForm">
 							<mat-label>{{ buttonsAndText['create-pallet-product-select-label'] | buttonText }}</mat-label>
@@ -183,10 +183,10 @@
 						</mat-form-field>
 
 						<ng-container *ngIf="scannedPalletsDisplay$ | async as pallets">
-							<h3>מחסן: {{ chooseWarehouseForm.controls.warehouse.value }}</h3>
-							<h3 *ngIf="pallets.length">
+							<h4>מחסן: {{ chooseWarehouseForm.controls.warehouse.value }}</h4>
+							<h4 *ngIf="pallets.length">
 								סה"כ <b>{{ pallets.length }}</b> נסרקו
-							</h3>
+							</h4>
 							<div class="pallet-wrapper">
 								<div class="pallet-row in" *ngFor="let pallet of pallets">
 									<div class="grid place-items-center" style="max-height: 80px">
@@ -275,7 +275,7 @@
 								<div class="flex justify-evenly align-center">
 									<img style="max-height: 128px; max-width: 166px" [src]="imageUrl + '/' + product.ItemPicName + '.jpg'" appFallbackSrc crossorigin="anonymous" alt="product" />
 									<div class="flex flex-column">
-										<h2 class="text-align-center" style="font-weight: 800; margin: 0">{{ title$ | async }}</h2>
+										<h2 class="text-align-center" style="font-weight: 800; margin: 0">{{ transferOrSendoutPalletForm.controls.pallet.value }}</h2>
 										<h2 class="text-align-center" style="font-weight: 800; margin: 0">{{ product.ProductName }}</h2>
 										<h2 class="text-align-center" style="font-weight: 800; margin: 0">{{ product.ForigenName }}</h2>
 									</div>
