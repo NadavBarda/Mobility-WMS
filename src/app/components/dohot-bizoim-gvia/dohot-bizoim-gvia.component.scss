@@ -1,5 +1,5 @@
-:host{
-  --margin:48px;
+:host {
+	--margin: 48px;
 }
 
 /* start report table styles */
@@ -525,7 +525,8 @@
 
 	.report-table__table th,
 	.report-table__table td {
-		font-size: 16px;
+		font-size: var(--font-size-large);
+		line-height: calc(var(--font-size-large) * 2);
 	}
 
 	.report-table-popup__header-search {
@@ -657,16 +658,15 @@
 }
 
 .mt-m {
-		margin-top: var(--margin);
+	margin-top: var(--margin);
 
-    &-custom{
-      margin-top: calc(var(--margin) + 48px);
-    }
-
+	&-custom {
+		margin-top: calc(var(--margin) + 48px);
+	}
 }
 
-@media screen and (min-width:768px) {
-  :host{
-    --margin:10px;
-  }
+@media screen and (min-width: 768px) {
+	:host {
+		--margin: 10px;
+	}
 }

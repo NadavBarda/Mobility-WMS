@@ -472,7 +472,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 			DocRemark += '**';
 		}
 
-		const today = new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
+		const today = translateDateForSQLServer();
 
 		const receiptArray: ReceiptArray[] = [];
 

@@ -21,8 +21,8 @@
 					<div class="wrapper-chart">
 						<form [formGroup]="dailyForm" (change)="handleDayChange($event)" *ngIf="loadedGraph">
 							<input type="date" formControlName="date" placeholder="בחרו יום" class="input-styled" />
-							<span><strong>תאריך:</strong> {{ (dailyForm.controls.date.value && (dailyForm.controls.date.value | date : 'dd/MM/yy')) || 'לא נבחר תאריך' }}</span>
-							<span><strong>סה"כ:</strong> {{ Total | number : '1.0-2' }}</span>
+							<span class="span-title"><strong>תאריך:</strong> {{ (dailyForm.controls.date.value && (dailyForm.controls.date.value | date : 'dd/MM/yy')) || 'לא נבחר תאריך' }}</span>
+							<span class="span-title"><strong>סה"כ:</strong> {{ Total | number : '1.0-2' }}</span>
 						</form>
 						<!-- <div *ngIf="ShowCompanys !== null">
 							<form [formGroup]="form" (change)="ChangeCompany()">
@@ -49,7 +49,7 @@
 									<option *ngFor="let i of monthArr" [value]="i">{{ i | returnHebrewDate : 'month' }}</option>
 								</select>
 							</div>
-							<span><strong>סה"כ:</strong> {{ monthTotal | number : '1.0-2' }}</span>
+							<span class="span-title"><strong>סה"כ:</strong> {{ monthTotal | number : '1.0-2' }}</span>
 						</form>
 						<div id="pieChart2" *ngIf="loadedGraph"></div>
 						<div class="amounts-legend">

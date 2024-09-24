@@ -6767,53 +6767,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	preventContextAndDownload(e: PointerEvent | MouseEvent) {
-		// alert('triggers context event')
-		if (!('share' in navigator)) {
-			const a = document.createElement('a');
-			a.href = (e.srcElement as HTMLImageElement).currentSrc;
-			a.download = '';
-			document.body.appendChild(a);
-			a.click();
-			document.body.removeChild(a);
-		}
-	}
-
-	handleGetDataURLForImageDownload(src: string, filename: string, e: Event) {
-		if (e) e.preventDefault();
-
-		const image = new Image();
-		image.crossOrigin = 'Anonymous';
-
-		image.onload = function () {
-			const canvas = document.createElement('canvas'),
-				context = canvas.getContext('2d');
-
-			canvas.height = this['naturalHeight'];
-			canvas.width = this['naturalWidth'];
-			context.drawImage(this as HTMLImageElement, 0, 0);
-
-			const dataURL = canvas.toDataURL('image/jpeg'),
-				a = document.createElement('a');
-
-			a.href = dataURL;
-			a.download = filename + '.jpg';
-			document.body.appendChild(a);
-			a.click();
-			document.body.removeChild(a);
-		};
-
-		image.src = src;
-	}
-
-	triggerDownloadWithContextMenu(e: Event) {
-		console.log(e);
-	}
-
-	openExtraInfoModal(e: MouseEvent) {
-		console.log(e.clientX, e.clientY);
-	}
-
 	async openDialog(product) {
 		if (this.isB2BAndShouldSeeHistoryButton) {
 			this.HistoryaParit(product.ProductId);
@@ -7027,7 +6980,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.handleWizMivzaProductMarking();
 
-		if (this.HasMahlakotMain !== 1) {
+		if (this.HasMahlakotMain !== 1 && !this.LastBoughtOn) {
 			this.filterOnlyRelevantGroups();
 		}
 

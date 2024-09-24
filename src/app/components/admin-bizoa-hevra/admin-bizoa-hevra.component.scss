@@ -532,7 +532,8 @@
 
 	.report-table__table th,
 	.report-table__table td {
-		font-size: 16px;
+		font-size: var(--font-size-large);
+		line-height: calc(var(--font-size-large) * 2);
 	}
 
 	.report-table-popup__header-search {
@@ -541,7 +542,8 @@
 
 	.report-table-popup__header-input {
 		min-height: 42px;
-		font-size: 16px;
+		font-size: var(--font-size-large);
+		line-height: calc(var(--font-size-large) * 2);
 	}
 
 	.report-table-popup__header_active .report-table-popup__header-input {
@@ -676,5 +678,5 @@
 
 .hidden {
 	opacity: 0;
-	transition: all .1s;
+	transition: all 0.1s;
 }

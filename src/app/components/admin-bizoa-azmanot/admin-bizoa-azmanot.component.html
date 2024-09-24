@@ -38,9 +38,9 @@
 					<button mat-raised-button *ngIf="!isVisitsPlannedVsUnplanned" (click)="ResetDate()" style="height: 50%; align-self: center" color="primary">אפס</button>
 				</ng-container>
 				<app-excel-button></app-excel-button>
-				<div style="font-size: 15.5px; font-weight: 425">סה"כ: {{ totalSumDisplay$ | async | number : '1.0-2' : 'en-US' }}</div>
-				<div style="font-size: 15.5px; font-weight: 425" *ngIf="(Second || Third) && currentlyViewedAgent">/ {{ currentlyViewedAgent }}</div>
-				<div style="font-size: 15.5px; font-weight: 425" *ngIf="Third && currentlyViewedClientTeuda">/ {{ currentlyViewedClientTeuda }}</div>
+				<div class="info-title">סה"כ: {{ totalSumDisplay$ | async | number : '1.0-2' : 'en-US' }}</div>
+				<div class="info-title" *ngIf="(Second || Third) && currentlyViewedAgent">/ {{ currentlyViewedAgent }}</div>
+				<div class="info-title" *ngIf="Third && currentlyViewedClientTeuda">/ {{ currentlyViewedClientTeuda }}</div>
 			</div>
 		</form>
 

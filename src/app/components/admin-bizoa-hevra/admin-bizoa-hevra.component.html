@@ -26,10 +26,10 @@
 <section class="report-table" style="margin-top: 50px">
 	<div class="content">
 		<div class="report-table__row report-table__row_between flex-column" style="margin-top: 50px">
-			<h3 style="text-align: center" *ngIf="selectedMonth !== undefined">חודש {{ selectedMonth | returnHebrewDate : 'month' }}</h3>
-			<h3 style="text-align: center" *ngIf="Third || Fourth">סוכן מס' {{ selectedAgent + (agentName.length ? ', ' + agentName : '') }}</h3>
-			<h3 style="text-align: center" *ngIf="Fifth || Sixth">{{ clientName }}</h3>
-			<h3 style="text-align: center" *ngIf="Sixth">תעודה מספר {{ teudaNum }}</h3>
+			<h2 style="text-align: center" *ngIf="selectedMonth !== undefined">חודש {{ selectedMonth | returnHebrewDate : 'month' }}</h2>
+			<h2 style="text-align: center" *ngIf="Third || Fourth">סוכן מס' {{ selectedAgent + (agentName.length ? ', ' + agentName : '') }}</h2>
+			<h2 style="text-align: center" *ngIf="Fifth || Sixth">{{ clientName }}</h2>
+			<h2 style="text-align: center" *ngIf="Sixth">תעודה מספר {{ teudaNum }}</h2>
 			<!-- <div *ngIf="HasMultipleCompanys > 1">
 				<form [formGroup]="form">
 					<select formControlName="Company" style="width: 150px; height: 35px">
@@ -102,9 +102,7 @@
 						<td class="report-table__table-body-name" *ngIf="hasAgentsGoals">{{ a.currentYearGoal ? (a.currentYearGoal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
 						<td class="report-table__table-body-name" *ngIf="hasAgentsGoals">{{ a.advancementPercentage ? (a.advancementPercentage | number : '1.0-2' : 'en-US') : 'אין נתון עדיין' }}</td>
 						<td class="report-table__table-body-name">{{ a.ltot | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name">
-							{{ +a.ahuz ? (a.ahuz | number : '1.0-2' : 'en-US') : a.ahuz }}<app-trend-arrow [number1]="a.tot" [number2]="a.ltot"></app-trend-arrow>
-						</td>
+						<td class="report-table__table-body-name">{{ +a.ahuz ? (a.ahuz | number : '1.0-2' : 'en-US') : a.ahuz }}<app-trend-arrow [number1]="a.tot" [number2]="a.ltot"></app-trend-arrow></td>
 					</tr>
 				</tbody>
 			</table>
@@ -144,8 +142,7 @@
 							<td class="report-table__table-body-name">{{ a.advancementPercentage ? (a.advancementPercentage | number : '1.0-2') || 0 : 'אין נתון עדיין' }}</td>
 							<td class="report-table__table-body-name">{{ a.lastYearTotal | number : '1.0-2' }}</td>
 							<td class="report-table__table-body-name">
-								{{ a.growthPercentage ? (a.growthPercentage | number : '1.0-2') : 'אין נתון עדיין'
-								}}<app-trend-arrow [number1]="a.total" [number2]="a.lastYearTotal"></app-trend-arrow>
+								{{ a.growthPercentage ? (a.growthPercentage | number : '1.0-2') : 'אין נתון עדיין' }}<app-trend-arrow [number1]="a.total" [number2]="a.lastYearTotal"></app-trend-arrow>
 							</td>
 						</tr>
 					</tbody>
@@ -160,7 +157,7 @@
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" *ngIf="hasAgentsGoals" (click)="translateForSort('currentYearGoal', 'Third')">יעד</th>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" *ngIf="hasAgentsGoals" (click)="translateForSort('growthPercentage', 'Third')">קצב התקדמות</th>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'Ltot' : 'ltot', 'Third')">מכירות אשתקד</th>
-						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'Ahuz' : 'ahuz', 'Third')">גידול חודשי</th>
+						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort(hasAgentsGoals ? 'Ahuz' : 'ahuz', 'Third')">אחוז שינוי</th>
 						<th class="report-table__table-head-name sortable-clickable" style="width: 150px" (click)="translateForSort('cm', 'Third')" *ngIf="ShowCompanys && ShowCompanys.length > 1">חברה</th>
 					</tr>
 				</thead>
