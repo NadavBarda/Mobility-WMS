@@ -383,6 +383,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 								queryParams: {
 									date: typeof this.dailyForm.controls.date.value === 'object' ? this.dailyForm.controls.date.value.toISOString().slice(0, 10) : this.dailyForm.controls.date.value,
 									agent: name.split(' - ')[0].trim(),
+									cm: this
 								},
 							});
 						});

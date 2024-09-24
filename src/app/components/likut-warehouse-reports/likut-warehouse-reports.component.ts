@@ -1117,6 +1117,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 					מחסן: b.WarehouseID,
 					תוקף: this._util.formatAsDate(b.TokefDate, getFormatOptions('date')),
 					כמות: b.PackQTY,
+					הערה: b.Remark
 				};
 
 				for (const entry of Object.entries(obj)) {
