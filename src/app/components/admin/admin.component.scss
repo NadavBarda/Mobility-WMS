@@ -140,8 +140,8 @@
 	}
 
 	.report-dashboard__item-text {
-		font-size: 18px;
-		line-height: 18px;
+		font-size: var(--font-size-large);
+		line-height: var(--font-size-large);
 	}
 }
 
@@ -163,7 +163,7 @@
 .order-cart__popup-title {
 	width: 100%;
 	margin-bottom: 35px;
-	font-size: 18px;
+	font-size:   var(--font-size-large);
 	font-style: normal;
 	font-weight: 700;
 	line-height: 22px;

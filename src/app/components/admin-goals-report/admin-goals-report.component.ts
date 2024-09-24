@@ -165,7 +165,7 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 						{ key: 'total', text: 'מכירות השנה' },
 						{ key: 'advancementPercentage', text: 'אחוז התקדמות' },
 						{ key: 'lastYearTotal', text: 'מכירות אשתקד' },
-						{ key: 'growthPercentage', text: 'גידול שנתי' },
+						{ key: 'growthPercentage', text: 'אחוז שינוי' },
 					];
 					if (!group) return [{ key: 'GroupName', text: 'מחלקה' }, ...baseHeaders];
 					if (month == null) return [{ key: 'Mm', text: 'חודש' }, ...baseHeaders];

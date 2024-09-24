@@ -526,7 +526,9 @@
 
 	.report-table__table th,
 	.report-table__table td {
-		font-size: 16px;
+
+		font-size: var(--font-size-large);
+		line-height: calc(var(--font-size-large) * 2);
 	}
 
 	.report-table-popup__header-search {

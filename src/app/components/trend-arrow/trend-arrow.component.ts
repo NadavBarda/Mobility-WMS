@@ -3,9 +3,7 @@ import { icons } from 'src/app/Utility/assets';
 
 @Component({
 	selector: 'app-trend-arrow',
-	// templateUrl: './reflecting-arrow.component.html',
 	template: ` <img *ngIf="number1 || number2" [src]="direction === 'up' ? arrowUpSrc : arrowDownSrc" class="arrow" [ngClass]="{ static: !absolute }" /> `,
-	// styleUrls: ['./reflecting-arrow.component.scss'],
 	styles: [
 		`
 			.arrow {

@@ -18,13 +18,18 @@ export function translateDate(date: Date | string, mode: 'fromSQL' | 'toSQL'): D
 		date = new Date(date);
 	}
 
-	if (mode === 'fromSQL') {
-		return new Date(new Date(date).getTime() + new Date(date).getTimezoneOffset() * Time.minuteInMilliseconds);
-	}
+	const offset = date.getTimezoneOffset();
+	const minute = Time.minuteInMilliseconds;
+	const time = new Date(date).getTime();
 
-	if (mode === 'toSQL') {
-		return new Date(new Date(date).getTime() - new Date(date).getTimezoneOffset() * Time.minuteInMilliseconds);
-	}
+	switch (mode) {
+		case 'fromSQL':
+			return new Date(time + offset * minute);
 
-	return new Date(date);
+		case 'toSQL':
+			return new Date(time - offset * minute);
+
+		default:
+			return new Date(date);
+	}
 }
