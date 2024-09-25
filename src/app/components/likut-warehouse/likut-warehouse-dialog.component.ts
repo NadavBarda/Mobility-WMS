@@ -39,6 +39,7 @@ import {
 } from 'src/app/Interfaces/likut';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
+import { AudioService } from 'src/app/services/audio.service';
 import { BarcodeService } from 'src/app/services/barcode.service';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
@@ -105,6 +106,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	private _bottomPopup = inject(BottomPopupService);
 	private router = inject(Router);
 	private dialog = inject(MatDialog);
+	private _audio = inject(AudioService);
 
 	constructor(@Inject(MAT_DIALOG_DATA) private data: LikutDialogDataInput) {}
 
@@ -373,14 +375,17 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 							tap(({ PaletteID, pallet, networkError, buttonsAndText }) => {
 								if (!PaletteID || networkError) return;
 								if (this.scannedPallets$.value.some(p => p.PaletteID === +PaletteID)) {
+									this._audio.playAudio('likut-warehouse-failure');
 									this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-pallet-already-in-list']));
 									return;
 								}
 								if (pallet && !this.scannedPallets$.value.some(p => p.PaletteID === +PaletteID)) {
+									this._audio.playAudio('likut-warehouse-success');
 									this.scannedPallets$.next([...this.scannedPallets$.value, { ...pallet, timestamp: Date.now() }]);
 									return;
 								}
 								if (!pallet) {
+									this._audio.playAudio('likut-warehouse-failure');
 									this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-pallet-cant-be-added']));
 								}
 							}),
