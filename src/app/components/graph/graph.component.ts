@@ -183,25 +183,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 				this.AdminSeeAgents = [];
 				this.AdminSeeAgentsMain = res.recordset;
 
-				const data = { columns: [], type: pie() };
-
-				const companiesSet: Set<number> = new Set();
-
 				const companySelected = this.companyControl.value;
-
-				for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
-					const { cm, td, ag, agn, sum1 } = this.AdminSeeAgentsMain[x];
-
-					companiesSet.add(cm);
-
-					if (td.slice(0, 10) === this.TodayDate.toISOString().slice(0, 10) && cm === companySelected) {
-						this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
-						this.Total += sum1;
-						data.columns.push([` ${ag} - ${agn} ${Intl.NumberFormat('he-IL').format(sum1)} `, sum1]);
-					}
-				}
-
-				this.shouldShowCompanies = [...companiesSet].length;
 
 				this.agentsFromV_Users = [];
 
@@ -239,7 +221,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 						complete: () => {
 							this.monthsResDataRecordsets = monthResData.map(obj => obj.recordset).filter(v => v);
 							console.log({ resData: monthResData });
-							this.initiateCharts(data);
+							this.initiateCharts();
 						},
 					});
 			});
@@ -291,8 +273,10 @@ export class GraphComponent implements OnInit, OnDestroy {
 
 	columnsForLegend: { [something: string]: string[] } = {};
 
-	async initiateCharts(firstChartData) {
-		console.log({ firstChartData, agents: this.AdminSeeAgents });
+	async initiateCharts() {
+		// console.log({ firstChartData, agents: this.AdminSeeAgents });
+
+		const firstChartData = this.getFirstChartData();
 
 		const secondChartData = { columns: [], type: pie() };
 
@@ -307,7 +291,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 				agentName = (agent.AgentID || '') + ' - ' + (agent.UserName || '');
 			}
 
-			if (agent && this.monthsResDataRecordsets?.[i]?.[0]?.tot && this.monthsResDataRecordsets?.[i]?.[0]?.tot != 0) {
+			if (agent && this.monthsResDataRecordsets?.[i]?.[this.selectedMonth]?.tot && this.monthsResDataRecordsets?.[i]?.[this.selectedMonth]?.tot != 0) {
 				const { tot } = this.monthsResDataRecordsets[i][this.selectedMonth];
 				this.monthTotal += tot;
 
@@ -336,32 +320,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 
 		this.companyControl.enable({ emitEvent: false });
 
-		const basicCurrencySetup: ChartOptions = {
-			tooltip: {
-				format: {
-					value: function (value, ratio, id) {
-						return (
-							+Intl.NumberFormat('he-IL', { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(ratio * 100) +
-							'%' +
-							' | ' +
-							Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value)
-						);
-					},
-				},
-			},
-			legend: {
-				item: {
-					tile: {
-						type: 'circle' as const,
-						r: 7,
-					},
-				},
-			},
-			size: {
-				height: 500,
-				width: 400,
-			},
-		};
+		// const basicCurrencySetup: ChartOptions = ;
 		firstChartData.columns.sort((a, b) => b[1] - a[1]);
 		secondChartData.columns.sort((a, b) => b[1] - a[1]);
 		thirdCharData.columns.sort((a, b) => b[1] - a[1]);
@@ -389,7 +348,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 						});
 					},
 				},
-				...basicCurrencySetup,
+				...this.createBasicCurrencySetup(),
 				bindto: '#pieChart',
 			});
 
@@ -409,7 +368,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 						});
 					},
 				},
-				...basicCurrencySetup,
+				...this.createBasicCurrencySetup(),
 				bindto: '#pieChart2',
 			});
 
@@ -427,7 +386,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 						});
 					},
 				},
-				...basicCurrencySetup,
+				...this.createBasicCurrencySetup(),
 				bindto: '#pieChart3',
 			});
 
@@ -439,6 +398,30 @@ export class GraphComponent implements OnInit, OnDestroy {
 				}
 			}, 100);
 		}, 100);
+	}
+
+	getFirstChartData() {
+		const data = { columns: [], type: pie() };
+
+		const companiesSet: Set<number> = new Set();
+
+		const companySelected = this.companyControl.value;
+
+		for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
+			const { cm, td, ag, agn, sum1 } = this.AdminSeeAgentsMain[x];
+
+			companiesSet.add(cm);
+
+			if (td.slice(0, 10) === this.TodayDate.toISOString().slice(0, 10) && cm === companySelected) {
+				this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
+				this.Total += sum1;
+				data.columns.push([` ${ag} - ${agn} ${Intl.NumberFormat('he-IL').format(sum1)} `, sum1]);
+			}
+		}
+
+		this.shouldShowCompanies = [...companiesSet].length;
+
+		return data;
 	}
 
 	handleDayChange(e: Event) {
@@ -536,4 +519,33 @@ export class GraphComponent implements OnInit, OnDestroy {
 	}
 
 	handleCompanyChange(e: Event) {}
+
+	private createBasicCurrencySetup(): ChartOptions {
+		return {
+			tooltip: {
+				format: {
+					value: function (value, ratio, id) {
+						return (
+							+Intl.NumberFormat('he-IL', { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(ratio * 100) +
+							'%' +
+							' | ' +
+							Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value)
+						);
+					},
+				},
+			},
+			legend: {
+				item: {
+					tile: {
+						type: 'circle' as const,
+						r: 7,
+					},
+				},
+			},
+			size: {
+				height: 500,
+				width: 400,
+			},
+		};
+	}
 }
