@@ -276,45 +276,11 @@ export class GraphComponent implements OnInit, OnDestroy {
 	async initiateCharts() {
 		// console.log({ firstChartData, agents: this.AdminSeeAgents });
 
-		const firstChartData = this.getFirstChartData();
+		const firstChartData = this.getDailyChartData();
 
-		const secondChartData = { columns: [], type: pie() };
+		const secondChartData = this.getMonthlyChartData();
 
-		const thirdCharData = { columns: [], type: pie() };
-
-		for (const i in this.monthsResDataRecordsets) {
-			const agent = this.agentsFromV_Users.find(resdata => this.monthsResDataRecordsets[i].length && resdata.AgentID == this.monthsResDataRecordsets[i]?.[0]?.ag);
-
-			let agentName = 'ללא שם';
-
-			if (agent) {
-				agentName = (agent.AgentID || '') + ' - ' + (agent.UserName || '');
-			}
-
-			if (agent && this.monthsResDataRecordsets?.[i]?.[this.selectedMonth]?.tot && this.monthsResDataRecordsets?.[i]?.[this.selectedMonth]?.tot != 0) {
-				const { tot } = this.monthsResDataRecordsets[i][this.selectedMonth];
-				this.monthTotal += tot;
-
-				secondChartData.columns.push([agentName + ' - ' + Intl.NumberFormat('he-IL').format(tot), tot]);
-			}
-		}
-
-		let yearly = [];
-
-		try {
-			yearly = await this.getYearlyStats();
-		} catch (error) {
-			console.log({ error });
-		}
-
-		for (const agent of yearly) {
-			const agentUser = this.agentsFromV_Users.find(vuser => agent.ag === vuser.AgentID);
-			if (agentUser) {
-				thirdCharData.columns.push([agentUser.AgentID + ' - ' + agentUser.UserName + ' - ' + Intl.NumberFormat('he-IL').format(agent.tot), agent.tot]);
-
-				this.yearTotal += agent.tot;
-			}
-		}
+		const thirdCharData = await this.getYearlyChartData();
 
 		this.loadedGraph = true;
 
@@ -400,7 +366,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 		}, 100);
 	}
 
-	getFirstChartData() {
+	getDailyChartData() {
 		const data = { columns: [], type: pie() };
 
 		const companiesSet: Set<number> = new Set();
@@ -422,6 +388,51 @@ export class GraphComponent implements OnInit, OnDestroy {
 		this.shouldShowCompanies = [...companiesSet].length;
 
 		return data;
+	}
+
+	getMonthlyChartData() {
+		const columns = [];
+
+		for (const i in this.monthsResDataRecordsets) {
+			const agent = this.agentsFromV_Users.find(resdata => this.monthsResDataRecordsets[i].length && resdata.AgentID == this.monthsResDataRecordsets[i]?.[0]?.ag);
+
+			let agentName = 'ללא שם';
+
+			if (agent) {
+				agentName = (agent.AgentID || '') + ' - ' + (agent.UserName || '');
+			}
+
+			if (agent && this.monthsResDataRecordsets?.[i]?.[this.selectedMonth]?.tot && this.monthsResDataRecordsets?.[i]?.[this.selectedMonth]?.tot != 0) {
+				const { tot } = this.monthsResDataRecordsets[i][this.selectedMonth];
+				this.monthTotal += tot;
+
+				columns.push([agentName + ' - ' + Intl.NumberFormat('he-IL').format(tot), tot]);
+			}
+		}
+
+		return { columns, type: pie() };
+	}
+
+	async getYearlyChartData() {
+		let yearly = [];
+		const columns = [];
+
+		try {
+			yearly = await this.getYearlyStats();
+		} catch (error) {
+			console.log({ error });
+		}
+
+		for (const agent of yearly) {
+			const agentUser = this.agentsFromV_Users.find(vuser => agent.ag === vuser.AgentID);
+			if (agentUser) {
+				columns.push([agentUser.AgentID + ' - ' + agentUser.UserName + ' - ' + Intl.NumberFormat('he-IL').format(agent.tot), agent.tot]);
+
+				this.yearTotal += agent.tot;
+			}
+		}
+
+		return { columns, type: pie() };
 	}
 
 	handleDayChange(e: Event) {
@@ -491,6 +502,36 @@ export class GraphComponent implements OnInit, OnDestroy {
 			}, 100);
 		}
 	}
+
+	// generateChart(mode: 'daily' | 'monthly' | 'yearly', data) {
+	// 	const statics = { ...this.createBasicCurrencySetup() };
+	// 	switch (mode) {
+	// 		case 'daily':
+	// 			return bb.generate({
+	// 				title: {
+	// 					text: 'מכירות יומי',
+	// 				},
+
+	// 				data: {
+	// 					...data,
+	// 					onclick: dataItem => {
+	// 						const { name } = dataItem;
+
+	// 						this._zone.run(() => {
+	// 							this.router.navigate(['admin-bizoa-azmanot'], {
+	// 								queryParams: {
+	// 									date: typeof this.dailyForm.controls.date.value === 'object' ? this.dailyForm.controls.date.value.toISOString().slice(0, 10) : this.dailyForm.controls.date.value,
+	// 									agent: name.split(' - ')[0].trim(),
+	// 								},
+	// 							});
+	// 						});
+	// 					},
+	// 				},
+	// 				...statics,
+	// 				bindto: '#pieChart',
+	// 			});
+	// 	}
+	// }
 
 	isRotated = false;
 
