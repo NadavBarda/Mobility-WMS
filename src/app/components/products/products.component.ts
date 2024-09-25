@@ -9109,10 +9109,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	async refreshAvailableImages(filename: string) {
 		this.imageGallery = [];
-		let imageGallery = new Array(4).fill(0).map((_, i) => `${this._ss.CustomerInformation.CustImageDomain}/images/${filename}-${i + 1}.jpg`);
+		let imageGallery = new Array(4).fill(0).map((_, i) => `${this._ss.CustomerInformation.CustImageDomain}/${filename}-${i + 1}.jpg`);
 
 		const imagePromises = imageGallery.map((url, i) => {
-			return new Promise<void>((resolve, reject) => {
+			return new Promise<void>((resolve) => {
 				const img = new Image();
 				img.onload = () => {
 					this.imageGallery[i] = url;
@@ -9122,6 +9122,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					this.imageGallery[i] = '';
 					resolve();
 				};
+				img.onabort = () => {
+					this.imageGallery[i] = '';
+					resolve();
+				}
 				img.src = url;
 			});
 		});
