@@ -23,6 +23,7 @@ import {
 	LikutWarehouseScanInventoryFinishBody,
 	TransferPalletBody,
 } from '../Interfaces/likut';
+import { ResponseFromExpress } from '../Interfaces/SQL-interfaces';
 import { AdminTypes } from '../Interfaces/users';
 import { FormattedLog } from '../Utility/FormattedConsole';
 import { getDateAsID } from '../Utility/functions';
@@ -544,6 +545,10 @@ export class LikutWarehouseService {
 	}
 
 	sendReprintRequest(palletID: string, printerID: string) {
+		if (environment.development) {
+			FormattedLog.log({ area: 'LikutWarehouseService', message: 'Development mode - no transfer request sent' });
+			return of({ recordset: [] }) as Observable<ResponseFromExpress<any>>;
+		}
 		const shouldDisconnect = this.checkIfShouldDisconnect();
 		if (shouldDisconnect) {
 			localStorage.clear();
@@ -555,6 +560,10 @@ export class LikutWarehouseService {
 	}
 
 	sendCreatePalletRequest(body: CreatePalletBody) {
+		if (environment.development) {
+			FormattedLog.log({ area: 'LikutWarehouseService', message: 'Development mode - no transfer request sent' });
+			return of({ err: false, msg: 'הבקשה נשלחה בהצלחה', palletIDs: [0] }).pipe(delay(2000));
+		}
 		const shouldDisconnect = this.checkIfShouldDisconnect();
 		if (shouldDisconnect) {
 			localStorage.clear();
@@ -566,6 +575,10 @@ export class LikutWarehouseService {
 	}
 
 	sendTransferPalletRequest(body: TransferPalletBody[]) {
+		if (environment.development) {
+			FormattedLog.log({ area: 'LikutWarehouseService', message: 'Development mode - no transfer request sent' });
+			return of({ recordset: [] });
+		}
 		const shouldDisconnect = this.checkIfShouldDisconnect();
 		if (shouldDisconnect) {
 			localStorage.clear();

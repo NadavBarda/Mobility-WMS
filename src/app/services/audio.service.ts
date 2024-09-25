@@ -6,8 +6,8 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class AudioService {
 	readonly audioDictionary = {
-		'likut-warehouse-success': '/assets/audio/likut_ar_success.mp3',
-		'likut-warehouse-failure': '/assets/audio/likut_ar_failure.mp3',
+		'likut-warehouse-scan-success': '/assets/audio/likut_ar_success.mp3',
+		'likut-warehouse-scan-failure': '/assets/audio/likut_ar_failure.mp3',
 		'likut-warehouse-action-success': '/assets/audio/likut_ar_action_success.mp3',
 	} as const;
 

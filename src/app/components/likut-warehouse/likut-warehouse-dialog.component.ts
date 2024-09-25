@@ -301,7 +301,6 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 						this.createPalletForm.controls.palletNum.disable();
 					}
 					combineLatest([this._barcode.createBarcodeStream()])
-						// combineLatest([this._barcode.createBarcodeStream(), this._likutWarehouse.buttonsAndText$])
 						.pipe(takeUntil(this.destroy$))
 						.subscribe(([barcode]) => {
 							let buttonsAndText = {};
@@ -311,20 +310,20 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 							const product = this._likutWarehouse.products$.value.filter(p => p.Barcode === barcode);
 							if (product.length === 1) {
 								this.chosenProduct$.next(product[0]);
+								this._audio.playAudio('likut-warehouse-scan-success');
 								this.handleDialogSubmit();
 								return;
 							}
 
 							if (product.length > 1) {
 								const message = this.buttonTextPipe(buttonsAndText['snackbar-multiple-products-found']);
-								// const message = 'poop';
 								this._bottomPopup.show(message);
 								this.chooseProductForm.controls.product.setValue(product[0].ProductName);
 								return;
 							}
 
 							const message = this.buttonTextPipe(buttonsAndText['snackbar-product-not-found']);
-							// const message = 'poop';
+							this._audio.playAudio('likut-warehouse-scan-failure');
 							this._bottomPopup.show(message);
 						});
 					this.chooseProductForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(formValues => {
@@ -375,17 +374,17 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 							tap(({ PaletteID, pallet, networkError, buttonsAndText }) => {
 								if (!PaletteID || networkError) return;
 								if (this.scannedPallets$.value.some(p => p.PaletteID === +PaletteID)) {
-									this._audio.playAudio('likut-warehouse-failure');
+									this._audio.playAudio('likut-warehouse-scan-failure');
 									this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-pallet-already-in-list']));
 									return;
 								}
 								if (pallet && !this.scannedPallets$.value.some(p => p.PaletteID === +PaletteID)) {
-									this._audio.playAudio('likut-warehouse-success');
+									this._audio.playAudio('likut-warehouse-scan-success');
 									this.scannedPallets$.next([...this.scannedPallets$.value, { ...pallet, timestamp: Date.now() }]);
 									return;
 								}
 								if (!pallet) {
-									this._audio.playAudio('likut-warehouse-failure');
+									this._audio.playAudio('likut-warehouse-scan-failure');
 									this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-pallet-cant-be-added']));
 								}
 							}),
@@ -424,8 +423,12 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 									networkError: boolean;
 									buttonsAndText: any;
 								}) => {
-									if (!PaletteID || networkError) return;
+									if (!PaletteID || networkError) {
+										this._audio.playAudio('likut-warehouse-scan-failure');
+										return;
+									}
 									if (this.scannedPallets$.value.some(p => p.PaletteID === +PaletteID)) {
+										this._audio.playAudio('likut-warehouse-scan-failure');
 										this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-pallet-already-in-list']));
 										return;
 									}
@@ -433,6 +436,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 										console.log(pallet);
 										const product = this._likutWarehouse.products$.value.find(p => p.ProductId === pallet.ProductId);
 										if (!product) {
+											this._audio.playAudio('likut-warehouse-scan-failure');
 											this._bottomPopup.show(this.buttonTextPipe(buttonsAndText['snackbar-pallet-cant-be-added']));
 											return;
 										}
@@ -448,6 +452,8 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 										});
 										this.createPalletForm.disable();
 										this.dialogMode$.next('pallet-info-palletInfo');
+										this._audio.playAudio('likut-warehouse-scan-success');
+
 										return;
 									}
 									if (!pallet) {
@@ -483,6 +489,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 					this.reprintForm.controls.pallet.markAsUntouched();
 
 					this.loadingState$.next('success');
+					this._audio.playAudio('likut-warehouse-action-success');
 
 					setTimeout(() => {
 						this.loadingState$.next('idle');
@@ -557,6 +564,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 					this.createdPalletIDs$.next(res.palletIDs);
 
 					this.loadingState$.next('success');
+					this._audio.playAudio('likut-warehouse-action-success');
 
 					setTimeout(() => {
 						const product = this.chosenProduct$.value;
@@ -608,6 +616,8 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 		this._likutWarehouse.sendTransferPalletRequest(body).subscribe({
 			next: () => {
 				this.loadingState$.next('success');
+				this._audio.playAudio('likut-warehouse-action-success');
+
 				this.scannedPallets$.next([]);
 				setTimeout(() => {
 					if (this.dialogMode$.value === 'transferFromAllInventoryReport') {
