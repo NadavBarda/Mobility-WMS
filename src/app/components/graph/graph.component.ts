@@ -3,11 +3,11 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
-import bb, { Chart, pie } from 'billboard.js';
-import { catchError, from, mergeMap, of, Subject, takeUntil } from 'rxjs';
+import bb, { Chart, ChartOptions, Data, pie } from 'billboard.js';
+import { catchError, from, mergeMap, of, Subject, switchMap, takeUntil } from 'rxjs';
 import { Users } from 'src/app/Interfaces/users';
 import { AdminAgentsSalesThird } from 'src/app/Interfaces/SQL-reports-responses';
-import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
+import { ResponseFromExpress, SQLResponse } from 'src/app/Interfaces/SQL-interfaces';
 
 @Component({
 	selector: 'app-graph',
@@ -46,7 +46,8 @@ export class GraphComponent implements OnInit, OnDestroy {
 
 	agentsToSuffocateServerWithQueries = new Set<string>();
 
-	monthsResData = [];
+	// monthsResData: SQLResponse<AdminAgentsSalesThird>[] = [];
+	monthsResDataRecordsets: AdminAgentsSalesThird[][] = [];
 
 	currentlyDisplayedMonthAllAgents = [];
 
@@ -98,13 +99,15 @@ export class GraphComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
+		const username = localStorage.getItem('UserName');
+		const agentID = localStorage.getItem('AgentId');
+		if (!username || !agentID) {
 			this.router.navigate(['login']);
 			return;
 		}
+
+		this._ss.UserNameConnected = username;
+		this._ss.AgentIdConnected = agentID;
 
 		this.companyControl.disable({ emitEvent: false });
 
@@ -211,9 +214,16 @@ export class GraphComponent implements OnInit, OnDestroy {
 					this.agentsFromV_Users = this.agentsFromV_Users.filter(ag => agentsSet.has(ag.AgentID));
 				}
 
-				console.log({ agentsFromV_Users: this.agentsFromV_Users });
+				console.log(this.agentsFromV_Users);
 
-				const agentsArr$ = this.agentsFromV_Users.map(ag => this._ss.AdminAgentsSalesThird(ag.AgentID, companySelected).pipe(catchError(err => of([]))));
+				const agentsArr$ = this.agentsFromV_Users.map(ag =>
+					this._ss.AdminAgentsSalesThird(ag.AgentID, companySelected).pipe(
+						switchMap(res => (typeof res === 'string' ? of({ recordset: [] } as SQLResponse<AdminAgentsSalesThird>) : of(res))),
+						catchError(err => of({ recordset: [] } as SQLResponse<AdminAgentsSalesThird>)),
+					),
+				);
+
+				let monthResData: SQLResponse<AdminAgentsSalesThird>[] = [];
 
 				const MAX_PARALLEL_QUERIES = 1;
 				const observables = agentsArr$;
@@ -223,12 +233,12 @@ export class GraphComponent implements OnInit, OnDestroy {
 						takeUntil(this.destroy$),
 					)
 					.subscribe({
-						next: (partialResults: ResponseFromExpress<AdminAgentsSalesThird>) => {
-							this.monthsResData = this.monthsResData.concat(partialResults);
+						next: (partialResults: SQLResponse<AdminAgentsSalesThird>) => {
+							monthResData = monthResData.concat(partialResults);
 						},
 						complete: () => {
-							this.monthsResData = this.monthsResData.map((obj: { recordset: string[] }) => obj.recordset).filter(v => v);
-							console.log({ resData: this.monthsResData });
+							this.monthsResDataRecordsets = monthResData.map(obj => obj.recordset).filter(v => v);
+							console.log({ resData: monthResData });
 							this.initiateCharts(data);
 						},
 					});
@@ -242,7 +252,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: res => {
-						if (typeof res === 'object' && res.recordset?.length) {
+						if (typeof res !== 'string' && res.recordset?.length) {
 							return resolve(res.recordset.filter(user => user.Admin && !user.Admin.toLowerCase().includes('b2b')));
 						}
 
@@ -288,8 +298,8 @@ export class GraphComponent implements OnInit, OnDestroy {
 
 		const thirdCharData = { columns: [], type: pie() };
 
-		for (const i in this.monthsResData) {
-			const agent = this.agentsFromV_Users.find(resdata => this.monthsResData[i].length && resdata.AgentID == this.monthsResData[i]?.[0]?.ag);
+		for (const i in this.monthsResDataRecordsets) {
+			const agent = this.agentsFromV_Users.find(resdata => this.monthsResDataRecordsets[i].length && resdata.AgentID == this.monthsResDataRecordsets[i]?.[0]?.ag);
 
 			let agentName = 'ללא שם';
 
@@ -297,8 +307,8 @@ export class GraphComponent implements OnInit, OnDestroy {
 				agentName = (agent.AgentID || '') + ' - ' + (agent.UserName || '');
 			}
 
-			if (agent && this.monthsResData?.[i]?.[0]?.tot && this.monthsResData?.[i]?.[0]?.tot != 0) {
-				const { tot } = this.monthsResData[i][this.selectedMonth];
+			if (agent && this.monthsResDataRecordsets?.[i]?.[0]?.tot && this.monthsResDataRecordsets?.[i]?.[0]?.tot != 0) {
+				const { tot } = this.monthsResDataRecordsets[i][this.selectedMonth];
 				this.monthTotal += tot;
 
 				secondChartData.columns.push([agentName + ' - ' + Intl.NumberFormat('he-IL').format(tot), tot]);
@@ -326,7 +336,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 
 		this.companyControl.enable({ emitEvent: false });
 
-		const basicCurrencySetup = {
+		const basicCurrencySetup: ChartOptions = {
 			tooltip: {
 				format: {
 					value: function (value, ratio, id) {
@@ -352,11 +362,6 @@ export class GraphComponent implements OnInit, OnDestroy {
 				width: 400,
 			},
 		};
-
-		// this.columnsForLegend['first'] = firstChartData.columns;
-		// this.columnsForLegend['second'] = secondChartData.columns;
-		// this.columnsForLegend['third'] = thirdCharData.columns;
-
 		firstChartData.columns.sort((a, b) => b[1] - a[1]);
 		secondChartData.columns.sort((a, b) => b[1] - a[1]);
 		thirdCharData.columns.sort((a, b) => b[1] - a[1]);
@@ -371,18 +376,14 @@ export class GraphComponent implements OnInit, OnDestroy {
 
 				data: {
 					...firstChartData,
-					onclick: (d, element, i) => {
-						const { name } = d;
-
-						// console.log({d:d.name.split(' - ')[0],element,i});
-
-						console.log(this.chart.data());
+					onclick: dataItem => {
+						const { name } = dataItem;
 
 						this._zone.run(() => {
 							this.router.navigate(['admin-bizoa-azmanot'], {
 								queryParams: {
 									date: typeof this.dailyForm.controls.date.value === 'object' ? this.dailyForm.controls.date.value.toISOString().slice(0, 10) : this.dailyForm.controls.date.value,
-									agent: name.split(' - ')[0].trim()
+									agent: name.split(' - ')[0].trim(),
 								},
 							});
 						});
@@ -398,8 +399,8 @@ export class GraphComponent implements OnInit, OnDestroy {
 				},
 				data: {
 					...secondChartData,
-					onclick: (d, element) => {
-						const nameArr = d.name.split(' ');
+					onclick: dataItem => {
+						const nameArr = dataItem.name.split(' ');
 						this._ss.openDohotFourthOnAgent = this.AdminSeeAgentsMain.find(see => see.ag == nameArr[0]);
 						this._ss.openDohotFourthOnAgent ??= { ag: nameArr[0], agn: '' };
 						this._ss.openDohotFourthOnAgent.month = this.selectedMonth;
@@ -418,8 +419,8 @@ export class GraphComponent implements OnInit, OnDestroy {
 				},
 				data: {
 					...thirdCharData,
-					onclick: (d, element) => {
-						const nameArr = d.name.split(' ');
+					onclick: dataItem => {
+						const nameArr = dataItem.name.split(' ');
 						this._ss.openDohotThirdOnAgent = this.AdminSeeAgentsMain.find(see => see.ag == nameArr[0]);
 						this._zone.run(() => {
 							this.router.navigate(['admin-bizoa-hevra']);
@@ -477,8 +478,8 @@ export class GraphComponent implements OnInit, OnDestroy {
 		if (e.target instanceof HTMLSelectElement) {
 			this.selectedMonth = e.target.value;
 
-			for (const i in this.monthsResData) {
-				const agent = this.agentsFromV_Users.find(resdata => this.monthsResData[i].length && resdata.AgentID == this.monthsResData[i]?.[this.selectedMonth]?.ag);
+			for (const i in this.monthsResDataRecordsets) {
+				const agent = this.agentsFromV_Users.find(resdata => this.monthsResDataRecordsets[i].length && resdata.AgentID == this.monthsResDataRecordsets[i]?.[this.selectedMonth]?.ag);
 
 				let agentName = 'ללא שם';
 
@@ -486,8 +487,8 @@ export class GraphComponent implements OnInit, OnDestroy {
 					agentName = (agent.AgentID || '') + ' - ' + (agent.UserName || '');
 				}
 
-				if (agent && this.monthsResData[i]?.[this.selectedMonth]?.tot && this.monthsResData[i]?.[this.selectedMonth]?.tot != 0) {
-					const { tot } = this.monthsResData[i][this.selectedMonth];
+				if (agent && this.monthsResDataRecordsets[i]?.[this.selectedMonth]?.tot && this.monthsResDataRecordsets[i]?.[this.selectedMonth]?.tot != 0) {
+					const { tot } = this.monthsResDataRecordsets[i][this.selectedMonth];
 					this.monthTotal += tot;
 
 					columns.push([`${agentName} - ${Intl.NumberFormat('he-IL').format(tot)}`, tot]);
