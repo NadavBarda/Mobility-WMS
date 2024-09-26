@@ -180,6 +180,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	selectedTeudaTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', '', '', '', '', '', ''];
 	selectedTeudaWithEditTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow', ''];
 
+	hideDashboardHeaders = {};
+
 	ngOnInit(): void {
 		if (this.isTeudotForConfirm) {
 			this.pageTitle = 'תעודות לאישור';
@@ -338,6 +340,36 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}
 
 		this.setupFormInteractivity();
+
+		if (this._device.shouldShowNativeControls$.value) {
+			const customHeaders = this._ss.CustomerInformation.CustomDashboardHeaders;
+			if (customHeaders && customHeaders !== '0') {
+				const split = customHeaders.split('_');
+				const headerDictionary = {
+					'1': 'ProductName',
+					'2': 'ProductId',
+					'3': 'TeudaQuantity',
+					'4': 'TeudaPackQuantity',
+					'5': 'TeudaBonusQuantity',
+					'6': 'TeudaPrice',
+					'7': 'TeudaItemDiscount',
+					'8': 'TeudaItemNetPrice',
+					'9': 'TeudaTotalRow',
+					'10': 'TeudaItemProfit',
+					'11': 'TeudaItemRemark',
+				};
+				// const headers = this.hideDashboardHeaders.map(header => headerDictionary[header]);
+				let emptyFootersToSplice = 0;
+				this.hideDashboardHeaders = split.reduce((acc, curr) => {
+					acc[headerDictionary[curr]] = true;
+					if (!['TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity'].includes(headerDictionary[curr])) {
+						emptyFootersToSplice++;
+					}
+					return acc;
+				}, {});
+				this.selectedTeudaTotalsArray = this.selectedTeudaTotalsArray.slice(0, this.selectedTeudaTotalsArray.length - emptyFootersToSplice);
+			}
+		}
 
 		setTimeout(() => {
 			const [header, filterRow] = document.querySelectorAll('header, .filter-row');

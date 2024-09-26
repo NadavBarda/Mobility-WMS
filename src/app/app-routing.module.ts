@@ -94,6 +94,7 @@ import { AdminGoalsReportComponent } from './components/admin-goals-report/admin
 import { TruckDistributionDriversComponent } from './components/truck-distribution-drivers/truck-distribution-drivers.component';
 import { VanSalePrintsComponent } from './components/van-sale-prints/van-sale-prints.component';
 import { LikutWarehouseReportsWithDatepickerComponent } from './components/likut-warehouse-reports-with-datepicker/likut-warehouse-reports-with-datepicker.component';
+import { ClientGroupSalesReportComponent } from './components/client-group-sales-report/client-group-sales-report.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -367,6 +368,10 @@ const routes: Routes = [
 			{ path: 'sales-vs-returns', component: SalesVsReturnsComponent },
 			{ path: 'yaad-gvia-agent', component: YaadGviaReportComponent },
 			{ path: 'yaad-gvia-admin', component: YaadGviaReportComponent },
+			{
+				path: 'client-groups-sales',
+				component: ClientGroupSalesReportComponent,
+			},
 		],
 	},
 

@@ -364,6 +364,16 @@
 							</div>
 							<span class="report-dashboard__item-text">תעודות שלא סופקו</span>
 						</div>
+						<div
+							class="report-dashboard__item report-dashboard__item_performence col"
+							(click)="router.navigate(['reports', 'client-groups-sales'])"
+							*ngIf="hasClientGroupsSalesReport && !hiddenReports['reports/client-groups-sales']"
+						>
+							<div class="report-dashboard__item-photo image">
+								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+							</div>
+							<span class="report-dashboard__item-text">מכירות לקוחות לפי קבוצה</span>
+						</div>
 						<ng-container *ngIf="_likutWarehouse.buttonsAndText$ | async as buttonsAndText">
 							<div
 								class="report-dashboard__item report-dashboard__item_performence col"
@@ -376,7 +386,7 @@
 								<span class="report-dashboard__item-text">{{ buttonsAndText['main_inventory_report'] | buttonText }}</span>
 							</div>
 						</ng-container>
-						<!-- 
+						<!--
 														<div
 									class="menu__item no-margin"
 									*ngIf="_likut.canSeeLikutWarehouseDateRangePalletMovementReport"

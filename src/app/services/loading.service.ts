@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, filter, mergeMap,map, timer } from 'rxjs';
+import { BehaviorSubject, filter, mergeMap, map, timer } from 'rxjs';
 
 @Injectable({
 	providedIn: 'root',
