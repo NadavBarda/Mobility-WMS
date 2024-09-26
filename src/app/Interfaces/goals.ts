@@ -11,6 +11,11 @@ export interface ClientGoals {
 	Yaad2: number | null;
 }
 
+export interface ClientGoalsWithGroups extends ClientGoals {
+	cg: string;
+	gn: string;
+}
+
 interface GoalDisplayBase {
 	total: number;
 	lastYearTotal: number;

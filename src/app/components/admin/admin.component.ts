@@ -14,6 +14,7 @@ import { LOGO_TO_DISPLAY } from 'src/startup';
 import { Subject } from 'rxjs';
 import { LikutService } from 'src/app/services/likut.service';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
+import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 
 @Component({
 	selector: 'app-admin',
@@ -79,6 +80,8 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	readonly canGenerateTemporaryPassword = this._ss.CustomerInformation.TemporaryPassword === '1';
 
+	hasClientGroupsSalesReport = this._ss.CustomerInformation.ClientGroupsSalesReport === '1';
+
 	readonly hasReceipts = this._receipts.hasReceipts;
 
 	readonly isDevelopment = environment.development;
@@ -107,6 +110,11 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 	destroy$ = new Subject<void>();
 
 	async ngOnInit() {
+		// if (environment.development) {
+		// 	FormattedLog.log({ area: 'AdminComponent', message: 'Setting hasClientGroupsSalesReport to true in development mode' });
+		// 	this.hasClientGroupsSalesReport = true;
+		// }
+
 		window.scrollTo(0, 0);
 
 		if (!this.hasAgentGvia) {

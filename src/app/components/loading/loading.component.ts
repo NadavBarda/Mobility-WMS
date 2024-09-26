@@ -26,6 +26,10 @@ import { LoadingService } from 'src/app/services/loading.service';
 	`,
 	styles: [
 		`
+			.popup__content {
+				max-height: 70vh;
+				width: clamp(340px, 70vw, 800px);
+			}
 			@media screen and (min-width: 768px) {
 				h2 {
 					font-size: 30px;

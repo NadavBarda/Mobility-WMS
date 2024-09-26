@@ -59,3 +59,13 @@ snack-bar-container.snack-bar {
 		line-height: 26px;
 	}
 }
+
+.overflow-text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+
+	& span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+}
