@@ -198,6 +198,8 @@ import { LocaleService } from './services/locale.service';
 import { LikutWarehouseReportsWithDatepickerComponent } from './components/likut-warehouse-reports-with-datepicker/likut-warehouse-reports-with-datepicker.component';
 import { TrendArrowComponent } from './components/trend-arrow/trend-arrow.component';
 import { ClientGroupSalesReportComponent } from './components/client-group-sales-report/client-group-sales-report.component';
+import { NgApexchartsModule } from 'ng-apexcharts';
+import { ApexGraphDemosComponent } from './components/apex-graph-demos/apex-graph-demos.component';
 
 @NgModule({
 	declarations: [
@@ -376,7 +378,8 @@ import { ClientGroupSalesReportComponent } from './components/client-group-sales
 		ReclamationFinishImageUploadComponent,
 		LikutWarehouseReportsWithDatepickerComponent,
 		TrendArrowComponent,
-  ClientGroupSalesReportComponent,
+		ApexGraphDemosComponent,
+		ClientGroupSalesReportComponent,
 	],
 	imports: [
 		BrowserModule,
@@ -403,6 +406,7 @@ import { ClientGroupSalesReportComponent } from './components/client-group-sales
 		PdfViewerModule,
 		NgxMaterialTimepickerModule.setOpts('he-IL'),
 		MenuButtonComponent,
+		NgApexchartsModule,
 	],
 	providers: [
 		{

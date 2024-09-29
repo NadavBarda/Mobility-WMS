@@ -95,6 +95,7 @@ import { TruckDistributionDriversComponent } from './components/truck-distributi
 import { VanSalePrintsComponent } from './components/van-sale-prints/van-sale-prints.component';
 import { LikutWarehouseReportsWithDatepickerComponent } from './components/likut-warehouse-reports-with-datepicker/likut-warehouse-reports-with-datepicker.component';
 import { ClientGroupSalesReportComponent } from './components/client-group-sales-report/client-group-sales-report.component';
+import { ApexGraphDemosComponent } from './components/apex-graph-demos/apex-graph-demos.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -227,6 +228,7 @@ const routes: Routes = [
 
 	//g
 	{ path: 'graph', loadChildren: () => import('./modules/graph/graph.module').then(m => m.GraphModule) },
+	{ path: 'graph-demo', component: ApexGraphDemosComponent },
 	{ path: 'group-goals', component: AdminGoalsComponent },
 
 	//h
