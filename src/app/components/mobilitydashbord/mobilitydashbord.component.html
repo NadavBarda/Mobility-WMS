@@ -563,7 +563,7 @@
 											<td
 												class="report-table__table-body-name-clickable"
 												*ngIf="t.TeudaNewNum.length > 1"
-												style="color: #38d88b"
+												[ngStyle]="{ color: t.Color ? 'black' : '#38d88b' }"
 												(click)="seeTeuda(t.TeudaNum, index); document.body.classList.add('no-scroll')"
 											>
 												{{ t.TeudaNewNum }}
