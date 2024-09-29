@@ -12,7 +12,7 @@ import { Invoices } from '../Interfaces/invoices';
 import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
 import { specialPostBody, specialPatchBodyEdit, Special, SpecialsFather, SpecialsSon, SpecialsFatherSon, SpecialsFatherSonObj } from './../Interfaces/special';
 import { GroupSales } from '../components/group-sales-all/GroupSales';
-import { ClientGoals, ClientGoalsYearly, GroupGoals, GroupGoalsUpdated } from '../Interfaces/goals';
+import { ClientGoals, ClientGoalsWithGroups, ClientGoalsYearly, GroupGoals, GroupGoalsUpdated } from '../Interfaces/goals';
 import { BizoimClientResponse, BizoimConcentratedClients } from '../Interfaces/agent-sales-quantities';
 import { AdminTypes, LoginUser, Submanagers, Users } from '../Interfaces/users';
 import { Alert, AlertInDatabase, AlertPostBody } from '../Interfaces/alerts';
@@ -162,7 +162,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V662.5';
+	VersionNumber = 'V662.6';
 
 	SaveTeudotDohot = null;
 
@@ -695,6 +695,10 @@ export class StoreService {
 
 	getGoalsClients(cm = 1) {
 		return this.http.get<ResponseFromExpress<ClientGoals>>(this.CustomerInformation.CustServer + '/mobil/admin/get-goals-clients/' + cm);
+	}
+
+	getGoalsClientsWithGroups(cm = 1) {
+		return this.http.get<ResponseFromExpress<ClientGoalsWithGroups>>(this.CustomerInformation.CustServer + '/mobil/admin/get-goals-clients/' + cm);
 	}
 
 	getGoalsGroups(agent = '', cm = 1) {

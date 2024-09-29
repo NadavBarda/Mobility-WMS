@@ -373,38 +373,40 @@
 			<div class="product-detail-popup popup__content" [ngClass]="{ 'with-remark': selectedTeudaToOpenPopup?.TeudaRemark }">
 				<div class="popup__close" (click)="handleCloseTeudaPopup()" style="width: 30px; height: 30px; background-color: black" *ngIf="!LoadingSeeTeuda"></div>
 				<div class="product-detail__wrapper">
-					<table *ngIf="SeeTeudaLoaded">
+					<table *ngIf="SeeTeudaLoaded" dir="rtl">
 						<tr class="fixed-table-headers">
 							<th #teudotTableNames>שם פריט</th>
-							<th>קוד פריט</th>
-							<th>יחידות</th>
-							<th>{{ _text.packQuantityText }}</th>
-							<th>בונוס</th>
-							<th>מחיר</th>
-							<th>הנחה</th>
-							<th>מחיר נטו</th>
-							<th>מחיר סופי</th>
-							<th>רווחיות שורה</th>
-							<th>הערה</th>
+							<th *ngIf="!hideDashboardHeaders['ProductId']">קוד פריט</th>
+							<th *ngIf="!hideDashboardHeaders['TeudaQuantity']">יחידות</th>
+							<th *ngIf="!hideDashboardHeaders['TeudaPackQuantity']">{{ _text.packQuantityText }}</th>
+							<th *ngIf="!hideDashboardHeaders['TeudaBonusQuantity']">בונוס</th>
+							<th *ngIf="!hideDashboardHeaders['TeudaPrice']">מחיר</th>
+							<th *ngIf="!hideDashboardHeaders['TeudaItemDiscount']">הנחה</th>
+							<th *ngIf="!hideDashboardHeaders['TeudaItemNetPrice']">מחיר נטו</th>
+							<th *ngIf="!hideDashboardHeaders['TeudaTotalRow']">מחיר סופי</th>
+							<th *ngIf="!hideDashboardHeaders['TeudaItemProfit']">רווחיות שורה</th>
+							<th *ngIf="!hideDashboardHeaders['TeudaItemRemark']">הערה</th>
 						</tr>
 						<tr *ngFor="let pte of TeudotTableEach.length ? TeudotTableEach : TeudotEach">
-							<td>{{ pte.ProductName }}</td>
-							<td>{{ pte.ProductId }}</td>
-							<td>{{ pte.TeudaQuantity | number : '1.0-3' }}</td>
-							<td>{{ pte.TeudaPackQuantity | number : '1.0-3' }}</td>
-							<td [ngClass]="{ 'invalid-color': pte.TeudaBonusQuantity > 0 }">{{ pte.TeudaBonusQuantity | number : '1.0-3' }}</td>
-							<td>{{ pte.TeudaPrice | number : '1.0-3' }}</td>
-							<td>{{ pte.TeudaItemDiscount | number : '1.0-3' }}</td>
-							<td>{{ pte.TeudaItemNetPrice | number : '1.0-3' }}</td>
-							<td>{{ pte.TeudaTotalRow | number : '1.0-3' }}</td>
-							<td>{{ pte.TeudaItemProfit | number : '1.0-3' }}</td>
-							<td>{{ pte.TeudaItemRemark }}</td>
+							<td *ngIf="!hideDashboardHeaders['ProductName']">{{ pte.ProductName }}</td>
+							<td *ngIf="!hideDashboardHeaders['ProductId']">{{ pte.ProductId }}</td>
+							<td *ngIf="!hideDashboardHeaders['TeudaQuantity']">{{ pte.TeudaQuantity | number : '1.0-3' }}</td>
+							<td *ngIf="!hideDashboardHeaders['TeudaPackQuantity']">{{ pte.TeudaPackQuantity | number : '1.0-3' }}</td>
+							<td *ngIf="!hideDashboardHeaders['TeudaBonusQuantity']" [ngClass]="{ 'invalid-color': pte.TeudaBonusQuantity > 0 }">{{ pte.TeudaBonusQuantity | number : '1.0-3' }}</td>
+							<td *ngIf="!hideDashboardHeaders['TeudaPrice']">{{ pte.TeudaPrice | number : '1.0-3' }}</td>
+							<td *ngIf="!hideDashboardHeaders['TeudaItemDiscount']">{{ pte.TeudaItemDiscount | number : '1.0-3' }}</td>
+							<td *ngIf="!hideDashboardHeaders['TeudaItemNetPrice']">{{ pte.TeudaItemNetPrice | number : '1.0-3' }}</td>
+							<td *ngIf="!hideDashboardHeaders['TeudaTotalRow']">{{ pte.TeudaTotalRow | number : '1.0-3' }}</td>
+							<td *ngIf="!hideDashboardHeaders['TeudaItemProfit']">{{ pte.TeudaItemProfit | number : '1.0-3' }}</td>
+							<td *ngIf="!hideDashboardHeaders['TeudaItemRemark']">{{ pte.TeudaItemRemark }}</td>
 						</tr>
 						<tr class="fixed-table-footers">
-							<th *ngFor="let row of selectedTeudaTotalsArray">
-								<span class="footer-separator"></span>
-								{{ selectedTeudaTotals[row] !== undefined ? (selectedTeudaTotals[row] | number : '1.0-2') : row }}
-							</th>
+							<ng-container *ngFor="let row of selectedTeudaTotalsArray">
+								<th *ngIf="!hideDashboardHeaders[row]">
+									<span class="footer-separator"></span>
+									{{ selectedTeudaTotals[row] !== undefined ? (selectedTeudaTotals[row] | number : '1.0-2') : row }}
+								</th>
+							</ng-container>
 						</tr>
 					</table>
 					<div class="product-detail__wrapper__already-sent" *ngIf="LoadingSeeTeuda">
