@@ -95,6 +95,7 @@ import { TruckDistributionDriversComponent } from './components/truck-distributi
 import { VanSalePrintsComponent } from './components/van-sale-prints/van-sale-prints.component';
 import { LikutWarehouseReportsWithDatepickerComponent } from './components/likut-warehouse-reports-with-datepicker/likut-warehouse-reports-with-datepicker.component';
 import { ClientGroupSalesReportComponent } from './components/client-group-sales-report/client-group-sales-report.component';
+import { DohotBizoimSalesComponent } from './components/dohot-bizoim-sales/dohot-bizoim-sales.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -141,6 +142,10 @@ const routes: Routes = [
 			// { path: ':day', component: AdminbizoaazmanotComponent },
 			{ path: 'planned-vs-unplanned', children: [{ path: '', component: AdminbizoaazmanotComponent }] },
 		],
+	},
+	{
+		path: 'admin-bizoa-sales',
+		children: [{ path: '', component: DohotBizoimSalesComponent }],
 	},
 	{
 		path: 'planned-vs-unplanned-admin',

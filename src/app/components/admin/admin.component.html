@@ -374,6 +374,16 @@
 							</div>
 							<span class="report-dashboard__item-text">מכירות לקוחות לפי קבוצה</span>
 						</div>
+						<div
+							class="report-dashboard__item report-dashboard__item_performence col"
+							(click)="router.navigate(['admin-bizoa-sales'])"
+							*ngIf="hasDohotBizoimSales && !hiddenReports['admin-bizoa-sales']"
+						>
+							<div class="report-dashboard__item-photo image">
+								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
+							</div>
+							<span class="report-dashboard__item-text">ביצועים מכירות</span>
+						</div>
 						<ng-container *ngIf="_likutWarehouse.buttonsAndText$ | async as buttonsAndText">
 							<div
 								class="report-dashboard__item report-dashboard__item_performence col"

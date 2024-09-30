@@ -198,6 +198,8 @@ import { LocaleService } from './services/locale.service';
 import { LikutWarehouseReportsWithDatepickerComponent } from './components/likut-warehouse-reports-with-datepicker/likut-warehouse-reports-with-datepicker.component';
 import { TrendArrowComponent } from './components/trend-arrow/trend-arrow.component';
 import { ClientGroupSalesReportComponent } from './components/client-group-sales-report/client-group-sales-report.component';
+import { TabulatorTableComponent } from './components/tabulator-table/tabulator-table.component';
+import { DohotBizoimSalesComponent } from './components/dohot-bizoim-sales/dohot-bizoim-sales.component';
 
 @NgModule({
 	declarations: [
@@ -377,6 +379,8 @@ import { ClientGroupSalesReportComponent } from './components/client-group-sales
 		LikutWarehouseReportsWithDatepickerComponent,
 		TrendArrowComponent,
 		ClientGroupSalesReportComponent,
+  TabulatorTableComponent,
+  DohotBizoimSalesComponent,
 	],
 	imports: [
 		BrowserModule,

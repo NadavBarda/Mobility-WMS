@@ -73,6 +73,7 @@ import {
 	SeeOneHov,
 	TDataOneStringTeuda,
 	TeudaFromAllTeudot,
+	TeudotHistoryResponse,
 	TotalAgentPerDay,
 	VanSalePrintHistory,
 	VisitClient,
@@ -881,7 +882,7 @@ export class StoreService {
 	GetAllTeudotAdmin(Company, agents = []) {
 		let params = new HttpParams({ fromObject: { agents } });
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory/' + Company, {
+		return this.http.get<ResponseFromExpress<TeudotHistoryResponse>>(this.CustomerInformation.CustServer + '/mobil/user/adminhistory/' + Company, {
 			...params,
 			reportProgress: true,
 		});
