@@ -376,7 +376,7 @@ import { ClientGroupSalesReportComponent } from './components/client-group-sales
 		ReclamationFinishImageUploadComponent,
 		LikutWarehouseReportsWithDatepickerComponent,
 		TrendArrowComponent,
-  ClientGroupSalesReportComponent,
+		ClientGroupSalesReportComponent,
 	],
 	imports: [
 		BrowserModule,

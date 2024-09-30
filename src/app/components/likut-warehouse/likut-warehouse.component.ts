@@ -13,6 +13,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { MenuButtonComponent } from '../menu-button/menu-button.component';
 import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashboard-item.component';
 import { LikutWarehouseDialogComponent } from './likut-warehouse-dialog.component';
+import { environment } from 'src/environments/environment';
 
 const buttonPaths = ['/reprint', '/delete', '/create', '/create-warehouse-w', '/transfer', '/inventory-scan', '/pallet-info'] as const;
 type ButtonPaths = typeof buttonPaths[number];
@@ -164,11 +165,17 @@ export class LikutWarehouseComponent implements OnInit, OnDestroy {
 				break;
 		}
 
+		let disableClose = true;
+		if (environment.development) {
+			disableClose = false;
+		}
+
 		this.dialog.open(LikutWarehouseDialogComponent, {
 			direction: 'rtl',
 			width: '95vw',
 			maxWidth: '95vw',
 			data,
+			disableClose,
 		});
 	}
 
