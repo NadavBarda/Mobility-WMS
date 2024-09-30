@@ -3,7 +3,7 @@ import { inject, Injectable, SecurityContext } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { BehaviorSubject, catchError, combineLatest, delay, from, lastValueFrom, map, Observable, of, shareReplay, Subscription, throwError, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, delay, from, lastValueFrom, map, Observable, of, shareReplay, Subscription, throwError, timeout, withLatestFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import {
 	CreatePalletBody,
@@ -217,6 +217,7 @@ export const defaultButtonsText = {
 	'general-error-sending-request': 'אירעה שגיאה בשליחת הבקשה',
 	'close-button': 'סגור',
 	'required-field': 'שדה חובה',
+	'dialog-close-confirmation': 'האם הנך בטוח שתרצה לצאת?',
 } as const;
 
 export type ButtonTextPossibleValues = keyof typeof defaultButtonsText;
@@ -547,7 +548,7 @@ export class LikutWarehouseService {
 	sendReprintRequest(palletID: string, printerID: string) {
 		if (environment.development) {
 			FormattedLog.log({ area: 'LikutWarehouseService', message: 'Development mode - no transfer request sent' });
-			return of({ recordset: [] }) as Observable<ResponseFromExpress<any>>;
+			return of({ recordset: [] }).pipe(delay(2000)) as Observable<ResponseFromExpress<any>>;
 		}
 		const shouldDisconnect = this.checkIfShouldDisconnect();
 		if (shouldDisconnect) {
@@ -577,7 +578,7 @@ export class LikutWarehouseService {
 	sendTransferPalletRequest(body: TransferPalletBody[]) {
 		if (environment.development) {
 			FormattedLog.log({ area: 'LikutWarehouseService', message: 'Development mode - no transfer request sent' });
-			return of({ recordset: [] });
+			return of({ recordset: [] }).pipe(delay(2000));
 		}
 		const shouldDisconnect = this.checkIfShouldDisconnect();
 		if (shouldDisconnect) {

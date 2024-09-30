@@ -39,6 +39,7 @@ import {
 } from 'src/app/Interfaces/likut';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
+import { AlertService } from 'src/app/services/alert.service';
 import { AudioService } from 'src/app/services/audio.service';
 import { BarcodeService } from 'src/app/services/barcode.service';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
@@ -107,6 +108,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	private router = inject(Router);
 	private dialog = inject(MatDialog);
 	private _audio = inject(AudioService);
+	private _alert = inject(AlertService);
 
 	constructor(@Inject(MAT_DIALOG_DATA) private data: LikutDialogDataInput) {}
 
@@ -752,6 +754,36 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 			this.transferOrSendoutPalletForm.controls.pallet,
 		];
 		controls.forEach(initiateSubscription);
+	}
+
+	async onPressClose() {
+		if (this.loadingState$.value === 'loading') return;
+		switch (this.dialogMode$.value) {
+			case 'create-chooseProduct':
+			case 'create-w-chooseProduct':
+			case 'pallet-info-choosePallet':
+			case 'pallet-info-palletInfo':
+			case 'inventory-scan':
+				if (this.createPalletForm.pristine || this.createPalletForm.invalid) {
+					this.dialog.closeAll();
+					return;
+				}
+				break;
+			case 'transfer-chooseWarehouse':
+			case 'delete-sendPalletOut':
+				if (this.scannedPallets$.value.length === 0) {
+					this.dialog.closeAll();
+					return;
+				}
+				break;
+		}
+		this._likutWarehouse.buttonsAndText$.pipe(take(1)).subscribe(async buttonsAndText => {
+			const message = this.buttonTextPipe(buttonsAndText['dialog-close-confirmation']);
+			const result = await this._alert.customConfirmAlert(message);
+			if (result) {
+				this.dialog.closeAll();
+			}
+		});
 	}
 
 	// convertLikutPalletMovesToLikutPalletValidation(moves: LikutPaletteMoves[]): LikutPalletValidation[] {

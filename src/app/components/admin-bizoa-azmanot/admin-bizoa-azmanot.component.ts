@@ -523,7 +523,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 			map(page => {
 				switch (page) {
 					case 'daily-sales':
-						return 'מכירות יומי';
+						return 'ביצועים הזמנות';
 					case 'planned-vs-unplanned':
 						return 'ביקורים - תיכנון מול ביצוע';
 

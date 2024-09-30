@@ -332,7 +332,7 @@
 					</ng-container>
 				</div>
 				<div class="row flex justify-between" mat-dialog-actions>
-					<button mat-dialog-close mat-raised-button cdkFocusInitial>
+					<button mat-raised-button cdkFocusInitial (click)="onPressClose()">
 						{{ buttonsAndText['close-button'] | buttonText }}
 					</button>
 					<button mat-raised-button *ngIf="shouldButtonShow$ | async" style="background: var(--valid-color)" (click)="handleDialogSubmit()" [disabled]="isSubmitButtonDisabled$ | async">
