@@ -23,24 +23,6 @@
 				</ng-container>
 				<div class="auth__form-controls">
 					<div class="auth__form-block">
-						<label class="form-control__label" for="username"> מספר חברה </label>
-						<div class="form-control__input form-control__input--error">
-							<input
-								(keyup)="KeyUpCustomerNumber()"
-								formControlName="CustomerNumber"
-								id="customernumber"
-								type="text"
-								class="form-control form-control--error"
-								autocomplete="off"
-								inputmode="decimal"
-							/>
-							<div class="form-control__input--error-info" *ngIf="CompanyNotFilled === true"></div>
-							<div class="form-control__validation-message form-control__validation-message--error" *ngIf="CompanyNotFilled === true">
-								<span>יש להזין מספר חברה </span>
-							</div>
-						</div>
-					</div>
-					<div class="auth__form-block">
 						<label class="form-control__label" for="username"> מספר סוכן </label>
 						<div class="form-control__input form-control__input--error">
 							<input (keyup)="KeyUpAgentId()" formControlName="AgentId" id="agentid" type="text" class="form-control form-control--error" autocomplete="off" />

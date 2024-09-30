@@ -39,7 +39,7 @@ export class LoginComponent implements OnInit {
 	public form = this._fb.nonNullable.group({
 		AgentId: ['', Validators.required],
 		Password: ['', Validators.required],
-		CustomerNumber: ['', Validators.required],
+		CustomerNumber: ['20650', Validators.required],
 	});
 
 	public showLoginForm = true;
