@@ -8,6 +8,7 @@ import { BehaviorSubject, combineLatest, map, Observable, Subject, takeUntil } f
 import { BaseComponent } from '../base-component/base.component';
 import { VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
 import { TextService } from 'src/app/services/text.service';
+import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 
 const DEFAULT_PAGE_SIZE = 50;
 
@@ -28,6 +29,7 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 	private _text = inject(TextService);
 	private router = inject(Router);
 	private fb = inject(FormBuilder);
+	private _device = inject(DeviceInfoService);
 
 	constructor() {
 		super();
@@ -101,6 +103,10 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 	});
 
 	packQuantityText = this._text.packQuantityText;
+
+	readonly isMobileResolution = innerWidth < TABLET_RESOLUTION_CUTOFF;
+
+	isAlternativeView = this._ss.CustomerInformation?.DisplayDohotTeudot === '1' || (this.isMobileResolution && this._ss.CustomerInformation?.DisplayDohotTeudot !== '2');
 
 	ngOnInit(): void {
 		this._ss.CompanyNumForDuplicate = null;

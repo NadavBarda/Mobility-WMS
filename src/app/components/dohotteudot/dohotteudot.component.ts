@@ -8,6 +8,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { TextService } from 'src/app/services/text.service';
 import { TeudotHistoryResponse } from 'src/app/Interfaces/SQL-reports-responses';
 import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
+import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 
 type TeudotHistoryDisplay = TeudotHistoryResponse & {
 	ClientId: string;
@@ -23,6 +24,7 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 	_text = inject(TextService);
 	private fb = inject(FormBuilder);
 	private router = inject(Router);
+	private _device = inject(DeviceInfoService);
 
 	constructor() {}
 
@@ -77,7 +79,9 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 	isLocal = location.hostname.includes('localhost');
 
-	isAlternativeView = false;
+	readonly isMobileResolution = innerWidth < TABLET_RESOLUTION_CUTOFF;
+
+	isAlternativeView = this._ss.CustomerInformation?.DisplayDohotTeudot === '1' || (this.isMobileResolution && this._ss.CustomerInformation?.DisplayDohotTeudot !== '2');
 
 	isUndelivered = location.pathname.includes('undelivered');
 
@@ -91,9 +95,6 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 		this._ss.CompanyNumForDuplicate = null;
 
-		if (this._ss.CustomerInformation.DisplayDohotTeudot === '1') {
-			this.isAlternativeView = true;
-		}
 		window.scrollTo(0, 0);
 
 		this._ss.Betipul = 0;
