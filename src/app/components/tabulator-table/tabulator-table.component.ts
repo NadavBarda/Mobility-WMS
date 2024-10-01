@@ -1,42 +1,45 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, Input, OnChanges, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { ColumnDefinition, TabulatorFull as Tabulator } from 'tabulator-tables';
 
-/**
- * This is a wrapper class for the tabulator JS library.
- * For more info see https://tabulator.info
- */
 @Component({
 	selector: 'app-tabulator-table',
-	template: `<div id="my-tabular-table"></div> `,
-	styleUrls: ['./tabulator-table.component.scss'],
+	template: `
+		<button style="position:absolute; transform:translateY(-200%)" mat-raised-button (click)="printDialog()">הדפס</button>
+		<div #tableContainer></div>
+	`,
 })
-export class TabulatorTableComponent implements OnInit, OnChanges {
+export class TabulatorTableComponent implements OnChanges {
 	@Input() tableData: any[] = [];
 	@Input() columnNames: ColumnDefinition[] = [];
-	@Input() height: string = '50vh';
-	// list properties you want to set per implementation here...
+	@Input() height: string;
 
 	tab = document.createElement('div');
+	tabulator: Tabulator;
+
+	@ViewChild('tableContainer') tableContainer: ElementRef<HTMLDivElement>;
 
 	constructor() {}
 
-	ngOnInit(): void {
-		// this.tab.classList.add('custom-scrollbar');
-	}
-
-	ngOnChanges(changes: SimpleChanges): void {
+	ngOnChanges(): void {
+		if (!this.tableContainer?.nativeElement) return;
 		this.drawTable();
 	}
 
 	private drawTable(): void {
-		new Tabulator(this.tab, {
+		this.tabulator = new Tabulator(this.tab, {
 			data: this.tableData,
 			reactiveData: true, //enable data reactivity
 			columns: this.columnNames,
 			layout: 'fitColumns',
-			height: this.height,
-			locale: 'he-IL',
+			height: this.height || '50vh',
+			locale: 'true',
+			printAsHtml: true,
+			printStyled: true,
 		});
-		document.getElementById('my-tabular-table').appendChild(this.tab);
+		this.tableContainer.nativeElement.appendChild(this.tab);
+	}
+
+	printDialog() {
+		this.tabulator.print();
 	}
 }

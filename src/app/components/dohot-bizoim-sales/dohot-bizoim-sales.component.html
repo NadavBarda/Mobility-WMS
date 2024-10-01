@@ -10,46 +10,40 @@
 		</div>
 	</div>
 
-	<div class="report-table__row" *ngIf="showSearch$ | async">
+	<!-- <div class="report-table__row" *ngIf="showSearch$ | async">
 		<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
 			<form [formGroup]="form">
 				<input class="header__search-input" type="text" placeholder=" חפש לקוח" formControlName="ClientSearch" style="text-align: center" />
 			</form>
 			<button class="header__clear-icon" (click)="SearchClear()"></button>
 		</div>
-	</div>
+	</div> -->
 </header>
 
 <!-- start report table markup -->
-<section class="report-table" >
+<section class="report-table">
 	<div class="content">
 		<form [formGroup]="form" dir="rtl">
 			<div class="info-row">
-				<ng-container *ngIf="showDateSelection$ | async">
-					<mat-form-field color="primary" class="datepicker">
-						<mat-label>לפי תאריך</mat-label>
-						<mat-date-range-input [rangePicker]="picker" [dateFilter]="dateFilterFunction" (click)="picker.open()">
-							<input matStartDate formControlName="from" readonly="true" />
-							<input matEndDate formControlName="to" readonly="true" (dateChange)="ChooseDate()" />
-						</mat-date-range-input>
-						<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-						<mat-date-range-picker #picker></mat-date-range-picker>
-					</mat-form-field>
-					<button mat-raised-button *ngIf="!isVisitsPlannedVsUnplanned" (click)="ResetDate()" style="height: 50%; align-self: center" color="primary">אפס</button>
-				</ng-container>
+				<mat-form-field color="primary" class="datepicker">
+					<mat-label>לפי תאריך</mat-label>
+					<mat-date-range-input [rangePicker]="picker" [dateFilter]="dateFilterFunction" (click)="picker.open()">
+						<input matStartDate formControlName="from" readonly="true" />
+						<input matEndDate formControlName="to" readonly="true" />
+					</mat-date-range-input>
+					<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+					<mat-date-range-picker #picker></mat-date-range-picker>
+				</mat-form-field>
+				<button mat-raised-button (click)="resetForm()" style="height: 50%; align-self: center" color="primary">אפס</button>
+
 				<app-excel-button></app-excel-button>
-				<div class="info-title">סה"כ: {{ totalSumDisplay$ | async | number : '1.0-2' : 'en-US' }}</div>
-				<div class="info-title" *ngIf="(Second || Third) && currentlyViewedAgent">/ {{ currentlyViewedAgent }}</div>
-				<div class="info-title" *ngIf="Third && currentlyViewedClientTeuda">/ {{ currentlyViewedClientTeuda }}</div>
+				<div class="info-title">סה"כ: {{ totalSum$ | async | number : '1.0-2' : 'en-US' }}</div>
+				<!-- <div class="info-title" *ngIf="(Second || Third) && currentlyViewedAgent">/ {{ currentlyViewedAgent }}</div>
+				<div class="info-title" *ngIf="Third && currentlyViewedClientTeuda">/ {{ currentlyViewedClientTeuda }}</div> -->
 			</div>
 		</form>
 
-		<!-- <div class="report-table__row report-table__row_between"></div> -->
-		<!-- <div class="report-table__row"></div> -->
-
-		<!-- <div class="report-table__row report-table__row_full-width" *ngIf="First === true" [ngStyle]="{ 'max-height': isVisitsPlannedVsUnplanned ? '74vh' : null }"> -->
-		<app-tabulator-table [tableData]="AllClientsSearch" [height]="tableHeight" [columnNames]="tabulatorColumns"></app-tabulator-table>
-		<!-- </div> -->
+		<app-tabulator-table [tableData]="data" [height]="tableHeight" [columnNames]="tabulatorColumns"></app-tabulator-table>
 	</div>
 </section>
 <!-- end report table markup -->
