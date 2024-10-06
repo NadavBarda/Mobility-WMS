@@ -14,9 +14,44 @@ import { LoadingService } from 'src/app/services/loading.service';
 import { VisitsService } from 'src/app/services/visits.service';
 import { formatNumberToMaxPrecision, normalizeNumberToFormattedString, sumOfKeyInData } from 'src/app/Utility/functions';
 import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
-import { ColumnDefinition } from 'tabulator-tables';
+import { ColumnComponent, ColumnDefinition, MenuObject, MenuSeparator } from 'tabulator-tables';
 
 type TeudotHistoryResponseWithClientId = TeudotHistoryResponse & { ClientId?: string; ISODate?: string };
+
+const headerMenu: () => MenuObject<ColumnComponent>[] = function () {
+	var menu: MenuObject<ColumnComponent>[] = [];
+	var columns: ColumnComponent[] = this.getColumns();
+
+	for (let column of columns) {
+		//create checkbox element using font awesome icons
+		const checkbox = document.createElement('input');
+		checkbox.type = 'checkbox';
+		checkbox.checked = column.isVisible();
+
+		const [label, title] = [document.createElement('label'), document.createElement('span')];
+
+		title.textContent = ' ' + column.getDefinition().title;
+
+		label.appendChild(checkbox);
+		label.appendChild(title);
+
+		//create menu item
+		menu.push({
+			label: label,
+			action: function (e) {
+				e.stopPropagation();
+				column.toggle();
+				checkbox.checked = column.isVisible();
+				if (!columns.some(col => col.isVisible())) {
+					column.show();
+					checkbox.checked = true;
+				}
+			},
+		});
+	}
+
+	return menu;
+};
 
 @Component({
 	selector: 'app-dohot-bizoim-sales',
@@ -42,9 +77,9 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 	agents = new FormControl<{ AgentID: string; UserName: string }[]>([]);
 	companyControl = new FormControl<number>(0);
 
-	form = this.fb.nonNullable.group({
-		from: [<Date>null, Validators.required],
-		to: [<Date>null, Validators.required],
+	form = this.fb.group({
+		from: [<Date>new Date(), Validators.required],
+		to: [<Date>new Date(), Validators.required],
 	});
 
 	TodayDate = new Date();
@@ -70,7 +105,7 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 	data$ = new BehaviorSubject<TeudotHistoryResponseWithClientId[]>([]);
 
 	dataDisplay$ = combineLatest([
-		this.data$,
+		this.data$.asObservable(),
 		this.form.statusChanges.pipe(
 			startWith('VALID'),
 			filter(status => status === 'VALID'),
@@ -107,8 +142,13 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 
 				return dateA - dateB;
 			},
+			headerMenu,
 		},
-		{ title: 'סוכן', field: 'AgentId' },
+		{
+			title: 'סוכן',
+			field: 'AgentId',
+			headerMenu,
+		},
 		{
 			title: 'סכום כולל',
 			field: 'DocTotalSum',
@@ -116,8 +156,9 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 				// return formatNumberToMaxPrecision(cell.getValue(), 2);
 				return normalizeNumberToFormattedString(cell.getValue(), { useGrouping: true });
 			},
+			headerMenu,
 		},
-		{ title: 'חברה', field: 'Company' },
+		{ title: 'חברה', field: 'Company', headerMenu },
 	];
 
 	ngOnInit(): void {
@@ -227,7 +268,8 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 						return;
 					}
 
-					let HasMultipleCompanies = false;
+					let HasMultipleCompanies = false,
+						biggestDate = -Infinity;
 
 					const dates = new Set<string>();
 
@@ -236,6 +278,9 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 							if (!curr.DocCreateDate) return acc;
 							const isoDate = translateDateForWebISO(curr.DocCreateDate.split('-').reverse().join('-'));
 							acc[isoDate + curr.AgentId] ||= { ...curr, DocTotalSum: 0, ISODate: isoDate.toISOString() };
+
+							// smallestDate = Math.min(smallestDate, isoDate.getTime());
+							biggestDate = Math.max(biggestDate, isoDate.getTime());
 
 							dates.add(isoDate.toISOString());
 
@@ -255,6 +300,11 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 
 					this.datesFilter = Array.from(dates);
 
+					this.form.patchValue({
+						from: new Date(biggestDate),
+						to: new Date(biggestDate),
+					});
+
 					setTimeout(() => {
 						this.calculateTableHeight();
 					}, 0);
@@ -271,7 +321,7 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 
 	setupTabularDataListener() {
 		this.dataDisplay$.pipe(takeUntil(this.destroy$)).subscribe(data => {
-			this.data = [...data];
+			this.data = data;
 		});
 	}
 	calculateTableHeight() {
