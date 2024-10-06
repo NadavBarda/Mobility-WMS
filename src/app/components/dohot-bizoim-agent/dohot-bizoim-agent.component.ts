@@ -4,9 +4,10 @@ import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
-import { Subject, takeUntil, BehaviorSubject, Observable, map, combineLatest } from 'rxjs';
+import { Subject, takeUntil, BehaviorSubject, Observable, map, combineLatest, startWith } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
 import { normalizeNumber, normalizeNumberToFormattedString } from 'src/app/Utility/functions';
+// import { DohotBizoim } from 'src/app/Interfaces/SQL-reports-responses';
 
 @Component({
 	selector: 'app-dohot-bizoim-agent',
@@ -20,11 +21,15 @@ export class DohotBizoimAgentComponent implements OnInit, OnDestroy {
 	showFilterPopup = false;
 	searchActive = false;
 
-	public form: FormGroup;
+	public form = this._fb.group({
+		Company: ['1', Validators.required],
+	});
+	companyChosen$ = this.form.controls.Company.valueChanges.pipe(startWith('1'));
+	companyName$ = this.companyChosen$.pipe(map(value => this.ShowCompanys.find(c => c.Company === +value)?.CompanyName));
 	public AllProducts;
 	public AllProductsSearch;
 	public Bizoim = [];
-	Bizoim$ = new BehaviorSubject<any[]>(this.Bizoim);
+	Bizoim$ = new BehaviorSubject(this.Bizoim);
 
 	public BizoimCompany;
 
@@ -55,7 +60,8 @@ export class DohotBizoimAgentComponent implements OnInit, OnDestroy {
 	totalLastYearMonth$ = this.monthly$.pipe(map(monthly => monthly.reduce((p, c) => p + c.ltot, 0)));
 	totalYaadMonth$ = this.monthly$.pipe(map(monthly => monthly.reduce((p, c) => p + c.yaad, 0)));
 	totalYaadPercentageMonth$ = combineLatest([this.totalMonth$, this.totalYaadMonth$]).pipe(map(([total, yaad]) => (total / yaad) * 100));
-	totalAhuzMonth$ = this.monthly$.pipe(map(monthly => monthly.reduce((p, c) => p + c.ahuz, 0)));
+	totalAhuzMonth$ = combineLatest([this.totalMonth$, this.totalLastYearMonth$]).pipe(map(([total, lastYear]) => (total / lastYear) * 100));
+	// totalAhuzMonth$ = this.monthly$.pipe(map(monthly => monthly.reduce((p, c) => p + c.ahuz, 0)));
 	averageYaadMonth$ = this.monthly$.pipe(map(monthly => monthly.reduce((p, c) => p + c.yaad, 0) / monthly.length));
 
 	hasYaad = false;
@@ -93,10 +99,6 @@ export class DohotBizoimAgentComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		this.form = this._fb.group({
-			Company: [1, Validators.required],
-		});
-
 		this._ss
 			.getAgentsSalesWithClientsPerMonth(0, 0, 0, 0, true)
 			.pipe(takeUntil(this.destroy$))
@@ -106,55 +108,61 @@ export class DohotBizoimAgentComponent implements OnInit, OnDestroy {
 				},
 			});
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		const username = localStorage.getItem('UserName');
+		const agentId = localStorage.getItem('AgentId');
 
-			this._ss.GetBizoim().subscribe({
-				next: res => {
-					this.BizoimCompany = res;
-					this.BizoimCompany = this.BizoimCompany.recordset;
-
-					for (let x = 0; x < this.BizoimCompany.length; x++) {
-						const element = this.BizoimCompany[x];
-						if (element.Yaad2 || element.Yaad) {
-							element.currentYearGoal = element.Yaad2 || element.Yaad;
-						}
-						if (element.Yaad2 || element.Yaad) {
-							element.advancementPercentage = isFinite(element.Tot / (element.Yaad2 || element.Yaad)) ? (element.Tot / element.currentYearGoal) * 100 : 0;
-						}
-						if (this.BizoimCompany[x].cm === 1) {
-							this.Bizoim.push(this.BizoimCompany[x]);
-						}
-					}
-
-					const biz = this.Bizoim;
-					this.total$.next(biz.reduce((p, c) => p + c.Tot, 0));
-					this.average$.next(this.total$.value / (new Date().getMonth() + 1));
-					this.totalLastYear$.next(biz.reduce((p, c) => p + c.Ltot, 0));
-					this.totalYaad$.next(biz.reduce((p, c) => p + (c.Yaad2 || c.Yaad || 0), 0));
-					this.averageYaad$.next(this.totalYaad$.value / this.Bizoim.length);
-					this.totalYaadPercentage$.next((this.total$.value / this.totalYaad$.value) * 100);
-					this.totalAhuz$.next((this.total$.value / this.totalLastYear$.value) * 100);
-
-					this.loading = false;
-				},
-				error: () => {
-					alert('ישנה תקלה בשרת');
-					history.back();
-				},
-			});
-		} else {
+		if (username === null || agentId === null) {
 			this.router.navigate(['login']);
+			return;
 		}
 
-		if (localStorage.getItem('AllProducts') !== null) {
-			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-			this.AllProducts = JSON.parse(this.AllProducts);
-			this.AllProductsSearch = this.AllProducts;
-		} else {
+		const allProducts = localStorage.getItem('AllProducts');
+
+		if (allProducts === null) {
 			this.router.navigate(['clients']);
+			return;
 		}
+
+		this.AllProducts = JSON.parse(decompress(localStorage.getItem('AllProducts')));
+		this.AllProductsSearch = this.AllProducts;
+
+		this._ss.UserNameConnected = username;
+		this._ss.AgentIdConnected = agentId;
+
+		this._ss.GetBizoim().subscribe({
+			next: res => {
+				this.BizoimCompany = res;
+				this.BizoimCompany = this.BizoimCompany.recordset;
+
+				for (let x = 0; x < this.BizoimCompany.length; x++) {
+					const element = this.BizoimCompany[x];
+					if (element.Yaad2 || element.Yaad) {
+						element.currentYearGoal = element.Yaad2 || element.Yaad;
+					}
+					if (element.Yaad2 || element.Yaad) {
+						element.advancementPercentage = isFinite(element.Tot / (element.Yaad2 || element.Yaad)) ? (element.Tot / element.currentYearGoal) * 100 : 0;
+					}
+					if (this.BizoimCompany[x].cm === 1) {
+						this.Bizoim.push(this.BizoimCompany[x]);
+					}
+				}
+
+				const biz = this.Bizoim;
+				this.total$.next(biz.reduce((p, c) => p + c.Tot, 0));
+				this.average$.next(this.total$.value / (new Date().getMonth() + 1));
+				this.totalLastYear$.next(biz.reduce((p, c) => p + c.Ltot, 0));
+				this.totalYaad$.next(biz.reduce((p, c) => p + (c.Yaad2 || c.Yaad || 0), 0));
+				this.averageYaad$.next(this.totalYaad$.value / this.Bizoim.length);
+				this.totalYaadPercentage$.next((this.total$.value / this.totalYaad$.value) * 100);
+				this.totalAhuz$.next((this.total$.value / this.totalLastYear$.value) * 100);
+
+				this.loading = false;
+			},
+			error: () => {
+				alert('ישנה תקלה בשרת');
+				history.back();
+			},
+		});
 	}
 
 	ngOnDestroy(): void {
@@ -166,7 +174,7 @@ export class DohotBizoimAgentComponent implements OnInit, OnDestroy {
 		this.Bizoim = [];
 
 		for (let x = 0; x < this.BizoimCompany.length; x++) {
-			if (this.BizoimCompany[x].cm === JSON.parse(this.form.controls['Company'].value)) {
+			if (this.BizoimCompany[x].cm === Number(this.form.controls['Company'].value)) {
 				this.Bizoim.push(this.BizoimCompany[x]);
 			}
 		}

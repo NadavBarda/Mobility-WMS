@@ -111,7 +111,7 @@
 											<td class="report-table__table-body-quantity">{{ t.TeudaShowTime }}</td>
 											<td class="report-table__table-body-quantity">{{ t.TotalLines }}</td>
 											<td class="report-table__table-body-quantity">{{ t.Status }}</td>
-											<td class="report-table__table-body-quantity">{{ t.Company }}</td>
+											<td class="report-table__table-body-quantity">{{ companyDictionary[t.Company] || t.Company }}</td>
 											<td class="report-table__table-body-quantity">{{ docTypeHash[t.TeudaType] || 'אין נתון' }}</td>
 											<td class="report-table__table-body-quantity">{{ t.TuedaErpDocNum }}</td>
 										</ng-container>
