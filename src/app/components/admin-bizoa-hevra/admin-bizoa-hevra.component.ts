@@ -81,6 +81,8 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 	monthOriginalRes = [];
 	isInMonthView = false;
 	selectedMonth;
+	selectedMonthFourthPage;
+	selectedCompany = '';
 
 	windowWidth = innerWidth;
 
@@ -246,7 +248,7 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 		}
 	}
 
-	public BackToAdmin() {
+	public onBackPressed() {
 		if (this.First === true) {
 			history.back();
 		}
@@ -256,6 +258,7 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 			this.Second = false;
 
 			this.selectedMonth = undefined;
+			this.selectedCompany = '';
 
 			this.refreshSubjects('agentsSalesAll');
 		}
@@ -274,6 +277,8 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 			if (this._ss.openDohotFourthOnAgent) {
 				history.back();
 			}
+
+			this.selectedMonthFourthPage = undefined;
 
 			if (this.isInMonthView) {
 				this.Fourth = false;
@@ -459,6 +464,12 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 		this.Second = true;
 
 		this.loading = true;
+		if (this.ShowCompanys && this.ShowCompanys.length > 1) {
+			const cm = this.ShowCompanys.find(c => c.Company === company);
+			if (cm) {
+				this.selectedCompany = cm.CompanyName;
+			}
+		}
 		if (typeof month === 'number') {
 			if (this.hasAgentsGoals) {
 				this.SecondPageAdminAgentsSalesMonthWithGoals(month);
@@ -469,12 +480,6 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 		}
 
 		this.isInMonthView = false;
-
-		let cm;
-
-		if (this.ShowCompanys && this.ShowCompanys.length > 1) {
-			cm = this.ShowCompanys.find(c => c.Company === company);
-		}
 
 		if (this._ss.CustomerInformation.CustChange3 !== '1' && this._ss.CustomerInformation.YaadAgents !== '1') {
 			this._ss.AdminAgentsSalesSecond(company, this.agentsToGet).subscribe(
@@ -523,6 +528,7 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 						error: err => {
 							console.log("Couldn't get agents");
 							this.loading = false;
+							this.selectedCompany = '';
 
 							this.refreshSubjects('agentsSalesAllSecond');
 						},
@@ -652,6 +658,8 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 		this.DayArray = [{ ag }, { mm }, { YY }, { cm }];
 
 		console.log(this.DayArray);
+
+		this.selectedMonthFourthPage = mm;
 
 		this.Third = false;
 		this.Fourth = true;
@@ -794,7 +802,7 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 
 			this.monthOriginalRes = [];
 
-			let arr = new Array(12).fill({ tot: 0, ltot: 0, isMonth: true }).map((m, i) => ({ ...m, month: i }));
+			let arr = new Array(12).fill({ tot: 0, ltot: 0, isMonth: true, cm: company }).map((m, i) => ({ ...m, month: i }));
 
 			const agentArr = this.agentsToGet.length ? this.agentsToGet : this.agentsFromV_Users;
 
