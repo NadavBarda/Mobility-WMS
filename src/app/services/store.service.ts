@@ -406,6 +406,8 @@ export class StoreService {
 	//Login User (1) ---> (התחברות למערכת)
 
 	loginService(UserName, Password) {
+		if (UserName) UserName = encodeURIComponent(UserName);
+		if (Password) Password = encodeURIComponent(Password);
 		return this.get<LoginUser>(`mobil/user/login/${UserName}/${Password}`);
 	}
 

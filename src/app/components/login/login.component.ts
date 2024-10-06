@@ -1,6 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Password, UtilService } from 'src/app/services/util.service';
 import { LikutService } from 'src/app/services/likut.service';
@@ -22,6 +22,7 @@ import { environment } from 'src/environments/environment';
 	styleUrls: ['./login.component.scss'],
 })
 export class LoginComponent implements OnInit {
+	private acr = inject(ActivatedRoute);
 	constructor(
 		public _ss: StoreService,
 		public router: Router,
@@ -79,11 +80,23 @@ export class LoginComponent implements OnInit {
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
 			this.router.navigate(['home'], { replaceUrl: true });
+			return;
 		}
 
 		this.refreshCookieState();
 
 		console.log(this.cookieState);
+
+		if (Object.values(this.acr.snapshot.queryParams).length) {
+			this.form.setValue({
+				AgentId: this.acr.snapshot.queryParams['agent'],
+				Password: this.acr.snapshot.queryParams['password'],
+				CustomerNumber: this.acr.snapshot.queryParams['customer'],
+			});
+
+			console.log(this.form.value);
+			this.Login();
+		}
 	}
 
 	public KeyUpAgentId() {
