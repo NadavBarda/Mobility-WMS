@@ -97,7 +97,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	Date;
 	DateUpdate = new Date();
 
-	adminTypes = [...TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES, ...LIKUT_ADMIN_TYPES, ...LIKUT_WAREHOUSE_ADMIN_TYPES];
+	adminTypes = [...TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES, ...LIKUT_ADMIN_TYPES, ...LIKUT_WAREHOUSE_ADMIN_TYPES, 'b2b'];
 
 	UpdateSystem = false;
 
