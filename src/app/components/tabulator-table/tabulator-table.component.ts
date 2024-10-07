@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, Input, OnChanges, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { ColumnDefinition, TabulatorFull as Tabulator } from 'tabulator-tables';
 
@@ -13,6 +13,8 @@ export class TabulatorTableComponent implements OnChanges {
 	@Input() tableData: any[] = [];
 	@Input() columnNames: ColumnDefinition[] = [];
 	@Input() height: string;
+
+	@Output() rowClick = new EventEmitter<any>();
 
 	private _device = inject(DeviceInfoService);
 
@@ -37,9 +39,11 @@ export class TabulatorTableComponent implements OnChanges {
 			locale: 'true',
 			printAsHtml: true,
 			movableColumns: true,
-			// resize: !this._device.shouldShowNativeControls$.value,
 			resizableColumnFit: true,
 			printStyled: true,
+		});
+		this.tabulator.on('rowClick', (e, row) => {
+			this.rowClick.emit(row.getData());
 		});
 		this.tableContainer.nativeElement.appendChild(this.tab);
 	}

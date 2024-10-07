@@ -43,7 +43,9 @@
 			</div>
 		</form>
 
-		<app-tabulator-table [tableData]="data" [height]="tableHeight" [columnNames]="tabulatorColumns"></app-tabulator-table>
+		<app-tabulator-table [tableData]="data" [height]="tableHeight" (rowClick)="onRowClick($event)" [columnNames]="tabulatorColumns"></app-tabulator-table>
 	</div>
 </section>
+
+<!-- <router-outlet></router-outlet> -->
 <!-- end report table markup -->

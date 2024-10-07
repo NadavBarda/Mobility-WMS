@@ -28,7 +28,7 @@ const headerMenu: () => MenuObject<ColumnComponent>[] = function () {
 		checkbox.type = 'checkbox';
 		checkbox.checked = column.isVisible();
 
-		const [label, title] = [document.createElement('label'), document.createElement('span')];
+		const [label, title] = [document.createElement('span'), document.createElement('span')];
 
 		title.textContent = ' ' + column.getDefinition().title;
 
@@ -336,5 +336,11 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 		const contentPadding = 35;
 		const totalHeight = height + top + contentPadding;
 		this.tableHeight = `calc(100vh - ${totalHeight}px)`;
+	}
+
+	onRowClick(payload: TeudotHistoryResponseWithClientId) {
+		// this.router.navigate([payload.DocCreateDate + '_' + payload.AgentId], { relativeTo: this.acr });
+
+		console.log(payload);
 	}
 }

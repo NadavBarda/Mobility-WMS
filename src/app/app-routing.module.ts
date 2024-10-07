@@ -96,6 +96,7 @@ import { VanSalePrintsComponent } from './components/van-sale-prints/van-sale-pr
 import { LikutWarehouseReportsWithDatepickerComponent } from './components/likut-warehouse-reports-with-datepicker/likut-warehouse-reports-with-datepicker.component';
 import { ClientGroupSalesReportComponent } from './components/client-group-sales-report/client-group-sales-report.component';
 import { DohotBizoimSalesComponent } from './components/dohot-bizoim-sales/dohot-bizoim-sales.component';
+import { TeudotPaginatedWithPopupComponent } from './components/teudot-paginated-with-popup/teudot-paginated-with-popup.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -145,7 +146,18 @@ const routes: Routes = [
 	},
 	{
 		path: 'admin-bizoa-sales',
-		children: [{ path: '', component: DohotBizoimSalesComponent }],
+		children: [
+			{
+				path: '',
+				component: DohotBizoimSalesComponent,
+				// children: [
+				// 	{
+				// 		path: ':identifier',
+				// 		component: TeudotPaginatedWithPopupComponent,
+				// 	},
+				// ],
+			},
+		],
 	},
 	{
 		path: 'planned-vs-unplanned-admin',
