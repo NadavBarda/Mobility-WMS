@@ -3268,7 +3268,7 @@
 										<div class="order-product__item-info-title" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[0] + ': ' }}</div>
 										<div class="order-product__item-info-number" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[1] }}</div>
 									</div>
-									<div class="order-product_item-count" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
+									<div class="order-product__item-count" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
 										<div class="order-product__item-count-text">ת אחרון:</div>
 										<div class="order-product__item-count-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
@@ -3668,7 +3668,7 @@
 											{{ product.MinPrice | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
-									<div
+									<!-- <div
 										class="order-product__item-count"
 										[ngClass]="{ 'flex justify-between': hidePacks || hideSingles }"
 										*ngIf="_ss.CustomerInformation?.ShowProduct !== '1' && _ss.CustomerInformation.BonusDisplay !== '1'"
@@ -3752,7 +3752,7 @@
 												</div>
 											</ng-container>
 										</ng-template>
-									</div>
+									</div> -->
 									<ng-container *ngIf="product.IsMainProduct !== 1 && canSeeStock">
 										<div
 											class="order-product__item-count order-product__item-count_margin bigger-font"
