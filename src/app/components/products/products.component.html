@@ -3136,7 +3136,7 @@
 									style="width: 120px; position: absolute; top: 0; left: 50%; transform: translateX(-50%)"
 								/>
 
-								<div class="mivza-icon mivza-icon-to-left">
+								<div class="mivza-icon mivza-icon-to-left" style="width: initial">
 									<img
 										class="mivza-icon-item"
 										*ngIf="product.mobmivza === '1'"
@@ -3195,7 +3195,7 @@
 								<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && SeeBarcode !== '2' && showProductRemarkExtraInMediumOrSmallView" style="width: 99%; margin: auto; text-align: center">
 									{{ product.RE }}
 								</div>
-								<h2 class="order-product__item-title" style="height: 50px; font-size: 17px" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
+								<h2 class="order-product__item-title" style="height: 50px; font-size: 16px; font-weight: 600" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
 									<!-- Product_Name -->
 									{{ (product | addItemExtraToName : ProductName_AddItemExtra).toString().slice(0, maxProductNameMobile) }}
 
@@ -3268,7 +3268,7 @@
 										<div class="order-product__item-info-title" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[0] + ': ' }}</div>
 										<div class="order-product__item-info-number" style="color: blue" *ngIf="SeeBarcode === '2'">{{ product.RE.split(':')[1] }}</div>
 									</div>
-									<div class="order-product__item-count" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
+									<div class="order-product_item-count" *ngIf="(_ss.CustNum === '10391' || _ss.CustNum === '10263') && product.NumOfTimes">
 										<div class="order-product__item-count-text">ת אחרון:</div>
 										<div class="order-product__item-count-number">{{ product.DocCreateDateDisplay }}</div>
 									</div>
@@ -3279,7 +3279,7 @@
 												{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
 											</div>
 										</div>
-										<div
+										<!-- <div
 											class="order-product__item-count"
 											[ngClass]="{ 'flex justify-between': hidePacks || hideSingles }"
 											*ngIf="_ss.CustomerInformation.SpecificCompanyVersion !== '1' && ShowProduct !== '11' && _ss.CustomerInformation.BonusDisplay !== '1'"
@@ -3363,7 +3363,7 @@
 													</div>
 												</ng-container>
 											</ng-template>
-										</div>
+										</div> -->
 										<div class="order-product__item-info-wrapper" *ngIf="seeMinimumPriceInsteadOfStock">
 											<div class="order-product__item-info-title">מחיר מינימום</div>
 											<div class="order-product__item-info-number">{{ product.MinPrice }}</div>
@@ -3521,7 +3521,7 @@
 									style="width: 174px; position: absolute; top: 0; left: 50%; transform: translateX(-50%)"
 								/>
 
-								<div class="mivza-icon mivza-icon-to-left" style="justify-content: flex-end">
+								<div class="mivza-icon mivza-icon-to-left" style="width: initial">
 									<img
 										class="mivza-icon-item"
 										*ngIf="product.mobmivza === '1'"
@@ -3581,7 +3581,7 @@
 								<div *ngIf="_ss.CustomerInformation.CustNotes1 === '1' && SeeBarcode !== '2' && showProductRemarkExtraInMediumOrSmallView" style="width: 99%; margin: auto; text-align: center">
 									{{ product.RE }}
 								</div>
-								<h2 class="order-product__item-title relative" style="height: 50px; font-size: 17px; margin: 0" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
+								<h2 class="order-product__item-title relative" style="height: 50px; font-size: 16px; font-weight: 600; margin: 0" *ngIf="_ss.CustomerInformation.SeeProductName !== '1'">
 									<!-- Product_Name -->
 									{{ (product | addItemExtraToName : ProductName_AddItemExtra).toString().slice(0, maxProductNameMobile) }}
 
@@ -3831,7 +3831,7 @@
 									style="width: 174px; position: absolute; top: 0; left: 50%; transform: translateX(-50%)"
 								/>
 
-								<div class="mivza-icon mivza-icon-to-left">
+								<div class="mivza-icon mivza-icon-to-left" style="width: initial">
 									<img
 										class="mivza-icon-item"
 										*ngIf="product.mobmivza === '1'"
@@ -3876,7 +3876,7 @@
 								>
 									{{ product.RE }}
 								</div>
-								<h2 class="order-product__item-title relative" style="height: 50px; font-size: 17px" (click)="MoveToProductCard(product, 0)">
+								<h2 class="order-product__item-title relative" style="height: 50px; font-size: 16px; font-weight: 600" (click)="MoveToProductCard(product, 0)">
 									<!-- Product_Name -->
 									{{ product | addItemExtraToName : ProductName_AddItemExtra }}
 
@@ -3945,9 +3945,9 @@
 											{{ product.NetPrice | number : '1.0-2' : 'en-US' }}
 										</div>
 									</div>
-									<div class="order-product__item-count" *ngIf="_ss.CustomerInformation.BonusDisplay !== '1'">
+									<!-- <div class="order-product__item-count" *ngIf="_ss.CustomerInformation.BonusDisplay !== '1'">
 										<div class="order-product__item-count-number color-green">אר :{{ product.TeudaPackQuantity }} \ יח :{{ product.TeudaQuantity }}</div>
-									</div>
+									</div> -->
 									<div class="order-product__item-info-wrapper" style="justify-content: center; align-items: center" *ngIf="seeMinimumPriceInsteadOfStock">
 										<div class="order-product__item-info-title">מינימום</div>
 										<div class="order-product__item-info-number">{{ product.MinPrice }}</div>
