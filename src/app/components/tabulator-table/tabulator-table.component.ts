@@ -1,5 +1,6 @@
-import { Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
+import { DohotBizoimSalesService } from 'src/app/services/dohot-bizoim-sales.service';
 import { ColumnDefinition, TabulatorFull as Tabulator } from 'tabulator-tables';
 
 @Component({
@@ -9,14 +10,17 @@ import { ColumnDefinition, TabulatorFull as Tabulator } from 'tabulator-tables';
 		<div #tableContainer></div>
 	`,
 })
-export class TabulatorTableComponent implements OnChanges {
+export class TabulatorTableComponent implements OnChanges, OnDestroy {
 	@Input() tableData: any[] = [];
 	@Input() columnNames: ColumnDefinition[] = [];
 	@Input() height: string;
+	@Input() rowToScrollTo: number;
 
 	@Output() rowClick = new EventEmitter<any>();
+	@Output() scrolledToRow = new EventEmitter<void>();
 
 	private _device = inject(DeviceInfoService);
+	private _dohotBizoimSales = inject(DohotBizoimSalesService);
 
 	tab = document.createElement('div');
 	tabulator: Tabulator;
@@ -24,6 +28,11 @@ export class TabulatorTableComponent implements OnChanges {
 	@ViewChild('tableContainer') tableContainer: ElementRef<HTMLDivElement>;
 
 	constructor() {}
+
+	ngOnDestroy(): void {
+		this.tabulator?.off('renderComplete');
+		this.tabulator?.off('rowClick');
+	}
 
 	ngOnChanges(): void {
 		if (!this.tableContainer?.nativeElement) return;
@@ -41,9 +50,15 @@ export class TabulatorTableComponent implements OnChanges {
 			movableColumns: true,
 			resizableColumnFit: true,
 			printStyled: true,
+			scrollToRowIfVisible: false,
+		});
+		this.tabulator.on('renderComplete', () => {
+			if (this.rowToScrollTo) {
+				this.tabulator.scrollToRow(this.rowToScrollTo);
+			}
 		});
 		this.tabulator.on('rowClick', (e, row) => {
-			this.rowClick.emit(row.getData());
+			this.rowClick.emit({ ...row.getData(), rowToScrollTo: row.getPosition(true) });
 		});
 		this.tableContainer.nativeElement.appendChild(this.tab);
 	}

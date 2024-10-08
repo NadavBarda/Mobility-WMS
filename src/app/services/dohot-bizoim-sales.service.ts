@@ -1,0 +1,58 @@
+import { inject, Injectable } from '@angular/core';
+import { FormBuilder, Validators } from '@angular/forms';
+import { BehaviorSubject, combineLatest, startWith, filter, map, Observable, of } from 'rxjs';
+import { ResponseFromExpress } from '../Interfaces/SQL-interfaces';
+import { TeudotHistoryResponse } from '../Interfaces/SQL-reports-responses';
+import { StoreService } from './store.service';
+type TeudotHistoryResponseWithClientId = TeudotHistoryResponse & { ClientId?: string; ISODate?: string };
+
+@Injectable({
+	providedIn: 'root',
+})
+export class DohotBizoimSalesService {
+	private fb = inject(FormBuilder);
+	private _ss = inject(StoreService);
+	form = this.fb.group({
+		from: [<Date>new Date(), Validators.required],
+		to: [<Date>new Date(), Validators.required],
+	});
+	originalData: TeudotHistoryResponse[] = [];
+	data: TeudotHistoryResponseWithClientId[] = [];
+	data$ = new BehaviorSubject<TeudotHistoryResponseWithClientId[]>([]);
+
+	datesFilter = [new Date().toISOString().slice(0, 10)];
+
+	dataDisplay$ = combineLatest([
+		this.data$.asObservable(),
+		this.form.statusChanges.pipe(
+			startWith('VALID'),
+			filter(status => status === 'VALID'),
+		),
+	]).pipe(
+		map(([data, valid]) => {
+			const { from, to } = this.form.value;
+
+			if (!from || !to) return data;
+
+			console.log(from, to);
+
+			return data.filter(({ ISODate }) => new Date(ISODate) >= from && new Date(ISODate) <= to);
+		}),
+	);
+
+	rowToScrollTo = 0;
+
+	constructor() {}
+
+	getAdminTeudot(Company, agents = []): Observable<ResponseFromExpress<TeudotHistoryResponse>> {
+		return this._ss.GetAllTeudotAdmin(Company, agents);
+	}
+
+	cleanup() {
+		this.data = [];
+		this.originalData = [];
+		this.datesFilter = [new Date().toISOString().slice(0, 10)];
+		this.data$.next(this.data);
+		this.rowToScrollTo = 0;
+	}
+}

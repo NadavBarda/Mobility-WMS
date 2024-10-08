@@ -15,6 +15,7 @@ import { VisitsService } from 'src/app/services/visits.service';
 import { formatNumberToMaxPrecision, normalizeNumberToFormattedString, sumOfKeyInData } from 'src/app/Utility/functions';
 import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { ColumnComponent, ColumnDefinition, MenuObject, MenuSeparator } from 'tabulator-tables';
+import { DohotBizoimSalesService } from 'src/app/services/dohot-bizoim-sales.service';
 
 type TeudotHistoryResponseWithClientId = TeudotHistoryResponse & { ClientId?: string; ISODate?: string };
 
@@ -63,6 +64,7 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 	router = inject(Router);
 	_util = inject(UtilService);
 	_visits = inject(VisitsService);
+	_dohotBizoimSales = inject(DohotBizoimSalesService);
 	private fb = inject(FormBuilder);
 	private acr = inject(ActivatedRoute);
 	private _loading = inject(LoadingService);
@@ -77,18 +79,14 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 	agents = new FormControl<{ AgentID: string; UserName: string }[]>([]);
 	companyControl = new FormControl<number>(0);
 
-	form = this.fb.group({
-		from: [<Date>new Date(), Validators.required],
-		to: [<Date>new Date(), Validators.required],
-	});
-
+	form = this._dohotBizoimSales.form;
 	TodayDate = new Date();
 
 	shouldShowCompanies = 0;
 
 	agentsToGet = [];
 
-	datesFilter = [new Date().toISOString().slice(0, 10)];
+	datesFilter = this._dohotBizoimSales.datesFilter;
 
 	dateFilterFunction = (date: Date): boolean => {
 		const dates = this.datesFilter;
@@ -101,24 +99,10 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 	title$ = of('ביצועים מכירות');
 	showSearch$: Observable<boolean>;
 
-	data: TeudotHistoryResponseWithClientId[] = [];
-	data$ = new BehaviorSubject<TeudotHistoryResponseWithClientId[]>([]);
+	data: TeudotHistoryResponseWithClientId[] = this._dohotBizoimSales.data;
+	data$ = this._dohotBizoimSales.data$;
 
-	dataDisplay$ = combineLatest([
-		this.data$.asObservable(),
-		this.form.statusChanges.pipe(
-			startWith('VALID'),
-			filter(status => status === 'VALID'),
-		),
-	]).pipe(
-		map(([data, valid]) => {
-			const { from, to } = this.form.value;
-
-			if (!from || !to) return data;
-
-			return data.filter(({ ISODate }) => new Date(ISODate) >= from && new Date(ISODate) <= to);
-		}),
-	);
+	dataDisplay$ = this._dohotBizoimSales.dataDisplay$;
 
 	totalSum$ = this.dataDisplay$.pipe(map(data => sumOfKeyInData({ data, keyToSum: 'DocTotalSum' })));
 
@@ -255,9 +239,15 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 	}
 
 	async getAllTeudot() {
-		// if (this._ss.SaveTeudotDohot === null) {
-		this._ss
-			.GetAllTeudotAdmin(this._ss.AdminCompanyChosen, this.agentsToGet)
+		if (this.data.length) {
+			this._loading.changeLoadingStatuses({ isLoading: false });
+			setTimeout(() => {
+				this.calculateTableHeight();
+			}, 0);
+			return;
+		}
+		this._dohotBizoimSales
+			.getAdminTeudot(this._ss.AdminCompanyChosen, this.agentsToGet)
 			.pipe(takeUntil(this.destroy$))
 			.subscribe({
 				next: res => {
@@ -268,8 +258,13 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 						return;
 					}
 
+					this._dohotBizoimSales.originalData = res.recordset;
+
 					let HasMultipleCompanies = false,
-						biggestDate = -Infinity;
+						hasToday = false,
+						biggestDate = 0,
+						today = new Date(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()),
+						todayISO = today.toISOString().split('T')[0];
 
 					const dates = new Set<string>();
 
@@ -279,7 +274,7 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 							const isoDate = translateDateForWebISO(curr.DocCreateDate.split('-').reverse().join('-'));
 							acc[isoDate + curr.AgentId] ||= { ...curr, DocTotalSum: 0, ISODate: isoDate.toISOString() };
 
-							// smallestDate = Math.min(smallestDate, isoDate.getTime());
+							hasToday ||= isoDate.toISOString().split('T')[0] === todayISO;
 							biggestDate = Math.max(biggestDate, isoDate.getTime());
 
 							dates.add(isoDate.toISOString());
@@ -296,13 +291,17 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 
 					console.log(data);
 
+					this._dohotBizoimSales.data = data;
+
 					this.data$.next(data);
 
-					this.datesFilter = Array.from(dates);
+					this.datesFilter = this._dohotBizoimSales.datesFilter = Array.from(dates);
+
+					const dateToPatch = hasToday ? today : biggestDate;
 
 					this.form.patchValue({
-						from: new Date(biggestDate),
-						to: new Date(biggestDate),
+						from: new Date(dateToPatch),
+						to: new Date(dateToPatch),
 					});
 
 					setTimeout(() => {
@@ -338,9 +337,13 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 		this.tableHeight = `calc(100vh - ${totalHeight}px)`;
 	}
 
-	onRowClick(payload: TeudotHistoryResponseWithClientId) {
-		// this.router.navigate([payload.DocCreateDate + '_' + payload.AgentId], { relativeTo: this.acr });
+	onRowClick(payload: TeudotHistoryResponseWithClientId & { rowToScrollTo: number }) {
+		this._dohotBizoimSales.rowToScrollTo = payload.rowToScrollTo;
+		this.router.navigate([payload.DocCreateDate + '_' + payload.AgentId], { relativeTo: this.acr });
+		// console.log(payload);
+	}
 
-		console.log(payload);
+	onScrolledToRow() {
+		this._dohotBizoimSales.rowToScrollTo = 0;
 	}
 }

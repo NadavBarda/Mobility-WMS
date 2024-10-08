@@ -43,7 +43,14 @@
 			</div>
 		</form>
 
-		<app-tabulator-table [tableData]="data" [height]="tableHeight" (rowClick)="onRowClick($event)" [columnNames]="tabulatorColumns"></app-tabulator-table>
+		<app-tabulator-table
+			[rowToScrollTo]="_dohotBizoimSales.rowToScrollTo"
+			[tableData]="data"
+			[height]="tableHeight"
+			(rowClick)="onRowClick($event)"
+			(scrolledToRow)="onScrolledToRow()"
+			[columnNames]="tabulatorColumns"
+		></app-tabulator-table>
 	</div>
 </section>
 

@@ -145,9 +145,9 @@
 									<td class="report-table__table-body-name">{{ ata.DocCreateDate }}</td>
 									<td class="report-table__table-body-name">{{ ata.DocTypeName }}</td>
 									<span class="absolute name">{{ ata.Client_Name }}</span>
-									<span class="absolute remark"
-										>מס' <strong>{{ ata.DocDocNum }}</strong></span
-									>
+									<span class="absolute remark">
+										מס' <strong>{{ ata.DocDocNum }}</strong>
+									</span>
 								</tr>
 							</tbody>
 						</ng-template>
@@ -183,68 +183,16 @@
 		</div>
 		<div class="report-table-popup__wrapper">
 			<div class="report-table-popup__content">
-				<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding">
-					<span class="report-table-popup__content-title">בחירת תקופה</span>
+				<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+					<span class="report-table-popup__content-title">סוג תעודה</span>
 				</div>
-				<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
-					<div class="report-table-popup__box">
-						<div class="report-table-popup__row">
-							<label class="report-table-popup__label custom-checkbox" (click)="AllTeudot()" (click)="showHideFilterPopup(false)">
-								<div class="report-table-popup__label-title">הצג הכל</div>
-							</label>
-						</div>
-						<div class="report-table-popup__row" (click)="TopTwenty()" (click)="showHideFilterPopup(false)">
-							<label class="report-table-popup__label custom-checkbox">
-								<div class="report-table-popup__label-title">20 אחרונים</div>
-							</label>
-						</div>
-						<div class="report-table-popup__row" (click)="ThisMonth()" (click)="showHideFilterPopup(false)">
-							<label class="report-table-popup__label custom-checkbox">
-								<div class="report-table-popup__label-title">מתחילת החודש</div>
-							</label>
-						</div>
-						<div class="report-table-popup__row" (click)="LastMonth()" (click)="showHideFilterPopup(false)">
-							<label class="report-table-popup__label custom-checkbox">
-								<div class="report-table-popup__label-title">חודש קודם</div>
-							</label>
-						</div>
-						<div class="report-table-popup__row" (click)="ThirtyDays()" (click)="showHideFilterPopup(false)">
-							<label class="report-table-popup__label custom-checkbox">
-								<div class="report-table-popup__label-title">30 יום</div>
-							</label>
-						</div>
-					</div>
-					<div class="report-table-popup__box">
-						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
-							<label class="report-table-popup__label" [ngClass]="{ 'report-table-popup__label_disabled': toogleInputDate }">
-								<div class="report-table-popup__label-title report-table-popup__label-title_gray">מתאריך</div>
-								<form [formGroup]="form" (change)="FromDateFunction()">
-									<input type="date" formControlName="FromDate" />
-								</form>
-							</label>
-						</div>
-						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
-							<label class="report-table-popup__label" [ngClass]="{ 'report-table-popup__label_disabled': toogleInputDate }">
-								<div class="report-table-popup__label-title report-table-popup__label-title_gray">עד תאריך</div>
-								<form [formGroup]="form" (change)="ToDateFunction()">
-									<input type="date" formControlName="ToDate" />
-								</form>
-							</label>
-						</div>
-					</div>
+				<div style="float: right">
+					<form [formGroup]="form" (change)="DocTypeSelect()" style="width: 150px; margin-bottom: 30px">
+						<select formControlName="DocType" style="width: 120px; height: 30px">
+							<option *ngFor="let d of Doc" value="{{ d.DocTypeName }}">{{ d.DocTypeName }}</option>
+						</select>
+					</form>
 				</div>
-				<ng-container *ngIf="!isUndelivered">
-					<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-						<span class="report-table-popup__content-title">סוג תעודה</span>
-					</div>
-					<div style="float: right">
-						<form [formGroup]="form" (change)="DocTypeSelect()" style="width: 150px; margin-bottom: 30px">
-							<select formControlName="DocType" style="width: 120px; height: 30px">
-								<option *ngFor="let d of Doc" value="{{ d.DocTypeName }}">{{ d.DocTypeName }}</option>
-							</select>
-						</form>
-					</div>
-				</ng-container>
 			</div>
 			<div class="report-table-popup__button-wrapper" (click)="showHideFilterPopup(false)">
 				<button class="report-table-popup__button">הצג תוצאות</button>

@@ -151,11 +151,11 @@ const routes: Routes = [
 				path: '',
 				component: DohotBizoimSalesComponent,
 				// children: [
-				// 	{
-				// 		path: ':identifier',
-				// 		component: TeudotPaginatedWithPopupComponent,
-				// 	},
 				// ],
+			},
+			{
+				path: ':identifier',
+				component: TeudotPaginatedWithPopupComponent,
 			},
 		],
 	},

@@ -1,10 +1,11 @@
 import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, takeUntil } from 'rxjs';
 import { TeudotHistoryResponse } from 'src/app/Interfaces/SQL-reports-responses';
 import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
+import { DohotBizoimSalesService } from 'src/app/services/dohot-bizoim-sales.service';
 import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
 
@@ -23,11 +24,13 @@ export class TeudotPaginatedWithPopupComponent implements OnInit, OnDestroy {
 	private fb = inject(FormBuilder);
 	private router = inject(Router);
 	private _device = inject(DeviceInfoService);
+	private acr = inject(ActivatedRoute);
+	private _dohotBizoimSales = inject(DohotBizoimSalesService);
 
 	constructor() {}
 
-	AllClients: TeudotHistoryDisplay[] = [];
-	AllClientsSearch: TeudotHistoryDisplay[];
+	AllClients = [];
+	AllClientsSearch;
 
 	public OneTeudaAgent;
 
@@ -91,8 +94,6 @@ export class TeudotPaginatedWithPopupComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		this._ss.CompanyNumForDuplicate = null;
-
 		window.scrollTo(0, 0);
 
 		this._ss.Betipul = 0;
@@ -111,18 +112,7 @@ export class TeudotPaginatedWithPopupComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		// if (this._ss.SaveTeudotDohot === null || !this._ss.SaveTeudotDohot.length) {
 		this.handleGetAllTeudot();
-		// } else {
-		// 	this.Loading = false;
-		// 	this.LoadingBack = true;
-
-		// 	this.AllClients = this.AllClientsSearch = this._ss.SaveTeudotDohot;
-
-		// 	this.setupLongestClientName();
-
-		// 	this.LoadingBack = false;
-		// }
 
 		this.form.controls['Page'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
 			this.numOfItemsPerPage = Number(val);
@@ -507,6 +497,19 @@ export class TeudotPaginatedWithPopupComponent implements OnInit, OnDestroy {
 	}
 
 	handleGetAllTeudot() {
+		if (!this._dohotBizoimSales.data.length) {
+			alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
+			history.back();
+			return;
+		}
+
+		const identifier = this.acr.snapshot.params['identifier'];
+		const [date, agent] = identifier.split('_');
+
+		this.AllClients = this.AllClientsSearch = this._dohotBizoimSales.originalData.filter(cls => cls.AgentId === agent && cls.DocCreateDate === date);
+		this.Loading = false;
+		return;
+
 		const callbacksObject = {
 			next: (res: any) => {
 				this.Loading = false;
