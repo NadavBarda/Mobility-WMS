@@ -28,14 +28,16 @@ import { ProductInfoDialogComponent } from '../product-info-dialog.component';
 export class MivzaPopupComponent implements OnInit {
 	allMivza: Mivza[] = [];
 	productName = '';
+	extra2 = '';
 
 	private dialogRef = inject(MatDialogRef<MivzaPopupComponent>);
 
-	constructor(@Inject(MAT_DIALOG_DATA) private data: { mivza: Mivza[]; productName: string }) {}
+	constructor(@Inject(MAT_DIALOG_DATA) private data: { mivza: Mivza[]; extra2?: string; productName: string }) {}
 
 	ngOnInit(): void {
 		this.allMivza = this.data.mivza;
 		this.productName = this.data.productName;
+		this.extra2 = this.data.extra2 || '';
 	}
 
 	onNoClick(): void {

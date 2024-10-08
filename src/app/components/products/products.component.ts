@@ -656,12 +656,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.isB2BLeasing = this.Admin === 'b2bL' || this.Admin === 'b2bLM';
 				this._ss.AutoMoveHovot = 1;
 
-				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
-				this.canSeeTotalPrices = this.canSeePrices || this.TotalOrderOverride === '1';
+				// this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
+				// this.canSeeTotalPrices = this.canSeePrices || this.TotalOrderOverride === '1';
 				if (this.Admin.toLowerCase().includes('b2bp')) {
-					this.isB2BAgentNoPricesAndNoParameters = true;
-					this.canSeePrices = false;
-					this.canSeeTotalPrices = true;
+					// this.isB2BAgentNoPricesAndNoParameters = true;
+					// this.canSeePrices = false;
+					// this.canSeeTotalPrices = true;
 				}
 			}
 
@@ -670,15 +670,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this._ss.OneClientInfo.DSP === 2) {
-			this.canSeePrices = false;
-			this.canSeeTotalPrices = this.TotalOrderOverride === '1';
-		}
+		// if (this._ss.OneClientInfo.DSP === 2) {
+		// 	this.canSeePrices = false;
+		// 	this.canSeeTotalPrices = this.TotalOrderOverride === '1';
+		// }
 
-		if (this.Admin && this.Admin.toLowerCase().includes('b2bp')) {
-			this.canSeePrices = false;
-			this.canSeeTotalPrices = true;
-		}
+		// if (this.Admin && this.Admin.toLowerCase().includes('b2bp')) {
+		// 	this.canSeePrices = false;
+		// 	this.canSeeTotalPrices = true;
+		// }
 
 		if (!this.canSeePrices || this.isB2BAgent) {
 			this.seeMinimumPriceInsteadOfStock = false;
@@ -8987,6 +8987,14 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	}
 
 	handleOpenMivzaPopup(product: Product2) {
+		if (product.ItemExtra2) {
+			this.dialog.open(MivzaPopupComponent, {
+				data: { mivza: [], productName: product.Product_Name, extra2: product.ItemExtra2 },
+				maxHeight: '80vh',
+				direction: 'rtl',
+			});
+			return;
+		}
 		if (!this._ss.MivzaA?.length) {
 			return;
 		}
@@ -9112,7 +9120,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		let imageGallery = new Array(4).fill(0).map((_, i) => `${this._ss.CustomerInformation.CustImageDomain}/${filename}-${i + 1}.jpg`);
 
 		const imagePromises = imageGallery.map((url, i) => {
-			return new Promise<void>((resolve) => {
+			return new Promise<void>(resolve => {
 				const img = new Image();
 				img.onload = () => {
 					this.imageGallery[i] = url;
@@ -9125,7 +9133,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				img.onabort = () => {
 					this.imageGallery[i] = '';
 					resolve();
-				}
+				};
 				img.src = url;
 			});
 		});

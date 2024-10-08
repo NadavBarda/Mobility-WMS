@@ -3,7 +3,7 @@
 </div>
 <mat-dialog-content class="mat-typography" dir="rtl">
 	<div class="product-detail__wrapper2 custom-scrollbar">
-		<table class="report-table__table no-width" cellspacing="0" style="display: table">
+		<table class="report-table__table no-width" cellspacing="0" style="display: table" *ngIf="allMivza?.length">
 			<thead class="report-table__table-head">
 				<tr>
 					<th class="report-table__table-head-name">רמה</th>
@@ -19,6 +19,7 @@
 				</tr>
 			</tbody>
 		</table>
+		<h3 class="text-align-center" *ngIf="extra2">{{ extra2 }}</h3>
 	</div>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
