@@ -73,6 +73,7 @@ import {
 	SeeOneHov,
 	TDataOneStringTeuda,
 	TeudaFromAllTeudot,
+	TeudotHistoryResponse,
 	TotalAgentPerDay,
 	VanSalePrintHistory,
 	VisitClient,
@@ -162,7 +163,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V662.8';
+	VersionNumber = 'V663.2';
 
 	SaveTeudotDohot = null;
 
@@ -883,7 +884,7 @@ export class StoreService {
 	GetAllTeudotAdmin(Company, agents = []) {
 		let params = new HttpParams({ fromObject: { agents } });
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory/' + Company, {
+		return this.http.get<ResponseFromExpress<TeudotHistoryResponse>>(this.CustomerInformation.CustServer + '/mobil/user/adminhistory/' + Company, {
 			...params,
 			reportProgress: true,
 		});

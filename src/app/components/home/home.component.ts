@@ -37,6 +37,7 @@ import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { HomeDeveloperButtonsComponent } from './homeDeveloperButtons.component';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { LikutWarehouseService, LIKUT_WAREHOUSE_ADMIN_TYPES } from 'src/app/services/likut-warehouse.service';
+import { DohotBizoimSalesService } from 'src/app/services/dohot-bizoim-sales.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { icons } from 'src/app/Utility/assets';
 import { LocaleService } from 'src/app/services/locale.service';
@@ -75,6 +76,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	private _cc = inject(CreditCardService);
 	private _dohot = inject(DohotService);
 	private bottomSheet = inject(MatBottomSheet);
+	private _dohotBizoimSales = inject(DohotBizoimSalesService);
 
 	constructor() {
 		super();
@@ -174,6 +176,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.setupClickTracker();
 		this._b2b.refreshAdmin();
 		this._dohot.resetAll();
+		this._dohotBizoimSales.cleanup();
 
 		// clean b2bsfira
 		localStorage.removeItem('StockTakeNextOrder');

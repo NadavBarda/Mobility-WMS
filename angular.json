@@ -36,6 +36,8 @@
 						"styles": [
 							"./node_modules/leaflet/dist/leaflet.css",
 							"./node_modules/billboard.js/dist/billboard.min.css",
+							"./node_modules/tabulator-tables/dist/css/tabulator.min.css",
+							"src/_tabulator.scss",
 							"src/styles.scss",
 							"src/material_overwrites.scss",
 							"src/_utility.scss",

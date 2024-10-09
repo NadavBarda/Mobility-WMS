@@ -81,6 +81,7 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 	monthOriginalRes = [];
 	isInMonthView = false;
 	selectedMonth;
+	selectedMonthFourthPage;
 	selectedCompany = '';
 
 	windowWidth = innerWidth;
@@ -276,6 +277,8 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 			if (this._ss.openDohotFourthOnAgent) {
 				history.back();
 			}
+
+			this.selectedMonthFourthPage = undefined;
 
 			if (this.isInMonthView) {
 				this.Fourth = false;
@@ -655,6 +658,8 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 		this.DayArray = [{ ag }, { mm }, { YY }, { cm }];
 
 		console.log(this.DayArray);
+
+		this.selectedMonthFourthPage = mm;
 
 		this.Third = false;
 		this.Fourth = true;

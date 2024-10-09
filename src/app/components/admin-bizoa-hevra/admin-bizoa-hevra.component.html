@@ -29,6 +29,7 @@
 			<h2 style="text-align: center" *ngIf="selectedMonth !== undefined">חודש {{ selectedMonth | returnHebrewDate : 'month' }}</h2>
 			<h2 style="text-align: center" *ngIf="selectedCompany">{{ selectedCompany }}</h2>
 			<h2 style="text-align: center" *ngIf="Third || Fourth">סוכן מס' {{ selectedAgent + (agentName.length ? ', ' + agentName : '') }}</h2>
+			<h2 style="text-align: center" *ngIf="selectedMonthFourthPage !== undefined && selectedMonth === undefined">חודש {{ selectedMonthFourthPage | returnHebrewDate : 'month' : true }}</h2>
 			<h2 style="text-align: center" *ngIf="Fifth || Sixth">{{ clientName }}</h2>
 			<h2 style="text-align: center" *ngIf="Sixth">תעודה מספר {{ teudaNum }}</h2>
 			<!-- <div *ngIf="HasMultipleCompanys > 1">
@@ -160,7 +161,7 @@
 				</thead>
 				<tbody class="report-table__table-body" *ngIf="!hasAgentsGoals; else goalsTableBlockThird">
 					<tr *ngFor="let a of AgentsSalesAllThird" (click)="FourthPageAdminAgentsSales(a.mm, a.YY, a.ag, a.cm)">
-						<td class="report-table__table-body-name" style="width: 150px">{{ a.mm }}</td>
+						<td class="report-table__table-body-name" style="width: 150px">{{ a.mm | returnHebrewDate : 'month' : true }}</td>
 						<td class="report-table__table-body-name" style="width: 150px">{{ a.tot | number : '1.0-2' }}<app-trend-arrow [number1]="a.tot" [number2]="a.ltot"></app-trend-arrow></td>
 						<td class="report-table__table-body-name" style="width: 150px">{{ a.ltot | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name" style="width: 150px">

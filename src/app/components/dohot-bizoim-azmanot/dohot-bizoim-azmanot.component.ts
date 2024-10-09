@@ -53,6 +53,10 @@ export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
 	public TotalArrayChecked = 0;
 	public TotalArray = 0;
 	public ArrayChecked = [];
+	public ShowCompanys = null;
+	public HasMultipleCompanys;
+
+	companyDictionary = {};
 
 	LoadingSeeTeuda = false;
 	SeeTeudaLoaded = false;
@@ -131,6 +135,30 @@ export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 		} else {
 			this.router.navigate(['login']);
+		}
+
+		// TODO fix for companies missing parameter
+		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+
+		if (this.HasMultipleCompanys === '2') {
+			if (localStorage.getItem('ShowCompanys') !== null) {
+				this.ShowCompanys = localStorage.getItem('ShowCompanys');
+				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+				this.companyDictionary = this.ShowCompanys.reduce((acc, company) => {
+					acc[company.CompanyId] = company.CompanyName;
+					return acc;
+				}, {});
+			} else {
+				this._ss.GetComppanys().subscribe(res => {
+					this.ShowCompanys = res;
+					this.ShowCompanys = this.ShowCompanys.recordset;
+					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					this.companyDictionary = this.ShowCompanys.reduce((acc, company) => {
+						acc[company.CompanyId] = company.CompanyName;
+						return acc;
+					}, {});
+				});
+			}
 		}
 
 		if (this.pageMode$.value !== 'reclamation') {
