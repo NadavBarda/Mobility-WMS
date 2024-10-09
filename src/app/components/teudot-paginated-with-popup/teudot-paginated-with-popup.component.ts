@@ -162,69 +162,6 @@ export class TeudotPaginatedWithPopupComponent implements OnInit, OnDestroy {
 
 	public DateUpdate = new Date();
 
-	public ThisMonth() {
-		this.DateUpdate = new Date();
-
-		this.LoadingBack = true;
-
-		this.AllClients = [];
-
-		for (let x = 0; x < this.AllClientsSearch.length; x++) {
-			if (this.AllClientsSearch[x].DocCreateDate.toString().slice(3, 5) === this.DateUpdate.toISOString().toString().slice(5, 7)) {
-				this.AllClients.push(this.AllClientsSearch[x]);
-			} else {
-				break;
-			}
-		}
-
-		this.currentPage = Math.ceil(this.AllClients.length / this.numOfItemsPerPage) < this.currentPage ? Math.ceil(this.AllClients.length / this.numOfItemsPerPage) : this.currentPage;
-
-		// if 0
-		this.currentPage = this.AllClients.length && !this.currentPage ? 1 : this.currentPage;
-
-		this.LoadingBack = false;
-
-		this.considerClientSearch();
-	}
-
-	public LastMonth() {
-		this.DateUpdate.setMonth(this.DateUpdate.getMonth() - 1);
-
-		this.LoadingBack = true;
-
-		this.AllClients = [];
-
-		const relevantClientSearch = (this.AllClientsSearch as any[]).findIndex(cs => cs.DocCreateDate.toString().slice(3, 5) === this.DateUpdate.toISOString().toString().slice(5, 7));
-
-		for (let x = relevantClientSearch; x < this.AllClientsSearch.slice(relevantClientSearch).length; x++) {
-			if (this.AllClientsSearch[x].DocCreateDate.toString().slice(3, 5) === this.DateUpdate.toISOString().toString().slice(5, 7)) {
-				this.AllClients.push(this.AllClientsSearch[x]);
-			} else {
-				break;
-			}
-		}
-
-		this.currentPage = Math.ceil(this.AllClients.length / this.numOfItemsPerPage) < this.currentPage ? Math.ceil(this.AllClients.length / this.numOfItemsPerPage) : this.currentPage;
-
-		// if 0
-		this.currentPage = this.AllClients.length && !this.currentPage ? 1 : this.currentPage;
-
-		this.LoadingBack = false;
-
-		this.considerClientSearch();
-	}
-
-	public ThirtyDays() {
-		this.AllClients = this.AllClientsSearch.filter(cls => new Date(cls.dtorder).getTime() > this.month);
-
-		this.currentPage = Math.ceil(this.AllClients.length / this.numOfItemsPerPage) < this.currentPage ? Math.ceil(this.AllClients.length / this.numOfItemsPerPage) : this.currentPage;
-
-		// if 0
-		this.currentPage = this.AllClients.length && !this.currentPage ? 1 : this.currentPage;
-
-		this.considerClientSearch();
-	}
-
 	trackByFnClient(ac) {
 		return ac.ClientId;
 	}
@@ -497,7 +434,7 @@ export class TeudotPaginatedWithPopupComponent implements OnInit, OnDestroy {
 	}
 
 	handleGetAllTeudot() {
-		if (!this._dohotBizoimSales.data.length) {
+		if (!this._dohotBizoimSales.adminData.length && !this._dohotBizoimSales.agentData.length) {
 			alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
 			history.back();
 			return;
@@ -506,7 +443,18 @@ export class TeudotPaginatedWithPopupComponent implements OnInit, OnDestroy {
 		const identifier = this.acr.snapshot.params['identifier'];
 		const [date, agent] = identifier.split('_');
 
-		this.AllClients = this.AllClientsSearch = this._dohotBizoimSales.originalData.filter(cls => cls.AgentId === agent && cls.DocCreateDate === date);
+		let data = [];
+
+		if (this._dohotBizoimSales.adminData.length) {
+			data = this._dohotBizoimSales.originalAdminData;
+		}
+
+		if (this._dohotBizoimSales.agentData.length) {
+			data = this._dohotBizoimSales.originalAgentData;
+		}
+
+		this.AllClients = this.AllClientsSearch = data.filter(cls => cls.AgentId === agent && cls.DocCreateDate === date);
+
 		this.Loading = false;
 		return;
 

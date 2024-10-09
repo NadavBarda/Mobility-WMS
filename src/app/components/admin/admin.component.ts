@@ -84,7 +84,7 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	hasClientGroupsSalesReport = this._ss.CustomerInformation.ClientGroupsSalesReport === '1';
 
-	hasDohotBizoimSales = environment.development;
+	hasDohotBizoimSales = true;
 
 	readonly hasReceipts = this._receipts.hasReceipts;
 

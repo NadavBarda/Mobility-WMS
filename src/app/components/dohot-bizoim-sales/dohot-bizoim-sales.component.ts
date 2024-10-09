@@ -94,13 +94,19 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 		return date ? dates.includes(date.toISOString()) : false;
 	};
 
+	isAdminPage = this.router.url.includes('admin');
+	isAgentPage = this.router.url.includes('agent');
+
 	destroy$ = new Subject<void>();
 
 	title$ = of('ביצועים מכירות');
 	showSearch$: Observable<boolean>;
 
-	data: TeudotHistoryResponseWithClientId[] = this._dohotBizoimSales.data;
-	data$ = this._dohotBizoimSales.data$;
+	adminData: TeudotHistoryResponseWithClientId[] = this._dohotBizoimSales.adminData;
+	adminData$ = this._dohotBizoimSales.adminData$;
+
+	agentData: TeudotHistoryResponseWithClientId[] = this._dohotBizoimSales.agentData;
+	agentData$ = this._dohotBizoimSales.agentData$;
 
 	dataDisplay$ = this._dohotBizoimSales.dataDisplay$;
 
@@ -171,34 +177,42 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 
 		this.setupTabularDataListener();
 
-		if (this._ss.CustomerInformation.Submanagers == '1') {
-			if (!this._ss.agentsOfSubmanager.length) {
-				this._ss
-					.getAdminAgents()
-					.pipe(takeUntil(this.destroy$))
-					.subscribe({
-						next: res => {
-							if (typeof res == 'string') {
-								alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
-								return;
-							}
-
-							this.agentsToGet = res.recordset.map(obj => obj.Agent);
-							this.agentsToGet.push(this._ss.AgentIdConnected);
-
-							this.getAllTeudot();
-						},
-						error: err => {
-							alert('שגיאת שרת');
-						},
-					});
-			} else {
-				this.agentsToGet = this._ss.agentsOfSubmanager;
-				this.getAllTeudot();
-			}
-		} else {
-			this.getAllTeudot();
+		if (this.isAgentPage) {
+			this.tabulatorColumns = this.tabulatorColumns.filter(col => col.field !== 'AgentId');
+			this.getAllAgentTeudot();
+			return;
 		}
+
+		if (this._ss.agentsOfSubmanager?.length) {
+			this.agentsToGet = this._ss.agentsOfSubmanager;
+			this.getAllAdminTeudot();
+			return;
+		}
+
+		if (this._ss.CustomerInformation.Submanagers !== '1') {
+			this.getAllAdminTeudot();
+			return;
+		}
+
+		this._ss
+			.getAdminAgents()
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: res => {
+					if (typeof res == 'string') {
+						alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+						return;
+					}
+
+					this.agentsToGet = res.recordset.map(obj => obj.Agent);
+					this.agentsToGet.push(this._ss.AgentIdConnected);
+
+					this.getAllAdminTeudot();
+				},
+				error: err => {
+					alert('שגיאת שרת');
+				},
+			});
 	}
 
 	ngOnDestroy(): void {
@@ -235,11 +249,14 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 
 	resetForm() {
 		this.form.reset();
-		this.data = this.data$.value.concat();
+		this.adminData = this.adminData$.value.concat();
 	}
 
-	async getAllTeudot() {
-		if (this.data.length) {
+	async getAllAdminTeudot() {
+		if (this.adminData.length) {
+			if (!this._dohotBizoimSales.HasMultipleCompanies) {
+				this.tabulatorColumns = this.tabulatorColumns.filter(col => col.field !== 'Company');
+			}
 			this._loading.changeLoadingStatuses({ isLoading: false });
 			setTimeout(() => {
 				this.calculateTableHeight();
@@ -258,7 +275,7 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 						return;
 					}
 
-					this._dohotBizoimSales.originalData = res.recordset;
+					this._dohotBizoimSales.originalAdminData = res.recordset;
 
 					let HasMultipleCompanies = false,
 						hasToday = false,
@@ -285,15 +302,101 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 						}, {} as Record<string, TeudotHistoryResponseWithClientId>),
 					);
 
+					this._dohotBizoimSales.HasMultipleCompanies = HasMultipleCompanies;
+
 					if (!HasMultipleCompanies) {
 						this.tabulatorColumns = this.tabulatorColumns.filter(col => col.field !== 'Company');
 					}
 
 					console.log(data);
 
-					this._dohotBizoimSales.data = data;
+					this._dohotBizoimSales.adminData = data;
 
-					this.data$.next(data);
+					this.adminData$.next(data);
+
+					this.datesFilter = this._dohotBizoimSales.datesFilter = Array.from(dates);
+
+					const dateToPatch = hasToday ? today : biggestDate;
+
+					this.form.patchValue({
+						from: new Date(dateToPatch),
+						to: new Date(dateToPatch),
+					});
+
+					setTimeout(() => {
+						this.calculateTableHeight();
+					}, 0);
+
+					this._loading.changeLoadingStatuses({ isLoading: false });
+				},
+				error: err => {
+					// this.Loading = false;
+					alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
+					history.back();
+				},
+			});
+	}
+	async getAllAgentTeudot() {
+		if (this.agentData.length) {
+			if (!this._dohotBizoimSales.HasMultipleCompanies) {
+				this.tabulatorColumns = this.tabulatorColumns.filter(col => col.field !== 'Company');
+			}
+			this._loading.changeLoadingStatuses({ isLoading: false });
+			setTimeout(() => {
+				this.calculateTableHeight();
+			}, 0);
+			return;
+		}
+		this._dohotBizoimSales
+			.getAgentTeudot()
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: (res: any) => {
+					if (typeof res === 'string' || !res.recordset.length) {
+						// this.Loading = false;
+						alert('ישנה תקלה בהבאת נתונים. נסו שנית מאוחר יותר');
+						history.back();
+						return;
+					}
+
+					this._dohotBizoimSales.originalAgentData = res.recordset;
+
+					let HasMultipleCompanies = false,
+						hasToday = false,
+						biggestDate = 0,
+						today = new Date(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate()),
+						todayISO = today.toISOString().split('T')[0];
+
+					const dates = new Set<string>();
+
+					const data = Object.values(
+						res.recordset.reduce((acc, curr) => {
+							if (!curr.DocCreateDate) return acc;
+							const isoDate = translateDateForWebISO(curr.DocCreateDate.split('-').reverse().join('-'));
+							acc[isoDate + curr.AgentId] ||= { ...curr, DocTotalSum: 0, ISODate: isoDate.toISOString() };
+
+							hasToday ||= isoDate.toISOString().split('T')[0] === todayISO;
+							biggestDate = Math.max(biggestDate, isoDate.getTime());
+
+							dates.add(isoDate.toISOString());
+
+							HasMultipleCompanies ||= acc[isoDate + curr.AgentId].Company !== curr.Company;
+							acc[isoDate + curr.AgentId].DocTotalSum += curr.DocTotalSum;
+							return acc;
+						}, {} as Record<string, TeudotHistoryResponseWithClientId>),
+					);
+
+					this._dohotBizoimSales.HasMultipleCompanies = HasMultipleCompanies;
+
+					if (!HasMultipleCompanies) {
+						this.tabulatorColumns = this.tabulatorColumns.filter(col => col.field !== 'Company');
+					}
+
+					// console.log(data);
+
+					this._dohotBizoimSales.agentData = data as TeudotHistoryResponseWithClientId[];
+
+					this.agentData$.next(data as any[]);
 
 					this.datesFilter = this._dohotBizoimSales.datesFilter = Array.from(dates);
 
@@ -320,7 +423,8 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 
 	setupTabularDataListener() {
 		this.dataDisplay$.pipe(takeUntil(this.destroy$)).subscribe(data => {
-			this.data = data;
+			this.adminData = data;
+			this.agentData = data;
 		});
 	}
 	calculateTableHeight() {

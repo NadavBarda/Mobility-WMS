@@ -175,6 +175,21 @@ const routes: Routes = [
 	{ path: 'admin-dohot-products', component: AdmindohotproductsComponent },
 	{ path: 'admin-manage-company', component: AdminManageCompanyComponent },
 	{ path: 'admin-reports-company', component: AdminReportsCompanyComponent },
+	{
+		path: 'agent-bizoa-sales',
+		children: [
+			{
+				path: '',
+				component: DohotBizoimSalesComponent,
+				// children: [
+				// ],
+			},
+			{
+				path: ':identifier',
+				component: TeudotPaginatedWithPopupComponent,
+			},
+		],
+	},
 	{ path: 'agent-gvia', component: AgentGviaComponent },
 
 	//b

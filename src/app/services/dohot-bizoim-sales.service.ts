@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { BehaviorSubject, combineLatest, startWith, filter, map, Observable, of } from 'rxjs';
+import { BehaviorSubject, combineLatest, startWith, filter, map, Observable, of, merge } from 'rxjs';
 import { ResponseFromExpress } from '../Interfaces/SQL-interfaces';
 import { TeudotHistoryResponse } from '../Interfaces/SQL-reports-responses';
 import { StoreService } from './store.service';
@@ -17,14 +17,18 @@ export class DohotBizoimSalesService {
 		to: [<Date>new Date(), Validators.required],
 	});
 	rowToScrollTo = 0;
-	originalData: TeudotHistoryResponse[] = [];
-	data: TeudotHistoryResponseWithClientId[] = [];
-	data$ = new BehaviorSubject<TeudotHistoryResponseWithClientId[]>([]);
+	originalAdminData: TeudotHistoryResponse[] = [];
+	adminData: TeudotHistoryResponseWithClientId[] = [];
+	adminData$ = new BehaviorSubject<TeudotHistoryResponseWithClientId[]>([]);
+	originalAgentData: TeudotHistoryResponse[] = [];
+	agentData: TeudotHistoryResponseWithClientId[] = [];
+	agentData$ = new BehaviorSubject<TeudotHistoryResponseWithClientId[]>([]);
+	HasMultipleCompanies = false;
 
 	datesFilter = [new Date().toISOString().slice(0, 10)];
 
 	dataDisplay$ = combineLatest([
-		this.data$.asObservable(),
+		merge(this.adminData$.asObservable(), this.agentData$.asObservable()),
 		this.form.statusChanges.pipe(
 			startWith('VALID'),
 			filter(status => status === 'VALID'),
@@ -41,18 +45,26 @@ export class DohotBizoimSalesService {
 		}),
 	);
 
-
 	constructor() {}
 
 	getAdminTeudot(Company, agents = []): Observable<ResponseFromExpress<TeudotHistoryResponse>> {
 		return this._ss.GetAllTeudotAdmin(Company, agents);
 	}
 
+	getAgentTeudot() {
+		return this._ss.GetAllTeudotAgentNew();
+	}
+
 	cleanup() {
-		this.data = [];
-		this.originalData = [];
-		this.datesFilter = [new Date().toISOString().slice(0, 10)];
-		this.data$.next(this.data);
 		this.rowToScrollTo = 0;
+		this.datesFilter = [new Date().toISOString().slice(0, 10)];
+
+		this.adminData = [];
+		this.originalAdminData = [];
+		this.adminData$.next(this.adminData);
+
+		this.agentData = [];
+		this.originalAgentData = [];
+		this.agentData$.next(this.agentData);
 	}
 }

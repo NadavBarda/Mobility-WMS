@@ -1,10 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { BaseComponent } from '../base-component/base.component';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashboard-item.component';
 import { LOGO_TO_DISPLAY } from 'src/startup';
+import { environment } from 'src/environments/environment';
+import { DohotBizoimSalesService } from '@services/dohot-bizoim-sales.service';
 
 @Component({
 	selector: 'app-dohot-bizoim',
@@ -12,6 +14,7 @@ import { LOGO_TO_DISPLAY } from 'src/startup';
 	styleUrls: ['./dohot-bizoim.component.scss'],
 })
 export class DohotBizoimComponent extends BaseComponent implements OnInit {
+	private _dohotBizoimSales = inject(DohotBizoimSalesService);
 	constructor(public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService) {
 		super();
 	}
@@ -22,7 +25,6 @@ export class DohotBizoimComponent extends BaseComponent implements OnInit {
 		{ path: 'dohot-bizoim-lekohot', text: 'ביצועים לקוחות חודש' },
 		{ path: 'bizoim-lekohot-year', text: 'ביצועים לקוחות שנה' },
 		{ path: 'dohot-bizoim-gvia', text: 'קבלות' },
-		{ path: 'dohot-bizoim-azmanot', text: 'ביצועים הזמנות' },
 		{ path: 'activ', text: 'ביקורים' },
 	].map(item => ({ ...item, icon: 'customers' }));
 
@@ -39,6 +41,12 @@ export class DohotBizoimComponent extends BaseComponent implements OnInit {
 
 	async ngOnInit() {
 		window.scrollTo(0, 0);
+
+		this._dohotBizoimSales.cleanup();
+
+		if (environment.development) {
+			this.items.push({ path: 'agent-bizoa-sales', text: 'ביצועים מכירות', icon: 'customers' });
+		}
 
 		this._receipts.refreshReceiptsParameters();
 

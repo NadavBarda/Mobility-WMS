@@ -44,8 +44,19 @@
 		</form>
 
 		<app-tabulator-table
+			*ngIf="isAdminPage"
 			[rowToScrollTo]="_dohotBizoimSales.rowToScrollTo"
-			[tableData]="data"
+			[tableData]="adminData"
+			[height]="tableHeight"
+			(rowClick)="onRowClick($event)"
+			(scrolledToRow)="onScrolledToRow()"
+			[columnNames]="tabulatorColumns"
+		></app-tabulator-table>
+
+		<app-tabulator-table
+			*ngIf="isAgentPage"
+			[rowToScrollTo]="_dohotBizoimSales.rowToScrollTo"
+			[tableData]="agentData"
 			[height]="tableHeight"
 			(rowClick)="onRowClick($event)"
 			(scrolledToRow)="onScrolledToRow()"
