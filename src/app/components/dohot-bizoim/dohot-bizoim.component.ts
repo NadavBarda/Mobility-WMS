@@ -26,6 +26,7 @@ export class DohotBizoimComponent extends BaseComponent implements OnInit {
 		{ path: 'bizoim-lekohot-year', text: 'ביצועים לקוחות שנה' },
 		{ path: 'dohot-bizoim-gvia', text: 'קבלות' },
 		{ path: 'activ', text: 'ביקורים' },
+		{ path: 'agent-bizoa-sales', text: 'ביצועים מכירות' },
 	].map(item => ({ ...item, icon: 'customers' }));
 
 	endpointArray = [
