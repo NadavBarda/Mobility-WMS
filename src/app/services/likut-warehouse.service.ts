@@ -19,6 +19,7 @@ import {
 	LikutWarehouseButtons,
 	LikutWarehouseInventoryDisplayWithScans,
 	LikutWarehouseInventoryResponse,
+	LikutWarehouseMoveResponse,
 	LikutWarehousePalletMovementsByDateResponse,
 	LikutWarehouseScanInventoryFinishBody,
 	TransferPalletBody,
@@ -242,6 +243,8 @@ export class LikutWarehouseService {
 	}, {} as Record<typeof LIKUT_WAREHOUSE_ADMIN_TYPES[number], boolean>);
 
 	isLikutWarehouseAppActive$ = new BehaviorSubject<boolean>(false);
+
+	specificMovementInfoSelected$ = new BehaviorSubject<LikutWarehouseMoveResponse | null>(null);
 
 	lastTimePerformedAction: Date | null = null;
 
