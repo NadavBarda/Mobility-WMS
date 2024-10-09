@@ -2,6 +2,26 @@
 	"compileOnSave": false,
 	"compilerOptions": {
 		"baseUrl": "./",
+		"paths": {
+			"@assets/*": [
+				"src/assets/*"
+			],
+			"@utils/*": [
+				"src/app/Utility/*"
+			],
+			"@services/*": [
+				"src/app/services/*"
+			],
+			"@pipes/*": [
+				"src/app/Pipes/*"
+			],
+			"@components/*": [
+				"src/app/components/*"
+			],
+			"@interfaces/*": [
+				"src/app/Interfaces/*"
+			],
+		},
 		"outDir": "./dist/out-tsc",
 		"forceConsistentCasingInFileNames": true,
 		"strict": false,

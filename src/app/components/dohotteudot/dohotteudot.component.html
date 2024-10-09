@@ -142,12 +142,15 @@
 									>
 										{{ (_ss.CustomerInformation.DisplayWithVat === '2' ? ata.DocTotalSumVat : ata.DocTotalSum) | number : '1.0-2' }}
 									</td>
-									<td class="report-table__table-body-name">{{ ata.DocCreateDate }}</td>
+									<td class="report-table__table-body-name">
+										{{ ata.DocCreateDate }}
+										<!-- safari bug - tr elements do not support position relative -->
+										<span class="absolute name">{{ ata.Client_Name }}</span>
+										<span class="absolute remark">
+											מס' <strong>{{ ata.DocDocNum }}</strong>
+										</span>
+									</td>
 									<td class="report-table__table-body-name">{{ ata.DocTypeName }}</td>
-									<span class="absolute name">{{ ata.Client_Name }}</span>
-									<span class="absolute remark"
-										>מס' <strong>{{ ata.DocDocNum }}</strong></span
-									>
 								</tr>
 							</tbody>
 						</ng-template>
