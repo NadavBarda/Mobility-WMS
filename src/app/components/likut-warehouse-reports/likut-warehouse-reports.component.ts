@@ -102,6 +102,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 	showFilterPopup = false;
 
 	shouldDisplaySearchAndFilterAndReset$ = this.pageMode$.pipe(map(mode => mode !== 'inventory-scan'));
+	specificMovementInfo$ = new BehaviorSubject<LikutWarehouseMoveResponse | null>(null);
 	specificMovementID$ = new BehaviorSubject<string | null>(null);
 
 	readonly defaultBodyClass = 'report-table__table-body-quantity';
@@ -554,6 +555,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 				case 'inventory-report':
 					return this._likut.isLikutManager || isAdmin;
 				case 'pallet-movements-report':
+				case 'all-inventory-report-specific-movement':
 					return true;
 
 				default:
@@ -685,6 +687,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 
 		if (this.pageMode$.value === 'all-inventory-report') {
 			const row = line as unknown as LikutWarehouseMoveResponse;
+			this._likutWarehouse.specificMovementInfoSelected$.next(row);
 			this.router.navigate([row.ID], { relativeTo: this.route });
 			return;
 		}
@@ -1099,6 +1102,11 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 
 	downloadExcel() {
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
+		if (this.pageMode$.value === 'all-inventory-report-specific-movement') {
+			this.generateSpecificMovementExcel(dataObject);
+			return;
+		}
+
 		if (this.excelRadioControl.value === 'basic') {
 			this.generateRegularExcel(dataObject);
 			return;
@@ -1117,7 +1125,7 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 					מחסן: b.WarehouseID,
 					תוקף: this._util.formatAsDate(b.TokefDate, getFormatOptions('date')),
 					כמות: b.PackQTY,
-					הערה: b.Remark
+					הערה: b.Remark,
 				};
 
 				for (const entry of Object.entries(obj)) {
@@ -1195,6 +1203,50 @@ export class LikutWarehouseReportsComponent implements OnInit, OnDestroy {
 			wb.Workbook.Views[0].RTL = true;
 			utils.book_append_sheet(wb, ws, dataObject.filename);
 			writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: dataObject.filename, compression: true, cellStyles: true });
+		});
+	}
+
+	generateSpecificMovementExcel(dataObject: ExcelObject): void {
+		const longestStringInColumn: any = {};
+
+		if (!this._likutWarehouse.specificMovementInfoSelected$.value) {
+			history.back();
+			return;
+		}
+
+		this.displayValuesAllInventorySpecificMovement$.pipe(take(1)).subscribe(values => {
+			dataObject.data = values.map(b => {
+				const obj: { [key: string]: string | number } = {
+					משטח: b.PaletteID,
+					'מק"ט': b.ProductID,
+					פריט: b.ProductName,
+					מחסן: b.OrgWarehouseID,
+				};
+
+				for (const entry of Object.entries(obj)) {
+					longestStringInColumn[entry[0]] ??= 0;
+					longestStringInColumn[entry[0]] = Math.max(String(entry[1]).length, longestStringInColumn[entry[0]], 3);
+				}
+				return obj;
+			});
+
+			this.title$.pipe(take(1)).subscribe(title => {
+				const infoRow = this._likutWarehouse.specificMovementInfoSelected$.value;
+				dataObject.filename = this._util.removeProblematicCharacters(`${this.buttonTextPipe(title)}_תנועה-${this.specificMovementID$.value}_סוכן-${infoRow.UserID}_מחסן-${infoRow.WarehouseID}`);
+			});
+
+			// dataObject.filename = document.title;
+
+			const ws = utils.json_to_sheet(dataObject.data);
+
+			ws['!cols'] = Object.values(longestStringInColumn).map((columnWidth: number) => ({ wch: columnWidth }));
+
+			const wb = utils.book_new();
+			if (!wb.Workbook) wb.Workbook = {};
+			if (!wb.Workbook.Names) wb.Workbook.Views = [{}];
+			wb.Workbook.Views[0].RTL = true;
+			utils.book_append_sheet(wb, ws, 'תנועה');
+			writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
 		});
 	}
 
