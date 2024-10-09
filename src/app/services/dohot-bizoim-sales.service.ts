@@ -16,6 +16,7 @@ export class DohotBizoimSalesService {
 		from: [<Date>new Date(), Validators.required],
 		to: [<Date>new Date(), Validators.required],
 	});
+	rowToScrollTo = 0;
 	originalData: TeudotHistoryResponse[] = [];
 	data: TeudotHistoryResponseWithClientId[] = [];
 	data$ = new BehaviorSubject<TeudotHistoryResponseWithClientId[]>([]);
@@ -34,13 +35,12 @@ export class DohotBizoimSalesService {
 
 			if (!from || !to) return data;
 
-			console.log(from, to);
+			// console.log(from, to);
 
 			return data.filter(({ ISODate }) => new Date(ISODate) >= from && new Date(ISODate) <= to);
 		}),
 	);
 
-	rowToScrollTo = 0;
 
 	constructor() {}
 

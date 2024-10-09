@@ -53,8 +53,14 @@ export class TabulatorTableComponent implements OnChanges, OnDestroy {
 			scrollToRowIfVisible: false,
 		});
 		this.tabulator.on('renderComplete', () => {
-			if (this.rowToScrollTo) {
-				this.tabulator.scrollToRow(this.rowToScrollTo);
+			if (this.rowToScrollTo && this.tableData?.length) {
+				const rows = this.tabulator.getRows();
+				const row = rows[this.rowToScrollTo - 1];
+				if (row) {
+					this.tabulator.scrollToRow(row, 'top', true);
+				} else {
+					console.error(`Scroll Error - No matching row found: ${this.rowToScrollTo}`);
+				}
 			}
 		});
 		this.tabulator.on('rowClick', (e, row) => {
