@@ -15,6 +15,7 @@ import { Subject } from 'rxjs';
 import { LikutService } from 'src/app/services/likut.service';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 import { FormattedLog } from 'src/app/Utility/FormattedConsole';
+import { DohotBizoimSalesService } from 'src/app/services/dohot-bizoim-sales.service';
 
 @Component({
 	selector: 'app-admin',
@@ -30,6 +31,7 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 	private _agentGvia = inject(AgentGviaService);
 	private _visits = inject(VisitsService);
 	private _dohot = inject(DohotService);
+	private _dohotBizoimSales = inject(DohotBizoimSalesService);
 
 	constructor() {
 		super();
@@ -82,6 +84,8 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	hasClientGroupsSalesReport = this._ss.CustomerInformation.ClientGroupsSalesReport === '1';
 
+	hasDohotBizoimSales = true;
+
 	readonly hasReceipts = this._receipts.hasReceipts;
 
 	readonly isDevelopment = environment.development;
@@ -114,6 +118,8 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 		// 	FormattedLog.log({ area: 'AdminComponent', message: 'Setting hasClientGroupsSalesReport to true in development mode' });
 		// 	this.hasClientGroupsSalesReport = true;
 		// }
+
+		this._dohotBizoimSales.cleanup();
 
 		window.scrollTo(0, 0);
 

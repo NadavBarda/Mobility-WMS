@@ -95,6 +95,8 @@ import { TruckDistributionDriversComponent } from './components/truck-distributi
 import { VanSalePrintsComponent } from './components/van-sale-prints/van-sale-prints.component';
 import { LikutWarehouseReportsWithDatepickerComponent } from './components/likut-warehouse-reports-with-datepicker/likut-warehouse-reports-with-datepicker.component';
 import { ClientGroupSalesReportComponent } from './components/client-group-sales-report/client-group-sales-report.component';
+import { DohotBizoimSalesComponent } from './components/dohot-bizoim-sales/dohot-bizoim-sales.component';
+import { TeudotPaginatedWithPopupComponent } from './components/teudot-paginated-with-popup/teudot-paginated-with-popup.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -143,6 +145,21 @@ const routes: Routes = [
 		],
 	},
 	{
+		path: 'admin-bizoa-sales',
+		children: [
+			{
+				path: '',
+				component: DohotBizoimSalesComponent,
+				// children: [
+				// ],
+			},
+			{
+				path: ':identifier',
+				component: TeudotPaginatedWithPopupComponent,
+			},
+		],
+	},
+	{
 		path: 'planned-vs-unplanned-admin',
 		children: [
 			{ path: '', component: PlannedVsUnplannedComponent },
@@ -158,6 +175,21 @@ const routes: Routes = [
 	{ path: 'admin-dohot-products', component: AdmindohotproductsComponent },
 	{ path: 'admin-manage-company', component: AdminManageCompanyComponent },
 	{ path: 'admin-reports-company', component: AdminReportsCompanyComponent },
+	{
+		path: 'agent-bizoa-sales',
+		children: [
+			{
+				path: '',
+				component: DohotBizoimSalesComponent,
+				// children: [
+				// ],
+			},
+			{
+				path: ':identifier',
+				component: TeudotPaginatedWithPopupComponent,
+			},
+		],
+	},
 	{ path: 'agent-gvia', component: AgentGviaComponent },
 
 	//b

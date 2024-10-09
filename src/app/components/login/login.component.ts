@@ -80,23 +80,24 @@ export class LoginComponent implements OnInit {
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
 			this.router.navigate(['home'], { replaceUrl: true });
-			return;
+			// return;
 		}
 
 		this.refreshCookieState();
 
 		console.log(this.cookieState);
 
-		if (Object.values(this.acr.snapshot.queryParams).length) {
-			this.form.setValue({
-				AgentId: this.acr.snapshot.queryParams['agent'],
-				Password: this.acr.snapshot.queryParams['password'],
-				CustomerNumber: this.acr.snapshot.queryParams['customer'],
-			});
+		// TODO find out why this is causing errors in android webview
+		// if (Object.values(this.acr.snapshot.queryParams).length) {
+		// 	this.form.setValue({
+		// 		AgentId: this.acr.snapshot.queryParams['agent'],
+		// 		Password: this.acr.snapshot.queryParams['password'],
+		// 		CustomerNumber: this.acr.snapshot.queryParams['customer'],
+		// 	});
 
-			console.log(this.form.value);
-			this.Login();
-		}
+		// 	console.log(this.form.value);
+		// 	this.Login();
+		// }
 	}
 
 	public KeyUpAgentId() {

@@ -536,7 +536,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	}
 
 	async handleGetCompanies() {
-		if (!this.hasMultipleCompanies) return;
+		if (!this.hasMultipleCompanies || this.companies?.length) return;
 		return await new Promise<void>((resolve, reject) => {
 			this._ss.GetCompaniesWithoutAgent().subscribe({
 				next: res => {
@@ -547,7 +547,11 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 					this.companies = res.recordset;
 
-					this.form.controls.company.setValue(res.recordset[0].Company);
+					if (!this.companies.find(company => company.Company == this.form.controls.company.value)) {
+						this.form.controls.company.setValue(res.recordset[0].Company);
+					}
+
+					// this.form.controls.company.setValue(res.recordset[0].Company);
 
 					resolve();
 				},
@@ -565,8 +569,9 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 							}
 
 							this.companies = res.recordset;
-
-							this.form.controls.company.setValue(res.recordset[0]?.Company || 1);
+							if (!this.companies.find(company => company.Company == this.form.controls.company.value)) {
+								this.form.controls.company.setValue(res.recordset[0].Company);
+							}
 
 							resolve();
 						},
