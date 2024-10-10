@@ -89,6 +89,13 @@ function checkIfHoliday(options: CalOptions, searchFor: HebrewHolidays) {
 
 	let ignoreValues: string[] = ['Behemot', 'Pesach Sheni'];
 
+	const addedValues = [];
+
+	switch (searchFor) {
+		case 'Rosh Hashana':
+			addedValues.push('Sukkot');
+	}
+
 	const { week } = Time;
 
 	for (const ev of events) {
@@ -96,7 +103,7 @@ function checkIfHoliday(options: CalOptions, searchFor: HebrewHolidays) {
 		const holidayDate = hd.greg();
 		const holiday = ev.render('en');
 
-		if (holiday.includes(searchFor) && !ignoreValues.some(ignore => holiday.includes(ignore))) {
+		if ((holiday.includes(searchFor) || addedValues.some(add => holiday.includes(add))) && !ignoreValues.some(ignore => holiday.includes(ignore))) {
 			const now = new Date().getTime();
 			const holidayTime = holidayDate.getTime();
 			const timeDifference = Math.abs(now - holidayTime);

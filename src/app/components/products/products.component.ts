@@ -6928,6 +6928,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// this.setImageNameForConcentratedProducts();
 		this.handleRememberLastSearchOption();
 
+		if (this.canSeePrices && !this.isB2BAgent) {
+			this._products.buildHistoryPriceDictionary(this.AllProductsSearch);
+		}
+
 		if (this._ss.CustomerInformation.ProductWeightType === '1') {
 			this.handleGenerateItemPacksRecord();
 		}
@@ -9112,7 +9116,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		let imageGallery = new Array(4).fill(0).map((_, i) => `${this._ss.CustomerInformation.CustImageDomain}/${filename}-${i + 1}.jpg`);
 
 		const imagePromises = imageGallery.map((url, i) => {
-			return new Promise<void>((resolve) => {
+			return new Promise<void>(resolve => {
 				const img = new Image();
 				img.onload = () => {
 					this.imageGallery[i] = url;
@@ -9125,7 +9129,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				img.onabort = () => {
 					this.imageGallery[i] = '';
 					resolve();
-				}
+				};
 				img.src = url;
 			});
 		});
