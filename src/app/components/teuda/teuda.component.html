@@ -214,6 +214,12 @@
 													{{ (showTranslatedStock ? product.Stock / product.ItemPack : product.Stock) | number : '1.0-2' : 'en-US' }}
 												</div>
 											</div>
+											<div class="row" *ngIf="_products.historyPriceDictionary[product.ProductId]">
+												<div class="order-step__product-block-text order-step__product-block-text_gray">מח אחרון</div>
+												<div class="order-step__product-block-text order-step__product-block-text_bold" dir="ltr">
+													{{ _products.historyPriceDictionary[product.ProductId] | number : '1.0-2' : 'en-US' }}
+												</div>
+											</div>
 										</div>
 										<div class="order-step__product-block-col order-step__product-block-col_input">
 											<div class="row" [ngClass]="{ expandable: product.TeudaQuantity > 9999 }" *ngIf="(this._ss.SeeArizot && !hidePacks) || shouldOverrideAgentProductQuantities">

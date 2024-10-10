@@ -20,6 +20,8 @@ export class ProductsService {
 
 	productsMinimumQuantity: Record<string, ProductMinimumQuantitySinglesAndPacks> = {};
 
+	historyPriceDictionary: Record<string, number> = {};
+
 	constructor() {}
 
 	filterOutOnlyProductsWithHistory(opts: { products: Product2[]; resetQTAswell?: boolean }): Product2[] {
@@ -116,5 +118,18 @@ export class ProductsService {
 
 			return prev;
 		}, {} as typeof this.productsMinimumQuantity);
+	}
+
+	buildHistoryPriceDictionary(products: Product2[]) {
+		this.historyPriceDictionary = products.reduce((prev, curr) => {
+			if (isFinite(+curr.DocNetPrice)) {
+				prev[curr.ProductId] = +curr.DocNetPrice;
+			}
+			return prev;
+		}, {});
+	}
+
+	cleanup() {
+		this.historyPriceDictionary = {};
 	}
 }

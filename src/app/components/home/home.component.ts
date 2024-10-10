@@ -42,6 +42,7 @@ import { LoadingService } from 'src/app/services/loading.service';
 import { icons } from 'src/app/Utility/assets';
 import { LocaleService } from 'src/app/services/locale.service';
 import { LanguageChangeComponent } from './language-change.component';
+import { ProductsService } from '@services/products.service';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -77,6 +78,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	private _dohot = inject(DohotService);
 	private bottomSheet = inject(MatBottomSheet);
 	private _dohotBizoimSales = inject(DohotBizoimSalesService);
+	private _products = inject(ProductsService);
 
 	constructor() {
 		super();
@@ -177,6 +179,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this._b2b.refreshAdmin();
 		this._dohot.resetAll();
 		this._dohotBizoimSales.cleanup();
+		this._products.cleanup();
 
 		// clean b2bsfira
 		localStorage.removeItem('StockTakeNextOrder');

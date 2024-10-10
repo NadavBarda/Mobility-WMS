@@ -59,6 +59,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	_text = inject(TextService);
 	_user = inject(UserService);
 	_receipts = inject(ReceiptsService);
+	_products = inject(ProductsService);
 
 	private _client = inject(ClientService);
 	private _docMin = inject(DocMinTeudaService);
@@ -70,7 +71,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	private _alert = inject(AlertService);
 	private _mustIncludeProducts = inject(MustIncludeProductsService);
 	private _loading = inject(LoadingService);
-	private _products = inject(ProductsService);
 	constructor() {}
 
 	AllOrder = [];

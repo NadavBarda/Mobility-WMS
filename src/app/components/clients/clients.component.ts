@@ -50,6 +50,7 @@ import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 import { ClientService } from 'src/app/services/client.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { icons } from 'src/app/Utility/assets';
+import { ProductsService } from '@services/products.service';
 
 export const TEUDA_TYPES = [
 	DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -91,7 +92,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	private _dohot = inject(DohotService);
 	private _client = inject(ClientService);
 	private _loading = inject(LoadingService);
-
+	private _products = inject(ProductsService)
 	constructor() {}
 
 	readonly form = this.fb.group({
@@ -278,6 +279,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._docMin.refresh();
 		this._alert.handleToggleBlurRootElement({ forceState: 'unblur' });
 		this._text.refreshCustomerParameters();
+		this._products.cleanup();
 		this.hasMinDocTeuda = this._docMin.hasMinDocTeuda;
 
 		this.online = window.navigator.onLine;
