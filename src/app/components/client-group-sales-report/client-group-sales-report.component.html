@@ -29,7 +29,7 @@
 <!-- start report table markup -->
 <section class="report-table">
 	<div class="content">
-		<div class="flex-row" style="margin-top: 100px">
+		<div class="flex-row" style="margin-top: 40px">
 			<!-- <div *ngIf="ShowCompanys !==null">
 
 				<form [formGroup]="form" (change)="ChangeCompany()">
@@ -39,29 +39,7 @@
 		</form>
 
 		</div> -->
-
-			<!-- <div class="box" *ngIf="!isConcentrated">
-				<b>כמות</b>
-				<span>
-					{{ bizoimTotalQuantity$ | async | toNormalNumber : 0 : true }}
-				</span>
-			</div>
-			<div class="box">
-				<b>סה"כ</b>
-				<span>
-					{{ bizoimTotalSum$ | async | toNormalNumber : 0 : true }}
-				</span>
-			</div>
-			<div class="box">
-				<b>ממוצע</b>
-				<span>
-					{{ bizoimAverageSum$ | async | toNormalNumber : 0 : true }}
-				</span>
-			</div>
-			<div class="box" *ngIf="First">
-				<button mat-raised-button color="primary" (click)="mustPickDatePopup = true">אפס</button>
-			</div>
-			<app-excel-button></app-excel-button> -->
+			<app-excel-button (clicked)="onExcelDownload()"></app-excel-button>
 		</div>
 
 		<!-- <div class="flex-row">סינון סוכנים</div> -->
