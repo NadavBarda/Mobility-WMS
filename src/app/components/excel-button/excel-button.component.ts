@@ -12,7 +12,7 @@ import { utils, writeFile } from 'xlsx';
 	styleUrls: ['./excel-button.component.scss'],
 })
 export class ExcelButtonComponent {
-	@Input() onlyEmit?: string;
+	// @Input() onlyEmit?: string;
 	@Input() filename?: string;
 	@Input() hideText?: boolean;
 	@Input() tableQuerySelector?: string;
@@ -25,7 +25,7 @@ export class ExcelButtonComponent {
 
 	handleWhichFunctionToUse() {
 		this.clicked.emit();
-		if (this.onlyEmit != null) {
+		if (this.clicked.observed) {
 			return;
 		}
 

@@ -1,6 +1,7 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { ExcelObject } from '@services/util.service';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, map, Subject, combineLatest, takeUntil, Observable } from 'rxjs';
 import { Bizoim, BizoimClientResponse, BizoimClient, BizoimConcentrated, BizoimConcentratedClients } from 'src/app/Interfaces/agent-sales-quantities';
@@ -10,6 +11,7 @@ import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
 import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
+import { utils, writeFile } from 'xlsx';
 
 const currentYear = new Date().getFullYear();
 
@@ -188,10 +190,6 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy {
 	clientIDChosen = '';
 
 	ngOnInit(): void {
-		// this.BizoimTeudotDisplay$.pipe(takeUntil(this.destroy$)).subscribe(({ length }) => {
-
-		// 	this.bizoimAverageSum$.next(length ? this.bizoimTotalSum$.value / length : 0);
-		// });
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -230,43 +228,6 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy {
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
 		this.getInitialData();
-
-		// this.form.controls['Search'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
-		// 	if (val) {
-		// 		const splitValue = val.split(' ').map(v => v.toLowerCase());
-		// 		const arr = [];
-
-		// 		for (let i = 0; i < this.Bizoim.length; i++) {
-		// 			let counter = 0;
-
-		// 			const { ProductId, Product_Name } = this.Bizoim[i];
-
-		// 			const ProductIdWithoutSpaces = (ProductId || '').replace(/\s/g, '').toLowerCase(),
-		// 				Product_NameWithoutSpaces = (Product_Name || '').replace(/\s/g, '').toLowerCase(),
-		// 				allStrings = typeof ProductIdWithoutSpaces === 'string' && typeof Product_NameWithoutSpaces === 'string';
-
-		// 			// V8 optimizes this if statement, maybe
-		// 			if (allStrings) {
-		// 				for (let j = 0; j < splitValue.length; j++) {
-		// 					if ((ProductIdWithoutSpaces && ProductIdWithoutSpaces.indexOf(splitValue[j]) > -1) || (Product_NameWithoutSpaces && Product_NameWithoutSpaces.indexOf(splitValue[j]) > -1)) {
-		// 						counter++;
-		// 					}
-		// 				}
-		// 			}
-
-		// 			if (counter === splitValue.length) {
-		// 				arr.push(this.Bizoim[i]);
-		// 			}
-		// 		}
-
-		// 		this.Bizoim$.next(arr);
-		// 		this.refreshSubjects('Bizoim');
-		// 		return;
-		// 	}
-
-		// 	this.Bizoim$.next(this.Bizoim);
-		// 	this.refreshSubjects('Bizoim');
-		// });
 	}
 
 	ngOnDestroy(): void {
@@ -377,5 +338,50 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy {
 
 	toggleClient(clientId: string) {
 		this.clientSelected$.next(this.clientSelected$.value === clientId ? null : clientId);
+	}
+
+	onExcelDownload() {
+		const rawData = this.allClientGoals$.value.map(goal => ({
+			'קוד לקוח': goal.Cl,
+			'שם לקוח': goal.Cn,
+			שנה: goal.Yy1,
+			חודש: goal.Mm1,
+			'סה"כ': goal.Tot,
+			אשתקד: goal.Ltot,
+			'אחוז שינוי': goal.Ahuz,
+			חברה: goal.cm,
+			יעד: goal.Yaad1,
+			'יעד 2': goal.Yaad2,
+			'קוד קבוצה': goal.cg,
+			'שם קבוצה': goal.gn,
+		}));
+
+		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
+		// const { tableQuerySelector, filename } = options;
+
+		dataObject.filename = 'מכירות לקוחות לפי קבוצה';
+
+		const wb = utils.book_new();
+
+		const headers = ['קוד לקוח', 'שם לקוח', 'שנה', 'חודש', 'סה"כ', 'אשתקד', 'אחוז שינוי', 'חברה', 'יעד', 'יעד 2', 'קוד קבוצה', 'שם קבוצה'];
+
+		const sheet = utils.json_to_sheet(rawData, {
+			// header: ['אצווה', 'לקוח', 'סה"כ', 'אשתקד', 'שנה', 'חודש', 'יעד', 'יעד 2', 'קוד קבוצה', 'שם קבוצה'],
+		});
+
+		sheet['!autofilter'] = { ref: 'A1:L1' };
+
+		// for (let i = 0; i < headers.length; i++) {
+		// 	sheet[`${String.fromCharCode(65 + i)}1`].v = headers[i];
+		// }
+
+		utils.book_append_sheet(wb, sheet, 'מכירות');
+
+		if (!wb.Workbook) wb.Workbook = {};
+		if (!wb.Workbook.Views) wb.Workbook.Views = [{}];
+		wb.Workbook.Views[0].RTL = true;
+
+		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
+		return;
 	}
 }
