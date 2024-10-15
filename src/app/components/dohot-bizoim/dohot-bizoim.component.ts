@@ -27,6 +27,7 @@ export class DohotBizoimComponent extends BaseComponent implements OnInit {
 		{ path: 'dohot-bizoim-gvia', text: 'קבלות' },
 		{ path: 'activ', text: 'ביקורים' },
 		{ path: 'agent-bizoa-sales', text: 'ביצועים מכירות' },
+		{ path: 'dohot-bizoim-azmanot', text: 'ביצועים הזמנות' },
 	].map(item => ({ ...item, icon: 'customers' }));
 
 	endpointArray = [
@@ -44,10 +45,6 @@ export class DohotBizoimComponent extends BaseComponent implements OnInit {
 		window.scrollTo(0, 0);
 
 		this._dohotBizoimSales.cleanup();
-
-		if (environment.development) {
-			this.items.push({ path: 'agent-bizoa-sales', text: 'ביצועים מכירות', icon: 'customers' });
-		}
 
 		this._receipts.refreshReceiptsParameters();
 
