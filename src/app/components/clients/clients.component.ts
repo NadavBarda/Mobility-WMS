@@ -92,7 +92,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	private _dohot = inject(DohotService);
 	private _client = inject(ClientService);
 	private _loading = inject(LoadingService);
-	private _products = inject(ProductsService)
+	private _products = inject(ProductsService);
 	constructor() {}
 
 	readonly form = this.fb.group({
@@ -212,6 +212,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	readonly showObligoInfo = this._ss.CustomerInformation.ShowObligoInstead === '1';
 
 	readonly showNormalInfo = !this.showCreditInfo && !this.showObligoInfo;
+
+	readonly canFilterClientDate = this._ss.CustomerInformation?.CustOpenDateCalc && this._ss.CustomerInformation.CustOpenDateCalc !== '0';
 
 	shouldDisableSendAllTeudot = this._ss.CustomerInformation?.HideSendAll === '1' || false;
 
@@ -788,6 +790,31 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			if (this.AllClientsSearch[x].DocType === DEFAULT_SAPAKIM_DOCTYPE) {
+				this.AllClients.push(this.AllClientsSearch[x]);
+			}
+		}
+
+		setTimeout(() => {
+			this.GeneralFunction();
+		}, 1000);
+	}
+	filterNewClientsDisplay() {
+		// this.resetOtherFilters();
+		this.showHideMenu(false);
+		this.AllClients = [];
+
+		const date = new Date();
+		const CustOpenDateCalc = this._ss.CustomerInformation.CustOpenDateCalc;
+
+		if (!CustOpenDateCalc) {
+			return;
+		}
+
+		date.setDate(date.getDate() - +CustOpenDateCalc);
+
+		for (let x = 0; x < this.AllClientsSearch.length; x++) {
+			if (!this.AllClientsSearch[x]?.CustOpenDate) continue;
+			if (new Date(this.AllClientsSearch[x].CustOpenDate) > date) {
 				this.AllClients.push(this.AllClientsSearch[x]);
 			}
 		}
