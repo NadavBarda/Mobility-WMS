@@ -436,6 +436,13 @@
 							<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
 						</div>
 					</div>
+					<div class="order-popup__row" *ngIf="canFilterClientDate" (click)="showHideSortPopup(false)" style="margin-top: 25px">
+						<div class="order-popup__row-first" (click)="filterNewClientsDisplay()">
+							<div class="order-popup__content-title">לקוחות חדשים</div>
+							<!-- <div class="order-popup__content-number"></div> -->
+							<div class="order-popup__content-arrow order-popup__content-arrow-hide"></div>
+						</div>
+					</div>
 					<ng-container *ngIf="canFilterByOriginalAgent">
 						<div class="order-popup__row" style="margin-top: 25px">
 							<div class="order-popup__row-first">
