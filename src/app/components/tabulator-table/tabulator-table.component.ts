@@ -1,6 +1,4 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
-import { DeviceInfoService } from 'src/app/services/device-info.service';
-import { DohotBizoimSalesService } from 'src/app/services/dohot-bizoim-sales.service';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, ViewChild } from '@angular/core';
 import { ColumnDefinition, TabulatorFull as Tabulator } from 'tabulator-tables';
 
 @Component({
@@ -16,11 +14,8 @@ export class TabulatorTableComponent implements OnChanges, OnDestroy {
 	@Input() height: string;
 	@Input() rowToScrollTo: number;
 
-	@Output() rowClick = new EventEmitter<any>();
+	@Output() rowClick = new EventEmitter<typeof this.tableData[number]>();
 	@Output() scrolledToRow = new EventEmitter<void>();
-
-	private _device = inject(DeviceInfoService);
-	private _dohotBizoimSales = inject(DohotBizoimSalesService);
 
 	tab = document.createElement('div');
 	tabulator: Tabulator;
@@ -53,17 +48,17 @@ export class TabulatorTableComponent implements OnChanges, OnDestroy {
 			scrollToRowIfVisible: false,
 		});
 		this.tabulator.on('renderComplete', () => {
-			if (this.rowToScrollTo && this.tableData?.length) {
-				const rows = this.tabulator.getRows();
-				const row = rows[this.rowToScrollTo - 1];
-				if (row) {
-					this.tabulator.scrollToRow(row, 'top', true);
-				} else {
-					console.error(`Scroll Error - No matching row found: ${this.rowToScrollTo}`);
-				}
-			}
-		});
+			if (!this.rowToScrollTo || !this.tableData?.length) return;
 
+			const rows = this.tabulator.getRows();
+			const row = rows[this.rowToScrollTo - 1];
+			if (!row) {
+				console.error(`Scroll Error - No matching row found: ${this.rowToScrollTo}`);
+				return;
+			}
+
+			this.tabulator.scrollToRow(row, 'top', true);
+		});
 
 		this.tabulator.on('rowClick', (e, row) => {
 			this.rowClick.emit({ ...row.getData(), rowToScrollTo: row.getPosition(true) });
