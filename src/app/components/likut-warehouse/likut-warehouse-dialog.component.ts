@@ -85,7 +85,7 @@ import { v4 as uuid } from 'uuid';
 				.pallet-row {
 					opacity: 0.2;
 					max-height: 1px;
-					transition: all 0.5s;
+					transition: all 0.3s;
 
 					&.in {
 						opacity: 1;
@@ -118,6 +118,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 	dialogMode$ = new BehaviorSubject<LikutDialogPageModes>(this.data.mode);
 
 	shouldButtonShow$ = this.dialogMode$.pipe(map(mode => mode !== 'pallet-info-choosePallet' && mode !== 'pallet-info-palletInfo'));
+	forcedLocale = this._likutWarehouse.forcedButtonsAndTextTypeof$.value;
 
 	// forms
 	createPalletForm = this.fb.group({

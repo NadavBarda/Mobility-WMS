@@ -187,7 +187,7 @@
 							<h4 *ngIf="pallets.length">
 								סה"כ <b>{{ pallets.length }}</b> נסרקו
 							</h4>
-							<div class="pallet-wrapper">
+							<div class="pallet-wrapper" *ngIf="_likutWarehouse.productsDictionary$ | async as productsDictionary">
 								<div class="pallet-row in" *ngFor="let pallet of pallets">
 									<div class="grid place-items-center" style="max-height: 80px">
 										<button mat-icon-button color="warn" type="button" (click)="removeScannedPallet({ e: $event, pallet })">
@@ -198,8 +198,16 @@
 										<img appFallbackSrc crossorigin="anonymous" style="width: 100%; object-fit: contain" alt="product" [src]="imageUrl + '/' + pallet.ProductId + '.jpg'" />
 									</div>
 									<div class="flex flex-column justify-center align-center" style="flex: 1">
-										<span>
+										<!-- <span>
 											<b>{{ buttonsAndText['pallet-transfer-pallet-list-productID-label'] | buttonText }}:</b> {{ pallet.ProductId }}
+										</span> -->
+										<span style="unicode-bidi: bidi-override">
+											<b [ngSwitch]="forcedLocale">
+												<ng-container *ngSwitchCase="'0'">{{ productsDictionary[pallet.ProductId]?.ProductName }}</ng-container>
+												<ng-container *ngSwitchCase="'1'">{{ productsDictionary[pallet.ProductId]?.ProductName }} - {{ productsDictionary[pallet.ProductId]?.ForigenName }}</ng-container>
+												<ng-container *ngSwitchCase="'2'">{{ productsDictionary[pallet.ProductId]?.ForigenName }}</ng-container>
+											</b>
+											{{ pallet.ProductId }}
 										</span>
 										<span>
 											<b>{{ buttonsAndText['pallet-transfer-pallet-list-palletID-label'] | buttonText }}:</b> {{ pallet.PaletteID }}
@@ -228,7 +236,7 @@
 							<h3 *ngIf="pallets.length">
 								סה"כ <b>{{ pallets.length }}</b> נסרקו
 							</h3>
-							<div class="pallet-wrapper">
+							<div class="pallet-wrapper" *ngIf="_likutWarehouse.productsDictionary$ | async as productsDictionary">
 								<div class="pallet-row in" *ngFor="let pallet of pallets">
 									<div class="grid place-items-center" style="max-height: 80px">
 										<button mat-icon-button color="warn" type="button" (click)="removeScannedPallet({ e: $event, pallet })">
@@ -239,8 +247,16 @@
 										<img appFallbackSrc crossorigin="anonymous" style="width: 100%; object-fit: contain" alt="product" [src]="imageUrl + '/' + pallet.ProductId + '.jpg'" />
 									</div>
 									<div class="flex flex-column justify-center align-center" style="flex: 1">
-										<span>
+										<!-- <span>
 											<b>{{ buttonsAndText['pallet-send-out-pallet-list-productID-label'] | buttonText }}:</b>
+											{{ pallet.ProductId }}
+										</span> -->
+										<span style="unicode-bidi: bidi-override">
+											<b [ngSwitch]="forcedLocale">
+												<ng-container *ngSwitchCase="'0'">{{ productsDictionary[pallet.ProductId]?.ProductName }}</ng-container>
+												<ng-container *ngSwitchCase="'1'">{{ productsDictionary[pallet.ProductId]?.ProductName }} - {{ productsDictionary[pallet.ProductId]?.ForigenName }}</ng-container>
+												<ng-container *ngSwitchCase="'2'">{{ productsDictionary[pallet.ProductId]?.ForigenName }}</ng-container>
+											</b>
 											{{ pallet.ProductId }}
 										</span>
 										<span>
