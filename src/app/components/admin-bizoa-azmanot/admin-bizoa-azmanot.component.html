@@ -65,7 +65,7 @@
 							<td class="report-table__table-body-quantity">{{ asa.ag }}</td>
 							<td class="report-table__table-body-quantity">{{ asa.sum1 | number : '1.0-3' : 'en-US' }}</td>
 							<td class="report-table__table-body-quantity">{{ asa.td.toString().slice(8, 10) }}.{{ asa.td.toString().slice(5, 7) }}.{{ asa.td.toString().slice(0, 4) }}</td>
-							<td class="report-table__table-body-quantity" *ngIf="shouldShowCompanies > 1">{{ asa.cm }}</td>
+							<td class="report-table__table-body-quantity" *ngIf="shouldShowCompanies > 1">{{ companyDictionary[asa.cm] || asa.cm }}</td>
 						</tr>
 					</tbody>
 				</ng-container>
@@ -93,7 +93,7 @@
 							<td class="report-table__table-body-quantity">{{ visit.TeudaTotalSumBeforeVat | number : '1.0-3' : 'en-US' }}</td>
 							<td class="report-table__table-body-quantity">{{ visit.ResDesc }}</td>
 							<td class="report-table__table-body-quantity">{{ visit.Remark }}</td>
-							<td class="report-table__table-body-quantity" *ngIf="shouldShowCompanies > 1">{{ visit.company }}</td>
+							<td class="report-table__table-body-quantity" *ngIf="shouldShowCompanies > 1">{{ companyDictionary[visit.company] || visit.company }}</td>
 						</tr>
 					</tbody>
 				</ng-template>
