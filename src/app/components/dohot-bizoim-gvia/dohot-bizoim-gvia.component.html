@@ -64,10 +64,10 @@
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
-					<tr *ngFor="let b of Bizoim; index as i" (click)="SeeOneYear(b.yy1, b.isAgent, b.agentid)">
+					<tr *ngFor="let b of Bizoim; index as i" (click)="SeeOneYear(b.yy1, b.isAgent, b.agentID)">
 						<td class="report-table__table-body-name" style="width: 100px">
 							<div class="flex gap align-center" *ngIf="agentsDictionary$ | async as agentsDictionary">
-								<span>{{ b.isAgent ? b.agentid + ' - ' + (agentsDictionary[b.agentid]?.UserName || '') : b.yy1 }}</span>
+								<span>{{ b.isAgent ? b.agentID + ' - ' + (agentsDictionary[b.agentID]?.UserName || '') : b.yy1 }}</span>
 
 								<button
 									class="order-product__item-info-count-button"

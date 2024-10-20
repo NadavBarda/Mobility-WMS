@@ -8,7 +8,7 @@ import { Users } from 'src/app/Interfaces/users';
 import { Subject, takeUntil, catchError, of, from, mergeMap, BehaviorSubject, map } from 'rxjs';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { BizoimGviaResponse } from 'src/app/Interfaces/reports';
-import { SQLResponse } from '../../Interfaces/SQL-interfaces';
+import { SQLResponse, ResponseFromExpress } from '../../Interfaces/SQL-interfaces';
 import { ReturnHebrewDatePipe } from '@pipes/return-date-hebrew.pipe';
 
 @Component({
@@ -186,7 +186,7 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 		} catch (error) {}
 	}
 
-	gviaAdminRes: SQLResponse<BizoimGviaResponse>[] = [];
+	gviaAdminRes: (SQLResponse<BizoimGviaResponse> & { agentID: string })[] = [];
 	totalSumMonths = 0;
 
 	anyGvia = false;
@@ -195,10 +195,18 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 		const agentsArr$ = this.agentsForAdmin$.value.map(ag =>
 			this._ss.GetBizoimGviaCustomAgent(ag.AgentID).pipe(
 				takeUntil(this.destroy$),
+				map(res => {
+					if (typeof res === 'string') return res;
+					const withAgentID = res as ResponseFromExpress<BizoimGviaResponse> & { agentID: string };
+					withAgentID.agentID = ag.AgentID;
+					return withAgentID;
+				}),
 				catchError(() => of('error')),
 			),
 		);
-		const arrayWithSuccessfulRequestsAsIndex = [];
+		const arrayWithSuccessfulRequestsAsIndex: (string | false)[] = [];
+
+		const year = new Date().getFullYear() + '';
 
 		const MAX_PARALLEL_QUERIES = 1;
 		const observables = agentsArr$;
@@ -210,21 +218,20 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 						arrayWithSuccessfulRequestsAsIndex.push(false);
 						return;
 					}
-					const anyGvia = !!partialResults?.recordset?.length;
+					const agentID: false | string = partialResults?.recordset?.length && partialResults.agentID;
+					const anyResults = agentID && partialResults.recordset.find(r => r.yy1 === year);
 
-					if (anyGvia) {
-						partialResults.recordset = partialResults.recordset.filter(r => r.yy1 === new Date().getFullYear() + '');
+					if (agentID && anyResults) {
+						partialResults.recordset = [anyResults];
 						this.gviaAdminRes = this.gviaAdminRes.concat(partialResults);
 					}
 
-					arrayWithSuccessfulRequestsAsIndex.push(anyGvia);
-					this.anyGvia ||= anyGvia;
+					arrayWithSuccessfulRequestsAsIndex.push(anyResults && agentID);
+					this.anyGvia ||= !!agentID;
 				},
 				complete: () => {
 					if (this.anyGvia) {
 						// too much work to replace the old endpoint in all servers, instead we sum it up here //
-
-						const year = new Date().getFullYear() + '';
 
 						this.gviaWithAgent = [];
 
@@ -246,9 +253,8 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 						);
 					}
 
-					const finishedArray = arrayWithSuccessfulRequestsAsIndex.map((bool, i) => (bool ? this.agentsForAdmin$.value[i].AgentID : false)).filter(agentid => agentid);
-
-					this.gviaWithAgent = this.gviaAdminRes.map((gvia, i) => ({ ...gvia.recordset[0], agentid: finishedArray[i], isAgent: true }));
+					this.gviaWithAgent = this.gviaAdminRes.filter(Boolean).map((gvia, i) => ({ ...gvia.recordset[0], agentID: gvia.agentID, isAgent: true }));
+					// this.gviaWithAgent = this.gviaAdminRes.filter(gvia => gvia.recordset.find(r => r.yy1 === year)).map((gvia, i) => ({ ...gvia.recordset[0], agentid: finishedArray[i], isAgent: true }));
 
 					this.loading = false;
 				},

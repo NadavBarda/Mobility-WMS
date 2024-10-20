@@ -130,7 +130,7 @@
 .report-table__table td {
   height: 36px;
   padding: 0 10px;
-  font-size: 17px;
+  font-size: var(--font-size-large);
   font-style: normal;
   font-weight: 500;
   line-height: 25px;
@@ -528,7 +528,7 @@
 
   .report-table__table th,
   .report-table__table td {
-    font-size: 24px;
+    font-size: var(--font-size-large);;
     line-height: 32px;
   }
 
