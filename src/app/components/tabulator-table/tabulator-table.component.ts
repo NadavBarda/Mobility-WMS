@@ -45,7 +45,7 @@ export class TabulatorTableComponent implements OnChanges, OnDestroy {
 			columns: this.columnNames,
 			layout: 'fitColumns',
 			height: this.height || '50vh',
-			locale: 'true',
+			// locale: 'true',
 			printAsHtml: true,
 			movableColumns: true,
 			resizableColumnFit: true,
@@ -63,6 +63,8 @@ export class TabulatorTableComponent implements OnChanges, OnDestroy {
 				}
 			}
 		});
+
+
 		this.tabulator.on('rowClick', (e, row) => {
 			this.rowClick.emit({ ...row.getData(), rowToScrollTo: row.getPosition(true) });
 		});
