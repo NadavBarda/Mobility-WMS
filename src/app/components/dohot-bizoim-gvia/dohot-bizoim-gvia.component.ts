@@ -5,10 +5,11 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Location } from '@angular/common';
 import { decompress } from 'lz-string';
 import { Users } from 'src/app/Interfaces/users';
-import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
+import { Subject, takeUntil, catchError, of, from, mergeMap, BehaviorSubject, map } from 'rxjs';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { BizoimGviaResponse } from 'src/app/Interfaces/reports';
-import { SQLResponse } from '../../Interfaces/SQL-interfaces';
+import { SQLResponse, ResponseFromExpress } from '../../Interfaces/SQL-interfaces';
+import { ReturnHebrewDatePipe } from '@pipes/return-date-hebrew.pipe';
 
 @Component({
 	selector: 'app-dohot-bizoim-gvia',
@@ -48,7 +49,8 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 
 	destroy$ = new Subject<void>();
 
-	agentsForAdmin = [];
+	agentsForAdmin$ = new BehaviorSubject<Users[]>([]);
+	agentsDictionary$ = this.agentsForAdmin$.pipe(map(agents => agents.reduce((acc, agent) => ({ ...acc, [agent.AgentID]: agent }), {})));
 
 	allClients = [];
 
@@ -67,6 +69,9 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 	gviaWithAgent = [];
 
 	windowWidth = innerWidth;
+
+	yearChosen = 0;
+	monthChosen = 0;
 
 	async ngOnInit(): Promise<void> {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -151,28 +156,57 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 		this.destroy$.next();
 	}
 
+	filters() {
+		const filters = ['yearChosen'];
+		const filtersWithDatePipe = ['monthChosen'];
+		const filtersWithAgent = ['selectedAgent', 'selectedAgentName'];
+
+		const hebrewDatePipe = new ReturnHebrewDatePipe();
+
+		return filters
+			.map(filter => this[filter])
+			.concat(
+				filtersWithAgent
+					.map(filter => this[filter])
+					.filter(Boolean)
+					.join(' - '),
+			)
+			.concat(filtersWithDatePipe.map(filter => (this[filter] ? hebrewDatePipe.transform(this[filter], 'month', true) + '' : '')))
+			.filter(Boolean)
+			.join(' / ');
+	}
+
 	async handleGetAgents() {
 		try {
 			if (this._ss.CustomerInformation.Submanagers === '1') {
 				this.agentsToGet = await this.getSubmanagerAgentsFirst();
 			}
-			this.agentsForAdmin = await this.getAgentsList();
+			const agentsForAdmin = await this.getAgentsList();
+			this.agentsForAdmin$.next(agentsForAdmin);
 		} catch (error) {}
 	}
 
-	gviaAdminRes: SQLResponse<BizoimGviaResponse>[] = [];
+	gviaAdminRes: (SQLResponse<BizoimGviaResponse> & { agentID: string })[] = [];
 	totalSumMonths = 0;
 
 	anyGvia = false;
 
 	async handleGetAdminStats() {
-		const agentsArr$ = this.agentsForAdmin.map(ag =>
+		const agentsArr$ = this.agentsForAdmin$.value.map(ag =>
 			this._ss.GetBizoimGviaCustomAgent(ag.AgentID).pipe(
 				takeUntil(this.destroy$),
+				map(res => {
+					if (typeof res === 'string') return res;
+					const withAgentID = res as ResponseFromExpress<BizoimGviaResponse> & { agentID: string };
+					withAgentID.agentID = ag.AgentID;
+					return withAgentID;
+				}),
 				catchError(() => of('error')),
 			),
 		);
-		const arrayWithSuccessfulRequestsAsIndex = [];
+		const arrayWithSuccessfulRequestsAsIndex: (string | false)[] = [];
+
+		const year = new Date().getFullYear() + '';
 
 		const MAX_PARALLEL_QUERIES = 1;
 		const observables = agentsArr$;
@@ -184,21 +218,20 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 						arrayWithSuccessfulRequestsAsIndex.push(false);
 						return;
 					}
-					const anyGvia = !!partialResults?.recordset?.length;
+					const agentID: false | string = partialResults?.recordset?.length && partialResults.agentID;
+					const anyResults = agentID && partialResults.recordset.find(r => r.yy1 === year);
 
-					if (anyGvia) {
-						partialResults.recordset = partialResults.recordset.filter(r => r.yy1 === new Date().getFullYear() + '');
+					if (agentID && anyResults) {
+						partialResults.recordset = [anyResults];
 						this.gviaAdminRes = this.gviaAdminRes.concat(partialResults);
 					}
 
-					arrayWithSuccessfulRequestsAsIndex.push(anyGvia);
-					this.anyGvia ||= anyGvia;
+					arrayWithSuccessfulRequestsAsIndex.push(anyResults && agentID);
+					this.anyGvia ||= !!agentID;
 				},
 				complete: () => {
 					if (this.anyGvia) {
 						// too much work to replace the old endpoint in all servers, instead we sum it up here //
-
-						const year = new Date().getFullYear() + '';
 
 						this.gviaWithAgent = [];
 
@@ -220,9 +253,8 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 						);
 					}
 
-					const finishedArray = arrayWithSuccessfulRequestsAsIndex.map((bool, i) => (bool ? this.agentsForAdmin[i].AgentID : false)).filter(agentid => agentid);
-
-					this.gviaWithAgent = this.gviaAdminRes.map((gvia, i) => ({ ...gvia.recordset[0], agentid: finishedArray[i], isAgent: true }));
+					this.gviaWithAgent = this.gviaAdminRes.filter(Boolean).map((gvia, i) => ({ ...gvia.recordset[0], agentID: gvia.agentID, isAgent: true }));
+					// this.gviaWithAgent = this.gviaAdminRes.filter(gvia => gvia.recordset.find(r => r.yy1 === year)).map((gvia, i) => ({ ...gvia.recordset[0], agentid: finishedArray[i], isAgent: true }));
 
 					this.loading = false;
 				},
@@ -230,7 +262,8 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 	}
 
 	async handleGetAdminStatsMonthly(year) {
-		const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetBizoimGviaYearSelectedCustomAgent(year, ag.AgentID).pipe(catchError(err => of([]))));
+		const Year = year;
+		const agentsArr$ = this.agentsForAdmin$.value.map(ag => this._ss.GetBizoimGviaYearSelectedCustomAgent(year, ag.AgentID).pipe(catchError(err => of([]))));
 
 		const initialArr = new Array(12).fill({ cm: 1, yy1: year, Mm1: 0, tsum: 0, cash: 0 }).map((y, i) => ({ ...y, Mm1: String(1 + +i).padStart(2, '0') }));
 
@@ -260,6 +293,8 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 						return p;
 					}, initialArr);
 					console.log({ result: this.YearCompany });
+					this.yearChosen = +Year;
+
 					this.loading = false;
 				},
 			});
@@ -317,6 +352,7 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 	public YearCompany = [];
 	public SelectedYear = [];
 	selectedAgent = null;
+	selectedAgentName = null;
 	async SeeOneYear(Year, isAgent = false, agent?: string) {
 		this.First = false;
 		this.Second = true;
@@ -324,30 +360,28 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 		this.loading = true;
 
 		if (this.admin && this.isInAdminPage && !isAgent) {
-			this.selectedAgent = null;
 			this.handleGetAdminStatsMonthly(Year);
 			return;
 		}
 
-		if (isAgent && agent) {
-			this._ss.GetBizoimGviaYearSelectedCustomAgent(Year, agent).subscribe((res: any) => {
+		const callback = (res: any) => {
+			if (isAgent && agent) {
 				this.selectedAgent = agent;
-				this.YearCompany = res.recordset;
-				this.SelectedYear = this.YearCompany;
-				this.totalSumMonths = this.YearCompany.reduce((p, c) => p + +c.tsum, 0);
-
-				this.loading = false;
-			});
-			return;
-		}
-
-		this._ss.GetBizoimGviaYearSelected(Year).subscribe((res: any) => {
+				this.selectedAgentName = this.agentsForAdmin$.value.find(ag => ag.AgentID === agent)?.UserName;
+			}
 			this.YearCompany = res.recordset;
 			this.SelectedYear = this.YearCompany;
 			this.totalSumMonths = this.YearCompany.reduce((p, c) => p + +c.tsum, 0);
 
 			this.loading = false;
-		});
+		};
+
+		if (isAgent && agent) {
+			this._ss.GetBizoimGviaYearSelectedCustomAgent(Year, agent).subscribe(callback);
+			return;
+		}
+
+		this._ss.GetBizoimGviaYearSelected(Year).subscribe(callback);
 	}
 
 	public MonthCompany = [];
@@ -355,6 +389,8 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 
 	public GetByMonth(Year, Month) {
 		this.loading = true;
+
+		this.monthChosen = +Month;
 
 		if (this.admin && this.isInAdminPage && !this.selectedAgent) {
 			this.handleGetAdminStatsYearMonthSelected(Year, Month);
@@ -399,7 +435,7 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 	}
 
 	async handleGetAdminStatsYearMonthSelected(year, month) {
-		const agentsArr$ = this.agentsForAdmin.map(ag => this._ss.GetBizoimGviaYearMonthSelectedCustomAgent(year, month, ag.AgentID).pipe(catchError(err => of([]))));
+		const agentsArr$ = this.agentsForAdmin$.value.map(ag => this._ss.GetBizoimGviaYearMonthSelectedCustomAgent(year, month, ag.AgentID).pipe(catchError(err => of([]))));
 
 		this.MonthCompany = [];
 
@@ -450,12 +486,15 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 			this.Second = false;
 			this.First = true;
 			this.SelectedYear = [];
+			this.yearChosen = 0;
+			this.selectedAgent = this.selectedAgentName = null;
 		}
 
 		if (this.Third === true) {
 			this.Third = false;
 			this.Second = true;
 			this.SelectedMonth = [];
+			this.monthChosen = 0;
 		}
 	}
 

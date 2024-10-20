@@ -263,6 +263,14 @@ export class LikutWarehouseService {
 	);
 
 	products$ = new BehaviorSubject<LikutPalletProducts[]>([]);
+	productsDictionary$ = this.products$.pipe(
+		map(products =>
+			products.reduce((p, c) => {
+				p[c.ProductId] = c;
+				return p;
+			}, {} as Record<string, LikutPalletProducts>),
+		),
+	);
 
 	inventoryScanSelectedWarehouse$ = new BehaviorSubject<string | null>(null);
 

@@ -36,6 +36,11 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	AdminSeeAgents: TotalAgentPerDay[];
 	AdminSeeAgentsMain: TotalAgentPerDay[];
 
+	HasMultipleCompanys;
+	ShowCompanys;
+
+	companyDictionary: Record<string | number, string> = {};
+
 	agents = new FormControl<{ AgentID: string; UserName: string }[]>([]);
 	companyControl = new FormControl<number>(0);
 
@@ -91,7 +96,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 	showDateSelection$ = this._visits.isViewingSpecificAgentAndStatus$.pipe(map(isViewing => !isViewing));
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		if (this.isVisitsPlannedVsUnplanned) {
 			this.pageMode$.next('planned-vs-unplanned');
 		}
@@ -124,6 +129,50 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 		this._ss.UserNameConnected = localStorage.getItem('UserName');
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+
+		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+
+		if (this._ss.CustomerInformation.HasMultipleCompanies !== '0') {
+			this.HasMultipleCompanys = Number(this._ss.CustomerInformation.HasMultipleCompanies) + 1;
+		}
+
+		if (this.HasMultipleCompanys > 1) {
+			await new Promise<void>(resolve => {
+				this._ss.GetCompaniesWithoutAgent().subscribe({
+					next: res => {
+						if (typeof res !== 'string' && res.recordset && res.recordset.length) {
+							this.ShowCompanys = res.recordset;
+							localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+						} else {
+							this.ShowCompanys = [{ Company: 1, CompanyName: this._ss.CustomerInformation.CustName }];
+						}
+						resolve();
+					},
+					error: err => {
+						resolve();
+					},
+				});
+			});
+
+			if (!this.ShowCompanys) {
+				if (localStorage.getItem('ShowCompanys') !== null) {
+					this.ShowCompanys = localStorage.getItem('ShowCompanys');
+					this.ShowCompanys = JSON.parse(this.ShowCompanys);
+					this.ShowCompanys.sort((a, b) => a.Company - b.Company);
+				} else {
+					this._ss.GetComppanys().subscribe(res => {
+						this.ShowCompanys = res;
+						this.ShowCompanys = this.ShowCompanys.recordset;
+						this.ShowCompanys.sort((a, b) => a.Company - b.Company);
+						localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					});
+				}
+			}
+		} else {
+			this.ShowCompanys = [{ Company: 1, CompanyName: this._ss.CustomerInformation.CustName }];
+		}
+
+		this.companyDictionary = this.ShowCompanys.reduce((acc, curr) => ({ ...acc, [curr.Company]: curr.CompanyName }), {});
 
 		this.setupPipes();
 		this.setupPlannedVsUnplannedInteractivity();

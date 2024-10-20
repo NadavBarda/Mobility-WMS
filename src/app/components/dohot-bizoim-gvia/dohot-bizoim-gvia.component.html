@@ -37,6 +37,16 @@
 					</form>
 				</div>
 			</div>
+			<div class="flex-row" *ngIf="!loading">
+				<div class="box" *ngIf="yearChosen || monthChosen || selectedAgent">
+					<h2>
+						{{ filters() }}
+					</h2>
+
+					<!-- <h2 *ngIf="yearChosen">{{ yearChosen }}</h2>
+					<h2 *ngIf="monthChosen">{{ monthChosen | returnHebrewDate : 'month' : true }}</h2> -->
+				</div>
+			</div>
 		</div>
 
 		<h2 *ngIf="Second === true && !isInAdminPage">סה"כ: {{ totalSumMonths | number : '1.0-2' }}</h2>
@@ -54,10 +64,10 @@
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
-					<tr *ngFor="let b of Bizoim; index as i" (click)="SeeOneYear(b.yy1, b.isAgent, b.agentid)">
+					<tr *ngFor="let b of Bizoim; index as i" (click)="SeeOneYear(b.yy1, b.isAgent, b.agentID)">
 						<td class="report-table__table-body-name" style="width: 100px">
-							<div class="flex gap align-center">
-								<span>{{ b.isAgent ? b.agentid : b.yy1 }}</span>
+							<div class="flex gap align-center" *ngIf="agentsDictionary$ | async as agentsDictionary">
+								<span>{{ b.isAgent ? b.agentID + ' - ' + (agentsDictionary[b.agentID]?.UserName || '') : b.yy1 }}</span>
 
 								<button
 									class="order-product__item-info-count-button"
@@ -86,7 +96,7 @@
 				</thead>
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let b of SelectedYear" (click)="GetByMonth(b.yy1, b.Mm1)">
-						<td class="report-table__table-body-name">{{ b.Mm1 }}</td>
+						<td class="report-table__table-body-name">{{ b.Mm1 | returnHebrewDate : 'month' : true }}</td>
 						<td class="report-table__table-body-name">{{ b.tsum | number : '1.0-2' : 'en-US' }}</td>
 						<td class="report-table__table-body-name" dir="ltr">{{ b.cash | number : '1.0-2' : 'en-US' }}</td>
 						<td class="report-table__table-body-name" *ngIf="ShowCompanys !== null">{{ companiesDict[b.cm] ?? 'ללא שם' }}</td>
@@ -99,26 +109,26 @@
 			<table class="report-table__table" cellspacing="0" *ngIf="Third === true && !loading" style="margin-top: 20px">
 				<thead class="report-table__table-head">
 					<tr>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('yy1', 'SelectedMonth')" style="width: 100px">שנה</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Mm1', 'SelectedMonth')" style="width: 100px">חודש</th>
+						<!-- <th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('yy1', 'SelectedMonth')" style="width: 100px">שנה</th> -->
+						<!-- <th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Mm1', 'SelectedMonth')" style="width: 100px">חודש</th> -->
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cn', 'SelectedMonth')" style="width: 200px">שם לקוח</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cl', 'SelectedMonth')" style="width: 200px">מספר לקוח</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('dn', 'SelectedMonth')" style="width: 200px">מספר קבלה</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('dd', 'SelectedMonth')" style="width: 200px">תאריך קבלה</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cl', 'SelectedMonth')" style="width: 120px">מספר לקוח</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('dn', 'SelectedMonth')" style="width: 120px">מספר קבלה</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('dd', 'SelectedMonth')" style="width: 120px">תאריך קבלה</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('tsum', 'SelectedMonth')" style="width: 100px">סה"כ קבלה</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cash', 'SelectedMonth')" style="width: 150px">מזומן</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let b of SelectedMonth">
-						<td class="report-table__table-body-name" style="width: 100px">{{ b.yy1 }}</td>
-						<td class="report-table__table-body-name" style="width: 100px">{{ b.Mm1 }}</td>
-						<td class="report-table__table-body-name" style="width: 200px">{{ b.cn }}</td>
-						<td class="report-table__table-body-name" style="width: 200px">{{ b.cl }}</td>
-						<td class="report-table__table-body-name" style="width: 200px">{{ b.dn }}</td>
-						<td class="report-table__table-body-name" style="width: 200px">{{ b.dd }}</td>
-						<td class="report-table__table-body-name" style="width: 100px">{{ b.tsum | number : '1.0-2' : 'en-US' }}</td>
-						<td class="report-table__table-body-name" style="width: 100px" dir="ltr">{{ b.cash | number : '1.0-2' : 'en-US' }}</td>
+						<!-- <td class="report-table__table-body-name" style="width: 100px">{{ b.yy1 }}</td> -->
+						<!-- <td class="report-table__table-body-name" style="width: 100px">{{ b.Mm1 }}</td> -->
+						<td class="report-table__table-body-name">{{ b.cn }}</td>
+						<td class="report-table__table-body-name">{{ b.cl }}</td>
+						<td class="report-table__table-body-name">{{ b.dn }}</td>
+						<td class="report-table__table-body-name">{{ b.dd }}</td>
+						<td class="report-table__table-body-name">{{ b.tsum | number : '1.0-2' : 'en-US' }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ b.cash | number : '1.0-2' : 'en-US' }}</td>
 					</tr>
 				</tbody>
 			</table>

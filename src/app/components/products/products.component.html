@@ -652,7 +652,7 @@
 													</div>
 												</div>
 											</ng-template>
-											<ng-container  *ngIf="!isB2BAgent">
+											<ng-container *ngIf="!isB2BAgent">
 												<div class="product-detail__item-price-block" (click)="ChangePriceClickLastPriceFunction(ap, 'price')">
 													<div class="product-detail__item-price-block-title" style="font-size: 15px; font-weight: bold">מ אחרון</div>
 													<div class="product-detail__item-price-blockr" style="font-size: 15px; font-weight: bold">{{ ap.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
@@ -1840,7 +1840,7 @@
 															: product.ItemExtra4 || ''
 														: showLastDatePriceAndQuantityInsteadOfBarcodes
 														? product.docquantity
-															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+															? product.DocCreateDateDisplay + ' ' + (canSeePrices ? (product.DocNetPrice | shekels) : '') + ' (' + product.docquantity + ')'
 															: ''
 														: product.ItemBarcode
 												}}
@@ -2262,7 +2262,7 @@
 															: product.ItemExtra4 || ''
 														: showLastDatePriceAndQuantityInsteadOfBarcodes
 														? product.docquantity
-															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+															? product.DocCreateDateDisplay + ' ' + (canSeePrices ? (product.DocNetPrice | shekels) : '') + ' (' + product.docquantity + ')'
 															: ''
 														: product.ItemBarcode
 												}}
@@ -3261,7 +3261,7 @@
 															: product.ItemExtra4 || ''
 														: showLastDatePriceAndQuantityInsteadOfBarcodes
 														? product.docquantity
-															? product.DocCreateDateDisplay + ' ' + (product.DocNetPrice | shekels) + ' (' + product.docquantity + ')'
+															? product.DocCreateDateDisplay + ' ' + (canSeePrices ? (product.DocNetPrice | shekels) : '') + ' (' + product.docquantity + ')'
 															: ''
 														: product.ItemBarcode
 												}}
