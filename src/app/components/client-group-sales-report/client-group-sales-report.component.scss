@@ -15,9 +15,12 @@
 }
 
 .report-table__row_full-width {
-	width: calc(100% + 40px);
+	width: calc(100% );
 	margin: 0 -20px;
 	overflow-x: auto;
+	max-height: calc(100vh - 200px);
+	@include custom-scrollbar;
+	direction: rtl;
 }
 
 .report-table__row_between {
@@ -621,7 +624,6 @@
 	flex-wrap: wrap;
 }
 
-
 .order-product__item-info-count-button {
 	position: relative;
 	width: 22px;
@@ -651,4 +653,20 @@
 .order-product__item-info-count-button_add::after {
 	width: 2px;
 	height: 45%;
+}
+
+.table-wrapper {
+	border: 2px solid black;
+	max-height: 0;
+	overflow: hidden;
+
+	&.active {
+		max-height: 9999px;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.table-wrapper {
+		transition: max-height 1.4s ease-in-out;
+	}
 }

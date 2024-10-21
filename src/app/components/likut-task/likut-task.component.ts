@@ -66,6 +66,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		private _barcode: BarcodeService,
 	) {}
 
+	isDevelopment = environment.development;
+
 	productSearch = new FormControl('', { nonNullable: true });
 
 	form = this._fb.group({
@@ -1197,7 +1199,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	async handleChangeOpenedBy(): Promise<void> {
-		if (this.isLikutMekabel) return;
+		if (this.isLikutMekabel || this.isDevelopment) return;
 		if (this.isLikut) {
 			return await new Promise((resolve, reject) => {
 				const teudaNums = [...new Set(this._likut.likutOpenedNewRoutesState.sub.map(likut => likut.TeudaNum))];
@@ -1969,15 +1971,17 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				const currentlyEdittedTask = this.currentlyEdittedTask;
 
 				if (this.isEditQuantityPopupShown$.value && this.isProductWithLikut(currentlyEdittedTask)) {
-					this._likut.handleAddScanToHistory({ barcode: currentlyEdittedTask.likut.Barcode || '', weight, quantity: 1 });
+					const teudanum = currentlyEdittedTask.likut.TeudaNum;
+					this._likut.handleAddScanToHistory({ barcode: currentlyEdittedTask.likut.Barcode || '', weight, quantity: 1, teudanum });
 					return;
 				}
 
 				const product = this.likutProductDisplayNewRoutes$.value.find(product => product.likut.Barcode === barcode);
 
 				if (product) {
+					const teudanum = product.likut.TeudaNum;
 					// handle add weight to teudaquantity and 1 to packquantity, add to scan history
-					this._likut.handleAddScanToHistory({ barcode, weight, quantity: 1 });
+					this._likut.handleAddScanToHistory({ barcode, weight, quantity: 1, teudanum });
 					return;
 				}
 

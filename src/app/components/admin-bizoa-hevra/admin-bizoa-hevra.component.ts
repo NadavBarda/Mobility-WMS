@@ -331,8 +331,8 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 						const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode && arr.cm === (curr.cm || 1));
 						let cmName = this._ss.CustomerInformation.CustName;
 
-						if (this.ShowCompanys && this.ShowCompanys.length && this.HasMultipleCompanys > 1) {
-							const company = this.ShowCompanys[curr.cm - 1];
+						if (this.ShowCompanys?.length && this.HasMultipleCompanys > 1) {
+							const company = this.ShowCompanys.find(c => c.Company === curr.cm);
 							if (company) {
 								cmName = company.CompanyName;
 							}
