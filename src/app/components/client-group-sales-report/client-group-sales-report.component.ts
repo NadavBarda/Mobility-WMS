@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ExcelObject } from '@services/util.service';
@@ -14,7 +14,7 @@ import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_IS
 import { utils, writeFile } from 'xlsx';
 
 const currentYear = new Date().getFullYear();
-
+const currentMonth = new Date().getMonth() + 1;
 type ClientGroupData = {
 	total: number;
 	lastYearTotal: number;
@@ -26,7 +26,8 @@ type ClientGroupData = {
 type ClientGoalsMainDisplay = ClientGroupData & {
 	groupName: string;
 	groupId: string;
-	isOpen: boolean;
+	isOpenClients: boolean;
+	isOpenGroupOnly: boolean;
 };
 type ClientsWithGroupsExpansionDisplay = ClientGoalsMainDisplay & {
 	clientId: string;
@@ -38,7 +39,7 @@ type ClientsWithGroupsExpansionDisplay = ClientGoalsMainDisplay & {
 	templateUrl: './client-group-sales-report.component.html',
 	styleUrls: ['./client-group-sales-report.component.scss'],
 })
-export class ClientGroupSalesReportComponent implements OnInit, OnDestroy {
+export class ClientGroupSalesReportComponent implements OnInit, OnDestroy, AfterViewInit {
 	private _ss = inject(StoreService);
 	private router = inject(Router);
 	private _loading = inject(LoadingService);
@@ -54,11 +55,22 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy {
 	allClientGoals$ = new BehaviorSubject<ClientGoalsWithGroups[]>([]);
 	clientGroupChosen$ = new BehaviorSubject<string | null>(null);
 
-	allClientsGoalsGrouped$: Observable<ClientsWithGroupsExpansionDisplay[]> = combineLatest([this.allClientGoals$, this.clientGroupChosen$]).pipe(
-		map(([goals, groupChosen]) =>
+	groupAllClientsChosen$ = new BehaviorSubject<string | null>(null);
+
+	clientsWithoutAnyTotalOrLastYearTotal = new Set<string>();
+
+	year = currentYear;
+
+	@ViewChild('clientTableWrapper') clientTableWrapper: ElementRef<HTMLDivElement>;
+	@ViewChild('groupTableWrapper') groupTableWrapper: ElementRef<HTMLDivElement>;
+	@ViewChild('onlyGroupTableWrapper') onlyGroupTableWrapper: ElementRef<HTMLDivElement>;
+	@ViewChild('reportTableWrapper') reportTableWrapper: ElementRef<HTMLDivElement>;
+
+	allClientsGoalsGrouped$: Observable<ClientsWithGroupsExpansionDisplay[]> = combineLatest([this.allClientGoals$, this.clientGroupChosen$, this.groupAllClientsChosen$]).pipe(
+		map(([goals, groupChosen, onlyGroupChosen]) =>
 			Object.values<ClientsWithGroupsExpansionDisplay>(
 				goals
-					.filter(goal => goal.Yy1 === currentYear)
+					.filter(goal => goal.Yy1 === currentYear && Number(goal.Mm1) <= currentMonth && !this.clientsWithoutAnyTotalOrLastYearTotal.has(goal.Cl))
 					.reduce((acc, goal) => {
 						acc[goal.Cl] ||= {
 							total: 0,
@@ -68,7 +80,9 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy {
 							currentYearGoal: 0,
 							groupName: goal.gn,
 							groupId: goal.cg,
-							isOpen: groupChosen === goal.cg,
+							// isOpen: groupChosen === goal.cg,
+							isOpenClients: groupChosen === goal.cg,
+							isOpenGroupOnly: onlyGroupChosen === goal.cg,
 							clientId: goal.Cl,
 							clientName: goal.Cn,
 						};
@@ -85,7 +99,7 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy {
 							group.growthPercentage = (total / lastYearTotal) * 100;
 						}
 						return acc;
-					}, {}),
+					}, {} as Record<string, ClientsWithGroupsExpansionDisplay>),
 			).filter(group => group.total && group.lastYearTotal),
 		),
 	);
@@ -101,7 +115,8 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy {
 						currentYearGoal: 0,
 						groupName: goal.groupName,
 						groupId: goal.groupId,
-						isOpen: goal.isOpen,
+						isOpenClients: goal.isOpenClients,
+						isOpenGroupOnly: goal.isOpenGroupOnly,
 					};
 					const group = acc[goal.groupId];
 					group.total += goal.total;
@@ -124,31 +139,55 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy {
 	clientSelected$ = new BehaviorSubject<string | null>(null);
 
 	clientsUnderGroup$: Observable<ClientsWithGroupsExpansionDisplay[]> = combineLatest([this.allClientsGoalsGrouped$, this.clientGroupChosen$, this.clientSelected$]).pipe(
-		map(([goals, groupId, clientId]) => goals.filter(goal => goal.groupId === groupId).map(client => ({ ...client, isOpen: client.clientId === clientId }))),
+		map(([goals, groupId, clientId]) => goals.filter(goal => goal.groupId === groupId).map(client => ({ ...client, isOpenGroupOnly: client.clientId === clientId }))),
 	);
 
-	monthlyGoalsOfSelectedClient$ = combineLatest([this.allClientGoals$, this.clientSelected$]).pipe(
-		map(([goals, clientId]) =>
-			goals
-				.filter(goal => goal.Cl === clientId && goal.Yy1 === currentYear)
-				.map(goal => {
-					const value = {
-						total: goal.Tot,
-						lastYearTotal: goal.Ltot,
-						advancementPercentage: 0,
-						growthPercentage: 0,
-						currentYearGoal: goal.Yaad2 || goal.Yaad1 || 0,
-						month: goal.Mm1,
-					};
-					if (value.total && value.currentYearGoal) {
-						value.advancementPercentage = (value.total / value.currentYearGoal) * 100;
-					}
-					if (value.total && value.lastYearTotal) {
-						value.growthPercentage = (value.total / value.lastYearTotal) * 100;
-					}
-					return value;
-				}),
-		),
+	monthlyGoalsOfSelectedClientOrGroup$ = combineLatest([this.allClientGoals$, this.clientSelected$, this.groupAllClientsChosen$]).pipe(
+		map(([goals, clientId, groupID]) => {
+			goals = goals.filter(goal => goal.Yy1 === currentYear && !this.clientsWithoutAnyTotalOrLastYearTotal.has(goal.Cl));
+			const filteredGoals = groupID
+				? Object.values<ClientGoalsWithGroups>(
+						goals
+							.filter(goal => goal.cg === groupID)
+							.reduce((prev, curr) => {
+								prev[curr.Mm1] ||= {
+									...curr,
+									Tot: 0,
+									Ltot: 0,
+									Yaad1: 0,
+									Yaad2: 0,
+								};
+
+								const month = prev[curr.Mm1];
+
+								month.Tot += curr.Tot;
+								month.Ltot += curr.Ltot;
+								month.Yaad1 += curr.Yaad1 || 0;
+								month.Yaad2 += curr.Yaad2 || 0;
+
+								return prev;
+							}, {} as Record<string, ClientGoalsWithGroups>),
+				  ).sort((a, b) => Number(a.Mm1) - Number(b.Mm1))
+				: goals.filter(goal => goal.Cl === clientId);
+			// .filter(goal => goal.Cl === clientId && goal.Yy1 === currentYear)
+			return filteredGoals.map(goal => {
+				const value = {
+					total: goal.Tot,
+					lastYearTotal: goal.Ltot,
+					advancementPercentage: 0,
+					growthPercentage: 0,
+					currentYearGoal: goal.Yaad2 || goal.Yaad1 || 0,
+					month: goal.Mm1,
+				};
+				if (value.total && value.currentYearGoal) {
+					value.advancementPercentage = (value.total / value.currentYearGoal) * 100;
+				}
+				if (value.total && value.lastYearTotal) {
+					value.growthPercentage = (value.total / value.lastYearTotal) * 100;
+				}
+				return value;
+			});
+		}),
 	);
 
 	BizoimCompany;
@@ -190,7 +229,6 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy {
 	clientIDChosen = '';
 
 	ngOnInit(): void {
-
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {
@@ -235,6 +273,10 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy {
 		this.destroy$.complete();
 	}
 
+	ngAfterViewInit(): void {
+		this.calculateTableHeight();
+	}
+
 	handleClosePopup() {
 		this.mustPickDatePopup = false;
 		if (!this.hasPickedAtLeastOnce) {
@@ -254,6 +296,21 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy {
 				}
 
 				this.allClientGoals$.next(res.recordset);
+
+				// const clientsWithoutAnyTotalOrLastYearTotal = res.recordset
+				// 	.filter(goal => goal.Yy1 === currentYear && Number(goal.Mm1) <= currentMonth)
+				// 	.reduce((acc, goal) => {
+				// 		acc[goal.Cl] ||= { Tot: 0, Ltot: 0 };
+				// 		acc[goal.Cl].Tot += goal.Tot;
+				// 		acc[goal.Cl].Ltot += goal.Ltot;
+				// 		return acc;
+				// 	}, []);
+
+				// this.clientsWithoutAnyTotalOrLastYearTotal = new Set(
+				// 	Object.entries(clientsWithoutAnyTotalOrLastYearTotal)
+				// 		.filter(([_, { Tot, Ltot }]) => Tot === 0 && Ltot === 0)
+				// 		.map(([clientId]) => clientId),
+				// );
 
 				this._loading.changeLoadingStatuses({ isLoading: false });
 			},
@@ -330,14 +387,62 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy {
 	}
 
 	toggleGroup(groupId: string) {
+		// const table = this.groupTable?.nativeElement;
+		// const currentGroup = this.clientGroupChosen$.value;
+		// const isClosing = currentGroup === groupId;
+
+		// if (isClosing) {
+		// 	if (table) {
+		// 		table.classList.remove('active');
+		// 	}
+		// 	setTimeout(() => {
+		// 		this.clientGroupChosen$.next(null);
+		// 	}, 200);
+		// } else {
+		// 	this.clientGroupChosen$.next(groupId);
+
+		// 	setTimeout(() => {
+		// 		const table = this.groupTable?.nativeElement;
+		// 		if (table) {
+		// 			table.classList.add('active');
+		// 		}
+		// 	}, 0);
+		// }
+		this.groupAllClientsChosen$.next(null);
 		this.clientGroupChosen$.next(this.clientGroupChosen$.value === groupId ? null : groupId);
 		if (this.clientGroupChosen$.value === groupId) {
 			this.clientSelected$.next(null);
 		}
+		setTimeout(() => {
+			const table = this.groupTableWrapper?.nativeElement;
+			if (table) {
+				table.classList.add('active');
+			}
+		}, 0);
+	}
+
+	toggleOnlyGroup(groupId: string) {
+		this.clientSelected$.next(null);
+		this.clientGroupChosen$.next(null);
+		this.groupAllClientsChosen$.next(this.groupAllClientsChosen$.value === groupId ? null : groupId);
+		setTimeout(() => {
+			const table = this.onlyGroupTableWrapper?.nativeElement;
+			if (table) {
+				table.classList.add('active');
+			}
+		}, 0);
 	}
 
 	toggleClient(clientId: string) {
+		// this.groupAllClientsChosen$.next(null);
 		this.clientSelected$.next(this.clientSelected$.value === clientId ? null : clientId);
+
+		setTimeout(() => {
+			const table = this.clientTableWrapper?.nativeElement;
+			if (table) {
+				table.classList.add('active');
+			}
+		}, 0);
 	}
 
 	onExcelDownload() {
@@ -383,5 +488,18 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy {
 
 		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
 		return;
+	}
+
+	calculateTableHeight() {
+		const table = this.reportTableWrapper?.nativeElement;
+
+		if (!table) {
+			return;
+		}
+
+		const { top } = table.getBoundingClientRect();
+		const padding = 35;
+
+		table.style.height = `calc(100vh - ${top + padding}px)`;
 	}
 }
