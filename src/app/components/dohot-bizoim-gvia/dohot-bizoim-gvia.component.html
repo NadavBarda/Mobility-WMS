@@ -24,7 +24,7 @@
 <section class="report-table">
 	<div class="content">
 		<div class="report-table__row report-table__row_between mt-m" [ngClass]="{ 'mt-m-custom': Third }">
-			<div class="flex-row" style="height: 48px" *ngIf="!loading">
+			<div class="flex-row" *ngIf="!loading">
 				<div class="box">
 					<app-excel-button *ngIf="!First"></app-excel-button>
 				</div>
@@ -36,10 +36,8 @@
 						</select>
 					</form>
 				</div>
-			</div>
-			<div class="flex-row" *ngIf="!loading">
 				<div class="box" *ngIf="yearChosen || monthChosen || selectedAgent">
-					<h2>
+					<h2 style="margin:0">
 						{{ filters() }}
 					</h2>
 
@@ -47,6 +45,8 @@
 					<h2 *ngIf="monthChosen">{{ monthChosen | returnHebrewDate : 'month' : true }}</h2> -->
 				</div>
 			</div>
+			<!-- <div class="flex-row" *ngIf="!loading"> -->
+			<!-- </div> -->
 		</div>
 
 		<h2 *ngIf="Second === true && !isInAdminPage">סה"כ: {{ totalSumMonths | number : '1.0-2' }}</h2>
@@ -106,7 +106,7 @@
 
 			<!------------------------------------------------------------------------------------------------------------------------------------>
 
-			<table class="report-table__table" cellspacing="0" *ngIf="Third === true && !loading" style="margin-top: 20px">
+			<table class="report-table__table" cellspacing="0" *ngIf="Third === true && !loading">
 				<thead class="report-table__table-head">
 					<tr>
 						<!-- <th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('yy1', 'SelectedMonth')" style="width: 100px">שנה</th> -->
