@@ -204,7 +204,7 @@
 											'order-product__item-matches-search': line.matchesSearch,
 											'order-product__item-doesnt-exist': !line.product,
 											'order-product__item-mismatched-quantities': line.mismatchedQuantitiesToShowChecker,
-											'order-product__item-with-quantities': line.likut?.LikutPackQty || line.likut?.LikutQty || totalsScan[line.likut?.Barcode]?.quantity
+											'order-product__item-with-quantities': line.likut?.LikutPackQty || line.likut?.LikutQty || (totalsScan | likutScan : 'quantity' : line)
 										}"
 										*cdkVirtualFor="let line of likutProductDisplayNewRoutes$; let i = index"
 									>
@@ -289,14 +289,14 @@
 													</div>
 													<div class="product-line-left-column-up-number">
 														<ng-container [ngSwitch]="LikutType">
-															<span *ngSwitchCase="'0'">{{ (line.likut.LikutQty || 0) + (totalsScan[line.likut.Barcode]?.weight || 0) | number : '1.0-3' }}</span>
-															<span *ngSwitchCase="'1'">{{ (line.likut.LikutQty || 0) + (totalsScan[line.likut.Barcode]?.weight || 0) | number : '1.0-3' }}</span>
-															<span *ngSwitchCase="'2'">{{ (line.likut.LikutPackQty || 0) + (totalsScan[line.likut.Barcode]?.quantity || 0) | number : '1.0-3' }}</span>
+															<span *ngSwitchCase="'0'">{{ (line.likut.LikutQty || 0) + (totalsScan | likutScan : 'weight' : line) | number : '1.0-3' }}</span>
+															<span *ngSwitchCase="'1'">{{ (line.likut.LikutQty || 0) + (totalsScan | likutScan : 'weight' : line) | number : '1.0-3' }}</span>
+															<span *ngSwitchCase="'2'">{{ (line.likut.LikutPackQty || 0) + (totalsScan | likutScan : 'quantity' : line) | number : '1.0-3' }}</span>
 														</ng-container>
 													</div>
 													<div class="product-line-left-column-up-number">
 														<ng-container *ngIf="worksInBothSinglesAndPackQuantity">
-															<span> {{ (line.likut.LikutPackQty || 0) + (totalsScan[line.likut.Barcode]?.quantity || 0) | number : '1.0-3' }}</span>
+															<span> {{ (line.likut.LikutPackQty || 0) + (totalsScan | likutScan : 'quantity' : line) | number : '1.0-3' }}</span>
 														</ng-container>
 													</div>
 												</div>
@@ -349,7 +349,7 @@
 										<div class="product-line-left-column flex-column justify-align-center gap" *ngIf="!isNewTask">
 											<div class="product-line-left-column-up">
 												<div class="product-line-left-column-up-title">
-													{{ _text.store.ordered  }}
+													{{ _text.store.ordered }}
 												</div>
 												<div class="product-line-left-column-up-number">
 													<span *ngIf="worksInBothSinglesAndPackQuantity">יח': </span>
@@ -370,7 +370,7 @@
 										<div class="product-line-left-column flex-column justify-align-center gap">
 											<div class="product-line-left-column-up">
 												<div class="product-line-left-column-up-title">
-													{{ _text.store.collected  }}
+													{{ _text.store.collected }}
 												</div>
 												<div class="product-line-left-column-up-number">
 													<ng-container [ngSwitch]="LikutType">

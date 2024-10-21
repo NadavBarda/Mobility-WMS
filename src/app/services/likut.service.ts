@@ -24,7 +24,9 @@ import {
 	LStatuses,
 	MekabelWarehouse,
 	NewLikutMekabelWarehouseFormResult,
+	ScanHistoryIncomingItem,
 	ScanHistoryItem,
+	ScanHistorySummedDictionary,
 } from '../Interfaces/likut';
 import { AllProducts, DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
 import { AdminTypes, Users } from '../Interfaces/users';
@@ -109,6 +111,8 @@ export class LikutService {
 	scansStatePerBarcode$ = this.scans$.pipe(
 		map(scans =>
 			scans.reduce((p, c) => {
+				// p[c.barcode + c.teudanum] ||= [];
+				// p[c.barcode + c.teudanum].push(c);
 				p[c.barcode] ||= [];
 				p[c.barcode].push(c);
 				return p;
@@ -128,7 +132,7 @@ export class LikutService {
 					{ weight: 0, quantity: 0 },
 				);
 				return p;
-			}, {} as Record<string, { weight: number; quantity: number }>);
+			}, {} as ScanHistorySummedDictionary);
 		}),
 	);
 	barcodeForScan$ = new BehaviorSubject<string>('');
@@ -690,10 +694,10 @@ export class LikutService {
 		this.dialog.open(LikutTaskScanHistoryComponent);
 	}
 
-	handleAddScanToHistory({ barcode, weight, time, quantity }: { barcode: string; weight: number; time?: Date; quantity?: number }) {
+	handleAddScanToHistory({ barcode, weight, teudanum, time, quantity }: ScanHistoryIncomingItem) {
 		time ??= new Date();
 		quantity ??= 1;
-		this.scans$.next([...this.scans$.value, { barcode, weight, time, quantity, id: nanoid() }]);
+		this.scans$.next([...this.scans$.value, { barcode, weight, time, quantity, id: nanoid(), teudanum }]);
 	}
 
 	handleRemoveScanFromHistory(id: string) {

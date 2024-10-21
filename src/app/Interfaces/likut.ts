@@ -220,7 +220,10 @@ export type LikutKabalaSubSQL = {
 	ItemRemark: string | null;
 };
 
-export type ScanHistoryItem = { barcode: string; time: Date; weight: number; quantity: number; id: string };
+export type ScanHistoryIncomingItem = { barcode: string; weight: number; time?: Date; quantity?: number; teudanum: string };
+export type ScanHistoryItem = { barcode: string; weight: number; time: Date; quantity: number; id: string; teudanum: string };
+
+export type ScanHistorySummedDictionary = Record<string, { weight: number; quantity: number }>;
 
 export type LikutMekabelDisplay = {
 	clientid: string;

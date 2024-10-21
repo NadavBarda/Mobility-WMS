@@ -201,6 +201,7 @@ import { ClientGroupSalesReportComponent } from './components/client-group-sales
 import { TabulatorTableComponent } from './components/tabulator-table/tabulator-table.component';
 import { DohotBizoimSalesComponent } from './components/dohot-bizoim-sales/dohot-bizoim-sales.component';
 import { TeudotPaginatedWithPopupComponent } from './components/teudot-paginated-with-popup/teudot-paginated-with-popup.component';
+import { LikutScanPipe } from './Pipes/likut-scan.pipe';
 
 @NgModule({
 	declarations: [
@@ -383,6 +384,7 @@ import { TeudotPaginatedWithPopupComponent } from './components/teudot-paginated
   TabulatorTableComponent,
   DohotBizoimSalesComponent,
   TeudotPaginatedWithPopupComponent,
+  LikutScanPipe,
 	],
 	imports: [
 		BrowserModule,

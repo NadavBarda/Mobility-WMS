@@ -166,7 +166,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 	itemSize = this.windowWidth > 768 ? 80 : 72;
 
-	isLocal = !environment.production;
+	isDevelopment = environment.development;
 
 	isLikut = location.pathname.includes('likut');
 	isTruckLoading = location.pathname.includes('truck-loading');
@@ -644,6 +644,77 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 						this.allTeudotNewRoute = res.recordset;
 
+						if (this.isDevelopment) {
+							console.log('adding lines for development');
+							this.allTeudotNewRoute = [
+								...this.allTeudotNewRoute,
+								{
+									TeudaNum: '40027',
+									TeudaType: 6,
+									Client_Id: '83293',
+									TeudaCreateDate: '2024-10-20T00:00:00.000Z',
+									TeudaSupplyDate: '2024-10-20T00:00:00.000Z',
+									TeudaAgent: '5',
+									Client_Name: 'סטייק האוס וויטהול - חברה בע"מ (פרוזדור)',
+									User_Name: null,
+									TuedaErpDocNum: '40027',
+									Address: 'מנדלי מוכר ספרים 6',
+									City: 'תל אביב',
+									TeudaCompany: 1,
+									LikutStatus: '1',
+									MelaketName: 'שלומי',
+									CheckerName: null,
+									LikutExtra1: null,
+									LikutExtra2: null,
+									LikutDate: '2024-10-20T17:08:27.287Z',
+									LikutSignature:
+										'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAACWCAYAAAB3qaIPAAAAAXNSR0IArs4c6QAAAs9JREFUeF7t0gENAAAIwzDu3zQ+luLgozunQKjAQltMUeCAhiBVAOjUO40BmoFUAaBT7zQGaAZSBYBOvdMYoBlIFQA69U5jgGYgVQDo1DuNAZqBVAGgU+80BmgGUgWATr3TGKAZSBUAOvVOY4BmIFUA6NQ7jQGagVQBoFPvNAZoBlIFgE690xigGUgVADr1TmOAZiBVAOjUO40BmoFUAaBT7zQGaAZSBYBOvdMYoBlIFQA69U5jgGYgVQDo1DuNAZqBVAGgU+80BmgGUgWATr3TGKAZSBUAOvVOY4BmIFUA6NQ7jQGagVQBoFPvNAZoBlIFgE690xigGUgVADr1TmOAZiBVAOjUO40BmoFUAaBT7zTmAUWlAJdpuW/WAAAAAElFTkSuQmCC',
+									CheckerSignature: null,
+									LikutCheckDate: '1900-01-01T00:00:00.000Z',
+									OpenedBy: null,
+									CheckerRemark: null,
+									MelaketRemark: null,
+									AssignedTo: '501',
+									TotalLines: 3,
+									QuantitiesMatch: 0,
+									LineNum: 9,
+									Filter: '501 - איציק',
+								},
+								{
+									TeudaNum: '40057',
+									TeudaType: 6,
+									Client_Id: '83293',
+									TeudaCreateDate: '2024-10-20T00:00:00.000Z',
+									TeudaSupplyDate: '2024-10-20T00:00:00.000Z',
+									TeudaAgent: '5',
+									Client_Name: 'סטייק האוס וויטהול - חברה בע"מ (פרוזדור)',
+									User_Name: null,
+									TuedaErpDocNum: '40057',
+									Address: 'מנדלי מוכר ספרים 6',
+									City: 'תל אביב',
+									TeudaCompany: 1,
+									LikutStatus: '1',
+									MelaketName: 'שלומי',
+									CheckerName: null,
+									LikutExtra1: null,
+									LikutExtra2: null,
+									LikutDate: '2024-10-20T17:08:27.293Z',
+									LikutSignature:
+										'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAACWCAYAAAB3qaIPAAAAAXNSR0IArs4c6QAAAs9JREFUeF7t0gENAAAIwzDu3zQ+luLgozunQKjAQltMUeCAhiBVAOjUO40BmoFUAaBT7zQGaAZSBYBOvdMYoBlIFQA69U5jgGYgVQDo1DuNAZqBVAGgU+80BmgGUgWATr3TGKAZSBUAOvVOY4BmIFUA6NQ7jQGagVQBoFPvNAZoBlIFgE690xigGUgVADr1TmOAZiBVAOjUO40BmoFUAaBT7zQGaAZSBYBOvdMYoBlIFQA69U5jgGYgVQDo1DuNAZqBVAGgU+80BmgGUgWATr3TGKAZSBUAOvVOY4BmIFUA6NQ7jQGagVQBoFPvNAZoBlIFgE690xigGUgVADr1TmOAZiBVAOjUO40BmoFUAaBT7zTmAUWlAJdpuW/WAAAAAElFTkSuQmCC',
+									CheckerSignature: null,
+									LikutCheckDate: '1900-01-01T00:00:00.000Z',
+									OpenedBy: null,
+									CheckerRemark: null,
+									MelaketRemark: null,
+									AssignedTo: '501',
+									TotalLines: 1,
+									QuantitiesMatch: 0,
+									LineNum: 9,
+									Filter: '501 - איציק',
+								},
+							];
+						}
+
 						resolve();
 					},
 					error: () => {
@@ -890,7 +961,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 						const isAlreadyOpen = res.recordset.find(task => task.OpenedBy && task.OpenedBy !== '0' && task.OpenedBy !== this._ss.AgentIdConnected);
 
-						if (isAlreadyOpen && !this.isLocal) {
+						if (isAlreadyOpen) {
 							return resolve(isAlreadyOpen.OpenedBy);
 						}
 
@@ -1552,21 +1623,139 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			if ((task.status === '2' && this._likut.isMelaketAgent) || (task.status === '3' && this._likut.isCheckerAgent)) {
 				return;
 			}
-			const likutRespose = await this.checkIfLikutNewRoutesCompleted(task);
+			if (!this.isDevelopment) {
+				const likutRespose = await this.checkIfLikutNewRoutesCompleted(task);
 
-			if (likutRespose) {
-				this._alert.customAlert(`${this._text.store.alreadyOpenedByMsg} ${likutRespose}`);
-				return;
+				if (likutRespose) {
+					this._alert.customAlert(`${this._text.store.alreadyOpenedByMsg} ${likutRespose}`);
+					return;
+				}
 			}
 
 			const teudanums = Object.keys(task.teudot);
 
-			const likutSub = await this.getOneTaskFromLikutSub(teudanums);
+			if (!this.isDevelopment) {
+				const likutSub = await this.getOneTaskFromLikutSub(teudanums);
 
-			this._likut.resetLikutState();
+				this._likut.resetLikutState();
 
-			this._likut.likutOpenedNewRoutesState = { task, sub: likutSub };
-			if (!this.isLocal) {
+				this._likut.likutOpenedNewRoutesState = { task, sub: likutSub };
+			} else {
+				this._likut.resetLikutState();
+
+				console.log('adding lines for development');
+
+				this._likut.likutOpenedNewRoutesState = {
+					task,
+					sub: [
+						{
+							TeudaNum: '40027',
+							TeudaType: 6,
+							ProductId: '8888',
+							TeudaLineNum: 3,
+							ProductName: 'המעושנת',
+							TeudaQuantity: 1.0,
+							TeudaPackQuantity: 0.0,
+							TeudaBonusQuantity: 0.0,
+							TeudaBonusPackQuantity: 0.0,
+							TeudaItemRemark: null,
+							Amount: 0,
+							Arizot: 0,
+							TeudaUnitPerPack: 1.0,
+							PicName: null,
+							Stock: 0.0,
+							ItemPack: 1.0,
+							LStatus: '0',
+							LikutQty: 2.255,
+							LikutExtra1: null,
+							LikutExtra2: null,
+							LikutPackQty: 1.0,
+							LikutPrice: 0.0,
+							Barcode: '996256',
+							TeudaPrice: null,
+						},
+						{
+							TeudaNum: '40027',
+							TeudaType: 6,
+							ProductId: '80124',
+							TeudaLineNum: 1,
+							ProductName: 'גדולים כדורי מוצרלה גדולים',
+							TeudaQuantity: 2.0,
+							TeudaPackQuantity: 0.0,
+							TeudaBonusQuantity: 0.0,
+							TeudaBonusPackQuantity: 0.0,
+							TeudaItemRemark: null,
+							Amount: 0,
+							Arizot: 0,
+							TeudaUnitPerPack: 1.0,
+							PicName: null,
+							Stock: 0.0,
+							ItemPack: 1.0,
+							LStatus: '0',
+							LikutQty: 4.0,
+							LikutExtra1: null,
+							LikutExtra2: null,
+							LikutPackQty: 2.0,
+							LikutPrice: 0.0,
+							Barcode: null,
+							TeudaPrice: null,
+						},
+						{
+							TeudaNum: '40057',
+							TeudaType: 6,
+							ProductId: '1234447',
+							TeudaLineNum: 1,
+							ProductName: 'גאודה',
+							TeudaQuantity: 2.0,
+							TeudaPackQuantity: 0.0,
+							TeudaBonusQuantity: 0.0,
+							TeudaBonusPackQuantity: 0.0,
+							TeudaItemRemark: null,
+							Amount: 0,
+							Arizot: 0,
+							TeudaUnitPerPack: 1.0,
+							PicName: null,
+							Stock: 0.0,
+							ItemPack: 1.0,
+							LStatus: '0',
+							LikutQty: 0.0,
+							LikutExtra1: null,
+							LikutExtra2: null,
+							LikutPackQty: 0.0,
+							LikutPrice: 0.0,
+							Barcode: '996270',
+							TeudaPrice: null,
+						},
+						{
+							TeudaNum: '40027',
+							TeudaType: 6,
+							ProductId: '1234447',
+							TeudaLineNum: 2,
+							ProductName: 'גאודה',
+							TeudaQuantity: 6.0,
+							TeudaPackQuantity: 0.0,
+							TeudaBonusQuantity: 0.0,
+							TeudaBonusPackQuantity: 0.0,
+							TeudaItemRemark: null,
+							Amount: 0,
+							Arizot: 0,
+							TeudaUnitPerPack: 1.0,
+							PicName: null,
+							Stock: 0.0,
+							ItemPack: 1.0,
+							LStatus: '0',
+							LikutQty: 0.0,
+							LikutExtra1: null,
+							LikutExtra2: null,
+							LikutPackQty: 0.0,
+							LikutPrice: 0.0,
+							Barcode: '996270',
+							TeudaPrice: null,
+						},
+					],
+				};
+			}
+			if (!this.isDevelopment) {
 				await this.markLikutAsOpened(task);
 			}
 
