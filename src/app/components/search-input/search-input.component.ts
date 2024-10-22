@@ -65,7 +65,7 @@ import { Observable } from 'rxjs';
 		`,
 	],
 })
-export class SearchInputComponent implements OnInit {
+export class SearchInputComponent {
 	constructor() {}
 
 	searchControl = new FormControl('', { nonNullable: true });
@@ -73,8 +73,5 @@ export class SearchInputComponent implements OnInit {
 
 	get valueChanges(): Observable<string> {
 		return this.searchControl.valueChanges;
-	}
-	ngOnInit(): void {
-		// this.searchValueChanges.emit(this.searchControl.valueChanges);
 	}
 }

@@ -80,7 +80,7 @@
 										<strong>פקס</strong><span>{{ ac.faxnum }}</span>
 									</div>
 									<div class="flex info-box-line">
-										<strong>מייל</strong><a [href]="'mailto:'+ac.email">{{ ac.email }}</a>
+										<strong>מייל</strong><a [href]="'mailto:' + ac.email">{{ ac.email }}</a>
 									</div>
 								</div>
 								<div class="info-box">
@@ -406,4 +406,3 @@
 </div>
 
 <div *ngIf="!isPartOfOtherPage" class="back-top" (click)="ScrollUp()" style="z-index: 300"></div>
-

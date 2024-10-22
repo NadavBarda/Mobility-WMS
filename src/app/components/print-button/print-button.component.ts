@@ -3,13 +3,12 @@ import { FormControl } from '@angular/forms';
 import { BehaviorSubject } from 'rxjs';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 
-
 @Component({
 	selector: 'app-print-button',
 	templateUrl: './print-button.component.html',
 	styleUrls: ['./print-button.component.scss'],
 })
-export class PrintButtonComponent implements OnInit {
+export class PrintButtonComponent {
 	@Input() customFunction?: () => void;
 	@Input() hideText?: boolean;
 	@Input() tableQuerySelector?: string;
@@ -18,10 +17,6 @@ export class PrintButtonComponent implements OnInit {
 	@Input() radioControl?: FormControl<string>;
 
 	constructor(public device: DeviceInfoService) {}
-
-	ngOnInit(): void {
-		const emptyString = '';
-	}
 
 	handleWhichFunctionToUse() {
 		if (this.customFunction) {

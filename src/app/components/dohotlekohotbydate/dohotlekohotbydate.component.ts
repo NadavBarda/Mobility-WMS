@@ -5,7 +5,6 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
 
-
 @Component({
 	selector: 'app-dohotlekohotbydate',
 	templateUrl: './dohotlekohotbydate.component.html',
@@ -392,5 +391,4 @@ export class DohotlekohotbydateComponent implements OnInit {
 			}
 		}
 	}
-
 }

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { decompress } from 'lz-string';
@@ -11,7 +11,7 @@ import { StoreService } from 'src/app/services/store.service';
 	templateUrl: './daily-invoices.component.html',
 	styleUrls: ['./daily-invoices.component.scss'],
 })
-export class DailyInvoicesComponent implements OnInit {
+export class DailyInvoicesComponent implements OnInit, OnDestroy {
 	_ss = inject(StoreService);
 	private router = inject(Router);
 	private fb = inject(FormBuilder);
@@ -156,15 +156,8 @@ export class DailyInvoicesComponent implements OnInit {
 			this.invoicesDisplay
 				.filter(invoice => invoice.date.toString().slice(0, 10) === date)
 				.reduce((acc, invoice) => {
-					if (!acc[invoice.agent]) {
-						acc[invoice.agent] = {};
-						acc[invoice.agent].sum = 0 + invoice.sum;
-						acc[invoice.agent].date = invoice.date.toString().slice(0, 10).split('-').reverse().join('/');
-						acc[invoice.agent].agent = invoice.agent;
-						acc[invoice.agent].agentname = invoice.agentname;
-					} else {
-						acc[invoice.agent].sum += invoice.sum;
-					}
+					acc[invoice.agent] ||= { sum: 0, date: invoice.date.toString().slice(0, 10).split('-').reverse().join('/'), agent: invoice.agent, agentname: invoice.agentname };
+					acc[invoice.agent].sum += invoice.sum;
 					return acc;
 				}, {}),
 		);

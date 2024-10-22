@@ -7,14 +7,11 @@ import { DeviceInfoService } from 'src/app/services/device-info.service';
 	templateUrl: './mobilitydashbord-filter-box.component.html',
 	styleUrls: ['./mobilitydashbord-filter-box.component.scss'],
 })
-export class MobilitydashbordFilterBoxComponent implements OnInit {
+export class MobilitydashbordFilterBoxComponent {
 	@Input() form: FormGroup;
 	@Input() formControlNameFilter: string;
 	@Input() controlValues: string[];
 	@Input() title: string;
 
-
-	constructor(public device:DeviceInfoService) {}
-
-	ngOnInit(): void {}
+	constructor(public device: DeviceInfoService) {}
 }

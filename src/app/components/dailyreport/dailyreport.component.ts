@@ -102,7 +102,7 @@ export class DailyreportComponent implements OnInit {
 
 		if (this._ss.Teudot === null) {
 			this._ss.GetAllOrdersOneAgent().subscribe(async (res: any) => {
-				this._ss.AllTeudotAgent = this.Today = res.recordset.filter(res => res.Status !== 9)
+				this._ss.AllTeudotAgent = this.Today = res.recordset.filter(res => res.Status !== 9);
 
 				this._ss.Teudot = this.Teudot = [];
 

@@ -97,7 +97,7 @@ export const clientWalkOrderValues: Array<{ value: ClientWalkOrderPossibleValues
 	{ value: '2', text: 'פעמיים בחודש שבוע 1+3' },
 	{ value: '6', text: 'פעמיים בחודש שבוע 2+4' },
 	{ value: '1', text: 'כל שבוע' },
-	{ value: '0', text: 'לא במסלול' }
+	{ value: '0', text: 'לא במסלול' },
 ];
 
 export type ClientWalkOrderPatchBody = {

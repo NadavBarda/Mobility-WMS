@@ -6,7 +6,6 @@ import { AllProducts } from '../Interfaces/SQL-morning-responses';
 	name: 'getImageNameFrom',
 })
 export class GetImageNameFromPipe implements PipeTransform {
-
 	constructor(private _ss: StoreService) {}
 
 	transform(product: AllProducts): string {

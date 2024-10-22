@@ -2,7 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
 	name: 'filterArray',
-	pure: true
+	pure: true,
 })
 export class FilterArrayPipe implements PipeTransform {
 	transform(arr: any[]): any[] {

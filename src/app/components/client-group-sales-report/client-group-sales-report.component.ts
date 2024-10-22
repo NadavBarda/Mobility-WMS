@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { ExcelService } from '@services/excel.service';
 import { ExcelObject } from '@services/util.service';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, map, Subject, combineLatest, takeUntil, Observable } from 'rxjs';
@@ -43,6 +44,7 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy, After
 	private _ss = inject(StoreService);
 	private router = inject(Router);
 	private _loading = inject(LoadingService);
+	private _excel = inject(ExcelService);
 
 	constructor() {}
 
@@ -70,7 +72,7 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy, After
 		map(([goals, groupChosen, onlyGroupChosen]) =>
 			Object.values<ClientsWithGroupsExpansionDisplay>(
 				goals
-					.filter(goal => goal.Yy1 === currentYear && Number(goal.Mm1) <= currentMonth && !this.clientsWithoutAnyTotalOrLastYearTotal.has(goal.Cl))
+					.filter(goal => goal.Yy1 === currentYear && Number(goal.Mm1) <= currentMonth)
 					.reduce((acc, goal) => {
 						acc[goal.Cl] ||= {
 							total: 0,
@@ -100,7 +102,7 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy, After
 						}
 						return acc;
 					}, {} as Record<string, ClientsWithGroupsExpansionDisplay>),
-			).filter(group => group.total && group.lastYearTotal),
+			),
 		),
 	);
 	allClientGoalsDisplay$: Observable<ClientGoalsMainDisplay[]> = combineLatest([this.allClientsGoalsGrouped$, this.clientGroupChosen$]).pipe(
@@ -132,7 +134,7 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy, After
 					}
 					return acc;
 				}, {}),
-			).filter(group => group.total && group.lastYearTotal),
+			),
 		),
 	);
 
@@ -297,6 +299,10 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy, After
 
 				this.allClientGoals$.next(res.recordset);
 
+				setTimeout(() => {
+					this.calculateTableHeight();
+				}, 0);
+
 				// const clientsWithoutAnyTotalOrLastYearTotal = res.recordset
 				// 	.filter(goal => goal.Yy1 === currentYear && Number(goal.Mm1) <= currentMonth)
 				// 	.reduce((acc, goal) => {
@@ -453,7 +459,7 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy, After
 			חודש: goal.Mm1,
 			'סה"כ': goal.Tot,
 			אשתקד: goal.Ltot,
-			'אחוז שינוי': goal.Ahuz,
+			'השוואה לאשתקד': goal.Ahuz,
 			חברה: goal.cm,
 			יעד: goal.Yaad1,
 			'יעד 2': goal.Yaad2,
@@ -461,33 +467,12 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy, After
 			'שם קבוצה': goal.gn,
 		}));
 
-		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
-		// const { tableQuerySelector, filename } = options;
-
-		dataObject.filename = 'מכירות לקוחות לפי קבוצה';
-
-		const wb = utils.book_new();
-
-		const headers = ['קוד לקוח', 'שם לקוח', 'שנה', 'חודש', 'סה"כ', 'אשתקד', 'אחוז שינוי', 'חברה', 'יעד', 'יעד 2', 'קוד קבוצה', 'שם קבוצה'];
-
-		const sheet = utils.json_to_sheet(rawData, {
-			// header: ['אצווה', 'לקוח', 'סה"כ', 'אשתקד', 'שנה', 'חודש', 'יעד', 'יעד 2', 'קוד קבוצה', 'שם קבוצה'],
+		this._excel.downloadCustomExcel(rawData, {
+			filename: 'מכירות לקוחות לפי קבוצה',
+			autoFilter: true,
+			rtl: true,
+			sheetName: 'מכירות',
 		});
-
-		sheet['!autofilter'] = { ref: 'A1:L1' };
-
-		// for (let i = 0; i < headers.length; i++) {
-		// 	sheet[`${String.fromCharCode(65 + i)}1`].v = headers[i];
-		// }
-
-		utils.book_append_sheet(wb, sheet, 'מכירות');
-
-		if (!wb.Workbook) wb.Workbook = {};
-		if (!wb.Workbook.Views) wb.Workbook.Views = [{}];
-		wb.Workbook.Views[0].RTL = true;
-
-		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
-		return;
 	}
 
 	calculateTableHeight() {

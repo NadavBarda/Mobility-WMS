@@ -36,13 +36,7 @@ type BanksRecord = Record<string, Banks>;
 	providers: [{ provide: LOCALE_ID, useValue: 'en-IL' }],
 })
 export class NewReceiptComponent implements OnInit, OnDestroy {
-	constructor(
-		public _cc: CreditCardService,
-		public _ss: StoreService,
-		private _fb: FormBuilder,
-		public _receipts: ReceiptsService,
-		private _util: UtilService,
-	) {}
+	constructor(public _cc: CreditCardService, public _ss: StoreService, private _fb: FormBuilder, public _receipts: ReceiptsService, private _util: UtilService) {}
 
 	@Input() TotalSumDebtChecked: number;
 	@Input() DebtArray: DebtArray[];
