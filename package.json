@@ -19,7 +19,7 @@
 		"test": "jest",
 		"test:watch": "jest --watch",
 		"test:coverage": "jest --coverage",
-		"lint": "ng lint",
+		"lint": "ng lint --fix",
 		"build:zip-noassets": "ng b && npm run zip:no-assets",
 		"build:zip-withassets": "ng b &&  npm run zip:with-assets",
 		"build:zip-withassets:test": "ng b --source-map=true &&  npm run zip:with-assets",

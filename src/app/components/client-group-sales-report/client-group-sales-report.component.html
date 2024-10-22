@@ -64,9 +64,9 @@
 								<button [color]="group.isOpenClients ? 'primary' : null" mat-icon-button (click)="toggleGroup(group.groupId)">
 									<mat-icon>groups</mat-icon>
 								</button>
-								<!-- <button [color]="group.isOpenGroupOnly ? 'primary' : null" mat-icon-button (click)="toggleOnlyGroup(group.groupId)">
+								<button [color]="group.isOpenGroupOnly ? 'primary' : null" mat-icon-button (click)="toggleOnlyGroup(group.groupId)">
 									<mat-icon>timeline</mat-icon>
-								</button> -->
+								</button>
 								<!-- <button class="order-product__item-info-count-button" [ngClass]="{ 'order-product__item-info-count-button_add': !group.isOpen }" (click)="toggleGroup(group.groupId)"></button> -->
 							</td>
 							<td class="report-table__table-body-name">{{ group.currentYearGoal | number }}</td>
