@@ -58,7 +58,7 @@
 							<td>{{ pte.Sug | receiptType }}</td>
 							<td>{{ pte.PayTotal }}</td>
 							<td>{{ pte.PayDate | date : 'dd/MM/yy' }}</td>
-							<td>{{ pte.CheckNum}}</td>
+							<td>{{ pte.CheckNum }}</td>
 							<td>{{ pte.AccountNum }}</td>
 							<td>{{ pte.Snif }}</td>
 							<td>{{ pte.Bank }}</td>
@@ -152,7 +152,7 @@
 										<td class="report-table__table-body-quantity" *ngIf="HasMultipleCompanys === '2'">{{ r[0].Company_Name }}</td>
 
 										<td class="report-table__table-body-quantity" [ngStyle]="{ color: r[0].TeudaStatus === 1 ? '#36c836' : 'initial' }">
-											{{ r[0].ErpDocNum  || r[0].DocNewNum }}
+											{{ r[0].ErpDocNum || r[0].DocNewNum }}
 										</td>
 
 										<!-- <td class="report-table__table-body-quantity" *ngIf="SeeTrucks !== '1'">

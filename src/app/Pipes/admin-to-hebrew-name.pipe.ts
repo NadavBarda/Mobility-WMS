@@ -11,7 +11,7 @@ export class AdminToHebrewNamePipe implements PipeTransform {
 		if (typeof value !== 'string') return value;
 		if (likutAdminToHebrewName[value]) return likutAdminToHebrewName[value];
 		if (truckLoadingAdminToHebrewName[value]) return truckLoadingAdminToHebrewName[value];
-    if (adminTypeToHebrewName[value]) return adminTypeToHebrewName[value];
+		if (adminTypeToHebrewName[value]) return adminTypeToHebrewName[value];
 		return value;
 	}
 }

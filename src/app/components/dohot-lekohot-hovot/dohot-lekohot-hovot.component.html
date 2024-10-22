@@ -74,7 +74,7 @@
 		</div>
 
 		<div *ngIf="HasMultipleCompanys === '2'">
-			<form [formGroup]="form" (change)="ChangeCompany()" class="flex justify-center" style="padding:10px">
+			<form [formGroup]="form" (change)="ChangeCompany()" class="flex justify-center" style="padding: 10px">
 				<select formControlName="Company" style="width: 150px; height: 35px">
 					<option *ngFor="let c of ShowCompanys" value="{{ c.Company }}">{{ c.CompanyName }}</option>
 				</select>

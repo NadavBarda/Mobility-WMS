@@ -131,7 +131,7 @@ export class MarkerService {
 	private generateTruckPopupTemplate(data: TruckDistributionMainSQL): string {
 		const divOuterLeft = '<div style="text-align:right;direction:rtl;">';
 		let user;
-		if (this._truckDistribution.usersForAssignment$.value){
+		if (this._truckDistribution.usersForAssignment$.value) {
 			user = this._truckDistribution.usersForAssignment$.value.find(user => user.AgentID === data.AssignTo);
 		}
 		//prettier-ignore

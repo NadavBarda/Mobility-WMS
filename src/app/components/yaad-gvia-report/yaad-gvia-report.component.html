@@ -2,8 +2,7 @@
 <header class="header">
 	<div class="content">
 		<div class="header__block row">
-			<div class="header__arrow col image" (click)="handleBack()"><img src="/assets/images/header/back-arrow.svg"
-					alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
+			<div class="header__arrow col image" (click)="handleBack()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
 
 			<div class="header__title col">{{ title$ | async }}</div>
 
@@ -16,8 +15,7 @@
 	<div class="report-table__row" *ngIf="showSearch$ | async">
 		<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
 			<form [formGroup]="form" (keyup)="SearchClient()">
-				<input class="header__search-input" type="text" placeholder=" חפש לקוח" formControlName="ClientSearch"
-					style="text-align: center" />
+				<input class="header__search-input" type="text" placeholder=" חפש לקוח" formControlName="ClientSearch" style="text-align: center" />
 			</form>
 			<button class="header__clear-icon" (click)="SearchClear()"></button>
 		</div>
@@ -29,20 +27,16 @@
 		<div class="report-table__row report-table__row_between flex-column" style="margin-top: 50px">
 			<h2 style="text-align: center" *ngIf="selectedYear$ | async as selectedYear">{{ selectedYear }}</h2>
 			<ng-container *ngIf="isAdmin">
-				<h2 style="text-align: center" *ngIf="customMonth$ | async as customMonth; else currentMonthBlock">{{
-					customMonth | returnHebrewDate : 'month' : true }}</h2>
+				<h2 style="text-align: center" *ngIf="customMonth$ | async as customMonth; else currentMonthBlock">{{ customMonth | returnHebrewDate : 'month' : true }}</h2>
 				<ng-template #currentMonthBlock>
 					<h2 style="text-align: center">{{ currentMonth | returnHebrewDate : 'month' : true }}</h2>
 				</ng-template>
 			</ng-container>
 			<ng-container *ngIf="agentIsSelected$ | async">
-				<h2 style="text-align: center" *ngIf="selectedAgent$ | async as selectedAgent">{{ selectedAgent.name }}
-				</h2>
+				<h2 style="text-align: center" *ngIf="selectedAgent$ | async as selectedAgent">{{ selectedAgent.name }}</h2>
 			</ng-container>
-			<h2 style="text-align: center" *ngIf="selectedMonthKabala$ | async as selectedMonthKabala">{{
-				selectedMonthKabala | returnHebrewDate : 'month' : true }}</h2>
-			<h2 style="text-align: center" *ngIf="selectedKabalaNumber$ | async as selectedKabalaNumber">{{
-				selectedKabalaNumber }}</h2>
+			<h2 style="text-align: center" *ngIf="selectedMonthKabala$ | async as selectedMonthKabala">{{ selectedMonthKabala | returnHebrewDate : 'month' : true }}</h2>
+			<h2 style="text-align: center" *ngIf="selectedKabalaNumber$ | async as selectedKabalaNumber">{{ selectedKabalaNumber }}</h2>
 
 			<ng-container *ngIf="!loading">
 				<div class="flex-row">
@@ -55,8 +49,7 @@
 						<form [formGroup]="form">
 							<mat-form-field dir="rtl" style="text-align: right">
 								<mat-select formControlName="selectedMonthAndYear">
-									<mat-option *ngFor="let month of adminMonthOptions$ | async"
-										[value]="month.value">{{ month.viewValue }}</mat-option>
+									<mat-option *ngFor="let month of adminMonthOptions$ | async" [value]="month.value">{{ month.viewValue }}</mat-option>
 								</mat-select>
 							</mat-form-field>
 						</form>
@@ -122,16 +115,12 @@
 								</tr>
 							</thead>
 							<tbody>
-								<tr *ngFor="let yaad of yaadGvia"
-									(click)="moveToThirdPageAdmin({ id: yaad.agentid, name: yaad.agentname })">
-									<td class="report-table__table-body-name">{{ yaad.agentid }} - {{ yaad.agentname }}
-									</td>
+								<tr *ngFor="let yaad of yaadGvia" (click)="moveToThirdPageAdmin({ id: yaad.agentid, name: yaad.agentname })">
+									<td class="report-table__table-body-name">{{ yaad.agentid }} - {{ yaad.agentname }}</td>
 									<td class="report-table__table-body-name">{{ yaad.tothov | number : '1.0-2' }}</td>
-									<td class="report-table__table-body-name">{{ yaad.gviathismonth | number : '1.0-2'
-										}}</td>
+									<td class="report-table__table-body-name">{{ yaad.gviathismonth | number : '1.0-2' }}</td>
 									<td class="report-table__table-body-name">
-										<span [ngClass]="ngClassColorForRow(yaad)" class="ahuz-yaad">{{ yaad.ahuzgvia ?
-											(yaad.ahuzgvia | number : '1.0-2') : 0 }}</span>
+										<span [ngClass]="ngClassColorForRow(yaad)" class="ahuz-yaad">{{ yaad.ahuzgvia ? (yaad.ahuzgvia | number : '1.0-2') : 0 }}</span>
 									</td>
 								</tr>
 
@@ -148,15 +137,11 @@
 								</tr>
 							</thead>
 							<tbody class="report-table__table-body">
-								<tr *ngFor="let yaad of yaadGvia; index as i" class="clickable"
-									(click)="moveToFourthPage(yaad.mm)">
-									<td class="report-table__table-body-name">{{ yaad.mm | returnHebrewDate : 'month' :
-										true }}</td>
+								<tr *ngFor="let yaad of yaadGvia; index as i" class="clickable" (click)="moveToFourthPage(yaad.mm)">
+									<td class="report-table__table-body-name">{{ yaad.mm | returnHebrewDate : 'month' : true }}</td>
 									<td class="report-table__table-body-name">{{ yaad.tothov | number : '1.0-2' }}</td>
-									<td class="report-table__table-body-name">{{ yaad.gviathismonth | number : '1.0-2'
-										}}</td>
-									<td class="report-table__table-body-name">{{ yaad.ahuzgvia ? (yaad.ahuzgvia | number
-										: '1.0-2') : 0 }}</td>
+									<td class="report-table__table-body-name">{{ yaad.gviathismonth | number : '1.0-2' }}</td>
+									<td class="report-table__table-body-name">{{ yaad.ahuzgvia ? (yaad.ahuzgvia | number : '1.0-2') : 0 }}</td>
 								</tr>
 
 								<ng-container [ngTemplateOutlet]="totalsBlock" *ngIf="isAdmin"></ng-container>
@@ -172,14 +157,16 @@
 								</tr>
 							</thead>
 							<tbody class="report-table__table-body">
-								<tr *ngFor="let kabala of kabalaDisplay$ | async"
-									(click)="moveToFifthPage(kabala.Docnumber)" class="clickable"
-									[ngStyle]="{ color: kabala.ignorecalcbizua === '1' ? 'red' : null }">
+								<tr
+									*ngFor="let kabala of kabalaDisplay$ | async"
+									(click)="moveToFifthPage(kabala.Docnumber)"
+									class="clickable"
+									[ngStyle]="{ color: kabala.ignorecalcbizua === '1' ? 'red' : null }"
+								>
 									<td class="report-table__table-body-name">{{ kabala.ClientID }}</td>
 									<td class="report-table__table-body-name">{{ kabala.Docnumber }}</td>
 									<td class="report-table__table-body-name">{{ kabala.tftal | number : '1.0-2' }}</td>
-									<td class="report-table__table-body-name">{{ kabala.DocDate | date : 'dd/MM/yy' :
-										'GMT' }}</td>
+									<td class="report-table__table-body-name">{{ kabala.DocDate | date : 'dd/MM/yy' : 'GMT' }}</td>
 								</tr>
 							</tbody>
 						</table>
@@ -195,11 +182,9 @@
 								</tr>
 							</thead>
 							<tbody class="report-table__table-body">
-								<tr *ngFor="let kabala of kabalaDisplay$ | async"
-									[ngStyle]="{ color: kabala.ignorecalcbizua === '1' ? 'red' : null }">
+								<tr *ngFor="let kabala of kabalaDisplay$ | async" [ngStyle]="{ color: kabala.ignorecalcbizua === '1' ? 'red' : null }">
 									<ng-container *ngIf="kabala.Sug === 1; else kabalaDetailsChequeBlock">
-										<td class="report-table__table-body-name" colspan="4"
-											style="text-align: center; font-weight: 600">מזומן</td>
+										<td class="report-table__table-body-name" colspan="4" style="text-align: center; font-weight: 600">מזומן</td>
 									</ng-container>
 									<ng-template #kabalaDetailsChequeBlock>
 										<td class="report-table__table-body-name">{{ kabala.CheqNumber }}</td>
@@ -207,8 +192,7 @@
 										<td class="report-table__table-body-name">{{ kabala.Branch }}</td>
 										<td class="report-table__table-body-name">{{ kabala.BankAccNum }}</td>
 									</ng-template>
-									<td class="report-table__table-body-name">{{ kabala.ValueDate | date : 'dd/MM/yy' :
-										'GMT' }}</td>
+									<td class="report-table__table-body-name">{{ kabala.ValueDate | date : 'dd/MM/yy' : 'GMT' }}</td>
 									<td class="report-table__table-body-name">{{ kabala.SuF | number : '1.0-2' }}</td>
 								</tr>
 							</tbody>
@@ -216,12 +200,9 @@
 						<ng-template #totalsBlock>
 							<tr>
 								<td class="report-table__table-body-name">סה"כ</td>
-								<td class="report-table__table-body-name">{{ totals.tothov$ | async | number : '1.0-2'
-									}}</td>
-								<td class="report-table__table-body-name">{{ totals.gviathismonth$ | async | number :
-									'1.0-2' }}</td>
-								<td class="report-table__table-body-name">{{ totals.ahuzgvia$ | async | number : '1.0-2'
-									}}</td>
+								<td class="report-table__table-body-name">{{ totals.tothov$ | async | number : '1.0-2' }}</td>
+								<td class="report-table__table-body-name">{{ totals.gviathismonth$ | async | number : '1.0-2' }}</td>
+								<td class="report-table__table-body-name">{{ totals.ahuzgvia$ | async | number : '1.0-2' }}</td>
 							</tr>
 						</ng-template>
 					</ng-container>

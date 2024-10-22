@@ -389,7 +389,6 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	}
 
 	setFormInteractivity() {
-
 		const {
 			MsgType: MsgTypeControl,
 			clients,

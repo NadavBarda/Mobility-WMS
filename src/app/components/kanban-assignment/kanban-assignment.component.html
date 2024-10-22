@@ -37,7 +37,9 @@
 						<form [formGroup]="form" dir="rtl" class="justify-align-center gap flex-wrap" *ngSwitchCase="'wrap'">
 							<ng-container [ngSwitch]="page">
 								<ng-container *ngSwitchCase="'truck-distribution'">
-									<mat-checkbox *ngFor="let agent of agents.distribution" color="primary" (change)="recalculateScrollEdges()" [formControlName]="agent.agentID"> {{ agent.name }}</mat-checkbox>
+									<mat-checkbox *ngFor="let agent of agents.distribution" color="primary" (change)="recalculateScrollEdges()" [formControlName]="agent.agentID">
+										{{ agent.name }}</mat-checkbox
+									>
 								</ng-container>
 								<ng-container *ngSwitchCase="'truck-loading'">
 									<mat-checkbox *ngFor="let agent of agents.loading" color="primary" (change)="recalculateScrollEdges()" [formControlName]="agent.agentID"> {{ agent.name }}</mat-checkbox>

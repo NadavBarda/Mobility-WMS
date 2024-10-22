@@ -2,7 +2,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
 	name: 'toNormalNumber',
-	pure: true
+	pure: true,
 })
 export class ToNormalNumberPipe implements PipeTransform {
 	transform(value: string | number, vat?: number, group?: boolean): string {

@@ -72,7 +72,7 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy, After
 		map(([goals, groupChosen, onlyGroupChosen]) =>
 			Object.values<ClientsWithGroupsExpansionDisplay>(
 				goals
-					.filter(goal => goal.Yy1 === currentYear && Number(goal.Mm1) <= currentMonth && !this.clientsWithoutAnyTotalOrLastYearTotal.has(goal.Cl))
+					.filter(goal => goal.Yy1 === currentYear && Number(goal.Mm1) <= currentMonth)
 					.reduce((acc, goal) => {
 						acc[goal.Cl] ||= {
 							total: 0,
@@ -102,8 +102,7 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy, After
 						}
 						return acc;
 					}, {} as Record<string, ClientsWithGroupsExpansionDisplay>),
-			)
-			// .filter(group => group.total && group.lastYearTotal),
+			),
 		),
 	);
 	allClientGoalsDisplay$: Observable<ClientGoalsMainDisplay[]> = combineLatest([this.allClientsGoalsGrouped$, this.clientGroupChosen$]).pipe(
@@ -135,8 +134,7 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy, After
 					}
 					return acc;
 				}, {}),
-			)
-			// .filter(group => group.total && group.lastYearTotal),
+			),
 		),
 	);
 
