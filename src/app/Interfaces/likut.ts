@@ -557,3 +557,30 @@ export type LikutWarehousePalletMovementsByDateResponse = {
 	ProductId: string;
 	ProductName: string;
 };
+
+export type LikutBarcodeDefinition = {
+	Id: number;
+	BarcodeName: string;
+	BarcodeLen: number;
+	MakatLoc: number;
+	MakatLen: number;
+	QtyLoc: number;
+	QtyLen: number;
+	QtyDot: number;
+	TokefDay: any;
+	TokefMonth: any;
+	TokefYear: any;
+	YearSegment: any;
+	PackId: any;
+	PackQTY: any;
+	PackageSug: any;
+};
+
+export type LikutProductBarcode = {
+	ProductId: string;
+	IdFromBarcode: string;
+	BarcodeDefId: number;
+	BarcodeLen: number;
+	QTYDefault: any;
+	QTYPackDefault: any;
+};

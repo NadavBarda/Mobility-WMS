@@ -5,6 +5,7 @@ import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 
 import { ActivatedRoute, Router, TitleStrategy } from '@angular/router';
+import { Product2 } from '@interfaces/all-products';
 import { compress, decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan, take } from 'rxjs';
 import { LikutSubSQL, LikutKabalaSubSQL, LStatuses } from 'src/app/Interfaces/likut';
@@ -206,7 +207,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	async ngOnInit() {
 		let products: any = localStorage.getItem('AllProducts') || '';
 
-		products = JSON.parse(decompress(products));
+		products = JSON.parse(decompress(products)) as Product2[] | '';
 
 		if (!products || !this.Admin) {
 			try {
@@ -252,6 +253,27 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this._likut.refreshAllAdminTypes();
 		this._truckLoading.refreshAllAdminTypes();
 		this._barcode.updateCharacters();
+
+		this._likut.barcodeToProductsState$.pipe(take(1)).subscribe(barcodeToProducts => {
+			const relevantProductIds = this._likut.likutOpenedNewRoutesState.sub.map(sub => sub.ProductId);
+			const relevantProducts = barcodeToProducts.filter(btp => relevantProductIds.includes(btp.productWithBarcode.ProductId));
+			let productsJoinedWithBarcodes = [];
+
+			if (products && relevantProductIds.length && relevantProducts.length) {
+				const productsAsProduct2 = products as Product2[];
+				productsJoinedWithBarcodes = relevantProducts.map(relevant => {
+					const foundProduct = productsAsProduct2.find(
+						allProducts => allProducts.ProductId === relevant.productWithBarcode.ProductId && allProducts.ItemBarcode.length === relevant.definition.BarcodeLen,
+					);
+					if (foundProduct) {
+						return { ...relevant, ...foundProduct };
+					}
+					return null;
+				});
+			}
+
+			console.log(productsJoinedWithBarcodes);
+		});
 
 		this.resolveQuantityTypesParametersFromCustomerInformation();
 

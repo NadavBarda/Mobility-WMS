@@ -40,7 +40,8 @@
             "prefix": "app",
             "style": "kebab-case"
           }
-        ]
+        ],
+        "@angular-eslint/prefer-output-readonly": "warn"
       }
     },
     {

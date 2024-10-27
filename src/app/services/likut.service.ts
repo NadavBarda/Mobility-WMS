@@ -1,13 +1,14 @@
 import { EventEmitter, inject, Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
-import { compress } from 'lz-string';
+import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, combineLatest, map, shareReplay, startWith } from 'rxjs';
 import SignaturePad from 'signature_pad';
 import { LikutTaskScanHistoryComponent } from '../components/likut-task/likut-task-scan-history.component';
 import { LikutProductDisplayNewRoute } from '../components/likut-task/likut-task.component';
 import {
 	LikutAssignmentUpdateLineNum,
+	LikutBarcodeDefinition,
 	LikutConcentratedLine,
 	LikutDisplayMain,
 	LikutFinishBodyNewRoutes,
@@ -17,6 +18,7 @@ import {
 	LikutMekabelFinishBody,
 	LikutMekabelFinishBodyForUnexistingTask,
 	LikutMekabelTaskExtra,
+	LikutProductBarcode,
 	LikutStatus,
 	LikutSubSQL,
 	LikutTaskDisplayWithAssignment,
@@ -190,6 +192,18 @@ export class LikutService {
 	likutMekabelDoctypes$ = new BehaviorSubject<DocTypesNumToName[]>([]);
 	likutMekabelWarehouses$ = new BehaviorSubject<MekabelWarehouse[]>([]);
 
+	barcodeDefinitions$ = new BehaviorSubject<LikutBarcodeDefinition[]>([]);
+	barcodeToProducts$ = new BehaviorSubject<LikutProductBarcode[]>([]);
+
+	barcodeToProductsState$ = combineLatest([this.barcodeToProducts$, this.barcodeDefinitions$]).pipe(
+		map(([barcodeToProducts, barcodeDefinitions]) => {
+			return barcodeToProducts.map(productWithBarcode => {
+				const definition = barcodeDefinitions.find(def => def.Id === productWithBarcode.BarcodeDefId);
+				return { definition, productWithBarcode };
+			});
+		}),
+	);
+
 	filters$ = new BehaviorSubject<string[]>([]);
 	filters2$ = new BehaviorSubject<string[]>([]);
 	filterFormControl = new FormControl<string[]>([], { nonNullable: true });
@@ -325,6 +339,7 @@ export class LikutService {
 		this.refreshAllAdminTypes();
 		this.handleSetupCanSeeReportsBasedOnCustomerInformation();
 		this.populateLikutExtraParameters();
+		this.getBarcodeInformationFromStorage();
 		if (this.isLikutAppActive$.value) {
 			this.replaceTextForLikut();
 		}
@@ -349,6 +364,18 @@ export class LikutService {
 		this.hasScannerBehavior = this._ss.CustomerInformation.LikutScanner === '1';
 
 		this.showTeudaItemRemark = this._ss.CustomerInformation.LikutItemRemark === '1';
+	}
+
+	getBarcodeInformationFromStorage() {
+		const barcodeDefinitions = localStorage.getItem('barcodeDefinitions');
+		const barcodeToProducts = localStorage.getItem('barcodeToProducts');
+
+		if (barcodeDefinitions) {
+			this.barcodeDefinitions$.next(JSON.parse(decompress(barcodeDefinitions)));
+		}
+		if (barcodeToProducts) {
+			this.barcodeToProducts$.next(JSON.parse(decompress(barcodeToProducts)));
+		}
 	}
 
 	private replaceTextForLikut() {
@@ -730,5 +757,13 @@ export class LikutService {
 
 	cancelLikutTask(teudaNum: string[]) {
 		return this._ss.patchMainAndTaskForLikut('assign-status-from-null-to-cancelled', teudaNum);
+	}
+
+	getBarcodeDefinitions() {
+		return this._ss.get<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions`);
+	}
+
+	getBarcodeToProducts() {
+		return this._ss.get<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products`);
 	}
 }

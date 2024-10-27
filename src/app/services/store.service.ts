@@ -163,7 +163,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V663.8';
+	VersionNumber = 'V663.9';
 
 	SaveTeudotDohot = null;
 
@@ -251,6 +251,8 @@ export class StoreService {
 
 	environmentApiUrl = window.location.href.split(':')[0] == 'http' && !this.isLocalhost ? environment.HTTP.api_url : environment.HTTPS.api_url;
 	environmentMockApiUrl = environment.HTTP.api_url;
+
+	isDevelopment = environment.development;
 
 	isOnline = true;
 	onlineObs$: Observable<Event>;
@@ -709,7 +711,7 @@ export class StoreService {
 		if (agent) {
 			path += `/${agent}`;
 		}
-		if (environment.development) {
+		if (this.isDevelopment) {
 			return this.getMock<GroupGoals>(path);
 		}
 		return this.get<GroupGoals>(path);
@@ -717,7 +719,7 @@ export class StoreService {
 
 	// not implemented
 	getGoalsGroupsCustomAgents(agents, cm = 1) {
-		if (environment.development) {
+		if (this.isDevelopment) {
 			return this.postMock<GroupGoals>(`mobil/goals/groups`, { agents });
 		}
 		return this.post<GroupGoalsUpdated>(`mobil/goals/groups`, { agents });
@@ -1602,6 +1604,10 @@ export class StoreService {
 			endpoint += '-only-assigned/' + this.AgentIdConnected;
 		}
 
+		if (this.isDevelopment) {
+			return this.getMock<LikutMainSQL>(endpoint);
+		}
+
 		return this.get<LikutMainSQL>(endpoint);
 	}
 
@@ -1673,7 +1679,13 @@ export class StoreService {
 		return this.post<LikutKabalaSubSQL>(`mobil/likut/get-all-sub-for-mekabel`, { TeudaNum, TeudaType });
 	}
 	getLikutByTeudaNumSub(TeudaNum: string[]) {
+		if (this.isDevelopment) {
+			return this.postMock<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
+		}
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
+	}
+	getLikutByTeudaNumSubMock(TeudaNum: string[]) {
+		return this.postMock<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
 	}
 	getLikutByTeudaNumSubHistory(TeudaNum: string[]) {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub-history`, { TeudaNum });
