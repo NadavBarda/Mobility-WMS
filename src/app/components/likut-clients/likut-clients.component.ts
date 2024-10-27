@@ -520,6 +520,47 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 					// get suppliers after SQL table built
 				}
 
+				if (this._ss.CustomerInformation.LikutScanner !== '0') {
+					await new Promise<void>((resolve, reject) => {
+						this._likut
+							.getBarcodeDefinitions()
+							.pipe(
+								catchError(() => throwError(() => resolve())),
+								takeUntil(this.destroy$),
+							)
+							.subscribe({
+								next: res => {
+									if (typeof res === 'string') return resolve();
+
+									this._likut.barcodeDefinitions$.next(res.recordset);
+
+									localStorage.setItem('barcodeDefinitions', compress(JSON.stringify(res.recordset)));
+
+									resolve();
+								},
+							});
+					});
+					await new Promise<void>((resolve, reject) => {
+						this._likut
+							.getBarcodeToProducts()
+							.pipe(
+								catchError(() => throwError(() => resolve())),
+								takeUntil(this.destroy$),
+							)
+							.subscribe({
+								next: res => {
+									if (typeof res === 'string') return resolve();
+
+									this._likut.barcodeToProducts$.next(res.recordset);
+
+									localStorage.setItem('barcodeToProducts', compress(JSON.stringify(res.recordset)));
+
+									resolve();
+								},
+							});
+					});
+				}
+
 				this.status$.next(updateNearFinish);
 				this._loading.changeMessageBackToDefault();
 
@@ -643,77 +684,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 						if (typeof res === 'string') return resolve();
 
 						this.allTeudotNewRoute = res.recordset;
-
-						if (this.isDevelopment) {
-							console.log('adding lines for development');
-							this.allTeudotNewRoute = [
-								...this.allTeudotNewRoute,
-								{
-									TeudaNum: '40027',
-									TeudaType: 6,
-									Client_Id: '83293',
-									TeudaCreateDate: '2024-10-20T00:00:00.000Z',
-									TeudaSupplyDate: '2024-10-20T00:00:00.000Z',
-									TeudaAgent: '5',
-									Client_Name: 'סטייק האוס וויטהול - חברה בע"מ (פרוזדור)',
-									User_Name: null,
-									TuedaErpDocNum: '40027',
-									Address: 'מנדלי מוכר ספרים 6',
-									City: 'תל אביב',
-									TeudaCompany: 1,
-									LikutStatus: '1',
-									MelaketName: 'שלומי',
-									CheckerName: null,
-									LikutExtra1: null,
-									LikutExtra2: null,
-									LikutDate: '2024-10-20T17:08:27.287Z',
-									LikutSignature:
-										'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAACWCAYAAAB3qaIPAAAAAXNSR0IArs4c6QAAAs9JREFUeF7t0gENAAAIwzDu3zQ+luLgozunQKjAQltMUeCAhiBVAOjUO40BmoFUAaBT7zQGaAZSBYBOvdMYoBlIFQA69U5jgGYgVQDo1DuNAZqBVAGgU+80BmgGUgWATr3TGKAZSBUAOvVOY4BmIFUA6NQ7jQGagVQBoFPvNAZoBlIFgE690xigGUgVADr1TmOAZiBVAOjUO40BmoFUAaBT7zQGaAZSBYBOvdMYoBlIFQA69U5jgGYgVQDo1DuNAZqBVAGgU+80BmgGUgWATr3TGKAZSBUAOvVOY4BmIFUA6NQ7jQGagVQBoFPvNAZoBlIFgE690xigGUgVADr1TmOAZiBVAOjUO40BmoFUAaBT7zTmAUWlAJdpuW/WAAAAAElFTkSuQmCC',
-									CheckerSignature: null,
-									LikutCheckDate: '1900-01-01T00:00:00.000Z',
-									OpenedBy: null,
-									CheckerRemark: null,
-									MelaketRemark: null,
-									AssignedTo: '501',
-									TotalLines: 3,
-									QuantitiesMatch: 0,
-									LineNum: 9,
-									Filter: '501 - איציק',
-								},
-								{
-									TeudaNum: '40057',
-									TeudaType: 6,
-									Client_Id: '83293',
-									TeudaCreateDate: '2024-10-20T00:00:00.000Z',
-									TeudaSupplyDate: '2024-10-20T00:00:00.000Z',
-									TeudaAgent: '5',
-									Client_Name: 'סטייק האוס וויטהול - חברה בע"מ (פרוזדור)',
-									User_Name: null,
-									TuedaErpDocNum: '40057',
-									Address: 'מנדלי מוכר ספרים 6',
-									City: 'תל אביב',
-									TeudaCompany: 1,
-									LikutStatus: '1',
-									MelaketName: 'שלומי',
-									CheckerName: null,
-									LikutExtra1: null,
-									LikutExtra2: null,
-									LikutDate: '2024-10-20T17:08:27.293Z',
-									LikutSignature:
-										'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAACWCAYAAAB3qaIPAAAAAXNSR0IArs4c6QAAAs9JREFUeF7t0gENAAAIwzDu3zQ+luLgozunQKjAQltMUeCAhiBVAOjUO40BmoFUAaBT7zQGaAZSBYBOvdMYoBlIFQA69U5jgGYgVQDo1DuNAZqBVAGgU+80BmgGUgWATr3TGKAZSBUAOvVOY4BmIFUA6NQ7jQGagVQBoFPvNAZoBlIFgE690xigGUgVADr1TmOAZiBVAOjUO40BmoFUAaBT7zQGaAZSBYBOvdMYoBlIFQA69U5jgGYgVQDo1DuNAZqBVAGgU+80BmgGUgWATr3TGKAZSBUAOvVOY4BmIFUA6NQ7jQGagVQBoFPvNAZoBlIFgE690xigGUgVADr1TmOAZiBVAOjUO40BmoFUAaBT7zTmAUWlAJdpuW/WAAAAAElFTkSuQmCC',
-									CheckerSignature: null,
-									LikutCheckDate: '1900-01-01T00:00:00.000Z',
-									OpenedBy: null,
-									CheckerRemark: null,
-									MelaketRemark: null,
-									AssignedTo: '501',
-									TotalLines: 1,
-									QuantitiesMatch: 0,
-									LineNum: 9,
-									Filter: '501 - איציק',
-								},
-							];
-						}
 
 						resolve();
 					},
@@ -1634,127 +1604,12 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 			const teudanums = Object.keys(task.teudot);
 
-			if (!this.isDevelopment) {
-				const likutSub = await this.getOneTaskFromLikutSub(teudanums);
+			const likutSub = await this.getOneTaskFromLikutSub(teudanums);
 
-				this._likut.resetLikutState();
+			this._likut.resetLikutState();
 
-				this._likut.likutOpenedNewRoutesState = { task, sub: likutSub };
-			} else {
-				this._likut.resetLikutState();
+			this._likut.likutOpenedNewRoutesState = { task, sub: likutSub };
 
-				console.log('adding lines for development');
-
-				this._likut.likutOpenedNewRoutesState = {
-					task,
-					sub: [
-						{
-							TeudaNum: '40027',
-							TeudaType: 6,
-							ProductId: '8888',
-							TeudaLineNum: 3,
-							ProductName: 'המעושנת',
-							TeudaQuantity: 1.0,
-							TeudaPackQuantity: 0.0,
-							TeudaBonusQuantity: 0.0,
-							TeudaBonusPackQuantity: 0.0,
-							TeudaItemRemark: null,
-							Amount: 0,
-							Arizot: 0,
-							TeudaUnitPerPack: 1.0,
-							PicName: null,
-							Stock: 0.0,
-							ItemPack: 1.0,
-							LStatus: '0',
-							LikutQty: 2.255,
-							LikutExtra1: null,
-							LikutExtra2: null,
-							LikutPackQty: 1.0,
-							LikutPrice: 0.0,
-							Barcode: '996256',
-							TeudaPrice: null,
-						},
-						{
-							TeudaNum: '40027',
-							TeudaType: 6,
-							ProductId: '80124',
-							TeudaLineNum: 1,
-							ProductName: 'גדולים כדורי מוצרלה גדולים',
-							TeudaQuantity: 2.0,
-							TeudaPackQuantity: 0.0,
-							TeudaBonusQuantity: 0.0,
-							TeudaBonusPackQuantity: 0.0,
-							TeudaItemRemark: null,
-							Amount: 0,
-							Arizot: 0,
-							TeudaUnitPerPack: 1.0,
-							PicName: null,
-							Stock: 0.0,
-							ItemPack: 1.0,
-							LStatus: '0',
-							LikutQty: 4.0,
-							LikutExtra1: null,
-							LikutExtra2: null,
-							LikutPackQty: 2.0,
-							LikutPrice: 0.0,
-							Barcode: null,
-							TeudaPrice: null,
-						},
-						{
-							TeudaNum: '40057',
-							TeudaType: 6,
-							ProductId: '1234447',
-							TeudaLineNum: 1,
-							ProductName: 'גאודה',
-							TeudaQuantity: 2.0,
-							TeudaPackQuantity: 0.0,
-							TeudaBonusQuantity: 0.0,
-							TeudaBonusPackQuantity: 0.0,
-							TeudaItemRemark: null,
-							Amount: 0,
-							Arizot: 0,
-							TeudaUnitPerPack: 1.0,
-							PicName: null,
-							Stock: 0.0,
-							ItemPack: 1.0,
-							LStatus: '0',
-							LikutQty: 0.0,
-							LikutExtra1: null,
-							LikutExtra2: null,
-							LikutPackQty: 0.0,
-							LikutPrice: 0.0,
-							Barcode: '996270',
-							TeudaPrice: null,
-						},
-						{
-							TeudaNum: '40027',
-							TeudaType: 6,
-							ProductId: '1234447',
-							TeudaLineNum: 2,
-							ProductName: 'גאודה',
-							TeudaQuantity: 6.0,
-							TeudaPackQuantity: 0.0,
-							TeudaBonusQuantity: 0.0,
-							TeudaBonusPackQuantity: 0.0,
-							TeudaItemRemark: null,
-							Amount: 0,
-							Arizot: 0,
-							TeudaUnitPerPack: 1.0,
-							PicName: null,
-							Stock: 0.0,
-							ItemPack: 1.0,
-							LStatus: '0',
-							LikutQty: 0.0,
-							LikutExtra1: null,
-							LikutExtra2: null,
-							LikutPackQty: 0.0,
-							LikutPrice: 0.0,
-							Barcode: '996270',
-							TeudaPrice: null,
-						},
-					],
-				};
-			}
 			if (!this.isDevelopment) {
 				await this.markLikutAsOpened(task);
 			}
