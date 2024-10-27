@@ -2659,7 +2659,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
 			this.Teuda();
 		} else {
-			if (this._client.canPassObligoCheck({ addToCalculation: this.TotalSumOAllOrder })) {
+			// if (this._client.canPassObligoCheck({ addToCalculation: this.TotalSumOAllOrder })) {
+			if (this._client.canPassObligoCheck({ addToCalculation: this.CustDiscountShowVat || this.TotalSumOAllOrderPlusVat || this.TotalSumOAllOrder })) {
 				this.Teuda();
 			} else {
 				if (this._ss.OneClientInfo.BCO === 1 && !this.blockBeforeSendTeudaIfObligoWarning) {
@@ -3324,7 +3325,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
 			this.TeudaOne();
 		} else {
-			if (this._client.canPassObligoCheck({ addToCalculation: this.TotalSumOAllOrder })) {
+			// if (this._client.canPassObligoCheck({ addToCalculation: this.TotalSumOAllOrder })) {
+			if (this._client.canPassObligoCheck({ addToCalculation: this.CustDiscountShowVat || this.TotalSumOAllOrderPlusVat || this.TotalSumOAllOrder })) {
 				this.TeudaOne();
 			} else {
 				if (this._ss.OneClientInfo.BCO === 1) {
