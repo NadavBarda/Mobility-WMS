@@ -3987,6 +3987,9 @@
 												<!-- <div class="order-product__item-count-text">מלאי</div> -->
 												<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': product.Stock <= 0 }">
 													{{ (showTranslatedStock ? product.Stock / product.ItemPack : product.Stock) | number : '1.0-2' : 'en-US' }}
+													<!-- <span *ngIf="hasAmlyColumn">
+														{{ mlayResponseDictionary[product.productid].Amly }}
+													</span> -->
 												</div>
 											</div>
 										</div>

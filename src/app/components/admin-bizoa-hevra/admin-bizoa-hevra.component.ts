@@ -782,7 +782,7 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 	}
 
 	public SearchClient() {
-		const pattern = new RegExp(this.form.controls['ClientSearch'].value.replace(/[\/*\+\-\?,]/g, ''), 'i');
+		const pattern = new RegExp(this.form.controls.ClientSearch.value.replace(/[\/*\+\-\?,]/g, ''), 'i');
 
 		this.AgentsSalesAllFourth = this.AllClientsSearch.filter(client => client.Client_Name.toString().match(pattern)?.length);
 

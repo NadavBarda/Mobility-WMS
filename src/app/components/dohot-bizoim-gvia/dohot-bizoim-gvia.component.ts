@@ -23,7 +23,10 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 	showFilterPopup = false;
 	searchActive = false;
 
-	public form: FormGroup;
+	public form = this._fb.group({
+		ClientSearch: ['', Validators.required],
+		Company: ['', Validators.required],
+	});
 	public AllProducts;
 	public AllProductsSearch;
 	public Bizoim = [];
@@ -101,12 +104,6 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 		}
 
 		window.scrollTo(0, 0);
-
-		this.form = this._fb.group({
-			ClientSearch: ['', Validators.required],
-			Company: ['', Validators.required],
-		});
-
 		if (this.admin) this.admin = JSON.parse(this.admin);
 
 		if (this.admin && this.isInAdminPage) {
@@ -502,7 +499,7 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 		this.SelectedMonth = [];
 
 		for (let x = 0; x < this.MonthCompany.length; x++) {
-			if (this.MonthCompany[x].cm === JSON.parse(this.form.controls['Company'].value)) {
+			if (this.MonthCompany[x].cm === JSON.parse(this.form.controls.Company.value)) {
 				this.SelectedMonth.push(this.MonthCompany[x]);
 			}
 		}
@@ -524,39 +521,39 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 	public SearchClient() {
 		this.SelectedMonth = [];
 
-		if (this.form.controls['ClientSearch'].value === '' || this.form.controls['ClientSearch'].value.length === 0) {
+		if (this.form.controls.ClientSearch.value === '' || this.form.controls.ClientSearch.value.length === 0) {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				this.SelectedMonth.push(this.AllClientsSearch[x]);
 			}
 		}
-		if (this.form.controls['ClientSearch'].value.length === 1) {
+		if (this.form.controls.ClientSearch.value.length === 1) {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				if (
-					this.AllClientsSearch[x].Client_Name.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1) ||
-					this.AllClientsSearch[x].ClientId.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1)
+					this.AllClientsSearch[x].Client_Name.toString().slice(0, 1) === this.form.controls.ClientSearch.value.toString().slice(0, 1) ||
+					this.AllClientsSearch[x].ClientId.toString().slice(0, 1) === this.form.controls.ClientSearch.value.toString().slice(0, 1)
 				) {
 					this.SelectedMonth.push(this.AllClientsSearch[x]);
 				}
 			}
 		}
-		if (this.form.controls['ClientSearch'].value.length === 2) {
+		if (this.form.controls.ClientSearch.value.length === 2) {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				if (
-					this.AllClientsSearch[x].Client_Name.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2) ||
-					this.AllClientsSearch[x].ClientId.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2)
+					this.AllClientsSearch[x].Client_Name.toString().slice(0, 2) === this.form.controls.ClientSearch.value.toString().slice(0, 2) ||
+					this.AllClientsSearch[x].ClientId.toString().slice(0, 2) === this.form.controls.ClientSearch.value.toString().slice(0, 2)
 				) {
 					this.SelectedMonth.push(this.AllClientsSearch[x]);
 				}
 			}
 		}
-		if (this.form.controls['ClientSearch'].value.length > 2) {
+		if (this.form.controls.ClientSearch.value.length > 2) {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				for (let z = 0; z < 50; z++) {
 					if (
-						this.AllClientsSearch[x].Client_Name.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) ===
-							this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length) ||
-						this.AllClientsSearch[x].ClientId.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) ===
-							this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length)
+						this.AllClientsSearch[x].Client_Name.toString().slice(z, this.form.controls.ClientSearch.value.length + z) ===
+							this.form.controls.ClientSearch.value.toString().slice(0, this.form.controls.ClientSearch.value.length) ||
+						this.AllClientsSearch[x].ClientId.toString().slice(z, this.form.controls.ClientSearch.value.length + z) ===
+							this.form.controls.ClientSearch.value.toString().slice(0, this.form.controls.ClientSearch.value.length)
 					) {
 						let data = this.SelectedMonth.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
 						if (data === undefined) {

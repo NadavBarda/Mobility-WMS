@@ -22,3 +22,10 @@
 
 
 ערך F - במידה ולא ריק (NULL), דורס ערך שנסרק מהברקוד, ושותל אותו.
+
+barcode logic -
+incoming barcode scanned by user, not relating to product's ItemBarcode.
+Loc's are 1-indexed. scanned barcode length must match definition length.
+number scans, join tokef.
+Show to user their history of scans, with the ability to delete.
+Insert into table [LikutSubScans]

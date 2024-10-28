@@ -2,7 +2,7 @@ import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil, combineLatest, map, take } from 'rxjs';
+import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil, combineLatest, map, take, startWith } from 'rxjs';
 import { Bizoim, BizoimClient, BizoimClientResponse, BizoimConcentrated, BizoimConcentratedClients } from 'src/app/Interfaces/agent-sales-quantities';
 
 import { StoreService } from 'src/app/services/store.service';
@@ -35,7 +35,8 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	};
 
 	form = this.fb.group({
-		Search: [''],
+		SearchProduct: [''],
+		SearchClient: [''],
 		from: [new Date(date), Validators.required],
 		to: [new Date(date), Validators.required],
 		Agent: [null],
@@ -50,9 +51,9 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	Bizoim$ = new BehaviorSubject<Bizoim[]>(this.Bizoim);
 	BizoimClients: BizoimClientResponse[] = [];
 	BizoimClients$ = new BehaviorSubject<BizoimClient[]>([]);
-	BizoimClientsDisplay$ = this.BizoimClients$.pipe(
-		map(clients =>
-			Object.values<BizoimClient>(
+	BizoimClientsDisplay$ = combineLatest([this.BizoimClients$, this.form.controls.SearchClient.valueChanges.pipe(startWith(''))]).pipe(
+		map(([clients, search]) => {
+			let grouped = Object.values<BizoimClient>(
 				clients.reduce((acc, curr) => {
 					acc[curr.ClientId + (curr.AgentId || '')] ||= {
 						ClientId: curr.ClientId,
@@ -71,8 +72,16 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 					return acc;
 				}, {} as Record<string, BizoimClient>),
-			),
-		),
+			);
+
+			const searchValue = search?.toLowerCase().trim();
+
+			if (searchValue?.length) {
+				grouped = grouped.filter(c => c.Client_Name.toLowerCase().includes(searchValue) || c.ClientId.toLowerCase().includes(searchValue));
+			}
+
+			return grouped;
+		}),
 		map(clients => clients.map(c => ({ ...c, AvgPrice: c.totsum / c.totqty }))),
 	);
 	BizoimTeudot$ = new BehaviorSubject<TDashDocSub[]>([]);
@@ -233,7 +242,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 		this._ss.UserNameConnected = localStorage.getItem('UserName');
 		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
-		this.form.controls['Search'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
+		this.form.controls.SearchProduct.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
 			if (val) {
 				const splitValue = val.split(' ').map(v => v.toLowerCase());
 				const arr = [];
@@ -260,8 +269,6 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 						arr.push(this.Bizoim[i]);
 					}
 				}
-
-				// const
 
 				this.Bizoim$.next(arr);
 				this.refreshSubjects('Bizoim');
@@ -330,7 +337,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 					this.loadingMainQuery = false;
 
-					this.form.controls.Search.setValue(this.form.controls.Search.value);
+					this.form.controls.SearchProduct.setValue(this.form.controls.SearchProduct.value);
 				},
 				error: err => {
 					this.handleError();
@@ -361,7 +368,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 						this.loadingMainQuery = false;
 
-						this.form.controls.Search.setValue(this.form.controls.Search.value);
+						this.form.controls.SearchProduct.setValue(this.form.controls.SearchProduct.value);
 					},
 					error: err => {
 						this.handleError();
@@ -388,7 +395,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 				this.loadingMainQuery = false;
 
-				this.form.controls.Search.setValue(this.form.controls.Search.value);
+				this.form.controls.SearchProduct.setValue(this.form.controls.SearchProduct.value);
 			},
 			error: err => {
 				this.handleError();
@@ -415,8 +422,13 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	}
 
 	SearchClear() {
-		if (this.form.controls['Search'].value) {
-			this.form.controls['Search'].reset();
+		if (this.First) {
+			this.form.controls.SearchProduct.reset();
+			this.refreshSubjects('Bizoim');
+		}
+		if (this.Second) {
+			this.form.controls.SearchClient.reset();
+			this.refreshSubjects('BizoimClients');
 		}
 
 		this.clearEverything();
@@ -425,20 +437,20 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	//TODO refactor into two different methods
 
 	clearEverything() {
-		this.Bizoim$.next(this.Bizoim);
+		// this.Bizoim$.next(this.Bizoim);
 
-		this.refreshSubjects('Bizoim');
+		// this.refreshSubjects('Bizoim');
 	}
 
-	public ChangeCompany() {
-		this.Bizoim = [];
+	// public ChangeCompany() {
+	// 	this.Bizoim = [];
 
-		for (let x = 0; x < this.BizoimCompany.length; x++) {
-			if (this.BizoimCompany[x].COMPANY === JSON.parse(this.form.controls['Company'].value)) {
-				this.Bizoim.push(this.BizoimCompany[x]);
-			}
-		}
-	}
+	// 	for (let x = 0; x < this.BizoimCompany.length; x++) {
+	// 		if (this.BizoimCompany[x].COMPANY === JSON.parse(this.form.controls.Company.value)) {
+	// 			this.Bizoim.push(this.BizoimCompany[x]);
+	// 		}
+	// 	}
+	// }
 
 	compareProductWithClients(productidOrClientID: string) {
 		if (this.isOrders && !this.hasGetAgentOrdersNextQuery) return;
@@ -577,6 +589,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 			this.Second = false;
 			this.First = true;
 			this.BizoimClients$.next([]);
+			this.form.controls.SearchClient.reset();
 			this.refreshSubjects('Bizoim');
 			setTimeout(() => {
 				window.scrollTo(0, this.FirstScrollY);
@@ -768,7 +781,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 		let arrOverride: Bizoim[] | BizoimClient[];
 
-		if (this.form.controls.Search.value) {
+		if (this.form.controls.SearchProduct.value) {
 			if (this.First) arrOverride = this.Bizoim$.getValue();
 			if (this.Second) arrOverride = this.BizoimClients$.getValue();
 		}

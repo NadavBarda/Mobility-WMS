@@ -123,7 +123,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 							alert('ישנה תקלה,אנא נסה שנית מאוחר יותר - ביקור נשמר');
 							this.Loading = false;
 
-							const ResonID = Array.isArray(this.form.controls['Reason'].value) ? this.form.controls['Reason'].value[0] : this.form.controls['Reason'].value;
+							const ResonID = Array.isArray(this.form.controls.Reason.value) ? this.form.controls.Reason.value[0] : this.form.controls.Reason.value;
 
 							var newSave = {
 								VisitID: this.NewCartBikor,
@@ -146,7 +146,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 					err => {
 						alert('ישנה תקלה,אנא נסה שנית מאוחר יותר - ביקור נשמר');
 						this.Loading = false;
-						const ResonID = Array.isArray(this.form.controls['Reason'].value) ? this.form.controls['Reason'].value[0] : this.form.controls['Reason'].value;
+						const ResonID = Array.isArray(this.form.controls.Reason.value) ? this.form.controls.Reason.value[0] : this.form.controls.Reason.value;
 						var newSave = {
 							VisitID: this.NewCartBikor,
 							ClientID: this._ss.OneClientInfo.ClientId,
@@ -255,11 +255,11 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 		this.Loading = true;
 
-		this.StatusRemark = this.form.controls['Report'].value;
+		this.StatusRemark = this.form.controls.Report.value;
 
 		if (this.canSelectMultipleReasons && this.form.controls.Reason.value?.length) {
-			const statusRemarkReasonsText = 'סיבות שנבחרו: ' + (this.form.controls['Reason'].value as unknown as string[]).map(id => this.Reasons.find(r => r.rid === id)?.rds).join(', ') + '.';
-			const id = this.form.controls['Reason'].value[0];
+			const statusRemarkReasonsText = 'סיבות שנבחרו: ' + (this.form.controls.Reason.value as unknown as string[]).map(id => this.Reasons.find(r => r.rid === id)?.rds).join(', ') + '.';
+			const id = this.form.controls.Reason.value[0];
 			this.ReasonRemark = this.Reasons.find(r => r.rid === id)?.rds ?? '';
 			if (this.ReasonRemark) {
 				this.StatusRemark = statusRemarkReasonsText + ' ' + this.StatusRemark;
@@ -273,7 +273,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this.form.controls['Reason'].value === '5' && this.form.controls['Report'].value.length === 0) {
+		if (this.form.controls.Reason.value === '5' && this.form.controls.Report.value.length === 0) {
 			alert('חייב להכניס פירוט אי מכירה');
 			this.Loading = false;
 			return;
@@ -285,7 +285,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 		this.NewCartBikor = this.NewCartBikor + '000' + this._ss.AgentIdConnected;
 
-		const ResonID = Array.isArray(this.form.controls['Reason'].value) ? this.form.controls['Reason'].value[0] : this.form.controls['Reason'].value;
+		const ResonID = Array.isArray(this.form.controls.Reason.value) ? this.form.controls.Reason.value[0] : this.form.controls.Reason.value;
 
 		this.BikorString = {
 			Enter: this.KnisaTime,
@@ -339,7 +339,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 							alert('ישנה תקלה,אנא נסה שנית');
 							this.Loading = false;
 
-							const ResonID = Array.isArray(this.form.controls['Reason'].value) ? this.form.controls['Reason'].value[0] : this.form.controls['Reason'].value;
+							const ResonID = Array.isArray(this.form.controls.Reason.value) ? this.form.controls.Reason.value[0] : this.form.controls.Reason.value;
 
 							var save = {
 								VisitID: this.NewCartBikor,
@@ -362,7 +362,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 					err => {
 						alert('ישנה תקלה,אנא נסה שנית');
 						this.Loading = false;
-						const ResonID = Array.isArray(this.form.controls['Reason'].value) ? this.form.controls['Reason'].value[0] : this.form.controls['Reason'].value;
+						const ResonID = Array.isArray(this.form.controls.Reason.value) ? this.form.controls.Reason.value[0] : this.form.controls.Reason.value;
 						var save = {
 							VisitID: this.NewCartBikor,
 							ClientID: this._ss.OneClientInfo.ClientId,

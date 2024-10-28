@@ -18,7 +18,17 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 	searchActive = false;
 	history = history;
 
-	public form: FormGroup;
+	public form = this._fb.group({
+		ProductSearch: ['', Validators.required],
+		SectionSearch: ['', Validators.required],
+		Yehidot: ['', Validators.required],
+		Arizot: ['', Validators.required],
+		ChangePrice: ['', Validators.required],
+		ChangeDiscount: ['', Validators.required],
+		HearaForProduct: ['', Validators.required],
+		Bonus: ['', Validators.required],
+		BonusArizot: ['', Validators.required],
+	});
 	public AllProducts;
 	public AllProductsSearch;
 
@@ -62,20 +72,6 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
 			}
 		}
-		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-
-		this.form = this._fb.group({
-			ProductSearch: ['', Validators.required],
-			SectionSearch: ['', Validators.required],
-			Yehidot: ['', Validators.required],
-			Arizot: ['', Validators.required],
-			ChangePrice: ['', Validators.required],
-			ChangeDiscount: ['', Validators.required],
-			HearaForProduct: ['', Validators.required],
-			Bonus: ['', Validators.required],
-			BonusArizot: ['', Validators.required],
-		});
-
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
 			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
@@ -248,7 +244,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 
 		this.AllProducts = [];
 
-		const prodSearch = this.form.controls['ProductSearch'].value?.toLowerCase?.();
+		const prodSearch = this.form.controls.ProductSearch.value?.toLowerCase?.();
 
 		if (!prodSearch) {
 			for (let x = 0; x < this.AllProductsSearch.length; x++) {

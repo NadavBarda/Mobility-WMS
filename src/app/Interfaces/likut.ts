@@ -581,13 +581,25 @@ export type LikutProductBarcode = {
 	IdFromBarcode: string;
 	BarcodeDefId: number;
 	BarcodeLen: number;
-	QTYDefault: any;
-	QTYPackDefault: any;
+	QTYDefault: number | null;
+	QTYPackDefault: number | null;
 };
 
 export type LikutProductBarcodeWithDefinition = { productWithBarcode: LikutProductBarcode } & { definition: LikutBarcodeDefinition };
 
-export type LikutBarcodeScanWithAfterDefinitionAdapter = {
+export type LikutBarcodeScanItem = {
+	timestamp: number;
+	rowId: number;
+	scanNum: number;
+	productId: string;
+	qty: number;
+	tokef: string | null;
+	packId: number | null;
+	packQty: number | null;
+	packageSug: number | null;
+};
+
+export type LikutBarcodeScanWithNeccessarySQLColumns = {
 	DocId: string;
 	RowId: number;
 	ProductId: string;
@@ -595,7 +607,7 @@ export type LikutBarcodeScanWithAfterDefinitionAdapter = {
 	ScanTime: Date;
 	QTY: number;
 	Tokef: string | null;
-	PackID: string | null;
+	PackID: number | null;
 	PackQTY: number | null;
 	PackageSug: number | null;
 };

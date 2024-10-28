@@ -194,18 +194,6 @@ export class LikutService {
 	likutMekabelDoctypes$ = new BehaviorSubject<DocTypesNumToName[]>([]);
 	likutMekabelWarehouses$ = new BehaviorSubject<MekabelWarehouse[]>([]);
 
-	barcodeDefinitions$ = new BehaviorSubject<LikutBarcodeDefinition[]>([]);
-	barcodeToProducts$ = new BehaviorSubject<LikutProductBarcode[]>([]);
-
-	barcodeToProductsState$: Observable<LikutProductBarcodeWithDefinition[]> = combineLatest([this.barcodeToProducts$, this.barcodeDefinitions$]).pipe(
-		map(([barcodeToProducts, barcodeDefinitions]) => {
-			return barcodeToProducts.map(productWithBarcode => {
-				const definition = barcodeDefinitions.find(def => def.Id === productWithBarcode.BarcodeDefId);
-				return { definition, productWithBarcode };
-			});
-		}),
-	);
-
 	filters$ = new BehaviorSubject<string[]>([]);
 	filters2$ = new BehaviorSubject<string[]>([]);
 	filterFormControl = new FormControl<string[]>([], { nonNullable: true });
@@ -341,7 +329,7 @@ export class LikutService {
 		this.refreshAllAdminTypes();
 		this.handleSetupCanSeeReportsBasedOnCustomerInformation();
 		this.populateLikutExtraParameters();
-		this.getBarcodeInformationFromStorage();
+		// this.getBarcodeInformationFromStorage();
 		if (this.isLikutAppActive$.value) {
 			this.replaceTextForLikut();
 		}
@@ -366,18 +354,6 @@ export class LikutService {
 		this.hasScannerBehavior = this._ss.CustomerInformation.LikutScanner === '1';
 
 		this.showTeudaItemRemark = this._ss.CustomerInformation.LikutItemRemark === '1';
-	}
-
-	getBarcodeInformationFromStorage() {
-		const barcodeDefinitions = localStorage.getItem('barcodeDefinitions');
-		const barcodeToProducts = localStorage.getItem('barcodeToProducts');
-
-		if (barcodeDefinitions) {
-			this.barcodeDefinitions$.next(JSON.parse(decompress(barcodeDefinitions)));
-		}
-		if (barcodeToProducts) {
-			this.barcodeToProducts$.next(JSON.parse(decompress(barcodeToProducts)));
-		}
 	}
 
 	private replaceTextForLikut() {
@@ -716,38 +692,6 @@ export class LikutService {
 			} as LikutSubSQL,
 			product,
 		};
-	}
-
-	matchBarcodeToCorrectDefinition(barcode: string, productWithBarcodeDefinitions: LikutProductBarcodeWithDefinition[]): LikutProductBarcodeWithDefinition | undefined {
-		const foundProduct = productWithBarcodeDefinitions.find(({ productWithBarcode, definition }) => this.handleIsCorrectBarcodeForDefinition(barcode, definition, productWithBarcode));
-		return foundProduct;
-	}
-
-	handleIsCorrectBarcodeForDefinition(barcode: string, definition: LikutBarcodeDefinition, barcodeToProduct: LikutProductBarcode): boolean {
-		const { BarcodeLen, MakatLen, MakatLoc } = definition;
-		const { IdFromBarcode } = barcodeToProduct;
-
-		if (!BarcodeLen || !MakatLen || !MakatLoc) return false;
-
-		return barcode.length === BarcodeLen && barcode.slice(MakatLoc - 1, MakatLoc + MakatLen - 1) === IdFromBarcode;
-	}
-
-	translateBarcodeToScanInfo(payload: { definition: LikutBarcodeDefinition; barcodeToProduct: LikutProductBarcode }) {
-		const { definition, barcodeToProduct } = payload;
-
-		const tokef = null;
-		const weight = null;
-		const packs = null;
-	}
-
-	barcodeToQuantity(payload: { barcode: string; location?: number; length?: number; dot?: number }): number | null {
-		const { barcode, location, length, dot } = payload;
-		const quantity = null;
-		if (!barcode || location == null || !length || dot == null) return quantity;
-
-		const quantitySlice = barcode.slice(location, location + length);
-
-		return quantity;
 	}
 
 	handleOpenScanHistoryPopup(barcode: string) {

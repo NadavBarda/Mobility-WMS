@@ -174,7 +174,7 @@ export class DohotBizoimAgentComponent implements OnInit, OnDestroy {
 		this.Bizoim = [];
 
 		for (let x = 0; x < this.BizoimCompany.length; x++) {
-			if (this.BizoimCompany[x].cm === Number(this.form.controls['Company'].value)) {
+			if (this.BizoimCompany[x].cm === Number(this.form.controls.Company.value)) {
 				this.Bizoim.push(this.BizoimCompany[x]);
 			}
 		}

@@ -55,6 +55,7 @@ import { UserService } from 'src/app/services/user.service';
 import { ClientService } from 'src/app/services/client.service';
 import { ProductMinimumQuantitySinglesAndPacks, ProductsService } from 'src/app/services/products.service';
 import { GetImageNameFromPipe } from 'src/app/Pipes/get-image-name-from.pipe';
+import { MlayRes } from '@interfaces/mlay-res';
 // import { ProfitToColorPipe } from 'src/app/Pipes/profit-to-color.pipe';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -139,6 +140,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	Mode;
 	testpop = [];
 	stockSortDescending = false;
+	hasAmlyColumn = false;
+	mlayResponseDictionary: Record<string, MlayRes> = {};
 	LastBoughtOn = false;
 	OnMivza = false;
 	showSortPopupSanen = false;
@@ -2963,17 +2966,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) {
 					return;
 				}
-				const mlayResponseHash = res.recordset.reduce((prev, curr) => {
+				this.mlayResponseDictionary = res.recordset.reduce((prev, curr) => {
 					if (curr.it) {
 						prev[curr.it.toLowerCase()] = curr;
+					}
+					if (!this.hasAmlyColumn) {
+						this.hasAmlyColumn = curr.Amly != null;
 					}
 					return prev;
 				}, {});
 
 				for (let x = 0; x < this.AllProductsSearch.length; x++) {
 					const productid: string | number | null = this.AllProductsSearch[x].ProductId;
-					if (productid && mlayResponseHash[productid?.toString().toLowerCase()]) {
-						this.AllProductsSearch[x].Stock = mlayResponseHash[productid.toString().toLowerCase()].mly;
+					if (productid && this.mlayResponseDictionary[productid?.toString().toLowerCase()]) {
+						this.AllProductsSearch[x].Stock = this.mlayResponseDictionary[productid.toString().toLowerCase()].mly;
 					}
 				}
 
@@ -2982,8 +2988,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				for (let x = 0; x < this.AllProducts.length; x++) {
 					const productid: string | number | null = this.AllProducts[x].ProductId;
-					if (productid && mlayResponseHash[productid?.toString().toLowerCase()]) {
-						this.AllProducts[x].Stock = mlayResponseHash[productid.toString().toLowerCase()].mly;
+					if (productid && this.mlayResponseDictionary[productid?.toString().toLowerCase()]) {
+						this.AllProducts[x].Stock = this.mlayResponseDictionary[productid.toString().toLowerCase()].mly;
 					}
 				}
 

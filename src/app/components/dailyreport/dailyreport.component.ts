@@ -17,7 +17,9 @@ export class DailyreportComponent implements OnInit {
 	private fb = inject(FormBuilder);
 	constructor() {}
 
-	public form: FormGroup;
+	public form = this.fb.group({
+		Date: ['', Validators.required],
+	});
 	public Teudot;
 	public Loading = true;
 	public TeudotDetailsEach = [];
@@ -61,10 +63,6 @@ export class DailyreportComponent implements OnInit {
 		}
 
 		this._ss.CompanyNumForDuplicate = null;
-
-		this.form = this.fb.group({
-			Date: ['', Validators.required],
-		});
 
 		window.scrollTo(0, 0);
 
@@ -205,7 +203,7 @@ export class DailyreportComponent implements OnInit {
 	}
 
 	filterByDocType(doctype) {
-		this.form.controls['Date'].setValue('');
+		this.form.controls.Date.setValue('');
 		this.companyControl.reset();
 
 		this.Teudot = this.Today.filter(td => td.TeudaType === +doctype.target.value);
@@ -214,7 +212,7 @@ export class DailyreportComponent implements OnInit {
 	}
 
 	filterByCompany(company) {
-		this.form.controls['Date'].setValue('');
+		this.form.controls.Date.setValue('');
 		this.docTypeControl.reset();
 
 		this.Teudot = this.Today.filter(td => td.Company === +company.target.value);
@@ -245,7 +243,7 @@ export class DailyreportComponent implements OnInit {
 		this.TotalDay = 0;
 
 		for (let x = 0; x < this.Today.length; x++) {
-			if (this.Today[x].TeudaDate.toString().slice(0, 10) === this.form.controls['Date'].value) {
+			if (this.Today[x].TeudaDate.toString().slice(0, 10) === this.form.controls.Date.value) {
 				this.Teudot.push(this.Today[x]);
 			}
 			this._ss.Teudot = this.Teudot;

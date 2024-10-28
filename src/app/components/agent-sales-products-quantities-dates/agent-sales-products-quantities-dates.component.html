@@ -11,12 +11,22 @@
 	</div>
 	<div class="report-table__row">
 		<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
-			<form [formGroup]="form">
+			<form [formGroup]="form" *ngIf="!isConcentrated">
 				<input
+					*ngIf="First"
 					class="header__search-input"
 					type="text"
 					[placeholder]="windowWidth > 768 ? 'חפש לפי שם/קוד פריט' : 'חפש'"
-					formControlName="Search"
+					formControlName="SearchProduct"
+					id="search-Input"
+					style="text-align: center; direction: rtl"
+				/>
+				<input
+					*ngIf="Second"
+					class="header__search-input"
+					type="text"
+					[placeholder]="windowWidth > 768 ? 'חפש לפי שם/קוד לקוח' : 'חפש'"
+					formControlName="SearchClient"
 					id="search-Input"
 					style="text-align: center; direction: rtl"
 				/>
