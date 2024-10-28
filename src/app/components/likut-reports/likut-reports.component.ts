@@ -20,7 +20,6 @@ import { UtilService } from 'src/app/services/util.service';
 import { Time } from 'src/app/Utility/constants';
 import { genericSearchingFunction, genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
-// import likutConcentratedReportMock from './likut-concentrated-report-dummy-response.json';
 
 import { StorageService } from 'src/app/services/storage.service';
 import { AlertService } from 'src/app/services/alert.service';
@@ -397,15 +396,6 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	}
 
 	handleGetTruckDistributionDetails(task: TruckDistributionPODSupplied) {
-		// if (this._ss.isLocalhost) {
-		// 	//@ts-ignore
-		// 	this.openedTruckDistrbution$.next({ main: task, sub: truckDistributionSuppliedTaskMock });
-		// 	document.body.classList.add('no-scroll');
-		// 	setTimeout(() => {
-		// 		this.rightSideOfPopup.nativeElement.scrollIntoView();
-		// 	}, 0);
-		// 	return;
-		// }
 		this.pipeADestroyer(this._truckDistribution.getTruckDistributionPODSuppliedTaskForReport(task.DocNum)).subscribe({
 			next: res => {
 				if (typeof res === 'string') {
