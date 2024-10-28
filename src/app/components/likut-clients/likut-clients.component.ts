@@ -358,7 +358,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				alert(connectionError);
 
 				if (this._ss.isMovingToDohot) {
-					let route = 'dohot';
+					const route = 'dohot';
 
 					this._router.navigate([route], { replaceUrl: true });
 					return;
@@ -663,11 +663,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		if (this._likut.isMekabel) return;
 		this._ss.closeMenu();
 
-		let buildAllClients = options.buildAllClients || false;
+		const buildAllClients = options.buildAllClients || false;
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
 			let role: Parameters<typeof this._ss.getAllTeudotForLikutNewRoute>[0]['role'] = 'melaket';
-			let onlyAssigned: boolean = true;
+			let onlyAssigned = true;
 
 			if (this._likut.isCheckerAgent) {
 				role = 'checker';
@@ -703,10 +703,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	async updateLikutMekabel(options: { buildAllClients?: boolean } = {}) {
 		this._ss.closeMenu();
 
-		let buildAllClients = options.buildAllClients || false;
+		const buildAllClients = options.buildAllClients || false;
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
-			let role: Parameters<typeof this._ss.getAllTeudotForLikutMekabel>[0]['role'] = 'mekabel';
+			const role: Parameters<typeof this._ss.getAllTeudotForLikutMekabel>[0]['role'] = 'mekabel';
 			// let onlyAssigned: boolean = true;
 
 			this._ss

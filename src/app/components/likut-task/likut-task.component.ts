@@ -257,22 +257,22 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this._likut.barcodeToProductsState$.pipe(take(1)).subscribe(barcodeToProducts => {
 			const relevantProductIds = this._likut.likutOpenedNewRoutesState.sub.map(sub => sub.ProductId);
 			const relevantProducts = barcodeToProducts.filter(btp => relevantProductIds.includes(btp.productWithBarcode.ProductId));
-			let productsJoinedWithBarcodes = [];
+			// let productsJoinedWithBarcodes = [];
 
-			if (products && relevantProductIds.length && relevantProducts.length) {
-				const productsAsProduct2 = products as Product2[];
-				productsJoinedWithBarcodes = relevantProducts.map(relevant => {
-					const foundProduct = productsAsProduct2.find(
-						allProducts => allProducts.ProductId === relevant.productWithBarcode.ProductId && allProducts.ItemBarcode.length === relevant.definition.BarcodeLen,
-					);
-					if (foundProduct) {
-						return { ...relevant, ...foundProduct };
-					}
-					return null;
-				});
-			}
+			// if (products && relevantProductIds.length && relevantProducts.length) {
+			// 	const productsAsProduct2 = products as Product2[];
+			// 	productsJoinedWithBarcodes = relevantProducts.map(relevant => {
+			// 		const foundProduct = productsAsProduct2.find(
+			// 			allProducts => allProducts.ProductId === relevant.productWithBarcode.ProductId && allProducts.ItemBarcode.length === relevant.definition.BarcodeLen,
+			// 		);
+			// 		if (foundProduct) {
+			// 			return { ...relevant, foundProduct };
+			// 		}
+			// 		return null;
+			// 	});
+			// }
 
-			console.log(productsJoinedWithBarcodes);
+			console.log(relevantProducts);
 		});
 
 		this.resolveQuantityTypesParametersFromCustomerInformation();
@@ -616,7 +616,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 				const { Barcode } = display.truckTask || {};
 
-				let barcodeWithoutSpaces = (Barcode || '').replace(/\s/g, '').toLowerCase(),
+				const barcodeWithoutSpaces = (Barcode || '').replace(/\s/g, '').toLowerCase(),
 					allStrings = typeof barcodeWithoutSpaces === 'string';
 
 				// V8 optimizes this if statement, maybe
@@ -970,7 +970,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	async moveToFinishTask() {
-		let subPath = this.pageMode$.value;
+		const subPath = this.pageMode$.value;
 
 		if (!this._likut.isCheckerAgent && !this.isTruckLoading) {
 			if (this.isTruckDistribution) {
@@ -1717,7 +1717,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	getSinglesAndPacksInCurrentlyEdittedProduct(): { singles: number; packs: number } {
-		let singles = 0,
+		const singles = 0,
 			packs = 0;
 
 		if (this.isLikutMekabel) {

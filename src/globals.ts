@@ -30,4 +30,10 @@ declare global {
 		detect(image: HTMLImageElement | SVGImageElement | HTMLVideoElement | HTMLCanvasElement | ImageBitmap | Blob | ImageData): Promise<DetectedBarcode[]>;
 		getSupportedFormats(): Promise<SupportedFormats[]>;
 	}
+	// ts-lint prefer this syntax, but angular wont compile it
+	// class BarcodeDetector {
+	// 	constructor(options?: BarcodeDetectorOptions);
+	// 	detect(image: HTMLImageElement | SVGImageElement | HTMLVideoElement | HTMLCanvasElement | ImageBitmap | Blob | ImageData): Promise<DetectedBarcode[]>;
+	// 	getSupportedFormats(): Promise<SupportedFormats[]>;
+	// }
 }

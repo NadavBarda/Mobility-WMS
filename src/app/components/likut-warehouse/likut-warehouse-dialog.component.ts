@@ -306,7 +306,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 					combineLatest([this._barcode.createBarcodeStream()])
 						.pipe(takeUntil(this.destroy$))
 						.subscribe(([barcode]) => {
-							let buttonsAndText = {};
+							const buttonsAndText = {};
 							this._likutWarehouse.buttonsAndText$.pipe(take(1)).subscribe(buttonsAndText => {
 								buttonsAndText = buttonsAndText;
 							});
