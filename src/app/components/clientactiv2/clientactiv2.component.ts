@@ -150,7 +150,7 @@ export class Clientactiv2Component implements OnInit {
 		}
 
 		for (let x = 0; x < this.Reasons.length; x++) {
-			if (this.form.controls['Reason'].value === this.Reasons[x].rid) {
+			if (this.form.controls.Reason.value === this.Reasons[x].rid) {
 				this.ReasonRemark = this.Reasons[x].rds;
 				break;
 			}
@@ -167,7 +167,7 @@ export class Clientactiv2Component implements OnInit {
 
 		this.Loading = true;
 
-		this.StatusRemark = this.form.controls['Report'].value;
+		this.StatusRemark = this.form.controls.Report.value;
 
 		let intDate = +new Date();
 
@@ -201,7 +201,7 @@ export class Clientactiv2Component implements OnInit {
 				.BikorConfirmnew({
 					VisitID: this.NewCartBikor,
 					ClientID: this._ss.OneClientInfo.ClientId,
-					ResonID: this.form.controls['Reason'].value,
+					ResonID: this.form.controls.Reason.value,
 					Remark: this.StatusRemark,
 					PicName: '0',
 					company: this._ss.OneClientInfo.company,

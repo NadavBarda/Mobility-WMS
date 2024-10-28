@@ -1,4 +1,4 @@
-import setup from './app/Helpers/spec_helper.spec';
+// import setup from './app/Helpers/spec_helper.spec';
 // setup()
 export const CustomerInformationGolSahar = {
 	CustNum: '20490',

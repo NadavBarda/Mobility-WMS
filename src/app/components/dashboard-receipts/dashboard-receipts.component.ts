@@ -325,13 +325,13 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 
 	handleDateChange(val) {
 		if (val == 'from') {
-			this.dateInvalid = this.form.controls['FromDate'].invalid || this.form.controls['ToDate'].invalid;
+			this.dateInvalid = this.form.controls.FromDate.invalid || this.form.controls.ToDate.invalid;
 		} else {
-			if (!this.form.controls['FromDate'].value || new Date(this.form.controls['FromDate'].value).getTime() > new Date(this.form.controls['ToDate'].value).getTime()) {
-				const msg = !this.form.controls['FromDate'].value ? "ערך 'מתאריך' אינו תקין" : "ערך 'עד תאריך' אינו יכול להיות קטן מערך 'מתאריך'";
+			if (!this.form.controls.FromDate.value || new Date(this.form.controls.FromDate.value).getTime() > new Date(this.form.controls.ToDate.value).getTime()) {
+				const msg = !this.form.controls.FromDate.value ? "ערך 'מתאריך' אינו תקין" : "ערך 'עד תאריך' אינו יכול להיות קטן מערך 'מתאריך'";
 				alert(msg);
 				this.dateInvalid = true;
-				this.form.controls['ToDate'].reset();
+				this.form.controls.ToDate.reset();
 			} else {
 				this.dateInvalid = false;
 			}
@@ -378,14 +378,14 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 	}
 
 	SearchClear() {
-		if (this.form.controls['Search'].value) {
-			this.form.controls['Search'].reset();
+		if (this.form.controls.Search.value) {
+			this.form.controls.Search.reset();
 		} else {
-			this.form.controls['Status'].reset();
-			this.form.controls['DocType'].reset();
-			this.form.controls['Agent'].reset();
-			this.form.controls['FromDate'].reset();
-			this.form.controls['ToDate'].reset();
+			this.form.controls.Status.reset();
+			// this.form.controls.DocType.reset();
+			this.form.controls.Agent.reset();
+			this.form.controls.FromDate.reset();
+			this.form.controls.ToDate.reset();
 
 			this.clearEverything();
 		}

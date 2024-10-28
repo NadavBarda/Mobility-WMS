@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ChangeDetectionStrategy, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
@@ -43,6 +43,7 @@ import { ReceiptsService } from 'src/app/services/receipts.service';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { ClosePopupValues } from '../new-receipt/new-receipt.component';
 import { LOGO_TO_DISPLAY } from 'src/startup';
+import { LikutScanService } from '@services/likut-scan.service';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';
@@ -61,6 +62,7 @@ type clientId = string;
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LikutClientsComponent implements OnInit, OnDestroy {
+	private _likutScan = inject(LikutScanService);
 	constructor(
 		public _ss: StoreService,
 		public _fb: FormBuilder,
@@ -358,7 +360,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				alert(connectionError);
 
 				if (this._ss.isMovingToDohot) {
-					let route = 'dohot';
+					const route = 'dohot';
 
 					this._router.navigate([route], { replaceUrl: true });
 					return;
@@ -515,50 +517,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 								},
 							});
 					});
-
-					// get warehouses after SQL table built
-					// get suppliers after SQL table built
 				}
 
 				if (this._ss.CustomerInformation.LikutScanner !== '0') {
-					await new Promise<void>((resolve, reject) => {
-						this._likut
-							.getBarcodeDefinitions()
-							.pipe(
-								catchError(() => throwError(() => resolve())),
-								takeUntil(this.destroy$),
-							)
-							.subscribe({
-								next: res => {
-									if (typeof res === 'string') return resolve();
-
-									this._likut.barcodeDefinitions$.next(res.recordset);
-
-									localStorage.setItem('barcodeDefinitions', compress(JSON.stringify(res.recordset)));
-
-									resolve();
-								},
-							});
-					});
-					await new Promise<void>((resolve, reject) => {
-						this._likut
-							.getBarcodeToProducts()
-							.pipe(
-								catchError(() => throwError(() => resolve())),
-								takeUntil(this.destroy$),
-							)
-							.subscribe({
-								next: res => {
-									if (typeof res === 'string') return resolve();
-
-									this._likut.barcodeToProducts$.next(res.recordset);
-
-									localStorage.setItem('barcodeToProducts', compress(JSON.stringify(res.recordset)));
-
-									resolve();
-								},
-							});
-					});
+					await this._likutScan.handleGetBarcodeDefinitions(this.destroy$);
+					await this._likutScan.handleGetBarcodeToProducts(this.destroy$);
 				}
 
 				this.status$.next(updateNearFinish);
@@ -663,11 +626,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		if (this._likut.isMekabel) return;
 		this._ss.closeMenu();
 
-		let buildAllClients = options.buildAllClients || false;
+		const buildAllClients = options.buildAllClients || false;
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
 			let role: Parameters<typeof this._ss.getAllTeudotForLikutNewRoute>[0]['role'] = 'melaket';
-			let onlyAssigned: boolean = true;
+			let onlyAssigned = true;
 
 			if (this._likut.isCheckerAgent) {
 				role = 'checker';
@@ -703,10 +666,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	async updateLikutMekabel(options: { buildAllClients?: boolean } = {}) {
 		this._ss.closeMenu();
 
-		let buildAllClients = options.buildAllClients || false;
+		const buildAllClients = options.buildAllClients || false;
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
-			let role: Parameters<typeof this._ss.getAllTeudotForLikutMekabel>[0]['role'] = 'mekabel';
+			const role: Parameters<typeof this._ss.getAllTeudotForLikutMekabel>[0]['role'] = 'mekabel';
 			// let onlyAssigned: boolean = true;
 
 			this._ss

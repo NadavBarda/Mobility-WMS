@@ -135,9 +135,9 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		// Adjust column width by longest num
 		this.longestTeudaNum = Math.max(...this.OneClientInfoDebt.map(debt => debt.DebtDocNum.length));
 
-		this.form.controls['DueMonth'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: string | null) => {
+		this.form.controls.DueMonth.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: string | null) => {
 			if (val) {
-				this.form.controls['CreateMonth'].reset();
+				this.form.controls.CreateMonth.reset();
 
 				document.querySelectorAll('input[type="checkbox"]').forEach((chkbx: HTMLInputElement) => {
 					chkbx.checked = false;
@@ -152,9 +152,9 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 			}
 		});
 
-		this.form.controls['CreateMonth'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: string | null) => {
+		this.form.controls.CreateMonth.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: string | null) => {
 			if (val) {
-				this.form.controls['DueMonth'].reset();
+				this.form.controls.DueMonth.reset();
 
 				// for (const debt of this.DebtArray){
 				//   document.getElementById('hov' + debt.DebtDocNum).style.color = "black"

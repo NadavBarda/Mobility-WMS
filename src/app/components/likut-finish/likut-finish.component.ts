@@ -494,7 +494,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		if (!this.signaturePad) return;
 
 		this.isSendingOrder = true;
-		let { name, remarks } = this.form.value;
+		const { name, remarks } = this.form.value;
 
 		if (this.isNewTask) {
 			if (this.form.invalid) {

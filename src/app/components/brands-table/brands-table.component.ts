@@ -191,18 +191,6 @@ export class BrandsTableComponent implements OnInit, OnDestroy {
 
 	// }
 
-	// public ChangeCompany() {
-
-	//   this.Bizoim = []
-
-	//   for (let x = 0; x < this.BizoimCompany.length; x++) {
-	//     if (this.BizoimCompany[x].cm === JSON.parse(this.form.controls['Company'].value)) {
-	//       this.Bizoim.push(this.BizoimCompany[x])
-	//     }
-	//   }
-	//   // this.refreshSubjects('bizoim')
-
-	// }
 
 	First = true;
 	Second = false;

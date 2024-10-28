@@ -37,7 +37,11 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 	constructor() {}
 
-	public form: FormGroup;
+	public form = this.fb.group({
+		Month: ['', Validators.required],
+		ClientSearch: ['', Validators.required],
+		Company: ['', Validators.required],
+	});
 	public AllProducts;
 	public AllProductsSearch;
 	public Bizoim = [];
@@ -125,8 +129,8 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 			stringPrefix += '.';
 
 			// TODO fix - search doesn't take agent selection into account
-			// if (this.form.controls['ClientSearch']?.value) {
-			// 	stringPrefix += ` חיפוש לקוח: ${this.form.controls['ClientSearch']}.`;
+			// if (this.form.controls.ClientSearch?.value) {
+			// 	stringPrefix += ` חיפוש לקוח: ${this.form.controls.ClientSearch}.`;
 			// }
 
 			return stringPrefix;
@@ -159,12 +163,6 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		}
 
 		window.scrollTo(0, 0);
-
-		this.form = this.fb.group({
-			Month: ['', Validators.required],
-			ClientSearch: ['', Validators.required],
-			Company: ['', Validators.required],
-		});
 
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
 			if (this.admin) this.admin = JSON.parse(this.admin);
@@ -522,7 +520,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		this.Bizoim = [];
 
 		for (let x = 0; x < this.BizoimSwitch.length; x++) {
-			if (this.BizoimSwitch[x].Mm1 === this.form.controls['Month'].value && this.BizoimSwitch[x].Yy1 === this.test2 && this.BizoimSwitch[x].cm === this.CompanyChoosen) {
+			if (this.BizoimSwitch[x].Mm1 === this.form.controls.Month.value && this.BizoimSwitch[x].Yy1 === this.test2 && this.BizoimSwitch[x].cm === this.CompanyChoosen) {
 				this.Bizoim.push(this.BizoimSwitch[x]);
 			}
 		}
@@ -531,14 +529,14 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 	}
 
 	public ChangeCompany() {
-		this.form.controls['Month'].reset();
+		this.form.controls.Month.reset();
 
-		this.CompanyChoosen = JSON.parse(this.form.controls['Company'].value);
+		this.CompanyChoosen = JSON.parse(this.form.controls.Company.value);
 
 		this.AllClientsSearch = [];
 
 		for (let x = 0; x < this.BizoimSwitch.length; x++) {
-			if (this.BizoimSwitch[x].cm === JSON.parse(this.form.controls['Company'].value)) {
+			if (this.BizoimSwitch[x].cm === JSON.parse(this.form.controls.Company.value)) {
 				this.AllClientsSearch.push(this.BizoimSwitch[x]);
 			}
 		}
@@ -671,7 +669,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 	}
 
 	public SearchClient() {
-		const searchInput = this.form.controls['ClientSearch'].value?.toLowerCase?.();
+		const searchInput = this.form.controls.ClientSearch.value?.toLowerCase?.();
 		const searchInputLength = searchInput?.length;
 
 		this.Bizoim = [];

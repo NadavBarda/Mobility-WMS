@@ -564,16 +564,16 @@ export type LikutBarcodeDefinition = {
 	BarcodeLen: number;
 	MakatLoc: number;
 	MakatLen: number;
-	QtyLoc: number;
-	QtyLen: number;
-	QtyDot: number;
-	TokefDay: any;
-	TokefMonth: any;
-	TokefYear: any;
-	YearSegment: any;
-	PackId: any;
-	PackQTY: any;
-	PackageSug: any;
+	QtyLoc: number | null;
+	QtyLen: number | null;
+	QtyDot: number | null;
+	TokefDay: number | null;
+	TokefMonth: number | null;
+	TokefYear: number | null;
+	YearSegment: number | null;
+	PackId: number | null;
+	PackQTY: number | null;
+	PackageSug: number | null;
 };
 
 export type LikutProductBarcode = {
@@ -581,6 +581,33 @@ export type LikutProductBarcode = {
 	IdFromBarcode: string;
 	BarcodeDefId: number;
 	BarcodeLen: number;
-	QTYDefault: any;
-	QTYPackDefault: any;
+	QTYDefault: number | null;
+	QTYPackDefault: number | null;
+};
+
+export type LikutProductBarcodeWithDefinition = { productWithBarcode: LikutProductBarcode } & { definition: LikutBarcodeDefinition };
+
+export type LikutBarcodeScanItem = {
+	timestamp: number;
+	rowId: number;
+	scanNum: number;
+	productId: string;
+	qty: number;
+	tokef: string | null;
+	packId: number | null;
+	packQty: number | null;
+	packageSug: number | null;
+};
+
+export type LikutBarcodeScanWithNeccessarySQLColumns = {
+	DocId: string;
+	RowId: number;
+	ProductId: string;
+	ScanNum: number;
+	ScanTime: Date;
+	QTY: number;
+	Tokef: string | null;
+	PackID: number | null;
+	PackQTY: number | null;
+	PackageSug: number | null;
 };

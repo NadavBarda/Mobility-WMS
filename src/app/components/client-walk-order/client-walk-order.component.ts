@@ -337,7 +337,7 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 	}
 
 	SearchClear() {
-		this.form.controls['Search'].reset();
+		this.form.controls.Search.reset();
 
 		this.clearEverything();
 	}

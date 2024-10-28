@@ -127,12 +127,12 @@ export class ClientactivComponent implements OnInit {
 		};
 
 		const translatedDate = translateDateForSQLServer(new Date()).toISOString();
-		const statusRemark = this.form.controls['Report'].value + ' ';
+		const statusRemark = this.form.controls.Report.value + ' ';
 
-		if (this.form.controls['Status'].value === 'enter') {
+		if (this.form.controls.Status.value === 'enter') {
 			this.StatusRemark = statusRemark + 'כניסה';
 			BikorString.Enter = translatedDate;
-		} else if (this.form.controls['Status'].value === 'exit') {
+		} else if (this.form.controls.Status.value === 'exit') {
 			this.StatusRemark = statusRemark + 'יציאה';
 			BikorString.Exit = translatedDate;
 		}
@@ -141,7 +141,7 @@ export class ClientactivComponent implements OnInit {
 
 		if (this.Reasons) {
 			for (let x = 0; x < this.Reasons.length; x++) {
-				if (this.form.controls['Reason'].value === this.Reasons[x].rid) {
+				if (this.form.controls.Reason.value === this.Reasons[x].rid) {
 					this.ReasonRemark = this.Reasons[x].rds;
 
 					break;
@@ -155,13 +155,13 @@ export class ClientactivComponent implements OnInit {
 			BikorString.addToVisitAlertText = this.addToVisitAlertText;
 		}
 
-		if (this.form.controls['Reason'].value.length === 0) {
+		if (this.form.controls.Reason.value.length === 0) {
 			alert('חייב לבחור סיבת אי מכירה');
 			this.Loading = false;
-		} else if (this.form.controls['Status'].value === '') {
+		} else if (this.form.controls.Status.value === '') {
 			alert('חייב לבחור כניסה או יציאה');
 			this.Loading = false;
-		} else if (this.form.controls['Reason'].value === '5' && this.form.controls['Report'].value.length === 0) {
+		} else if (this.form.controls.Reason.value === '5' && this.form.controls.Report.value.length === 0) {
 			alert('חייב להכניס פירוט אי מכירה');
 			this.Loading = false;
 		} else {
@@ -170,7 +170,7 @@ export class ClientactivComponent implements OnInit {
 					.BikorConfirm({
 						VisitID: this.VisitID,
 						ClientID: this._ss.OneClientInfo.ClientId,
-						ResonID: this.form.controls['Reason'].value,
+						ResonID: this.form.controls.Reason.value,
 						Remark: this.StatusRemark,
 						PicName: this.image?.name || '0',
 						company: this._ss.OneClientInfo.company,
@@ -191,13 +191,13 @@ export class ClientactivComponent implements OnInit {
 
 								const date = translatedDate;
 								const clientID = this._ss.OneClientInfo.ClientId;
-								if (this.form.controls['Status'].value === 'enter') {
+								if (this.form.controls.Status.value === 'enter') {
 									this._ss.OneClientInfo.Knisa = 'true';
 									localStorage.setItem('knisa' + clientID, JSON.stringify(date));
 									this.PendingBikor.push({ Knisa: clientID });
 									localStorage.setItem('PendingBikor', JSON.stringify(this.PendingBikor));
 								}
-								if (this.form.controls['Status'].value === 'exit') {
+								if (this.form.controls.Status.value === 'exit') {
 									localStorage.removeItem('knisa' + clientID);
 									const pending = this.PendingBikor.find(ob => ob.Knisa === clientID);
 									if (pending) {

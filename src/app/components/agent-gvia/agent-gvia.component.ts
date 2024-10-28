@@ -78,6 +78,8 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 
 	clientid;
 	navigate$: Subscription;
+
+	isDevelopment = !environment.production;
 	// disgregardNavigation = true;
 
 	// @ViewChild('secondTable') secondTable: ElementRef<HTMLTableElement>;
@@ -271,14 +273,7 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		if (!environment.production) {
-			import('src/assets/development_mocks/agentGviaMockResponse.json').then(res => {
-				this.handlePopulateFirstPage(res.default as SQLResponse<Gvia>);
-			});
-			return;
-		}
-
-		this._ss.getAgentGvia<Gvia>().subscribe({
+		this._ss.getAgentGvia().subscribe({
 			next: res => {
 				if (res === 'ConnectionError' || res === 'RequestError') {
 					alert('ישנה תקלת שרת, אנא נסו שנית מאוחר יותר');

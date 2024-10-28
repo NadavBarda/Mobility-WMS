@@ -17,7 +17,12 @@ export class DohotAgentCategoriesPerformanceComponent implements OnInit, OnDestr
 	showFilterPopup = false;
 	searchActive = false;
 
-	public form: FormGroup;
+	public form = this._fb.group({
+		Month: ['', Validators.required],
+		ClientSearch: ['', Validators.required],
+		Company: ['', Validators.required],
+		performance: [],
+	});
 	public AllProducts;
 	public AllProductsSearch;
 	public Bizoim = [];
@@ -92,13 +97,6 @@ export class DohotAgentCategoriesPerformanceComponent implements OnInit, OnDestr
 
 		window.scrollTo(0, 0);
 
-		this.form = this._fb.group({
-			Month: ['', Validators.required],
-			ClientSearch: ['', Validators.required],
-			Company: ['', Validators.required],
-			performance: [],
-		});
-
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
 			this.Loading = true;
 			this._ss.UserNameConnected = localStorage.getItem('UserName');
@@ -129,7 +127,7 @@ export class DohotAgentCategoriesPerformanceComponent implements OnInit, OnDestr
 				//   return b.ahuz - a.ahuz;
 				// });
 
-				this.form.controls['performance'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
+				this.form.controls.performance.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
 					if (val === '0') {
 						this.AllClientsSearch = this.BizoimSwitch.filter(biz => biz.ahuz >= 99);
 						return;
@@ -245,7 +243,7 @@ export class DohotAgentCategoriesPerformanceComponent implements OnInit, OnDestr
 		this.Bizoim = [];
 
 		for (let x = 0; x < this.BizoimSwitch.length; x++) {
-			if (this.BizoimSwitch[x].Mm1 === this.form.controls['Month'].value && this.BizoimSwitch[x].Yy1 === this.test2 && this.BizoimSwitch[x].cm === this.CompanyChoosen) {
+			if (this.BizoimSwitch[x].Mm1 === this.form.controls.Month.value && this.BizoimSwitch[x].Yy1 === this.test2 && this.BizoimSwitch[x].cm === this.CompanyChoosen) {
 				this.Bizoim.push(this.BizoimSwitch[x]);
 			}
 		}
@@ -254,14 +252,14 @@ export class DohotAgentCategoriesPerformanceComponent implements OnInit, OnDestr
 	}
 
 	public ChangeCompany() {
-		this.form.controls['Month'].reset();
+		this.form.controls.Month.reset();
 
-		this.CompanyChoosen = JSON.parse(this.form.controls['Company'].value);
+		this.CompanyChoosen = JSON.parse(this.form.controls.Company.value);
 
 		this.AllClientsSearch = [];
 
 		for (let x = 0; x < this.BizoimSwitch.length; x++) {
-			if (this.BizoimSwitch[x].cm === JSON.parse(this.form.controls['Company'].value) && this.BizoimSwitch[x].Mm1 === this.test && this.BizoimSwitch[x].Yy1 === this.test2) {
+			if (this.BizoimSwitch[x].cm === JSON.parse(this.form.controls.Company.value) && this.BizoimSwitch[x].Mm1 === this.test && this.BizoimSwitch[x].Yy1 === this.test2) {
 				this.AllClientsSearch.push(this.BizoimSwitch[x]);
 			}
 		}
@@ -356,41 +354,41 @@ export class DohotAgentCategoriesPerformanceComponent implements OnInit, OnDestr
 	public SearchClient() {
 		this.Bizoim = [];
 
-		if (this.form.controls['ClientSearch'].value === '' || this.form.controls['ClientSearch'].value.length === 0) {
+		if (this.form.controls.ClientSearch.value === '' || this.form.controls.ClientSearch.value.length === 0) {
 			for (let x = 0; x < this.BizoimSwitch.length; x++) {
 				this.Bizoim.push(this.BizoimSwitch[x]);
 			}
 		}
-		if (this.form.controls['ClientSearch'].value.length === 1) {
+		if (this.form.controls.ClientSearch.value.length === 1) {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				if (
-					this.AllClientsSearch[x].Client_Name.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1) ||
-					this.AllClientsSearch[x].ClientId.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1)
+					this.AllClientsSearch[x].Client_Name.toString().slice(0, 1) === this.form.controls.ClientSearch.value.toString().slice(0, 1) ||
+					this.AllClientsSearch[x].ClientId.toString().slice(0, 1) === this.form.controls.ClientSearch.value.toString().slice(0, 1)
 				) {
 					this.Bizoim.push(this.AllClientsSearch[x]);
 				}
 			}
 		}
-		if (this.form.controls['ClientSearch'].value.length === 2) {
+		if (this.form.controls.ClientSearch.value.length === 2) {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				if (
-					this.AllClientsSearch[x].Client_Name.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2) ||
-					this.AllClientsSearch[x].ClientId.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2)
+					this.AllClientsSearch[x].Client_Name.toString().slice(0, 2) === this.form.controls.ClientSearch.value.toString().slice(0, 2) ||
+					this.AllClientsSearch[x].ClientId.toString().slice(0, 2) === this.form.controls.ClientSearch.value.toString().slice(0, 2)
 				) {
 					this.Bizoim.push(this.AllClientsSearch[x]);
 				}
 			}
 		}
-		if (this.form.controls['ClientSearch'].value.length > 2) {
+		if (this.form.controls.ClientSearch.value.length > 2) {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				for (let z = 0; z < 50; z++) {
 					if (
-						this.AllClientsSearch[x].Client_Name.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) ===
-							this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length) ||
-						this.AllClientsSearch[x].ClientId.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) ===
-							this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length) ||
-						this.AllClientsSearch[x].CustCity.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) ===
-							this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length)
+						this.AllClientsSearch[x].Client_Name.toString().slice(z, this.form.controls.ClientSearch.value.length + z) ===
+							this.form.controls.ClientSearch.value.toString().slice(0, this.form.controls.ClientSearch.value.length) ||
+						this.AllClientsSearch[x].ClientId.toString().slice(z, this.form.controls.ClientSearch.value.length + z) ===
+							this.form.controls.ClientSearch.value.toString().slice(0, this.form.controls.ClientSearch.value.length) ||
+						this.AllClientsSearch[x].CustCity.toString().slice(z, this.form.controls.ClientSearch.value.length + z) ===
+							this.form.controls.ClientSearch.value.toString().slice(0, this.form.controls.ClientSearch.value.length)
 					) {
 						let data = this.Bizoim.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
 						if (data === undefined) {

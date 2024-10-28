@@ -273,7 +273,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 	public ResetDate() {
 		this.AdminSeeAgents = this.AdminSeeAgentsMain;
-		this.form.controls['Date'].reset();
+		this.form.controls.Date.reset();
 		this.form.controls.from.reset();
 		this.form.controls.to.reset();
 
@@ -506,7 +506,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	}
 
 	handleAdvancedSearch(action: 'clear' | 'all' | 'single') {
-		this.form.controls['ClientSearch'].setValue('');
+		this.form.controls.ClientSearch.setValue('');
 
 		// if (action !== 'single') {
 		// 	this.AllClients = this.AllClientsSearch;

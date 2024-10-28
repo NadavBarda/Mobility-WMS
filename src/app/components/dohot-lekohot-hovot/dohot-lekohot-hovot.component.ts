@@ -375,7 +375,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		this.AllClientsSearch = [];
 
 		for (let x = 0; x < this.MainAc.length; x++) {
-			if (this.MainAc[x].company === JSON.parse(this.form.controls['Company'].value)) {
+			if (this.MainAc[x].company === JSON.parse(this.form.controls.Company.value)) {
 				// this.AllClients.push(this.MainAc[x])
 				this.AllClientsSearch.push(this.MainAc[x]);
 			}
@@ -524,12 +524,12 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	SearchClient() {
 		if (this.loading) return;
 
-		if (this.form.controls['ClientSearch'].value === null) return;
+		if (this.form.controls.ClientSearch.value === null) return;
 
 		window.scrollTo(0, 0);
 		this.AllClients = [];
 
-		const clientSearchValue = this.form.controls['ClientSearch'].value.toLowerCase();
+		const clientSearchValue = this.form.controls.ClientSearch.value.toLowerCase();
 		const clientSearchValueLength = clientSearchValue.length;
 
 		if (!clientSearchValue) {
@@ -608,7 +608,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	}
 
 	handleAdvancedSearch(action: 'clear' | 'all' | 'single') {
-		// this.form.controls['ClientSearch'].setValue('');
+		// this.form.controls.ClientSearch.setValue('');
 
 		this.figureOutNewClientsValue(action);
 

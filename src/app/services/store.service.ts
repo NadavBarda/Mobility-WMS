@@ -92,6 +92,7 @@ import { Product2 } from '../Interfaces/all-products';
 import { DailyOrder } from '../Interfaces/order';
 import { MFAResponse, MFA_BYPASS_PASSWORD } from '../Interfaces/MFA-responses';
 import { FormattedLog } from '../Utility/FormattedConsole';
+import { Gvia } from './agent-gvia.service';
 
 type RequestArguementsWithBody = { path: string; body: Record<string, any>; params?: HttpParams };
 type RequestArguementsWithoutBody = { path: string; params?: HttpParams };
@@ -163,7 +164,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V663.9';
+	VersionNumber = 'V664.0';
 
 	SaveTeudotDohot = null;
 
@@ -1583,10 +1584,14 @@ export class StoreService {
 		return this.patch<AlertInDatabase>(`mobil/alerts/${id}`, body);
 	}
 
-	getAgentGvia<T = void>(AgentId = this.AgentIdConnected, Company = 1) {
+	getAgentGvia(AgentId = this.AgentIdConnected, Company = 1) {
 		const params = new HttpParams({ fromObject: { Company, AgentId } });
 
-		return this.get<T>(`mobil/debt/agent-gvia`, params);
+		if (this.isDevelopment) {
+			return this.getMock<Gvia>(`mobil/debt/agent-gvia`, params);
+		}
+
+		return this.get<Gvia>(`mobil/debt/agent-gvia`, params);
 	}
 
 	getAllTeudotForLikutNewRoute(args: { role: 'melaket' | 'checker'; assigned: boolean }) {

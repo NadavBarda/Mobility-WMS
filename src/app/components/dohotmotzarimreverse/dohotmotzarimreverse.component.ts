@@ -355,7 +355,7 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
 		const allClients = [];
 		this.AllClients$.next(allClients);
 
-		const formVal: string | null = (this.form.controls['ClientSearch'].value || '').toLowerCase();
+		const formVal: string | null = (this.form.controls.ClientSearch.value || '').toLowerCase();
 
 		if (!formVal) {
 			this.AllClients$.next(this.AllClients);
@@ -397,7 +397,7 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
 	}
 
 	public SearchProducts() {
-		const formVal = (this.form.controls['ProductSearch'].value || '').toLowerCase();
+		const formVal = (this.form.controls.ProductSearch.value || '').toLowerCase();
 		const len = formVal.length;
 
 		window.scrollTo(0, 0);

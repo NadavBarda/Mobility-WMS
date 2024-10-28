@@ -1139,7 +1139,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this.showSortPopupSanen = false;
 		}, 380);
 
-		this.form.controls['CitySearch'].reset();
+		this.form.controls.CitySearch.reset();
 	}
 
 	filterByLastDateTeuda(range: 30 | 60) {
@@ -1202,7 +1202,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		const company = this._ss.CompanyNum;
 		const today = this.Date.toISOString().slice(0, 10);
-		if (this.form.controls['MaslulDate'].value === '' || this.form.controls['MaslulDate'].value === null) {
+		if (this.form.controls.MaslulDate.value === '' || this.form.controls.MaslulDate.value === null) {
 			if (localStorage.getItem('Maslul') !== null) {
 				this.AllClients = [];
 				this.Maslul = decompress(localStorage.getItem('Maslul'));
@@ -1272,7 +1272,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this.Maslul = decompress(localStorage.getItem('Maslul'));
 				this.Maslul = JSON.parse(this.Maslul);
 
-				const dateValue = this.form.controls['MaslulDate'].value;
+				const dateValue = this.form.controls.MaslulDate.value;
 
 				if (!Array.isArray(this.Maslul)) {
 					setTimeout(() => {
@@ -1294,7 +1294,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				// this.showingOnlyMaslul = true;
 				setTimeout(() => {
-					this.form.controls['MaslulDate'].reset();
+					this.form.controls.MaslulDate.reset();
 					this.GeneralFunction();
 				}, 1000);
 			} else {
@@ -1310,7 +1310,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 							if (
 								this.Maslul[x].cm === this._ss.CompanyNum &&
 								this.Maslul[x].cl === this.AllClientsSearch[y].ClientId &&
-								this.Maslul[x].dt.toString().slice(0, 10) === this.form.controls['MaslulDate'].value
+								this.Maslul[x].dt.toString().slice(0, 10) === this.form.controls.MaslulDate.value
 							) {
 								this.AllClients.push(this.AllClientsSearch[y]);
 							}
@@ -1319,7 +1319,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					// this.showingOnlyMaslul = true;
 
 					setTimeout(() => {
-						this.form.controls['MaslulDate'].reset();
+						this.form.controls.MaslulDate.reset();
 						this.GeneralFunction();
 					}, 1000);
 				});
@@ -1335,7 +1335,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 			const company = this._ss.CompanyNum;
 			const today = this.Date.toISOString().slice(0, 10);
-			if (this.form.controls['MaslulDate'].value === '' || this.form.controls['MaslulDate'].value === null) {
+			if (this.form.controls.MaslulDate.value === '' || this.form.controls.MaslulDate.value === null) {
 				if (localStorage.getItem('Maslul') !== null) {
 					this.AllClients = [];
 					this.Maslul = decompress(localStorage.getItem('Maslul'));
@@ -1410,7 +1410,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					this.Maslul = decompress(localStorage.getItem('Maslul'));
 					this.Maslul = JSON.parse(this.Maslul);
 
-					const dateValue = this.form.controls['MaslulDate'].value;
+					const dateValue = this.form.controls.MaslulDate.value;
 
 					if (!Array.isArray(this.Maslul)) {
 						setTimeout(() => {
@@ -1433,7 +1433,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 					// this.showingOnlyMaslul = true;
 					setTimeout(() => {
-						this.form.controls['MaslulDate'].reset();
+						this.form.controls.MaslulDate.reset();
 						resolve();
 						this.GeneralFunction();
 					}, 1000);
@@ -1450,7 +1450,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 								if (
 									this.Maslul[x].cm === this._ss.CompanyNum &&
 									this.Maslul[x].cl === this.AllClientsSearch[y].ClientId &&
-									this.Maslul[x].dt.toString().slice(0, 10) === this.form.controls['MaslulDate'].value
+									this.Maslul[x].dt.toString().slice(0, 10) === this.form.controls.MaslulDate.value
 								) {
 									this.AllClients.push(this.AllClientsSearch[y]);
 								}
@@ -1459,7 +1459,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						// this.showingOnlyMaslul = true;
 
 						setTimeout(() => {
-							this.form.controls['MaslulDate'].reset();
+							this.form.controls.MaslulDate.reset();
 							resolve();
 							this.GeneralFunction();
 						}, 1000);
@@ -2111,9 +2111,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	SearchClient() {
 		this.orgAgents.reset([], { emitEvent: false });
-		this._ss.AllClientsHoldSearch = this.form.controls['ClientSearch'].value;
+		this._ss.AllClientsHoldSearch = this.form.controls.ClientSearch.value;
 
-		const clientSearchValue: string = this.form.controls['ClientSearch'].value?.toLowerCase?.();
+		const clientSearchValue: string = this.form.controls.ClientSearch.value?.toLowerCase?.();
 		const clientSearchValueLength = clientSearchValue?.length;
 
 		const prioritizeFirstLetters = this._ss.CustomerInformation.SearchLogic === '2';

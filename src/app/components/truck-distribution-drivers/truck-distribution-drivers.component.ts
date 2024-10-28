@@ -25,7 +25,6 @@ import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { UtilService } from 'src/app/services/util.service';
 import { genericSearchingFunction, genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
-// import likutConcentratedReportMock from './likut-concentrated-report-dummy-response.json';
 
 import { StorageService } from 'src/app/services/storage.service';
 import { AlertService } from 'src/app/services/alert.service';

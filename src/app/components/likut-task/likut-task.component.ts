@@ -1,14 +1,15 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectorRef, inject } from '@angular/core';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 
 import { ActivatedRoute, Router, TitleStrategy } from '@angular/router';
 import { Product2 } from '@interfaces/all-products';
+import { LikutScanService } from '@services/likut-scan.service';
 import { compress, decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan, take } from 'rxjs';
-import { LikutSubSQL, LikutKabalaSubSQL, LStatuses } from 'src/app/Interfaces/likut';
+import { LikutSubSQL, LikutKabalaSubSQL, LStatuses, LikutProductBarcodeWithDefinition } from 'src/app/Interfaces/likut';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
 import { TruckDistributionSubOpened, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingSubOpened, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
@@ -50,6 +51,7 @@ type LikutMekabelDisplay = { likut: LikutKabalaSubSQL; opened?: boolean; matches
 	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LikutTaskComponent implements OnInit, OnDestroy {
+	_likutScan = inject(LikutScanService);
 	constructor(
 		public _ss: StoreService,
 		private _router: Router,
@@ -163,6 +165,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	private canGoAboveOriginalQuantity = this._likut.canGoOverQuantities || this.isNewTask;
 
+	relevantBarcodeDefinitions: LikutProductBarcodeWithDefinition[] = [];
+	shouldConsiderBarcodeDefinitions = this._ss.CustomerInformation.LikutScanner === '2';
+
 	// Template Variables
 	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 134 * 1.2 : 134; // is tablet zoom css on, or pc putting 2 inline in 1 row.
 	isMobile = this.windowWidth < 768;
@@ -254,26 +259,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this._truckLoading.refreshAllAdminTypes();
 		this._barcode.updateCharacters();
 
-		this._likut.barcodeToProductsState$.pipe(take(1)).subscribe(barcodeToProducts => {
-			const relevantProductIds = this._likut.likutOpenedNewRoutesState.sub.map(sub => sub.ProductId);
-			const relevantProducts = barcodeToProducts.filter(btp => relevantProductIds.includes(btp.productWithBarcode.ProductId));
-			let productsJoinedWithBarcodes = [];
-
-			if (products && relevantProductIds.length && relevantProducts.length) {
-				const productsAsProduct2 = products as Product2[];
-				productsJoinedWithBarcodes = relevantProducts.map(relevant => {
-					const foundProduct = productsAsProduct2.find(
-						allProducts => allProducts.ProductId === relevant.productWithBarcode.ProductId && allProducts.ItemBarcode.length === relevant.definition.BarcodeLen,
-					);
-					if (foundProduct) {
-						return { ...relevant, ...foundProduct };
-					}
-					return null;
-				});
-			}
-
-			console.log(productsJoinedWithBarcodes);
-		});
+		if (this.shouldConsiderBarcodeDefinitions) {
+			this.relevantBarcodeDefinitions = this._likutScan.getBarcodesDefinitionsRelevantToLikutTask(this._likut.likutOpenedNewRoutesState.sub);
+		}
 
 		this.resolveQuantityTypesParametersFromCustomerInformation();
 
@@ -616,7 +604,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 				const { Barcode } = display.truckTask || {};
 
-				let barcodeWithoutSpaces = (Barcode || '').replace(/\s/g, '').toLowerCase(),
+				const barcodeWithoutSpaces = (Barcode || '').replace(/\s/g, '').toLowerCase(),
 					allStrings = typeof barcodeWithoutSpaces === 'string';
 
 				// V8 optimizes this if statement, maybe
@@ -970,7 +958,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	async moveToFinishTask() {
-		let subPath = this.pageMode$.value;
+		const subPath = this.pageMode$.value;
 
 		if (!this._likut.isCheckerAgent && !this.isTruckLoading) {
 			if (this.isTruckDistribution) {
@@ -1717,7 +1705,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	getSinglesAndPacksInCurrentlyEdittedProduct(): { singles: number; packs: number } {
-		let singles = 0,
+		const singles = 0,
 			packs = 0;
 
 		if (this.isLikutMekabel) {
