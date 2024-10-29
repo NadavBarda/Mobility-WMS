@@ -11,27 +11,29 @@
 	</div>
 	<div class="report-table__row">
 		<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
-			<form [formGroup]="form" *ngIf="!isConcentrated">
-				<input
-					*ngIf="First"
-					class="header__search-input"
-					type="text"
-					[placeholder]="windowWidth > 768 ? 'חפש לפי שם/קוד פריט' : 'חפש'"
-					formControlName="SearchProduct"
-					id="search-Input"
-					style="text-align: center; direction: rtl"
-				/>
-				<input
-					*ngIf="Second"
-					class="header__search-input"
-					type="text"
-					[placeholder]="windowWidth > 768 ? 'חפש לפי שם/קוד לקוח' : 'חפש'"
-					formControlName="SearchClient"
-					id="search-Input"
-					style="text-align: center; direction: rtl"
-				/>
-			</form>
-			<button class="header__clear-icon" (click)="SearchClear()"></button>
+			<ng-container *ngIf="!isConcentrated && (First || Second)">
+				<form [formGroup]="form">
+					<input
+						*ngIf="First"
+						class="header__search-input"
+						type="text"
+						[placeholder]="windowWidth > 768 ? 'חפש לפי שם/קוד פריט' : 'חפש'"
+						formControlName="SearchProduct"
+						id="search-Input"
+						style="text-align: center; direction: rtl"
+					/>
+					<input
+						*ngIf="Second"
+						class="header__search-input"
+						type="text"
+						[placeholder]="windowWidth > 768 ? 'חפש לפי שם/קוד לקוח' : 'חפש'"
+						formControlName="SearchClient"
+						id="search-Input"
+						style="text-align: center; direction: rtl"
+					/>
+				</form>
+				<button class="header__clear-icon" (click)="SearchClear()"></button>
+			</ng-container>
 		</div>
 	</div>
 </header>
@@ -89,6 +91,8 @@
 		<!-- <div class="flex-row">סינון סוכנים</div> -->
 
 		<div class="report-table__row report-table__row_full-width" style="margin-right: 0px">
+			<mat-progress-bar mode="indeterminate" style="position: absolute" *ngIf="loadingMainQuery || loadingRequest"></mat-progress-bar>
+
 			<table class="report-table__table" cellspacing="0" *ngIf="First && ((Bizoim.length && !isConcentrated) || (isConcentrated && BizoimConcentrated.length))">
 				<thead class="report-table__table-head">
 					<tr>
@@ -176,7 +180,7 @@
 						</tr>
 					</thead>
 					<tbody class="report-table__table-body">
-						<tr *ngFor="let b of bizoimTeudotDisplay">
+						<tr *ngFor="let b of bizoimTeudotDisplay" (click)="openMismachimPopup(b.tn)">
 							<td class="report-table__table-body-name" style="width: 150px" dir="ltr">{{ b.date1?.length > 10 ? (b.date1 | date : 'dd-MM-yy' : 'GMT') : b.date1 }}</td>
 							<td class="report-table__table-body-name" style="width: 150px">{{ b.qty }}</td>
 							<td class="report-table__table-body-name" style="width: 150px">{{ b.pack }}</td>
@@ -259,5 +263,26 @@
 				<mat-spinner diameter="50" color="primary"></mat-spinner>
 			</div>
 		</ng-template>
+	</div>
+</div>
+
+<div class="popup" *ngIf="isMismachimPopupShowing" style="z-index: 10999">
+	<div class="overlay" (click)="closeMismachimPopup()"></div>
+
+	<div class="popup__close" (click)="closeMismachimPopup()" style="width: 30px; height: 30px; background-color: black; top: 30px; left: 30px; z-index: 100000"></div>
+	<div class="product-detail-popup popup__content popup__content__no-pad" style="top: 52%">
+		<div class="product-detail__wrapper2 custom-scrollbar" style="max-height: 90vh">
+			<app-mismachimeach [mismachim]="mismachim" *ngIf="mismachim.length" style="height: 90vh; display: block"></app-mismachimeach>
+
+			<div class="product-detail__wrapper2__loading" *ngIf="!mismachim?.length">
+				{{ loadingMismachim ? 'טוען היסטוריה, אנא המתינו...' : 'אין נתונים להציג' }}
+				<mat-spinner diameter="50" color="primary" *ngIf="loadingMismachim"></mat-spinner>
+			</div>
+
+			<!-- <div class="product-detail-add__popup-row">
+				<button class="product-detail-add__popup-button"
+					(click)="CloseHeshbonitPop()">חזור</button>
+			</div> -->
+		</div>
 	</div>
 </div>

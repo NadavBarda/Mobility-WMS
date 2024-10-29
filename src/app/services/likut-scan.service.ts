@@ -76,6 +76,10 @@ export class LikutScanService {
 		});
 	}
 
+	init() {
+		this.getBarcodeInformationFromStorage();
+	}
+
 	getBarcodeInformationFromStorage() {
 		const barcodeDefinitions = localStorage.getItem('barcodeDefinitions');
 		const barcodeToProducts = localStorage.getItem('barcodeToProducts');
@@ -146,11 +150,39 @@ export class LikutScanService {
 
 		const timestamp = Date.now();
 
-		const rowId = this.LikutBarcodeScans$.value.length + 1;
-
 		const scanNum = this.LikutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
 
-		return { packQty: packQuantity, tokef, packageSug: PackageSug, packId: PackId, productId: ProductId, qty: quantity, rowId, timestamp, scanNum };
+		const scanItem = { packQty: packQuantity, tokef, packageSug: PackageSug, packId: PackId, productId: ProductId, qty: quantity, rowId: 0, timestamp, scanNum };
+
+		const rowId = this.handleGetTeudaLineNumFromOpenedTaskLikutSub(scanItem);
+
+		return { ...scanItem, rowId };
+	}
+
+	handleGetTeudaLineNumFromOpenedTaskLikutSub(scanItem: LikutBarcodeScanItem): number {
+		const { productId } = scanItem;
+		const relevantProducts = this._likut.likutOpenedNewRoutesState.sub.filter(product => product.ProductId === productId);
+		if (!relevantProducts.length) {
+			throw 'no relevant products found';
+		}
+
+		const anyPackages = relevantProducts.find(product => product.TeudaPackQuantity > 0);
+
+		if (anyPackages) {
+			const lineWithUnfulfilledPackages = relevantProducts.find(p => p.TeudaPackQuantity < p.LikutPackQty);
+
+			return (lineWithUnfulfilledPackages ? lineWithUnfulfilledPackages : relevantProducts[relevantProducts.length - 1]).TeudaLineNum;
+		}
+
+		const anySingles = relevantProducts.find(product => product.TeudaQuantity > 0);
+
+		if (anySingles) {
+			const lineWithUnfulfilledSingles = relevantProducts.find(p => p.TeudaQuantity < p.LikutQty);
+
+			return (lineWithUnfulfilledSingles ? lineWithUnfulfilledSingles : relevantProducts[relevantProducts.length - 1]).TeudaLineNum;
+		}
+
+		throw 'item with no quantities found';
 	}
 
 	barcodeToQuantity(payload: { barcode: string; location?: number; length?: number; dot?: number }): number | null {
@@ -170,7 +202,7 @@ export class LikutScanService {
 		const day = definition.TokefDay || 0;
 		const month = definition.TokefMonth || 0;
 		const year = definition.TokefYear || 0;
-		const yearLength = definition.YearSegment || 0;
+		const yearLength = definition.YearSegment != null ? definition.YearSegment - 1 : 0;
 		return `${barcode.slice(day - 1, day + 1)}/${barcode.slice(month - 1, month + 1)}/${barcode.slice(year - 1, year + yearLength)}`;
 	}
 }

@@ -43,6 +43,7 @@ import { icons } from 'src/app/Utility/assets';
 import { LocaleService } from 'src/app/services/locale.service';
 import { LanguageChangeComponent } from './language-change.component';
 import { ProductsService } from '@services/products.service';
+import { LikutScanService } from '@services/likut-scan.service';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -55,6 +56,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	router = inject(Router);
 	_online = inject(OnlineStatusService);
 	_likut = inject(LikutService);
+	_likutScan = inject(LikutScanService);
 	_truckLoading = inject(TruckLoadingService);
 	_truckDistribution = inject(TruckDistributionService);
 	_text = inject(TextService);
@@ -967,6 +969,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	refreshServicesParameters() {
 		this._truckDistribution.init();
 		this._likut.handleLikutInit();
+		this._likutScan.init();
 
 		this._truckLoading.resetTruckLoadingState();
 		this._truckLoading.handleTruckLoadingInit();

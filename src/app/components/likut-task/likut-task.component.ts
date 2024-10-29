@@ -25,7 +25,7 @@ import { TruckDistributionService } from 'src/app/services/truck-distribution.se
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { UtilService } from 'src/app/services/util.service';
 import { MAX_DISCOUNT, MAX_PRODUCT_PRICE } from 'src/app/Utility/constants-products';
-import { formatNumberToMaxPrecision, genericSearchingFunction, normalizeNumber } from 'src/app/Utility/functions';
+import { formatNumberToMaxPrecision, genericSearchingFunction, normalizeNumber, range } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { SubAppModes } from '../likut-clients/likut-clients.component';
 import { getLineIdentifier } from './methods';
@@ -261,6 +261,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		if (this.shouldConsiderBarcodeDefinitions) {
 			this.relevantBarcodeDefinitions = this._likutScan.getBarcodesDefinitionsRelevantToLikutTask(this._likut.likutOpenedNewRoutesState.sub);
+			console.log('Relevant Barcode Definitions\n', this.relevantBarcodeDefinitions);
 		}
 
 		this.resolveQuantityTypesParametersFromCustomerInformation();
@@ -269,6 +270,14 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			const mode: Parameters<typeof this.populateCheckboxState>[0] = this.isLikutMekabel ? 'likutMekabel' : 'likutNewRoutes';
 			this.populateCheckboxState(mode);
 		}
+
+		// const scan = this._likutScan.handleScanBarcodeCheckAndAddToHistory({ barcode:'123456706249012632123452910202400', productWithBarcodeDefinitions: this.relevantBarcodeDefinitions });
+		// const scan2 = this._likutScan.handleScanBarcodeCheckAndAddToHistory({ barcode:'53660000002910241253', productWithBarcodeDefinitions: this.relevantBarcodeDefinitions });
+		// const scan3 = this._likutScan.handleScanBarcodeCheckAndAddToHistory({ barcode:'123456706249012632123452910202400', productWithBarcodeDefinitions: this.relevantBarcodeDefinitions });
+
+		
+
+		// console.log(scan, scan2, scan3);
 
 		// if (this.isTruckDistribution) {
 		// 	this.getOrSetDisplayTask('get');

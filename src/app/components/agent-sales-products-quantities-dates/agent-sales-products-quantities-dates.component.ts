@@ -3,13 +3,14 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
 import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil, combineLatest, map, take, startWith } from 'rxjs';
-import { Bizoim, BizoimClient, BizoimClientResponse, BizoimConcentrated, BizoimConcentratedClients } from 'src/app/Interfaces/agent-sales-quantities';
+import { AgentSalesBizoimClientReponse, Bizoim, BizoimClient, BizoimClientResponse, BizoimConcentrated, BizoimConcentratedClients } from 'src/app/Interfaces/agent-sales-quantities';
 
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
 import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 import { TDashDocSub } from 'src/app/Interfaces/reports';
 import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
+import { MismachimEach } from '@interfaces/mismachim';
 
 const date = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate(), 0, 0, 0);
 
@@ -44,6 +45,9 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 	mustPickDatePopup = true;
 	hasPickedAtLeastOnce = false;
+	isMismachimPopupShowing = false;
+	loadingMismachim = false;
+	mismachim: MismachimEach[] = [];
 
 	AllProducts;
 	AllProductsSearch;
@@ -105,6 +109,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	bizoimAverageSum$ = new BehaviorSubject<number>(0);
 
 	loadingMainQuery = false;
+	loadingRequest = false;
 
 	windowWidth: number;
 
@@ -294,7 +299,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	}
 
 	handleFormSubmit() {
-		this.loadingMainQuery = true;
+		this.loadingMainQuery = this.loadingRequest = true;
 
 		let { from, to, Agent } = this.form.value;
 
@@ -335,7 +340,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 					this.refreshSubjects('Bizoim');
 
-					this.loadingMainQuery = false;
+					this.loadingMainQuery = this.loadingRequest = false;
 
 					this.form.controls.SearchProduct.setValue(this.form.controls.SearchProduct.value);
 				},
@@ -366,7 +371,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 						this.refreshSubjects('BizoimConcentrated');
 
-						this.loadingMainQuery = false;
+						this.loadingMainQuery = this.loadingRequest = false;
 
 						this.form.controls.SearchProduct.setValue(this.form.controls.SearchProduct.value);
 					},
@@ -393,7 +398,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 				this.refreshSubjects('Bizoim');
 
-				this.loadingMainQuery = false;
+				this.loadingMainQuery = this.loadingRequest = false;
 
 				this.form.controls.SearchProduct.setValue(this.form.controls.SearchProduct.value);
 			},
@@ -438,7 +443,6 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 	clearEverything() {
 		// this.Bizoim$.next(this.Bizoim);
-
 		// this.refreshSubjects('Bizoim');
 	}
 
@@ -453,11 +457,12 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	// }
 
 	compareProductWithClients(productidOrClientID: string) {
+		if (this.loadingRequest) return;
 		if (this.isOrders && !this.hasGetAgentOrdersNextQuery) return;
 		if (this.isConcentrated && !this.hasGetAgentSalesNextQueryConcentrated) return;
 		if (!this.isOrders && !this.isConcentrated && !this.hasGetAgentSalesNextQuery) return;
 
-		this.loadingMainQuery = true;
+		this.loadingMainQuery = this.loadingRequest = true;
 
 		this.productIDChosen = productidOrClientID;
 		if (this.isConcentrated) {
@@ -505,10 +510,11 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 					this.refreshSubjects('BizoimClients');
 
-					this.loadingMainQuery = false;
+					this.loadingMainQuery = this.loadingRequest = false;
 				},
 				error: err => {
 					console.log(err);
+					this.loadingMainQuery = this.loadingRequest = false;
 				},
 			});
 			return;
@@ -542,10 +548,11 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 					this.refreshSubjects('BizoimConcentratedClients');
 
-					this.loadingMainQuery = false;
+					this.loadingMainQuery = this.loadingRequest = false;
 				},
 				error: err => {
 					console.log(err);
+					this.loadingMainQuery = this.loadingRequest = false;
 				},
 			});
 			return;
@@ -571,10 +578,11 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 				this.refreshSubjects('BizoimClients');
 
-				this.loadingMainQuery = false;
+				this.loadingMainQuery = this.loadingRequest = false;
 			},
 			error: err => {
 				console.log(err);
+				this.loadingMainQuery = this.loadingRequest = false;
 			},
 		});
 	}
@@ -607,11 +615,13 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 	}
 
 	getTeudotOfClient(ClientId: string, totSum: number, totQty?: number) {
-		if (this.isConcentrated || this.form.controls.Agent.value?.length) return;
+		if (this.isConcentrated || this.form.controls.Agent.value?.length || this.loadingRequest) return;
+
 		if (this.isOrders) {
 			if (!this.hasGetAgentOrdersNextQuery) return;
 
 			let agents;
+			this.loadingRequest = true;
 
 			if (this.isAdmin && this.form.controls.Agent.value?.length) {
 				agents = this.form.controls.Agent.value;
@@ -622,12 +632,11 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 			from = translateDateForSQLServer(from);
 			to = translateDateForSQLServer(to);
 
-			// if (from.getDate() === to.getDate() && from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear()) {
 			to.setDate(to.getDate() + 1);
-			// }
 
 			this._ss.getAgentSalesOrdersProductsQuantitiesDatesSpecificProductSpecificClient(this.productIDChosen, ClientId, from, to, agents).subscribe({
 				next: res => {
+					this.loadingRequest = false;
 					if (res === 'ConnectionError' || res === 'RequestError') {
 						alert('שגיאה בקבלת נתונים');
 						return;
@@ -649,14 +658,18 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 					}
 				},
 				error: err => {
+					this.loadingRequest = false;
 					alert('שגיאה בקבלת נתונים');
 				},
 			});
 			return;
 		}
 
+		this.loadingRequest = true;
+
 		this._ss.GetProductTeudaService(this.productIDChosen, ClientId).subscribe({
 			next: res => {
+				this.loadingRequest = false;
 				if (typeof res === 'string') {
 					alert('לא ניתן לקבל תעודות עבור לקוח זה כרגע');
 					return;
@@ -671,11 +684,13 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 				this.Third = true;
 				this.Second = false;
 				this.bizoimTotalSum$.next(totSum);
+
 				if (totQty != null) {
 					this.bizoimTotalQuantity$.next(totQty);
 				}
 			},
 			error: err => {
+				this.loadingRequest = false;
 				alert('שגיאה בקבלת נתונים');
 			},
 		});
@@ -820,5 +835,38 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 		}
 
 		this.sortArr[i] = !bool;
+	}
+
+	closeMismachimPopup() {
+		this.isMismachimPopupShowing = false;
+		this.mismachim = [];
+	}
+
+	openMismachimPopup(teudaNum: string) {
+		this.isMismachimPopupShowing = true;
+		this.loadingMismachim = true;
+		const client = (this.BizoimClients as unknown as AgentSalesBizoimClientReponse[]).find(c => (c.DocNum || '').split('-')[0] === teudaNum);
+		if (!client) {
+			this.loadingMismachim = false;
+			return;
+		}
+		const { DocNum: DocDocNum, doctype: DocType } = client;
+		let docnum = DocDocNum.split('-')[0];
+		this._ss.GetOneTeudaAgentNew({ DocDocNum: docnum, DocDocType: String(DocType) }, 1).subscribe({
+			next: (res: any) => {
+				this.loadingMismachim = false;
+				if (typeof res === 'string') {
+					return;
+				}
+
+				this.mismachim = res.recordset;
+				setTimeout(() => {
+					// this.rightSideOfTableHistoriyaOrDohotPopupTable.nativeElement.scrollIntoView();
+				}, 10);
+			},
+			error: () => {
+				this.loadingMismachim = false;
+			},
+		});
 	}
 }

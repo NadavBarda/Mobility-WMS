@@ -674,7 +674,7 @@
 	<div class="popup" *ngIf="isLikutMekabelPopupShown$ | async" style="z-index: 555">
 		<div class="overlay" (click)="handlePopupClose()"></div>
 		<div class="product-detail-popup popup__content">
-			<div class="popup__close" (click)="handlePopupClose()"></div>
+			<div class="popup__close" style="background-color: black" (click)="handlePopupClose()"></div>
 			<ng-conatiner [ngSwitch]="LikutType" *ngIf="isProductWithLikutMekabel(currentlyEdittedTaskLikutMekabel)">
 				<div class="product-detail__wrapper">
 					<div class="product-detail__item">
