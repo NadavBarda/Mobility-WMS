@@ -322,3 +322,14 @@ export function sumOfKeyInData<T, K extends keyof T>(input: { data: T[]; keyToSu
 
 	return data.reduce((prev, curr) => prev + +curr[keyToSum], 0);
 }
+
+export function range(stop: number): number[];
+export function range(start?: number, stop?: number, step?: number): number[];
+export function range(start?: number, stop?: number, step = 1) {
+	if (stop === undefined) {
+		stop = start || 0;
+		start = 0;
+	}
+
+	return Array.from({ length: Math.abs(Math.ceil((stop - start) / step)) }, (_, i) => start + i * step);
+}

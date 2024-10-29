@@ -75,3 +75,16 @@ export interface BizoimConcentratedClients {
 	AvgPrice: number;
 	TeudaAgent?: string;
 }
+
+export type AgentSalesBizoimClientReponse = {
+	DocDate: string;
+	DocNum: string;
+	doctype: number;
+	DocTypeName: string;
+	ClientId: string;
+	Client_Name: string;
+	totqty: number;
+	totpackqty: number;
+	totsum: number;
+	itempack: number;
+};

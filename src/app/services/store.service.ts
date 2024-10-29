@@ -1609,9 +1609,9 @@ export class StoreService {
 			endpoint += '-only-assigned/' + this.AgentIdConnected;
 		}
 
-		if (this.isDevelopment) {
-			return this.getMock<LikutMainSQL>(endpoint);
-		}
+		// if (this.isDevelopment) {
+		// 	return this.getMock<LikutMainSQL>(endpoint);
+		// }
 
 		return this.get<LikutMainSQL>(endpoint);
 	}
@@ -1684,14 +1684,12 @@ export class StoreService {
 		return this.post<LikutKabalaSubSQL>(`mobil/likut/get-all-sub-for-mekabel`, { TeudaNum, TeudaType });
 	}
 	getLikutByTeudaNumSub(TeudaNum: string[]) {
-		if (this.isDevelopment) {
-			return this.postMock<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
-		}
+		// if (this.isDevelopment) {
+		// 	return this.postMock<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
+		// }
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
 	}
-	getLikutByTeudaNumSubMock(TeudaNum: string[]) {
-		return this.postMock<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
-	}
+	
 	getLikutByTeudaNumSubHistory(TeudaNum: string[]) {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub-history`, { TeudaNum });
 	}

@@ -287,7 +287,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this.datedate = this.Date.toString().slice(0, 10);
 		this.datetime = this.Date.toString().slice(11, 20);
 
-		if (this.Datetwo?.toString().slice(0, 10) !== this.Date.toISOString().toString().slice(0, 10)) this._router.navigate(['home']);
+		if (this.Datetwo?.toString().slice(0, 10) !== this.Date.toISOString().toString().slice(0, 10)) {
+			this._router.navigate(['home']);
+			return;
+		}
 
 		if (localStorage.getItem('Updating') === null && this.online && localStorage.getItem('refresh') !== null) {
 			this.Datee = localStorage.getItem('refresh');
@@ -551,6 +554,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			this._style.handleInit();
 
 			if (this.isLikut) {
+				this._likutScan.init();
 				if (this._likut.isMekabel) {
 					await this.updateLikutMekabel({ buildAllClients: true });
 					return;

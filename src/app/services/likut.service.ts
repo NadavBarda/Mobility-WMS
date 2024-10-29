@@ -329,7 +329,6 @@ export class LikutService {
 		this.refreshAllAdminTypes();
 		this.handleSetupCanSeeReportsBasedOnCustomerInformation();
 		this.populateLikutExtraParameters();
-		// this.getBarcodeInformationFromStorage();
 		if (this.isLikutAppActive$.value) {
 			this.replaceTextForLikut();
 		}
@@ -351,7 +350,7 @@ export class LikutService {
 
 		this.getBarcodeFromSubTable = this._ss.CustomerInformation.LikutBarcode === '1';
 
-		this.hasScannerBehavior = this._ss.CustomerInformation.LikutScanner === '1';
+		this.hasScannerBehavior = this._ss.CustomerInformation.LikutScanner !== '0';
 
 		this.showTeudaItemRemark = this._ss.CustomerInformation.LikutItemRemark === '1';
 	}

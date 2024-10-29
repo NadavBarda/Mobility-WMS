@@ -76,6 +76,10 @@ export class LikutScanService {
 		});
 	}
 
+	init() {
+		this.getBarcodeInformationFromStorage();
+	}
+
 	getBarcodeInformationFromStorage() {
 		const barcodeDefinitions = localStorage.getItem('barcodeDefinitions');
 		const barcodeToProducts = localStorage.getItem('barcodeToProducts');
@@ -170,7 +174,7 @@ export class LikutScanService {
 		const day = definition.TokefDay || 0;
 		const month = definition.TokefMonth || 0;
 		const year = definition.TokefYear || 0;
-		const yearLength = definition.YearSegment || 0;
+		const yearLength = definition.YearSegment != null ? definition.YearSegment - 1 : 0;
 		return `${barcode.slice(day - 1, day + 1)}/${barcode.slice(month - 1, month + 1)}/${barcode.slice(year - 1, year + yearLength)}`;
 	}
 }
