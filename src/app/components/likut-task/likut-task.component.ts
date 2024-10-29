@@ -273,10 +273,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		// const scan = this._likutScan.handleScanBarcodeCheckAndAddToHistory({ barcode:'123456706249012632123452910202400', productWithBarcodeDefinitions: this.relevantBarcodeDefinitions });
 		// const scan2 = this._likutScan.handleScanBarcodeCheckAndAddToHistory({ barcode:'53660000002910241253', productWithBarcodeDefinitions: this.relevantBarcodeDefinitions });
+		// const scan3 = this._likutScan.handleScanBarcodeCheckAndAddToHistory({ barcode:'123456706249012632123452910202400', productWithBarcodeDefinitions: this.relevantBarcodeDefinitions });
 
 		
 
-		// console.log(scan, scan2);
+		// console.log(scan, scan2, scan3);
 
 		// if (this.isTruckDistribution) {
 		// 	this.getOrSetDisplayTask('get');
