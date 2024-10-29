@@ -150,11 +150,22 @@ export class LikutScanService {
 
 		const timestamp = Date.now();
 
-		const rowId = this.LikutBarcodeScans$.value.length + 1;
+		const rowId = 0; // this will get updated in the likut service instead
 
 		const scanNum = this.LikutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
 
 		return { packQty: packQuantity, tokef, packageSug: PackageSug, packId: PackId, productId: ProductId, qty: quantity, rowId, timestamp, scanNum };
+	}
+
+	handleGetTeudaLineNumFromOpenedTaskLikutSub(scanItem: LikutBarcodeScanItem): number {
+		const { productId } = scanItem;
+		const relevantProducts = this._likut.likutOpenedNewRoutesState.sub.filter(product => product.ProductId === productId);
+		if (!relevantProducts.length) {
+			throw 'no relevant products found';
+		}
+		// TODO calculate according to likut barcode scan documentation
+		return 0;
+		// return likutTask.LineNum;
 	}
 
 	barcodeToQuantity(payload: { barcode: string; location?: number; length?: number; dot?: number }): number | null {
