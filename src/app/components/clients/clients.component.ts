@@ -32,6 +32,7 @@ import {
 	ALL_CLIENTSIDE_ORDER_DOCTYPES,
 	DEFAULT_DOCTYPE_BY_TYPE,
 	DEFAULT_ORDER_DOCTYPE,
+	DEFAULT_RESERVED_ORDER_DOCTYPE,
 	DEFAULT_RETURN_DOCTYPE,
 	DEFAULT_SAPAKIM_DOCTYPE,
 	DEFAULT_VIRTUAL_DOCTYPE,
@@ -657,15 +658,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				let Type = 'הזמנה';
 
 				switch (doc) {
-					case '74':
+					case String(DEFAULT_RETURN_DOCTYPE):
 						Type = 'ת. החזרה';
 						break;
 
-					case '7':
+					case String(DEFAULT_VIRTUAL_DOCTYPE):
 						Type = 'הצעת מחיר';
 						break;
 
-					case '88':
+					case String(DEFAULT_RESERVED_ORDER_DOCTYPE):
 						Type = 'הזמנה משריון';
 						break;
 
@@ -699,7 +700,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					continue;
 				}
 
-				if (doc === '74') {
+				if (doc === String(DEFAULT_RETURN_DOCTYPE)) {
 					this.totalOpenTeudot.count.returns++;
 					this.totalOpenTeudot.sum.returns += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
 				} else {
@@ -756,7 +757,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	}
 
 	ngOnDestroy(): void {
-		if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1' && this._ss.DocType === 88) {
+		if (this._ss.CustomerInformation?.SpecificCompanyVersion === '1' && this._ss.DocType === DEFAULT_RESERVED_ORDER_DOCTYPE) {
 			// changes for specificcompany aren't ready for other views
 			localStorage.setItem('view', 'inline');
 		}
@@ -1087,15 +1088,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						continue;
 					}
 
-					if (teudaType === '7') {
+					if (+teudaType === DEFAULT_VIRTUAL_DOCTYPE) {
 						this.AllClients[x].Azaha = datetime(new Date(parsed[0].TeudaCreateDate));
 					}
 
-					if (teudaType === '74') {
+					if (+teudaType === DEFAULT_RETURN_DOCTYPE) {
 						this.AllClients[x].Ahzara = datetime(new Date(parsed[0].TeudaCreateDate));
 					}
 
-					if (allDoctypesToGoOver.slice(2).includes(teudaType)) {
+					if (allDoctypesToGoOver.filter(t => +t !== DEFAULT_VIRTUAL_DOCTYPE && +t !== DEFAULT_RETURN_DOCTYPE).includes(teudaType)) {
 						const total = parsed.reduce((p, c) => +p + c.TeudaTotalRow, 0);
 						this.AllClients[x].Azmana = datetime(new Date(parsed[0].TeudaCreateDate)) + ' - ' + new ToNormalNumberPipe().transform(total, 0, true);
 						continue;
@@ -1569,11 +1570,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				let color = 'var(--valid-color)';
 
-				if (TeudaNum === '74') {
+				if (+TeudaNum === DEFAULT_RETURN_DOCTYPE) {
 					color = 'red';
 				}
 
-				if (TeudaNum === '7') {
+				if (+TeudaNum === DEFAULT_VIRTUAL_DOCTYPE) {
 					color = 'blue';
 				}
 
@@ -1593,7 +1594,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				const docnameElement = document.getElementById(doc);
 				const docLengthElement = document.getElementById(numofitems);
 
-				if (TeudaNum !== '88' || (this._doctype.doesHaveExtraDoctypeDefinitions() && this._doctype.doctypesDefinitions.length && !this._doctype.typesOfDoctypes.virtual.has(+TeudaNum))) {
+				if (
+					+TeudaNum !== DEFAULT_RESERVED_ORDER_DOCTYPE ||
+					(this._doctype.doesHaveExtraDoctypeDefinitions() && this._doctype.doctypesDefinitions.length && !this._doctype.typesOfDoctypes.virtual.has(+TeudaNum))
+				) {
 					if (docLengthElement) {
 						docLengthElement.innerHTML = '[' + order.length + ']';
 					}
@@ -1657,10 +1661,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this._ss.DocTypeName = DocName;
 		this._ss.DocType = DocType;
 		this._ss.DocTypeShrion = DocTypeShrion;
-		// if (environment.development && this._ss.DocTypeShrion !== 7) {
-		// 	FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
-		// 	this._ss.DocTypeShrion = 7;
-		// }
+
 		this._ss.CheckMinPrice = CheckMinPrice;
 
 		this._ss.AllClientsHold = this.AllClients;
@@ -1716,20 +1717,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						this._ss.DocTypeName = 'הזמנה';
 						this._ss.DocType = 11;
 						this._ss.DocTypeShrion = 0;
-						// if (environment.development && this._ss.DocTypeShrion !== 7) {
-						// 	FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
-						// 	this._ss.DocTypeShrion = 7;
-						// }
+
 					}
 
 					if (this._ss.OneClientInfo.AM === 1) {
 						this._ss.DocTypeName = 'הצעת מחיר';
-						this._ss.DocType = 7;
+						this._ss.DocType = DEFAULT_VIRTUAL_DOCTYPE;
 						this._ss.DocTypeShrion = 0;
-						// if (environment.development && this._ss.DocTypeShrion !== 7) {
-						// 	FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
-						// 	this._ss.DocTypeShrion = 7;
-						// }
+
 					}
 					this._ss.AllClientsHold = this.AllClients;
 					this.LoadingClient = true;
@@ -1871,7 +1866,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 									if (this.Retonvar === 1) {
 										this.DocTypePerClient.push({
-											DocType: 74,
+											DocType: DEFAULT_RETURN_DOCTYPE,
 											DocName: 'החזרה על תנאי',
 											NoObligoCheck: 0,
 											Show: this.Retonvar,
@@ -1881,7 +1876,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 									if (this.Hazaonvar === 1) {
 										this.DocTypePerClient.push({
-											DocType: 7,
+											DocType: DEFAULT_VIRTUAL_DOCTYPE,
 											DocName: 'הצעת מחיר',
 											NoObligoCheck: 0,
 											Show: this.Hazaonvar,
@@ -1935,7 +1930,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 					if (this.Retonvar === 1) {
 						this.DocTypePerClient.push({
-							DocType: 74,
+							DocType: DEFAULT_RETURN_DOCTYPE,
 							DocName: 'החזרה על תנאי',
 							NoObligoCheck: 0,
 							Show: this.Retonvar,
@@ -1945,7 +1940,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 					if (this.Hazaonvar === 1) {
 						this.DocTypePerClient.push({
-							DocType: 7,
+							DocType: DEFAULT_VIRTUAL_DOCTYPE,
 							DocName: 'הצעת מחיר',
 							NoObligoCheck: 0,
 							Show: this.Hazaonvar,
@@ -1973,9 +1968,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						this._ss.DocTypeName = DocTypeName;
 						this._ss.DocType = DocType;
 						this._ss.DocTypeShrion = 0;
-						if (environment.development && this._ss.DocTypeShrion !== 7) {
+						if (environment.development && this._ss.DocTypeShrion !== DEFAULT_VIRTUAL_DOCTYPE) {
 							FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
-							this._ss.DocTypeShrion = 7;
+							this._ss.DocTypeShrion = DEFAULT_VIRTUAL_DOCTYPE;
 						}
 						this._ss.AllClientsHold = this.AllClients;
 						this.LoadingClient = true;
@@ -2008,11 +2003,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			this._ss.ClientForRETURN = ClientId;
 
 			this._ss.DocTypeName = 'ת.החזרה';
-			this._ss.DocType = 74;
+			this._ss.DocType = DEFAULT_RETURN_DOCTYPE;
 			this._ss.DocTypeShrion = 0;
-			if (environment.development && this._ss.DocTypeShrion !== 7) {
+			if (environment.development && this._ss.DocTypeShrion !== DEFAULT_VIRTUAL_DOCTYPE) {
 				FormattedLog.log({ area: 'MoveToProductsOrderType', message: 'DocTypeShrion is not 7, setting it to 7' });
-				this._ss.DocTypeShrion = 7;
+				this._ss.DocTypeShrion = DEFAULT_VIRTUAL_DOCTYPE;
 			}
 			this._ss.AllClientsHold = this.AllClients;
 			this.LoadingClient = true;
@@ -2220,14 +2215,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			let lsString = allDoctypesToGoOver;
 
 			if (val === 'returns') {
-				lsString = ['74'];
+				lsString = [String(DEFAULT_RETURN_DOCTYPE)];
 				if (hasExtraDoctypeDefinitions) {
 					lsString = [...this._doctype.typesOfDoctypes.return];
 				}
 			}
 
 			if (val === 'all') {
-				lsString.push('74');
+				lsString.push(String(DEFAULT_RETURN_DOCTYPE));
 				if (hasExtraDoctypeDefinitions) {
 					lsString = [...this._doctype.typesOfDoctypes.order, ...this._doctype.typesOfDoctypes.return, ...this._doctype.typesOfDoctypes.virtual];
 				}
@@ -2458,8 +2453,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				}
 			}
 
-			if (this.WichToSend === 7) {
-				let arrayOfDocs = [7];
+			if (this.WichToSend === DEFAULT_VIRTUAL_DOCTYPE) {
+				let arrayOfDocs = [DEFAULT_VIRTUAL_DOCTYPE];
 				if (this._doctype.doesHaveExtraDoctypeDefinitions()) {
 					arrayOfDocs = [...this._doctype.typesOfDoctypes.virtual];
 				}
@@ -2656,7 +2651,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
+		if (this._ss.DocType === DEFAULT_RETURN_DOCTYPE || this._ss.DocType === DEFAULT_VIRTUAL_DOCTYPE) {
 			this.Teuda();
 		} else {
 			// if (this._client.canPassObligoCheck({ addToCalculation: this.TotalSumOAllOrder })) {
@@ -3322,7 +3317,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		bb /= 100;
 		this.CustDiscountShowVat += y;
 
-		if (this._ss.DocType === 74 || this._ss.DocType === 7) {
+		if (this._ss.DocType === DEFAULT_RETURN_DOCTYPE || this._ss.DocType === DEFAULT_VIRTUAL_DOCTYPE) {
 			this.TeudaOne();
 		} else {
 			// if (this._client.canPassObligoCheck({ addToCalculation: this.TotalSumOAllOrder })) {
@@ -3832,11 +3827,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 														company: company,
 													});
 												}
-												if (localStorage.getItem('AllOrder' + ClientId + '7' + company) !== null) {
+												if (localStorage.getItem('AllOrder' + ClientId + String(DEFAULT_VIRTUAL_DOCTYPE) + company) !== null) {
 													if (this.hasMinDocTeuda) {
-														const docMin = docMinArray.find(doc => doc.doctype === 7);
+														const docMin = docMinArray.find(doc => doc.doctype === DEFAULT_VIRTUAL_DOCTYPE);
 
-														if (docMin?.minteuda > JSON.parse(localStorage.getItem('AllOrder' + ClientId + '7' + company)).reduce((p, c) => p + +c.TeudaTotalRow, 0)) {
+														if (docMin?.minteuda > JSON.parse(localStorage.getItem('AllOrder' + ClientId + String(DEFAULT_VIRTUAL_DOCTYPE) + company)).reduce((p, c) => p + +c.TeudaTotalRow, 0)) {
 															continue;
 														}
 													}
@@ -3845,16 +3840,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 														Client_Name: Client_Name,
 														Status: 'בשליחה..',
 														Type: 'הצעת מחיר',
-														TypeNum: 7,
+														TypeNum: DEFAULT_VIRTUAL_DOCTYPE,
 														ClientId: ClientId,
 														company: company,
 													});
 												}
-												if (localStorage.getItem('AllOrder' + ClientId + '74' + company) !== null) {
+												if (localStorage.getItem('AllOrder' + ClientId + String(DEFAULT_RETURN_DOCTYPE) + company) !== null) {
 													if (this.hasMinDocTeuda) {
-														const docMin = docMinArray.find(doc => doc.doctype === 74);
+														const docMin = docMinArray.find(doc => doc.doctype === DEFAULT_RETURN_DOCTYPE);
 
-														if (docMin?.minteuda > JSON.parse(localStorage.getItem('AllOrder' + ClientId + '74' + company)).reduce((p, c) => p + +c.TeudaTotalRow, 0)) {
+														if (
+															docMin?.minteuda >
+															JSON.parse(localStorage.getItem('AllOrder' + ClientId + String(DEFAULT_RETURN_DOCTYPE) + company)).reduce((p, c) => p + +c.TeudaTotalRow, 0)
+														) {
 															continue;
 														}
 													}
@@ -3863,17 +3861,20 @@ export class ClientsComponent implements OnInit, OnDestroy {
 														Client_Name: Client_Name,
 														Status: 'בשליחה..',
 														Type: 'ת. החזרה',
-														TypeNum: 74,
+														TypeNum: DEFAULT_RETURN_DOCTYPE,
 														ClientId: ClientId,
 														company: company,
 													});
 												}
 
-												if (localStorage.getItem('AllOrder' + ClientId + '88' + company) !== null) {
+												if (localStorage.getItem('AllOrder' + ClientId + DEFAULT_RESERVED_ORDER_DOCTYPE + company) !== null) {
 													if (this.hasMinDocTeuda) {
-														const docMin = docMinArray.find(doc => doc.doctype === 88);
+														const docMin = docMinArray.find(doc => doc.doctype === DEFAULT_RESERVED_ORDER_DOCTYPE);
 
-														if (docMin?.minteuda > JSON.parse(localStorage.getItem('AllOrder' + ClientId + '88' + company)).reduce((p, c) => p + +c.TeudaTotalRow, 0)) {
+														if (
+															docMin?.minteuda >
+															JSON.parse(localStorage.getItem('AllOrder' + ClientId + DEFAULT_RESERVED_ORDER_DOCTYPE + company)).reduce((p, c) => p + +c.TeudaTotalRow, 0)
+														) {
 															continue;
 														}
 													}
@@ -3882,7 +3883,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 														Client_Name: Client_Name,
 														Status: 'בשליחה..',
 														Type: 'הזמנה משריון',
-														TypeNum: 88,
+														TypeNum: DEFAULT_RESERVED_ORDER_DOCTYPE,
 														ClientId: ClientId,
 														company: company,
 													});
@@ -3924,7 +3925,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			doctypeNum = 11;
 		}
 		if (this._ss.OneClientInfo.AM === 1) {
-			doctypeNum = 7;
+			doctypeNum = DEFAULT_VIRTUAL_DOCTYPE;
 		}
 
 		const doc = this.AllDocTypesSave.find(doc => doc.Company === company && doc.ClientID === ClientId && doc.DocType === doctypeNum);
