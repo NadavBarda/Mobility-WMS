@@ -193,7 +193,7 @@
 							</div>
 						</ng-container>
 						<ng-template #likutNewRoutesBlock>
-							<ng-container *ngIf="_likut.totalsScanPerBarcode$ | async as totalsScan">
+							<ng-container *ngIf="_likutScan.likutBarcodeScans$ | async as totalsScan">
 								<ng-container *ngIf="!isLikutMekabel; else likutMekabelBlock">
 									<div
 										class="order-product__item"
@@ -557,7 +557,7 @@
 								*ngIf="isLikutScannerActive"
 								[disabled]="(anyScansForCurrentItem$ | async) === false"
 								color="primary"
-								(click)="_likut.handleOpenScanHistoryPopup(currentlyEdittedTask.likut.Barcode)"
+								(click)="_likutScan.handleOpenScanHistoryPopup(currentlyEdittedTask.likut)"
 							>
 								סריקות
 							</button>

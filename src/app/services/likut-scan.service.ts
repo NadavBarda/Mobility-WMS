@@ -1,14 +1,29 @@
 import { inject, Injectable } from '@angular/core';
-import { LikutBarcodeDefinition, LikutBarcodeScanItem, LikutBarcodeScanWithNeccessarySQLColumns, LikutProductBarcode, LikutProductBarcodeWithDefinition, LikutSubSQL } from '@interfaces/likut';
+import { MatDialog } from '@angular/material/dialog';
+import { LikutTaskScanHistoryComponent } from '@components/likut-task/likut-task-scan-history/likut-task-scan-history.component';
+import { LikutProductDisplayNewRoute } from '@components/likut-task/likut-task.component';
+import {
+	LikutBarcodeDefinition,
+	LikutBarcodeScanItem,
+	LikutFinishBodyNewRoutes,
+	LikutFinishBodyNewRoutesScansTable,
+	LikutFinishBodyNewRoutesSubTable,
+	LikutProductBarcode,
+	LikutProductBarcodeWithDefinition,
+	LikutSubSQL,
+} from '@interfaces/likut';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, catchError, combineLatest, map, Observable, takeUntil, throwError } from 'rxjs';
 import { LikutService } from './likut.service';
+import { v4 } from 'uuid';
+import { translateDateForSQLServer } from '@utils/date_functions/SQL_ISO_adapter';
 
 @Injectable({
 	providedIn: 'root',
 })
 export class LikutScanService {
 	private _likut = inject(LikutService);
+	private dialog = inject(MatDialog);
 	constructor() {}
 
 	barcodeDefinitions$ = new BehaviorSubject<LikutBarcodeDefinition[]>([]);
@@ -23,7 +38,13 @@ export class LikutScanService {
 		}),
 	);
 
-	LikutBarcodeScans$ = new BehaviorSubject<LikutBarcodeScanItem[]>([]);
+	likutBarcodeScans$ = new BehaviorSubject<LikutBarcodeScanItem[]>([]);
+	filterScansBy$ = new BehaviorSubject<string | null>(null);
+	likutBarcodeScansDisplay$ = combineLatest([this.likutBarcodeScans$, this.filterScansBy$]).pipe(
+		map(([scans, filter]) => {
+			return scans.filter(scan => (filter ? scan.teudanum + scan.rowId === filter : true));
+		}),
+	);
 
 	// storage and fetch
 	async handleGetBarcodeDefinitions(destroy$: Observable<void>) {
@@ -76,8 +97,55 @@ export class LikutScanService {
 		});
 	}
 
+	extendLikutFinishBodyWithScanTable(likutBody: LikutFinishBodyNewRoutes[]) {
+		const scans = this.likutBarcodeScans$.value;
+		const scanTable = scans.map((scan): LikutFinishBodyNewRoutes => {
+			const { productId, qty, packQty, tokef, packageSug, packId, rowId, eitur, teudanum, scanNum, timestamp } = scan;
+
+			return {
+				DocId: teudanum,
+				PackageSug: packageSug,
+				ProductId: productId,
+				RowId: String(rowId),
+				Tokef: tokef,
+				PackQTY: packQty,
+				QTY: qty,
+				ScanNum: scanNum,
+				ScanTime: translateDateForSQLServer(new Date(timestamp)),
+				table: 'scans',
+				PackID: packId,
+				TeudaNum: teudanum,
+				TeudaType: 1, // garbage value, unimportant for now
+				Eitur: eitur,
+			};
+		});
+		for (const line of likutBody.filter(line => line.table === 'sub')) {
+			const subLine = line as LikutFinishBodyNewRoutesSubTable;
+			const { TeudaLineNum, TeudaNum } = subLine;
+			const scansForLine = (scanTable as LikutFinishBodyNewRoutesScansTable[]).filter(scan => String(scan.RowId) === String(TeudaLineNum) && scan.DocId === TeudaNum);
+			const quantity = scansForLine.reduce((acc, scan) => acc + scan.QTY, 0);
+			const packs = scansForLine.reduce((acc, scan) => acc + scan.PackQTY, 0);
+			subLine.LikutQty += quantity;
+			subLine.LikutPackQty += packs;
+		}
+		return likutBody.concat(scanTable);
+	}
+
 	init() {
 		this.getBarcodeInformationFromStorage();
+	}
+
+	handleOpenScanHistoryPopup(task: LikutSubSQL) {
+		const filter = task.TeudaNum + task.TeudaLineNum;
+		this.filterScansBy$.next(filter);
+		this.dialog.open(LikutTaskScanHistoryComponent, {
+			width: '100%',
+			maxWidth: '90vw',
+		});
+	}
+
+	handleRemoveFromScanHistory(scanId: string) {
+		this.likutBarcodeScans$.next(this.likutBarcodeScans$.value.filter(scan => scan.uuid !== scanId));
 	}
 
 	getBarcodeInformationFromStorage() {
@@ -113,9 +181,14 @@ export class LikutScanService {
 		if (!productWithBarcodeDefinition) return null;
 
 		const { definition, productWithBarcode } = productWithBarcodeDefinition;
-		const scanInfo = this.translateBarcodeToScanInfo({ barcode, definition, barcodeToProduct: productWithBarcode });
-		this.LikutBarcodeScans$.next(this.LikutBarcodeScans$.value.concat(scanInfo));
-		return scanInfo;
+		try {
+			const scanInfo = this.translateBarcodeToScanInfo({ barcode, definition, barcodeToProduct: productWithBarcode });
+			this.likutBarcodeScans$.next([scanInfo, ...this.likutBarcodeScans$.value]);
+			return scanInfo;
+		} catch (error) {
+			console.error('error in barcode scan', error);
+			return null;
+		}
 	}
 
 	matchBarcodeToCorrectDefinition(barcode: string, productWithBarcodeDefinitions: LikutProductBarcodeWithDefinition[]): LikutProductBarcodeWithDefinition | undefined {
@@ -128,7 +201,9 @@ export class LikutScanService {
 
 		if (!BarcodeLen || !MakatLen || !MakatLoc || !barcode.length) return false;
 
-		return barcode.length === BarcodeLen && barcode.slice(MakatLoc - 1, MakatLoc + MakatLen - 1) === IdFromBarcode;
+		const loc = MakatLoc - 1;
+
+		return barcode.length === BarcodeLen && barcode.slice(loc, loc + MakatLen) === IdFromBarcode;
 	}
 
 	translateBarcodeToScanInfo(payload: { barcode: string; definition: LikutBarcodeDefinition; barcodeToProduct: LikutProductBarcode }): LikutBarcodeScanItem {
@@ -137,7 +212,7 @@ export class LikutScanService {
 		const { PackageSug, QtyDot, QtyLen, QtyLoc, PackQTY, PackId } = definition;
 
 		let quantity = this.barcodeToQuantity({ barcode, location: QtyLoc, length: QtyLen, dot: QtyDot });
-		let packQuantity = this.barcodeToQuantity({ barcode, location: PackQTY, length: 1, dot: 1 });
+		let packQuantity = this.barcodeToQuantity({ barcode, location: PackQTY, length: 1, dot: 1 }) || 1;
 
 		if (barcodeToProduct.QTYDefault) {
 			quantity = barcodeToProduct.QTYDefault;
@@ -146,20 +221,39 @@ export class LikutScanService {
 			packQuantity = barcodeToProduct.QTYPackDefault;
 		}
 
-		const tokef = this.barcodeToTokef({ barcode, definition });
+		let tokef = null;
+
+		if (definition.TokefDay && definition.TokefMonth && definition.TokefYear) {
+			tokef = translateDateForSQLServer(this.barcodeToTokef({ barcode, definition }));
+		}
 
 		const timestamp = Date.now();
 
-		const scanNum = this.LikutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
+		const scanNum = this.likutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
 
-		const scanItem = { packQty: packQuantity, tokef, packageSug: PackageSug, packId: PackId, productId: ProductId, qty: quantity, rowId: 0, timestamp, scanNum };
+		const scanItem = {
+			packQty: packQuantity,
+			tokef,
+			packageSug: PackageSug,
+			packId: PackId,
+			productId: ProductId,
+			qty: quantity,
+			rowId: '0',
+			timestamp,
+			scanNum,
+			eitur: null,
+			teudanum: '',
+			uuid: v4(),
+		};
 
-		const rowId = this.handleGetTeudaLineNumFromOpenedTaskLikutSub(scanItem);
+		const { TeudaLineNum: rowId, TeudaNum: teudanum } = this.handleGetTeudaLineNumFromOpenedTaskLikutSub(scanItem);
 
-		return { ...scanItem, rowId };
+		const eitur = this._likut.likutOpenedNewRoutesState.sub.find(product => String(product.TeudaLineNum) === String(rowId))?.Eitur || null;
+
+		return { ...scanItem, rowId, eitur, teudanum };
 	}
 
-	handleGetTeudaLineNumFromOpenedTaskLikutSub(scanItem: LikutBarcodeScanItem): number {
+	handleGetTeudaLineNumFromOpenedTaskLikutSub(scanItem: LikutBarcodeScanItem): { TeudaLineNum: string; TeudaNum: string } {
 		const { productId } = scanItem;
 		const relevantProducts = this._likut.likutOpenedNewRoutesState.sub.filter(product => product.ProductId === productId);
 		if (!relevantProducts.length) {
@@ -171,7 +265,9 @@ export class LikutScanService {
 		if (anyPackages) {
 			const lineWithUnfulfilledPackages = relevantProducts.find(p => p.TeudaPackQuantity < p.LikutPackQty);
 
-			return (lineWithUnfulfilledPackages ? lineWithUnfulfilledPackages : relevantProducts[relevantProducts.length - 1]).TeudaLineNum;
+			const { TeudaLineNum, TeudaNum } = lineWithUnfulfilledPackages ? lineWithUnfulfilledPackages : relevantProducts[relevantProducts.length - 1];
+
+			return { TeudaLineNum, TeudaNum };
 		}
 
 		const anySingles = relevantProducts.find(product => product.TeudaQuantity > 0);
@@ -179,7 +275,9 @@ export class LikutScanService {
 		if (anySingles) {
 			const lineWithUnfulfilledSingles = relevantProducts.find(p => p.TeudaQuantity < p.LikutQty);
 
-			return (lineWithUnfulfilledSingles ? lineWithUnfulfilledSingles : relevantProducts[relevantProducts.length - 1]).TeudaLineNum;
+			const { TeudaLineNum, TeudaNum } = lineWithUnfulfilledSingles ? lineWithUnfulfilledSingles : relevantProducts[relevantProducts.length - 1];
+
+			return { TeudaLineNum, TeudaNum };
 		}
 
 		throw 'item with no quantities found';
@@ -187,8 +285,7 @@ export class LikutScanService {
 
 	barcodeToQuantity(payload: { barcode: string; location?: number; length?: number; dot?: number }): number | null {
 		const { barcode, location, length, dot } = payload;
-		const quantity = null;
-		if (!barcode || location == null || !length || dot == null) return quantity;
+		if (!barcode || location == null || !length || dot == null) return 0;
 
 		const zeroBasedLocation = location - 1;
 
@@ -197,12 +294,33 @@ export class LikutScanService {
 		return Number(quantitySlice.slice(0, dot) + '.' + quantitySlice.slice(dot));
 	}
 
-	barcodeToTokef(payload: { barcode: string; definition: LikutBarcodeDefinition }): string {
+	barcodeToTokef(payload: { barcode: string; definition: LikutBarcodeDefinition }): string | null {
 		const { barcode, definition } = payload;
-		const day = definition.TokefDay || 0;
-		const month = definition.TokefMonth || 0;
-		const year = definition.TokefYear || 0;
-		const yearLength = definition.YearSegment != null ? definition.YearSegment - 1 : 0;
-		return `${barcode.slice(day - 1, day + 1)}/${barcode.slice(month - 1, month + 1)}/${barcode.slice(year - 1, year + yearLength)}`;
+		const { TokefDay, TokefMonth, TokefYear, YearSegment } = definition;
+		if (!TokefDay && !TokefMonth && !TokefYear) return null;
+		let res = '';
+		if (TokefYear) {
+			res += `${barcode.slice(TokefYear - 1, TokefYear - 1 + (YearSegment || 0))}`;
+		}
+		if (TokefMonth) {
+			res += `-${barcode.slice(TokefMonth - 1, TokefMonth + 1)}`;
+		}
+		if (TokefDay) {
+			res += `-${barcode.slice(TokefDay - 1, TokefDay + 1)}/`;
+		}
+		return res;
+	}
+
+	addCustomBarcodeScan({ task, quantity }: { task: LikutSubSQL; quantity: number }) {
+		const { ProductId, TeudaNum, TeudaLineNum, Eitur } = task;
+		const scanNum = this.likutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
+		const timestamp = Date.now();
+		const rowId = String(TeudaLineNum);
+		const eitur = Eitur || null;
+		const teudanum = TeudaNum;
+
+		const scanItem = { teudanum, packQty: 1, tokef: null, packageSug: null, packId: null, productId: ProductId, qty: quantity, rowId, timestamp, scanNum, eitur, uuid: v4() };
+
+		this.likutBarcodeScans$.next([scanItem, ...this.likutBarcodeScans$.value]);
 	}
 }
