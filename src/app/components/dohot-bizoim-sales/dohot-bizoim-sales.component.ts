@@ -110,7 +110,7 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 
 	dataDisplay$ = this._dohotBizoimSales.dataDisplay$;
 
-	totalSum$ = this.dataDisplay$.pipe(map(data => sumOfKeyInData({ data, keyToSum: 'DocTotalSum' })));
+	totalSum = 0;
 
 	public AllClients = [];
 
@@ -253,10 +253,15 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 	}
 
 	async getAllAdminTeudot() {
-		if (this.adminData.length) {
+		// if (this.adminData.length) {
+
+		if (this._dohotBizoimSales.adminData.length) {
+			this.adminData = this.adminData$.value.concat();
+			this.adminData$.next(this.adminData$.value.concat());
 			if (!this._dohotBizoimSales.HasMultipleCompanies) {
 				this.tabulatorColumns = this.tabulatorColumns.filter(col => col.field !== 'Company');
 			}
+
 			this._loading.changeLoadingStatuses({ isLoading: false });
 			setTimeout(() => {
 				this.calculateTableHeight();
@@ -423,8 +428,11 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 
 	setupTabularDataListener() {
 		this.dataDisplay$.pipe(takeUntil(this.destroy$)).subscribe(data => {
+			this.totalSum = 0;
 			this.adminData = data;
 			this.agentData = data;
+
+			this.totalSum += sumOfKeyInData({ data, keyToSum: 'DocTotalSum' });
 		});
 	}
 	calculateTableHeight() {

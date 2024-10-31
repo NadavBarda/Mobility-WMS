@@ -202,6 +202,7 @@ import { TabulatorTableComponent } from './components/tabulator-table/tabulator-
 import { DohotBizoimSalesComponent } from './components/dohot-bizoim-sales/dohot-bizoim-sales.component';
 import { TeudotPaginatedWithPopupComponent } from './components/teudot-paginated-with-popup/teudot-paginated-with-popup.component';
 import { LikutScanPipe } from './Pipes/likut-scan.pipe';
+import { IsMismachimDocTypePipe } from './Pipes/is-mismachim-doc-type.pipe';
 
 @NgModule({
 	declarations: [
@@ -385,6 +386,7 @@ import { LikutScanPipe } from './Pipes/likut-scan.pipe';
 		DohotBizoimSalesComponent,
 		TeudotPaginatedWithPopupComponent,
 		LikutScanPipe,
+  IsMismachimDocTypePipe,
 	],
 	imports: [
 		BrowserModule,

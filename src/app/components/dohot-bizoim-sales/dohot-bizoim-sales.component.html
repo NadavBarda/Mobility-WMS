@@ -37,7 +37,7 @@
 				<button mat-raised-button (click)="resetForm()" style="height: 50%; align-self: center" color="primary">הכל</button>
 
 				<!-- <app-excel-button></app-excel-button> -->
-				<div class="info-title">סה"כ: {{ totalSum$ | async | number : '1.0-2' : 'en-US' }}</div>
+				<div class="info-title">סה"כ: {{ totalSum | number : '1.0-2' : 'en-US' }}</div>
 				<!-- <div class="info-title" *ngIf="(Second || Third) && currentlyViewedAgent">/ {{ currentlyViewedAgent }}</div>
 				<div class="info-title" *ngIf="Third && currentlyViewedClientTeuda">/ {{ currentlyViewedClientTeuda }}</div> -->
 			</div>

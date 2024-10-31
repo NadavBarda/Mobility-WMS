@@ -63,7 +63,7 @@ export const TEUDA_TYPES = [
 	...Array.from(VAN_SALE_DOCTYPES).map(d => d.toString()),
 ];
 
-type TeudotStat = { all: number; orders: number; returns: number };
+type TeudotStat = { all: number; orders: number; returns: number; virtual: number };
 
 @Component({
 	selector: 'app-clients',
@@ -193,8 +193,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 	readonly destroy$ = new Subject<void>();
 
 	readonly totalOpenTeudot: { count: TeudotStat; sum: TeudotStat } = {
-		count: { all: 0, orders: 0, returns: 0 },
-		sum: { all: 0, orders: 0, returns: 0 },
+		count: { all: 0, orders: 0, returns: 0, virtual: 0 },
+		sum: { all: 0, orders: 0, returns: 0, virtual: 0 },
 	};
 
 	isOpenTeudotMenuOpen = false;
@@ -703,6 +703,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				if (doc === String(DEFAULT_RETURN_DOCTYPE)) {
 					this.totalOpenTeudot.count.returns++;
 					this.totalOpenTeudot.sum.returns += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
+				} else if (doc === String(DEFAULT_VIRTUAL_DOCTYPE)) {
+					this.totalOpenTeudot.count.virtual++;
+					this.totalOpenTeudot.sum.virtual += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
 				} else {
 					this.totalOpenTeudot.count.orders++;
 					this.totalOpenTeudot.sum.orders += parsed.reduce((a, b) => a + +b.TeudaTotalRow, 0);
@@ -1717,14 +1720,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						this._ss.DocTypeName = 'הזמנה';
 						this._ss.DocType = 11;
 						this._ss.DocTypeShrion = 0;
-
 					}
 
 					if (this._ss.OneClientInfo.AM === 1) {
 						this._ss.DocTypeName = 'הצעת מחיר';
 						this._ss.DocType = DEFAULT_VIRTUAL_DOCTYPE;
 						this._ss.DocTypeShrion = 0;
-
 					}
 					this._ss.AllClientsHold = this.AllClients;
 					this.LoadingClient = true;
@@ -2190,7 +2191,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	//ALL SEARCH CLIENT FUNCTIONS// BUTTOM
 
-	OpenOrdersClients(val = 'all') {
+	OpenOrdersClients(val: keyof TeudotStat = 'all') {
 		this._ss.AllClientsHoldSearch = 'חיפוש';
 
 		let temporaryArrayForExtraTeudaTypesFromCustomerInformation = [];
@@ -2207,25 +2208,38 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		this.AllClients = [];
 
 		const allDoctypesToGoOver = [...new Set([...TEUDA_TYPES, ...temporaryArrayForExtraTeudaTypesFromCustomerInformation])];
-		const hasExtraDoctypeDefinitions = this._doctype.doesHaveExtraDoctypeDefinitions() && this._doctype.doctypesDefinitions.length;
+		const hasExtraDoctypeDefinitions = this._doctype.doesHaveExtraDoctypeDefinitions() && !!this._doctype.doctypesDefinitions.length;
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			const { ClientId, company } = this.AllClientsSearch[x];
 
 			let lsString = allDoctypesToGoOver;
 
-			if (val === 'returns') {
-				lsString = [String(DEFAULT_RETURN_DOCTYPE)];
-				if (hasExtraDoctypeDefinitions) {
-					lsString = [...this._doctype.typesOfDoctypes.return];
-				}
-			}
-
-			if (val === 'all') {
-				lsString.push(String(DEFAULT_RETURN_DOCTYPE));
-				if (hasExtraDoctypeDefinitions) {
-					lsString = [...this._doctype.typesOfDoctypes.order, ...this._doctype.typesOfDoctypes.return, ...this._doctype.typesOfDoctypes.virtual];
-				}
+			switch (val) {
+				case 'returns':
+					lsString = [String(DEFAULT_RETURN_DOCTYPE)];
+					if (hasExtraDoctypeDefinitions) {
+						lsString = [...this._doctype.typesOfDoctypes.return];
+					}
+					break;
+				case 'virtual':
+					lsString = [String(DEFAULT_VIRTUAL_DOCTYPE)];
+					if (hasExtraDoctypeDefinitions) {
+						lsString = [...this._doctype.typesOfDoctypes.virtual];
+					}
+					break;
+				case 'orders':
+					lsString = lsString.filter(ls => ls !== String(DEFAULT_RETURN_DOCTYPE) && ls !== String(DEFAULT_VIRTUAL_DOCTYPE) && ls !== DEFAULT_RETURN_DOCTYPE && ls !== DEFAULT_VIRTUAL_DOCTYPE);
+					if (hasExtraDoctypeDefinitions) {
+						lsString = [...this._doctype.typesOfDoctypes.order];
+					}
+					break;
+				default:
+					lsString.push(String(DEFAULT_RETURN_DOCTYPE));
+					lsString.push(String(DEFAULT_VIRTUAL_DOCTYPE));
+					if (hasExtraDoctypeDefinitions) {
+						lsString = [...this._doctype.typesOfDoctypes.order, ...this._doctype.typesOfDoctypes.return, ...this._doctype.typesOfDoctypes.virtual];
+					}
 			}
 
 			if (lsString.some(ls => localStorage.getItem('AllOrder' + ClientId + ls + company) !== null)) {
@@ -3831,7 +3845,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
 													if (this.hasMinDocTeuda) {
 														const docMin = docMinArray.find(doc => doc.doctype === DEFAULT_VIRTUAL_DOCTYPE);
 
-														if (docMin?.minteuda > JSON.parse(localStorage.getItem('AllOrder' + ClientId + String(DEFAULT_VIRTUAL_DOCTYPE) + company)).reduce((p, c) => p + +c.TeudaTotalRow, 0)) {
+														if (
+															docMin?.minteuda >
+															JSON.parse(localStorage.getItem('AllOrder' + ClientId + String(DEFAULT_VIRTUAL_DOCTYPE) + company)).reduce((p, c) => p + +c.TeudaTotalRow, 0)
+														) {
 															continue;
 														}
 													}
