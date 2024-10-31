@@ -17,6 +17,7 @@ import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { DashbordTeudot, TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-reports-responses';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { UserService } from 'src/app/services/user.service';
+import { MismachimEach } from '@interfaces/mismachim';
 
 const TEUDA_TYPES = {
 	'11': 'הזמנה',
@@ -118,6 +119,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	isNonProduction = !environment.production;
 
 	hasTeudaProfitColumn = false;
+	hasDocNum = false;
+	isMismachimPopupShowing = false;
+	loadingMismachim = false;
+	mismachim: MismachimEach[] = [];
 
 	hasTeudaSupplyDateColumn = false;
 	hasTeudaDeliveryCityColumn = false;
@@ -177,7 +182,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		TeudaTotalRow: 0,
 		TeudaItemProfit: 0,
 	};
-	selectedTeudaTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', '', '', '', '', '', ''];
+	selectedTeudaTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', '', '', '', '', '', '', ''];
 	selectedTeudaWithEditTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow', ''];
 
 	hideDashboardHeaders = {};
@@ -356,7 +361,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					'8': 'TeudaItemNetPrice',
 					'9': 'TeudaTotalRow',
 					'10': 'TeudaItemProfit',
-					'11': 'TeudaItemRemark',
+					'11': 'TeudaReverseProfit',
+					'12': 'TeudaItemRemark',
 				};
 				// const headers = this.hideDashboardHeaders.map(header => headerDictionary[header]);
 				let emptyFootersToSplice = 0;
@@ -433,9 +439,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				this.hasTeudaProfitColumn = res.recordset.some(teuda => teuda.TeudaProfit != undefined);
 				this.hasTeudaDeliveryCityColumn = res.recordset.some(teuda => teuda.TeudaDeliveryCity);
 				this.hasTeudaSupplyDateColumn = res.recordset.some(teuda => teuda.TeudaSupplyDate || teuda.SupplyDate);
+				this.hasDocNum = res.recordset.some(teuda => teuda.docnum);
 
 				if (this.hasTeudaProfitColumn) {
-					this.selectedTeudaTotalsArray[this.selectedTeudaTotalsArray.length - 2] = 'TeudaProfit';
+					this.selectedTeudaTotalsArray.push(''); // empty string for the reverse profit column
+					this.selectedTeudaTotalsArray[this.selectedTeudaTotalsArray.length - 3] = 'TeudaProfit';
 				}
 
 				//Dont respect query order in index.js
@@ -1274,6 +1282,12 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 						this.SeeTeudaLoaded = true;
 						this.LoadingSeeTeuda = false;
 
+						for (const product of this.TeudotTableEach) {
+							product['TeudaReverseProfit'] = product.TeudaItemNetPrice && product.TeudaItemProfit ? product.TeudaItemNetPrice * (1 - product.TeudaItemProfit / 100) : 0;
+							// product['TeudaReverseProfit'] =
+							// 	product.TeudaItemNetPrice && product.TeudaItemProfit ? (product.TeudaItemProfit / 100) * (-1 * product.TeudaItemNetPrice) + product.TeudaItemNetPrice : 0;
+						}
+
 						setTimeout(() => {
 							this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
 						}, 10);
@@ -1762,5 +1776,33 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 			return acc;
 		}, startingObject);
+	}
+
+	closeMismachimPopup() {
+		this.isMismachimPopupShowing = false;
+		this.mismachim = [];
+	}
+
+	openMismachimPopup(row) {
+		this.isMismachimPopupShowing = true;
+		this.loadingMismachim = true;
+		const { docnum: DocDocNum, doctypecode: DocType } = row;
+		let docnum = DocDocNum.split('-')[0];
+		this._ss.GetOneTeudaAgentNew({ DocDocNum: docnum, DocDocType: String(DocType) }, 1).subscribe({
+			next: (res: any) => {
+				this.loadingMismachim = false;
+				if (typeof res === 'string') {
+					return;
+				}
+
+				this.mismachim = res.recordset;
+				setTimeout(() => {
+					// this.rightSideOfTableHistoriyaOrDohotPopupTable.nativeElement.scrollIntoView();
+				}, 10);
+			},
+			error: () => {
+				this.loadingMismachim = false;
+			},
+		});
 	}
 }

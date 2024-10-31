@@ -164,7 +164,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V664.2';
+	VersionNumber = 'V664.3';
 
 	SaveTeudotDohot = null;
 
@@ -1665,7 +1665,12 @@ export class StoreService {
 	}
 
 	finishAndSendLikutNewRoute(body: LikutFinishBodyNewRoutes[]) {
-		if (body.filter(row => row.table === 'sub' && row.LStatus === LStatuses.isDuplicated).length) {
+		//likut-scan
+
+		// if (body.filter(row => row.table === 'scans').length) {
+		// 	return this.post(`mobil/likut/finish-task-as-melaket-scans-table`, body);
+		// }
+		if (body.filter(row => row.table === 'sub' && 'LStatus' in row && row.LStatus === LStatuses.isDuplicated).length) {
 			return this.patch(`mobil/likut/finish-task-as-melaket-with-added-products`, body);
 		}
 		return this.patch(`mobil/likut/finish-task-as-melaket-or-checker`, body);
@@ -1689,7 +1694,7 @@ export class StoreService {
 		// }
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
 	}
-	
+
 	getLikutByTeudaNumSubHistory(TeudaNum: string[]) {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub-history`, { TeudaNum });
 	}

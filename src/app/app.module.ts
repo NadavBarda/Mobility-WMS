@@ -167,7 +167,7 @@ import { SliderToggleComponent } from './components/slider-toggle/slider-toggle.
 import { SearchInputComponent } from './components/search-input/search-input.component';
 import { DohotBizoimAzmanotTableDataComponent } from './components/dohot-bizoim-azmanot/dohot-bizoim-azmanot-table-data.component';
 import { AreNumbersDifferentPipe } from './Pipes/are-numbers-different.pipe';
-import { LikutTaskScanHistoryComponent } from './components/likut-task/likut-task-scan-history.component';
+import { LikutTaskScanHistoryComponent } from './components/likut-task/likut-task-scan-history/likut-task-scan-history.component';
 import { PrintButtonComponent } from './components/print-button/print-button.component';
 import { MivzaPopupComponent } from './components/products/mivza-popup/mivza-popup.component';
 import { LikutWarehouseComponent } from './components/likut-warehouse/likut-warehouse.component';
@@ -202,6 +202,7 @@ import { TabulatorTableComponent } from './components/tabulator-table/tabulator-
 import { DohotBizoimSalesComponent } from './components/dohot-bizoim-sales/dohot-bizoim-sales.component';
 import { TeudotPaginatedWithPopupComponent } from './components/teudot-paginated-with-popup/teudot-paginated-with-popup.component';
 import { LikutScanPipe } from './Pipes/likut-scan.pipe';
+import { IsMismachimDocTypePipe } from './Pipes/is-mismachim-doc-type.pipe';
 
 @NgModule({
 	declarations: [
@@ -385,6 +386,7 @@ import { LikutScanPipe } from './Pipes/likut-scan.pipe';
 		DohotBizoimSalesComponent,
 		TeudotPaginatedWithPopupComponent,
 		LikutScanPipe,
+  IsMismachimDocTypePipe,
 	],
 	imports: [
 		BrowserModule,

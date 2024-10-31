@@ -3,7 +3,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 // const LOCALE = navigator.languages ? navigator.languages[0] : navigator.language || (navigator as any).userLanguage;
 const LOCALE = 'he-IL';
 
-type Formats = 'short' | 'medium' | 'shortDate' | 'mediumTime' | 'mediumTimeFixed';
+type Formats = 'short' | 'medium' | 'shortDate' | 'mediumTime' | 'mediumTimeFixed' | 'shortDateFixed';
 
 const predefinedFormats: Record<Formats, Intl.DateTimeFormatOptions> = {
 	short: {
@@ -16,6 +16,10 @@ const predefinedFormats: Record<Formats, Intl.DateTimeFormatOptions> = {
 	},
 	shortDate: {
 		dateStyle: 'short',
+	},
+	shortDateFixed: {
+		dateStyle: 'short',
+		timeZone: 'Asia/Jerusalem',
 	},
 	mediumTime: {
 		timeStyle: 'medium',

@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, combineLatest, map, Observable, shareReplay, startWith, take } from 'rxjs';
 import SignaturePad from 'signature_pad';
-import { LikutTaskScanHistoryComponent } from '../components/likut-task/likut-task-scan-history.component';
+import { LikutTaskScanHistoryComponent } from '../components/likut-task/likut-task-scan-history/likut-task-scan-history.component';
 import { LikutProductDisplayNewRoute } from '../components/likut-task/likut-task.component';
 import {
 	LikutAssignmentUpdateLineNum,
@@ -404,6 +404,45 @@ export class LikutService {
 
 		return body.concat(taskBody);
 	}
+	buildLikutFinishWithoutScansPayloadBody(formValues: { name: string; remarks: string }, signaturePad: SignaturePad, taskStatus: LikutStatus): LikutFinishBodyNewRoutes[] {
+		const { name, remarks } = formValues;
+
+		let body: LikutFinishBodyNewRoutes[];
+
+		const teudotArray = Object.values(this.likutOpenedNewRoutesState.sub);
+
+		body = teudotArray.map(likut => ({
+			table: 'sub',
+			TeudaNum: likut.TeudaNum,
+			TeudaType: likut.TeudaType,
+			ProductId: likut.ProductId,
+			LStatus: likut.LStatus === LStatuses.isDuplicated ? LStatuses.isDuplicated : String(Number(taskStatus) + 1),
+			LikutPackQty: likut.LikutPackQty || 0,
+			LikutQty: likut.LikutQty || 0,
+			LikutPrice: likut.LikutPrice || 0,
+			TeudaLineNum: likut.TeudaLineNum,
+		}));
+
+		const QuantitiesMatch = !teudotArray.some(teuda => teuda.TeudaQuantity !== teuda.LikutQty || teuda.TeudaPackQuantity !== teuda.LikutPackQty);
+
+		const taskBody: LikutFinishBodyNewRoutes[] = Object.values(this.likutOpenedNewRoutesState.task.teudot).map(task => ({
+			table: 'main',
+			TeudaNum: task.TeudaNum,
+			TeudaType: task.TeudaType,
+			MelaketName: this.isMelaketAgent ? name || this._ss.UserNameConnected : task.MelaketName,
+			CheckerName: this.isCheckerAgent ? name || this._ss.UserNameConnected : '',
+			LikutSignature: this.isMelaketAgent ? signaturePad.toDataURL() : task.LikutSignature || '',
+			CheckerSignature: this.isCheckerAgent ? signaturePad.toDataURL() : '',
+			LikutCheckDate: this.isCheckerAgent ? translateDateForSQLServer().toISOString() : '',
+			LikutDate: this.isMelaketAgent ? translateDateForSQLServer().toISOString() : task.LikutDate || translateDateForSQLServer().toISOString(),
+			MelaketRemark: this.isMelaketAgent ? remarks : task.MelaketRemark,
+			CheckerRemark: this.isCheckerAgent ? remarks : '',
+			LikutStatus: String(Number(taskStatus) + 1) as LikutStatus,
+			QuantitiesMatch,
+		}));
+
+		return body.concat(taskBody);
+	}
 	buildLikutMekabelFinishPayloadBody(formValues: { name: string; remarks: string }, signaturePad: SignaturePad, taskStatus: LikutKabalaStatus) {
 		const { name, remarks } = formValues;
 
@@ -676,6 +715,9 @@ export class LikutService {
 				TeudaBonusPackQuantity: 0,
 				TeudaBonusQuantity: 0,
 				TeudaLineNum: this.likutOpenedNewRoutesState.sub.length + 1,
+				//likut-scan
+
+				// TeudaLineNum: String(this.likutOpenedNewRoutesState.sub.length + 1),
 				TeudaPackQuantity: 0,
 				TeudaQuantity: 0,
 				TeudaUnitPerPack: product.ItemPack,
@@ -696,6 +738,11 @@ export class LikutService {
 	handleOpenScanHistoryPopup(barcode: string) {
 		this.barcodeForScan$.next(barcode);
 		this.dialog.open(LikutTaskScanHistoryComponent);
+	}
+
+	getLineIdentifier(line: LikutSubSQL | LikutProductDisplayNewRoute) {
+		if ('likut' in line) return `${line.likut.TeudaNum}${line.likut.TeudaLineNum}`;
+		return `${line.TeudaNum}-${line.TeudaLineNum}`;
 	}
 
 	handleAddScanToHistory({ barcode, weight, teudanum, time, quantity }: ScanHistoryIncomingItem) {

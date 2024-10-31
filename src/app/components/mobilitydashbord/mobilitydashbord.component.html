@@ -385,6 +385,7 @@
 							<th *ngIf="!hideDashboardHeaders['TeudaItemNetPrice']">מחיר נטו</th>
 							<th *ngIf="!hideDashboardHeaders['TeudaTotalRow']">מחיר סופי</th>
 							<th *ngIf="!hideDashboardHeaders['TeudaItemProfit']">רווחיות שורה</th>
+							<th *ngIf="!hideDashboardHeaders['TeudaItemProfit']">מחיר עלות</th>
 							<th *ngIf="!hideDashboardHeaders['TeudaItemRemark']">הערה</th>
 						</tr>
 						<tr *ngFor="let pte of TeudotTableEach.length ? TeudotTableEach : TeudotEach">
@@ -398,6 +399,7 @@
 							<td *ngIf="!hideDashboardHeaders['TeudaItemNetPrice']">{{ pte.TeudaItemNetPrice | number : '1.0-3' }}</td>
 							<td *ngIf="!hideDashboardHeaders['TeudaTotalRow']">{{ pte.TeudaTotalRow | number : '1.0-3' }}</td>
 							<td *ngIf="!hideDashboardHeaders['TeudaItemProfit']">{{ pte.TeudaItemProfit | number : '1.0-3' }}</td>
+							<td *ngIf="!hideDashboardHeaders['TeudaItemProfit']">{{ pte.TeudaReverseProfit | number : '1.0-3' }}</td>
 							<td *ngIf="!hideDashboardHeaders['TeudaItemRemark']">{{ pte.TeudaItemRemark }}</td>
 						</tr>
 						<tr class="fixed-table-footers">
@@ -542,6 +544,7 @@
 											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks !== '1' && !isTeudotForConfirm"><button (click)="checkAllOrders()">סמן</button></th>
 											<th class="report-table__table-head-quantity" *ngIf="isActualAdmin">אשר הזמנה</th>
 											<th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.PrintOrder === '1' && !isTeudotForConfirm">הדפס</th>
+											<th class="report-table__table-head-quantity" *ngIf="isActualAdmin && hasDocNum">חשבונית</th>
 										</tr>
 									</thead>
 									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + tableHeight + ')' }">
@@ -636,6 +639,9 @@
 												>
 													<mat-icon>print</mat-icon>
 												</button>
+											</td>
+											<td class="report-table__table-body-quantity" *ngIf="isActualAdmin && hasDocNum">
+												<button mat-flat-button color="primary" *ngIf="t.doctypecode | isMismachimDocType" (click)="openMismachimPopup(t)">הצג</button>
 											</td>
 										</tr>
 									</tbody>
@@ -872,3 +878,24 @@
 </div>
 
 <!-- end clientcard popup -->
+
+<div class="popup" *ngIf="isMismachimPopupShowing" style="z-index: 10999">
+	<div class="overlay" (click)="closeMismachimPopup()"></div>
+
+	<div class="popup__close" (click)="closeMismachimPopup()" style="width: 30px; height: 30px; background-color: black; top: 30px; left: 30px; z-index: 100000"></div>
+	<div class="product-detail-popup popup__content popup__content__no-pad" style="top: 52%">
+		<div class="product-detail__wrapper2 custom-scrollbar" style="max-height: 90vh">
+			<app-mismachimeach [mismachim]="mismachim" *ngIf="mismachim.length" style="height: 90vh; display: block"></app-mismachimeach>
+
+			<div class="product-detail__wrapper2__loading" *ngIf="!mismachim?.length">
+				{{ loadingMismachim ? 'טוען היסטוריה, אנא המתינו...' : 'אין נתונים להציג' }}
+				<mat-spinner diameter="50" color="primary" *ngIf="loadingMismachim"></mat-spinner>
+			</div>
+
+			<!-- <div class="product-detail-add__popup-row">
+				<button class="product-detail-add__popup-button"
+					(click)="CloseHeshbonitPop()">חזור</button>
+			</div> -->
+		</div>
+	</div>
+</div>

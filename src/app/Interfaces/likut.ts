@@ -4,6 +4,22 @@ import { AllClients } from './SQL-morning-responses';
 
 export type LikutStatus = '0' | '1' | '2' | '3' | '4' | '5' | '6';
 export type LikutPath = 'likut';
+//likut-scan
+// export type LikutFinishBodyNewRoutes = {
+// 	TeudaNum: string;
+// 	TeudaType: number;
+// } & (LikutFinishBodyNewRoutesMainTable | LikutFinishBodyNewRoutesSubTable | LikutFinishBodyNewRoutesScansTable);
+
+// export type LikutFinishBodyNewRoutesSubTable = {
+// 	table: 'sub';
+// 	ProductId: string;
+// 	LStatus: string;
+// 	LikutQty: number;
+// 	LikutPackQty: number;
+// 	LikutPrice?: number;
+// 	TeudaLineNum: string;
+// 	TeudaNum: string;
+// };
 
 export type LikutFinishBodyNewRoutes = {
 	TeudaNum: string;
@@ -32,6 +48,21 @@ type LikutFinishBodyNewRoutesMainTable = {
 	MelaketRemark: string;
 	CheckerRemark: string;
 	QuantitiesMatch: boolean;
+};
+
+export type LikutFinishBodyNewRoutesScansTable = {
+	table: 'scans';
+	DocId: string;
+	RowId: string;
+	ProductId: string;
+	ScanNum: number;
+	ScanTime: Date;
+	QTY: number;
+	Tokef: string | null;
+	PackID: number | null;
+	PackQTY: number | null;
+	PackageSug: number | null;
+	Eitur: string | null;
 };
 
 export type LikutUsers = {
@@ -91,6 +122,8 @@ export type LikutSubSQL = {
 	TeudaNum: string;
 	TeudaType: number;
 	ProductId: string;
+	//likut-scan
+	// TeudaLineNum: string;
 	TeudaLineNum: number;
 	ProductName: string;
 	TeudaQuantity: number;
@@ -588,26 +621,16 @@ export type LikutProductBarcode = {
 export type LikutProductBarcodeWithDefinition = { productWithBarcode: LikutProductBarcode } & { definition: LikutBarcodeDefinition };
 
 export type LikutBarcodeScanItem = {
+	uuid: string;
 	timestamp: number;
-	rowId: number;
+	rowId: string;
 	scanNum: number;
 	productId: string;
+	teudanum: string;
 	qty: number;
 	tokef: string | null;
 	packId: number | null;
 	packQty: number | null;
 	packageSug: number | null;
-};
-
-export type LikutBarcodeScanWithNeccessarySQLColumns = {
-	DocId: string;
-	RowId: number;
-	ProductId: string;
-	ScanNum: number;
-	ScanTime: Date;
-	QTY: number;
-	Tokef: string | null;
-	PackID: number | null;
-	PackQTY: number | null;
-	PackageSug: number | null;
+	eitur: string | null;
 };

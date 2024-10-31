@@ -96,6 +96,8 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 	BizoimCompany;
 
+	clientChosen: BizoimClient | null = null;
+
 	toogleInputNew = false;
 	ShowCompanys = null;
 	HasMultipleCompanys;
@@ -610,12 +612,15 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 			this.Second = true;
 			this.refreshSubjects('BizoimClients');
 			this.BizoimTeudot$.next([]);
+			this.clientChosen = null;
 			return;
 		}
 	}
 
-	getTeudotOfClient(ClientId: string, totSum: number, totQty?: number) {
+	getTeudotOfClient(client: BizoimClient, totSum: number, totQty?: number) {
 		if (this.isConcentrated || this.form.controls.Agent.value?.length || this.loadingRequest) return;
+
+		const { ClientId } = client;
 
 		if (this.isOrders) {
 			if (!this.hasGetAgentOrdersNextQuery) return;
@@ -641,6 +646,8 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 						alert('שגיאה בקבלת נתונים');
 						return;
 					}
+
+					this.clientChosen = client;
 
 					if (!res.recordset.length) {
 						alert('לא נמצאו תעודות עבור לקוח זה');
@@ -679,6 +686,9 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 					alert('לא נמצאו תעודות עבור לקוח זה');
 					return;
 				}
+
+
+				this.clientChosen = client;
 
 				this.BizoimTeudot$.next(res.recordset);
 				this.Third = true;
@@ -796,10 +806,10 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 		let arrOverride: Bizoim[] | BizoimClient[];
 
-		if (this.form.controls.SearchProduct.value) {
-			if (this.First) arrOverride = this.Bizoim$.getValue();
-			if (this.Second) arrOverride = this.BizoimClients$.getValue();
-		}
+		// if (this.form.controls.SearchProduct.value) {
+		if (this.First) arrOverride = this.Bizoim$.getValue();
+		if (this.Second) arrOverride = this.BizoimClients$.getValue();
+		// }
 
 		switch (valueToSortBy) {
 			case 'ProductId':
@@ -833,6 +843,10 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 		} else {
 			finalArr.sort((a, b) => new Intl.Collator('he', opt).compare(a[String(valueToSortBy)], b[String(valueToSortBy)]));
 		}
+
+		if (this.First) this.Bizoim$.next(finalArr);
+
+		if (this.Second) this.BizoimClients$.next(finalArr);
 
 		this.sortArr[i] = !bool;
 	}
