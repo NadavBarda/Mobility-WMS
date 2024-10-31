@@ -1,23 +1,45 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { LikutProductDisplayNewRoute } from '@components/likut-task/likut-task.component';
-import { LikutBarcodeScanItem, ScanHistorySummedDictionary } from '@interfaces/likut';
+//likut-scan
+// import { LikutBarcodeScanItem, ScanHistorySummedDictionary } from '@interfaces/likut';
 
-const valueDictionary: Record<keyof ScanHistorySummedDictionary[string], 'qty' | 'packQty'> = {
-	quantity: 'packQty',
-	weight: 'qty',
-};
+// const valueDictionary: Record<keyof ScanHistorySummedDictionary[string], 'qty' | 'packQty'> = {
+// 	quantity: 'packQty',
+// 	weight: 'qty',
+// };
+
+// @Pipe({
+// 	name: 'likutScan',
+// })
+// export class LikutScanPipe implements PipeTransform {
+// 	transform(array: LikutBarcodeScanItem[], emitValues: keyof ScanHistorySummedDictionary[string], line?: LikutProductDisplayNewRoute): number {
+// 		if (!array.length || !emitValues || !line?.likut) {
+// 			return 0;
+// 		}
+
+// 		const key = valueDictionary[emitValues];
+
+// 		return array.filter(scan => scan.rowId === line.likut.TeudaLineNum && scan.productId === line.likut.ProductId).reduce((acc, scan) => acc + scan[key], 0);
+// 	}
+// }
+
+import { ScanHistorySummedDictionary } from '@interfaces/likut';
 
 @Pipe({
 	name: 'likutScan',
 })
 export class LikutScanPipe implements PipeTransform {
-	transform(array: LikutBarcodeScanItem[], emitValues: keyof ScanHistorySummedDictionary[string], line?: LikutProductDisplayNewRoute): number {
-		if (!array.length || !emitValues || !line?.likut) {
+	transform(dictionary: ScanHistorySummedDictionary, emitValues: keyof ScanHistorySummedDictionary[string], line?: LikutProductDisplayNewRoute): number {
+		if (!dictionary || !emitValues || !line?.likut) {
 			return 0;
 		}
+		const identifier = line.likut.Barcode;
+		// const identifier = line.likut.Barcode + line.likut.TeudaNum;
 
-		const key = valueDictionary[emitValues];
+		if (dictionary[identifier]) {
+			return dictionary[identifier][emitValues];
+		}
 
-		return array.filter(scan => scan.rowId === line.likut.TeudaLineNum && scan.productId === line.likut.ProductId).reduce((acc, scan) => acc + scan[key], 0);
+		return 0;
 	}
 }
