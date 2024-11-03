@@ -1,0 +1,59 @@
+<h1 mat-dialog-title class="text-align-center">{{ title }}</h1>
+<ng-container [ngSwitch]="serialsLoading$ | async">
+	<div class="flex justify-center align-center" *ngSwitchCase="'loading'">
+		<mat-spinner></mat-spinner>
+	</div>
+	<div class="flex justify-center align-center" *ngSwitchCase="'error'">
+		<p>לא ניתן לטעון מקטים, נסו שנית מאוחר יותר</p>
+	</div>
+	<ng-container *ngSwitchCase="'success'" [ngSwitch]="taskSendLoading$ | async">
+		<div class="flex justify-center align-center" *ngSwitchCase="'loading'">
+			<mat-spinner></mat-spinner>
+		</div>
+		<ng-container *ngSwitchCase="'success'">
+			<div class="flex justify-center align-center" mat-dialog-content>
+				<h3 class="text-align-center valid-color">משימה {{ taskID$ | async }} נשלחה בהצלחה!</h3>
+			</div>
+			<div mat-dialog-actions>
+				<button mat-raised-button color="primary" [mat-dialog-close]>סגור</button>
+			</div>
+		</ng-container>
+		<ng-container *ngSwitchCase="'error'">
+			<div class="flex justify-center align-center" mat-dialog-content>
+				<h3 class="text-align-center invalid-color">לא ניתן לשלוח משימה, נסו שנית</h3>
+			</div>
+			<div mat-dialog-actions>
+				<button mat-raised-button color="primary" (click)="backFromTaskError()">חזור</button>
+			</div>
+		</ng-container>
+		<ng-container *ngSwitchCase="'idle'">
+			<div mat-dialog-content>
+				<form [formGroup]="form" class="grid" (ngSubmit)="(true)">
+					<mat-form-field>
+						<mat-label>מקט / סריאלי</mat-label>
+						<mat-select formControlName="serialNumber">
+							<mat-option [value]="null">ללא</mat-option>
+							<mat-option *ngFor="let sn of serialNumbers$ | async" [value]="sn"> {{ sn.ProductId }} / {{ sn.SerNum }} </mat-option>
+						</mat-select>
+						<mat-error>שדה חובה</mat-error>
+					</mat-form-field>
+					<mat-form-field>
+						<mat-label>הערה</mat-label>
+						<textarea matInput formControlName="remark"></textarea>
+						<mat-error>{{ getErrorMessage() }}</mat-error>
+					</mat-form-field>
+					<app-mobility-image-container
+						(imageFinishedUploading)="addImageNameToUploadedImages($event)"
+						[externalServiceToCall]="'serviceCall'"
+						[imagePrefix]="imagePrefix"
+						[maxImages]="2"
+					></app-mobility-image-container>
+				</form>
+			</div>
+			<div mat-dialog-actions>
+				<button mat-raised-button [mat-dialog-close]>חזור</button>
+				<button mat-raised-button color="primary" (click)="onSubmit()">שלח</button>
+			</div>
+		</ng-container>
+	</ng-container>
+</ng-container>

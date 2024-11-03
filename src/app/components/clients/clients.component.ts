@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, ViewChild, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
-import { Router } from '@angular/router';
+import { Router, TitleStrategy } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
@@ -37,6 +37,7 @@ import {
 	DEFAULT_SAPAKIM_DOCTYPE,
 	DEFAULT_VIRTUAL_DOCTYPE,
 	DOCTYPE_DEFAULT_NAME,
+	SERVICE_CALL_DOCTYPE_TECHNOTIRE,
 	SPECIAL_RESERVED_ORDER_DOCTYPES,
 	STOCKTAKE_DOCTYPE,
 	VAN_SALE_DOCTYPES,
@@ -52,6 +53,7 @@ import { ClientService } from 'src/app/services/client.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { icons } from 'src/app/Utility/assets';
 import { ProductsService } from '@services/products.service';
+import { TeudaServiceCallComponent } from '@components/teuda-service-call/teuda-service-call.component';
 
 export const TEUDA_TYPES = [
 	DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -109,6 +111,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	AllProducts;
 	Loading = false;
+
+	isDevelopment = environment.development;
 
 	readonly Date = new Date();
 
@@ -1667,6 +1671,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this._ss.CheckMinPrice = CheckMinPrice;
 
+		if (this._doctype.isTechnotireServiceCallDoctype(DocType)) {
+			this.openServiceCallPopup(DocType);
+			this.shopFilterPop = this.LoadingClient = false;
+
+			return;
+		}
+
 		this._ss.AllClientsHold = this.AllClients;
 
 		this._ss.performance.push({ name: 'MoveToProductsOrderType', time: performance.now() });
@@ -1689,6 +1700,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				break;
 			}
 		}
+
+		// if (this.isDevelopment) {
+		// 	console.log('development mode, skipping check for client AO/AM');
+		// 	this._ss.OneClientInfo.AO = 0;
+		// 	this._ss.OneClientInfo.AM = 0;
+		// }
 
 		// if (this._ss.OneClientInfo.Failed) {
 		// 	alert('יש להתחבר לרשת בכדי לבדוק סטטוס תעודה')
@@ -1749,6 +1766,13 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 			this._ss.ClientForRETURN = ClientId;
 
+			// if (this.isDevelopment) {
+			// 	console.log('development mode, skipping check for client AO/AM');
+			// 	this._ss.OneClientInfo.AO = 0;
+			// 	this._ss.OneClientInfo.AM = 0;
+			// 	DocType = 0;
+			// }
+
 			if (DocType === 0) {
 				this.shopFilterPop = true;
 				this.DocTypePerClient = [];
@@ -1767,8 +1791,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						// 	MustCustRem4: 0,
 						// 	AgentID: '10',
 						// 	ClientID: '6404',
-						// 	DocType: RECLAMATION_RALLYANCE_DOCTYPE,
-						// 	DocName: 'רקלמציה',
+						// 	DocType: SERVICE_CALL_DOCTYPE_TECHNOTIRE,
+						// 	DocName: 'קריאת שירות',
 						// 	IsShrion: 0,
 						// 	Company: 1,
 						// 	Show: 1,
@@ -3939,7 +3963,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		const { company, ClientId } = this._ss.OneClientInfo;
 
 		if (this._ss.OneClientInfo.AO === 1) {
-			doctypeNum = 11;
+			doctypeNum = DEFAULT_ORDER_DOCTYPE;
 		}
 		if (this._ss.OneClientInfo.AM === 1) {
 			doctypeNum = DEFAULT_VIRTUAL_DOCTYPE;
@@ -4901,5 +4925,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			}
 			location.reload();
 		} catch (error) {}
+	}
+	openServiceCallPopup(doctype: string | number) {
+		this.dialog.open(TeudaServiceCallComponent, {
+			data: { clientid: this._ss.OneClientInfo.ClientId, doctype },
+			direction: 'rtl',
+			disableClose: true,
+		});
 	}
 }
