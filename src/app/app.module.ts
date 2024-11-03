@@ -203,6 +203,9 @@ import { DohotBizoimSalesComponent } from './components/dohot-bizoim-sales/dohot
 import { TeudotPaginatedWithPopupComponent } from './components/teudot-paginated-with-popup/teudot-paginated-with-popup.component';
 import { LikutScanPipe } from './Pipes/likut-scan.pipe';
 import { IsMismachimDocTypePipe } from './Pipes/is-mismachim-doc-type.pipe';
+import { TeudaServiceCallComponent } from './components/teuda-service-call/teuda-service-call.component';
+import { MobilityImageContainerComponent } from './components/mobility-image-container/mobility-image-container.component';
+import { MobilityImageUploadComponent } from './components/mobility-image-container/mobility-image-upload/mobility-image-upload.component';
 
 @NgModule({
 	declarations: [
@@ -386,7 +389,10 @@ import { IsMismachimDocTypePipe } from './Pipes/is-mismachim-doc-type.pipe';
 		DohotBizoimSalesComponent,
 		TeudotPaginatedWithPopupComponent,
 		LikutScanPipe,
-  IsMismachimDocTypePipe,
+		IsMismachimDocTypePipe,
+		TeudaServiceCallComponent,
+		MobilityImageContainerComponent,
+		MobilityImageUploadComponent,
 	],
 	imports: [
 		BrowserModule,

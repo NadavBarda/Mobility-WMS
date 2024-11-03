@@ -18,9 +18,9 @@ export class ReclamationFinishImageUploadComponent implements OnDestroy, OnInit 
 
 	@Input() index: number;
 
-	@Output() finished = new EventEmitter<File>();
+	@Output() readonly finished = new EventEmitter<File>();
 
-	@Output() startedUploading = new EventEmitter<void>();
+	@Output() readonly startedUploading = new EventEmitter<void>();
 
 	image$ = new BehaviorSubject<{ file: File | null; preview: SafeUrl }>({ file: null, preview: '' });
 

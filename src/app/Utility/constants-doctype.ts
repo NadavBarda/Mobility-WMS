@@ -10,6 +10,11 @@ export const ALL_CLIENTSIDE_ORDER_DOCTYPES = new Set([11, 170, 171, 172, 88]);
 
 export const SPECIAL_RESERVED_ORDER_DOCTYPES = new Set([89, 90, 91, 92]);
 
+// service-call doctypes: 600-620
+export const SERVICE_CALL_DOCTYPE_TECHNOTIRE = 600;
+
+// export const SERVICE_CALL_DOCTYPES = new Array(20).fill(0).map((_, i) => 600 + +i);
+
 export const VAN_SALE_DOCTYPES = new Set([650, 651, 652, 653, 654, 655, 656, 657, 658, 659, 660]);
 
 export const DOCTYPE_DEFAULT_NAME: Record<number, string> = {
