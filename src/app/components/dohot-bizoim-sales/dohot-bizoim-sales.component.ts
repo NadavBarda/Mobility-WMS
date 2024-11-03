@@ -248,6 +248,7 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 	}
 
 	resetForm() {
+		this.onScrolledToRow();
 		this.form.reset();
 		this.adminData = this.adminData$.value.concat();
 	}

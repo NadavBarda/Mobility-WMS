@@ -175,6 +175,8 @@ export class LikutService {
 
 	canSeeLikutWarehouseDateRangePalletMovementReport = false;
 
+	canSeeLikutScanBarcodeDefinitionManagement = false;
+
 	canSeeTeudaPrice = false;
 	showLikutExtra1InParenthesis = false;
 	dontShowParenthesisAtAll = false;
@@ -318,6 +320,7 @@ export class LikutService {
 		this.canSeeLikutWarehousePalletMovementReport ||= reportsSplit.includes('10');
 		this.canSeeLikutWarehouseManageWarehouses ||= reportsSplit.includes('11');
 		this.canSeeLikutWarehouseDateRangePalletMovementReport ||= reportsSplit.includes('12');
+		this.canSeeLikutScanBarcodeDefinitionManagement ||= reportsSplit.includes('13');
 
 		// if (environment.development) {
 		// 	this.canSeeLikutWarehouseDateRangePalletMovementReport = true;
