@@ -161,6 +161,7 @@ export const LIKUT_ROUTES = [
 	'assign-users-tasks',
 	'clients/mekabel',
 	'concentrated-quantities',
+	'barcodes/manage/products'
 ] as const;
 
 export type LikutNavigation = {
