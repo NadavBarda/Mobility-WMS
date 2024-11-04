@@ -44,7 +44,7 @@
 					</mat-form-field>
 					<app-mobility-image-container
 						(imageFinishedUploading)="addImageNameToUploadedImages($event)"
-						[externalServiceToCall]="'serviceCall'"
+						[uploadImageToServerCallback]="uploadImageToServerCallback"
 						[imagePrefix]="imagePrefix"
 						[maxImages]="2"
 					></app-mobility-image-container>
