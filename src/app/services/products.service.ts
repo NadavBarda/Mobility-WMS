@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { compress, decompress } from 'lz-string';
-import { catchError, of, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, of, throwError } from 'rxjs';
 import { Product2 } from '../Interfaces/all-products';
-import { DocSpecialProduct, ProductsMinimumQuantity } from '../Interfaces/SQL-morning-responses';
+import { AllProducts, DocSpecialProduct, ProductsMinimumQuantity } from '../Interfaces/SQL-morning-responses';
 import { StoreService } from './store.service';
 
 export type ProductMinimumQuantitySinglesAndPacks = {
@@ -21,6 +21,8 @@ export class ProductsService {
 	productsMinimumQuantity: Record<string, ProductMinimumQuantitySinglesAndPacks> = {};
 
 	historyPriceDictionary: Record<string, number> = {};
+
+	allProducts$ = new BehaviorSubject<AllProducts[] | null>(null);
 
 	constructor() {}
 
@@ -131,5 +133,26 @@ export class ProductsService {
 
 	cleanup() {
 		this.historyPriceDictionary = {};
+	}
+
+	async getProducts(): Promise<AllProducts[]> {
+		if (this.allProducts$.value?.length) return Promise.resolve(this.allProducts$.value);
+
+		return new Promise<AllProducts[]>((resolve, reject) => {
+			this._ss
+				.GetAllProducts()
+				.pipe(catchError(() => throwError(() => reject())))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') {
+							return reject();
+						}
+
+						this.allProducts$.next(res.recordset);
+
+						resolve(res.recordset);
+					},
+				});
+		});
 	}
 }
