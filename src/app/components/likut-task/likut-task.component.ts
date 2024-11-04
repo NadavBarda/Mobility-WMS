@@ -143,21 +143,37 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	productToBeDeleted$ = new BehaviorSubject<LikutMekabelDisplay | null>(null);
 	melaketProductToBeDeleted$ = new BehaviorSubject<LikutProductDisplayNewRoute | null>(null);
 	isDeleteProductPopupShown$ = combineLatest([this.productToBeDeleted$, this.melaketProductToBeDeleted$]).pipe(map(values => values.some(value => !!value)));
-	totalScanQuantityForCurrentItem$ = combineLatest([this._likut.scansStatePerBarcode$, this.isEditQuantityPopupShown$]).pipe(
-		filter(([scans, value]) => value),
+	// totalScanQuantityForCurrentItem$ = combineLatest([this._likut.scansStatePerBarcode$, this.isEditQuantityPopupShown$]).pipe(
+	// 	filter(([scans, value]) => value),
+	// 	map(([scans]) => {
+	// 		const task = this.currentlyEdittedTask;
+	// 		if (!this.isProductWithLikut(task)) {
+	// 			return null;
+	// 		}
+	// 		const totalScans = scans[task.likut.Barcode];
+	// 		if (!totalScans) {
+	// 			return null;
+	// 		}
+	// 		return totalScans.reduce((p, c) => ({ totalWeight: p.totalWeight + c.weight, totalQuantity: p.totalQuantity + 1 }), { totalWeight: 0, totalQuantity: 0 });
+	// 	}),
+	// );
+	// anyScansForCurrentItem$ = this.totalScanQuantityForCurrentItem$.pipe(map(value => !!value?.totalQuantity));
+	//likut-scan
+	totalScanQuantityForCurrentItem$ = combineLatest([this._likutScan.likutBarcodeScans$, this.isEditQuantityPopupShown$]).pipe(
+		filter(([_, value]) => value),
 		map(([scans]) => {
 			const task = this.currentlyEdittedTask;
 			if (!this.isProductWithLikut(task)) {
 				return null;
 			}
-			const totalScans = scans[task.likut.Barcode];
+			const totalScans = scans.filter(scan => scan.rowId === task.likut.TeudaLineNum && scan.teudanum === task.likut.TeudaNum);
 			if (!totalScans) {
 				return null;
 			}
-			return totalScans.reduce((p, c) => ({ totalWeight: p.totalWeight + c.weight, totalQuantity: p.totalQuantity + 1 }), { totalWeight: 0, totalQuantity: 0 });
+			return totalScans.reduce((p, c) => ({ totalWeight: p.totalWeight + c.qty, totalQuantity: p.totalQuantity + 1 }), { totalWeight: 0, totalQuantity: 0 });
 		}),
 	);
-	anyScansForCurrentItem$ = this.totalScanQuantityForCurrentItem$.pipe(map(value => !!value?.totalQuantity));
+	anyScansForCurrentItem$ = this._likutScan.likutBarcodeScansDisplay$.pipe(map(scans => !!scans.length));
 
 	// isDeleteMelaketProductPopupShown$ = this.melaketProductToBeDeleted$.pipe(map(value => !!value));
 
@@ -1952,14 +1968,23 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleDeleteLikutMelaketProduct(product: LikutProductDisplayNewRoute) {
+		//likut-scan
 		this._likut.likutOpenedNewRoutesState.sub = this._likut.likutOpenedNewRoutesState.sub
 			.filter(row => row.TeudaLineNum !== product.likut.TeudaLineNum)
-			.map((row, i) => ({ ...row, TeudaLineNum: +i + 1 }));
+			.map((row, i) => ({ ...row, TeudaLineNum: String(+i + 1) }));
 		this.likutProductDisplayNewRoutes$.next(
 			this.likutProductDisplayNewRoutes$.value
-				.filter(prod => prod.likut.TeudaLineNum !== product.likut.TeudaLineNum)
-				.map((prod, i) => ({ ...prod, likut: { ...prod.likut, TeudaLineNum: +i + 1 } })),
+				.filter(prod => String(prod.likut.TeudaLineNum) !== String(product.likut.TeudaLineNum))
+				.map((prod, i) => ({ ...prod, likut: { ...prod.likut, TeudaLineNum: String(+i + 1) } })),
 		);
+		// this._likut.likutOpenedNewRoutesState.sub = this._likut.likutOpenedNewRoutesState.sub
+		// 	.filter(row => row.TeudaLineNum !== product.likut.TeudaLineNum)
+		// 	.map((row, i) => ({ ...row, TeudaLineNum: +i + 1 }));
+		// this.likutProductDisplayNewRoutes$.next(
+		// 	this.likutProductDisplayNewRoutes$.value
+		// 		.filter(prod => prod.likut.TeudaLineNum !== product.likut.TeudaLineNum)
+		// 		.map((prod, i) => ({ ...prod, likut: { ...prod.likut, TeudaLineNum: +i + 1 } })),
+		// );
 		this.productsAlreadyAddedSet.delete(product.likut.ProductId);
 		this.melaketProductToBeDeleted$.next(null);
 		this.handlePopupClose();
@@ -1969,7 +1994,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		e.stopPropagation();
 		this.handleBarcodePopupOpen();
 	}
-
+	//likut-scan
 	handleLikutScannerFunctionality() {
 		if (!this.isLikutScannerActive) return;
 
@@ -1980,33 +2005,84 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				// might be redundant since barcodeStream already filters shift
 				barcodeScan = barcodeScan.toLowerCase().replaceAll('shift', '');
 
-				const { barcode, weight } = this.deconstructBarcode(barcodeScan);
+				if (this.isEditQuantityPopupShown$.value) {
+					if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+						const { weight } = this.deconstructBarcode(barcodeScan);
 
-				if (!isFinite(+weight) || weight <= 0) {
-					console.log('not a valid weight');
+						if (!isFinite(+weight) || weight <= 0) {
+							console.log('not a valid weight');
+							return;
+						}
+
+						this._likutScan.addCustomBarcodeScan({ quantity: weight, task: this.currentlyEdittedTask.likut });
+					}
 					return;
 				}
 
-				const currentlyEdittedTask = this.currentlyEdittedTask;
+				const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({ barcode: barcodeScan, productWithBarcodeDefinitions: this.relevantBarcodeDefinitions });
 
-				if (this.isEditQuantityPopupShown$.value && this.isProductWithLikut(currentlyEdittedTask)) {
-					const teudanum = currentlyEdittedTask.likut.TeudaNum;
-					this._likut.handleAddScanToHistory({ barcode: currentlyEdittedTask.likut.Barcode || '', weight, quantity: 1, teudanum });
-					return;
-				}
+				if (scanItem) return;
 
-				const product = this.likutProductDisplayNewRoutes$.value.find(product => product.likut.Barcode === barcode);
+				this.openSnackbarForNoBarcode(barcodeScan);
 
-				if (product) {
-					const teudanum = product.likut.TeudaNum;
-					// handle add weight to teudaquantity and 1 to packquantity, add to scan history
-					this._likut.handleAddScanToHistory({ barcode, weight, quantity: 1, teudanum });
-					return;
-				}
+				// const currentlyEdittedTask = this.currentlyEdittedTask;
 
-				this.openSnackbarForNoBarcode(barcode);
+				// if (this.isEditQuantityPopupShown$.value && this.isProductWithLikut(currentlyEdittedTask)) {
+				// 	const teudanum = currentlyEdittedTask.likut.TeudaNum;
+				// 	this._likut.handleAddScanToHistory({ barcode: currentlyEdittedTask.likut.Barcode || '', weight, quantity: 1, teudanum });
+				// 	return;
+				// }
+
+				// const product = this.likutProductDisplayNewRoutes$.value.find(product => product.likut.Barcode === barcode);
+
+				// if (product) {
+				// 	const teudanum = product.likut.TeudaNum;
+				// 	// handle add weight to teudaquantity and 1 to packquantity, add to scan history
+				// 	this._likut.handleAddScanToHistory({ barcode, weight, quantity: 1, teudanum });
+				// 	return;
+				// }
+
+				// this.openSnackbarForNoBarcode(barcode);
 			});
 	}
+
+	// handleLikutScannerFunctionality() {
+	// 	if (!this.isLikutScannerActive) return;
+
+	// 	this._barcode
+	// 		.createBarcodeStream()
+	// 		.pipe(takeUntil(this.destroy$))
+	// 		.subscribe(barcodeScan => {
+	// 			// might be redundant since barcodeStream already filters shift
+	// 			barcodeScan = barcodeScan.toLowerCase().replaceAll('shift', '');
+
+	// 			const { barcode, weight } = this.deconstructBarcode(barcodeScan);
+
+	// 			if (!isFinite(+weight) || weight <= 0) {
+	// 				console.log('not a valid weight');
+	// 				return;
+	// 			}
+
+	// 			const currentlyEdittedTask = this.currentlyEdittedTask;
+
+	// 			if (this.isEditQuantityPopupShown$.value && this.isProductWithLikut(currentlyEdittedTask)) {
+	// 				const teudanum = currentlyEdittedTask.likut.TeudaNum;
+	// 				this._likut.handleAddScanToHistory({ barcode: currentlyEdittedTask.likut.Barcode || '', weight, quantity: 1, teudanum });
+	// 				return;
+	// 			}
+
+	// 			const product = this.likutProductDisplayNewRoutes$.value.find(product => product.likut.Barcode === barcode);
+
+	// 			if (product) {
+	// 				const teudanum = product.likut.TeudaNum;
+	// 				// handle add weight to teudaquantity and 1 to packquantity, add to scan history
+	// 				this._likut.handleAddScanToHistory({ barcode, weight, quantity: 1, teudanum });
+	// 				return;
+	// 			}
+
+	// 			this.openSnackbarForNoBarcode(barcode);
+	// 		});
+	// }
 
 	deconstructBarcode(barcode: string): { barcode: string; weight: number } {
 		barcode = barcode

@@ -4,6 +4,7 @@ import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Alert, MsgType, MsgTypeOptions, alertActivity, AlertPostBody, AlertInDatabase } from '@interfaces/alerts';
+import { LikutProductBarcode } from '@interfaces/likut';
 import { ResponseFromExpress } from '@interfaces/SQL-interfaces';
 import { AllClients, DocTypeDefinitions } from '@interfaces/SQL-morning-responses';
 import { Users } from '@interfaces/users';
@@ -60,12 +61,14 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 	private _loading = inject(LoadingService);
 	private _doctype = inject(DoctypeService);
 	private _bottomPopup = inject(BottomPopupService);
-  private _likutScan = inject(LikutScanService);
+	private _likutScan = inject(LikutScanService);
 
 	constructor() {}
 
 	allAlerts: Alert[] = this._alert.Alerts;
 	allAlerts$ = new BehaviorSubject<Alert[]>(this.allAlerts);
+
+	products$ = new BehaviorSubject<LikutProductBarcode[]>([]);
 
 	inputControls = new Array(this.allAlerts.length).fill(null);
 
@@ -87,12 +90,10 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 
 	private _filter = genericSearchingFunctionWithoutNullChecks;
 
-  products$
-
 	msgTypes: typeof MsgType[keyof typeof MsgType][] = Object.values(MsgType).sort((a, b) => +a.msgType - +b.msgType);
-	allClients: AllClients[] = [];
-	allClients$ = new Observable<AllClients[]>();
-	allClientsRecord: Record<string, AllClients> = {};
+	// allClients: AllClients[] = [];
+	// allClients$ = new Observable<AllClients[]>();
+	// allClientsRecord: Record<string, AllClients> = {};
 
 	// allAgents: Users[] = [];
 	// allAgents$ = new Observable<Users[]>();
@@ -213,11 +214,11 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 			this.router.navigate(['home']);
 		}
 
-		this.allClients = JSON.parse(decompress(clients));
-		this.allClientsRecord = this.allClients.reduce((p, c) => {
-			p[c.ClientId] = c;
-			return p;
-		}, {});
+		// this.allClients = JSON.parse(decompress(clients));
+		// this.allClientsRecord = this.allClients.reduce((p, c) => {
+		// 	p[c.ClientId] = c;
+		// 	return p;
+		// }, {});
 
 		this.setFormInteractivity();
 
@@ -497,11 +498,11 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		// 		console.log(value);
 		// 	});
 
-		this.allClients$ = this.form.controls.clientsSearch.valueChanges.pipe(
-			startWith(''),
-			map(value => (value && typeof value === 'string' ? this._filter(value, this.allClients, ['Client_Name', 'ClientId']) : this.allClients.slice(0, 50))),
-			map(value => value.filter(v => !clients.value.includes(v))),
-		);
+		// this.allClients$ = this.form.controls.clientsSearch.valueChanges.pipe(
+		// 	startWith(''),
+		// 	map(value => (value && typeof value === 'string' ? this._filter(value, this.allClients, ['Client_Name', 'ClientId']) : this.allClients.slice(0, 50))),
+		// 	map(value => value.filter(v => !clients.value.includes(v))),
+		// );
 
 		this.allAgentsDisplay$ = combineLatest([this.form.controls.agentsSearch.valueChanges.pipe(startWith('')), this.allAgents$]).pipe(
 			map(([value, agents]) => (value && typeof value === 'string' ? this._filter(value, agents, ['UserName', 'AgentID']) : agents)),
@@ -689,11 +690,11 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 			this.shouldShowAgentAutocomplete$.next(true);
 		}
 
-		if (clients?.length) {
-			values.clients = clients.map(client => this.allClientsRecord[client]);
-			values.shouldAffectAllClients = false;
-			this.shouldShowClientAutocomplete$.next(true);
-		}
+		// if (clients?.length) {
+		// 	values.clients = clients.map(client => this.allClientsRecord[client]);
+		// 	values.shouldAffectAllClients = false;
+		// 	this.shouldShowClientAutocomplete$.next(true);
+		// }
 
 		if (date) {
 			values.StartDate = new Date(date.start);

@@ -158,7 +158,7 @@
 								<ng-container *ngIf="shouldAllowClientSelection$ | async">
 									<mat-checkbox formControlName="shouldAffectAllClients" color="primary">כל הלקוחות</mat-checkbox>
 
-									<ng-container *ngIf="shouldShowClientAutocomplete$ | async">
+									<!-- <ng-container *ngIf="shouldShowClientAutocomplete$ | async">
 										<mat-form-field color="primary">
 											<mat-label>בחר לקוח</mat-label>
 											<input type="text" matInput [matAutocomplete]="auto" formControlName="clientsSearch" />
@@ -178,7 +178,7 @@
 											</mat-chip>
 											<mat-error *ngIf="form.controls.clients.getError('invalidArray') && form.controls.clients.touched">יש לבחור לפחות לקוח אחד, או לסמן מחדש 'כל הלקוחות'</mat-error>
 										</mat-chip-list>
-									</ng-container>
+									</ng-container> -->
 								</ng-container>
 								<ng-container *ngIf="(shouldAllowAgentSelection$ | async) && !isOnlyAgentAlerts">
 									<mat-checkbox formControlName="shouldAffectAllAgents" color="primary">כל הסוכנים</mat-checkbox>
