@@ -4,21 +4,37 @@ import { AllClients } from './SQL-morning-responses';
 
 export type LikutStatus = '0' | '1' | '2' | '3' | '4' | '5' | '6';
 export type LikutPath = 'likut';
-
+//likut-scan
 export type LikutFinishBodyNewRoutes = {
 	TeudaNum: string;
 	TeudaType: number;
-} & (LikutFinishBodyNewRoutesMainTable | LikutFinishBodyNewRoutesSubTable);
+} & (LikutFinishBodyNewRoutesMainTable | LikutFinishBodyNewRoutesSubTable | LikutFinishBodyNewRoutesScansTable);
 
-type LikutFinishBodyNewRoutesSubTable = {
+export type LikutFinishBodyNewRoutesSubTable = {
 	table: 'sub';
 	ProductId: string;
 	LStatus: string;
 	LikutQty: number;
 	LikutPackQty: number;
 	LikutPrice?: number;
-	TeudaLineNum: number;
+	TeudaLineNum: string;
+	TeudaNum: string;
 };
+
+// export type LikutFinishBodyNewRoutes = {
+// 	TeudaNum: string;
+// 	TeudaType: number;
+// } & (LikutFinishBodyNewRoutesMainTable | LikutFinishBodyNewRoutesSubTable);
+
+// type LikutFinishBodyNewRoutesSubTable = {
+// 	table: 'sub';
+// 	ProductId: string;
+// 	LStatus: string;
+// 	LikutQty: number;
+// 	LikutPackQty: number;
+// 	LikutPrice?: number;
+// 	TeudaLineNum: number;
+// };
 
 type LikutFinishBodyNewRoutesMainTable = {
 	table: 'main';
@@ -106,7 +122,9 @@ export type LikutSubSQL = {
 	TeudaNum: string;
 	TeudaType: number;
 	ProductId: string;
-	TeudaLineNum: number;
+	//likut-scan
+	TeudaLineNum: string;
+	// TeudaLineNum: number;
 	ProductName: string;
 	TeudaQuantity: number;
 	TeudaPackQuantity: number;
