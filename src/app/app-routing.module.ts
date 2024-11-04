@@ -97,6 +97,7 @@ import { LikutWarehouseReportsWithDatepickerComponent } from './components/likut
 import { ClientGroupSalesReportComponent } from './components/client-group-sales-report/client-group-sales-report.component';
 import { DohotBizoimSalesComponent } from './components/dohot-bizoim-sales/dohot-bizoim-sales.component';
 import { TeudotPaginatedWithPopupComponent } from './components/teudot-paginated-with-popup/teudot-paginated-with-popup.component';
+import { LikutBarcodeProductsManagementComponent } from '@components/likut-barcode-products-management/likut-barcode-products-management.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -348,6 +349,10 @@ const routes: Routes = [
 			{
 				path: 'concentrated-quantities',
 				component: LikutReportsComponent,
+			},
+			{
+				path: 'barcodes',
+				children: [{ path: 'manage', children: [{ path: 'products', component: LikutBarcodeProductsManagementComponent }] }],
 			},
 		],
 	},

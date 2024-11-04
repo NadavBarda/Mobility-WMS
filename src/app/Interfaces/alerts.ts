@@ -28,11 +28,14 @@ export type AlertInDatabase = {
 export interface AlertPostBody extends AtLeast<Alert, 'Msg'> {
 	JSON: string;
 }
-// clients - choose clients
-// agents - choose agents
-// timeSensitive - only certain time
-// onlyOnce - alert only once per day/update
-// block - activates history.back() on alert close
+/**
+ * @description base message options
+ * @property {boolean} clients - choose clients
+ * @property {boolean} agents - choose agents
+ * @property {boolean} timeSensitive - only certain time
+ * @property {boolean} onlyOnce - alert only once per day/update
+ * @property {boolean} block - activates history.back() on alert close
+ */
 const baseMessageOptions = { clients: true, agents: true, doctypes: false, timeSensitive: false, onlyOnce: false, block: true, selectProfit: false } as const;
 
 export const MsgType = {
