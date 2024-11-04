@@ -1665,11 +1665,6 @@ export class StoreService {
 	}
 
 	finishAndSendLikutNewRoute(body: LikutFinishBodyNewRoutes[]) {
-		//likut-scan
-
-		// if (body.filter(row => row.table === 'scans').length) {
-		// 	return this.post(`mobil/likut/finish-task-as-melaket-scans-table`, body);
-		// }
 		if (body.filter(row => row.table === 'sub' && 'LStatus' in row && row.LStatus === LStatuses.isDuplicated).length) {
 			return this.patch(`mobil/likut/finish-task-as-melaket-with-added-products`, body);
 		}

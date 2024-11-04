@@ -4,22 +4,6 @@ import { AllClients } from './SQL-morning-responses';
 
 export type LikutStatus = '0' | '1' | '2' | '3' | '4' | '5' | '6';
 export type LikutPath = 'likut';
-//likut-scan
-// export type LikutFinishBodyNewRoutes = {
-// 	TeudaNum: string;
-// 	TeudaType: number;
-// } & (LikutFinishBodyNewRoutesMainTable | LikutFinishBodyNewRoutesSubTable | LikutFinishBodyNewRoutesScansTable);
-
-// export type LikutFinishBodyNewRoutesSubTable = {
-// 	table: 'sub';
-// 	ProductId: string;
-// 	LStatus: string;
-// 	LikutQty: number;
-// 	LikutPackQty: number;
-// 	LikutPrice?: number;
-// 	TeudaLineNum: string;
-// 	TeudaNum: string;
-// };
 
 export type LikutFinishBodyNewRoutes = {
 	TeudaNum: string;
@@ -122,8 +106,6 @@ export type LikutSubSQL = {
 	TeudaNum: string;
 	TeudaType: number;
 	ProductId: string;
-	//likut-scan
-	// TeudaLineNum: string;
 	TeudaLineNum: number;
 	ProductName: string;
 	TeudaQuantity: number;
