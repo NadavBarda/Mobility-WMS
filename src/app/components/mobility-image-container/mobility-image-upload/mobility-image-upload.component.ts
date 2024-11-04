@@ -1,10 +1,10 @@
 import { Component, EventEmitter, inject, Input, OnDestroy, OnInit, Output, SecurityContext } from '@angular/core';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { LoadingStatuses } from '@interfaces/util';
 import { BottomPopupService } from '@services/bottom-popup.service';
-import { ReclamationService } from '@services/reclamation.service';
-import { ServiceCallService } from '@services/service-call.service';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
-import { ServicesToCall } from '../image';
+import { BehaviorSubject, Observable, Subject, takeUntil } from 'rxjs';
+
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
 @Component({
 	selector: 'app-mobility-image-upload',
@@ -14,15 +14,13 @@ import { ServicesToCall } from '../image';
 export class MobilityImageUploadComponent implements OnInit, OnDestroy {
 	private _bottomPopup = inject(BottomPopupService);
 	private sanitizer = inject(DomSanitizer);
-	private _reclamation = inject(ReclamationService);
-	private _serviceCall = inject(ServiceCallService);
 	constructor() {}
 
 	@Input() index: number;
 
 	@Input() imagePrefix: string = '';
 
-	@Input() externalServiceToCall: ServicesToCall = 'reclamation';
+	@Input() uploadImageToServerCallback: (file: File) => Observable<Object>;
 
 	@Output() readonly finished = new EventEmitter<File>();
 
@@ -30,11 +28,15 @@ export class MobilityImageUploadComponent implements OnInit, OnDestroy {
 
 	image$ = new BehaviorSubject<{ file: File | null; preview: SafeUrl }>({ file: null, preview: '' });
 
-	status$ = new BehaviorSubject<'idle' | 'uploading' | 'success' | 'error'>('idle');
+	status$ = new BehaviorSubject<LoadingStatuses>('idle');
 
 	destroy$ = new Subject<void>();
 
 	ngOnInit(): void {
+		if (!this.uploadImageToServerCallback) {
+			throw new Error('uploadImageToServerCallback is required');
+		}
+
 		this.status$.pipe(takeUntil(this.destroy$)).subscribe(status => {
 			if (status === 'success') {
 				this.finished.emit(this.image$.value.file);
@@ -59,8 +61,7 @@ export class MobilityImageUploadComponent implements OnInit, OnDestroy {
 			return;
 		}
 		let file = input.files[0];
-		const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-		if (!allowedTypes.includes(file.type)) {
+		if (!ALLOWED_TYPES.includes(file.type)) {
 			this.status$.next('error');
 			this._bottomPopup.show('סוג תמונה אינו נתמך');
 			return;
@@ -86,11 +87,11 @@ export class MobilityImageUploadComponent implements OnInit, OnDestroy {
 			// 	return;
 			// }
 
-			this.status$.next('uploading');
+			this.status$.next('loading');
 			this.uploadImageToServer(file)
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
-					next: res => {
+					next: () => {
 						const safePreview: SafeUrl = this.sanitizer.sanitize(SecurityContext.URL, preview);
 						this.image$.next({ file, preview: safePreview });
 						this.status$.next('success');
@@ -116,14 +117,7 @@ export class MobilityImageUploadComponent implements OnInit, OnDestroy {
 		if (!file) {
 			throw new Error('no file');
 		}
-		// TODO make this generic, without importing the services
-		switch (this.externalServiceToCall) {
-			case 'reclamation':
-				return this._reclamation.uploadImageToServer(file);
-			case 'serviceCall':
-				return this._serviceCall.uploadImageToServer(file);
-			default:
-				throw new Error('Invalid service to call');
-		}
+
+		return this.uploadImageToServerCallback(file);
 	}
 }
