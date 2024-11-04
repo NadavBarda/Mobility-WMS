@@ -386,9 +386,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		this.totalQuantities = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => p + +(c.LikutQty || 0) + +(c.LikutPackQty || 0), 0);
 		if (this.isLikutScannerActive) {
-			this.totalQuantities += this._likut.scans$.value.reduce((p, c) => p + +(c.weight || 0), 0);
+			// this.totalQuantities += this._likut.scans$.value.reduce((p, c) => p + +(c.weight || 0), 0);
 			//likut-scan
-			// this.totalQuantities += this._likutScan.likutBarcodeScans$.value.reduce((p, c) => p + +(c.qty || 0), 0);
+			this.totalQuantities += this._likutScan.likutBarcodeScans$.value.reduce((p, c) => p + +(c.qty || 0), 0);
 		}
 		this.totalLinesProducts = this._likut.likutOpenedNewRoutesState.sub.length;
 		this.clientName = this._likut.likutOpenedNewRoutesState.task.clientName;
@@ -475,16 +475,16 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		name ||= '';
 		remarks ||= '';
 			//likut-scan
-		// let body: LikutFinishBodyNewRoutes[] = [];
+		let body: LikutFinishBodyNewRoutes[] = [];
 
-		// if (this._ss.CustomerInformation.LikutScanner === '2') {
-		// 	body = this._likut.buildLikutFinishWithoutScansPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutStatus);
-		// 	body = this._likutScan.extendLikutFinishBodyWithScanTable(body);
-		// } else {
-		// 	body = this._likut.buildLikutFinishPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutStatus);
-		// }
+		if (this._ss.CustomerInformation.LikutScanner === '2') {
+			body = this._likut.buildLikutFinishWithoutScansPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutStatus);
+			body = this._likutScan.extendLikutFinishBodyWithScanTable(body);
+		} else {
+			body = this._likut.buildLikutFinishPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutStatus);
+		}
 
-		const body: LikutFinishBodyNewRoutes[] = this._likut.buildLikutFinishPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutStatus);
+		// const body: LikutFinishBodyNewRoutes[] = this._likut.buildLikutFinishPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutStatus);
 
 
 		this._ss.finishAndSendLikutNewRoute(body).subscribe({
