@@ -96,40 +96,6 @@ export class LikutScanService {
 				});
 		});
 	}
-	//likut-scan
-	// extendLikutFinishBodyWithScanTable(likutBody: LikutFinishBodyNewRoutes[]) {
-	// 	const scans = this.likutBarcodeScans$.value;
-	// 	const scanTable = scans.map((scan): LikutFinishBodyNewRoutes => {
-	// 		const { productId, qty, packQty, tokef, packageSug, packId, rowId, eitur, teudanum, scanNum, timestamp } = scan;
-
-	// 		return {
-	// 			DocId: teudanum,
-	// 			PackageSug: packageSug,
-	// 			ProductId: productId,
-	// 			RowId: String(rowId),
-	// 			Tokef: tokef,
-	// 			PackQTY: packQty,
-	// 			QTY: qty,
-	// 			ScanNum: scanNum,
-	// 			ScanTime: translateDateForSQLServer(new Date(timestamp)),
-	// 			table: 'scans',
-	// 			PackID: packId,
-	// 			TeudaNum: teudanum,
-	// 			TeudaType: 1, // garbage value, unimportant for now
-	// 			Eitur: eitur,
-	// 		};
-	// 	});
-	// 	for (const line of likutBody.filter(line => line.table === 'sub')) {
-	// 		const subLine = line as LikutFinishBodyNewRoutesSubTable;
-	// 		const { TeudaLineNum, TeudaNum } = subLine;
-	// 		const scansForLine = (scanTable as LikutFinishBodyNewRoutesScansTable[]).filter(scan => String(scan.RowId) === String(TeudaLineNum) && scan.DocId === TeudaNum);
-	// 		const quantity = scansForLine.reduce((acc, scan) => acc + scan.QTY, 0);
-	// 		const packs = scansForLine.reduce((acc, scan) => acc + scan.PackQTY, 0);
-	// 		subLine.LikutQty += quantity;
-	// 		subLine.LikutPackQty += packs;
-	// 	}
-	// 	return likutBody.concat(scanTable);
-	// }
 
 	init() {
 		this.getBarcodeInformationFromStorage();
@@ -252,37 +218,7 @@ export class LikutScanService {
 
 		return { ...scanItem, rowId, eitur, teudanum };
 	}
-	//likut-scan
 	handleGetTeudaLineNumFromOpenedTaskLikutSub(scanItem: LikutBarcodeScanItem): { TeudaLineNum: string; TeudaNum: string } {
-		// const { productId } = scanItem;
-		// const relevantProducts = this._likut.likutOpenedNewRoutesState.sub.filter(product => product.ProductId === productId);
-		// if (!relevantProducts.length) {
-		// 	throw 'no relevant products found';
-		// }
-
-		// const anyPackages = relevantProducts.find(product => product.TeudaPackQuantity > 0);
-
-		// if (anyPackages) {
-		// 	const lineWithUnfulfilledPackages = relevantProducts.find(p => p.TeudaPackQuantity < p.LikutPackQty);
-
-		// 	const { TeudaLineNum, TeudaNum } = lineWithUnfulfilledPackages ? lineWithUnfulfilledPackages : relevantProducts[relevantProducts.length - 1];
-
-		// 	return { TeudaLineNum, TeudaNum };
-		// }
-
-		// const anySingles = relevantProducts.find(product => product.TeudaQuantity > 0);
-
-		// if (anySingles) {
-		// 	const lineWithUnfulfilledSingles = relevantProducts.find(p => p.TeudaQuantity < p.LikutQty);
-
-		// 	const { TeudaLineNum, TeudaNum } = lineWithUnfulfilledSingles ? lineWithUnfulfilledSingles : relevantProducts[relevantProducts.length - 1];
-
-		// 	return { TeudaLineNum, TeudaNum };
-		// }
-
-		// throw 'item with no quantities found';
-
-		// remove this when the above is implemented
 		return { TeudaLineNum: '0', TeudaNum: '' };
 	}
 

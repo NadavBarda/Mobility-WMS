@@ -26,6 +26,22 @@ if (!window['structuredClone']) {
 		return JSON.parse(JSON.stringify(obj));
 	};
 }
+if (!Object['groupBy']) {
+	Object['groupBy'] = function <T = unknown>(items: Iterable<T>, callback: (item: T, index: number) => PropertyKey): Partial<Record<PropertyKey, T[]>> {
+		if (typeof callback !== 'function') throw new Error('callback must be a function');
+		if (!items || typeof items[Symbol.iterator] !== 'function') throw new Error('items must be an iterable');
+		const result: Partial<Record<PropertyKey, T[]>> = Object.create(null);
+		let index = 0;
+		for (const item of items) {
+			const key = callback(item, index++);
+			if (!result[key]) {
+				result[key] = [];
+			}
+			result[key].push(item);
+		}
+		return result;
+	};
+}
 
 /**
  * By default, zone.js will patch all possible macroTask and DomEvents

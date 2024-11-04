@@ -17,6 +17,7 @@ export class ServiceCallService {
 
 	serialNumbers$ = new BehaviorSubject<SerialNumSQL[]>([]);
 	serviceCallID$ = new BehaviorSubject<string>('');
+	clientID$ = new BehaviorSubject<string>('');
 	teudatype$ = new BehaviorSubject<number>(SERVICE_CALL_DOCTYPE_TECHNOTIRE);
 	loading$ = new BehaviorSubject<LoadingStatuses>('idle');
 	newServiceCallLoading$ = new BehaviorSubject<LoadingStatuses>('idle');
@@ -38,6 +39,7 @@ export class ServiceCallService {
 		this.getSerialNumbersByClient(clientID).subscribe({
 			next: serialNumbers => {
 				this.loading$.next('success');
+				this.clientID$.next(clientID);
 				this.serialNumbers$.next(serialNumbers.recordset);
 			},
 			error: err => {
@@ -51,6 +53,7 @@ export class ServiceCallService {
 			loadingStatusSubject.next('idle');
 		}
 		this.serialNumbers$.next([]);
+		this.clientID$.next('');
 		this.serviceCallID$.next(`${new Date().getTime().toString()}000${this._ss.AgentIdConnected}`);
 		this.teudatype$.next(teudatype);
 	}
@@ -86,6 +89,7 @@ export class ServiceCallService {
 
 		const body: ServiceCallPayloadBase = {
 			AgentID: this._ss.AgentIdConnected,
+			ClientID: this.clientID$.value,
 			Company: this._ss.OneClientInfo.company || 1,
 			Extra1: serialNumber.ProductId,
 			Extra2: serialNumber.SerNum,

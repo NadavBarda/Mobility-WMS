@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { ServicesToCall } from './image';
 type ImageState =
 	| {
@@ -24,7 +24,7 @@ export class MobilityImageContainerComponent {
 
 	@Input() imagePrefix: string = '';
 
-	@Input() externalServiceToCall: ServicesToCall = 'reclamation';
+	@Input() uploadImageToServerCallback: (file: File) => Observable<Object>;
 
 	@Output() readonly imageFinishedUploading = new EventEmitter<string>();
 

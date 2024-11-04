@@ -9,6 +9,7 @@ export type ServiceCall = {
 	DataString: string | null;
 	ServiceCallNum: string | null;
 	AgentID: string | null;
+	ClientID: string | null;
 	Status: number | null;
 	TeudaType: number | null;
 	PRIDocNum: string | null;
@@ -32,6 +33,7 @@ export type ServiceCall = {
 export type ServiceCallPayloadBase = {
 	ServiceCallNum: string;
 	AgentID: string;
+	ClientID: string;
 	TeudaType: number;
 	Extra1: string;
 	Extra2: string;

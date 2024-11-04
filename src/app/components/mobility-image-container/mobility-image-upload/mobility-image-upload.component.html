@@ -10,7 +10,7 @@
 			<span [ngSwitch]="status" class="text-align-center">
 				<ng-container *ngSwitchCase="'error'"> יש לנסות שנית </ng-container>
 				<ng-container *ngSwitchCase="'idle'"> בחר תמונה </ng-container>
-				<ng-container *ngSwitchCase="'uploading'"> מעלה... </ng-container>
+				<ng-container *ngSwitchCase="'loading'"> מעלה... </ng-container>
 			</span>
 		</div>
 	</ng-template>

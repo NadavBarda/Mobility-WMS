@@ -21,6 +21,7 @@ export class TeudaServiceCallComponent implements OnInit {
 	serialNumbers$ = this._serviceCall.serialNumbers$;
 	taskSendLoading$ = this._serviceCall.newServiceCallLoading$;
 	taskID$ = this._serviceCall.serviceCallID$;
+	uploadImageToServerCallback = (file: File) => this._serviceCall.uploadImageToServer(file);
 
 	form = this.fb.group({
 		serialNumber: [<SerialNumSQL>null],

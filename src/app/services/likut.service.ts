@@ -718,9 +718,6 @@ export class LikutService {
 				TeudaBonusPackQuantity: 0,
 				TeudaBonusQuantity: 0,
 				TeudaLineNum: this.likutOpenedNewRoutesState.sub.length + 1,
-				//likut-scan
-
-				// TeudaLineNum: String(this.likutOpenedNewRoutesState.sub.length + 1),
 				TeudaPackQuantity: 0,
 				TeudaQuantity: 0,
 				TeudaUnitPerPack: product.ItemPack,
