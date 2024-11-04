@@ -163,17 +163,24 @@ export class LikutScanService {
 	}
 
 	// initial filter and match
-	getBarcodesDefinitionsRelevantToLikutTask(likutTask: LikutSubSQL[]): LikutProductBarcodeWithDefinition[] {
-		const productIDs = likutTask.map(task => task.ProductId);
-		const definitions = this.barcodeDefinitions$.value;
-		const barcodeToProducts = this.barcodeToProducts$.value;
+	getBarcodesDefinitions(likutTask: LikutSubSQL[], options: { shouldFilterByRelevantTask?: boolean } = { shouldFilterByRelevantTask: true }): LikutProductBarcodeWithDefinition[] {
+		const { shouldFilterByRelevantTask } = options;
+		// const definitions = this.barcodeDefinitions$.value;
+		const definitionsDictionary = this.barcodeDefinitions$.value.reduce((acc, definition) => {
+			acc[definition.Id] = definition;
+			return acc;
+		}, {} as Record<number, LikutBarcodeDefinition>);
+		let barcodeToProducts = this.barcodeToProducts$.value;
 
-		return barcodeToProducts
-			.filter(barcodeToProduct => productIDs.includes(barcodeToProduct.ProductId))
-			.map(barcodeToProduct => {
-				const definition = definitions.find(def => def.Id === barcodeToProduct.BarcodeDefId);
-				return { definition, productWithBarcode: barcodeToProduct };
-			});
+		if (shouldFilterByRelevantTask) {
+			const productIDs = likutTask.map(task => task.ProductId);
+			barcodeToProducts = barcodeToProducts.filter(barcodeToProduct => productIDs.includes(barcodeToProduct.ProductId));
+		}
+
+		return barcodeToProducts.map(barcodeToProduct => {
+			const definition = definitionsDictionary[barcodeToProduct.BarcodeDefId];
+			return { definition, productWithBarcode: barcodeToProduct };
+		});
 	}
 
 	// handle user scan
