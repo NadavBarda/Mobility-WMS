@@ -788,11 +788,5 @@ export class LikutService {
 		return this._ss.patchMainAndTaskForLikut('assign-status-from-null-to-cancelled', teudaNum);
 	}
 
-	getBarcodeDefinitions() {
-		return this._ss.get<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions`);
-	}
 
-	getBarcodeToProducts() {
-		return this._ss.get<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products`);
-	}
 }

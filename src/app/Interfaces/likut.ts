@@ -611,6 +611,7 @@ export type LikutBarcodeDefinition = {
 };
 
 export type LikutProductBarcode = {
+	RowID: number;
 	ProductId: string;
 	IdFromBarcode: string;
 	BarcodeDefId: number;

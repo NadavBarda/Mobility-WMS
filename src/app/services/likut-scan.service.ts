@@ -19,14 +19,18 @@ import { LikutService } from './likut.service';
 import { v4 } from 'uuid';
 import { translateDateForSQLServer } from '@utils/date_functions/SQL_ISO_adapter';
 import { ValidationError } from '@utils/Errors';
+import { StoreService } from './store.service';
 
 @Injectable({
 	providedIn: 'root',
 })
 export class LikutScanService {
 	private _likut = inject(LikutService);
+	private _ss = inject(StoreService);
 	private dialog = inject(MatDialog);
 	constructor() {}
+
+	private readonly pathEntry = 'mobil/likut';
 
 	barcodeDefinitions$ = new BehaviorSubject<LikutBarcodeDefinition[]>([]);
 	barcodeToProducts$ = new BehaviorSubject<LikutProductBarcode[]>([]);
@@ -51,8 +55,7 @@ export class LikutScanService {
 	// storage and fetch
 	async handleGetBarcodeDefinitions(destroy$: Observable<void>) {
 		return new Promise<void>(resolve => {
-			this._likut
-				.getBarcodeDefinitions()
+			this.getBarcodeDefinitions()
 				.pipe(
 					catchError(() => throwError(() => resolve())),
 					takeUntil(destroy$),
@@ -76,8 +79,7 @@ export class LikutScanService {
 
 	async handleGetBarcodeToProducts(destroy$: Observable<void>) {
 		return new Promise<void>(resolve => {
-			this._likut
-				.getBarcodeToProducts()
+			this.getBarcodeToProducts()
 				.pipe(
 					catchError(() => throwError(() => resolve())),
 					takeUntil(destroy$),
@@ -342,5 +344,17 @@ export class LikutScanService {
 
 	clearScanHistory() {
 		this.likutBarcodeScans$.next([]);
+	}
+
+	getBarcodeDefinitions() {
+		return this._ss.get<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions`);
+	}
+
+	getBarcodeToProducts() {
+		return this._ss.get<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products`);
+	}
+
+	patchProduct(id: number, body: Partial<LikutProductBarcode>) {
+		return this._ss.patch<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products/${id}`, body);
 	}
 }

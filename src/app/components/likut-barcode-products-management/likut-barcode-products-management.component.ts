@@ -17,6 +17,7 @@ import { LoadingService } from '@services/loading.service';
 import { ProductsService } from '@services/products.service';
 import { StoreService } from '@services/store.service';
 import { TextService } from '@services/text.service';
+import { MAXIMUM_PACK_QUANTITY } from '@utils/constants-products';
 import { displayFn } from '@utils/display_functions/displayFn';
 import { ValidateArrayLength } from '@utils/FormValidators';
 import { genericSearchingFunctionWithoutNullChecks } from '@utils/functions';
@@ -30,13 +31,11 @@ const minDate = new Date();
 const maxDate = new Date(new Date().getTime() * YEAR * 10); // 10 years max
 
 const formDefaultValue = {
-	product: null,
-	productSearch: '',
+	productID: '',
 	idFromBarcode: '',
 	barcodeDefId: null,
-	barcodeDefIdSearch: '',
-	quantity: '',
-	packQuantity: '',
+	quantity: null,
+	packQuantity: null,
 };
 
 type ArrayValues = 'agents' | 'clients' | 'doctypes';
@@ -58,28 +57,17 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 
 	constructor() {}
 	form = this.fb.nonNullable.group({
-		product: [<AllProducts>null, Validators.required],
-		productSearch: [''],
-		idFromBarcode: [<string>null, Validators.required],
-		barcodeDefId: [<LikutBarcodeDefinition>null, Validators.required],
-		barcodeDefIdSearch: [''],
-		quantity: [<string>null],
-		packQuantity: [<string>null],
+		productID: ['', Validators.required],
+		idFromBarcode: ['', Validators.required],
+		barcodeDefId: [<string | number>'', Validators.required],
+		quantity: [<string>null, [Validators.min(0), Validators.max(MAXIMUM_PACK_QUANTITY), Validators.pattern(`^[0-9]+(.\d{0,3})?$`)]],
+		packQuantity: [<string>null, [Validators.min(0), Validators.max(MAXIMUM_PACK_QUANTITY), Validators.pattern(`^[0-9]+(.\d{0,3})?$`)]],
 	});
 
 	products$ = new BehaviorSubject<LikutProductBarcode[]>([]);
 	definitions$ = new BehaviorSubject<LikutBarcodeDefinition[]>([]);
 	productsFromMemory$ = new BehaviorSubject<AllProductsLikut[]>([]);
 	productsFromMemoryDictionary$ = this.productsFromMemory$.pipe(map(products => products.reduce((acc, curr) => ({ ...acc, [curr.ProductId]: curr }), {})));
-	productsFromMemoryDisplay$ = this.form.controls.productSearch.valueChanges.pipe(
-		startWith(''),
-		map(value => (value && typeof value === 'string' ? this._filter(value, this.productsFromMemory$.value, ['ProductId', 'Product_Name']) : this.productsFromMemory$.value.slice(0, 50))),
-	);
-
-	definitionsDisplay$ = this.form.controls.barcodeDefIdSearch.valueChanges.pipe(
-		startWith(''),
-		map(value => (value && typeof value === 'string' ? this._filter(value, this.definitions$.value, ['Id', 'BarcodeName']) : this.definitions$.value.slice(0, 50))),
-	);
 
 	loading = false;
 
@@ -90,8 +78,6 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 	dates = { min: minDate, max: maxDate };
 
 	destroy$: Subject<void> = new Subject();
-
-	private _filter = genericSearchingFunctionWithoutNullChecks;
 
 	isEdittingBarcodeProduct = false;
 	selectedAlertID = null;
@@ -271,24 +257,6 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 			// percentagePerTeuda,
 		} = this.form.controls;
 
-		// const shouldAffectAll = [
-		// 	{
-		// 		valueChange: shouldAffectAllClients,
-		// 		affected: clients,
-		// 		subject: this.shouldShowClientAutocomplete$,
-		// 	},
-		// 	{
-		// 		valueChange: shouldAffectAllAgents,
-		// 		affected: agents,
-		// 		subject: this.shouldShowAgentAutocomplete$,
-		// 	},
-		// 	{
-		// 		valueChange: shouldAffectAllDoctypes,
-		// 		affected: doctypes,
-		// 		subject: this.shouldShowDoctypeSelection$,
-		// 	},
-		// ];
-
 		// MsgTypeControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(type => {
 		// 	const msgType = MsgTypeOptions[type];
 
@@ -315,78 +283,14 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		// 	}
 		// }
 
-		// if (msgType.timeSensitive) {
-		// 	time.setValidators(Validators.required);
-		// 	if (!time.value) {
-		// 		time.setErrors({ required: true });
-		// 	}
-		// } else {
-		// 	time.clearValidators();
-		// 	time.setErrors(null);
-		// }
-
-		// 	this.shouldAllowClientSelection$.next(MsgTypeOptions[type].clients);
-		// 	this.shouldAllowAgentSelection$.next(MsgTypeOptions[type].agents);
-		// 	this.shouldAllowTimeSelection$.next(MsgTypeOptions[type].timeSensitive);
-		// 	this.shouldAllowDoctypeSelection$.next(MsgTypeOptions[type].doctypes);
-		// 	this.shouldAllowBlockSelection$.next(MsgTypeOptions[type].block);
-		// 	this.shouldAllowPercentagePerTeuda$.next(MsgTypeOptions[type].selectProfit);
 		// });
-
-		// for (const { valueChange, affected, subject } of shouldAffectAll) {
-		// 	valueChange.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
-		// 		if (boolean) {
-		// 			affected.clearValidators();
-		// 			affected.reset();
-		// 		} else {
-		// 			affected.setValidators([Validators.required, ValidateArrayLength]);
-		// 			affected.updateValueAndValidity();
-		// 		}
-		// 		subject.next(!boolean);
-		// 	});
-		// }
-
-		// Active.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
-		// 	const boolean = value === '2';
-		// 	if (boolean) {
-		// 		StartDate.setValidators(Validators.required);
-		// 		EndDate.setValidators(Validators.required);
-		// 	} else {
-		// 		StartDate.clearValidators();
-		// 		EndDate.clearValidators();
-		// 	}
-		// 	this.shouldShowDateSelection$.next(boolean);
-		// });
-
-		// merge(StartDate.valueChanges, EndDate.valueChanges)
-		// 	.pipe(takeUntil(this.destroy$))
-		// 	.subscribe(value => {
-		// 		console.log(value);
-		// 	});
-
-		// this.allClients$ = this.form.controls.clientsSearch.valueChanges.pipe(
-		// 	startWith(''),
-		// 	map(value => (value && typeof value === 'string' ? this._filter(value, this.allClients, ['Client_Name', 'ClientId']) : this.allClients.slice(0, 50))),
-		// 	map(value => value.filter(v => !clients.value.includes(v))),
-		// );
-
-		// this.allAgentsDisplay$ = combineLatest([this.form.controls.agentsSearch.valueChanges.pipe(startWith('')), this.allAgents$]).pipe(
-		// 	map(([value, agents]) => (value && typeof value === 'string' ? this._filter(value, agents, ['UserName', 'AgentID']) : agents)),
-		// 	map(value => value.filter(v => !agents.value.includes(v))),
-		// );
-
-		// this.allDoctypesDisplay$ = combineLatest([this.form.controls.doctypesSearch.valueChanges.pipe(startWith('')), this.allDoctypes$]).pipe(
-		// 	map(([value, doctypes]) => (value && typeof value === 'string' ? this._filter(value, doctypes, ['DocTypeName', 'DocType']) : doctypes)),
-		// 	map(value => value.filter(v => !doctypes.value.includes(v))),
-		// );
 	}
 
 	async handleFormSubmit() {
 		this.form.markAllAsTouched();
 		if (this.form.invalid) return;
 
-		// const { Active, Msg, MsgType, time, Name, agents, clients, shouldAffectAllAgents, shouldAffectAllDoctypes, shouldAffectAllClients, shouldBlockAgent, StartDate, EndDate, percentagePerTeuda } =
-		// 	this.form.value;
+		const { barcodeDefId, idFromBarcode, packQuantity, productID, quantity } = this.form.value;
 
 		// const alertBody: AtLeast<Alert, 'Msg'> = {
 		// 	Name,
@@ -470,22 +374,22 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		// });
 	}
 
-	async handlePatchAlert(alertID: number, postBody: Partial<AlertPostBody>) {
-		return new Promise<void>((resolve, reject) => {
-			this._ss.patchAlert(alertID, postBody).subscribe({
-				next: res => {
-					this.handleAfterHttpRequest(res, resolve, reject);
-				},
-				error: err => {
-					console.log(err);
-					alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
-					this.alertSuccess = false;
-					this._loading.changeLoadingStatuses({ isLoading: false });
+	async handlePatchDefinition(definitionID: number | string, postBody: Partial<AlertPostBody>) {
+		// return new Promise<void>((resolve, reject) => {
+		// 	this._ss.patchAlert(alertID, postBody).subscribe({
+		// 		next: res => {
+		// 			this.handleAfterHttpRequest(res, resolve, reject);
+		// 		},
+		// 		error: err => {
+		// 			console.log(err);
+		// 			alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
+		// 			this.alertSuccess = false;
+		// 			this._loading.changeLoadingStatuses({ isLoading: false });
 
-					reject();
-				},
-			});
-		});
+		// 			reject();
+		// 		},
+		// 	});
+		// });
 	}
 
 	handleDeleteAlert(alertID: number) {
@@ -536,15 +440,11 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		const values = structuredClone(formDefaultValue);
 		const barcodeProduct = structuredClone(product);
 
-		let productFromMemory: AllProducts;
-		this.productsFromMemoryDictionary$.pipe(take(1)).subscribe({
-			next: products => (productFromMemory = products[barcodeProduct.ProductId]),
-		});
-		values.product = productFromMemory;
-		values.barcodeDefId = product.BarcodeDefId;
+		values.productID = barcodeProduct.ProductId;
+		values.barcodeDefId = barcodeProduct.BarcodeDefId;
 		values.idFromBarcode = barcodeProduct.IdFromBarcode;
-		values.quantity = String(barcodeProduct.QTYDefault);
-		values.packQuantity = String(barcodeProduct.QTYPackDefault);
+		values.quantity = barcodeProduct.QTYDefault || null;
+		values.packQuantity = barcodeProduct.QTYPackDefault || null;
 
 		this.openNewBarcodeProductDrawer({ ...values });
 	}
