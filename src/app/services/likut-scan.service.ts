@@ -17,6 +17,7 @@ import { BehaviorSubject, catchError, combineLatest, map, Observable, takeUntil,
 import { LikutService } from './likut.service';
 import { v4 } from 'uuid';
 import { translateDateForSQLServer } from '@utils/date_functions/SQL_ISO_adapter';
+import { ValidationError } from '@utils/Errors';
 
 @Injectable({
 	providedIn: 'root',
@@ -152,7 +153,11 @@ export class LikutScanService {
 			this.likutBarcodeScans$.next([scanInfo, ...this.likutBarcodeScans$.value]);
 			return scanInfo;
 		} catch (error) {
-			console.error('error in barcode scan', error);
+			if (error instanceof ValidationError) {
+				console.error('Error in adding barcode scan to history:', error);
+				return null;
+			}
+			console.error('Unkown error:', error);
 			return null;
 		}
 	}
@@ -172,7 +177,7 @@ export class LikutScanService {
 		return barcode.length === BarcodeLen && barcode.slice(loc, loc + MakatLen) === IdFromBarcode;
 	}
 
-	translateBarcodeToScanInfo(payload: { barcode: string; definition: LikutBarcodeDefinition; barcodeToProduct: LikutProductBarcode }): LikutBarcodeScanItem {
+	translateBarcodeToScanInfo(payload: { barcode: string; definition: LikutBarcodeDefinition; barcodeToProduct: LikutProductBarcode; forceAddToTask?: boolean }): LikutBarcodeScanItem {
 		const { barcode, definition, barcodeToProduct } = payload;
 		const { ProductId } = barcodeToProduct;
 		const { PackageSug, QtyDot, QtyLen, QtyLoc, PackQTY, PackId } = definition;

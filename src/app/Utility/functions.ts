@@ -1,4 +1,5 @@
 import { CalOptions, HebrewCalendar, Location } from '@hebcal/core';
+
 import { ClientWalkOrderPossibleDays } from '../Interfaces/reports';
 import { ResponseFromExpress } from '../Interfaces/SQL-interfaces';
 import { Time } from './constants';
@@ -333,3 +334,5 @@ export function range(start?: number, stop?: number, step = 1) {
 
 	return Array.from({ length: Math.abs(Math.ceil((stop - start) / step)) }, (_, i) => start + i * step);
 }
+
+

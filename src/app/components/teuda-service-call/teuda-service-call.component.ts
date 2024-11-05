@@ -4,6 +4,9 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { SerialNumSQL } from '@interfaces/service-call';
 import { ServiceCallService } from '@services/service-call.service';
+import { displayFn } from '@utils/display_functions/displayFn';
+import { genericSearchingFunctionWithoutNullChecks } from '@utils/functions';
+import { map, startWith } from 'rxjs';
 
 @Component({
 	selector: 'app-teuda-service-call',
@@ -18,13 +21,15 @@ export class TeudaServiceCallComponent implements OnInit {
 
 	title = 'פתיחת קריאת שירות';
 	serialsLoading$ = this._serviceCall.loading$;
-	serialNumbers$ = this._serviceCall.serialNumbers$;
+	serialNumbers$ = this._serviceCall.serialNumbers$.asObservable();
 	taskSendLoading$ = this._serviceCall.newServiceCallLoading$;
 	taskID$ = this._serviceCall.serviceCallID$;
 	uploadImageToServerCallback = (file: File) => this._serviceCall.uploadImageToServer(file);
 
+	private _filter = genericSearchingFunctionWithoutNullChecks;
 	form = this.fb.group({
 		serialNumber: [<SerialNumSQL>null],
+		serialNumberSearch: [''],
 		remark: ['', [Validators.maxLength(68), Validators.required]],
 	});
 
@@ -38,6 +43,13 @@ export class TeudaServiceCallComponent implements OnInit {
 			throw new Error('no client id');
 		}
 		this._serviceCall.handleGetSerialNumbers(this.data.clientid);
+
+		this.serialNumbers$ = this.form.controls.serialNumberSearch.valueChanges.pipe(
+			startWith(''),
+			map(value =>
+				value && typeof value === 'string' ? this._filter(value, this._serviceCall.serialNumbers$.value, ['ProductId', 'SerNum']) : this._serviceCall.serialNumbers$.value.slice(0, 100),
+			),
+		);
 	}
 
 	addImageNameToUploadedImages(imageName: string) {
@@ -72,5 +84,9 @@ export class TeudaServiceCallComponent implements OnInit {
 
 	backFromTaskError() {
 		this._serviceCall.newServiceCallLoading$.next('idle');
+	}
+
+	displayFnSerials(value: SerialNumSQL) {
+		return displayFn({ mode: 'serials', value });
 	}
 }

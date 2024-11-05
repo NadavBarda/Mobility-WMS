@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { BaseComponent } from '../base-component/base.component';
@@ -12,6 +12,7 @@ import { LOGO_TO_DISPLAY } from 'src/startup';
 })
 export class DohotmotzarimComponent extends BaseComponent implements OnInit {
 	history = history;
+	private router = inject(Router);
 
 	logo = LOGO_TO_DISPLAY;
 
@@ -21,12 +22,14 @@ export class DohotmotzarimComponent extends BaseComponent implements OnInit {
 		{ text: '(מוצר - לקוחות) דו"ח ', icon: 'products', path: 'dohot-motzarim-reverse' },
 	];
 
-	constructor(public router: Router, public _fb: FormBuilder) {
+	constructor() {
 		super();
 	}
 
 	ngOnInit(): void {
 		window.scrollTo(0, 0);
+
+		this.items = this.items.filter(item => !this._ss.blockPaths[item.path + '']);
 	}
 	public MoveToClients() {
 		this.router.navigate(['clients']);

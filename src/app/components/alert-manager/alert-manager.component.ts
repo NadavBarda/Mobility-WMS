@@ -19,6 +19,7 @@ import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/funct
 import { DoctypeService } from 'src/app/services/doctype.service';
 import { environment } from 'src/environments/environment';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
+import { displayFn } from '@utils/display_functions/displayFn';
 
 // type MsgText = typeof text[number];
 const activeArray = ['0', '1', '2'] as const;
@@ -250,15 +251,15 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 	}
 
 	displayFnClients(client: AllClients) {
-		return _displayFn({ mode: 'clients', value: client });
+		return displayFn({ mode: 'clients', value: client });
 	}
 
 	displayFnAgents(agent: Users) {
-		return _displayFn({ mode: 'agents', value: agent });
+		return displayFn({ mode: 'agents', value: agent });
 	}
 
 	displayFnDoctypes(doctype: DocTypeDefinitions) {
-		return _displayFn({ mode: 'doctypes', value: doctype });
+		return displayFn({ mode: 'doctypes', value: doctype });
 	}
 
 	chipClicked(i, mode: ArrayValues) {
@@ -795,23 +796,5 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	BackToDohot() {
 		history.back();
-	}
-}
-
-function _displayFn(options: { mode: 'clients'; value: AllClients } | { mode: 'agents'; value: Users } | { mode: 'doctypes'; value: DocTypeDefinitions }): string {
-	const { mode, value } = options;
-	switch (mode) {
-		case 'clients':
-			return value?.Client_Name && value?.ClientId ? `${value.ClientId} - ${value.Client_Name}` : '';
-
-		case 'agents':
-			return value?.UserId && value?.UserName ? `${value.UserId} - ${value.UserName}` : '';
-
-		case 'doctypes':
-			return value?.DocType && value?.DocTypeName ? `${value.DocType} - ${value.DocTypeName}` : '';
-
-		// unreachable
-		default:
-			return '';
 	}
 }
