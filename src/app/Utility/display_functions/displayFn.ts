@@ -1,5 +1,6 @@
+import { LikutBarcodeDefinition } from '@interfaces/likut';
 import { SerialNumSQL } from '@interfaces/service-call';
-import { AllClients, DocTypeDefinitions } from '@interfaces/SQL-morning-responses';
+import { AllClients, AllProducts, DocTypeDefinitions } from '@interfaces/SQL-morning-responses';
 import { Users } from '@interfaces/users';
 
 export type DisplayFnOptions =
@@ -14,6 +15,14 @@ export type DisplayFnOptions =
 	| {
 			mode: 'doctypes';
 			value: DocTypeDefinitions;
+	  }
+	| {
+			mode: 'products';
+			value: AllProducts;
+	  }
+	| {
+			mode: 'barcodeDefinitions';
+			value: LikutBarcodeDefinition;
 	  }
 	| {
 			mode: 'serials';
@@ -34,6 +43,10 @@ export function displayFn(options: DisplayFnOptions): string {
 
 		case 'serials':
 			return value?.ProductId && value?.SerNum ? `${value.ProductId} / ${value.SerNum}` : '';
+		case 'products':
+			return value?.ProductId && value?.Product_Name ? `${value.ProductId} - ${value.Product_Name}` : '';
+		case 'barcodeDefinitions':
+			return value?.Id && value?.BarcodeName ? `${value.Id} - ${value.BarcodeName}` : '';
 		// unreachable
 		default:
 			return '';

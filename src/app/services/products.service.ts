@@ -1,8 +1,9 @@
 import { inject, Injectable } from '@angular/core';
+import { SubAppModes } from '@components/likut-clients/likut-clients.component';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, catchError, of, throwError } from 'rxjs';
 import { Product2 } from '../Interfaces/all-products';
-import { AllProducts, DocSpecialProduct, ProductsMinimumQuantity } from '../Interfaces/SQL-morning-responses';
+import { AllProducts, AllProductsLikut, DocSpecialProduct, ProductsMinimumQuantity } from '../Interfaces/SQL-morning-responses';
 import { StoreService } from './store.service';
 
 export type ProductMinimumQuantitySinglesAndPacks = {
@@ -23,6 +24,7 @@ export class ProductsService {
 	historyPriceDictionary: Record<string, number> = {};
 
 	allProducts$ = new BehaviorSubject<AllProducts[] | null>(null);
+	allProductsLikut$ = new BehaviorSubject<AllProductsLikut[] | null>(null);
 
 	constructor() {}
 
@@ -149,6 +151,26 @@ export class ProductsService {
 						}
 
 						this.allProducts$.next(res.recordset);
+
+						resolve(res.recordset);
+					},
+				});
+		});
+	}
+	async getProductsWithoutAgent(mode: SubAppModes): Promise<AllProductsLikut[]> {
+		if (this.allProductsLikut$.value?.length) return Promise.resolve(this.allProductsLikut$.value);
+
+		return new Promise<AllProductsLikut[]>((resolve, reject) => {
+			this._ss
+				.getAllProductsWithoutAgent(mode)
+				.pipe(catchError(() => throwError(() => reject())))
+				.subscribe({
+					next: res => {
+						if (typeof res === 'string') {
+							return reject();
+						}
+
+						this.allProductsLikut$.next(res.recordset);
 
 						resolve(res.recordset);
 					},

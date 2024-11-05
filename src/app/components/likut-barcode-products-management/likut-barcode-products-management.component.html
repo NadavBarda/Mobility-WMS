@@ -95,14 +95,29 @@
 							<form [formGroup]="form" dir="rtl" autocomplete="off" class="flex flex-column gap" (ngSubmit)="handleFormSubmit()">
 								<mat-form-field color="primary">
 									<mat-label>פריט</mat-label>
-									<input matInput placeholder="פריט" type="text" formControlName="productID" />
-									<mat-error>שדה חסר או אינו תקין</mat-error>
+									<input type="text" matInput [matAutocomplete]="auto" formControlName="productSearch" />
+									<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnProducts" (optionSelected)="handleAutocompleteSelect($event, 'clients')" required>
+										<mat-option *ngFor="let product of productsFromMemoryDisplay$ | async" [value]="product" style="direction: rtl">
+											<span style="unicode-bidi: isolate">{{ product.ProductId }}</span> -
+											<span style="unicode-bidi: isolate">{{ product.Product_Name }}</span>
+										</mat-option>
+									</mat-autocomplete>
 								</mat-form-field>
 								<mat-form-field color="primary">
 									<mat-label>מזהה ברקוד</mat-label>
+									<input type="text" matInput [matAutocomplete]="autoBarcode" formControlName="barcodeDefIdSearch" />
+									<mat-autocomplete #autoBarcode="matAutocomplete" [displayWith]="displayFnProducts" (optionSelected)="handleAutocompleteSelect($event, 'clients')" required>
+										<mat-option *ngFor="let product of productsFromMemoryDisplay$ | async" [value]="product" style="direction: rtl">
+											<span style="unicode-bidi: isolate">{{ product.ProductId }}</span> -
+											<span style="unicode-bidi: isolate">{{ product.Product_Name }}</span>
+										</mat-option>
+									</mat-autocomplete>
+								</mat-form-field>
+								<!-- <mat-form-field color="primary">
+									<mat-label>מזהה ברקוד</mat-label>
 									<input matInput placeholder="מזהה ברקוד" type="text" formControlName="idFromBarcode" />
 									<mat-error>שדה חסר או אינו תקין</mat-error>
-								</mat-form-field>
+								</mat-form-field> -->
 								<mat-form-field color="primary">
 									<mat-label>מק"ט מברקוד</mat-label>
 									<input matInput placeholder='מק"ט מברקוד' type="text" formControlName="barcodeDefId" />

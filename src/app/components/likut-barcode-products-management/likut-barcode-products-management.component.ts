@@ -6,7 +6,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { Alert, MsgType, MsgTypeOptions, alertActivity, AlertPostBody, AlertInDatabase } from '@interfaces/alerts';
 import { LikutBarcodeDefinition, LikutProductBarcode } from '@interfaces/likut';
 import { ResponseFromExpress } from '@interfaces/SQL-interfaces';
-import { AllClients, AllProducts, DocTypeDefinitions } from '@interfaces/SQL-morning-responses';
+import { AllClients, AllProducts, AllProductsLikut, DocTypeDefinitions } from '@interfaces/SQL-morning-responses';
 import { Users } from '@interfaces/users';
 import { AtLeast } from '@interfaces/util';
 import { AlertService } from '@services/alert.service';
@@ -17,6 +17,7 @@ import { LoadingService } from '@services/loading.service';
 import { ProductsService } from '@services/products.service';
 import { StoreService } from '@services/store.service';
 import { TextService } from '@services/text.service';
+import { displayFn } from '@utils/display_functions/displayFn';
 import { ValidateArrayLength } from '@utils/FormValidators';
 import { genericSearchingFunctionWithoutNullChecks } from '@utils/functions';
 import { decompress, compress } from 'lz-string';
@@ -29,9 +30,11 @@ const minDate = new Date();
 const maxDate = new Date(new Date().getTime() * YEAR * 10); // 10 years max
 
 const formDefaultValue = {
-	productID: '',
+	product: null,
+	productSearch: '',
 	idFromBarcode: '',
 	barcodeDefId: null,
+	barcodeDefIdSearch: '',
 	quantity: '',
 	packQuantity: '',
 };
@@ -54,20 +57,33 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 	private _likutScan = inject(LikutScanService);
 
 	constructor() {}
+	form = this.fb.nonNullable.group({
+		product: [<AllProducts>null, Validators.required],
+		productSearch: [''],
+		idFromBarcode: [<string>null, Validators.required],
+		barcodeDefId: [<LikutBarcodeDefinition>null, Validators.required],
+		barcodeDefIdSearch: [''],
+		quantity: [<string>null],
+		packQuantity: [<string>null],
+	});
 
 	products$ = new BehaviorSubject<LikutProductBarcode[]>([]);
 	definitions$ = new BehaviorSubject<LikutBarcodeDefinition[]>([]);
-	productsFromMemory$ = new BehaviorSubject<AllProducts[]>([]);
+	productsFromMemory$ = new BehaviorSubject<AllProductsLikut[]>([]);
+	productsFromMemoryDictionary$ = this.productsFromMemory$.pipe(map(products => products.reduce((acc, curr) => ({ ...acc, [curr.ProductId]: curr }), {})));
+	productsFromMemoryDisplay$ = this.form.controls.productSearch.valueChanges.pipe(
+		startWith(''),
+		map(value => (value && typeof value === 'string' ? this._filter(value, this.productsFromMemory$.value, ['ProductId', 'Product_Name']) : this.productsFromMemory$.value.slice(0, 50))),
+	);
+
+	definitionsDisplay$ = this.form.controls.barcodeDefIdSearch.valueChanges.pipe(
+		startWith(''),
+		map(value => (value && typeof value === 'string' ? this._filter(value, this.definitions$.value, ['Id', 'BarcodeName']) : this.definitions$.value.slice(0, 50))),
+	);
 
 	loading = false;
 
 	alertSuccess = false;
-
-	MsgTypeText = Object.values(MsgType).reduce((p, c) => {
-		p[c.msgType] = c.msgText;
-		return p;
-	}, {});
-	MsgTypeOptions = MsgTypeOptions;
 
 	year = 31_104_000_000;
 
@@ -76,21 +92,6 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 	destroy$: Subject<void> = new Subject();
 
 	private _filter = genericSearchingFunctionWithoutNullChecks;
-
-	// msgTypes: typeof MsgType[keyof typeof MsgType][] = Object.values(MsgType).sort((a, b) => +a.msgType - +b.msgType);
-
-	// allAgents$ = new BehaviorSubject<Users[]>([]);
-	// allAgentsDisplay$: Observable<Users[]>;
-	// allAgentsRecord$: Observable<Record<string, Users>> = this.allAgents$.pipe(map(arr => arr.reduce((p, c) => ({ ...p, [c.AgentID]: c }), {})));
-
-	// allDoctypes$ = new BehaviorSubject<DocTypeDefinitions[]>([]);
-	// allDoctypesDisplay$: Observable<DocTypeDefinitions[]>;
-	// allDoctypesRecord$: Observable<Record<string, DocTypeDefinitions>> = this.allDoctypes$.pipe(map(arr => arr.reduce((p, c) => ({ ...p, [c.DocType]: c }), {})));
-
-	// agentsToGet = [];
-
-	// selectedProducts = new FormControl<Product[]>([], { nonNullable: true, validators: ValidateArrayLength });
-	// alertStatusControl = new FormControl<typeof activeArray[number]>(alertActivity.active, { nonNullable: true, validators: Validators.required });
 
 	isEdittingBarcodeProduct = false;
 	selectedAlertID = null;
@@ -102,30 +103,6 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 	companyNum: number = 1;
 
 	multiCompany = false;
-
-	form = this.fb.nonNullable.group({
-		productID: [<string>null, Validators.required],
-		idFromBarcode: [<string>null, Validators.required],
-		barcodeDefId: [<LikutBarcodeDefinition>null, Validators.required],
-		quantity: [<string>null, Validators.required],
-		packQuantity: [<string>null, Validators.required],
-	});
-
-	shouldShowClientAutocomplete$ = new BehaviorSubject(false);
-	shouldShowAgentAutocomplete$ = new BehaviorSubject(false);
-	shouldShowDateSelection$ = new BehaviorSubject(false);
-	shouldShowDoctypeSelection$ = new BehaviorSubject(false);
-
-	// showClientAutocomplete$ = this.form.controls.shouldAffectAllClients.valueChanges.pipe(map(value => value));
-	// showAgentAutocomplete$ = this.form.controls.shouldAffectAllAgents.valueChanges.pipe(map(value => value));
-	// showDoctypeAutocomplete$ = this.form.controls.shouldAffectAllDoctypes.valueChanges.pipe(map(value => value));
-
-	shouldAllowClientSelection$ = new BehaviorSubject(false);
-	shouldAllowAgentSelection$ = new BehaviorSubject(false);
-	shouldAllowDoctypeSelection$ = new BehaviorSubject(false);
-	shouldAllowTimeSelection$ = new BehaviorSubject(false);
-	shouldAllowBlockSelection$ = new BehaviorSubject(false);
-	shouldAllowPercentagePerTeuda$ = new BehaviorSubject(false);
 
 	addProductPressed = false;
 
@@ -200,7 +177,7 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 	async getInitialData() {
 		this._loading.changeLoadingStatuses({ isLoading: true });
 		try {
-			const products = await this._products.getProducts();
+			const products = await this._products.getProductsWithoutAgent('likut');
 			if (!products) {
 				throw new Error('No products found');
 			}
@@ -224,17 +201,20 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		this.definitions$.next(this._likutScan.barcodeDefinitions$.value);
 	}
 
-	// displayFnProducts(value: AllProducts) {
-	// 	return displayF({ mode: 'products', value });
+	displayFnProducts(value: AllProducts) {
+		return displayFn({ mode: 'products', value });
+	}
+	displayFnBarcodes(value: LikutBarcodeDefinition) {
+		return displayFn({ mode: 'barcodeDefinitions', value });
+	}
+
+	// displayFnAgents(agent: Users) {
+	// 	return _displayFn({ mode: 'agents', value: agent });
 	// }
 
-	displayFnAgents(agent: Users) {
-		return _displayFn({ mode: 'agents', value: agent });
-	}
-
-	displayFnDoctypes(doctype: DocTypeDefinitions) {
-		return _displayFn({ mode: 'doctypes', value: doctype });
-	}
+	// displayFnDoctypes(doctype: DocTypeDefinitions) {
+	// 	return _displayFn({ mode: 'doctypes', value: doctype });
+	// }
 
 	chipClicked(i, mode: ArrayValues) {
 		this.form.controls[mode].value.splice(i, 1);
@@ -555,7 +535,12 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		this.isEdittingBarcodeProduct = true;
 		const values = structuredClone(formDefaultValue);
 		const barcodeProduct = structuredClone(product);
-		values.productID = barcodeProduct.ProductId;
+
+		let productFromMemory: AllProducts;
+		this.productsFromMemoryDictionary$.pipe(take(1)).subscribe({
+			next: products => (productFromMemory = products[barcodeProduct.ProductId]),
+		});
+		values.product = productFromMemory;
 		values.barcodeDefId = product.BarcodeDefId;
 		values.idFromBarcode = barcodeProduct.IdFromBarcode;
 		values.quantity = String(barcodeProduct.QTYDefault);
