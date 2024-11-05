@@ -224,9 +224,9 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		this.definitions$.next(this._likutScan.barcodeDefinitions$.value);
 	}
 
-	displayFnClients(client: AllClients) {
-		return _displayFn({ mode: 'clients', value: client });
-	}
+	// displayFnProducts(value: AllProducts) {
+	// 	return displayF({ mode: 'products', value });
+	// }
 
 	displayFnAgents(agent: Users) {
 		return _displayFn({ mode: 'agents', value: agent });

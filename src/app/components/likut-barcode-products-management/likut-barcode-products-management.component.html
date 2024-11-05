@@ -17,9 +17,9 @@
 
 		<section class="report-table" style="margin-top: 40px">
 			<div class="content">
-				<!-- <div style="display: flex; justify-content: space-between; align-items: center">
-					<div class="product-detail__button flex justify-align-center" (click)="openNewAlertDrawer()">התראה חדשה</div>
-				</div> -->
+				<div style="display: flex; justify-content: space-between; align-items: center">
+					<div class="product-detail__button flex justify-align-center" (click)="openNewBarcodeProductDrawer()">פריט חדש</div>
+				</div>
 
 				<div class="report-table__row report-table__row_between"></div>
 
@@ -94,15 +94,30 @@
 						<ng-template #alertChangeBlock>
 							<form [formGroup]="form" dir="rtl" autocomplete="off" class="flex flex-column gap" (ngSubmit)="handleFormSubmit()">
 								<mat-form-field color="primary">
-									<mat-label>שם</mat-label>
-									<input matInput placeholder="שם" type="text" formControlName="Name" required />
+									<mat-label>פריט</mat-label>
+									<input matInput placeholder="פריט" type="text" formControlName="productID" />
 									<mat-error>שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
-								<!-- <mat-form-field color="primary">
-									<mat-label>התראה</mat-label>
-									<input matInput placeholder="התראה" type="text" formControlName="Msg" required />
+								<mat-form-field color="primary">
+									<mat-label>מזהה ברקוד</mat-label>
+									<input matInput placeholder="מזהה ברקוד" type="text" formControlName="idFromBarcode" />
 									<mat-error>שדה חסר או אינו תקין</mat-error>
-								</mat-form-field> -->
+								</mat-form-field>
+								<mat-form-field color="primary">
+									<mat-label>מק"ט מברקוד</mat-label>
+									<input matInput placeholder='מק"ט מברקוד' type="text" formControlName="barcodeDefId" />
+									<mat-error>שדה חסר או אינו תקין</mat-error>
+								</mat-form-field>
+								<mat-form-field color="primary">
+									<mat-label>כמות ברירת מחדל</mat-label>
+									<input matInput placeholder="ללא" type="text" formControlName="quantity" />
+									<mat-error>שדה חסר או אינו תקין</mat-error>
+								</mat-form-field>
+								<mat-form-field color="primary">
+									<mat-label>אריזות ברירת מחדל</mat-label>
+									<input matInput placeholder="ללא" type="text" formControlName="packQuantity" />
+									<mat-error>שדה חסר או אינו תקין</mat-error>
+								</mat-form-field>
 								<!-- <mat-form-field color="primary" *ngIf="!isOnlyAgentAlerts">
 									<mat-label>סוג התראה</mat-label>
 									<mat-select formControlName="MsgType">
