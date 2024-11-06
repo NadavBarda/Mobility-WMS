@@ -44,6 +44,7 @@ import { CreditCardService } from 'src/app/services/credit-card.service';
 import { ClosePopupValues } from '../new-receipt/new-receipt.component';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { LikutScanService } from '@services/likut-scan.service';
+import { BarcodeService } from '@services/barcode.service';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';
@@ -63,6 +64,7 @@ type clientId = string;
 })
 export class LikutClientsComponent implements OnInit, OnDestroy {
 	private _likutScan = inject(LikutScanService);
+	private _barcode = inject(BarcodeService);
 	constructor(
 		public _ss: StoreService,
 		public _fb: FormBuilder,
@@ -195,6 +197,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	onlyDocnum$ = new BehaviorSubject(false);
 
 	isNewReceiptPopupOpen$ = new BehaviorSubject(false);
+	isLikutScannerActive = this.isLikut && this._likut.hasScannerBehavior;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
@@ -554,6 +557,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			this._style.handleInit();
 
 			if (this.isLikut) {
+				// initiate scan observer
 				this._likutScan.init();
 				if (this._likut.isMekabel) {
 					await this.updateLikutMekabel({ buildAllClients: true });
@@ -1860,6 +1864,49 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this._receipts.emailOkToContinue$.next(false);
 		this._cc.resetFormValues();
 	}
+
+	// handleLikutScannerFunctionality() {
+	// 	if (!this.isLikutScannerActive) return;
+
+	// 	this._barcode
+	// 		.createBarcodeStream()
+	// 		.pipe(takeUntil(this.destroy$))
+	// 		.subscribe(async barcodeScan => {
+	// 			// might be redundant since barcodeStream already filters shift
+	// 			barcodeScan = barcodeScan.toLowerCase().replaceAll('shift', '');
+
+	// 			const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({ barcode: barcodeScan, productWithBarcodeDefinitions: this.relevantBarcodeDefinitions });
+
+	// 			if (scanItem) return;
+
+	// 			// TODO - add new product to task, figure out how to differentiate between correct definitions and irrelevant ones
+	// 			if (this.canAddNewItemsAsMelaket) {
+	// 				const definitions = this._likutScan.getBarcodesDefinitions([], { shouldFilterByRelevantTask: false });
+	// 				const relevantBarcodeDefinition = this._likutScan.matchBarcodeToCorrectDefinition(barcodeScan, definitions);
+	// 				if (relevantBarcodeDefinition) {
+	// 					const response = await this._alert.customConfirmAlert(`האם להוסיף פריט ${relevantBarcodeDefinition.productWithBarcode.ProductId} למשימה?`);
+	// 					if (!response) {
+	// 						return;
+	// 					}
+
+	// 					const prod = this.allProductsForAddNewProductPopup.find(prod => prod.ProductId === relevantBarcodeDefinition.productWithBarcode.ProductId);
+	// 					if (prod) {
+	// 						if (this.isNewTask) {
+	// 							const display = this.handleAddNewProductToTaskForMekabel(prod);
+	// 							this.handleAddSelectedProductForMekabel(display);
+	// 						} else {
+	// 							const display = this.handleAddNewProductToTaskForMelaket(prod);
+	// 							this.handleAddSelectedProductForMelaket(display);
+	// 						}
+	// 						this._likutScan.handleScanBarcodeCheckAndAddToHistory({ barcode: barcodeScan, productWithBarcodeDefinitions: [relevantBarcodeDefinition] });
+	// 						return;
+	// 					}
+	// 				}
+	// 			}
+
+	// 			this.openSnackbarForNoBarcode(barcodeScan);
+	// 		});
+	// }
 
 	handleReceiptPopupCloseFromChild(value: ClosePopupValues) {
 		if (value === 'close') {

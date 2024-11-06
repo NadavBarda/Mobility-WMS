@@ -12,13 +12,15 @@ import { ProductsService } from '@services/products.service';
 import { StoreService } from '@services/store.service';
 import { TextService } from '@services/text.service';
 import { MAXIMUM_PACK_QUANTITY } from '@utils/constants-products';
+import { displayFn } from '@utils/display_functions/displayFn';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, Subject, map, combineLatest, Observable } from 'rxjs';
+import { BehaviorSubject, Subject, map, combineLatest, Observable, startWith } from 'rxjs';
 
 const formDefaultValue = {
 	productID: '',
 	idFromBarcode: '',
 	barcodeDefId: null,
+	barcodeDefIdSearch: '',
 	quantity: null,
 	packQuantity: null,
 };
@@ -45,13 +47,21 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 	form = this.fb.nonNullable.group({
 		productID: ['', Validators.required],
 		idFromBarcode: ['', Validators.required],
-		barcodeDefId: [<number>null, [Validators.required, Validators.pattern(/^\d+$/)]],
+		barcodeDefId: [<LikutBarcodeDefinition>null, [Validators.required]],
+		barcodeDefIdSearch: [''],
 		quantity: [<string>null, [Validators.min(0), Validators.max(MAXIMUM_PACK_QUANTITY), Validators.pattern(`^ *[0-9]+(.[0-9]{0,3})? *$`)]],
 		packQuantity: [<string>null, [Validators.min(0), Validators.max(MAXIMUM_PACK_QUANTITY), Validators.pattern(`^ *[0-9]+(.[0-9]{0,3})? *$`)]],
 	});
 
 	products$ = new BehaviorSubject<LikutProductBarcode[]>([]);
 	definitions$ = new BehaviorSubject<LikutBarcodeDefinition[]>([]);
+	definitionsDisplay$ = this.form.controls.barcodeDefIdSearch.valueChanges.pipe(
+		startWith(''),
+		map(value => {
+			if (!value || typeof value !== 'string') return this.definitions$.value;
+			return this.definitions$.value.filter(def => def.BarcodeName.includes(value) || def.Id.toString().includes(value));
+		}),
+	);
 	productsDisplay$: Observable<LikutProductBarcodeDisplay[]> = combineLatest([this.products$, this.definitions$]).pipe(
 		map(([products, definitions]) => {
 			return products.map(product => {
@@ -158,7 +168,7 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		const { barcodeDefId, idFromBarcode, packQuantity, productID, quantity } = this.form.value;
 
 		const body: LikutProductBarcodePayload = {
-			BarcodeDefId: barcodeDefId,
+			BarcodeDefId: barcodeDefId.Id,
 			BarcodeLen: 0,
 			IdFromBarcode: idFromBarcode,
 			ProductId: productID,
@@ -293,5 +303,9 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 
 	BackToDohot() {
 		history.back();
+	}
+
+	displayFnDefinition(definition: LikutBarcodeDefinition) {
+		return displayFn({ mode: 'barcodeDefinitions', value: definition });
 	}
 }

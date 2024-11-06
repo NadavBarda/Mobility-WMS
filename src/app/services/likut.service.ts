@@ -324,11 +324,11 @@ export class LikutService {
 		this.canSeeLikutScanBarcodeDefinitionManagement ||= reportsSplit.includes('13');
 		this.canSeeLikutScanBarcodeProductsManagement ||= reportsSplit.includes('14');
 
-		if (environment.development) {
-			this.canSeeLikutScanBarcodeProductsManagement = true;
-			this.canSeeLikutScanBarcodeDefinitionManagement = true;
-			FormattedLog.log({ area: 'LikutService', message: 'Development environment, enabling canSeeLikutScanBarcodeProductsManagement, canSeeLikutScanBarcodeDefinitionManagement' });
-		}
+		// if (environment.development) {
+		// 	this.canSeeLikutScanBarcodeProductsManagement = true;
+		// 	this.canSeeLikutScanBarcodeDefinitionManagement = true;
+		// 	FormattedLog.log({ area: 'LikutService', message: 'Development environment, enabling canSeeLikutScanBarcodeProductsManagement, canSeeLikutScanBarcodeDefinitionManagement' });
+		// }
 	}
 
 	handleLikutInit() {

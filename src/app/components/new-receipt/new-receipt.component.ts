@@ -40,7 +40,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	@Input() TotalSumDebtChecked: number;
 	@Input() DebtArray: DebtArray[];
-	@Output() closePopup = new EventEmitter<ClosePopupValues>();
+	@Output() readonly closePopup = new EventEmitter<ClosePopupValues>();
 
 	refrenceNums;
 

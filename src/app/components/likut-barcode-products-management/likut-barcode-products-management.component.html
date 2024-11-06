@@ -103,11 +103,35 @@
 									<input matInput placeholder='מק"ט מברקוד' type="text" formControlName="idFromBarcode" />
 									<mat-error>שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
+								<!-- <mat-form-field color="primary">
+									<mat-label>מזהה ברקוד</mat-label>
+									<input type="text" matInput [matAutocomplete]="auto" formControlName="barcodeDefIdSearch" required />
+									<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnDefinition" formControlName="barcodeDefId">
+										<mat-option *ngFor="let def of definitionsDisplay$ | async" [value]="def" style="direction: rtl">
+											<span style="unicode-bidi: isolate">{{ def.Id }}</span> -
+											<span style="unicode-bidi: isolate">{{ def.BarcodeName }}</span>
+										</mat-option>
+									</mat-autocomplete>
+									<mat-error>יש לבחור הגדרה מהרשימה</mat-error>
+								</mat-form-field> -->
 								<mat-form-field color="primary">
+									<mat-label>מזהה ברקוד</mat-label>
+									<input type="text" placeholder="מזהה ברקוד" aria-label="barcodeDefId" matInput formControlName="barcodeDefId" [matAutocomplete]="auto" />
+									<mat-autocomplete autoActiveFirstOption #auto="matAutocomplete">
+										<mat-option *ngFor="let def of definitionsDisplay$ | async" [value]="def.Id">
+											<span style="unicode-bidi: isolate">{{ def.Id }}</span> - <span style="unicode-bidi: isolate">{{ def.BarcodeName }}</span>
+										</mat-option>
+									</mat-autocomplete>
+									<!-- <mat-error *ngIf="chequeForm.controls.bank.invalid && chequeForm.controls.bank.touched && !chequeForm.controls.bank.hasError('noBank')">שדה חסר או אינו תקין</mat-error>
+									<mat-error *ngIf="chequeForm.controls.bank.invalid && chequeForm.controls.bank.touched && chequeForm.controls.bank.hasError('noBank')">
+										יש לבחור בנק מרשימת הבנקים
+									</mat-error> -->
+								</mat-form-field>
+								<!-- <mat-form-field color="primary">
 									<mat-label>מזהה ברקוד</mat-label>
 									<input matInput placeholder="מזהה ברקוד" type="text" formControlName="barcodeDefId" inputmode="numeric" />
 									<mat-error>שדה חסר או אינו תקין</mat-error>
-								</mat-form-field>
+								</mat-form-field> -->
 								<mat-form-field color="primary">
 									<mat-label>כמות ברירת מחדל</mat-label>
 									<input matInput placeholder="ללא" type="text" formControlName="quantity" />

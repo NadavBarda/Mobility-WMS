@@ -274,6 +274,11 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 			...barcodeProduct,
 		};
 
+		delete payload.Id;
+		delete payload.hasTokef;
+		delete payload.hasQuantity;
+		delete payload.hasPackQuantity;
+
 		this.openNewBarcodeProductDrawer(payload);
 	}
 
