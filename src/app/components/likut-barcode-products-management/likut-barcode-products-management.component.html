@@ -28,7 +28,7 @@
 						<mat-spinner color="primary"></mat-spinner>
 					</div>
 					<mat-progress-bar *ngIf="isLoadingProgressBarShowing" style="position: absolute" mode="indeterminate"></mat-progress-bar>
-					<ng-container *ngIf="products$ | async as productsToBarcode">
+					<ng-container *ngIf="productsDisplay$ | async as productsToBarcode">
 						<table class="report-table__table" cellspacing="0" *ngIf="productsToBarcode.length && !loading; else noAlertsBlock" dir="rtl">
 							<thead class="report-table__table-head">
 								<tr>
@@ -44,14 +44,14 @@
 								<tr *ngFor="let product of productsToBarcode">
 									<td class="report-table__table-body-name">{{ product.ProductId }}</td>
 									<td class="report-table__table-body-name">{{ product.IdFromBarcode }}</td>
-									<td class="report-table__table-body-name">{{ product.BarcodeDefId }}</td>
+									<td class="report-table__table-body-name">{{ product.BarcodeName || 'ללא שיוך' }}</td>
 									<td class="report-table__table-body-name">{{ product.QTYDefault }}</td>
 									<td class="report-table__table-body-name">{{ product.QTYPackDefault }}</td>
 
 									<td class="report-table__table-body-name bold text-align-center">
 										<div class="flex gap">
-											<button mat-raised-button (click)="handleEditBarcodeProduct(product)">ערוך</button>
-											<button mat-raised-button color="primary">מחק</button>
+											<button mat-raised-button (click)="handleEditProductBarcode(product)">ערוך</button>
+											<button mat-raised-button color="primary" (click)="handleChangeProdcut($event, product.RowID, 'delete')">מחק</button>
 										</div>
 									</td>
 								</tr>
@@ -86,7 +86,7 @@
 				</div>
 				<ng-template #formBlock>
 					<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
-						<div *ngIf="alertSuccess; else alertChangeBlock" style="width: 100%; display: grid; place-items: center">
+						<div *ngIf="updateSuccess; else alertChangeBlock" style="width: 100%; display: grid; place-items: center">
 							<h3 style="text-align: center; color: var(--valid-color)">פריט {{ isEdittingBarcodeProduct ? 'עודכן' : 'נוסף' }} בהצלחה!</h3>
 							<button mat-raised-button color="primary" (click)="closeDrawer()">סגור</button>
 						</div>
@@ -99,13 +99,13 @@
 									<mat-error>שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field color="primary">
-									<mat-label>מזהה ברקוד</mat-label>
-									<input matInput placeholder="מזהה ברקוד" type="text" formControlName="idFromBarcode" inputmode="numeric" />
+									<mat-label>מק"ט מברקוד</mat-label>
+									<input matInput placeholder='מק"ט מברקוד' type="text" formControlName="idFromBarcode" />
 									<mat-error>שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field color="primary">
-									<mat-label>מק"ט מברקוד</mat-label>
-									<input matInput placeholder='מק"ט מברקוד' type="text" formControlName="barcodeDefId" />
+									<mat-label>מזהה ברקוד</mat-label>
+									<input matInput placeholder="מזהה ברקוד" type="text" formControlName="barcodeDefId" inputmode="numeric" />
 									<mat-error>שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field color="primary">

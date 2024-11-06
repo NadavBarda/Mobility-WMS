@@ -51,13 +51,13 @@ export const MsgType = {
 
 type MsgTypeKeys = keyof typeof MsgType;
 
-export const msgTypeTypes: MsgTypeType = Object.fromEntries(Object.entries(MsgType).map(([name, msg]) => [name, msg.msgType])) as MsgTypeType;
-
 type MsgTypePropertyExtrator<K extends keyof typeof MsgType[MsgTypeKeys]> = TRecordTypeProperty<MsgTypeKeys, typeof MsgType, K>;
 
 type MsgTypeType = MsgTypePropertyExtrator<'msgType'>;
 type MsgTypeOptions = MsgTypePropertyExtrator<'options'>;
 type MsgTypeText = MsgTypePropertyExtrator<'msgText'>;
+
+export const msgTypeTypes: MsgTypeType = Object.fromEntries(Object.entries(MsgType).map(([name, msg]) => [name, msg.msgType])) as MsgTypeType;
 
 export const MsgTypeOptions: MsgTypeOptions = Object.fromEntries(Object.values(MsgType).map(({ msgType, options }) => [msgType, options])) as MsgTypeOptions;
 

@@ -4,12 +4,14 @@ import { LikutTaskScanHistoryComponent } from '@components/likut-task/likut-task
 import { LikutProductDisplayNewRoute } from '@components/likut-task/likut-task.component';
 import {
 	LikutBarcodeDefinition,
+	LikutBarcodeDefinitionPayload,
 	LikutBarcodeScanItem,
 	LikutFinishBodyNewRoutes,
 	LikutFinishBodyNewRoutesScansTable,
 	//likut-scan
 	LikutFinishBodyNewRoutesSubTable,
 	LikutProductBarcode,
+	LikutProductBarcodePayload,
 	LikutProductBarcodeWithDefinition,
 	LikutSubSQL,
 } from '@interfaces/likut';
@@ -53,6 +55,15 @@ export class LikutScanService {
 	);
 
 	// storage and fetch
+	updateStorage(options: { barcodeDefinitions?: LikutBarcodeDefinition[]; barcodeToProducts?: LikutProductBarcode[] }) {
+		if (options.barcodeDefinitions) {
+			localStorage.setItem('barcodeDefinitions', compress(JSON.stringify(options.barcodeDefinitions)));
+		}
+		if (options.barcodeToProducts) {
+			localStorage.setItem('barcodeToProducts', compress(JSON.stringify(options.barcodeToProducts)));
+		}
+	}
+
 	async handleGetBarcodeDefinitions(destroy$: Observable<void>) {
 		return new Promise<void>(resolve => {
 			this.getBarcodeDefinitions()
@@ -66,7 +77,7 @@ export class LikutScanService {
 
 						this.barcodeDefinitions$.next(res.recordset);
 
-						localStorage.setItem('barcodeDefinitions', compress(JSON.stringify(res.recordset)));
+						this.updateStorage({ barcodeDefinitions: res.recordset });
 
 						resolve();
 					},
@@ -90,7 +101,7 @@ export class LikutScanService {
 
 						this.barcodeToProducts$.next(res.recordset);
 
-						localStorage.setItem('barcodeToProducts', compress(JSON.stringify(res.recordset)));
+						this.updateStorage({ barcodeToProducts: res.recordset });
 
 						resolve();
 					},
@@ -354,7 +365,27 @@ export class LikutScanService {
 		return this._ss.get<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products`);
 	}
 
-	patchProduct(id: number, body: Partial<LikutProductBarcode>) {
+	postProduct(body: LikutProductBarcodePayload) {
+		return this._ss.post<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products`, body);
+	}
+
+	patchProduct(id: number, body: LikutProductBarcodePayload) {
 		return this._ss.patch<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products/${id}`, body);
+	}
+
+	deleteProduct(id: number) {
+		return this._ss.delete(`${this.pathEntry}/barcode-to-products/${id}`);
+	}
+
+	postBarcodeDefinition(body: LikutBarcodeDefinitionPayload) {
+		return this._ss.post<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions`, body);
+	}
+
+	patchBarcodeDefinition(id: number, body: LikutBarcodeDefinitionPayload) {
+		return this._ss.patch<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions/${id}`, body);
+	}
+
+	deleteBarcodeDefinition(id: number) {
+		return this._ss.delete<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions/${id}`);
 	}
 }

@@ -207,6 +207,7 @@ import { TeudaServiceCallComponent } from './components/teuda-service-call/teuda
 import { MobilityImageContainerComponent } from './components/mobility-image-container/mobility-image-container.component';
 import { MobilityImageUploadComponent } from './components/mobility-image-container/mobility-image-upload/mobility-image-upload.component';
 import { LikutBarcodeProductsManagementComponent } from './components/likut-barcode-products-management/likut-barcode-products-management.component';
+import { LikutBarcodeDefinitionsManagementComponent } from './components/likut-barcode-definitions-management/likut-barcode-definitions-management.component';
 
 @NgModule({
 	declarations: [
@@ -395,6 +396,7 @@ import { LikutBarcodeProductsManagementComponent } from './components/likut-barc
 		MobilityImageContainerComponent,
 		MobilityImageUploadComponent,
   LikutBarcodeProductsManagementComponent,
+  LikutBarcodeDefinitionsManagementComponent,
 	],
 	imports: [
 		BrowserModule,

@@ -28,7 +28,7 @@ import { DoctypeService } from 'src/app/services/doctype.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
 import { LOGO_TO_DISPLAY } from 'src/startup';
-import { MsgType } from 'src/app/Interfaces/alerts';
+import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { ClientService } from 'src/app/services/client.service';
 import { DailyOrder } from 'src/app/Interfaces/order';
 import { environment } from 'src/environments/environment';
@@ -1145,13 +1145,13 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 
 		// check profit alert
-		const alerts = this._alert.handleFilterRelevantAlerts(MsgType.profitPerTeuda.msgType);
+		const alerts = this._alert.handleFilterRelevantAlerts(msgTypeTypes.profitPerTeuda);
 
 		if (alerts.length) {
 			const alertsWithPercentageAboveCurrent = alerts.filter(alert => alert.JSON.selectProfit > this.TotalSumOAllOrderProfit);
 
 			if (alertsWithPercentageAboveCurrent.length) {
-				this._alert.handleOpenAlertDialog(alertsWithPercentageAboveCurrent, MsgType.profitPerTeuda.msgType);
+				this._alert.handleOpenAlertDialog(alertsWithPercentageAboveCurrent, msgTypeTypes.profitPerTeuda);
 				return;
 			}
 		}
@@ -1263,7 +1263,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		} else {
 			// CustOpenDebt + CustOpenChecks + sumallorder < CustMaxCredit || blockcustobligo ?
 			if (this._client.canPassObligoCheck({ addToCalculation: this.CustDiscountShowVat || this.TotalSumOAllOrderPlusVat || this.TotalSumOAllOrder })) {
-			// if (this._client.canPassObligoCheck({ addToCalculation: this.TotalSumOAllOrder })) {
+				// if (this._client.canPassObligoCheck({ addToCalculation: this.TotalSumOAllOrder })) {
 			} else {
 				if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1 && alertObligoWarning) {
 					alert('התראה: חריגת אובליגו ');

@@ -229,6 +229,15 @@
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.productPerBarcodeManagement }}</div>
 							</div>
+							<div
+								class="menu__item no-margin"
+								tabindex="0"
+								*ngIf="_likut.canSeeLikutScanBarcodeDefinitionManagement"
+								(click)="handleSubAppNavigation({ mode: 'likut', route: 'barcodes/manage/definitions' })"
+							>
+								<img src="/assets/images/reports.svg" alt="mobility" />
+								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.barcodeDefinitionsManagement }}</div>
+							</div>
 							<ng-container *ngIf="_likutWarehouse.buttonsAndText$ | async as buttonsAndText">
 								<div class="menu__item no-margin" tabindex="0" *ngIf="_likut.canSeeLikutWarehouseInventoryReport" (click)="router.navigate(['likut', 'warehouse', 'reports', 'inventory'])">
 									<img src="/assets/images/reports.svg" alt="mobility" />

@@ -326,7 +326,8 @@ export class LikutService {
 
 		if (environment.development) {
 			this.canSeeLikutScanBarcodeProductsManagement = true;
-			FormattedLog.log({ area: 'LikutService', message: 'Development environment, enabling canSeeLikutScanBarcodeProductsManagement' });
+			this.canSeeLikutScanBarcodeDefinitionManagement = true;
+			FormattedLog.log({ area: 'LikutService', message: 'Development environment, enabling canSeeLikutScanBarcodeProductsManagement, canSeeLikutScanBarcodeDefinitionManagement' });
 		}
 	}
 
@@ -787,6 +788,4 @@ export class LikutService {
 	cancelLikutTask(teudaNum: string[]) {
 		return this._ss.patchMainAndTaskForLikut('assign-status-from-null-to-cancelled', teudaNum);
 	}
-
-
 }

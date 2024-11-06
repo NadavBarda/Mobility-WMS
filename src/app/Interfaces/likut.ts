@@ -179,7 +179,8 @@ export const LIKUT_ROUTES = [
 	'assign-users-tasks',
 	'clients/mekabel',
 	'concentrated-quantities',
-	'barcodes/manage/products'
+	'barcodes/manage/products',
+	'barcodes/manage/definitions',
 ] as const;
 
 export type LikutNavigation = {
@@ -610,6 +611,23 @@ export type LikutBarcodeDefinition = {
 	PackageSug: number | null;
 };
 
+export type LikutBarcodeDefinitionPayload = {
+	BarcodeName: string;
+	BarcodeLen: number;
+	MakatLoc: number;
+	MakatLen: number;
+	QtyLoc?: number;
+	QtyLen?: number;
+	QtyDot?: number;
+	TokefDay?: number;
+	TokefMonth?: number;
+	TokefYear?: number;
+	YearSegment?: number;
+	PackId?: number;
+	PackQTY?: number;
+	PackageSug?: number;
+};
+
 export type LikutProductBarcode = {
 	RowID: number;
 	ProductId: string;
@@ -618,6 +636,14 @@ export type LikutProductBarcode = {
 	BarcodeLen: number;
 	QTYDefault: number | null;
 	QTYPackDefault: number | null;
+};
+export type LikutProductBarcodePayload = {
+	ProductId: string;
+	IdFromBarcode: string;
+	BarcodeDefId: number;
+	BarcodeLen?: number;
+	QTYDefault?: number;
+	QTYPackDefault?: number;
 };
 
 export type LikutProductBarcodeWithDefinition = { productWithBarcode: LikutProductBarcode } & { definition: LikutBarcodeDefinition };
