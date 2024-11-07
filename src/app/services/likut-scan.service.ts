@@ -228,9 +228,7 @@ export class LikutScanService {
 
 		if (!BarcodeLen || !MakatLen || !MakatLoc || !barcode.length) return false;
 
-		const loc = MakatLoc - 1;
-
-		return barcode.length === BarcodeLen && barcode.slice(loc, loc + MakatLen) === IdFromBarcode;
+		return barcode.length === BarcodeLen && this.barcodeToMakat({ barcode, definition }) === IdFromBarcode;
 	}
 
 	translateBarcodeToScanInfo(payload: { barcode: string; definition: LikutBarcodeDefinition; barcodeToProduct: LikutProductBarcode; forceAddToTask?: boolean }): LikutBarcodeScanItem {
@@ -312,6 +310,16 @@ export class LikutScanService {
 		// return { TeudaLineNum: '0', TeudaNum: '' };
 	}
 
+	barcodeToMakat(payload: { barcode: string; definition: LikutBarcodeDefinition }): string | null {
+		const { barcode, definition } = payload;
+		const { MakatLen, MakatLoc } = definition;
+		if (!MakatLen || !MakatLoc) return null;
+
+		const loc = MakatLoc - 1;
+
+		return barcode.slice(loc, loc + MakatLen).padEnd(MakatLen, '0');
+	}
+
 	barcodeToQuantity(payload: { barcode: string; location?: number; length?: number; dot?: number }): number | null {
 		const { barcode, location, length, dot } = payload;
 		if (!barcode || location == null || !length || dot == null) return 0;
@@ -388,4 +396,53 @@ export class LikutScanService {
 	deleteBarcodeDefinition(id: number) {
 		return this._ss.delete<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions/${id}`);
 	}
+}
+
+export function generateDummyBarcodeFromDefinition(definition: LikutBarcodeDefinition): string {
+	const barcode = Array.from({ length: definition.BarcodeLen }).map(() => '0');
+
+	const { BarcodeLen, MakatLen, MakatLoc, QtyLoc, QtyLen, QtyDot, TokefDay, TokefMonth, TokefYear, YearSegment, PackQTY, PackId, PackageSug } = definition;
+
+	if (MakatLen && MakatLoc) {
+		for (let i = 0; i < MakatLen; i++) {
+			barcode[MakatLoc - 1 + i] = '1';
+		}
+	}
+
+	if (QtyLoc && QtyLen && QtyDot) {
+		for (let i = 0; i < QtyLen; i++) {
+			barcode[QtyLoc - 1 + i] = '1';
+		}
+	}
+
+	if (TokefDay && TokefMonth && TokefYear && YearSegment) {
+		for (let i = 0; i < 2; i++) {
+			barcode[TokefDay - 1 + i] = '1';
+			barcode[TokefMonth - 1 + i] = '1';
+		}
+		for (let i = 0; i < YearSegment; i++) {
+			barcode[TokefYear - 1 + i] = '1';
+		}
+	}
+
+	if (PackQTY) {
+		// TODO logic for this will be added later
+		barcode[PackQTY - 1] = '1';
+	}
+
+	if (PackId) {
+		// TODO logic for this will be added later
+		barcode[PackId - 1] = '1';
+	}
+
+	if (PackageSug) {
+		// TODO logic for this will be added later
+		barcode[PackageSug - 1] = '1';
+	}
+
+	if (barcode.length !== BarcodeLen) {
+		throw new Error('Barcode length mismatch');
+	}
+
+	return barcode.join('');
 }

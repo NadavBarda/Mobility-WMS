@@ -5,22 +5,23 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { LikutBarcodeDefinition, LikutProductBarcode, LikutProductBarcodePayload } from '@interfaces/likut';
 import { ResponseFromExpress } from '@interfaces/SQL-interfaces';
 import { AllProductsLikut } from '@interfaces/SQL-morning-responses';
+import { BarcodeService } from '@services/barcode.service';
 import { BottomPopupService } from '@services/bottom-popup.service';
-import { LikutScanService } from '@services/likut-scan.service';
+import { generateDummyBarcodeFromDefinition, LikutScanService } from '@services/likut-scan.service';
 import { LoadingService } from '@services/loading.service';
 import { ProductsService } from '@services/products.service';
 import { StoreService } from '@services/store.service';
 import { TextService } from '@services/text.service';
 import { MAXIMUM_PACK_QUANTITY } from '@utils/constants-products';
 import { displayFn } from '@utils/display_functions/displayFn';
+import { genericSearchingFunctionWithoutNullChecks as _filter } from '@utils/functions';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, Subject, map, combineLatest, Observable, startWith } from 'rxjs';
+import { BehaviorSubject, Subject, map, combineLatest, Observable, startWith, takeUntil } from 'rxjs';
 
 const formDefaultValue = {
 	productID: '',
 	idFromBarcode: '',
 	barcodeDefId: null,
-	barcodeDefIdSearch: '',
 	quantity: null,
 	packQuantity: null,
 };
@@ -42,25 +43,24 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 	private _loading = inject(LoadingService);
 	private _bottomPopup = inject(BottomPopupService);
 	private _likutScan = inject(LikutScanService);
-
+	private _barcode = inject(BarcodeService);
 	constructor() {}
-	form = this.fb.nonNullable.group({
-		productID: ['', Validators.required],
-		idFromBarcode: ['', Validators.required],
-		barcodeDefId: [<LikutBarcodeDefinition>null, [Validators.required]],
-		barcodeDefIdSearch: [''],
-		quantity: [<string>null, [Validators.min(0), Validators.max(MAXIMUM_PACK_QUANTITY), Validators.pattern(`^ *[0-9]+(.[0-9]{0,3})? *$`)]],
-		packQuantity: [<string>null, [Validators.min(0), Validators.max(MAXIMUM_PACK_QUANTITY), Validators.pattern(`^ *[0-9]+(.[0-9]{0,3})? *$`)]],
-	});
+	form = this.fb.nonNullable.group(
+		{
+			productID: ['', Validators.required],
+			idFromBarcode: ['', [Validators.required]],
+			barcodeDefId: [<string>null, [Validators.required, this.validateBarcodeDefinition.bind(this)]],
+			quantity: [<string>null, [Validators.min(0), Validators.max(MAXIMUM_PACK_QUANTITY), Validators.pattern(`^ *[0-9]+(.[0-9]{0,3})? *$`)]],
+			packQuantity: [<string>null, [Validators.min(0), Validators.max(MAXIMUM_PACK_QUANTITY), Validators.pattern(`^ *[0-9]+(.[0-9]{0,3})? *$`)]],
+		},
+		{ validators: [this.validateBarcodeFromProduct.bind(this), this.validateBarcodeDefinition.bind(this)] },
+	);
 
 	products$ = new BehaviorSubject<LikutProductBarcode[]>([]);
 	definitions$ = new BehaviorSubject<LikutBarcodeDefinition[]>([]);
-	definitionsDisplay$ = this.form.controls.barcodeDefIdSearch.valueChanges.pipe(
+	definitionsDisplay$ = this.form.controls.barcodeDefId.valueChanges.pipe(
 		startWith(''),
-		map(value => {
-			if (!value || typeof value !== 'string') return this.definitions$.value;
-			return this.definitions$.value.filter(def => def.BarcodeName.includes(value) || def.Id.toString().includes(value));
-		}),
+		map(value => _filter(value || '', this.definitions$.value, ['BarcodeName', 'Id'], 200)),
 	);
 	productsDisplay$: Observable<LikutProductBarcodeDisplay[]> = combineLatest([this.products$, this.definitions$]).pipe(
 		map(([products, definitions]) => {
@@ -113,6 +113,8 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		} else {
 			this.router.navigate(['login']);
 		}
+
+		this.setupBarcodeListener();
 
 		this.getInitialData();
 	}
@@ -168,7 +170,7 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		const { barcodeDefId, idFromBarcode, packQuantity, productID, quantity } = this.form.value;
 
 		const body: LikutProductBarcodePayload = {
-			BarcodeDefId: barcodeDefId.Id,
+			BarcodeDefId: +barcodeDefId,
 			BarcodeLen: 0,
 			IdFromBarcode: idFromBarcode,
 			ProductId: productID,
@@ -307,5 +309,56 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 
 	displayFnDefinition(definition: LikutBarcodeDefinition) {
 		return displayFn({ mode: 'barcodeDefinitions', value: definition });
+	}
+
+	logDummyBarcodeForSelectedDefinition() {
+		if (this.form.controls.barcodeDefId.invalid) {
+			throw new Error('Invalid barcode definition');
+		}
+
+		const definition = this.definitions$.value.find(def => def.Id === +this.form.controls.barcodeDefId.value);
+
+		if (!definition) {
+			throw new Error('No definition found');
+		}
+
+		console.log(generateDummyBarcodeFromDefinition(definition));
+	}
+
+	setupBarcodeListener() {
+		this._barcode
+			.createBarcodeStream()
+			.pipe(takeUntil(this.destroy$))
+			.subscribe(barcode => {
+				if (this.form.controls.barcodeDefId.invalid) return;
+
+				const definition = this.definitions$.value.find(def => def.Id === +this.form.controls.barcodeDefId.value);
+
+				if (!definition) return;
+
+				const idFromBarcode = this._likutScan.barcodeToMakat({ barcode, definition });
+
+				if (!idFromBarcode) return;
+
+				this.form.controls.idFromBarcode.setValue(idFromBarcode);
+			});
+	}
+
+	validateBarcodeDefinition(formGroup: typeof this.form) {
+		const value = formGroup?.controls?.barcodeDefId.value;
+		if (!value || !this.definitions$) return null;
+		const definition = this.definitions$.value.find(def => def.Id === +value);
+		if (!definition) return { invalidBarcodeDefinition: true };
+		return null;
+	}
+
+	validateBarcodeFromProduct(formGroup: typeof this.form) {
+		const value = formGroup?.controls?.idFromBarcode.value;
+		if (!value || formGroup.controls.barcodeDefId.invalid || !this.definitions$) return null;
+		const definition = this.definitions$.value.find(def => def.Id === +formGroup.controls.barcodeDefId.value);
+		if (!definition) return { invalidBarcodeDefinition: true };
+		const idFromBarcode = this._likutScan.barcodeToMakat({ barcode: value.padStart(definition.MakatLoc + definition.MakatLen - 1, '0'), definition });
+		if (!idFromBarcode || idFromBarcode !== formGroup.controls.idFromBarcode.value) return { invalidBarcode: true };
+		return null;
 	}
 }

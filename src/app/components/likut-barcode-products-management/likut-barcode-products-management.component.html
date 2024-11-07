@@ -96,24 +96,15 @@
 								<mat-form-field color="primary">
 									<mat-label>קוד פריט</mat-label>
 									<input matInput placeholder="קוד פריט" type="text" formControlName="productID" inputmode="numeric" />
-									<mat-error>שדה חסר או אינו תקין</mat-error>
+									<mat-error *ngIf="form.controls.productID.hasError('required')">שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field color="primary">
 									<mat-label>מק"ט מברקוד</mat-label>
 									<input matInput placeholder='מק"ט מברקוד' type="text" formControlName="idFromBarcode" />
-									<mat-error>שדה חסר או אינו תקין</mat-error>
+									<!-- <mat-error>שדה חסר או אינו תקין</mat-error> -->
+									<mat-error> שדה חסר או אינו תקין </mat-error>
 								</mat-form-field>
-								<!-- <mat-form-field color="primary">
-									<mat-label>מזהה ברקוד</mat-label>
-									<input type="text" matInput [matAutocomplete]="auto" formControlName="barcodeDefIdSearch" required />
-									<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnDefinition" formControlName="barcodeDefId">
-										<mat-option *ngFor="let def of definitionsDisplay$ | async" [value]="def" style="direction: rtl">
-											<span style="unicode-bidi: isolate">{{ def.Id }}</span> -
-											<span style="unicode-bidi: isolate">{{ def.BarcodeName }}</span>
-										</mat-option>
-									</mat-autocomplete>
-									<mat-error>יש לבחור הגדרה מהרשימה</mat-error>
-								</mat-form-field> -->
+								<mat-error *ngIf="form.hasError('invalidBarcode') || form.hasError('invalidBarcodeDefinition')">מקט לא תואם להגדרת הברקוד</mat-error>
 								<mat-form-field color="primary">
 									<mat-label>מזהה ברקוד</mat-label>
 									<input type="text" placeholder="מזהה ברקוד" aria-label="barcodeDefId" matInput formControlName="barcodeDefId" [matAutocomplete]="auto" />
@@ -122,26 +113,20 @@
 											<span style="unicode-bidi: isolate">{{ def.Id }}</span> - <span style="unicode-bidi: isolate">{{ def.BarcodeName }}</span>
 										</mat-option>
 									</mat-autocomplete>
-									<!-- <mat-error *ngIf="chequeForm.controls.bank.invalid && chequeForm.controls.bank.touched && !chequeForm.controls.bank.hasError('noBank')">שדה חסר או אינו תקין</mat-error>
-									<mat-error *ngIf="chequeForm.controls.bank.invalid && chequeForm.controls.bank.touched && chequeForm.controls.bank.hasError('noBank')">
-										יש לבחור בנק מרשימת הבנקים
-									</mat-error> -->
+									<mat-error>יש לבחור מזהה מהרשימה</mat-error>
 								</mat-form-field>
-								<!-- <mat-form-field color="primary">
-									<mat-label>מזהה ברקוד</mat-label>
-									<input matInput placeholder="מזהה ברקוד" type="text" formControlName="barcodeDefId" inputmode="numeric" />
-									<mat-error>שדה חסר או אינו תקין</mat-error>
-								</mat-form-field> -->
 								<mat-form-field color="primary">
 									<mat-label>כמות ברירת מחדל</mat-label>
 									<input matInput placeholder="ללא" type="text" formControlName="quantity" />
-									<mat-error>שדה חסר או אינו תקין</mat-error>
+									<mat-error>שדה אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field color="primary">
 									<mat-label>אריזות ברירת מחדל</mat-label>
 									<input matInput placeholder="ללא" type="text" formControlName="packQuantity" />
-									<mat-error>שדה חסר או אינו תקין</mat-error>
+									<mat-error>שדה אינו תקין</mat-error>
 								</mat-form-field>
+
+								<button mat-raised-button (click)="logDummyBarcodeForSelectedDefinition()">LOG BARCODE</button>
 
 								<div class="report-table-popup__button-wrapper" style="position: relative">
 									<button class="report-table-popup__button" [ngClass]="{ darken: form.invalid }">{{ isEdittingBarcodeProduct ? 'ערוך' : 'אשר' }}</button>
