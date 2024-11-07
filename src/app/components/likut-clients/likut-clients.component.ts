@@ -29,7 +29,7 @@ import {
 } from 'src/app/Interfaces/truck-distribution';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { getTaskIdentifier, TEUDA_GROUP_B } from './methods';
-import { getOnlyDistinctValues } from 'src/app/Utility/functions';
+import { genericSearchingFunction, genericSearchingFunctionWithoutNullChecks, getOnlyDistinctValues } from 'src/app/Utility/functions';
 import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
@@ -45,6 +45,7 @@ import { ClosePopupValues } from '../new-receipt/new-receipt.component';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { LikutScanService } from '@services/likut-scan.service';
 import { BarcodeService } from '@services/barcode.service';
+import { BottomPopupService } from '@services/bottom-popup.service';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';
@@ -65,6 +66,7 @@ type clientId = string;
 export class LikutClientsComponent implements OnInit, OnDestroy {
 	private _likutScan = inject(LikutScanService);
 	private _barcode = inject(BarcodeService);
+	private _bottomPopup = inject(BottomPopupService);
 	constructor(
 		public _ss: StoreService,
 		public _fb: FormBuilder,
@@ -206,6 +208,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this.resolvePageMode();
 
 		this.resetParameters();
+
+		this.handleLikutScannerFunctionality();
 
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {
@@ -674,7 +678,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	async updateLikutMekabel(options: { buildAllClients?: boolean } = {}) {
 		this._ss.closeMenu();
 
-		const buildAllClients = options.buildAllClients || false;
+		const buildAllClients = options.buildAllClients ?? false;
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
 			const role: Parameters<typeof this._ss.getAllTeudotForLikutMekabel>[0]['role'] = 'mekabel';
@@ -1140,7 +1144,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	handleRefreshLikutSubjectsWithNewRoutes(type: 'teudotNewRouteDisplay' | 'totalLikutNewRoute') {
-		const values: LikutDisplayMain[] = Object.entries(this.allTeudotNewRouteObject$.value).map(([clientidWithCommaAndAddress, teudot]) => {
+		let values: LikutDisplayMain[] = Object.entries(this.allTeudotNewRouteObject$.value).map(([clientidWithCommaAndAddress, teudot]) => {
 			const innerValues = Object.values(teudot),
 				clientid = clientidWithCommaAndAddress.split(',')[0],
 				clientName = innerValues[0].Client_Name,
@@ -1167,51 +1171,20 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		if (type === 'teudotNewRouteDisplay') {
 			const clientSearchValue: string = this.form.controls.ClientSearch.value?.toLowerCase?.();
 			const len = clientSearchValue?.length;
-			const clients = !len
-				? this.AllClients
-				: Object.values(this.AllClients)
-						.filter(client => {
-							if (len && len <= 2) {
-								if ((client.clientName ?? '').toLowerCase().slice(0, len) === clientSearchValue || (client.clientId ?? '').toLowerCase().slice(0, len) === clientSearchValue) {
-									return true;
-								}
-								return false;
-							}
-							if (len > 2) {
-								const splitValue = clientSearchValue.split(' ');
 
-								let counter = 0;
-
-								const clientNameWithoutSpaces = client.clientName.replace(/\s/g, '').toLowerCase(),
-									clientidWitoutSpaces = client.clientId.replace(/\s/g, '').toLowerCase();
-
-								// V8 optimizes this if statement
-								if (typeof clientNameWithoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string') {
-									for (let j = 0; j < splitValue.length; j++) {
-										if ((clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[j]) > -1) || (clientidWitoutSpaces && clientidWitoutSpaces.indexOf(splitValue[j]) > -1)) {
-											counter++;
-										}
-									}
-								}
-
-								if (counter === splitValue.length) {
-									return true;
-								}
-
-								return false;
-							}
-							return true;
-						})
-						.reduce((p, c) => {
-							p[c.clientId] = c;
-							return p;
-						}, {});
+			if (len) {
+				values = values.filter(cl => {
+					const res = genericSearchingFunctionWithoutNullChecks(clientSearchValue, Object.values(cl.teudot), ['Client_Name', 'Client_Id', 'TeudaNum', 'ID', 'DocNum'])?.length;
+					return res;
+				});
+			}
 
 			if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
 				console.log(values);
 				this.allTeudotNewRouteTeudotDisplay$.next(
 					values.filter(cl => {
-						return cl.totalRow && clients[cl.clientid];
+						return cl.totalRow;
+						// && clients[cl.clientid];
 					}),
 				);
 				return;
@@ -1865,48 +1838,31 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this._cc.resetFormValues();
 	}
 
-	// handleLikutScannerFunctionality() {
-	// 	if (!this.isLikutScannerActive) return;
+	handleLikutScannerFunctionality() {
+		if (!this.isLikutScannerActive || !this.isLikut) return;
 
-	// 	this._barcode
-	// 		.createBarcodeStream()
-	// 		.pipe(takeUntil(this.destroy$))
-	// 		.subscribe(async barcodeScan => {
-	// 			// might be redundant since barcodeStream already filters shift
-	// 			barcodeScan = barcodeScan.toLowerCase().replaceAll('shift', '');
+		this._barcode
+			.createBarcodeStream()
+			.pipe(takeUntil(this.destroy$))
+			.subscribe(async barcodeScan => {
+				const likutmainTask = this.allTeudotNewRoute.find(task => task.TeudaNum === barcodeScan || task.ID === barcodeScan);
 
-	// 			const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({ barcode: barcodeScan, productWithBarcodeDefinitions: this.relevantBarcodeDefinitions });
+				if (likutmainTask) {
+					const task = this.allTeudotNewRouteObject$.value[getTaskIdentifier({ mode: 'likut', task: likutmainTask })];
+					const firstTeudaNum = Object.keys(task)[0];
+					this.handleClicked(
+						this.allTeudotNewRouteTeudotDisplay$.value.find(t => Object.values(t.teudot).find(teuda => teuda.TeudaNum === firstTeudaNum)),
+						'likut',
+					);
+					return;
+				}
+				this.openSnackbarForNoBarcode(barcodeScan);
+			});
+	}
 
-	// 			if (scanItem) return;
-
-	// 			// TODO - add new product to task, figure out how to differentiate between correct definitions and irrelevant ones
-	// 			if (this.canAddNewItemsAsMelaket) {
-	// 				const definitions = this._likutScan.getBarcodesDefinitions([], { shouldFilterByRelevantTask: false });
-	// 				const relevantBarcodeDefinition = this._likutScan.matchBarcodeToCorrectDefinition(barcodeScan, definitions);
-	// 				if (relevantBarcodeDefinition) {
-	// 					const response = await this._alert.customConfirmAlert(`האם להוסיף פריט ${relevantBarcodeDefinition.productWithBarcode.ProductId} למשימה?`);
-	// 					if (!response) {
-	// 						return;
-	// 					}
-
-	// 					const prod = this.allProductsForAddNewProductPopup.find(prod => prod.ProductId === relevantBarcodeDefinition.productWithBarcode.ProductId);
-	// 					if (prod) {
-	// 						if (this.isNewTask) {
-	// 							const display = this.handleAddNewProductToTaskForMekabel(prod);
-	// 							this.handleAddSelectedProductForMekabel(display);
-	// 						} else {
-	// 							const display = this.handleAddNewProductToTaskForMelaket(prod);
-	// 							this.handleAddSelectedProductForMelaket(display);
-	// 						}
-	// 						this._likutScan.handleScanBarcodeCheckAndAddToHistory({ barcode: barcodeScan, productWithBarcodeDefinitions: [relevantBarcodeDefinition] });
-	// 						return;
-	// 					}
-	// 				}
-	// 			}
-
-	// 			this.openSnackbarForNoBarcode(barcodeScan);
-	// 		});
-	// }
+	openSnackbarForNoBarcode(barcodeScan: string) {
+		this._bottomPopup.show(`לא נמצאה משימה עבור קוד ${barcodeScan}`);
+	}
 
 	handleReceiptPopupCloseFromChild(value: ClosePopupValues) {
 		if (value === 'close') {

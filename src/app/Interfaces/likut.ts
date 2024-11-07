@@ -72,7 +72,45 @@ export type LikutUsers = {
 	pass: string;
 };
 
+/*
+CREATE TABLE [dbo].[LikutMain](
+	[ID] [nvarchar](50) NOT NULL,
+	[TeudaNum] [nvarchar](50) NOT NULL,
+	[TeudaType] [int] NOT NULL,
+	[Client_Id] [nvarchar](30) NOT NULL,
+	[TeudaCreateDate] [datetime] NOT NULL,
+	[TeudaSupplyDate] [datetime] NULL,
+	[TeudaAgent] [nvarchar](30) NULL,
+	[Client_Name] [nvarchar](150) NULL,
+	[User_Name] [nvarchar](50) NULL,
+	[TuedaErpDocNum] [nvarchar](50) NULL,
+	[Address] [nvarchar](100) NULL,
+	[City] [nvarchar](50) NULL,
+	[TeudaCompany] [int] NULL,
+	[LikutStatus] [nvarchar](5) NULL,
+	[MelaketName] [nvarchar](50) NULL,
+	[CheckerName] [nvarchar](50) NULL,
+	[LikutExtra1] [nvarchar](50) NULL,
+	[LikutExtra2] [nvarchar](50) NULL,
+	[LikutDate] [datetime] NULL,
+	[LikutSignature] [nvarchar](max) NULL,
+	[CheckerSignature] [nvarchar](max) NULL,
+	[LikutCheckDate] [datetime] NULL,
+	[OpenedBy] [nvarchar](5) NULL,
+	[CheckerRemark] [nvarchar](100) NULL,
+	[MelaketRemark] [nvarchar](100) NULL,
+	[AssignedTo] [nvarchar](10) NULL,
+	[TotalLines] [int] NULL,
+	[QuantitiesMatch] [tinyint] NULL,
+	[Color] [nvarchar](50) NULL,
+	[LineNum] [int] NULL,
+	[Filter] [nvarchar](50) NULL,
+	[DocNum] [int] NULL,
+	[DocType] [int] NULL,
+*/
+
 export type LikutMainSQL = {
+	ID: string;
 	TeudaNum: string;
 	TeudaType: number;
 	Client_Id: string;
@@ -104,7 +142,10 @@ export type LikutMainSQL = {
 	AreaId?: string | null;
 	AreaName?: string;
 	LineNum: number;
+	Color?: string | null;
 	Filter?: string | null;
+	DocNum?: number | null;
+	DocType?: number | null;
 };
 
 export type LikutTaskDisplayWithAssignment = LikutDisplayMain & {
@@ -629,7 +670,7 @@ export type LikutBarcodeDefinitionPayload = {
 };
 
 export type LikutProductBarcode = {
-RowID: number;
+	RowID: number;
 	ProductId: string;
 	IdFromBarcode: string;
 	BarcodeDefId: number;

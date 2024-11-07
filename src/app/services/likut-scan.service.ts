@@ -281,7 +281,7 @@ export class LikutScanService {
 		const { productId } = scanItem;
 		const relevantProducts = this._likut.likutOpenedNewRoutesState.sub.filter(product => product.ProductId === productId);
 		if (!relevantProducts.length) {
-			throw 'no relevant products found';
+			throw new ValidationError('no relevant products found');
 		}
 
 		const anyPackages = relevantProducts.find(product => product.TeudaPackQuantity > 0);
@@ -304,10 +304,15 @@ export class LikutScanService {
 			return { TeudaLineNum, TeudaNum };
 		}
 
-		throw 'item with no quantities found';
+		const allProductsWithZeroQuantity = relevantProducts.every(product => product.TeudaQuantity === 0 && product.TeudaPackQuantity === 0);
 
-		// remove this when the above is implemented
-		// return { TeudaLineNum: '0', TeudaNum: '' };
+		if (allProductsWithZeroQuantity) {
+			// if all products have 0 quantity, treat product as scanned product, and just add to it. no need to check for quantities.
+			// this is a special case for products that are not in the task, but are scanned and added to the task by the user.
+			const { TeudaLineNum, TeudaNum } = relevantProducts[0];
+			return { TeudaLineNum, TeudaNum };
+		}
+		throw new ValidationError('item with no quantities found');
 	}
 
 	barcodeToMakat(payload: { barcode: string; definition: LikutBarcodeDefinition }): string | null {
@@ -411,17 +416,17 @@ export function generateDummyBarcodeFromDefinition(definition: LikutBarcodeDefin
 
 	if (QtyLoc && QtyLen && QtyDot) {
 		for (let i = 0; i < QtyLen; i++) {
-			barcode[QtyLoc - 1 + i] = '1';
+			barcode[QtyLoc - 1 + i] = '2';
 		}
 	}
 
 	if (TokefDay && TokefMonth && TokefYear && YearSegment) {
 		for (let i = 0; i < 2; i++) {
-			barcode[TokefDay - 1 + i] = '1';
-			barcode[TokefMonth - 1 + i] = '1';
+			barcode[TokefDay - 1 + i] = '3';
+			barcode[TokefMonth - 1 + i] = '3';
 		}
 		for (let i = 0; i < YearSegment; i++) {
-			barcode[TokefYear - 1 + i] = '1';
+			barcode[TokefYear - 1 + i] = '3';
 		}
 	}
 

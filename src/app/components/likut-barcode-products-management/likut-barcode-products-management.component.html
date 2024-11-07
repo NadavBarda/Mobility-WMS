@@ -99,13 +99,6 @@
 									<mat-error *ngIf="form.controls.productID.hasError('required')">שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field color="primary">
-									<mat-label>מק"ט מברקוד</mat-label>
-									<input matInput placeholder='מק"ט מברקוד' type="text" formControlName="idFromBarcode" />
-									<!-- <mat-error>שדה חסר או אינו תקין</mat-error> -->
-									<mat-error> שדה חסר או אינו תקין </mat-error>
-								</mat-form-field>
-								<mat-error *ngIf="form.hasError('invalidBarcode') || form.hasError('invalidBarcodeDefinition')">מקט לא תואם להגדרת הברקוד</mat-error>
-								<mat-form-field color="primary">
 									<mat-label>מזהה ברקוד</mat-label>
 									<input type="text" placeholder="מזהה ברקוד" aria-label="barcodeDefId" matInput formControlName="barcodeDefId" [matAutocomplete]="auto" />
 									<mat-autocomplete autoActiveFirstOption #auto="matAutocomplete">
@@ -115,6 +108,13 @@
 									</mat-autocomplete>
 									<mat-error>יש לבחור מזהה מהרשימה</mat-error>
 								</mat-form-field>
+								<mat-form-field color="primary">
+									<mat-label>מק"ט מברקוד</mat-label>
+									<input matInput placeholder='מק"ט מברקוד' type="text" formControlName="idFromBarcode" />
+									<!-- <mat-error>שדה חסר או אינו תקין</mat-error> -->
+									<mat-error> שדה חסר או אינו תקין </mat-error>
+								</mat-form-field>
+								<mat-error *ngIf="form.hasError('invalidBarcode') || form.hasError('invalidBarcodeDefinition')">מקט לא תואם להגדרת הברקוד</mat-error>
 								<mat-form-field color="primary">
 									<mat-label>כמות ברירת מחדל</mat-label>
 									<input matInput placeholder="ללא" type="text" formControlName="quantity" />
@@ -126,7 +126,7 @@
 									<mat-error>שדה אינו תקין</mat-error>
 								</mat-form-field>
 
-								<button mat-raised-button (click)="logDummyBarcodeForSelectedDefinition()">LOG BARCODE</button>
+								<button mat-raised-button type="button" (click)="logDummyBarcodeForSelectedDefinition()">LOG BARCODE</button>
 
 								<div class="report-table-popup__button-wrapper" style="position: relative">
 									<button class="report-table-popup__button" [ngClass]="{ darken: form.invalid }">{{ isEdittingBarcodeProduct ? 'ערוך' : 'אשר' }}</button>

@@ -1856,16 +1856,18 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.handleAddSelectedProductForMekabel(addedItem);
 	}
 
-	handleAddSelectedProductForMekabel(product: LikutMekabelDisplay) {
+	handleAddSelectedProductForMekabel(product: LikutMekabelDisplay, options: { skipPopup: boolean } = { skipPopup: false }) {
 		this.productsAlreadyAddedSet.add(product.likut.ProductId);
 		this.isAddNewProductForMekabelPopupOpen$.next(false);
 		this.addProductFormControl.reset();
+		if (options.skipPopup) return;
 		this.handleLikutMekabelPopupOpen(product);
 	}
-	handleAddSelectedProductForMelaket(product: LikutProductDisplayNewRoute) {
+	handleAddSelectedProductForMelaket(product: LikutProductDisplayNewRoute, options: { skipPopup: boolean } = { skipPopup: false }) {
 		this.productsAlreadyAddedSet.add(product.likut.ProductId);
 		this.isAddNewProductForMekabelPopupOpen$.next(false);
 		this.addProductFormControl.reset();
+		if (options.skipPopup) return;
 		this.handlePopupOpen(product);
 	}
 
@@ -2005,21 +2007,27 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					const definitions = this._likutScan.getBarcodesDefinitions([], { shouldFilterByRelevantTask: false });
 					const relevantBarcodeDefinition = this._likutScan.matchBarcodeToCorrectDefinition(barcodeScan, definitions);
 					if (relevantBarcodeDefinition) {
-						const response = await this._alert.customConfirmAlert(`האם להוסיף פריט ${relevantBarcodeDefinition.productWithBarcode.ProductId} למשימה?`);
+						const prod = this.allProductsForAddNewProductPopup.find(prod => prod.ProductId === relevantBarcodeDefinition.productWithBarcode.ProductId);
+						if (!prod) {
+							this.openSnackbarForNoBarcode(barcodeScan);
+							return;
+						}
+						const response = await this._alert.customConfirmAlert(`האם להוסיף פריט ${relevantBarcodeDefinition.productWithBarcode.ProductId} - ${prod.Product_Name} למשימה?`);
 						if (!response) {
 							return;
 						}
 
-						const prod = this.allProductsForAddNewProductPopup.find(prod => prod.ProductId === relevantBarcodeDefinition.productWithBarcode.ProductId);
 						if (prod) {
 							if (this.isNewTask) {
 								const display = this.handleAddNewProductToTaskForMekabel(prod);
 								this.handleAddSelectedProductForMekabel(display);
 							} else {
 								const display = this.handleAddNewProductToTaskForMelaket(prod);
-								this.handleAddSelectedProductForMelaket(display);
+								this.handleAddSelectedProductForMelaket(display, { skipPopup: true });
 							}
 							this._likutScan.handleScanBarcodeCheckAndAddToHistory({ barcode: barcodeScan, productWithBarcodeDefinitions: [relevantBarcodeDefinition] });
+							//this.relevantBarcodeDefinitions = this._likutScan.getBarcodesDefinitions(this._likut.likutOpenedNewRoutesState.sub);
+
 							return;
 						}
 					}
