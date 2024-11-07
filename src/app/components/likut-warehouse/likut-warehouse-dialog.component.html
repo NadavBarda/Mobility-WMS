@@ -203,6 +203,7 @@
 										</span> -->
 										<span style="unicode-bidi: bidi-override">
 											<b [ngSwitch]="forcedLocale">
+												<ng-container *ngSwitchCase="null">{{ productsDictionary[pallet.ProductId]?.ProductName }}</ng-container>
 												<ng-container *ngSwitchCase="'0'">{{ productsDictionary[pallet.ProductId]?.ProductName }}</ng-container>
 												<ng-container *ngSwitchCase="'1'">{{ productsDictionary[pallet.ProductId]?.ProductName }} - {{ productsDictionary[pallet.ProductId]?.ForigenName }}</ng-container>
 												<ng-container *ngSwitchCase="'2'">{{ productsDictionary[pallet.ProductId]?.ForigenName }}</ng-container>
@@ -253,6 +254,7 @@
 										</span> -->
 										<span style="unicode-bidi: bidi-override">
 											<b [ngSwitch]="forcedLocale">
+												<ng-container *ngSwitchCase="null">{{ productsDictionary[pallet.ProductId]?.ProductName }}</ng-container>
 												<ng-container *ngSwitchCase="'0'">{{ productsDictionary[pallet.ProductId]?.ProductName }}</ng-container>
 												<ng-container *ngSwitchCase="'1'">{{ productsDictionary[pallet.ProductId]?.ProductName }} - {{ productsDictionary[pallet.ProductId]?.ForigenName }}</ng-container>
 												<ng-container *ngSwitchCase="'2'">{{ productsDictionary[pallet.ProductId]?.ForigenName }}</ng-container>
