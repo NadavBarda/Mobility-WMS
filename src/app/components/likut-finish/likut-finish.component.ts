@@ -474,9 +474,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		name ||= '';
 		remarks ||= '';
-			//likut-scan
+		//likut-scan
 		let body: LikutFinishBodyNewRoutes[] = [];
 
+		// TODO combine method `withoutScans` and `finishPayloadBody` into one method, then simply extend body payload with scans, if included in the task
 		if (this._ss.CustomerInformation.LikutScanner === '2') {
 			body = this._likut.buildLikutFinishWithoutScansPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutStatus);
 			body = this._likutScan.extendLikutFinishBodyWithScanTable(body);
@@ -485,7 +486,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		}
 
 		// const body: LikutFinishBodyNewRoutes[] = this._likut.buildLikutFinishPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutStatus);
-
 
 		this._ss.finishAndSendLikutNewRoute(body).subscribe({
 			next: res => {

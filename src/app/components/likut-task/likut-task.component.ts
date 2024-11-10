@@ -2029,7 +2029,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 								this.handleAddSelectedProductForMelaket(display, { skipPopup: true });
 							}
 							this._likutScan.handleScanBarcodeCheckAndAddToHistory({ barcode: barcodeScan, productWithBarcodeDefinitions: [relevantBarcodeDefinition] });
-							//this.relevantBarcodeDefinitions = this._likutScan.getBarcodesDefinitions(this._likut.likutOpenedNewRoutesState.sub);
+							this.relevantBarcodeDefinitions = this._likutScan.getBarcodesDefinitions(this._likut.likutOpenedNewRoutesState.sub);
 
 							return;
 						}

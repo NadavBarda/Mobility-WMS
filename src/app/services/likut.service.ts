@@ -427,6 +427,7 @@ export class LikutService {
 			LikutQty: likut.LikutQty || 0,
 			LikutPrice: likut.LikutPrice || 0,
 			TeudaLineNum: likut.TeudaLineNum,
+			ID: likut.ID,
 		}));
 
 		const QuantitiesMatch = !teudotArray.some(teuda => teuda.TeudaQuantity !== teuda.LikutQty || teuda.TeudaPackQuantity !== teuda.LikutPackQty);
@@ -708,9 +709,12 @@ export class LikutService {
 	handleGenerateProductDisplayFromAllProducts(input: { product: AllProducts; isDuplicated: boolean }): LikutProductDisplayNewRoute {
 		const { TeudaNum, TeudaType } = Object.values(this.likutOpenedNewRoutesState.task.teudot)[0];
 		const { product, isDuplicated } = input;
+		const TeudaLineNum = String(this.likutOpenedNewRoutesState.sub.length + 1);
+		const ID = `${TeudaType}${TeudaNum}${TeudaLineNum}`;
 		return {
 			opened: true,
 			likut: {
+				ID,
 				TeudaNum,
 				TeudaType,
 				TeudaItemRemark: '',
@@ -723,7 +727,7 @@ export class LikutService {
 				// TeudaLineNum: this.likutOpenedNewRoutesState.sub.length + 1,
 				//likut-scan
 
-				TeudaLineNum: String(this.likutOpenedNewRoutesState.sub.length + 1),
+				TeudaLineNum,
 				TeudaPackQuantity: 0,
 				TeudaQuantity: 0,
 				TeudaUnitPerPack: product.ItemPack,

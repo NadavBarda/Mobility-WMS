@@ -12,16 +12,15 @@ import { LikutService } from 'src/app/services/likut.service';
 		`
 			.wrapper {
 				direction: rtl;
+				padding: 0 clamp(10px, 3vw, 30px);
 			}
 
 			table {
 				border-collapse: collapse;
 				width: 100%;
-				& th {
-					text-align: start;
-				}
+				text-align: center;
 				& td {
-					border-bottom: 1px solid #e0e0e0;
+					border: 1px solid #e0e0e0;
 				}
 			}
 		`,

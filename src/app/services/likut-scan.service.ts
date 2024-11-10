@@ -156,7 +156,7 @@ export class LikutScanService {
 		this.filterScansBy$.next(filter);
 		this.dialog.open(LikutTaskScanHistoryComponent, {
 			width: '100%',
-			maxWidth: '90vw',
+			maxWidth: 'unset',
 		});
 	}
 
