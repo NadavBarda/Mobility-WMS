@@ -403,7 +403,7 @@ export class LikutScanService {
 	}
 }
 
-export function generateDummyBarcodeFromDefinition(definition: LikutBarcodeDefinition): string {
+export function generateDummyBarcodeFromDefinition(definition: LikutBarcodeDefinition, product?: LikutProductBarcode): string {
 	const barcode = Array.from({ length: definition.BarcodeLen }).map(() => '0');
 
 	const { BarcodeLen, MakatLen, MakatLoc, QtyLoc, QtyLen, QtyDot, TokefDay, TokefMonth, TokefYear, YearSegment, PackQTY, PackId, PackageSug } = definition;
@@ -421,12 +421,16 @@ export function generateDummyBarcodeFromDefinition(definition: LikutBarcodeDefin
 	}
 
 	if (TokefDay && TokefMonth && TokefYear && YearSegment) {
+		const date = new Date();
+		const realDay = date.getDate();
+		const realMonth = String(date.getMonth() + 1).padStart(2, '0');
+		const realYear = String(YearSegment === 4 ? date.getFullYear() : date.getFullYear().toString().slice(2));
 		for (let i = 0; i < 2; i++) {
-			barcode[TokefDay - 1 + i] = '3';
-			barcode[TokefMonth - 1 + i] = '3';
+			barcode[TokefDay - 1 + i] = realDay.toString()[i] || '3';
+			barcode[TokefMonth - 1 + i] = realMonth[i] || '3';
 		}
 		for (let i = 0; i < YearSegment; i++) {
-			barcode[TokefYear - 1 + i] = '3';
+			barcode[TokefYear - 1 + i] = realYear[i] || '3';
 		}
 	}
 
@@ -447,6 +451,11 @@ export function generateDummyBarcodeFromDefinition(definition: LikutBarcodeDefin
 
 	if (barcode.length !== BarcodeLen) {
 		throw new Error('Barcode length mismatch');
+	}
+
+	if (product) {
+		const { IdFromBarcode } = product;
+		barcode.splice(MakatLoc - 1, MakatLen, ...IdFromBarcode.split(''));
 	}
 
 	return barcode.join('');

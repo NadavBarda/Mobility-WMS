@@ -6,7 +6,7 @@ import { MatCheckboxChange } from '@angular/material/checkbox';
 
 import { ActivatedRoute, Router, TitleStrategy } from '@angular/router';
 import { Product2 } from '@interfaces/all-products';
-import { LikutScanService } from '@services/likut-scan.service';
+import { generateDummyBarcodeFromDefinition, LikutScanService } from '@services/likut-scan.service';
 import { compress, decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan, take } from 'rxjs';
 import { LikutSubSQL, LikutKabalaSubSQL, LStatuses, LikutProductBarcodeWithDefinition } from 'src/app/Interfaces/likut';
@@ -272,13 +272,16 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			this.populateCheckboxState(mode);
 		}
 
-		// if (this.isDevelopment) {
-		// 	const scans = ['123456706249012632123452910202400', '53660000002910241253', '123456706249012632123452910202400', '00001346000032667745610329'].map(b =>
-		// 		this._likutScan.handleScanBarcodeCheckAndAddToHistory({ barcode: b, productWithBarcodeDefinitions: this.relevantBarcodeDefinitions }),
-		// 	);
+		if (this.isDevelopment) {
+			const scans = ['123456706249012632123452910202400', '53660000002910241253', '123456706249012632123452910202400', '00001346000032667745610329'].map(b =>
+				this._likutScan.handleScanBarcodeCheckAndAddToHistory({ barcode: b, productWithBarcodeDefinitions: this.relevantBarcodeDefinitions }),
+			);
 
-		// 	console.log(scans);
-		// }
+			// generateDummyBarcodeFromDefinition
+			window['generateDummyBarcodeFromDefinition'] = generateDummyBarcodeFromDefinition;
+
+			console.log(scans);
+		}
 
 		// if (this.isTruckDistribution) {
 		// 	this.getOrSetDisplayTask('get');
