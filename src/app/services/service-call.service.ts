@@ -32,7 +32,7 @@ export class ServiceCallService {
 		this.loading$.next('loading');
 		return this._ss
 			.get<SerialNumSQL>(`${this.path}/serial-numbers/${clientID}`)
-			.pipe(switchMap(res => (typeof res === 'string' || !res.recordset.length ? throwError(() => new Error('couldnt get serial numbers')) : of(res))));
+			.pipe(switchMap(res => (typeof res === 'string' ? throwError(() => new Error('couldnt get serial numbers')) : of(res))));
 	}
 
 	handleGetSerialNumbers(clientID: string) {
