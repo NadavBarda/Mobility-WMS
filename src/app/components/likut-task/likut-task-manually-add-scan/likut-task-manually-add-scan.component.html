@@ -5,7 +5,7 @@
 
 	<form dir="rtl" [formGroup]="form" (ngSubmit)="onSubmit()">
 		<mat-form-field>
-			<input matInput placeholder="משקל" formControlName="quantity" />
+			<input matInput placeholder="משקל" formControlName="quantity" inputmode="decimal" />
 			<mat-error>{{ errorMessage() }}</mat-error>
 		</mat-form-field>
 		<button mat-raised-button type="submit">הוסף</button>
