@@ -22,6 +22,7 @@ import { v4 } from 'uuid';
 import { translateDateForSQLServer } from '@utils/date_functions/SQL_ISO_adapter';
 import { ValidationError } from '@utils/Errors';
 import { StoreService } from './store.service';
+import { LikutTaskManuallyAddScanComponent } from '@components/likut-task/likut-task-manually-add-scan/likut-task-manually-add-scan.component';
 
 @Injectable({
 	providedIn: 'root',
@@ -157,6 +158,14 @@ export class LikutScanService {
 		this.dialog.open(LikutTaskScanHistoryComponent, {
 			width: '100%',
 			maxWidth: 'unset',
+		});
+	}
+
+	handleOpenManuallyAddScanPopup(task: LikutSubSQL) {
+		this.dialog.open(LikutTaskManuallyAddScanComponent, {
+			width: '100%',
+			maxWidth: 'unset',
+			data: task,
 		});
 	}
 

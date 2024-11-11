@@ -208,6 +208,7 @@ import { MobilityImageContainerComponent } from './components/mobility-image-con
 import { MobilityImageUploadComponent } from './components/mobility-image-container/mobility-image-upload/mobility-image-upload.component';
 import { LikutBarcodeProductsManagementComponent } from './components/likut-barcode-products-management/likut-barcode-products-management.component';
 import { LikutBarcodeDefinitionsManagementComponent } from './components/likut-barcode-definitions-management/likut-barcode-definitions-management.component';
+import { LikutTaskManuallyAddScanComponent } from './components/likut-task/likut-task-manually-add-scan/likut-task-manually-add-scan.component';
 
 @NgModule({
 	declarations: [
@@ -397,6 +398,7 @@ import { LikutBarcodeDefinitionsManagementComponent } from './components/likut-b
 		MobilityImageUploadComponent,
   LikutBarcodeProductsManagementComponent,
   LikutBarcodeDefinitionsManagementComponent,
+  LikutTaskManuallyAddScanComponent,
 	],
 	imports: [
 		BrowserModule,
