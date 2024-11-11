@@ -20,6 +20,7 @@ export type LikutFinishBodyNewRoutesSubTable = {
 	TeudaLineNum: string;
 	TeudaNum: string;
 	ID?: string;
+	DocID?: string;
 };
 
 // export type LikutFinishBodyNewRoutes = {
@@ -188,7 +189,8 @@ export type LikutSubSQL = {
 	LikutPrice?: number | null;
 	Eitur?: string;
 	Barcode?: string;
-	ID?: string;
+	ID: string;
+	DocID: string;
 };
 
 export type LikutConcentratedLine = {

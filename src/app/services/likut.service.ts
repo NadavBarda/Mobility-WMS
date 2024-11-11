@@ -12,6 +12,7 @@ import {
 	LikutConcentratedLine,
 	LikutDisplayMain,
 	LikutFinishBodyNewRoutes,
+	LikutFinishBodyNewRoutesSubTable,
 	LikutKabalaStatus,
 	LikutMainSQL,
 	LikutMekabelDisplay,
@@ -417,18 +418,7 @@ export class LikutService {
 
 		const teudotArray = Object.values(this.likutOpenedNewRoutesState.sub);
 
-		body = teudotArray.map(likut => ({
-			table: 'sub',
-			TeudaNum: likut.TeudaNum,
-			TeudaType: likut.TeudaType,
-			ProductId: likut.ProductId,
-			LStatus: likut.LStatus === LStatuses.isDuplicated ? LStatuses.isDuplicated : String(Number(taskStatus) + 1),
-			LikutPackQty: likut.LikutPackQty || 0,
-			LikutQty: likut.LikutQty || 0,
-			LikutPrice: likut.LikutPrice || 0,
-			TeudaLineNum: likut.TeudaLineNum,
-			ID: likut.ID,
-		}));
+		body = this.buildLikutFinishSubTablePayloadBody(teudotArray, taskStatus);
 
 		const QuantitiesMatch = !teudotArray.some(teuda => teuda.TeudaQuantity !== teuda.LikutQty || teuda.TeudaPackQuantity !== teuda.LikutPackQty);
 
@@ -450,6 +440,23 @@ export class LikutService {
 
 		return body.concat(taskBody);
 	}
+
+	buildLikutFinishSubTablePayloadBody(likutRows: LikutSubSQL[], taskStatus: LikutStatus): (LikutFinishBodyNewRoutesSubTable & { TeudaType: number; TeudaNum: string })[] {
+		return likutRows.map(likut => ({
+			table: 'sub',
+			TeudaNum: likut.TeudaNum,
+			TeudaType: likut.TeudaType,
+			ProductId: likut.ProductId,
+			LStatus: likut.LStatus === LStatuses.isDuplicated ? LStatuses.isDuplicated : String(Number(taskStatus) + 1),
+			LikutPackQty: likut.LikutPackQty || 0,
+			LikutQty: likut.LikutQty || 0,
+			LikutPrice: likut.LikutPrice || 0,
+			TeudaLineNum: likut.TeudaLineNum,
+			ID: likut.ID,
+			DodID: likut.DocID,
+		}));
+	}
+
 	buildLikutMekabelFinishPayloadBody(formValues: { name: string; remarks: string }, signaturePad: SignaturePad, taskStatus: LikutKabalaStatus) {
 		const { name, remarks } = formValues;
 
@@ -707,15 +714,16 @@ export class LikutService {
 	}
 
 	handleGenerateProductDisplayFromAllProducts(input: { product: AllProducts; isDuplicated: boolean }): LikutProductDisplayNewRoute {
-		const { TeudaNum, TeudaType } = Object.values(this.likutOpenedNewRoutesState.task.teudot)[0];
+		const { TeudaNum, TeudaType, ID } = Object.values(this.likutOpenedNewRoutesState.task.teudot)[0];
 		const { product, isDuplicated } = input;
 		const TeudaLineNum = String(this.likutOpenedNewRoutesState.sub.length + 1);
-		const ID = `${TeudaType}${TeudaNum}${TeudaLineNum}`;
+		const likutSubID = `${TeudaType}${TeudaNum}${TeudaLineNum}`;
 		return {
 			opened: true,
 			likut: {
-				ID,
+				ID: likutSubID,
 				TeudaNum,
+				DocID: ID,
 				TeudaType,
 				TeudaItemRemark: '',
 				PicName: product.ItemPicName,
