@@ -1098,6 +1098,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							}
 
 							if (this._ss.OneClientInfo.Cm !== '0') {
+								// if want to skip migvan filter
 								for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
 									if (!this.FilterMigvanFilter[m].it) continue;
 									const migvanProductID = this.FilterMigvanFilter[m].it.toLowerCase();
