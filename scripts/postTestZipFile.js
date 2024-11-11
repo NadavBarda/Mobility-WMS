@@ -49,8 +49,8 @@ request(options, function (error, response) {
 		log('something failed', response.body);
 		process.exit(1);
 	}
-	log(`Upload and overwrite took ${Intl.NumberFormat('he-il', { maximumFractionDigits: 2 }).format((performance.now() - start) / 1000)} seconds.
-	Update test app successfully!`);
+	log(`Upload and overwrite took ${Intl.NumberFormat('he-il', { maximumFractionDigits: 2 }).format((performance.now() - start) / 1000)} seconds.`);
+	log(`Updated test app successfully!`);
 	process.exit(0);
 });
 
