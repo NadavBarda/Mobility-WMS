@@ -142,11 +142,14 @@ export class AlertService {
 	}
 
 	customConfirmAlert(alert: Alert[] | string | string[]) {
-
 		return this.handleCustomAlert(alert, { confirmAction: true });
 	}
 
-	private handleCustomAlert(alert: Alert[] | string | string[], options?: { confirmAction?: boolean; confirmActionWithoutCancel?: boolean }) {
+	customConfirmAlertWithoutBackdropClose(alert: Alert[] | string | string[]) {
+		return this.handleCustomAlert(alert, { confirmAction: true, disableBackdropClick: true });
+	}
+
+	private handleCustomAlert(alert: Alert[] | string | string[], options?: { confirmAction?: boolean; confirmActionWithoutCancel?: boolean; disableBackdropClick?: boolean }) {
 		if (typeof alert === 'string') {
 			alert = [{ ...dummyAlert, Msg: alert }] as Alert[];
 		}
@@ -155,11 +158,12 @@ export class AlertService {
 			alert = alert.map(msg => ({ ...dummyAlert, Msg: msg }));
 		}
 
-		this.dialog.closeAll();
+		if (this.dialog.openDialogs.length) return Promise.resolve(false);
 
 		const dialogRef = this.dialog.open(AlertDialogComponent, {
 			width: '250px',
 			data: { alerts: alert, ...options },
+			disableClose: options?.disableBackdropClick,
 		});
 
 		if (!options?.confirmAction) return null;

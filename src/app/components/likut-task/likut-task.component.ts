@@ -2005,7 +2005,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 				if (scanItem) return;
 
-				// TODO - add new product to task, figure out how to differentiate between correct definitions and irrelevant ones
 				if (this.canAddNewItemsAsMelaket) {
 					const definitions = this._likutScan.getBarcodesDefinitions([], { shouldFilterByRelevantTask: false });
 					const relevantBarcodeDefinition = this._likutScan.matchBarcodeToCorrectDefinition(barcodeScan, definitions);
@@ -2015,7 +2014,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 							this.openSnackbarForNoBarcode(barcodeScan);
 							return;
 						}
-						const response = await this._alert.customConfirmAlert(`האם להוסיף פריט ${relevantBarcodeDefinition.productWithBarcode.ProductId} - ${prod.Product_Name} למשימה?`);
+						const response = await this._alert.customConfirmAlertWithoutBackdropClose(`האם להוסיף פריט ${relevantBarcodeDefinition.productWithBarcode.ProductId} - ${prod.Product_Name} למשימה?`);
 						if (!response) {
 							return;
 						}
