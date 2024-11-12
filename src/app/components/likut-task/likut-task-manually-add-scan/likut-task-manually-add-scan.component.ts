@@ -10,15 +10,7 @@ import { Subject, map, combineLatest, takeUntil } from 'rxjs';
 @Component({
 	selector: 'app-likut-task-manually-add-scan',
 	templateUrl: './likut-task-manually-add-scan.component.html',
-	styles: [
-		`
-			form {
-				direction: rtl;
-				display: grid;
-				padding: 0 clamp(10px, 3vw, 30px);
-			}
-		`,
-	],
+	styleUrls: [`./likut-task-manually-add-scan.component.scss`],
 })
 export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 	_likut = inject(LikutService);
@@ -35,6 +27,8 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 	likut = this.data;
 
 	destroy$ = new Subject<void>();
+
+	submitQuantity$ = new Subject<boolean>();
 
 	// TODO Instead of injecting, use a service to get the data, and then display it in the table
 	ngOnInit() {
@@ -65,15 +59,23 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		const weight = +new Intl.NumberFormat('en-US', { maximumFractionDigits: 3, useGrouping: false }).format(+this.form.value.quantity);
+		const quantity = +this.form.value.quantity;
+
+		const weight = +new Intl.NumberFormat('en-US', { maximumFractionDigits: 3, useGrouping: false }).format(quantity);
 
 		this._likutScan.addCustomBarcodeScan({ quantity: weight, task: this.likut });
 
 		this.form.controls.quantity.reset();
-    this.form.controls.quantity.setErrors(null);
+		this.form.controls.quantity.setErrors(null);
 		this.form.controls.quantity.markAsPristine();
 		this.form.controls.quantity.markAsUntouched();
-    // this.form.controls.quantity.updateValueAndValidity();
+		// this.form.controls.quantity.updateValueAndValidity();
+
+		this.submitQuantity$.next(true);
+	}
+
+	quantityChanged(newValue: string) {
+		this.form.controls.quantity.setValue(newValue);
 	}
 
 	ngOnDestroy() {

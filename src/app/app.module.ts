@@ -209,6 +209,7 @@ import { MobilityImageUploadComponent } from './components/mobility-image-contai
 import { LikutBarcodeProductsManagementComponent } from './components/likut-barcode-products-management/likut-barcode-products-management.component';
 import { LikutBarcodeDefinitionsManagementComponent } from './components/likut-barcode-definitions-management/likut-barcode-definitions-management.component';
 import { LikutTaskManuallyAddScanComponent } from './components/likut-task/likut-task-manually-add-scan/likut-task-manually-add-scan.component';
+import { MobilityCalculatorComponent } from './components/mobility-calculator/mobility-calculator.component';
 
 @NgModule({
 	declarations: [
@@ -399,6 +400,7 @@ import { LikutTaskManuallyAddScanComponent } from './components/likut-task/likut
   LikutBarcodeProductsManagementComponent,
   LikutBarcodeDefinitionsManagementComponent,
   LikutTaskManuallyAddScanComponent,
+  MobilityCalculatorComponent,
 	],
 	imports: [
 		BrowserModule,
