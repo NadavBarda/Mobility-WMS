@@ -49,4 +49,37 @@ export class BarcodeService {
 			}),
 		);
 	}
+
+	// This is the refactored version of the above function
+	// The refactored version is more readable and easier to understand
+	// The refactored version is also more maintainable
+	// Test the refactored version to ensure it works as expected, before implementing it in the application
+	createBarcodeStream2(): Observable<string> {
+		const isShiftKey = (key: string) => key.toLowerCase() === 'shift';
+		const isPrefixKey = (key: string) => key === this.barcodePrefixCharacter;
+		const isSuffixKey = (key: string) => key === this.barcodeSuffixCharacter;
+
+		const accumulator = (acc: { capturing: boolean; keys: string }, { key }: KeyboardEvent) => {
+			if (isPrefixKey(key) && !acc.capturing) {
+				return { capturing: true, keys: '' };
+			}
+
+			if (isSuffixKey(key) && acc.capturing) {
+				return { capturing: false, keys: acc.keys };
+			}
+
+			if (acc.capturing) {
+				return { capturing: true, keys: acc.keys + key };
+			}
+
+			return acc;
+		};
+
+		return fromEvent<KeyboardEvent>(window, 'keydown').pipe(
+			filter(e => !(e.target instanceof HTMLInputElement) && !isShiftKey(e.key)),
+			scan(accumulator, { capturing: false, keys: '' }),
+			filter(({ capturing }) => !capturing),
+			map(acc => acc.keys),
+		);
+	}
 }

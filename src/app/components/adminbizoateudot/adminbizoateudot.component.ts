@@ -108,6 +108,8 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 
 	isAlternativeView = this._ss.CustomerInformation?.DisplayDohotTeudot === '1' || (this.isMobileResolution && this._ss.CustomerInformation?.DisplayDohotTeudot !== '2');
 
+	hasDocDriver = false;
+
 	ngOnInit(): void {
 		this._ss.CompanyNumForDuplicate = null;
 
@@ -198,6 +200,8 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 					this.AllClientsSearch = res;
 					this.AllClientsSearch = this.AllClientsSearch.recordset;
 					this._ss.SaveTeudotDohot = this.AllClientsSearch;
+
+					this.hasDocDriver = res.recordset[0]?.DocDriver != null;
 
 					let total = 0;
 

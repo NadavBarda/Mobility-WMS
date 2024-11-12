@@ -4,21 +4,39 @@ import { AllClients } from './SQL-morning-responses';
 
 export type LikutStatus = '0' | '1' | '2' | '3' | '4' | '5' | '6';
 export type LikutPath = 'likut';
-
+//likut-scan
 export type LikutFinishBodyNewRoutes = {
 	TeudaNum: string;
 	TeudaType: number;
-} & (LikutFinishBodyNewRoutesMainTable | LikutFinishBodyNewRoutesSubTable);
+} & (LikutFinishBodyNewRoutesMainTable | LikutFinishBodyNewRoutesSubTable | LikutFinishBodyNewRoutesScansTable);
 
-type LikutFinishBodyNewRoutesSubTable = {
+export type LikutFinishBodyNewRoutesSubTable = {
 	table: 'sub';
 	ProductId: string;
 	LStatus: string;
 	LikutQty: number;
 	LikutPackQty: number;
 	LikutPrice?: number;
-	TeudaLineNum: number;
+	TeudaLineNum: string;
+	TeudaNum: string;
+	ID?: string;
+	DocID?: string;
 };
+
+// export type LikutFinishBodyNewRoutes = {
+// 	TeudaNum: string;
+// 	TeudaType: number;
+// } & (LikutFinishBodyNewRoutesMainTable | LikutFinishBodyNewRoutesSubTable);
+
+// type LikutFinishBodyNewRoutesSubTable = {
+// 	table: 'sub';
+// 	ProductId: string;
+// 	LStatus: string;
+// 	LikutQty: number;
+// 	LikutPackQty: number;
+// 	LikutPrice?: number;
+// 	TeudaLineNum: number;
+// };
 
 type LikutFinishBodyNewRoutesMainTable = {
 	table: 'main';
@@ -56,7 +74,45 @@ export type LikutUsers = {
 	pass: string;
 };
 
+/*
+CREATE TABLE [dbo].[LikutMain](
+	[ID] [nvarchar](50) NOT NULL,
+	[TeudaNum] [nvarchar](50) NOT NULL,
+	[TeudaType] [int] NOT NULL,
+	[Client_Id] [nvarchar](30) NOT NULL,
+	[TeudaCreateDate] [datetime] NOT NULL,
+	[TeudaSupplyDate] [datetime] NULL,
+	[TeudaAgent] [nvarchar](30) NULL,
+	[Client_Name] [nvarchar](150) NULL,
+	[User_Name] [nvarchar](50) NULL,
+	[TuedaErpDocNum] [nvarchar](50) NULL,
+	[Address] [nvarchar](100) NULL,
+	[City] [nvarchar](50) NULL,
+	[TeudaCompany] [int] NULL,
+	[LikutStatus] [nvarchar](5) NULL,
+	[MelaketName] [nvarchar](50) NULL,
+	[CheckerName] [nvarchar](50) NULL,
+	[LikutExtra1] [nvarchar](50) NULL,
+	[LikutExtra2] [nvarchar](50) NULL,
+	[LikutDate] [datetime] NULL,
+	[LikutSignature] [nvarchar](max) NULL,
+	[CheckerSignature] [nvarchar](max) NULL,
+	[LikutCheckDate] [datetime] NULL,
+	[OpenedBy] [nvarchar](5) NULL,
+	[CheckerRemark] [nvarchar](100) NULL,
+	[MelaketRemark] [nvarchar](100) NULL,
+	[AssignedTo] [nvarchar](10) NULL,
+	[TotalLines] [int] NULL,
+	[QuantitiesMatch] [tinyint] NULL,
+	[Color] [nvarchar](50) NULL,
+	[LineNum] [int] NULL,
+	[Filter] [nvarchar](50) NULL,
+	[DocNum] [int] NULL,
+	[DocType] [int] NULL,
+*/
+
 export type LikutMainSQL = {
+	ID: string;
 	TeudaNum: string;
 	TeudaType: number;
 	Client_Id: string;
@@ -88,7 +144,10 @@ export type LikutMainSQL = {
 	AreaId?: string | null;
 	AreaName?: string;
 	LineNum: number;
+	Color?: string | null;
 	Filter?: string | null;
+	DocNum?: number | null;
+	DocType?: number | null;
 };
 
 export type LikutTaskDisplayWithAssignment = LikutDisplayMain & {
@@ -106,7 +165,9 @@ export type LikutSubSQL = {
 	TeudaNum: string;
 	TeudaType: number;
 	ProductId: string;
-	TeudaLineNum: number;
+	//likut-scan
+	TeudaLineNum: string;
+	// TeudaLineNum: number;
 	ProductName: string;
 	TeudaQuantity: number;
 	TeudaPackQuantity: number;
@@ -128,6 +189,8 @@ export type LikutSubSQL = {
 	LikutPrice?: number | null;
 	Eitur?: string;
 	Barcode?: string;
+	ID: string;
+	DocID: string;
 };
 
 export type LikutConcentratedLine = {
@@ -161,6 +224,8 @@ export const LIKUT_ROUTES = [
 	'assign-users-tasks',
 	'clients/mekabel',
 	'concentrated-quantities',
+	'barcodes/manage/products',
+	'barcodes/manage/definitions',
 ] as const;
 
 export type LikutNavigation = {
@@ -591,13 +656,39 @@ export type LikutBarcodeDefinition = {
 	PackageSug: number | null;
 };
 
+export type LikutBarcodeDefinitionPayload = {
+	BarcodeName: string;
+	BarcodeLen: number;
+	MakatLoc: number;
+	MakatLen: number;
+	QtyLoc?: number;
+	QtyLen?: number;
+	QtyDot?: number;
+	TokefDay?: number;
+	TokefMonth?: number;
+	TokefYear?: number;
+	YearSegment?: number;
+	PackId?: number;
+	PackQTY?: number;
+	PackageSug?: number;
+};
+
 export type LikutProductBarcode = {
+	RowID: number;
 	ProductId: string;
 	IdFromBarcode: string;
 	BarcodeDefId: number;
 	BarcodeLen: number;
 	QTYDefault: number | null;
 	QTYPackDefault: number | null;
+};
+export type LikutProductBarcodePayload = {
+	ProductId: string;
+	IdFromBarcode: string;
+	BarcodeDefId: number;
+	BarcodeLen?: number;
+	QTYDefault?: number;
+	QTYPackDefault?: number;
 };
 
 export type LikutProductBarcodeWithDefinition = { productWithBarcode: LikutProductBarcode } & { definition: LikutBarcodeDefinition };
