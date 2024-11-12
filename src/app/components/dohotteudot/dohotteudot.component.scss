@@ -801,11 +801,12 @@
 	font-size: 28px;
 	width: 70%;
 	line-height: 3rem;
+	unicode-bidi: plaintext;
 }
 
 @media (max-width: 768px) {
 	.product-detail__title {
-		font-size: 20px;
+		font-size: 18px;
 		top: 6vh;
 		width: 50%;
 		padding: 0.5rem;
@@ -937,7 +938,7 @@
 
 .body-tr {
 	height: 7rem;
-  // safari bug - position relative doesn't work on <tr> elements...
+	// safari bug - position relative doesn't work on <tr> elements...
 	// display:block;
 	// position: relative;
 }
@@ -963,7 +964,9 @@
 
 .absolute.remark {
 	bottom: 0;
-  width: 90vw;
+	width: 90vw;
+	display: flex;
+	justify-content: space-around;
 }
 
 .main-wrapper {

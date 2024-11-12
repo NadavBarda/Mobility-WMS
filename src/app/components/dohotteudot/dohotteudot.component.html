@@ -147,7 +147,12 @@
 										<!-- safari bug - tr elements do not support position relative -->
 										<span class="absolute name">{{ ata.Client_Name }}</span>
 										<span class="absolute remark">
-											מס' <strong>{{ ata.DocDocNum }}</strong>
+											<span>
+												מס' <strong>{{ ata.DocDocNum }}</strong>
+											</span>
+											<span *ngIf="hasDocDriver && ata.DocDriver">
+												{{ ata.DocDriver }}
+											</span>
 										</span>
 									</td>
 									<td class="report-table__table-body-name">{{ ata.DocTypeName }}</td>
