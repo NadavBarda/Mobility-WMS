@@ -206,6 +206,10 @@ import { IsMismachimDocTypePipe } from './Pipes/is-mismachim-doc-type.pipe';
 import { TeudaServiceCallComponent } from './components/teuda-service-call/teuda-service-call.component';
 import { MobilityImageContainerComponent } from './components/mobility-image-container/mobility-image-container.component';
 import { MobilityImageUploadComponent } from './components/mobility-image-container/mobility-image-upload/mobility-image-upload.component';
+import { LikutBarcodeProductsManagementComponent } from './components/likut-barcode-products-management/likut-barcode-products-management.component';
+import { LikutBarcodeDefinitionsManagementComponent } from './components/likut-barcode-definitions-management/likut-barcode-definitions-management.component';
+import { LikutTaskManuallyAddScanComponent } from './components/likut-task/likut-task-manually-add-scan/likut-task-manually-add-scan.component';
+import { MobilityCalculatorComponent } from './components/mobility-calculator/mobility-calculator.component';
 
 @NgModule({
 	declarations: [
@@ -393,6 +397,10 @@ import { MobilityImageUploadComponent } from './components/mobility-image-contai
 		TeudaServiceCallComponent,
 		MobilityImageContainerComponent,
 		MobilityImageUploadComponent,
+  LikutBarcodeProductsManagementComponent,
+  LikutBarcodeDefinitionsManagementComponent,
+  LikutTaskManuallyAddScanComponent,
+  MobilityCalculatorComponent,
 	],
 	imports: [
 		BrowserModule,

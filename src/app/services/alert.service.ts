@@ -142,6 +142,7 @@ export class AlertService {
 	}
 
 	customConfirmAlert(alert: Alert[] | string | string[]) {
+
 		return this.handleCustomAlert(alert, { confirmAction: true });
 	}
 
@@ -153,6 +154,8 @@ export class AlertService {
 		if (Array.isArray(alert) && typeof alert[0] === 'string') {
 			alert = alert.map(msg => ({ ...dummyAlert, Msg: msg }));
 		}
+
+		this.dialog.closeAll();
 
 		const dialogRef = this.dialog.open(AlertDialogComponent, {
 			width: '250px',

@@ -12,6 +12,7 @@ import {
 	LikutConcentratedLine,
 	LikutDisplayMain,
 	LikutFinishBodyNewRoutes,
+	LikutFinishBodyNewRoutesSubTable,
 	LikutKabalaStatus,
 	LikutMainSQL,
 	LikutMekabelDisplay,
@@ -176,6 +177,7 @@ export class LikutService {
 	canSeeLikutWarehouseDateRangePalletMovementReport = false;
 
 	canSeeLikutScanBarcodeDefinitionManagement = false;
+	canSeeLikutScanBarcodeProductsManagement = false;
 
 	canSeeTeudaPrice = false;
 	showLikutExtra1InParenthesis = false;
@@ -321,10 +323,12 @@ export class LikutService {
 		this.canSeeLikutWarehouseManageWarehouses ||= reportsSplit.includes('11');
 		this.canSeeLikutWarehouseDateRangePalletMovementReport ||= reportsSplit.includes('12');
 		this.canSeeLikutScanBarcodeDefinitionManagement ||= reportsSplit.includes('13');
+		this.canSeeLikutScanBarcodeProductsManagement ||= reportsSplit.includes('14');
 
 		// if (environment.development) {
-		// 	this.canSeeLikutWarehouseDateRangePalletMovementReport = true;
-		// 	FormattedLog.log({ area: 'LikutService', message: 'Development environment, enabling LikutWarehouseDateRangePalletMovementReport' });
+		// 	this.canSeeLikutScanBarcodeProductsManagement = true;
+		// 	this.canSeeLikutScanBarcodeDefinitionManagement = true;
+		// 	FormattedLog.log({ area: 'LikutService', message: 'Development environment, enabling canSeeLikutScanBarcodeProductsManagement, canSeeLikutScanBarcodeDefinitionManagement' });
 		// }
 	}
 
@@ -414,17 +418,7 @@ export class LikutService {
 
 		const teudotArray = Object.values(this.likutOpenedNewRoutesState.sub);
 
-		body = teudotArray.map(likut => ({
-			table: 'sub',
-			TeudaNum: likut.TeudaNum,
-			TeudaType: likut.TeudaType,
-			ProductId: likut.ProductId,
-			LStatus: likut.LStatus === LStatuses.isDuplicated ? LStatuses.isDuplicated : String(Number(taskStatus) + 1),
-			LikutPackQty: likut.LikutPackQty || 0,
-			LikutQty: likut.LikutQty || 0,
-			LikutPrice: likut.LikutPrice || 0,
-			TeudaLineNum: likut.TeudaLineNum,
-		}));
+		body = this.buildLikutFinishSubTablePayloadBody(teudotArray, taskStatus);
 
 		const QuantitiesMatch = !teudotArray.some(teuda => teuda.TeudaQuantity !== teuda.LikutQty || teuda.TeudaPackQuantity !== teuda.LikutPackQty);
 
@@ -446,6 +440,23 @@ export class LikutService {
 
 		return body.concat(taskBody);
 	}
+
+	buildLikutFinishSubTablePayloadBody(likutRows: LikutSubSQL[], taskStatus: LikutStatus): (LikutFinishBodyNewRoutesSubTable & { TeudaType: number; TeudaNum: string })[] {
+		return likutRows.map(likut => ({
+			table: 'sub',
+			TeudaNum: likut.TeudaNum,
+			TeudaType: likut.TeudaType,
+			ProductId: likut.ProductId,
+			LStatus: likut.LStatus === LStatuses.isDuplicated ? LStatuses.isDuplicated : String(Number(taskStatus) + 1),
+			LikutPackQty: likut.LikutPackQty || 0,
+			LikutQty: likut.LikutQty || 0,
+			LikutPrice: likut.LikutPrice || 0,
+			TeudaLineNum: likut.TeudaLineNum,
+			ID: likut.ID,
+			DodID: likut.DocID,
+		}));
+	}
+
 	buildLikutMekabelFinishPayloadBody(formValues: { name: string; remarks: string }, signaturePad: SignaturePad, taskStatus: LikutKabalaStatus) {
 		const { name, remarks } = formValues;
 
@@ -703,12 +714,16 @@ export class LikutService {
 	}
 
 	handleGenerateProductDisplayFromAllProducts(input: { product: AllProducts; isDuplicated: boolean }): LikutProductDisplayNewRoute {
-		const { TeudaNum, TeudaType } = Object.values(this.likutOpenedNewRoutesState.task.teudot)[0];
+		const { TeudaNum, TeudaType, ID } = Object.values(this.likutOpenedNewRoutesState.task.teudot)[0];
 		const { product, isDuplicated } = input;
+		const TeudaLineNum = String(this.likutOpenedNewRoutesState.sub.length + 1);
+		const likutSubID = `${TeudaType}${TeudaNum}${TeudaLineNum}`;
 		return {
 			opened: true,
 			likut: {
+				ID: likutSubID,
 				TeudaNum,
+				DocID: ID,
 				TeudaType,
 				TeudaItemRemark: '',
 				PicName: product.ItemPicName,
@@ -717,7 +732,10 @@ export class LikutService {
 				Stock: product.Stock,
 				TeudaBonusPackQuantity: 0,
 				TeudaBonusQuantity: 0,
-				TeudaLineNum: this.likutOpenedNewRoutesState.sub.length + 1,
+				// TeudaLineNum: this.likutOpenedNewRoutesState.sub.length + 1,
+				//likut-scan
+
+				TeudaLineNum,
 				TeudaPackQuantity: 0,
 				TeudaQuantity: 0,
 				TeudaUnitPerPack: product.ItemPack,
@@ -781,13 +799,5 @@ export class LikutService {
 
 	cancelLikutTask(teudaNum: string[]) {
 		return this._ss.patchMainAndTaskForLikut('assign-status-from-null-to-cancelled', teudaNum);
-	}
-
-	getBarcodeDefinitions() {
-		return this._ss.get<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions`);
-	}
-
-	getBarcodeToProducts() {
-		return this._ss.get<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products`);
 	}
 }

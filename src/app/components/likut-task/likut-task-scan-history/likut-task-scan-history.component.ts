@@ -12,16 +12,15 @@ import { LikutService } from 'src/app/services/likut.service';
 		`
 			.wrapper {
 				direction: rtl;
+				padding: 0 clamp(10px, 3vw, 30px);
 			}
 
 			table {
 				border-collapse: collapse;
 				width: 100%;
-				& th {
-					text-align: start;
-				}
+				text-align: center;
 				& td {
-					border-bottom: 1px solid #e0e0e0;
+					border: 1px solid #e0e0e0;
 				}
 			}
 		`,
@@ -35,7 +34,8 @@ export class LikutTaskScanHistoryComponent implements OnInit, OnDestroy {
 	constructor(@Inject(MAT_DIALOG_DATA) public data: ScanHistoryItem[]) {}
 
 	destroy$ = new Subject<void>();
-
+	
+	// TODO instead of subscribing twice, calculate the values once in anyAddedInfo$
 	anyEitur$ = this._likutScan.likutBarcodeScansDisplay$.pipe(map(scans => scans.some(scan => scan.eitur !== null)));
 	anyTokef$ = this._likutScan.likutBarcodeScansDisplay$.pipe(map(scans => scans.some(scan => scan.tokef !== null)));
 

@@ -48,6 +48,8 @@ export class TextService {
 		taskUpdatedSuccess: '',
 		taskAssignmentReport: 'שיוך ליקוטים',
 		taskAssignmentReportLikut: 'ניהול משימות ליקוט',
+		barcodeDefinitionsManagement: 'ניהול פענוח ברקוד',
+		productPerBarcodeManagement: 'ניהול ברקודים לפריט',
 		concentratedReport: 'דוח ריכוז',
 		taskAssignmentReport2: 'ניהול משימות הפצה',
 		taskAssignmentReport3: 'ניהול משימות העמסה',
