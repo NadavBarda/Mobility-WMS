@@ -10,6 +10,7 @@ import {
 	LikutFinishBodyNewRoutesScansTable,
 	//likut-scan
 	LikutFinishBodyNewRoutesSubTable,
+	LikutKabalaSubSQL,
 	LikutProductBarcode,
 	LikutProductBarcodePayload,
 	LikutProductBarcodeWithDefinition,
@@ -152,7 +153,7 @@ export class LikutScanService {
 		this.clearScanHistory();
 	}
 
-	handleOpenScanHistoryPopup(task: LikutSubSQL) {
+	handleOpenScanHistoryPopup(task: LikutSubSQL | LikutKabalaSubSQL) {
 		const filter = task.TeudaNum + task.TeudaLineNum;
 		this.filterScansBy$.next(filter);
 		this.dialog.open(LikutTaskScanHistoryComponent, {
@@ -161,7 +162,7 @@ export class LikutScanService {
 		});
 	}
 
-	handleOpenManuallyAddScanPopup(task: LikutSubSQL) {
+	handleOpenManuallyAddScanPopup(task: LikutSubSQL | LikutKabalaSubSQL) {
 		this.dialog.open(LikutTaskManuallyAddScanComponent, {
 			width: '100%',
 			maxWidth: 'unset',
