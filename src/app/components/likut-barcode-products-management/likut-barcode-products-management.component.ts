@@ -17,6 +17,7 @@ import { displayFn } from '@utils/display_functions/displayFn';
 import { genericSearchingFunctionWithoutNullChecks as _filter } from '@utils/functions';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, Subject, map, combineLatest, Observable, startWith, takeUntil } from 'rxjs';
+import { environment } from 'src/environments/environment';
 
 const formDefaultValue = {
 	productID: '',
@@ -87,6 +88,8 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 	isLoadingProgressBarShowing = false;
 
 	productBarcodeDrawerOpen = false;
+
+	isDevelopment = environment.development;
 
 	ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////

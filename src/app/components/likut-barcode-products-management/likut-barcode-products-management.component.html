@@ -126,7 +126,7 @@
 									<mat-error>שדה אינו תקין</mat-error>
 								</mat-form-field>
 
-								<button mat-raised-button type="button" (click)="logDummyBarcodeForSelectedDefinition()">LOG BARCODE</button>
+								<button mat-raised-button type="button" *ngIf="isDevelopment" (click)="logDummyBarcodeForSelectedDefinition()">LOG BARCODE</button>
 
 								<div class="report-table-popup__button-wrapper" style="position: relative">
 									<button class="report-table-popup__button" [ngClass]="{ darken: form.invalid }">{{ isEdittingBarcodeProduct ? 'ערוך' : 'אשר' }}</button>
