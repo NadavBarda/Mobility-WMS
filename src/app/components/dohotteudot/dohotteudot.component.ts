@@ -85,6 +85,8 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 	isUndelivered = location.pathname.includes('undelivered');
 
+	hasDocDriver = false;
+
 	ngOnInit(): void {
 		if (this._ss.CustomerInformation === null) {
 			if (localStorage.getItem('CustomerInformation') !== null) {
@@ -519,6 +521,8 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 				}
 
 				this._ss.SaveTeudotDohot = this.AllClientsSearch = res.recordset;
+
+				this.hasDocDriver = res.recordset[0]?.DocDriver != null;
 
 				const teudot = [];
 
