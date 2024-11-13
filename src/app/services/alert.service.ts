@@ -158,8 +158,6 @@ export class AlertService {
 			alert = alert.map(msg => ({ ...dummyAlert, Msg: msg }));
 		}
 
-		if (this.dialog.openDialogs.length) return Promise.resolve(false);
-
 		const dialogRef = this.dialog.open(AlertDialogComponent, {
 			width: '250px',
 			data: { alerts: alert, ...options },

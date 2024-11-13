@@ -112,36 +112,7 @@ export class LikutService {
 		extras: { signature: '', image: '', name: '', remark: '' },
 	};
 
-	scans$ = new BehaviorSubject<ScanHistoryItem[]>([]);
-	scansStatePerBarcode$ = this.scans$.pipe(
-		map(scans =>
-			scans.reduce((p, c) => {
-				// p[c.barcode + c.teudanum] ||= [];
-				// p[c.barcode + c.teudanum].push(c);
-				p[c.barcode] ||= [];
-				p[c.barcode].push(c);
-				return p;
-			}, {} as Record<string, ScanHistoryItem[]>),
-		),
-	);
-	totalsScanPerBarcode$ = this.scansStatePerBarcode$.pipe(
-		map(scans => {
-			const keys = Object.keys(scans);
-			return keys.reduce((p, c) => {
-				p[c] = scans[c].reduce(
-					(p, c) => {
-						p.weight += c.weight;
-						p.quantity += c.quantity;
-						return p;
-					},
-					{ weight: 0, quantity: 0 },
-				);
-				return p;
-			}, {} as ScanHistorySummedDictionary);
-		}),
-	);
 	barcodeForScan$ = new BehaviorSubject<string>('');
-	scansDisplay$ = combineLatest([this.scans$, this.barcodeForScan$]).pipe(map(([scans, barcode]) => scans.filter(scan => scan.barcode === barcode)));
 
 	Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
 
@@ -373,11 +344,11 @@ export class LikutService {
 		let body: LikutFinishBodyNewRoutes[];
 
 		const teudotArray = Object.values(this.likutOpenedNewRoutesState.sub);
-		const scanHistory = this.scans$.value.reduce((p, c) => {
-			p[c.barcode] ||= [];
-			p[c.barcode].push(c);
-			return p;
-		}, {} as Record<string, ScanHistoryItem[]>);
+		// const scanHistory = this.scans$.value.reduce((p, c) => {
+		// 	p[c.barcode] ||= [];
+		// 	p[c.barcode].push(c);
+		// 	return p;
+		// }, {} as Record<string, ScanHistoryItem[]>);
 
 		body = teudotArray.map(likut => ({
 			table: 'sub',
@@ -385,10 +356,10 @@ export class LikutService {
 			TeudaType: likut.TeudaType,
 			ProductId: likut.ProductId,
 			LStatus: likut.LStatus === LStatuses.isDuplicated ? LStatuses.isDuplicated : String(Number(taskStatus) + 1),
-			LikutPackQty: (likut.LikutPackQty || 0) + (scanHistory[likut.Barcode]?.reduce((p, c) => p + c.quantity, 0) || 0),
-			LikutQty: (likut.LikutQty || 0) + (scanHistory[likut.Barcode]?.reduce((p, c) => p + c.weight, 0) || 0),
+			LikutPackQty: likut.LikutPackQty || 0 /*+  (scanHistory[likut.Barcode]?.reduce((p, c) => p + c.quantity, 0) || 0) */,
+			LikutQty: likut.LikutQty || 0 /* + (scanHistory[likut.Barcode]?.reduce((p, c) => p + c.weight, 0) || 0) */,
 			LikutPrice: likut.LikutPrice || 0,
-			TeudaLineNum: likut.TeudaLineNum,
+			TeudaLineNum: String(likut.TeudaLineNum),
 		}));
 
 		const QuantitiesMatch = !teudotArray.some(teuda => teuda.TeudaQuantity !== teuda.LikutQty || teuda.TeudaPackQuantity !== teuda.LikutPackQty);
@@ -451,7 +422,7 @@ export class LikutService {
 			LikutPackQty: likut.LikutPackQty || 0,
 			LikutQty: likut.LikutQty || 0,
 			LikutPrice: likut.LikutPrice || 0,
-			TeudaLineNum: likut.TeudaLineNum,
+			TeudaLineNum: String(likut.TeudaLineNum),
 			ID: likut.ID,
 			DodID: likut.DocID,
 		}));
@@ -550,7 +521,7 @@ export class LikutService {
 	}
 
 	resetLikutState() {
-		this.scans$.next([]);
+		// this.scans$.next([]);
 		this.barcodeForScan$.next('');
 		this.likutOpenedNewRoutesState = {
 			sub: [],
@@ -716,7 +687,7 @@ export class LikutService {
 	handleGenerateProductDisplayFromAllProducts(input: { product: AllProducts; isDuplicated: boolean }): LikutProductDisplayNewRoute {
 		const { TeudaNum, TeudaType, ID } = Object.values(this.likutOpenedNewRoutesState.task.teudot)[0];
 		const { product, isDuplicated } = input;
-		const TeudaLineNum = String(this.likutOpenedNewRoutesState.sub.length + 1);
+		const TeudaLineNum = this.likutOpenedNewRoutesState.sub.length + 1;
 		const likutSubID = `${TeudaType}${TeudaNum}${TeudaLineNum}`;
 		return {
 			opened: true,
@@ -761,17 +732,6 @@ export class LikutService {
 	getLineIdentifier(line: LikutSubSQL | LikutProductDisplayNewRoute) {
 		if ('likut' in line) return `${line.likut.TeudaNum}${line.likut.TeudaLineNum}`;
 		return `${line.TeudaNum}-${line.TeudaLineNum}`;
-	}
-
-	handleAddScanToHistory({ barcode, weight, teudanum, time, quantity }: ScanHistoryIncomingItem) {
-		time ??= new Date();
-		quantity ??= 1;
-		this.scans$.next([...this.scans$.value, { barcode, weight, time, quantity, id: nanoid(), teudanum }]);
-	}
-
-	handleRemoveScanFromHistory(id: string) {
-		const scans = this.scans$.value.filter(scan => scan.id !== id);
-		this.scans$.next(scans);
 	}
 
 	getAllKanbanTasks() {

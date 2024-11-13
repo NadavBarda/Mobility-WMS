@@ -1,7 +1,7 @@
 import { Component, inject, Inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { LikutSubSQL, ScanHistoryItem } from '@interfaces/likut';
+import { LikutSubSQL, ScanHistoryItem, scanHistoryOriginSource } from '@interfaces/likut';
 import { LikutScanService } from '@services/likut-scan.service';
 import { LikutService } from '@services/likut.service';
 import { MAXIMUM_PACK_QUANTITY } from '@utils/constants-products';
@@ -12,32 +12,31 @@ import { Subject, map, combineLatest, takeUntil } from 'rxjs';
 	templateUrl: './likut-task-manually-add-scan.component.html',
 	styleUrls: [`./likut-task-manually-add-scan.component.scss`],
 })
-export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
-	_likut = inject(LikutService);
+export class LikutTaskManuallyAddScanComponent implements OnDestroy {
 	_likutScan = inject(LikutScanService);
 	private fb = inject(FormBuilder);
 	private dialogRef = inject(MatDialogRef<LikutTaskManuallyAddScanComponent>);
 
-	constructor(@Inject(MAT_DIALOG_DATA) public data: LikutSubSQL) {}
+	constructor(@Inject(MAT_DIALOG_DATA) private data: LikutSubSQL) {}
 
 	form = this.fb.group({
 		quantity: [<string>null, [Validators.required, Validators.max(MAXIMUM_PACK_QUANTITY), Validators.pattern(`^ *[0-9]+(.[0-9]{0,8})? *$`)]],
 	});
 
-	likut = this.data;
-
-	destroy$ = new Subject<void>();
+	private readonly likut = this.data;
 
 	submitQuantity$ = new Subject<boolean>();
 
+	private readonly destroy$ = new Subject<void>();
+
 	// TODO Instead of injecting, use a service to get the data, and then display it in the table
-	ngOnInit() {
-		// this._likutScan.likutBarcodeScansDisplay$.pipe(takeUntil(this.destroy$)).subscribe(filter => {
-		// 	if (!filter?.length) {
-		// 		this.dialogRef.close();
-		// 	}
-		// });
-	}
+	// ngOnInit() {
+	// this._likutScan.likutBarcodeScansDisplay$.pipe(takeUntil(this.destroy$)).subscribe(filter => {
+	// 	if (!filter?.length) {
+	// 		this.dialogRef.close();
+	// 	}
+	// });
+	// }
 
 	close() {
 		this.dialogRef.close();
@@ -63,13 +62,12 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 
 		const weight = +new Intl.NumberFormat('en-US', { maximumFractionDigits: 3, useGrouping: false }).format(quantity);
 
-		this._likutScan.addCustomBarcodeScan({ quantity: weight, task: this.likut });
+		this._likutScan.addCustomBarcodeScan({ quantity: weight, task: this.likut, source: scanHistoryOriginSource.popupScreen_Manual, barcode: '' });
 
 		this.form.controls.quantity.reset();
 		this.form.controls.quantity.setErrors(null);
 		this.form.controls.quantity.markAsPristine();
 		this.form.controls.quantity.markAsUntouched();
-		// this.form.controls.quantity.updateValueAndValidity();
 
 		this.submitQuantity$.next(true);
 	}

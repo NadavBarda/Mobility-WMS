@@ -195,7 +195,6 @@
 						<ng-template #likutNewRoutesBlock>
 							<!-- 			//likut-scan -->
 							<ng-container *ngIf="_likutScan.likutBarcodeScans$ | async as totalsScan">
-								<!-- <ng-container *ngIf="_likut.totalsScanPerBarcode$ | async as totalsScan"> -->
 								<ng-container *ngIf="!isLikutMekabel; else likutMekabelBlock">
 									<div
 										class="order-product__item"

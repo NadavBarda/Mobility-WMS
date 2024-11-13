@@ -44,7 +44,7 @@ export class TeudaServiceCallComponent implements OnInit {
 		}
 		this._serviceCall.handleGetSerialNumbers(this.data.clientid);
 
-		this.serialNumbers$ = this.form.controls.serialNumberSearch.valueChanges.pipe(
+		this.serialNumbers$ = this.form.controls.serialNumber.valueChanges.pipe(
 			startWith(''),
 			map(value =>
 				value && typeof value === 'string' ? this._filter(value, this._serviceCall.serialNumbers$.value, ['ProductId', 'SerNum']) : this._serviceCall.serialNumbers$.value.slice(0, 100),

@@ -25,7 +25,7 @@ export class DohotBizoimAgentComponent implements OnInit, OnDestroy {
 		Company: ['1', Validators.required],
 	});
 	companyChosen$ = this.form.controls.Company.valueChanges.pipe(startWith('1'));
-	companyName$ = this.companyChosen$.pipe(map(value => this.ShowCompanys.find(c => c.Company === +value)?.CompanyName));
+	companyName$ = this.companyChosen$.pipe(map(value => this.ShowCompanys?.find(c => c.Company === +value).CompanyName));
 	public AllProducts;
 	public AllProductsSearch;
 	public Bizoim = [];
