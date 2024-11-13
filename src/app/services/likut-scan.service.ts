@@ -15,6 +15,7 @@ import {
 	LikutProductBarcodePayload,
 	LikutProductBarcodeWithDefinition,
 	LikutSubSQL,
+	ScanHistoryOriginSource,
 } from '@interfaces/likut';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject, catchError, combineLatest, map, Observable, takeUntil, throwError } from 'rxjs';
@@ -117,7 +118,7 @@ export class LikutScanService {
 	extendLikutFinishBodyWithScanTable(likutBody: LikutFinishBodyNewRoutes[]) {
 		const scans = this.likutBarcodeScans$.value;
 		const scanTable = scans.map((scan): LikutFinishBodyNewRoutes => {
-			const { productId, qty, packQty, tokef, packageSug, packId, rowId, eitur, teudanum, scanNum, timestamp } = scan;
+			const { productId, qty, packQty, tokef, packageSug, packId, rowId, eitur, teudanum, scanNum, timestamp, originalBarcode, source } = scan;
 
 			return {
 				DocId: teudanum,
@@ -134,6 +135,8 @@ export class LikutScanService {
 				TeudaNum: teudanum,
 				TeudaType: 1, // garbage value, unimportant for now
 				Eitur: eitur,
+				Source: source,
+				OriginalBarcode: originalBarcode,
 			};
 		});
 		for (const line of likutBody.filter(line => line.table === 'sub')) {
@@ -208,14 +211,18 @@ export class LikutScanService {
 	}
 
 	// handle user scan
-	handleScanBarcodeCheckAndAddToHistory(payload: { barcode: string; productWithBarcodeDefinitions: LikutProductBarcodeWithDefinition[] }): LikutBarcodeScanItem | null {
-		const { barcode, productWithBarcodeDefinitions } = payload;
+	handleScanBarcodeCheckAndAddToHistory(payload: {
+		barcode: string;
+		source: ScanHistoryOriginSource;
+		productWithBarcodeDefinitions: LikutProductBarcodeWithDefinition[];
+	}): LikutBarcodeScanItem | null {
+		const { barcode, productWithBarcodeDefinitions, source } = payload;
 		const productWithBarcodeDefinition = this.matchBarcodeToCorrectDefinition(barcode, productWithBarcodeDefinitions);
 		if (!productWithBarcodeDefinition) return null;
 
 		const { definition, productWithBarcode } = productWithBarcodeDefinition;
 		try {
-			const scanInfo = this.translateBarcodeToScanInfo({ barcode, definition, barcodeToProduct: productWithBarcode });
+			const scanInfo = this.translateBarcodeToScanInfo({ barcode, definition, barcodeToProduct: productWithBarcode, source });
 			this.likutBarcodeScans$.next([scanInfo, ...this.likutBarcodeScans$.value]);
 			return scanInfo;
 		} catch (error) {
@@ -241,8 +248,14 @@ export class LikutScanService {
 		return barcode.length === BarcodeLen && this.barcodeToMakat({ barcode, definition }) === IdFromBarcode;
 	}
 
-	translateBarcodeToScanInfo(payload: { barcode: string; definition: LikutBarcodeDefinition; barcodeToProduct: LikutProductBarcode; forceAddToTask?: boolean }): LikutBarcodeScanItem {
-		const { barcode, definition, barcodeToProduct } = payload;
+	translateBarcodeToScanInfo(payload: {
+		barcode: string;
+		source: ScanHistoryOriginSource;
+		definition: LikutBarcodeDefinition;
+		barcodeToProduct: LikutProductBarcode;
+		forceAddToTask?: boolean;
+	}): LikutBarcodeScanItem {
+		const { barcode, definition, barcodeToProduct, source, forceAddToTask } = payload;
 		const { ProductId } = barcodeToProduct;
 		const { PackageSug, QtyDot, QtyLen, QtyLoc, PackQTY, PackId } = definition;
 
@@ -266,7 +279,7 @@ export class LikutScanService {
 
 		const scanNum = this.likutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
 
-		const scanItem = {
+		const scanItem: LikutBarcodeScanItem = {
 			packQty: packQuantity,
 			tokef,
 			packageSug: PackageSug,
@@ -279,6 +292,8 @@ export class LikutScanService {
 			eitur: null,
 			teudanum: '',
 			uuid: v4(),
+			source,
+			originalBarcode: barcode,
 		};
 
 		const { TeudaLineNum: rowId, TeudaNum: teudanum } = this.handleGetTeudaLineNumFromOpenedTaskLikutSub(scanItem);
@@ -294,24 +309,40 @@ export class LikutScanService {
 			throw new ValidationError('no relevant products found');
 		}
 
-		const anyPackages = relevantProducts.find(product => product.TeudaPackQuantity > 0);
+		const anyPackages = relevantProducts.some(product => product.TeudaPackQuantity > 0);
 
 		if (anyPackages) {
-			const lineWithUnfulfilledPackages = relevantProducts.find(p => p.TeudaPackQuantity < p.LikutPackQty);
+			const relevantScans = this.likutBarcodeScans$.value
+				.filter(scan => scan.productId === productId)
+				.reduce((acc, scan) => {
+					const key = scan.teudanum + scan.rowId;
+					acc[key] ||= 0;
+					acc[key] += scan.packQty;
+					return acc;
+				}, {});
+			const lineWithUnfulfilledPackages = relevantProducts.find(p => p.TeudaPackQuantity > (p.LikutPackQty || 0) + (relevantScans[p.TeudaNum + p.TeudaLineNum] || 0));
 
 			const { TeudaLineNum, TeudaNum } = lineWithUnfulfilledPackages ? lineWithUnfulfilledPackages : relevantProducts[relevantProducts.length - 1];
 
-			return { TeudaLineNum, TeudaNum };
+			return { TeudaLineNum: String(TeudaLineNum), TeudaNum };
 		}
 
-		const anySingles = relevantProducts.find(product => product.TeudaQuantity > 0);
+		const anySingles = relevantProducts.some(product => product.TeudaQuantity > 0);
 
 		if (anySingles) {
-			const lineWithUnfulfilledSingles = relevantProducts.find(p => p.TeudaQuantity < p.LikutQty);
+			const relevantScans = this.likutBarcodeScans$.value
+				.filter(scan => scan.productId === productId)
+				.reduce((acc, scan) => {
+					const key = scan.teudanum + scan.rowId;
+					acc[key] ||= 0;
+					acc[key] += scan.qty;
+					return acc;
+				}, {});
+			const lineWithUnfulfilledSingles = relevantProducts.find(p => p.TeudaQuantity > (p.LikutQty || 0) + (relevantScans[p.TeudaNum + p.TeudaLineNum] || 0));
 
 			const { TeudaLineNum, TeudaNum } = lineWithUnfulfilledSingles ? lineWithUnfulfilledSingles : relevantProducts[relevantProducts.length - 1];
 
-			return { TeudaLineNum, TeudaNum };
+			return { TeudaLineNum: String(TeudaLineNum), TeudaNum };
 		}
 
 		const allProductsWithZeroQuantity = relevantProducts.every(product => product.TeudaQuantity === 0 && product.TeudaPackQuantity === 0);
@@ -320,7 +351,7 @@ export class LikutScanService {
 			// if all products have 0 quantity, treat product as scanned product, and just add to it. no need to check for quantities.
 			// this is a special case for products that are not in the task, but are scanned and added to the task by the user.
 			const { TeudaLineNum, TeudaNum } = relevantProducts[0];
-			return { TeudaLineNum, TeudaNum };
+			return { TeudaLineNum: String(TeudaLineNum), TeudaNum };
 		}
 		throw new ValidationError('item with no quantities found');
 	}
@@ -363,7 +394,7 @@ export class LikutScanService {
 		return res;
 	}
 
-	addCustomBarcodeScan({ task, quantity }: { task: LikutSubSQL; quantity: number }) {
+	addCustomBarcodeScan({ task, quantity, source, barcode }: { task: LikutSubSQL; quantity: number; source: ScanHistoryOriginSource; barcode: string }) {
 		const { ProductId, TeudaNum, TeudaLineNum, Eitur } = task;
 		const scanNum = this.likutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
 		const timestamp = Date.now();
@@ -371,7 +402,22 @@ export class LikutScanService {
 		const eitur = Eitur || null;
 		const teudanum = TeudaNum;
 
-		const scanItem = { teudanum, packQty: 1, tokef: null, packageSug: null, packId: null, productId: ProductId, qty: quantity, rowId, timestamp, scanNum, eitur, uuid: v4() };
+		const scanItem: LikutBarcodeScanItem = {
+			teudanum,
+			packQty: 1,
+			tokef: null,
+			packageSug: null,
+			packId: null,
+			productId: ProductId,
+			qty: quantity,
+			rowId,
+			timestamp,
+			scanNum,
+			eitur,
+			uuid: v4(),
+			source,
+			originalBarcode: barcode,
+		};
 
 		this.likutBarcodeScans$.next([scanItem, ...this.likutBarcodeScans$.value]);
 	}

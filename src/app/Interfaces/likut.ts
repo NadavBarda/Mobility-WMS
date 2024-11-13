@@ -65,6 +65,8 @@ export type LikutFinishBodyNewRoutesScansTable = {
 	PackQTY: number | null;
 	PackageSug: number | null;
 	Eitur: string | null;
+	Source: ScanHistoryOriginSource;
+	OriginalBarcode: string;
 };
 
 export type LikutUsers = {
@@ -166,8 +168,8 @@ export type LikutSubSQL = {
 	TeudaType: number;
 	ProductId: string;
 	//likut-scan
-	TeudaLineNum: string;
-	// TeudaLineNum: number;
+	// TeudaLineNum: string;
+	TeudaLineNum: number;
 	ProductName: string;
 	TeudaQuantity: number;
 	TeudaPackQuantity: number;
@@ -300,7 +302,21 @@ export type LikutKabalaSubSQL = {
 	ItemRemark: string | null;
 };
 
-export type ScanHistoryIncomingItem = { barcode: string; weight: number; time?: Date; quantity?: number; teudanum: string };
+export const scanHistoryOriginSource = {
+	mainScreen_BarcodeStream: 0,
+	popupScreen_BarcodeStream: 1,
+	popupScreen_Manual: 2,
+} as const;
+
+export type ScanHistoryOriginSource = typeof scanHistoryOriginSource[keyof typeof scanHistoryOriginSource];
+
+export type ScanHistoryIncomingItem = {
+	barcode: string;
+	weight: number;
+	time?: Date;
+	quantity?: number;
+	teudanum: string;
+};
 export type ScanHistoryItem = { barcode: string; weight: number; time: Date; quantity: number; id: string; teudanum: string };
 
 export type ScanHistorySummedDictionary = Record<string, { weight: number; quantity: number }>;
@@ -706,4 +722,6 @@ export type LikutBarcodeScanItem = {
 	packQty: number | null;
 	packageSug: number | null;
 	eitur: string | null;
+	source: ScanHistoryOriginSource;
+	originalBarcode: string;
 };
