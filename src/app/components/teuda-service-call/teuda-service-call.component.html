@@ -31,7 +31,7 @@
 				<form [formGroup]="form" class="grid" (ngSubmit)="(true)">
 					<mat-form-field>
 						<mat-label>מקט / סריאלי</mat-label>
-						<input type="text" matInput [matAutocomplete]="auto" formControlName="serialNumberSearch" />
+						<input type="text" matInput [matAutocomplete]="auto" formControlName="serialNumber" />
 						<mat-autocomplete autoActiveFirstOption #auto="matAutocomplete" [displayWith]="displayFnSerials">
 							<mat-option *ngFor="let sn of serialNumbers$ | async" [value]="sn" style="direction: rtl">
 								<span style="unicode-bidi: isolate">{{ sn.ProductId }}</span> /
