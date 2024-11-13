@@ -183,6 +183,21 @@
 						*ngIf="ShowOptions && Loading === false && isLikutAppActive && !isTruckModeActive && noNewVersion && !isLikutWarehouseActive"
 						style="flex-wrap: wrap"
 					>
+						<ng-container *ngIf="!_likut.isLikutManager">
+							<ng-container *ngIf="!_likut.isMekabel; else likutMekabelBlock">
+								<div class="menu__item no-margin" tabindex="0" (click)="handleSubAppNavigation({ mode: 'likut', route: 'clients' })">
+									<img src="/assets/images/customers.svg" alt="mobility" />
+									<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction }}</div>
+								</div>
+								<!-- <mat-divider *ngIf="_likut.canSeeLikutScanBarcodeProductsManagement"></mat-divider> -->
+							</ng-container>
+							<ng-template #likutMekabelBlock>
+								<div class="menu__item no-margin" tabindex="0" (click)="handleSubAppNavigation({ mode: 'likut', route: 'clients/mekabel' })">
+									<img src="/assets/images/customers.svg" alt="mobility" />
+									<div class="menu__item-text menu__item-text-higher-line-height">קבלת סחורה</div>
+								</div>
+							</ng-template>
+						</ng-container>
 						<ng-container *ngIf="_likut.isLikutManager">
 							<div class="menu__item no-margin" tabindex="0" *ngIf="_likut.canSeeDashboard" (click)="router.navigate(['mobilitydashbord-likut'])">
 								<img src="/assets/images/reports.svg" alt="mobility" />
@@ -221,16 +236,16 @@
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReportLikut }}</div>
 							</div>
 						</ng-container>
-						<div
-							class="menu__item no-margin"
-							tabindex="0"
-							*ngIf="_likut.canSeeLikutScanBarcodeProductsManagement && (_likut.isLikutManager || _likut.isCheckerAgentAndCanEdit || _likut.isCheckerAgent)"
-							(click)="handleSubAppNavigation({ mode: 'likut', route: 'barcodes/manage/products' })"
-						>
-							<img src="/assets/images/reports.svg" alt="mobility" />
-							<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.productPerBarcodeManagement }}</div>
-						</div>
-						<ng-container *ngIf="_likut.isLikutManager">
+						<ng-container *ngIf="_likut.isLikutManager || _likut.isCheckerAgentAndCanEdit || _likut.isCheckerAgent">
+							<div
+								class="menu__item no-margin"
+								tabindex="0"
+								*ngIf="_likut.canSeeLikutScanBarcodeProductsManagement"
+								(click)="handleSubAppNavigation({ mode: 'likut', route: 'barcodes/manage/products' })"
+							>
+								<img src="/assets/images/reports.svg" alt="mobility" />
+								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.productPerBarcodeManagement }}</div>
+							</div>
 							<div
 								class="menu__item no-margin"
 								tabindex="0"
@@ -240,6 +255,8 @@
 								<img src="/assets/images/reports.svg" alt="mobility" />
 								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.barcodeDefinitionsManagement }}</div>
 							</div>
+						</ng-container>
+						<ng-container *ngIf="_likut.isLikutManager">
 							<ng-container *ngIf="_likutWarehouse.buttonsAndText$ | async as buttonsAndText">
 								<div class="menu__item no-margin" tabindex="0" *ngIf="_likut.canSeeLikutWarehouseInventoryReport" (click)="router.navigate(['likut', 'warehouse', 'reports', 'inventory'])">
 									<img src="/assets/images/reports.svg" alt="mobility" />
@@ -308,18 +325,6 @@
 							<img src="/assets/images/reports.svg" alt="mobility" />
 							<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.concentratedReport }}</div>
 						</div>
-						<ng-container *ngIf="!_likut.isLikutManager">
-							<div class="menu__item no-margin" tabindex="0" *ngIf="!_likut.isMekabel; else likutMekabelBlock" (click)="handleSubAppNavigation({ mode: 'likut', route: 'clients' })">
-								<img src="/assets/images/customers.svg" alt="mobility" />
-								<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction }}</div>
-							</div>
-							<ng-template #likutMekabelBlock>
-								<div class="menu__item no-margin" tabindex="0" (click)="handleSubAppNavigation({ mode: 'likut', route: 'clients/mekabel' })">
-									<img src="/assets/images/customers.svg" alt="mobility" />
-									<div class="menu__item-text menu__item-text-higher-line-height">קבלת סחורה</div>
-								</div>
-							</ng-template>
-						</ng-container>
 					</div>
 					<div
 						class="menu justify-align-center gap"
