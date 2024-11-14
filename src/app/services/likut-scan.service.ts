@@ -22,9 +22,10 @@ import { BehaviorSubject, catchError, combineLatest, map, Observable, takeUntil,
 import { LikutService } from './likut.service';
 import { v4 } from 'uuid';
 import { translateDateForSQLServer } from '@utils/date_functions/SQL_ISO_adapter';
-import { ValidationError } from '@utils/Errors';
+import { DuplicationError, ValidationError } from '@utils/Errors';
 import { StoreService } from './store.service';
 import { LikutTaskManuallyAddScanComponent } from '@components/likut-task/likut-task-manually-add-scan/likut-task-manually-add-scan.component';
+import { SQLError, SQLResponse } from '@interfaces/SQL-interfaces';
 
 @Injectable({
 	providedIn: 'root',
@@ -223,12 +224,17 @@ export class LikutScanService {
 		const { definition, productWithBarcode } = productWithBarcodeDefinition;
 		try {
 			const scanInfo = this.translateBarcodeToScanInfo({ barcode, definition, barcodeToProduct: productWithBarcode, source });
+
+			this.validatePackageIDDuplication(scanInfo);
 			this.likutBarcodeScans$.next([scanInfo, ...this.likutBarcodeScans$.value]);
 			return scanInfo;
 		} catch (error) {
 			if (error instanceof ValidationError) {
 				console.error('Error in adding barcode scan to history:', error);
 				return null;
+			}
+			if (error instanceof DuplicationError) {
+				throw error;
 			}
 			console.error('Unkown error:', error);
 			return null;
@@ -257,7 +263,7 @@ export class LikutScanService {
 	}): LikutBarcodeScanItem {
 		const { barcode, definition, barcodeToProduct, source, forceAddToTask } = payload;
 		const { ProductId } = barcodeToProduct;
-		const { PackageSug, QtyDot, QtyLen, QtyLoc, PackQTY, PackId } = definition;
+		const { PackageSug, QtyDot, QtyLen, QtyLoc, PackQTY } = definition;
 
 		let quantity = this.barcodeToQuantity({ barcode, location: QtyLoc, length: QtyLen, dot: QtyDot });
 		let packQuantity = this.barcodeToQuantity({ barcode, location: PackQTY, length: 1, dot: 1 }) || 1;
@@ -279,11 +285,13 @@ export class LikutScanService {
 
 		const scanNum = this.likutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
 
+		const packId = this.barcodeToPackId({ barcode, definition });
+
 		const scanItem: LikutBarcodeScanItem = {
 			packQty: packQuantity,
 			tokef,
 			packageSug: PackageSug,
-			packId: PackId,
+			packId,
 			productId: ProductId,
 			qty: quantity,
 			rowId: '0',
@@ -302,6 +310,17 @@ export class LikutScanService {
 
 		return { ...scanItem, rowId, eitur, teudanum };
 	}
+
+	validatePackageIDDuplication(scanItem: LikutBarcodeScanItem): void {
+		const { packId, productId } = scanItem;
+
+		if (!packId) return;
+
+		if (this.likutBarcodeScans$.value.some(scan => scan.packId === packId && scan.productId === productId)) {
+			throw new DuplicationError('package id already scanned');
+		}
+	}
+
 	handleGetTeudaLineNumFromOpenedTaskLikutSub(scanItem: LikutBarcodeScanItem): { TeudaLineNum: string; TeudaNum: string } {
 		const { productId } = scanItem;
 		const relevantProducts = this._likut.likutOpenedNewRoutesState.sub.filter(product => product.ProductId === productId);
@@ -394,6 +413,18 @@ export class LikutScanService {
 		return res;
 	}
 
+	barcodeToPackId(payload: { barcode: string; definition: LikutBarcodeDefinition }): number | null {
+		const { barcode, definition } = payload;
+		const { PackIdLen, PackIdLoc } = definition;
+		if (!PackIdLen || !PackIdLoc) return null;
+
+		const loc = PackIdLoc - 1;
+
+		const sliced = barcode.slice(loc, loc + PackIdLen);
+
+		return sliced ? Number(sliced) : null;
+	}
+
 	addCustomBarcodeScan({ task, quantity, source, barcode }: { task: LikutSubSQL; quantity: number; source: ScanHistoryOriginSource; barcode: string }) {
 		const { ProductId, TeudaNum, TeudaLineNum, Eitur } = task;
 		const scanNum = this.likutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
@@ -434,35 +465,37 @@ export class LikutScanService {
 		return this._ss.get<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products`);
 	}
 
+	// TODO add correct types, extract _ss methods
+
 	postProduct(body: LikutProductBarcodePayload) {
-		return this._ss.post<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products`, body);
+		return this._ss.post<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products`, body) as unknown as Observable<SQLResponse<LikutProductBarcode>[] | SQLError>;
 	}
 
 	patchProduct(id: number, body: LikutProductBarcodePayload) {
-		return this._ss.patch<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products/${id}`, body);
+		return this._ss.patch<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products/${id}`, body) as unknown as Observable<SQLResponse<LikutProductBarcode>[] | SQLError>;
 	}
 
 	deleteProduct(id: number) {
-		return this._ss.delete(`${this.pathEntry}/barcode-to-products/${id}`);
+		return this._ss.delete(`${this.pathEntry}/barcode-to-products/${id}`) as unknown as Observable<SQLResponse<LikutProductBarcode>[] | SQLError>;
 	}
 
 	postBarcodeDefinition(body: LikutBarcodeDefinitionPayload) {
-		return this._ss.post<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions`, body);
+		return this._ss.post<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions`, body) as unknown as Observable<SQLResponse<LikutBarcodeDefinition>[] | SQLError>;
 	}
 
 	patchBarcodeDefinition(id: number, body: LikutBarcodeDefinitionPayload) {
-		return this._ss.patch<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions/${id}`, body);
+		return this._ss.patch<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions/${id}`, body) as unknown as Observable<SQLResponse<LikutBarcodeDefinition>[] | SQLError>;
 	}
 
 	deleteBarcodeDefinition(id: number) {
-		return this._ss.delete<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions/${id}`);
+		return this._ss.delete<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions/${id}`) as unknown as Observable<SQLResponse<LikutBarcodeDefinition>[] | SQLError>;
 	}
 }
 
 export function generateDummyBarcodeFromDefinition(definition: LikutBarcodeDefinition, product?: LikutProductBarcode): string {
 	const barcode = Array.from({ length: definition.BarcodeLen }).map(() => '0');
 
-	const { BarcodeLen, MakatLen, MakatLoc, QtyLoc, QtyLen, QtyDot, TokefDay, TokefMonth, TokefYear, YearSegment, PackQTY, PackId, PackageSug } = definition;
+	const { BarcodeLen, MakatLen, MakatLoc, QtyLoc, QtyLen, QtyDot, TokefDay, TokefMonth, TokefYear, YearSegment, PackQTY, PackIdLen, PackIdLoc, PackageSug } = definition;
 
 	if (MakatLen && MakatLoc) {
 		for (let i = 0; i < MakatLen; i++) {
@@ -495,9 +528,10 @@ export function generateDummyBarcodeFromDefinition(definition: LikutBarcodeDefin
 		barcode[PackQTY - 1] = '1';
 	}
 
-	if (PackId) {
-		// TODO logic for this will be added later
-		barcode[PackId - 1] = '1';
+	if (PackIdLen && PackIdLoc) {
+		for (let i = 0; i < PackIdLen; i++) {
+			barcode[PackIdLoc - 1 + i] = '4';
+		}
 	}
 
 	if (PackageSug) {

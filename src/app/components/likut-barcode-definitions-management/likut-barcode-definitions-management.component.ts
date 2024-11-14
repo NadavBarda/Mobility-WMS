@@ -3,8 +3,9 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { Router, ActivatedRoute } from '@angular/router';
 import { LikutBarcodeDefinition, LikutProductBarcode, LikutBarcodeDefinitionPayload } from '@interfaces/likut';
-import { ResponseFromExpress } from '@interfaces/SQL-interfaces';
+import { ResponseFromExpress, SQLError, SQLResponse } from '@interfaces/SQL-interfaces';
 import { AllProductsLikut } from '@interfaces/SQL-morning-responses';
+import { BarcodeService } from '@services/barcode.service';
 import { BottomPopupService } from '@services/bottom-popup.service';
 import { LikutScanService } from '@services/likut-scan.service';
 import { LoadingService } from '@services/loading.service';
@@ -13,7 +14,7 @@ import { StoreService } from '@services/store.service';
 import { TextService } from '@services/text.service';
 import { MAXIMUM_PACK_QUANTITY } from '@utils/constants-products';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, Subject, map } from 'rxjs';
+import { BehaviorSubject, Subject, map, takeUntil } from 'rxjs';
 
 type BarcodeDefinitionDisplay = LikutBarcodeDefinition & { hasTokef: boolean; hasQuantity: boolean; hasPackQuantity: boolean };
 
@@ -29,7 +30,8 @@ const formDefaultValue = {
 	TokefMonth: null,
 	TokefYear: null,
 	YearSegment: null,
-	PackId: null,
+	PackIdLen: null,
+	PackIdLoc: null,
 	PackQTY: null,
 	PackageSug: null,
 };
@@ -47,6 +49,7 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 	private _loading = inject(LoadingService);
 	private _bottomPopup = inject(BottomPopupService);
 	private _likutScan = inject(LikutScanService);
+	private _barcode = inject(BarcodeService);
 
 	constructor() {}
 	form = this.fb.nonNullable.group({
@@ -63,7 +66,8 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 		TokefMonth: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
 		TokefYear: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
 		YearSegment: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(2), Validators.max(4)]],
-		PackId: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
+		PackIdLoc: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
+		PackIdLen: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
 		PackQTY: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
 		PackageSug: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
 	});
@@ -76,7 +80,7 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 				...definition,
 				hasTokef: Boolean(definition.TokefDay && definition.TokefMonth && definition.TokefYear && definition.YearSegment),
 				hasQuantity: Boolean(definition.QtyLoc && definition.QtyLen && definition.QtyDot),
-				hasPackQuantity: Boolean(definition.PackId && definition.PackQTY && definition.PackageSug),
+				hasPackQuantity: Boolean(definition.PackIdLen && definition.PackIdLoc && definition.PackQTY && definition.PackageSug),
 			})),
 		),
 	);
@@ -121,6 +125,8 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 		} else {
 			this.router.navigate(['login']);
 		}
+
+		this.initiateListeners();
 
 		this.getInitialData();
 	}
@@ -173,7 +179,7 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 		this.form.markAllAsTouched();
 		if (this.form.invalid) return;
 
-		const { BarcodeLen, BarcodeName, MakatLoc, MakatLen, QtyLoc, QtyLen, QtyDot, TokefDay, TokefMonth, TokefYear, YearSegment, PackId, PackQTY, PackageSug } = this.form.value;
+		const { BarcodeLen, BarcodeName, MakatLoc, MakatLen, QtyLoc, QtyLen, QtyDot, TokefDay, TokefMonth, TokefYear, YearSegment, PackIdLen, PackIdLoc, PackQTY, PackageSug } = this.form.value;
 
 		const body: LikutBarcodeDefinitionPayload = {
 			BarcodeName,
@@ -187,7 +193,8 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 			TokefMonth,
 			TokefYear,
 			YearSegment,
-			PackId,
+			PackIdLen,
+			PackIdLoc,
 			PackQTY,
 			PackageSug,
 		};
@@ -281,8 +288,8 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 
 		this.openNewBarcodeProductDrawer(payload);
 	}
-
-	async handleAfterHttpRequest(res: ResponseFromExpress<LikutBarcodeDefinition>, resolve: (value: void | PromiseLike<void>) => void, reject: (reason?: any) => void) {
+	// SQLResponse<LikutBarcodeDefinition>[] | SQLError
+	async handleAfterHttpRequest(res: SQLResponse<LikutBarcodeDefinition>[] | SQLError, resolve: (value: void | PromiseLike<void>) => void, reject: (reason?: any) => void) {
 		this._loading.changeLoadingStatuses({ isLoading: false });
 
 		if (res === 'ConnectionError' || res === 'RequestError') {
@@ -296,8 +303,8 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 		this.selectedBarcodeDefinitionID = null;
 		this.isEdittingBarcodeDefinition = false;
 
-		this.definitions$.next(res.recordset);
-		this._likutScan.updateStorage({ barcodeDefinitions: res.recordset });
+		this.definitions$.next(res[res.length - 1].recordset);
+		this._likutScan.updateStorage({ barcodeDefinitions: res[res.length - 1].recordset });
 		resolve();
 	}
 
@@ -319,6 +326,17 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 		this._bottomPopup.show(msg, { action: '' });
 
 		this.isLoadingProgressBarShowing = false;
+	}
+
+	initiateListeners() {
+		this._barcode
+			.createBarcodeStream()
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: barcode => {
+					this.form.controls.BarcodeLen.setValue(barcode.length);
+				},
+			});
 	}
 
 	BackToDohot() {

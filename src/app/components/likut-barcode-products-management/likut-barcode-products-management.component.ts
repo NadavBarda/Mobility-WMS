@@ -3,7 +3,7 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { Router, ActivatedRoute } from '@angular/router';
 import { LikutBarcodeDefinition, LikutProductBarcode, LikutProductBarcodePayload } from '@interfaces/likut';
-import { ResponseFromExpress } from '@interfaces/SQL-interfaces';
+import { ResponseFromExpress, SQLError, SQLResponse } from '@interfaces/SQL-interfaces';
 import { AllProductsLikut } from '@interfaces/SQL-morning-responses';
 import { BarcodeService } from '@services/barcode.service';
 import { BottomPopupService } from '@services/bottom-popup.service';
@@ -40,7 +40,6 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 	private router = inject(Router);
 	private fb = inject(FormBuilder);
 	private _products = inject(ProductsService);
-	private acr = inject(ActivatedRoute);
 	private _loading = inject(LoadingService);
 	private _bottomPopup = inject(BottomPopupService);
 	private _likutScan = inject(LikutScanService);
@@ -119,6 +118,8 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 
 		this.setupBarcodeListener();
 
+		this.setupFormListeners();
+
 		this.getInitialData();
 	}
 
@@ -140,10 +141,10 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 	}
 
 	async handleRefreshBarcodes() {
-		if (!this._likutScan.barcodeDefinitions$.value?.length || !this._likutScan.barcodeToProducts$.value?.length) {
-			await this._likutScan.handleGetBarcodeDefinitions(this.destroy$);
-			await this._likutScan.handleGetBarcodeToProducts(this.destroy$);
-		}
+		// if (!this._likutScan.barcodeDefinitions$.value?.length || !this._likutScan.barcodeToProducts$.value?.length) {
+		await this._likutScan.handleGetBarcodeDefinitions(this.destroy$);
+		await this._likutScan.handleGetBarcodeToProducts(this.destroy$);
+		// }
 
 		this.products$.next(this._likutScan.barcodeToProducts$.value);
 		this.definitions$.next(this._likutScan.barcodeDefinitions$.value);
@@ -267,7 +268,7 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		this.openNewBarcodeProductDrawer({ ...values });
 	}
 
-	async handleAfterHttpRequest(res: ResponseFromExpress<LikutProductBarcode>, resolve: (value: void | PromiseLike<void>) => void, reject: (reason?: any) => void) {
+	async handleAfterHttpRequest(res: SQLResponse<LikutProductBarcode>[] | SQLError, resolve: (value: void | PromiseLike<void>) => void, reject: (reason?: any) => void) {
 		this._loading.changeLoadingStatuses({ isLoading: false });
 
 		if (res === 'ConnectionError' || res === 'RequestError') {
@@ -281,8 +282,8 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		this.selectedBarcodeProductID = null;
 		this.isEdittingBarcodeProduct = false;
 
-		this.products$.next(res.recordset);
-		this._likutScan.updateStorage({ barcodeToProducts: res.recordset });
+		this.products$.next(res[res.length - 1].recordset);
+		this._likutScan.updateStorage({ barcodeToProducts: res[res.length - 1].recordset });
 		resolve();
 	}
 
@@ -296,7 +297,7 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		if (action === 'delete' && !(e instanceof MatButtonToggleChange)) {
 			try {
 				await this.handleDeleteProduct(rowID);
-				msg = 'התראה נמחקה בהצלחה';
+				msg = 'פריט נמחק בהצלחה';
 				this.updateSuccess = false;
 			} catch (error) {}
 		}
@@ -326,6 +327,16 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		}
 
 		console.log(generateDummyBarcodeFromDefinition(definition));
+	}
+
+	setupFormListeners() {
+		this.form.controls.productID.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(value => {
+			if (!value) return;
+
+			value = value.replaceAll(this._barcode.barcodePrefixCharacter, '').replaceAll(this._barcode.barcodeSuffixCharacter, '');
+
+			this.form.controls.productID.setValue(value, { emitEvent: false });
+		});
 	}
 
 	setupBarcodeListener() {
