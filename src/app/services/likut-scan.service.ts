@@ -25,6 +25,7 @@ import { translateDateForSQLServer } from '@utils/date_functions/SQL_ISO_adapter
 import { DuplicationError, ValidationError } from '@utils/Errors';
 import { StoreService } from './store.service';
 import { LikutTaskManuallyAddScanComponent } from '@components/likut-task/likut-task-manually-add-scan/likut-task-manually-add-scan.component';
+import { SQLError, SQLResponse } from '@interfaces/SQL-interfaces';
 
 @Injectable({
 	providedIn: 'root',
@@ -464,28 +465,30 @@ export class LikutScanService {
 		return this._ss.get<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products`);
 	}
 
+	// TODO add correct types, extract _ss methods
+
 	postProduct(body: LikutProductBarcodePayload) {
-		return this._ss.post<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products`, body);
+		return this._ss.post<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products`, body) as unknown as Observable<SQLResponse<LikutProductBarcode>[] | SQLError>;
 	}
 
 	patchProduct(id: number, body: LikutProductBarcodePayload) {
-		return this._ss.patch<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products/${id}`, body);
+		return this._ss.patch<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products/${id}`, body) as unknown as Observable<SQLResponse<LikutProductBarcode>[] | SQLError>;
 	}
 
 	deleteProduct(id: number) {
-		return this._ss.delete(`${this.pathEntry}/barcode-to-products/${id}`);
+		return this._ss.delete(`${this.pathEntry}/barcode-to-products/${id}`) as unknown as Observable<SQLResponse<LikutProductBarcode>[] | SQLError>;
 	}
 
 	postBarcodeDefinition(body: LikutBarcodeDefinitionPayload) {
-		return this._ss.post<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions`, body);
+		return this._ss.post<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions`, body) as unknown as Observable<SQLResponse<LikutBarcodeDefinition>[] | SQLError>;
 	}
 
 	patchBarcodeDefinition(id: number, body: LikutBarcodeDefinitionPayload) {
-		return this._ss.patch<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions/${id}`, body);
+		return this._ss.patch<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions/${id}`, body) as unknown as Observable<SQLResponse<LikutBarcodeDefinition>[] | SQLError>;
 	}
 
 	deleteBarcodeDefinition(id: number) {
-		return this._ss.delete<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions/${id}`);
+		return this._ss.delete<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions/${id}`) as unknown as Observable<SQLResponse<LikutBarcodeDefinition>[] | SQLError>;
 	}
 }
 

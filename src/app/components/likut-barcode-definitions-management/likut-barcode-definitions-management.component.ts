@@ -3,7 +3,7 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { Router, ActivatedRoute } from '@angular/router';
 import { LikutBarcodeDefinition, LikutProductBarcode, LikutBarcodeDefinitionPayload } from '@interfaces/likut';
-import { ResponseFromExpress } from '@interfaces/SQL-interfaces';
+import { ResponseFromExpress, SQLError, SQLResponse } from '@interfaces/SQL-interfaces';
 import { AllProductsLikut } from '@interfaces/SQL-morning-responses';
 import { BottomPopupService } from '@services/bottom-popup.service';
 import { LikutScanService } from '@services/likut-scan.service';
@@ -284,8 +284,8 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 
 		this.openNewBarcodeProductDrawer(payload);
 	}
-
-	async handleAfterHttpRequest(res: ResponseFromExpress<LikutBarcodeDefinition>, resolve: (value: void | PromiseLike<void>) => void, reject: (reason?: any) => void) {
+	// SQLResponse<LikutBarcodeDefinition>[] | SQLError
+	async handleAfterHttpRequest(res: SQLResponse<LikutBarcodeDefinition>[] | SQLError, resolve: (value: void | PromiseLike<void>) => void, reject: (reason?: any) => void) {
 		this._loading.changeLoadingStatuses({ isLoading: false });
 
 		if (res === 'ConnectionError' || res === 'RequestError') {
@@ -299,8 +299,8 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 		this.selectedBarcodeDefinitionID = null;
 		this.isEdittingBarcodeDefinition = false;
 
-		this.definitions$.next(res.recordset);
-		this._likutScan.updateStorage({ barcodeDefinitions: res.recordset });
+		this.definitions$.next(res[res.length - 1].recordset);
+		this._likutScan.updateStorage({ barcodeDefinitions: res[res.length - 1].recordset });
 		resolve();
 	}
 

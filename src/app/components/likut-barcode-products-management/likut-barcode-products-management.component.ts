@@ -3,7 +3,7 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { Router, ActivatedRoute } from '@angular/router';
 import { LikutBarcodeDefinition, LikutProductBarcode, LikutProductBarcodePayload } from '@interfaces/likut';
-import { ResponseFromExpress } from '@interfaces/SQL-interfaces';
+import { ResponseFromExpress, SQLError, SQLResponse } from '@interfaces/SQL-interfaces';
 import { AllProductsLikut } from '@interfaces/SQL-morning-responses';
 import { BarcodeService } from '@services/barcode.service';
 import { BottomPopupService } from '@services/bottom-popup.service';
@@ -267,7 +267,7 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		this.openNewBarcodeProductDrawer({ ...values });
 	}
 
-	async handleAfterHttpRequest(res: ResponseFromExpress<LikutProductBarcode>, resolve: (value: void | PromiseLike<void>) => void, reject: (reason?: any) => void) {
+	async handleAfterHttpRequest(res: SQLResponse<LikutProductBarcode>[] | SQLError, resolve: (value: void | PromiseLike<void>) => void, reject: (reason?: any) => void) {
 		this._loading.changeLoadingStatuses({ isLoading: false });
 
 		if (res === 'ConnectionError' || res === 'RequestError') {
@@ -281,8 +281,8 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		this.selectedBarcodeProductID = null;
 		this.isEdittingBarcodeProduct = false;
 
-		this.products$.next(res.recordset);
-		this._likutScan.updateStorage({ barcodeToProducts: res.recordset });
+		this.products$.next(res[res.length - 1].recordset);
+		this._likutScan.updateStorage({ barcodeToProducts: res[res.length - 1].recordset });
 		resolve();
 	}
 
