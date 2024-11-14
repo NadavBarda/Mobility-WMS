@@ -29,7 +29,8 @@ const formDefaultValue = {
 	TokefMonth: null,
 	TokefYear: null,
 	YearSegment: null,
-	PackId: null,
+	PackIdLen: null,
+	PackIdLoc: null,
 	PackQTY: null,
 	PackageSug: null,
 };
@@ -63,7 +64,8 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 		TokefMonth: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
 		TokefYear: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
 		YearSegment: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(2), Validators.max(4)]],
-		PackId: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
+		PackIdLoc: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
+		PackIdLen: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
 		PackQTY: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
 		PackageSug: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
 	});
@@ -76,7 +78,7 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 				...definition,
 				hasTokef: Boolean(definition.TokefDay && definition.TokefMonth && definition.TokefYear && definition.YearSegment),
 				hasQuantity: Boolean(definition.QtyLoc && definition.QtyLen && definition.QtyDot),
-				hasPackQuantity: Boolean(definition.PackId && definition.PackQTY && definition.PackageSug),
+				hasPackQuantity: Boolean(definition.PackIdLen && definition.PackIdLoc && definition.PackQTY && definition.PackageSug),
 			})),
 		),
 	);
@@ -173,7 +175,7 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 		this.form.markAllAsTouched();
 		if (this.form.invalid) return;
 
-		const { BarcodeLen, BarcodeName, MakatLoc, MakatLen, QtyLoc, QtyLen, QtyDot, TokefDay, TokefMonth, TokefYear, YearSegment, PackId, PackQTY, PackageSug } = this.form.value;
+		const { BarcodeLen, BarcodeName, MakatLoc, MakatLen, QtyLoc, QtyLen, QtyDot, TokefDay, TokefMonth, TokefYear, YearSegment, PackIdLen, PackIdLoc, PackQTY, PackageSug } = this.form.value;
 
 		const body: LikutBarcodeDefinitionPayload = {
 			BarcodeName,
@@ -187,7 +189,8 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 			TokefMonth,
 			TokefYear,
 			YearSegment,
-			PackId,
+			PackIdLen,
+			PackIdLoc,
 			PackQTY,
 			PackageSug,
 		};

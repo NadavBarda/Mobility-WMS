@@ -53,7 +53,9 @@
 										</ng-container>
 									</td>
 									<td class="report-table__table-body-name">
-										<ng-container *ngIf="def.hasPackQuantity; else noTableDataBlock"> {{ def.PackId }} - {{ def.PackQTY }} - {{ def.PackageSug }} </ng-container>
+										<ng-container *ngIf="def.hasPackQuantity; else noTableDataBlock">
+											{{ def.PackIdLoc }} - {{ def.PackIdLoc + def.PackIdLen }} / {{ def.PackQTY }} / {{ def.PackageSug }}
+										</ng-container>
 									</td>
 
 									<td class="report-table__table-body-name bold text-align-center">
@@ -160,8 +162,13 @@
 									<mat-error>שדה אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field color="primary">
-									<mat-label>מזהה אריזה</mat-label>
-									<input matInput placeholder="מזהה אריזה" type="text" formControlName="PackId" inputmode="numeric" />
+									<mat-label>מיקום מזהה אריזה</mat-label>
+									<input matInput placeholder="מיקום מזהה אריזה" type="text" formControlName="PackIdLoc" inputmode="numeric" />
+									<mat-error>שדה אינו תקין</mat-error>
+								</mat-form-field>
+								<mat-form-field color="primary">
+									<mat-label>אורך מזהה אריזה</mat-label>
+									<input matInput placeholder="אורך מזהה אריזה" type="text" formControlName="PackIdLen" inputmode="numeric" />
 									<mat-error>שדה אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field color="primary">

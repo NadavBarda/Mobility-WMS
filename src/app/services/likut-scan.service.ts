@@ -262,7 +262,7 @@ export class LikutScanService {
 	}): LikutBarcodeScanItem {
 		const { barcode, definition, barcodeToProduct, source, forceAddToTask } = payload;
 		const { ProductId } = barcodeToProduct;
-		const { PackageSug, QtyDot, QtyLen, QtyLoc, PackQTY, PackId } = definition;
+		const { PackageSug, QtyDot, QtyLen, QtyLoc, PackQTY } = definition;
 
 		let quantity = this.barcodeToQuantity({ barcode, location: QtyLoc, length: QtyLen, dot: QtyDot });
 		let packQuantity = this.barcodeToQuantity({ barcode, location: PackQTY, length: 1, dot: 1 }) || 1;
@@ -283,6 +283,8 @@ export class LikutScanService {
 		const timestamp = Date.now();
 
 		const scanNum = this.likutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
+
+		const packId = this.barcodeToPackId({ barcode, definition });
 
 		const scanItem: LikutBarcodeScanItem = {
 			packQty: packQuantity,
@@ -410,6 +412,18 @@ export class LikutScanService {
 		return res;
 	}
 
+	barcodeToPackId(payload: { barcode: string; definition: LikutBarcodeDefinition }): number | null {
+		const { barcode, definition } = payload;
+		const { PackIdLen, PackIdLoc } = definition;
+		if (!PackIdLen || !PackIdLoc) return null;
+
+		const loc = PackIdLoc - 1;
+
+		const sliced = barcode.slice(loc, loc + PackIdLen);
+
+		return sliced ? Number(sliced) : null;
+	}
+
 	addCustomBarcodeScan({ task, quantity, source, barcode }: { task: LikutSubSQL; quantity: number; source: ScanHistoryOriginSource; barcode: string }) {
 		const { ProductId, TeudaNum, TeudaLineNum, Eitur } = task;
 		const scanNum = this.likutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
@@ -478,7 +492,7 @@ export class LikutScanService {
 export function generateDummyBarcodeFromDefinition(definition: LikutBarcodeDefinition, product?: LikutProductBarcode): string {
 	const barcode = Array.from({ length: definition.BarcodeLen }).map(() => '0');
 
-	const { BarcodeLen, MakatLen, MakatLoc, QtyLoc, QtyLen, QtyDot, TokefDay, TokefMonth, TokefYear, YearSegment, PackQTY, PackId, PackageSug } = definition;
+	const { BarcodeLen, MakatLen, MakatLoc, QtyLoc, QtyLen, QtyDot, TokefDay, TokefMonth, TokefYear, YearSegment, PackQTY, PackIdLen, PackIdLoc, PackageSug } = definition;
 
 	if (MakatLen && MakatLoc) {
 		for (let i = 0; i < MakatLen; i++) {
@@ -511,9 +525,10 @@ export function generateDummyBarcodeFromDefinition(definition: LikutBarcodeDefin
 		barcode[PackQTY - 1] = '1';
 	}
 
-	if (PackId) {
-		// TODO logic for this will be added later
-		barcode[PackId - 1] = '1';
+	if (PackIdLen && PackIdLoc) {
+		for (let i = 0; i < PackIdLen; i++) {
+			barcode[PackIdLoc - 1 + i] = '4';
+		}
 	}
 
 	if (PackageSug) {

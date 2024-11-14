@@ -667,27 +667,16 @@ export type LikutBarcodeDefinition = {
 	TokefMonth: number | null;
 	TokefYear: number | null;
 	YearSegment: number | null;
-	PackId: number | null;
+	PackIdLoc: number | null;
+	PackIdLen: number | null;
 	PackQTY: number | null;
 	PackageSug: number | null;
 };
 
-export type LikutBarcodeDefinitionPayload = {
-	BarcodeName: string;
-	BarcodeLen: number;
-	MakatLoc: number;
-	MakatLen: number;
-	QtyLoc?: number;
-	QtyLen?: number;
-	QtyDot?: number;
-	TokefDay?: number;
-	TokefMonth?: number;
-	TokefYear?: number;
-	YearSegment?: number;
-	PackId?: number;
-	PackQTY?: number;
-	PackageSug?: number;
-};
+type RequiredLikutBarcodeDefinition = Required<Pick<LikutBarcodeDefinition, 'BarcodeName' | 'BarcodeLen' | 'MakatLoc' | 'MakatLen'>>;
+type OptionalLikutBarcodeDefinition = Partial<Omit<LikutBarcodeDefinition, 'BarcodeName' | 'BarcodeLen' | 'MakatLoc' | 'MakatLen' | 'Id'>>;
+
+export type LikutBarcodeDefinitionPayload = RequiredLikutBarcodeDefinition & OptionalLikutBarcodeDefinition;
 
 export type LikutProductBarcode = {
 	RowID: number;
