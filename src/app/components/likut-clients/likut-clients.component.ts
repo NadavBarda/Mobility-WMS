@@ -845,13 +845,14 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	buildAllLikutTeudotObject(buildAllClients = false) {
+		const onlyDocnum = this._likut.groupOnlyByID;
 		this.allTeudotNewRouteObject$.next(
 			this.allTeudotNewRoute.reduce((p, c) => {
 				if (buildAllClients) {
 					this.buildClientNameAndID(c);
 				}
 
-				const displaySeparator = getTaskIdentifier({ mode: 'likut', task: c });
+				const displaySeparator = getTaskIdentifier({ mode: 'likut', task: c, onlyDocnum });
 
 				p[displaySeparator] ||= {};
 				p[displaySeparator][c.TeudaNum] = c;
@@ -1841,6 +1842,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	handleLikutScannerFunctionality() {
 		if (!this.isLikutScannerActive || !this.isLikut) return;
 
+		const onlyDocnum = this._likut.groupOnlyByID;
+
 		this._barcode
 			.createBarcodeStream()
 			.pipe(takeUntil(this.destroy$))
@@ -1848,7 +1851,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				const likutmainTask = this.allTeudotNewRoute.find(task => task.TeudaNum === barcodeScan || task.ID === barcodeScan);
 
 				if (likutmainTask) {
-					const task = this.allTeudotNewRouteObject$.value[getTaskIdentifier({ mode: 'likut', task: likutmainTask })];
+					const task = this.allTeudotNewRouteObject$.value[getTaskIdentifier({ mode: 'likut', task: likutmainTask, onlyDocnum })];
 					const firstTeudaNum = Object.keys(task)[0];
 					this.handleClicked(
 						this.allTeudotNewRouteTeudotDisplay$.value.find(t => Object.values(t.teudot).find(teuda => teuda.TeudaNum === firstTeudaNum)),
