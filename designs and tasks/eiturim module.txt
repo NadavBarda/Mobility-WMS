@@ -1,0 +1,19 @@
+A       |01    |01    |01     |01
+Zone|Aisle|Rack|Level|Placements
+
+calculate every possible combination based on input
+
+loop rack > loop level > loop placements
+
+Eiturim_Input
+Zone A 
+Isle 01 (שורה)
+Rack 01 - 18 (מדף)
+Level (גובה מקסימלי) 3
+Placements (כמות מיקומים לrack)
+
+
+להכניס לטבלה חדשה Eiturim
+Eitur nvarchar(100)
+
+
