@@ -8,6 +8,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, TitleStrategy } from '@angular/router';
 import { Product2 } from '@interfaces/all-products';
 import { generateDummyBarcodeFromDefinition, LikutScanService } from '@services/likut-scan.service';
+import { DuplicationError } from '@utils/Errors';
 import { compress, decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan, take } from 'rxjs';
 import { LikutSubSQL, LikutKabalaSubSQL, LStatuses, LikutProductBarcodeWithDefinition, scanHistoryOriginSource } from 'src/app/Interfaces/likut';
@@ -205,6 +206,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			if (this._likut.isCheckerAgent) {
 				return Object.values(this.checkboxState).filter(value => value).length;
 			}
+			// TODO see if can be combined with the other if statement, likutqty and likutpackqty are checked in the same way
 			if (allScans.length) {
 				const activeProducts = new Set(allScans.map(scan => scan.productId));
 				return products.filter(product => product.likut.LikutQty > 0 || product.likut.LikutPackQty > 0 || activeProducts.has(product.likut.ProductId || '')).length;
@@ -2008,13 +2010,19 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					return;
 				}
 
-				const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({
-					barcode: barcodeScan,
-					productWithBarcodeDefinitions: this.relevantBarcodeDefinitions,
-					source: scanHistoryOriginSource.mainScreen_BarcodeStream,
-				});
-
-				if (scanItem) return;
+				try {
+					const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({
+						barcode: barcodeScan,
+						productWithBarcodeDefinitions: this.relevantBarcodeDefinitions,
+						source: scanHistoryOriginSource.mainScreen_BarcodeStream,
+					});
+					if (scanItem) return;
+				} catch (err) {
+					if (err instanceof DuplicationError) {
+						this._bottomPopup.show(`לא ניתן להוסיף אריזה זאת שוב`);
+						return;
+					}
+				}
 
 				if (this.canAddNewItemsAsMelaket) {
 					const definitions = this._likutScan.getBarcodesDefinitions([], { shouldFilterByRelevantTask: false });

@@ -22,7 +22,7 @@ import { BehaviorSubject, catchError, combineLatest, map, Observable, takeUntil,
 import { LikutService } from './likut.service';
 import { v4 } from 'uuid';
 import { translateDateForSQLServer } from '@utils/date_functions/SQL_ISO_adapter';
-import { ValidationError } from '@utils/Errors';
+import { DuplicationError, ValidationError } from '@utils/Errors';
 import { StoreService } from './store.service';
 import { LikutTaskManuallyAddScanComponent } from '@components/likut-task/likut-task-manually-add-scan/likut-task-manually-add-scan.component';
 
@@ -223,12 +223,17 @@ export class LikutScanService {
 		const { definition, productWithBarcode } = productWithBarcodeDefinition;
 		try {
 			const scanInfo = this.translateBarcodeToScanInfo({ barcode, definition, barcodeToProduct: productWithBarcode, source });
+
+			this.validatePackageIDDuplication(scanInfo);
 			this.likutBarcodeScans$.next([scanInfo, ...this.likutBarcodeScans$.value]);
 			return scanInfo;
 		} catch (error) {
 			if (error instanceof ValidationError) {
 				console.error('Error in adding barcode scan to history:', error);
 				return null;
+			}
+			if (error instanceof DuplicationError) {
+				throw error;
 			}
 			console.error('Unkown error:', error);
 			return null;
@@ -302,6 +307,17 @@ export class LikutScanService {
 
 		return { ...scanItem, rowId, eitur, teudanum };
 	}
+
+	validatePackageIDDuplication(scanItem: LikutBarcodeScanItem): void {
+		const { packId, productId } = scanItem;
+
+		if (!packId) return;
+
+		if (this.likutBarcodeScans$.value.some(scan => scan.packId === packId && scan.productId === productId)) {
+			throw new DuplicationError('package id already scanned');
+		}
+	}
+
 	handleGetTeudaLineNumFromOpenedTaskLikutSub(scanItem: LikutBarcodeScanItem): { TeudaLineNum: string; TeudaNum: string } {
 		const { productId } = scanItem;
 		const relevantProducts = this._likut.likutOpenedNewRoutesState.sub.filter(product => product.ProductId === productId);
