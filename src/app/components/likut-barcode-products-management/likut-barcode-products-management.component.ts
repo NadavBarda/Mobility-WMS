@@ -140,10 +140,10 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 	}
 
 	async handleRefreshBarcodes() {
-		if (!this._likutScan.barcodeDefinitions$.value?.length || !this._likutScan.barcodeToProducts$.value?.length) {
-			await this._likutScan.handleGetBarcodeDefinitions(this.destroy$);
-			await this._likutScan.handleGetBarcodeToProducts(this.destroy$);
-		}
+		// if (!this._likutScan.barcodeDefinitions$.value?.length || !this._likutScan.barcodeToProducts$.value?.length) {
+		await this._likutScan.handleGetBarcodeDefinitions(this.destroy$);
+		await this._likutScan.handleGetBarcodeToProducts(this.destroy$);
+		// }
 
 		this.products$.next(this._likutScan.barcodeToProducts$.value);
 		this.definitions$.next(this._likutScan.barcodeDefinitions$.value);
