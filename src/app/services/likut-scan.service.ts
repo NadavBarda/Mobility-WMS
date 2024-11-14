@@ -290,7 +290,7 @@ export class LikutScanService {
 			packQty: packQuantity,
 			tokef,
 			packageSug: PackageSug,
-			packId: PackId,
+			packId,
 			productId: ProductId,
 			qty: quantity,
 			rowId: '0',
