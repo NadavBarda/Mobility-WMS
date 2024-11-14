@@ -156,6 +156,7 @@ export class LikutService {
 	refreshStockOnTaskEntry = false;
 	getBarcodeFromSubTable = false;
 	showTeudaItemRemark = false;
+	groupOnlyByID = false;
 
 	hasScannerBehavior = false;
 
@@ -331,6 +332,8 @@ export class LikutService {
 		this.hasScannerBehavior = this._ss.CustomerInformation.LikutScanner !== '0';
 
 		this.showTeudaItemRemark = this._ss.CustomerInformation.LikutItemRemark === '1';
+
+		this.groupOnlyByID = this._ss.CustomerInformation.LikutGroupOnlyByID === '1';
 	}
 
 	private replaceTextForLikut() {
