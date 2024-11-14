@@ -1561,6 +1561,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this._bottomPopup.show(`${this._text.store.barcodeNotFound[0]} ${barcode} ${this._text.store.barcodeNotFound[1]}`, { action: '' });
 	}
 
+	openSnackbarForDuplicatePackageID() {
+		this._bottomPopup.show(`לא ניתן להוסיף אריזה זאת שוב`);
+	}
+
 	populateCheckboxState(mode: 'truckLoading' | 'likutNewRoutes' | 'likutMekabel') {
 		// this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value]);
 		// this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
@@ -2019,7 +2023,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					if (scanItem) return;
 				} catch (err) {
 					if (err instanceof DuplicationError) {
-						this._bottomPopup.show(`לא ניתן להוסיף אריזה זאת שוב`);
+						this.openSnackbarForDuplicatePackageID();
 						return;
 					}
 				}
