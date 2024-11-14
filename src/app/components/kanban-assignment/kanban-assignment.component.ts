@@ -814,6 +814,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	buildAllTasksObject() {
 		const onlyDocnumTruckDistribution = this._truckDistribution.parametersRecord.groupOnlyByDocNum;
 		const onlyDocnumTruckLoading = this._truckLoading.parametersRecord.groupOnlyByDocNum;
+		const onlyDocnumLikut = this._likut.groupOnlyByID;
 		switch (this.pageMode$.value) {
 			case 'truck-distribution':
 				this.allTruckDistributionTeudotObject$.next(
@@ -843,7 +844,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 			case 'likut':
 				this.allLikutTeudotObject$.next(
 					this.allLikutTeudot.reduce((p, c) => {
-						const identifier = getTaskIdentifier({ mode: 'likut', task: c });
+						const identifier = getTaskIdentifier({ mode: 'likut', task: c, onlyDocnum: onlyDocnumLikut });
 
 						p[identifier] ||= {};
 						p[identifier][c.TeudaNum] = c;
