@@ -5,6 +5,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { LikutBarcodeDefinition, LikutProductBarcode, LikutBarcodeDefinitionPayload } from '@interfaces/likut';
 import { ResponseFromExpress, SQLError, SQLResponse } from '@interfaces/SQL-interfaces';
 import { AllProductsLikut } from '@interfaces/SQL-morning-responses';
+import { BarcodeService } from '@services/barcode.service';
 import { BottomPopupService } from '@services/bottom-popup.service';
 import { LikutScanService } from '@services/likut-scan.service';
 import { LoadingService } from '@services/loading.service';
@@ -13,7 +14,7 @@ import { StoreService } from '@services/store.service';
 import { TextService } from '@services/text.service';
 import { MAXIMUM_PACK_QUANTITY } from '@utils/constants-products';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, Subject, map } from 'rxjs';
+import { BehaviorSubject, Subject, map, takeUntil } from 'rxjs';
 
 type BarcodeDefinitionDisplay = LikutBarcodeDefinition & { hasTokef: boolean; hasQuantity: boolean; hasPackQuantity: boolean };
 
@@ -48,6 +49,7 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 	private _loading = inject(LoadingService);
 	private _bottomPopup = inject(BottomPopupService);
 	private _likutScan = inject(LikutScanService);
+	private _barcode = inject(BarcodeService);
 
 	constructor() {}
 	form = this.fb.nonNullable.group({
@@ -123,6 +125,8 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 		} else {
 			this.router.navigate(['login']);
 		}
+
+		this.initiateListeners();
 
 		this.getInitialData();
 	}
@@ -322,6 +326,17 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 		this._bottomPopup.show(msg, { action: '' });
 
 		this.isLoadingProgressBarShowing = false;
+	}
+
+	initiateListeners() {
+		this._barcode
+			.createBarcodeStream()
+			.pipe(takeUntil(this.destroy$))
+			.subscribe({
+				next: barcode => {
+					this.form.controls.BarcodeLen.setValue(barcode.length);
+				},
+			});
 	}
 
 	BackToDohot() {
