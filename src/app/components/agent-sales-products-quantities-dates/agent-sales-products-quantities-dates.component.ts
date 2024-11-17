@@ -687,7 +687,6 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 					return;
 				}
 
-
 				this.clientChosen = client;
 
 				this.BizoimTeudot$.next(res.recordset);

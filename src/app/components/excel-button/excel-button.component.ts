@@ -17,7 +17,7 @@ export class ExcelButtonComponent {
 	@Input() hideText?: boolean;
 	@Input() tableQuerySelector?: string;
 
-	@Output() clicked = new EventEmitter<void>();
+	@Output() readonly clicked = new EventEmitter<void>();
 
 	private _excel = inject(ExcelService);
 

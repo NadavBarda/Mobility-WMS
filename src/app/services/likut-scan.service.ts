@@ -303,8 +303,23 @@ export class LikutScanService {
 			source,
 			originalBarcode: barcode,
 		};
+		let rowId: string, teudanum: string;
 
-		const { TeudaLineNum: rowId, TeudaNum: teudanum } = this.handleGetTeudaLineNumFromOpenedTaskLikutSub(scanItem);
+		if (this._likut.likutOpenedNewRoutesState.sub.length) {
+			const { TeudaLineNum, TeudaNum } = this.handleGetTeudaLineNumFromOpenedTaskLikutSub(scanItem);
+			rowId = TeudaLineNum;
+			teudanum = TeudaNum;
+		}
+
+		if (this._likut.likutMekabelOpenedState.main.rows.length) {
+			const { TeudaLineNum, TeudaNum } = this.handleGetTeudaLineNumFromOpenedTaskLikutSubKabala(scanItem);
+			rowId = TeudaLineNum;
+			teudanum = TeudaNum;
+		}
+
+		if (!rowId || !teudanum) {
+			throw new ValidationError('no rowId or teudanum found');
+		}
 
 		const eitur = this._likut.likutOpenedNewRoutesState.sub.find(product => String(product.TeudaLineNum) === String(rowId))?.Eitur || null;
 
@@ -324,6 +339,7 @@ export class LikutScanService {
 	handleGetTeudaLineNumFromOpenedTaskLikutSub(scanItem: LikutBarcodeScanItem): { TeudaLineNum: string; TeudaNum: string } {
 		const { productId } = scanItem;
 		const relevantProducts = this._likut.likutOpenedNewRoutesState.sub.filter(product => product.ProductId === productId);
+
 		if (!relevantProducts.length) {
 			throw new ValidationError('no relevant products found');
 		}
@@ -373,6 +389,19 @@ export class LikutScanService {
 			return { TeudaLineNum: String(TeudaLineNum), TeudaNum };
 		}
 		throw new ValidationError('item with no quantities found');
+	}
+
+	handleGetTeudaLineNumFromOpenedTaskLikutSubKabala(scanItem: LikutBarcodeScanItem): { TeudaLineNum: string; TeudaNum: string } {
+		// no duplicates in kabala, so no need to check for quantities, just return the first product found
+		const { productId } = scanItem;
+		const relevantProducts = this._likut.likutMekabelOpenedState.main.rows.find(product => product.ProductId === productId);
+
+		if (!relevantProducts) {
+			throw new ValidationError('no relevant products found');
+		}
+
+		const { TeudaLineNum, TeudaNum } = relevantProducts;
+		return { TeudaLineNum: String(TeudaLineNum), TeudaNum };
 	}
 
 	barcodeToMakat(payload: { barcode: string; definition: LikutBarcodeDefinition }): string | null {
@@ -425,7 +454,7 @@ export class LikutScanService {
 		return sliced ? Number(sliced) : null;
 	}
 
-	addCustomBarcodeScan({ task, quantity, source, barcode }: { task: LikutSubSQL; quantity: number; source: ScanHistoryOriginSource; barcode: string }) {
+	addCustomBarcodeScan({ task, quantity, source, barcode }: { task: LikutSubSQL | LikutKabalaSubSQL; quantity: number; source: ScanHistoryOriginSource; barcode: string }) {
 		const { ProductId, TeudaNum, TeudaLineNum, Eitur } = task;
 		const scanNum = this.likutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
 		const timestamp = Date.now();
@@ -468,27 +497,27 @@ export class LikutScanService {
 	// TODO add correct types, extract _ss methods
 
 	postProduct(body: LikutProductBarcodePayload) {
-		return this._ss.post<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products`, body) as unknown as Observable<SQLResponse<LikutProductBarcode>[] | SQLError>;
+		return this._ss.post<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products`, body);
 	}
 
 	patchProduct(id: number, body: LikutProductBarcodePayload) {
-		return this._ss.patch<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products/${id}`, body) as unknown as Observable<SQLResponse<LikutProductBarcode>[] | SQLError>;
+		return this._ss.patch<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products/${id}`, body);
 	}
 
 	deleteProduct(id: number) {
-		return this._ss.delete(`${this.pathEntry}/barcode-to-products/${id}`) as unknown as Observable<SQLResponse<LikutProductBarcode>[] | SQLError>;
+		return this._ss.delete<LikutProductBarcode>(`${this.pathEntry}/barcode-to-products/${id}`);
 	}
 
 	postBarcodeDefinition(body: LikutBarcodeDefinitionPayload) {
-		return this._ss.post<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions`, body) as unknown as Observable<SQLResponse<LikutBarcodeDefinition>[] | SQLError>;
+		return this._ss.post<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions`, body);
 	}
 
 	patchBarcodeDefinition(id: number, body: LikutBarcodeDefinitionPayload) {
-		return this._ss.patch<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions/${id}`, body) as unknown as Observable<SQLResponse<LikutBarcodeDefinition>[] | SQLError>;
+		return this._ss.patch<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions/${id}`, body);
 	}
 
 	deleteBarcodeDefinition(id: number) {
-		return this._ss.delete<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions/${id}`) as unknown as Observable<SQLResponse<LikutBarcodeDefinition>[] | SQLError>;
+		return this._ss.delete<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions/${id}`);
 	}
 }
 

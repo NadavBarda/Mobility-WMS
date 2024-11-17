@@ -10,7 +10,7 @@ import { Product2 } from '@interfaces/all-products';
 import { generateDummyBarcodeFromDefinition, LikutScanService } from '@services/likut-scan.service';
 import { DuplicationError } from '@utils/Errors';
 import { compress, decompress } from 'lz-string';
-import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan, take } from 'rxjs';
+import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan, take, merge } from 'rxjs';
 import { LikutSubSQL, LikutKabalaSubSQL, LStatuses, LikutProductBarcodeWithDefinition, scanHistoryOriginSource } from 'src/app/Interfaces/likut';
 import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
 import { TruckDistributionSubOpened, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
@@ -44,7 +44,7 @@ export type ProductDisplayLikutOrTruck = ProductDisplay | LikutProductDisplayNew
 
 export type LikutProductDisplayNewRoute = ProductDisplayBase & { likut: LikutSubSQL; opened?: boolean; mismatchedQuantitiesToShowChecker?: boolean };
 
-type LikutMekabelDisplay = { likut: LikutKabalaSubSQL; opened?: boolean; matchesSearch?: boolean };
+export type LikutMekabelDisplay = { likut: LikutKabalaSubSQL; opened?: boolean; matchesSearch?: boolean };
 
 @Component({
 	selector: 'app-likut-task',
@@ -127,6 +127,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	currentlyEdittedTaskLikutMekabel: LikutMekabelDisplay;
 
 	currentlyEdittedLikutTask$ = new BehaviorSubject<LikutProductDisplayNewRoute | null>(null);
+	currentlyEdittedLikutMekabelTask$ = new BehaviorSubject<LikutMekabelDisplay | null>(null);
 
 	isLocal = !environment.production;
 
@@ -149,10 +150,14 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	melaketProductToBeDeleted$ = new BehaviorSubject<LikutProductDisplayNewRoute | null>(null);
 	isDeleteProductPopupShown$ = combineLatest([this.productToBeDeleted$, this.melaketProductToBeDeleted$]).pipe(map(values => values.some(value => !!value)));
 	//likut-scan
-	totalScanQuantityForCurrentItem$ = combineLatest([this.isEditQuantityPopupShown$, this._likutScan.likutBarcodeScans$, this.currentlyEdittedLikutTask$]).pipe(
+	totalScanQuantityForCurrentItem$ = combineLatest([
+		this.isEditQuantityPopupShown$,
+		this._likutScan.likutBarcodeScans$,
+		merge(this.currentlyEdittedLikutTask$, this.currentlyEdittedLikutMekabelTask$),
+	]).pipe(
 		filter(([shown]) => shown),
 		map(([_, scans, currentTask]) => {
-			if (!this.isProductWithLikut(currentTask)) {
+			if (!this.isProductWithLikut(currentTask) && !this.isProductWithLikutMekabel(currentTask)) {
 				return null;
 			}
 			const totalScans = scans.filter(scan => scan.rowId === String(currentTask.likut.TeudaLineNum) && scan.teudanum === currentTask.likut.TeudaNum);
@@ -704,6 +709,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	handleLikutMekabelPopupOpen(task: LikutMekabelDisplay) {
 		task.opened = true;
 		this.currentlyEdittedTaskLikutMekabel = task;
+		this.currentlyEdittedLikutMekabelTask$.next(task);
 
 		this.form.controls.collected.reset();
 		this.form.controls.collectedPacks.reset();
@@ -720,6 +726,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.normalizeCurrentlyEdittedTaskNumbers();
 		this.currentlyEdittedTask = this.currentlyEdittedTaskLikutMekabel = null;
 		this.currentlyEdittedLikutTask$.next(null);
+		this.currentlyEdittedLikutMekabelTask$.next(null);
 
 		this.form.reset();
 
@@ -1896,7 +1903,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleAddNewProductToTaskForMelaket(product: AllProducts) {
-		const productDisplay = this._likut.handleGenerateProductDisplayFromAllProducts({ product, isDuplicated: true });
+		const productDisplay = this._likut.handleGenerateProductDisplayFromAllProducts({ product, manuallyAdded: true });
 
 		this._likut.likutOpenedNewRoutesState.sub.push(productDisplay.likut);
 
@@ -2009,7 +2016,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 							return;
 						}
 
-						this._likutScan.addCustomBarcodeScan({ quantity: weight, task: this.currentlyEdittedTask.likut, source: scanHistoryOriginSource.popupScreen_BarcodeStream, barcode: barcodeScan });
+						let task = this.isLikutMekabel ? this.currentlyEdittedTaskLikutMekabel.likut : this.currentlyEdittedTask.likut;
+
+						this._likutScan.addCustomBarcodeScan({ quantity: weight, task, source: scanHistoryOriginSource.popupScreen_BarcodeStream, barcode: barcodeScan });
 					}
 					return;
 				}
@@ -2028,7 +2037,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					}
 				}
 
-				if (this.canAddNewItemsAsMelaket) {
+				if (this.canAddNewItemsAsMelaket || this.isLikutMekabel) {
 					const definitions = this._likutScan.getBarcodesDefinitions([], { shouldFilterByRelevantTask: false });
 					const relevantBarcodeDefinition = this._likutScan.matchBarcodeToCorrectDefinition(barcodeScan, definitions);
 					if (relevantBarcodeDefinition) {

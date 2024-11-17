@@ -334,5 +334,3 @@ export function range(start?: number, stop?: number, step = 1) {
 
 	return Array.from({ length: Math.abs(Math.ceil((stop - start) / step)) }, (_, i) => start + i * step);
 }
-
-

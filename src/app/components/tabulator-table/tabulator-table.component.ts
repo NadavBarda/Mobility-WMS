@@ -14,8 +14,8 @@ export class TabulatorTableComponent implements OnChanges, OnDestroy {
 	@Input() height: string;
 	@Input() rowToScrollTo: number;
 
-	@Output() rowClick = new EventEmitter<typeof this.tableData[number]>();
-	@Output() scrolledToRow = new EventEmitter<void>();
+	@Output() readonly rowClick = new EventEmitter<typeof this.tableData[number]>();
+	@Output() readonly scrolledToRow = new EventEmitter<void>();
 
 	tab = document.createElement('div');
 	tabulator: Tabulator;

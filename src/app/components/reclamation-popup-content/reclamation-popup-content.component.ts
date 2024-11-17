@@ -16,7 +16,7 @@ export class ReclamationPopupContentComponent implements OnInit, OnDestroy {
 	@Input() product: any;
 	@Input() CustImageDomain: string;
 	@Input() DoctypeName: string;
-	@Output() submitted = new EventEmitter<RallyanceReclamationNewReclamationFormValues>();
+	@Output() readonly submitted = new EventEmitter<RallyanceReclamationNewReclamationFormValues>();
 
 	private fb = inject(FormBuilder);
 	private _reclamation = inject(ReclamationService);

@@ -38,8 +38,8 @@ export class CreditCardPaymentComponent implements OnInit, OnDestroy {
 
 	constructor() {}
 
-	@Output() submitted = new EventEmitter();
-	@Output() resetted = new EventEmitter();
+	@Output() readonly submitted = new EventEmitter();
+	@Output() readonly resetted = new EventEmitter();
 	@Input() isEdittingExistingCard: boolean;
 	@Input() needsToSpecifyAmount: boolean;
 	@Input() maxAmount?: number;

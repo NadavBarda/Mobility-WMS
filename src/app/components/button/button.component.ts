@@ -15,7 +15,7 @@ export class ButtonComponent {
 	@Input() disabled = false;
 	@Input() backgroundColor: string;
 
-	@Output() clicked = new EventEmitter<void>();
+	@Output() readonly clicked = new EventEmitter<void>();
 
 	constructor() {}
 

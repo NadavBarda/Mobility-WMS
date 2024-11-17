@@ -519,7 +519,9 @@
 												ת.אספקה
 												<!-- <app-mobilitydashbord-table-header title="ת.אספקה" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header> -->
 											</th>
-											<th class="report-table__table-head-quantity" *ngIf="!isTeudotForConfirm">שורות</th>
+											<th class="report-table__table-head-quantity" *ngIf="!isTeudotForConfirm">
+												{{ hasTotalPacksColumn ? 'סה"כ אריזות' : 'שורות' }}
+											</th>
 											<th class="report-table__table-head-quantity" *ngIf="!isTeudotForConfirm">
 												<app-mobilitydashbord-table-header title="סוג תעודה" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
 											</th>
@@ -594,7 +596,14 @@
 											<td class="report-table__table-body-quantity" *ngIf="hasTeudaSupplyDateColumn && !isTeudotForConfirm">
 												{{ t.SupplyDate ? (t.SupplyDate | date : 'dd.MM.yyyy') : t.TeudaSupplyDate }}
 											</td>
-											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">{{ t.TotalLines }}</td>
+											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">
+												<ng-container *ngIf="hasTotalPacksColumn; else totalLinesBlock">
+													{{ t.TotalPacks || 0 }}
+												</ng-container>
+												<ng-template #totalLinesBlock>
+													{{ t.TotalLines }}
+												</ng-template>
+											</td>
 											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">{{ t.TeudaTypeName }}</td>
 											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">{{ t.TeudaStatus || t.Status }}</td>
 											<td class="report-table__table-body-quantity" *ngIf="hasTeudaDeliveryCityColumn && !isTeudotForConfirm">

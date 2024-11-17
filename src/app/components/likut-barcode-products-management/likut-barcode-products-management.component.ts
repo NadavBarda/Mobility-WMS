@@ -16,7 +16,7 @@ import { MAXIMUM_PACK_QUANTITY } from '@utils/constants-products';
 import { displayFn } from '@utils/display_functions/displayFn';
 import { genericSearchingFunctionWithoutNullChecks as _filter } from '@utils/functions';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, Subject, map, combineLatest, Observable, startWith, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, map, combineLatest, Observable, startWith, takeUntil, take } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 const formDefaultValue = {
@@ -268,7 +268,7 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		this.openNewBarcodeProductDrawer({ ...values });
 	}
 
-	async handleAfterHttpRequest(res: SQLResponse<LikutProductBarcode>[] | SQLError, resolve: (value: void | PromiseLike<void>) => void, reject: (reason?: any) => void) {
+	async handleAfterHttpRequest(res: ResponseFromExpress<LikutProductBarcode>, resolve: (value: void | PromiseLike<void>) => void, reject: (reason?: any) => void) {
 		this._loading.changeLoadingStatuses({ isLoading: false });
 
 		if (res === 'ConnectionError' || res === 'RequestError') {
@@ -280,10 +280,9 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		this.updateSuccess = true;
 
 		this.selectedBarcodeProductID = null;
-		this.isEdittingBarcodeProduct = false;
 
-		this.products$.next(res[res.length - 1].recordset);
-		this._likutScan.updateStorage({ barcodeToProducts: res[res.length - 1].recordset });
+		this.products$.next(res.recordset);
+		this._likutScan.updateStorage({ barcodeToProducts: res.recordset });
 		resolve();
 	}
 
@@ -326,7 +325,13 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 			throw new Error('No definition found');
 		}
 
-		console.log(generateDummyBarcodeFromDefinition(definition));
+		let product;
+
+		if (this.form.controls.idFromBarcode.value) {
+			product = { IdFromBarcode: this.form.controls.idFromBarcode.value };
+		}
+
+		console.log(generateDummyBarcodeFromDefinition(definition, product || null));
 	}
 
 	setupFormListeners() {
