@@ -2037,7 +2037,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					}
 				}
 
-				if (this.canAddNewItemsAsMelaket) {
+				if (this.canAddNewItemsAsMelaket || this.isLikutMekabel) {
 					const definitions = this._likutScan.getBarcodesDefinitions([], { shouldFilterByRelevantTask: false });
 					const relevantBarcodeDefinition = this._likutScan.matchBarcodeToCorrectDefinition(barcodeScan, definitions);
 					if (relevantBarcodeDefinition) {
