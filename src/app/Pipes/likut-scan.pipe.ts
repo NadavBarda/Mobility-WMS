@@ -19,6 +19,6 @@ export class LikutScanPipe implements PipeTransform {
 
 		const key = valueDictionary[emitValues];
 
-		return array.filter(scan => scan.rowId === String(line.likut.TeudaLineNum) && scan.productId === line.likut.ProductId).reduce((acc, scan) => acc + scan[key], 0);
+		return array.filter(scan => scan.rowId === String(line.likut.TeudaLineNum) && scan.teudanum === line.likut.TeudaNum).reduce((acc, scan) => acc + scan[key], 0);
 	}
 }

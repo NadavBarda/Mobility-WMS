@@ -126,6 +126,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	hasTeudaSupplyDateColumn = false;
 	hasTeudaDeliveryCityColumn = false;
+	hasTotalPacksColumn = false;
 
 	autoluxDisplayArray: any[] = [];
 	autoluxDisplayArray$ = new BehaviorSubject(this.autoluxDisplayArray);
@@ -439,6 +440,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				this.hasTeudaProfitColumn = res.recordset.some(teuda => teuda.TeudaProfit != undefined);
 				this.hasTeudaDeliveryCityColumn = res.recordset.some(teuda => teuda.TeudaDeliveryCity);
 				this.hasTeudaSupplyDateColumn = res.recordset.some(teuda => teuda.TeudaSupplyDate || teuda.SupplyDate);
+				this.hasTotalPacksColumn = res.recordset.some(teuda => teuda.TotalPacks);
 				this.hasDocNum = res.recordset.some(teuda => teuda.docnum);
 
 				if (this.hasTeudaProfitColumn) {

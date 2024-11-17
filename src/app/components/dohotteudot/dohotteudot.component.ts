@@ -522,8 +522,6 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 				this._ss.SaveTeudotDohot = this.AllClientsSearch = res.recordset;
 
-				this.hasDocDriver = res.recordset[0]?.DocDriver != null;
-
 				const teudot = [];
 
 				for (let x = 0; x < this.AllClientsSearch.length; x++) {
@@ -534,6 +532,8 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 					if (data === undefined) {
 						this.Doc.push({ DocTypeName: this.AllClientsSearch[x].DocTypeName });
 					}
+
+					this.hasDocDriver ||= this.AllClientsSearch[x].DocDriver != null;
 
 					teudot.push(this.AllClientsSearch[x]);
 				}
