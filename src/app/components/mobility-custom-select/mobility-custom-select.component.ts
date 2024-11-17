@@ -17,7 +17,7 @@ export class MobilityCustomSelectComponent implements OnInit {
 
 	control: FormControl;
 
-	@Output() valueChange = new EventEmitter<typeof this.values>();
+	@Output() readonly valueChange = new EventEmitter<typeof this.values>();
 
 	displayFn(value: any): string {
 		return this.displayKey ? value[this.displayKey] : value;

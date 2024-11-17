@@ -1,13 +1,11 @@
-import { Directive, EventEmitter, Output, OnInit, HostListener, Input, Host, ElementRef } from '@angular/core';
-import { fromEvent } from 'rxjs';
+import { Directive, EventEmitter, Output, OnInit, HostListener, Input } from '@angular/core';
 
 @Directive({
 	selector: '[appTap]',
 })
 export class TapDirective implements OnInit {
-	@Output() tap = new EventEmitter();
-	// @Output() doubleTap = new EventEmitter();
-	@Output() tappedTwice = new EventEmitter();
+	@Output() readonly tap = new EventEmitter();
+	@Output() readonly tappedTwice = new EventEmitter();
 	@Input() mobileOnly: 'true' | 'false' | boolean = false;
 	lastTap = 0;
 	tapCount = 0;

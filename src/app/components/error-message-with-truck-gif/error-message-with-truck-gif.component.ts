@@ -80,7 +80,7 @@ import { ReceiptsService } from 'src/app/services/receipts.service';
 export class ErrorMessageWithTruckGifComponent {
 	constructor(public _receipts: ReceiptsService) {}
 
-	@Output() closeEvent = new EventEmitter();
+	@Output() readonly closeEvent = new EventEmitter();
 
 	close() {
 		this.closeEvent.emit();

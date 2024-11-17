@@ -191,7 +191,6 @@ export class BrandsTableComponent implements OnInit, OnDestroy {
 
 	// }
 
-
 	First = true;
 	Second = false;
 

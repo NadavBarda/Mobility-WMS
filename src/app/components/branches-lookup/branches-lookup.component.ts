@@ -25,7 +25,7 @@ export class BranchesLookupComponent implements OnInit, OnChanges, OnDestroy {
 
 	@Input() searchString: string | null;
 
-	@Output() mikumCode = new EventEmitter<string>();
+	@Output() readonly mikumCode = new EventEmitter<string>();
 
 	// searchString$ = new BehaviorSubject(this.searchString)
 

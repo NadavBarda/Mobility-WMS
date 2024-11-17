@@ -34,7 +34,7 @@ export class MapComponent implements AfterViewInit, OnDestroy {
 	@Input() coordinates: MarkerInfo<TeudaMarkerPopupData>[] = [];
 	@Input() coordinatesDistribution: MarkerInfo<TruckDistributionMainSQL>[];
 	@Input() shouldRecalculate: BehaviorSubject<boolean>;
-	@Output() isFullscreenEvent = new EventEmitter<boolean>();
+	@Output() readonly isFullscreenEvent = new EventEmitter<boolean>();
 
 	private map: Map;
 	private isFullscreen = new BehaviorSubject(false);

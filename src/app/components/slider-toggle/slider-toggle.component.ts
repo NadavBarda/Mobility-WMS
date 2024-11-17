@@ -16,7 +16,7 @@ export class SliderToggleComponent {
 
 	@Input() color: 'primary' | 'accent' | 'warn' = 'primary';
 
-	@Output() checkedChange: EventEmitter<'label' | 'prefix'> = new EventEmitter();
+	@Output() readonly checkedChange: EventEmitter<'label' | 'prefix'> = new EventEmitter();
 
 	checked = false;
 
