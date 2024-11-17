@@ -16,7 +16,7 @@ import { MAXIMUM_PACK_QUANTITY } from '@utils/constants-products';
 import { displayFn } from '@utils/display_functions/displayFn';
 import { genericSearchingFunctionWithoutNullChecks as _filter } from '@utils/functions';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, Subject, map, combineLatest, Observable, startWith, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, map, combineLatest, Observable, startWith, takeUntil, take } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 const formDefaultValue = {
@@ -326,7 +326,13 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 			throw new Error('No definition found');
 		}
 
-		console.log(generateDummyBarcodeFromDefinition(definition));
+		let product;
+
+		if (this.form.controls.idFromBarcode.value) {
+			product = { IdFromBarcode: this.form.controls.idFromBarcode.value };
+		}
+
+		console.log(generateDummyBarcodeFromDefinition(definition, product || null));
 	}
 
 	setupFormListeners() {

@@ -425,7 +425,7 @@ export class LikutScanService {
 		return sliced ? Number(sliced) : null;
 	}
 
-	addCustomBarcodeScan({ task, quantity, source, barcode }: { task: LikutSubSQL; quantity: number; source: ScanHistoryOriginSource; barcode: string }) {
+	addCustomBarcodeScan({ task, quantity, source, barcode }: { task: LikutSubSQL | LikutKabalaSubSQL; quantity: number; source: ScanHistoryOriginSource; barcode: string }) {
 		const { ProductId, TeudaNum, TeudaLineNum, Eitur } = task;
 		const scanNum = this.likutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
 		const timestamp = Date.now();
