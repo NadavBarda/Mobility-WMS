@@ -358,7 +358,7 @@ export class LikutService {
 			TeudaNum: likut.TeudaNum,
 			TeudaType: likut.TeudaType,
 			ProductId: likut.ProductId,
-			LStatus: likut.LStatus === LStatuses.isDuplicated ? LStatuses.isDuplicated : String(Number(taskStatus) + 1),
+			LStatus: likut.LStatus === LStatuses.manuallyAdded ? LStatuses.manuallyAdded : String(Number(taskStatus) + 1),
 			LikutPackQty: likut.LikutPackQty || 0 /*+  (scanHistory[likut.Barcode]?.reduce((p, c) => p + c.quantity, 0) || 0) */,
 			LikutQty: likut.LikutQty || 0 /* + (scanHistory[likut.Barcode]?.reduce((p, c) => p + c.weight, 0) || 0) */,
 			LikutPrice: likut.LikutPrice || 0,
@@ -421,7 +421,7 @@ export class LikutService {
 			TeudaNum: likut.TeudaNum,
 			TeudaType: likut.TeudaType,
 			ProductId: likut.ProductId,
-			LStatus: likut.LStatus === LStatuses.isDuplicated ? LStatuses.isDuplicated : String(Number(taskStatus) + 1),
+			LStatus: likut.LStatus === LStatuses.manuallyAdded ? LStatuses.manuallyAdded : String(Number(taskStatus) + 1),
 			LikutPackQty: likut.LikutPackQty || 0,
 			LikutQty: likut.LikutQty || 0,
 			LikutPrice: likut.LikutPrice || 0,
@@ -687,9 +687,9 @@ export class LikutService {
 		this.router.navigate(['likut', 'tasks', 'mekabel'], { queryParams: { new: true } });
 	}
 
-	handleGenerateProductDisplayFromAllProducts(input: { product: AllProducts; isDuplicated: boolean }): LikutProductDisplayNewRoute {
+	handleGenerateProductDisplayFromAllProducts(input: { product: AllProducts; manuallyAdded: boolean }): LikutProductDisplayNewRoute {
 		const { TeudaNum, TeudaType, ID } = Object.values(this.likutOpenedNewRoutesState.task.teudot)[0];
-		const { product, isDuplicated } = input;
+		const { product, manuallyAdded } = input;
 		const TeudaLineNum = this.likutOpenedNewRoutesState.sub.length + 1;
 		const likutSubID = `${TeudaType}${TeudaNum}${TeudaLineNum}`;
 		return {
@@ -720,7 +720,7 @@ export class LikutService {
 				LikutExtra2: '',
 				LikutPackQty: 0,
 				LikutQty: 0,
-				LStatus: isDuplicated ? LStatuses.isDuplicated : LStatuses.regular,
+				LStatus: manuallyAdded ? LStatuses.manuallyAdded : LStatuses.regular,
 				LikutPrice: 0,
 			} as LikutSubSQL,
 			product,

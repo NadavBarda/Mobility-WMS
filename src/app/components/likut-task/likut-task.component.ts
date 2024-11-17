@@ -1896,7 +1896,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleAddNewProductToTaskForMelaket(product: AllProducts) {
-		const productDisplay = this._likut.handleGenerateProductDisplayFromAllProducts({ product, isDuplicated: true });
+		const productDisplay = this._likut.handleGenerateProductDisplayFromAllProducts({ product, manuallyAdded: true });
 
 		this._likut.likutOpenedNewRoutesState.sub.push(productDisplay.likut);
 

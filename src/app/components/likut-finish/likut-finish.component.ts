@@ -564,12 +564,12 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		if (mode === 'likut') {
 			// TODO does this logic need to consider scans as well?
 			if (this.worksInSinglesQuantity) {
-				const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutQty || 0) !== sub.TeudaQuantity && sub.LStatus !== LStatuses.isDuplicated);
+				const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutQty || 0) !== sub.TeudaQuantity && sub.LStatus !== LStatuses.manuallyAdded);
 				if (isOneSubQuantityNotEqual) return false;
 			}
 
 			if (this.worksInPackQuantity) {
-				const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutPackQty || 0) !== sub.TeudaPackQuantity && sub.LStatus !== LStatuses.isDuplicated);
+				const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutPackQty || 0) !== sub.TeudaPackQuantity && sub.LStatus !== LStatuses.manuallyAdded);
 				if (isOneSubQuantityNotEqual) return false;
 			}
 			return true;

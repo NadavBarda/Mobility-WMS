@@ -201,7 +201,7 @@
 										[ngStyle]="{ 'background-color': line.likut.Color || null }"
 										[ngClass]="{
 											'order-product__item-opened': line.opened,
-											'order-product__item-added': line.likut.LStatus === LStatuses.isDuplicated,
+											'order-product__item-added': line.likut.LStatus === LStatuses.manuallyAdded,
 											'order-product__item-matches-search': line.matchesSearch,
 											'order-product__item-doesnt-exist': !line.product,
 											'order-product__item-mismatched-quantities': line.mismatchedQuantitiesToShowChecker,
@@ -257,7 +257,7 @@
 														: ((line.likut.TeudaQuantity + line.likut.TeudaPackQuantity * line.likut.ItemPack) / line.likut.ItemPack | number : '1.0-3')
 												}})
 											</span>
-											<div class="product-line-left-column flex-column justify-align-center gap" *ngIf="_likut.isCheckerAgent || line.likut.LStatus !== LStatuses.isDuplicated">
+											<div class="product-line-left-column flex-column justify-align-center gap" *ngIf="_likut.isCheckerAgent || line.likut.LStatus !== LStatuses.manuallyAdded">
 												<div class="product-line-left-column-up">
 													<div class="product-line-left-column-up-title">
 														{{ _text.store.ordered }}
@@ -414,7 +414,7 @@
 							<div
 								class="filter-sort__row filter-sort__row_double content-button"
 								style="background: var(--invalid-color); color: var(--secondary-color)"
-								*ngIf="currentlyEdittedTask.likut.LStatus === LStatuses.isDuplicated"
+								*ngIf="currentlyEdittedTask.likut.LStatus === LStatuses.manuallyAdded"
 							>
 								<div class="filter-sort__row-block" style="margin: 0" (click)="melaketProductToBeDeleted$.next(currentlyEdittedTask)">
 									<span class="filter-sort__row-name">מחק פריט</span>
@@ -427,8 +427,8 @@
 						<!-- <h1 class="order-gray__title_bold text-align-center" *ngIf="currentlyEdittedTask.likut.LikutExtra1 && currentlyEdittedTask.likut.LikutExtra1 !== '0'">
 						{{ currentlyEdittedTask.likut.LikutExtra1 }}
 					</h1> -->
-						<div style="display: flex; margin-bottom: 16px" [ngStyle]="{ justifyContent: currentlyEdittedTask.likut.LStatus === LStatuses.isDuplicated ? 'space-evenly' : 'space-between' }">
-							<div class="product-detail-popup-column" *ngIf="currentlyEdittedTask.likut.LStatus !== LStatuses.isDuplicated">
+						<div style="display: flex; margin-bottom: 16px" [ngStyle]="{ justifyContent: currentlyEdittedTask.likut.LStatus === LStatuses.manuallyAdded ? 'space-evenly' : 'space-between' }">
+							<div class="product-detail-popup-column" *ngIf="currentlyEdittedTask.likut.LStatus !== LStatuses.manuallyAdded">
 								<div class="filter-sort__row justify-align-center">
 									{{ _text.store.quantityOrdered[LikutType] }}
 								</div>
@@ -489,10 +489,10 @@
 						</div>
 						<div
 							style="display: flex"
-							[ngStyle]="{ justifyContent: currentlyEdittedTask.likut.LStatus === LStatuses.isDuplicated ? 'space-evenly' : 'space-between' }"
+							[ngStyle]="{ justifyContent: currentlyEdittedTask.likut.LStatus === LStatuses.manuallyAdded ? 'space-evenly' : 'space-between' }"
 							*ngIf="worksInBothSinglesAndPackQuantity"
 						>
-							<div class="product-detail-popup-column text-align-center" *ngIf="currentlyEdittedTask.likut.LStatus !== LStatuses.isDuplicated">
+							<div class="product-detail-popup-column text-align-center" *ngIf="currentlyEdittedTask.likut.LStatus !== LStatuses.manuallyAdded">
 								<div class="filter-sort__row justify-align-center">
 									{{ _text.store.quantityOrdered['0-2'] }}
 								</div>

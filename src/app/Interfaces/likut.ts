@@ -206,7 +206,7 @@ export type LikutConcentratedLine = {
 
 export const LStatuses = {
 	regular: '0',
-	isDuplicated: '5',
+	manuallyAdded: '5',
 } as const;
 
 type LikutDisplayBase = { clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: LikutStatus };

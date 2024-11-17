@@ -1670,7 +1670,7 @@ export class StoreService {
 		if (body.filter(row => row.table === 'scans').length) {
 			return this.post(`mobil/likut/finish-task-as-melaket-scans-table`, body);
 		}
-		if (body.filter(row => row.table === 'sub' && 'LStatus' in row && row.LStatus === LStatuses.isDuplicated).length) {
+		if (body.filter(row => row.table === 'sub' && 'LStatus' in row && row.LStatus === LStatuses.manuallyAdded).length) {
 			return this.patch(`mobil/likut/finish-task-as-melaket-with-added-products`, body);
 		}
 		return this.patch(`mobil/likut/finish-task-as-melaket-or-checker`, body);
