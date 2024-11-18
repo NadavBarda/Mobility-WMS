@@ -11,6 +11,9 @@ import {
 	//likut-scan
 	LikutFinishBodyNewRoutesSubTable,
 	LikutKabalaSubSQL,
+	LikutMekabelFinishBody,
+	LikutMekabelFinishBodyForUnexistingTask,
+	LikutMekabelFinishBodySubTableForNewTask,
 	LikutProductBarcode,
 	LikutProductBarcodePayload,
 	LikutProductBarcodeWithDefinition,
@@ -151,6 +154,41 @@ export class LikutScanService {
 		}
 		return likutBody.concat(scanTable);
 	}
+	extendLikutFinishBodyMekabelWithScanTable<T extends LikutMekabelFinishBody | LikutMekabelFinishBodyForUnexistingTask>(likutBody: T[]): T[] {
+		const scans = this.likutBarcodeScans$.value;
+		const scanTable = scans.map((scan): T => {
+			const { productId, qty, packQty, tokef, packageSug, packId, rowId, eitur, teudanum, scanNum, timestamp, originalBarcode, source } = scan;
+
+			return {
+				DocId: teudanum,
+				PackageSug: packageSug,
+				ProductId: productId,
+				RowId: String(rowId),
+				Tokef: tokef,
+				PackQTY: packQty,
+				QTY: qty,
+				ScanNum: scanNum,
+				ScanTime: translateDateForSQLServer(new Date(timestamp)),
+				table: 'scans',
+				PackID: packId,
+				TeudaNum: teudanum,
+				TeudaType: 1, // garbage value, unimportant for now
+				Eitur: eitur,
+				Source: source,
+				OriginalBarcode: originalBarcode,
+			} as T;
+		});
+		for (const line of likutBody.filter(line => line.table === 'sub')) {
+			const subLine = line as LikutMekabelFinishBodySubTableForNewTask;
+			const { TeudaLineNum, TeudaNum } = subLine;
+			const scansForLine = (scanTable as LikutFinishBodyNewRoutesScansTable[]).filter(scan => String(scan.RowId) === String(TeudaLineNum) && scan.DocId === TeudaNum);
+			const quantity = scansForLine.reduce((acc, scan) => acc + scan.QTY, 0);
+			const packs = scansForLine.reduce((acc, scan) => acc + scan.PackQTY, 0);
+			subLine.TeudaQtyKabala += quantity;
+			subLine.TeudaPackQtyKabala += packs;
+		}
+		return likutBody.concat(scanTable) as T[];
+	}
 
 	init() {
 		this.getBarcodeInformationFromStorage();
@@ -191,7 +229,10 @@ export class LikutScanService {
 	}
 
 	// initial filter and match
-	getBarcodesDefinitions(likutTask: LikutSubSQL[], options: { shouldFilterByRelevantTask?: boolean } = { shouldFilterByRelevantTask: true }): LikutProductBarcodeWithDefinition[] {
+	getBarcodesDefinitions(
+		likutTask: (LikutSubSQL | LikutKabalaSubSQL)[],
+		options: { shouldFilterByRelevantTask?: boolean } = { shouldFilterByRelevantTask: true },
+	): LikutProductBarcodeWithDefinition[] {
 		const { shouldFilterByRelevantTask } = options;
 		// const definitions = this.barcodeDefinitions$.value;
 		const definitionsDictionary = this.barcodeDefinitions$.value.reduce((acc, definition) => {
@@ -480,6 +521,12 @@ export class LikutScanService {
 		};
 
 		this.likutBarcodeScans$.next([scanItem, ...this.likutBarcodeScans$.value]);
+	}
+
+	clearItemFromScanHistory(task: LikutSubSQL | LikutKabalaSubSQL) {
+		const { ProductId, TeudaNum, TeudaLineNum } = task;
+		const scans = this.likutBarcodeScans$.value.filter(scan => scan.productId !== ProductId || scan.teudanum !== TeudaNum || scan.rowId !== String(TeudaLineNum));
+		this.likutBarcodeScans$.next(scans);
 	}
 
 	clearScanHistory() {

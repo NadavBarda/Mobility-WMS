@@ -220,6 +220,19 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}),
 	);
 
+	totalHandledMekabel$ = combineLatest([this.likutMekabelDisplay$, this.isEditQuantityPopupShown$, this._likutScan.likutBarcodeScans$]).pipe(
+		delay(0),
+		map(([products, _, allScans]) => {
+			if (allScans.length) {
+				const activeProducts = new Set(allScans.map(scan => scan.productId));
+				return products.filter(product => product.likut.TeudaQtyKabala > 0 || product.likut.TeudaPackQtyKabala > 0 || activeProducts.has(product.likut.ProductId || '')).length;
+			}
+			return products.filter(product => product.likut.TeudaQtyKabala > 0 || product.likut.TeudaPackQtyKabala > 0).length;
+		}),
+	);
+
+	totalHandledDisplay$ = merge(this.totalHandled$, this.totalHandledMekabel$);
+
 	async ngOnInit() {
 		let products: any = localStorage.getItem('AllProducts') || '';
 
@@ -271,7 +284,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this._barcode.updateCharacters();
 
 		if (this.shouldConsiderBarcodeDefinitions) {
-			this.relevantBarcodeDefinitions = this._likutScan.getBarcodesDefinitions(this._likut.likutOpenedNewRoutesState.sub);
+			if (this.isLikutMekabel) {
+				this.relevantBarcodeDefinitions = this._likutScan.getBarcodesDefinitions(this._likut.likutMekabelOpenedState.main.rows);
+			} else {
+				this.relevantBarcodeDefinitions = this._likutScan.getBarcodesDefinitions(this._likut.likutOpenedNewRoutesState.sub);
+			}
 			console.log('Relevant Barcode Definitions\n', this.relevantBarcodeDefinitions);
 		}
 
@@ -331,6 +348,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.handleUsingRefresh();
 
 		this.setupFormInteractivity();
+
+		merge(this.productDisplay$, this.likutProductDisplayNewRoutes$, this.likutMekabelDisplay$)
+			.pipe(
+				takeUntil(this.destroy$),
+				map(value => value.length),
+			)
+			.subscribe(this.totalShown$);
 
 		this.totalShown$.next(this.productDisplay$.value.length || this.likutProductDisplayNewRoutes$.value.length || this.likutMekabelDisplay$.value.length);
 
@@ -1133,6 +1157,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 											const display = this.handleAddNewProductToTaskForMelaket(prod);
 											this.handleAddSelectedProductForMelaket(display);
 										}
+
+										this.refreshBarcodeDefinitions();
 										this.handleBarcodePopupClose();
 
 										return;
@@ -1870,11 +1896,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	handleSelectNewProductForMelaket(e: MatAutocompleteSelectedEvent) {
 		const addedItem = this.handleAddNewProductToTaskForMelaket(e.option.value);
 		this.handleAddSelectedProductForMelaket(addedItem);
+		this.refreshBarcodeDefinitions();
 	}
 
 	handleSelectNewProductForMekabel(e: MatAutocompleteSelectedEvent) {
 		const addedItem = this.handleAddNewProductToTaskForMekabel(e.option.value);
 		this.handleAddSelectedProductForMekabel(addedItem);
+		this.refreshBarcodeDefinitions();
 	}
 
 	handleAddSelectedProductForMekabel(product: LikutMekabelDisplay, options: { skipPopup: boolean } = { skipPopup: false }) {
@@ -1972,6 +2000,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		);
 		this.productsAlreadyAddedSet.delete(product.likut.ProductId);
 		this.productToBeDeleted$.next(null);
+		if (this.isLikutScannerActive) {
+			this.refreshBarcodeDefinitions();
+			this._likutScan.clearItemFromScanHistory(product.likut);
+		}
 		this.handlePopupClose();
 	}
 
@@ -1987,6 +2019,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		);
 		this.productsAlreadyAddedSet.delete(product.likut.ProductId);
 		this.melaketProductToBeDeleted$.next(null);
+		if (this.isLikutScannerActive) {
+			this.refreshBarcodeDefinitions();
+			this._likutScan.clearItemFromScanHistory(product.likut);
+		}
 		this.handlePopupClose();
 	}
 
@@ -2052,7 +2088,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 						}
 
 						if (prod) {
-							if (this.isNewTask) {
+							if (this.isLikutMekabel) {
 								const display = this.handleAddNewProductToTaskForMekabel(prod);
 								this.handleAddSelectedProductForMekabel(display);
 							} else {
@@ -2064,7 +2100,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 								productWithBarcodeDefinitions: [relevantBarcodeDefinition],
 								source: scanHistoryOriginSource.mainScreen_BarcodeStream,
 							});
-							this.relevantBarcodeDefinitions = this._likutScan.getBarcodesDefinitions(this._likut.likutOpenedNewRoutesState.sub);
+
+							this.refreshBarcodeDefinitions();
 
 							return;
 						}
@@ -2089,6 +2126,14 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	displayFnProduct(input: AllProducts): string {
 		return input?.Product_Name || '';
+	}
+
+	refreshBarcodeDefinitions() {
+		if (this.isLikutMekabel) {
+			this.relevantBarcodeDefinitions = this._likutScan.getBarcodesDefinitions(this._likut.likutMekabelOpenedState.main.rows);
+		} else {
+			this.relevantBarcodeDefinitions = this._likutScan.getBarcodesDefinitions(this._likut.likutOpenedNewRoutesState.sub);
+		}
 	}
 
 	private _filterProduct(name: string | AllProducts): AllProducts[] {

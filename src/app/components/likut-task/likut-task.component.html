@@ -39,7 +39,7 @@
 						<span class="search-info" *ngIf="!isLikut">
 							{{ _text.store.showingNumberOfProducts[0] }} ({{ totalShown$ | async | number : '1.0-3' }}) {{ _text.store.showingNumberOfProducts[1] }}</span
 						>
-						<span class="search-info total-active" *ngIf="isLikut"> פריטים {{ totalShown$ | async | number : '1.0-3' }} / {{ totalHandled$ | async }}</span>
+						<span class="search-info total-active" *ngIf="isLikut"> פריטים {{ totalShown$ | async | number : '1.0-3' }} / {{ totalHandledDisplay$ | async }}</span>
 					</div>
 
 					<!-- Search line option keyup ends and main manu-->
