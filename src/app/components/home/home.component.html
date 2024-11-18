@@ -196,6 +196,10 @@
 									<img src="/assets/images/customers.svg" alt="mobility" />
 									<div class="menu__item-text menu__item-text-higher-line-height">קבלת סחורה</div>
 								</div>
+								<div class="menu__item no-margin" *ngIf="isDevelopment" tabindex="0" (click)="handleSubAppNavigation({ mode: 'likut', route: 'clients/mekabel-returns' })">
+									<img src="/assets/images/customers.svg" alt="mobility" />
+									<div class="menu__item-text menu__item-text-higher-line-height">קבלת חזרות</div>
+								</div>
 							</ng-template>
 						</ng-container>
 						<ng-container *ngIf="_likut.isLikutManager">
@@ -270,6 +274,7 @@
 									*ngIf="_likut.canSeeLikutWarehouseAllInventoryReport"
 									tabindex="0"
 									(click)="router.navigate(['likut', 'warehouse', 'reports', 'all-inventory'])"
+									(keydown.enter)="router.navigate(['likut', 'warehouse', 'reports', 'all-inventory'])"
 								>
 									<img src="/assets/images/reports.svg" alt="mobility" />
 									<div class="menu__item-text menu__item-text-higher-line-height">{{ buttonsAndText['all-inventory-report'].main }}</div>

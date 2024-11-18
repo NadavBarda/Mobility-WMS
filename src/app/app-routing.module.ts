@@ -304,6 +304,7 @@ const routes: Routes = [
 				children: [
 					{ path: '', component: LikutClientsComponent },
 					{ path: 'mekabel', component: LikutClientsComponent },
+					{ path: 'mekabel-returns', component: LikutClientsComponent },
 				],
 			},
 			{
@@ -311,6 +312,7 @@ const routes: Routes = [
 				children: [
 					{ path: '', component: LikutTaskComponent },
 					{ path: 'mekabel', component: LikutTaskComponent },
+					{ path: 'mekabel-returns', component: LikutTaskComponent },
 				],
 				canDeactivate: [CantExitTruckOrLikutGuard],
 				canActivate: [EmptyOpenLikutGuard],
@@ -321,6 +323,7 @@ const routes: Routes = [
 				children: [
 					{ path: '', component: LikutFinishComponent },
 					{ path: 'mekabel', component: LikutFinishComponent },
+					{ path: 'mekabel-returns', component: LikutFinishComponent },
 				],
 			},
 			{

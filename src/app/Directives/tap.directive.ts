@@ -22,8 +22,6 @@ export class TapDirective implements OnInit {
 	ngOnInit() {
 		this.tapGesture.enabled = true;
 		this.doubleTapGesture.enabled = true;
-
-		// fromEvent(this.el.nativeElement,'touchstart').subscribe(e => console.log(e));
 	}
 
 	@HostListener('click', ['$event'])

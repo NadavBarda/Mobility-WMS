@@ -147,6 +147,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	Updating = false;
 
 	isProduction = environment.production;
+	isDevelopment = environment.development;
 
 	isNewTruckDistributionTaskPopupOpen$ = new BehaviorSubject(false);
 

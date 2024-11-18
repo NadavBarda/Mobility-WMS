@@ -274,8 +274,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	}
 
 	async handlePopulateInfo() {
+		this.totalQuantities += this._likutScan.likutBarcodeScans$.value.reduce((p, c) => p + +(c.qty || 0), 0);
+
 		if (this.isTruckLoading) {
-			this.totalQuantities = this._truckLoading.truckLoadOpened.sub.reduce((p, c) => p + +(c.Quantity || 0) + +(c.PackQTY || 0), 0);
+			this.totalQuantities += this._truckLoading.truckLoadOpened.sub.reduce((p, c) => p + +(c.Quantity || 0) + +(c.PackQTY || 0), 0);
 			this.totalLinesProducts = this._truckLoading.truckLoadOpened.sub.length;
 			this.clientName = this._truckLoading.truckLoadOpened.task.clientName;
 			this.taskStatus = this._truckLoading.truckLoadOpened.task.status;
@@ -328,7 +330,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				}
 			}
 			const { sub, task } = this._truckDistribution.truckDistributionOpened;
-			this.totalQuantities = sub.reduce((p, c) => p + +(c.PODPackQTY || 0) + +(c.PODQuantity || 0), 0);
+			this.totalQuantities += sub.reduce((p, c) => p + +(c.PODPackQTY || 0) + +(c.PODQuantity || 0), 0);
 			this.totalLinesProducts = sub.length;
 			this.clientName = task.clientName;
 			this.taskStatus = task.status;
@@ -374,7 +376,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		}
 
 		if (this.isLikutMekabel) {
-			this.totalQuantities = this._likut.likutMekabelOpenedState.main.rows.reduce((p, c) => p + +(c.TeudaQtyKabala || 0) + +(c.TeudaPackQtyKabala * c.ItemPack || 0), 0);
+			this.totalQuantities += this._likut.likutMekabelOpenedState.main.rows.reduce((p, c) => p + +(c.TeudaQtyKabala || 0) + +(c.TeudaPackQtyKabala * c.ItemPack || 0), 0);
 			this.totalLinesProducts = this._likut.likutMekabelOpenedState.main.totalRow;
 			if (this.isNewTask) {
 				this.totalLinesProducts = this._likut.likutMekabelOpenedState.main.rows.length;
@@ -384,12 +386,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			return;
 		}
 
-		this.totalQuantities = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => p + +(c.LikutQty || 0) + +(c.LikutPackQty || 0), 0);
-		if (this.isLikutScannerActive) {
-			// this.totalQuantities += this._likut.scans$.value.reduce((p, c) => p + +(c.weight || 0), 0);
-			//likut-scan
-			this.totalQuantities += this._likutScan.likutBarcodeScans$.value.reduce((p, c) => p + +(c.qty || 0), 0);
-		}
+		this.totalQuantities += this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => p + +(c.LikutQty || 0) + +(c.LikutPackQty || 0), 0);
+
 		this.totalLinesProducts = this._likut.likutOpenedNewRoutesState.sub.length;
 		this.clientName = this._likut.likutOpenedNewRoutesState.task.clientName;
 		this.taskStatus = this._likut.likutOpenedNewRoutesState.task.status;
@@ -520,7 +518,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			return;
 		}
 
-		const body: LikutMekabelFinishBody[] = this._likut.buildLikutMekabelFinishPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutKabalaStatus);
+		let body: LikutMekabelFinishBody[] = this._likut.buildLikutMekabelFinishPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutKabalaStatus);
+
+		body = this._likutScan.extendLikutFinishBodyMekabelWithScanTable(body);
 
 		this._ss.finishAndSendLikutMekabel(body).subscribe({
 			next: res => {
@@ -541,7 +541,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	sendLikutMekabelNewTask() {
 		const { remarks, teudaReference, name } = this.form.value;
-		const body = this._likut.buildLikutMekabelFinishPayloadBodyForNewTask({ name, remarks, teudaReference }, this.signaturePad, this.taskStatus as LikutKabalaStatus);
+		let body = this._likut.buildLikutMekabelFinishPayloadBodyForNewTask({ name, remarks, teudaReference }, this.signaturePad, this.taskStatus as LikutKabalaStatus);
+		body = this._likutScan.extendLikutFinishBodyMekabelWithScanTable(body);
+
 		this._ss.finishAndSendLikutMekabelNewTask(body).subscribe({
 			next: res => {
 				this.isSendingOrder = false;

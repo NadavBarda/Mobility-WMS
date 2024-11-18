@@ -14,8 +14,8 @@ type PreferencesList = { name: string; value: SearchPreferenceChoice };
 	styleUrls: ['./search-preference.component.scss'],
 })
 export class SearchPreferenceComponent implements OnInit, OnDestroy {
-	@Output() closeEvent = new EventEmitter();
-	@Output() preferenceSelectChanged = new EventEmitter<SearchOptions>();
+	@Output() readonly closeEvent = new EventEmitter();
+	@Output() readonly preferenceSelectChanged = new EventEmitter<SearchOptions>();
 
 	preferences: PreferencesList[] = [
 		{ name: 'ללא העדפה', value: 'default' },

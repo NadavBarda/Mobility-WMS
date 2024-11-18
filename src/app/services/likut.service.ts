@@ -468,7 +468,9 @@ export class LikutService {
 			TeudaStatus: String(Number(taskStatus) + 1) as LikutKabalaStatus,
 		};
 
-		return body.concat(taskBody);
+		body = body.concat(taskBody);
+
+		return body;
 	}
 
 	buildLikutMekabelFinishPayloadBodyForNewTask(formValues: { name: string; remarks: string; teudaReference: string }, signaturePad: SignaturePad, taskStatus: LikutKabalaStatus) {

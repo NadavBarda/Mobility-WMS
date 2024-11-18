@@ -67,6 +67,8 @@ export type LikutFinishBodyNewRoutesScansTable = {
 	Eitur: string | null;
 	Source: ScanHistoryOriginSource;
 	OriginalBarcode: string;
+	TeudaNum: string;
+	TeudaType: number;
 };
 
 export type LikutUsers = {
@@ -75,43 +77,6 @@ export type LikutUsers = {
 	melaketname: string;
 	pass: string;
 };
-
-/*
-CREATE TABLE [dbo].[LikutMain](
-	[ID] [nvarchar](50) NOT NULL,
-	[TeudaNum] [nvarchar](50) NOT NULL,
-	[TeudaType] [int] NOT NULL,
-	[Client_Id] [nvarchar](30) NOT NULL,
-	[TeudaCreateDate] [datetime] NOT NULL,
-	[TeudaSupplyDate] [datetime] NULL,
-	[TeudaAgent] [nvarchar](30) NULL,
-	[Client_Name] [nvarchar](150) NULL,
-	[User_Name] [nvarchar](50) NULL,
-	[TuedaErpDocNum] [nvarchar](50) NULL,
-	[Address] [nvarchar](100) NULL,
-	[City] [nvarchar](50) NULL,
-	[TeudaCompany] [int] NULL,
-	[LikutStatus] [nvarchar](5) NULL,
-	[MelaketName] [nvarchar](50) NULL,
-	[CheckerName] [nvarchar](50) NULL,
-	[LikutExtra1] [nvarchar](50) NULL,
-	[LikutExtra2] [nvarchar](50) NULL,
-	[LikutDate] [datetime] NULL,
-	[LikutSignature] [nvarchar](max) NULL,
-	[CheckerSignature] [nvarchar](max) NULL,
-	[LikutCheckDate] [datetime] NULL,
-	[OpenedBy] [nvarchar](5) NULL,
-	[CheckerRemark] [nvarchar](100) NULL,
-	[MelaketRemark] [nvarchar](100) NULL,
-	[AssignedTo] [nvarchar](10) NULL,
-	[TotalLines] [int] NULL,
-	[QuantitiesMatch] [tinyint] NULL,
-	[Color] [nvarchar](50) NULL,
-	[LineNum] [int] NULL,
-	[Filter] [nvarchar](50) NULL,
-	[DocNum] [int] NULL,
-	[DocType] [int] NULL,
-*/
 
 export type LikutMainSQL = {
 	ID: string;
@@ -225,6 +190,7 @@ export const LIKUT_ROUTES = [
 	'manage-no-status',
 	'assign-users-tasks',
 	'clients/mekabel',
+	'clients/mekabel-returns',
 	'concentrated-quantities',
 	'barcodes/manage/products',
 	'barcodes/manage/definitions',
@@ -344,11 +310,11 @@ export type LikutMekabelTaskExtra = { signature: string; image: string; name: st
 export type LikutMekabelFinishBody = {
 	TeudaNum: string;
 	TeudaType: number;
-} & (LikutMekabelFinishBodySubTable | LikutMekabelFinishBodyMainTable);
+} & (LikutMekabelFinishBodySubTable | LikutMekabelFinishBodyMainTable | LikutFinishBodyNewRoutesScansTable);
 
-export type LikutMekabelFinishBodyForUnexistingTask = LikutMekabelFinishBodyMainTableForNewTask | LikutMekabelFinishBodySubTableForNewTask;
+export type LikutMekabelFinishBodyForUnexistingTask = LikutMekabelFinishBodyMainTableForNewTask | LikutMekabelFinishBodySubTableForNewTask | LikutFinishBodyNewRoutesScansTable;
 
-interface LikutMekabelFinishBodySubTable {
+export interface LikutMekabelFinishBodySubTable {
 	table: 'sub';
 	ItemStatus: string;
 	TeudaQtyKabala: number;
@@ -359,7 +325,7 @@ interface LikutMekabelFinishBodySubTable {
 	Eitur: string;
 	ProductId: string;
 }
-type LikutMekabelFinishBodySubTableForNewTask = LikutKabalaSubSQL & {
+export type LikutMekabelFinishBodySubTableForNewTask = LikutKabalaSubSQL & {
 	table: 'sub';
 };
 type LikutMekabelFinishBodyMainTableForNewTask = Omit<LikutKabalaMainSQL, 'TeudaKabalaDate' | 'TeudaDate'> & {
