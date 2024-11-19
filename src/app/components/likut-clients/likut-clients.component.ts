@@ -178,6 +178,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	isTruckLoading = location.pathname.includes('truck-loading');
 	isTruckDistribution = location.pathname.includes('truck-distribution');
 	isRallyanceReclamation = location.pathname.includes('rallyance-reclamation');
+	isLikutKabalaReturn = location.pathname.includes('mekabel-returns');
 
 	pageMode$ = new BehaviorSubject<SubAppModes>('likut');
 
@@ -1524,6 +1525,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 			this._likut.likutMekabelOpenedState = { main: task, extras: { image: '', name: '', remark: '', signature: '' } };
 
+			if (this.isLikutKabalaReturn) {
+				this._router.navigate(['likut', 'tasks', 'mekabel-returns']);
+				return;
+			}
 			this._router.navigate(['likut', 'tasks', 'mekabel']);
 		} catch (error) {
 			console.log(error);

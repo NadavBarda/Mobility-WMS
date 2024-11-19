@@ -61,8 +61,8 @@
 							<div class="filter-sort__row-name" (click)="openSavedOrdersPopup()">שלח הכל</div>
 						</div>
 
-						<div class="filter-sort__row filter-sort__row_double" [ngClass]="{ 'valid-background secondary-color': _likut.isMekabel }">
-							<div class="filter-sort__row-block" *ngIf="!_likut.isMekabel; else mekabelOrderToWarehouseBlock">
+						<div class="filter-sort__row filter-sort__row_double" [ngClass]="{ 'valid-background secondary-color': _likut.isMekabel && !isLikutKabalaReturn }">
+							<div class="filter-sort__row-block" *ngIf="!_likut.isMekabel || isLikutKabalaReturn; else mekabelOrderToWarehouseBlock">
 								<span class="filter-sort__row-name">
 									{{ _text.store.mainTasks }}
 									<span>{{ (totalTasksCompleted$ | async) || 0 }}</span> / <span>{{ (totalTasks$ | async) || 0 }}</span></span

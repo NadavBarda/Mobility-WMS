@@ -1,14 +1,10 @@
 <div mat-dialog-content class="wrapper">
-	<div class="title">
-		<h2>הוספה ידנית</h2>
-	</div>
-
-	<form [formGroup]="form" (ngSubmit)="onSubmit()">
+	<form [formGroup]="form">
 		<app-mobility-calculator [resetNumber$]="submitQuantity$" (numberChange)="quantityChanged($event)"></app-mobility-calculator>
-		<button mat-raised-button style="background: var(--valid-color); color: var(--secondary-color)" type="submit">הוסף</button>
 	</form>
 </div>
 
-<div mat-dialog-actions>
+<div mat-dialog-actions class="justify-between">
 	<button mat-stroked-button (click)="close()" cdkFocusInitial>סגור</button>
+	<button mat-raised-button style="background: var(--valid-color); color: var(--secondary-color); width: 50%; font-size: 2rem" (click)="onSubmit()">+</button>
 </div>

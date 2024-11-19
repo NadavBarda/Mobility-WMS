@@ -117,6 +117,7 @@
 		"wait-on": "^8.0.1"
 	},
 	"lint-staged": {
-		"*.{ts, html, scss}": "eslint --fix"
+		"*.{ts, html, scss}": "eslint --fix",
+		"*": "prettier --ignore-unknown --write"
 	}
 }
