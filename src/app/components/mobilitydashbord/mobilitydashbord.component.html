@@ -404,7 +404,7 @@
 						</tr>
 						<tr class="fixed-table-footers">
 							<ng-container *ngFor="let row of selectedTeudaTotalsArray">
-								<th *ngIf="!hideDashboardHeaders[row]">
+								<th *ngIf="!hideDashboardHeaders[row]" [attr.data-row]="row">
 									<span class="footer-separator"></span>
 									{{ selectedTeudaTotals[row] !== undefined ? (selectedTeudaTotals[row] | number : '1.0-2') : row }}
 								</th>

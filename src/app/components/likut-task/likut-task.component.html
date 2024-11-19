@@ -108,7 +108,7 @@
 					</div>
 				</section> -->
 
-				<cdk-virtual-scroll-viewport [itemSize]="inlineItemSize" class="example-viewport">
+				<cdk-virtual-scroll-viewport [itemSize]="inlineItemSize" class="example-viewport" style="direction: rtl">
 					<div class="order-product order-product_inline">
 						<ng-container *ngIf="isTrucks$ | async; else likutNewRoutesBlock">
 							<div
@@ -321,6 +321,7 @@
 											'order-product__item-with-quantities': line.likut?.TeudaQtyKabala || line.likut?.TeudaPackQtyKabala || (totalsScan | likutScan : 'quantity' : line)
 										}"
 										*cdkVirtualFor="let line of likutMekabelDisplay$; let i = index"
+										[attr.data-row]="'mekabelBlock'"
 									>
 										<img [src]="line.likut.ItemPicName | custImage" crossorigin class="ItemPic product-line-right" appFallbackSrc alt="photo" (click)="handlePopupOpen(line)" />
 										<div class="product-line product-line-middle flex-column justify-align-center">
@@ -419,7 +420,7 @@
 
 	<div class="popup" *ngIf="isNormalPopupShown$ | async" style="z-index: 555">
 		<div class="overlay" (click)="handlePopupClose()"></div>
-		<div class="product-detail-popup popup__content">
+		<div class="product-detail-popup popup__content" [attr.data-row]="'normalPopup'">
 			<div class="popup__close" (click)="handlePopupClose()"></div>
 			<ng-conatiner [ngSwitch]="LikutType" *ngIf="isProductWithLikut(currentlyEdittedTask)">
 				<div class="product-detail__wrapper">
@@ -494,11 +495,11 @@
 										<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement', LikutType !== '2' ? 'single' : 'pack')"></button>
 									</form>
 								</div>
-								<ng-container *ngIf="isLikutScannerActive">
+								<!-- <ng-container *ngIf="isLikutScannerActive">
 									<div class="filter-sort__row justify-align-center" *ngIf="totalScanQuantityForCurrentItem$ | async as quantities">
 										סה"כ משקל: {{ quantities.totalWeight | number : '1.0-3' }}
 									</div>
-								</ng-container>
+								</ng-container> -->
 							</div>
 						</div>
 						<div
@@ -566,7 +567,7 @@
 								</div>
 							</div>
 						</div>
-						<div class="row flex justify-center gap" *ngIf="isLikutScannerActive">
+						<div class="row flex justify-center gap" style="margin-top: 10px" *ngIf="isLikutScannerActive">
 							<!-- <button
 								mat-raised-button
 								*ngIf="isLikutScannerActive"
@@ -693,12 +694,12 @@
 	</div>
 	<div class="popup" *ngIf="isLikutMekabelPopupShown$ | async" style="z-index: 555">
 		<div class="overlay" (click)="handlePopupClose()"></div>
-		<div class="product-detail-popup popup__content">
+		<div class="product-detail-popup popup__content" [attr.data-row]="'mekabelPopup'">
 			<div class="popup__close" style="background-color: black" (click)="handlePopupClose()"></div>
 			<ng-conatiner [ngSwitch]="LikutType" *ngIf="isProductWithLikutMekabel(currentlyEdittedTaskLikutMekabel)">
 				<div class="product-detail__wrapper">
 					<div class="product-detail__item">
-						<h1 class="order-gray__title_bold text-align-center position-relative">
+						<h1 class="order-gray__title_bold text-align-center position-relative" style="margin: 0.2rem">
 							<div class="filter-sort__row filter-sort__row_double content-button" style="background: var(--invalid-color); color: var(--secondary-color)" *ngIf="isNewTask">
 								<div class="filter-sort__row-block" style="margin: 0" (click)="productToBeDeleted$.next(currentlyEdittedTaskLikutMekabel)">
 									<span class="filter-sort__row-name">מחק פריט</span>
@@ -750,12 +751,12 @@
 											/>
 											<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement')"></button>
 										</form>
-										<ng-container *ngIf="isLikutScannerActive">
-											<div class="filter-sort__row justify-align-center" *ngIf="totalScanQuantityForCurrentItem$ | async as quantities">
-												סה"כ משקל: {{ quantities.totalWeight | number : '1.0-3' }}
-											</div>
-										</ng-container>
 									</div>
+									<!-- <ng-container *ngIf="isLikutScannerActive">
+										<div class="filter-sort__row justify-align-center" *ngIf="totalScanQuantityForCurrentItem$ | async as quantities">
+											סה"כ משקל: {{ quantities.totalWeight | number : '1.0-3' }}
+										</div>
+									</ng-container> -->
 								</div>
 							</div>
 							<div style="display: flex; justify-content: space-between" *ngIf="worksInBothSinglesAndPackQuantity">
@@ -821,11 +822,11 @@
 											<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement')"></button>
 										</form>
 									</div>
-									<ng-container *ngIf="isLikutScannerActive">
+									<!-- <ng-container *ngIf="isLikutScannerActive">
 										<div class="filter-sort__row justify-align-center" *ngIf="totalScanQuantityForCurrentItem$ | async as quantities">
 											סה"כ משקל: {{ quantities.totalWeight | number : '1.0-3' }}
 										</div>
-									</ng-container>
+									</ng-container> -->
 								</div>
 								<div class="product-detail-popup-column" *ngIf="worksInBothSinglesAndPackQuantity">
 									<div class="filter-sort__row justify-align-center">
@@ -891,7 +892,7 @@
 						</div>
 						<div style="display: flex; justify-content: space-between">
 							<form class="flex justify-between align-center flex-column" style="width: 100%" [formGroup]="form" (ngSubmit)="handlePopupClose()">
-								<h1 class="order-gray__title_bold text-align-center">איתור</h1>
+								<h1 style="margin: 1rem 0 0" class="order-gray__title_bold text-align-center">איתור</h1>
 								<textarea
 									formControlName="eitur"
 									id="eitur"
@@ -906,7 +907,7 @@
 						</div>
 						<div style="display: flex; justify-content: space-between">
 							<form class="flex justify-between align-center flex-column" style="width: 100%" [formGroup]="form" (ngSubmit)="handlePopupClose()">
-								<h1 class="order-gray__title_bold text-align-center">הערה</h1>
+								<h1 style="margin: 1rem 0 0" class="order-gray__title_bold text-align-center">הערה</h1>
 								<textarea
 									data-expandable
 									formControlName="remark"
@@ -920,7 +921,7 @@
 								></textarea>
 							</form>
 						</div>
-						<div class="row flex justify-center gap" *ngIf="isLikutScannerActive">
+						<div class="row flex justify-center gap" style="margin-top: 10px" *ngIf="isLikutScannerActive">
 							<!-- <button
 								mat-raised-button
 								*ngIf="isLikutScannerActive"

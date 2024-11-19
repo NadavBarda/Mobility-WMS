@@ -2044,7 +2044,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				barcodeScan = barcodeScan.toLowerCase().replaceAll('shift', '');
 
 				if (this.isEditQuantityPopupShown$.value) {
-					if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+					if (this.isProductWithLikut(this.currentlyEdittedTask) || this.isProductWithLikutMekabel(this.currentlyEdittedTaskLikutMekabel)) {
 						const { weight } = this.deconstructBarcode(barcodeScan);
 
 						if (!isFinite(+weight) || weight <= 0) {
@@ -2052,7 +2052,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 							return;
 						}
 
-						let task = this.isLikutMekabel ? this.currentlyEdittedTaskLikutMekabel.likut : this.currentlyEdittedTask.likut;
+						let task: LikutKabalaSubSQL | LikutSubSQL = this.currentlyEdittedTaskLikutMekabel.likut;
+						if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+							task = this.currentlyEdittedTask.likut;
+						}
 
 						this._likutScan.addCustomBarcodeScan({ quantity: weight, task, source: scanHistoryOriginSource.popupScreen_BarcodeStream, barcode: barcodeScan });
 					}

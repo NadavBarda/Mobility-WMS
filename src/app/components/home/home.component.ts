@@ -12,7 +12,7 @@ import { AdminTypes, Users } from 'src/app/Interfaces/users';
 import { TruckLoadingService, TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
 import { TextService } from 'src/app/services/text.service';
 import { CookieService } from 'ngx-cookie';
-import { BehaviorSubject, catchError, combineLatest, EMPTY, fromEvent, interval, map, mergeMap, Observable, of, startWith, Subject, takeUntil, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, EMPTY, finalize, fromEvent, interval, map, mergeMap, Observable, of, startWith, Subject, takeUntil, throwError, timeout } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
 import { TruckLoadingNavigation } from 'src/app/Interfaces/truck-loading';
 import { ReceiptsService } from 'src/app/services/receipts.service';
@@ -257,21 +257,27 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 		if (!this.online) {
 			await new Promise<void>(resolve => {
-				this._ss.checkConnection().subscribe({
-					next: res => {
-						resolve();
-					},
-					error: err => {
-						console.log({ err: err.error });
-						const errReason = err.error || err;
-						const isExpress404ErrorButHasConnection = typeof errReason === 'string' && errReason.includes('Cannot GET');
-						if (isExpress404ErrorButHasConnection) {
-							console.log('online');
-							this.online = true;
-						}
-						resolve();
-					},
-				});
+				this._ss
+					.checkConnection()
+					.pipe(
+						timeout(8000),
+						finalize(() => resolve()),
+					)
+					.subscribe({
+						next: res => {
+							resolve();
+						},
+						error: err => {
+							console.log({ err: err.error });
+							const errReason = err.error || err;
+							const isExpress404ErrorButHasConnection = typeof errReason === 'string' && errReason.includes('Cannot GET');
+							if (isExpress404ErrorButHasConnection) {
+								console.log('online');
+								this.online = true;
+							}
+							resolve();
+						},
+					});
 			});
 		}
 
