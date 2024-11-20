@@ -476,14 +476,14 @@
 					<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top">
 						<b>
 							<section class="sticky-headers" [ngClass]="{ 'flex with-map': windowWidth > 1000 && isRegularDashboard && isNonProduction }">
-								<div
+								<!-- <div
 									class="map-wrapper"
 									[ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }"
 									*ngIf="windowWidth > 1000 && isRegularDashboard && isNonProduction && shouldMapShow"
 									[ngClass]="{ fullscreen: isFullscreen }"
 								>
-									<app-map [coordinates]="coordinates" (isFullscreenEvent)="changeFullscreen($event)"></app-map>
-								</div>
+									<app-map [coordinates]="coordinates" (isFullscreenEvent)="changeFullscreen($event)" [shouldRecalculate]="shouldRecalculate$"></app-map>
+								</div> -->
 								<table
 									class="report-table__table"
 									[ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }"
@@ -606,7 +606,7 @@
 											</td>
 											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">{{ t.TeudaTypeName }}</td>
 											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">{{ t.TeudaStatus || t.Status }}</td>
-											<td class="report-table__table-body-quantity" *ngIf="hasTeudaDeliveryCityColumn && !isTeudotForConfirm">
+											<td class="report-table__table-body-quantity" (click)="openMapWithTeudaMarker(t)" *ngIf="hasTeudaDeliveryCityColumn && !isTeudotForConfirm">
 												{{ t.TeudaDeliveryCity }}
 											</td>
 											<td class="report-table__table-body-quantity" *ngIf="HasMultipleCompanys && !isTeudotForConfirm">{{ t.Company + (t.CompanyName ? ' - ' + t.CompanyName : '') }}</td>

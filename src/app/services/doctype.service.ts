@@ -1,6 +1,14 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { AllDocTypes, DocTypeDefinitions, DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
-import { DEFAULT_RESERVED_ORDER_DOCTYPE, SERVICE_CALL_DOCTYPE_TECHNOTIRE, SPECIAL_REFUND_DOCTYPES, SPECIAL_RESERVED_ORDER_DOCTYPES, VAN_SALE_DOCTYPES } from '../Utility/constants-doctype';
+import {
+	DEFAULT_RESERVED_ORDER_DOCTYPE,
+	DEFAULT_RETURN_DOCTYPE,
+	SERVICE_CALL_DOCTYPE_TECHNOTIRE,
+	SPECIAL_REFUND_DOCTYPES,
+	SPECIAL_RESERVED_ORDER_DOCTYPES,
+	VAN_SALE_DOCTYPES,
+} from '../Utility/constants-doctype';
+import { StoreService } from './store.service';
 
 export const doctypeOptions = {
 	0: 'order',
@@ -29,6 +37,7 @@ export const dummyDoctype: AllDocTypes = {
 	providedIn: 'root',
 })
 export class DoctypeService {
+	private _ss = inject(StoreService);
 	private doctypeNamesRecord: Record<number, string> = {};
 	private doctypesPerClient: Record<string, number[]> = {};
 
@@ -110,6 +119,11 @@ export class DoctypeService {
 
 	getAllDoctypeNames(doctypes: number[]): { doctype: number; name: string }[] {
 		return doctypes.map(doctype => ({ doctype, name: this.getDoctypeName(doctype) }));
+	}
+
+	isDoctypeOfTypeReturnOrRefund(doc: string | number = +this._ss.DocType): boolean {
+		if (!this.doesHaveExtraDoctypeDefinitions()) return this.isSpecialRefundDoctype(doc) || +doc === DEFAULT_RETURN_DOCTYPE;
+		return this.isSpecialRefundDoctype(doc) || this.typesOfDoctypes.return.has(+doc);
 	}
 
 	doesHaveExtraDoctypeDefinitions(): boolean {

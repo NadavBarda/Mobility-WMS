@@ -40,7 +40,7 @@ import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { B2bService } from 'src/app/services/b2b.service';
 import { DoctypeService } from 'src/app/services/doctype.service';
-import { RECLAMATION_DOCTYPE, RECLAMATION_RALLYANCE_DOCTYPE } from 'src/app/Utility/constants-doctype';
+import { DEFAULT_RETURN_DOCTYPE, RECLAMATION_DOCTYPE, RECLAMATION_RALLYANCE_DOCTYPE } from 'src/app/Utility/constants-doctype';
 import { MAXIMUM_PACK_QUANTITY, MAXIMUM_QUANTITY } from 'src/app/Utility/constants-products';
 import { RallyanceReclamationNewReclamationBody, RallyanceReclamationNewReclamationFormValues } from 'src/app/Interfaces/reclamations';
 import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
@@ -6899,9 +6899,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	resolveIfDocIsOfReturnsType(doc: string | number = this._ss.DocType) {
-		if (!this._doctypes.doesHaveExtraDoctypeDefinitions()) return this._doctypes.isSpecialRefundDoctype(doc) || +doc === 74;
-		return this._doctypes.isSpecialRefundDoctype(doc) || this._doctypes.typesOfDoctypes.return.has(+doc);
+	resolveIfDocIsOfReturnsType(doc: string | number = this._ss.DocType): boolean {
+		return this._doctypes.isDoctypeOfTypeReturnOrRefund(doc);
 	}
 
 	handleBlockInputs() {

@@ -18,6 +18,8 @@ import { DashbordTeudot, TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-repor
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { UserService } from 'src/app/services/user.service';
 import { MismachimEach } from '@interfaces/mismachim';
+import { MatDialog } from '@angular/material/dialog';
+import { MobilitydashbordMapPopupComponent } from './mobilitydashbord-map-popup/mobilitydashbord-map-popup.component';
 
 const TEUDA_TYPES = {
 	'11': 'הזמנה',
@@ -37,6 +39,7 @@ const TEUDA_TYPES = {
 })
 export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	_user = inject(UserService);
+	private dialog = inject(MatDialog);
 	constructor(
 		public _ss: StoreService,
 		private router: Router,
@@ -187,6 +190,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	selectedTeudaWithEditTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow', ''];
 
 	hideDashboardHeaders = {};
+
+	shouldRecalculate$ = new BehaviorSubject(false);
 
 	ngOnInit(): void {
 		if (this.isTeudotForConfirm) {
@@ -1805,6 +1810,30 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			error: () => {
 				this.loadingMismachim = false;
 			},
+		});
+	}
+
+	openMapWithTeudaMarker(teuda) {
+		if (teuda.Longitude === '0' || teuda.Latitude === '0' || !teuda.Longitude || !teuda.Latitude) {
+			console.log('No coordinates for this teuda');
+			return;
+		}
+		const coordinates: MarkerInfo<TeudaMarkerPopupData>[] = [
+			{
+				longitude: teuda.Longitude,
+				latitude: teuda.Latitude,
+				data: {
+					TeudaCreateDate: this._util.formatAsDate(new Date(teuda.TeudaDate || teuda.TeudaCreateDate), { isTrueISO: true, onlyTime: false }),
+					TeudaTotal: this._util.formatAsNormalNumber(teuda.TeudaTotalSum),
+				},
+			},
+		];
+		this.dialog.open(MobilitydashbordMapPopupComponent, {
+			data: { coordinates },
+			panelClass: 'mat-dialog-padding-0',
+			height: '90vh',
+			minWidth: '20vw',
+			width: '100%',
 		});
 	}
 }

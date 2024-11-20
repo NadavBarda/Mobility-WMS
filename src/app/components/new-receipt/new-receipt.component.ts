@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, Input, Output, LOCALE_ID, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input, Output, LOCALE_ID, EventEmitter, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { StoreService } from 'src/app/services/store.service';
 import { ToNormalNumberPipe } from '../../Pipes/to-normal-number.pipe';
@@ -13,6 +13,7 @@ import { normalizeNumberToFormattedString } from 'src/app/Utility/functions';
 import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { BackendCreditTerms, RecieiptSuccessResponse } from 'src/app/Interfaces/credit-payment';
+import { ImageUploadService } from '@services/image-upload.service';
 
 export type ClosePopupValues = 'close' | 'error';
 export type EmailPopupState = 'open' | 'close';
@@ -36,6 +37,7 @@ type BanksRecord = Record<string, Banks>;
 	providers: [{ provide: LOCALE_ID, useValue: 'en-IL' }],
 })
 export class NewReceiptComponent implements OnInit, OnDestroy {
+	private _imageUpload = inject(ImageUploadService);
 	constructor(public _cc: CreditCardService, public _ss: StoreService, private _fb: FormBuilder, public _receipts: ReceiptsService, private _util: UtilService) {}
 
 	@Input() TotalSumDebtChecked: number;
@@ -101,6 +103,8 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	canPayWithCreditCard = this._receipts.canPayWithCreditCard;
 	isEdittingExistingCard = false;
 	canProduceReceiptWithoutFullPaymentWithCreditCard = false;
+
+	readonly canUploadImage = this._ss.CustomerInformation.CanUploadImage === '1';
 
 	ngOnInit(): void {
 		if (this._receipts.useBanksList) {
@@ -444,6 +448,10 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 
 	async handlePostNewReceipt() {
 		if (this.isSendingReceipt) return;
+
+		if (this.canUploadImage) {
+			await this._imageUpload.openImageDialogAndAwaitUserInteraction(this.receiptDocNum);
+		}
 
 		this.isSendingReceipt = true;
 		const { cash } = this.form.controls;

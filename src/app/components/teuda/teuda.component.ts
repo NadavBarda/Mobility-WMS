@@ -36,6 +36,7 @@ import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 import { LoadingService } from 'src/app/services/loading.service';
 import { SignatureComponent } from './signature/signature.component';
 import { ProductMinimumQuantitySinglesAndPacks, ProductsService } from 'src/app/services/products.service';
+import { ImageUploadService } from '@services/image-upload.service';
 
 type Heara = { text: string; id: number };
 
@@ -71,6 +72,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	private _alert = inject(AlertService);
 	private _mustIncludeProducts = inject(MustIncludeProductsService);
 	private _loading = inject(LoadingService);
+	private _imageUpload = inject(ImageUploadService);
 	constructor() {}
 
 	AllOrder = [];
@@ -96,7 +98,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	ChoosenDeleteProduct;
 	ChoosenDeleteProductId;
-	NewCart;
+	TeudaNum = '';
 	CustDiscountShow = 0;
 	CustDiscountShowVat = 0;
 
@@ -190,8 +192,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	logo = LOGO_TO_DISPLAY;
 
-	teudanumToDisplay = '';
-
 	clientHasEmail = '';
 	isEmailPickPopupOpen = false;
 
@@ -256,7 +256,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	readonly LOCATION$ = new Subject<ReclamationReasonsResponse[]>();
 
 	readonly requestErrorAndAllOrderLength = 'קיימת בעיה בשליחת ' + this._ss.DocTypeName + '. תעודתך נשמרה ותוכל לנסות לשלוח אותה שוב במועד מאוחר יותר.';
-	// requestDelayedButMaybePassed = this._ss.DocTypeName + ' מספר ' + this.teudanumToDisplay + ' מתעכבת בשליחה אך ייתכן שעברה בהצלחה. מומלץ לברר במערכת לגבי מצבה.';
 
 	teudaRemark5ShowPrice;
 
@@ -338,6 +337,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	readonly TeudaProfitColor: string = this._ss.CustomerInformation.TeudaProfitColor;
 
+	readonly canUploadImage = this._ss.CustomerInformation.CanUploadImage === '1' && this.resolveIfDocIsOfReturnsType();
+
 	async ngOnInit() {
 		//  if (navigator.geolocation) {
 		//       navigator.geolocation.getCurrentPosition((position)=>{
@@ -374,7 +375,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 			this.isRallyanceReclamation = true;
 
-			this.NewCart = query.get('TeudaNum');
+			this.TeudaNum = query.get('TeudaNum');
 
 			this.OrderGood = true;
 			this.orderProcess = true;
@@ -594,6 +595,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 					return;
 				}
 				this.AllOrder = this.AllOrderSwitch = this.AllProductsSearch = this.AllProducts = JSON.parse(ls);
+				this.TeudaNum = this.AllOrder[0].TeudaNum;
 				continue;
 			}
 
@@ -1552,7 +1554,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	isBusyPreparingAndSendingRequest = false;
 
-	SendTeuda() {
+	async SendTeuda() {
 		if (this.isBusyPreparingAndSendingRequest) return;
 		this.isBusyPreparingAndSendingRequest = true;
 		if (this._ss.DocType === null || this._ss.DocTypeName === null || this._ss.DocType === undefined || this._ss.DocTypeName === undefined) {
@@ -1600,6 +1602,14 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			this.isBusyPreparingAndSendingRequest = false;
 			return;
 		}
+
+		if (this.canUploadImage) {
+			await this._imageUpload.openImageDialogAndAwaitUserInteraction(this.TeudaNum);
+		}
+		// if (true) {
+		// 	throw new Error(' fuck you buddy ');
+		// }
+
 		this.showHideFourStep = false;
 		this.SendOrder = false;
 		this.orderProcess = true;
@@ -1949,29 +1959,27 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		const isTeudaNumAlreadyExisting = this.AllOrder.filter(ord => ord.TeudaNum);
 		//TODO refactor this after V613.2
 
-		this.NewCart = +new Date() + '000' + this._ss.AgentIdConnected;
+		// this.NewCart = +new Date() + '000' + this._ss.AgentIdConnected;
 
-		this.OrderInProgressLine = 'מספר תעודה' + this.NewCart + 'אנא המתן';
+		this.OrderInProgressLine = 'מספר תעודה' + this.TeudaNum + 'אנא המתן';
 
 		if (isTeudaNumAlreadyExisting.length) {
 			const { TeudaNum } = isTeudaNumAlreadyExisting[0];
 
 			this.AllOrder = this.AllOrder.map(ord => ({ ...ord, TeudaNum }));
 
-			this.NewCart = TeudaNum;
+			this.TeudaNum = TeudaNum;
 		} else {
 			for (let x = 0; x < this.AllOrder.length; x++) {
-				this.AllOrder[x].TeudaNum = this.NewCart;
+				this.AllOrder[x].TeudaNum = this.TeudaNum;
 			}
 		}
-
-		this.teudanumToDisplay = this.NewCart;
 
 		if (this.isCreditCardOrder) {
 			this.orderBodyForCreditCard = {
 				DATAString: JSON.stringify(this.AllOrder),
 				TeudaType: this._ss.DocType,
-				TeudaNum: this.NewCart,
+				TeudaNum: this.TeudaNum,
 				AgentID: this._ss.AgentIdConnected,
 				Client_Name: this._ss.OneClientInfo.Client_Name,
 				TeudaTotalSum: formatDecimalStringOrNumberToMaxThree(this.CustDiscountShowVat || this.TotalSumOAllOrderPlusVat),
@@ -1995,7 +2003,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			const body = {
 				DATAString: JSON.stringify(this.AllOrder),
 				TeudaType: this._ss.DocType,
-				TeudaNum: this.NewCart,
+				TeudaNum: this.TeudaNum,
 				AgentID: this._ss.AgentIdConnected,
 				Client_Name: this._ss.OneClientInfo.Client_Name,
 				TeudaTotalSum: formatDecimalStringOrNumberToMaxThree(this.CustDiscountShow),
@@ -2128,7 +2136,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			const body = {
 				DATAString: JSON.stringify(this.AllOrder),
 				TeudaType: this._ss.DocType,
-				TeudaNum: this.NewCart,
+				TeudaNum: this.TeudaNum,
 				AgentID: this._ss.AgentIdConnected,
 				Client_Name: this._ss.OneClientInfo.Client_Name,
 				TeudaTotalSum: formatDecimalStringOrNumberToMaxThree(this.CustDiscountShow),
@@ -3181,10 +3189,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	resolveIfDocIsOfReturnsType(doc: string | number = this._ss.DocType) {
-		const isTypeReturn = !this._doctypes.doesHaveExtraDoctypeDefinitions() ? +doc === 74 : this._doctypes.typesOfDoctypes.return.has(+doc);
-
-		return this._doctypes.isSpecialRefundDoctype(doc) || isTypeReturn;
+	resolveIfDocIsOfReturnsType(doc: string | number = this._ss.DocType): boolean {
+		return this._doctypes.isDoctypeOfTypeReturnOrRefund(doc);
 	}
 
 	// handleDocTypeShrionIsShrion() {

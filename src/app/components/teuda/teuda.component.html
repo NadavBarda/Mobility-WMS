@@ -127,24 +127,26 @@
 						<button class="order-cart-gray__block-button order-cart-gray__block-button_gray" (click)="SaveTeudaFunction()" *ngIf="!isReclamationOrder">שמור</button>
 						<div class="order-cart-gray__block-void" (click)="CancelOrderFunction()">מחק</div>
 					</div>
-					<div class="order-cart-gray__row row" style="flex-direction: column; justify-content: center; margin: 1rem 0" *ngIf="canOpenEmailPopup" (click)="isEmailPickPopupOpen = true">
-						<button class="order-cart-gray__block-button order-cart-gray__block-button_gray" style="max-width: fit-content; padding-inline: 1em">דוא"ל לשליחה</button>
-						<form [formGroup]="form">
-							<ng-container [ngSwitch]="form.controls.emailRadio.value">
-								<ng-container *ngSwitchCase="'custom'">
-									<input type="text" class="order-cart-gray__block-number" formControlName="Email" readonly style="background: unset; border: unset; user-select: none" />
+					<div class="order-cart-gray__row row justify-evenly" style="margin: 1rem 0">
+						<div class="email" style="flex-direction: column; justify-content: center" *ngIf="canOpenEmailPopup" (click)="isEmailPickPopupOpen = true">
+							<button class="order-cart-gray__block-button order-cart-gray__block-button_gray" style="max-width: fit-content; padding-inline: 1em">דוא"ל לשליחה</button>
+							<form [formGroup]="form">
+								<ng-container [ngSwitch]="form.controls.emailRadio.value">
+									<ng-container *ngSwitchCase="'custom'">
+										<input type="text" class="order-cart-gray__block-number" formControlName="Email" readonly style="background: unset; border: unset; user-select: none" />
+									</ng-container>
+									<ng-container *ngSwitchCase="'client'">
+										<h3>{{ clientHasEmail }}</h3>
+									</ng-container>
+									<ng-container *ngSwitchCase="'user'">
+										<h3>{{ _user.agentEmail$ | async }}</h3>
+									</ng-container>
+									<ng-container *ngSwitchCase="'none'">
+										<h3>לא יישלח דוא"ל</h3>
+									</ng-container>
 								</ng-container>
-								<ng-container *ngSwitchCase="'client'">
-									<h3>{{ clientHasEmail }}</h3>
-								</ng-container>
-								<ng-container *ngSwitchCase="'user'">
-									<h3>{{ _user.agentEmail$ | async }}</h3>
-								</ng-container>
-								<ng-container *ngSwitchCase="'none'">
-									<h3>לא יישלח דוא"ל</h3>
-								</ng-container>
-							</ng-container>
-						</form>
+							</form>
+						</div>
 					</div>
 				</ng-container>
 				<ng-template #catalogTitleBlock>
@@ -695,6 +697,7 @@
 										/>
 									</div>
 								</form>
+
 								<button class="order-step__block-button" (click)="showHideThreeStepFunctionNext()">המשך</button>
 							</ng-container>
 						</div>
@@ -873,7 +876,7 @@
 								<div class="order-process__descrip">{{ this._ss.DocTypeName }} התקבלה בהצלחה</div>
 							</div>
 							<div class="row">
-								<div class="order-process__descrip">{{ isReclamationOrder ? reclamationID : this.NewCart }} מספר אישור</div>
+								<div class="order-process__descrip">{{ isReclamationOrder ? reclamationID : this.TeudaNum }} מספר אישור</div>
 							</div>
 
 							<ng-container *ngIf="isCreditCardOrder">
