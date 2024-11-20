@@ -73,19 +73,12 @@ export class MobilityImageUploadComponent implements OnInit, OnDestroy {
 
 	handleReadingAndUpload(file: File) {
 		const reader = new FileReader();
-
+		if (file.size > 10_000_000) {
+			this._bottomPopup.show('התמונה גדולה מדי, נא להעלות תמונה קטנה יותר');
+			return;
+		}
 		reader.onload = (e: ProgressEvent<FileReader>) => {
 			const preview: string = typeof e.target.result === 'string' ? e.target.result : URL.createObjectURL(file);
-
-			// if (environment.development) {
-			// 	console.log('skipping upload in development');
-			// 	const safePreview: SafeUrl = this.sanitizer.sanitize(SecurityContext.URL, preview);
-			// 	this.image$.next({ file, preview: safePreview });
-			// 	this.status$.next('success');
-			// 	this._bottomPopup.show('תמונה עלתה בהצלחה!');
-
-			// 	return;
-			// }
 
 			this.status$.next('loading');
 			this.uploadImageToServer(file)
@@ -100,6 +93,7 @@ export class MobilityImageUploadComponent implements OnInit, OnDestroy {
 					error: err => {
 						this.markAsError();
 						console.error(err);
+						URL.revokeObjectURL(preview);
 					},
 				});
 		};
