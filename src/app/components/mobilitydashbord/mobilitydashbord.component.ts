@@ -1814,7 +1814,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	}
 
 	openMapWithTeudaMarker(teuda) {
-		if (teuda.Longitude === '0' || teuda.Latitude === '0') {
+		if (teuda.Longitude === '0' || teuda.Latitude === '0' || !teuda.Longitude || !teuda.Latitude) {
 			console.log('No coordinates for this teuda');
 			return;
 		}
