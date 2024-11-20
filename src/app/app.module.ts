@@ -211,6 +211,7 @@ import { LikutBarcodeDefinitionsManagementComponent } from './components/likut-b
 import { LikutTaskManuallyAddScanComponent } from './components/likut-task/likut-task-manually-add-scan/likut-task-manually-add-scan.component';
 import { MobilityCalculatorComponent } from './components/mobility-calculator/mobility-calculator.component';
 import { NewReceiptImageComponent } from './components/new-receipt/new-receipt-image/new-receipt-image.component';
+import { MobilitydashbordMapPopupComponent } from './components/mobilitydashbord/mobilitydashbord-map-popup/mobilitydashbord-map-popup.component';
 
 @NgModule({
 	declarations: [
@@ -403,6 +404,7 @@ import { NewReceiptImageComponent } from './components/new-receipt/new-receipt-i
 		LikutTaskManuallyAddScanComponent,
 		MobilityCalculatorComponent,
 		NewReceiptImageComponent,
+		MobilitydashbordMapPopupComponent,
 	],
 	imports: [
 		BrowserModule,

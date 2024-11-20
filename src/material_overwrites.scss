@@ -69,3 +69,9 @@ snack-bar-container.snack-bar {
 		text-overflow: ellipsis;
 	}
 }
+
+.mat-dialog-padding-0 {
+	& mat-dialog-container {
+		padding: 0;
+	}
+}

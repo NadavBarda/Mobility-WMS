@@ -32,8 +32,9 @@ export class MapComponent implements AfterViewInit, OnDestroy {
 	constructor() {}
 
 	@Input() coordinates: MarkerInfo<TeudaMarkerPopupData>[] = [];
-	@Input() coordinatesDistribution: MarkerInfo<TruckDistributionMainSQL>[];
+	@Input() coordinatesDistribution: MarkerInfo<TruckDistributionMainSQL>[] = [];
 	@Input() shouldRecalculate: BehaviorSubject<boolean>;
+	@Input() customZoom: number;
 	@Output() readonly isFullscreenEvent = new EventEmitter<boolean>();
 
 	private map: Map;
@@ -114,6 +115,10 @@ export class MapComponent implements AfterViewInit, OnDestroy {
 
 		if (!this._marker.markers.length) {
 			this.map.setView(this.CENTER, 9);
+		}
+
+		if (this.customZoom) {
+			this.map.setZoom(this.customZoom);
 		}
 	}
 
