@@ -2256,8 +2256,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					return;
 				}
 				// scroll cdk virtual scroller to the product
-				const index = this.AllProducts.findIndex(p => p.ProductId === product.ProductId);
-				if (index > -1) this.virtualScroll.scrollToIndex(index);
+				let index = this.AllProducts.findIndex(p => p.ProductId === product.ProductId);
+				if (index > -1) {
+					if (this.productType === this.setProductMediumView()) {
+						index /= this.productsPerRowMedium;
+					}
+
+					if (this.productType === this.setProductSmallView()) {
+						index /= this.windowWidth < 768 ? this.productsPerRowSmallUnder768 : this.productsPerRowSmallOver768;
+					}
+
+					this.virtualScroll.scrollToIndex(index);
+				}
 			});
 	}
 
@@ -6455,6 +6465,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	showSortPopup = false;
 	addComment = false;
 	productsPerRowMedium = 2;
+	productsPerRowSmallOver768 = 3;
+	productsPerRowSmallUnder768 = 2;
 
 	showAddPopup = false;
 

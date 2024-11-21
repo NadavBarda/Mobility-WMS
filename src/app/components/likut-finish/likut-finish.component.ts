@@ -475,6 +475,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		//likut-scan
 		let body: LikutFinishBodyNewRoutes[] = [];
 
+		// set task status to a minimum of 1, in case the user handles a non-assigned task (which as of writing this comment, is set to 0)
+		this.taskStatus = Math.max(Number(this.taskStatus), 1).toString();
+
 		// TODO combine method `withoutScans` and `finishPayloadBody` into one method, then simply extend body payload with scans, if included in the task
 		if (this._ss.CustomerInformation.LikutScanner === '2') {
 			body = this._likut.buildLikutFinishWithoutScansPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutStatus);

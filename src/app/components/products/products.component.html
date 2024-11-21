@@ -3102,12 +3102,12 @@
 					class="example-viewport"
 					[ngClass]="{ 'example-viewport-catalog': isCatalogAgent }"
 					*ngIf="productType === setProductSmallView() && windowWidth < 768 && SeeImagesGeneral === 0"
-					minBufferPx="{{ smallViewItemSize * 2 * 2 }}"
-					maxBufferPx="{{ smallViewItemSize * 2 * 2 * 2 * 2 }}"
+					minBufferPx="{{ smallViewItemSize * productsPerRowSmallUnder768 * 2 }}"
+					maxBufferPx="{{ smallViewItemSize * productsPerRowSmallUnder768 * 2 * 2 }}"
 					[style]="filterSortActive ? 'top:253px' : ''"
 				>
 					<div class="order-product order-product_small">
-						<div class="product-row product-row__small" *cdkVirtualFor="let row of AllProducts | toMatrix : 2; let idx = index">
+						<div class="product-row product-row__small" *cdkVirtualFor="let row of AllProducts | toMatrix : productsPerRowSmallUnder768; let idx = index">
 							<div
 								class="order-product__item small-under768-general0"
 								*ngFor="let product of row; let i = index"
@@ -3373,8 +3373,8 @@
 										<ng-container *ngIf="product.IsMainProduct !== 1 && canSeeStock">
 											<div
 												class="order-product__item-count order-product__item-count_margin bigger-font"
-												(click)="openSelectMlay(2 * idx + +i)"
-												*ngIf="product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[2 * idx + +i] : Admin"
+												(click)="openSelectMlay(productsPerRowSmallUnder768 * idx + +i)"
+												*ngIf="product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[productsPerRowSmallUnder768 * idx + +i] : Admin"
 											>
 												<div class="order-product__item-count">
 													<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? product.Stock / product.ItemPack : product.Stock">!</div>
@@ -3382,8 +3382,8 @@
 											</div>
 											<div
 												class="order-product__item-count order-product__item-count_margin bigger-font"
-												(click)="openSelectMlay(2 * idx + +i)"
-												*ngIf="product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[2 * idx + +i] : Admin"
+												(click)="openSelectMlay(productsPerRowSmallUnder768 * idx + +i)"
+												*ngIf="product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[productsPerRowSmallUnder768 * idx + +i] : Admin"
 											>
 												<div class="order-product__item-count">
 													<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? product.Stock / product.ItemPack : product.Stock">!</div>
@@ -3448,8 +3448,8 @@
 									<ng-container *ngIf="product.IsMainProduct !== 1 && canSeeStock">
 										<div
 											class="order-product__item-count order-product__item-count_margin bigger-font"
-											(click)="openSelectMlay(2 * idx + +i)"
-											*ngIf="product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[2 * idx + +i] : Admin"
+											(click)="openSelectMlay(productsPerRowSmallUnder768 * idx + +i)"
+											*ngIf="product.BS | shouldStockShow : 'StockToggle1' : ShowMlay[productsPerRowSmallUnder768 * idx + +i] : Admin"
 										>
 											<div class="order-product__item-count">
 												<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? product.Stock / product.ItemPack : product.Stock">!</div>
@@ -3457,8 +3457,8 @@
 										</div>
 										<div
 											class="order-product__item-count order-product__item-count_margin bigger-font"
-											(click)="openSelectMlay(2 * idx + +i)"
-											*ngIf="product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[2 * idx + +i] : Admin"
+											(click)="openSelectMlay(productsPerRowSmallUnder768 * idx + +i)"
+											*ngIf="product.BS | shouldStockShow : 'StockToggle2' : ShowMlay[productsPerRowSmallUnder768 * idx + +i] : Admin"
 										>
 											<div class="order-product__item-count">
 												<div class="order-product__item-count-info" appGetBackground [Stock]="showTranslatedStock ? product.Stock / product.ItemPack : product.Stock">!</div>
@@ -3496,7 +3496,7 @@
 					[style]="filterSortActive ? 'top:301px' : ''"
 				>
 					<div class="order-product order-product_small">
-						<div class="product-row product-row__small" *cdkVirtualFor="let row of AllProducts | toMatrix : 3; let idx = index">
+						<div class="product-row product-row__small" *cdkVirtualFor="let row of AllProducts | toMatrix : productsPerRowSmallOver768; let idx = index">
 							<div
 								class="order-product__item small-above768"
 								*ngFor="let product of row; let i = index"
@@ -3802,12 +3802,12 @@
 					itemSize="270"
 					class="example-viewport"
 					*ngIf="productType === setProductSmallView() && windowWidth < 768 && SeeImagesGeneral === 1"
-					minBufferPx="{{ 270 * 2 * 2 }}"
-					maxBufferPx="{{ 270 * 2 * 2 * 2 }}"
+					minBufferPx="{{ 270 * productsPerRowSmallUnder768 * 2 }}"
+					maxBufferPx="{{ 270 * productsPerRowSmallUnder768 * 2 * 2 * 2 }}"
 					[style]="filterSortActive ? 'top:253px' : ''"
 				>
 					<div class="order-product order-product_small" *ngIf="productType === setProductSmallView()">
-						<div class="product-row" *cdkVirtualFor="let row of AllProducts | toMatrix : 2; index as idx">
+						<div class="product-row" *cdkVirtualFor="let row of AllProducts | toMatrix : productsPerRowSmallUnder768; index as idx">
 							<div
 								class="order-product__item small-under768-general1"
 								*ngFor="let product of row; let i = index"
@@ -6876,7 +6876,7 @@
 						</cdk-virtual-scroll-viewport>
 						<cdk-virtual-scroll-viewport *ngSwitchCase="'medium'" [itemSize]="mediumConcentratedPopupSize" class="example-viewport example-viewport-popup">
 							<div class="order-product order-product_small">
-								<div class="product-row product-row__small" *cdkVirtualFor="let row of concentratedProductsShown$ | async | toMatrix : 3; let idx = index">
+								<div class="product-row product-row__small" *cdkVirtualFor="let row of concentratedProductsShown$ | async | toMatrix : productsPerRowSmallOver768; let idx = index">
 									<div
 										class="order-product__item small-above768 flex flex-column"
 										*ngFor="let prod of row; let i = index"
@@ -7312,7 +7312,7 @@
 						</cdk-virtual-scroll-viewport>
 						<cdk-virtual-scroll-viewport *ngSwitchCase="'medium'" [itemSize]="mediumConcentratedPopupSize" class="example-viewport example-viewport-popup">
 							<div class="order-product order-product_small">
-								<div class="product-row product-row__small" *cdkVirtualFor="let row of concentratedProductsShown$ | async | toMatrix : 3; let idx = index">
+								<div class="product-row product-row__small" *cdkVirtualFor="let row of concentratedProductsShown$ | async | toMatrix : productsPerRowSmallOver768; let idx = index">
 									<div
 										class="order-product__item small-above768 flex flex-column"
 										*ngFor="let prod of row; let i = index"
