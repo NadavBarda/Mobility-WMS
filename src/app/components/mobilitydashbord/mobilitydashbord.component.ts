@@ -481,7 +481,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					}
 				}
 
-				const coordinatesArray: MarkerInfo<TeudaMarkerPopupData>[] = [];
 				const companiesSet = new Set();
 				const doctypesSet = new Set<string>();
 				const agentsSet = new Set<string>();
@@ -508,24 +507,12 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					statusesSet.add(teuda.Status);
 
 					if (teuda.Longitude && teuda.Latitude && teuda.Longitude !== '0' && teuda.Latitude !== '0') {
-						coordinatesArray.push({
-							longitude: teuda.Longitude,
-							latitude: teuda.Latitude,
-							data: {
-								TeudaCreateDate: this._util.formatAsDate(new Date(teuda.TeudaDate || teuda.TeudaCreateDate), { isTrueISO: true, onlyTime: false }),
-								TeudaTotal: this._util.formatAsNormalNumber(teuda.TeudaTotalSum),
-							},
-						});
+						teuda.hasCoordinates = true;
 					}
 				}
 
 				if (this.Teudot.length) {
 					this.hasUserChangeColumnInTeudaSQLTable = 'UserChange' in this.Teudot[0];
-				}
-
-				if (coordinatesArray.length) {
-					this.coordinates = coordinatesArray;
-					this.shouldMapShow = true;
 				}
 
 				this.HasMultipleCompanys = companiesSet.size > 1;
@@ -1814,8 +1801,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	}
 
 	openMapWithTeudaMarker(teuda) {
-		if (teuda.Longitude === '0' || teuda.Latitude === '0' || !teuda.Longitude || !teuda.Latitude) {
-			console.log('No coordinates for this teuda');
+		if (!teuda.hasCoordinates) {
 			return;
 		}
 		const coordinates: MarkerInfo<TeudaMarkerPopupData>[] = [

@@ -475,7 +475,8 @@
 
 					<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top">
 						<b>
-							<section class="sticky-headers" [ngClass]="{ 'flex with-map': windowWidth > 1000 && isRegularDashboard && isNonProduction }">
+							<!-- <section class="sticky-headers" [ngClass]="{ 'flex with-map': windowWidth > 1000 && isRegularDashboard && isNonProduction }"> -->
+							<section class="sticky-headers">
 								<!-- <div
 									class="map-wrapper"
 									[ngStyle]="{ height: 'calc(99vh - ' + tableHeight + ')' }"
@@ -607,7 +608,7 @@
 											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">{{ t.TeudaTypeName }}</td>
 											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">{{ t.TeudaStatus || t.Status }}</td>
 											<td class="report-table__table-body-quantity" (click)="openMapWithTeudaMarker(t)" *ngIf="hasTeudaDeliveryCityColumn && !isTeudotForConfirm">
-												{{ t.TeudaDeliveryCity }}
+												{{ t.TeudaDeliveryCity }} <span *ngIf="t.hasCoordinates">📍</span>
 											</td>
 											<td class="report-table__table-body-quantity" *ngIf="HasMultipleCompanys && !isTeudotForConfirm">{{ t.Company + (t.CompanyName ? ' - ' + t.CompanyName : '') }}</td>
 											<td
