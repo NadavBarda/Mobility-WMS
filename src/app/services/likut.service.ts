@@ -157,6 +157,7 @@ export class LikutService {
 	getBarcodeFromSubTable = false;
 	showTeudaItemRemark = false;
 	groupOnlyByID = false;
+	hideCheckboxAndPencil = false;
 
 	hasScannerBehavior = false;
 
@@ -334,6 +335,8 @@ export class LikutService {
 		this.showTeudaItemRemark = this._ss.CustomerInformation.LikutItemRemark === '1';
 
 		this.groupOnlyByID = this._ss.CustomerInformation.LikutGroupOnlyByID === '1';
+
+		this.hideCheckboxAndPencil = this._ss.CustomerInformation.LikutHideCheckboxAndPencil === '1';
 	}
 
 	private replaceTextForLikut() {

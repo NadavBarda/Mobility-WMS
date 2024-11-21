@@ -185,9 +185,6 @@
 												(click)="handleCheckboxPress(line)"
 											></mat-checkbox>
 										</div>
-										<!-- <div class="product-line-left-column-down" *ngIf="isTruckDistribution">
-											<mat-checkbox color="primary" [(ngModel)]="checkboxState[line.truckTask.Barcode]" (click)="handleCheckboxPress(line)"></mat-checkbox>
-										</div> -->
 									</div>
 								</div>
 							</div>
@@ -274,7 +271,7 @@
 														<ng-container *ngIf="worksInBothSinglesAndPackQuantity"> <span>אר': </span>{{ line.likut.TeudaPackQuantity || 0 | number : '1.0-3' }}</ng-container>
 													</div>
 												</div>
-												<div class="product-line-left-column-down">
+												<div class="product-line-left-column-down" *ngIf="!hideCheckboxAndPencil">
 													<mat-checkbox
 														color="primary"
 														[(ngModel)]="checkboxState[line.likut.ProductId + '-' + line.likut.TeudaNum + '-' + line.likut.TeudaLineNum]"
@@ -301,7 +298,7 @@
 														</ng-container>
 													</div>
 												</div>
-												<div class="product-line-left-column-down" *ngIf="_likut.isMelaketAgent || _likut.isCheckerAgentAndCanEdit">
+												<div class="product-line-left-column-down" *ngIf="(_likut.isMelaketAgent || _likut.isCheckerAgentAndCanEdit) && !hideCheckboxAndPencil">
 													<button mat-icon-button aria-label="edit" class="product-line-left-column-down-button" [disabled]="!line.product" (click)="handlePopupOpen(line)">
 														<mat-icon>edit</mat-icon>
 													</button>
@@ -366,7 +363,12 @@
 													</div>
 												</div>
 												<div class="product-line-left-column-down">
-													<mat-checkbox color="primary" [checked]="checkboxState[line.likut.ProductId]" (change)="handleCheckboxPressLikutMekabel(line, $event)"></mat-checkbox>
+													<mat-checkbox
+														*ngIf="!hideCheckboxAndPencil"
+														color="primary"
+														[checked]="checkboxState[line.likut.ProductId]"
+														(change)="handleCheckboxPressLikutMekabel(line, $event)"
+													></mat-checkbox>
 												</div>
 											</div>
 											<div class="product-line-left-column flex-column justify-align-center gap">
@@ -400,7 +402,7 @@
 														</ng-container>
 													</div>
 												</div>
-												<div class="product-line-left-column-down">
+												<div class="product-line-left-column-down" *ngIf="!hideCheckboxAndPencil">
 													<button mat-icon-button aria-label="edit" class="product-line-left-column-down-button" (click)="handlePopupOpen(line)">
 														<mat-icon>edit</mat-icon>
 													</button>
