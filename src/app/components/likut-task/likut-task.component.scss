@@ -259,8 +259,11 @@ $top-gray: 76px;
 		}
 
 		&-with-quantities {
-			border-right: 14px solid blue;
+			border-right: 14px solid #ffc700;
 			transition: all 0.1s;
+			&.quantities-match-or-exceed {
+				border-right: 14px solid var(--valid-color);
+			}
 		}
 
 		&-doesnt-exist {
@@ -2727,17 +2730,15 @@ div .valid-background {
 	direction: ltr;
 	font-weight: 700;
 
-	&.stock{
-		top:0;
+	&.stock {
+		top: 0;
 	}
-	&.eitur{
-		bottom:2px;
+	&.eitur {
+		bottom: 2px;
 	}
 }
 
-
-
-.product-name{
+.product-name {
 	text-wrap: balance;
 	padding-inline: 10px;
 }
