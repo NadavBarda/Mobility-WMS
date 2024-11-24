@@ -202,20 +202,23 @@
 											'order-product__item-matches-search': line.matchesSearch,
 											'order-product__item-doesnt-exist': !line.product,
 											'order-product__item-mismatched-quantities': line.mismatchedQuantitiesToShowChecker,
-											'order-product__item-with-quantities': line.likut?.LikutPackQty || line.likut?.LikutQty || (totalsScan | likutScan : 'quantity' : line)
+											'order-product__item-with-quantities': line.likut?.LikutPackQty || line.likut?.LikutQty || (totalsScan | likutScan : 'quantity' : line),
+											'quantities-match-or-exceed': line.quantitiesMatchOrExceed
 										}"
-										*cdkVirtualFor="let line of likutProductDisplayNewRoutes$; let i = index"
+										*cdkVirtualFor="let line of likutProductDisplayNewRoutesDisplay$; let i = index"
 									>
-										<app-stock-flag
-											class="line-extras stock"
-											*ngIf="refreshStockOnEntryAndDisplay && line?.product?.Stock"
-											[Stock]="line.product.Stock"
-											[product]="{ BS: 0 }"
-										></app-stock-flag>
-										<div class="line-extras eitur" *ngIf="showEitur && line?.likut?.Eitur">
-											{{ line.likut.Eitur }}
+										<div class="product-line-right">
+											<app-stock-flag
+												class="line-extras stock"
+												*ngIf="refreshStockOnEntryAndDisplay && line?.product?.Stock"
+												[Stock]="line.product.Stock"
+												[product]="{ BS: 0 }"
+											></app-stock-flag>
+											<img [src]="line.product?.ItemPicName | custImage" crossorigin class="ItemPic" appFallbackSrc alt="photo" (click)="handlePopupOpen(line)" />
+											<div class="line-extras eitur" *ngIf="showEitur && line?.likut?.Eitur">
+												{{ line.likut.Eitur }}
+											</div>
 										</div>
-										<img [src]="line.product?.ItemPicName | custImage" crossorigin class="ItemPic product-line-right" appFallbackSrc alt="photo" (click)="handlePopupOpen(line)" />
 										<div class="product-line product-line-middle flex-column justify-align-center">
 											<ng-container *ngIf="showTeudaItemRemark; else teudaItemRemarkBlock">
 												<p style="margin: 0">{{ _text.store.teudaNum }}: {{ line.likut.TeudaNum }}</p>

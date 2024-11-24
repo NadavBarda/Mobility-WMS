@@ -104,10 +104,10 @@
 		<section class="order-gray" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
 			<div class="content">
 				<div class="order-gray__row row" [ngStyle]="{ background: AllOrder?.length ? (totalTeudaProfit | profitToColor : TeudaProfitColor) : null }">
-					<div class="order-gray__title order-gray__title_bold">
+					<div class="order-gray__title order-gray__title_bold plaintext">
 						{{ _ss.DocTypeName }} - <span [ngStyle]="{ color: Mode ? 'green' : 'red' }">{{ Mode ? 'ONLINE' : 'OFFLINE' }}</span>
 					</div>
-					<div class="order-gray__title">{{ isCatalogAgent ? '' : _ss.OneClientInfo?.Client_Name }}</div>
+					<div class="order-gray__title plaintext">{{ isCatalogAgent ? '' : _ss.OneClientInfo?.Client_Name }}</div>
 					<div class="order-gray__title" *ngIf="canShowClientYaad">
 						מכירות: {{ yaadObject.tot | number : '1.0-2' }} | יעד: {{ yaadObject.yaad | number : '1.0-2' }} | {{ yaadObject.avg | number : '1.0-2' }}%
 					</div>
@@ -416,7 +416,7 @@
 											<div class="product-detail__item-info">
 												<div class="product-detail__item-info-wrapper" style="display: grid">
 													<div class="product-detail__item-info-title">מק"ט:</div>
-													<div class="product-detail__item-info-number">{{ ap.ProductId }}</div>
+													<div class="product-detail__item-info-number plaintext">{{ ap.ProductId }}</div>
 												</div>
 												<div class="product-detail__item-info-wrapper" style="display: grid" *ngIf="SeeBarcode !== '5' && !addBarcodeValueToProductName">
 													<div class="product-detail__item-info-title" [style.color]="SeeBarcode === '2' ? 'blue' : 'black'">
@@ -974,7 +974,7 @@
 											<div class="product-detail__item-info" style="gap: 10px">
 												<div class="product-detail__item-info-wrapper">
 													<div class="product-detail__item-info-title">מק"ט:</div>
-													<div class="product-detail__item-info-number">{{ ap.ProductId }}</div>
+													<div class="product-detail__item-info-number plaintext">{{ ap.ProductId }}</div>
 												</div>
 												<div class="product-detail__item-info-wrapper" *ngIf="SeeBarcode !== '5' && !addBarcodeValueToProductName">
 													<div
@@ -1855,7 +1855,7 @@
 									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '1' && SeeProductId !== '3'">
 										<div class="order-product__item-info-title">קוד פריט:</div>
-										<div class="order-product__item-info-number">{{ product.ProductId }}</div>
+										<div class="order-product__item-info-number plaintext">{{ product.ProductId }}</div>
 									</div>
 								</div>
 								<div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="!isB2BLeasing && canSeePrices && product.IsMainProduct !== 1">
@@ -2277,7 +2277,7 @@
 									</div>
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '1' && SeeProductId !== '3'">
 										<div class="order-product__item-info-title">קוד פריט:</div>
-										<div class="order-product__item-info-number">{{ product.ProductId }}</div>
+										<div class="order-product__item-info-number plaintext">{{ product.ProductId }}</div>
 									</div>
 								</div>
 								<div class="order-product__item-price" (click)="showPresentContent(i)" *ngIf="!isB2BLeasing && canSeePrices && product.IsMainProduct !== 1">
@@ -2657,7 +2657,7 @@
 								<div class="order-product__item-block" *ngIf="SeeProductId !== '1' && ShowProduct !== '5' && product.IsMainProduct !== 1 && SeeProductId !== '3'">
 									<div class="order-product__item-count">
 										<div class="order-product__item-count-text">קוד:</div>
-										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
+										<div class="order-product__item-count-number plaintext">{{ product.ProductId }}</div>
 									</div>
 								</div>
 								<div
@@ -2896,7 +2896,7 @@
 									</ng-container>
 									<div class="order-product__item-count" *ngIf="ShowProduct === '5' && product.IsMainProduct !== 1 && SeeProductId !== '3'">
 										<div class="order-product__item-count-text">קוד:</div>
-										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
+										<div class="order-product__item-count-number plaintext">{{ product.ProductId }}</div>
 									</div>
 								</div>
 								<div class="order-product__item-block" *ngIf="ShowProduct !== '4'">
@@ -3226,7 +3226,7 @@
 									</div>
 									<div class="order-product__item-count" *ngIf="SeeProductId !== '1' && SeeProductId !== '2' && SeeProductId !== '3'">
 										<div class="order-product__item-count-text">קוד:</div>
-										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
+										<div class="order-product__item-count-number plaintext">{{ product.ProductId }}</div>
 									</div>
 									<div
 										class="order-product__item-count"
@@ -3433,7 +3433,7 @@
 								<div appSetCardStyle size="small" type="info" *ngIf="ShowProduct === '8' || ShowProduct === '9' || ShowProduct === '10'">
 									<div class="order-product__item-count" *ngIf="ShowProduct === '9' && SeeProductId !== '3'">
 										<div class="order-product__item-count-text">קוד:</div>
-										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
+										<div class="order-product__item-count-number plaintext">{{ product.ProductId }}</div>
 									</div>
 									<div class="order-product__item-count" *ngIf="ShowProduct === '10' && product.IsMainProduct !== 1 && canSeePrices">
 										<div class="order-product__item-count-text">מ. נטו:</div>
@@ -3611,7 +3611,7 @@
 									</div>
 									<div class="order-product__item-count" *ngIf="SeeProductId !== '1' && SeeProductId !== '3'">
 										<div class="order-product__item-count-text">קוד:</div>
-										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
+										<div class="order-product__item-count-number plaintext">{{ product.ProductId }}</div>
 									</div>
 									<div
 										class="order-product__item-count"
@@ -3890,7 +3890,7 @@
 								<div style="position: relative; top: 10px; width: 99%; margin: auto">
 									<div class="order-product__item-count" *ngIf="SeeProductId !== '1' && product.IsMainProduct !== 1 && SeeProductId !== '3'">
 										<div class="order-product__item-count-text">קוד:</div>
-										<div class="order-product__item-count-number">{{ product.ProductId }}</div>
+										<div class="order-product__item-count-number plaintext">{{ product.ProductId }}</div>
 									</div>
 									<div
 										class="order-product__item-count"
@@ -4249,7 +4249,7 @@
 
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '3'">
 										<div class="order-product__item-info-title" style="font-size: 16px; font-weight: 550">קוד:</div>
-										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550">
+										<div class="order-product__item-info-number plaintext" style="font-size: 16px; font-weight: 550">
 											{{ product.ProductId }}
 										</div>
 									</div>
@@ -4736,7 +4736,7 @@
 
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '3'">
 										<div class="order-product__item-info-title" style="font-size: 16px; font-weight: 550">קוד:</div>
-										<div class="order-product__item-info-number" style="font-size: 16px; font-weight: 550">
+										<div class="order-product__item-info-number plaintext" style="font-size: 16px; font-weight: 550">
 											{{ product.ProductId }}
 										</div>
 									</div>
@@ -5162,7 +5162,7 @@
 
 									<div class="order-product__item-info-wrapper" *ngIf="SeeProductId !== '3' && !showLastDatePriceAndQuantityInsteadOfBarcodes">
 										<div class="order-product__item-info-title" style="font-size: 18px; font-weight: 550">קוד:</div>
-										<div class="order-product__item-info-number" style="font-size: 18px; font-weight: 550">
+										<div class="order-product__item-info-number plaintext" style="font-size: 18px; font-weight: 550">
 											{{ product.ProductId }}
 										</div>
 									</div>
@@ -5838,8 +5838,8 @@
 					<div class="order-popup__content-image image">
 						<!-- <img src="{{ CustImageDomain }}/mahlaka/{{ main.GroupId | encodeURI }}.jpg" alt="photo" crossorigin appFallbackSrc /> -->
 					</div>
-					<div class="order-popup__content-title">{{ gn.GroupName }}</div>
-					<div class="order-popup__content-number" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div>
+					<div class="order-popup__content-title plaintext">{{ gn.GroupName }}</div>
+					<div class="order-popup__content-number plaintext" *ngIf="_ss.CustNum !== '10326'">{{ gn.GroupId }}</div>
 				</div>
 				<div class="order-popup__row__left">
 					<img *ngIf="main.visitedThisSession && main.inOrder" src="/assets/images/check-green.svg" />
