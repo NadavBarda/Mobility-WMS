@@ -1275,11 +1275,20 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 						}
 						this.SeeTeudaLoaded = true;
 						this.LoadingSeeTeuda = false;
+						let hasCostPriceColumn = false;
 
 						for (const product of this.TeudotTableEach) {
+							// if costprice is included in the response, use it as the reverse profit (which is the cost price in the first place)
+							if (product.costprice != null) {
+								hasCostPriceColumn = true;
+								product['TeudaReverseProfit'] = product.costprice;
+								continue;
+							}
 							product['TeudaReverseProfit'] = product.TeudaItemNetPrice && product.TeudaItemProfit ? product.TeudaItemNetPrice * (1 - product.TeudaItemProfit / 100) : 0;
-							// product['TeudaReverseProfit'] =
-							// 	product.TeudaItemNetPrice && product.TeudaItemProfit ? (product.TeudaItemProfit / 100) * (-1 * product.TeudaItemNetPrice) + product.TeudaItemNetPrice : 0;
+						}
+
+						if (hasCostPriceColumn) {
+							console.log('Cost price column found, using it as reverse profit');
 						}
 
 						setTimeout(() => {

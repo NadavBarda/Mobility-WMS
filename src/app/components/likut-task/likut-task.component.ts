@@ -42,7 +42,12 @@ export type ProductDisplay = ProductDisplayBase & ProductDisplayMode;
 
 export type ProductDisplayLikutOrTruck = ProductDisplay | LikutProductDisplayNewRoute;
 
-export type LikutProductDisplayNewRoute = ProductDisplayBase & { likut: LikutSubSQL; opened?: boolean; mismatchedQuantitiesToShowChecker?: boolean };
+export type LikutProductDisplayNewRoute = ProductDisplayBase & {
+	likut: LikutSubSQL;
+	opened?: boolean;
+	mismatchedQuantitiesToShowChecker?: boolean;
+	quantitiesMatchOrExceed?: boolean;
+};
 
 export type LikutMekabelDisplay = { likut: LikutKabalaSubSQL; opened?: boolean; matchesSearch?: boolean };
 
@@ -168,6 +173,53 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}),
 	);
 	anyScansForCurrentItem$ = this._likutScan.likutBarcodeScansDisplay$.pipe(map(scans => !!scans.length));
+
+	likutProductDisplayNewRoutesDisplay$ = combineLatest([this.likutProductDisplayNewRoutes$, this._likutScan.likutBarcodeScansDictionary$]).pipe(
+		map(([products, totalScansDict]) => {
+			if (this._likut.isMelaketAgent) {
+				return products.map(product => {
+					let totalQuantity = product.likut.LikutQty;
+					let totalPackQuantity = product.likut.LikutPackQty;
+					const scans = totalScansDict[this._likutScan.getTaskIdentifierForScan(product.likut)];
+					if (!scans) {
+						product.quantitiesMatchOrExceed = totalQuantity >= product.likut.TeudaQuantity && totalPackQuantity >= product.likut.TeudaPackQuantity;
+						return product;
+					}
+
+					for (const scan of scans) {
+						totalQuantity += scan.qty;
+						totalPackQuantity += scan.packQty;
+					}
+
+					if (product.likut.TeudaPackQuantity) {
+						product.quantitiesMatchOrExceed = totalPackQuantity >= product.likut.TeudaPackQuantity;
+					} else if (product.likut.TeudaQuantity) {
+						product.quantitiesMatchOrExceed = totalQuantity >= product.likut.TeudaQuantity;
+					}
+
+					// product.quantitiesMatchOrExceed = totalQuantity >= product.likut.TeudaQuantity && totalPackQuantity >= product.likut.TeudaPackQuantity;
+
+					return product;
+				});
+			}
+			return products;
+		}),
+		map(products => {
+			if (this._likut.isMelaketAgent) {
+				products.sort((a, b) => {
+					if (a.quantitiesMatchOrExceed && !b.quantitiesMatchOrExceed) {
+						return 1;
+					}
+					if (!a.quantitiesMatchOrExceed && b.quantitiesMatchOrExceed) {
+						return -1;
+					}
+					return 0;
+				});
+			}
+
+			return products;
+		}),
+	);
 
 	// isDeleteMelaketProductPopupShown$ = this.melaketProductToBeDeleted$.pipe(map(value => !!value));
 
@@ -708,6 +760,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		if (this.isProductWithLikut(task)) {
 			task.opened = true;
 			this.currentlyEdittedLikutTask$.next(task);
+			this._likutScan.refreshFilter(task.likut);
 		}
 		if (this.isProductWithTruckLoading(task) && this.isTruckLoading) {
 			task.truckTask.opened = true;
@@ -736,6 +789,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.currentlyEdittedTaskLikutMekabel = task;
 		this.currentlyEdittedLikutMekabelTask$.next(task);
 
+		this._likutScan.refreshFilter(task.likut);
+
 		this.form.controls.collected.reset();
 		this.form.controls.collectedPacks.reset();
 		// this.form.controls.price.reset();
@@ -754,6 +809,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.currentlyEdittedLikutMekabelTask$.next(null);
 
 		this.form.reset();
+		this._likutScan.resetFilter();
 
 		this.showHideProductDetailPopup(false);
 	}

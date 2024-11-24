@@ -21,7 +21,7 @@ import {
 	ScanHistoryOriginSource,
 } from '@interfaces/likut';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, combineLatest, map, Observable, takeUntil, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, map, Observable, take, takeUntil, throwError } from 'rxjs';
 import { LikutService } from './likut.service';
 import { v4 } from 'uuid';
 import { translateDateForSQLServer } from '@utils/date_functions/SQL_ISO_adapter';
@@ -54,6 +54,16 @@ export class LikutScanService {
 	);
 
 	likutBarcodeScans$ = new BehaviorSubject<LikutBarcodeScanItem[]>([]);
+	likutBarcodeScansDictionary$ = this.likutBarcodeScans$.pipe(
+		map(scans =>
+			scans.reduce((acc, scan) => {
+				const key = this.getScanIdentifierForTask(scan);
+				acc[key] ||= [];
+				acc[key].push(scan);
+				return acc;
+			}, {} as Record<string, LikutBarcodeScanItem[]>),
+		),
+	);
 	filterScansBy$ = new BehaviorSubject<string | null>(null);
 	likutBarcodeScansDisplay$ = combineLatest([this.likutBarcodeScans$, this.filterScansBy$]).pipe(
 		map(([scans, filter]) => {
@@ -196,8 +206,7 @@ export class LikutScanService {
 	}
 
 	handleOpenScanHistoryPopup(task: LikutSubSQL | LikutKabalaSubSQL) {
-		const filter = task.TeudaNum + task.TeudaLineNum;
-		this.filterScansBy$.next(filter);
+		this.refreshFilter(task);
 		this.dialog.open(LikutTaskScanHistoryComponent, {
 			width: '100%',
 			maxWidth: 'unset',
@@ -210,6 +219,15 @@ export class LikutScanService {
 			maxWidth: 'unset',
 			data: task,
 		});
+	}
+
+	refreshFilter(task: LikutSubSQL | LikutKabalaSubSQL) {
+		const filter = task.TeudaNum + task.TeudaLineNum;
+		this.filterScansBy$.next(filter);
+	}
+
+	resetFilter() {
+		this.filterScansBy$.next(null);
 	}
 
 	handleRemoveFromScanHistory(scanId: string) {
@@ -531,6 +549,18 @@ export class LikutScanService {
 
 	clearScanHistory() {
 		this.likutBarcodeScans$.next([]);
+	}
+
+	isScanForTask(scan: LikutBarcodeScanItem, task: LikutSubSQL | LikutKabalaSubSQL): boolean {
+		return this.getScanIdentifierForTask(scan) === this.getTaskIdentifierForScan(task);
+	}
+
+	getTaskIdentifierForScan(task: LikutSubSQL | LikutKabalaSubSQL): string {
+		return task.TeudaNum + task.TeudaLineNum;
+	}
+
+	getScanIdentifierForTask(scan: LikutBarcodeScanItem): string {
+		return scan.teudanum + scan.rowId;
 	}
 
 	getBarcodeDefinitions() {
