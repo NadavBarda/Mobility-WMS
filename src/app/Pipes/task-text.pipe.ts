@@ -47,11 +47,14 @@ export class TaskTextPipe implements PipeTransform {
 		if (this._likut.isMekabel) {
 			switch (value as LikutKabalaStatus) {
 				case '0':
-					return 'ממתין לקבלה';
+					return 'ממתין לאישור';
 				case '1':
+					return 'ממתין לקבלה';
 				case '2':
 					return 'התקבל';
 				case '5':
+					return 'נקלט';
+				case '6':
 					return 'בוטל';
 
 				default:

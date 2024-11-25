@@ -2,48 +2,38 @@ import { EventEmitter, inject, Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, combineLatest, map, Observable, shareReplay, startWith, take } from 'rxjs';
+import { BehaviorSubject, Observable, shareReplay, startWith } from 'rxjs';
 import SignaturePad from 'signature_pad';
 import { LikutTaskScanHistoryComponent } from '../components/likut-task/likut-task-scan-history/likut-task-scan-history.component';
 import { LikutProductDisplayNewRoute } from '../components/likut-task/likut-task.component';
 import {
 	LikutAssignmentUpdateLineNum,
-	LikutBarcodeDefinition,
 	LikutConcentratedLine,
 	LikutDisplayMain,
 	LikutFinishBodyNewRoutes,
 	LikutFinishBodyNewRoutesSubTable,
 	LikutKabalaStatus,
+	LikutKabalaSubSQL,
 	LikutMainSQL,
 	LikutMekabelDisplay,
 	LikutMekabelFinishBody,
 	LikutMekabelFinishBodyForUnexistingTask,
 	LikutMekabelTaskExtra,
-	LikutProductBarcode,
-	LikutProductBarcodeWithDefinition,
 	LikutStatus,
 	LikutSubSQL,
 	LikutTaskDisplayWithAssignment,
-	LikutUsers,
 	LStatuses,
 	MekabelWarehouse,
 	NewLikutMekabelWarehouseFormResult,
-	ScanHistoryIncomingItem,
-	ScanHistoryItem,
-	ScanHistorySummedDictionary,
 } from '../Interfaces/likut';
 import { AllProducts, DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
 import { AdminTypes, Users } from '../Interfaces/users';
 import { getOnlyDistinctValues } from '../Utility/functions';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
-// import { Time } from './util.service';
-import { nanoid } from 'nanoid';
-import { FormControl } from '@angular/forms';
-import { environment } from 'src/environments/environment';
-import { FormattedLog } from '../Utility/FormattedConsole';
+import { FormArray, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { translateDateForSQLServer } from '../Utility/date_functions/SQL_ISO_adapter';
-import { Product2 } from '@interfaces/all-products';
+import { LIKUT_KABALA_ORDER_DOCTYPES, LIKUT_KABALA_RETURN_DOCTYPES } from '@utils/constants-doctype';
 
 export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'melaketf', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
 
@@ -84,6 +74,7 @@ export class LikutService {
 	private _text = inject(TextService);
 	private router = inject(Router);
 	private dialog = inject(MatDialog);
+	private fb = inject(FormBuilder);
 	constructor() {
 		this.handleLikutInit();
 	}
@@ -158,6 +149,7 @@ export class LikutService {
 	showTeudaItemRemark = false;
 	groupOnlyByID = false;
 	hideCheckboxAndPencil = false;
+	sortByMatchedQuantities = false;
 
 	hasScannerBehavior = false;
 
@@ -170,6 +162,8 @@ export class LikutService {
 
 	likutMekabelDoctypes$ = new BehaviorSubject<DocTypesNumToName[]>([]);
 	likutMekabelWarehouses$ = new BehaviorSubject<MekabelWarehouse[]>([]);
+
+	likutWarehouseFormGroup: FormGroup;
 
 	filters$ = new BehaviorSubject<string[]>([]);
 	filters2$ = new BehaviorSubject<string[]>([]);
@@ -337,6 +331,8 @@ export class LikutService {
 		this.groupOnlyByID = this._ss.CustomerInformation.LikutGroupOnlyByID === '1';
 
 		this.hideCheckboxAndPencil = this._ss.CustomerInformation.LikutHideCheckboxAndPencil === '1';
+
+		this.sortByMatchedQuantities = this._ss.CustomerInformation.LikutSortTask === '1';
 	}
 
 	private replaceTextForLikut() {
@@ -711,9 +707,6 @@ export class LikutService {
 				Stock: product.Stock,
 				TeudaBonusPackQuantity: 0,
 				TeudaBonusQuantity: 0,
-				// TeudaLineNum: this.likutOpenedNewRoutesState.sub.length + 1,
-				//likut-scan
-
 				TeudaLineNum,
 				TeudaPackQuantity: 0,
 				TeudaQuantity: 0,
@@ -737,7 +730,7 @@ export class LikutService {
 		this.dialog.open(LikutTaskScanHistoryComponent);
 	}
 
-	getLineIdentifier(line: LikutSubSQL | LikutProductDisplayNewRoute) {
+	getLineIdentifier(line: LikutSubSQL | LikutProductDisplayNewRoute | LikutKabalaSubSQL) {
 		if ('likut' in line) return `${line.likut.TeudaNum}${line.likut.TeudaLineNum}`;
 		return `${line.TeudaNum}-${line.TeudaLineNum}`;
 	}
@@ -767,5 +760,48 @@ export class LikutService {
 
 	cancelLikutTask(teudaNum: string[]) {
 		return this._ss.patchMainAndTaskForLikut('assign-status-from-null-to-cancelled', teudaNum);
+	}
+
+	isKabalaTeudaTypeReturn(teudaType: number | string | null): boolean {
+		if (teudaType === null) return false;
+		const valueAsProperType = +teudaType as typeof LIKUT_KABALA_RETURN_DOCTYPES[number];
+		return LIKUT_KABALA_RETURN_DOCTYPES.includes(valueAsProperType);
+	}
+
+	isKabalaTeudaTypeOrder(teudaType: number | string | null): boolean {
+		if (teudaType === null) return false;
+		const valueAsProperType = +teudaType as typeof LIKUT_KABALA_ORDER_DOCTYPES[number];
+		return !LIKUT_KABALA_ORDER_DOCTYPES.includes(valueAsProperType);
+	}
+
+	getCurrentTeudaType(): number | null {
+		if (Object.keys(this.likutOpenedNewRoutesState.task.teudot).length) {
+			return Object.values(this.likutOpenedNewRoutesState.task.teudot)[0].TeudaType;
+		}
+
+		if (this.likutMekabelOpenedState.main.rows.length) {
+			return Object.values(this.likutMekabelOpenedState.main.rows)[0].TeudaType;
+		}
+
+		return null;
+	}
+
+	refreshLikutMekabelWarehouseFromMemory() {
+		if (!this.isMekabel) return;
+		const warehouses = localStorage.getItem('LikutMekabelWarehouses');
+		if (!warehouses) {
+			alert('לא נמצאו מחסנים');
+			return;
+		}
+		this.likutMekabelWarehouses$.next(JSON.parse(decompress(warehouses)));
+	}
+
+	refreshMekabelWarehouseFormGroup() {
+		if (!this.isMekabel) return;
+		const groupFromRows = this.likutMekabelOpenedState.main.rows.reduce((p, c) => {
+			p[this.getLineIdentifier(c)] = [];
+			return p;
+		}, {});
+		this.likutWarehouseFormGroup = this.fb.group(groupFromRows);
 	}
 }
