@@ -895,6 +895,13 @@
 								</div>
 							</div>
 						</div>
+						<form [formGroup]="_likut.likutWarehouseFormGroup" *ngIf="isLikutMekabelReturnTeudaType" style="margin-top: 20px">
+							<mat-form-field dir="rtl" style="text-align: start; width: 100%">
+								<mat-select placeholder="מחסן" [formControlName]="currentlyEdittedTaskLikutMekabel.taskIdentifier">
+									<mat-option *ngFor="let warehouse of _likut.likutMekabelWarehouses$ | async" [value]="warehouse.WarehouseId">{{ warehouse.WarehouseName }}</mat-option>
+								</mat-select>
+							</mat-form-field>
+						</form>
 						<div style="display: flex; justify-content: space-between">
 							<form class="flex justify-between align-center flex-column" style="width: 100%" [formGroup]="form" (ngSubmit)="handlePopupClose()">
 								<h1 style="margin: 1rem 0 0" class="order-gray__title_bold text-align-center">איתור</h1>

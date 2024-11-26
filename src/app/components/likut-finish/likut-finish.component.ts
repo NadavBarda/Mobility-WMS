@@ -26,7 +26,7 @@ import { LikutScanService } from '@services/likut-scan.service';
 
 type TruckDistributionOpened = { sub: TruckDistributionSubSQL[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string } };
 
-type Form = FormGroup<{
+type LikutFinishForm = FormGroup<{
 	name: FormControl<string>;
 	remarks: FormControl<string>;
 	deliveryLine: FormControl<string>;
@@ -75,7 +75,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	//! Changed date is necessary for SQL. doesn't know how to deal with datetime. check .ReadmeMD file note
 	Date = new Date(new Date().getTime() + new Date().getTimezoneOffset() * Time.minuteInMilliseconds);
 
-	form: Form = this._fb.nonNullable.group({
+	form: LikutFinishForm = this._fb.nonNullable.group({
 		name: [''],
 		remarks: [''],
 		deliveryLine: [''],
@@ -114,6 +114,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	isNewTask = this._acr.snapshot.queryParams['new'] === 'true';
 
 	isLikutScannerActive = this.isLikut && this._likut.hasScannerBehavior;
+
+	isLikutMekabelOrderTeudaType = this.isLikutMekabel && this._likut.isKabalaTeudaTypeOrder(this._likut.getCurrentTeudaType());
+	isLikutMekabelReturnTeudaType = this.isLikutMekabel && this._likut.isKabalaTeudaTypeReturn(this._likut.getCurrentTeudaType());
 
 	signatureState$ = new BehaviorSubject({
 		signed: false,
@@ -175,6 +178,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	images: { [K in Images]?: File } = {};
 	likutMekabelImageUploaded = false;
 
+	teudaName = this._text.store.teudaName;
+
 	ngOnInit() {
 		this._truckLoading.refreshAllAdminTypes();
 		this._likut.refreshAllAdminTypes();
@@ -195,6 +200,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		}
 
 		this.initiateSubscriptions();
+
+		this.handleSettingUpClientNameAndOtherText();
 
 		this.handleTaskStorage('get');
 
@@ -225,25 +232,27 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		if (this.isLikutMekabel) {
 			this.pageMode$.next('likut-mekabel');
-			this.form.addControl('doctype', new FormControl<number>(null, Validators.required));
-			this.form.addControl('teudaReference', new FormControl<string>(null, Validators.required));
+			if (!this.isLikutMekabelReturnTeudaType) {
+				this.form.addControl('doctype', new FormControl<number>(null, Validators.required));
+				this.form.addControl('teudaReference', new FormControl<string>(null, Validators.required));
 
-			// if (environment.development) {
-			// 	this._likut.likutMekabelDoctypes$.next([{ name: 'קבלה למחסן', num: 11 }]);
-			// }
+				// if (environment.development) {
+				// 	this._likut.likutMekabelDoctypes$.next([{ name: 'קבלה למחסן', num: 11 }]);
+				// }
 
-			if (!this._likut.likutMekabelDoctypes$.value.length) {
-				const doctypes = localStorage.getItem('LikutMekabelDoctypes');
-				if (!doctypes) {
-					alert('יש לעדכן נתונים כדי להציג סוגי מסמכים');
-					this._router.navigate(['home']);
-					return;
+				if (!this._likut.likutMekabelDoctypes$.value.length) {
+					const doctypes = localStorage.getItem('LikutMekabelDoctypes');
+					if (!doctypes) {
+						alert('יש לעדכן נתונים כדי להציג סוגי מסמכים');
+						this._router.navigate(['home']);
+						return;
+					}
+					this._likut.likutMekabelDoctypes$.next(JSON.parse(decompress(doctypes)));
 				}
-				this._likut.likutMekabelDoctypes$.next(JSON.parse(decompress(doctypes)));
-			}
 
-			if (this._likut.likutMekabelDoctypes$.value.length === 1) {
-				this.form.controls.doctype.setValue(this._likut.likutMekabelDoctypes$.value[0].DocType);
+				if (this._likut.likutMekabelDoctypes$.value.length === 1) {
+					this.form.controls.doctype.setValue(this._likut.likutMekabelDoctypes$.value[0].DocType);
+				}
 			}
 		}
 	}
@@ -899,24 +908,31 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		return this._util.pipeASubjectDestoryer(storeServiceMethod, this.destroy$);
 	}
 
-	// base64ToBlob(base64: string, type: string = 'image/jpeg') {
-	// 	const byteCharacters = window.atob(base64.split(',')[1]);
-	// 	const byteArrays = [];
+	handleSettingUpClientNameAndOtherText() {
+		switch (location.pathname.split('/')[1] as SubAppModes) {
+			case 'likut':
+				if (this.isLikutMekabel) {
+					if (this.isLikutMekabelReturnTeudaType) {
+						this.teudaName = this._text.store.teudaNameMekabelReturn;
+					}
+					break;
+				}
+				break;
+			case 'truck-loading':
+				if (this._truckLoading.truckLoadOpened.task.groupB) {
+					this.teudaName = this._text.store.teudaNameGroupB;
+				}
+				break;
+			case 'truck-distribution':
+				if (this._truckDistribution.truckDistributionOpened.task.groupB) {
+					this.teudaName = this._text.store.teudaNameGroupB;
+				}
+				break;
 
-	// 	for (let offset = 0; offset < byteCharacters.length; offset += 512) {
-	// 		const slice = byteCharacters.slice(offset, offset + 512);
-
-	// 		const byteNumbers = new Array(slice.length);
-	// 		for (let i = 0; i < slice.length; i++) {
-	// 			byteNumbers[i] = slice.charCodeAt(i);
-	// 		}
-
-	// 		const byteArray = new Uint8Array(byteNumbers);
-	// 		byteArrays.push(byteArray);
-	// 	}
-
-	// 	return new Blob(byteArrays, { type });
-	// }
+			default:
+				break;
+		}
+	}
 }
 
 type Images = 'ImageName1' | 'ImageName2' | 'ImageName3' | 'ImageName4';

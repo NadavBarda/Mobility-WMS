@@ -6834,6 +6834,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							if (this._ss.CustomerInformation.CustChangeCss2 === '2' && this._ss.DocType === 11) {
 								this.CommentsProductChoose = this.CommentsProductChoose.filter(comment => !comment.rem.includes('החזרה'));
 							}
+
+							// TODO filter by teudatype if arrives (check out type ProductCommentSelect)
+							// if (res.recordset)
 						});
 					}
 				},

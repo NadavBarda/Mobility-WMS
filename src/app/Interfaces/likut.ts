@@ -201,7 +201,7 @@ export type LikutNavigation = {
 	route: typeof LIKUT_ROUTES[number];
 };
 
-export type LikutKabalaStatus = '0' | '1' | '2' | '5';
+export type LikutKabalaStatus = '0' | '1' | '2' | '5' | '6';
 
 export type LikutKabalaMainSQL = {
 	TeudaNum: string | null;

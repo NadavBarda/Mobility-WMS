@@ -39,3 +39,6 @@ export const DEFAULT_DOCTYPE_BY_TYPE = {
 	reclamation: RECLAMATION_DOCTYPE,
 	'reclamation-rallyance': RECLAMATION_RALLYANCE_DOCTYPE,
 } as const;
+
+export const LIKUT_KABALA_ORDER_DOCTYPES = [11, 8] as const;
+export const LIKUT_KABALA_RETURN_DOCTYPES = [74, 7] as const;

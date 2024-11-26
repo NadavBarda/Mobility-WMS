@@ -49,7 +49,7 @@ export type LikutProductDisplayNewRoute = ProductDisplayBase & {
 	quantitiesMatchOrExceed?: boolean;
 };
 
-export type LikutMekabelDisplay = { likut: LikutKabalaSubSQL; opened?: boolean; matchesSearch?: boolean };
+export type LikutMekabelDisplay = { likut: LikutKabalaSubSQL; opened?: boolean; matchesSearch?: boolean; taskIdentifier: string };
 
 @Component({
 	selector: 'app-likut-task',
@@ -142,6 +142,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	isTruckDistribution = location.pathname.includes('truck-distribution');
 	isNewTask = this._acr.snapshot.queryParams['new'] === 'true';
 
+	isLikutMekabelOrderTeudaType = this.isLikutMekabel && this._likut.isKabalaTeudaTypeOrder(this._likut.getCurrentTeudaType());
+	isLikutMekabelReturnTeudaType = this.isLikutMekabel && this._likut.isKabalaTeudaTypeReturn(this._likut.getCurrentTeudaType());
+
 	isLikutScannerActive = this.isLikut && this._likut.hasScannerBehavior;
 
 	isAddNewProductForMekabelPopupOpen$ = new BehaviorSubject(false);
@@ -205,19 +208,19 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			return products;
 		}),
 		map(products => {
-			if (this._likut.isMelaketAgent) {
-				products.sort((a, b) => {
-					if (a.quantitiesMatchOrExceed && !b.quantitiesMatchOrExceed) {
-						return 1;
-					}
-					if (!a.quantitiesMatchOrExceed && b.quantitiesMatchOrExceed) {
-						return -1;
-					}
-					return 0;
-				});
+			if (!this._likut.sortByMatchedQuantities || !this._likut.isMelaketAgent) {
+				return products;
 			}
 
-			return products;
+			return products.sort((a, b) => {
+				if (a.quantitiesMatchOrExceed && !b.quantitiesMatchOrExceed) {
+					return 1;
+				}
+				if (!a.quantitiesMatchOrExceed && b.quantitiesMatchOrExceed) {
+					return -1;
+				}
+				return 0;
+			});
 		}),
 	);
 
@@ -346,6 +349,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 
 		this.resolveQuantityTypesParametersFromCustomerInformation();
+		this._likut.refreshLikutMekabelWarehouseFromMemory();
+		this._likut.refreshMekabelWarehouseFormGroup();
 
 		if (this.isLikut) {
 			const mode: Parameters<typeof this.populateCheckboxState>[0] = this.isLikutMekabel ? 'likutMekabel' : 'likutNewRoutes';
@@ -443,6 +448,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			case 'likut':
 				if (this.isLikutMekabel) {
 					this.clientName = this._likut.likutMekabelOpenedState.main.clientName;
+					if (this.isLikutMekabelReturnTeudaType) {
+						this.teudaName = this._text.store.teudaNameMekabelReturn;
+					}
 					break;
 				}
 				this.clientName = this._likut.likutOpenedNewRoutesState.task.clientName;
@@ -554,7 +562,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		const productSearchValue: string = this.productSearch.value.toLowerCase();
 		const len = productSearchValue.length;
 
-		let allProducts: LikutMekabelDisplay[] = this._likut.likutMekabelOpenedState.main.rows.map(likut => ({ likut }));
+		let allProducts: LikutMekabelDisplay[] = this._likut.likutMekabelOpenedState.main.rows.map(likut => ({ likut, taskIdentifier: this._likut.getLineIdentifier(likut) }));
 
 		if (len) {
 			const splitValue = productSearchValue.split(' ');
@@ -1983,7 +1991,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this._likut.likutMekabelOpenedState.main.rows = [...this._likut.likutMekabelOpenedState.main.rows, { ...likut }];
 
-		this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value, { likut }]);
+		this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value, { likut, taskIdentifier: this._likut.getLineIdentifier(likut) }]);
 		return likutDisplay;
 	}
 
@@ -2013,38 +2021,40 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleGenerateLikutMekabelDisplayFromAllProducts(product: AllProducts): LikutMekabelDisplay {
+		const likut = {
+			Barcode: product.ItemBarcode,
+			DiscountOut: 0,
+			Eitur: '',
+			ItemRemark: '',
+			PriceOut: 0,
+			ProductId: product.ProductId,
+			TeudaNum: this._likut.likutMekabelOpenedState.main.refrenceNumber,
+			TeudaPackQtyKabala: 0,
+			TeudaQtyKabala: 0,
+			Currency: '',
+			Discount: 0,
+			Extra1: '',
+			Extra2: '',
+			Extra3: '',
+			Extra4: '',
+			Extra5: '',
+			ItemPack: product.ItemPack,
+			ItemPicName: product.ItemPicName,
+			ItemStatus: '0',
+			Price: product.Price,
+			ProductName: product.Product_Name,
+			Rate: 0,
+			Stock: product.Stock,
+			TeudaLineNum: this._likut.likutMekabelOpenedState.main.rows.length + 1,
+			TeudaPackQty: 0,
+			TeudaQty: 0,
+			TeudaType: this._likut.likutMekabelOpenedState.main.doctype.num,
+			Warehouse: this._likut.likutMekabelOpenedState.main.warehouse.id,
+		} as LikutKabalaSubSQL;
 		return {
 			opened: true,
-			likut: {
-				Barcode: product.ItemBarcode,
-				DiscountOut: 0,
-				Eitur: '',
-				ItemRemark: '',
-				PriceOut: 0,
-				ProductId: product.ProductId,
-				TeudaNum: this._likut.likutMekabelOpenedState.main.refrenceNumber,
-				TeudaPackQtyKabala: 0,
-				TeudaQtyKabala: 0,
-				Currency: '',
-				Discount: 0,
-				Extra1: '',
-				Extra2: '',
-				Extra3: '',
-				Extra4: '',
-				Extra5: '',
-				ItemPack: product.ItemPack,
-				ItemPicName: product.ItemPicName,
-				ItemStatus: '0',
-				Price: product.Price,
-				ProductName: product.Product_Name,
-				Rate: 0,
-				Stock: product.Stock,
-				TeudaLineNum: this._likut.likutMekabelOpenedState.main.rows.length + 1,
-				TeudaPackQty: 0,
-				TeudaQty: 0,
-				TeudaType: this._likut.likutMekabelOpenedState.main.doctype.num,
-				Warehouse: this._likut.likutMekabelOpenedState.main.warehouse.id,
-			} as LikutKabalaSubSQL,
+			likut,
+			taskIdentifier: this._likut.getLineIdentifier(likut),
 		};
 	}
 

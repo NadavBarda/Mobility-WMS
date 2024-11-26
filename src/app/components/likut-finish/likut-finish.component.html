@@ -45,7 +45,7 @@
 				<section class="order-cart-gray">
 					<div class="content">
 						<div class="order-cart-gray__row row">
-							<div class="order-cart-gray__title">{{ _text.store.teudaName }} - <span style="color: green">ONLINE</span></div>
+							<div class="order-cart-gray__title">{{ teudaName }} - <span style="color: green">ONLINE</span></div>
 							<div class="order-cart-gray__descrip">{{ clientName }}</div>
 							<div class="order-cart-gray__descrip" *ngIf="isLikutMekabel">{{ _likut.likutMekabelOpenedState.main.refrenceNumber }}</div>
 						</div>
@@ -92,7 +92,7 @@
 										</ng-template>
 									</div>
 
-									<ng-container *ngIf="isLikutMekabel">
+									<ng-container *ngIf="isLikutMekabel && !isLikutMekabelReturnTeudaType">
 										<div class="order-step__block-row">
 											<div class="order-step__block-row-title">הוסף תמונה</div>
 											<input

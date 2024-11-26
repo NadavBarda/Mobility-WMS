@@ -15,6 +15,7 @@ export class TextService {
 		homeScreenAction2: '',
 		mainTasks: '',
 		teudaName: '',
+		teudaNameMekabelReturn: 'תעודת החזרה למחסן',
 		teudaNameGroupB: '',
 		backToTasks: '',
 		name: {
@@ -41,9 +42,6 @@ export class TextService {
 		manageDriversTruckDistribution: 'ניהול נהגים',
 		manageReportTableHeaders1: <{ text: string; element: 'th' | 'button'; action?: string }[]>[],
 		changeStatusConfirmation: ['האם הנך בטוח שתרצה ', 'תעודות אלה?'],
-		// activateStatusConfirmation: ['האם הנך בטוח שתרצה לאשר תעודות אלה?'],
-		// activateStatusConfirmation: 'האם הנך בטוח שתרצה לאשר תעודות אלה?',
-		// cancelStatusConfirmation: 'האם הנך בטוח שתרצה  תעודות אלה?',
 		noStatusChecked: 'לא סומנו תעודות',
 		taskUpdatedSuccess: '',
 		taskAssignmentReport: 'שיוך ליקוטים',
