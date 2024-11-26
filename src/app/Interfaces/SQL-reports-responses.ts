@@ -234,6 +234,7 @@ export type ProductCommentSelect = {
 	rem: string;
 	cm: number;
 	ag: string;
+	teudatype?: number;
 };
 
 export interface Reasons {

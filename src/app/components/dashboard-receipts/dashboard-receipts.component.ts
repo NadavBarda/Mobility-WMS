@@ -8,6 +8,7 @@ import { decompress } from 'lz-string';
 import { debounceTime, distinctUntilChanged, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
+import { TReceiptSQLResponse } from '@interfaces/new-receipt-body';
 
 @Component({
 	selector: 'app-dashboard-receipts',
@@ -92,7 +93,7 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 
 	isReceiptPopupOpen = false;
 
-	selectedReceipt: any;
+	selectedReceipt: (TReceiptSQLResponse & { hasPicture: string })[];
 
 	ngOnInit(): void {
 		this._ss.OneClientInfoDebt = null;
@@ -262,7 +263,6 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 				const options = { isAdmin: this.isAdmin };
 				this._receipts.getAllReceipts(options).subscribe({
 					next: (res: any) => {
-						console.log(typeof res);
 						if (typeof res === 'string') {
 							return rej();
 						}
@@ -416,6 +416,19 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 	public seeTeuda(index) {
 		this.isReceiptPopupOpen = true;
 		this.selectedReceipt = this.receipts[index];
+
+		const DocNum = this.selectedReceipt[0].DocNum;
+
+		this._receipts.getUploadedPicture(DocNum).subscribe({
+			next: res => {
+				for (const row of this.selectedReceipt) {
+					row.hasPicture = this._receipts.getPictureURL(DocNum);
+				}
+			},
+			error: err => {
+				console.log(err);
+			},
+		});
 
 		console.log({ object: this.selectedReceipt });
 

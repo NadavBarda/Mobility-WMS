@@ -39,6 +39,9 @@
 
 	&__title {
 		&.remarks {
+			display: flex;
+			flex-direction: column;
+			gap: 16px;
 			top: initial;
 			font-size: 14px;
 			line-break: anywhere;
@@ -46,6 +49,7 @@
 			width: 80%;
 			font-weight: 600;
 			letter-spacing: 0;
+			line-height: 18px;
 			direction: rtl;
 		}
 		position: absolute;
@@ -465,7 +469,7 @@
 			padding: 0.5rem;
 			line-height: initial;
 			&.remarks {
-				font-size: 11px;
+				font-size: 12px;
 			}
 		}
 	}

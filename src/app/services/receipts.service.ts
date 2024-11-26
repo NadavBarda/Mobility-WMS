@@ -161,4 +161,12 @@ export class ReceiptsService {
 		this.chequesArray = [];
 		this._cc.resetFormValues();
 	}
+
+	getPictureURL(DocNum: string) {
+		return `${this._ss.CustomerInformation.CustServer}/uploads/${DocNum}-1.jpg`;
+	}
+
+	getUploadedPicture(DocNum: string) {
+		return this.http.get(this.getPictureURL(DocNum), { responseType: 'arraybuffer' });
+	}
 }

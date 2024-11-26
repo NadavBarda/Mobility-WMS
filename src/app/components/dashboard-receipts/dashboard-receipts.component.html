@@ -39,7 +39,14 @@
 				<p *ngIf="selectedReceipt[0].DocNewNum">קבלה מספר: {{ selectedReceipt[0].DocNewNum }}</p>
 				<p>סה"כ: {{ selectedReceipt[0].DocTotal }}</p>
 			</div>
-			<div class="product-detail__title remarks" *ngIf="selectedReceipt[0].DocRemark"><span style="font-weight: 700">הערת קבלה:</span> {{ selectedReceipt[0].DocRemark }}</div>
+			<div class="product-detail__title remarks" *ngIf="selectedReceipt[0].DocRemark || selectedReceipt[0].hasPicture">
+				<ng-container *ngIf="selectedReceipt[0].DocRemark">
+					<span> <span style="font-weight: 700">הערת קבלה:</span> {{ selectedReceipt[0].DocRemark }} </span>
+				</ng-container>
+				<ng-container *ngIf="selectedReceipt[0].hasPicture">
+					<a [href]="selectedReceipt[0].hasPicture" target="_blank"><button color="primary" mat-raised-button>תמונה</button></a>
+				</ng-container>
+			</div>
 			<div class="product-detail-popup popup__content">
 				<div class="popup__close" (click)="isReceiptPopupOpen = false; document.body.classList.remove('no-scroll')" style="width: 30px; height: 30px; background-color: black"></div>
 				<div class="product-detail__wrapper">
