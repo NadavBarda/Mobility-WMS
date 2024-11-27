@@ -293,8 +293,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		if (environment.development) {
 			fromEvent(window, 'resize')
 				.pipe(takeUntil(this.destroy$))
-				.subscribe((evt: any) => {
-					this.windowWidth = evt.currentTarget.innerWidth;
+				.subscribe(evt => {
+					this.windowWidth = (evt.currentTarget as Window).innerWidth;
 				});
 		}
 
@@ -834,6 +834,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	ProductsToEdit;
 	isTeudaEditPopupOpen = false;
+	shouldShowTeudaItemProfitInEditTeudaPopup = false;
 	teudaProductsAfterEdit;
 	TeudaNumToEdit;
 	TDataOneStringChangeStatusTeudaNum;
@@ -859,6 +860,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		method().subscribe(
 			(res: any) => {
 				this.ProductsToEdit = res.recordset;
+
+				if (!this.isTeudotForConfirm) {
+					this.shouldShowTeudaItemProfitInEditTeudaPopup = this.ProductsToEdit.some(prd => prd.TeudaItemProfit);
+				}
 
 				this.openedTeudaClientName = this.getClientNameAndIDFromTeuda(this.ProductsToEdit[0]);
 

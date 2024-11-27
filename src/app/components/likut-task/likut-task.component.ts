@@ -179,48 +179,47 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	likutProductDisplayNewRoutesDisplay$ = combineLatest([this.likutProductDisplayNewRoutes$, this._likutScan.likutBarcodeScansDictionary$]).pipe(
 		map(([products, totalScansDict]) => {
-			if (this._likut.isMelaketAgent) {
-				return products.map(product => {
-					let totalQuantity = product.likut.LikutQty;
-					let totalPackQuantity = product.likut.LikutPackQty;
-					const scans = totalScansDict[this._likutScan.getTaskIdentifierForScan(product.likut)];
-					if (!scans) {
-						product.quantitiesMatchOrExceed = totalQuantity >= product.likut.TeudaQuantity && totalPackQuantity >= product.likut.TeudaPackQuantity;
-						return product;
-					}
-
-					for (const scan of scans) {
-						totalQuantity += scan.qty;
-						totalPackQuantity += scan.packQty;
-					}
-
-					if (product.likut.TeudaPackQuantity) {
-						product.quantitiesMatchOrExceed = totalPackQuantity >= product.likut.TeudaPackQuantity;
-					} else if (product.likut.TeudaQuantity) {
-						product.quantitiesMatchOrExceed = totalQuantity >= product.likut.TeudaQuantity;
-					}
-
-					// product.quantitiesMatchOrExceed = totalQuantity >= product.likut.TeudaQuantity && totalPackQuantity >= product.likut.TeudaPackQuantity;
-
-					return product;
-				});
-			}
-			return products;
-		}),
-		map(products => {
-			if (!this._likut.sortByMatchedQuantities || !this._likut.isMelaketAgent) {
+			if (!this._likut.isMelaketAgent) {
 				return products;
 			}
 
-			return products.sort((a, b) => {
-				if (a.quantitiesMatchOrExceed && !b.quantitiesMatchOrExceed) {
-					return 1;
+			return products.map(product => {
+				let totalQuantity = product.likut.LikutQty;
+				let totalPackQuantity = product.likut.LikutPackQty;
+				const scans = totalScansDict[this._likutScan.getTaskIdentifierForScan(product.likut)];
+				if (!scans) {
+					product.quantitiesMatchOrExceed = totalQuantity >= product.likut.TeudaQuantity && totalPackQuantity >= product.likut.TeudaPackQuantity;
+					return product;
 				}
-				if (!a.quantitiesMatchOrExceed && b.quantitiesMatchOrExceed) {
-					return -1;
+
+				for (const scan of scans) {
+					totalQuantity += scan.qty;
+					totalPackQuantity += scan.packQty;
 				}
-				return 0;
+
+				if (product.likut.TeudaPackQuantity) {
+					product.quantitiesMatchOrExceed = totalPackQuantity >= product.likut.TeudaPackQuantity;
+				} else if (product.likut.TeudaQuantity) {
+					product.quantitiesMatchOrExceed = totalQuantity >= product.likut.TeudaQuantity;
+				}
+
+				return product;
 			});
+		}),
+		map(products => {
+			if (this._likut.sortByMatchedQuantities && this._likut.isMelaketAgent) {
+				products.sort((a, b) => {
+					if (a.quantitiesMatchOrExceed && !b.quantitiesMatchOrExceed) {
+						return 1;
+					}
+					if (!a.quantitiesMatchOrExceed && b.quantitiesMatchOrExceed) {
+						return -1;
+					}
+					return 0;
+				});
+			}
+
+			return products;
 		}),
 	);
 

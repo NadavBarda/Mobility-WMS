@@ -51,6 +51,7 @@
 							<th>הנחה</th>
 							<th>מחיר נטו</th>
 							<th>מחיר סופי</th>
+							<th *ngIf="shouldShowTeudaItemProfitInEditTeudaPopup">רווחיות</th>
 							<th>מחיקת פריט</th>
 						</tr>
 						<tr *ngFor="let pte of ProductsToEdit" (click)="openProductofTeudaToEdit(pte.ProductId)" class="product-detail__clickable-row">
@@ -76,6 +77,7 @@
 								{{ pte.TeudaItemNetPrice | number : '1.0-2' }}
 							</td>
 							<td [ngClass]="{ 'value-changed': +pte.TeudaTotalRow !== +pte.TeudaTotalRowOriginal }">{{ pte.TeudaTotalRow | number : '1.0-2' }}</td>
+							<td *ngIf="shouldShowTeudaItemProfitInEditTeudaPopup">{{ pte.TeudaItemProfit | number : '1.0-2' }}</td>
 							<td>
 								<div class="product-detail__delete-button">
 									<app-custom-svg [svg]="'delete'" (click)="deleteProductFromTeuda($event, pte.ProductId)"></app-custom-svg>
