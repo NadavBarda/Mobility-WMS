@@ -79,6 +79,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	AllOrderSwitch;
 	TotalSumOAllOrder = 0;
 	TotalSumOAllOrderProfit = 0;
+	TotalSumOAllOrderProfitWithBonus = 0;
 	TotalSumOAllOrderPlusVat = 0;
 
 	showHideFirstStep = false;
@@ -170,7 +171,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 	Pikadon = 0;
 
-	AllOrderProfit = 0;
+	private AllOrderProfit = 0;
+	private AllOrderProfitWithBonus = 0;
 
 	SelectHearotRes;
 
@@ -999,14 +1001,17 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		this.handleObligoCheck();
 
-		this.TotalSumOAllOrderProfit = this.TotalSumOAllOrder;
+		this.TotalSumOAllOrderProfitWithBonus = this.TotalSumOAllOrderProfit = this.TotalSumOAllOrder;
 
-		this.AllOrderProfit = 0;
+		this.AllOrderProfit = this.AllOrderProfitWithBonus = 0;
 
 		for (let x = 0; x < this.AllOrder.length; x++) {
 			const order = this.AllOrder[x];
 			if (typeof order.SpecialID !== 'number') {
-				this.AllOrderProfit += order.CPPTotalRow = (order.TeudaPackQuantity * order.ItemPack + order.TeudaQuantity) * order.CPP;
+				const totalQty = order.TeudaPackQuantity * order.ItemPack + order.TeudaQuantity;
+				const totalQtyWithBonus = totalQty + order.TeudaBonusQuantity;
+				this.AllOrderProfit += order.CPPTotalRow = totalQty * order.CPP;
+				this.AllOrderProfitWithBonus += order.CPPTotalRowWithBonus = totalQtyWithBonus * order.CPP;
 			}
 			if (this._ss.CustomerInformation.CopyRemark === '1') {
 				this.HearaNewOrder = order.TeudaRemark;
@@ -1019,18 +1024,21 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 
 		if (this._ss.OneClientInfo.CustDiscount) {
-			this.AllOrderProfit = this.AllOrderProfit - (this.AllOrderProfit * this._ss.OneClientInfo.CustDiscount) / 100;
+			this.AllOrderProfit -= (this.AllOrderProfit * this._ss.OneClientInfo.CustDiscount) / 100;
+			this.AllOrderProfitWithBonus -= (this.AllOrderProfitWithBonus * this._ss.OneClientInfo.CustDiscount) / 100;
 		}
 
 		this.teudaRemark5ShowPrice = this.AllOrder?.[0]?.TeudaRemark5 || '';
 
 		// if 0
 		this.TotalSumOAllOrderProfit ||= 1;
+		this.TotalSumOAllOrderProfitWithBonus ||= 1;
 		// TOTAL_OF_ORDER_BEFORE = sum of TeudaTotalRow for each order.
 		// TOTAL_OF_CPP_ROW = sum of CPPTotalRow for each order.
 
 		// 								   TOTAL_OF_ORDER_BEFORE    -   TOTAL_OF_CPP_ROW  /    TOTAL_OF_ORDER_BEFORE        *  100
 		this.TotalSumOAllOrderProfit = ((this.TotalSumOAllOrderProfit - this.AllOrderProfit) / this.TotalSumOAllOrderProfit) * 100;
+		this.TotalSumOAllOrderProfitWithBonus = ((this.TotalSumOAllOrderProfitWithBonus - this.AllOrderProfitWithBonus) / this.TotalSumOAllOrderProfitWithBonus) * 100;
 
 		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 	}
@@ -1793,6 +1801,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			order.TeudaTotalSumVat = formatDecimalStringOrNumberToMaxThree(this.TotalSumOAllOrderPlusVat - this.TotalSumOAllOrder);
 			order.TeudaTotalSum = 0;
 			order.TeudaProfit = formatDecimalStringOrNumberToMaxThree(this.TotalSumOAllOrderProfit);
+			order.TeudaProfitWithBonus = formatDecimalStringOrNumberToMaxThree(this.TotalSumOAllOrderProfitWithBonus);
 			order.TeudaSupplyDate = this.SupplyDateTeuda;
 			order.TeudaVat = this._ss.OneClientInfo?.CustVat || 0;
 			order.TeudaDiscount = 0;
@@ -1895,6 +1904,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			z *= order.TeudaTotalSumBeforeVat;
 			order.TeudaTotalSumVat = z;
 			order.TeudaTotalSum = order.TeudaTotalSumBeforeVat + order.TeudaTotalSumVat;
+
+			// add new variables
+			order.AllOrderProfitPercentage = (1 - this.TotalSumOAllOrderProfit / order.TeudaTotalSum) * 100;
 		}
 
 		for (let x = 0; x < this.AllOrder.length; x++) {
