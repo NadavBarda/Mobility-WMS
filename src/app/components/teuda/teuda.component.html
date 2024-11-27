@@ -133,7 +133,7 @@
 							<form [formGroup]="form">
 								<ng-container [ngSwitch]="form.controls.emailRadio.value">
 									<ng-container *ngSwitchCase="'custom'">
-										<input type="text" class="order-cart-gray__block-number" formControlName="Email" readonly style="background: unset; border: unset; user-select: none" />
+										<input type="email" class="order-cart-gray__block-number" formControlName="Email" readonly style="background: unset; border: unset; user-select: none" />
 									</ng-container>
 									<ng-container *ngSwitchCase="'client'">
 										<h3>{{ clientHasEmail }}</h3>
