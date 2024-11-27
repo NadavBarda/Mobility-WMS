@@ -2933,6 +2933,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				order.TeudaTotalSumVat = formatDecimalStringOrNumberToMaxThree(this.TotalSumOAllOrderPlusVat - this.TotalSumOAllOrder);
 				order.TeudaTotalSum = 0;
 				order.TeudaProfit = 0;
+				order.TeudaProfitWithBonus = 0;
 				order.TeudaSupplyDate = this.SupplyDateTeuda;
 				order.TeudaVat = this._ss.OneClientInfo.CustVat;
 				order.TeudaDiscount = formatDecimalStringOrNumberToMaxThree(order.TeudaDiscount);
