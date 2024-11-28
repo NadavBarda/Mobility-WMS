@@ -1012,6 +1012,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				const totalQtyWithBonus = totalQty + order.TeudaBonusQuantity;
 				this.AllOrderProfit += order.CPPTotalRow = totalQty * order.CPP;
 				this.AllOrderProfitWithBonus += order.CPPTotalRowWithBonus = totalQtyWithBonus * order.CPP;
+				const rowProfitCalc = (1 - order.CPPTotalRowWithBonus / order.TeudaTotalRow) * 100;
+				order.RowProfitWithBonus = isFinite(rowProfitCalc) ? rowProfitCalc : rowProfitCalc < 0 ? -100 : 1000;
 			}
 			if (this._ss.CustomerInformation.CopyRemark === '1') {
 				this.HearaNewOrder = order.TeudaRemark;
@@ -1906,7 +1908,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 			order.TeudaTotalSum = order.TeudaTotalSumBeforeVat + order.TeudaTotalSumVat;
 
 			// add new variables
-			order.AllOrderProfitPercentage = (1 - this.TotalSumOAllOrderProfit / order.TeudaTotalSum) * 100;
+			// order.AllOrderProfitPercentage = (1 - this.TotalSumOAllOrderProfit / order.TeudaTotalSumBeforeVat) * 100;
 		}
 
 		for (let x = 0; x < this.AllOrder.length; x++) {
