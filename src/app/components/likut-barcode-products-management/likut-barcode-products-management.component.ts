@@ -1,5 +1,5 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { Router, ActivatedRoute } from '@angular/router';
 import { LikutBarcodeDefinition, LikutProductBarcode, LikutProductBarcodePayload } from '@interfaces/likut';
@@ -56,12 +56,34 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		{ validators: [this.validateBarcodeFromProduct.bind(this), this.validateBarcodeDefinition.bind(this)] },
 	);
 
+	searchFormControl = new FormControl('', { nonNullable: true });
+	searchFormControl$ = this.searchFormControl.valueChanges.pipe(
+		startWith(''),
+		map(value => value.trim()),
+	);
+
 	products$ = new BehaviorSubject<LikutProductBarcode[]>([]);
 	definitions$ = new BehaviorSubject<LikutBarcodeDefinition[]>([]);
 	definitionsDisplay$ = this.form.controls.barcodeDefId.valueChanges.pipe(
 		startWith(''),
 		map(value => _filter(value || '', this.definitions$.value, ['BarcodeName', 'Id'], 200)),
 	);
+	// productsDisplay$: Observable<LikutProductBarcodeDisplay[]> = combineLatest([this.products$, this.definitions$, this.searchFormControl$]).pipe(
+	// 	map(([products, definitions, search]) => {
+	// 		let productsAsDisplay: LikutProductBarcodeDisplay[] = products.map(product => {
+	// 			const definitionName = definitions.find(def => def.Id === product.BarcodeDefId);
+	// 			const displayProduct = product as LikutProductBarcodeDisplay;
+	// 			displayProduct.BarcodeName = definitionName?.BarcodeName || '';
+	// 			return displayProduct;
+	// 		});
+
+	// 		if (search) {
+	// 			productsAsDisplay = productsAsDisplay.filter(product => product.ProductId.includes(search));
+	// 		}
+
+	// 		return productsAsDisplay;
+	// 	}),
+	// );
 	productsDisplay$: Observable<LikutProductBarcodeDisplay[]> = combineLatest([this.products$, this.definitions$]).pipe(
 		map(([products, definitions]) => {
 			return products.map(product => {

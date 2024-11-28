@@ -38,7 +38,7 @@
 										<mat-label>הערות לקבלה</mat-label>
 										<input matInput formControlName="remarks" />
 									</mat-form-field>
-									<mat-form-field color="primary">
+									<mat-form-field color="primary" *ngIf="!hideCashFormField">
 										<mat-label>מזומן</mat-label>
 										<input matInput placeholder="מזומן" type="number" formControlName="cash" (blur)="formatNumber('cash')" />
 										<button type="button" matSuffix mat-icon-button [disabled]="totalLeftToPay < 1" (click)="fillInputWithRest('cash')">

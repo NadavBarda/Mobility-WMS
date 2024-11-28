@@ -61,6 +61,7 @@ export class ReceiptsService {
 	blockIfChequeIsFartherThanClosestDebt = false;
 	canPayWithCreditCard = false;
 	totalDebtMustBePaid = false;
+	hideCashFormField = false;
 
 	emailForReceipt: null | string = null;
 
@@ -87,8 +88,10 @@ export class ReceiptsService {
 		this.canPayWithCreditCard = produceReceiptParameter.includes('8');
 		this.totalDebtMustBePaid = produceReceiptParameter.includes('9');
 		this.blockIfChequeIsFartherThanClosestDebt = produceReceiptParameter.includes('10');
+		this.hideCashFormField = produceReceiptParameter.includes('11');
 
-		this.alertIfChequeIsFartherThanClosestDebt ||= this.blockIfChequeIsFartherThanClosestDebt;
+		// if block is active, then should always alert
+		if (this.blockIfChequeIsFartherThanClosestDebt) this.alertIfChequeIsFartherThanClosestDebt = true;
 	}
 
 	getAllReceipts(options) {
