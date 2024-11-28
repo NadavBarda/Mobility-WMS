@@ -101,6 +101,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	isSpecialTimeoutError = false;
 
 	canPayWithCreditCard = this._receipts.canPayWithCreditCard;
+	readonly hideCashFormField = this._receipts.hideCashFormField;
 	isEdittingExistingCard = false;
 	canProduceReceiptWithoutFullPaymentWithCreditCard = false;
 
@@ -442,8 +443,7 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	}
 
 	handleGetEmail(): boolean {
-		const hasAgentProvidedOrChoseEmail = !this._receipts.canProvideEmail || typeof this._receipts.emailForReceipt === 'string';
-		return hasAgentProvidedOrChoseEmail;
+		return !this._receipts.canProvideEmail || typeof this._receipts.emailForReceipt === 'string';
 	}
 
 	async handlePostNewReceipt() {

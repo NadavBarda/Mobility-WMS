@@ -5834,7 +5834,7 @@
 			</mat-radio-group>
 		</div>
 
-		<div class="order-popup__content" *ngIf="hasMGroups; else noMGroupsDepartments" style="padding-bottom: 100px">
+		<div class="order-popup__content" data-row="hasMGroups" *ngIf="hasMGroups; else noMGroupsDepartments" style="padding-bottom: 100px">
 			<div class="order-popup__row" *ngFor="let main of MGroupsMainDisplay$ | async" (click)="showHideDepartmentsPopup(false)" style="justify-content: space-between">
 				<div class="flex justify-align-center">
 					<div class="order-popup__content-image image">
