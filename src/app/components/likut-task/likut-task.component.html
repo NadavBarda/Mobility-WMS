@@ -469,35 +469,51 @@
 								</div>
 								<div class="flex gap justify-align-center align-center">
 									<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
-										<button
-											class="order-product__item-info-count-button order-product__item-info-count-button_add"
-											type="button"
-											(click)="handleQuantityButtonPress('increment', LikutType !== '2' ? 'single' : 'pack')"
-										></button>
-										<input
-											formControlName="collected"
-											class="product-detail-popup-column-quantity"
-											inputmode="numeric"
-											(keyup)="handleIfBackspaceOnEmptyInput($event)"
-											#collected
-											*ngIf="LikutType !== '2'; else collectedPacksInput"
-											[placeholder]="currentlyEdittedTask.likut.LikutQty || 0"
-											[ngClass]="{ 'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.likut.ProductId + ' - ' + currentlyEdittedTask.likut.TeudaNum] }"
-										/>
-										<ng-template #collectedPacksInput>
+										<ng-container
+											*ngIf="
+												!checkboxState[currentlyEdittedTask.likut.ProductId + '-' + currentlyEdittedTask.likut.TeudaNum + '-' + currentlyEdittedTask.likut.TeudaLineNum] || !this.isMelaket;
+												else collectedCheckboxTicked
+											"
+										>
+											<button
+												class="order-product__item-info-count-button order-product__item-info-count-button_add"
+												type="button"
+												(click)="handleQuantityButtonPress('increment', LikutType !== '2' ? 'single' : 'pack')"
+											></button>
 											<input
-												formControlName="collectedPacks"
+												formControlName="collected"
 												class="product-detail-popup-column-quantity"
 												inputmode="numeric"
 												(keyup)="handleIfBackspaceOnEmptyInput($event)"
-												#collectedPacks
-												[placeholder]="currentlyEdittedTask.likut.LikutPackQty || 0"
+												#collected
+												*ngIf="LikutType !== '2'; else collectedPacksInput"
+												[placeholder]="currentlyEdittedTask.likut.LikutQty || 0"
 												[ngClass]="{
 													'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.likut.ProductId + ' - ' + currentlyEdittedTask.likut.TeudaNum]
 												}"
 											/>
+											<ng-template #collectedPacksInput>
+												<input
+													formControlName="collectedPacks"
+													class="product-detail-popup-column-quantity"
+													inputmode="numeric"
+													(keyup)="handleIfBackspaceOnEmptyInput($event)"
+													#collectedPacks
+													[placeholder]="currentlyEdittedTask.likut.LikutPackQty || 0"
+													[ngClass]="{
+														'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.likut.ProductId + ' - ' + currentlyEdittedTask.likut.TeudaNum]
+													}"
+												/>
+											</ng-template>
+											<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement', LikutType !== '2' ? 'single' : 'pack')"></button>
+										</ng-container>
+										<ng-template #collectedCheckboxTicked>
+											<input
+												readonly
+												class="product-detail-popup-column-quantity"
+												[placeholder]="LikutType !== '2' ? currentlyEdittedTask.likut.LikutQty || 0 : currentlyEdittedTask.likut.LikutPackQty || 0"
+											/>
 										</ng-template>
-										<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement', LikutType !== '2' ? 'single' : 'pack')"></button>
 									</form>
 								</div>
 								<!-- <ng-container *ngIf="isLikutScannerActive">
@@ -526,21 +542,33 @@
 								</div>
 								<div class="flex gap justify-align-center align-center">
 									<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
-										<button
-											class="order-product__item-info-count-button order-product__item-info-count-button_add"
-											type="button"
-											(click)="handleQuantityButtonPress('increment', 'pack')"
-										></button>
-										<input
-											formControlName="collectedPacks"
-											class="product-detail-popup-column-quantity"
-											inputmode="numeric"
-											(keyup)="handleIfBackspaceOnEmptyInput($event)"
-											#collectedPacks
-											[placeholder]="currentlyEdittedTask.likut.LikutPackQty || 0"
-											[ngClass]="{ 'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.likut.ProductId + ' - ' + currentlyEdittedTask.likut.TeudaNum] }"
-										/>
-										<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement', 'pack')"></button>
+										<ng-container
+											*ngIf="
+												!checkboxState[currentlyEdittedTask.likut.ProductId + '-' + currentlyEdittedTask.likut.TeudaNum + '-' + currentlyEdittedTask.likut.TeudaLineNum] || !this.isMelaket;
+												else collectedPacksCheckboxTicked
+											"
+										>
+											<button
+												class="order-product__item-info-count-button order-product__item-info-count-button_add"
+												type="button"
+												(click)="handleQuantityButtonPress('increment', 'pack')"
+											></button>
+											<input
+												formControlName="collectedPacks"
+												class="product-detail-popup-column-quantity"
+												inputmode="numeric"
+												(keyup)="handleIfBackspaceOnEmptyInput($event)"
+												#collectedPacks
+												[placeholder]="currentlyEdittedTask.likut.LikutPackQty || 0"
+												[ngClass]="{
+													'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.likut.ProductId + ' - ' + currentlyEdittedTask.likut.TeudaNum]
+												}"
+											/>
+											<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement', 'pack')"></button>
+										</ng-container>
+										<ng-template #collectedPacksCheckboxTicked>
+											<input readonly class="product-detail-popup-column-quantity" [placeholder]="currentlyEdittedTask.likut.LikutPackQty || 0" />
+										</ng-template>
 									</form>
 								</div>
 							</div>
@@ -572,7 +600,11 @@
 								</div>
 							</div>
 						</div>
-						<div class="row flex justify-center gap" style="margin-top: 10px" *ngIf="isLikutScannerActive">
+						<div
+							class="row flex justify-center gap"
+							style="margin-top: 10px"
+							*ngIf="isLikutScannerActive && !checkboxState[currentlyEdittedTask.likut.ProductId + '-' + currentlyEdittedTask.likut.TeudaNum + '-' + currentlyEdittedTask.likut.TeudaLineNum]"
+						>
 							<!-- <button
 								mat-raised-button
 								*ngIf="isLikutScannerActive"

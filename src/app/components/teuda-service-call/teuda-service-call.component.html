@@ -28,7 +28,7 @@
 		</ng-container>
 		<ng-container *ngSwitchCase="'idle'">
 			<div mat-dialog-content>
-				<form [formGroup]="form" class="grid" (ngSubmit)="(true)">
+				<form [formGroup]="form" class="grid" dir="rtl" (ngSubmit)="(true)">
 					<mat-form-field>
 						<mat-label>מקט / סריאלי</mat-label>
 						<input type="text" matInput [matAutocomplete]="auto" formControlName="serialNumber" />
@@ -39,6 +39,29 @@
 							</mat-option>
 						</mat-autocomplete>
 					</mat-form-field>
+					<!-- <mat-radio-group class="flex gap" style="padding: 10px 0" color="primary" formControlName="listType">
+						<mat-radio-button #main value="serials">סריאלי</mat-radio-button>
+						<mat-radio-button value="products">מק"ט</mat-radio-button>
+					</mat-radio-group>
+					<mat-form-field *ngIf="form.controls.listType.value === 'serials'">
+						<mat-label>סריאלי</mat-label>
+						<input type="text" matInput [matAutocomplete]="autoSerials" formControlName="serialNumber" />
+						<mat-autocomplete autoActiveFirstOption #autoSerials="matAutocomplete" [displayWith]="displayFnSerials">
+							<mat-option *ngFor="let sn of serialNumbers$ | async" [value]="sn" style="direction: rtl">
+								<span style="unicode-bidi: isolate">{{ sn.SerNum }}</span>
+							</mat-option>
+						</mat-autocomplete>
+					</mat-form-field>
+					<mat-form-field *ngIf="form.controls.listType.value === 'products'">
+						<mat-label>מקט</mat-label>
+						<input type="text" matInput [matAutocomplete]="autoProducts" formControlName="product" />
+						<mat-autocomplete autoActiveFirstOption #autoProducts="matAutocomplete" [displayWith]="displayFnProducts">
+							<mat-option *ngFor="let product of products$ | async" [value]="product" style="direction: rtl">
+								<span style="unicode-bidi: isolate">{{ product.ProductId }}</span> /
+								<span style="unicode-bidi: isolate">{{ product.Product_Name }}</span>
+							</mat-option>
+						</mat-autocomplete>
+					</mat-form-field> -->
 					<mat-form-field>
 						<mat-label>הערה</mat-label>
 						<textarea matInput formControlName="remark"></textarea>

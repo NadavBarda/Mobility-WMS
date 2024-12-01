@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { BehaviorSubject, filter, fromEvent, Observable, Subject, takeUntil, tap } from 'rxjs';
+import { BehaviorSubject, filter, fromEvent, map, Observable, Subject, takeUntil, tap } from 'rxjs';
 
 type ValidKeyNumber = '7' | '8' | '9' | '4' | '5' | '6' | '1' | '2' | '3';
 type ValidKeyLastRow = 'backspace' | '0' | '.';
@@ -68,11 +68,12 @@ export class MobilityCalculatorComponent implements OnInit, OnDestroy {
 	setupKeyboardListeners() {
 		fromEvent<KeyboardEvent>(document, 'keydown')
 			.pipe(
-				filter(({ key }) => this.numbers.includes(key as ValidKeyNumber) || this.lastRow.includes(key as ValidKeyLastRow)),
+				map(({ key }) => key.toLowerCase() as ValidKeys),
+				filter(key => this.numbers.includes(key as ValidKeyNumber) || this.lastRow.includes(key as ValidKeyLastRow)),
 				takeUntil(this.destroy$),
 			)
-			.subscribe(({ key }) => {
-				const typedKey = key.toLowerCase() as ValidKeys;
+			.subscribe(key => {
+				const typedKey = key as ValidKeys;
 				if (this.lastRow.includes(typedKey as ValidKeyLastRow)) {
 					switch (typedKey) {
 						case 'backspace':
