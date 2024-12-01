@@ -8,30 +8,29 @@ import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, TitleStrategy } from '@angular/router';
 import { Product2 } from '@interfaces/all-products';
 import { generateDummyBarcodeFromDefinition, LikutScanService } from '@services/likut-scan.service';
-import { DuplicationError } from '@utils/Errors';
+import { DuplicationError, IllegalActionError, IllegalStateError, ValidationError } from '@utils/Errors';
 import { compress, decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan, take, merge } from 'rxjs';
-import { LikutSubSQL, LikutKabalaSubSQL, LStatuses, LikutProductBarcodeWithDefinition, scanHistoryOriginSource } from 'src/app/Interfaces/likut';
-import { AllProducts } from 'src/app/Interfaces/SQL-morning-responses';
-import { TruckDistributionSubOpened, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
-import { TruckLoadingSubOpened, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
-import { AdminTypes } from 'src/app/Interfaces/users';
-import { AlertService } from 'src/app/services/alert.service';
-import { BarcodeService } from 'src/app/services/barcode.service';
-import { BottomPopupService } from 'src/app/services/bottom-popup.service';
-import { IndexedDBService } from 'src/app/services/indexed-db.service';
-import { LikutService } from 'src/app/services/likut.service';
-import { StoreService } from 'src/app/services/store.service';
-import { TextService } from 'src/app/services/text.service';
-import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { TruckLoadingService } from 'src/app/services/truck-loading.service';
-import { UtilService } from 'src/app/services/util.service';
+import { LikutSubSQL, LikutKabalaSubSQL, LStatuses, LikutProductBarcodeWithDefinition, scanHistoryOriginSource } from '@interfaces/likut';
+import { AllProducts } from '@interfaces/SQL-morning-responses';
+import { TruckDistributionSubOpened, TruckDistributionSubSQL } from '@interfaces/truck-distribution';
+import { TruckLoadingSubOpened, TruckLoadingSubSQL } from '@interfaces/truck-loading';
+import { AdminTypes } from '@interfaces/users';
+import { AlertService } from '@services/alert.service';
+import { BarcodeService } from '@services/barcode.service';
+import { BottomPopupService } from '@services/bottom-popup.service';
+import { IndexedDBService } from '@services/indexed-db.service';
+import { LikutService } from '@services/likut.service';
+import { StoreService } from '@services/store.service';
+import { TextService } from '@services/text.service';
+import { TruckDistributionService } from '@services/truck-distribution.service';
+import { TruckLoadingService } from '@services/truck-loading.service';
+import { UtilService } from '@services/util.service';
 import { MAX_DISCOUNT, MAX_PRODUCT_PRICE } from 'src/app/Utility/constants-products';
 import { formatNumberToMaxPrecision, genericSearchingFunction, normalizeNumber, range } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { SubAppModes } from '../likut-clients/likut-clients.component';
 import { getLineIdentifier } from './methods';
-// import { MAX_DISCOUNT, MAX_PRODUCT_PRICE } from '../products/products.component';
 
 type Opened = { opened?: boolean };
 
@@ -145,7 +144,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	isLikutMekabelOrderTeudaType = this.isLikutMekabel && this._likut.isKabalaTeudaTypeOrder(this._likut.getCurrentTeudaType());
 	isLikutMekabelReturnTeudaType = this.isLikutMekabel && this._likut.isKabalaTeudaTypeReturn(this._likut.getCurrentTeudaType());
 
-	isLikutScannerActive = this.isLikut && this._likut.hasScannerBehavior;
+	isLikutScannerActive = this.isLikut && this._likut.hasScannerBehavior && !this._likut.isCheckerAgent;
 
 	isAddNewProductForMekabelPopupOpen$ = new BehaviorSubject(false);
 	addProductFormControl = new FormControl('', { nonNullable: true });
@@ -248,6 +247,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	showEitur: boolean | null = null;
 	showTeudaItemRemark = this._likut.showTeudaItemRemark;
 	hideCheckboxAndPencil = this._likut.hideCheckboxAndPencil;
+
+	isMelaket = this._likut.isMelaketAgent;
 
 	// StoreService Locals
 	CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;
@@ -842,22 +843,18 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		let identifier = '';
 		if (this.isProductWithLikut(this.currentlyEdittedTask)) {
-			const modeTyped = mode as 'likut';
-			identifier = getLineIdentifier({ mode: modeTyped, task: this.currentlyEdittedTask.likut });
+			identifier = getLineIdentifier({ mode: mode as 'likut', task: this.currentlyEdittedTask.likut });
 		}
 		if (this.isProductWithTruckLoading(this.currentlyEdittedTask)) {
-			const modeTyped = mode as 'truck-loading';
-			identifier = getLineIdentifier({ mode: modeTyped, task: this.currentlyEdittedTask.truckTask });
+			identifier = getLineIdentifier({ mode: mode as 'truck-loading', task: this.currentlyEdittedTask.truckTask });
 		}
 
 		if (this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
-			const modeTyped = mode as 'truck-distribution';
-			identifier = getLineIdentifier({ mode: modeTyped, task: this.currentlyEdittedTask.truckTask });
+			identifier = getLineIdentifier({ mode: mode as 'truck-distribution', task: this.currentlyEdittedTask.truckTask });
 		}
 
 		if (this.isLikutMekabel) {
-			const modeTyped = mode as 'likut-mekabel';
-			identifier = getLineIdentifier({ mode: modeTyped, task: this.currentlyEdittedTaskLikutMekabel.likut });
+			identifier = getLineIdentifier({ mode: mode as 'likut-mekabel', task: this.currentlyEdittedTaskLikutMekabel.likut });
 		}
 
 		if (!this.handleChangeValidityColor({ collected, collectedPacks, lineIdentifier: identifier, packs, singles, totalQuantity })) {
@@ -1002,7 +999,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	handleCheckboxPress(line: ProductDisplay | LikutProductDisplayNewRoute) {
+	async handleCheckboxPress(line: ProductDisplay | LikutProductDisplayNewRoute) {
 		if (this.isProductWithTruckLoading(line) && 'truckTask' in line) {
 			if (this._truckLoading.cantCheckLoadingTask) return;
 			// line.truckTask.opened = true;
@@ -1022,28 +1019,45 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			line.opened = true;
 			if (!line.product) return;
 
-			this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value]);
+			// this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value]);
 			this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
 
 			const identifier = getLineIdentifier({ mode: 'likut', task: line.likut });
 
 			const state = this.checkboxState[identifier];
 			if (this._likut.isCheckerAgent) {
+				// this.checkboxState[identifier] = !state;
 				this._change.detectChanges();
 				return;
 			}
 			const likutProduct = this._likut.likutOpenedNewRoutesState.sub.find(likut => likut.TeudaNum === line.likut.TeudaNum && likut.TeudaLineNum === line.likut.TeudaLineNum);
 
 			if (likutProduct) {
+				const scansDictionary = this._likutScan.buildScanDictionary();
+				if (scansDictionary[this._likutScan.getTaskIdentifierForScan(likutProduct)]) {
+					const confirmation = await this._alert.customConfirmAlert(`האם אתה בטוח שברצונך לבטל את כל סריקות המוצר ${line.product.Product_Name}?`);
+					if (!confirmation) {
+						line.opened = false;
+						this.checkboxState[identifier] = false;
+						this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
+						return;
+					}
+					this._likutScan.clearItemFromScanHistory(likutProduct);
+				}
+
 				if (this.worksInBothSinglesAndPackQuantity || this.worksInSinglesQuantity) {
 					likutProduct.LikutQty = state ? 0 : line.likut.TeudaQuantity;
+					line.likut.LikutQty = likutProduct.LikutQty;
 				}
 
 				if (this.worksInBothSinglesAndPackQuantity || this.worksInPackQuantity) {
 					likutProduct.LikutPackQty = state ? 0 : line.likut.TeudaPackQuantity;
+					line.likut.LikutPackQty = likutProduct.LikutPackQty;
 				}
 
-				this._change.detectChanges();
+				this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
+
+				// this._change.detectChanges();
 			} else {
 				console.log('i should never show');
 			}
@@ -1662,6 +1676,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this._bottomPopup.show(`לא ניתן להוסיף אריזה זאת שוב`);
 	}
 
+	openSnackbarForAlreadyCheckedAndCannotBeScanned() {
+		this._bottomPopup.show(`לא ניתן לסרוק פריט זה כעת`);
+	}
+
 	populateCheckboxState(mode: 'truckLoading' | 'likutNewRoutes' | 'likutMekabel') {
 		// this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value]);
 		// this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
@@ -2118,9 +2136,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 							return;
 						}
 
-						let task: LikutKabalaSubSQL | LikutSubSQL = this.currentlyEdittedTaskLikutMekabel.likut;
+						let task: LikutKabalaSubSQL | LikutSubSQL = this.currentlyEdittedTaskLikutMekabel?.likut;
 						if (this.isProductWithLikut(this.currentlyEdittedTask)) {
 							task = this.currentlyEdittedTask.likut;
+							if (this.checkboxState[getLineIdentifier({ mode: 'likut', task })]) {
+								this.openSnackbarForAlreadyCheckedAndCannotBeScanned();
+								return;
+							}
 						}
 
 						this._likutScan.addCustomBarcodeScan({ quantity: weight, task, source: scanHistoryOriginSource.popupScreen_BarcodeStream, barcode: barcodeScan });
@@ -2133,11 +2155,17 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 						barcode: barcodeScan,
 						productWithBarcodeDefinitions: this.relevantBarcodeDefinitions,
 						source: scanHistoryOriginSource.mainScreen_BarcodeStream,
+						checkboxStateDictionary: this.checkboxState,
 					});
 					if (scanItem) return;
 				} catch (err) {
 					if (err instanceof DuplicationError) {
 						this.openSnackbarForDuplicatePackageID();
+						return;
+					}
+
+					if (err instanceof IllegalActionError) {
+						this.openSnackbarForAlreadyCheckedAndCannotBeScanned();
 						return;
 					}
 				}
@@ -2168,6 +2196,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 								barcode: barcodeScan,
 								productWithBarcodeDefinitions: [relevantBarcodeDefinition],
 								source: scanHistoryOriginSource.mainScreen_BarcodeStream,
+								// if we are adding a new product, it wont be in the checkbox state
+								checkboxStateDictionary: {},
 							});
 
 							this.refreshBarcodeDefinitions();

@@ -25,10 +25,11 @@ import { BehaviorSubject, catchError, combineLatest, map, Observable, take, take
 import { LikutService } from './likut.service';
 import { v4 } from 'uuid';
 import { translateDateForSQLServer } from '@utils/date_functions/SQL_ISO_adapter';
-import { DuplicationError, ValidationError } from '@utils/Errors';
+import { DuplicationError, IllegalActionError, IllegalStateError, ValidationError } from '@utils/Errors';
 import { StoreService } from './store.service';
 import { LikutTaskManuallyAddScanComponent } from '@components/likut-task/likut-task-manually-add-scan/likut-task-manually-add-scan.component';
 import { SQLError, SQLResponse } from '@interfaces/SQL-interfaces';
+import { getLineIdentifier } from '@components/likut-task/methods';
 
 @Injectable({
 	providedIn: 'root',
@@ -64,6 +65,7 @@ export class LikutScanService {
 			}, {} as Record<string, LikutBarcodeScanItem[]>),
 		),
 	);
+
 	filterScansBy$ = new BehaviorSubject<string | null>(null);
 	likutBarcodeScansDisplay$ = combineLatest([this.likutBarcodeScans$, this.filterScansBy$]).pipe(
 		map(([scans, filter]) => {
@@ -275,14 +277,21 @@ export class LikutScanService {
 		barcode: string;
 		source: ScanHistoryOriginSource;
 		productWithBarcodeDefinitions: LikutProductBarcodeWithDefinition[];
+		checkboxStateDictionary: Record<string, boolean>;
 	}): LikutBarcodeScanItem | null {
-		const { barcode, productWithBarcodeDefinitions, source } = payload;
+		const { barcode, productWithBarcodeDefinitions, source, checkboxStateDictionary } = payload;
 		const productWithBarcodeDefinition = this.matchBarcodeToCorrectDefinition(barcode, productWithBarcodeDefinitions);
 		if (!productWithBarcodeDefinition) return null;
 
 		const { definition, productWithBarcode } = productWithBarcodeDefinition;
 		try {
 			const scanInfo = this.translateBarcodeToScanInfo({ barcode, definition, barcodeToProduct: productWithBarcode, source });
+
+			// TODO integrate with `getLineIdentifier` instead of manually building the key.
+			// This invalidates the SOLID principle, as the checkboxStateDictionary should only be accessed with the key from `getLineIdentifier`.
+			if (scanInfo && checkboxStateDictionary[`${scanInfo.productId}-${scanInfo.teudanum}-${scanInfo.rowId}`]) {
+				throw new IllegalActionError('product already checked');
+			}
 
 			this.validatePackageIDDuplication(scanInfo);
 			this.likutBarcodeScans$.next([scanInfo, ...this.likutBarcodeScans$.value]);
@@ -292,7 +301,7 @@ export class LikutScanService {
 				console.error('Error in adding barcode scan to history:', error);
 				return null;
 			}
-			if (error instanceof DuplicationError) {
+			if (error instanceof DuplicationError || error instanceof IllegalActionError) {
 				throw error;
 			}
 			console.error('Unkown error:', error);
@@ -424,15 +433,12 @@ export class LikutScanService {
 		const anySingles = relevantProducts.some(product => product.TeudaQuantity > 0);
 
 		if (anySingles) {
-			const relevantScans = this.likutBarcodeScans$.value
-				.filter(scan => scan.productId === productId)
-				.reduce((acc, scan) => {
-					const key = scan.teudanum + scan.rowId;
-					acc[key] ||= 0;
-					acc[key] += scan.qty;
-					return acc;
-				}, {});
-			const lineWithUnfulfilledSingles = relevantProducts.find(p => p.TeudaQuantity > (p.LikutQty || 0) + (relevantScans[p.TeudaNum + p.TeudaLineNum] || 0));
+			const relevantScans = this.buildScanDictionary(productId);
+			const totalQuantity = {};
+			for (const key in relevantScans) {
+				totalQuantity[key] = relevantScans[key].reduce((acc, scan) => acc + scan.qty, 0);
+			}
+			const lineWithUnfulfilledSingles = relevantProducts.find(p => p.TeudaQuantity > (p.LikutQty || 0) + (totalQuantity[p.TeudaNum + p.TeudaLineNum] || 0));
 
 			const { TeudaLineNum, TeudaNum } = lineWithUnfulfilledSingles ? lineWithUnfulfilledSingles : relevantProducts[relevantProducts.length - 1];
 
@@ -549,6 +555,19 @@ export class LikutScanService {
 
 	clearScanHistory() {
 		this.likutBarcodeScans$.next([]);
+	}
+
+	buildScanDictionary(productId?: string): Record<string, LikutBarcodeScanItem[]> {
+		let scans = this.likutBarcodeScans$.value;
+		if (productId) {
+			scans = scans.filter(scan => scan.productId === productId);
+		}
+		return scans.reduce((acc, scan) => {
+			const key = this.getScanIdentifierForTask(scan);
+			acc[key] ||= [];
+			acc[key].push(scan);
+			return acc;
+		}, {} as Record<string, LikutBarcodeScanItem[]>);
 	}
 
 	isScanForTask(scan: LikutBarcodeScanItem, task: LikutSubSQL | LikutKabalaSubSQL): boolean {

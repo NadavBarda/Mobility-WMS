@@ -3,10 +3,12 @@ import { Component, Inject, inject, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { SerialNumSQL } from '@interfaces/service-call';
+import { AllProducts } from '@interfaces/SQL-morning-responses';
 import { ServiceCallService } from '@services/service-call.service';
 import { displayFn } from '@utils/display_functions/displayFn';
 import { genericSearchingFunctionWithoutNullChecks } from '@utils/functions';
-import { map, startWith } from 'rxjs';
+import { decompress } from 'lz-string';
+import { map, Observable, startWith, Subject } from 'rxjs';
 
 @Component({
 	selector: 'app-teuda-service-call',
@@ -22,6 +24,8 @@ export class TeudaServiceCallComponent implements OnInit {
 	title = 'פתיחת קריאת שירות';
 	serialsLoading$ = this._serviceCall.loading$;
 	serialNumbers$ = this._serviceCall.serialNumbers$.asObservable();
+	products: AllProducts[];
+	products$: Observable<AllProducts[]>;
 	taskSendLoading$ = this._serviceCall.newServiceCallLoading$;
 	taskID$ = this._serviceCall.serviceCallID$;
 	uploadImageToServerCallback = (file: File) => this._serviceCall.uploadImageToServer(file);
@@ -29,8 +33,9 @@ export class TeudaServiceCallComponent implements OnInit {
 	private _filter = genericSearchingFunctionWithoutNullChecks;
 	form = this.fb.group({
 		serialNumber: [<SerialNumSQL>null],
-		serialNumberSearch: [''],
+		product: [<AllProducts>null],
 		remark: ['', [Validators.maxLength(68), Validators.required]],
+		listType: [<'serials' | 'products'>'serials'],
 	});
 
 	constructor(@Inject(MAT_DIALOG_DATA) public data: { clientid: string }) {}
@@ -43,6 +48,14 @@ export class TeudaServiceCallComponent implements OnInit {
 			throw new Error('no client id');
 		}
 		this._serviceCall.handleGetSerialNumbers(this.data.clientid);
+
+		// if (localStorage.getItem('AllProducts')) {
+		// 	this.products = JSON.parse(decompress(localStorage.getItem('AllProducts')));
+		// 	this.products$ = this.form.controls.product.valueChanges.pipe(
+		// 		startWith(''),
+		// 		map(value => (value && typeof value === 'string' ? this._filter(value, this.products, ['ProductId', 'Product_Name']) : this.products.slice(0, 100))),
+		// 	);
+		// }
 
 		this.serialNumbers$ = this.form.controls.serialNumber.valueChanges.pipe(
 			startWith(''),
@@ -88,5 +101,8 @@ export class TeudaServiceCallComponent implements OnInit {
 
 	displayFnSerials(value: SerialNumSQL) {
 		return displayFn({ mode: 'serials', value });
+	}
+	displayFnProducts(value: AllProducts) {
+		return displayFn({ mode: 'products', value });
 	}
 }
