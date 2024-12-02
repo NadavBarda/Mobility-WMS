@@ -1833,6 +1833,11 @@ export class StoreService {
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord', { params });
 	}
+	GetTeudotDashbord2(agents = []) {
+		const params = new HttpParams({ fromObject: { agents } });
+
+		return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord2', { params });
+	}
 
 	getB2BDashboard() {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/b2b-dashboard`);

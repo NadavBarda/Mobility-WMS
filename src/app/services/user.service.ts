@@ -25,8 +25,8 @@ export class UserService {
 	lastTimeUserLoggedChecked: number = 0;
 
 	private reportsDictionary$ = new BehaviorSubject<Record<ReportsManagementCanSeeKeys, { text: string; path: string }>>({
-		dashboardTwo: { text: 'תמונת מצב', path: '/dashboard-two' },
-		receiptManagement: { text: 'ניהול קבלות', path: '/receipt-management' },
+		dashboardTwo: { text: 'ניהול הזמנות', path: '/mobilitydashbord2' },
+		receiptManagement: { text: 'ניהול קבלות', path: '/dashboard-receipts' },
 	});
 
 	reportsDictionaryDisplay$: Observable<{ text: string; path: string }[]> = this.reportsDictionary$.pipe(
@@ -64,15 +64,36 @@ export class UserService {
 			this.isManagementUser$.next(admin.toLowerCase().includes('management'));
 		}
 
-		if (this.isManagementUser$.value) {
-			if (!this._ss.CustomerInformation?.Management_ReportsCanSee) return;
+		this.handleManagementReportsCanSee();
+	}
 
-			const reports: string[] = this._ss.CustomerInformation.Management_ReportsCanSee.split('_');
+	handleManagementReportsCanSee() {
+		if (!this.isManagementUser$.value) {
+			this.changeAllManagementReportsCanSee(false);
+			return;
+		}
 
-			const { dashboardTwo, receiptManagement } = ReportsManagementCanSeeDictionary;
+		if (!this._ss.CustomerInformation?.Management_ReportsCanSee) return;
+		const { Management_ReportsCanSee } = this._ss.CustomerInformation;
 
-			this.reportsDictionary.dashboardTwo = reports.includes(dashboardTwo);
-			this.reportsDictionary.receiptManagement = reports.includes(receiptManagement);
+		if (Management_ReportsCanSee === '0') {
+			this.changeAllManagementReportsCanSee(true);
+			return;
+		}
+
+		const reports: string[] = Management_ReportsCanSee.split('_');
+
+		const { dashboardTwo, receiptManagement } = ReportsManagementCanSeeDictionary;
+
+		this.reportsDictionary.dashboardTwo = reports.includes(dashboardTwo);
+		this.reportsDictionary.receiptManagement = reports.includes(receiptManagement);
+	}
+
+	changeAllManagementReportsCanSee(newValue: boolean) {
+		for (const report in this.reportsDictionary) {
+			if (Object.prototype.hasOwnProperty.call(this.reportsDictionary, report)) {
+				this.reportsDictionary[report] = newValue;
+			}
 		}
 	}
 

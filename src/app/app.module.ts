@@ -17,6 +17,7 @@ import { ClienthovoteachComponent } from './components/clienthovoteach/clienthov
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DohotComponent } from './components/dohot/dohot.component';
 import { MobilitydashbordComponent } from './components/mobilitydashbord/mobilitydashbord.component';
+import { MobilitydashbordTwoComponent } from './components/mobilitydashbord/mobilitydashbord2.component';
 import { DailyreportComponent } from './components/dailyreport/dailyreport.component';
 import { DailyReportEachComponent } from './components/daily-report-each/daily-report-each.component';
 import { DohotteudotComponent } from './components/dohotteudot/dohotteudot.component';
@@ -228,6 +229,7 @@ import { MobilitydashbordMapPopupComponent } from './components/mobilitydashbord
 		ClienthovoteachComponent,
 		DohotComponent,
 		MobilitydashbordComponent,
+		MobilitydashbordTwoComponent,
 		DailyreportComponent,
 		DailyReportEachComponent,
 		DohotteudotComponent,
