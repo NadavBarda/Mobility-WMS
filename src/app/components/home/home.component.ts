@@ -20,7 +20,7 @@ import { B2bService } from 'src/app/services/b2b.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { LikutNavigation } from 'src/app/Interfaces/likut';
 import { TruckDistributionNavigation, TruckDistributionUsers } from 'src/app/Interfaces/truck-distribution';
-import { UserService } from 'src/app/services/user.service';
+import { KNOWN_ADMIN_TYPES, UserService } from 'src/app/services/user.service';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { SubAppModes } from '../likut-clients/likut-clients.component';
@@ -103,7 +103,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	Date;
 	DateUpdate = new Date();
 
-	adminTypes = [...TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES, ...LIKUT_ADMIN_TYPES, ...LIKUT_WAREHOUSE_ADMIN_TYPES];
+	adminTypes = [...TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES, ...LIKUT_ADMIN_TYPES, ...LIKUT_WAREHOUSE_ADMIN_TYPES, ...KNOWN_ADMIN_TYPES];
 
 	UpdateSystem = false;
 
@@ -160,7 +160,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	willNeedToUpdate = false;
 
-	noNewVersion = false;
+	noNewVersion$ = this._update.noNewVersion$;
 	isLikutAppActive = false;
 	isLikutWarehouseActive = false;
 	isTruckModeActive = false;
@@ -169,6 +169,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	isB2BAndCanSeeClientDocuments = false;
 	hasRallyanceReclamation = this._user.isRallyanceReclamator$.value;
 	rallyanceReclamationPath = RALLYANCE_RECLAMATION_APP_PATH;
+	isManagementUser$ = this._user.isManagementUser$.asObservable();
+	managementReportsUserCanSee$ = this._user.reportsDictionaryDisplay$;
 
 	iconDictionary = icons;
 
@@ -488,6 +490,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			return;
 		}
 		this.router.navigate([mode, route]);
+	}
+
+	handleNavigateToAdminDashboard() {
+		this.router.navigate(['mobilitydashbord']);
 	}
 
 	deleteLocalstorageAfterFetchingAllClients() {
@@ -1091,9 +1097,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	initiateSubscribers() {
-		this.pipeADestroyer(this._update.noNewVersion$).subscribe(value => {
-			this.noNewVersion = value;
-		});
 		this.pipeADestroyer(this._likut.isLikutAppActive$).subscribe(value => {
 			this.isLikutAppActive = value;
 		});
@@ -1136,5 +1139,9 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	openBottomSheet() {
 		this.bottomSheet.open(HomeDeveloperButtonsComponent);
+	}
+
+	navigateToUserReport(path: string) {
+		this.router.navigate([path]);
 	}
 }

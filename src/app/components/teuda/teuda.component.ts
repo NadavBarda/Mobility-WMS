@@ -1616,9 +1616,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		if (this.canUploadImage) {
 			await this._imageUpload.openImageDialogAndAwaitUserInteraction(this.TeudaNum);
 		}
-		// if (true) {
-		// 	throw new Error(' fuck you buddy ');
-		// }
 
 		this.showHideFourStep = false;
 		this.SendOrder = false;

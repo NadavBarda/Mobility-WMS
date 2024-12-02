@@ -960,7 +960,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 				status = innerValues[0].LikutStatus,
 				address = (innerValues[0].Address && innerValues[0].City && innerValues[0].Address + ', ' + innerValues[0].City) || innerValues[0].Address || innerValues[0].City || '',
 				totalTeudot = innerValues.length,
-				quantitiesMatch = !!innerValues[0].QuantitiesMatch,
+				quantitiesMatch = innerValues[0].QuantitiesMatch,
 				totalRow = innerValues.reduce((p, c) => p + +c.TotalLines, 0),
 				LikutExtra1 = innerValues[0].LikutExtra1,
 				LikutExtra2 = innerValues[0].LikutExtra2,

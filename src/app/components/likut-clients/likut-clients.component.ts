@@ -10,7 +10,17 @@ import { Time } from 'src/app/Utility/constants';
 import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { LoadingService } from 'src/app/services/loading.service';
-import { LikutMainSQL, LikutDisplayMain, LikutSubSQL, LikutPath, LikutKabalaMainSQL, LikutKabalaSubSQL, LikutMekabelDisplay, NewLikutMekabelWarehouseFormResult } from 'src/app/Interfaces/likut';
+import {
+	LikutMainSQL,
+	LikutDisplayMain,
+	LikutSubSQL,
+	LikutPath,
+	LikutKabalaMainSQL,
+	LikutKabalaSubSQL,
+	LikutMekabelDisplay,
+	NewLikutMekabelWarehouseFormResult,
+	QuantitiesMatchDict,
+} from 'src/app/Interfaces/likut';
 import { LikutService } from 'src/app/services/likut.service';
 import { environment } from 'src/environments/environment';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
@@ -102,6 +112,13 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	allTeudotNewRouteTeudotDisplayWithFitlers$ = combineLatest([this.allTeudotNewRouteTeudotDisplay$, this._likut.filterFormControl$]).pipe(
 		map(([allTeudotNewRoute, filters]) => {
 			// console.log({ filters, allTeudotNewRoute });
+			if (this._likut.isCheckerAgent || this._likut.isCheckerAgentAndCanEdit) {
+				allTeudotNewRoute = allTeudotNewRoute.map(teuda => ({
+					...teuda,
+					addedProducts: teuda.quantitiesMatch === QuantitiesMatchDict.addedProducts,
+					unmatchedQuantities: teuda.quantitiesMatch !== QuantitiesMatchDict.match,
+				}));
+			}
 			if (!filters.length) return allTeudotNewRoute;
 			return allTeudotNewRoute.filter(teuda => filters.filter(filter => teuda.filter?.includes(filter)).length);
 		}),
@@ -1162,7 +1179,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				totalTeudot++;
 			}
 
-			const finalValues: LikutDisplayMain = { clientid, totalRow, totalTeudot, teudot, clientName, status, address, city, quantitiesMatch: !!quantitiesMatch };
+			const finalValues: LikutDisplayMain = { clientid, totalRow, totalTeudot, teudot, clientName, status, address, city, quantitiesMatch: quantitiesMatch ?? 0 };
 			if (innerValues.filter(teuda => teuda.Filter)) {
 				finalValues.filter = innerValues.map(teuda => teuda.Filter);
 			}

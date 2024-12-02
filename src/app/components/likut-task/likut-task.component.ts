@@ -11,7 +11,7 @@ import { generateDummyBarcodeFromDefinition, LikutScanService } from '@services/
 import { DuplicationError, IllegalActionError, IllegalStateError, ValidationError } from '@utils/Errors';
 import { compress, decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan, take, merge } from 'rxjs';
-import { LikutSubSQL, LikutKabalaSubSQL, LStatuses, LikutProductBarcodeWithDefinition, scanHistoryOriginSource } from '@interfaces/likut';
+import { LikutSubSQL, LikutKabalaSubSQL, LStatuses, LikutProductBarcodeWithDefinition, scanHistoryOriginSource, LStatusesDict } from '@interfaces/likut';
 import { AllProducts } from '@interfaces/SQL-morning-responses';
 import { TruckDistributionSubOpened, TruckDistributionSubSQL } from '@interfaces/truck-distribution';
 import { TruckLoadingSubOpened, TruckLoadingSubSQL } from '@interfaces/truck-loading';
@@ -253,7 +253,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	// StoreService Locals
 	CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;
 	LikutType: string = this._ss.CustomerInformation?.LikutType;
-	LStatuses = LStatuses;
+	LStatuses = LStatusesDict;
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 	@ViewChild('collected') collectedInput: ElementRef<HTMLInputElement>;

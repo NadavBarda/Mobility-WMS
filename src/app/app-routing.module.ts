@@ -99,6 +99,7 @@ import { DohotBizoimSalesComponent } from './components/dohot-bizoim-sales/dohot
 import { TeudotPaginatedWithPopupComponent } from './components/teudot-paginated-with-popup/teudot-paginated-with-popup.component';
 import { LikutBarcodeProductsManagementComponent } from '@components/likut-barcode-products-management/likut-barcode-products-management.component';
 import { LikutBarcodeDefinitionsManagementComponent } from '@components/likut-barcode-definitions-management/likut-barcode-definitions-management.component';
+import { MobilitydashbordTwoComponent } from '@components/mobilitydashbord/mobilitydashbord2.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -373,6 +374,7 @@ const routes: Routes = [
 	{ path: 'manage-alerts', component: AlertManagerComponent, title: `${HOST} - Alerts` },
 	{ path: 'mfa', component: MfaComponent, title: `${HOST} - Authenticate` },
 	{ path: 'mobilitydashbord', component: MobilitydashbordComponent, title: `${HOST} - Dashboard` },
+	{ path: 'mobilitydashbord2', component: MobilitydashbordTwoComponent, title: `${HOST} - Dashboard` },
 	{ path: 'mobilitydashbord-B2B', component: MobilitydashbordComponent },
 	{ path: 'mobilitydashbord-B2B-autolux', component: MobilitydashbordComponent },
 	{ path: 'mobilitydashbord-likut', component: MobilitydashbordComponent, title: `${HOST} - Dashboard` },

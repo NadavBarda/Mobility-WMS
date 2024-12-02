@@ -81,3 +81,11 @@ export const adminToHebrewName = {
 	b2bnh: 'B2B ניצני הדר',
 	b2bp: 'B2B',
 };
+
+export const ReportsManagementCanSeeDictionary = {
+	dashboardTwo: '1',
+	receiptManagement: '2',
+} as const;
+// export type ReportsManagementCanSee = typeof ReportsManagementCanSeeDictionary[keyof typeof ReportsManagementCanSeeDictionary];
+export type ReportsManagementCanSeeKeys = keyof typeof ReportsManagementCanSeeDictionary;
+export type ReportsManagementCanSeeValues = typeof ReportsManagementCanSeeDictionary[ReportsManagementCanSeeKeys];

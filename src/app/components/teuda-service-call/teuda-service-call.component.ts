@@ -49,13 +49,13 @@ export class TeudaServiceCallComponent implements OnInit {
 		}
 		this._serviceCall.handleGetSerialNumbers(this.data.clientid);
 
-		// if (localStorage.getItem('AllProducts')) {
-		// 	this.products = JSON.parse(decompress(localStorage.getItem('AllProducts')));
-		// 	this.products$ = this.form.controls.product.valueChanges.pipe(
-		// 		startWith(''),
-		// 		map(value => (value && typeof value === 'string' ? this._filter(value, this.products, ['ProductId', 'Product_Name']) : this.products.slice(0, 100))),
-		// 	);
-		// }
+		if (localStorage.getItem('AllProducts')) {
+			this.products = JSON.parse(decompress(localStorage.getItem('AllProducts')));
+			this.products$ = this.form.controls.product.valueChanges.pipe(
+				startWith(''),
+				map(value => (value && typeof value === 'string' ? this._filter(value, this.products, ['ProductId', 'Product_Name']) : this.products.slice(0, 100))),
+			);
+		}
 
 		this.serialNumbers$ = this.form.controls.serialNumber.valueChanges.pipe(
 			startWith(''),
@@ -86,10 +86,19 @@ export class TeudaServiceCallComponent implements OnInit {
 			return;
 		}
 
-		let { serialNumber, remark } = this.form.value;
+		let { serialNumber, remark, product, listType } = this.form.value;
 
-		if (!serialNumber) {
-			serialNumber = { ClientId: '', SerNum: '', ProductId: '', ProductName: '' };
+		switch (listType) {
+			case 'products':
+				serialNumber = { ClientId: '', SerNum: '', ProductId: product?.ProductId || '', ProductName: product?.Product_Name || '' };
+				break;
+
+			case 'serials':
+				serialNumber = serialNumber ? serialNumber : { ClientId: '', SerNum: '', ProductId: '', ProductName: '' };
+				break;
+
+			default:
+				break;
 		}
 
 		this._serviceCall.handleSubmitNewServiceCall({ serialNumber, remark });

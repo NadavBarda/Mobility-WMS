@@ -48,6 +48,7 @@ import { BizoimGviaResponse, ByDate, ClientWalkOrder, ClientWalkOrderPatchBody, 
 import {
 	LikutConcentratedLine,
 	LikutFinishBodyNewRoutes,
+	LikutFinishNewRoutesPossibleEndpointsMode,
 	LikutKabalaMainSQL,
 	LikutKabalaSubSQL,
 	LikutMainSQL,
@@ -57,6 +58,7 @@ import {
 	LikutSubSQL,
 	LikutUsers,
 	LStatuses,
+	LStatusesDict,
 	MekabelWarehouse,
 } from '../Interfaces/likut';
 import {
@@ -164,7 +166,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V666.1';
+	VersionNumber = 'V666.2';
 
 	SaveTeudotDohot = null;
 
@@ -1664,16 +1666,25 @@ export class StoreService {
 		return this.post<LikutKabalaMainSQL>(endpoint, body);
 	}
 
-	finishAndSendLikutNewRoute(body: LikutFinishBodyNewRoutes[]) {
+	finishAndSendLikutNewRoute(body: LikutFinishBodyNewRoutes[], forceMode: LikutFinishNewRoutesPossibleEndpointsMode | null = null) {
 		//likut-scan
 
-		if (body.filter(row => row.table === 'scans').length) {
-			return this.post(`mobil/likut/finish-task-as-melaket-scans-table`, body);
+		switch (forceMode) {
+			case 'melaketScans':
+				return this.post(`mobil/likut/finish-task-as-melaket-scans-table`, body);
+			case 'melaketAdded':
+				return this.patch(`mobil/likut/finish-task-as-melaket-with-added-products`, body);
+			case 'melakerOrChecker':
+				return this.patch(`mobil/likut/finish-task-as-melaket-or-checker`, body);
+			default:
+				if (body.filter(row => row.table === 'scans').length) {
+					return this.post(`mobil/likut/finish-task-as-melaket-scans-table`, body);
+				}
+				if (body.filter(row => row.table === 'sub' && 'LStatus' in row && row.LStatus === LStatusesDict.manuallyAdded).length) {
+					return this.patch(`mobil/likut/finish-task-as-melaket-with-added-products`, body);
+				}
+				return this.patch(`mobil/likut/finish-task-as-melaket-or-checker`, body);
 		}
-		if (body.filter(row => row.table === 'sub' && 'LStatus' in row && row.LStatus === LStatuses.manuallyAdded).length) {
-			return this.patch(`mobil/likut/finish-task-as-melaket-with-added-products`, body);
-		}
-		return this.patch(`mobil/likut/finish-task-as-melaket-or-checker`, body);
 	}
 
 	finishAndSendLikutMekabel(body: LikutMekabelFinishBody[]) {
@@ -1821,6 +1832,11 @@ export class StoreService {
 		const params = new HttpParams({ fromObject: { agents } });
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord', { params });
+	}
+	GetTeudotDashbord2(agents = []) {
+		const params = new HttpParams({ fromObject: { agents } });
+
+		return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord2', { params });
 	}
 
 	getB2BDashboard() {

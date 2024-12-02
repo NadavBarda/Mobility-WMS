@@ -13,7 +13,8 @@
 	transition: all 0.2s ease-in-out;
 	@include custom-scrollbar;
 
-	&.bizoim,&.with-filter {
+	&.bizoim,
+	&.with-filter {
 		--top: 270px;
 	}
 }
@@ -22,14 +23,16 @@
 	.example-viewport {
 		--top: 9.6rem;
 
-		&.bizoim,&.with-filter {
+		&.bizoim,
+		&.with-filter {
 			--top: 14.1rem;
 		}
 	}
 }
 
 /* start shop/return styles */
-.shop {}
+.shop {
+}
 
 /* start filters style */
 .shop__filters {
@@ -68,6 +71,9 @@
 
 	&.unmatched-quantities {
 		box-shadow: inset 0 0 13px var(--invalid-color), 0 0 14px rgba(97, 97, 97, 0.18);
+	}
+	&.with-added-products {
+		background: var(--likut-background-valid-color);
 	}
 
 	&_green {
@@ -227,7 +233,7 @@
 			background-image: url('/assets/images/shop-return/info-icon.svg');
 			background-repeat: no-repeat;
 			background-size: cover;
-			color:black;
+			color: black;
 			cursor: pointer;
 		}
 	}
@@ -317,8 +323,8 @@
 		&-distribution {
 			height: 82px;
 
-			&.with-extra5{
-				height:118px;
+			&.with-extra5 {
+				height: 118px;
 			}
 		}
 
@@ -1245,7 +1251,6 @@
 				}
 
 				&-count {
-
 					&-title,
 					&-number,
 					&-input {
@@ -1264,7 +1269,6 @@
 			}
 
 			&-count {
-
 				&-text,
 				&-number {
 					font-size: 16px;
@@ -1283,7 +1287,6 @@
 		// styles for big item
 		&_big {
 			.order-product__item {
-
 				&-image,
 				&-title,
 				&-block {
@@ -1407,7 +1410,6 @@
 				width: calc(33.33% - 20px);
 				margin-bottom: 25px;
 				padding: 25px;
-
 
 				&-image {
 					max-width: 170px;
@@ -1569,7 +1571,6 @@
 			}
 
 			&-count {
-
 				&-title,
 				&-text {
 					font-size: 16px;
@@ -1579,7 +1580,6 @@
 
 			&-price {
 				&-block {
-
 					&-title,
 					&-number,
 					&-percent,
@@ -1601,7 +1601,6 @@
 
 			&-more {
 				&-block {
-
 					&-title,
 					&-text {
 						font-size: 16px;
@@ -1634,7 +1633,6 @@
 	}
 
 	.order-product {
-
 		// styles for medium item
 		&_medium {
 			.order-product__item {
@@ -1657,7 +1655,6 @@
 
 @media (min-width: 1350px) {
 	.order-product {
-
 		// styles for medium item
 		&_medium {
 			.order-product {
@@ -2158,7 +2155,7 @@ tr:nth-child(even) {
 		background-color: var(--main-color);
 		cursor: pointer;
 
-		&_green{
+		&_green {
 			background-color: var(--valid-color);
 			box-shadow: 1px 4px 14px var(--valid-color-rgba);
 		}
@@ -2321,6 +2318,6 @@ tr {
 	text-overflow: ellipsis;
 }
 
-.filter-sort__row_double .filter-sort__row-block{
+.filter-sort__row_double .filter-sort__row-block {
 	cursor: initial;
 }

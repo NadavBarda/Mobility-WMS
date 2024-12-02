@@ -23,8 +23,10 @@ import {
 	LikutSubSQL,
 	LikutTaskDisplayWithAssignment,
 	LStatuses,
+	LStatusesDict,
 	MekabelWarehouse,
 	NewLikutMekabelWarehouseFormResult,
+	QuantitiesMatchDict,
 } from '../Interfaces/likut';
 import { AllProducts, DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
 import { AdminTypes, Users } from '../Interfaces/users';
@@ -80,7 +82,7 @@ export class LikutService {
 	}
 	likutOpenedNewRoutesState: { sub: LikutSubSQL[]; task: LikutDisplayMain } = {
 		sub: [],
-		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },
+		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: 1 },
 	};
 	likutMekabelOpenedState: LikutMekabelOpened = {
 		main: {
@@ -345,7 +347,7 @@ export class LikutService {
 
 		let body: LikutFinishBodyNewRoutes[];
 
-		const teudotArray = Object.values(this.likutOpenedNewRoutesState.sub);
+		const teudotArray = this.likutOpenedNewRoutesState.sub;
 		// const scanHistory = this.scans$.value.reduce((p, c) => {
 		// 	p[c.barcode] ||= [];
 		// 	p[c.barcode].push(c);
@@ -357,14 +359,24 @@ export class LikutService {
 			TeudaNum: likut.TeudaNum,
 			TeudaType: likut.TeudaType,
 			ProductId: likut.ProductId,
-			LStatus: likut.LStatus === LStatuses.manuallyAdded ? LStatuses.manuallyAdded : String(Number(taskStatus) + 1),
+			LStatus: likut.LStatus === LStatusesDict.manuallyAdded ? LStatusesDict.manuallyAdded : String(Number(taskStatus) + 1),
 			LikutPackQty: likut.LikutPackQty || 0 /*+  (scanHistory[likut.Barcode]?.reduce((p, c) => p + c.quantity, 0) || 0) */,
 			LikutQty: likut.LikutQty || 0 /* + (scanHistory[likut.Barcode]?.reduce((p, c) => p + c.weight, 0) || 0) */,
 			LikutPrice: likut.LikutPrice || 0,
 			TeudaLineNum: String(likut.TeudaLineNum),
 		}));
 
-		const QuantitiesMatch = !teudotArray.some(teuda => teuda.TeudaQuantity !== teuda.LikutQty || teuda.TeudaPackQuantity !== teuda.LikutPackQty);
+		let QuantitiesMatch: 0 | 1 | 2 = !teudotArray.some(teuda => teuda.TeudaQuantity !== teuda.LikutQty || teuda.TeudaPackQuantity !== teuda.LikutPackQty)
+			? QuantitiesMatchDict.notMatch
+			: QuantitiesMatchDict.match;
+
+		const anyAddedProducts = teudotArray.some(teuda => teuda.LStatus === LStatusesDict.manuallyAdded);
+
+		if (anyAddedProducts) {
+			QuantitiesMatch = QuantitiesMatchDict.addedProducts;
+		}
+
+		//TODO dont mutate original quantitiesMatch ( keep as 2 )
 
 		const taskBody: LikutFinishBodyNewRoutes[] = Object.values(this.likutOpenedNewRoutesState.task.teudot).map(task => ({
 			table: 'main',
@@ -379,7 +391,7 @@ export class LikutService {
 			MelaketRemark: this.isMelaketAgent ? remarks : task.MelaketRemark,
 			CheckerRemark: this.isCheckerAgent ? remarks : '',
 			LikutStatus: String(Number(taskStatus) + 1) as LikutStatus,
-			QuantitiesMatch,
+			QuantitiesMatch: QuantitiesMatch,
 		}));
 
 		return body.concat(taskBody);
@@ -389,11 +401,19 @@ export class LikutService {
 
 		let body: LikutFinishBodyNewRoutes[];
 
-		const teudotArray = Object.values(this.likutOpenedNewRoutesState.sub);
+		const teudotArray = this.likutOpenedNewRoutesState.sub;
 
 		body = this.buildLikutFinishSubTablePayloadBody(teudotArray, taskStatus);
 
-		const QuantitiesMatch = !teudotArray.some(teuda => teuda.TeudaQuantity !== teuda.LikutQty || teuda.TeudaPackQuantity !== teuda.LikutPackQty);
+		let QuantitiesMatch: 0 | 1 | 2 = !teudotArray.some(teuda => teuda.TeudaQuantity !== teuda.LikutQty || teuda.TeudaPackQuantity !== teuda.LikutPackQty)
+			? QuantitiesMatchDict.notMatch
+			: QuantitiesMatchDict.match;
+
+		const anyAddedProducts = teudotArray.some(teuda => teuda.LStatus === LStatusesDict.manuallyAdded);
+
+		if (anyAddedProducts) {
+			QuantitiesMatch = QuantitiesMatchDict.addedProducts;
+		}
 
 		const taskBody: LikutFinishBodyNewRoutes[] = Object.values(this.likutOpenedNewRoutesState.task.teudot).map(task => ({
 			table: 'main',
@@ -420,13 +440,13 @@ export class LikutService {
 			TeudaNum: likut.TeudaNum,
 			TeudaType: likut.TeudaType,
 			ProductId: likut.ProductId,
-			LStatus: likut.LStatus === LStatuses.manuallyAdded ? LStatuses.manuallyAdded : String(Number(taskStatus) + 1),
+			LStatus: likut.LStatus === LStatusesDict.manuallyAdded ? LStatusesDict.manuallyAdded : String(Number(taskStatus) + 1),
 			LikutPackQty: likut.LikutPackQty || 0,
 			LikutQty: likut.LikutQty || 0,
 			LikutPrice: likut.LikutPrice || 0,
 			TeudaLineNum: String(likut.TeudaLineNum),
 			ID: likut.ID,
-			DodID: likut.DocID,
+			DocID: likut.DocID,
 		}));
 	}
 
@@ -529,7 +549,7 @@ export class LikutService {
 		this.barcodeForScan$.next('');
 		this.likutOpenedNewRoutesState = {
 			sub: [],
-			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },
+			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: 1 },
 		};
 
 		this.likutMekabelOpenedState = {
@@ -718,7 +738,7 @@ export class LikutService {
 				LikutExtra2: '',
 				LikutPackQty: 0,
 				LikutQty: 0,
-				LStatus: manuallyAdded ? LStatuses.manuallyAdded : LStatuses.regular,
+				LStatus: manuallyAdded ? LStatusesDict.manuallyAdded : LStatusesDict.regular,
 				LikutPrice: 0,
 			} as LikutSubSQL,
 			product,

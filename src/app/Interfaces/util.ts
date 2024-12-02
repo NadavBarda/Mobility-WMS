@@ -4,6 +4,6 @@ export type BooleanStrings = 'true' | 'false';
 
 export type LoadingStatuses = 'idle' | 'loading' | 'success' | 'error';
 
-export type TRecordTypeProperty<K extends keyof T, T, V extends keyof T[K]> = {
+export type PropertyExtractor<K extends keyof T, T, V extends keyof T[K]> = {
 	[Key in K]: T[Key][V];
 };

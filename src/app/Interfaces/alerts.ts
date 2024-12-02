@@ -1,5 +1,5 @@
 import { environment } from 'src/environments/environment';
-import { AtLeast, TRecordTypeProperty } from './util';
+import { AtLeast, PropertyExtractor } from './util';
 
 export const alertActivity = {
 	active: '0',
@@ -51,7 +51,7 @@ export const MsgType = {
 
 type MsgTypeKeys = keyof typeof MsgType;
 
-type MsgTypePropertyExtrator<K extends keyof typeof MsgType[MsgTypeKeys]> = TRecordTypeProperty<MsgTypeKeys, typeof MsgType, K>;
+type MsgTypePropertyExtrator<K extends keyof typeof MsgType[MsgTypeKeys]> = PropertyExtractor<MsgTypeKeys, typeof MsgType, K>;
 
 type MsgTypeType = MsgTypePropertyExtrator<'msgType'>;
 type MsgTypeOptions = MsgTypePropertyExtrator<'options'>;
