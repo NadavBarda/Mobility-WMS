@@ -10,6 +10,8 @@ export type LikutFinishBodyNewRoutes = {
 	TeudaType: number;
 } & (LikutFinishBodyNewRoutesMainTable | LikutFinishBodyNewRoutesSubTable | LikutFinishBodyNewRoutesScansTable);
 
+export type LikutFinishNewRoutesPossibleEndpointsMode = 'melaketScans' | 'melaketAdded' | 'melakerOrChecker';
+
 export type LikutFinishBodyNewRoutesSubTable = {
 	table: 'sub';
 	ProductId: string;
@@ -49,7 +51,7 @@ type LikutFinishBodyNewRoutesMainTable = {
 	LikutDate: string;
 	MelaketRemark: string;
 	CheckerRemark: string;
-	QuantitiesMatch: boolean;
+	QuantitiesMatch: QuantitiesMatch;
 };
 
 export type LikutFinishBodyNewRoutesScansTable = {
@@ -107,7 +109,7 @@ export type LikutMainSQL = {
 	MelaketRemark: string | null;
 	AssignedTo: string | null;
 	TotalLines: number;
-	QuantitiesMatch: number | null;
+	QuantitiesMatch: QuantitiesMatch | null;
 	AreaId?: string | null;
 	AreaName?: string;
 	LineNum: number;
@@ -148,7 +150,7 @@ export type LikutSubSQL = {
 	PicName: string;
 	Stock: number;
 	ItemPack: number;
-	LStatus: typeof LStatuses[keyof typeof LStatuses];
+	LStatus: LStatuses;
 	LikutQty: number | null;
 	LikutExtra1: string | null;
 	LikutExtra2: string | null;
@@ -169,13 +171,21 @@ export type LikutConcentratedLine = {
 	filter2: string | number;
 };
 
-export const LStatuses = {
+export const LStatusesDict = {
 	regular: '0',
 	manuallyAdded: '5',
 } as const;
+export type LStatuses = typeof LStatusesDict[keyof typeof LStatusesDict];
+
+export const QuantitiesMatchDict = {
+	notMatch: 0,
+	match: 1,
+	addedProducts: 2,
+} as const;
+export type QuantitiesMatch = typeof QuantitiesMatchDict[keyof typeof QuantitiesMatchDict];
 
 type LikutDisplayBase = { clientName: string; clientid: string; totalRow: number; totalTeudot: number; status: LikutStatus };
-type LikutFromLikutMain = { teudot: Record<string, LikutMainSQL>; address: string; city: string; quantitiesMatch: boolean; filter?: string[] };
+type LikutFromLikutMain = { teudot: Record<string, LikutMainSQL>; address: string; city: string; quantitiesMatch: 0 | 1 | 2; filter?: string[]; addedProducts?: boolean };
 
 export type LikutDisplayMain = LikutDisplayBase & LikutFromLikutMain;
 

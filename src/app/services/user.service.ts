@@ -1,13 +1,14 @@
 import { inject, Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, map, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { RALLYANCE_RECLAMATOR_ADMIN } from '../Interfaces/reclamations';
-import { AdminTypes, LoginUser, Users } from '../Interfaces/users';
+import { AdminTypes, LoginUser, ReportsManagementCanSeeDictionary, ReportsManagementCanSeeKeys, Users } from '../Interfaces/users';
 import { FormattedLog } from '../Utility/FormattedConsole';
 import { LoadingService } from './loading.service';
 import { LS_KEYS, StorageService } from './storage.service';
 import { StoreService } from './store.service';
 
+export const KNOWN_ADMIN_TYPES = ['management', 'vansale'] as const;
 @Injectable({
 	providedIn: 'root',
 })
@@ -18,9 +19,28 @@ export class UserService {
 	isAdmin$ = new BehaviorSubject(false);
 	isRallyanceReclamator$ = new BehaviorSubject(false);
 	isVanSaleUser$ = new BehaviorSubject(false);
+	isManagementUser$ = new BehaviorSubject(false);
 
 	isCheckingUserLoggedStatus$ = new BehaviorSubject(false);
 	lastTimeUserLoggedChecked: number = 0;
+
+	private reportsDictionary$ = new BehaviorSubject<Record<ReportsManagementCanSeeKeys, { text: string; path: string }>>({
+		dashboardTwo: { text: 'תמונת מצב', path: '/dashboard-two' },
+		receiptManagement: { text: 'ניהול קבלות', path: '/receipt-management' },
+	});
+
+	reportsDictionaryDisplay$: Observable<{ text: string; path: string }[]> = this.reportsDictionary$.pipe(
+		map(dict =>
+			Object.keys(dict)
+				.filter(key => this.reportsDictionary[key])
+				.map(key => dict[key]),
+		),
+	);
+
+	reportsDictionary: Record<ReportsManagementCanSeeKeys, boolean> = {
+		dashboardTwo: false,
+		receiptManagement: false,
+	};
 
 	constructor(private _ss: StoreService, private _storage: StorageService) {
 		this.handleInit();
@@ -41,6 +61,18 @@ export class UserService {
 			this.isAdmin$.next(admin === 'true' || admin.includes('true'));
 			this.isRallyanceReclamator$.next(admin.toLowerCase().includes(RALLYANCE_RECLAMATOR_ADMIN));
 			this.isVanSaleUser$.next(admin.toLowerCase().includes('vansale'));
+			this.isManagementUser$.next(admin.toLowerCase().includes('management'));
+		}
+
+		if (this.isManagementUser$.value) {
+			if (!this._ss.CustomerInformation?.Management_ReportsCanSee) return;
+
+			const reports: string[] = this._ss.CustomerInformation.Management_ReportsCanSee.split('_');
+
+			const { dashboardTwo, receiptManagement } = ReportsManagementCanSeeDictionary;
+
+			this.reportsDictionary.dashboardTwo = reports.includes(dashboardTwo);
+			this.reportsDictionary.receiptManagement = reports.includes(receiptManagement);
 		}
 	}
 

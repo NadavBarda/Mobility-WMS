@@ -9,7 +9,7 @@ import { Time } from 'src/app/Utility/constants';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { LikutService } from 'src/app/services/likut.service';
 import SignaturePad from 'signature_pad';
-import { LikutFinishBodyNewRoutes, LikutKabalaStatus, LikutMekabelFinishBody, LikutStatus, LStatuses } from 'src/app/Interfaces/likut';
+import { LikutFinishBodyNewRoutes, LikutFinishNewRoutesPossibleEndpointsMode, LikutKabalaStatus, LikutMekabelFinishBody, LikutStatus, LStatuses, LStatusesDict } from 'src/app/Interfaces/likut';
 import { TextService } from 'src/app/services/text.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { TruckLoadingFinishBody, TruckModeStatuses } from 'src/app/Interfaces/truck-loading';
@@ -484,7 +484,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		//likut-scan
 		let body: LikutFinishBodyNewRoutes[] = [];
 
-		// set task status to a minimum of 1, in case the user handles a non-assigned task (which as of writing this comment, is set to 0)
+		// Set task status to a minimum of 1, in case the user handles a non-assigned task
+		// As of writing this comment, status is set to 0
 		this.taskStatus = Math.max(Number(this.taskStatus), 1).toString();
 
 		// TODO combine method `withoutScans` and `finishPayloadBody` into one method, then simply extend body payload with scans, if included in the task
@@ -495,9 +496,13 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			body = this._likut.buildLikutFinishPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutStatus);
 		}
 
-		// const body: LikutFinishBodyNewRoutes[] = this._likut.buildLikutFinishPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutStatus);
+		let forceMode: LikutFinishNewRoutesPossibleEndpointsMode | null = null;
 
-		this._ss.finishAndSendLikutNewRoute(body).subscribe({
+		if (this._likut.isCheckerAgent || this._likut.isCheckerAgentAndCanEdit) {
+			forceMode = 'melakerOrChecker';
+		}
+
+		this._ss.finishAndSendLikutNewRoute(body, forceMode).subscribe({
 			next: res => {
 				this.isSendingOrder = false;
 				if (typeof res === 'string') {
@@ -578,12 +583,12 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		if (mode === 'likut') {
 			// TODO does this logic need to consider scans as well?
 			if (this.worksInSinglesQuantity) {
-				const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutQty || 0) !== sub.TeudaQuantity && sub.LStatus !== LStatuses.manuallyAdded);
+				const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutQty || 0) !== sub.TeudaQuantity && sub.LStatus !== LStatusesDict.manuallyAdded);
 				if (isOneSubQuantityNotEqual) return false;
 			}
 
 			if (this.worksInPackQuantity) {
-				const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutPackQty || 0) !== sub.TeudaPackQuantity && sub.LStatus !== LStatuses.manuallyAdded);
+				const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutPackQty || 0) !== sub.TeudaPackQuantity && sub.LStatus !== LStatusesDict.manuallyAdded);
 				if (isOneSubQuantityNotEqual) return false;
 			}
 			return true;
