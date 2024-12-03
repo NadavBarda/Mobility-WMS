@@ -700,10 +700,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		await new Promise<void>((resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
 			const role: Parameters<typeof this._ss.getAllTeudotForLikutMekabel>[0]['role'] = 'mekabel';
+			const mode: Parameters<typeof this._ss.getAllTeudotForLikutMekabel>[0]['mode'] = this.isLikutKabalaReturn ? 'returns' : 'orders';
 			// let onlyAssigned: boolean = true;
 
 			this._ss
-				.getAllTeudotForLikutMekabel({ role })
+				.getAllTeudotForLikutMekabel({ role, mode })
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: res => {

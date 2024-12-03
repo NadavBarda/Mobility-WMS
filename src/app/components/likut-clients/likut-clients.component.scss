@@ -2309,6 +2309,7 @@ tr {
 
 .text-over {
 	@include text-over;
+	text-align: center;
 }
 
 .text-overflow {

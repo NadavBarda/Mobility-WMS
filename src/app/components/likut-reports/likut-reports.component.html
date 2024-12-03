@@ -189,9 +189,22 @@
 
 						<tr>
 							<td>
-								<div class="justify-align-center gap">
+								<div class="justify-align-center gap flex-wrap">
 									<div class="report-table__button" (click)="showFilterPopup = true"></div>
 									<app-print-button></app-print-button>
+									<form [formGroup]="form" *ngIf="shouldShowAreaColumnInNoStatus">
+										<mat-form-field
+											color="primary"
+											class="background-white no-top-padding"
+											appearance="fill"
+											dir="rtl"
+											style="font-size: 15px; margin: -9px 0 -10px; text-align: right; max-height: 36px"
+										>
+											<mat-select formControlName="areas" multiple placeholder="אזור" #areaMatSelect>
+												<mat-option *ngFor="let area of areasToFilter" [value]="area">{{ area }}</mat-option>
+											</mat-select>
+										</mat-form-field>
+									</form>
 									<button *ngIf="shouldShowExternalPrintButton$ | async" mat-raised-button (click)="sendExternalPrint()">שלח להדפסה</button>
 								</div>
 							</td>
@@ -216,7 +229,7 @@
 											<th class="report-table__table-head-code">{{ _text.store.manageReportTableHeaders1[1].text }}</th>
 											<th
 												class="report-table__table-head-quantity"
-												[ngClass]="{ 'width-60': (isAssignmentOfLikut && i === 2) || header.text === 'שורות' || header.text === 'כמות' }"
+												[ngClass]="{ 'width-60': (isAssignmentOfLikut && i === 2) || header.text === 'שורות' || header.text === 'כמות' || header.text === 'בחר מלקט' }"
 												*ngFor="let header of _text.store.manageReportTableHeaders1.slice(2); index as i"
 											>
 												<ng-container *ngIf="header.element === 'button'; else normalReportHeader">
@@ -536,7 +549,7 @@
 						</div>
 					</ng-container>
 
-					<div class="report-table-popup__box" *ngIf="shouldShowAreaColumnInNoStatus">
+					<!-- <div class="report-table-popup__box" *ngIf="shouldShowAreaColumnInNoStatus">
 						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
 							<span class="report-table-popup__content-title">אזור</span>
 						</div>
@@ -549,7 +562,7 @@
 								</mat-form-field>
 							</form>
 						</div>
-					</div>
+					</div> -->
 				</div>
 				<div class="report-table-popup__button-wrapper">
 					<button class="report-table-popup__button" [attr.disabled]="dateInvalid ? true : null" [ngClass]="{ darken: dateInvalid }" (click)="handleAdvancedSearch()">הצג תוצאות</button>

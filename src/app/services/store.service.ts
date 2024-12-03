@@ -166,7 +166,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V666.2';
+	VersionNumber = 'V666.3';
 
 	SaveTeudotDohot = null;
 
@@ -1618,11 +1618,17 @@ export class StoreService {
 		return this.get<LikutMainSQL>(endpoint);
 	}
 
-	getAllTeudotForLikutMekabel(args: { role: 'mekabel' }) {
+	getAllTeudotForLikutMekabel(args: { role: 'mekabel'; mode: 'orders' | 'returns' }) {
 		let endpoint = 'mobil/likut';
 
 		if (args.role === 'mekabel') {
 			endpoint += '/get-all-for-mekabel';
+			if (args.mode === 'orders') {
+				endpoint += '-orders';
+			}
+			if (args.mode === 'returns') {
+				endpoint += '-returns';
+			}
 		}
 
 		return this.get<LikutKabalaMainSQL>(endpoint);
@@ -1856,6 +1862,10 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/' + TeudaNum);
 	}
 
+	GetTeudotEach2(TeudaNum) {
+		return this.http.get(`${this.CustomerInformation.CustServer}/mobil2/${TeudaNum}`);
+	}
+
 	getTeudotEachWithStatus(TeudaNum: string, TeudaStatus: number, checkIfExistsInIndex = false) {
 		let params = new HttpParams();
 		if (checkIfExistsInIndex) {
@@ -1870,6 +1880,14 @@ export class StoreService {
 			params = new HttpParams({ fromObject: { statuses: body.statuses } });
 		}
 		return this.get(`mobil/dash/${body.TeudaNum}`, params);
+	}
+
+	GetTeudotFirst2(body: { TeudaNum: string; statuses?: number[] }) {
+		let params = new HttpParams();
+		if (body.statuses) {
+			params = new HttpParams({ fromObject: { statuses: body.statuses } });
+		}
+		return this.get(`mobil/dash2/${body.TeudaNum}`, params);
 	}
 
 	GetAllAgents(agents = []) {

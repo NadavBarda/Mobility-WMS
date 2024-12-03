@@ -237,6 +237,8 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 
 	buttonTextPipe = ButtonTextPipe.prototype.transform;
 
+	palletInfoPalletID$ = new BehaviorSubject<number | null>(null);
+
 	// Some future customers might not want to add the main remark
 	shouldAddMainRemark$ = new BehaviorSubject<boolean>(true);
 
@@ -444,6 +446,7 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 											return;
 										}
 										this.chosenProduct$.next(product);
+										this.palletInfoPalletID$.next(pallet.PaletteID);
 										this.palletInfoForm.setValue({
 											tokefDate: pallet.TokefDate,
 											createDate: pallet.CreateDate,
@@ -466,6 +469,9 @@ export class LikutWarehouseDialogComponent implements OnInit, OnDestroy {
 							),
 						)
 						.subscribe();
+					break;
+				case 'pallet-info-palletInfo':
+					this.title$.next(this.title$.value + ' - ' + this.palletInfoPalletID$.value);
 					break;
 
 				default:

@@ -194,6 +194,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	isDuplicateOrderPopupShowing = false;
 
+	isOpenTeudotMenuOpen = false;
+
 	readonly destroy$ = new Subject<void>();
 
 	readonly totalOpenTeudot: { count: TeudotStat; sum: TeudotStat } = {
@@ -201,8 +203,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		sum: { all: 0, orders: 0, returns: 0, virtual: 0 },
 	};
 
-	isOpenTeudotMenuOpen = false;
-	today = new Date();
+	readonly isAdmin$ = this._user.isAdmin$;
 
 	readonly itemSize = this.windowWidth > TABLET_RESOLUTION_CUTOFF ? 228.6 : 149;
 
@@ -4933,5 +4934,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			direction: 'rtl',
 			disableClose: true,
 		});
+	}
+
+	handleNavigateToAdminDashboard() {
+		this.router.navigate(['mobilitydashbord']);
 	}
 }
