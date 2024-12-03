@@ -75,3 +75,19 @@ snack-bar-container.snack-bar {
 		padding: 0;
 	}
 }
+
+.mat-form-field {
+	&.no-top-padding {
+		& .mat-form-field-flex {
+			padding-top: 0;
+			& .mat-select-arrow-wrapper {
+				transform: unset;
+			}
+		}
+	}
+	&.background-white {
+		& .mat-form-field-flex {
+			background: white;
+		}
+	}
+}
