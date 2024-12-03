@@ -2304,9 +2304,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				}
 
 				this.Heshbonit = res.recordset;
-				setTimeout(() => {
-					this.rightSideOfTableHistoriyaOrDohotPopupTable.nativeElement.scrollIntoView();
-				}, 10);
+				// setTimeout(() => {
+				// 	this.rightSideOfTableHistoriyaOrDohotPopupTable.nativeElement.scrollIntoView();
+				// }, 10);
 			},
 			error: () => {
 				this.loadingHeshbonit = false;

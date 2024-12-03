@@ -1,9 +1,9 @@
 import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { MatSelectChange } from '@angular/material/select';
+import { MatSelect, MatSelectChange } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith, shareReplay, switchMap, merge, of } from 'rxjs';
+import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith, shareReplay, switchMap, merge, of, timeout, tap, forkJoin, delay } from 'rxjs';
 import { LikutConcentratedLine, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
 import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
@@ -222,6 +222,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	shouldShowAreaColumnInNoStatus = false;
 	@ViewChild('teudotTableNames') rightSideOfPopup: ElementRef<HTMLTableCellElement>;
+	@ViewChild('areaMatSelect') areaMatSelect: MatSelect;
 
 	shouldShowPDFPopup$ = new BehaviorSubject(false);
 	pdfSRC$ = new BehaviorSubject('');
@@ -596,6 +597,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			next: res => {
 				if (typeof res === 'string') return;
 				this.allTeudotNewRoutes = res.recordset;
+
+				this.determineIfShouldShowAreaColumn();
 
 				this.buildAllTeudotObject('likutNewRoutes');
 
@@ -1237,10 +1240,25 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	}
 
 	determineIfShouldShowAreaColumn() {
-		this.shouldShowAreaColumnInNoStatus = this.allTeudotNewRoutes.some(teuda => !!teuda.AreaId) || environment.development;
-		if (this.shouldShowAreaColumnInNoStatus) {
-			this._text.store.manageReportTableHeaders1.splice(2, 0, { text: 'אזור', element: 'th' });
-		}
+		this.shouldShowAreaColumnInNoStatus = this.allTeudotNewRoutes.some(teuda => !!teuda.AreaId);
+		if (!this.shouldShowAreaColumnInNoStatus) return;
+
+		let index = 2;
+		if (this.isAssignmentOfLikut) index = 1;
+		this._text.store.manageReportTableHeaders1.splice(index, 0, { text: 'אזור', element: 'th' });
+
+		of(null)
+			.pipe(
+				delay(0),
+				switchMap(() => this.areaMatSelect.openedChange.pipe(takeUntil(this.destroy$))),
+			)
+			.subscribe({
+				next: val => {
+					if (!val) {
+						this.handleAdvancedSearch();
+					}
+				},
+			});
 	}
 
 	changePage(action: 'next' | 'previous') {

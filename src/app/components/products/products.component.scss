@@ -281,8 +281,8 @@
 				&.without-quantities {
 					min-height: 130px;
 
-					& .with-special.order-product__item-info-wrapper{
-						justify-content:flex-end;
+					& .with-special.order-product__item-info-wrapper {
+						justify-content: flex-end;
 					}
 				}
 
@@ -1646,6 +1646,9 @@
 			overflow-y: auto;
 			position: relative;
 		}
+		&.mismachim-popup {
+			max-height: 75vh;
+		}
 		table {
 			// font-family: arial, sans-serif;
 			border-collapse: collapse;
@@ -1848,7 +1851,7 @@
 						line-height: 20px;
 					}
 
-					&.bigger-font-only-tablet{
+					&.bigger-font-only-tablet {
 						font-size: 20px;
 						line-height: 20px;
 					}
@@ -2638,8 +2641,8 @@ input:disabled {
 .inline-over768 {
 	height: 237px;
 
-	&.without-quantities{
-		height:138px;
+	&.without-quantities {
+		height: 138px;
 	}
 
 	&-concentrated {
@@ -2737,13 +2740,12 @@ input:disabled {
 	display: flex;
 	gap: 1em;
 	z-index: 1;
-	width:calc(100% - 1em);
-	justify-content:space-between;
+	width: calc(100% - 1em);
+	justify-content: space-between;
 
 	&-to-left {
 		right: unset;
 		left: 1em;
-		
 	}
 	&-item {
 		width: 50px;
@@ -2835,18 +2837,21 @@ input:disabled {
 			margin: 0;
 			width: 100%;
 		}
+
+		&.mismachim-popup {
+			max-height: 90vh;
+		}
 	}
 }
 
-
-.arab-name{
-	position:absolute;
-	bottom:0;
-	right:50%;
-	font-size:28px;
-	width:100%;
-	transform:translateX(50%);
-	&-extra-bottom{
-		bottom:20px;
+.arab-name {
+	position: absolute;
+	bottom: 0;
+	right: 50%;
+	font-size: 28px;
+	width: 100%;
+	transform: translateX(50%);
+	&-extra-bottom {
+		bottom: 20px;
 	}
 }
