@@ -85,6 +85,7 @@ export const adminToHebrewName = {
 export const ReportsManagementCanSeeDictionary = {
 	dashboardTwo: '1',
 	receiptManagement: '2',
+	adminBizoaHevra: '3',
 } as const;
 // export type ReportsManagementCanSee = typeof ReportsManagementCanSeeDictionary[keyof typeof ReportsManagementCanSeeDictionary];
 export type ReportsManagementCanSeeKeys = keyof typeof ReportsManagementCanSeeDictionary;

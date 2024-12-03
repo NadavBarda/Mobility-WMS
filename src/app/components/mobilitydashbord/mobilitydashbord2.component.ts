@@ -1266,7 +1266,7 @@ export class MobilitydashbordTwoComponent implements OnInit, OnDestroy {
 		if (this.isTeudotForConfirm) {
 			body['statuses'] = [2, 3];
 		}
-		this._ss.GetTeudotFirst(body).subscribe(
+		this._ss.GetTeudotFirst2(body).subscribe(
 			(res: any) => {
 				this.TeudotTableEach = res.recordset;
 
@@ -1306,7 +1306,7 @@ export class MobilitydashbordTwoComponent implements OnInit, OnDestroy {
 						return;
 					}
 
-					this._ss.GetTeudotEach(TeudaNum).subscribe(
+					this._ss.GetTeudotEach2(TeudaNum).subscribe(
 						(res: any) => {
 							this.TeudotEach = res.recordset;
 							this.TeudotEachString = this.TeudotEach[0].DATAString;

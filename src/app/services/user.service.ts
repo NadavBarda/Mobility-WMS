@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, map, Observable } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { RALLYANCE_RECLAMATOR_ADMIN } from '../Interfaces/reclamations';
-import { AdminTypes, LoginUser, ReportsManagementCanSeeDictionary, ReportsManagementCanSeeKeys, Users } from '../Interfaces/users';
+import { AdminTypes, LoginUser, ReportsManagementCanSeeDictionary, ReportsManagementCanSeeKeys, Users } from '@interfaces/users';
 import { FormattedLog } from '../Utility/FormattedConsole';
 import { LoadingService } from './loading.service';
 import { LS_KEYS, StorageService } from './storage.service';
@@ -27,6 +27,7 @@ export class UserService {
 	private reportsDictionary$ = new BehaviorSubject<Record<ReportsManagementCanSeeKeys, { text: string; path: string }>>({
 		dashboardTwo: { text: 'ניהול הזמנות', path: '/mobilitydashbord2' },
 		receiptManagement: { text: 'ניהול קבלות', path: '/dashboard-receipts' },
+		adminBizoaHevra: { text: 'ביצועים חברה', path: '/admin-bizoa-hevra' },
 	});
 
 	reportsDictionaryDisplay$: Observable<{ text: string; path: string }[]> = this.reportsDictionary$.pipe(
@@ -40,6 +41,7 @@ export class UserService {
 	reportsDictionary: Record<ReportsManagementCanSeeKeys, boolean> = {
 		dashboardTwo: false,
 		receiptManagement: false,
+		adminBizoaHevra: false,
 	};
 
 	constructor(private _ss: StoreService, private _storage: StorageService) {
