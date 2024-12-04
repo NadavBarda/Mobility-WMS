@@ -249,6 +249,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	hideCheckboxAndPencil = this._likut.hideCheckboxAndPencil;
 
 	isMelaket = this._likut.isMelaketAgent;
+	shouldIgnoreScanListeningWhilePopupOpen = this._likutScan.parameters.shouldIgnoreScanListeningWhilePopupOpen;
 
 	// StoreService Locals
 	CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;
@@ -355,17 +356,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		if (this.isLikut) {
 			const mode: Parameters<typeof this.populateCheckboxState>[0] = this.isLikutMekabel ? 'likutMekabel' : 'likutNewRoutes';
 			this.populateCheckboxState(mode);
-		}
-
-		if (this.isDevelopment) {
-			// const scans = ['123456706249012632123452910202400', '53660000002910241253', '123456706249012632123452910202400', '00001346000032667745610329'].map(b =>
-			// 	this._likutScan.handleScanBarcodeCheckAndAddToHistory({ barcode: b, productWithBarcodeDefinitions: this.relevantBarcodeDefinitions }),
-			// );
-
-			// generateDummyBarcodeFromDefinition
-			window['generateDummyBarcodeFromDefinition'] = generateDummyBarcodeFromDefinition;
-
-			// console.log(scans);
 		}
 
 		// if (this.isTruckDistribution) {
@@ -2128,6 +2118,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				barcodeScan = barcodeScan.toLowerCase().replaceAll('shift', '');
 
 				if (this.isEditQuantityPopupShown$.value) {
+					if (this.shouldIgnoreScanListeningWhilePopupOpen) return;
 					if (this.isProductWithLikut(this.currentlyEdittedTask) || this.isProductWithLikutMekabel(this.currentlyEdittedTaskLikutMekabel)) {
 						const { weight } = this.deconstructBarcode(barcodeScan);
 
@@ -2151,6 +2142,15 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				}
 
 				try {
+					// handle special case for EAN13 barcode
+					if (barcodeScan.length === 13) {
+						const definitions = this._likutScan.handleCheckScanBarcodeForMoreThanOneDefinition({ barcode: barcodeScan, productWithBarcodeDefinitions: this.relevantBarcodeDefinitions });
+
+						if (definitions.length > 1) {
+							// open popup for user to select the correct product
+						}
+					}
+
 					const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({
 						barcode: barcodeScan,
 						productWithBarcodeDefinitions: this.relevantBarcodeDefinitions,

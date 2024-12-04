@@ -213,6 +213,7 @@ import { LikutTaskManuallyAddScanComponent } from './components/likut-task/likut
 import { MobilityCalculatorComponent } from './components/mobility-calculator/mobility-calculator.component';
 import { NewReceiptImageComponent } from './components/new-receipt/new-receipt-image/new-receipt-image.component';
 import { MobilitydashbordMapPopupComponent } from './components/mobilitydashbord/mobilitydashbord-map-popup/mobilitydashbord-map-popup.component';
+import { LikutTaskChooseScanToAddComponent } from './components/likut-task/likut-task-choose-scan-to-add/likut-task-choose-scan-to-add.component';
 
 @NgModule({
 	declarations: [
@@ -407,6 +408,7 @@ import { MobilitydashbordMapPopupComponent } from './components/mobilitydashbord
 		MobilityCalculatorComponent,
 		NewReceiptImageComponent,
 		MobilitydashbordMapPopupComponent,
+		LikutTaskChooseScanToAddComponent,
 	],
 	imports: [
 		BrowserModule,

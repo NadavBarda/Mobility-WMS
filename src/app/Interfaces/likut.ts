@@ -286,6 +286,8 @@ export const scanHistoryOriginSource = {
 
 export type ScanHistoryOriginSource = typeof scanHistoryOriginSource[keyof typeof scanHistoryOriginSource];
 
+export type LikutScanParameterKeys = 'shouldIgnoreScanListeningWhilePopupOpen';
+
 export type ScanHistoryIncomingItem = {
 	barcode: string;
 	weight: number;

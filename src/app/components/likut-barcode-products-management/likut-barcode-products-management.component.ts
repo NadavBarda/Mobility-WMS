@@ -16,7 +16,7 @@ import { MAXIMUM_PACK_QUANTITY } from '@utils/constants-products';
 import { displayFn } from '@utils/display_functions/displayFn';
 import { genericSearchingFunctionWithoutNullChecks as _filter } from '@utils/functions';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, Subject, map, combineLatest, Observable, startWith, takeUntil, take } from 'rxjs';
+import { BehaviorSubject, Subject, map, combineLatest, Observable, startWith, takeUntil, take, merge } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 const formDefaultValue = {
@@ -68,32 +68,33 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		startWith(''),
 		map(value => _filter(value || '', this.definitions$.value, ['BarcodeName', 'Id'], 200)),
 	);
-	// productsDisplay$: Observable<LikutProductBarcodeDisplay[]> = combineLatest([this.products$, this.definitions$, this.searchFormControl$]).pipe(
-	// 	map(([products, definitions, search]) => {
-	// 		let productsAsDisplay: LikutProductBarcodeDisplay[] = products.map(product => {
-	// 			const definitionName = definitions.find(def => def.Id === product.BarcodeDefId);
-	// 			const displayProduct = product as LikutProductBarcodeDisplay;
-	// 			displayProduct.BarcodeName = definitionName?.BarcodeName || '';
-	// 			return displayProduct;
-	// 		});
-
-	// 		if (search) {
-	// 			productsAsDisplay = productsAsDisplay.filter(product => product.ProductId.includes(search));
-	// 		}
-
-	// 		return productsAsDisplay;
-	// 	}),
-	// );
-	productsDisplay$: Observable<LikutProductBarcodeDisplay[]> = combineLatest([this.products$, this.definitions$]).pipe(
-		map(([products, definitions]) => {
-			return products.map(product => {
+	productsDisplay$: Observable<LikutProductBarcodeDisplay[]> = combineLatest([this.products$, this.definitions$, this.searchFormControl$]).pipe(
+		map(([products, definitions, search]) => {
+			let productsAsDisplay: LikutProductBarcodeDisplay[] = products.map(product => {
 				const definitionName = definitions.find(def => def.Id === product.BarcodeDefId);
 				const displayProduct = product as LikutProductBarcodeDisplay;
 				displayProduct.BarcodeName = definitionName?.BarcodeName || '';
 				return displayProduct;
 			});
+
+			if (search) {
+				productsAsDisplay = productsAsDisplay.filter(product => product.ProductId.includes(search));
+			}
+
+			return productsAsDisplay;
 		}),
 	);
+	// productsDisplay$: Observable<LikutProductBarcodeDisplay[]> = combineLatest([this.products$, this.definitions$]).pipe(
+	// 	map(([products, definitions]) => {
+	// 		return products.map(product => {
+	// 			const definitionName = definitions.find(def => def.Id === product.BarcodeDefId);
+	// 			const displayProduct = product as LikutProductBarcodeDisplay;
+	// 			displayProduct.BarcodeName = definitionName?.BarcodeName || '';
+	// 			return displayProduct;
+	// 		});
+	// 	}),
+	// );
+	totalShown$ = this.productsDisplay$.pipe(map(arr => arr.length));
 	productsFromMemory$ = new BehaviorSubject<AllProductsLikut[]>([]);
 	productsFromMemoryDictionary$ = this.productsFromMemory$.pipe(map(products => products.reduce((acc, curr) => ({ ...acc, [curr.ProductId]: curr }), {})));
 

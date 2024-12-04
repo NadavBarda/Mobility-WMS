@@ -204,7 +204,6 @@
 
 /* styles for table */
 .report-table__table {
-
 	margin: 0;
 	table-layout: fixed;
 }
@@ -215,7 +214,7 @@
 .report-table__table th,
 .report-table__table td {
 	height: 36px;
-	padding:  10px;
+	padding: 10px;
 	font-size: 12px;
 	font-style: normal;
 	font-weight: 400;
@@ -261,9 +260,9 @@
 }
 
 .report-table__table-body-name-active {
-	color:var(--invalid-color);
-	&-valid{
-		color:var(--valid-color);
+	color: var(--invalid-color);
+	&-valid {
+		color: var(--valid-color);
 	}
 }
 
@@ -424,7 +423,7 @@
 .report-table-popup__content {
 	height: calc(100% - 165px);
 	background-color: #ffffff;
-	max-height:calc(100dvh - 60px);
+	max-height: calc(100dvh - 60px);
 	overflow: auto;
 }
 
@@ -847,9 +846,8 @@ tbody {
 			border-bottom: 1px solid #dddddd;
 		}
 
-		thead{
+		thead {
 			background-color: #ddd;
-
 		}
 
 		th,
@@ -859,19 +857,19 @@ tbody {
 			padding: 8px;
 			width: 100px;
 			position: relative;
-			& input,mat-form-field{
+			& input,
+			mat-form-field {
 				max-width: 5rem;
 			}
-			span{
+			span {
 				position: absolute;
 				bottom: 0;
-				left:50%;
+				left: 50%;
 				transform: translateX(-50%);
 			}
 		}
 	}
 }
-
 
 .loading {
 	display: grid;
@@ -880,7 +878,10 @@ tbody {
 	height: 80vh;
 }
 
+button {
+	transition: all 0.2s;
+}
 
-button{
-	transition: all .2s;
+.header {
+	position: fixed;
 }

@@ -5,10 +5,10 @@ import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/fo
 import { decompress } from 'lz-string';
 // import jspdf from 'jspdf';
 // import html2canvas from 'html2canvas';
-import { debounceTime, distinctUntilChanged, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
+import { BehaviorSubject, debounceTime, distinctUntilChanged, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
-import { TReceiptSQLResponse } from '@interfaces/new-receipt-body';
+import { NewReceiptBodyWithClientName, TReceiptSQLResponse } from '@interfaces/new-receipt-body';
 
 @Component({
 	selector: 'app-dashboard-receipts',
@@ -85,8 +85,6 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 
 	allClients: AllClients[] = [];
 
-	scrollY = 0;
-
 	history = history;
 
 	isAdmin = !location.pathname.includes('agent');
@@ -121,6 +119,12 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 		if (this.Admin !== 'true' && this.isAdmin && !this._receipts.hasReceipts && !this._receipts.adminCanDeleteAndEditReceipt) {
 			this.router.navigate(['clients']);
 			return;
+		}
+
+		const clients = localStorage.getItem('AllClients');
+
+		if (clients) {
+			this.allClients = JSON.parse(decompress(clients));
 		}
 
 		this._receipts.refreshReceiptsParameters();
@@ -240,20 +244,26 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 
 	shouldClientCardPopupShow = false;
 
-	openClientCardPopup(teuda) {
-		this.scrollY = scrollY;
+	openClientCardPopup(teuda: NewReceiptBodyWithClientName | NewReceiptBodyWithClientName[]) {
+		const top = scrollY;
 
-		const client = this.allClients.find(ac => ac.Client_Name == teuda.Client_Name);
+		const clientName = Array.isArray(teuda) ? teuda[0].Client_Name : teuda.Client_Name;
+		const clientID = Array.isArray(teuda) ? teuda[0].ClientID : teuda.ClientID;
 
-		if (client) {
-			document.body.classList.add('no-scroll');
-			this.shouldClientCardPopupShow = true;
-			this._ss.OneClientInfo = client;
+		const client = this.allClients.find(ac => ac.Client_Name === clientName || ac.ClientId === clientID);
 
-			setTimeout(() => {
-				window.scrollTo({ top: this.scrollY });
-			}, 0);
+		if (!client) {
+			console.log('client not found');
+			return;
 		}
+
+		document.body.classList.add('no-scroll');
+		this.shouldClientCardPopupShow = true;
+		this._ss.OneClientInfo = client;
+
+		setTimeout(() => {
+			window.scrollTo({ top });
+		}, 0);
 	}
 
 	async getAllReceipts() {

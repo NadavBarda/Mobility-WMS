@@ -28,6 +28,7 @@ export class UserService {
 		dashboardTwo: { text: 'ניהול הזמנות', path: '/mobilitydashbord2' },
 		receiptManagement: { text: 'ניהול קבלות', path: '/dashboard-receipts' },
 		adminBizoaHevra: { text: 'ביצועים חברה', path: '/admin-bizoa-hevra' },
+		dohotLekohotHovotAdmin: { text: 'ריכוז חובות', path: '/dohot-lekohot-hovot-admin' },
 	});
 
 	reportsDictionaryDisplay$: Observable<{ text: string; path: string }[]> = this.reportsDictionary$.pipe(
@@ -42,6 +43,7 @@ export class UserService {
 		dashboardTwo: false,
 		receiptManagement: false,
 		adminBizoaHevra: false,
+		dohotLekohotHovotAdmin: false,
 	};
 
 	constructor(private _ss: StoreService, private _storage: StorageService) {
