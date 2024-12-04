@@ -12,20 +12,20 @@
 				</div>
 			</div>
 
-			<!-- <div class="report-table__row no-print">
+			<div class="report-table__row no-print">
 				<div class="header__search header__search_small relative" style="width: 99%; margin: auto; margin-top: 10px">
 					<form>
 						<input class="header__search-input" type="text" placeholder="חפש" [formControl]="searchFormControl" id="search-Input" style="text-align: center; direction: rtl" />
 					</form>
 					<button class="header__clear-icon" (click)="searchFormControl.reset()"></button>
-				</div> -->
-			<!-- <span class="absolute" style="left: 50%; transform: translateX(-50%); color: white; padding-top: 4px">מציג ( {{ totalShown$ | async }} ) משימות</span> -->
-			<!-- </div> -->
+				</div>
+				<span class="absolute" style="left: 50%; bottom: 0; transform: translateX(-50%); color: white; padding-top: 4px">מציג ( {{ totalShown$ | async }} ) פריטים</span>
+			</div>
 
 			<!-- <h2 style="text-align: center" *ngIf="LoadingBack === true">טוען אנא המתן</h2> -->
 		</header>
 
-		<section class="report-table" style="margin-top: 40px">
+		<section class="report-table" style="margin-top: 60px">
 			<div class="content">
 				<div style="display: flex; justify-content: space-between; align-items: center">
 					<div class="product-detail__button flex justify-align-center" (click)="openNewBarcodeProductDrawer()">פריט חדש</div>

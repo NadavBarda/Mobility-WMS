@@ -17,6 +17,7 @@ import {
 	LikutProductBarcode,
 	LikutProductBarcodePayload,
 	LikutProductBarcodeWithDefinition,
+	LikutScanParameterKeys,
 	LikutSubSQL,
 	ScanHistoryOriginSource,
 } from '@interfaces/likut';
@@ -44,6 +45,10 @@ export class LikutScanService {
 
 	barcodeDefinitions$ = new BehaviorSubject<LikutBarcodeDefinition[]>([]);
 	barcodeToProducts$ = new BehaviorSubject<LikutProductBarcode[]>([]);
+
+	parameters: Record<LikutScanParameterKeys, boolean> = {
+		shouldIgnoreScanListeningWhilePopupOpen: false,
+	};
 
 	barcodeToProductsState$: Observable<LikutProductBarcodeWithDefinition[]> = combineLatest([this.barcodeToProducts$, this.barcodeDefinitions$]).pipe(
 		map(([barcodeToProducts, barcodeDefinitions]) => {
@@ -205,6 +210,15 @@ export class LikutScanService {
 	init() {
 		this.getBarcodeInformationFromStorage();
 		this.clearScanHistory();
+		this.handleRefreshParameters();
+	}
+
+	handleRefreshParameters() {
+		if (!this._ss.CustomerInformation) return;
+
+		if (this._ss.CustomerInformation.Likut_DisableScanWhenPopupOpen === '1') {
+			this.parameters.shouldIgnoreScanListeningWhilePopupOpen = true;
+		}
 	}
 
 	handleOpenScanHistoryPopup(task: LikutSubSQL | LikutKabalaSubSQL) {
@@ -309,8 +323,17 @@ export class LikutScanService {
 		}
 	}
 
+	handleCheckScanBarcodeForMoreThanOneDefinition(payload: { barcode: string; productWithBarcodeDefinitions: LikutProductBarcodeWithDefinition[] }): LikutProductBarcodeWithDefinition[] {
+		const { barcode, productWithBarcodeDefinitions } = payload;
+		return this.matchBarcodeToAnyCorrectDefinitions(barcode, productWithBarcodeDefinitions);
+	}
+
 	matchBarcodeToCorrectDefinition(barcode: string, productWithBarcodeDefinitions: LikutProductBarcodeWithDefinition[]): LikutProductBarcodeWithDefinition | undefined {
 		return productWithBarcodeDefinitions.find(({ productWithBarcode, definition }) => this.isCorrectBarcodeForDefinition(barcode, definition, productWithBarcode));
+	}
+
+	matchBarcodeToAnyCorrectDefinitions(barcode: string, productWithBarcodeDefinitions: LikutProductBarcodeWithDefinition[]): LikutProductBarcodeWithDefinition[] {
+		return productWithBarcodeDefinitions.filter(({ productWithBarcode, definition }) => this.isCorrectBarcodeForDefinition(barcode, definition, productWithBarcode));
 	}
 
 	isCorrectBarcodeForDefinition(barcode: string, definition: LikutBarcodeDefinition, barcodeToProduct: LikutProductBarcode): boolean {

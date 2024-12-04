@@ -147,12 +147,12 @@ export class ReceiptsService {
 		return this._ss.get<BanksList>(`mobil/get-bank-list`);
 	}
 
-	resetAllState() {
+	resetAllState({ dontRemoveScrollClass } = { dontRemoveScrollClass: false }) {
 		this.lastDocnumSent = this.emailForReceipt = null;
 		this.lastTransactionID = this.lastAuthManpikNo = this.lastShovarNum = '';
 		this.receiptSent = this.sendingErroredWithTimeoutAndCredit = false;
 		this.chequesArray = [];
-		document.body.classList.remove('no-scroll');
+		if (!dontRemoveScrollClass) document.body.classList.remove('no-scroll');
 		this.shouldOpenEmailPopup$.next(false);
 		this.emailOkToContinue$.next(false);
 	}
