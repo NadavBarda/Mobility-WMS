@@ -17,6 +17,8 @@ export class ProductInfoDialogComponent implements OnInit {
 	canSeePrices = this._ss.OneClientInfo.DSP !== 2;
 	// && canSeePrices
 
+	product = this.data.ap;
+
 	hasDocQuantity = false;
 	alternativeProductCalculations = this._ss.CustomerInformation.CanChangePermPrice === '1';
 

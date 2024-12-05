@@ -10,57 +10,55 @@
 			</div>
 		</div>
 	</ng-container>
-	<div class="product-detail__item-more-block-row row" *ngIf="data.ap.Unit">
-		<div class="product-detail__item-more-block-title">{{ data.ap.ItemPack }} באריזה</div>
-		<div class="product-detail__item-more-block-text">{{ data.ap.Unit }}</div>
+	<div class="product-detail__item-more-block-row row" *ngIf="product.Unit">
+		<div class="product-detail__item-more-block-title">{{ product.ItemPack }} באריזה</div>
+		<div class="product-detail__item-more-block-text">{{ product.Unit }}</div>
 	</div>
-	<div class="product-detail__item-more-block-row row" *ngIf="data.ShowProfit === '1'">
+	<div class="product-detail__item-more-block-row row" *ngIf="data.ShowProfit === '1' || data.ShowProfit === '2'">
 		<div class="product-detail__item-more-block-title">רווחיות שורה</div>
-		<div class="product-detail__item-more-block-text">{{ ((data.ap.NetPrice - data.ap.CPP) / data.ap.NetPrice) * 100 | number : '1.0-2' : 'en-US' }}</div>
+		<div class="product-detail__item-more-block-text">
+			{{ product.NetPrice | profitCalc : product.CPP : data.ShowProfit | number : '1.0-2' : 'en-US' }}
+		</div>
 	</div>
-	<div class="product-detail__item-more-block-row row" *ngIf="data.ShowProfit === '2'">
-		<div class="product-detail__item-more-block-title">רווחיות שורה</div>
-		<div class="product-detail__item-more-block-text">{{ ((data.ap.NetPrice - data.ap.CPP) / data.ap.CPP) * 100 | number : '1.0-2' : 'en-US' }}</div>
-	</div>
-	<div class="product-detail__item-more-block-row row" *ngIf="data.ap.NumOfTimes">
+	<div class="product-detail__item-more-block-row row" *ngIf="product.NumOfTimes">
 		<div class="product-detail__item-more-block-title">תאריך אחרון שנקנה</div>
-		<div class="product-detail__item-more-block-text">{{ data.ap.DocCreateDateDisplay }}</div>
+		<div class="product-detail__item-more-block-text">{{ product.DocCreateDateDisplay }}</div>
 	</div>
-	<div class="product-detail__item-more-block-row row" *ngIf="data.ap.DocNetPrice">
+	<div class="product-detail__item-more-block-row row" *ngIf="product.DocNetPrice">
 		<div class="product-detail__item-more-block-title">מחיר אחרון</div>
-		<div class="product-detail__item-more-block-text">{{ data.ap.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
+		<div class="product-detail__item-more-block-text">{{ product.DocNetPrice | number : '1.0-2' : 'en-US' }}</div>
 	</div>
 	<div class="product-detail__item-more-block-row row" *ngIf="hasDocQuantity">
 		<div class="product-detail__item-more-block-title">כמות אחרונה</div>
-		<div class="product-detail__item-more-block-text">{{ data.ap.docquantity | number : '1.0-2' : 'en-US' }}</div>
+		<div class="product-detail__item-more-block-text">{{ product.docquantity | number : '1.0-2' : 'en-US' }}</div>
 	</div>
 	<div class="product-detail__item-more-block-row row">
 		<div class="product-detail__item-more-block-title">מספר פעמים שנקנה</div>
-		<div class="product-detail__item-more-block-text">{{ data.ap.NumOfTimes }}</div>
+		<div class="product-detail__item-more-block-text">{{ product.NumOfTimes }}</div>
 	</div>
-	<div class="product-detail__item-more-block-row row" *ngIf="data.ap.BM !== 3 && data.ap.BM !== 4 && _ss.CustomerInformation.HideMinPrice === '0'">
+	<div class="product-detail__item-more-block-row row" *ngIf="product.BM !== 3 && product.BM !== 4 && _ss.CustomerInformation.HideMinPrice === '0'">
 		<div class="product-detail__item-more-block-title">מחיר מינימום</div>
-		<div class="product-detail__item-more-block-text">{{ data.ap.MinPrice | number : '1.0-2' : 'en-US' }}</div>
+		<div class="product-detail__item-more-block-text">{{ product.MinPrice | number : '1.0-2' : 'en-US' }}</div>
 	</div>
 	<div class="product-detail__item-more-block-row row">
 		<div class="product-detail__item-more-block-title">מחלקה</div>
-		<div class="product-detail__item-more-block-text">{{ data.ap.IGC }}</div>
+		<div class="product-detail__item-more-block-text">{{ product.IGC }}</div>
 	</div>
 	<div class="product-detail__item-more-block-row row">
 		<div class="product-detail__item-more-block-title">שם סינון</div>
-		<div class="product-detail__item-more-block-text">{{ data.ap.ItemExtra1 }}</div>
+		<div class="product-detail__item-more-block-text">{{ product.ItemExtra1 }}</div>
 	</div>
-	<div class="product-detail__item-more-block-row row" *ngIf="data.ap.ItemExtra2">
-		<div class="product-detail__item-more-block-text">{{ data.ap.ItemExtra2 }}</div>
+	<div class="product-detail__item-more-block-row row" *ngIf="product.ItemExtra2">
+		<div class="product-detail__item-more-block-text">{{ product.ItemExtra2 }}</div>
 	</div>
-	<div class="product-detail__item-more-block-row row" *ngIf="data.ap.ItemExtra3">
-		<div class="product-detail__item-more-block-text">{{ data.ap.ItemExtra3 }}</div>
+	<div class="product-detail__item-more-block-row row" *ngIf="product.ItemExtra3">
+		<div class="product-detail__item-more-block-text">{{ product.ItemExtra3 }}</div>
 	</div>
-	<div class="product-detail__item-more-block-row row" *ngIf="data.ap.ItemExtra4">
-		<div class="product-detail__item-more-block-text">{{ data.ap.ItemExtra4 }}</div>
+	<div class="product-detail__item-more-block-row row" *ngIf="product.ItemExtra4">
+		<div class="product-detail__item-more-block-text">{{ product.ItemExtra4 }}</div>
 	</div>
-	<div class="product-detail__item-more-block-row row" *ngIf="data.ap.ItemExtra5">
-		<div class="product-detail__item-more-block-text">{{ data.ap.ItemExtra5 }}</div>
+	<div class="product-detail__item-more-block-row row" *ngIf="product.ItemExtra5">
+		<div class="product-detail__item-more-block-text">{{ product.ItemExtra5 }}</div>
 	</div>
 
 	<ngx-skeleton-loader count="1" appearance="line" *ngIf="data.loadingComments"></ngx-skeleton-loader>
@@ -74,9 +72,9 @@
 			</div>
 		</div>
 	</ng-container>
-	<div class="product-detail__item-more-block-row row" *ngIf="alternativeProductCalculations && data.ap.NetPrice < data.ap.ShowPrice">
+	<div class="product-detail__item-more-block-row row" *ngIf="alternativeProductCalculations && product.NetPrice < product.ShowPrice">
 		<div class="product-detail__item-more-block-title">הנחה ממחירון</div>
-		<div class="product-detail__item-more-block-text">{{ (1 - data.ap.NetPrice / data.ap.ShowPrice) * 100 | number : '1.0-2' }}%</div>
+		<div class="product-detail__item-more-block-text">{{ (1 - product.NetPrice / product.ShowPrice) * 100 | number : '1.0-2' }}%</div>
 	</div>
 </div>
 <div mat-dialog-actions dir="rtl">

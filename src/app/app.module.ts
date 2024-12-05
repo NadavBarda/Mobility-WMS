@@ -214,6 +214,7 @@ import { MobilityCalculatorComponent } from './components/mobility-calculator/mo
 import { NewReceiptImageComponent } from './components/new-receipt/new-receipt-image/new-receipt-image.component';
 import { MobilitydashbordMapPopupComponent } from './components/mobilitydashbord/mobilitydashbord-map-popup/mobilitydashbord-map-popup.component';
 import { LikutTaskChooseScanToAddComponent } from './components/likut-task/likut-task-choose-scan-to-add/likut-task-choose-scan-to-add.component';
+import { ProfitCalcPipe } from './Pipes/profit-calc.pipe';
 
 @NgModule({
 	declarations: [
@@ -409,6 +410,7 @@ import { LikutTaskChooseScanToAddComponent } from './components/likut-task/likut
 		NewReceiptImageComponent,
 		MobilitydashbordMapPopupComponent,
 		LikutTaskChooseScanToAddComponent,
+		ProfitCalcPipe,
 	],
 	imports: [
 		BrowserModule,

@@ -502,6 +502,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	readonly hideBarcodeExceptInlineAndPopup = this._ss.CustomerInformation.SeeBarcode === '1';
 	readonly showProductRemarkExtraInMediumOrSmallView = !['1', '2'].includes(this._ss.CustomerInformation?.DisplayRemark);
 	readonly hideProductRemarkExtra = this._ss.CustomerInformation?.DisplayRemark === '1';
+	readonly displayProfitInsteadOfLastDiscount = this._ss.CustomerInformation.ShowProfitInsteadOfLastDiscount === '1';
 
 	readonly isProduction = environment.production;
 	readonly isTestEnvForPictureSnapScroll = location.href.includes('test.mobilityltd') || !this.isProduction;
@@ -4790,6 +4791,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 	ChangePriceClickLastPriceFunction(product: Product2, val: 'price' | 'discount') {
 		const isDiscount = val === 'discount';
+
+		if (isDiscount && this.displayProfitInsteadOfLastDiscount) return;
 
 		const { Stock, ProductId, Price, ItemPack, ShowPrice, MinPrice, DocNetPrice, BD, BP, BS, DocDiscount } = product;
 
