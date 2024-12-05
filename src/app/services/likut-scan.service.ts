@@ -345,14 +345,8 @@ export class LikutScanService {
 		return barcode.length === BarcodeLen && this.barcodeToMakat({ barcode, definition }) === IdFromBarcode;
 	}
 
-	translateBarcodeToScanInfo(payload: {
-		barcode: string;
-		source: ScanHistoryOriginSource;
-		definition: LikutBarcodeDefinition;
-		barcodeToProduct: LikutProductBarcode;
-		forceAddToTask?: boolean;
-	}): LikutBarcodeScanItem {
-		const { barcode, definition, barcodeToProduct, source, forceAddToTask } = payload;
+	translateBarcodeToScanInfo(payload: { barcode: string; source: ScanHistoryOriginSource; definition: LikutBarcodeDefinition; barcodeToProduct: LikutProductBarcode }): LikutBarcodeScanItem {
+		const { barcode, definition, barcodeToProduct, source } = payload;
 		const { ProductId } = barcodeToProduct;
 		const { PackageSug, QtyDot, QtyLen, QtyLoc, PackQTY } = definition;
 
