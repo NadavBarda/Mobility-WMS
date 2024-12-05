@@ -662,8 +662,18 @@
 													(click)="ChangePriceClickLastPriceFunction(ap, 'discount')"
 													*ngIf="!isB2BAgent && _ss.CustomerInformation.CustChangeCss === '0'"
 												>
-													<div class="product-detail__item-price-block-title" style="font-size: 15px; font-weight: bold">הנחה אחרונה</div>
-													<div class="product-detail__item-price-blockr" style="font-size: 15px; font-weight: bold">{{ ap.DocDiscount | number : '1.0-2' : 'en-US' }}</div>
+													<ng-container *ngIf="!displayProfitInsteadOfLastDiscount; else profitCalcBlockUnder768">
+														<div class="product-detail__item-price-block-title" style="font-size: 15px; font-weight: bold">הנחה אחרונה</div>
+														<div class="product-detail__item-price-blockr" style="font-size: 15px; font-weight: bold">{{ ap.DocDiscount | number : '1.0-2' : 'en-US' }}</div>
+													</ng-container>
+													<ng-template #profitCalcBlockUnder768>
+														<ng-container *ngIf="ShowProfit === '1' || ShowProfit === '2'">
+															<div class="product-detail__item-price-block-title" style="font-size: 15px; font-weight: bold">חישוב</div>
+															<div class="product-detail__item-price-blockr" style="font-size: 15px; font-weight: bold">
+																{{ ap.NetPrice | profitCalc : ap.CPP : ShowProfit | number : '1.0-2' : 'en-US' }}
+															</div>
+														</ng-container>
+													</ng-template>
 												</div>
 												<div
 													class="product-detail__item-price-block"
@@ -1228,9 +1238,29 @@
 												(click)="ChangePriceClickLastPriceFunction(ap, 'discount')"
 												*ngIf="!isB2BAgent && _ss.CustomerInformation.CustChangeCss === '0'"
 											>
-												<div class="product-detail__item-price-block-title" style="font-weight: bold">הנחה אחרונה</div>
-												<div class="product-detail__item-price-blockr" style="font-weight: bold; font-size: 20px">{{ ap.DocDiscount | number : '1.0-2' : 'en-US' }}</div>
+												<ng-container *ngIf="!displayProfitInsteadOfLastDiscount; else profitCalcBlockOver768">
+													<div class="product-detail__item-price-block-title" style="font-size: 15px; font-weight: bold">הנחה אחרונה</div>
+													<div class="product-detail__item-price-blockr" style="font-size: 15px; font-weight: bold">{{ ap.DocDiscount | number : '1.0-2' : 'en-US' }}</div>
+												</ng-container>
+												<ng-template #profitCalcBlockOver768>
+													<ng-container *ngIf="ShowProfit === '1' || ShowProfit === '2'">
+														<div class="product-detail__item-price-block-title" style="font-size: 15px; font-weight: bold">חישוב</div>
+														<div class="product-detail__item-price-blockr" style="font-size: 15px; font-weight: bold">
+															{{ ap.NetPrice | profitCalc : ap.CPP : ShowProfit | number : '1.0-2' : 'en-US' }}
+														</div>
+													</ng-container>
+												</ng-template>
 											</div>
+											<!--
+												<div
+													class="product-detail__item-price-block"
+													(click)="ChangePriceClickLastPriceFunction(ap, 'discount')"
+													*ngIf="!isB2BAgent && _ss.CustomerInformation.CustChangeCss === '0'"
+												>
+													<div class="product-detail__item-price-block-title" style="font-weight: bold">הנחה אחרונה</div>
+													<div class="product-detail__item-price-blockr" style="font-weight: bold; font-size: 20px">{{ ap.DocDiscount | number : '1.0-2' : 'en-US' }}</div>
+												</div>
+											-->
 											<div
 												class="product-detail__item-price-block"
 												(click)="ChangePriceClickLastPriceFunctionMinPrice(ap)"

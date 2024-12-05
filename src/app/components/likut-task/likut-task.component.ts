@@ -31,6 +31,7 @@ import { formatNumberToMaxPrecision, genericSearchingFunction, normalizeNumber, 
 import { environment } from 'src/environments/environment';
 import { SubAppModes } from '../likut-clients/likut-clients.component';
 import { getLineIdentifier } from './methods';
+import { LikutTaskChooseScanToAddComponent } from './likut-task-choose-scan-to-add/likut-task-choose-scan-to-add.component';
 
 type Opened = { opened?: boolean };
 
@@ -2141,19 +2142,30 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					return;
 				}
 
+				let definitionsToCheck = this.relevantBarcodeDefinitions;
+
 				try {
 					// handle special case for EAN13 barcode
 					if (barcodeScan.length === 13) {
 						const definitions = this._likutScan.handleCheckScanBarcodeForMoreThanOneDefinition({ barcode: barcodeScan, productWithBarcodeDefinitions: this.relevantBarcodeDefinitions });
 
 						if (definitions.length > 1) {
+							const definitionsWithLikutRows = definitions.map(def => ({
+								definition: def,
+								likutRow: this._likut.likutOpenedNewRoutesState.sub.find(row => row.ProductId === def.productWithBarcode.ProductId),
+							}));
+
 							// open popup for user to select the correct product
+							this.dialog.open(LikutTaskChooseScanToAddComponent, {
+								data: { definitionsWithLikutRows, barcodeScan },
+								panelClass: 'likut-task-choose-scan-to-add',
+							});
 						}
 					}
 
 					const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({
 						barcode: barcodeScan,
-						productWithBarcodeDefinitions: this.relevantBarcodeDefinitions,
+						productWithBarcodeDefinitions: definitionsToCheck,
 						source: scanHistoryOriginSource.mainScreen_BarcodeStream,
 						checkboxStateDictionary: this.checkboxState,
 					});
