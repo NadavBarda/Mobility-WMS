@@ -125,6 +125,7 @@
 									<mat-error> שדה חסר או אינו תקין </mat-error>
 								</mat-form-field>
 								<mat-error *ngIf="form.hasError('invalidBarcode') || form.hasError('invalidBarcodeDefinition')">מקט לא תואם להגדרת הברקוד</mat-error>
+								<mat-error *ngIf="form.hasError('duplicateProduct')">פריט זה כבר קיים ברשימה</mat-error>
 								<mat-form-field color="primary">
 									<mat-label>כמות ברירת מחדל</mat-label>
 									<input matInput placeholder="ללא" type="text" formControlName="quantity" />
