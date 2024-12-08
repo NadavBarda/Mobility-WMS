@@ -1,5 +1,5 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { FormBuilder, FormControl, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, ValidatorFn, Validators } from '@angular/forms';
 import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { Router, ActivatedRoute } from '@angular/router';
 import { LikutBarcodeDefinition, LikutProductBarcode, LikutProductBarcodePayload } from '@interfaces/likut';
@@ -53,7 +53,8 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 			quantity: [<string>null, [Validators.min(0), Validators.max(MAXIMUM_PACK_QUANTITY), Validators.pattern(`^ *[0-9]+(.[0-9]{0,3})? *$`)]],
 			packQuantity: [<string>null, [Validators.min(0), Validators.max(MAXIMUM_PACK_QUANTITY), Validators.pattern(`^ *[0-9]+(.[0-9]{0,3})? *$`)]],
 		},
-		{ validators: [this.validateBarcodeFromProduct.bind(this), this.validateBarcodeDefinition.bind(this)] },
+		{ validators: [this.validateBarcodeDefinition.bind(this), this.validateDuplicateProduct.bind(this), this.validateBarcodeFromProduct.bind(this)] },
+		// { validators: [this.validateBarcodeDefinition(), this.validateDuplicateProduct(), this.validateBarcodeFromProduct()] },
 	);
 
 	searchFormControl = new FormControl('', { nonNullable: true });
@@ -63,7 +64,7 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 	);
 
 	products$ = new BehaviorSubject<LikutProductBarcode[]>([]);
-	definitions$ = new BehaviorSubject<LikutBarcodeDefinition[]>([]);
+	readonly definitions$ = new BehaviorSubject<LikutBarcodeDefinition[]>([]);
 	definitionsDisplay$ = this.form.controls.barcodeDefId.valueChanges.pipe(
 		startWith(''),
 		map(value => _filter(value || '', this.definitions$.value, ['BarcodeName', 'Id'], 200)),
@@ -402,5 +403,17 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		const idFromBarcode = this._likutScan.barcodeToMakat({ barcode: value.padStart(definition.MakatLoc + definition.MakatLen - 1, '0'), definition });
 		if (!idFromBarcode || idFromBarcode !== formGroup.controls.idFromBarcode.value) return { invalidBarcode: true };
 		return null;
+	}
+
+	validateDuplicateProduct(formGroup: typeof this.form) {
+		// if (this.isEdittingBarcodeProduct) return null;
+		const { productID, barcodeDefId, idFromBarcode } = formGroup.value;
+		if (!productID || !barcodeDefId || !idFromBarcode) return null;
+		let products = this.products$.value;
+		if (this.isEdittingBarcodeProduct) {
+			products = products.filter(product => product.RowID !== this.selectedBarcodeProductID);
+		}
+		const existingDefinition = products.find(product => product.ProductId === productID && product.BarcodeDefId === +barcodeDefId && product.IdFromBarcode === idFromBarcode);
+		return existingDefinition ? { duplicateProduct: true } : null;
 	}
 }

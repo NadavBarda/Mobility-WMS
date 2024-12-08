@@ -2146,22 +2146,41 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 				try {
 					// handle special case for EAN13 barcode
-					// if (barcodeScan.length === 13) {
-					// 	const definitions = this._likutScan.handleCheckScanBarcodeForMoreThanOneDefinition({ barcode: barcodeScan, productWithBarcodeDefinitions: this.relevantBarcodeDefinitions });
+					const definitions = this._likutScan.handleCheckScanBarcodeForMoreThanOneDefinition({ barcode: barcodeScan, productWithBarcodeDefinitions: this.relevantBarcodeDefinitions });
+					if (barcodeScan.length === 13 && definitions.length > 1) {
+						const definitionsWithLikutRows = definitions.map(definition => ({
+							definition,
+							likutRow: this._likut.likutOpenedNewRoutesState.sub.find(row => row.ProductId === definition.productWithBarcode.ProductId),
+						}));
 
-					// 	if (definitions.length > 1) {
-					// 		const definitionsWithLikutRows = definitions.map(def => ({
-					// 			definition: def,
-					// 			likutRow: this._likut.likutOpenedNewRoutesState.sub.find(row => row.ProductId === def.productWithBarcode.ProductId),
-					// 		}));
+						await new Promise<void>(resolve => {
+							// open popup for user to select the correct product
+							const dialogRef = this.dialog.open(LikutTaskChooseScanToAddComponent, {
+								data: { definitionsWithLikutRows, barcodeScan },
+								width: '100%',
+								maxWidth: 'unset',
+								panelClass: 'likut-task-choose-scan-to-add',
+							});
 
-					// 		// open popup for user to select the correct product
-					// 		this.dialog.open(LikutTaskChooseScanToAddComponent, {
-					// 			data: { definitionsWithLikutRows, barcodeScan },
-					// 			panelClass: 'likut-task-choose-scan-to-add',
-					// 		});
-					// 	}
-					// }
+							dialogRef
+								.afterClosed()
+								.pipe(take(1))
+								.subscribe(result => {
+									if (!result) return resolve();
+
+									const { definition, likutRow } = result;
+									const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({
+										barcode: barcodeScan,
+										productWithBarcodeDefinitions: [definition],
+										source: scanHistoryOriginSource.mainScreen_BarcodeStream,
+										checkboxStateDictionary: this.checkboxState,
+									});
+									resolve();
+								});
+						});
+
+						return;
+					}
 
 					const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({
 						barcode: barcodeScan,
