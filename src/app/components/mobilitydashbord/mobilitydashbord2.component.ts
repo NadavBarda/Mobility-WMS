@@ -384,6 +384,10 @@ export class MobilitydashbordTwoComponent implements OnInit, OnDestroy {
 			}
 		}
 
+		this.hideDashboardHeaders['TeudaItemProfit'] = true;
+		this.hideDashboardHeaders['TeudaReverseProfit'] = true;
+		this.selectedTeudaTotalsArray.splice(this.selectedTeudaTotalsArray.length - 2, 1);
+
 		setTimeout(() => {
 			const [header, filterRow] = document.querySelectorAll('header, .filter-row');
 
