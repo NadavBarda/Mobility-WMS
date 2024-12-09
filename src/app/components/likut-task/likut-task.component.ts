@@ -49,7 +49,7 @@ export type LikutProductDisplayNewRoute = ProductDisplayBase & {
 	quantitiesMatchOrExceed?: boolean;
 };
 
-export type LikutMekabelDisplay = { likut: LikutKabalaSubSQL; opened?: boolean; matchesSearch?: boolean; taskIdentifier: string };
+export type LikutMekabelDisplay = { likut: LikutKabalaSubSQL; opened?: boolean; matchesSearch?: boolean; taskIdentifier: string; quantitiesMatchOrExceed?: boolean };
 
 @Component({
 	selector: 'app-likut-task',
@@ -220,6 +220,32 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			}
 
 			return products;
+		}),
+	);
+	likutMekabelDisplayWithScans$ = combineLatest([this.likutMekabelDisplay$, this._likutScan.likutBarcodeScansDictionary$]).pipe(
+		map(([products, totalScansDict]) => {
+			return products.map(product => {
+				let totalQuantity = product.likut.TeudaQtyKabala;
+				let totalPackQuantity = product.likut.TeudaPackQtyKabala;
+				const scans = totalScansDict[this._likutScan.getTaskIdentifierForScan(product.likut)];
+				if (!scans) {
+					product.quantitiesMatchOrExceed = totalQuantity >= product.likut.TeudaQty && totalPackQuantity >= product.likut.TeudaPackQty;
+					return product;
+				}
+
+				for (const scan of scans) {
+					totalQuantity += scan.qty;
+					totalPackQuantity += scan.packQty;
+				}
+
+				if (product.likut.TeudaPackQty) {
+					product.quantitiesMatchOrExceed = totalPackQuantity >= product.likut.TeudaPackQty;
+				} else if (product.likut.TeudaQty) {
+					product.quantitiesMatchOrExceed = totalQuantity >= product.likut.TeudaQty;
+				}
+
+				return product;
+			});
 		}),
 	);
 
@@ -846,6 +872,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		if (this.isLikutMekabel) {
 			identifier = getLineIdentifier({ mode: mode as 'likut-mekabel', task: this.currentlyEdittedTaskLikutMekabel.likut });
+			this.likutMekabelDisplay$.next(this.likutMekabelDisplay$.value);
 		}
 
 		if (!this.handleChangeValidityColor({ collected, collectedPacks, lineIdentifier: identifier, packs, singles, totalQuantity })) {
@@ -1092,6 +1119,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				if (this.isNewTask) {
 					this._router.navigate(['likut', 'finish', 'mekabel'], { queryParams: { new: true } });
 					return;
+				}
+				if (this.isLikutMekabelReturnTeudaType) {
+					// all products with quantities must have warehouse selected
+					// const rowsWithQuantities = [];
 				}
 				this._router.navigate(['likut', 'finish', 'mekabel']);
 				return;

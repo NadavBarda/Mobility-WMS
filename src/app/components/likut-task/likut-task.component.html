@@ -318,9 +318,10 @@
 										[ngClass]="{
 											'order-product__item-opened': line.likut.opened,
 											'order-product__item-matches-search': line.matchesSearch,
-											'order-product__item-with-quantities': line.likut?.TeudaQtyKabala || line.likut?.TeudaPackQtyKabala || (totalsScan | likutScan : 'quantity' : line)
+											'order-product__item-with-quantities': line.likut?.TeudaQtyKabala || line.likut?.TeudaPackQtyKabala || (totalsScan | likutScan : 'quantity' : line),
+											'quantities-match-or-exceed': line.quantitiesMatchOrExceed
 										}"
-										*cdkVirtualFor="let line of likutMekabelDisplay$; let i = index"
+										*cdkVirtualFor="let line of likutMekabelDisplayWithScans$; let i = index"
 										[attr.data-row]="'mekabelBlock'"
 									>
 										<img [src]="line.likut.ItemPicName | custImage" crossorigin class="ItemPic product-line-right" appFallbackSrc alt="photo" (click)="handlePopupOpen(line)" />

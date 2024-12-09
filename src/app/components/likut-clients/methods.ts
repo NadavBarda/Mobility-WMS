@@ -34,7 +34,7 @@ function generateTaskIdentifier(input: TaskIdentifierInput): string {
 		if (input.onlyDocnum) {
 			return `${task.ID}`;
 		}
-		return `${task.Client_Id},${task.LikutStatus}${task.Address || ''}${task.City || ''}`;
+		return `${task.Client_Id},${task.Color || ''}${task.LikutStatus}${task.Address || ''}${task.City || ''}`;
 	}
 	if (input.mode === 'likut-mekabel') {
 		const { task } = input;
