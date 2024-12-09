@@ -65,10 +65,10 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 
 	products$ = new BehaviorSubject<LikutProductBarcode[]>([]);
 	readonly definitions$ = new BehaviorSubject<LikutBarcodeDefinition[]>([]);
-	definitionsDisplay$ = this.form.controls.barcodeDefId.valueChanges.pipe(
-		startWith(''),
-		map(value => _filter(value || '', this.definitions$.value, ['BarcodeName', 'Id'], 200)),
-	);
+	// definitionsDisplay$ = this.form.controls.barcodeDefId.valueChanges.pipe(
+	// 	startWith(''),
+	// 	map(value => _filter(value || '', this.definitions$.value, ['BarcodeName', 'Id'], 200)),
+	// );
 	productsDisplay$: Observable<LikutProductBarcodeDisplay[]> = combineLatest([this.products$, this.definitions$, this.searchFormControl$]).pipe(
 		map(([products, definitions, search]) => {
 			let productsAsDisplay: LikutProductBarcodeDisplay[] = products.map(product => {
@@ -145,6 +145,8 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		this.setupFormListeners();
 
 		this.getInitialData();
+
+		// console.log('virtualKeyboard' in navigator ? 'keyboard' : 'no keyboard');
 	}
 
 	async getInitialData() {
@@ -271,6 +273,10 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		this.showHideFilterPopup(true);
 
 		this.form.setValue(formData);
+
+		if ('virtualKeyboard' in navigator) {
+			navigator['virtualKeyboard']?.show();
+		}
 		setTimeout(() => {
 			this.form.updateValueAndValidity();
 		}, 0);
