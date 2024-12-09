@@ -110,6 +110,15 @@
 								</mat-form-field>
 								<mat-form-field color="primary">
 									<mat-label>מזהה ברקוד</mat-label>
+									<mat-select autoActiveFirstOption formControlName="barcodeDefId">
+										<mat-option *ngFor="let def of definitions$ | async" [value]="def.Id">
+											<span style="unicode-bidi: isolate">{{ def.Id }}</span> - <span style="unicode-bidi: isolate">{{ def.BarcodeName }}</span>
+										</mat-option>
+									</mat-select>
+									<mat-error>יש לבחור מזהה מהרשימה</mat-error>
+								</mat-form-field>
+								<!-- <mat-form-field color="primary">
+									<mat-label>מזהה ברקוד</mat-label>
 									<input type="text" placeholder="מזהה ברקוד" aria-label="barcodeDefId" matInput formControlName="barcodeDefId" [matAutocomplete]="auto" />
 									<mat-autocomplete autoActiveFirstOption #auto="matAutocomplete">
 										<mat-option *ngFor="let def of definitionsDisplay$ | async" [value]="def.Id">
@@ -117,7 +126,7 @@
 										</mat-option>
 									</mat-autocomplete>
 									<mat-error>יש לבחור מזהה מהרשימה</mat-error>
-								</mat-form-field>
+								</mat-form-field> -->
 								<mat-form-field color="primary">
 									<mat-label>מק"ט מברקוד</mat-label>
 									<input matInput placeholder='מק"ט מברקוד' type="text" formControlName="idFromBarcode" />

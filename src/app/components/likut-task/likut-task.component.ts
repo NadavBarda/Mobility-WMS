@@ -1037,7 +1037,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			line.opened = true;
 			if (!line.product) return;
 
-			// this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value]);
 			this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
 
 			const identifier = getLineIdentifier({ mode: 'likut', task: line.likut });
@@ -1082,26 +1081,59 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handleCheckboxPressLikutMekabel(line: LikutMekabelDisplay, event: MatCheckboxChange) {
+	async handleCheckboxPressLikutMekabel(line: LikutMekabelDisplay) {
 		line.opened = true;
 
-		const newCheckState = event.checked;
-
-		if (this.worksInBothSinglesAndPackQuantity || this.worksInSinglesQuantity) {
-			line.likut.TeudaQtyKabala = newCheckState ? line.likut.TeudaQty : 0;
-		}
-
-		if (this.worksInBothSinglesAndPackQuantity || this.worksInPackQuantity) {
-			line.likut.TeudaPackQtyKabala = newCheckState ? line.likut.TeudaPackQty : 0;
-		}
-
 		const lineIdentifier = getLineIdentifier({ mode: 'likut-mekabel', task: line.likut });
+		const newCheckState = !this.checkboxState[lineIdentifier];
 
-		const { TeudaQty: singles, TeudaPackQty: packs, TeudaQtyKabala: collected, TeudaPackQtyKabala: collectedPacks } = line.likut;
+		const likutProduct = this._likut.likutMekabelOpenedState.main.rows.find(likut => likut.TeudaNum === line.likut.TeudaNum && likut.TeudaLineNum === line.likut.TeudaLineNum);
 
-		this.handleChangeValidityColor({ collected, collectedPacks, lineIdentifier, packs, singles, totalQuantity: 0 });
+		if (likutProduct) {
+			const scansDictionary = this._likutScan.buildScanDictionary();
+			if (scansDictionary[this._likutScan.getTaskIdentifierForScan(likutProduct)]) {
+				const confirmation = await this._alert.customConfirmAlert(`האם אתה בטוח שברצונך לבטל את כל סריקות המוצר ${line.likut.ProductName}?`);
+				if (!confirmation) {
+					line.opened = false;
+					this.checkboxState[lineIdentifier] = false;
+					this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value]);
+					this._change.markForCheck();
+					return;
+				}
+				this._likutScan.clearItemFromScanHistory(likutProduct);
+			}
 
-		this._change.detectChanges();
+			if (this.worksInBothSinglesAndPackQuantity || this.worksInSinglesQuantity) {
+				likutProduct.TeudaQtyKabala = newCheckState ? line.likut.TeudaQty : 0;
+				line.likut.TeudaQtyKabala = likutProduct.TeudaQtyKabala;
+			}
+
+			if (this.worksInBothSinglesAndPackQuantity || this.worksInPackQuantity) {
+				likutProduct.TeudaPackQtyKabala = newCheckState ? line.likut.TeudaPackQty : 0;
+				line.likut.TeudaPackQtyKabala = likutProduct.TeudaPackQtyKabala;
+			}
+
+			// this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
+
+			// this._change.detectChanges();
+			this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value]);
+		} else {
+			console.log('i should never show');
+		}
+
+		// if (this.worksInBothSinglesAndPackQuantity || this.worksInSinglesQuantity) {
+		// 	line.likut.TeudaQtyKabala = newCheckState ? line.likut.TeudaQty : 0;
+		// }
+
+		// if (this.worksInBothSinglesAndPackQuantity || this.worksInPackQuantity) {
+		// 	line.likut.TeudaPackQtyKabala = newCheckState ? line.likut.TeudaPackQty : 0;
+		// }
+
+		// const { TeudaQty: singles, TeudaPackQty: packs, TeudaQtyKabala: collected, TeudaPackQtyKabala: collectedPacks } = line.likut;
+
+		// this.handleChangeValidityColor({ collected, collectedPacks, lineIdentifier, packs, singles, totalQuantity: 0 });
+
+		// this.likutMekabelDisplay$.next(this.likutMekabelDisplay$.value);
 	}
 
 	async moveToFinishTask() {

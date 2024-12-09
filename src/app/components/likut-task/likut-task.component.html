@@ -316,7 +316,7 @@
 										class="order-product__item"
 										[ngStyle]="{ 'background-color': line.likut.Color || null }"
 										[ngClass]="{
-											'order-product__item-opened': line.likut.opened,
+											'order-product__item-opened': line.opened,
 											'order-product__item-matches-search': line.matchesSearch,
 											'order-product__item-with-quantities': line.likut?.TeudaQtyKabala || line.likut?.TeudaPackQtyKabala || (totalsScan | likutScan : 'quantity' : line),
 											'quantities-match-or-exceed': line.quantitiesMatchOrExceed
@@ -366,13 +366,8 @@
 														<ng-container *ngIf="worksInBothSinglesAndPackQuantity"> <span>אר': </span>{{ line.likut.TeudaPackQty | number : '1.0-3' }}</ng-container>
 													</div>
 												</div>
-												<div class="product-line-left-column-down">
-													<mat-checkbox
-														*ngIf="!hideCheckboxAndPencil"
-														color="primary"
-														[checked]="checkboxState[line.likut.ProductId]"
-														(change)="handleCheckboxPressLikutMekabel(line, $event)"
-													></mat-checkbox>
+												<div class="product-line-left-column-down" *ngIf="!hideCheckboxAndPencil">
+													<mat-checkbox color="primary" [(ngModel)]="checkboxState[line.likut.ProductId]" (click)="handleCheckboxPressLikutMekabel(line)"></mat-checkbox>
 												</div>
 											</div>
 											<div class="product-line-left-column flex-column justify-align-center gap">
