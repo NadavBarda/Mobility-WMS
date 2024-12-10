@@ -108,7 +108,7 @@
 					</div>
 				</section> -->
 
-				<cdk-virtual-scroll-viewport [itemSize]="inlineItemSize" class="example-viewport" style="direction: rtl">
+				<cdk-virtual-scroll-viewport [itemSize]="inlineItemSize" minBufferPx="99999" maxBufferPx="99999" class="example-viewport" style="direction: rtl">
 					<div class="order-product order-product_inline">
 						<ng-container *ngIf="isTrucks$ | async; else likutNewRoutesBlock">
 							<div
