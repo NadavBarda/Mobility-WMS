@@ -906,14 +906,21 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			)
 				.filter(value => {
 					if (this.isNoStatus) {
+						// handle case
 						if (
 							(FromDate &&
 								ToDate &&
 								!(
-									(new Date(value.TeudaCreateDate).getTime() >= new Date(FromDate).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds &&
-										new Date(value.TeudaCreateDate).getTime() <= new Date(ToDate).getTime() + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds) ||
-									(new Date(value.TeudaSupplyDate).getTime() >= new Date(FromDate).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds &&
-										new Date(value.TeudaSupplyDate).getTime() <= new Date(ToDate).getTime() + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds)
+									(
+										(new Date(value.TeudaCreateDate).getTime() >= new Date(FromDate).getTime() &&
+											// - new Date().getTimezoneOffset() * Time.minuteInMilliseconds
+											new Date(value.TeudaCreateDate).getTime() <= new Date(ToDate).getTime()) ||
+										// - new Date().getTimezoneOffset() * Time.minuteInMilliseconds)
+										(new Date(value.TeudaSupplyDate).getTime() >= new Date(FromDate).getTime() &&
+											// - new Date().getTimezoneOffset() * Time.minuteInMilliseconds
+											new Date(value.TeudaSupplyDate).getTime() <= new Date(ToDate).getTime())
+									)
+									// + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds
 								)) ||
 							(areas.length && !areas.includes(value.AreaName))
 						)

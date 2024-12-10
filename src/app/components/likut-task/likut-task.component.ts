@@ -11,7 +11,7 @@ import { generateDummyBarcodeFromDefinition, LikutScanService } from '@services/
 import { DuplicationError, IllegalActionError, IllegalStateError, ValidationError } from '@utils/Errors';
 import { compress, decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan, take, merge } from 'rxjs';
-import { LikutSubSQL, LikutKabalaSubSQL, LStatuses, LikutProductBarcodeWithDefinition, scanHistoryOriginSource, LStatusesDict } from '@interfaces/likut';
+import { LikutSubSQL, LikutKabalaSubSQL, LikutProductBarcodeWithDefinition, scanHistoryOriginSource, LStatusesDict } from '@interfaces/likut';
 import { AllProducts } from '@interfaces/SQL-morning-responses';
 import { TruckDistributionSubOpened, TruckDistributionSubSQL } from '@interfaces/truck-distribution';
 import { TruckLoadingSubOpened, TruckLoadingSubSQL } from '@interfaces/truck-loading';
@@ -270,26 +270,26 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	canAddNewItemsAsMelaket = this._likut.isMelaketAgentAndCanAddNewItems;
 	teudaName = this._text.store.teudaName;
 	refreshStockOnEntryAndDisplay = this._likut.refreshStockOnTaskEntry;
-	showBarcodeFromLikut = this._likut.getBarcodeFromSubTable;
+	readonly showBarcodeFromLikut = this._likut.getBarcodeFromSubTable;
 	showEitur: boolean | null = null;
-	showTeudaItemRemark = this._likut.showTeudaItemRemark;
-	hideCheckboxAndPencil = this._likut.hideCheckboxAndPencil;
+	readonly showTeudaItemRemark = this._likut.showTeudaItemRemark;
+	readonly hideCheckboxAndPencil = this._likut.hideCheckboxAndPencil;
 
-	isMelaket = this._likut.isMelaketAgent;
-	shouldIgnoreScanListeningWhilePopupOpen = this._likutScan.parameters.shouldIgnoreScanListeningWhilePopupOpen;
+	readonly isMelaket = this._likut.isMelaketAgent;
+	private readonly shouldIgnoreScanListeningWhilePopupOpen = this._likutScan.parameters.shouldIgnoreScanListeningWhilePopupOpen;
 
 	// StoreService Locals
-	CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;
+	readonly CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;
 	LikutType: string = this._ss.CustomerInformation?.LikutType;
-	LStatuses = LStatusesDict;
+	readonly LStatuses = LStatusesDict;
 
-	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
-	@ViewChild('collected') collectedInput: ElementRef<HTMLInputElement>;
-	@ViewChild('collectedPacks') collectedPacksInput: ElementRef<HTMLInputElement>;
-	@ViewChild('price') priceInput: ElementRef<HTMLInputElement>;
-	@ViewChild('discount') discountInput: ElementRef<HTMLInputElement>;
+	@ViewChild(CdkVirtualScrollViewport) readonly virtualScroll: CdkVirtualScrollViewport;
+	@ViewChild('collected') readonly collectedInput: ElementRef<HTMLInputElement>;
+	@ViewChild('collectedPacks') readonly collectedPacksInput: ElementRef<HTMLInputElement>;
+	@ViewChild('price') readonly priceInput: ElementRef<HTMLInputElement>;
+	@ViewChild('discount') readonly discountInput: ElementRef<HTMLInputElement>;
 
-	totalHandled$ = combineLatest([this.likutProductDisplayNewRoutes$, this.isEditQuantityPopupShown$, this._likutScan.likutBarcodeScans$]).pipe(
+	readonly totalHandled$ = combineLatest([this.likutProductDisplayNewRoutes$, this.isEditQuantityPopupShown$, this._likutScan.likutBarcodeScans$]).pipe(
 		delay(0),
 		map(([products, _, allScans]) => {
 			if (this._likut.isCheckerAgent) {
@@ -304,7 +304,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}),
 	);
 
-	totalHandledMekabel$ = combineLatest([this.likutMekabelDisplay$, this.isEditQuantityPopupShown$, this._likutScan.likutBarcodeScans$]).pipe(
+	readonly totalHandledMekabel$ = combineLatest([this.likutMekabelDisplay$, this.isEditQuantityPopupShown$, this._likutScan.likutBarcodeScans$]).pipe(
 		delay(0),
 		map(([products, _, allScans]) => {
 			if (allScans.length) {
@@ -315,7 +315,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}),
 	);
 
-	totalHandledDisplay$ = merge(this.totalHandled$, this.totalHandledMekabel$);
+	readonly totalHandledDisplay$ = combineLatest([this.totalHandled$, this.totalHandledMekabel$]).pipe(map(args => args.find(Boolean) || 0));
 
 	async ngOnInit() {
 		let products: any = localStorage.getItem('AllProducts') || '';

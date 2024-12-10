@@ -385,6 +385,11 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 
 				if (!definition) return;
 
+				if (definition.BarcodeLen !== barcode.length) {
+					this._bottomPopup.show(`אורך ברקוד אינו תואם להגדרה`);
+					return;
+				}
+
 				const idFromBarcode = this._likutScan.barcodeToMakat({ barcode, definition });
 
 				if (!idFromBarcode) return;

@@ -110,7 +110,7 @@
 											<input class="order-step__block-row-input" formControlName="teudaReference" type="text" />
 											<span class="invalid-color" *ngIf="form.controls.teudaReference?.invalid && form.controls.teudaReference?.touched">שדה חובה</span>
 										</div>
-										<ng-container *ngIf="_likut.likutMekabelDoctypes$ | async as list">
+										<!-- <ng-container *ngIf="_likut.likutMekabelDoctypes$ | async as list">
 											<div class="order-step__block-row" *ngIf="list.length > 1; else onlyOnceDoctypeBlock">
 												<div class="order-step__block-row-title">בחירת תעודה</div>
 												<mat-select dir="rtl" formControlName="doctype">
@@ -123,7 +123,7 @@
 													<div class="order-step__block-row-title">{{ list[0].DocTypeName }}</div>
 												</div>
 											</ng-template>
-										</ng-container>
+										</ng-container> -->
 									</ng-container>
 									<div class="order-step__block-row" *ngIf="(isTruckLoading || isTruckDistribution) && _truckLoading.howManyPicturesCanAttach">
 										<div class="order-step__block-row-title">בחר תמונות לצרף</div>

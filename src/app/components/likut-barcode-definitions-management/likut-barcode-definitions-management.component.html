@@ -43,9 +43,9 @@
 							<tbody class="report-table__table-body">
 								<tr *ngFor="let def of definitions">
 									<td class="report-table__table-body-name">{{ def.Id }} - {{ def.BarcodeName }} ({{ def.BarcodeLen }})</td>
-									<td class="report-table__table-body-name">{{ def.MakatLoc }} - {{ def.MakatLoc + def.MakatLen }}</td>
+									<td class="report-table__table-body-name">{{ def.MakatLoc }} - {{ def.MakatLoc + def.MakatLen - 1 }}</td>
 									<td class="report-table__table-body-name">
-										<ng-container *ngIf="def.hasQuantity; else noTableDataBlock"> {{ def.QtyLoc || '' }} - {{ def.QtyLoc + def.QtyLen || '' }} </ng-container>
+										<ng-container *ngIf="def.hasQuantity; else noTableDataBlock"> {{ def.QtyLoc || '' }} - {{ def.QtyLoc + def.QtyLen - 1 || '' }} </ng-container>
 									</td>
 									<td class="report-table__table-body-name">
 										<ng-container *ngIf="def.hasTokef; else noTableDataBlock">
@@ -54,7 +54,7 @@
 									</td>
 									<td class="report-table__table-body-name">
 										<ng-container *ngIf="def.hasPackQuantity; else noTableDataBlock">
-											{{ def.PackIdLoc }} - {{ def.PackIdLoc + def.PackIdLen }} / {{ def.PackQTY }} / {{ def.PackageSug }}
+											{{ def.PackIdLoc }} - {{ def.PackIdLoc + def.PackIdLen - 1 }} / {{ def.PackQTY }} / {{ def.PackageSug }}
 										</ng-container>
 									</td>
 

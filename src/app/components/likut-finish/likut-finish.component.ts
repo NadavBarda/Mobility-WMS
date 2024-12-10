@@ -233,22 +233,22 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		if (this.isLikutMekabel) {
 			this.pageMode$.next('likut-mekabel');
 			if (!this.isLikutMekabelReturnTeudaType) {
-				this.form.addControl('doctype', new FormControl<number>(null, Validators.required));
+				// this.form.addControl('doctype', new FormControl<number>(null, Validators.required));
 				this.form.addControl('teudaReference', new FormControl<string>(null, Validators.required));
 
 				// if (environment.development) {
 				// 	this._likut.likutMekabelDoctypes$.next([{ name: 'קבלה למחסן', num: 11 }]);
 				// }
 
-				if (!this._likut.likutMekabelDoctypes$.value.length) {
-					const doctypes = localStorage.getItem('LikutMekabelDoctypes');
-					if (!doctypes) {
-						alert('יש לעדכן נתונים כדי להציג סוגי מסמכים');
-						this._router.navigate(['home']);
-						return;
-					}
-					this._likut.likutMekabelDoctypes$.next(JSON.parse(decompress(doctypes)));
-				}
+				// if (!this._likut.likutMekabelDoctypes$.value.length) {
+				// 	const doctypes = localStorage.getItem('LikutMekabelDoctypes');
+				// 	if (!doctypes) {
+				// 		alert('יש לעדכן נתונים כדי להציג סוגי מסמכים');
+				// 		this._router.navigate(['home']);
+				// 		return;
+				// 	}
+				// 	this._likut.likutMekabelDoctypes$.next(JSON.parse(decompress(doctypes)));
+				// }
 
 				if (this._likut.likutMekabelDoctypes$.value.length === 1) {
 					this.form.controls.doctype.setValue(this._likut.likutMekabelDoctypes$.value[0].DocType);
