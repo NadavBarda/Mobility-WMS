@@ -23,7 +23,7 @@ export class BarcodeService {
 
 	createBarcodeStream(): Observable<string> {
 		return fromEvent<KeyboardEvent>(window, 'keydown').pipe(
-			filter(e => !(e.target instanceof HTMLInputElement)),
+			filter(e => !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)),
 			scan(
 				(acc, { key }) => {
 					if (key.toLowerCase() === 'shift') return acc;

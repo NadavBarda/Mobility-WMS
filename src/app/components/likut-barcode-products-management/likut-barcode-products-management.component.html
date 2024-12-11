@@ -130,7 +130,6 @@
 								<mat-form-field color="primary">
 									<mat-label>מק"ט מברקוד</mat-label>
 									<input matInput placeholder='מק"ט מברקוד' type="text" formControlName="idFromBarcode" />
-									<!-- <mat-error>שדה חסר או אינו תקין</mat-error> -->
 									<mat-error> שדה חסר או אינו תקין </mat-error>
 								</mat-form-field>
 								<mat-error *ngIf="form.hasError('invalidBarcode') || form.hasError('invalidBarcodeDefinition')">מקט לא תואם להגדרת הברקוד</mat-error>

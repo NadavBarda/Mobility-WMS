@@ -572,6 +572,8 @@ export class LikutService {
 			},
 			extras: { signature: '', image: '', name: '', remark: '' },
 		};
+
+		this.likutWarehouseFormGroup = this.fb.group({});
 	}
 
 	private getLikutUsersForKanban() {
@@ -823,5 +825,10 @@ export class LikutService {
 			return p;
 		}, {});
 		this.likutWarehouseFormGroup = this.fb.group(groupFromRows);
+	}
+
+	addMekabelWarehouseControl(likut: LikutKabalaSubSQL) {
+		const identifier = this.getLineIdentifier(likut);
+		this.likutWarehouseFormGroup.addControl(identifier, this.fb.control(null));
 	}
 }
