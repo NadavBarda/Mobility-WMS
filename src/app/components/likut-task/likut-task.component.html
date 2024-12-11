@@ -459,7 +459,7 @@
 								</h3>
 							</div>
 
-							<div class="product-detail-popup-column">
+							<div class="product-detail-popup-column relative">
 								<div class="filter-sort__row justify-align-center">
 									{{ _text.store.quantityCollected[LikutType] }}
 								</div>
@@ -512,6 +512,13 @@
 										</ng-template>
 									</form>
 								</div>
+								<ng-container *ngIf="isLikutScannerActive">
+									<ng-container *ngIf="_likutScan.likutBarcodeScans$ | async as totalsScan">
+										<span *ngIf="totalsScan" class="total-quantities"
+											>({{ (currentlyEdittedTask.likut.LikutQty || 0) + (totalsScan | likutScan : 'weight' : currentlyEdittedTask) | number : '1.0-3' }})</span
+										>
+									</ng-container>
+								</ng-container>
 								<!-- <ng-container *ngIf="isLikutScannerActive">
 									<div class="filter-sort__row justify-align-center" *ngIf="totalScanQuantityForCurrentItem$ | async as quantities">
 										סה"כ משקל: {{ quantities.totalWeight | number : '1.0-3' }}
@@ -758,7 +765,7 @@
 										{{ currentlyEdittedTaskLikutMekabel.likut.TeudaPackQty | number : '1.0-3' }}
 									</h3>
 								</div>
-								<div class="product-detail-popup-column">
+								<div class="product-detail-popup-column relative">
 									<div class="filter-sort__row justify-align-center">
 										{{ _text.store.quantityCollected[LikutType] }}
 									</div>
@@ -785,6 +792,15 @@
 											<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement')"></button>
 										</form>
 									</div>
+									<ng-container *ngIf="isLikutScannerActive">
+										<ng-container *ngIf="_likutScan.likutBarcodeScans$ | async as totalsScan">
+											<span *ngIf="totalsScan" class="total-quantities"
+												>({{
+													(currentlyEdittedTaskLikutMekabel.likut.TeudaQtyKabala || 0) + (totalsScan | likutScan : 'weight' : currentlyEdittedTaskLikutMekabel) | number : '1.0-3'
+												}})</span
+											>
+										</ng-container>
+									</ng-container>
 									<!-- <ng-container *ngIf="isLikutScannerActive">
 										<div class="filter-sort__row justify-align-center" *ngIf="totalScanQuantityForCurrentItem$ | async as quantities">
 											סה"כ משקל: {{ quantities.totalWeight | number : '1.0-3' }}
@@ -923,7 +939,7 @@
 								</div>
 							</div>
 						</div>
-						<form [formGroup]="_likut.likutWarehouseFormGroup" *ngIf="isLikutMekabelReturnTeudaType" style="margin-top: 20px">
+						<form [formGroup]="_likut.likutWarehouseFormGroup" *ngIf="isLikutMekabel" style="margin-top: 20px">
 							<mat-form-field dir="rtl" style="text-align: start; width: 100%">
 								<mat-select placeholder="מחסן" [formControlName]="currentlyEdittedTaskLikutMekabel.taskIdentifier">
 									<mat-option *ngFor="let warehouse of _likut.likutMekabelWarehouses$ | async" [value]="warehouse.WarehouseId">{{ warehouse.WarehouseName }}</mat-option>

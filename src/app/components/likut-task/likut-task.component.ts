@@ -172,7 +172,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			if (!totalScans) {
 				return null;
 			}
-			return totalScans.reduce((p, c) => ({ totalWeight: p.totalWeight + c.qty, totalQuantity: p.totalQuantity + 1 }), { totalWeight: 0, totalQuantity: 0 });
+			return totalScans.reduce((p, c) => p + c.qty, 0);
 		}),
 	);
 	anyScansForCurrentItem$ = this._likutScan.likutBarcodeScansDisplay$.pipe(map(scans => !!scans.length));
@@ -861,6 +861,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		let identifier = '';
 		if (this.isProductWithLikut(this.currentlyEdittedTask)) {
 			identifier = getLineIdentifier({ mode: mode as 'likut', task: this.currentlyEdittedTask.likut });
+			this.likutProductDisplayNewRoutes$.next(this.likutProductDisplayNewRoutes$.value);
 		}
 		if (this.isProductWithTruckLoading(this.currentlyEdittedTask)) {
 			identifier = getLineIdentifier({ mode: mode as 'truck-loading', task: this.currentlyEdittedTask.truckTask });
@@ -882,7 +883,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		// TODO What about collectedPAcks?
 		const { collected: collectedValue, collectedPacks: collectedPacksValue } = this.form.value;
 
-		this.checkboxState[identifier] = +collectedValue + +collectedPacksValue === totalQuantity;
+		// this.checkboxState[identifier] = +collectedValue + +collectedPacksValue === totalQuantity;
 
 		// console.log(this.productDisplay$.value);
 		// this._change.detectChanges();
@@ -911,7 +912,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		if (this.isLikutMekabel) {
 			this.validQuantitiesState[lineIdentifier] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
 
-			this.checkboxState[lineIdentifier] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
+			// this.checkboxState[lineIdentifier] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
 			return false;
 		}
 
@@ -924,7 +925,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				}
 				return false;
 			}
-			this.checkboxState[lineIdentifier] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
+			// this.checkboxState[lineIdentifier] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
 			return false;
 		}
 
@@ -1591,6 +1592,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			next: value => {
 				if (value === null) return;
 
+				if (value.includes('*')) {
+					this.form.controls.eitur.reset(value.replace('*', ''));
+					return;
+				}
+
 				if (value.length > 100) {
 					this.form.controls.eitur.reset(value.slice(0, 100));
 				}
@@ -1605,6 +1611,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			next: value => {
 				if (value === null) return;
 
+				if (value.includes('*')) {
+					this.form.controls.remark.reset(value.replace('*', ''));
+					return;
+				}
 				if (value.length > 100) {
 					this.form.controls.remark.reset(value.slice(0, 100));
 				}
@@ -1739,49 +1749,49 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		// this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
 		if (this._likut.isCheckerAgent) return;
 
-		if (mode === 'likutNewRoutes') {
-			this.checkboxState = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => {
-				// let isQuantityCollected = false;
-				const singles = c.TeudaPackQuantity === c.LikutPackQty,
-					packs = c.TeudaQuantity === c.LikutQty,
-					identifier = getLineIdentifier({ mode: 'likut', task: c });
+		// if (mode === 'likutNewRoutes') {
+		// 	this.checkboxState = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => {
+		// 		// let isQuantityCollected = false;
+		// 		const singles = c.TeudaPackQuantity === c.LikutPackQty,
+		// 			packs = c.TeudaQuantity === c.LikutQty,
+		// 			identifier = getLineIdentifier({ mode: 'likut', task: c });
 
-				if (this.worksInPackQuantity) {
-					p[identifier] = packs;
-				}
+		// 		if (this.worksInPackQuantity) {
+		// 			p[identifier] = packs;
+		// 		}
 
-				if (this.worksInSinglesQuantity) {
-					p[identifier] = singles;
-				}
+		// 		if (this.worksInSinglesQuantity) {
+		// 			p[identifier] = singles;
+		// 		}
 
-				if (this.worksInBothSinglesAndPackQuantity) {
-					p[identifier] = singles && packs;
-				}
+		// 		if (this.worksInBothSinglesAndPackQuantity) {
+		// 			p[identifier] = singles && packs;
+		// 		}
 
-				return p;
-			}, {});
-		}
-		if (mode === 'likutMekabel') {
-			this.checkboxState = this._likut.likutMekabelOpenedState.main.rows.reduce((p, c) => {
-				const packs = c.TeudaPackQty === c.TeudaPackQtyKabala,
-					singles = c.TeudaQtyKabala === c.TeudaQty,
-					identifier = getLineIdentifier({ mode: 'likut-mekabel', task: c });
+		// 		return p;
+		// 	}, {});
+		// }
+		// if (mode === 'likutMekabel') {
+		// 	this.checkboxState = this._likut.likutMekabelOpenedState.main.rows.reduce((p, c) => {
+		// 		const packs = c.TeudaPackQty === c.TeudaPackQtyKabala,
+		// 			singles = c.TeudaQtyKabala === c.TeudaQty,
+		// 			identifier = getLineIdentifier({ mode: 'likut-mekabel', task: c });
 
-				if (this.worksInPackQuantity) {
-					p[identifier] = packs;
-				}
+		// 		if (this.worksInPackQuantity) {
+		// 			p[identifier] = packs;
+		// 		}
 
-				if (this.worksInSinglesQuantity) {
-					p[identifier] = singles;
-				}
+		// 		if (this.worksInSinglesQuantity) {
+		// 			p[identifier] = singles;
+		// 		}
 
-				if (this.worksInBothSinglesAndPackQuantity) {
-					p[identifier] = singles && packs;
-				}
+		// 		if (this.worksInBothSinglesAndPackQuantity) {
+		// 			p[identifier] = singles && packs;
+		// 		}
 
-				return p;
-			}, {});
-		}
+		// 		return p;
+		// 	}, {});
+		// }
 	}
 
 	populateValidQuantitiesState() {

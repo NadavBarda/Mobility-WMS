@@ -2649,6 +2649,11 @@ input:disabled {
 		& * {
 			text-align: center;
 		}
+
+		& .total-quantities {
+			color: var(--valid-color);
+			transform: translateY(-20%);
+		}
 	}
 }
 
