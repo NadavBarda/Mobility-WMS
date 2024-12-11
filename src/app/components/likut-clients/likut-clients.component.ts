@@ -1543,6 +1543,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 			this._likut.likutMekabelOpenedState = { main: task, extras: { image: '', name: '', remark: '', signature: '' } };
 
+			this._likut.refreshLikutMekabelWarehouseFromMemory();
+			this._likut.refreshMekabelWarehouseFormGroup();
+
 			if (this.isLikutKabalaReturn) {
 				this._router.navigate(['likut', 'tasks', 'mekabel-returns']);
 				return;

@@ -377,8 +377,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 
 		this.resolveQuantityTypesParametersFromCustomerInformation();
-		this._likut.refreshLikutMekabelWarehouseFromMemory();
-		this._likut.refreshMekabelWarehouseFormGroup();
 
 		if (this.isLikut) {
 			const mode: Parameters<typeof this.populateCheckboxState>[0] = this.isLikutMekabel ? 'likutMekabel' : 'likutNewRoutes';
@@ -2048,6 +2046,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	handleSelectNewProductForMekabel(e: MatAutocompleteSelectedEvent) {
 		const addedItem = this.handleAddNewProductToTaskForMekabel(e.option.value);
 		this.handleAddSelectedProductForMekabel(addedItem);
+		this._likut.addMekabelWarehouseControl(addedItem.likut);
 		this.refreshBarcodeDefinitions();
 	}
 
