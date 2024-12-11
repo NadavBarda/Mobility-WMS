@@ -687,7 +687,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			this.likutProductDisplayNewRoutes$.next(allProducts);
 			const isAnyMatch = allProducts.filter(likut => likut.matchesSearch);
 			if (isAnyMatch.length) {
-				this.virtualScroll.scrollToIndex(allProducts.findIndex(display => display.product.ProductId === isAnyMatch[0].product.ProductId));
+				this.virtualScroll.scrollToIndex(allProducts.findIndex(display => display.product?.ProductId === isAnyMatch[0].product!.ProductId));
 			}
 		}
 	}

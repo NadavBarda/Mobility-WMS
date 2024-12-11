@@ -132,7 +132,19 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 				this.AllClients = res.recordset;
 				this.visits$.next(this.AllClients);
 
-				const anyPictures = this.AllClients.some(visit => visit.PicName && visit.PicName !== '0');
+				let anyPictures = false;
+
+				for (const visit of this.AllClients) {
+					try {
+						if ('DATAString' in visit && visit.DATAString) {
+							const data = JSON.parse(visit.DATAString);
+							if (data.PicName && data.PicName !== '0') {
+								anyPictures = true;
+								visit.PicName = data.PicName;
+							}
+						}
+					} catch (err) {}
+				}
 
 				this.hasVisitsPictures = anyPictures;
 
