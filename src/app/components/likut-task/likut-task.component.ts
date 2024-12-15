@@ -2046,12 +2046,12 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	handleSelectNewProductForMekabel(e: MatAutocompleteSelectedEvent) {
 		const addedItem = this.handleAddNewProductToTaskForMekabel(e.option.value);
 		this.handleAddSelectedProductForMekabel(addedItem);
-		this._likut.addMekabelWarehouseControl(addedItem.likut);
 		this.refreshBarcodeDefinitions();
 	}
 
 	handleAddSelectedProductForMekabel(product: LikutMekabelDisplay, options: { skipPopup: boolean } = { skipPopup: false }) {
 		this.productsAlreadyAddedSet.add(product.likut.ProductId);
+		this._likut.addMekabelWarehouseControl(product.likut);
 		this.isAddNewProductForMekabelPopupOpen$.next(false);
 		this.addProductFormControl.reset();
 		if (options.skipPopup) return;
