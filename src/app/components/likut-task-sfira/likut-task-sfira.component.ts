@@ -2088,27 +2088,25 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 
 				let definitionsToCheck = this.relevantBarcodeDefinitions;
 
-				try {
-					// handle special case for EAN13 barcode
+				// try {
+				// 	const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({
+				// 		barcode: barcodeScan,
+				// 		productWithBarcodeDefinitions: definitionsToCheck,
+				// 		source: scanHistoryOriginSource.mainScreen_BarcodeStream,
+				// 		checkboxStateDictionary: this.checkboxState,
+				// 	});
+				// 	if (scanItem) return;
+				// } catch (err) {
+				// 	if (err instanceof DuplicationError) {
+				// 		this.openSnackbarForDuplicatePackageID();
+				// 		return;
+				// 	}
 
-					const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({
-						barcode: barcodeScan,
-						productWithBarcodeDefinitions: definitionsToCheck,
-						source: scanHistoryOriginSource.mainScreen_BarcodeStream,
-						checkboxStateDictionary: this.checkboxState,
-					});
-					if (scanItem) return;
-				} catch (err) {
-					if (err instanceof DuplicationError) {
-						this.openSnackbarForDuplicatePackageID();
-						return;
-					}
-
-					if (err instanceof IllegalActionError) {
-						this.openSnackbarForAlreadyCheckedAndCannotBeScanned();
-						return;
-					}
-				}
+				// 	if (err instanceof IllegalActionError) {
+				// 		this.openSnackbarForAlreadyCheckedAndCannotBeScanned();
+				// 		return;
+				// 	}
+				// }
 
 				const definitions = this._likutScan.getBarcodesDefinitions([], { shouldFilterByRelevantTask: false });
 				const relevantBarcodeDefinition = this._likutScan.matchBarcodeToCorrectDefinition(barcodeScan, definitions);
@@ -2131,15 +2129,15 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 							const display = this.handleAddNewProductToTaskForMelaket(prod);
 							this.handleAddSelectedProductForMelaket(display, { skipPopup: true });
 						}
-						this._likutScan.handleScanBarcodeCheckAndAddToHistory({
-							barcode: barcodeScan,
-							productWithBarcodeDefinitions: [relevantBarcodeDefinition],
-							source: scanHistoryOriginSource.mainScreen_BarcodeStream,
-							// if we are adding a new product, it wont be in the checkbox state
-							checkboxStateDictionary: {},
-						});
+						// this._likutScan.handleScanBarcodeCheckAndAddToHistory({
+						// 	barcode: barcodeScan,
+						// 	productWithBarcodeDefinitions: [relevantBarcodeDefinition],
+						// 	source: scanHistoryOriginSource.mainScreen_BarcodeStream,
+						// 	// if we are adding a new product, it wont be in the checkbox state
+						// 	checkboxStateDictionary: {},
+						// });
 
-						this.refreshBarcodeDefinitions();
+						// this.refreshBarcodeDefinitions();
 
 						return;
 					}

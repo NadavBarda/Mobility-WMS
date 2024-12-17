@@ -853,4 +853,47 @@ export class LikutService {
 
 		return { clientid, clientName, status, teudot, totalRow, totalTeudot, address, city, quantitiesMatch, teudanum, teudaType };
 	}
+
+	attachDummyLikutTaskForSfira() {
+		const dummyTask = this.createSfiraOpenedLikutState();
+		this.likutOpenedNewRoutesState.task = dummyTask;
+		dummyTask.teudot[dummyTask.teudanum] = {
+			ID: '',
+			TeudaNum: dummyTask.teudanum,
+			TeudaType: dummyTask.teudaType,
+			Client_Id: '',
+			TeudaCreateDate: '',
+			TeudaSupplyDate: '',
+			TeudaAgent: '',
+			Client_Name: '',
+			User_Name: '',
+			TuedaErpDocNum: '',
+			Address: '',
+			City: '',
+			TeudaCompany: 1,
+			LikutStatus: '0',
+			MelaketName: '',
+			CheckerName: '',
+			LikutExtra1: '',
+			LikutExtra2: '',
+			LikutExtra3: '',
+			LikutDate: '',
+			LikutSignature: '',
+			CheckerSignature: '',
+			LikutCheckDate: '',
+			OpenedBy: '',
+			CheckerRemark: '',
+			MelaketRemark: '',
+			AssignedTo: '',
+			TotalLines: 0,
+			QuantitiesMatch: 1,
+			AreaId: '',
+			AreaName: '',
+			LineNum: 0,
+			Color: '',
+			Filter: '',
+			DocNum: 0,
+			DocType: dummyTask.teudaType,
+		};
+	}
 }

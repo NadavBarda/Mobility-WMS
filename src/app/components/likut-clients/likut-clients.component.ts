@@ -557,6 +557,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				this._loading.changeMessageBackToDefault();
 
 				if (this.isLikutSfira) {
+					this._likut.attachDummyLikutTaskForSfira();
 					this._router.navigate(['likut', 'tasks-sfira'], { replaceUrl: true });
 					return;
 				}
