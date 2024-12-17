@@ -42,3 +42,5 @@ export const DEFAULT_DOCTYPE_BY_TYPE = {
 
 export const LIKUT_KABALA_ORDER_DOCTYPES = [11, 8] as const;
 export const LIKUT_KABALA_RETURN_DOCTYPES = [74, 7] as const;
+
+export const LIKUT_SFIRA_DOCTYPE = 456;

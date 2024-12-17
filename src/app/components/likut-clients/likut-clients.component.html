@@ -428,10 +428,7 @@
 			</div>
 		</div>
 	</div>
-	<!-- end main menu markup -->
 </div>
-
-<!-- start markup for product detail add popup -->
 
 <app-menu-button [shouldChangeToPositionInitial]="showSortPopupSanen || showSortPopup || LoadingClient"></app-menu-button>
 
@@ -441,7 +438,6 @@
 		<div class="product-detail__item">
 			<div class="popup__close" (click)="toggleReceiptPopup('close')" style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
 
-			<!-- <div *ngIf="true"> -->
 			<div *ngIf="!_receipts.receiptSent && _receipts.sendingErroredWithTimeoutAndCredit; else receiptNormalBlock">
 				<h2 class="product-detail-add__popup-title">קרתה תקלה בעת שידור עסקת אשראי</h2>
 

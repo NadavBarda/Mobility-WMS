@@ -5,6 +5,7 @@ import { Component, inject, Inject, OnDestroy, OnInit, ViewChild } from '@angula
 import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatTreeNestedDataSource } from '@angular/material/tree';
 import { ActivatedRoute, Router } from '@angular/router';
+import { NOT_FOUND_BAD_REQUEST } from '@utils/constants-http';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, combineLatest, fromEvent, map, merge, Observable, of, shareReplay, startWith, Subject, Subscription, takeUntil, withLatestFrom } from 'rxjs';
 import { ClientGoals, ClientGoalsDisplay, GroupGoals, GroupGoalsDisplay } from 'src/app/Interfaces/goals';
@@ -556,7 +557,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 					resolve();
 				},
 				error: err => {
-					if (err.status !== 404) {
+					if (err.status !== NOT_FOUND_BAD_REQUEST) {
 						alert('שגיאת שרת');
 						return;
 					}

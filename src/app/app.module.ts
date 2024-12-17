@@ -215,6 +215,7 @@ import { NewReceiptImageComponent } from './components/new-receipt/new-receipt-i
 import { MobilitydashbordMapPopupComponent } from './components/mobilitydashbord/mobilitydashbord-map-popup/mobilitydashbord-map-popup.component';
 import { LikutTaskChooseScanToAddComponent } from './components/likut-task/likut-task-choose-scan-to-add/likut-task-choose-scan-to-add.component';
 import { ProfitCalcPipe } from './Pipes/profit-calc.pipe';
+import { LikutTaskSfiraComponent } from './components/likut-task-sfira/likut-task-sfira.component';
 
 @NgModule({
 	declarations: [
@@ -411,6 +412,7 @@ import { ProfitCalcPipe } from './Pipes/profit-calc.pipe';
 		MobilitydashbordMapPopupComponent,
 		LikutTaskChooseScanToAddComponent,
 		ProfitCalcPipe,
+		LikutTaskSfiraComponent,
 	],
 	imports: [
 		BrowserModule,

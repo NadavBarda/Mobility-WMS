@@ -1,6 +1,7 @@
 import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { GENERAL_BAD_REQUEST, HTTP_CODES } from '@utils/constants-http';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, fromEvent, Observable, Subscription } from 'rxjs';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
@@ -154,7 +155,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 	async canChangePassword() {
 		const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/users/change-password`, { method: 'POST' });
 
-		if (res.status === 400) {
+		if (res.status === HTTP_CODES.BAD_REQUEST.GENERAL) {
 			this.isPasswordChangeEndpointAvailable = true;
 		}
 	}

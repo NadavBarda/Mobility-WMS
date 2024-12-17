@@ -1,5 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { GENERAL_BAD_REQUEST, HTTP_CODES } from '@utils/constants-http';
 import { decompress } from 'lz-string';
 import { StoreService } from 'src/app/services/store.service';
 import { LOGO_TO_DISPLAY } from 'src/startup';
@@ -51,7 +52,7 @@ export class AdminReportsCompanyComponent implements OnInit {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
 		const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/get-agent-sales`);
-		if (res.status === 400) {
+		if (res.status === HTTP_CODES.BAD_REQUEST.GENERAL) {
 			this.hasAgentSalesProductsQuantitiesDates = true;
 		}
 
@@ -61,7 +62,7 @@ export class AdminReportsCompanyComponent implements OnInit {
 		}
 
 		const res3 = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/reports/daily-invoices`);
-		if (res3.status === 400) {
+		if (res3.status === HTTP_CODES.BAD_REQUEST.GENERAL) {
 			this.hasInvoiceQuery = true;
 		}
 

@@ -11,6 +11,7 @@ import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
 import { TDashDocSub } from 'src/app/Interfaces/reports';
 import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { MismachimEach } from '@interfaces/mismachim';
+import { HTTP_CODES } from '@utils/constants-http';
 
 const date = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate(), 0, 0, 0);
 
@@ -203,7 +204,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 
 		Promise.allSettled(queries)
 			.then(([getAgentSales, getAgentSalesOrders, getConcentratedSales]) => {
-				if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status !== 404) {
+				if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status !== HTTP_CODES.BAD_REQUEST.NOT_FOUND) {
 					getAgentSales.value
 						.json()
 						.then(bod => {
@@ -214,7 +215,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 						.catch(err => console.log(err));
 				}
 
-				if (getAgentSalesOrders.status === 'fulfilled' && getAgentSalesOrders.value.status !== 404) {
+				if (getAgentSalesOrders.status === 'fulfilled' && getAgentSalesOrders.value.status !== HTTP_CODES.BAD_REQUEST.NOT_FOUND) {
 					getAgentSalesOrders.value
 						.json()
 						.then(bod => {
@@ -224,7 +225,7 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 						})
 						.catch(err => console.log(err));
 				}
-				if (getConcentratedSales.status === 'fulfilled' && getConcentratedSales.value.status !== 404) {
+				if (getConcentratedSales.status === 'fulfilled' && getConcentratedSales.value.status !== HTTP_CODES.BAD_REQUEST.NOT_FOUND) {
 					if (getConcentratedSales.value.ok) {
 						this.hasGetAgentSalesNextQueryConcentrated = true;
 					}

@@ -196,6 +196,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	isTruckDistribution = location.pathname.includes('truck-distribution');
 	isRallyanceReclamation = location.pathname.includes('rallyance-reclamation');
 	isLikutKabalaReturn = location.pathname.includes('mekabel-returns');
+	isLikutSfira = location.pathname.includes('sfira');
 
 	pageMode$ = new BehaviorSubject<SubAppModes>('likut');
 
@@ -336,7 +337,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-		if (this.Updating !== 'false') {
+		if (this.Updating !== 'false' || this.isLikutSfira) {
 			localStorage.removeItem('ManualUpdate');
 			localStorage.removeItem('Updating');
 			localStorage.removeItem('SelectHearot');
@@ -554,6 +555,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 				this.status$.next(updateNearFinish);
 				this._loading.changeMessageBackToDefault();
+
+				if (this.isLikutSfira) {
+					this._router.navigate(['likut', 'tasks-sfira'], { replaceUrl: true });
+					return;
+				}
 
 				setTimeout(() => {
 					window.location.reload();

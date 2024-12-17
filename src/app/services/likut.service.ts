@@ -35,9 +35,9 @@ import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { FormArray, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { translateDateForSQLServer } from '../Utility/date_functions/SQL_ISO_adapter';
-import { LIKUT_KABALA_ORDER_DOCTYPES, LIKUT_KABALA_RETURN_DOCTYPES } from '@utils/constants-doctype';
+import { LIKUT_KABALA_ORDER_DOCTYPES, LIKUT_KABALA_RETURN_DOCTYPES, LIKUT_SFIRA_DOCTYPE } from '@utils/constants-doctype';
 
-export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'melaketf', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
+export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'melaketf', 'checker', 'checkerm', 'likutmanager', 'mekabel', 'sfira'] as const;
 
 export const userAdminToValue = {
 	isMelaketAgent: 'melaket',
@@ -48,6 +48,7 @@ export const userAdminToValue = {
 	isCheckerAndCanEdit: 'checkerm',
 	isLikutManager: 'likutmanager',
 	isMekabel: 'mekabel',
+	isSfira: 'sfira',
 } as const;
 
 export const adminToHebrewName = {
@@ -59,6 +60,7 @@ export const adminToHebrewName = {
 	checkerm: 'בודק',
 	likutmanager: 'מנהל ליקוט',
 	mekabel: 'מקבל',
+	sfira: 'ספירת מלאי',
 } as const;
 
 export const DEFAULT_DOCTYPE_MEKABEL = { num: 11, name: 'קבלה למחסן' } as const;
@@ -234,6 +236,10 @@ export class LikutService {
 
 	get isMekabel() {
 		return this.likutAdminState(userAdminToValue.isMekabel);
+	}
+
+	get isSfira() {
+		return this.likutAdminState(userAdminToValue.isSfira);
 	}
 
 	private updateAdminType() {
@@ -830,5 +836,21 @@ export class LikutService {
 	addMekabelWarehouseControl(likut: LikutKabalaSubSQL) {
 		const identifier = this.getLineIdentifier(likut);
 		this.likutWarehouseFormGroup.addControl(identifier, this.fb.control(null));
+	}
+
+	createSfiraOpenedLikutState(): typeof this.likutOpenedNewRoutesState.task & { teudanum: string; teudaType: number } {
+		const teudanum = `${new Date().getTime()}000${this._ss.AgentIdConnected}`;
+		const teudaType = LIKUT_SFIRA_DOCTYPE;
+		const clientid = '0';
+		const clientName = 'ספירת מלאי';
+		const status = '0';
+		const teudot: Record<string, LikutMainSQL> = {};
+		const totalRow = 0;
+		const totalTeudot = 0;
+		const address = '';
+		const city = '';
+		const quantitiesMatch = 1;
+
+		return { clientid, clientName, status, teudot, totalRow, totalTeudot, address, city, quantitiesMatch, teudanum, teudaType };
 	}
 }

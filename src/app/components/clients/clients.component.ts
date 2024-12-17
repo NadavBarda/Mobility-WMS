@@ -3378,7 +3378,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				if (this._ss.OneClientInfo.BCO === 2) {
 					this._ss.DocTypeName = 'הזמנה';
-					this._ss.DocType = 11;
+					this._ss.DocType = DEFAULT_ORDER_DOCTYPE;
 					alert(' חסימה עקב חריגת אובליגו ');
 					this._ss.AllClientsHold = this.AllClients;
 					this.LoadingClient = true;
@@ -3794,11 +3794,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 												if (this.hasMinDocTeuda) {
 													docMinArray = this._docMin.getRelevantDocMinTeudaWithoutDoctype(company, ClientId);
 												}
-												if (localStorage.getItem('AllOrder' + ClientId + '11' + company) !== null) {
+												if (localStorage.getItem('AllOrder' + ClientId + String(DEFAULT_ORDER_DOCTYPE) + company) !== null) {
 													if (this.hasMinDocTeuda) {
-														const docMin = docMinArray.find(doc => doc.doctype === 11);
+														const docMin = docMinArray.find(doc => doc.doctype === DEFAULT_ORDER_DOCTYPE);
 
-														if (docMin?.minteuda > JSON.parse(localStorage.getItem('AllOrder' + ClientId + '11' + company)).reduce((p, c) => p + +c.TeudaTotalRow, 0)) {
+														if (
+															docMin?.minteuda >
+															JSON.parse(localStorage.getItem('AllOrder' + ClientId + String(DEFAULT_ORDER_DOCTYPE) + company)).reduce((p, c) => p + +c.TeudaTotalRow, 0)
+														) {
 															continue;
 														}
 													}
@@ -3807,7 +3810,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 														Client_Name: Client_Name,
 														Status: 'בשליחה..',
 														Type: 'הזמנה',
-														TypeNum: 11,
+														TypeNum: DEFAULT_ORDER_DOCTYPE,
 														ClientId: ClientId,
 														company: company,
 													});

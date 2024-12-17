@@ -491,6 +491,9 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		}
 		this.router.navigate([mode, route]);
 	}
+	handleSfiraNavigation(route: string) {
+		this.router.navigate(['likut', route, 'sfira']);
+	}
 
 	handleNavigateToAdminDashboard() {
 		this.router.navigate(['mobilitydashbord']);
