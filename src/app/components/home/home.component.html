@@ -209,6 +209,11 @@
 							<div class="menu justify-align-center gap" *ngIf="ShowOptions && Loading === false && isLikutAppActive && !isTruckModeActive && !isLikutWarehouseActive" style="flex-wrap: wrap">
 								<ng-container *ngIf="!_likut.isLikutManager">
 									<ng-container *ngIf="!_likut.isMekabel; else likutMekabelBlock">
+										<div class="menu__item no-margin" *ngIf="_likut.isSfira" tabindex="0" (click)="handleSfiraNavigation('clients')">
+											<img src="/assets/images/customers.svg" alt="mobility" />
+											<div class="menu__item-text menu__item-text-higher-line-height">ספירת מלאי</div>
+										</div>
+
 										<div class="menu__item no-margin" tabindex="0" (click)="handleSubAppNavigation({ mode: 'likut', route: 'clients' })">
 											<img src="/assets/images/customers.svg" alt="mobility" />
 											<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction }}</div>

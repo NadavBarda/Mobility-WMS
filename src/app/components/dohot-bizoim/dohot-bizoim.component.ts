@@ -7,6 +7,7 @@ import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashbo
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { environment } from 'src/environments/environment';
 import { DohotBizoimSalesService } from '@services/dohot-bizoim-sales.service';
+import { HTTP_CODES } from '@utils/constants-http';
 
 @Component({
 	selector: 'app-dohot-bizoim',
@@ -89,11 +90,11 @@ export class DohotBizoimComponent extends BaseComponent implements OnInit {
 				this.mutateItemsArray({ path: ['reports', 'group-sales'], text: 'ביצועים מחלקות' }, 10 + totalIndex);
 				totalIndex++;
 			}
-			if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === 400) {
+			if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === HTTP_CODES.BAD_REQUEST.GENERAL) {
 				this.mutateItemsArray({ path: ['reports', 'agent-sales-products-quantities'], text: 'ביצועים מכירות לפי פריטים' }, 11 + totalIndex);
 				totalIndex++;
 			}
-			if (getAgentSalesOrders.status === 'fulfilled' && getAgentSalesOrders.value.status === 400) {
+			if (getAgentSalesOrders.status === 'fulfilled' && getAgentSalesOrders.value.status === HTTP_CODES.BAD_REQUEST.GENERAL) {
 				this.mutateItemsArray({ path: ['reports', 'agent-sales-orders-quantities'], text: 'ביצועים הזמנות לפי פריטים' }, 12 + totalIndex);
 				totalIndex++;
 			}

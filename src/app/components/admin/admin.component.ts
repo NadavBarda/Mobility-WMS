@@ -16,6 +16,7 @@ import { LikutService } from 'src/app/services/likut.service';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 import { DohotBizoimSalesService } from 'src/app/services/dohot-bizoim-sales.service';
+import { GENERAL_BAD_REQUEST } from '@utils/constants-http';
 
 @Component({
 	selector: 'app-admin',
@@ -157,10 +158,10 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 		// if agentGvia false, doesn't reach last part of array
 		Promise.allSettled(fetchArray).then(
 			([getAgentSales, getAgentSalesOrders, hasBrands, dailyInvoices, allocations, undelivered, alerts, concentrated, yaadGvia, clientWalkOrder, notFulfilled, agentGvia]) => {
-				if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === 400) this.hasAgentSalesProductsQuantitiesDates = true;
-				if (getAgentSalesOrders.status === 'fulfilled' && getAgentSalesOrders.value.status === 400) this.hasAgentSalesOrdersQuantitiesDates = true;
+				if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === GENERAL_BAD_REQUEST) this.hasAgentSalesProductsQuantitiesDates = true;
+				if (getAgentSalesOrders.status === 'fulfilled' && getAgentSalesOrders.value.status === GENERAL_BAD_REQUEST) this.hasAgentSalesOrdersQuantitiesDates = true;
 				if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.hasBrandsTablesAndQuery = true;
-				if (dailyInvoices.status === 'fulfilled' && dailyInvoices.value.status === 400) this.hasInvoiceQuery = true;
+				if (dailyInvoices.status === 'fulfilled' && dailyInvoices.value.status === GENERAL_BAD_REQUEST) this.hasInvoiceQuery = true;
 				if (undelivered.status === 'fulfilled' && undelivered.value.ok) this.hasUndeliveredEndpoint = true;
 				if (concentrated.status === 'fulfilled' && concentrated.value.ok) this.hasConcentratedSales = true;
 

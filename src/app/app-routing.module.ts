@@ -100,6 +100,7 @@ import { TeudotPaginatedWithPopupComponent } from './components/teudot-paginated
 import { LikutBarcodeProductsManagementComponent } from '@components/likut-barcode-products-management/likut-barcode-products-management.component';
 import { LikutBarcodeDefinitionsManagementComponent } from '@components/likut-barcode-definitions-management/likut-barcode-definitions-management.component';
 import { MobilitydashbordTwoComponent } from '@components/mobilitydashbord/mobilitydashbord2.component';
+import { LikutTaskSfiraComponent } from '@components/likut-task-sfira/likut-task-sfira.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -306,6 +307,7 @@ const routes: Routes = [
 					{ path: '', component: LikutClientsComponent },
 					{ path: 'mekabel', component: LikutClientsComponent },
 					{ path: 'mekabel-returns', component: LikutClientsComponent },
+					{ path: 'sfira', component: LikutClientsComponent },
 				],
 			},
 			{
@@ -317,6 +319,10 @@ const routes: Routes = [
 				],
 				canDeactivate: [CantExitTruckOrLikutGuard],
 				canActivate: [EmptyOpenLikutGuard],
+			},
+			{
+				path: 'tasks-sfira',
+				component: LikutTaskSfiraComponent,
 			},
 			{
 				path: 'finish',

@@ -337,6 +337,7 @@ export class LikutScanService {
 	}
 
 	isCorrectBarcodeForDefinition(barcode: string, definition: LikutBarcodeDefinition, barcodeToProduct: LikutProductBarcode): boolean {
+		if (!definition || !barcodeToProduct) return false;
 		const { BarcodeLen, MakatLen, MakatLoc } = definition;
 		const { IdFromBarcode } = barcodeToProduct;
 
