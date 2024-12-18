@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { Subscription, Observable, fromEvent, catchError, throwError, takeUntil, BehaviorSubject, Subject, map, startWith, combineLatest, shareReplay, take, of } from 'rxjs';
+import { Subscription, Observable, fromEvent, catchError, throwError, takeUntil, BehaviorSubject, Subject, map, startWith, combineLatest, shareReplay, take, of, timeout, identity, EMPTY } from 'rxjs';
 import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog } from '@angular/material/dialog';
@@ -56,6 +56,7 @@ import { ClientService } from 'src/app/services/client.service';
 import { ProductMinimumQuantitySinglesAndPacks, ProductsService } from 'src/app/services/products.service';
 import { GetImageNameFromPipe } from 'src/app/Pipes/get-image-name-from.pipe';
 import { MlayRes } from '@interfaces/mlay-res';
+import { SQLResponse } from '@interfaces/SQL-interfaces';
 // import { ProfitToColorPipe } from 'src/app/Pipes/profit-to-color.pipe';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -269,6 +270,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	isSonSpecialsPopupOpen$ = this.displayedSonsWithState$.pipe(map(sonsState => sonsState.sons?.length > 0));
 
 	isSpecialsPopupOpen = false;
+
+	hasSkippedRequest = false;
 
 	productsHash: { [key: string]: any } = {};
 
@@ -1019,6 +1022,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				if (this._ss.CustomerInformation.SkipRequest === '2') {
 					this.timeoutID = window.setTimeout(() => {
 						this.prices$.unsubscribe();
+						this.hasSkippedRequest = true;
 						this.getAllPricesError();
 					}, 10000);
 				}
@@ -7567,170 +7571,188 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	async handleGetSpecials() {
 		this.updatingSpecials = true;
 
-		await new Promise<void>(resolve => {
-			this._ss.getAllSpecials().subscribe({
-				next: res => {
-					if (res === 'ConnectionError' || res === 'RequestError') {
-						if (this._ss.allSpecials.length) {
-							this.allSpecials = this._ss.allSpecials;
+		// TODO a lot of repetition in here, could be refactored into service.
+		// all paths lead to `this.allSpecials`, etc.. getting assigned a value.
+		const getAllSpecialsFromStorage = () => {
+			if (this._ss.allSpecials.length) {
+				this.allSpecials = this._ss.allSpecials;
+				return;
+			}
+			const hasAllSpecials = this._storage.getAndParseFromStorage('allSpecials', { onlyCheckIfExist: true });
+			if (!hasAllSpecials) throw new Error('no specials');
+			this.allSpecials = this._ss.allSpecials = this._storage.getAndParseFromStorage('allSpecials');
+		};
 
-							return resolve();
-						}
+		const getAllFatherSpecialsFromStorage = () => {
+			if (this._ss.allFatherSpecials.length) {
+				this.allFatherSpecials = this._ss.allFatherSpecials;
+				return;
+			}
+			const hasAllFatherSpecials = this._storage.getAndParseFromStorage('allFatherSpecials', { onlyCheckIfExist: true });
 
-						const ls = localStorage.getItem('allSpecials');
-						if (ls) {
-							this._ss.allSpecials = this.allSpecials = JSON.parse(decompress(ls));
-						}
-						return resolve();
-					}
+			this.allFatherSpecials = this._ss.allFatherSpecials = hasAllFatherSpecials ? this._storage.getAndParseFromStorage('allFatherSpecials') : [];
+		};
 
-					this._ss.allSpecials = this.allSpecials = res.recordset;
+		const getAllSonSpecialsFromStorage = () => {
+			if (this._ss.allSonSpecials.length) {
+				this.allSonSpecials = this._ss.allSonSpecials;
+				return;
+			}
+			const hasAllSonSpecials = this._storage.getAndParseFromStorage('allSonSpecials', { onlyCheckIfExist: true });
 
-					localStorage.setItem('allSpecials', compress(JSON.stringify(this._ss.allSpecials)));
+			this.allSonSpecials = this._ss.allSonSpecials = hasAllSonSpecials ? this._storage.getAndParseFromStorage('allSonSpecials') : [];
+		};
 
-					resolve();
-				},
-				error: () => {
-					if (this._ss.allSpecials.length) {
-						this.allSpecials = this._ss.allSpecials;
-						return resolve();
-					}
+		const getSpecialsFromStorage = () => {
+			getAllSpecialsFromStorage();
+			getAllFatherSpecialsFromStorage();
+			getAllSonSpecialsFromStorage();
+		};
 
-					const hasAllSpecials = this._storage.getAndParseFromStorage('allSpecials', { onlyCheckIfExist: true });
-					if (!hasAllSpecials) {
-						this.allSpecials = [];
-						return resolve();
-					}
+		// if (this.hasSkippedRequest) {
+		try {
+			getSpecialsFromStorage();
+			this.handlePostGetSpecials();
+			this.updatingSpecials = false;
+			return;
+		} catch (error) {
+			alert('יש צורך לעדכן מבצעים לפני כניסה');
+			this.router.navigate(['home']);
+			return;
+		}
+		// }
 
-					this.allSpecials = this._ss.allSpecials = this._storage.getAndParseFromStorage('allSpecials');
-					resolve();
-				},
-			});
-		});
-		await new Promise<void>(resolve => {
-			this._ss.getAllFatherSpecials().subscribe({
-				next: res => {
-					if (res === 'ConnectionError' || res === 'RequestError') {
-						if (this._ss.allFatherSpecials.length) {
-							this.allFatherSpecials = this._ss.allFatherSpecials;
+		// TODO check if this can be hurried up, to not wait timeout again if already skipped once.
+		// catchError => this.hasSkippedRequest = true;
+		// const shouldApplyTimeout = this._ss.CustomerInformation.SkipRequest === '2';
+		// const specialsConditionalTimeoutPipe = shouldApplyTimeout ? timeout(10000) : identity;
 
-							return resolve();
-						}
+		// await new Promise<void>(resolve => {
+		// 	this._ss
+		// 		.getAllSpecials()
+		// 		.pipe(
+		// 			specialsConditionalTimeoutPipe,
+		// 			map(res => {
+		// 				if (typeof res === 'string') {
+		// 					throw new Error();
+		// 				}
+		// 				return res as SQLResponse<Special>;
+		// 			}),
+		// 		)
+		// 		.subscribe({
+		// 			next: res => {
+		// 				this._ss.allSpecials = this.allSpecials = res.recordset;
 
-						const ls = localStorage.getItem('allFatherSpecials');
-						if (ls) {
-							this.allFatherSpecials = this._ss.allFatherSpecials = JSON.parse(decompress(ls));
-						}
-						return resolve();
-					}
+		// 				localStorage.setItem('allSpecials', compress(JSON.stringify(this._ss.allSpecials)));
 
-					this.allFatherSpecials = this._ss.allFatherSpecials = res.recordset;
+		// 				resolve();
+		// 			},
+		// 			error: () => {
+		// 				getAllSpecialsFromStorage();
+		// 				resolve();
+		// 			},
+		// 		});
+		// });
+		// await new Promise<void>(resolve => {
+		// 	this._ss
+		// 		.getAllFatherSpecials()
+		// 		.pipe(
+		// 			specialsConditionalTimeoutPipe,
+		// 			map(res => {
+		// 				if (typeof res === 'string') {
+		// 					throw new Error();
+		// 				}
+		// 				return res as SQLResponse<SpecialsFather>;
+		// 			}),
+		// 		)
+		// 		.subscribe({
+		// 			next: res => {
+		// 				this.allFatherSpecials = this._ss.allFatherSpecials = res.recordset;
 
-					localStorage.setItem('allFatherSpecials', compress(JSON.stringify(this._ss.allFatherSpecials)));
+		// 				localStorage.setItem('allFatherSpecials', compress(JSON.stringify(this._ss.allFatherSpecials)));
 
-					resolve();
-				},
-				error: () => {
-					if (this._ss.allFatherSpecials.length) {
-						this.allFatherSpecials = this._ss.allFatherSpecials;
-						return resolve();
-					}
+		// 				resolve();
+		// 			},
+		// 			error: () => {
+		// 				getAllFatherSpecialsFromStorage();
+		// 				resolve();
+		// 			},
+		// 		});
+		// });
+		// await new Promise<void>(resolve => {
+		// 	this._ss
+		// 		.getAllSonSpecials()
+		// 		.pipe(
+		// 			specialsConditionalTimeoutPipe,
+		// 			map(res => {
+		// 				if (typeof res === 'string') {
+		// 					throw new Error();
+		// 				}
+		// 				return res as SQLResponse<SpecialsSon>;
+		// 			}),
+		// 		)
+		// 		.subscribe({
+		// 			next: res => {
+		// 				this._ss.allSonSpecials = this.allSonSpecials = res.recordset;
 
-					const hasAllSpecials = this._storage.getAndParseFromStorage('allFatherSpecials', { onlyCheckIfExist: true });
-					if (!hasAllSpecials) {
-						this.allFatherSpecials = [];
-						return resolve();
-					}
+		// 				localStorage.setItem('allSonSpecials', compress(JSON.stringify(this._ss.allSonSpecials)));
 
-					this.allFatherSpecials = this._ss.allFatherSpecials = this._storage.getAndParseFromStorage('allFatherSpecials');
-					resolve();
-				},
-			});
-		});
-		await new Promise<void>(resolve => {
-			this._ss.getAllSonSpecials().subscribe({
-				next: res => {
-					if (res === 'ConnectionError' || res === 'RequestError') {
-						if (this._ss.allSonSpecials.length) {
-							this.allSonSpecials = this._ss.allSonSpecials;
+		// 				resolve();
+		// 			},
+		// 			error: () => {
+		// 				getAllSonSpecialsFromStorage();
+		// 				resolve();
+		// 			},
+		// 		});
+		// });
 
-							return resolve();
-						}
+		// this.handlePostGetSpecials();
 
-						const ls = localStorage.getItem('allSonSpecials');
-						if (ls) {
-							this._ss.allSonSpecials = this.allSonSpecials = JSON.parse(decompress(ls));
-						}
-						return resolve();
-					}
+		// this.updatingSpecials = false;
+	}
 
-					this._ss.allSonSpecials = this.allSonSpecials = res.recordset;
+	handlePostGetSpecials() {
+		if (!this.allSpecials.length) return;
 
-					localStorage.setItem('allSonSpecials', compress(JSON.stringify(this._ss.allSonSpecials)));
+		const translatedDateOfToday = translateDateForSQLServer(new Date()).getTime();
 
-					resolve();
-				},
-				error: () => {
-					if (this._ss.allSonSpecials.length) {
-						this.allSonSpecials = this._ss.allSonSpecials;
-						return resolve();
-					}
+		this._ss.allSpecials = this.allSpecials = this.allSpecials.filter(
+			sp => sp.SpecialStatus !== 1 && ((new Date(sp.StartDate).getTime() <= translatedDateOfToday && new Date(sp.EndDate).getTime() >= translatedDateOfToday) || sp.SpecialStatus === 2),
+		);
 
-					const hasallSonSpecials = this._storage.getAndParseFromStorage('allSonSpecials', { onlyCheckIfExist: true });
-					if (!hasallSonSpecials) {
-						this.allSonSpecials = [];
-						return resolve();
-					}
-
-					this.allSonSpecials = this._ss.allSonSpecials = this._storage.getAndParseFromStorage('allSonSpecials');
-					resolve();
-				},
-			});
-		});
-
-		if (this.allSpecials.length) {
-			const translatedDateOfToday = translateDateForSQLServer(new Date()).getTime();
-
-			this._ss.allSpecials = this.allSpecials = this.allSpecials.filter(
-				sp => sp.SpecialStatus !== 1 && ((new Date(sp.StartDate).getTime() <= translatedDateOfToday && new Date(sp.EndDate).getTime() >= translatedDateOfToday) || sp.SpecialStatus === 2),
+		if (this.hasConcentratedSpecials) {
+			this.concentratedSpecialsCart$.next(
+				this.AllOrder.filter(ord => typeof ord.SpecialID === 'number' && ord.SpecialType && ord.SpecialType !== specialsTypesEnum.NORMAL).reduce((prev, curr) => {
+					prev[curr.SpecialID] ||= { ...curr };
+					return prev;
+				}, {}),
 			);
-
-			if (this.hasConcentratedSpecials) {
-				this.concentratedSpecialsCart$.next(
-					this.AllOrder.filter(ord => typeof ord.SpecialID === 'number' && ord.SpecialType && ord.SpecialType !== specialsTypesEnum.NORMAL).reduce((prev, curr) => {
-						prev[curr.SpecialID] ||= { ...curr };
-						return prev;
-					}, {}),
-				);
-			}
-
-			if (this.allFatherSpecials.length && this.allSonSpecials.length) {
-				this.allSpecialsFatherToSon$.next(
-					this.allFatherSpecials.reduce((prev, curr) => {
-						prev['' + curr.SpecialID] ||= [];
-						prev[curr.SpecialID].push({ father: curr, son: this.allSonSpecials.filter(son => son.FatherID === curr.ID) });
-
-						return prev;
-					}, {} as Record<string, SpecialsFatherSon[]>),
-				);
-				// this.allSpecialsFatherToSonIntermediateWithQuantities$.next({ ...this.allSpecialsFatherToSon$.value, ...this.allSpecialsFatherToSonIntermediateWithQuantities$.value });
-			}
-
-			for (const ord of this.AllOrder) {
-				if (typeof ord.SpecialID === 'number') {
-					this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
-				}
-			}
-			this.isSpecialsPopupOpen = this.openSpecialsPopupOnEntry;
-
-			this.isFatherSpecialsPopupOpen$.pipe(takeUntil(this.destroy$)).subscribe(isOpen => {
-				if (!isOpen) {
-					this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.next({});
-				}
-			});
 		}
 
-		this.updatingSpecials = false;
+		if (this.allFatherSpecials.length && this.allSonSpecials.length) {
+			this.allSpecialsFatherToSon$.next(
+				this.allFatherSpecials.reduce((prev, curr) => {
+					prev['' + curr.SpecialID] ||= [];
+					prev[curr.SpecialID].push({ father: curr, son: this.allSonSpecials.filter(son => son.FatherID === curr.ID) });
+
+					return prev;
+				}, {} as Record<string, SpecialsFatherSon[]>),
+			);
+			// this.allSpecialsFatherToSonIntermediateWithQuantities$.next({ ...this.allSpecialsFatherToSon$.value, ...this.allSpecialsFatherToSonIntermediateWithQuantities$.value });
+		}
+
+		for (const ord of this.AllOrder) {
+			if (typeof ord.SpecialID === 'number') {
+				this.specialsInCart[ord.SpecialID] = { special: this.allSpecials.filter(sp => sp.SpecialID === ord.SpecialID), quantity: ord.quantity };
+			}
+		}
+		this.isSpecialsPopupOpen = this.openSpecialsPopupOnEntry;
+
+		this.isFatherSpecialsPopupOpen$.pipe(takeUntil(this.destroy$)).subscribe(isOpen => {
+			if (!isOpen) {
+				this.concentratedSpecialIntermediateCurrentlyEdittingQuantities$.next({});
+			}
+		});
 	}
 
 	markProductsAsPartOfSpecial() {

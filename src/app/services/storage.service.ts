@@ -32,6 +32,8 @@ export const DB_KEYS = [
 	'allFatherSpecials',
 	'allSonSpecials',
 ] as const;
+// TODO find a way to get all keys from localstorage and update this array.
+// maybe a script that occasionally runs and updates the file to include all keys that don't exist in the array.
 export const LS_KEYS = [
 	'CustomerInformation',
 	'lastupdate',
