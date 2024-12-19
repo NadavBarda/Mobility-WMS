@@ -580,18 +580,34 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	checkIfAnyQuantityIsMismatched(mode: 'likut' | 'truck-loading'): boolean {
 		if (this.isMismatchedQuantityPopupOpen$.value) return true;
+		let totalQuantitiesOrdered = 0;
+		let totalQuantitiesCollected = 0;
 		if (mode === 'likut') {
-			// TODO does this logic need to consider scans as well?
-			if (this.worksInSinglesQuantity) {
-				const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutQty || 0) !== sub.TeudaQuantity && sub.LStatus !== LStatusesDict.manuallyAdded);
-				if (isOneSubQuantityNotEqual) return false;
-			}
+			totalQuantitiesOrdered += this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => p + +(c.TeudaQuantity || 0) + +(c.TeudaPackQuantity || 0), 0);
+			totalQuantitiesCollected = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => {
+				if (c.LStatus === LStatusesDict.manuallyAdded) return p;
+				p += +(c.LikutQty || 0);
+				p += +(c.LikutPackQty || 0);
+				return p;
+			}, 0);
 
-			if (this.worksInPackQuantity) {
-				const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutPackQty || 0) !== sub.TeudaPackQuantity && sub.LStatus !== LStatusesDict.manuallyAdded);
-				if (isOneSubQuantityNotEqual) return false;
-			}
-			return true;
+			totalQuantitiesCollected += this._likutScan.likutBarcodeScans$.value.reduce((p, c) => p + +(c.qty || 0) + +(c.packQty || 0), 0);
+
+			return totalQuantitiesOrdered === totalQuantitiesCollected;
+
+			// TODO check if this specific method of comparing with respect to Singles/Packs is intended, or is the current implementation correct.
+			// if (this.worksInSinglesQuantity) {
+			// 	let totalOrderedQuantities = 0;
+			// 	totalOrderedQuantities += this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => p + +(c.LStatus === LStatusesDict.manuallyAdded ? 0 : c.LikutQty || 0), 0);
+			// 	const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutQty || 0) !== sub.TeudaQuantity && sub.LStatus !== LStatusesDict.manuallyAdded);
+			// 	if (isOneSubQuantityNotEqual) return false;
+			// }
+
+			// if (this.worksInPackQuantity) {
+			// 	const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutPackQty || 0) !== sub.TeudaPackQuantity && sub.LStatus !== LStatusesDict.manuallyAdded);
+			// 	if (isOneSubQuantityNotEqual) return false;
+			// }
+			// return true;
 		}
 
 		// TODO need to implement truck-loading
