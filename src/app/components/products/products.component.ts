@@ -1145,6 +1145,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							}
 
 							//--טבלת מבצע
+							// TODO Add fallback behavior, to get mivza in morning update instead of on every entry.
+							// can't use the same endpoint, either a new table or a new endpoint to get all.
 							if (this._ss.OneClientInfo.HM === 1 && this.online === true) {
 								this.OnMivza = true;
 								this._ss.Mivza().subscribe({
