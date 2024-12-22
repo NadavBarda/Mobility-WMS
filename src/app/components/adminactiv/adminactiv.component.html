@@ -116,42 +116,78 @@
 
 <div class="popup" *ngIf="isPopupOpen" style="z-index: 555">
 	<div class="overlay" (click)="handleClosePopup()"></div>
+
 	<div class="product-detail__title" *ngIf="selectedActive?.Client_Name ?? selectedActive?.ClientName">
 		{{ selectedActive?.Client_Name ?? selectedActive?.ClientName }}
 	</div>
+
 	<div class="product-detail-popup popup__content">
 		<div class="popup__close" (click)="handleClosePopup()" style="width: 30px; height: 30px; background-color: black"></div>
 		<div class="product-detail__wrapper">
-			<div class="popup-row">
-				<span class="bold">תאריך:</span> <span>{{ selectedActive.CreateDate | date : 'dd.MM.yyyy' }}</span>
-			</div>
-			<div class="popup-row">
-				<span class="bold">סיכום ביקור:</span> <span>{{ selectedActive.ResDesc }}</span>
-			</div>
-			<div class="popup-row" *ngIf="isAdmin">
-				<span class="bold">סוכן:</span> <span>{{ selectedActive.AgentID }}</span>
-			</div>
-			<div class="popup-row">
-				<span class="bold">קוד לקוח:</span> <span>{{ selectedActive.ClientID }}</span>
-			</div>
-			<div class="popup-row" *ngIf="!hasString">
-				<span class="bold">שעה:</span> <span>{{ selectedActive.CreateDate | date : 'HH:mm' : 'GMT' }}</span>
-			</div>
-			<div class="popup-row" *ngIf="hasString">
-				<span class="bold">כניסה:</span> <span>{{ selectedActive.string.Enter | date : 'HH:mm' : 'Asia/Jerusalem' }}</span>
-			</div>
-			<div class="popup-row" *ngIf="hasString">
-				<span class="bold">יציאה:</span> <span>{{ selectedActive.string.Exit | date : 'HH:mm' : 'Asia/Jerusalem' }}</span>
-			</div>
-			<div class="popup-row">
-				<span class="bold">פירוט:</span> <span>{{ selectedActive.Remark }}</span>
-			</div>
-			<div class="popup-row" *ngIf="hasReasonVisitText">
-				<span class="bold">סיבת ביקור:</span> <span>{{ selectedActive.ResonVisitText }}</span>
-			</div>
-			<div class="popup-row" *ngIf="selectedActive.Ldt">
-				<span class="bold">הזמנה אחרונה:</span> <span>{{ selectedActive.Ldt }}</span>
-			</div>
+			<ng-container *ngIf="isActiveWithCustomFields(selectedActive); else normalPopup">
+				<div class="popup-row">
+					<span class="bold">תאריך:</span> <span>{{ selectedActive.string.date | date : 'dd.MM.yyyy' }}</span>
+				</div>
+				<div class="popup-row">
+					<span class="bold">שם לקוח:</span> <span>{{ selectedActive.string.clientName }}</span>
+				</div>
+				<div class="popup-row">
+					<span class="bold">שם איש קשר+טלפון:</span> <span>{{ selectedActive.string.contactName }}</span>
+				</div>
+				<div class="popup-row">
+					<span class="bold">עיר:</span> <span>{{ selectedActive.string.city }}</span>
+				</div>
+				<div class="popup-row">
+					<span class="bold">תחום:</span> <span>{{ selectedActive.string.subject }}</span>
+				</div>
+				<div class="popup-row">
+					<span class="bold">בטיפול:</span> <span>{{ selectedActive.string.handledBy }}</span>
+				</div>
+				<div class="popup-row">
+					<span class="bold">מהות הפגישה:</span> <span>{{ selectedActive.string.reasonOf }}</span>
+				</div>
+				<div class="popup-row">
+					<span class="bold">כניסה:</span> <span>{{ selectedActive.string.Enter | date : 'HH:mm' : 'Asia/Jerusalem' }}</span>
+				</div>
+				<div class="popup-row">
+					<span class="bold">יציאה:</span> <span>{{ selectedActive.string.Exit | date : 'HH:mm' : 'Asia/Jerusalem' }}</span>
+				</div>
+				<div class="popup-row">
+					<span class="bold">פירוט הפגישה:</span> <span>{{ selectedActive.string.details }}</span>
+				</div>
+			</ng-container>
+			<ng-template #normalPopup>
+				<div class="popup-row">
+					<span class="bold">תאריך:</span> <span>{{ selectedActive.CreateDate | date : 'dd.MM.yyyy' }}</span>
+				</div>
+				<div class="popup-row">
+					<span class="bold">סיכום ביקור:</span> <span>{{ selectedActive.ResDesc }}</span>
+				</div>
+				<div class="popup-row" *ngIf="isAdmin">
+					<span class="bold">סוכן:</span> <span>{{ selectedActive.AgentID }}</span>
+				</div>
+				<div class="popup-row">
+					<span class="bold">קוד לקוח:</span> <span>{{ selectedActive.ClientID }}</span>
+				</div>
+				<div class="popup-row" *ngIf="!hasString">
+					<span class="bold">שעה:</span> <span>{{ selectedActive.CreateDate | date : 'HH:mm' : 'GMT' }}</span>
+				</div>
+				<div class="popup-row" *ngIf="hasString">
+					<span class="bold">כניסה:</span> <span>{{ selectedActive.string.Enter | date : 'HH:mm' : 'Asia/Jerusalem' }}</span>
+				</div>
+				<div class="popup-row" *ngIf="hasString">
+					<span class="bold">יציאה:</span> <span>{{ selectedActive.string.Exit | date : 'HH:mm' : 'Asia/Jerusalem' }}</span>
+				</div>
+				<div class="popup-row">
+					<span class="bold">פירוט:</span> <span>{{ selectedActive.Remark }}</span>
+				</div>
+				<div class="popup-row" *ngIf="hasReasonVisitText">
+					<span class="bold">סיבת ביקור:</span> <span>{{ selectedActive.ResonVisitText }}</span>
+				</div>
+				<div class="popup-row" *ngIf="selectedActive.Ldt">
+					<span class="bold">הזמנה אחרונה:</span> <span>{{ selectedActive.Ldt }}</span>
+				</div>
+			</ng-template>
 		</div>
 	</div>
 </div>

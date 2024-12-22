@@ -21,6 +21,21 @@ type Active = VisitClient & {
 	PicName?: string;
 };
 
+type ActiveWithCustomFields = Omit<Active, 'string'> & {
+	string: {
+		date: string;
+		clientName: string;
+		contactName: string;
+		subject: string;
+		city: string;
+		handledBy: string;
+		reasonOf: string;
+		details: string;
+		Enter: string;
+		Exit: string;
+	};
+};
+
 type RadioValues = 'basic' | 'detailed';
 @Component({
 	selector: 'app-adminactiv',
@@ -72,7 +87,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	hasReasonVisitText = false;
 
 	isPopupOpen = false;
-	selectedActive: Active | null = null;
+	selectedActive: Active | ActiveWithCustomFields | null = null;
 
 	windowWidth = innerWidth;
 
@@ -408,5 +423,9 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 			to: null,
 			Name: 'all',
 		});
+	}
+
+	isActiveWithCustomFields(visit: Active | ActiveWithCustomFields): visit is ActiveWithCustomFields {
+		return 'string' in visit && 'date' in visit.string;
 	}
 }

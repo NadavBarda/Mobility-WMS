@@ -78,45 +78,67 @@
 									<div class="shop-activity__item-text">{{ this.knisaTimeParsed | appDate : 'mediumTimeFixed' }}</div>
 								</div>
 							</div>
-							<!-- <div class="shop-activity__item-row row">
-                <div class="shop-activity__item-title">סטטוס:</div>
-                <select class="shop-activity__item-select" formControlName="Status" >
-                  <option value="enter">כניסה</option>
-                  <option value="exit"> יציאה</option>
-                </select>
-              </div> -->
 							<div class="shop-activity__item-row row" *ngIf="canAttachPicture">
 								<div class="shop-activity__item-title">צרף תמונה:</div>
 								<input class="order-step__block-row-input" #imageInput [ngClass]="{ success: image }" type="file" accept="image/*" capture="camera" (change)="setImage($event)" />
 							</div>
-							<div class="shop-activity__item-row row">
-								<div class="shop-activity__item-title">פירוט:</div>
-								<textarea class="shop-activity__item-textarea" placeholder="ספרו לנו עוד" formControlName="Report" maxlength="100"></textarea>
-							</div>
-							<div class="shop-activity__item-row row">
-								<div class="shop-activity__item-title">סיכום ביקור:</div>
-								<ng-container *ngIf="canSelectMultipleReasons; else noMultipleReasonsBlock">
-									<select class="shop-activity__item-select" formControlName="Reason" multiple="true">
-										<option [value]="r.rid" *ngFor="let r of Reasons">{{ r.rds }}</option>
-									</select>
-								</ng-container>
-								<ng-template #noMultipleReasonsBlock>
-									<select class="shop-activity__item-select" formControlName="Reason">
-										<option disabled selected value>בחר סיבה</option>
-										<option [value]="r.rid" *ngFor="let r of Reasons">{{ r.rds }}</option>
-									</select>
-								</ng-template>
-								<!-- <mat-form-field dir="rtl" style="direction: rtl; text-align: right">
-									<mat-label dir="rtl">סיכום ביקור</mat-label>
-									<mat-select dir="rtl" formControlName="Reason" [multiple]="canSelectMultipleReasons || null">
-										<mat-option dir="rtl" *ngFor="let r of Reasons" [value]="r.rid">{{ r.rds }}</mat-option>
-									</mat-select>
-									<mat-error dir="rtl">יש לבחור סיבה</mat-error>
-								</mat-form-field> -->
-							</div>
-							<div class="shop-activity__item-row row" *ngIf="addToVisitAlertText">
-								<div class="shop-activity__item-title">{{ addToVisitAlertText }}</div>
-							</div>
+							<ng-container *ngIf="canCreateCustomVisit; else regularVisitBlock">
+								<div class="shop-activity__item-row row">
+									<div class="shop-activity__item-title">תאריך פגישה:</div>
+									<input class="shop-activity__item-input" type="date" formControlName="date" />
+								</div>
+								<div class="shop-activity__item-row row">
+									<div class="shop-activity__item-title">שם לקוח:</div>
+									<input class="shop-activity__item-text" formControlName="clientName" />
+								</div>
+								<div class="shop-activity__item-row row">
+									<div class="shop-activity__item-title">שם איש קשר+טלפון:</div>
+									<input class="shop-activity__item-text" formControlName="contactName" />
+								</div>
+								<div class="shop-activity__item-row row">
+									<div class="shop-activity__item-title">תחום:</div>
+									<input class="shop-activity__item-text" formControlName="subject" />
+								</div>
+								<div class="shop-activity__item-row row">
+									<div class="shop-activity__item-title">עיר:</div>
+									<input class="shop-activity__item-text" formControlName="city" />
+								</div>
+								<div class="shop-activity__item-row row">
+									<div class="shop-activity__item-title">בטיפול:</div>
+									<input class="shop-activity__item-text" formControlName="handledBy" />
+								</div>
+								<div class="shop-activity__item-row row">
+									<div class="shop-activity__item-title">מהות הפגישה:</div>
+									<input class="shop-activity__item-text" formControlName="reasonOf" />
+								</div>
+								<div class="shop-activity__item-row row">
+									<div class="shop-activity__item-title">פירוט הפגישה:</div>
+									<input class="shop-activity__item-text" formControlName="details" />
+								</div>
+							</ng-container>
+							<ng-template #regularVisitBlock>
+								<div class="shop-activity__item-row row">
+									<div class="shop-activity__item-title">פירוט:</div>
+									<textarea class="shop-activity__item-textarea" placeholder="ספרו לנו עוד" formControlName="Report" maxlength="100"></textarea>
+								</div>
+								<div class="shop-activity__item-row row">
+									<div class="shop-activity__item-title">סיכום ביקור:</div>
+									<ng-container *ngIf="canSelectMultipleReasons; else noMultipleReasonsBlock">
+										<select class="shop-activity__item-select" formControlName="Reason" multiple="true">
+											<option [value]="r.rid" *ngFor="let r of Reasons">{{ r.rds }}</option>
+										</select>
+									</ng-container>
+									<ng-template #noMultipleReasonsBlock>
+										<select class="shop-activity__item-select" formControlName="Reason">
+											<option disabled selected value>בחר סיבה</option>
+											<option [value]="r.rid" *ngFor="let r of Reasons">{{ r.rds }}</option>
+										</select>
+									</ng-template>
+								</div>
+								<div class="shop-activity__item-row row" *ngIf="addToVisitAlertText">
+									<div class="shop-activity__item-title">{{ addToVisitAlertText }}</div>
+								</div>
+							</ng-template>
 						</div>
 						<div class="shop-activity__action">
 							<button class="shop-activity__action-button shop-activity__action-button_gray" *ngIf="Loading === false">דיווח חדש</button>
