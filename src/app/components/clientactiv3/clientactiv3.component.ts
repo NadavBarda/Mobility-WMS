@@ -31,6 +31,16 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 		Reason: [<string>'', Validators.required],
 		Status: ['', Validators.required],
 		reasonVisit: [<string | null>'', Validators.required],
+
+		// custom added fields
+		date: [''],
+		clientName: [''],
+		contactName: [''],
+		subject: [''],
+		city: [''],
+		handledBy: [''],
+		reasonOf: [''],
+		details: [''],
 	});
 	showActivityProducts = true;
 	showLogoutPopup = false;
@@ -72,6 +82,8 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 	openOnExit = !!this.acr.snapshot.queryParams['exit'];
 
 	canSelectMultipleReasons = this._ss.CustomerInformation?.VisitMultipleReasons === '1';
+
+	canCreateCustomVisit = this._ss.CustomerInformation?.Visits_CustomVisit === '1';
 
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
@@ -173,6 +185,9 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 				this.Reasons = JSON.parse(this.Reasons);
 				// console.log(this.Reasons);
 			}
+
+			this.handleMarkFormControlsAsRequired();
+
 			this._ss.GetAllReportsAgentnew().subscribe(res => {
 				this.ResAgentActivity = res;
 				this.ResAgentActivity = this.ResAgentActivity.recordset;
@@ -307,6 +322,20 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 			this.BikorString.addToVisitAlertText = this.addToVisitAlertText;
 		}
 
+		if (this.canCreateCustomVisit) {
+			this.BikorString = {
+				...this.BikorString,
+				date: this.form.controls.date.value,
+				clientName: this.form.controls.clientName.value,
+				contactName: this.form.controls.contactName.value,
+				subject: this.form.controls.subject.value,
+				city: this.form.controls.city.value,
+				handledBy: this.form.controls.handledBy.value,
+				reasonOf: this.form.controls.reasonOf.value,
+				details: this.form.controls.details.value,
+			};
+		}
+
 		setTimeout(() => {
 			this._ss
 				.BikorConfirmnew({
@@ -433,6 +462,13 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 	refreshVisitID() {
 		this.VisitID = `${JSON.stringify(new Date().getTime())}000${this._ss.AgentIdConnected}`;
+	}
+
+	handleMarkFormControlsAsRequired(): void {
+		// if (!this.canCreateCustomVisit) return;
+		// for (const controlName of extraFormControlNames) {
+		// 	this.form.controls[controlName].setValidators(Validators.required);
+		// }
 	}
 
 	showHideLogoutPopup(value: boolean): void {
