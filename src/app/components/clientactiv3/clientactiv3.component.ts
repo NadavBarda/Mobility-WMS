@@ -10,6 +10,16 @@ import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { environment } from 'src/environments/environment';
 import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 
+type CustomVisitInputs = {
+	date: string;
+	clientName: string;
+	contactName: string;
+	subject: string;
+	city: string;
+	handledBy: string;
+	reasonOf: string;
+	details: string;
+};
 @Component({
 	selector: 'app-clientactiv3',
 	templateUrl: './clientactiv3.component.html',
@@ -44,6 +54,36 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 	});
 	showActivityProducts = true;
 	showLogoutPopup = false;
+	customVisitInputs: Array<{ control: keyof CustomVisitInputs; text: string }> = [
+		{
+			control: 'clientName',
+			text: 'שם לקוח',
+		},
+		{
+			control: 'contactName',
+			text: 'שם איש קשר+טלפון',
+		},
+		{
+			control: 'subject',
+			text: 'תחום',
+		},
+		{
+			control: 'city',
+			text: 'עיר',
+		},
+		{
+			control: 'handledBy',
+			text: 'בטיפול',
+		},
+		{
+			control: 'reasonOf',
+			text: 'מהות הפגישה',
+		},
+		{
+			control: 'details',
+			text: 'פירוט הפגישה',
+		},
+	];
 
 	public ResAgentActivity;
 

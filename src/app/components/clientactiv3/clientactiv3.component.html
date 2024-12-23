@@ -85,35 +85,12 @@
 							<ng-container *ngIf="canCreateCustomVisit; else regularVisitBlock">
 								<div class="shop-activity__item-row row">
 									<div class="shop-activity__item-title">תאריך פגישה:</div>
-									<input class="shop-activity__item-input" type="date" formControlName="date" />
+									<input class="shop-activity__item-text row" type="date" formControlName="date" />
 								</div>
-								<div class="shop-activity__item-row row">
-									<div class="shop-activity__item-title">שם לקוח:</div>
-									<input class="shop-activity__item-text" formControlName="clientName" />
-								</div>
-								<div class="shop-activity__item-row row">
-									<div class="shop-activity__item-title">שם איש קשר+טלפון:</div>
-									<input class="shop-activity__item-text" formControlName="contactName" />
-								</div>
-								<div class="shop-activity__item-row row">
-									<div class="shop-activity__item-title">תחום:</div>
-									<input class="shop-activity__item-text" formControlName="subject" />
-								</div>
-								<div class="shop-activity__item-row row">
-									<div class="shop-activity__item-title">עיר:</div>
-									<input class="shop-activity__item-text" formControlName="city" />
-								</div>
-								<div class="shop-activity__item-row row">
-									<div class="shop-activity__item-title">בטיפול:</div>
-									<input class="shop-activity__item-text" formControlName="handledBy" />
-								</div>
-								<div class="shop-activity__item-row row">
-									<div class="shop-activity__item-title">מהות הפגישה:</div>
-									<input class="shop-activity__item-text" formControlName="reasonOf" />
-								</div>
-								<div class="shop-activity__item-row row">
-									<div class="shop-activity__item-title">פירוט הפגישה:</div>
-									<input class="shop-activity__item-text" formControlName="details" />
+
+								<div class="shop-activity__item-row row" *ngFor="let input of customVisitInputs">
+									<div class="shop-activity__item-title">{{ input.text }}</div>
+									<textarea class="shop-activity__item-text row" appFitHeightToContent [formControlName]="input.control"></textarea>
 								</div>
 							</ng-container>
 							<ng-template #regularVisitBlock>
