@@ -85,12 +85,12 @@
 							<ng-container *ngIf="canCreateCustomVisit; else regularVisitBlock">
 								<div class="shop-activity__item-row row">
 									<div class="shop-activity__item-title">תאריך פגישה:</div>
-									<input class="shop-activity__item-text row" type="date" formControlName="date" />
+									<input class="shop-activity__item-text" type="date" formControlName="date" />
 								</div>
 
 								<div class="shop-activity__item-row row" *ngFor="let input of customVisitInputs">
-									<div class="shop-activity__item-title">{{ input.text }}</div>
-									<textarea class="shop-activity__item-text row" appFitHeightToContent [formControlName]="input.control"></textarea>
+									<div class="shop-activity__item-title">{{ input.text }}:</div>
+									<textarea class="shop-activity__item-text" appFitHeightToContent [formControlName]="input.control"></textarea>
 								</div>
 							</ng-container>
 							<ng-template #regularVisitBlock>
