@@ -190,6 +190,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	selectedTeudaWithEditTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow', ''];
 
 	hideDashboardHeaders = {};
+	hideDashboardMainHeaders = {};
 
 	shouldRecalculate$ = new BehaviorSubject(false);
 
@@ -352,36 +353,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 		this.setupFormInteractivity();
 
-		if (this._device.shouldShowNativeControls$.value) {
-			const customHeaders = this._ss.CustomerInformation.CustomDashboardHeaders;
-			if (customHeaders && customHeaders !== '0') {
-				const split = customHeaders.split('_');
-				const headerDictionary = {
-					'1': 'ProductName',
-					'2': 'ProductId',
-					'3': 'TeudaQuantity',
-					'4': 'TeudaPackQuantity',
-					'5': 'TeudaBonusQuantity',
-					'6': 'TeudaPrice',
-					'7': 'TeudaItemDiscount',
-					'8': 'TeudaItemNetPrice',
-					'9': 'TeudaTotalRow',
-					'10': 'TeudaItemProfit',
-					'11': 'TeudaReverseProfit',
-					'12': 'TeudaItemRemark',
-				};
-				// const headers = this.hideDashboardHeaders.map(header => headerDictionary[header]);
-				let emptyFootersToSplice = 0;
-				this.hideDashboardHeaders = split.reduce((acc, curr) => {
-					acc[headerDictionary[curr]] = true;
-					if (!['TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity'].includes(headerDictionary[curr])) {
-						emptyFootersToSplice++;
-					}
-					return acc;
-				}, {});
-				this.selectedTeudaTotalsArray = this.selectedTeudaTotalsArray.slice(0, this.selectedTeudaTotalsArray.length - emptyFootersToSplice);
-			}
-		}
+		this.handleSetupCustomHeaders();
 
 		setTimeout(() => {
 			const [header, filterRow] = document.querySelectorAll('header, .filter-row');
@@ -1784,6 +1756,63 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 			return acc;
 		}, startingObject);
+	}
+
+	handleSetupCustomHeaders() {
+		const customPopupHeaders = this._ss.CustomerInformation.CustomDashboardHeaders;
+		const customMainHeaders = this._ss.CustomerInformation.CustomDashboardHeadersMain;
+
+		if (customMainHeaders && customMainHeaders !== '0') {
+			const split = customMainHeaders.split('_');
+			const headerDictionary = {
+				'1': 'TeudaNum',
+				'2': 'Client_Name',
+				'3': 'AgentID',
+				'4': 'TeudaTotalSum',
+				'5': 'TeudaProfit',
+				'6': 'TeudaShowDate',
+				'7': 'TeudaShowTime',
+				'8': 'TotalLines',
+				'9': 'TeudaTypeName',
+				'10': 'TeudaStatus',
+				'11': 'TuedaErpDocNum',
+				'12': 'input',
+				'13': 'TeudotForConfirm',
+			};
+			this.hideDashboardMainHeaders = split.reduce((acc, curr) => {
+				acc[headerDictionary[curr]] = true;
+				return acc;
+			}, {});
+		}
+
+		if (this._device.shouldShowNativeControls$.value && customPopupHeaders && customPopupHeaders !== '0') {
+			const customHeaders = this._ss.CustomerInformation.CustomDashboardHeaders;
+
+			const split = customHeaders.split('_');
+			const headerDictionary = {
+				'1': 'ProductName',
+				'2': 'ProductId',
+				'3': 'TeudaQuantity',
+				'4': 'TeudaPackQuantity',
+				'5': 'TeudaBonusQuantity',
+				'6': 'TeudaPrice',
+				'7': 'TeudaItemDiscount',
+				'8': 'TeudaItemNetPrice',
+				'9': 'TeudaTotalRow',
+				'10': 'TeudaItemProfit',
+				'11': 'TeudaReverseProfit',
+				'12': 'TeudaItemRemark',
+			};
+			let emptyFootersToSplice = 0;
+			this.hideDashboardHeaders = split.reduce((acc, curr) => {
+				acc[headerDictionary[curr]] = true;
+				if (!['TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity'].includes(headerDictionary[curr])) {
+					emptyFootersToSplice++;
+				}
+				return acc;
+			}, {});
+			this.selectedTeudaTotalsArray = this.selectedTeudaTotalsArray.slice(0, this.selectedTeudaTotalsArray.length - emptyFootersToSplice);
+		}
 	}
 
 	closeMismachimPopup() {
