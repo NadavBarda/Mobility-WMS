@@ -67,11 +67,14 @@
 }
 
 .shop-activity__item-text {
+	text-align: right;
 	font-size: 14px;
 	font-style: normal;
 	font-weight: 400;
 	line-height: 16px;
 	letter-spacing: 0;
+	height: 1.6rem;
+	width: min(100%, 600px);
 }
 
 .shop-activity__item-text_bold {

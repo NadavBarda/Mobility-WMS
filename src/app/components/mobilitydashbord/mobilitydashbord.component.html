@@ -496,39 +496,35 @@
 								>
 									<thead class="report-table__table-head" #thead>
 										<tr>
-											<th class="report-table__table-head-name">
+											<th class="report-table__table-head-name" *ngIf="!hideDashboardMainHeaders['TeudaNum']">
 												<app-mobilitydashbord-table-header title="תעודה" [headerForm]="headerSearchForm"> </app-mobilitydashbord-table-header>
 											</th>
 											<th class="report-table__table-head-quantity" *ngIf="canEditTeuda">ערוך תעודה</th>
-											<th class="report-table__table-head-code">
-												<app-mobilitydashbord-table-header title="שם לקוח" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
-											</th>
-											<th class="report-table__table-head-code" *ngIf="hasClientIdColumn">
-												<app-mobilitydashbord-table-header title="קוד לקוח" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
-											</th>
-											<th class="report-table__table-head-quantity" *ngIf="!isTeudotForConfirm">
+											<ng-container *ngIf="!hideDashboardMainHeaders['Client_Name']">
+												<th class="report-table__table-head-code">
+													<app-mobilitydashbord-table-header title="שם לקוח" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+												</th>
+												<th class="report-table__table-head-code" *ngIf="hasClientIdColumn">
+													<app-mobilitydashbord-table-header title="קוד לקוח" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
+												</th>
+											</ng-container>
+											<th class="report-table__table-head-quantity" *ngIf="!isTeudotForConfirm && !hideDashboardMainHeaders['AgentID']">
 												<app-mobilitydashbord-table-header title="סוכן" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
 											</th>
-											<th class="report-table__table-head-quantity">סכום</th>
-											<th class="report-table__table-head-quantity" *ngIf="hasTeudaProfitColumn">רווחיות תעודה</th>
-											<th class="report-table__table-head-quantity">
+											<th class="report-table__table-head-quantity" *ngIf="!hideDashboardMainHeaders['TeudaTotalSum']">סכום</th>
+											<th class="report-table__table-head-quantity" *ngIf="hasTeudaProfitColumn && !hideDashboardMainHeaders['TeudaProfit']">רווחיות תעודה</th>
+											<th class="report-table__table-head-quantity" *ngIf="!hideDashboardMainHeaders['TeudaShowDate']">
 												<app-mobilitydashbord-table-header title="תאריך" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
 											</th>
-											<th class="report-table__table-head-quantity" *ngIf="!isTeudotForConfirm">
-												<!-- <app-mobilitydashbord-table-header title=""  [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header> -->
-												שעה
-											</th>
-											<th class="report-table__table-head-quantity" *ngIf="hasTeudaSupplyDateColumn">
-												ת.אספקה
-												<!-- <app-mobilitydashbord-table-header title="ת.אספקה" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header> -->
-											</th>
-											<th class="report-table__table-head-quantity" *ngIf="!isTeudotForConfirm">
+											<th class="report-table__table-head-quantity" *ngIf="!isTeudotForConfirm && !hideDashboardMainHeaders['TeudaShowTime']">שעה</th>
+											<th class="report-table__table-head-quantity" *ngIf="hasTeudaSupplyDateColumn">ת.אספקה</th>
+											<th class="report-table__table-head-quantity" *ngIf="!isTeudotForConfirm && !hideDashboardMainHeaders['TotalLines']">
 												{{ hasTotalPacksColumn ? 'סה"כ אריזות' : 'שורות' }}
 											</th>
-											<th class="report-table__table-head-quantity" *ngIf="!isTeudotForConfirm">
+											<th class="report-table__table-head-quantity" *ngIf="!isTeudotForConfirm && !hideDashboardMainHeaders['TeudaTypeName']">
 												<app-mobilitydashbord-table-header title="סוג תעודה" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
 											</th>
-											<th class="report-table__table-head-quantity" *ngIf="!isTeudotForConfirm">
+											<th class="report-table__table-head-quantity" *ngIf="!isTeudotForConfirm && !hideDashboardMainHeaders['TeudaStatus']">
 												<app-mobilitydashbord-table-header title="סטטוס" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
 											</th>
 											<th class="report-table__table-head-quantity" *ngIf="hasTeudaDeliveryCityColumn && !isTeudotForConfirm">
@@ -540,14 +536,16 @@
 											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1' && !isTeudotForConfirm">
 												<app-mobilitydashbord-table-header title="משאית" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
 											</th>
-											<th class="report-table__table-head-quantity ERP" *ngIf="!isTeudotForConfirm">
+											<th class="report-table__table-head-quantity ERP" *ngIf="!isTeudotForConfirm && !hideDashboardMainHeaders['TuedaErpDocNum']">
 												<app-mobilitydashbord-table-header title="ERP סטטוס" [headerForm]="headerSearchForm"></app-mobilitydashbord-table-header>
 											</th>
 											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks === '1' && isActualAdmin && !isTeudotForConfirm">
 												<button (click)="ChooseTruckPopAll = true">בחר משאית</button>
 											</th>
-											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks !== '1' && !isTeudotForConfirm"><button (click)="checkAllOrders()">סמן</button></th>
-											<th class="report-table__table-head-quantity" *ngIf="isActualAdmin">אשר הזמנה</th>
+											<th class="report-table__table-head-quantity" *ngIf="SeeTrucks !== '1' && !isTeudotForConfirm && !hideDashboardMainHeaders['input']">
+												<button (click)="checkAllOrders()">סמן</button>
+											</th>
+											<th class="report-table__table-head-quantity" *ngIf="isActualAdmin && !hideDashboardMainHeaders['TeudotForConfirm']">אשר הזמנה</th>
 											<th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.PrintOrder === '1' && !isTeudotForConfirm">הדפס</th>
 											<th class="report-table__table-head-quantity" *ngIf="isActualAdmin && hasDocNum">חשבונית</th>
 										</tr>
@@ -560,22 +558,24 @@
 												'background-color': t.Color || null
 											}"
 										>
-											<td
-												class="report-table__table-body-name-clickable"
-												*ngIf="t.TeudaNewNum.length < 1"
-												style="color: red"
-												(click)="document.body.classList.add('no-scroll'); seeTeuda(t.TeudaNum, index)"
-											>
-												{{ t.TeudaNum.toString().slice(7, 13) }}
-											</td>
-											<td
-												class="report-table__table-body-name-clickable"
-												*ngIf="t.TeudaNewNum.length > 1"
-												[ngStyle]="{ color: t.Color ? 'black' : '#38d88b' }"
-												(click)="seeTeuda(t.TeudaNum, index); document.body.classList.add('no-scroll')"
-											>
-												{{ t.TeudaNewNum }}
-											</td>
+											<ng-container *ngIf="!hideDashboardMainHeaders['TeudaNum']">
+												<td
+													class="report-table__table-body-name-clickable"
+													*ngIf="t.TeudaNewNum.length < 1"
+													style="color: red"
+													(click)="document.body.classList.add('no-scroll'); seeTeuda(t.TeudaNum, index)"
+												>
+													{{ t.TeudaNum.toString().slice(7, 13) }}
+												</td>
+												<td
+													class="report-table__table-body-name-clickable"
+													*ngIf="t.TeudaNewNum.length > 1"
+													[ngStyle]="{ color: t.Color ? 'black' : '#38d88b' }"
+													(click)="seeTeuda(t.TeudaNum, index); document.body.classList.add('no-scroll')"
+												>
+													{{ t.TeudaNewNum }}
+												</td>
+											</ng-container>
 											<td class="report-table__table-body-name" *ngIf="canEditTeuda">
 												<button
 													(click)="EditTeuda(t.TeudaNewNum, t.TeudaNum, index)"
@@ -584,22 +584,24 @@
 													<span>ערוך</span>
 												</button>
 											</td>
-											<td class="report-table__table-body-name clickable client-name" (click)="openClientCardPopup(t)">{{ t.Client_Name }}</td>
-											<td class="report-table__table-body-name clickable client-name" *ngIf="hasClientIdColumn" (click)="openClientCardPopup(t)">{{ t[clientIdKey] }}</td>
-											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">
+											<ng-container *ngIf="!hideDashboardMainHeaders['Client_Name']">
+												<td class="report-table__table-body-name clickable client-name" (click)="openClientCardPopup(t)">{{ t.Client_Name }}</td>
+												<td class="report-table__table-body-name clickable client-name" *ngIf="hasClientIdColumn" (click)="openClientCardPopup(t)">{{ t[clientIdKey] }}</td>
+											</ng-container>
+											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm && !hideDashboardMainHeaders['AgentID']">
 												{{ allAgentsRecord[t.AgentID] ? allAgentsRecord[t.AgentID].AgentID + ' - ' + allAgentsRecord[t.AgentID].UserName : t.AgentID }}
 											</td>
 											<!-- ! Do not change number to currency. Yaron wants to keep it as number. 14/11/22 -->
-											<td class="report-table__table-body-quantity" dir="ltr">{{ t.TeudaTotalSum | number : '1.0-2' }}</td>
-											<td class="report-table__table-body-quantity" *ngIf="hasTeudaProfitColumn">{{ t.TeudaProfit }}</td>
-											<td class="report-table__table-body-quantity">
+											<td class="report-table__table-body-quantity" dir="ltr" *ngIf="!hideDashboardMainHeaders['TeudaTotalSum']">{{ t.TeudaTotalSum | number : '1.0-2' }}</td>
+											<td class="report-table__table-body-quantity" *ngIf="hasTeudaProfitColumn && !hideDashboardMainHeaders['TeudaProfit']">{{ t.TeudaProfit }}</td>
+											<td class="report-table__table-body-quantity" *ngIf="!hideDashboardMainHeaders['TeudaShowDate']">
 												{{ t.TeudaShowDate.toString().slice(0, 2) }}.{{ t.TeudaShowDate.toString().slice(3, 5) }}.{{ t.TeudaShowDate.toString().slice(6, 10) }}
 											</td>
-											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">{{ t.TeudaShowTime }}</td>
+											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm && !hideDashboardMainHeaders['TeudaShowTime']">{{ t.TeudaShowTime }}</td>
 											<td class="report-table__table-body-quantity" *ngIf="hasTeudaSupplyDateColumn && !isTeudotForConfirm">
 												{{ t.SupplyDate ? (t.SupplyDate | date : 'dd.MM.yyyy') : t.TeudaSupplyDate }}
 											</td>
-											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">
+											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm && !hideDashboardMainHeaders['TotalLines']">
 												<ng-container *ngIf="hasTotalPacksColumn; else totalLinesBlock">
 													{{ t.TotalPacks || 0 }}
 												</ng-container>
@@ -607,8 +609,8 @@
 													{{ t.TotalLines }}
 												</ng-template>
 											</td>
-											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">{{ t.TeudaTypeName }}</td>
-											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm">{{ t.TeudaStatus || t.Status }}</td>
+											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm && !hideDashboardMainHeaders['TeudaTypeName']">{{ t.TeudaTypeName }}</td>
+											<td class="report-table__table-body-quantity" *ngIf="!isTeudotForConfirm && !hideDashboardMainHeaders['TeudaStatus']">{{ t.TeudaStatus || t.Status }}</td>
 											<td class="report-table__table-body-quantity" (click)="openMapWithTeudaMarker(t)" *ngIf="hasTeudaDeliveryCityColumn && !isTeudotForConfirm">
 												{{ t.TeudaDeliveryCity }} <span *ngIf="t.hasCoordinates">📍</span>
 											</td>
@@ -622,13 +624,20 @@
 												בחר משאית
 											</td>
 											<td class="report-table__table-body-quantity" *ngIf="SeeTrucks === '1' && t.TruckNum !== '' && !isTeudotForConfirm" style="color: green">{{ t.TruckNum }}</td>
-											<td class="report-table__table-body-quantity ERP" *ngIf="!isTeudotForConfirm" [ngStyle]="{ color: t.TuedaErpDocNum && t.TeudaStatus === 1 ? '#36c836' : 'initial' }">
+											<td
+												class="report-table__table-body-quantity ERP"
+												*ngIf="!isTeudotForConfirm && !hideDashboardMainHeaders['TuedaErpDocNum']"
+												[ngStyle]="{ color: t.TuedaErpDocNum && t.TeudaStatus === 1 ? '#36c836' : 'initial' }"
+											>
 												{{ t.TuedaErpDocNum }}
 											</td>
-											<td class="report-table__table-body-quantity" *ngIf="(SeeTrucks !== '1' || (SeeTrucks === '1' && t.TruckNum === '')) && !isTeudotForConfirm">
+											<td
+												class="report-table__table-body-quantity"
+												*ngIf="(SeeTrucks !== '1' || (SeeTrucks === '1' && t.TruckNum === '')) && !isTeudotForConfirm && !hideDashboardMainHeaders['input']"
+											>
 												<input type="checkbox" style="height: 20px; width: 20px" (change)="OrderChecked(t.TeudaNum, t.TeudaTotalSum)" />
 											</td>
-											<td class="report-table__table-body-quantity" *ngIf="isActualAdmin">
+											<td class="report-table__table-body-quantity" *ngIf="isActualAdmin && !hideDashboardMainHeaders['TeudotForConfirm']">
 												<div class="dashboard-tables__table-button" *ngIf="t.Status === 2 && LoaingConfirm === false" (click)="AdminConfirmOrder(t.TeudaNum)" style="color: #38d88b">
 													הגדר
 												</div>

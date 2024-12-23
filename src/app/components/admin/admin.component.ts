@@ -47,31 +47,11 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	windowWidth = innerWidth;
 
-	hasAgentSalesProductsQuantitiesDates = false;
-
-	hasAgentSalesOrdersQuantitiesDates = false;
-
-	hasBrandsTablesAndQuery = false;
-
-	hasInvoiceQuery = false;
-
-	hasUndeliveredEndpoint = false;
-
-	hasAllocations = false;
-
 	hasAgentGvia = this._agentGvia.hasAgentGvia;
 
-	hasAlerts = false;
+	hasSpecials = ['1', '2', '3'].includes(this._ss.CustomerInformation.HasSpecials);
 
-	hasConcentratedSales = false;
-
-	hasYaadGvia = false;
-
-	hasSpecials = false;
-
-	hasClientWalkOrder = false;
-
-	hasNotFulfilled = false;
+	adminReportsAvailable = this._ss.adminReportsAvailable;
 
 	hiddenReports: Record<string, boolean> = {};
 
@@ -85,8 +65,6 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	hasClientGroupsSalesReport = this._ss.CustomerInformation.ClientGroupsSalesReport === '1';
 
-	hasDohotBizoimSales = true;
-
 	readonly hasReceipts = this._receipts.hasReceipts;
 
 	readonly isDevelopment = environment.development;
@@ -98,6 +76,8 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 		{ path: 'admin-manage-company', text: 'ניהול חברה' },
 	].map(item => ({ ...item, icon: 'performence' }));
 
+	// TODO instead of fetching on every entry, fetch once and store in service in case value is type 'null'
+	// Also, reset state when refreshing customer information.
 	endpointArray = [
 		'/mobil/reports/get-agent-sales',
 		'/mobil/reports/get-agent-orders',
@@ -158,17 +138,17 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 		// if agentGvia false, doesn't reach last part of array
 		Promise.allSettled(fetchArray).then(
 			([getAgentSales, getAgentSalesOrders, hasBrands, dailyInvoices, allocations, undelivered, alerts, concentrated, yaadGvia, clientWalkOrder, notFulfilled, agentGvia]) => {
-				if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === GENERAL_BAD_REQUEST) this.hasAgentSalesProductsQuantitiesDates = true;
-				if (getAgentSalesOrders.status === 'fulfilled' && getAgentSalesOrders.value.status === GENERAL_BAD_REQUEST) this.hasAgentSalesOrdersQuantitiesDates = true;
-				if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.hasBrandsTablesAndQuery = true;
-				if (dailyInvoices.status === 'fulfilled' && dailyInvoices.value.status === GENERAL_BAD_REQUEST) this.hasInvoiceQuery = true;
-				if (undelivered.status === 'fulfilled' && undelivered.value.ok) this.hasUndeliveredEndpoint = true;
-				if (concentrated.status === 'fulfilled' && concentrated.value.ok) this.hasConcentratedSales = true;
+				if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === GENERAL_BAD_REQUEST) this.adminReportsAvailable.agentSalesProductsQuantitiesDates = true;
+				if (getAgentSalesOrders.status === 'fulfilled' && getAgentSalesOrders.value.status === GENERAL_BAD_REQUEST) this.adminReportsAvailable.agentSalesOrdersQuantitiesDates = true;
+				if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.adminReportsAvailable.brandsTablesAndQuery = true;
+				if (dailyInvoices.status === 'fulfilled' && dailyInvoices.value.status === GENERAL_BAD_REQUEST) this.adminReportsAvailable.invoiceQuery = true;
+				if (undelivered.status === 'fulfilled' && undelivered.value.ok) this.adminReportsAvailable.undeliveredEndpoint = true;
+				if (concentrated.status === 'fulfilled' && concentrated.value.ok) this.adminReportsAvailable.concentratedSales = true;
 
 				if (allocations.status === 'fulfilled' && allocations.value.ok) {
 					allocations.value.json().then(bod => {
 						if (bod.recordset?.[0]?.res === 1) {
-							this.hasAllocations = true;
+							this.adminReportsAvailable.allocations = true;
 						}
 					});
 				}
@@ -187,7 +167,7 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 				if (alerts.status === 'fulfilled' && alerts.value.ok) {
 					alerts.value.json().then(bod => {
 						if (bod.recordset?.[0]?.res === 1) {
-							this.hasAlerts = true;
+							this.adminReportsAvailable.alerts = true;
 						}
 					});
 				}
@@ -195,7 +175,7 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 				if (yaadGvia.status === 'fulfilled' && yaadGvia.value.ok) {
 					yaadGvia.value.json().then(bod => {
 						if (bod.recordset?.[0]?.res === 1) {
-							this.hasYaadGvia = true;
+							this.adminReportsAvailable.yaadGvia = true;
 						}
 					});
 				}
@@ -203,21 +183,19 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 				if (clientWalkOrder.status === 'fulfilled' && clientWalkOrder.value.ok) {
 					clientWalkOrder.value.json().then(bod => {
 						if (bod.recordset?.[0]?.res === 1) {
-							this.hasClientWalkOrder = true;
+							this.adminReportsAvailable.clientWalkOrder = true;
 						}
 					});
 				}
 				if (notFulfilled.status === 'fulfilled' && notFulfilled.value.ok) {
 					notFulfilled.value.json().then(bod => {
 						if (bod.recordset?.[0]?.res === 1) {
-							this.hasNotFulfilled = true;
+							this.adminReportsAvailable.notFulfilled = true;
 						}
 					});
 				}
 			},
 		);
-
-		this.hasSpecials = ['1', '2', '3'].includes(this._ss.CustomerInformation.HasSpecials);
 
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
