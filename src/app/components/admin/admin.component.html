@@ -41,7 +41,7 @@
 
 						<div
 							class="report-dashboard__item report-dashboard__item_products col"
-							*ngIf="hasInvoiceQuery && !hiddenReports['daily-invoices-admin']"
+							*ngIf="adminReportsAvailable.invoiceQuery && !hiddenReports['daily-invoices-admin']"
 							(click)="router.navigate(['daily-invoices-admin'])"
 						>
 							<div class="report-dashboard__item-photo image">
@@ -77,7 +77,7 @@
 
 						<div
 							class="report-dashboard__item report-dashboard__item_products col"
-							*ngIf="hasUndeliveredEndpoint && !hiddenReports['admin-bizoa-teudot-undelivered']"
+							*ngIf="adminReportsAvailable.undeliveredEndpoint && !hiddenReports['admin-bizoa-teudot-undelivered']"
 							(click)="checkIfHasMultipleCompanys('admin-bizoa-teudot-undelivered')"
 						>
 							<div class="report-dashboard__item-photo image">
@@ -195,7 +195,7 @@
 
 						<div
 							class="report-dashboard__item report-dashboard__item_products col"
-							*ngIf="hasBrandsTablesAndQuery && !hiddenReports['reports/brands-admin']"
+							*ngIf="adminReportsAvailable.brandsTablesAndQuery && !hiddenReports['reports/brands-admin']"
 							(click)="router.navigate(['reports/brands-admin'])"
 						>
 							<div class="report-dashboard__item-photo image">
@@ -236,7 +236,7 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
 							(click)="router.navigate(['reports', 'agent-sales-products-quantities-admin'])"
-							*ngIf="hasAgentSalesProductsQuantitiesDates && !hiddenReports['reports/agent-sales-products-quantities-admin']"
+							*ngIf="adminReportsAvailable.agentSalesProductsQuantitiesDates && !hiddenReports['reports/agent-sales-products-quantities-admin']"
 						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
@@ -247,7 +247,7 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
 							(click)="router.navigate(['reports', 'agent-sales-orders-quantities-admin'])"
-							*ngIf="hasAgentSalesOrdersQuantitiesDates && !hiddenReports['reports/agent-sales-orders-quantities-admin']"
+							*ngIf="adminReportsAvailable.agentSalesOrdersQuantitiesDates && !hiddenReports['reports/agent-sales-orders-quantities-admin']"
 						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
@@ -276,7 +276,7 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
 							(click)="router.navigate(['admin', 'allocation-per-agent'])"
-							*ngIf="hasAllocations && !hiddenReports['admin/allocation-per-agent']"
+							*ngIf="adminReportsAvailable.allocations && !hiddenReports['admin/allocation-per-agent']"
 						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
@@ -294,7 +294,7 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
 							(click)="router.navigate(['reports', 'yaad-gvia-admin'])"
-							*ngIf="hasYaadGvia && !hiddenReports['reports/yaad-gvia-admin']"
+							*ngIf="adminReportsAvailable.yaadGvia && !hiddenReports['reports/yaad-gvia-admin']"
 						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
@@ -305,7 +305,7 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
 							(click)="router.navigate(['admin', 'manage-alerts'])"
-							*ngIf="hasAlerts && !hiddenReports['admin/manage-alerts']"
+							*ngIf="adminReportsAvailable.alerts && !hiddenReports['admin/manage-alerts']"
 						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
@@ -316,7 +316,7 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
 							(click)="router.navigate(['admin', 'client-walk-order'])"
-							*ngIf="hasClientWalkOrder && !hiddenReports['admin/client-walk-order']"
+							*ngIf="adminReportsAvailable.clientWalkOrder && !hiddenReports['admin/client-walk-order']"
 						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
@@ -337,7 +337,7 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
 							(click)="router.navigate(['reports', 'concentrated-agent-sales-products-quantities-admin'])"
-							*ngIf="hasConcentratedSales && !hiddenReports['reports/concentrated-agent-sales-products-quantities-admin']"
+							*ngIf="adminReportsAvailable.concentratedSales && !hiddenReports['reports/concentrated-agent-sales-products-quantities-admin']"
 						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
@@ -357,7 +357,7 @@
 						<div
 							class="report-dashboard__item report-dashboard__item_performence col"
 							(click)="router.navigate(['reports', 'open-orders-admin'])"
-							*ngIf="hasNotFulfilled && !hiddenReports['reports/open-orders-admin']"
+							*ngIf="adminReportsAvailable.notFulfilled && !hiddenReports['reports/open-orders-admin']"
 						>
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
@@ -374,11 +374,7 @@
 							</div>
 							<span class="report-dashboard__item-text">מכירות לקוחות לפי קבוצה</span>
 						</div>
-						<div
-							class="report-dashboard__item report-dashboard__item_performence col"
-							(click)="router.navigate(['admin-bizoa-sales'])"
-							*ngIf="hasDohotBizoimSales && !hiddenReports['admin-bizoa-sales']"
-						>
+						<div class="report-dashboard__item report-dashboard__item_performence col" (click)="router.navigate(['admin-bizoa-sales'])" *ngIf="!hiddenReports['admin-bizoa-sales']">
 							<div class="report-dashboard__item-photo image">
 								<img src="/assets/images/report/performence-icon.svg" alt="photo" />
 							</div>

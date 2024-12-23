@@ -208,6 +208,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	totalTeudaProfit = 0;
 	showTotalTeudaProfitFromNumOfItems = 0;
 
+	hasGetAgentOrdersNextQuery = this._ss.hasGetAgentOrdersNextQuery;
+
 	shouldChangeBackgroundBasedOnTeudaProfit = false;
 
 	timeoutID: number;

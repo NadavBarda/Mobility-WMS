@@ -95,6 +95,7 @@ import { DailyOrder } from '../Interfaces/order';
 import { MFAResponse, MFA_BYPASS_PASSWORD } from '../Interfaces/MFA-responses';
 import { FormattedLog } from '../Utility/FormattedConsole';
 import { Gvia } from './agent-gvia.service';
+import { SinonFakeTimersConfig } from 'cypress/types/sinon';
 
 type RequestArguementsWithBody = { path: string; body: Record<string, any>; params?: HttpParams };
 type RequestArguementsWithoutBody = { path: string; params?: HttpParams };
@@ -322,29 +323,46 @@ export class StoreService {
 
 	canLeaveTeudaPage = true;
 
-	get = <TResponse = any>(path: string, params = new HttpParams()) =>
-		this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, { params });
-
-	delete = <TResponse = any>(path: string, params = new HttpParams()) =>
-		this.http.delete<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, { params });
-
-	post = <TResponse = any>(path: string, body: Record<string, any>, params = new HttpParams()) =>
-		this.http.post<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, body, { params });
-
-	put = <TResponse = any>(path: string, body: Record<string, any>, params = new HttpParams()) =>
-		this.http.put<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, body, { params });
-
-	patch = <TResponse = any>(path: string, body: Record<string, any>, params = new HttpParams()) =>
-		this.http.patch<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, body, { params });
-
-	getMock = <TResponse = any>(path: string, params = new HttpParams()) => {
-		FormattedLog.log({ area: 'StoreService', message: `Mock API call to ${path}/mock` });
-		return this.http.get<ResponseFromExpress<TResponse>>(`${this.environmentMockApiUrl}/${(path[0] === '/' ? path.slice(1) : path) + '/mock'}`, { params });
+	adminReportsAvailable = {
+		agentSalesProductsQuantitiesDates: null,
+		agentSalesOrdersQuantitiesDates: null,
+		brandsTablesAndQuery: null,
+		invoiceQuery: null,
+		undeliveredEndpoint: null,
+		allocations: null,
+		alerts: null,
+		concentratedSales: null,
+		yaadGvia: null,
+		specials: null,
+		clientWalkOrder: null,
+		notFulfilled: null,
 	};
 
-	postMock = <TResponse = any>(path: string, body: Record<string, any>, params = new HttpParams()) => {
+	// TODO keep state in service instead of fetching again every entry
+	hasGetAgentOrdersNextQuery: boolean | null = null;
+
+	get = <T = any>(path: string, params = new HttpParams()) => this.http.get<ResponseFromExpress<T>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, { params });
+
+	delete = <T = any>(path: string, params = new HttpParams()) =>
+		this.http.delete<ResponseFromExpress<T>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, { params });
+
+	post = <T = any>(path: string, body: Record<string, any>, params = new HttpParams()) =>
+		this.http.post<ResponseFromExpress<T>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, body, { params });
+
+	put = <T = any>(path: string, body: Record<string, any>, params = new HttpParams()) =>
+		this.http.put<ResponseFromExpress<T>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, body, { params });
+
+	patch = <T = any>(path: string, body: Record<string, any>, params = new HttpParams()) =>
+		this.http.patch<ResponseFromExpress<T>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, body, { params });
+
+	getMock = <T = any>(path: string, params = new HttpParams()) => {
 		FormattedLog.log({ area: 'StoreService', message: `Mock API call to ${path}/mock` });
-		return this.http.post<ResponseFromExpress<TResponse>>(`${this.environmentMockApiUrl}/${(path[0] === '/' ? path.slice(1) : path) + '/mock'}`, body, { params });
+		return this.http.get<ResponseFromExpress<T>>(`${this.environmentMockApiUrl}/${(path[0] === '/' ? path.slice(1) : path) + '/mock'}`, { params });
+	};
+
+	postMock = <T = any>(path: string, body: Record<string, any>, params = new HttpParams()) => {
+		FormattedLog.log({ area: 'StoreService', message: `Mock API call to ${path}/mock` });
+		return this.http.post<ResponseFromExpress<T>>(`${this.environmentMockApiUrl}/${(path[0] === '/' ? path.slice(1) : path) + '/mock'}`, body, { params });
 	};
 
 	// Unused
@@ -357,7 +375,7 @@ export class StoreService {
 	//===========================================================================================================================================>
 
 	isConnectionFastEnough() {
-		const downlink = window.navigator['connection']?.['downlink'];
+		const downlink = window.navigator.connection?.['downlink'];
 		return downlink == null ? downlink > 0.5 : true;
 	}
 
@@ -1976,6 +1994,12 @@ export class StoreService {
 		const params = new HttpParams({ fromObject: input });
 
 		return this.get<ProductsMinimumQuantity>(`mobil/products-minimum-quantity`, params);
+	}
+
+	resetAdminReports() {
+		for (const key in this.adminReportsAvailable) {
+			this.adminReportsAvailable[key] = null;
+		}
 	}
 
 	createAllProductsDictionary() {
