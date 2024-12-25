@@ -2202,7 +2202,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	FilterProductName() {
 		if (this._ss.BackToProductsFromTeuda) return;
 
-		const createRegEx = () => /[\/rx+\-*."]/g;
+		const createRegEx = () => /[\/ryx+\-*."]/g;
 
 		for (let x = 0; x < this.AllProductsSearch.length; x++) {
 			const product = this.AllProductsSearch[x] as ProductWithFilters;

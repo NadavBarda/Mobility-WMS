@@ -89,6 +89,8 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	isPopupOpen = false;
 	selectedActive: Active | ActiveWithCustomFields | null = null;
 
+	hasAtLeastOneActiveWithCustomFieldsAndClientName = false;
+
 	windowWidth = innerWidth;
 
 	shouldFilterByClient = this.acr.snapshot.queryParams['clientid'];
@@ -242,6 +244,8 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 						hashTables.Dates.add(client.CreateDate.toString().slice(0, 10));
 						hashTables.Names[client.ClientID] = client.ClientName ?? client.Client_Name ?? '';
 					}
+
+					this.hasAtLeastOneActiveWithCustomFieldsAndClientName = this.AllClientsSearch.some(client => this.isActiveWithCustomFields(client) && client.string.clientName);
 
 					this.Agents = Object.entries(hashTables.Agents).map(([AgentID, UserName]) => ({ AgentID, UserName }));
 					this.Dates = [...hashTables.Dates].sort((a, b) => new Date(translateDateForWebISO(a)).getTime() - new Date(translateDateForWebISO(b)).getTime());
