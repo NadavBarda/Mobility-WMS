@@ -172,6 +172,7 @@ export class LikutService {
 	filters$ = new BehaviorSubject<string[]>([]);
 	filters2$ = new BehaviorSubject<string[]>([]);
 	filterFormControl = new FormControl<string[]>([], { nonNullable: true });
+	// TODO refactor to remove shareReplay, it can cause memory leaks
 	filterFormControl$: Observable<string[]> = this.filterFormControl.valueChanges.pipe(startWith([]), shareReplay(1));
 
 	taskAssignmentPopupDateChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newDate: string }>();
@@ -462,6 +463,7 @@ export class LikutService {
 		let body: LikutMekabelFinishBody[];
 
 		const teudotArray = Object.values(this.likutMekabelOpenedState.main.rows);
+		const rowsWithWarehouseSelected = this.likutWarehouseFormGroup.value;
 
 		body = teudotArray.map(likut => ({
 			table: 'sub',
@@ -475,6 +477,8 @@ export class LikutService {
 			PriceOut: likut.PriceOut || 0,
 			TeudaPackQtyKabala: likut.TeudaPackQtyKabala || 0,
 			TeudaQtyKabala: likut.TeudaQtyKabala || 0,
+			TeudaLineNum: likut.TeudaLineNum,
+			Warehouse: rowsWithWarehouseSelected[this.getLineIdentifier(likut)] || '',
 		}));
 
 		const { clientid, doctype, refrenceNumber, status } = this.likutMekabelOpenedState.main;
@@ -836,6 +840,10 @@ export class LikutService {
 	addMekabelWarehouseControl(likut: LikutKabalaSubSQL) {
 		const identifier = this.getLineIdentifier(likut);
 		this.likutWarehouseFormGroup.addControl(identifier, this.fb.control(null));
+	}
+
+	getRowsWithWarehouseSelected(): string[] {
+		return Object.keys(this.likutWarehouseFormGroup.value).filter(key => this.likutWarehouseFormGroup.value[key]);
 	}
 
 	createSfiraOpenedLikutState(): typeof this.likutOpenedNewRoutesState.task & { teudanum: string; teudaType: number } {

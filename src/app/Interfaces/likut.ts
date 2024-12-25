@@ -336,6 +336,8 @@ export interface LikutMekabelFinishBodySubTable {
 	ItemRemark: string;
 	Eitur: string;
 	ProductId: string;
+	Warehouse: string;
+	TeudaLineNum: number;
 }
 export type LikutMekabelFinishBodySubTableForNewTask = LikutKabalaSubSQL & {
 	table: 'sub';

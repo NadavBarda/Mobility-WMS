@@ -3,7 +3,7 @@ import { TruckDistributionPath, TruckDistributionSubSQL } from 'src/app/Interfac
 import { TruckLoadingPath, TruckLoadingSubSQL } from 'src/app/Interfaces/truck-loading';
 import { SubAppModes } from '../likut-clients/likut-clients.component';
 
-type LineIdentifierOptions = {
+export type LineIdentifierOptions = {
 	[K in SubAppModes]: {
 		mode: K;
 		task: K extends TruckDistributionPath
@@ -31,7 +31,7 @@ export function getLineIdentifier(options: LineIdentifierOptions): string {
 			return `${likutTask.ProductId}-${likutTask.TeudaNum}-${likutTask.TeudaLineNum}`;
 		case 'likut-mekabel':
 			const { task: likutMekabelTask } = options;
-			return `${likutMekabelTask.ProductId}`;
+			return `${likutMekabelTask.TeudaNum}-${likutMekabelTask.TeudaLineNum}`;
 		case 'reclamation-rallyance':
 			return '';
 		default:

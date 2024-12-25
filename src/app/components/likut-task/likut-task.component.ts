@@ -10,7 +10,7 @@ import { Product2 } from '@interfaces/all-products';
 import { generateDummyBarcodeFromDefinition, LikutScanService } from '@services/likut-scan.service';
 import { DuplicationError, IllegalActionError, IllegalStateError, ValidationError } from '@utils/Errors';
 import { compress, decompress } from 'lz-string';
-import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan, take, merge } from 'rxjs';
+import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan, take, merge, switchMap, catchError, of, throwError } from 'rxjs';
 import { LikutSubSQL, LikutKabalaSubSQL, LikutProductBarcodeWithDefinition, scanHistoryOriginSource, LStatusesDict } from '@interfaces/likut';
 import { AllProducts } from '@interfaces/SQL-morning-responses';
 import { TruckDistributionSubOpened, TruckDistributionSubSQL } from '@interfaces/truck-distribution';
@@ -49,7 +49,7 @@ export type LikutProductDisplayNewRoute = ProductDisplayBase & {
 	quantitiesMatchOrExceed?: boolean;
 };
 
-export type LikutMekabelDisplay = { likut: LikutKabalaSubSQL; opened?: boolean; matchesSearch?: boolean; taskIdentifier: string; quantitiesMatchOrExceed?: boolean };
+export type LikutMekabelDisplay = { likut: LikutKabalaSubSQL; opened?: boolean; matchesSearch?: boolean; taskIdentifier: string; quantitiesMatchOrExceed?: boolean; anyQuantities?: boolean };
 
 @Component({
 	selector: 'app-likut-task',
@@ -95,6 +95,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	checkboxState: { [productIDAndTeudaNumAndLineNum: string]: boolean } = {};
 	validQuantitiesState: { [productIDAndTeudaNumAndLineNum: string]: boolean } = {};
+
+	lineIdentifier = getLineIdentifier;
 
 	clientName: string;
 
@@ -228,6 +230,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				let totalQuantity = product.likut.TeudaQtyKabala;
 				let totalPackQuantity = product.likut.TeudaPackQtyKabala;
 				const scans = totalScansDict[this._likutScan.getTaskIdentifierForScan(product.likut)];
+				product.anyQuantities = totalQuantity > 0 || totalPackQuantity > 0;
 				if (!scans) {
 					product.quantitiesMatchOrExceed = totalQuantity >= product.likut.TeudaQty && totalPackQuantity >= product.likut.TeudaPackQty;
 					return product;
@@ -237,6 +240,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					totalQuantity += scan.qty;
 					totalPackQuantity += scan.packQty;
 				}
+				product.anyQuantities ||= totalQuantity > 0 || totalPackQuantity > 0;
 
 				if (product.likut.TeudaPackQty) {
 					product.quantitiesMatchOrExceed = totalPackQuantity >= product.likut.TeudaPackQty;
@@ -1152,8 +1156,40 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					return;
 				}
 				if (this.isLikutMekabelReturnTeudaType) {
-					// all products with quantities must have warehouse selected
-					// const rowsWithQuantities = [];
+					// if product has quantities, it must have a warehouse selected, otherwise it must not have a warehouse selected
+					const rowsWithWarehouseSelected = new Set(this._likut.getRowsWithWarehouseSelected());
+
+					this.likutMekabelDisplayWithScans$
+						.pipe(
+							map(rows =>
+								rows.find(row => {
+									const hasQuantities = row.anyQuantities;
+									const hasWarehouse = rowsWithWarehouseSelected.has(row.taskIdentifier);
+									if (hasQuantities) {
+										return !hasWarehouse;
+									}
+									return hasWarehouse;
+								}),
+							),
+							switchMap(rowMissingWarehouseOrQuantity => {
+								if (rowMissingWarehouseOrQuantity) {
+									const index = this.likutMekabelDisplay$.value.findIndex(display => display === rowMissingWarehouseOrQuantity);
+									this.virtualScroll.scrollToIndex(index);
+									return throwError(() => new Error('Missing warehouse or quantity'));
+								}
+								return of(null);
+							}),
+							takeUntil(this.destroy$),
+						)
+						.subscribe({
+							next: () => {
+								this._router.navigate(['likut', 'finish', 'mekabel']);
+							},
+							error: () => {
+								alert('יש לבחור מחסן לכל המוצרים עם כמויות');
+							},
+						});
+					return;
 				}
 				this._router.navigate(['likut', 'finish', 'mekabel']);
 				return;
