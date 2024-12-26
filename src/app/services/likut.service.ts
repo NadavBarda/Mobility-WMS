@@ -168,6 +168,7 @@ export class LikutService {
 	likutMekabelWarehouses$ = new BehaviorSubject<MekabelWarehouse[]>([]);
 
 	likutWarehouseFormGroup: FormGroup;
+	likutCheckboxStateFormGroup: FormGroup;
 
 	filters$ = new BehaviorSubject<string[]>([]);
 	filters2$ = new BehaviorSubject<string[]>([]);
@@ -584,6 +585,7 @@ export class LikutService {
 		};
 
 		this.likutWarehouseFormGroup = this.fb.group({});
+		this.likutCheckboxStateFormGroup = this.fb.group({});
 	}
 
 	private getLikutUsersForKanban() {
@@ -827,6 +829,15 @@ export class LikutService {
 		}
 		this.likutMekabelWarehouses$.next(JSON.parse(decompress(warehouses)));
 	}
+	refreshLikutCheckboxStateFormGroup() {
+		let taskSub: Array<LikutKabalaSubSQL | LikutSubSQL> = this.likutOpenedNewRoutesState.sub;
+		if (this.isMekabel) taskSub = this.likutMekabelOpenedState.main.rows;
+		const groupFromRows = taskSub.reduce((p, c) => {
+			p[this.getLineIdentifier(c)] = this.fb.control(false);
+			return p;
+		}, {});
+		this.likutCheckboxStateFormGroup = this.fb.group(groupFromRows);
+	}
 
 	refreshMekabelWarehouseFormGroup() {
 		if (!this.isMekabel) return;
@@ -840,6 +851,11 @@ export class LikutService {
 	addMekabelWarehouseControl(likut: LikutKabalaSubSQL) {
 		const identifier = this.getLineIdentifier(likut);
 		this.likutWarehouseFormGroup.addControl(identifier, this.fb.control(null));
+	}
+
+	addCheckboxControl(likut: LikutKabalaSubSQL | LikutSubSQL) {
+		const identifier = this.getLineIdentifier(likut);
+		this.likutCheckboxStateFormGroup.addControl(identifier, this.fb.control(false));
 	}
 
 	getRowsWithWarehouseSelected(): string[] {
