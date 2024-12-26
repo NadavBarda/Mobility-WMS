@@ -1014,6 +1014,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 				this.AllOrderProfitWithBonus += order.CPPTotalRowWithBonus = totalQtyWithBonus * order.CPP;
 				const rowProfitCalc = (1 - order.CPPTotalRowWithBonus / order.TeudaTotalRow) * 100;
 				order.RowProfitWithBonus = isFinite(rowProfitCalc) ? rowProfitCalc : rowProfitCalc < 0 ? -100 : 1000;
+				order.RowProfitWithBonus = formatDecimalStringOrNumberToMaxThree(order.RowProfitWithBonus);
 			}
 			if (this._ss.CustomerInformation.CopyRemark === '1') {
 				this.HearaNewOrder = order.TeudaRemark;

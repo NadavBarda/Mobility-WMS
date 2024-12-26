@@ -40,17 +40,22 @@ export function normalizeNumberToMaxThreeDecimal(input: number | string): number
 	return +normalizeNumberToFormattedString(+input, { useGrouping: false, maximumFractionDigits: 3 }) || 0;
 }
 
-function morphNumberToHardLimit(input: number, options: { mode: 'upper' | 'lower'; min: number; max: number }): number {
+function morphNumberToHardLimit(input: number, options: { mode: 'upper' | 'lower' | 'both'; min: number; max: number }): number {
 	const { mode, min, max } = options;
-	if (mode === 'upper') {
-		return Math.min(input, max);
-	}
-	if (mode === 'lower') {
-		return Math.max(input, min);
-	}
 
-	// unreachable
-	return 0;
+	const morph = morphNumberToHardLimit;
+
+	switch (mode) {
+		case 'upper':
+			return Math.min(input, max);
+		case 'lower':
+			return Math.max(input, min);
+		case 'both':
+			return morph(morph(input, { mode: 'upper', min, max }), { mode: 'lower', min, max });
+
+		default:
+			return input || 0;
+	}
 }
 
 export function shouldDisplayDifferentLogo(holiday: HebrewHolidays) {
@@ -304,6 +309,8 @@ export function getDateAsID() {
 		.join('');
 }
 
+// TODO refactor this function. It doesn't seem to do anything useful?
+// current implementation simply returns the input surrounded by the key sent?
 export function groupByKeyOfData<T, K extends keyof T>(input: { data: T[]; keyToGroupBy: K; asRecord?: false }): T[];
 export function groupByKeyOfData<T, K extends keyof T>(input: { data: T[]; keyToGroupBy: K; asRecord: true }): Record<K, T[]>;
 export function groupByKeyOfData<T, K extends keyof T>(input: { data: T[]; keyToGroupBy: K; asRecord?: boolean }): Record<K, T[]> | T[] {
