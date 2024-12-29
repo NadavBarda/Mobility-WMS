@@ -1719,6 +1719,9 @@ export class StoreService {
 		return this.post(`mobil/likut/finish-task-as-mekabel-new-task`, body);
 	}
 
+	finishAndSendLikutSfira(body: LikutFinishBodyNewRoutes[]) {
+		return this.post(`mobil/likut/finish-likut-sfira`, body);
+	}
 	getLikutMekabelByTeudaNumSub(input: { TeudaNum: string; TeudaType: number }) {
 		const { TeudaNum, TeudaType } = input;
 		return this.post<LikutKabalaSubSQL>(`mobil/likut/get-all-sub-for-mekabel`, { TeudaNum, TeudaType });

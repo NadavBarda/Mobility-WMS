@@ -722,10 +722,10 @@ export class LikutService {
 		this.router.navigate(['likut', 'tasks', 'mekabel'], { queryParams: { new: true } });
 	}
 
-	handleGenerateProductDisplayFromAllProducts(input: { product: AllProducts; manuallyAdded: boolean }): LikutProductDisplayNewRoute {
+	handleGenerateProductDisplayFromAllProducts(input: { product: AllProducts; manuallyAdded: boolean; forcedLineNum?: number }): LikutProductDisplayNewRoute {
 		const { TeudaNum, TeudaType, ID } = Object.values(this.likutOpenedNewRoutesState.task.teudot)[0];
-		const { product, manuallyAdded } = input;
-		const TeudaLineNum = this.likutOpenedNewRoutesState.sub.length + 1;
+		const { product, manuallyAdded, forcedLineNum } = input;
+		const TeudaLineNum = forcedLineNum ?? this.likutOpenedNewRoutesState.sub.length + 1;
 		const likutSubID = `${TeudaType}${TeudaNum}${TeudaLineNum}`;
 		return {
 			opened: true,
@@ -919,5 +919,15 @@ export class LikutService {
 			DocNum: 0,
 			DocType: dummyTask.teudaType,
 		};
+	}
+
+	getFirstAvailableTeudaLineNum(mode: 'likut' | 'mekabel'): number {
+		const lineNums = new Set<number>(mode === 'likut' ? this.likutOpenedNewRoutesState.sub.map(sub => sub.TeudaLineNum) : this.likutMekabelOpenedState.main.rows.map(row => row.TeudaLineNum));
+
+		let i = 1;
+		while (lineNums.has(i)) {
+			i++;
+		}
+		return i;
 	}
 }

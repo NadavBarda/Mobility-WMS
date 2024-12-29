@@ -133,6 +133,7 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 	// isTruckLoading = location.pathname.includes('truck-loading');
 	// isTruckDistribution = location.pathname.includes('truck-distribution');
 	isNewTask = this._acr.snapshot.queryParams['new'] === 'true';
+	canAddItems = true;
 
 	isLikutMekabelOrderTeudaType = this.isLikutMekabel && this._likut.isKabalaTeudaTypeOrder(this._likut.getCurrentTeudaType());
 	isLikutMekabelReturnTeudaType = this.isLikutMekabel && this._likut.isKabalaTeudaTypeReturn(this._likut.getCurrentTeudaType());
@@ -245,7 +246,7 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 
 	taskID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
 
-	private canGoAboveOriginalQuantity = this._likut.canGoOverQuantities || this.isNewTask;
+	private canGoAboveOriginalQuantity = true;
 
 	relevantBarcodeDefinitions: LikutProductBarcodeWithDefinition[] = [];
 	shouldConsiderBarcodeDefinitions = this._ss.CustomerInformation.LikutScanner === '2';
@@ -906,7 +907,7 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 	handleQuantityIncrementOrDecrement(action: 'increment' | 'decrement', quantity: 'single' | 'pack') {
 		const { taskObject, taskCollectedProperty, totalQuantityCollected, totalQuantityOrdered } = this.resolveTaskQuantityParameters({ quantity });
 
-		const canIncrement = totalQuantityCollected < totalQuantityOrdered || this.canGoAboveOriginalQuantity;
+		const canIncrement = true;
 
 		if (action === 'increment') {
 			if (canIncrement) {
@@ -1074,74 +1075,56 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 	async moveToFinishTask() {
 		const subPath = this.pageMode$.value;
 
-		if (
-			!this._likut.isCheckerAgent
-			// && !this.isTruckLoading
-		) {
-			// if (this.isTruckDistribution) {
-			// this._loading.changeLoadingStatuses({ isLoading: true });
-			// }
-			if (this.isLikutMekabel) {
-				if (!this.likutMekabelDisplay$.value.length) {
-					alert('לא ניתן לסיים משימה ללא מוצרים');
-					return;
-				}
-				if (this.isNewTask) {
-					this._router.navigate(['likut', 'finish', 'mekabel'], { queryParams: { new: true } });
-					return;
-				}
-				if (this.isLikutMekabelReturnTeudaType) {
-					// all products with quantities must have warehouse selected
-					// const rowsWithQuantities = [];
-				}
-				this._router.navigate(['likut', 'finish', 'mekabel']);
+		// if (
+		// 	!this._likut.isCheckerAgent
+		// 	// && !this.isTruckLoading
+		// ) {
+		// if (this.isTruckDistribution) {
+		// this._loading.changeLoadingStatuses({ isLoading: true });
+		// }
+		if (this.isLikutMekabel) {
+			if (!this.likutMekabelDisplay$.value.length) {
+				alert('לא ניתן לסיים משימה ללא מוצרים');
 				return;
 			}
-			this._router.navigate([subPath, 'finish']);
+			if (this.isNewTask) {
+				this._router.navigate(['likut', 'finish', 'mekabel'], { queryParams: { new: true } });
+				return;
+			}
+			if (this.isLikutMekabelReturnTeudaType) {
+				// all products with quantities must have warehouse selected
+				// const rowsWithQuantities = [];
+			}
+			this._router.navigate(['likut', 'finish', 'mekabel']);
 			return;
 		}
+		this._router.navigate([subPath, 'finish', 'sfira']);
+		return;
+		// }
 
-		let uncheckedItem = Object.entries(this.checkboxState).find(([_, state]) => !state);
+		// let uncheckedItem = Object.entries(this.checkboxState).find(([_, state]) => !state);
 
-		let array: LikutSubSQL[];
+		// let array: LikutSubSQL[];
 		// let array: (LikutSubSQL | TruckLoadingSubSQL)[];
 
-		if (this.isLikut) {
-			array = this._likut.likutOpenedNewRoutesState.sub.filter(sub => this.allProducts[sub.ProductId]);
-			uncheckedItem = Object.entries(this.checkboxState).find(([productid, state]) => !state && this.allProducts[productid.split(' - ')[0]]);
-		}
+		// if (this.isLikut) {
+		// 	array = this._likut.likutOpenedNewRoutesState.sub.filter(sub => this.allProducts[sub.ProductId]);
+		// 	uncheckedItem = Object.entries(this.checkboxState).find(([productid, state]) => !state && this.allProducts[productid.split(' - ')[0]]);
+		// }
 
 		// if (this.isTruckLoading) {
 		// 	array = this._truckLoading.truckLoadOpened.sub;
 		// }
 
-		if (uncheckedItem || !Object.entries(this.checkboxState).length || Object.entries(this.checkboxState).length !== array.length) {
-			if (this.isLikut && !this.isLocal) {
-				alert(this._text.store.cantFinishAlert);
-				if (uncheckedItem) {
-					this.virtualScroll.scrollToIndex(this.likutProductDisplayNewRoutes$.value.findIndex(prod => prod.product.ProductId === uncheckedItem[0].split(' - ')[0]));
-				}
-				return;
-			}
-
-			// if (this.isTruckLoading) {
-			// 	const passwordInput = prompt(this._text.store.passwordPrompt);
-			// 	let neededPassword = '';
-
-			// 	try {
-			// 		const { Address, City, ClientID } = Object.values(this._truckLoading.truckLoadOpened.task.teudot)[0];
-
-			// 		neededPassword = await this._util.getPasswordPIN({ AgentID: Address + City, CompanyNumber: ClientID });
-			// 	} catch (error) {
-			// 		neededPassword = '';
-			// 	}
-
-			// 	if (passwordInput !== neededPassword) {
-			// 		alert(this._text.store.wrongPassword);
-			// 		return;
-			// 	}
-			// }
-		}
+		// if (uncheckedItem || !Object.entries(this.checkboxState).length || Object.entries(this.checkboxState).length !== array.length) {
+		// 	if (this.isLikut && !this.isLocal) {
+		// 		alert(this._text.store.cantFinishAlert);
+		// 		if (uncheckedItem) {
+		// 			this.virtualScroll.scrollToIndex(this.likutProductDisplayNewRoutes$.value.findIndex(prod => prod.product.ProductId === uncheckedItem[0].split(' - ')[0]));
+		// 		}
+		// 		return;
+		// 	}
+		// }
 
 		this._router.navigate([subPath, 'finish']);
 	}
@@ -1834,10 +1817,11 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 			docID = '';
 
 		if (this.isProductWithLikut(this.currentlyEdittedTask)) {
-			itemID = this.currentlyEdittedTask.likut.ProductId;
-			collected = this.currentlyEdittedTask.likut.LikutQty;
-			collectedPacks = this.currentlyEdittedTask.likut.LikutPackQty;
-			docID = this.currentlyEdittedTask.likut.TeudaNum;
+			const { likut } = this.currentlyEdittedTask;
+			itemID = likut.ProductId;
+			collected = likut.LikutQty;
+			collectedPacks = likut.LikutPackQty;
+			docID = likut.TeudaNum;
 			return { singles, packs, itemID, collected, collectedPacks, docID };
 		}
 
@@ -1948,7 +1932,8 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 	}
 
 	handleAddNewProductToTaskForMelaket(product: AllProducts) {
-		const productDisplay = this._likut.handleGenerateProductDisplayFromAllProducts({ product, manuallyAdded: true });
+		const availableTeudaLineNum = this._likut.getFirstAvailableTeudaLineNum('likut');
+		const productDisplay = this._likut.handleGenerateProductDisplayFromAllProducts({ product, manuallyAdded: true, forcedLineNum: availableTeudaLineNum });
 
 		this._likut.likutOpenedNewRoutesState.sub.push(productDisplay.likut);
 
@@ -2028,13 +2013,11 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 
 	handleDeleteLikutMelaketProduct(product: LikutProductDisplayNewRoute) {
 		//likut-scan
-		this._likut.likutOpenedNewRoutesState.sub = this._likut.likutOpenedNewRoutesState.sub
-			.filter(row => row.TeudaLineNum !== product.likut.TeudaLineNum)
-			.map((row, i) => ({ ...row, TeudaLineNum: +i + 1 }));
+		this._likut.likutOpenedNewRoutesState.sub = this._likut.likutOpenedNewRoutesState.sub.filter(
+			row => getLineIdentifier({ mode: 'likut', task: row }) !== getLineIdentifier({ mode: 'likut', task: product.likut }),
+		);
 		this.likutProductDisplayNewRoutes$.next(
-			this.likutProductDisplayNewRoutes$.value
-				.filter(prod => prod.likut.TeudaLineNum !== product.likut.TeudaLineNum)
-				.map((prod, i) => ({ ...prod, likut: { ...prod.likut, TeudaLineNum: +i + 1 } })),
+			this.likutProductDisplayNewRoutes$.value.filter(prod => getLineIdentifier({ mode: 'likut', task: prod.likut }) !== getLineIdentifier({ mode: 'likut', task: product.likut })),
 		);
 		this.productsAlreadyAddedSet.delete(product.likut.ProductId);
 		this.melaketProductToBeDeleted$.next(null);
