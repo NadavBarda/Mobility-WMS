@@ -44,7 +44,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	_likutScan = inject(LikutScanService);
 	private _alert = inject(AlertService);
 	constructor(
-		private _router: Router,
+		private router: Router,
 		private _fb: FormBuilder,
 		public _ss: StoreService,
 		public _online: OnlineStatusService,
@@ -112,6 +112,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	isTruckLoading = location.pathname.includes('truck-loading');
 	isTruckDistribution = location.pathname.includes('truck-distribution');
 	isNewTask = this._acr.snapshot.queryParams['new'] === 'true';
+	isLikutSfira = location.pathname.includes('sfira');
 
 	isLikutScannerActive = this.isLikut && this._likut.hasScannerBehavior;
 
@@ -244,7 +245,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				// 	const doctypes = localStorage.getItem('LikutMekabelDoctypes');
 				// 	if (!doctypes) {
 				// 		alert('יש לעדכן נתונים כדי להציג סוגי מסמכים');
-				// 		this._router.navigate(['home']);
+				// 		this.router.navigate(['home']);
 				// 		return;
 				// 	}
 				// 	this._likut.likutMekabelDoctypes$.next(JSON.parse(decompress(doctypes)));
@@ -432,11 +433,15 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		this._truckDistribution.resetTruckDistributionState();
 		this._truckDistribution.canLeaveCurrentPage = true;
-		this._router.navigate(['truck-distribution', 'clients']);
+		this.router.navigate(['truck-distribution', 'clients']);
 	}
 
 	decideWhichMethodToUseForSend() {
 		if (this.isSendingOrder) return;
+
+		if (this.isLikutSfira) {
+			this.sendLikutSfira();
+		}
 
 		if (this.isLikutMekabel) {
 			this.sendLikutMekabel();
@@ -562,6 +567,30 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		body = this._likutScan.extendLikutFinishBodyMekabelWithScanTable(body);
 
 		this._ss.finishAndSendLikutMekabelNewTask(body).subscribe({
+			next: res => {
+				this.isSendingOrder = false;
+				if (typeof res === 'string') {
+					alert(this._text.store.couldntPatch);
+					return;
+				}
+				this._likut.resetLikutState();
+				this.orderProcess = true;
+			},
+			error: () => {
+				alert(this._text.store.couldntPatch);
+				this.isSendingOrder = false;
+			},
+		});
+	}
+
+	sendLikutSfira() {
+		const { remarks, name } = this.form.value;
+
+		this.taskStatus = Math.max(Number(this.taskStatus), 1).toString();
+		let body = this._likut.buildLikutFinishWithoutScansPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutStatus);
+		body = this._likutScan.extendLikutFinishBodyWithScanTable(body);
+
+		this._ss.finishAndSendLikutSfira(body).subscribe({
 			next: res => {
 				this.isSendingOrder = false;
 				if (typeof res === 'string') {
@@ -917,12 +946,16 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		this._truckDistribution.canLeaveCurrentPage = true;
 
+		if (this.isLikutSfira) {
+			this.router.navigate(['home']);
+		}
+
 		if (this.isLikutMekabel) {
-			this._router.navigate([pathname, 'clients', 'mekabel']);
+			this.router.navigate([pathname, 'clients', 'mekabel']);
 			return;
 		}
 
-		this._router.navigate([pathname, 'clients']);
+		this.router.navigate([pathname, 'clients']);
 	}
 
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {

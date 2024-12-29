@@ -167,7 +167,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V667.7';
+	VersionNumber = 'V667.8';
 
 	SaveTeudotDohot = null;
 
@@ -1719,6 +1719,9 @@ export class StoreService {
 		return this.post(`mobil/likut/finish-task-as-mekabel-new-task`, body);
 	}
 
+	finishAndSendLikutSfira(body: LikutFinishBodyNewRoutes[]) {
+		return this.post(`mobil/likut/finish-likut-sfira`, body);
+	}
 	getLikutMekabelByTeudaNumSub(input: { TeudaNum: string; TeudaType: number }) {
 		const { TeudaNum, TeudaType } = input;
 		return this.post<LikutKabalaSubSQL>(`mobil/likut/get-all-sub-for-mekabel`, { TeudaNum, TeudaType });

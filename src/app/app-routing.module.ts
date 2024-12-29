@@ -331,6 +331,7 @@ const routes: Routes = [
 					{ path: '', component: LikutFinishComponent },
 					{ path: 'mekabel', component: LikutFinishComponent },
 					{ path: 'mekabel-returns', component: LikutFinishComponent },
+					{ path: 'sfira', component: LikutFinishComponent },
 				],
 			},
 			{
