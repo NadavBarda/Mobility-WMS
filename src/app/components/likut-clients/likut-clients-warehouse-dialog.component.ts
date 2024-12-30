@@ -1,38 +1,33 @@
-import { Component, OnInit, ChangeDetectionStrategy, EventEmitter, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, inject, Inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { map, Observable, startWith } from 'rxjs';
-import { UtilService } from 'src/app/services/util.service';
-import { AlertService } from 'src/app/services/alert.service';
-import { LoadingService } from 'src/app/services/loading.service';
 import { LikutService } from 'src/app/services/likut.service';
-import { TruckLoadingService } from 'src/app/services/truck-loading.service';
-import { TextService } from 'src/app/services/text.service';
-import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
-import { IndexedDBService } from 'src/app/services/indexed-db.service';
-import { AppStyleService } from 'src/app/services/app-style.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { MekabelWarehouse } from 'src/app/Interfaces/likut';
 import { genericSearchingFunction } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 
 @Component({
 	selector: 'app-likut-clients-warehouse-dialog.component',
 	template: `
 		<form [formGroup]="form" (ngSubmit)="(true)" dir="rtl">
 			<div mat-dialog-content style="overflow:initial">
-				<h2>בחר ספק</h2>
-				<mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
-					<mat-label>ספק</mat-label>
-					<input type="text" matInput formControlName="supplier" [matAutocomplete]="auto" />
-					<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnClient">
-						<mat-option *ngFor="let supplier of suppliersSearch$ | async" [value]="supplier" style="direction: rtl">
-							<span style="unicode-bidi: isolate">{{ supplier.ClientId }}</span> - <span style="unicode-bidi: isolate">{{ supplier.Client_Name }}</span>
-						</mat-option>
-					</mat-autocomplete>
-				</mat-form-field>
+				<ng-container *ngIf="!onlyWarehouse">
+					<h2>בחר ספק</h2>
+					<mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
+						<mat-label>ספק</mat-label>
+						<input type="text" matInput formControlName="supplier" [matAutocomplete]="auto" />
+						<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnClient">
+							<mat-option *ngFor="let supplier of suppliersSearch$ | async" [value]="supplier" style="direction: rtl">
+								<span style="unicode-bidi: isolate">{{ supplier.ClientId }}</span> - <span style="unicode-bidi: isolate">{{ supplier.Client_Name }}</span>
+							</mat-option>
+						</mat-autocomplete>
+					</mat-form-field>
+				</ng-container>
 				<ng-container *ngIf="warehouses.length > 1">
 					<h2>בחר מחסן</h2>
 					<mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
@@ -57,14 +52,12 @@ import { environment } from 'src/environments/environment';
 })
 export class LikutClientsWarehouseDialogComponent implements OnInit {
 	_ss = inject(StoreService);
-	_fb = inject(FormBuilder);
-	router = inject(Router);
+	private _fb = inject(FormBuilder);
+	private router = inject(Router);
 	_likut = inject(LikutService);
-	_truckLoading = inject(TruckLoadingService);
-	_truckDistribution = inject(TruckDistributionService);
-	_text = inject(TextService);
+	private dialogRef = inject(MatDialogRef<LikutClientsWarehouseDialogComponent>);
 
-	constructor() {}
+	constructor(@Inject(MAT_DIALOG_DATA) private data: { onlyWarehouse?: boolean }) {}
 
 	warehousesExample: MekabelWarehouse[] = [
 		{ WarehouseId: '1', WarehouseName: 'מחסן 1' },
@@ -81,23 +74,29 @@ export class LikutClientsWarehouseDialogComponent implements OnInit {
 		supplier: [<AllClients>null, Validators.required],
 	});
 
-	ngOnInit() {
-		const clients = localStorage.getItem('AllClients');
+	onlyWarehouse = this.data.onlyWarehouse;
 
-		if (!clients) {
-			alert('יש לעדכן נתונים כדי להציג לקוחות');
-			this.router.navigate(['home']);
+	ngOnInit() {
+		if (!this.onlyWarehouse) {
+			const clients = localStorage.getItem('AllClients');
+
+			if (!clients) {
+				alert('יש לעדכן נתונים כדי להציג לקוחות');
+				this.router.navigate(['home']);
+			}
+			this.suppliers = JSON.parse(decompress(clients));
 		}
 
 		if (!this.warehouses.length) {
 			const warehouses = localStorage.getItem('LikutMekabelWarehouses');
 			if (!warehouses) {
-				if (environment.development) {
-					this.warehouses = this.warehousesExample;
-				} else {
+				if (!environment.development) {
 					alert('לא נמצאו מחסנים. אנא עדכנו נתונים ונסו שנית');
 					this.router.navigate(['home']);
+					return;
 				}
+
+				this.warehouses = this.warehousesExample;
 			} else {
 				this.warehouses = JSON.parse(decompress(warehouses));
 				this._likut.likutMekabelWarehouses$.next(this.warehouses);
@@ -105,10 +104,13 @@ export class LikutClientsWarehouseDialogComponent implements OnInit {
 		}
 
 		if (this.warehouses.length === 1) {
-			this.form.controls.warehouse.setValue(this.warehouses[0]);
+			const warehouse = this.warehouses[0];
+			if (this.onlyWarehouse) {
+				this.dialogRef.close({ warehouse });
+				return;
+			}
+			this.form.controls.warehouse.setValue(warehouse);
 		}
-
-		this.suppliers = JSON.parse(decompress(clients));
 
 		this.suppliersSearch$ = this.form.controls.supplier.valueChanges.pipe(
 			startWith(''),

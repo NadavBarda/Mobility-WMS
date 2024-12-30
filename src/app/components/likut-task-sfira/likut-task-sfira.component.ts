@@ -11,7 +11,7 @@ import { generateDummyBarcodeFromDefinition, LikutScanService } from '@services/
 import { DuplicationError, IllegalActionError, IllegalStateError, ValidationError } from '@utils/Errors';
 import { compress, decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan, take, merge } from 'rxjs';
-import { LikutSubSQL, LikutKabalaSubSQL, LikutProductBarcodeWithDefinition, scanHistoryOriginSource, LStatusesDict } from '@interfaces/likut';
+import { LikutSubSQL, LikutKabalaSubSQL, LikutProductBarcodeWithDefinition, scanHistoryOriginSource, LStatusesDict, NewLikutMekabelWarehouseFormResult, MekabelWarehouse } from '@interfaces/likut';
 import { AllProducts } from '@interfaces/SQL-morning-responses';
 import { AdminTypes } from '@interfaces/users';
 import { AlertService } from '@services/alert.service';
@@ -27,6 +27,7 @@ import { formatNumberToMaxPrecision, genericSearchingFunction, normalizeNumber, 
 import { environment } from 'src/environments/environment';
 import { SubAppModes } from '../likut-clients/likut-clients.component';
 import { getLineIdentifier } from '../likut-task/methods';
+import { LikutClientsWarehouseDialogComponent } from '@components/likut-clients/likut-clients-warehouse-dialog.component';
 // import { LikutTaskChooseScanToAddComponent } from './likut-task-choose-scan-to-add/likut-task-choose-scan-to-add.component';
 type Opened = { opened?: boolean };
 
@@ -242,6 +243,8 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 		}),
 	);
 
+	warehouseSelected$ = new BehaviorSubject<MekabelWarehouse | null>(null);
+
 	// isDeleteMelaketProductPopupShown$ = this.melaketProductToBeDeleted$.pipe(map(value => !!value));
 
 	taskID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
@@ -383,6 +386,11 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 
 		this.handleSettingUpClientNameAndOtherText();
 
+		if (!this.clientName) {
+			this._router.navigate(['home'], { replaceUrl: true });
+			return;
+		}
+
 		this.allProducts = (products as AllProducts[]).reduce((p, c) => {
 			delete c.Stock;
 			p[c.ProductId] = c;
@@ -429,6 +437,8 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 		// }
 
 		this.handleLikutScannerFunctionality();
+
+		this.handleWarehousePick();
 	}
 
 	ngOnDestroy() {
@@ -1506,6 +1516,9 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 				if (this.isProductWithLikutMekabel(this.currentlyEdittedTaskLikutMekabel)) {
 					this.currentlyEdittedTaskLikutMekabel.likut.Eitur = this.form.controls.eitur.value || '';
 				}
+				if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+					this.currentlyEdittedTask.likut.Eitur = this.form.controls.eitur.value || '';
+				}
 			},
 		});
 
@@ -2002,7 +2015,10 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 		this.likutMekabelDisplay$.next(
 			this.likutMekabelDisplay$.value.filter(prod => prod.likut.TeudaLineNum !== product.likut.TeudaLineNum).map((prod, i) => ({ ...prod, likut: { ...prod.likut, TeudaLineNum: +i + 1 } })),
 		);
-		this.productsAlreadyAddedSet.delete(product.likut.ProductId);
+		const numOfTimesProductIsInList = this._likut.likutMekabelOpenedState.main.rows.filter(row => row.ProductId === product.likut.ProductId).length;
+		if (numOfTimesProductIsInList === 0) {
+			this.productsAlreadyAddedSet.delete(product.likut.ProductId);
+		}
 		this.productToBeDeleted$.next(null);
 		if (this.isLikutScannerActive) {
 			this.refreshBarcodeDefinitions();
@@ -2011,19 +2027,21 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 		this.handlePopupClose();
 	}
 
-	handleDeleteLikutMelaketProduct(product: LikutProductDisplayNewRoute) {
-		//likut-scan
+	handleDeleteLikutMelaketProduct({ likut }: LikutProductDisplayNewRoute) {
 		this._likut.likutOpenedNewRoutesState.sub = this._likut.likutOpenedNewRoutesState.sub.filter(
-			row => getLineIdentifier({ mode: 'likut', task: row }) !== getLineIdentifier({ mode: 'likut', task: product.likut }),
+			row => getLineIdentifier({ mode: 'likut', task: row }) !== getLineIdentifier({ mode: 'likut', task: likut }),
 		);
 		this.likutProductDisplayNewRoutes$.next(
-			this.likutProductDisplayNewRoutes$.value.filter(prod => getLineIdentifier({ mode: 'likut', task: prod.likut }) !== getLineIdentifier({ mode: 'likut', task: product.likut })),
+			this.likutProductDisplayNewRoutes$.value.filter(prod => getLineIdentifier({ mode: 'likut', task: prod.likut }) !== getLineIdentifier({ mode: 'likut', task: likut })),
 		);
-		this.productsAlreadyAddedSet.delete(product.likut.ProductId);
+		const numOfTimesProductIsInList = this._likut.likutOpenedNewRoutesState.sub.filter(row => row.ProductId === likut.ProductId).length;
+		if (!numOfTimesProductIsInList) {
+			this.productsAlreadyAddedSet.delete(likut.ProductId);
+		}
 		this.melaketProductToBeDeleted$.next(null);
 		if (this.isLikutScannerActive) {
 			this.refreshBarcodeDefinitions();
-			this._likutScan.clearItemFromScanHistory(product.likut);
+			this._likutScan.clearItemFromScanHistory(likut);
 		}
 		this.handlePopupClose();
 	}
@@ -2069,28 +2087,6 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 					return;
 				}
 
-				let definitionsToCheck = this.relevantBarcodeDefinitions;
-
-				// try {
-				// 	const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({
-				// 		barcode: barcodeScan,
-				// 		productWithBarcodeDefinitions: definitionsToCheck,
-				// 		source: scanHistoryOriginSource.mainScreen_BarcodeStream,
-				// 		checkboxStateDictionary: this.checkboxState,
-				// 	});
-				// 	if (scanItem) return;
-				// } catch (err) {
-				// 	if (err instanceof DuplicationError) {
-				// 		this.openSnackbarForDuplicatePackageID();
-				// 		return;
-				// 	}
-
-				// 	if (err instanceof IllegalActionError) {
-				// 		this.openSnackbarForAlreadyCheckedAndCannotBeScanned();
-				// 		return;
-				// 	}
-				// }
-
 				const definitions = this._likutScan.getBarcodesDefinitions([], { shouldFilterByRelevantTask: false });
 				const relevantBarcodeDefinition = this._likutScan.matchBarcodeToCorrectDefinition(barcodeScan, definitions);
 				if (relevantBarcodeDefinition) {
@@ -2099,9 +2095,12 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 						this.openSnackbarForNoBarcode(barcodeScan);
 						return;
 					}
-					const response = await this._alert.customConfirmAlertWithoutBackdropClose(`האם להוסיף פריט ${relevantBarcodeDefinition.productWithBarcode.ProductId} - ${prod.Product_Name} למשימה?`);
-					if (!response) {
-						return;
+					const isProductAlreadyAdded = this.productsAlreadyAddedSet.has(prod.ProductId);
+					if (isProductAlreadyAdded) {
+						const response = await this._alert.customConfirmAlertWithoutBackdropClose(`האם להוסיף פריט ${relevantBarcodeDefinition.productWithBarcode.ProductId} - ${prod.Product_Name} למשימה?`);
+						if (!response) {
+							return;
+						}
 					}
 
 					if (prod) {
@@ -2110,7 +2109,7 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 							this.handleAddSelectedProductForMekabel(display);
 						} else {
 							const display = this.handleAddNewProductToTaskForMelaket(prod);
-							this.handleAddSelectedProductForMelaket(display, { skipPopup: true });
+							this.handleAddSelectedProductForMelaket(display);
 						}
 						// this._likutScan.handleScanBarcodeCheckAndAddToHistory({
 						// 	barcode: barcodeScan,
@@ -2121,12 +2120,28 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 						// });
 
 						// this.refreshBarcodeDefinitions();
-
 						return;
 					}
 				}
 
 				this.openSnackbarForNoBarcode(barcodeScan);
+			});
+	}
+
+	handleWarehousePick() {
+		const dialogRef = this.dialog.open(LikutClientsWarehouseDialogComponent, { width: '80vw', data: { onlyWarehouse: true } });
+
+		dialogRef
+			.afterClosed()
+			.pipe(takeUntil(this.destroy$))
+			.subscribe((result: NewLikutMekabelWarehouseFormResult | 'cancel' | undefined) => {
+				if (result && result !== 'cancel') {
+					this.warehouseSelected$.next(result.warehouse);
+					return;
+				}
+
+				this._router.navigate(['home'], { replaceUrl: true });
+				return;
 			});
 	}
 
