@@ -505,7 +505,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 					});
 				}
 
-				if (this._likut.isMekabel) {
+				if (this._likut.isMekabel || this.isLikutSfira) {
 					await new Promise<void>((resolve, reject) => {
 						this._ss
 							.getLikutMekabelDocTypes()

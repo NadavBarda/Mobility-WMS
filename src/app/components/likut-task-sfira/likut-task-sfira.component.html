@@ -514,6 +514,51 @@
 								</div>
 							</div>
 						</div>
+						<!--
+	-->
+
+						<div style="display: flex; justify-content: space-between" *ngIf="_likut.isCheckerAgentAndCanEdit && canSeeTeudaPrice">
+							<div class="product-detail-popup-column text-align-center">
+								<div class="filter-sort__row justify-align-center">
+									{{ _text.store.quantityOrdered['0-3'] }}
+								</div>
+
+								<h3>{{ currentlyEdittedTask.likut.TeudaPrice | number : '1.0-3' }}</h3>
+							</div>
+
+							<div class="product-detail-popup-column">
+								<div class="filter-sort__row justify-align-center">
+									{{ _text.store.quantityCollected['0-3'] }}
+								</div>
+								<div class="flex gap justify-align-center align-center">
+									<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
+										<input
+											formControlName="price"
+											class="product-detail-popup-column-quantity"
+											inputmode="numeric"
+											(keyup)="handleIfBackspaceOnEmptyInput($event)"
+											#price
+											[placeholder]="currentlyEdittedTask.likut.LikutPrice || 0"
+										/>
+									</form>
+								</div>
+							</div>
+						</div>
+						<div style="display: flex; justify-content: space-between">
+							<form class="flex justify-between align-center flex-column" style="width: 100%" [formGroup]="form" (ngSubmit)="handlePopupClose()">
+								<h1 style="margin: 1rem 0 0" class="order-gray__title_bold text-align-center">איתור</h1>
+								<textarea
+									formControlName="eitur"
+									id="eitur"
+									class="product-detail-popup-column-quantity"
+									(keydown)="enforceMaxTextLength($event, 'eitur')"
+									appFitHeightToContent
+									#eitur
+									style="width: 100%"
+									[placeholder]="currentlyEdittedTask.likut.Eitur || ''"
+								></textarea>
+							</form>
+						</div>
 						<div
 							class="row flex justify-center gap"
 							style="margin-top: 10px"

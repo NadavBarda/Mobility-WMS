@@ -246,39 +246,41 @@
 
 				<ng-template #b2bBlock>
 					<div class="shop__cards row">
-						<div class="shop__card" [ngClass]="{ 'main-background': _ss.CustomerInformation.SpecificCompanyVersion === '1' }" *ngFor="let ac of AllClients; index as i">
-							<hr style="height: 5px; bottom: 22px" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" />
-							<div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>
-							<div class="shop__card-block shop__card-block_center">
-								<div class="shop__card-title">
-									<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)">{{ ac.Client_Name }}</div>
+						<cdk-virtual-scroll-viewport [itemSize]="itemSize" [minBufferPx]="itemSize * 5" [maxBufferPx]="itemSize * 5 * 2" class="example-viewport">
+							<div class="shop__card" [ngClass]="{ 'main-background': _ss.CustomerInformation.SpecificCompanyVersion === '1' }" *cdkVirtualFor="let ac of AllClients; index as i">
+								<hr style="height: 5px; bottom: 22px" appGetBackground [Azmana]="ac.Azmana" [Ahzara]="ac.Ahzara" [Azaha]="ac.Azaha" *ngIf="ac.Azmana || ac.Ahzara || ac.Azaha" />
+								<div class="shop__card-marker" appGetBackground [CC]="ac.CC"></div>
+								<div class="shop__card-block shop__card-block_center">
+									<div class="shop__card-title">
+										<div class="shop__card-title-text" (click)="MoveToClientCard(ac.ClientId)">{{ ac.Client_Name }}</div>
+									</div>
+									<div class="shop__card-number">{{ ac.ClientId }}</div>
 								</div>
-								<div class="shop__card-number">{{ ac.ClientId }}</div>
-							</div>
-							<div class="shop__card-block">
-								<div class="shop__card-info">
-									<div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)" *ngIf="canSeePrices">
-										<div class="shop__card-info-text shop__card-info-text_title">חוב פתוח:</div>
-										<div class="shop__card-info-text shop__card-info-text_title" *ngIf="ac.COD <= 0" dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>
-										<div class="shop__card-info-text shop__card-info-text_title" style="color: red" *ngIf="ac.COD > 0" dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>
+								<div class="shop__card-block">
+									<div class="shop__card-info">
+										<div class="shop__card-info-block" (click)="MoveToClientHovot(ac.ClientId)" *ngIf="canSeePrices">
+											<div class="shop__card-info-text shop__card-info-text_title">חוב פתוח:</div>
+											<div class="shop__card-info-text shop__card-info-text_title" *ngIf="ac.COD <= 0" dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>
+											<div class="shop__card-info-text shop__card-info-text_title" style="color: red" *ngIf="ac.COD > 0" dir="ltr">{{ ac.COD | number : '1.0-2' : 'en-US' }}</div>
+										</div>
+									</div>
+									<div class="shop__card-basket" (click)="MoveToProductsAzmana(ac.ClientId, ac.company, ac.DocType, ac.DocTypeName)"></div>
+								</div>
+								<div class="shop__card-block shop__card-block_comment" *ngIf="show[i]">
+									<div class="shop__card-comment-row">
+										<div class="shop__card-comment-text">הערות</div>
+									</div>
+									<div class="shop__card-comment-row shop__card-comment-row_left row" (click)="MoveToClientCard(ac.ClientId)">
+										<div class="shop__card-comment-button">
+											{{ ac.Hearot }}
+										</div>
+									</div>
+									<div class="shop__card-comment-row row">
+										<div class="shop__card-comment-button shop__card-comment-button_close" (click)="openSelectClose(i)">סגור</div>
 									</div>
 								</div>
-								<div class="shop__card-basket" (click)="MoveToProductsAzmana(ac.ClientId, ac.company, ac.DocType, ac.DocTypeName)"></div>
 							</div>
-							<div class="shop__card-block shop__card-block_comment" *ngIf="show[i]">
-								<div class="shop__card-comment-row">
-									<div class="shop__card-comment-text">הערות</div>
-								</div>
-								<div class="shop__card-comment-row shop__card-comment-row_left row" (click)="MoveToClientCard(ac.ClientId)">
-									<div class="shop__card-comment-button">
-										{{ ac.Hearot }}
-									</div>
-								</div>
-								<div class="shop__card-comment-row row">
-									<div class="shop__card-comment-button shop__card-comment-button_close" (click)="openSelectClose(i)">סגור</div>
-								</div>
-							</div>
-						</div>
+						</cdk-virtual-scroll-viewport>
 					</div>
 				</ng-template>
 				<!-- </ng-container> -->

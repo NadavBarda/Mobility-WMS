@@ -694,3 +694,37 @@ export type LikutBarcodeScanItem = {
 	source: ScanHistoryOriginSource;
 	originalBarcode: string;
 };
+
+export type LikutSfiraMainSQL = {
+	ID: number;
+	DocType: string;
+	WarehouseID: string;
+	AgentID: string;
+	CreateStart: Date;
+	CreateFinish: Date;
+	Status: string;
+};
+
+export type LikutSfiraSubSQL = {
+	ID: number;
+	SfiraID: number;
+	ProductID: string;
+	LikutQty: number;
+	LikutPackQty: number;
+	Eitur: string;
+};
+
+export type LikutSfiraScansSQL = {
+	SfiraID: number;
+	RowId: string | null;
+	ProductId: string | null;
+	ScanNum: number | null;
+	ScanTime: Date | null;
+	QTY: number | null;
+	Tokef: Date | null;
+	PackID: string | null;
+	PackQTY: number | null;
+	PackageSug: number | null;
+	Count: number | null;
+	Eitur: string | null;
+};
