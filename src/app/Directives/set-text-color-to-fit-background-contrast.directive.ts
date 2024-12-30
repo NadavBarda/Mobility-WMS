@@ -15,7 +15,7 @@ export class SetTextColorToFitBackgroundContrastDirective implements OnChanges {
 	}
 
 	private updateTextColor(): void {
-		const el: HTMLDivElement = this.element.nativeElement;
+		const el: HTMLElement = this.element.nativeElement;
 		el.style.color = 'black';
 
 		let bgColor = this.bgColor;
@@ -28,10 +28,10 @@ export class SetTextColorToFitBackgroundContrastDirective implements OnChanges {
 
 		if (bgColor === 'rgba(0, 0, 0, 0)') return;
 
-		const colorComponents = bgColor.split('(')[1].split(')')[0].split(',');
-		const red = parseInt(colorComponents[0]);
-		const green = parseInt(colorComponents[1]);
-		const blue = parseInt(colorComponents[2]);
+		const colorComponents = bgColor.match(/\d+/g);
+		if (!colorComponents || colorComponents.length < 3) return;
+
+		const [red, green, blue] = colorComponents.map(Number);
 
 		const brightness = (red * 299 + green * 587 + blue * 114) / 1000;
 

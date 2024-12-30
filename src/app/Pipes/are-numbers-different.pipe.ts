@@ -4,9 +4,12 @@ import { Pipe, PipeTransform } from '@angular/core';
 	name: 'areNumbersDifferent',
 })
 export class AreNumbersDifferentPipe implements PipeTransform {
-	transform(value: string | number, value2: string | number): boolean {
-		if (!isFinite(Number(value)) || !isFinite(Number(value2))) return false;
-		// epsilon comparison with 1 decimal tolerance
-		return Math.abs(Number(value) - Number(value2)) > 0.1;
+	// epsilon comparison with 1 decimal tolerance
+	private tolerance = 0.1;
+	transform(value1: string | number, value2: string | number): boolean {
+		value1 = Number(value1);
+		value2 = Number(value2);
+		if (!isFinite(value1) || !isFinite(value2)) return false;
+		return Math.abs(value1 - value2) > this.tolerance;
 	}
 }
