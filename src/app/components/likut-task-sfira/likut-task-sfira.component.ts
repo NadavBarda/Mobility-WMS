@@ -243,8 +243,6 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 		}),
 	);
 
-	warehouseSelected$ = new BehaviorSubject<MekabelWarehouse | null>(null);
-
 	// isDeleteMelaketProductPopupShown$ = this.melaketProductToBeDeleted$.pipe(map(value => !!value));
 
 	taskID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
@@ -1347,42 +1345,6 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 					});
 			});
 		}
-		// if (this.isTruckDistribution) {
-		// 	return await new Promise((resolve, reject) => {
-		// 		const DocNum = [...new Set(this._truckDistribution.truckDistributionOpened.sub.map(sub => sub.DocNum))];
-		// 		this._truckDistribution
-		// 			.markTaskAsOpenedByAgent({ DocNum, OpenedBy: null })
-		// 			.pipe(takeUntil(this.destroy$))
-		// 			.subscribe({
-		// 				next: res => {
-		// 					if (typeof res === 'string') {
-		// 						return reject();
-		// 					}
-		// 					resolve();
-		// 				},
-		// 				error: () => {
-		// 					reject();
-		// 				},
-		// 			});
-		// 	});
-		// }
-		// return await new Promise((resolve, reject) => {
-		// 	const DocNum = [...new Set(this._truckLoading.truckLoadOpened.sub.map(sub => sub.DocNum))];
-		// 	this._truckLoading
-		// 		.markTaskAsOpenedByAgent({ DocNum, OpenedBy: null })
-		// 		.pipe(takeUntil(this.destroy$))
-		// 		.subscribe({
-		// 			next: res => {
-		// 				if (typeof res === 'string') {
-		// 					return reject();
-		// 				}
-		// 				resolve();
-		// 			},
-		// 			error: () => {
-		// 				reject();
-		// 			},
-		// 		});
-		// });
 	}
 
 	setupFormInteractivity() {
@@ -2136,7 +2098,7 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 			.pipe(takeUntil(this.destroy$))
 			.subscribe((result: NewLikutMekabelWarehouseFormResult | 'cancel' | undefined) => {
 				if (result && result !== 'cancel') {
-					this.warehouseSelected$.next(result.warehouse);
+					this._likut.updateSfiraWarehouseSelected(result.warehouse);
 					return;
 				}
 

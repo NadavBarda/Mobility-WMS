@@ -96,6 +96,7 @@ import { MFAResponse, MFA_BYPASS_PASSWORD } from '../Interfaces/MFA-responses';
 import { FormattedLog } from '../Utility/FormattedConsole';
 import { Gvia } from './agent-gvia.service';
 import { SinonFakeTimersConfig } from 'cypress/types/sinon';
+import { LikutSfiraPayload } from '@interfaces/likut-sfira';
 
 type RequestArguementsWithBody = { path: string; body: Record<string, any>; params?: HttpParams };
 type RequestArguementsWithoutBody = { path: string; params?: HttpParams };
@@ -1719,7 +1720,7 @@ export class StoreService {
 		return this.post(`mobil/likut/finish-task-as-mekabel-new-task`, body);
 	}
 
-	finishAndSendLikutSfira(body: LikutFinishBodyNewRoutes[]) {
+	finishAndSendLikutSfira(body: LikutSfiraPayload[]) {
 		return this.post(`mobil/likut/finish-likut-sfira`, body);
 	}
 	getLikutMekabelByTeudaNumSub(input: { TeudaNum: string; TeudaType: number }) {

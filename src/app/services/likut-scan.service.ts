@@ -19,6 +19,7 @@ import {
 	LikutProductBarcodeWithDefinition,
 	LikutScanParameterKeys,
 	LikutSubSQL,
+	scanHistoryOriginSource,
 	ScanHistoryOriginSource,
 } from '@interfaces/likut';
 import { compress, decompress } from 'lz-string';
@@ -31,6 +32,7 @@ import { StoreService } from './store.service';
 import { LikutTaskManuallyAddScanComponent } from '@components/likut-task/likut-task-manually-add-scan/likut-task-manually-add-scan.component';
 import { SQLError, SQLResponse } from '@interfaces/SQL-interfaces';
 import { getLineIdentifier } from '@components/likut-task/methods';
+import { LikutSfiraPayload, LikutSfiraScansPayload, LikutSfiraSubPayload } from '@interfaces/likut-sfira';
 
 @Injectable({
 	providedIn: 'root',
@@ -205,6 +207,60 @@ export class LikutScanService {
 			subLine.TeudaPackQtyKabala += packs;
 		}
 		return likutBody.concat(scanTable) as T[];
+	}
+
+	extendLikutSfiraBodyWithScans(likutBody: LikutSfiraPayload[]): LikutSfiraPayload[] {
+		const scans = this.likutBarcodeScans$.value;
+		const scanTable = scans.map((scan): LikutSfiraScansPayload => {
+			const { productId, qty, packQty, tokef, packageSug, packId, rowId, eitur, teudanum, scanNum, timestamp, originalBarcode, source } = scan;
+			return {
+				PackageSug: packageSug,
+				Count: 1,
+				ProductId: productId,
+				RowId: String(rowId),
+				Tokef: tokef ? new Date(tokef) : null,
+				PackQTY: packQty,
+				QTY: qty,
+				ScanNum: scanNum,
+				ScanTime: translateDateForSQLServer(new Date(timestamp)),
+				table: 'scans',
+				PackID: packId,
+				Eitur: eitur,
+				Source: source,
+				OriginalBarcode: originalBarcode,
+			};
+		});
+
+		for (const line of likutBody.filter(line => line.table === 'sub')) {
+			const subLine = line as LikutSfiraSubPayload;
+			const { LineNum } = subLine;
+
+			const scansForLine = scanTable.filter(scan => String(scan.RowId) === String(LineNum));
+			const quantity = scansForLine.reduce((acc, scan) => acc + scan.QTY, 0);
+			const packs = scansForLine.reduce((acc, scan) => acc + scan.PackQTY, 0);
+			if (subLine.LikutQty || subLine.LikutPackQty) {
+				scanTable.push({
+					PackageSug: null,
+					Count: 1,
+					ProductId: subLine.ProductID,
+					RowId: String(subLine.LineNum),
+					Tokef: null,
+					PackQTY: subLine.LikutPackQty,
+					QTY: subLine.LikutQty,
+					ScanNum: scansForLine.length + 1,
+					ScanTime: new Date(),
+					table: 'scans',
+					PackID: null,
+					Eitur: subLine.Eitur,
+					Source: scanHistoryOriginSource.beforeSend_translatedQuantity,
+					OriginalBarcode: null,
+				});
+			}
+			subLine.LikutQty += quantity;
+			subLine.LikutPackQty += packs;
+		}
+
+		return (scanTable as LikutSfiraPayload[]).concat(likutBody);
 	}
 
 	init() {

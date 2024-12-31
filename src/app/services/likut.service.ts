@@ -36,6 +36,7 @@ import { TextService } from './text.service';
 import { FormArray, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { translateDateForSQLServer } from '../Utility/date_functions/SQL_ISO_adapter';
 import { LIKUT_KABALA_ORDER_DOCTYPES, LIKUT_KABALA_RETURN_DOCTYPES, LIKUT_SFIRA_DOCTYPE } from '@utils/constants-doctype';
+import { LikutSfiraPayload } from '@interfaces/likut-sfira';
 
 export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'melaketf', 'checker', 'checkerm', 'likutmanager', 'mekabel', 'sfira'] as const;
 
@@ -156,6 +157,9 @@ export class LikutService {
 	sortByMatchedQuantities = false;
 
 	hasScannerBehavior = false;
+
+	timeSfiraStarted: Date | null = null;
+	sfiraWarehouseSelected$ = new BehaviorSubject<MekabelWarehouse | null>(null);
 
 	private readonly pathEntry = 'mobil/likut';
 
@@ -313,6 +317,8 @@ export class LikutService {
 		this.refreshAllAdminTypes();
 		this.handleSetupCanSeeReportsBasedOnCustomerInformation();
 		this.populateLikutExtraParameters();
+		this.sfiraWarehouseSelected$.next(null);
+		this.timeSfiraStarted = null;
 		if (this.isLikutAppActive$.value) {
 			this.replaceTextForLikut();
 		}
@@ -456,6 +462,30 @@ export class LikutService {
 			ID: likut.ID,
 			DocID: likut.DocID,
 		}));
+	}
+
+	buildLikutSfiraFinishPayload(): LikutSfiraPayload[] {
+		const { sub, task } = this.likutOpenedNewRoutesState;
+
+		const body: LikutSfiraPayload[] = sub.map(row => ({
+			table: 'sub',
+			Eitur: row.Eitur,
+			LikutPackQty: row.LikutPackQty || 0,
+			LikutQty: row.LikutQty || 0,
+			ProductID: row.ProductId,
+			LineNum: row.TeudaLineNum,
+		}));
+
+		const main: LikutSfiraPayload = {
+			table: 'main',
+			AgentID: this._ss.AgentIdConnected,
+			CreateStart: translateDateForSQLServer(this.timeSfiraStarted),
+			WarehouseID: this.sfiraWarehouseSelected$.value.WarehouseId,
+		};
+
+		body.push(main);
+
+		return body;
 	}
 
 	buildLikutMekabelFinishPayloadBody(formValues: { name: string; remarks: string }, signaturePad: SignaturePad, taskStatus: LikutKabalaStatus) {
@@ -851,6 +881,10 @@ export class LikutService {
 	addMekabelWarehouseControl(likut: LikutKabalaSubSQL) {
 		const identifier = this.getLineIdentifier(likut);
 		this.likutWarehouseFormGroup.addControl(identifier, this.fb.control(null));
+	}
+
+	updateSfiraWarehouseSelected(warehouse: MekabelWarehouse) {
+		this.sfiraWarehouseSelected$.next(warehouse);
 	}
 
 	addCheckboxControl(likut: LikutKabalaSubSQL | LikutSubSQL) {

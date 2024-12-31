@@ -441,6 +441,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		if (this.isLikutSfira) {
 			this.sendLikutSfira();
+			return;
 		}
 
 		if (this.isLikutMekabel) {
@@ -584,11 +585,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	}
 
 	sendLikutSfira() {
-		const { remarks, name } = this.form.value;
-
-		this.taskStatus = Math.max(Number(this.taskStatus), 1).toString();
-		let body = this._likut.buildLikutFinishWithoutScansPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutStatus);
-		body = this._likutScan.extendLikutFinishBodyWithScanTable(body);
+		let body = this._likut.buildLikutSfiraFinishPayload();
+		body = this._likutScan.extendLikutSfiraBodyWithScans(body);
 
 		this._ss.finishAndSendLikutSfira(body).subscribe({
 			next: res => {
