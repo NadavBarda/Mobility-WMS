@@ -26,6 +26,7 @@ export class BarcodeService {
 			filter(e => !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)),
 			scan(
 				(acc, { key }) => {
+					// ignore android case where shift is sent before a capital letter, like typing on a keyboard
 					if (key.toLowerCase() === 'shift') return acc;
 					if (!acc.done) {
 						if (key === this.barcodePrefixCharacter && !acc.capture) {
@@ -53,7 +54,7 @@ export class BarcodeService {
 	// This is the refactored version of the above function
 	// The refactored version is more readable and easier to understand
 	// The refactored version is also more maintainable
-	// Test the refactored version to ensure it works as expected, before implementing it in the application
+	// TODO Test the refactored version to ensure it works as expected, before implementing it in the application
 	createBarcodeStream2(): Observable<string> {
 		const isShiftKey = (key: string) => key.toLowerCase() === 'shift';
 		const isPrefixKey = (key: string) => key === this.barcodePrefixCharacter;
