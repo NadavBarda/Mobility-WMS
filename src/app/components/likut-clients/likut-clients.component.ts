@@ -307,7 +307,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 		this.online = window.navigator.onLine;
 
-		if (localStorage.getItem('lastupdate') === null) this._router.navigate(['home']);
+		if (localStorage.getItem('lastupdate') === null) {
+			this._router.navigate(['home']);
+			return;
+		}
 
 		this.Datetwo = JSON.parse(localStorage.getItem('lastupdate'));
 		this.datedate = this.Date.toString().slice(0, 10);
@@ -356,35 +359,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			try {
 				this.clearSavedOrders();
 
-				await new Promise<void>((resolve, reject) => {
-					this._ss
-						.getAllProductsWithoutAgent(this.pageMode$.value)
-						.pipe(catchError(() => throwError(() => reject())))
-						.subscribe({
-							next: async res => {
-								if (typeof res === 'string') {
-									return reject();
-								}
-
-								if (this.isTruckDistribution) {
-									try {
-										await this._indexedDB.storeAllProductsDB(res.recordset);
-									} catch (error) {
-										console.log(error);
-										return reject();
-									}
-								} else {
-									localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
-								}
-								localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
-								localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
-
-								this._loading.changeLoadingStatuses({ newMessage: 'מעדכן פרמטרים...' });
-
-								resolve();
-							},
-						});
-				});
+				await this.handleUpdateProducts();
 			} catch (error) {
 				alert(connectionError);
 
@@ -584,6 +559,14 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			// }
 
 			this._style.handleInit();
+
+			try {
+				await this.handleUpdateProducts();
+			} catch (err) {
+				alert(this._text.store.taskConnectionError);
+				this._router.navigate(['home'], { replaceUrl: true });
+				return;
+			}
 
 			if (this.isLikut) {
 				// initiate scan observer
@@ -1894,6 +1877,38 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				}
 				this.openSnackbarForNoBarcode(barcodeScan);
 			});
+	}
+
+	async handleUpdateProducts() {
+		return new Promise<void>((resolve, reject) => {
+			this._ss
+				.getAllProductsWithoutAgent(this.pageMode$.value)
+				.pipe(catchError(() => throwError(() => reject())))
+				.subscribe({
+					next: async res => {
+						if (typeof res === 'string') {
+							return reject();
+						}
+
+						if (this.isTruckDistribution) {
+							try {
+								await this._indexedDB.storeAllProductsDB(res.recordset);
+							} catch (error) {
+								console.log(error);
+								return reject();
+							}
+						} else {
+							localStorage.setItem('AllProducts', compress(JSON.stringify(res.recordset)));
+						}
+						localStorage.setItem('lastupdate', JSON.stringify(this.Date.toISOString()));
+						localStorage.setItem('refresh', JSON.stringify(this.Date.toISOString()));
+
+						this._loading.changeLoadingStatuses({ newMessage: 'מעדכן פרמטרים...' });
+
+						resolve();
+					},
+				});
+		});
 	}
 
 	openSnackbarForNoBarcode(barcodeScan: string) {
