@@ -54,7 +54,7 @@ export class LikutTaskManuallyAddScanComponent implements OnDestroy {
 	}
 
 	onSubmit() {
-		if (this.form.invalid) {
+		if (this.form.invalid || this.form.controls.quantity.value === '0') {
 			return;
 		}
 

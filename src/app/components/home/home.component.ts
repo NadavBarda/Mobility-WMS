@@ -44,6 +44,8 @@ import { LocaleService } from 'src/app/services/locale.service';
 import { LanguageChangeComponent } from './language-change.component';
 import { ProductsService } from '@services/products.service';
 import { LikutScanService } from '@services/likut-scan.service';
+import { FormattedLog } from '@utils/FormattedConsole';
+import { ClientService } from '@services/client.service';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -81,6 +83,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	private bottomSheet = inject(MatBottomSheet);
 	private _dohotBizoimSales = inject(DohotBizoimSalesService);
 	private _products = inject(ProductsService);
+	private _clients = inject(ClientService);
 
 	constructor() {
 		super();
@@ -357,13 +360,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 						this._storage.storeLocalDBUpdate('GroupName', this.GroupName, { compressLZ: false });
 
-						let method = this._ss.GetAllClients();
-
-						if (this._likut.isMekabel) {
-							method = this._ss.getLikutMekabelSuppliers();
-						}
-
-						method.subscribe(
+						this._clients.getAllClientMethod().subscribe(
 							res => {
 								this.AllClients = res;
 								this.AllClients = this.AllClients.recordset;
@@ -373,6 +370,13 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 								if (!this.AllClients || res === 'RequestError' || res === 'ConnectionError') {
 									this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('clients');
 									return;
+								}
+
+								if (this._ss.CustomerInformation.CustomVAT) {
+									FormattedLog.log({ area: 'home', message: 'CustomerInformation.CustomVAT detected - manually changing VAT for all clients' });
+									for (const client of this.AllClients) {
+										if (client.CustVat) client.CustVat = this._ss.CustomerInformation.CustomVAT;
+									}
 								}
 
 								this._storage.storeLocalDBUpdate('Updating', true, { compressLZ: false });
@@ -420,13 +424,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 					this._storage.storeLocalDBUpdate('GroupName', this.GroupName, { compressLZ: false });
 
-					let method = this._ss.GetAllClients();
-
-					if (this._likut.isMekabel && !this._ss.isLocalhost) {
-						method = this._ss.getLikutMekabelSuppliers();
-					}
-
-					method.subscribe({
+					this._clients.getAllClientMethod().subscribe({
 						next: (res: any) => {
 							this.AllClients = res.recordset;
 
@@ -435,6 +433,13 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 							if (!this.AllClients || res === 'RequestError' || res === 'ConnectionError') {
 								this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('clients');
 								return;
+							}
+
+							if (this._ss.CustomerInformation.CustomVAT) {
+								FormattedLog.log({ area: 'home', message: 'CustomerInformation.CustomVAT detected - manually changing VAT for all clients' });
+								for (const client of this.AllClients) {
+									if (client.CustVat) client.CustVat = this._ss.CustomerInformation.CustomVAT;
+								}
 							}
 
 							this._storage.storeLocalDBUpdate('Updating', true, { compressLZ: false });
@@ -575,15 +580,24 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	async handleGetAllClients() {
-		return await new Promise<void>(resolve => {
-			this._ss.GetAllClients().subscribe({
+		return new Promise<void>(resolve => {
+			this._clients.getAllClientMethod().subscribe({
 				next: res => {
 					if (res && res !== 'RequestError' && res !== 'ConnectionError') {
 						if (!res.recordset?.length) {
 							alert('לא התקבלו לקוחות');
 							this.ShowOptions = true;
+
 							return resolve();
 						}
+
+						if (this._ss.CustomerInformation.CustomVAT) {
+							FormattedLog.log({ area: 'home', message: 'CustomerInformation.CustomVAT detected - manually changing VAT for all clients' });
+							for (const client of res.recordset) {
+								if (client.CustVat) client.CustVat = this._ss.CustomerInformation.CustomVAT;
+							}
+						}
+
 						this.AllClients = res.recordset;
 
 						this.determineWhetherShouldShowSuppliersButton();
@@ -592,12 +606,14 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 						setTimeout(() => {
 							this.ShowOptions = true;
+
 							resolve();
 						}, 500);
 					} else {
 						alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
 						setTimeout(() => {
 							this.ShowOptions = true;
+
 							resolve();
 						}, 500);
 					}
@@ -607,6 +623,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 					setTimeout(() => {
 						this.ShowOptions = true;
+
 						resolve();
 					}, 500);
 				},
@@ -924,6 +941,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			this._loading.changeLoadingStatuses({ isLoading: false });
 			return;
 		}
+
+		// await this.handleGetAllClients();
 		localStorage.removeItem('lastupdate');
 		this._storage.storeLocalDBUpdate('Updating', true, { compressLZ: false });
 		const likut = this._likut.isLikutAppActiveWithAlternateRoutes$.value;
