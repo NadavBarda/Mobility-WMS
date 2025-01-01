@@ -44,6 +44,7 @@ import { LocaleService } from 'src/app/services/locale.service';
 import { LanguageChangeComponent } from './language-change.component';
 import { ProductsService } from '@services/products.service';
 import { LikutScanService } from '@services/likut-scan.service';
+import { FormattedLog } from '@utils/FormattedConsole';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -584,6 +585,12 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 							this.ShowOptions = true;
 							return resolve();
 						}
+
+						FormattedLog.log({ area: 'home', message: 'manually changing VAT to 18% for all clients' });
+						for (const client of res.recordset) {
+							if (client.CustVat === 17) client.CustVat = 18;
+						}
+
 						this.AllClients = res.recordset;
 
 						this.determineWhetherShouldShowSuppliersButton();
