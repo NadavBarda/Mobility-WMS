@@ -16,21 +16,21 @@
 			"type": "image/svg+xml"
 		},
 		{
-			"src": "assets/images/logo.png",
+			"src": "assets/images/logo.jpg",
 			"sizes": "260x260",
-			"type": "image/png"
+			"type": "image/jpg"
 		}
 	],
 	"shortcuts": [
 		{
 			"name": "דוחות",
 			"url": "/dohot",
-			"icons": [{ "src": "/assets/images/logo_96.png", "sizes": "96x96" }]
+			"icons": [{ "src": "/assets/images/logo_96.jpg", "sizes": "96x96" }]
 		},
 		{
 			"name": "הזמנות",
 			"url": "/clients",
-			"icons": [{ "src": "/assets/images/logo_96.png", "sizes": "96x96" }]
+			"icons": [{ "src": "/assets/images/logo_96.jpg", "sizes": "96x96" }]
 		}
 	],
 	"screenshots": [
