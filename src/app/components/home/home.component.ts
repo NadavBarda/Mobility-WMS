@@ -579,16 +579,15 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	async handleGetAllClients({ skipShowOptions }: { skipShowOptions?: boolean } = {}) {
-		return await new Promise<void>(resolve => {
+	async handleGetAllClients() {
+		return new Promise<void>(resolve => {
 			this._clients.getAllClientMethod().subscribe({
 				next: res => {
 					if (res && res !== 'RequestError' && res !== 'ConnectionError') {
 						if (!res.recordset?.length) {
 							alert('לא התקבלו לקוחות');
-							if (!skipShowOptions) {
-								this.ShowOptions = true;
-							}
+							this.ShowOptions = true;
+
 							return resolve();
 						}
 
@@ -606,17 +605,15 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 						this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
 
 						setTimeout(() => {
-							if (!skipShowOptions) {
-								this.ShowOptions = true;
-							}
+							this.ShowOptions = true;
+
 							resolve();
 						}, 500);
 					} else {
 						alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
 						setTimeout(() => {
-							if (!skipShowOptions) {
-								this.ShowOptions = true;
-							}
+							this.ShowOptions = true;
+
 							resolve();
 						}, 500);
 					}
@@ -625,9 +622,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 					alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
 
 					setTimeout(() => {
-						if (!skipShowOptions) {
-							this.ShowOptions = true;
-						}
+						this.ShowOptions = true;
+
 						resolve();
 					}, 500);
 				},
@@ -946,7 +942,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		await this.handleGetAllClients({ skipShowOptions: true });
+		// await this.handleGetAllClients();
 		localStorage.removeItem('lastupdate');
 		this._storage.storeLocalDBUpdate('Updating', true, { compressLZ: false });
 		const likut = this._likut.isLikutAppActiveWithAlternateRoutes$.value;
