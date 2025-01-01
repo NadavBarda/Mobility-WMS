@@ -3,6 +3,7 @@ import { FormBuilder } from '@angular/forms';
 import { BehaviorSubject } from 'rxjs';
 import { AllClientsLocal } from '../Interfaces/clients';
 import { AllClients } from '../Interfaces/SQL-morning-responses';
+import { LikutService } from './likut.service';
 import { StoreService } from './store.service';
 
 type ObligoCheckOptions = {
@@ -15,6 +16,7 @@ type ObligoCheckOptions = {
 })
 export class ClientService {
 	private _ss = inject(StoreService);
+	private _likut = inject(LikutService);
 	// private fb = inject(FormBuilder);
 
 	// clients$ = new BehaviorSubject<AllClientsLocal[]>([]);
@@ -38,5 +40,12 @@ export class ClientService {
 		if (!client) return false;
 
 		return client.BCO === 0 || (shouldUseAlternativeObligoCalculation ? +client.UsedObligo : +client.COD + +client.COC) + addToCalculation + (+client.AddObligo || 0) < client.CMC;
+	}
+
+	getAllClientMethod() {
+		if (this._likut.isMekabel) {
+			return this._ss.getLikutMekabelSuppliers();
+		}
+		return this._ss.GetAllClients();
 	}
 }
