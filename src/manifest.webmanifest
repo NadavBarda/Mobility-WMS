@@ -24,11 +24,6 @@
 			"src": "assets/images/logo_144.png",
 			"sizes": "144x144",
 			"type": "image/png"
-		},
-		{
-			"src": "assets/images/logo_260.png",
-			"sizes": "260x260",
-			"type": "image/png"
 		}
 	],
 	"shortcuts": [
