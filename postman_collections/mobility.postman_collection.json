@@ -1,7 +1,7 @@
 {
 	"info": {
 		"_postman_id": "33f229a4-e660-4c97-b999-f2d126f94c6a",
-		"name": "change company details customers",
+		"name": "mobility",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "33423223"
 	},
@@ -12,12 +12,7 @@
 				{
 					"listen": "prerequest",
 					"script": {
-						"exec": [
-							"const requestBody = pm.request.body;\r",
-							"const CustNum = JSON.parse(requestBody.raw).CustNum;\r",
-							"pm.globals.set(\"CustNum\", CustNum);\r",
-							""
-						],
+						"exec": ["const requestBody = pm.request.body;\r", "const CustNum = JSON.parse(requestBody.raw).CustNum;\r", "pm.globals.set(\"CustNum\", CustNum);\r", ""],
 						"type": "text/javascript",
 						"packages": {}
 					}
@@ -38,18 +33,9 @@
 				"url": {
 					"raw": "https://webclient.mobilityltd.net:3000/mobil/customer/change-all/:custnum?pass={{guy server index password}}",
 					"protocol": "https",
-					"host": [
-						"webclient",
-						"mobilityltd",
-						"net"
-					],
+					"host": ["webclient", "mobilityltd", "net"],
 					"port": "3000",
-					"path": [
-						"mobil",
-						"customer",
-						"change-all",
-						":custnum"
-					],
+					"path": ["mobil", "customer", "change-all", ":custnum"],
 					"query": [
 						{
 							"key": "pass",
@@ -91,15 +77,9 @@
 				"url": {
 					"raw": "https://webclient.mobilityltd.net:3000/get-ssl-cert?SSL_PASS={{SSL_PASS}}",
 					"protocol": "https",
-					"host": [
-						"webclient",
-						"mobilityltd",
-						"net"
-					],
+					"host": ["webclient", "mobilityltd", "net"],
 					"port": "3000",
-					"path": [
-						"get-ssl-cert"
-					],
+					"path": ["get-ssl-cert"],
 					"query": [
 						{
 							"key": "SSL_PASS",
