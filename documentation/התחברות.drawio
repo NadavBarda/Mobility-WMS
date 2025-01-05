@@ -1,0 +1,205 @@
+<mxfile host="app.diagrams.net" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" version="26.0.2">
+  <diagram name="Page-1" id="Zo5nkSdb4y1Tfxu32FX3">
+    <mxGraphModel dx="1560" dy="1909" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-3" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="125" y="162" as="sourcePoint" />
+            <mxPoint x="125" y="-278" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-4" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="445" y="162" as="sourcePoint" />
+            <mxPoint x="445" y="-278" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-5" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="724.5" y="160" as="sourcePoint" />
+            <mxPoint x="724.5" y="-280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-6" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="125" y="-198" as="sourcePoint" />
+            <mxPoint x="445" y="-198" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-7" value="סוכן מקליד מספר חברה, מספר סוכן, סיסמה - מנסה להתחבר" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=default;" vertex="1" parent="1">
+          <mxGeometry x="130" y="-240" width="310" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-8" value="סוכן / משתמש" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=default;" vertex="1" parent="1">
+          <mxGeometry x="80" y="-310" width="90" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-9" value="שרת AUTH&lt;br&gt;(שרת גיא)&lt;br&gt;webclient.mobilityltd.net&lt;div&gt;&lt;br&gt;&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=default;" vertex="1" parent="1">
+          <mxGeometry x="370" y="-350" width="150" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-10" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="445" y="-118" as="sourcePoint" />
+            <mxPoint x="125" y="-118" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-11" value="שרת מחפש ב&lt;br&gt;SQL SERVER/CUSTOMERS&lt;br&gt;לפי מספר הלקוח שנשלח ע&quot;י סוכן" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=default;" vertex="1" parent="1">
+          <mxGeometry x="195" y="-190" width="180" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-12" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="125" y="2" as="sourcePoint" />
+            <mxPoint x="725" y="2" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-13" value="במידה ושורה קיימת&amp;nbsp;&lt;br&gt;בSQL -&lt;br&gt;נשלחת בקשה שניה לכתובת הלקוח המופיע במסד הנתונים&lt;div&gt;CUSTOMERS&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=default;" vertex="1" parent="1">
+          <mxGeometry x="140" y="-83" width="290" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-14" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="725" y="122" as="sourcePoint" />
+            <mxPoint x="125" y="122" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-15" value="instance node (INDEX)&lt;div&gt;שיושב אצל שרת הלקוח/שרת ענן&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=default;" vertex="1" parent="1">
+          <mxGeometry x="640" y="-325" width="170" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-17" value="במידה ופרטי משתמש נכונים -&lt;br&gt;חוזרים נתונים ופרמטרים ברמת משתמש/סוכן&lt;div&gt;והסוכן יכול להתחיל לעבוד&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=default;" vertex="1" parent="1">
+          <mxGeometry x="470" y="50" width="230" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-33" value="לוגיקת התחברות סוכנים רגילה" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=default;fillColor=default;" vertex="1" parent="1">
+          <mxGeometry x="360" y="-400" width="170" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-34" value="לוגיקת התחברות סוכנים רב שלבית (MustMFA)" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=default;fillColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="500" y="250" width="250" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-37" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="50" y="900" as="sourcePoint" />
+            <mxPoint x="50" y="380" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-38" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="440" y="900" as="sourcePoint" />
+            <mxPoint x="445" y="382" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-39" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="810" y="815" as="sourcePoint" />
+            <mxPoint x="810" y="375" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-40" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="47.5" y="430" as="sourcePoint" />
+            <mxPoint x="442.5" y="430" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-41" value="סוכן מקליד מספר חברה, מספר סוכן, סיסמה - מנסה להתחבר" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=default;" vertex="1" parent="1">
+          <mxGeometry x="80" y="390" width="310" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-42" value="סוכן / משתמש" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=default;" vertex="1" parent="1">
+          <mxGeometry y="330" width="90" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-43" value="שרת AUTH&lt;br&gt;(שרת גיא)&lt;br&gt;webclient.mobilityltd.net&lt;div&gt;&lt;br&gt;&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=default;" vertex="1" parent="1">
+          <mxGeometry x="370" y="310" width="150" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-44" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="447.5" y="500" as="sourcePoint" />
+            <mxPoint x="810" y="500" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-45" value="&lt;div style=&quot;direction: rtl;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;שרת מחפש ב&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;direction: rtl;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;SQL SERVER/CUSTOMERS&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;direction: rtl;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;לפי מספר הלקוח שנשלח ע&quot;י סוכן.&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;div style=&quot;direction: rtl;&quot;&gt;&lt;br&gt;&lt;/div&gt;&lt;div style=&quot;direction: rtl;&quot;&gt;במידה ופרמטר MustMFA שונה מ0,&lt;/div&gt;&lt;div style=&quot;direction: rtl;&quot;&gt;ולא&amp;nbsp; הגיע בשאילתה פרמטר לעקיפת אימות -&lt;/div&gt;&lt;div style=&quot;direction: rtl;&quot;&gt;השרת פונה לשרת הלקוח,&amp;nbsp;&lt;/div&gt;&lt;div style=&quot;direction: rtl;&quot;&gt;כדי לבדוק את פרטי התחברות של הסוכן.&lt;/div&gt;&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=default;" vertex="1" parent="1">
+          <mxGeometry x="515" y="368" width="230" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-49" value="instance node (INDEX)&lt;div&gt;שיושב אצל שרת הלקוח/שרת ענן&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=default;" vertex="1" parent="1">
+          <mxGeometry x="710" y="320" width="170" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-51" value="" style="endArrow=none;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="1100" y="820" as="sourcePoint" />
+            <mxPoint x="1100" y="380" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-52" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="810" y="640" as="sourcePoint" />
+            <mxPoint x="1100" y="640" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-53" value="&lt;div style=&quot;direction: rtl;&quot;&gt;שרת לקוח מכניס שורה לSQL.&lt;/div&gt;&lt;div style=&quot;direction: rtl;&quot;&gt;&lt;br&gt;&lt;/div&gt;&lt;div style=&quot;direction: rtl;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;סרוויס שבודק SQL&amp;nbsp;&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;כל כמה שניות,&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;direction: rtl;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;&amp;nbsp;קולט שיש ניסיון התחברות&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;direction: rtl;&quot;&gt;ושולח בקשה לשרת אימייל&lt;/div&gt;&lt;div style=&quot;direction: rtl;&quot;&gt;&amp;nbsp;עם הקוד שהופק ונשלח -&amp;nbsp;&lt;/div&gt;&lt;div style=&quot;direction: rtl;&quot;&gt;לפי אימייל שקיים במערכת&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=default;" vertex="1" parent="1">
+          <mxGeometry x="865" y="520" width="180" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-54" value="שירות אימייל חיצוני" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=default;" vertex="1" parent="1">
+          <mxGeometry x="1045" y="338" width="110" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-58" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="810" y="731" as="sourcePoint" />
+            <mxPoint x="440" y="731" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-59" value="&lt;div style=&quot;direction: rtl;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;במידה ושורות הוכנסו לSQL בהצלחה, נשלחת תשובה חיובית&lt;/span&gt;&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="475" y="700" width="310" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-60" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="440" y="770" as="sourcePoint" />
+            <mxPoint x="50" y="770" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-61" value="באפליקציה יש צורך להכניס קוד אימות" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="135" y="730" width="200" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-62" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="50" y="840" as="sourcePoint" />
+            <mxPoint x="440" y="840" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-63" value="סוכן שולח קוד" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="185" y="798" width="90" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-64" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="440" y="900" as="sourcePoint" />
+            <mxPoint x="50" y="900" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-65" value="&lt;div style=&quot;direction: rtl;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;במידה וקוד אינו נכון, נשלחת שגיאה לסוכן.&lt;/span&gt;&lt;/div&gt;&lt;div style=&quot;direction: rtl;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;אחרת - נשלחים פרטי ההתחברות משרת הלקוח וניתן להמשיך כרגיל.&lt;/span&gt;&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="60" y="850" width="340" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-70" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="810" y="539" as="sourcePoint" />
+            <mxPoint x="450" y="540" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-72" value="&lt;div style=&quot;color: rgb(0, 0, 0); background-color: rgb(251, 251, 251);&quot;&gt;&lt;div style=&quot;direction: rtl;&quot;&gt;במידה ופרטים נכונים, מפיק סיסמה&amp;nbsp;&lt;/div&gt;&lt;div style=&quot;direction: rtl;&quot;&gt;שתקפה ל15 דקות&lt;/div&gt;&lt;/div&gt;&lt;div style=&quot;color: rgb(0, 0, 0); background-color: rgb(251, 251, 251); direction: rtl;&quot;&gt;ושולח לאותו שרת בקשה לאימות.&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="530" y="560" width="190" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-73" value="&lt;div style=&quot;direction: rtl;&quot;&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));&quot;&gt;מחזיר שורות SQL לפי פרטי ההתחברות&lt;/span&gt;&lt;/div&gt;" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="530" y="508" width="210" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-74" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="440" y="620" as="sourcePoint" />
+            <mxPoint x="810" y="620" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-75" value="" style="endArrow=classic;html=1;rounded=0;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="1100" y="680" as="sourcePoint" />
+            <mxPoint x="45.282999674479164" y="680" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="NWvbY1oOWMLsyJwCrswJ-76" value="נשלח אימייל לסוכן עם קוד אימות" style="text;html=1;align=center;verticalAlign=middle;resizable=0;points=[];autosize=1;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry x="870" y="650" width="170" height="30" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

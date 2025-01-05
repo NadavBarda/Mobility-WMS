@@ -6092,7 +6092,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, {} as Record<string, Product2>);
 
 		this.concentratedProductsUnderMain$.next(
-			this.concentratedProducts[mainID].map(concentrated => ({ product: productsRecord[concentrated.ProductID ? concentrated.ProductID.toLowerCase() : ''], concentrated })),
+			this.concentratedProducts[mainID]
+				// .filter(concentrated => concentrated.ProductID && productsRecord[concentrated.ProductID])
+				.map(concentrated => ({ product: productsRecord[concentrated.ProductID.toLowerCase()], concentrated })),
 		);
 
 		this.buildConcentratedProductsFilters();
@@ -7534,8 +7536,17 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		// 	return p;
 		// }, {} as Record<string, AllProducts>);
 
+		// TODO filter out products that aren't in AllProducts
+
+		const productsRecord: Record<string, Product2> = this.AllProductsSearch.reduce((p, c: Product2) => {
+			if (!c.ProductId) return p;
+
+			p[c.ProductId.toLowerCase()] = c;
+			return p;
+		}, {} as Record<string, Product2>);
+
 		this.concentratedProducts = this._ss.allConcentratedProducts.reduce((p, c) => {
-			if (!c.MainProductID) return p;
+			if (!c.MainProductID || !c.ProductID || !productsRecord[c.ProductID.toLowerCase()]) return p;
 			p[c.MainProductID] ||= [];
 			p[c.MainProductID].push(c);
 
