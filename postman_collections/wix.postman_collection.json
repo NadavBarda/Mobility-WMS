@@ -81,7 +81,7 @@
 				],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n    \"includeVariants\": true,\r\n    \"includeHiddenProducts\": true,\r\n    \"query\": {\r\n        \"paging\": {\r\n            \"offset\": 200\r\n        }\r\n    }\r\n}",
+					"raw": "{\r\n    \"includeVariants\": true,\r\n    \"includeHiddenProducts\": true,\r\n    \"query\": {\r\n        \"paging\": {\r\n            \"offset\": 0        }\r\n    }\r\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -185,11 +185,20 @@
 						"type": "text"
 					}
 				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"search\": {\r\n        \"filter\": {\r\n            \"paymentStatus\": \"PAID\"\r\n        },\r\n        \"sort\": [\r\n            {\r\n                \"fieldName\": \"createdDate\",\r\n                \"order\": \"DESC\"\r\n            }\r\n        ],\r\n        \"cursorPaging\": {\r\n            \"limit\": 100\r\n        }\r\n    }\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
 				"url": {
-					"raw": "https://www.wixapis.com/stores-reader/v1/products/query",
+					"raw": "https://www.wixapis.com/ecom/v1/orders/search",
 					"protocol": "https",
 					"host": ["www", "wixapis", "com"],
-					"path": ["stores-reader", "v1", "products", "query"]
+					"path": ["ecom", "v1", "orders", "search"]
 				}
 			},
 			"response": []
