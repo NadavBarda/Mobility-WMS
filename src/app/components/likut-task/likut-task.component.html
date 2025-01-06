@@ -183,6 +183,7 @@
 												[(ngModel)]="checkboxState[lineIdentifier({ mode: 'truck-distribution', task: line.truckTask })]"
 												disabled
 												(click)="handleCheckboxPress(line)"
+												(keydown.space)="handleCheckboxPress(line)"
 											></mat-checkbox>
 										</div>
 									</div>
@@ -280,6 +281,7 @@
 														[(ngModel)]="checkboxState[lineIdentifier({ mode: 'likut', task: line.likut })]"
 														[disabled]="!line.product"
 														(click)="handleCheckboxPress(line)"
+														(keydown.space)="handleCheckboxPress(line)"
 													></mat-checkbox>
 												</div>
 											</div>
@@ -367,11 +369,15 @@
 													</div>
 												</div>
 												<div class="product-line-left-column-down" *ngIf="!hideCheckboxAndPencil">
-													<mat-checkbox
-														color="primary"
-														[(ngModel)]="checkboxState[lineIdentifier({ mode: 'likut-mekabel', task: line.likut })]"
-														(click)="handleCheckboxPressLikutMekabel(line)"
-													></mat-checkbox>
+													<form [formGroup]="_likut.likutCheckboxStateFormGroup">
+														<!-- [(ngModel)]="checkboxState[lineIdentifier({ mode: 'likut-mekabel', task: line.likut })]" -->
+														<mat-checkbox
+															color="primary"
+															[formControlName]="line.taskIdentifier"
+															(click)="handleCheckboxPressLikutMekabel(line)"
+															(keydown.space)="handleCheckboxPressLikutMekabel(line)"
+														></mat-checkbox>
+													</form>
 												</div>
 											</div>
 											<div class="product-line-left-column flex-column justify-align-center gap">
@@ -761,7 +767,7 @@
 									</div>
 									<div class="flex gap justify-align-center align-center">
 										<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
-											<ng-container *ngIf="!checkboxState[lineIdentifier({ mode: 'likut-mekabel', task: currentlyEdittedTaskLikutMekabel.likut })]; else collectedCheckboxTicked">
+											<ng-container *ngIf="canAddScansOrQuantitiesToCurrentlyEdittedLineMekabel$ | async; else collectedCheckboxTicked">
 												<button
 													class="order-product__item-info-count-button order-product__item-info-count-button_add"
 													type="button"
@@ -822,7 +828,7 @@
 									</div>
 									<div class="flex gap justify-align-center align-center">
 										<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
-											<ng-container *ngIf="!checkboxState[lineIdentifier({ mode: 'likut-mekabel', task: currentlyEdittedTaskLikutMekabel.likut })]; else collectedPacksCheckboxTicked">
+											<ng-container *ngIf="canAddScansOrQuantitiesToCurrentlyEdittedLineMekabel$ | async; else collectedPacksCheckboxTicked">
 												<button
 													class="order-product__item-info-count-button order-product__item-info-count-button_add"
 													type="button"
@@ -981,27 +987,20 @@
 								></textarea>
 							</form>
 						</div>
-						<div class="row flex justify-center gap" style="margin-top: 10px" *ngIf="isLikutScannerActive">
-							<!-- <button
-								mat-raised-button
-								*ngIf="isLikutScannerActive"
-								[disabled]="(anyScansForCurrentItem$ | async) === false"
-								color="primary"
-								(click)="_likut.handleOpenScanHistoryPopup(currentlyEdittedTask.likut.Barcode)"
-							>
-								סריקות
-							</button> -->
-							<!-- 			//likut-scan -->
-							<button
-								mat-raised-button
-								[disabled]="(anyScansForCurrentItem$ | async) === false"
-								color="primary"
-								(click)="_likutScan.handleOpenScanHistoryPopup(currentlyEdittedTaskLikutMekabel.likut)"
-							>
-								סריקות
-							</button>
-							<button mat-raised-button color="primary" (click)="_likutScan.handleOpenManuallyAddScanPopup(currentlyEdittedTaskLikutMekabel.likut)">ידני</button>
-						</div>
+
+						<ng-container *ngIf="canAddScansOrQuantitiesToCurrentlyEdittedLineMekabel$ | async">
+							<div class="row flex justify-center gap" style="margin-top: 10px" *ngIf="isLikutScannerActive">
+								<button
+									mat-raised-button
+									[disabled]="(anyScansForCurrentItem$ | async) === false"
+									color="primary"
+									(click)="_likutScan.handleOpenScanHistoryPopup(currentlyEdittedTaskLikutMekabel.likut)"
+								>
+									סריקות
+								</button>
+								<button mat-raised-button color="primary" (click)="_likutScan.handleOpenManuallyAddScanPopup(currentlyEdittedTaskLikutMekabel.likut)">ידני</button>
+							</div>
+						</ng-container>
 					</div>
 				</div>
 			</ng-conatiner>
