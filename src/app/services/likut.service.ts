@@ -850,6 +850,12 @@ export class LikutService {
 		return null;
 	}
 
+	handleRefreshAllMekabelFormGroups() {
+		this.refreshLikutMekabelWarehouseFromMemory();
+		this.refreshMekabelWarehouseFormGroup();
+		this.refreshLikutCheckboxStateFormGroup();
+	}
+
 	refreshLikutMekabelWarehouseFromMemory() {
 		if (!this.isMekabel) return;
 		const warehouses = localStorage.getItem('LikutMekabelWarehouses');

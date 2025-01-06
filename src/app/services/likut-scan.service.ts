@@ -203,6 +203,23 @@ export class LikutScanService {
 			const scansForLine = (scanTable as LikutFinishBodyNewRoutesScansTable[]).filter(scan => String(scan.RowId) === String(TeudaLineNum) && scan.DocId === TeudaNum);
 			const quantity = scansForLine.reduce((acc, scan) => acc + scan.QTY, 0);
 			const packs = scansForLine.reduce((acc, scan) => acc + scan.PackQTY, 0);
+			if (subLine.TeudaQtyKabala || subLine.TeudaPackQtyKabala) {
+				scanTable.push({
+					PackageSug: null,
+					ProductId: subLine.ProductId,
+					RowId: String(subLine.TeudaLineNum),
+					Tokef: null,
+					PackQTY: subLine.TeudaPackQtyKabala,
+					QTY: subLine.TeudaQtyKabala,
+					ScanNum: scansForLine.length + 1,
+					ScanTime: new Date(),
+					table: 'scans',
+					PackID: null,
+					Eitur: subLine.Eitur,
+					Source: scanHistoryOriginSource.beforeSend_translatedQuantity,
+					OriginalBarcode: null,
+				} as T);
+			}
 			subLine.TeudaQtyKabala += quantity;
 			subLine.TeudaPackQtyKabala += packs;
 		}
@@ -404,7 +421,7 @@ export class LikutScanService {
 
 	translateBarcodeToScanInfo(payload: { barcode: string; source: ScanHistoryOriginSource; definition: LikutBarcodeDefinition; barcodeToProduct: LikutProductBarcode }): LikutBarcodeScanItem {
 		const { barcode, definition, barcodeToProduct, source } = payload;
-		const { ProductId } = barcodeToProduct;
+		const { ProductId, RowID } = barcodeToProduct;
 		const { PackageSug, QtyDot, QtyLen, QtyLoc, PackQTY } = definition;
 
 		let quantity = this.barcodeToQuantity({ barcode, location: QtyLoc, length: QtyLen, dot: QtyDot });

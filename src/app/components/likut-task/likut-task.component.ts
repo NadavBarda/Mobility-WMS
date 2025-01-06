@@ -136,6 +136,20 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	currentlyEdittedLikutTask$ = new BehaviorSubject<LikutProductDisplayNewRoute | null>(null);
 	currentlyEdittedLikutMekabelTask$ = new BehaviorSubject<LikutMekabelDisplay | null>(null);
 
+	canAddScansOrQuantitiesToCurrentlyEdittedLineMekabel$ = combineLatest([
+		this.isEditQuantityPopupShown$,
+		this.currentlyEdittedLikutMekabelTask$,
+		this._likut.likutCheckboxStateFormGroup.valueChanges.pipe(startWith(this._likut.likutCheckboxStateFormGroup.value)),
+	]).pipe(
+		map(([_, task, form]) => {
+			if (!task) {
+				return false;
+			}
+
+			return !form[task.taskIdentifier];
+		}),
+	);
+
 	isLocal = !environment.production;
 
 	isLikut = location.pathname.includes('likut');
@@ -231,6 +245,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				let totalPackQuantity = product.likut.TeudaPackQtyKabala;
 				const scans = totalScansDict[this._likutScan.getTaskIdentifierForScan(product.likut)];
 				product.anyQuantities = totalQuantity > 0 || totalPackQuantity > 0;
+				product.taskIdentifier = this._likut.getLineIdentifier(product.likut);
 				if (!scans) {
 					product.quantitiesMatchOrExceed = totalQuantity >= product.likut.TeudaQty && totalPackQuantity >= product.likut.TeudaPackQty;
 					return product;
@@ -294,21 +309,23 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	@ViewChild('discount') readonly discountInput: ElementRef<HTMLInputElement>;
 
 	readonly totalHandled$ = combineLatest([this.likutProductDisplayNewRoutes$, this.isEditQuantityPopupShown$, this._likutScan.likutBarcodeScans$]).pipe(
+		// TODO is this delay necessary?
 		delay(0),
 		map(([products, _, allScans]) => {
 			if (this._likut.isCheckerAgent) {
 				return Object.values(this.checkboxState).filter(value => value).length;
 			}
-			// TODO see if can be combined with the other if statement, likutqty and likutpackqty are checked in the same way
+			let filtered = products.filter(product => product.likut.LikutQty > 0 || product.likut.LikutPackQty > 0);
 			if (allScans.length) {
 				const activeProducts = new Set(allScans.map(scan => scan.productId));
-				return products.filter(product => product.likut.LikutQty > 0 || product.likut.LikutPackQty > 0 || activeProducts.has(product.likut.ProductId || '')).length;
+				filtered = filtered.filter(product => activeProducts.has(product.likut.ProductId || ''));
 			}
-			return products.filter(product => product.likut.LikutQty > 0 || product.likut.LikutPackQty > 0).length;
+			return filtered.length;
 		}),
 	);
 
 	readonly totalHandledMekabel$ = combineLatest([this.likutMekabelDisplay$, this.isEditQuantityPopupShown$, this._likutScan.likutBarcodeScans$]).pipe(
+		// TODO is this delay necessary?
 		delay(0),
 		map(([products, _, allScans]) => {
 			if (allScans.length) {
@@ -825,7 +842,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.showHideProductDetailPopup(true);
 
 		setTimeout(() => {
-			this.collectedInput.nativeElement.focus();
+			this.collectedInput?.nativeElement.focus();
+			// hack to refresh view for OnPush
+			this._likut.likutCheckboxStateFormGroup.reset(this._likut.likutCheckboxStateFormGroup.value);
 		}, 0);
 	}
 
@@ -884,12 +903,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		// TODO What about collectedPAcks?
 		const { collected: collectedValue, collectedPacks: collectedPacksValue } = this.form.value;
-
-		// this.checkboxState[identifier] = +collectedValue + +collectedPacksValue === totalQuantity;
-
-		// console.log(this.productDisplay$.value);
-		// this._change.detectChanges();
-		// return;
 	}
 
 	getTotalQuantityOfCurrentlyEdittedTask(): number {
@@ -914,7 +927,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		if (this.isLikutMekabel) {
 			this.validQuantitiesState[lineIdentifier] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
 
-			// this.checkboxState[lineIdentifier] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
 			return false;
 		}
 
@@ -927,7 +939,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				}
 				return false;
 			}
-			// this.checkboxState[lineIdentifier] = (+this.form.controls.collected.value || collected) === +singles && (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
 			return false;
 		}
 
@@ -1088,7 +1099,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		line.opened = true;
 
 		const lineIdentifier = getLineIdentifier({ mode: 'likut-mekabel', task: line.likut });
-		const newCheckState = !this.checkboxState[lineIdentifier];
+		const control = this._likut.likutCheckboxStateFormGroup.get(lineIdentifier);
+		if (!control) {
+			throw new Error('Control not found');
+		}
+		const newCheckState = !control.value;
 
 		const likutProduct = this._likut.likutMekabelOpenedState.main.rows.find(likut => likut.TeudaNum === line.likut.TeudaNum && likut.TeudaLineNum === line.likut.TeudaLineNum);
 
@@ -1098,7 +1113,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				const confirmation = await this._alert.customConfirmAlert(`האם אתה בטוח שברצונך לבטל את כל סריקות המוצר ${line.likut.ProductName}?`);
 				if (!confirmation) {
 					line.opened = false;
-					this.checkboxState[lineIdentifier] = false;
+					// this.checkboxState[lineIdentifier] = false;
+					control.setValue(false);
 					this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value]);
 					this._change.markForCheck();
 					return;
