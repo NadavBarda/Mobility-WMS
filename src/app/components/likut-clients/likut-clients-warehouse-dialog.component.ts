@@ -57,7 +57,7 @@ export class LikutClientsWarehouseDialogComponent implements OnInit {
 	_likut = inject(LikutService);
 	private dialogRef = inject(MatDialogRef<LikutClientsWarehouseDialogComponent>);
 
-	constructor(@Inject(MAT_DIALOG_DATA) private data: { onlyWarehouse?: boolean } = {}) {}
+	constructor(@Inject(MAT_DIALOG_DATA) private data: { onlyWarehouse?: boolean }) {}
 
 	warehousesExample: MekabelWarehouse[] = [
 		{ WarehouseId: '1', WarehouseName: 'מחסן 1' },
@@ -74,9 +74,11 @@ export class LikutClientsWarehouseDialogComponent implements OnInit {
 		supplier: [<AllClients>null, Validators.required],
 	});
 
-	onlyWarehouse = this.data.onlyWarehouse;
+	onlyWarehouse = false;
 
 	ngOnInit() {
+		this.data ??= {};
+		this.onlyWarehouse = this.data.onlyWarehouse ?? false;
 		if (!this.onlyWarehouse) {
 			const clients = localStorage.getItem('AllClients');
 
