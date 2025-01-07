@@ -57,7 +57,7 @@ export class LikutClientsWarehouseDialogComponent implements OnInit {
 	_likut = inject(LikutService);
 	private dialogRef = inject(MatDialogRef<LikutClientsWarehouseDialogComponent>);
 
-	constructor(@Inject(MAT_DIALOG_DATA) private data: { onlyWarehouse?: boolean }) {}
+	constructor(@Inject(MAT_DIALOG_DATA) private data: { onlyWarehouse?: boolean } = {}) {}
 
 	warehousesExample: MekabelWarehouse[] = [
 		{ WarehouseId: '1', WarehouseName: 'מחסן 1' },

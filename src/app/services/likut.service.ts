@@ -172,7 +172,7 @@ export class LikutService {
 	likutMekabelWarehouses$ = new BehaviorSubject<MekabelWarehouse[]>([]);
 
 	likutWarehouseFormGroup: FormGroup;
-	likutCheckboxStateFormGroup: FormGroup;
+	likutCheckboxStateFormGroup = this.fb.group({});
 
 	filters$ = new BehaviorSubject<string[]>([]);
 	filters2$ = new BehaviorSubject<string[]>([]);
