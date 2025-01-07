@@ -1,6 +1,6 @@
 {
-	"name": "ששאל - מסופון",
-	"short_name": "ששאל",
+	"name": "דקורית - מסופון",
+	"short_name": "דקורית",
 	"theme_color": "#ffffff",
 	"dir": "rtl",
 	"lang": "he",
@@ -17,12 +17,7 @@
 		},
 		{
 			"src": "assets/images/logo.png",
-			"sizes": "96x96",
-			"type": "image/png"
-		},
-		{
-			"src": "assets/images/logo_144.png",
-			"sizes": "144x144",
+			"sizes": "200x200",
 			"type": "image/png"
 		}
 	],
@@ -30,12 +25,12 @@
 		{
 			"name": "דוחות",
 			"url": "/dohot",
-			"icons": [{ "src": "/assets/images/logo_144.png", "sizes": "144x144" }]
+			"icons": [{ "src": "/assets/images/logo.png", "sizes": "200x200" }]
 		},
 		{
 			"name": "הזמנות",
 			"url": "/clients",
-			"icons": [{ "src": "/assets/images/logo_144.png", "sizes": "144x144" }]
+			"icons": [{ "src": "/assets/images/logo.png", "sizes": "200x200" }]
 		}
 	],
 	"screenshots": [
