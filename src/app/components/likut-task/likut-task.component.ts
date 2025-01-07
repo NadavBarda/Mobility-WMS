@@ -5,7 +5,7 @@ import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
 
-import { ActivatedRoute, Router, TitleStrategy } from '@angular/router';
+import { ActivatedRoute, Params, Router, TitleStrategy } from '@angular/router';
 import { Product2 } from '@interfaces/all-products';
 import { generateDummyBarcodeFromDefinition, LikutScanService } from '@services/likut-scan.service';
 import { DuplicationError, IllegalActionError, IllegalStateError, ValidationError } from '@utils/Errors';
@@ -1167,47 +1167,44 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					alert('לא ניתן לסיים משימה ללא מוצרים');
 					return;
 				}
-				if (this.isNewTask) {
-					this._router.navigate(['likut', 'finish', 'mekabel'], { queryParams: { new: true } });
-					return;
-				}
-				if (this.isLikutMekabelReturnTeudaType) {
-					// if product has quantities, it must have a warehouse selected, otherwise it must not have a warehouse selected
-					const rowsWithWarehouseSelected = new Set(this._likut.getRowsWithWarehouseSelected());
 
-					this.likutMekabelDisplayWithScans$
-						.pipe(
-							map(rows =>
-								rows.find(row => {
-									const hasQuantities = row.anyQuantities;
-									const hasWarehouse = rowsWithWarehouseSelected.has(row.taskIdentifier);
-									if (hasQuantities) {
-										return !hasWarehouse;
-									}
-									return hasWarehouse;
-								}),
-							),
-							switchMap(rowMissingWarehouseOrQuantity => {
-								if (rowMissingWarehouseOrQuantity) {
-									const index = this.likutMekabelDisplay$.value.findIndex(display => display === rowMissingWarehouseOrQuantity);
-									this.virtualScroll.scrollToIndex(index);
-									return throwError(() => new Error('Missing warehouse or quantity'));
+				// if product has quantities, it must have a warehouse selected, otherwise it must not have a warehouse selected
+				const rowsWithWarehouseSelected = new Set(this._likut.getRowsWithWarehouseSelected());
+
+				this.likutMekabelDisplayWithScans$
+					.pipe(
+						map(rows =>
+							rows.find(row => {
+								const hasQuantities = row.anyQuantities;
+								const hasWarehouse = rowsWithWarehouseSelected.has(row.taskIdentifier);
+								if (hasQuantities) {
+									return !hasWarehouse;
 								}
-								return of(null);
+								return hasWarehouse;
 							}),
-							takeUntil(this.destroy$),
-						)
-						.subscribe({
-							next: () => {
-								this._router.navigate(['likut', 'finish', 'mekabel']);
-							},
-							error: () => {
-								alert('יש לבחור מחסן לכל המוצרים עם כמויות');
-							},
-						});
-					return;
-				}
-				this._router.navigate(['likut', 'finish', 'mekabel']);
+						),
+						switchMap(rowMissingWarehouseOrQuantity => {
+							if (rowMissingWarehouseOrQuantity) {
+								const index = this.likutMekabelDisplay$.value.findIndex(display => display === rowMissingWarehouseOrQuantity);
+								this.virtualScroll.scrollToIndex(index);
+								return throwError(() => new Error('Missing warehouse or quantity'));
+							}
+							return of(null);
+						}),
+						takeUntil(this.destroy$),
+					)
+					.subscribe({
+						next: () => {
+							const queryParams: Params = {};
+							if (this.isNewTask) {
+								queryParams['new'] = true;
+							}
+							this._router.navigate(['likut', 'finish', 'mekabel'], { queryParams });
+						},
+						error: () => {
+							alert('יש לבחור מחסן לכל המוצרים עם כמויות');
+						},
+					});
 				return;
 			}
 			this._router.navigate([subPath, 'finish']);
