@@ -89,6 +89,7 @@ export class LikutService {
 	};
 	likutMekabelOpenedState: LikutMekabelOpened = {
 		main: {
+			rowID: '',
 			clientid: '',
 			clientName: '',
 			status: '0',
@@ -172,7 +173,7 @@ export class LikutService {
 	likutMekabelWarehouses$ = new BehaviorSubject<MekabelWarehouse[]>([]);
 
 	likutWarehouseFormGroup: FormGroup;
-	likutCheckboxStateFormGroup: FormGroup;
+	likutCheckboxStateFormGroup = this.fb.group({});
 
 	filters$ = new BehaviorSubject<string[]>([]);
 	filters2$ = new BehaviorSubject<string[]>([]);
@@ -546,7 +547,7 @@ export class LikutService {
 			ItemStatus: String(Number(taskStatus) + 1),
 		}));
 
-		const { clientid, doctype, refrenceNumber, clientName, warehouse } = this.likutMekabelOpenedState.main;
+		const { clientid, doctype, refrenceNumber, clientName, warehouse, rowID } = this.likutMekabelOpenedState.main;
 
 		const taskBody: LikutMekabelFinishBodyForUnexistingTask = {
 			table: 'main',
@@ -580,6 +581,7 @@ export class LikutService {
 			Warehouse: warehouse.id,
 			Warehouse2: warehouse.id,
 			TeudaReference: teudaReference,
+			ID: rowID,
 		};
 
 		return body.concat(taskBody);
@@ -595,6 +597,7 @@ export class LikutService {
 
 		this.likutMekabelOpenedState = {
 			main: {
+				rowID: '',
 				clientid: '',
 				clientName: '',
 				status: '0',

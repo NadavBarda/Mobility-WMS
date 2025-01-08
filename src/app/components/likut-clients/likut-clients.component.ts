@@ -195,6 +195,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	isTruckLoading = location.pathname.includes('truck-loading');
 	isTruckDistribution = location.pathname.includes('truck-distribution');
 	isRallyanceReclamation = location.pathname.includes('rallyance-reclamation');
+	isLikutMekabel = location.pathname.includes('mekabel');
 	isLikutKabalaReturn = location.pathname.includes('mekabel-returns');
 	isLikutSfira = location.pathname.includes('sfira');
 
@@ -1229,9 +1230,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				status = firstTeuda.TeudaStatus,
 				doctype = { num: firstTeuda.TeudaType, name: '' },
 				refrenceNumber = firstTeuda.TeudaNum,
-				totalRow = firstTeuda.TotalLines;
+				totalRow = firstTeuda.TotalLines,
+				rowID = firstTeuda.ID;
 
 			const finalValues: LikutMekabelDisplay = {
+				rowID,
 				clientid,
 				totalRow,
 				clientName,
@@ -1863,17 +1866,26 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			.createBarcodeStream()
 			.pipe(takeUntil(this.destroy$))
 			.subscribe(async barcodeScan => {
-				const likutmainTask = this.allTeudotNewRoute.find(task => task.TeudaNum === barcodeScan || task.ID === barcodeScan);
+				if (this.isLikutMekabel) {
+					const likutMekabelTask = this.allTeudotLikutMekabelTeudotDisplay$.value.find(task => task.refrenceNumber === barcodeScan || task.rowID === barcodeScan);
+					if (likutMekabelTask) {
+						this.handleClicked(likutMekabelTask, 'likut-mekabel');
+						return;
+					}
+				} else if (this.isLikut) {
+					const likutmainTask = this.allTeudotNewRoute.find(task => task.TeudaNum === barcodeScan || task.ID === barcodeScan);
 
-				if (likutmainTask) {
-					const task = this.allTeudotNewRouteObject$.value[getTaskIdentifier({ mode: 'likut', task: likutmainTask, onlyDocnum })];
-					const firstTeudaNum = Object.keys(task)[0];
-					this.handleClicked(
-						this.allTeudotNewRouteTeudotDisplay$.value.find(t => Object.values(t.teudot).find(teuda => teuda.TeudaNum === firstTeudaNum)),
-						'likut',
-					);
-					return;
+					if (likutmainTask) {
+						const task = this.allTeudotNewRouteObject$.value[getTaskIdentifier({ mode: 'likut', task: likutmainTask, onlyDocnum })];
+						const firstTeudaNum = Object.keys(task)[0];
+						this.handleClicked(
+							this.allTeudotNewRouteTeudotDisplay$.value.find(t => Object.values(t.teudot).find(teuda => teuda.TeudaNum === firstTeudaNum)),
+							'likut',
+						);
+						return;
+					}
 				}
+
 				this.openSnackbarForNoBarcode(barcodeScan);
 			});
 	}
@@ -1952,6 +1964,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 		if (this.isTruckLoading) page = 'truck-loading';
 		if (this.isTruckDistribution) page = 'truck-distribution';
+		// if (this.isLikutMekabel) page = 'likut-mekabel';
 
 		this.pageMode$.next(page);
 	}

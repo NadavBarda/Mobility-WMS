@@ -214,6 +214,7 @@ export type LikutNavigation = {
 export type LikutKabalaStatus = '0' | '1' | '2' | '5' | '6';
 
 export type LikutKabalaMainSQL = {
+	ID: string | null;
 	TeudaNum: string | null;
 	TeudaType: number | null;
 	Client_Id: string | null;
@@ -316,6 +317,7 @@ export type LikutMekabelDisplay = {
 	};
 	doctype: { num: number; name: string };
 	refrenceNumber: string;
+	rowID: string;
 };
 
 export type LikutMekabelTaskExtra = { signature: string; image: string; name: string; remark: string };
@@ -694,4 +696,9 @@ export type LikutBarcodeScanItem = {
 	eitur: string | null;
 	source: ScanHistoryOriginSource;
 	originalBarcode: string;
+};
+
+export type LikutManualScanWeightToggle = {
+	weight: string;
+	packages: string;
 };
