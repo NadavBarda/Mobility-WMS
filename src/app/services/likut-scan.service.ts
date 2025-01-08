@@ -205,6 +205,7 @@ export class LikutScanService {
 			const packs = scansForLine.reduce((acc, scan) => acc + scan.PackQTY, 0);
 			if (subLine.TeudaQtyKabala || subLine.TeudaPackQtyKabala) {
 				scanTable.push({
+					DocId: TeudaNum,
 					PackageSug: null,
 					ProductId: subLine.ProductId,
 					RowId: String(subLine.TeudaLineNum),
@@ -215,6 +216,8 @@ export class LikutScanService {
 					ScanTime: new Date(),
 					table: 'scans',
 					PackID: null,
+					TeudaNum,
+					TeudaType: 1,
 					Eitur: subLine.Eitur,
 					Source: scanHistoryOriginSource.beforeSend_translatedQuantity,
 					OriginalBarcode: null,
