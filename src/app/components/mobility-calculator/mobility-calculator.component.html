@@ -17,17 +17,9 @@
 	</ng-template>
 
 	<div class="calculator-keys" dir="ltr">
-		<!-- <button type="button" (click)="getOperation('+')" class="operator" value="">+</button>
-        <button type="button" (click)="getOperation('-')" class="operator" value="-">-</button>
-        <button type="button" (click)="getOperation('*')" class="operator" value="*">&times;</button>
-        <button type="button" (click)="getOperation('/')" class="operator" value="/">&divide;</button> -->
-
 		<span *ngFor="let number of numbers" (click)="addNumber(number)" class="button">{{ number }}</span>
-
 		<span (click)="clear()" class="button">מחק</span>
 		<span (click)="addNumber('0')" class="button">0</span>
 		<span (click)="addDecimal()" class="button">.</span>
-
-		<!-- <button type="button" (click)="getOperation('=')" class="equal-sign" value="=" class="button">=</button> -->
 	</div>
 </div>

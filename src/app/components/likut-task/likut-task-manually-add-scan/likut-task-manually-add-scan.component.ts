@@ -49,7 +49,6 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 			this.form.controls.quantity.clearValidators();
 			this.form.controls.weight.setValidators(this.validators);
 			this.form.controls.packages.setValidators(this.validators);
-			console.log(this.form.controls.quantity.valid);
 		}
 	}
 
@@ -60,18 +59,6 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 
 	close() {
 		this.dialogRef.close();
-	}
-
-	// unused?
-	errorMessage() {
-		if (this.form.controls.quantity.hasError('required')) {
-			return 'יש להזין כמות';
-		}
-		if (this.form.controls.quantity.hasError('pattern') || this.form.controls.quantity.hasError('max')) {
-			return 'כמות לא תקינה';
-		}
-
-		return '';
 	}
 
 	onSubmit() {
@@ -136,5 +123,9 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 
 	updateQuantitySubmitted() {
 		this.submitQuantity$.next(true);
+
+		if (this.shouldUseMultiplierCalculator) {
+			this.toggleBetweenModes('packages');
+		}
 	}
 }

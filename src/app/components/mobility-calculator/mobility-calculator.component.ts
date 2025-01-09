@@ -16,7 +16,7 @@ const numbers: readonly ValidKeyNumber[] = [
 const weightInitialState: LikutManualScanWeightToggle = {
 	weight: '0',
 	packages: '1',
-};
+} as const;
 
 @Component({
 	selector: 'app-mobility-calculator',
@@ -27,8 +27,8 @@ const weightInitialState: LikutManualScanWeightToggle = {
 export class MobilityCalculatorComponent implements OnInit, OnDestroy {
 	constructor() {}
 
-	@Input() useWithMultiplier: boolean;
-	@Input() inputCurrentFocus$: BehaviorSubject<'weight' | 'packages'> = new BehaviorSubject<'weight' | 'packages'>('weight');
+	@Input() useWithMultiplier = false;
+	@Input() inputCurrentFocus$ = new BehaviorSubject<'weight' | 'packages'>('weight');
 	@Input() resetNumber$: Observable<boolean> = new Subject<boolean>();
 
 	@Output() readonly numberChange = new EventEmitter<string>();
@@ -94,8 +94,8 @@ export class MobilityCalculatorComponent implements OnInit, OnDestroy {
 		this.currentNumber$.next(number);
 	}
 
-	private resetState(isEmptyUpdate: boolean) {
-		if (!isEmptyUpdate) return;
+	private resetState(isNumberReset: boolean) {
+		if (!isNumberReset) return;
 		if (this.shouldAddMultiplierScreen) {
 			this.currentNumbersWeight$.next({ ...weightInitialState });
 			return;
