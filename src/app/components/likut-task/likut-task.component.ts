@@ -11,7 +11,7 @@ import { generateDummyBarcodeFromDefinition, LikutScanService } from '@services/
 import { DuplicationError, IllegalActionError, IllegalStateError, ValidationError } from '@utils/Errors';
 import { compress, decompress } from 'lz-string';
 import { Observable, Subscription, Subject, BehaviorSubject, fromEvent, takeUntil, map, startWith, combineLatest, delay, filter, scan, take, merge, switchMap, catchError, of, throwError } from 'rxjs';
-import { LikutSubSQL, LikutKabalaSubSQL, LikutProductBarcodeWithDefinition, scanHistoryOriginSource, LStatusesDict } from '@interfaces/likut';
+import { LikutSubSQL, LikutKabalaSubSQL, LikutProductBarcodeWithDefinition, scanHistoryOriginSource, LStatusesDict, LikutBarcodeScanItem } from '@interfaces/likut';
 import { AllProducts } from '@interfaces/SQL-morning-responses';
 import { TruckDistributionSubOpened, TruckDistributionSubSQL } from '@interfaces/truck-distribution';
 import { TruckLoadingSubOpened, TruckLoadingSubSQL } from '@interfaces/truck-loading';
@@ -315,13 +315,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			if (this._likut.isCheckerAgent) {
 				return Object.values(this.checkboxState).filter(value => value).length;
 			}
-			let filtered = products.filter(product => product.likut.LikutQty > 0 || product.likut.LikutPackQty > 0);
 			if (allScans.length) {
-				const activeProducts = new Set(allScans.map(scan => scan.productId));
-				filtered = filtered.filter(product => activeProducts.has(product.likut.ProductId || ''));
+				const activeProducts = new Set(allScans.map(this._likutScan.getScanIdentifierForTask));
+				return products.filter(product => product.likut.LikutQty > 0 || product.likut.LikutPackQty > 0 || activeProducts.has(this._likutScan.getTaskIdentifierForScan(product.likut))).length;
 			}
-			return filtered.length;
+			return products.filter(product => product.likut.LikutQty > 0 || product.likut.LikutPackQty > 0).length;
 		}),
+		startWith(0),
 	);
 
 	readonly totalHandledMekabel$ = combineLatest([this.likutMekabelDisplay$, this.isEditQuantityPopupShown$, this._likutScan.likutBarcodeScans$]).pipe(
@@ -329,14 +329,17 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		delay(0),
 		map(([products, _, allScans]) => {
 			if (allScans.length) {
-				const activeProducts = new Set(allScans.map(scan => scan.productId));
-				return products.filter(product => product.likut.TeudaQtyKabala > 0 || product.likut.TeudaPackQtyKabala > 0 || activeProducts.has(product.likut.ProductId || '')).length;
+				const activeProducts = new Set(allScans.map(this._likutScan.getScanIdentifierForTask));
+				return products.filter(product => product.likut.TeudaQtyKabala > 0 || product.likut.TeudaPackQtyKabala > 0 || activeProducts.has(this._likutScan.getTaskIdentifierForScan(product.likut)))
+					.length;
 			}
 			return products.filter(product => product.likut.TeudaQtyKabala > 0 || product.likut.TeudaPackQtyKabala > 0).length;
 		}),
+		startWith(0),
 	);
 
 	readonly totalHandledDisplay$ = combineLatest([this.totalHandled$, this.totalHandledMekabel$]).pipe(map(args => args.find(Boolean) || 0));
+	readonly totalShownAndHandled$ = combineLatest([this.totalShown$, this.totalHandledDisplay$]).pipe(map(([shown, handled]) => ({ shown, handled })));
 
 	async ngOnInit() {
 		let products: any = localStorage.getItem('AllProducts') || '';
@@ -445,10 +448,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		merge(this.productDisplay$, this.likutProductDisplayNewRoutes$, this.likutMekabelDisplay$)
 			.pipe(
-				takeUntil(this.destroy$),
 				map(value => value.length),
+				takeUntil(this.destroy$),
 			)
-			.subscribe(this.totalShown$);
+			.subscribe(val => this.totalShown$.next(val));
 
 		this.totalShown$.next(this.productDisplay$.value.length || this.likutProductDisplayNewRoutes$.value.length || this.likutMekabelDisplay$.value.length);
 
