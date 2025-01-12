@@ -156,6 +156,7 @@ export class LikutService {
 	groupOnlyByID = false;
 	hideCheckboxAndPencil = false;
 	sortByMatchedQuantities = false;
+	hidePriceAndDiscountForMekabel = false;
 
 	hasScannerBehavior = false;
 
@@ -350,6 +351,8 @@ export class LikutService {
 		this.hideCheckboxAndPencil = this._ss.CustomerInformation.LikutHideCheckboxAndPencil === '1';
 
 		this.sortByMatchedQuantities = this._ss.CustomerInformation.LikutSortTask === '1';
+
+		this.hidePriceAndDiscountForMekabel = this._ss.CustomerInformation.LikutKabala_HidePriceDiscount === '1';
 	}
 
 	private replaceTextForLikut() {

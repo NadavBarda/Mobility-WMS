@@ -40,7 +40,11 @@
 							{{ _text.store.showingNumberOfProducts[0] }} ({{ totalShown$ | async | number : '1.0-3' }}) {{ _text.store.showingNumberOfProducts[1] }}</span
 						>
 						<ng-container *ngIf="totalShownAndHandled$ | async as totalShownAndHandled">
-							<span class="search-info total-active" *ngIf="isLikut"> פריטים {{ totalShownAndHandled.shown | number : '1.0-3' }} / {{ totalShownAndHandled.handled }} </span>
+							<span class="search-info total-active" *ngIf="isLikut">
+								פריטים {{ totalShownAndHandled.shown | number : '1.0-3' }} / {{ totalShownAndHandled.handled }}
+
+								<span *ngIf="totalShownAndHandled.packs"> ( {{ totalShownAndHandled.packs.ordered }} / {{ totalShownAndHandled.packs.handled }} )</span>
+							</span>
 						</ng-container>
 					</div>
 
@@ -914,7 +918,7 @@
 								</div>
 							</div>
 						</ng-template>
-						<div style="display: flex; justify-content: space-between">
+						<div style="display: flex; justify-content: space-between" *ngIf="!hidePriceAndDiscountForMekabel">
 							<div class="product-detail-popup-column">
 								<div class="flex gap justify-align-center align-center">
 									<form class="flex justify-between align-center flex-column" [formGroup]="form" (ngSubmit)="handlePopupClose()">
@@ -955,7 +959,9 @@
 							<mat-form-field dir="rtl" style="text-align: start; width: 100%">
 								<mat-select placeholder="מחסן" [formControlName]="currentlyEdittedTaskLikutMekabel.taskIdentifier">
 									<mat-option [value]="null"> ללא </mat-option>
-									<mat-option *ngFor="let warehouse of _likut.likutMekabelWarehouses$ | async" [value]="warehouse.WarehouseId">{{ warehouse.WarehouseName }}</mat-option>
+									<mat-option *ngFor="let warehouse of _likut.likutMekabelWarehouses$ | async" [value]="warehouse.WarehouseId">
+										{{ warehouse.WarehouseId }} - {{ warehouse.WarehouseName }}
+									</mat-option>
 								</mat-select>
 							</mat-form-field>
 						</form>

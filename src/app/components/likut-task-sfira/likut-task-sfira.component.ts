@@ -250,7 +250,7 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
 	private canGoAboveOriginalQuantity = true;
 
 	relevantBarcodeDefinitions: LikutProductBarcodeWithDefinition[] = [];
-	shouldConsiderBarcodeDefinitions = this._ss.CustomerInformation.LikutScanner === '2';
+	shouldConsiderBarcodeDefinitions = this.isLikutScannerActive;
 
 	// Template Variables
 	inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 134 * 1.2 : 134; // is tablet zoom css on, or pc putting 2 inline in 1 row.
