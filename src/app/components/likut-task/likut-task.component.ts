@@ -2362,6 +2362,24 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 						source: scanHistoryOriginSource.mainScreen_BarcodeStream,
 						checkboxStateDictionary: this.checkboxState,
 					});
+					if (this._likut.hasLikutCheckTotalQuantity) {
+						// check total ordered vs all quantity and ask user if to confirm if the quantity is over the total ordered
+
+						let line: LikutSubSQL | LikutKabalaSubSQL;
+
+						if (this.isLikutMekabel) {
+							line = this._likut.likutMekabelOpenedState.main.rows.find(row => this._likutScan.isScanForTask(scanItem, row));
+						} else {
+							line = this._likut.likutOpenedNewRoutesState.sub.find(row => this._likutScan.isScanForTask(scanItem, row));
+						}
+						const totalQuantityOrdered = this._likut.getTotalQuantityOrderedForTaskLine(line);
+						let totalQuantityForLine = this._likut.getTotalQuantityCollectedForTaskLine(line);
+						totalQuantityForLine += this._likutScan.getTotalQuantityScannedForLine(line);
+						if (totalQuantityForLine > totalQuantityOrdered) {
+							// ask user if to confirm the quantity
+							console.log('ask user if to confirm the quantity');
+						}
+					}
 					if (scanItem) return;
 				} catch (err) {
 					if (err instanceof DuplicationError) {

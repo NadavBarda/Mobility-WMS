@@ -691,6 +691,19 @@ export class LikutScanService {
 		return this.getScanIdentifierForTask(scan) === this.getTaskIdentifierForScan(task);
 	}
 
+	getAllScansForTask(task: LikutSubSQL | LikutKabalaSubSQL): LikutBarcodeScanItem[] {
+		const key = this.getTaskIdentifierForScan(task);
+		return this.likutBarcodeScans$.value.filter(scan => this.getScanIdentifierForTask(scan) === key);
+	}
+
+	getTotalQuantityScannedForLine(task: LikutSubSQL | LikutKabalaSubSQL): number {
+		const scans = this.getAllScansForTask(task);
+		const weightType = this._likut.hasLikutCheckTotalQuantity;
+		if (!weightType) return 0;
+		const typeToCheck = weightType === 'quantity' ? 'qty' : 'packQty';
+		return scans.reduce((acc, scan) => acc + scan[typeToCheck], 0);
+	}
+
 	getTaskIdentifierForScan(task: LikutSubSQL | LikutKabalaSubSQL): string {
 		return task.TeudaNum + task.TeudaLineNum;
 	}
