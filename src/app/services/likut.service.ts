@@ -89,6 +89,7 @@ export class LikutService {
 	};
 	likutMekabelOpenedState: LikutMekabelOpened = {
 		main: {
+			rowID: '',
 			clientid: '',
 			clientName: '',
 			status: '0',
@@ -155,6 +156,9 @@ export class LikutService {
 	groupOnlyByID = false;
 	hideCheckboxAndPencil = false;
 	sortByMatchedQuantities = false;
+	hidePriceAndDiscountForMekabel = false;
+
+	hasLikutCheckTotalQuantity: false | 'quantity' | 'pack' = false;
 
 	hasScannerBehavior = false;
 
@@ -349,6 +353,8 @@ export class LikutService {
 		this.hideCheckboxAndPencil = this._ss.CustomerInformation.LikutHideCheckboxAndPencil === '1';
 
 		this.sortByMatchedQuantities = this._ss.CustomerInformation.LikutSortTask === '1';
+
+		this.hidePriceAndDiscountForMekabel = this._ss.CustomerInformation.LikutKabala_HidePriceDiscount === '1';
 	}
 
 	private replaceTextForLikut() {
@@ -546,7 +552,7 @@ export class LikutService {
 			ItemStatus: String(Number(taskStatus) + 1),
 		}));
 
-		const { clientid, doctype, refrenceNumber, clientName, warehouse } = this.likutMekabelOpenedState.main;
+		const { clientid, doctype, refrenceNumber, clientName, warehouse, rowID } = this.likutMekabelOpenedState.main;
 
 		const taskBody: LikutMekabelFinishBodyForUnexistingTask = {
 			table: 'main',
@@ -580,6 +586,7 @@ export class LikutService {
 			Warehouse: warehouse.id,
 			Warehouse2: warehouse.id,
 			TeudaReference: teudaReference,
+			ID: rowID,
 		};
 
 		return body.concat(taskBody);
@@ -595,6 +602,7 @@ export class LikutService {
 
 		this.likutMekabelOpenedState = {
 			main: {
+				rowID: '',
 				clientid: '',
 				clientName: '',
 				status: '0',
@@ -969,5 +977,57 @@ export class LikutService {
 			i++;
 		}
 		return i;
+	}
+
+	getTotalQuantityCollectedForTaskLine(taskLine: LikutKabalaSubSQL | LikutSubSQL): number {
+		const quantityType = this.hasLikutCheckTotalQuantity;
+		if (this.isLikutSubSQL(taskLine)) {
+			switch (quantityType) {
+				case 'pack':
+					return taskLine.LikutPackQty;
+				case 'quantity':
+					return taskLine.LikutQty;
+				default:
+					return 0;
+			}
+		}
+		switch (quantityType) {
+			case 'pack':
+				return taskLine.TeudaPackQtyKabala;
+
+			case 'quantity':
+				return taskLine.TeudaQtyKabala;
+
+			default:
+				return 0;
+		}
+	}
+
+	getTotalQuantityOrderedForTaskLine(taskLine: LikutKabalaSubSQL | LikutSubSQL): number {
+		const quantityType = this.hasLikutCheckTotalQuantity;
+		if (this.isLikutSubSQL(taskLine)) {
+			switch (quantityType) {
+				case 'pack':
+					return taskLine.TeudaPackQuantity;
+				case 'quantity':
+					return taskLine.TeudaQuantity;
+				default:
+					return 0;
+			}
+		}
+		switch (quantityType) {
+			case 'pack':
+				return taskLine.TeudaPackQtyKabala;
+
+			case 'quantity':
+				return taskLine.TeudaQtyKabala;
+
+			default:
+				return 0;
+		}
+	}
+
+	isLikutSubSQL(item: LikutKabalaSubSQL | LikutSubSQL): item is LikutSubSQL {
+		return 'LStatus' in item;
 	}
 }

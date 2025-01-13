@@ -145,3 +145,12 @@ export function validateMinDateForDateControl(minDate: Date | string | number): 
 		return null;
 	};
 }
+
+export function validateNotSpecificValue(value: string): ValidatorFn {
+	return (control: FormControl): ValidationErrors | null => {
+		if (control.value === value) {
+			return { notSpecificValue: true };
+		}
+		return null;
+	};
+}
