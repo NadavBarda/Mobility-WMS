@@ -129,6 +129,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	generatedTaskID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
 	imageArray = new Array(this._truckLoading.howManyPicturesCanAttach).fill(1).map((_, i) => i + 1);
 	maxImages = +this._truckLoading.howManyPicturesCanAttach;
+	imagePrefix = '';
 
 	isMismatchedQuantityPopupOpen$ = new BehaviorSubject(false);
 
@@ -258,6 +259,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				}
 			}
 		}
+
+		this.handleImagePrefix();
 	}
 
 	ngAfterViewInit(): void {
@@ -961,6 +964,13 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		}
 
 		this.router.navigate([pathname, 'clients']);
+	}
+
+	handleImagePrefix() {
+		this.imagePrefix = this.generatedTaskID;
+		if (this.isLikutMekabel) {
+			this.imagePrefix = this._likut.likutMekabelOpenedState.main.rows[0].TeudaNum;
+		}
 	}
 
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {
