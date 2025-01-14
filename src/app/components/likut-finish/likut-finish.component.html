@@ -141,6 +141,14 @@
 											capture="camera"
 											(change)="setImage($event, number)"
 										/>
+										<!-- <div class="grid" style="place-items: center" >
+											<app-mobility-image-container
+											(imageFinishedUploading)="addImageNameToUploadedImages($event)"
+											[uploadImageToServerCallback]="uploadImageToServerCallback"
+											[imagePrefix]="imagePrefix"
+											[maxImages]="maxImages"
+											></app-mobility-image-container>
+										</div> -->
 									</div>
 									<ng-container *ngIf="isTruckDistribution" formArrayName="extras">
 										<div class="order-step__block-row" *ngFor="let extra of _truckDistribution.extrasDisplay$ | async; index as i">

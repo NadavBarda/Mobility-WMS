@@ -216,6 +216,7 @@ import { MobilitydashbordMapPopupComponent } from './components/mobilitydashbord
 import { LikutTaskChooseScanToAddComponent } from './components/likut-task/likut-task-choose-scan-to-add/likut-task-choose-scan-to-add.component';
 import { ProfitCalcPipe } from './Pipes/profit-calc.pipe';
 import { LikutTaskSfiraComponent } from './components/likut-task-sfira/likut-task-sfira.component';
+import { KanbanDeleteAssignmentPopupComponent } from './components/kanban-assignment/kanban-assignment-popup/kanban-delete-assignment-popup/kanban-delete-assignment-popup.component';
 
 @NgModule({
 	declarations: [
@@ -413,6 +414,7 @@ import { LikutTaskSfiraComponent } from './components/likut-task-sfira/likut-tas
 		LikutTaskChooseScanToAddComponent,
 		ProfitCalcPipe,
 		LikutTaskSfiraComponent,
+		KanbanDeleteAssignmentPopupComponent,
 	],
 	imports: [
 		BrowserModule,

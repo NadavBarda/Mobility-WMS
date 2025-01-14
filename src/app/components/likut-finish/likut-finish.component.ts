@@ -128,6 +128,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	generatedTaskID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
 	imageArray = new Array(this._truckLoading.howManyPicturesCanAttach).fill(1).map((_, i) => i + 1);
+	maxImages = +this._truckLoading.howManyPicturesCanAttach;
 
 	isMismatchedQuantityPopupOpen$ = new BehaviorSubject(false);
 

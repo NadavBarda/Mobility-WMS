@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { StoreService } from '@services/store.service';
 import { BehaviorSubject, combineLatest, map, of, Subject, takeUntil } from 'rxjs';
 import { LikutTaskDisplayWithAssignment } from 'src/app/Interfaces/likut';
@@ -12,6 +12,7 @@ import { LoadingService } from 'src/app/services/loading.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { SubAppModes } from '../../likut-clients/likut-clients.component';
+import { KanbanDeleteAssignmentPopupComponent } from './kanban-delete-assignment-popup/kanban-delete-assignment-popup.component';
 
 @Component({
 	selector: 'app-kanban-assignment-popup',
@@ -28,6 +29,7 @@ export class KanbanAssignmentPopupComponent implements OnInit, OnDestroy {
 		public _likut: LikutService,
 		public _loading: LoadingService,
 		private _ss: StoreService,
+		private dialog: MatDialog,
 	) {}
 
 	form = this._fb.nonNullable.group({
@@ -133,6 +135,19 @@ export class KanbanAssignmentPopupComponent implements OnInit, OnDestroy {
 	}
 
 	deleteTask() {
+		if (this.determineDistributionTask(this.data)) {
+			const dialog = this.dialog.open(KanbanDeleteAssignmentPopupComponent);
+			dialog
+				.afterClosed()
+				.pipe(takeUntil(this.destroy$))
+				.subscribe(val => {
+					if (val && this.determineDistributionTask(this.data)) {
+						this.data.remark = val.remark;
+						this._truckDistribution.taskAssignmentPopupCancelTask.emit(this.data);
+					}
+				});
+			return;
+		}
 		const confirmation = confirm('האם אתה בטוח שברצונך למחוק משימה זו?');
 		if (!confirmation) return;
 		if (this.determineDistributionTask(this.data)) {
