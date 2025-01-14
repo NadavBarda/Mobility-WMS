@@ -210,6 +210,7 @@ export type TruckDistributionTaskDisplayWithAssignment = TruckDistributionTaskDi
 	Extra3?: string;
 	Extra4?: string;
 	Extra5?: string;
+	remark?: string;
 };
 
 export const TRUCK_DISTRIBUTION_ROUTES = [
@@ -327,4 +328,9 @@ export type TruckDistributionManageReturnResponse = {
 	ClientName: string;
 	OrgPDF: string;
 	DocTypeName: string;
+};
+
+export type TruckDistributionAssignmentDeletePayload = {
+	DocNum: string[];
+	remark?: string;
 };

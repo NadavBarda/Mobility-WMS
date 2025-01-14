@@ -4,6 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSelectChange } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BehaviorSubject, catchError, combineLatest, concatMap, filter, iif, map, merge, Observable, of, shareReplay, startWith, Subject, switchMap, take, takeUntil, tap, withLatestFrom } from 'rxjs';
+import { ButtonTextPossibleValues } from 'src/app/DB/text';
 import {
 	LikutDialogDataInput,
 	LikutPaletteMoves,
@@ -23,7 +24,7 @@ import { ButtonTextPipe } from 'src/app/Pipes/button-text.pipe';
 import { AlertService } from 'src/app/services/alert.service';
 import { BarcodeService } from 'src/app/services/barcode.service';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
-import { ButtonTextPossibleValues, LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
+import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';

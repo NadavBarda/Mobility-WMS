@@ -19,6 +19,7 @@ import {
 	TruckDistributionPODSupplied,
 	TruckDistributionNewTaskBody,
 	TruckDistributionManageReturnResponse,
+	TruckDistributionAssignmentDeletePayload,
 } from '../Interfaces/truck-distribution';
 import { TruckLoadingMainSQL, TruckModeStatuses } from '../Interfaces/truck-loading';
 import { AdminTypes } from '../Interfaces/users';
@@ -357,7 +358,7 @@ export class TruckDistributionService {
 		return this._ss.patch(`${this.pathEntry}/set-assignment-date-kanban`, body);
 	}
 
-	assignKanbanTaskCancelStatus(body: { DocNum: string[] }) {
+	assignKanbanTaskCancelStatus(body: TruckDistributionAssignmentDeletePayload) {
 		return this._ss.patch(`${this.pathEntry}/set-status/deleted`, body);
 	}
 
