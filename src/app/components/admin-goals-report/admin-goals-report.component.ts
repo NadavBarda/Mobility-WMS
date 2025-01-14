@@ -1,20 +1,14 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { NestedTreeControl } from '@angular/cdk/tree';
-import { DOCUMENT } from '@angular/common';
-import { Component, inject, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { MatTreeNestedDataSource } from '@angular/material/tree';
+import { Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, combineLatest, fromEvent, map, merge, Observable, of, shareReplay, startWith, Subject, Subscription, takeUntil, withLatestFrom } from 'rxjs';
-import { ClientGoals, ClientGoalsDisplay, GroupGoals, GroupGoalsDisplay, GroupGoalsWithQuantity } from 'src/app/Interfaces/goals';
+import { BehaviorSubject, combineLatest, fromEvent, map, Observable, startWith, Subject, Subscription, takeUntil, withLatestFrom } from 'rxjs';
+import { GroupGoalsDisplay, GroupGoalsWithQuantity } from 'src/app/Interfaces/goals';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { StoreService } from 'src/app/services/store.service';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { monthsHeb } from 'src/app/Utility/constants';
-import { FormattedLog } from 'src/app/Utility/FormattedConsole';
-import { groupByKeyOfData, normalizeNumber } from 'src/app/Utility/functions';
-import { environment } from 'src/environments/environment';
 import { utils, writeFile } from 'xlsx';
 
 const toNormalNumber = ToNormalNumberPipe.prototype.transform;
