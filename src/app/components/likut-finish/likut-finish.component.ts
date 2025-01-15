@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, inj
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { BehaviorSubject, combineLatest, map, Observable, Subject, Subscription } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, Observable, of, Subject, Subscription, switchMap } from 'rxjs';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { UtilService } from 'src/app/services/util.service';
 import { Time } from 'src/app/Utility/constants';
@@ -42,12 +42,12 @@ type LikutFinishForm = FormGroup<{
 })
 export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	_likutScan = inject(LikutScanService);
+	private _online = inject(OnlineStatusService);
 	private _alert = inject(AlertService);
 	constructor(
 		private router: Router,
 		private _fb: FormBuilder,
 		public _ss: StoreService,
-		public _online: OnlineStatusService,
 		public _likut: LikutService,
 		public _text: TextService,
 		public _truckLoading: TruckLoadingService,
@@ -84,6 +84,17 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	});
 
 	pageMode$ = new BehaviorSubject<SubAppModes>(location.pathname.split('/')[1] as SubAppModes);
+
+	isOnline$ = this.pageMode$.pipe(
+		switchMap(mode => {
+			switch (mode) {
+				case 'truck-distribution':
+					return this._online.isOnline$;
+				default:
+					return of(true);
+			}
+		}),
+	);
 
 	long = '0';
 
@@ -130,6 +141,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	imageArray = new Array(this._truckLoading.howManyPicturesCanAttach).fill(1).map((_, i) => i + 1);
 	maxImages = +this._truckLoading.howManyPicturesCanAttach;
 	imagePrefix = '';
+	uploadImageToServerTruckDistributionCallback = (file: File) => this._truckDistribution.uploadImageToServer(file);
 
 	isMismatchedQuantityPopupOpen$ = new BehaviorSubject(false);
 
@@ -747,11 +759,20 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			Coordinates = { Coordinates: JSON.stringify(this.location) };
 		}
 
-		const images: Record<Images, string> = Object.entries(this.images).reduce((p, c) => {
-			const num = c[0][c[0].length - 1];
-			p[c[0] as Images] = `${this.generatedTaskID}-${num}.jpg`;
-			return p;
-		}, {} as Record<Images, string>);
+		const images: Record<`ImageName${1 | 2 | 3 | 4}`, string> = {
+			ImageName1: '',
+			ImageName2: '',
+			ImageName3: '',
+			ImageName4: '',
+		};
+
+		const uploadedImages = this._truckDistribution.uploadedImages$.value;
+
+		if (uploadedImages.length) {
+			for (const i in uploadedImages) {
+				images[`ImageName${+i + 1}`] = uploadedImages[i];
+			}
+		}
 
 		const taskBody: TruckDistributionFinishBody[] = Object.values(this._truckDistribution.truckDistributionOpened.task.teudot).map(task => ({
 			table: 'main',
@@ -841,6 +862,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			default:
 				return false;
 		}
+	}
+
+	addImageNameToUploadedImagesTruckDistribution(imageName: string) {
+		this._truckDistribution.addImageToUploadedImages(imageName);
 	}
 
 	togglePDFPopup(mode = false) {

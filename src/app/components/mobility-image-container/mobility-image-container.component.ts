@@ -26,6 +26,8 @@ export class MobilityImageContainerComponent {
 
 	@Input() uploadImageToServerCallback: (file: File) => Observable<Object>;
 
+	@Input() previewOfImagesAlreadyUploaded: Array<string> = [];
+
 	@Output() readonly imageFinishedUploading = new EventEmitter<string>();
 
 	images$: BehaviorSubject<Array<ImageState>> = new BehaviorSubject([{ ...this.initialImageState }]);
