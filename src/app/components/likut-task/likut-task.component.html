@@ -88,7 +88,15 @@
 					</div>
 				</div>
 				<div class="order-gray__row row">
-					<div class="order-gray__title order-gray__title_bold">{{ teudaName }} - <span style="color: green">ONLINE</span></div>
+					<div class="order-gray__title order-gray__title_bold">
+						{{ teudaName }} -
+						<span *ngIf="isOnline$ | async; else offlineBlock" style="color: green">ONLINE</span>
+						<ng-template #offlineBlock>
+							<span style="color: red">OFFLINE</span>
+						</ng-template>
+
+						<!-- <span style="color: green">ONLINE</span> -->
+					</div>
 					<div class="order-gray__title">{{ clientName }}</div>
 					<div class="order-gray__title" *ngIf="isLikutMekabel">{{ _likut.likutMekabelOpenedState.main.refrenceNumber }}</div>
 				</div>

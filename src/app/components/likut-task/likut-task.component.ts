@@ -32,6 +32,7 @@ import { environment } from 'src/environments/environment';
 import { SubAppModes } from '../likut-clients/likut-clients.component';
 import { getLineIdentifier } from './methods';
 import { LikutTaskChooseScanToAddComponent } from './likut-task-choose-scan-to-add/likut-task-choose-scan-to-add.component';
+import { OnlineStatusService } from '@services/online-status.service';
 
 type Opened = { opened?: boolean };
 
@@ -59,6 +60,7 @@ export type LikutMekabelDisplay = { likut: LikutKabalaSubSQL; opened?: boolean; 
 })
 export class LikutTaskComponent implements OnInit, OnDestroy {
 	_likutScan = inject(LikutScanService);
+	private _online = inject(OnlineStatusService);
 	constructor(
 		public _ss: StoreService,
 		private _router: Router,
@@ -129,6 +131,17 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	mediaStream: MediaStream;
 	detectedCode = '';
 	intervalID;
+
+	isOnline$ = this.pageMode$.pipe(
+		switchMap(mode => {
+			switch (mode) {
+				case 'truck-distribution':
+					return this._online.isOnline$;
+				default:
+					return of(true);
+			}
+		}),
+	);
 
 	currentlyEdittedTask: ProductDisplayLikutOrTruck;
 	currentlyEdittedTaskLikutMekabel: LikutMekabelDisplay;

@@ -1783,12 +1783,19 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		const images = [1, 2, 3, 4]
-			.map(n => ['ImageName' + n, n])
-			.reduce((p, c) => {
-				p[c[0]] = storedImages[(c[1] as number) - 1] ? storedImages[(c[1] as number) - 1].imageFile[0].name : '';
-				return p;
-			}, {} as Record<Images, string>);
+		const images: Record<`ImageName${1 | 2 | 3 | 4}`, string> = {
+			ImageName1: '',
+			ImageName2: '',
+			ImageName3: '',
+			ImageName4: '',
+		};
+
+		if (storedImages.length) {
+			for (const i in storedImages[0].imageFile) {
+				const image = storedImages[0].imageFile[i];
+				images['ImageName' + (+i + 1)] = image.name;
+			}
+		}
 
 		let Coordinates = {};
 
