@@ -1,7 +1,8 @@
 import { Component, inject, Inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { LikutManualScanWeightToggle, LikutSubSQL, ScanHistoryItem, scanHistoryOriginSource } from '@interfaces/likut';
+import { LikutBarcodeScanItem, LikutManualScanWeightToggle, LikutSubSQL, ScanHistoryItem, scanHistoryOriginSource } from '@interfaces/likut';
+import { AlertService } from '@services/alert.service';
 import { LikutScanService } from '@services/likut-scan.service';
 import { LikutService } from '@services/likut.service';
 import { StoreService } from '@services/store.service';
@@ -19,6 +20,8 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 	_likutScan = inject(LikutScanService);
 	private fb = inject(FormBuilder);
 	private _ss = inject(StoreService);
+	private _likut = inject(LikutService);
+	private _alert = inject(AlertService);
 	private dialogRef = inject(MatDialogRef<LikutTaskManuallyAddScanComponent>);
 
 	constructor(@Inject(MAT_DIALOG_DATA) private data: LikutSubSQL) {}
@@ -61,16 +64,35 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 		this.dialogRef.close();
 	}
 
-	onSubmit() {
+	async onSubmit() {
 		if (this.form.invalid) {
 			return;
 		}
 
+		const scansAdded: LikutBarcodeScanItem[] = [];
+
 		if (this.shouldUseMultiplierCalculator) {
-			this.registerSubmitWithMultiplier();
+			const scans = this.registerSubmitWithMultiplier();
+			scansAdded.push(...scans);
 		} else {
-			this.registerSubmit();
+			const scan = this.registerSubmit();
+			scansAdded.push(scan);
 		}
+
+		// check quantities if likut total quantity is active
+		if (this._likut.hasLikutCheckTotalQuantity) {
+			if (this._likutScan.handleShouldConfirmQuantityForTask(this.likut)) {
+				const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(`נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`);
+				if (!confirmation) {
+					for (const scan of scansAdded) {
+						this._likutScan.handleRemoveFromScanHistory(scan.uuid);
+					}
+					return;
+				}
+			}
+		}
+
+		this.resolveCleanFormControls();
 
 		this.updateQuantitySubmitted();
 	}
@@ -88,24 +110,22 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 		this.form.controls[controlName].markAsUntouched();
 	}
 
-	registerSubmit() {
+	registerSubmit(): LikutBarcodeScanItem {
 		const weight = this.translateQuantityToFormattedNumber('quantity');
 
-		this._likutScan.addCustomBarcodeScan({ quantity: weight, task: this.likut, source: scanHistoryOriginSource.popupScreen_Manual, barcode: '' });
-
-		this.cleanFormControl('quantity');
+		return this._likutScan.addCustomBarcodeScan({ quantity: weight, task: this.likut, source: scanHistoryOriginSource.popupScreen_Manual, barcode: '' });
 	}
 
 	registerSubmitWithMultiplier() {
 		const weight = this.translateQuantityToFormattedNumber('weight');
+		const scans = [];
 
 		for (let i = 0; i < +this.form.controls.packages.value; i++) {
-			this._likutScan.addCustomBarcodeScan({ quantity: weight, task: this.likut, source: scanHistoryOriginSource.popupScreen_Manual, barcode: '' });
+			const scan = this._likutScan.addCustomBarcodeScan({ quantity: weight, task: this.likut, source: scanHistoryOriginSource.popupScreen_Manual, barcode: '' });
+			scans.push(scan);
 		}
 
-		for (const control of ['weight', 'packages'] as const) {
-			this.cleanFormControl(control);
-		}
+		return scans;
 	}
 
 	quantityChanged(newValue: string) {
@@ -127,5 +147,15 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 		if (this.shouldUseMultiplierCalculator) {
 			this.toggleBetweenModes('packages');
 		}
+	}
+
+	resolveCleanFormControls() {
+		if (this.shouldUseMultiplierCalculator) {
+			for (const control of ['weight', 'packages'] as const) {
+				this.cleanFormControl(control);
+			}
+			return;
+		}
+		this.cleanFormControl('quantity');
 	}
 }
