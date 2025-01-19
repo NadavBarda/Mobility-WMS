@@ -1019,21 +1019,32 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		return true;
 	}
 
-	handleQuantityIncrementOrDecrement(action: 'increment' | 'decrement', quantity: 'single' | 'pack') {
+	async handleQuantityIncrementOrDecrement(action: 'increment' | 'decrement', quantity: 'single' | 'pack') {
 		const { taskObject, taskCollectedProperty, totalQuantityCollected, totalQuantityOrdered } = this.resolveTaskQuantityParameters({ quantity });
 
 		const canIncrement = totalQuantityCollected < totalQuantityOrdered || this.canGoAboveOriginalQuantity;
 
+		const controlName = quantity === 'single' ? 'collected' : 'collectedPacks';
+
 		if (action === 'increment') {
 			if (canIncrement) {
 				taskObject[taskCollectedProperty]++;
+				if (this.isLikut && this._likut.hasLikutCheckTotalQuantity) {
+					const line = this.getCurrentLineInTask();
+					if (this._likutScan.handleShouldConfirmQuantityForTask(line)) {
+						const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(`נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`);
+						if (!confirmation) {
+							taskObject[taskCollectedProperty]--;
+						}
+					}
+				}
 			}
-			this.form.controls[quantity === 'single' ? 'collected' : 'collectedPacks'].setValue(taskObject[taskCollectedProperty]);
+			this.form.controls[controlName].setValue(taskObject[taskCollectedProperty]);
 		}
 
 		if (action === 'decrement') {
 			taskObject[taskCollectedProperty] = Math.max(totalQuantityCollected - 1, 0);
-			this.form.controls[quantity === 'single' ? 'collected' : 'collectedPacks'].setValue(taskObject[taskCollectedProperty]);
+			this.form.controls[controlName].setValue(taskObject[taskCollectedProperty]);
 		}
 
 		if (!this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
@@ -2375,7 +2386,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 						source: scanHistoryOriginSource.mainScreen_BarcodeStream,
 						checkboxStateDictionary: this.checkboxState,
 					});
-					if (this._likut.hasLikutCheckTotalQuantity) {
+					if (this._likut.hasLikutCheckTotalQuantity && scanItem) {
 						// check total ordered vs all quantity and ask user if to confirm if the quantity is over the total ordered
 
 						let line: LikutSubSQL | LikutKabalaSubSQL;
@@ -2385,12 +2396,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 						} else {
 							line = this._likut.likutOpenedNewRoutesState.sub.find(row => this._likutScan.isScanForTask(scanItem, row));
 						}
-						const totalQuantityOrdered = this._likut.getTotalQuantityOrderedForTaskLine(line);
-						let totalQuantityForLine = this._likut.getTotalQuantityCollectedForTaskLine(line);
-						totalQuantityForLine += this._likutScan.getTotalQuantityScannedForLine(line);
-						if (totalQuantityForLine > totalQuantityOrdered) {
+						if (this._likutScan.handleShouldConfirmQuantityForTask(line)) {
 							// ask user if to confirm the quantity
-							console.log('ask user if to confirm the quantity');
+							const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(`נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`);
+							if (!confirmation) {
+								this._likutScan.handleRemoveFromScanHistory(scanItem.uuid);
+								return;
+							}
 						}
 					}
 					if (scanItem) return;
@@ -2469,6 +2481,16 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		} else {
 			this.relevantBarcodeDefinitions = this._likutScan.getBarcodesDefinitions(this._likut.likutOpenedNewRoutesState.sub);
 		}
+	}
+
+	getCurrentLineInTask(): LikutSubSQL | LikutKabalaSubSQL {
+		if (this.isLikutMekabel) {
+			return this.currentlyEdittedTaskLikutMekabel.likut;
+		}
+		if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+			return this.currentlyEdittedTask.likut;
+		}
+		return null;
 	}
 
 	private _filterProduct(name: string | AllProducts): AllProducts[] {

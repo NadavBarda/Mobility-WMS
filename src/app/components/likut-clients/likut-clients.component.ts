@@ -1292,11 +1292,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 							return p;
 						}, {});
 
-			this.allTeudotLikutMekabelTeudotDisplay$.next(
-				values.filter(cl => {
-					return cl.totalRow && clients[cl.clientid];
-				}),
-			);
+			const filtered = values.filter(cl => cl.totalRow && clients[cl.clientid]);
+
+			this.allTeudotLikutMekabelTeudotDisplay$.next(filtered);
 			return;
 		}
 	}

@@ -158,7 +158,7 @@ export class LikutService {
 	sortByMatchedQuantities = false;
 	hidePriceAndDiscountForMekabel = false;
 
-	hasLikutCheckTotalQuantity: false | 'quantity' | 'pack' = false;
+	hasLikutCheckTotalQuantity: null | 'quantity' | 'pack' = null;
 
 	hasScannerBehavior = false;
 
@@ -355,6 +355,18 @@ export class LikutService {
 		this.sortByMatchedQuantities = this._ss.CustomerInformation.LikutSortTask === '1';
 
 		this.hidePriceAndDiscountForMekabel = this._ss.CustomerInformation.LikutKabala_HidePriceDiscount === '1';
+
+		switch (this._ss.CustomerInformation.LikutCheckTotalQuantity) {
+			case '0':
+				this.hasLikutCheckTotalQuantity = null;
+				break;
+			case '1':
+				this.hasLikutCheckTotalQuantity = 'quantity';
+				break;
+			case '2':
+				this.hasLikutCheckTotalQuantity = 'pack';
+				break;
+		}
 	}
 
 	private replaceTextForLikut() {
@@ -979,7 +991,7 @@ export class LikutService {
 		return i;
 	}
 
-	getTotalQuantityCollectedForTaskLine(taskLine: LikutKabalaSubSQL | LikutSubSQL): number {
+	getTotalQuantityForTaskLine_Collected(taskLine: LikutKabalaSubSQL | LikutSubSQL): number {
 		const quantityType = this.hasLikutCheckTotalQuantity;
 		if (this.isLikutSubSQL(taskLine)) {
 			switch (quantityType) {
@@ -1003,7 +1015,7 @@ export class LikutService {
 		}
 	}
 
-	getTotalQuantityOrderedForTaskLine(taskLine: LikutKabalaSubSQL | LikutSubSQL): number {
+	getTotalQuantityForTaskLine_Ordered(taskLine: LikutKabalaSubSQL | LikutSubSQL): number {
 		const quantityType = this.hasLikutCheckTotalQuantity;
 		if (this.isLikutSubSQL(taskLine)) {
 			switch (quantityType) {
@@ -1012,7 +1024,8 @@ export class LikutService {
 				case 'quantity':
 					return taskLine.TeudaQuantity;
 				default:
-					return 0;
+					// invalidate check
+					return Infinity;
 			}
 		}
 		switch (quantityType) {
@@ -1023,7 +1036,8 @@ export class LikutService {
 				return taskLine.TeudaQtyKabala;
 
 			default:
-				return 0;
+				// invalidate check
+				return Infinity;
 		}
 	}
 
