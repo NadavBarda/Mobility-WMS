@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
+import { FormBuilder, Validators } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 
 @Component({
@@ -12,12 +12,16 @@ export class KanbanDeleteAssignmentPopupComponent {
 	private dialogRef = inject(MatDialogRef<KanbanDeleteAssignmentPopupComponent>);
 
 	form = this.fb.group({
-		remark: [],
+		remark: ['', Validators.required],
 	});
 
 	constructor() {}
 
 	deleteTask() {
+		if (this.form.invalid) {
+			this.form.markAllAsTouched();
+			return;
+		}
 		this.dialogRef.close(this.form.value);
 	}
 }
