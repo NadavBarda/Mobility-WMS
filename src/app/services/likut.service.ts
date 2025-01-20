@@ -999,20 +999,9 @@ export class LikutService {
 					return taskLine.LikutPackQty;
 				case 'quantity':
 					return taskLine.LikutQty;
-				default:
-					return 0;
 			}
 		}
-		switch (quantityType) {
-			case 'pack':
-				return taskLine.TeudaPackQtyKabala;
-
-			case 'quantity':
-				return taskLine.TeudaQtyKabala;
-
-			default:
-				return 0;
-		}
+		return 0;
 	}
 
 	getTotalQuantityForTaskLine_Ordered(taskLine: LikutKabalaSubSQL | LikutSubSQL): number {
@@ -1023,22 +1012,10 @@ export class LikutService {
 					return taskLine.TeudaPackQuantity;
 				case 'quantity':
 					return taskLine.TeudaQuantity;
-				default:
-					// invalidate check
-					return Infinity;
 			}
 		}
-		switch (quantityType) {
-			case 'pack':
-				return taskLine.TeudaPackQtyKabala;
 
-			case 'quantity':
-				return taskLine.TeudaQtyKabala;
-
-			default:
-				// invalidate check
-				return Infinity;
-		}
+		return Infinity;
 	}
 
 	isLikutSubSQL(item: LikutKabalaSubSQL | LikutSubSQL): item is LikutSubSQL {

@@ -149,6 +149,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	currentlyEdittedLikutTask$ = new BehaviorSubject<LikutProductDisplayNewRoute | null>(null);
 	currentlyEdittedLikutMekabelTask$ = new BehaviorSubject<LikutMekabelDisplay | null>(null);
 
+	currentlyEdittedTaskPreviousCollectedValue = 0;
+	currentlyEdittedTaskPreviousCollectedPacksValue = 0;
+
 	canAddScansOrQuantitiesToCurrentlyEdittedLineMekabel$ = combineLatest([
 		this.isEditQuantityPopupShown$,
 		this.currentlyEdittedLikutMekabelTask$,
@@ -871,6 +874,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			task.opened = true;
 			this.currentlyEdittedLikutTask$.next(task);
 			this._likutScan.refreshFilter(task.likut);
+			this.currentlyEdittedTaskPreviousCollectedValue = +task.likut.LikutQty;
+			this.currentlyEdittedTaskPreviousCollectedPacksValue = +task.likut.LikutPackQty;
 		}
 		if (this.isProductWithTruckLoading(task) && this.isTruckLoading) {
 			task.truckTask.opened = true;
@@ -1028,16 +1033,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		if (action === 'increment') {
 			if (canIncrement) {
-				taskObject[taskCollectedProperty]++;
-				if (this.isLikut && this._likut.hasLikutCheckTotalQuantity) {
-					const line = this.getCurrentLineInTask();
-					if (this._likutScan.handleShouldConfirmQuantityForTask(line)) {
-						const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(`נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`);
-						if (!confirmation) {
-							taskObject[taskCollectedProperty]--;
-						}
-					}
+				if (quantity === 'single') {
+					this.currentlyEdittedTaskPreviousCollectedValue = taskObject[taskCollectedProperty];
 				}
+				if (quantity === 'pack') {
+					this.currentlyEdittedTaskPreviousCollectedPacksValue = taskObject[taskCollectedProperty];
+				}
+				taskObject[taskCollectedProperty]++;
 			}
 			this.form.controls[controlName].setValue(taskObject[taskCollectedProperty]);
 		}
@@ -1579,7 +1581,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	setupFormInteractivity() {
 		this.form.controls.collected.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
-			next: value => {
+			next: async value => {
 				if (value === null) return;
 
 				if (+value < 0 || isNaN(+value)) {
@@ -1590,6 +1592,19 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 				if (+value > singles && !this.canGoAboveOriginalQuantity) {
 					this.form.controls.collected.reset(singles);
+				}
+
+				if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+					const previousValue = this.currentlyEdittedTaskPreviousCollectedValue ?? +this.currentlyEdittedTask.likut.LikutQty;
+					if (this.isLikut && this._likut.hasLikutCheckTotalQuantity === 'quantity' && previousValue < +value) {
+						const line = this.getCurrentLineInTask();
+						if (this._likutScan.handleShouldConfirmQuantityForTask(line, +value)) {
+							const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(`נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`);
+							if (!confirmation) {
+								this.form.controls.collected.reset(previousValue, { emitEvent: false });
+							}
+						}
+					}
 				}
 
 				this.syncTaskQuantityWithForm({ quantity: this.worksInBothSinglesAndPackQuantity || this.worksInSinglesQuantity ? 'single' : 'pack' });
@@ -1627,7 +1642,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			},
 		});
 		this.form.controls.collectedPacks.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
-			next: value => {
+			next: async value => {
 				if (value === null) return;
 
 				if (+value < 0 || isNaN(+value)) {
@@ -1638,6 +1653,19 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 				if (+value > packs && !this.canGoAboveOriginalQuantity) {
 					this.form.controls.collectedPacks.reset(packs);
+				}
+
+				if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+					const previousValue = this.currentlyEdittedTaskPreviousCollectedPacksValue ?? +this.currentlyEdittedTask.likut.LikutPackQty;
+					if (this.isLikut && this._likut.hasLikutCheckTotalQuantity === 'pack' && previousValue < +value) {
+						const line = this.getCurrentLineInTask();
+						if (this._likutScan.handleShouldConfirmQuantityForTask(line, value)) {
+							const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(`נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`);
+							if (!confirmation) {
+								this.form.controls.collectedPacks.reset(previousValue, { emitEvent: false });
+							}
+						}
+					}
 				}
 
 				this.syncTaskQuantityWithForm({ quantity: 'pack' });
@@ -1770,10 +1798,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	syncTaskQuantityWithForm(options: { quantity: 'single' | 'pack' }) {
+	async syncTaskQuantityWithForm(options: { quantity: 'single' | 'pack' }) {
 		if (options.quantity === 'single') {
 			if (this.isProductWithLikut(this.currentlyEdittedTask)) {
-				this.currentlyEdittedTask.likut.LikutQty = +this.form.controls.collected.value;
+				this.currentlyEdittedTask.likut.LikutQty = this.currentlyEdittedTaskPreviousCollectedValue = +this.form.controls.collected.value;
 				this._change.detectChanges();
 				return;
 			}
@@ -1788,7 +1816,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		if (options.quantity === 'pack') {
 			if (this.isProductWithLikut(this.currentlyEdittedTask)) {
-				this.currentlyEdittedTask.likut.LikutPackQty = +this.form.controls.collectedPacks.value;
+				this.currentlyEdittedTask.likut.LikutPackQty = this.currentlyEdittedTaskPreviousCollectedPacksValue = +this.form.controls.collectedPacks.value;
 				return;
 			}
 			if (this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
@@ -2325,6 +2353,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 							console.log('not a valid weight');
 							return;
 						}
+
+						// TODO add confirm quantity for task check in here as well
 
 						let task: LikutKabalaSubSQL | LikutSubSQL = this.currentlyEdittedTaskLikutMekabel?.likut;
 						if (this.isProductWithLikut(this.currentlyEdittedTask)) {
