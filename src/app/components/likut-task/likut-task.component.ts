@@ -33,6 +33,7 @@ import { SubAppModes } from '../likut-clients/likut-clients.component';
 import { getLineIdentifier } from './methods';
 import { LikutTaskChooseScanToAddComponent } from './likut-task-choose-scan-to-add/likut-task-choose-scan-to-add.component';
 import { OnlineStatusService } from '@services/online-status.service';
+import { LikutTaskManuallyAddScanComponent } from './likut-task-manually-add-scan/likut-task-manually-add-scan.component';
 
 type Opened = { opened?: boolean };
 
@@ -1594,7 +1595,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					this.form.controls.collected.reset(singles);
 				}
 
-				if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+				if (this.isProductWithLikut(this.currentlyEdittedTask) && !this.isLikutMekabel) {
 					const previousValue = this.currentlyEdittedTaskPreviousCollectedValue ?? +this.currentlyEdittedTask.likut.LikutQty;
 					if (this.isLikut && this._likut.hasLikutCheckTotalQuantity === 'quantity' && previousValue < +value) {
 						const line = this.getCurrentLineInTask();
@@ -1655,7 +1656,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					this.form.controls.collectedPacks.reset(packs);
 				}
 
-				if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+				if (this.isProductWithLikut(this.currentlyEdittedTask) && !this.isLikutMekabel) {
 					const previousValue = this.currentlyEdittedTaskPreviousCollectedPacksValue ?? +this.currentlyEdittedTask.likut.LikutPackQty;
 					if (this.isLikut && this._likut.hasLikutCheckTotalQuantity === 'pack' && previousValue < +value) {
 						const line = this.getCurrentLineInTask();
@@ -2403,6 +2404,12 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 										source: scanHistoryOriginSource.mainScreen_BarcodeStream,
 										checkboxStateDictionary: this.checkboxState,
 									});
+
+									// TODO enable this
+									// if (scanItem.needsManualQTY) {
+									// 	this.handleManualQTYPopupAndAddition(scanItem);
+									// }
+
 									resolve();
 								});
 						});
@@ -2416,16 +2423,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 						source: scanHistoryOriginSource.mainScreen_BarcodeStream,
 						checkboxStateDictionary: this.checkboxState,
 					});
-					if (this._likut.hasLikutCheckTotalQuantity && scanItem) {
+					if (this._likut.hasLikutCheckTotalQuantity && scanItem && !this.isLikutMekabel) {
 						// check total ordered vs all quantity and ask user if to confirm if the quantity is over the total ordered
+						// without mekabel
+						const line = this._likut.likutOpenedNewRoutesState.sub.find(row => this._likutScan.isScanForTask(scanItem, row));
 
-						let line: LikutSubSQL | LikutKabalaSubSQL;
-
-						if (this.isLikutMekabel) {
-							line = this._likut.likutMekabelOpenedState.main.rows.find(row => this._likutScan.isScanForTask(scanItem, row));
-						} else {
-							line = this._likut.likutOpenedNewRoutesState.sub.find(row => this._likutScan.isScanForTask(scanItem, row));
-						}
 						if (this._likutScan.handleShouldConfirmQuantityForTask(line)) {
 							// ask user if to confirm the quantity
 							const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(`נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`);
@@ -2435,7 +2437,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 							}
 						}
 					}
-					if (scanItem) return;
+					if (scanItem) {
+						if (scanItem.needsManualQTY) {
+							this.handleManualQTYPopupAndAddition(scanItem);
+							return;
+						}
+						return;
+					}
 				} catch (err) {
 					if (err instanceof DuplicationError) {
 						this.openSnackbarForDuplicatePackageID();
@@ -2499,6 +2507,23 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		const weight = +barcode.slice(7, 12) / 1000;
 		barcode = barcode.slice(1, 7);
 		return { barcode, weight };
+	}
+
+	handleManualQTYPopupAndAddition(scanItem: LikutBarcodeScanItem) {
+		const duplicatedScan = structuredClone(scanItem);
+		this._likutScan.handleRemoveFromScanHistory(scanItem.uuid);
+		const dialog = this.dialog.open(LikutTaskManuallyAddScanComponent, {
+			width: '100%',
+			maxWidth: 'unset',
+			data: { likut: {}, useOnlyOneScan: true },
+		});
+		dialog.afterClosed().subscribe((result?: { quantity: number }) => {
+			if (result) {
+				duplicatedScan.qty = +result.quantity;
+				this._likutScan.manuallyAddScanItem(duplicatedScan);
+			}
+		});
+		return;
 	}
 
 	displayFnProduct(input: AllProducts): string {

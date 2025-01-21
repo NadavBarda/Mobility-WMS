@@ -27,6 +27,7 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatMenuModule } from '@angular/material/menu';
+import { A11yModule } from '@angular/cdk/a11y';
 
 const modules = [
 	MatMenuModule,
@@ -57,6 +58,7 @@ const modules = [
 	ClipboardModule,
 	DragDropModule,
 	MatTreeModule,
+	A11yModule,
 ];
 
 @NgModule({

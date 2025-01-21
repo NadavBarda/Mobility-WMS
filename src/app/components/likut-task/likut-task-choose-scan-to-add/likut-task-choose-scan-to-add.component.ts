@@ -11,7 +11,7 @@ import { LikutTaskScanHistoryComponent } from '../likut-task-scan-history/likut-
 	templateUrl: './likut-task-choose-scan-to-add.component.html',
 	styleUrls: ['./likut-task-choose-scan-to-add.component.scss'],
 })
-export class LikutTaskChooseScanToAddComponent implements OnInit {
+export class LikutTaskChooseScanToAddComponent {
 	_likut = inject(LikutService);
 	_likutScan = inject(LikutScanService);
 	private dialogRef = inject(MatDialogRef<LikutTaskScanHistoryComponent>);
@@ -31,11 +31,6 @@ export class LikutTaskChooseScanToAddComponent implements OnInit {
 			barcodeScan: string;
 		},
 	) {}
-
-	ngOnInit(): void {
-		console.log(this.data);
-		console.log('shut up');
-	}
 
 	onLineClick(line: typeof this.lines[number]) {
 		this.dialogRef.close(line);
