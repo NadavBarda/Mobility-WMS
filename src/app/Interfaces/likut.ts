@@ -654,10 +654,13 @@ export type LikutBarcodeDefinition = {
 	PackIdLen: number | null;
 	PackQTY: number | null;
 	PackageSug: number | null;
+	ManualQTY?: string | null;
 };
 
-type RequiredLikutBarcodeDefinition = Required<Pick<LikutBarcodeDefinition, 'BarcodeName' | 'BarcodeLen' | 'MakatLoc' | 'MakatLen'>>;
-type OptionalLikutBarcodeDefinition = Partial<Omit<LikutBarcodeDefinition, 'BarcodeName' | 'BarcodeLen' | 'MakatLoc' | 'MakatLen' | 'Id'>>;
+type RequiredLikutBarcodeDefinitionProperties = 'BarcodeName' | 'BarcodeLen' | 'MakatLoc' | 'MakatLen';
+
+type RequiredLikutBarcodeDefinition = Required<Pick<LikutBarcodeDefinition, RequiredLikutBarcodeDefinitionProperties>>;
+type OptionalLikutBarcodeDefinition = Partial<Omit<LikutBarcodeDefinition, RequiredLikutBarcodeDefinitionProperties | 'Id'>>;
 
 export type LikutBarcodeDefinitionPayload = RequiredLikutBarcodeDefinition & OptionalLikutBarcodeDefinition;
 
@@ -696,6 +699,7 @@ export type LikutBarcodeScanItem = {
 	eitur: string | null;
 	source: ScanHistoryOriginSource;
 	originalBarcode: string;
+	needsManualQTY: boolean;
 };
 
 export type LikutManualScanWeightToggle = {

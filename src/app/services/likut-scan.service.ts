@@ -332,7 +332,7 @@ export class LikutScanService {
 		this.dialog.open(LikutTaskManuallyAddScanComponent, {
 			width: '100%',
 			maxWidth: 'unset',
-			data: task,
+			data: { likut: task },
 		});
 	}
 
@@ -471,6 +471,7 @@ export class LikutScanService {
 		const scanNum = this.likutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
 
 		const packId = this.barcodeToPackId({ barcode, definition });
+		const needsManualQTY = this.needsManualInsertOfQuantity(definition);
 
 		const scanItem: LikutBarcodeScanItem = {
 			packQty: packQuantity,
@@ -487,6 +488,7 @@ export class LikutScanService {
 			uuid: v4(),
 			source,
 			originalBarcode: barcode,
+			needsManualQTY,
 		};
 		let rowId: string, teudanum: string;
 
@@ -636,6 +638,10 @@ export class LikutScanService {
 		return sliced ? Number(sliced) : null;
 	}
 
+	needsManualInsertOfQuantity(definition: LikutBarcodeDefinition) {
+		return definition.ManualQTY === '1';
+	}
+
 	addCustomBarcodeScan({ task, quantity, source, barcode }: { task: LikutSubSQL | LikutKabalaSubSQL; quantity: number; source: ScanHistoryOriginSource; barcode: string }): LikutBarcodeScanItem {
 		const { ProductId, TeudaNum, TeudaLineNum, Eitur } = task;
 		const scanNum = this.likutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
@@ -659,11 +665,16 @@ export class LikutScanService {
 			uuid: v4(),
 			source,
 			originalBarcode: barcode,
+			needsManualQTY: false,
 		};
 
 		this.likutBarcodeScans$.next([scanItem, ...this.likutBarcodeScans$.value]);
 
 		return scanItem;
+	}
+
+	manuallyAddScanItem(scanItem: LikutBarcodeScanItem) {
+		this.likutBarcodeScans$.next([scanItem, ...this.likutBarcodeScans$.value]);
 	}
 
 	clearItemFromScanHistory(task: LikutSubSQL | LikutKabalaSubSQL) {

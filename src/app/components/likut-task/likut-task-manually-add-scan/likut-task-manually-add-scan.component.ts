@@ -24,7 +24,7 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 	private _alert = inject(AlertService);
 	private dialogRef = inject(MatDialogRef<LikutTaskManuallyAddScanComponent>);
 
-	constructor(@Inject(MAT_DIALOG_DATA) private data: LikutSubSQL) {}
+	constructor(@Inject(MAT_DIALOG_DATA) private data: { likut: LikutSubSQL; useOnlyOneScan?: boolean }) {}
 
 	private readonly MAX_PRECISION = 3;
 	private readonly pattern = `^[0-9]+(\.[0-9]{0,${this.MAX_PRECISION}})?$`;
@@ -36,7 +36,7 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 		packages: [<string>null],
 	});
 
-	private readonly likut = this.data;
+	private readonly likut = this.data.likut;
 
 	toggleMode$ = new BehaviorSubject<'weight' | 'packages'>('weight');
 
@@ -44,9 +44,15 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 
 	shouldUseMultiplierCalculator = this._ss.CustomerInformation.LikutScanner_CalculatorToggle === '1';
 
+	useOnlyOneScan = false;
+
 	private readonly destroy$ = new Subject<void>();
 
 	ngOnInit() {
+		if (this.data.useOnlyOneScan != undefined) {
+			this.useOnlyOneScan = this.data.useOnlyOneScan;
+			this.shouldUseMultiplierCalculator = !this.useOnlyOneScan;
+		}
 		if (this.shouldUseMultiplierCalculator) {
 			this.form.controls.quantity.disable();
 			this.form.controls.quantity.clearValidators();
@@ -66,6 +72,11 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 
 	async onSubmit() {
 		if (this.form.invalid) {
+			return;
+		}
+
+		if (this.useOnlyOneScan) {
+			this.dialogRef.close(this.form.value);
 			return;
 		}
 

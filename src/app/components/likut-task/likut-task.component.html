@@ -16,7 +16,9 @@
 							class="finish-likut"
 							[src]="isTruckLoading || isTruckDistribution ? '/assets/images/delivery23.svg' : '/assets/images/edit-document.png'"
 							alt="finish likut"
-							(click)="moveToFinishTask()"
+							tabindex="0"
+							(pointerdown)="moveToFinishTask()"
+							(keydown.enter)="moveToFinishTask()"
 						/>
 					</div>
 
@@ -80,7 +82,7 @@
 					</div>
 				</ng-template> -->
 				<div class="filter-sort__row filter-sort__row_double content-button" *ngIf="_likut.isMelaketAgent || isTruckLoading || isTruckDistribution || isLikutMekabel">
-					<div class="filter-sort__row-block" (click)="handleMelaketGoBack()">
+					<div class="filter-sort__row-block" tabindex="0" (pointerdown)="handleMelaketGoBack()" (keydown.enter)="handleMelaketGoBack()">
 						<span class="filter-sort__row-name">{{ _text.store.goBack }}</span>
 						<div class="filter-sort__row-img image">
 							<img src="/assets/images/arrow-back.svg" style="transform: rotate(180deg)" alt="photo" />
@@ -122,6 +124,9 @@
 					</div>
 				</section> -->
 
+				<!-- TODO change this -->
+				<!-- Dont use virtual scroll if you dont intend to recycle views -->
+				<!-- Current hacky solution is just added overhead -->
 				<cdk-virtual-scroll-viewport [itemSize]="inlineItemSize" minBufferPx="99999" maxBufferPx="99999" class="example-viewport" style="direction: rtl">
 					<div class="order-product order-product_inline">
 						<ng-container *ngIf="isTrucks$ | async; else likutNewRoutesBlock">
@@ -443,7 +448,7 @@
 		<!-- end products section -->
 	</div>
 
-	<div class="popup" *ngIf="isNormalPopupShown$ | async" style="z-index: 555">
+	<div class="popup" *ngIf="isNormalPopupShown$ | async" style="z-index: 555" (keydown.escape)="handlePopupClose()" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
 		<div class="overlay" (click)="handlePopupClose()"></div>
 		<div class="product-detail-popup popup__content" [attr.data-row]="'normalPopup'">
 			<div class="popup__close" (click)="handlePopupClose()"></div>
@@ -742,7 +747,7 @@
 			</ng-conatiner>
 		</div>
 	</div>
-	<div class="popup" *ngIf="isLikutMekabelPopupShown$ | async" style="z-index: 555">
+	<div class="popup" *ngIf="isLikutMekabelPopupShown$ | async" style="z-index: 555" (keydown.escape)="handlePopupClose()" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
 		<div class="overlay" (click)="handlePopupClose()"></div>
 		<div class="product-detail-popup popup__content" [attr.data-row]="'mekabelPopup'">
 			<div class="popup__close" style="background-color: black" (click)="handlePopupClose()"></div>

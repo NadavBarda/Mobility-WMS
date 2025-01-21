@@ -34,6 +34,7 @@ const formDefaultValue = {
 	PackIdLoc: null,
 	PackQTY: null,
 	PackageSug: null,
+	ManualQTY: null,
 };
 @Component({
 	selector: 'app-likut-barcode-definitions-management',
@@ -70,6 +71,7 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 		PackIdLen: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
 		PackQTY: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
 		PackageSug: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
+		ManualQTY: [<boolean>null, []],
 	});
 
 	products$ = new BehaviorSubject<LikutProductBarcode[]>([]);
@@ -86,6 +88,8 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 	);
 	productsFromMemory$ = new BehaviorSubject<AllProductsLikut[]>([]);
 	productsFromMemoryDictionary$ = this.productsFromMemory$.pipe(map(products => products.reduce((acc, curr) => ({ ...acc, [curr.ProductId]: curr }), {})));
+
+	hasOnlyManualFlag$ = this.definitions$.pipe(map(definitions => definitions?.some(def => 'ManualQTY' in def)));
 
 	loading = false;
 
@@ -179,7 +183,11 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 		this.form.markAllAsTouched();
 		if (this.form.invalid) return;
 
-		const { BarcodeLen, BarcodeName, MakatLoc, MakatLen, QtyLoc, QtyLen, QtyDot, TokefDay, TokefMonth, TokefYear, YearSegment, PackIdLen, PackIdLoc, PackQTY, PackageSug } = this.form.value;
+		const { value } = this.form;
+
+		const { BarcodeLen, BarcodeName, MakatLoc, MakatLen, QtyLoc, QtyLen, QtyDot, TokefDay, TokefMonth, TokefYear, YearSegment, PackIdLen, PackIdLoc, PackQTY, PackageSug } = value;
+
+		const ManualQTY = value.ManualQTY !== null ? (value.ManualQTY ? '1' : '0') : '0';
 
 		const body: LikutBarcodeDefinitionPayload = {
 			BarcodeName,
@@ -197,6 +205,7 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 			PackIdLoc,
 			PackQTY,
 			PackageSug,
+			ManualQTY,
 		};
 
 		if (this.isEdittingBarcodeDefinition) {
@@ -285,6 +294,9 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 		delete payload.hasTokef;
 		delete payload.hasQuantity;
 		delete payload.hasPackQuantity;
+		if (payload.ManualQTY != null) {
+			payload.ManualQTY = payload.ManualQTY === '1';
+		}
 
 		this.openNewBarcodeProductDrawer(payload);
 	}
