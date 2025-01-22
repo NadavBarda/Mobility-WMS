@@ -2394,7 +2394,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 							dialogRef
 								.afterClosed()
 								.pipe(take(1))
-								.subscribe(result => {
+								.subscribe(async result => {
 									if (!result) return resolve();
 
 									const { definition, likutRow } = result;
@@ -2405,10 +2405,24 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 										checkboxStateDictionary: this.checkboxState,
 									});
 
-									// TODO enable this
-									// if (scanItem.needsManualQTY) {
-									// 	this.handleManualQTYPopupAndAddition(scanItem);
-									// }
+									if (this._likut.hasLikutCheckTotalQuantity && scanItem && !this.isLikutMekabel) {
+										// check total ordered vs all quantity and ask user if to confirm if the quantity is over the total ordered
+										// without mekabel
+										const line = this._likut.likutOpenedNewRoutesState.sub.find(row => this._likutScan.isScanForTask(scanItem, row));
+
+										if (this._likutScan.handleShouldConfirmQuantityForTask(line)) {
+											// ask user if to confirm the quantity
+											const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(`נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`);
+											if (!confirmation) {
+												this._likutScan.handleRemoveFromScanHistory(scanItem.uuid);
+												return;
+											}
+										}
+									}
+
+									if (scanItem.needsManualQTY) {
+										this.handleManualQTYPopupAndAddition(scanItem);
+									}
 
 									resolve();
 								});
@@ -2520,6 +2534,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		dialog.afterClosed().subscribe((result?: { quantity: number }) => {
 			if (result) {
 				duplicatedScan.qty = +result.quantity;
+				duplicatedScan.source = scanHistoryOriginSource.popupScreen_Manual;
 				this._likutScan.manuallyAddScanItem(duplicatedScan);
 			}
 		});

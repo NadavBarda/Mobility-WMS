@@ -1737,7 +1737,7 @@ export class StoreService {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub-history`, { TeudaNum });
 	}
 
-	getAllForLikutReport(mode: 'all' | 'all-history' | 'all-after-checker' | 'unassigned' | 'not-fulfilled' | 'no-status') {
+	getAllForLikutReport(mode: 'all' | 'all-history' | 'all-after-checker' | 'unassigned' | 'not-fulfilled' | 'no-status' | 'veterinary') {
 		let base = 'mobil/likut/get-main';
 		switch (mode) {
 			case 'all':
@@ -1752,6 +1752,8 @@ export class StoreService {
 				return this.get<LikutMainSQL>(`${base}-for-not-fulfilled`);
 			case 'no-status':
 				return this.get<LikutMainSQL>(`${base}-no-status-for-activate-likut`);
+			case 'veterinary':
+				return this.get<LikutMainSQL>(`${base.slice(0, -5)}-all-veterinary-main`);
 
 			default:
 				return this.get<LikutMainSQL>('i should  never be reached');
@@ -1786,6 +1788,11 @@ export class StoreService {
 
 	assignLikutToUserNewRoute(teudanum: string, user: string) {
 		return this.patch(`mobil/likut/assign-task-in-main-and-sub/${user}/${teudanum}`, {});
+	}
+
+	changeLikutVeterinaryStatus(mode: 'print' | 'madbeka' | 'produce', identifier: number | string) {
+		identifier = encodeURIComponent(identifier.toString());
+		return this.patch(`mobil/likut/change-veterinary-status/${mode}/${identifier}`, {});
 	}
 
 	// getAllLikutUnassigned() {

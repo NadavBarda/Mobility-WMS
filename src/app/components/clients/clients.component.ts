@@ -299,70 +299,74 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this._user.initiateUserLoggedStatusCheck();
 
-		if (localStorage.getItem('Updating') === null) {
-			const SpecPriceSsLocalStorage = localStorage.getItem('SpecPriceSs');
-			const AllProductsPricess = localStorage.getItem('AllProductsPricess');
+		try {
+			if (localStorage.getItem('Updating') === null) {
+				const SpecPriceSsLocalStorage = localStorage.getItem('SpecPriceSs');
+				const AllProductsPricess = localStorage.getItem('AllProductsPricess');
 
-			if (
-				SpecPriceSsLocalStorage !== null &&
-				AllProductsPricess !== null &&
-				this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices === null &&
-				this._ss.V_AllProducts2CompWithNumOfTimes === null
-			) {
-				this._ss.V_AllProducts2CompWithNumOfTimes = JSON.parse(decompress(SpecPriceSsLocalStorage));
-				this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices = JSON.parse(decompress(AllProductsPricess));
-			}
+				if (
+					SpecPriceSsLocalStorage !== null &&
+					AllProductsPricess !== null &&
+					this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices === null &&
+					this._ss.V_AllProducts2CompWithNumOfTimes === null
+				) {
+					this._ss.V_AllProducts2CompWithNumOfTimes = JSON.parse(decompress(SpecPriceSsLocalStorage));
+					this._ss.V_AllProducts2CompWithoutNumOfTimesSpecialPrices = JSON.parse(decompress(AllProductsPricess));
+				}
 
-			if (!this._ss.FilterMigvan?.length) {
-				this._ss.FilterMigvan = [];
+				if (!this._ss.FilterMigvan?.length) {
+					this._ss.FilterMigvan = [];
 
-				const ls3 = localStorage.getItem('_ss.FilterMigvan');
+					const ls3 = localStorage.getItem('_ss.FilterMigvan');
 
-				if (ls3 !== null) {
-					this._ss.FilterMigvan = JSON.parse(decompress(ls3));
+					if (ls3 !== null) {
+						this._ss.FilterMigvan = JSON.parse(decompress(ls3));
+					}
+				}
+
+				this._ss.Mehironim = [];
+
+				const ls4 = localStorage.getItem('_ss.Mehironim');
+
+				if (ls4 !== null) {
+					this._ss.Mehironim = JSON.parse(decompress(ls4));
+				}
+
+				const ls5 = localStorage.getItem('AllProducts');
+
+				if (ls5 !== null) {
+					this._ss.AllProductsFromLocalStorage = JSON.parse(decompress(ls5));
+					this._ss.createAllProductsDictionary();
 				}
 			}
 
-			this._ss.Mehironim = [];
-
-			const ls4 = localStorage.getItem('_ss.Mehironim');
-
-			if (ls4 !== null) {
-				this._ss.Mehironim = JSON.parse(decompress(ls4));
+			if ('AllDocTypesSave' in localStorage) {
+				this.AllDocTypesSave = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave')));
+				this._doctype.buildDoctypeNamesRecord(this.AllDocTypesSave);
 			}
 
-			const ls5 = localStorage.getItem('AllProducts');
+			if (!this._doctype.doctypesDefinitions.length && 'DocTypesDefinitions' in localStorage) {
+				const doctypesDefinitions = localStorage.getItem('DocTypesDefinitions');
 
-			if (ls5 !== null) {
-				this._ss.AllProductsFromLocalStorage = JSON.parse(decompress(ls5));
-				this._ss.createAllProductsDictionary();
+				if (doctypesDefinitions) {
+					this._doctype.doctypesDefinitions = JSON.parse(decompress(doctypesDefinitions));
+					this._doctype.buildDoctypesDefinitions();
+				}
 			}
-		}
 
-		if ('AllDocTypesSave' in localStorage) {
-			this.AllDocTypesSave = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave')));
-			this._doctype.buildDoctypeNamesRecord(this.AllDocTypesSave);
-		}
-
-		if (!this._doctype.doctypesDefinitions.length && 'DocTypesDefinitions' in localStorage) {
-			const doctypesDefinitions = localStorage.getItem('DocTypesDefinitions');
-
-			if (doctypesDefinitions) {
-				this._doctype.doctypesDefinitions = JSON.parse(decompress(doctypesDefinitions));
-				this._doctype.buildDoctypesDefinitions();
+			if (this.Admin && (this.Admin as string).toLowerCase().includes('catalog')) {
+				this.isCatalogAgent = true;
 			}
-		}
 
-		if (this.Admin && (this.Admin as string).toLowerCase().includes('catalog')) {
-			this.isCatalogAgent = true;
-		}
-
-		if (this._b2b.isB2BAgent$.value) {
-			this._ss.AutoMoveHovot = 1;
-			this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
-			if (this._b2b.isB2BAgentNoPricesAndNoParameters$.value) {
-				this.canSeePrices = false;
+			if (this._b2b.isB2BAgent$.value) {
+				this._ss.AutoMoveHovot = 1;
+				this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
+				if (this._b2b.isB2BAgentNoPricesAndNoParameters$.value) {
+					this.canSeePrices = false;
+				}
 			}
+		} catch (e) {
+			console.error(e);
 		}
 
 		this._ss.CustNum = localStorage.getItem('CustNum') ?? this._ss.CustNum;
