@@ -147,6 +147,8 @@ export class LikutService {
 	canSeeLikutScanBarcodeDefinitionManagement = false;
 	canSeeLikutScanBarcodeProductsManagement = false;
 
+	canSeeLikutVeterinaryReport = false;
+
 	canSeeTeudaPrice = false;
 	showLikutExtra1InParenthesis = false;
 	dontShowParenthesisAtAll = false;
@@ -308,7 +310,8 @@ export class LikutService {
 		this.canSeeLikutWarehouseManageWarehouses ||= reportsSplit.includes('11');
 		this.canSeeLikutWarehouseDateRangePalletMovementReport ||= reportsSplit.includes('12');
 		this.canSeeLikutScanBarcodeDefinitionManagement ||= reportsSplit.includes('13');
-		this.canSeeLikutScanBarcodeProductsManagement ||= reportsSplit.includes('14');
+		this.canSeeLikutScanBarcodeProductsManagement ||= reportsSplit.includes('13');
+		this.canSeeLikutVeterinaryReport ||= reportsSplit.includes('14');
 
 		// if (environment.development) {
 		// 	this.canSeeLikutScanBarcodeProductsManagement = true;

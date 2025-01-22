@@ -287,6 +287,10 @@
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.barcodeDefinitionsManagement }}</div>
 									</div>
+									<div class="menu__item no-margin" tabindex="0" *ngIf="_likut.canSeeLikutVeterinaryReport" (click)="handleSubAppNavigation({ mode: 'likut', route: 'manage-veterinary' })">
+										<img src="/assets/images/reports.svg" alt="mobility" />
+										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.veterinaryLikutManagement }}</div>
+									</div>
 								</ng-container>
 								<ng-container *ngIf="_likut.isLikutManager">
 									<ng-container *ngIf="_likutWarehouse.buttonsAndText$ | async as buttonsAndText">

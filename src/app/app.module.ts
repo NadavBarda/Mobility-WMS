@@ -217,6 +217,8 @@ import { LikutTaskChooseScanToAddComponent } from './components/likut-task/likut
 import { ProfitCalcPipe } from './Pipes/profit-calc.pipe';
 import { LikutTaskSfiraComponent } from './components/likut-task-sfira/likut-task-sfira.component';
 import { KanbanDeleteAssignmentPopupComponent } from './components/kanban-assignment/kanban-assignment-popup/kanban-delete-assignment-popup/kanban-delete-assignment-popup.component';
+import { LikutManageVeterinaryReportComponent } from './components/likut-manage-veterinary-report/likut-manage-veterinary-report.component';
+import { VetstatusTextPipe } from './Pipes/vetstatus-text.pipe';
 
 @NgModule({
 	declarations: [
@@ -415,6 +417,8 @@ import { KanbanDeleteAssignmentPopupComponent } from './components/kanban-assign
 		ProfitCalcPipe,
 		LikutTaskSfiraComponent,
 		KanbanDeleteAssignmentPopupComponent,
+		LikutManageVeterinaryReportComponent,
+		VetstatusTextPipe,
 	],
 	imports: [
 		BrowserModule,

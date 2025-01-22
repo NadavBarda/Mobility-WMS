@@ -101,6 +101,7 @@ import { LikutBarcodeProductsManagementComponent } from '@components/likut-barco
 import { LikutBarcodeDefinitionsManagementComponent } from '@components/likut-barcode-definitions-management/likut-barcode-definitions-management.component';
 import { MobilitydashbordTwoComponent } from '@components/mobilitydashbord/mobilitydashbord2.component';
 import { LikutTaskSfiraComponent } from '@components/likut-task-sfira/likut-task-sfira.component';
+import { LikutManageVeterinaryReportComponent } from '@components/likut-manage-veterinary-report/likut-manage-veterinary-report.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -357,6 +358,10 @@ const routes: Routes = [
 			{
 				path: 'manage-no-status',
 				component: LikutReportsComponent,
+			},
+			{
+				path: 'manage-veterinary',
+				component: LikutManageVeterinaryReportComponent,
 			},
 			{
 				path: 'concentrated-quantities',
