@@ -4,7 +4,10 @@
 		<header class="header">
 			<div class="content">
 				<div class="header__block row">
-					<div class="header__arrow col image" (click)="history.back()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
+					<div class="header__arrow col image" *ngIf="showBackButton" (click)="history.back()">
+						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
+						<span style="color: white; font-size: 18px">חזרה</span>
+					</div>
 					<div class="header__title col">פירוט תעודה</div>
 					<div class="header__burger col image">
 						<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
@@ -19,10 +22,10 @@
 				<div class="row-title">
 					<div class="row-title-right">
 						<div class="client-info__title client-info__title_margin col">
-							{{ this._ss.OneClientInfo.Client_Name }}
+							{{ Client_Name }}
 						</div>
 						<div class="client-info__number col">
-							{{ this._ss.OneClientInfo.ClientId }}
+							{{ Client_Id }}
 						</div>
 					</div>
 					<div class="row-title-left justify-align-center" *ngIf="doesPDFExistInServer">
@@ -44,7 +47,7 @@
 					<div class="client-details__item row">
 						<div class="client-details__item-status client-details__item-status_green">סופק</div>
 						<div class="client-details__item-row client-details__item-row_margin row">
-							<span class="client-details__item-name client-details__item-name_bold">אסמכתא</span>
+							<span class="client-details__item-name client-details__item-name_bold" style="max-width: 40vw">{{ doctypeName }}</span>
 							<span class="client-details__item-name" dir="ltr">{{ this.EachClientEachOrder[0]?.DocDocNum }} #</span>
 						</div>
 						<div class="client-details__item-row row">
@@ -79,7 +82,8 @@
 							</div>
 						</div>
 					</div>
-					<div class="client-details__block" *ngFor="let eceo of EachClientEachOrder">
+					<app-search-input></app-search-input>
+					<div class="client-details__block" [id]="eceo.DocItemCode" *ngFor="let eceo of eachClientEachOrderDisplay$ | async">
 						<div class="row">
 							<h2 class="client__product-title">
 								{{ eceo.DocItemName }}
@@ -88,7 +92,7 @@
 						</div>
 						<div class="client__product-block-row client__product-block-row_border row">
 							<div class="client__product-block-col client__product-block-col_image image">
-								<img src="assets/{{ eceo.DocItemCode }}.jpg" class="ItemPic" onerror="this.onerror=null; this.src='/assets/images/no-product-icon.svg'" alt="photo" />
+								<img [src]="eceo.DocItemCode || eceo.ItemPicName | custImage" class="ItemPic" onerror="this.onerror=null; this.src='/assets/images/no-product-icon.svg'" alt="photo" />
 							</div>
 							<div class="client__product-block-col client__product-block-col_text">
 								<div class="row">
@@ -126,7 +130,7 @@
 							</div>
 							<div class="client__product-block-box discount">
 								<div class="client__product-block-box-title">הנחה</div>
-								<div class="client__product-block-box-text">{{ (eceo.DocDiscount | number : '1.0-2' : 'en-US') + (eceo.DocDiscount > 0 ? ' %' : '') }}</div>
+								<div class="client__product-block-box-text">{{ eceo.DocDiscount | number : '1.0-2' : 'en-US' }}</div>
 							</div>
 							<div class="client__product-block-box total">
 								<div class="client__product-block-box-title">סה"כ</div>
@@ -141,9 +145,9 @@
 						</div>
 					</div>
 
-					<!-- <div class="client-details__action row">
-        <button class="client-details__block-button">שכפל הזמנה</button>
-      </div> -->
+					<div class="client-details__action row" *ngIf="anyDoctypesToDuplicate$ | async">
+						<button class="client-details__block-button" (click)="PopDuplicate = true">שכפל הזמנה</button>
+					</div>
 				</div>
 			</div>
 		</section>
@@ -163,13 +167,15 @@
 
 					<div style="padding: 1rem">
 						<form (ngSubmit)="handleSubmitEmail()" style="display: grid">
-							<mat-radio-group color="primary" [ngClass]="{ 'radio-group': windowWidth > 768 }" dir="rtl" [formControl]="emailRadios">
-								<mat-radio-button value="client" [disabled]="!clientHasEmail">כתובת לקוח - {{ OneClientInfo.CustEmail || OneClientInfo.CustEMail || 'לא נמצאה כתובת לקוח' }}</mat-radio-button>
+							<mat-radio-group color="primary" [ngClass]="{ 'radio-group': _device.isTabletAndUpResolution$ | async }" dir="rtl" [formControl]="emailRadios">
+								<mat-radio-button value="client" [disabled]="!clientHasEmail"
+									>כתובת לקוח - {{ OneClientInfo?.CustEmail || OneClientInfo?.CustEMail || 'לא נמצאה כתובת לקוח' }}</mat-radio-button
+								>
 								<mat-radio-button value="user" *ngIf="_user.agentEmail$ | async as email">כתובת סוכן - {{ email }}</mat-radio-button>
 								<mat-radio-button value="custom">
 									<mat-form-field>
 										<mat-label>כתובת דוא"ל</mat-label>
-										<input matInput (focus)="emailRadios.setValue('custom')" [formControl]="emailInput" dir="rtl" placeholder='כתובת דוא"ל' />
+										<input matInput (focus)="emailRadios.setValue('custom')" type="email" [formControl]="emailInput" dir="rtl" placeholder='כתובת דוא"ל' />
 									</mat-form-field>
 								</mat-radio-button>
 							</mat-radio-group>
@@ -190,6 +196,43 @@
 					<mat-spinner></mat-spinner>
 				</div>
 			</ng-template>
+		</div>
+	</div>
+</div>
+
+<div class="popup" *ngIf="PopDuplicate">
+	<div class="overlay"></div>
+	<div class="order-cart__popup popup__content">
+		<div class="popup__close" (click)="PopDuplicate = false"></div>
+		<div class="order-cart__popup-image image">
+			<img src="/assets/images/basket/cancel-icon.gif" alt="photo" />
+		</div>
+		<h2 class="order-cart__popup-title">לשכפל את התעודה ?</h2>
+
+		<div class="grid row">
+			<div class="shop-filter__row" style="position: relative" *ngFor="let doc of doctypeDisplay$ | async" (click)="DuplicateOrder(doc)">
+				<label class="shop-filter__radio custom-radio" style="font-weight: bold">
+					{{ doc.doctypeName }}
+					<input type="radio" name="shop-filter" />
+					<span class="custom-radio__checkmark"></span>
+				</label>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="popup" *ngIf="ConfirmPop === true">
+	<div class="overlay"></div>
+	<div class="order-cart__popup popup__content">
+		<div class="popup__close" (click)="Exit()"></div>
+		<div class="order-cart__popup-image image">
+			<img src="/assets/images/basket/cancel-icon.gif" alt="photo" />
+		</div>
+		<h2 class="order-cart__popup-title">תעודה שוכפלה בהצלחה</h2>
+		<div class="order-cart__popup-block row">
+			<button class="order-cart__popup-button order-cart__popup-button_send" (click)="Exit()">חזור</button>
+
+			<button class="order-cart__popup-button" (click)="WatchOrderDuplicate()">צפה בתעודה</button>
 		</div>
 	</div>
 </div>

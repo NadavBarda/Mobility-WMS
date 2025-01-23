@@ -9,13 +9,16 @@
 					<source src="/assets/images/auth/man-read.mp4" type="video/mp4" />
 				</video> -->
 				<div class="auth__avatar image"></div>
-				<ng-container *ngIf="isLocalhost">
-					<h2 style="margin: 4px">Fast Login</h2>
+				<ng-container *ngIf="isDevelopment">
+					<h2 style="margin: 4px">Local Login</h2>
 					<mat-button-toggle-group color="primary" aria-label="Fast Login" (change)="loginLocalhost($event)">
-						<mat-button-toggle style="background: var(--main-color); color: var(--secondary-color)" value="mekabel">Mekabel</mat-button-toggle>
-						<mat-button-toggle style="background: var(--main-color); color: var(--secondary-color)" value="user">User</mat-button-toggle>
-						<mat-button-toggle style="background: var(--main-color); color: var(--secondary-color)" value="admin">Admin</mat-button-toggle>
+						<mat-button-toggle *ngFor="let user of localUsers" style="background: var(--main-color); color: var(--secondary-color)" [value]="user.value">{{ user.text }}</mat-button-toggle>
 					</mat-button-toggle-group>
+					<h2>Hadgama Login</h2>
+					<mat-button-toggle-group color="primary" aria-label="Fast Login" (change)="loginHadgama($event)">
+						<mat-button-toggle *ngFor="let user of hadgamaUsers" style="background: var(--main-color); color: var(--secondary-color)" [value]="user.value">{{ user.text }}</mat-button-toggle>
+					</mat-button-toggle-group>
+
 					<!-- <div class="row">
 						<button mat-raised-button color="primary" type="button" (click)="Login(true)">Login .30000</button>
 						<button mat-raised-button color="primary" type="button" (click)="Login(true)">Login .30000</button>
@@ -32,7 +35,7 @@
 								type="text"
 								class="form-control form-control--error"
 								autocomplete="off"
-								inputmode="numeric"
+								inputmode="decimal"
 							/>
 							<div class="form-control__input--error-info" *ngIf="CompanyNotFilled === true"></div>
 							<div class="form-control__validation-message form-control__validation-message--error" *ngIf="CompanyNotFilled === true">

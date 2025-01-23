@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { AfterViewInit, Component, EventEmitter, inject, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { icon, IconOptions, LatLngTuple, Map, map, Marker, tileLayer } from 'leaflet';
 import { BehaviorSubject, Subject, delay, takeUntil, combineLatest } from 'rxjs';
 import { TruckDistributionMainSQL } from 'src/app/Interfaces/truck-distribution';
@@ -28,12 +28,14 @@ Marker.prototype.options.icon = iconDefault;
 	styleUrls: ['./map.component.scss'],
 })
 export class MapComponent implements AfterViewInit, OnDestroy {
-	constructor(private _marker: MarkerService, private _util: UtilService) {}
+	private _marker = inject(MarkerService);
+	constructor() {}
 
 	@Input() coordinates: MarkerInfo<TeudaMarkerPopupData>[] = [];
-	@Input() coordinatesDistribution: MarkerInfo<TruckDistributionMainSQL>[];
+	@Input() coordinatesDistribution: MarkerInfo<TruckDistributionMainSQL>[] = [];
 	@Input() shouldRecalculate: BehaviorSubject<boolean>;
-	@Output() isFullscreenEvent = new EventEmitter<boolean>();
+	@Input() customZoom: number;
+	@Output() readonly isFullscreenEvent = new EventEmitter<boolean>();
 
 	private map: Map;
 	private isFullscreen = new BehaviorSubject(false);
@@ -113,6 +115,10 @@ export class MapComponent implements AfterViewInit, OnDestroy {
 
 		if (!this._marker.markers.length) {
 			this.map.setView(this.CENTER, 9);
+		}
+
+		if (this.customZoom) {
+			this.map.setZoom(this.customZoom);
 		}
 	}
 

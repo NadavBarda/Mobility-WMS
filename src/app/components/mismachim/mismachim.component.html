@@ -30,14 +30,14 @@
 						{{ this._ss.OneClientInfo.ClientId }}
 					</div>
 				</div>
-			</div>
-			<div class="row" dir="rtl">
-				<mat-form-field appearance="fill" dir="rtl">
-					<mat-label>תעודות</mat-label>
-					<mat-select [formControl]="_mismachim.docTypeControl" multiple (selectionChange)="handleSelectedDocTypesChange($event)">
-						<mat-option *ngFor="let doc of _mismachim.docTypes" [value]="doc.DocDocType">{{ doc.DocTypeName }}</mat-option>
-					</mat-select>
-				</mat-form-field>
+				<div class="row" dir="rtl">
+					<mat-form-field appearance="fill" dir="rtl">
+						<mat-label>תעודות</mat-label>
+						<mat-select [formControl]="_mismachim.docTypeControl" multiple (selectionChange)="handleSelectedDocTypesChange($event)">
+							<mat-option *ngFor="let doc of _mismachim.docTypes" [value]="doc.DocDocType">{{ doc.DocTypeName }}</mat-option>
+						</mat-select>
+					</mat-form-field>
+				</div>
 			</div>
 		</section>
 		<!-- end of client info for all client profile page -->

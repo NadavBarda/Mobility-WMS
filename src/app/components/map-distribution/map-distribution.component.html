@@ -26,13 +26,25 @@
 			<!-- <h2 style="text-align: center" *ngIf="LoadingBack === true">טוען אנא המתן</h2> -->
 		</header>
 
+		<div class="popup" *ngIf="shouldShowPDFPopup$ | async" style="z-index: 1999">
+			<div class="overlay" style="z-index: 0" (click)="closePDFPopup()"></div>
+
+			<div class="popup__close" (click)="closePDFPopup()" style="width: 30px; height: 30px; background-color: black; top: 1rem; left: 1rem"></div>
+
+			<div class="pdf-wrapper">
+				<app-canvas-popup [pdfSRCInput$]="pdfSRC$" [useSignature]="false"></app-canvas-popup>
+			</div>
+		</div>
+
 		<div class="map-wrapper fullscreen">
-			<div class="map-controls above-map flex gap justify-align-center row">
-				<div class="block" class="gap justify-align-center" style="background: white; padding: 16px">
+			<div class="map-controls flex gap justify-align-center row">
+				<div class="above-map gap justify-align-center" style="background: white; padding: 16px">
 					<button mat-raised-button color="primary" (click)="openDialog()">שנה יום</button>
 					<mat-form-field color="primary" appearance="fill" dir="rtl">
 						<mat-select multiple [formControl]="agentsControl">
-							<mat-option *ngFor="let agent of _truckDistribution.usersForAssignment$ | async" [value]="agent">{{ agent.AgentID }} - {{ agent.UserName }}</mat-option>
+							<mat-option *ngFor="let agent of usersForAssignmentWithTotalTasks$ | async" [value]="agent.AgentID">
+								{{ agent.AgentID }} - {{ agent.UserName }} ({{ agent.totalTasks }})
+							</mat-option>
 						</mat-select>
 					</mat-form-field>
 				</div>

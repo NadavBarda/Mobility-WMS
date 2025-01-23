@@ -1,0 +1,25 @@
+<div class="calculator">
+	<div class="inputs-line" *ngIf="shouldAddMultiplierScreen; else defaultScreen">
+		<ng-container *ngIf="currentNumbersWeight$ | async as numbers">
+			<div class="input">
+				<span>משקל</span>
+				<input type="text" [value]="numbers.weight" [ngClass]="{ active: isWeightFocused$ | async }" [attr.disabled]="true" />
+			</div>
+			<span>X</span>
+			<div class="input">
+				<span>אריזות</span>
+				<input type="text" [value]="numbers.packages" [ngClass]="{ active: isPackagesFocused$ | async }" [attr.disabled]="true" />
+			</div>
+		</ng-container>
+	</div>
+	<ng-template #defaultScreen>
+		<input type="text" class="calculator-screen" [value]="currentNumber$ | async" [attr.disabled]="true" />
+	</ng-template>
+
+	<div class="calculator-keys" dir="ltr">
+		<span *ngFor="let number of numbers" (click)="addNumber(number)" class="button">{{ number }}</span>
+		<span (click)="clear()" class="button">מחק</span>
+		<span (click)="addNumber('0')" class="button">0</span>
+		<span (click)="addDecimal()" class="button">.</span>
+	</div>
+</div>
