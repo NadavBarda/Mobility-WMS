@@ -7,7 +7,7 @@ import { MatTreeNestedDataSource } from '@angular/material/tree';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NOT_FOUND_BAD_REQUEST } from '@utils/constants-http';
 import { decompress } from 'lz-string';
-import { BehaviorSubject, combineLatest, fromEvent, map, merge, Observable, of, shareReplay, startWith, Subject, Subscription, takeUntil, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, combineLatest, fromEvent, map, merge, Observable, of, shareReplay, startWith, Subject, Subscription, switchMap, takeUntil, withLatestFrom } from 'rxjs';
 import { ClientGoals, ClientGoalsDisplay, GroupGoals, GroupGoalsDisplay } from 'src/app/Interfaces/goals';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { StoreService } from 'src/app/services/store.service';
@@ -84,6 +84,17 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 				}
 				return prev;
 			}, []);
+		}),
+		map(goals => {
+			return goals.map(gl => {
+				if (gl.total && gl.currentYearGoal) {
+					gl.advancementPercentage = (gl.total / gl.currentYearGoal) * 100;
+				}
+				if (gl.total && gl.lastYearTotal) {
+					gl.growthPercentage = (gl.total / gl.lastYearTotal) * 100;
+				}
+				return gl;
+			});
 		}),
 	);
 	goalsGroupDisplay$ = combineLatest([this.goalsGroupFormatted$, this.searchControl$, this.sumOrQuantityFilter$]).pipe(
@@ -172,6 +183,80 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	yearlyInputControl = new FormControl<number>(null, [Validators.min(12)]);
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
+
+	tableHeaders$ = combineLatest([this.pageMode$, this.goalsGroupFormatted$]).pipe(
+		map(([page]) => {
+			switch (page) {
+				// TODO Implement agents and clients
+				case 'agents':
+					return [];
+				case 'clients':
+					return [];
+				case 'groups':
+					let headers: Array<{
+						key: keyof Partial<GroupGoalsDisplay & { previousYearGoal: number }>;
+						text: string;
+						width: string;
+					}> = this.isAdmin ? [{ key: 'AgentName', text: 'סוכן', width: '12rem' }] : [];
+					headers = [
+						...headers,
+						{ key: 'GroupName', text: 'קבוצה', width: '12rem' },
+						{ key: 'currentYearGoal', text: 'יעד', width: '7rem' },
+						{ key: 'total', text: 'סה"כ', width: '7rem' },
+						{ key: 'advancementPercentage', text: 'התקדמות', width: '5rem' },
+						{ key: 'lastYearTotal', text: 'סה"כ אשתקד', width: '7rem' },
+						{ key: 'growthPercentage', text: 'גידול', width: '5rem' },
+					];
+					if (this.isAdmin) {
+						headers.push({ key: null, text: 'עריכה', width: '5rem' });
+					}
+					return headers;
+			}
+		}),
+		withLatestFrom(this.goalsGroupFormatted$),
+		map(([arr, goals]) => {
+			const keys = arr.map(obj => obj.key);
+			const filteredKeys = new Set(keys.filter(key => !key || goals.some(goal => goal[key] && goal[key] !== '0')));
+			return arr.filter(obj => filteredKeys.has(obj.key));
+		}),
+	);
+
+	tableData$ = combineLatest([this.pageMode$, this.goalsGroupFormatted$]).pipe(
+		map(([page, goals]) => {
+			switch (page) {
+				case 'agents':
+					return [];
+				case 'clients':
+					return [];
+				case 'groups':
+					let base = this.isAdmin
+						? [
+								{
+									key: 'AgentName',
+									format: 'none',
+								},
+						  ]
+						: [];
+					base = [
+						...base,
+						{ key: 'GroupName', format: 'none' },
+						{ key: 'currentYearGoal', format: 'number' },
+						{ key: 'total', format: 'number' },
+						{ key: 'advancementPercentage', format: 'percentage' },
+						{ key: 'lastYearTotal', format: 'number' },
+						{ key: 'growthPercentage', format: 'percentage' },
+					];
+					if (!this.isAdmin) return base;
+					return [...base, { key: null, format: 'edit' }];
+			}
+		}),
+		withLatestFrom(this.goalsGroupFormatted$),
+		map(([arr, goals]) => {
+			const keys = arr.map(obj => obj.key);
+			const filteredKeys = new Set(keys.filter(key => !key || goals.some(goal => goal[key] && goal[key] !== '0')));
+			return arr.filter(obj => filteredKeys.has(obj.key));
+		}),
+	);
 
 	main = true;
 
@@ -873,7 +958,8 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		this.translateForSort({ value, screen: 'isClients' });
 	}
 
-	translateForSortGroup(value: typeof groupsValues[number]) {
+	translateForSortGroup(value: typeof groupsValues[number] | null) {
+		if (!value) return;
 		this.translateForSort({ value, screen: 'isGroups' });
 	}
 

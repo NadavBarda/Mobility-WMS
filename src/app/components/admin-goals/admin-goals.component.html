@@ -117,19 +117,41 @@
 			<table class="report-table__table" style="width: 98%" cellspacing="0" *ngIf="isGroups">
 				<thead class="report-table__table-head" style="border: unset">
 					<tr>
-						<th class="report-table__table-head-name" *ngIf="isAdmin" style="width: 12rem">סוכן</th>
-						<th class="report-table__table-head-name" style="width: 12rem">מחלקה</th>
-						<th class="report-table__table-head-name" style="width: 7rem">יעד</th>
-						<th class="report-table__table-head-name" style="width: 7rem">השנה</th>
-						<th class="report-table__table-head-name" style="width: 5rem">אחוז התקדמות</th>
-						<th class="report-table__table-head-name" style="width: 7rem">אשתקד</th>
-						<th class="report-table__table-head-name" style="width: 5rem">אחוז שינוי</th>
+						<!-- <th class="report-table__table-head-name" *ngIf="isAdmin" (click)="translateForSortGroup('AgentId')" style="width: 12rem">סוכן</th>
+						<th class="report-table__table-head-name" (click)="translateForSortGroup('GroupId')" style="width: 12rem">מחלקה</th>
+						<th class="report-table__table-head-name" (click)="translateForSortGroup('currentYearGoal')" style="width: 7rem">יעד</th>
+						<th class="report-table__table-head-name" (click)="translateForSortGroup('total')" style="width: 7rem">מכירות השנה</th>
+						<th class="report-table__table-head-name" (click)="translateForSortGroup('advancementPercentage')" style="width: 5rem">אחוז התקדמות</th>
+						<th class="report-table__table-head-name" (click)="translateForSortGroup('lastYearTotal')" style="width: 7rem">מכירות אשתקד</th>
+						<th class="report-table__table-head-name" (click)="translateForSortGroup('growthPercentage')" style="width: 5rem">גידול שנתי</th>
 						<th class="report-table__table-head-name" style="width: 6rem" *ngIf="isAdmin">עריכה</th>
+						(click)="translateForSortGroup(header.key)"
+						-->
+						<th class="report-table__table-head-name" *ngFor="let header of tableHeaders$ | async" [ngStyle]="{ width: header.width }" style="width: 12rem">
+							{{ header.text }}
+						</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let g of goalsGroupDisplay$ | async" style="vertical-align: middle" (click)="handleGroupClick(g)">
-						<td class="report-table__table-body-name" *ngIf="isAdmin" style="min-width: 200px">{{ g.AgentId }} - {{ g.AgentName }}</td>
+						<td class="report-table__table-body-name" *ngFor="let data of tableData$ | async">
+							<!-- {{ g[header.key] }} -->
+							{{
+								data.format === 'number'
+									? g[data.key]
+										? (g[data.key] | number : '1.0-2')
+										: 'אין נתון עדיין'
+									: data.format === 'percentage'
+									? g[data.key]
+										? (g[data.key] | number : '1.0-2') + '%'
+										: 'אין נתון עדיין'
+									: data.format === 'none'
+									? g[data.key]
+									: ''
+							}}
+							<button *ngIf="data.format === 'edit'" (click)="handleEditButtonGroup($event, g.AgentId, g.GroupId)">ערוך</button>
+						</td>
+						<!-- <td class="report-table__table-body-name" *ngIf="isAdmin" style="min-width: 200px">{{ g.AgentId }} - {{ g.AgentName }}</td>
 						<td class="report-table__table-body-name" style="min-width: 200px">{{ g.GroupId }} - {{ g.GroupName }}</td>
 						<td class="report-table__table-body-name">{{ g.currentYearGoal ? (g.currentYearGoal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
 						<td class="report-table__table-body-name">
@@ -137,8 +159,8 @@
 						</td>
 						<td class="report-table__table-body-name">{{ g.advancementPercentage ? (g.advancementPercentage | number : '1.0-2') : 'אין נתון עדיין' }}</td>
 						<td class="report-table__table-body-name">{{ g.lastYearTotal ? (g.lastYearTotal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
-						<td class="report-table__table-body-name">{{ g.growthPercentage ? (g.growthPercentage | number : '1.0-2') : 'אין נתון עדיין' }}</td>
-						<td class="report-table__table-body-name" *ngIf="isAdmin"><button (click)="handleEditButtonGroup($event, g.AgentId, g.GroupId)">ערוך</button></td>
+						<td class="report-table__table-body-name">{{ g.growthPercentage ? (g.growthPercentage | number : '1.0-2') + '%' : 'אין נתון עדיין' }}</td>
+						<td class="report-table__table-body-name" *ngIf="isAdmin"><button (click)="handleEditButtonGroup($event, g.AgentId, g.GroupId)">ערוך</button></td> -->
 					</tr>
 				</tbody>
 			</table>
