@@ -1090,18 +1090,15 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 							this.AllProductsSearch = Array.from(prodMapObj.values());
 
-							if (this._ss.CustomerInformation.KeepOfflinePrice !== '1' && this.AllOrder.length > 0) {
-								for (let x = 0; x < this.AllOrder.length; x++) {
-									const order = this.AllOrder[x];
-									if (order.Price !== order.PermPrice) continue;
-									const productID = (order.ProductId || '').toLowerCase();
-									for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-										if (productID === (this._ss.SpecPriceSs[y].ProductId || '').toLowerCase()) {
-											order.Price = this._ss.SpecPriceSs[y].NetPrice;
-											order.ChangeDiscount = this._ss.SpecPriceSs[y].discount;
-										}
-									}
-								}
+							if (this.AllOrder.length > 0) {
+								// for (let x = 0; x < this.AllOrder.length; x++) {
+								// 	for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
+								// 		if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
+								// 			this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice;
+								// 			this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount;
+								// 		}
+								// 	}
+								// }
 							}
 
 							if (this._ss.OneClientInfo.Cm !== '0') {
@@ -1121,14 +1118,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 								this.OnlyRespondVAllProducts = this._ss.SpecPriceSs;
 
 								const orderMigvan = [];
-								if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
-									for (let x = 0; x < this.AllOrder.length; x++) {
-										const data = this._ss.SpecPriceSs.find(ob => (ob.ProductId || '').toLowerCase() === (this.AllOrder[x].ProductId || '').toLowerCase());
-										if (data) {
-											orderMigvan.push(this.AllOrder[x]);
-										}
-									}
-								}
+								// for (let x = 0; x < this.AllOrder.length; x++) {
+								// 	const data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
+								// 	if (data) {
+								// 		orderMigvan.push(this.AllOrder[x]);
+								// 	}
+								// }
 								if (orderMigvan.length) {
 									this.AllOrder = orderMigvan;
 								}
@@ -1428,18 +1423,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									}
 								}
 
-								if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
-									if (this.AllOrder.length > 0) {
-										for (let x = 0; x < this.AllOrder.length; x++) {
-											for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-												if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
-													this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice;
-													this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount;
-												}
-											}
-										}
-									}
-								}
+								// if (this.AllOrder.length > 0) {
+								// 	for (let x = 0; x < this.AllOrder.length; x++) {
+								// 		for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
+								// 			if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
+								// 				this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice;
+								// 				this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount;
+								// 			}
+								// 		}
+								// 	}
+								// }
 
 								if (this._ss.OneClientInfo.Cm !== '0') {
 									for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
@@ -1456,16 +1449,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 									this.OnlyRespondVAllProducts = this._ss.SpecPriceSs;
 
 									const orderMigvan = [];
-
-									if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
-										for (let x = 0; x < this.AllOrder.length; x++) {
-											let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
-											if (data === undefined) {
-											} else {
-												orderMigvan.push(this.AllOrder[x]);
-											}
-										}
-									}
+									// for (let x = 0; x < this.AllOrder.length; x++) {
+									// 	let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
+									// 	if (data === undefined) {
+									// 	} else {
+									// 		orderMigvan.push(this.AllOrder[x]);
+									// 	}
+									// }
 
 									if (orderMigvan.length) {
 										this.AllOrder = orderMigvan;
@@ -1721,18 +1711,16 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							}
 						}
 
-						if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
-							if (this.AllOrder.length > 0) {
-								for (let x = 0; x < this.AllOrder.length; x++) {
-									for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-										if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
-											this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice;
-											this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount;
-										}
-									}
-								}
-							}
-						}
+						// if (this.AllOrder.length > 0) {
+						// 	for (let x = 0; x < this.AllOrder.length; x++) {
+						// 		for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
+						// 			if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
+						// 				this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice;
+						// 				this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount;
+						// 			}
+						// 		}
+						// 	}
+						// }
 
 						if (this._ss.OneClientInfo.Cm !== '0') {
 							for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
@@ -1749,16 +1737,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 							this.OnlyRespondVAllProducts = this._ss.SpecPriceSs;
 
 							const orderMigvan = [];
-
-							if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
-								for (let x = 0; x < this.AllOrder.length; x++) {
-									let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
-									if (data === undefined) {
-									} else {
-										orderMigvan.push(this.AllOrder[x]);
-									}
-								}
-							}
+							// for (let x = 0; x < this.AllOrder.length; x++) {
+							// 	let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
+							// 	if (data === undefined) {
+							// 	} else {
+							// 		orderMigvan.push(this.AllOrder[x]);
+							// 	}
+							// }
 							if (orderMigvan.length) {
 								this.AllOrder = orderMigvan;
 							}
@@ -1976,33 +1961,24 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 			this.SaveSectionSearchOnlySpecPricessOrderByDate = this._ss.SpecPriceSs;
 
-			/*
-
-			*/
-			const specPriceSsWithNumOfTimes2 = this._ss.SpecPriceSs.filter(spec => spec.NumOfTimes > 0).reduce((prev, curr) => {
-				prev[curr.ProductId] = curr;
-				return prev;
-			}, {});
-			// after specpriceSs productid is lowercased, loop again to catch the changes
-			// TODO refactor this ASAP
-			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				if (!specPriceSsWithNumOfTimes2[this.AllProductsSearch[x].ProductId]) continue;
-
-				this.AllProductsSearch[x] = specPriceSsWithNumOfTimes2[this.AllProductsSearch[x].ProductId];
-			}
-
-			if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
-				if (this.AllOrder.length > 0) {
-					for (let x = 0; x < this.AllOrder.length; x++) {
-						for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
-							if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
-								this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice;
-								this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount;
-							}
-						}
+			for (let x = 0; x < this._ss.SpecPriceSs.length; x++) {
+				for (let y = 0; y < this.AllProductsSearch.length; y++) {
+					if (this._ss.SpecPriceSs[x].ProductId === this.AllProductsSearch[y].ProductId) {
+						this.AllProductsSearch[y] = this._ss.SpecPriceSs[x];
 					}
 				}
 			}
+
+			// if (this.AllOrder.length > 0) {
+			// 	for (let x = 0; x < this.AllOrder.length; x++) {
+			// 		for (let y = 0; y < this._ss.SpecPriceSs.length; y++) {
+			// 			if (this.AllOrder[x].ProductId === this._ss.SpecPriceSs[y].ProductId && this.AllOrder[x].Price === this.AllOrder[x].PermPrice) {
+			// 				this.AllOrder[x].Price = this._ss.SpecPriceSs[y].NetPrice;
+			// 				this.AllOrder[x].ChangeDiscount = this._ss.SpecPriceSs[y].discount;
+			// 			}
+			// 		}
+			// 	}
+			// }
 
 			if (this._ss.OneClientInfo.Cm !== '0') {
 				for (let m = 0; m < this.FilterMigvanFilter.length; m++) {
@@ -2019,16 +1995,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.OnlyRespondVAllProducts = this._ss.SpecPriceSs;
 
 				const orderMigvan = [];
-
-				if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
-					for (let x = 0; x < this.AllOrder.length; x++) {
-						let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
-						if (data === undefined) {
-						} else {
-							orderMigvan.push(this.AllOrder[x]);
-						}
-					}
-				}
+				// for (let x = 0; x < this.AllOrder.length; x++) {
+				// 	let data = this._ss.SpecPriceSs.find(ob => ob.ProductId === this.AllOrder[x].ProductId);
+				// 	if (data === undefined) {
+				// 	} else {
+				// 		orderMigvan.push(this.AllOrder[x]);
+				// 	}
+				// }
 				if (orderMigvan.length) {
 					this.AllOrder = orderMigvan;
 				}
@@ -2482,8 +2455,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const order = this.AllOrder.find(ob => ob.ProductId === ProductID);
 
 		if (order) {
-			const price = this._ss.CustomerInformation.KeepOfflinePrice !== '1' ? order.Price : order.NetPrice;
-			order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaPackQuantity * UnitPerPack * price);
+			order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaPackQuantity * UnitPerPack * order.NetPrice);
 			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 		}
 
@@ -2508,8 +2480,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		const order = this.AllOrder.find(ob => ob.ProductId === ProductID);
 
 		if (order) {
-			const price = this._ss.CustomerInformation.KeepOfflinePrice !== '1' ? order.Price : order.NetPrice;
-			order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaPackQuantity * itemPackValue * price);
+			order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaPackQuantity * itemPackValue * order.NetPrice);
 		}
 
 		this.GeneralFunction();
@@ -3627,11 +3598,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 						order.ArizotPrice = normalizeNumberToMaxTwoDecimal(price * (order.TeudaPackQuantity * order.ItemPack));
 						order.YehidotPrice = normalizeNumberToMaxTwoDecimal(price * order.TeudaQuantity);
 					} else {
-						const price = this._ss.CustomerInformation.KeepOfflinePrice !== '1' ? order.Price : order.NetPrice || order.Price;
-						order.ArizotPrice = normalizeNumberToMaxTwoDecimal(price * (order.TeudaPackQuantity * order.ItemPack));
-						order.YehidotPrice = normalizeNumberToMaxTwoDecimal(price * order.TeudaQuantity);
+						order.ArizotPrice = normalizeNumberToMaxTwoDecimal((order.NetPrice || order.Price) * (order.TeudaPackQuantity * order.ItemPack));
+						order.YehidotPrice = normalizeNumberToMaxTwoDecimal((order.NetPrice || order.Price) * order.TeudaQuantity);
 						if (order.weightMode === 'singles') {
-							order.YehidotPrice = normalizeNumberToMaxTwoDecimal(price * (order.TeudaQuantity * (order.Weight || 1)));
+							order.YehidotPrice = normalizeNumberToMaxTwoDecimal((order.NetPrice || order.Price) * (order.TeudaQuantity * (order.Weight || 1)));
 						}
 					}
 					order.TeudaTotalRow = order.ArizotPrice + order.YehidotPrice;
@@ -3852,6 +3822,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					ChangePrice: DocNetPrice,
 					Price: DocNetPrice,
 					PriceInInput: DocNetPrice,
+					NetPrice: DocNetPrice,
 				};
 
 				if (this._ss.CustomerInformation.KeepOfflinePrice === '1') {
@@ -3860,11 +3831,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
 
-				product.Price = DocNetPrice;
-
-				if (this._ss.CustomerInformation.KeepOfflinePrice === '1') {
-					product.NetPrice = DocNetPrice;
-				}
+				product.Price = product.NetPrice = DocNetPrice;
 				order.ChangeDiscount = 0;
 				order.PriceInInput = DocNetPrice;
 
@@ -3880,14 +3847,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					order.Price = product.Price = order.PriceInInput = product.ShowPrice;
 				} else {
 					order.IfChangePriceOrDisc = OrderState.changedPrice;
+					order.ChangePrice = DocNetPrice;
+					order.Price = DocNetPrice;
+					order.NetPrice = DocNetPrice;
 					order.ChangeDiscount = 0;
 
-					order.ChangePrice = order.Price = product.Price = order.PriceInInput = DocNetPrice;
-					if (this._ss.CustomerInformation.KeepOfflinePrice === '1') {
-						order.NetPrice = product.NetPrice = DocNetPrice;
-					}
+					product.Price = DocNetPrice;
+					product.NetPrice = DocNetPrice;
+					order.ChangeDiscount = 0;
+					order.PriceInInput = DocNetPrice;
+
+					localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 				}
-				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
 		}
 
@@ -3908,10 +3879,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		setTimeout(() => {
 			order.ArizotPrice = order.TeudaPackQuantity * ItemPack;
-			const price = this._ss.CustomerInformation.KeepOfflinePrice !== '1' ? order.Price : order.NetPrice;
-			order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.ArizotPrice * price);
+			order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.ArizotPrice * order.NetPrice);
 
-			order.YehidotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaQuantity * price);
+			order.YehidotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaQuantity * order.NetPrice);
 			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
 			this.GeneralFunction();
@@ -4059,9 +4029,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const order = this.AllOrder.find(ob => ob.ProductId === ProductId);
 			const price = this._ss.CustomerInformation.KeepOfflinePrice !== '1' ? order.Price : order.NetPrice;
 
-			order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaPackQuantity * ItemPack * price);
+			order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaPackQuantity * ItemPack * order.NetPrice);
 
-			order.YehidotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaQuantity * price);
+			order.YehidotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaQuantity * order.NetPrice);
 
 			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
@@ -4270,10 +4240,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 100);
 
 		setTimeout(() => {
-			const price = this._ss.CustomerInformation.KeepOfflinePrice !== '1' ? order.Price : order.NetPrice;
-			order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaPackQuantity * ItemPack * price);
+			order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaPackQuantity * ItemPack * order.NetPrice);
 
-			order.YehidotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaQuantity * price);
+			order.YehidotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaQuantity * order.NetPrice);
 			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			this.GeneralFunction();
 		}, 200);
@@ -4666,9 +4635,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			const price = this._ss.CustomerInformation.KeepOfflinePrice !== '1' ? order.Price : order.NetPrice;
 			order.ArizotPrice = order.TeudaPackQuantity * ItemPack;
 
-			order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.ArizotPrice * price);
+			order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.ArizotPrice * order.NetPrice);
 
-			order.YehidotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaQuantity * price);
+			order.YehidotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaQuantity * order.NetPrice);
 
 			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
@@ -4835,9 +4804,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			) {
 				this.StockAlert = true;
 			} else {
-				const overwrite: AllOrderOverwrites = {
-					Price: +DocNetPrice,
-					ChangePrice: +DocNetPrice,
+				const overwrite = {
+					// Price: +DocNetPrice,
+					// ChangePrice: +DocNetPrice,
+					ChangeDiscount: (+DocNetPrice / Price - 1) * -100,
+					NetPrice: +DocNetPrice,
 					IfChangePriceOrDisc: OrderState.changedPrice,
 				};
 				if (this._ss.CustomerInformation.KeepOfflinePrice === '1') {
@@ -4849,10 +4820,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 				order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
 
-				if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
-					product.Price = +DocNetPrice;
-					order.PriceInInput = DocNetPrice;
-				}
+				// product.Price = +DocNetPrice;
+				// order.PriceInInput = DocNetPrice;
 
 				if (isDiscount && (this._ss.CustomerInformation.DiscountLogic === '1' || this._ss.CustomerInformation.DiscountLogic === '3')) {
 					order.Price = order.ChangePrice = Price - (Price * DocDiscount) / 100;
@@ -4882,13 +4851,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					} else {
 						order.IfChangePriceOrDisc = OrderState.changedPrice;
 
-						if (this._ss.CustomerInformation.KeepOfflinePrice !== '1') {
-							order.ChangeDiscount = 0;
-							order.ChangePrice = order.Price = product.Price = order.PriceInInput = +DocNetPrice;
-						} else {
-							order.ChangeDiscount = (+DocNetPrice / Price - 1) * -100;
-							order.NetPrice = +DocNetPrice;
-						}
+						// order.ChangeDiscount = 0;
+						order.ChangeDiscount = (+DocNetPrice / Price - 1) * -100;
+
+						order.NetPrice = +DocNetPrice;
 					}
 				}
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
@@ -4907,11 +4873,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}, 200);
 
 		setTimeout(() => {
-			const price = this._ss.CustomerInformation.KeepOfflinePrice !== '1' ? order.Price : order.NetPrice;
+			order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaPackQuantity * ItemPack * order.NetPrice);
 
-			order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaPackQuantity * ItemPack * price);
-
-			order.YehidotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaQuantity * price);
+			order.YehidotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaQuantity * order.NetPrice);
 
 			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
@@ -5235,8 +5199,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			} else {
 				const price = this._ss.CustomerInformation.KeepOfflinePrice === '1' ? NetPrice || Price : Price;
 				const overwrite: AllOrderOverwrites = {
-					TeudaPackQuantity: customQuantity || 1,
-					ArizotPrice: normalizeNumberToMaxTwoDecimal(price * ItemPack),
+					TeudaPackQuantity: 1,
+					ArizotPrice: normalizeNumberToMaxTwoDecimal((NetPrice || Price) * ItemPack),
+					Price: NetPrice || Price,
 				};
 
 				if (this._ss.CustomerInformation.KeepOfflinePrice === '1') {
@@ -5247,9 +5212,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 					overwrite.dontTouchPriceOrDiscount = true;
 				}
 				order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
-				if (this._ss.CustomerInformation.KeepOfflinePrice === '1') {
-					product.NetPrice ||= Price;
-				}
+				product.NetPrice ||= Price;
 			}
 		} else {
 			const check = order.TeudaPackQuantity * ItemPack + order.TeudaQuantity + ItemPack + customQuantity;
@@ -5268,15 +5231,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				yehidotInput.reset();
 				arizotInput.reset();
 			} else {
-				if (this._ss.CustomerInformation.KeepOfflinePrice === '1') {
-					product.NetPrice ||= Price;
-					order.NetPrice ||= product.NetPrice;
-				}
-				const price = this._ss.CustomerInformation.KeepOfflinePrice !== '1' ? order.Price : order.NetPrice || order.Price;
-
-				if (customQuantity) order.TeudaPackQuantity += customQuantity - 1; // hack to not make too many changes to the existing code
+				product.NetPrice ||= Price;
+				order.NetPrice ||= product.NetPrice;
 				order.TeudaPackQuantity = arithmeticWithFloatingNumber({ number: order.TeudaPackQuantity, action: 'increment' });
-				order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaPackQuantity * ItemPack * price);
+				order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaPackQuantity * ItemPack * (order.NetPrice || order.Price));
 
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
@@ -5302,18 +5260,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		order.TeudaPackQuantity = arithmeticWithFloatingNumber({ number: order.TeudaPackQuantity, action: 'decrement' });
 		order.TeudaPackQuantity = Math.max(order.TeudaPackQuantity, 0);
-		const minimumProductQuantity = this.productsMinimumQuantity[ProductId];
-		if (minimumProductQuantity) {
-			const { packsBehavior, packs } = minimumProductQuantity;
-
-			if (packs) {
-				if (packsBehavior === 'onlyInitial' && order.TeudaPackQuantity < packs) {
-					order.TeudaPackQuantity = 0;
-				}
-			}
-		}
-		const price = this._ss.CustomerInformation.KeepOfflinePrice !== '1' ? order.Price : order.NetPrice;
-		order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaPackQuantity * ItemPack * price);
+		order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaPackQuantity * ItemPack * order.NetPrice);
 
 		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
@@ -5635,8 +5582,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			} else {
 				order.TeudaPackQuantity = arizotInputValueAsNumber;
 				order.ArizotPrice = order.TeudaPackQuantity * ItemPack;
-				const price = this._ss.CustomerInformation.KeepOfflinePrice !== '1' ? order.Price : order.NetPrice;
-				order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.ArizotPrice * price);
+				order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.ArizotPrice * order.NetPrice);
 				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 			}
 		}
@@ -5644,8 +5590,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		if (ArizotInput.value === null || arizotInputValueAsNumber === 0) {
 			order.TeudaPackQuantity = 0;
 			order.ArizotPrice = order.TeudaPackQuantity * ItemPack;
-			const price = this._ss.CustomerInformation.KeepOfflinePrice !== '1' ? order.Price : order.NetPrice;
-			order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.ArizotPrice * price);
+			order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.ArizotPrice * order.NetPrice);
 			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 		}
 
