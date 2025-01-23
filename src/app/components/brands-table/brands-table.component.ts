@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -13,7 +13,10 @@ import { UserService } from 'src/app/services/user.service';
 	styleUrls: ['./brands-table.component.scss'],
 })
 export class BrandsTableComponent implements OnInit, OnDestroy {
-	constructor(private _user: UserService, private _storage: StorageService, private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
+	private _ss = inject(StoreService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	constructor(private _user: UserService, private _storage: StorageService) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -72,7 +75,7 @@ export class BrandsTableComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		this.form = this._fb.group({
+		this.form = this.fb.group({
 			Company: ['', Validators.required],
 		});
 
@@ -175,19 +178,6 @@ export class BrandsTableComponent implements OnInit, OnDestroy {
 	//     this.lYA = false
 
 	//   }
-
-	// }
-
-	// public ChangeCompany() {
-
-	//   this.Bizoim = []
-
-	//   for (let x = 0; x < this.BizoimCompany.length; x++) {
-	//     if (this.BizoimCompany[x].cm === JSON.parse(this.form.controls['Company'].value)) {
-	//       this.Bizoim.push(this.BizoimCompany[x])
-	//     }
-	//   }
-	//   // this.refreshSubjects('bizoim')
 
 	// }
 

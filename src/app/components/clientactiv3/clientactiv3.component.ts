@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -6,7 +6,20 @@ import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { catchError, from, map, Observable, switchMap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { AlertService } from 'src/app/services/alert.service';
-import { MsgType } from 'src/app/Interfaces/alerts';
+import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
+import { environment } from 'src/environments/environment';
+import { FormattedLog } from 'src/app/Utility/FormattedConsole';
+
+type CustomVisitInputs = {
+	date: string;
+	clientName: string;
+	contactName: string;
+	subject: string;
+	city: string;
+	handledBy: string;
+	reasonOf: string;
+	details: string;
+};
 import { StorageService, TLS_KEYS } from 'src/app/services/storage.service';
 
 @Component({
@@ -15,25 +28,64 @@ import { StorageService, TLS_KEYS } from 'src/app/services/storage.service';
 	styleUrls: ['./clientactiv3.component.scss'],
 })
 export class Clientactiv3Component implements OnInit, OnDestroy {
-	constructor(
-		private _storage: StorageService,
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		private _acr: ActivatedRoute,
-		private device: DeviceInfoService,
-		private http: HttpClient,
-		public _alert: AlertService,
-	) {}
+	_ss = inject(StoreService);
+	router = inject(Router);
+	fb = inject(FormBuilder);
+	acr = inject(ActivatedRoute);
+	_alert = inject(AlertService);
 
-	form = this._fb.group({
+	private device = inject(DeviceInfoService);
+	private http = inject(HttpClient);
+	constructor(private _storage: StorageService) {}
+
+	form = this.fb.group({
 		Report: ['', Validators.required],
-		Reason: ['', Validators.required],
+		Reason: [<string>'', Validators.required],
 		Status: ['', Validators.required],
 		reasonVisit: [<string | null>'', Validators.required],
+
+		// custom added fields
+		date: [''],
+		clientName: [''],
+		contactName: [''],
+		subject: [''],
+		city: [''],
+		handledBy: [''],
+		reasonOf: [''],
+		details: [''],
 	});
 	showActivityProducts = true;
 	showLogoutPopup = false;
+	customVisitInputs: Array<{ control: keyof CustomVisitInputs; text: string }> = [
+		{
+			control: 'clientName',
+			text: 'שם לקוח',
+		},
+		{
+			control: 'contactName',
+			text: 'שם איש קשר+טלפון',
+		},
+		{
+			control: 'subject',
+			text: 'תחום',
+		},
+		{
+			control: 'city',
+			text: 'עיר',
+		},
+		{
+			control: 'handledBy',
+			text: 'בטיפול',
+		},
+		{
+			control: 'reasonOf',
+			text: 'מהות הפגישה',
+		},
+		{
+			control: 'details',
+			text: 'פירוט הפגישה',
+		},
+	];
 
 	public ResAgentActivity;
 
@@ -58,8 +110,8 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 	public KnisaTime;
 	knisaTimeParsed;
 
-	public PendingBikor;
-	public FinishBikor;
+	PendingBikor = JSON.parse(localStorage.getItem('PendingBikor')) || [];
+	FinishBikor = JSON.parse(localStorage.getItem('FinishBikor')) || [];
 
 	VisitID = '';
 	image: File | null = null;
@@ -69,11 +121,20 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 	addToVisitAlertText = '';
 
-	openOnExit = !!this._acr.snapshot.queryParams['exit'];
+	openOnExit = !!this.acr.snapshot.queryParams['exit'];
+
+	canSelectMultipleReasons = this._ss.CustomerInformation?.VisitMultipleReasons === '1';
+
+	canCreateCustomVisit = this._ss.CustomerInformation?.Visits_CustomVisit === '1';
 
 	@ViewChild('imageInput') imageInput: ElementRef<HTMLInputElement>;
 
 	ngOnInit(): void {
+		if (environment.development) {
+			FormattedLog.log({ area: 'Clientactiv3Component', message: 'subscribe to form.controls.Reason.valueChanges' });
+			this.form.controls.Reason.valueChanges.subscribe(console.log);
+		}
+
 		if (this._ss.OneClientInfo === null) {
 			this.router.navigate(['clients']);
 			return;
@@ -116,10 +177,12 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 							alert('ישנה תקלה,אנא נסה שנית מאוחר יותר - ביקור נשמר');
 							this.Loading = false;
 
+							const ResonID = Array.isArray(this.form.controls.Reason.value) ? this.form.controls.Reason.value[0] : this.form.controls.Reason.value;
+
 							var newSave = {
 								VisitID: this.NewCartBikor,
 								ClientID: this._ss.OneClientInfo.ClientId,
-								ResonID: this.form.controls['Reason'].value,
+								ResonID,
 								Remark: this.StatusRemark,
 								PicName: parsed.PicName || '0',
 								company: this._ss.OneClientInfo.company,
@@ -137,10 +200,11 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 					err => {
 						alert('ישנה תקלה,אנא נסה שנית מאוחר יותר - ביקור נשמר');
 						this.Loading = false;
+						const ResonID = Array.isArray(this.form.controls.Reason.value) ? this.form.controls.Reason.value[0] : this.form.controls.Reason.value;
 						var newSave = {
 							VisitID: this.NewCartBikor,
 							ClientID: this._ss.OneClientInfo.ClientId,
-							ResonID: this.form.controls['Reason'].value,
+							ResonID,
 							ResonVisitID: this.form.controls.reasonVisit.value,
 							Remark: this.StatusRemark,
 							PicName: parsed.PicName || '0',
@@ -162,6 +226,9 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 				this.Reasons = this._storage.getAndParseFromLocalstorage('reasonsbikor');
 				console.log(this.Reasons);
 			}
+
+			this.handleMarkFormControlsAsRequired();
+
 			this._ss.GetAllReportsAgentnew().subscribe(res => {
 				this.ResAgentActivity = res;
 				this.ResAgentActivity = this.ResAgentActivity.recordset;
@@ -177,13 +244,11 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 						this.Reasons = res.recordset.filter(r => [0, 1].includes(r.rem));
 						this.reasonsForVisit = res.recordset.filter(r => [2, 3].includes(r.rem));
 
-						for (const key in this.reasonsForVisit) {
-							const element = this.reasonsForVisit[key];
-
+						for (const reason of this.reasonsForVisit) {
 							const visits = this.ResAgentActivity.filter(r => r.ResonVisitID);
 
 							for (const visit of visits) {
-								visit.ResonVisitIDText = element.rds;
+								visit.ResonVisitIDText = reason.rds;
 							}
 						}
 					}
@@ -244,16 +309,25 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 		this.Loading = true;
 
-		this.StatusRemark = this.form.controls['Report'].value;
+		this.StatusRemark = this.form.controls.Report.value;
 
-		for (let x = 0; x < this.Reasons.length; x++) {
-			if (this.form.controls['Reason'].value === this.Reasons[x].rid) {
-				this.ReasonRemark = this.Reasons[x].rds;
-				break;
+		if (this.canSelectMultipleReasons && this.form.controls.Reason.value?.length) {
+			const statusRemarkReasonsText = 'סיבות שנבחרו: ' + (this.form.controls.Reason.value as unknown as string[]).map(id => this.Reasons.find(r => r.rid === id)?.rds).join(', ') + '.';
+			const id = this.form.controls.Reason.value[0];
+			this.ReasonRemark = this.Reasons.find(r => r.rid === id)?.rds ?? '';
+			if (this.ReasonRemark) {
+				this.StatusRemark = statusRemarkReasonsText + ' ' + this.StatusRemark;
+			}
+		} else {
+			for (let x = 0; x < this.Reasons.length; x++) {
+				if (this.form.controls.Reason.value === this.Reasons[x].rid) {
+					this.ReasonRemark = this.Reasons[x].rds;
+					break;
+				}
 			}
 		}
 
-		if (this.form.controls['Reason'].value === '5' && this.form.controls['Report'].value.length === 0) {
+		if (this.form.controls.Reason.value === '5' && this.form.controls.Report.value.length === 0) {
 			alert('חייב להכניס פירוט אי מכירה');
 			this.Loading = false;
 			return;
@@ -265,12 +339,14 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 
 		this.NewCartBikor = this.NewCartBikor + '000' + this._ss.AgentIdConnected;
 
+		const ResonID = Array.isArray(this.form.controls.Reason.value) ? this.form.controls.Reason.value[0] : this.form.controls.Reason.value;
+
 		this.BikorString = {
 			Enter: this.KnisaTime,
 			Exit: this.ExitTime,
 			VisitID: this.NewCartBikor,
 			ClientID: this._ss.OneClientInfo.ClientId,
-			ResonID: this.form.controls['Reason'].value,
+			ResonID,
 			Remark: this.StatusRemark,
 			PicName: this.image?.name || '0',
 			company: this._ss.OneClientInfo.company,
@@ -285,12 +361,26 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 			this.BikorString.addToVisitAlertText = this.addToVisitAlertText;
 		}
 
+		if (this.canCreateCustomVisit) {
+			this.BikorString = {
+				...this.BikorString,
+				date: this.form.controls.date.value,
+				clientName: this.form.controls.clientName.value,
+				contactName: this.form.controls.contactName.value,
+				subject: this.form.controls.subject.value,
+				city: this.form.controls.city.value,
+				handledBy: this.form.controls.handledBy.value,
+				reasonOf: this.form.controls.reasonOf.value,
+				details: this.form.controls.details.value,
+			};
+		}
+
 		setTimeout(() => {
 			this._ss
 				.BikorConfirmnew({
 					VisitID: this.NewCartBikor,
 					ClientID: this._ss.OneClientInfo.ClientId,
-					ResonID: this.form.controls['Reason'].value,
+					ResonID,
 					Remark: this.StatusRemark,
 					PicName: this.image?.name || '0',
 					company: this._ss.OneClientInfo.company,
@@ -317,10 +407,12 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 							alert('ישנה תקלה,אנא נסה שנית');
 							this.Loading = false;
 
+							const ResonID = Array.isArray(this.form.controls.Reason.value) ? this.form.controls.Reason.value[0] : this.form.controls.Reason.value;
+
 							var save = {
 								VisitID: this.NewCartBikor,
 								ClientID: this._ss.OneClientInfo.ClientId,
-								ResonID: this.form.controls['Reason'].value,
+								ResonID,
 								Remark: this.StatusRemark,
 								PicName: this.image?.name || '0',
 								company: this._ss.OneClientInfo.company,
@@ -338,10 +430,11 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 					err => {
 						alert('ישנה תקלה,אנא נסה שנית');
 						this.Loading = false;
+						const ResonID = Array.isArray(this.form.controls.Reason.value) ? this.form.controls.Reason.value[0] : this.form.controls.Reason.value;
 						var save = {
 							VisitID: this.NewCartBikor,
 							ClientID: this._ss.OneClientInfo.ClientId,
-							ResonID: this.form.controls['Reason'].value,
+							ResonID,
 							Remark: this.StatusRemark,
 							PicName: '0',
 							company: this._ss.OneClientInfo.company,
@@ -410,14 +503,21 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 		this.VisitID = `${JSON.stringify(new Date().getTime())}000${this._ss.AgentIdConnected}`;
 	}
 
+	handleMarkFormControlsAsRequired(): void {
+		// if (!this.canCreateCustomVisit) return;
+		// for (const controlName of extraFormControlNames) {
+		// 	this.form.controls[controlName].setValidators(Validators.required);
+		// }
+	}
+
 	showHideLogoutPopup(value: boolean): void {
 		this.showLogoutPopup = value;
 	}
 
 	newExitReprot() {
 		this.showActivityProducts = false;
-		this._alert.handleAlertLogic(MsgType.newVisit.msgType);
-		const anyAlerts = this._alert.handleFilterRelevantAlerts(MsgType.newVisit.msgType);
+		this._alert.handleAlertLogic(msgTypeTypes.newVisit);
+		const anyAlerts = this._alert.handleFilterRelevantAlerts(msgTypeTypes.newVisit);
 
 		if (!anyAlerts.length) return;
 

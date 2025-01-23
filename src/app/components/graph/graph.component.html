@@ -21,9 +21,16 @@
 					<div class="wrapper-chart">
 						<form [formGroup]="dailyForm" (change)="handleDayChange($event)" *ngIf="loadedGraph">
 							<input type="date" formControlName="date" placeholder="בחרו יום" class="input-styled" />
-							<span><strong>תאריך:</strong> {{ (dailyForm.controls.date.value && (dailyForm.controls.date.value | date : 'dd/MM/yy')) || 'לא נבחר תאריך' }}</span>
-							<span><strong>סה"כ:</strong> {{ Total | number : '1.0-2' }}</span>
+							<span class="span-title"><strong>תאריך:</strong> {{ (dailyForm.controls.date.value && (dailyForm.controls.date.value | date : 'dd/MM/yy')) || 'לא נבחר תאריך' }}</span>
+							<span class="span-title"><strong>סה"כ:</strong> {{ Total | number : '1.0-2' }}</span>
 						</form>
+						<!-- <div *ngIf="ShowCompanys !== null">
+							<form [formGroup]="form" (change)="ChangeCompany()">
+								<select formControlName="Company" style="width: 150px; height: 35px">
+									<option *ngFor="let c of ShowCompanys" value="{{ c.Company }}">{{ c.CompanyName }}</option>
+								</select>
+							</form>
+						</div> -->
 						<div id="pieChart" *ngIf="loadedGraph"></div>
 						<div class="amounts-legend">
 							<span *ngFor="let item of columnsForLegend['first']">
@@ -39,10 +46,10 @@
 									<mat-icon>expand_more</mat-icon>
 								</span>
 								<select name="month" id="month" formControlName="month" class="input-styled select" #select (click)="rotateSelectArrow($event, !isRotated)">
-									<option *ngFor="let i of monthArr" [value]="i">{{ i | returnMonthHebrew }}</option>
+									<option *ngFor="let i of monthArr" [value]="i">{{ i | returnHebrewDate : 'month' }}</option>
 								</select>
 							</div>
-							<span><strong>סה"כ:</strong> {{ monthTotal | number : '1.0-2' }}</span>
+							<span class="span-title"><strong>סה"כ:</strong> {{ monthTotal | number : '1.0-2' }}</span>
 						</form>
 						<div id="pieChart2" *ngIf="loadedGraph"></div>
 						<div class="amounts-legend">
@@ -66,5 +73,14 @@
 			</div>
 		</section>
 		<!-- end report graph markup -->
+
+		<form class="company-selection" *ngIf="shouldShowCompanies > 1" dir="rtl">
+			<mat-form-field>
+				<mat-label>בחר חברה</mat-label>
+				<mat-select [formControl]="companyControl">
+					<mat-option *ngFor="let company of ShowCompanys" [value]="company.Company">{{ company.CompanyName }}</mat-option>
+				</mat-select>
+			</mat-form-field>
+		</form>
 	</div>
 </div>

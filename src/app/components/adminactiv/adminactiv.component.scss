@@ -1444,14 +1444,40 @@ select {
 	.popup__content {
 		top: 58%;
 	}
-
 }
 
 @media screen and (max-width: 499px) {
-
-	.report-table__button{
-		&::before{
+	.report-table__button {
+		&::before {
 			display: none;
 		}
+	}
+}
+
+.report-table-popup {
+	top: 0;
+	left: auto;
+	right: 0;
+	width: 100%;
+	max-width: 293px;
+	min-width: 60%;
+	height: 100%;
+	padding: 0;
+	border-radius: 0;
+	transform: translate(0);
+}
+
+.report-table__button.filters {
+	&::before {
+		content: '';
+		display: inline-block;
+		width: 13px;
+		height: 13px;
+		margin-left: 5px;
+		vertical-align: middle;
+		background-image: url('/assets/images/report/pluss-icon.svg');
+		background-repeat: no-repeat;
+		background-size: cover;
+		transition: all 0.3s;
 	}
 }

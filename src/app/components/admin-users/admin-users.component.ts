@@ -1,9 +1,13 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { GENERAL_BAD_REQUEST, HTTP_CODES } from '@utils/constants-http';
+import { decompress } from 'lz-string';
 import { BehaviorSubject, fromEvent, Observable, Subscription } from 'rxjs';
+import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { StoreService } from 'src/app/services/store.service';
-import { UtilService } from 'src/app/services/util.service';
+import { ExcelObject, UtilService } from 'src/app/services/util.service';
+import { utils, writeFile } from 'xlsx';
 import { StorageService } from 'src/app/services/storage.service';
 import { UserService } from 'src/app/services/user.service';
 
@@ -15,7 +19,13 @@ type AgentParams = { AgentID: string; UserName: string; Password: string };
 	styleUrls: ['./admin-users.component.scss'],
 })
 export class AdminUsersComponent implements OnInit, OnDestroy {
-	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _util: UtilService) {}
+	_ss = inject(StoreService);
+	_device = inject(DeviceInfoService);
+	private _fb = inject(FormBuilder);
+	private _util = inject(UtilService);
+	private router = inject(Router);
+
+	constructor(private _user: UserService, private _storage: StorageService) {}
 
 	agents = [];
 	agents$ = new BehaviorSubject([]);
@@ -60,6 +70,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 	@ViewChild('tableRight') rightSideOfTable: ElementRef<HTMLTableCellElement>;
 	@ViewChild('header') header: ElementRef<HTMLHeadElement>;
 	@ViewChild('thead') thead: ElementRef<HTMLTableRowElement>;
+	@ViewChild('excelButtonBlock') excelButtonBlock: ElementRef<HTMLDivElement>;
 
 	ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -142,7 +153,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 	async canChangePassword() {
 		const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/users/change-password`, { method: 'POST' });
 
-		if (res.status === 400) {
+		if (res.status === HTTP_CODES.BAD_REQUEST.GENERAL) {
 			this.isPasswordChangeEndpointAvailable = true;
 		}
 	}
@@ -228,7 +239,30 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 		this.sortArr[i] = !bool;
 	}
 
+	forceDisconnectNextUpdate(agentID: string) {
+		this.Loading = true;
+		this._ss.forceDisconnectUserNextUpdate(agentID).subscribe({
+			next: res => {
+				this.Loading = false;
+				if (typeof res === 'string') {
+					alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
+					return;
+				}
+
+				this.getAllAgents();
+			},
+			error: err => {
+				alert('שגיאת שרת');
+				this.Loading = false;
+			},
+		});
+	}
+
 	AdminAgentLoggout(AgentID) {
+		if (this._ss.CustomerInformation.HasForceDisconnect === '1') {
+			this.forceDisconnectNextUpdate(AgentID);
+			return;
+		}
 		this.Loading = true;
 		this._ss.UpdateUserLogged({ AgentID: AgentID }).subscribe(
 			res => {
@@ -265,6 +299,7 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 	}
 
 	getAllAgents() {
+		this.Loading = true;
 		this._ss.GetAllAgents(this.agentsToGet).subscribe((res: any) => {
 			this.agents = res.recordset;
 			this.agents$.next(this.agents);
@@ -276,10 +311,14 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 				this.rightSideOfTable.nativeElement.scrollIntoView();
 				const heights = [this.header.nativeElement.offsetHeight, this.thead.nativeElement.offsetHeight];
 
+				if (this.excelButtonBlock.nativeElement) {
+					heights.push(this.excelButtonBlock.nativeElement.offsetHeight);
+				}
+
 				const tbody = document.getElementById('first-table');
 
 				if (tbody) {
-					tbody.style.height = `calc(100vh - ${+heights[0] + +heights[1]}px)`;
+					tbody.style.height = `calc(100vh - ${heights.reduce((acc, curr) => acc + curr, 0)}px)`;
 				}
 			}, 10);
 			this.Loading = false;
@@ -326,5 +365,36 @@ export class AdminUsersComponent implements OnInit, OnDestroy {
 		this._util.sortWithIndex(value, i, arrayToSort);
 
 		this.agents$.next([...this.agents$.value]);
+	}
+
+	downloadExcel() {
+		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
+
+		const hasB2BAgentResponsibleColumnArrivingFromSQLTable = this.agents$.value.some(agent => agent.ClientAgent);
+
+		dataObject.data = this.agents$.value.map(agent => {
+			const obj: { [key: string]: string | number } = {
+				'שם סוכן': agent.UserName,
+				'קוד סוכן': agent.AgentID,
+				סיסמה: agent.Password,
+				סטטוס: agent.Logged === '1' ? 'מחובר' : 'לא מחובר',
+				מנהל: agent.Admin,
+			};
+			if (hasB2BAgentResponsibleColumnArrivingFromSQLTable) {
+				obj['סוכן B2B'] = agent.ClientAgent;
+			}
+			return obj;
+		});
+
+		dataObject.filename = 'סוכנים';
+
+		const ws = utils.json_to_sheet(dataObject.data);
+
+		const wb = utils.book_new();
+		if (!wb.Workbook) wb.Workbook = {};
+		if (!wb.Workbook.Names) wb.Workbook.Views = [{}];
+		wb.Workbook.Views[0].RTL = true;
+		utils.book_append_sheet(wb, ws, dataObject.filename);
+		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: dataObject.filename, compression: true, cellStyles: true });
 	}
 }

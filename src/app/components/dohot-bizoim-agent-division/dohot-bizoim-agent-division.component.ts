@@ -18,7 +18,9 @@ export class DohotBizoimAgentDivisionComponent implements OnInit, OnDestroy {
 	showFilterPopup = false;
 	searchActive = false;
 
-	public form: FormGroup;
+	public form = this._fb.group({
+		Company: ['', Validators.required],
+	});
 	public AllProducts;
 	public AllProductsSearch;
 	public Bizoim = [];
@@ -156,7 +158,7 @@ export class DohotBizoimAgentDivisionComponent implements OnInit, OnDestroy {
 		this.Bizoim = [];
 
 		for (let x = 0; x < this.BizoimCompany.length; x++) {
-			if (this.BizoimCompany[x].COMPANY === JSON.parse(this.form.controls['Company'].value)) {
+			if (this.BizoimCompany[x].COMPANY === JSON.parse(this.form.controls.Company.value)) {
 				this.Bizoim.push(this.BizoimCompany[x]);
 			}
 		}

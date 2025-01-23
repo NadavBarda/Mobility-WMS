@@ -1,23 +1,30 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { MatSelectChange } from '@angular/material/select';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSelect, MatSelectChange } from '@angular/material/select';
 import { Router } from '@angular/router';
-import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith } from 'rxjs';
-import { LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
-import { TruckDistributionNotFulfilled } from 'src/app/Interfaces/truck-distribution';
+import { decompress } from 'lz-string';
+import { Subject, BehaviorSubject, fromEvent, takeUntil, map, Observable, combineLatest, startWith, shareReplay, switchMap, merge, of, timeout, tap, forkJoin, delay } from 'rxjs';
+import { LikutConcentratedLine, LikutMainSQL, LikutStatus, LikutSubSQL, LikutUsers } from 'src/app/Interfaces/likut';
+import { ResponseFromExpress } from 'src/app/Interfaces/SQL-interfaces';
+import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
+import { TruckDistributionManageReturnResponse, TruckDistributionNotFulfilled, TruckDistributionPODSupplied, TruckDistributionSubSQL } from 'src/app/Interfaces/truck-distribution';
 import { TruckLoadingAssignmentTable, TruckLoadingMainSQL, TruckLoadingUsers } from 'src/app/Interfaces/truck-loading';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { LikutService } from 'src/app/services/likut.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
-import { Time, UtilService } from 'src/app/services/util.service';
-import { genericSearchingFunction } from 'src/app/Utility/functions';
+import { UtilService } from 'src/app/services/util.service';
+import { Time } from 'src/app/Utility/constants';
+import { genericSearchingFunction, genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
+
 import { StorageService } from 'src/app/services/storage.service';
-import { UserService } from 'src/app/services/user.service';
+import { AlertService } from 'src/app/services/alert.service';
+import { FormattedLog } from 'src/app/Utility/FormattedConsole';
+import { HttpClient, HttpParams } from '@angular/common/http';
 
 type LikutDisplayNewRoute = {
 	teudot: string[];
@@ -43,30 +50,33 @@ type NewStatusFromNull = 'activate' | 'cancel';
 	styleUrls: ['./likut-reports.component.scss'],
 })
 export class LikutReportsComponent implements OnInit, OnDestroy {
-	constructor(
-		private _user: UserService,
-		private _storage: StorageService,
-		public _ss: StoreService,
-		private _router: Router,
-		private _fb: FormBuilder,
-		public _likut: LikutService,
-		public _truckLoading: TruckLoadingService,
-		private _loading: LoadingService,
-		private _snackbar: MatSnackBar,
-		public _text: TextService,
-		private _util: UtilService,
-		public _truckDistribution: TruckDistributionService,
-	) {}
+	_ss = inject(StoreService);
+	_likut = inject(LikutService);
+	_truckLoading = inject(TruckLoadingService);
+	_text = inject(TextService);
+	_util = inject(UtilService);
+	_truckDistribution = inject(TruckDistributionService);
+
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	private _loading = inject(LoadingService);
+	private _bottomPopup = inject(BottomPopupService);
+	private _storage = inject(StorageService);
+	private _alert = inject(AlertService);
+	private http = inject(HttpClient);
+	constructor() {}
 
 	minDate = new Date();
 
-	form = this._fb.nonNullable.group({
+	form = this.fb.nonNullable.group({
 		FromDate: ['', Validators.required],
 		ToDate: ['', [Validators.required, Validators.min(this.minDate.getTime())]],
 		Agent: [<string[]>[]],
 		Status: [<string[]>[]],
 		areas: [<string[]>[]],
 		ClientSearch: [''],
+		filterColumn: [<string[]>[]],
+		filterColumn2: [<string[]>[]],
 	});
 
 	agentsToFilter = [];
@@ -85,6 +95,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	destroy$: Subject<void> = new Subject();
 
 	AllClients: Record<string, { Client_Name: string; Client_Id: string }> = {};
+	AllClientsFull$ = new BehaviorSubject<AllClients[]>([]);
 
 	isLikut = location.pathname.includes('likut');
 	isTruckLoading = location.pathname.includes('truck-loading');
@@ -95,19 +106,90 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	isAssignmentOfLikut = location.pathname.includes('-assignment');
 	isNotFulfilled = location.pathname.includes('-not-fulfilled');
 	isNoStatus = location.pathname.includes('-no-status');
+	isPODSupplied = location.pathname.includes('-supplied');
+	isConcentratedReport = location.pathname.includes('concentrated-quantities');
+	isManagePODReturns = location.pathname.includes('manage-returns');
+	isOnlyManage = !this.isManageSpecificStatuses && !this.isAssignmentOfLikut && !this.isNotFulfilled && !this.isNoStatus && !this.isPODSupplied;
+
+	pageMode$ = new BehaviorSubject<'' | 'manage-returns' | 'assignment'>('');
+
+	isOnlyAgent$ = new BehaviorSubject(false);
 
 	allTeudotNewRoutes: LikutMainSQL[] = [];
 	allTeudotNewRoutesObject$: BehaviorSubject<Record<string, LikutMainSQL[]>> = new BehaviorSubject({});
 	teudotDisplayNewRoute$: BehaviorSubject<LikutDisplayNewRoute[]> = new BehaviorSubject([]);
 
+	// teudotItemsDisplayNewRoute$: BehaviorSubject<LikutConcentratedLineDisplay[]> = new BehaviorSubject([]);
+	teudotItemsDisplayNewRoute$: BehaviorSubject<LikutConcentratedLine[]> = new BehaviorSubject([]);
+	teudotItemsDisplayNewRouteShown$ = combineLatest([
+		this.teudotItemsDisplayNewRoute$,
+		this.form.controls.ClientSearch.valueChanges.pipe(startWith('')),
+		this.form.controls.filterColumn.valueChanges.pipe(startWith([])),
+		this.form.controls.filterColumn2.valueChanges.pipe(startWith([])),
+	]).pipe(
+		// map(([tasks, inputValue, filters]: [LikutConcentratedLineDisplay[], string, string[]]) => {
+		map(([tasks, inputValue, filters, filters2]: [LikutConcentratedLine[], string, string[], string[]]) => {
+			if (filters.length) {
+				tasks = tasks.filter(task => task.Filter && filters.includes(String(task.Filter)));
+			}
+
+			if (filters2.length) {
+				tasks = tasks.filter(task => task.filter2 && filters2.includes(String(task.filter2)));
+			}
+
+			const grouped = Object.values(
+				tasks.reduce((acc, task) => {
+					acc[task.ProductId] ||= { ...task, TeudaQuantity: 0 };
+					acc[task.ProductId].TeudaQuantity += +task.TeudaQuantity;
+
+					return acc;
+				}, {} as Record<string, LikutConcentratedLine>),
+			);
+			return genericSearchingFunctionWithoutNullChecks(inputValue, grouped, ['ProductId', 'ProductName', 'Barcode'], 400);
+		}),
+		shareReplay(1),
+	);
+
+	filterPrintDisplay$ = this.form.controls.filterColumn.valueChanges.pipe(
+		startWith([]),
+		map(filters => {
+			return `סינון: ${filters.length ? filters.join(' , ') : 'ללא'}.`;
+		}),
+		shareReplay(1),
+	);
+
 	truckLoadingAllAssignments$: BehaviorSubject<TruckLoadingAssignmentTable[]> = new BehaviorSubject([]);
 	truckLoadingAllUsers$: BehaviorSubject<TruckLoadingUsers[]> = new BehaviorSubject([]);
 
 	truckDistributionAllTasks$: BehaviorSubject<TruckDistributionNotFulfilled[]> = new BehaviorSubject([]);
-	truckDistributionTasksShown$ = combineLatest([this.truckDistributionAllTasks$, this.form.controls['ClientSearch'].valueChanges.pipe(startWith(''))]).pipe(
-		map(([tasks, inputValue]) => {
-			return genericSearchingFunction(inputValue, tasks, ['ClientName', 'DocNum', 'ClientID', 'AssignTo'], 400);
+	truckDistributionTasksShown$ = combineLatest([this.truckDistributionAllTasks$, this.form.controls.ClientSearch.valueChanges.pipe(startWith('')), this.isOnlyAgent$]).pipe(
+		map(([tasks, inputValue, isOnlyAgent]) => {
+			if (isOnlyAgent) {
+				tasks = tasks.filter(task => task.AssignTo === this._ss.AgentIdConnected);
+			}
+			return genericSearchingFunctionWithoutNullChecks(inputValue, tasks, ['ClientName', 'DocNum', 'ClientID', 'AssignTo'], 600);
 		}),
+	);
+	truckDistributionSuppliedTasks$: BehaviorSubject<TruckDistributionPODSupplied[]> = new BehaviorSubject([]);
+	truckDistributionSuppliedTasksShown$ = combineLatest([this.truckDistributionSuppliedTasks$, this.form.controls.ClientSearch.valueChanges.pipe(startWith(''))]).pipe(
+		map(([tasks, inputValue]: [(TruckDistributionPODSupplied & { CompanyName: string })[], string]) => {
+			return genericSearchingFunction(inputValue, tasks, ['ClientName', 'DocNum', 'DocTypeName', 'AssignTo'], 600);
+		}),
+	);
+	truckDistributionManagedReturns$: BehaviorSubject<TruckDistributionManageReturnResponse[]> = new BehaviorSubject([]);
+	truckDistributionManagedReturnsDisplay$ = combineLatest([this.truckDistributionManagedReturns$, this.form.controls.ClientSearch.valueChanges.pipe(startWith(''))]).pipe(
+		map(([tasks, inputValue]: [TruckDistributionManageReturnResponse[], string]) => {
+			return genericSearchingFunctionWithoutNullChecks(inputValue, tasks, ['ClientName', 'DocNum', 'DocTypeName', 'Nahag', 'ClientID'], 600);
+		}),
+		map(tasks =>
+			Object.values(
+				tasks.reduce((acc, task) => {
+					acc[task.DocNum] ||= { ...task, lines: [] };
+					acc[task.DocNum].lines.push(task);
+					return acc;
+				}, {} as Record<string, TruckDistributionManageReturnResponse & { lines: TruckDistributionManageReturnResponse[] }>),
+			),
+		),
 	);
 
 	scrollY = 0;
@@ -116,8 +198,12 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	openedLikutNewRoute$ = new BehaviorSubject<{ main: LikutMainSQL; sub: LikutSubSQL[] }>(undefined);
 	openedTruckLoading$: BehaviorSubject<TruckLoadingMainSQL[]> = new BehaviorSubject([]);
+	openedTruckDistrbution$: BehaviorSubject<{ main: TruckDistributionPODSupplied; sub: TruckDistributionSubSQL[] }> = new BehaviorSubject(undefined);
+	openedTruckDistributionManageReturns$: BehaviorSubject<TruckDistributionManageReturnResponse[]> = new BehaviorSubject([]);
 	isLikutViewPopupOpenNewRoutes$ = this.openedLikutNewRoute$.pipe(map(value => value));
 	isTruckLoadingPopupOpen$ = this.openedTruckLoading$.pipe(map(value => value.length));
+	isTruckDistributionPopupOpen$ = this.openedTruckDistrbution$.pipe(map(value => !!value));
+	isTruckDistributionManageReturnsPopupOpen$ = this.openedTruckDistributionManageReturns$.pipe(map(value => value.length));
 
 	isChangeStatusesPopupConfirmationOpen$ = new BehaviorSubject(false);
 	popupMode$ = new BehaviorSubject<NewStatusFromNull>('activate');
@@ -130,53 +216,50 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	teudaNumsToChangeStatus: string[] = [];
 
+	PODSuppliedHasCompany = false;
+
 	title = this._text.store.manageTaskReportTitle;
 
 	shouldShowAreaColumnInNoStatus = false;
 	@ViewChild('teudotTableNames') rightSideOfPopup: ElementRef<HTMLTableCellElement>;
+	@ViewChild('areaMatSelect') areaMatSelect: MatSelect;
 
 	shouldShowPDFPopup$ = new BehaviorSubject(false);
 	pdfSRC$ = new BehaviorSubject('');
-	// PDFURL$ = new BehaviorSubject<string>('');
 	currentPage$ = new BehaviorSubject(1);
-	// moreThanOnePage$ = this.PDFURL$.pipe(map(array => array.length > 1));
-	// textToRender$ = combineLatest([this.currentPage$, this.PDFURL$]).pipe(
-	// 	map(([currentPage, pdfArray]) => {
-	// 		const text: PDFTextOptions[] = [];
-	// 		if (!pdfArray.length) return text;
-	// 		const { sub, task } = this._truckDistribution.truckDistributionOpened;
 
-	// 		const relevantTeuda = Object.values(task.teudot).find(teuda => teuda.OrgPDF === pdfArray);
+	totalShown$ = combineLatest([
+		this.teudotDisplayNewRoute$,
+		this.truckDistributionManagedReturnsDisplay$,
+		this.truckLoadingAllAssignments$,
+		this.truckDistributionTasksShown$,
+		this.truckDistributionSuppliedTasksShown$,
+		this.teudotItemsDisplayNewRouteShown$,
+	]).pipe(map(arrays => arrays.reduce((acc, curr) => acc + curr?.length || 0, 0)));
 
-	// 		console.log(pdfArray, relevantTeuda);
-
-	// 		if (relevantTeuda.Extra5 && this._truckDistribution.parametersRecord.considerExtra5) {
-	// 			text.push({ id: 'extra5-text', left: 0.5, top: 0.07, text: relevantTeuda.Extra5 });
-	// 		}
-
-	// 		const anyChanges = sub.filter(line => line.DocNum === relevantTeuda.DocNum && (line.PackQTY !== line.PODPackQTY || line.Quantity !== line.PODQuantity));
-
-	// 		if (anyChanges.length) {
-	// 			let finalText = '';
-
-	// 			for (const change of anyChanges) {
-	// 				finalText += `פריט ${change.ProductID} - סופקה כמות ${change.PODQuantity} (${change.PODPackQTY} אריזות)<br/>`;
-	// 			}
-	// 			text.push({ id: 'changes-text', top: 0.75, text: finalText, size: 8, right: 0.075 });
-	// 		}
-
-	// 		return text;
-	// 	}),
-	// );
+	shouldShowExternalPrintButton$ = new BehaviorSubject(false);
 
 	async ngOnInit() {
+		this.checkIfHasPrintingEndpoint();
+
 		this._ss.OneClientInfoDebt = null;
 
+		if (location.pathname.includes('only-agent')) {
+			this.isOnlyAgent$.next(true);
+		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
-				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
+			if (localStorage.getItem('CustomerInformation') !== null) {
+				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
+				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
 			}
+		}
+
+		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+			this._ss.UserNameConnected = localStorage.getItem('UserName');
+			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		} else {
+			this.router.navigate(['login']);
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
@@ -187,20 +270,22 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 		this.windowWidth = window.innerWidth;
 
-		// TODO - check if this is needed, window width is changed only in development
-		fromEvent(window, 'resize')
-			.pipe(takeUntil(this.destroy$))
-			.subscribe((evt: any) => {
-				this.windowWidth = evt.currentTarget.innerWidth;
-			});
+		if (this._ss.isLocalhost) {
+			fromEvent(window, 'resize')
+				.pipe(takeUntil(this.destroy$))
+				.subscribe((evt: any) => {
+					this.windowWidth = evt.currentTarget.innerWidth;
+				});
+		}
 
+		this.handleSetPageMode();
 		this.handleTitle();
 		this.overrideTableHeaders();
 		window.scrollTo(0, 0);
 
 		this.initiaiteSubscriptions();
 
-		await this.updateLikut();
+		await this.updateTasks();
 
 		this.form.controls.FromDate.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
 			this.form.controls.ToDate.reset();
@@ -232,19 +317,37 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		this._loading.changeLoadingStatuses({ isLoading: false });
 	}
 
+	checkIfHasPrintingEndpoint() {
+		const params = new HttpParams({ fromObject: { checkIfExistsInIndex: true } });
+		this.http.post(`${this._ss.CustomerInformation.CustServer}/mobil/dynamic-printable-report/create-and-print`, {}, { params }).subscribe({
+			next: res => {
+				this.shouldShowExternalPrintButton$.next(true);
+			},
+			error: () => {
+				this.shouldShowExternalPrintButton$.next(false);
+			},
+		});
+	}
+
 	shouldClientCardPopupShow = false;
 
-	openClientCardPopup(teuda) {
-		// this.scrollY = scrollY;
-		// const client = this.allClients.find(ac => ac.Client_Name == teuda.Client_Name);
-		// if (client) {
-		// 	document.body.classList.add('no-scroll');
-		// 	this.shouldClientCardPopupShow = true;
-		// 	this._ss.OneClientInfo = client;
-		// 	setTimeout(() => {
-		// 		window.scrollTo({ top: this.scrollY });
-		// 	}, 0);
-		// }
+	toggleClientCardPopup(clientID?: string) {
+		if (!clientID) {
+			this._ss.OneClientInfoDebt = null;
+			this.shouldClientCardPopupShow = false;
+			document.body.classList.remove('no-scroll');
+			return;
+		}
+		this.scrollY = window.scrollY;
+		const client = this.AllClientsFull$.value.find(ac => ac.ClientId == clientID);
+		if (client) {
+			document.body.classList.add('no-scroll');
+			this.shouldClientCardPopupShow = true;
+			this._ss.OneClientInfo = client;
+			setTimeout(() => {
+				window.scrollTo({ top: this.scrollY });
+			}, 0);
+		}
 	}
 
 	handleChangeLikutPopup(stateToChange: 'open' | 'close') {
@@ -259,17 +362,19 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		if (stateToChange === 'close') {
 			this.openedTruckLoading$.next([]);
 			this.openedLikutNewRoute$.next(undefined);
+			this.openedTruckDistrbution$.next(undefined);
+			this.openedTruckDistributionManageReturns$.next([]);
 			document.body.classList.remove('no-scroll');
 		}
 	}
 
 	handleGetLikutDetails(task: LikutDisplayNewRoute) {
 		const teudanumArray = [task.TeudaNum];
-		this.pipeADestroyer(this._ss.getLikutByTeudaNumSub(teudanumArray)).subscribe({
+		const callbacks = {
 			next: res => {
 				if (typeof res === 'string') {
 					alert(this._text.store.taskConnectionError);
-					this._router.navigate(['home'], { replaceUrl: true });
+					this.router.navigate(['home'], { replaceUrl: true });
 					return;
 				}
 
@@ -282,9 +387,44 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			},
 			error: () => {
 				alert(this._text.store.taskConnectionError);
-				this._router.navigate(['home'], { replaceUrl: true });
+				this.router.navigate(['home'], { replaceUrl: true });
+			},
+		};
+		if (this.isOnlyManage) {
+			this.pipeADestroyer(this._ss.getLikutByTeudaNumSubHistory(teudanumArray)).subscribe(callbacks);
+			return;
+		}
+		this.pipeADestroyer(this._ss.getLikutByTeudaNumSub(teudanumArray)).subscribe(callbacks);
+	}
+
+	handleGetTruckDistributionDetails(task: TruckDistributionPODSupplied) {
+		this.pipeADestroyer(this._truckDistribution.getTruckDistributionPODSuppliedTaskForReport(task.DocNum)).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					alert(this._text.store.taskConnectionError);
+					this.router.navigate(['home'], { replaceUrl: true });
+					return;
+				}
+
+				this.openedTruckDistrbution$.next({ main: task, sub: res.recordset });
+				document.body.classList.add('no-scroll');
+				setTimeout(() => {
+					this.rightSideOfPopup.nativeElement.scrollIntoView();
+				}, 0);
+			},
+			error: () => {
+				alert(this._text.store.taskConnectionError);
+				this.router.navigate(['home'], { replaceUrl: true });
 			},
 		});
+	}
+
+	handleOpenPopupManageReturns(task: TruckDistributionManageReturnResponse[]) {
+		this.openedTruckDistributionManageReturns$.next(task);
+		document.body.classList.add('no-scroll');
+		setTimeout(() => {
+			this.rightSideOfPopup.nativeElement?.scrollIntoView();
+		}, 0);
 	}
 
 	handleGetTruckLoadingWaveDetails(wave: string) {
@@ -292,7 +432,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			next: res => {
 				if (typeof res === 'string') {
 					alert(this._text.store.taskConnectionError);
-					this._router.navigate(['home'], { replaceUrl: true });
+					this.router.navigate(['home'], { replaceUrl: true });
 					return;
 				}
 
@@ -305,7 +445,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			},
 			error: () => {
 				alert(this._text.store.taskConnectionError);
-				this._router.navigate(['home'], { replaceUrl: true });
+				this.router.navigate(['home'], { replaceUrl: true });
 			},
 		});
 	}
@@ -345,10 +485,16 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	async updateLikut() {
+	async updateTasks() {
 		this._ss.closeMenu();
-		await new Promise<void>((resolve, reject) => {
+		await new Promise<void>(async (resolve, reject) => {
 			this._loading.changeLoadingStatuses({ newMessage: `${this._text.store.updatingTasks}...` });
+
+			if (this.isManagePODReturns) {
+				this.getAllClients();
+				await this.getAllPODReturns();
+				return resolve();
+			}
 
 			if (this.isAssignmentOfLikut) {
 				this.getAllUnassigned();
@@ -379,6 +525,17 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				return resolve();
 			}
 
+			if (this.isConcentratedReport) {
+				this.getAllConcentratedReport();
+				this.overrideTableHeaders('concentrated');
+				return resolve();
+			}
+
+			if (this.isPODSupplied) {
+				this.getAllPODSupplied();
+				return resolve();
+			}
+
 			this.pipeADestroyer(this._ss.getAllForLikutReport('all-history')).subscribe({
 				next: res => {
 					if (typeof res === 'string') return resolve();
@@ -394,7 +551,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				},
 				error: () => {
 					alert(this._text.store.taskConnectionError);
-					this._router.navigate(['home'], { replaceUrl: true });
+					this.router.navigate(['home'], { replaceUrl: true });
 				},
 			});
 		});
@@ -416,7 +573,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			},
 			error: () => {
 				alert(this._text.store.taskConnectionError);
-				this._router.navigate(['home'], { replaceUrl: true });
+				this.router.navigate(['home'], { replaceUrl: true });
 			},
 		});
 	}
@@ -430,7 +587,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				},
 				error: () => {
 					alert(this._text.store.taskConnectionError);
-					this._router.navigate(['home'], { replaceUrl: true });
+					this.router.navigate(['home'], { replaceUrl: true });
 				},
 			});
 
@@ -442,6 +599,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				if (typeof res === 'string') return;
 				this.allTeudotNewRoutes = res.recordset;
 
+				this.determineIfShouldShowAreaColumn();
+
 				this.buildAllTeudotObject('likutNewRoutes');
 
 				this.refreshSubjectNewLikutRoutes('teudotDisplay');
@@ -450,10 +609,38 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			},
 			error: () => {
 				alert(this._text.store.taskConnectionError);
-				this._router.navigate(['home'], { replaceUrl: true });
+				this.router.navigate(['home'], { replaceUrl: true });
 			},
 		});
 		return;
+	}
+
+	async getAllPODReturns() {
+		return await new Promise<void>((resolve, reject) => {
+			this.pipeADestroyer(this._truckDistribution.getAllReturns()).subscribe({
+				next: res => {
+					if (typeof res === 'string') return;
+					this.truckDistributionManagedReturns$.next(res.recordset);
+					// console.log(res.recordset);
+					resolve();
+				},
+				error: () => {
+					alert(this._text.store.taskConnectionError);
+					this.router.navigate(['home'], { replaceUrl: true });
+					reject();
+				},
+			});
+		});
+	}
+
+	getAllClients() {
+		if (!this._storage.getAndParseFromStorage('AllClients', { onlyCheckIfExist: true })) {
+			alert('אנא עדכן נתונים');
+			this.router.navigate(['home']);
+			return;
+		}
+
+		this.AllClientsFull$.next(JSON.parse(decompress(localStorage.getItem('AllClients'))));
 	}
 
 	getAllNotFulfilled() {
@@ -462,14 +649,10 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 				next: res => {
 					if (typeof res === 'string') return;
 					this.truckDistributionAllTasks$.next(res.recordset.map(task => ({ ...task, DocTypeName: task.DocTypeName || '' })));
-
-					// this.refreshSubjectNewLikutRoutes('teudotDisplay');
-
-					// this.refreshSubjectNewLikutRoutes('totalLikut');
 				},
 				error: () => {
 					alert(this._text.store.taskConnectionError);
-					this._router.navigate(['home'], { replaceUrl: true });
+					this.router.navigate(['home'], { replaceUrl: true });
 				},
 			});
 			return;
@@ -487,7 +670,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			},
 			error: () => {
 				alert(this._text.store.taskConnectionError);
-				this._router.navigate(['home'], { replaceUrl: true });
+				this.router.navigate(['home'], { replaceUrl: true });
 			},
 		});
 		return;
@@ -509,7 +692,33 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			},
 			error: () => {
 				alert(this._text.store.taskConnectionError);
-				this._router.navigate(['home'], { replaceUrl: true });
+				this.router.navigate(['home'], { replaceUrl: true });
+			},
+		});
+		return;
+	}
+
+	getAllConcentratedReport() {
+		this.pipeADestroyer(this._ss.getAllForLikutReportSubItems('concentrated')).subscribe({
+			next: res => {
+				if (typeof res === 'string') return;
+				const items = res.recordset.map(item => ({
+					...item,
+					Barcode: item.Barcode || '',
+				}));
+
+				this.teudotItemsDisplayNewRoute$.next(res.recordset);
+				// this.teudotItemsDisplayNewRoute$.next(this.createLikutNewRoutesItemsGrouped(items));
+
+				this._likut.buildFilters(items);
+
+				// this.refreshSubjectNewLikutItemsRoutes('teudotDisplay');
+
+				// this.refreshSubjectNewLikutItemsRoutes('totalLikut');
+			},
+			error: () => {
+				alert(this._text.store.taskConnectionError);
+				this.router.navigate(['home'], { replaceUrl: true });
 			},
 		});
 		return;
@@ -524,7 +733,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			},
 			error: () => {
 				alert(this._text.store.taskConnectionError);
-				this._router.navigate(['home'], { replaceUrl: true });
+				this.router.navigate(['home'], { replaceUrl: true });
 			},
 		});
 	}
@@ -543,10 +752,34 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			},
 			error: () => {
 				alert(this._text.store.taskConnectionError);
-				this._router.navigate(['home'], { replaceUrl: true });
+				this.router.navigate(['home'], { replaceUrl: true });
 			},
 		});
 	}
+
+	getAllPODSupplied() {
+		// if (this._ss.isLocalhost) {
+		// 	this.PODSuppliedHasCompany = true;
+		// 	this.truckDistributionSuppliedTasks$.next(truckDistributionMock);
+		// 	console.log(truckDistributionMock);
+		// 	return;
+		// }
+		this.pipeADestroyer(this._truckDistribution.getTruckDistributionPODSupplied()).subscribe({
+			next: res => {
+				if (typeof res === 'string') return;
+
+				this.PODSuppliedHasCompany = res.recordset.length && 'CompanyName' in res.recordset[0];
+
+				this.truckDistributionSuppliedTasks$.next(res.recordset.map(task => ({ ...task, CompanyName: task.CompanyName || '' })));
+			},
+			error: () => {
+				alert(this._text.store.taskConnectionError);
+				this.router.navigate(['home'], { replaceUrl: true });
+			},
+		});
+	}
+
+	refreshSubjectNewLikutItemsRoutes(type: 'teudotDisplay' | 'totalLikut') {}
 
 	refreshSubjectNewLikutRoutes(type: 'teudotDisplay' | 'totalLikut') {
 		const agentsSet = new Set<string>();
@@ -674,14 +907,21 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			)
 				.filter(value => {
 					if (this.isNoStatus) {
+						// handle case
 						if (
 							(FromDate &&
 								ToDate &&
 								!(
-									(new Date(value.TeudaCreateDate).getTime() >= new Date(FromDate).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds &&
-										new Date(value.TeudaCreateDate).getTime() <= new Date(ToDate).getTime() + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds) ||
-									(new Date(value.TeudaSupplyDate).getTime() >= new Date(FromDate).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds &&
-										new Date(value.TeudaSupplyDate).getTime() <= new Date(ToDate).getTime() + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds)
+									(
+										(new Date(value.TeudaCreateDate).getTime() >= new Date(FromDate).getTime() &&
+											// - new Date().getTimezoneOffset() * Time.minuteInMilliseconds
+											new Date(value.TeudaCreateDate).getTime() <= new Date(ToDate).getTime()) ||
+										// - new Date().getTimezoneOffset() * Time.minuteInMilliseconds)
+										(new Date(value.TeudaSupplyDate).getTime() >= new Date(FromDate).getTime() &&
+											// - new Date().getTimezoneOffset() * Time.minuteInMilliseconds
+											new Date(value.TeudaSupplyDate).getTime() <= new Date(ToDate).getTime())
+									)
+									// + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds
 								)) ||
 							(areas.length && !areas.includes(value.AreaName))
 						)
@@ -761,12 +1001,12 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 	handleOpenStatusChangePopup(mode: NewStatusFromNull, teudanum?: string) {
 		this.popupMode$.next(mode);
-		if (mode === 'cancel') {
-			if (!teudanum) throw 'needs a teudanum';
-			this.teudaNumsToChangeStatus = [teudanum];
-			this.isChangeStatusesPopupConfirmationOpen$.next(true);
-			return;
-		}
+		// if (mode === 'cancel') {
+		// 	if (!teudanum) throw 'needs a teudanum';
+		// 	this.teudaNumsToChangeStatus = [teudanum];
+		// 	this.isChangeStatusesPopupConfirmationOpen$.next(true);
+		// 	return;
+		// }
 		const teudaNums = Object.entries(this.checkboxState).filter(entry => entry[1]);
 		if (!teudaNums.length) {
 			alert(this._text.store.noStatusChecked);
@@ -794,10 +1034,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 				this.getAllAfterCheckerChecked();
 
-				this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
-					direction: 'rtl',
-					panelClass: ['snack-bar'],
-				});
+				this._bottomPopup.show(this._text.store.taskUpdatedSuccess);
 			},
 			error: () => {
 				alert(this._text.store.taskConnectionError);
@@ -805,74 +1042,51 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	changeStatusForTheseLikutFromNoStatus() {
-		const mode = this.popupMode$.value;
-		if (mode === 'activate') {
-			this.pipeADestroyer(this._ss.patchMainAndTaskForLikut('assign-status-from-null-to-activate', this.teudaNumsToChangeStatus)).subscribe({
-				next: res => {
-					if (typeof res === 'string') return alert(this._text.store.couldntPatch);
+	async changeStatusForTruckDistribution(status: 'approve' | 'reject') {
+		if (!this.openedTruckDistributionManageReturns$.value?.length) return;
+		const { DocID, DocNum } = this.openedTruckDistributionManageReturns$.value[0];
+		const confirm = await this._alert.customConfirmAlert(`האם אתה בטוח שברצונך ל${status === 'approve' ? 'אשר' : 'בטל'} את תעודה ${DocNum}?`);
 
-					this.teudaNumsToChangeStatus = [];
-					this.checkboxState = {};
+		if (!confirm) return;
 
-					this.getAllNoStatus();
+		this._truckDistribution.changeStatusOfReturnTask(DocID, status).subscribe({
+			next: res => {
+				this._bottomPopup.show(this._text.store.taskUpdatedSuccess);
 
-					this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
-						direction: 'rtl',
-						panelClass: ['snack-bar'],
-					});
-				},
-				error: () => {
-					alert(this._text.store.taskConnectionError);
-				},
-			});
-			return;
-		}
-
-		if (mode === 'cancel') {
-			this.pipeADestroyer(this._ss.patchMainAndTaskForLikut('assign-status-from-null-to-cancelled', this.teudaNumsToChangeStatus)).subscribe({
-				next: res => {
-					if (typeof res === 'string') return alert(this._text.store.couldntPatch);
-
-					this.teudaNumsToChangeStatus = [];
-					this.checkboxState = {};
-
-					this.getAllNoStatus();
-
-					this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
-						direction: 'rtl',
-						panelClass: ['snack-bar'],
-					});
-				},
-				error: () => {
-					alert(this._text.store.taskConnectionError);
-				},
-			});
-			return;
-		}
+				this.getAllPODReturns();
+			},
+			error: () => {
+				alert('ישנה תקלת תקשורת, אנא נסה שנית מאוחר יותר');
+			},
+		});
 	}
 
-	// assignThisLikutToSelectedUser(ev: MatSelectChange, teuda: LikutDisplay) {
-	// 	const user = ev.source.value;
-	// 	const teudanum = teuda.TeudaNum;
+	changeStatusForTheseLikutFromNoStatus() {
+		const mode = this.popupMode$.value;
+		let endpoint: 'assign-status-from-null-to-activate' | 'assign-status-from-null-to-cancelled';
+		if (mode === 'activate') {
+			endpoint = 'assign-status-from-null-to-activate';
+		}
+		if (mode === 'cancel') {
+			endpoint = 'assign-status-from-null-to-cancelled';
+		}
 
-	// 	this.pipeADestroyer(this._ss.assignTeuda(teudanum, user)).subscribe({
-	// 		next: res => {
-	// 			if (typeof res === 'string') return alert(this._text.store.couldntPatch);
+		this.pipeADestroyer(this._ss.patchMainAndTaskForLikut(endpoint, this.teudaNumsToChangeStatus)).subscribe({
+			next: res => {
+				if (typeof res === 'string') return alert(this._text.store.couldntPatch);
 
-	// 			this.getAllUnassigned();
+				this.teudaNumsToChangeStatus = [];
+				this.checkboxState = {};
 
-	// 			this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
-	// 				direction: 'rtl',
-	// 				duration: 3000,
-	// 				panelClass: ['snack-bar'],
-	// 			});
-	// 		},
-	// 		error: () => {
-	// 			alert(this._text.store.couldntPatch);
-	// 		},
-	// 	});
-	// }
+				this.getAllNoStatus();
+
+				this._bottomPopup.show(this._text.store.taskUpdatedSuccess);
+			},
+			error: () => {
+				alert(this._text.store.taskConnectionError);
+			},
+		});
+	}
 
 	assignLikutNewRoute(ev: MatSelectChange, teudanum: string) {
 		const user = ev.source.value;
@@ -882,11 +1096,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 				this.getAllUnassigned();
 
-				this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
-					direction: 'rtl',
-					duration: 3000,
-					panelClass: ['snack-bar'],
-				});
+				this._bottomPopup.show(this._text.store.taskUpdatedSuccess);
 			},
 			error: () => {
 				alert(this._text.store.couldntPatch);
@@ -902,11 +1112,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 				this.getAllUnassigned();
 
-				this._snackbar.open(this._text.store.taskUpdatedSuccess, 'סגור', {
-					direction: 'rtl',
-					duration: 3000,
-					panelClass: ['snack-bar'],
-				});
+				this._bottomPopup.show(this._text.store.taskUpdatedSuccess);
 			},
 			error: () => {
 				alert(this._text.store.couldntPatch);
@@ -925,17 +1131,59 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		this.refreshSubjectNewLikutRoutes('teudotDisplay');
 	}
 
-	buildAllTeudotObject(mode: 'likutNewRoutes') {
-		this.allTeudotNewRoutesObject$.next(
-			this.allTeudotNewRoutes.reduce((p, c) => {
-				p[c.TeudaNum] ||= [];
-				p[c.TeudaNum].push(c);
-				return p;
-			}, {}),
-		);
+	buildAllTeudotObject(mode: 'likutNewRoutes' | 'likutNewRoutesItems') {
+		if (mode === 'likutNewRoutes') {
+			this.allTeudotNewRoutesObject$.next(
+				this.allTeudotNewRoutes.reduce((p, c) => {
+					p[c.TeudaNum] ||= [];
+					p[c.TeudaNum].push(c);
+					return p;
+				}, {}),
+			);
+		}
+
+		if (mode === 'likutNewRoutesItems') {
+			// this._likut.buildFilters(this.teudotItemsDisplayNewRoute$.value);
+		}
+	}
+
+	// createLikutNewRoutesItemsGrouped(teudotItems: LikutConcentratedLine[]): LikutConcentratedLineDisplay[] {
+	// 	const reducedPerProductIDToFilters = teudotItems.reduce((p, c) => {
+	// 		p[c.ProductId] ||= { filters: [], totalQuantity: [] };
+	// 		p[c.ProductId].filters.push(c.Filter);
+	// 		p[c.ProductId].totalQuantity.push(c.TeudaQuantity);
+	// 		return p;
+	// 	}, {} as Record<string, { filters: string[]; totalQuantity: number[] }>);
+
+	// 	const reducedPerProductIDToTeuda = teudotItems.reduce((p, c) => {
+	// 		p[c.ProductId] ||= [];
+	// 		p[c.ProductId].push(c);
+	// 		return p;
+	// 	}, {} as Record<string, LikutConcentratedLine[]>);
+
+	// 	return Object.entries(reducedPerProductIDToTeuda).map(([key, value]) => ({
+	// 		...value[0],
+	// 		Filter: { key: reducedPerProductIDToFilters[key].filters, TeudaQuantity: reducedPerProductIDToFilters[key].totalQuantity },
+	// 	}));
+	// }
+
+	handleSetPageMode() {
+		if (this.isManagePODReturns) {
+			this.pageMode$.next('manage-returns');
+			return;
+		}
+		if (this.isAssignmentOfLikut) {
+			this.pageMode$.next('assignment');
+			return;
+		}
 	}
 
 	handleTitle() {
+		if (this.isManagePODReturns) {
+			this.title = this._text.store.manageReturnsTruckDistribution;
+			return;
+		}
+
 		if (this.isManageSpecificStatuses) {
 			this.title = this._text.store.manageCertainStatusReportTitle;
 			return;
@@ -948,6 +1196,10 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 
 		if (this.isNotFulfilled) {
 			if (this.isTruckDistribution) {
+				if (this.isOnlyAgent$.value) {
+					this.title = `דוח משימות`;
+					return;
+				}
 				this.title = this._text.store.manageNotFulfilledTruckDistribution;
 				return;
 			}
@@ -957,31 +1209,64 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		if (this.isNoStatus) {
 			this.title = this._text.store.manageNoStatus;
 		}
+
+		if (this.isPODSupplied) {
+			this.title = this._text.store.manageSuppliedTruckDistribution;
+		}
+
+		if (this.isConcentratedReport) {
+			this.title = this._text.store.concentratedReport;
+		}
 	}
 
-	overrideTableHeaders(to: 'default' | 'no-status' | 'part' | 'assignment' = 'default') {
-		const mapArrayToHeader = (arr: string[]): typeof this._text.store.manageReportTableHeaders1 => arr.map(text => ({ text, element: ['אשר'].find(t => t === text) ? 'button' : 'th' }));
-		if (to === 'default') {
-			this._text.store.manageReportTableHeaders1 = mapArrayToHeader(['תעודה', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס']);
-		}
-		if (to === 'part') {
-			this._text.store.manageReportTableHeaders1 = mapArrayToHeader(['תעודה', 'אסמכתא', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר']);
+	overrideTableHeaders(to: 'default' | 'no-status' | 'part' | 'assignment' | 'concentrated' = 'default') {
+		const mapArrayToHeader = (arr: string[]): typeof this._text.store.manageReportTableHeaders1 => arr.map(text => ({ text, element: ['אשר', 'קובץ'].find(t => t === text) ? 'button' : 'th' }));
+
+		let arrayValues = ['תעודה'];
+
+		switch (to) {
+			case 'default':
+				arrayValues = [...arrayValues, 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס'];
+				break;
+			case 'part':
+				arrayValues = [...arrayValues, 'אסמכתא', 'שם לקוח', 'שם מלקט', 'תאריך', 'שעה', 'שורות', 'סטטוס', 'אשר'];
+				break;
+			case 'no-status':
+				arrayValues = [...arrayValues, 'אסמכתא', 'שם לקוח', 'ת. הזמנה', 'ת. אספקה', 'שורות', 'אשר'];
+				break;
+			case 'assignment':
+				arrayValues = [...arrayValues, 'שם לקוח', 'ת. אספקה', 'שורות', 'בחר מלקט'];
+				break;
+			case 'concentrated':
+				arrayValues = ['מפתח', 'ברקוד', 'שם פריט', 'כמות'];
+				break;
+			default:
+				break;
 		}
 
-		if (to === 'no-status') {
-			this._text.store.manageReportTableHeaders1 = mapArrayToHeader(['תעודה', 'אסמכתא', 'שם לקוח', 'ת. הזמנה', 'ת. אספקה', 'שורות', 'אשר']);
-		}
-
-		if (to === 'assignment') {
-			this._text.store.manageReportTableHeaders1 = mapArrayToHeader(['תעודה', 'שם לקוח', 'ת. אספקה', 'שורות', 'בחר מלקט']);
-		}
+		this._text.store.manageReportTableHeaders1 = mapArrayToHeader(arrayValues);
 	}
 
 	determineIfShouldShowAreaColumn() {
-		this.shouldShowAreaColumnInNoStatus = this.allTeudotNewRoutes.some(teuda => !!teuda.AreaId) || environment.development;
-		if (this.shouldShowAreaColumnInNoStatus) {
-			this._text.store.manageReportTableHeaders1.splice(2, 0, { text: 'אזור', element: 'th' });
-		}
+		this.shouldShowAreaColumnInNoStatus = this.allTeudotNewRoutes.some(teuda => !!teuda.AreaId);
+		if (!this.shouldShowAreaColumnInNoStatus) return;
+
+		let index = 2;
+		if (this.isAssignmentOfLikut) index = 1;
+		this._text.store.manageReportTableHeaders1.splice(index, 0, { text: 'אזור', element: 'th' });
+
+		of(null)
+			.pipe(
+				delay(0),
+				switchMap(() => this.areaMatSelect.openedChange.pipe(takeUntil(this.destroy$))),
+			)
+			.subscribe({
+				next: val => {
+					if (!val) {
+						this.handleAdvancedSearch();
+					}
+				},
+			});
 	}
 
 	changePage(action: 'next' | 'previous') {
@@ -1013,17 +1298,133 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		this.pdfSRC$.next('');
 	}
 
-	openPDFPopup(teuda: TruckDistributionNotFulfilled) {
+	openPDFPopup(teuda: TruckDistributionNotFulfilled | TruckDistributionPODSupplied | TruckDistributionManageReturnResponse) {
 		if (!teuda.OrgPDF) {
 			alert('לא נמצא קובץ PDF');
 			return;
 		}
 
 		this.shouldShowPDFPopup$.next(true);
-		this.pdfSRC$.next(`${this._ss.CustomerInformation.CustServer}/docout/${teuda.OrgPDF}`);
+		const isTeudaPODSupplied = (t): t is TruckDistributionPODSupplied => 'PDFfile' in t;
+		const isTeudaReturn = (t): t is TruckDistributionManageReturnResponse => 'RPackQTY' in t;
+		if (isTeudaReturn(teuda)) {
+			if (!teuda.OrgPDF) {
+				this.shouldShowPDFPopup$.next(false);
+				alert('לא נמצא קובץ PDF');
+				return;
+			}
+			this.pdfSRC$.next(this._truckDistribution.resolvePDFLink({ filename: teuda.OrgPDF, mode: 'PDFfile' }));
+			return;
+		}
+		if (this.isPODSupplied && isTeudaPODSupplied(teuda)) {
+			if (!teuda.PDFfile) {
+				this.shouldShowPDFPopup$.next(false);
+				alert('לא נמצא קובץ PDF');
+				return;
+			}
+			this.pdfSRC$.next(this._truckDistribution.resolvePDFLink({ filename: teuda.PDFfile, mode: 'PDFfile' }));
+			return;
+		}
+		this.pdfSRC$.next(this._truckDistribution.resolvePDFLink({ filename: teuda.OrgPDF, mode: 'OrgPDF' }));
+	}
+
+	sendExternalPrint() {
+		let endpoint = '/mobil/dynamic-printable-report/create-and-print';
+
+		if (environment.development) {
+			endpoint = 'http://localhost:1000' + endpoint;
+		} else {
+			endpoint = this._ss.CustomerInformation.CustServer + endpoint;
+		}
+
+		const body = this.preparePrintData();
+
+		body.payload.extraCSS = `
+		th{
+			border-bottom: 1px solid black;
+			text-align:start;
+		}
+`;
+
+		// body.payload.columns.data = [...body.payload.columns.values, ...body.payload.columns.values, ...body.payload.columns.values];
+		// body.payload.totalRows *= 3;
+
+		this.pipeADestroyer(this.http.post(endpoint, body)).subscribe({
+			next: res => {
+				console.log(res);
+				this._bottomPopup.show('דוח נשלח להדפסה');
+			},
+			error: () => {
+				alert('לא ניתן להדפיס את הדוח');
+			},
+		});
+	}
+
+	preparePrintData(): { payload: { title: string; subtitle: string; extraCSS?: string; columns: { displayColumnName: string; extraCSS?: string; data: any[] }[]; totalRows: number } } {
+		let data = [];
+
+		(this.pageMode$.value === 'manage-returns' ? of([]) : this.teudotItemsDisplayNewRouteShown$).subscribe({
+			next: value => (data = value),
+			error: () => {
+				alert('לא ניתן להדפיס את הדוח');
+			},
+		});
+
+		return {
+			payload: {
+				title: this.title,
+				subtitle: this.getPrinterSubstitle(),
+				columns: this.preparePrinterValues(data),
+				totalRows: data.length,
+			},
+		};
 	}
 
 	// setupTableData() {}
+
+	preparePrinterValues(data: LikutConcentratedLine[] | TruckDistributionManageReturnResponse[]): {
+		displayColumnName: string;
+		data: any[];
+	}[] {
+		if (this.isConcentratedReport) {
+			const finalValues = data as LikutConcentratedLine[];
+			const keyToColumnDisplay: Partial<Record<keyof LikutConcentratedLine, string>> = {
+				ProductId: 'מפתח',
+				Barcode: 'ברקוד',
+				ProductName: 'שם פריט',
+				TeudaQuantity: 'כמות',
+			};
+			return Object.keys(keyToColumnDisplay).map(key => ({
+				displayColumnName: keyToColumnDisplay[key],
+				data: finalValues.map(value => value[key]),
+			}));
+		}
+
+		return [];
+	}
+
+	getPrinterSubstitle() {
+		let sub = '';
+		// if (this.isConcentratedReport) {
+		// 	return 'דוח ריכוז';
+		// }
+
+		if (this.form.controls.filterColumn.value?.length) {
+			sub += `
+			סוכנים: ${this.form.controls.filterColumn.value.join(', ')}`;
+		}
+		if (this.form.controls.filterColumn2.value?.length) {
+			sub += `
+			סינון לפי: ${this.form.controls.filterColumn2.value.join(', ')}`;
+		}
+
+		if (this.form.controls.ClientSearch.value) {
+			sub += `
+			שדה חיפוש: '${this.form.controls.ClientSearch.value}'`;
+		}
+
+		return sub;
+	}
 
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {
 		return this._util.pipeASubjectDestoryer(storeServiceMethod, this.destroy$);

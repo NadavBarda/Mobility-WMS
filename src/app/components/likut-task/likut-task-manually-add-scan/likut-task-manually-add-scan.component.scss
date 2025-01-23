@@ -1,0 +1,14 @@
+.title {
+	direction: rtl;
+}
+
+form {
+	display: grid;
+	padding: 0 clamp(10px, 3vw, 30px);
+}
+
+button {
+	&:focus {
+		outline: 2px solid black;
+	}
+}

@@ -4,18 +4,18 @@
 		<header class="header">
 			<div class="content">
 				<div class="header__block row">
-					<div class="header__arrow col image" (click)="history.back()">
+					<div class="header__arrow col image no-print" (click)="history.back()">
 						<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
 					</div>
 					<div class="header__title col">{{ title }}</div>
 
-					<div class="header__burger col image" (click)="Restart()" style="text-decoration: underline">
+					<div class="header__burger col image no-print" (click)="Restart()" style="text-decoration: underline">
 						<b> איפוס </b>
 					</div>
 				</div>
 			</div>
-			<div class="report-table__row">
-				<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
+			<div class="report-table__row no-print">
+				<div class="header__search header__search_small relative" style="width: 99%; margin: auto; margin-top: 10px">
 					<form [formGroup]="form">
 						<input
 							class="header__search-input"
@@ -29,6 +29,7 @@
 					</form>
 					<button class="header__clear-icon" (click)="ClearClientSearch()"></button>
 				</div>
+				<span class="absolute" style="left: 50%; transform: translateX(-50%); color: white; padding-top: 4px">מציג ( {{ totalShown$ | async }} ) משימות</span>
 			</div>
 		</header>
 
@@ -39,11 +40,6 @@
 
 			<div class="pdf-wrapper">
 				<app-canvas-popup [pdfSRCInput$]="pdfSRC$" [useSignature]="false"></app-canvas-popup>
-				<!-- <app-canvas-popup
-					[pdfSRCInput$]="pdfSRC$"
-					[textToRender]="textToRender$ | async"
-					[useSignature]="false"
-				></app-canvas-popup> -->
 			</div>
 		</div>
 
@@ -56,17 +52,6 @@
 			<div class="product-detail__title">
 				{{ openedLikut.main.Client_Name }}
 			</div>
-			<!-- <div class="product-detail__title remarks" *ngIf="doesOpenedLikutHaveAnyRemarks$ | async">
-				<ng-container *ngIf="openedLikut[0].TeudaRemark">
-					<p><span style="font-weight: 700">הערת תעודה:</span> {{ openedLikut[0].TeudaRemark }}</p>
-				</ng-container>
-				<ng-container *ngIf="openedLikut[0].MelaketRemark">
-					<p><span style="font-weight: 700">הערת מלקט:</span> {{ openedLikut[0].MelaketRemark }}</p>
-				</ng-container>
-				<ng-container *ngIf="openedLikut[0].CheckerRemark">
-					<p><span style="font-weight: 700">הערת בודק:</span> {{ openedLikut[0].CheckerRemark }}</p>
-				</ng-container>
-			</div> -->
 			<div class="product-detail-popup popup__content">
 				<div class="popup__close" (click)="handleChangeLikutPopup('close')" style="width: 30px; height: 30px; background-color: black"></div>
 				<div class="product-detail__wrapper custom-scrollbar">
@@ -103,17 +88,6 @@
 			<div class="product-detail__title">
 				{{ openedLoadingTasks[0].Extra4 }}
 			</div>
-			<!-- <div class="product-detail__title remarks" *ngIf="doesOpenedLikutHaveAnyRemarks$ | async">
-				<ng-container *ngIf="openedLikut[0].TeudaRemark">
-					<p><span style="font-weight: 700">הערת תעודה:</span> {{ openedLikut[0].TeudaRemark }}</p>
-				</ng-container>
-				<ng-container *ngIf="openedLikut[0].MelaketRemark">
-					<p><span style="font-weight: 700">הערת מלקט:</span> {{ openedLikut[0].MelaketRemark }}</p>
-				</ng-container>
-				<ng-container *ngIf="openedLikut[0].CheckerRemark">
-					<p><span style="font-weight: 700">הערת בודק:</span> {{ openedLikut[0].CheckerRemark }}</p>
-				</ng-container>
-			</div> -->
 			<div class="product-detail-popup popup__content">
 				<div class="popup__close" (click)="handleChangeLikutPopup('close')" style="width: 30px; height: 30px; background-color: black"></div>
 				<div class="product-detail__wrapper custom-scrollbar">
@@ -133,13 +107,79 @@
 			</div>
 		</div>
 
+		<div class="popup" *ngIf="(isTruckDistributionPopupOpen$ | async) && openedTruckDistrbution$ | async as openedTask" style="z-index: 555">
+			<div class="overlay" (click)="handleChangeLikutPopup('close')"></div>
+			<div class="product-detail__title">
+				{{ openedTask.main.ClientName }}
+				<p style="direction: rtl; font-size: 16px" *ngIf="openedTask.main.Comment"><span style="font-weight: 700">הערת תעודה:</span> {{ openedTask.main.Comment }}</p>
+			</div>
+			<!-- <div class="product-detail__title remarks" *ngIf="openedTask.main.Comment">
+				<p><span style="font-weight: 700">הערת תעודה:</span> {{ openedTask.main.Comment }}</p>
+			</div> -->
+			<div class="product-detail-popup popup__content">
+				<div class="popup__close" (click)="handleChangeLikutPopup('close')" style="width: 30px; height: 30px; background-color: black"></div>
+				<div class="product-detail__wrapper custom-scrollbar">
+					<table>
+						<tr>
+							<th #teudotTableNames>קוד פריט</th>
+							<th>שם פריט</th>
+							<th>כמות</th>
+							<th>סופק</th>
+							<th>אריזות</th>
+							<th>סופק</th>
+							<th>סטטוס</th>
+						</tr>
+						<tr *ngFor="let line of openedTask.sub">
+							<td>{{ line.ProductID }}</td>
+							<td>{{ line.ProductName }}</td>
+							<td>{{ line.Quantity }}</td>
+							<td>{{ line.PODQuantity }}</td>
+							<td>{{ line.PackQTY }}</td>
+							<td>{{ line.PODPackQTY }}</td>
+							<td>{{ line.PODStatus | podProductStatus }}</td>
+						</tr>
+					</table>
+				</div>
+			</div>
+		</div>
+		<div class="popup" *ngIf="(isTruckDistributionManageReturnsPopupOpen$ | async) && openedTruckDistributionManageReturns$ | async as openedTask" style="z-index: 555">
+			<div class="overlay" (click)="handleChangeLikutPopup('close')"></div>
+			<div class="product-detail__title">
+				{{ openedTask[0].ClientName }}
+				<!-- <p style="direction: rtl; font-size: 16px" *ngIf="openedTask.main.Comment"><span style="font-weight: 700">הערת תעודה:</span> {{ openedTask.main.Comment }}</p> -->
+			</div>
+			<div class="product-detail__title remarks flex justify-around">
+				<button mat-raised-button (click)="changeStatusForTruckDistribution('approve')" style="background: var(--valid-color); color: white">אשר</button>
+				<button mat-raised-button (click)="changeStatusForTruckDistribution('reject')" style="background: var(--invalid-color); color: white">בטל</button>
+			</div>
+			<div class="product-detail-popup popup__content">
+				<div class="popup__close" (click)="handleChangeLikutPopup('close')" style="width: 30px; height: 30px; background-color: black"></div>
+				<div class="product-detail__wrapper custom-scrollbar">
+					<table>
+						<tr>
+							<th #teudotTableNames>קוד פריט</th>
+							<th>שם פריט</th>
+							<th>כמות שלא סופקה</th>
+							<th>אריזות שלא סופקו</th>
+						</tr>
+						<tr *ngFor="let line of openedTask">
+							<td>{{ line.ProductID }}</td>
+							<td>{{ line.ProductName }}</td>
+							<td>{{ line.RQTY }}</td>
+							<td>{{ line.RPackQTY }}</td>
+						</tr>
+					</table>
+				</div>
+			</div>
+		</div>
+
 		<!--  dashboard-tables markup  -->
 		<section class="dashboard-tables" style="margin-top: 30px">
 			<div class="content">
 				<div class="dashboard-tables__wrapper">
 					<table
 						style="font-size: 17px; position: sticky; top: 130px; z-index: 999"
-						class="filter-row"
+						class="filter-row no-print"
 						[ngStyle]="{ 'z-index': (isLikutViewPopupOpenNewRoutes$ | async) || (isTruckLoadingPopupOpen$ | async) ? '99' : '999' }"
 						*ngIf="!isTruckDistribution"
 					>
@@ -149,14 +189,32 @@
 
 						<tr>
 							<td>
-								<div class="justify-align-center">
+								<div class="justify-align-center gap flex-wrap">
 									<div class="report-table__button" (click)="showFilterPopup = true"></div>
+									<app-print-button></app-print-button>
+									<form [formGroup]="form" *ngIf="shouldShowAreaColumnInNoStatus">
+										<mat-form-field
+											color="primary"
+											class="background-white no-top-padding"
+											appearance="fill"
+											dir="rtl"
+											style="font-size: 15px; margin: -9px 0 -10px; text-align: right; max-height: 36px"
+										>
+											<mat-select formControlName="areas" multiple placeholder="אזור" #areaMatSelect>
+												<mat-option *ngFor="let area of areasToFilter" [value]="area">{{ area }}</mat-option>
+											</mat-select>
+										</mat-form-field>
+									</form>
+									<button *ngIf="shouldShowExternalPrintButton$ | async" mat-raised-button (click)="sendExternalPrint()">שלח להדפסה</button>
 								</div>
 							</td>
 						</tr>
 					</table>
 
 					<div class="dashboard-tables__row dashboard-tables__row_scroll margin-top">
+						<div class="show-only-in-print" style="margin-bottom: 20px; font-size: larger; text-align: center" *ngIf="isLikut">
+							{{ filterPrintDisplay$ | async }}
+						</div>
 						<b>
 							<section class="sticky-headers">
 								<table
@@ -167,17 +225,27 @@
 								>
 									<thead class="report-table__table-head" #thead>
 										<tr style="height: 54px">
-											<th class="report-table__table-head-name width-60">תעודה</th>
+											<th class="report-table__table-head-name width-60">{{ _text.store.manageReportTableHeaders1[0].text }}</th>
 											<th class="report-table__table-head-code">{{ _text.store.manageReportTableHeaders1[1].text }}</th>
 											<th
 												class="report-table__table-head-quantity"
-												[ngClass]="{ 'width-60': (isAssignmentOfLikut && i === 2) || header.text === 'שורות' }"
+												[ngClass]="{ 'width-60': (isAssignmentOfLikut && i === 2) || header.text === 'שורות' || header.text === 'כמות' || header.text === 'בחר מלקט' }"
 												*ngFor="let header of _text.store.manageReportTableHeaders1.slice(2); index as i"
 											>
 												<ng-container *ngIf="header.element === 'button'; else normalReportHeader">
-													<button mat-raised-button color="primary" *ngIf="isNoStatus" (click)="handleOpenStatusChangePopup('activate')">
+													<!-- <button mat-raised-button color="primary" *ngIf="isNoStatus" (click)="handleOpenStatusChangePopup('activate')">
 														{{ header.text }}
-													</button>
+													</button> -->
+
+													<mat-button-toggle-group *ngIf="isNoStatus">
+														<mat-button-toggle style="background-color: var(--valid-color); color: var(--secondary-color)" (click)="handleOpenStatusChangePopup('activate')"
+															>אשר</mat-button-toggle
+														>
+														<mat-button-toggle style="background-color: var(--invalid-color); color: var(--secondary-color)" (click)="handleOpenStatusChangePopup('cancel')"
+															>מחק</mat-button-toggle
+														>
+													</mat-button-toggle-group>
+
 													<button mat-raised-button color="primary" *ngIf="isManageSpecificStatuses" (click)="handleOpenStatusChangePopup('activate')">
 														{{ header.text }}
 													</button>
@@ -195,7 +263,11 @@
 											</ng-container> -->
 										</tr>
 									</thead>
-									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + (tableHeight || 1) + ')' }">
+									<tbody
+										class="report-table__table-body"
+										*ngIf="!isConcentratedReport; else concentratedReportBlock"
+										[ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + (tableHeight || 1) + ')' }"
+									>
 										<tr
 											*ngFor="let t of teudotDisplayNewRoute$ | async; let index = index"
 											[ngStyle]="{ 'box-shadow': !t.areAllQuantitiesCollected && !isAssignmentOfLikut && !isNoStatus ? 'rgb(233 115 115) 0px 0px 9px 3px inset' : '' }"
@@ -205,7 +277,7 @@
 											</td>
 											<td class="report-table__table-body-name" *ngIf="isNoStatus || isManageSpecificStatuses">{{ t.TuedaErpDocNum }}</td>
 											<td class="report-table__table-body-name" *ngIf="shouldShowAreaColumnInNoStatus">{{ t.AreaName || 'ללא אזור' }}</td>
-											<td class="report-table__table-body-name clickable client-name" (click)="openClientCardPopup(t)">{{ t.Client_Name }}</td>
+											<td class="report-table__table-body-name client-name">{{ t.Client_Name }}</td>
 											<ng-container *ngIf="isNoStatus">
 												<td class="report-table__table-body-quantity">{{ t.TeudaCreateDate | date : 'dd/MM/yy' : 'GMT' }}</td>
 												<td class="report-table__table-body-quantity">{{ t.TeudaSupplyDate | date : 'dd/MM/yy' : 'GMT' }}</td>
@@ -222,9 +294,9 @@
 											<td class="report-table__table-body-quantity" *ngIf="isManageSpecificStatuses || isNoStatus">
 												<div class="flex gap justify-align-center">
 													<mat-checkbox color="primary" [(ngModel)]="checkboxState[t.TeudaNum]"></mat-checkbox>
-													<ng-container *ngIf="isNoStatus">
+													<!-- <ng-container *ngIf="isNoStatus">
 														<button mat-raised-button color="warn" (click)="handleOpenStatusChangePopup('cancel', t.TeudaNum)">בטל</button>
-													</ng-container>
+													</ng-container> -->
 												</div>
 											</td>
 											<td class="report-table__table-body-quantity" *ngIf="isAssignmentOfLikut" style="width: 60px">
@@ -234,6 +306,16 @@
 											</td>
 										</tr>
 									</tbody>
+									<ng-template #concentratedReportBlock>
+										<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + (tableHeight || 1) + ')' }">
+											<tr *ngFor="let row of teudotItemsDisplayNewRouteShown$ | async">
+												<td class="report-table__table-body-name width-60">{{ row.ProductId }}</td>
+												<td class="report-table__table-body-quantity">{{ row.Barcode }}</td>
+												<td class="report-table__table-body-quantity">{{ row.ProductName }}</td>
+												<td class="report-table__table-body-quantity width-60">{{ row.TeudaQuantity }}</td>
+											</tr>
+										</tbody>
+									</ng-template>
 								</table>
 								<ng-template #truckLoadingTable>
 									<ng-container *ngIf="isTruckLoading; else truckDistributionTable">
@@ -261,7 +343,45 @@
 										</table>
 									</ng-container>
 									<ng-template #truckDistributionTable>
-										<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + (tableHeight || 0) + ')' }" cellspacing="0">
+										<ng-container *ngIf="isManagePODReturns">
+											<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + (tableHeight || 0) + ')' }" cellspacing="0">
+												<thead class="report-table__table-head" #thead>
+													<tr style="min-height: 53px">
+														<th class="report-table__table-head-name">תעודה</th>
+														<th class="report-table__table-head-code">מס' לקוח</th>
+														<th class="report-table__table-head-quantity">שם לקוח</th>
+														<th class="report-table__table-head-quantity">תאריך</th>
+														<th class="report-table__table-head-quantity">שעה</th>
+														<th class="report-table__table-head-quantity">מסמך</th>
+														<th class="report-table__table-head-quantity">סוג תעודה</th>
+														<th class="report-table__table-head-quantity" style="width: 60px">משתמש</th>
+													</tr>
+												</thead>
+												<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + (tableHeight || 0) + ')' }">
+													<tr *ngFor="let t of truckDistributionManagedReturnsDisplay$ | async; let index = index">
+														<td class="report-table__table-body-name-clickable" style="color: #38d88b" (click)="handleOpenPopupManageReturns(t.lines)">
+															<!-- <td class="report-table__table-body-name-clickable" style="color: #38d88b" (click)="openPDFPopup(t)"> -->
+															{{ t.DocNum }}
+														</td>
+														<td class="report-table__table-body-code clickable" (click)="toggleClientCardPopup(t.ClientID)">{{ t.ClientID }}</td>
+														<td class="report-table__table-body-quantity clickable" (click)="toggleClientCardPopup(t.ClientID)">{{ t.ClientName }}</td>
+														<td class="report-table__table-body-quantity">{{ t.PODDate | date : 'dd/MM/yy' : 'GMT' }}</td>
+														<td class="report-table__table-body-quantity">{{ t.PODDate | date : 'HH:mm:ss' : 'GMT' }}</td>
+														<td class="report-table__table-body-quantity">
+															<button mat-raised-button color="primary" *ngIf="t.OrgPDF" (click)="_util.stopEventPropogation($event); openPDFPopup(t)">פתח קובץ</button>
+														</td>
+														<td class="report-table__table-body-quantity">{{ t.DocTypeName }}</td>
+														<td class="report-table__table-body-quantity" style="width: 60px">{{ t.Nahag }}</td>
+													</tr>
+												</tbody>
+											</table>
+										</ng-container>
+										<table
+											class="report-table__table"
+											*ngIf="!isPODSupplied && !isManagePODReturns; else PODSuppleidBlock"
+											[ngStyle]="{ height: 'calc(99vh - ' + (tableHeight || 0) + ')' }"
+											cellspacing="0"
+										>
 											<thead class="report-table__table-head" #thead>
 												<tr style="min-height: 53px">
 													<th class="report-table__table-head-name">תעודה</th>
@@ -283,6 +403,43 @@
 												</tr>
 											</tbody>
 										</table>
+										<ng-template #PODSuppleidBlock>
+											<table class="report-table__table" *ngIf="!isManagePODReturns" [ngStyle]="{ height: 'calc(99vh - ' + (tableHeight || 0) + ')' }" cellspacing="0">
+												<thead class="report-table__table-head" #thead>
+													<tr style="min-height: 53px">
+														<th class="report-table__table-head-name">סוג מסמך</th>
+														<th class="report-table__table-head-code">אסמכתא</th>
+														<th class="report-table__table-head-quantity">לקוח</th>
+														<th class="report-table__table-head-quantity" style="width: 60px">משתמש</th>
+														<th class="report-table__table-head-quantity">תאריך</th>
+														<th class="report-table__table-head-quantity">שעה</th>
+														<th class="report-table__table-head-quantity">שורות</th>
+														<th class="report-table__table-head-quantity">קובץ</th>
+														<th class="report-table__table-head-quantity" *ngIf="PODSuppliedHasCompany">חברה</th>
+													</tr>
+												</thead>
+												<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + (tableHeight || 0) + ')' }">
+													<tr
+														*ngFor="let t of truckDistributionSuppliedTasksShown$ | async; let index = index"
+														[ngStyle]="{ color: t.Color || null }"
+														class="clickable"
+														(click)="handleGetTruckDistributionDetails(t)"
+													>
+														<td class="report-table__table-body-code">{{ t.DocTypeName }}</td>
+														<td class="report-table__table-body-name-clickable" style="color: #38d88b">{{ t.DocNum }}</td>
+														<td class="report-table__table-body-quantity">{{ t.ClientName }}</td>
+														<td class="report-table__table-body-quantity" style="width: 60px">{{ t.AssignTo }}</td>
+														<td class="report-table__table-body-quantity">{{ t.PODDate | date : 'dd/MM/yy' : 'GMT' }}</td>
+														<td class="report-table__table-body-quantity">{{ t.PODDate | date : 'HH:mm' : 'GMT' }}</td>
+														<td class="report-table__table-body-quantity">{{ t.RowsNum }}</td>
+														<td class="report-table__table-body-quantity">
+															<button mat-raised-button color="primary" *ngIf="t.PDFfile" (click)="_util.stopEventPropogation($event); openPDFPopup(t)">פתח קובץ</button>
+														</td>
+														<td class="report-table__table-body-quantity" *ngIf="PODSuppliedHasCompany">{{ t.CompanyName }}</td>
+													</tr>
+												</tbody>
+											</table>
+										</ng-template>
 									</ng-template>
 								</ng-template>
 							</section>
@@ -308,57 +465,91 @@
 			<div class="report-table-popup__content">
 				<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border report-table-popup__row_padding"></div>
 				<div class="report-table-popup__row report-table-popup__row_no-border report-table-popup__row_double">
-					<div class="report-table-popup__box">
-						<span class="report-table-popup__content-title">בחירת תקופה</span>
-						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
-							<label class="report-table-popup__label">
-								<div class="report-table-popup__label-title report-table-popup__label-title_gray">מתאריך</div>
-								<form [formGroup]="form">
-									<input type="date" formControlName="FromDate" (change)="handleDateChange('from')" />
-								</form>
-							</label>
+					<ng-container *ngIf="!isConcentratedReport">
+						<div class="report-table-popup__box">
+							<span class="report-table-popup__content-title">בחירת תקופה</span>
+							<div class="report-table-popup__row report-table-popup__row_padding-bottom">
+								<label class="report-table-popup__label">
+									<div class="report-table-popup__label-title report-table-popup__label-title_gray">מתאריך</div>
+									<form [formGroup]="form">
+										<input type="date" formControlName="FromDate" (change)="handleDateChange('from')" />
+									</form>
+								</label>
+							</div>
+							<div class="report-table-popup__row report-table-popup__row_padding-bottom">
+								<label class="report-table-popup__label">
+									<div class="report-table-popup__label-title report-table-popup__label-title_gray">עד תאריך</div>
+									<form [formGroup]="form">
+										<input type="date" formControlName="ToDate" (change)="handleDateChange('to')" />
+									</form>
+								</label>
+							</div>
 						</div>
-						<div class="report-table-popup__row report-table-popup__row_padding-bottom">
-							<label class="report-table-popup__label">
-								<div class="report-table-popup__label-title report-table-popup__label-title_gray">עד תאריך</div>
-								<form [formGroup]="form">
-									<input type="date" formControlName="ToDate" (change)="handleDateChange('to')" />
-								</form>
-							</label>
-						</div>
-					</div>
 
-					<ng-container *ngIf="!isNoStatus">
+						<ng-container *ngIf="!isNoStatus && !isAssignmentOfLikut">
+							<div class="report-table-popup__box">
+								<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+									<span class="report-table-popup__content-title">מלקטים</span>
+								</div>
+								<div style="float: right; height: 75px">
+									<form [formGroup]="form" style="width: 150px">
+										<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
+											<mat-select formControlName="Agent" multiple>
+												<mat-option *ngFor="let a of agentsToFilter" [value]="a">{{ a }}</mat-option>
+											</mat-select>
+										</mat-form-field>
+									</form>
+								</div>
+							</div>
+							<div class="report-table-popup__box">
+								<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
+									<span class="report-table-popup__content-title">סטטוס</span>
+								</div>
+								<div style="float: right; height: 75px">
+									<form [formGroup]="form" style="width: 150px">
+										<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
+											<mat-select formControlName="Status" multiple>
+												<mat-option *ngFor="let s of statusesToFilter" [value]="s">{{ s | taskText : 'likut' }}</mat-option>
+											</mat-select>
+										</mat-form-field>
+									</form>
+								</div>
+							</div>
+						</ng-container>
+					</ng-container>
+					<ng-container *ngIf="isConcentratedReport">
 						<div class="report-table-popup__box">
 							<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-								<span class="report-table-popup__content-title">מלקטים</span>
+								<span class="report-table-popup__content-title">פילטר</span>
 							</div>
-							<div style="float: right; height: 75px">
+							<div style="float: right; height: 75px; width: 150px">
 								<form [formGroup]="form" style="width: 150px">
 									<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
-										<mat-select formControlName="Agent" multiple>
-											<mat-option *ngFor="let a of agentsToFilter" [value]="a">{{ a }}</mat-option>
+										<mat-select formControlName="filterColumn" multiple>
+											<mat-option *ngFor="let s of _likut.filters$ | async" [value]="s">{{ s }}</mat-option>
 										</mat-select>
 									</mat-form-field>
 								</form>
 							</div>
 						</div>
+
 						<div class="report-table-popup__box">
 							<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
-								<span class="report-table-popup__content-title">סטטוס</span>
+								<span class="report-table-popup__content-title">פילטר2</span>
 							</div>
-							<div style="float: right; height: 75px">
+							<div style="float: right; height: 75px; width: 150px">
 								<form [formGroup]="form" style="width: 150px">
 									<mat-form-field color="primary" appearance="fill" dir="rtl" style="transform: translateX(10%) scale(0.6); font-size: 22px">
-										<mat-select formControlName="Status" multiple>
-											<mat-option *ngFor="let s of statusesToFilter" [value]="s">{{ s | taskText : 'likut' }}</mat-option>
+										<mat-select formControlName="filterColumn2" multiple>
+											<mat-option *ngFor="let s of _likut.filters2$ | async" [value]="s">{{ s }}</mat-option>
 										</mat-select>
 									</mat-form-field>
 								</form>
 							</div>
 						</div>
 					</ng-container>
-					<div class="report-table-popup__box" *ngIf="shouldShowAreaColumnInNoStatus">
+
+					<!-- <div class="report-table-popup__box" *ngIf="shouldShowAreaColumnInNoStatus">
 						<div class="report-table-popup__row report-table-popup__row_space-between report-table-popup__row_no-border">
 							<span class="report-table-popup__content-title">אזור</span>
 						</div>
@@ -371,7 +562,7 @@
 								</mat-form-field>
 							</form>
 						</div>
-					</div>
+					</div> -->
 				</div>
 				<div class="report-table-popup__button-wrapper">
 					<button class="report-table-popup__button" [attr.disabled]="dateInvalid ? true : null" [ngClass]="{ darken: dateInvalid }" (click)="handleAdvancedSearch()">הצג תוצאות</button>
@@ -384,21 +575,17 @@
 
 <!-- start clientcard popup -->
 
-<!-- <div class="popup" *ngIf="shouldClientCardPopupShow" style="z-index: 556">
+<div class="popup" *ngIf="shouldClientCardPopupShow" style="z-index: 556">
 	<div class="overlay"></div>
 	<div class="product-detail-popup popup__content fixed">
 		<div class="product-detail__wrapper wrapper2">
 			<div class="product-detail__item overflow" style="padding: 0">
-				<div
-					class="popup__close"
-					(click)="_ss.OneClientInfoDebt = null; shouldClientCardPopupShow = false; document.body.classList.remove('no-scroll')"
-					style="width: 30px; height: 30px; background-color: black; position: fixed"
-				></div>
+				<div class="popup__close" (click)="toggleClientCardPopup()" style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
 				<app-clientcard></app-clientcard>
 			</div>
 		</div>
 	</div>
-</div> -->
+</div>
 
 <!-- end clientcard popup -->
 
@@ -407,7 +594,14 @@
 	<div class="product-detail-add__popup popup__content">
 		<div class="popup__close" (click)="isChangeStatusesPopupConfirmationOpen$.next(false)"></div>
 
-		<h2 style="text-align: center">{{ _text.store.changeStatusConfirmation }}</h2>
+		<h2 style="text-align: center">
+			{{ _text.store.changeStatusConfirmation[0] }}
+			<ng-container [ngSwitch]="popupMode$ | async">
+				<span *ngSwitchCase="'activate'" class="valid-color">לאשר</span>
+				<span *ngSwitchCase="'cancel'" class="invalid-color">למחוק</span>
+			</ng-container>
+			{{ _text.store.changeStatusConfirmation[1] }}
+		</h2>
 		<h4 style="text-align: center">{{ teudaNumsToChangeStatus }}</h4>
 
 		<div class="flex gap justify-align-center">

@@ -1,65 +1,99 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
+import { decompress } from 'lz-string';
 import { NgUpdateService } from 'src/app/services/ng-update.service';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
 import { LikutService, LIKUT_ADMIN_TYPES } from 'src/app/services/likut.service';
 import { MatSelectChange } from '@angular/material/select';
-import { AdminTypes } from 'src/app/Interfaces/users';
+import { AdminTypes, Users } from 'src/app/Interfaces/users';
 import { TruckLoadingService, TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from 'src/app/services/truck-loading.service';
 import { TextService } from 'src/app/services/text.service';
 import { CookieService } from 'ngx-cookie';
-import { fromEvent, interval, mergeMap, Observable, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, EMPTY, finalize, fromEvent, interval, map, mergeMap, Observable, of, startWith, Subject, takeUntil, throwError, timeout } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
 import { TruckLoadingNavigation } from 'src/app/Interfaces/truck-loading';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { B2bService } from 'src/app/services/b2b.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { LikutNavigation } from 'src/app/Interfaces/likut';
-import { TruckDistributionNavigation } from 'src/app/Interfaces/truck-distribution';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
-import { UserService } from 'src/app/services/user.service';
+import { TruckDistributionNavigation, TruckDistributionUsers } from 'src/app/Interfaces/truck-distribution';
+import { KNOWN_ADMIN_TYPES, UserService } from 'src/app/services/user.service';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
-import { TruckOrLikutModes } from '../likut-clients/likut-clients.component';
+import { StorageService } from 'src/app/services/storage.service';
+import { SubAppModes } from '../likut-clients/likut-clients.component';
 import { AppStyleService } from 'src/app/services/app-style.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { CustomerInformationOverrideModalComponent } from './customerInformationPopup.component';
 import { MatDialog } from '@angular/material/dialog';
+import { RallyanceReclamationNavigation } from 'src/app/Interfaces/reclamations';
+import { RALLYANCE_RECLAMATION_APP_PATH } from 'src/app/services/reclamation.service';
+import { CreditCardService } from 'src/app/services/credit-card.service';
+import { DeviceInfoService } from 'src/app/services/device-info.service';
+import { DohotService } from 'src/app/services/dohot.service';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { HomeDeveloperButtonsComponent } from './homeDeveloperButtons.component';
+import { LOGO_TO_DISPLAY } from 'src/startup';
+import { LikutWarehouseService, LIKUT_WAREHOUSE_ADMIN_TYPES } from 'src/app/services/likut-warehouse.service';
+import { DohotBizoimSalesService } from 'src/app/services/dohot-bizoim-sales.service';
+import { LoadingService } from 'src/app/services/loading.service';
+import { icons } from 'src/app/Utility/assets';
+import { LocaleService } from 'src/app/services/locale.service';
+import { LanguageChangeComponent } from './language-change.component';
+import { ProductsService } from '@services/products.service';
+import { LikutScanService } from '@services/likut-scan.service';
+import { FormattedLog } from '@utils/FormattedConsole';
+import { ClientService } from '@services/client.service';
 
+type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
 	selector: 'app-home',
 	templateUrl: './home.component.html',
 	styleUrls: ['./home.component.scss'],
 })
 export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
-	constructor(
-		private _fb: FormBuilder,
-		protected _update: NgUpdateService,
-		protected router: Router,
-		protected _online: OnlineStatusService,
-		protected _likut: LikutService,
-		protected _truckLoading: TruckLoadingService,
-		protected _truckDistribution: TruckDistributionService,
-		protected _text: TextService,
-		protected _cookies: CookieService,
-		protected _util: UtilService,
-		protected _receipts: ReceiptsService,
-		public _b2b: B2bService,
-		private _IDB: IndexedDBService,
-		private _style: AppStyleService,
-		public _alert: AlertService,
-		private dialog: MatDialog,
-	) {
+	_update = inject(NgUpdateService);
+	router = inject(Router);
+	_online = inject(OnlineStatusService);
+	_likut = inject(LikutService);
+	_likutScan = inject(LikutScanService);
+	_truckLoading = inject(TruckLoadingService);
+	_truckDistribution = inject(TruckDistributionService);
+	_text = inject(TextService);
+	_cookies = inject(CookieService);
+	_util = inject(UtilService);
+	_receipts = inject(ReceiptsService);
+	_b2b = inject(B2bService);
+	_user = inject(UserService);
+	_alert = inject(AlertService);
+	_device = inject(DeviceInfoService);
+	_likutWarehouse = inject(LikutWarehouseService);
+	_locale = inject(LocaleService);
+
+	private _loading = inject(LoadingService);
+	private fb = inject(FormBuilder);
+	private _storage = inject(StorageService);
+	private _IDB = inject(IndexedDBService);
+	private _style = inject(AppStyleService);
+	private dialog = inject(MatDialog);
+	private _cc = inject(CreditCardService);
+	private _dohot = inject(DohotService);
+	private bottomSheet = inject(MatBottomSheet);
+	private _dohotBizoimSales = inject(DohotBizoimSalesService);
+	private _products = inject(ProductsService);
+	private _clients = inject(ClientService);
+
+	constructor() {
 		super();
 	}
 
-	protected form = this._fb.nonNullable.group({
+	protected form = this.fb.nonNullable.group({
 		disconnectInput: ['', Validators.required],
 	});
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
 
 	online = navigator.onLine;
 	DocsType;
@@ -72,7 +106,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	Date;
 	DateUpdate = new Date();
 
-	adminTypes = [...TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES, ...LIKUT_ADMIN_TYPES];
+	adminTypes = [...TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES, ...LIKUT_ADMIN_TYPES, ...LIKUT_WAREHOUSE_ADMIN_TYPES, ...KNOWN_ADMIN_TYPES];
 
 	UpdateSystem = false;
 
@@ -98,6 +132,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	ChangeCustNum = false;
 
+	loggedCustomerNumber = this._ss.CustomerInformation?.CustNum;
+
 	resa;
 	erra;
 
@@ -114,6 +150,9 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	Updating = false;
 
 	isProduction = environment.production;
+	isDevelopment = environment.development;
+
+	isNewTruckDistributionTaskPopupOpen$ = new BehaviorSubject(false);
 
 	reportsEndpointsArray = new Array(11).fill(`${this._ss.CustomerInformation?.CustServer}/mobil/reports/dynamic-reports/report`).map((endpoint, i) => endpoint + i + '?checkIfExistsInIndex=true');
 
@@ -124,11 +163,23 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	willNeedToUpdate = false;
 
-	noNewVersion = false;
+	noNewVersion$ = this._update.noNewVersion$;
 	isLikutAppActive = false;
+	isLikutWarehouseActive = false;
 	isTruckModeActive = false;
 	isB2BAgent = false;
 	isB2BAgentNoPricesAndNoParameters = false;
+	isB2BAndCanSeeClientDocuments = false;
+	hasRallyanceReclamation = this._user.isRallyanceReclamator$.value;
+	rallyanceReclamationPath = RALLYANCE_RECLAMATION_APP_PATH;
+	isManagementUser$ = this._user.isManagementUser$.asObservable();
+	managementReportsUserCanSee$ = this._user.reportsDictionaryDisplay$;
+
+	iconDictionary = icons;
+
+	shouldShowWartimeLogo = this._ss.CustomerInformation?.HideWartimeLogo !== '1';
+
+	canSeeB2BReports = false;
 
 	async ngOnInit() {
 		if (!this._user.isLoggedIn()) {
@@ -139,8 +190,21 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.initiateSubscribers();
 		this.setupClickTracker();
 		this._b2b.refreshAdmin();
+		this._dohot.resetAll();
+		this._dohotBizoimSales.cleanup();
+		this._products.cleanup();
 
 		this.Admin = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false });
+
+		// clean b2bsfira
+		localStorage.removeItem('StockTakeNextOrder');
+
+		//clean mfa
+		this._ss.mfaInfo = {
+			agent: '',
+			customerNumber: '',
+			mobilityPassword: '',
+		};
 
 		if (this.Admin && this.Admin.toLowerCase().includes('bi')) {
 			this.isBIUser = true;
@@ -166,16 +230,28 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.refreshAllParameters();
 
 		this._ss.cleanupReports();
+		if (!this._user.isLoggedIn()) {
+			this._storage.clearAllSavedData();
+			this.router.navigate(['login']);
+			return;
+		}
+
+		this._ss.UserNameConnected = this._storage.getAndParseFromStorage('UserName', { parseJSON: false, decompressLZ: false }) as string;
+		this._ss.AgentIdConnected = this._storage.getAndParseFromStorage('AgentId', { parseJSON: false, decompressLZ: false }) as string;
+
+		if (this._ss.CustomerInformation?.HasForceDisconnect === '1' && this._ss.AgentIdConnected) {
+			this._user.initiateUserLoggedStatusCheck();
+		}
 		try {
-			if ('getBattery' in window.navigator) {
-				const navigatoryOverrideForBattery: any = window.navigator;
-				const batteryLevel = await navigatoryOverrideForBattery.getBattery();
+			// samsung browser doesn't support getBattery, even if it is present in navigator. no error, just early return of ngOnInit
+			if (!this._device.isSamsungBrowser$.value || !('getBattery' in window.navigator)) {
+				throw new Error();
+			}
+			const navigatoryOverrideForBattery: any = window.navigator;
+			const batteryLevel = await navigatoryOverrideForBattery.getBattery();
 
-				if (batteryLevel) {
-					this.battery = batteryLevel.level * 100;
-
-					// alert('הסוללה שלך נמוכה, יש להחליף אותה');
-				}
+			if (batteryLevel) {
+				this.battery = batteryLevel.level * 100;
 			}
 		} catch (error) {
 			this.battery = 'לא ניתן לקבל נתונים';
@@ -185,7 +261,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			this._text.store.homeScreenAction = 'התחל בדיקה';
 		}
 
-		this._style.handleSetCSSVariablesBasedOnCustomerParameters();
+		this._style.handleInit();
 
 		const resa = this._storage.doesKeyExistInStorage('res');
 		const erra = this._storage.doesKeyExistInStorage('err');
@@ -200,21 +276,27 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 		if (!this.online) {
 			await new Promise<void>(resolve => {
-				this._ss.checkConnection().subscribe({
-					next: res => {
-						resolve();
-					},
-					error: err => {
-						console.log({ err: err.error });
-						const errReason = err.error || err;
-						const isExpress404ErrorButHasConnection = typeof errReason === 'string' && errReason.includes('Cannot GET');
-						if (isExpress404ErrorButHasConnection) {
-							console.log('online');
-							this.online = true;
-						}
-						resolve();
-					},
-				});
+				this._ss
+					.checkConnection()
+					.pipe(
+						timeout(8000),
+						finalize(() => resolve()),
+					)
+					.subscribe({
+						next: res => {
+							resolve();
+						},
+						error: err => {
+							console.log({ err: err.error });
+							const errReason = err.error || err;
+							const isExpress404ErrorButHasConnection = typeof errReason === 'string' && errReason.includes('Cannot GET');
+							if (isExpress404ErrorButHasConnection) {
+								console.log('online');
+								this.online = true;
+							}
+							resolve();
+						},
+					});
 			});
 		}
 
@@ -264,8 +346,17 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			console.log(this._ss.biUserAvailableReports);
 		}
 
+		if (this._likutWarehouse.isLikutWarehouseAppActive$.value) {
+			this._likutWarehouse.updateButtons();
+		}
+
+		if (this._likutWarehouse.isLikutWarehouseAppActive$.value) {
+			this._likutWarehouse.updateButtons();
+		}
+
 		if (this._storage.doesKeyExistInStorage('lastupdate')) {
 			this.Date = this._storage.getAndParseFromLocalstorage('lastupdate');
+
 			this.datedate = this.Date.toString().slice(0, 10);
 			this.datetime = this.Date.toString().slice(11, 20);
 
@@ -288,14 +379,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 						await this._storage.storeLocalDBUpdate('GroupName', this.GroupName);
 
-						let method = this._ss.GetAllClients();
-
-						if (this._likut.isMekabel) {
-							method = this._ss.getLikutMekabelSuppliers();
-						}
-
-						method.subscribe(
-							async res => {
+						this._clients.getAllClientMethod().subscribe(
+							res => {
 								this.AllClients = res;
 								this.AllClients = this.AllClients.recordset;
 
@@ -304,6 +389,13 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 								if (!this.AllClients || res === 'RequestError' || res === 'ConnectionError') {
 									this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('clients');
 									return;
+								}
+
+								if (this._ss.CustomerInformation.CustomVAT) {
+									FormattedLog.log({ area: 'home', message: 'CustomerInformation.CustomVAT detected - manually changing VAT for all clients' });
+									for (const client of this.AllClients) {
+										if (client.CustVat) client.CustVat = this._ss.CustomerInformation.CustomVAT;
+									}
 								}
 
 								await this._storage.storeLocalDBUpdate('Updating', true);
@@ -351,13 +443,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 					await this._storage.storeLocalDBUpdate('GroupName', this.GroupName);
 
-					let method = this._ss.GetAllClients();
-
-					if (this._likut.isMekabel && !this._ss.isLocalhost) {
-						method = this._ss.getLikutMekabelSuppliers();
-					}
-
-					method.subscribe({
+					this._clients.getAllClientMethod().subscribe({
 						next: async (res: any) => {
 							this.AllClients = res.recordset;
 
@@ -366,6 +452,13 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 							if (!this.AllClients || res === 'RequestError' || res === 'ConnectionError') {
 								this.refreshLastUpdateLocalstorageAndAlertUserAfterFail('clients');
 								return;
+							}
+
+							if (this._ss.CustomerInformation.CustomVAT) {
+								FormattedLog.log({ area: 'home', message: 'CustomerInformation.CustomVAT detected - manually changing VAT for all clients' });
+								for (const client of this.AllClients) {
+									if (client.CustVat) client.CustVat = this._ss.CustomerInformation.CustomVAT;
+								}
 							}
 
 							await this._storage.storeLocalDBUpdate('Updating', true);
@@ -403,6 +496,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	async changeAdminStatus(string: AdminTypes) {
 		await this._storage.storeLocalDBUpdate('Admin', string, { stringify: false });
 		this.Admin = string;
+		this._user.isAdmin$.next(string && string.toLowerCase().includes('true'));
 	}
 
 	async deleteAndReload() {
@@ -417,13 +511,20 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		location.reload();
 	}
 
-	handleTruckOrLikutNavigation(options: LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation) {
+	handleSubAppNavigation(options: SubAppNavigation) {
 		const { mode, route } = options;
 		if (route.includes('/')) {
 			this.router.navigate([mode, ...route.split('/')]);
 			return;
 		}
 		this.router.navigate([mode, route]);
+	}
+	handleSfiraNavigation(route: string) {
+		this.router.navigate(['likut', route, 'sfira']);
+	}
+
+	handleNavigateToAdminDashboard() {
+		this.router.navigate(['mobilitydashbord']);
 	}
 
 	deleteLocalstorageAfterFetchingAllClients() {
@@ -451,7 +552,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	async updateCustomerInformation() {
 		return await new Promise<void>(resolve => {
-			this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).subscribe({
+			this._ss.GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum, bypassMFA: true }).subscribe({
 				next: (res: any) => {
 					console.log('got custinfo');
 					const custinfo = res.recordset;
@@ -501,15 +602,24 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	async handleGetAllClients() {
-		return await new Promise<void>(resolve => {
-			this._ss.GetAllClients().subscribe({
-				next: async (res: any) => {
+		return new Promise<void>(resolve => {
+			this._clients.getAllClientMethod().subscribe({
+				next: async res => {
 					if (res && res !== 'RequestError' && res !== 'ConnectionError') {
 						if (!res.recordset?.length) {
 							alert('לא התקבלו לקוחות');
 							this.ShowOptions = true;
+
 							return resolve();
 						}
+
+						if (this._ss.CustomerInformation.CustomVAT) {
+							FormattedLog.log({ area: 'home', message: 'CustomerInformation.CustomVAT detected - manually changing VAT for all clients' });
+							for (const client of res.recordset) {
+								if (client.CustVat) client.CustVat = this._ss.CustomerInformation.CustomVAT;
+							}
+						}
+
 						this.AllClients = res.recordset;
 
 						this.determineWhetherShouldShowSuppliersButton();
@@ -518,12 +628,14 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 						setTimeout(() => {
 							this.ShowOptions = true;
+
 							resolve();
 						}, 500);
 					} else {
 						alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
 						setTimeout(() => {
 							this.ShowOptions = true;
+
 							resolve();
 						}, 500);
 					}
@@ -533,6 +645,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 					setTimeout(() => {
 						this.ShowOptions = true;
+
 						resolve();
 					}, 500);
 				},
@@ -630,8 +743,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this._ss.closeMenu();
 		this.Loading = true;
 
-		this._ss.GetCustInfo(this._ss.CustomerInformation.CustNum).subscribe(
-			(res: any) => {
+		this._ss.GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum, bypassMFA: true }).subscribe(
+			res => {
 				this.Loading = false;
 
 				// TODO Bring back this logic after testing
@@ -720,6 +833,11 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		}, 50);
 	}
 
+	markNextOrderAsStockTakeAndMoveToClients() {
+		localStorage.setItem('StockTakeNextOrder', '1');
+		this.MoveToClients();
+	}
+
 	handleNavigateToClientsPage(path: 'clients' | 'suppliers' = 'clients') {
 		const route = ['clients'];
 		if (path === 'suppliers' || this.isMovingToSuppliers) {
@@ -801,12 +919,65 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	async UpdateDb() {
 		if (this._ss.burgerMenu) this.showHideMenu();
+		if (this._likutWarehouse.isLikutWarehouseAppActive$.value) {
+			this._loading.changeLoadingStatuses({ isLoading: true });
+			try {
+				await this.updateCustomerInformation();
+				await this._likutWarehouse.forceUpdateRemoteDB();
+				await new Promise<void>(resolve => {
+					const agentId = localStorage.getItem('AgentId');
+					const password = localStorage.getItem('Password');
+
+					if (!agentId || !password) return resolve();
+
+					this._ss
+						.loginService(agentId, password)
+						.pipe(catchError(() => throwError(() => resolve())))
+						.subscribe(async res => {
+							if (res === 'ConnectionError' || res === 'RequestError' || !res.recordset.length) {
+								return resolve();
+							}
+
+							const verifiedUser = res.recordset[0];
+
+							this._ss.UserNameConnected = verifiedUser.UserName;
+							this._ss.AgentIdConnected = verifiedUser.AgentID;
+
+							localStorage.setItem('HasMultipleCompanys', verifiedUser.AgentExtra2);
+							localStorage.setItem('UserName', verifiedUser.UserName);
+							localStorage.setItem('SeeTotalPrice', verifiedUser.AgentExtra1);
+							localStorage.setItem('OrderStatus', verifiedUser.AgentPhoneMobile);
+							localStorage.setItem('Admin', verifiedUser.Admin);
+							localStorage.setItem('HasMainGroup', String(verifiedUser.HasMainGroup));
+							localStorage.setItem('IsHistFirst', String(verifiedUser.IsHistFirst));
+							localStorage.setItem('hazaon', String(verifiedUser.hazaon));
+							localStorage.setItem('ordon', String(verifiedUser.ordon));
+							localStorage.setItem('reton', String(verifiedUser.reton));
+							localStorage.setItem('ShowProfit', String(verifiedUser.ShowProfit));
+							localStorage.setItem('AddProduct', String(verifiedUser.AddProduct));
+							localStorage.setItem('CustNum', String(verifiedUser.CustNum));
+							localStorage.setItem('IgnorMinPrice', String(verifiedUser.IgnorMinPrice));
+
+							if (verifiedUser.Email) {
+								localStorage.setItem('AgentEmail', verifiedUser.Email);
+								this._user.updateEmail(verifiedUser.Email);
+							}
+
+							resolve();
+						});
+				});
+			} catch (error) {}
+			this._loading.changeLoadingStatuses({ isLoading: false });
+			return;
+		}
+
+		// await this.handleGetAllClients();
 		this._storage.removeLocalDBUpdate('lastupdate');
 		await this._storage.storeLocalDBUpdate('Updating', true);
 		const likut = this._likut.isLikutAppActiveWithAlternateRoutes$.value;
 		const trucks = this._truckLoading.isTruckLoadingOrTruckDistributionAppsActive$.value;
 		if (likut || trucks) {
-			let path: TruckOrLikutModes;
+			let path: SubAppModes;
 			if (likut) path = 'likut';
 			if (this._truckLoading.canStartDistribution) path = 'truck-distribution';
 			if (this._truckLoading.canStartLoading) path = 'truck-loading';
@@ -817,7 +988,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	setCookies() {
-		this._cookies.put('skipPassword', 'true', { domain: 'mobilityltd.net' });
+		const domain = environment.production ? 'mobilityltd' : 'localhost';
+		this._cookies.put('skipPassword', 'true', { domain });
 		this.logCookies();
 	}
 
@@ -837,22 +1009,31 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	navigateToVanSalePrints() {
+		this.router.navigate(['van-sale-prints']);
+	}
+
 	refreshAllParameters() {
 		this.refreshCustomerParameters();
 		this.refreshServicesParameters();
 		this._user.refreshUserParams();
 		this._alert.refreshAlertsParams();
+		this._cc.refreshParameters();
+		this._likutWarehouse.updateParameters();
 	}
 
 	refreshCustomerParameters() {
 		this.populateHideReportBlockedPaths();
 
 		this.determineWhetherShouldShowSuppliersButton();
+
+		this._text.refreshCustomerParameters();
 	}
 
 	refreshServicesParameters() {
 		this._truckDistribution.init();
 		this._likut.handleLikutInit();
+		this._likutScan.init();
 
 		this._truckLoading.resetTruckLoadingState();
 		this._truckLoading.handleTruckLoadingInit();
@@ -870,6 +1051,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 			this.showClientsButton = Suppliers !== '2' || !!this.AllClients.filter(ac => !ac.CE4 || !ac.CE4.toLowerCase().includes('supplier')).length;
 		}
+	}
+
+	openLanguageSelectionPopup() {
+		this.dialog.open(LanguageChangeComponent);
 	}
 
 	// downloadImage(src,filename){
@@ -900,8 +1085,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	private setupClickTracker() {
 		let clickCount = 0;
-		const CLICK_THRESHOLD = 12;
-		const TIME_INTERVAL = 400;
+		const CLICK_THRESHOLD = 14;
+		const TIME_INTERVAL = 1600;
 
 		const click$ = fromEvent(this.clickToLogoutElement.nativeElement, 'click');
 
@@ -912,10 +1097,12 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 					if (clickCount >= CLICK_THRESHOLD) {
 						this.LoggoutPop = true;
 
-						this._storage.clearAllSavedData();
-						setTimeout(() => {
-							window.location.reload();
-						}, 1000);
+						this._storage.clearAllSavedData().then(() => {
+							setTimeout(() => {
+								window.location.reload();
+							}, 500);
+						});
+						return EMPTY;
 					}
 					return interval(TIME_INTERVAL).pipe(takeUntil(click$));
 				}),
@@ -960,49 +1147,31 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		this.showLogoutPopup = value;
 	}
 
-	async clearCache() {
-		caches
-			.keys()
-			.then(async function (names) {
-				let bool = false;
-				for (let name of names) {
-					if (name.includes('images:cache') || name.includes('images:age')) {
-						const cache = await caches.open(name);
-						const allImagesCaches = await cache.keys();
-						for (const image of allImagesCaches) {
-							await cache.delete(image);
-						}
-						bool = true;
-					}
-				}
-				if (!bool) {
-					throw 'no images found';
-				}
-			})
-			.then(() => {
-				alert('images cache cleared!');
-			})
-			.catch(err => {
-				alert('error occured');
-				console.log(err);
-			});
-	}
-
 	initiateSubscribers() {
-		this.pipeADestroyer(this._update.noNewVersion$).subscribe(value => {
-			this.noNewVersion = value;
-		});
 		this.pipeADestroyer(this._likut.isLikutAppActive$).subscribe(value => {
 			this.isLikutAppActive = value;
 		});
+		this.pipeADestroyer(this._likutWarehouse.isLikutWarehouseAppActive$).subscribe(value => {
+			this.isLikutWarehouseActive = value;
+		});
+
 		this.pipeADestroyer(this._truckLoading.isTruckLoadingOrTruckDistributionAppsActive$).subscribe(value => {
 			this.isTruckModeActive = value;
 		});
 		this.pipeADestroyer(this._b2b.isB2BAgent$).subscribe(value => {
 			this.isB2BAgent = value;
+			const B2BOptions = this._ss.CustomerInformation?.B2BOptions;
+			const B2BCanSeeMismachim = this._ss.CustomerInformation?.B2BCanSeeMismachim;
+			if (B2BOptions) {
+				this.canSeeB2BReports = B2BOptions.includes('2');
+			}
+			this.canSeeB2BReports ||= B2BCanSeeMismachim === '1';
 		});
 		this.pipeADestroyer(this._b2b.isB2BAgentNoPricesAndNoParameters$).subscribe(value => {
 			this.isB2BAgentNoPricesAndNoParameters = value;
+		});
+		this.pipeADestroyer(this._user.isRallyanceReclamator$).subscribe(value => {
+			this.hasRallyanceReclamation = value;
 		});
 	}
 
@@ -1017,5 +1186,13 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			// width: '250px',
 			data: customerInformation,
 		});
+	}
+
+	openBottomSheet() {
+		this.bottomSheet.open(HomeDeveloperButtonsComponent);
+	}
+
+	navigateToUserReport(path: string) {
+		this.router.navigate([path]);
 	}
 }

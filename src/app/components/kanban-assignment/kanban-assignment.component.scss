@@ -1,14 +1,25 @@
 @use '../../../variables' as *;
 @use '../../../mixins' as *;
 
+* {
+	user-select: none;
+}
+
 .dashboard-tables {
 	margin-top: 152px;
 
 	&__wrapper {
 		cursor: grab;
 
+		&:has(.flip) {
+			cursor: unset;
+		}
+
 		&:active {
 			cursor: grabbing;
+			&:has(.flip) {
+				cursor: unset;
+			}
 			&:has(.cdk-drop-list-dragging) {
 				cursor: move;
 			}
@@ -1732,6 +1743,7 @@ section.sticky-headers {
 	margin: 0 25px 25px 0;
 	display: inline-block;
 	vertical-align: top;
+	transition: all 0.2s ease-in-out;
 
 	// &:last-of-type {
 	// 	padding-left: 50px;
@@ -1745,6 +1757,7 @@ section.sticky-headers {
 	border-radius: 4px;
 	overflow: hidden;
 	display: block;
+	transition: all 0.2s ease-in-out;
 }
 
 .example-box {
@@ -1810,4 +1823,10 @@ section.sticky-headers {
 
 .scrollable {
 	overflow-x: scroll;
+}
+
+.flip {
+	transform: rotateX(180deg);
+	// & .cdk-drag-preview {
+	// 	cursor: initial;
 }

@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { BaseComponent } from '../base-component/base.component';
@@ -6,7 +7,15 @@ import { environment } from 'src/environments/environment';
 import { AgentGviaService } from 'src/app/services/agent-gvia.service';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { VisitsService } from 'src/app/services/visits.service';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
+import { icons } from 'src/app/Utility/assets';
+import { DohotService } from 'src/app/services/dohot.service';
+import { LOGO_TO_DISPLAY } from 'src/startup';
+import { Subject } from 'rxjs';
+import { LikutService } from 'src/app/services/likut.service';
+import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
+import { FormattedLog } from 'src/app/Utility/FormattedConsole';
+import { DohotBizoimSalesService } from 'src/app/services/dohot-bizoim-sales.service';
+import { GENERAL_BAD_REQUEST } from '@utils/constants-http';
 import { UserService } from 'src/app/services/user.service';
 
 @Component({
@@ -14,8 +23,18 @@ import { UserService } from 'src/app/services/user.service';
 	templateUrl: './admin.component.html',
 	styleUrls: ['./admin.component.scss'],
 })
-export class AdminComponent extends BaseComponent implements OnInit {
-	constructor(public router: Router, public _fb: FormBuilder, private _agentGvia: AgentGviaService, public _receipts: ReceiptsService, private _visits: VisitsService) {
+export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
+	router = inject(Router);
+	_receipts = inject(ReceiptsService);
+	_likut = inject(LikutService);
+	_likutWarehouse = inject(LikutWarehouseService);
+
+	private _agentGvia = inject(AgentGviaService);
+	private _visits = inject(VisitsService);
+	private _dohot = inject(DohotService);
+	private _dohotBizoimSales = inject(DohotBizoimSalesService);
+
+	constructor() {
 		super();
 	}
 
@@ -24,32 +43,41 @@ export class AdminComponent extends BaseComponent implements OnInit {
 	public online;
 	public ShowCompanys;
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
 
 	windowWidth = innerWidth;
 
-	hasAgentSalesProductsQuantitiesDates = false;
-
-	hasAgentSalesOrdersQuantitiesDates = false;
-
-	hasBrandsTablesAndQuery = false;
-
-	hasInvoiceQuery = false;
-
-	hasUndeliveredEndpoint = false;
-
-	hasAllocations = false;
-
 	hasAgentGvia = this._agentGvia.hasAgentGvia;
 
-	hasAlerts = false;
+	hasSpecials = ['1', '2', '3'].includes(this._ss.CustomerInformation.HasSpecials);
 
-	hasConcentratedSales = false;
+	adminReportsAvailable = this._ss.adminReportsAvailable;
 
-	hasBikurimPlannedVsUnplanned = this._ss.CustomerInformation.VisitsPlannedVsUnplanned === '1';
+	hiddenReports: Record<string, boolean> = {};
 
-	hasSpecials = false;
+	readonly hasBikurimPlannedVsUnplanned = this._ss.CustomerInformation.VisitsPlannedVsUnplanned === '1';
 
+	readonly hasMustIncludeProducts = this._ss.CustomerInformation.MustIncludeProducts === '1';
+
+	readonly hasTeudotForConfirm = this._ss.CustomerInformation.EditTeuda === '3';
+
+	readonly canGenerateTemporaryPassword = this._ss.CustomerInformation.TemporaryPassword === '1';
+
+	hasClientGroupsSalesReport = this._ss.CustomerInformation.ClientGroupsSalesReport === '1';
+
+	readonly hasReceipts = this._receipts.hasReceipts;
+
+	readonly isDevelopment = environment.development;
+
+	alternativeAdminLayoutItems: { path: string; text: string; icon: keyof typeof icons }[] = [
+		{ path: 'admin-reports-company', text: 'דוחות חברה' },
+		{ path: 'mobilitydashbord', text: 'ניהול הזמנות' },
+		{ path: 'dohot-lekohot-hovot-admin', text: 'ריכוז חובות' },
+		{ path: 'admin-manage-company', text: 'ניהול חברה' },
+	].map(item => ({ ...item, icon: 'performence' }));
+
+	// TODO instead of fetching on every entry, fetch once and store in service in case value is type 'null'
+	// Also, reset state when refreshing customer information.
 	endpointArray = [
 		'/mobil/reports/get-agent-sales',
 		'/mobil/reports/get-agent-orders',
@@ -59,9 +87,21 @@ export class AdminComponent extends BaseComponent implements OnInit {
 		'/mobil/user/adminhistory-undelivered/1',
 		'/mobil/alerts',
 		'/mobil/reports/get-concentrated-sales-per-agents',
+		'/mobil/reports/get-yaad-gvia/admin',
+		'/mobil/reports/maslul/client-walk-order',
+		'/mobil/reports/not-fulfilled',
 	];
 
+	destroy$ = new Subject<void>();
+
 	async ngOnInit() {
+		// if (environment.development) {
+		// 	FormattedLog.log({ area: 'AdminComponent', message: 'Setting hasClientGroupsSalesReport to true in development mode' });
+		// 	this.hasClientGroupsSalesReport = true;
+		// }
+
+		this._dohotBizoimSales.cleanup();
+
 		window.scrollTo(0, 0);
 
 		if (!this.hasAgentGvia) {
@@ -74,7 +114,7 @@ export class AdminComponent extends BaseComponent implements OnInit {
 		}
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (!this._ss.CustomerInformation) {
+		if (!this._ss.CustomerInformation || localStorage.getItem('UserName') === null || localStorage.getItem('AgentId') === null) {
 			this.router.navigate(['login']);
 			return;
 		}
@@ -90,48 +130,77 @@ export class AdminComponent extends BaseComponent implements OnInit {
 
 		this._receipts.refreshReceiptsParameters();
 		this._visits.resetAll();
+		this._dohot.resetAll();
+		this.populateHiddenReports();
+
+		// if (environment.development) {
+		// 	this.hasYaadGvia = true;
+		// 	return;
+		// }
 
 		const fetchArray = this.endpointArray.map(endpoint => fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`));
 
 		// if agentGvia false, doesn't reach last part of array
-		Promise.allSettled(fetchArray).then(([getAgentSales, getAgentSalesOrders, hasBrands, dailyInvoices, allocations, undelivered, alerts, concentrated, agentGvia]) => {
-			// console.log([getAgentSales, hasBrands, dailyInvoices, allocations, undelivered, alerts, concentrated, agentGvia]);
-			if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === 400) this.hasAgentSalesProductsQuantitiesDates = true;
-			if (getAgentSalesOrders.status === 'fulfilled' && getAgentSalesOrders.value.status === 400) this.hasAgentSalesOrdersQuantitiesDates = true;
-			if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.hasBrandsTablesAndQuery = true;
-			if (dailyInvoices.status === 'fulfilled' && dailyInvoices.value.status === 400) this.hasInvoiceQuery = true;
-			if (undelivered.status === 'fulfilled' && undelivered.value.ok) this.hasUndeliveredEndpoint = true;
-			if (concentrated.status === 'fulfilled' && concentrated.value.ok) this.hasConcentratedSales = true;
+		Promise.allSettled(fetchArray).then(
+			([getAgentSales, getAgentSalesOrders, hasBrands, dailyInvoices, allocations, undelivered, alerts, concentrated, yaadGvia, clientWalkOrder, notFulfilled, agentGvia]) => {
+				if (getAgentSales.status === 'fulfilled' && getAgentSales.value.status === GENERAL_BAD_REQUEST) this.adminReportsAvailable.agentSalesProductsQuantitiesDates = true;
+				if (getAgentSalesOrders.status === 'fulfilled' && getAgentSalesOrders.value.status === GENERAL_BAD_REQUEST) this.adminReportsAvailable.agentSalesOrdersQuantitiesDates = true;
+				if (hasBrands.status === 'fulfilled' && hasBrands.value.ok) this.adminReportsAvailable.brandsTablesAndQuery = true;
+				if (dailyInvoices.status === 'fulfilled' && dailyInvoices.value.status === GENERAL_BAD_REQUEST) this.adminReportsAvailable.invoiceQuery = true;
+				if (undelivered.status === 'fulfilled' && undelivered.value.ok) this.adminReportsAvailable.undeliveredEndpoint = true;
+				if (concentrated.status === 'fulfilled' && concentrated.value.ok) this.adminReportsAvailable.concentratedSales = true;
 
-			if (allocations.status === 'fulfilled' && allocations.value.ok) {
-				allocations.value.json().then(bod => {
-					if (bod.recordset[0] && bod.recordset[0].res === 1) {
-						this.hasAllocations = true;
-					}
-				});
-			}
+				if (allocations.status === 'fulfilled' && allocations.value.ok) {
+					allocations.value.json().then(bod => {
+						if (bod.recordset?.[0]?.res === 1) {
+							this.adminReportsAvailable.allocations = true;
+						}
+					});
+				}
 
-			if (agentGvia && agentGvia.status === 'fulfilled' && agentGvia.value.ok) {
-				agentGvia.value.json().then(bod => {
-					if (bod.recordset[0] && bod.recordset[0].res === 1) {
-						this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
-					}
-				});
-			}
-			if (!environment.production) {
-				this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
-			}
+				if (agentGvia && agentGvia.status === 'fulfilled' && agentGvia.value.ok) {
+					agentGvia.value.json().then(bod => {
+						if (bod.recordset?.[0]?.res === 1) {
+							this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
+						}
+					});
+				}
+				// if (!environment.production) {
+				// 	this.hasAgentGvia = this._agentGvia.hasAgentGvia = true;
+				// }
 
-			if (alerts.status === 'fulfilled' && alerts.value.ok) {
-				alerts.value.json().then(bod => {
-					if (bod.recordset[0] && bod.recordset[0].res === 1) {
-						this.hasAlerts = true;
-					}
-				});
-			}
-		});
+				if (alerts.status === 'fulfilled' && alerts.value.ok) {
+					alerts.value.json().then(bod => {
+						if (bod.recordset?.[0]?.res === 1) {
+							this.adminReportsAvailable.alerts = true;
+						}
+					});
+				}
 
-		this.hasSpecials = ['1', '2', '3'].includes(this._ss.CustomerInformation.HasSpecials);
+				if (yaadGvia.status === 'fulfilled' && yaadGvia.value.ok) {
+					yaadGvia.value.json().then(bod => {
+						if (bod.recordset?.[0]?.res === 1) {
+							this.adminReportsAvailable.yaadGvia = true;
+						}
+					});
+				}
+
+				if (clientWalkOrder.status === 'fulfilled' && clientWalkOrder.value.ok) {
+					clientWalkOrder.value.json().then(bod => {
+						if (bod.recordset?.[0]?.res === 1) {
+							this.adminReportsAvailable.clientWalkOrder = true;
+						}
+					});
+				}
+				if (notFulfilled.status === 'fulfilled' && notFulfilled.value.ok) {
+					notFulfilled.value.json().then(bod => {
+						if (bod.recordset?.[0]?.res === 1) {
+							this.adminReportsAvailable.notFulfilled = true;
+						}
+					});
+				}
+			},
+		);
 
 		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false }) as string;
 
@@ -153,32 +222,14 @@ export class AdminComponent extends BaseComponent implements OnInit {
 		}
 	}
 
-	public MoveToClients() {
-		this.router.navigate(['clients']);
-	}
-
-	public BackToHome() {
-		this.router.navigate(['home']);
+	ngOnDestroy(): void {
+		console.clear();
+		this.destroy$.next();
+		this.destroy$.complete();
 	}
 
 	public BackToDohot() {
 		history.back();
-	}
-
-	public MoveToDashbord() {
-		this.router.navigate(['mobilitydashbord']);
-	}
-
-	public MoveToadminbizoahevra() {
-		this.router.navigate(['admin-bizoa-hevra']);
-	}
-
-	public MoveToadminbizoaazmanot() {
-		this.router.navigate(['admin-bizoa-azmanot']);
-	}
-
-	public MoveToadmindohotproducts() {
-		this.router.navigate(['admin-dohot-products']);
 	}
 
 	public CompanyChoosen(company) {
@@ -193,7 +244,11 @@ export class AdminComponent extends BaseComponent implements OnInit {
 		this.HasMultiplleCompanysPop = false;
 	}
 
-	navigateAdminGoals(to: 'agents' | 'clients') {
+	navigateAdminGoals(to: 'agents' | 'clients' | 'groups' | 'groups-report') {
+		if (to.includes('report')) {
+			this.router.navigate(['admin-goals-report'], { queryParams: { type: to.split('-')[0] } });
+			return;
+		}
 		this.router.navigate(['admin-goals'], { queryParams: { type: to } });
 	}
 
@@ -220,6 +275,16 @@ export class AdminComponent extends BaseComponent implements OnInit {
 			}
 		} else {
 			this.router.navigate([navPath]);
+		}
+	}
+
+	private populateHiddenReports() {
+		if (!this._ss.CustomerInformation.HiddenAdminReports || this._ss.CustomerInformation.HiddenAdminReports === '0') return;
+
+		const hiddenReports = this._ss.CustomerInformation.HiddenAdminReports.split('_');
+
+		for (const report of hiddenReports) {
+			this.hiddenReports[report] = true;
 		}
 	}
 }

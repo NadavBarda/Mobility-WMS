@@ -1,0 +1,25 @@
+component: AllSpecials[]
+global state: {...allSpecials, ...allSpecialsInCart, ...allSpecialsInCartIntermediates}
+
+special clicked:
+	if (SpecialType === 4)
+		relevantFathers = AllFathers[specialID]
+
+		component: relevantFathers[]
+		component state: {...allSpecialsInCart[specialID], ...intermediateFatherQuantitiesBeforeAddToCart}
+
+		(needs to fill every father with quantity)
+		father clicked:
+			relevantSons = relevantFathers[FatherID]
+
+			component: relevantSons
+			state: {...allSpecialsInCart[specialID][FatherID], ...intermediateSonQuantitiesBeforeAddToCartAndBeforeAddToFather}
+
+			(needs to fill component to match quantity of father)
+			(calculate quantity * ItemPack)
+			(can't go over Stock)
+	else
+		handle regularily with existing logic		
+
+
+

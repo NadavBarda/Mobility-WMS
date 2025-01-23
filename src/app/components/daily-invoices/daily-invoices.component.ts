@@ -1,6 +1,5 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
-import { DateAdapter } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject, Subject, Subscription, takeUntil } from 'rxjs';
 import { Invoices, InvoicesDisplay, InvoicesDisplay2 } from 'src/app/Interfaces/invoices';
@@ -14,20 +13,16 @@ import { UserService } from 'src/app/services/user.service';
 	styleUrls: ['./daily-invoices.component.scss'],
 })
 export class DailyInvoicesComponent implements OnInit, OnDestroy {
-	constructor(
-		private _user: UserService,
-		private _storage: StorageService,
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		private _date: DateAdapter<any, 'he-IL'>, //  private _acr:ActivatedRoute,
-	) {}
+	_ss = inject(StoreService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	constructor(private _user: UserService, private _storage: StorageService) {}
 
 	public AdminSeeAgents;
 	public AgentPerDate;
 	public AgentPerDateOne;
 	public AdminSeeAgentsMain;
-	public form = this._fb.group({
+	public form = this.fb.group({
 		from: [Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')],
 		to: [Intl.DateTimeFormat('en-IL', { year: 'numeric', month: 'numeric', day: 'numeric' }).format(new Date()).split('/').reverse().join('-')],
 	});
@@ -152,15 +147,8 @@ export class DailyInvoicesComponent implements OnInit, OnDestroy {
 			this.invoicesDisplay
 				.filter(invoice => invoice.date.toString().slice(0, 10) === date)
 				.reduce((acc, invoice) => {
-					if (!acc[invoice.agent]) {
-						acc[invoice.agent] = {};
-						acc[invoice.agent].sum = 0 + invoice.sum;
-						acc[invoice.agent].date = invoice.date.toString().slice(0, 10).split('-').reverse().join('/');
-						acc[invoice.agent].agent = invoice.agent;
-						acc[invoice.agent].agentname = invoice.agentname;
-					} else {
-						acc[invoice.agent].sum += invoice.sum;
-					}
+					acc[invoice.agent] ||= { sum: 0, date: invoice.date.toString().slice(0, 10).split('-').reverse().join('/'), agent: invoice.agent, agentname: invoice.agentname };
+					acc[invoice.agent].sum += invoice.sum;
 					return acc;
 				}, {}),
 		);

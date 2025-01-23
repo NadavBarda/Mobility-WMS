@@ -1,10 +1,14 @@
-import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, OnDestroy, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormBuilder, Validators } from '@angular/forms';
-import { distinctUntilChanged, Subject, takeUntil } from 'rxjs';
+import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
+import { decompress } from 'lz-string';
+// import jspdf from 'jspdf';
+// import html2canvas from 'html2canvas';
+import { BehaviorSubject, debounceTime, distinctUntilChanged, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
+import { NewReceiptBodyWithClientName, TReceiptSQLResponse } from '@interfaces/new-receipt-body';
 import { StorageService } from 'src/app/services/storage.service';
 import { UserService } from 'src/app/services/user.service';
 
@@ -14,50 +18,47 @@ import { UserService } from 'src/app/services/user.service';
 	styleUrls: ['./dashboard-receipts.component.scss'],
 })
 export class DashboardReceiptsComponent implements OnInit, OnDestroy {
-	constructor(
-		private _user: UserService,
-		private _storage: StorageService,
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		public _receipts: ReceiptsService,
-		private _acr: ActivatedRoute,
-	) {}
+	_ss = inject(StoreService);
+	_receipts = inject(ReceiptsService);
+	private acr = inject(ActivatedRoute);
+	private fb = inject(FormBuilder);
+	private router = inject(Router);
+	constructor(private _user: UserService, private _storage: StorageService) {}
 
 	minDate = new Date();
 
-	public form = this._fb.group({
+	form = this.fb.group({
 		Search: [''],
 		FromDate: ['', Validators.required],
 		ToDate: ['', [Validators.required, Validators.min(this.minDate.getTime())]],
 		Agent: [null],
 		Status: [null],
 	});
-	public Teudot;
+	Teudot;
 	teudotOriginalResponse;
-	public AllTeudotReset;
-	public TeudotEach;
-	public TeudotEachString;
-	public Main = true;
-	public Each = false;
-	public Last = false;
-	public Loading = true;
-	public LoadingSeeTeuda = false;
-	public SeeTeudaLoaded = false;
-	public Agents;
-	public TeudotTableEach;
-	public LoaingConfirm = false;
-	public TotalArrayChecked = 0;
-	public TotalArray = 0;
-	public ArrayChecked = [];
-	public HasMultipleCompanys;
-	public SeeTrucks = '0';
-	public Admin;
-	public LocalSaveTrucksSent = [];
-	public LocalSaveTrucksSentHelp;
+	AllTeudotReset;
+	TeudotEach;
+	TeudotEachString;
+	Main = true;
+	Each = false;
+	Last = false;
+	Loading = true;
+	LoadingSeeTeuda = false;
+	SeeTeudaLoaded = false;
+	Agents;
+	TeudotTableEach;
+	LoaingConfirm = false;
+	TotalArrayChecked = 0;
+	TotalArray = 0;
+	ArrayChecked = [];
+	HasMultipleCompanys;
+	SeeTrucks = '0';
+	Admin;
+	LocalSaveTrucksSent = [];
+	LocalSaveTrucksSentHelp;
 
-	public AgentsForAdminArray;
-	public FilterTeudot = [];
+	AgentsForAdminArray;
+	FilterTeudot = [];
 
 	receipts: any[] = [];
 
@@ -76,9 +77,6 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 
 	showFilterPopup = false;
 
-	// Doc: Set<string> = new Set();
-	// DocArr = [];
-
 	AgentSet: Set<string> = new Set();
 	AgentArray = [];
 
@@ -89,19 +87,17 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 
 	allClients: AllClients[] = [];
 
-	scrollY = 0;
-
 	history = history;
 
 	isAdmin = !location.pathname.includes('agent');
 
 	isReceiptPopupOpen = false;
 
-	selectedReceipt: any;
+	selectedReceipt: (TReceiptSQLResponse & { hasPicture: string })[];
 
 	// @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
-	ngOnInit() {
+	ngOnInit(): void {
 		this._ss.OneClientInfoDebt = null;
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -124,10 +120,15 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		const clients = localStorage.getItem('AllClients');
+
+		if (clients) {
+			this.allClients = JSON.parse(decompress(clients));
+		}
+
 		this._receipts.refreshReceiptsParameters();
 
 		this._ss.CustNum = this._storage.getAndParseFromLocalstorage('CustNum', { parseJSON: false }) ?? this._ss.CustNum;
-
 
 		window.scrollTo(0, 0);
 
@@ -236,20 +237,26 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 
 	shouldClientCardPopupShow = false;
 
-	openClientCardPopup(teuda) {
-		this.scrollY = scrollY;
+	openClientCardPopup(teuda: NewReceiptBodyWithClientName | NewReceiptBodyWithClientName[]) {
+		const top = scrollY;
 
-		const client = this.allClients.find(ac => ac.Client_Name == teuda.Client_Name);
+		const clientName = Array.isArray(teuda) ? teuda[0].Client_Name : teuda.Client_Name;
+		const clientID = Array.isArray(teuda) ? teuda[0].ClientID : teuda.ClientID;
 
-		if (client) {
-			document.body.classList.add('no-scroll');
-			this.shouldClientCardPopupShow = true;
-			this._ss.OneClientInfo = client;
+		const client = this.allClients.find(ac => ac.Client_Name === clientName || ac.ClientId === clientID);
 
-			setTimeout(() => {
-				window.scrollTo({ top: this.scrollY });
-			}, 0);
+		if (!client) {
+			console.log('client not found');
+			return;
 		}
+
+		document.body.classList.add('no-scroll');
+		this.shouldClientCardPopupShow = true;
+		this._ss.OneClientInfo = client;
+
+		setTimeout(() => {
+			window.scrollTo({ top });
+		}, 0);
 	}
 
 	async getAllReceipts() {
@@ -259,7 +266,6 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 				const options = { isAdmin: this.isAdmin };
 				(await this._receipts.getAllReceipts(options)).subscribe({
 					next: (res: any) => {
-						console.log(typeof res);
 						if (typeof res === 'string') {
 							return rej();
 						}
@@ -306,7 +312,7 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 			this.AgentArray = [...this.AgentSet];
 			this.statusArray = [...this.statusSet];
 
-			if (this._acr.snapshot.queryParamMap.has('date')) {
+			if (this.acr.snapshot.queryParamMap.has('date')) {
 				const { Search, Agent, Status } = this.form.value;
 				this.form.setValue({ Search: Search || '', Agent: Agent || [], Status: Status || [], FromDate: this.minDate.toISOString().slice(0, 10), ToDate: this.minDate.toISOString().slice(0, 10) });
 				this.handleAdvancedSearch();
@@ -322,13 +328,13 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 
 	handleDateChange(val) {
 		if (val == 'from') {
-			this.dateInvalid = this.form.controls['FromDate'].invalid || this.form.controls['ToDate'].invalid;
+			this.dateInvalid = this.form.controls.FromDate.invalid || this.form.controls.ToDate.invalid;
 		} else {
-			if (!this.form.controls['FromDate'].value || new Date(this.form.controls['FromDate'].value).getTime() > new Date(this.form.controls['ToDate'].value).getTime()) {
-				const msg = !this.form.controls['FromDate'].value ? "ערך 'מתאריך' אינו תקין" : "ערך 'עד תאריך' אינו יכול להיות קטן מערך 'מתאריך'";
+			if (!this.form.controls.FromDate.value || new Date(this.form.controls.FromDate.value).getTime() > new Date(this.form.controls.ToDate.value).getTime()) {
+				const msg = !this.form.controls.FromDate.value ? "ערך 'מתאריך' אינו תקין" : "ערך 'עד תאריך' אינו יכול להיות קטן מערך 'מתאריך'";
 				alert(msg);
 				this.dateInvalid = true;
-				this.form.controls['ToDate'].reset();
+				this.form.controls.ToDate.reset();
 			} else {
 				this.dateInvalid = false;
 			}
@@ -375,14 +381,14 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 	}
 
 	SearchClear() {
-		if (this.form.controls['Search'].value) {
-			this.form.controls['Search'].reset();
+		if (this.form.controls.Search.value) {
+			this.form.controls.Search.reset();
 		} else {
-			this.form.controls['Status'].reset();
-			this.form.controls['DocType'].reset();
-			this.form.controls['Agent'].reset();
-			this.form.controls['FromDate'].reset();
-			this.form.controls['ToDate'].reset();
+			this.form.controls.Status.reset();
+			// this.form.controls.DocType.reset();
+			this.form.controls.Agent.reset();
+			this.form.controls.FromDate.reset();
+			this.form.controls.ToDate.reset();
 
 			this.clearEverything();
 		}
@@ -413,6 +419,19 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 	public seeTeuda(index) {
 		this.isReceiptPopupOpen = true;
 		this.selectedReceipt = this.receipts[index];
+
+		const DocNum = this.selectedReceipt[0].DocNum;
+
+		this._receipts.getUploadedPicture(DocNum).subscribe({
+			next: res => {
+				for (const row of this.selectedReceipt) {
+					row.hasPicture = this._receipts.getPictureURL(DocNum);
+				}
+			},
+			error: err => {
+				console.log(err);
+			},
+		});
 
 		console.log({ object: this.selectedReceipt });
 

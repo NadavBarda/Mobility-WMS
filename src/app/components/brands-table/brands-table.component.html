@@ -44,18 +44,30 @@
 				<thead class="report-table__table-head">
 					<tr>
 						<th class="report-table__table-head-name" style="width: 150px" *ngIf="isAdmin">סוכן</th>
-						<th class="report-table__table-head-name" style="width: 120px">רף מכירות כללי</th>
-						<th class="report-table__table-head-name" style="width: 120px">רף מותגים</th>
-						<th class="report-table__table-head-name" style="width: 120px">סה"כ מותגים</th>
+						<th class="report-table__table-head-name" style="width: 120px">תקופה</th>
+						<th class="report-table__table-head-name" style="width: 120px">DUNLOP_GY</th>
+						<th class="report-table__table-head-name" style="width: 120px">FULDA</th>
+						<th class="report-table__table-head-name" style="width: 120px">YOKOHAMA</th>
+						<th class="report-table__table-head-name" style="width: 120px">DUNLOP_SRI</th>
+						<th class="report-table__table-head-name" style="width: 120px">ALLIANCE</th>
+						<th class="report-table__table-head-name" style="width: 120px">GALAXY</th>
+						<th class="report-table__table-head-name" style="width: 120px">COOPER</th>
+						<th class="report-table__table-head-name" style="width: 120px">סה"כ</th>
 						<th class="report-table__table-head-name" style="width: 100px" *ngIf="ShowCompanys">חברה</th>
 					</tr>
 				</thead>
 				<tbody class="report-table__table-body">
 					<tr *ngFor="let b of Brands$ | async">
 						<td class="report-table__table-body-name" *ngIf="isAdmin">{{ b.AgentID }} - {{ b.AgentName }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ b.Sales_Threshold | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ b.Brand_Threshold | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ b.Brand_Total | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ b.mm }} / {{ b.yy }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ b.DUNLOP_GY | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ b.FULDA | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ b.YOKOHAMA | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ b.DUNLOP_SRI | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ b.ALLIANCE | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ b.GALAXY | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ b.COOPER | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ b.Total | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name" dir="ltr" *ngIf="ShowCompanys">{{ b.company }}</td>
 					</tr>
 				</tbody>

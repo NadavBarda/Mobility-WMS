@@ -93,7 +93,7 @@
 					</ng-container>
 
 					<ng-template #noAlertsBlock>
-						<h1 >אין נתונים להציג</h1>
+						<h1>אין נתונים להציג</h1>
 					</ng-template>
 					<!-- <h1 *ngIf="FilterLoading === false && !allSpecials.length">אין נתונים להציג</h1> -->
 				</div>
@@ -129,12 +129,12 @@
 								<mat-form-field color="primary">
 									<mat-label>שם</mat-label>
 									<input matInput placeholder="שם" type="text" formControlName="Name" required />
-									<mat-error *ngIf="form.controls.Name.invalid">שדה חסר או אינו תקין</mat-error>
+									<mat-error>שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field color="primary">
 									<mat-label>התראה</mat-label>
 									<input matInput placeholder="התראה" type="text" formControlName="Msg" required />
-									<mat-error *ngIf="form.controls.Msg.invalid">שדה חסר או אינו תקין</mat-error>
+									<mat-error>שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field color="primary" *ngIf="!isOnlyAgentAlerts">
 									<mat-label>סוג התראה</mat-label>
@@ -143,12 +143,17 @@
 											{{ type.msgText }}
 										</mat-option>
 									</mat-select>
-									<mat-error *ngIf="form.controls.MsgType.invalid">שדה חסר או אינו תקין</mat-error>
+									<mat-error>שדה חסר או אינו תקין</mat-error>
+								</mat-form-field>
+								<mat-form-field color="primary" *ngIf="shouldAllowPercentagePerTeuda$ | async">
+									<mat-label>אחוז רווחיות</mat-label>
+									<input matInput placeholder="רווחיות" type="text" inputmode="numeric" formControlName="percentagePerTeuda" />
+									<mat-error>שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<mat-form-field color="primary" *ngIf="shouldAllowTimeSelection$ | async">
 									<mat-label>בחר שעה</mat-label>
 									<input matInput placeholder="התראה" type="time" formControlName="time" required />
-									<mat-error *ngIf="form.controls.time.invalid">שדה חסר או אינו תקין</mat-error>
+									<mat-error>שדה חסר או אינו תקין</mat-error>
 								</mat-form-field>
 								<ng-container *ngIf="shouldAllowClientSelection$ | async">
 									<mat-checkbox formControlName="shouldAffectAllClients" color="primary">כל הלקוחות</mat-checkbox>
@@ -183,7 +188,7 @@
 											<mat-label>בחר סוכן</mat-label>
 											<input type="text" matInput [matAutocomplete]="auto" formControlName="agentsSearch" />
 											<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnAgents" (optionSelected)="handleAutocompleteSelect($event, 'agents')">
-												<mat-option *ngFor="let agent of allAgents$ | async" [value]="agent" style="direction: rtl">
+												<mat-option *ngFor="let agent of allAgentsDisplay$ | async" [value]="agent" style="direction: rtl">
 													<span style="unicode-bidi: isolate">{{ agent.AgentID }}</span> -
 													<span style="unicode-bidi: isolate">{{ agent.UserName }}</span>
 												</mat-option>
@@ -200,8 +205,37 @@
 										</mat-chip-list>
 									</ng-container>
 								</ng-container>
-								<!-- <mat-checkbox formControlName="shouldBlockAgent" color="primary">עצירת סוכן</mat-checkbox> -->
+								<ng-container *ngIf="(shouldAllowDoctypeSelection$ | async) && !isOnlyAgentAlerts">
+									<mat-checkbox formControlName="shouldAffectAllDoctypes" color="primary">כל סוגי התעודות</mat-checkbox>
 
+									<ng-container *ngIf="shouldShowDoctypeSelection$ | async">
+										<mat-form-field color="primary">
+											<mat-label>בחר תעודות</mat-label>
+											<input type="text" matInput [matAutocomplete]="auto" formControlName="doctypesSearch" />
+											<mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFnDoctypes" (optionSelected)="handleAutocompleteSelect($event, 'doctypes')">
+												<mat-option *ngFor="let doctype of allDoctypesDisplay$ | async" [value]="doctype" style="direction: rtl">
+													<span style="unicode-bidi: isolate">{{ doctype.DocType }}</span> -
+													<span style="unicode-bidi: isolate">{{ doctype.DocTypeName }}</span>
+												</mat-option>
+											</mat-autocomplete>
+										</mat-form-field>
+										<mat-chip-list dir="rtl">
+											<mat-chip *ngFor="let doctype of form.controls.doctypes.value; let i = index" style="padding: 0 12px">
+												{{ doctype.DocTypeName }}
+												<button matChipRemove (click)="chipClicked(i, 'doctypes')">
+													<mat-icon>cancel</mat-icon>
+												</button>
+											</mat-chip>
+											<mat-error *ngIf="form.controls.agents.getError('invalidArray') && form.controls.doctypes.touched">
+												יש לבחור לפחות סוג תעודה אחד, או לסמן מחדש 'כל סוגי התעודות '
+											</mat-error>
+										</mat-chip-list>
+									</ng-container>
+								</ng-container>
+
+								<div *ngIf="shouldAllowBlockSelection$ | async" class="flex radio-row">
+									<mat-checkbox formControlName="shouldBlockAgent" color="primary">חסימת סוכן</mat-checkbox>
+								</div>
 								<div *ngIf="shouldShowStatusSelection" class="flex radio-row">
 									<label>סטטוס: </label>
 									<mat-radio-group formControlName="Active" color="primary">

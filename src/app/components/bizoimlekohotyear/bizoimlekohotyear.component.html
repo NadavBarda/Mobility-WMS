@@ -2,15 +2,18 @@
 <header class="header">
 	<div class="content">
 		<div class="header__block row">
-			<div class="header__arrow col image" (click)="BackToDohotBizoim()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
+			<div class="header__arrow col image no-print" (click)="BackToDohotBizoim()">
+				<img src="/assets/images/header/back-arrow.svg" alt="arrow" />
+				<span style="color: white; font-size: 18px">חזרה</span>
+			</div>
 			<div class="header__title col">ביצועים לקוחות</div>
-			<div class="header__burger col image">
+			<div class="header__burger col image no-print">
 				<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
 			</div>
 		</div>
 	</div>
 
-	<div class="report-table__row">
+	<div class="report-table__row no-print">
 		<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
 			<form [formGroup]="form" (keyup)="SearchClient()">
 				<input class="header__search-input" type="text" placeholder=" חפש לקוח" formControlName="ClientSearch" style="text-align: center" />
@@ -20,12 +23,16 @@
 	</div>
 </header>
 
+<ng-template #excelButton>
+	<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" onlyEmit (clicked)="downloadExcel()"></app-excel-button>
+</ng-template>
+
 <!-- start report table markup -->
 <section class="report-table" *ngIf="FirstPage === true">
 	<div class="content">
 		<h1 *ngIf="Loading === true" style="text-align: right; margin-top: 100px">טוען אנא המתן...</h1>
 
-		<div class="report-table__row report-table__row_between" style="margin-top: 100px">
+		<div class="report-table__row report-table__row_between no-print" style="margin-top: 100px">
 			<div *ngIf="HasMultipleCompanys === '2'" style="margin-left: 25px">
 				<form [formGroup]="form" (change)="ChangeCompany()">
 					<select formControlName="Company" style="width: 150px; height: 35px">
@@ -35,9 +42,17 @@
 			</div>
 		</div>
 
-		<div class="flex-row" style="position: relative">
-			<div class="box" >
-				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
+		<!-- <div class="show-only-in-print" style="margin: 40px; font-size: larger; text-align: center" *ngIf="isInAdminPage && agentsControl.value.length">
+			{{ agentsPrintDisplay$ | async }}
+		</div> -->
+		<div class="flex-row no-print" style="position: relative">
+			<div class="box">
+				<mat-form-field color="primary" appearance="fill" dir="rtl" style="text-align: right" *ngIf="isInAdminPage">
+					<mat-label dir="rtl">סוכנים</mat-label>
+					<mat-select dir="rtl" [formControl]="agentsControl" multiple (valueChange)="handleMatSelectChange($event)">
+						<mat-option *ngFor="let a of agents" value="{{ a.id }}">{{ a.id + ' - ' + a.name }}</mat-option>
+					</mat-select>
+				</mat-form-field>
 			</div>
 			<div class="box">
 				<b>סה"כ</b>
@@ -52,12 +67,8 @@
 				</span>
 			</div>
 			<div class="box">
-				<mat-form-field color="primary" appearance="fill" dir="rtl" style="text-align: right" *ngIf="isInAdminPage">
-					<mat-label dir="rtl">סוכנים</mat-label>
-					<mat-select dir="rtl" [formControl]="agentsControl" multiple (valueChange)="handleMatSelectChange($event)">
-						<mat-option *ngFor="let a of agents" value="{{ a.id }}">{{ a.id + ' - ' + a.name }}</mat-option>
-					</mat-select>
-				</mat-form-field>
+				<ng-container *ngTemplateOutlet="excelButton"></ng-container>
+				<!-- <app-print-button></app-print-button> -->
 			</div>
 		</div>
 
@@ -70,7 +81,7 @@
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cn', 'Bizoim')" style="width: 250px">שם לקוח</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Tot', 'Bizoim')" style="width: 150px" (click)="SortThisYear()">מכירות השנה</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Ltot', 'Bizoim')" style="width: 150px" (click)="SortLastYear()">מכירות אשתקד</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('ahuz', 'Bizoim')" style="width: 180px" (click)="SortAhoz()">גידול שנתי</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('ahuz', 'Bizoim')" style="width: 180px" (click)="SortAhoz()">אחוז שינוי</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cm', 'Bizoim')" style="width: 150px" *ngIf="HasMultipleCompanys > 1">חברה</th>
 					</tr>
 				</thead>
@@ -81,9 +92,11 @@
 						<!-- <td class="report-table__table-body-name">{{b.Yy1}}</td> -->
 						<td class="report-table__table-body-name">{{ b.cl }}</td>
 						<td class="report-table__table-body-name">{{ b.cn }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ b.Tot | number : '1.0-2' }}</td>
+						<td class="report-table__table-body-name" dir="ltr">{{ b.Tot | number : '1.0-2' }}<app-trend-arrow [number1]="b.Tot" [number2]="b.Ltot"></app-trend-arrow></td>
 						<td class="report-table__table-body-name" dir="ltr">{{ b.Ltot | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ b.ahuz && b.Ltot > 0 ? (b.ahuz | number : '1.0-2' : 'en-US') + '%' : 0 }}</td>
+						<td class="report-table__table-body-name" dir="ltr">
+							{{ b.ahuz && b.Ltot > 0 ? (b.ahuz | number : '1.0-2' : 'en-US') : 0 }}<app-trend-arrow [number1]="b.Tot" [number2]="b.Ltot"></app-trend-arrow>
+						</td>
 						<td class="report-table__table-body-name" *ngIf="HasMultipleCompanys > 1">{{ b.cm }}</td>
 					</tr>
 				</tbody>
@@ -97,7 +110,7 @@
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Yaad1', 'Bizoim')" style="width: 150px">יעד שנתי</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('advancementPercentage', 'Bizoim')" style="width: 150px">אחוז התקדמות</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Ltot', 'Bizoim')" style="width: 150px">מכירות אשתקד</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Ahuz', 'Bizoim')" style="width: 180px">גידול שנתי</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Ahuz', 'Bizoim')" style="width: 180px">אחוז שינוי</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cm', 'Bizoim')" style="width: 150px" *ngIf="HasMultipleCompanys > 1">חברה</th>
 					</tr>
 				</thead>
@@ -107,7 +120,14 @@
 						<!-- <td class="report-table__table-body-name">{{b.Yy1}}</td> -->
 						<td class="report-table__table-body-name">{{ b.Cl }}</td>
 						<td class="report-table__table-body-name">{{ b.Cn }}</td>
-						<td class="report-table__table-body-name" dir="ltr">{{ b.Tot ? (b.Tot | number : '1.0-2') : 'אין נתון' }}</td>
+						<td class="report-table__table-body-name" dir="ltr">
+							{{
+								b.Tot
+									? (b.Tot | number : '1.0-2')
+									: 'אין
+							נתון'
+							}}
+						</td>
 						<td class="report-table__table-body-name" dir="ltr">{{ (b.Yaad1 && b.Yaad1 | number : '1.0-2') || 'אין נתון' }}</td>
 						<td class="report-table__table-body-name" dir="ltr">{{ (b.advancementPercentage && b.advancementPercentage | number : '1.0-2') || 'אין נתון' }}</td>
 						<td class="report-table__table-body-name" dir="ltr">{{ b.Ltot ? (b.Ltot | number : '1.0-2') : 'אין נתון' }}</td>
@@ -124,14 +144,11 @@
 <!-- start report table markup -->
 <section class="report-table" *ngIf="SecondPage === true">
 	<div class="content">
-		<div class="report-table__row report-table__row_between" style="margin-top: 100px; text-align: center">
+		<div class="report-table__row report-table__row_between no-print" style="margin-top: 100px; text-align: center; font-size: 18px">
 			{{ currentClientNameAndID }}
 		</div>
 
-		<div class="flex-row" style="position: relative">
-			<div class="box">
-				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
-			</div>
+		<div class="flex-row no-print" style="position: relative">
 			<div class="box">
 				<b>סה"כ</b>
 				<span>
@@ -144,6 +161,9 @@
 					{{ bizoimEachAverage$ | async | number : '1.0-2' }}
 				</span>
 			</div>
+			<div class="box">
+				<ng-container *ngTemplateOutlet="excelButton"></ng-container>
+			</div>
 		</div>
 
 		<div class="report-table__row report-table__row_full-width" style="margin-right: 0px">
@@ -153,7 +173,7 @@
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Mm1', 'BizoimEach')" style="width: 150px">חודש</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Tot', 'BizoimEach')" style="width: 150px">מכירות השנה</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Ltot', 'BizoimEach')" style="width: 150px">מכירות אשתקד</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('ahuz', 'BizoimEach')" style="width: 150px">גידול שנתי</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('ahuz', 'BizoimEach')" style="width: 150px">אחוז שינוי</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cm', 'BizoimEach')" style="width: 150px" *ngIf="HasMultipleCompanys > 1">חברה</th>
 					</tr>
 				</thead>
@@ -162,11 +182,13 @@
 						<td class="report-table__table-body-name" style="width: 150px">{{ b.Mm1 }}</td>
 						<td class="report-table__table-body-name" style="width: 150px; position: relative" dir="ltr">
 							{{ b.Tot | number : '1.0-2' }}
-							<img *ngIf="b.ahuz !== 0 && b.Mm1 <= month + 1" [src]="b.ahuz < 100 ? '../../../assets/images/arrow-down-red.svg' : '../../../assets/images/arrow-up-green.svg'" class="arrow" />
+							<app-trend-arrow *ngIf="b.ahuz !== 0 && b.Mm1 <= month + 1" [number1]="b.Tot" [number2]="b.Ltot" [absolute]="true"></app-trend-arrow>
 						</td>
 						<td class="report-table__table-body-name" style="width: 150px" dir="ltr">{{ b.Ltot | number : '1.0-2' }}</td>
-						<td class="report-table__table-body-name" style="width: 150px" dir="ltr">{{ b.ahuz && b.Ltot > 0 ? (b.ahuz | number : '1.0-2' : 'en-US') + '%' : 0 }}</td>
-						<td class="report-table__table-body-name" style="width: 150px" *ngIf="HasMultipleCompanys > 1">{{ b.cm }}</td>
+						<td class="report-table__table-body-name" style="width: 150px" dir="ltr">{{ b.ahuz && b.Ltot > 0 ? (b.ahuz | number : '1.0-2' : 'en-US') : 0 }}</td>
+						<td class="report-table__table-body-name" style="width: 150px" *ngIf="HasMultipleCompanys > 1">
+							{{ b.cm }}
+						</td>
 					</tr>
 				</tbody>
 			</table>
@@ -179,7 +201,7 @@
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Yaad1', 'BizoimEach')" style="width: 150px">יעד חודשי</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('advancementPercentage', 'BizoimEach')" style="width: 150px">אחוז התקדמות</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('Ltot', 'BizoimEach')" style="width: 150px">מכירות אשתקד</th>
-						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('ahuz', 'BizoimEach')" style="width: 180px">גידול שנתי</th>
+						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('ahuz', 'BizoimEach')" style="width: 180px">אחוז שינוי</th>
 						<th class="report-table__table-head-name sortable-clickable" (click)="translateForSort('cm', 'BizoimEach')" style="width: 150px" *ngIf="HasMultipleCompanys > 1">חברה</th>
 					</tr>
 				</thead>
@@ -187,12 +209,12 @@
 					<tr *ngFor="let b of BizoimEach" (click)="MoveToDohotBizoimLekohotEach(b.cl, b.cm, b.Mm1, b.Yy1)">
 						<!-- ClientId, AgentId, Company, Year,Client_Name -->
 
-						<td class="report-table__table-body-name" style="width: 150px">{{ b.Mm1 - 1 | returnMonthHebrew }}</td>
+						<td class="report-table__table-body-name" style="width: 150px">{{ b.Mm1 - 1 | returnHebrewDate : 'month' }}</td>
 
 						<td class="report-table__table-body-name" style="width: 150px; position: relative" dir="ltr">
 							{{ b.Tot ? (b.Tot | number : '1.0-2') : 'אין נתון' }}
 
-							<img *ngIf="b.ahuz !== 0 && b.Mm1 <= month + 1" [src]="b.ahuz < 100 ? '../../../assets/images/arrow-down-red.svg' : '../../../assets/images/arrow-up-green.svg'" class="arrow" />
+							<app-trend-arrow *ngIf="b.ahuz !== 0 && b.Mm1 <= month + 1" [number1]="b.Tot" [number2]="b.Ltot" [absolute]="true"></app-trend-arrow>
 						</td>
 						<td class="report-table__table-body-name" dir="ltr">{{ (b.Yaad1 && b.Yaad1 | number : '1.0-2') || 'אין נתון' }}</td>
 						<td class="report-table__table-body-name" dir="ltr">{{ (b.advancementPercentage && b.advancementPercentage | number : '1.0-2') || 'אין נתון' }}</td>
@@ -210,10 +232,7 @@
 <!-- start report table markup -->
 <section class="report-table" *ngIf="ThirdPage === true">
 	<div class="content">
-		<div class="flex-row m-top" style="position: relative">
-			<div class="box">
-				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
-			</div>
+		<div class="flex-row m-top no-print" style="position: relative">
 			<div class="box">
 				<b>סה"כ</b>
 				<span>
@@ -225,6 +244,9 @@
 				<span>
 					{{ bizoimEach2Average$ | async | number : '1.0-2' }}
 				</span>
+			</div>
+			<div class="box">
+				<ng-container *ngTemplateOutlet="excelButton"></ng-container>
 			</div>
 			<!-- <div class="box">
         <mat-form-field color="primary" appearance="fill" dir="rtl">
@@ -262,9 +284,10 @@
 <!-- start report table markup -->
 <section class="report-table" *ngIf="FourthPage === true">
 	<div class="content">
-		<div class="flex-row m-top" style="position: relative">
+		<div class="flex-row m-top no-print" style="position: relative">
 			<div class="box">
-				<app-excel-button *ngIf="windowWidth <= 768 || (isInAdminPage && windowWidth > 768)" [downloadFunction]="downloadExcel"></app-excel-button>
+				<ng-container *ngTemplateOutlet="excelButton"></ng-container>
+				<!-- <app-print-button></app-print-button> -->
 			</div>
 		</div>
 		<!-- <div class="flex-row m-top">
@@ -299,7 +322,7 @@
 						<td class="report-table__table-body-name">{{ b.pn }}</td>
 						<td class="report-table__table-body-name">{{ b.prc | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name">{{ b.qu }}</td>
-						<td class="report-table__table-body-name">{{ b.ds ? (b.ds | number : '1.0-2' : 'en-US') + '%' : 0 }}</td>
+						<td class="report-table__table-body-name">{{ b.ds ? (b.ds | number : '1.0-2' : 'en-US') : 0 }}</td>
 					</tr>
 				</tbody>
 			</table>

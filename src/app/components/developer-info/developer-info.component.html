@@ -1,5 +1,5 @@
 <h2>Platform information:</h2>
-<p>Is Android Webview: {{ device.isWebview$ | async }}</p>
+<p>Is Android Webview: {{ _device.isWebview$ | async }}</p>
 <p>Is Browser: {{ platform.isBrowser }}</p>
 <p>Is Android: {{ platform.ANDROID }}</p>
 <p>Is iOS: {{ platform.IOS }}</p>
@@ -14,16 +14,17 @@
 <p>Supports scroll behavior: {{ supportsScrollBehavior }}</p>
 
 <p>MatIcon Example</p>
-<mat-icon>barcode</mat-icon>
+<div style="background: black; height: 20px; width: 20px">
+	<mat-icon>barcode</mat-icon>
+</div>
 
 <p>User Agent:{{ userAgent }}</p>
 
 <p>Location: {{ location | json }}</p>
 
-<hr />
-
-<h2>Single position</h2>
-<div class="current-position">
+<div class="buttons-wrapper">
+	<hr />
+	<h2>Single position</h2>
 	<button class="primary-button" (click)="getCurrentPosition()">Get position</button>
 
 	<iframe *ngIf="!!currentPositionUrl" width="425" height="350" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" [src]="currentPositionUrl"></iframe>
@@ -32,6 +33,19 @@
 	<h2>Image Upload</h2>
 	<input type="file" name="picture" accept="image/*" capture="user" #file />
 	<button class="primary-button" (click)="getFile(file)">console log element</button>
+
+	<hr />
+	<h2>Print Dialog</h2>
+	<!-- <button class="primary-button" (click)="showSampleImageForZoom = !showSampleImageForZoom">Show Image</button> -->
+	<button class="primary-button" (click)="openPrintDialog()">Open Print Dialog</button>
+	<hr />
+	<h2>Bluetooth Test</h2>
+	<!-- <button class="primary-button" (click)="showSampleImageForZoom = !showSampleImageForZoom">Show Image</button> -->
+	<button class="primary-button" (click)="requestBluetoothDevice()">Open Bluetooth Dialog</button>
+	<hr />
+	<h2>Share Test</h2>
+	<!-- <button class="primary-button" (click)="showSampleImageForZoom = !showSampleImageForZoom">Show Image</button> -->
+	<button class="primary-button" (click)="handleShare()">Share MDN Article</button>
 
 	<hr />
 	<h2>Image Zoom</h2>

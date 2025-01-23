@@ -24,8 +24,12 @@
 		</div>
 	</header>
 
+	<div class="flex-row" *ngIf="(_device.isWebview$ | async) === false" #excelButtonBlock>
+		<app-excel-button onlyEmit (clicked)="downloadExcel()"></app-excel-button>
+	</div>
+
 	<div class="dashboard-tables__row dashboard-tables__row_scroll">
-		<table class="dashboard-tables__table-big table" cellspacing="0" cellpadding="0">
+		<table class="dashboard-tables__table-big table" cellspacing="0" cellpadding="0" style="max-width: 98vw">
 			<thead class="table__head" #thead>
 				<tr>
 					<th class="dashboard-tables__table-big-column_name table__head-column sortable-clickable" (click)="translateForSort('UserName', 'Agents')" #tableRight>שם סוכן</th>

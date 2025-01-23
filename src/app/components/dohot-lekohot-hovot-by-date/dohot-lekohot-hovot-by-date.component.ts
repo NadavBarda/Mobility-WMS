@@ -1,8 +1,11 @@
-import { Component, ElementRef, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { AfterViewChecked, AfterViewInit, Component, ElementRef, inject, OnChanges, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, takeUntil, Subscription } from 'rxjs';
 import { ByClient, ByDate, ByDateDisplay } from 'src/app/Interfaces/reports';
+import { Users } from 'src/app/Interfaces/users';
 import { StoreService } from 'src/app/services/store.service';
+import { environment } from 'src/environments/environment';
 import { LoadingService } from 'src/app/services/loading.service';
 import { DebtByDateService, DebtMode, RefreshSubjectArguements } from 'src/app/services/debt-by-date.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
@@ -15,15 +18,12 @@ import { UserService } from 'src/app/services/user.service';
 	styleUrls: ['./dohot-lekohot-hovot-by-date.component.scss'],
 })
 export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
-	constructor(
-		private _user: UserService,
-		private _storage: StorageService,
-		private _ss: StoreService,
-		private router: Router,
-		public _loading: LoadingService,
-		private _router: Router,
-		public _debtByDate: DebtByDateService,
-	) {}
+	_loading = inject(LoadingService);
+	_debtByDate = inject(DebtByDateService);
+
+	private _ss = inject(StoreService);
+	private router = inject(Router);
+	constructor(private _user: UserService, private _storage: StorageService) {}
 
 	navigate$: Subscription;
 
@@ -244,7 +244,7 @@ export class DohotLekohotHovotByDateComponent implements OnInit, OnDestroy {
 
 			this._debtByDate.listenToNavigationAndResetWhenLeaving();
 
-			this._router.navigate(['client-card']);
+			this.router.navigate(['client-card']);
 		}
 	}
 

@@ -30,19 +30,13 @@ interface PDFProgressData {
 	imports: [HammerModule, CommonModule, PdfViewerModule, MaterialModule, MatButtonModule],
 })
 export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
-	constructor(private _truckDistribution: TruckDistributionService) {}
-
-	@ViewChild('canvas') private readonly canvas: ElementRef<HTMLCanvasElement>;
-	@Input() pdfSRCInput$: Subject<string>;
-	// @Input() openOnSignature: boolean;
+	constructor() {}
+	@Input() pdfSRCInput$: Subject<string> | Observable<string>;
 	@Input() alreadyHaveSigned: boolean;
 	@Input() useSignature: boolean = true;
 	@Input() textToRender: PDFTextOptions[];
 	@Output() private readonly closeEvent = new EventEmitter();
 	@Output() private readonly signatureFinalizedEvent = new EventEmitter<string>();
-
-	// readonly panZoomConfig: PanZoomConfig = new PanZoomConfig({ zoomLevels: 3, neutralZoomLevel: 0.2, initialZoomLevel: 0.4 });
-	// private readonly panZoomAPI: BehaviorSubject<PanZoomAPI> = this.panZoomConfig.api;
 
 	private readonly destroy$ = new Subject<void>();
 
@@ -88,9 +82,6 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 		if (this.alreadyHaveSigned) {
 			this.signatureOK = this.signatureFinalized = true;
 		}
-		// if (this.openOnSignature) {
-		// 	this.toggleSignaturePopupAndPrepareSignatureCanvas('open');
-		// }
 
 		this.pdfSRCInput$.pipe(takeUntil(this.destroy$)).subscribe(url => {
 			this.finalPDFsrc$.next(url);
@@ -128,6 +119,7 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 		if (mode === 'close') {
 			if (this.signatureFinalized) {
 				this.isSignaturePopupOpen = false;
+				this.closePopup();
 				return;
 			}
 			this.isSignaturePopupOpen = this.signatureOK = false;
@@ -289,13 +281,17 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	}
 
 	handleAddCustomTextToPage() {
-		const element = document.querySelector('.canvasWrapper');
+		const element = document.querySelector('.canvasWrapper') as HTMLElement | null;
 
 		if (!element) return;
 
 		if (this.textToRender?.length) {
-			const canvas = element as HTMLElement;
 			for (const text of this.textToRender) {
+				let canvas = element;
+				if (text.page === 1) {
+					const canvases = Array.from(document.querySelectorAll('.canvasWrapper'));
+					canvas = canvases[canvases.length - 1] as HTMLElement;
+				}
 				this.handleRemoveAndTextSpan({ canvas, ...text });
 			}
 		}
@@ -313,10 +309,14 @@ export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 		const span = document.createElement('span');
 		if (top) {
 			top *= parseInt(canvas.style.height);
+			if (text) {
+				const split = text.split('<br/>');
+				top -= split.length * size * this.zoom;
+			}
 			span.style.top = top + 'px';
 		}
 
-		if (right) {
+		if (right != null) {
 			right *= parseInt(canvas.style.width);
 			span.style.right = right + 'px';
 			span.style.transformOrigin = 'right';

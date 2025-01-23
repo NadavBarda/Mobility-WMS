@@ -3,7 +3,6 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
-// import { read, utils, writeFile } from 'xlsx';
 import { StorageService } from 'src/app/services/storage.service';
 import { UserService } from 'src/app/services/user.service';
 
@@ -18,7 +17,18 @@ export class DohotlekohotbydateComponent implements OnInit {
 	toogleInput = false;
 	searchActive = false;
 
-	public form: FormGroup;
+	public form = this._fb.group({
+		ClientSearch: ['', Validators.required],
+		SectionSearch: ['', Validators.required],
+		Yehidot: ['', Validators.required],
+		Arizot: ['', Validators.required],
+		ChangePrice: ['', Validators.required],
+		ChangeDiscount: ['', Validators.required],
+		HearaForProduct: ['', Validators.required],
+		Bonus: ['', Validators.required],
+		BonusArizot: ['', Validators.required],
+		Company: ['', Validators.required],
+	});
 	public AllClients = [];
 	public AllClientsSearch;
 
@@ -79,20 +89,6 @@ export class DohotlekohotbydateComponent implements OnInit {
 		this._ss.OneClientInfoDebt = null;
 
 		window.scrollTo(0, 0);
-
-		this.form = this._fb.group({
-			ClientSearch: ['', Validators.required],
-			SectionSearch: ['', Validators.required],
-			Yehidot: ['', Validators.required],
-			Arizot: ['', Validators.required],
-			ChangePrice: ['', Validators.required],
-			ChangeDiscount: ['', Validators.required],
-			HearaForProduct: ['', Validators.required],
-			Bonus: ['', Validators.required],
-			BonusArizot: ['', Validators.required],
-			Company: ['', Validators.required],
-		});
-
 		const isLogged = this._user.updateUserAndRouteIfNotLoggedIn();
 		if (!isLogged) return;
 
@@ -156,7 +152,7 @@ export class DohotlekohotbydateComponent implements OnInit {
 		this.AllClientsSearch = [];
 
 		for (let x = 0; x < this.MainAc.length; x++) {
-			if (this.MainAc[x].company === JSON.parse(this.form.controls['Company'].value)) {
+			if (this.MainAc[x].company === JSON.parse(this.form.controls.Company.value)) {
 				this.AllClients.push(this.MainAc[x]);
 				this.AllClientsSearch.push(this.MainAc[x]);
 			}
@@ -336,41 +332,41 @@ export class DohotlekohotbydateComponent implements OnInit {
 		window.scrollTo(0, 0);
 		this.AllClients = [];
 
-		if (this.form.controls['ClientSearch'].value === '' || this.form.controls['ClientSearch'].value.length === 0) {
+		if (this.form.controls.ClientSearch.value === '' || this.form.controls.ClientSearch.value.length === 0) {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				if (this.AllClients.length < 100) {
 					this.AllClients.push(this.AllClientsSearch[x]);
 				}
 			}
 		}
-		if (this.form.controls['ClientSearch'].value.length === 1) {
+		if (this.form.controls.ClientSearch.value.length === 1) {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				if (
-					this.AllClientsSearch[x].Client_Name.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1) ||
-					this.AllClientsSearch[x].ClientId.toString().slice(0, 1) === this.form.controls['ClientSearch'].value.toString().slice(0, 1)
+					this.AllClientsSearch[x].Client_Name.toString().slice(0, 1) === this.form.controls.ClientSearch.value.toString().slice(0, 1) ||
+					this.AllClientsSearch[x].ClientId.toString().slice(0, 1) === this.form.controls.ClientSearch.value.toString().slice(0, 1)
 				) {
 					this.AllClients.push(this.AllClientsSearch[x]);
 				}
 			}
 		}
-		if (this.form.controls['ClientSearch'].value.length === 2) {
+		if (this.form.controls.ClientSearch.value.length === 2) {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				if (
-					this.AllClientsSearch[x].Client_Name.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2) ||
-					this.AllClientsSearch[x].ClientId.toString().slice(0, 2) === this.form.controls['ClientSearch'].value.toString().slice(0, 2)
+					this.AllClientsSearch[x].Client_Name.toString().slice(0, 2) === this.form.controls.ClientSearch.value.toString().slice(0, 2) ||
+					this.AllClientsSearch[x].ClientId.toString().slice(0, 2) === this.form.controls.ClientSearch.value.toString().slice(0, 2)
 				) {
 					this.AllClients.push(this.AllClientsSearch[x]);
 				}
 			}
 		}
-		if (this.form.controls['ClientSearch'].value.length > 2) {
+		if (this.form.controls.ClientSearch.value.length > 2) {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
 				for (let z = 0; z < 50; z++) {
 					if (
-						this.AllClientsSearch[x].Client_Name.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) ===
-							this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length) ||
-						this.AllClientsSearch[x].ClientId.toString().slice(z, this.form.controls['ClientSearch'].value.length + z) ===
-							this.form.controls['ClientSearch'].value.toString().slice(0, this.form.controls['ClientSearch'].value.length)
+						this.AllClientsSearch[x].Client_Name.toString().slice(z, this.form.controls.ClientSearch.value.length + z) ===
+							this.form.controls.ClientSearch.value.toString().slice(0, this.form.controls.ClientSearch.value.length) ||
+						this.AllClientsSearch[x].ClientId.toString().slice(z, this.form.controls.ClientSearch.value.length + z) ===
+							this.form.controls.ClientSearch.value.toString().slice(0, this.form.controls.ClientSearch.value.length)
 					) {
 						let data = this.AllClients.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
 						if (data === undefined) {
@@ -381,12 +377,4 @@ export class DohotlekohotbydateComponent implements OnInit {
 			}
 		}
 	}
-	//==========================================================================================================================================================>
-
-	// getExcelReport() {
-	//   const table = document.getElementById("one-client-hovot-table");
-	//   const wb = utils.table_to_book(table);
-
-	//   writeFile(wb, "SheetJSTable.xlsx");
-	// }
 }

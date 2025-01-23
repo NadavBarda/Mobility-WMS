@@ -1,11 +1,12 @@
 import { Component, NgZone, OnDestroy, OnInit } from '@angular/core';
-import { ResponseFromExpress, StoreService } from 'src/app/services/store.service';
+import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
-import bb, { Chart, pie } from 'billboard.js';
-import { catchError, from, mergeMap, of, Subject, takeUntil } from 'rxjs';
+import bb, { Chart, ChartOptions, Data, pie } from 'billboard.js';
+import { catchError, from, mergeMap, of, Subject, switchMap, takeUntil } from 'rxjs';
 import { Users } from 'src/app/Interfaces/users';
 import { AdminAgentsSalesThird } from 'src/app/Interfaces/SQL-reports-responses';
+import { ResponseFromExpress, SQLResponse } from 'src/app/Interfaces/SQL-interfaces';
 import { StorageService } from 'src/app/services/storage.service';
 import { UserService } from 'src/app/services/user.service';
 
@@ -15,23 +16,6 @@ import { UserService } from 'src/app/services/user.service';
 	styleUrls: ['./graph.component.scss'],
 })
 export class GraphComponent implements OnInit, OnDestroy {
-	ngOnDestroy() {
-		this.destroy$.next();
-		this.destroy$.complete();
-
-		if (this.timeoutID != null) {
-			clearTimeout(this.timeoutID);
-		}
-
-		const charts = document.querySelectorAll('.bb');
-
-		charts.forEach(el => {
-			if (el) {
-				el.remove();
-			}
-		});
-	}
-
 	public AdminSeeAgents;
 	public AgentPerDate;
 	public AgentPerDateOne;
@@ -40,6 +24,9 @@ export class GraphComponent implements OnInit, OnDestroy {
 	public TodayDate = new Date();
 
 	public Total = 0;
+
+	public ShowCompanys = null;
+	public HasMultipleCompanys;
 
 	shouldShowCompanies: number = 0;
 
@@ -60,7 +47,8 @@ export class GraphComponent implements OnInit, OnDestroy {
 
 	agentsToSuffocateServerWithQueries = new Set<string>();
 
-	monthsResData = [];
+	// monthsResData: SQLResponse<AdminAgentsSalesThird>[] = [];
+	monthsResDataRecordsets: AdminAgentsSalesThird[][] = [];
 
 	currentlyDisplayedMonthAllAgents = [];
 
@@ -73,6 +61,8 @@ export class GraphComponent implements OnInit, OnDestroy {
 	monthForm = new FormGroup({
 		month: new FormControl(this.selectedMonth),
 	});
+
+	companyControl = new FormControl(1, {});
 
 	history = history;
 
@@ -94,8 +84,39 @@ export class GraphComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		const isLogged = this._user.updateUserAndRouteIfNotLoggedIn();
-		if (!isLogged) return;
+		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+
+		if (this.HasMultipleCompanys === '2') {
+			if (localStorage.getItem('ShowCompanys') !== null) {
+				this.ShowCompanys = localStorage.getItem('ShowCompanys');
+				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+			} else {
+				this._ss.GetComppanys().subscribe(res => {
+					this.ShowCompanys = res;
+					this.ShowCompanys = this.ShowCompanys.recordset;
+					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+				});
+			}
+		}
+
+		const username = localStorage.getItem('UserName');
+		const agentID = localStorage.getItem('AgentId');
+		if (!username || !agentID) {
+			this.router.navigate(['login']);
+			return;
+		}
+
+		this._ss.UserNameConnected = username;
+		this._ss.AgentIdConnected = agentID;
+
+		this.companyControl.disable({ emitEvent: false });
+
+		this.companyControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+			this.companyControl.disable({ emitEvent: false });
+			this.loadedGraph = false;
+			this.cleanupCharts();
+			this.getInitialStats();
+		});
 
 		this.form = this._fb.group({
 			Date: ['', Validators.required],
@@ -128,31 +149,41 @@ export class GraphComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	ngOnDestroy() {
+		this.destroy$.next();
+		this.destroy$.complete();
+
+		if (this.timeoutID != null) {
+			clearTimeout(this.timeoutID);
+		}
+
+		this.cleanupCharts();
+	}
+
+	public ChangeCompany() {
+		// TODO handle company change
+		// this.SelectedMonth = [];
+		// for (let x = 0; x < this.MonthCompany.length; x++) {
+		// 	if (this.MonthCompany[x].cm === JSON.parse(this.form.controls['Company'].value)) {
+		// 		this.SelectedMonth.push(this.MonthCompany[x]);
+		// 	}
+		// }
+		// this.AllClientsSearch = this.SelectedMonth;
+	}
+
 	async getInitialStats() {
 		this._ss
-			.GetAgentsList(this.agentsToGet)
+			.getTotalForAgentPerDay(this.agentsToGet)
 			.pipe(takeUntil(this.destroy$))
-			.subscribe(async (res: any) => {
+			.subscribe(async res => {
+				if (typeof res === 'string') {
+					alert('שגיאה בהבאת נתונים');
+					return history.back();
+				}
 				this.AdminSeeAgents = [];
 				this.AdminSeeAgentsMain = res.recordset;
 
-				const data = { columns: [], type: pie() };
-
-				const companiesSet: Set<number> = new Set();
-
-				for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
-					const { cm, td, ag, agn, sum1 } = this.AdminSeeAgentsMain[x];
-
-					companiesSet.add(cm);
-
-					if (td.slice(0, 10) === this.TodayDate.toISOString().slice(0, 10)) {
-						this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
-						this.Total += sum1;
-						data.columns.push([ag + ' - ' + agn + ' - ' + sum1, sum1]);
-					}
-				}
-
-				this.shouldShowCompanies = [...companiesSet].length;
+				const companySelected = this.companyControl.value;
 
 				this.agentsFromV_Users = [];
 
@@ -165,9 +196,16 @@ export class GraphComponent implements OnInit, OnDestroy {
 					this.agentsFromV_Users = this.agentsFromV_Users.filter(ag => agentsSet.has(ag.AgentID));
 				}
 
-				console.log({ agentsFromV_Users: this.agentsFromV_Users });
+				console.log(this.agentsFromV_Users);
 
-				const agentsArr$ = this.agentsFromV_Users.map(ag => this._ss.AdminAgentsSalesThird(ag.AgentID, 1).pipe(catchError(err => of([]))));
+				const agentsArr$ = this.agentsFromV_Users.map(ag =>
+					this._ss.AdminAgentsSalesThird(ag.AgentID, companySelected).pipe(
+						switchMap(res => (typeof res === 'string' ? of({ recordset: [] } as SQLResponse<AdminAgentsSalesThird>) : of(res))),
+						catchError(err => of({ recordset: [] } as SQLResponse<AdminAgentsSalesThird>)),
+					),
+				);
+
+				let monthResData: SQLResponse<AdminAgentsSalesThird>[] = [];
 
 				const MAX_PARALLEL_QUERIES = 1;
 				const observables = agentsArr$;
@@ -177,13 +215,13 @@ export class GraphComponent implements OnInit, OnDestroy {
 						takeUntil(this.destroy$),
 					)
 					.subscribe({
-						next: (partialResults: ResponseFromExpress<AdminAgentsSalesThird>) => {
-							this.monthsResData = this.monthsResData.concat(partialResults);
+						next: (partialResults: SQLResponse<AdminAgentsSalesThird>) => {
+							monthResData = monthResData.concat(partialResults);
 						},
 						complete: () => {
-							this.monthsResData = this.monthsResData.map((obj: { recordset: string[] }) => obj.recordset).filter(v => v);
-							console.log({ resData: this.monthsResData });
-							this.initiateCharts(data);
+							this.monthsResDataRecordsets = monthResData.map(obj => obj.recordset).filter(v => v);
+							console.log({ resData: monthResData });
+							this.initiateCharts();
 						},
 					});
 			});
@@ -196,8 +234,8 @@ export class GraphComponent implements OnInit, OnDestroy {
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: res => {
-						if (typeof res === 'object' && res.recordset) {
-							return resolve(res.recordset.filter(user => !['b2b', 'b2bL', 'b2bLM'].includes(user.Admin)));
+						if (typeof res !== 'string' && res.recordset?.length) {
+							return resolve(res.recordset.filter(user => user.Admin && !user.Admin.toLowerCase().includes('b2b')));
 						}
 
 						rej();
@@ -211,8 +249,9 @@ export class GraphComponent implements OnInit, OnDestroy {
 	}
 	async getYearlyStats() {
 		return await new Promise<any[]>((resolve, rej) => {
+			const companySelected = this.companyControl.value;
 			this._ss
-				.AdminAgentsSalesSecond(1)
+				.AdminAgentsSalesSecond(companySelected)
 				.pipe(takeUntil(this.destroy$))
 				.subscribe({
 					next: res => {
@@ -234,15 +273,128 @@ export class GraphComponent implements OnInit, OnDestroy {
 
 	columnsForLegend: { [something: string]: string[] } = {};
 
-	async initiateCharts(firstChartData) {
-		console.log({ firstChartData, agents: this.AdminSeeAgents });
+	async initiateCharts() {
+		// console.log({ firstChartData, agents: this.AdminSeeAgents });
 
-		const secondChartData = { columns: [], type: pie() };
+		const firstChartData = this.getDailyChartData();
 
-		const thirdCharData = { columns: [], type: pie() };
+		const secondChartData = this.getMonthlyChartData();
 
-		for (const i in this.monthsResData) {
-			const agent = this.agentsFromV_Users.find(resdata => this.monthsResData[i].length && resdata.AgentID == this.monthsResData[i]?.[0]?.ag);
+		const thirdCharData = await this.getYearlyChartData();
+
+		this.loadedGraph = true;
+
+		this.companyControl.enable({ emitEvent: false });
+
+		// const basicCurrencySetup: ChartOptions = ;
+		firstChartData.columns.sort((a, b) => b[1] - a[1]);
+		secondChartData.columns.sort((a, b) => b[1] - a[1]);
+		thirdCharData.columns.sort((a, b) => b[1] - a[1]);
+
+		this.timeoutID = setTimeout(() => {
+			if (!location.pathname.includes('graph')) return;
+
+			this.chart = bb.generate({
+				title: {
+					text: 'מכירות יומי',
+				},
+
+				data: {
+					...firstChartData,
+					onclick: dataItem => {
+						const { name } = dataItem;
+
+						this._zone.run(() => {
+							this.router.navigate(['admin-bizoa-azmanot'], {
+								queryParams: {
+									date: typeof this.dailyForm.controls.date.value === 'object' ? this.dailyForm.controls.date.value.toISOString().slice(0, 10) : this.dailyForm.controls.date.value,
+									agent: name.split(' - ')[0].trim(),
+								},
+							});
+						});
+					},
+				},
+				...this.createBasicCurrencySetup(),
+				bindto: '#pieChart',
+			});
+
+			this.chartMonthly = bb.generate({
+				title: {
+					text: 'מכירות חודשי',
+				},
+				data: {
+					...secondChartData,
+					onclick: dataItem => {
+						const nameArr = dataItem.name.split(' ');
+						this._ss.openDohotFourthOnAgent = this.AdminSeeAgentsMain.find(see => see.ag == nameArr[0]);
+						this._ss.openDohotFourthOnAgent ??= { ag: nameArr[0], agn: '' };
+						this._ss.openDohotFourthOnAgent.month = this.selectedMonth;
+						this._zone.run(() => {
+							this.router.navigate(['admin-bizoa-hevra']);
+						});
+					},
+				},
+				...this.createBasicCurrencySetup(),
+				bindto: '#pieChart2',
+			});
+
+			this.chartYearly = bb.generate({
+				title: {
+					text: 'מכירות שנתי - ' + this.TodayDate.getFullYear(),
+				},
+				data: {
+					...thirdCharData,
+					onclick: dataItem => {
+						const nameArr = dataItem.name.split(' ');
+						this._ss.openDohotThirdOnAgent = this.AdminSeeAgentsMain.find(see => see.ag == nameArr[0]);
+						this._zone.run(() => {
+							this.router.navigate(['admin-bizoa-hevra']);
+						});
+					},
+				},
+				...this.createBasicCurrencySetup(),
+				bindto: '#pieChart3',
+			});
+
+			setTimeout(() => {
+				const svgs = [...(document.querySelectorAll('svg') as unknown as HTMLElement[])];
+
+				for (const svg of svgs) {
+					svg.style.overflow = 'initial';
+				}
+			}, 100);
+		}, 100);
+	}
+
+	getDailyChartData() {
+		const data = { columns: [], type: pie() };
+
+		const companiesSet: Set<number> = new Set();
+
+		const companySelected = this.companyControl.value;
+
+		for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
+			const { cm, td, ag, agn, sum1 } = this.AdminSeeAgentsMain[x];
+
+			companiesSet.add(cm);
+
+			if (td.slice(0, 10) === this.TodayDate.toISOString().slice(0, 10) && cm === companySelected) {
+				this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
+				this.Total += sum1;
+				data.columns.push([` ${ag} - ${agn} ${Intl.NumberFormat('he-IL').format(sum1)} `, sum1]);
+			}
+		}
+
+		this.shouldShowCompanies = [...companiesSet].length;
+
+		return data;
+	}
+
+	getMonthlyChartData() {
+		const columns = [];
+
+		for (const i in this.monthsResDataRecordsets) {
+			const agent = this.agentsFromV_Users.find(resdata => this.monthsResDataRecordsets[i].length && resdata.AgentID == this.monthsResDataRecordsets[i]?.[0]?.ag);
 
 			let agentName = 'ללא שם';
 
@@ -250,15 +402,20 @@ export class GraphComponent implements OnInit, OnDestroy {
 				agentName = (agent.AgentID || '') + ' - ' + (agent.UserName || '');
 			}
 
-			if (agent && this.monthsResData?.[i]?.[0]?.tot && this.monthsResData?.[i]?.[0]?.tot != 0) {
-				const { tot } = this.monthsResData[i][this.selectedMonth];
+			if (agent && this.monthsResDataRecordsets?.[i]?.[this.selectedMonth]?.tot && this.monthsResDataRecordsets?.[i]?.[this.selectedMonth]?.tot != 0) {
+				const { tot } = this.monthsResDataRecordsets[i][this.selectedMonth];
 				this.monthTotal += tot;
 
-				secondChartData.columns.push([agentName + ' - ' + Intl.NumberFormat('he-IL').format(tot), tot]);
+				columns.push([agentName + ' - ' + Intl.NumberFormat('he-IL').format(tot), tot]);
 			}
 		}
 
+		return { columns, type: pie() };
+	}
+
+	async getYearlyChartData() {
 		let yearly = [];
+		const columns = [];
 
 		try {
 			yearly = await this.getYearlyStats();
@@ -269,15 +426,143 @@ export class GraphComponent implements OnInit, OnDestroy {
 		for (const agent of yearly) {
 			const agentUser = this.agentsFromV_Users.find(vuser => agent.ag === vuser.AgentID);
 			if (agentUser) {
-				thirdCharData.columns.push([agentUser.AgentID + ' - ' + agentUser.UserName + ' - ' + Intl.NumberFormat('he-IL').format(agent.tot), agent.tot]);
+				columns.push([agentUser.AgentID + ' - ' + agentUser.UserName + ' - ' + Intl.NumberFormat('he-IL').format(agent.tot), agent.tot]);
 
 				this.yearTotal += agent.tot;
 			}
 		}
 
-		this.loadedGraph = true;
+		return { columns, type: pie() };
+	}
 
-		const basicCurrencySetup = {
+	handleDayChange(e: Event) {
+		if (e.target instanceof HTMLInputElement) {
+			const columns = [];
+			this.Total = 0;
+
+			const companySelected = this.companyControl.value;
+			for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
+				const { ag, agn, sum1, td, cm } = this.AdminSeeAgentsMain[x];
+				if (td.slice(0, 10) === e.target.value && cm === companySelected) {
+					this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
+					this.Total += sum1;
+					columns.push([`${ag} - ${agn} - ${Intl.NumberFormat('he-IL').format(sum1)}`, sum1]);
+				}
+			}
+
+			columns.sort((a, b) => b[1] - a[1]);
+
+			this.chart.load({ columns, unload: true });
+
+			setTimeout(() => {
+				const svgs = [...(document.querySelectorAll('svg') as unknown as HTMLElement[])];
+
+				for (const svg of svgs) {
+					svg.style.overflow = 'initial';
+				}
+			}, 100);
+		}
+	}
+
+	handleMonthChange(e: Event) {
+		const columns = [];
+
+		this.monthTotal = 0;
+
+		if (e.target instanceof HTMLSelectElement) {
+			this.selectedMonth = e.target.value;
+
+			for (const i in this.monthsResDataRecordsets) {
+				const agent = this.agentsFromV_Users.find(resdata => this.monthsResDataRecordsets[i].length && resdata.AgentID == this.monthsResDataRecordsets[i]?.[this.selectedMonth]?.ag);
+
+				let agentName = 'ללא שם';
+
+				if (agent) {
+					agentName = (agent.AgentID || '') + ' - ' + (agent.UserName || '');
+				}
+
+				if (agent && this.monthsResDataRecordsets[i]?.[this.selectedMonth]?.tot && this.monthsResDataRecordsets[i]?.[this.selectedMonth]?.tot != 0) {
+					const { tot } = this.monthsResDataRecordsets[i][this.selectedMonth];
+					this.monthTotal += tot;
+
+					columns.push([`${agentName} - ${Intl.NumberFormat('he-IL').format(tot)}`, tot]);
+				}
+			}
+
+			columns.sort((a, b) => b[1] - a[1]);
+
+			this.chartMonthly.load({ columns, unload: true });
+
+			setTimeout(() => {
+				const svgs = [...(document.querySelectorAll('svg') as unknown as HTMLElement[])];
+
+				for (const svg of svgs) {
+					svg.style.overflow = 'initial';
+				}
+			}, 100);
+		}
+	}
+
+	// generateChart(mode: 'daily' | 'monthly' | 'yearly', data) {
+	// 	const statics = { ...this.createBasicCurrencySetup() };
+	// 	switch (mode) {
+	// 		case 'daily':
+	// 			return bb.generate({
+	// 				title: {
+	// 					text: 'מכירות יומי',
+	// 				},
+
+	// 				data: {
+	// 					...data,
+	// 					onclick: dataItem => {
+	// 						const { name } = dataItem;
+
+	// 						this._zone.run(() => {
+	// 							this.router.navigate(['admin-bizoa-azmanot'], {
+	// 								queryParams: {
+	// 									date: typeof this.dailyForm.controls.date.value === 'object' ? this.dailyForm.controls.date.value.toISOString().slice(0, 10) : this.dailyForm.controls.date.value,
+	// 									agent: name.split(' - ')[0].trim(),
+	// 								},
+	// 							});
+	// 						});
+	// 					},
+	// 				},
+	// 				...statics,
+	// 				bindto: '#pieChart',
+	// 			});
+	// 	}
+	// }
+
+	isRotated = false;
+
+	rotateSelectArrow(e: Event, bool: boolean) {
+		let method = '';
+
+		if (bool) {
+			e.stopPropagation();
+		}
+
+		method = bool ? 'add' : 'remove';
+
+		document.querySelector('.expand-icon').classList[method]('expanded');
+
+		this.isRotated = bool;
+	}
+
+	cleanupCharts() {
+		const charts = document.querySelectorAll('.bb');
+
+		charts.forEach(el => {
+			if (el) {
+				el.remove();
+			}
+		});
+	}
+
+	handleCompanyChange(e: Event) {}
+
+	private createBasicCurrencySetup(): ChartOptions {
+		return {
 			tooltip: {
 				format: {
 					value: function (value, ratio, id) {
@@ -303,177 +588,5 @@ export class GraphComponent implements OnInit, OnDestroy {
 				width: 400,
 			},
 		};
-
-		// this.columnsForLegend['first'] = firstChartData.columns;
-		// this.columnsForLegend['second'] = secondChartData.columns;
-		// this.columnsForLegend['third'] = thirdCharData.columns;
-
-		firstChartData.columns.sort((a, b) => b[1] - a[1]);
-		secondChartData.columns.sort((a, b) => b[1] - a[1]);
-		thirdCharData.columns.sort((a, b) => b[1] - a[1]);
-
-		this.timeoutID = setTimeout(() => {
-			if (!location.pathname.includes('graph')) return;
-
-			this.chart = bb.generate({
-				title: {
-					text: 'מכירות יומי',
-				},
-
-				data: {
-					...firstChartData,
-					onclick: (d, element, i) => {
-						const { name } = d;
-
-						// console.log({d:d.name.split(' - ')[0],element,i});
-
-						console.log(this.chart.data());
-
-						this._zone.run(() => {
-							this.router.navigate(['admin-bizoa-azmanot'], {
-								queryParams: {
-									date: typeof this.dailyForm.controls.date.value === 'object' ? this.dailyForm.controls.date.value.toISOString().slice(0, 10) : this.dailyForm.controls.date.value,
-									agent: name.split(' - ')[0],
-								},
-							});
-						});
-					},
-				},
-				...basicCurrencySetup,
-				bindto: '#pieChart',
-			});
-
-			this.chartMonthly = bb.generate({
-				title: {
-					text: 'מכירות חודשי',
-				},
-				data: {
-					...secondChartData,
-					onclick: (d, element) => {
-						const nameArr = d.name.split(' ');
-						this._ss.openDohotFourthOnAgent = this.AdminSeeAgentsMain.find(see => see.ag == nameArr[0]);
-						this._ss.openDohotFourthOnAgent ??= { ag: nameArr[0], agn: '' };
-						this._ss.openDohotFourthOnAgent.month = this.selectedMonth;
-						this._zone.run(() => {
-							this.router.navigate(['admin-bizoa-hevra']);
-						});
-					},
-				},
-				...basicCurrencySetup,
-				bindto: '#pieChart2',
-			});
-
-			this.chartYearly = bb.generate({
-				title: {
-					text: 'מכירות שנתי - ' + this.TodayDate.getFullYear(),
-				},
-				data: {
-					...thirdCharData,
-					onclick: (d, element) => {
-						const nameArr = d.name.split(' ');
-						this._ss.openDohotThirdOnAgent = this.AdminSeeAgentsMain.find(see => see.ag == nameArr[0]);
-						this._zone.run(() => {
-							this.router.navigate(['admin-bizoa-hevra']);
-						});
-					},
-				},
-				...basicCurrencySetup,
-				bindto: '#pieChart3',
-			});
-
-			setTimeout(() => {
-				const svgs = [...(document.querySelectorAll('svg') as unknown as HTMLElement[])];
-
-				for (const svg of svgs) {
-					svg.style.overflow = 'initial';
-				}
-			}, 100);
-		}, 100);
-	}
-
-	handleDayChange(e: Event) {
-		if (e.target instanceof HTMLInputElement) {
-			const columns = [];
-			this.Total = 0;
-			for (let x = 0; x < this.AdminSeeAgentsMain.length; x++) {
-				if (this.AdminSeeAgentsMain[x].td.slice(0, 10) === e.target.value) {
-					const { ag, agn, sum1 } = this.AdminSeeAgentsMain[x];
-					this.AdminSeeAgents.push(this.AdminSeeAgentsMain[x]);
-					this.Total += sum1;
-					columns.push([`${ag} - ${agn} - ${sum1}`, sum1]);
-				}
-			}
-
-			// this.columnsForLegend['first'] = columns;
-
-			columns.sort((a, b) => b[1] - a[1]);
-
-			this.chart.load({ columns, unload: true });
-
-			setTimeout(() => {
-				const svgs = [...(document.querySelectorAll('svg') as unknown as HTMLElement[])];
-
-				for (const svg of svgs) {
-					svg.style.overflow = 'initial';
-				}
-			}, 100);
-		}
-	}
-
-	handleMonthChange(e: Event) {
-		const columns = [];
-
-		this.monthTotal = 0;
-
-		if (e.target instanceof HTMLSelectElement) {
-			this.selectedMonth = e.target.value;
-
-			for (const i in this.monthsResData) {
-				const agent = this.agentsFromV_Users.find(resdata => this.monthsResData[i].length && resdata.AgentID == this.monthsResData[i]?.[this.selectedMonth]?.ag);
-
-				let agentName = 'ללא שם';
-
-				if (agent) {
-					agentName = (agent.AgentID || '') + ' - ' + (agent.UserName || '');
-				}
-
-				if (agent && this.monthsResData[i]?.[this.selectedMonth]?.tot && this.monthsResData[i]?.[this.selectedMonth]?.tot != 0) {
-					const { tot } = this.monthsResData[i][this.selectedMonth];
-					this.monthTotal += tot;
-
-					columns.push([`${agentName} - ${tot}`, tot]);
-				}
-			}
-
-			// this.columnsForLegend['second'] = columns;
-
-			columns.sort((a, b) => b[1] - a[1]);
-
-			this.chartMonthly.load({ columns, unload: true });
-
-			setTimeout(() => {
-				const svgs = [...(document.querySelectorAll('svg') as unknown as HTMLElement[])];
-
-				for (const svg of svgs) {
-					svg.style.overflow = 'initial';
-				}
-			}, 100);
-		}
-	}
-
-	isRotated = false;
-
-	rotateSelectArrow(e: Event, bool: boolean) {
-		let method = '';
-
-		if (bool) {
-			e.stopPropagation();
-		}
-
-		method = bool ? 'add' : 'remove';
-
-		document.querySelector('.expand-icon').classList[method]('expanded');
-
-		this.isRotated = bool;
 	}
 }

@@ -1,4 +1,4 @@
-.current-position {
+.buttons-wrapper {
 	display: flex;
 	align-items: center;
 	flex-direction: column;
@@ -112,33 +112,32 @@ hr {
 	border: 1px solid black;
 }
 
-
-.pdf-wrapper{
-	min-height:50vh;
+.pdf-wrapper {
+	min-height: 50vh;
 	position: relative;
 	margin: 10px;
 
-	& img{
+	& img {
 		user-select: none;
 	}
 
-	& canvas{
+	& canvas {
 		position: absolute;
 		bottom: 0;
 		right: 0;
 	}
 }
 
-iframe{
-	height:100vh;
+iframe {
+	height: 100vh;
 	width: 97vw;
 }
 
-.image-wrapper{
+.image-wrapper {
 	width: 99vw;
 	height: 50vh;
 
-	img{
+	img {
 		width: 100%;
 	}
 }

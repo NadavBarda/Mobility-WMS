@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, HostListener, Inject, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
@@ -12,7 +12,9 @@ import { StorageService } from 'src/app/services/storage.service';
 	styleUrls: ['./admincake.component.scss'],
 })
 export class AdmincakeComponent implements OnInit {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
+	private _ss = inject(StoreService);
+
+	constructor() {}
 
 	public Agentsres;
 	public Agents = [];
@@ -32,12 +34,12 @@ export class AdmincakeComponent implements OnInit {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
-				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation()
+				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this._ss.GetAgentsList().subscribe(res => {
+		this._ss.getTotalForAgentPerDay().subscribe(res => {
 			this.Agentsres = res;
 			this.Agentsres = this.Agentsres.recordset;
 

@@ -17,26 +17,27 @@ import { ClienthovoteachComponent } from './components/clienthovoteach/clienthov
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DohotComponent } from './components/dohot/dohot.component';
 import { MobilitydashbordComponent } from './components/mobilitydashbord/mobilitydashbord.component';
+import { MobilitydashbordTwoComponent } from './components/mobilitydashbord/mobilitydashbord2.component';
 import { DailyreportComponent } from './components/dailyreport/dailyreport.component';
-import { DailyreporteachComponent } from './components/dailyreporteach/dailyreporteach.component';
+import { DailyReportEachComponent } from './components/daily-report-each/daily-report-each.component';
 import { DohotteudotComponent } from './components/dohotteudot/dohotteudot.component';
 import { DohotteudoteachComponent } from './components/dohotteudoteach/dohotteudoteach.component';
 import { DohotmotzarimComponent } from './components/dohotmotzarim/dohotmotzarim.component';
 import { DohotmotzarimmlayComponent } from './components/dohotmotzarimmlay/dohotmotzarimmlay.component';
 import { DohotlekohotComponent } from './components/dohotlekohot/dohotlekohot.component';
-import { DohotlekohothovotComponent } from './components/dohotlekohothovot/dohotlekohothovot.component';
+import { DohotlekohothovotComponent } from './components/dohot-lekohot-hovot/dohot-lekohot-hovot.component';
 import { GraphComponent } from './components/graph/graph.component';
-import { DohotbizoimComponent } from './components/dohotbizoim/dohotbizoim.component';
-import { DohotbizoimagentComponent } from './components/dohotbizoimagent/dohotbizoimagent.component';
+import { DohotBizoimComponent } from './components/dohot-bizoim/dohot-bizoim.component';
+import { DohotBizoimAgentComponent } from './components/dohot-bizoim-agent/dohot-bizoim-agent.component';
 import { DohotbizoimlekohotComponent } from './components/dohotbizoimlekohot/dohotbizoimlekohot.component';
 import { AdminComponent } from './components/admin/admin.component';
 import { AdminbizoateudotComponent } from './components/adminbizoateudot/adminbizoateudot.component';
-import { AdminbizoahevraComponent } from './components/adminbizoahevra/adminbizoahevra.component';
+import { AdminBizoaHevraComponent } from './components/admin-bizoa-hevra/admin-bizoa-hevra.component';
 import { DohbakaraComponent } from './components/dohbakara/dohbakara.component';
 import { DohmechiraComponent } from './components/dohmechira/dohmechira.component';
-import { DohotbizoimgviaComponent } from './components/dohotbizoimgvia/dohotbizoimgvia.component';
-import { DohotbizoimazmanotComponent } from './components/dohotbizoimazmanot/dohotbizoimazmanot.component';
-import { AdminbizoaazmanotComponent } from './components/adminbizoaazmanot/adminbizoaazmanot.component';
+import { DohotBizoimGviaComponent } from './components/dohot-bizoim-gvia/dohot-bizoim-gvia.component';
+import { DohotBizoimAzmanotComponent } from './components/dohot-bizoim-azmanot/dohot-bizoim-azmanot.component';
+import { AdminbizoaazmanotComponent } from './components/admin-bizoa-azmanot/admin-bizoa-azmanot.component';
 import { AdmindohotproductsComponent } from './components/admindohotproducts/admindohotproducts.component';
 // import { AdmincakeComponent } from './components/admincake/admincake.component';
 import { ClientactivComponent } from './components/clientactiv/clientactiv.component';
@@ -93,7 +94,7 @@ import { NgxSkeletonLoaderModule } from 'ngx-skeleton-loader';
 import { ReceiptTypePipe } from './Pipes/receipt-type.pipe';
 import { DohotBizoimAgentDivisionComponent } from './components/dohot-bizoim-agent-division/dohot-bizoim-agent-division.component';
 import { AgentSalesProductsQuantitiesDatesComponent } from './components/agent-sales-products-quantities-dates/agent-sales-products-quantities-dates.component';
-import { MatNativeDateModule } from '@angular/material/core';
+import { DateAdapter, MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
 import { BrandsTableComponent } from './components/brands-table/brands-table.component';
 import { GroupSalesAllComponent } from './components/group-sales-all/group-sales-all.component';
 import { LoadingInterceptor } from './Interceptors/http-interceptor.interceptor';
@@ -103,7 +104,7 @@ import { SalesVsReturnsComponent } from './components/sales-vs-returns/sales-vs-
 import { BranchesLookupComponent } from './components/branches-lookup/branches-lookup.component';
 import { OrderWithoutSpecialPipe } from './Pipes/order-without-special.pipe';
 import { PasswordForBypassComponent } from './components/password-for-bypass/password-for-bypass.component';
-import { SpecialInfoDialog } from './components/specials/special-dialog.component';
+import { SpecialInfoDialogComponent } from './components/specials/special-dialog.component';
 import { AdminManageCompanyComponent } from './components/admin-manage-company/admin-manage-company.component';
 import { AdminReportsCompanyComponent } from './components/admin-reports-company/admin-reports-company.component';
 import { FilterArrayPipe } from './Pipes/filter-array.pipe';
@@ -149,6 +150,75 @@ import { WeightTypeDisplayPipe } from './Pipes/weight-type-display.pipe';
 import { TaskTextVisibilityPipe } from './Pipes/task-text-visibility.pipe';
 import { FitHeightToContentDirective } from './Directives/fit-height-to-content.directive';
 import { LikutClientsWarehouseDialogComponent } from './components/likut-clients/likut-clients-warehouse-dialog.component';
+import { CreditCardPaymentComponent } from './components/credit-card-payment/credit-card-payment.component';
+import { MaskedInputComponent } from './components/masked-input/masked-input.component';
+import { DecideBarcodePipe } from './Pipes/decide-barcode.pipe';
+import { ErrorMessageWithTruckGifComponent } from './components/error-message-with-truck-gif/error-message-with-truck-gif.component';
+import { ReclamationPopupContentComponent } from './components/reclamation-popup-content/reclamation-popup-content.component';
+import { PodProductStatusPipe } from './Pipes/pod-product-status.pipe';
+import { ReclamationTasksComponent } from './components/reclamation-tasks/reclamation-tasks.component';
+import { ReclamationFinishComponent } from './components/reclamation-finish/reclamation-finish.component';
+import { YaadGviaReportComponent } from './components/yaad-gvia-report/yaad-gvia-report.component';
+import { IsB2BSpecialProductPipe } from './Pipes/is-hatam.pipe';
+import { CustomSvgComponent } from './components/svg/custom-svg.component';
+import { ReportDashboardItemComponent } from './components/report-dashboard-item/report-dashboard-item.component';
+import { NgxMaterialTimepickerModule } from 'ngx-material-timepicker';
+import { SetTextColorToFitBackgroundContrastDirective } from './Directives/set-text-color-to-fit-background-contrast.directive';
+import { SliderToggleComponent } from './components/slider-toggle/slider-toggle.component';
+import { SearchInputComponent } from './components/search-input/search-input.component';
+import { DohotBizoimAzmanotTableDataComponent } from './components/dohot-bizoim-azmanot/dohot-bizoim-azmanot-table-data.component';
+import { AreNumbersDifferentPipe } from './Pipes/are-numbers-different.pipe';
+import { LikutTaskScanHistoryComponent } from './components/likut-task/likut-task-scan-history/likut-task-scan-history.component';
+import { PrintButtonComponent } from './components/print-button/print-button.component';
+import { MivzaPopupComponent } from './components/products/mivza-popup/mivza-popup.component';
+import { LikutWarehouseComponent } from './components/likut-warehouse/likut-warehouse.component';
+import { LikutWarehouseDialogComponent } from './components/likut-warehouse/likut-warehouse-dialog.component';
+import { LikutWarehouseReportsComponent } from './components/likut-warehouse-reports/likut-warehouse-reports.component';
+import { ButtonTextPipe } from './Pipes/button-text.pipe';
+import { ClientWalkOrderComponent } from './components/client-walk-order/client-walk-order.component';
+import { ClientWalkDialogComponent } from './components/client-walk-order/dialog/dialog.component';
+import { CustImagePipe } from './Pipes/cust-image.pipe';
+import { CountToTextPipe } from './Pipes/count-to-text.pipe';
+import { KanbanAssignmentNewTaskPopupComponent } from './components/kanban-assignment/kanban-assignment-new-task-popup/kanban-assignment-new-task-popup.component';
+import { ButtonComponent } from './components/button/button.component';
+import { MfaComponent } from './components/mfa/mfa.component';
+import { ClientExtraDataComponent } from './components/clientcard/client-extra-data/client-extra-data.component';
+import { OpenOrdersReportComponent } from './components/open-orders-report/open-orders-report.component';
+import { ProfitToColorPipe } from './Pipes/profit-to-color.pipe';
+import { MobilityCustomSelectComponent } from './components/mobility-custom-select/mobility-custom-select.component';
+import { AdminGoalsReportComponent } from './components/admin-goals-report/admin-goals-report.component';
+import { TruckDistributionDriversComponent } from './components/truck-distribution-drivers/truck-distribution-drivers.component';
+import { AdminToHebrewNamePipe } from './Pipes/admin-to-hebrew-name.pipe';
+import { TruckDistributionDriversPopupComponent } from './components/truck-distribution-drivers/truck-distribution-drivers-popup/truck-distribution-drivers-popup.component';
+import { SignatureComponent } from './components/teuda/signature/signature.component';
+import { OpenObligoPipe } from './Pipes/open-obligo.pipe';
+import { VanSalePrintsComponent } from './components/van-sale-prints/van-sale-prints.component';
+import { ReclamationFinishImageContainerComponent } from './components/reclamation-finish/reclamation-finish-image-container/reclamation-finish-image-container.component';
+import { ReclamationFinishImageUploadComponent } from './components/reclamation-finish/reclamation-finish-image-container/reclamation-finish-image-upload/reclamation-finish-image-upload.component';
+import { LocaleService } from './services/locale.service';
+import { LikutWarehouseReportsWithDatepickerComponent } from './components/likut-warehouse-reports-with-datepicker/likut-warehouse-reports-with-datepicker.component';
+import { TrendArrowComponent } from './components/trend-arrow/trend-arrow.component';
+import { ClientGroupSalesReportComponent } from './components/client-group-sales-report/client-group-sales-report.component';
+import { TabulatorTableComponent } from './components/tabulator-table/tabulator-table.component';
+import { DohotBizoimSalesComponent } from './components/dohot-bizoim-sales/dohot-bizoim-sales.component';
+import { TeudotPaginatedWithPopupComponent } from './components/teudot-paginated-with-popup/teudot-paginated-with-popup.component';
+import { LikutScanPipe } from './Pipes/likut-scan.pipe';
+import { IsMismachimDocTypePipe } from './Pipes/is-mismachim-doc-type.pipe';
+import { TeudaServiceCallComponent } from './components/teuda-service-call/teuda-service-call.component';
+import { MobilityImageContainerComponent } from './components/mobility-image-container/mobility-image-container.component';
+import { MobilityImageUploadComponent } from './components/mobility-image-container/mobility-image-upload/mobility-image-upload.component';
+import { LikutBarcodeProductsManagementComponent } from './components/likut-barcode-products-management/likut-barcode-products-management.component';
+import { LikutBarcodeDefinitionsManagementComponent } from './components/likut-barcode-definitions-management/likut-barcode-definitions-management.component';
+import { LikutTaskManuallyAddScanComponent } from './components/likut-task/likut-task-manually-add-scan/likut-task-manually-add-scan.component';
+import { MobilityCalculatorComponent } from './components/mobility-calculator/mobility-calculator.component';
+import { NewReceiptImageComponent } from './components/new-receipt/new-receipt-image/new-receipt-image.component';
+import { MobilitydashbordMapPopupComponent } from './components/mobilitydashbord/mobilitydashbord-map-popup/mobilitydashbord-map-popup.component';
+import { LikutTaskChooseScanToAddComponent } from './components/likut-task/likut-task-choose-scan-to-add/likut-task-choose-scan-to-add.component';
+import { ProfitCalcPipe } from './Pipes/profit-calc.pipe';
+import { LikutTaskSfiraComponent } from './components/likut-task-sfira/likut-task-sfira.component';
+import { KanbanDeleteAssignmentPopupComponent } from './components/kanban-assignment/kanban-assignment-popup/kanban-delete-assignment-popup/kanban-delete-assignment-popup.component';
+import { LikutManageVeterinaryReportComponent } from './components/likut-manage-veterinary-report/likut-manage-veterinary-report.component';
+import { VetstatusTextPipe } from './Pipes/vetstatus-text.pipe';
 
 @NgModule({
 	declarations: [
@@ -165,24 +235,25 @@ import { LikutClientsWarehouseDialogComponent } from './components/likut-clients
 		ClienthovoteachComponent,
 		DohotComponent,
 		MobilitydashbordComponent,
+		MobilitydashbordTwoComponent,
 		DailyreportComponent,
-		DailyreporteachComponent,
+		DailyReportEachComponent,
 		DohotteudotComponent,
 		DohotteudoteachComponent,
 		DohotmotzarimComponent,
 		DohotmotzarimmlayComponent,
 		DohotlekohotComponent,
 		DohotlekohothovotComponent,
-		DohotbizoimComponent,
-		DohotbizoimagentComponent,
+		DohotBizoimComponent,
+		DohotBizoimAgentComponent,
 		DohotbizoimlekohotComponent,
 		AdminComponent,
 		AdminbizoateudotComponent,
-		AdminbizoahevraComponent,
+		AdminBizoaHevraComponent,
 		DohbakaraComponent,
 		DohmechiraComponent,
-		DohotbizoimgviaComponent,
-		DohotbizoimazmanotComponent,
+		DohotBizoimGviaComponent,
+		DohotBizoimAzmanotComponent,
 		AdminbizoaazmanotComponent,
 		AdmindohotproductsComponent,
 		// AdmincakeComponent,
@@ -211,7 +282,7 @@ import { LikutClientsWarehouseDialogComponent } from './components/likut-clients
 		DetermineInputTypePipe,
 		ReturnTimeFormattedPipe,
 		GetBackgroundDirective,
-		MenuButtonComponent,
+		// MenuButtonComponent,
 		NewReceiptComponent,
 		ShouldStockShowPipe,
 		SetViewPipe,
@@ -238,7 +309,7 @@ import { LikutClientsWarehouseDialogComponent } from './components/likut-clients
 		SalesVsReturnsComponent,
 		BranchesLookupComponent,
 		OrderWithoutSpecialPipe,
-		SpecialInfoDialog,
+		SpecialInfoDialogComponent,
 		PasswordForBypassComponent,
 		AdminManageCompanyComponent,
 		AdminReportsCompanyComponent,
@@ -281,6 +352,73 @@ import { LikutClientsWarehouseDialogComponent } from './components/likut-clients
 		TaskTextVisibilityPipe,
 		FitHeightToContentDirective,
 		LikutClientsWarehouseDialogComponent,
+		CreditCardPaymentComponent,
+		MaskedInputComponent,
+		DecideBarcodePipe,
+		ErrorMessageWithTruckGifComponent,
+		ReclamationPopupContentComponent,
+		PodProductStatusPipe,
+		ReclamationTasksComponent,
+		ReclamationFinishComponent,
+		YaadGviaReportComponent,
+		IsB2BSpecialProductPipe,
+		CustomSvgComponent,
+		ReportDashboardItemComponent,
+		SetTextColorToFitBackgroundContrastDirective,
+		SliderToggleComponent,
+		SearchInputComponent,
+		DohotBizoimAzmanotTableDataComponent,
+		AreNumbersDifferentPipe,
+		LikutTaskScanHistoryComponent,
+		PrintButtonComponent,
+		MivzaPopupComponent,
+		// LikutWarehouseComponent,
+		LikutWarehouseDialogComponent,
+		LikutWarehouseReportsComponent,
+		ButtonTextPipe,
+		ClientWalkOrderComponent,
+		ClientWalkDialogComponent,
+		CustImagePipe,
+		CountToTextPipe,
+		KanbanAssignmentNewTaskPopupComponent,
+		ButtonComponent,
+		MfaComponent,
+		ClientExtraDataComponent,
+		OpenOrdersReportComponent,
+		ProfitToColorPipe,
+		MobilityCustomSelectComponent,
+		AdminGoalsReportComponent,
+		TruckDistributionDriversComponent,
+		AdminToHebrewNamePipe,
+		TruckDistributionDriversPopupComponent,
+		SignatureComponent,
+		OpenObligoPipe,
+		VanSalePrintsComponent,
+		ReclamationFinishImageContainerComponent,
+		ReclamationFinishImageUploadComponent,
+		LikutWarehouseReportsWithDatepickerComponent,
+		TrendArrowComponent,
+		ClientGroupSalesReportComponent,
+		TabulatorTableComponent,
+		DohotBizoimSalesComponent,
+		TeudotPaginatedWithPopupComponent,
+		LikutScanPipe,
+		IsMismachimDocTypePipe,
+		TeudaServiceCallComponent,
+		MobilityImageContainerComponent,
+		MobilityImageUploadComponent,
+		LikutBarcodeProductsManagementComponent,
+		LikutBarcodeDefinitionsManagementComponent,
+		LikutTaskManuallyAddScanComponent,
+		MobilityCalculatorComponent,
+		NewReceiptImageComponent,
+		MobilitydashbordMapPopupComponent,
+		LikutTaskChooseScanToAddComponent,
+		ProfitCalcPipe,
+		LikutTaskSfiraComponent,
+		KanbanDeleteAssignmentPopupComponent,
+		LikutManageVeterinaryReportComponent,
+		VetstatusTextPipe,
 	],
 	imports: [
 		BrowserModule,
@@ -305,12 +443,19 @@ import { LikutClientsWarehouseDialogComponent } from './components/likut-clients
 		CookieModule.withOptions(),
 		CanvasPopupComponent,
 		PdfViewerModule,
+		NgxMaterialTimepickerModule.setOpts('he-IL'),
+		MenuButtonComponent,
 	],
 	providers: [
 		{
 			provide: HTTP_INTERCEPTORS,
 			useClass: LoadingInterceptor,
 			multi: true,
+		},
+		{
+			provide: MAT_DATE_LOCALE,
+			useFactory: (localeService: LocaleService) => localeService.getLocale(),
+			deps: [LocaleService],
 		},
 	],
 	bootstrap: [AppComponent],

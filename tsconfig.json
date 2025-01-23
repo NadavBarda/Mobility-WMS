@@ -2,6 +2,14 @@
 	"compileOnSave": false,
 	"compilerOptions": {
 		"baseUrl": "./",
+		"paths": {
+			"@assets/*": ["src/assets/*"],
+			"@utils/*": ["src/app/Utility/*"],
+			"@services/*": ["src/app/services/*"],
+			"@pipes/*": ["src/app/Pipes/*"],
+			"@components/*": ["src/app/components/*"],
+			"@interfaces/*": ["src/app/Interfaces/*"]
+		},
 		"outDir": "./dist/out-tsc",
 		"forceConsistentCasingInFileNames": true,
 		"strict": false,
@@ -19,12 +27,7 @@
 		"importHelpers": true,
 		"target": "es6",
 		"module": "es2020",
-		"lib": [
-			"ES6",
-			"ES2022",
-			"DOM.Iterable",
-			"DOM"
-		]
+		"lib": ["ES6", "ES2022", "DOM.Iterable", "DOM"]
 	},
 	"angularCompilerOptions": {
 		"enableI18nLegacyMessageIdFormat": false,
@@ -32,9 +35,5 @@
 		"strictInputAccessModifiers": true,
 		"strictTemplates": true
 	},
-	"exclude": [
-		"node_modules",
-		"dist",
-		"**/*.spec.ts"
-	]
+	"exclude": ["node_modules", "dist", "**/*.spec.ts"]
 }

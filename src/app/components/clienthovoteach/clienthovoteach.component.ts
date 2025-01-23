@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ViewChild, OnDestroy, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
@@ -6,6 +6,14 @@ import { Location } from '@angular/common';
 import { TextService } from 'src/app/services/text.service';
 import { EmailRadioValues } from '../teuda/teuda.component';
 import { UserService } from 'src/app/services/user.service';
+import { BehaviorSubject, Observable, Subject, combineLatest, map, startWith, takeUntil, take } from 'rxjs';
+import { SeeOneHov } from 'src/app/Interfaces/SQL-reports-responses';
+import { SearchInputComponent } from '../search-input/search-input.component';
+import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
+import { Product } from 'src/app/Interfaces/product';
+import { decompress } from 'lz-string';
+
+type SeeOneHovWithItemPic = SeeOneHov & { ItemPicName?: string };
 import { StorageService } from 'src/app/services/storage.service';
 
 @Component({
@@ -13,19 +21,21 @@ import { StorageService } from 'src/app/services/storage.service';
 	templateUrl: './clienthovoteach.component.html',
 	styleUrls: ['./clienthovoteach.component.scss'],
 })
-export class ClienthovoteachComponent implements OnInit {
-	constructor(
-		private _storage: StorageService,
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		public _location: Location,
-		public _text: TextService,
-		public _user: UserService,
-	) {}
+export class ClienthovoteachComponent implements OnInit, AfterViewInit, OnDestroy {
+	_ss = inject(StoreService);
+	_text = inject(TextService);
+	_user = inject(UserService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	constructor(private _storage: StorageService) {}
+
+	@ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
 
 	public form: FormGroup;
 	public EachClientEachHov;
+	EachClientEachHov$ = new BehaviorSubject<SeeOneHovWithItemPic[]>([]);
+	searchInputValue = new BehaviorSubject<string>('');
+	EachClientEachHovDisplay$ = this.EachClientEachHov$.asObservable();
 
 	OneClientInfo;
 
@@ -48,20 +58,50 @@ export class ClienthovoteachComponent implements OnInit {
 	windowWidth = window.innerWidth;
 
 	emailRadios = new FormControl<EmailRadioValues>('client');
-	emailInput = new FormControl('', [Validators.required]);
+	emailInput = new FormControl('', [Validators.required, Validators.email]);
 
 	showItemInPack = true;
 
 	public Admin;
 
+	allProducts$ = new BehaviorSubject<Product[]>([]);
+	allProductsRecord$ = this.allProducts$.pipe(
+		map(products =>
+			this._ss.AllProductsFromLocalStorageDictionaryByProductID
+				? this._ss.AllProductsFromLocalStorageDictionaryByProductID
+				: products.reduce((acc, product) => ({ ...acc, [product.ProductId]: product }), {}),
+		),
+	);
+
+	destroy$ = new Subject<void>();
+
 	ngOnInit(): void {
 		this.EachClientEachHov = this._ss.EachClientEachHov;
+		this.EachClientEachHov$.next(structuredClone(this.EachClientEachHov));
 		this.OneClientInfo = this._ss.OneClientInfo;
 		this.determineIfClientHasEmail();
 
 		if (!this.clientHasEmail) {
 			this.emailRadios.setValue('custom');
 		}
+
+		if (!this._ss.AllProductsFromLocalStorage) {
+			const allProducts = localStorage.getItem('AllProducts');
+
+			if (allProducts === null) {
+				this.router.navigate(['clients']);
+				return;
+			}
+
+			const parsed = JSON.parse(decompress(allProducts) ?? '[]');
+			this.allProducts$.next(parsed);
+			this._ss.AllProductsFromLocalStorage = parsed;
+			this._ss.createAllProductsDictionary();
+		} else {
+			this.allProducts$.next(this._ss.AllProductsFromLocalStorage);
+		}
+
+		this.markProductsWithItemPicName();
 
 		window.scrollTo(0, 0);
 
@@ -89,7 +129,7 @@ export class ClienthovoteachComponent implements OnInit {
 			});
 		}
 
-		this.form = this._fb.group({
+		this.form = this.fb.group({
 			Client_Name: ['', Validators.required],
 			Product_Name: ['', Validators.required],
 			Amount: ['', Validators.required],
@@ -111,6 +151,28 @@ export class ClienthovoteachComponent implements OnInit {
 		// console.log({hovot:this._ss.OneClientInfoDebt});
 	}
 
+	ngAfterViewInit(): void {
+		if (!this.searchInputComponent) return;
+		this.EachClientEachHovDisplay$ = combineLatest([this.EachClientEachHov$, this.searchInputComponent.valueChanges.pipe(startWith('')), this.allProductsRecord$]).pipe(
+			map(([hovot, searchValue, allProductsRecord]) => {
+				if (!searchValue) return hovot;
+
+				hovot = genericSearchingFunctionWithoutNullChecks(searchValue, hovot, ['DocItemName', 'DocItemCode']);
+
+				for (const product of hovot) {
+					product.ItemPicName ||= allProductsRecord[product.DocItemCode]?.ItemPicName;
+				}
+
+				return hovot;
+			}),
+		);
+	}
+
+	ngOnDestroy(): void {
+		this.destroy$.next();
+		this.destroy$.complete();
+	}
+
 	public BackToClientHovot() {
 		// this.router.navigate(['clienthovot'])
 		history.back();
@@ -125,7 +187,7 @@ export class ClienthovoteachComponent implements OnInit {
 	}
 
 	determineIfClientHasEmail() {
-		this.clientHasEmail = Boolean(this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail);
+		this.clientHasEmail = !this.OneClientInfo || Boolean(this.OneClientInfo.CustEmail || this.OneClientInfo.CustEMail);
 	}
 
 	loadingEmailSend = false;
@@ -159,6 +221,14 @@ export class ClienthovoteachComponent implements OnInit {
 				alert('ישנה תקלת תקשורת, אנא נסה שנית או מאוחר יותר.');
 				this.loadingEmailSend = false;
 			},
+		});
+	}
+
+	markProductsWithItemPicName() {
+		this.allProductsRecord$.pipe(take(1)).subscribe(allProductsRecord => {
+			for (const product of this.EachClientEachHov$.value) {
+				product.ItemPicName ||= allProductsRecord[product.DocItemCode]?.ItemPicName;
+			}
 		});
 	}
 }

@@ -1,9 +1,10 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
+import { decompress } from 'lz-string';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { StoreService } from 'src/app/services/store.service';
+import { LOGO_TO_DISPLAY } from 'src/startup';
 import { StorageService } from 'src/app/services/storage.service';
 import { UserService } from 'src/app/services/user.service';
 
@@ -13,7 +14,10 @@ import { UserService } from 'src/app/services/user.service';
 	styleUrls: ['./admin-manage-company.component.scss'],
 })
 export class AdminManageCompanyComponent implements OnInit {
-	constructor(private _user: UserService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _receipts: ReceiptsService, private _storage: StorageService) {}
+	router = inject(Router);
+	_ss = inject(StoreService);
+	_receipts = inject(ReceiptsService);
+	constructor(private _user: UserService, private _storage: StorageService) {}
 
 	public HasMultipleCompanys;
 	public HasMultiplleCompanysPop;
@@ -24,7 +28,7 @@ export class AdminManageCompanyComponent implements OnInit {
 
 	hasSpecials = false;
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
 
 	ngOnInit() {
 		window.scrollTo(0, 0);

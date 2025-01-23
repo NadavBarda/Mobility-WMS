@@ -1,18 +1,19 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
-import { ActivatedRoute, NavigationStart, Router, Event as NavigationEvent } from '@angular/router';
+import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, NavigationStart, Router, Event as NavigationEvent, NavigationEnd, RouterEvent } from '@angular/router';
+import { decompress } from 'lz-string';
 import { BehaviorSubject, Subject, takeUntil, Subscription } from 'rxjs';
-// import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService, ExcelObject } from 'src/app/services/util.service';
 import { environment } from 'src/environments/environment';
 import { utils, writeFile } from 'xlsx';
-import mockResponse from './mockResponse.json';
-import { StorageService } from 'src/app/services/storage.service';
+// import { StorageService } from 'src/app/services/storage.service';
 
 import { SQLResponse } from '../../Interfaces/SQL-interfaces';
 
 import { AgentGviaService, colors, Gvia } from 'src/app/services/agent-gvia.service';
+import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
+import { sumOfKeyInData } from 'src/app/Utility/functions';
 import { UserService } from 'src/app/services/user.service';
 
 const FirstValues = ['DebtCustCode', 'CustOpenDebt', 'OwnerAgentID'] as const;
@@ -35,16 +36,13 @@ const valuesObject = {
 	styleUrls: ['./agent-gvia.component.scss'],
 })
 export class AgentGviaComponent implements OnInit, OnDestroy {
-	constructor(
-		private _user: UserService,
-		private _storage: StorageService,
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		public _util: UtilService,
-		private _acr: ActivatedRoute,
-		public _agentGvia: AgentGviaService,
-	) {}
+	_util = inject(UtilService);
+	_agentGvia = inject(AgentGviaService);
+	private _ss = inject(StoreService);
+	private router = inject(Router);
+	private acr = inject(ActivatedRoute);
+
+	constructor(private _user: UserService, private _storage: StorageService) {}
 
 	public AllClientsSearch;
 	public AgentsSalesAll: Gvia[] = this._agentGvia.AgentsSalesAll;
@@ -81,6 +79,8 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 
 	clientid;
 	navigate$: Subscription;
+
+	isDevelopment = !environment.production;
 	// disgregardNavigation = true;
 
 	// @ViewChild('secondTable') secondTable: ElementRef<HTMLTableElement>;
@@ -98,8 +98,8 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		if (this._acr.snapshot.queryParamMap.keys.length) {
-			this.clientid = this._acr.snapshot.queryParamMap.get('clientid');
+		if (this.acr.snapshot.queryParamMap.keys.length) {
+			this.clientid = this.acr.snapshot.queryParamMap.get('clientid');
 		}
 
 		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
@@ -210,16 +210,19 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 	refreshSubjects(mode: 'agentsSalesAll' | 'agentsSalesAllSecond') {
 		if (mode === 'agentsSalesAll') {
 			const arr = this.AgentsSalesAll;
-			this.displayTotal$.next(arr.reduce((p, c) => p + c.CustOpenDebt, 0));
-			this.displayAverage$.next(arr.reduce((p, c) => p + c.CustOpenDebt, 0) / arr.length);
+
+			const total = sumOfKeyInData({ data: arr, keyToSum: 'CustOpenDebt' });
+			this.displayTotal$.next(total);
+			this.displayAverage$.next(total / arr.length);
 			return;
 		}
 
 		if (mode === 'agentsSalesAllSecond') {
 			const arr = this.AgentsSalesAllSecond;
 			if (!arr) return;
-			this.displayTotal$.next(arr.reduce((p, c) => p + c.DebtDocOpenToPay, 0));
-			this.displayAverage$.next(arr.reduce((p, c) => p + c.DebtDocOpenToPay, 0) / (arr.length || 1));
+			const total = sumOfKeyInData({ data: arr, keyToSum: 'DebtDocOpenToPay' });
+			this.displayTotal$.next(total);
+			this.displayAverage$.next(total / (arr.length || 1));
 			return;
 		}
 	}
@@ -265,12 +268,7 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		if (!environment.production) {
-			this.handlePopulateFirstPage(mockResponse as SQLResponse<Gvia>);
-			return;
-		}
-
-		this._ss.getAgentGvia<Gvia>().subscribe({
+		this._ss.getAgentGvia().subscribe({
 			next: res => {
 				if (res === 'ConnectionError' || res === 'RequestError') {
 					alert('ישנה תקלת שרת, אנא נסו שנית מאוחר יותר');
@@ -368,18 +366,8 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 	agentName = '';
 
 	public ThirdPageAdminAgentsSales(ag, client, docnum, doctype) {
-		// if (!environment.production) {
-		// 	this._ss.currentlyChosenDebt = debtResult[0];
-
-		// 	this._ss.EachClientEachHov = debtResult;
-
-		// 	this._ss.OneClientInfo = {};
-
-		// 	this.router.navigate(['client-hovot-each']);
-		// 	return;
-		// }
-		this._ss.SeeOneHovTeudaService(client, docnum, ag, doctype).subscribe(
-			(res: any) => {
+		this._ss.SeeOneHovTeudaService({ ClientId: client, DocDocNum: docnum, agent: ag, doctype }).subscribe({
+			next: res => {
 				// console.log(res);
 
 				if (res === 'ConnectionError' || res === 'RequestError') {
@@ -391,14 +379,14 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 
 				this._ss.EachClientEachHov = res.recordset;
 
-				this._ss.OneClientInfo = {};
+				this._ss.OneClientInfo = {} as AllClients;
 
 				this.router.navigate(['client-hovot-each']);
 			},
-			err => {
+			error: err => {
 				alert('ישנה תקלה בשרת, לא היה ניתן להביא פירוט חובות');
 			},
-		);
+		});
 	}
 
 	resetAgentsAndColors() {
@@ -469,14 +457,13 @@ export class AgentGviaComponent implements OnInit, OnDestroy {
 	downloadCSV() {
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
-		// const { transform } = new ReturnMonthHebrewPipe();
-
 		const table = document.querySelector('table');
 		const title = document.querySelector('.header__title');
 
 		if (table) {
 			if (title) {
 				dataObject.filename = title.textContent;
+				dataObject.filename = this._util.removeProblematicCharacters(dataObject.filename);
 			}
 
 			const wb = utils.table_to_book(table, { sheet: dataObject.filename.slice(0, 31), cellStyles: true });

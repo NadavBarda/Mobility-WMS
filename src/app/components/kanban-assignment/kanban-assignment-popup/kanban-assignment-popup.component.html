@@ -6,8 +6,14 @@
 		<h4>{{ data.address }}</h4>
 		<h4 *ngIf="determineDistributionTask(data)">תעודות: {{ data.totalTeudot }} / שורות: {{ data.totalLines }}</h4>
 		<h4 *ngIf="determineLoadingTask(data)">תעודות: {{ data.totalTeudot }} / שורות: {{ data.totalRow }}</h4>
+
+		<ng-container *ngIf="anyPDFsToShow$ | async">
+			<h4>
+				<button mat-raised-button (click)="togglePDFPopup(true)">מסמכים</button>
+			</h4>
+		</ng-container>
 		<form dir="rtl" class="grid" [formGroup]="form">
-			<mat-form-field color="primary">
+			<mat-form-field color="primary" *ngIf="shouldShowDate">
 				<mat-label>שנה תאריך</mat-label>
 				<input readonly="true" formControlName="date" matInput [matDatepicker]="picker" (click)="picker.open()" />
 				<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
@@ -27,9 +33,44 @@
 					<mat-option *ngFor="let driver of _truckLoading.usersForAssignment$ | async" [value]="driver.AgentID">{{ driver.AgentID }} - {{ driver.UserName }}</mat-option>
 				</mat-select>
 			</mat-form-field>
+			<mat-form-field color="primary" *ngIf="determineLikutTask(data)">
+				<mat-label>שנה סוכן</mat-label>
+				<mat-select formControlName="agent">
+					<mat-option [value]="''">ללא שיוך</mat-option>
+					<mat-option *ngFor="let agent of _likut.usersForAssignment$ | async" [value]="agent.AgentID">{{ agent.AgentID }} - {{ agent.UserName }}</mat-option>
+				</mat-select>
+			</mat-form-field>
 		</form>
 	</div>
-	<div mat-dialog-actions>
+	<div mat-dialog-actions class="justify-between">
 		<button mat-button mat-dialog-close cdkFocusInitial>סגור</button>
+		<button mat-raised-button color="warn" *ngIf="showTaskDeleteButton$ | async" (click)="deleteTask()">מחק משימה</button>
 	</div>
 </ng-container>
+
+<div class="popup" *ngIf="shouldShowPDFPopup$ | async" style="z-index: 1999">
+	<div class="overlay" style="z-index: 0" (click)="togglePDFPopup()"></div>
+
+	<div class="popup__close" (click)="togglePDFPopup()" style="width: 30px; height: 30px; background-color: black; top: 1rem; left: 1rem"></div>
+
+	<div class="pdf-wrapper">
+		<app-canvas-popup [pdfSRCInput$]="pdfSRC$" [useSignature]="false"></app-canvas-popup>
+		<div class="pdf-viewer-controls-line" *ngIf="moreThanOnePage$ | async">
+			<ng-container *ngIf="currentPage$ | async as page">
+				<button mat-flat-button (click)="changePage('previous')" [disabled]="page < 2">
+					<mat-icon>navigate_before</mat-icon>
+				</button>
+				<div class="pdf-viewer-controls-line__page-number">{{ page }}</div>
+				<button mat-flat-button (click)="changePage('next')" [disabled]="page === (PDFArray$ | async).length">
+					<mat-icon>navigate_next</mat-icon>
+				</button>
+			</ng-container>
+		</div>
+	</div>
+</div>
+
+<!-- <ng-container *ngIf="shouldShowPDFPopup$ | async">
+	<div class="pdf-wrapper">
+		<app-canvas-popup [alreadyHaveSigned]="true" [pdfSRCInput$]="pdfSRC$" (closeEvent)="togglePDFPopup(false)"></app-canvas-popup>
+	</div>
+</ng-container> -->

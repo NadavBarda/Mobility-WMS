@@ -235,7 +235,7 @@ $top-gray: 76px;
 		display: flex;
 		height: 114px;
 		margin-bottom: 20px;
-		padding: 15px;
+		padding: 10px;
 		border-radius: 7px;
 		box-shadow: 2px 2px 16px rgba(97, 97, 97, 0.2);
 		overflow: hidden;
@@ -246,8 +246,8 @@ $top-gray: 76px;
 			opacity: 0.5;
 		}
 
-		&-added{
-			background:rgb(143 255 178 / 58%);
+		&-added {
+			background: var(--likut-background-valid-color);
 		}
 
 		&-matches-search {
@@ -256,6 +256,14 @@ $top-gray: 76px;
 
 		&-mismatched-quantities {
 			box-shadow: 2px 2px 16px rgba(97, 97, 97, 0.2), inset 1px 1px 16px var(--invalid-color);
+		}
+
+		&-with-quantities {
+			border-right: 14px solid #ffc700;
+			transition: all 0.1s;
+			&.quantities-match-or-exceed {
+				border-right: 14px solid var(--valid-color);
+			}
 		}
 
 		&-doesnt-exist {
@@ -2441,6 +2449,21 @@ tr:nth-child(even) {
 	bottom: -1rem;
 	right: 50%;
 	transform: translateX(50%);
+
+	&.total-active {
+		bottom: -20px;
+		font-size: 20px;
+		font-weight: 700;
+		width: 98vw;
+	}
+}
+
+@media screen and (min-width: $breakpoint-mobile) {
+	.search-info {
+		&.total-active {
+			bottom: -18px;
+		}
+	}
 }
 
 *.no-after {
@@ -2560,6 +2583,10 @@ input:disabled {
 	text-align: center;
 	&-right {
 		flex: 2;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
 	}
 	&-middle {
 		flex: 5;
@@ -2623,6 +2650,11 @@ input:disabled {
 		& * {
 			text-align: center;
 		}
+
+		& .total-quantities {
+			color: var(--valid-color);
+			transform: translateY(-20%);
+		}
 	}
 }
 
@@ -2650,9 +2682,11 @@ input:disabled {
 }
 
 .ItemPic {
-	height: 100%;
+	max-height: 100%;
 	object-fit: contain;
-	min-width: 84px;
+	max-width: 100%;
+	flex: 0 3 80px;
+	overflow: hidden;
 }
 
 .content {
@@ -2699,4 +2733,20 @@ input:disabled {
 div .valid-background {
 	background-color: var(--valid-color);
 	box-shadow: 1px 4px 14px var(--valid-color-rgba);
+}
+
+.line-extras {
+	direction: ltr;
+	font-weight: 700;
+}
+
+.product-name {
+	text-wrap: balance;
+	padding-inline: 10px;
+}
+
+.header__box {
+	padding: 0;
+	background: transparent;
+	border: none;
 }

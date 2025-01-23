@@ -29,18 +29,7 @@
 			<div class="flex-row">
 				<form [formGroup]="form" (change)="ChangeMonth()">
 					<select formControlName="Month" style="width: 150px; height: 35px">
-						<option value="01">ינואר</option>
-						<option value="02">פברואר</option>
-						<option value="03">מרץ</option>
-						<option value="04">אפריל</option>
-						<option value="05">מאי</option>
-						<option value="06">יוני</option>
-						<option value="07">יולי</option>
-						<option value="08">אוגוסט</option>
-						<option value="09">ספטמבר</option>
-						<option value="10">אוקטובר</option>
-						<option value="11">נובמבר</option>
-						<option value="12">דצמבר</option>
+						<option *ngFor="let m of months" [value]="m.value">{{ m.month }}</option>
 					</select>
 				</form>
 				<div *ngIf="HasMultipleCompanys === '2'" style="margin-left: 25px">
@@ -79,7 +68,7 @@
 						<th class="report-table__table-head-name" *ngIf="hasYaad" style="width: 130px">יעד</th>
 						<th class="report-table__table-head-name" *ngIf="hasYaad" style="width: 130px">אחוז התקדמות</th>
 						<th class="report-table__table-head-name" style="width: 130px" (click)="SortLastYear()">מכירות אשתקד</th>
-						<th class="report-table__table-head-name" style="width: 175px" (click)="SortAhoz()">גידול שנתי</th>
+						<th class="report-table__table-head-name" style="width: 175px" (click)="SortAhoz()">אחוז שינוי</th>
 						<th class="report-table__table-head-name" style="width: 150px" *ngIf="HasMultipleCompanys > 1">חברה</th>
 					</tr>
 				</thead>
@@ -90,7 +79,11 @@
 						<td class="report-table__table-body-name" style="width: 250px">{{ b.Cn }}</td>
 						<td class="report-table__table-body-name" style="width: 150px; position: relative" dir="ltr">
 							{{ b.Tot | number : '1.0-2' }}
-							<img *ngIf="+b.Ahuz !== 0 && b.Mm1 <= month + 1" [src]="b.Ahuz < 100 ? '../../../assets/images/arrow-down-red.svg' : '../../../assets/images/arrow-up-green.svg'" class="arrow" />
+							<img
+								*ngIf="+b.Ahuz !== 0 && b.Mm1 <= currentMonth + 1"
+								[src]="b.Ahuz < 100 ? '../../../assets/images/arrow-down-red.svg' : '../../../assets/images/arrow-up-green.svg'"
+								class="arrow"
+							/>
 						</td>
 						<td class="report-table__table-body-name" style="width: 150px" *ngIf="hasYaad" dir="ltr">{{ b.Yaad2 || b.Yaad1 ? (b.Yaad2 || b.Yaad1 | number : '1.0-2') : 'אין נתון' }}</td>
 						<td class="report-table__table-body-name" style="width: 150px" *ngIf="hasYaad" dir="ltr">

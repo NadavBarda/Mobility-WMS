@@ -19,7 +19,17 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 	searchActive = false;
 	history = history;
 
-	public form: FormGroup;
+	public form = this._fb.group({
+		ProductSearch: ['', Validators.required],
+		SectionSearch: ['', Validators.required],
+		Yehidot: ['', Validators.required],
+		Arizot: ['', Validators.required],
+		ChangePrice: ['', Validators.required],
+		ChangeDiscount: ['', Validators.required],
+		HearaForProduct: ['', Validators.required],
+		Bonus: ['', Validators.required],
+		BonusArizot: ['', Validators.required],
+	});
 	public AllProducts;
 	public AllProductsSearch;
 
@@ -45,6 +55,8 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 
 	ItemExtraDetails = [];
 
+	hasMlyImp = false;
+
 	destroy$ = new Subject<void>();
 
 	// allProductsMoneyTotal$ = new BehaviorSubject<number>(0)
@@ -62,20 +74,6 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 				this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 			}
 		}
-		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-
-		this.form = this._fb.group({
-			ProductSearch: ['', Validators.required],
-			SectionSearch: ['', Validators.required],
-			Yehidot: ['', Validators.required],
-			Arizot: ['', Validators.required],
-			ChangePrice: ['', Validators.required],
-			ChangeDiscount: ['', Validators.required],
-			HearaForProduct: ['', Validators.required],
-			Bonus: ['', Validators.required],
-			BonusArizot: ['', Validators.required],
-		});
-
 		const result = this._user.updateUserAndRouteIfNotLoggedIn();
 		if (!result) return;
 
@@ -103,20 +101,32 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 
 			this.getItemExtras();
 
+			const ProductDict = this.AllProducts.reduce((acc, curr) => {
+				acc[curr.ProductId] = curr;
+				return acc;
+			}, {});
+
 			this._ss.RefreshMlayServiceDefault1().subscribe(
 				res => {
 					this.Mlayres = res;
 					this.Mlayres = this.Mlayres.recordset;
-					for (let x = 0; x < this.AllProducts.length; x++) {
-						for (let y = 0; y < this.Mlayres.length; y++) {
-							if (this.Mlayres[y].it === this.AllProducts[x].ProductId) {
-								this.AllProducts[x].Stock = this.Mlayres[y].mly;
-							}
+					for (let y = 0; y < this.Mlayres.length; y++) {
+						this.hasMlyImp ||= 'mlyimp' in this.Mlayres[y];
+						const product = ProductDict[this.Mlayres[y].it];
+						if (!product) {
+							continue;
+						}
+						product.Stock = this.Mlayres[y].mly;
+						if (this.hasMlyImp) {
+							product.futureStock = this.Mlayres[y].mlyimp;
 						}
 					}
+					if (this.hasMlyImp) {
+						console.log('has mlyimp column, displaying future stock');
+					}
+					// }
 
 					this.AllProductsSearch = this.AllProducts;
-					// this.refreshSubjects()
 
 					setTimeout(() => {
 						this.sort('Stock', 'AllProducts');
@@ -181,7 +191,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 		this.router.navigate(['dohot-motzarim']);
 	}
 
-	sortArr = [true, true, false, false];
+	sortArr = [false, false, false, false];
 
 	sort(valueToSortBy: string, arrayToSort: string) {
 		const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
@@ -201,23 +211,26 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 			case 'ProductId':
 				i = 3;
 				break;
+			case 'futureStock':
+				i = 4;
+				break;
 
 			default:
 				console.log('I should never return');
 				return;
 		}
 		bool = this.sortArr[i];
-		this.sortArr = this.sortArr.map(_ => false);
-
-		this.sortArr[0] = bool;
-
-		if (bool) {
-			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(b[valueToSortBy], a[valueToSortBy]));
-		} else {
-			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(a[valueToSortBy], b[valueToSortBy]));
-		}
+		this.sortArr = new Array(this.sortArr.length).fill(false);
 
 		this.sortArr[i] = !bool;
+
+		if (bool) {
+			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(a[valueToSortBy], b[valueToSortBy]));
+		} else {
+			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(b[valueToSortBy], a[valueToSortBy]));
+		}
+
+		// this.sortArr[i] = !bool;
 	}
 
 	searchFocus(value): void {
@@ -243,7 +256,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 
 		this.AllProducts = [];
 
-		const prodSearch = this.form.controls['ProductSearch'].value?.toLowerCase?.();
+		const prodSearch = this.form.controls.ProductSearch.value?.toLowerCase?.();
 
 		if (!prodSearch) {
 			for (let x = 0; x < this.AllProductsSearch.length; x++) {

@@ -1,9 +1,14 @@
-import { Component, OnInit } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
+import { Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { BaseComponent } from '../base-component/base.component';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
+import { icons } from 'src/app/Utility/assets';
+import { LOGO_TO_DISPLAY } from 'src/startup';
+import { UserService } from 'src/app/services/user.service';
+import { environment } from 'src/environments/environment';
+import { MismachimService } from 'src/app/services/mismachim.service';
+
+type Icons = keyof typeof icons;
 
 @Component({
 	selector: 'app-dohot',
@@ -11,7 +16,10 @@ import { MOBILITY_LOGO } from 'src/app/Utility/constants';
 	styleUrls: ['./dohot.component.scss'],
 })
 export class DohotComponent extends BaseComponent implements OnInit {
-	constructor(public _router: Router) {
+	_user = inject(UserService);
+	private _router = inject(Router);
+	private _mismachim = inject(MismachimService);
+	constructor() {
 		super();
 	}
 
@@ -25,10 +33,25 @@ export class DohotComponent extends BaseComponent implements OnInit {
 
 	isB2BL = false;
 	isB2BLM = false;
+	isActualAdmin = this._user.isAdmin$.value;
 
 	client = null;
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
+
+	canSeeB2BOrders = false;
+	canSeeClientDocuments = false;
+
+	normalDohotItems: { text: string; icon: Icons; path: string }[] = [
+		{ icon: 'products', text: 'מוצרים', path: 'dohot-motzarim' },
+		{ icon: 'performence', text: 'ביצועים', path: 'dohot-bizoim' },
+		{ icon: 'customers', text: 'לקוחות', path: 'dohot-lekohot' },
+		{ icon: 'certificates', text: 'תעודות', path: 'dohot-teudot' },
+	];
+
+	readonly adminItem = { icon: 'performence', text: 'דף מנהל', path: 'admin' } as const;
+	readonly agentSeeDashboardItem = { icon: 'performence', text: 'תמונת מצב', path: 'mobilitydashbord' } as const;
+	readonly b2bItems: { text: string; icon: 'products'; path: string }[] = [{ text: 'חובות', path: 'dohot-b2b', icon: 'products' }];
 
 	async ngOnInit() {
 		if (this.isB2B) {
@@ -43,6 +66,10 @@ export class DohotComponent extends BaseComponent implements OnInit {
 			}
 		}
 
+		this.normalDohotItems = this.normalDohotItems.filter(item => !this._ss.blockPaths[item.path]);
+
+		this._mismachim.allMismachimClient = [];
+
 		this._ss.isMovingToDohot &&= false;
 
 		this.Admin = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false });
@@ -54,6 +81,9 @@ export class DohotComponent extends BaseComponent implements OnInit {
 
 			this.isB2BL = this.Admin === 'b2bL';
 			this.isB2BLM = this.Admin === 'b2bLM';
+
+			this.canSeeClientDocuments = this._ss.CustomerInformation.B2BCanSeeMismachim === '1';
+			this.canSeeB2BOrders = this._ss.CustomerInformation.B2BOptions === '2';
 		}
 
 		if (!this._storage.doesKeyExistInStorage('AgentId')) {
@@ -102,23 +132,26 @@ export class DohotComponent extends BaseComponent implements OnInit {
 			});
 	}
 
-	handleNavigation(route: 'debts' | 'branches' | 'dashboard') {
-		if (route) {
-			if (route === 'branches') {
-				this._router.navigate(['branches-lookup']);
-				return;
-			}
-			if (route === 'dashboard') {
-				this._router.navigate(['mobilitydashbord-B2B-autolux']);
-				return;
-			}
+	handleNavigation(route: 'debts' | 'branches' | 'dashboard' | 'mismachim') {
+		if (route === 'branches') {
+			this._router.navigate(['branches-lookup']);
+			return;
 		}
+		if (route === 'dashboard') {
+			this._router.navigate(['mobilitydashbord-B2B-autolux']);
+			return;
+		}
+
 		if (!this.client) {
 			alert('ישנה בעיה בקבלת נתוני לקוח, אנא נסה שנית מאוחר יותר');
 			return;
 		}
 
 		this._ss.OneClientInfo = this.client;
+		if (route === 'mismachim') {
+			this._router.navigate(['mismachim']);
+			return;
+		}
 		this._ss.AutoMoveHovot = 1;
 
 		this._router.navigate(['client-card']);

@@ -16,9 +16,9 @@
 
 			<div class="report-table__row">
 				<div class="header__search header__search_small" style="width: 99%; margin: auto; margin-top: 10px">
-					<button class="header__search-icon image" style="position: absolute; top: 50%; left: 5%" (click)="SearchClient()">
+					<!-- <button class="header__search-icon image" style="position: absolute; top: 50%; left: 5%" (click)="SearchClient()">
 						<img src="/assets/images/header-search.svg" alt="search" />
-					</button>
+					</button> -->
 					<form [formGroup]="form" (ngSubmit)="SearchClient()">
 						<input class="header__search-input" type="text" placeholder="חפש לקוח" formControlName="ClientSearch" style="text-align: center" (input)="SearchClient()" />
 					</form>
@@ -142,12 +142,20 @@
 									>
 										{{ (_ss.CustomerInformation.DisplayWithVat === '2' ? ata.DocTotalSumVat : ata.DocTotalSum) | number : '1.0-2' }}
 									</td>
-									<td class="report-table__table-body-name">{{ ata.DocCreateDate }}</td>
+									<td class="report-table__table-body-name">
+										{{ ata.DocCreateDate }}
+										<!-- safari bug - tr elements do not support position relative -->
+										<span class="absolute name">{{ ata.Client_Name }}</span>
+										<span class="absolute remark">
+											<span>
+												מס' <strong>{{ ata.DocDocNum }}</strong>
+											</span>
+											<span *ngIf="hasDocDriver && ata.DocDriver">
+												{{ ata.DocDriver }}
+											</span>
+										</span>
+									</td>
 									<td class="report-table__table-body-name">{{ ata.DocTypeName }}</td>
-									<span class="absolute name">{{ ata.Client_Name }}</span>
-									<span class="absolute remark"
-										>מס' <strong>{{ ata.DocDocNum }}</strong></span
-									>
 								</tr>
 							</tbody>
 						</ng-template>
@@ -275,6 +283,9 @@
 			*ngIf="!LoadingSeeTeuda"
 		></div>
 		<div class="product-detail__wrapper">
+			<!-- 
+			<app-mismachimeach [mismachim]="TeudotEach" *ngIf="SeeTeudaLoaded" style="height: 90vh; display: block"></app-mismachimeach>
+			-->
 			<table *ngIf="SeeTeudaLoaded">
 				<tr>
 					<th #teudotTableNames>שם פריט</th>

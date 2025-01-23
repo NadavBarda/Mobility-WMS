@@ -1,9 +1,9 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { AlertService } from 'src/app/services/alert.service';
-import { alertActivity, MsgType } from 'src/app/Interfaces/alerts';
+import { alertActivity, MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { IsAlertActivePipe } from 'src/app/Pipes/is-alert-active.pipe';
 import { StorageService, TLS_KEYS } from 'src/app/services/storage.service';
 
@@ -13,9 +13,14 @@ import { StorageService, TLS_KEYS } from 'src/app/services/storage.service';
 	styleUrls: ['./clientactiv2.component.scss'],
 })
 export class Clientactiv2Component implements OnInit {
-	constructor(private _storage: StorageService, public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _acr: ActivatedRoute, public _alert: AlertService) {}
+	_ss = inject(StoreService);
+	_alert = inject(AlertService);
+	private router = inject(Router);
+	private acr = inject(ActivatedRoute);
+	private fb = inject(FormBuilder);
+	constructor(private _storage: StorageService) {}
 
-	public form = this._fb.group({
+	public form = this.fb.group({
 		Report: [<string | null>'', Validators.required],
 		Reason: [<string | null>'', Validators.required],
 		reasonVisit: [<string | null>'', Validators.required],
@@ -46,12 +51,14 @@ export class Clientactiv2Component implements OnInit {
 
 	public KnisaTime;
 
-	public PendingBikor;
-	public FinishBikor;
+	PendingBikor = JSON.parse(localStorage.getItem('PendingBikor')) || [];
+	FinishBikor = JSON.parse(localStorage.getItem('FinishBikor')) || [];
 
 	addToVisitAlertText = '';
 
-	openOnExit = !!this._acr.snapshot.queryParams['exit'];
+	openOnExit = !!this.acr.snapshot.queryParams['exit'];
+
+	canSelectMultipleReasons = this._ss.CustomerInformation?.VisitMultipleReasons === '1';
 
 	ngOnInit(): void {
 		if (this._ss.OneClientInfo === null) {
@@ -144,7 +151,7 @@ export class Clientactiv2Component implements OnInit {
 		}
 
 		for (let x = 0; x < this.Reasons.length; x++) {
-			if (this.form.controls['Reason'].value === this.Reasons[x].rid) {
+			if (this.form.controls.Reason.value === this.Reasons[x].rid) {
 				this.ReasonRemark = this.Reasons[x].rds;
 				break;
 			}
@@ -161,7 +168,7 @@ export class Clientactiv2Component implements OnInit {
 
 		this.Loading = true;
 
-		this.StatusRemark = this.form.controls['Report'].value;
+		this.StatusRemark = this.form.controls.Report.value;
 
 		let intDate = +new Date();
 
@@ -195,7 +202,7 @@ export class Clientactiv2Component implements OnInit {
 				.BikorConfirmnew({
 					VisitID: this.NewCartBikor,
 					ClientID: this._ss.OneClientInfo.ClientId,
-					ResonID: this.form.controls['Reason'].value,
+					ResonID: this.form.controls.Reason.value,
 					Remark: this.StatusRemark,
 					PicName: '0',
 					company: this._ss.OneClientInfo.company,
@@ -233,8 +240,8 @@ export class Clientactiv2Component implements OnInit {
 
 	newExitReprot() {
 		this.showActivityProducts = false;
-		this._alert.handleAlertLogic(MsgType.newVisit.msgType);
-		const anyAlerts = this._alert.handleFilterRelevantAlerts(MsgType.newVisit.msgType);
+		this._alert.handleAlertLogic(msgTypeTypes.newVisit);
+		const anyAlerts = this._alert.handleFilterRelevantAlerts(msgTypeTypes.newVisit);
 
 		if (!anyAlerts.length) return;
 

@@ -1,32 +1,31 @@
-import { Component, ElementRef, Input, OnInit } from '@angular/core';
+import { Component, ElementRef, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { FormControl } from '@angular/forms';
+import { ExcelService } from '@services/excel.service';
+import { BehaviorSubject } from 'rxjs';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
-// import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
 
 @Component({
 	selector: 'app-excel-button',
 	templateUrl: './excel-button.component.html',
 	styleUrls: ['./excel-button.component.scss'],
 })
-export class ExcelButtonComponent implements OnInit {
-	@Input() downloadFunction?: () => void;
+export class ExcelButtonComponent {
+	// @Input() onlyEmit?: string;
 	@Input() filename?: string;
 	@Input() hideText?: boolean;
 	@Input() tableQuerySelector?: string;
-	@Input() AllClients?: any[];
-	@Input() radioControl?: FormControl<string>;
 
-	constructor(public device: DeviceInfoService, private _util: UtilService) {}
+	@Output() readonly clicked = new EventEmitter<void>();
 
-	ngOnInit(): void {
-		const emptyString = '';
-	}
+	private _excel = inject(ExcelService);
+
+	constructor(public _device: DeviceInfoService) {}
 
 	handleWhichFunctionToUse() {
-		if (this.downloadFunction) {
-			this.downloadFunction();
+		this.clicked.emit();
+		if (this.clicked.observed) {
 			return;
 		}
 
@@ -34,28 +33,6 @@ export class ExcelButtonComponent implements OnInit {
 	}
 
 	downloadExcel() {
-		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
-
-		const table = document.querySelector(this.tableQuerySelector || 'table');
-		const title = document.querySelector('.header__title');
-
-		console.log(table);
-
-		if (table) {
-			if (title) {
-				dataObject.filename = this.filename || title.textContent;
-			}
-
-			const wb = utils.table_to_book(table, { sheet: dataObject.filename.slice(0, 31), cellStyles: true });
-
-			console.log({ wb });
-
-			if (!wb.Workbook) wb.Workbook = {};
-			if (!wb.Workbook.Views) wb.Workbook.Views = [{}];
-			wb.Workbook.Views[0].RTL = true;
-
-			writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
-			return;
-		}
+		this._excel.downloadSimpleExcel({ tableQuerySelector: this.tableQuerySelector, filename: this.filename });
 	}
 }

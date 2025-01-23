@@ -1,9 +1,15 @@
-require('dotenv').config();
-const request = require('request'),
-	fs = require('fs'),
-	path = require('path'),
-	start = performance.now(),
-	file = path.join(__dirname, '..', 'dist', process.argv[2] || 'client-withassets.zip');
+//@ts-check
+import 'dotenv/config';
+import path from 'node:path';
+// import { exec } from 'node:child_process';
+import fs from 'node:fs';
+import request from 'request';
+const start = performance.now();
+// console.log('cwd', process.cwd());
+const file = path.join(process.cwd(), 'dist', process.argv[2] || 'client-withassets.zip');
+
+const log = (...args) => console.log(`${Intl.DateTimeFormat(new Intl.NumberFormat().resolvedOptions().locale, { dateStyle: 'short', timeStyle: 'medium' }).format(new Date())} -`, ...args);
+log(`uploading file: ${process.argv[2] || 'client-withassets.zip'}`);
 
 process.stdout.write('Uploading new test version to test.mobilityltd.net..');
 
@@ -36,20 +42,20 @@ const options = {
 request(options, function (error, response) {
 	clearIntervalAndCleanOutput();
 	if (error) {
-		console.log(error);
+		log(error);
 		throw new Error(error.name);
 	}
 	if (response.statusCode === 400) {
-		console.log('something failed', response.body);
+		log('something failed', response.body);
 		process.exit(1);
 	}
-	process.stdout.write(`Upload and overwrite took ${Intl.NumberFormat('he-il', { maximumFractionDigits: 2 }).format((performance.now() - start) / 1000)} seconds.\n`);
-	process.stdout.write('Updated test app successfully!\n');
+	log(`Upload and overwrite took ${Intl.NumberFormat('he-il', { maximumFractionDigits: 2 }).format((performance.now() - start) / 1000)} seconds.`);
+	log(`Updated test app successfully!`);
 	process.exit(0);
 });
 
 function clearIntervalAndCleanOutput() {
 	clearInterval(i);
-	process.stdout.clearLine();
+	process.stdout.clearLine(0);
 	process.stdout.cursorTo(0);
 }

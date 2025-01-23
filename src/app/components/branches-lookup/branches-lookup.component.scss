@@ -12,9 +12,8 @@
 	-ms-overflow-style: none; /* Internet Explorer 10+ */
 	scrollbar-width: none; /* Firefox */
 
-
 	@include custom-scrollbar;
-	
+
 	&.override-height {
 		height: calc(100vh - 210px);
 	}
@@ -210,6 +209,7 @@
 			background-image: url('/assets/images/shop-return/info-icon.svg');
 			background-repeat: no-repeat;
 			background-size: cover;
+			color: black;
 			cursor: pointer;
 		}
 	}

@@ -642,7 +642,7 @@
 	max-width: max(430px, 80vw);
 	// height: 60px;
 	flex-wrap: wrap;
-	gap:10px;
+	gap: 10px;
 
 	& .box {
 		display: flex;
@@ -863,6 +863,6 @@
 	color: white;
 }
 
-* {
-	font-size: var(--font-size-large);
-}
+// * {
+// 	font-size: var(--font-size-large);
+// }

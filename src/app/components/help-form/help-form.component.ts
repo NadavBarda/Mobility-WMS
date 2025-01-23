@@ -1,9 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { MOBILITY_LOGO } from 'src/app/Utility/constants';
+import { decompress } from 'lz-string';
 import { StoreService } from 'src/app/services/store.service';
 import { UserService } from 'src/app/services/user.service';
+import { LOGO_TO_DISPLAY } from 'src/startup';
 import { StorageService } from 'src/app/services/storage.service';
 @Component({
 	selector: 'app-help-form',
@@ -23,7 +24,9 @@ export class HelpFormComponent implements OnInit {
 
 	agentEmail = this._user.agentEmail$.value;
 
-	logo = MOBILITY_LOGO;
+	logo = LOGO_TO_DISPLAY;
+
+	// localStorage.setItem('AgentId', this._ss.AgentIdConnected)
 
 	main = true;
 
@@ -58,9 +61,7 @@ export class HelpFormComponent implements OnInit {
 		this.agentEmail ||= this._storage.getAndParseFromLocalstorage('AgentEmail', { parseJSON: false });
 
 		if (this.agentID) {
-			this.form.controls.text.setValue(`מספר סוכן: ${this.agentID}
-
-`);
+			this.form.controls.text.setValue('מספר סוכן: ' + this.agentID + '\n\n');
 		}
 		if (this.UserNameConnected) {
 			this.form.controls.name.setValue(this.UserNameConnected);

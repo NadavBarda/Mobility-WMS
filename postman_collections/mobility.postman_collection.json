@@ -1,0 +1,100 @@
+{
+	"info": {
+		"_postman_id": "33f229a4-e660-4c97-b999-f2d126f94c6a",
+		"name": "mobility",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "33423223"
+	},
+	"item": [
+		{
+			"name": "change customer information in guy's server",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": ["const requestBody = pm.request.body;\r", "const CustNum = JSON.parse(requestBody.raw).CustNum;\r", "pm.globals.set(\"CustNum\", CustNum);\r", ""],
+						"type": "text/javascript",
+						"packages": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"CustNum\": \".30000\",\r\n    \"CustName\": \"בדיקה\",\r\n    \"CustServer\": \"http://localhost:1000\",\r\n    \"CustERP\": \"\",\r\n    \"CustNotes\": \"\",\r\n    \"CustNotes1\": \"\",\r\n    \"CustDomain\": \"\",\r\n    \"CustImageDomain\": \"http://localhost:1000/assets\",\r\n    \"CustDashbord\": \"\",\r\n    \"CustVersion\": \"0.0\",\r\n    \"CustAhuzAnaha\": \"0\",\r\n    \"CustSeeImages\": \"0\",\r\n    \"CustSeeImageGeneral\": \"0\",\r\n    \"CustShowExtraHarot\": \"0\",\r\n    \"CustBlockParam3\": \"0\",\r\n    \"CustSeeArizot\": \"1\",\r\n    \"CustSeePrice\": \"0\",\r\n    \"CustChangeCss\": \"0\",\r\n    \"CustChangeCss1\": \"0\",\r\n    \"CustChangeCss2\": \"0\",\r\n    \"CustChangeCss3\": \"0\",\r\n    \"CustChangeCss4\": \"0\",\r\n    \"CustChangeCss5\": \"0\",\r\n    \"CustExtra\": \"\",\r\n    \"CustExtra1\": \"\",\r\n    \"CustExtra2\": \"\",\r\n    \"CustExtra3\": \"\",\r\n    \"CustExtra4\": \"\",\r\n    \"CustExtra5\": \"\",\r\n    \"CustIP\": \"0.0.0.0\",\r\n    \"CustChange2\": \"0\",\r\n    \"CustChange3\": \"0\",\r\n    \"CustChange4\": \"0\",\r\n    \"CustChange5\": \"0\",\r\n    \"CustChange6\": \"0\",\r\n    \"CustChange7\": \"0\",\r\n    \"CustChange8\": \"0\",\r\n    \"CustChange9\": \"0\",\r\n    \"CustChange1\": \"0\",\r\n    \"SeeDeliveryOptions\": 0,\r\n    \"EditProductName\": \"0\",\r\n    \"EditTeuda\": \"3\",\r\n    \"SeeProductName\": \"0\",\r\n    \"SeeBarcode\": \"0\",\r\n    \"SeeProductId\": \"0\",\r\n    \"BlueOrRed\": \"0\",\r\n    \"AnyDesk\": \"\",\r\n    \"HasMobilityService\": 0,\r\n    \"EditDate\": 0,\r\n    \"ShowProduct\": \"0\",\r\n    \"InputBarcodeNumeric\": \"0\",\r\n    \"SkipRequest\": \"0\",\r\n    \"OrderByInDashboard\": \"0\",\r\n    \"CheckStockBeforeSend\": \"0\",\r\n    \"DisplayWithVat\": \"0\",\r\n    \"Submanagers\": null,\r\n    \"CopyRemark\": \"0\",\r\n    \"SendPic\": \"\",\r\n    \"RekActive\": \"0\",\r\n    \"Graph\": null,\r\n    \"PrintOrder\": \"0\",\r\n    \"PDFDirectory\": \"\",\r\n    \"ItemExtraTitle\": \"0\",\r\n    \"AgentSeeDashboard\": \"0\",\r\n    \"IsPackDefault\": \"0\",\r\n    \"HideMinPrice\": \"0\",\r\n    \"ShowFileDownload\": \"0\",\r\n    \"LoadDebtOnUpdate\": \"0\",\r\n    \"BlockCopyCustPrice\": \"0\",\r\n    \"ShowObligoInstead\": \"0\",\r\n    \"PasswordFromMobility\": \"0\",\r\n    \"CustomLogoutCode\": \"0\",\r\n    \"AddToSupplyDate\": \"0\",\r\n    \"HideStock\": \"0\",\r\n    \"EnforceDefaultOrderBy\": \"0\",\r\n    \"RecvVproductsWhenEnter\": \"0\",\r\n    \"AllProductsHistoryFirst\": \"0\",\r\n    \"SpecificCompanyVersion\": \"0\",\r\n    \"CanProduceReceipt\": \"1_8\",\r\n    \"RefreshClients\": \"0\",\r\n    \"DisplayLogo\": \"0\",\r\n    \"UpdateLogic\": \"0\",\r\n    \"ProductExtraInfo\": \"0\",\r\n    \"CanSendEmail\": \"234\",\r\n    \"B2BOptions\": \"0\",\r\n    \"OrderDepartments\": \"0\",\r\n    \"PopularDefault\": \"0\",\r\n    \"ReportsOptions\": \"0\",\r\n    \"UnBlockQty\": \"0\",\r\n    \"SortProductsBy\": \"0\",\r\n    \"BonusDisplay\": \"0\",\r\n    \"DiscountLogic\": \"0\",\r\n    \"BlockChangingPriceBonusDiscountOrQuantities\": \"0\",\r\n    \"DisplayRemark\": null,\r\n    \"HasMultipleCompanies\": \"0\",\r\n    \"ItemPackDisplay\": \"0\",\r\n    \"ShowInlineProduct\": \"0\",\r\n    \"SearchLogic\": \"0\",\r\n    \"HeaderDisplay\": \"0\",\r\n    \"ItemExtrasFilter\": \"0\",\r\n    \"OfflineLogic\": \"0\",\r\n    \"MainColor\": \"#f65944\",\r\n    \"MinimumTotalOrderB2B\": \"0\",\r\n    \"ClientsPageExtraInfo\": \"0\",\r\n    \"SortByLastDateTeuda\": \"0\",\r\n    \"AlertHearotWhenEnter\": \"0\",\r\n    \"OnlyInClientPriceList\": \"0\",\r\n    \"DisplayDohotTeudot\": null,\r\n    \"HasSpecials\": \"2\",\r\n    \"SortWhenEnter\": \"0\",\r\n    \"YaadAgents\": \"0\",\r\n    \"YaadClients\": \"0\",\r\n    \"ProductsFilterRow\": \"0\",\r\n    \"TemporaryPassword\": \"1\",\r\n    \"SendDiscount\": \"0\",\r\n    \"TeudaItemRemark\": \"0\",\r\n    \"CheckPassword\": \"0\",\r\n    \"ColorClientName\": \"0\",\r\n    \"AlternativeAdminReports\": \"0\",\r\n    \"StockQuantity\": \"\",\r\n    \"ProductDescription\": \"0\",\r\n    \"HideReport\": \"\",\r\n    \"HideQuantityInPack\": \"0\",\r\n    \"BlockIncreasePrice\": \"0\",\r\n    \"BikorMustIncludeReason\": \"0\",\r\n    \"CanChangePermPrice\": \"0\",\r\n    \"GetByMainCustID\": \"0\",\r\n    \"ShowDebtTerm\": \"0\",\r\n    \"NeedsPasswordFromMobility\": \"0\",\r\n    \"ProductExtraInfoOrder\": \"0\",\r\n    \"WhatsappB2BL\": \"0\",\r\n    \"SendCoordinates\": \"0\",\r\n    \"MainColorCompany2\": \"0\",\r\n    \"LikutType\": \"2\",\r\n    \"B2BCanSeePrices\": \"0\",\r\n    \"FilterMehironimOnBackFromTeuda\": \"0\",\r\n    \"LikutReportsCanSee\": \"0_6\",\r\n    \"BlockYehidotPlusIfBelowStockOne\": \"0\",\r\n    \"SearchExtraTeudaTypeFromSave\": \"\",\r\n    \"SearchExtraProductFilter\": \"\",\r\n    \"LikutSearch\": \"0\",\r\n    \"LikutRemarkExtra1\": \"0\",\r\n    \"GetOriginalStock\": \"0\",\r\n    \"ImageFilenameLookup\": \"0\",\r\n    \"PackQuantityText\": \"0\",\r\n    \"BlockClientTeudaSend\": \"0\",\r\n    \"StockWithItemPack\": \"0\",\r\n    \"MaxProductNameLength\": \"0\",\r\n    \"MaslulDefaultClients\": \"0\",\r\n    \"VisitsPlannedVsUnplanned\": \"0\",\r\n    \"LoadingAndDistribution\": \"0\",\r\n    \"LoadingAndDistribution_Quantities\": \"0\",\r\n    \"ConcentratedProducts\": \"0\",\r\n    \"ConcentratedProducts_Display\": \"0\",\r\n    \"ShowVisitInClientsPage\": \"0\",\r\n    \"VisitsTakePicture\": \"0\",\r\n    \"VisitsHasNoSaleOption\": \"0\",\r\n    \"SpecialOnlyIfRemarkContains\": \"0\",\r\n    \"LikutPrice\": \"0\",\r\n    \"LoadingAndDistribution_Manager_Loading\": \"0\",\r\n    \"LoadingAndDistribution_TaskAssignmentExtra\": \"0\",\r\n    \"LoadingAndDistribution_TaskAssignmentDisplay\": \"0\",\r\n    \"LoadingAndDistribution_CanAttachPictures\": \"0\",\r\n    \"LoadingAndDistribution_Manager_POD\": \"0\",\r\n    \"ShowSpecificationsFileDownload\": \"0\",\r\n    \"CalculatedDiscount\": \"0\",\r\n    \"DashboardSeeTrucks\": \"0\",\r\n    \"LookupDoctypeBeforeEntry\": \"0\",\r\n    \"LoadingAndDistribution_PODExtra5\": \"0\",\r\n    \"LoadingAndDistribution_ShowPDF\": \"0\",\r\n    \"ProductName_AddItemExtra\": \"0\",\r\n    \"TotalOrderOverride\": \"0\",\r\n    \"AllDebtsReport\": \"0\",\r\n    \"Suppliers\": \"0\",\r\n    \"ProductWeightType\": \"0\",\r\n    \"ProductBigViewOptions\": \"0\",\r\n    \"LastQuantityClick\": \"0\",\r\n    \"AgentPersonalAlert\": \"0\",\r\n    \"SortCities\": \"0\",\r\n    \"LoadingAndDistribution_GroupByDocNum\": \"0\",\r\n    \"LikutRefreshStock\": \"0\",\r\n    \"YaadGroup\": \"0\",\r\n    \"ShowTranslatedQuantity\": \"0\",\r\n    \"HasDocMinTeuda\": \"0\",\r\n    \"VisitMultipleReasons\": \"0\",\r\n    \"SortProductGroups\": \"0\",\r\n    \"LoadingAndDistribution_PODPDFOptions\": \"{}\",\r\n    \"HasRallyanceReclamation\": \"0\",\r\n    \"HideSendAll\": \"0\",\r\n    \"SortByStock\": \"0\",\r\n    \"GroupSum\": \"0\",\r\n    \"LikutBarcode\": \"0\",\r\n    \"HideQuantityWhenNoStockWithDoctype\": \"0\",\r\n    \"MustIncludeProducts\": \"0\",\r\n    \"HasForceDisconnect\": \"0\",\r\n    \"MaslulCanCreateNew\": \"0\",\r\n    \"MaxRemarkLength\": 0,\r\n    \"HasSpecialsType\": \"1\",\r\n    \"HasSpecialsTypeBonusPacks\": \"0\",\r\n    \"DontRemoveProductsWithoutQuantityOnExit\": \"0\",\r\n    \"CanDuplicateMismachim\": \"0\",\r\n    \"KeepOfflinePrice\": \"0\",\r\n    \"FilterBarcodesFromProductName\": \"0\",\r\n    \"LikutScanner\": \"0\",\r\n    \"BlockBackPress\": \"1\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://webclient.mobilityltd.net:3000/mobil/customer/change-all/:custnum?pass={{guy server index password}}",
+					"protocol": "https",
+					"host": ["webclient", "mobilityltd", "net"],
+					"port": "3000",
+					"path": ["mobil", "customer", "change-all", ":custnum"],
+					"query": [
+						{
+							"key": "pass",
+							"value": "{{guy server index password}}"
+						}
+					],
+					"variable": [
+						{
+							"key": "custnum",
+							"value": "{{CustNum}}"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get SSL certificate",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Host",
+						"value": "https://mobilityltd.net",
+						"type": "text",
+						"disabled": true
+					},
+					{
+						"key": "Referer",
+						"value": "https://mobilityltd.net/",
+						"type": "text"
+					},
+					{
+						"key": "Origin",
+						"value": "https://mobilityltd.net",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "https://webclient.mobilityltd.net:3000/get-ssl-cert?SSL_PASS={{SSL_PASS}}",
+					"protocol": "https",
+					"host": ["webclient", "mobilityltd", "net"],
+					"port": "3000",
+					"path": ["get-ssl-cert"],
+					"query": [
+						{
+							"key": "SSL_PASS",
+							"value": "{{SSL_PASS}}"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "guy server index password",
+			"value": "LDWO0WOd9uAgsZ6CIz4uJXV1z3v5dfbiO3f2Nan9QWJGG4n7Hmu1"
+		}
+	]
+}

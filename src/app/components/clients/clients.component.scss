@@ -103,6 +103,18 @@
 			background-color: #38d88b;
 		}
 	}
+	&-org-agent {
+		position: absolute;
+		top: -2px;
+		left: 35px;
+		border-radius: 0 0 3px 3px;
+		font-size: 12px;
+	}
+
+	&__open-teuda {
+		border-radius: 10px;
+		border: none;
+	}
 
 	&-block {
 		position: relative;
@@ -218,6 +230,7 @@
 			background-image: url('/assets/images/shop-return/info-icon.svg');
 			background-repeat: no-repeat;
 			background-size: cover;
+			color: black;
 			cursor: pointer;
 		}
 	}
@@ -260,7 +273,7 @@
 				background-image: url('/assets/images/bikur-out.svg');
 			}
 			&-in {
-				background-color: #5dacff;
+				background-color: var(--visit-blue);
 				background-image: url('/assets/images/bikur-in.svg');
 			}
 		}
@@ -271,8 +284,8 @@
 		direction: rtl;
 
 		&-block {
-			padding-left: 10px;
-			border-left: 1px solid #e8e8e8;
+			// padding-left: 10px;
+			// border-left: 1px solid #e8e8e8;
 
 			&:last-child {
 				padding-right: 10px;
@@ -1099,8 +1112,6 @@
 
 /* product detail add popup styles */
 .product-detail-add__popup {
-	direction: rtl;
-
 	&-title {
 		width: 100%;
 		padding: 20px 0;
@@ -2246,15 +2257,14 @@ tr {
 
 .shop__card__with-color {
 	--color: transparent;
-}
-
-.shop__card__with-color::after {
-	content: '';
-	width: 17px;
-	height: calc(100% + 12px);
-	background: var(--color);
-	position: absolute;
-	right: -6px;
-	top: -6px;
-	border-radius: 17px 0 0 18px;
+	&::after {
+		content: '';
+		width: 17px;
+		height: calc(100% + 12px);
+		background: var(--color);
+		position: absolute;
+		right: -6px;
+		top: -6px;
+		border-radius: 17px 0 0 18px;
+	}
 }

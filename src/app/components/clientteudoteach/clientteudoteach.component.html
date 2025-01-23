@@ -73,7 +73,8 @@
 							</div>
 						</div>
 					</div>
-					<div class="client-details__block" *ngFor="let eceo of EachClientEachOrder">
+					<app-search-input></app-search-input>
+					<div class="client-details__block" *ngFor="let eceo of eachClientEachOrderDisplay$ | async">
 						<div class="row">
 							<h2 class="client__product-title">
 								{{ eceo.ProductName }}
@@ -82,12 +83,7 @@
 						</div>
 						<div class="client__product-block-row client__product-block-row_border row">
 							<div class="client__product-block-col client__product-block-col_image image">
-								<img
-									src="{{ this._ss.CustomerInformation.CustImageDomain }}/{{ eceo.PicName }}.jpg"
-									class="ItemPic"
-									onerror="this.onerror=null; this.src='/assets/images/no-product-icon.svg'"
-									alt="photo"
-								/>
+								<img [src]="eceo.PicName | custImage" class="ItemPic" onerror="this.onerror=null; this.src='/assets/images/no-product-icon.svg'" alt="photo" />
 							</div>
 							<div class="client__product-block-col client__product-block-col_text">
 								<div class="row">
@@ -212,7 +208,7 @@
 				<div class="order-cart__popup-block row">
 					<button class="order-cart__popup-button order-cart__popup-button_send" (click)="ConfirmPop = false">חזור</button>
 
-					<button class="order-cart__popup-button" (click)="router.navigate(['clients'])">צפה בתעודה</button>
+					<button class="order-cart__popup-button" (click)="navigateToClients()">צפה בתעודה</button>
 				</div>
 			</div>
 		</div>

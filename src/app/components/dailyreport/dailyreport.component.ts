@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -12,9 +12,14 @@ import { UserService } from 'src/app/services/user.service';
 	styleUrls: ['./dailyreport.component.scss'],
 })
 export class DailyreportComponent implements OnInit {
-	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	_ss = inject(StoreService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	constructor(private _user: UserService, private _storage: StorageService) {}
 
-	public form: FormGroup;
+	public form = this.fb.group({
+		Date: ['', Validators.required],
+	});
 	public Teudot;
 	public Loading = true;
 	public TeudotDetailsEach = [];
@@ -38,8 +43,8 @@ export class DailyreportComponent implements OnInit {
 	docTypes = [];
 	companies: CompaniesResponse[] = [];
 
-	docTypeControl = this._fb.control('');
-	companyControl = this._fb.control('');
+	docTypeControl = this.fb.control('');
+	companyControl = this.fb.control('');
 
 	canSeePrice = true;
 
@@ -57,10 +62,6 @@ export class DailyreportComponent implements OnInit {
 		}
 
 		this._ss.CompanyNumForDuplicate = null;
-
-		this.form = this._fb.group({
-			Date: ['', Validators.required],
-		});
 
 		window.scrollTo(0, 0);
 
@@ -158,6 +159,9 @@ export class DailyreportComponent implements OnInit {
 			this.Loading = false;
 			for (let x = 0; x < this.Teudot.length; x++) {
 				this.TotalDay += this.Teudot[x].TeudaTotalSum;
+				if (!this.isMultiCompany) {
+					this.isMultiCompany = this.Teudot[x].Company !== 1;
+				}
 			}
 		}
 	}
@@ -195,7 +199,7 @@ export class DailyreportComponent implements OnInit {
 	}
 
 	filterByDocType(doctype) {
-		this.form.controls['Date'].setValue('');
+		this.form.controls.Date.setValue('');
 		this.companyControl.reset();
 
 		this.Teudot = this.Today.filter(td => td.TeudaType === +doctype.target.value);
@@ -204,7 +208,7 @@ export class DailyreportComponent implements OnInit {
 	}
 
 	filterByCompany(company) {
-		this.form.controls['Date'].setValue('');
+		this.form.controls.Date.setValue('');
 		this.docTypeControl.reset();
 
 		this.Teudot = this.Today.filter(td => td.Company === +company.target.value);
@@ -235,7 +239,7 @@ export class DailyreportComponent implements OnInit {
 		this.TotalDay = 0;
 
 		for (let x = 0; x < this.Today.length; x++) {
-			if (this.Today[x].TeudaDate.toString().slice(0, 10) === this.form.controls['Date'].value) {
+			if (this.Today[x].TeudaDate.toString().slice(0, 10) === this.form.controls.Date.value) {
 				this.Teudot.push(this.Today[x]);
 			}
 			this._ss.Teudot = this.Teudot;

@@ -99,7 +99,7 @@
 						<span class="client-order__item-text client-order__item-text_bold" dir="rtl">{{ t.TeudaRemark }}</span>
 					</div>
 					<div class="client-order__item-row client-order__item-row_summ row">
-						<ng-container  *ngIf="canSeePrice">
+						<ng-container *ngIf="canSeePrice">
 							<div class="client-order__item-col client-order__item-col_border col">
 								<span class="client-order__item-title">סכום:</span>
 								<span class="client-order__item-text client-order__item-text_big client-order__item-text_price">{{ t.TeudaTotalSum | number : '1.0-2' : 'en-US' }}</span>

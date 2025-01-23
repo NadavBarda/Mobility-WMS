@@ -1,0 +1,18 @@
+להביא מבצעים בטעינת בוקר, ולא לבקש בכניסה להזמנה
+
+לייצר מסמך, שאילתה לlikuthist, אם vetcode לא NULL
+לייצר ברקוד לפי DOCMOBNUM
+LikutHist
+1554298 - DocMobNum 
+קוד אישור משרד הבריאות - VetCode
+סוכן - מספר ושם מלקט
+הזמנה מס TeudaNum
+מפתח: clientid
+(לא להוסיף 'מזהה')
+
+שם לקוח
+רחוב, עיר
+
+לקשר בין likuthist לsubhist עם docid -> ID
+
+productid productname

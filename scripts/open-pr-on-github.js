@@ -1,7 +1,6 @@
 //@ts-check
-require('dotenv').config();
-
-const https = require('https');
+import 'dotenv/config';
+import https from 'node:https';
 
 const options = {
 	owner: 'RonStrauss',
@@ -51,18 +50,18 @@ async function openPullRequest(options) {
 			if (!res.statusCode || res.statusCode < 199 || res.statusCode > 399) {
 				console.log('fetch failed');
 				console.log(prData);
-				console.log(res);
 				process.exit(1);
 			}
 
 			const prNumber = prData.number;
 
-			console.log(`Pull Request created successfully!`, 'Link: https://github.com/RonStrauss/Mobility-Client/pull/' + prNumber);
+			console.log(`Pull Request created successfully!`);
+			console.log('Link: https://github.com/RonStrauss/Mobility-Client/pull/' + prNumber);
 		});
 	});
 
 	req.on('error', e => {
-		console.error('Error:', e);
+		console.error('Error creating pull request: ', e.message);
 	});
 
 	req.write(requestData);

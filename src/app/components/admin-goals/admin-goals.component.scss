@@ -2,6 +2,14 @@
 .report-table {
 	direction: rtl;
 	text-align: center;
+
+	margin-top: 90px;
+}
+
+@media (min-width: 768px) {
+	.report-table {
+		margin-top: 56px;
+	}
 }
 
 .report-table .content {
@@ -1272,3 +1280,19 @@ input.ng-invalid.ng-touched {
 	display: none;
 }
 
+.active {
+	background-color: var(--main-color);
+	color: white;
+}
+
+.percentage-calculation {
+	color: var(--valid-color);
+	font-weight: 600;
+	margin-inline: 16px;
+	padding: 5px;
+	border-radius: 5px;
+
+	&.negative {
+		color: var(--invalid-color);
+	}
+}

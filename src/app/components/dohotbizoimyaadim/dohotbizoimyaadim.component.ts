@@ -18,7 +18,11 @@ export class DohotbizoimyaadimComponent implements OnInit {
 	showFilterPopup = false;
 	searchActive = false;
 
-	public form: FormGroup;
+	public form = this._fb.group({
+		Month: ['', Validators.required],
+		Search: ['', Validators.required],
+		Company: ['', Validators.required],
+	});
 	public AllProducts;
 	public AllProductsSearch;
 	public Bizoim = [];
@@ -80,13 +84,6 @@ export class DohotbizoimyaadimComponent implements OnInit {
 		}
 
 		window.scrollTo(0, 0);
-
-		this.form = this._fb.group({
-			Month: ['', Validators.required],
-			Search: ['', Validators.required],
-			Company: ['', Validators.required],
-		});
-
 		const result = this._user.updateUserAndRouteIfNotLoggedIn();
 		if (!result) return;
 
@@ -99,6 +96,7 @@ export class DohotbizoimyaadimComponent implements OnInit {
 
 			this.test = this.DateToday.toISOString().toString().slice(5, 7);
 			this.test2 = this.DateToday.toISOString().toString().slice(0, 4);
+
 			this.BizoimSwitch = this.AllClientsSearch;
 
 			this.AllClientsSearch = this.Bizoim;
@@ -174,7 +172,7 @@ export class DohotbizoimyaadimComponent implements OnInit {
 		this.Bizoim = [];
 
 		for (let x = 0; x < this.BizoimSwitch.length; x++) {
-			if (this.BizoimSwitch[x].Mm1 === this.form.controls['Month'].value && this.BizoimSwitch[x].Yy1 === this.test2 && this.BizoimSwitch[x].cm === this.CompanyChoosen) {
+			if (this.BizoimSwitch[x].Mm1 === this.form.controls.Month.value && this.BizoimSwitch[x].Yy1 === this.test2 && this.BizoimSwitch[x].cm === this.CompanyChoosen) {
 				this.Bizoim.push(this.BizoimSwitch[x]);
 			}
 		}
@@ -183,14 +181,14 @@ export class DohotbizoimyaadimComponent implements OnInit {
 	}
 
 	public ChangeCompany() {
-		// this.form.controls['Month'].reset()
+		// this.form.controls.Month.reset()
 
-		this.CompanyChoosen = JSON.parse(this.form.controls['Company'].value);
+		this.CompanyChoosen = JSON.parse(this.form.controls.Company.value);
 
 		this.AllClientsSearch = [];
 
 		for (let x = 0; x < this.BizoimSwitch.length; x++) {
-			if (this.BizoimSwitch[x].cm === JSON.parse(this.form.controls['Company'].value)) {
+			if (this.BizoimSwitch[x].cm === JSON.parse(this.form.controls.Company.value)) {
 				this.AllClientsSearch.push(this.BizoimSwitch[x]);
 			}
 		}
@@ -245,7 +243,7 @@ export class DohotbizoimyaadimComponent implements OnInit {
 	public SearchClear() {
 		this.Bizoim = this.BizoimSwitch;
 
-		this.form.controls['Search'].reset();
+		this.form.controls.Search.reset();
 
 		// for (let x = 0; x < this.BizoimSwitch.length; x++) {
 		//   if (this.BizoimSwitch[x].Mm1 === this.test && this.BizoimSwitch[x].Yy1 === this.test2 && this.BizoimSwitch[x].cm === this.CompanyChoosen) {
@@ -262,7 +260,7 @@ export class DohotbizoimyaadimComponent implements OnInit {
 	public Search() {
 		this.Bizoim = [];
 
-		const searchInput = this.form.controls['Search'];
+		const searchInput = this.form.controls.Search;
 
 		if (searchInput.valid) {
 			this.Bizoim = this.BizoimSwitch.filter(biz =>
@@ -275,7 +273,7 @@ export class DohotbizoimyaadimComponent implements OnInit {
 			this.Bizoim = this.BizoimSwitch;
 		}
 
-		// if (this.form.controls['Search'].value === "" || this.form.controls['Search'].value.length === 0) {
+		// if (this.form.controls.Search.value === "" || this.form.controls.Search.value.length === 0) {
 		//   for (let x = 0; x < this.BizoimSwitch.length; x++) {
 		//     if (this.BizoimSwitch[x].Mm1 === this.test && this.BizoimSwitch[x].Yy1 === this.test2 && this.BizoimSwitch[x].cm === this.CompanyChoosen) {
 		//       this.Bizoim.push(this.BizoimSwitch[x])
@@ -283,29 +281,29 @@ export class DohotbizoimyaadimComponent implements OnInit {
 
 		//   }
 		// }
-		// if (this.form.controls['Search'].value.length === 1) {
+		// if (this.form.controls.Search.value.length === 1) {
 		//   for (let x = 0; x < this.AllClientsSearch.length; x++) {
-		//     if (this.AllClientsSearch[x].Client_Name.toString().slice(0, 1) === this.form.controls['Search'].value.toString().slice(0, 1) ||
-		//       this.AllClientsSearch[x].ClientId.toString().slice(0, 1) === this.form.controls['Search'].value.toString().slice(0, 1)
+		//     if (this.AllClientsSearch[x].Client_Name.toString().slice(0, 1) === this.form.controls.Search.value.toString().slice(0, 1) ||
+		//       this.AllClientsSearch[x].ClientId.toString().slice(0, 1) === this.form.controls.Search.value.toString().slice(0, 1)
 		//     ) {
 		//       this.Bizoim.push(this.AllClientsSearch[x])
 		//     }
 		//   }
 		// }
-		// if (this.form.controls['Search'].value.length === 2) {
+		// if (this.form.controls.Search.value.length === 2) {
 		//   for (let x = 0; x < this.AllClientsSearch.length; x++) {
-		//     if (this.AllClientsSearch[x].Client_Name.toString().slice(0, 2) === this.form.controls['Search'].value.toString().slice(0, 2) ||
-		//       this.AllClientsSearch[x].ClientId.toString().slice(0, 2) === this.form.controls['Search'].value.toString().slice(0, 2)
+		//     if (this.AllClientsSearch[x].Client_Name.toString().slice(0, 2) === this.form.controls.Search.value.toString().slice(0, 2) ||
+		//       this.AllClientsSearch[x].ClientId.toString().slice(0, 2) === this.form.controls.Search.value.toString().slice(0, 2)
 		//     ) {
 		//       this.Bizoim.push(this.AllClientsSearch[x])
 		//     }
 		//   }
 		// }
-		// if (this.form.controls['Search'].value.length > 2) {
+		// if (this.form.controls.Search.value.length > 2) {
 		//   for (let x = 0; x < this.AllClientsSearch.length; x++) {
 		//     for (let z = 0; z < 50; z++) {
-		//       if (this.AllClientsSearch[x].Client_Name.toString().slice(z, this.form.controls['Search'].value.length + z) === this.form.controls['Search'].value.toString().slice(0, this.form.controls['Search'].value.length) ||
-		//         this.AllClientsSearch[x].ClientId.toString().slice(z, this.form.controls['Search'].value.length + z) === this.form.controls['Search'].value.toString().slice(0, this.form.controls['Search'].value.length)
+		//       if (this.AllClientsSearch[x].Client_Name.toString().slice(z, this.form.controls.Search.value.length + z) === this.form.controls.Search.value.toString().slice(0, this.form.controls.Search.value.length) ||
+		//         this.AllClientsSearch[x].ClientId.toString().slice(z, this.form.controls.Search.value.length + z) === this.form.controls.Search.value.toString().slice(0, this.form.controls.Search.value.length)
 		//       ) {
 		//         let data = this.Bizoim.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
 		//         if (data === undefined) {

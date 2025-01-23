@@ -1,0 +1,13 @@
+@import 'variables';
+@import 'mixins';
+
+.bb svg {
+	font-family: 'Arimo', sans-serif;
+}
+.bb-legend-item {
+	font-size: var(--font-size-mid);
+}
+
+.bb-title {
+	font-size: var(--font-size-large);
+}

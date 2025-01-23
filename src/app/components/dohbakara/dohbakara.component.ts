@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject } from '@angular/core';
+import { Component, OnInit, HostListener, Inject, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
@@ -11,9 +11,12 @@ import { StorageService } from 'src/app/services/storage.service';
 	styleUrls: ['./dohbakara.component.scss'],
 })
 export class DohbakaraComponent implements OnInit {
-	constructor(private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, @Inject(DOCUMENT) private document: Document) {}
+	private _ss = inject(StoreService);
+	private router = inject(Router);
 
-	 ngOnInit() {
+	constructor(private _storage: StorageService) {}
+
+	ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {

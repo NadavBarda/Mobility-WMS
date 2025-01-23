@@ -1,9 +1,17 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
+// import mockRes from './mockRes';
 import { TextService } from 'src/app/services/text.service';
+import { TeudotHistoryResponse } from 'src/app/Interfaces/SQL-reports-responses';
+import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
+import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
+
+type TeudotHistoryDisplay = TeudotHistoryResponse & {
+	ClientId: string;
+};
 import { StorageService } from 'src/app/services/storage.service';
 import { UserService } from 'src/app/services/user.service';
 
@@ -13,11 +21,16 @@ import { UserService } from 'src/app/services/user.service';
 	styleUrls: ['./dohotteudot.component.scss'],
 })
 export class DohotteudotComponent implements OnInit, OnDestroy {
-	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _text: TextService) {}
+	_ss = inject(StoreService);
+	_text = inject(TextService);
+	private fb = inject(FormBuilder);
+	private router = inject(Router);
+	private _device = inject(DeviceInfoService);
 
-	public AllClients = [];
+	constructor(private _user: UserService, private _storage: StorageService) {}
 
-	public AllClientsSearch;
+	AllClients: TeudotHistoryDisplay[] = [];
+	AllClientsSearch: TeudotHistoryDisplay[];
 
 	public OneTeudaAgent;
 
@@ -56,7 +69,7 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 	destroy$ = new Subject<void>();
 
-	form = this._fb.group({
+	form = this.fb.group({
 		Date: ['', Validators.required],
 		ClientSearch: ['', Validators.required],
 		FromDate: ['', Validators.required],
@@ -67,9 +80,13 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 	isLocal = location.hostname.includes('localhost');
 
-	isAlternativeView = false;
+	readonly isMobileResolution = innerWidth < TABLET_RESOLUTION_CUTOFF;
+
+	isAlternativeView = this._ss.CustomerInformation?.DisplayDohotTeudot === '1' || (this.isMobileResolution && this._ss.CustomerInformation?.DisplayDohotTeudot !== '2');
 
 	isUndelivered = location.pathname.includes('undelivered');
+
+	hasDocDriver = false;
 
 	async ngOnInit() {
 		if (this._ss.CustomerInformation === null) {
@@ -80,9 +97,6 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 		this._ss.CompanyNumForDuplicate = null;
 
-		if (this._ss.CustomerInformation.DisplayDohotTeudot === '1') {
-			this.isAlternativeView = true;
-		}
 		window.scrollTo(0, 0);
 
 		this._ss.Betipul = 0;
@@ -99,20 +113,20 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		if (this._ss.SaveTeudotDohot === null || !this._ss.SaveTeudotDohot.length) {
-			this.handleGetAllTeudot();
-		} else {
-			this.Loading = false;
-			this.LoadingBack = true;
+		// if (this._ss.SaveTeudotDohot === null || !this._ss.SaveTeudotDohot.length) {
+		this.handleGetAllTeudot();
+		// } else {
+		// 	this.Loading = false;
+		// 	this.LoadingBack = true;
 
-			this.AllClients = this.AllClientsSearch = this._ss.SaveTeudotDohot;
+		// 	this.AllClients = this.AllClientsSearch = this._ss.SaveTeudotDohot;
 
-			this.setupLongestClientName();
+		// 	this.setupLongestClientName();
 
-			this.LoadingBack = false;
-		}
+		// 	this.LoadingBack = false;
+		// }
 
-		this.form.controls['Page'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
+		this.form.controls.Page.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
 			this.numOfItemsPerPage = Number(val);
 			this.currentPage = Math.ceil(this.AllClients.length / val) < this.currentPage ? Math.ceil(this.AllClients.length / val) : this.currentPage;
 		});
@@ -245,7 +259,7 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 		if (this.HelpAllClients.length !== 0) {
 			for (let x = 0; x < this.HelpAllClients.length; x++) {
-				if (this.HelpAllClients[x].DocTypeName === this.form.controls['DocType'].value) {
+				if (this.HelpAllClients[x].DocTypeName === this.form.controls.DocType.value) {
 					this.AllClients.push(this.HelpAllClients[x]);
 				}
 			}
@@ -258,7 +272,7 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 			this.FilterLoading = false;
 		} else {
 			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].DocTypeName === this.form.controls['DocType'].value) {
+				if (this.AllClientsSearch[x].DocTypeName === this.form.controls.DocType.value) {
 					this.AllClients.push(this.AllClientsSearch[x]);
 				}
 			}
@@ -279,24 +293,24 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 	public FromDateFunction() {
 		this.AllClients = [];
 
-		this.form.controls['ToDate'].reset();
+		this.form.controls.ToDate.reset();
 
-		if (JSON.parse(this.form.controls['FromDate'].value.toString().slice(5, 6)) === 0) {
-			this.FromDateVarMonth = JSON.parse(this.form.controls['FromDate'].value.toString().slice(6, 7));
+		if (JSON.parse(this.form.controls.FromDate.value.toString().slice(5, 6)) === 0) {
+			this.FromDateVarMonth = JSON.parse(this.form.controls.FromDate.value.toString().slice(6, 7));
 		} else {
-			this.FromDateVarMonth = JSON.parse(this.form.controls['FromDate'].value.toString().slice(5, 7));
+			this.FromDateVarMonth = JSON.parse(this.form.controls.FromDate.value.toString().slice(5, 7));
 		}
 
-		if (JSON.parse(this.form.controls['FromDate'].value.toString().slice(8, 9)) === 0) {
-			this.FromDateVarDay = JSON.parse(this.form.controls['FromDate'].value.toString().slice(9, 10));
+		if (JSON.parse(this.form.controls.FromDate.value.toString().slice(8, 9)) === 0) {
+			this.FromDateVarDay = JSON.parse(this.form.controls.FromDate.value.toString().slice(9, 10));
 		} else {
-			this.FromDateVarDay = JSON.parse(this.form.controls['FromDate'].value.toString().slice(8, 10));
+			this.FromDateVarDay = JSON.parse(this.form.controls.FromDate.value.toString().slice(8, 10));
 		}
 
 		for (let x = 0; x < this.AllClientsSearch.length; x++) {
 			if (
-				this.AllClientsSearch[x].DocCreateDate.toString().slice(0, 2) === this.form.controls['FromDate'].value.toString().slice(8, 10) &&
-				this.AllClientsSearch[x].DocCreateDate.toString().slice(3, 5) === this.form.controls['FromDate'].value.toString().slice(5, 7)
+				this.AllClientsSearch[x].DocCreateDate.toString().slice(0, 2) === this.form.controls.FromDate.value.toString().slice(8, 10) &&
+				this.AllClientsSearch[x].DocCreateDate.toString().slice(3, 5) === this.form.controls.FromDate.value.toString().slice(5, 7)
 			)
 				this.AllClients.push(this.AllClientsSearch[x]);
 		}
@@ -323,18 +337,18 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 		if (this.FromDateVarMonth === 0) {
 			alert('חייב לבחור מתאריך');
-			this.form.controls['ToDate'].reset();
+			this.form.controls.ToDate.reset();
 		} else {
-			if (JSON.parse(this.form.controls['ToDate'].value.toString().slice(5, 6)) === 0) {
-				this.ToDateVarMonth = JSON.parse(this.form.controls['ToDate'].value.toString().slice(6, 7));
+			if (JSON.parse(this.form.controls.ToDate.value.toString().slice(5, 6)) === 0) {
+				this.ToDateVarMonth = JSON.parse(this.form.controls.ToDate.value.toString().slice(6, 7));
 			} else {
-				this.ToDateVarMonth = JSON.parse(this.form.controls['ToDate'].value.toString().slice(5, 7));
+				this.ToDateVarMonth = JSON.parse(this.form.controls.ToDate.value.toString().slice(5, 7));
 			}
 
-			if (JSON.parse(this.form.controls['ToDate'].value.toString().slice(8, 9)) === 0) {
-				this.ToDateVarDay = JSON.parse(this.form.controls['ToDate'].value.toString().slice(9, 10));
+			if (JSON.parse(this.form.controls.ToDate.value.toString().slice(8, 9)) === 0) {
+				this.ToDateVarDay = JSON.parse(this.form.controls.ToDate.value.toString().slice(9, 10));
 			} else {
-				this.ToDateVarDay = JSON.parse(this.form.controls['ToDate'].value.toString().slice(8, 10));
+				this.ToDateVarDay = JSON.parse(this.form.controls.ToDate.value.toString().slice(8, 10));
 			}
 
 			if (this.FromDateVarDay < this.ToDateVarDay) {
@@ -364,7 +378,7 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 			} else {
 				if (this.FromDateVarMonth === this.ToDateVarMonth) {
 					alert('תאריך יעד חייב להיות מאוחר מתאריך התחלה');
-					this.form.controls['ToDate'].reset();
+					this.form.controls.ToDate.reset();
 				} else {
 					for (let y = this.FromDateVarMonth; y < this.ToDateVarMonth; y++) {
 						for (let z = this.FromDateVarDay; z < 32; z++) {
@@ -432,18 +446,18 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 	public SearchClear() {
 		window.scrollTo(0, 0);
 
-		this.form.controls['ToDate'].reset();
-		this.form.controls['FromDate'].reset();
+		this.form.controls.ToDate.reset();
+		this.form.controls.FromDate.reset();
 
 		this.HelpAllClients = [];
 		this.AllClients = [];
 
 		this.AllClients = this.AllClientsSearch;
 
-		const numOfItems = this.form.controls['Page'].value;
+		const numOfItems = this.form.controls.Page.value;
 
 		this.form.reset();
-		this.form.controls['Page'].setValue(numOfItems);
+		this.form.controls.Page.setValue(numOfItems);
 		this.currentPage = 1;
 	}
 
@@ -452,17 +466,17 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 		this.HelpAllClients = this.AllClients = [];
 
-		const value = this.form.controls['ClientSearch'].value?.toLowerCase?.();
+		const value = this.form.controls.ClientSearch.value?.toLowerCase?.();
 
 		if (!value) {
 			this.AllClients = this.AllClientsSearch;
 		} else {
 			const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
 
-			this.AllClients = this.AllClientsSearch.filter(client => pattern.test(client.Client_Name || '') || pattern.test(client.ClientId || ''));
+			this.AllClients = this.AllClientsSearch.filter(client => pattern.test(client.Client_Name || '') || pattern.test(client.ClientId || '') || pattern.test(client.DocDocNum || ''));
 		}
 
-		this.currentPage = Math.ceil(this.AllClients.length / this.numOfItemsPerPage) < this.currentPage ? Math.ceil(this.AllClients.length / this.numOfItemsPerPage) : this.currentPage;
+		this.currentPage = Math.min(Math.ceil(this.AllClients.length / this.numOfItemsPerPage), this.currentPage);
 
 		// if 0
 		this.currentPage = this.AllClients.length && !this.currentPage ? 1 : this.currentPage;
@@ -470,28 +484,10 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 	show: { [key: number]: boolean } = {};
 
-	public indexClose = null;
-
-	openSelect(index: number) {
-		if (this.indexClose !== null && this.indexClose !== index) {
-			this.show[this.indexClose] = false;
-		}
-
-		if (this.show[index] === false) {
-			this.show[index] = true;
-		} else {
-			this.show[index] = false;
-		}
-
-		setTimeout(() => {
-			this.indexClose = index;
-		}, 100);
-	}
-
 	considerClientSearch() {
 		window.scrollTo(0, 0);
 
-		const value = this.form.controls['ClientSearch'].value?.toLowerCase?.();
+		const value = this.form.controls.ClientSearch.value?.toLowerCase?.();
 
 		if (!value) {
 			return;
@@ -499,9 +495,9 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 
 		const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
 
-		this.AllClients = this.AllClients.filter(client => pattern.test(client.Client_Name || '') || pattern.test(client.ClientId || ''));
+		this.AllClients = this.AllClients.filter(client => pattern.test(client.Client_Name || '') || pattern.test(client.ClientId || '') || pattern.test(client.DocDocNum || ''));
 
-		this.currentPage = Math.ceil(this.AllClients.length / this.numOfItemsPerPage) < this.currentPage ? Math.ceil(this.AllClients.length / this.numOfItemsPerPage) : this.currentPage;
+		this.currentPage = Math.min(Math.ceil(this.AllClients.length / this.numOfItemsPerPage), this.currentPage);
 
 		// if 0
 		this.currentPage = this.AllClients.length && !this.currentPage ? 1 : this.currentPage;
@@ -534,6 +530,8 @@ export class DohotteudotComponent implements OnInit, OnDestroy {
 					if (data === undefined) {
 						this.Doc.push({ DocTypeName: this.AllClientsSearch[x].DocTypeName });
 					}
+
+					this.hasDocDriver ||= this.AllClientsSearch[x].DocDriver != null;
 
 					teudot.push(this.AllClientsSearch[x]);
 				}

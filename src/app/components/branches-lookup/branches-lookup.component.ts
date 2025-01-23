@@ -1,5 +1,5 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { Router } from '@angular/router';
@@ -18,11 +18,15 @@ type filterType = {
 	styleUrls: ['./branches-lookup.component.scss'],
 })
 export class BranchesLookupComponent implements OnInit, OnChanges, OnDestroy {
-	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+	_ss = inject(StoreService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+
+	constructor(private _user: UserService, private _storage: StorageService) {}
 
 	@Input() searchString: string | null;
 
-	@Output() mikumCode = new EventEmitter<string>();
+	@Output() readonly mikumCode = new EventEmitter<string>();
 
 	// searchString$ = new BehaviorSubject(this.searchString)
 
@@ -70,7 +74,7 @@ export class BranchesLookupComponent implements OnInit, OnChanges, OnDestroy {
 
 	searchBranchControl = new FormControl<string>('', { nonNullable: true });
 	carTypeControl = new FormControl<string[]>([], { nonNullable: true });
-	checkboxesFormGroup = this._fb.group({
+	checkboxesFormGroup = this.fb.group({
 		...this.checkboxes.reduce((prev, curr) => {
 			prev[curr.value] = new FormControl<boolean>(false, { nonNullable: true });
 			return prev;

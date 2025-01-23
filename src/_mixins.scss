@@ -1,30 +1,97 @@
 @mixin bigger-font {
-  font-size: 20px;
-  line-height: 20px;
+	font-size: 20px;
+	line-height: 20px;
 }
 
-@mixin valid-color-and-background{
-	color:white;
+@mixin valid-color-and-background {
+	color: white;
 	@include valid-background();
 }
 
 @mixin valid-background {
-  background: var(--valid-color);
-  box-shadow: 1px 4px 14px 0 var(--valid-color, #f65944);
+	background: var(--valid-color);
+	box-shadow: 1px 4px 14px 0 var(--valid-color, #f65944);
 }
 
-@mixin custom-scrollbar{
-	scrollbar-gutter: stable;
-
-  &::-webkit-scrollbar {
-		background: transparent;
-		width: var(--scrollbar-width, 8px);
+@mixin custom-scrollbar {
+	// firefox only scrollbar styling
+	@-moz-document url-prefix() {
+		@supports (scrollbar-color: auto) {
+			scrollbar-color: var(--main-color) transparent;
+			scrollbar-width: var(--scrollbar-width, 8px);
+		}
 	}
 
-	&::-webkit-scrollbar-thumb {
-		background: var(--main-color);
-		border-radius: 10px;
+	@supports selector(::-webkit-scrollbar) {
+		--scrollbar-width: 8px;
+		--scrollbar-width-halved: calc(var(--scrollbar-width, 8px) / 2);
+		--scrollbar-width-doubled: calc(var(--scrollbar-width, 8px) * 2);
+		scrollbar-gutter: stable;
+
+		&.no-gutter {
+			scrollbar-gutter: initial;
+		}
+
+		&::-webkit-scrollbar {
+			background: transparent;
+			width: var(--scrollbar-width, 8px);
+		}
+
+		&::-webkit-scrollbar-thumb {
+			background: var(--main-color);
+			border-radius: 10px;
+			&:hover {
+				background: color-mix(in lch, var(--main-color), rgb(54, 54, 54));
+			}
+			&:active:hover {
+				background: color-mix(in lch, var(--main-color), black);
+			}
+		}
 	}
+
+	// &::-webkit-scrollbar-button {
+	// 	border-style: solid;
+	// 	height: var(--scrollbar-width-doubled);
+	// 	width: var(--scrollbar-width, 8px);
+
+	// 	&:vertical {
+
+	// 		&:decrement {
+	// 			border-width: 0 var(--scrollbar-width-halved) calc(var(--scrollbar-width-doubled) - var(--scrollbar-width-halved)) var(--scrollbar-width-halved);
+	// 			border-color: transparent transparent #404040 transparent;
+	// 			&:hover {
+	// 				border-color: transparent transparent #505050 transparent;
+	// 			}
+	// 		}
+
+	// 		&:increment {
+	// 			border-width: var(--scrollbar-width-doubled) var(--scrollbar-width-halved) 0 var(--scrollbar-width-halved);
+	// 			border-color: #404040 transparent transparent transparent;
+
+	// 			&:hover {
+	// 				border-color: #505050 transparent transparent transparent;
+	// 			}
+	// 		}
+	// 	}
+
+	// 	&:horizontal {
+	// 		&:decrement {
+	// 			border-width: 7px 14px 7px 0;
+	// 			border-color: transparent #404040 transparent transparent;
+
+	// 			&:hover {
+	// 				border-color: transparent #505050 transparent transparent;
+	// 			}
+	// 		}
+	// 		&:increment {
+	// 			border-width: 7px 0 7px 14px;
+	// 			border-color: transparent transparent transparent #404040;
+	// 			&:hover {
+	// 				border-color: transparent transparent transparent #505050;
+	// 			}
+	// 		}
+	// 	}
+	// }
 }
 
 @mixin text-over {

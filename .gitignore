@@ -43,3 +43,6 @@ Thumbs.db
 
 # enivonment files
 .env
+
+# excel temporary files
+~$*.xlsx

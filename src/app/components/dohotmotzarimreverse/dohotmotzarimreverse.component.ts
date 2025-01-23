@@ -13,9 +13,7 @@ import { UserService } from 'src/app/services/user.service';
 	styleUrls: ['./dohotmotzarimreverse.component.scss'],
 })
 export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, OnDestroy {
-	constructor(
-		private _user: UserService,
-		private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, private location: Location) {}
+	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, public _fb: FormBuilder, private location: Location) {}
 
 	public form = this._fb.group({
 		ClientSearch: ['', Validators.required],
@@ -102,9 +100,9 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
 		this.AllProductsSearch = await this._storage.getAndParseFromStorage('AllProducts');
 
 		if (!this.AllProductsSearch?.length) {
-			alert('לא נמצאו מוצרים, אנא עדכנו נתונים')
+			alert('לא נמצאו מוצרים, אנא עדכנו נתונים');
 			this.router.navigate(['home']);
-			return
+			return;
 		}
 
 		for (let x = 0; x < this.AllProductsSearch.length; x++) {
@@ -361,7 +359,7 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
 		const allClients = [];
 		this.AllClients$.next(allClients);
 
-		const formVal: string | null = (this.form.controls['ClientSearch'].value || '').toLowerCase();
+		const formVal: string | null = (this.form.controls.ClientSearch.value || '').toLowerCase();
 
 		if (!formVal) {
 			this.AllClients$.next(this.AllClients);
@@ -403,7 +401,7 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
 	}
 
 	public SearchProducts() {
-		const formVal = (this.form.controls['ProductSearch'].value || '').toLowerCase();
+		const formVal = (this.form.controls.ProductSearch.value || '').toLowerCase();
 		const len = formVal.length;
 
 		window.scrollTo(0, 0);

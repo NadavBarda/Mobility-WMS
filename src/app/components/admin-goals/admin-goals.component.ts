@@ -1,16 +1,31 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { NestedTreeControl } from '@angular/cdk/tree';
+import { DOCUMENT } from '@angular/common';
+import { Component, inject, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { MatTreeNestedDataSource } from '@angular/material/tree';
 import { ActivatedRoute, Router } from '@angular/router';
-import { BehaviorSubject, fromEvent, Observable, Subject, Subscription, takeUntil } from 'rxjs';
-import { ClientGoals, ClientGoalsDisplay } from 'src/app/Interfaces/goals';
+import { NOT_FOUND_BAD_REQUEST } from '@utils/constants-http';
+import { BehaviorSubject, combineLatest, fromEvent, map, merge, Observable, of, shareReplay, startWith, Subject, Subscription, takeUntil, withLatestFrom } from 'rxjs';
+import { ClientGoals, ClientGoalsDisplay, GroupGoals, GroupGoalsDisplay } from 'src/app/Interfaces/goals';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { StorageService } from 'src/app/services/storage.service';
 import { StoreService } from 'src/app/services/store.service';
 import { UserService } from 'src/app/services/user.service';
-import { UtilService } from 'src/app/services/util.service';
+import { ExcelObject, UtilService } from 'src/app/services/util.service';
+import { monthsHeb } from 'src/app/Utility/constants';
+import { FormattedLog } from 'src/app/Utility/FormattedConsole';
+import { environment } from 'src/environments/environment';
+import { utils, writeFile } from 'xlsx';
 
 const toNormalNumber = ToNormalNumberPipe.prototype.transform;
+
+const goalsValues = ['currentYearGoal', 'total', 'advancementPercentage', 'lastYearTotal', 'growthPercentage'] as const;
+const agentsValues = ['AgentCode', 'AgentName', ...goalsValues] as const;
+const clientsValues = ['Cl', 'currentYearGoal', ...goalsValues] as const;
+const groupsValues = ['GroupId', 'GroupName', 'AgentId', 'AgentName', ...goalsValues] as const;
+
+const pageMode = ['agents', 'clients', 'groups'] as const;
 
 @Component({
 	selector: 'app-admin-goals',
@@ -18,28 +33,104 @@ const toNormalNumber = ToNormalNumberPipe.prototype.transform;
 	styleUrls: ['./admin-goals.component.scss'],
 })
 export class AdminGoalsComponent implements OnInit, OnDestroy {
-	constructor(
-		private _user: UserService,
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		public _acr: ActivatedRoute,
-		private _util: UtilService,
-		private _storage: StorageService,
-	) {}
+	_ss = inject(StoreService);
+	router = inject(Router);
+	fb = inject(FormBuilder);
+	acr = inject(ActivatedRoute);
+	private _util = inject(UtilService);
+	constructor(private _user: UserService, private _storage: StorageService) {}
 
 	goalsArrayDisplay;
 
+	searchControl = new FormControl<string>('', { nonNullable: true });
+	searchControl$ = this.searchControl.valueChanges.pipe(startWith(''));
+
+	sumOrQuantityControl = new FormControl(<'sum' | 'quantity'>'sum');
+	sumOrQuantityFilter$ = this.sumOrQuantityControl.valueChanges.pipe(startWith('sum'), shareReplay(1));
+
+	popupSumOrQuantityControl = new FormControl(<'sum' | 'quantity'>'sum');
+	popupSumOrQuantityFilter$ = this.popupSumOrQuantityControl.valueChanges.pipe(startWith('sum'), shareReplay(1));
 	goals = [];
+	goals$ = new BehaviorSubject(this.goals);
 	goalsClientFormatted: ClientGoalsDisplay[] = [];
 	goalsAgent$ = new BehaviorSubject(this.goals);
 	goalsClient$ = new BehaviorSubject<ClientGoalsDisplay[]>(this.goals);
+	goalsGroup$ = new BehaviorSubject<GroupGoals[]>(this.goals);
+	goalsGroupFormatted$: Observable<GroupGoalsDisplay[]> = combineLatest([this.goalsGroup$, this.sumOrQuantityFilter$]).pipe(
+		map(([goals, filter]) => {
+			const filterKeyTotal = filter === 'sum' ? 'Tot' : 'QTot';
+			const filterKeyCurrentGoal = filter === 'sum' ? 'GYaad2' : 'QYaad2';
+			const filterKeyPreviousGoal = filter === 'sum' ? 'GYaad' : 'QYaad';
+			const filterKeyLastYear = filter === 'sum' ? 'Ltot' : 'QLtot';
+
+			return goals.reduce((prev, curr) => {
+				const agent = prev.find(arr => arr?.AgentId == curr.AgentId && arr?.GroupId == curr.GroupId);
+				if (agent) {
+					agent.currentYearGoal += curr[filterKeyCurrentGoal] || curr[filterKeyPreviousGoal];
+					agent.previousYearGoal += curr[filterKeyPreviousGoal];
+					agent.total += curr[filterKeyTotal] || 0;
+					agent.lastYearTotal += curr[filterKeyLastYear] || 0;
+				} else {
+					prev.push({
+						AgentId: curr.AgentId,
+						AgentName: curr.AgentName,
+						GroupId: curr.GroupId,
+						GroupName: curr.GroupName,
+						currentYearGoal: curr[filterKeyCurrentGoal] || curr[filterKeyPreviousGoal],
+						previousYearGoal: curr[filterKeyPreviousGoal],
+						total: curr[filterKeyTotal] || 0,
+						lastYearTotal: curr[filterKeyLastYear] || 0,
+					});
+				}
+				return prev;
+			}, []);
+		}),
+	);
+	goalsGroupDisplay$ = combineLatest([this.goalsGroupFormatted$, this.searchControl$, this.sumOrQuantityFilter$]).pipe(
+		map(([goals, search]) => {
+			if (!search) return goals;
+			const pattern = () => new RegExp(search.trim().replace(/[\/*\+\-\?,]/g, ''), 'i');
+			return goals.filter(group => pattern().test(group.GroupName) || pattern().test(group.AgentName));
+		}),
+		shareReplay(1),
+	);
 	year = new Date().getFullYear();
 	shouldShowEditPopup = false;
 	goalsForm: FormGroup;
 	windowWidth;
 	resizeObservable$: Observable<Event>;
 	resizeSubscription$: Subscription = new Subscription();
+
+	selectedDrill$ = new BehaviorSubject<{ type: typeof pageMode[number]; field1: { value: string; text: string }; field2?: { value: string; text: string } }>(null);
+	goalsDrilled$: Observable<(GroupGoalsDisplay & { Mm: number })[]> = combineLatest([this.goals$, this.selectedDrill$, this.sumOrQuantityFilter$]).pipe(
+		map(([goals, drill]) => {
+			return drill
+				? goals.filter(
+						goal => goal[drill.type === 'groups' ? 'AgentId' : 'AgentCode'] === drill.field1.value && (!drill.field2 || goal[drill.type === 'groups' ? 'GroupId' : 'Cl'] === drill.field2.value),
+				  )
+				: goals;
+		}),
+		withLatestFrom(this.sumOrQuantityFilter$),
+		map(([goals, filter]) => {
+			const filterKeyTotal = filter === 'sum' ? 'Tot' : 'QTot';
+			const filterKeyCurrentGoal = filter === 'sum' ? 'GYaad2' : 'QYaad2';
+			const filterKeyPreviousGoal = filter === 'sum' ? 'GYaad' : 'QYaad';
+			const filterKeyLastYear = filter === 'sum' ? 'Ltot' : 'QLtot';
+
+			return goals.map((goal): GroupGoalsDisplay & GroupGoals => ({
+				...goal,
+				currentYearGoal: goal[filterKeyCurrentGoal] || goal[filterKeyPreviousGoal],
+				previousYearGoal: goal[filterKeyPreviousGoal],
+				total: goal[filterKeyTotal] || 0,
+				lastYearTotal: goal[filterKeyLastYear] || 0,
+				advancementPercentage: goal.total && goal.currentYearGoal ? (goal.total / goal.currentYearGoal) * 100 : 0,
+				growthPercentage: goal.total && goal.lastYearTotal ? (goal.total / goal.lastYearTotal) * 100 : 0,
+			}));
+		}),
+		shareReplay(1),
+	);
+
+	canChangeSumOrQuantity$ = new BehaviorSubject(false);
 
 	selectedToEdit;
 	totalYaad = 0;
@@ -55,14 +146,25 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 	isAgents = location.pathname.includes('agents');
 	isClients = location.pathname.includes('clients');
+	isGroups = location.pathname.includes('groups');
+	isAdmin = location.pathname.includes('admin');
 
-	Months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+	Months = monthsHeb;
 
-	history = history;
+	pageMode$ = new BehaviorSubject<typeof pageMode[number]>('agents');
+	groupMonthsDisplay$ = combineLatest([of(monthsHeb), this.popupSumOrQuantityFilter$]).pipe(
+		map(([months, filter]) => {
+			const yaadKey = filter === 'sum' ? 'GYaad' : 'QYaad';
+			const totalKey = filter === 'sum' ? 'Ltot' : 'QLtot';
+			return months.map(month => ({
+				month,
+				yaadKey,
+				totalKey,
+			}));
+		}),
+	);
 
 	Loading = true;
-
-	searchControl = new FormControl<string>('', { nonNullable: true });
 
 	destroy$ = new Subject<void>();
 
@@ -71,9 +173,37 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
-	ngOnInit() {
-		this.isAgents = this._acr.snapshot.queryParamMap.get('type') === 'agents';
-		this.isClients = this._acr.snapshot.queryParamMap.get('type') === 'clients';
+	main = true;
+
+	hasMultipleCompanies = false;
+
+	form = this.fb.group({
+		company: [1],
+	});
+
+	companies: { CompanyName: string; Company: number }[] = [];
+	goalsPerCompany$ = new BehaviorSubject<{ Company: number; Goals: any[] }[]>([]);
+	goalsAgentDisplay$ = combineLatest([this.form.controls.company.valueChanges.pipe(startWith(1)), this.goalsAgent$]).pipe(
+		map(([cm, goals]) => {
+			console.log(goals);
+			return this.hasMultipleCompanies ? goals.filter(arr => +arr.cm === +cm) : goals;
+		}),
+	);
+
+	isProduction = !environment.development;
+
+	canSeeSumOrQuantityForPopup = false;
+
+	ngOnInit(): void {
+		this.isAgents = this.acr.snapshot.queryParamMap.get('type') === 'agents';
+		this.isClients = this.acr.snapshot.queryParamMap.get('type') === 'clients';
+		this.isGroups = this.acr.snapshot.queryParamMap.get('type') === 'groups' || location.pathname.includes('group-goals');
+
+		this.pageMode$.next(this.acr.snapshot.queryParamMap.get('type') as typeof pageMode[number]);
+
+		if (this.isGroups) {
+			this.pageMode$.next('groups');
+		}
 
 		if (this._ss.CustomerInformation === null) {
 			const CI = this._storage.getAndParseCustomerInformation();
@@ -84,6 +214,34 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			}
 
 			this._ss.CustomerInformation = CI;
+		}
+
+		if (this._ss.CustomerInformation.HasMultipleCompanies > 0 && this.isAgents) {
+			this.hasMultipleCompanies = true;
+		}
+
+		if (!this.hasMultipleCompanies && !this.isProduction) {
+			this.hasMultipleCompanies = true;
+			FormattedLog.log({ area: 'admin-goals', message: 'hasMultipleCompanies is true because of development environment' });
+		}
+
+		if (this._ss.CustomerInformation.HasMultipleCompanies > 0 && this.isAgents) {
+			this.hasMultipleCompanies = true;
+		}
+
+		if (!this.hasMultipleCompanies && !this.isProduction) {
+			this.hasMultipleCompanies = true;
+			FormattedLog.log({ area: 'admin-goals', message: 'hasMultipleCompanies is true because of development environment' });
+		}
+
+		if (!this.isProduction) {
+			this.canSeeSumOrQuantityForPopup = true;
+			FormattedLog.log({ area: 'admin-goals', message: 'canSeeSumOrQuantityForPopup is false because of development environment' });
+		}
+
+		if (!this.isProduction) {
+			this.canSeeSumOrQuantityForPopup = true;
+			FormattedLog.log({ area: 'admin-goals', message: 'canSeeSumOrQuantityForPopup is false because of development environment' });
 		}
 
 		if (!this._user.isLoggedIn()) {
@@ -101,36 +259,54 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			}
 		});
 
-		if (this._ss.CustomerInformation.Submanagers == '1') {
-			if (!this._ss.agentsOfSubmanager.length) {
-				this._ss.getAdminAgents().subscribe({
-					next: res => {
-						if (typeof res == 'string') {
-							alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
-							return;
-						}
-
-						this.agentsToGet = res.recordset.map(obj => obj.Agent);
-						this.agentsToGet.push(this._ss.AgentIdConnected);
-
-						this.getGoalsAndUpdate();
-					},
-					error: err => {
-						alert('שגיאת שרת');
-					},
-				});
-			} else {
-				this.agentsToGet = this._ss.agentsOfSubmanager;
-				this.getGoalsAndUpdate();
-			}
-		} else {
+		if (!this.isAdmin || this._ss.CustomerInformation.Submanagers !== '1') {
 			this.getGoalsAndUpdate();
+			return;
 		}
+
+		if (this._ss.agentsOfSubmanager.length) {
+			this.agentsToGet = this._ss.agentsOfSubmanager;
+			this.getGoalsAndUpdate();
+			return;
+		}
+
+		this._ss.getAdminAgents().subscribe({
+			next: res => {
+				if (typeof res == 'string') {
+					alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+					return;
+				}
+
+				this.agentsToGet = res.recordset.map(obj => obj.Agent);
+				this.agentsToGet.push(this._ss.AgentIdConnected);
+
+				this.getGoalsAndUpdate();
+			},
+			error: err => {
+				alert('שגיאת שרת');
+			},
+		});
 	}
 
 	ngOnDestroy(): void {
 		this.destroy$.next();
 		this.destroy$.complete();
+	}
+
+	handleArrowPress() {
+		if (!this.main) {
+			this.main = !this.main;
+			this.selectedDrill$.next(null);
+			return;
+		}
+
+		history.back();
+	}
+
+	handleGroupClick(row: GroupGoalsDisplay) {
+		// if (this.isAdmin) return;
+		this.selectedDrill$.next({ type: 'groups', field1: { value: row.AgentId, text: row.AgentName }, field2: { value: row.GroupId, text: row.GroupName } });
+		this.main = !this.main;
 	}
 
 	handleEditButton(identifier: string) {
@@ -143,8 +319,15 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		if (this.isClients) {
 			column = 'Cl';
 		}
+		if (this.isGroups) {
+			column = 'AgentId';
+		}
 
 		this.selectedToEdit = this.goals.filter(gl => gl[column] == identifier);
+
+		if (this.hasMultipleCompanies) {
+			this.selectedToEdit = this.selectedToEdit.filter(arr => arr.cm === +this.form.controls.company.value);
+		}
 
 		this.totalLastYearSales = this.selectedToEdit.reduce((a, b) => a + b.Ltot, 0);
 		this.totalYaad2 = this.selectedToEdit.reduce((a, b) => a + b.Yaad2, 0);
@@ -155,7 +338,25 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
+		if (this.isGroups) {
+			this.handleEditAgent();
+			return;
+		}
+
 		this.handleClientEdit();
+	}
+
+	handleEditButtonGroup(e: Event, agent: string, group: string) {
+		e.stopPropagation();
+		document.body.classList.add('no-scroll');
+
+		this.selectedToEdit = this.goals.filter(gl => gl['AgentId'] == agent && gl['GroupId'] == group);
+
+		this.totalLastYearSales = this.selectedToEdit.reduce((a, b) => a + b.Ltot, 0);
+		this.totalYaad2 = this.selectedToEdit.reduce((a, b) => a + b.Yaad2, 0);
+		this.shouldShowEditPopup = true;
+
+		this.handleEditGroup();
 	}
 
 	handleEditAgent() {
@@ -173,13 +374,50 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 				controlsObject[agent.Month] = new FormControl(['', [Validators.required, Validators.min(0)]]);
 			} else {
 				if (!this.isFirstTime) {
-					controlsObject[agent.Month] = new FormControl([agent.Yaad2 || 0, [Validators.min(0)]]);
+					controlsObject[agent.Month] = new FormControl([null, [Validators.min(0)]]);
 				}
 			}
-			this.goalsForm = this._fb.group(controlsObject);
+			this.goalsForm = this.fb.group(controlsObject);
 		}
 
 		this.setupListeners();
+	}
+
+	handleEditGroup() {
+		console.log(this.selectedToEdit);
+		const selectedToEdit = this.selectedToEdit as GroupGoals[];
+		this.isFirstTime = selectedToEdit.filter(selected => selected.Yy == this.year && selected.GYaad).length !== 12;
+
+		// column name different so inside function
+		this.totalYaad = selectedToEdit.reduce((a, b) => a + b.GYaad, 0);
+
+		const controlsObject: Record<string, FormControl> = {};
+
+		console.log(selectedToEdit);
+
+		for (const client of selectedToEdit) {
+			if (!client.GYaad) {
+				controlsObject[client.Mm] = new FormControl([null, [Validators.required, Validators.min(0)]]);
+			} else {
+				if (!this.isFirstTime) {
+					controlsObject[client.Mm] = new FormControl([null, [Validators.min(0)]]);
+				}
+			}
+			this.goalsForm = this.fb.group(controlsObject);
+		}
+
+		this.goalsForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: null | number) => {
+			if (this.isFirstTime) {
+				this.totalYaad = Object.values(val).reduce((prev: number, curr: null | number) => prev + +curr, 0);
+				return;
+			}
+			this.totalYaad2 = Object.values(val).reduce(
+				(prev: number, curr: null | number, i: number) => prev + +(curr || (this.selectedToEdit as GroupGoals[])[i].GYaad2 || (this.selectedToEdit as GroupGoals[])[i].GYaad),
+				0,
+			);
+
+			return;
+		});
 	}
 
 	handleClientEdit() {
@@ -201,7 +439,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 					controlsObject[client.Mm1] = new FormControl([null, [Validators.min(0)]]);
 				}
 			}
-			this.goalsForm = this._fb.group(controlsObject);
+			this.goalsForm = this.fb.group(controlsObject);
 		}
 
 		this.goalsForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: null | number) => {
@@ -216,10 +454,16 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	}
 
 	async handleGoalsSubmit() {
+		if (this.pageMode$.value === 'groups') {
+			this.handleGroupGoalsSubmit();
+			return;
+		}
 		this.isSendingInfo = true;
 
-		for (const val of Object.entries(this.goalsForm.value)) {
-			if (val[1]) {
+		const value = Object.entries(this.goalsForm.value);
+
+		for (const val of value) {
+			if (isFinite(+val[1]) && val[1] !== null) {
 				try {
 					let custServer = this._ss.CustomerInformation.CustServer;
 					let url = this.isFirstTime ? '/mobil/admin-goals' : '/mobil/admin-goals-update';
@@ -229,8 +473,13 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 						identifier = 'Cl';
 					}
 					custServer = custServer + url;
+					let company = '';
 
-					const res = await fetch(`${custServer}/${val[0].trim()}/${val[1]}/${this.selectedToEdit[0][identifier]}`);
+					if (this.hasMultipleCompanies) {
+						company = `/${this.form.controls.company.value}`;
+					}
+
+					const res = await fetch(`${custServer}/${val[0].trim()}/${val[1]}/${this.selectedToEdit[0][identifier]}${company}`);
 					const data = await res.json();
 					if (!data?.rowsAffected[0]) throw Error();
 					this.infoSendingMessage = this.infoSendingMessage.length < 9 ? this.infoSendingMessage + '.' : 'מעדכן';
@@ -246,19 +495,116 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		this.getGoalsAndUpdate();
 	}
 
-	getGoalsAndUpdate() {
+	async handleGroupGoalsSubmit() {
+		if (this.goalsForm.invalid) {
+			alert('אחד או יותר מהשדות אינו תקין, אנא נסו שנית.');
+			this.goalsForm.markAllAsTouched();
+			return;
+		}
+		this.isSendingInfo = true;
+		this.infoSendingMessage = 'מעדכן...';
+		const year = this.year;
+
+		const changesArray = Object.entries(this.goalsForm.value).map(([key, value]) => {
+			const obj = this.selectedToEdit.find(obj => obj.Mm == key);
+			const field = this.isFirstTime ? 'GYaad' : 'GYaad2';
+			return { Mm: obj.Mm, Yy: year, value, field };
+		});
+
+		this._ss.updateGroupGoals({ changesArray, AgentId: this.selectedToEdit[0].AgentId, GroupId: this.selectedToEdit[0].GroupId }).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					alert('חלה תקלה בעדכון נתונים, נסו שנית');
+					return;
+				}
+
+				this.infoSendingMessage = 'נתונים עודכנו בהצלחה! ניתן לסגור את החלון כעת.';
+				this.getGoalsAndUpdate();
+			},
+			error: err => {
+				this.isSendingInfo = false;
+				alert('אירעה שגיאה בעת שליחת נתונים, אנא נסו שנית מאוחר יותר.');
+			},
+		});
+	}
+
+	async getGoalsAndUpdate() {
 		if (this.isAgents) {
+			await this.handleGetCompanies();
+			if (this.hasMultipleCompanies) {
+				this.getAgentGoals(this.companies.length);
+				return;
+			}
 			this.getAgentGoals();
+			return;
+		}
+
+		if (this.isGroups) {
+			this.getGroupsGoals();
 			return;
 		}
 
 		this.getClientsGoals();
 	}
 
-	getAgentGoals() {
-		this._ss.getAgentsGoals(this.agentsToGet).subscribe({
-			next: (res: any) => {
+	async handleGetCompanies() {
+		if (!this.hasMultipleCompanies || this.companies?.length) return;
+		return await new Promise<void>((resolve, reject) => {
+			this._ss.GetCompaniesWithoutAgent().subscribe({
+				next: res => {
+					if (typeof res === 'string') {
+						alert('חלה תקלה בהבאת חברות. נסו שנית');
+						return;
+					}
+
+					this.companies = res.recordset;
+
+					if (!this.companies.find(company => company.Company == this.form.controls.company.value)) {
+						this.form.controls.company.setValue(res.recordset[0].Company);
+					}
+
+					// this.form.controls.company.setValue(res.recordset[0].Company);
+
+					resolve();
+				},
+				error: err => {
+					if (err.status !== NOT_FOUND_BAD_REQUEST) {
+						alert('שגיאת שרת');
+						return;
+					}
+					console.log('couldnt get all companies, trying to get companies of agent');
+					this._ss.GetComppanys().subscribe({
+						next: res => {
+							if (typeof res === 'string') {
+								alert('חלה תקלה בהבאת חברות. נסו שנית');
+								return;
+							}
+
+							this.companies = res.recordset;
+							if (!this.companies.find(company => company.Company == this.form.controls.company.value)) {
+								this.form.controls.company.setValue(res.recordset[0].Company);
+							}
+
+							resolve();
+						},
+						error: err => {
+							alert('שגיאת שרת');
+						},
+					});
+				},
+			});
+		});
+	}
+
+	getAgentGoals(cm?: number) {
+		this._ss.getAgentsGoals(this.agentsToGet, cm).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					alert('לא ניתן להביא נתונים. נסו שנית מאוחר יותר.');
+					return history.back();
+				}
 				this.goals = res.recordset;
+				this.goals$.next(this.goals);
 				const arr = this.getAgentsGoalsFormatted();
 
 				this.Loading = false;
@@ -266,15 +612,59 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			},
 			error: err => {
 				alert('שגיאת תקשורת, אנא נסה שנית מאוחר יותר.');
-				this.history.back();
+				history.back();
 			},
 		});
 	}
 
+	getGroupsGoals() {
+		// if (this._ss.isLocalhost) {
+		// 	this.goals = dummyGoals;
+		// 	this.goals$.next(this.goals);
+		// 	const arr = this.getGroupsGoalsFormatted();
+
+		// 	this.Loading = false;
+		// 	this.goalsGroup$.next(arr);
+		// 	return;
+		// }
+		const callbacks = {
+			next: res => {
+				if (typeof res === 'string') {
+					alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+					return history.back();
+				}
+				this.goals = res.recordset as GroupGoals[];
+				this.goals$.next(this.goals);
+				// const arr = this.getGroupsGoalsFormatted();
+
+				if (this.goals.length) {
+					this.canChangeSumOrQuantity$.next('QTot' in this.goals[0] || 'QYaad' in this.goals[0] || 'Qyaad2' in this.goals[0] || 'QLtot' in this.goals[0]);
+				}
+
+				this.Loading = false;
+				this.goalsGroup$.next(res.recordset as GroupGoals[]);
+			},
+			error: err => {
+				alert('שגיאת תקשורת, אנא נסה שנית מאוחר יותר.');
+				history.back();
+			},
+		};
+		if (!this.isAdmin) {
+			this._ss.getGoalsGroups(this._ss.AgentIdConnected).subscribe(callbacks);
+			return;
+		}
+		if (!this.agentsToGet.length) {
+			this._ss.getGoalsGroups().subscribe(callbacks);
+			return;
+		}
+
+		this._ss.getGoalsGroupsCustomAgents(this.agentsToGet).subscribe(callbacks);
+	}
+
 	getAgentsGoalsFormatted() {
-		return this.goals
+		const goals = this.goals
 			.reduce((prev, curr) => {
-				const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode);
+				const agent = prev.find(arr => arr?.AgentCode == curr.AgentCode && arr?.GroupId == curr.GroupId && arr.cm === curr.cm);
 				if (agent) {
 					agent.currentYearGoal += curr.Year == this.year ? curr.Yaad2 || curr.Yaad : null;
 					agent.previousYearGoal += curr.Year == this.year ? null : curr.Yaad2 || curr.Yaad;
@@ -286,6 +676,43 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 						AgentName: curr.AgentName,
 						currentYearGoal: curr.Year == this.year ? curr.Yaad2 || curr.Yaad : 0,
 						previousYearGoal: curr.Year == this.year ? 0 : curr.Yaad2 || curr.Yaad,
+						total: curr.Tot || 0,
+						lastYearTotal: curr.Ltot || 0,
+						cm: curr.cm,
+					});
+				}
+				return prev;
+			}, [])
+			.map(gl => {
+				if (gl.total && gl.currentYearGoal) {
+					gl.advancementPercentage = (gl.total / gl.currentYearGoal) * 100;
+				}
+				if (gl.total && gl.lastYearTotal) {
+					gl.growthPercentage = (gl.total / gl.lastYearTotal) * 100;
+				}
+				return gl;
+			});
+
+		return goals;
+	}
+
+	getGroupsGoalsFormatted() {
+		return (this.goals as GroupGoals[])
+			.reduce((prev, curr) => {
+				const agent = prev.find(arr => arr?.AgentId == curr.AgentId && arr?.GroupId == curr.GroupId);
+				if (agent) {
+					agent.currentYearGoal += curr.GYaad2 || curr.GYaad;
+					agent.previousYearGoal += curr.GYaad2 || curr.GYaad;
+					agent.total += curr.Tot || 0;
+					agent.lastYearTotal += curr.Ltot || 0;
+				} else {
+					prev.push({
+						AgentId: curr.AgentId,
+						AgentName: curr.AgentName,
+						GroupId: curr.GroupId,
+						GroupName: curr.GroupName,
+						currentYearGoal: curr.GYaad2 || curr.GYaad,
+						previousYearGoal: curr.GYaad2 || curr.GYaad,
 						total: curr.Tot || 0,
 						lastYearTotal: curr.Ltot || 0,
 					});
@@ -308,10 +735,11 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			next: res => {
 				if (res === 'ConnectionError' || res === 'RequestError') {
 					alert('ישנה תקלת תקשורת, אנא נסו שנית מאוחר יותר');
-					return this.history.back();
+					return history.back();
 				}
 
 				this.goals = res.recordset;
+				this.goals$.next(this.goals);
 
 				this.goalsClientFormatted = Object.values(
 					res.recordset.reduce((prev: { [key: string]: ClientGoalsDisplay }, curr) => {
@@ -360,26 +788,37 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	}
 
 	search() {
+		const page = this.pageMode$.value;
+		// if (['clients', 'groups'].includes(page)) this.virtualScroll.scrollToIndex(0);
 		if (this.isClients) this.virtualScroll.scrollToIndex(0);
 
 		const value = this.searchControl.value?.toLowerCase?.();
 
 		if (!value) {
-			if (this.isClients) {
+			if (page === 'clients') {
 				this.goalsClient$.next(this.goalsClientFormatted);
+				return;
+			}
+			if (page === 'groups') {
+				// this.goalsGroup$.next(this.getGroupsGoalsFormatted());
 				return;
 			}
 
 			this.goalsAgent$.next(this.getAgentsGoalsFormatted());
 		} else {
-			const pattern = new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
+			const pattern = () => new RegExp(value.replace(/[\/*\+\-\?,]/g, ''), 'i');
 
-			if (this.isClients) {
-				this.goalsClient$.next(this.goalsClientFormatted.filter(client => pattern.test(client.Cn || '') || pattern.test(client.Cl || '')));
+			if (page === 'clients') {
+				this.goalsClient$.next(this.goalsClientFormatted.filter(client => pattern().test(client.Cn || '') || pattern().test(client.Cl || '')));
 				return;
 			}
 
-			this.goalsAgent$.next(this.getAgentsGoalsFormatted().filter(agent => pattern.test(agent.AgentName || '')));
+			if (page === 'groups') {
+				// this.goalsGroup$.next(this.getGroupsGoalsFormatted().filter(group => pattern().test(group.GroupName || '') || pattern().test(group.AgentName || '')));
+				return;
+			}
+
+			this.goalsAgent$.next(this.getAgentsGoalsFormatted().filter(agent => pattern().test(agent.AgentName || '')));
 		}
 	}
 
@@ -389,6 +828,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	}
 
 	affectAllInputs(by: 'percentage' | 'yearly') {
+		const propertyName = this.isAgents ? 'Month' : this.isGroups ? 'Mm' : 'Mm1';
 		if (by === 'percentage') {
 			this.yearlyInputControl.reset();
 
@@ -397,7 +837,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			if (this.percentageInputControl.invalid) return;
 
 			for (const selected of this.selectedToEdit) {
-				this.goalsForm.controls[this.isAgents ? selected.Month : selected.Mm1].setValue(this._util.formatAsNormalNumber(selected.Ltot * (1 + val / 100), false));
+				this.goalsForm.controls[selected[propertyName]].setValue(this._util.formatAsNormalNumber(selected.Ltot * (1 + val / 100), false));
 			}
 		}
 
@@ -409,7 +849,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			if (isNaN(+val) || val < 12) return;
 
 			for (const selected of this.selectedToEdit) {
-				this.goalsForm.controls[this.isAgents ? selected.Month : selected.Mm1].setValue(this._util.formatAsNormalNumber(val / 12, false));
+				this.goalsForm.controls[selected[propertyName]].setValue(this._util.formatAsNormalNumber(val / 12, false));
 			}
 		}
 	}
@@ -428,29 +868,48 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 	setupListeners() {
 		this._util.pipeASubjectDestoryer(this.goalsForm.valueChanges, this.destroy$).subscribe(() => {
 			const inputs = document.querySelectorAll('input[type="number"]');
+			if (!inputs.length) return;
 			for (const input of [...inputs]) {
 				const inp = input as HTMLInputElement;
-				inp.value = toNormalNumber(inp.value);
+				inp.value &&= toNormalNumber(inp.value);
 			}
 		});
 	}
 
-	valuesObject = {
-		isAgents: ['AgentCode', 'AgentName', 'currentYearGoal', 'total', 'advancementPercentage', 'lastYearTotal', 'growthPercentage'],
-		isClients: ['Cl', 'currentYearGoal', 'total', 'advancementPercentage', 'lastYearTotal', 'growthPercentage'],
-	} as const;
+	translateForSortAgent(value: typeof agentsValues[number]) {
+		this.translateForSort({ value, screen: 'isAgents' });
+	}
 
-	translateForSort(value: typeof this.valuesObject[typeof screen][number], screen: keyof typeof this.valuesObject = Object.keys(this.valuesObject)[0] as keyof typeof this.valuesObject): void {
+	translateForSortClient(value: typeof clientsValues[number]) {
+		this.translateForSort({ value, screen: 'isClients' });
+	}
+
+	translateForSortGroup(value: typeof groupsValues[number]) {
+		this.translateForSort({ value, screen: 'isGroups' });
+	}
+
+	translateForSort(
+		payload: { value: typeof agentsValues[number]; screen: 'isAgents' } | { value: typeof clientsValues[number]; screen: 'isClients' } | { value: typeof groupsValues[number]; screen: 'isGroups' },
+	) {
 		let i: number, arrayToSort: any[];
+		const { value, screen } = payload;
 
-		i = this.valuesObject[screen].findIndex(arr => arr === value);
+		switch (screen) {
+			case 'isAgents':
+				i = agentsValues.findIndex(arr => arr === value);
+				arrayToSort = this.goalsAgent$.value;
+				break;
+			case 'isClients':
+				i = clientsValues.findIndex(arr => arr === value);
+				arrayToSort = this.goalsClient$.value;
+				break;
+			case 'isGroups':
+				i = groupsValues.findIndex(arr => arr === value);
+				arrayToSort = this.goalsGroup$.value;
+				break;
 
-		if (screen === 'isAgents') {
-			arrayToSort = this.goalsAgent$.value;
-		}
-
-		if (screen === 'isClients') {
-			arrayToSort = this.goalsClient$.value;
+			default:
+				break;
 		}
 
 		if (i === undefined || i === -1) {
@@ -460,8 +919,57 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 
 		this._util.sortWithIndex(value, i, arrayToSort);
 
-		if (screen === 'isClients') {
-			this.goalsClient$.next([...this.goalsClient$.value]);
+		switch (screen) {
+			case 'isAgents':
+				this.goalsAgent$.next([...arrayToSort]);
+				break;
+			case 'isClients':
+				this.goalsClient$.next([...arrayToSort]);
+				break;
+			case 'isGroups':
+				this.goalsGroup$.next([...arrayToSort]);
+				break;
+
+			default:
+				break;
 		}
+	}
+
+	downloadExcel() {
+		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
+
+		// const table = document.querySelector(this.tableQuerySelector || 'table');
+		const title = document.querySelector('.header__title');
+
+		if (title) {
+			dataObject.filename = title.textContent;
+			dataObject.filename = this._util.removeProblematicCharacters(dataObject.filename);
+		}
+
+		const wb = utils.book_new();
+		const dataToAddToWb = this.goals$.value;
+
+		const sheet = utils.json_to_sheet(dataToAddToWb);
+
+		utils.book_append_sheet(wb, sheet, 'Goals');
+
+		if (!wb.Workbook) wb.Workbook = {};
+		if (!wb.Workbook.Views) wb.Workbook.Views = [{}];
+		wb.Workbook.Views[0].RTL = true;
+
+		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, compression: true, cellStyles: true });
+		return;
+	}
+
+	getYaadPercentage(index: number): number {
+		const totalKey = this.popupSumOrQuantityControl.value === 'sum' ? 'Ltot' : 'QLtot';
+		if (this.isGroups) {
+			const selected = this.selectedToEdit[index];
+			const value = this.goalsForm.controls[selected.Mm]?.value;
+			const total = selected[totalKey];
+			return isFinite(+value) ? (+value / total) * 100 : 0;
+		}
+
+		return 0;
 	}
 }

@@ -158,14 +158,14 @@
 										[indeterminate]="true"
 									/>
 								</td>
-								<td class="report-table__table-body-name" *ngIf="_ss.prefersHovotFullTableDesign" (click)="MoveToHovEach(ocid.DebtDocNum, i)">
+								<td class="report-table__table-body-name" *ngIf="_ss.prefersHovotFullTableDesign" (click)="MoveToHovEach(ocid)">
 									{{ ocid.DebtDocNum }}
 								</td>
 								<td class="report-table__table-body-name" [ngClass]="{ 'invalid-color': ocid.DebtDocOpenToPay <= 0 }" id="hov{{ ocid.rownum }}">
 									{{ ocid.DebtDocOpenToPay | number : '1.0-2' }}
 								</td>
 
-								<td class="report-table__table-body-name" (click)="MoveToHovEach(ocid.DebtDocNum, i)">
+								<td class="report-table__table-body-name" (click)="MoveToHovEach(ocid)">
 									{{ ocid.DebtDocCreateDate | appDate : 'shortDate' }}
 								</td>
 								<td class="report-table__table-body-name">
@@ -197,22 +197,45 @@
 		<div class="product-detail__item">
 			<div class="popup__close" (click)="closeReceiptPopup()" style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
 
-			<app-new-receipt *ngIf="!_receipts.receiptSent" [TotalSumDebtChecked]="TotalSumDebtChecked" [DebtArray]="DebtArray" (closePopup)="handleCloseReceiptPopupEvent($event)"></app-new-receipt>
+			<!-- <div *ngIf="true"> -->
+			<div *ngIf="!_receipts.receiptSent && _receipts.sendingErroredWithTimeoutAndCredit; else receiptNormalBlock">
+				<h2 class="product-detail-add__popup-title">קרתה תקלה בעת שידור עסקת אשראי</h2>
 
-			<div *ngIf="_receipts.receiptSent">
-				<h2 class="product-detail-add__popup-title">קבלה נשלחה בהצלחה</h2>
-
-				<h3 style="text-align: center">{{ this._ss.OneClientInfo.Client_Name }}</h3>
-				<h4 style="text-align: center">מספר אישור: {{ _receipts.lastDocnumSent }}</h4>
+				<h3 style="text-align: center">הזמנתך נשמרה אך לא ניתנת לשליחה שוב</h3>
+				<h3 style="text-align: center">נא לפנות למשרד לבדיקה</h3>
+				<h4 style="text-align: center">מזהה עסקה: {{ _receipts.creditFailureIdentifiers.transactionID }}</h4>
+				<h4 style="text-align: center">מספר הזמנה: {{ _receipts.creditFailureIdentifiers.teudaNum }}</h4>
 
 				<div class="auth__help-image image">
-					<img src="/assets/images/auth/plane-icon.gif" alt="photo" />
+					<img src="/assets/images/basket/process/error.gif" alt="photo" />
 				</div>
 				<div class="product-detail-add__popup-row">
-					<button class="product-detail-add__popup-button valid-background" (click)="closeReceiptPopup()">קיבלתי</button>
+					<button class="product-detail-add__popup-button" (click)="closeReceiptPopup()">קיבלתי</button>
 				</div>
 				<div class="product-detail-add__popup-row"></div>
 			</div>
+
+			<ng-template #receiptNormalBlock>
+				<app-new-receipt *ngIf="!_receipts.receiptSent" [TotalSumDebtChecked]="TotalSumDebtChecked" [DebtArray]="DebtArray" (closePopup)="handleCloseReceiptPopupEvent($event)"></app-new-receipt>
+
+				<div *ngIf="_receipts.receiptSent">
+					<h2 class="product-detail-add__popup-title">קבלה נשלחה בהצלחה</h2>
+					<h3 style="text-align: center">{{ this._ss.OneClientInfo.Client_Name }}</h3>
+					<h4 style="text-align: center">מזהה עסקה: {{ _receipts.lastDocnumSent }}</h4>
+					<ng-container *ngIf="_receipts.canPayWithCreditCard">
+						<h4 style="text-align: center">מספר מנפיק: {{ _receipts.lastAuthManpikNo }}</h4>
+						<h4 style="text-align: center">מספר שובר: {{ _receipts.lastShovarNum }}</h4>
+						<h4 style="text-align: center">מספר מפעיל חיצוני: {{ _receipts.lastTransactionID }}</h4>
+					</ng-container>
+					<div class="auth__help-image image">
+						<img src="/assets/images/auth/plane-icon.gif" alt="photo" />
+					</div>
+					<div class="product-detail-add__popup-row">
+						<button class="product-detail-add__popup-button valid-background" (click)="closeReceiptPopup()">קיבלתי</button>
+					</div>
+					<div class="product-detail-add__popup-row"></div>
+				</div>
+			</ng-template>
 		</div>
 	</div>
 </div>
@@ -228,19 +251,23 @@
 
 				<div style="padding: 1rem">
 					<form (ngSubmit)="handleSubmitEmail()">
-						<mat-radio-group color="primary" [ngClass]="{ 'radio-group': windowWidth > 768 }" dir="rtl" [formControl]="emailRadios">
+						<mat-radio-group color="primary" class="overflow-text" [ngClass]="{ 'radio-group': windowWidth > 768 }" dir="rtl" [formControl]="emailRadios">
 							<mat-radio-button value="none" *ngIf="_receipts.shouldOpenEmailPopup$ | async">ללא שליחה</mat-radio-button>
-							<mat-radio-button value="client" [disabled]="!clientHasEmail">כתובת לקוח - {{ OneClientInfo.CustEmail || OneClientInfo.CustEMail || 'לא נמצאה כתובת לקוח' }}</mat-radio-button>
-							<mat-radio-button value="user" *ngIf="_user.agentEmail$ | async as email">כתובת סוכן - {{ email }}</mat-radio-button>
+							<mat-radio-button style="max-width: 70vw" value="client" [disabled]="!clientHasEmail">
+								כתובת לקוח - {{ OneClientInfo.CustEmail || OneClientInfo.CustEMail || 'לא נמצאה כתובת לקוח' }}
+							</mat-radio-button>
+							<mat-radio-button style="max-width: 70vw" value="user" *ngIf="_user.agentEmail$ | async as email">כתובת סוכן - {{ email }}</mat-radio-button>
 							<mat-radio-button value="custom">
 								<mat-form-field>
 									<mat-label>כתובת דוא"ל</mat-label>
-									<input matInput [formControl]="emailInput" (focus)="emailRadios.setValue('user')" dir="rtl" placeholder='כתובת דוא"ל' />
+									<input matInput [formControl]="emailInput" type="email" (focus)="emailRadios.setValue('custom')" dir="rtl" placeholder='כתובת דוא"ל' />
 								</mat-form-field>
 							</mat-radio-button>
 						</mat-radio-group>
 						<div style="text-align: center">
-							<button mat-raised-button color="primary" [disabled]="emailInput.invalid && emailRadios.value === 'user'">{{ (_receipts.shouldOpenEmailPopup$ | async) ? 'אשר' : 'שלח' }}</button>
+							<button mat-raised-button color="primary" [disabled]="emailInput.invalid && emailRadios.value === 'custom'">
+								{{ (_receipts.shouldOpenEmailPopup$ | async) ? 'אשר' : 'שלח' }}
+							</button>
 						</div>
 					</form>
 				</div>

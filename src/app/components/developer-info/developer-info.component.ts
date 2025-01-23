@@ -1,14 +1,18 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, inject, Inject, NgZone, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { getSupportedInputTypes, Platform, supportsPassiveEventListeners, supportsScrollBehavior } from '@angular/cdk/platform';
 import { GeolocationService } from '@ng-web-apis/geolocation';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { BehaviorSubject, Subject, Subscription, take, takeUntil } from 'rxjs';
 import SignaturePad from 'signature_pad';
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
-import { FormControl } from '@angular/forms';
+import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { liveQuery } from 'dexie';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { StoreService } from 'src/app/services/store.service';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { lorem } from './lorem';
+import { HttpClient } from '@angular/common/http';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
 	selector: 'app-developer-info',
@@ -16,15 +20,14 @@ import { lorem } from './lorem';
 	styleUrls: ['./developer-info.component.scss'],
 })
 export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy {
-	constructor(
-		public platform: Platform,
-		private readonly geolocation$: GeolocationService,
-		public readonly domSanitizer: DomSanitizer,
-		private readonly changeDetectorRef: ChangeDetectorRef,
-		public _idb: IndexedDBService,
-		public device: DeviceInfoService,
-		public _ss: StoreService,
-	) {
+	platform = inject(Platform);
+	_idb = inject(IndexedDBService);
+	_device = inject(DeviceInfoService);
+	_ss = inject(StoreService);
+	private readonly _geolocation$ = inject(GeolocationService);
+	readonly domSanitizer = inject(DomSanitizer);
+	private readonly changeDetectorRef = inject(ChangeDetectorRef);
+	constructor() {
 		// const pdfWorkerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${version}/pdf.worker.min.js`;
 		// GlobalWorkerOptions.workerSrc = pdfWorkerSrc;
 	}
@@ -52,32 +55,14 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 	detectedCode = '';
 	intervalID;
 
-	// entries$ = liveQuery(() => this._idb.allData.toArray());
-
 	lorem = lorem.split(' ');
-
-	// win: WindowWithBarcodeDetector;
 
 	count = 0;
 
 	shouldShowPDFPopup$ = new BehaviorSubject(false);
 	destroy$ = new Subject<void>();
 
-	// readonly panZoomConfig: PanZoomConfig = new PanZoomConfig({ zoomLevels: 3, neutralZoomLevel: 0.2, initialZoomLevel: 0.4 });
-	// private readonly panZoomAPI: BehaviorSubject<PanZoomAPI> = this.panZoomConfig.api;
-
 	async ngOnInit() {
-		// from(this.entries$)
-		// 	.pipe(take(1))
-		// 	.subscribe({
-		// 		next: res => {
-		// 			if (res.length < 10) {
-		// 				const arr = this.lorem.map(m => ({ data: { name: m } }));
-		// 				this._idb.myData.bulkAdd(arr);
-		// 			}
-		// 		},
-		// 	});
-
 		this.shouldShowPDFPopup$.pipe(takeUntil(this.destroy$)).subscribe(boolean => {
 			if (boolean) {
 				document.body.classList.add('no-scroll');
@@ -86,15 +71,18 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 			document.body.classList.remove('no-scroll');
 		});
 
-		if (!navigator || !navigator.geolocation || !navigator.geolocation.getCurrentPosition) {
-			let str = '';
-
+		if (!navigator?.geolocation?.getCurrentPosition) {
 			if (!navigator) {
 				alert('no navigator object detected');
-			} else if (!navigator.geolocation) {
+				return;
+			}
+			if (!navigator.geolocation) {
 				alert('no geolocation object detected');
-			} else if (!navigator.geolocation.getCurrentPosition) {
-				alert(' cant get current position with function');
+				return;
+			}
+			if (!navigator.geolocation.getCurrentPosition) {
+				alert('cant get current position with function');
+				return;
 			}
 		} else {
 			navigator.geolocation.getCurrentPosition(
@@ -122,7 +110,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 						default:
 							break;
 					}
-					console.log(JSON.stringify(err));
+					console.log(JSON.stringify(err, Object.getOwnPropertyNames(err)));
 					alert(msg);
 				},
 				{ enableHighAccuracy: true, timeout: 10000 },
@@ -132,7 +120,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		if (this.videoElement) this.video = this.videoElement.nativeElement;
 		const results = document.querySelector('#results') as HTMLDivElement;
 
-		if (!('BarcodeDetector' in window)) {
+		if (!window.BarcodeDetector) {
 			results.innerHTML += `<br/><p>barcode detector not supported<p>`;
 			return;
 		}
@@ -154,14 +142,13 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 					this.mediaStream = stream;
 
 					results.innerHTML += `<br/><p>got userMedia<p>`;
-					//@ts-ignore
 					const barcodeFormatsDetect = new window.BarcodeDetector({ formats: ['code_39', 'codabar', 'ean_13'] });
 
 					if (!barcodeFormatsDetect) {
 						results.innerHTML += `<br/><p>barcode detector not supported<p>`;
 					}
 					// Save all formats to formats var
-					let formats = ['code_39', 'codabar', 'ean_13'];
+					let formats: SupportedFormats[] = ['code_39', 'codabar', 'ean_13'];
 
 					console.log(formats);
 					if (!formats || !formats.length) {
@@ -171,7 +158,6 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 						// results.innerHTML += `<br/><p>supports: ${formats.join(' | ')}<p>`;
 					}
 					// Create new barcode detector with all supported formats
-					//@ts-ignore
 					const barcodeDetector = new window.BarcodeDetector({ formats });
 
 					results.innerHTML += `<br/><p>barcode detector created<p>`;
@@ -216,7 +202,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 				})
 				.catch(err => {
 					this.supportsVideo = false;
-					console.log(JSON.stringify(err));
+					console.log(JSON.stringify(err, Object.getOwnPropertyNames(err)));
 					alert(err);
 				});
 		} else {
@@ -243,13 +229,13 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 	}
 
 	getCurrentPosition() {
-		this.geolocation$.pipe(take(1)).subscribe(
+		this._geolocation$.pipe(take(1)).subscribe(
 			position => {
 				this.currentPositionUrl = this.getUrl(position);
 				this.changeDetectorRef.markForCheck();
 			},
 			error => {
-				console.log(JSON.stringify(error));
+				console.log(JSON.stringify(error, Object.getOwnPropertyNames(error)));
 				this.error = error;
 				this.changeDetectorRef.markForCheck();
 				alert(error.message);
@@ -293,7 +279,7 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 				this.video.play();
 			})
 			.catch(err => {
-				console.error(JSON.stringify(err));
+				console.error(JSON.stringify(err, Object.getOwnPropertyNames(err)));
 				alert(err);
 			});
 	}
@@ -442,7 +428,70 @@ export class DeveloperInfoComponent implements OnInit, AfterViewInit, OnDestroy 
 		window.open(window.URL.createObjectURL(this.takeScreenshot()));
 	}
 
-	async downloadPDF() {}
+	async downloadPDF() {
+		/*
+		const pdfBytes = await this.http.get(this.pdfSRC, { responseType: 'arraybuffer' }).toPromise();
+
+		const pdfDoc = await PDFDocument.load(pdfBytes);
+		const [page] = pdfDoc.getPages();
+
+		const imageDataUri = this.signaturePad.toDataURL();
+
+		const image = await pdfDoc.embedPng(imageDataUri);
+		const imageSize = image.scale(0.5); // Adjust the scale as needed
+
+		const { width } = page.getSize();
+		const xOffset = width - imageSize.width - 10; // Adjust the positioning as needed
+		const yOffset = 10;
+
+		page.drawImage(image, {
+			x: xOffset,
+			y: yOffset,
+			width: imageSize.width,
+			height: imageSize.height,
+			opacity: 1,
+		});
+
+		const modifiedPdfBytes = await pdfDoc.save();
+
+		const blob = new Blob([modifiedPdfBytes], { type: 'application/pdf' });
+		const formData = new FormData();
+		formData.append('pdfFile', blob, 'modified_document.pdf'); // 'pdfFile' is the field name expected by the server
+
+		this.http.post('http://localhost:1000/upload', formData).subscribe({
+			next: response => {
+				console.log('File uploaded successfully!', response);
+			},
+			error: error => {
+				console.error('Error uploading file:', error);
+			},
+		});
+	 */
+	}
+
+	async handleShare() {
+		try {
+			await navigator.share({
+				text: 'An MDN article to learn how to share data between apps',
+				url: 'https://developer.mozilla.org/docs/Web/Progressive_web_apps/How_to/Share_data_between_apps',
+			});
+
+			console.log('The URL was successfully shared');
+		} catch (err) {
+			console.error(`The URL could not be shared: ${err}`);
+		}
+	}
+
+	requestBluetoothDevice() {
+		//@ts-ignore
+		window.navigator.bluetooth.requestDevice({ acceptAllDevices: true }).then(device => {
+			console.log('Got device:', device);
+		});
+	}
+
+	openPrintDialog() {
+		window.print();
+	}
 
 	togglePDFPopup() {
 		this.shouldShowPDFPopup$.next(!this.shouldShowPDFPopup$.value);

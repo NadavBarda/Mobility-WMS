@@ -1,12 +1,12 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, Inject, OnDestroy, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
 import { Users } from 'src/app/Interfaces/users';
-import { Subject, takeUntil, catchError, of, from, mergeMap } from 'rxjs';
+import { Subject, takeUntil, catchError, of, from, mergeMap, map, startWith, combineLatest } from 'rxjs';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
-import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
+import { ReturnHebrewDatePipe } from 'src/app/Pipes/return-date-hebrew.pipe';
 import { StorageService } from 'src/app/services/storage.service';
 import { UserService } from 'src/app/services/user.service';
 
@@ -30,9 +30,18 @@ const valuesObject = {
 	styleUrls: ['./bizoimlekohotyear.component.scss'],
 })
 export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
-	constructor(private _user: UserService, private _storage: StorageService, public _ss: StoreService, public router: Router, private _fb: FormBuilder, private _util: UtilService) {}
+	private _ss = inject(StoreService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+	private _util = inject(UtilService);
 
-	public form: FormGroup;
+	constructor(private _user: UserService, private _storage: StorageService) {}
+
+	public form = this.fb.group({
+		Month: ['', Validators.required],
+		ClientSearch: ['', Validators.required],
+		Company: ['', Validators.required],
+	});
 	public AllProducts;
 	public AllProductsSearch;
 	public Bizoim = [];
@@ -102,6 +111,32 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 	agentsToGet = [];
 
+	agentsPrintDisplay$ = this.agentsControl.valueChanges.pipe(
+		startWith([]),
+		map(agents => {
+			let stringPrefix = 'סוכנים: ';
+			if (agents.length) {
+				stringPrefix += agents
+					.map(ag => {
+						const agent = this.agents.find(a => a.id === ag);
+						return `${agent.id} - ${agent.name}`;
+					})
+					.join(' , ');
+			} else {
+				stringPrefix += 'כולם';
+			}
+
+			stringPrefix += '.';
+
+			// TODO fix - search doesn't take agent selection into account
+			// if (this.form.controls.ClientSearch?.value) {
+			// 	stringPrefix += ` חיפוש לקוח: ${this.form.controls.ClientSearch}.`;
+			// }
+
+			return stringPrefix;
+		}),
+	);
+
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
@@ -157,7 +192,6 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 				await this.handleGetAdminStatsWithYaad();
 			}
 		} else {
-
 			if (this.hasYaad) {
 				this.getBizoimLekohotWithYaad();
 			} else {
@@ -492,7 +526,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		this.Bizoim = [];
 
 		for (let x = 0; x < this.BizoimSwitch.length; x++) {
-			if (this.BizoimSwitch[x].Mm1 === this.form.controls['Month'].value && this.BizoimSwitch[x].Yy1 === this.test2 && this.BizoimSwitch[x].cm === this.CompanyChoosen) {
+			if (this.BizoimSwitch[x].Mm1 === this.form.controls.Month.value && this.BizoimSwitch[x].Yy1 === this.test2 && this.BizoimSwitch[x].cm === this.CompanyChoosen) {
 				this.Bizoim.push(this.BizoimSwitch[x]);
 			}
 		}
@@ -501,14 +535,14 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 	}
 
 	public ChangeCompany() {
-		this.form.controls['Month'].reset();
+		this.form.controls.Month.reset();
 
-		this.CompanyChoosen = JSON.parse(this.form.controls['Company'].value);
+		this.CompanyChoosen = JSON.parse(this.form.controls.Company.value);
 
 		this.AllClientsSearch = [];
 
 		for (let x = 0; x < this.BizoimSwitch.length; x++) {
-			if (this.BizoimSwitch[x].cm === JSON.parse(this.form.controls['Company'].value)) {
+			if (this.BizoimSwitch[x].cm === JSON.parse(this.form.controls.Company.value)) {
 				this.AllClientsSearch.push(this.BizoimSwitch[x]);
 			}
 		}
@@ -641,7 +675,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 	}
 
 	public SearchClient() {
-		const searchInput = this.form.controls['ClientSearch'].value?.toLowerCase?.();
+		const searchInput = this.form.controls.ClientSearch.value?.toLowerCase?.();
 		const searchInputLength = searchInput?.length;
 
 		this.Bizoim = [];
@@ -779,7 +813,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 				if (data !== undefined) {
 					this.MoveToDohotBizoimLekohotEachYear({
 						ClientId: data.cl || data.Cl,
-						AgentId: data.ag || this._ss.UserIdConnected,
+						AgentId: data.ag || this._ss.AgentIdConnected,
 						Company: data.cm,
 						Year: data.Yy1,
 						Client_Name: data.Client_Name || data.Cn,
@@ -822,7 +856,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 	downloadExcel() {
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
-		const { transform } = new ReturnMonthHebrewPipe();
+		const { transform } = new ReturnHebrewDatePipe();
 
 		const table = document.querySelector('table');
 		const title = document.querySelector('.header__title');
@@ -830,6 +864,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 		if (table) {
 			if (title) {
 				dataObject.filename = title.textContent;
+				dataObject.filename = this._util.removeProblematicCharacters(dataObject.filename);
 			}
 
 			if (this.SecondPage) dataObject.filename = 'ביצועים לקוח  ' + this.currentClientNameAndID;

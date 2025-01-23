@@ -1,8 +1,8 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { BehaviorSubject, map, Observable, Subject, takeUntil } from 'rxjs';
-import { ReturnMonthHebrewPipe } from 'src/app/Pipes/return-month-hebrew.pipe';
+import { ReturnHebrewDatePipe } from 'src/app/Pipes/return-date-hebrew.pipe';
 import { StoreService } from 'src/app/services/store.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { UserService } from 'src/app/services/user.service';
@@ -13,13 +13,17 @@ import { UserService } from 'src/app/services/user.service';
 	styleUrls: ['./group-sales-all.component.scss'],
 })
 export class GroupSalesAllComponent implements OnInit, OnDestroy {
-	constructor(private _user: UserService, private _storage: StorageService, private _ss: StoreService, private router: Router, private _fb: FormBuilder) {}
+	private _ss = inject(StoreService);
+	private router = inject(Router);
+	private fb = inject(FormBuilder);
+
+	constructor(private _user: UserService, private _storage: StorageService) {}
 
 	toogleInput = false;
 	showFilterPopup = false;
 	searchActive = false;
 
-	form = this._fb.group({
+	form = this.fb.group({
 		search: '',
 		qtyOrMoney: <'qty' | 'money'>'money',
 	});
@@ -404,7 +408,7 @@ export class GroupSalesAllComponent implements OnInit, OnDestroy {
 						break;
 
 					case 'Third':
-						return title + ' - ' + this.groupYearly[0].ItmsGrpNam + ' - ' + this.chosenYear + ' - ' + new ReturnMonthHebrewPipe().transform(+this.chosenMonth);
+						return title + ' - ' + this.groupYearly[0].ItmsGrpNam + ' - ' + this.chosenYear + ' - ' + new ReturnHebrewDatePipe().transform(+this.chosenMonth, 'month');
 
 					default:
 						break;

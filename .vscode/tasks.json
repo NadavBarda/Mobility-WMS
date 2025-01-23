@@ -1,100 +1,104 @@
 {
-    "version": "2.0.0",
-    "tasks": [
-        {
-            "type": "npm",
-            "script": "start",
-            "group": "none",
-            "label": "client",
-            "detail": "ng serve"
-        },
-        {
-            "type": "npm",
-            "script": "start:open",
-            "group": "none",
-            "label": "client",
-            "detail": "ng serve -o",
-            "runOptions": {
-                "runOn": "folderOpen"
-            },
-            "presentation": {
-                "group": "dev",
-                "clear": true
-            }
-        },
-        {
-            "label": "PowerShell",
-            "type": "shell",
-            "command": "",
-            "options": {
-                "shell": {
-                    "executable": "pwsh.exe",
-                    "args": []
-                }
-            },
-            "isBackground": true,
-            "problemMatcher": [],
-            "runOptions": {
-                "runOn": "folderOpen"
-            },
-            "presentation": {
-                "group": "dev"
-            }
-        },
-        {
-            "type": "npm",
-            "script": "test:unit",
-            "group": "test",
-            "presentation": {
-                "reveal": "silent",
-                "panel": "shared"
-            },
-            "problemMatcher": [],
-            "label": "npm: test",
-            "detail": "ng test"
-        },
-        {
-            "type": "npm",
-            "script": "test:e2e",
-            "group": "test",
-            "presentation": {
-                "reveal": "silent",
-                "panel": "shared"
-            },
-            "problemMatcher": [],
-            "label": "npm: test:e2e",
-            "detail": "npx cypress open"
-        },
-        {
-            "type": "npm",
-            "script": "build-and-send-testfile",
-            "group": "none",
-            "presentation": {
-                "reveal": "silent",
-                "panel": "shared"
-            },
-            "problemMatcher": [],
-            "label": "build & upload",
-            "detail": "send new build to test.mobilityltd.net"
-        },
-        {
-            "type": "npm",
-            "script": "open-PR-wth-schedule",
-            "group": "none",
-            "presentation": {
-                "reveal": "silent",
-                "panel": "shared"
-            },
-            "problemMatcher": [],
-            "label": "github PR",
-            "detail": "open github PR with /schedule in the description"
-        },
-        {
-            "type": "npm",
-            "script": "switch-nvm-version",
-            "problemMatcher": [],
-            "label": "npm: switch-nvm-version",
-            "detail": "switch nvm version for ng build"
-        }
-    ]
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "npm",
+			"script": "start:open",
+			"group": "none",
+			"label": "start:open",
+			"detail": "npm run start:open",
+			"presentation": {
+				"group": "dev",
+				"clear": true
+			}
+		},
+		{
+			"type": "npm",
+			"script": "start:dev",
+			"group": "none",
+			"label": "dev",
+			"detail": "npm run start:dev",
+			"runOptions": {
+				"runOn": "folderOpen"
+			},
+			"presentation": {
+				"group": "dev",
+				"clear": true
+			}
+		},
+		{
+			"label": "PowerShell",
+			"type": "shell",
+			"command": "",
+			"options": {
+				"shell": {
+					"executable": "pwsh.exe",
+					"args": []
+				}
+			},
+			"isBackground": true,
+			"problemMatcher": [],
+			"runOptions": {
+				"runOn": "folderOpen"
+			},
+			"presentation": {
+				"group": "dev"
+			}
+		},
+		{
+			"type": "npm",
+			"script": "test:unit",
+			"group": "test",
+			"presentation": {
+				"reveal": "silent",
+				"panel": "shared"
+			},
+			"problemMatcher": [],
+			"label": "npm: test",
+			"detail": "ng test"
+		},
+		{
+			"type": "npm",
+			"script": "test:e2e",
+			"group": "test",
+			"presentation": {
+				"reveal": "silent",
+				"panel": "shared"
+			},
+			"problemMatcher": [],
+			"label": "npm: test:e2e",
+			"detail": "npx cypress open"
+		},
+		{
+			"type": "npm",
+			"script": "build-and-send-testfile",
+			"group": "none",
+			"presentation": {
+				"reveal": "silent",
+				"panel": "shared"
+			},
+			"problemMatcher": [],
+			"label": "build & upload",
+			"detail": "send new build to test.mobilityltd.net"
+		},
+		{
+			"type": "npm",
+			"script": "open-PR-wth-schedule",
+			"group": "none",
+			"presentation": {
+				"reveal": "silent",
+				"panel": "shared"
+			},
+			"problemMatcher": [],
+			"label": "github PR",
+			"detail": "open github PR with /schedule in the description"
+		},
+		{
+			"type": "npm",
+			"script": "switch-nvm-version",
+			"problemMatcher": [],
+			"label": "npm: switch-nvm-version",
+			"detail": "switch nvm version for ng build"
+		}
+	]
 }

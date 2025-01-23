@@ -92,21 +92,19 @@
 							</div>
 						</div>
 					</div>
-					<div class="client-details__block" *ngFor="let eceo of EachClientEachHov">
+					<app-search-input></app-search-input>
+					<div class="client-details__block" *ngFor="let eceo of EachClientEachHovDisplay$ | async">
 						<div class="row">
 							<div class="client__product-title" style="font-size: 17px; font-weight: 550">
 								{{ eceo.DocItemName }}
-								<span class="client__product-title-brackets" style="font-size: 14px; font-weight: 550" *ngIf="this._ss.SeeArizot === true && showItemInPack">{{ eceo.DocPackQuantity }} באריזה</span>
+								<span class="client__product-title-brackets" style="font-size: 14px; font-weight: 550" *ngIf="this._ss.SeeArizot === true && showItemInPack"
+									>{{ eceo.DocPackQuantity }} באריזה</span
+								>
 							</div>
 						</div>
 						<div class="client__product-block-row client__product-block-row_border row">
 							<div class="client__product-block-col client__product-block-col_image image">
-								<img
-									src="{{ this._ss.CustomerInformation.CustImageDomain }}/{{ eceo.DocItemCode }}.jpg"
-									class="ItemPic"
-									onerror="this.onerror=null; this.src='/assets/images/no-product-icon.svg'"
-									alt="photo"
-								/>
+								<img [src]="eceo.DocItemCode || eceo.ItemPicName | custImage" class="ItemPic" onerror="this.onerror=null; this.src='/assets/images/no-product-icon.svg'" alt="photo" />
 							</div>
 							<div class="client__product-block-col client__product-block-col_text">
 								<div class="row">
@@ -186,21 +184,21 @@
 					<h2 class="product-detail-add__popup-title" style="text-align: center">בחר כתובת דוא"ל לשליחה</h2>
 
 					<div style="padding: 1rem">
-						<form (ngSubmit)="handleSubmitEmail()" style="display: grid">
-							<mat-radio-group color="primary" [ngClass]="{ 'radio-group': windowWidth > 768 }" dir="rtl" [formControl]="emailRadios">
-								<mat-radio-button value="user" *ngIf="_user.agentEmail$ | async as email">כתובת סוכן - {{ email }}</mat-radio-button>
-								<mat-radio-button value="client" [disabled]="!clientHasEmail || null"
+						<form (ngSubmit)="handleSubmitEmail()" style="display: grid" dir="rtl">
+							<mat-radio-group color="primary" class="overflow-text" [ngClass]="{ 'radio-group': windowWidth > 768 }" dir="rtl" [formControl]="emailRadios">
+								<mat-radio-button style="max-width: 70vw" value="user" *ngIf="_user.agentEmail$ | async as email">כתובת סוכן - {{ email }}</mat-radio-button>
+								<mat-radio-button style="max-width: 70vw" value="client" [disabled]="!clientHasEmail || null"
 									>כתובת לקוח - {{ OneClientInfo.CustEmail || OneClientInfo.CustEMail || 'לא נמצאה כתובת לקוח' }}</mat-radio-button
 								>
 								<mat-radio-button value="custom">
 									<mat-form-field>
 										<mat-label>כתובת דוא"ל</mat-label>
-										<input matInput (focus)="emailRadios.setValue('custom')" [formControl]="emailInput" dir="rtl" placeholder='כתובת דוא"ל' />
+										<input matInput (focus)="emailRadios.setValue('custom')" type="email" [formControl]="emailInput" dir="rtl" placeholder='כתובת דוא"ל' />
 									</mat-form-field>
 								</mat-radio-button>
 							</mat-radio-group>
 							<div style="text-align: center">
-								<button mat-raised-button color="primary" [disabled]="emailInput.invalid && !emailRadios.value">שלח</button>
+								<button mat-raised-button color="primary" [disabled]="emailInput.invalid && emailRadios.value === 'custom'">שלח</button>
 							</div>
 						</form>
 					</div>

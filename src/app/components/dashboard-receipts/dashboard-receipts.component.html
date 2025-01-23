@@ -39,7 +39,14 @@
 				<p *ngIf="selectedReceipt[0].DocNewNum">קבלה מספר: {{ selectedReceipt[0].DocNewNum }}</p>
 				<p>סה"כ: {{ selectedReceipt[0].DocTotal }}</p>
 			</div>
-			<div class="product-detail__title remarks" *ngIf="selectedReceipt[0].DocRemark"><span style="font-weight: 700">הערת קבלה:</span> {{ selectedReceipt[0].DocRemark }}</div>
+			<div class="product-detail__title remarks" *ngIf="selectedReceipt[0].DocRemark || selectedReceipt[0].hasPicture">
+				<ng-container *ngIf="selectedReceipt[0].DocRemark">
+					<span> <span style="font-weight: 700">הערת קבלה:</span> {{ selectedReceipt[0].DocRemark }} </span>
+				</ng-container>
+				<ng-container *ngIf="selectedReceipt[0].hasPicture">
+					<a [href]="selectedReceipt[0].hasPicture" target="_blank"><button color="primary" mat-raised-button>תמונה</button></a>
+				</ng-container>
+			</div>
 			<div class="product-detail-popup popup__content">
 				<div class="popup__close" (click)="isReceiptPopupOpen = false; document.body.classList.remove('no-scroll')" style="width: 30px; height: 30px; background-color: black"></div>
 				<div class="product-detail__wrapper">
@@ -58,7 +65,7 @@
 							<td>{{ pte.Sug | receiptType }}</td>
 							<td>{{ pte.PayTotal }}</td>
 							<td>{{ pte.PayDate | date : 'dd/MM/yy' }}</td>
-							<td>{{ pte.CheckNum}}</td>
+							<td>{{ pte.CheckNum }}</td>
 							<td>{{ pte.AccountNum }}</td>
 							<td>{{ pte.Snif }}</td>
 							<td>{{ pte.Bank }}</td>
@@ -104,7 +111,6 @@
 								<thead class="report-table__table-head">
 									<tr>
 										<th class="report-table__table-head-name">תעודה</th>
-										<!-- <th class="report-table__table-head-quantity" *ngIf="_ss.CustomerInformation.EditTeuda === '1' && Admin === 'true'">ערוך קבלה</th> -->
 										<th class="report-table__table-head-code">שם לקוח</th>
 										<th class="report-table__table-head-code">מפתח</th>
 										<th class="report-table__table-head-quantity" *ngIf="isAdmin">סוכן</th>
@@ -153,7 +159,7 @@
 										<td class="report-table__table-body-quantity" *ngIf="HasMultipleCompanys === '2'">{{ r[0].Company_Name }}</td>
 
 										<td class="report-table__table-body-quantity" [ngStyle]="{ color: r[0].TeudaStatus === 1 ? '#36c836' : 'initial' }">
-											{{ r[0].ErpDocNum  || r[0].DocNewNum }}
+											{{ r[0].ErpDocNum || r[0].DocNewNum }}
 										</td>
 
 										<!-- <td class="report-table__table-body-quantity" *ngIf="SeeTrucks !== '1'">
@@ -247,6 +253,22 @@
 				<div class="report-table-popup__button-wrapper">
 					<button class="report-table-popup__button" [attr.disabled]="dateInvalid ? true : null" [ngClass]="{ darken: dateInvalid }" (click)="handleAdvancedSearch()">הצג תוצאות</button>
 				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="popup" *ngIf="shouldClientCardPopupShow" style="z-index: 556">
+	<div class="overlay"></div>
+	<div class="product-detail-popup popup__content fixed">
+		<div class="product-detail__wrapper wrapper2">
+			<div class="product-detail__item overflow" style="padding: 0">
+				<div
+					class="popup__close"
+					(click)="_ss.OneClientInfoDebt = null; shouldClientCardPopupShow = false; document.body.classList.remove('no-scroll')"
+					style="width: 30px; height: 30px; background-color: black; position: fixed"
+				></div>
+				<app-clientcard></app-clientcard>
 			</div>
 		</div>
 	</div>

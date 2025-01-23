@@ -1,15 +1,17 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { OneClientInfoDebt } from 'src/app/Interfaces/one-client-info-debt';
 import { filter, fromEvent, Subject, take, takeUntil } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { UtilService } from 'src/app/services/util.service';
 import { ClosePopupValues } from '../new-receipt/new-receipt.component';
 import { EmailRadioValues } from '../teuda/teuda.component';
 import { UserService } from 'src/app/services/user.service';
+import { CreditCardService } from 'src/app/services/credit-card.service';
+import { monthsHeb } from 'src/app/Utility/constants';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 
 import { StorageService } from 'src/app/services/storage.service';
 interface OCIDWithRowNum extends OneClientInfoDebt {
@@ -22,18 +24,18 @@ interface OCIDWithRowNum extends OneClientInfoDebt {
 	styleUrls: ['./clienthovot.component.scss'],
 })
 export class ClienthovotComponent implements OnInit, OnDestroy {
-	constructor(
-		private _storage: StorageService,
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		public _receipts: ReceiptsService,
-		private _snackBar: MatSnackBar,
-		private _util: UtilService,
-		public _user: UserService,
-	) {}
+	_ss = inject(StoreService);
+	_user = inject(UserService);
+	_receipts = inject(ReceiptsService);
+	private router = inject(Router);
+	private _util = inject(UtilService);
+	private _cc = inject(CreditCardService);
+	private _bottomPopup = inject(BottomPopupService);
+	private fb = inject(FormBuilder);
 
-	form = this._fb.group({
+	constructor(private _storage: StorageService) {}
+
+	form = this.fb.group({
 		CreateMonth: [null],
 		DueMonth: [null],
 	});
@@ -52,7 +54,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
 	longestTeudaNum = 0;
 
-	Months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+	Months = monthsHeb;
 
 	destroy$ = new Subject<void>();
 
@@ -87,6 +89,10 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		}
 
 		this._receipts.refreshReceiptsParameters();
+
+		if (this._receipts.canPayWithCreditCard) {
+			this._cc.refreshParameters();
+		}
 
 		this.clientHasEmail = !!this.OneClientInfo.CustEMail || !!this.OneClientInfo.CustEmail || false;
 
@@ -125,9 +131,9 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		// Adjust column width by longest num
 		this.longestTeudaNum = Math.max(...this.OneClientInfoDebt.map(debt => debt.DebtDocNum.length));
 
-		this.form.controls['DueMonth'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: string | null) => {
+		this.form.controls.DueMonth.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: string | null) => {
 			if (val) {
-				this.form.controls['CreateMonth'].reset();
+				this.form.controls.CreateMonth.reset();
 
 				document.querySelectorAll('input[type="checkbox"]').forEach((chkbx: HTMLInputElement) => {
 					chkbx.checked = false;
@@ -142,9 +148,9 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 			}
 		});
 
-		this.form.controls['CreateMonth'].valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: string | null) => {
+		this.form.controls.CreateMonth.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val: string | null) => {
 			if (val) {
-				this.form.controls['DueMonth'].reset();
+				this.form.controls.DueMonth.reset();
 
 				// for (const debt of this.DebtArray){
 				//   document.getElementById('hov' + debt.DebtDocNum).style.color = "black"
@@ -168,7 +174,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		this.destroy$.next();
 		this.destroy$.complete();
 
-		this._snackBar.dismiss();
+		this._bottomPopup.dismiss();
 
 		this.handleReceiptsReset();
 	}
@@ -200,7 +206,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 	}
 
 	closeReceiptPopup() {
-		if (!this._receipts.receiptSent && this._receipts.chequesArray.length) {
+		if ((!this._receipts.receiptSent && this._receipts.chequesArray.length) || this._cc.hasAnyFormValues()) {
 			const decision = confirm('האם אתה בטוח שתרצה לסגור את מסך הקבלות? הפרטים שהוכנסו לא יישמרו');
 			if (!decision) return;
 		}
@@ -219,10 +225,12 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 		this._receipts.lastDocnumSent = null;
 		this._receipts.emailForReceipt = null;
 		this._receipts.receiptSent = false;
+		this._receipts.sendingErroredWithTimeoutAndCredit = false;
 		this._receipts.chequesArray = [];
 		document.body.classList.remove('no-scroll');
 		this._receipts.shouldOpenEmailPopup$.next(false);
 		this._receipts.emailOkToContinue$.next(false);
+		this._cc.resetFormValues();
 	}
 
 	checkAll() {
@@ -260,28 +268,31 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 
 	ChosenTeuda = null;
 
-	MoveToHovEach(DocNum, i) {
+	MoveToHovEach(debtInfo: OCIDWithRowNum) {
 		this.LoadingHov = this.Loading1 = true;
 
-		this._ss.SeeOneHovTeudaService(this.OneClientInfo.ClientId, DocNum).subscribe(
-			res => {
-				this._ss.EachClientEachHov = res;
-				this._ss.EachClientEachHov = this._ss.EachClientEachHov.recordset;
+		const { DebtCustCode, DebtDocNum, DebtDocType } = debtInfo;
 
-				this._ss.currentlyChosenDebt = this._ss.OneClientInfoDebt[i];
+		this._ss.SeeOneHovTeudaService({ ClientId: DebtCustCode, DocDocNum: DebtDocNum, doctype: DebtDocType, ignoreClientId: true }).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					alert('ישנה תקלה בשרת, לא היה ניתן להביא פירוט חובות');
+					this.LoadingHov = this.Loading1 = false;
+					return;
+				}
+				this._ss.EachClientEachHov = res.recordset;
 
-				window.scrollTo(0, 0);
-				this.ChosenTeuda = DocNum;
+				this._ss.currentlyChosenDebt = debtInfo;
+
+				this.ChosenTeuda = DebtDocNum;
 
 				this.router.navigate(['client-hovot-each']);
 			},
-			err => {
+			error: err => {
 				alert('ישנה תקלה בשרת, לא היה ניתן להביא פירוט חובות');
 				this.LoadingHov = this.Loading1 = false;
-				// this.router.navigate(['client-card']);
-				// history.back()
 			},
-		);
+		});
 	}
 	//==========================================================================================================================================================>
 
@@ -399,10 +410,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 					return;
 				}
 
-				this._snackBar.open(`חובות ללקוח ${Client_Name} נשלחו בהצלחה`, 'סגור', {
-					direction: 'rtl',
-					panelClass: ['snack-bar'],
-				});
+				this._bottomPopup.show(`חובות ללקוח ${Client_Name} נשלחו בהצלחה`);
 
 				this.shouldDisableSendButton = false;
 			},

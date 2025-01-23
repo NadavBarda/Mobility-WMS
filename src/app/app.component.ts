@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { NavigationEnd, Router } from '@angular/router';
-import { filter } from 'rxjs';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { compress, decompress } from 'lz-string';
+import { filter, fromEvent, merge } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { AppStyleService } from './services/app-style.service';
 import { StorageService } from './services/storage.service';
@@ -20,7 +21,12 @@ export class AppComponent implements OnInit {
 	router$;
 	historyChange$;
 
-	constructor(private _title: Title, public _ss: StoreService, public _router: Router, private _style: AppStyleService, private _storage: StorageService) {}
+	_ss = inject(StoreService);
+	_router = inject(Router);
+	private _title = inject(Title);
+	private _style = inject(AppStyleService);
+
+	constructor(private _storage: StorageService) {}
 
 	ngOnInit() {
 		if (!this._ss.CustomerInformation && this._storage.doesKeyExistInStorage('CustomerInformation')) {
@@ -31,7 +37,7 @@ export class AppComponent implements OnInit {
 			}
 		}
 
-		this._style.handleSetCSSVariablesBasedOnCustomerParameters();
+		this._style.handleInit();
 
 		if (window.location.href.includes('test.')) {
 			this._title.setTitle('Test Env');

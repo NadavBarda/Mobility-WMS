@@ -57,7 +57,7 @@
 						<td class="report-table__table-body-name" dir="ltr">{{ b.totsum | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name" dir="ltr">{{ b.targetsum | number : '1.0-2' }}</td>
 						<td class="report-table__table-body-name" [style.color]="b.ahuz > 50 ? (b.ahuz >= 99 ? green : orange) : red" dir="ltr" style="font-weight: 600">
-							{{ b.ahuz ? (b.ahuz | number : '1.0-2' : 'en-US') + '%' : b.ahuz }}
+							{{ b.ahuz ? (b.ahuz | number : '1.0-2' : 'en-US') : b.ahuz }}
 						</td>
 						<td class="report-table__table-body-name" *ngIf="HasMultipleCompanys > 1">{{ b.cm }}</td>
 					</tr>

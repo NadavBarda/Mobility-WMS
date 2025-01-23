@@ -1,53 +1,68 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
+import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { BaseComponent } from '../base-component/base.component';
 import { ExcelObject, formatAsDateOptions, UtilService } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
 import { LoadingService } from 'src/app/services/loading.service';
-import { DeviceInfoService } from 'src/app/services/device-info.service';
-import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
+import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
+import { BehaviorSubject, combineLatest, firstValueFrom, map, startWith, take } from 'rxjs';
+import { VisitClient } from 'src/app/Interfaces/SQL-reports-responses';
 
-type Active = {
-	VisitID: string;
-	ClientID: string;
-	CreateDate: string;
-	ResonID: string;
-	Remark: string;
-	ClientName: string;
+type Active = VisitClient & {
 	Client_Name: string;
-	company: number;
-	Latitude: string;
-	Longitude: string;
-	ResDesc: string;
-	AgentID: string;
-	VisitTimeZone: string;
-	DATAString: string;
 	string?: any;
 	ResonVisitText?: string;
+	Ldt?: string;
+	PicName?: string;
 };
 
+type ActiveWithCustomFields = Omit<Active, 'string'> & {
+	string: {
+		date: string;
+		clientName: string;
+		contactName: string;
+		subject: string;
+		city: string;
+		handledBy: string;
+		reasonOf: string;
+		details: string;
+		Enter: string;
+		Exit: string;
+	};
+};
+
+type RadioValues = 'basic' | 'detailed';
 @Component({
 	selector: 'app-adminactiv',
 	templateUrl: './adminactiv.component.html',
 	styleUrls: ['./adminactiv.component.scss'],
 })
 export class AdminactivComponent extends BaseComponent implements OnInit {
-	constructor(public router: Router, public _fb: FormBuilder, public _util: UtilService, private _loading: LoadingService, public device: DeviceInfoService, private _acr: ActivatedRoute) {
+	_util = inject(UtilService);
+	_device = inject(DeviceInfoService);
+	private _loading = inject(LoadingService);
+	private acr = inject(ActivatedRoute);
+	private fb = inject(FormBuilder);
+	private router = inject(Router);
+
+	constructor() {
 		super();
 	}
 
-	public form = this._fb.group({
-		Agent: ['all', Validators.required],
-		Date: ['all', Validators.required],
-		Name: ['all', Validators.required],
-		ClientSearch: ['', Validators.required],
+	form = this.fb.group({
+		Agent: ['all'],
+		// Date: [<string[]>[], Validators.required],
+		from: [<Date>null],
+		to: [<Date>null],
+		Name: ['all'],
 	});
-	// showActivityProducts = true;
+	formValues$ = this.form.valueChanges.pipe(startWith(this.form.value));
 	burgerMenu = false;
 	burgerMenuNoScroll = false;
 	headerAbsolute = false;
-	// showLogoutPopup = false;
 
 	public Agents;
 	public AllClients;
@@ -56,23 +71,38 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 	agentsToGet = [];
 
-	public Dates = [];
+	public Dates: string[] = [];
 	public Names = [];
+	agents = [];
+	dateFilterFunction = (date: Date): boolean => {
+		const dates = this.Dates;
+
+		return date ? dates.includes(translateDateForSQLServer(date).toISOString().slice(0, 10)) : false;
+	};
 
 	isAdmin = location.pathname.includes('admin');
 	hasString = false;
 	hasReasonVisitText = false;
 
 	isPopupOpen = false;
-	selectedActive: Active | null = null;
+	selectedActive: Active | ActiveWithCustomFields | null = null;
+
+	hasAtLeastOneActiveWithCustomFieldsAndClientName = false;
 
 	windowWidth = innerWidth;
 
-	shouldFilterByClient = this._acr.snapshot.queryParams['clientid'];
+	shouldFilterByClient = this.acr.snapshot.queryParams['clientid'];
 
-	radioControl = new FormControl<string>('basic');
+	radioControl = new FormControl<RadioValues>('basic');
+
+	isTabletAndUpResolution = this._device.windowWidth$.value >= TABLET_RESOLUTION_CUTOFF;
+
+	showFilterPopup = false;
 
 	hasVisitsPictures = false;
+
+	visits$ = new BehaviorSubject<Active[]>([]);
+	visitsDisplay$ = combineLatest([this.visits$, this.formValues$]).pipe(map(([visits]) => this.filterByFormValues(visits)));
 
 	async ngOnInit() {
 		if (!this._user.isLoggedIn()) {
@@ -82,8 +112,8 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 		this._user.updateUserNameAndAgentId();
 
-		this._ss.GetAllReportsAdminnew().subscribe({
-			next: async (res: any) => {
+		this._ss.allVisitsAdmin().subscribe({
+			next: async res => {
 				if (typeof res === 'string') {
 					alert('לא ניתן להביא ביקורים');
 					history.back();
@@ -91,8 +121,21 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 				}
 
 				this.AllClients = res.recordset;
+				this.visits$.next(this.AllClients);
 
-				const anyPictures = this.AllClients.some(visit => visit.PicName && visit.PicName !== '0');
+				let anyPictures = false;
+
+				for (const visit of this.AllClients) {
+					try {
+						if ('DATAString' in visit && visit.DATAString) {
+							const data = JSON.parse(visit.DATAString);
+							if (data.PicName && data.PicName !== '0') {
+								anyPictures = true;
+								visit.PicName = data.PicName;
+							}
+						}
+					} catch (err) {}
+				}
 
 				this.hasVisitsPictures = anyPictures;
 
@@ -102,6 +145,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 				if (!this.isAdmin) {
 					this.AllClients = this.AllClients.filter(ac => ac.AgentID === this._ss.AgentIdConnected);
+					this.visits$.next(this.AllClients);
 				}
 
 				await new Promise<void>(resolve => {
@@ -140,6 +184,9 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 						for (let y = 0; y < this.AllClients.length; y++) {
 							this.AllClients[y].ClientId = this.AllClients[y].ClientID;
 							if (this.AllClientsName[x].ClientId === this.AllClients[y].ClientID) {
+								if (this.AllClientsName[x].Ldt) {
+									this.AllClients[y].Ldt = this.AllClientsName[x].Ldt;
+								}
 								if (!this.AllClients[y].ClientName && this.AllClientsName[x].Client_Name) {
 									this.AllClients[y].Client_Name = this.AllClients[y].ClientName = this.AllClientsName[x].Client_Name;
 								} else {
@@ -147,7 +194,10 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 								}
 							}
 							try {
-								this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString);
+								this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString || '{}');
+								if ('Enter' in this.AllClients[y].string && 'Exit' in this.AllClients[y].string) {
+									this.hasString = true;
+								}
 							} catch (err) {
 								this.AllClients[y].string = '';
 							}
@@ -158,19 +208,23 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 					this.AllClientsSearch = this.AllClients;
 
-					for (let x = 0; x < this.AllClientsSearch.length; x++) {
-						let data = this.Dates.find(ob => ob.CreateDate.toString().slice(0, 10) === this.AllClientsSearch[x].CreateDate.toString().slice(0, 10));
-						if (data === undefined) {
-							this.Dates.push(this.AllClientsSearch[x]);
-						}
+					const hashTables = {
+						Agents: {} as Record<string, string>,
+						Dates: new Set<string>(),
+						Names: {} as Record<string, string>,
+					};
+
+					for (const client of this.AllClientsSearch) {
+						hashTables.Agents[client.AgentID] = client.UserName;
+						hashTables.Dates.add(client.CreateDate.toString().slice(0, 10));
+						hashTables.Names[client.ClientID] = client.ClientName ?? client.Client_Name ?? '';
 					}
 
-					for (let x = 0; x < this.AllClientsSearch.length; x++) {
-						let data = this.Names.find(ob => ob.ClientId === this.AllClientsSearch[x].ClientId);
-						if (data === undefined) {
-							this.Names.push(this.AllClientsSearch[x]);
-						}
-					}
+					this.hasAtLeastOneActiveWithCustomFieldsAndClientName = this.AllClientsSearch.some(client => this.isActiveWithCustomFields(client) && client.string.clientName);
+
+					this.Agents = Object.entries(hashTables.Agents).map(([AgentID, UserName]) => ({ AgentID, UserName }));
+					this.Dates = [...hashTables.Dates].sort((a, b) => new Date(translateDateForWebISO(a)).getTime() - new Date(translateDateForWebISO(b)).getTime());
+					this.Names = Object.entries(hashTables.Names).map(([ClientID, Client_Name]) => ({ ClientID, Client_Name }));
 				}
 
 				if (this.isAdmin) {
@@ -179,7 +233,6 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 				if (this.shouldFilterByClient) {
 					this.form.controls.Name.setValue(this.shouldFilterByClient);
-					this.NameReports();
 				}
 			},
 			error: () => {
@@ -191,110 +244,6 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 	public BackToAdmin() {
 		history.back();
-	}
-	public AgentReports() {
-		this.AllClients = [];
-
-		if (this.form.controls.Agent.value === 'all') {
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				this.AllClients.push(this.AllClientsSearch[x]);
-			}
-		} else {
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].AgentID === this.form.controls.Agent.value) {
-					this.AllClients.push(this.AllClientsSearch[x]);
-				}
-			}
-		}
-
-		this.FilterSearches();
-	}
-	public DateReports() {
-		this.AllClients = [];
-
-		if (this.form.controls.Date.value === 'all') {
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				this.AllClients.push(this.AllClientsSearch[x]);
-			}
-		} else {
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].CreateDate?.slice?.(0, 10) === translateDateForSQLServer(this.form.controls.Date.value).toISOString().slice(0, 10)) {
-					this.AllClients.push(this.AllClientsSearch[x]);
-				}
-			}
-		}
-
-		this.FilterSearches();
-	}
-	public NameReports() {
-		this.AllClients = [];
-
-		if (this.form.controls.Name.value === 'all') {
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				this.AllClients.push(this.AllClientsSearch[x]);
-			}
-		} else {
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].ClientID === this.form.controls.Name.value) {
-					this.AllClients.push(this.AllClientsSearch[x]);
-				}
-			}
-		}
-
-		this.FilterSearches();
-	}
-	public FilterSearches() {
-		if (this.form.controls.Agent.value === 'all' && this.form.controls.Date.value === 'all' && this.form.controls.Name.value === 'all') {
-			this.AllClients = [];
-
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				this.AllClients.push(this.AllClientsSearch[x]);
-			}
-		}
-
-		if (this.form.controls.Agent.value !== 'all' && this.form.controls.Date.value !== 'all' && this.form.controls.Name.value !== 'all') {
-			this.AllClients = [];
-
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (
-					this.AllClientsSearch[x].ClientID === this.form.controls.Name.value &&
-					this.AllClientsSearch[x].CreateDate === this.form.controls.Date.value &&
-					this.AllClientsSearch[x].AgentID === this.form.controls.Agent.value
-				) {
-					this.AllClients.push(this.AllClientsSearch[x]);
-				}
-			}
-		}
-
-		if (this.form.controls.Name.value === 'all' && this.form.controls.Date.value !== 'all' && this.form.controls.Agent.value !== 'all') {
-			this.AllClients = [];
-
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].CreateDate === this.form.controls.Date.value && this.AllClientsSearch[x].AgentID === this.form.controls.Agent.value) {
-					this.AllClients.push(this.AllClientsSearch[x]);
-				}
-			}
-		}
-
-		if (this.form.controls.Date.value === 'all' && this.form.controls.Agent.value !== 'all' && this.form.controls.Name.value !== 'all') {
-			this.AllClients = [];
-
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].ClientID === this.form.controls.Name.value && this.AllClientsSearch[x].AgentID === this.form.controls.Agent.value) {
-					this.AllClients.push(this.AllClientsSearch[x]);
-				}
-			}
-		}
-
-		if (this.form.controls.Agent.value === 'all' && this.form.controls.Date.value !== 'all' && this.form.controls.Name.value !== 'all') {
-			this.AllClients = [];
-
-			for (let x = 0; x < this.AllClientsSearch.length; x++) {
-				if (this.AllClientsSearch[x].ClientID === this.form.controls.Name.value && this.AllClientsSearch[x].CreateDate === this.form.controls.Date.value) {
-					this.AllClients.push(this.AllClientsSearch[x]);
-				}
-			}
-		}
 	}
 
 	handleGetAgents() {
@@ -328,14 +277,27 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 	getAgentList() {
 		this._ss.GetAllAgents(this.agentsToGet).subscribe(res => {
-			this.Agents = res;
-			this.Agents = this.Agents.recordset;
+			if (typeof res === 'string') {
+				alert('לא ניתן להביא סוכנים');
+				history.back();
+				return;
+			}
 
 			if (this._ss.CustomerInformation.Submanagers === '1') {
 				const allowedAgents = new Set(this.Agents.map(ag => ag.AgentID));
 
 				this.AllClientsSearch = this.AllClientsSearch.filter(client => allowedAgents.has(client.AgentID));
 				this.AllClients = this.AllClients.filter(client => allowedAgents.has(client.AgentID));
+				this.Agents = this.Agents.filter(ag => allowedAgents.has(ag.AgentID));
+
+				this.visits$.next(this.AllClients);
+			}
+
+			for (let i = 0; i < res.recordset.length; i++) {
+				const agent = this.Agents.find(ag => ag.AgentID === res.recordset[i].AgentID);
+				if (agent) {
+					agent.UserName = res.recordset[i].UserName;
+				}
 			}
 
 			this._loading.changeLoadingStatuses({ isLoading: false });
@@ -373,26 +335,24 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 		this._util.sortWithIndex(value, i, arrayToSort);
 	}
 
-	// showHideLogoutPopup(value: boolean): void {
-	// 	this.showLogoutPopup = value;
-	// }
-
-	downloadExcel() {
+	async downloadExcel() {
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
 		const getFormatOptions = (str: 'date' | 'hour'): formatAsDateOptions => ({ isTrueISO: true, onlyTime: str === 'hour' });
 
-		console.log(this.AllClients);
-
 		const longestStringInColumn: any = {};
+		const isAdmin = location.pathname.includes('admin');
 
-		dataObject.data = this.AllClients.map(b => {
+		let visits = await firstValueFrom(this.visitsDisplay$);
+		visits = this.filterByFormValues(visits);
+
+		dataObject.data = visits.map(b => {
 			const obj: { [key: string]: string | number } = {
 				תאריך: this._util.formatAsDate(b.CreateDate, getFormatOptions('date')),
 				לקוח: b.Client_Name ?? b.ClientName,
 				'סיכום ביקור': b.ResDesc,
 			};
-			if (this.isAdmin) {
+			if (isAdmin) {
 				obj['סוכן'] = b.AgentID;
 			}
 
@@ -402,8 +362,8 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 				if (!this.hasString) {
 					obj['שעה'] = this._util.formatAsDate(b.CreateDate, getFormatOptions('hour'));
 				} else {
-					obj['כניסה'] = this._util.formatAsDate(b.string.Enter, getFormatOptions('hour'));
-					obj['יציאה'] = this._util.formatAsDate(b.string.Exit, getFormatOptions('hour'));
+					obj['כניסה'] = b.string.Enter ? this._util.formatAsDate(b.string.Enter, getFormatOptions('hour')) : 'לא קיים נתון';
+					obj['יציאה'] = b.string.Exit ? this._util.formatAsDate(b.string.Exit, getFormatOptions('hour')) : 'לא קיים נתון';
 				}
 
 				if (this.hasReasonVisitText) {
@@ -420,8 +380,6 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 		dataObject.filename = 'ביקורים';
 
-		console.log({ longestStringInColumn });
-
 		const ws = utils.json_to_sheet(dataObject.data);
 
 		ws['!cols'] = Object.values(longestStringInColumn).map((columnWidth: number) => ({ wch: columnWidth }));
@@ -432,5 +390,47 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 		wb.Workbook.Views[0].RTL = true;
 		utils.book_append_sheet(wb, ws, dataObject.filename);
 		writeFile(wb, `${dataObject.filename}.${dataObject.extension}`, { bookType: dataObject.extension, sheet: dataObject.filename, compression: true, cellStyles: true });
+	}
+
+	trackBy(index: number, visit: Active): string {
+		return visit.VisitID;
+	}
+
+	resetFilters() {
+		this.form.setValue({
+			Agent: 'all',
+			from: null,
+			to: null,
+			Name: 'all',
+		});
+	}
+
+	isActiveWithCustomFields(visit: Active | ActiveWithCustomFields): visit is ActiveWithCustomFields {
+		return 'string' in visit && 'date' in visit.string;
+	}
+
+	filterByFormValues(visits: Active[]): Active[] {
+		const formValues = this.form.value;
+
+		if (formValues.Name !== 'all') {
+			visits = visits.filter(v => v.ClientID === formValues.Name);
+		}
+
+		if (formValues.Agent !== 'all') {
+			visits = visits.filter(v => v.AgentID === formValues.Agent);
+		}
+
+		if (formValues.from && formValues.to) {
+			const { from, to } = formValues;
+			if (from.getTime() === to.getTime()) {
+				visits = visits.filter(v => v.CreateDate.slice(0, 10) === translateDateForSQLServer(formValues.from).toISOString().slice(0, 10));
+			} else {
+				const startOfDay = from.getTime();
+				const endOfDay = translateDateForSQLServer(new Date(to.getTime() + 86400000)).getTime();
+				visits = visits.filter(v => translateDateForWebISO(v.CreateDate).getTime() >= startOfDay && translateDateForWebISO(v.CreateDate).getTime() <= endOfDay);
+			}
+		}
+
+		return visits;
 	}
 }
