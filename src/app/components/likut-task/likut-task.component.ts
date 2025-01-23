@@ -1242,7 +1242,16 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			if (this.isTruckDistribution) {
 				// this._loading.changeLoadingStatuses({ isLoading: true });
 			}
+
+			// check at least 1 quantity
+			let totalQuantities = 0;
+
+			if (this.isLikut) {
+				totalQuantities = this._likutScan.getTotalCollectedQuantityForRows(this.likutProductDisplayNewRoutes$.value.map(row => row.likut));
+			}
+
 			if (this.isLikutMekabel) {
+				totalQuantities = this._likutScan.getTotalCollectedQuantityForRows(this.likutMekabelDisplay$.value.map(row => row.likut));
 				if (!this.likutMekabelDisplay$.value.length) {
 					alert('לא ניתן לסיים משימה ללא מוצרים');
 					return;
@@ -1287,6 +1296,12 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					});
 				return;
 			}
+
+			if (!totalQuantities) {
+				this._alert.customAlert('לא ניתן לסיים משימה ללא כמויות');
+				return;
+			}
+
 			this._router.navigate([subPath, 'finish']);
 			return;
 		}

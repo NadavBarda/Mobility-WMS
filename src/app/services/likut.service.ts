@@ -19,6 +19,7 @@ import {
 	LikutMekabelFinishBody,
 	LikutMekabelFinishBodyForUnexistingTask,
 	LikutMekabelTaskExtra,
+	LikutQuantityTypes,
 	LikutStatus,
 	LikutSubSQL,
 	LikutTaskDisplayWithAssignment,
@@ -160,7 +161,7 @@ export class LikutService {
 	sortByMatchedQuantities = false;
 	hidePriceAndDiscountForMekabel = false;
 
-	hasLikutCheckTotalQuantity: null | 'quantity' | 'pack' = null;
+	hasLikutCheckTotalQuantity: null | LikutQuantityTypes = null;
 
 	hasScannerBehavior = false;
 
@@ -1019,6 +1020,24 @@ export class LikutService {
 		}
 
 		return Infinity;
+	}
+
+	getTotalQuantityForTaskLine_Collected_BothModes(taskLine: LikutKabalaSubSQL | LikutSubSQL, customType?: LikutQuantityTypes): number {
+		const quantityType = customType ?? this.hasLikutCheckTotalQuantity;
+		if (this.isLikutSubSQL(taskLine)) {
+			switch (quantityType) {
+				case 'pack':
+					return taskLine.LikutPackQty;
+				case 'quantity':
+					return taskLine.LikutQty;
+			}
+		}
+		switch (quantityType) {
+			case 'pack':
+				return taskLine.TeudaPackQtyKabala;
+			case 'quantity':
+				return taskLine.TeudaQtyKabala;
+		}
 	}
 
 	isLikutSubSQL(item: LikutKabalaSubSQL | LikutSubSQL): item is LikutSubSQL {
