@@ -11,16 +11,9 @@
 		<header class="order-header header" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
 			<div class="content">
 				<div class="header__block row">
-					<div class="header__box" *ngIf="_ss.OrderInProcess === false">
-						<img
-							class="finish-likut"
-							[src]="isTruckLoading || isTruckDistribution ? '/assets/images/delivery23.svg' : '/assets/images/edit-document.png'"
-							alt="finish likut"
-							tabindex="0"
-							(pointerdown)="moveToFinishTask()"
-							(keydown.enter)="moveToFinishTask()"
-						/>
-					</div>
+					<button class="header__box" *ngIf="_ss.OrderInProcess === false" (click)="moveToFinishTask()">
+						<img class="finish-likut" [src]="isTruckLoading || isTruckDistribution ? '/assets/images/delivery23.svg' : '/assets/images/edit-document.png'" alt="finish likut" tabindex="0" />
+					</button>
 
 					<!-- Search line option keyup start  and main manu 0-->
 

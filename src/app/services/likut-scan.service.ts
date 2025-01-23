@@ -17,6 +17,7 @@ import {
 	LikutProductBarcode,
 	LikutProductBarcodePayload,
 	LikutProductBarcodeWithDefinition,
+	LikutQuantityTypes,
 	LikutScanParameterKeys,
 	LikutSubSQL,
 	scanHistoryOriginSource,
@@ -709,12 +710,27 @@ export class LikutScanService {
 		return this.likutBarcodeScans$.value.filter(scan => this.getScanIdentifierForTask(scan) === key);
 	}
 
-	getTotalQuantityScannedForLine(task: LikutSubSQL | LikutKabalaSubSQL): number {
+	getTotalQuantityScannedForLine(task: LikutSubSQL | LikutKabalaSubSQL, customWeightType?: LikutQuantityTypes): number {
 		const scans = this.getAllScansForTask(task);
-		const weightType = this._likut.hasLikutCheckTotalQuantity;
+		const weightType = customWeightType ?? this._likut.hasLikutCheckTotalQuantity;
 		if (!weightType) return 0;
 		const typeToCheck = weightType === 'quantity' ? 'qty' : 'packQty';
 		return scans.reduce((acc, scan) => acc + scan[typeToCheck], 0);
+	}
+
+	getTotalCollectedQuantityForRows(rows: (LikutSubSQL | LikutKabalaSubSQL)[]): number {
+		// prettier-ignore
+		return rows.reduce(
+			(acc, row) =>
+				acc +
+				['pack', 'quantity'].reduce(
+					(acc, type: LikutQuantityTypes) => acc
+					+ this._likut.getTotalQuantityForTaskLine_Collected_BothModes(row, type)
+					+ this.getTotalQuantityScannedForLine(row, type),
+					0,
+				),
+			0,
+		);
 	}
 
 	handleShouldConfirmQuantityForTask(task: LikutSubSQL | LikutKabalaSubSQL, customCollected = 0): boolean {

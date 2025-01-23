@@ -736,3 +736,5 @@ export type LikutManualScanWeightToggle = {
 	weight: string;
 	packages: string;
 };
+
+export type LikutQuantityTypes = 'quantity' | 'pack';
