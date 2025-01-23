@@ -12,6 +12,7 @@ import { TDashDocSub } from 'src/app/Interfaces/reports';
 import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { MismachimEach } from '@interfaces/mismachim';
 import { HTTP_CODES } from '@utils/constants-http';
+import { sumOfKeyInData } from 'src/app/Utility/functions';
 
 const date = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate(), 0, 0, 0);
 
@@ -765,27 +766,55 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 		if (this.isConcentrated) {
 			mode = 'BizoimConcentrated';
 		}
+		const { totsum, totqty, avg, shouldGetQty } = this.getRefreshSubjectsValues(mode);
+
+		this.bizoimTotalSum$.next(totsum);
+		if (shouldGetQty) this.bizoimTotalQuantity$.next(totqty);
+		this.bizoimAverageSum$.next(avg);
+	}
+
+	getRefreshSubjectsValues(mode: 'Bizoim' | 'BizoimClients' | 'BizoimConcentrated' | 'BizoimConcentratedClients' | 'BizoimTeudot'): {
+		totsum: number;
+		totqty: number;
+		avg: number;
+		shouldGetQty: boolean;
+	} {
+		let totqty = 0,
+			totsum = 0,
+			length = 0,
+			shouldGetQty = false;
+
+		let getAvg: () => number;
 
 		switch (mode) {
 			case 'Bizoim':
-				this.bizoimTotalQuantity$.next(this.Bizoim$.value.length ? this.Bizoim$.value.reduce((p, c) => p + c.totqty, 0) : 0);
-				this.bizoimTotalSum$.next(this.Bizoim$.value.length ? this.Bizoim$.value.reduce((p, c) => p + c.totsum, 0) : 0);
-				this.bizoimAverageSum$.next(this.Bizoim$.value.length ? this.Bizoim$.value.reduce((p, c) => p + c.totsum, 0) / this.Bizoim$.value.length : 0);
+				const { value } = this.Bizoim$;
+				length = value.length;
+				totqty = sumOfKeyInData({ data: value, keyToSum: 'totqty' });
+				totsum = sumOfKeyInData({ data: value, keyToSum: 'totsum' });
+				shouldGetQty = true;
+				getAvg = () => length && totsum / length;
+
 				break;
 			case 'BizoimClients':
-				this.bizoimTotalQuantity$.next(this.BizoimClients$.value.length ? this.BizoimClients$.value.reduce((p, c) => p + c.totqty, 0) : 0);
-				this.bizoimTotalSum$.next(this.BizoimClients$.value.length ? this.BizoimClients$.value.reduce((p, c) => p + c.totsum, 0) : 0);
-				this.bizoimAverageSum$.next(this.BizoimClients$.value.length ? this.BizoimClients$.value.reduce((p, c) => p + c.totsum, 0) / this.BizoimClients$.value.length : 0);
+				const { value: clients } = this.BizoimClients$;
+				length = clients.length;
+				totqty = sumOfKeyInData({ data: clients, keyToSum: 'totqty' });
+				totsum = sumOfKeyInData({ data: clients, keyToSum: 'totsum' });
+				shouldGetQty = true;
+				getAvg = () => length && totsum / length;
 				break;
 			case 'BizoimConcentrated':
-				this.bizoimTotalSum$.next(this.BizoimConcentrated$.getValue().length ? this.BizoimConcentrated$.value.reduce((p, c) => p + (+c.totavg || 0), 0) : 0);
-				this.bizoimAverageSum$.next(this.BizoimConcentrated$.value.length ? this.BizoimConcentrated$.value.reduce((p, c) => p + (+c.AvgPrice || 0), 0) / this.BizoimConcentrated$.value.length : 0);
+				const { value: concentrated } = this.BizoimConcentrated$;
+				length = concentrated.length;
+				totsum = sumOfKeyInData({ data: concentrated, keyToSum: 'totavg' });
+				getAvg = () => length && sumOfKeyInData({ data: concentrated, keyToSum: 'AvgPrice' }) / length;
 				break;
 			case 'BizoimConcentratedClients':
-				this.bizoimTotalSum$.next(this.BizoimConcentratedClients$.getValue().length ? this.BizoimConcentratedClients$.value.reduce((p, c) => p + (+c.totavg || 0), 0) : 0);
-				this.bizoimAverageSum$.next(
-					this.BizoimConcentratedClients$.value.length ? this.BizoimConcentratedClients$.value.reduce((p, c) => p + (+c.AvgPrice || 0), 0) / this.BizoimConcentrated$.value.length : 0,
-				);
+				const { value: concentratedClients } = this.BizoimConcentratedClients$;
+				length = concentratedClients.length;
+				totsum = sumOfKeyInData({ data: concentratedClients, keyToSum: 'totavg' });
+				getAvg = () => length && sumOfKeyInData({ data: concentratedClients, keyToSum: 'AvgPrice' }) / length;
 				break;
 
 			case 'BizoimTeudot':
@@ -795,6 +824,13 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 			default:
 				break;
 		}
+
+		return {
+			totsum,
+			totqty,
+			avg: getAvg(),
+			shouldGetQty,
+		};
 	}
 
 	sortArr = [false, false, false, false];
