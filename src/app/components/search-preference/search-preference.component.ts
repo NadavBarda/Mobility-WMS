@@ -1,7 +1,7 @@
-import { AfterViewInit, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormControl } from '@angular/forms';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { combineLatest, delay, map, merge, Observable, of, startWith, Subject, switchMap, takeUntil } from 'rxjs';
+import { delay, Observable, of, Subject, takeUntil } from 'rxjs';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { StorageService, TLS_KEYS } from 'src/app/services/storage.service';
 import { StoreService } from 'src/app/services/store.service';
 
@@ -15,8 +15,8 @@ type PreferencesList = { name: string; value: SearchPreferenceChoice };
 	styleUrls: ['./search-preference.component.scss'],
 })
 export class SearchPreferenceComponent implements OnInit, OnDestroy {
-	@Output() closeEvent = new EventEmitter();
-	@Output() preferenceSelectChanged = new EventEmitter<SearchOptions>();
+	@Output() readonly closeEvent = new EventEmitter();
+	@Output() readonly preferenceSelectChanged = new EventEmitter<SearchOptions>();
 
 	preferences: PreferencesList[] = [
 		{ name: 'ללא העדפה', value: 'default' },
@@ -38,9 +38,10 @@ export class SearchPreferenceComponent implements OnInit, OnDestroy {
 		{ value: 'Barcode', text: 'ברקוד' },
 	];
 
-	destory$ = new Subject<void>();
-
-	constructor(private _storage: StorageService, private _ss: StoreService, private _snackbar: MatSnackBar) {}
+	destroy$ = new Subject<void>();
+	private _ss = inject(StoreService);
+	private _bottomPopup = inject(BottomPopupService);
+	constructor(private _storage: StorageService) {}
 
 	ngOnInit(): void {
 		this.handleExtraInitialSearchOptions();
@@ -49,19 +50,18 @@ export class SearchPreferenceComponent implements OnInit, OnDestroy {
 	}
 
 	ngOnDestroy(): void {
-		this.destory$.next();
-		this.destory$.complete();
+		this.destroy$.next();
+		this.destroy$.complete();
 
-		this._snackbar.dismiss();
+		this._bottomPopup.dismiss();
 	}
 
 	populatePreference() {
 		const stored = this._storage.getAndParseFromLocalstorage('searchPreference', { parseJSON: false });
-
 		if (!stored) return;
 
 		if (stored.includes('-') && stored.split('-')[0] === 'startFrom') {
-			const [startFrom, option] = stored.split('-');
+			const [_, option] = stored.split('-');
 
 			this.preferenceRadioControl.setValue('startFrom');
 			this.preferenceSelectControl.setValue(option as SearchOptions);
@@ -81,7 +81,7 @@ export class SearchPreferenceComponent implements OnInit, OnDestroy {
 	}
 
 	handleInteractivity() {
-		this.preferenceRadioControl.valueChanges.pipe(takeUntil(this.destory$)).subscribe(newValue => {
+		this.preferenceRadioControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(newValue => {
 			if (newValue === 'startFrom') {
 				this.preferenceSelectControl.setValue(this.preferenceSelectControl.value);
 				return;
@@ -89,7 +89,7 @@ export class SearchPreferenceComponent implements OnInit, OnDestroy {
 
 			this.saveLocally(newValue, 'searchPreference');
 		});
-		this.preferenceSelectControl.valueChanges.pipe(takeUntil(this.destory$)).subscribe(newValue => {
+		this.preferenceSelectControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(newValue => {
 			this.saveLocally(newValue, 'searchOption');
 			this.preferenceSelectChanged.emit(newValue);
 		});
@@ -103,7 +103,7 @@ export class SearchPreferenceComponent implements OnInit, OnDestroy {
 		if (key === 'searchOption') {
 			this._storage.storeLocalDBUpdate('searchPreference', `startFrom-${newValue}`);
 		}
-		this._snackbar.open('הגדרת חיפוש עודכנה בהצלחה', 'אוקי', { direction: 'rtl' });
+		this._bottomPopup.show('הגדרת חיפוש עודכנה בהצלחה');
 		return of(newValue).pipe(delay(200));
 	}
 }

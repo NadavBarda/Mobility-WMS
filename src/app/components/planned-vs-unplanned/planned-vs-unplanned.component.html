@@ -15,7 +15,7 @@
 				<input
 					class="header__search-input"
 					type="text"
-					[placeholder]="windowWidth > 768 ? 'חפש סוכן' : 'חפש'"
+					[placeholder]="(_device.isTabletAndUpResolution$ | async) ? 'חפש סוכן' : 'חפש'"
 					formControlName="agentSearch"
 					id="search-Input"
 					style="text-align: center; direction: rtl"

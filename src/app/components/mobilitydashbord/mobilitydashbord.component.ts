@@ -1,17 +1,25 @@
-import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, OnDestroy, AfterViewInit, ViewChildren, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
-import { BehaviorSubject, combineLatest, fromEvent, startWith, Subject, takeUntil } from 'rxjs';
+import { FormGroup, FormBuilder, Validators, AbstractControl, FormControl } from '@angular/forms';
+import { decompress } from 'lz-string';
+// import jspdf from 'jspdf';
+// import html2canvas from 'html2canvas';
+import { BehaviorSubject, combineLatest, debounceTime, distinctUntilChanged, fromEvent, map, Observable, startWith, Subject, Subscription, take, takeUntil } from 'rxjs';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { environment } from 'src/environments/environment';
 import { TextService } from 'src/app/services/text.service';
 import { MarkerInfo, TeudaMarkerPopupData } from 'src/app/services/marker.service';
 import { UtilService } from 'src/app/services/util.service';
-import { DeviceInfoService } from 'src/app/services/device-info.service';
+import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { Users } from 'src/app/Interfaces/users';
-import { StorageService } from 'src/app/services/storage.service';
+import { LoadingStatuses } from 'src/app/Interfaces/util';
+import { DashbordTeudot, TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-reports-responses';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { UserService } from 'src/app/services/user.service';
+import { MismachimEach } from '@interfaces/mismachim';
+import { MatDialog } from '@angular/material/dialog';
+import { MobilitydashbordMapPopupComponent } from './mobilitydashbord-map-popup/mobilitydashbord-map-popup.component';
 
 const TEUDA_TYPES = {
 	'11': 'הזמנה',
@@ -30,15 +38,16 @@ const TEUDA_TYPES = {
 	styleUrls: ['./mobilitydashbord.component.scss'],
 })
 export class MobilitydashbordComponent implements OnInit, OnDestroy {
+	_user = inject(UserService);
+	private dialog = inject(MatDialog);
 	constructor(
-		private _user: UserService,
-		private _storage: StorageService,
 		public _ss: StoreService,
 		private router: Router,
 		private _fb: FormBuilder,
 		public _text: TextService,
 		private _util: UtilService,
-		public device: DeviceInfoService,
+		public _device: DeviceInfoService,
+		private _bottomPopup: BottomPopupService,
 	) {}
 
 	form: FormGroup;
@@ -61,7 +70,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	ArrayChecked = [];
 	HasMultipleCompanys;
 	SeeTrucks = '0';
-	Admin;
+	Admin: string | null;
 	LocalSaveTrucksSent = [];
 	LocalSaveTrucksSentHelp;
 
@@ -84,6 +93,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	showFilterPopup = false;
 
+	teudaChangeStatusToConfirm$ = new BehaviorSubject<{ TeudaNum: string; TeudaNewNum: string }>({ TeudaNum: '', TeudaNewNum: '' });
+	teudaStatusChangeLoadingState$ = new BehaviorSubject<LoadingStatuses>('idle');
+
+	hasUserChangeColumnInTeudaSQLTable = false;
+
 	minDate = new Date();
 
 	doctypes: string[] = [];
@@ -100,15 +114,22 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	isAutoluxb2bDashboard = location.pathname.includes('mobilitydashbord-B2B-autolux');
 	isLikutManager = location.pathname.includes('likut');
 	isLoadingDistributionManager = location.pathname.includes('truck-distribution-or-loading');
+	isTeudotForConfirm = location.pathname.includes('teudot-for-confirm');
 	isRegularDashboard = !this.isB2BPage && !this.isLikutManager && !this.isAutoluxb2bDashboard;
-	isActualAdmin = false;
+	isActualAdmin = this._user.isAdmin$.value;
+	canEditTeuda = false;
 
 	isNonProduction = !environment.production;
 
 	hasTeudaProfitColumn = false;
+	hasDocNum = false;
+	isMismachimPopupShowing = false;
+	loadingMismachim = false;
+	mismachim: MismachimEach[] = [];
 
 	hasTeudaSupplyDateColumn = false;
 	hasTeudaDeliveryCityColumn = false;
+	hasTotalPacksColumn = false;
 
 	autoluxDisplayArray: any[] = [];
 	autoluxDisplayArray$ = new BehaviorSubject(this.autoluxDisplayArray);
@@ -149,8 +170,39 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	];
 
 	allAgentsRecord: Record<string, Users> = {};
+	isTabletAndUpResolution = this._device.windowWidth$.value >= TABLET_RESOLUTION_CUTOFF;
 
-	async ngOnInit() {
+	pageTitle = `תמונת מצב - ${this._ss.CustomerInformation.CustName}`;
+
+	selectedTeudaToOpenPopup = null;
+	selectedTeudaToOpenPopupRemarks = [];
+	selectedTeudaTotals = {
+		TeudaQuantity: 0,
+		TeudaPackQuantity: 0,
+		TeudaBonusQuantity: 0,
+		TeudaPrice: 0,
+		TeudaItemDiscount: 0,
+		TeudaItemNetPrice: 0,
+		TeudaTotalRow: 0,
+		TeudaItemProfit: 0,
+	};
+	selectedTeudaTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', '', '', '', '', '', ''];
+	selectedTeudaWithEditTotalsArray = ['סה"כ', '', 'TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity', 'TeudaPrice', 'TeudaItemDiscount', 'TeudaItemNetPrice', 'TeudaTotalRow', ''];
+
+	hideDashboardHeaders = {};
+	hideDashboardMainHeaders = {};
+
+	shouldRecalculate$ = new BehaviorSubject(false);
+
+	ngOnInit(): void {
+		if (this.isTeudotForConfirm) {
+			this.pageTitle = 'תעודות לאישור';
+		}
+
+		if (this.isAutoluxb2bDashboard) {
+			this.pageTitle = 'מעקב הזמנות';
+		}
+
 		this._ss.OneClientInfoDebt = null;
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -169,9 +221,16 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 		this.Admin = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) ?? this.Admin;
 
-		if (this.Admin && (this.Admin.includes('manager') || this.Admin === 'true')) {
+		if (this.Admin && this.Admin.includes('manager')) {
 			this.isActualAdmin = true;
 		}
+
+		this.canEditTeuda =
+			(this._ss.CustomerInformation.EditTeuda === '1' && this.isActualAdmin) ||
+			(this.isB2BPage && this._ss.CustomerInformation.EditTeuda === '2') ||
+			(this.isTeudotForConfirm && this._ss.CustomerInformation.EditTeuda === '3');
+
+		this.handleSetupTeudaStatusObserver();
 
 		//TODO refactor to one if statement
 		if (
@@ -220,12 +279,13 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			Status: [null],
 		});
 
-		// TODO - check if this is needed, window width is changed only in development
-		fromEvent(window, 'resize')
-			.pipe(takeUntil(this.destroy$))
-			.subscribe((evt: any) => {
-				this.windowWidth = evt.currentTarget.innerWidth;
-			});
+		if (environment.development) {
+			fromEvent(window, 'resize')
+				.pipe(takeUntil(this.destroy$))
+				.subscribe(evt => {
+					this.windowWidth = (evt.currentTarget as Window).innerWidth;
+				});
+		}
 
 		window.scrollTo(0, 0);
 
@@ -253,7 +313,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			},
 		});
 
-		if (this._ss.CustomerInformation.Submanagers == '1' && !this.isLoadingDistributionManager) {
+		if (this._ss.CustomerInformation.Submanagers === '1' && !this.isLoadingDistributionManager) {
 			if (!this._ss.agentsOfSubmanager.length) {
 				this._ss.getAdminAgents().subscribe({
 					next: res => {
@@ -280,6 +340,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}
 
 		this.setupFormInteractivity();
+
+		this.handleSetupCustomHeaders();
 
 		setTimeout(() => {
 			const [header, filterRow] = document.querySelectorAll('header, .filter-row');
@@ -334,13 +396,22 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		this._ss.GetTeudotDashbord(this.agentsToGet).subscribe(
+		const storeServiceMethod = this.isTeudotForConfirm ? this._ss.getAllTeudotForConfirmAdmin.bind(this._ss) : this._ss.GetTeudotDashbord.bind(this._ss, this.agentsToGet);
+
+		storeServiceMethod().subscribe(
 			async (res: any) => {
 				if (typeof res === 'string') return;
 
 				this.hasTeudaProfitColumn = res.recordset.some(teuda => teuda.TeudaProfit != undefined);
 				this.hasTeudaDeliveryCityColumn = res.recordset.some(teuda => teuda.TeudaDeliveryCity);
 				this.hasTeudaSupplyDateColumn = res.recordset.some(teuda => teuda.TeudaSupplyDate || teuda.SupplyDate);
+				this.hasTotalPacksColumn = res.recordset.some(teuda => teuda.TotalPacks);
+				this.hasDocNum = res.recordset.some(teuda => teuda.docnum);
+
+				if (this.hasTeudaProfitColumn) {
+					this.selectedTeudaTotalsArray.push(''); // empty string for the reverse profit column
+					this.selectedTeudaTotalsArray[this.selectedTeudaTotalsArray.length - 3] = 'TeudaProfit';
+				}
 
 				//Dont respect query order in index.js
 				if (this._ss.CustomerInformation?.OrderByInDashboard !== '1') {
@@ -355,6 +426,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					});
 				}
 
+				if (res.recordset?.length && this._ss.CustomerInformation.FilterStatus9 === '1') {
+					res.recordset = (res.recordset as DashbordTeudot[]).filter(t => t.Status !== 9 && t.TeudaStatus !== 9);
+				}
+
 				this.Teudot = this.teudotOriginalResponse = res.recordset;
 
 				if (this.Teudot.length) {
@@ -366,7 +441,6 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					}
 				}
 
-				const coordinatesArray: MarkerInfo<TeudaMarkerPopupData>[] = [];
 				const companiesSet = new Set();
 				const doctypesSet = new Set<string>();
 				const agentsSet = new Set<string>();
@@ -375,7 +449,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 				for (let x = 0; x < this.Teudot.length; x++) {
 					const teuda = this.Teudot[x];
 
-					teuda.TeudaTypeName = TEUDA_TYPES[teuda.TeudaType];
+					teuda.TeudaTypeName ||= TEUDA_TYPES[teuda.TeudaType];
 
 					if (this.SeeTrucks === '1') {
 						for (let y = 0; y < this.LocalSaveTrucksSent.length; y++) {
@@ -393,20 +467,12 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					statusesSet.add(teuda.Status);
 
 					if (teuda.Longitude && teuda.Latitude && teuda.Longitude !== '0' && teuda.Latitude !== '0') {
-						coordinatesArray.push({
-							longitude: teuda.Longitude,
-							latitude: teuda.Latitude,
-							data: {
-								TeudaCreateDate: this._util.formatAsDate(new Date(teuda.TeudaDate || teuda.TeudaCreateDate), { isTrueISO: true, onlyTime: false }),
-								TeudaTotal: this._util.formatAsNormalNumber(teuda.TeudaTotalSum),
-							},
-						});
+						teuda.hasCoordinates = true;
 					}
 				}
 
-				if (coordinatesArray.length) {
-					this.coordinates = coordinatesArray;
-					this.shouldMapShow = true;
+				if (this.Teudot.length) {
+					this.hasUserChangeColumnInTeudaSQLTable = 'UserChange' in this.Teudot[0];
 				}
 
 				this.HasMultipleCompanys = companiesSet.size > 1;
@@ -470,6 +536,10 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					});
 				}
 
+				if (res.recordset?.length && this._ss.CustomerInformation.FilterStatus9 === '1') {
+					res.recordset = (res.recordset as DashbordTeudot[]).filter(t => t.Status !== 9 && t.TeudaStatus !== 9);
+				}
+
 				this.Teudot = this.teudotOriginalResponse = res.recordset;
 
 				const companiesSet = new Set();
@@ -490,7 +560,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 					const teuda = this.Teudot[x];
 					companiesSet.add(teuda.Company);
 
-					teuda.TeudaTypeName = TEUDA_TYPES[teuda.TeudaType];
+					teuda.TeudaTypeName ||= TEUDA_TYPES[teuda.TeudaType];
 
 					if (this.SeeTrucks === '1') {
 						for (let y = 0; y < this.LocalSaveTrucksSent.length; y++) {
@@ -526,7 +596,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	}
 
 	getAutoluxB2BDashboardInstead() {
-		this._ss.getB2BAutoluxDashboard(this._ss.AgentIdConnected.replaceAll('M', '')).subscribe({
+		this._ss.getAllTeudotForConfirmAdmin().subscribe({
 			next: (res: any) => {
 				this.autoluxDisplayArray = res.recordset;
 				this.autoluxDisplayArray$.next(this.autoluxDisplayArray);
@@ -675,7 +745,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 						setTimeout(() => {
 							this._ss
-								.UpdateTDataOneStringTruckAll({ DataString: JSON.stringify(this.SendTrucksSendOnly), TruckNum: this.form.controls['TruckAll'].value, UserID: this._ss.UserIdConnected })
+								.UpdateTDataOneStringTruckAll({ DataString: JSON.stringify(this.SendTrucksSendOnly), TruckNum: this.form.controls['TruckAll'].value, UserID: this._ss.AgentIdConnected })
 								.subscribe(
 									async res => {
 										if (res === 'RequestError' || res === 'ConnectionError') {
@@ -725,6 +795,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 
 	ProductsToEdit;
 	isTeudaEditPopupOpen = false;
+	shouldShowTeudaItemProfitInEditTeudaPopup = false;
 	teudaProductsAfterEdit;
 	TeudaNumToEdit;
 	TDataOneStringChangeStatusTeudaNum;
@@ -745,9 +816,15 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		this.EdittedTeudaRemark = this.Teudot[TeudaIndex].TeudaRemark;
 		this.selectedTeudaToOpenPopupRemarks = [];
 
-		this._ss.GetProductsToEditTeuda(value).subscribe(
+		const method = this.isTeudotForConfirm ? this._ss.GetTeudotFirst.bind(this._ss, { TeudaNum: valueOriginalNum, statuses: [2, 3] }) : this._ss.GetProductsToEditTeuda.bind(this._ss, value);
+
+		method().subscribe(
 			(res: any) => {
 				this.ProductsToEdit = res.recordset;
+
+				if (!this.isTeudotForConfirm) {
+					this.shouldShowTeudaItemProfitInEditTeudaPopup = this.ProductsToEdit.some(prd => prd.TeudaItemProfit);
+				}
 
 				this.openedTeudaClientName = this.getClientNameAndIDFromTeuda(this.ProductsToEdit[0]);
 
@@ -763,6 +840,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 						product[key + 'Original'] = product[key];
 					}
 				}
+
+				this.buildTotalTeuda(this.ProductsToEdit, 'edit');
 
 				console.log(res);
 			},
@@ -826,9 +905,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		}
 
 		if (mode === 'open') {
-			this.isTeudaEditPopupOpen =
-				// this.LoadingSeeTeuda =
-				true;
+			this.isTeudaEditPopupOpen = true;
 		}
 	}
 
@@ -836,43 +913,52 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	messageToShowAfterEdit = 'תעודה זו כבר נערכה ואושרה';
 
 	SendEditedProduct() {
-		this._ss
-			.postTeudaProductEdits({
-				ProductId: this.MyProductId,
-				TeudaNum: this.TeudaNumToEdit,
-				TeudaQuantity: this.form.controls['TeudaQuantity'].value,
-				TeudaPackQuantity: this.form.controls['TeudaPackQuantity'].value,
-				TeudaBonusQuantity: this.form.controls['TeudaBonusQuantity'].value,
-				TeudaItemDiscount: this.form.controls['TeudaItemDiscount'].value,
-				TeudaPrice: this.form.controls['TeudaPrice'].value,
-				TeudaItemNetPrice: Number(this.form.controls['TeudaPrice'].value * (1 - this.form.controls['TeudaItemDiscount'].value / 100)).toFixed(2),
-				TeudaTotalRow: Number(
-					(this.form.controls['TeudaQuantity'].value + this.form.controls['TeudaPackQuantity'].value * this.selectedProductToEdit.TeudaUnitPerPack) *
-						(this.form.controls['TeudaPrice'].value * (1 - this.form.controls['TeudaItemDiscount'].value / 100)),
-				).toFixed(2),
-			})
-			.subscribe(
-				res => {
-					this.ProductsToEdit[this.productIndex].TeudaQuantity = this.form.controls['TeudaQuantity'].value;
-					this.ProductsToEdit[this.productIndex].TeudaPackQuantity = this.form.controls['TeudaPackQuantity'].value;
-					this.ProductsToEdit[this.productIndex].TeudaBonusQuantity = this.form.controls['TeudaBonusQuantity'].value;
-					this.ProductsToEdit[this.productIndex].TeudaPrice = this.form.controls['TeudaPrice'].value;
-					this.ProductsToEdit[this.productIndex].TeudaItemDiscount = this.form.controls['TeudaItemDiscount'].value;
-					this.ProductsToEdit[this.productIndex].TeudaItemNetPrice = Number(this.form.controls['TeudaPrice'].value * (1 - this.form.controls['TeudaItemDiscount'].value / 100)).toFixed(2);
-					this.shouldShowButtonRow = null;
-					this.ProductsToEdit[this.productIndex].TeudaTotalRow = Number(
-						(this.form.controls['TeudaQuantity'].value + this.form.controls['TeudaPackQuantity'].value * this.selectedProductToEdit.TeudaUnitPerPack) *
-							Math.round(this.form.controls['TeudaPrice'].value * (1 - this.form.controls['TeudaItemDiscount'].value / 100)),
-					).toFixed(2);
+		const { TeudaQuantity: quantity, TeudaPackQuantity: packQuantity, TeudaBonusQuantity: bonus, TeudaItemDiscount: discount, TeudaPrice: price } = this.form.value;
+		const currentProduct = this.ProductsToEdit[this.productIndex];
+		const ItemPack = this.selectedProductToEdit.TeudaUnitPerPack;
 
-					this.sendEditedProductStatus = 'שינויים נקלטו בהצלחה!';
-					this.changesToTeudaMade = true;
-				},
-				err => {
-					console.error(err);
+		const body: Record<string, string | number> = {
+			ProductId: this.MyProductId,
+			TeudaNum: this.TeudaNumToEdit,
+			TeudaQuantity: quantity,
+			TeudaPackQuantity: packQuantity,
+			TeudaBonusQuantity: bonus,
+			TeudaItemDiscount: discount,
+			TeudaPrice: price,
+			TeudaItemNetPrice: Number(price * (1 - discount / 100)).toFixed(2),
+			TeudaTotalRow: Number((quantity + packQuantity * ItemPack) * Math.round(price * (1 - discount / 100))).toFixed(2),
+			TeudaLineNum: currentProduct.TeudaLineNum,
+		};
+
+		if (this.hasUserChangeColumnInTeudaSQLTable) {
+			body['UserChange'] = this._ss.AgentIdConnected;
+		}
+
+		this._ss.postTeudaProductEdits(body).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
 					alert('ארעה שגיאה,אנא נסה שנית');
-				},
-			);
+					return;
+				}
+				currentProduct.TeudaQuantity = quantity;
+				currentProduct.TeudaPackQuantity = packQuantity;
+				currentProduct.TeudaBonusQuantity = bonus;
+				currentProduct.TeudaPrice = price;
+				currentProduct.TeudaItemDiscount = discount;
+				currentProduct.TeudaItemNetPrice = Number(price * (1 - discount / 100)).toFixed(2);
+				currentProduct.TeudaTotalRow = Number((quantity + packQuantity * ItemPack) * Math.round(price * (1 - discount / 100))).toFixed(2);
+
+				this.shouldShowButtonRow = null;
+				this.sendEditedProductStatus = 'שינויים נקלטו בהצלחה!';
+				this.changesToTeudaMade = true;
+
+				this.buildTotalTeuda(this.ProductsToEdit, 'edit');
+			},
+			error: err => {
+				console.error(err);
+				alert('ארעה שגיאה,אנא נסה שנית');
+			},
+		});
 	}
 
 	shouldSupplyDateEditPopupShow = false;
@@ -963,6 +1049,11 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 	messageToShowAfterDelete = 'מחיקת תעודה הינה בלתי הפיכה. להמשיך?';
 
 	deleteTeudaFromTeudaTable() {
+		if (this.isTeudotForConfirm) {
+			this.changeTeudaStatusToSix();
+			return;
+		}
+
 		if (this.canDeleteTeudaInOneQueryAndPermanently) {
 			this.permanentlyDeleteTeuda();
 			return;
@@ -1007,38 +1098,56 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		});
 	}
 
+	changeTeudaStatusToSix() {
+		const body = {
+			lines: this.ProductsToEdit.map(prd => ({ TeudaLineNum: prd.TeudaLineNum, TeudaStatus: 6, TeudaNum: this.TeudaNumToEdit })),
+		};
+		if (this.hasUserChangeColumnInTeudaSQLTable) {
+			for (const line of body.lines) {
+				line['UserChange'] = this._ss.AgentIdConnected;
+			}
+		}
+
+		this._ss.changeTeudaStatusToCustomStatus(body).subscribe({
+			next: res => {
+				this.isTeudaEditPopupOpen = this.shouldShowTeudaAlreadyChangedPopup = false;
+				this.Teudot = this.Teudot.filter(td => td.TeudaNewNum != this.TeudaNumToEdit);
+				this.messageToShowAfterDelete = 'תעודה נמחקה, ניתן לסגור את החלון.';
+			},
+			error: err => {},
+		});
+	}
+
 	deleteProductFromTeuda(e: Event, ProductId) {
 		e.stopPropagation();
 		const decision = confirm('פעולה זו תנטרל את הפריט. האם להמשיך?');
 		if (decision) {
 			const productToEdit = this.ProductsToEdit.find(prd => prd.ProductId == ProductId);
-			this._ss
-				.postTeudaProductEdits({
-					ProductId,
-					TeudaNum: this.TeudaNumToEdit,
-					TeudaQuantity: 0,
-					TeudaPackQuantity: 0,
-					TeudaBonusQuantity: 0,
-					TeudaItemDiscount: productToEdit.TeudaItemDiscount,
-					TeudaPrice: productToEdit.TeudaPrice,
-					TeudaItemNetPrice: Number(productToEdit.TeudaPrice * (1 - productToEdit.TeudaItemDiscount / 100)).toFixed(2),
-					TeudaTotalRow: 0,
-				})
-				.subscribe(
-					res => {
-						alert('נא לאשר תעודה בסיום העריכה');
-						// this.TotalArray -= Number(Number(productToEdit.TeudaTotalRow).toFixed(2))
-						this.changesToTeudaMade = true;
-						productToEdit.TeudaTotalRow = productToEdit.TeudaQuantity = productToEdit.TeudaPackQuantity = productToEdit.TeudaBonusQuantity = 0;
-						productToEdit.TeudaItemNetPrice = Number(productToEdit.TeudaPrice * (1 - productToEdit.TeudaItemDiscount / 100)).toFixed(2);
-						// for (let x = 0; x < this.Teudot.length; x++) {
-						//   this.TotalArray += this.Teudot[x].TeudaTotalSum
-						// }
-					},
-					err => {
-						alert('שגיאת שרת, אנא נסו שנית.');
-					},
-				);
+			const body = {
+				ProductId,
+				TeudaNum: this.TeudaNumToEdit,
+				TeudaItemDiscount: productToEdit.TeudaItemDiscount,
+				TeudaPrice: productToEdit.TeudaPrice,
+				TeudaItemNetPrice: Number(productToEdit.TeudaPrice * (1 - productToEdit.TeudaItemDiscount / 100)).toFixed(2),
+				TeudaLineNum: productToEdit.TeudaLineNum,
+			};
+
+			body['TeudaQuantity'] = body['TeudaPackQuantity'] = body['TeudaBonusQuantity'] = body['TeudaTotalRow'] = 0;
+
+			if (this.hasUserChangeColumnInTeudaSQLTable) {
+				body['UserChange'] = this._ss.AgentIdConnected;
+			}
+			this._ss.postTeudaProductEdits(body).subscribe(
+				res => {
+					alert('נא לאשר תעודה בסיום העריכה');
+					this.changesToTeudaMade = true;
+					productToEdit.TeudaTotalRow = productToEdit.TeudaQuantity = productToEdit.TeudaPackQuantity = productToEdit.TeudaBonusQuantity = 0;
+					productToEdit.TeudaItemNetPrice = Number(productToEdit.TeudaPrice * (1 - productToEdit.TeudaItemDiscount / 100)).toFixed(2);
+				},
+				err => {
+					alert('שגיאת שרת, אנא נסו שנית.');
+				},
+			);
 		}
 	}
 
@@ -1109,13 +1218,15 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		window.location.reload();
 	}
 
-	selectedTeudaToOpenPopup = null;
-	selectedTeudaToOpenPopupRemarks = [];
 	seeTeuda(TeudaNum, index) {
 		const teudaRemarkProperties = ['TeudaRemark1', 'TeudaRemark2', 'TeudaRemark3', 'TeudaRemark4', 'TeudaRemark5'];
 		this.selectedTeudaToOpenPopup = (this.isAutoluxb2bDashboard ? this.autoluxDisplayArray$.value : this.Teudot)[index];
 		this.LoadingSeeTeuda = true;
-		this._ss.GetTeudotFirst(TeudaNum).subscribe(
+		const body = { TeudaNum };
+		if (this.isTeudotForConfirm) {
+			body['statuses'] = [2, 3];
+		}
+		this._ss.GetTeudotFirst(body).subscribe(
 			(res: any) => {
 				this.TeudotTableEach = res.recordset;
 
@@ -1130,10 +1241,27 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 						}
 						this.SeeTeudaLoaded = true;
 						this.LoadingSeeTeuda = false;
+						let hasCostPriceColumn = false;
+
+						for (const product of this.TeudotTableEach) {
+							// if costprice is included in the response, use it as the reverse profit (which is the cost price in the first place)
+							if (product.costprice != null) {
+								hasCostPriceColumn = true;
+								product['TeudaReverseProfit'] = product.costprice;
+								continue;
+							}
+							product['TeudaReverseProfit'] = product.TeudaItemNetPrice && product.TeudaItemProfit ? product.TeudaItemNetPrice * (1 - product.TeudaItemProfit / 100) : 0;
+						}
+
+						if (hasCostPriceColumn) {
+							console.log('Cost price column found, using it as reverse profit');
+						}
 
 						setTimeout(() => {
 							this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
 						}, 10);
+
+						this.buildTotalTeuda(this.TeudotTableEach, 'openTeuda');
 
 						return;
 					}
@@ -1155,6 +1283,8 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 							this.SeeTeudaLoaded = true;
 							this.LoadingSeeTeuda = false;
 
+							this.buildTotalTeuda(this.TeudotEach, 'openTeuda');
+
 							this.openedTeudaClientName ||= this.TeudotEach[0].Client_Name;
 							setTimeout(() => {
 								this.rightSideOfTeudaProducts.nativeElement.scrollIntoView();
@@ -1166,7 +1296,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 							this.document.body.classList.remove('no-scroll');
 						},
 					);
-				}, 200);
+				}, 100);
 			},
 			err => {
 				alert('שגיאת שרת, אנא נסו שנית');
@@ -1385,6 +1515,60 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 		});
 	}
 
+	toggleTeudaStatusConfirmPopup(TeudaNum: string = '', TeudaNewNum: string = '') {
+		this.teudaChangeStatusToConfirm$.next({ TeudaNum, TeudaNewNum });
+		this.teudaStatusChangeLoadingState$.next('idle');
+	}
+
+	handleTeudaStatusChange() {
+		this.teudaStatusChangeLoadingState$.next('loading');
+
+		const { TeudaNewNum } = this.teudaChangeStatusToConfirm$.value;
+
+		const teuda = this.Teudot.find(td => td.TeudaNewNum === TeudaNewNum);
+
+		const body: { lines: Array<{ TeudaNum: string; TeudaLineNum: number; UserChange?: string }> } = {
+			lines: new Array(teuda.TotalLines).fill({ TeudaNum: TeudaNewNum, TeudaLineNum: 0 }).map((t, i) => ({ ...t, TeudaLineNum: +i + 1 })),
+		};
+
+		if (this.hasUserChangeColumnInTeudaSQLTable) {
+			body.lines.forEach(line => (line.UserChange = this._ss.AgentIdConnected));
+		}
+
+		this._ss.changeTeudotStatusToConfirmed(body).subscribe({
+			next: res => {
+				if (typeof res === 'string') {
+					this.teudaStatusChangeLoadingState$.next('error');
+					return;
+				}
+
+				const teuda = this.Teudot.find(td => td.TeudaNewNum === TeudaNewNum);
+				this.Teudot.splice(this.Teudot.indexOf(teuda), 1);
+
+				this.teudaStatusChangeLoadingState$.next('success');
+			},
+			error: err => {
+				this.teudaStatusChangeLoadingState$.next('error');
+			},
+		});
+	}
+
+	handleSetupTeudaStatusObserver() {
+		if (!this.canEditTeuda) return;
+		combineLatest([this.teudaChangeStatusToConfirm$, this.teudaStatusChangeLoadingState$])
+			.pipe(takeUntil(this.destroy$))
+			.subscribe(([{ TeudaNewNum }, loadingState]) => {
+				const isSuccessful = loadingState === 'success';
+
+				if (isSuccessful) {
+					this.teudaStatusChangeLoadingState$.next('idle');
+					this._bottomPopup.show(`סטטוס תעודה ${TeudaNewNum} שונה בהצלחה`);
+					this.teudaChangeStatusToConfirm$.next(null);
+					return;
+				}
+			});
+	}
+
 	handleAutoluxMainSearch(searchValue: string) {
 		if (!searchValue) {
 			this.autoluxDisplayArray$.next(this.autoluxDisplayArray);
@@ -1494,7 +1678,7 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			}
 
 			if (columnName === 'TeudaDate') {
-				teudaValue = teudaValue.slice(0, 10);
+				teudaValue = teudaValue.slice(0, 10).split('-').reverse().join('.');
 			}
 
 			const teudaValueWithoutSpaces = String(teudaValue).replace(/\s/g, '').toLowerCase(),
@@ -1533,5 +1717,141 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			}
 		}
 		return returnValue;
+	}
+
+	trackByFn(index: number, teuda: TeudaFromAllTeudot): string {
+		return teuda.TeudaNum;
+	}
+
+	buildTotalTeuda(teudaArray, mode: 'edit' | 'openTeuda') {
+		const keys = ['TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity'];
+		const startingObject = {
+			TeudaQuantity: 0,
+			TeudaPackQuantity: 0,
+			TeudaBonusQuantity: 0,
+			TeudaPrice: 0,
+			TeudaItemDiscount: 0,
+			TeudaItemNetPrice: 0,
+			TeudaTotalRow: 0,
+			TeudaItemProfit: 0,
+		};
+		if (this.hasTeudaProfitColumn && mode === 'openTeuda') {
+			startingObject['TeudaProfit'] = teudaArray?.[0].TeudaProfit;
+		}
+		this.selectedTeudaTotals = teudaArray.reduce((acc, curr) => {
+			for (const key of keys) {
+				acc[key] += +(curr[key] || 0);
+			}
+
+			return acc;
+		}, startingObject);
+	}
+
+	handleSetupCustomHeaders() {
+		const customPopupHeaders = this._ss.CustomerInformation.CustomDashboardHeaders;
+		const customMainHeaders = this._ss.CustomerInformation.CustomDashboardHeadersMain;
+
+		if (customMainHeaders && customMainHeaders !== '0') {
+			const split = customMainHeaders.split('_');
+			const headerDictionary = {
+				'1': 'TeudaNum',
+				'2': 'Client_Name',
+				'3': 'AgentID',
+				'4': 'TeudaTotalSum',
+				'5': 'TeudaProfit',
+				'6': 'TeudaShowDate',
+				'7': 'TeudaShowTime',
+				'8': 'TotalLines',
+				'9': 'TeudaTypeName',
+				'10': 'TeudaStatus',
+				'11': 'TuedaErpDocNum',
+				'12': 'input',
+				'13': 'TeudotForConfirm',
+			};
+			this.hideDashboardMainHeaders = split.reduce((acc, curr) => {
+				acc[headerDictionary[curr]] = true;
+				return acc;
+			}, {});
+		}
+
+		if (this._device.shouldShowNativeControls$.value && customPopupHeaders && customPopupHeaders !== '0') {
+			const customHeaders = this._ss.CustomerInformation.CustomDashboardHeaders;
+
+			const split = customHeaders.split('_');
+			const headerDictionary = {
+				'1': 'ProductName',
+				'2': 'ProductId',
+				'3': 'TeudaQuantity',
+				'4': 'TeudaPackQuantity',
+				'5': 'TeudaBonusQuantity',
+				'6': 'TeudaPrice',
+				'7': 'TeudaItemDiscount',
+				'8': 'TeudaItemNetPrice',
+				'9': 'TeudaTotalRow',
+				'10': 'TeudaItemProfit',
+				'11': 'TeudaReverseProfit',
+				'12': 'TeudaItemRemark',
+			};
+			let emptyFootersToSplice = 0;
+			this.hideDashboardHeaders = split.reduce((acc, curr) => {
+				acc[headerDictionary[curr]] = true;
+				if (!['TeudaQuantity', 'TeudaPackQuantity', 'TeudaBonusQuantity'].includes(headerDictionary[curr])) {
+					emptyFootersToSplice++;
+				}
+				return acc;
+			}, {});
+			this.selectedTeudaTotalsArray = this.selectedTeudaTotalsArray.slice(0, this.selectedTeudaTotalsArray.length - emptyFootersToSplice);
+		}
+	}
+
+	closeMismachimPopup() {
+		this.isMismachimPopupShowing = false;
+		this.mismachim = [];
+	}
+
+	openMismachimPopup(row) {
+		this.isMismachimPopupShowing = true;
+		this.loadingMismachim = true;
+		const { docnum: DocDocNum, doctypecode: DocType } = row;
+		let docnum = DocDocNum.split('-')[0];
+		this._ss.GetOneTeudaAgentNew({ DocDocNum: docnum, DocDocType: String(DocType) }, 1).subscribe({
+			next: (res: any) => {
+				this.loadingMismachim = false;
+				if (typeof res === 'string') {
+					return;
+				}
+
+				this.mismachim = res.recordset;
+				setTimeout(() => {
+					// this.rightSideOfTableHistoriyaOrDohotPopupTable.nativeElement.scrollIntoView();
+				}, 10);
+			},
+			error: () => {
+				this.loadingMismachim = false;
+			},
+		});
+	}
+
+	openMapWithTeudaMarker(teuda) {
+		if (!teuda.hasCoordinates) {
+			return;
+		}
+		const coordinates: MarkerInfo<TeudaMarkerPopupData>[] = [
+			{
+				longitude: teuda.Longitude,
+				latitude: teuda.Latitude,
+				data: {
+					TeudaCreateDate: this._util.formatAsDate(new Date(teuda.TeudaDate || teuda.TeudaCreateDate), { isTrueISO: true, onlyTime: false }),
+					TeudaTotal: this._util.formatAsNormalNumber(teuda.TeudaTotalSum),
+				},
+			},
+		];
+		this.dialog.open(MobilitydashbordMapPopupComponent, {
+			data: { coordinates },
+			panelClass: 'mat-dialog-padding-0',
+			height: '90vh',
+			minWidth: '20vw',
+			width: '100%',
+		});
 	}
 }

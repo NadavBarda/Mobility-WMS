@@ -1,0 +1,20 @@
+:host {
+	position: relative;
+}
+
+button {
+	position: absolute;
+	z-index: 420;
+	min-width: 20px;
+	padding: 4px 10px;
+}
+
+.close {
+	right: 10px;
+	top: 10px;
+}
+
+.fullscreen {
+	right: 10px;
+	bottom: 10px;
+}

@@ -1,15 +1,16 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
-import { DateAdapter } from '@angular/material/core';
+import { AfterViewInit, Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, BehaviorSubject, takeUntil, Observable, map, startWith, combineLatest } from 'rxjs';
 import { Bizoim, BizoimClient } from 'src/app/Interfaces/agent-sales-quantities';
 import { visistsPlannedVsUnplannedStatuses, VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
 import { LoadingService } from 'src/app/services/loading.service';
 import { StoreService } from 'src/app/services/store.service';
-import { UtilService } from 'src/app/services/util.service';
+import { Time } from 'src/app/Utility/constants';
+import { environment } from 'src/environments/environment';
 import { PlannedVsUnplannedStatistics, VisitsService } from 'src/app/services/visits.service';
-import { translateDateForSQLServer } from 'src/app/Utility/functions';
+import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
+import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { UserService } from 'src/app/services/user.service';
 
@@ -19,17 +20,13 @@ import { UserService } from 'src/app/services/user.service';
 	styleUrls: ['./planned-vs-unplanned.component.scss'],
 })
 export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
-	constructor(
-		public _user: UserService,
-		private _storage: StorageService,
-		public _ss: StoreService,
-		public router: Router,
-		public _fb: FormBuilder,
-		private _date: DateAdapter<any, 'he-IL'>,
-		private _util: UtilService,
-		public _loading: LoadingService,
-		public _visits: VisitsService,
-	) {}
+	_ss = inject(StoreService);
+	_loading = inject(LoadingService);
+	_visits = inject(VisitsService);
+	_device = inject(DeviceInfoService);
+	private router = inject(Router);
+
+	constructor(public _user: UserService, private _storage: StorageService) {}
 
 	dates = {
 		min: (() => {
@@ -37,7 +34,7 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 			d.setFullYear(d.getFullYear() - 3);
 			return d;
 		})(),
-		max: new Date(),
+		max: new Date(new Date().getTime() + Time.day * 30),
 	};
 
 	mustPickDatePopup = !this._visits.scrollYPosition$.value && !this._visits.visitsPerAgentStatistics$.value.length;
