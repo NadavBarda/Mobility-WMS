@@ -1736,7 +1736,7 @@
 						> -->
 						<div
 							class="order-product__item"
-							*cdkVirtualFor="let product of AllProducts; let i = index"
+							*cdkVirtualFor="let product of AllProducts; let i = index; trackBy: trackbyProducts"
 							[ngClass]="{ 'main-background secondary-color': isAlternativeColors }"
 							style="touch-action: manipulation; height: 644px"
 							[attr.id]="'Product' + product.ProductId"
@@ -2153,7 +2153,7 @@
 					<div class="order-product order-product_big">
 						<div
 							class="order-product__item"
-							*cdkVirtualFor="let product of AllProducts; let i = index"
+							*cdkVirtualFor="let product of AllProducts; let i = index; trackBy: trackbyProducts"
 							[ngClass]="{ 'main-background secondary-color': isAlternativeColors, opened: product.present?.showContent }"
 							id="Product{{ product.ProductId }}"
 							style="touch-action: manipulation"
@@ -2576,7 +2576,7 @@
 					[style]="filterSortActive ? 'top:301px' : ''"
 				>
 					<div class="order-product order-product_medium order-product_medium_over2500" *ngIf="productType === setProductMediumView()">
-						<div class="product-row" *cdkVirtualFor="let row of AllProducts | toMatrix : productsPerRowMedium; let idx = index">
+						<div class="product-row" *cdkVirtualFor="let row of AllProducts | toMatrix : productsPerRowMedium; let idx = index; trackBy: trackbyProducts">
 							<div
 								class="order-product__item"
 								*ngFor="let product of row; let i = index"
@@ -3139,7 +3139,7 @@
 					[style]="filterSortActive ? 'top:253px' : ''"
 				>
 					<div class="order-product order-product_small">
-						<div class="product-row product-row__small" *cdkVirtualFor="let row of AllProducts | toMatrix : productsPerRowSmallUnder768; let idx = index">
+						<div class="product-row product-row__small" *cdkVirtualFor="let row of AllProducts | toMatrix : productsPerRowSmallUnder768; let idx = index; trackBy: trackbyProducts">
 							<div
 								class="order-product__item small-under768-general0"
 								*ngFor="let product of row; let i = index"
@@ -3528,7 +3528,7 @@
 					[style]="filterSortActive ? 'top:301px' : ''"
 				>
 					<div class="order-product order-product_small">
-						<div class="product-row product-row__small" *cdkVirtualFor="let row of AllProducts | toMatrix : productsPerRowSmallOver768; let idx = index">
+						<div class="product-row product-row__small" *cdkVirtualFor="let row of AllProducts | toMatrix : productsPerRowSmallOver768; let idx = index; trackBy: trackbyProducts">
 							<div
 								class="order-product__item small-above768"
 								*ngFor="let product of row; let i = index"
@@ -3839,7 +3839,7 @@
 					[style]="filterSortActive ? 'top:253px' : ''"
 				>
 					<div class="order-product order-product_small" *ngIf="productType === setProductSmallView()">
-						<div class="product-row" *cdkVirtualFor="let row of AllProducts | toMatrix : productsPerRowSmallUnder768; index as idx">
+						<div class="product-row" *cdkVirtualFor="let row of AllProducts | toMatrix : productsPerRowSmallUnder768; index as idx; trackBy: trackbyProducts">
 							<div
 								class="order-product__item small-under768-general1"
 								*ngFor="let product of row; let i = index"
@@ -4043,7 +4043,7 @@
 					<div class="order-product order-product_inline">
 						<div
 							class="order-product__item inline-under768-general0"
-							*cdkVirtualFor="let product of AllProducts; let i = index"
+							*cdkVirtualFor="let product of AllProducts; let i = index; trackBy: trackbyProducts"
 							[ngClass]="{
 								'main-background secondary-color': isAlternativeColors,
 								'without-quantities inline-under768-general0-smaller-height': alternativeInlineView,
@@ -4597,7 +4597,7 @@
 					<div class="order-product order-product_inline">
 						<div
 							class="order-product__item inline-under768-general1"
-							*cdkVirtualFor="let product of AllProducts; let i = index"
+							*cdkVirtualFor="let product of AllProducts; let i = index; trackBy: trackbyProducts"
 							[ngClass]="{
 								'main-background secondary-color': isAlternativeColors,
 
@@ -5042,7 +5042,7 @@
 						<div
 							class="order-product__item inline-over768"
 							id="{{ 'product-present-' + i }}"
-							*cdkVirtualFor="let product of AllProducts; let i = index"
+							*cdkVirtualFor="let product of AllProducts; let i = index; trackBy: trackbyProducts"
 							style="touch-action: manipulation"
 							[ngClass]="{
 								'main-background secondary-color': isAlternativeColors,
