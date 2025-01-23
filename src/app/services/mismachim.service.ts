@@ -24,4 +24,16 @@ export class MismachimService {
 	};
 
 	scrollY = 0;
+
+	refreshDocTypes() {
+		const set = new Set();
+		this.docTypes = [];
+		for (let i = 0; i < this.allMismachimClient.length; i++) {
+			const element = this.allMismachimClient[i];
+			if (!set.has(element.DocDocType)) {
+				set.add(element.DocDocType);
+				this.docTypes.push({ DocDocType: element.DocDocType, DocTypeName: element.DocTypeName });
+			}
+		}
+	}
 }

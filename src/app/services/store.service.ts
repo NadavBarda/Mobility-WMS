@@ -1,19 +1,19 @@
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpParams, HttpParamsOptions } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams, HttpParamsOptions, HttpResponse } from '@angular/common/http';
 import { environment } from '../../environments/environment';
-import { BehaviorSubject, Observable, Subscription } from 'rxjs';
-import { filter } from 'rxjs/operators';
+import { BehaviorSubject, from, Observable, ObservableInput, of, Subscription } from 'rxjs';
+import { filter, map } from 'rxjs/operators';
 
-import { Mismachim } from '../Interfaces/mismachim';
-import { AllReclamationsResponse, ReclamationReasonsResponse } from '../Interfaces/reclamations';
+import { Mismachim, MismachimEach, MismachimEachDuplicateResponse } from '../Interfaces/mismachim';
+import { AllReclamationsResponse, RallyanceReclamationNewReclamationBody, RallyanceReclamationReasons, ReclamationReasonsResponse } from '../Interfaces/reclamations';
 import { BrandResponse } from '../Interfaces/brand-response';
 import { CompaniesResponse } from '../Interfaces/companies';
 import { Invoices } from '../Interfaces/invoices';
 import { SalesVsReturns } from '../Interfaces/sales-vs-returns';
-import { specialPostBody, specialPatchBodyEdit, Special } from './../Interfaces/special';
+import { specialPostBody, specialPatchBodyEdit, Special, SpecialsFather, SpecialsSon, SpecialsFatherSon, SpecialsFatherSonObj } from './../Interfaces/special';
 import { GroupSales } from '../components/group-sales-all/GroupSales';
-import { ClientGoals, ClientGoalsYearly } from '../Interfaces/goals';
-import { BizoimClientResponse } from '../Interfaces/agent-sales-quantities';
+import { ClientGoals, ClientGoalsWithGroups, ClientGoalsYearly, GroupGoals, GroupGoalsUpdated } from '../Interfaces/goals';
+import { BizoimClientResponse, BizoimConcentratedClients } from '../Interfaces/agent-sales-quantities';
 import { AdminTypes, LoginUser, Submanagers, Users } from '../Interfaces/users';
 import { Alert, AlertInDatabase, AlertPostBody } from '../Interfaces/alerts';
 import {
@@ -32,14 +32,23 @@ import {
 	ItemPacks,
 	AllMGroup,
 	DocTypesNumToName,
+	DocTypeDefinitions,
+	MustIncludeProducts,
+	Activities,
+	HearotHeadForTeuda,
+	DocSpecialProduct,
+	ProductsMinimumQuantity,
 } from '../Interfaces/SQL-morning-responses';
-import { SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
+import { MinDocTeuda } from '../services/doc-min-teuda.service';
+import { ResponseFromExpress, SQLError, SQLResponse } from '../Interfaces/SQL-interfaces';
 import { CustItemSales } from '../Interfaces/cust-item-sales';
 import { MlayRes } from '../Interfaces/mlay-res';
 import { AllGroupDiscounts } from '../Interfaces/allgroupdiscounts';
-import { BizoimGviaResponse, ByDate, DebtSummedPerAgentAndClient } from '../Interfaces/reports';
+import { BizoimGviaResponse, ByDate, ClientWalkOrder, ClientWalkOrderPatchBody, ClientWalkOrderPossibleDays, DebtSummedPerAgentAndClient, TDashDocSub } from '../Interfaces/reports';
 import {
+	LikutConcentratedLine,
 	LikutFinishBodyNewRoutes,
+	LikutFinishNewRoutesPossibleEndpointsMode,
 	LikutKabalaMainSQL,
 	LikutKabalaSubSQL,
 	LikutMainSQL,
@@ -49,43 +58,67 @@ import {
 	LikutSubSQL,
 	LikutUsers,
 	LStatuses,
+	LStatusesDict,
 	MekabelWarehouse,
 } from '../Interfaces/likut';
 import {
 	AdminAgentsSalesSecond,
 	AdminAgentsSalesThird,
 	AgentGoals,
+	AgentPerDayWithSingleDay,
 	BIReports,
+	ClientExtraData,
 	GetAllPrices,
+	OpenOrdersResponse,
 	ProductCommentSelect,
 	Reasons,
 	SeeOneHov,
 	TDataOneStringTeuda,
 	TeudaFromAllTeudot,
+	TeudotHistoryResponse,
 	TotalAgentPerDay,
+	VanSalePrintHistory,
+	VisitClient,
 	VisitsPlannedVsUnplanned,
+	YaadGvia,
 } from '../Interfaces/SQL-reports-responses';
 import { DeviceInfoService } from './device-info.service';
-import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.component';
+import { SubAppModes } from '../components/likut-clients/likut-clients.component';
 import { SecondGroup } from '../Interfaces/groups';
 import { StorageService, TDB_KEYS, TLS_KEYS } from './storage.service';
 import { AllOrder } from '../Interfaces/all-products';
+import { Receipt, ReceiptForGvia } from '../Interfaces/receipt';
+import { decompress } from 'lz-string';
+import { createEmptyMsSQLResponse } from '../Utility/functions';
+import { Teuda } from '../Interfaces/teuda';
+import { Product2 } from '../Interfaces/all-products';
+import { DailyOrder } from '../Interfaces/order';
+import { MFAResponse, MFA_BYPASS_PASSWORD } from '../Interfaces/MFA-responses';
+import { FormattedLog } from '../Utility/FormattedConsole';
+import { Gvia } from './agent-gvia.service';
+import { SinonFakeTimersConfig } from 'cypress/types/sinon';
+import { LikutSfiraPayload } from '@interfaces/likut-sfira';
 
-export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
+type RequestArguementsWithBody = { path: string; body: Record<string, any>; params?: HttpParams };
+type RequestArguementsWithoutBody = { path: string; params?: HttpParams };
+
+type RequestArguements = ({ method: 'get' | 'delete' } & RequestArguementsWithoutBody) | ({ method: 'post' | 'put' | 'patch' } & RequestArguementsWithBody);
 
 @Injectable({
 	providedIn: 'root',
 })
 export class StoreService {
-	constructor(private http: HttpClient, private _storage: StorageService) {
+	private http = inject(HttpClient);
+	private _storage = inject(StorageService);
+
+	constructor() {
 		this.updateCustomerState();
 	}
 
 	UserNameConnected;
-	UserIdConnected;
 	AgentIdConnected;
 
-	OneClientInfo = null;
+	OneClientInfo: AllClients = null;
 	DocTypeName = null;
 	DocType: number | null = null;
 	DocTypeShrion = null;
@@ -135,7 +168,8 @@ export class StoreService {
 
 	OrderInProcess = false;
 
-	VersionNumber = 'V646.5';
+	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
+	VersionNumber = 'V669.4';
 
 	SaveTeudotDohot = null;
 
@@ -175,15 +209,16 @@ export class StoreService {
 	AutoMoveHovot: 0 | 1 = 0;
 	AutoMoveAgentOrders: 0 | 1 = 0;
 
-	// V_AllProducts2Comp
+	// specpriceall
 	// go to only if offline
-	AllProductsInfo = null;
+	V_AllProducts2CompWithNumOfTimes = null;
 
-	AllProductsPricess = null;
-	ProductCompany = null;
+	V_AllProducts2CompWithoutNumOfTimesSpecialPrices = null;
+	AllProductsFromLocalStorage = null;
+	AllProductsFromLocalStorageDictionaryByProductID = null;
 
 	BackToProductsFromTeuda = null;
-
+	BackToProductsOnlineStatus = null;
 	BackToProductsFromTeudaSectionName = null;
 
 	//CustNum From Users table, not CustomerInformation
@@ -221,6 +256,9 @@ export class StoreService {
 	isLocalhost = location.href.includes('localhost');
 
 	environmentApiUrl = window.location.href.split(':')[0] == 'http' && !this.isLocalhost ? environment.HTTP.api_url : environment.HTTPS.api_url;
+	environmentMockApiUrl = environment.HTTP.api_url;
+
+	isDevelopment = environment.development;
 
 	isOnline = true;
 	onlineObs$: Observable<Event>;
@@ -244,6 +282,9 @@ export class StoreService {
 	performance = [];
 
 	allSpecials: Special[] = [];
+	allFatherSpecials: SpecialsFather[] = [];
+	allSonSpecials: SpecialsSon[] = [];
+	specialsFatherSonGrouped: SpecialsFatherSonObj = {};
 
 	blockPaths = {};
 
@@ -262,19 +303,73 @@ export class StoreService {
 	copyOfAllClientsFromDohotLekohotHovotAdmin;
 
 	allOpenOrders: Record<string, any[]> = {};
+	allClientsFromDohotLekohotHovotAdminSet = new Set<string>();
 
-	get = <TResponse = void>(path: string, params = new HttpParams()) => this.http.get<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
+	clientRemarks: Record<string, string>;
+	openRemarksOnClientCardEntry = false;
 
-	delete = <TResponse = void>(path: string, params = new HttpParams()) => this.http.delete<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, { params });
+	mfaInfo = {
+		customerNumber: '',
+		agent: '',
+		mobilityPassword: '',
+	};
 
-	post = <TResponse = void>(path: string, body: Record<string, any>) => this.http.post<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
+	// TODO implement this
+	DailyOrder$ = new BehaviorSubject<DailyOrder[][]>(localStorage.getItem('DailyOrder') ? (JSON.parse(localStorage.getItem('DailyOrder')) as { Order: DailyOrder[] }[]).map(order => order.Order) : []);
+	clientWithOrderToday$ = this.DailyOrder$.pipe(
+		map(orders =>
+			orders.reduce((acc, order) => {
+				acc[order[0].Client_Name] = true;
+				return acc;
+			}, {}),
+		),
+	); //map to clientIDs record;
 
-	put = <TResponse = void>(path: string, body: Record<string, any>) => this.http.put<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
+	canLeaveTeudaPage = true;
 
-	patch = <TResponse = void>(path: string, body: Record<string, any>) => this.http.patch<ResponseFromExpress<TResponse>>(`${this.CustomerInformation.CustServer}/${path}`, body);
+	adminReportsAvailable = {
+		agentSalesProductsQuantitiesDates: null,
+		agentSalesOrdersQuantitiesDates: null,
+		brandsTablesAndQuery: null,
+		invoiceQuery: null,
+		undeliveredEndpoint: null,
+		allocations: null,
+		alerts: null,
+		concentratedSales: null,
+		yaadGvia: null,
+		specials: null,
+		clientWalkOrder: null,
+		notFulfilled: null,
+	};
 
-	//===========================================================================================================================================>
-	//Email
+	// TODO keep state in service instead of fetching again every entry
+	hasGetAgentOrdersNextQuery: boolean | null = null;
+
+	get = <T = any>(path: string, params = new HttpParams()) => this.http.get<ResponseFromExpress<T>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, { params });
+
+	delete = <T = any>(path: string, params = new HttpParams()) =>
+		this.http.delete<ResponseFromExpress<T>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, { params });
+
+	post = <T = any>(path: string, body: Record<string, any>, params = new HttpParams()) =>
+		this.http.post<ResponseFromExpress<T>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, body, { params });
+
+	put = <T = any>(path: string, body: Record<string, any>, params = new HttpParams()) =>
+		this.http.put<ResponseFromExpress<T>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, body, { params });
+
+	patch = <T = any>(path: string, body: Record<string, any>, params = new HttpParams()) =>
+		this.http.patch<ResponseFromExpress<T>>(`${this.CustomerInformation.CustServer}/${path[0] === '/' ? path.slice(1) : path}`, body, { params });
+
+	getMock = <T = any>(path: string, params = new HttpParams()) => {
+		FormattedLog.log({ area: 'StoreService', message: `Mock API call to ${path}/mock` });
+		return this.http.get<ResponseFromExpress<T>>(`${this.environmentMockApiUrl}/${(path[0] === '/' ? path.slice(1) : path) + '/mock'}`, { params });
+	};
+
+	postMock = <T = any>(path: string, body: Record<string, any>, params = new HttpParams()) => {
+		FormattedLog.log({ area: 'StoreService', message: `Mock API call to ${path}/mock` });
+		return this.http.post<ResponseFromExpress<T>>(`${this.environmentMockApiUrl}/${(path[0] === '/' ? path.slice(1) : path) + '/mock'}`, body, { params });
+	};
+
+	// Unused
 	Email(body) {
 		return this.http.post(this.environmentApiUrl + '/Email', body, {
 			headers: { 'Content-type': 'application/json' },
@@ -284,7 +379,8 @@ export class StoreService {
 	//===========================================================================================================================================>
 
 	isConnectionFastEnough() {
-		return (window && window?.navigator && window.navigator['connection'] && window.navigator['connection']['downlink'] && window.navigator['connection']['downlink'] > 0.5) ?? true;
+		const downlink = window.navigator.connection?.['downlink'];
+		return downlink == null ? downlink > 0.5 : true;
 	}
 
 	roundNumberTo2Decimals(num: number | string) {
@@ -310,15 +406,36 @@ export class StoreService {
 	////////////////////////////////
 	//check CustNum User (0) ---> (בדיקת מספר חברה בשרת מוביליטי)
 
-	GetCustInfo(CustomerNumber) {
-		return this.http.get<ResponseFromExpress<CustomerInformation>>(this.environmentApiUrl + '/mobility/custinfo/' + CustomerNumber);
+	GetCustInfo(options: { CustomerNumber: string; agent?: string; mobilityPassword?: string; bypassMFA?: boolean }) {
+		const { CustomerNumber, agent, mobilityPassword, bypassMFA } = options;
+		let params = new HttpParams();
+		if (agent) {
+			params = params.set('agent', agent);
+		}
+		if (mobilityPassword) {
+			params = params.set('mobilityPassword', mobilityPassword);
+		}
+		if (bypassMFA) {
+			params = params.set('bypassMFA', MFA_BYPASS_PASSWORD);
+		}
+		return this.http.get<ResponseFromExpress<CustomerInformation> | { success: true }>(this.environmentApiUrl + '/mobility/custinfo/' + CustomerNumber, { params });
 
 		// return this.http.get("https://webclient.mobilityltd.net:3000"+'/mobility/custinfo/'+CustomerNumber)
+	}
+
+	loginWithMFA(body: { custnum: string; agent: string; mobilityPassword: string; mfaPassword: string }) {
+		const { agent, mobilityPassword, custnum, mfaPassword } = body;
+
+		let params = new HttpParams().set('agent', agent).set('mobilityPassword', mobilityPassword).set('mfaPassword', mfaPassword).set('custnum', custnum);
+
+		return this.http.get<MFAResponse>(this.environmentApiUrl + '/mobility/mfa/login', { params });
 	}
 
 	//Login User (1) ---> (התחברות למערכת)
 
 	loginService(UserName, Password) {
+		if (UserName) UserName = encodeURIComponent(UserName);
+		if (Password) Password = encodeURIComponent(Password);
 		return this.get<LoginUser>(`mobil/user/login/${UserName}/${Password}`);
 	}
 
@@ -339,6 +456,15 @@ export class StoreService {
 			headers: { 'Content-type': 'application/json' },
 			responseType: 'text',
 		});
+	}
+
+	forceDisconnectUserNextUpdate(AgentID: string) {
+		return this.patch('mobil/user/force-disconnect', { AgentID });
+	}
+
+	checkCurrentLoggedStatusForUser(AgentID: string) {
+		// return this.get<{ Logged: '0' | '1' | '2' }>(`mobil/user/logged-status/${AgentID}`);
+		return this.http.get<ResponseFromExpress<{ Logged: '0' | '1' | '2' }>>(this.CustomerInformation.CustServer + `/mobil/user/logged-status/${AgentID}`, { observe: 'response' });
 	}
 
 	// change password
@@ -362,7 +488,7 @@ export class StoreService {
 		return this.get<AllProducts>(`mobil/user/allproducts/${this.AgentIdConnected}`);
 	}
 
-	getAllProductsWithoutAgent(mode: TruckOrLikutModes) {
+	getAllProductsWithoutAgent(mode: SubAppModes) {
 		return this.get<AllProductsLikut>(`mobil/${mode}/all-products`);
 	}
 
@@ -370,11 +496,13 @@ export class StoreService {
 		return this.get<AllProductsPricess>(`mobil/user/allproductspricessnew/${this.AgentIdConnected}`);
 	}
 
+	GetAllDoctypesDefinitions() {
+		return this.get<DocTypeDefinitions>('mobil/user/docstype');
+	}
 	//GetAllClientChoosenDebt (11) ---> (טבלת מספר תעודות חובות)
 
 	GetOneClientInfoDebt(ClientId) {
 		ClientId = encodeURIComponent(ClientId);
-
 		return this.get<AllDebts>(`mobil/user/clients/one/debt/${ClientId}/${this.AgentIdConnected}/${this.OneClientInfo.company}`);
 	}
 
@@ -384,10 +512,19 @@ export class StoreService {
 
 	//GetAllClientChoosenDebtEachDebt (12) ---> (טבלת חוב לכל תעודת חוב לפי מספר תעודה)
 
-	SeeOneHovTeudaService(ClientId, DocDocNum, agent = this.AgentIdConnected, doctype?, company = this.OneClientInfo?.company || 1) {
+	SeeOneHovTeudaService(input: { ClientId: string; DocDocNum: string; agent?: string; doctype?: number; company?: number; ignoreClientId?: boolean }) {
+		let params = new HttpParams();
+
+		let { DocDocNum, agent, doctype, company, ignoreClientId, ClientId } = input;
+
+		agent ??= this.AgentIdConnected;
+		company ??= this.OneClientInfo.company || 1;
+
 		ClientId = encodeURIComponent(ClientId);
 
-		let params = new HttpParams();
+		// if (ignoreClientId) {
+		// 	params = params.set('ignoreClientId', 'true');
+		// }
 
 		if (doctype) {
 			params = params.set('DocDocType', doctype);
@@ -442,7 +579,6 @@ export class StoreService {
 		const { agent, client, company } = options;
 
 		return this.get<GetAllPrices>(`mobil/user/specprice/${client}/${agent}/${company}`);
-		// .pipe(timeout(10),catchError(e=>of(new HttpErrorResponse({error:'not found',status:404}))))
 	}
 
 	// מוצרי לקוחות
@@ -512,11 +648,13 @@ export class StoreService {
 	//mlay refresh  (28) ---> ( רענון מלאי  )
 
 	RefreshMlayService() {
-		return this.http.get<ResponseFromExpress<MlayRes>>(this.CustomerInformation.CustServer + '/mobil/user/mlay/' + this.OneClientInfo.company);
+		const params = new HttpParams().set('agent', this.AgentIdConnected);
+		return this.get<MlayRes>(`mobil/user/mlay/${this.OneClientInfo.company}`, params);
 	}
 
 	RefreshMlayServiceDefault1() {
-		return this.http.get<ResponseFromExpress<MlayRes>>(this.CustomerInformation.CustServer + '/mobil/user/mlay/' + 1);
+		const params = new HttpParams().set('agent', this.AgentIdConnected);
+		return this.get<MlayRes>(`mobil/user/mlay/1`, params);
 	}
 	getStockFromStockTable() {
 		return this.get<StockOriginal>('mobil/user/mlay-original');
@@ -530,6 +668,14 @@ export class StoreService {
 	getItemPacks() {
 		return this.get<ItemPacks>(`mobil/user/itempacks/`);
 	}
+
+	getRallyanceReclamationReasons() {
+		return this.get<RallyanceReclamationReasons>(`mobil/reclamation-rallyance/reasons`);
+	}
+
+	submitRallyanceReclamationAgent(body: RallyanceReclamationNewReclamationBody) {
+		return this.post(`mobil/reclamation-rallyance`, body);
+	}
 	//Get Historya Parit(29) ---> ( היסטוריה פריט)
 
 	GetAllHistoryaParitClientService(ProductId) {
@@ -541,7 +687,7 @@ export class StoreService {
 	}
 	//get bizoim(30) ---> (ביצועים סוכן)
 
-	GetBizoim(cm = 1) {
+	GetBizoim() {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimmonths/' + this.AgentIdConnected);
 	}
 
@@ -578,6 +724,33 @@ export class StoreService {
 
 	getGoalsClients(cm = 1) {
 		return this.http.get<ResponseFromExpress<ClientGoals>>(this.CustomerInformation.CustServer + '/mobil/admin/get-goals-clients/' + cm);
+	}
+
+	getGoalsClientsWithGroups(cm = 1) {
+		return this.http.get<ResponseFromExpress<ClientGoalsWithGroups>>(this.CustomerInformation.CustServer + '/mobil/admin/get-goals-clients/' + cm);
+	}
+
+	getGoalsGroups(agent = '', cm = 1) {
+		let path = 'mobil/goals/groups';
+		if (agent) {
+			path += `/${agent}`;
+		}
+		if (this.isDevelopment) {
+			return this.getMock<GroupGoals>(path);
+		}
+		return this.get<GroupGoals>(path);
+	}
+
+	// not implemented
+	getGoalsGroupsCustomAgents(agents, cm = 1) {
+		if (this.isDevelopment) {
+			return this.postMock<GroupGoals>(`mobil/goals/groups`, { agents });
+		}
+		return this.post<GroupGoalsUpdated>(`mobil/goals/groups`, { agents });
+	}
+
+	updateGroupGoals({ changesArray, GroupId, AgentId }: { changesArray: any[]; GroupId: string; AgentId: string }) {
+		return this.patch<GroupGoals>(`mobil/goals/groups/${AgentId}/${GroupId}`, { changesArray });
 	}
 
 	//get bizoim lekohot each(32) ---> ( כל אחד ביצועים לקוחות)
@@ -640,11 +813,9 @@ export class StoreService {
 		Company,
 		AgentId = this.AgentIdConnected,
 	) {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/teudahistory/' + docParams.DocDocNum.replace(/\s/g, '') + '/' + Company + '/' + AgentId, {
-			params: {
-				DocDocType: docParams.DocDocType,
-			},
-		});
+		let params = new HttpParams();
+		params = params.set('DocDocType', docParams.DocDocType);
+		return this.get<MismachimEach>('mobil/user/teudahistory/' + docParams.DocDocNum.replace(/\s/g, '') + '/' + Company + '/' + AgentId, params);
 	}
 
 	//changed admin true (36) ---> (הוספת מנהל דשבורד)
@@ -739,7 +910,7 @@ export class StoreService {
 	GetAllTeudotAdmin(Company, agents = []) {
 		let params = new HttpParams({ fromObject: { agents } });
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/adminhistory/' + Company, {
+		return this.http.get<ResponseFromExpress<TeudotHistoryResponse>>(this.CustomerInformation.CustServer + '/mobil/user/adminhistory/' + Company, {
 			...params,
 			reportProgress: true,
 		});
@@ -786,7 +957,7 @@ export class StoreService {
 	}
 	//ADMIN see agents per days  (48) ---> (הזמנות סוכן מנהל)
 
-	GetAgentsList(agents = []) {
+	getTotalForAgentPerDay(agents = []) {
 		const params = new HttpParams({ fromObject: { agents } });
 
 		return this.get<TotalAgentPerDay>('mobil/client/adminseetotalagentsperday', params);
@@ -798,8 +969,8 @@ export class StoreService {
 	}
 	//ADMIN see agents per days one agent one date  (50) ---> (שלב 3 הזמנות סוכן מנהל)
 
-	GetOneAzmanaAgentAdmonDateService(tn) {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/oneazamana/' + tn);
+	GetOneAzmanaAgentAdmonDateService(tn: string) {
+		return this.get<AgentPerDayWithSingleDay>('mobil/client/oneazamana/' + tn);
 	}
 	//ADMIN get products (51) ---> (מנהל - מוצרים)
 
@@ -825,7 +996,15 @@ export class StoreService {
 
 		ProductId = encodeURIComponent(ProductId);
 
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/productteudaadmin/' + ProductId + '/' + ClientId);
+		return this.get<TDashDocSub>(`mobil/productteudaadmin/${ProductId}/${ClientId}`);
+	}
+
+	GetProductTeudaServiceFromTeudaTable(ProductId, ClientId) {
+		ClientId = encodeURIComponent(ClientId);
+
+		ProductId = encodeURIComponent(ProductId);
+
+		return this.get<TeudaFromAllTeudot>(`mobil/productteudaadmin-teuda/${ProductId}/${ClientId}`);
 	}
 	//ADMIN get products teuda (54) ---> (ביקורים מנהל)
 
@@ -833,8 +1012,8 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/bikoradmin');
 	}
 
-	GetAllReportsAdminnew() {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/abikoradminnew');
+	allVisitsAdmin() {
+		return this.get<VisitClient>('/mobil/abikoradminnew');
 	}
 
 	//ADMIN get products teuda (55) ---> (ביקורים סוכן)
@@ -874,7 +1053,7 @@ export class StoreService {
 	}
 	//get Hearot teuda (58) ---> (הערות תעודה)
 	GetHearotForTeuda() {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/hearotforteuda');
+		return this.get<HearotHeadForTeuda>('mobil/hearotforteuda');
 	}
 	//get hovot by month and year  (59) ---> ( חובות שנה חודש)
 
@@ -902,6 +1081,15 @@ export class StoreService {
 
 		return this.get<ProductCommentSelect>(`mobil/hearotforparit/${this.OneClientInfo.company}/${this.AgentIdConnected}/${ProductId}`);
 	}
+
+	getClientExtraData(options: { clientid: string; agentid?: string; company?: number }) {
+		const clientid = encodeURIComponent(options.clientid);
+		const agentid = options.agentid || this.AgentIdConnected;
+		const company = options.company || this.OneClientInfo.company || 1;
+
+		return this.get<ClientExtraData>(`mobil/user/clientcomments/${clientid}/${agentid}/${company}`);
+	}
+
 	//headers type dohot for agent (61) ---> (כותרות דוחות לסוכן)
 
 	DinamicDohotFirst() {
@@ -935,6 +1123,10 @@ export class StoreService {
 	//prices(66) ---> (מסלולים)
 	GetMaslol() {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/maslol/' + this.AgentIdConnected);
+	}
+
+	insertNewMaslol(body: Partial<Activities>) {
+		return this.post(`mobil/maslol/${body.OwnerAgentID}`, body);
 	}
 	// =====> הנחות קבוצתיות לפי חברה
 
@@ -975,6 +1167,11 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/agentsforadmin/' + this.AgentIdConnected);
 	}
 
+	getYaadGvia({ onlyAgent }: { onlyAgent?: boolean } = {}) {
+		const endpoint = `mobil/reports/get-yaad-gvia`;
+		return this.get<YaadGvia>(`${endpoint}/${onlyAgent ? this.AgentIdConnected : 'admin'}`);
+	}
+
 	getB2BOnlyOrders() {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/b2b-orders/' + this.AgentIdConnected);
 	}
@@ -1007,7 +1204,7 @@ export class StoreService {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/dohot-agent-division-sales/${this.AgentIdConnected}/${this.CompanyNum || 1}`);
 	}
 
-	getAgentsGoals(agents = [], cm = 0) {
+	getAgentsGoals(agents = [], cm: number | number[] = 0) {
 		const params = new HttpParams({ fromObject: { agents, cm } });
 
 		return this.get<AgentGoals>(`mobil/admin-goals`, params);
@@ -1037,6 +1234,10 @@ export class StoreService {
 		return this.http.post(`${this.CustomerInformation.CustServer}/mobil/does-pdf-exist`, { directory, filename });
 	}
 
+	getAllDuplicateRowsForTeuda({ Client_Id, TeudaNum, AgentId, company, TeudaCreateDate }: { Client_Id: string; TeudaNum: string; AgentId: string; company: number; TeudaCreateDate: string }) {
+		return this.get<MismachimEachDuplicateResponse>(`mobil/teuda/duplicate/${Client_Id}/${TeudaNum}/${AgentId}/${company}/${TeudaCreateDate}`);
+	}
+
 	sendPDFThroughEmail(to, path, filename) {
 		return this.http.post(`${this.CustomerInformation.CustServer}/mobil/send-pdf-email`, { to, path, filename });
 	}
@@ -1057,6 +1258,9 @@ export class StoreService {
 
 	checkIfImageExistInServer(file) {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-image-download/${file}`);
+	}
+	getAllDocMinTeuda(agentid = this.AgentIdConnected) {
+		return this.get<MinDocTeuda>(`mobil/user/min-teuda/${agentid}`);
 	}
 
 	getAgentSalesProductsQuantitiesDates(from?: Date | string, to?: Date | string, agents?: string | string[], groupAgents?: boolean) {
@@ -1084,7 +1288,7 @@ export class StoreService {
 			params['groupAgents'] = true;
 		}
 
-		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-sales`, { params });
+		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-sales?dontTranslateDate=true`, { params });
 	}
 
 	getAgentSalesOrderssQuantitiesDates(from?: Date | string, to?: Date | string, agents?: string | string[], groupAgents?: boolean) {
@@ -1112,7 +1316,7 @@ export class StoreService {
 			params['groupAgents'] = true;
 		}
 
-		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-orders`, { params });
+		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-orders?dontTranslateDate=true`, { params });
 	}
 
 	getAgentSalesProductsQuantitiesDatesSpecificProduct(productid: string, from?: Date | string, to?: Date | string, agents?: string | string[]) {
@@ -1136,7 +1340,58 @@ export class StoreService {
 			params['agents'] = agents;
 		}
 
-		return this.http.get<ResponseFromExpress<BizoimClientResponse>>(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-sales/${productid}`, { params });
+		return this.http.get<ResponseFromExpress<BizoimClientResponse>>(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-sales/${productid}?dontTranslateDate=true`, { params });
+	}
+
+	getAgentSalesOrdersProductsQuantitiesDatesSpecificProduct(productid: string, from?: Date | string, to?: Date | string, agents?: string | string[]) {
+		const params: Partial<getAgentSalesProductsQuantitiesDatesBody> = {};
+
+		if (from) {
+			if (from instanceof Date) {
+				from = from.toISOString();
+			}
+			params['from'] = from;
+		}
+
+		if (to) {
+			if (to instanceof Date) {
+				to = to.toISOString();
+			}
+			params['to'] = to;
+		}
+
+		if (agents) {
+			params['agents'] = agents;
+		}
+
+		return this.http.get<ResponseFromExpress<BizoimClientResponse>>(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-orders/${productid}?dontTranslateDate=true`, { params });
+	}
+
+	getAgentSalesOrdersProductsQuantitiesDatesSpecificProductSpecificClient(productid: string, clientid: string, from?: Date | string, to?: Date | string, agents?: string | string[]) {
+		clientid = encodeURIComponent(clientid);
+
+		productid = encodeURIComponent(productid);
+		const params: Partial<getAgentSalesProductsQuantitiesDatesBody> = {};
+
+		if (from) {
+			if (from instanceof Date) {
+				from = from.toISOString();
+			}
+			params['from'] = from;
+		}
+
+		if (to) {
+			if (to instanceof Date) {
+				to = to.toISOString();
+			}
+			params['to'] = to;
+		}
+
+		if (agents) {
+			params['agents'] = agents;
+		}
+
+		return this.http.get<ResponseFromExpress<TDashDocSub>>(`${this.CustomerInformation.CustServer}/mobil/reports/get-agent-orders/${productid}/${clientid}?dontTranslateDate=true`, { params });
 	}
 
 	getAgentSalesProductsQuantitiesDatesConcentrated(from?: Date | string, to?: Date | string, agents?: string | string[], groupAgents?: boolean) {
@@ -1165,6 +1420,36 @@ export class StoreService {
 		}
 
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-concentrated-sales-per-agents`, { params });
+	}
+
+	getAgentSalesProductsQuantitiesDatesConcentratedByProduct(clientID: string, options: { from?: Date | string; to?: Date | string; agents?: string | string[]; groupAgents?: boolean } = {}) {
+		const client = encodeURIComponent(clientID);
+		let { from, to, agents, groupAgents } = options;
+		let params = new HttpParams();
+
+		if (from) {
+			if (from instanceof Date) {
+				from = from.toISOString();
+			}
+			params = params.set('from', from);
+		}
+
+		if (to) {
+			if (to instanceof Date) {
+				to = to.toISOString();
+			}
+			params = params.set('to', to);
+		}
+
+		if (agents) {
+			params = params.set('agents', Array.isArray(agents) ? agents.join(',') : agents);
+		}
+
+		if (groupAgents) {
+			params = params.set('groupAgents', 'true');
+		}
+
+		return this.get<BizoimConcentratedClients>(`mobil/reports/get-concentrated-sales-per-agents/${client}`, params);
 	}
 
 	handleGetReasonsOfSelectForReclamation() {
@@ -1247,19 +1532,29 @@ export class StoreService {
 	}
 
 	getSalesVsReturnsPerAgentPerClientAdmin(agentcode, yy, clientid) {
+		clientid = encodeURIComponent(clientid);
 		const params = { company: this.CompanyNum || 1, agentcode, yy, clientid };
 
 		return this.http.get<ResponseFromExpress<SalesVsReturns.PerClient>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns/agent/clients`, { params });
 	}
 
 	getSalesVsReturnsPerAgentPerClientMonthAdmin(agentcode, yy, clientid, mm) {
+		clientid = encodeURIComponent(clientid);
 		const params = { company: this.CompanyNum || 1, agentcode, yy, clientid, mm };
 
 		return this.http.get<ResponseFromExpress<SalesVsReturns.PerMonth>>(`${this.CustomerInformation.CustServer}/mobil/reports/admin/sales-vs-returns/agent/clients/month`, { params });
 	}
 
 	getAllSpecials() {
-		return this.http.get<ResponseFromExpress<Special>>(`${this.CustomerInformation.CustServer}/mobil/get-specials/all`);
+		return this.get<Special>(`mobil/get-specials/all`);
+	}
+
+	getAllFatherSpecials() {
+		return this.get<SpecialsFather>(`mobil/get-specials/father`);
+	}
+
+	getAllSonSpecials() {
+		return this.get<SpecialsSon>(`mobil/get-specials/son`);
 	}
 
 	postNewSpecial(body: specialPostBody[]) {
@@ -1288,7 +1583,7 @@ export class StoreService {
 	}
 
 	getDocSpecialProducts(agent = this.AgentIdConnected, company = this.CompanyNum) {
-		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-products/doc-special/${agent}/${company}`);
+		return this.get<DocSpecialProduct>(`mobil/get-products/doc-special/${agent}/${company}`);
 	}
 
 	// Tzur agencies (צור סוכנויות) allocations הקצאות סוכן
@@ -1312,10 +1607,14 @@ export class StoreService {
 		return this.patch<AlertInDatabase>(`mobil/alerts/${id}`, body);
 	}
 
-	getAgentGvia<T = void>(AgentId = this.AgentIdConnected, Company = 1) {
+	getAgentGvia(AgentId = this.AgentIdConnected, Company = 1) {
 		const params = new HttpParams({ fromObject: { Company, AgentId } });
 
-		return this.get<T>(`mobil/debt/agent-gvia`, params);
+		if (this.isDevelopment) {
+			return this.getMock<Gvia>(`mobil/debt/agent-gvia`, params);
+		}
+
+		return this.get<Gvia>(`mobil/debt/agent-gvia`, params);
 	}
 
 	getAllTeudotForLikutNewRoute(args: { role: 'melaket' | 'checker'; assigned: boolean }) {
@@ -1333,14 +1632,24 @@ export class StoreService {
 			endpoint += '-only-assigned/' + this.AgentIdConnected;
 		}
 
+		// if (this.isDevelopment) {
+		// 	return this.getMock<LikutMainSQL>(endpoint);
+		// }
+
 		return this.get<LikutMainSQL>(endpoint);
 	}
 
-	getAllTeudotForLikutMekabel(args: { role: 'mekabel' }) {
+	getAllTeudotForLikutMekabel(args: { role: 'mekabel'; mode: 'orders' | 'returns' }) {
 		let endpoint = 'mobil/likut';
 
 		if (args.role === 'mekabel') {
 			endpoint += '/get-all-for-mekabel';
+			if (args.mode === 'orders') {
+				endpoint += '-orders';
+			}
+			if (args.mode === 'returns') {
+				endpoint += '-returns';
+			}
 		}
 
 		return this.get<LikutKabalaMainSQL>(endpoint);
@@ -1384,11 +1693,25 @@ export class StoreService {
 		return this.post<LikutKabalaMainSQL>(endpoint, body);
 	}
 
-	finishAndSendLikutNewRoute(body: LikutFinishBodyNewRoutes[]) {
-		if (body.filter(row => row.table === 'sub' && row.LStatus === LStatuses.isDuplicated).length) {
-			return this.patch(`mobil/likut/finish-task-as-melaket-with-added-products`, body);
+	finishAndSendLikutNewRoute(body: LikutFinishBodyNewRoutes[], forceMode: LikutFinishNewRoutesPossibleEndpointsMode | null = null) {
+		//likut-scan
+
+		switch (forceMode) {
+			case 'melaketScans':
+				return this.post(`mobil/likut/finish-task-as-melaket-scans-table`, body);
+			case 'melaketAdded':
+				return this.patch(`mobil/likut/finish-task-as-melaket-with-added-products`, body);
+			case 'melakerOrChecker':
+				return this.patch(`mobil/likut/finish-task-as-melaket-or-checker`, body);
+			default:
+				if (body.filter(row => row.table === 'scans').length) {
+					return this.post(`mobil/likut/finish-task-as-melaket-scans-table`, body);
+				}
+				if (body.filter(row => row.table === 'sub' && 'LStatus' in row && row.LStatus === LStatusesDict.manuallyAdded).length) {
+					return this.patch(`mobil/likut/finish-task-as-melaket-with-added-products`, body);
+				}
+				return this.patch(`mobil/likut/finish-task-as-melaket-or-checker`, body);
 		}
-		return this.patch(`mobil/likut/finish-task-as-melaket-or-checker`, body);
 	}
 
 	finishAndSendLikutMekabel(body: LikutMekabelFinishBody[]) {
@@ -1399,15 +1722,25 @@ export class StoreService {
 		return this.post(`mobil/likut/finish-task-as-mekabel-new-task`, body);
 	}
 
+	finishAndSendLikutSfira(body: LikutSfiraPayload[]) {
+		return this.post(`mobil/likut/finish-likut-sfira`, body);
+	}
 	getLikutMekabelByTeudaNumSub(input: { TeudaNum: string; TeudaType: number }) {
 		const { TeudaNum, TeudaType } = input;
 		return this.post<LikutKabalaSubSQL>(`mobil/likut/get-all-sub-for-mekabel`, { TeudaNum, TeudaType });
 	}
 	getLikutByTeudaNumSub(TeudaNum: string[]) {
+		// if (this.isDevelopment) {
+		// 	return this.postMock<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
+		// }
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
 	}
 
-	getAllForLikutReport(mode: 'all' | 'all-history' | 'all-after-checker' | 'unassigned' | 'not-fulfilled' | 'no-status') {
+	getLikutByTeudaNumSubHistory(TeudaNum: string[]) {
+		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub-history`, { TeudaNum });
+	}
+
+	getAllForLikutReport(mode: 'all' | 'all-history' | 'all-after-checker' | 'unassigned' | 'not-fulfilled' | 'no-status' | 'veterinary') {
 		let base = 'mobil/likut/get-main';
 		switch (mode) {
 			case 'all':
@@ -1422,9 +1755,22 @@ export class StoreService {
 				return this.get<LikutMainSQL>(`${base}-for-not-fulfilled`);
 			case 'no-status':
 				return this.get<LikutMainSQL>(`${base}-no-status-for-activate-likut`);
+			case 'veterinary':
+				return this.get<LikutMainSQL>(`${base.slice(0, -5)}-all-veterinary-main`);
 
 			default:
 				return this.get<LikutMainSQL>('i should  never be reached');
+		}
+	}
+	getAllForLikutReportSubItems(mode: 'concentrated') {
+		let base = 'mobil/likut/get-sub';
+		switch (mode) {
+			case 'concentrated':
+				return this.get<LikutConcentratedLine>(`${base}-concentrated`);
+
+			default:
+				console.log('i should  never be reached, returning mocked empty response');
+				return of(createEmptyMsSQLResponse<LikutConcentratedLine>());
 		}
 	}
 
@@ -1445,6 +1791,11 @@ export class StoreService {
 
 	assignLikutToUserNewRoute(teudanum: string, user: string) {
 		return this.patch(`mobil/likut/assign-task-in-main-and-sub/${user}/${teudanum}`, {});
+	}
+
+	changeLikutVeterinaryStatus(mode: 'print' | 'madbeka' | 'produce', identifier: number | string) {
+		identifier = encodeURIComponent(identifier.toString());
+		return this.patch(`mobil/likut/change-veterinary-status/${mode}/${identifier}`, {});
 	}
 
 	// getAllLikutUnassigned() {
@@ -1478,12 +1829,51 @@ export class StoreService {
 		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/get-all-receipts/${ClientId}`, { params });
 	}
 
+	getAllVKabalaReceiptsGviaReport() {
+		return this.get<ReceiptForGvia>(`mobil/get-all-receipts/`);
+	}
+
+	getClientWalkOrder(agent: string[] = []) {
+		let params = new HttpParams({ fromObject: { agent } });
+		return this.get<ClientWalkOrder>(`mobil/reports/maslul/client-walk-order`, params);
+	}
+
+	patchClientWalkOrder(body: ClientWalkOrderPatchBody) {
+		return this.patch(`mobil/reports/maslul/client-walk-order`, { ...body, walkOrder: body.WalkOrder });
+	}
+
+	patchMultipleClientWalkOrder(body: { lines: ClientWalkOrderPatchBody[] }) {
+		return this.patch(`mobil/reports/maslul/client-walk-order/multiple`, body);
+	}
+
+	getOpenedOrders(arguements: { agentId?: string; company?: string | number; OrderNum?: string } = {}) {
+		const { agentId, company, OrderNum } = arguements;
+		let params = new HttpParams();
+		let endpoint = 'mobil/reports/not-fulfilled';
+		if (agentId) {
+			params = params.set('agentId', agentId);
+		}
+		if (company) {
+			params = params.set('company', company.toString());
+		}
+		if (OrderNum) {
+			endpoint += `/${OrderNum}`;
+		}
+
+		return this.get<OpenOrdersResponse>(endpoint, params);
+	}
+
 	//=====================================================================================================================================================================================================================================================================>
 	//DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
 	GetTeudotDashbord(agents = []) {
 		const params = new HttpParams({ fromObject: { agents } });
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord', { params });
+	}
+	GetTeudotDashbord2(agents = []) {
+		const params = new HttpParams({ fromObject: { agents } });
+
+		return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord2', { params });
 	}
 
 	getB2BDashboard() {
@@ -1503,8 +1893,32 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/' + TeudaNum);
 	}
 
-	GetTeudotFirst(TeudaNum) {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/dash/' + TeudaNum);
+	GetTeudotEach2(TeudaNum) {
+		return this.http.get(`${this.CustomerInformation.CustServer}/mobil2/${TeudaNum}`);
+	}
+
+	getTeudotEachWithStatus(TeudaNum: string, TeudaStatus: number, checkIfExistsInIndex = false) {
+		let params = new HttpParams();
+		if (checkIfExistsInIndex) {
+			params = params.set('checkIfExistsInIndex', true);
+		}
+		return this.get(`mobil/editteuda/${TeudaNum}/${TeudaStatus}`, params);
+	}
+
+	GetTeudotFirst(body: { TeudaNum: string; statuses?: number[] }) {
+		let params = new HttpParams();
+		if (body.statuses) {
+			params = new HttpParams({ fromObject: { statuses: body.statuses } });
+		}
+		return this.get(`mobil/dash/${body.TeudaNum}`, params);
+	}
+
+	GetTeudotFirst2(body: { TeudaNum: string; statuses?: number[] }) {
+		let params = new HttpParams();
+		if (body.statuses) {
+			params = new HttpParams({ fromObject: { statuses: body.statuses } });
+		}
+		return this.get(`mobil/dash2/${body.TeudaNum}`, params);
 	}
 
 	GetAllAgents(agents = []) {
@@ -1518,14 +1932,37 @@ export class StoreService {
 	}
 
 	postTeudaProductEdits(body) {
-		return this.http.post(this.CustomerInformation.CustServer + '/mobil/Editme', body, {
-			headers: { 'Content-type': 'application/json' },
-			responseType: 'text',
-		});
+		return this.post('mobil/Editme', body);
 	}
 
 	postTeudaStatusChange(value) {
-		return this.http.get(this.CustomerInformation.CustServer + '/mobil/editteudastatus/' + value);
+		return this.get('mobil/editteudastatus/' + value);
+	}
+
+	getAllTeudotForConfirmAdmin() {
+		const statuses = [2, 3];
+		const params = new HttpParams({ fromObject: { statuses } });
+		return this.get(`mobil/edit-teudot/get-with-status/for-admin`, params);
+	}
+
+	getAllTeudotForAgentConfirm(agent = this.AgentIdConnected) {
+		const statuses = [3];
+		const params = new HttpParams({ fromObject: { statuses: statuses.join(',') } });
+		return this.get(`mobil/edit-teudot/get-with-status/for-agent/${agent}`, params);
+	}
+
+	getTotalTeudotNumberForAgentThatNeedsConfirm(agent = this.AgentIdConnected) {
+		const statuses = [3];
+		const params = new HttpParams({ fromObject: { statuses: statuses.join(',') } });
+		return this.get<{ total: number }>(`mobil/edit-teudot/get-with-status/for-agent/${agent}/count`, params);
+	}
+
+	changeTeudotStatusToConfirmed(body: { lines: Array<{ TeudaNum: string; TeudaLineNum: number; UserChange?: string }> }) {
+		return this.patch('mobil/edit-teuda-status-after-confirm/', body);
+	}
+
+	changeTeudaStatusToCustomStatus(body: { lines: { TeudaNum: string; TeudaLineNum: number; TeudaStatus: number; UserChange?: string }[] }) {
+		return this.patch('mobil/edit-teuda/update-to-custom-status', body);
 	}
 
 	postTeudaStatusChangeOnestring(value) {
@@ -1549,7 +1986,40 @@ export class StoreService {
 	}
 
 	permanentlyDeleteTeudaFromBothOneStringAndTeuda(TeudaNum = '', TeudaNewNum = '') {
-		return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-database`, { params: { TeudaNum, TeudaNewNum, checkIfImageExistInServer: true } });
+		return this.http.delete(`${this.CustomerInformation.CustServer}/mobil/delete-teuda-from-database`, { params: { TeudaNum, TeudaNewNum } });
+	}
+
+	getVanSalePrintHistory() {
+		return this.get<VanSalePrintHistory>(`mobil/van-sale/get-pdfs`);
+	}
+
+	getProductsMinimumQuantity(
+		input: {
+			agent?: string | string[];
+			company?: number | number[];
+			client?: string | string[];
+			product?: string | string[];
+			quantity?: number | number[];
+			type?: string;
+			behavior?: string;
+		} = {},
+	) {
+		const params = new HttpParams({ fromObject: input });
+
+		return this.get<ProductsMinimumQuantity>(`mobil/products-minimum-quantity`, params);
+	}
+
+	resetAdminReports() {
+		for (const key in this.adminReportsAvailable) {
+			this.adminReportsAvailable[key] = null;
+		}
+	}
+
+	createAllProductsDictionary() {
+		this.AllProductsFromLocalStorageDictionaryByProductID = this.AllProductsFromLocalStorage.reduce((acc, curr: Product2) => {
+			acc[curr.ProductId] = curr;
+			return acc;
+		}, {});
 	}
 
 	burgerMenu = false;
@@ -1558,6 +2028,14 @@ export class StoreService {
 	burgerMenuNoScroll = false;
 
 	buttonWidth = Math.min(window.innerWidth / 15, 30);
+
+	handlePopulateClientRemarks() {
+		if (this.clientRemarks) return;
+
+		const clientsRemarks = localStorage.getItem('ClientRemarks');
+
+		this.clientRemarks = clientsRemarks ? JSON.parse(decompress(clientsRemarks)) : {};
+	}
 
 	//TODO might be shorter to list the secondary color pages
 
@@ -1601,6 +2079,7 @@ export class StoreService {
 			this.MivzaA =
 			this.HearotHeadForTeuda =
 			this.BackToProductsFromTeuda =
+			this.BackToProductsOnlineStatus =
 			this.BackToProductsFromTeudaSectionName =
 			this.allProductsSearchForTeudaCheck =
 			this.allProductsSearchByDateForSchichim =
@@ -1613,6 +2092,26 @@ export class StoreService {
 		this.AutoMoveHovot = this.NoObligoCheck = this.CheckMinPrice = this.AutoMoveAgentOrders = 0;
 
 		this.HearaNewOrder1 = this.HearaNewOrder2 = this.HearaNewOrder3 = this.HearaNewOrder4 = '';
+
+		if (this.V_AllProducts2CompWithNumOfTimes?.length) {
+			for (const product of this.V_AllProducts2CompWithNumOfTimes) {
+				delete product.hideSingles;
+				delete product.hidePacks;
+			}
+		}
+		if (this.V_AllProducts2CompWithoutNumOfTimesSpecialPrices?.length) {
+			for (const product of this.V_AllProducts2CompWithoutNumOfTimesSpecialPrices) {
+				delete product.hideSingles;
+				delete product.hidePacks;
+			}
+		}
+	}
+
+	cleanupForDoctype() {
+		this.Heara1 = this.Heara2 = this.Heara3 = this.Heara4 = 0;
+		this.NoObligoCheck = this.CheckMinPrice = 0;
+		this.DocType = this.DocTypeName = this.DocTypeShrion = null;
+		this.AllClientsHold = null;
 	}
 
 	cleanupReports() {

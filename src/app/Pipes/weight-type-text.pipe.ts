@@ -4,12 +4,14 @@ import { Product } from '../Interfaces/product';
 const defaultSingle = 'יחידות';
 const alternateSingle = 'משקל';
 const defaultPack = 'אריזות';
+const alternatePack = 'קופסאות';
 
 @Pipe({
 	name: 'weightTypeText',
 })
 export class WeightTypeTextPipe implements PipeTransform {
 	transform(product: Product, quantity: 'single' | 'pack'): string {
+		if (!product) return '';
 		if (quantity === 'single') {
 			if (!('Type' in product)) return defaultSingle;
 			if ('weightMode' in product) {
@@ -17,11 +19,13 @@ export class WeightTypeTextPipe implements PipeTransform {
 				if (product.weightMode === 'weight') return alternateSingle;
 			}
 			const type = product.Type;
-			if (type === 2) {
+			const typeAsString = type.toString();
+			if (typeAsString.includes('2')) {
 				return defaultSingle;
 			}
 
-			if (!product.Type) {
+			// if type is 0
+			if (!type) {
 				return alternateSingle;
 			}
 
@@ -33,9 +37,10 @@ export class WeightTypeTextPipe implements PipeTransform {
 			if (!('Type' in product)) return defaultPack;
 
 			const type = product.Type;
+			const typeAsString = type.toString();
 
-			if (type === 3) {
-				return 'קופסאות';
+			if (typeAsString.includes('3')) {
+				return alternatePack;
 			}
 
 			if (!product.Type || type === 4) {

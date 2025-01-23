@@ -1,3 +1,5 @@
+export type ResponseFromExpress<T> = SQLResponse<T> | SQLError;
+
 export type SQLError = 'ConnectionError' | 'RequestError';
 
 export interface SQLResponse<T> {

@@ -6,6 +6,27 @@ export type TotalAgentPerDay = {
 	cm: number;
 };
 
+export type AgentPerDay = {
+	cl: string;
+	cn: string;
+	sum1: number;
+	tn: string;
+	dn: string;
+};
+
+export type AgentPerDayWithSingleDay = {
+	it: string;
+	itn: string;
+	qt: number;
+	pk: number;
+	unt: number;
+	bns: number;
+	net?: number;
+	prc: number;
+	dsc: number;
+	rem: string;
+};
+
 export type TeudaFromAllTeudot = {
 	TeudaNum: string;
 	TeudaType: number;
@@ -167,7 +188,7 @@ export interface AdminAgentsSalesThird extends AdminAgentsSalesSecond {
 	mm: number;
 }
 
-export interface BIReports extends Record<string, string | number> { }
+export type BIReports = Record<string, string | number>;
 
 export type VisitsPlannedVsUnplanned = {
 	ActivityID: string;
@@ -213,13 +234,208 @@ export type ProductCommentSelect = {
 	rem: string;
 	cm: number;
 	ag: string;
+	teudatype?: number;
 };
 
 export interface Reasons {
-	ag: string
-	cm: string
-	rid: string
-	rds: string
-	pic: number
-	rem: number
+	ag: string;
+	cm: string;
+	rid: string;
+	rds: string;
+	pic: number;
+	rem: number;
 }
+
+export type YaadGvia = {
+	cm: string;
+	agentid: string;
+	yy: number;
+	mm: number;
+	tothov: number;
+	gviathismonth: number;
+	ahuzgvia: number;
+	agentname: string;
+};
+
+export type DailyReportEachTeuda = {
+	Stock: number;
+	ProductId: string;
+	Product_Name: string;
+	Price: number;
+	ItemPack: number;
+	ItemBarcode: string;
+	ItemPicName: string;
+	BD: number;
+	BP: number;
+	BM: number;
+	MinPrice: number;
+	qt: number;
+	BS: number;
+	PKD: number;
+	CPP: number;
+	ChangePrice: number;
+	ChangeDiscount: number;
+	YehidotPrice: number;
+	ArizotPrice: number;
+	TeudaQuantity: number;
+	TeudaPackQuantity: number;
+	TeudaBonusQuantity: number;
+	IfChangePriceOrDisc: number;
+	TeudaBonusPackQuantity: number;
+	TeudaRemark: string;
+	TeudaItemRemark: string;
+	Duplicate: string;
+	DuplicateOrder: string;
+	PermPrice: number;
+	PriceInInput: number;
+	Ptve: string;
+	StatusInsertItem: string;
+	TeudaNum: string;
+	TeudaCreateDate: string;
+	TeudaTotalRow: number;
+	CPPTotalRow: number;
+	TeudaType: number;
+	Client_Id: string;
+	TeudaLineNum: number;
+	ProductName: string;
+	TeudaPrice: number;
+	TeudaItemNetPrice: number;
+	TeudaItemProfit: number;
+	TeudaItemDiscount: number;
+	TeudaTotalSumBrouto: number;
+	TeudaTotalSumBeforeVat: number;
+	TeudaTotalSumVat: number;
+	TeudaTotalSum: number;
+	TeudaProfit: number;
+	TeudaSupplyDate: string;
+	TeudaVat: number;
+	TeudaDiscount: number;
+	TeudaAgent: string;
+	CartId: number;
+	Client_Name: string;
+	Arizot: number;
+	Amount: number;
+	User_Name: string;
+	TeudaStatus: string;
+	PrintStatus: string;
+	EmailStatus: string;
+	CustEmail: string;
+	TeudaNumDupFrom: string;
+	TuedaErpDocNum: string;
+	TeuddaErpErrMessage: string;
+	TeudaRemark1: string;
+	TeudaRemark2: string;
+	TeudaRemark3: string;
+	TeudaRemark4: string;
+	TeudaRemark5: string;
+	TeudaDeliveryAddr: string;
+	TeudaDeliveryCity: string;
+	TeudaRef: string;
+	TeudaCompany: number;
+	TeudaUnitPerPack: number;
+	TotalLines: number;
+	PicName: string;
+	Longitude: string;
+	Latitude: string;
+	TeudaTypeName: string;
+	Tve: string;
+	Sent: string;
+	hasSendDiscount1: boolean;
+	TeudaDate: string;
+};
+
+export type VisitClient = {
+	VisitID: string;
+	ClientID: string;
+	CreateDate: string;
+	ResonID: string;
+	Remark: string;
+	ClientName: string;
+	company: number;
+	Latitude: string;
+	Longitude: string;
+	ResDesc: string;
+	AgentID: string;
+	VisitTimeZone: string;
+	DATAString: string;
+};
+
+export type DashbordTeudot = {
+	TeudaNum: string;
+	TeudaType: number;
+	AgentID: string;
+	TeudaDate: string;
+	Status: number;
+	TeudaStatus: number;
+	Client_Name: string;
+	TeudaTotalSum: number;
+	TotalLines: number;
+	TeudaRemark: string;
+	Company: number;
+	TeudaNewNum: string;
+	TuedaErpDocNum: string;
+	Num1: string;
+	Type1: number;
+	TeudaShowDate: string;
+	TeudaShowTime: string;
+	Color?: string;
+	TeudaProfit?: number;
+	SupplyDate?: string;
+	TeudaSupplyDate?: string;
+	TeudaTypeName?: string;
+	TeudaDeliveryCity?: string;
+	CompanyName?: string;
+	TruckNum?: string;
+	PrintStatus?: number;
+};
+
+export interface ClientExtraData {
+	AgentID: string;
+	ClientID: string;
+	HeadLineStr: string;
+	DataLineStr: string;
+	IfUrl: string;
+	orderby: number;
+	company: number;
+	InternalUrl: string;
+}
+
+export type OpenOrdersResponse = {
+	ClientId: string;
+	ClientName: string;
+	OrderNum: string;
+	OrderType: number;
+	OrderTypeName: string;
+	OrderDate: string;
+	ProductId: string;
+	ProductName: string;
+	Quantitiy: number;
+	Price: number;
+	Discount: number;
+	AgentId: string;
+	Company: string;
+};
+
+export type TeudotHistoryResponse = {
+	AgentId: string;
+	Client_Name: string;
+	dtorder: string;
+	DocRemark: string;
+	DocCustCode: string;
+	DocDocNum: string;
+	DocDocType: number;
+	DocCreateDate: string;
+	DocTotalSum: number;
+	DocTotalSumVat: number;
+	DocSupplyDate: string;
+	Company: number;
+	DocTypeName: string;
+	DocDriver?: string;
+};
+
+export type VanSalePrintHistory = {
+	TeudaNum: string;
+	ClientName: string;
+	PDFDate: string;
+	PDFFile: string;
+};

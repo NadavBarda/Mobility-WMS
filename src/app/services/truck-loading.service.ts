@@ -3,7 +3,7 @@ import { EventEmitter, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { BehaviorSubject, map, Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
-import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.component';
+import { SubAppModes } from '../components/likut-clients/likut-clients.component';
 import {
 	TruckLoadingAssignmentTable,
 	TruckLoadingAssignmentUpdateDate,
@@ -35,15 +35,28 @@ const userAdminToValue = {
 	isTruckDistributionManager: 'podmanager',
 } as const;
 
+export const adminToHebrewName = {
+	maamis: 'מעמיס',
+	nahag: 'נהג',
+	nahagm: 'נהג',
+	nahagmaamis: 'נהג ומעמיס',
+	loadingmanager: 'מנהל העמסה',
+	podmanager: 'מנהל הפצה',
+} as const;
+
 @Injectable({
 	providedIn: 'root',
 })
 export class TruckLoadingService {
 	constructor(private _storage: StorageService, private _ss: StoreService, private _text: TextService, private _truckDistribution: TruckDistributionService) {
 		this.handleTruckLoadingInit();
+		this.Admin &&= this.Admin.toLowerCase() as AdminTypes;
 	}
 
-	truckLoadOpened: { sub: TruckLoadingSubSQL[]; task: TruckLoadingDisplay } = { sub: [], task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '' } };
+	truckLoadOpened: { sub: TruckLoadingSubSQL[]; task: TruckLoadingDisplay } = {
+		sub: [],
+		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '' },
+	};
 
 	Admin: AdminTypes | null = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) as AdminTypes | null;
 
@@ -57,6 +70,7 @@ export class TruckLoadingService {
 		homeScreenAction2: 'התחל הפצה',
 		mainTasks: `משימות העמסה`,
 		teudaName: `תעודת העמסה`,
+		teudaNameGroupB: `תעודת החזרה`,
 		name: {
 			'0': 'שם מעמיס',
 			'1': 'שם הנהג',
@@ -82,6 +96,10 @@ export class TruckLoadingService {
 	howManyPicturesCanAttach = 0;
 	cantStartDistributionIfLoadingNotDone = false;
 
+	parametersRecord = {
+		groupOnlyByDocNum: false,
+	};
+
 	reportsRecord = {
 		truckLoadingAssignment: false,
 		truckDistributionAssignment: false,
@@ -90,13 +108,16 @@ export class TruckLoadingService {
 		truckDistributionMap: false,
 		mobilityDashboard: false,
 		truckDistributionNotSupplied: false,
+		truckDistributionWasSupplied: false,
+		truckDistributionReturns: false,
+		truckDistributionManageDrivers: false,
 	};
 
 	users$ = new BehaviorSubject<TruckLoadingUsers[]>([]);
 	usersForAssignment$ = new BehaviorSubject<TruckLoadingUsers[]>([]);
 
-	taskAssigmentPopupDateChange = new EventEmitter<{ task: TruckLoadingTaskDisplayWithAssignment; newDate: string }>();
-	taskAssigmentPopupAgentChange = new EventEmitter<{ task: TruckLoadingTaskDisplayWithAssignment; newAgent: string }>();
+	taskAssignmentPopupDateChange = new EventEmitter<{ task: TruckLoadingTaskDisplayWithAssignment; newDate: string }>();
+	taskAssignmentPopupAgentChange = new EventEmitter<{ task: TruckLoadingTaskDisplayWithAssignment; newAgent: string }>();
 
 	private readonly pathEntry = 'mobil/truck-loading';
 
@@ -130,6 +151,7 @@ export class TruckLoadingService {
 
 	private updateAdminType() {
 		this.Admin ??= this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) as AdminTypes;
+		this.Admin &&= this.Admin.toLowerCase() as AdminTypes;
 
 		if (!this.Admin) {
 			return;
@@ -170,6 +192,11 @@ export class TruckLoadingService {
 		this.checkAfterScanner = splitParameters.includes('2');
 		this.cantStartDistributionIfLoadingNotDone = splitParameters.includes('3');
 
+		if (this._ss.CustomerInformation.LoadingAndDistribution_GroupByDocNum) {
+			const split = this._ss.CustomerInformation.LoadingAndDistribution_GroupByDocNum.split('_');
+			this.parametersRecord.groupOnlyByDocNum = split.includes('2');
+		}
+
 		if (!this._ss.CustomerInformation.LoadingAndDistribution_Manager_Loading) return;
 		const splitReportsParameters: string[] = this._ss.CustomerInformation.LoadingAndDistribution_Manager_Loading.split('_');
 		this.reportsRecord.truckLoadingPassword = splitReportsParameters.includes('1');
@@ -179,6 +206,9 @@ export class TruckLoadingService {
 		this.reportsRecord.truckDistributionMap = splitReportsParameters.includes('5');
 		this.reportsRecord.mobilityDashboard = splitReportsParameters.includes('6');
 		this.reportsRecord.truckDistributionNotSupplied = splitReportsParameters.includes('7');
+		this.reportsRecord.truckDistributionWasSupplied = splitReportsParameters.includes('8');
+		this.reportsRecord.truckDistributionReturns = splitReportsParameters.includes('9');
+		this.reportsRecord.truckDistributionManageDrivers = splitReportsParameters.includes('10');
 
 		if (!this._ss.CustomerInformation.LoadingAndDistribution_CanAttachPictures) return;
 		this.howManyPicturesCanAttach = +this._ss.CustomerInformation?.LoadingAndDistribution_CanAttachPictures || 0;
@@ -221,7 +251,7 @@ export class TruckLoadingService {
 		this._text.updateTextStore(this.uniqueText);
 	}
 
-	switchTaskAndTeudaNames(mode: TruckOrLikutModes) {
+	switchTaskAndTeudaNames(mode: SubAppModes) {
 		if (mode === 'truck-distribution') {
 			this._truckDistribution.overrideText();
 			return;

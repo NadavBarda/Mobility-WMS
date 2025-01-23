@@ -1,11 +1,12 @@
 export type TruckLoadingPath = 'truck-loading';
+export type TruckModeStatuses = null | '0' | '1' | '2' | '3';
 
 export interface TruckLoadingMainSQL {
 	DocID: string;
 	DocNum: string;
 	OrderNum: string;
 	LoadDate: string | null;
-	LoadingStatus: null | '0' | '1';
+	LoadingStatus: TruckModeStatuses;
 	AssignTo: string | null;
 	SignatureString: string | null;
 	PDFfile: string | null;
@@ -30,12 +31,14 @@ export interface TruckLoadingMainSQL {
 	ImageName4: string | null;
 	TeudaType: number | null;
 	LineNum: number;
+	Company?: number;
+	Color?: string;
 }
 
 export interface TruckLoadingSubSQL {
 	DocNum: string;
 	Barcode: null | string;
-	LoadingStatus: null | '0' | '1';
+	LoadingStatus: TruckModeStatuses;
 	ProductID: null | string;
 	Quantity: null | number;
 	PackQTY: null | number;
@@ -60,9 +63,11 @@ export type TruckLoadingDisplay = {
 	clientid: string;
 	totalRow: number;
 	totalTeudot: number;
-	status: string;
+	status: TruckModeStatuses;
 	address: string;
 	groupB?: boolean;
+	groupC?: boolean;
+	colorForBackground?: string;
 };
 
 export type TruckLoadingTaskDisplayWithAssignment = TruckLoadingDisplay & {
@@ -70,6 +75,11 @@ export type TruckLoadingTaskDisplayWithAssignment = TruckLoadingDisplay & {
 	OpenedBy: string;
 	LoadDate: string;
 	LineNum: number;
+	Extra1?: string;
+	Extra2?: string;
+	Extra3?: string;
+	Extra4?: string;
+	Extra5?: string;
 };
 
 export type TruckLoadingFinishBody = {

@@ -1,5 +1,4 @@
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
@@ -23,9 +22,19 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ClipboardModule } from '@angular/cdk/clipboard';
 import { DragDropModule } from '@angular/cdk/drag-drop';
+import { MatTreeModule } from '@angular/material/tree';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatMenuModule } from '@angular/material/menu';
+import { A11yModule } from '@angular/cdk/a11y';
 
 const modules = [
+	MatMenuModule,
+	MatSlideToggleModule,
+	MatTabsModule,
 	MatProgressSpinnerModule,
+	MatExpansionModule,
 	MatFormFieldModule,
 	MatSelectModule,
 	MatIconModule,
@@ -48,6 +57,8 @@ const modules = [
 	MatTooltipModule,
 	ClipboardModule,
 	DragDropModule,
+	MatTreeModule,
+	A11yModule,
 ];
 
 @NgModule({

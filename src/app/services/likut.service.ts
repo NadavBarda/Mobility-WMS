@@ -1,83 +1,72 @@
-import { EventEmitter, Injectable } from '@angular/core';
+import { EventEmitter, inject, Injectable } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
-import { BehaviorSubject } from 'rxjs';
+import { compress, decompress } from 'lz-string';
+import { BehaviorSubject, Observable, shareReplay, startWith } from 'rxjs';
 import SignaturePad from 'signature_pad';
+import { LikutTaskScanHistoryComponent } from '../components/likut-task/likut-task-scan-history/likut-task-scan-history.component';
 import { LikutProductDisplayNewRoute } from '../components/likut-task/likut-task.component';
 import {
+	LikutAssignmentUpdateLineNum,
+	LikutConcentratedLine,
 	LikutDisplayMain,
 	LikutFinishBodyNewRoutes,
+	LikutFinishBodyNewRoutesSubTable,
 	LikutKabalaStatus,
+	LikutKabalaSubSQL,
+	LikutMainSQL,
 	LikutMekabelDisplay,
 	LikutMekabelFinishBody,
 	LikutMekabelFinishBodyForUnexistingTask,
 	LikutMekabelTaskExtra,
+	LikutQuantityTypes,
 	LikutStatus,
 	LikutSubSQL,
 	LikutTaskDisplayWithAssignment,
-	LikutUsers,
 	LStatuses,
+	LStatusesDict,
 	MekabelWarehouse,
 	NewLikutMekabelWarehouseFormResult,
+	QuantitiesMatchDict,
 } from '../Interfaces/likut';
 import { AllProducts, DocTypesNumToName } from '../Interfaces/SQL-morning-responses';
-import { AdminTypes } from '../Interfaces/users';
-import { translateDateForSQLServer } from '../Utility/functions';
+import { AdminTypes, Users } from '../Interfaces/users';
+import { getOnlyDistinctValues } from '../Utility/functions';
 import { StorageService } from './storage.service';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
+import { FormArray, FormBuilder, FormControl, FormGroup } from '@angular/forms';
+import { translateDateForSQLServer } from '../Utility/date_functions/SQL_ISO_adapter';
+import { LIKUT_KABALA_ORDER_DOCTYPES, LIKUT_KABALA_RETURN_DOCTYPES, LIKUT_SFIRA_DOCTYPE } from '@utils/constants-doctype';
+import { LikutSfiraPayload } from '@interfaces/likut-sfira';
 
-export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'checker', 'checkerm', 'likutmanager', 'mekabel'] as const;
+export const LIKUT_ADMIN_TYPES = ['melaket', 'melaketm', 'melaketa', 'melaketf', 'checker', 'checkerm', 'likutmanager', 'mekabel', 'sfira'] as const;
 
 export const userAdminToValue = {
 	isMelaketAgent: 'melaket',
 	isMelaketAgentAndCanGoOverQuantities: 'melaketm',
 	isMelaketAgentAndCanAddNewItems: 'melaketa',
+	isMelaketAgentAndCanFilterAllTasks: 'melaketf',
 	isCheckerAgent: 'checker',
 	isCheckerAndCanEdit: 'checkerm',
 	isLikutManager: 'likutmanager',
 	isMekabel: 'mekabel',
+	isSfira: 'sfira',
+} as const;
+
+export const adminToHebrewName = {
+	melaket: 'מלקט',
+	melaketm: 'מלקט',
+	melaketa: 'מלקט',
+	melaketf: 'מלקט',
+	checker: 'בודק',
+	checkerm: 'בודק',
+	likutmanager: 'מנהל ליקוט',
+	mekabel: 'מקבל',
+	sfira: 'ספירת מלאי',
 } as const;
 
 export const DEFAULT_DOCTYPE_MEKABEL = { num: 11, name: 'קבלה למחסן' } as const;
-export const DUMMY_LIKUT_MEKABEL_SUPPLIER_WAREHOUSE = {
-	warehouse: {
-		WarehouseId: '1',
-		WarehouseName: 'מחסן 1',
-	},
-	supplier: {
-		AM: 0,
-		AO: 0,
-		DSP: 0,
-		BCU: 0,
-		BCO: 0,
-		CPL: '999',
-		DocTypeName: 'הזמנה',
-		DocType: 11,
-		ClientId: '9007',
-		Client_Name: 'סופר אגמים נתניה (שותפות אגמים לקמעונאות גרנות)',
-		Ldt: null,
-		CustCity: 'נתניה',
-		CustEMail: 'judyt@markolitly.co.il',
-		Address: 'שדרות האגם כנרת 6',
-		CustDiscount: 0,
-		CMC: 0,
-		Cm: '2',
-		COC: 0,
-		COD: 0,
-		PTN: 'מזומן',
-		CustVat: 17,
-		HM: 2,
-		CE1: '',
-		CE2: '',
-		CE3: '',
-		CE4: '',
-		CE5: '',
-		Hearot: '',
-		Phone: '09-8994425 הנ"ח 09-8800690 052',
-		company: 1,
-		CC: '',
-	},
-} as const;
 
 type LikutMekabelOpened = {
 	main: LikutMekabelDisplay;
@@ -88,15 +77,21 @@ type LikutMekabelOpened = {
 	providedIn: 'root',
 })
 export class LikutService {
-	constructor(private _ss: StoreService, private _text: TextService, private router: Router, private _storage: StorageService) {
+	private _ss = inject(StoreService);
+	private _text = inject(TextService);
+	private router = inject(Router);
+	private dialog = inject(MatDialog);
+	private fb = inject(FormBuilder);
+	constructor(private _storage: StorageService) {
 		this.handleLikutInit();
 	}
 	likutOpenedNewRoutesState: { sub: LikutSubSQL[]; task: LikutDisplayMain } = {
 		sub: [],
-		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },
+		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: 1 },
 	};
 	likutMekabelOpenedState: LikutMekabelOpened = {
 		main: {
+			rowID: '',
 			clientid: '',
 			clientName: '',
 			status: '0',
@@ -115,6 +110,8 @@ export class LikutService {
 		},
 		extras: { signature: '', image: '', name: '', remark: '' },
 	};
+
+	barcodeForScan$ = new BehaviorSubject<string>('');
 
 	Admin: AdminTypes | null = this._storage.getAndParseFromLocalstorage('Admin', { parseJSON: false }) as AdminTypes | null;
 
@@ -135,23 +132,65 @@ export class LikutService {
 
 	canSeeNoStatus = false;
 
-	canSeeLikutExtra2NearBarcode = false;
+	canSeeAssignUsersKanban = false;
+
+	canSeeConcentratedReport = false;
+
+	canSeeLikutWarehouseInventoryReport = false;
+
+	canSeeLikutWarehouseAllInventoryReport = false;
+
+	canSeeLikutWarehousePalletMovementReport = false;
+
+	canSeeLikutWarehouseManageWarehouses = false;
+
+	canSeeLikutWarehouseDateRangePalletMovementReport = false;
+
+	canSeeLikutScanBarcodeDefinitionManagement = false;
+	canSeeLikutScanBarcodeProductsManagement = false;
+
+	canSeeLikutVeterinaryReport = false;
+
+	canSeeTeudaPrice = false;
 	showLikutExtra1InParenthesis = false;
 	dontShowParenthesisAtAll = false;
+	refreshStockOnTaskEntry = false;
+	getBarcodeFromSubTable = false;
+	showTeudaItemRemark = false;
+	groupOnlyByID = false;
+	hideCheckboxAndPencil = false;
+	sortByMatchedQuantities = false;
+	hidePriceAndDiscountForMekabel = false;
 
-	private readonly pathEntry = 'likut';
+	hasLikutCheckTotalQuantity: null | LikutQuantityTypes = null;
+
+	hasScannerBehavior = false;
+
+	timeSfiraStarted: Date | null = null;
+	sfiraWarehouseSelected$ = new BehaviorSubject<MekabelWarehouse | null>(null);
+
+	private readonly pathEntry = 'mobil/likut';
 
 	isLikutAppActive$ = new BehaviorSubject(false);
 	isLikutAppActiveWithAlternateRoutes$ = new BehaviorSubject(false);
 
-	users$ = new BehaviorSubject<LikutUsers[]>([]);
-	usersForAssignment$ = new BehaviorSubject<LikutUsers[]>([]);
+	usersForAssignment$ = new BehaviorSubject<Users[]>([]);
 
 	likutMekabelDoctypes$ = new BehaviorSubject<DocTypesNumToName[]>([]);
 	likutMekabelWarehouses$ = new BehaviorSubject<MekabelWarehouse[]>([]);
 
-	taskAssigmentPopupDateChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newDate: string }>();
-	taskAssigmentPopupAgentChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newAgent: string }>();
+	likutWarehouseFormGroup: FormGroup;
+	likutCheckboxStateFormGroup = this.fb.group({});
+
+	filters$ = new BehaviorSubject<string[]>([]);
+	filters2$ = new BehaviorSubject<string[]>([]);
+	filterFormControl = new FormControl<string[]>([], { nonNullable: true });
+	// TODO refactor to remove shareReplay, it can cause memory leaks
+	filterFormControl$: Observable<string[]> = this.filterFormControl.valueChanges.pipe(startWith([]), shareReplay(1));
+
+	taskAssignmentPopupDateChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newDate: string }>();
+	taskAssignmentPopupAgentChange = new EventEmitter<{ task: LikutTaskDisplayWithAssignment; newAgent: string }>();
+	taskAssignmentPopupCancelTask = new EventEmitter<LikutTaskDisplayWithAssignment>();
 
 	uniqueText: Partial<typeof this._text.store> = {
 		homeScreenAction: 'התחל ליקוט',
@@ -179,6 +218,7 @@ export class LikutService {
 		return (
 			this.likutAdminState(userAdminToValue.isMelaketAgentAndCanGoOverQuantities) ||
 			this.likutAdminState(userAdminToValue.isMelaketAgentAndCanAddNewItems) ||
+			this.likutAdminState(userAdminToValue.isMelaketAgentAndCanFilterAllTasks) ||
 			this.likutAdminState(userAdminToValue.isCheckerAndCanEdit)
 		);
 	}
@@ -191,6 +231,9 @@ export class LikutService {
 	}
 	get isMelaketAgentAndCanAddNewItems() {
 		return this.likutAdminState(userAdminToValue.isMelaketAgentAndCanAddNewItems);
+	}
+	get isMelaketAgentAndCanFilterAllTasks() {
+		return this.likutAdminState(userAdminToValue.isMelaketAgentAndCanFilterAllTasks);
 	}
 
 	get isCheckerAgent() {
@@ -207,6 +250,10 @@ export class LikutService {
 
 	get isMekabel() {
 		return this.likutAdminState(userAdminToValue.isMekabel);
+	}
+
+	get isSfira() {
+		return this.likutAdminState(userAdminToValue.isSfira);
 	}
 
 	private updateAdminType() {
@@ -251,30 +298,79 @@ export class LikutService {
 
 		const reportsSplit: string[] = this._ss.CustomerInformation.LikutReportsCanSee.split(',');
 
-		this.canSeeManageOrder = reportsSplit.includes('0');
-		this.canSeeManageCertainStatuses = reportsSplit.includes('1');
-		this.canSeeManageAndAssignLikut = reportsSplit.includes('2');
-		this.canSeeManageNotFulfilled = reportsSplit.includes('3');
-		this.canSeeDashboard = reportsSplit.includes('4');
-		this.canSeeNoStatus = reportsSplit.includes('5');
+		this.canSeeManageOrder ||= reportsSplit.includes('0');
+		this.canSeeManageCertainStatuses ||= reportsSplit.includes('1');
+		this.canSeeManageAndAssignLikut ||= reportsSplit.includes('2');
+		this.canSeeManageNotFulfilled ||= reportsSplit.includes('3');
+		this.canSeeDashboard ||= reportsSplit.includes('4');
+		this.canSeeNoStatus ||= reportsSplit.includes('5');
+		this.canSeeAssignUsersKanban ||= reportsSplit.includes('6');
+		this.canSeeConcentratedReport ||= reportsSplit.includes('7');
+		this.canSeeLikutWarehouseInventoryReport ||= reportsSplit.includes('8');
+		this.canSeeLikutWarehouseAllInventoryReport ||= reportsSplit.includes('9');
+		this.canSeeLikutWarehousePalletMovementReport ||= reportsSplit.includes('10');
+		this.canSeeLikutWarehouseManageWarehouses ||= reportsSplit.includes('11');
+		this.canSeeLikutWarehouseDateRangePalletMovementReport ||= reportsSplit.includes('12');
+		this.canSeeLikutScanBarcodeDefinitionManagement ||= reportsSplit.includes('13');
+		this.canSeeLikutScanBarcodeProductsManagement ||= reportsSplit.includes('13');
+		this.canSeeLikutVeterinaryReport ||= reportsSplit.includes('14');
+
+		// if (environment.development) {
+		// 	this.canSeeLikutScanBarcodeProductsManagement = true;
+		// 	this.canSeeLikutScanBarcodeDefinitionManagement = true;
+		// 	FormattedLog.log({ area: 'LikutService', message: 'Development environment, enabling canSeeLikutScanBarcodeProductsManagement, canSeeLikutScanBarcodeDefinitionManagement' });
+		// }
 	}
 
 	handleLikutInit() {
 		this.refreshAllAdminTypes();
 		this.handleSetupCanSeeReportsBasedOnCustomerInformation();
 		this.populateLikutExtraParameters();
+		this.sfiraWarehouseSelected$.next(null);
+		this.timeSfiraStarted = null;
 		if (this.isLikutAppActive$.value) {
 			this.replaceTextForLikut();
 		}
 	}
 
 	populateLikutExtraParameters() {
-		if (this._ss.CustomerInformation?.LikutPrice) {
-			this.canSeeLikutExtra2NearBarcode = this._ss.CustomerInformation.LikutPrice === '1';
-		}
-		if (this._ss.CustomerInformation?.LikutRemarkExtra1) {
+		if (!this._ss.CustomerInformation) return;
+
+		if (this._ss.CustomerInformation.LikutRemarkExtra1) {
 			this.showLikutExtra1InParenthesis = this._ss.CustomerInformation.LikutRemarkExtra1 === '1';
 			this.dontShowParenthesisAtAll = this._ss.CustomerInformation.LikutRemarkExtra1 === '2';
+		}
+
+		if (this._ss.CustomerInformation.LikutRefreshStock) {
+			const split = this._ss.CustomerInformation.LikutRefreshStock.split('_');
+			this.refreshStockOnTaskEntry = split.includes('1');
+		}
+		this.canSeeTeudaPrice = this._ss.CustomerInformation.LikutPrice === '1';
+
+		this.getBarcodeFromSubTable = this._ss.CustomerInformation.LikutBarcode === '1';
+
+		this.hasScannerBehavior = this._ss.CustomerInformation.LikutScanner !== '0';
+
+		this.showTeudaItemRemark = this._ss.CustomerInformation.LikutItemRemark === '1';
+
+		this.groupOnlyByID = this._ss.CustomerInformation.LikutGroupOnlyByID === '1';
+
+		this.hideCheckboxAndPencil = this._ss.CustomerInformation.LikutHideCheckboxAndPencil === '1';
+
+		this.sortByMatchedQuantities = this._ss.CustomerInformation.LikutSortTask === '1';
+
+		this.hidePriceAndDiscountForMekabel = this._ss.CustomerInformation.LikutKabala_HidePriceDiscount === '1';
+
+		switch (this._ss.CustomerInformation.LikutCheckTotalQuantity) {
+			case '0':
+				this.hasLikutCheckTotalQuantity = null;
+				break;
+			case '1':
+				this.hasLikutCheckTotalQuantity = 'quantity';
+				break;
+			case '2':
+				this.hasLikutCheckTotalQuantity = 'pack';
+				break;
 		}
 	}
 
@@ -288,21 +384,73 @@ export class LikutService {
 
 		let body: LikutFinishBodyNewRoutes[];
 
-		const teudotArray = Object.values(this.likutOpenedNewRoutesState.sub);
+		const teudotArray = this.likutOpenedNewRoutesState.sub;
+		// const scanHistory = this.scans$.value.reduce((p, c) => {
+		// 	p[c.barcode] ||= [];
+		// 	p[c.barcode].push(c);
+		// 	return p;
+		// }, {} as Record<string, ScanHistoryItem[]>);
 
 		body = teudotArray.map(likut => ({
 			table: 'sub',
 			TeudaNum: likut.TeudaNum,
 			TeudaType: likut.TeudaType,
 			ProductId: likut.ProductId,
-			LStatus: likut.LStatus === LStatuses.isDuplicated ? LStatuses.isDuplicated : String(Number(taskStatus) + 1),
-			LikutPackQty: likut.LikutPackQty || 0,
-			LikutQty: likut.LikutQty || 0,
+			LStatus: likut.LStatus === LStatusesDict.manuallyAdded ? LStatusesDict.manuallyAdded : String(Number(taskStatus) + 1),
+			LikutPackQty: likut.LikutPackQty || 0 /*+  (scanHistory[likut.Barcode]?.reduce((p, c) => p + c.quantity, 0) || 0) */,
+			LikutQty: likut.LikutQty || 0 /* + (scanHistory[likut.Barcode]?.reduce((p, c) => p + c.weight, 0) || 0) */,
 			LikutPrice: likut.LikutPrice || 0,
-			TeudaLineNum: likut.TeudaLineNum,
+			TeudaLineNum: String(likut.TeudaLineNum),
 		}));
 
-		const QuantitiesMatch = !teudotArray.some(teuda => teuda.TeudaQuantity !== teuda.LikutQty || teuda.TeudaPackQuantity !== teuda.LikutPackQty);
+		let QuantitiesMatch: 0 | 1 | 2 = !teudotArray.some(teuda => teuda.TeudaQuantity !== teuda.LikutQty || teuda.TeudaPackQuantity !== teuda.LikutPackQty)
+			? QuantitiesMatchDict.notMatch
+			: QuantitiesMatchDict.match;
+
+		const anyAddedProducts = teudotArray.some(teuda => teuda.LStatus === LStatusesDict.manuallyAdded);
+
+		if (anyAddedProducts) {
+			QuantitiesMatch = QuantitiesMatchDict.addedProducts;
+		}
+
+		//TODO dont mutate original quantitiesMatch ( keep as 2 )
+
+		const taskBody: LikutFinishBodyNewRoutes[] = Object.values(this.likutOpenedNewRoutesState.task.teudot).map(task => ({
+			table: 'main',
+			TeudaNum: task.TeudaNum,
+			TeudaType: task.TeudaType,
+			MelaketName: this.isMelaketAgent ? name || this._ss.UserNameConnected : task.MelaketName,
+			CheckerName: this.isCheckerAgent ? name || this._ss.UserNameConnected : '',
+			LikutSignature: this.isMelaketAgent ? signaturePad.toDataURL() : task.LikutSignature || '',
+			CheckerSignature: this.isCheckerAgent ? signaturePad.toDataURL() : '',
+			LikutCheckDate: this.isCheckerAgent ? translateDateForSQLServer().toISOString() : '',
+			LikutDate: this.isMelaketAgent ? translateDateForSQLServer().toISOString() : task.LikutDate || translateDateForSQLServer().toISOString(),
+			MelaketRemark: this.isMelaketAgent ? remarks : task.MelaketRemark,
+			CheckerRemark: this.isCheckerAgent ? remarks : '',
+			LikutStatus: String(Number(taskStatus) + 1) as LikutStatus,
+			QuantitiesMatch: QuantitiesMatch,
+		}));
+
+		return body.concat(taskBody);
+	}
+	buildLikutFinishWithoutScansPayloadBody(formValues: { name: string; remarks: string }, signaturePad: SignaturePad, taskStatus: LikutStatus): LikutFinishBodyNewRoutes[] {
+		const { name, remarks } = formValues;
+
+		let body: LikutFinishBodyNewRoutes[];
+
+		const teudotArray = this.likutOpenedNewRoutesState.sub;
+
+		body = this.buildLikutFinishSubTablePayloadBody(teudotArray, taskStatus);
+
+		let QuantitiesMatch: 0 | 1 | 2 = !teudotArray.some(teuda => teuda.TeudaQuantity !== teuda.LikutQty || teuda.TeudaPackQuantity !== teuda.LikutPackQty)
+			? QuantitiesMatchDict.notMatch
+			: QuantitiesMatchDict.match;
+
+		const anyAddedProducts = teudotArray.some(teuda => teuda.LStatus === LStatusesDict.manuallyAdded);
+
+		if (anyAddedProducts) {
+			QuantitiesMatch = QuantitiesMatchDict.addedProducts;
+		}
 
 		const taskBody: LikutFinishBodyNewRoutes[] = Object.values(this.likutOpenedNewRoutesState.task.teudot).map(task => ({
 			table: 'main',
@@ -322,12 +470,54 @@ export class LikutService {
 
 		return body.concat(taskBody);
 	}
+
+	buildLikutFinishSubTablePayloadBody(likutRows: LikutSubSQL[], taskStatus: LikutStatus): (LikutFinishBodyNewRoutesSubTable & { TeudaType: number; TeudaNum: string })[] {
+		return likutRows.map(likut => ({
+			table: 'sub',
+			TeudaNum: likut.TeudaNum,
+			TeudaType: likut.TeudaType,
+			ProductId: likut.ProductId,
+			LStatus: likut.LStatus === LStatusesDict.manuallyAdded ? LStatusesDict.manuallyAdded : String(Number(taskStatus) + 1),
+			LikutPackQty: likut.LikutPackQty || 0,
+			LikutQty: likut.LikutQty || 0,
+			LikutPrice: likut.LikutPrice || 0,
+			TeudaLineNum: String(likut.TeudaLineNum),
+			ID: likut.ID,
+			DocID: likut.DocID,
+		}));
+	}
+
+	buildLikutSfiraFinishPayload(): LikutSfiraPayload[] {
+		const { sub, task } = this.likutOpenedNewRoutesState;
+
+		const body: LikutSfiraPayload[] = sub.map(row => ({
+			table: 'sub',
+			Eitur: row.Eitur,
+			LikutPackQty: row.LikutPackQty || 0,
+			LikutQty: row.LikutQty || 0,
+			ProductID: row.ProductId,
+			LineNum: row.TeudaLineNum,
+		}));
+
+		const main: LikutSfiraPayload = {
+			table: 'main',
+			AgentID: this._ss.AgentIdConnected,
+			CreateStart: translateDateForSQLServer(this.timeSfiraStarted),
+			WarehouseID: this.sfiraWarehouseSelected$.value.WarehouseId,
+		};
+
+		body.push(main);
+
+		return body;
+	}
+
 	buildLikutMekabelFinishPayloadBody(formValues: { name: string; remarks: string }, signaturePad: SignaturePad, taskStatus: LikutKabalaStatus) {
 		const { name, remarks } = formValues;
 
 		let body: LikutMekabelFinishBody[];
 
 		const teudotArray = Object.values(this.likutMekabelOpenedState.main.rows);
+		const rowsWithWarehouseSelected = this.likutWarehouseFormGroup.value;
 
 		body = teudotArray.map(likut => ({
 			table: 'sub',
@@ -341,6 +531,8 @@ export class LikutService {
 			PriceOut: likut.PriceOut || 0,
 			TeudaPackQtyKabala: likut.TeudaPackQtyKabala || 0,
 			TeudaQtyKabala: likut.TeudaQtyKabala || 0,
+			TeudaLineNum: likut.TeudaLineNum,
+			Warehouse: rowsWithWarehouseSelected[this.getLineIdentifier(likut)] || '',
 		}));
 
 		const { clientid, doctype, refrenceNumber, status } = this.likutMekabelOpenedState.main;
@@ -359,7 +551,9 @@ export class LikutService {
 			TeudaStatus: String(Number(taskStatus) + 1) as LikutKabalaStatus,
 		};
 
-		return body.concat(taskBody);
+		body = body.concat(taskBody);
+
+		return body;
 	}
 
 	buildLikutMekabelFinishPayloadBodyForNewTask(formValues: { name: string; remarks: string; teudaReference: string }, signaturePad: SignaturePad, taskStatus: LikutKabalaStatus) {
@@ -375,7 +569,7 @@ export class LikutService {
 			ItemStatus: String(Number(taskStatus) + 1),
 		}));
 
-		const { clientid, doctype, refrenceNumber, clientName, warehouse } = this.likutMekabelOpenedState.main;
+		const { clientid, doctype, refrenceNumber, clientName, warehouse, rowID } = this.likutMekabelOpenedState.main;
 
 		const taskBody: LikutMekabelFinishBodyForUnexistingTask = {
 			table: 'main',
@@ -409,19 +603,23 @@ export class LikutService {
 			Warehouse: warehouse.id,
 			Warehouse2: warehouse.id,
 			TeudaReference: teudaReference,
+			ID: rowID,
 		};
 
 		return body.concat(taskBody);
 	}
 
 	resetLikutState() {
+		// this.scans$.next([]);
+		this.barcodeForScan$.next('');
 		this.likutOpenedNewRoutesState = {
 			sub: [],
-			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: true },
+			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', city: '', quantitiesMatch: 1 },
 		};
 
 		this.likutMekabelOpenedState = {
 			main: {
+				rowID: '',
 				clientid: '',
 				clientName: '',
 				status: '0',
@@ -440,34 +638,21 @@ export class LikutService {
 			},
 			extras: { signature: '', image: '', name: '', remark: '' },
 		};
+
+		this.likutWarehouseFormGroup = this.fb.group({});
+		this.likutCheckboxStateFormGroup = this.fb.group({});
 	}
 
-	private getAllLikutUsers(mode: 'all' | 'assignment') {
+	private getLikutUsersForKanban() {
 		let path = '';
-		if (mode === 'all') {
-			path = 'get-all-likut-users';
-		}
 
-		if (mode === 'assignment') {
-			path = 'get-all-users-for-assignment-kanban';
-		}
-		return this._ss.get<LikutUsers>(`${this.pathEntry}/${path}`);
-	}
+		path = 'get-all-users-for-assignment-kanban';
 
-	updateLikutUsers() {
-		this.getAllLikutUsers('all').subscribe({
-			next: res => {
-				if (typeof res === 'string') {
-					return;
-				}
-
-				this.users$.next(res.recordset);
-			},
-		});
+		return this._ss.get<Users>(`${this.pathEntry}/${path}`);
 	}
 
 	updateLikutUsersForAssignment() {
-		this.getAllLikutUsers('assignment').subscribe({
+		this.getLikutUsersForKanban().subscribe({
 			next: res => {
 				if (typeof res === 'string') {
 					return;
@@ -501,7 +686,7 @@ export class LikutService {
 		fd.append(file.name, file);
 
 		try {
-			const res = await fetch(`${this._ss.CustomerInformation.CustServer}/mobil/${this.pathEntry}/upload-camera-picture-mekabel`, {
+			const res = await fetch(`${this._ss.CustomerInformation.CustServer}/${this.pathEntry}/upload-camera-picture-mekabel`, {
 				method: 'POST',
 				body: fd,
 			});
@@ -592,13 +777,17 @@ export class LikutService {
 		this.router.navigate(['likut', 'tasks', 'mekabel'], { queryParams: { new: true } });
 	}
 
-	handleGenerateProductDisplayFromAllProducts(input: { product: AllProducts; isDuplicated: boolean }): LikutProductDisplayNewRoute {
-		const { TeudaNum, TeudaType } = Object.values(this.likutOpenedNewRoutesState.task.teudot)[0];
-		const { product, isDuplicated } = input;
+	handleGenerateProductDisplayFromAllProducts(input: { product: AllProducts; manuallyAdded: boolean; forcedLineNum?: number }): LikutProductDisplayNewRoute {
+		const { TeudaNum, TeudaType, ID } = Object.values(this.likutOpenedNewRoutesState.task.teudot)[0];
+		const { product, manuallyAdded, forcedLineNum } = input;
+		const TeudaLineNum = forcedLineNum ?? this.likutOpenedNewRoutesState.sub.length + 1;
+		const likutSubID = `${TeudaType}${TeudaNum}${TeudaLineNum}`;
 		return {
 			opened: true,
 			likut: {
+				ID: likutSubID,
 				TeudaNum,
+				DocID: ID,
 				TeudaType,
 				TeudaItemRemark: '',
 				PicName: product.ItemPicName,
@@ -607,7 +796,7 @@ export class LikutService {
 				Stock: product.Stock,
 				TeudaBonusPackQuantity: 0,
 				TeudaBonusQuantity: 0,
-				TeudaLineNum: this.likutOpenedNewRoutesState.sub.length + 1,
+				TeudaLineNum,
 				TeudaPackQuantity: 0,
 				TeudaQuantity: 0,
 				TeudaUnitPerPack: product.ItemPack,
@@ -618,10 +807,241 @@ export class LikutService {
 				LikutExtra2: '',
 				LikutPackQty: 0,
 				LikutQty: 0,
-				LStatus: isDuplicated ? LStatuses.isDuplicated : LStatuses.regular,
+				LStatus: manuallyAdded ? LStatusesDict.manuallyAdded : LStatusesDict.regular,
 				LikutPrice: 0,
 			} as LikutSubSQL,
 			product,
 		};
+	}
+
+	handleOpenScanHistoryPopup(barcode: string) {
+		this.barcodeForScan$.next(barcode);
+		this.dialog.open(LikutTaskScanHistoryComponent);
+	}
+
+	getLineIdentifier(line: LikutSubSQL | LikutProductDisplayNewRoute | LikutKabalaSubSQL) {
+		if ('likut' in line) return `${line.likut.TeudaNum}${line.likut.TeudaLineNum}`;
+		return `${line.TeudaNum}-${line.TeudaLineNum}`;
+	}
+
+	getAllKanbanTasks() {
+		return this._ss.get<LikutMainSQL>(`${this.pathEntry}/get-all-for-assignment-kanban`);
+	}
+
+	assignKanbanTaskToAgent(body: { TeudaNum: string[]; AssignTo: string; LikutStatus?: string }) {
+		const LikutStatus = body.AssignTo ? '1' : '0';
+		body.LikutStatus = LikutStatus;
+		return this._ss.patch(`${this.pathEntry}/set-assignment-agent-kanban`, body);
+	}
+
+	assignKanbanTaskLineNum(lines: LikutAssignmentUpdateLineNum[]) {
+		const body = { lines };
+		return this._ss.patch(`${this.pathEntry}/set-assignment-linenum-kanban`, body);
+	}
+
+	buildFilters(tasks: LikutConcentratedLine[]) {
+		if (!tasks.length || !('Filter' in tasks[0])) return;
+		this.filters$.next(getOnlyDistinctValues<LikutConcentratedLine, 'Filter'>(tasks, 'Filter').filter(Boolean).map(String));
+		this.filters2$.next(getOnlyDistinctValues<LikutConcentratedLine, 'filter2'>(tasks, 'filter2').filter(Boolean).map(String));
+
+		this.filters2$.next(['100', '200']);
+	}
+
+	cancelLikutTask(teudaNum: string[]) {
+		return this._ss.patchMainAndTaskForLikut('assign-status-from-null-to-cancelled', teudaNum);
+	}
+
+	isKabalaTeudaTypeReturn(teudaType: number | string | null): boolean {
+		if (teudaType === null) return false;
+		const valueAsProperType = +teudaType as typeof LIKUT_KABALA_RETURN_DOCTYPES[number];
+		return LIKUT_KABALA_RETURN_DOCTYPES.includes(valueAsProperType);
+	}
+
+	isKabalaTeudaTypeOrder(teudaType: number | string | null): boolean {
+		if (teudaType === null) return false;
+		const valueAsProperType = +teudaType as typeof LIKUT_KABALA_ORDER_DOCTYPES[number];
+		return !LIKUT_KABALA_ORDER_DOCTYPES.includes(valueAsProperType);
+	}
+
+	getCurrentTeudaType(): number | null {
+		if (Object.keys(this.likutOpenedNewRoutesState.task.teudot).length) {
+			return Object.values(this.likutOpenedNewRoutesState.task.teudot)[0].TeudaType;
+		}
+
+		if (this.likutMekabelOpenedState.main.rows.length) {
+			return Object.values(this.likutMekabelOpenedState.main.rows)[0].TeudaType;
+		}
+
+		return null;
+	}
+
+	handleRefreshAllMekabelFormGroups() {
+		this.refreshLikutMekabelWarehouseFromMemory();
+		this.refreshMekabelWarehouseFormGroup();
+		this.refreshLikutCheckboxStateFormGroup();
+	}
+
+	refreshLikutMekabelWarehouseFromMemory() {
+		if (!this.isMekabel) return;
+		const warehouses = localStorage.getItem('LikutMekabelWarehouses');
+		if (!warehouses) {
+			alert('לא נמצאו מחסנים');
+			return;
+		}
+		this.likutMekabelWarehouses$.next(JSON.parse(decompress(warehouses)));
+	}
+	refreshLikutCheckboxStateFormGroup() {
+		let taskSub: Array<LikutKabalaSubSQL | LikutSubSQL> = this.likutOpenedNewRoutesState.sub;
+		if (this.isMekabel) taskSub = this.likutMekabelOpenedState.main.rows;
+		const groupFromRows = taskSub.reduce((p, c) => {
+			p[this.getLineIdentifier(c)] = this.fb.control(false);
+			return p;
+		}, {});
+		this.likutCheckboxStateFormGroup = this.fb.group(groupFromRows);
+	}
+
+	refreshMekabelWarehouseFormGroup() {
+		if (!this.isMekabel) return;
+		const groupFromRows = this.likutMekabelOpenedState.main.rows.reduce((p, c) => {
+			p[this.getLineIdentifier(c)] = [];
+			return p;
+		}, {});
+		this.likutWarehouseFormGroup = this.fb.group(groupFromRows);
+	}
+
+	addMekabelWarehouseControl(likut: LikutKabalaSubSQL) {
+		const identifier = this.getLineIdentifier(likut);
+		this.likutWarehouseFormGroup.addControl(identifier, this.fb.control(null));
+	}
+
+	updateSfiraWarehouseSelected(warehouse: MekabelWarehouse) {
+		this.sfiraWarehouseSelected$.next(warehouse);
+	}
+
+	addCheckboxControl(likut: LikutKabalaSubSQL | LikutSubSQL) {
+		const identifier = this.getLineIdentifier(likut);
+		this.likutCheckboxStateFormGroup.addControl(identifier, this.fb.control(false));
+	}
+
+	getRowsWithWarehouseSelected(): string[] {
+		return Object.keys(this.likutWarehouseFormGroup.value).filter(key => this.likutWarehouseFormGroup.value[key]);
+	}
+
+	createSfiraOpenedLikutState(): typeof this.likutOpenedNewRoutesState.task & { teudanum: string; teudaType: number } {
+		const teudanum = `${new Date().getTime()}000${this._ss.AgentIdConnected}`;
+		const teudaType = LIKUT_SFIRA_DOCTYPE;
+		const clientid = '0';
+		const clientName = 'ספירת מלאי';
+		const status = '0';
+		const teudot: Record<string, LikutMainSQL> = {};
+		const totalRow = 0;
+		const totalTeudot = 0;
+		const address = '';
+		const city = '';
+		const quantitiesMatch = 1;
+
+		return { clientid, clientName, status, teudot, totalRow, totalTeudot, address, city, quantitiesMatch, teudanum, teudaType };
+	}
+
+	attachDummyLikutTaskForSfira() {
+		const dummyTask = this.createSfiraOpenedLikutState();
+		this.likutOpenedNewRoutesState.task = dummyTask;
+		dummyTask.teudot[dummyTask.teudanum] = {
+			ID: '',
+			TeudaNum: dummyTask.teudanum,
+			TeudaType: dummyTask.teudaType,
+			Client_Id: '',
+			TeudaCreateDate: '',
+			TeudaSupplyDate: '',
+			TeudaAgent: '',
+			Client_Name: '',
+			User_Name: '',
+			TuedaErpDocNum: '',
+			Address: '',
+			City: '',
+			TeudaCompany: 1,
+			LikutStatus: '0',
+			MelaketName: '',
+			CheckerName: '',
+			LikutExtra1: '',
+			LikutExtra2: '',
+			LikutExtra3: '',
+			LikutDate: '',
+			LikutSignature: '',
+			CheckerSignature: '',
+			LikutCheckDate: '',
+			OpenedBy: '',
+			CheckerRemark: '',
+			MelaketRemark: '',
+			AssignedTo: '',
+			TotalLines: 0,
+			QuantitiesMatch: 1,
+			AreaId: '',
+			AreaName: '',
+			LineNum: 0,
+			Color: '',
+			Filter: '',
+			DocNum: 0,
+			DocType: dummyTask.teudaType,
+		};
+	}
+
+	getFirstAvailableTeudaLineNum(mode: 'likut' | 'mekabel'): number {
+		const lineNums = new Set<number>(mode === 'likut' ? this.likutOpenedNewRoutesState.sub.map(sub => sub.TeudaLineNum) : this.likutMekabelOpenedState.main.rows.map(row => row.TeudaLineNum));
+
+		let i = 1;
+		while (lineNums.has(i)) {
+			i++;
+		}
+		return i;
+	}
+
+	getTotalQuantityForTaskLine_Collected(taskLine: LikutKabalaSubSQL | LikutSubSQL): number {
+		const quantityType = this.hasLikutCheckTotalQuantity;
+		if (this.isLikutSubSQL(taskLine)) {
+			switch (quantityType) {
+				case 'pack':
+					return taskLine.LikutPackQty;
+				case 'quantity':
+					return taskLine.LikutQty;
+			}
+		}
+		return 0;
+	}
+
+	getTotalQuantityForTaskLine_Ordered(taskLine: LikutKabalaSubSQL | LikutSubSQL): number {
+		const quantityType = this.hasLikutCheckTotalQuantity;
+		if (this.isLikutSubSQL(taskLine)) {
+			switch (quantityType) {
+				case 'pack':
+					return taskLine.TeudaPackQuantity;
+				case 'quantity':
+					return taskLine.TeudaQuantity;
+			}
+		}
+
+		return Infinity;
+	}
+
+	getTotalQuantityForTaskLine_Collected_BothModes(taskLine: LikutKabalaSubSQL | LikutSubSQL, customType?: LikutQuantityTypes): number {
+		const quantityType = customType ?? this.hasLikutCheckTotalQuantity;
+		if (this.isLikutSubSQL(taskLine)) {
+			switch (quantityType) {
+				case 'pack':
+					return taskLine.LikutPackQty;
+				case 'quantity':
+					return taskLine.LikutQty;
+			}
+		}
+		switch (quantityType) {
+			case 'pack':
+				return taskLine.TeudaPackQtyKabala;
+			case 'quantity':
+				return taskLine.TeudaQtyKabala;
+		}
+	}
+
+	isLikutSubSQL(item: LikutKabalaSubSQL | LikutSubSQL): item is LikutSubSQL {
+		return 'LStatus' in item;
 	}
 }

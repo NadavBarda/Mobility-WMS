@@ -1,8 +1,8 @@
-<div class="order-product__item-count" *ngIf="product.BS | shouldStockShow : 'StockToggle1' : ShowMlay : Admin">
+<div class="order-product__item-count" *ngIf="BS ?? product.BS | shouldStockShow : 'StockToggle1' : ShowMlay : Admin">
 	<div class="order-product__item-count-info" appGetBackground [Stock]="Stock">!</div>
 </div>
 
-<div class="order-product__item-count" *ngIf="product.BS | shouldStockShow : 'StockToggle2' : ShowMlay : Admin">
+<div class="order-product__item-count" *ngIf="BS ?? product.BS | shouldStockShow : 'StockToggle2' : ShowMlay : Admin">
 	<div class="order-product__item-count-info" appGetBackground [Stock]="Stock">!</div>
 	<div class="order-product__item-count-text">{{ isMoveStockInline ? 'מלאי' : '' }}</div>
 	<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': Stock <= 0 }">
@@ -10,7 +10,7 @@
 	</div>
 </div>
 
-<div class="order-product__item-count" *ngIf="product.BS | shouldStockShow : 'productBrowser' : false : Admin">
+<div class="order-product__item-count" *ngIf="BS ?? product.BS | shouldStockShow : 'productBrowser' : false : Admin">
 	<div class="order-product__item-count-info" appGetBackground [Stock]="Stock">!</div>
 	<div class="order-product__item-count-text" *ngIf="(_ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88) || isMoveStockInline">
 		{{ isMoveStockInline ? 'מלאי' : 'משוריין' }}
@@ -20,7 +20,7 @@
 	</div>
 </div>
 
-<div class="order-product__item-count" *ngIf="(product.BS | shouldStockShow : 'productBrowser' : false : Admin) && _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88">
+<div class="order-product__item-count" *ngIf="(BS ?? product.BS | shouldStockShow : 'productBrowser' : false : Admin) && _ss.CustomerInformation.SpecificCompanyVersion === '1' && _ss.DocType === 88">
 	<div class="order-product__item-count-info" appGetBackground [Stock]="product.ItemExtra5">!</div>
 	<div class="order-product__item-count-text">מלאי</div>
 	<div class="order-product__item-count-number" dir="ltr" [ngClass]="{ 'order-product__item-count-number_red': Stock <= 0 }">

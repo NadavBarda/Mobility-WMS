@@ -27,7 +27,6 @@ export class DebtByDateService {
 
 	hasMoreThanOneCompany = false;
 
-
 	allDebtsSum$ = new BehaviorSubject(0);
 
 	resetDebts$: Subscription;

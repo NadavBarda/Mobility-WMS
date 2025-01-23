@@ -1,27 +1,29 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.component';
+import { SubAppModes } from '../components/likut-clients/likut-clients.component';
 import { LikutKabalaStatus, LikutStatus } from '../Interfaces/likut';
 import { LikutService } from '../services/likut.service';
+import { TruckDistributionService } from '../services/truck-distribution.service';
 
 @Pipe({
 	name: 'taskText',
-	pure: true,
 })
 export class TaskTextPipe implements PipeTransform {
-	constructor(private _likut: LikutService) {}
-	transform(value: LikutStatus | LikutKabalaStatus, type: TruckOrLikutModes, isLockedOrderForDistribution?: boolean): string {
+	constructor(private _likut: LikutService, private _truckDistribution: TruckDistributionService) {}
+	truckDistStatus = this._truckDistribution.taskLineMAINStatus;
+	transform(value: LikutStatus | LikutKabalaStatus, type: SubAppModes, isLockedOrderForDistribution?: boolean): string {
 		if (type === 'truck-distribution') {
 			if (isLockedOrderForDistribution) {
-				return 'נעול';
+				return 'שמור';
 			}
 			switch (value) {
-				case '0':
+				case this.truckDistStatus.awaitingAssignment:
 					return 'ממתין לשיוך';
-				case '1':
+				case this.truckDistStatus.done:
 					return 'בוצע';
-				case '2':
+				case this.truckDistStatus.approved:
 					return 'אושר';
-
+				case this.truckDistStatus.cancelled:
+					return 'בוטל';
 				default:
 					break;
 			}
@@ -34,6 +36,8 @@ export class TaskTextPipe implements PipeTransform {
 					return 'הועמס';
 				case '2':
 					return 'אושר';
+				case '3':
+					return 'בוטל';
 
 				default:
 					break;
@@ -43,11 +47,14 @@ export class TaskTextPipe implements PipeTransform {
 		if (this._likut.isMekabel) {
 			switch (value as LikutKabalaStatus) {
 				case '0':
-					return 'ממתין לקבלה';
+					return 'ממתין לאישור';
 				case '1':
+					return 'ממתין לקבלה';
 				case '2':
 					return 'התקבל';
 				case '5':
+					return 'נקלט';
+				case '6':
 					return 'בוטל';
 
 				default:
@@ -66,6 +73,8 @@ export class TaskTextPipe implements PipeTransform {
 				return 'אושר';
 			case '4':
 				return 'טופל';
+			case '5':
+				return 'הופק';
 			case '6':
 				return 'בוטל';
 

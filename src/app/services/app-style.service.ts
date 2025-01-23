@@ -1,4 +1,6 @@
 import { Injectable } from '@angular/core';
+import { MatIconRegistry } from '@angular/material/icon';
+import { DomSanitizer } from '@angular/platform-browser';
 import { B2bService } from './b2b.service';
 import { StoreService } from './store.service';
 
@@ -12,7 +14,20 @@ type ColorProperties = {
 	providedIn: 'root',
 })
 export class AppStyleService {
-	constructor(private _ss: StoreService, private _b2b: B2bService) {}
+	constructor(private _ss: StoreService, private _b2b: B2bService, private _icon: MatIconRegistry, private _sanitize: DomSanitizer) {}
+
+	handleInit() {
+		this.handleSetCSSVariablesBasedOnCustomerParameters();
+
+		this.registerSVGIconForMaterialMatIconRegistry();
+	}
+
+	registerSVGIconForMaterialMatIconRegistry() {
+		const envelopSvgLocation = '/assets/images/envelope-exclamation-fill.svg';
+		// const chatIconSvgLocation = '/assets/images/shop-return/chat-icon.svg';
+		this._icon.addSvgIcon('envelope-exclamation-fill', this._sanitize.bypassSecurityTrustResourceUrl(envelopSvgLocation));
+		// this._icon.addSvgIcon('chat-icon', chatIconSvgLocation);
+	}
 
 	handleSetCSSVariablesBasedOnCustomerParameters() {
 		const root: HTMLElement = document.querySelector(':root');
@@ -46,5 +61,15 @@ export class AppStyleService {
 		if (!root) return;
 
 		root.style.setProperty(variable, String(newValue));
+	}
+
+	toggleBodyScrollLock(forceMode?: 'lock' | 'unlock') {
+		const body = document.body;
+		if (!body) return;
+		const className = 'no-scroll';
+
+		const addOrRemove = forceMode === 'lock' ? 'add' : forceMode === 'unlock' ? 'remove' : 'toggle';
+
+		body.classList[addOrRemove](className);
 	}
 }

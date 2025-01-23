@@ -12,14 +12,19 @@ export class SetCardStyleDirective implements OnInit {
 
 	constructor(private element: ElementRef<HTMLDivElement>, private _ss: StoreService) {}
 
+	// change for berman (20820/1) without affecting other customers
+	hasSpecialsIcons = this._ss.CustomerInformation?.HasSpecials === '3' && this._ss.CustomerInformation?.ProductWeightType === '1';
+
+	SeeProductName = this._ss.CustomerInformation?.SeeProductName;
+	SeeBarcode = this._ss.CustomerInformation?.SeeBarcode;
+	SeeProductId = this._ss.CustomerInformation?.SeeProductId;
+	ShowProduct = this._ss.CustomerInformation?.ShowProduct;
+
 	ngOnInit() {
 		// Customer 10123.1
-		const areAllDetailsHidden =
-			this._ss.CustomerInformation.SeeProductName === '1' &&
-			(this._ss.CustomerInformation.SeeBarcode === '1' || this._ss.CustomerInformation.SeeBarcode === '4') &&
-			this._ss.CustomerInformation.SeeProductId === '1';
+		const areAllDetailsHidden = this.SeeProductName === '1' && (this.SeeBarcode === '1' || this.SeeBarcode === '4') && this.SeeProductId === '1';
 
-		const el: HTMLDivElement = this.element.nativeElement;
+		const el = this.element.nativeElement;
 
 		const stylesobject: Properties = {};
 		const isMainProduct = this.element.nativeElement.classList.contains('IsMainProduct');
@@ -33,23 +38,23 @@ export class SetCardStyleDirective implements OnInit {
 				stylesobject.display = 'flex';
 				stylesobject.justifyContent = 'center';
 
-				if (this._ss.CustomerInformation.ShowProduct === '1') {
+				if (this.ShowProduct === '1') {
 					stylesobject.height = '80%';
 				}
 
-				if (this._ss.CustomerInformation.ShowProduct === '8') {
+				if (this.ShowProduct === '8') {
 					stylesobject.height = '65px';
 				}
 
-				if (this._ss.CustomerInformation.ShowProduct === '9' || this._ss.CustomerInformation.ShowProduct === '10') {
+				if (this.ShowProduct === '9' || this.ShowProduct === '10') {
 					stylesobject.height = '45px';
 				}
 
-				if (this._ss.CustomerInformation.ShowProduct === '11') {
+				if (this.ShowProduct === '11') {
 					stylesobject.height = '140px';
 				}
 
-				if (this._ss.CustomerInformation.SeeProductName !== '1' && this._ss.CustomerInformation.SeeBarcode === '7' && this._ss.CustomerInformation.SeeProductId === '3') {
+				if (this.SeeProductName !== '1' && this.SeeBarcode === '7' && this.SeeProductId === '3') {
 					stylesobject.height = '172px';
 				}
 
@@ -58,8 +63,6 @@ export class SetCardStyleDirective implements OnInit {
 					if (this.over768) {
 						stylesobject.height = '190px';
 					}
-					// stylesobject.height = null;
-					// stylesobject.minHeight = '170px'
 				}
 			}
 
@@ -82,23 +85,27 @@ export class SetCardStyleDirective implements OnInit {
 			stylesobject.display = 'flex';
 			stylesobject.justifyContent = 'center';
 
-			if (this._ss.CustomerInformation.ShowProduct === '2' || this._ss.CustomerInformation.ShowProduct === '3') {
+			if (this.hasSpecialsIcons) {
+				stylesobject.height = '120px';
+			}
+
+			if (this.ShowProduct === '2' || this.ShowProduct === '3') {
 				stylesobject.height = '200px';
 			}
 
-			if (this._ss.CustomerInformation.ShowProduct === '5') {
+			if (this.ShowProduct === '5') {
 				stylesobject.height = '215px';
 			}
 
-			if (this._ss.CustomerInformation.SeeProductName !== '1') {
-				if (this._ss.CustomerInformation.SeeBarcode === '7' && this._ss.CustomerInformation.SeeProductId === '3') {
+			if (this.SeeProductName !== '1') {
+				if (this.SeeBarcode === '7' && this.SeeProductId === '3') {
 					stylesobject.height = '212px';
 				}
 
-				if (this._ss.CustomerInformation.SeeBarcode === '1' && this._ss.CustomerInformation.SeeProductId === '1') {
+				if (this.SeeBarcode === '1' && this.SeeProductId === '1') {
 					stylesobject.height = '250px';
 
-					if (this._ss.CustomerInformation.ShowProduct === '4') {
+					if (this.ShowProduct === '4') {
 						stylesobject.height = '300px';
 					}
 				}
@@ -106,14 +113,17 @@ export class SetCardStyleDirective implements OnInit {
 
 			if (isMainProduct) {
 				stylesobject.height = '280px';
+				if (this.hasSpecialsIcons) {
+					stylesobject.height = '250px';
+				}
 			}
 		}
 
-		if (el && el instanceof HTMLDivElement) {
-			for (const key in stylesobject) {
-				if (Object.prototype.hasOwnProperty.call(stylesobject, key)) {
-					el.style[key] = stylesobject[key];
-				}
+		if (!el || !(el instanceof HTMLDivElement)) return;
+
+		for (const key in stylesobject) {
+			if (Object.prototype.hasOwnProperty.call(stylesobject, key)) {
+				el.style[key] = stylesobject[key];
 			}
 		}
 	}

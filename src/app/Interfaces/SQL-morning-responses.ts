@@ -200,6 +200,14 @@ export interface AllClients extends DocTypesNumToName {
 	CustMobile?: string;
 	AddObligo?: number;
 	Knisa?: string;
+	Coordinates?: string;
+	UsedObligo?: number;
+	MainCustID?: string;
+	NoMinimum?: number;
+	CustBranch?: string;
+	CustBank?: string;
+	CustAccountNum?: string;
+	OrgAgent?: string;
 }
 
 export interface ProductGroups {
@@ -413,4 +421,140 @@ export type CustomerInformation = {
 	ProductBigViewOptions: string;
 	LastQuantityClick: string;
 	AgentPersonalAlert: string;
+	SortCities: string;
+	LoadingAndDistribution_GroupByDocNum: string;
+	LikutRefreshStock: string;
+	YaadGroup: string;
+	ShowTranslatedQuantity: string;
+	HasDocMinTeuda: string;
+	VisitMultipleReasons: string;
+	SortProductGroups: string;
+	LoadingAndDistribution_PODPDFOptions: string;
+	HasRallyanceReclamation: string;
+	HideSendAll: string;
+	SortByStock: string;
+	GroupSum: string;
+	LikutBarcode: string;
+	HideQuantityWhenNoStock: string;
+};
+
+export type DocTypeDefinitions = {
+	DocType: number;
+	DocTypeName: string;
+	DocParams: number;
+	DocAllowB2B: number;
+	DocMustWrtRemark: number;
+	DocHidePrice: number;
+	DocUpdateStock: number;
+	DocCheckStock: number;
+	DocCheckMinPrice: number;
+	DocPs: number;
+	DocVS: number;
+	Typeof?: 0 | 1 | 2;
+	Color?: string;
+	DocOptions?: string;
+};
+
+export type MustIncludeProducts = {
+	id: number;
+	clientid: string;
+	agent: string;
+	doctype: number;
+	JSON: string;
+};
+
+export type MustIncludeProductsPOSTBody = Omit<MustIncludeProducts, 'id'>;
+
+export const mustIncludeOperators = ['gt', 'lt', 'gtTotal', 'ltTotal'] as const;
+export const mustIncludeActions = ['stop', 'alert'] as const;
+export type MustIncludeProductsActions = typeof mustIncludeActions[number];
+export type MustIncludeProductsOperators = typeof mustIncludeOperators[number];
+export type MustIncludeProductsJSONPart = {
+	productsA: string[];
+	productsB: string[];
+	operator: MustIncludeProductsOperators;
+	quantity: number;
+	action: MustIncludeProductsActions;
+};
+
+export type MustIncludeProductsParsed = Omit<MustIncludeProducts, 'JSON'> & {
+	JSON: MustIncludeProductsJSONPart;
+};
+
+export type V_Maslul = {
+	id: number;
+	ag: string;
+	cl: string;
+	dt: string;
+	rem: string;
+	cm: number;
+};
+
+export type Activities = {
+	ActivityID: string;
+	OwnerAgentID: string;
+	ClientID: string;
+	DocType: number;
+	DocNum: string;
+	ActivityTypeID: number;
+	DateTime: string;
+	Remark: string;
+	ResultID: string;
+	RegardingID: string;
+	IsClosed: boolean;
+	IsCanceled: boolean;
+	FollowUpDetails: string;
+	ArrivalTime: string;
+	DepartureTime: string;
+	Company: number;
+};
+
+export type HearotHeadForTeuda = {
+	FName: string;
+	NewHeadLine: string;
+};
+
+export type Mivza = {
+	AgentID: string;
+	ClientID: string;
+	ItemCode: string;
+	FromQty: number;
+	ToQty: number;
+	PriceGet: number;
+	NetPriceGet: number;
+	DiscountGet: number;
+	BonusGet: number;
+	PriceActive: boolean;
+	DiscountActive: boolean;
+	BonusActive: boolean;
+	Level: number;
+	company: number;
+};
+
+export type DocSpecialProduct = {
+	AgentID: string;
+	company: number;
+	ProductID: string;
+	DocType: number;
+	stock?: string;
+	Stock?: string;
+	price: string;
+	discount: string;
+	barcode: string;
+	extra5: string;
+	BP?: number;
+	BD?: number;
+	BB?: number;
+	BS?: number;
+	DocStock?: number;
+};
+
+export type ProductsMinimumQuantity = {
+	AgentID: string;
+	ClientID: string;
+	ProductID: string;
+	Company: number;
+	Quantity: number;
+	QuantityType: string;
+	Behavior: string;
 };

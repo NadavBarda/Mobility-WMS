@@ -14,7 +14,7 @@
 							<span
 								class="header__basket-text"
 								[ngClass]="{ bigger: _ss.CustomerInformation.HeaderDisplay === '1' }"
-								*ngIf="this._ss.SeeTotalPrice !== '1' && (_ss.OneClientInfo.DSP !== 2 || TotalOrderOverride === '1') && canSeePrices && !isLeasingOrder && !isCatalogAgent"
+								*ngIf="this._ss.SeeTotalPrice !== '1' && canSeeTotalPrices && !isLeasingOrder && !isCatalogAgent"
 							>
 								{{ this.TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}
 							</span>
@@ -73,7 +73,7 @@
 		<section class="order-cart-gray" *ngIf="!orderProcess">
 			<div class="content">
 				<ng-container *ngIf="!isCatalogAgent; else catalogTitleBlock">
-					<div class="order-cart-gray__row row">
+					<div class="order-cart-gray__row row" [ngStyle]="{ background: TotalSumOAllOrderProfit | profitToColor : TeudaProfitColor }">
 						<div class="order-cart-gray__title">
 							{{ this._ss.DocTypeName }} - <span [ngStyle]="{ color: Mode ? 'green' : 'red' }">{{ Mode ? 'ONLINE' : 'OFFLINE' }}</span>
 							<!-- {{ this._ss.DocTypeName }} -
@@ -86,21 +86,20 @@
 					</div>
 					<div class="order-cart-gray__row row">
 						<div class="order-cart-gray__block order-cart-gray__block_double">
-							<div class="order-cart-gray__block-title">סה“כ פריטים</div>
+							<div class="order-cart-gray__block-title">סה"כ פריטים</div>
 							<div class="order-cart-gray__block-number">{{ this.AllOrder.length }}</div>
 						</div>
-						<div
-							class="order-cart-gray__block order-cart-gray__block_double"
-							*ngIf="_ss.SeeTotalPrice !== '1' && (_ss.OneClientInfo.DSP !== 2 || TotalOrderOverride === '1') && canSeePrices && !isLeasingOrder"
-						>
+						<div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="_ss.SeeTotalPrice !== '1' && canSeeTotalPrices && canSeePrices && !isLeasingOrder">
 							<div class="order-cart-gray__block-title">סכום</div>
-							<div class="order-cart-gray__block-number order-cart-gray__block-number_price">{{ TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}</div>
+							<div class="order-cart-gray__block-number order-cart-gray__block-number_price">
+								{{ (isCreditCardOrder ? CustDiscountShowVat || TotalSumOAllOrderPlusVat : TotalSumOAllOrder) | number : '1.0-2' : 'en-US' }}
+							</div>
 						</div>
 						<div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="this.TotalArizot !== 0">
-							<div class="order-cart-gray__block-title">סה“כ {{ _text.packQuantityText }}</div>
+							<div class="order-cart-gray__block-title">סה"כ {{ packQuantityText }}</div>
 							<div class="order-cart-gray__block-number">{{ TotalArizot | number : '1.0-2' : 'en-US' }}</div>
 						</div>
-						<div class="order-cart-gray__block order-cart-gray__block_double">
+						<div class="order-cart-gray__block order-cart-gray__block_double" *ngIf="showDates">
 							<div class="order-cart-gray__block-title">תאריך אספקה</div>
 							<form [formGroup]="form">
 								<input
@@ -122,28 +121,32 @@
 						</div>
 					</div>
 					<div class="order-cart-gray__row order-cart-gray__row_button row">
-						<button class="order-cart-gray__block-button order-cart-gray__block-button_green" (click)="SendTeudaFunction()" *ngIf="Mode && !isReclamationOrder">שלח תעודה</button>
+						<button class="order-cart-gray__block-button order-cart-gray__block-button_green" (click)="SendTeudaFunction()" *ngIf="Mode && !isReclamationOrder">
+							{{ isCreditCardOrder ? sendOrderText : sendOrderTextGeneric }}
+						</button>
 						<button class="order-cart-gray__block-button order-cart-gray__block-button_gray" (click)="SaveTeudaFunction()" *ngIf="!isReclamationOrder">שמור</button>
 						<div class="order-cart-gray__block-void" (click)="CancelOrderFunction()">מחק</div>
 					</div>
-					<div class="order-cart-gray__row row" style="flex-direction: column; justify-content: center; margin: 1rem 0" *ngIf="canOpenEmailPopup" (click)="isEmailPickPopupOpen = true">
-						<button class="order-cart-gray__block-button order-cart-gray__block-button_gray">דוא"ל</button>
-						<form [formGroup]="form">
-							<ng-container [ngSwitch]="form.controls.emailRadio.value">
-								<ng-container *ngSwitchCase="'custom'">
-									<input type="text" class="order-cart-gray__block-number" formControlName="Email" readonly style="background: unset; border: unset; user-select: none" />
+					<div class="order-cart-gray__row row justify-evenly" style="margin: 1rem 0">
+						<div class="email" style="flex-direction: column; justify-content: center" *ngIf="canOpenEmailPopup" (click)="isEmailPickPopupOpen = true">
+							<button class="order-cart-gray__block-button order-cart-gray__block-button_gray" style="max-width: fit-content; padding-inline: 1em">דוא"ל לשליחה</button>
+							<form [formGroup]="form">
+								<ng-container [ngSwitch]="form.controls.emailRadio.value">
+									<ng-container *ngSwitchCase="'custom'">
+										<input type="email" class="order-cart-gray__block-number" formControlName="Email" readonly style="background: unset; border: unset; user-select: none" />
+									</ng-container>
+									<ng-container *ngSwitchCase="'client'">
+										<h3>{{ clientHasEmail }}</h3>
+									</ng-container>
+									<ng-container *ngSwitchCase="'user'">
+										<h3>{{ _user.agentEmail$ | async }}</h3>
+									</ng-container>
+									<ng-container *ngSwitchCase="'none'">
+										<h3>לא יישלח דוא"ל</h3>
+									</ng-container>
 								</ng-container>
-								<ng-container *ngSwitchCase="'client'">
-									<h3>{{ clientHasEmail }}</h3>
-								</ng-container>
-								<ng-container *ngSwitchCase="'user'">
-									<h3>{{ _user.agentEmail$ | async }}</h3>
-								</ng-container>
-								<ng-container *ngSwitchCase="'none'">
-									<h3>לא יישלח דוא"ל</h3>
-								</ng-container>
-							</ng-container>
-						</form>
+							</form>
+						</div>
 					</div>
 				</ng-container>
 				<ng-template #catalogTitleBlock>
@@ -195,8 +198,13 @@
 										</div>
 										<div class="order-step__product-block-col order-step__product-block-col_text">
 											<div class="row">
-												<div class="order-step__product-block-text order-step__product-block-text_gray">ברקוד:</div>
-												<div class="order-step__product-block-text">{{ product.ItemBarcode }}</div>
+												<ng-container *ngIf="showItemExtra4InsteadOfBarcode; else itemExtra4InsteadOfBarcodeBlock">
+													<div class="order-step__product-block-text order-step__product-block-text_gray">ברקוד:</div>
+													<div class="order-step__product-block-text">{{ product.ItemBarcode }}</div>
+												</ng-container>
+												<ng-template #itemExtra4InsteadOfBarcodeBlock>
+													<div class="order-step__product-block-text">{{ product.ItemExtra4 || '' }}</div>
+												</ng-template>
 											</div>
 											<div class="row">
 												<div class="order-step__product-block-text order-step__product-block-text_gray">קוד פריט:</div>
@@ -205,19 +213,28 @@
 											<div class="row" *ngIf="product.BS | shouldStockShow : 'productPopup' : false : Admin">
 												<div class="order-step__product-block-text order-step__product-block-text_gray">מלאי</div>
 												<div class="order-step__product-block-text order-step__product-block-text_bold" dir="ltr">
-													{{ showTranslatedStock ? product.Stock / product.ItemPack : (product.Stock | number : '1.0-2' : 'en-US') }}
+													{{ (showTranslatedStock ? product.Stock / product.ItemPack : product.Stock) | number : '1.0-2' : 'en-US' }}
+												</div>
+											</div>
+											<div class="row" *ngIf="_products.historyPriceDictionary[product.ProductId]">
+												<div class="order-step__product-block-text order-step__product-block-text_gray">מח אחרון</div>
+												<div class="order-step__product-block-text order-step__product-block-text_bold" dir="ltr">
+													{{ _products.historyPriceDictionary[product.ProductId] | number : '1.0-2' : 'en-US' }}
 												</div>
 											</div>
 										</div>
 										<div class="order-step__product-block-col order-step__product-block-col_input">
 											<div class="row" [ngClass]="{ expandable: product.TeudaQuantity > 9999 }" *ngIf="(this._ss.SeeArizot && !hidePacks) || shouldOverrideAgentProductQuantities">
 												<h3 class="order-product__product-block-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.packsWeightMode; else productPopupWeightToggleButton">
-													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : _text.packQuantityText }}
+													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'pack') : packQuantityText }}
+
+													<span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2' }})</span>
 												</h3>
 												<ng-template #productPopupWeightToggleButton>
 													<h3 class="order-product__product-block-count-title" (click)="toggleProductBetweenBoxesAndPacks(product)">
 														<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-															{{ product.packsWeightMode === 'packs' ? _text.packQuantityText : 'קופסאות' }}
+															{{ product.packsWeightMode === 'packs' ? packQuantityText : 'קופסאות' }}
+															<span *ngIf="calculatePackagesTotalQuantity">({{ (product.ItemPack || 1) * (product.TeudaPackQuantity || 0) | number : '1.0-2' }})</span>
 														</span>
 													</h3>
 												</ng-template>
@@ -239,12 +256,12 @@
 											</div>
 											<div class="row" [ngClass]="{ expandable: product.TeudaQuantity > 9999 }" *ngIf="!hideSingles">
 												<h3 class="order-product__product-block-count-title" *ngIf="!hasWeightTypeUnitsBehaviors || !product.weightMode; else productPopupWeightToggleButton">
-													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : 'יחידות' }}
+													{{ hasWeightTypeUnitsBehaviors ? (product | weightTypeText : 'single') : singleQuantityText }}
 												</h3>
 												<ng-template #productPopupWeightToggleButton>
 													<h3 class="order-product__product-block-count-title" (click)="toggleProductBetweenWeightAndSingles(product)">
 														<span style="background: #e8e8e8; padding: 0 5px; border-radius: 5px">
-															{{ product.weightMode === 'singles' ? 'יחידות' : 'משקל' }}
+															{{ product.weightMode === 'singles' ? singleQuantityText : 'משקל' }}
 														</span>
 													</h3>
 												</ng-template>
@@ -266,7 +283,7 @@
 											</div>
 										</div>
 									</div>
-									<div class="order-step__product-block-row row" *ngIf="_ss.OneClientInfo.DSP !== 2 && canSeePrices">
+									<div class="order-step__product-block-row row" *ngIf="canSeePrices">
 										<ng-container *ngIf="!alternativeProductCalculations; else alternativePriceCalc">
 											<div class="order-step__product-block-box">
 												<div class="order-step__product-block-box-title">מחיר יחידה</div>
@@ -298,7 +315,7 @@
 													<form [formGroup]="form" (keyup)="changeBasePrice(product)">
 														<input
 															type="number"
-															placeholder="{{ product.basePriceInputted || product.basePrice || 0 | number : '1.0-2' : 'en-US' }}"
+															placeholder="{{ product.basePriceInputted || product.basePrice || product.PermPrice || 0 | number : '1.0-2' : 'en-US' }}"
 															formControlName="ChangeBasePrice"
 															[attr.disabled]="
 																shouldOverrideAgentProductQuantities ? null : shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs ? true : product.BP === 1 || null
@@ -314,7 +331,7 @@
 													<form [formGroup]="form" (keyup)="ChangePriceFunctionAlternative(product)">
 														<input
 															type="number"
-															placeholder="{{ product.NetPrice | number : '1.0-2' : 'en-US' }}"
+															placeholder="{{ product.NetPrice || product.Price || 0 | number : '1.0-2' : 'en-US' }}"
 															formControlName="ChangePrice"
 															[attr.disabled]="
 																shouldOverrideAgentProductQuantities ? null : shouldDisablePriceAndDiscountInput || shouldDisableChangingInputs ? true : product.BP === 1 || null
@@ -343,7 +360,7 @@
 										</div>
 										<div class="order-step__product-block-box" *ngIf="this._ss.SeeTotalPrice !== '1'">
 											<div class="order-step__product-block-box-title">סה"כ</div>
-											<div class="order-step__product-block-box-price order-step__product-block-box-price_green">
+											<div class="order-step__product-block-box-price" [ngClass]="{ 'order-step__product-block-box-price_green': product.Price !== product.PermPrice }">
 												{{ product.TeudaTotalRow | number : '1.0-2' : 'en-US' }}
 											</div>
 										</div>
@@ -365,6 +382,7 @@
 												type="text"
 												[placeholder]="product.TeudaItemRemark"
 												style="width: auto; height: 30px; font-size: 15px"
+												class="remark-input"
 												#remarkInput
 												(input)="handleChangeRemark(product, $event)"
 											/>
@@ -385,7 +403,7 @@
 													alt="photo"
 												/>
 											</div>
-											<div class="order-step__product-block-col order-step__product-block-col_input">
+											<div *ngIf="!hasConcentratedSpecials" class="order-step__product-block-col order-step__product-block-col_input">
 												<div class="row" [ngClass]="{ expandable: product.TeudaQuantity > 9999 }">
 													<h3 class="order-product__product-block-count-title">כמות</h3>
 													<div class="order-product__product-block-count-row">
@@ -409,7 +427,13 @@
 											<div class="order-step__product-block-box">
 												<div class="order-step__product-block-box-title">מחיר מבצע</div>
 												<div class="order-step__product-block-box-price order-step__product-block-box-price_small">
-													{{ product.TeudaItemNetPrice | number : '1.0-2' : 'en-US' }}
+													{{ product.TeudaItemNetPrice / (product.dontDivideByQuantity ? 1 : product.quantity) | number : '1.0-2' : 'en-US' }}
+												</div>
+											</div>
+											<div class="order-step__product-block-box">
+												<div class="order-step__product-block-box-title">כמות בעגלה</div>
+												<div class="order-step__product-block-box-price order-step__product-block-box-price_small">
+													{{ product.quantity | number : '1.0-2' : 'en-US' }}
 												</div>
 											</div>
 											<div class="order-step__product-block-box" *ngIf="this._ss.SeeTotalPrice !== '1'">
@@ -462,13 +486,13 @@
 									<div class="order-step__block-row-text order-step__block-row-text_padding-top">{{ this.AllOrder.length }}</div>
 								</div>
 							</div>
-							<div class="order-step__block-row" *ngIf="(_ss.OneClientInfo.DSP !== 2 || TotalOrderOverride === '1') && canSeePrices">
+							<div class="order-step__block-row" *ngIf="canSeeTotalPrices">
 								<div class="order-step__block-row-double">
 									<div class="order-step__block-row-title">סה"כ</div>
 									<div class="order-step__block-row-text">{{ this.TotalSumOAllOrder | number : '1.0-2' : 'en-US' }}</div>
 								</div>
 								<div class="order-step__block-row-double">
-									<div class="order-step__block-row-title">+מע“מ</div>
+									<div class="order-step__block-row-title">+מע"מ</div>
 									<div class="order-step__block-row-text">{{ this.TotalSumOAllOrderPlusVat | number : '1.0-2' : 'en-US' }}</div>
 								</div>
 							</div>
@@ -482,23 +506,23 @@
 									<div class="order-step__block-row-text">%{{ this.TotalSumOAllOrderProfit | number : '1.0-2' : 'en-US' }}</div>
 								</div>
 							</div>
-							<div class="order-step__block-row" *ngIf="!isB2BAgent && (_ss.OneClientInfo.DSP !== 2 || TotalOrderOverride === '1')">
+							<div class="order-step__block-row" *ngIf="!isB2BAgent && canSeeTotalPrices">
 								<div class="order-step__block-row-double">
-									<div class="order-step__block-row-title">סה“כ לאחר הנחת לקוח</div>
+									<div class="order-step__block-row-title">סה"כ לאחר הנחת לקוח</div>
 									<div class="order-step__block-row-text">{{ this.CustDiscountShow | number : '1.0-2' : 'en-US' }}</div>
 								</div>
 								<div class="order-step__block-row-double">
-									<div class="order-step__block-row-title">+מע“מ לאחר הנחת לקוח</div>
+									<div class="order-step__block-row-title">+מע"מ לאחר הנחת לקוח</div>
 									<div class="order-step__block-row-text">{{ this.CustDiscountShowVat | number : '1.0-2' : 'en-US' }}</div>
 								</div>
 							</div>
-							<div class="order-step__block-row">
+							<div class="order-step__block-row" *ngIf="showDates">
 								<div class="order-step__block-row-double">
 									<div class="order-step__block-row-title">תאריך תשלום</div>
 									<input class="order-step__block-row-input" type="date" />
 								</div>
 							</div>
-							<div class="order-step__block-row">
+							<div class="order-step__block-row" *ngIf="showDates">
 								<div class="order-step__block-row-double">
 									<div class="order-step__block-row-title">
 										תאריך אספקה - {{ this.SupplyDateTeuda.toString().slice(8, 10) }}-{{ this.SupplyDateTeuda.toString().slice(5, 7) }}-{{ this.SupplyDateTeuda.toString().slice(0, 4) }}
@@ -530,36 +554,14 @@
 									</div>
 								</div>
 							</ng-container>
-							<!--
-							<div class="order-step__block-row">
-									<div class="order-step__block-row-double">
-									<div class="order-step__block-row-title">דוא"ל</div>
-									<form [formGroup]="form">
-										<input class="order-step__block-row-input" type="text" formControlName="Email" />
-									</form>
-								</div>
-							</div>
-						-->
-							<!-- <div class="order-step__block-row">
-								 <label class="order-step__block-row-checkbox custom-checkbox">
-									<input type="checkbox">
-									<span class="custom-checkbox__checkmark"></span>
-									<div class="order-step__block-row-title">לשלוח {{this._ss.DocTypeName}} לדוא"ל</div>
-								 </label>
-							  </div> -->
-							<!-- <div class="order-step__block-row order-step__block-row_border-none" >
-								 <div class="order-step__block-row-double">
-									<div class="order-step__block-row-title">אסמכתא 1</div>
-									<input class="order-step__block-row-input" type="text">
-								 </div>
-							  </div> -->
+
 							<button class="order-step__block-button" (click)="showHideSecondStepFunctionNext()">המשך</button>
 						</div>
 					</div>
 					<div class="order-step__row row">
 						<div class="order-step__item" (click)="showHideThreeStepFunction()">
 							<div class="order-step__item-number">3</div>
-							<div class="order-step__item-title">הערות</div>
+							<div class="order-step__item-title">{{ stepThreeTitle }}</div>
 							<div class="order-step__item-edit"></div>
 						</div>
 						<div class="order-step__block" *ngIf="showHideThreeStep === true">
@@ -571,149 +573,153 @@
 							</div>
 							<form [formGroup]="form" (keyup)="HearaForOrder()">
 								<div class="order-step__block-row">
-									<div class="order-step__block-row-title">הערה ראשית</div>
+									<div class="order-step__block-row-title" *ngIf="!showOnlyMainRemark">הערה ראשית</div>
 									<textarea
-										class="order-step__block-row-textatea"
+										class="order-step__block-row-textatea remark-input"
 										formControlName="HearaForOrder"
 										appTap
-										(doubleTap)="populateRemarkWithText('HearaForOrder')"
+										(tappedTwice)="populateRemarkWithText('HearaForOrder')"
 										placeholder="{{ this.HearaNewOrder }}"
-										maxlength="99"
+										[maxlength]="maxRemarkLength"
 									></textarea>
 								</div>
 							</form>
-							<div *ngIf="this._ss.CustomerInformation.CustChangeCss5 === '1'">
-								<div class="order-step__block-row">
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
-										{{ this._ss.HearotHeadForTeuda[0]?.NewHeadLine }}
+
+							<ng-container *ngIf="!showOnlyMainRemark">
+								<div *ngIf="this._ss.CustomerInformation.CustChangeCss5 === '1'">
+									<div class="order-step__block-row">
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
+											{{ this._ss.HearotHeadForTeuda[0]?.NewHeadLine }}
+										</div>
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 1</div>
+										<form [formGroup]="form" (change)="SelectHearaTeuda1()">
+											<select formControlName="SelectHeara1" class="remark-input">
+												<option *ngFor="let sh of SelectHearotRes1" value="{{ sh.decc }}">{{ sh.decc }}</option>
+											</select>
+										</form>
 									</div>
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 1</div>
-									<form [formGroup]="form" (change)="SelectHearaTeuda1()">
-										<select formControlName="SelectHeara1">
-											<option *ngFor="let sh of SelectHearotRes1" value="{{ sh.decc }}">{{ sh.decc }}</option>
-										</select>
-									</form>
 								</div>
-							</div>
-							<form [formGroup]="form" (keyup)="HearaForOrder(1)" *ngIf="this._ss.CustomerInformation.CustChangeCss5 !== '1'">
-								<div class="order-step__block-row">
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
-										{{ this._ss.HearotHeadForTeuda[0]?.NewHeadLine }}
+								<form [formGroup]="form" (keyup)="HearaForOrder(1)" *ngIf="this._ss.CustomerInformation.CustChangeCss5 !== '1'">
+									<div class="order-step__block-row">
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
+											{{ this._ss.HearotHeadForTeuda[0]?.NewHeadLine }}
+										</div>
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 1</div>
+										<input
+											class="order-step__block-row-input remark-input"
+											type="text"
+											formControlName="HearaForOrder1"
+											appTap
+											(tappedTwice)="populateRemarkWithText('HearaForOrder1')"
+											placeholder="{{ this._ss.HearaNewOrder1 }}"
+											maxlength="99"
+										/>
 									</div>
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 1</div>
-									<input
-										class="order-step__block-row-input"
-										type="text"
-										formControlName="HearaForOrder1"
-										appTap
-										(doubleTap)="populateRemarkWithText('HearaForOrder1')"
-										placeholder="{{ this._ss.HearaNewOrder1 }}"
-										maxlength="99"
-									/>
-								</div>
-							</form>
-							<form [formGroup]="form" *ngIf="this._ss.CustomerInformation.CustChangeCss5 === '1' && SelectHearotRes2.length">
-								<div class="order-step__block-row">
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
-										{{ this._ss.HearotHeadForTeuda[1]?.NewHeadLine }}
+								</form>
+								<form [formGroup]="form" *ngIf="this._ss.CustomerInformation.CustChangeCss5 === '1' && SelectHearotRes2.length">
+									<div class="order-step__block-row">
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
+											{{ this._ss.HearotHeadForTeuda[1]?.NewHeadLine }}
+										</div>
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 2</div>
+										<form [formGroup]="form" (change)="SelectHearaTeuda2()">
+											<select formControlName="SelectHeara2" class="remark-input">
+												<option *ngFor="let sh of SelectHearotRes2" value="{{ sh.decc }}">{{ sh.decc }}</option>
+											</select>
+										</form>
 									</div>
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 2</div>
-									<form [formGroup]="form" (change)="SelectHearaTeuda2()">
-										<select formControlName="SelectHeara2">
-											<option *ngFor="let sh of SelectHearotRes2" value="{{ sh.decc }}">{{ sh.decc }}</option>
-										</select>
-									</form>
-								</div>
-							</form>
-							<form [formGroup]="form" (keyup)="HearaForOrder(2)" *ngIf="this._ss.CustomerInformation.CustChangeCss5 !== '1' || !SelectHearotRes2.length">
-								<div class="order-step__block-row">
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
-										{{ this._ss.HearotHeadForTeuda[1]?.NewHeadLine }}
+								</form>
+								<form [formGroup]="form" (keyup)="HearaForOrder(2)" *ngIf="this._ss.CustomerInformation.CustChangeCss5 !== '1' || !SelectHearotRes2.length">
+									<div class="order-step__block-row">
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
+											{{ this._ss.HearotHeadForTeuda[1]?.NewHeadLine }}
+										</div>
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 2</div>
+										<input
+											class="order-step__block-row-input remark-input"
+											appTap
+											(tappedTwice)="populateRemarkWithText('HearaForOrder2')"
+											type="text"
+											formControlName="HearaForOrder2"
+											placeholder="{{ this._ss.HearaNewOrder2 }}"
+											maxlength="99"
+										/>
 									</div>
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 2</div>
-									<input
-										class="order-step__block-row-input"
-										appTap
-										(doubleTap)="populateRemarkWithText('HearaForOrder2')"
-										type="text"
-										formControlName="HearaForOrder2"
-										placeholder="{{ this._ss.HearaNewOrder2 }}"
-										maxlength="99"
-									/>
-								</div>
-							</form>
-							<form [formGroup]="form" (keyup)="HearaForOrder(3)">
-								<div class="order-step__block-row">
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
-										{{ this._ss.HearotHeadForTeuda[2]?.NewHeadLine }}
+								</form>
+								<form [formGroup]="form" (keyup)="HearaForOrder(3)">
+									<div class="order-step__block-row">
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
+											{{ this._ss.HearotHeadForTeuda[2]?.NewHeadLine }}
+										</div>
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 3</div>
+										<input
+											class="order-step__block-row-input remark-input"
+											appTap
+											(tappedTwice)="populateRemarkWithText('HearaForOrder3')"
+											type="text"
+											formControlName="HearaForOrder3"
+											placeholder="{{ this._ss.HearaNewOrder3 }}"
+											maxlength="99"
+										/>
 									</div>
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 3</div>
-									<input
-										class="order-step__block-row-input"
-										appTap
-										(doubleTap)="populateRemarkWithText('HearaForOrder3')"
-										type="text"
-										formControlName="HearaForOrder3"
-										placeholder="{{ this._ss.HearaNewOrder3 }}"
-										maxlength="99"
-									/>
-								</div>
-							</form>
-							<form [formGroup]="form" (keyup)="HearaForOrder(4)">
-								<div class="order-step__block-row">
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
-										{{ this._ss.HearotHeadForTeuda[3]?.NewHeadLine }}
+								</form>
+								<form [formGroup]="form" (keyup)="HearaForOrder(4)">
+									<div class="order-step__block-row">
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda !== null">
+											{{ this._ss.HearotHeadForTeuda[3]?.NewHeadLine }}
+										</div>
+										<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 4</div>
+										<input
+											class="order-step__block-row-input remark-input"
+											appTap
+											(tappedTwice)="populateRemarkWithText('HearaForOrder4')"
+											type="text"
+											formControlName="HearaForOrder4"
+											placeholder="{{ this._ss.HearaNewOrder4 }}"
+											maxlength="99"
+										/>
 									</div>
-									<div class="order-step__block-row-title" *ngIf="this._ss.HearotHeadForTeuda === null">הערה 4</div>
-									<input
-										class="order-step__block-row-input"
-										appTap
-										(doubleTap)="populateRemarkWithText('HearaForOrder4')"
-										type="text"
-										formControlName="HearaForOrder4"
-										placeholder="{{ this._ss.HearaNewOrder4 }}"
-										maxlength="99"
-									/>
-								</div>
-							</form>
-							<form [formGroup]="form" (keyup)="HearaForOrder(5)" *ngIf="_ss.CustomerInformation.CopyRemark === '1'">
-								<div class="order-step__block-row">
-									<div class="order-step__block-row-title">
-										<!-- TODO reuse this logic instead of if === null ... -->
-										{{_ss.HearotHeadForTeuda?.[4]?.NewHeadLine || 'הערה 5' }}
+								</form>
+								<form [formGroup]="form" (keyup)="HearaForOrder(5)" *ngIf="_ss.CustomerInformation.CopyRemark === '1'">
+									<div class="order-step__block-row">
+										<div class="order-step__block-row-title">
+											<!-- TODO reuse this logic instead of if === null ... -->
+											{{_ss.HearotHeadForTeuda?.[4]?.NewHeadLine || 'הערה 5' }}
+										</div>
+										<input
+											class="order-step__block-row-input remark-input"
+											appTap
+											(tappedTwice)="populateRemarkWithText('HearaForOrder5')"
+											type="text"
+											formControlName="HearaForOrder5"
+											placeholder="{{ this._ss.HearaNewOrder5 }}"
+											maxlength="99"
+										/>
 									</div>
-									<input
-										class="order-step__block-row-input"
-										appTap
-										(doubleTap)="populateRemarkWithText('HearaForOrder5')"
-										type="text"
-										formControlName="HearaForOrder5"
-										placeholder="{{ this._ss.HearaNewOrder5 }}"
-										maxlength="99"
-									/>
-								</div>
-							</form>
-							<button class="order-step__block-button" (click)="showHideThreeStepFunctionNext()">המשך</button>
+								</form>
+
+								<button class="order-step__block-button" (click)="showHideThreeStepFunctionNext()">המשך</button>
+							</ng-container>
 						</div>
 					</div>
 				</ng-container>
-				<div class="order-step__row row">
+				<div class="order-step__row row" *ngIf="showSignatureStep">
 					<div class="order-step__item" (click)="showHideFourStepFunction()">
 						<div class="order-step__item-number" *ngIf="!isReclamationOrder && !isCatalogAgent">4</div>
-						<div class="order-step__item-title">{{ isReclamationOrder || isCatalogAgent ? 'פרטים' : 'חתימה' }}</div>
+						<div class="order-step__item-title">{{ isReclamationOrder || isCatalogAgent ? 'פרטים' : 'סיום' }}</div>
 						<div class="order-step__item-edit"></div>
 					</div>
 					<div class="order-step__block" *ngIf="showHideFourStep === true">
 						<ng-container *ngIf="!isReclamationOrder && !isCatalogAgent; else notRegularOrderBlock">
-							<div class="order-step__block-row">
+							<!-- <div class="order-step__block-row">
 								<div class="order-step__block-row-title">חתימה</div>
-								<textarea class="order-step__block-row-textatea order-step__block-row-textatea_delete"></textarea>
+								<textarea class="order-step__block-row-textatea order-step__block-row-textatea_delete" class="remark-input"></textarea>
 								<div class="order-step__block-row-delete"></div>
-							</div>
-							<div class="order-step__block-row order-step__block-row_border-none">
+							</div> -->
+							<!-- <div class="order-step__block-row order-step__block-row_border-none">
 								<div class="order-step__block-row-title">מאשר</div>
-								<input class="order-step__block-row-input" type="text" />
-							</div>
+								<input class="order-step__block-row-input remark-input" type="text" />
+							</div> -->
 						</ng-container>
 
 						<ng-template #notRegularOrderBlock>
@@ -827,9 +833,9 @@
 							[ngClass]="{ 'order-step__block-button_green': !isReclamationOrder || ((images.image1 || images.image2 || images.image3 || images.image4) && reclamationForm.valid) }"
 							class="order-step__block-button order-step__block-button_green"
 							*ngIf="Mode"
-							(click)="isReclamationOrder ? handleReclamationOrder() : SendTeudaFunction()"
+							(click)="SendTeudaFunction()"
 						>
-							שלח {{ this._ss.DocTypeName }}
+							{{ sendOrderText }}
 						</button>
 					</div>
 				</div>
@@ -842,77 +848,96 @@
 
 		<!-- order process -->
 		<section class="order-process" *ngIf="orderProcess === true">
-			<div class="container">
-				<div class="order-process__row order-process__row_save" *ngIf="orderSave">
-					<div class="row">
-						<h2 class="order-process__title">{{ this._ss.DocTypeName }} נשמרה</h2>
-					</div>
-					<div class="row">
-						<div class="order-process__descrip">לשליחת {{ this._ss.DocTypeName }} יש לחזור {{ this._ss.DocTypeName }} מתוך מסך הלקוחות או מסך ההזמנות.</div>
-					</div>
-					<div class="row">
-						<div class="order-process__image image">
-							<img src="/assets/images/basket/process/save.gif" alt="photo" />
+			<app-error-message-with-truck-gif (closeEvent)="ClientsPage()" *ngIf="_receipts.sendingErroredWithTimeoutAndCredit; else normalOrderBlock"></app-error-message-with-truck-gif>
+			<ng-template #normalOrderBlock>
+				<div class="container">
+					<div class="order-process__row order-process__row_save" *ngIf="orderSave">
+						<div class="row">
+							<h2 class="order-process__title">{{ this._ss.DocTypeName }} נשמרה</h2>
+						</div>
+						<div class="row">
+							<div class="order-process__descrip">לשליחת {{ this._ss.DocTypeName }} יש לחזור {{ this._ss.DocTypeName }} מתוך מסך הלקוחות או מסך ההזמנות.</div>
+						</div>
+						<div class="row">
+							<div class="order-process__image image">
+								<img src="/assets/images/basket/process/save.gif" alt="photo" />
+							</div>
+						</div>
+						<div class="row">
+							<button class="order-process__button" (click)="showHideProcess()">המשך ללקוח הבא</button>
 						</div>
 					</div>
-					<div class="row">
-						<button class="order-process__button" (click)="showHideProcess()">המשך ללקוח הבא</button>
+					<div class="order-process__row order-process__row_success" *ngIf="orderError !== true">
+						<ng-container *ngIf="OrderGood === true">
+							<div class="row">
+								<h2 class="order-process__title">!בוצע בהצלחה</h2>
+							</div>
+							<div class="row">
+								<div class="order-process__descrip">{{ this._ss.DocTypeName }} התקבלה בהצלחה</div>
+							</div>
+							<div class="row">
+								<div class="order-process__descrip">{{ isReclamationOrder ? reclamationID : this.TeudaNum }} מספר אישור</div>
+							</div>
+
+							<ng-container *ngIf="isCreditCardOrder">
+								<div class="row">
+									<div class="order-process__descrip" *ngIf="authManpikNo">{{ authManpikNo }} מספר אישור מנפיק</div>
+								</div>
+								<div class="row">
+									<div class="order-process__descrip" *ngIf="shovarNum">{{ shovarNum }} מספר שובר</div>
+								</div>
+							</ng-container>
+						</ng-container>
+						<div class="row">
+							<div class="order-process__descrip" *ngIf="OrderGood !== true">{{ this.OrderInProgressLine }}</div>
+						</div>
+						<div class="row">
+							<div class="order-process__descrip" *ngIf="OrderGood !== true">{{ this.timeLeft }}</div>
+						</div>
+						<div class="row" *ngIf="DrivingTruckPop === true && Vorder === false">
+							<div class="order-process__image image">
+								<img src="/assets/images/basket/process/success.gif" alt="photo" />
+							</div>
+						</div>
+						<div class="row" *ngIf="Vorder === true">
+							<div class="order-process__image image">
+								<img src="/assets/images/basket/process/save.gif" alt="photo" />
+							</div>
+						</div>
+						<ng-container *ngIf="!isVanSaleOrder">
+							<div class="row">
+								<button class="order-process__button" (click)="ClientsPage()" *ngIf="OrderGood === true && !isB2BAgent && !isCatalogAgent">המשך ללקוח הבא</button>
+								<button class="order-process__button" (click)="ClientsPage()" *ngIf="OrderGood === true && (isB2BAgent || isCatalogAgent)">חזרה</button>
+							</div>
+							<div class="row">
+								<button class="order-process__button" (click)="MoveToDailyReport()" *ngIf="OrderGood === true && !isB2BAgent && !isCatalogAgent && !isRallyanceReclamation">צפה בתעודה</button>
+							</div>
+						</ng-container>
+						<!-- <div class="row">
+						  <div class="order-process__text">הצג את {{this._ss.DocTypeName}}</div>
+						</div> -->
+					</div>
+					<div class="order-process__row order-process__row_error" *ngIf="orderError === true">
+						<div class="row">
+							<h2 class="order-process__title">...אופס</h2>
+						</div>
+						<div class="row">
+							<div class="order-process__descrip">{{ requestErrorAndAllOrderLength }}</div>
+						</div>
+						<div class="row">
+							<div class="order-process__image image">
+								<img src="/assets/images/basket/process/error.gif" alt="photo" />
+							</div>
+						</div>
+
+						<ng-container *ngIf="!isVanSaleOrder">
+							<div class="row">
+								<button class="order-process__button" (click)="ClientsPageError()">{{ isCatalogAgent ? 'חזרה' : 'המשך ללקוח הבא' }}</button>
+							</div>
+						</ng-container>
 					</div>
 				</div>
-				<div class="order-process__row order-process__row_success" *ngIf="orderSuccess === true && orderError !== true">
-					<div class="row">
-						<h2 class="order-process__title" *ngIf="OrderGood === true">!בוצע בהצלחה</h2>
-					</div>
-					<div class="row">
-						<div class="order-process__descrip" *ngIf="OrderGood === true">{{ this._ss.DocTypeName }} התקבלה בהצלחה</div>
-					</div>
-					<div class="row">
-						<div class="order-process__descrip" *ngIf="OrderGood === true">{{ isReclamationOrder ? reclamationID : this.NewCart }} מספר אישור</div>
-					</div>
-					<div class="row">
-						<div class="order-process__descrip" *ngIf="OrderGood !== true">{{ this.OrderInProgressLine }}</div>
-					</div>
-					<div class="row">
-						<div class="order-process__descrip" *ngIf="OrderGood !== true">{{ this.timeLeft }}</div>
-					</div>
-					<div class="row" *ngIf="DrivingTruckPop === true && Vorder === false">
-						<div class="order-process__image image">
-							<img src="/assets/images/basket/process/success.gif" alt="photo" />
-						</div>
-					</div>
-					<div class="row" *ngIf="Vorder === true">
-						<div class="order-process__image image">
-							<img src="/assets/images/basket/process/save.gif" alt="photo" />
-						</div>
-					</div>
-					<div class="row">
-						<button class="order-process__button" (click)="ClientsPage()" *ngIf="OrderGood === true && !isB2BAgent && !isCatalogAgent">המשך ללקוח הבא</button>
-						<button class="order-process__button" (click)="ClientsPage()" *ngIf="OrderGood === true && (isB2BAgent || isCatalogAgent)">חזרה</button>
-					</div>
-					<div class="row">
-						<button class="order-process__button" (click)="MoveToDailyReport()" *ngIf="OrderGood === true && !isB2BAgent && !isCatalogAgent">צפה בתעודה</button>
-					</div>
-					<!-- <div class="row">
-        <div class="order-process__text">הצג את {{this._ss.DocTypeName}}</div>
-      </div> -->
-				</div>
-				<div class="order-process__row order-process__row_error" *ngIf="orderError === true">
-					<div class="row">
-						<h2 class="order-process__title">...אופס</h2>
-					</div>
-					<div class="row">
-						<div class="order-process__descrip">{{ requestErrorAndAllOrderLength }}</div>
-					</div>
-					<div class="row">
-						<div class="order-process__image image">
-							<img src="/assets/images/basket/process/error.gif" alt="photo" />
-						</div>
-					</div>
-					<div class="row">
-						<button class="order-process__button" (click)="ClientsPageError()">{{ isCatalogAgent ? 'חזרה' : 'המשך ללקוח הבא' }}</button>
-					</div>
-				</div>
-			</div>
+			</ng-template>
 		</section>
 		<!-- end order process -->
 
@@ -1051,6 +1076,19 @@
 				<h4 style="text-align: center">מספר אישור: {{ _receipt.lastDocnumSent }}</h4> -->
 
 				<div class="product-detail-add__popup-row"></div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="popup" *ngIf="isCreditCardPopupOpen" style="z-index: 556">
+	<div class="overlay"></div>
+	<div class="product-detail-popup popup__content fixed wrapper">
+		<div class="product-detail__item">
+			<div class="popup__close" (click)="toggleCreditCardPopup('close')" style="width: 30px; height: 30px; background-color: black; position: fixed"></div>
+
+			<div>
+				<app-credit-card-payment (submitted)="handleCreditCardSubmit($event)" (resetted)="handleCreditCardFormReset()" [customText]="'אשר ושלח'"></app-credit-card-payment>
 			</div>
 		</div>
 	</div>

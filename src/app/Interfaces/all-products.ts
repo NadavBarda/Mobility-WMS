@@ -23,12 +23,18 @@ export interface Product2 extends Product {
 	state?: Set<Base> | Set<Stateful>;
 	TeudaPackQuantity?: number;
 	TeudaQuantity?: number;
+	TeudaBonusQuantity?: number;
 	Weight?: number;
 	Type?: number;
 	weightMode?: 'weight' | 'singles';
 	packsWeightMode?: 'boxes' | 'packs';
 	originalItemPack?: number;
-	Unit?:string;
+	Unit?: string;
+	GroupSum?: string;
+	hidePacks?: boolean;
+	hideSingles?: boolean;
+	NumOfTimes?: number;
+	docquantity?: number;
 }
 
 type Base = 'base';
@@ -79,14 +85,16 @@ export interface AllOrder {
 	Type?: number;
 	originalItemPack?: number;
 	packsWeightMode?: 'boxes' | 'packs';
+	GroupSum?: string;
+	NetPrice?: number;
 }
 export interface AllOrderOverwrites extends Partial<AllOrder> {}
 
 // Product State In All Order - Translations
 // Not fully implemented
-export enum OrderState {
-	noChangeToProduct,
-	changedPrice,
-	changedDiscount,
-	changedBothDiscountAndPrice,
-}
+export const OrderState = {
+	noChangeToProduct: 0,
+	changedPrice: 1,
+	changedDiscount: 2,
+	changedBothDiscountAndPrice: 3,
+} as const;

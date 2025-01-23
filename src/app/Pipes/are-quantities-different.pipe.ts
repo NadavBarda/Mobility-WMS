@@ -1,5 +1,4 @@
-import { Pipe, PipeTransform } from '@angular/core';
-import { TruckOrLikutModes } from '../components/likut-clients/likut-clients.component';
+import { inject, Pipe, PipeTransform } from '@angular/core';
 import { ProductDisplayLikutOrTruck } from '../components/likut-task/likut-task.component';
 import { StoreService } from '../services/store.service';
 
@@ -8,7 +7,8 @@ import { StoreService } from '../services/store.service';
 	pure: false,
 })
 export class AreQuantitiesDifferentPipe implements PipeTransform {
-	constructor(private _ss: StoreService) {}
+	private _ss = inject(StoreService);
+	constructor() {}
 
 	private worksInBothSinglesAndPackQuantity = this._ss.CustomerInformation.LikutType === '0';
 	private worksInSinglesQuantity = this.worksInBothSinglesAndPackQuantity || this._ss.CustomerInformation.LikutType === '1';

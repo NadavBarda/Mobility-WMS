@@ -61,3 +61,48 @@ export type DebtSummedPerAgentAndClient = {
 	company: number;
 	CC: string;
 };
+
+export type TDashDocSub = {
+	tn: string;
+	dn: string;
+	date1: string;
+	qty: number;
+	pack: number;
+	prc: number;
+	dsc: number;
+};
+
+export type ClientWalkOrder = {
+	ClientID: string;
+	ClientName: string;
+	AgentID: string;
+	Sunday: string;
+	Monday: string;
+	Tuesday: string;
+	Wednesday: string;
+	Thursday: string;
+	Friday: string;
+	Saturday: string;
+	WalkOrder: string;
+};
+
+export type ClientWalkOrderPossibleDays = 'Sunday' | 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday';
+export type ClientWalkOrderPossibleValues = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7';
+
+export const clientWalkOrderValues: Array<{ value: ClientWalkOrderPossibleValues; text: string }> = [
+	{ value: '7', text: 'פעם בחודש שבוע 1' },
+	{ value: '5', text: 'פעם בחודש שבוע 2' },
+	{ value: '3', text: 'פעם בחודש שבוע 3' },
+	{ value: '4', text: 'פעם בחודש שבוע 4' },
+	{ value: '2', text: 'פעמיים בחודש שבוע 1+3' },
+	{ value: '6', text: 'פעמיים בחודש שבוע 2+4' },
+	{ value: '1', text: 'כל שבוע' },
+	{ value: '0', text: 'לא במסלול' },
+];
+
+export type ClientWalkOrderPatchBody = {
+	ClientID: string;
+	WalkOrder?: string;
+	day?: ClientWalkOrderPossibleDays;
+	dayValue?: string;
+};

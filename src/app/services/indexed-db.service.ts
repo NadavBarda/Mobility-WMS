@@ -51,33 +51,32 @@ export class IndexedDBService extends Dexie {
 	}
 
 	// Image
-	async storeImage(details: { taskIdentifier: string; imageFile: File; uploaded: boolean }) {
-		const { imageFile, taskIdentifier, uploaded } = details;
-
+	async storeImage({ imageFile, taskIdentifier, uploaded }: { taskIdentifier: string; imageFile: File; uploaded: boolean }) {
 		const doesExist = await this.getImage(taskIdentifier);
 
-		if (doesExist.length) {
-			const imageArray = [];
-
-			for (const image of doesExist[0].imageFile) {
-				const { number } = getImageNameAndNumber(image);
-				imageArray[+number - 1] = image;
-			}
-			const { number } = getImageNameAndNumber(imageFile);
-
-			imageArray[+number - 1] = imageFile;
-			return await this.images.update(doesExist[0], { imageFile: imageArray });
+		if (!doesExist?.length) {
+			return await this.images.add({ imageFile: [imageFile], taskIdentifier, uploaded });
 		}
 
-		return await this.images.add({ imageFile: [imageFile], taskIdentifier, uploaded });
+		const imageArray = [];
+
+		for (const image of doesExist[0].imageFile) {
+			const { number } = getImageNameAndNumber(image);
+			imageArray[+number - 1] = image;
+		}
+		const { number } = getImageNameAndNumber(imageFile);
+
+		imageArray[+number - 1] = imageFile;
+		return await this.images.update(doesExist[0], { imageFile: imageArray });
 	}
+
 	async getImage(taskIdentifier: string) {
 		return await this.images.where('taskIdentifier').equals(taskIdentifier).toArray();
 	}
 
 	async deleteImage(taskIdentifier: string) {
 		const task = await this.getImage(taskIdentifier);
-		if (task) {
+		if (task.length) {
 			return await this.images.delete(task[0].id);
 		}
 	}

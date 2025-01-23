@@ -1,8 +1,5 @@
-<!-- <h2 mat-dialog-title align="end">{{ data.special[0].Name }}</h2>
-<h2 mat-dialog-title align="end">{{ total }}</h2> -->
-
-<div class="flex justify-evenly rtl main-menu__logo-col-title" style="color: black">
-	<span>{{ data.special[0].Name }}</span>
+<div class="flex justify-evenly rtl main-menu__logo-col-title gap text-align-center flex-column">
+	<span style="text-decoration: underline">{{ specialName }}</span>
 	<span style="color: var(--valid-color)">{{ total | number : '1.0-2' }}</span>
 </div>
 <mat-dialog-content class="mat-typography" dir="rtl">
@@ -13,15 +10,15 @@
 					<th class="report-table__table-head-name">פריט</th>
 					<th class="report-table__table-head-name">כמות</th>
 					<th class="report-table__table-head-name">מחיר</th>
-					<th class="report-table__table-head-name">בונוס</th>
+					<th class="report-table__table-head-name" *ngIf="!isFatherSon">בונוס</th>
 				</tr>
 			</thead>
 			<tbody class="report-table__table-body">
 				<tr *ngFor="let special of data.special">
 					<td class="report-table__table-body-name">{{ special.Product_Name }}</td>
-					<td class="report-table__table-body-name">{{ special.TeudaQuantity + special.TeudaPackQuantity * special.ItemPack | number : '1.0-2' }}</td>
-					<td class="report-table__table-body-name">{{ special.TeudaItemNetPrice * (special.TeudaQuantity + special.TeudaPackQuantity * special.ItemPack) | number : '1.0-2' }}</td>
-					<td class="report-table__table-body-name">{{ special.TeudaBonusQuantity }}</td>
+					<td class="report-table__table-body-name">{{ special.totalQuantity | number : '1.0-2' }}</td>
+					<td class="report-table__table-body-name">{{ special.totalPrice | number : '1.0-2' }}</td>
+					<td class="report-table__table-body-name" *ngIf="!isFatherSon">{{ special.TeudaBonusQuantity }}</td>
 				</tr>
 			</tbody>
 		</table>

@@ -1,8 +1,11 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { EventEmitter, Injectable } from '@angular/core';
 import { circleMarker, Icon, IconOptions, LatLngExpression, LatLngTuple, Map, marker as Mark, Marker, polyline, Polyline } from 'leaflet';
 import { generateNewIcon } from '../components/map/map.component';
-import { TruckDistributionMainSQL } from '../Interfaces/truck-distribution';
+import { TruckDistributionExtraNumbers, TruckDistributionMainSQL } from '../Interfaces/truck-distribution';
+import { TruckDistributionService } from './truck-distribution.service';
+import 'leaflet-polylinedecorator';
+import L from 'leaflet';
 
 export type TeudaMarkerPopupData = { TeudaTotal: string; TeudaCreateDate: string };
 export type MarkerInfo<T> = { longitude: string; latitude: string; data: T };
@@ -22,11 +25,14 @@ interface PopupData {
 	providedIn: 'root',
 })
 export class MarkerService {
-	constructor() {}
+	constructor(private _truckDistribution: TruckDistributionService) {}
 
 	markers: Marker[] = [];
 	paths: Polyline[] = [];
 	agentColors: Record<string, number> = {};
+
+	openPDF = new EventEmitter<string>();
+	eventListenerCallback;
 
 	addCoordinates<T>(map: Map, coords: MarkerInfo<T>[]) {
 		for (const coord of coords) {
@@ -61,11 +67,21 @@ export class MarkerService {
 
 		const tuples = Object.entries(latLangTuplesRecord);
 
+		// TODO add only 1 arrow per marker
 		for (const i in tuples) {
+			const color = `hsl(${HUE_FILTER_VALUES[i]}, 46%, 41%)`;
 			if (!tuples[i][1].length) continue;
-			const paths = polyline(tuples[i][1], { color: `hsl(${HUE_FILTER_VALUES[i]}, 46%, 41%)` });
+			const paths = polyline(tuples[i][1], { color });
 			paths.addTo(map);
 			this.paths.push(paths);
+
+			// Add arrows to the path
+			//@ts-ignore
+			const decorator = L.polylineDecorator(paths, {
+				//@ts-ignore
+				patterns: [{ offset: '10%', repeat: '10%', symbol: L.Symbol.arrowHead({ pixelSize: 20, pathOptions: { fillOpacity: 1, weight: 0, color } }) }],
+			}).addTo(map);
+			this.paths.push(decorator);
 		}
 	}
 
@@ -92,6 +108,16 @@ export class MarkerService {
 			const icon: Icon<IconOptions> = generateNewIcon({ className: `filter-hue-${this.agentColors[data.AssignTo]}` });
 
 			marker.bindPopup(this.generateTruckPopupTemplate(data));
+			marker.on('popupopen', () => {
+				const pdfButtons = document.querySelectorAll('.marker-pdf-button');
+				if (pdfButtons) {
+					for (const pdfButton of Array.from(pdfButtons)) {
+						pdfButton.addEventListener('click', () => {
+							this.openPDF.emit(data.PDFfile);
+						});
+					}
+				}
+			});
 			marker.setIcon(icon);
 			return;
 		}
@@ -104,15 +130,39 @@ export class MarkerService {
 	}
 	private generateTruckPopupTemplate(data: TruckDistributionMainSQL): string {
 		const divOuterLeft = '<div style="text-align:right;direction:rtl;">';
+		let user;
+		if (this._truckDistribution.usersForAssignment$.value) {
+			user = this._truckDistribution.usersForAssignment$.value.find(user => user.AgentID === data.AssignTo);
+		}
 		//prettier-ignore
 		const details = [
 			`שעה: ${Intl.DateTimeFormat('en-il',{timeZone:'gmt', timeStyle:'medium'}).format(new Date(data.PODDate))}`,
 			`כתובת: ${data.Address}`,
 			`מס' תעודה: ${data.DocNum}`,
-			`סוכן: ${data.AssignTo}`,
-			`הערה: ${data.Comment}`,
-			// `חתימה: <img style="max-width:100%;" src="${data.SignatureString}" >`,
+			`סוכן: ${data.AssignTo + (user ? ' - ' + user.UserName : '')}`,
 		];
+
+		if (data.Comment) {
+			details.push(`הערה: ${data.Comment}`);
+		}
+
+		details.push(`לקוח: ${data.ClientName}`);
+
+		if (this._truckDistribution.extras$.value.length) {
+			const extraArray: TruckDistributionExtraNumbers[] = new Array(4).fill(0).map((_, i) => `Extra${i + 1}`) as TruckDistributionExtraNumbers[];
+
+			for (const extraNum of extraArray) {
+				if (data[extraNum]) {
+					const extra = this._truckDistribution.extras$.value.find(extra => extra.EName === extraNum);
+					if (!extra || extra.DisplayInMap === '0') continue;
+					const name = extra.HebName;
+					details.push(`${name}: ${data[extraNum]}`);
+				}
+			}
+		}
+		if (data.PDFfile) {
+			details.push(`<button class="marker-pdf-button">קובץ PDF</button>`);
+		}
 		return details.map(detail => divOuterLeft + detail + '</div>').join('');
 	}
 

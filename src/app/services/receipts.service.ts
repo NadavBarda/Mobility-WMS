@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { NewReceiptBody, NewReceiptBodyWithClientName } from '../Interfaces/new-receipt-body';
 import { BanksList } from '../Interfaces/SQL-reports-responses';
+import { CreditCardService } from './credit-card.service';
 import { StorageService } from './storage.service';
 import { StoreService } from './store.service';
 
@@ -29,10 +30,26 @@ export class ReceiptsService {
 	receiptSent = false;
 
 	sendingError = false;
+	sendingErroredWithTimeoutAndCredit = false;
+
+	creditFailureIdentifiers = {
+		teudaNum: '',
+		transactionID: '',
+	};
 
 	lastDocnumSent;
 
+	lastTransactionID = '';
+	lastAuthManpikNo = '';
+	lastShovarNum = '';
+
 	receiptsWaitingToBeSent: NewReceiptBodyWithClientName[] = [];
+
+	//TODO move parameters to store
+	// parameters = {
+	// 	hasReceipts: false,
+	// ...etc
+	//}
 
 	hasReceipts = false;
 	adminCanDeleteAndEditReceipt = false;
@@ -41,6 +58,10 @@ export class ReceiptsService {
 	sendAllOpenReceiptsOnMorningDBUpdate = false;
 	useBanksList = false;
 	alertIfChequeIsFartherThanClosestDebt = false;
+	blockIfChequeIsFartherThanClosestDebt = false;
+	canPayWithCreditCard = false;
+	totalDebtMustBePaid = false;
+	hideCashFormField = false;
 
 	emailForReceipt: null | string = null;
 
@@ -57,12 +78,20 @@ export class ReceiptsService {
 		const produceReceiptParameter = this._ss.CustomerInformation.CanProduceReceipt.split('_');
 
 		this.hasReceipts = produceReceiptParameter.includes('1');
-		this.adminCanDeleteAndEditReceipt = this.hasReceipts && produceReceiptParameter.includes('2');
-		this.needsAtLeastOneHovCheckedToProduceReceipt = this.hasReceipts && produceReceiptParameter.includes('3');
-		this.canProvideEmail = this.hasReceipts && produceReceiptParameter.includes('4');
-		this.sendAllOpenReceiptsOnMorningDBUpdate = this.hasReceipts && produceReceiptParameter.includes('5');
-		this.useBanksList = this.hasReceipts && produceReceiptParameter.includes('6');
-		this.alertIfChequeIsFartherThanClosestDebt = this.hasReceipts && produceReceiptParameter.includes('7');
+		if (!this.hasReceipts) return;
+		this.adminCanDeleteAndEditReceipt = produceReceiptParameter.includes('2');
+		this.needsAtLeastOneHovCheckedToProduceReceipt = produceReceiptParameter.includes('3');
+		this.canProvideEmail = produceReceiptParameter.includes('4');
+		this.sendAllOpenReceiptsOnMorningDBUpdate = produceReceiptParameter.includes('5');
+		this.useBanksList = produceReceiptParameter.includes('6');
+		this.alertIfChequeIsFartherThanClosestDebt = produceReceiptParameter.includes('7');
+		this.canPayWithCreditCard = produceReceiptParameter.includes('8');
+		this.totalDebtMustBePaid = produceReceiptParameter.includes('9');
+		this.blockIfChequeIsFartherThanClosestDebt = produceReceiptParameter.includes('10');
+		this.hideCashFormField = produceReceiptParameter.includes('11');
+
+		// if block is active, then should always alert
+		if (this.blockIfChequeIsFartherThanClosestDebt) this.alertIfChequeIsFartherThanClosestDebt = true;
 	}
 
 	async getAllReceipts(options) {
@@ -116,5 +145,31 @@ export class ReceiptsService {
 
 	getBanksList() {
 		return this._ss.get<BanksList>(`mobil/get-bank-list`);
+	}
+
+	resetAllState({ dontRemoveScrollClass } = { dontRemoveScrollClass: false }) {
+		this.lastDocnumSent = this.emailForReceipt = null;
+		this.lastTransactionID = this.lastAuthManpikNo = this.lastShovarNum = '';
+		this.receiptSent = this.sendingErroredWithTimeoutAndCredit = false;
+		this.chequesArray = [];
+		if (!dontRemoveScrollClass) document.body.classList.remove('no-scroll');
+		this.shouldOpenEmailPopup$.next(false);
+		this.emailOkToContinue$.next(false);
+	}
+
+	handleFailedCreditCardPaymentAfterTimeout(payload: { TeudaNum: string; TransactionID: string }) {
+		this.creditFailureIdentifiers.teudaNum = payload.TeudaNum;
+		this.creditFailureIdentifiers.transactionID = payload.TransactionID;
+		this.sendingErroredWithTimeoutAndCredit = true;
+		this.chequesArray = [];
+		this._cc.resetFormValues();
+	}
+
+	getPictureURL(DocNum: string) {
+		return `${this._ss.CustomerInformation.CustServer}/uploads/${DocNum}-1.jpg`;
+	}
+
+	getUploadedPicture(DocNum: string) {
+		return this.http.get(this.getPictureURL(DocNum), { responseType: 'arraybuffer' });
 	}
 }

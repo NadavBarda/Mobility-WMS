@@ -10,15 +10,24 @@ export interface ClientGoals {
 	Yaad1: number | null;
 	Yaad2: number | null;
 }
-export interface ClientGoalsDisplay {
-	Cl: string;
-	Cn: string;
+
+export interface ClientGoalsWithGroups extends ClientGoals {
+	cg: string;
+	gn: string;
+}
+
+interface GoalDisplayBase {
 	total: number;
 	lastYearTotal: number;
 	advancementPercentage: number;
 	growthPercentage: number;
 	currentYearGoal: number;
 	previousYearGoal: number;
+}
+
+export interface ClientGoalsDisplay extends GoalDisplayBase {
+	Cl: string;
+	Cn: string;
 }
 
 export interface ClientGoalsYearly {
@@ -34,3 +43,31 @@ export interface ClientGoalsYearly {
 	Yaad1: number;
 	Yaad2?: number;
 }
+
+export interface GroupGoals {
+	AgentId: string;
+	Yy: number;
+	Mm: number;
+	GroupId: string;
+	GYaad: number;
+	GYaad2: number;
+	Tot: number;
+	Ltot: number;
+	GroupName: string;
+	AgentName: string;
+}
+export interface GroupGoalsWithQuantity extends GroupGoals {
+	QTot: number;
+	QLtot: number;
+	QYaad: number;
+	Qyaad2: number;
+}
+
+export interface GroupGoalsDisplay extends GoalDisplayBase {
+	AgentId: string;
+	AgentName: string;
+	GroupId: string;
+	GroupName: string;
+}
+
+export type GroupGoalsUpdated = GroupGoals | GroupGoalsWithQuantity;

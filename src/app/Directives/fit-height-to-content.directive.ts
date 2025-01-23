@@ -1,11 +1,12 @@
-import { AfterViewInit, Directive, ElementRef } from '@angular/core';
+import { AfterViewInit, Directive, ElementRef, inject } from '@angular/core';
 
 @Directive({
 	selector: '[appFitHeightToContent]',
 })
 export class FitHeightToContentDirective implements AfterViewInit {
-	constructor(private element: ElementRef<HTMLTextAreaElement>) {}
+	private element = inject(ElementRef<HTMLTextAreaElement>);
 
+	constructor() {}
 	ngAfterViewInit() {
 		const el: HTMLTextAreaElement = this.element.nativeElement;
 

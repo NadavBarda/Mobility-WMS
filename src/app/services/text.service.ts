@@ -7,13 +7,16 @@ import { StoreService } from './store.service';
 export class TextService {
 	constructor(private _ss: StoreService) {}
 
-	packQuantityText = this._ss.CustomerInformation?.PackQuantityText === '1' ? 'כמות' : 'אריזות';
+	packQuantityText = 'אריזות';
+	singleQuantityText = 'יחידות';
 
 	store = {
 		homeScreenAction: '',
 		homeScreenAction2: '',
 		mainTasks: '',
 		teudaName: '',
+		teudaNameMekabelReturn: 'תעודת החזרה למחסן',
+		teudaNameGroupB: '',
 		backToTasks: '',
 		name: {
 			'1': '',
@@ -22,7 +25,7 @@ export class TextService {
 		},
 		collected: '',
 		noClientsForMekabelError: 'לא ניתן לקבל למחסן ללא ספקים. אנא עדכנו נתונים',
-		quantityOrdered: { '0': `יחידות שהוזמנו`, '0-2': 'אריזות שהוזמנו', '0-3': 'מחיר', '1': 'כמות שהוזמנה', '2': 'כמות שהוזמנה' },
+		quantityOrdered: { '0': `יחידות הוזמנו`, '0-2': 'אריזות הוזמנו', '0-3': 'מחיר', '1': 'כמות הוזמנה', '2': 'כמות הוזמנה' },
 		quantityCollected: { '0': ``, '0-2': '', '0-3': '', '0-4': '', '1': '', '2': '' },
 		updatingTasks: `מעדכן משימות`,
 		returnTask: '',
@@ -34,12 +37,19 @@ export class TextService {
 		manageCertainStatusReportTitle: '',
 		manageNotFulfilled: 'לא לוקט',
 		manageNotFulfilledTruckDistribution: 'תעודות שלא סופקו',
-		manageReportTableHeaders1: <{ text: string; element: 'th' | 'button' }[]>[],
-		changeStatusConfirmation: 'האם הנך בטוח שתרצה לשנות סטטוס לתעודות אלה?',
+		manageSuppliedTruckDistribution: 'תעודות שסופקו',
+		manageReturnsTruckDistribution: 'דוח החזרות',
+		manageDriversTruckDistribution: 'ניהול נהגים',
+		manageReportTableHeaders1: <{ text: string; element: 'th' | 'button'; action?: string }[]>[],
+		changeStatusConfirmation: ['האם הנך בטוח שתרצה ', 'תעודות אלה?'],
 		noStatusChecked: 'לא סומנו תעודות',
 		taskUpdatedSuccess: '',
 		taskAssignmentReport: 'שיוך ליקוטים',
 		taskAssignmentReportLikut: 'ניהול משימות ליקוט',
+		barcodeDefinitionsManagement: 'ניהול פענוח ברקוד',
+		productPerBarcodeManagement: 'ניהול ברקודים לפריט',
+		veterinaryLikutManagement: 'תעודות שלוקטו',
+		concentratedReport: 'דוח ריכוז',
 		taskAssignmentReport2: 'ניהול משימות הפצה',
 		taskAssignmentReport3: 'ניהול משימות העמסה',
 		taskAssignmentReportMapDistribution: 'מפת הפצות',
@@ -69,6 +79,7 @@ export class TextService {
 		showingNumberOfProducts: ['מציג', 'מוצרים'],
 		totalProducts: 'סה"כ פריטים',
 		totalQuantity: 'סה"כ כמות',
+		totalPacks: 'סה"כ אריזות',
 		goBack: 'חזרה',
 		barcodeError: {
 			unsupported: 'קורא ברקוד אינו נתמך במכשיר זה',
@@ -91,6 +102,35 @@ export class TextService {
 	}
 
 	refreshCustomerParameters() {
-		this.packQuantityText = this._ss.CustomerInformation?.PackQuantityText === '1' ? 'כמות' : 'אריזות';
+		switch (this._ss.CustomerInformation?.PackQuantityText) {
+			case '1':
+				this.packQuantityText = 'כמות';
+				break;
+			case '2':
+				this.packQuantityText = 'קרטונים';
+				break;
+
+			default:
+				this.packQuantityText = 'אריזות';
+				break;
+		}
+
+		switch (this._ss.CustomerInformation?.SingleQuantityText) {
+			case '1':
+				this.singleQuantityText = 'משקל';
+				break;
+
+			default:
+				this.singleQuantityText = 'יחידות';
+				break;
+		}
+
+		if (this._ss.CustomerInformation?.PackQuantityText && !['0', '1', '2'].includes(this._ss.CustomerInformation.PackQuantityText)) {
+			this.packQuantityText = this._ss.CustomerInformation.PackQuantityText;
+		}
+
+		if (this._ss.CustomerInformation?.SingleQuantityText && !['0', '1'].includes(this._ss.CustomerInformation.SingleQuantityText)) {
+			this.singleQuantityText = this._ss.CustomerInformation.SingleQuantityText;
+		}
 	}
 }

@@ -4,24 +4,20 @@ import { Directive, EventEmitter, Output, OnInit, HostListener, Input } from '@a
 	selector: '[appTap]',
 })
 export class TapDirective implements OnInit {
-	@Output() tap = new EventEmitter();
-	@Output() doubleTap = new EventEmitter();
+	@Output() readonly tap = new EventEmitter();
+	@Output() readonly tappedTwice = new EventEmitter();
 	@Input() mobileOnly: 'true' | 'false' | boolean = false;
 	lastTap = 0;
 	tapCount = 0;
 	tapTimeout = null;
 	tapGesture = {
-		name: 'tap',
 		enabled: false,
 		interval: 250,
 	};
 	doubleTapGesture = {
-		name: 'doubleTap',
 		enabled: true,
 		interval: 300,
 	};
-
-	constructor() {}
 
 	ngOnInit() {
 		this.tapGesture.enabled = true;
@@ -48,7 +44,7 @@ export class TapDirective implements OnInit {
 		if (this.tapCount === 1 && this.tapGesture.enabled) {
 			this.tap.emit();
 		} else if (this.tapCount === 2 && this.doubleTapGesture.enabled) {
-			this.doubleTap.emit();
+			this.tappedTwice.emit();
 		}
 		this.resetTaps();
 	}

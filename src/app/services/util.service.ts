@@ -1,15 +1,9 @@
 import { Injectable } from '@angular/core';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { FormGroup } from '@angular/forms';
+import { map, Observable, of, startWith, Subject, switchMap, takeUntil, throwError } from 'rxjs';
 import { StoreService } from '../services/store.service';
 
 export type formatAsDateOptions = { isTrueISO?: boolean; onlyTime?: boolean };
-
-export enum Time {
-	minuteInMilliseconds = 60000, // 1000 * 60
-	hour = minuteInMilliseconds * 60,
-	day = hour * 24,
-	week = day * 7,
-}
 
 export enum Password {
 	bypassBlockedClient = 1,
@@ -25,6 +19,7 @@ export class UtilService {
 	sortArr = [true];
 
 	// create new regex instance, since reusing the same one can lead to false negatives
+	// https://stackoverflow.com/questions/1520800/why-does-a-regexp-with-global-flag-give-wrong-results
 	problematicCharactersRegex = () => new RegExp(/[&%,'"\/\\<>=*]/g);
 
 	sortWithIndex(valueToSortBy: string, i: number, arrayToSort: any[]) {
@@ -54,12 +49,29 @@ export class UtilService {
 		return this.problematicCharactersRegex().test(str);
 	}
 
+	/**
+	 * Remove problematic characters for SQL JSON extraction. Used to sanitize user input.
+	 * @param str input string
+	 * @returns sanitized string
+	 */
 	removeProblematicCharacters(str: string): string {
-		// Remove problematic characters for SQL JSON extraction. Used to sanitize user input.
-		return str.replace(this.problematicCharactersRegex(), '');
+		return this.replaceNewLinesWithSpaces(str).replace(this.problematicCharactersRegex(), '');
 	}
 
-	// generate unique password PIN, with agent, company, custnum, action, and date - as seeds
+	/**
+	 * Replace new line characters with spaces.
+	 * @param str input string
+	 * @returns sanitized string
+	 */
+	replaceNewLinesWithSpaces(str: string): string {
+		return str.replaceAll(/\n/g, ' ');
+	}
+
+	/**
+	 * Generate unique password PIN - with agent, company, custnum, action, and date as the seed.
+	 * @param options AgentID, CompanyNumber, company, action, length
+	 * @returns unique PIN
+	 */
 	async getPasswordPIN(options?: { AgentID?: string; CompanyNumber?: string; company?: number; action?: number; length?: number }): Promise<string> {
 		const AgentID = options.AgentID || '';
 		const CompanyNumber = options.CompanyNumber || '';
@@ -71,7 +83,6 @@ export class UtilService {
 		// Calculate a hash value using SHA-256 algorithm
 		const msgUint8 = new TextEncoder().encode(inputStr);
 		// only available in https.
-		// direct memory manipulation, gotta be careful
 		const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
 		const hashArray = Array.from(new Uint8Array(hashBuffer));
 		const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
@@ -125,6 +136,17 @@ export class UtilService {
 	randomNumber(limit?: number) {
 		return Math.random() * (limit || 1);
 	}
+
+	createFormValidStatusObservable(form: FormGroup) {
+		return form.statusChanges.pipe(
+			startWith(form.status),
+			map(status => status === 'VALID'),
+		);
+	}
+
+	pipeThrowIfSQLErrorToSubscriber<T>(observable: Observable<T>): Observable<T> {
+		return observable.pipe(switchMap(res => (typeof res === 'string' ? throwError(() => res) : of(res))));
+	}
 }
 
 export type ExcelObject = { data: any[]; headers?: string[]; filename: string; extension: 'csv' | 'xlsx' };
@@ -132,7 +154,7 @@ export type ExcelObject = { data: any[]; headers?: string[]; filename: string; e
 export class EmptyPromise extends Promise<void> {}
 
 export class CustomMap<K extends string, V> {
-	private data: Record<K, V> = {} as Record<K, V>;
+	private data: Record<K, V> = Object.create(null) as Record<K, V>;
 	private size: number = 0;
 
 	set(key: K, value: V): void {

@@ -1,5 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { LikutKabalaStatus, LikutStatus } from '../Interfaces/likut';
+import { TruckModeStatuses } from '../Interfaces/truck-loading';
 import { AdminTypes } from '../Interfaces/users';
 import { LIKUT_ADMIN_TYPES } from '../services/likut.service';
 import { TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from '../services/truck-loading.service';
@@ -9,7 +10,7 @@ import { TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from '../services/truck-lo
 })
 export class TaskTextVisibilityPipe implements PipeTransform {
 	transform(
-		taskStatus: LikutStatus | LikutKabalaStatus | null | undefined,
+		taskStatus: TruckModeStatuses | LikutStatus | LikutKabalaStatus | null | undefined,
 		agentAdminType: typeof LIKUT_ADMIN_TYPES[number] | typeof TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES[number] | AdminTypes | null,
 	): boolean {
 		switch (agentAdminType) {
@@ -18,6 +19,7 @@ export class TaskTextVisibilityPipe implements PipeTransform {
 			case 'melaket':
 			case 'melaketm':
 			case 'melaketa':
+			case 'melaketf':
 				return taskStatus === '2' || taskStatus === '6';
 			case 'checker':
 			case 'checkerm':
@@ -27,7 +29,9 @@ export class TaskTextVisibilityPipe implements PipeTransform {
 			case 'nahag':
 			case 'nahagmaamis':
 			case 'podmanager':
-				return taskStatus === '1';
+				return taskStatus === '1' || taskStatus === '3';
+			case 'likutmanager':
+				return taskStatus === '5';
 			default:
 				return false;
 		}

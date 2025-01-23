@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { ChangeDetectorRef, Injectable, NgZone } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { BehaviorSubject, map } from 'rxjs';
 import { AlertDialogComponent } from '../components/alert-dialog/alert-dialog.component';
@@ -94,6 +94,18 @@ export class AlertService {
 			filtered = onlyFromThisHourAndUp;
 		}
 
+		if (MsgTypeOptions[filterBy].doctypes) {
+			const doctypes = this._ss.DocType;
+			const onlyFromThisDoctype = filtered.filter(alert => {
+				if (!alert.JSON.doctypes?.length) return true;
+
+				return alert.JSON.doctypes.includes(doctypes);
+			});
+
+			if (!onlyFromThisDoctype.length) return [];
+			filtered = onlyFromThisDoctype;
+		}
+
 		return filtered;
 	}
 
@@ -120,18 +132,63 @@ export class AlertService {
 		});
 	}
 
-	customAlert(alert: Alert[] | string) {
+	customAlert(alert: Alert[] | string | string[]) {
+		this.handleCustomAlert(alert);
+	}
+
+	customAlertConfirmWithoutCancel(alert: Alert[] | string | string[]) {
+		this.handleCustomAlert(alert, { confirmActionWithoutCancel: true });
+	}
+
+	customConfirmAlert(alert: Alert[] | string | string[]) {
+		return this.handleCustomAlert(alert, { confirmAction: true });
+	}
+
+	customConfirmAlertWithoutBackdropClose(alert: Alert[] | string | string[]) {
+		return this.handleCustomAlert(alert, { confirmAction: true, disableBackdropClick: true });
+	}
+
+	private handleCustomAlert(alert: Alert[] | string | string[], options?: { confirmAction?: boolean; confirmActionWithoutCancel?: boolean; disableBackdropClick?: boolean }) {
 		if (typeof alert === 'string') {
 			alert = [{ ...dummyAlert, Msg: alert }] as Alert[];
 		}
-		this.dialog.open(AlertDialogComponent, {
+
+		if (Array.isArray(alert) && typeof alert[0] === 'string') {
+			alert = alert.map(msg => ({ ...dummyAlert, Msg: msg }));
+		}
+
+		const dialogRef = this.dialog.open(AlertDialogComponent, {
 			width: '250px',
-			data: { alerts: alert },
+			data: { alerts: alert, ...options },
+			disableClose: options?.disableBackdropClick,
+		});
+
+		if (!options?.confirmAction) return null;
+
+		return new Promise<boolean>(resolve => {
+			dialogRef.afterClosed().subscribe(result => {
+				resolve(result);
+			});
 		});
 	}
 
 	refreshAlertsParams() {
 		this.hasAgentsAlerts = this._ss.CustomerInformation?.AgentPersonalAlert === '1';
-		this.hasAgentsAlerts &&= !this._user.isAdmin$.value;
+	}
+
+	handleToggleBlurRootElement({ forceState }: { forceState?: 'blur' | 'unblur' } = {}) {
+		const appRoot = document.querySelector('app-root');
+		if (appRoot) {
+			switch (forceState) {
+				case 'blur':
+					appRoot.classList.add('blur');
+					break;
+				case 'unblur':
+					appRoot.classList.remove('blur');
+					break;
+				default:
+					appRoot.classList.toggle('blur');
+			}
+		}
 	}
 }

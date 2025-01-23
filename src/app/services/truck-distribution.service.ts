@@ -1,6 +1,6 @@
-import { HttpParams } from '@angular/common/http';
-import { EventEmitter, Injectable } from '@angular/core';
-import { BehaviorSubject, map } from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { EventEmitter, inject, Injectable } from '@angular/core';
+import { BehaviorSubject, catchError, map, tap, throwError } from 'rxjs';
 import {
 	TruckDistributionAgentSpread,
 	TruckDistributionDeliveryLinesResponse,
@@ -15,25 +15,65 @@ import {
 	TruckDistributionTaskDisplayWithAssignment,
 	TruckDistributionSavedTask,
 	TruckDistributionNotFulfilled,
+	PDFTextOptions,
+	TruckDistributionPODSupplied,
+	TruckDistributionNewTaskBody,
+	TruckDistributionManageReturnResponse,
+	TruckDistributionAssignmentDeletePayload,
 } from '../Interfaces/truck-distribution';
+import { TruckLoadingMainSQL, TruckModeStatuses } from '../Interfaces/truck-loading';
 import { AdminTypes } from '../Interfaces/users';
 import { IndexedDBService } from './indexed-db.service';
 import { StorageService, TLS_KEYS } from './storage.service';
 import { StoreService } from './store.service';
 import { TextService } from './text.service';
 import { TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from './truck-loading.service';
+import { environment } from 'src/environments/environment';
+import { AllClients } from '../Interfaces/SQL-morning-responses';
+import { FormattedLog } from '../Utility/FormattedConsole';
+import { UtilService } from './util.service';
+
+export const POD_DEFAULT_PDF_TEXT_OPTIONS: PDFTextOptions = {
+	id: '',
+	text: '',
+	top: 1,
+	page: 0,
+	right: 0,
+	size: 8,
+};
+
+type PDFLinkOptions = { mode: 'PDFfile' | 'OrgPDF'; filename: string };
 
 @Injectable({
 	providedIn: 'root',
 })
 export class TruckDistributionService {
-	constructor(private _storage: StorageService, private _ss: StoreService, private _text: TextService, private _idb: IndexedDBService) {
+	private _ss = inject(StoreService);
+	private _text = inject(TextService);
+	private _idb = inject(IndexedDBService);
+	private _util = inject(UtilService);
+	private http = inject(HttpClient);
+	constructor(private _storage: StorageService) {
 		this.init();
 	}
+
+	readonly taskLineStatus = {
+		isOK: '1',
+		cancelled: '2',
+		mismatchedQuantity: '3',
+	} as const;
+
+	readonly taskLineMAINStatus = {
+		awaitingAssignment: '0',
+		done: '1',
+		approved: '2',
+		cancelled: '3',
+	};
 
 	uniqueText: Partial<typeof this._text.store> = {
 		mainTasks: `משימות הפצה`,
 		teudaName: `תעודת הפצה`,
+		teudaNameGroupB: 'תעודת החזרה',
 		name: {
 			'1': 'שם הנהג',
 			'2': 'שם מנהל',
@@ -45,7 +85,7 @@ export class TruckDistributionService {
 
 	truckDistributionOpened: { sub: TruckDistributionSubSQL[]; task: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string; remarks: string } } = {
 		sub: [],
-		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '', extra5Array: [] },
+		task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '', date: '', extra5Array: [] },
 		finishOptions: { signature: '', remarks: '' },
 	};
 
@@ -57,8 +97,13 @@ export class TruckDistributionService {
 	drivers$ = new BehaviorSubject<TruckDistributionUsers[]>([]);
 	usersForAssignment$ = new BehaviorSubject<TruckDistributionUsers[]>([]);
 
+	clients$ = new BehaviorSubject<AllClients[]>([]);
+
 	extras$ = new BehaviorSubject<TruckDistributionExtrasResponse[]>([]);
 	extrasDisplay$ = this.extras$.pipe(map(extras => extras));
+
+	imageUploadingQueue$ = new BehaviorSubject<Array<string>>([]);
+	uploadedImages$ = new BehaviorSubject<Array<string>>([]);
 
 	private readonly pathEntry = 'mobil/truck-distribution';
 
@@ -75,19 +120,25 @@ export class TruckDistributionService {
 		truckDistributionMap: false,
 		mobilityDashboard: false,
 		truckDistributionNotSupplied: false,
+		truckDistributionWasSupplied: false,
+		truckDistributionReturns: false,
+		truckDistributionManageDrivers: false,
 	};
 
 	parametersRecord = {
 		considerExtra5: false,
 		showPDF: false,
+		groupOnlyByDocNum: false,
+		truckDistributionCanGenerateNewTask: false,
 		// showPDFWithoutPDFButton: false,
 	};
 
 	// ./Guards/can-leave-page-custom.guard
 	canLeaveCurrentPage = true;
 
-	taskAssigmentPopupDateChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newDate: string }>();
-	taskAssigmentPopupAgentChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newAgent: string }>();
+	taskAssignmentPopupDateChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newDate: string }>();
+	taskAssignmentPopupAgentChange = new EventEmitter<{ task: TruckDistributionTaskDisplayWithAssignment; newAgent: string }>();
+	taskAssignmentPopupCancelTask = new EventEmitter<TruckDistributionTaskDisplayWithAssignment>();
 
 	savedTasks$ = new BehaviorSubject<TruckDistributionSavedTask[]>([]);
 
@@ -96,21 +147,29 @@ export class TruckDistributionService {
 
 		if (!this._ss.CustomerInformation) return;
 
-		if (this._ss.CustomerInformation?.LoadingAndDistribution_TaskAssignmentDisplay === '1') {
+		if (this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentDisplay === '1') {
 			this.reportAgentDisplay = 'multiselect';
 		}
 
-		if (this._ss.CustomerInformation?.LoadingAndDistribution_TaskAssignmentExtra && this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra !== '0') {
+		if (this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra && this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra !== '0') {
 			this.reportShowExtras = this._ss.CustomerInformation.LoadingAndDistribution_TaskAssignmentExtra.split('_').filter(num => +num < 6);
 		}
 
-		if (this._ss.CustomerInformation?.LoadingAndDistribution_PODExtra5 && this._ss.CustomerInformation.LoadingAndDistribution_PODExtra5 === '1') {
+		if (this._ss.CustomerInformation.LoadingAndDistribution_PODExtra5 === '1') {
 			this.parametersRecord.considerExtra5 = true;
 		}
-		if (this._ss.CustomerInformation?.LoadingAndDistribution_ShowPDF) {
+
+		if (this._ss.CustomerInformation.LoadingAndDistribution_GroupByDocNum) {
+			const split = this._ss.CustomerInformation.LoadingAndDistribution_GroupByDocNum.split('_');
+			this.parametersRecord.groupOnlyByDocNum = split.includes('1');
+		}
+		if (this._ss.CustomerInformation.LoadingAndDistribution_ShowPDF) {
 			const split = this._ss.CustomerInformation.LoadingAndDistribution_ShowPDF.split('_');
 			this.parametersRecord.showPDF = split.includes('1');
-			// this.parametersRecord.showPDFWithoutPDFButton = split.includes('2');
+		}
+
+		if (this._ss.CustomerInformation.LoadingAndDistribution_CanGenerateNewTask === '1') {
+			this.parametersRecord.truckDistributionCanGenerateNewTask = true;
 		}
 
 		if (!this._ss.CustomerInformation.LoadingAndDistribution_Manager_POD) return;
@@ -122,6 +181,18 @@ export class TruckDistributionService {
 		this.reportsRecord.truckDistributionMap = splitReportsParameters.includes('5');
 		this.reportsRecord.mobilityDashboard = splitReportsParameters.includes('6');
 		this.reportsRecord.truckDistributionNotSupplied = splitReportsParameters.includes('7');
+		this.reportsRecord.truckDistributionWasSupplied = splitReportsParameters.includes('8');
+		this.reportsRecord.truckDistributionReturns = splitReportsParameters.includes('9');
+		this.reportsRecord.truckDistributionManageDrivers = splitReportsParameters.includes('10');
+
+		// if (environment.development && !this.parametersRecord.truckDistributionCanGenerateNewTask) {
+		// 	FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionCanGenerateNewTask to true' });
+		// 	this.parametersRecord.truckDistributionCanGenerateNewTask = true;
+		// }
+		// if (environment.development && !this.reportsRecord.truckDistributionManageDrivers) {
+		// 	FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionManageDrivers to true' });
+		// 	this.reportsRecord.truckDistributionManageDrivers = true;
+		// }
 	}
 
 	getAllTruckDistributionTasksForMain(mode: 'assignment' | 'clientsTask' | 'password' | 'map' | 'not-fulfilled', options?: { onlyAssigned?: string; date?: string }) {
@@ -160,6 +231,18 @@ export class TruckDistributionService {
 		return this._ss.get<TruckDistributionNotFulfilled>(`${this.pathEntry}/get-all-main-as-manager-not-fulfilled`);
 	}
 
+	getTruckDistributionPODSupplied() {
+		return this._ss.get<TruckDistributionPODSupplied>(`${this.pathEntry}/get-all-main-as-manager-supplied`);
+	}
+
+	getTruckDistributionPODSuppliedTaskForReport(docnum: string) {
+		let params = new HttpParams();
+
+		params = params.appendAll({ docnum });
+
+		return this._ss.get<TruckDistributionSubSQL>(`${this.pathEntry}/get-supplied-task-for-supplied-report`, params);
+	}
+
 	overrideText() {
 		this._text.updateTextStore(this.uniqueText);
 	}
@@ -172,7 +255,7 @@ export class TruckDistributionService {
 
 		this.truckDistributionOpened = {
 			sub: [],
-			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '', extra5Array: [] },
+			task: { clientid: '', clientName: '', status: '0', teudot: {}, totalRow: 0, totalTeudot: 0, address: '', phone: '', taskID: '', storageKey: '', date: '', extra5Array: [] },
 			finishOptions: { signature: '', remarks: '' },
 		};
 		this.deliveryLineChosen = { Extra1: null, Extra2: null, Name: '', UserID: '' };
@@ -280,8 +363,20 @@ export class TruckDistributionService {
 		return this._ss.patch(`${this.pathEntry}/set-assignment-date-kanban`, body);
 	}
 
+	assignKanbanTaskCancelStatus(body: TruckDistributionAssignmentDeletePayload) {
+		return this._ss.patch(`${this.pathEntry}/set-status/deleted`, body);
+	}
+
 	getDeliveryLinesList() {
 		return this._ss.get<TruckDistributionDeliveryLinesResponse>(`${this.pathEntry}/get-all-delivery-lines`);
+	}
+
+	getAllReturns() {
+		return this._util.pipeThrowIfSQLErrorToSubscriber(this._ss.get<TruckDistributionManageReturnResponse>(`${this.pathEntry}/get-returns-for-manager`));
+	}
+
+	getAllClientsFromClientsTable() {
+		return this._ss.get<AllClients>(`${this.pathEntry}/get-all-clients`);
 	}
 
 	async handleFileUpload(file: File) {
@@ -343,5 +438,100 @@ export class TruckDistributionService {
 		const tasks: TruckDistributionSavedTask[] = main.map(main => ({ main, sub: subs[main.DocNum] }));
 
 		this.savedTasks$.next(tasks);
+	}
+
+	getPDFTextOptions(): PDFTextOptions {
+		const options = { ...POD_DEFAULT_PDF_TEXT_OPTIONS };
+		if (!this._ss.CustomerInformation || !this._ss.CustomerInformation.LoadingAndDistribution_PODPDFOptions) return options;
+
+		try {
+			const parsed = JSON.parse(this._ss.CustomerInformation.LoadingAndDistribution_PODPDFOptions);
+			return { ...options, ...parsed };
+		} catch (error) {
+			return options;
+		}
+	}
+
+	resolvePODStatus(task: TruckDistributionSubSQL): TruckModeStatuses {
+		return task.PODPackQTY === task.PackQTY && task.PODQuantity === task.Quantity ? this.taskLineStatus.isOK : this.taskLineStatus.mismatchedQuantity;
+	}
+
+	resolvePDFLink({ mode, filename }: PDFLinkOptions): string {
+		let path = '';
+
+		if (mode === 'PDFfile') {
+			path = `podpdf`;
+		} else {
+			path = `docout`;
+		}
+		return `${this._ss.CustomerInformation.CustServer}/${path}/${filename}`;
+	}
+
+	handleCreateNewTask(body: { client: AllClients; agent: TruckDistributionUsers; date: string; remarks: string; typeofTask: number }) {
+		const newDocNum = new Date().getTime().toString() + '000' + body.typeofTask;
+		const translatedBody: Partial<TruckDistributionNewTaskBody> = {
+			DocID: newDocNum,
+			DocNum: newDocNum,
+			Address: body.client.Address,
+			City: body.client.CustCity,
+			ClientID: body.client.ClientId,
+			ClientName: body.client.Client_Name,
+			AssignTo: body.agent.AgentID,
+			PODDate: body.date,
+			TeudaType: +body.typeofTask,
+			PODStatus: '0',
+		};
+		if (environment.development) {
+			translatedBody.AssignTo = '';
+		}
+		return this._ss.post(`${this.pathEntry}/create-new-task`, translatedBody);
+	}
+
+	changeStatusOfReturnTask(DocID: string, action: 'approve' | 'reject') {
+		let params = new HttpParams();
+		params = params.appendAll({ action });
+		return this._util.pipeThrowIfSQLErrorToSubscriber(this._ss.patch(`${this.pathEntry}/set-returns-new-status`, { DocID }, params));
+	}
+
+	handleCreateNewUser(body: { AgentID: string; UserName: string; Password: string; Admin: AdminTypes; DeliveryLine: string; CarNum: string }) {
+		return this._ss.put<TruckDistributionUsers>(`${this.pathEntry}/edit-or-create-truck-distribution-user`, body);
+	}
+	handleEditExistingUser(body: { AgentID: string; UserName: string; Password: string; Admin: AdminTypes; DeliveryLine: string; CarNum: string }) {
+		return this._ss.put<TruckDistributionUsers>(`${this.pathEntry}/edit-or-create-truck-distribution-user`, body);
+	}
+	handleDeleteUser(AgentID: string) {
+		return this._ss.delete<TruckDistributionUsers>(`${this.pathEntry}/delete-distribution-user/${AgentID}`);
+	}
+
+	uploadImageToServer(file: File) {
+		if (!file) {
+			throw new Error('no file');
+		}
+		const endpoint = `${this._ss.CustomerInformation.CustServer}/${this.pathEntry}/upload-camera-picture`;
+		const formData = new FormData();
+		formData.append('file', file);
+		this.imageUploadingQueue$.next([...this.imageUploadingQueue$.value, file.name]);
+		return this.http.post(`${endpoint}`, formData).pipe(
+			tap(() => {
+				const currentValue = this.imageUploadingQueue$.getValue();
+				this.imageUploadingQueue$.next(currentValue.filter(name => name !== file.name));
+			}),
+			catchError(async err => {
+				try {
+					await this._idb.storeImage({ taskIdentifier: this.truckDistributionOpened.task.storageKey, imageFile: file, uploaded: false });
+				} catch (err) {}
+
+				return err;
+			}),
+		);
+	}
+
+	addImageToUploadedImages(imageName: string) {
+		this.uploadedImages$.next([...this.uploadedImages$.value, imageName]);
+	}
+
+	resetImages() {
+		this.uploadedImages$.next([]);
+		this.imageUploadingQueue$.next([]);
 	}
 }

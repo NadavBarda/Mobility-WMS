@@ -1,4 +1,13 @@
-import { ProductDisplay } from '../components/likut-task/likut-task.component';
+import { KanbanAssignmentComponent } from '../components/kanban-assignment/kanban-assignment.component';
+import { LikutClientsComponent } from '../components/likut-clients/likut-clients.component';
+import { LikutFinishComponent } from '../components/likut-finish/likut-finish.component';
+import { LikutReportsComponent } from '../components/likut-reports/likut-reports.component';
+import { LikutTaskComponent } from '../components/likut-task/likut-task.component';
+import { MapDistributionComponent } from '../components/map-distribution/map-distribution.component';
+import { ReportTableComponent } from '../components/report-table/report-table.component';
+import { TruckDistributionDriversComponent } from '../components/truck-distribution-drivers/truck-distribution-drivers.component';
+import { TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES } from '../services/truck-loading.service';
+import { TruckModeStatuses } from './truck-loading';
 
 export type TruckDistributionPath = 'truck-distribution';
 
@@ -9,7 +18,7 @@ export type TruckDistributionMainSQL = {
 	DocNum: string;
 	OrderNum: string;
 	LoadDate: string | null;
-	PODStatus: null | '0' | '1';
+	PODStatus: TruckModeStatuses;
 	AssignTo: string | null;
 	SignatureString: string | null;
 	OrgPDF: string | null;
@@ -34,7 +43,10 @@ export type TruckDistributionMainSQL = {
 	Coordinates: string | null;
 	TeudaType: number | null;
 	LineNum: number | null;
-	DocType?: string;
+	reference?: string;
+	Company?: number;
+	Color?: string;
+	TypeofDoc?: string;
 };
 
 export type TruckDistributionNotFulfilled = {
@@ -47,10 +59,24 @@ export type TruckDistributionNotFulfilled = {
 	ClientID: string;
 };
 
+export type TruckDistributionPODSupplied = {
+	DocNum: string;
+	DocTypeName: string;
+	ClientName: string;
+	AssignTo: string;
+	PODDate: string;
+	RowsNum: string;
+	PDFfile: string;
+	OrgPDF: string;
+	Color: string;
+	Comment: string;
+	CompanyName?: string;
+};
+
 export type TruckDistributionSubSQL = {
 	DocNum: string;
 	Barcode: null | string;
-	PODStatus: null | '0' | '1';
+	PODStatus: TruckModeStatuses;
 	ProductID: null | string;
 	Quantity: null | number;
 	PackQTY: null | number;
@@ -77,11 +103,14 @@ export type TruckDistributionTaskDisplay = {
 	teudot: Record<string, TruckDistributionMainSQL>;
 	clientName: string;
 	clientid: string;
-	status: string;
+	status: TruckModeStatuses;
 	address: string;
 	taskID: string;
 	totalTeudot: number;
 	groupB?: boolean;
+	groupC?: boolean;
+	colorForBackground?: string;
+	typeofDoc?: string;
 };
 
 export type TruckDistributionExtra5Array = {
@@ -95,6 +124,8 @@ export type TruckDistributionTaskDisplayExtended = TruckDistributionTaskDisplay 
 	extra5Array?: TruckDistributionExtra5Array[];
 	isSending?: boolean;
 	sendingSuccess?: boolean;
+	date: string;
+	// TeudaType: number;
 };
 
 export type TruckDistributionFinishBody = {
@@ -104,14 +135,14 @@ export type TruckDistributionFinishBody = {
 type TruckDistributionFinishBodySubTable = {
 	table: 'sub';
 	ProductID: string;
-	PODStatus: string;
+	PODStatus: TruckModeStatuses;
 	PODQuantity: number;
 	PODPackQTY: number;
 };
 
 type TruckDistributionFinishBodyMainTable = {
 	table: 'main';
-	PODStatus: string;
+	PODStatus: TruckModeStatuses;
 	SignatureString: string;
 	PODDate: string;
 	// Haluka: string;
@@ -143,8 +174,11 @@ export type TruckDistributionAssignmentTable = {
 
 export type TruckDistributionUsers = {
 	AgentID: string;
-	Admin: string;
+	Admin: typeof TRUCK_LOADING_AND_DISTRIBUTION_ADMIN_TYPES[number];
 	UserName: string;
+	Password?: string;
+	DeliveryLine?: string | null;
+	CarNum?: string | null;
 };
 
 export type TruckDistributionDeliveryLinesResponse = {
@@ -153,10 +187,12 @@ export type TruckDistributionDeliveryLinesResponse = {
 	Extra1: string | null;
 	Extra2: string | null;
 };
+export type TruckDistributionExtraNumbers = 'Extra1' | 'Extra2' | 'Extra3' | 'Extra4' | 'Extra5';
 export type TruckDistributionExtrasResponse = {
-	EName: 'Extra1' | 'Extra2' | 'Extra3' | 'Extra4' | 'Extra5';
+	EName: TruckDistributionExtraNumbers;
 	HebName: string;
 	MustFill: 0 | 1;
+	DisplayInMap: '0' | '1';
 };
 
 export type StoredDistributionTask = { sub: TruckDistributionSubSQL[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string; remarks: string; Coordinates?: string } };
@@ -169,10 +205,38 @@ export type TruckDistributionTaskDisplayWithAssignment = TruckDistributionTaskDi
 	PODDate: string;
 	LineNum: number;
 	totalLines: number;
+	Extra1?: string;
+	Extra2?: string;
+	Extra3?: string;
+	Extra4?: string;
 	Extra5?: string;
+	remark?: string;
 };
 
-export const TRUCK_DISTRIBUTION_ROUTES = ['clients', 'password', 'tasks', 'finish', 'manage-assignment', 'assign-users-tasks', 'distribution-map', 'manage-not-fulfilled'] as const;
+export const TRUCK_DISTRIBUTION_ROUTES = [
+	'clients',
+	'password',
+	'tasks',
+	'finish',
+	'manage-assignment',
+	'assign-users-tasks',
+	'distribution-map',
+	'manage-not-fulfilled',
+	'manage-not-fulfilled-only-agent',
+	'manage-supplied',
+	'manage-returns',
+	'manage-drivers',
+] as const;
+
+export const TRUCK_DISTRIBUTION_COMPONENTS = [
+	LikutClientsComponent,
+	LikutTaskComponent,
+	LikutFinishComponent,
+	LikutReportsComponent,
+	KanbanAssignmentComponent,
+	MapDistributionComponent,
+	TruckDistributionDriversComponent,
+] as const;
 
 export type TruckDistributionNavigation = {
 	mode: TruckDistributionPath;
@@ -201,4 +265,72 @@ export type PDFTextOptions = {
 	id: string;
 	size?: number;
 	right?: number;
+	page?: 0 | 1;
+};
+
+export type TruckDistributionNewTaskFormValues = {
+	client: string;
+	date: string;
+	agent: string;
+	remarks: string;
+};
+
+export type TruckDistributionNewTaskBody = {
+	DocID: TruckDistributionMainSQL['DocID'];
+	DocNum: TruckDistributionMainSQL['DocNum'];
+	AssignTo: TruckDistributionMainSQL['AssignTo'];
+	TeudaType: TruckDistributionMainSQL['TeudaType'];
+	ClientName: TruckDistributionMainSQL['ClientName'];
+	ClientID: TruckDistributionMainSQL['ClientID'];
+	Address: TruckDistributionMainSQL['Address'];
+	City: TruckDistributionMainSQL['City'];
+	PODStatus: TruckDistributionMainSQL['PODStatus'];
+	PODDate: TruckDistributionMainSQL['PODDate'];
+	// optionals
+	LoadDate?: TruckDistributionMainSQL['LoadDate'];
+	Comment?: TruckDistributionMainSQL['Comment'];
+	OrgPDF?: TruckDistributionMainSQL['OrgPDF'];
+	Extra1?: TruckDistributionMainSQL['Extra1'];
+	reference?: TruckDistributionMainSQL['reference'];
+	Company?: TruckDistributionMainSQL['Company'];
+};
+
+export type TruckDistributionManageReturnResponse = {
+	ID: string;
+	DocID: string;
+	DocType: string;
+	DocNum: string;
+	LineNum: string;
+	Barcode: string;
+	PODStatus: string;
+	ProductID: string;
+	Quantity: number;
+	PackQTY: number;
+	Extra1: string | null;
+	Extra2: string | null;
+	Extra3: string | null;
+	Extra4: string | null;
+	Extra5: string | null;
+	ProductName: string;
+	PicName: string;
+	PODQuantity: number;
+	PODPackQTY: number;
+	Company: number | null;
+	reference: string | null;
+	PODDate: string;
+	TeudaType: number;
+	Comment: string;
+	Hotem: string;
+	Nahag: string;
+	RQTY: number;
+	RPackQTY: number;
+	ClientID: string;
+	ClientName: string;
+	OrgPDF: string;
+	DocTypeName: string;
+};
+
+export type TruckDistributionAssignmentDeletePayload = {
+	DocNum: string[];
+	remark?: string;
 };

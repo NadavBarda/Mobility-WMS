@@ -1,5 +1,7 @@
-import { Directive, Input, ElementRef, OnChanges } from '@angular/core';
+import { Directive, Input, ElementRef, OnChanges, inject } from '@angular/core';
+import { B2bService } from '../services/b2b.service';
 import { StoreService } from '../services/store.service';
+import { UserService } from '../services/user.service';
 
 @Directive({
 	selector: '[appGetBackground]',
@@ -10,6 +12,9 @@ export class GetBackgroundDirective implements OnChanges {
 	@Input() Ahzara?: boolean | string;
 	@Input() Azaha?: boolean | string;
 	@Input() Stock?: number | string;
+
+	// private _user = inject(UserService);
+	private _b2b = inject(B2bService);
 
 	constructor(private element: ElementRef, private _ss: StoreService) {}
 
@@ -49,7 +54,7 @@ export class GetBackgroundDirective implements OnChanges {
 			}
 
 			if (!this.Azmana && !this.Ahzara && this.Azaha) {
-				color = 'var(--invalid-color)';
+				color = 'blue';
 			}
 
 			el.style.background = color;
@@ -61,17 +66,26 @@ export class GetBackgroundDirective implements OnChanges {
 			}
 
 			let color = '#fbbdb4';
-			let num = 100;
+			let n = 100;
+			let n2 = 0;
 
-			if (this._ss.CustomerInformation.StockQuantity && +this._ss.CustomerInformation.StockQuantity >= 0) {
-				num = +this._ss.CustomerInformation.StockQuantity;
+			if (this._ss.CustomerInformation.StockQuantity && this._ss.CustomerInformation.StockQuantity !== '0') {
+				const split = (this._ss.CustomerInformation.StockQuantity as string).split('_');
+				[n, n2] = split.reverse().map(Number);
+				if (!isFinite(n2)) n2 = 0;
 			}
 
-			if (+this.Stock >= num) {
+			if (this._ss.CustomerInformation.B2BStockQuantity && this._ss.CustomerInformation.B2BStockQuantity !== '0' && this._b2b.isB2BAgent$.value) {
+				const split = (this._ss.CustomerInformation.B2BStockQuantity as string).split('_');
+				[n, n2] = split.reverse().map(Number);
+				if (!isFinite(n2)) n2 = 0;
+			}
+
+			if (+this.Stock >= n) {
 				color = 'var(--valid-color)';
 			}
 
-			if (+this.Stock < num && +this.Stock > 0) {
+			if (+this.Stock < n && +this.Stock > n2) {
 				color = 'yellow';
 			}
 

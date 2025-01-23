@@ -30,8 +30,12 @@ export const DB_KEYS = [
 	'Banks',
 	'LikutMekabelWarehouses',
 	'LikutMekabelDoctypes',
+	'allFatherSpecials',
+	'allSonSpecials',
 	'AllOrder',
 ] as const;
+// TODO find a way to get all keys from localstorage and update this array.
+// maybe a script that occasionally runs and updates the file to include all keys that don't exist in the array.
 export const LS_KEYS = [
 	'CustomerInformation',
 	'lastupdate',
@@ -155,7 +159,9 @@ export class StorageService {
 			await this._IDB.deleteAllProductsDB();
 			await this._IDB.deleteTruckDistributionDB();
 			await this._IDB.deleteAllTruckDistributionTasks();
-		} catch (error) {}
+		} catch (error) {
+			console.log(error);
+		}
 	}
 
 	async storeUserParameters(data: { verifiedUser: LoginUser; webclientInfo: Partial<CustomerInformation> }) {

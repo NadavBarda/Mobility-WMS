@@ -1,4 +1,5 @@
-import { AtLeast } from './util';
+import { environment } from 'src/environments/environment';
+import { AtLeast, PropertyExtractor } from './util';
 
 export const alertActivity = {
 	active: '0',
@@ -16,7 +17,7 @@ export type Alert = {
 	CreateDate: string;
 	Company: number;
 	Name: string;
-	JSON: { clients?: string[]; agents?: string[]; time?: string; date?: { start: string; end: string }; block?: boolean };
+	JSON: { clients?: string[]; agents?: string[]; time?: string; date?: { start: string; end: string }; block?: boolean; doctypes?: number[]; selectProfit?: number };
 };
 
 // before JSON.parse()
@@ -24,37 +25,39 @@ export type AlertInDatabase = {
 	[K in keyof Alert]: K extends 'JSON' ? string : Alert[K];
 };
 
-// export interface AlertInDatabase extends Omit<Alert, 'JSON'> {
-// 	JSON: string;
-// }
-
 export interface AlertPostBody extends AtLeast<Alert, 'Msg'> {
 	JSON: string;
 }
-// clients - choose clients
-// agents - choose agents
-// timeSensitive - only certain time
-// onlyOnce - alert only once per day/update
-// block - not implemented yet
-const baseMessageOptions = { clients: true, agents: true, timeSensitive: false, onlyOnce: false, block: false } as const;
+/**
+ * @description base message options
+ * @property {boolean} clients - choose clients
+ * @property {boolean} agents - choose agents
+ * @property {boolean} timeSensitive - only certain time
+ * @property {boolean} onlyOnce - alert only once per day/update
+ * @property {boolean} block - activates history.back() on alert close
+ */
+const baseMessageOptions = { clients: true, agents: true, doctypes: false, timeSensitive: false, onlyOnce: false, block: true, selectProfit: false } as const;
 
 export const MsgType = {
-	afterUpdateLocal: { msgText: 'התראה לסוכן', msgType: '1000', options: { ...baseMessageOptions, clients: false, onlyOnce: true } },
+	afterUpdateLocal: { msgText: 'התראה לסוכן', msgType: '1000', options: { ...baseMessageOptions, clients: false, onlyOnce: true, block: false } },
 	clientCard: { msgText: 'כניסה לכרטיס לקוח', msgType: '2000', options: { ...baseMessageOptions } },
-	enterProducts: { msgText: 'התראה בהזמנת לקוח', msgType: '3000', options: { ...baseMessageOptions } },
-	enterProductsFromHour: { msgText: 'התראה בהזמנת לקוח - מתוזמנת', msgType: '3010', options: { ...baseMessageOptions, timeSensitive: true } },
-	moveToTeudaScreen: { msgText: 'לפני סיום הזמנה', msgType: '4000', options: { ...baseMessageOptions } },
-	moveToTeudaScreenFromHour: { msgText: 'לפני סיום הזמנה - מתוזמנת', msgType: '4010', options: { ...baseMessageOptions, timeSensitive: true } },
+	enterProducts: { msgText: 'התראה בהזמנת לקוח', msgType: '3000', options: { ...baseMessageOptions, doctypes: true } },
+	enterProductsFromHour: { msgText: 'התראה בהזמנת לקוח - מתוזמנת', msgType: '3010', options: { ...baseMessageOptions, timeSensitive: true, doctypes: true } },
+	moveToTeudaScreen: { msgText: 'לפני סיום הזמנה', msgType: '4000', options: { ...baseMessageOptions, doctypes: true } },
+	moveToTeudaScreenFromHour: { msgText: 'לפני סיום הזמנה - מתוזמנת', msgType: '4010', options: { ...baseMessageOptions, timeSensitive: true, doctypes: true } },
 	newVisit: { msgText: 'ביקור חדש', msgType: '5000', options: { ...baseMessageOptions } },
+	profitPerTeuda: { msgText: 'רווחיות תעודה', msgType: '6000', options: { ...baseMessageOptions, doctypes: true, selectProfit: true, block: false } },
 } as const;
 
-type MsgTypeOptions = {
-	[K in keyof typeof MsgType as typeof MsgType[K]['msgType']]: typeof MsgType[K]['options'];
-};
+type MsgTypeKeys = keyof typeof MsgType;
 
-type MsgTypeText = {
-	[K in keyof typeof MsgType as typeof MsgType[K]['msgType']]: typeof MsgType[K]['msgText'];
-};
+type MsgTypePropertyExtrator<K extends keyof typeof MsgType[MsgTypeKeys]> = PropertyExtractor<MsgTypeKeys, typeof MsgType, K>;
+
+type MsgTypeType = MsgTypePropertyExtrator<'msgType'>;
+type MsgTypeOptions = MsgTypePropertyExtrator<'options'>;
+type MsgTypeText = MsgTypePropertyExtrator<'msgText'>;
+
+export const msgTypeTypes: MsgTypeType = Object.fromEntries(Object.entries(MsgType).map(([name, msg]) => [name, msg.msgType])) as MsgTypeType;
 
 export const MsgTypeOptions: MsgTypeOptions = Object.fromEntries(Object.values(MsgType).map(({ msgType, options }) => [msgType, options])) as MsgTypeOptions;
 
