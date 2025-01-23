@@ -27,7 +27,7 @@ import { OrderState, Product } from 'src/app/Interfaces/all-products';
 import { CreditOrderDoctypes } from 'src/app/Interfaces/credit-payment';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { DocMinTeudaService, MinDocTeudaBaseWithActionAndDoctype } from 'src/app/services/doc-min-teuda.service';
-import { DoctypeService, dummyDoctype } from 'src/app/services/doctype.service';
+import { DoctypeService, dummyDoctype, ordersFilterTypes } from 'src/app/services/doctype.service';
 import {
 	ALL_CLIENTSIDE_ORDER_DOCTYPES,
 	DEFAULT_DOCTYPE_BY_TYPE,
@@ -341,8 +341,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 			const hasAllProducts = await this._storage.doesIndexDBTableHaveValue('AllProducts');
 
-			if (ls5 !== null) {
-				this._ss.AllProductsFromLocalStorage = JSON.parse(decompress(ls5));
+			if (hasAllProducts) {
+				this._ss.assignVariableFromStorage('AllProducts', 'AllProductsFromLocalStorage');
+				// this._ss.AllProductsFromLocalStorage = JSON.parse(decompress(ls5));
 				this._ss.createAllProductsDictionary();
 			}
 		}
@@ -1565,7 +1566,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			for (const TeudaNum of allDoctypesToGoOver) {
 				const doesOrderExistInLocalStorage = localStorage.getItem('AllOrder' + ClientId + TeudaNum + company);
 
-				if (!anyOpenOrderOfThisType?.length) continue;
+				if (!doesOrderExistInLocalStorage) continue;
+
+				const order = JSON.parse(doesOrderExistInLocalStorage);
 
 				this.OpenOrder[TeudaNum] = { order, total: order.reduce((p, c) => +p + c.TeudaTotalRow, 0) };
 
@@ -1600,7 +1603,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					(this._doctype.doesHaveExtraDoctypeDefinitions() && this._doctype.doctypesDefinitions.length && !this._doctype.typesOfDoctypes.virtual.has(+TeudaNum))
 				) {
 					if (docLengthElement) {
-						docLengthElement.innerHTML = '[' + anyOpenOrderOfThisType.length + ']';
+						docLengthElement.innerHTML = '[' + order.length + ']';
 					}
 				}
 
@@ -2405,9 +2408,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 	startSendOpenTeudotLoopFromTemplate(numberTeuda: 0 | 7 | 11 | 74) {
 		const result = this.SendOpenTeudotConfirm(numberTeuda);
-		if (!result) {
-			this.Finish = true;
-		}
+		// if (!result) {
+		// 	this.Finish = true;
+		// }
 	}
 
 	WichToSend = 0;
@@ -2731,9 +2734,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					setTimeout(() => {
 						document.getElementById('id' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company).style.color = 'red';
 						const result = this.SendOpenTeudotConfirm(this.WichToSend);
-						if (!result) {
-							this.Finish = true;
-						}
+						// if (!result) {
+						// 	this.Finish = true;
+						// }
 					}, 200);
 				}
 			}
@@ -3144,9 +3147,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 										this._ss.OrderInProcess = false;
 										setTimeout(() => {
 											const result = this.SendOpenTeudotConfirm(this.WichToSend);
-											if (!result) {
-												this.Finish = true;
-											}
+											// if (!result) {
+											// 	this.Finish = true;
+											// }
 										}, 2000);
 									} else {
 										this.SentArray[
@@ -3225,9 +3228,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 										setTimeout(() => {
 											const result = this.SendOpenTeudotConfirm(this.WichToSend);
-											if (!result) {
-												this.Finish = true;
-											}
+											// if (!result) {
+											// 	this.Finish = true;
+											// }
 										}, 2000);
 									}
 								}, 500);
@@ -3249,9 +3252,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
 						this._ss.OrderInProcess = false;
 						setTimeout(() => {
 							const result = this.SendOpenTeudotConfirm(this.WichToSend);
-							if (!result) {
-								this.Finish = true;
-							}
+							// if (!result) {
+							// 	this.Finish = true;
+							// }
 						}, 2000);
 					},
 				});

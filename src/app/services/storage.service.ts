@@ -244,7 +244,7 @@ export class StorageService {
 	 * ```
 	 * @returns {string | null} if `onlyCheckIfExist = true` -> `boolean`; else -> `null | JSON.parse(decompress(data)) | string`
 	 */
-	async getAndParseFromStorage(key: ALL_KEYS, options?: getAndParseFromStorageOptions) {
+	async getAndParseFromStorage<T = any>(key: ALL_KEYS, options?: getAndParseFromStorageOptions): Promise<T | null> {
 		let useLocalStorage = options?.useLocalStorage ?? true;
 		const parseJSON = options?.parseJSON ?? true;
 
@@ -254,7 +254,7 @@ export class StorageService {
 
 		if (!useLocalStorage && this.isDBKey(key)) {
 			try {
-				const data = await this.getAndParseFromIndexDB(key);
+				const data = await this.getAndParseFromIndexDB<T>(key);
 				if (!data) {
 					throw new Error('key not found in indexDB');
 				}
@@ -265,7 +265,7 @@ export class StorageService {
 			// throw new Error('not implemented yet');
 		}
 		const data = localStorage.getItem(key);
-		if (!data) return data;
+		if (!data) return data as null;
 
 		return parseJSON ? JSON.parse(data) : data;
 	}
@@ -298,12 +298,12 @@ export class StorageService {
 		}
 	}
 
-	private async getAndParseFromIndexDB(key: TDB_KEYS) {
+	private async getAndParseFromIndexDB<T = any>(key: TDB_KEYS): Promise<T | null> {
 		try {
 			if (!this.isDBKey(key)) {
 				throw new Error('key not found in indexDB');
 			}
-			const db = await this._IDB.getLocalDBUpdate(key);
+			const db = (await this._IDB.getLocalDBUpdate(key)) as T[];
 			if (!db?.length) {
 				throw new Error('key not found in indexDB');
 			}

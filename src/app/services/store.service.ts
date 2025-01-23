@@ -162,6 +162,7 @@ export class StoreService {
 
 	AllTeudotAgent;
 
+	ProductCompany;
 	FromProductsToDohot = false;
 
 	CompanyNumForDuplicate;

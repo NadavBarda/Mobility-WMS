@@ -234,8 +234,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		this._ss.UserNameConnected = this._storage.getAndParseFromStorage('UserName', { parseJSON: false, decompressLZ: false }) as string;
-		this._ss.AgentIdConnected = this._storage.getAndParseFromStorage('AgentId', { parseJSON: false, decompressLZ: false }) as string;
+		this._ss.UserNameConnected = (await this._storage.getAndParseFromStorage('UserName', { parseJSON: false, decompressLZ: false })) as string;
+		this._ss.AgentIdConnected = (await this._storage.getAndParseFromStorage('AgentId', { parseJSON: false, decompressLZ: false })) as string;
 
 		if (this._ss.CustomerInformation?.HasForceDisconnect === '1' && this._ss.AgentIdConnected) {
 			this._user.initiateUserLoggedStatusCheck();

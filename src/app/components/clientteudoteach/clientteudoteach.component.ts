@@ -86,13 +86,12 @@ export class ClientteudoteachComponent implements OnInit, OnDestroy, AfterViewIn
 
 		if (allDocTypes) {
 			this.DocTypePerClient = [];
-			this.AllDocTypesSave = allDocTypes;
 
 			const { Client_Id, TeudaCompany: company } = this.EachClientEachOrder[0];
 
-			for (let x = 0; x < AllDocTypesSave.length; x++) {
-				if (AllDocTypesSave[x].Company == company && AllDocTypesSave[x].ClientID == Client_Id) {
-					this.DocTypePerClient.push(AllDocTypesSave[x]);
+			for (let x = 0; x < allDocTypes.length; x++) {
+				if (allDocTypes[x].Company == company && allDocTypes[x].ClientID == Client_Id) {
+					this.DocTypePerClient.push(allDocTypes[x]);
 				}
 			}
 		}

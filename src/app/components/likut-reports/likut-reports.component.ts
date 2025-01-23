@@ -25,6 +25,7 @@ import { StorageService } from 'src/app/services/storage.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { UserService } from '@services/user.service';
 
 type LikutDisplayNewRoute = {
 	teudot: string[];
@@ -58,6 +59,7 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	_truckDistribution = inject(TruckDistributionService);
 
 	private router = inject(Router);
+	private _user = inject(UserService);
 	private fb = inject(FormBuilder);
 	private _loading = inject(LoadingService);
 	private _bottomPopup = inject(BottomPopupService);

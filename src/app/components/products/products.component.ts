@@ -93,6 +93,7 @@ export const allDepartmentsValue = 'ALL_DEPARTMENTS';
 export class ProductsComponent implements OnInit, OnDestroy {
 	_ss = inject(StoreService);
 	_b2b = inject(B2bService);
+	_loading = inject(LoadingService);
 	private _text = inject(TextService);
 	private router = inject(Router);
 	private fb = inject(FormBuilder);
@@ -109,7 +110,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	private _client = inject(ClientService);
 	private change = inject(ChangeDetectorRef);
 	private _products = inject(ProductsService);
-	private _loading = inject(LoadingService);
 
 	constructor() {} //  public _idb:IndexedDBService
 

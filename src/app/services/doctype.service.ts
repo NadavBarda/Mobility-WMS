@@ -16,6 +16,8 @@ export const doctypeOptions = {
 	2: 'virtual',
 } as const;
 
+export const ordersFilterTypes = ['all', 'returns'];
+
 export const dummyDoctype: AllDocTypes = {
 	CheckMinPrice: 1,
 	NoObligoCheck: 0,

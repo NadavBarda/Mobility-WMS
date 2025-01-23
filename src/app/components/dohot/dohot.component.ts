@@ -16,7 +16,6 @@ type Icons = keyof typeof icons;
 	styleUrls: ['./dohot.component.scss'],
 })
 export class DohotComponent extends BaseComponent implements OnInit {
-	_user = inject(UserService);
 	private _router = inject(Router);
 	private _mismachim = inject(MismachimService);
 	constructor() {

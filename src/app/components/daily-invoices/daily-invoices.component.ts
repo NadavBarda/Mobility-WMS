@@ -80,8 +80,6 @@ export class DailyInvoicesComponent implements OnInit, OnDestroy {
 	//==============================================================================================================================================>
 
 	ngOnInit() {
-		this._date.setLocale('he-IL');
-
 		//  this._acr.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
 		// 		for (const key in params) {
 		// 			if (Object.prototype.hasOwnProperty.call(params, key)) {

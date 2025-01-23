@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 
@@ -13,6 +13,7 @@ import { UtilService } from 'src/app/services/util.service';
 	styleUrls: ['./dynamic-report.component.scss'],
 })
 export class DynamicReportComponent implements OnInit, OnDestroy, AfterViewInit {
+	private _user = inject(UserService);
 	constructor(public _router: Router, public _util: UtilService, public _ss: StoreService, private _acr: ActivatedRoute, private _style: AppStyleService) {}
 
 	loading = true;

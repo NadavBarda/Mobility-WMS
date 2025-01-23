@@ -13,6 +13,7 @@ import { genericSearchingFunction } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { StorageService } from '@services/storage.service';
+import { decompress } from 'lz-string';
 
 @Component({
 	selector: 'app-likut-clients-warehouse-dialog.component',
@@ -79,7 +80,7 @@ export class LikutClientsWarehouseDialogComponent implements OnInit {
 
 	onlyWarehouse = false;
 
-	ngOnInit() {
+	async ngOnInit() {
 		this.onlyWarehouse = this.data?.onlyWarehouse ?? false;
 		if (!this.onlyWarehouse) {
 			const clients = localStorage.getItem('AllClients');
