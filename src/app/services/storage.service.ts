@@ -397,6 +397,8 @@ export class StorageService {
 type storeLocalDBUpdateOptions = { useLocalStorage?: boolean; stringify?: boolean };
 
 type getAndParseFromStorageOptions = {
+	decompressLZ?: boolean;
+	onlyCheckIfExist?: boolean;
 	useLocalStorage?: boolean;
 	parseJSON?: boolean;
 };

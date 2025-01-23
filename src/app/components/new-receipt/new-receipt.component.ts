@@ -108,8 +108,6 @@ export class NewReceiptComponent implements OnInit, OnDestroy {
 	readonly canUploadImage = this._ss.CustomerInformation.CanUploadImage === '1';
 
 	async ngOnInit() {
-		this._date.setLocale('he-IL');
-
 		if (this._receipts.useBanksList) {
 			const anyBanksSaved = await this._storage.doesIndexDBTableHaveValue('Banks');
 			if (anyBanksSaved) {

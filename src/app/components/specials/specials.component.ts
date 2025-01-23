@@ -284,7 +284,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	isLoadingProgressBarShowing = false;
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		this.pageMode$.next(this.isMustIncludeProductsMode ? 'must-include' : 'specials');
 
 		if (environment.development && !this.canEditSpecial) {

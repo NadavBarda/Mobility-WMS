@@ -8,6 +8,7 @@ import { BaseComponent } from '../base-component/base.component';
 import { VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
 import { TextService } from 'src/app/services/text.service';
 import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
+import { decompress } from 'lz-string';
 
 const DEFAULT_PAGE_SIZE = 50;
 

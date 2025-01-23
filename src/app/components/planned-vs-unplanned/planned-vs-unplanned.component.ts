@@ -76,8 +76,6 @@ export class PlannedVsUnplannedComponent implements OnInit, OnDestroy {
 	totalAverage$: Observable<number>;
 
 	async ngOnInit() {
-		this._date.setLocale('he-IL');
-
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
 			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {

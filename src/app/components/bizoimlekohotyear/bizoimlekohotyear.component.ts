@@ -165,7 +165,7 @@ export class BizoimlekohotyearComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		this.form = this._fb.group({
+		this.form = this.fb.group({
 			Month: ['', Validators.required],
 			ClientSearch: ['', Validators.required],
 			Company: ['', Validators.required],

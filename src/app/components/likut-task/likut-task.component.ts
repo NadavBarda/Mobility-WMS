@@ -34,6 +34,7 @@ import { getLineIdentifier } from './methods';
 import { LikutTaskChooseScanToAddComponent } from './likut-task-choose-scan-to-add/likut-task-choose-scan-to-add.component';
 import { OnlineStatusService } from '@services/online-status.service';
 import { LikutTaskManuallyAddScanComponent } from './likut-task-manually-add-scan/likut-task-manually-add-scan.component';
+import { StorageService } from '@services/storage.service';
 
 type Opened = { opened?: boolean };
 

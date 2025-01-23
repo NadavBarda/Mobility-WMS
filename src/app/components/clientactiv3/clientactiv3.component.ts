@@ -259,7 +259,7 @@ export class Clientactiv3Component implements OnInit, OnDestroy {
 	}
 
 	ngOnDestroy(): void {
-		if (this._acr.snapshot.queryParams['exit']) {
+		if (this.acr.snapshot.queryParams['exit']) {
 			const clientid = this._ss.OneClientInfo.ClientId;
 			this._storage.removeLocalDBUpdate(('knisa' + clientid) as TLS_KEYS);
 			this._storage.removeLocalDBUpdate('PendingBikor');

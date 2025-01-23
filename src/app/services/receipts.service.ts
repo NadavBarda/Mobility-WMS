@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { NewReceiptBody, NewReceiptBodyWithClientName } from '../Interfaces/new-receipt-body';
 import { BanksList } from '../Interfaces/SQL-reports-responses';
@@ -21,6 +21,7 @@ export type Cheque = {
 	providedIn: 'root',
 })
 export class ReceiptsService {
+	private _cc = inject(CreditCardService);
 	receipts = [];
 
 	isWritingNewReceipt = false;

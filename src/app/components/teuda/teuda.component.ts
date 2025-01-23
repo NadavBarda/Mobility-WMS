@@ -37,6 +37,7 @@ import { LoadingService } from 'src/app/services/loading.service';
 import { SignatureComponent } from './signature/signature.component';
 import { ProductMinimumQuantitySinglesAndPacks, ProductsService } from 'src/app/services/products.service';
 import { ImageUploadService } from '@services/image-upload.service';
+import { StorageService, TLS_KEYS } from '@services/storage.service';
 
 type Heara = { text: string; id: number };
 
@@ -73,6 +74,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	private _mustIncludeProducts = inject(MustIncludeProductsService);
 	private _loading = inject(LoadingService);
 	private _imageUpload = inject(ImageUploadService);
+	private _storage = inject(StorageService);
 	constructor() {}
 
 	AllOrder = [];

@@ -4,7 +4,26 @@ import { Router } from '@angular/router';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { Subscription, Observable, fromEvent, catchError, throwError, takeUntil, BehaviorSubject, Subject, map, startWith, combineLatest, shareReplay, take, of, timeout, identity, EMPTY } from 'rxjs';
+import {
+	Subscription,
+	Observable,
+	fromEvent,
+	catchError,
+	throwError,
+	takeUntil,
+	BehaviorSubject,
+	Subject,
+	map,
+	startWith,
+	combineLatest,
+	shareReplay,
+	take,
+	of,
+	timeout,
+	identity,
+	EMPTY,
+	tap,
+} from 'rxjs';
 import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
 import { MatDialog } from '@angular/material/dialog';
@@ -37,7 +56,7 @@ import { CookieDict, CookieService } from 'ngx-cookie';
 import { arithmeticWithFloatingNumber, getOnlyDistinctValues, normalizeNumber, normalizeNumberToMaxThreeDecimal, normalizeNumberToMaxTwoDecimal } from 'src/app/Utility/functions';
 import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
-import { StorageService } from 'src/app/services/storage.service';
+import { StorageService, TLS_KEYS } from 'src/app/services/storage.service';
 import { B2bService } from 'src/app/services/b2b.service';
 import { DoctypeService } from 'src/app/services/doctype.service';
 import { DEFAULT_RETURN_DOCTYPE, RECLAMATION_DOCTYPE, RECLAMATION_RALLYANCE_DOCTYPE } from 'src/app/Utility/constants-doctype';
@@ -57,6 +76,7 @@ import { ProductMinimumQuantitySinglesAndPacks, ProductsService } from 'src/app/
 import { GetImageNameFromPipe } from 'src/app/Pipes/get-image-name-from.pipe';
 import { MlayRes } from '@interfaces/mlay-res';
 import { SQLResponse } from '@interfaces/SQL-interfaces';
+import { LoadingService } from '@services/loading.service';
 // import { ProfitToColorPipe } from 'src/app/Pipes/profit-to-color.pipe';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -89,6 +109,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	private _client = inject(ClientService);
 	private change = inject(ChangeDetectorRef);
 	private _products = inject(ProductsService);
+	private _loading = inject(LoadingService);
 
 	constructor() {} //  public _idb:IndexedDBService
 
@@ -459,6 +480,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	readonly openSpecialsPopupOnEntry = this._ss.CustomerInformation.HasSpecials === '1';
 	readonly useSpecialsIcons = this._ss.CustomerInformation.HasSpecials === '3';
 
+	readonly storageKey = this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company;
+
 	// Only Reference Once
 	readonly rankExactSearchResult = this._ss.CustomerInformation.SearchLogic === '1';
 	readonly prioritizeFirstLetters = this._ss.CustomerInformation.SearchLogic === '2';
@@ -541,7 +564,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	imageGallery = [];
 
 	async ngOnInit() {
-		this._loading.changeLoadingStatuses({ isLoading: true });
 		this._ss.BackFromClientCard = false;
 
 		console.log(this._ss.OneClientInfo);
@@ -643,10 +665,12 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.hasSpecials = ['1', '2', '3'].includes(this._ss.CustomerInformation.HasSpecials);
 
-		this.IgnorMinPrice = this._storage.getAndParseFromLocalstorage('IgnorMinPrice', { parseJSON: false }) ?? this.IgnorMinPrice;
-
-		if (this.IgnorMinPrice === '1') {
-			this._ss.CheckMinPrice = 1;
+		const ignoreMinPrice = this._storage.getAndParseFromLocalstorage('IgnorMinPrice', { parseJSON: false }) ?? this.IgnorMinPrice;
+		if (ignoreMinPrice !== null) {
+			this.IgnorMinPrice = ignoreMinPrice;
+			if (this.IgnorMinPrice == 1) {
+				this._ss.CheckMinPrice = 1;
+			}
 		}
 
 		this.AddProductTrueOrFalse = this._storage.getAndParseFromLocalstorage('AddProduct', { parseJSON: false }) ?? this.AddProductTrueOrFalse;
@@ -1029,8 +1053,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 				this.prices$ = this._ss
 					.GetAllPrices()
 					.pipe(
-						takeUntil(this.destroy$),
 						tap(() => this._loading.changeLoadingStatuses({ isLoading: false })),
+						takeUntil(this.destroy$),
 					)
 					.subscribe({
 						next: async (res: any) => {
@@ -7602,45 +7626,45 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		// TODO a lot of repetition in here, could be refactored into service.
 		// all paths lead to `this.allSpecials`, etc.. getting assigned a value.
-		const getAllSpecialsFromStorage = () => {
+		const getAllSpecialsFromStorage = async () => {
 			if (this._ss.allSpecials.length) {
 				this.allSpecials = this._ss.allSpecials;
 				return;
 			}
-			const hasAllSpecials = this._storage.getAndParseFromStorage('allSpecials', { onlyCheckIfExist: true });
+			const hasAllSpecials = await this._storage.getAndParseFromStorage('allSpecials', { onlyCheckIfExist: true });
 			if (!hasAllSpecials) throw new Error('no specials');
-			this.allSpecials = this._ss.allSpecials = this._storage.getAndParseFromStorage('allSpecials');
+			this.allSpecials = this._ss.allSpecials = await this._storage.getAndParseFromStorage('allSpecials');
 		};
 
-		const getAllFatherSpecialsFromStorage = () => {
+		const getAllFatherSpecialsFromStorage = async () => {
 			if (this._ss.allFatherSpecials.length) {
 				this.allFatherSpecials = this._ss.allFatherSpecials;
 				return;
 			}
-			const hasAllFatherSpecials = this._storage.getAndParseFromStorage('allFatherSpecials', { onlyCheckIfExist: true });
+			const hasAllFatherSpecials = await this._storage.getAndParseFromStorage('allFatherSpecials', { onlyCheckIfExist: true });
 
-			this.allFatherSpecials = this._ss.allFatherSpecials = hasAllFatherSpecials ? this._storage.getAndParseFromStorage('allFatherSpecials') : [];
+			this.allFatherSpecials = this._ss.allFatherSpecials = hasAllFatherSpecials ? await this._storage.getAndParseFromStorage('allFatherSpecials') : [];
 		};
 
-		const getAllSonSpecialsFromStorage = () => {
+		const getAllSonSpecialsFromStorage = async () => {
 			if (this._ss.allSonSpecials.length) {
 				this.allSonSpecials = this._ss.allSonSpecials;
 				return;
 			}
-			const hasAllSonSpecials = this._storage.getAndParseFromStorage('allSonSpecials', { onlyCheckIfExist: true });
+			const hasAllSonSpecials = await this._storage.getAndParseFromStorage('allSonSpecials', { onlyCheckIfExist: true });
 
-			this.allSonSpecials = this._ss.allSonSpecials = hasAllSonSpecials ? this._storage.getAndParseFromStorage('allSonSpecials') : [];
+			this.allSonSpecials = this._ss.allSonSpecials = hasAllSonSpecials ? await this._storage.getAndParseFromStorage('allSonSpecials') : [];
 		};
 
-		const getSpecialsFromStorage = () => {
-			getAllSpecialsFromStorage();
-			getAllFatherSpecialsFromStorage();
-			getAllSonSpecialsFromStorage();
+		const getSpecialsFromStorage = async () => {
+			await getAllSpecialsFromStorage();
+			await getAllFatherSpecialsFromStorage();
+			await getAllSonSpecialsFromStorage();
 		};
 
 		// if (this.hasSkippedRequest) {
 		try {
-			getSpecialsFromStorage();
+			await getSpecialsFromStorage();
 			this.handlePostGetSpecials();
 			this.updatingSpecials = false;
 			return;

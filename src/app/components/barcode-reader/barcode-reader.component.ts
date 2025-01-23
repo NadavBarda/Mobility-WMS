@@ -24,17 +24,10 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 	private fb = inject(FormBuilder);
 	private zone = inject(NgZone);
 	private _util = inject(UtilService);
+	private _storage = inject(StorageService);
+	private _user = inject(UserService);
 
-	constructor(
-		private _storage: StorageService,
-		public _ss: StoreService,
-		private router: Router,
-		private _fb: FormBuilder,
-		private _zone: NgZone,
-		private _acr: ActivatedRoute,
-		private _util: UtilService,
-		private _user: UserService,
-	) {}
+	constructor() {}
 
 	public AdminSeeAgents;
 	public AgentPerDate;
@@ -89,8 +82,6 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 
 	timeoutID;
 
-	constructor(public _ss: StoreService, private router: Router, private _fb: FormBuilder, private _zone: NgZone, private _acr: ActivatedRoute, private _util: UtilService) {}
-
 	ngOnInit() {
 		if (this._ss.CustomerInformation === null) {
 			if (this._storage.doesKeyExistInStorage('CustomerInformation')) {
@@ -130,22 +121,6 @@ export class BarcodeReaderComponent implements OnDestroy, OnInit {
 		} else {
 			this.getInitialStats();
 		}
-	}
-	ngOnDestroy() {
-		this.destroy$.next();
-		this.destroy$.complete();
-
-		if (this.timeoutID != null) {
-			clearTimeout(this.timeoutID);
-		}
-
-		const charts = document.querySelectorAll('.bb');
-
-		charts.forEach(el => {
-			if (el) {
-				el.remove();
-			}
-		});
 	}
 	ngOnDestroy() {
 		this.destroy$.next();

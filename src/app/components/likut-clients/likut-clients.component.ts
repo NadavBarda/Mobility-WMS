@@ -56,6 +56,8 @@ import { LOGO_TO_DISPLAY } from 'src/startup';
 import { LikutScanService } from '@services/likut-scan.service';
 import { BarcodeService } from '@services/barcode.service';
 import { BottomPopupService } from '@services/bottom-popup.service';
+import { UserService } from '@services/user.service';
+import { StorageService } from '@services/storage.service';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';

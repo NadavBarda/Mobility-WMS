@@ -14,7 +14,7 @@ export class CanEnterPageGuard implements CanActivate {
 	private _ss = inject(StoreService);
 	private _title = inject(Title);
 	private _router = inject(Router);
-	constructor(private _storage: StorageService, private _ss: StoreService) {}
+	constructor(private _storage: StorageService) {}
 	canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
 		if (
 			this._ss.DocType === null ||

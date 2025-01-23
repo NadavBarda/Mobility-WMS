@@ -53,7 +53,7 @@ export class AdmindohotproductsComponent implements OnInit {
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this.form = this._fb.group({
+		this.form = this.fb.group({
 			ClientSearch: ['', Validators.required],
 			ProductSearch: ['', Validators.required],
 		});

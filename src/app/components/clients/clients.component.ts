@@ -1567,8 +1567,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 				if (!anyOpenOrderOfThisType?.length) continue;
 
-				const color = doctypeToColor[DocType] || 'var(--valid-color)';
-
 				this.OpenOrder[TeudaNum] = { order, total: order.reduce((p, c) => +p + c.TeudaTotalRow, 0) };
 
 				let color = 'var(--valid-color)';
@@ -4397,8 +4395,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.GetAllClientsInfoDebt()
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: async (res: any) => {
-							if (!res.recordset) return resolve();
+						next: async res => {
+							if (typeof res === 'string') return resolve();
 
 							try {
 								await this._storage.storeLocalDBUpdate('AllHovotHeaders', res.recordset);
@@ -4417,7 +4415,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.GetAllPricesAll()
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: res => {
+						next: async res => {
 							if (typeof res === 'string' || !res.recordset) return resolve();
 							this.SpecPriceSs = res.recordset;
 
@@ -4493,7 +4491,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 					.GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum, bypassMFA: true })
 					.pipe(catchError(() => throwError(() => resolve())))
 					.subscribe({
-						next: res => {
+						next: async res => {
 							if (res === 'ConnectionError' || res === 'RequestError' || 'success' in res || !res.recordset) return resolve();
 
 							this._ss.CustomerInformation = res.recordset[0];
@@ -4964,7 +4962,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		return clients.filter(ac => !ac.CE4 || !ac.CE4.toLowerCase().includes('supplier'));
 	}
 
-	tryToBuildSpecials() {
+	async tryToBuildSpecials() {
 		if (this._ss.allSpecials.length) {
 			this.allSpecials$.next(this._ss.allSpecials);
 			return;
@@ -4976,7 +4974,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		this._ss.allSpecials = this._storage.getAndParseFromStorage('allSpecials');
+		this._ss.allSpecials = await this._storage.getAndParseFromStorage('allSpecials');
 		this.allSpecials$.next(this._ss.allSpecials);
 
 		if (this._ss.allSpecials.length) {

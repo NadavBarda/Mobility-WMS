@@ -66,7 +66,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	_util = inject(UtilService);
 	_receipts = inject(ReceiptsService);
 	_b2b = inject(B2bService);
-	_user = inject(UserService);
 	_alert = inject(AlertService);
 	_device = inject(DeviceInfoService);
 	_likutWarehouse = inject(LikutWarehouseService);
@@ -74,7 +73,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	private _loading = inject(LoadingService);
 	private fb = inject(FormBuilder);
-	private _storage = inject(StorageService);
 	private _IDB = inject(IndexedDBService);
 	private _style = inject(AppStyleService);
 	private dialog = inject(MatDialog);
@@ -380,7 +378,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 						await this._storage.storeLocalDBUpdate('GroupName', this.GroupName);
 
 						this._clients.getAllClientMethod().subscribe(
-							res => {
+							async res => {
 								this.AllClients = res;
 								this.AllClients = this.AllClients.recordset;
 
@@ -756,7 +754,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 				// this._ss.CustomerInformation = res.recordset;
 
-				const response: any = res?.recordset;
+				const response: any = res['recordset'];
 
 				if (response.length) {
 					this._ss.CustomerInformation = response[0];

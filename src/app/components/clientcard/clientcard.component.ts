@@ -7,8 +7,6 @@ import { BehaviorSubject, Subject, Subscription, takeUntil } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { MismachimService } from 'src/app/services/mismachim.service';
 import { AlertService } from 'src/app/services/alert.service';
-import { MsgType } from 'src/app/Interfaces/alerts';
-import { AllClients, AllDocTypes } from 'src/app/Interfaces/SQL-morning-responses';
 import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { Activities, AllClients, AllDocTypes } from 'src/app/Interfaces/SQL-morning-responses';
 import { DEFAULT_RETURN_DOCTYPE } from 'src/app/Utility/constants-doctype';
@@ -23,6 +21,7 @@ import { ClientExtraDataComponent } from './client-extra-data/client-extra-data.
 import { DomSanitizer } from '@angular/platform-browser';
 import { MatIconRegistry } from '@angular/material/icon';
 import { icons } from 'src/app/Utility/assets';
+import { StorageService } from '@services/storage.service';
 
 @Component({
 	selector: 'app-clientcard',
@@ -41,8 +40,9 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 	private dialog = inject(MatDialog);
 	private iconRegistry = inject(MatIconRegistry);
 	private sanitizer = inject(DomSanitizer);
+	private _storage = inject(StorageService);
 
-	constructor(private _storage: StorageService) {}
+	constructor() {}
 
 	public form: FormGroup;
 	public OneClientInfo: AllClients = this._ss.OneClientInfo;
@@ -75,25 +75,6 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 	LoadingClient;
 
 	showNewOrderButton = false;
-
-	today = new Date();
-
-	canCreateNewMaslul = this._ss.CustomerInformation?.MaslulCanCreateNew === '1';
-	isCreatingNewMaslul$ = new BehaviorSubject(false);
-	newMaslulForm = this._fb.nonNullable.group({
-		date: ['', [Validators.required, validateMinDateForDateControl(this.today)]],
-		time: ['', Validators.required],
-	});
-	newMaslulSubmitStatus$ = new BehaviorSubject<LoadingStatuses>('idle');
-
-	remarkControl = new FormControl('', { nonNullable: true });
-	isClientRemarkPopupOpen$ = new BehaviorSubject(false);
-
-	// maslulFromMemory;
-	showUsedObligo = this._ss.CustomerInformation?.HideUsedObligo !== '1';
-
-	clientExtraData: ClientExtraData[] = [];
-	openedDialogs = [];
 
 	today = new Date();
 

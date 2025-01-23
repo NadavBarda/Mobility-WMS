@@ -12,6 +12,7 @@ import { MekabelWarehouse } from 'src/app/Interfaces/likut';
 import { genericSearchingFunction } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { StorageService } from '@services/storage.service';
 
 @Component({
 	selector: 'app-likut-clients-warehouse-dialog.component',

@@ -13,6 +13,7 @@ import { StorageService } from 'src/app/services/storage.service';
 })
 export class AdmincakeComponent implements OnInit {
 	private _ss = inject(StoreService);
+	private _storage = inject(StorageService);
 
 	constructor() {}
 
