@@ -143,7 +143,7 @@ export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
 		if (this.HasMultipleCompanys === '2') {
-			if (localStorage.getItem('ShowCompanys') !== null) {
+			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
 				this.ShowCompanys = localStorage.getItem('ShowCompanys');
 				this.ShowCompanys = JSON.parse(this.ShowCompanys);
 				this.companyDictionary = this.ShowCompanys.reduce((acc, company) => {

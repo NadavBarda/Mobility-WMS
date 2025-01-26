@@ -13,6 +13,7 @@ import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { dayToHebrewDay } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { StorageService } from '@services/storage.service';
+import { UserService } from '@services/user.service';
 
 type ClientWalkOrderDaysForm = { [k in ClientWalkOrderPossibleDays]: boolean };
 
@@ -29,7 +30,7 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 	private _device = inject(DeviceInfoService);
 	private fb = inject(FormBuilder);
 	private _storage = inject(StorageService);
-
+	private _user = inject(UserService);
 	constructor() {}
 
 	form = this.fb.nonNullable.group({
@@ -171,7 +172,7 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 		this.windowWidth = window.innerWidth;
 
 		if (this.HasMultipleCompanys === '2') {
-			if (localStorage.getItem('ShowCompanys') !== null) {
+			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
 				this.ShowCompanys = localStorage.getItem('ShowCompanys');
 				this.ShowCompanys = JSON.parse(this.ShowCompanys);
 			} else {
@@ -191,7 +192,7 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) {
+		if (!this._user.isLoggedIn()) {
 			this.router.navigate(['login']);
 			return;
 		}

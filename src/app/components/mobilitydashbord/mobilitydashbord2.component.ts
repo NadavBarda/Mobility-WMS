@@ -20,6 +20,7 @@ import { UserService } from 'src/app/services/user.service';
 import { MismachimEach } from '@interfaces/mismachim';
 import { MatDialog } from '@angular/material/dialog';
 import { MobilitydashbordMapPopupComponent } from './mobilitydashbord-map-popup/mobilitydashbord-map-popup.component';
+import { StorageService } from '@services/storage.service';
 
 const TEUDA_TYPES = {
 	'11': 'הזמנה',
@@ -40,6 +41,7 @@ const TEUDA_TYPES = {
 export class MobilitydashbordTwoComponent implements OnInit, OnDestroy {
 	_user = inject(UserService);
 	private dialog = inject(MatDialog);
+	private _storage = inject(StorageService);
 	constructor(
 		public _ss: StoreService,
 		private router: Router,
@@ -498,7 +500,7 @@ export class MobilitydashbordTwoComponent implements OnInit, OnDestroy {
 					if (!this.HasMultipleCompanys) {
 						resolve();
 					}
-					if (localStorage.getItem('ShowCompanys') !== null) {
+					if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
 						this.companies = JSON.parse(localStorage.getItem('ShowCompanys'));
 						resolve();
 					} else {

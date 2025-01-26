@@ -1,6 +1,8 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { StorageService } from '@services/storage.service';
+import { UserService } from '@services/user.service';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, map, Subject, combineLatest, takeUntil, merge, filter, startWith, take } from 'rxjs';
 import { Bizoim, BizoimClientResponse, BizoimClient, BizoimConcentrated, BizoimConcentratedClients } from 'src/app/Interfaces/agent-sales-quantities';
@@ -29,6 +31,8 @@ export class LikutWarehouseReportsWithDatepickerComponent implements OnInit, OnD
 	private router = inject(Router);
 	private fb = inject(FormBuilder);
 	private _util = inject(UtilService);
+	private _storage = inject(StorageService);
+	private _user = inject(UserService);
 
 	constructor() {}
 
@@ -100,7 +104,7 @@ export class LikutWarehouseReportsWithDatepickerComponent implements OnInit, OnD
 
 		window.scrollTo(0, 0);
 
-		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) {
+		if (!this._user.isLoggedIn()) {
 			this.router.navigate(['login']);
 		}
 

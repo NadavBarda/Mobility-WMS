@@ -155,7 +155,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 			});
 
 			if (!this.ShowCompanys) {
-				if (localStorage.getItem('ShowCompanys') !== null) {
+				if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
 					this.ShowCompanys = this._storage.getAndParseFromLocalstorage('ShowCompanys');
 
 					this.ShowCompanys.sort((a, b) => a.Company - b.Company);

@@ -2,7 +2,7 @@ import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil, combineLatest, map, take, startWith } from 'rxjs';
+import { Subject, BehaviorSubject, distinctUntilChanged, takeUntil, combineLatest, map, take, startWith, switchMap, Observable, of } from 'rxjs';
 import { AgentSalesBizoimClientReponse, Bizoim, BizoimClient, BizoimClientResponse, BizoimConcentrated, BizoimConcentratedClients } from 'src/app/Interfaces/agent-sales-quantities';
 
 import { StoreService } from 'src/app/services/store.service';
@@ -762,6 +762,21 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 			},
 		});
 	}
+
+	// pageMode$ = new BehaviorSubject<'Bizoim' | 'BizoimClients' | 'BizoimConcentrated' | 'BizoimConcentratedClients' | 'BizoimTeudot'>('Bizoim');
+	// bizoimTotalQuantityObseravable$ = this.pageMode$.pipe(
+	// 	switchMap((mode): Observable<Array<Bizoim | BizoimClient>> => {
+	// 		switch (mode) {
+	// 			case 'Bizoim':
+	// 				return this.Bizoim$.asObservable();
+	// 			case 'BizoimClients':
+	// 				return this.BizoimClients$.asObservable();
+	// 			default:
+	// 				return of([]);
+	// 		}
+	// 	}),
+	// 	map(v => (v.length ? v.reduce((p, c) => p + c.totqty, 0) : 0)),
+	// );
 
 	refreshSubjects(mode: 'Bizoim' | 'BizoimClients' | 'BizoimConcentrated' | 'BizoimConcentratedClients' | 'BizoimTeudot') {
 		if (this.isConcentrated) {

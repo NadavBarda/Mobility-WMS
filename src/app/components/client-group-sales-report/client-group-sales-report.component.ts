@@ -3,6 +3,7 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ExcelService } from '@services/excel.service';
 import { StorageService } from '@services/storage.service';
+import { UserService } from '@services/user.service';
 import { ExcelObject } from '@services/util.service';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, map, Subject, combineLatest, takeUntil, Observable } from 'rxjs';
@@ -46,7 +47,7 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy, After
 	private router = inject(Router);
 	private _loading = inject(LoadingService);
 	private _excel = inject(ExcelService);
-
+	private _user = inject(UserService);
 	private _storage = inject(StorageService);
 	constructor() {}
 
@@ -247,7 +248,7 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy, After
 		this.windowWidth = window.innerWidth;
 
 		if (this.HasMultipleCompanys === '2') {
-			if (localStorage.getItem('ShowCompanys') !== null) {
+			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
 				this.ShowCompanys = localStorage.getItem('ShowCompanys');
 				this.ShowCompanys = JSON.parse(this.ShowCompanys);
 			} else {
@@ -261,7 +262,7 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy, After
 
 		window.scrollTo(0, 0);
 
-		if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId')) {
+		if (!this._user.isLoggedIn()) {
 			this.router.navigate(['login']);
 			return;
 		}

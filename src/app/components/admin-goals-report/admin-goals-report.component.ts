@@ -2,6 +2,8 @@ import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { StorageService } from '@services/storage.service';
+import { UserService } from '@services/user.service';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, combineLatest, fromEvent, map, Observable, startWith, Subject, Subscription, takeUntil, withLatestFrom } from 'rxjs';
 import { GroupGoalsDisplay, GroupGoalsWithQuantity } from 'src/app/Interfaces/goals';
@@ -38,6 +40,8 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 	fb = inject(FormBuilder);
 	acr = inject(ActivatedRoute);
 	private _util = inject(UtilService);
+	private _user = inject(UserService);
+	private _storage = inject(StorageService);
 	constructor() {}
 
 	goalsArrayDisplay;
@@ -266,15 +270,14 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 		// 	FormattedLog.log({ area: 'admin-goals', message: 'hasMultipleCompanies is true because of development environment' });
 		// }
 
-		const [username, agentid] = ['UserName', 'AgentId'].map(key => localStorage.getItem(key));
+		// const [username, agentid] = ['UserName', 'AgentId'].map(key => localStorage.getItem(key));
 
-		if (username === null || agentid === null) {
+		if (!this._user.isLoggedIn()) {
 			this.router.navigate(['login']);
 			return;
 		}
 
-		this._ss.UserNameConnected = username;
-		this._ss.AgentIdConnected = agentid;
+		this._user.updateUserNameAndAgentId();
 
 		this.windowWidth = window.innerWidth;
 		this.resizeObservable$ = fromEvent(window, 'resize');

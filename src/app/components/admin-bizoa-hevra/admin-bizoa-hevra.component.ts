@@ -96,16 +96,15 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 	readonly arrowDown = icons['arrow-down'];
 
 	async ngOnInit() {
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		if (this._user.isLoggedIn()) {
+			this._user.updateUserNameAndAgentId();
 		} else {
 			this.router.navigate(['login']);
 			return;
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this._ss.CustomerInformation.HasMultipleCompanies !== '0') {
 			this.HasMultipleCompanys = Number(this._ss.CustomerInformation.HasMultipleCompanies) + 1;
@@ -132,7 +131,7 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 			});
 
 			if (!this.ShowCompanys) {
-				if (localStorage.getItem('ShowCompanys') !== null) {
+				if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
 					this.ShowCompanys = this._storage.getAndParseFromLocalstorage('ShowCompanys');
 
 					this.ShowCompanys.sort((a, b) => a.Company - b.Company);
