@@ -1238,11 +1238,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	async moveToFinishTask() {
 		const subPath = this.pageMode$.value;
 
-		if (!this._likut.isCheckerAgent && !this.isTruckLoading) {
-			if (this.isTruckDistribution) {
-				// this._loading.changeLoadingStatuses({ isLoading: true });
-			}
-
+		if (!this._likut.isCheckerAgent && !this.isTruckLoading && !this.isTruckDistribution) {
 			// check at least 1 quantity
 			let totalQuantities = 0;
 
