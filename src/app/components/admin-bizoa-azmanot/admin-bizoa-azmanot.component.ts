@@ -14,6 +14,8 @@ import { LoadingService } from 'src/app/services/loading.service';
 import { VisitsService } from 'src/app/services/visits.service';
 import { sumOfKeyInData } from 'src/app/Utility/functions';
 import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
+import { UserService } from '@services/user.service';
+import { StorageService } from '@services/storage.service';
 
 @Component({
 	selector: 'app-admin-bizoa-azmanot',
@@ -28,6 +30,8 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 	private fb = inject(FormBuilder);
 	private acr = inject(ActivatedRoute);
 	private _loading = inject(LoadingService);
+	private _user = inject(UserService);
+	private _storage = inject(StorageService);
 
 	constructor() {}
 
@@ -119,18 +123,14 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		const username = localStorage.getItem('UserName');
-		const agentid = localStorage.getItem('AgentId');
-
-		if (!username || !agentid) {
+		if (!this._user.isLoggedIn()) {
 			this.router.navigate(['login']);
 			return;
 		}
 
-		this._ss.UserNameConnected = localStorage.getItem('UserName');
-		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		this._user.updateUserNameAndAgentId();
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this._ss.CustomerInformation.HasMultipleCompanies !== '0') {
 			this.HasMultipleCompanys = Number(this._ss.CustomerInformation.HasMultipleCompanies) + 1;
@@ -142,7 +142,7 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 					next: res => {
 						if (typeof res !== 'string' && res.recordset && res.recordset.length) {
 							this.ShowCompanys = res.recordset;
-							localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+							this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 						} else {
 							this.ShowCompanys = [{ Company: 1, CompanyName: this._ss.CustomerInformation.CustName }];
 						}
@@ -156,15 +156,15 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 			if (!this.ShowCompanys) {
 				if (localStorage.getItem('ShowCompanys') !== null) {
-					this.ShowCompanys = localStorage.getItem('ShowCompanys');
-					this.ShowCompanys = JSON.parse(this.ShowCompanys);
+					this.ShowCompanys = this._storage.getAndParseFromLocalstorage('ShowCompanys');
+
 					this.ShowCompanys.sort((a, b) => a.Company - b.Company);
 				} else {
 					this._ss.GetComppanys().subscribe(res => {
 						this.ShowCompanys = res;
 						this.ShowCompanys = this.ShowCompanys.recordset;
 						this.ShowCompanys.sort((a, b) => a.Company - b.Company);
-						localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+						this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 					});
 				}
 			}

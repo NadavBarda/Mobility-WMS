@@ -119,7 +119,7 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 					next: res => {
 						if (typeof res !== 'string' && res.recordset && res.recordset.length) {
 							this.ShowCompanys = res.recordset;
-							localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+							this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 						} else {
 							this.ShowCompanys = [{ Company: 1, CompanyName: this._ss.CustomerInformation.CustName }];
 						}
@@ -133,15 +133,15 @@ export class AdminBizoaHevraComponent extends BaseComponent implements OnInit, O
 
 			if (!this.ShowCompanys) {
 				if (localStorage.getItem('ShowCompanys') !== null) {
-					this.ShowCompanys = localStorage.getItem('ShowCompanys');
-					this.ShowCompanys = JSON.parse(this.ShowCompanys);
+					this.ShowCompanys = this._storage.getAndParseFromLocalstorage('ShowCompanys');
+
 					this.ShowCompanys.sort((a, b) => a.Company - b.Company);
 				} else {
 					this._ss.GetComppanys().subscribe(res => {
 						this.ShowCompanys = res;
 						this.ShowCompanys = this.ShowCompanys.recordset;
 						this.ShowCompanys.sort((a, b) => a.Company - b.Company);
-						localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+						this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 					});
 				}
 			}

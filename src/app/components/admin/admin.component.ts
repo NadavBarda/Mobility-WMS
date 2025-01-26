@@ -114,12 +114,7 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
 		}
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (!this._ss.CustomerInformation || localStorage.getItem('UserName') === null || localStorage.getItem('AgentId') === null) {
-			this.router.navigate(['login']);
-			return;
-		}
-
-		if (!this._user.isLoggedIn()) {
+		if (!this._ss.CustomerInformation || !this._user.isLoggedIn()) {
 			this.router.navigate(['login']);
 			return;
 		}

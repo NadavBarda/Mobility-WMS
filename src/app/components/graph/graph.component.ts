@@ -94,7 +94,7 @@ export class GraphComponent implements OnInit, OnDestroy {
 				this._ss.GetComppanys().subscribe(res => {
 					this.ShowCompanys = res;
 					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 				});
 			}
 		}

@@ -12,6 +12,7 @@ import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { dayToHebrewDay } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
+import { StorageService } from '@services/storage.service';
 
 type ClientWalkOrderDaysForm = { [k in ClientWalkOrderPossibleDays]: boolean };
 
@@ -27,6 +28,7 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 	private _bottomPopup = inject(BottomPopupService);
 	private _device = inject(DeviceInfoService);
 	private fb = inject(FormBuilder);
+	private _storage = inject(StorageService);
 
 	constructor() {}
 
@@ -176,7 +178,7 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 				this._ss.GetComppanys().subscribe(res => {
 					this.ShowCompanys = res;
 					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 				});
 			}
 		}

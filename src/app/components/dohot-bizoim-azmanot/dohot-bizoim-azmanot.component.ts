@@ -9,6 +9,7 @@ import { TextService } from 'src/app/services/text.service';
 import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
+import { StorageService } from '@services/storage.service';
 
 type DocType = {
 	DocType: string;
@@ -38,6 +39,7 @@ export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
 	_fb = inject(FormBuilder);
 	_text = inject(TextService);
 	router = inject(Router);
+	private _storage = inject(StorageService);
 	private _bottomPopup = inject(BottomPopupService);
 	constructor() {}
 
@@ -152,7 +154,7 @@ export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
 				this._ss.GetComppanys().subscribe(res => {
 					this.ShowCompanys = res;
 					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 					this.companyDictionary = this.ShowCompanys.reduce((acc, company) => {
 						acc[company.CompanyId] = company.CompanyName;
 						return acc;

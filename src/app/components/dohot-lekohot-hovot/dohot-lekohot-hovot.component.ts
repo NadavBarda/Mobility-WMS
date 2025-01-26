@@ -9,6 +9,7 @@ import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
 
 import { DohotService } from 'src/app/services/dohot.service';
+import { StorageService } from '@services/storage.service';
 
 @Component({
 	selector: 'app-dohot-lekohot-hovot',
@@ -21,6 +22,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	private _ss = inject(StoreService);
 	private router = inject(Router);
 	private fb = inject(FormBuilder);
+	private _storage = inject(StorageService);
 
 	constructor() {}
 
@@ -114,7 +116,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 				this._ss.GetComppanys().subscribe(res => {
 					this.ShowCompanys = res;
 					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 					this.showCompaniesObject = this.ShowCompanys.reduce((prev, curr) => {
 						prev[curr.Company] = curr;
 						return prev;

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -10,6 +10,7 @@ import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { BizoimGviaResponse } from 'src/app/Interfaces/reports';
 import { SQLResponse, ResponseFromExpress } from '../../Interfaces/SQL-interfaces';
 import { ReturnHebrewDatePipe } from '@pipes/return-date-hebrew.pipe';
+import { StorageService } from '@services/storage.service';
 
 @Component({
 	selector: 'app-dohot-bizoim-gvia',
@@ -17,6 +18,7 @@ import { ReturnHebrewDatePipe } from '@pipes/return-date-hebrew.pipe';
 	styleUrls: ['./dohot-bizoim-gvia.component.scss'],
 })
 export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
+	private _storage = inject(StorageService);
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, private _util: UtilService) {}
 
 	toogleInput = false;
@@ -97,7 +99,7 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 				this._ss.GetComppanys().subscribe(res => {
 					this.ShowCompanys = res;
 					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 					this.fillCompanyDict();
 				});
 			}

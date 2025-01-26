@@ -2,6 +2,7 @@ import { AfterViewInit, Component, ElementRef, inject, OnDestroy, OnInit, ViewCh
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ExcelService } from '@services/excel.service';
+import { StorageService } from '@services/storage.service';
 import { ExcelObject } from '@services/util.service';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, map, Subject, combineLatest, takeUntil, Observable } from 'rxjs';
@@ -46,6 +47,7 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy, After
 	private _loading = inject(LoadingService);
 	private _excel = inject(ExcelService);
 
+	private _storage = inject(StorageService);
 	constructor() {}
 
 	mustPickDatePopup = true;
@@ -252,7 +254,7 @@ export class ClientGroupSalesReportComponent implements OnInit, OnDestroy, After
 				this._ss.GetComppanys().subscribe(res => {
 					this.ShowCompanys = res;
 					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 				});
 			}
 		}

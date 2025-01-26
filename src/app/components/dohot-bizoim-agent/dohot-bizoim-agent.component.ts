@@ -1,4 +1,4 @@
-import { Component, OnInit, Inject, OnDestroy } from '@angular/core';
+import { Component, OnInit, Inject, OnDestroy, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
@@ -7,6 +7,7 @@ import { decompress } from 'lz-string';
 import { Subject, takeUntil, BehaviorSubject, Observable, map, combineLatest, startWith } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
 import { normalizeNumber, normalizeNumberToFormattedString } from 'src/app/Utility/functions';
+import { StorageService } from '@services/storage.service';
 // import { DohotBizoim } from 'src/app/Interfaces/SQL-reports-responses';
 
 @Component({
@@ -16,6 +17,7 @@ import { normalizeNumber, normalizeNumberToFormattedString } from 'src/app/Utili
 })
 export class DohotBizoimAgentComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService) {}
+	private _storage = inject(StorageService);
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -92,7 +94,7 @@ export class DohotBizoimAgentComponent implements OnInit, OnDestroy {
 				this._ss.GetComppanys().subscribe(res => {
 					this.ShowCompanys = res;
 					this.ShowCompanys = this.ShowCompanys.recordset;
-					localStorage.setItem('ShowCompanys', JSON.stringify(this.ShowCompanys));
+					this._storage.storeLocalDBUpdate('ShowCompanys', this.ShowCompanys);
 				});
 			}
 		}
