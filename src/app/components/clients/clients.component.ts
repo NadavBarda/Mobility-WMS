@@ -347,7 +347,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this._ss.createAllProductsDictionary();
 				setTimeout(() => {
 					this._loading.changeLoadingStatuses({ isLoading: false });
-				}, 3000);
+				}, 0);
 			}
 		}
 
@@ -530,6 +530,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
 				this.AllClients.push(this.AllClientsSearch[x]);
 			}
 		}
+
+		this.AllClients = clientsArray;
 
 		if (this.canFilterByOriginalAgent) {
 			this.orgAgents.valueChanges.pipe(startWith([]), takeUntil(this.destroy$)).subscribe(newValue => {
