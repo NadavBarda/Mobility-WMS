@@ -342,9 +342,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
 			const hasAllProducts = await this._storage.doesIndexDBTableHaveValue('AllProducts');
 
 			if (hasAllProducts) {
-				this._ss.assignVariableFromStorage('AllProducts', 'AllProductsFromLocalStorage');
+				await this._ss.assignVariableFromStorage('AllProducts', 'AllProductsFromLocalStorage');
 				// this._ss.AllProductsFromLocalStorage = JSON.parse(decompress(ls5));
 				this._ss.createAllProductsDictionary();
+				setTimeout(() => {
+					this._loading.changeLoadingStatuses({ isLoading: false });
+				}, 3000);
 			}
 		}
 
@@ -441,8 +444,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
-		this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
-		this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
+		// this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
+		// this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
+
+		try {
+			this.AllClientsSearch = await this._storage.getAndParseFromStorage('AllClients', { useLocalStorage: false });
+		} catch (error) {
+			console.error(error);
+		}
 
 		if (this.AllClientsSearch?.length && this._user.isAdmin$.value) {
 			this.canFilterByOriginalAgent = 'OrgAgent' in this.AllClientsSearch[0];

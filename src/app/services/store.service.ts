@@ -2119,15 +2119,16 @@ export class StoreService {
 		this.SaveTeudotDohot = null;
 	}
 
-	assignVariableFromStorage(key: TDB_KEYS, variable: keyof this) {
-		this._storage
-			.getAndParseFromStorage(key)
-			.then(res => {
-				this[variable] = res;
-			})
-			.catch(err => {
-				console.log(err);
-			});
+	async assignVariableFromStorage(key: TDB_KEYS, variable: keyof this) {
+		try {
+			const storage = await this._storage.getAndParseFromStorage(key);
+			if (!storage) {
+				throw new Error('key not found in storage');
+			}
+			this[variable] = storage;
+		} catch (err) {
+			console.error(err);
+		}
 	}
 
 	getAllOrderStorageKeyIdentifier() {
