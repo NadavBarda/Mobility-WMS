@@ -1238,7 +1238,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	async moveToFinishTask() {
 		const subPath = this.pageMode$.value;
 
-		if (!this._likut.isCheckerAgent && !this.isTruckLoading && !this.isTruckDistribution) {
+		if (!this._likut.isCheckerAgent && !this.isTruckLoading) {
 			// check at least 1 quantity
 			let totalQuantities = 0;
 
@@ -1293,7 +1293,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				return;
 			}
 
-			if (!totalQuantities) {
+			if (!totalQuantities && !this.isTruckDistribution) {
 				this._alert.customAlert('לא ניתן לסיים משימה ללא כמויות');
 				return;
 			}
