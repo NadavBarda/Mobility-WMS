@@ -1702,3 +1702,9 @@ p {
 	justify-content: center;
 	gap: 1em;
 }
+
+.inner-margin {
+	& button {
+		margin: 1em;
+	}
+}
