@@ -4,6 +4,7 @@ import { NavigationBehaviorOptions, Router } from '@angular/router';
 import { TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-reports-responses';
 import { decompress } from 'lz-string';
 import { DocTypeDefinitions } from 'src/app/Interfaces/SQL-morning-responses';
+import { StorageService } from '@services/storage.service';
 
 @Component({
 	selector: 'app-clientteudot',
@@ -13,6 +14,7 @@ import { DocTypeDefinitions } from 'src/app/Interfaces/SQL-morning-responses';
 export class ClientteudotComponent implements OnInit {
 	_ss = inject(StoreService);
 	private router = inject(Router);
+	private _storage = inject(StorageService);
 	constructor() {}
 
 	public AllOrdersDetailsClient = this._ss.AllOrdersDetailsClient;
@@ -25,7 +27,7 @@ export class ClientteudotComponent implements OnInit {
 
 	doctypes: Record<number, string> = {};
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		window.scrollTo(0, 0);
 
 		if (this._ss.OneClientInfo === null) {
@@ -84,9 +86,9 @@ export class ClientteudotComponent implements OnInit {
 
 		// get docstype
 
-		const docstype = localStorage.getItem('DocTypesDefinitions');
+		const docstype = await this._storage.getAndParseFromStorage('DocTypesDefinitions');
 		if (docstype) {
-			this.doctypes = JSON.parse(decompress(docstype)).reduce((acc, curr: DocTypeDefinitions) => {
+			this.doctypes = docstype.reduce((acc, curr: DocTypeDefinitions) => {
 				acc[curr.DocType] = curr.DocTypeName;
 				return acc;
 			}, {});

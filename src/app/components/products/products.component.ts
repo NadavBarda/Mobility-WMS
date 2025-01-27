@@ -2831,7 +2831,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		// check must-include-products
-		const mustIncludeCheck = this._mustIncludeProducts.handleCheckMustIncludeProducts(this.AllOrder);
+		const mustIncludeCheck = await this._mustIncludeProducts.handleCheckMustIncludeProducts(this.AllOrder);
 
 		switch (mustIncludeCheck.result) {
 			case 'ok':

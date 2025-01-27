@@ -63,7 +63,7 @@ export class DailyReportEachComponent implements OnInit, OnDestroy, AfterViewIni
 	// ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
 	// : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || 'לא קיימת'
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		if (!this._ss.valueAddedTax) {
 			this._ss.valueAddedTax = JSON.parse(decompress(localStorage.getItem('AllClients')))[0].CustVat;
 		}
@@ -95,9 +95,10 @@ export class DailyReportEachComponent implements OnInit, OnDestroy, AfterViewIni
 		this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'));
 		this.agentInfo.reton = Number(localStorage.getItem('reton'));
 
-		if (localStorage.getItem('AllDocTypesSave') !== null) {
+		// if (localStorage.getItem('AllDocTypesSave') !== null) {
+		if (await this._storage.doesIndexDBTableHaveValue('AllDocTypesSave')) {
 			this.DocTypePerClient = [];
-			const AllDocTypesSave = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave')));
+			const AllDocTypesSave = await this._storage.getAndParseFromStorage('AllDocTypesSave');
 
 			const { Client_Id, TeudaCompany: company } = this.TeudotDetailsEach[0];
 

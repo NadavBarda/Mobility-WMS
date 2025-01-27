@@ -5,6 +5,7 @@ import { BehaviorSubject, catchError, of, throwError } from 'rxjs';
 import { Product2 } from '../Interfaces/all-products';
 import { AllProducts, AllProductsLikut, DocSpecialProduct, ProductsMinimumQuantity } from '../Interfaces/SQL-morning-responses';
 import { StoreService } from './store.service';
+import { StorageService } from './storage.service';
 
 export type ProductMinimumQuantitySinglesAndPacks = {
 	singles: number;
@@ -18,6 +19,7 @@ export type ProductMinimumQuantitySinglesAndPacks = {
 })
 export class ProductsService {
 	private _ss = inject(StoreService);
+	private _storage = inject(StorageService);
 
 	productsMinimumQuantity: Record<string, ProductMinimumQuantitySinglesAndPacks> = {};
 
@@ -54,7 +56,7 @@ export class ProductsService {
 					.subscribe({
 						next: res => {
 							if (res !== 'ConnectionError' && res !== 'RequestError') {
-								localStorage.setItem('DocSpecialProducts', compress(JSON.stringify(res.recordset)));
+								this._storage.storeLocalDBUpdate('DocSpecialProducts', res.recordset);
 								return resolve(res.recordset);
 							}
 
@@ -63,8 +65,7 @@ export class ProductsService {
 					});
 			});
 		} else {
-			const ls = localStorage.getItem('DocSpecialProducts');
-			specialDocProductIDs = ls ? JSON.parse(decompress(ls)) : ls;
+			specialDocProductIDs = await this._storage.getAndParseFromStorage('DocSpecialProducts');
 		}
 
 		if (!specialDocProductIDs) return null;
@@ -85,15 +86,15 @@ export class ProductsService {
 				.getProductsMinimumQuantity()
 				.pipe(catchError(() => of({ recordset: [] })))
 				.subscribe({
-					next: res => {
+					next: async res => {
 						let products: ProductsMinimumQuantity[] = [];
 						if (typeof res !== 'string' && res.recordset?.length) {
 							products = res.recordset;
-							localStorage.setItem('ProductsMinimumQuantity', compress(JSON.stringify(products)));
+							this._storage.storeLocalDBUpdate('ProductsMinimumQuantity', products);
 						} else {
-							const stored = localStorage.getItem('ProductsMinimumQuantity');
+							const stored = await this._storage.doesIndexDBTableHaveValue('ProductsMinimumQuantity');
 							if (stored) {
-								products = JSON.parse(decompress(stored));
+								products = await this._storage.getAndParseFromStorage('ProductsMinimumQuantity');
 							}
 						}
 

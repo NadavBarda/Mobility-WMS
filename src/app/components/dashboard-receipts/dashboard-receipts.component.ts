@@ -97,7 +97,7 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 
 	// @ViewChild('tableDivToScroll') tableDivToScroll: ElementRef<HTMLTableRowElement>
 
-	ngOnInit(): void {
+	async ngOnInit() {
 		this._ss.OneClientInfoDebt = null;
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -119,11 +119,10 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 			this.router.navigate(['clients']);
 			return;
 		}
+		const clientsInStorage = await this._storage.doesIndexDBTableHaveValue('AllClients');
 
-		const clients = localStorage.getItem('AllClients');
-
-		if (clients) {
-			this.allClients = JSON.parse(decompress(clients));
+		if (clientsInStorage) {
+			this.allClients = await this._storage.getAndParseFromStorage('AllClients');
 		}
 
 		this._receipts.refreshReceiptsParameters();

@@ -34,6 +34,8 @@ import { LikutTaskManuallyAddScanComponent } from '@components/likut-task/likut-
 import { SQLError, SQLResponse } from '@interfaces/SQL-interfaces';
 import { getLineIdentifier } from '@components/likut-task/methods';
 import { LikutSfiraPayload, LikutSfiraScansPayload, LikutSfiraSubPayload } from '@interfaces/likut-sfira';
+import { UserService } from './user.service';
+import { StorageService } from './storage.service';
 
 @Injectable({
 	providedIn: 'root',
@@ -42,6 +44,8 @@ export class LikutScanService {
 	private _likut = inject(LikutService);
 	private _ss = inject(StoreService);
 	private dialog = inject(MatDialog);
+	private _storage = inject(StorageService);
+	private _user = inject(UserService);
 	constructor() {}
 
 	private readonly pathEntry = 'mobil/likut';
@@ -84,13 +88,15 @@ export class LikutScanService {
 	);
 
 	// storage and fetch
-	updateStorage(options: { barcodeDefinitions?: LikutBarcodeDefinition[]; barcodeToProducts?: LikutProductBarcode[] }) {
+	async updateStorage(options: { barcodeDefinitions?: LikutBarcodeDefinition[]; barcodeToProducts?: LikutProductBarcode[] }) {
+		const promises = [];
 		if (options.barcodeDefinitions) {
-			localStorage.setItem('barcodeDefinitions', compress(JSON.stringify(options.barcodeDefinitions)));
+			promises.push(this._storage.storeLocalDBUpdate('barcodeDefinitions', options.barcodeDefinitions));
 		}
 		if (options.barcodeToProducts) {
-			localStorage.setItem('barcodeToProducts', compress(JSON.stringify(options.barcodeToProducts)));
+			promises.push(this._storage.storeLocalDBUpdate('barcodeToProducts', options.barcodeToProducts));
 		}
+		await Promise.all(promises);
 	}
 
 	async handleGetBarcodeDefinitions(destroy$: Observable<void>) {
@@ -350,15 +356,16 @@ export class LikutScanService {
 		this.likutBarcodeScans$.next(this.likutBarcodeScans$.value.filter(scan => scan.uuid !== scanId));
 	}
 
-	getBarcodeInformationFromStorage() {
-		const barcodeDefinitions = localStorage.getItem('barcodeDefinitions');
-		const barcodeToProducts = localStorage.getItem('barcodeToProducts');
+	async getBarcodeInformationFromStorage() {
+		const [hasDefinitions, hasProducts] = await Promise.all([this._storage.doesIndexDBTableHaveValue('barcodeDefinitions'), this._storage.doesIndexDBTableHaveValue('barcodeToProducts')]);
 
-		if (barcodeDefinitions) {
-			this.barcodeDefinitions$.next(JSON.parse(decompress(barcodeDefinitions)));
+		if (hasDefinitions) {
+			const definitions = await this._storage.getAndParseFromStorage<LikutBarcodeDefinition[]>('barcodeDefinitions');
+			this.barcodeDefinitions$.next(definitions);
 		}
-		if (barcodeToProducts) {
-			this.barcodeToProducts$.next(JSON.parse(decompress(barcodeToProducts)));
+		if (hasProducts) {
+			const products = await this._storage.getAndParseFromStorage<LikutProductBarcode[]>('barcodeToProducts');
+			this.barcodeToProducts$.next(products);
 		}
 	}
 

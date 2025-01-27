@@ -35,6 +35,10 @@ export const DB_KEYS = [
 	'RecReason',
 	'AllOrder',
 	'DocTypesDefinitions',
+	'barcodeDefinitions',
+	'barcodeToProducts',
+	'ProductsMinimumQuantity',
+	'MustIncludeProducts',
 ] as const;
 // TODO find a way to get all keys from localstorage and update this array.
 // maybe a script that occasionally runs and updates the file to include all keys that don't exist in the array.

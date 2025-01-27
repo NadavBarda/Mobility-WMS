@@ -679,7 +679,8 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 						next: (res: any) => {
 							if (typeof res === 'string') return;
 
-							localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
+							// localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
+							this._storage.storeLocalDBUpdate('Maslul', res.recordset);
 						},
 						error: () => {
 							this._bottomPopup.show('שגיאה בטעינת המשימות', { options: { duration: 5000 } });

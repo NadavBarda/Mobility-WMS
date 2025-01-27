@@ -271,7 +271,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	async handlePopulateDoctypes() {
 		if (!this._doctype.doctypesDefinitions?.length) {
-			if (this._storage.doesIndexDBTableHaveValue('DocTypesDefinitions')) {
+			if (await this._storage.doesIndexDBTableHaveValue('DocTypesDefinitions')) {
 				this._doctype.doctypesDefinitions = await this._storage.getAndParseFromStorage<DocTypeDefinitions[]>('DocTypesDefinitions');
 				this.allDoctypes$.next(this._doctype.doctypesDefinitions);
 				return;

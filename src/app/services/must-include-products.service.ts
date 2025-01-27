@@ -1,11 +1,12 @@
 import { HttpParams } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup } from '@angular/forms';
 import { compress, decompress } from 'lz-string';
 import { BehaviorSubject } from 'rxjs';
 import { AllOrder, Product2 } from '../Interfaces/all-products';
 import { MustIncludeProducts, MustIncludeProductsActions, MustIncludeProductsOperators, MustIncludeProductsParsed, MustIncludeProductsPOSTBody } from '../Interfaces/SQL-morning-responses';
 import { StoreService } from './store.service';
+import { StorageService } from './storage.service';
 
 /*
 
@@ -57,6 +58,7 @@ export class MustIncludeProductsService {
 		ltTotal: (a: number, b: number) => a < b,
 	};
 	constructor(private _ss: StoreService) {}
+	private _storage = inject(StorageService);
 
 	showAgentSelectionInManagement = false;
 	showDoctypeSelectionInManagement = false;
@@ -73,11 +75,11 @@ export class MustIncludeProductsService {
 		this.relevantMustIncludeProductsForCurrentTeuda$.next([]);
 	}
 
-	handleCheckMustIncludeProducts(allOrder: AllOrder[]): { result: 'ok' | MustIncludeProductsActions; productIds: string[] } {
+	async handleCheckMustIncludeProducts(allOrder: AllOrder[]): Promise<{ result: 'ok' | MustIncludeProductsActions; productIds: string[] }> {
 		const productIds = [];
 		if (this._ss.CustomerInformation.MustIncludeProducts !== '1') return this.checkResult('ok', productIds);
 
-		const relevantLines: MustIncludeProductsParsed[] = this.getRelevantMustIncludeProductsForCurrentTeuda().map(line => (!line ? line : { ...line, JSON: JSON.parse(line.JSON) }));
+		const relevantLines: MustIncludeProductsParsed[] = (await this.getRelevantMustIncludeProductsForCurrentTeuda()).map(line => (!line ? line : { ...line, JSON: JSON.parse(line.JSON) }));
 
 		if (!relevantLines.length) return this.checkResult('ok', productIds);
 
@@ -119,8 +121,8 @@ export class MustIncludeProductsService {
 		return this.checkResult('ok', productIds);
 	}
 
-	replaceStoredMustIncludeProducts(mustIncludeProducts: MustIncludeProducts[]) {
-		localStorage.setItem('MustIncludeProducts', compress(JSON.stringify(mustIncludeProducts)));
+	async replaceStoredMustIncludeProducts(mustIncludeProducts: MustIncludeProducts[]) {
+		await this._storage.storeLocalDBUpdate('MustIncludeProducts', mustIncludeProducts);
 		this.relevantMustIncludeProductsForCurrentTeuda$.next(mustIncludeProducts);
 	}
 
@@ -147,12 +149,12 @@ export class MustIncludeProductsService {
 		});
 	}
 
-	private getRelevantMustIncludeProductsForCurrentTeuda() {
+	private async getRelevantMustIncludeProductsForCurrentTeuda() {
 		const relevantInMemory = this.relevantMustIncludeProductsForCurrentTeuda$.value;
 
 		if (relevantInMemory.length) return relevantInMemory;
 
-		const storedMustIncludeProducts = localStorage.getItem('MustIncludeProducts');
+		const storedMustIncludeProducts = await this._storage.getAndParseFromStorage('MustIncludeProducts');
 
 		if (!storedMustIncludeProducts) return [];
 
