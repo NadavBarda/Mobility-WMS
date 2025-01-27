@@ -10,6 +10,7 @@ import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_IS
 import { LoadingStatuses } from 'src/app/Interfaces/util';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { StorageService } from '@services/storage.service';
+import { UserService } from '@services/user.service';
 
 type DocType = {
 	DocType: string;
@@ -41,6 +42,7 @@ export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
 	router = inject(Router);
 	private _storage = inject(StorageService);
 	private _bottomPopup = inject(BottomPopupService);
+	private _user = inject(UserService);
 	constructor() {}
 
 	public form = this._fb.group({
@@ -125,27 +127,27 @@ export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			const CustomerInformation = this._storage.doesKeyExistInStorage('CustomerInformation');
+			if (!CustomerInformation) {
+				this.router.navigate(['login']);
+				return;
 			}
+
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
+		if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
+			return;
 		}
 
 		// TODO fix for companies missing parameter
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this.HasMultipleCompanys === '2') {
 			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+				this.ShowCompanys = this._storage.getAndParseFromStorage('ShowCompanys');
 				this.companyDictionary = this.ShowCompanys.reduce((acc, company) => {
 					acc[company.CompanyId] = company.CompanyName;
 					return acc;

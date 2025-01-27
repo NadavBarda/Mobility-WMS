@@ -10,6 +10,7 @@ import { HovotHeaders } from 'src/app/Interfaces/SQL-reports-responses';
 
 import { DohotService } from 'src/app/services/dohot.service';
 import { StorageService } from '@services/storage.service';
+import { UserService } from '@services/user.service';
 
 @Component({
 	selector: 'app-dohot-lekohot-hovot',
@@ -23,6 +24,7 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	private router = inject(Router);
 	private fb = inject(FormBuilder);
 	private _storage = inject(StorageService);
+	private _user = inject(UserService);
 
 	constructor() {}
 
@@ -95,19 +97,21 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 	async ngOnInit() {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			const CustomerInformation = this._storage.doesKeyExistInStorage('CustomerInformation');
+			if (!CustomerInformation) {
+				this.router.navigate(['login']);
+				return;
 			}
+
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this.HasMultipleCompanys === '2') {
 			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+				this.ShowCompanys = this._storage.getAndParseFromStorage('ShowCompanys');
 				this.showCompaniesObject = this.ShowCompanys.reduce((prev, curr) => {
 					prev[curr.Company] = curr;
 					return prev;
@@ -137,14 +141,11 @@ export class DohotlekohothovotComponent implements OnInit, OnDestroy {
 		// 	return;
 		// }
 
-		const [UserName, AgentId, allHovotLS] = [localStorage.getItem('UserName'), localStorage.getItem('AgentId'), localStorage.getItem('AllHovotHeaders')];
+		const [allHovotLS] = [localStorage.getItem('AllHovotHeaders')];
 
-		if (UserName === null || AgentId === null) {
-			this.router.navigate(['login']);
+		if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
+			return;
 		}
-
-		this._ss.UserNameConnected = UserName;
-		this._ss.AgentIdConnected = AgentId;
 
 		await this.handleGetAllClients();
 

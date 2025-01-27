@@ -23,6 +23,7 @@ import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service'
 import { LikutWarehouse } from 'src/app/Interfaces/likut';
 import { MaterialModule } from 'src/app/modules/material/material.module';
 import { CommonModule } from '@angular/common';
+import { UserService } from '@services/user.service';
 
 @Component({
 	selector: 'app-likut-warehouse-manage-warehouses',
@@ -41,6 +42,7 @@ export class LikutWarehouseManageWarehousesComponent implements OnInit, OnDestro
 	private fb = inject(FormBuilder);
 	private acr = inject(ActivatedRoute);
 	private _alert = inject(AlertService);
+	private _user = inject(UserService);
 
 	constructor() {}
 
@@ -91,11 +93,7 @@ export class LikutWarehouseManageWarehousesComponent implements OnInit, OnDestro
 
 		this.refreshWarehouses();
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
+		if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
 			return;
 		}
 	}

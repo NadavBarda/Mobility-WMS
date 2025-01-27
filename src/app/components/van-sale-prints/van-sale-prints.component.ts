@@ -83,11 +83,7 @@ export class VanSalePrintsComponent extends BaseComponent implements OnInit {
 	hasVisitsPictures = false;
 
 	ngOnInit(): void {
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
+		if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
 			return;
 		}
 

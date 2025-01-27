@@ -209,20 +209,16 @@ export class MobilitydashbordTwoComponent implements OnInit, OnDestroy {
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
-			} else {
-				this.router.navigate(['home']);
+			const CustomerInformation = this._storage.doesKeyExistInStorage('CustomerInformation');
+			if (!CustomerInformation) {
+				this.router.navigate(['login']);
 				return;
 			}
+
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
+		if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
 			return;
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////

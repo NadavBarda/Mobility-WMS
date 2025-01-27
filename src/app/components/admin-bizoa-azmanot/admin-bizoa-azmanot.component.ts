@@ -117,10 +117,13 @@ export class AdminbizoaazmanotComponent implements OnInit, OnDestroy {
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			const CustomerInformation = this._storage.doesKeyExistInStorage('CustomerInformation');
+			if (!CustomerInformation) {
+				this.router.navigate(['login']);
+				return;
 			}
+
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 
 		if (!this._user.isLoggedIn()) {

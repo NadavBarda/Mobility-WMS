@@ -91,10 +91,13 @@ export class LikutWarehouseReportsWithDatepickerComponent implements OnInit, OnD
 	ngOnInit(): void {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			const CustomerInformation = this._storage.doesKeyExistInStorage('CustomerInformation');
+			if (!CustomerInformation) {
+				this.router.navigate(['login']);
+				return;
 			}
+
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
@@ -104,12 +107,9 @@ export class LikutWarehouseReportsWithDatepickerComponent implements OnInit, OnD
 
 		window.scrollTo(0, 0);
 
-		if (!this._user.isLoggedIn()) {
-			this.router.navigate(['login']);
+		if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
+			return;
 		}
-
-		this._ss.UserNameConnected = localStorage.getItem('UserName');
-		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 	}
 
 	ngOnDestroy(): void {

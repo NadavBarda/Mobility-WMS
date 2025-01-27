@@ -33,6 +33,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
 import { TruckDistributionDriversPopupComponent, TruckDistributionDriversPopupMode } from './truck-distribution-drivers-popup/truck-distribution-drivers-popup.component';
 import { Users } from 'src/app/Interfaces/users';
+import { UserService } from '@services/user.service';
 
 @Component({
 	selector: 'app-truck-distribution-drivers',
@@ -54,6 +55,7 @@ export class TruckDistributionDriversComponent implements OnInit, OnDestroy {
 	private _bottomPopup = inject(BottomPopupService);
 	private _storage = inject(StorageService);
 	private http = inject(HttpClient);
+	private _user = inject(UserService);
 	constructor() {}
 
 	minDate = new Date();
@@ -129,17 +131,16 @@ export class TruckDistributionDriversComponent implements OnInit, OnDestroy {
 		// }
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			const CustomerInformation = this._storage.doesKeyExistInStorage('CustomerInformation');
+			if (!CustomerInformation) {
+				this.router.navigate(['login']);
+				return;
 			}
+
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
+		if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
 			return;
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////

@@ -271,9 +271,8 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 
 	async handlePopulateDoctypes() {
 		if (!this._doctype.doctypesDefinitions?.length) {
-			const docsFromStorage = localStorage.getItem('DocTypesDefinitions');
-			if (docsFromStorage) {
-				this._doctype.doctypesDefinitions = JSON.parse(decompress(docsFromStorage));
+			if (this._storage.doesIndexDBTableHaveValue('DocTypesDefinitions')) {
+				this._doctype.doctypesDefinitions = await this._storage.getAndParseFromStorage<DocTypeDefinitions[]>('DocTypesDefinitions');
 				this.allDoctypes$.next(this._doctype.doctypesDefinitions);
 				return;
 			}
@@ -281,7 +280,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
 				const res = await firstValueFrom(this._ss.GetAllDoctypesDefinitions());
 				if (typeof res === 'string') throw new Error('ConnectionError');
 				this._doctype.doctypesDefinitions = res.recordset;
-				localStorage.setItem('DocTypesDefinitions', compress(JSON.stringify(this._doctype.doctypesDefinitions)));
+				this._storage.storeLocalDBUpdate('DocTypesDefinitions', this._doctype.doctypesDefinitions);
 				this.allDoctypes$.next(this._doctype.doctypesDefinitions);
 				return;
 			} catch (error) {

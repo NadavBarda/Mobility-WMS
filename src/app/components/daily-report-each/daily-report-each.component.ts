@@ -10,6 +10,8 @@ import { SearchInputComponent } from '../search-input/search-input.component';
 import { BehaviorSubject, Subject, combineLatest, map, startWith } from 'rxjs';
 import { DailyReportEachTeuda, TDataOneStringTeuda, TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-reports-responses';
 import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
+import { StorageService } from '@services/storage.service';
+import { UserService } from '@services/user.service';
 
 @Component({
 	selector: 'app-daily-report-each',
@@ -20,6 +22,8 @@ export class DailyReportEachComponent implements OnInit, OnDestroy, AfterViewIni
 	_ss = inject(StoreService);
 	_text = inject(TextService);
 	private router = inject(Router);
+	_user = inject(UserService);
+	private _storage = inject(StorageService);
 	constructor() {}
 
 	public TeudotDetailsEach: DailyReportEachTeuda[] = this._ss.TeudotDetailsEach || [{ Client_Name: '' }];
@@ -67,10 +71,13 @@ export class DailyReportEachComponent implements OnInit, OnDestroy, AfterViewIni
 		window.scrollTo(0, 0);
 
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			const CustomerInformation = this._storage.doesKeyExistInStorage('CustomerInformation');
+			if (!CustomerInformation) {
+				this.router.navigate(['login']);
+				return;
 			}
+
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 
 		this.showItemInPack = this._ss.CustomerInformation.HideQuantityInPack !== '1';

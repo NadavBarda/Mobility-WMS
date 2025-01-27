@@ -52,6 +52,7 @@ import { HttpClient } from '@angular/common/http';
 
 type ArrayValues = 'agents' | 'clients' | 'productsA' | 'productsB';
 import { StorageService } from 'src/app/services/storage.service';
+import { UserService } from '@services/user.service';
 
 interface Product extends AllProducts {
 	TeudaQuantity: number;
@@ -89,6 +90,7 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 	private _alert = inject(AlertService);
 	private dialog = inject(MatDialog);
 	private http = inject(HttpClient);
+	private _user = inject(UserService);
 
 	constructor(private _storage: StorageService) {}
 
@@ -329,11 +331,8 @@ export class SpecialsComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		this._ss.Betipul = 0;
 		this._ss.TeudotDetailsEach = [];
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
+		if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
+			return;
 		}
 
 		if (this.isSpecialsMode) {

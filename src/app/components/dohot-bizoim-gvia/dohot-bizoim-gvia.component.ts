@@ -11,6 +11,7 @@ import { BizoimGviaResponse } from 'src/app/Interfaces/reports';
 import { SQLResponse, ResponseFromExpress } from '../../Interfaces/SQL-interfaces';
 import { ReturnHebrewDatePipe } from '@pipes/return-date-hebrew.pipe';
 import { StorageService } from '@services/storage.service';
+import { UserService } from '@services/user.service';
 
 @Component({
 	selector: 'app-dohot-bizoim-gvia',
@@ -19,6 +20,7 @@ import { StorageService } from '@services/storage.service';
 })
 export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 	private _storage = inject(StorageService);
+	private _user = inject(UserService);
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, public _location: Location, private _util: UtilService) {}
 
 	toogleInput = false;
@@ -81,19 +83,21 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 	async ngOnInit(): Promise<void> {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			const CustomerInformation = this._storage.doesKeyExistInStorage('CustomerInformation');
+			if (!CustomerInformation) {
+				this.router.navigate(['login']);
+				return;
 			}
+
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this.HasMultipleCompanys === '2') {
 			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+				this.ShowCompanys = this._storage.getAndParseFromStorage('ShowCompanys');
 				this.fillCompanyDict();
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
@@ -112,30 +116,26 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 			await this.handleGetAgents();
 			await this.handleGetAdminStats();
 		} else {
-			if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-				this._ss.UserNameConnected = localStorage.getItem('UserName');
-				this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-
-				this.SeeOneYear(new Date().getFullYear().toString());
-
-				this.loading = false;
-
-				// this._ss.GetBizoimGvia().subscribe(res => {
-				// 	this.BizoimCompany = res;
-				// 	this.BizoimCompany = this.BizoimCompany.recordset;
-
-				// 	for (let x = 0; x < this.BizoimCompany.length; x++) {
-				// 		if (this.BizoimCompany[x].cm === 1 && new Date().getFullYear().toString() === this.BizoimCompany[x].yy1) {
-				// 			this.Bizoim.push(this.BizoimCompany[x]);
-				// 		}
-				// 	}
-
-				// 	this.SeeOneYear(new Date().getFullYear().toString());
-
-				// });
-			} else {
-				this.router.navigate(['login']);
+			if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
+				return;
 			}
+			this.SeeOneYear(new Date().getFullYear().toString());
+
+			this.loading = false;
+
+			// this._ss.GetBizoimGvia().subscribe(res => {
+			// 	this.BizoimCompany = res;
+			// 	this.BizoimCompany = this.BizoimCompany.recordset;
+
+			// 	for (let x = 0; x < this.BizoimCompany.length; x++) {
+			// 		if (this.BizoimCompany[x].cm === 1 && new Date().getFullYear().toString() === this.BizoimCompany[x].yy1) {
+			// 			this.Bizoim.push(this.BizoimCompany[x]);
+			// 		}
+			// 	}
+
+			// 	this.SeeOneYear(new Date().getFullYear().toString());
+
+			// });
 		}
 
 		if (localStorage.getItem('AllProducts') !== null) {

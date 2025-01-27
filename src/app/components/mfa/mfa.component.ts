@@ -71,9 +71,8 @@ export class MfaComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		if (this._user.isLoggedIn()) {
+			this._user.updateUserNameAndAgentId();
 
 			this.router.navigate(['home'], { replaceUrl: true });
 		}

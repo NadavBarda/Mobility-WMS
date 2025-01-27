@@ -1,6 +1,8 @@
 import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { StorageService } from '@services/storage.service';
+import { UserService } from '@services/user.service';
 import { decompress } from 'lz-string';
 import { Subject, takeUntil } from 'rxjs';
 import { TeudotHistoryResponse } from 'src/app/Interfaces/SQL-reports-responses';
@@ -26,6 +28,8 @@ export class TeudotPaginatedWithPopupComponent implements OnInit, OnDestroy {
 	private _device = inject(DeviceInfoService);
 	private acr = inject(ActivatedRoute);
 	private _dohotBizoimSales = inject(DohotBizoimSalesService);
+	private _storage = inject(StorageService);
+	private _user = inject(UserService);
 
 	constructor() {}
 
@@ -88,21 +92,21 @@ export class TeudotPaginatedWithPopupComponent implements OnInit, OnDestroy {
 
 	ngOnInit(): void {
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			const CustomerInformation = this._storage.doesKeyExistInStorage('CustomerInformation');
+			if (!CustomerInformation) {
+				this.router.navigate(['login']);
+				return;
 			}
+
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 
 		window.scrollTo(0, 0);
 
 		this._ss.Betipul = 0;
 		this._ss.TeudotDetailsEach = [];
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
+		if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
+			return;
 		}
 
 		if (this._ss.CustomerInformation.DisplayWithVat === '1') {

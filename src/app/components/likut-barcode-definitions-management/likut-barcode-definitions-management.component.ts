@@ -12,6 +12,7 @@ import { LoadingService } from '@services/loading.service';
 import { ProductsService } from '@services/products.service';
 import { StoreService } from '@services/store.service';
 import { TextService } from '@services/text.service';
+import { UserService } from '@services/user.service';
 import { MAXIMUM_PACK_QUANTITY } from '@utils/constants-products';
 import { decompress } from 'lz-string';
 import { BehaviorSubject, Subject, map, takeUntil } from 'rxjs';
@@ -51,6 +52,7 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 	private _bottomPopup = inject(BottomPopupService);
 	private _likutScan = inject(LikutScanService);
 	private _barcode = inject(BarcodeService);
+	private _user = inject(UserService);
 
 	constructor() {}
 	form = this.fb.nonNullable.group({
@@ -123,11 +125,8 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 
 		this._ss.Betipul = 0;
 		this._ss.TeudotDetailsEach = [];
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
+		if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
+			return;
 		}
 
 		this.initiateListeners();

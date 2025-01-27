@@ -84,12 +84,11 @@ export class GraphComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this.HasMultipleCompanys === '2') {
 			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+				this.ShowCompanys = this._storage.getAndParseFromStorage('ShowCompanys');
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
 					this.ShowCompanys = res;
@@ -99,15 +98,9 @@ export class GraphComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		const username = localStorage.getItem('UserName');
-		const agentID = localStorage.getItem('AgentId');
-		if (!username || !agentID) {
-			this.router.navigate(['login']);
+		if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
 			return;
 		}
-
-		this._ss.UserNameConnected = username;
-		this._ss.AgentIdConnected = agentID;
 
 		this.companyControl.disable({ emitEvent: false });
 

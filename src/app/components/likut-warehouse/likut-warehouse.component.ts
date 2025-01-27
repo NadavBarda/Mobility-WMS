@@ -14,6 +14,8 @@ import { MenuButtonComponent } from '../menu-button/menu-button.component';
 import { ReportDashboardItemInput } from '../report-dashboard-item/report-dashboard-item.component';
 import { LikutWarehouseDialogComponent } from './likut-warehouse-dialog.component';
 import { environment } from 'src/environments/environment';
+import { StorageService } from '@services/storage.service';
+import { UserService } from '@services/user.service';
 
 const buttonPaths = ['/reprint', '/delete', '/create', '/create-warehouse-w', '/transfer', '/inventory-scan', '/pallet-info'] as const;
 type ButtonPaths = typeof buttonPaths[number];
@@ -70,6 +72,8 @@ const pathToButtonAndTitleTextID: Record<ButtonPaths, { button: string; title: s
 })
 export class LikutWarehouseComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public _likutWarehouse: LikutWarehouseService, private dialog: MatDialog) {}
+	private _user = inject(UserService);
+	private _storage = inject(StorageService);
 
 	readonly buttonPaths = buttonPaths;
 	buttonsUserShouldSee: ButtonItemInput[] = [];
@@ -81,8 +85,9 @@ export class LikutWarehouseComponent implements OnInit, OnDestroy {
 	buttonsAndText = ButtonTextPipe.prototype.transform;
 
 	ngOnInit(): void {
-		this._ss.UserNameConnected = localStorage.getItem('UserName');
-		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+		if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
+			return;
+		}
 
 		this._likutWarehouse.updateParameters();
 		this._likutWarehouse.updateLocalData();

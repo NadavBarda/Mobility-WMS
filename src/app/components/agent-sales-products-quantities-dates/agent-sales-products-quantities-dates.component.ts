@@ -249,9 +249,6 @@ export class AgentSalesProductsQuantitiesDatesComponent implements OnInit, OnDes
 		const result = this._user.updateUserAndRouteIfNotLoggedIn();
 		if (!result) return;
 
-		this._ss.UserNameConnected = localStorage.getItem('UserName');
-		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-
 		this.form.controls.SearchProduct.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(val => {
 			if (val) {
 				const splitValue = val.split(' ').map(v => v.toLowerCase());

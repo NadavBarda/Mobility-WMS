@@ -160,21 +160,23 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 	ngOnInit(): void {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			const CustomerInformation = this._storage.doesKeyExistInStorage('CustomerInformation');
+			if (!CustomerInformation) {
+				this.router.navigate(['login']);
+				return;
 			}
+
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		this.windowWidth = window.innerWidth;
 
 		if (this.HasMultipleCompanys === '2') {
 			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+				this.ShowCompanys = this._storage.getAndParseFromStorage('ShowCompanys');
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
 					this.ShowCompanys = res;
@@ -192,13 +194,9 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 
 		window.scrollTo(0, 0);
 
-		if (!this._user.isLoggedIn()) {
-			this.router.navigate(['login']);
+		if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
 			return;
 		}
-
-		this._ss.UserNameConnected = localStorage.getItem('UserName');
-		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 	}
 
 	ngOnDestroy(): void {

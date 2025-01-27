@@ -300,8 +300,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
 		this.online = window.navigator.onLine;
 
-		if (!this._user.isLoggedIn()) {
-			this.router.navigate(['login']);
+		if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
 			return;
 		}
 
@@ -436,9 +435,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
 		}
 
 		this.cleanupForOtherPages();
-
-		this._ss.UserNameConnected = localStorage.getItem('UserName');
-		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
 		this.handleShowTeudotNumberForConfirm();
 

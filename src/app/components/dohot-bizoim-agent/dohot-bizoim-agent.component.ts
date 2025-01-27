@@ -8,6 +8,7 @@ import { Subject, takeUntil, BehaviorSubject, Observable, map, combineLatest, st
 import { UtilService } from 'src/app/services/util.service';
 import { normalizeNumber, normalizeNumberToFormattedString } from 'src/app/Utility/functions';
 import { StorageService } from '@services/storage.service';
+import { UserService } from '@services/user.service';
 // import { DohotBizoim } from 'src/app/Interfaces/SQL-reports-responses';
 
 @Component({
@@ -18,6 +19,8 @@ import { StorageService } from '@services/storage.service';
 export class DohotBizoimAgentComponent implements OnInit, OnDestroy {
 	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder, private _util: UtilService) {}
 	private _storage = inject(StorageService);
+
+	private _user = inject(UserService);
 
 	toogleInput = false;
 	showFilterPopup = false;
@@ -73,10 +76,13 @@ export class DohotBizoimAgentComponent implements OnInit, OnDestroy {
 	ngOnInit(): void {
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			const CustomerInformation = this._storage.doesKeyExistInStorage('CustomerInformation');
+			if (!CustomerInformation) {
+				this.router.navigate(['login']);
+				return;
 			}
+
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
@@ -84,12 +90,11 @@ export class DohotBizoimAgentComponent implements OnInit, OnDestroy {
 			this.hasYaad = true;
 		}
 
-		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
+		this.HasMultipleCompanys = this._storage.getAndParseFromLocalstorage('HasMultipleCompanys', { parseJSON: false });
 
 		if (this.HasMultipleCompanys === '2') {
 			if (this._storage.doesKeyExistInStorage('ShowCompanys')) {
-				this.ShowCompanys = localStorage.getItem('ShowCompanys');
-				this.ShowCompanys = JSON.parse(this.ShowCompanys);
+				this.ShowCompanys = this._storage.getAndParseFromStorage('ShowCompanys');
 			} else {
 				this._ss.GetComppanys().subscribe(res => {
 					this.ShowCompanys = res;
@@ -110,11 +115,7 @@ export class DohotBizoimAgentComponent implements OnInit, OnDestroy {
 				},
 			});
 
-		const username = localStorage.getItem('UserName');
-		const agentId = localStorage.getItem('AgentId');
-
-		if (username === null || agentId === null) {
-			this.router.navigate(['login']);
+		if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
 			return;
 		}
 
@@ -127,9 +128,6 @@ export class DohotBizoimAgentComponent implements OnInit, OnDestroy {
 
 		this.AllProducts = JSON.parse(decompress(localStorage.getItem('AllProducts')));
 		this.AllProductsSearch = this.AllProducts;
-
-		this._ss.UserNameConnected = username;
-		this._ss.AgentIdConnected = agentId;
 
 		this._ss.GetBizoim().subscribe({
 			next: res => {

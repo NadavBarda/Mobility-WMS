@@ -251,14 +251,14 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 		this.pageMode$.next(this.acr.snapshot.queryParamMap.get('type') as typeof pageMode[number]);
 
 		if (this._ss.CustomerInformation === null) {
-			const CI = localStorage.getItem('CustomerInformation');
-			if (CI === null) {
+			const CustomerInformation = this._storage.doesKeyExistInStorage('CustomerInformation');
+			if (!CustomerInformation) {
 				alert('קרתה שגיאה בקריאת נתונים');
-				history.back();
+				this.router.navigate(['login']);
 				return;
 			}
 
-			this._ss.CustomerInformation = JSON.parse(decompress(localStorage.getItem('CustomerInformation')));
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 
 		// if (this._ss.CustomerInformation.HasMultipleCompanies > 0 && this.isAgents) {
@@ -270,14 +270,9 @@ export class AdminGoalsReportComponent implements OnInit, OnDestroy {
 		// 	FormattedLog.log({ area: 'admin-goals', message: 'hasMultipleCompanies is true because of development environment' });
 		// }
 
-		// const [username, agentid] = ['UserName', 'AgentId'].map(key => localStorage.getItem(key));
-
-		if (!this._user.isLoggedIn()) {
-			this.router.navigate(['login']);
+		if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
 			return;
 		}
-
-		this._user.updateUserNameAndAgentId();
 
 		this.windowWidth = window.innerWidth;
 		this.resizeObservable$ = fromEvent(window, 'resize');

@@ -12,6 +12,7 @@ import {
 	RALLYANCE_RECLAMATION_ROUTES,
 } from '../Interfaces/reclamations';
 import { StoreService } from './store.service';
+import { StorageService } from './storage.service';
 
 export const RALLYANCE_RECLAMATION_APP_PATH = 'reclamation-rallyance' as const;
 
@@ -22,6 +23,8 @@ type RallyanceReclamationRekStatusesDictionaryKeys = 'noStatus' | 'notApproved' 
 })
 export class ReclamationService {
 	constructor(private _ss: StoreService, private router: Router) {}
+
+	private _storage = inject(StorageService);
 
 	private readonly appPath = RALLYANCE_RECLAMATION_APP_PATH;
 	private http = inject(HttpClient);
@@ -56,18 +59,18 @@ export class ReclamationService {
 		return this._ss.get<RallyanceReclamationSQLResponse>(`${this.path}/for-reclamator`);
 	}
 
-	getReclamationReasons({ force }: { force?: boolean } = {}) {
+	async getReclamationReasons({ force }: { force?: boolean } = {}) {
 		if (this.sugRecReasons$.value.length && !force) {
 			return;
 		}
-		const reasons = localStorage.getItem('RecReason');
+		const reasons = await this._storage.doesIndexDBTableHaveValue('RecReason');
 
 		if (!reasons) {
 			console.log('no reasons');
 			return;
 		}
 
-		const parsed: RallyanceReclamationReasons[] = JSON.parse(decompress(reasons));
+		const parsed = await this._storage.getAndParseFromStorage<RallyanceReclamationReasons[]>('RecReason');
 
 		if (!parsed.length) {
 			return;

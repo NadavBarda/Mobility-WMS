@@ -16,6 +16,8 @@ import { formatNumberToMaxPrecision, normalizeNumberToFormattedString, sumOfKeyI
 import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
 import { ColumnComponent, ColumnDefinition, MenuObject, MenuSeparator } from 'tabulator-tables';
 import { DohotBizoimSalesService } from 'src/app/services/dohot-bizoim-sales.service';
+import { UserService } from '@services/user.service';
+import { StorageService } from '@services/storage.service';
 
 type TeudotHistoryResponseWithClientId = TeudotHistoryResponse & { ClientId?: string; ISODate?: string };
 
@@ -68,6 +70,8 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 	private fb = inject(FormBuilder);
 	private acr = inject(ActivatedRoute);
 	private _loading = inject(LoadingService);
+	_user = inject(UserService);
+	private _storage = inject(StorageService);
 
 	constructor() {}
 
@@ -156,22 +160,18 @@ export class DohotBizoimSalesComponent implements OnInit, OnDestroy {
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+			const CustomerInformation = this._storage.doesKeyExistInStorage('CustomerInformation');
+			if (!CustomerInformation) {
+				this.router.navigate(['login']);
+				return;
 			}
+
+			this._ss.CustomerInformation = this._storage.getAndParseCustomerInformation();
 		}
 
-		const username = localStorage.getItem('UserName');
-		const agentid = localStorage.getItem('AgentId');
-
-		if (!username || !agentid) {
-			this.router.navigate(['login']);
+		if (!this._user.updateUserAndRouteIfNotLoggedIn()) {
 			return;
 		}
-
-		this._ss.UserNameConnected = localStorage.getItem('UserName');
-		this._ss.AgentIdConnected = localStorage.getItem('AgentId');
 
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
 
