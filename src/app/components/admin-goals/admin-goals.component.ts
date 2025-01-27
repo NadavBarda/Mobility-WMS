@@ -238,15 +238,15 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			this.hasMultipleCompanies = true;
 		}
 
-		if (!this.hasMultipleCompanies && !this.isProduction) {
-			this.hasMultipleCompanies = true;
-			FormattedLog.log({ area: 'admin-goals', message: 'hasMultipleCompanies is true because of development environment' });
-		}
+		// if (!this.hasMultipleCompanies && !this.isProduction) {
+		// 	this.hasMultipleCompanies = true;
+		// 	FormattedLog.log({ area: 'admin-goals', message: 'hasMultipleCompanies is true because of development environment' });
+		// }
 
-		if (!this.isProduction) {
-			this.canSeeSumOrQuantityForPopup = true;
-			FormattedLog.log({ area: 'admin-goals', message: 'canSeeSumOrQuantityForPopup is false because of development environment' });
-		}
+		// if (!this.isProduction) {
+		// 	this.canSeeSumOrQuantityForPopup = true;
+		// 	FormattedLog.log({ area: 'admin-goals', message: 'canSeeSumOrQuantityForPopup is false because of development environment' });
+		// }
 
 		const [username, agentid] = ['UserName', 'AgentId'].map(key => localStorage.getItem(key));
 

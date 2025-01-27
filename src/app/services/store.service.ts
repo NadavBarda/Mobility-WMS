@@ -732,17 +732,17 @@ export class StoreService {
 		if (agent) {
 			path += `/${agent}`;
 		}
-		if (this.isDevelopment) {
-			return this.getMock<GroupGoals>(path);
-		}
+		// if (this.isDevelopment) {
+		// 	return this.getMock<GroupGoals>(path);
+		// }
 		return this.get<GroupGoals>(path);
 	}
 
 	// not implemented
 	getGoalsGroupsCustomAgents(agents, cm = 1) {
-		if (this.isDevelopment) {
-			return this.postMock<GroupGoals>(`mobil/goals/groups`, { agents });
-		}
+		// if (this.isDevelopment) {
+		// 	return this.postMock<GroupGoals>(`mobil/goals/groups`, { agents });
+		// }
 		return this.post<GroupGoalsUpdated>(`mobil/goals/groups`, { agents });
 	}
 
