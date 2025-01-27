@@ -93,9 +93,9 @@ export class LikutManageVeterinaryReportComponent implements OnInit, OnDestroy {
 		map((likutHist): LikutMainVeterinarySQLDisplay[] => {
 			return likutHist.map(likut => ({
 				...likut,
-				displayPrint: likut.VetCode === null,
+				displayPrint: likut.PrintStatus !== 0,
+				displayProduce: likut.VetCode === null,
 				displayMadbeka: likut.MadbekaStatus !== 0,
-				displayProduce: likut.PrintStatus !== 0,
 			}));
 		}),
 	);
