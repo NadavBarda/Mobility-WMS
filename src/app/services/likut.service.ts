@@ -881,14 +881,14 @@ export class LikutService {
 		this.refreshLikutCheckboxStateFormGroup();
 	}
 
-	refreshLikutMekabelWarehouseFromMemory() {
+	async refreshLikutMekabelWarehouseFromMemory() {
 		if (!this.isMekabel) return;
-		const warehouses = localStorage.getItem('LikutMekabelWarehouses');
+		const warehouses = await this._storage.doesIndexDBTableHaveValue('LikutMekabelWarehouses');
 		if (!warehouses) {
 			alert('לא נמצאו מחסנים');
 			return;
 		}
-		this.likutMekabelWarehouses$.next(JSON.parse(decompress(warehouses)));
+		this.likutMekabelWarehouses$.next(await this._storage.getAndParseFromStorage('LikutMekabelWarehouses'));
 	}
 	refreshLikutCheckboxStateFormGroup() {
 		let taskSub: Array<LikutKabalaSubSQL | LikutSubSQL> = this.likutOpenedNewRoutesState.sub;
