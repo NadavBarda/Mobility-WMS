@@ -132,9 +132,7 @@
 						<td class="report-table__table-body-name" *ngIf="isAdmin" style="min-width: 200px">{{ g.AgentId }} - {{ g.AgentName }}</td>
 						<td class="report-table__table-body-name" style="min-width: 200px">{{ g.GroupId }} - {{ g.GroupName }}</td>
 						<td class="report-table__table-body-name">{{ g.currentYearGoal ? (g.currentYearGoal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
-						<td class="report-table__table-body-name">
-							{{ g.total ? (g.total | number : '1.0-2') : 'אין נתון עדיין' }}
-						</td>
+						<td class="report-table__table-body-name">{{ g.total ? (g.total | number : '1.0-2') : 'אין נתון עדיין' }}</td>
 						<td class="report-table__table-body-name">{{ g.advancementPercentage ? (g.advancementPercentage | number : '1.0-2') : 'אין נתון עדיין' }}</td>
 						<td class="report-table__table-body-name">{{ g.lastYearTotal ? (g.lastYearTotal | number : '1.0-2') : 'אין נתון עדיין' }}</td>
 						<td class="report-table__table-body-name">{{ g.growthPercentage ? (g.growthPercentage | number : '1.0-2') : 'אין נתון עדיין' }}</td>

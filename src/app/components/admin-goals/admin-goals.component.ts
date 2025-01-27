@@ -85,6 +85,17 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 				return prev;
 			}, []);
 		}),
+		map(arr =>
+			arr.map(obj => {
+				if (obj.total && obj.currentYearGoal) {
+					obj.advancementPercentage = (obj.total / obj.currentYearGoal) * 100;
+				}
+				if (obj.total && obj.lastYearTotal) {
+					obj.growthPercentage = (obj.total / obj.lastYearTotal) * 100;
+				}
+				return obj;
+			}),
+		),
 	);
 	goalsGroupDisplay$ = combineLatest([this.goalsGroupFormatted$, this.searchControl$, this.sumOrQuantityFilter$]).pipe(
 		map(([goals, search]) => {
@@ -117,16 +128,23 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 			const filterKeyPreviousGoal = filter === 'sum' ? 'GYaad' : 'QYaad';
 			const filterKeyLastYear = filter === 'sum' ? 'Ltot' : 'QLtot';
 
-			return goals.map((goal): GroupGoalsDisplay & GroupGoals => ({
-				...goal,
-				currentYearGoal: goal[filterKeyCurrentGoal] || goal[filterKeyPreviousGoal],
-				previousYearGoal: goal[filterKeyPreviousGoal],
-				total: goal[filterKeyTotal] || 0,
-				lastYearTotal: goal[filterKeyLastYear] || 0,
-				advancementPercentage: goal.total && goal.currentYearGoal ? (goal.total / goal.currentYearGoal) * 100 : 0,
-				growthPercentage: goal.total && goal.lastYearTotal ? (goal.total / goal.lastYearTotal) * 100 : 0,
-			}));
+			return goals.map((goal): GroupGoalsDisplay & GroupGoals => {
+				const currentYearGoal = goal[filterKeyCurrentGoal] || goal[filterKeyPreviousGoal];
+				const previousYearGoal = goal[filterKeyPreviousGoal];
+				const total = goal[filterKeyTotal] || 0;
+				const lastYearTotal = goal[filterKeyLastYear] || 0;
+				return {
+					...goal,
+					currentYearGoal,
+					previousYearGoal,
+					total,
+					lastYearTotal,
+					advancementPercentage: total && currentYearGoal ? (total / currentYearGoal) * 100 : 0,
+					growthPercentage: total && lastYearTotal ? (total / lastYearTotal) * 100 : 0,
+				};
+			});
 		}),
+		// TODO remove shareReplay - causes memory leak
 		shareReplay(1),
 	);
 
