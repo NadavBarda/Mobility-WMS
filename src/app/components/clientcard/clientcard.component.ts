@@ -679,7 +679,6 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 						next: (res: any) => {
 							if (typeof res === 'string') return;
 
-							// localStorage.setItem('Maslul', compress(JSON.stringify(res.recordset)));
 							this._storage.storeLocalDBUpdate('Maslul', res.recordset);
 						},
 						error: () => {
@@ -714,9 +713,9 @@ export class ClientcardComponent implements OnInit, OnDestroy {
 
 		this.remarkControl.setValue(this._ss.clientRemarks[this.OneClientInfo.ClientId]);
 
-		this.remarkControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(remark => {
+		this.remarkControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(async remark => {
 			this._ss.clientRemarks[this.OneClientInfo.ClientId] = remark;
-			localStorage.setItem('ClientRemarks', compress(JSON.stringify(this._ss.clientRemarks)));
+			this._storage.storeLocalDBUpdate('ClientRemarks', this._ss.clientRemarks);
 		});
 	}
 

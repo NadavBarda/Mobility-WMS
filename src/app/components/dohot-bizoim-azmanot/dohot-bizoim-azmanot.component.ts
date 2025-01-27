@@ -166,11 +166,13 @@ export class DohotBizoimAzmanotComponent implements OnInit, OnDestroy {
 		}
 
 		if (this.pageMode$.value !== 'reclamation') {
-			const docTypes = localStorage.getItem('AllDocTypesSave');
-
-			if (docTypes) {
-				this.docTypes = JSON.parse(decompress(docTypes));
-			}
+			this._storage.doesIndexDBTableHaveValue('AllDocTypesSave').then(doesDocTypesExist => {
+				if (doesDocTypesExist) {
+					this._storage.getAndParseFromStorage('AllDocTypesSave').then(docTypes => {
+						this.docTypes = docTypes;
+					});
+				}
+			});
 		}
 
 		this.isTeudotForConfirm$.pipe(take(1)).subscribe(v => {

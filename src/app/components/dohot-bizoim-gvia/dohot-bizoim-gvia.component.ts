@@ -146,9 +146,13 @@ export class DohotBizoimGviaComponent implements OnInit, OnDestroy {
 			this.router.navigate(['clients']);
 		}
 
-		if (localStorage.getItem('AllClients')) {
-			this.allClients = JSON.parse(decompress(localStorage.getItem('AllClients')));
-		}
+		this._storage.doesIndexDBTableHaveValue('AllClients').then(res => {
+			if (res) {
+				this._storage.getAndParseFromStorage('AllClients').then(res => {
+					this.allClients = res;
+				});
+			}
+		});
 	}
 
 	ngOnDestroy(): void {

@@ -152,7 +152,9 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 		if (this._ss.CustomerInformation.DisplayWithVat === '1') {
 			// is 0
 			if (!this._ss.valueAddedTax) {
-				this._ss.valueAddedTax = this.custVAT = JSON.parse(decompress(localStorage.getItem('AllClients')))[0].CustVat;
+				this._storage.getAndParseFromStorage('AllClients').then(res => {
+					this._ss.valueAddedTax = this.custVAT = res[0].CustVat;
+				});
 			}
 		}
 

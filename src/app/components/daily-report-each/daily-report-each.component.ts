@@ -65,7 +65,9 @@ export class DailyReportEachComponent implements OnInit, OnDestroy, AfterViewIni
 
 	async ngOnInit() {
 		if (!this._ss.valueAddedTax) {
-			this._ss.valueAddedTax = JSON.parse(decompress(localStorage.getItem('AllClients')))[0].CustVat;
+			this._storage.getAndParseFromStorage('AllClients').then(res => {
+				this._ss.valueAddedTax = res[0].CustVat;
+			});
 		}
 
 		window.scrollTo(0, 0);
