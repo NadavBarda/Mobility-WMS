@@ -302,6 +302,7 @@
 													<div class="product-line-left-column-up-title">
 														{{ _text.store.collected }}
 													</div>
+													<!-- total colection-->
 													<div class="product-line-left-column-up-number">
 														<ng-container [ngSwitch]="LikutType">
 															<span *ngSwitchCase="'0'">{{ (line.likut.LikutQty || 0) + (totalsScan | likutScan : 'weight' : line) | number : '1.0-3' }}</span>
@@ -309,7 +310,7 @@
 															<span *ngSwitchCase="'2'">{{ (line.likut.LikutPackQty || 0) + (totalsScan | likutScan : 'quantity' : line) | number : '1.0-3' }}</span>
 														</ng-container>
 													</div>
-													<div class="product-line-left-column-up-number">
+													<div class="product-line-left-column-up-number white">
 														<ng-container *ngIf="worksInBothSinglesAndPackQuantity">
 															<span> {{ (line.likut.LikutPackQty || 0) + (totalsScan | likutScan : 'quantity' : line) | number : '1.0-3' }}</span>
 														</ng-container>

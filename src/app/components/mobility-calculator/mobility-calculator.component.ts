@@ -50,6 +50,7 @@ export class MobilityCalculatorComponent implements OnInit, OnDestroy {
 	destroy$ = new Subject<void>();
 
 	ngOnInit(): void {
+		console.log('current weight: ' + this.currentNumbersWeight$.value.weight);
 		this.shouldAddMultiplierScreen = Boolean(this.useWithMultiplier);
 		this.currentNumber$.pipe(takeUntil(this.destroy$)).subscribe(val => this.numberChange.emit(val));
 		this.currentNumbersWeight$.pipe(takeUntil(this.destroy$)).subscribe(val => this.numberWithWeightChange.emit(val));

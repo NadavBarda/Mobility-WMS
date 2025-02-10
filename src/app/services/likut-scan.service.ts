@@ -733,6 +733,12 @@ export class LikutScanService {
 		);
 	}
 
+	getTotalCollected(task: LikutSubSQL | LikutKabalaSubSQL, customCollected = 0): number {
+		let totalCollected = customCollected || this._likut.getTotalQuantityForTaskLine_Collected(task);
+		totalCollected += this.getTotalQuantityScannedForLine(task);
+		return totalCollected;
+	}
+
 	handleShouldConfirmQuantityForTask(task: LikutSubSQL | LikutKabalaSubSQL, customCollected = 0): boolean {
 		const totalOrdered = this._likut.getTotalQuantityForTaskLine_Ordered(task);
 		let totalCollected = customCollected || this._likut.getTotalQuantityForTaskLine_Collected(task);

@@ -411,6 +411,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		let products: any = localStorage.getItem('AllProducts') || '';
 
 		products = JSON.parse(decompress(products)) as Product2[] | '';
+		// console.log(this.likutProductDisplayNewRoutesDisplay$.subscribe(value => console.log(value)));
+		// console.log(this.productDisplay$.subscribe(value => console.log(value)));
+		// console.log(this.totalScanQuantityForCurrentItem$.subscribe(value => console.log(value)));
+
+		// console.log('prod: ' + this.handleGenerateLikutMekabelDisplayFromAllProducts(products));
 
 		if (!products || !this.Admin) {
 			try {
@@ -861,6 +866,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handlePopupOpen(task: ProductDisplayLikutOrTruck | LikutMekabelDisplay) {
+		// console.log(task);
 		if (this.isProductWithLikutMekabel(task)) {
 			this.handleLikutMekabelPopupOpen(task);
 			return;
@@ -872,6 +878,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.currentlyEdittedTask = task;
 
 		if (this.isProductWithLikut(task)) {
+			// console.log('test1');
+
 			task.opened = true;
 			this.currentlyEdittedLikutTask$.next(task);
 			this._likutScan.refreshFilter(task.likut);
@@ -1960,6 +1968,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	populateValidQuantitiesState() {
 		if (this.isTruckLoading) return;
+
+		// console.log('i am here');
 
 		if (this.isTruckDistribution) {
 			this.validQuantitiesState = this._truckDistribution.truckDistributionOpened.sub.reduce((p, c) => {

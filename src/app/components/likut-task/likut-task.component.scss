@@ -4,6 +4,18 @@
 $top: 152px;
 $top-gray: 76px;
 
+.red {
+	background-color: red;
+}
+
+.blue {
+	background-color: blue;
+}
+
+.white {
+	background-color: rgb(255, 255, 255);
+}
+
 .example-viewport {
 	height: calc(100vh - $top);
 	width: 100%;
