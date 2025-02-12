@@ -38,11 +38,15 @@ export class LikutTaskScanHistoryComponent implements OnInit, OnDestroy {
 	// TODO instead of subscribing twice, calculate the values once in anyAddedInfo$
 	anyEitur$ = this._likutScan.likutBarcodeScansDisplay$.pipe(map(scans => scans.some(scan => scan.eitur !== null)));
 	anyTokef$ = this._likutScan.likutBarcodeScansDisplay$.pipe(map(scans => scans.some(scan => scan.tokef !== null)));
-
 	anyAddedInfo$ = combineLatest([this.anyEitur$, this.anyTokef$]).pipe(map(([eitur, tokef]) => ({ eitur, tokef })));
 
 	// TODO Instead of injecting, use a service to get the data, and then display it in the table
 	ngOnInit() {
+		// const scans = this._likutScan.likutBarcodeScansDisplay$;
+		// console.log(scans);
+
+		this._likutScan.likutBarcodeScansDisplay$.subscribe(value => console.log(value));
+
 		this._likutScan.likutBarcodeScansDisplay$.pipe(takeUntil(this.destroy$)).subscribe(filter => {
 			if (!filter?.length) {
 				this.dialogRef.close();

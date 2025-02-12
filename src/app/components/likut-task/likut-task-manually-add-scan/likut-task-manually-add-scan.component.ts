@@ -93,6 +93,7 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 
 		if (this.shouldUseMultiplierCalculator) {
 			const scans = this.registerSubmitWithMultiplier();
+			console.log(scans);
 			scansAdded.push(...scans);
 		} else {
 			const scan = this.registerSubmit();
