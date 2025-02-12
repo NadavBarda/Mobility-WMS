@@ -526,7 +526,9 @@ export class TruckDistributionService {
 	}
 
 	addImageToUploadedImages(imageName: string) {
-		this.uploadedImages$.next([...this.uploadedImages$.value, imageName]);
+		console.log('image ' + imageName);
+		// this.uploadedImages$.next([...this.uploadedImages$.value, imageName]);
+		this.uploadedImages$.next([imageName]);
 	}
 
 	resetImages() {
