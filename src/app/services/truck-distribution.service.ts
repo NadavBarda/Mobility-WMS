@@ -31,6 +31,7 @@ import { environment } from 'src/environments/environment';
 import { AllClients } from '../Interfaces/SQL-morning-responses';
 import { FormattedLog } from '../Utility/FormattedConsole';
 import { UtilService } from './util.service';
+import { countBy } from 'cypress/types/lodash';
 
 export const POD_DEFAULT_PDF_TEXT_OPTIONS: PDFTextOptions = {
 	id: '',
@@ -42,6 +43,9 @@ export const POD_DEFAULT_PDF_TEXT_OPTIONS: PDFTextOptions = {
 };
 
 type PDFLinkOptions = { mode: 'PDFfile' | 'OrgPDF'; filename: string };
+let count = 0;
+let firstImageName;
+let secondImageName;
 
 @Injectable({
 	providedIn: 'root',
@@ -526,9 +530,23 @@ export class TruckDistributionService {
 	}
 
 	addImageToUploadedImages(imageName: string) {
-		console.log('image ' + imageName);
-		// this.uploadedImages$.next([...this.uploadedImages$.value, imageName]);
-		this.uploadedImages$.next([imageName]);
+		debugger;
+		if (count == 0) {
+			firstImageName = imageName.split('-')[0];
+			secondImageName = firstImageName;
+			count++;
+		}
+
+		if (count >= 1) {
+			secondImageName = imageName.split('-')[0];
+			if (firstImageName == secondImageName) {
+				this.uploadedImages$.next([...this.uploadedImages$.value, imageName]);
+				count++;
+			} else {
+				count = 0;
+				return;
+			}
+		}
 	}
 
 	resetImages() {
