@@ -82,12 +82,10 @@
 											<td class="report-table__table-body-quantity width-60">{{ row.DocMobNum }}</td>
 											<td class="report-table__table-body-quantity width-60">{{ row.VetCode }}</td>
 											<td class="report-table__table-body-quantity width-60">{{ row.VetStatus | vetstatusText }}</td>
-											<td class="report-table__table-body-quantity">
-												<!-- <div class="action-buttons"> -->
+											<td class="report-table__table-body-quantity inner-margin">
 												<button mat-raised-button color="primary" (click)="onButtonClick('produce', row)" style="margin: 1em" *ngIf="row.displayProduce">הפק תעודה</button>
 												<button mat-raised-button color="primary" (click)="onButtonClick('madbeka', row)" style="margin: 1em" *ngIf="row.displayMadbeka">מדבקה</button>
 												<button mat-raised-button color="primary" (click)="onButtonClick('print', row)" style="margin: 1em" *ngIf="row.displayPrint">דף</button>
-												<!-- </div> -->
 											</td>
 										</tr>
 									</tbody>

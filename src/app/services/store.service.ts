@@ -168,7 +168,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V669.6';
+	VersionNumber = 'V669.7';
 
 	SaveTeudotDohot = null;
 
@@ -732,17 +732,17 @@ export class StoreService {
 		if (agent) {
 			path += `/${agent}`;
 		}
-		if (this.isDevelopment) {
-			return this.getMock<GroupGoals>(path);
-		}
+		// if (this.isDevelopment) {
+		// 	return this.getMock<GroupGoals>(path);
+		// }
 		return this.get<GroupGoals>(path);
 	}
 
 	// not implemented
 	getGoalsGroupsCustomAgents(agents, cm = 1) {
-		if (this.isDevelopment) {
-			return this.postMock<GroupGoals>(`mobil/goals/groups`, { agents });
-		}
+		// if (this.isDevelopment) {
+		// 	return this.postMock<GroupGoals>(`mobil/goals/groups`, { agents });
+		// }
 		return this.post<GroupGoalsUpdated>(`mobil/goals/groups`, { agents });
 	}
 
