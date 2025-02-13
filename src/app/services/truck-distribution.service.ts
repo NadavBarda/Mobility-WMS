@@ -530,7 +530,6 @@ export class TruckDistributionService {
 	}
 
 	addImageToUploadedImages(imageName: string) {
-		debugger;
 		if (count == 0) {
 			firstImageName = imageName.split('-')[0];
 			secondImageName = firstImageName;
