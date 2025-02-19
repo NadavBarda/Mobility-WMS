@@ -532,17 +532,20 @@ export class TruckDistributionService {
 	addImageToUploadedImages(imageName: string) {
 		if (count == 0) {
 			firstImageName = imageName.split('-')[0];
-			secondImageName = firstImageName;
-			count++;
+			this.uploadedImages$.next([imageName]);
 		}
 
-		if (count >= 1) {
+		count++;
+
+		if (count > 1) {
 			secondImageName = imageName.split('-')[0];
 			if (firstImageName == secondImageName) {
 				this.uploadedImages$.next([...this.uploadedImages$.value, imageName]);
 				count++;
 			} else {
 				count = 0;
+				this.resetImages();
+				this.addImageToUploadedImages(imageName);
 				return;
 			}
 		}
