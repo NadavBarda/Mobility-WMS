@@ -47,11 +47,15 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 	useOnlyOneScan = false;
 	total = 0;
 	countOfPack = 0;
+	packSum = 0;
 
 	private readonly destroy$ = new Subject<void>();
 
 	ngOnInit() {
 		this.total = this._likutScan.getTotalCollected(this.likut);
+		this._likutScan.likutBarcodeScansDisplay$.subscribe(value => {
+			this.packSum = value.reduce((sum, item) => sum + (item.packQty || 0), 0);
+		});
 
 		if (this.data.useOnlyOneScan != undefined) {
 			this.useOnlyOneScan = this.data.useOnlyOneScan;
@@ -65,7 +69,6 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 		}
 
 		const weight1 = this.translateQuantityToFormattedNumber('weight');
-		console.log(weight1);
 	}
 
 	ngOnDestroy() {
@@ -93,7 +96,9 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 
 		if (this.shouldUseMultiplierCalculator) {
 			const scans = this.registerSubmitWithMultiplier();
-			console.log(scans);
+			this._likutScan.likutBarcodeScansDisplay$.subscribe(value => {
+				this.packSum = value.reduce((sum, item) => sum + (item.packQty || 0), 0);
+			});
 			scansAdded.push(...scans);
 		} else {
 			const scan = this.registerSubmit();

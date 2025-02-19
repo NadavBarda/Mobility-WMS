@@ -310,7 +310,7 @@
 															<span *ngSwitchCase="'2'">{{ (line.likut.LikutPackQty || 0) + (totalsScan | likutScan : 'quantity' : line) | number : '1.0-3' }}</span>
 														</ng-container>
 													</div>
-													<div class="product-line-left-column-up-number white">
+													<div class="product-line-left-column-up-number">
 														<ng-container *ngIf="worksInBothSinglesAndPackQuantity">
 															<span> {{ (line.likut.LikutPackQty || 0) + (totalsScan | likutScan : 'quantity' : line) | number : '1.0-3' }}</span>
 														</ng-container>
@@ -630,7 +630,8 @@
 							<button mat-raised-button [disabled]="(anyScansForCurrentItem$ | async) === false" color="primary" (click)="_likutScan.handleOpenScanHistoryPopup(currentlyEdittedTask.likut)">
 								סריקות
 							</button>
-							<button mat-raised-button color="primary" (click)="_likutScan.handleOpenManuallyAddScanPopup(currentlyEdittedTask.likut)">ידני</button>
+							<!-- <button mat-raised-button color="primary" (click)="_likutScan.handleOpenManuallyAddScanPopup(currentlyEdittedTask.likut)">ידני</button> -->
+							<button mat-raised-button color="primary" (click)="openDialog(currentlyEdittedTask.likut)">ידני</button>
 						</div>
 					</div>
 				</div>

@@ -329,12 +329,18 @@ export class LikutScanService {
 		});
 	}
 
-	handleOpenManuallyAddScanPopup(task: LikutSubSQL | LikutKabalaSubSQL) {
+	handleOpenManuallyAddScanPopup(task: LikutSubSQL | LikutKabalaSubSQL, totalQ?: number) {
 		this.dialog.open(LikutTaskManuallyAddScanComponent, {
 			width: '100%',
 			maxWidth: 'unset',
-			data: { likut: task },
+			data: { likut: task, totalQ: totalQ },
 		});
+	}
+
+	private amountOfPack = new BehaviorSubject<number>(0);
+	amountOfPack$ = this.amountOfPack.asObservable();
+	updateQForLine(amount: number) {
+		this.amountOfPack.next(amount);
 	}
 
 	refreshFilter(task: LikutSubSQL | LikutKabalaSubSQL) {
@@ -741,6 +747,7 @@ export class LikutScanService {
 
 	handleShouldConfirmQuantityForTask(task: LikutSubSQL | LikutKabalaSubSQL, customCollected = 0): boolean {
 		const totalOrdered = this._likut.getTotalQuantityForTaskLine_Ordered(task);
+		console.log(totalOrdered);
 		let totalCollected = customCollected || this._likut.getTotalQuantityForTaskLine_Collected(task);
 		totalCollected += this.getTotalQuantityScannedForLine(task);
 		return totalCollected > totalOrdered;

@@ -42,9 +42,6 @@ export class LikutTaskScanHistoryComponent implements OnInit, OnDestroy {
 
 	// TODO Instead of injecting, use a service to get the data, and then display it in the table
 	ngOnInit() {
-		// const scans = this._likutScan.likutBarcodeScansDisplay$;
-		// console.log(scans);
-
 		this._likutScan.likutBarcodeScansDisplay$.subscribe(value => console.log(value));
 
 		this._likutScan.likutBarcodeScansDisplay$.pipe(takeUntil(this.destroy$)).subscribe(filter => {

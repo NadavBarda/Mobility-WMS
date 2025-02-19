@@ -30,6 +30,8 @@ export class MobilityCalculatorComponent implements OnInit, OnDestroy {
 	@Input() useWithMultiplier = false;
 	@Input() inputCurrentFocus$ = new BehaviorSubject<'weight' | 'packages'>('weight');
 	@Input() resetNumber$: Observable<boolean> = new Subject<boolean>();
+	@Input() totalWeight;
+	@Input() totalPack;
 
 	@Output() readonly numberChange = new EventEmitter<string>();
 	@Output() readonly numberWithWeightChange = new EventEmitter<LikutManualScanWeightToggle>();

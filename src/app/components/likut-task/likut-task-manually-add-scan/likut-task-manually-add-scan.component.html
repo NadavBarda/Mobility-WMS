@@ -1,15 +1,11 @@
 <div mat-dialog-content class="wrapper">
-	<div class="">
-		<!-- <span> משקל : {{ (likut.LikutQty || 0) + totalsScan | likutScan : 'weight' : likut }}</span> -->
-		<span>משקל כולל {{ total }} </span>
-		<!-- <span>{{ (likut.likut.LikutPackQty || 0) + (totalsScan | likutScan : 'quantity' : line) | number : '1.0-3' }}</span> -->
-	</div>
-
 	<form [formGroup]="form">
 		<app-mobility-calculator
 			[useWithMultiplier]="shouldUseMultiplierCalculator"
 			[inputCurrentFocus$]="toggleMode$"
 			[resetNumber$]="submitQuantity$"
+			[totalWeight]="total"
+			[totalPack]="packSum"
 			(numberChange)="quantityChanged($event)"
 			(numberWithWeightChange)="quantityWithWeightChanged($event)"
 		></app-mobility-calculator>
