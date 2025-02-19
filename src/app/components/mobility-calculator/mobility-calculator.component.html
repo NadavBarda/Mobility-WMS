@@ -2,12 +2,12 @@
 	<div class="inputs-line" *ngIf="shouldAddMultiplierScreen; else defaultScreen">
 		<ng-container *ngIf="currentNumbersWeight$ | async as numbers">
 			<div class="input">
-				<span>משקל</span>
+				<span> משקל ({{ totalWeight }})</span>
 				<input type="text" [value]="numbers.weight" [ngClass]="{ active: isWeightFocused$ | async }" [attr.disabled]="true" />
 			</div>
 			<span>X</span>
 			<div class="input">
-				<span>אריזות</span>
+				<span> אריזות ({{ totalPack }})</span>
 				<input type="text" [value]="numbers.packages" [ngClass]="{ active: isPackagesFocused$ | async }" [attr.disabled]="true" />
 			</div>
 		</ng-container>

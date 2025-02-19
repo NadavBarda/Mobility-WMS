@@ -224,6 +224,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
+		console.log('i am here');
 		this._likut.filterFormControl.setValue(this._likut.filterFormControl.value);
 		this.resolvePageMode();
 
@@ -342,6 +343,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
 		if (this.Updating !== 'false' || this.isLikutSfira) {
+			console.log('if');
+
 			localStorage.removeItem('ManualUpdate');
 			localStorage.removeItem('Updating');
 			localStorage.removeItem('SelectHearot');
@@ -548,6 +551,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 				}, 300);
 			}
 		} else {
+			console.log('else');
 			this._alert.handleAlertLogic(msgTypeTypes.afterUpdateLocal);
 
 			// if (environment.development) {
@@ -562,8 +566,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			this._style.handleInit();
 
 			try {
+				console.log('try');
 				await this.handleUpdateProducts();
 			} catch (err) {
+				console.log('alert ' + this._text.store.taskConnectionError);
 				alert(this._text.store.taskConnectionError);
 				this._router.navigate(['home'], { replaceUrl: true });
 				return;
@@ -1908,6 +1914,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
 						if (this.isTruckDistribution) {
 							try {
+								console.log('index db');
 								await this._indexedDB.storeAllProductsDB(res.recordset);
 							} catch (error) {
 								console.log(error);

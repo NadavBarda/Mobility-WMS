@@ -302,6 +302,7 @@
 													<div class="product-line-left-column-up-title">
 														{{ _text.store.collected }}
 													</div>
+													<!-- total colection-->
 													<div class="product-line-left-column-up-number">
 														<ng-container [ngSwitch]="LikutType">
 															<span *ngSwitchCase="'0'">{{ (line.likut.LikutQty || 0) + (totalsScan | likutScan : 'weight' : line) | number : '1.0-3' }}</span>
@@ -629,7 +630,8 @@
 							<button mat-raised-button [disabled]="(anyScansForCurrentItem$ | async) === false" color="primary" (click)="_likutScan.handleOpenScanHistoryPopup(currentlyEdittedTask.likut)">
 								סריקות
 							</button>
-							<button mat-raised-button color="primary" (click)="_likutScan.handleOpenManuallyAddScanPopup(currentlyEdittedTask.likut)">ידני</button>
+							<!-- <button mat-raised-button color="primary" (click)="_likutScan.handleOpenManuallyAddScanPopup(currentlyEdittedTask.likut)">ידני</button> -->
+							<button mat-raised-button color="primary" (click)="openDialog(currentlyEdittedTask.likut)">ידני</button>
 						</div>
 					</div>
 				</div>
