@@ -865,6 +865,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	}
 
 	addImageNameToUploadedImagesTruckDistribution(imageName: string) {
+		console.log(imageName);
 		this._truckDistribution.addImageToUploadedImages(imageName);
 	}
 

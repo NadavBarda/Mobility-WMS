@@ -36,7 +36,7 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 		packages: [<string>null],
 	});
 
-	private readonly likut = this.data.likut;
+	readonly likut = this.data.likut;
 
 	toggleMode$ = new BehaviorSubject<'weight' | 'packages'>('weight');
 
@@ -45,10 +45,18 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 	shouldUseMultiplierCalculator = this._ss.CustomerInformation.LikutScanner_CalculatorToggle === '1';
 
 	useOnlyOneScan = false;
+	total = 0;
+	countOfPack = 0;
+	packSum = 0;
 
 	private readonly destroy$ = new Subject<void>();
 
 	ngOnInit() {
+		this.total = this._likutScan.getTotalCollected(this.likut);
+		this._likutScan.likutBarcodeScansDisplay$.subscribe(value => {
+			this.packSum = value.reduce((sum, item) => sum + (item.packQty || 0), 0);
+		});
+
 		if (this.data.useOnlyOneScan != undefined) {
 			this.useOnlyOneScan = this.data.useOnlyOneScan;
 			this.shouldUseMultiplierCalculator = !this.useOnlyOneScan;
@@ -59,6 +67,8 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 			this.form.controls.weight.setValidators(this.validators);
 			this.form.controls.packages.setValidators(this.validators);
 		}
+
+		const weight1 = this.translateQuantityToFormattedNumber('weight');
 	}
 
 	ngOnDestroy() {
@@ -71,6 +81,8 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 	}
 
 	async onSubmit() {
+		this.total = this._likutScan.getTotalCollected(this.likut);
+
 		if (this.form.invalid) {
 			return;
 		}
@@ -84,6 +96,9 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 
 		if (this.shouldUseMultiplierCalculator) {
 			const scans = this.registerSubmitWithMultiplier();
+			this._likutScan.likutBarcodeScansDisplay$.subscribe(value => {
+				this.packSum = value.reduce((sum, item) => sum + (item.packQty || 0), 0);
+			});
 			scansAdded.push(...scans);
 		} else {
 			const scan = this.registerSubmit();
@@ -92,6 +107,7 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 
 		// check quantities if likut total quantity is active
 		if (this._likut.hasLikutCheckTotalQuantity) {
+			this.total = this._likutScan.getTotalCollected(this.likut);
 			if (this._likutScan.handleShouldConfirmQuantityForTask(this.likut)) {
 				const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(`נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`);
 				if (!confirmation) {

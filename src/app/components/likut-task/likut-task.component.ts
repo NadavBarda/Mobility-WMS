@@ -80,6 +80,24 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		private _barcode: BarcodeService,
 	) {}
 
+	// getPackQuantity(line: any, totalsScan: any): string {
+	// 	const packQuantity = line.likut.LikutPackQty || 0;
+	// 	// Simulate the behavior of the likutScan pipe
+	// 	const additionalQuantity = this.likutScanPipeTransform(totalsScan, 'quantity', line);
+	// 	// Sum both values
+	// 	const total = packQuantity + additionalQuantity;
+	// 	// Format to '1.0-3' decimal places
+	// 	return this.decimalPipe.transform(total, '1.0-3') || '0';
+	// }
+	// // Mock function simulating the likutScan pipe's transformation
+	// likutScanPipeTransform(totalsScan: any, type: string, line: any): number {
+	// 	if (!totalsScan) return 0;
+	// 	// Implement logic based on the likutScan pipe
+	// 	// Assuming it's filtering totalsScan based on 'quantity' and 'line'
+	// 	const matchingScans = totalsScan.filter((scan: any) => scan.lineId === line.id);
+	// 	return matchingScans.reduce((sum: number, scan: any) => sum + scan.qty, 0);
+	// }
+
 	isDevelopment = environment.development;
 
 	productSearch = new FormControl('', { nonNullable: true });
@@ -120,6 +138,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	windowVisibilityObservable$: Observable<Event>;
 	windowVisibilitySubscription$: Subscription;
+
+	totalPackQ;
 
 	private destroy$ = new Subject<void>();
 
@@ -407,10 +427,19 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	readonly totalShownAndHandled$ = combineLatest([combineLatest([this.totalShown$, this.totalHandledDisplay$]), this.totalPacks$]).pipe(
 		map(([[shown, handled], packs]) => ({ shown, handled, packs })),
 	);
+
+	totalQ;
 	async ngOnInit() {
 		let products: any = localStorage.getItem('AllProducts') || '';
+		// let totalPack = this.currentlyEdittedTask.likut.LikutPackQty;
+		this.totalQ = this.getTotalQuantityOfCurrentlyEdittedTask();
+		console.log(this.totalQ);
 
 		products = JSON.parse(decompress(products)) as Product2[] | '';
+		// console.log(this.productDisplay$.subscribe(value => console.log(value)));
+		// console.log(this.totalScanQuantityForCurrentItem$.subscribe(value => console.log(value)));
+
+		// console.log('prod: ' + this.handleGenerateLikutMekabelDisplayFromAllProducts(products));
 
 		if (!products || !this.Admin) {
 			try {
@@ -528,6 +557,19 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 
 		this.handleLikutScannerFunctionality();
+	}
+
+	openDialog(currentTask) {
+		this._likutScan.handleOpenManuallyAddScanPopup(currentTask);
+		if (this.isProductWithLikut(this.currentlyEdittedTask)) {
+			this.currentlyEdittedTask.likut.LikutPackQty = +formatNumberToMaxPrecision(+this.currentlyEdittedTask.likut.LikutPackQty || 0);
+			this.totalPackQ = this.currentlyEdittedTask.likut.LikutPackQty;
+			this._likutScan.updateQForLine(this.totalPackQ);
+			console.log('total open d ' + this.currentlyEdittedTask.likut.LikutPackQty);
+			return;
+		}
+
+		// this._likutScan.updateQForLine(this.totalQ);
 	}
 
 	ngOnDestroy() {
@@ -861,6 +903,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handlePopupOpen(task: ProductDisplayLikutOrTruck | LikutMekabelDisplay) {
+		// console.log(task);
 		if (this.isProductWithLikutMekabel(task)) {
 			this.handleLikutMekabelPopupOpen(task);
 			return;
@@ -872,6 +915,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.currentlyEdittedTask = task;
 
 		if (this.isProductWithLikut(task)) {
+			// console.log('test1');
+
 			task.opened = true;
 			this.currentlyEdittedLikutTask$.next(task);
 			this._likutScan.refreshFilter(task.likut);
@@ -922,6 +967,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	handlePopupClose() {
 		this.normalizeCurrentlyEdittedTaskNumbers();
+		console.log(this.totalPackQ);
 		this.currentlyEdittedTask = this.currentlyEdittedTaskLikutMekabel = null;
 		this.currentlyEdittedLikutTask$.next(null);
 		this.currentlyEdittedLikutMekabelTask$.next(null);
@@ -1961,6 +2007,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	populateValidQuantitiesState() {
 		if (this.isTruckLoading) return;
 
+		// console.log('i am here');
+
 		if (this.isTruckDistribution) {
 			this.validQuantitiesState = this._truckDistribution.truckDistributionOpened.sub.reduce((p, c) => {
 				let isQuantityCollected = false;
@@ -2094,6 +2142,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		if (this.isProductWithLikut(this.currentlyEdittedTask)) {
 			this.currentlyEdittedTask.likut.LikutQty = +formatNumberToMaxPrecision(+this.currentlyEdittedTask.likut.LikutQty || 0);
 			this.currentlyEdittedTask.likut.LikutPackQty = +formatNumberToMaxPrecision(+this.currentlyEdittedTask.likut.LikutPackQty || 0);
+			this.totalPackQ = this.currentlyEdittedTask.likut.LikutPackQty;
+			console.log(this.currentlyEdittedTask.likut.LikutPackQty);
 			return;
 		}
 

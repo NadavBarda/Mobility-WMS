@@ -30,6 +30,8 @@ export class MobilityCalculatorComponent implements OnInit, OnDestroy {
 	@Input() useWithMultiplier = false;
 	@Input() inputCurrentFocus$ = new BehaviorSubject<'weight' | 'packages'>('weight');
 	@Input() resetNumber$: Observable<boolean> = new Subject<boolean>();
+	@Input() totalWeight;
+	@Input() totalPack;
 
 	@Output() readonly numberChange = new EventEmitter<string>();
 	@Output() readonly numberWithWeightChange = new EventEmitter<LikutManualScanWeightToggle>();
@@ -50,6 +52,7 @@ export class MobilityCalculatorComponent implements OnInit, OnDestroy {
 	destroy$ = new Subject<void>();
 
 	ngOnInit(): void {
+		console.log('current weight: ' + this.currentNumbersWeight$.value.weight);
 		this.shouldAddMultiplierScreen = Boolean(this.useWithMultiplier);
 		this.currentNumber$.pipe(takeUntil(this.destroy$)).subscribe(val => this.numberChange.emit(val));
 		this.currentNumbersWeight$.pipe(takeUntil(this.destroy$)).subscribe(val => this.numberWithWeightChange.emit(val));

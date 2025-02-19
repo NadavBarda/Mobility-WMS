@@ -4,6 +4,8 @@
 			[useWithMultiplier]="shouldUseMultiplierCalculator"
 			[inputCurrentFocus$]="toggleMode$"
 			[resetNumber$]="submitQuantity$"
+			[totalWeight]="total"
+			[totalPack]="packSum"
 			(numberChange)="quantityChanged($event)"
 			(numberWithWeightChange)="quantityWithWeightChanged($event)"
 		></app-mobility-calculator>
