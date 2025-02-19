@@ -42,8 +42,8 @@ export class IndexedDBService extends Dexie {
 	constructor() {
 		super('Mobility');
 
-		// Define the database schema
-		this.version(6).stores({
+		// Define the database schema ------ prod version 6, locall version 8
+		this.version(8).stores({
 			// allProducts:
 			// 	'++idbID, IC, qt, discount, company, Stock, Product_Name, ProductId, BP, BD, BS, BM, ItemBarcode, IGC, IDGR, ItemPack, ItemPicName, MinPrice, Price, RE, BB, ItemExtra1, ItemExtra2, ItemExtra3, ItemExtra4, ItemExtra5, PKD, CPP, NetPrice',
 			// orders: '++idbID, allorder,teudaInfo,ClientId,Company,DocType',
