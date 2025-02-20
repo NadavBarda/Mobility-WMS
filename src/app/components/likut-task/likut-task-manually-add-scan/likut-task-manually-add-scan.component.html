@@ -1,4 +1,4 @@
-<div mat-dialog-content class="wrapper">
+<div mat-dialog-content class="wrapper" [ngClass]="{ surfaceBackground: isSurface }">
 	<form [formGroup]="form">
 		<app-mobility-calculator
 			[useWithMultiplier]="shouldUseMultiplierCalculator"

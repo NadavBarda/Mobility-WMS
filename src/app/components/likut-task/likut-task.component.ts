@@ -134,6 +134,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	likutMekabelDisplay$ = new BehaviorSubject<LikutMekabelDisplay[]>([]);
 
+	shouldUseMultiplierCalculator = this._ss.CustomerInformation.LikutScanner_CalculatorToggle === '1';
+
 	readonly totalShown$ = new BehaviorSubject(0);
 
 	windowVisibilityObservable$: Observable<Event>;
@@ -559,13 +561,12 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.handleLikutScannerFunctionality();
 	}
 
-	openDialog(currentTask) {
-		this._likutScan.handleOpenManuallyAddScanPopup(currentTask);
+	openDialog(currentTask, isSurface: boolean) {
+		this._likutScan.handleOpenManuallyAddScanPopup(currentTask, isSurface);
 		if (this.isProductWithLikut(this.currentlyEdittedTask)) {
 			this.currentlyEdittedTask.likut.LikutPackQty = +formatNumberToMaxPrecision(+this.currentlyEdittedTask.likut.LikutPackQty || 0);
 			this.totalPackQ = this.currentlyEdittedTask.likut.LikutPackQty;
 			this._likutScan.updateQForLine(this.totalPackQ);
-			console.log('total open d ' + this.currentlyEdittedTask.likut.LikutPackQty);
 			return;
 		}
 
