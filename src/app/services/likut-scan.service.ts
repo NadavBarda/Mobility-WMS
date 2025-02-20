@@ -329,11 +329,11 @@ export class LikutScanService {
 		});
 	}
 
-	handleOpenManuallyAddScanPopup(task: LikutSubSQL | LikutKabalaSubSQL, totalQ?: number) {
+	handleOpenManuallyAddScanPopup(task: LikutSubSQL | LikutKabalaSubSQL, isSurface?: boolean) {
 		this.dialog.open(LikutTaskManuallyAddScanComponent, {
 			width: '100%',
 			maxWidth: 'unset',
-			data: { likut: task, totalQ: totalQ },
+			data: { likut: task, isSurface: isSurface },
 		});
 	}
 
@@ -649,7 +649,21 @@ export class LikutScanService {
 		return definition.ManualQTY === '1';
 	}
 
-	addCustomBarcodeScan({ task, quantity, source, barcode }: { task: LikutSubSQL | LikutKabalaSubSQL; quantity: number; source: ScanHistoryOriginSource; barcode: string }): LikutBarcodeScanItem {
+	addCustomBarcodeScan({
+		task,
+		quantity,
+		source,
+		barcode,
+		isSurface,
+		packSum,
+	}: {
+		task: LikutSubSQL | LikutKabalaSubSQL;
+		quantity: number;
+		source: ScanHistoryOriginSource;
+		barcode: string;
+		isSurface?: boolean;
+		packSum?: number;
+	}): LikutBarcodeScanItem {
 		const { ProductId, TeudaNum, TeudaLineNum, Eitur } = task;
 		const scanNum = this.likutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
 		const timestamp = Date.now();
@@ -659,9 +673,9 @@ export class LikutScanService {
 
 		const scanItem: LikutBarcodeScanItem = {
 			teudanum,
-			packQty: 1,
+			packQty: isSurface ? packSum : 1,
 			tokef: null,
-			packageSug: null,
+			packageSug: isSurface ? 3 : null,
 			packId: null,
 			productId: ProductId,
 			qty: quantity,

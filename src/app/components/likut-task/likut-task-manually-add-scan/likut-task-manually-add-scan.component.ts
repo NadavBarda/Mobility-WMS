@@ -24,7 +24,7 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 	private _alert = inject(AlertService);
 	private dialogRef = inject(MatDialogRef<LikutTaskManuallyAddScanComponent>);
 
-	constructor(@Inject(MAT_DIALOG_DATA) private data: { likut: LikutSubSQL; useOnlyOneScan?: boolean }) {}
+	constructor(@Inject(MAT_DIALOG_DATA) private data: { likut: LikutSubSQL; useOnlyOneScan?: boolean; isSurface?: boolean }) {}
 
 	private readonly MAX_PRECISION = 3;
 	private readonly pattern = `^[0-9]+(\.[0-9]{0,${this.MAX_PRECISION}})?$`;
@@ -48,10 +48,12 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 	total = 0;
 	countOfPack = 0;
 	packSum = 0;
+	isSurface: boolean;
 
 	private readonly destroy$ = new Subject<void>();
 
 	ngOnInit() {
+		this.isSurface = this.data.isSurface;
 		this.total = this._likutScan.getTotalCollected(this.likut);
 		this._likutScan.likutBarcodeScansDisplay$.subscribe(value => {
 			this.packSum = value.reduce((sum, item) => sum + (item.packQty || 0), 0);
@@ -96,6 +98,7 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 
 		if (this.shouldUseMultiplierCalculator) {
 			const scans = this.registerSubmitWithMultiplier();
+			console.log(scans);
 			this._likutScan.likutBarcodeScansDisplay$.subscribe(value => {
 				this.packSum = value.reduce((sum, item) => sum + (item.packQty || 0), 0);
 			});
@@ -145,11 +148,25 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 
 	registerSubmitWithMultiplier() {
 		const weight = this.translateQuantityToFormattedNumber('weight');
+		const packages = this.form.controls.packages.value;
+		console.log(packages);
 		const scans = [];
 
-		for (let i = 0; i < +this.form.controls.packages.value; i++) {
-			const scan = this._likutScan.addCustomBarcodeScan({ quantity: weight, task: this.likut, source: scanHistoryOriginSource.popupScreen_Manual, barcode: '' });
-			scans.push(scan);
+		if (!this.isSurface) {
+			for (let i = 0; i < +this.form.controls.packages.value; i++) {
+				const scan = this._likutScan.addCustomBarcodeScan({ quantity: weight, task: this.likut, source: scanHistoryOriginSource.popupScreen_Manual, barcode: '' });
+				scans.push(scan);
+			}
+		} else {
+			const scan = this._likutScan.addCustomBarcodeScan({
+				quantity: weight,
+				task: this.likut,
+				source: scanHistoryOriginSource.popupScreen_Manual,
+				barcode: '',
+				isSurface: this.isSurface,
+				packSum: +packages,
+			});
+			console.log(scan);
 		}
 
 		return scans;

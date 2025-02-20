@@ -626,12 +626,13 @@
 							>
 								סריקות
 							</button> -->
+							<button mat-raised-button color="primary" *ngIf="shouldUseMultiplierCalculator" (click)="openDialog(currentlyEdittedTask.likut, true)">משטח</button>
 							<!-- 			//likut-scan -->
 							<button mat-raised-button [disabled]="(anyScansForCurrentItem$ | async) === false" color="primary" (click)="_likutScan.handleOpenScanHistoryPopup(currentlyEdittedTask.likut)">
 								סריקות
 							</button>
 							<!-- <button mat-raised-button color="primary" (click)="_likutScan.handleOpenManuallyAddScanPopup(currentlyEdittedTask.likut)">ידני</button> -->
-							<button mat-raised-button color="primary" (click)="openDialog(currentlyEdittedTask.likut)">ידני</button>
+							<button mat-raised-button color="primary" (click)="openDialog(currentlyEdittedTask.likut, false)">ידני</button>
 						</div>
 					</div>
 				</div>
