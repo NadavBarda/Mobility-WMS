@@ -59,13 +59,15 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 				for (let i = 0; i < walkOrder.length; i++) {
 					let counter = 0;
 
-					const { ClientID, ClientName, AgentID } = walkOrder[i];
+					const { ClientID, ClientName, AgentID, City } = walkOrder[i];
 					const AgentName = agentName[AgentID];
 
 					const ClientIDWithoutSpaces = (ClientID || '').replace(/\s/g, '').toLowerCase(),
 						ClientNameWithoutSpaces = (ClientName || '').replace(/\s/g, '').toLowerCase(),
 						AgentNameWithoutSpaces = (AgentName || '').replace(/\s/g, '').toLowerCase(),
+						// CityWithoutSpaces = (City || '').replace(/\s/g, '').toLowerCase(),
 						allStrings = typeof ClientIDWithoutSpaces === 'string' && typeof ClientNameWithoutSpaces === 'string' && typeof AgentNameWithoutSpaces === 'string';
+					console.log(ClientNameWithoutSpaces);
 
 					if (allStrings) {
 						for (let j = 0; j < splitValue.length; j++) {
@@ -73,8 +75,10 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 								(ClientNameWithoutSpaces && ClientNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
 								(ClientIDWithoutSpaces && ClientIDWithoutSpaces.indexOf(splitValue[j]) > -1) ||
 								(AgentNameWithoutSpaces && AgentNameWithoutSpaces.indexOf(splitValue[j]) > -1)
+								// (CityWithoutSpaces && CityWithoutSpaces.indexOf(splitValue[j]) > -1)
 							) {
 								counter++;
+								console.log(counter);
 							}
 						}
 					}
@@ -84,6 +88,7 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 					}
 				}
 				walkOrder = arr;
+				console.log(walkOrder);
 			}
 			const objectsWithWalkOrderValue = walkOrder.filter(obj => obj.WalkOrder && obj.WalkOrder !== '0');
 			const objectsWithoutWalkOrderValue = walkOrder.filter(obj => !obj.WalkOrder || obj.WalkOrder === '0');
@@ -100,6 +105,7 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 					return 0;
 				});
 			}
+			console.log(objectsWithoutWalkOrderValue);
 
 			return [...objectsWithWalkOrderValue, ...objectsWithoutWalkOrderValue];
 		}),
