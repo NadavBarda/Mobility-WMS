@@ -433,10 +433,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	totalQ;
 	async ngOnInit() {
 		let products: any = localStorage.getItem('AllProducts') || '';
-		// let totalPack = this.currentlyEdittedTask.likut.LikutPackQty;
-		this.totalQ = this.getTotalQuantityOfCurrentlyEdittedTask();
-		console.log(this.totalQ);
-
 		products = JSON.parse(decompress(products)) as Product2[] | '';
 		// console.log(this.productDisplay$.subscribe(value => console.log(value)));
 		// console.log(this.totalScanQuantityForCurrentItem$.subscribe(value => console.log(value)));
