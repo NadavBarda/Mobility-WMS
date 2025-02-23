@@ -1500,6 +1500,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	async handleClicked(task: TruckLoadingDisplay | TruckDistributionTaskDisplayExtended | LikutDisplayMain | LikutMekabelDisplay, mode: SubAppModes) {
+		console.log(mode);
 		if (mode === 'likut') {
 			if (!this._likut.isLikutAppActiveWithAlternateRoutes$.value) throw 'New Routes likut app isnt active, did you mean to do this?';
 			this.handleLikutNewRoutesClicked(task as LikutDisplayMain);

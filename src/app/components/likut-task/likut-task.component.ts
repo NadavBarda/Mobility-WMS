@@ -134,6 +134,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	likutMekabelDisplay$ = new BehaviorSubject<LikutMekabelDisplay[]>([]);
 
+	shouldUseMultiplierCalculator = this._ss.CustomerInformation.LikutScanner_CalculatorToggle === '1';
+
 	readonly totalShown$ = new BehaviorSubject(0);
 
 	windowVisibilityObservable$: Observable<Event>;
@@ -431,10 +433,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	totalQ;
 	async ngOnInit() {
 		let products: any = localStorage.getItem('AllProducts') || '';
-		// let totalPack = this.currentlyEdittedTask.likut.LikutPackQty;
-		this.totalQ = this.getTotalQuantityOfCurrentlyEdittedTask();
-		console.log(this.totalQ);
-
 		products = JSON.parse(decompress(products)) as Product2[] | '';
 		// console.log(this.productDisplay$.subscribe(value => console.log(value)));
 		// console.log(this.totalScanQuantityForCurrentItem$.subscribe(value => console.log(value)));
@@ -559,13 +557,12 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.handleLikutScannerFunctionality();
 	}
 
-	openDialog(currentTask) {
-		this._likutScan.handleOpenManuallyAddScanPopup(currentTask);
+	openDialog(currentTask, isSurface: boolean) {
+		this._likutScan.handleOpenManuallyAddScanPopup(currentTask, isSurface);
 		if (this.isProductWithLikut(this.currentlyEdittedTask)) {
 			this.currentlyEdittedTask.likut.LikutPackQty = +formatNumberToMaxPrecision(+this.currentlyEdittedTask.likut.LikutPackQty || 0);
 			this.totalPackQ = this.currentlyEdittedTask.likut.LikutPackQty;
 			this._likutScan.updateQForLine(this.totalPackQ);
-			console.log('total open d ' + this.currentlyEdittedTask.likut.LikutPackQty);
 			return;
 		}
 
