@@ -1008,6 +1008,7 @@
 
 						<ng-container *ngIf="canAddScansOrQuantitiesToCurrentlyEdittedLineMekabel$ | async">
 							<div class="row flex justify-center gap" style="margin-top: 10px" *ngIf="isLikutScannerActive">
+								<button mat-raised-button color="primary" *ngIf="shouldUseMultiplierCalculator" (click)="openDialog(currentlyEdittedTaskLikutMekabel.likut, true)">משטח</button>
 								<button
 									mat-raised-button
 									[disabled]="(anyScansForCurrentItem$ | async) === false"
