@@ -995,8 +995,12 @@ export class LikutService {
 		return i;
 	}
 
-	getTotalQuantityForTaskLine_Collected(taskLine: LikutKabalaSubSQL | LikutSubSQL): number {
-		const quantityType = this.hasLikutCheckTotalQuantity;
+	getTotalQuantityForTaskLine_Collected(taskLine: LikutKabalaSubSQL | LikutSubSQL, type?: string): number {
+		let quantityType;
+		if (type != ' ') {
+			quantityType = type;
+		}
+		quantityType = this.hasLikutCheckTotalQuantity;
 		if (this.isLikutSubSQL(taskLine)) {
 			switch (quantityType) {
 				case 'pack':

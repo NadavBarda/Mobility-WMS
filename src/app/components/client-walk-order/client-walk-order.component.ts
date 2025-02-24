@@ -27,6 +27,8 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 	private _bottomPopup = inject(BottomPopupService);
 	private _device = inject(DeviceInfoService);
 	private fb = inject(FormBuilder);
+	arrayToSort: any;
+	mode: boolean = true;
 
 	constructor() {}
 
@@ -48,6 +50,7 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 		}),
 	);
 
+	walkOrderArr = [];
 	selectedDay$ = new BehaviorSubject<{ day: ClientWalkOrderPossibleDays | null }>({ day: null });
 	walkOrder$ = new BehaviorSubject<ClientWalkOrder[]>([]);
 	walkOrderDisplay$ = combineLatest([this.walkOrder$, this.form.controls.Search.valueChanges.pipe(startWith('')), this.AgentIDToName$, this.selectedDay$]).pipe(
@@ -106,6 +109,7 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 				});
 			}
 			console.log(objectsWithoutWalkOrderValue);
+			this.walkOrderArr = objectsWithoutWalkOrderValue;
 
 			return [...objectsWithWalkOrderValue, ...objectsWithoutWalkOrderValue];
 		}),
@@ -460,4 +464,13 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 	}
 
 	dayToHebrewDay = dayToHebrewDay;
+	sortString() {
+		if (this.mode) {
+			this.walkOrderDisplay$ = this.walkOrderDisplay$.pipe(map(array => array.sort((a, b) => new Intl.Collator('he', { sensitivity: 'base' }).compare(a.City, b.City))));
+			this.mode = false;
+		} else {
+			this.walkOrderDisplay$ = this.walkOrderDisplay$.pipe(map(array => array.sort((a, b) => new Intl.Collator('he', { sensitivity: 'base' }).compare(b.City, a.City))));
+			this.mode = true;
+		}
+	}
 }

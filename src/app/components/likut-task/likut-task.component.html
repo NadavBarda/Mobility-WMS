@@ -1017,7 +1017,8 @@
 								>
 									סריקות
 								</button>
-								<button mat-raised-button color="primary" (click)="_likutScan.handleOpenManuallyAddScanPopup(currentlyEdittedTaskLikutMekabel.likut)">ידני</button>
+								<!-- <button mat-raised-button color="primary" (click)="_likutScan.handleOpenManuallyAddScanPopup(currentlyEdittedTaskLikutMekabel.likut)">ידני</button> -->
+								<button mat-raised-button color="primary" (click)="openDialog(currentlyEdittedTaskLikutMekabel.likut, false)">ידני</button>
 							</div>
 						</ng-container>
 					</div>
