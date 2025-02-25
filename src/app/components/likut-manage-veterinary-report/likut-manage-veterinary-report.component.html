@@ -66,27 +66,33 @@
 								<table class="report-table__table" [ngStyle]="{ height: 'calc(99vh - ' + (tableHeight || 0) + ')' }" cellspacing="0">
 									<thead class="report-table__table-head" #thead>
 										<tr style="height: 54px">
-											<th class="report-table__table-head-name">תאריך ליקוט</th>
+											<th class="report-table__table-head-name width-60">תאריך ליקוט</th>
+											<th class="report-table__table-head-name">שם לקוח</th>
 											<th class="report-table__table-head-code width-60">מס' הזמנה</th>
 											<th class="report-table__table-head-quantity width-60">מס תעודה</th>
 											<th class="report-table__table-head-quantity width-60">קוד אישור</th>
 											<th class="report-table__table-head-quantity width-60">מצב שידור</th>
+											<th class="report-table__table-head-name width-60">אסמכתא</th>
 											<th class="report-table__table-head-quantity">פעולות</th>
+											<td class="report-table__table-body-name width-50"><app-excel-button></app-excel-button> <button (click)="sentToExcel()">שליחה</button></td>
 										</tr>
 									</thead>
 
 									<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + (tableHeight || 1) + ')' }">
 										<tr *ngFor="let row of likutHistDisplay$ | async">
-											<td class="report-table__table-body-name">{{ row.LikutDate | appDate }}</td>
+											<td class="report-table__table-body-name width-60">{{ row.LikutDate | appDate }}</td>
+											<td class="report-table__table-body-name">{{ row.Client_Name }}</td>
 											<td class="report-table__table-body-code width-60">{{ row.TeudaNum }}</td>
 											<td class="report-table__table-body-quantity width-60">{{ row.DocMobNum }}</td>
 											<td class="report-table__table-body-quantity width-60">{{ row.VetCode }}</td>
 											<td class="report-table__table-body-quantity width-60">{{ row.VetStatus | vetstatusText }}</td>
+											<td class="report-table__table-body-name width-60">{{ row.TuedaErpDocNum }}</td>
 											<td class="report-table__table-body-quantity inner-margin">
 												<button mat-raised-button color="primary" (click)="onButtonClick('produce', row)" style="margin: 1em" *ngIf="row.displayProduce">הפק תעודה</button>
 												<button mat-raised-button color="primary" (click)="onButtonClick('madbeka', row)" style="margin: 1em" *ngIf="row.displayMadbeka">מדבקה</button>
 												<button mat-raised-button color="primary" (click)="onButtonClick('print', row)" style="margin: 1em" *ngIf="row.displayPrint">דף</button>
 											</td>
+											<td class="report-table__table-body-name width-50"><input type="checkbox" #checkbox (click)="onCheckboxClick(row)" /></td>
 										</tr>
 									</tbody>
 								</table>

@@ -141,6 +141,7 @@ export class LikutManageVeterinaryReportComponent implements OnInit, OnDestroy {
 	totalShown$ = this.likutHistDisplay$.pipe(map(array => array?.length || 0));
 
 	shouldShowExternalPrintButton$ = new BehaviorSubject(false);
+	arrayOfTeudaNum = [];
 
 	async ngOnInit() {
 		this._ss.OneClientInfoDebt = null;
@@ -189,6 +190,18 @@ export class LikutManageVeterinaryReportComponent implements OnInit, OnDestroy {
 			}
 			this.tableHeight = height + 'px';
 		}, 0);
+	}
+
+	onCheckboxClick(row) {
+		if (this.arrayOfTeudaNum.find(t => t === row.DocMobNum) == undefined) {
+			this.arrayOfTeudaNum.push(row.DocMobNum);
+		} else {
+			this.arrayOfTeudaNum = this.arrayOfTeudaNum.filter(t => t !== row.DocMobNum);
+		}
+	}
+
+	sentToExcel() {
+		this.arrayOfTeudaNum;
 	}
 
 	ngOnDestroy(): void {
