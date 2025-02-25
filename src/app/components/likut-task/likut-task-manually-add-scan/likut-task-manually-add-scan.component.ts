@@ -46,7 +46,6 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 
 	useOnlyOneScan = false;
 	total = 0;
-	countOfPack = 0;
 	packSum = 0;
 	isSurface: boolean;
 
@@ -54,10 +53,13 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 
 	ngOnInit() {
 		this.isSurface = this.data.isSurface;
-		this.total = this._likutScan.getTotalCollected(this.likut);
-		this._likutScan.likutBarcodeScansDisplay$.subscribe(value => {
-			this.packSum = value.reduce((sum, item) => sum + (item.packQty || 0), 0);
-		});
+		this.total = this._likutScan.getTotalCollected(this.likut, 0, 'quantity');
+		// this._likutScan.likutBarcodeScansDisplay$.subscribe(value => {
+		// 	this.packSum = value.reduce((sum, item) => sum + (item.packQty || 0), 0);
+		// });
+		this.packSum = this._likutScan.getTotalCollected(this.likut, 0, 'packQty');
+		console.log('packSum ' + this.packSum);
+		console.log('total ' + this.total);
 
 		if (this.data.useOnlyOneScan != undefined) {
 			this.useOnlyOneScan = this.data.useOnlyOneScan;
@@ -83,7 +85,8 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 	}
 
 	async onSubmit() {
-		this.total = this._likutScan.getTotalCollected(this.likut);
+		// this.total = this._likutScan.getTotalCollected(this.likut);
+		this.total = this._likutScan.getTotalCollected(this.likut, 0, 'quantity');
 
 		if (this.form.invalid) {
 			return;
@@ -99,9 +102,11 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 		if (this.shouldUseMultiplierCalculator) {
 			const scans = this.registerSubmitWithMultiplier();
 			console.log(scans);
-			this._likutScan.likutBarcodeScansDisplay$.subscribe(value => {
-				this.packSum = value.reduce((sum, item) => sum + (item.packQty || 0), 0);
-			});
+			// this._likutScan.likutBarcodeScansDisplay$.subscribe(value => {
+			// 	this.packSum = value.reduce((sum, item) => sum + (item.packQty || 0), 0);
+			// });
+			this.packSum = this._likutScan.getTotalCollected(this.likut, 0, 'packQty');
+
 			scansAdded.push(...scans);
 		} else {
 			const scan = this.registerSubmit();
@@ -110,7 +115,9 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 
 		// check quantities if likut total quantity is active
 		if (this._likut.hasLikutCheckTotalQuantity) {
-			this.total = this._likutScan.getTotalCollected(this.likut);
+			// this.total = this._likutScan.getTotalCollected(this.likut);
+			this.total = this._likutScan.getTotalCollected(this.likut, 0, 'quantity');
+
 			if (this._likutScan.handleShouldConfirmQuantityForTask(this.likut)) {
 				const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(`נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`);
 				if (!confirmation) {

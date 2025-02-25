@@ -58,6 +58,7 @@
 					<thead class="report-table__table-head fixed-table-headers">
 						<tr>
 							<th class="report-table__table-head-name" style="width: 150px">לקוח</th>
+							<th class="report-table__table-head-name" style="width: 100px" (click)="sortString()">עיר</th>
 							<th class="report-table__table-head-name" style="width: 100px">סוכן</th>
 							<ng-container *ngIf="selectedDay$ | async as selectedDay">
 								<th
@@ -76,6 +77,7 @@
 					<tbody class="report-table__table-body" *ngIf="AgentIDToName$ | async as agentName">
 						<tr *ngFor="let row of walkOrderDisplay$ | async; trackBy: trackBy">
 							<td class="report-table__table-body-name" style="word-break: break-all">{{ row.ClientID }} - {{ row.ClientName }}</td>
+							<td class="report-table__table-body-name">{{ row.City }}</td>
 							<td class="report-table__table-body-name">{{ agentName[row.AgentID] }}</td>
 							<td class="report-table__table-body-name clickable" *ngFor="let day of days; index as i; last as last" [ngClass]="{ lastDay: last }" (click)="handleDayClick(row, day)">
 								{{ row[day] !== '0' ? row[day] : '' }}

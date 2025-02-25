@@ -27,6 +27,8 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 	private _bottomPopup = inject(BottomPopupService);
 	private _device = inject(DeviceInfoService);
 	private fb = inject(FormBuilder);
+	arrayToSort: any;
+	mode: boolean = true;
 
 	constructor() {}
 
@@ -48,6 +50,7 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 		}),
 	);
 
+	walkOrderArr = [];
 	selectedDay$ = new BehaviorSubject<{ day: ClientWalkOrderPossibleDays | null }>({ day: null });
 	walkOrder$ = new BehaviorSubject<ClientWalkOrder[]>([]);
 	walkOrderDisplay$ = combineLatest([this.walkOrder$, this.form.controls.Search.valueChanges.pipe(startWith('')), this.AgentIDToName$, this.selectedDay$]).pipe(
@@ -59,13 +62,15 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 				for (let i = 0; i < walkOrder.length; i++) {
 					let counter = 0;
 
-					const { ClientID, ClientName, AgentID } = walkOrder[i];
+					const { ClientID, ClientName, AgentID, City } = walkOrder[i];
 					const AgentName = agentName[AgentID];
 
 					const ClientIDWithoutSpaces = (ClientID || '').replace(/\s/g, '').toLowerCase(),
 						ClientNameWithoutSpaces = (ClientName || '').replace(/\s/g, '').toLowerCase(),
 						AgentNameWithoutSpaces = (AgentName || '').replace(/\s/g, '').toLowerCase(),
+						// CityWithoutSpaces = (City || '').replace(/\s/g, '').toLowerCase(),
 						allStrings = typeof ClientIDWithoutSpaces === 'string' && typeof ClientNameWithoutSpaces === 'string' && typeof AgentNameWithoutSpaces === 'string';
+					console.log(ClientNameWithoutSpaces);
 
 					if (allStrings) {
 						for (let j = 0; j < splitValue.length; j++) {
@@ -73,8 +78,10 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 								(ClientNameWithoutSpaces && ClientNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
 								(ClientIDWithoutSpaces && ClientIDWithoutSpaces.indexOf(splitValue[j]) > -1) ||
 								(AgentNameWithoutSpaces && AgentNameWithoutSpaces.indexOf(splitValue[j]) > -1)
+								// (CityWithoutSpaces && CityWithoutSpaces.indexOf(splitValue[j]) > -1)
 							) {
 								counter++;
+								console.log(counter);
 							}
 						}
 					}
@@ -84,6 +91,7 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 					}
 				}
 				walkOrder = arr;
+				console.log(walkOrder);
 			}
 			const objectsWithWalkOrderValue = walkOrder.filter(obj => obj.WalkOrder && obj.WalkOrder !== '0');
 			const objectsWithoutWalkOrderValue = walkOrder.filter(obj => !obj.WalkOrder || obj.WalkOrder === '0');
@@ -100,6 +108,8 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 					return 0;
 				});
 			}
+			console.log(objectsWithoutWalkOrderValue);
+			this.walkOrderArr = objectsWithoutWalkOrderValue;
 
 			return [...objectsWithWalkOrderValue, ...objectsWithoutWalkOrderValue];
 		}),
@@ -454,4 +464,13 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 	}
 
 	dayToHebrewDay = dayToHebrewDay;
+	sortString() {
+		if (this.mode) {
+			this.walkOrderDisplay$ = this.walkOrderDisplay$.pipe(map(array => array.sort((a, b) => new Intl.Collator('he', { sensitivity: 'base' }).compare(a.City, b.City))));
+			this.mode = false;
+		} else {
+			this.walkOrderDisplay$ = this.walkOrderDisplay$.pipe(map(array => array.sort((a, b) => new Intl.Collator('he', { sensitivity: 'base' }).compare(b.City, a.City))));
+			this.mode = true;
+		}
+	}
 }

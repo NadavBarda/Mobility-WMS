@@ -730,7 +730,7 @@ export class LikutScanService {
 		return this.likutBarcodeScans$.value.filter(scan => this.getScanIdentifierForTask(scan) === key);
 	}
 
-	getTotalQuantityScannedForLine(task: LikutSubSQL | LikutKabalaSubSQL, customWeightType?: LikutQuantityTypes): number {
+	getTotalQuantityScannedForLine(task: LikutSubSQL | LikutKabalaSubSQL, customWeightType?: LikutQuantityTypes | string): number {
 		const scans = this.getAllScansForTask(task);
 		const weightType = customWeightType ?? this._likut.hasLikutCheckTotalQuantity;
 		if (!weightType) return 0;
@@ -753,9 +753,10 @@ export class LikutScanService {
 		);
 	}
 
-	getTotalCollected(task: LikutSubSQL | LikutKabalaSubSQL, customCollected = 0): number {
-		let totalCollected = customCollected || this._likut.getTotalQuantityForTaskLine_Collected(task);
-		totalCollected += this.getTotalQuantityScannedForLine(task);
+	getTotalCollected(task: LikutSubSQL | LikutKabalaSubSQL, customCollected = 0, type?: string): number {
+		let totalCollected = customCollected || this._likut.getTotalQuantityForTaskLine_Collected(task, type);
+		totalCollected += this.getTotalQuantityScannedForLine(task, type);
+		// task.LikutPackQty;
 		return totalCollected;
 	}
 
