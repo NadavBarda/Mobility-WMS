@@ -1733,7 +1733,7 @@ export class StoreService {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
 	}
 
-	getLikutByTeudaNumSubHistory(TeudaNum: string[]) {
+	getLikutByTeudaNumSubHistory(TeudaNum: string[] | string) {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub-history`, { TeudaNum });
 	}
 

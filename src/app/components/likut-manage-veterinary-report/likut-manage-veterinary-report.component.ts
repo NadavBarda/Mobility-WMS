@@ -4,6 +4,7 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { MatSelect, MatSelectChange } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { LikutUsers, LikutMainSQL, LikutConcentratedLine, LikutSubSQL, LikutStatus, LikutMainVeterinarySQL } from '@interfaces/likut';
+import { ResponseFromExpress } from '@interfaces/SQL-interfaces';
 import { AllClients } from '@interfaces/SQL-morning-responses';
 import { TruckDistributionNotFulfilled, TruckDistributionPODSupplied, TruckDistributionManageReturnResponse, TruckDistributionSubSQL } from '@interfaces/truck-distribution';
 import { TruckLoadingAssignmentTable, TruckLoadingUsers, TruckLoadingMainSQL } from '@interfaces/truck-loading';
@@ -53,6 +54,7 @@ export class LikutManageVeterinaryReportComponent implements OnInit, OnDestroy {
 
 	minDate = new Date();
 	responsForExcelData = [];
+	likutByTeudaNumSubHistory: ResponseFromExpress<LikutSubSQL>;
 
 	form = this.fb.nonNullable.group({
 		FromDate: ['', Validators.required],
@@ -267,6 +269,15 @@ export class LikutManageVeterinaryReportComponent implements OnInit, OnDestroy {
 					alert(this._text.store.couldntPatch);
 				},
 			});
+	}
+
+	openPopupSubHistory(TeudaNum: string) {
+		this._ss.getLikutByTeudaNumSubHistory(TeudaNum).subscribe({
+			next: res => {
+				this.likutByTeudaNumSubHistory = res;
+				console.log(this.likutByTeudaNumSubHistory);
+			},
+		});
 	}
 
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {
