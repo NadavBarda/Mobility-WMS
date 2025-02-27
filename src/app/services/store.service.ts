@@ -1990,6 +1990,10 @@ export class StoreService {
 		return this.get<VanSalePrintHistory>(`mobil/van-sale/get-pdfs`);
 	}
 
+	sendTeudaNumToGetDetailsForEcxel(body: number[]): Observable<any> {
+		return this.http.post(`${this.CustomerInformation.CustServer}/mobil/likut/get-vet-all`, { body });
+	}
+
 	getProductsMinimumQuantity(
 		input: {
 			agent?: string | string[];
