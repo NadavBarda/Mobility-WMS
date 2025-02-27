@@ -1067,7 +1067,7 @@
 		&-body-name {
 			& button {
 				width: 3rem;
-				background: url('/assets/images/basket/edit-icon.svg') no-repeat right;
+				// background: url('/assets/images/basket/edit-icon.svg') no-repeat right;
 				text-align: end;
 				padding: 0.2rem 0.4rem;
 				border-radius: 5px;
@@ -1672,6 +1672,10 @@ p {
 	width: 60px;
 }
 
+.width-50 {
+	width: 50px;
+}
+
 .pdf {
 	&-viewer-controls-line {
 		display: flex;
@@ -1706,5 +1710,16 @@ p {
 .inner-margin {
 	& button {
 		margin: 1em;
+	}
+}
+
+.icon-excel {
+	width: 30px !important;
+	height: 30px;
+	margin: 1px !important;
+	padding: 0px !important;
+	& img {
+		width: 100%;
+		height: 100%;
 	}
 }

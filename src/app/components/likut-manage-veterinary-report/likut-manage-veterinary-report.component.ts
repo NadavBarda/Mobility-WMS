@@ -9,6 +9,7 @@ import { TruckDistributionNotFulfilled, TruckDistributionPODSupplied, TruckDistr
 import { TruckLoadingAssignmentTable, TruckLoadingUsers, TruckLoadingMainSQL } from '@interfaces/truck-loading';
 import { AlertService } from '@services/alert.service';
 import { BottomPopupService } from '@services/bottom-popup.service';
+import { ExcelDataService } from '@services/excel-data.service';
 import { LikutService } from '@services/likut.service';
 import { LoadingService } from '@services/loading.service';
 import { StorageService } from '@services/storage.service';
@@ -39,6 +40,7 @@ export class LikutManageVeterinaryReportComponent implements OnInit, OnDestroy {
 	_likut = inject(LikutService);
 	_text = inject(TextService);
 	_util = inject(UtilService);
+	_excelData = inject(ExcelDataService);
 
 	private router = inject(Router);
 	private fb = inject(FormBuilder);
@@ -50,6 +52,7 @@ export class LikutManageVeterinaryReportComponent implements OnInit, OnDestroy {
 	constructor() {}
 
 	minDate = new Date();
+	responsForExcelData = [];
 
 	form = this.fb.nonNullable.group({
 		FromDate: ['', Validators.required],
@@ -141,6 +144,7 @@ export class LikutManageVeterinaryReportComponent implements OnInit, OnDestroy {
 	totalShown$ = this.likutHistDisplay$.pipe(map(array => array?.length || 0));
 
 	shouldShowExternalPrintButton$ = new BehaviorSubject(false);
+	arrayOfTeudaNum = [];
 
 	async ngOnInit() {
 		this._ss.OneClientInfoDebt = null;
@@ -189,6 +193,29 @@ export class LikutManageVeterinaryReportComponent implements OnInit, OnDestroy {
 			}
 			this.tableHeight = height + 'px';
 		}, 0);
+	}
+
+	onCheckboxClick(row) {
+		if (this.arrayOfTeudaNum.find(t => t === row.DocMobNum) == undefined) {
+			this.arrayOfTeudaNum.push(row.DocMobNum);
+		} else {
+			this.arrayOfTeudaNum = this.arrayOfTeudaNum.filter(t => t !== row.DocMobNum);
+		}
+	}
+
+	sentToExcel() {
+		this._ss.sendTeudaNumToGetDetailsForEcxel(this.arrayOfTeudaNum).subscribe({
+			next: response => {
+				this.responsForExcelData = response;
+				this._excelData.exportToExcelWithTemplate(
+					this.responsForExcelData['data'].map(item => Object.values(item)),
+					'ExportedData',
+					'assets/excel_templates/VetTemplate.xlsx',
+				);
+			},
+			error: error => console.log(error),
+		});
+		console.log(this.responsForExcelData['data']);
 	}
 
 	ngOnDestroy(): void {
