@@ -278,6 +278,7 @@ export class LikutManageVeterinaryReportComponent implements OnInit, OnDestroy {
 	openPopup: boolean = false;
 
 	async openPopupSubHistory(TeudaNum: string, client_name: string) {
+		this.allSubHistory = [];
 		document.body.classList.add('no-scroll');
 		this.openPopup = true;
 		this.clientName = client_name;
