@@ -1723,3 +1723,70 @@ p {
 		height: 100%;
 	}
 }
+
+.report-table-popup .popup__close {
+	top: 29px;
+	left: -45px;
+	right: auto;
+}
+
+.report-table-popup__header {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 20px;
+	background-color: var(--main-color);
+	direction: rtl;
+}
+
+.report-table-popup {
+	top: 0;
+	left: auto;
+	right: 0;
+	width: 100%;
+	max-width: 293px;
+	min-width: 60%;
+	height: 100%;
+	padding: 0;
+	border-radius: 0;
+	transform: translate(0);
+}
+
+.pink_row {
+	background-color: rgb(255, 182, 182) !important;
+}
+.green_row {
+	background-color: #8ddaae;
+}
+
+.order-product__item-info-count-button {
+	position: relative;
+	width: 22px;
+	height: 22px;
+	border: none;
+	border-radius: 50px;
+	background-color: #e8e8e8;
+	cursor: pointer;
+}
+
+.order-product__item-info-count-button::before,
+.order-product__item-info-count-button::after {
+	content: '';
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 45%;
+	height: 2px;
+	background-color: #000000;
+	transform: translate(-50%, -50%);
+}
+
+.order-product__item-info-count-button_add {
+	background-color: var(--valid-color);
+}
+
+.order-product__item-info-count-button_add::after {
+	width: 2px;
+	height: 45%;
+}

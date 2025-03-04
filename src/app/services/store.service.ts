@@ -1994,6 +1994,11 @@ export class StoreService {
 		return this.http.post(`${this.CustomerInformation.CustServer}/mobil/likut/get-vet-all`, { body });
 	}
 
+	getSubScans(TeudaNum, TeudaLineNum): Observable<any> {
+		console.log('Sending request:', { TeudaNum, TeudaLineNum });
+		return this.http.post<any>(`${this.CustomerInformation.CustServer}/mobil/likut/get-sub-scans`, { TeudaNum, TeudaLineNum }, { headers: { 'Content-Type': 'application/json' } });
+	}
+
 	getProductsMinimumQuantity(
 		input: {
 			agent?: string | string[];

@@ -86,7 +86,7 @@
 											<td class="report-table__table-body-name width-60">{{ row.LikutDate | appDate }}</td>
 											<td class="report-table__table-body-name">{{ row.Client_Name }}</td>
 											<td class="report-table__table-body-code width-60">{{ row.Client_Id }}</td>
-											<td class="report-table__table-body-code width-60" (click)="openPopupSubHistory(row.TeudaNum)">{{ row.TeudaNum }}</td>
+											<td class="report-table__table-body-code width-60" (click)="openPopupSubHistory(row.TeudaNum, row.Client_Name)">{{ row.TeudaNum }}</td>
 											<td class="report-table__table-body-quantity width-60">{{ row.DocMobNum }}</td>
 											<td class="report-table__table-body-quantity width-60">{{ row.VetCode }}</td>
 											<td class="report-table__table-body-quantity width-60">{{ row.VetStatus | vetstatusText }}</td>
@@ -111,6 +111,62 @@
 	<!-- end main menu markup -->
 </div>
 
+<!-- popup sub history-->
+<div class="popup" *ngIf="openPopup && likutByTeudaNumSubHistory" style="z-index: 555">
+	<div class="overlay"></div>
+	<div class="product-detail__title">
+		{{ clientName }}
+	</div>
+	<div class="product-detail-popup popup__content">
+		<div class="popup__close" (click)="closePopup()" style="width: 30px; height: 30px; background-color: black"></div>
+		<div class="product-detail__wrapper custom-scrollbar">
+			<table>
+				<tr>
+					<th #teudotTableNames>שם פריט</th>
+					<th>קוד פריט</th>
+					<th *ngIf="showQuantity">יח' הוזמן</th>
+					<th *ngIf="showQuantity">יח' לוקט</th>
+					<th *ngIf="showPackQuantity">אר' הוזמן</th>
+					<th *ngIf="showPackQuantity">אר' לוקט</th>
+				</tr>
+				<ng-container *ngFor="let pte of likutByTeudaNumSubHistory">
+					<tr [ngClass]="{ pink_row: +pte.TeudaQuantity > +pte.LikutQty && +pte.TeudaPackQuantity > +pte.LikutPackQty, green_row: pte.LStatus === '5' }">
+						<td>
+							{{ pte.ProductName }}
+							<button
+								class="order-product__item-info-count-button"
+								*ngIf="pte.isSub === true"
+								[ngClass]="{ 'order-product__item-info-count-button_add': !pte.isOpenButton }"
+								(click)="openSubHistoryTable(pte)"
+							></button>
+						</td>
+						<td>{{ pte.ProductId }}</td>
+						<td>{{ pte.TeudaQuantity }}</td>
+						<td>{{ pte.LikutQty }}</td>
+						<td>{{ pte.TeudaPackQuantity }}</td>
+						<td>{{ pte.LikutPackQty }}</td>
+					</tr>
+					<tr *ngIf="pte.isOpenButton">
+						<td colspan="6">
+							<table>
+								<tr>
+									<th>מס שורה</th>
+									<th>יחידות</th>
+									<th>אריזות</th>
+								</tr>
+								<tr *ngFor="let sub of allSubHistory">
+									<td *ngIf="+sub.RowId === +pte.TeudaLineNum">{{ sub.ScanNum }}</td>
+									<td *ngIf="+sub.RowId === +pte.TeudaLineNum">{{ sub.PackQTY }}</td>
+									<td *ngIf="+sub.RowId === +pte.TeudaLineNum">{{ sub.QTY }}</td>
+								</tr>
+							</table>
+						</td>
+					</tr>
+				</ng-container>
+			</table>
+		</div>
+	</div>
+</div>
 <!-- start sort popup -->
 <!-- <div class="popup" *ngIf="showFilterPopup">
 	<div class="overlay"></div>
