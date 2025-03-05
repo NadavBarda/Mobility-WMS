@@ -51,6 +51,7 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 	);
 
 	walkOrderArr = [];
+	isAddressExist: boolean = false;
 	selectedDay$ = new BehaviorSubject<{ day: ClientWalkOrderPossibleDays | null }>({ day: null });
 	walkOrder$ = new BehaviorSubject<ClientWalkOrder[]>([]);
 	walkOrderDisplay$ = combineLatest([this.walkOrder$, this.form.controls.Search.valueChanges.pipe(startWith('')), this.AgentIDToName$, this.selectedDay$]).pipe(
@@ -109,6 +110,7 @@ export class ClientWalkOrderComponent implements OnInit, OnDestroy {
 				});
 			}
 			console.log(objectsWithoutWalkOrderValue);
+			this.isAddressExist = objectsWithoutWalkOrderValue.some(item => 'Address' in item);
 			this.walkOrderArr = objectsWithoutWalkOrderValue;
 
 			return [...objectsWithWalkOrderValue, ...objectsWithoutWalkOrderValue];

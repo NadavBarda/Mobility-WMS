@@ -4,6 +4,7 @@ import { FormBuilder, Validators } from '@angular/forms';
 import { MatSelect, MatSelectChange } from '@angular/material/select';
 import { Router } from '@angular/router';
 import { LikutUsers, LikutMainSQL, LikutConcentratedLine, LikutSubSQL, LikutStatus, LikutMainVeterinarySQL } from '@interfaces/likut';
+import { ResponseFromExpress } from '@interfaces/SQL-interfaces';
 import { AllClients } from '@interfaces/SQL-morning-responses';
 import { TruckDistributionNotFulfilled, TruckDistributionPODSupplied, TruckDistributionManageReturnResponse, TruckDistributionSubSQL } from '@interfaces/truck-distribution';
 import { TruckLoadingAssignmentTable, TruckLoadingUsers, TruckLoadingMainSQL } from '@interfaces/truck-loading';
@@ -21,7 +22,7 @@ import { UtilService } from '@services/util.service';
 import { Time } from '@utils/constants';
 import { genericSearchingFunctionWithoutNullChecks, genericSearchingFunction } from '@utils/functions';
 import { decompress } from 'lz-string';
-import { Subject, BehaviorSubject, combineLatest, startWith, map, shareReplay, fromEvent, takeUntil, of, delay, switchMap, Observable, throwError } from 'rxjs';
+import { Subject, BehaviorSubject, combineLatest, startWith, map, shareReplay, fromEvent, takeUntil, of, delay, switchMap, Observable, throwError, from, catchError } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 type LikutMainVeterinarySQLDisplay = LikutMainVeterinarySQL & {
@@ -53,6 +54,11 @@ export class LikutManageVeterinaryReportComponent implements OnInit, OnDestroy {
 
 	minDate = new Date();
 	responsForExcelData = [];
+	likutByTeudaNumSubHistory: any;
+	clientName: string;
+	subHistory: [] = [];
+	allSubHistory: any[] = [];
+	// openedLikutNewRoute$ = new BehaviorSubject<{ main: LikutMainSQL; sub: LikutSubSQL[] }>(undefined);
 
 	form = this.fb.nonNullable.group({
 		FromDate: ['', Validators.required],
@@ -267,6 +273,50 @@ export class LikutManageVeterinaryReportComponent implements OnInit, OnDestroy {
 					alert(this._text.store.couldntPatch);
 				},
 			});
+	}
+
+	openPopup: boolean = false;
+
+	async openPopupSubHistory(TeudaNum: string, client_name: string) {
+		this.allSubHistory = [];
+		document.body.classList.add('no-scroll');
+		this.openPopup = true;
+		this.clientName = client_name;
+		await this._ss.getLikutByTeudaNumSubHistory(TeudaNum).subscribe(data => {
+			this.likutByTeudaNumSubHistory = Object.values(data['recordset']);
+			for (let i = 0; i < this.likutByTeudaNumSubHistory.length; i++) {
+				this.getSubScans(this.likutByTeudaNumSubHistory[i].TeudaNum, this.likutByTeudaNumSubHistory[i].TeudaLineNum, i);
+			}
+		});
+	}
+
+	closePopup() {
+		this.openPopup = false;
+		document.body.classList.remove('no-scroll');
+	}
+
+	async getSubScans(teudaNum: string, teudaLineNum: string, index) {
+		await from(this._ss.getSubScans(teudaNum, teudaLineNum))
+			.pipe(
+				catchError(err => {
+					console.log('err ' + err);
+					return of([]);
+				}),
+			)
+			.subscribe({
+				next: data => {
+					this.subHistory = data.data;
+					this.likutByTeudaNumSubHistory[index].isSub = this.subHistory.length > 0 ? true : false;
+					this.likutByTeudaNumSubHistory[index].isOpenButton = false;
+					this.allSubHistory = [...this.subHistory, ...this.allSubHistory];
+					this.allSubHistory.sort((a, b) => a.ScanNum - b.ScanNum);
+				},
+				error: err => console.error('Error:', err),
+			});
+	}
+
+	openSubHistoryTable(pte) {
+		pte.isOpenButton = !pte.isOpenButton;
 	}
 
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {

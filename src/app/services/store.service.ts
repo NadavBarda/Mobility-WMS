@@ -168,7 +168,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V669.7';
+	VersionNumber = 'V669.8';
 
 	SaveTeudotDohot = null;
 
@@ -1733,7 +1733,7 @@ export class StoreService {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
 	}
 
-	getLikutByTeudaNumSubHistory(TeudaNum: string[]) {
+	getLikutByTeudaNumSubHistory(TeudaNum: string[] | string) {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub-history`, { TeudaNum });
 	}
 
@@ -1992,6 +1992,11 @@ export class StoreService {
 
 	sendTeudaNumToGetDetailsForEcxel(body: number[]): Observable<any> {
 		return this.http.post(`${this.CustomerInformation.CustServer}/mobil/likut/get-vet-all`, { body });
+	}
+
+	getSubScans(TeudaNum, TeudaLineNum): Observable<any> {
+		console.log('Sending request:', { TeudaNum, TeudaLineNum });
+		return this.http.post<any>(`${this.CustomerInformation.CustServer}/mobil/likut/get-sub-scans`, { TeudaNum, TeudaLineNum }, { headers: { 'Content-Type': 'application/json' } });
 	}
 
 	getProductsMinimumQuantity(
