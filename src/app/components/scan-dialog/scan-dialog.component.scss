@@ -1,0 +1,12 @@
+.img_prod {
+	width: 20%;
+}
+//  .popup {
+//     direction: rtl;
+//     text-align: right;
+//  }
+
+::ng-deep .cdk-overlay-container {
+	direction: rtl;
+	text-align: right;
+}
