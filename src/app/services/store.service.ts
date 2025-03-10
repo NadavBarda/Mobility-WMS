@@ -2028,6 +2028,10 @@ export class StoreService {
 		}, {});
 	}
 
+	getImageProduct(imgSrc) {
+		return this.http.get(`JSON.parse(decompress(${this.CustomerInformation.CustImageDomain})/${imgSrc}.jpg`);
+	}
+
 	burgerMenu = false;
 	headerRelative = false;
 	headerAbsolute = false;

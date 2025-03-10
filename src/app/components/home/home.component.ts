@@ -46,6 +46,7 @@ import { ProductsService } from '@services/products.service';
 import { LikutScanService } from '@services/likut-scan.service';
 import { FormattedLog } from '@utils/FormattedConsole';
 import { ClientService } from '@services/client.service';
+import { ScanDialogComponent } from '@components/scan-dialog/scan-dialog.component';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -71,6 +72,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	_device = inject(DeviceInfoService);
 	_likutWarehouse = inject(LikutWarehouseService);
 	_locale = inject(LocaleService);
+	_dialog = inject(MatDialog);
 
 	private _loading = inject(LoadingService);
 	private fb = inject(FormBuilder);
@@ -182,6 +184,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	canSeeB2BReports = false;
 
 	async ngOnInit() {
+		console.log(this.Admin);
 		this.initiateSubscribers();
 		this.setupClickTracker();
 		this._b2b.refreshAdmin();
@@ -1165,5 +1168,11 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	navigateToUserReport(path: string) {
 		this.router.navigate([path]);
+	}
+
+	openScanPopup() {
+		const dialogRef = this._dialog.open(ScanDialogComponent, {
+			width: '400px',
+		});
 	}
 }

@@ -434,6 +434,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	async ngOnInit() {
 		let products: any = localStorage.getItem('AllProducts') || '';
 		products = JSON.parse(decompress(products)) as Product2[] | '';
+		console.log(products);
 		// console.log(this.productDisplay$.subscribe(value => console.log(value)));
 		// console.log(this.totalScanQuantityForCurrentItem$.subscribe(value => console.log(value)));
 
@@ -2527,7 +2528,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 						return;
 					}
 				}
-
+				////  identification and add it
 				if (this.canAddNewItemsAsMelaket || this.isLikutMekabel) {
 					const definitions = this._likutScan.getBarcodesDefinitions([], { shouldFilterByRelevantTask: false });
 					const relevantBarcodeDefinition = this._likutScan.matchBarcodeToCorrectDefinition(barcodeScan, definitions);
