@@ -293,7 +293,7 @@ export class TruckDistributionService {
 				if (typeof res === 'string') {
 					return;
 				}
-
+				console.log(res.recordset);
 				this.usersForAssignment$.next(res.recordset);
 			},
 		});

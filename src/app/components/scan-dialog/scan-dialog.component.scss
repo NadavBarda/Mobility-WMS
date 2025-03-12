@@ -1,0 +1,30 @@
+.img_prod {
+	width: 20%;
+}
+//  .popup {
+//     direction: rtl;
+//     text-align: right;
+//  }
+
+::ng-deep .cdk-overlay-container {
+	direction: rtl;
+	text-align: right;
+}
+
+mat-dialog-content:focus {
+	outline: none; /* Remove the default focus outline */
+}
+
+mat-dialog-content {
+	/* Optionally, you can add additional styles to the dialog content */
+	outline: none; /* Ensure no outline is applied */
+}
+
+.close-btn {
+	width: 28px;
+	position: absolute;
+	left: 0;
+	top: 0;
+	font-size: large;
+	margin: 0px;
+}

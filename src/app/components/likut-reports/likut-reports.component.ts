@@ -25,6 +25,9 @@ import { StorageService } from 'src/app/services/storage.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { MatDialog } from '@angular/material/dialog';
+import { KanbanDeleteAssignmentPopupComponent } from '@components/kanban-assignment/kanban-assignment-popup/kanban-delete-assignment-popup/kanban-delete-assignment-popup.component';
+import { ChangeAgentPopupComponent } from './change-agent-popup/change-agent-popup.component';
 
 type LikutDisplayNewRoute = {
 	teudot: string[];
@@ -64,6 +67,8 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	private _storage = inject(StorageService);
 	private _alert = inject(AlertService);
 	private http = inject(HttpClient);
+	private dialog = inject(MatDialog);
+
 	constructor() {}
 
 	minDate = new Date();
@@ -1423,6 +1428,34 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 		}
 
 		return sub;
+	}
+
+	deleteRow(docNum) {
+		const dialog = this.dialog.open(KanbanDeleteAssignmentPopupComponent);
+		dialog
+			.afterClosed()
+			.pipe(takeUntil(this.destroy$))
+			.subscribe(val => {
+				if (val) {
+					console.log(val.remark);
+					this._truckDistribution.assignKanbanTaskCancelStatus({ DocNum: [docNum], remark: val.remark }).subscribe();
+					console.log(docNum);
+					// this.updateTasks();
+				}
+			});
+	}
+
+	changeAgent(clientId, DocNum) {
+		this.dialog
+			.open(ChangeAgentPopupComponent, {
+				width: '500px',
+				direction: 'rtl',
+				data: { clientId, DocNum },
+			})
+			.afterClosed()
+			.subscribe(() => {
+				this.updateTasks();
+			});
 	}
 
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {
