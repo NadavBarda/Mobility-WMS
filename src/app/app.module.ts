@@ -220,6 +220,7 @@ import { KanbanDeleteAssignmentPopupComponent } from './components/kanban-assign
 import { LikutManageVeterinaryReportComponent } from './components/likut-manage-veterinary-report/likut-manage-veterinary-report.component';
 import { VetstatusTextPipe } from './Pipes/vetstatus-text.pipe';
 import { ScanDialogComponent } from './components/scan-dialog/scan-dialog.component';
+import { ChangeAgentPopupComponent } from './components/likut-reports/change-agent-popup/change-agent-popup.component';
 
 @NgModule({
 	declarations: [
@@ -421,6 +422,7 @@ import { ScanDialogComponent } from './components/scan-dialog/scan-dialog.compon
 		LikutManageVeterinaryReportComponent,
 		VetstatusTextPipe,
 		ScanDialogComponent,
+		ChangeAgentPopupComponent,
 	],
 	imports: [
 		BrowserModule,

@@ -62,6 +62,8 @@ export class KanbanAssignmentPopupComponent implements OnInit, OnDestroy {
 	anyPDFsToShow$ = this.PDFArray$.pipe(map(pdfs => pdfs.length > 0));
 
 	ngOnInit(): void {
+		console.log(this._truckDistribution.usersForAssignment$);
+
 		this.init();
 	}
 
