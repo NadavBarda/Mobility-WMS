@@ -102,6 +102,7 @@ import { LikutBarcodeDefinitionsManagementComponent } from '@components/likut-ba
 import { MobilitydashbordTwoComponent } from '@components/mobilitydashbord/mobilitydashbord2.component';
 import { LikutTaskSfiraComponent } from '@components/likut-task-sfira/likut-task-sfira.component';
 import { LikutManageVeterinaryReportComponent } from '@components/likut-manage-veterinary-report/likut-manage-veterinary-report.component';
+import { ChangeWarehouseComponent } from '@components/change-warehouse/change-warehouse.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -444,6 +445,7 @@ const routes: Routes = [
 	//t
 	{ path: 'temporary-password', component: PasswordForBypassComponent },
 	{ path: 'tests', component: BarcodeReaderComponent },
+	{ path: 'change-warehouse', component: ChangeWarehouseComponent },
 	{ path: 'teuda', component: TeudaComponent, canActivate: [CanEnterPageGuard], canDeactivate: [CanLeaveTeudaPageGuard], title: `${HOST} - Teuda` },
 	{
 		path: 'teudot-for-confirm',

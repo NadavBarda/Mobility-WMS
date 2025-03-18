@@ -221,6 +221,8 @@ import { LikutManageVeterinaryReportComponent } from './components/likut-manage-
 import { VetstatusTextPipe } from './Pipes/vetstatus-text.pipe';
 import { ScanDialogComponent } from './components/scan-dialog/scan-dialog.component';
 import { ChangeAgentPopupComponent } from './components/likut-reports/change-agent-popup/change-agent-popup.component';
+import { WarehouseDialogComponent } from './components/warehouse-dialog/warehouse-dialog.component';
+import { ChangeWarehouseComponent } from './components/change-warehouse/change-warehouse.component';
 
 @NgModule({
 	declarations: [
@@ -423,6 +425,8 @@ import { ChangeAgentPopupComponent } from './components/likut-reports/change-age
 		VetstatusTextPipe,
 		ScanDialogComponent,
 		ChangeAgentPopupComponent,
+		WarehouseDialogComponent,
+		ChangeWarehouseComponent,
 	],
 	imports: [
 		BrowserModule,

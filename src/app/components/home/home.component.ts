@@ -47,6 +47,7 @@ import { LikutScanService } from '@services/likut-scan.service';
 import { FormattedLog } from '@utils/FormattedConsole';
 import { ClientService } from '@services/client.service';
 import { ScanDialogComponent } from '@components/scan-dialog/scan-dialog.component';
+import { WarehouseDialogComponent } from '@components/warehouse-dialog/warehouse-dialog.component';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -1174,5 +1175,9 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		const dialogRef = this._dialog.open(ScanDialogComponent, {
 			width: '400px',
 		});
+	}
+
+	openWarehousePopup() {
+		this.dialog.open(WarehouseDialogComponent);
 	}
 }
