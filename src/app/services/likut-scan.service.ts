@@ -415,6 +415,7 @@ export class LikutScanService {
 
 			this.validatePackageIDDuplication(scanInfo);
 			this.likutBarcodeScans$.next([scanInfo, ...this.likutBarcodeScans$.value]);
+			console.log('scanInfo ' + JSON.stringify(scanInfo));
 			return scanInfo;
 		} catch (error) {
 			if (error instanceof ValidationError) {
@@ -464,6 +465,10 @@ export class LikutScanService {
 			quantity = barcodeToProduct.QTYDefault;
 		}
 		if (barcodeToProduct.QTYPackDefault) {
+			packQuantity = barcodeToProduct.QTYPackDefault;
+		}
+
+		if (barcodeToProduct.QTYDefault === 1) {
 			packQuantity = barcodeToProduct.QTYPackDefault;
 		}
 
