@@ -22,14 +22,25 @@ export class WarehouseDialogComponent implements OnInit {
 		warehouse: [<MekabelWarehouse>null, Validators.required],
 	});
 
-	warehouses = JSON.parse(decompress(localStorage.getItem('LikutMekabelWarehouses')));
+	warehouses = localStorage.getItem('LikutMekabelWarehouses') ? JSON.parse(decompress(localStorage.getItem('LikutMekabelWarehouses'))) : [];
 	ngOnInit(): void {
 		console.log(this.warehouses);
 	}
 
-	async goToChangeWarehouse() {
-		await this.closeDialog();
-		await this._router.navigate(['/change-warehouse', { state: { warehouse: this.form.value.warehouse } }]);
+	goToChangeWarehouse() {
+		this.closeDialog();
+		// const result = {
+		// 	warehouse: {
+		// 		warehouseId: this.form.value.warehouse.warehouse,
+		// 		WarehouseName: this.form.value.warehouse.WarehouseName,
+		// 	},
+		// 	supplier: {},
+		// };
+		// this._likut.handleUpdateOpenMekabelTaskWithSupplierAndWarehouseAndResolveIfShouldRouteToLikutMekabel(result);
+		this._router.navigate(['likut', 'tasks', 'mekabel'], { queryParams: { new: true } });
+		console.log(1545);
+
+		// await this._router.navigate(['/change-warehouse', { state: { warehouse: this.form.value.warehouse } }]);
 	}
 
 	closeDialog() {

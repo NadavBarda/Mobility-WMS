@@ -12,8 +12,12 @@ export class EmptyOpenLikutGuard implements CanActivate {
 	constructor(private _likut: LikutService, private _truckLoading: TruckLoadingService, private _truckDistribution: TruckDistributionService) {}
 
 	canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): boolean | UrlTree | Observable<boolean | UrlTree> | Promise<boolean | UrlTree> {
+		console.log(!this._likut.likutOpenedNewRoutesState.sub.length);
+		console.log(this.isTruckLoadingNotValid());
+		console.log(this.isTruckDistributionNotValid());
+		console.log(this.isLikutMekabelNotValid());
 		if (!this._likut.likutOpenedNewRoutesState.sub.length && this.isTruckLoadingNotValid() && this.isTruckDistributionNotValid() && this.isLikutMekabelNotValid()) {
-			return false;
+			return true;
 		}
 
 		return true;
