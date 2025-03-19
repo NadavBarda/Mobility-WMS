@@ -2281,6 +2281,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	handleAddNewProductToTaskForMekabel(product: AllProducts) {
 		const likutDisplay = this.handleGenerateLikutMekabelDisplayFromAllProducts(product);
+		console.log('likutDisplay ' + likutDisplay);
 		const { likut } = likutDisplay;
 
 		this._likut.likutMekabelOpenedState.main.rows.push(likut);
