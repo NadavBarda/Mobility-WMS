@@ -389,7 +389,7 @@
 													<th class="report-table__table-head-quantity">לקוח</th>
 													<th class="report-table__table-head-quantity" style="width: 60px">משתמש</th>
 													<th class="report-table__table-head-quantity">תאריך</th>
-													<th class="report-table__table-head-quantity" style="width: 60px">פעולות</th>
+													<th class="report-table__table-head-quantity" *ngIf="Admin == 'podmanager'" style="width: 60px">פעולות</th>
 												</tr>
 											</thead>
 											<tbody class="report-table__table-body" [ngStyle]="{ height: 'calc(99vh - ' + thead.offsetHeight + 'px - ' + (tableHeight || 0) + ')' }">
@@ -401,7 +401,7 @@
 													<td class="report-table__table-body-quantity">{{ t.ClientName }}</td>
 													<td class="report-table__table-body-quantity" style="width: 60px">{{ t.AssignTo }}</td>
 													<td class="report-table__table-body-quantity">{{ t.LoadDate | date : 'dd/MM/yy' : 'GMT' }}</td>
-													<td class="report-table__table-body-quantity" style="width: 60px">
+													<td class="report-table__table-body-quantity" style="width: 60px" *ngIf="Admin == 'podmanager'">
 														<button mat-raised-button color="warn" class="delete-btn" (click)="deleteRow(t.DocNum)"></button
 														><button mat-raised-button color="green" class="chang-agent" (click)="changeAgent(t.AssignTo, t.DocNum)"></button>
 													</td>
