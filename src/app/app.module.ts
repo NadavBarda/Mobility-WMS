@@ -223,6 +223,7 @@ import { ScanDialogComponent } from './components/scan-dialog/scan-dialog.compon
 import { ChangeAgentPopupComponent } from './components/likut-reports/change-agent-popup/change-agent-popup.component';
 import { WarehouseDialogComponent } from './components/warehouse-dialog/warehouse-dialog.component';
 import { ChangeWarehouseComponent } from './components/change-warehouse/change-warehouse.component';
+import { AddItemDialogComponent } from './components/add-item-dialog/add-item-dialog.component';
 
 @NgModule({
 	declarations: [
@@ -427,6 +428,7 @@ import { ChangeWarehouseComponent } from './components/change-warehouse/change-w
 		ChangeAgentPopupComponent,
 		WarehouseDialogComponent,
 		ChangeWarehouseComponent,
+		AddItemDialogComponent,
 	],
 	imports: [
 		BrowserModule,

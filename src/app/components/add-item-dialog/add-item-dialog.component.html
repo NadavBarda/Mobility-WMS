@@ -1,0 +1,86 @@
+<div *ngIf="!this.myForm.controls.product.value">
+	<div>
+		<h1>בחר פריט</h1>
+		<form [formGroup]="myForm">
+			<mat-form-field appearance="outline">
+				<!-- <mat-label>Choose a State</mat-label> -->
+				<input type="text" matInput [matAutocomplete]="auto" formControlName="product" />
+
+				<mat-autocomplete #auto="matAutocomplete">
+					<mat-option *ngFor="let prod of this.data.allProd" [value]="prod.Product_Name">
+						{{ prod.Product_Name }}
+					</mat-option>
+				</mat-autocomplete>
+			</mat-form-field>
+			<button class="confirm_btn" (onClick)="submit()">אישור</button>
+		</form>
+	</div>
+</div>
+
+<div *ngIf="this.myForm.controls.product.value">
+	<!-- <ng-conatiner> -->
+	<div class="product-detail__wrapper">
+		<div class="product-detail__item">
+			<h1 class="order-gray__title_bold text-align-center">עדכון כמות לפריט</h1>
+			<h1 class="order-gray__title_bold text-align-center">{{ this.myForm.controls.product.value }}</h1>
+			<!-- <div style="display: flex; justify-content: space-between">
+					<div class="product-detail-popup-column">
+						<div class="filter-sort__row justify-align-center">
+							{{ _text.store.quantityOrdered[LikutType] }}
+						</div>
+						<h3 *ngSwitchCase="'0'">
+							{{ currentlyEdittedTask.truckTask.Quantity | number : '1.0-3' }}
+						</h3>
+						<h3 *ngSwitchCase="'1'">
+							{{ currentlyEdittedTask.truckTask.Quantity | number : '1.0-3' }}
+						</h3>
+						<h3 *ngSwitchCase="'2'">
+							{{ currentlyEdittedTask.truckTask.PackQTY | number : '1.0-3' }}
+						</h3>
+					</div>
+
+					<div class="product-detail-popup-column">
+						<div class="filter-sort__row justify-align-center">
+							{{ _text.store.quantityCollected[LikutType] }}
+						</div>
+						<div class="flex gap justify-align-center align-center">
+							<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
+								<button
+									class="order-product__item-info-count-button order-product__item-info-count-button_add"
+									type="button"
+									(click)="handleQuantityButtonPress('increment', LikutType !== '2' ? 'single' : 'pack')"
+								></button>
+								<input
+									formControlName="collected"
+									class="product-detail-popup-column-quantity"
+									inputmode="numeric"
+									(keyup)="handleIfBackspaceOnEmptyInput($event)"
+									#collected
+									*ngIf="LikutType !== '2'; else truckCollectedPacksBlock"
+									[placeholder]="currentlyEdittedTask.truckTask.PODQuantity || 0"
+									[ngClass]="{
+										'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.truckTask.ProductID + ' - ' + currentlyEdittedTask.truckTask.DocNum]
+									}"
+								/>
+								<ng-template #truckCollectedPacksBlock>
+									<input
+										formControlName="collectedPacks"
+										class="product-detail-popup-column-quantity"
+										inputmode="numeric"
+										(keyup)="handleIfBackspaceOnEmptyInput($event)"
+										#collectedPacks
+										[placeholder]="currentlyEdittedTask.truckTask.PODPackQTY"
+										[ngClass]="{
+											'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.truckTask.ProductID + ' - ' + currentlyEdittedTask.truckTask.DocNum]
+										}"
+									/>
+								</ng-template>
+								<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement', LikutType !== '2' ? 'single' : 'pack')"></button>
+							</form>
+						</div>
+					</div>
+				</div> -->
+		</div>
+	</div>
+	<!-- </ng-conatiner> -->
+</div>

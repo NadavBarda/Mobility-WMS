@@ -37,10 +37,12 @@ export class WarehouseDialogComponent implements OnInit {
 		// 	supplier: {},
 		// };
 		// this._likut.handleUpdateOpenMekabelTaskWithSupplierAndWarehouseAndResolveIfShouldRouteToLikutMekabel(result);
-		this._router.navigate(['likut', 'tasks', 'mekabel'], { queryParams: { new: true } });
-		console.log(1545);
+		// this._router.navigate(['likut', 'tasks', 'mekabel'], { queryParams: { new: true } });
+		// console.log(1545);
 
-		// await this._router.navigate(['/change-warehouse', { state: { warehouse: this.form.value.warehouse } }]);
+		this._router.navigate(['/change-warehouse'], {
+			queryParams: { warehouse: this.form.value.warehouse },
+		});
 	}
 
 	closeDialog() {

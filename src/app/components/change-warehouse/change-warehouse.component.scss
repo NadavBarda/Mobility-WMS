@@ -1,35 +1,88 @@
-.prod-item {
+// .prod-item {
+// 	direction: rtl;
+// 	position: relative;
+// 	width: 100%;
+// 	display: flex;
+// 	height: 114px;
+// 	margin-bottom: 20px;
+// 	padding: 10px;
+// 	border-radius: 7px;
+// 	box-shadow: 2px 2px 16px rgba(97, 97, 97, 0.2);
+// 	overflow: hidden;
+// 	max-width: 98vw;
+// 	touch-action: manipulation;
+// }
+
+// header {
+// 	position: fixed;
+// }
+
+// // .contenet {
+// // 	position: absolute;
+// // 	right: 0px;
+// // 	left: 0px;
+// // 	top: 120px;
+// // }
+
+// .green-button {
+// 	width: 150px;
+// 	padding: 10px;
+// 	background-color: var(--valid-color);
+// 	box-shadow: 1px 4px 14px var(--valid-color-rgba);
+// 	border-radius: 40px;
+// 	text-align: center;
+// 	color: white;
+// }
+
+// .content {
+// 	// position: relative;
+// 	&-button {
+// 		position: absolute;
+// 		right: 6px;
+// 		font-size: 16px;
+// 		top: 120px;
+// 		translate: 0 -50%;
+// 		background: white;
+// 		padding: 15px 10px;
+
+// 		& .filter-sort__row-block:last-child::before {
+// 			display: none;
+// 		}
+// 	}
+// }
+
+// .add_prod_btn {
+//     color: white;
+//     background-color: green;
+//     border: none;
+//     height: 50px;
+//     width: 100px;
+//     border-radius: 50px;
+
+// }
+
+// .secondary-color{
+// 	color: var(--secondary-color);
+// }
+
+.wrapper {
 	direction: rtl;
-	position: relative;
-	width: 100%;
-	display: flex;
-	height: 114px;
-	margin-bottom: 20px;
-	padding: 10px;
-	border-radius: 7px;
-	box-shadow: 2px 2px 16px rgba(97, 97, 97, 0.2);
-	overflow: hidden;
-	max-width: 98vw;
-	touch-action: manipulation;
+	padding: 0 clamp(10px, 3vw, 30px);
 }
 
-header {
-	position: fixed;
-}
+.lines-wrapper {
+	display: grid;
+	gap: 1.5rem;
+	padding: 0 1rem;
 
-.contenet {
-	position: absolute;
-	right: 0px;
-	left: 0px;
-	top: 120px;
-}
+	& .line-content {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 0.5rem;
 
-.green-button {
-	width: 150px;
-	padding: 10px;
-	background-color: var(--valid-color);
-	box-shadow: 1px 4px 14px var(--valid-color-rgba);
-	border-radius: 40px;
-	text-align: center;
-	color: white;
+		// &:hover{
+		// 	box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1);
+		// }
+	}
 }

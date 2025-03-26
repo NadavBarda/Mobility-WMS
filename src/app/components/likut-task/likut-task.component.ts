@@ -2281,7 +2281,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	handleAddNewProductToTaskForMekabel(product: AllProducts) {
 		const likutDisplay = this.handleGenerateLikutMekabelDisplayFromAllProducts(product);
-		console.log('likutDisplay ' + likutDisplay);
 		const { likut } = likutDisplay;
 
 		this._likut.likutMekabelOpenedState.main.rows.push(likut);
@@ -2458,6 +2457,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 									if (!result) return resolve();
 
 									const { definition, likutRow } = result;
+									console.log(123);
 									const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({
 										barcode: barcodeScan,
 										productWithBarcodeDefinitions: [definition],
@@ -2466,6 +2466,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 									});
 
 									if (this._likut.hasLikutCheckTotalQuantity && scanItem && !this.isLikutMekabel) {
+										console.log(1);
 										// check total ordered vs all quantity and ask user if to confirm if the quantity is over the total ordered
 										// without mekabel
 										const line = this._likut.likutOpenedNewRoutesState.sub.find(row => this._likutScan.isScanForTask(scanItem, row));
@@ -2498,11 +2499,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 						checkboxStateDictionary: this.checkboxState,
 					});
 					if (this._likut.hasLikutCheckTotalQuantity && scanItem && !this.isLikutMekabel) {
+						console.log(12);
 						// check total ordered vs all quantity and ask user if to confirm if the quantity is over the total ordered
 						// without mekabel
 						const line = this._likut.likutOpenedNewRoutesState.sub.find(row => this._likutScan.isScanForTask(scanItem, row));
+						console.log(line);
 
-						if (this._likutScan.handleShouldConfirmQuantityForTask(line)) {
+						if (this._likutScan.handleShouldConfirmQuantityForTask(line) && line.LStatus !== '5') {
 							// ask user if to confirm the quantity
 							const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(`נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`);
 							if (!confirmation) {
