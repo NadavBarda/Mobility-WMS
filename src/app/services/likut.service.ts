@@ -819,6 +819,7 @@ export class LikutService {
 	}
 
 	getLineIdentifier(line: LikutSubSQL | LikutProductDisplayNewRoute | LikutKabalaSubSQL) {
+		console.log(line);
 		if ('likut' in line) return `${line.likut.TeudaNum}${line.likut.TeudaLineNum}`;
 		return `${line.TeudaNum}-${line.TeudaLineNum}`;
 	}
@@ -909,10 +910,20 @@ export class LikutService {
 	}
 
 	addMekabelWarehouseControl(likut: LikutKabalaSubSQL) {
+		console.log(likut);
 		const identifier = this.getLineIdentifier(likut);
+		console.log(identifier);
 		this.likutWarehouseFormGroup.addControl(identifier, this.fb.control(null));
 	}
 
+	/*************  ✨ Codeium Command ⭐  *************/
+	/**
+	 * Updates the currently selected Sfira warehouse.
+	 *
+	 * @param warehouse The MekabelWarehouse to set as the selected warehouse.
+	 */
+
+	/******  4f44cd8e-82f1-456d-8cdf-f43bdfeee523  *******/
 	updateSfiraWarehouseSelected(warehouse: MekabelWarehouse) {
 		this.sfiraWarehouseSelected$.next(warehouse);
 	}

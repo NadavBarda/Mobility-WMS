@@ -70,6 +70,11 @@
 	padding: 0 clamp(10px, 3vw, 30px);
 }
 
+.main-content_absolute {
+	position: absolute !important;
+	top: 120px;
+}
+
 .lines-wrapper {
 	display: grid;
 	gap: 1.5rem;

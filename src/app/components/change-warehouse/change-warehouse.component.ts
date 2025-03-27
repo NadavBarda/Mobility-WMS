@@ -2437,7 +2437,9 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
 	handleAddNewProductToTaskForMekabel(product: AllProducts) {
 		const likutDisplay = this.handleGenerateLikutMekabelDisplayFromAllProducts(product);
+		console.log(likutDisplay);
 		const { likut } = likutDisplay;
+		console.log(likut);
 
 		this._likut.likutMekabelOpenedState.main.rows.push(likut);
 
@@ -2471,6 +2473,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 	}
 
 	handleGenerateLikutMekabelDisplayFromAllProducts(product: AllProducts): LikutMekabelDisplay {
+		console.log(product);
 		const likut = {
 			Barcode: product.ItemBarcode,
 			DiscountOut: 0,
@@ -2501,6 +2504,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 			TeudaType: this._likut.likutMekabelOpenedState.main.doctype.num,
 			Warehouse: this._likut.likutMekabelOpenedState.main.warehouse.id,
 		} as LikutKabalaSubSQL;
+		console.log(likut);
+		console.log(this._likut.getLineIdentifier(likut));
 		return {
 			opened: true,
 			likut,

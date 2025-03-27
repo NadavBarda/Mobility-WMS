@@ -1128,5 +1128,6 @@ function updateTaskCallbacks(resolve: (value: boolean | PromiseLike<boolean>) =>
 	};
 }
 function getStartingAssignmentTasksArray<T>(array: Array<AssignmentUsers>): AgentWithTasks<T>[] {
+	console.log(array.map(agent => ({ name: agent.UserName, agentID: agent.AgentID, tasks: [] })));
 	return array.map(agent => ({ name: agent.UserName, agentID: agent.AgentID, tasks: [] }));
 }
