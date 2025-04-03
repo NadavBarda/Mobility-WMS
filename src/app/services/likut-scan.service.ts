@@ -628,6 +628,9 @@ export class LikutScanService {
 		let res = '';
 		if (TokefYear) {
 			res += `${barcode.slice(TokefYear - 1, TokefYear - 1 + (YearSegment || 0))}`;
+			if (YearSegment == 2) {
+				res = '20' + res;
+			}
 		}
 		if (TokefMonth) {
 			res += `-${barcode.slice(TokefMonth - 1, TokefMonth + 1)}`;
