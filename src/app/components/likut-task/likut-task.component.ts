@@ -432,6 +432,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	totalQ;
 	async ngOnInit() {
+		console.log(this._likut.getCurrentTeudaType());
 		let products: any = localStorage.getItem('AllProducts') || '';
 		products = JSON.parse(decompress(products)) as Product2[] | '';
 		console.log(products);
@@ -2281,6 +2282,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	handleAddNewProductToTaskForMekabel(product: AllProducts) {
 		const likutDisplay = this.handleGenerateLikutMekabelDisplayFromAllProducts(product);
+		console.log(likutDisplay);
 		const { likut } = likutDisplay;
 
 		this._likut.likutMekabelOpenedState.main.rows.push(likut);

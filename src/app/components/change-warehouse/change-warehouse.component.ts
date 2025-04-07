@@ -286,7 +286,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 	isTrucks$ = this.pageMode$.pipe(map(page => page.includes('truck')));
 	isEditQuantityPopupShown$ = new BehaviorSubject(false);
 	isNormalPopupShown$ = this.isEditQuantityPopupShown$.pipe(map(value => value && !this.isLikutMekabel));
-	isLikutMekabelPopupShown$ = this.isEditQuantityPopupShown$.pipe(map(value => value && this.isLikutMekabel));
+	isLikutMekabelPopupShown$ = this.isEditQuantityPopupShown$.pipe(map(value => value));
 
 	likutMekabelDisplay$ = new BehaviorSubject<LikutMekabelDisplay[]>([]);
 
@@ -347,7 +347,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
 	isLocal = !environment.production;
 
-	isLikut = location.pathname.includes('likut');
+	// isLikut = location.pathname.includes('likut');
+	isLikut = false;
 	isLikutMekabel = location.pathname.includes('mekabel');
 	isTruckLoading = location.pathname.includes('truck-loading');
 	isTruckDistribution = location.pathname.includes('truck-distribution');
@@ -588,10 +589,17 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
 	totalQ;
 	async ngOnInit() {
+		console.log(this._likut.getCurrentTeudaType());
 		let products: any = localStorage.getItem('AllProducts') || '';
 		products = JSON.parse(decompress(products)) as Product2[] | '';
 		console.log(products);
-		// console.log(this.productDisplay$.subscribe(value => console.log(value)));
+		const warehouses = localStorage.getItem('LikutMekabelWarehouses');
+		if (!warehouses) {
+			alert('לא נמצאו מחסנים');
+			return;
+		}
+		this._likut.likutMekabelWarehouses$.next(JSON.parse(decompress(warehouses)));
+		console.log(this.productDisplay$.subscribe(value => console.log(value)));
 		// console.log(this.totalScanQuantityForCurrentItem$.subscribe(value => console.log(value)));
 
 		// console.log('prod: ' + this.handleGenerateLikutMekabelDisplayFromAllProducts(products));
@@ -653,10 +661,10 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
 		this.resolveQuantityTypesParametersFromCustomerInformation();
 
-		if (this.isLikut) {
-			const mode: Parameters<typeof this.populateCheckboxState>[0] = this.isLikutMekabel ? 'likutMekabel' : 'likutNewRoutes';
-			this.populateCheckboxState(mode);
-		}
+		// if (this.isLikut) {
+		// 	const mode: Parameters<typeof this.populateCheckboxState>[0] = this.isLikutMekabel ? 'likutMekabel' : 'likutNewRoutes';
+		// 	this.populateCheckboxState(mode);
+		// }
 
 		// if (this.isTruckDistribution) {
 		// 	this.getOrSetDisplayTask('get');
@@ -1100,6 +1108,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 	}
 
 	handleLikutMekabelPopupOpen(task: LikutMekabelDisplay) {
+		console.log(123456);
 		task.opened = true;
 		this.currentlyEdittedTaskLikutMekabel = task;
 		this.currentlyEdittedLikutMekabelTask$.next(task);
@@ -2400,6 +2409,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
 	handleRouteSelectNewProductForMekabelOrMelaket(e: MatAutocompleteSelectedEvent) {
 		if (this.isNewTask) {
+			console.log(e);
 			this.handleSelectNewProductForMekabel(e);
 			return;
 		}
@@ -2408,22 +2418,28 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 	}
 
 	handleSelectNewProductForMelaket(e: MatAutocompleteSelectedEvent) {
+		console.log(e.option.value);
 		const addedItem = this.handleAddNewProductToTaskForMelaket(e.option.value);
 		this.handleAddSelectedProductForMelaket(addedItem);
 		this.refreshBarcodeDefinitions();
 	}
 
 	handleSelectNewProductForMekabel(e: MatAutocompleteSelectedEvent) {
+		console.log(e.option.value);
 		const addedItem = this.handleAddNewProductToTaskForMekabel(e.option.value);
+		console.log(addedItem);
 		this.handleAddSelectedProductForMekabel(addedItem);
 		this.refreshBarcodeDefinitions();
 	}
 
 	handleAddSelectedProductForMekabel(product: LikutMekabelDisplay, options: { skipPopup: boolean } = { skipPopup: false }) {
+		console.log(this.productsAlreadyAddedSet);
 		this.productsAlreadyAddedSet.add(product.likut.ProductId);
+		console.log(this.productsAlreadyAddedSet);
 		this._likut.addMekabelWarehouseControl(product.likut);
 		this.isAddNewProductForMekabelPopupOpen$.next(false);
 		this.addProductFormControl.reset();
+		options.skipPopup = false;
 		if (options.skipPopup) return;
 		this.handleLikutMekabelPopupOpen(product);
 	}
@@ -2436,14 +2452,17 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 	}
 
 	handleAddNewProductToTaskForMekabel(product: AllProducts) {
+		console.log(product);
 		const likutDisplay = this.handleGenerateLikutMekabelDisplayFromAllProducts(product);
 		console.log(likutDisplay);
 		const { likut } = likutDisplay;
 		console.log(likut);
 
-		this._likut.likutMekabelOpenedState.main.rows.push(likut);
+		this._likut.likutWarehouseMove.main.rows.push(likut);
+		console.log(this._likut.likutWarehouseMove);
 
 		this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value, { likut, taskIdentifier: this._likut.getLineIdentifier(likut) }]);
+		console.log(likutDisplay);
 		return likutDisplay;
 	}
 
@@ -2472,7 +2491,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handleGenerateLikutMekabelDisplayFromAllProducts(product: AllProducts): LikutMekabelDisplay {
+	handleGenerateLikutMekabelDisplayFromAllProducts(product: AllProducts) {
 		console.log(product);
 		const likut = {
 			Barcode: product.ItemBarcode,
@@ -2501,7 +2520,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 			TeudaLineNum: this._likut.likutMekabelOpenedState.main.rows.length + 1,
 			TeudaPackQty: 0,
 			TeudaQty: 0,
-			TeudaType: this._likut.likutMekabelOpenedState.main.doctype.num,
+			TeudaType: 123,
+			// TeudaType: this._likut.likutMekabelOpenedState.main.doctype.num,
 			Warehouse: this._likut.likutMekabelOpenedState.main.warehouse.id,
 		} as LikutKabalaSubSQL;
 		console.log(likut);

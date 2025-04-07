@@ -66,6 +66,7 @@ export const adminToHebrewName = {
 } as const;
 
 export const DEFAULT_DOCTYPE_MEKABEL = { num: 11, name: 'קבלה למחסן' } as const;
+export const DEFAULT_DOCTYPE_MOVE = { num: 56, name: 'העברה למחסן' } as const;
 
 type LikutMekabelOpened = {
 	main: LikutMekabelDisplay;
@@ -108,6 +109,33 @@ export class LikutService {
 			refrenceNumber: '',
 		},
 		extras: { signature: '', image: '', name: '', remark: '' },
+	};
+
+	likutWarehouseMove = {
+		main: {
+			MoveNum: '',
+			DocType: { num: null, name: '' },
+			MoveCreateDate: '',
+			UserID: '',
+			WarehouseID: '',
+			Status: '',
+			Count: '',
+			ClientId: '',
+			rows: [],
+		},
+		sub: {
+			MoveId: '', //should get the id from the main
+			LineNum: '',
+			MoveNum: '',
+			DocType: '',
+			QTY: '',
+			PackOTY: '',
+			WarehouseFronID: '',
+			WerehouseToID: '',
+			EiturFrom: '',
+			EiturTo: '',
+			Count: '',
+		},
 	};
 
 	barcodeForScan$ = new BehaviorSubject<string>('');
@@ -712,8 +740,37 @@ export class LikutService {
 		const boolean = this.updateOpenMekabelTaskWithSupplierAndWarehouse(result);
 
 		if (boolean) {
+			console.log(this.likutMekabelOpenedState);
 			this.router.navigate(['likut', 'tasks', 'mekabel'], { queryParams: { new: true } });
 		}
+	}
+
+	async routeToChangWarehouse(result) {
+		console.log('tali');
+		console.log(result);
+		// this.updateOpenMekabelTaskWithWarehouseOnly(result);
+		const boolean = await this.updateOpenMekabelTaskWithWarehouseOnly(result);
+		if (boolean) {
+			console.log(this.likutWarehouseMove);
+			this.router.navigate(['likut', 'tasks', 'warehouse']);
+		}
+	}
+
+	private updateOpenMekabelTaskWithWarehouseOnly(result) {
+		// const { warehouse } = result;
+		console.log(result);
+		console.log(result.WarehouseID);
+
+		this.likutWarehouseMove = {
+			main: {
+				...this.likutWarehouseMove.main,
+				WarehouseID: result.WarehouseID,
+				DocType: { ...DEFAULT_DOCTYPE_MOVE },
+			},
+			sub: this.likutWarehouseMove.sub,
+		};
+
+		return true;
 	}
 
 	private updateOpenMekabelTaskWithSupplierAndWarehouse(result: NewLikutMekabelWarehouseFormResult) {

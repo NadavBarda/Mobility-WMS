@@ -43,7 +43,7 @@
 			<div class="content">
 				<div class="header__block row">
 					<button class="header__box" *ngIf="_ss.OrderInProcess === false" (click)="moveToFinishTask()">
-						<!-- <img class="finish-likut" [src]="isTruckLoading || isTruckDistribution ? '/assets/images/delivery23.svg' : '/assets/images/edit-document.png'" alt="finish likut" tabindex="0" /> -->
+						<img class="finish-likut" [src]="isTruckLoading || isTruckDistribution ? '/assets/images/delivery23.svg' : '/assets/images/edit-document.png'" alt="finish likut" tabindex="0" />
 					</button>
 
 					<!-- Search line option keyup start  and main manu 0-->
@@ -149,7 +149,8 @@
 				<!-- Current hacky solution is just added overhead -->
 				<cdk-virtual-scroll-viewport [itemSize]="inlineItemSize" minBufferPx="99999" maxBufferPx="99999" class="example-viewport" style="direction: rtl">
 					<div class="order-product order-product_inline">
-						<ng-container *ngIf="isTrucks$ | async; else likutNewRoutesBlock">
+						<ng-container>
+							<!-- <div>tali</div> -->
 							<div
 								class="order-product__item"
 								[ngClass]="{
@@ -991,7 +992,7 @@
 								</div>
 							</div>
 						</div>
-						<form [formGroup]="_likut.likutWarehouseFormGroup" *ngIf="isLikutMekabel" style="margin-top: 20px">
+						<form [formGroup]="_likut.likutWarehouseFormGroup" style="margin-top: 20px">
 							<mat-form-field dir="rtl" style="text-align: start; width: 100%">
 								<mat-select placeholder="מחסן" [formControlName]="currentlyEdittedTaskLikutMekabel.taskIdentifier">
 									<mat-option [value]="null"> ללא </mat-option>

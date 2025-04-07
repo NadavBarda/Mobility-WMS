@@ -445,7 +445,7 @@ const routes: Routes = [
 	//t
 	{ path: 'temporary-password', component: PasswordForBypassComponent },
 	{ path: 'tests', component: BarcodeReaderComponent },
-	{ path: 'change-warehouse', component: ChangeWarehouseComponent },
+	{ path: 'likut/tasks/warehouse', component: ChangeWarehouseComponent },
 	{ path: 'teuda', component: TeudaComponent, canActivate: [CanEnterPageGuard], canDeactivate: [CanLeaveTeudaPageGuard], title: `${HOST} - Teuda` },
 	{
 		path: 'teudot-for-confirm',

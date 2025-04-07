@@ -48,6 +48,7 @@ import { FormattedLog } from '@utils/FormattedConsole';
 import { ClientService } from '@services/client.service';
 import { ScanDialogComponent } from '@components/scan-dialog/scan-dialog.component';
 import { WarehouseDialogComponent } from '@components/warehouse-dialog/warehouse-dialog.component';
+import { copyStringIntoBuffer } from 'pdf-lib';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -1178,6 +1179,15 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	openWarehousePopup() {
-		this.dialog.open(WarehouseDialogComponent);
+		console.log('qq');
+		const dialogRef = this.dialog.open(WarehouseDialogComponent);
+
+		dialogRef
+			.afterClosed()
+			.pipe(takeUntil(this.destroy$))
+			.subscribe(result => {
+				console.log(result);
+				this._likut.routeToChangWarehouse(result);
+			});
 	}
 }
