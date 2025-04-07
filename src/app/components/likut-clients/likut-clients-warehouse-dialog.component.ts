@@ -80,6 +80,7 @@ export class LikutClientsWarehouseDialogComponent implements OnInit {
 		this.onlyWarehouse = this.data?.onlyWarehouse ?? false;
 		if (!this.onlyWarehouse) {
 			const clients = localStorage.getItem('AllClients');
+			// this.form.controls.supplier?.setValidators([Validators.required]);
 
 			if (!clients) {
 				alert('יש לעדכן נתונים כדי להציג לקוחות');
