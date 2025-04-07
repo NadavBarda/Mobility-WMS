@@ -221,6 +221,7 @@ export function genericSearchingFunction<T extends Record<K, string | number | D
  * // => [{name: 'Red Apple', description:'A tasty fruit'}, {name:'Red Shiny PrApple', description: 'A shiny red fruit'}]
  */
 export function genericSearchingFunctionWithoutNullChecks<T, K extends keyof T>(input: string, arrayToSearch: T[], valuesToSearch: K[], sliceLength = 50): T[] {
+	console.log(123456);
 	if (!arrayToSearch?.length) return arrayToSearch;
 	const inputLength = input.length || 0;
 
@@ -250,6 +251,7 @@ export function genericSearchingFunctionWithoutNullChecks<T, K extends keyof T>(
 			finalArray.push(arrayToSearch[i]);
 		}
 	}
+	console.log('finalArray ' + finalArray);
 
 	return finalArray.slice(0, sliceLength);
 }

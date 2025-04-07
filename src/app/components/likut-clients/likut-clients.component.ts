@@ -224,7 +224,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	@ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
 	async ngOnInit() {
-		console.log('i am here');
 		this._likut.filterFormControl.setValue(this._likut.filterFormControl.value);
 		this.resolvePageMode();
 
@@ -1141,6 +1140,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	refreshSubject(
 		type: 'truckLoadingDisplay' | 'truckLoadingTotals' | 'truckDistributionDisplay' | 'truckDistributionTotals' | 'teudotNewRouteDisplay' | 'totalLikutNewRoute' | 'teudotMekabelDisplay',
 	) {
+		// if (type === 'totalLikutNewRoute') {
 		if (type === 'teudotNewRouteDisplay' || type === 'totalLikutNewRoute') {
 			this.handleRefreshLikutSubjectsWithNewRoutes(type);
 			return;
@@ -1155,8 +1155,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			this.handleRefreshTruckDistributionSubjects(type);
 		}
 
+		// if (type === 'teudotMekabelDisplay' || type === 'teudotNewRouteDisplay') {
 		if (type === 'teudotMekabelDisplay') {
-			this.handleRefreshLikutMekabelSubjects('teudotMekabelDisplay');
+			this.handleRefreshLikutMekabelSubjects(type);
 		}
 	}
 
@@ -1227,7 +1228,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			return;
 		}
 	}
-	handleRefreshLikutMekabelSubjects(type: 'teudotMekabelDisplay') {
+	handleRefreshLikutMekabelSubjects(type) {
 		const values: LikutMekabelDisplay[] = Object.entries(this.allTeudotLikutMekabelObject$.value).map(([teudanum, teudot]) => {
 			const innerValues = Object.values(teudot),
 				firstTeuda = innerValues[0],
@@ -1255,7 +1256,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 			return finalValues;
 		});
 
-		if (type === 'teudotMekabelDisplay') {
+		if (type === 'teudotMekabelDisplay' || type === 'teudotNewRouteDisplay') {
 			const clientSearchValue: string = this.form.controls.ClientSearch.value?.toLowerCase?.();
 			const len = clientSearchValue?.length;
 			const clients = !len
@@ -1968,6 +1969,9 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 		if (this.isTruckDistribution) {
 			this.refreshSubject('truckDistributionDisplay');
 			return;
+		}
+		if (this.isLikutKabalaReturn || this.isLikutMekabel) {
+			this.refreshSubject('teudotMekabelDisplay');
 		}
 		this.refreshSubject('teudotNewRouteDisplay');
 	}
