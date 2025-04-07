@@ -17,6 +17,7 @@ import {
 	LikutProductBarcode,
 	LikutProductBarcodePayload,
 	LikutProductBarcodeWithDefinition,
+	LikutQuantityTypes,
 	LikutScanParameterKeys,
 	LikutSubSQL,
 	scanHistoryOriginSource,
@@ -72,6 +73,8 @@ export class LikutScanService {
 			}, {} as Record<string, LikutBarcodeScanItem[]>),
 		),
 	);
+
+	totalPacksScanned$ = this.likutBarcodeScans$.pipe(map(scans => scans.reduce((acc, scan) => acc + scan.packQty, 0)));
 
 	filterScansBy$ = new BehaviorSubject<string | null>(null);
 	likutBarcodeScansDisplay$ = combineLatest([this.likutBarcodeScans$, this.filterScansBy$]).pipe(
@@ -139,6 +142,7 @@ export class LikutScanService {
 	}
 	//likut-scan
 	extendLikutFinishBodyWithScanTable(likutBody: LikutFinishBodyNewRoutes[]) {
+		const isLikutScansActive = this._likut.hasScannerBehavior;
 		const scans = this.likutBarcodeScans$.value;
 		const scanTable = scans.map((scan): LikutFinishBodyNewRoutes => {
 			const { productId, qty, packQty, tokef, packageSug, packId, rowId, eitur, teudanum, scanNum, timestamp, originalBarcode, source } = scan;
@@ -168,6 +172,26 @@ export class LikutScanService {
 			const scansForLine = (scanTable as LikutFinishBodyNewRoutesScansTable[]).filter(scan => String(scan.RowId) === String(TeudaLineNum) && scan.DocId === TeudaNum);
 			const quantity = scansForLine.reduce((acc, scan) => acc + scan.QTY, 0);
 			const packs = scansForLine.reduce((acc, scan) => acc + scan.PackQTY, 0);
+			if (isLikutScansActive && (subLine.LikutQty || subLine.LikutPackQty)) {
+				scanTable.push({
+					DocId: TeudaNum,
+					PackageSug: null,
+					ProductId: subLine.ProductId,
+					RowId: String(subLine.TeudaLineNum),
+					Tokef: null,
+					PackQTY: subLine.LikutPackQty,
+					QTY: subLine.LikutQty,
+					ScanNum: scansForLine.length + 1,
+					ScanTime: new Date(),
+					table: 'scans',
+					PackID: null,
+					TeudaNum,
+					TeudaType: 1,
+					Eitur: null,
+					Source: scanHistoryOriginSource.beforeSend_translatedQuantity,
+					OriginalBarcode: null,
+				});
+			}
 			subLine.LikutQty += quantity;
 			subLine.LikutPackQty += packs;
 		}
@@ -203,6 +227,26 @@ export class LikutScanService {
 			const scansForLine = (scanTable as LikutFinishBodyNewRoutesScansTable[]).filter(scan => String(scan.RowId) === String(TeudaLineNum) && scan.DocId === TeudaNum);
 			const quantity = scansForLine.reduce((acc, scan) => acc + scan.QTY, 0);
 			const packs = scansForLine.reduce((acc, scan) => acc + scan.PackQTY, 0);
+			if (subLine.TeudaQtyKabala || subLine.TeudaPackQtyKabala) {
+				scanTable.push({
+					DocId: TeudaNum,
+					PackageSug: null,
+					ProductId: subLine.ProductId,
+					RowId: String(subLine.TeudaLineNum),
+					Tokef: null,
+					PackQTY: subLine.TeudaPackQtyKabala,
+					QTY: subLine.TeudaQtyKabala,
+					ScanNum: scansForLine.length + 1,
+					ScanTime: new Date(),
+					table: 'scans',
+					PackID: null,
+					TeudaNum,
+					TeudaType: 1,
+					Eitur: subLine.Eitur,
+					Source: scanHistoryOriginSource.beforeSend_translatedQuantity,
+					OriginalBarcode: null,
+				} as T);
+			}
 			subLine.TeudaQtyKabala += quantity;
 			subLine.TeudaPackQtyKabala += packs;
 		}
@@ -285,12 +329,18 @@ export class LikutScanService {
 		});
 	}
 
-	handleOpenManuallyAddScanPopup(task: LikutSubSQL | LikutKabalaSubSQL) {
+	handleOpenManuallyAddScanPopup(task: LikutSubSQL | LikutKabalaSubSQL, isSurface?: boolean) {
 		this.dialog.open(LikutTaskManuallyAddScanComponent, {
 			width: '100%',
 			maxWidth: 'unset',
-			data: task,
+			data: { likut: task, isSurface: isSurface },
 		});
+	}
+
+	private amountOfPack = new BehaviorSubject<number>(0);
+	amountOfPack$ = this.amountOfPack.asObservable();
+	updateQForLine(amount: number) {
+		this.amountOfPack.next(amount);
 	}
 
 	refreshFilter(task: LikutSubSQL | LikutKabalaSubSQL) {
@@ -365,6 +415,7 @@ export class LikutScanService {
 
 			this.validatePackageIDDuplication(scanInfo);
 			this.likutBarcodeScans$.next([scanInfo, ...this.likutBarcodeScans$.value]);
+			console.log('scanInfo ' + JSON.stringify(scanInfo));
 			return scanInfo;
 		} catch (error) {
 			if (error instanceof ValidationError) {
@@ -404,7 +455,7 @@ export class LikutScanService {
 
 	translateBarcodeToScanInfo(payload: { barcode: string; source: ScanHistoryOriginSource; definition: LikutBarcodeDefinition; barcodeToProduct: LikutProductBarcode }): LikutBarcodeScanItem {
 		const { barcode, definition, barcodeToProduct, source } = payload;
-		const { ProductId } = barcodeToProduct;
+		const { ProductId, RowID } = barcodeToProduct;
 		const { PackageSug, QtyDot, QtyLen, QtyLoc, PackQTY } = definition;
 
 		let quantity = this.barcodeToQuantity({ barcode, location: QtyLoc, length: QtyLen, dot: QtyDot });
@@ -414,6 +465,10 @@ export class LikutScanService {
 			quantity = barcodeToProduct.QTYDefault;
 		}
 		if (barcodeToProduct.QTYPackDefault) {
+			packQuantity = barcodeToProduct.QTYPackDefault;
+		}
+
+		if (barcodeToProduct.QTYDefault === 1) {
 			packQuantity = barcodeToProduct.QTYPackDefault;
 		}
 
@@ -428,6 +483,7 @@ export class LikutScanService {
 		const scanNum = this.likutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
 
 		const packId = this.barcodeToPackId({ barcode, definition });
+		const needsManualQTY = this.needsManualInsertOfQuantity(definition);
 
 		const scanItem: LikutBarcodeScanItem = {
 			packQty: packQuantity,
@@ -444,6 +500,7 @@ export class LikutScanService {
 			uuid: v4(),
 			source,
 			originalBarcode: barcode,
+			needsManualQTY,
 		};
 		let rowId: string, teudanum: string;
 
@@ -593,7 +650,25 @@ export class LikutScanService {
 		return sliced ? Number(sliced) : null;
 	}
 
-	addCustomBarcodeScan({ task, quantity, source, barcode }: { task: LikutSubSQL | LikutKabalaSubSQL; quantity: number; source: ScanHistoryOriginSource; barcode: string }) {
+	needsManualInsertOfQuantity(definition: LikutBarcodeDefinition) {
+		return definition.ManualQTY === '1';
+	}
+
+	addCustomBarcodeScan({
+		task,
+		quantity,
+		source,
+		barcode,
+		isSurface,
+		packSum,
+	}: {
+		task: LikutSubSQL | LikutKabalaSubSQL;
+		quantity: number;
+		source: ScanHistoryOriginSource;
+		barcode: string;
+		isSurface?: boolean;
+		packSum?: number;
+	}): LikutBarcodeScanItem {
 		const { ProductId, TeudaNum, TeudaLineNum, Eitur } = task;
 		const scanNum = this.likutBarcodeScans$.value.filter(scan => scan.productId === ProductId).length + 1;
 		const timestamp = Date.now();
@@ -603,9 +678,9 @@ export class LikutScanService {
 
 		const scanItem: LikutBarcodeScanItem = {
 			teudanum,
-			packQty: 1,
+			packQty: isSurface ? packSum : 1,
 			tokef: null,
-			packageSug: null,
+			packageSug: isSurface ? 3 : null,
 			packId: null,
 			productId: ProductId,
 			qty: quantity,
@@ -616,8 +691,15 @@ export class LikutScanService {
 			uuid: v4(),
 			source,
 			originalBarcode: barcode,
+			needsManualQTY: false,
 		};
 
+		this.likutBarcodeScans$.next([scanItem, ...this.likutBarcodeScans$.value]);
+
+		return scanItem;
+	}
+
+	manuallyAddScanItem(scanItem: LikutBarcodeScanItem) {
 		this.likutBarcodeScans$.next([scanItem, ...this.likutBarcodeScans$.value]);
 	}
 
@@ -646,6 +728,49 @@ export class LikutScanService {
 
 	isScanForTask(scan: LikutBarcodeScanItem, task: LikutSubSQL | LikutKabalaSubSQL): boolean {
 		return this.getScanIdentifierForTask(scan) === this.getTaskIdentifierForScan(task);
+	}
+
+	getAllScansForTask(task: LikutSubSQL | LikutKabalaSubSQL): LikutBarcodeScanItem[] {
+		const key = this.getTaskIdentifierForScan(task);
+		return this.likutBarcodeScans$.value.filter(scan => this.getScanIdentifierForTask(scan) === key);
+	}
+
+	getTotalQuantityScannedForLine(task: LikutSubSQL | LikutKabalaSubSQL, customWeightType?: LikutQuantityTypes | string): number {
+		const scans = this.getAllScansForTask(task);
+		const weightType = customWeightType ?? this._likut.hasLikutCheckTotalQuantity;
+		if (!weightType) return 0;
+		const typeToCheck = weightType === 'quantity' ? 'qty' : 'packQty';
+		return scans.reduce((acc, scan) => acc + scan[typeToCheck], 0);
+	}
+
+	getTotalCollectedQuantityForRows(rows: (LikutSubSQL | LikutKabalaSubSQL)[]): number {
+		// prettier-ignore
+		return rows.reduce(
+			(acc, row) =>
+				acc +
+				['pack', 'quantity'].reduce(
+					(acc, type: LikutQuantityTypes) => acc
+					+ this._likut.getTotalQuantityForTaskLine_Collected_BothModes(row, type)
+					+ this.getTotalQuantityScannedForLine(row, type),
+					0,
+				),
+			0,
+		);
+	}
+
+	getTotalCollected(task: LikutSubSQL | LikutKabalaSubSQL, customCollected = 0, type?: string): number {
+		let totalCollected = customCollected || this._likut.getTotalQuantityForTaskLine_Collected(task, type);
+		totalCollected += this.getTotalQuantityScannedForLine(task, type);
+		// task.LikutPackQty;
+		return totalCollected;
+	}
+
+	handleShouldConfirmQuantityForTask(task: LikutSubSQL | LikutKabalaSubSQL, customCollected = 0): boolean {
+		const totalOrdered = this._likut.getTotalQuantityForTaskLine_Ordered(task);
+		console.log(totalOrdered);
+		let totalCollected = customCollected || this._likut.getTotalQuantityForTaskLine_Collected(task);
+		totalCollected += this.getTotalQuantityScannedForLine(task);
+		return totalCollected > totalOrdered;
 	}
 
 	getTaskIdentifierForScan(task: LikutSubSQL | LikutKabalaSubSQL): string {

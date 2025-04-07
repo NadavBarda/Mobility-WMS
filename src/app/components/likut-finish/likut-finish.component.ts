@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild, ElementRef, inj
 import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { BehaviorSubject, combineLatest, map, Observable, Subject, Subscription } from 'rxjs';
+import { BehaviorSubject, combineLatest, map, Observable, of, Subject, Subscription, switchMap } from 'rxjs';
 import { OnlineStatusService } from 'src/app/services/online-status.service';
 import { UtilService } from 'src/app/services/util.service';
 import { Time } from 'src/app/Utility/constants';
@@ -42,12 +42,12 @@ type LikutFinishForm = FormGroup<{
 })
 export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	_likutScan = inject(LikutScanService);
+	private _online = inject(OnlineStatusService);
 	private _alert = inject(AlertService);
 	constructor(
 		private router: Router,
 		private _fb: FormBuilder,
 		public _ss: StoreService,
-		public _online: OnlineStatusService,
 		public _likut: LikutService,
 		public _text: TextService,
 		public _truckLoading: TruckLoadingService,
@@ -61,6 +61,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	totalQuantities = 0;
 	totalLinesProducts = 0;
+	totalPacks = 0;
 
 	windowWidth = innerWidth;
 
@@ -83,6 +84,17 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	});
 
 	pageMode$ = new BehaviorSubject<SubAppModes>(location.pathname.split('/')[1] as SubAppModes);
+
+	isOnline$ = this.pageMode$.pipe(
+		switchMap(mode => {
+			switch (mode) {
+				case 'truck-distribution':
+					return this._online.isOnline$;
+				default:
+					return of(true);
+			}
+		}),
+	);
 
 	long = '0';
 
@@ -114,7 +126,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 	isNewTask = this._acr.snapshot.queryParams['new'] === 'true';
 	isLikutSfira = location.pathname.includes('sfira');
 
-	isLikutScannerActive = this.isLikut && this._likut.hasScannerBehavior;
+	isLikutScannerActive = this.isLikut && this._likut.hasScannerBehavior && !this._likut.isCheckerAgent;
 
 	isLikutMekabelOrderTeudaType = this.isLikutMekabel && this._likut.isKabalaTeudaTypeOrder(this._likut.getCurrentTeudaType());
 	isLikutMekabelReturnTeudaType = this.isLikutMekabel && this._likut.isKabalaTeudaTypeReturn(this._likut.getCurrentTeudaType());
@@ -127,6 +139,9 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	generatedTaskID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
 	imageArray = new Array(this._truckLoading.howManyPicturesCanAttach).fill(1).map((_, i) => i + 1);
+	maxImages = +this._truckLoading.howManyPicturesCanAttach;
+	imagePrefix = '';
+	uploadImageToServerTruckDistributionCallback = (file: File) => this._truckDistribution.uploadImageToServer(file);
 
 	isMismatchedQuantityPopupOpen$ = new BehaviorSubject(false);
 
@@ -256,6 +271,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				}
 			}
 		}
+
+		this.handleImagePrefix();
 	}
 
 	ngAfterViewInit(): void {
@@ -285,9 +302,11 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	async handlePopulateInfo() {
 		this.totalQuantities += this._likutScan.likutBarcodeScans$.value.reduce((p, c) => p + +(c.qty || 0), 0);
+		this.totalPacks += this._likutScan.likutBarcodeScans$.value.reduce((p, c) => p + +(c.packQty || 0), 0);
 
 		if (this.isTruckLoading) {
 			this.totalQuantities += this._truckLoading.truckLoadOpened.sub.reduce((p, c) => p + +(c.Quantity || 0) + +(c.PackQTY || 0), 0);
+			this.totalPacks += this._truckLoading.truckLoadOpened.sub.reduce((p, c) => p + +(c.PackQTY || 0), 0);
 			this.totalLinesProducts = this._truckLoading.truckLoadOpened.sub.length;
 			this.clientName = this._truckLoading.truckLoadOpened.task.clientName;
 			this.taskStatus = this._truckLoading.truckLoadOpened.task.status;
@@ -341,6 +360,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			}
 			const { sub, task } = this._truckDistribution.truckDistributionOpened;
 			this.totalQuantities += sub.reduce((p, c) => p + +(c.PODPackQTY || 0) + +(c.PODQuantity || 0), 0);
+			this.totalPacks += sub.reduce((p, c) => p + +(c.PODPackQTY || 0), 0);
 			this.totalLinesProducts = sub.length;
 			this.clientName = task.clientName;
 			this.taskStatus = task.status;
@@ -387,6 +407,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
 		if (this.isLikutMekabel) {
 			this.totalQuantities += this._likut.likutMekabelOpenedState.main.rows.reduce((p, c) => p + +(c.TeudaQtyKabala || 0) + +(c.TeudaPackQtyKabala * c.ItemPack || 0), 0);
+			this.totalPacks += this._likut.likutMekabelOpenedState.main.rows.reduce((p, c) => p + +(c.TeudaPackQtyKabala || 0), 0);
 			this.totalLinesProducts = this._likut.likutMekabelOpenedState.main.totalRow;
 			if (this.isNewTask) {
 				this.totalLinesProducts = this._likut.likutMekabelOpenedState.main.rows.length;
@@ -397,6 +418,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		}
 
 		this.totalQuantities += this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => p + +(c.LikutQty || 0) + +(c.LikutPackQty || 0), 0);
+		this.totalPacks += this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => p + +(c.LikutPackQty || 0), 0);
 
 		this.totalLinesProducts = this._likut.likutOpenedNewRoutesState.sub.length;
 		this.clientName = this._likut.likutOpenedNewRoutesState.task.clientName;
@@ -495,7 +517,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		this.taskStatus = Math.max(Number(this.taskStatus), 1).toString();
 
 		// TODO combine method `withoutScans` and `finishPayloadBody` into one method, then simply extend body payload with scans, if included in the task
-		if (this._ss.CustomerInformation.LikutScanner === '2') {
+		if (this.isLikutScannerActive) {
 			body = this._likut.buildLikutFinishWithoutScansPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutStatus);
 			body = this._likutScan.extendLikutFinishBodyWithScanTable(body);
 		} else {
@@ -529,14 +551,14 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		if (!this.signaturePad) return;
 
 		this.isSendingOrder = true;
+		if (this.form.invalid) {
+			this.form.markAllAsTouched();
+			this.isSendingOrder = false;
+			return;
+		}
 		const { name, remarks } = this.form.value;
 
 		if (this.isNewTask) {
-			if (this.form.invalid) {
-				this.form.markAllAsTouched();
-				this.isSendingOrder = false;
-				return;
-			}
 			this.sendLikutMekabelNewTask();
 			return;
 		}
@@ -737,11 +759,20 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			Coordinates = { Coordinates: JSON.stringify(this.location) };
 		}
 
-		const images: Record<Images, string> = Object.entries(this.images).reduce((p, c) => {
-			const num = c[0][c[0].length - 1];
-			p[c[0] as Images] = `${this.generatedTaskID}-${num}.jpg`;
-			return p;
-		}, {} as Record<Images, string>);
+		const images: Record<`ImageName${1 | 2 | 3 | 4}`, string> = {
+			ImageName1: '',
+			ImageName2: '',
+			ImageName3: '',
+			ImageName4: '',
+		};
+
+		const uploadedImages = this._truckDistribution.uploadedImages$.value;
+
+		if (uploadedImages.length) {
+			for (const i in uploadedImages) {
+				images[`ImageName${+i + 1}`] = uploadedImages[i];
+			}
+		}
 
 		const taskBody: TruckDistributionFinishBody[] = Object.values(this._truckDistribution.truckDistributionOpened.task.teudot).map(task => ({
 			table: 'main',
@@ -831,6 +862,11 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			default:
 				return false;
 		}
+	}
+
+	addImageNameToUploadedImagesTruckDistribution(imageName: string) {
+		console.log(imageName);
+		this._truckDistribution.addImageToUploadedImages(imageName);
 	}
 
 	togglePDFPopup(mode = false) {
@@ -954,6 +990,13 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 		}
 
 		this.router.navigate([pathname, 'clients']);
+	}
+
+	handleImagePrefix() {
+		this.imagePrefix = this.generatedTaskID;
+		if (this.isLikutMekabel) {
+			this.imagePrefix = this._likut.likutMekabelOpenedState.main.rows[0].TeudaNum;
+		}
 	}
 
 	pipeADestroyer<T>(storeServiceMethod: Observable<T>) {

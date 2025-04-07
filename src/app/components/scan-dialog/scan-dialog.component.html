@@ -1,0 +1,14 @@
+<div style="position: relative">
+	<button mat-button class="close-btn" (click)="closeDialog()">X</button>
+	<h2 mat-dialog-title class="text-align-center" cdkFocusInitial>סרוק פריט</h2>
+</div>
+<div mat-dialog-content #dialogContent tabindex="0">
+	<div class="text-align-center" *ngIf="response">
+		<p>שם פריט: {{ response.Product_Name }}</p>
+		<p>קוד פריט: {{ response.ProductId }}</p>
+		<p>ברקוד: {{ response.ItemBarcode }}</p>
+		<p *ngIf="qty">משקל: {{ qty }}</p>
+		<p *ngIf="tokef">תוקף: {{ tokef | appDate : 'shortDate' }}</p>
+		<img *ngIf="response.ItemPicName" class="img_prod" src="{{ CustImageDomain }}/{{ response.ItemPicName }}.jpg" />
+	</div>
+</div>

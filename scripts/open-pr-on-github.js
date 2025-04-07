@@ -3,7 +3,7 @@ import 'dotenv/config';
 import https from 'node:https';
 
 const options = {
-	owner: 'RonStrauss',
+	owner: 'MobilitySoftwareSolutions',
 	repo: 'Mobility-Client',
 	token: process.env.GITHUB_TOKEN,
 	base: 'master',
@@ -56,7 +56,7 @@ async function openPullRequest(options) {
 			const prNumber = prData.number;
 
 			console.log(`Pull Request created successfully!`);
-			console.log('Link: https://github.com/RonStrauss/Mobility-Client/pull/' + prNumber);
+			console.log('Link: https://github.com/MobilitySoftwareSolutionsUser1/Mobility-Client/pull/' + prNumber);
 		});
 	});
 

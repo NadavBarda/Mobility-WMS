@@ -25,21 +25,6 @@ export type LikutFinishBodyNewRoutesSubTable = {
 	DocID?: string;
 };
 
-// export type LikutFinishBodyNewRoutes = {
-// 	TeudaNum: string;
-// 	TeudaType: number;
-// } & (LikutFinishBodyNewRoutesMainTable | LikutFinishBodyNewRoutesSubTable);
-
-// type LikutFinishBodyNewRoutesSubTable = {
-// 	table: 'sub';
-// 	ProductId: string;
-// 	LStatus: string;
-// 	LikutQty: number;
-// 	LikutPackQty: number;
-// 	LikutPrice?: number;
-// 	TeudaLineNum: number;
-// };
-
 type LikutFinishBodyNewRoutesMainTable = {
 	table: 'main';
 	LikutStatus: string;
@@ -117,6 +102,50 @@ export type LikutMainSQL = {
 	Filter?: string | null;
 	DocNum?: number | null;
 	DocType?: number | null;
+	VetStatus?: string | null;
+	VetCode?: string | null;
+};
+export type LikutMainVeterinarySQL = {
+	ID: string;
+	TeudaNum: string;
+	TeudaType: number;
+	Client_Id: string;
+	TeudaCreateDate: string;
+	TeudaSupplyDate: string;
+	TeudaAgent: string;
+	Client_Name: string;
+	User_Name: string;
+	TuedaErpDocNum: string;
+	Address: string;
+	City: string;
+	TeudaCompany: number;
+	LikutStatus: LikutStatus | null;
+	MelaketName: string | null;
+	CheckerName: string | null;
+	LikutExtra1: string | null;
+	LikutExtra2: string | null;
+	LikutDate: string | null;
+	LikutSignature: string | null;
+	CheckerSignature: string | null;
+	LikutCheckDate: string | null;
+	OpenedBy: string | null;
+	CheckerRemark: string | null;
+	MelaketRemark: string | null;
+	AssignedTo: string | null;
+	TotalLines: number;
+	QuantitiesMatch: QuantitiesMatch | null;
+	LineNum: number;
+	VetStatus: number | null;
+	VetCode: string | null;
+	MadbekaStatus: number | null;
+	PrintStatus: number | null;
+	Color: string | null;
+	Filter: string | null;
+	DocNum: string | null;
+	DocType: number;
+	AreaId: number;
+	DocMobNum: number | null;
+	DocMobType: string | null;
 };
 
 export type LikutTaskDisplayWithAssignment = LikutDisplayMain & {
@@ -204,6 +233,7 @@ export const LIKUT_ROUTES = [
 	'concentrated-quantities',
 	'barcodes/manage/products',
 	'barcodes/manage/definitions',
+	'manage-veterinary',
 ] as const;
 
 export type LikutNavigation = {
@@ -214,6 +244,7 @@ export type LikutNavigation = {
 export type LikutKabalaStatus = '0' | '1' | '2' | '5' | '6';
 
 export type LikutKabalaMainSQL = {
+	ID: string | null;
 	TeudaNum: string | null;
 	TeudaType: number | null;
 	Client_Id: string | null;
@@ -316,6 +347,7 @@ export type LikutMekabelDisplay = {
 	};
 	doctype: { num: number; name: string };
 	refrenceNumber: string;
+	rowID: string;
 };
 
 export type LikutMekabelTaskExtra = { signature: string; image: string; name: string; remark: string };
@@ -652,10 +684,13 @@ export type LikutBarcodeDefinition = {
 	PackIdLen: number | null;
 	PackQTY: number | null;
 	PackageSug: number | null;
+	ManualQTY?: string | null;
 };
 
-type RequiredLikutBarcodeDefinition = Required<Pick<LikutBarcodeDefinition, 'BarcodeName' | 'BarcodeLen' | 'MakatLoc' | 'MakatLen'>>;
-type OptionalLikutBarcodeDefinition = Partial<Omit<LikutBarcodeDefinition, 'BarcodeName' | 'BarcodeLen' | 'MakatLoc' | 'MakatLen' | 'Id'>>;
+type RequiredLikutBarcodeDefinitionProperties = 'BarcodeName' | 'BarcodeLen' | 'MakatLoc' | 'MakatLen';
+
+type RequiredLikutBarcodeDefinition = Required<Pick<LikutBarcodeDefinition, RequiredLikutBarcodeDefinitionProperties>>;
+type OptionalLikutBarcodeDefinition = Partial<Omit<LikutBarcodeDefinition, RequiredLikutBarcodeDefinitionProperties | 'Id'>>;
 
 export type LikutBarcodeDefinitionPayload = RequiredLikutBarcodeDefinition & OptionalLikutBarcodeDefinition;
 
@@ -694,4 +729,12 @@ export type LikutBarcodeScanItem = {
 	eitur: string | null;
 	source: ScanHistoryOriginSource;
 	originalBarcode: string;
+	needsManualQTY: boolean;
 };
+
+export type LikutManualScanWeightToggle = {
+	weight: string;
+	packages: string;
+};
+
+export type LikutQuantityTypes = 'quantity' | 'pack';

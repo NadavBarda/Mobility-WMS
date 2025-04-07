@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
@@ -46,6 +46,7 @@ import { ProductsService } from '@services/products.service';
 import { LikutScanService } from '@services/likut-scan.service';
 import { FormattedLog } from '@utils/FormattedConsole';
 import { ClientService } from '@services/client.service';
+import { ScanDialogComponent } from '@components/scan-dialog/scan-dialog.component';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -71,6 +72,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	_device = inject(DeviceInfoService);
 	_likutWarehouse = inject(LikutWarehouseService);
 	_locale = inject(LocaleService);
+	_dialog = inject(MatDialog);
 
 	private _loading = inject(LoadingService);
 	private fb = inject(FormBuilder);
@@ -182,6 +184,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	canSeeB2BReports = false;
 
 	async ngOnInit() {
+		console.log(this.Admin);
 		this.initiateSubscribers();
 		this.setupClickTracker();
 		this._b2b.refreshAdmin();
@@ -579,16 +582,15 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 		});
 	}
 
-	async handleGetAllClients({ skipShowOptions }: { skipShowOptions?: boolean } = {}) {
-		return await new Promise<void>(resolve => {
+	async handleGetAllClients() {
+		return new Promise<void>(resolve => {
 			this._clients.getAllClientMethod().subscribe({
 				next: res => {
 					if (res && res !== 'RequestError' && res !== 'ConnectionError') {
 						if (!res.recordset?.length) {
 							alert('לא התקבלו לקוחות');
-							if (!skipShowOptions) {
-								this.ShowOptions = true;
-							}
+							this.ShowOptions = true;
+
 							return resolve();
 						}
 
@@ -606,17 +608,15 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 						this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
 
 						setTimeout(() => {
-							if (!skipShowOptions) {
-								this.ShowOptions = true;
-							}
+							this.ShowOptions = true;
+
 							resolve();
 						}, 500);
 					} else {
 						alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
 						setTimeout(() => {
-							if (!skipShowOptions) {
-								this.ShowOptions = true;
-							}
+							this.ShowOptions = true;
+
 							resolve();
 						}, 500);
 					}
@@ -625,9 +625,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 					alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
 
 					setTimeout(() => {
-						if (!skipShowOptions) {
-							this.ShowOptions = true;
-						}
+						this.ShowOptions = true;
+
 						resolve();
 					}, 500);
 				},
@@ -946,7 +945,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 			return;
 		}
 
-		await this.handleGetAllClients({ skipShowOptions: true });
+		// await this.handleGetAllClients();
 		localStorage.removeItem('lastupdate');
 		this._storage.storeLocalDBUpdate('Updating', true, { compressLZ: false });
 		const likut = this._likut.isLikutAppActiveWithAlternateRoutes$.value;
@@ -1169,5 +1168,11 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	navigateToUserReport(path: string) {
 		this.router.navigate([path]);
+	}
+
+	openScanPopup() {
+		const dialogRef = this._dialog.open(ScanDialogComponent, {
+			width: '400px',
+		});
 	}
 }

@@ -42,8 +42,8 @@ export class IndexedDBService extends Dexie {
 	constructor() {
 		super('Mobility');
 
-		// Define the database schema
-		this.version(6).stores({
+		// Define the database schema ------ prod version 6, locall version 8
+		this.version(8).stores({
 			// allProducts:
 			// 	'++idbID, IC, qt, discount, company, Stock, Product_Name, ProductId, BP, BD, BS, BM, ItemBarcode, IGC, IDGR, ItemPack, ItemPicName, MinPrice, Price, RE, BB, ItemExtra1, ItemExtra2, ItemExtra3, ItemExtra4, ItemExtra5, PKD, CPP, NetPrice',
 			// orders: '++idbID, allorder,teudaInfo,ClientId,Company,DocType',
@@ -55,26 +55,25 @@ export class IndexedDBService extends Dexie {
 	}
 
 	// Image
-	async storeImage(details: { taskIdentifier: string; imageFile: File; uploaded: boolean }) {
-		const { imageFile, taskIdentifier, uploaded } = details;
-
+	async storeImage({ imageFile, taskIdentifier, uploaded }: { taskIdentifier: string; imageFile: File; uploaded: boolean }) {
 		const doesExist = await this.getImage(taskIdentifier);
 
-		if (doesExist.length) {
-			const imageArray = [];
-
-			for (const image of doesExist[0].imageFile) {
-				const { number } = getImageNameAndNumber(image);
-				imageArray[+number - 1] = image;
-			}
-			const { number } = getImageNameAndNumber(imageFile);
-
-			imageArray[+number - 1] = imageFile;
-			return await this.images.update(doesExist[0], { imageFile: imageArray });
+		if (!doesExist?.length) {
+			return await this.images.add({ imageFile: [imageFile], taskIdentifier, uploaded });
 		}
 
-		return await this.images.add({ imageFile: [imageFile], taskIdentifier, uploaded });
+		const imageArray = [];
+
+		for (const image of doesExist[0].imageFile) {
+			const { number } = getImageNameAndNumber(image);
+			imageArray[+number - 1] = image;
+		}
+		const { number } = getImageNameAndNumber(imageFile);
+
+		imageArray[+number - 1] = imageFile;
+		return await this.images.update(doesExist[0], { imageFile: imageArray });
 	}
+
 	async getImage(taskIdentifier: string) {
 		return await this.images.where('taskIdentifier').equals(taskIdentifier).toArray();
 	}

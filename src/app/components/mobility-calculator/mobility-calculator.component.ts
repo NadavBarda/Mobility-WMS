@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { BehaviorSubject, filter, fromEvent, map, Observable, Subject, takeUntil, tap } from 'rxjs';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { LikutManualScanWeightToggle } from '@interfaces/likut';
+import { BehaviorSubject, filter, fromEvent, map, Observable, startWith, Subject, takeUntil, tap } from 'rxjs';
 
 type ValidKeyNumber = '7' | '8' | '9' | '4' | '5' | '6' | '1' | '2' | '3';
 type ValidKeyLastRow = 'backspace' | '0' | '.';
@@ -12,29 +13,52 @@ const numbers: readonly ValidKeyNumber[] = [
 	'1', '2', '3'
 ] as const;
 
+const weightInitialState: LikutManualScanWeightToggle = {
+	weight: '0',
+	packages: '1',
+} as const;
+
 @Component({
 	selector: 'app-mobility-calculator',
 	templateUrl: './mobility-calculator.component.html',
 	styleUrls: ['./mobility-calculator.component.scss'],
+	changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MobilityCalculatorComponent implements OnInit, OnDestroy {
 	constructor() {}
 
-	// prettier-ignore
+	@Input() useWithMultiplier = false;
+	@Input() inputCurrentFocus$ = new BehaviorSubject<'weight' | 'packages'>('weight');
+	@Input() resetNumber$: Observable<boolean> = new Subject<boolean>();
+	@Input() totalWeight;
+	@Input() totalPack;
+
+	@Output() readonly numberChange = new EventEmitter<string>();
+	@Output() readonly numberWithWeightChange = new EventEmitter<LikutManualScanWeightToggle>();
+
 	numbers = numbers;
 
 	lastRow = ['backspace', '0', '.'] as const;
 
+	shouldAddMultiplierScreen = false;
+
 	currentNumber$ = new BehaviorSubject<string>('0');
 
-	@Output() readonly numberChange = new EventEmitter<string>();
+	currentNumbersWeight$ = new BehaviorSubject<LikutManualScanWeightToggle>({ ...weightInitialState });
 
-	@Input() resetNumber$: Observable<boolean> = new Subject<boolean>();
+	isWeightFocused$: Observable<boolean>;
+	isPackagesFocused$: Observable<boolean>;
 
 	destroy$ = new Subject<void>();
+
 	ngOnInit(): void {
+		console.log('current weight: ' + this.currentNumbersWeight$.value.weight);
+		this.shouldAddMultiplierScreen = Boolean(this.useWithMultiplier);
 		this.currentNumber$.pipe(takeUntil(this.destroy$)).subscribe(val => this.numberChange.emit(val));
-		this.resetNumber$.pipe(takeUntil(this.destroy$)).subscribe(val => (val ? this.currentNumber$.next('0') : null));
+		this.currentNumbersWeight$.pipe(takeUntil(this.destroy$)).subscribe(val => this.numberWithWeightChange.emit(val));
+		this.resetNumber$.pipe(takeUntil(this.destroy$)).subscribe(val => this.resetState(val));
+		this.isWeightFocused$ = this.inputCurrentFocus$.pipe(map(val => val === 'weight'));
+		this.isPackagesFocused$ = this.inputCurrentFocus$.pipe(map(val => val === 'packages'));
 		this.setupKeyboardListeners();
 	}
 
@@ -43,32 +67,84 @@ export class MobilityCalculatorComponent implements OnInit, OnDestroy {
 		this.destroy$.complete();
 	}
 
-	private doesHaveDecimal(): boolean {
-		return this.currentNumber$.value.includes('.');
+	private getCurrentNumber(): string {
+		if (this.shouldAddMultiplierScreen) {
+			const currentFocus = this.inputCurrentFocus$.value;
+			const currentNumbersWeight = this.currentNumbersWeight$.value;
+			return currentNumbersWeight[currentFocus];
+		}
+		return this.currentNumber$.value;
 	}
-	getNumber(number: string) {
-		if (this.doesHaveDecimal()) {
-			this.currentNumber$.next(this.currentNumber$.value + number);
+
+	private doesHaveDecimal(): boolean {
+		const currentNumber = this.getCurrentNumber();
+		return currentNumber.includes('.');
+	}
+
+	private getAddedNumber(number: string): string {
+		const currentNumber = this.getCurrentNumber();
+		return currentNumber + number;
+	}
+
+	private setNumber(number: string) {
+		if (this.shouldAddMultiplierScreen) {
+			this.currentNumbersWeight$.next({
+				...this.currentNumbersWeight$.value,
+				[this.inputCurrentFocus$.value]: number,
+			});
 			return;
 		}
-		this.currentNumber$.next(String(Number(this.currentNumber$.value + number)));
+		this.currentNumber$.next(number);
 	}
 
-	getOperation(operand: string) {}
+	private resetState(isNumberReset: boolean) {
+		if (!isNumberReset) return;
+		if (this.shouldAddMultiplierScreen) {
+			this.currentNumbersWeight$.next({ ...weightInitialState });
+			return;
+		}
+		this.currentNumber$.next('0');
+	}
 
-	getDecimal() {
+	addNumber(number: string) {
+		let addedNumber = this.getAddedNumber(number);
+
+		if (number !== '.' && !this.doesHaveDecimal()) {
+			addedNumber = String(Number(addedNumber));
+		}
+		if (this.shouldAddMultiplierScreen) {
+			this.addNumberWithMultiple(number, addedNumber);
+			return;
+		}
+
+		this.currentNumber$.next(addedNumber);
+	}
+
+	addDecimal() {
 		if (this.doesHaveDecimal()) return;
-		this.currentNumber$.next(this.currentNumber$.value + '.');
+		this.addNumber('.');
 	}
+
 	clear() {
-		const maxLength = Math.max(this.currentNumber$.value.length - 1, 0);
-		this.currentNumber$.next(this.currentNumber$.value.slice(0, maxLength).padStart(1, '0'));
+		const maxLength = Math.max(this.getCurrentNumber().length - 1, 0);
+		this.setNumber(this.getCurrentNumber().slice(0, maxLength).padStart(1, '0'));
+	}
+
+	addNumberWithMultiple(number: string, addedNumber: string) {
+		const currentFocus = this.inputCurrentFocus$.value;
+		if (number === '.' && currentFocus === 'packages') return;
+		const currentNumbersWeight = this.currentNumbersWeight$.value;
+
+		this.currentNumbersWeight$.next({
+			...currentNumbersWeight,
+			[currentFocus]: addedNumber,
+		});
 	}
 
 	setupKeyboardListeners() {
 		fromEvent<KeyboardEvent>(document, 'keydown')
 			.pipe(
-				map(({ key }) => key.toLowerCase() as ValidKeys),
+				map(({ key }) => key.toLowerCase()),
 				filter(key => this.numbers.includes(key as ValidKeyNumber) || this.lastRow.includes(key as ValidKeyLastRow)),
 				takeUntil(this.destroy$),
 			)
@@ -80,16 +156,16 @@ export class MobilityCalculatorComponent implements OnInit, OnDestroy {
 							this.clear();
 							return;
 						case '.':
-							this.getDecimal();
+							this.addDecimal();
 							return;
 						case '0':
-							this.getNumber('0');
+							this.addNumber('0');
 							return;
 					}
 					return;
 				}
 
-				this.getNumber(key);
+				this.addNumber(key);
 			});
 	}
 }

@@ -4,6 +4,22 @@
 $top: 152px;
 $top-gray: 76px;
 
+.red {
+	background-color: red;
+}
+
+.blue {
+	background-color: blue;
+}
+
+.pink {
+	background-color: pink;
+}
+
+.white {
+	background-color: rgb(255, 255, 255);
+}
+
 .example-viewport {
 	height: calc(100vh - $top);
 	width: 100%;
@@ -2454,6 +2470,7 @@ tr:nth-child(even) {
 		bottom: -20px;
 		font-size: 20px;
 		font-weight: 700;
+		width: 98vw;
 	}
 }
 
@@ -2742,4 +2759,10 @@ div .valid-background {
 .product-name {
 	text-wrap: balance;
 	padding-inline: 10px;
+}
+
+.header__box {
+	padding: 0;
+	background: transparent;
+	border: none;
 }

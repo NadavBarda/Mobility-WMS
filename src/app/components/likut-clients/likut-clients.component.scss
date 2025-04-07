@@ -2317,6 +2317,7 @@ tr {
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
+	max-width: 90vw;
 }
 
 .filter-sort__row_double .filter-sort__row-block {

@@ -342,16 +342,16 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 		});
 	}
 
-	async changeTaskToCancelled(body: { teudanum: string[] }) {
+	async changeTaskToCancelled({ teudanum, remark }: { teudanum: string[]; remark?: string }) {
 		return await new Promise<boolean>((resolve, reject) => {
 			const callbacks = updateTaskCallbacks(resolve, reject);
 
 			switch (this.pageMode$.value) {
 				case 'likut':
-					this._likut.cancelLikutTask(body.teudanum).subscribe(callbacks);
+					this._likut.cancelLikutTask(teudanum).subscribe(callbacks);
 					break;
 				case 'truck-distribution':
-					this._truckDistribution.assignKanbanTaskCancelStatus({ DocNum: body.teudanum }).subscribe(callbacks);
+					this._truckDistribution.assignKanbanTaskCancelStatus({ DocNum: teudanum, remark }).subscribe(callbacks);
 					break;
 				default:
 					break;
@@ -475,15 +475,17 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
 	}
 
 	async handlePopupTaskDelete(data: { task: LikutTaskDisplayWithAssignment | TruckDistributionTaskDisplayWithAssignment | TruckLoadingTaskDisplayWithAssignment }) {
-		const body = {
+		const body: { teudanum: string[]; remark?: string } = {
 			teudanum: Object.keys(data.task.teudot),
 		};
+
+		if ('remark' in data.task) body.remark = data.task.remark;
 
 		try {
 			const result = await this.changeTaskToCancelled(body);
 
 			if (!result) {
-				throw new Error('couldnt update date');
+				throw new Error('couldnt update delete task');
 			}
 
 			this.updateAllTasks();

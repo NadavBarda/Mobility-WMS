@@ -62,4 +62,14 @@ export class AppStyleService {
 
 		root.style.setProperty(variable, String(newValue));
 	}
+
+	toggleBodyScrollLock(forceMode?: 'lock' | 'unlock') {
+		const body = document.body;
+		if (!body) return;
+		const className = 'no-scroll';
+
+		const addOrRemove = forceMode === 'lock' ? 'add' : forceMode === 'unlock' ? 'remove' : 'toggle';
+
+		body.classList[addOrRemove](className);
+	}
 }

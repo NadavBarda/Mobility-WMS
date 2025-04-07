@@ -5,6 +5,7 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { BehaviorSubject, catchError, combineLatest, delay, from, lastValueFrom, map, Observable, of, shareReplay, Subscription, throwError, timeout, withLatestFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
+import { ButtonTextPossibleValues, defaultButtonsText } from '../DB/text';
 import {
 	CreatePalletBody,
 	CreatePalletResponse,
@@ -37,191 +38,6 @@ export const LIKUT_WAREHOUSE_ADMIN_TYPES = ['melaketwarehouse'] as const;
 
 export const allActions = ['reprint', 'palletSendOut', 'palletCreate', 'palletTransfer', 'inventoryScan', 'palletCreateWarehouseW', 'palletInfo'] as const;
 export type AllLikutWarehouseActions = typeof allActions[number];
-
-export const defaultButtonsText = {
-	main_pallets: 'משטחים',
-
-	// pallet-reprint
-	'pallet-reprint': 'הדפסת תוויות',
-	'pallet-reprint-title': 'הדפסת תוויות',
-	'pallet-reprint-pallet-select-label': 'משטח',
-	'pallet-reprint-pallet-select-placeholder': 'הקלד משטח',
-	'pallet-reprint-printer-select-label': 'מדפסת',
-	'pallet-reprint-printer-select-placeholder': 'בחר מדפסת',
-	'pallet-reprint-confirm-button': 'שלח להדפסה',
-	'pallet-reprint-success-message': 'ההדפסה נשלחה בהצלחה!',
-
-	// pallet-transfer
-	'pallet-transfer': 'העברת משטח',
-	'pallet-transfer-title': 'העברת משטח',
-	'pallet-transfer-confirm-button': 'המשך',
-	'pallet-transfer-warehouse-select-label': 'מחסן',
-	'pallet-transfer-warehouse-select-placeholder': 'בחר מחסן',
-	'pallet-transfer-title-next-stage': 'העברת משטח',
-	'pallet-transfer-title-next-stage-button': 'העבר',
-	'pallet-transfer-palletID-label': 'משטח',
-	'pallet-transfer-palletID-placeholder': 'הקלד משטח',
-	'pallet-transfer-pallet-list-productID-label': 'קוד',
-	'pallet-transfer-pallet-list-palletID-label': 'משטח',
-	'pallet-transfer-pallet-list-tokef-label': 'תוקף',
-	'pallet-transfer-success-message': 'המשטח הועבר בהצלחה!',
-
-	// pallet-send-out
-	'pallet-send-out': 'הוצאת משטח',
-	'pallet-send-out-title': 'הוצאת משטח',
-	'pallet-send-out-confirm-button': 'המשך',
-	'pallet-send-out-palletID-label': 'משטח',
-	'pallet-send-out-palletID-placeholder': 'הקלד משטח',
-	'pallet-send-out-pallet-list-productID-label': 'קוד',
-	'pallet-send-out-pallet-list-palletID-label': 'משטח',
-	'pallet-send-out-pallet-list-tokef-label': 'תוקף',
-	'pallet-send-out-success-message': 'המשטח הוצא בהצלחה!',
-
-	// create-pallet
-	'create-pallet': 'משטח חדש',
-	'create-pallet-title': 'משטח חדש',
-	'create-pallet-confirm-button': 'המשך',
-	'create-pallet-product-select-label': 'פריט',
-	'create-pallet-product-select-placeholder': 'בחר פריט',
-	'create-pallet-barcode-label': 'ברקוד',
-	'create-pallet-productID-label': 'קוד פריט',
-	'create-pallet-itempack-label': 'כמות בקרטון',
-	'create-pallet-tokef-datepicker-label': 'תוקף',
-	'create-pallet-packperpallet-label': 'אריזות במשטח',
-	'create-pallet-extra4-label': 'הערה',
-	'create-pallet-extra4-placeholder': 'הקלד הערה',
-	'create-pallet-warehouse-select-label': 'מחסן',
-	'create-pallet-warehouse-select-placeholder': 'בחר מחסן',
-	'create-pallet-printer-select-label': 'מדפסת',
-	'create-pallet-printer-select-placeholder': 'בחר מדפסת',
-	'create-pallet-palletnum-label': 'מס משטחים',
-	'create-pallet-next-stage-button': 'צור משטח',
-	'create-pallet-success-message': 'המשטח נוצר בהצלחה!',
-	'create-pallet-success-palletIDs': 'מספרי משטחים',
-
-	// create-warehouse-w
-	'create-warehouse-w': 'משטח חדש W',
-	'create-warehouse-w-title': 'משטח חדש W',
-
-	// inventory-scan
-	'inventory-scan': 'ספירת מלאי',
-	'inventory-scan-title': 'ספירת מלאי',
-	'inventory-scan-confirm-button': 'המשך',
-	'inventory-scan-warehouse-select-label': 'מחסן',
-	'inventory-scan-warehouse-select-placeholder': 'בחר מחסן',
-	'inventory-scan-productID-header': 'מק"ט',
-	'inventory-scan-product-name-header': 'שם פריט',
-	'inventory-scan-warehouse-header': 'מחסן',
-	'inventory-scan-quantity-header': 'מלאי',
-	'inventory-scan-tokef-header': 'תוקף',
-	'inventory-scan-packs-header': "כמות אר'",
-	'inventory-scan-palletID-header': 'מזהה משטח',
-	'inventory-scan-totalScan-header': 'נסרק',
-	'inventory-scan-request-error': 'לא ניתן להציג את המלאי',
-	'inventory-scan-warehouse-label': 'מחסן',
-	'inventory-scan-palletID-label': 'משטח',
-	'inventory-scan-tokef-label': 'תוקף',
-	'inventory-scan-packQTY-label': 'כמות',
-	'inventory-scan-isScanned-label': 'סריקה',
-	'inventory-scan-no-pallet-found': 'לא נמצא משטח עם המזהה הזה',
-	'inventory-scan-history-button-title': 'הצג סריקות',
-	'inventory-scan-history-popup-title': 'סריקות',
-	'inventory-scan-confirm-send': 'האם הנך בטוח שתרצה לסיים? פעולה זו סופית ואינה ניתנת לביטול',
-	'inventory-scan-scan-action': 'סרוק',
-	'inventory-scan-send-action': 'שלח',
-	'inventory-scan-barcode-label': 'ברקוד',
-
-	// pallet-info
-	'pallet-info': 'בדיקת משטח',
-	'pallet-info-title': 'בדיקת משטח',
-	'pallet-info-confirm-button': 'המשך',
-	'pallet-info-create-datepicker-label': 'תאריך יצירה',
-	'pallet-info-user-label': 'משתמש',
-
-	// snackbar
-	'snackbar-pallet-already-in-list': 'משטח זה כבר קיים ברשימה זאת',
-	'snackbar-pallet-cant-be-added': 'משטח זה אינו ניתן להעברה',
-	'snackbar-network-error': 'ישנה תקלת תקשורת, נסו שנית',
-	'snackbar-multiple-products-found': 'נמצאו מספר מוצרים עם ברקוד זה',
-	'snackbar-product-not-found': 'לא נמצא מוצר עם הברקוד הזה',
-	'snackbar-pallet-scanned': 'המשטח נסרק בהצלחה',
-	'snackbar-pallet-scan-removed': 'המשטח הוסר מהרשימה בהצלחה',
-	'snackbar-inventory-scan-sent': 'הבקשה נשלחה בהצלחה. מזהה תנועה: ',
-
-	//inventory-report
-	main_inventory_report: 'מלאי זמין',
-	'inventory-report-reset': 'איפוס',
-	'inventory-report-search-placeholder': 'חפש',
-	'inventory-report-no-product-name': 'ללא שם',
-	'inventory-report-palletID-label': 'משטח',
-	'inventory-report-tokef-label': 'תאריך תוקף',
-	'inventory-report-packQTY-label': 'כמות',
-	'inventory-report-remark-label': 'הערה',
-	'inventory-report-warehouse-select-label': 'מחסנים',
-	'inventory-report-request-error': 'לא ניתן להציג את המלאי',
-	'inventory-report-productID-header': 'מק"ט',
-	'inventory-report-product-name-header': 'שם פריט',
-	'inventory-report-warehouse-header': 'מחסן',
-	'inventory-report-quantity-header': 'מלאי',
-	'inventory-report-instock-header': 'משטחים',
-	'inventory-report-tokef-header': 'תוקף',
-	'inventory-report-remark-header': 'הערה',
-
-	//all-inventory-report
-	'all-inventory-report': 'ספירות מלאי',
-	'all-inventory-report-title': 'ספירות מלאי',
-	'all-inventory-report-ID-header': 'מזהה',
-	'all-inventory-report-userID-header': 'סוכן',
-	'all-inventory-report-warehouse-header': 'מחסן',
-	'all-inventory-report-create-date-header': 'תאריך יצירה',
-	'all-inventory-report-productID-header': 'מק"ט',
-	'all-inventory-report-palletID-header': 'משטח',
-	'all-inventory-report-product-name-header': 'שם פריט',
-	'all-inventory-report-org-warehouseID-header': 'מחסן',
-
-	//pallet-movements-report
-	'pallet-movements-report': 'סטטוס משטחים',
-	'pallet-movements-report-title': 'סטטוס משטחים',
-	'pallet-movements-report-palletID-header': 'משטח',
-	'pallet-movements-report-productID-header': 'מק"ט',
-	'pallet-movements-report-product-name-header': 'שם פריט',
-	'pallet-movements-report-warehouseID-header': 'מחסן',
-	'pallet-movements-report-moveID-label': 'מזהה תנועה',
-	'pallet-movements-report-count-label': 'סוג תנועה',
-	'pallet-movements-report-move-date-label': 'תאריך',
-	'pallet-movements-report-userID-label': 'משתמש',
-	'pallet-movements-report-remark-header': 'הערה',
-
-	//warehouse-manage
-	'warehouse-manage': 'ניהול מחסנים',
-	'warehouse-manage-title': 'ניהול מחסנים',
-	'warehouse-manage-add-button': 'הוסף מחסן',
-	'warehouse-manage-add-title': 'הוספת מחסן',
-	'warehouse-manage-add-confirm-button': 'הוסף',
-	'warehouse-manage-add-name-label': 'שם מחסן',
-	'warehouse-manage-add-warehouseID-label': 'מזהה מחסן',
-
-	// date-range-pallet-movement-report
-	'date-range-pallet-movement-report': 'תנועות משטחים',
-	'date-range-pallet-movement-report-title': 'תנועות משטחים',
-	'date-range-pallet-movement-report-moveID-header': 'מזהה תנועה',
-	'date-range-pallet-movement-report-count-header': 'סוג תנועה',
-	'date-range-pallet-movement-report-move-date-header': 'תאריך',
-	'date-range-pallet-movement-report-warehouseID-header': 'מחסן',
-	'date-range-pallet-movement-report-userID-header': 'משתמש',
-	'date-range-pallet-movement-report-palletID-header': 'משטח',
-	'date-range-pallet-movement-report-productID-header': 'מק"ט',
-	'date-range-pallet-movement-report-product-name-header': 'שם פריט',
-	'date-range-pallet-movement-report-userID-select-label': 'משתמשים',
-
-	// general
-	'general-error-sending-request': 'אירעה שגיאה בשליחת הבקשה',
-	'close-button': 'סגור',
-	'required-field': 'שדה חובה',
-	'dialog-close-confirmation': 'האם הנך בטוח שתרצה לצאת?',
-} as const;
-
-export type ButtonTextPossibleValues = keyof typeof defaultButtonsText;
 
 @Injectable({
 	providedIn: 'root',
@@ -296,7 +112,7 @@ export class LikutWarehouseService {
 			const defaultValues = Object.entries(defaultButtonsText).reduce((p, [k, v]) => {
 				p[k] = { main: v, sub: '', shouldFilterButton: shouldFilterButtons && !actionButtonsAvailable[k] };
 				return p;
-			}, {} as Record<keyof typeof defaultButtonsText, { main: string; sub: string; shouldFilterButton: boolean }>);
+			}, {} as Record<ButtonTextPossibleValues, { main: string; sub: string; shouldFilterButton: boolean }>);
 			return buttons.reduce((p, c) => {
 				if (forcedType) {
 					c.typeof = forcedType;
@@ -309,7 +125,7 @@ export class LikutWarehouseService {
 				};
 
 				return p;
-			}, defaultValues as Record<keyof typeof defaultButtonsText, { main: string; sub: string; shouldFilterButton: boolean }>);
+			}, defaultValues as Record<ButtonTextPossibleValues, { main: string; sub: string; shouldFilterButton: boolean }>);
 		}),
 	);
 

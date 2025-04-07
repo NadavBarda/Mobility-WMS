@@ -1,12 +1,10 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { DateAdapter } from '@angular/material/core';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
-import { filter, fromEvent, merge } from 'rxjs';
+import { filter } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { AppStyleService } from './services/app-style.service';
-import { OnlineStatusService } from './services/online-status.service';
 import { StoreService } from './services/store.service';
 
 @Component({
@@ -37,12 +35,6 @@ export class AppComponent implements OnInit {
 				this._ss.CustomerInformation = JSON.parse(decompress(ls));
 			}
 		}
-
-		// const root: HTMLElement = document.querySelector(':root');
-
-		// if (root){
-		// 	root.style.setProperty('--base-font-size', environment.baseFontSize);
-		// }
 
 		this._style.handleInit();
 

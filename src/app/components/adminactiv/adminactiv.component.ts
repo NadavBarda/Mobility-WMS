@@ -10,7 +10,7 @@ import { DatePipe } from '@angular/common';
 import { LoadingService } from 'src/app/services/loading.service';
 import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import { translateDateForSQLServer, translateDateForWebISO } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
-import { BehaviorSubject, combineLatest, map, startWith } from 'rxjs';
+import { BehaviorSubject, combineLatest, firstValueFrom, map, startWith, take } from 'rxjs';
 import { VisitClient } from 'src/app/Interfaces/SQL-reports-responses';
 
 type Active = VisitClient & {
@@ -104,30 +104,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 	hasVisitsPictures = false;
 
 	visits$ = new BehaviorSubject<Active[]>([]);
-	visitsDisplay$ = combineLatest([this.visits$, this.formValues$]).pipe(
-		map(([visits, formValues]) => {
-			if (formValues.Name !== 'all') {
-				visits = visits.filter(v => v.ClientID === formValues.Name);
-			}
-
-			if (formValues.Agent !== 'all') {
-				visits = visits.filter(v => v.AgentID === formValues.Agent);
-			}
-
-			if (formValues.from && formValues.to) {
-				const { from, to } = formValues;
-				if (from.getTime() === to.getTime()) {
-					visits = visits.filter(v => v.CreateDate.slice(0, 10) === translateDateForSQLServer(formValues.from).toISOString().slice(0, 10));
-				} else {
-					const startOfDay = from.getTime();
-					const endOfDay = translateDateForSQLServer(new Date(to.getTime() + 86400000)).getTime();
-					visits = visits.filter(v => translateDateForWebISO(v.CreateDate).getTime() >= startOfDay && translateDateForWebISO(v.CreateDate).getTime() <= endOfDay);
-				}
-			}
-
-			return visits;
-		}),
-	);
+	visitsDisplay$ = combineLatest([this.visits$, this.formValues$]).pipe(map(([visits]) => this.filterByFormValues(visits)));
 
 	ngOnInit(): void {
 		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
@@ -360,17 +337,18 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 		this._util.sortWithIndex(value, i, arrayToSort);
 	}
 
-	downloadExcel() {
+	async downloadExcel() {
 		const dataObject: ExcelObject = { data: [], filename: '', extension: 'xlsx' };
 
 		const getFormatOptions = (str: 'date' | 'hour'): formatAsDateOptions => ({ isTrueISO: true, onlyTime: str === 'hour' });
 
-		console.log(this.AllClients);
-
 		const longestStringInColumn: any = {};
 		const isAdmin = location.pathname.includes('admin');
 
-		dataObject.data = this.AllClients.map(b => {
+		let visits = await firstValueFrom(this.visitsDisplay$);
+		visits = this.filterByFormValues(visits);
+
+		dataObject.data = visits.map(b => {
 			const obj: { [key: string]: string | number } = {
 				תאריך: this._util.formatAsDate(b.CreateDate, getFormatOptions('date')),
 				לקוח: b.Client_Name ?? b.ClientName,
@@ -431,5 +409,30 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
 
 	isActiveWithCustomFields(visit: Active | ActiveWithCustomFields): visit is ActiveWithCustomFields {
 		return 'string' in visit && 'date' in visit.string;
+	}
+
+	filterByFormValues(visits: Active[]): Active[] {
+		const formValues = this.form.value;
+
+		if (formValues.Name !== 'all') {
+			visits = visits.filter(v => v.ClientID === formValues.Name);
+		}
+
+		if (formValues.Agent !== 'all') {
+			visits = visits.filter(v => v.AgentID === formValues.Agent);
+		}
+
+		if (formValues.from && formValues.to) {
+			const { from, to } = formValues;
+			if (from.getTime() === to.getTime()) {
+				visits = visits.filter(v => v.CreateDate.slice(0, 10) === translateDateForSQLServer(formValues.from).toISOString().slice(0, 10));
+			} else {
+				const startOfDay = from.getTime();
+				const endOfDay = translateDateForSQLServer(new Date(to.getTime() + 86400000)).getTime();
+				visits = visits.filter(v => translateDateForWebISO(v.CreateDate).getTime() >= startOfDay && translateDateForWebISO(v.CreateDate).getTime() <= endOfDay);
+			}
+		}
+
+		return visits;
 	}
 }

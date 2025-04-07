@@ -48,6 +48,7 @@ export class TextService {
 		taskAssignmentReportLikut: 'ניהול משימות ליקוט',
 		barcodeDefinitionsManagement: 'ניהול פענוח ברקוד',
 		productPerBarcodeManagement: 'ניהול ברקודים לפריט',
+		veterinaryLikutManagement: 'תעודות שלוקטו',
 		concentratedReport: 'דוח ריכוז',
 		taskAssignmentReport2: 'ניהול משימות הפצה',
 		taskAssignmentReport3: 'ניהול משימות העמסה',
@@ -78,6 +79,7 @@ export class TextService {
 		showingNumberOfProducts: ['מציג', 'מוצרים'],
 		totalProducts: 'סה"כ פריטים',
 		totalQuantity: 'סה"כ כמות',
+		totalPacks: 'סה"כ אריזות',
 		goBack: 'חזרה',
 		barcodeError: {
 			unsupported: 'קורא ברקוד אינו נתמך במכשיר זה',

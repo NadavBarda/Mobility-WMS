@@ -71,6 +71,19 @@ export class LoginComponent implements OnInit {
 
 	logo = LOGO_TO_DISPLAY;
 
+	localUsers = [
+		{ text: 'מנהל', value: 'admin' },
+		{ text: 'מקבל', value: 'mekabel' },
+		{ text: 'סוכן', value: 'user' },
+	] as const;
+
+	hadgamaUsers = [
+		{ text: 'נהג', value: 'nahag' },
+		{ text: 'מנהל הפצה', value: 'podmanager' },
+		{ text: 'מלקט', value: 'melaketa' },
+		{ text: 'מנהל ליקוט', value: 'likutmanager' },
+	] as const;
+
 	ngOnInit(): void {
 		this.online = window.navigator.onLine;
 
@@ -125,30 +138,59 @@ export class LoginComponent implements OnInit {
 		document.getElementById('customernumber').style.border = null;
 	}
 
+	loginHadgama(e: MatButtonToggleChange) {
+		const Password = '1223';
+		const CustomerNumber = '99999';
+		let AgentId = '';
+		const value: typeof this.hadgamaUsers[number]['value'] = e.value;
+
+		switch (value) {
+			case 'melaketa':
+				AgentId = this.form.controls['AgentId'].value || '603';
+				break;
+			case 'likutmanager':
+				AgentId = '600';
+				break;
+			case 'nahag':
+				AgentId = '501';
+				break;
+			case 'podmanager':
+				AgentId = '500';
+				break;
+		}
+
+		this.form.setValue({
+			AgentId,
+			Password,
+			CustomerNumber,
+		});
+
+		this.Login();
+	}
 	loginLocalhost(e: MatButtonToggleChange) {
-		if (e.value === 'user') {
-			this.form.setValue({
-				AgentId: this.form.controls['AgentId'].value || '10',
-				Password: '0',
-				CustomerNumber: '.30000',
-			});
+		const Password = '0';
+		const CustomerNumber = '.30000';
+		let AgentId = '';
+
+		const value: typeof this.localUsers[number]['value'] = e.value;
+
+		switch (value) {
+			case 'user':
+				AgentId = this.form.controls['AgentId'].value || '10';
+				break;
+			case 'admin':
+				AgentId = '17';
+				break;
+			case 'mekabel':
+				AgentId = '500';
+				break;
 		}
 
-		if (e.value === 'admin') {
-			this.form.setValue({
-				AgentId: '17',
-				Password: '0',
-				CustomerNumber: '.30000',
-			});
-		}
-
-		if (e.value === 'mekabel') {
-			this.form.setValue({
-				AgentId: '500',
-				Password: '0',
-				CustomerNumber: '.30000',
-			});
-		}
+		this.form.setValue({
+			AgentId,
+			Password,
+			CustomerNumber,
+		});
 
 		this.Login();
 	}

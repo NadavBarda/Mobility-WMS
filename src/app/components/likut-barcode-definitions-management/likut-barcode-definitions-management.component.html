@@ -181,6 +181,7 @@
 									<input matInput placeholder="סוג אריזה" type="text" formControlName="PackageSug" inputmode="numeric" />
 									<mat-error>שדה אינו תקין</mat-error>
 								</mat-form-field>
+								<mat-checkbox color="primary" formControlName="ManualQTY" *ngIf="hasOnlyManualFlag$ | async"> משקל ידני </mat-checkbox>
 
 								<div class="report-table-popup__button-wrapper" style="position: relative">
 									<button class="report-table-popup__button" [ngClass]="{ darken: form.invalid }">{{ isEdittingBarcodeDefinition ? 'ערוך' : 'אשר' }}</button>

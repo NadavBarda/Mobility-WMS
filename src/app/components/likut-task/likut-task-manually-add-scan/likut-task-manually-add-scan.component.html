@@ -1,10 +1,21 @@
-<div mat-dialog-content class="wrapper">
+<div mat-dialog-content class="wrapper" [ngClass]="{ surfaceBackground: isSurface }">
 	<form [formGroup]="form">
-		<app-mobility-calculator [resetNumber$]="submitQuantity$" (numberChange)="quantityChanged($event)"></app-mobility-calculator>
+		<app-mobility-calculator
+			[useWithMultiplier]="shouldUseMultiplierCalculator"
+			[inputCurrentFocus$]="toggleMode$"
+			[resetNumber$]="submitQuantity$"
+			[totalWeight]="total"
+			[totalPack]="packSum"
+			(numberChange)="quantityChanged($event)"
+			(numberWithWeightChange)="quantityWithWeightChanged($event)"
+		></app-mobility-calculator>
 	</form>
 </div>
 
 <div mat-dialog-actions class="justify-between">
 	<button mat-stroked-button (click)="close()">סגור</button>
+	<ng-container *ngIf="shouldUseMultiplierCalculator">
+		<button mat-stroked-button *ngIf="toggleMode$ | async as toggle" (click)="toggleBetweenModes(toggle)">{{ toggle === 'weight' ? 'אריזות' : 'משקל' }}</button>
+	</ng-container>
 	<button mat-raised-button cdkFocusInitial style="background: var(--valid-color); color: var(--secondary-color); width: 50%; font-size: 2rem" (click)="onSubmit()">+</button>
 </div>

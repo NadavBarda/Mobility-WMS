@@ -1,6 +1,6 @@
-import { HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { EventEmitter, inject, Injectable } from '@angular/core';
-import { BehaviorSubject, map } from 'rxjs';
+import { BehaviorSubject, catchError, map, tap, throwError } from 'rxjs';
 import {
 	TruckDistributionAgentSpread,
 	TruckDistributionDeliveryLinesResponse,
@@ -19,6 +19,7 @@ import {
 	TruckDistributionPODSupplied,
 	TruckDistributionNewTaskBody,
 	TruckDistributionManageReturnResponse,
+	TruckDistributionAssignmentDeletePayload,
 } from '../Interfaces/truck-distribution';
 import { TruckLoadingMainSQL, TruckModeStatuses } from '../Interfaces/truck-loading';
 import { AdminTypes } from '../Interfaces/users';
@@ -30,6 +31,7 @@ import { environment } from 'src/environments/environment';
 import { AllClients } from '../Interfaces/SQL-morning-responses';
 import { FormattedLog } from '../Utility/FormattedConsole';
 import { UtilService } from './util.service';
+import { countBy } from 'cypress/types/lodash';
 
 export const POD_DEFAULT_PDF_TEXT_OPTIONS: PDFTextOptions = {
 	id: '',
@@ -41,6 +43,9 @@ export const POD_DEFAULT_PDF_TEXT_OPTIONS: PDFTextOptions = {
 };
 
 type PDFLinkOptions = { mode: 'PDFfile' | 'OrgPDF'; filename: string };
+let count = 0;
+let firstImageName;
+let secondImageName;
 
 @Injectable({
 	providedIn: 'root',
@@ -50,6 +55,7 @@ export class TruckDistributionService {
 	private _text = inject(TextService);
 	private _idb = inject(IndexedDBService);
 	private _util = inject(UtilService);
+	private http = inject(HttpClient);
 	constructor() {
 		this.init();
 	}
@@ -98,6 +104,9 @@ export class TruckDistributionService {
 
 	extras$ = new BehaviorSubject<TruckDistributionExtrasResponse[]>([]);
 	extrasDisplay$ = this.extras$.pipe(map(extras => extras));
+
+	imageUploadingQueue$ = new BehaviorSubject<Array<string>>([]);
+	uploadedImages$ = new BehaviorSubject<Array<string>>([]);
 
 	private readonly pathEntry = 'mobil/truck-distribution';
 
@@ -284,7 +293,7 @@ export class TruckDistributionService {
 				if (typeof res === 'string') {
 					return;
 				}
-
+				console.log(res.recordset);
 				this.usersForAssignment$.next(res.recordset);
 			},
 		});
@@ -357,7 +366,7 @@ export class TruckDistributionService {
 		return this._ss.patch(`${this.pathEntry}/set-assignment-date-kanban`, body);
 	}
 
-	assignKanbanTaskCancelStatus(body: { DocNum: string[] }) {
+	assignKanbanTaskCancelStatus(body: TruckDistributionAssignmentDeletePayload) {
 		return this._ss.patch(`${this.pathEntry}/set-status/deleted`, body);
 	}
 
@@ -495,5 +504,55 @@ export class TruckDistributionService {
 	}
 	handleDeleteUser(AgentID: string) {
 		return this._ss.delete<TruckDistributionUsers>(`${this.pathEntry}/delete-distribution-user/${AgentID}`);
+	}
+
+	uploadImageToServer(file: File) {
+		if (!file) {
+			throw new Error('no file');
+		}
+		const endpoint = `${this._ss.CustomerInformation.CustServer}/${this.pathEntry}/upload-camera-picture`;
+		const formData = new FormData();
+		formData.append('file', file);
+		this.imageUploadingQueue$.next([...this.imageUploadingQueue$.value, file.name]);
+		return this.http.post(`${endpoint}`, formData).pipe(
+			tap(() => {
+				const currentValue = this.imageUploadingQueue$.getValue();
+				this.imageUploadingQueue$.next(currentValue.filter(name => name !== file.name));
+			}),
+			catchError(async err => {
+				try {
+					await this._idb.storeImage({ taskIdentifier: this.truckDistributionOpened.task.storageKey, imageFile: file, uploaded: false });
+				} catch (err) {}
+
+				return err;
+			}),
+		);
+	}
+
+	addImageToUploadedImages(imageName: string) {
+		if (count == 0) {
+			firstImageName = imageName.split('-')[0];
+			this.uploadedImages$.next([imageName]);
+		}
+
+		count++;
+
+		if (count > 1) {
+			secondImageName = imageName.split('-')[0];
+			if (firstImageName == secondImageName) {
+				this.uploadedImages$.next([...this.uploadedImages$.value, imageName]);
+				count++;
+			} else {
+				count = 0;
+				this.resetImages();
+				this.addImageToUploadedImages(imageName);
+				return;
+			}
+		}
+	}
+
+	resetImages() {
+		this.uploadedImages$.next([]);
+		this.imageUploadingQueue$.next([]);
 	}
 }

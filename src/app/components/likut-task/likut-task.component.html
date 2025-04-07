@@ -11,14 +11,9 @@
 		<header class="order-header header" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
 			<div class="content">
 				<div class="header__block row">
-					<div class="header__box" *ngIf="_ss.OrderInProcess === false">
-						<img
-							class="finish-likut"
-							[src]="isTruckLoading || isTruckDistribution ? '/assets/images/delivery23.svg' : '/assets/images/edit-document.png'"
-							alt="finish likut"
-							(click)="moveToFinishTask()"
-						/>
-					</div>
+					<button class="header__box" *ngIf="_ss.OrderInProcess === false" (click)="moveToFinishTask()">
+						<img class="finish-likut" [src]="isTruckLoading || isTruckDistribution ? '/assets/images/delivery23.svg' : '/assets/images/edit-document.png'" alt="finish likut" tabindex="0" />
+					</button>
 
 					<!-- Search line option keyup start  and main manu 0-->
 
@@ -39,7 +34,13 @@
 						<span class="search-info" *ngIf="!isLikut">
 							{{ _text.store.showingNumberOfProducts[0] }} ({{ totalShown$ | async | number : '1.0-3' }}) {{ _text.store.showingNumberOfProducts[1] }}</span
 						>
-						<span class="search-info total-active" *ngIf="isLikut"> פריטים {{ totalShown$ | async | number : '1.0-3' }} / {{ totalHandledDisplay$ | async }}</span>
+						<ng-container *ngIf="totalShownAndHandled$ | async as totalShownAndHandled">
+							<span class="search-info total-active" *ngIf="isLikut">
+								פריטים {{ totalShownAndHandled.shown | number : '1.0-3' }} / {{ totalShownAndHandled.handled }}
+
+								<span *ngIf="totalShownAndHandled.packs"> ( {{ totalShownAndHandled.packs.ordered }} / {{ totalShownAndHandled.packs.handled }} )</span>
+							</span>
+						</ng-container>
 					</div>
 
 					<!-- Search line option keyup ends and main manu-->
@@ -74,7 +75,7 @@
 					</div>
 				</ng-template> -->
 				<div class="filter-sort__row filter-sort__row_double content-button" *ngIf="_likut.isMelaketAgent || isTruckLoading || isTruckDistribution || isLikutMekabel">
-					<div class="filter-sort__row-block" (click)="handleMelaketGoBack()">
+					<div class="filter-sort__row-block" tabindex="0" (pointerdown)="handleMelaketGoBack()" (keydown.enter)="handleMelaketGoBack()">
 						<span class="filter-sort__row-name">{{ _text.store.goBack }}</span>
 						<div class="filter-sort__row-img image">
 							<img src="/assets/images/arrow-back.svg" style="transform: rotate(180deg)" alt="photo" />
@@ -82,7 +83,15 @@
 					</div>
 				</div>
 				<div class="order-gray__row row">
-					<div class="order-gray__title order-gray__title_bold">{{ teudaName }} - <span style="color: green">ONLINE</span></div>
+					<div class="order-gray__title order-gray__title_bold">
+						{{ teudaName }} -
+						<span *ngIf="isOnline$ | async; else offlineBlock" style="color: green">ONLINE</span>
+						<ng-template #offlineBlock>
+							<span style="color: red">OFFLINE</span>
+						</ng-template>
+
+						<!-- <span style="color: green">ONLINE</span> -->
+					</div>
 					<div class="order-gray__title">{{ clientName }}</div>
 					<div class="order-gray__title" *ngIf="isLikutMekabel">{{ _likut.likutMekabelOpenedState.main.refrenceNumber }}</div>
 				</div>
@@ -108,6 +117,9 @@
 					</div>
 				</section> -->
 
+				<!-- TODO change this -->
+				<!-- Dont use virtual scroll if you dont intend to recycle views -->
+				<!-- Current hacky solution is just added overhead -->
 				<cdk-virtual-scroll-viewport [itemSize]="inlineItemSize" minBufferPx="99999" maxBufferPx="99999" class="example-viewport" style="direction: rtl">
 					<div class="order-product order-product_inline">
 						<ng-container *ngIf="isTrucks$ | async; else likutNewRoutesBlock">
@@ -183,6 +195,7 @@
 												[(ngModel)]="checkboxState[lineIdentifier({ mode: 'truck-distribution', task: line.truckTask })]"
 												disabled
 												(click)="handleCheckboxPress(line)"
+												(keydown.space)="handleCheckboxPress(line)"
 											></mat-checkbox>
 										</div>
 									</div>
@@ -280,6 +293,7 @@
 														[(ngModel)]="checkboxState[lineIdentifier({ mode: 'likut', task: line.likut })]"
 														[disabled]="!line.product"
 														(click)="handleCheckboxPress(line)"
+														(keydown.space)="handleCheckboxPress(line)"
 													></mat-checkbox>
 												</div>
 											</div>
@@ -288,6 +302,7 @@
 													<div class="product-line-left-column-up-title">
 														{{ _text.store.collected }}
 													</div>
+													<!-- total colection-->
 													<div class="product-line-left-column-up-number">
 														<ng-container [ngSwitch]="LikutType">
 															<span *ngSwitchCase="'0'">{{ (line.likut.LikutQty || 0) + (totalsScan | likutScan : 'weight' : line) | number : '1.0-3' }}</span>
@@ -367,11 +382,15 @@
 													</div>
 												</div>
 												<div class="product-line-left-column-down" *ngIf="!hideCheckboxAndPencil">
-													<mat-checkbox
-														color="primary"
-														[(ngModel)]="checkboxState[lineIdentifier({ mode: 'likut-mekabel', task: line.likut })]"
-														(click)="handleCheckboxPressLikutMekabel(line)"
-													></mat-checkbox>
+													<form [formGroup]="_likut.likutCheckboxStateFormGroup">
+														<!-- [(ngModel)]="checkboxState[lineIdentifier({ mode: 'likut-mekabel', task: line.likut })]" -->
+														<mat-checkbox
+															color="primary"
+															[formControlName]="line.taskIdentifier"
+															(click)="handleCheckboxPressLikutMekabel(line)"
+															(keydown.space)="handleCheckboxPressLikutMekabel(line)"
+														></mat-checkbox>
+													</form>
 												</div>
 											</div>
 											<div class="product-line-left-column flex-column justify-align-center gap">
@@ -423,7 +442,7 @@
 		<!-- end products section -->
 	</div>
 
-	<div class="popup" *ngIf="isNormalPopupShown$ | async" style="z-index: 555">
+	<div class="popup" *ngIf="isNormalPopupShown$ | async" style="z-index: 555" (keydown.escape)="handlePopupClose()" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
 		<div class="overlay" (click)="handlePopupClose()"></div>
 		<div class="product-detail-popup popup__content" [attr.data-row]="'normalPopup'">
 			<div class="popup__close" (click)="handlePopupClose()"></div>
@@ -607,11 +626,13 @@
 							>
 								סריקות
 							</button> -->
+							<button mat-raised-button color="primary" *ngIf="shouldUseMultiplierCalculator" (click)="openDialog(currentlyEdittedTask.likut, true)">משטח</button>
 							<!-- 			//likut-scan -->
 							<button mat-raised-button [disabled]="(anyScansForCurrentItem$ | async) === false" color="primary" (click)="_likutScan.handleOpenScanHistoryPopup(currentlyEdittedTask.likut)">
 								סריקות
 							</button>
-							<button mat-raised-button color="primary" (click)="_likutScan.handleOpenManuallyAddScanPopup(currentlyEdittedTask.likut)">ידני</button>
+							<!-- <button mat-raised-button color="primary" (click)="_likutScan.handleOpenManuallyAddScanPopup(currentlyEdittedTask.likut)">ידני</button> -->
+							<button mat-raised-button color="primary" (click)="openDialog(currentlyEdittedTask.likut, false)">ידני</button>
 						</div>
 					</div>
 				</div>
@@ -722,7 +743,7 @@
 			</ng-conatiner>
 		</div>
 	</div>
-	<div class="popup" *ngIf="isLikutMekabelPopupShown$ | async" style="z-index: 555">
+	<div class="popup" *ngIf="isLikutMekabelPopupShown$ | async" style="z-index: 555" (keydown.escape)="handlePopupClose()" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
 		<div class="overlay" (click)="handlePopupClose()"></div>
 		<div class="product-detail-popup popup__content" [attr.data-row]="'mekabelPopup'">
 			<div class="popup__close" style="background-color: black" (click)="handlePopupClose()"></div>
@@ -761,7 +782,7 @@
 									</div>
 									<div class="flex gap justify-align-center align-center">
 										<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
-											<ng-container *ngIf="!checkboxState[lineIdentifier({ mode: 'likut-mekabel', task: currentlyEdittedTaskLikutMekabel.likut })]; else collectedCheckboxTicked">
+											<ng-container *ngIf="canAddScansOrQuantitiesToCurrentlyEdittedLineMekabel$ | async; else collectedCheckboxTicked">
 												<button
 													class="order-product__item-info-count-button order-product__item-info-count-button_add"
 													type="button"
@@ -822,7 +843,7 @@
 									</div>
 									<div class="flex gap justify-align-center align-center">
 										<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
-											<ng-container *ngIf="!checkboxState[lineIdentifier({ mode: 'likut-mekabel', task: currentlyEdittedTaskLikutMekabel.likut })]; else collectedPacksCheckboxTicked">
+											<ng-container *ngIf="canAddScansOrQuantitiesToCurrentlyEdittedLineMekabel$ | async; else collectedPacksCheckboxTicked">
 												<button
 													class="order-product__item-info-count-button order-product__item-info-count-button_add"
 													type="button"
@@ -906,7 +927,7 @@
 								</div>
 							</div>
 						</ng-template>
-						<div style="display: flex; justify-content: space-between">
+						<div style="display: flex; justify-content: space-between" *ngIf="!hidePriceAndDiscountForMekabel">
 							<div class="product-detail-popup-column">
 								<div class="flex gap justify-align-center align-center">
 									<form class="flex justify-between align-center flex-column" [formGroup]="form" (ngSubmit)="handlePopupClose()">
@@ -946,7 +967,10 @@
 						<form [formGroup]="_likut.likutWarehouseFormGroup" *ngIf="isLikutMekabel" style="margin-top: 20px">
 							<mat-form-field dir="rtl" style="text-align: start; width: 100%">
 								<mat-select placeholder="מחסן" [formControlName]="currentlyEdittedTaskLikutMekabel.taskIdentifier">
-									<mat-option *ngFor="let warehouse of _likut.likutMekabelWarehouses$ | async" [value]="warehouse.WarehouseId">{{ warehouse.WarehouseName }}</mat-option>
+									<mat-option [value]="null"> ללא </mat-option>
+									<mat-option *ngFor="let warehouse of _likut.likutMekabelWarehouses$ | async" [value]="warehouse.WarehouseId">
+										{{ warehouse.WarehouseId }} - {{ warehouse.WarehouseName }}
+									</mat-option>
 								</mat-select>
 							</mat-form-field>
 						</form>
@@ -981,27 +1005,22 @@
 								></textarea>
 							</form>
 						</div>
-						<div class="row flex justify-center gap" style="margin-top: 10px" *ngIf="isLikutScannerActive">
-							<!-- <button
-								mat-raised-button
-								*ngIf="isLikutScannerActive"
-								[disabled]="(anyScansForCurrentItem$ | async) === false"
-								color="primary"
-								(click)="_likut.handleOpenScanHistoryPopup(currentlyEdittedTask.likut.Barcode)"
-							>
-								סריקות
-							</button> -->
-							<!-- 			//likut-scan -->
-							<button
-								mat-raised-button
-								[disabled]="(anyScansForCurrentItem$ | async) === false"
-								color="primary"
-								(click)="_likutScan.handleOpenScanHistoryPopup(currentlyEdittedTaskLikutMekabel.likut)"
-							>
-								סריקות
-							</button>
-							<button mat-raised-button color="primary" (click)="_likutScan.handleOpenManuallyAddScanPopup(currentlyEdittedTaskLikutMekabel.likut)">ידני</button>
-						</div>
+
+						<ng-container *ngIf="canAddScansOrQuantitiesToCurrentlyEdittedLineMekabel$ | async">
+							<div class="row flex justify-center gap" style="margin-top: 10px" *ngIf="isLikutScannerActive">
+								<button mat-raised-button color="primary" *ngIf="shouldUseMultiplierCalculator" (click)="openDialog(currentlyEdittedTaskLikutMekabel.likut, true)">משטח</button>
+								<button
+									mat-raised-button
+									[disabled]="(anyScansForCurrentItem$ | async) === false"
+									color="primary"
+									(click)="_likutScan.handleOpenScanHistoryPopup(currentlyEdittedTaskLikutMekabel.likut)"
+								>
+									סריקות
+								</button>
+								<!-- <button mat-raised-button color="primary" (click)="_likutScan.handleOpenManuallyAddScanPopup(currentlyEdittedTaskLikutMekabel.likut)">ידני</button> -->
+								<button mat-raised-button color="primary" (click)="openDialog(currentlyEdittedTaskLikutMekabel.likut, false)">ידני</button>
+							</div>
+						</ng-container>
 					</div>
 				</div>
 			</ng-conatiner>

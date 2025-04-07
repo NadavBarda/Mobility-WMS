@@ -172,8 +172,8 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 		await this._likutScan.handleGetBarcodeToProducts(this.destroy$);
 		// }
 
-		this.products$.next(this._likutScan.barcodeToProducts$.value);
-		this.definitions$.next(this._likutScan.barcodeDefinitions$.value);
+		this.products$.next(this._likutScan.barcodeToProducts$.value || []);
+		this.definitions$.next(this._likutScan.barcodeDefinitions$.value || []);
 	}
 
 	closeDrawer() {
@@ -311,7 +311,7 @@ export class LikutBarcodeProductsManagementComponent implements OnInit, OnDestro
 
 		this.selectedBarcodeProductID = null;
 
-		this.products$.next(res.recordset);
+		this.products$.next(res.recordset || []);
 		this._likutScan.updateStorage({ barcodeToProducts: res.recordset });
 		resolve();
 	}

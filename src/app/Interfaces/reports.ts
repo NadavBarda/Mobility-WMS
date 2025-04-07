@@ -84,6 +84,8 @@ export type ClientWalkOrder = {
 	Friday: string;
 	Saturday: string;
 	WalkOrder: string;
+	City: string;
+	Address: string;
 };
 
 export type ClientWalkOrderPossibleDays = 'Sunday' | 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday';

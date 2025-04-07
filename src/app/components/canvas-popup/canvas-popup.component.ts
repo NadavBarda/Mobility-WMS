@@ -31,7 +31,7 @@ interface PDFProgressData {
 })
 export class CanvasPopupComponent implements AfterViewInit, OnDestroy, OnInit {
 	constructor() {}
-	@Input() pdfSRCInput$: Subject<string>;
+	@Input() pdfSRCInput$: Subject<string> | Observable<string>;
 	@Input() alreadyHaveSigned: boolean;
 	@Input() useSignature: boolean = true;
 	@Input() textToRender: PDFTextOptions[];

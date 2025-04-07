@@ -168,6 +168,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
+
 	VersionNumber = 'V668.2-sassel-b2b';
 
 	SaveTeudotDohot = null;
@@ -500,7 +501,6 @@ export class StoreService {
 
 	GetOneClientInfoDebt(ClientId) {
 		ClientId = encodeURIComponent(ClientId);
-
 		return this.get<AllDebts>(`mobil/user/clients/one/debt/${ClientId}/${this.AgentIdConnected}/${this.OneClientInfo.company}`);
 	}
 
@@ -733,17 +733,17 @@ export class StoreService {
 		if (agent) {
 			path += `/${agent}`;
 		}
-		if (this.isDevelopment) {
-			return this.getMock<GroupGoals>(path);
-		}
+		// if (this.isDevelopment) {
+		// 	return this.getMock<GroupGoals>(path);
+		// }
 		return this.get<GroupGoals>(path);
 	}
 
 	// not implemented
 	getGoalsGroupsCustomAgents(agents, cm = 1) {
-		if (this.isDevelopment) {
-			return this.postMock<GroupGoals>(`mobil/goals/groups`, { agents });
-		}
+		// if (this.isDevelopment) {
+		// 	return this.postMock<GroupGoals>(`mobil/goals/groups`, { agents });
+		// }
 		return this.post<GroupGoalsUpdated>(`mobil/goals/groups`, { agents });
 	}
 
@@ -1734,11 +1734,11 @@ export class StoreService {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub`, { TeudaNum });
 	}
 
-	getLikutByTeudaNumSubHistory(TeudaNum: string[]) {
+	getLikutByTeudaNumSubHistory(TeudaNum: string[] | string) {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub-history`, { TeudaNum });
 	}
 
-	getAllForLikutReport(mode: 'all' | 'all-history' | 'all-after-checker' | 'unassigned' | 'not-fulfilled' | 'no-status') {
+	getAllForLikutReport(mode: 'all' | 'all-history' | 'all-after-checker' | 'unassigned' | 'not-fulfilled' | 'no-status' | 'veterinary') {
 		let base = 'mobil/likut/get-main';
 		switch (mode) {
 			case 'all':
@@ -1753,6 +1753,8 @@ export class StoreService {
 				return this.get<LikutMainSQL>(`${base}-for-not-fulfilled`);
 			case 'no-status':
 				return this.get<LikutMainSQL>(`${base}-no-status-for-activate-likut`);
+			case 'veterinary':
+				return this.get<LikutMainSQL>(`${base.slice(0, -5)}-all-veterinary-main`);
 
 			default:
 				return this.get<LikutMainSQL>('i should  never be reached');
@@ -1787,6 +1789,11 @@ export class StoreService {
 
 	assignLikutToUserNewRoute(teudanum: string, user: string) {
 		return this.patch(`mobil/likut/assign-task-in-main-and-sub/${user}/${teudanum}`, {});
+	}
+
+	changeLikutVeterinaryStatus(mode: 'print' | 'madbeka' | 'produce', identifier: number | string) {
+		identifier = encodeURIComponent(identifier.toString());
+		return this.patch(`mobil/likut/change-veterinary-status/${mode}/${identifier}`, {});
 	}
 
 	// getAllLikutUnassigned() {
@@ -1984,6 +1991,15 @@ export class StoreService {
 		return this.get<VanSalePrintHistory>(`mobil/van-sale/get-pdfs`);
 	}
 
+	sendTeudaNumToGetDetailsForEcxel(body: number[]): Observable<any> {
+		return this.http.post(`${this.CustomerInformation.CustServer}/mobil/likut/get-vet-all`, { body });
+	}
+
+	getSubScans(TeudaNum, TeudaLineNum): Observable<any> {
+		console.log('Sending request:', { TeudaNum, TeudaLineNum });
+		return this.http.post<any>(`${this.CustomerInformation.CustServer}/mobil/likut/get-sub-scans`, { TeudaNum, TeudaLineNum }, { headers: { 'Content-Type': 'application/json' } });
+	}
+
 	getProductsMinimumQuantity(
 		input: {
 			agent?: string | string[];
@@ -2011,6 +2027,10 @@ export class StoreService {
 			acc[curr.ProductId] = curr;
 			return acc;
 		}, {});
+	}
+
+	getImageProduct(imgSrc) {
+		return this.http.get(`JSON.parse(decompress(${this.CustomerInformation.CustImageDomain})/${imgSrc}.jpg`);
 	}
 
 	burgerMenu = false;

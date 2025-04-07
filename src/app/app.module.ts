@@ -216,6 +216,11 @@ import { MobilitydashbordMapPopupComponent } from './components/mobilitydashbord
 import { LikutTaskChooseScanToAddComponent } from './components/likut-task/likut-task-choose-scan-to-add/likut-task-choose-scan-to-add.component';
 import { ProfitCalcPipe } from './Pipes/profit-calc.pipe';
 import { LikutTaskSfiraComponent } from './components/likut-task-sfira/likut-task-sfira.component';
+import { KanbanDeleteAssignmentPopupComponent } from './components/kanban-assignment/kanban-assignment-popup/kanban-delete-assignment-popup/kanban-delete-assignment-popup.component';
+import { LikutManageVeterinaryReportComponent } from './components/likut-manage-veterinary-report/likut-manage-veterinary-report.component';
+import { VetstatusTextPipe } from './Pipes/vetstatus-text.pipe';
+import { ScanDialogComponent } from './components/scan-dialog/scan-dialog.component';
+import { ChangeAgentPopupComponent } from './components/likut-reports/change-agent-popup/change-agent-popup.component';
 
 @NgModule({
 	declarations: [
@@ -413,6 +418,11 @@ import { LikutTaskSfiraComponent } from './components/likut-task-sfira/likut-tas
 		LikutTaskChooseScanToAddComponent,
 		ProfitCalcPipe,
 		LikutTaskSfiraComponent,
+		KanbanDeleteAssignmentPopupComponent,
+		LikutManageVeterinaryReportComponent,
+		VetstatusTextPipe,
+		ScanDialogComponent,
+		ChangeAgentPopupComponent,
 	],
 	imports: [
 		BrowserModule,
