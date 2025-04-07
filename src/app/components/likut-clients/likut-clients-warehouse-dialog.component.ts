@@ -71,7 +71,7 @@ export class LikutClientsWarehouseDialogComponent implements OnInit {
 
 	form = this._fb.group({
 		warehouse: [<MekabelWarehouse>null, Validators.required],
-		supplier: [<AllClients>null],
+		supplier: [<AllClients>null, Validators.required],
 	});
 
 	onlyWarehouse = false;
@@ -80,7 +80,7 @@ export class LikutClientsWarehouseDialogComponent implements OnInit {
 		this.onlyWarehouse = this.data?.onlyWarehouse ?? false;
 		if (!this.onlyWarehouse) {
 			const clients = localStorage.getItem('AllClients');
-			this.form.controls.supplier?.setValidators([Validators.required]);
+			// this.form.controls.supplier?.setValidators([Validators.required]);
 
 			if (!clients) {
 				alert('יש לעדכן נתונים כדי להציג לקוחות');
