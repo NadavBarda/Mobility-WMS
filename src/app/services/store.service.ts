@@ -169,7 +169,7 @@ export class StoreService {
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
 
-	VersionNumber = 'V668.2-sassel-b2b';
+	VersionNumber = 'V668.2-sagie-b2b';
 
 	SaveTeudotDohot = null;
 
