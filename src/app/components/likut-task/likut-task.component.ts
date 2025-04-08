@@ -155,6 +155,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	detectedCode = '';
 	intervalID;
 
+	readonly LIKUT_MIN_WEIGHT = 0;
+	readonly LIKUT_MAX_WEIGHT = 30;
+
 	isOnline$ = this.pageMode$.pipe(
 		switchMap(mode => {
 			switch (mode) {
