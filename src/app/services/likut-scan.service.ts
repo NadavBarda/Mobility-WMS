@@ -771,6 +771,7 @@ export class LikutScanService {
 	handleShouldConfirmQuantityForTask(task: LikutSubSQL | LikutKabalaSubSQL, customCollected = 0): boolean {
 		const totalOrdered = this._likut.getTotalQuantityForTaskLine_Ordered(task);
 		console.log(totalOrdered);
+		if (totalOrdered === 0) return false;
 		let totalCollected = customCollected || this._likut.getTotalQuantityForTaskLine_Collected(task);
 		totalCollected += this.getTotalQuantityScannedForLine(task);
 		return totalCollected > totalOrdered;
