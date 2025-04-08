@@ -1,6 +1,6 @@
 {
-	"name": "ששאל - מסופון",
-	"short_name": "ששאל",
+	"name": "שגיא - מסופון",
+	"short_name": "שגיא",
 	"theme_color": "#ffffff",
 	"dir": "rtl",
 	"lang": "he",
@@ -11,9 +11,9 @@
 	"start_url": "./",
 	"icons": [
 		{
-			"src": "assets/images/logo.svg",
-			"sizes": "85x56",
-			"type": "image/svg+xml"
+			"src": "assets/images/logo.png",
+			"sizes": "96x96",
+			"type": "image/png"
 		},
 		{
 			"src": "assets/images/logo.png",
