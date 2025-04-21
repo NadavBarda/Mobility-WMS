@@ -48,7 +48,6 @@ export class LikutScanService {
 
 	barcodeDefinitions$ = new BehaviorSubject<LikutBarcodeDefinition[]>([]);
 	barcodeToProducts$ = new BehaviorSubject<LikutProductBarcode[]>([]);
-
 	parameters: Record<LikutScanParameterKeys, boolean> = {
 		shouldIgnoreScanListeningWhilePopupOpen: false,
 	};
