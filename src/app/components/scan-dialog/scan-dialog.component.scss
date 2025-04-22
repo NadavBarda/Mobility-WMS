@@ -28,3 +28,16 @@ mat-dialog-content {
 	font-size: large;
 	margin: 0px;
 }
+
+.btn-print {
+	background-image: url('/assets/images/report/pallet-reprint.svg');
+	background-repeat: no-repeat;
+	background-size: contain;
+	background-position: center;
+	width: 25px;
+	height: 25px;
+	border: none;
+	position: absolute;
+	top: 5px;
+	right: 0;
+}
