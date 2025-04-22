@@ -62,6 +62,7 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
 
 	bizoimTotal$ = new BehaviorSubject<number>(0);
 	bizoimAverage$ = new BehaviorSubject<number>(0);
+	bizoimCount$ = new BehaviorSubject<number>(0);
 
 	bizoimEachTotal$ = new BehaviorSubject<number>(0);
 	bizoimEachAverage$ = new BehaviorSubject<number>(0);
@@ -236,6 +237,7 @@ export class DohotbizoimlekohotComponent implements OnInit, OnDestroy {
 	refreshBizoimSubjects() {
 		this.bizoimTotal$.next(this.Bizoim.reduce((p, c) => p + c.Tot, 0));
 		this.bizoimAverage$.next(this.Bizoim.reduce((p, c) => p + c.Tot, 0) / this.Bizoim.length || 0);
+		this.bizoimCount$.next(this.Bizoim.filter(t => t.Tot !== 0).length);
 	}
 
 	refreshBizoimEachSubjects() {
