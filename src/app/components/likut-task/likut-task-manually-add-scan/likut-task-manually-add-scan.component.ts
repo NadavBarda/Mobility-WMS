@@ -24,6 +24,9 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 	private _alert = inject(AlertService);
 	private dialogRef = inject(MatDialogRef<LikutTaskManuallyAddScanComponent>);
 
+	readonly LIKUT_MIN_WEIGHT = +this._ss.CustomerInformation.LikutMinWeight;
+	readonly LIKUT_MAX_WEIGHT = this._ss.CustomerInformation.LikutMinWeight === '0' ? 30 : +this._ss.CustomerInformation.LikutMinWeight;
+
 	constructor(@Inject(MAT_DIALOG_DATA) private data: { likut: LikutSubSQL; useOnlyOneScan?: boolean; isSurface?: boolean }) {}
 
 	private readonly MAX_PRECISION = 3;
@@ -117,6 +120,18 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 		if (this._likut.hasLikutCheckTotalQuantity) {
 			// this.total = this._likutScan.getTotalCollected(this.likut);
 			this.total = this._likutScan.getTotalCollected(this.likut, 0, 'quantity');
+			if (!this.isSurface) {
+				if (this.total < this.LIKUT_MIN_WEIGHT || this.total > this.LIKUT_MAX_WEIGHT) {
+					const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(`משקל חורג מהתווך האם ברצונך להמשיך?`);
+					if (!confirmation) {
+						for (const scan of scansAdded) {
+							this._likutScan.handleRemoveFromScanHistory(scan.uuid);
+						}
+						return;
+					}
+				}
+			}
+			console.log(this.total);
 
 			if (this._likutScan.handleShouldConfirmQuantityForTask(this.likut)) {
 				const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(`נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`);

@@ -2501,6 +2501,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 						source: scanHistoryOriginSource.mainScreen_BarcodeStream,
 						checkboxStateDictionary: this.checkboxState,
 					});
+					console.log(scanItem);
+
 					if (this._likut.hasLikutCheckTotalQuantity && scanItem && !this.isLikutMekabel) {
 						console.log(12);
 						// check total ordered vs all quantity and ask user if to confirm if the quantity is over the total ordered
@@ -2510,10 +2512,17 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 						if (this._likutScan.handleShouldConfirmQuantityForTask(line) && line.LStatus !== '5') {
 							// ask user if to confirm the quantity
+
 							const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(`נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`);
 							if (!confirmation) {
 								this._likutScan.handleRemoveFromScanHistory(scanItem.uuid);
 								return;
+							}
+							if (scanItem.qty < this.LIKUT_MIN_WEIGHT || scanItem.qty > this.LIKUT_MAX_WEIGHT) {
+								const response = await this._alert.customConfirmAlertWithoutBackdropClose(`משקל חורג מהתווך האם ברצונך להמשיך?`);
+								if (!response) {
+									this._likutScan.handleRemoveFromScanHistory(scanItem.uuid);
+								}
 							}
 						}
 					}
@@ -2545,7 +2554,24 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 							this.openSnackbarForNoBarcode(barcodeScan);
 							return;
 						}
+						console.log('here');
 						const response = await this._alert.customConfirmAlertWithoutBackdropClose(`האם להוסיף פריט ${relevantBarcodeDefinition.productWithBarcode.ProductId} - ${prod.Product_Name} למשימה?`);
+						console.log(barcodeScan);
+						if (response) {
+							const qty = this._likutScan.barcodeToQuantity({
+								barcode: barcodeScan,
+								location: relevantBarcodeDefinition.definition.QtyLoc,
+								length: relevantBarcodeDefinition.definition.QtyLen,
+								dot: relevantBarcodeDefinition.definition.QtyDot,
+							});
+
+							if (qty < this.LIKUT_MIN_WEIGHT || qty > this.LIKUT_MAX_WEIGHT) {
+								const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(`משקל חורג מהתווך האם ברצונך להמשיך?`);
+								if (!confirmation) {
+									return;
+								}
+							}
+						}
 						if (!response) {
 							return;
 						}
