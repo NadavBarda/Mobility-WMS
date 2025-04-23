@@ -209,44 +209,77 @@
 							<div class="menu justify-align-center gap" *ngIf="ShowOptions && Loading === false && isLikutAppActive && !isTruckModeActive && !isLikutWarehouseActive" style="flex-wrap: wrap">
 								<ng-container *ngIf="!_likut.isLikutManager">
 									<ng-container *ngIf="!_likut.isMekabel; else likutMekabelBlock">
-										<div class="menu__item no-margin" *ngIf="_likut.isSfira" tabindex="0" (click)="handleSfiraNavigation('clients')">
+										<div class="menu__item no-margin" *ngIf="_likut.isSfira" tabindex="0" (click)="handleSfiraNavigation('clients')" (keydown.enter)="handleSfiraNavigation('clients')">
 											<img src="/assets/images/customers.svg" alt="mobility" />
 											<div class="menu__item-text menu__item-text-higher-line-height">ספירת מלאי</div>
 										</div>
 
-										<div class="menu__item no-margin" tabindex="0" (click)="handleSubAppNavigation({ mode: 'likut', route: 'clients' })">
+										<div
+											class="menu__item no-margin"
+											tabindex="0"
+											(click)="handleSubAppNavigation({ mode: 'likut', route: 'clients' })"
+											(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'clients' })"
+										>
 											<img src="/assets/images/customers.svg" alt="mobility" />
 											<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction }}</div>
 										</div>
 										<!-- <mat-divider *ngIf="_likut.canSeeLikutScanBarcodeProductsManagement"></mat-divider> -->
 									</ng-container>
 									<ng-template #likutMekabelBlock>
-										<div class="menu__item no-margin" tabindex="0" (click)="handleSubAppNavigation({ mode: 'likut', route: 'clients/mekabel' })">
+										<div
+											class="menu__item no-margin"
+											tabindex="0"
+											(click)="handleSubAppNavigation({ mode: 'likut', route: 'clients/mekabel' })"
+											(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'clients/mekabel' })"
+										>
 											<img src="/assets/images/customers.svg" alt="mobility" />
 											<div class="menu__item-text menu__item-text-higher-line-height">קבלת סחורה</div>
 										</div>
-										<div class="menu__item no-margin" tabindex="0" (click)="handleSubAppNavigation({ mode: 'likut', route: 'clients/mekabel-returns' })">
+										<div
+											class="menu__item no-margin"
+											tabindex="0"
+											(click)="handleSubAppNavigation({ mode: 'likut', route: 'clients/mekabel-returns' })"
+											(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'clients/mekabel-returns' })"
+										>
 											<img src="/assets/images/customers.svg" alt="mobility" />
 											<div class="menu__item-text menu__item-text-higher-line-height">קבלת חזרות</div>
 										</div>
 									</ng-template>
 								</ng-container>
 								<ng-container *ngIf="_likut.isLikutManager">
-									<div class="menu__item no-margin" tabindex="0" *ngIf="_likut.canSeeDashboard" (click)="router.navigate(['mobilitydashbord-likut'])">
+									<div
+										class="menu__item no-margin"
+										tabindex="0"
+										*ngIf="_likut.canSeeDashboard"
+										(click)="router.navigate(['mobilitydashbord-likut'])"
+										(keydown.enter)="router.navigate(['mobilitydashbord-likut'])"
+									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.dashboard }}</div>
 									</div>
-									<div class="menu__item no-margin" tabindex="0" *ngIf="_likut.canSeeManageOrder" (click)="handleSubAppNavigation({ mode: 'likut', route: 'manage' })">
+									<div
+										class="menu__item no-margin"
+										tabindex="0"
+										*ngIf="_likut.canSeeManageOrder"
+										(click)="handleSubAppNavigation({ mode: 'likut', route: 'manage' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'manage' })"
+									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageTaskReportTitle }}</div>
 									</div>
-									<div class="menu__item no-margin" tabindex="0" *ngIf="_likut.canSeeManageCertainStatuses" (click)="handleSubAppNavigation({ mode: 'likut', route: 'manage-part' })">
+									<div
+										class="menu__item no-margin"
+										tabindex="0"
+										*ngIf="_likut.canSeeManageCertainStatuses"
+										(click)="handleSubAppNavigation({ mode: 'likut', route: 'manage-part' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'manage-part' })"
+									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageCertainStatusReportTitle }}</div>
 									</div>
 								</ng-container>
 
-								<div class="menu__item no-margin" tabindex="0" (click)="openScanPopup()">
+								<div class="menu__item no-margin" tabindex="0" (click)="openScanPopup()" (keydown.enter)="openScanPopup()">
 									<img src="/assets/images/reports.svg" alt="mobility" />
 									<div class="menu__item-text menu__item-text-higher-line-height">בדיקת פריט</div>
 								</div>

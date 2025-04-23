@@ -11,9 +11,9 @@
 	z-index: 2;
 	border-radius: 6px;
 
-	&:focus-visible{
-		outline: 1px solid black;
-	}
+	// &:focus-visible{
+	// 	outline: 1px solid black;
+	// }
 
 	&.position-initial {
 		position: initial;
@@ -108,7 +108,7 @@
 					&::before,
 					&::after {
 						background: var(--menu-button-secondary-color);
-						transition: background 0.4s cubic-bezier(.63,.04,.83,.67);
+						transition: background 0.4s cubic-bezier(0.63, 0.04, 0.83, 0.67);
 					}
 					&:first-child {
 						&::before {

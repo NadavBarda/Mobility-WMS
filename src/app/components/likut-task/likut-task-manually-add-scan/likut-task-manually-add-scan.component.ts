@@ -25,7 +25,7 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 	private dialogRef = inject(MatDialogRef<LikutTaskManuallyAddScanComponent>);
 
 	readonly LIKUT_MIN_WEIGHT = +this._ss.CustomerInformation.LikutMinWeight;
-	readonly LIKUT_MAX_WEIGHT = this._ss.CustomerInformation.LikutMinWeight === '0' ? 30 : +this._ss.CustomerInformation.LikutMinWeight;
+	readonly LIKUT_MAX_WEIGHT = this._ss.CustomerInformation.LikutMaxWeight === '0' ? 30 : +this._ss.CustomerInformation.LikutMaxWeight;
 
 	constructor(@Inject(MAT_DIALOG_DATA) private data: { likut: LikutSubSQL; useOnlyOneScan?: boolean; isSurface?: boolean }) {}
 
