@@ -11,7 +11,7 @@
 		<header class="header header_app-shop-return" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
 			<div class="content">
 				<div class="header__block row">
-					<div class="header__arrow col image" (click)="BackToHome()">
+					<div class="header__arrow col image" tabindex="0" (click)="BackToHome()" (keydown.enter)="BackToHome()">
 						<img src="/assets/images/header/back-arrow.svg" alt="arrow" /> <span style="color: var(--secondary-color); font-size: 14px">חזרה</span>
 					</div>
 
@@ -26,9 +26,10 @@
 								dir="rtl"
 								id="clientsearch"
 								autocomplete="off"
+								tabindex="-1"
 							/>
 						</form>
-						<button class="header__clear-icon" (click)="ClearClientSearch()"></button>
+						<button class="header__clear-icon" tabindex="-1" (click)="ClearClientSearch()"></button>
 					</div>
 
 					<div class="header__burger col image">

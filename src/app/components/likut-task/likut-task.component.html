@@ -12,7 +12,7 @@
 			<div class="content">
 				<div class="header__block row">
 					<button class="header__box" *ngIf="_ss.OrderInProcess === false" (click)="moveToFinishTask()">
-						<img class="finish-likut" [src]="isTruckLoading || isTruckDistribution ? '/assets/images/delivery23.svg' : '/assets/images/edit-document.png'" alt="finish likut" tabindex="0" />
+						<img class="finish-likut" [src]="isTruckLoading || isTruckDistribution ? '/assets/images/delivery23.svg' : '/assets/images/edit-document.png'" alt="finish likut" />
 					</button>
 
 					<!-- Search line option keyup start  and main manu 0-->
@@ -28,9 +28,10 @@
 							dir="rtl"
 							id="productsearch"
 							autocomplete="off"
+							tabindex="-1"
 						/>
-						<button class="header__clear-icon header__barcode-icon" (click)="handleBarcodePopupOpen()"></button>
-						<button class="header__clear-icon" (click)="SearchClear()"></button>
+						<button class="header__clear-icon header__barcode-icon" tabindex="-1" (click)="handleBarcodePopupOpen()"></button>
+						<button class="header__clear-icon" tabindex="-1" (click)="SearchClear()"></button>
 						<span class="search-info" *ngIf="!isLikut">
 							{{ _text.store.showingNumberOfProducts[0] }} ({{ totalShown$ | async | number : '1.0-3' }}) {{ _text.store.showingNumberOfProducts[1] }}</span
 						>
@@ -335,7 +336,7 @@
 													</div>
 												</div>
 												<div class="product-line-left-column-down" *ngIf="(_likut.isMelaketAgent || _likut.isCheckerAgentAndCanEdit) && !hideCheckboxAndPencil">
-													<button mat-icon-button aria-label="edit" class="product-line-left-column-down-button" [disabled]="!line.product" (click)="handlePopupOpen(line)">
+													<button mat-icon-button aria-label="edit" tabindex="-1" class="product-line-left-column-down-button" [disabled]="!line.product" (click)="handlePopupOpen(line)">
 														<mat-icon>edit</mat-icon>
 													</button>
 												</div>
