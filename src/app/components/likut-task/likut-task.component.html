@@ -63,7 +63,7 @@
 					style="right: unset; left: 6px"
 					*ngIf="isNewTask || _likut.isMelaketAgentAndCanAddNewItems"
 				>
-					<div class="filter-sort__row-block" style="margin: 0" (click)="openAddNewProductForMekabelPopup()">
+					<div class="filter-sort__row-block" style="margin: 0" (click)="openAddNewProductForMekabelPopup()" (keydown.enter)="openAddNewProductForMekabelPopup()" tabindex="0">
 						<span class="filter-sort__row-name">הוסף פריט</span>
 					</div>
 				</div>
@@ -132,7 +132,16 @@
 								}"
 								*cdkVirtualFor="let line of productDisplay$ | async; let i = index"
 							>
-								<img [src]="line.product?.ItemPicName || '' | custImage" crossorigin class="ItemPic product-line-right" appFallbackSrc alt="photo" (click)="handlePopupOpen(line)" />
+								<img
+									[src]="line.product?.ItemPicName || '' | custImage"
+									crossorigin
+									class="ItemPic product-line-right"
+									appFallbackSrc
+									alt="photo"
+									(click)="handlePopupOpen(line)"
+									(keydown.enter)="handlePopupOpen(line)"
+									tabindex="0"
+								/>
 
 								<div class="product-line product-line-middle flex-column justify-align-center">
 									<p>{{ _text.store.teudaNum }}: {{ line.truckTask.DocNum }}</p>
@@ -227,7 +236,16 @@
 												[Stock]="line.product.Stock"
 												[product]="{ BS: 0 }"
 											></app-stock-flag>
-											<img [src]="line.product?.ItemPicName | custImage" crossorigin class="ItemPic" appFallbackSrc alt="photo" (click)="handlePopupOpen(line)" />
+											<img
+												[src]="line.product?.ItemPicName | custImage"
+												crossorigin
+												class="ItemPic"
+												appFallbackSrc
+												alt="photo"
+												(click)="handlePopupOpen(line)"
+												(keydown.enter)="handlePopupOpen(line)"
+												tabindex="0"
+											/>
 											<div class="line-extras eitur" *ngIf="showEitur && line?.likut?.Eitur">
 												{{ line.likut.Eitur }}
 											</div>
@@ -339,7 +357,16 @@
 										*cdkVirtualFor="let line of likutMekabelDisplayWithScans$; let i = index"
 										[attr.data-row]="'mekabelBlock'"
 									>
-										<img [src]="line.likut.ItemPicName | custImage" crossorigin class="ItemPic product-line-right" appFallbackSrc alt="photo" (click)="handlePopupOpen(line)" />
+										<img
+											[src]="line.likut.ItemPicName | custImage"
+											crossorigin
+											class="ItemPic product-line-right"
+											appFallbackSrc
+											alt="photo"
+											(click)="handlePopupOpen(line)"
+											(keydown.enter)="handlePopupOpen(line)"
+											tabindex="0"
+										/>
 										<div class="product-line product-line-middle flex-column justify-align-center">
 											<p class="product-name">{{ line.likut.ProductName.slice(0, isMobile ? 70 : 100) }}</p>
 											<div class="flex gap">
