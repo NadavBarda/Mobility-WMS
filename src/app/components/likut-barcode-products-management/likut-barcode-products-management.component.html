@@ -4,7 +4,9 @@
 		<header class="header">
 			<div class="content">
 				<div class="header__block row">
-					<div class="header__arrow col image" (click)="BackToDohot()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
+					<div class="header__arrow col image" (click)="BackToDohot()" tabindex="0" (keydown.enter)="BackToDohot()">
+						<img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span>
+					</div>
 					<div class="header__title col">{{ _text.store.productPerBarcodeManagement }}</div>
 					<div class="header__burger col image">
 						<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
@@ -15,9 +17,9 @@
 			<div class="report-table__row no-print">
 				<div class="header__search header__search_small relative" style="width: 99%; margin: auto; margin-top: 10px">
 					<form>
-						<input class="header__search-input" type="text" placeholder="חפש" [formControl]="searchFormControl" id="search-Input" style="text-align: center; direction: rtl" />
+						<input class="header__search-input" type="text" placeholder="חפש" [formControl]="searchFormControl" id="search-Input" style="text-align: center; direction: rtl" tabindex="-1" />
 					</form>
-					<button class="header__clear-icon" (click)="searchFormControl.reset()"></button>
+					<button class="header__clear-icon" (click)="searchFormControl.reset()" tabindex="-1"></button>
 				</div>
 				<span class="absolute" style="left: 50%; bottom: 0; transform: translateX(-50%); color: white; padding-top: 4px">מציג ( {{ totalShown$ | async }} ) פריטים</span>
 			</div>
@@ -28,7 +30,7 @@
 		<section class="report-table" style="margin-top: 60px">
 			<div class="content">
 				<div style="display: flex; justify-content: space-between; align-items: center">
-					<div class="product-detail__button flex justify-align-center" (click)="openNewBarcodeProductDrawer()">פריט חדש</div>
+					<div class="product-detail__button flex justify-align-center" (click)="openNewBarcodeProductDrawer()" (keydown.enter)="openNewBarcodeProductDrawer()" tabindex="0">פריט חדש</div>
 				</div>
 
 				<div class="report-table__row report-table__row_between"></div>

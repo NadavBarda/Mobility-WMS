@@ -9,7 +9,7 @@
 					</div>
 					<div class="header__title col">{{ title }}</div>
 
-					<div class="header__burger col image no-print" (click)="Restart()" style="text-decoration: underline">
+					<div class="header__burger col image no-print" (click)="Restart()" (keydown.enter)="Restart()" tabindex="0" style="text-decoration: underline">
 						<b> איפוס </b>
 					</div>
 				</div>

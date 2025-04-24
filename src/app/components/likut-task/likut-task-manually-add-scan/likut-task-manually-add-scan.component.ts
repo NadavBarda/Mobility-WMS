@@ -121,7 +121,7 @@ export class LikutTaskManuallyAddScanComponent implements OnInit, OnDestroy {
 			// this.total = this._likutScan.getTotalCollected(this.likut);
 			this.total = this._likutScan.getTotalCollected(this.likut, 0, 'quantity');
 			if (!this.isSurface) {
-				if (this.total < this.LIKUT_MIN_WEIGHT || this.total > this.LIKUT_MAX_WEIGHT) {
+				if (+this.form.value.weight < this.LIKUT_MIN_WEIGHT || +this.form.value.weight > this.LIKUT_MAX_WEIGHT) {
 					const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(`משקל חורג מהתווך האם ברצונך להמשיך?`);
 					if (!confirmation) {
 						for (const scan of scansAdded) {
