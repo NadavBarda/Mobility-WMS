@@ -48,7 +48,6 @@ export class LikutScanService {
 
 	barcodeDefinitions$ = new BehaviorSubject<LikutBarcodeDefinition[]>([]);
 	barcodeToProducts$ = new BehaviorSubject<LikutProductBarcode[]>([]);
-
 	parameters: Record<LikutScanParameterKeys, boolean> = {
 		shouldIgnoreScanListeningWhilePopupOpen: false,
 	};
@@ -415,6 +414,7 @@ export class LikutScanService {
 
 			this.validatePackageIDDuplication(scanInfo);
 			this.likutBarcodeScans$.next([scanInfo, ...this.likutBarcodeScans$.value]);
+			console.log('scanInfo ' + JSON.stringify(scanInfo));
 			return scanInfo;
 		} catch (error) {
 			if (error instanceof ValidationError) {
@@ -464,6 +464,10 @@ export class LikutScanService {
 			quantity = barcodeToProduct.QTYDefault;
 		}
 		if (barcodeToProduct.QTYPackDefault) {
+			packQuantity = barcodeToProduct.QTYPackDefault;
+		}
+
+		if (barcodeToProduct.QTYDefault === 1) {
 			packQuantity = barcodeToProduct.QTYPackDefault;
 		}
 
@@ -623,6 +627,9 @@ export class LikutScanService {
 		let res = '';
 		if (TokefYear) {
 			res += `${barcode.slice(TokefYear - 1, TokefYear - 1 + (YearSegment || 0))}`;
+			if (YearSegment == 2) {
+				res = '20' + res;
+			}
 		}
 		if (TokefMonth) {
 			res += `-${barcode.slice(TokefMonth - 1, TokefMonth + 1)}`;
@@ -764,6 +771,7 @@ export class LikutScanService {
 		const totalOrdered = this._likut.getTotalQuantityForTaskLine_Ordered(task);
 		if (totalOrdered === 0) return false;
 		console.log(totalOrdered);
+		if (totalOrdered === 0) return false;
 		let totalCollected = customCollected || this._likut.getTotalQuantityForTaskLine_Collected(task);
 		totalCollected += this.getTotalQuantityScannedForLine(task);
 		return totalCollected > totalOrdered;

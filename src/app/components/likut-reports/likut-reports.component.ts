@@ -245,6 +245,11 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 	shouldShowExternalPrintButton$ = new BehaviorSubject(false);
 
 	async ngOnInit() {
+		if (localStorage.getItem('Admin') !== null) {
+			this.Admin = localStorage.getItem('Admin');
+			console.log(this.Admin);
+		}
+
 		this.checkIfHasPrintingEndpoint();
 
 		this._ss.OneClientInfoDebt = null;
@@ -267,10 +272,6 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			this.router.navigate(['login']);
 		}
 		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-
-		if (localStorage.getItem('Admin') !== null) {
-			this.Admin = localStorage.getItem('Admin');
-		}
 
 		this.windowWidth = window.innerWidth;
 
@@ -848,7 +849,6 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 			if (AreaName) {
 				finalValues['AreaName'] = AreaName;
 			}
-
 			return finalValues;
 		});
 
@@ -889,10 +889,10 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 								if (typeof clientNameWithoutSpaces === 'string' && typeof tuedaErpDocNumWitoutSpaces === 'string' && typeof clientidWitoutSpaces === 'string' && typeof teudaNum === 'string') {
 									for (let j = 0; j < splitValue.length; j++) {
 										if (
-											(clientNameWithoutSpaces && clientNameWithoutSpaces.indexOf(splitValue[j]) > -1) ||
-											(clientidWitoutSpaces && clientidWitoutSpaces.indexOf(splitValue[j]) > -1) ||
-											(tuedaErpDocNumWitoutSpaces && tuedaErpDocNumWitoutSpaces.indexOf(splitValue[j]) > -1) ||
-											(teudaNum && teudaNum.indexOf(splitValue[j]) > -1)
+											clientNameWithoutSpaces.includes(splitValue[j]) ||
+											clientidWitoutSpaces.includes(splitValue[j]) ||
+											tuedaErpDocNumWitoutSpaces.includes(splitValue[j]) ||
+											teudaNum.includes(splitValue[j])
 										) {
 											counter++;
 										}
@@ -910,46 +910,38 @@ export class LikutReportsComponent implements OnInit, OnDestroy {
 					  })
 			)
 				.filter(value => {
+					const fromDateTime = new Date(FromDate).setHours(0, 0, 0, 0);
+					const toDateTime = new Date(ToDate).setHours(23, 59, 59, 999);
+
 					if (this.isNoStatus) {
-						// handle case
 						if (
 							(FromDate &&
 								ToDate &&
 								!(
-									(
-										(new Date(value.TeudaCreateDate).getTime() >= new Date(FromDate).getTime() &&
-											// - new Date().getTimezoneOffset() * Time.minuteInMilliseconds
-											new Date(value.TeudaCreateDate).getTime() <= new Date(ToDate).getTime()) ||
-										// - new Date().getTimezoneOffset() * Time.minuteInMilliseconds)
-										(new Date(value.TeudaSupplyDate).getTime() >= new Date(FromDate).getTime() &&
-											// - new Date().getTimezoneOffset() * Time.minuteInMilliseconds
-											new Date(value.TeudaSupplyDate).getTime() <= new Date(ToDate).getTime())
-									)
-									// + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds
+									(new Date(value.TeudaCreateDate).getTime() >= fromDateTime && new Date(value.TeudaCreateDate).getTime() <= toDateTime) ||
+									(new Date(value.TeudaSupplyDate).getTime() >= fromDateTime && new Date(value.TeudaSupplyDate).getTime() <= toDateTime)
 								)) ||
 							(areas.length && !areas.includes(value.AreaName))
-						)
+						) {
 							return false;
+						}
 						return true;
 					}
+
 					if (
 						(Agent.length && !Agent.includes(value.User_Name)) ||
 						(Status.length && !Status.includes(value.LikutStatus)) ||
-						(FromDate &&
-							ToDate &&
-							!(
-								new Date(value.LikutDate).getTime() >= new Date(FromDate).getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds &&
-								new Date(value.LikutDate).getTime() <= new Date(ToDate).getTime() + day - new Date().getTimezoneOffset() * Time.minuteInMilliseconds
-							))
-					)
+						(FromDate && ToDate && !(new Date(value.LikutDate).getTime() >= fromDateTime && new Date(value.LikutDate).getTime() <= toDateTime))
+					) {
 						return false;
+					}
+
 					return true;
 				})
 				.reduce((p, c) => {
 					p[c.TeudaNum] = c;
 					return p;
 				}, {});
-
 			this.teudotDisplayNewRoute$.next(
 				this.isNoStatus
 					? values

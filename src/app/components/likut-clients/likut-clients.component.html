@@ -11,7 +11,7 @@
 		<header class="header header_app-shop-return" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
 			<div class="content">
 				<div class="header__block row">
-					<div class="header__arrow col image" (click)="BackToHome()">
+					<div class="header__arrow col image" tabindex="0" (click)="BackToHome()" (keydown.enter)="BackToHome()">
 						<img src="/assets/images/header/back-arrow.svg" alt="arrow" /> <span style="color: var(--secondary-color); font-size: 14px">חזרה</span>
 					</div>
 
@@ -26,9 +26,10 @@
 								dir="rtl"
 								id="clientsearch"
 								autocomplete="off"
+								tabindex="-1"
 							/>
 						</form>
-						<button class="header__clear-icon" (click)="ClearClientSearch()"></button>
+						<button class="header__clear-icon" tabindex="-1" (click)="ClearClientSearch()"></button>
 					</div>
 
 					<div class="header__burger col image">
@@ -105,6 +106,8 @@
 									*cdkVirtualFor="let ac of allTeudotLikutMekabelTeudotDisplay$ | async; index as i"
 									[ngStyle]="{ '--color': ac.CC }"
 									(click)="handleClicked(ac, 'likut-mekabel')"
+									(keydown.enter)="handleClicked(ac, 'likut-mekabel')"
+									tabindex="0"
 								>
 									<div class="shop__card-block" [ngClass]="{ 'has-status': ac.status | taskTextVisibility : Admin }">
 										<div class="shop__card-title">
@@ -137,6 +140,8 @@
 									}"
 									[ngStyle]="{ '--color': ac.CC }"
 									(click)="handleClicked(ac, 'likut')"
+									(keydown.enter)="handleClicked(ac, 'likut')"
+									tabindex="0"
 								>
 									<div class="shop__card-block" [ngClass]="{ 'has-status': ac.status | taskTextVisibility : Admin }">
 										<div class="shop__card-title">
@@ -166,6 +171,8 @@
 								[ngClass]="{ 'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC }"
 								[ngStyle]="{ '--color': ac.CC, 'background-color': ac.colorForBackground || null }"
 								(click)="handleClicked(ac, 'truck-loading')"
+								(keydown.enter)="handleClicked(ac, 'truck-loading')"
+								tabindex="0"
 							>
 								<div class="shop__card-block" [ngClass]="{ 'has-status': ac.status | taskTextVisibility : Admin }">
 									<div class="shop__card-title">

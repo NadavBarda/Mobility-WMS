@@ -190,6 +190,7 @@
 										tabindex="0"
 										*ngIf="!buttonsAndText['main_inventory_report'].shouldFilterButton"
 										(click)="router.navigate(['likut', 'warehouse', 'reports', 'inventory'])"
+										(keydown.enter)="router.navigate(['likut', 'warehouse', 'reports', 'inventory'])"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ buttonsAndText['main_inventory_report'].main }}</div>
@@ -197,7 +198,13 @@
 											{{ buttonsAndText['main_inventory_report'].sub }}
 										</div>
 									</div>
-									<div class="menu__item no-margin" tabindex="0" *ngIf="!buttonsAndText['main_pallets'].shouldFilterButton" (click)="router.navigate(['likut', 'warehouse', 'actions'])">
+									<div
+										class="menu__item no-margin"
+										tabindex="0"
+										*ngIf="!buttonsAndText['main_pallets'].shouldFilterButton"
+										(click)="router.navigate(['likut', 'warehouse', 'actions'])"
+										(keydown.enter)="router.navigate(['likut', 'warehouse', 'actions'])"
+									>
 										<img [src]="iconDictionary['pallet-warehouse']" alt="mobility" style="height: 52px" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ buttonsAndText['main_pallets'].main }}</div>
 										<div class="menu__item-text menu__item-text-higher-line-height" style="margin: 0" *ngIf="buttonsAndText['main_pallets'].sub">
@@ -209,44 +216,77 @@
 							<div class="menu justify-align-center gap" *ngIf="ShowOptions && Loading === false && isLikutAppActive && !isTruckModeActive && !isLikutWarehouseActive" style="flex-wrap: wrap">
 								<ng-container *ngIf="!_likut.isLikutManager">
 									<ng-container *ngIf="!_likut.isMekabel; else likutMekabelBlock">
-										<div class="menu__item no-margin" *ngIf="_likut.isSfira" tabindex="0" (click)="handleSfiraNavigation('clients')">
+										<div class="menu__item no-margin" *ngIf="_likut.isSfira" tabindex="0" (click)="handleSfiraNavigation('clients')" (keydown.enter)="handleSfiraNavigation('clients')">
 											<img src="/assets/images/customers.svg" alt="mobility" />
 											<div class="menu__item-text menu__item-text-higher-line-height">ספירת מלאי</div>
 										</div>
 
-										<div class="menu__item no-margin" tabindex="0" (click)="handleSubAppNavigation({ mode: 'likut', route: 'clients' })">
+										<div
+											class="menu__item no-margin"
+											tabindex="0"
+											(click)="handleSubAppNavigation({ mode: 'likut', route: 'clients' })"
+											(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'clients' })"
+										>
 											<img src="/assets/images/customers.svg" alt="mobility" />
 											<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction }}</div>
 										</div>
 										<!-- <mat-divider *ngIf="_likut.canSeeLikutScanBarcodeProductsManagement"></mat-divider> -->
 									</ng-container>
 									<ng-template #likutMekabelBlock>
-										<div class="menu__item no-margin" tabindex="0" (click)="handleSubAppNavigation({ mode: 'likut', route: 'clients/mekabel' })">
+										<div
+											class="menu__item no-margin"
+											tabindex="0"
+											(click)="handleSubAppNavigation({ mode: 'likut', route: 'clients/mekabel' })"
+											(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'clients/mekabel' })"
+										>
 											<img src="/assets/images/customers.svg" alt="mobility" />
 											<div class="menu__item-text menu__item-text-higher-line-height">קבלת סחורה</div>
 										</div>
-										<div class="menu__item no-margin" tabindex="0" (click)="handleSubAppNavigation({ mode: 'likut', route: 'clients/mekabel-returns' })">
+										<div
+											class="menu__item no-margin"
+											tabindex="0"
+											(click)="handleSubAppNavigation({ mode: 'likut', route: 'clients/mekabel-returns' })"
+											(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'clients/mekabel-returns' })"
+										>
 											<img src="/assets/images/customers.svg" alt="mobility" />
 											<div class="menu__item-text menu__item-text-higher-line-height">קבלת חזרות</div>
 										</div>
 									</ng-template>
 								</ng-container>
 								<ng-container *ngIf="_likut.isLikutManager">
-									<div class="menu__item no-margin" tabindex="0" *ngIf="_likut.canSeeDashboard" (click)="router.navigate(['mobilitydashbord-likut'])">
+									<div
+										class="menu__item no-margin"
+										tabindex="0"
+										*ngIf="_likut.canSeeDashboard"
+										(click)="router.navigate(['mobilitydashbord-likut'])"
+										(keydown.enter)="router.navigate(['mobilitydashbord-likut'])"
+									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.dashboard }}</div>
 									</div>
-									<div class="menu__item no-margin" tabindex="0" *ngIf="_likut.canSeeManageOrder" (click)="handleSubAppNavigation({ mode: 'likut', route: 'manage' })">
+									<div
+										class="menu__item no-margin"
+										tabindex="0"
+										*ngIf="_likut.canSeeManageOrder"
+										(click)="handleSubAppNavigation({ mode: 'likut', route: 'manage' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'manage' })"
+									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageTaskReportTitle }}</div>
 									</div>
-									<div class="menu__item no-margin" tabindex="0" *ngIf="_likut.canSeeManageCertainStatuses" (click)="handleSubAppNavigation({ mode: 'likut', route: 'manage-part' })">
+									<div
+										class="menu__item no-margin"
+										tabindex="0"
+										*ngIf="_likut.canSeeManageCertainStatuses"
+										(click)="handleSubAppNavigation({ mode: 'likut', route: 'manage-part' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'manage-part' })"
+									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageCertainStatusReportTitle }}</div>
 									</div>
 								</ng-container>
 
-								<div class="menu__item no-margin" tabindex="0" (click)="openScanPopup()">
+								<div class="menu__item no-margin" tabindex="0" (click)="openScanPopup()" (keydown.enter)="openScanPopup()">
 									<img src="/assets/images/reports.svg" alt="mobility" />
 									<div class="menu__item-text menu__item-text-higher-line-height">בדיקת פריט</div>
 								</div>
@@ -259,20 +299,39 @@
 									tabindex="0"
 									*ngIf="(_likut.isLikutManager || _likut.isCheckerAgentAndCanEdit) && _likut.canSeeManageAndAssignLikut"
 									(click)="handleSubAppNavigation({ mode: 'likut', route: 'manage-assignment' })"
+									(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'manage-assignment' })"
 								>
 									<img src="/assets/images/reports.svg" alt="mobility" />
 									<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport }}</div>
 								</div>
 								<ng-container *ngIf="_likut.isLikutManager">
-									<div class="menu__item no-margin" tabindex="0" *ngIf="_likut.canSeeManageNotFulfilled" (click)="handleSubAppNavigation({ mode: 'likut', route: 'manage-not-fulfilled' })">
+									<div
+										class="menu__item no-margin"
+										tabindex="0"
+										*ngIf="_likut.canSeeManageNotFulfilled"
+										(click)="handleSubAppNavigation({ mode: 'likut', route: 'manage-not-fulfilled' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'manage-not-fulfilled' })"
+									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageNotFulfilled }}</div>
 									</div>
-									<div class="menu__item no-margin" tabindex="0" *ngIf="_likut.canSeeNoStatus" (click)="handleSubAppNavigation({ mode: 'likut', route: 'manage-no-status' })">
+									<div
+										class="menu__item no-margin"
+										tabindex="0"
+										*ngIf="_likut.canSeeNoStatus"
+										(click)="handleSubAppNavigation({ mode: 'likut', route: 'manage-no-status' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'manage-no-status' })"
+									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageNoStatus }}</div>
 									</div>
-									<div class="menu__item no-margin" tabindex="0" *ngIf="_likut.canSeeAssignUsersKanban" (click)="handleSubAppNavigation({ mode: 'likut', route: 'assign-users-tasks' })">
+									<div
+										class="menu__item no-margin"
+										tabindex="0"
+										*ngIf="_likut.canSeeAssignUsersKanban"
+										(click)="handleSubAppNavigation({ mode: 'likut', route: 'assign-users-tasks' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'assign-users-tasks' })"
+									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReportLikut }}</div>
 									</div>
@@ -283,6 +342,7 @@
 										tabindex="0"
 										*ngIf="_likut.canSeeLikutScanBarcodeProductsManagement"
 										(click)="handleSubAppNavigation({ mode: 'likut', route: 'barcodes/manage/products' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'barcodes/manage/products' })"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.productPerBarcodeManagement }}</div>
@@ -292,11 +352,18 @@
 										tabindex="0"
 										*ngIf="_likut.canSeeLikutScanBarcodeDefinitionManagement"
 										(click)="handleSubAppNavigation({ mode: 'likut', route: 'barcodes/manage/definitions' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'barcodes/manage/definitions' })"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.barcodeDefinitionsManagement }}</div>
 									</div>
-									<div class="menu__item no-margin" tabindex="0" *ngIf="_likut.canSeeLikutVeterinaryReport" (click)="handleSubAppNavigation({ mode: 'likut', route: 'manage-veterinary' })">
+									<div
+										class="menu__item no-margin"
+										tabindex="0"
+										*ngIf="_likut.canSeeLikutVeterinaryReport"
+										(click)="handleSubAppNavigation({ mode: 'likut', route: 'manage-veterinary' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'manage-veterinary' })"
+									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.veterinaryLikutManagement }}</div>
 									</div>
@@ -308,6 +375,7 @@
 											tabindex="0"
 											*ngIf="_likut.canSeeLikutWarehouseInventoryReport"
 											(click)="router.navigate(['likut', 'warehouse', 'reports', 'inventory'])"
+											(keydown.enter)="router.navigate(['likut', 'warehouse', 'reports', 'inventory'])"
 										>
 											<img src="/assets/images/reports.svg" alt="mobility" />
 											<div class="menu__item-text menu__item-text-higher-line-height">{{ buttonsAndText['main_inventory_report'].main }}</div>
@@ -334,6 +402,7 @@
 											*ngIf="_likut.canSeeLikutWarehousePalletMovementReport"
 											tabindex="0"
 											(click)="router.navigate(['likut', 'warehouse', 'reports', 'pallet-movements'])"
+											(keydown.enter)="router.navigate(['likut', 'warehouse', 'reports', 'pallet-movements'])"
 										>
 											<img src="/assets/images/reports.svg" alt="mobility" />
 											<div class="menu__item-text menu__item-text-higher-line-height">{{ buttonsAndText['pallet-movements-report'].main }}</div>
@@ -346,6 +415,7 @@
 											*ngIf="_likut.canSeeLikutWarehouseManageWarehouses"
 											tabindex="0"
 											(click)="router.navigate(['likut', 'warehouse', 'reports', 'manage-warehouse'])"
+											(keydown.enter)="router.navigate(['likut', 'warehouse', 'reports', 'manage-warehouse'])"
 										>
 											<img src="/assets/images/reports.svg" alt="mobility" />
 											<div class="menu__item-text menu__item-text-higher-line-height">{{ buttonsAndText['warehouse-manage'].main }}</div>
@@ -358,6 +428,7 @@
 											*ngIf="_likut.canSeeLikutWarehouseDateRangePalletMovementReport"
 											tabindex="0"
 											(click)="router.navigate(['likut', 'warehouse', 'reports', 'date-range-pallet-movement'])"
+											(keydown.enter)="router.navigate(['likut', 'warehouse', 'reports', 'date-range-pallet-movement'])"
 										>
 											<img src="/assets/images/reports.svg" alt="mobility" />
 											<div class="menu__item-text menu__item-text-higher-line-height">{{ buttonsAndText['date-range-pallet-movement-report'].main }}</div>
@@ -372,6 +443,7 @@
 									tabindex="0"
 									*ngIf="(_likut.isLikutManager || _likut.isMelaketAgentAndCanFilterAllTasks) && _likut.canSeeConcentratedReport"
 									(click)="handleSubAppNavigation({ mode: 'likut', route: 'concentrated-quantities' })"
+									(keydown.enter)="handleSubAppNavigation({ mode: 'likut', route: 'concentrated-quantities' })"
 								>
 									<img src="/assets/images/reports.svg" alt="mobility" />
 									<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.concentratedReport }}</div>
@@ -384,6 +456,7 @@
 										tabindex="0"
 										*ngIf="_truckLoading.reportsRecord.truckLoadingExtra4AssignmentManagement"
 										(click)="handleSubAppNavigation({ mode: 'truck-loading', route: 'manage-assignment' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'truck-loading', route: 'manage-assignment' })"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport }}</div>
@@ -393,6 +466,7 @@
 										tabindex="0"
 										*ngIf="_truckLoading.reportsRecord.truckDistributionAssignment"
 										(click)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'assign-users-tasks' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'assign-users-tasks' })"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport2 }}</div>
@@ -402,6 +476,7 @@
 										tabindex="0"
 										*ngIf="_truckLoading.reportsRecord.truckLoadingAssignment"
 										(click)="handleSubAppNavigation({ mode: 'truck-loading', route: 'assign-users-tasks' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'truck-loading', route: 'assign-users-tasks' })"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport3 }}</div>
@@ -411,6 +486,7 @@
 										tabindex="0"
 										*ngIf="_truckLoading.reportsRecord.truckLoadingPassword"
 										(click)="handleSubAppNavigation({ mode: 'truck-loading', route: 'password' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'truck-loading', route: 'password' })"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.generatePassword }}</div>
@@ -420,6 +496,7 @@
 										tabindex="0"
 										*ngIf="_truckLoading.reportsRecord.truckDistributionMap"
 										(click)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'distribution-map' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'distribution-map' })"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReportMapDistribution }}</div>
@@ -429,6 +506,7 @@
 										tabindex="0"
 										*ngIf="_truckLoading.reportsRecord.mobilityDashboard"
 										(click)="router.navigate(['mobilitydashbord-truck-distribution-or-loading'])"
+										(keydown.enter)="router.navigate(['mobilitydashbord-truck-distribution-or-loading'])"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.dashboard }}</div>
@@ -440,6 +518,7 @@
 										tabindex="0"
 										*ngIf="_truckDistribution.reportsRecord.truckLoadingExtra4AssignmentManagement"
 										(click)="handleSubAppNavigation({ mode: 'truck-loading', route: 'manage-assignment' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'truck-loading', route: 'manage-assignment' })"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport }}</div>
@@ -449,6 +528,7 @@
 										tabindex="0"
 										*ngIf="_truckDistribution.reportsRecord.truckDistributionAssignment"
 										(click)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'assign-users-tasks' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'assign-users-tasks' })"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport2 }}</div>
@@ -458,6 +538,7 @@
 										tabindex="0"
 										*ngIf="_truckDistribution.reportsRecord.truckLoadingAssignment"
 										(click)="handleSubAppNavigation({ mode: 'truck-loading', route: 'assign-users-tasks' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'truck-loading', route: 'assign-users-tasks' })"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReport3 }}</div>
@@ -467,6 +548,7 @@
 										tabindex="0"
 										*ngIf="_truckDistribution.reportsRecord.truckLoadingPassword"
 										(click)="handleSubAppNavigation({ mode: 'truck-loading', route: 'password' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'truck-loading', route: 'password' })"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.generatePassword }}</div>
@@ -476,6 +558,7 @@
 										tabindex="0"
 										*ngIf="_truckDistribution.reportsRecord.truckDistributionMap"
 										(click)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'distribution-map' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'distribution-map' })"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.taskAssignmentReportMapDistribution }}</div>
@@ -485,6 +568,7 @@
 										tabindex="0"
 										*ngIf="_truckDistribution.reportsRecord.truckDistributionNotSupplied"
 										(click)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'manage-not-fulfilled' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'manage-not-fulfilled' })"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageNotFulfilledTruckDistribution }}</div>
@@ -494,6 +578,7 @@
 										tabindex="0"
 										*ngIf="_truckDistribution.reportsRecord.truckDistributionWasSupplied"
 										(click)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'manage-supplied' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'manage-supplied' })"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageSuppliedTruckDistribution }}</div>
@@ -503,6 +588,7 @@
 										tabindex="0"
 										*ngIf="_truckDistribution.reportsRecord.truckDistributionReturns"
 										(click)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'manage-returns' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'manage-returns' })"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageReturnsTruckDistribution }}</div>
@@ -512,6 +598,7 @@
 										tabindex="0"
 										*ngIf="_truckDistribution.reportsRecord.truckDistributionManageDrivers"
 										(click)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'manage-drivers' })"
+										(keydown.enter)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'manage-drivers' })"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.manageDriversTruckDistribution }}</div>
@@ -521,6 +608,7 @@
 										tabindex="0"
 										*ngIf="_truckDistribution.reportsRecord.mobilityDashboard"
 										(click)="router.navigate(['mobilitydashbord-truck-distribution-or-loading'])"
+										(keydown.enter)="router.navigate(['mobilitydashbord-truck-distribution-or-loading'])"
 									>
 										<img src="/assets/images/reports.svg" alt="mobility" />
 										<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.dashboard }}</div>
@@ -531,15 +619,28 @@
 									tabindex="0"
 									*ngIf="_truckLoading.canStartDistribution"
 									(click)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'manage-not-fulfilled-only-agent' })"
+									(keydown.enter)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'manage-not-fulfilled-only-agent' })"
 								>
 									<img src="/assets/images/reports.svg" alt="mobility" />
 									<div class="menu__item-text menu__item-text-higher-line-height">דוח משימות</div>
 								</div>
-								<div class="menu__item no-margin" tabindex="0" *ngIf="_truckLoading.canStartLoading" (click)="handleSubAppNavigation({ mode: 'truck-loading', route: 'clients' })">
+								<div
+									class="menu__item no-margin"
+									tabindex="0"
+									*ngIf="_truckLoading.canStartLoading"
+									(click)="handleSubAppNavigation({ mode: 'truck-loading', route: 'clients' })"
+									(keydown.enter)="handleSubAppNavigation({ mode: 'truck-loading', route: 'clients' })"
+								>
 									<img src="/assets/images/customers.svg" alt="mobility" />
 									<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction }}</div>
 								</div>
-								<div class="menu__item no-margin" tabindex="0" *ngIf="_truckLoading.canStartDistribution" (click)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'clients' })">
+								<div
+									class="menu__item no-margin"
+									tabindex="0"
+									*ngIf="_truckLoading.canStartDistribution"
+									(click)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'clients' })"
+									(keydown.enter)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'clients' })"
+								>
 									<img src="/assets/images/customers.svg" alt="mobility" />
 									<div class="menu__item-text menu__item-text-higher-line-height">{{ _text.store.homeScreenAction2 }}</div>
 								</div>
@@ -550,6 +651,7 @@
 									tabindex="0"
 									*ngFor="let report of _ss.biUserAvailableReports; index as i"
 									(click)="router.navigate(['dynamic-report', 'report' + report.ID])"
+									(keydown.enter)="router.navigate(['dynamic-report', 'report' + report.ID])"
 								>
 									<img src="/assets/images/reports.svg" alt="mobility" />
 									<div class="menu__item-text menu__item-text-higher-line-height">{{ report.Name }}</div>

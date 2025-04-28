@@ -12,7 +12,7 @@
 			<div class="content">
 				<div class="header__block row">
 					<button class="header__box" *ngIf="_ss.OrderInProcess === false" (click)="moveToFinishTask()">
-						<img class="finish-likut" [src]="isTruckLoading || isTruckDistribution ? '/assets/images/delivery23.svg' : '/assets/images/edit-document.png'" alt="finish likut" tabindex="0" />
+						<img class="finish-likut" [src]="isTruckLoading || isTruckDistribution ? '/assets/images/delivery23.svg' : '/assets/images/edit-document.png'" alt="finish likut" />
 					</button>
 
 					<!-- Search line option keyup start  and main manu 0-->
@@ -28,9 +28,10 @@
 							dir="rtl"
 							id="productsearch"
 							autocomplete="off"
+							tabindex="-1"
 						/>
-						<button class="header__clear-icon header__barcode-icon" (click)="handleBarcodePopupOpen()"></button>
-						<button class="header__clear-icon" (click)="SearchClear()"></button>
+						<button class="header__clear-icon header__barcode-icon" tabindex="-1" (click)="handleBarcodePopupOpen()"></button>
+						<button class="header__clear-icon" tabindex="-1" (click)="SearchClear()"></button>
 						<span class="search-info" *ngIf="!isLikut">
 							{{ _text.store.showingNumberOfProducts[0] }} ({{ totalShown$ | async | number : '1.0-3' }}) {{ _text.store.showingNumberOfProducts[1] }}</span
 						>
@@ -63,7 +64,7 @@
 					style="right: unset; left: 6px"
 					*ngIf="isNewTask || _likut.isMelaketAgentAndCanAddNewItems"
 				>
-					<div class="filter-sort__row-block" style="margin: 0" (click)="openAddNewProductForMekabelPopup()">
+					<div class="filter-sort__row-block" style="margin: 0" (click)="openAddNewProductForMekabelPopup()" (keydown.enter)="openAddNewProductForMekabelPopup()" tabindex="0">
 						<span class="filter-sort__row-name">הוסף פריט</span>
 					</div>
 				</div>
@@ -132,7 +133,16 @@
 								}"
 								*cdkVirtualFor="let line of productDisplay$ | async; let i = index"
 							>
-								<img [src]="line.product?.ItemPicName || '' | custImage" crossorigin class="ItemPic product-line-right" appFallbackSrc alt="photo" (click)="handlePopupOpen(line)" />
+								<img
+									[src]="line.product?.ItemPicName || '' | custImage"
+									crossorigin
+									class="ItemPic product-line-right"
+									appFallbackSrc
+									alt="photo"
+									(click)="handlePopupOpen(line)"
+									(keydown.enter)="handlePopupOpen(line)"
+									tabindex="0"
+								/>
 
 								<div class="product-line product-line-middle flex-column justify-align-center">
 									<p>{{ _text.store.teudaNum }}: {{ line.truckTask.DocNum }}</p>
@@ -227,7 +237,16 @@
 												[Stock]="line.product.Stock"
 												[product]="{ BS: 0 }"
 											></app-stock-flag>
-											<img [src]="line.product?.ItemPicName | custImage" crossorigin class="ItemPic" appFallbackSrc alt="photo" (click)="handlePopupOpen(line)" />
+											<img
+												[src]="line.product?.ItemPicName | custImage"
+												crossorigin
+												class="ItemPic"
+												appFallbackSrc
+												alt="photo"
+												(click)="handlePopupOpen(line)"
+												(keydown.enter)="handlePopupOpen(line)"
+												tabindex="0"
+											/>
 											<div class="line-extras eitur" *ngIf="showEitur && line?.likut?.Eitur">
 												{{ line.likut.Eitur }}
 											</div>
@@ -317,7 +336,7 @@
 													</div>
 												</div>
 												<div class="product-line-left-column-down" *ngIf="(_likut.isMelaketAgent || _likut.isCheckerAgentAndCanEdit) && !hideCheckboxAndPencil">
-													<button mat-icon-button aria-label="edit" class="product-line-left-column-down-button" [disabled]="!line.product" (click)="handlePopupOpen(line)">
+													<button mat-icon-button aria-label="edit" tabindex="-1" class="product-line-left-column-down-button" [disabled]="!line.product" (click)="handlePopupOpen(line)">
 														<mat-icon>edit</mat-icon>
 													</button>
 												</div>
@@ -339,7 +358,16 @@
 										*cdkVirtualFor="let line of likutMekabelDisplayWithScans$; let i = index"
 										[attr.data-row]="'mekabelBlock'"
 									>
-										<img [src]="line.likut.ItemPicName | custImage" crossorigin class="ItemPic product-line-right" appFallbackSrc alt="photo" (click)="handlePopupOpen(line)" />
+										<img
+											[src]="line.likut.ItemPicName | custImage"
+											crossorigin
+											class="ItemPic product-line-right"
+											appFallbackSrc
+											alt="photo"
+											(click)="handlePopupOpen(line)"
+											(keydown.enter)="handlePopupOpen(line)"
+											tabindex="0"
+										/>
 										<div class="product-line product-line-middle flex-column justify-align-center">
 											<p class="product-name">{{ line.likut.ProductName.slice(0, isMobile ? 70 : 100) }}</p>
 											<div class="flex gap">
@@ -425,7 +453,7 @@
 													</div>
 												</div>
 												<div class="product-line-left-column-down" *ngIf="!hideCheckboxAndPencil">
-													<button mat-icon-button aria-label="edit" class="product-line-left-column-down-button" (click)="handlePopupOpen(line)">
+													<button mat-icon-button aria-label="edit" tabindex="-1" class="product-line-left-column-down-button" (click)="handlePopupOpen(line)">
 														<mat-icon>edit</mat-icon>
 													</button>
 												</div>
