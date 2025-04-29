@@ -260,7 +260,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			let current = 0;
 			let areQuantitiesOK = false;
 			if (sonsState.sons?.length) {
-				current = sonsState.sons.reduce((acc, son) => acc + (son?.TeudaPackQuantity || 0) * (son.ItemPack || 1) + (son?.TeudaQuantity || 0) * (son.Weight || 1), 0);
+				current = sonsState.sons.reduce((acc, son) => acc + (son?.TeudaPackQuantity || 0) * (son.ItemPack || 1) + (son?.TeudaQuantity || 0) * (son.Weight || 1) * (son.Quantity || 1), 0);
 
 				areQuantitiesOK = Math.abs(current - need) < 0.02;
 			}
@@ -8140,7 +8140,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		father.isReadyToBeAdded = Math.abs(sons.reduce((prev, curr) => prev + curr.TeudaPackQuantity * curr.ItemPack + curr.TeudaQuantity * (curr.Weight || 1), 0) - father.Quantity) <= 0.02;
+		father.isReadyToBeAdded =
+			Math.abs(sons.reduce((prev, curr) => prev + curr.TeudaPackQuantity * curr.ItemPack + curr.TeudaQuantity * (curr.Weight || 1) * (curr.Quantity || 0), 0) - father.Quantity) <= 0.02;
 		this.displayedFathersWithState$.next(this.displayedFathersWithState$.value);
 		this.displayedSonsWithState$.next({ quantityToReach: 0, sons: [] });
 	}
