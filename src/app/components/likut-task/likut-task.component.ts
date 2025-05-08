@@ -598,6 +598,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			case 'likut':
 				if (this.isLikutMekabel) {
 					this.clientName = this._likut.likutMekabelOpenedState.main.clientName;
+					console.log(this.clientName);
 					if (this.isLikutMekabelReturnTeudaType) {
 						this.teudaName = this._text.store.teudaNameMekabelReturn;
 					}
@@ -1642,6 +1643,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	setupFormInteractivity() {
 		this.form.controls.collected.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
 			next: async value => {
+				console.log(value);
 				if (value === null) return;
 
 				if (+value < 0 || isNaN(+value)) {
@@ -1703,6 +1705,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		});
 		this.form.controls.collectedPacks.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
 			next: async value => {
+				console.log(value);
 				if (value === null) return;
 
 				if (+value < 0 || isNaN(+value)) {
@@ -1764,6 +1767,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		});
 		this.form.controls.price.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
 			next: value => {
+				console.log(value);
 				if (!this.isLikutMekabel && (value === null || !this._likut.isCheckerAgentAndCanEdit)) return;
 
 				if (+value < 0 || isNaN(+value)) {
@@ -1786,6 +1790,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this.form.controls.discount.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
 			next: value => {
+				console.log(value);
 				if (+value < 0 || isNaN(+value)) {
 					this.form.controls.discount.reset();
 				}
@@ -1802,6 +1807,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this.form.controls.eitur.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
 			next: value => {
+				console.log(value);
 				if (value === null) return;
 
 				if (value.includes('*')) {
@@ -1821,6 +1827,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 		this.form.controls.remark.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
 			next: value => {
+				console.log(value);
 				if (value === null) return;
 
 				if (value.includes('*')) {
@@ -1838,19 +1845,23 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		});
 
 		this.productSearch.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
+			console.log('product search');
 			this.handleUsingRefresh();
 		});
 
 		if (this.isTruckDistribution) {
+			console.log('truck distribution');
 			this.productDisplay$.pipe(takeUntil(this.destroy$)).subscribe(val => {
 				this.getOrSetDisplayTask('set', val);
 			});
 		}
 
 		if (this.isNewTask || this.canAddNewItemsAsMelaket) {
+			console.log('new task');
 			this.addProductSearch$ = this.addProductFormControl.valueChanges.pipe(
 				startWith(''),
 				map(value => {
+					console.log(value);
 					const name = value;
 					return name ? this._filterProduct(name as string) : this.allProductsForAddNewProductPopup.filter(prod => !this.productsAlreadyAddedSet.has(prod.ProductId)).slice(0, 50);
 				}),

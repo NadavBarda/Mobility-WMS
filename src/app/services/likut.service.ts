@@ -114,6 +114,7 @@ export class LikutService {
 	likutWarehouseMove = {
 		main: {
 			MoveNum: '',
+			clientName: '',
 			DocType: { num: null, name: '' },
 			MoveCreateDate: '',
 			UserID: '',
@@ -121,6 +122,7 @@ export class LikutService {
 			Status: '',
 			Count: '',
 			ClientId: '',
+			refrenceNumber: '',
 			rows: [],
 		},
 		sub: {
@@ -759,16 +761,18 @@ export class LikutService {
 	private updateOpenMekabelTaskWithWarehouseOnly(result) {
 		// const { warehouse } = result;
 		console.log(result);
-		console.log(result.WarehouseID);
+		console.log(result.warehouse.WarehouseId);
 
 		this.likutWarehouseMove = {
 			main: {
 				...this.likutWarehouseMove.main,
-				WarehouseID: result.WarehouseID,
+				WarehouseID: result.warehouse.WarehouseId,
 				DocType: { ...DEFAULT_DOCTYPE_MOVE },
+				refrenceNumber: `${new Date().getTime().toString()}000${this._ss.AgentIdConnected}`,
 			},
 			sub: this.likutWarehouseMove.sub,
 		};
+		console.log(this.likutWarehouseMove);
 
 		return true;
 	}
@@ -791,6 +795,25 @@ export class LikutService {
 
 		return true;
 	}
+
+	// private updateCChangeWerhouseTask(result) {
+	// 	const { warehouse } = result;
+
+	// 	this.likutMekabelOpenedState = {
+	// 		main: {
+	// 			...this.likutMekabelOpenedState.main,
+	// 			warehouse: { id: warehouse.WarehouseId, name: warehouse.WarehouseName },
+	// 			// supplier: { id: supplier.ClientId, name: supplier.Client_Name },
+	// 			// clientid: supplier.ClientId,
+	// 			// clientName: supplier.Client_Name,
+	// 			doctype: { ...DEFAULT_DOCTYPE_MEKABEL },
+	// 			refrenceNumber: `${new Date().getTime().toString()}000${this._ss.AgentIdConnected}`,
+	// 		},
+	// 		extras: this.likutMekabelOpenedState.extras,
+	// 	};
+
+	// 	return true;
+	// }
 
 	async setupTestingLikutMekabel() {
 		this.likutMekabelOpenedState = {
@@ -968,9 +991,11 @@ export class LikutService {
 
 	addMekabelWarehouseControl(likut: LikutKabalaSubSQL) {
 		console.log(likut);
+		// likut.TeudaNum = '123';
 		const identifier = this.getLineIdentifier(likut);
 		console.log(identifier);
 		this.likutWarehouseFormGroup.addControl(identifier, this.fb.control(null));
+		console.log(this.likutWarehouseFormGroup);
 	}
 
 	/*************  ✨ Codeium Command ⭐  *************/

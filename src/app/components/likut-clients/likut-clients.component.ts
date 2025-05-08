@@ -59,7 +59,7 @@ import { BottomPopupService } from '@services/bottom-popup.service';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';
-export type SubAppModes = LikutMode | TruckMode | typeof RALLYANCE_RECLAMATION_APP_PATH;
+export type SubAppModes = LikutMode | TruckMode | typeof RALLYANCE_RECLAMATION_APP_PATH | 'warehouse';
 
 type clientIDWithStatusAndAddressAndCity = string;
 type DocNum = string;

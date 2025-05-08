@@ -1863,8 +1863,8 @@ export class StoreService {
 	//=====================================================================================================================================================================================================================================================================>
 	//DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD DASHBORD
 	GetTeudotDashbord(agents = []) {
+		console.log(agents);
 		const params = new HttpParams({ fromObject: { agents } });
-
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/client/dashbord', { params });
 	}
 	GetTeudotDashbord2(agents = []) {

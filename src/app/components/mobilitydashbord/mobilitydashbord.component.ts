@@ -329,13 +329,16 @@ export class MobilitydashbordComponent implements OnInit, OnDestroy {
 			if (!this._ss.agentsOfSubmanager.length) {
 				this._ss.getAdminAgents().subscribe({
 					next: res => {
+						console.log(res);
 						if (typeof res == 'string') {
 							alert('ישנה תקלה בשרת, לא ניתן להביא סוכנים עבור מנהל זה.');
 							return;
 						}
 
 						this.agentsToGet = res.recordset.map(obj => obj.Agent);
+						console.log(this.agentsToGet);
 						this.agentsToGet.push(this._ss.AgentIdConnected);
+						console.log(this.agentsToGet);
 
 						this.getAllTeudot();
 					},

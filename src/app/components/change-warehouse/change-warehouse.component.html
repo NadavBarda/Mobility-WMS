@@ -120,7 +120,7 @@
 						<!-- <span style="color: green">ONLINE</span> -->
 					</div>
 					<div class="order-gray__title">{{ clientName }}</div>
-					<div class="order-gray__title" *ngIf="isLikutMekabel">{{ _likut.likutMekabelOpenedState.main.refrenceNumber }}</div>
+					<div class="order-gray__title" *ngIf="isLikutMekabel">{{ _likut.likutWarehouseMove.main.refrenceNumber }}</div>
 				</div>
 			</div>
 		</section>
@@ -149,8 +149,9 @@
 				<!-- Current hacky solution is just added overhead -->
 				<cdk-virtual-scroll-viewport [itemSize]="inlineItemSize" minBufferPx="99999" maxBufferPx="99999" class="example-viewport" style="direction: rtl">
 					<div class="order-product order-product_inline">
+						<!-- <div>tali</div> -->
+
 						<ng-container>
-							<!-- <div>tali</div> -->
 							<div
 								class="order-product__item"
 								[ngClass]="{
