@@ -682,6 +682,15 @@ export class StoreService {
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/historyaparit/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + ProductId);
 	}
+
+	GetAllHistoryaParitClientService2(ProductId) {
+		ProductId = encodeURIComponent(ProductId);
+
+		const client = encodeURIComponent(this.OneClientInfo.ClientId);
+
+		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/historyaparit2/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + ProductId);
+	}
+
 	//get bizoim(30) ---> (ביצועים סוכן)
 
 	GetBizoim() {

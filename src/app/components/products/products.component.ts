@@ -6691,28 +6691,41 @@ export class ProductsComponent implements OnInit, OnDestroy {
 	DohotParit(ProductId) {
 		if (this.DohotParitPop === false) {
 			if (this.HistoryaParitVar === null) {
-				this._ss.GetAllHistoryaParitClientService(ProductId).subscribe({
+				this.loadingHistoryaParit = true;
+
+				this._ss.GetAllHistoryaParitClientService2(ProductId).subscribe({
 					next: res => {
-						this.HistoryaParitVar = res;
-						this.HistoryaParitVar = this.HistoryaParitVar.recordset;
-
-						this.loadingHistoryaParit = false;
-
-						this.teudaLength = this.HistoryaParitVar?.[0]?.DocDocNum?.length;
-
-						this.HistoryaParitVar.sort((a, b) => new Date(b.DocCreateDate).getTime() - new Date(a.DocCreateDate).getTime());
+						this.handleHistoryaParitResponse(res);
 					},
-					error: () => {
-						this.loadingHistoryaParit = false;
+					error: err => {
+						if (err.status === 404) {
+							this._ss.GetAllHistoryaParitClientService(ProductId).subscribe({
+								next: res => {
+									this.handleHistoryaParitResponse(res);
+								},
+								error: () => {
+									this.loadingHistoryaParit = false;
+								},
+							});
+						} else {
+							this.loadingHistoryaParit = false;
+						}
 					},
 				});
 			}
-			this.loadingHistoryaParit = false;
+
 			this.DohotParitPop = true;
 		} else {
 			this.loadingHistoryaParit = false;
 			this.DohotParitPop = false;
 		}
+	}
+
+	private handleHistoryaParitResponse(res: any) {
+		this.HistoryaParitVar = res?.recordset || [];
+		this.teudaLength = this.HistoryaParitVar?.[0]?.DocDocNum?.length;
+		this.HistoryaParitVar.sort((a, b) => new Date(b.DocCreateDate).getTime() - new Date(a.DocCreateDate).getTime());
+		this.loadingHistoryaParit = false;
 	}
 
 	@ViewChild('historyaTableStart') rightSideOfTableHistoriyaOrDohot: ElementRef<HTMLTableCellElement>;
