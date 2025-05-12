@@ -510,8 +510,8 @@ export class LikutService {
 		return body;
 	}
 
-	buildLikutMekabelFinishPayloadBody(formValues: { name: string; remarks: string }, signaturePad: SignaturePad, taskStatus: LikutKabalaStatus) {
-		const { name, remarks } = formValues;
+	buildLikutMekabelFinishPayloadBody(formValues: { name: string; remarks: string; teudaReference: string }, signaturePad: SignaturePad, taskStatus: LikutKabalaStatus) {
+		const { name, remarks, teudaReference } = formValues;
 
 		let body: LikutMekabelFinishBody[];
 
@@ -548,6 +548,7 @@ export class LikutService {
 			SignatureString: signaturePad.toDataURL(),
 			TeudaKabalaDate: translateDateForSQLServer(new Date()).toISOString(),
 			TeudaStatus: String(Number(taskStatus) + 1) as LikutKabalaStatus,
+			TeudaReference: teudaReference,
 		};
 
 		body = body.concat(taskBody);

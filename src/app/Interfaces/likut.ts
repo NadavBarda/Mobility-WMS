@@ -391,6 +391,7 @@ type LikutMekabelFinishBodyMainTable = {
 	DATAString: string;
 	SignatureString: string;
 	ImageFileName: string;
+	TeudaReference: string;
 };
 
 export type MekabelWarehouse = {

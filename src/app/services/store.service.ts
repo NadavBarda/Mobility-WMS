@@ -168,7 +168,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V670.7';
+	VersionNumber = 'V670.8';
 
 	SaveTeudotDohot = null;
 
@@ -682,6 +682,15 @@ export class StoreService {
 
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/historyaparit/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + ProductId);
 	}
+
+	GetAllHistoryaParitClientService2(ProductId) {
+		ProductId = encodeURIComponent(ProductId);
+
+		const client = encodeURIComponent(this.OneClientInfo.ClientId);
+
+		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/historyaparit2/' + client + '/' + this.AgentIdConnected + '/' + this.OneClientInfo.company + '/' + ProductId);
+	}
+
 	//get bizoim(30) ---> (ביצועים סוכן)
 
 	GetBizoim() {
