@@ -556,14 +556,14 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 			this.isSendingOrder = false;
 			return;
 		}
-		const { name, remarks } = this.form.value;
+		const { name, remarks, teudaReference } = this.form.value;
 
 		if (this.isNewTask) {
 			this.sendLikutMekabelNewTask();
 			return;
 		}
 
-		let body: LikutMekabelFinishBody[] = this._likut.buildLikutMekabelFinishPayloadBody({ name, remarks }, this.signaturePad, this.taskStatus as LikutKabalaStatus);
+		let body: LikutMekabelFinishBody[] = this._likut.buildLikutMekabelFinishPayloadBody({ name, remarks, teudaReference }, this.signaturePad, this.taskStatus as LikutKabalaStatus);
 
 		body = this._likutScan.extendLikutFinishBodyMekabelWithScanTable(body);
 
