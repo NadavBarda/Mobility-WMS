@@ -125,19 +125,19 @@ export class LikutService {
 			refrenceNumber: '',
 			rows: [],
 		},
-		sub: {
-			MoveId: '', //should get the id from the main
-			LineNum: '',
-			MoveNum: '',
-			DocType: '',
-			QTY: '',
-			PackOTY: '',
-			WarehouseFronID: '',
-			WerehouseToID: '',
-			EiturFrom: '',
-			EiturTo: '',
-			Count: '',
-		},
+		// sub: {
+		// 	MoveId: '', //should get the id from the main
+		// 	LineNum: '',
+		// 	MoveNum: '',
+		// 	DocType: '',
+		// 	QTY: '',
+		// 	PackOTY: '',
+		// 	WarehouseFronID: '',
+		// 	WerehouseToID: '',
+		// 	EiturFrom: '',
+		// 	EiturTo: '',
+		// 	Count: '',
+		// },
 	};
 
 	barcodeForScan$ = new BehaviorSubject<string>('');
@@ -770,7 +770,7 @@ export class LikutService {
 				DocType: { ...DEFAULT_DOCTYPE_MOVE },
 				refrenceNumber: `${new Date().getTime().toString()}000${this._ss.AgentIdConnected}`,
 			},
-			sub: this.likutWarehouseMove.sub,
+			// sub: this.likutWarehouseMove.sub,
 		};
 		console.log(this.likutWarehouseMove);
 
@@ -898,7 +898,7 @@ export class LikutService {
 		this.dialog.open(LikutTaskScanHistoryComponent);
 	}
 
-	getLineIdentifier(line: LikutSubSQL | LikutProductDisplayNewRoute | LikutKabalaSubSQL) {
+	getLineIdentifier(line: LikutSubSQL | LikutProductDisplayNewRoute | LikutKabalaSubSQL | any) {
 		console.log(line);
 		if ('likut' in line) return `${line.likut.TeudaNum}${line.likut.TeudaLineNum}`;
 		return `${line.TeudaNum}-${line.TeudaLineNum}`;

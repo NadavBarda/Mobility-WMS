@@ -70,7 +70,7 @@ export type LikutProductDisplayNewRoute = ProductDisplayBase & {
 	quantitiesMatchOrExceed?: boolean;
 };
 
-export type LikutMekabelDisplay = { likut: LikutKabalaSubSQL; opened?: boolean; matchesSearch?: boolean; taskIdentifier: string; quantitiesMatchOrExceed?: boolean; anyQuantities?: boolean };
+export type LikutMekabelDisplay = { likut: LikutKabalaSubSQL | any; opened?: boolean; matchesSearch?: boolean; taskIdentifier: string; quantitiesMatchOrExceed?: boolean; anyQuantities?: boolean };
 
 @Component({
 	selector: 'app-change-warehouse',
@@ -360,7 +360,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
 	isLikutScannerActive = this.isLikut && this._likut.hasScannerBehavior && !this._likut.isCheckerAgent;
 
-	isAddNewProductForMekabelPopupOpen$ = new BehaviorSubject(false);
+	isAddNewProductForChangeWarehousePopupShown$ = new BehaviorSubject(false);
 	addProductFormControl = new FormControl('', { nonNullable: true });
 	addProductSearch$ = new Observable<AllProducts[]>();
 	allProductsForAddNewProductPopup: AllProducts[] = [];
@@ -1081,8 +1081,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 		this.currentlyEdittedTask = task;
 
 		if (this.isProductWithLikut(task)) {
-			// console.log('test1');
-
 			task.opened = true;
 			this.currentlyEdittedLikutTask$.next(task);
 			this._likutScan.refreshFilter(task.likut);
@@ -1112,7 +1110,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 	}
 
 	handleLikutMekabelPopupOpen(task: LikutMekabelDisplay) {
-		console.log(123456);
+		console.log(task);
 		task.opened = true;
 		this.currentlyEdittedTaskLikutMekabel = task;
 		this.currentlyEdittedLikutMekabelTask$.next(task);
@@ -1628,7 +1626,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 							for (const barcode of codes) {
 								this.productSearch.reset();
 								this.addProductFormControl.reset();
-								if (this.isAddNewProductForMekabelPopupOpen$.value && !this.detectedCode?.length) {
+								if (this.isAddNewProductForChangeWarehousePopupShown$.value && !this.detectedCode?.length) {
 									const prod = this.allProductsForAddNewProductPopup.find(prod => prod.ItemBarcode === barcode.rawValue);
 									if (prod) {
 										this.addProductFormControl.reset();
@@ -2126,56 +2124,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 		this._bottomPopup.show(`לא ניתן לסרוק פריט זה כעת`);
 	}
 
-	populateCheckboxState(mode: 'truckLoading' | 'likutNewRoutes' | 'likutMekabel') {
-		// this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value]);
-		// this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
-		if (this._likut.isCheckerAgent) return;
-
-		// if (mode === 'likutNewRoutes') {
-		// 	this.checkboxState = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => {
-		// 		// let isQuantityCollected = false;
-		// 		const singles = c.TeudaPackQuantity === c.LikutPackQty,
-		// 			packs = c.TeudaQuantity === c.LikutQty,
-		// 			identifier = getLineIdentifier({ mode: 'likut', task: c });
-
-		// 		if (this.worksInPackQuantity) {
-		// 			p[identifier] = packs;
-		// 		}
-
-		// 		if (this.worksInSinglesQuantity) {
-		// 			p[identifier] = singles;
-		// 		}
-
-		// 		if (this.worksInBothSinglesAndPackQuantity) {
-		// 			p[identifier] = singles && packs;
-		// 		}
-
-		// 		return p;
-		// 	}, {});
-		// }
-		// if (mode === 'likutMekabel') {
-		// 	this.checkboxState = this._likut.likutMekabelOpenedState.main.rows.reduce((p, c) => {
-		// 		const packs = c.TeudaPackQty === c.TeudaPackQtyKabala,
-		// 			singles = c.TeudaQtyKabala === c.TeudaQty,
-		// 			identifier = getLineIdentifier({ mode: 'likut-mekabel', task: c });
-
-		// 		if (this.worksInPackQuantity) {
-		// 			p[identifier] = packs;
-		// 		}
-
-		// 		if (this.worksInSinglesQuantity) {
-		// 			p[identifier] = singles;
-		// 		}
-
-		// 		if (this.worksInBothSinglesAndPackQuantity) {
-		// 			p[identifier] = singles && packs;
-		// 		}
-
-		// 		return p;
-		// 	}, {});
-		// }
-	}
-
 	populateValidQuantitiesState() {
 		if (this.isTruckLoading) return;
 
@@ -2413,7 +2361,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 	}
 
 	openAddNewProductForMekabelPopup() {
-		this.isAddNewProductForMekabelPopupOpen$.next(true);
+		this.isAddNewProductForChangeWarehousePopupShown$.next(true);
 	}
 
 	handleRouteSelectNewProductForMekabelOrMelaket(e: MatAutocompleteSelectedEvent) {
@@ -2446,7 +2394,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 		this.productsAlreadyAddedSet.add(product.likut.ProductId);
 		console.log(this.productsAlreadyAddedSet);
 		this._likut.addMekabelWarehouseControl(product.likut);
-		this.isAddNewProductForMekabelPopupOpen$.next(false);
+		this.isAddNewProductForChangeWarehousePopupShown$.next(false);
 		this.addProductFormControl.reset();
 		options.skipPopup = false;
 		if (options.skipPopup) return;
@@ -2454,13 +2402,13 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 	}
 	handleAddSelectedProductForMelaket(product: LikutProductDisplayNewRoute, options: { skipPopup: boolean } = { skipPopup: false }) {
 		this.productsAlreadyAddedSet.add(product.likut.ProductId);
-		this.isAddNewProductForMekabelPopupOpen$.next(false);
+		this.isAddNewProductForChangeWarehousePopupShown$.next(false);
 		this.addProductFormControl.reset();
 		if (options.skipPopup) return;
 		this.handlePopupOpen(product);
 	}
 
-	handleAddNewProductToTaskForMekabel(product: AllProducts) {
+	handleAddNewProductToTaskForMekabel(product) {
 		console.log(product);
 		console.log(this._likut.likutWarehouseMove.main.WarehouseID);
 		const likutDisplay = this.handleGenerateLikutMekabelDisplayFromAllProducts(product);
@@ -2476,7 +2424,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 		return likutDisplay;
 	}
 
-	handleAddNewProductToTaskForMelaket(product: AllProducts) {
+	handleAddNewProductToTaskForMelaket(product) {
 		console.log(product);
 		const productDisplay = this._likut.handleGenerateProductDisplayFromAllProducts({ product, manuallyAdded: true });
 
@@ -2502,40 +2450,38 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handleGenerateLikutMekabelDisplayFromAllProducts(product: AllProducts) {
+	handleGenerateLikutMekabelDisplayFromAllProducts(product) {
 		console.log(product);
 		// console.log(this.)
 		const likut = {
 			// Barcode: product.ItemBarcode,
-			DiscountOut: 0,
-			Eitur: '',
-			ItemRemark: '',
-			PriceOut: 0,
+			// DiscountOut: 0,
+			// Eitur: '',
+			// ItemRemark: '',
+			// PriceOut: 0,
+			MoveId: '',
 			ProductId: product.ProductId,
 			TeudaNum: this._likut.likutWarehouseMove.main.refrenceNumber,
-			TeudaPackQtyKabala: 0,
-			TeudaQtyKabala: 0,
-			Currency: '',
-			Discount: 0,
 			Extra1: '',
 			Extra2: '',
-			Extra3: '',
-			Extra4: '',
-			Extra5: '',
-			ItemPack: product.ItemPack,
-			ItemPicName: product.ItemPicName,
-			ItemStatus: '0',
+			LineNum: this._likut.likutWarehouseMove.main.rows.length + 1,
+			MoveNum: this._likut.likutWarehouseMove.main.refrenceNumber,
+			// ItemPicName: product.ItemPicName,
+			// ItemStatus: '0',
 			Price: product.Price,
 			ProductName: product.Product_Name,
-			Rate: 0,
-			Stock: product.Stock,
 			TeudaLineNum: this._likut.likutWarehouseMove.main.rows.length + 1,
-			TeudaPackQty: 0,
-			TeudaQty: 0,
 			TeudaType: 123,
 			// TeudaType: this._likut.likutMekabelOpenedState.main.doctype.num,
-			Warehouse: this._likut.likutWarehouseMove.main.WarehouseID,
-		} as LikutKabalaSubSQL;
+			WarehouseFromID: this._likut.likutWarehouseMove.main.WarehouseID,
+			WarehouseToID: this._likut.likutWarehouseMove.main.WarehouseID,
+			QTY: product.QTY,
+			PackQTY: product.PackQTY,
+			Status: '',
+			Count: product.Count,
+			EiturFrom: '',
+			EiturTo: '',
+		};
 		console.log(likut);
 		console.log(this._likut.getLineIdentifier(likut));
 		return {
@@ -2829,7 +2775,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 	}
 
 	// type completion for template
-	isProductWithLikut(product: ProductDisplay | LikutProductDisplayNewRoute | LikutMekabelDisplay): product is LikutProductDisplayNewRoute {
+	isProductWithLikut(product: ProductDisplay | LikutProductDisplayNewRoute | LikutMekabelDisplay | any): product is LikutProductDisplayNewRoute {
+		console.log(product);
 		if (!product) return false;
 		return 'likut' in product && 'TeudaQuantity' in product.likut;
 	}
