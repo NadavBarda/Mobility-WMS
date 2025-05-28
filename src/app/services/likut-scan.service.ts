@@ -702,7 +702,22 @@ export class LikutScanService {
 	}
 
 	manuallyAddScanItem(scanItem: LikutBarcodeScanItem) {
+		console.log(scanItem);
 		this.likutBarcodeScans$.next([scanItem, ...this.likutBarcodeScans$.value]);
+	}
+
+	saveTokefToScanItem(scanId: string, tokef: string) {
+		const scanItemToEdit = this.likutBarcodeScans$.value.find(scan => scan.uuid === scanId)!;
+		scanItemToEdit.tokef = tokef;
+		const updatedList = [scanItemToEdit, ...this.likutBarcodeScans$.value.filter(scan => scan.uuid !== scanId)].sort((a, b) => b.scanNum - a.scanNum);
+
+		this.likutBarcodeScans$.next(updatedList);
+	}
+
+	changeTokefForAllLines(tokef: string) {
+		const scans = this.likutBarcodeScans$.value.map(scan => ({ ...scan, tokef })).sort((a, b) => b.scanNum - a.scanNum);
+
+		this.likutBarcodeScans$.next(scans);
 	}
 
 	clearItemFromScanHistory(task: LikutSubSQL | LikutKabalaSubSQL) {
