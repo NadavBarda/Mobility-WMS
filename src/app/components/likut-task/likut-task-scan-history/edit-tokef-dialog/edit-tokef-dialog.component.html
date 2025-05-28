@@ -1,0 +1,16 @@
+<div dir="rtl" style="text-align: center">
+	<strong>הזן תוקף</strong>
+
+	<form (ngSubmit)="saveTokef()">
+		<input #firstInput [formControl]="tokefForm" placeholder="תוקף" type="text" (input)="onDateInput($event)" maxlength="10" id="date" />
+
+		<div *ngIf="tokefForm.invalid && tokefForm.touched" style="color: red">
+			<div *ngIf="tokefForm.invalid">פורמט לא תקין</div>
+		</div>
+
+		<div mat-dialog-actions class="justify-between">
+			<button mat-button mat-dialog-close cdkFocusInitial>בטל</button>
+			<button mat-raised-button (click)="saveTokef()" type="submit" style="background-color: var(--valid-color)">שמור</button>
+		</div>
+	</form>
+</div>

@@ -1,4 +1,4 @@
-import { FormGroup, ValidationErrors, FormControl, ValidatorFn } from '@angular/forms';
+import { FormGroup, ValidationErrors, FormControl, ValidatorFn, AbstractControl } from '@angular/forms';
 
 export const cardsExpectedProperties = {
 	mastercard: {
@@ -153,4 +153,12 @@ export function validateNotSpecificValue(value: string): ValidatorFn {
 		}
 		return null;
 	};
+}
+
+export function dateFormatValidator(control: AbstractControl): ValidationErrors | null {
+	const value = control.value;
+	if (!value) return null;
+	// פורמט בסיסי: dd/mm/yyyy
+	const dateRegex = /^(0[1-9]|[12][0-9]|3[01])\/(0[1-9]|1[0-2])\/\d{2}$/;
+	return dateRegex.test(value) ? null : { invalidDate: true };
 }

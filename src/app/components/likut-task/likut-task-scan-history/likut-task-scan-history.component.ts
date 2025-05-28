@@ -1,9 +1,11 @@
 import { Component, inject, Inject, OnDestroy, OnInit } from '@angular/core';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { LikutScanService } from '@services/likut-scan.service';
+import { result } from 'cypress/types/lodash';
 import { combineLatest, map, Subject, takeUntil } from 'rxjs';
 import { ScanHistoryItem } from 'src/app/Interfaces/likut';
 import { LikutService } from 'src/app/services/likut.service';
+import { EditTokefDialogComponent } from './edit-tokef-dialog/edit-tokef-dialog.component';
 
 @Component({
 	selector: 'app-likut-task-scan-history',
@@ -23,6 +25,19 @@ import { LikutService } from 'src/app/services/likut.service';
 					border: 1px solid #e0e0e0;
 				}
 			}
+
+			.calendarBtn {
+				background-image: url('/assets/images/meeting_128.png');
+				background-repeat: no-repeat;
+				width: 40px;
+				height: 40px;
+				background-size: contain;
+				background-position: center;
+				background-color: transparent;
+				border: none;
+				outline: none;
+				margin-left: 20px;
+			}
 		`,
 	],
 })
@@ -31,7 +46,7 @@ export class LikutTaskScanHistoryComponent implements OnInit, OnDestroy {
 	_likutScan = inject(LikutScanService);
 	private dialogRef = inject(MatDialogRef<LikutTaskScanHistoryComponent>);
 
-	constructor(@Inject(MAT_DIALOG_DATA) public data: ScanHistoryItem[]) {}
+	constructor(@Inject(MAT_DIALOG_DATA) public data: ScanHistoryItem[], private dialog: MatDialog) {}
 
 	destroy$ = new Subject<void>();
 
@@ -53,6 +68,37 @@ export class LikutTaskScanHistoryComponent implements OnInit, OnDestroy {
 
 	onYesClick() {
 		this.dialogRef.close();
+	}
+
+	editTokef(uuid: string) {
+		this.dialog
+			.open(EditTokefDialogComponent, {
+				data: uuid,
+				width: '400px',
+			})
+			.afterClosed()
+			.pipe(takeUntil(this.destroy$))
+			.subscribe(result => {
+				if (result) {
+					console.log(result);
+					this._likutScan.saveTokefToScanItem(uuid, result);
+				}
+			});
+	}
+
+	changeTokefForAllLines() {
+		this.dialog
+			.open(EditTokefDialogComponent, {
+				data: null,
+				width: '400px',
+			})
+			.afterClosed()
+			.pipe(takeUntil(this.destroy$))
+			.subscribe(result => {
+				if (result) {
+					this._likutScan.changeTokefForAllLines(result);
+				}
+			});
 	}
 
 	ngOnDestroy() {
