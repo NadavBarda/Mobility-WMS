@@ -391,6 +391,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			if (allScans.length) {
 				totalPackFromScans = allScans.reduce((p, c) => p + c.packQty, 0);
 			}
+			console.log(totalPacksInProducts + totalPackFromScans);
 			return totalPacksInProducts + totalPackFromScans;
 		}),
 		startWith(0),
@@ -906,7 +907,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handlePopupOpen(task: ProductDisplayLikutOrTruck | LikutMekabelDisplay) {
-		// console.log(task);
+		console.log(task);
 		if (this.isProductWithLikutMekabel(task)) {
 			this.handleLikutMekabelPopupOpen(task);
 			return;
@@ -986,9 +987,11 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	}
 
 	handleQuantityButtonPress(action: 'increment' | 'decrement', quantity: 'single' | 'pack' = 'single') {
+		console.log('aa');
 		// if (!('likut' in this.currentlyEdittedTask)) return;
 		if (!this.worksInBothSinglesAndPackQuantity && !this.isNewTask) {
 			quantity = this.worksInSinglesQuantity ? 'single' : 'pack';
+			console.log('quantity ' + quantity);
 		}
 		this.handleQuantityIncrementOrDecrement(action, quantity);
 
@@ -2507,6 +2510,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 						return;
 					}
+
+					console.log('barcodeScan ' + barcodeScan);
+					console.log('definitions ' + definitionsToCheck);
 
 					const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({
 						barcode: barcodeScan,

@@ -398,13 +398,17 @@ export class LikutScanService {
 		productWithBarcodeDefinitions: LikutProductBarcodeWithDefinition[];
 		checkboxStateDictionary: Record<string, boolean>;
 	}): LikutBarcodeScanItem | null {
+		console.log(payload);
 		const { barcode, productWithBarcodeDefinitions, source, checkboxStateDictionary } = payload;
 		const productWithBarcodeDefinition = this.matchBarcodeToCorrectDefinition(barcode, productWithBarcodeDefinitions);
+		console.log('test');
 		if (!productWithBarcodeDefinition) return null;
+		console.log('test2');
 
 		const { definition, productWithBarcode } = productWithBarcodeDefinition;
 		try {
 			const scanInfo = this.translateBarcodeToScanInfo({ barcode, definition, barcodeToProduct: productWithBarcode, source });
+			console.log('scanInfo ' + JSON.stringify(scanInfo));
 
 			// TODO integrate with `getLineIdentifier` instead of manually building the key.
 			// This invalidates the SOLID principle, as the checkboxStateDictionary should only be accessed with the key from `getLineIdentifier`.
@@ -502,17 +506,25 @@ export class LikutScanService {
 			needsManualQTY,
 		};
 		let rowId: string, teudanum: string;
-
+		console.log('test3');
 		if (this._likut.likutOpenedNewRoutesState.sub.length) {
+			console.log('likutOpenedNewRoutesState.sub');
 			const { TeudaLineNum, TeudaNum } = this.handleGetTeudaLineNumFromOpenedTaskLikutSub(scanItem);
 			rowId = TeudaLineNum;
 			teudanum = TeudaNum;
+			console.log(rowId, teudanum);
 		}
 
 		if (this._likut.likutMekabelOpenedState.main.rows.length) {
 			const { TeudaLineNum, TeudaNum } = this.handleGetTeudaLineNumFromOpenedTaskLikutSubKabala(scanItem);
 			rowId = TeudaLineNum;
 			teudanum = TeudaNum;
+			console.log(rowId, teudanum);
+		}
+
+		if (this._likut.likutWarehouseMove.main.rows.length) {
+			rowId = this._likut.likutWarehouseMove.main.rows[0].TeudaLineNum;
+			teudanum = this._likut.likutWarehouseMove.main.rows[0].TeudaNum;
 		}
 
 		if (!rowId || !teudanum) {
@@ -520,7 +532,6 @@ export class LikutScanService {
 		}
 
 		const eitur = this._likut.likutOpenedNewRoutesState.sub.find(product => String(product.TeudaLineNum) === String(rowId))?.Eitur || null;
-
 		return { ...scanItem, rowId, eitur, teudanum };
 	}
 
@@ -545,6 +556,7 @@ export class LikutScanService {
 		const anyPackages = relevantProducts.some(product => product.TeudaPackQuantity > 0);
 
 		if (anyPackages) {
+			console.log('anyPackages');
 			const relevantScans = this.likutBarcodeScans$.value
 				.filter(scan => scan.productId === productId)
 				.reduce((acc, scan) => {
@@ -563,6 +575,7 @@ export class LikutScanService {
 		const anySingles = relevantProducts.some(product => product.TeudaQuantity > 0);
 
 		if (anySingles) {
+			console.log('anySingles');
 			const relevantScans = this.buildScanDictionary(productId);
 			const totalQuantity = {};
 			for (const key in relevantScans) {
@@ -578,6 +591,7 @@ export class LikutScanService {
 		const allProductsWithZeroQuantity = relevantProducts.every(product => product.TeudaQuantity === 0 && product.TeudaPackQuantity === 0);
 
 		if (allProductsWithZeroQuantity) {
+			console.log('test4');
 			// if all products have 0 quantity, treat product as scanned product, and just add to it. no need to check for quantities.
 			// this is a special case for products that are not in the task, but are scanned and added to the task by the user.
 			const { TeudaLineNum, TeudaNum } = relevantProducts[0];
@@ -746,6 +760,7 @@ export class LikutScanService {
 	}
 
 	getTotalCollectedQuantityForRows(rows: (LikutSubSQL | LikutKabalaSubSQL)[]): number {
+		console.log(rows);
 		// prettier-ignore
 		return rows.reduce(
 			(acc, row) =>
