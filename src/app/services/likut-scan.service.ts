@@ -709,11 +709,14 @@ export class LikutScanService {
 	saveTokefToScanItem(scanId: string, tokef: string) {
 		const scanItemToEdit = this.likutBarcodeScans$.value.find(scan => scan.uuid === scanId)!;
 		scanItemToEdit.tokef = tokef;
-		this.likutBarcodeScans$.next([scanItemToEdit, ...this.likutBarcodeScans$.value.filter(scan => scan.uuid !== scanId)]);
+		const updatedList = [scanItemToEdit, ...this.likutBarcodeScans$.value.filter(scan => scan.uuid !== scanId)].sort((a, b) => b.scanNum - a.scanNum);
+
+		this.likutBarcodeScans$.next(updatedList);
 	}
 
 	changeTokefForAllLines(tokef: string) {
-		const scans = this.likutBarcodeScans$.value.map(scan => ({ ...scan, tokef }));
+		const scans = this.likutBarcodeScans$.value.map(scan => ({ ...scan, tokef })).sort((a, b) => b.scanNum - a.scanNum);
+
 		this.likutBarcodeScans$.next(scans);
 	}
 
