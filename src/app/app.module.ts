@@ -222,6 +222,7 @@ import { VetstatusTextPipe } from './Pipes/vetstatus-text.pipe';
 import { ScanDialogComponent } from './components/scan-dialog/scan-dialog.component';
 import { ChangeAgentPopupComponent } from './components/likut-reports/change-agent-popup/change-agent-popup.component';
 import { EditTokefDialogComponent } from './components/likut-task/likut-task-scan-history/edit-tokef-dialog/edit-tokef-dialog.component';
+import { ProdForClientComponent } from './components/prod-for-client/prod-for-client.component';
 
 @NgModule({
 	declarations: [
@@ -425,6 +426,7 @@ import { EditTokefDialogComponent } from './components/likut-task/likut-task-sca
 		ScanDialogComponent,
 		ChangeAgentPopupComponent,
 		EditTokefDialogComponent,
+		ProdForClientComponent,
 	],
 	imports: [
 		BrowserModule,

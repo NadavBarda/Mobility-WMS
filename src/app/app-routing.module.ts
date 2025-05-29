@@ -102,6 +102,7 @@ import { LikutBarcodeDefinitionsManagementComponent } from '@components/likut-ba
 import { MobilitydashbordTwoComponent } from '@components/mobilitydashbord/mobilitydashbord2.component';
 import { LikutTaskSfiraComponent } from '@components/likut-task-sfira/likut-task-sfira.component';
 import { LikutManageVeterinaryReportComponent } from '@components/likut-manage-veterinary-report/likut-manage-veterinary-report.component';
+import { ProdForClientComponent } from '@components/prod-for-client/prod-for-client.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -503,6 +504,11 @@ const routes: Routes = [
 	{
 		path: 'van-sale-prints',
 		component: VanSalePrintsComponent,
+	},
+
+	{
+		path: 'prod-for-client',
+		component: ProdForClientComponent,
 	},
 
 	//*
