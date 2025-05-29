@@ -37,6 +37,21 @@ import { EditTokefDialogComponent } from './edit-tokef-dialog/edit-tokef-dialog.
 				border: none;
 				outline: none;
 				margin-left: 20px;
+				margin-top: 5px;
+				&:focus {
+					outline: 2px solid black;
+					outline-offset: 2px;
+				}
+			}
+
+			.clickable-cell {
+				cursor: pointer;
+
+				&:focus {
+					outline: 2px solid #007bff;
+					outline-offset: 1px;
+					box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+				}
 			}
 		`,
 	],

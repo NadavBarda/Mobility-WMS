@@ -21,7 +21,7 @@
 					<td>{{ scan.productId }}</td>
 					<td>{{ scan.qty | number : '1.0-3' }}</td>
 					<td>{{ scan.timestamp | date : 'HH:mm:ss' }}</td>
-					<td (click)="editTokef(scan.uuid)">{{ scan.tokef }}</td>
+					<td (click)="editTokef(scan.uuid)" (keydown.enter)="editTokef(scan.uuid)" tabindex="0" class="clickable-cell">{{ scan.tokef }}</td>
 					<td *ngIf="info.eitur">{{ scan.eitur }}</td>
 					<td>
 						<button mat-icon-button (click)="_likutScan.handleRemoveFromScanHistory(scan.uuid)"><mat-icon color="primary">close</mat-icon></button>
