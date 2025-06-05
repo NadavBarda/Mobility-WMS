@@ -223,6 +223,7 @@ import { ScanDialogComponent } from './components/scan-dialog/scan-dialog.compon
 import { ChangeAgentPopupComponent } from './components/likut-reports/change-agent-popup/change-agent-popup.component';
 import { EditTokefDialogComponent } from './components/likut-task/likut-task-scan-history/edit-tokef-dialog/edit-tokef-dialog.component';
 import { ProdForClientComponent } from './components/prod-for-client/prod-for-client.component';
+import { ProdPerOneClientComponent } from './components/prod-for-client/prod-per-one-client/prod-per-one-client.component';
 
 @NgModule({
 	declarations: [
@@ -427,6 +428,7 @@ import { ProdForClientComponent } from './components/prod-for-client/prod-for-cl
 		ChangeAgentPopupComponent,
 		EditTokefDialogComponent,
 		ProdForClientComponent,
+		ProdPerOneClientComponent,
 	],
 	imports: [
 		BrowserModule,

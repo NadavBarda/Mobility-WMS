@@ -58,7 +58,7 @@ export class BranchesLookupComponent implements OnInit, OnChanges, OnDestroy {
 		{ name: 'פרטי', value: 'privet' },
 		{ name: '4x4', value: 'suv' },
 		{ name: 'משאית', value: 'truck' },
-		{ name: 'מצ"ה', value: 'traktor' },
+		{ name: 'צמ"ה', value: 'traktor' },
 	];
 
 	checkboxes: filterType[] = [

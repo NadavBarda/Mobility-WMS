@@ -103,6 +103,7 @@ import { MobilitydashbordTwoComponent } from '@components/mobilitydashbord/mobil
 import { LikutTaskSfiraComponent } from '@components/likut-task-sfira/likut-task-sfira.component';
 import { LikutManageVeterinaryReportComponent } from '@components/likut-manage-veterinary-report/likut-manage-veterinary-report.component';
 import { ProdForClientComponent } from '@components/prod-for-client/prod-for-client.component';
+import { ProdPerOneClientComponent } from '@components/prod-for-client/prod-per-one-client/prod-per-one-client.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -509,6 +510,11 @@ const routes: Routes = [
 	{
 		path: 'prod-for-client',
 		component: ProdForClientComponent,
+	},
+
+	{
+		path: 'prod-per-one-client/:clientId',
+		component: ProdPerOneClientComponent,
 	},
 
 	//*
