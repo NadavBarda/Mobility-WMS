@@ -153,11 +153,13 @@
 									<th>מס שורה</th>
 									<th>יחידות</th>
 									<th>אריזות</th>
+									<th>תוקף</th>
 								</tr>
 								<tr *ngFor="let sub of allSubHistory">
 									<td *ngIf="+sub.RowId === +pte.TeudaLineNum">{{ sub.ScanNum }}</td>
-									<td *ngIf="+sub.RowId === +pte.TeudaLineNum">{{ sub.PackQTY }}</td>
 									<td *ngIf="+sub.RowId === +pte.TeudaLineNum">{{ sub.QTY }}</td>
+									<td *ngIf="+sub.RowId === +pte.TeudaLineNum">{{ sub.PackQTY }}</td>
+									<td *ngIf="+sub.RowId === +pte.TeudaLineNum">{{ sub.Tokef | date : 'dd/MM/yyyy' }}</td>
 								</tr>
 							</table>
 						</td>
