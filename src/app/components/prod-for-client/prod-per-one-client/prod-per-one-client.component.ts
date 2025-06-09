@@ -29,6 +29,19 @@ export class ProdPerOneClientComponent implements OnInit {
 		});
 	}
 
+	restart() {
+		location.reload();
+	}
+
+	changeActive(change: boolean, product: any) {
+		product.Active = change ? 1 : 0;
+		const body = { ProductId: product.ProductId, Active: product.Active, ClientId: product.ClientId, MainClient: product.MainClient };
+		console.log(body);
+		this._ss.changeActiveProduct(body).subscribe(res => {
+			console.log(res);
+		});
+	}
+
 	handleBack() {
 		window.history.back();
 	}

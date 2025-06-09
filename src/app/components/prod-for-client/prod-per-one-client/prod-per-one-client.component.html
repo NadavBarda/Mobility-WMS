@@ -3,8 +3,8 @@
 		<div class="header__block row">
 			<div class="header__arrow col image" (click)="handleBack()"><img src="/assets/images/header/back-arrow.svg" alt="arrow" /><span style="color: white; font-size: 18px">חזרה</span></div>
 			<div class="header__title col">{{ clientId }} מוצרים לסוכן</div>
-			<div class="header__burger col image">
-				<!-- <img src="/assets/images/header/burger.svg" alt="burger"> -->
+			<div class="header__burger col image no-print" (click)="restart()" style="text-decoration: underline">
+				<b> איפוס </b>
 			</div>
 		</div>
 	</div>
@@ -31,7 +31,7 @@
 		<tbody class="report-table__table-body">
 			<tr *ngFor="let b of filteredProducts">
 				<td class="report-table__table-body-name" style="width: 250px">
-					<input type="checkbox" #checkbox [checked]="b.Active === 1" />
+					<input type="checkbox" #checkbox [checked]="b.Active === 1" (click)="changeActive(checkbox.checked, b)" />
 				</td>
 				<td class="report-table__table-body-name" style="width: 150px">{{ b.ProductId }}</td>
 				<td class="report-table__table-body-name" style="width: 250px">{{ b.ProductName }}</td>
