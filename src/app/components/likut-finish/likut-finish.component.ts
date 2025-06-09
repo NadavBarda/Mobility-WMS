@@ -539,6 +539,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				}
 				this._likut.resetLikutState();
 				this.orderProcess = true;
+				setTimeout(() => {
+					this.orderProcess = false;
+					this.router.navigate(['likut/clients']);
+				}, 1000);
 			},
 			error: () => {
 				alert(this._text.store.couldntPatch);
@@ -576,6 +580,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				}
 				this._likut.resetLikutState();
 				this.orderProcess = true;
+				setTimeout(() => {
+					this.orderProcess = false;
+					this.router.navigate(['likut/clients']);
+				}, 1000);
 			},
 			error: () => {
 				alert(this._text.store.couldntPatch);
@@ -598,6 +606,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				}
 				this._likut.resetLikutState();
 				this.orderProcess = true;
+				setTimeout(() => {
+					this.orderProcess = false;
+					this.router.navigate(['likut/clients']);
+				}, 1000);
 			},
 			error: () => {
 				alert(this._text.store.couldntPatch);
@@ -619,6 +631,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				}
 				this._likut.resetLikutState();
 				this.orderProcess = true;
+				setTimeout(() => {
+					this.orderProcess = false;
+					this.router.navigate(['likut/clients']);
+				}, 1000);
 			},
 			error: () => {
 				alert(this._text.store.couldntPatch);
@@ -717,6 +733,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				}
 				this._truckLoading.resetTruckLoadingState();
 				this.orderProcess = true;
+				setTimeout(() => {
+					this.orderProcess = false;
+					this.router.navigate(['likut/clients']);
+				}, 1000);
 			},
 			error: () => {
 				alert(this._text.store.couldntPatch);
@@ -797,6 +817,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				}
 				this._truckDistribution.resetTruckDistributionState({ clearStored: true });
 				this.orderProcess = true;
+				setTimeout(() => {
+					this.orderProcess = false;
+					this.router.navigate(['likut/clients']);
+				}, 1000);
 			},
 			error: () => {
 				alert(this._text.store.couldntPatch);
