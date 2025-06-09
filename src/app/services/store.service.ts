@@ -697,6 +697,18 @@ export class StoreService {
 		return this.http.get(this.CustomerInformation.CustServer + '/mobil/user/bizoimmonths/' + this.AgentIdConnected);
 	}
 
+	getProductForAgent(agentId) {
+		return this.http.get(this.CustomerInformation.CustServer + '/mobil/APPClientProduct/' + agentId);
+	}
+
+	getProdPerOneAgent(agentId) {
+		return this.http.get(this.CustomerInformation.CustServer + '/mobil/APPClientProduct-Product/' + agentId);
+	}
+
+	changeActiveProduct(body) {
+		return this.post('mobil/APPClientProduct-status', body);
+	}
+
 	getBizoimOfAgent(ag, cm = 1) {
 		const params = new HttpParams().set('cm', cm.toString());
 
