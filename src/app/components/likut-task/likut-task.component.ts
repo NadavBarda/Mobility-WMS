@@ -905,6 +905,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
 	handlePopupOpen(task: ProductDisplayLikutOrTruck | LikutMekabelDisplay) {
 		// console.log(task);
+		console.log('pencil');
+
 		if (this.isProductWithLikutMekabel(task)) {
 			this.handleLikutMekabelPopupOpen(task);
 			return;
@@ -916,13 +918,12 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.currentlyEdittedTask = task;
 
 		if (this.isProductWithLikut(task)) {
-			// console.log('test1');
-
 			task.opened = true;
 			this.currentlyEdittedLikutTask$.next(task);
 			this._likutScan.refreshFilter(task.likut);
 			this.currentlyEdittedTaskPreviousCollectedValue = +task.likut.LikutQty;
 			this.currentlyEdittedTaskPreviousCollectedPacksValue = +task.likut.LikutPackQty;
+			this.openDialog(task.likut, false);
 		}
 		if (this.isProductWithTruckLoading(task) && this.isTruckLoading) {
 			task.truckTask.opened = true;
