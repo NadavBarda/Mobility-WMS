@@ -116,6 +116,8 @@ export class LikutTaskScanHistoryComponent implements OnInit, OnDestroy {
 			});
 	}
 
+	handlePrint(uuid: string) {}
+
 	ngOnDestroy() {
 		this.destroy$.next();
 		this.destroy$.complete();

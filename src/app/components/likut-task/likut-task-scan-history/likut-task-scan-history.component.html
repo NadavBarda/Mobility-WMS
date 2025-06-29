@@ -13,6 +13,7 @@
 					<th>שעה</th>
 					<th>תוקף</th>
 					<th *ngIf="info.eitur">איתור</th>
+					<th>הדפסה</th>
 					<th>הסר</th>
 				</tr>
 			</thead>
@@ -23,6 +24,9 @@
 					<td>{{ scan.timestamp | date : 'HH:mm:ss' }}</td>
 					<td (click)="editTokef(scan.uuid)" (keydown.enter)="editTokef(scan.uuid)" tabindex="0" class="clickable-cell">{{ scan.tokef }}</td>
 					<td *ngIf="info.eitur">{{ scan.eitur }}</td>
+					<td>
+						<button mat-icon-button (click)="handlePrint(scan.uuid)"><mat-icon color="primary">print</mat-icon></button>
+					</td>
 					<td>
 						<button mat-icon-button (click)="_likutScan.handleRemoveFromScanHistory(scan.uuid)"><mat-icon color="primary">close</mat-icon></button>
 					</td>
