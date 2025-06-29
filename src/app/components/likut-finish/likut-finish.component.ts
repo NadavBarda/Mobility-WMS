@@ -541,7 +541,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				this.orderProcess = true;
 				setTimeout(() => {
 					this.orderProcess = false;
-					this.router.navigate(['likut/clients']);
+					// this.router.navigate(['likut/clients']);
+					this.backToLikutClients();
 				}, 1000);
 			},
 			error: () => {
@@ -582,7 +583,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				this.orderProcess = true;
 				setTimeout(() => {
 					this.orderProcess = false;
-					this.router.navigate(['likut/clients']);
+					// this.router.navigate(['likut/clients']);
+					this.backToLikutClients();
 				}, 1000);
 			},
 			error: () => {
@@ -608,7 +610,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				this.orderProcess = true;
 				setTimeout(() => {
 					this.orderProcess = false;
-					this.router.navigate(['likut/clients']);
+					// this.router.navigate(['likut/clients']);
+					this.backToLikutClients();
 				}, 1000);
 			},
 			error: () => {
@@ -633,7 +636,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				this.orderProcess = true;
 				setTimeout(() => {
 					this.orderProcess = false;
-					this.router.navigate(['likut/clients']);
+					// this.router.navigate(['likut/clients']);
+					this.backToLikutClients();
 				}, 1000);
 			},
 			error: () => {
@@ -735,7 +739,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				this.orderProcess = true;
 				setTimeout(() => {
 					this.orderProcess = false;
-					this.router.navigate(['likut/clients']);
+					// this.router.navigate(['likut/clients']);
+					this.backToLikutClients();
 				}, 1000);
 			},
 			error: () => {
@@ -819,7 +824,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 				this.orderProcess = true;
 				setTimeout(() => {
 					this.orderProcess = false;
-					this.router.navigate(['likut/clients']);
+					// this.router.navigate(['likut/clients']);
+					this.backToLikutClients();
 				}, 1000);
 			},
 			error: () => {
