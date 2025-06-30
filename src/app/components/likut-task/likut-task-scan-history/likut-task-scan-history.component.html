@@ -1,5 +1,6 @@
 <div mat-dialog-content class="wrapper">
 	<div class="title" style="display: flex; justify-content: space-between">
+		<button *ngIf="isPrintScan" mat-icon-button (click)="handlePrintAll()"><mat-icon color="primary">print</mat-icon></button>
 		<h2>סריקות</h2>
 		<button (click)="changeTokefForAllLines()" class="calendarBtn"></button>
 	</div>
@@ -13,6 +14,7 @@
 					<th>שעה</th>
 					<th>תוקף</th>
 					<th *ngIf="info.eitur">איתור</th>
+					<th *ngIf="isPrintScan">הדפסה</th>
 					<th>הסר</th>
 				</tr>
 			</thead>
@@ -23,6 +25,9 @@
 					<td>{{ scan.timestamp | date : 'HH:mm:ss' }}</td>
 					<td (click)="editTokef(scan.uuid)" (keydown.enter)="editTokef(scan.uuid)" tabindex="0" class="clickable-cell">{{ scan.tokef }}</td>
 					<td *ngIf="info.eitur">{{ scan.eitur }}</td>
+					<td *ngIf="isPrintScan">
+						<button mat-icon-button (click)="handlePrint(scan.productId, scan.tokef, scan.qty)"><mat-icon color="primary">print</mat-icon></button>
+					</td>
 					<td>
 						<button mat-icon-button (click)="_likutScan.handleRemoveFromScanHistory(scan.uuid)"><mat-icon color="primary">close</mat-icon></button>
 					</td>
