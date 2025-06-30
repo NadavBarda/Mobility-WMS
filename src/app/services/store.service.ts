@@ -1758,6 +1758,15 @@ export class StoreService {
 		return this.post<LikutSubSQL>(`mobil/likut/get-all-sub-history`, { TeudaNum });
 	}
 
+	printScans(body) {
+		console.log(body);
+		return this.http.post(`${this.CustomerInformation.CustServer}/mobil/likut/printPackMadbeka`, body, {
+			headers: { 'Content-Type': 'application/json' },
+			responseType: 'text',
+			observe: 'response',
+		});
+	}
+
 	getAllForLikutReport(mode: 'all' | 'all-history' | 'all-after-checker' | 'unassigned' | 'not-fulfilled' | 'no-status' | 'veterinary') {
 		let base = 'mobil/likut/get-main';
 		switch (mode) {
