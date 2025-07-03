@@ -1962,6 +1962,12 @@ export class StoreService {
 		return this.post('mobil/Editme', body);
 	}
 
+	postPdfFile(file: File, fileName) {
+		const formData = new FormData();
+		formData.append('pdfFile', file, fileName + '.pdf');
+		return this.http.post(`${this.CustomerInformation.CustServer}/mobil/upload-pdf`, formData);
+	}
+
 	postTeudaStatusChange(value) {
 		return this.get('mobil/editteudastatus/' + value);
 	}

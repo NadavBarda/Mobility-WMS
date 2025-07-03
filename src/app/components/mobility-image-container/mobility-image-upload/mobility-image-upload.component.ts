@@ -4,7 +4,7 @@ import { LoadingStatuses } from '@interfaces/util';
 import { BottomPopupService } from '@services/bottom-popup.service';
 import { BehaviorSubject, Observable, Subject, takeUntil } from 'rxjs';
 
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', '.pdf', '.doc', '.docx'];
 
 @Component({
 	selector: 'app-mobility-image-upload',

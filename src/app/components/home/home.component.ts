@@ -47,6 +47,7 @@ import { LikutScanService } from '@services/likut-scan.service';
 import { FormattedLog } from '@utils/FormattedConsole';
 import { ClientService } from '@services/client.service';
 import { ScanDialogComponent } from '@components/scan-dialog/scan-dialog.component';
+import { Time } from 'src/app/Utility/constants';
 
 type SubAppNavigation = LikutNavigation | TruckLoadingNavigation | TruckDistributionNavigation | RallyanceReclamationNavigation;
 @Component({
@@ -811,6 +812,59 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 				}
 			}
 		}, 50);
+	}
+
+	prod = [
+		{
+			Stock: '0.000',
+			ProductId: 'genbdk',
+			Product_Name: ' טלי בדיקה כללית',
+			Price: 0,
+			ItemPack: 0,
+			ItemBarcode: 'GENBDKH',
+			ItemPicName: 'GENBDK',
+			BD: 1,
+			BP: 1,
+			BM: 3,
+			MinPrice: null,
+			qt: 3,
+			BS: 0,
+			PKD: 0,
+			CPP: 0,
+			ChangePrice: '0.000',
+			ChangeDiscount: '0',
+			YehidotPrice: 0,
+			ArizotPrice: 0,
+			TeudaQuantity: 1,
+			TeudaPackQuantity: 0,
+			TeudaBonusQuantity: 0,
+			IfChangePriceOrDisc: 0,
+			TeudaBonusPackQuantity: 0,
+			TeudaRemark: '',
+			TeudaItemRemark: '',
+			TeudaRemark4: '',
+			Duplicate: 'false',
+			DuplicateOrder: 'false',
+			PermPrice: 0,
+			PriceInInput: 0,
+			Ptve: 'V671.3',
+			StatusInsertItem: 'ONLINE',
+			dontTouchPriceOrDiscount: true,
+			TeudaNum: `${new Date().getTime().toString()}000${this._ss.AgentIdConnected}`,
+			TeudaCreateDate: new Date(new Date().getTime() - new Date().getTimezoneOffset() * Time.minuteInMilliseconds),
+			TeudaTotalRow: 0,
+			CPPTotalRow: 0,
+			CPPTotalRowWithBonus: 0,
+			RowProfitWithBonus: 1000,
+		},
+	];
+
+	moveToTeuda() {
+		const ClientId = JSON.parse(decompress(localStorage.getItem('AllClients')))[0].ClientId;
+		const TeudaNum = JSON.parse(decompress(localStorage.getItem('AllClients')))[0].DocType;
+		const company = JSON.parse(decompress(localStorage.getItem('AllClients')))[0].company;
+		localStorage.setItem('AllOrder' + ClientId + TeudaNum + company, JSON.stringify(this.prod));
+		this.router.navigate(['teuda']);
 	}
 
 	markNextOrderAsStockTakeAndMoveToClients() {
