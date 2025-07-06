@@ -120,6 +120,16 @@
 							</div>
 						</div>
 					</div>
+					<form [formGroup]="form" class="laesing-form" *ngIf="isLeasingOrder">
+						<mat-form-field appearance="outline">
+							<mat-label style="text-align: right; direction: rtl">מספר רכב</mat-label>
+							<input matInput formControlName="CarNumber" placeholder="הכנס מספר" (change)="changeCarNumber($event)" required style="text-align: right; direction: rtl" />
+						</mat-form-field>
+						<div class="custom-file-input">
+							<input matInput [value]="fileName || 'בחר קובץ'" placeholder="בחר קובץ" readonly required />
+							<input type="file" (change)="onFileSelected($event)" required formControlName="fileName" />
+						</div>
+					</form>
 					<div class="order-cart-gray__row order-cart-gray__row_button row">
 						<button class="order-cart-gray__block-button order-cart-gray__block-button_green" (click)="SendTeudaFunction()" *ngIf="Mode && !isReclamationOrder">
 							{{ isCreditCardOrder ? sendOrderText : sendOrderTextGeneric }}

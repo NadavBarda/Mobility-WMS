@@ -37,6 +37,7 @@ import { LoadingService } from 'src/app/services/loading.service';
 import { SignatureComponent } from './signature/signature.component';
 import { ProductMinimumQuantitySinglesAndPacks, ProductsService } from 'src/app/services/products.service';
 import { ImageUploadService } from '@services/image-upload.service';
+import { HttpClient } from '@angular/common/http';
 
 type Heara = { text: string; id: number };
 
@@ -73,7 +74,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 	private _mustIncludeProducts = inject(MustIncludeProductsService);
 	private _loading = inject(LoadingService);
 	private _imageUpload = inject(ImageUploadService);
-	constructor() {}
+	constructor(private http: HttpClient) {}
 
 	AllOrder = [];
 	AllOrderSwitch;
@@ -163,6 +164,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		Email: [''],
 		SupplyAdressSelect: ['', Validators.required],
 		emailRadio: [<EmailRadioValues>'none'],
+		CarNumber: ['', Validators.required],
+		fileName: ['', Validators.required],
 	});
 
 	ShowProfit;
@@ -789,6 +792,52 @@ export class TeudaComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	getOrderFromStorage() {
+		const allOrderStr = localStorage.getItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+		if (!allOrderStr) return;
+		const allOrder = JSON.parse(allOrderStr);
+		return allOrder;
+	}
+
+	changeCarNumber(event: any) {
+		const allOrderStr = localStorage.getItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+		if (!allOrderStr) return;
+
+		const allOrder = JSON.parse(allOrderStr);
+
+		for (const item of allOrder) {
+			item.carNumber = event.target.value;
+		}
+		this.AllOrder = allOrder;
+
+		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(allOrder));
+	}
+
+	selectedFile: File | null = null;
+	fileName: string = '';
+
+	onFileSelected(event: Event): void {
+		const fileInput = event.target as HTMLInputElement;
+		if (fileInput.files && fileInput.files.length > 0) {
+			this.selectedFile = fileInput.files[0];
+			this.fileName = fileInput.files[0].name;
+		}
+		this._ss.postPdfFile(this.selectedFile, this.TeudaNum).subscribe({
+			next: res => {
+				const allOrderStr = localStorage.getItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company);
+				if (!allOrderStr) return;
+				const allOrder = JSON.parse(allOrderStr);
+				for (const item of allOrder) {
+					item.TeudaRemark5 = this.TeudaNum + '.pdf';
+				}
+				this.AllOrder = allOrder;
+				localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(allOrder));
+				console.log('הקובץ נשלח בהצלחה', res);
+			},
+			error: err => console.error('שגיאה בשליחה', err),
+		});
+	}
+
 	buildItempackRecord() {
 		const itempacks = localStorage.getItem('ItemPacks');
 
@@ -1142,6 +1191,18 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
 		if (this.isLeasingOrder && !this.mikum) {
 			alert('חייב לבחור מיקום לפני שליחת תעודה');
+			return;
+		}
+
+		if (this.isLeasingOrder && this.form.controls.CarNumber.invalid) {
+			alert('חובה להזין מספר רכב');
+			this.form.markAllAsTouched();
+			return;
+		}
+
+		if (this.isLeasingOrder && this.form.controls.fileName.invalid) {
+			alert('חובה לצרף קובץ pdf');
+			this.form.markAllAsTouched();
 			return;
 		}
 
