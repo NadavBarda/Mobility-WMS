@@ -14,6 +14,8 @@ import { UserService } from 'src/app/services/user.service';
 import { CreditCardService } from 'src/app/services/credit-card.service';
 import { monthsHeb } from 'src/app/Utility/constants';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
+import { StorageService } from '@services/storage.service';
+import { AdminTypes } from '@interfaces/users';
 
 interface OCIDWithRowNum extends OneClientInfoDebt {
 	rownum?: number;
@@ -33,6 +35,7 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 	private _cc = inject(CreditCardService);
 	private _bottomPopup = inject(BottomPopupService);
 	private fb = inject(FormBuilder);
+	private _storage = inject(StorageService);
 
 	constructor() {}
 
@@ -70,7 +73,10 @@ export class ClienthovotComponent implements OnInit, OnDestroy {
 	emailRadios = new FormControl<EmailRadioValues>('none');
 	emailInput = new FormControl('', [Validators.required, Validators.email]);
 
+	Admin: AdminTypes | null = this._storage.getAndParseFromStorage('Admin', { parseJSON: false, decompressLZ: false }) as null | AdminTypes;
+
 	ngOnInit(): void {
+		console.log(this.Admin);
 		window.scrollTo(0, 0);
 
 		this.windowWidth = window.innerWidth;

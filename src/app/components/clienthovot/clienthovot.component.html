@@ -72,7 +72,12 @@
 						<div class="client-indebt__button client-indebt__button_active" (click)="_ss.prefersHovotFullTableDesign = !_ss.prefersHovotFullTableDesign" style="margin: 0 0.7rem">
 							<span class="client-indebt__button-text client-indebt__button-text_message">החלף עיצוב</span>
 						</div>
-						<div class="client-indebt__button client-indebt__button_active highlight" *ngIf="_receipts.hasReceipts" style="margin: 0 0.7rem" (click)="handleReceiptPopupOpen()">
+						<div
+							class="client-indebt__button client-indebt__button_active highlight"
+							*ngIf="_receipts.hasReceipts && !Admin.includes('b2b')"
+							style="margin: 0 0.7rem"
+							(click)="handleReceiptPopupOpen()"
+						>
 							<span class="client-indebt__button-text client-indebt__button-text_message">בצע קבלה</span>
 						</div>
 					</div>
