@@ -2582,6 +2582,7 @@
 								*ngFor="let product of row; let i = index"
 								[ngClass]="{ 'main-background secondary-color': isAlternativeColors }"
 								style="touch-action: manipulation; min-height: 470px; flex: 1"
+								[ngStyle]="{ minHeight: product.mobmivza === '1' || product.wizmivza === '1' ? '500px' : '470px' }"
 								id="Product{{ product.ProductId }}"
 							>
 								<div
