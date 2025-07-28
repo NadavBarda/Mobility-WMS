@@ -555,4 +555,14 @@ export class TruckDistributionService {
 		this.uploadedImages$.next([]);
 		this.imageUploadingQueue$.next([]);
 	}
+
+	async handleGetAllTasks(): Promise<void> {
+		const areSavedTasksFreshEnough = await this._idb.isTruckDistributionLastUpdatedWithinAcceptableTime();
+
+		if (!areSavedTasksFreshEnough) {
+			throw new Error('Saved tasks were not updated recently');
+		}
+
+		this.getTasksFromStorage();
+	}
 }
