@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, catchError, combineLatest, interval, map, Subject, take, takeUntil, throwError } from 'rxjs';
+import { BehaviorSubject, catchError, combineLatest, interval, map, of, Subject, take, takeUntil, throwError } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
 import { Time } from 'src/app/Utility/constants';
 import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
@@ -56,6 +56,7 @@ import { LOGO_TO_DISPLAY } from 'src/startup';
 import { LikutScanService } from '@services/likut-scan.service';
 import { BarcodeService } from '@services/barcode.service';
 import { BottomPopupService } from '@services/bottom-popup.service';
+import { HttpErrorResponse } from '@angular/common/http';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';
@@ -424,7 +425,13 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 						this._truckDistribution
 							.getAllTruckDistributionTasksForMain('clientsTask', options)
 							.pipe(
-								catchError(() => throwError(() => resolve())),
+								catchError((error: HttpErrorResponse) => {
+									if (error.status === 0) {
+										this._truckDistribution.handleGetAllTasks();
+										return of('');
+									}
+									return throwError(() => resolve());
+								}),
 								takeUntil(this.destroy$),
 							)
 							.subscribe({
@@ -451,7 +458,13 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 						this._truckDistribution
 							.getOneOrMoreSubTruckDistributionTask({ docnums: [...allTruckDistributionDocNumsSet] })
 							.pipe(
-								catchError(() => throwError(() => resolve())),
+								catchError((error: HttpErrorResponse) => {
+									if (error.status === 0) {
+										this._truckDistribution.handleGetAllTasks();
+										return of('');
+									}
+									return throwError(() => resolve());
+								}),
 								takeUntil(this.destroy$),
 							)
 							.subscribe({
@@ -469,18 +482,20 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 							});
 					});
 
-					this._truckDistribution.updateTasks({ main: PODMain, sub: PODSub });
-					await new Promise<void>(async (resolve, reject) => {
-						if (!pdfSRCArray.length) return resolve();
-						for (const pdf of pdfSRCArray) {
-							if (!pdf) continue;
-							try {
-								await fetch(`${this._ss.CustomerInformation.CustServer}/docout/${pdf}`);
-							} catch (error) {}
-						}
+					if (PODMain && PODSub) {
+						this._truckDistribution.updateTasks({ main: PODMain, sub: PODSub });
+						await new Promise<void>(async (resolve, reject) => {
+							if (!pdfSRCArray.length) return resolve();
+							for (const pdf of pdfSRCArray) {
+								if (!pdf) continue;
+								try {
+									await fetch(`${this._ss.CustomerInformation.CustServer}/docout/${pdf}`);
+								} catch (error) {}
+							}
 
-						resolve();
-					});
+							resolve();
+						});
+					}
 				}
 
 				if (this._likut.isMekabel || this.isLikutSfira) {
@@ -1904,6 +1919,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 	}
 
 	async handleUpdateProducts() {
+		if (this.isTruckDistribution && !this.online) return;
 		return new Promise<void>((resolve, reject) => {
 			this._ss
 				.getAllProductsWithoutAgent(this.pageMode$.value)

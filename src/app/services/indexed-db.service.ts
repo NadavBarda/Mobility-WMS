@@ -117,6 +117,15 @@ export class IndexedDBService extends Dexie {
 		return db[0];
 	}
 
+	async isTruckDistributionLastUpdatedWithinAcceptableTime(minutes = 60 * 24) {
+		const db = await this.truckDistribution.toArray();
+		if (!db.length) return false;
+
+		const { lastUpdated } = db[0];
+
+		return Number(lastUpdated) >= new Date().getTime() - minutes * 60 * 1000;
+	}
+
 	async deleteTruckDistributionDB() {
 		if (!this.truckDistribution) return;
 
