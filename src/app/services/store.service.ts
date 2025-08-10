@@ -926,10 +926,14 @@ export class StoreService {
 	//Historya Agent (43) ---> (היסטוריה סוכן)
 
 	GetAllTeudotAdmin(Company, agents = []) {
-		let params = new HttpParams({ fromObject: { agents } });
+		let params = new HttpParams();
+
+		if (agents.length) {
+			params = new HttpParams({ fromObject: { agents } });
+		}
 
 		return this.http.get<ResponseFromExpress<TeudotHistoryResponse>>(this.CustomerInformation.CustServer + '/mobil/user/adminhistory/' + Company, {
-			...params,
+			params,
 			reportProgress: true,
 		});
 	}
