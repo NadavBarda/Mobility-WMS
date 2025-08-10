@@ -66,6 +66,7 @@ import {
 	AdminAgentsSalesThird,
 	AgentGoals,
 	AgentPerDayWithSingleDay,
+	AllocationsReportResponse,
 	BIReports,
 	ClientExtraData,
 	GetAllPrices,
@@ -168,7 +169,7 @@ export class StoreService {
 	OrderInProcess = false;
 
 	//! github action bumps version by .1 every PR to master, looks up 'VersionNumber' in this file. If you change this, change the action too. (in .github/workflows/bump-up-version.yml)
-	VersionNumber = 'V671.9';
+	VersionNumber = 'V672.0';
 
 	SaveTeudotDohot = null;
 
@@ -926,10 +927,14 @@ export class StoreService {
 	//Historya Agent (43) ---> (היסטוריה סוכן)
 
 	GetAllTeudotAdmin(Company, agents = []) {
-		let params = new HttpParams({ fromObject: { agents } });
+		let params = new HttpParams();
+
+		if (agents.length) {
+			params = new HttpParams({ fromObject: { agents } });
+		}
 
 		return this.http.get<ResponseFromExpress<TeudotHistoryResponse>>(this.CustomerInformation.CustServer + '/mobil/user/adminhistory/' + Company, {
-			...params,
+			params,
 			reportProgress: true,
 		});
 	}
@@ -1606,7 +1611,7 @@ export class StoreService {
 
 	// Tzur agencies (צור סוכנויות) allocations הקצאות סוכן
 	getAllotcationReports() {
-		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-allocations/admin`);
+		return this.get<AllocationsReportResponse>(`mobil/reports/get-allocations/admin`);
 	}
 
 	getAlerts() {
