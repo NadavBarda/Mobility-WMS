@@ -439,3 +439,16 @@ export type VanSalePrintHistory = {
 	PDFDate: string;
 	PDFFile: string;
 };
+
+export type AllocationsReportResponse = {
+	agent: string;
+	agentname: string;
+	productid: string;
+	productname: string;
+	fromdate: string;
+	todate: string;
+	muktze: number;
+	nutzal: number;
+	yetra: number;
+	status: string;
+};

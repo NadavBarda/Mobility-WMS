@@ -66,6 +66,7 @@ import {
 	AdminAgentsSalesThird,
 	AgentGoals,
 	AgentPerDayWithSingleDay,
+	AllocationsReportResponse,
 	BIReports,
 	ClientExtraData,
 	GetAllPrices,
@@ -1610,7 +1611,7 @@ export class StoreService {
 
 	// Tzur agencies (צור סוכנויות) allocations הקצאות סוכן
 	getAllotcationReports() {
-		return this.http.get(`${this.CustomerInformation.CustServer}/mobil/reports/get-allocations/admin`);
+		return this.get<AllocationsReportResponse>(`mobil/reports/get-allocations/admin`);
 	}
 
 	getAlerts() {

@@ -1,6 +1,6 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, Subject, takeUntil, of, switchMap, throwError } from 'rxjs';
 import { StoreService } from 'src/app/services/store.service';
 import { UtilService } from 'src/app/services/util.service';
 
@@ -24,18 +24,58 @@ export class ReportTableComponent implements OnInit, OnDestroy {
 
 	destroy$ = new Subject<void>();
 
+	agentsToGet = [];
+
 	ngOnInit(): void {
 		this.loadAllocations();
 	}
 
-	loadAllocations() {
+	async loadAllocations() {
+		await new Promise<void>(resolve => {
+			if (this._ss.agentsOfSubmanager?.length) {
+				this.agentsToGet = this._ss.agentsOfSubmanager;
+				return resolve();
+			}
+
+			if (this._ss.CustomerInformation.Submanagers !== '1') {
+				return resolve();
+			}
+
+			this._ss
+				.getAdminAgents()
+				.pipe(takeUntil(this.destroy$))
+				.subscribe({
+					next: res => {
+						if (typeof res == 'string') {
+							alert('חלה תקלה בהבאת סוכנים עבור מנהל זה. נסו שנית');
+							this.history.back();
+							return;
+						}
+
+						this.agentsToGet = res.recordset.map(obj => obj.Agent);
+						this.agentsToGet.push(this._ss.AgentIdConnected);
+
+						return resolve();
+					},
+					error: err => {
+						alert('שגיאת שרת');
+						this.history.back();
+					},
+				});
+		});
 		this._ss
 			.getAllotcationReports()
-			.pipe(takeUntil(this.destroy$))
+			.pipe(
+				switchMap(res => (typeof res === 'string' ? throwError(() => new Error(res)) : of(res))),
+				takeUntil(this.destroy$),
+			)
 			.subscribe({
-				next: (res: any) => {
-					this.allocations = res.recordset;
+				next: res => {
+					if (this.agentsToGet.length) {
+						res.recordset = res.recordset.filter(alloc => this.agentsToGet.includes(alloc.agent));
+					}
 
+					this.allocations = res.recordset;
 					this.loading = false;
 				},
 				error: err => {
