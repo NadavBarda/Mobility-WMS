@@ -7809,8 +7809,11 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		}
 
 		const hash = this.allSpecials.reduce((prev, curr) => {
-			prev[curr.ProductID] ||= [];
-			prev[curr.ProductID].push(curr.SpecialID);
+			if (curr.ProductID) {
+				const id = curr.ProductID as string;
+				prev[id.toLowerCase()] ||= [];
+				prev[id.toLowerCase()].push(curr.SpecialID);
+			}
 
 			return prev;
 		}, {});

@@ -515,6 +515,7 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
 		const changesArray = Object.entries(this.goalsForm.value).map(([key, value]) => {
 			const obj = this.selectedToEdit.find(obj => obj.Mm == key);
 			const field = this.isFirstTime ? 'GYaad' : 'GYaad2';
+			value = typeof value === 'number' ? value : obj.GYaad2 ?? obj.GYaad ?? null;
 			return { Mm: obj.Mm, Yy: year, value, field };
 		});
 
