@@ -2582,7 +2582,7 @@
 								*ngFor="let product of row; let i = index"
 								[ngClass]="{ 'main-background secondary-color': isAlternativeColors }"
 								style="touch-action: manipulation; min-height: 470px; flex: 1"
-								[ngStyle]="{ minHeight: product.mobmivza === '1' || product.wizmivza === '1' ? '500px' : '470px' }"
+								[ngStyle]="{ minHeight: product.mobmivza === '1' || product.wizmivza === '1' ? (showLastDatePriceAndQuantityInsteadOfBarcodes ? '540px' : '500px') : '470px' }"
 								id="Product{{ product.ProductId }}"
 							>
 								<div
@@ -4121,7 +4121,7 @@
 							<h2
 								class="order-product__item-title relative"
 								style="height: 50px; font-size: 17px"
-								[ngStyle]="{ margin: hasSpecials ? '28px 0 0 0' : null }"
+								[ngStyle]="{ margin: hasSpecials && !useSpecialsIcons ? '28px 0 0 0' : null }"
 								*ngIf="_ss.CustomerInformation.ShowInlineProduct !== '2'; else alternativeInlineBlock"
 								(click)="MoveToProductCard(product, 0)"
 							>
@@ -4671,7 +4671,7 @@
 							<h2
 								class="order-product__item-title relative"
 								style="height: 50px; font-size: 17px"
-								[ngStyle]="{ margin: hasSpecials ? '28px 0 0 0' : null }"
+								[ngStyle]="{ margin: hasSpecials && !useSpecialsIcons ? '28px 0 0 0' : null }"
 								(click)="MoveToProductCard(product, 0)"
 							>
 								<!-- Product_Name -->
