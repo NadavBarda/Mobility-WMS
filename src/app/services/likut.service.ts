@@ -903,7 +903,11 @@ export class LikutService {
 	refreshMekabelWarehouseFormGroup() {
 		if (!this.isMekabel) return;
 		const groupFromRows = this.likutMekabelOpenedState.main.rows.reduce((p, c) => {
-			p[this.getLineIdentifier(c)] = [];
+			const key = this.getLineIdentifier(c);
+			p[key] = [];
+			if (c.Warehouse) {
+				p[key] = [c.Warehouse];
+			}
 			return p;
 		}, {});
 		this.likutWarehouseFormGroup = this.fb.group(groupFromRows);
