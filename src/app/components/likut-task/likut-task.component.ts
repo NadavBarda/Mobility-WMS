@@ -204,6 +204,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	isLikutMekabelReturnTeudaType = this.isLikutMekabel && this._likut.isKabalaTeudaTypeReturn(this._likut.getCurrentTeudaType());
 
 	isLikutScannerActive = this.isLikut && this._likut.hasScannerBehavior && !this._likut.isCheckerAgent;
+	mustHaveTokefInAllScans = this.isLikutScannerActive && this._ss.CustomerInformation.LikutScanner_MustFillTokef === '1';
 
 	isAddNewProductForMekabelPopupOpen$ = new BehaviorSubject(false);
 	addProductFormControl = new FormControl('', { nonNullable: true });
@@ -1294,20 +1295,20 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 				totalQuantities = this._likutScan.getTotalCollectedQuantityForRows(this.likutProductDisplayNewRoutes$.value.map(row => row.likut));
 			}
 
+			if (this.mustHaveTokefInAllScans) {
+				const allScans = this._likutScan.likutBarcodeScans$.value;
+				const scanThatLacksTokefValue = allScans.find(s => !s.tokef);
+				if (scanThatLacksTokefValue) {
+					alert('לא ניתן להתקדם בלי להוסיף תוקף לכל הסריקות');
+					return;
+				}
+			}
+
 			if (this.isLikutMekabel) {
 				totalQuantities = this._likutScan.getTotalCollectedQuantityForRows(this.likutMekabelDisplay$.value.map(row => row.likut));
 				if (!this.likutMekabelDisplay$.value.length) {
 					alert('לא ניתן לסיים משימה ללא מוצרים');
 					return;
-				}
-
-				if (this._ss.CustomerInformation.LikutKabala_MustFillTokef === '1') {
-					const allScans = this._likutScan.likutBarcodeScans$.value;
-					const scanThatLacksTokefValue = allScans.find(s => !s.tokef);
-					if (scanThatLacksTokefValue) {
-						alert('לא ניתן להתקדם בלי להוסיף תוקף לכל הסריקות');
-						return;
-					}
 				}
 
 				// if product has quantities, it must have a warehouse selected, otherwise it must not have a warehouse selected
