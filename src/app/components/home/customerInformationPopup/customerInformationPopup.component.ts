@@ -1,6 +1,6 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { CommonModule } from '@angular/common';
-import { Component, Inject } from '@angular/core';
+import { Component, inject, Inject } from '@angular/core';
 import { FormBuilder, FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 
@@ -12,30 +12,7 @@ import { StoreService } from 'src/app/services/store.service';
 
 @Component({
 	selector: 'app-customer-information-override-modal',
-	template: `
-		<h1 mat-dialog-title>Customer Information Override</h1>
-		<form [formGroup]="form" (ngSubmit)="onSubmit()">
-			<div mat-dialog-content>
-				<div class="grid">
-					<mat-form-field appearance="fill" style="position:sticky;top:0;background:white;z-index:1;">
-						<mat-label>Search Property</mat-label>
-						<input matInput [formControl]="searchControl" cdkFocusInitial />
-						<mat-hint>Press '/' to fill empty fields with placeholder values</mat-hint>
-					</mat-form-field>
-					<cdk-virtual-scroll-viewport itemSize="70.06" class="example-viewport custom-scrollbar">
-						<mat-form-field appearance="fill" *cdkVirtualFor="let row of displayedValues$; templateCacheSize: 0">
-							<mat-label>{{ row.header }}</mat-label>
-							<input matInput [placeholder]="'' + row.value" (keydown)="handleFillValueIfEmpty($event, row.header, row.value)" [formControlName]="row.header" />
-						</mat-form-field>
-					</cdk-virtual-scroll-viewport>
-				</div>
-			</div>
-			<div mat-dialog-actions>
-				<button mat-button type="button" (click)="onNoClick()">Cancel</button>
-				<button mat-button type="submit">Ok</button>
-			</div>
-		</form>
-	`,
+	templateUrl: './customerInformationPopup.component.html',
 	standalone: true,
 	imports: [CommonModule, ReactiveFormsModule, FormsModule, MaterialModule, ScrollingModule],
 	styles: [
@@ -47,18 +24,20 @@ import { StoreService } from 'src/app/services/store.service';
 	],
 })
 export class CustomerInformationOverrideModalComponent {
-	constructor(
-		public dialogRef: MatDialogRef<CustomerInformationOverrideModalComponent>,
-		@Inject(MAT_DIALOG_DATA) public data: any,
-		private _ss: StoreService,
-		private _fb: FormBuilder,
-		private _bottomPopup: BottomPopupService,
-	) {}
+	_ss = inject(StoreService);
+	fb = inject(FormBuilder);
+	_bottomPopup = inject(BottomPopupService);
+	dialogRef = inject(MatDialogRef<CustomerInformationOverrideModalComponent>);
+	data = inject(MAT_DIALOG_DATA);
 
 	headers = Object.keys(this.data);
 	values: (string | number | null)[] = Object.values(this.data);
 
+	isAddLocalPropertyToCustomerInformationInputShowing = false;
+
 	searchControl = new FormControl('', { nonNullable: true });
+
+	addPropertyControl = new FormControl('', { nonNullable: true });
 
 	headersAndValues$ = new BehaviorSubject(this.headers.map((header, i) => ({ header, value: this.values[i] })));
 
@@ -74,7 +53,7 @@ export class CustomerInformationOverrideModalComponent {
 		}),
 	);
 
-	form = this._fb.nonNullable.group(this.headers.reduce((acc, curr, i) => ({ ...acc, [curr]: [<string>null] }), {}));
+	form = this.fb.nonNullable.group(this.headers.reduce((acc, curr, i) => ({ ...acc, [curr]: [<string>null] }), {}));
 
 	onNoClick(): void {
 		this.dialogRef.close();
@@ -88,13 +67,7 @@ export class CustomerInformationOverrideModalComponent {
 			}
 		}
 		this._ss.CustomerInformation = this.form.value;
-		const compressed = compress(JSON.stringify(this.form.value));
-		localStorage.setItem('CustomerInformation', compressed);
-
-		console.log(this.form.value);
-
-		this._bottomPopup.show('Customer Information Saved', { action: 'Ok', forgetDefaultOptions: true, options: { duration: 2000 } });
-		this.dialogRef.close();
+		this.saveCustomerInfoAndShowUser(this.form.value);
 	}
 
 	handleFillValueIfEmpty(event: KeyboardEvent, controlName: string, placeholderValue: string | number) {
@@ -102,5 +75,24 @@ export class CustomerInformationOverrideModalComponent {
 			event.preventDefault();
 			this.form.controls[controlName].setValue(placeholderValue || '');
 		}
+	}
+
+	onAddCustomPropertySubmit() {
+		const newProperty = this.addPropertyControl.value;
+		if (!newProperty) {
+			return;
+		}
+		this._ss.CustomerInformation[newProperty] = '0';
+		this.saveCustomerInfoAndShowUser(this._ss.CustomerInformation);
+	}
+
+	saveCustomerInfoAndShowUser(custInfo) {
+		const compressed = compress(JSON.stringify(custInfo));
+		localStorage.setItem('CustomerInformation', compressed);
+
+		console.log(custInfo);
+
+		this._bottomPopup.show('Customer Information Saved', { action: 'Ok', forgetDefaultOptions: true, options: { duration: 2000 } });
+		this.dialogRef.close();
 	}
 }
