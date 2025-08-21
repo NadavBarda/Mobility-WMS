@@ -26,7 +26,7 @@ import { StorageService } from 'src/app/services/storage.service';
 import { SubAppModes } from '../likut-clients/likut-clients.component';
 import { AppStyleService } from 'src/app/services/app-style.service';
 import { AlertService } from 'src/app/services/alert.service';
-import { CustomerInformationOverrideModalComponent } from './customerInformationPopup.component';
+import { CustomerInformationOverrideModalComponent } from './customerInformationPopup/customerInformationPopup.component';
 import { MatDialog } from '@angular/material/dialog';
 import { RallyanceReclamationNavigation } from 'src/app/Interfaces/reclamations';
 import { RALLYANCE_RECLAMATION_APP_PATH } from 'src/app/services/reclamation.service';

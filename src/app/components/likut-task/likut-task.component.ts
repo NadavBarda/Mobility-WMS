@@ -1301,6 +1301,15 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 					return;
 				}
 
+				if (this._ss.CustomerInformation.LikutKabala_MustFillTokef === '1') {
+					const allScans = this._likutScan.likutBarcodeScans$.value;
+					const scanThatLacksTokefValue = allScans.find(s => !s.tokef);
+					if (scanThatLacksTokefValue) {
+						alert('לא ניתן להתקדם בלי להוסיף תוקף לכל הסריקות');
+						return;
+					}
+				}
+
 				// if product has quantities, it must have a warehouse selected, otherwise it must not have a warehouse selected
 				const rowsWithWarehouseSelected = new Set(this._likut.getRowsWithWarehouseSelected());
 
