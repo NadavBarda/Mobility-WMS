@@ -7751,6 +7751,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			sp => sp.SpecialStatus !== 1 && ((new Date(sp.StartDate).getTime() <= translatedDateOfToday && new Date(sp.EndDate).getTime() >= translatedDateOfToday) || sp.SpecialStatus === 2),
 		);
 
+		const clientID = this._ss.OneClientInfo.ClientId;
+
+		this.allSpecials = this.allSpecials.filter(special => special.Client_Id === '0' || !special.Client_Id || special.Client_Id === clientID);
+
 		if (this.hasConcentratedSpecials) {
 			this.concentratedSpecialsCart$.next(
 				this.AllOrder.filter(ord => typeof ord.SpecialID === 'number' && ord.SpecialType && ord.SpecialType !== specialsTypesEnum.NORMAL).reduce((prev, curr) => {
