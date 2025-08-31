@@ -5,6 +5,8 @@ import { BehaviorSubject, delay, filter, map, merge, of, race, startWith } from 
 
 export type ServiceWorkerVersionStates = 'noNewVersion' | 'updating' | 'updateSuccessful' | 'updateFailed';
 
+const reloadPredicate = (pathname: string): boolean => pathname.includes('home') || pathname.includes('login');
+
 @Injectable({
 	providedIn: 'root',
 })
@@ -33,9 +35,9 @@ export class NgUpdateService {
 						this.router.events.pipe(
 							filter(e => e instanceof NavigationEnd),
 							map((e: NavigationEnd) => e.urlAfterRedirects.split('/')[e.urlAfterRedirects.split('/').length - 1]),
-							filter(this.reloadPredicate),
+							filter(reloadPredicate),
 						),
-						of(location.pathname).pipe(filter(this.reloadPredicate)),
+						of(location.pathname).pipe(filter(reloadPredicate)),
 					)
 						.pipe(delay(1700))
 						// dont need to unsubscribe since reload()
@@ -67,7 +69,7 @@ export class NgUpdateService {
 			const isNewVersionAvailableToActivate = await this.updates.checkForUpdate();
 			if (isNewVersionAvailableToActivate) {
 				const isActivatedSuccessfully = await this.updates.activateUpdate();
-				if (isActivatedSuccessfully && this.reloadPredicate(location.pathname)) {
+				if (isActivatedSuccessfully && reloadPredicate(location.pathname)) {
 					location.reload();
 					return true;
 				}
@@ -77,9 +79,5 @@ export class NgUpdateService {
 		} catch (err) {
 			return false;
 		}
-	}
-
-	private reloadPredicate(pathname: string): boolean {
-		return pathname.includes('home') || pathname.includes('login');
 	}
 }
