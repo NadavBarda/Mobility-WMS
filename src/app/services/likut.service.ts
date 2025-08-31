@@ -277,6 +277,7 @@ export class LikutService {
 	private isAdminLowerCase(value: typeof LIKUT_ADMIN_TYPES[number]) {
 		// 'melaketM' includes both melaket AND melaketm
 		if (!this.Admin) return false;
+		if (this.Admin.toLowerCase().includes('b2bsfira')) return false;
 		return this.Admin.toLowerCase().includes(value);
 	}
 
