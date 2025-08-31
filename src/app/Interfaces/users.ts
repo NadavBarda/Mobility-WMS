@@ -60,6 +60,7 @@ export type AdminTypes =
 	| 'Mekabel'
 	| 'b2bei'
 	| 'b2bnh'
+	| 'b2bsfira'
 	| 'b2bp';
 
 export const adminToHebrewName = {
