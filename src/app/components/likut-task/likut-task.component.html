@@ -139,8 +139,8 @@
 									class="ItemPic product-line-right"
 									appFallbackSrc
 									alt="photo"
-									(click)="handlePopupOpen(line)"
-									(keydown.enter)="handlePopupOpen(line)"
+									(click)="handlePopupOpen(line, 'image')"
+									(keydown.enter)="handlePopupOpen(line, 'image')"
 									tabindex="0"
 								/>
 
@@ -243,8 +243,8 @@
 												class="ItemPic"
 												appFallbackSrc
 												alt="photo"
-												(click)="handlePopupOpen(line)"
-												(keydown.enter)="handlePopupOpen(line)"
+												(click)="handlePopupOpen(line, 'image')"
+												(keydown.enter)="handlePopupOpen(line, 'image')"
 												tabindex="0"
 											/>
 											<div class="line-extras eitur" *ngIf="showEitur && line?.likut?.Eitur">
@@ -336,7 +336,14 @@
 													</div>
 												</div>
 												<div class="product-line-left-column-down" *ngIf="(_likut.isMelaketAgent || _likut.isCheckerAgentAndCanEdit) && !hideCheckboxAndPencil">
-													<button mat-icon-button aria-label="edit" tabindex="-1" class="product-line-left-column-down-button" [disabled]="!line.product" (click)="handlePopupOpen(line)">
+													<button
+														mat-icon-button
+														aria-label="edit"
+														tabindex="-1"
+														class="product-line-left-column-down-button"
+														[disabled]="!line.product"
+														(click)="handlePopupOpen(line, 'pencil')"
+													>
 														<mat-icon>edit</mat-icon>
 													</button>
 												</div>
@@ -364,8 +371,8 @@
 											class="ItemPic product-line-right"
 											appFallbackSrc
 											alt="photo"
-											(click)="handlePopupOpen(line)"
-											(keydown.enter)="handlePopupOpen(line)"
+											(click)="handlePopupOpen(line, 'image')"
+											(keydown.enter)="handlePopupOpen(line, 'image')"
 											tabindex="0"
 										/>
 										<div class="product-line product-line-middle flex-column justify-align-center">
@@ -453,7 +460,7 @@
 													</div>
 												</div>
 												<div class="product-line-left-column-down" *ngIf="!hideCheckboxAndPencil">
-													<button mat-icon-button aria-label="edit" tabindex="-1" class="product-line-left-column-down-button" (click)="handlePopupOpen(line)">
+													<button mat-icon-button aria-label="edit" tabindex="-1" class="product-line-left-column-down-button" (click)="handlePopupOpen(line, 'pencil')">
 														<mat-icon>edit</mat-icon>
 													</button>
 												</div>
