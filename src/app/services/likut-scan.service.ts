@@ -715,9 +715,14 @@ export class LikutScanService {
 	}
 
 	changeTokefForAllLines(tokef: string) {
-		const scans = this.likutBarcodeScans$.value.map(scan => ({ ...scan, tokef })).sort((a, b) => b.scanNum - a.scanNum);
+		this.likutBarcodeScansDisplay$.pipe(take(1)).subscribe(currentlyDisplayedScans => {
+			const allScans = this.likutBarcodeScans$.value;
+			for (const displayedScan of currentlyDisplayedScans) {
+				allScans.find(scan => displayedScan === scan).tokef = tokef;
+			}
 
-		this.likutBarcodeScans$.next(scans);
+			this.likutBarcodeScans$.next(allScans);
+		});
 	}
 
 	clearItemFromScanHistory(task: LikutSubSQL | LikutKabalaSubSQL) {
