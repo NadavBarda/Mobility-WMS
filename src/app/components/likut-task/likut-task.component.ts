@@ -904,7 +904,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		}
 	}
 
-	handlePopupOpen(task: ProductDisplayLikutOrTruck | LikutMekabelDisplay) {
+	handlePopupOpen(task: ProductDisplayLikutOrTruck | LikutMekabelDisplay, target: 'pencil' | 'image') {
 		// console.log(task);
 		console.log('pencil');
 
@@ -924,7 +924,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 			this._likutScan.refreshFilter(task.likut);
 			this.currentlyEdittedTaskPreviousCollectedValue = +task.likut.LikutQty;
 			this.currentlyEdittedTaskPreviousCollectedPacksValue = +task.likut.LikutPackQty;
-			this.openDialog(task.likut, false);
+			if (target === 'pencil') {
+				this.openDialog(task.likut, false);
+			}
 		}
 		if (this.isProductWithTruckLoading(task) && this.isTruckLoading) {
 			task.truckTask.opened = true;
@@ -2290,7 +2292,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 		this.isAddNewProductForMekabelPopupOpen$.next(false);
 		this.addProductFormControl.reset();
 		if (options.skipPopup) return;
-		this.handlePopupOpen(product);
+		this.handlePopupOpen(product, 'pencil');
 	}
 
 	handleAddNewProductToTaskForMekabel(product: AllProducts) {

@@ -1,8 +1,11 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
-import { BehaviorSubject, map } from 'rxjs';
+import { BehaviorSubject, delay, filter, map, merge, of, race, startWith } from 'rxjs';
 
 export type ServiceWorkerVersionStates = 'noNewVersion' | 'updating' | 'updateSuccessful' | 'updateFailed';
+
+const reloadPredicate = (pathname: string): boolean => pathname.includes('home') || pathname.includes('login');
 
 @Injectable({
 	providedIn: 'root',
@@ -11,6 +14,8 @@ export class NgUpdateService {
 	swVersionState$ = new BehaviorSubject<ServiceWorkerVersionStates>('noNewVersion');
 	noNewVersion$ = this.swVersionState$.pipe(map(state => state === 'noNewVersion'));
 	checkingNewVersion$ = this.swVersionState$.pipe(map(state => state !== 'noNewVersion'));
+
+	router = inject(Router);
 
 	constructor(private updates: SwUpdate) {
 		updates.versionUpdates.subscribe(evt => {
@@ -25,12 +30,21 @@ export class NgUpdateService {
 					console.log(`New app version ready for use: ${evt.latestVersion.hash}`);
 
 					this.swVersionState$.next('updateSuccessful');
-					// this.updates.activateUpdate();
-					setTimeout(() => {
-						if (location.pathname.includes('home') || location.pathname.includes('login')) {
+
+					race(
+						this.router.events.pipe(
+							filter(e => e instanceof NavigationEnd),
+							map((e: NavigationEnd) => e.urlAfterRedirects.split('/')[e.urlAfterRedirects.split('/').length - 1]),
+							filter(reloadPredicate),
+						),
+						of(location.pathname).pipe(filter(reloadPredicate)),
+					)
+						.pipe(delay(1700))
+						// dont need to unsubscribe since reload()
+						.subscribe(() => {
 							window.location.reload();
-						}
-					}, 1700);
+						});
+
 					break;
 				case 'VERSION_INSTALLATION_FAILED':
 					console.log(`Failed to install app version '${evt.version.hash}': ${evt.error}`);
@@ -55,7 +69,7 @@ export class NgUpdateService {
 			const isNewVersionAvailableToActivate = await this.updates.checkForUpdate();
 			if (isNewVersionAvailableToActivate) {
 				const isActivatedSuccessfully = await this.updates.activateUpdate();
-				if (isActivatedSuccessfully && (location.pathname.includes('home') || location.pathname.includes('login'))) {
+				if (isActivatedSuccessfully && reloadPredicate(location.pathname)) {
 					location.reload();
 					return true;
 				}
