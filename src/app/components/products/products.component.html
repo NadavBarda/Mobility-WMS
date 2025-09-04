@@ -5692,7 +5692,7 @@
 				<th>כמות ביחידת מידה ראשית</th>
 				<th>תיאור יחידת מידה</th>
 			</tr>
-			<tr *ngFor="let ppo of ProductPackOptions" (click)="ChangeKamotProduct(ppo.ProductID, ppo.UnitPerPack, ppo.PriceChange, ppo.Unit)">
+			<tr *ngFor="let ppo of ProductPackOptions" (click)="ChangeKamotProduct(ppo)">
 				<td [ngClass]="{ 'invalid-color': ppo.PriceChange !== 1 }">{{ ppo.UnitPerPack }}</td>
 				<td>{{ ppo.Unit }}</td>
 			</tr>
