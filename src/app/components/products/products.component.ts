@@ -2457,16 +2457,23 @@ export class ProductsComponent implements OnInit, OnDestroy {
 		this.ProductPackOptionsPop = false;
 	}
 
-	ChangeKamotProduct(ProductID, UnitPerPack, PriceChange, Unit) {
+	ChangeKamotProduct({ ProductID, UnitPerPack, PriceChange, Unit }) {
+		let order = this.AllOrder.find(ob => ob.ProductId === ProductID);
+
+		const isRallyanceWithDoctype88 = this._ss.DocType === 88 && this._ss.CustomerInformation.SpecificCompanyVersion === '1';
+
 		if (PriceChange === 0) {
 			PriceChange = 1;
 		}
 
 		const productArraysWithNetPrice = [this.AllProducts, this.AllProductsSearch, this.SaveSectionSearch];
 
+		let product;
+
 		for (const productArray of productArraysWithNetPrice) {
 			for (let x = 0; x < productArray.length; x++) {
 				if (productArray[x].ProductId !== ProductID) continue;
+				product ??= productArray[x];
 				productArray[x].ItemPack = UnitPerPack;
 				productArray[x].Unit = Unit;
 				productArray[x].Price *= PriceChange;
@@ -2474,21 +2481,47 @@ export class ProductsComponent implements OnInit, OnDestroy {
 			}
 		}
 
-		for (let x = 0; x < this.AllOrder.length; x++) {
-			if (this.AllOrder[x].ProductId === ProductID) {
-				this.AllOrder[x].ItemPack = UnitPerPack;
-				this.AllOrder[x].Price *= PriceChange;
-				this.AllOrder[x].Unit = Unit;
-			}
+		if (!product) {
+			console.log('could not identify product, aborting ChangeKamotProduct');
+			return;
 		}
 
-		const order = this.AllOrder.find(ob => ob.ProductId === ProductID);
+		const { BS, Stock, dontTouchPriceOrDiscount, Price, NetPrice } = product;
 
-		if (order) {
+		if (!order) {
+			if (
+				((BS === 1 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true) || BS === 6) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) ||
+				(this.shouldWarnIfItemExtra5UnderQuantity && +product.ItemExtra5 <= 0)
+			) {
+				this.StockAlert = true;
+			}
+
+			if (
+				(((BS === 2 || BS === 4) && (Stock <= 0 || (isRallyanceWithDoctype88 && +product.ItemExtra5 <= 0))) || (this.shouldBlockIfItemExtra5UnderQuantity && +product.ItemExtra5 < 0)) &&
+				!this.shouldOverrideAgentProductQuantities
+			) {
+				this.StockAlert = true;
+			} else {
+				const overwrite: AllOrderOverwrites = {
+					ItemPack: UnitPerPack,
+					Price: Price * PriceChange,
+					Unit,
+					ArizotPrice: normalizeNumberToMaxTwoDecimal(UnitPerPack * (this._ss.CustomerInformation.KeepOfflinePrice !== '1' ? Price : NetPrice)),
+				};
+				if (dontTouchPriceOrDiscount) {
+					overwrite.dontTouchPriceOrDiscount = true;
+				}
+
+				order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
+			}
+		} else {
+			order.ItemPack = UnitPerPack;
+			order.Price *= PriceChange;
+			order.Unit = Unit;
 			const price = this._ss.CustomerInformation.KeepOfflinePrice !== '1' ? order.Price : order.NetPrice;
 			order.ArizotPrice = normalizeNumberToMaxTwoDecimal(order.TeudaPackQuantity * UnitPerPack * price);
-			localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 		}
+		localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder));
 
 		this.GeneralFunction();
 
