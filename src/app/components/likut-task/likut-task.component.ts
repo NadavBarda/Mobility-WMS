@@ -337,6 +337,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 	readonly showTeudaItemRemark = this._likut.showTeudaItemRemark;
 	readonly hideCheckboxAndPencil = this._likut.hideCheckboxAndPencil;
 	readonly hidePriceAndDiscountForMekabel = this._likut.hidePriceAndDiscountForMekabel;
+	readonly disablePopupInputsAndButtons = this._likut.disablePopupInputsAndButtons;
 
 	readonly isMelaket = this._likut.isMelaketAgent;
 	private readonly shouldIgnoreScanListeningWhilePopupOpen = this._likutScan.parameters.shouldIgnoreScanListeningWhilePopupOpen;
