@@ -525,6 +525,7 @@
 									<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
 										<ng-container *ngIf="!checkboxState[lineIdentifier({ mode: 'likut', task: currentlyEdittedTask.likut })] || !this.isMelaket; else collectedCheckboxTicked">
 											<button
+												*ngIf="!disablePopupInputsAndButtons"
 												class="order-product__item-info-count-button order-product__item-info-count-button_add"
 												type="button"
 												(click)="handleQuantityButtonPress('increment', LikutType !== '2' ? 'single' : 'pack')"
@@ -533,6 +534,7 @@
 												formControlName="collected"
 												class="product-detail-popup-column-quantity"
 												inputmode="numeric"
+												[readonly]="disablePopupInputsAndButtons"
 												(keyup)="handleIfBackspaceOnEmptyInput($event)"
 												#collected
 												*ngIf="LikutType !== '2'; else collectedPacksInput"
@@ -548,13 +550,19 @@
 													inputmode="numeric"
 													(keyup)="handleIfBackspaceOnEmptyInput($event)"
 													#collectedPacks
+													[readonly]="disablePopupInputsAndButtons"
 													[placeholder]="currentlyEdittedTask.likut.LikutPackQty || 0"
 													[ngClass]="{
 														'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.likut.ProductId + ' - ' + currentlyEdittedTask.likut.TeudaNum]
 													}"
 												/>
 											</ng-template>
-											<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement', LikutType !== '2' ? 'single' : 'pack')"></button>
+											<button
+												*ngIf="!disablePopupInputsAndButtons"
+												class="order-product__item-info-count-button"
+												type="button"
+												(click)="handleQuantityButtonPress('decrement', LikutType !== '2' ? 'single' : 'pack')"
+											></button>
 										</ng-container>
 										<ng-template #collectedCheckboxTicked>
 											<input
@@ -600,6 +608,7 @@
 									<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
 										<ng-container *ngIf="!checkboxState[lineIdentifier({ mode: 'likut', task: currentlyEdittedTask.likut })] || !this.isMelaket; else collectedPacksCheckboxTicked">
 											<button
+												*ngIf="!disablePopupInputsAndButtons"
 												class="order-product__item-info-count-button order-product__item-info-count-button_add"
 												type="button"
 												(click)="handleQuantityButtonPress('increment', 'pack')"
@@ -607,6 +616,7 @@
 											<input
 												formControlName="collectedPacks"
 												class="product-detail-popup-column-quantity"
+												[readonly]="disablePopupInputsAndButtons"
 												inputmode="numeric"
 												(keyup)="handleIfBackspaceOnEmptyInput($event)"
 												#collectedPacks
@@ -615,7 +625,12 @@
 													'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTask.likut.ProductId + ' - ' + currentlyEdittedTask.likut.TeudaNum]
 												}"
 											/>
-											<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement', 'pack')"></button>
+											<button
+												class="order-product__item-info-count-button"
+												*ngIf="!disablePopupInputsAndButtons"
+												type="button"
+												(click)="handleQuantityButtonPress('decrement', 'pack')"
+											></button>
 										</ng-container>
 										<ng-template #collectedPacksCheckboxTicked>
 											<input readonly class="product-detail-popup-column-quantity" [placeholder]="currentlyEdittedTask.likut.LikutPackQty || 0" />
@@ -642,6 +657,7 @@
 										<input
 											formControlName="price"
 											class="product-detail-popup-column-quantity"
+											[readonly]="disablePopupInputsAndButtons"
 											inputmode="numeric"
 											(keyup)="handleIfBackspaceOnEmptyInput($event)"
 											#price
@@ -703,11 +719,13 @@
 								<div class="flex gap justify-align-center align-center">
 									<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
 										<button
+											*ngIf="!disablePopupInputsAndButtons"
 											class="order-product__item-info-count-button order-product__item-info-count-button_add"
 											type="button"
 											(click)="handleQuantityButtonPress('increment', LikutType !== '2' ? 'single' : 'pack')"
 										></button>
 										<input
+											[readonly]="disablePopupInputsAndButtons"
 											formControlName="collected"
 											class="product-detail-popup-column-quantity"
 											inputmode="numeric"
@@ -721,6 +739,7 @@
 										/>
 										<ng-template #truckCollectedPacksBlock>
 											<input
+												[readonly]="disablePopupInputsAndButtons"
 												formControlName="collectedPacks"
 												class="product-detail-popup-column-quantity"
 												inputmode="numeric"
@@ -732,7 +751,12 @@
 												}"
 											/>
 										</ng-template>
-										<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement', LikutType !== '2' ? 'single' : 'pack')"></button>
+										<button
+											class="order-product__item-info-count-button"
+											*ngIf="!disablePopupInputsAndButtons"
+											type="button"
+											(click)="handleQuantityButtonPress('decrement', LikutType !== '2' ? 'single' : 'pack')"
+										></button>
 									</form>
 								</div>
 							</div>
@@ -758,6 +782,7 @@
 											(click)="handleQuantityButtonPress('increment', 'pack')"
 										></button>
 										<input
+											[readonly]="disablePopupInputsAndButtons"
 											formControlName="collectedPacks"
 											class="product-detail-popup-column-quantity"
 											inputmode="numeric"
@@ -819,11 +844,13 @@
 										<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
 											<ng-container *ngIf="canAddScansOrQuantitiesToCurrentlyEdittedLineMekabel$ | async; else collectedCheckboxTicked">
 												<button
+													*ngIf="!disablePopupInputsAndButtons"
 													class="order-product__item-info-count-button order-product__item-info-count-button_add"
 													type="button"
 													(click)="handleQuantityButtonPress('increment')"
 												></button>
 												<input
+													[readonly]="disablePopupInputsAndButtons"
 													formControlName="collected"
 													class="product-detail-popup-column-quantity"
 													inputmode="numeric"
@@ -836,7 +863,7 @@
 													"
 													[ngClass]="{ 'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTaskLikutMekabel.likut.ProductId] }"
 												/>
-												<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement')"></button>
+												<button *ngIf="!disablePopupInputsAndButtons" class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement')"></button>
 											</ng-container>
 											<ng-template #collectedCheckboxTicked>
 												<input
@@ -880,11 +907,13 @@
 										<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
 											<ng-container *ngIf="canAddScansOrQuantitiesToCurrentlyEdittedLineMekabel$ | async; else collectedPacksCheckboxTicked">
 												<button
+													*ngIf="!disablePopupInputsAndButtons"
 													class="order-product__item-info-count-button order-product__item-info-count-button_add"
 													type="button"
 													(click)="handleQuantityButtonPress('increment', 'pack')"
 												></button>
 												<input
+													[readonly]="disablePopupInputsAndButtons"
 													formControlName="collectedPacks"
 													class="product-detail-popup-column-quantity"
 													inputmode="numeric"
@@ -893,7 +922,12 @@
 													[placeholder]="currentlyEdittedTaskLikutMekabel.likut.TeudaPackQtyKabala"
 													[ngClass]="{ 'product-detail-popup-column-quantity-equal': validQuantitiesState[currentlyEdittedTaskLikutMekabel.likut.ProductId] }"
 												/>
-												<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement', 'pack')"></button>
+												<button
+													class="order-product__item-info-count-button"
+													*ngIf="!disablePopupInputsAndButtons"
+													type="button"
+													(click)="handleQuantityButtonPress('decrement', 'pack')"
+												></button>
 											</ng-container>
 											<ng-template #collectedPacksCheckboxTicked>
 												<input readonly class="product-detail-popup-column-quantity" [placeholder]="currentlyEdittedTaskLikutMekabel.likut.TeudaPackQtyKabala || 0" />
@@ -912,11 +946,13 @@
 									<div class="flex gap justify-align-center align-center">
 										<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
 											<button
+												*ngIf="!disablePopupInputsAndButtons"
 												class="order-product__item-info-count-button order-product__item-info-count-button_add"
 												type="button"
 												(click)="handleQuantityButtonPress('increment')"
 											></button>
 											<input
+												[readonly]="disablePopupInputsAndButtons"
 												formControlName="collected"
 												class="product-detail-popup-column-quantity"
 												inputmode="numeric"
@@ -928,7 +964,7 @@
 														: currentlyEdittedTaskLikutMekabel.likut.TeudaQtyKabala || currentlyEdittedTaskLikutMekabel.likut.TeudaPackQtyKabala || 0
 												"
 											/>
-											<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement')"></button>
+											<button *ngIf="!disablePopupInputsAndButtons" class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement')"></button>
 										</form>
 									</div>
 									<!-- <ng-container *ngIf="isLikutScannerActive">
@@ -944,11 +980,13 @@
 									<div class="flex gap justify-align-center align-center">
 										<form class="flex justify-between align-center gap" [formGroup]="form" (ngSubmit)="handlePopupClose()">
 											<button
+												*ngIf="!disablePopupInputsAndButtons"
 												class="order-product__item-info-count-button order-product__item-info-count-button_add"
 												type="button"
 												(click)="handleQuantityButtonPress('increment', 'pack')"
 											></button>
 											<input
+												[readonly]="disablePopupInputsAndButtons"
 												formControlName="collectedPacks"
 												class="product-detail-popup-column-quantity"
 												inputmode="numeric"
@@ -956,7 +994,12 @@
 												#collectedPacks
 												[placeholder]="currentlyEdittedTaskLikutMekabel.likut.TeudaPackQtyKabala"
 											/>
-											<button class="order-product__item-info-count-button" type="button" (click)="handleQuantityButtonPress('decrement', 'pack')"></button>
+											<button
+												*ngIf="!disablePopupInputsAndButtons"
+												class="order-product__item-info-count-button"
+												type="button"
+												(click)="handleQuantityButtonPress('decrement', 'pack')"
+											></button>
 										</form>
 									</div>
 								</div>
@@ -968,6 +1011,7 @@
 									<form class="flex justify-between align-center flex-column" [formGroup]="form" (ngSubmit)="handlePopupClose()">
 										<label for="discount">{{ _text.store.quantityCollected['0-3'] }}</label>
 										<input
+											[readonly]="disablePopupInputsAndButtons"
 											formControlName="discount"
 											id="discount"
 											class="product-detail-popup-column-quantity"
@@ -986,6 +1030,7 @@
 									<form class="flex justify-between align-center flex-column" [formGroup]="form" (ngSubmit)="handlePopupClose()">
 										<label for="price">{{ _text.store.quantityCollected['0-4'] }}</label>
 										<input
+											[readonly]="disablePopupInputsAndButtons"
 											formControlName="price"
 											id="price"
 											class="product-detail-popup-column-quantity"

@@ -7788,6 +7788,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
 		this.allSpecials = this.allSpecials.filter(special => special.Client_Id === '0' || !special.Client_Id || special.Client_Id === clientID);
 
+		this.handlePopulateProductHash();
+		this.allSpecials = this.allSpecials.filter(special => this.productsHash[(special.ProductID ?? '').toLowerCase()]);
+
 		if (this.hasConcentratedSpecials) {
 			this.concentratedSpecialsCart$.next(
 				this.AllOrder.filter(ord => typeof ord.SpecialID === 'number' && ord.SpecialType && ord.SpecialType !== specialsTypesEnum.NORMAL).reduce((prev, curr) => {

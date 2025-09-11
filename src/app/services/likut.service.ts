@@ -160,6 +160,7 @@ export class LikutService {
 	hideCheckboxAndPencil = false;
 	sortByMatchedQuantities = false;
 	hidePriceAndDiscountForMekabel = false;
+	disablePopupInputsAndButtons = false;
 
 	hasLikutCheckTotalQuantity: null | LikutQuantityTypes = null;
 
@@ -360,6 +361,8 @@ export class LikutService {
 		this.sortByMatchedQuantities = this._ss.CustomerInformation.LikutSortTask === '1';
 
 		this.hidePriceAndDiscountForMekabel = this._ss.CustomerInformation.LikutKabala_HidePriceDiscount === '1';
+
+		this.disablePopupInputsAndButtons = this._ss.CustomerInformation.Likut_DisablePopupInputsAndButtons === '1';
 
 		switch (this._ss.CustomerInformation.LikutCheckTotalQuantity) {
 			case '0':
