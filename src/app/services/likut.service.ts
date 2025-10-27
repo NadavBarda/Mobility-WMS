@@ -748,21 +748,11 @@ export class LikutService {
 	}
 
 	async routeToChangWarehouse(result) {
-		console.log('tali');
-		console.log(result);
-		// this.updateOpenMekabelTaskWithWarehouseOnly(result);
-		const boolean = await this.updateOpenMekabelTaskWithWarehouseOnly(result);
-		if (boolean) {
-			console.log(this.likutWarehouseMove);
-			this.router.navigate(['likut', 'tasks', 'warehouse']);
-		}
+		this.updateOpenMekabelTaskWithWarehouseOnly(result);
+		await this.router.navigate(['likut', 'tasks', 'warehouse']);
 	}
 
 	private updateOpenMekabelTaskWithWarehouseOnly(result) {
-		// const { warehouse } = result;
-		console.log(result);
-		console.log(result.warehouse.WarehouseId);
-
 		this.likutWarehouseMove = {
 			main: {
 				...this.likutWarehouseMove.main,
@@ -772,9 +762,6 @@ export class LikutService {
 			},
 			// sub: this.likutWarehouseMove.sub,
 		};
-		console.log(this.likutWarehouseMove);
-
-		return true;
 	}
 
 	private updateOpenMekabelTaskWithSupplierAndWarehouse(result: NewLikutMekabelWarehouseFormResult) {

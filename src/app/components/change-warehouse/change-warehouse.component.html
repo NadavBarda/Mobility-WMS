@@ -120,50 +120,49 @@
 					<div class="order-product order-product_inline">
 						<!-- <div>tali</div> -->
 
-						<ng-container>
-							<div>tttttt</div>
-							<div
-								class="order-product__item"
-								[ngClass]="{
-									'order-product__item-opened': line.opened,
-									'order-product__item-matches-search': line.matchesSearch,
-									'order-product__item-with-quantities': line.truckTask?.PODQuantity || line.truckTask?.PODPackQTY
-								}"
-								*cdkVirtualFor="let line of productDisplay$ | async; let i = index"
-							>
-								<img [src]="line.product?.ItemPicName || '' | custImage" crossorigin class="ItemPic product-line-right" appFallbackSrc alt="photo" (click)="handlePopupOpen(line)" />
+						<!-- selected item -->
+						<div
+							class="order-product__item"
+							[ngClass]="{
+								'order-product__item-opened': line.opened,
+								'order-product__item-matches-search': line.matchesSearch,
+								'order-product__item-with-quantities': line.truckTask?.PODQuantity || line.truckTask?.PODPackQTY
+							}"
+							*cdkVirtualFor="let line of productDisplay$ | async; let i = index"
+						>
+							<img [src]="line.product?.ItemPicName || '' | custImage" crossorigin class="ItemPic product-line-right" appFallbackSrc alt="photo" (click)="handlePopupOpen(line)" />
 
-								<div class="product-line product-line-middle flex-column justify-align-center">
-									<p>{{ _text.store.teudaNum }}: {{ line?.DocNum }}</p>
+							<div class="product-line product-line-middle flex-column justify-align-center">
+								<p>{{ _text.store.teudaNum }}: {{ line?.DocNum }}</p>
 
-									<p class="product-name">
-										{{ line.product?.Product_Name ? (line.likut.Product_Name || '').slice(0, isMobile ? 70 : 120) : line.likut.ProductName || line.likut.ProductID }}
-									</p>
-									<p style="margin: 0">{{ line.likut.Barcode }}</p>
-								</div>
-								<div class="product-line product-line-left flex gap justify-between">
-									<div class="product-line-left-column flex-column justify-align-center gap">
-										<div class="product-line-left-column-up">
-											<div class="product-line-left-column-up-title">
-												{{ _text.store.ordered }}
-											</div>
-											<div class="product-line-left-column-up-number">
-												<span>יח': </span>
-												<ng-container [ngSwitch]="_truckLoading.worksIn">
-													<span [ngClass]="{ 'valid-color': line | areQuantitiesDifferent : 'truck' : 'single' }">{{ line.likut.QTY | number : '1.0-3' }}</span>
-												</ng-container>
-											</div>
-											<div class="product-line-left-column-down">
-												<span>'אר: </span>
-												<ng-container [ngSwitch]="_truckLoading.worksIn">
-													<span [ngClass]="{ 'valid-color': line | areQuantitiesDifferent : 'truck' : 'single' }">{{ line.likut.PackQTY | number : '1.0-3' }}</span>
-												</ng-container>
-											</div>
+								<p class="product-name">
+									{{ line.product?.Product_Name ? (line.likut.Product_Name || '').slice(0, isMobile ? 70 : 120) : line.likut.ProductName || line.likut.ProductID }}
+								</p>
+								<p style="margin: 0">{{ line.likut.Barcode }}</p>
+							</div>
+							<div class="product-line product-line-left flex gap justify-between">
+								<div class="product-line-left-column flex-column justify-align-center gap">
+									<div class="product-line-left-column-up">
+										<div class="product-line-left-column-up-title">
+											{{ _text.store.ordered }}
+										</div>
+										<div class="product-line-left-column-up-number">
+											<span>יח': </span>
+											<ng-container [ngSwitch]="_truckLoading.worksIn">
+												<span [ngClass]="{ 'valid-color': line | areQuantitiesDifferent : 'truck' : 'single' }">{{ line.likut.QTY | number : '1.0-3' }}</span>
+											</ng-container>
+										</div>
+										<div class="product-line-left-column-down">
+											<span>'אר: </span>
+											<ng-container [ngSwitch]="_truckLoading.worksIn">
+												<span [ngClass]="{ 'valid-color': line | areQuantitiesDifferent : 'truck' : 'single' }">{{ line.likut.PackQTY | number : '1.0-3' }}</span>
+											</ng-container>
 										</div>
 									</div>
 								</div>
 							</div>
-						</ng-container>
+						</div>
+
 						<ng-template #likutNewRoutesBlock>
 							<!-- 			//likut-scan -->
 							<ng-container *ngIf="_likutScan.likutBarcodeScans$ | async as totalsScan">
@@ -906,7 +905,7 @@
 									</form> -->
 						<!-- </div>
 							</div> -->
-						<!-- 
+						<!--
 							<div class="product-detail-popup-column">
 								<div class="flex gap justify-align-center align-center">
 									<form class="flex justify-between align-center flex-column" [formGroup]="form" (ngSubmit)="handlePopupClose()">

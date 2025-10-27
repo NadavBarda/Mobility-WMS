@@ -495,11 +495,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
 	handleSubAppNavigation(options: SubAppNavigation) {
 		const { mode, route } = options;
-		if (route.includes('/')) {
-			this.router.navigate([mode, ...route.split('/')]);
-			return;
-		}
-		this.router.navigate([mode, route]);
+		void this.router.navigate([mode, ...route.split('/')]);
 	}
 	handleSfiraNavigation(route: string) {
 		this.router.navigate(['likut', route, 'sfira']);
@@ -1179,15 +1175,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 	}
 
 	openWarehousePopup() {
-		console.log('qq');
 		const dialogRef = this.dialog.open(WarehouseDialogComponent);
-
 		dialogRef
 			.afterClosed()
 			.pipe(takeUntil(this.destroy$))
-			.subscribe(result => {
-				console.log(result);
-				this._likut.routeToChangWarehouse(result);
-			});
+			.subscribe(result => this._likut.routeToChangWarehouse(result));
 	}
 }

@@ -224,6 +224,7 @@ import { ChangeAgentPopupComponent } from './components/likut-reports/change-age
 import { WarehouseDialogComponent } from './components/warehouse-dialog/warehouse-dialog.component';
 import { ChangeWarehouseComponent } from './components/change-warehouse/change-warehouse.component';
 import { AddItemDialogComponent } from './components/add-item-dialog/add-item-dialog.component';
+import { WarehouseComponent } from './pages/warehouse/warehouse.component';
 
 @NgModule({
 	declarations: [
@@ -429,6 +430,7 @@ import { AddItemDialogComponent } from './components/add-item-dialog/add-item-di
 		WarehouseDialogComponent,
 		ChangeWarehouseComponent,
 		AddItemDialogComponent,
+		WarehouseComponent,
 	],
 	imports: [
 		BrowserModule,

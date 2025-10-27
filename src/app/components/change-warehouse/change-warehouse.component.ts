@@ -221,23 +221,21 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
 	_likutScan = inject(LikutScanService);
 	private _online = inject(OnlineStatusService);
-	constructor(
-		public _ss: StoreService,
-		private _router: Router,
-		private _fb: FormBuilder,
-		public _likut: LikutService,
-		private _alert: AlertService,
-		private dialog: MatDialog,
-		private _bottomPopup: BottomPopupService,
-		private _change: ChangeDetectorRef,
-		public _text: TextService,
-		public _truckLoading: TruckLoadingService,
-		public _truckDistribution: TruckDistributionService,
-		private _util: UtilService,
-		private _idb: IndexedDBService,
-		private _acr: ActivatedRoute,
-		private _barcode: BarcodeService,
-	) {}
+	public _ss = inject(StoreService);
+	private _router = inject(Router);
+	private _fb = inject(FormBuilder);
+	public _likut = inject(LikutService);
+	private _alert = inject(AlertService);
+	private dialog = inject(MatDialog);
+	private _bottomPopup = inject(BottomPopupService);
+	private _change = inject(ChangeDetectorRef);
+	public _text = inject(TextService);
+	public _truckLoading = inject(TruckLoadingService);
+	public _truckDistribution = inject(TruckDistributionService);
+	private _util = inject(UtilService);
+	private _idb = inject(IndexedDBService);
+	private _acr = inject(ActivatedRoute);
+	private _barcode = inject(BarcodeService);
 
 	// getPackQuantity(line: any, totalsScan: any): string {
 	// 	const packQuantity = line.likut.LikutPackQty || 0;
@@ -282,7 +280,9 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
 	clientName: string;
 
+	// the list of products after being selected
 	productDisplay$ = new BehaviorSubject<ProductDisplay[]>([]);
+
 	isCheckerReturnPopupOpen$ = new BehaviorSubject(false);
 	isMelaketReleasePopupOpen$ = new BehaviorSubject(false);
 
@@ -596,7 +596,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
 	totalQ;
 	async ngOnInit() {
-		console.log(this.LikutType);
 		this.handleLikutScannerFunctionality();
 		this.clientName = this._likut.likutWarehouseMove.main.clientName;
 		this.teudaName = 'העברה בין מחסנים';
@@ -610,10 +609,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 			return;
 		}
 		this._likut.likutMekabelWarehouses$.next(JSON.parse(decompress(warehouses)));
-		console.log(this.productDisplay$.subscribe(value => console.log(value)));
-		// console.log(this.totalScanQuantityForCurrentItem$.subscribe(value => console.log(value)));
-
-		// console.log('prod: ' + this.handleGenerateLikutMekabelDisplayFromAllProducts(products));
 
 		if (!products || !this.Admin) {
 			try {
@@ -715,8 +710,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 		this.handleUsingRefresh();
 
 		this.setupFormInteractivity();
-
-		this.productDisplay$.pipe(tap(value => console.log('productDisplay$', value)));
 
 		this.likutProductDisplayNewRoutes$.pipe(tap(value => console.log('likutProductDisplayNewRoutes$', value)));
 
@@ -888,9 +881,12 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 		this.refreshSubjects('allProductsDisplay', 'truck-distribution');
 	}
 
+	// when typing for item we come to this func
+
 	refreshLikutMekabelSubjects(type: 'allProductsDisplay') {
 		const productSearchValue: string = this.productSearch.value.toLowerCase();
 		const len = productSearchValue.length;
+		console.log(productSearchValue);
 
 		let allProducts: LikutMekabelDisplay[] = this._likut.likutMekabelOpenedState.main.rows.map(likut => ({ likut, taskIdentifier: this._likut.getLineIdentifier(likut) }));
 
@@ -2227,7 +2223,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
 	handlePressEnterOnSearch(e?: KeyboardEvent) {
 		if (e.key !== 'Enter') return;
-
 		let relevantProducts: (ProductDisplay | LikutProductDisplayNewRoute)[] = this.productDisplay$.value.filter(f => f.matchesSearch);
 
 		if (this.isLikut && !relevantProducts.length) {
@@ -2484,9 +2479,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 	}
 
 	handleGenerateLikutMekabelDisplayFromAllProducts(product) {
-		console.log(product);
-		console.log(this.form.controls.warehouse.value);
-		console.log(this.form.controls.collected.value);
 		const likut = {
 			// Barcode: product.ItemBarcode,
 			// DiscountOut: 0,
@@ -2516,8 +2508,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 			EiturFrom: '',
 			EiturTo: '',
 		};
-		console.log(likut);
-		console.log(this._likut.getLineIdentifier(likut));
 		return {
 			opened: true,
 			likut,
@@ -2566,9 +2556,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 	}
 	//likut-scan
 	handleLikutScannerFunctionality() {
-		console.log(this.isLikutScannerActive);
-		// if (!this.isLikutScannerActive) return;
-
 		this._barcode
 			.createBarcodeStream()
 			.pipe(takeUntil(this.destroy$))

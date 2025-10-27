@@ -318,6 +318,7 @@ const routes: Routes = [
 					{ path: '', component: LikutTaskComponent },
 					{ path: 'mekabel', component: LikutTaskComponent },
 					{ path: 'mekabel-returns', component: LikutTaskComponent },
+					{ path: 'warehouse', component: ChangeWarehouseComponent },
 				],
 				canDeactivate: [CantExitTruckOrLikutGuard],
 				canActivate: [EmptyOpenLikutGuard],
@@ -445,7 +446,7 @@ const routes: Routes = [
 	//t
 	{ path: 'temporary-password', component: PasswordForBypassComponent },
 	{ path: 'tests', component: BarcodeReaderComponent },
-	{ path: 'likut/tasks/warehouse', component: ChangeWarehouseComponent },
+
 	{ path: 'teuda', component: TeudaComponent, canActivate: [CanEnterPageGuard], canDeactivate: [CanLeaveTeudaPageGuard], title: `${HOST} - Teuda` },
 	{
 		path: 'teudot-for-confirm',
