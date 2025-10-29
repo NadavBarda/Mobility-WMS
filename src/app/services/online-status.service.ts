@@ -1,16 +1,25 @@
 import { Injectable, OnDestroy, OnInit } from '@angular/core';
-import { BehaviorSubject, catchError, fromEvent, map, merge, of, shareReplay, Subscription } from 'rxjs';
+import {
+  BehaviorSubject,
+  catchError,
+  fromEvent,
+  map,
+  merge,
+  of,
+  shareReplay,
+  Subscription,
+} from 'rxjs';
 
 @Injectable({
-	providedIn: 'root',
+  providedIn: 'root',
 })
 export class OnlineStatusService implements OnDestroy {
-	networkStatusSub$: Subscription;
-	networkStatus$ = new BehaviorSubject<boolean>(navigator.onLine);
+  networkStatusSub$: Subscription;
+  networkStatus$ = new BehaviorSubject<boolean>(navigator.onLine);
 
-	// better way to check online status, this is a root service so there's no need to unsubscribe
-	// prettier-ignore
-	isOnline$ = merge(
+  // better way to check online status, this is a root service so there's no need to unsubscribe
+  // prettier-ignore
+  isOnline$ = merge(
 		of(navigator.onLine ?? false),
 		fromEvent(window, 'online').pipe(map(() => true)),
 		fromEvent(window, 'offline').pipe(map(() => false))
@@ -22,22 +31,25 @@ export class OnlineStatusService implements OnDestroy {
 		}),
 	);
 
-	constructor() {
-		this.checkNetworkStatus();
-	}
+  constructor() {
+    this.checkNetworkStatus();
+  }
 
-	ngOnDestroy(): void {
-		if (this.networkStatusSub$) this.networkStatusSub$.unsubscribe();
-	}
+  ngOnDestroy(): void {
+    if (this.networkStatusSub$) this.networkStatusSub$.unsubscribe();
+  }
 
-	checkNetworkStatus() {
-		if (!this.networkStatusSub$) {
-			this.networkStatusSub$ = merge(of(null), fromEvent(window, 'online'), fromEvent(window, 'offline'))
-				.pipe(map(() => navigator.onLine))
-				.subscribe(status => {
-					this.networkStatus$.next(status);
-					console.log('new online status:', status);
-				});
-		}
-	}
+  checkNetworkStatus() {
+    if (!this.networkStatusSub$) {
+      this.networkStatusSub$ = merge(
+        of(null),
+        fromEvent(window, 'online'),
+        fromEvent(window, 'offline')
+      )
+        .pipe(map(() => navigator.onLine))
+        .subscribe((status) => {
+          this.networkStatus$.next(status);
+        });
+    }
+  }
 }

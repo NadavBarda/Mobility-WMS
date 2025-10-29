@@ -121,143 +121,6 @@ export type LikutMekabelDisplay = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChangeWarehouseComponent implements OnInit, OnDestroy {
-  // warehouseName: any;
-
-  // _ss = inject(StoreService);
-  // private _barcode = inject(BarcodeService);
-  // _likutScan = inject(LikutScanService);
-  // private _bottomPopup = inject(BottomPopupService);
-  // private _likutScanService = inject(LikutScanService);
-  // private _dialog = inject(MatDialog);
-  // public _text = inject(TextService);
-  // public _likut = inject(LikutService);
-
-  // constructor(private route: ActivatedRoute) {}
-
-  // destroy$ = new Subject<void>();
-  // allProductsForAddNewProductPopup: AllProducts[] = [];
-  // allProducts: any;
-  // response;
-  // weight;
-  // tokef;
-  // qty;
-  // CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;
-
-  // isAddNewProductForMekabelPopupOpen$ = new BehaviorSubject(false);
-
-  // cards = [];
-
-  // ngOnInit(): void {
-  // 	this.warehouseName = this.route.snapshot.queryParamMap.get('warehouse');
-
-  // 	console.log(this.warehouseName);
-
-  // 	let products: any = localStorage.getItem('AllProducts') || '';
-  // 	products = JSON.parse(decompress(products)) as Product2[] | '';
-
-  // 	this.allProducts = (products as AllProducts[]).reduce((p, c) => {
-  // 		delete c.Stock;
-  // 		p[c.ProductId] = c;
-  // 		return p;
-  // 	}, {});
-  // 	console.log(this.allProducts);
-  // 	this.allProductsForAddNewProductPopup = products;
-  // 	console.log(this.allProductsForAddNewProductPopup);
-
-  // 	this.handleLikutScannerFunctionality();
-  // }
-
-  // openSnackbarForNoBarcode(barcodeScan: string) {
-  // 	this._bottomPopup.show(`לא נמצא פריט${barcodeScan}`);
-  // }
-
-  // handleOpenWarehouseDialog() {
-  // 	const clients = localStorage.getItem(`AllClients`);
-
-  // 	if (!clients) {
-  // 		alert(this._text.store.noClientsForMekabelError);
-  // 		return;
-  // 	}
-
-  // 	const anyClientsSaved = JSON.parse(decompress(clients));
-
-  // 	if (!anyClientsSaved?.length) {
-  // 		alert(this._text.store.noClientsForMekabelError);
-  // 		return;
-  // 	}
-
-  // 	const dialogRef = this._dialog.open(LikutClientsWarehouseDialogComponent, { width: '80vw' });
-
-  // 	dialogRef
-  // 		.afterClosed()
-  // 		.pipe(takeUntil(this.destroy$))
-  // 		.subscribe((result: NewLikutMekabelWarehouseFormResult | 'cancel' | undefined) => {
-  // 			this._likut.handleUpdateOpenMekabelTaskWithSupplierAndWarehouseAndResolveIfShouldRouteToLikutMekabel(result);
-  // 		});
-  // }
-
-  // handleLikutScannerFunctionality() {
-  // 	this._barcode
-  // 		.createBarcodeStream()
-  // 		.pipe(takeUntil(this.destroy$))
-  // 		.subscribe(async barcodeScan => {
-  // 			// if (this.canAddNewItemsAsMelaket || this.isLikutMekabel) {
-  // 			const definitions = this._likutScan.getBarcodesDefinitions([], { shouldFilterByRelevantTask: false });
-  // 			// console.log('definitions ' + JSON.stringify(definitions));
-  // 			const relevantBarcodeDefinition: LikutBarcodeDefinition | any = this._likutScan.matchBarcodeToCorrectDefinition(barcodeScan, definitions);
-  // 			// const { barcodeScan, relevantBarcodeDefinition.definition } = payload;
-
-  // 			console.log('relevantBarcodeDefinition ' + JSON.stringify(relevantBarcodeDefinition));
-  // 			if (relevantBarcodeDefinition) {
-  // 				console.log(barcodeScan);
-  // 				const prod: LikutProductBarcode | any = this.allProductsForAddNewProductPopup.find(prod => prod.ProductId === relevantBarcodeDefinition.productWithBarcode.ProductId);
-  // 				console.log('prod ' + JSON.stringify(prod));
-  // 				this.cards.push(JSON.stringify(prod));
-  // 				if (!prod) {
-  // 					this.openSnackbarForNoBarcode(barcodeScan);
-  // 					return;
-  // 				}
-  // 				this.response = prod;
-  // 				this.weight = this.deconstructBarcode(barcodeScan).weight;
-  // 				this.tokef = this._likutScanService.barcodeToTokef({ barcode: barcodeScan, definition: relevantBarcodeDefinition.definition });
-  // 				this.tokef = this.tokef?.replace('/', '') ?? this.tokef;
-  // 				console.log(this.tokef);
-  // 				this.qty = this._likutScanService.barcodeToQuantity({
-  // 					barcode: barcodeScan,
-  // 					location: relevantBarcodeDefinition.definition.QtyLoc,
-  // 					length: relevantBarcodeDefinition.definition.QtyLen,
-  // 					dot: relevantBarcodeDefinition.definition.QtyDot,
-  // 				});
-  // 				if (!this.response) {
-  // 					return;
-  // 				}
-  // 			} else {
-  // 				this.openSnackbarForNoBarcode(barcodeScan);
-  // 			}
-  // 		});
-  // }
-
-  // deconstructBarcode(barcode: string): { barcode: string; weight: number } {
-  // 	barcode = barcode
-  // 		.trim()
-  // 		.split('')
-  // 		.filter(char => char !== this._barcode.barcodePrefixCharacter && char !== this._barcode.barcodeSuffixCharacter)
-  // 		.join('');
-
-  // 	const weight = +barcode.slice(7, 12) / 1000;
-  // 	barcode = barcode.slice(1, 7);
-  // 	return { barcode, weight };
-  // }
-
-  // openAddNewProductForMekabelPopup() {
-  // 	// this.isAddNewProductForMekabelPopupOpen$.next(true);
-  // 	this._dialog.open(AddItemDialogComponent, {
-  // 		width: '400px',
-  // 		data: { allProd: this.allProductsForAddNewProductPopup },
-  // 	});
-  // }
-  //////////////////////////////////////////
-
   _likutScan = inject(LikutScanService);
   private _online = inject(OnlineStatusService);
   public _ss = inject(StoreService);
@@ -280,24 +143,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   selectedProducts$ = new BehaviorSubject<ProductDisplay[]>(
     JSON.parse(localStorage.getItem('selectedProducts') || '[]')
   );
-
-  // getPackQuantity(line: any, totalsScan: any): string {
-  // 	const packQuantity = line.likut.LikutPackQty || 0;
-  // 	// Simulate the behavior of the likutScan pipe
-  // 	const additionalQuantity = this.likutScanPipeTransform(totalsScan, 'quantity', line);
-  // 	// Sum both values
-  // 	const total = packQuantity + additionalQuantity;
-  // 	// Format to '1.0-3' decimal places
-  // 	return this.decimalPipe.transform(total, '1.0-3') || '0';
-  // }
-  // // Mock function simulating the likutScan pipe's transformation
-  // likutScanPipeTransform(totalsScan: any, type: string, line: any): number {
-  // 	if (!totalsScan) return 0;
-  // 	// Implement logic based on the likutScan pipe
-  // 	// Assuming it's filtering totalsScan based on 'quantity' and 'line'
-  // 	const matchingScans = totalsScan.filter((scan: any) => scan.lineId === line.id);
-  // 	return matchingScans.reduce((sum: number, scan: any) => sum + scan.qty, 0);
-  // }
 
   isDevelopment = environment.development;
 
@@ -711,7 +556,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
   handleSelectedProducts() {
     console.log('---------handleSelectedProducts-------');
-    this.selectedProducts$.pipe(skip(1), takeUntil(this.destroy$)).subscribe((selectedProducts) => {
+    this.selectedProducts$.pipe(skip(2), takeUntil(this.destroy$)).subscribe((selectedProducts) => {
       console.log(selectedProducts);
       localStorage.setItem('selectedProducts', JSON.stringify(selectedProducts));
     });
@@ -725,7 +570,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     this.handleLikutScannerFunctionality();
     this.clientName = this._likut.likutWarehouseMove.main.clientName;
     this.teudaName = 'העברה בין מחסנים';
-    console.log(this._likut.getCurrentTeudaType());
+
     let products: any = localStorage.getItem('AllProducts') || '';
     products = JSON.parse(decompress(products)) as Product2[] | '';
     const warehouses = localStorage.getItem('LikutMekabelWarehouses');
@@ -831,8 +676,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
         this._alert.customAlertConfirmWithoutCancel(comments);
       }
     }
-
-    console.log(products);
 
     this.handleUsingRefresh();
 
@@ -2283,7 +2126,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
     this.form.controls.eiturFrom.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
       next: (value) => {
-        if (value === null) return;
+        if (!value) return;
 
         if (value.includes('*')) {
           this.form.controls.eiturFrom.reset(value.replace('*', ''));
@@ -2360,7 +2203,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     }
 
     if (this.isNewTask || this.canAddNewItemsAsMelaket) {
-      console.log('new task');
       this.addProductSearch$ = this.addProductFormControl.valueChanges.pipe(
         startWith(''),
         map((value) => {
@@ -3132,52 +2974,50 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
         }
         ////  identification and add it
         // if (this.canAddNewItemsAsMelaket || this.isLikutMekabel) {
-        if (true) {
-          console.log('11');
-          const definitions = this._likutScan.getBarcodesDefinitions([], {
-            shouldFilterByRelevantTask: false,
-          });
-          const relevantBarcodeDefinition = this._likutScan.matchBarcodeToCorrectDefinition(
-            barcodeScan,
-            definitions
+        console.log('11');
+        const definitions = this._likutScan.getBarcodesDefinitions([], {
+          shouldFilterByRelevantTask: false,
+        });
+        const relevantBarcodeDefinition = this._likutScan.matchBarcodeToCorrectDefinition(
+          barcodeScan,
+          definitions
+        );
+        if (relevantBarcodeDefinition) {
+          const prod = this.allProductsForAddNewProductPopup.find(
+            (prod) => prod.ProductId === relevantBarcodeDefinition.productWithBarcode.ProductId
           );
-          if (relevantBarcodeDefinition) {
-            const prod = this.allProductsForAddNewProductPopup.find(
-              (prod) => prod.ProductId === relevantBarcodeDefinition.productWithBarcode.ProductId
-            );
-            if (!prod) {
-              this.openSnackbarForNoBarcode(barcodeScan);
-              return;
-            }
-            const response = await this._alert.customConfirmAlertWithoutBackdropClose(
-              `האם להוסיף פריט ${relevantBarcodeDefinition.productWithBarcode.ProductId} - ${prod.Product_Name} למשימה?`
-            );
-            if (!response) {
-              return;
-            }
-            console.log(prod);
-            if (prod) {
-              // if (this.isLikutMekabel) {
-              const display = this.handleAddNewProductToTaskForMekabel(prod);
-              this.handleAddSelectedProductForMekabel(display);
-              // } else {
-              // 	const display = this.handleAddNewProductToTaskForMelaket(prod);
-              // 	this.handleAddSelectedProductForMelaket(display, { skipPopup: true });
-              // }
-              console.log(barcodeScan);
-              console.log(relevantBarcodeDefinition);
-              this._likutScan.handleScanBarcodeCheckAndAddToHistory({
-                barcode: barcodeScan,
-                productWithBarcodeDefinitions: [relevantBarcodeDefinition],
-                source: scanHistoryOriginSource.mainScreen_BarcodeStream,
-                // if we are adding a new product, it wont be in the checkbox state
-                checkboxStateDictionary: {},
-              });
+          if (!prod) {
+            this.openSnackbarForNoBarcode(barcodeScan);
+            return;
+          }
+          const response = await this._alert.customConfirmAlertWithoutBackdropClose(
+            `האם להוסיף פריט ${relevantBarcodeDefinition.productWithBarcode.ProductId} - ${prod.Product_Name} למשימה?`
+          );
+          if (!response) {
+            return;
+          }
+          console.log(prod);
+          if (prod) {
+            // if (this.isLikutMekabel) {
+            const display = this.handleAddNewProductToTaskForMekabel(prod);
+            this.handleAddSelectedProductForMekabel(display);
+            // } else {
+            // 	const display = this.handleAddNewProductToTaskForMelaket(prod);
+            // 	this.handleAddSelectedProductForMelaket(display, { skipPopup: true });
+            // }
+            console.log(barcodeScan);
+            console.log(relevantBarcodeDefinition);
+            this._likutScan.handleScanBarcodeCheckAndAddToHistory({
+              barcode: barcodeScan,
+              productWithBarcodeDefinitions: [relevantBarcodeDefinition],
+              source: scanHistoryOriginSource.mainScreen_BarcodeStream,
+              // if we are adding a new product, it wont be in the checkbox state
+              checkboxStateDictionary: {},
+            });
 
-              this.refreshBarcodeDefinitions();
+            this.refreshBarcodeDefinitions();
 
-              return;
-            }
+            return;
           }
         }
 

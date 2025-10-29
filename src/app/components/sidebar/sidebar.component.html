@@ -1,0 +1,48 @@
+<div class="main-menu" [ngClass]="{ 'main-menu_active': _ss.burgerMenu }">
+  <div class="empty-line"></div>
+  <div class="main-menu__content">
+    <div class="main-menu__row main-menu__logo">
+      <div class="main-menu__logo-image image">
+        <img
+          [src]="imgSrc"
+          crossorigin="anonymous"
+          (error)="handleImageError()"
+          alt="Company Logo"
+        />
+      </div>
+      <div class="main-menu__logo-col">
+        <div class="main-menu__logo-col-title">{{ this._ss.UserNameConnected }}</div>
+        <div class="main-menu__logo-col-descrip">{{ this._ss.AgentIdConnected }}</div>
+      </div>
+    </div>
+
+    <div class="main-menu__border"></div>
+    <div class="main-menu__row">
+      <div class="main-menu__col" (click)="handleUpdateTasks()">
+        <div class="main-menu__col-icon image">
+          <img src="/assets/images/burger/icon-person.svg" alt="icon" />
+        </div>
+        <div class="main-menu__col-title">{{ _text.store.updateTasks }}</div>
+      </div>
+    </div>
+
+    <div class="main-menu__border"></div>
+    <div class="main-menu__row">
+      <div class="main-menu__col" [routerLink]="['/home']">
+        <div class="main-menu__col-icon image">
+          <img src="/assets/images/arrow-back.svg" alt="icon" />
+        </div>
+        <div class="main-menu__col-title">דף הבית</div>
+      </div>
+    </div>
+
+    <div class="main-menu__border"></div>
+    <div class="main-menu__col">
+      <div class="main-menu__col-title">
+        {{ _ss.VersionNumber }}-{{ admin }}-{{ _ss.CustomerInformation?.CustName }}
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-menu-button [shouldChangeToPositionInitial]="false"></app-menu-button>
