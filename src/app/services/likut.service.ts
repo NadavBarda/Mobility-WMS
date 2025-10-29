@@ -95,6 +95,35 @@ export class LikutService {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private fb = inject(FormBuilder);
+
+  likutWarehouseMove = {
+    main: {
+      MoveNum: '',
+      clientName: '',
+      DocType: { num: null, name: '' },
+      MoveCreateDate: '',
+      UserID: '',
+      WarehouseID: '',
+      Status: '',
+      Count: '',
+      ClientId: '',
+      refrenceNumber: '',
+      rows: [],
+    },
+    // sub: {
+    // 	MoveId: '', //should get the id from the main
+    // 	LineNum: '',
+    // 	MoveNum: '',
+    // 	DocType: '',
+    // 	QTY: '',
+    // 	PackOTY: '',
+    // 	WarehouseFronID: '',
+    // 	WerehouseToID: '',
+    // 	EiturFrom: '',
+    // 	EiturTo: '',
+    // 	Count: '',
+    // },
+  };
   constructor() {
     this.handleLikutInit();
   }
