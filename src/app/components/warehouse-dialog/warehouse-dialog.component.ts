@@ -36,8 +36,8 @@ export class WarehouseDialogComponent implements OnInit {
   warehouses = localStorage.getItem('LikutMekabelWarehouses')
     ? JSON.parse(decompress(localStorage.getItem('LikutMekabelWarehouses')))
     : [];
-  ngOnInit(): void {
-    console.log(this.warehouses);
+  ngOnInit() {
+    console.log(1);
   }
 
   goToChangeWarehouse() {
