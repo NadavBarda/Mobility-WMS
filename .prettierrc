@@ -1,12 +1,6 @@
 {
-	"tabWidth": 3,
-	"useTabs": true,
-	"singleQuote": true,
-	"semi": true,
-	"bracketSpacing": true,
-	"arrowParens": "avoid",
-	"trailingComma": "all",
-	"bracketSameLine": false,
-	"printWidth": 200,
-	"endOfLine": "auto"
+  "singleQuote": true,
+  "printWidth": 100,
+  "tabWidth": 2,
+  "useTabs": false
 }

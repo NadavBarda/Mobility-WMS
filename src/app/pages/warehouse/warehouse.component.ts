@@ -1,10 +1,18 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
+import { HeaderComponent } from '@components/likut/header/header.component';
+import { SidebarComponent } from '@components/sidebar/sidebar.component';
+import { LikutService } from '@services/likut.service';
 
 @Component({
-	selector: 'app-warehouse',
-	templateUrl: './warehouse.component.html',
-	styleUrls: ['./warehouse.component.scss'],
+  selector: 'app-warehouse',
+  imports: [HeaderComponent, SidebarComponent],
+  templateUrl: './warehouse.component.html',
+  styleUrls: ['./warehouse.component.scss'],
+  standalone: true,
 })
-export class WarehouseComponent {
-	constructor() {}
+export class WarehouseComponent implements OnInit {
+  public _likut = inject(LikutService);
+  ngOnInit() {
+    this._likut.refreshAllAdminTypes();
+  }
 }
