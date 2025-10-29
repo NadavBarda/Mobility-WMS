@@ -81,6 +81,8 @@ export const adminToHebrewName = {
 
 export const DEFAULT_DOCTYPE_MEKABEL = { num: 11, name: 'קבלה למחסן' } as const;
 
+export const DEFAULT_DOCTYPE_MOVE = { num: 56, name: 'העברה למחסן' } as const;
+
 type LikutMekabelOpened = {
   main: LikutMekabelDisplay;
   extras: LikutMekabelTaskExtra;

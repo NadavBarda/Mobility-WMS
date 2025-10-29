@@ -1,15 +1,26 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { FormBuilder, Validators } from '@angular/forms';
-import { MatDialogRef } from '@angular/material/dialog';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { MekabelWarehouse } from '@interfaces/likut';
 import { LikutService } from '@services/likut.service';
 import { decompress } from 'lz-string';
+import { MatInputModule } from '@angular/material/input';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
   selector: 'app-warehouse-dialog',
   templateUrl: './warehouse-dialog.component.html',
   styleUrls: ['./warehouse-dialog.component.scss'],
+  standalone: true,
+  imports: [
+    ReactiveFormsModule,
+    MatInputModule,
+    MatAutocompleteModule,
+    MatDialogModule,
+    MatButtonModule,
+  ],
 })
 export class WarehouseDialogComponent implements OnInit {
   constructor(private dialogRef: MatDialogRef<WarehouseDialogComponent>) {}
