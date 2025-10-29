@@ -1,4 +1,9 @@
 <div class="main-wrapper">
-  <app-header></app-header>
+  <app-header (search)="onSearch($event)">
+    <button
+      class="header__clear-icon header__barcode-icon"
+      (click)="handleBarcodePopupOpen()"
+    ></button>
+  </app-header>
   <app-sidebar [admin]="this._likut.Admin?.toLowerCase()"></app-sidebar>
 </div>

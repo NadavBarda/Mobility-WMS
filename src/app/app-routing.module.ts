@@ -324,10 +324,7 @@ const routes: Routes = [
                 path: 'date-range-pallet-movement',
                 component: LikutWarehouseReportsWithDatepickerComponent,
               },
-              {
-                path: 'change-warehouse',
-                component: ChangeWarehouseComponent,
-              },
+
               {
                 path: 'manage-warehouse',
                 loadComponent: () =>
@@ -354,6 +351,10 @@ const routes: Routes = [
           { path: '', component: LikutTaskComponent },
           { path: 'mekabel', component: LikutTaskComponent },
           { path: 'mekabel-returns', component: LikutTaskComponent },
+          {
+            path: 'warehouse',
+            component: ChangeWarehouseComponent,
+          },
         ],
         canDeactivate: [CantExitTruckOrLikutGuard],
         canActivate: [EmptyOpenLikutGuard],

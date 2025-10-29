@@ -15,4 +15,9 @@ export class WarehouseComponent implements OnInit {
   ngOnInit() {
     this._likut.refreshAllAdminTypes();
   }
+  onSearch(query: string) {
+    console.log('Search query received:', query);
+  }
+
+  protected handleBarcodePopupOpen() {}
 }
