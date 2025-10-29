@@ -224,6 +224,7 @@ import { ChangeAgentPopupComponent } from './components/likut-reports/change-age
 import { EditTokefDialogComponent } from './components/likut-task/likut-task-scan-history/edit-tokef-dialog/edit-tokef-dialog.component';
 import { ProdForClientComponent } from './components/prod-for-client/prod-for-client.component';
 import { ProdPerOneClientComponent } from './components/prod-for-client/prod-per-one-client/prod-per-one-client.component';
+import { ChangeWarehouseComponent } from '@components/change-warehouse/change-warehouse.component';
 
 @NgModule({
   declarations: [
@@ -429,6 +430,7 @@ import { ProdPerOneClientComponent } from './components/prod-for-client/prod-per
     EditTokefDialogComponent,
     ProdForClientComponent,
     ProdPerOneClientComponent,
+    ChangeWarehouseComponent,
   ],
   imports: [
     BrowserModule,
@@ -469,5 +471,6 @@ import { ProdPerOneClientComponent } from './components/prod-for-client/prod-per
     },
   ],
   bootstrap: [AppComponent],
+  exports: [CustImagePipe],
 })
 export class AppModule {}

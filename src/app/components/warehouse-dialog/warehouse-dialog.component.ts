@@ -8,6 +8,7 @@ import { decompress } from 'lz-string';
 import { MatInputModule } from '@angular/material/input';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-warehouse-dialog',
@@ -20,6 +21,7 @@ import { MatButtonModule } from '@angular/material/button';
     MatAutocompleteModule,
     MatDialogModule,
     MatButtonModule,
+    CommonModule,
   ],
 })
 export class WarehouseDialogComponent implements OnInit {

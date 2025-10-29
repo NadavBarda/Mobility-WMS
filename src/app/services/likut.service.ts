@@ -987,7 +987,8 @@ export class LikutService {
     this.dialog.open(LikutTaskScanHistoryComponent);
   }
 
-  getLineIdentifier(line: LikutSubSQL | LikutProductDisplayNewRoute | LikutKabalaSubSQL) {
+  getLineIdentifier(line: LikutSubSQL | LikutProductDisplayNewRoute | LikutKabalaSubSQL | any) {
+    console.log(line);
     if ('likut' in line) return `${line.likut.TeudaNum}${line.likut.TeudaLineNum}`;
     return `${line.TeudaNum}-${line.TeudaLineNum}`;
   }

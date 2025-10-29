@@ -109,6 +109,7 @@ import { LikutManageVeterinaryReportComponent } from '@components/likut-manage-v
 import { ProdForClientComponent } from '@components/prod-for-client/prod-for-client.component';
 import { ProdPerOneClientComponent } from '@components/prod-for-client/prod-per-one-client/prod-per-one-client.component';
 import { WarehouseComponent } from './pages/warehouse/warehouse.component';
+import { ChangeWarehouseComponent } from '@components/change-warehouse/change-warehouse.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -322,6 +323,10 @@ const routes: Routes = [
               {
                 path: 'date-range-pallet-movement',
                 component: LikutWarehouseReportsWithDatepickerComponent,
+              },
+              {
+                path: 'change-warehouse',
+                component: ChangeWarehouseComponent,
               },
               {
                 path: 'manage-warehouse',

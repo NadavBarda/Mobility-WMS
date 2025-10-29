@@ -9,7 +9,7 @@ import {
   ChangeDetectorRef,
   inject,
 } from '@angular/core';
-import { FormBuilder, FormControl } from '@angular/forms';
+import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
@@ -85,6 +85,9 @@ import { LikutTaskChooseScanToAddComponent } from '@components/likut-task/likut-
 import { OnlineStatusService } from '@services/online-status.service';
 import { LikutTaskManuallyAddScanComponent } from '@components/likut-task/likut-task-manually-add-scan/likut-task-manually-add-scan.component';
 import { LikutTaskComponent } from '@components/likut-task/likut-task.component';
+import { CommonModule } from '@angular/common';
+import { OverlayModule } from '@angular/cdk/overlay';
+import { AppModule } from '../../app.module';
 // import { LikutTaskManuallyAddScanComponent } from './likut-task-manually-add-scan/likut-task-manually-add-scan.component';
 
 type Opened = { opened?: boolean };
@@ -2672,9 +2675,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     console.log(product);
     console.log(this.form.controls.collected.value);
     const likutDisplay = this.handleGenerateLikutMekabelDisplayFromAllProducts(product);
-    console.log(likutDisplay);
     const { likut } = likutDisplay;
-    console.log(likut);
 
     this._likut.likutWarehouseMove.main.rows.push(likut);
     console.log(this._likut.likutWarehouseMove);
