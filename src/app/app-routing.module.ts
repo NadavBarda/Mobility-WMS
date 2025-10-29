@@ -87,7 +87,11 @@ import { YaadGviaReportComponent } from './components/yaad-gvia-report/yaad-gvia
 import { CanLeaveTeudaPageGuard } from './Guards/can-leave-teuda-page.guard';
 import { LikutWarehouseReportsComponent } from './components/likut-warehouse-reports/likut-warehouse-reports.component';
 import { ClientWalkOrderComponent } from './components/client-walk-order/client-walk-order.component';
-import { TruckDistributionNavigation, TRUCK_DISTRIBUTION_COMPONENTS, TRUCK_DISTRIBUTION_ROUTES } from './Interfaces/truck-distribution';
+import {
+  TruckDistributionNavigation,
+  TRUCK_DISTRIBUTION_COMPONENTS,
+  TRUCK_DISTRIBUTION_ROUTES,
+} from './Interfaces/truck-distribution';
 import { MfaComponent } from './components/mfa/mfa.component';
 import { OpenOrdersReportComponent } from './components/open-orders-report/open-orders-report.component';
 import { AdminGoalsReportComponent } from './components/admin-goals-report/admin-goals-report.component';
@@ -104,425 +108,494 @@ import { LikutTaskSfiraComponent } from '@components/likut-task-sfira/likut-task
 import { LikutManageVeterinaryReportComponent } from '@components/likut-manage-veterinary-report/likut-manage-veterinary-report.component';
 import { ProdForClientComponent } from '@components/prod-for-client/prod-for-client.component';
 import { ProdPerOneClientComponent } from '@components/prod-for-client/prod-per-one-client/prod-per-one-client.component';
+import { WarehouseComponent } from './pages/warehouse/warehouse.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
 const truckDistributionRoutes: Array<TruckDistributionRoutes> = [
-	{ path: 'clients', component: LikutClientsComponent },
-	{ path: 'password', component: LikutClientsComponent },
-	{ path: 'manage-assignment', component: LikutReportsComponent },
-	{ path: 'manage-not-fulfilled', component: LikutReportsComponent },
-	{ path: 'manage-not-fulfilled-only-agent', component: LikutReportsComponent },
-	{ path: 'manage-supplied', component: LikutReportsComponent },
-	{ path: 'manage-returns', component: LikutReportsComponent },
-	{ path: 'assign-users-tasks', component: KanbanAssignmentComponent },
-	{ path: 'distribution-map', component: MapDistributionComponent },
-	{ path: 'manage-drivers', component: TruckDistributionDriversComponent },
+  { path: 'clients', component: LikutClientsComponent },
+  { path: 'password', component: LikutClientsComponent },
+  { path: 'manage-assignment', component: LikutReportsComponent },
+  { path: 'manage-not-fulfilled', component: LikutReportsComponent },
+  { path: 'manage-not-fulfilled-only-agent', component: LikutReportsComponent },
+  { path: 'manage-supplied', component: LikutReportsComponent },
+  { path: 'manage-returns', component: LikutReportsComponent },
+  { path: 'assign-users-tasks', component: KanbanAssignmentComponent },
+  { path: 'distribution-map', component: MapDistributionComponent },
+  { path: 'manage-drivers', component: TruckDistributionDriversComponent },
 ];
 type TruckDistributionRoutes = {
-	path: typeof TRUCK_DISTRIBUTION_ROUTES[number];
-	component: typeof TRUCK_DISTRIBUTION_COMPONENTS[number];
+  path: typeof TRUCK_DISTRIBUTION_ROUTES[number];
+  component: typeof TRUCK_DISTRIBUTION_COMPONENTS[number];
 };
 
 const routes: Routes = [
-	{ path: '', component: LoginComponent },
-	// a
-	{
-		path: 'admin',
-		children: [
-			{ path: '', component: AdminComponent },
-			{ path: 'allocation-per-agent', component: ReportTableComponent },
-			{ path: 'manage-alerts', component: AlertManagerComponent },
-			{ path: 'manage-must-include-products', component: SpecialsComponent },
-			{ path: 'client-walk-order', component: ClientWalkOrderComponent },
-		],
-		title: `${HOST} - Admin Reports`,
-	},
-	{ path: 'admin-goals', component: AdminGoalsComponent },
-	{ path: 'admin-goals-report', component: AdminGoalsReportComponent },
-	{ path: 'admin-users', component: AdminUsersComponent },
-	{ path: 'admin-activ', component: AdminactivComponent },
-	{ path: 'activ', component: AdminactivComponent },
-	{
-		path: 'admin-bizoa-azmanot',
-		children: [
-			{ path: '', component: AdminbizoaazmanotComponent },
-			// { path: ':day', component: AdminbizoaazmanotComponent },
-			{ path: 'planned-vs-unplanned', children: [{ path: '', component: AdminbizoaazmanotComponent }] },
-		],
-	},
-	{
-		path: 'admin-bizoa-sales',
-		children: [
-			{
-				path: '',
-				component: DohotBizoimSalesComponent,
-				// children: [
-				// ],
-			},
-			{
-				path: ':identifier',
-				component: TeudotPaginatedWithPopupComponent,
-			},
-		],
-	},
-	{
-		path: 'planned-vs-unplanned-admin',
-		children: [
-			{ path: '', component: PlannedVsUnplannedComponent },
+  { path: '', component: LoginComponent },
+  // a
+  {
+    path: 'admin',
+    children: [
+      { path: '', component: AdminComponent },
+      { path: 'allocation-per-agent', component: ReportTableComponent },
+      { path: 'manage-alerts', component: AlertManagerComponent },
+      { path: 'manage-must-include-products', component: SpecialsComponent },
+      { path: 'client-walk-order', component: ClientWalkOrderComponent },
+    ],
+    title: `${HOST} - Admin Reports`,
+  },
+  { path: 'admin-goals', component: AdminGoalsComponent },
+  { path: 'admin-goals-report', component: AdminGoalsReportComponent },
+  { path: 'admin-users', component: AdminUsersComponent },
+  { path: 'admin-activ', component: AdminactivComponent },
+  { path: 'activ', component: AdminactivComponent },
+  {
+    path: 'admin-bizoa-azmanot',
+    children: [
+      { path: '', component: AdminbizoaazmanotComponent },
+      // { path: ':day', component: AdminbizoaazmanotComponent },
+      {
+        path: 'planned-vs-unplanned',
+        children: [{ path: '', component: AdminbizoaazmanotComponent }],
+      },
+    ],
+  },
+  {
+    path: 'admin-bizoa-sales',
+    children: [
+      {
+        path: '',
+        component: DohotBizoimSalesComponent,
+        // children: [
+        // ],
+      },
+      {
+        path: ':identifier',
+        component: TeudotPaginatedWithPopupComponent,
+      },
+    ],
+  },
+  {
+    path: 'planned-vs-unplanned-admin',
+    children: [
+      { path: '', component: PlannedVsUnplannedComponent },
 
-			// TODO is this in use?
-			{ path: ':day', component: PlannedVsUnplannedComponent },
-		],
-	},
-	{ path: 'admin-bizoa-hevra', component: AdminBizoaHevraComponent },
-	{ path: 'admin-bizoa-teudot', component: AdminbizoateudotComponent },
-	{ path: 'admin-bizoa-teudot-undelivered', component: AdminbizoateudotComponent },
-	{ path: 'admin-cake', component: AdmincakeComponent },
-	{ path: 'admin-dohot-products', component: AdmindohotproductsComponent },
-	{ path: 'admin-manage-company', component: AdminManageCompanyComponent },
-	{ path: 'admin-reports-company', component: AdminReportsCompanyComponent },
-	{
-		path: 'agent-bizoa-sales',
-		children: [
-			{
-				path: '',
-				component: DohotBizoimSalesComponent,
-				// children: [
-				// ],
-			},
-			{
-				path: ':identifier',
-				component: TeudotPaginatedWithPopupComponent,
-			},
-		],
-	},
-	{ path: 'agent-gvia', component: AgentGviaComponent },
+      // TODO is this in use?
+      { path: ':day', component: PlannedVsUnplannedComponent },
+    ],
+  },
+  { path: 'admin-bizoa-hevra', component: AdminBizoaHevraComponent },
+  { path: 'admin-bizoa-teudot', component: AdminbizoateudotComponent },
+  { path: 'admin-bizoa-teudot-undelivered', component: AdminbizoateudotComponent },
+  { path: 'admin-cake', component: AdmincakeComponent },
+  { path: 'admin-dohot-products', component: AdmindohotproductsComponent },
+  { path: 'admin-manage-company', component: AdminManageCompanyComponent },
+  { path: 'admin-reports-company', component: AdminReportsCompanyComponent },
+  {
+    path: 'agent-bizoa-sales',
+    children: [
+      {
+        path: '',
+        component: DohotBizoimSalesComponent,
+        // children: [
+        // ],
+      },
+      {
+        path: ':identifier',
+        component: TeudotPaginatedWithPopupComponent,
+      },
+    ],
+  },
+  { path: 'agent-gvia', component: AgentGviaComponent },
 
-	//b
-	{ path: 'barcode-reader', component: BarcodeReaderComponent },
-	{ path: 'bizoim-lekohot-year', component: BizoimlekohotyearComponent },
-	{ path: 'bizoim-lekohot-year-admin', component: BizoimlekohotyearComponent },
-	{ path: 'branches-lookup', component: BranchesLookupComponent },
+  //b
+  { path: 'barcode-reader', component: BarcodeReaderComponent },
+  { path: 'bizoim-lekohot-year', component: BizoimlekohotyearComponent },
+  { path: 'bizoim-lekohot-year-admin', component: BizoimlekohotyearComponent },
+  { path: 'branches-lookup', component: BranchesLookupComponent },
 
-	//c
-	{ path: 'client-activ', component: ClientactivComponent },
-	{ path: 'client-activ2', component: Clientactiv2Component },
-	{ path: 'client-activ3', component: Clientactiv3Component },
-	{ path: 'client-card', component: ClientcardComponent },
-	{ path: 'client-hovot', component: ClienthovotComponent },
-	{ path: 'client-hovot-each', component: ClienthovoteachComponent },
-	{
-		path: 'clients',
-		title: `${HOST} - Clients`,
-		children: [
-			{ path: '', component: ClientsComponent },
-			{ path: 'suppliers', title: `${HOST} - Supplier Clients`, component: ClientsComponent },
-		],
-	},
-	{ path: 'client-teudot', component: ClientteudotComponent },
-	{ path: 'client-teudot-each', component: ClientteudoteachComponent },
+  //c
+  { path: 'client-activ', component: ClientactivComponent },
+  { path: 'client-activ2', component: Clientactiv2Component },
+  { path: 'client-activ3', component: Clientactiv3Component },
+  { path: 'client-card', component: ClientcardComponent },
+  { path: 'client-hovot', component: ClienthovotComponent },
+  { path: 'client-hovot-each', component: ClienthovoteachComponent },
+  {
+    path: 'clients',
+    title: `${HOST} - Clients`,
+    children: [
+      { path: '', component: ClientsComponent },
+      { path: 'suppliers', title: `${HOST} - Supplier Clients`, component: ClientsComponent },
+    ],
+  },
+  { path: 'client-teudot', component: ClientteudotComponent },
+  { path: 'client-teudot-each', component: ClientteudoteachComponent },
 
-	//d
-	{ path: 'daily-invoices', component: DailyInvoicesComponent },
-	{ path: 'daily-invoices-admin', component: DailyInvoicesComponent },
-	{ path: 'daily-report', component: DailyreportComponent },
-	{ path: 'daily-report-each', component: DailyReportEachComponent },
-	{ path: 'dashboard-receipts', component: DashboardReceiptsComponent },
-	{ path: 'dashboard-receipts-agent', component: DashboardReceiptsComponent },
-	{ path: 'developer-info', loadChildren: () => import('./modules/developer/developer.module').then(m => m.DeveloperInfoModule) },
-	{ path: 'dohot-agent-categories-performance', component: DohotAgentCategoriesPerformanceComponent },
-	{ path: 'doh-bakara', component: DohbakaraComponent },
-	{ path: 'doh-mechira', component: DohmechiraComponent },
-	//dohot
-	{ path: 'dohot', component: DohotComponent, title: `${HOST} - Reports` },
-	{ path: 'dohot-b2b', component: DohotComponent },
-	{ path: 'dohot-bizoim', component: DohotBizoimComponent },
-	{ path: 'dohot-bizoim-agent', component: DohotBizoimAgentComponent },
-	{ path: 'dohot-bizoim-agent-division', component: DohotBizoimAgentDivisionComponent },
-	{ path: 'dohot-bizoim-azmanot', component: DohotBizoimAzmanotComponent },
-	{ path: 'dohot-bizoim-azmanot-b2b-only', component: DohotBizoimAzmanotComponent },
-	{ path: 'dohot-bizoim-azmanot-b2b-to-agent', component: DohotBizoimAzmanotComponent },
-	{ path: 'dohot-bizoim-azmanot-brands', component: DohotBizoimAzmanotComponent },
-	{ path: 'dohot-bizoim-azmanot-reclamations', component: DohotBizoimAzmanotComponent },
-	{ path: 'dohot-bizoim-gvia-admin', component: DohotBizoimGviaComponent },
-	{ path: 'dohot-bizoim-gvia', component: DohotBizoimGviaComponent },
-	{ path: 'dohot-bizoim-lekohot', component: DohotbizoimlekohotComponent },
-	{ path: 'dohot-bizoim-yaadim', component: DohotbizoimyaadimComponent },
-	{ path: 'dohot-dinamic-agent', component: DohotdinamicagentComponent },
-	{ path: 'dohot-lekohot', component: DohotlekohotComponent },
-	{ path: 'dohot-lekohot-by-date', component: DohotlekohotbydateComponent },
-	{ path: 'dohot-lekohot-hovot', component: DohotlekohothovotComponent },
-	{ path: 'dohot-lekohot-hovot-admin', component: DohotlekohothovotComponent },
-	{ path: 'dohot-lekohot-hovot-by-date', component: DohotLekohotHovotByDateComponent },
-	{ path: 'dohot-lekohot-hovot-by-date-admin', component: DohotLekohotHovotByDateComponent },
-	{ path: 'dohot-motzarim', component: DohotmotzarimComponent },
-	{ path: 'dohot-motzarim-mlay', component: DohotmotzarimmlayComponent },
-	{ path: 'dohot-motzarim-reverse', component: DohotmotzarimreverseComponent },
-	{ path: 'dohot-teudot', component: DohotteudotComponent },
-	{ path: 'dohot-teudot-each', component: DohotteudoteachComponent },
-	{ path: 'dohot-teudot-undelivered', component: DohotteudotComponent },
-	{ path: 'dynamic-report/:report', component: DynamicReportComponent },
+  //d
+  { path: 'daily-invoices', component: DailyInvoicesComponent },
+  { path: 'daily-invoices-admin', component: DailyInvoicesComponent },
+  { path: 'daily-report', component: DailyreportComponent },
+  { path: 'daily-report-each', component: DailyReportEachComponent },
+  { path: 'dashboard-receipts', component: DashboardReceiptsComponent },
+  { path: 'dashboard-receipts-agent', component: DashboardReceiptsComponent },
+  {
+    path: 'developer-info',
+    loadChildren: () =>
+      import('./modules/developer/developer.module').then((m) => m.DeveloperInfoModule),
+  },
+  {
+    path: 'dohot-agent-categories-performance',
+    component: DohotAgentCategoriesPerformanceComponent,
+  },
+  { path: 'doh-bakara', component: DohbakaraComponent },
+  { path: 'doh-mechira', component: DohmechiraComponent },
+  //dohot
+  { path: 'dohot', component: DohotComponent, title: `${HOST} - Reports` },
+  { path: 'dohot-b2b', component: DohotComponent },
+  { path: 'dohot-bizoim', component: DohotBizoimComponent },
+  { path: 'dohot-bizoim-agent', component: DohotBizoimAgentComponent },
+  { path: 'dohot-bizoim-agent-division', component: DohotBizoimAgentDivisionComponent },
+  { path: 'dohot-bizoim-azmanot', component: DohotBizoimAzmanotComponent },
+  { path: 'dohot-bizoim-azmanot-b2b-only', component: DohotBizoimAzmanotComponent },
+  { path: 'dohot-bizoim-azmanot-b2b-to-agent', component: DohotBizoimAzmanotComponent },
+  { path: 'dohot-bizoim-azmanot-brands', component: DohotBizoimAzmanotComponent },
+  { path: 'dohot-bizoim-azmanot-reclamations', component: DohotBizoimAzmanotComponent },
+  { path: 'dohot-bizoim-gvia-admin', component: DohotBizoimGviaComponent },
+  { path: 'dohot-bizoim-gvia', component: DohotBizoimGviaComponent },
+  { path: 'dohot-bizoim-lekohot', component: DohotbizoimlekohotComponent },
+  { path: 'dohot-bizoim-yaadim', component: DohotbizoimyaadimComponent },
+  { path: 'dohot-dinamic-agent', component: DohotdinamicagentComponent },
+  { path: 'dohot-lekohot', component: DohotlekohotComponent },
+  { path: 'dohot-lekohot-by-date', component: DohotlekohotbydateComponent },
+  { path: 'dohot-lekohot-hovot', component: DohotlekohothovotComponent },
+  { path: 'dohot-lekohot-hovot-admin', component: DohotlekohothovotComponent },
+  { path: 'dohot-lekohot-hovot-by-date', component: DohotLekohotHovotByDateComponent },
+  { path: 'dohot-lekohot-hovot-by-date-admin', component: DohotLekohotHovotByDateComponent },
+  { path: 'dohot-motzarim', component: DohotmotzarimComponent },
+  { path: 'dohot-motzarim-mlay', component: DohotmotzarimmlayComponent },
+  { path: 'dohot-motzarim-reverse', component: DohotmotzarimreverseComponent },
+  { path: 'dohot-teudot', component: DohotteudotComponent },
+  { path: 'dohot-teudot-each', component: DohotteudoteachComponent },
+  { path: 'dohot-teudot-undelivered', component: DohotteudotComponent },
+  { path: 'dynamic-report/:report', component: DynamicReportComponent },
 
-	//g
-	{ path: 'graph', loadChildren: () => import('./modules/graph/graph.module').then(m => m.GraphModule) },
-	{ path: 'group-goals', component: AdminGoalsComponent },
+  //g
+  {
+    path: 'graph',
+    loadChildren: () => import('./modules/graph/graph.module').then((m) => m.GraphModule),
+  },
+  { path: 'group-goals', component: AdminGoalsComponent },
 
-	//h
-	{ path: 'help', component: HelpFormComponent, title: `${HOST} - Help` },
-	{ path: 'home', component: HomeComponent, title: `${HOST} - Home` },
+  //h
+  { path: 'help', component: HelpFormComponent, title: `${HOST} - Help` },
+  { path: 'home', component: HomeComponent, title: `${HOST} - Home` },
 
-	//l
-	{ path: 'login', component: LoginComponent },
-	{
-		path: 'likut',
-		title: `${HOST} - Likut`,
-		children: [
-			{
-				path: 'warehouse',
-				children: [
-					{ path: 'actions', loadComponent: () => import('./components/likut-warehouse/likut-warehouse.component').then(m => m.LikutWarehouseComponent) },
-					{ path: 'inventory-scan', component: LikutWarehouseReportsComponent },
-					{
-						path: 'reports',
-						children: [
-							{ path: 'inventory', component: LikutWarehouseReportsComponent },
-							{
-								path: 'all-inventory',
-								children: [
-									{ path: '', component: LikutWarehouseReportsComponent },
-									{ path: ':moveID', component: LikutWarehouseReportsComponent },
-								],
-							},
-							{ path: 'pallet-movements', component: LikutWarehouseReportsComponent },
-							{ path: 'date-range-pallet-movement', component: LikutWarehouseReportsWithDatepickerComponent },
-							{
-								path: 'manage-warehouse',
-								loadComponent: () => import('./components/likut-warehouse-manage-warehouses/likut-warehouse-manage-warehouses.component').then(m => m.LikutWarehouseManageWarehousesComponent),
-							},
-						],
-					},
-				],
-			},
-			{
-				path: 'clients',
-				children: [
-					{ path: '', component: LikutClientsComponent },
-					{ path: 'mekabel', component: LikutClientsComponent },
-					{ path: 'mekabel-returns', component: LikutClientsComponent },
-					{ path: 'sfira', component: LikutClientsComponent },
-				],
-			},
-			{
-				path: 'tasks',
-				children: [
-					{ path: '', component: LikutTaskComponent },
-					{ path: 'mekabel', component: LikutTaskComponent },
-					{ path: 'mekabel-returns', component: LikutTaskComponent },
-				],
-				canDeactivate: [CantExitTruckOrLikutGuard],
-				canActivate: [EmptyOpenLikutGuard],
-			},
-			{
-				path: 'tasks-sfira',
-				component: LikutTaskSfiraComponent,
-			},
-			{
-				path: 'finish',
-				canActivate: [EmptyOpenLikutGuard],
-				children: [
-					{ path: '', component: LikutFinishComponent },
-					{ path: 'mekabel', component: LikutFinishComponent },
-					{ path: 'mekabel-returns', component: LikutFinishComponent },
-					{ path: 'sfira', component: LikutFinishComponent },
-				],
-			},
-			{
-				path: 'manage',
-				component: LikutReportsComponent,
-			},
-			{
-				path: 'manage-part',
-				component: LikutReportsComponent,
-			},
-			{
-				path: 'assign-users-tasks',
-				component: KanbanAssignmentComponent,
-			},
-			{
-				path: 'manage-assignment',
-				component: LikutReportsComponent,
-			},
-			{
-				path: 'manage-not-fulfilled',
-				component: LikutReportsComponent,
-			},
-			{
-				path: 'manage-no-status',
-				component: LikutReportsComponent,
-			},
-			{
-				path: 'manage-veterinary',
-				component: LikutManageVeterinaryReportComponent,
-			},
-			{
-				path: 'concentrated-quantities',
-				component: LikutReportsComponent,
-			},
-			{
-				path: 'barcodes',
-				children: [
-					{
-						path: 'manage',
-						children: [
-							{ path: 'products', component: LikutBarcodeProductsManagementComponent },
-							{ path: 'definitions', component: LikutBarcodeDefinitionsManagementComponent },
-						],
-					},
-				],
-			},
-		],
-	},
+  //l
+  { path: 'login', component: LoginComponent },
+  {
+    path: 'likut',
+    title: `${HOST} - Likut`,
+    children: [
+      {
+        path: 'warehouse',
+        children: [
+          {
+            path: 'actions',
+            loadComponent: () =>
+              import('./components/likut-warehouse/likut-warehouse.component').then(
+                (m) => m.LikutWarehouseComponent
+              ),
+          },
+          { path: 'inventory-scan', component: LikutWarehouseReportsComponent },
+          {
+            path: 'reports',
+            children: [
+              { path: 'inventory', component: LikutWarehouseReportsComponent },
+              {
+                path: 'all-inventory',
+                children: [
+                  { path: '', component: LikutWarehouseReportsComponent },
+                  { path: ':moveID', component: LikutWarehouseReportsComponent },
+                ],
+              },
+              { path: 'pallet-movements', component: LikutWarehouseReportsComponent },
+              {
+                path: 'date-range-pallet-movement',
+                component: LikutWarehouseReportsWithDatepickerComponent,
+              },
+              {
+                path: 'manage-warehouse',
+                loadComponent: () =>
+                  import(
+                    './components/likut-warehouse-manage-warehouses/likut-warehouse-manage-warehouses.component'
+                  ).then((m) => m.LikutWarehouseManageWarehousesComponent),
+              },
+            ],
+          },
+        ],
+      },
+      {
+        path: 'clients',
+        children: [
+          { path: '', component: LikutClientsComponent },
+          { path: 'mekabel', component: LikutClientsComponent },
+          { path: 'mekabel-returns', component: LikutClientsComponent },
+          { path: 'sfira', component: LikutClientsComponent },
+        ],
+      },
+      {
+        path: 'tasks',
+        children: [
+          { path: '', component: LikutTaskComponent },
+          { path: 'mekabel', component: LikutTaskComponent },
+          { path: 'mekabel-returns', component: LikutTaskComponent },
+        ],
+        canDeactivate: [CantExitTruckOrLikutGuard],
+        canActivate: [EmptyOpenLikutGuard],
+      },
+      {
+        path: 'tasks-sfira',
+        component: LikutTaskSfiraComponent,
+      },
+      {
+        path: 'finish',
+        canActivate: [EmptyOpenLikutGuard],
+        children: [
+          { path: '', component: LikutFinishComponent },
+          { path: 'mekabel', component: LikutFinishComponent },
+          { path: 'mekabel-returns', component: LikutFinishComponent },
+          { path: 'sfira', component: LikutFinishComponent },
+        ],
+      },
+      {
+        path: 'manage',
+        component: LikutReportsComponent,
+      },
+      {
+        path: 'manage-part',
+        component: LikutReportsComponent,
+      },
+      {
+        path: 'assign-users-tasks',
+        component: KanbanAssignmentComponent,
+      },
+      {
+        path: 'manage-assignment',
+        component: LikutReportsComponent,
+      },
+      {
+        path: 'manage-not-fulfilled',
+        component: LikutReportsComponent,
+      },
+      {
+        path: 'manage-no-status',
+        component: LikutReportsComponent,
+      },
+      {
+        path: 'manage-veterinary',
+        component: LikutManageVeterinaryReportComponent,
+      },
+      {
+        path: 'concentrated-quantities',
+        component: LikutReportsComponent,
+      },
+      {
+        path: 'barcodes',
+        children: [
+          {
+            path: 'manage',
+            children: [
+              { path: 'products', component: LikutBarcodeProductsManagementComponent },
+              { path: 'definitions', component: LikutBarcodeDefinitionsManagementComponent },
+            ],
+          },
+        ],
+      },
+    ],
+  },
 
-	//m
-	{ path: 'manage-alerts', component: AlertManagerComponent, title: `${HOST} - Alerts` },
-	{ path: 'mfa', component: MfaComponent, title: `${HOST} - Authenticate` },
-	{ path: 'mobilitydashbord', component: MobilitydashbordComponent, title: `${HOST} - Dashboard` },
-	{ path: 'mobilitydashbord2', component: MobilitydashbordTwoComponent, title: `${HOST} - Dashboard` },
-	{ path: 'mobilitydashbord-B2B', component: MobilitydashbordComponent },
-	{ path: 'mobilitydashbord-B2B-autolux', component: MobilitydashbordComponent },
-	{ path: 'mobilitydashbord-likut', component: MobilitydashbordComponent, title: `${HOST} - Dashboard` },
-	{ path: 'mobilitydashbord-truck-distribution-or-loading', component: MobilitydashbordComponent, title: `${HOST} - Dashboard` },
-	{ path: 'mismachim', component: MismachimComponent },
-	{ path: 'mismachim-each', component: MismachimeachComponent },
-	{ path: 'mismachim-receipts', component: MismachimComponent },
+  //m
+  { path: 'manage-alerts', component: AlertManagerComponent, title: `${HOST} - Alerts` },
+  { path: 'mfa', component: MfaComponent, title: `${HOST} - Authenticate` },
+  { path: 'mobilitydashbord', component: MobilitydashbordComponent, title: `${HOST} - Dashboard` },
+  {
+    path: 'mobilitydashbord2',
+    component: MobilitydashbordTwoComponent,
+    title: `${HOST} - Dashboard`,
+  },
+  { path: 'mobilitydashbord-B2B', component: MobilitydashbordComponent },
+  { path: 'mobilitydashbord-B2B-autolux', component: MobilitydashbordComponent },
+  {
+    path: 'mobilitydashbord-likut',
+    component: MobilitydashbordComponent,
+    title: `${HOST} - Dashboard`,
+  },
+  {
+    path: 'mobilitydashbord-truck-distribution-or-loading',
+    component: MobilitydashbordComponent,
+    title: `${HOST} - Dashboard`,
+  },
+  { path: 'mismachim', component: MismachimComponent },
+  { path: 'mismachim-each', component: MismachimeachComponent },
+  { path: 'mismachim-receipts', component: MismachimComponent },
 
-	//n
-	{ path: 'new-receipt', component: NewReceiptComponent },
+  //n
+  { path: 'new-receipt', component: NewReceiptComponent },
 
-	//p
-	{ path: 'privacy', component: PrivacyComponent },
-	{ path: 'products', component: ProductsComponent, canActivate: [CanEnterPageGuard], title: `${HOST} - Products` },
+  //p
+  { path: 'privacy', component: PrivacyComponent },
+  {
+    path: 'products',
+    component: ProductsComponent,
+    canActivate: [CanEnterPageGuard],
+    title: `${HOST} - Products`,
+  },
 
-	//r
-	{
-		path: RALLYANCE_RECLAMATION_APP_PATH,
-		title: `${HOST} - Rallyance-Reclamation`,
-		children: [
-			{ path: 'tasks', component: ReclamationTasksComponent },
-			{
-				path: 'finish',
-				component: ReclamationFinishComponent,
-			},
-		],
-	},
-	{
-		path: 'reports',
-		children: [
-			{ path: 'agent-sales-products-quantities', component: AgentSalesProductsQuantitiesDatesComponent },
-			{ path: 'agent-sales-products-quantities-admin', component: AgentSalesProductsQuantitiesDatesComponent },
-			{ path: 'agent-sales-orders-quantities', component: AgentSalesProductsQuantitiesDatesComponent },
-			{ path: 'agent-sales-orders-quantities-admin', component: AgentSalesProductsQuantitiesDatesComponent },
-			{ path: 'concentrated-agent-sales-products-quantities-admin', component: AgentSalesProductsQuantitiesDatesComponent },
-			{ path: 'brands', component: BrandsTableComponent },
-			{ path: 'brands-admin', component: BrandsTableComponent },
-			{ path: 'group-sales', component: GroupSalesAllComponent },
-			{ path: 'group-sales-admin', component: GroupSalesAllComponent },
-			{ path: 'open-orders', component: OpenOrdersReportComponent },
-			{ path: 'open-orders-admin', component: OpenOrdersReportComponent },
-			{ path: 'sales-vs-returns', component: SalesVsReturnsComponent },
-			{ path: 'yaad-gvia-agent', component: YaadGviaReportComponent },
-			{ path: 'yaad-gvia-admin', component: YaadGviaReportComponent },
-			{
-				path: 'client-groups-sales',
-				component: ClientGroupSalesReportComponent,
-			},
-		],
-	},
+  //r
+  {
+    path: RALLYANCE_RECLAMATION_APP_PATH,
+    title: `${HOST} - Rallyance-Reclamation`,
+    children: [
+      { path: 'tasks', component: ReclamationTasksComponent },
+      {
+        path: 'finish',
+        component: ReclamationFinishComponent,
+      },
+    ],
+  },
+  {
+    path: 'reports',
+    children: [
+      {
+        path: 'agent-sales-products-quantities',
+        component: AgentSalesProductsQuantitiesDatesComponent,
+      },
+      {
+        path: 'agent-sales-products-quantities-admin',
+        component: AgentSalesProductsQuantitiesDatesComponent,
+      },
+      {
+        path: 'agent-sales-orders-quantities',
+        component: AgentSalesProductsQuantitiesDatesComponent,
+      },
+      {
+        path: 'agent-sales-orders-quantities-admin',
+        component: AgentSalesProductsQuantitiesDatesComponent,
+      },
+      {
+        path: 'concentrated-agent-sales-products-quantities-admin',
+        component: AgentSalesProductsQuantitiesDatesComponent,
+      },
+      { path: 'brands', component: BrandsTableComponent },
+      { path: 'brands-admin', component: BrandsTableComponent },
+      { path: 'group-sales', component: GroupSalesAllComponent },
+      { path: 'group-sales-admin', component: GroupSalesAllComponent },
+      { path: 'open-orders', component: OpenOrdersReportComponent },
+      { path: 'open-orders-admin', component: OpenOrdersReportComponent },
+      { path: 'sales-vs-returns', component: SalesVsReturnsComponent },
+      { path: 'yaad-gvia-agent', component: YaadGviaReportComponent },
+      { path: 'yaad-gvia-admin', component: YaadGviaReportComponent },
+      {
+        path: 'client-groups-sales',
+        component: ClientGroupSalesReportComponent,
+      },
+    ],
+  },
 
-	//s
-	{ path: 'specials', component: SpecialsComponent },
+  //s
+  { path: 'specials', component: SpecialsComponent },
 
-	//t
-	{ path: 'temporary-password', component: PasswordForBypassComponent },
-	{ path: 'tests', component: BarcodeReaderComponent },
-	{ path: 'teuda', component: TeudaComponent, canActivate: [CanEnterPageGuard], canDeactivate: [CanLeaveTeudaPageGuard], title: `${HOST} - Teuda` },
-	{
-		path: 'teudot-for-confirm',
-		children: [
-			{ path: '', component: DohotBizoimAzmanotComponent },
-			{ path: 'admin', component: MobilitydashbordComponent },
-		],
-	},
-	{
-		path: 'truck-distribution',
-		title: `${HOST} - Truck Distribution`,
-		children: [
-			{
-				path: 'tasks',
-				component: LikutTaskComponent,
-				canDeactivate: [CantExitTruckOrLikutGuard],
-				canActivate: [EmptyOpenLikutGuard],
-			},
-			{
-				path: 'finish',
-				component: LikutFinishComponent,
-				canActivate: [EmptyOpenLikutGuard],
-				canDeactivate: [CanLeavePageCustomGuard],
-			},
-			...truckDistributionRoutes,
-		],
-	},
-	{
-		path: 'truck-loading',
-		title: `${HOST} - Truck Loading`,
-		children: [
-			{ path: 'clients', component: LikutClientsComponent },
-			{ path: 'password', component: LikutClientsComponent },
-			{
-				path: 'tasks',
-				component: LikutTaskComponent,
-				canDeactivate: [CantExitTruckOrLikutGuard],
-				canActivate: [EmptyOpenLikutGuard],
-			},
-			{
-				path: 'finish',
-				component: LikutFinishComponent,
-				canActivate: [EmptyOpenLikutGuard],
-			},
-			{
-				path: 'manage-assignment',
-				component: LikutReportsComponent,
-			},
-			{
-				path: 'assign-users-tasks',
-				component: KanbanAssignmentComponent,
-			},
-		],
-	},
+  //t
+  { path: 'temporary-password', component: PasswordForBypassComponent },
+  { path: 'tests', component: BarcodeReaderComponent },
+  {
+    path: 'teuda',
+    component: TeudaComponent,
+    canActivate: [CanEnterPageGuard],
+    canDeactivate: [CanLeaveTeudaPageGuard],
+    title: `${HOST} - Teuda`,
+  },
+  {
+    path: 'teudot-for-confirm',
+    children: [
+      { path: '', component: DohotBizoimAzmanotComponent },
+      { path: 'admin', component: MobilitydashbordComponent },
+    ],
+  },
+  {
+    path: 'truck-distribution',
+    title: `${HOST} - Truck Distribution`,
+    children: [
+      {
+        path: 'tasks',
+        component: LikutTaskComponent,
+        canDeactivate: [CantExitTruckOrLikutGuard],
+        canActivate: [EmptyOpenLikutGuard],
+      },
+      {
+        path: 'finish',
+        component: LikutFinishComponent,
+        canActivate: [EmptyOpenLikutGuard],
+        canDeactivate: [CanLeavePageCustomGuard],
+      },
+      ...truckDistributionRoutes,
+    ],
+  },
+  {
+    path: 'truck-loading',
+    title: `${HOST} - Truck Loading`,
+    children: [
+      { path: 'clients', component: LikutClientsComponent },
+      { path: 'password', component: LikutClientsComponent },
+      {
+        path: 'tasks',
+        component: LikutTaskComponent,
+        canDeactivate: [CantExitTruckOrLikutGuard],
+        canActivate: [EmptyOpenLikutGuard],
+      },
+      {
+        path: 'finish',
+        component: LikutFinishComponent,
+        canActivate: [EmptyOpenLikutGuard],
+      },
+      {
+        path: 'manage-assignment',
+        component: LikutReportsComponent,
+      },
+      {
+        path: 'assign-users-tasks',
+        component: KanbanAssignmentComponent,
+      },
+    ],
+  },
 
-	//v
-	{
-		path: 'van-sale-prints',
-		component: VanSalePrintsComponent,
-	},
+  //v
+  {
+    path: 'van-sale-prints',
+    component: VanSalePrintsComponent,
+  },
 
-	{
-		path: 'prod-for-client',
-		component: ProdForClientComponent,
-	},
+  {
+    path: 'prod-for-client',
+    component: ProdForClientComponent,
+  },
 
-	{
-		path: 'prod-per-one-client/:clientId',
-		component: ProdPerOneClientComponent,
-	},
+  {
+    path: 'prod-per-one-client/:clientId',
+    component: ProdPerOneClientComponent,
+  },
 
-	//*
-	{ path: '**', redirectTo: '' },
+  {
+    path: 'nadav',
+    component: WarehouseComponent,
+  },
+
+  //*
+  { path: '**', redirectTo: '' },
 ];
 
 @NgModule({
-	imports: [RouterModule.forRoot(routes)],
-	exports: [RouterModule],
+  imports: [RouterModule.forRoot(routes)],
+  exports: [RouterModule],
 })
 export class AppRoutingModule {}
