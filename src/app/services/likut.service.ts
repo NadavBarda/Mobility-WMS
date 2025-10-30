@@ -1257,7 +1257,7 @@ export class LikutService {
     return 'LStatus' in item;
   }
 
-  async routeToChangWarehouse(result) {
+  async routeToChangWarehouse(result: any) {
     this.updateOpenMekabelTaskWithWarehouseOnly(result);
     await this.router.navigate(['likut', 'tasks', 'warehouse']);
   }

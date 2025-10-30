@@ -5,16 +5,15 @@
     <mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
       <mat-label>מחסן</mat-label>
       <input type="text" matInput formControlName="warehouse" [matAutocomplete]="auto" />
-      <mat-autocomplete #auto="matAutocomplete">
+      <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayWarehouse">
         <mat-option *ngFor="let warehouse of warehouses" [value]="warehouse" style="direction: rtl">
           <span style="unicode-bidi: isolate">{{ warehouse.WarehouseId }}</span> -
           <span style="unicode-bidi: isolate">{{ warehouse.WarehouseName }}</span>
         </mat-option>
       </mat-autocomplete>
     </mat-form-field>
-    <!-- <button (click)="goToChangeWarehouse()">אישור</button> -->
     <div mat-dialog-actions>
-      <button mat-button matDialogClose="cancel">ביטול</button>
+      <button mat-button [mat-dialog-close]="null">ביטול</button>
       <button mat-button [mat-dialog-close]="form.value" [disabled]="form.invalid" type="submit">
         אישור
       </button>

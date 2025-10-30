@@ -1364,6 +1364,9 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
     dialogRef
       .afterClosed()
       .pipe(takeUntil(this.destroy$))
-      .subscribe((result) => this._likut.routeToChangWarehouse(result));
+      .subscribe((result) => {
+        if (!result) return;
+        void this._likut.routeToChangWarehouse(result);
+      });
   }
 }

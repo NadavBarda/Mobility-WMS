@@ -66,7 +66,7 @@ export class WarehouseDialogComponent implements OnInit {
   goToChangeWarehouse() {
     this.closeDialog();
     // Removed commented-out code block
-    this._router.navigate(['/change-warehouse'], {
+    void this._router.navigate(['/change-warehouse'], {
       queryParams: { warehouse: this.form.value.warehouse },
     });
   }
@@ -79,9 +79,6 @@ export class WarehouseDialogComponent implements OnInit {
 
       this._likut.likutMekabelWarehouses$.next(data.recordset);
       localStorage.setItem('LikutMekabelWarehouses', compress(JSON.stringify(data.recordset)));
-
-      // --- FIX ---
-      // Update the local property so the UI reflects the newly fetched data
       this.warehouses = data.recordset;
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -90,7 +87,12 @@ export class WarehouseDialogComponent implements OnInit {
     }
   }
 
+  displayWarehouse(warehouse: any): string {
+    return warehouse && warehouse.WarehouseName ? warehouse.WarehouseName : '';
+  }
+
   closeDialog() {
+    console.log('closing');
     this.dialogRef.close();
   }
 }
