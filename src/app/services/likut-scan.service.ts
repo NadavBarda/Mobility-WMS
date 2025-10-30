@@ -644,6 +644,12 @@ export class LikutScanService {
         this.handleGetTeudaLineNumFromOpenedTaskLikutSubKabala(scanItem);
       rowId = TeudaLineNum;
       teudanum = TeudaNum;
+      console.log(rowId, teudanum);
+    }
+
+    if (this._likut.likutWarehouseMove.main.rows.length) {
+      rowId = this._likut.likutWarehouseMove.main.rows[0].TeudaLineNum;
+      teudanum = this._likut.likutWarehouseMove.main.rows[0].TeudaNum;
     }
 
     if (!rowId || !teudanum) {
