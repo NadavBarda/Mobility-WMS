@@ -107,6 +107,7 @@ export class LikutScanService {
     })
   );
 
+  // TODO can be simplfid A lot
   // storage and fetch
   updateStorage(options: {
     barcodeDefinitions?: LikutBarcodeDefinition[];

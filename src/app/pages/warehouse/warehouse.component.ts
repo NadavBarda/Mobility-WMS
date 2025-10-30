@@ -2,22 +2,35 @@ import { Component, inject, OnInit } from '@angular/core';
 import { HeaderComponent } from '@components/likut/header/header.component';
 import { SidebarComponent } from '@components/sidebar/sidebar.component';
 import { LikutService } from '@services/likut.service';
+import { StoreService } from '@services/store.service';
+import { ExchangeWarehouseService } from '@services/exchange-warehouse.service';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-warehouse',
-  imports: [HeaderComponent, SidebarComponent],
+  imports: [HeaderComponent, SidebarComponent, CommonModule],
   templateUrl: './warehouse.component.html',
   styleUrls: ['./warehouse.component.scss'],
+  providers: [ExchangeWarehouseService],
   standalone: true,
 })
 export class WarehouseComponent implements OnInit {
-  public _likut = inject(LikutService);
+  // Services injected for potential template bindings or view-specific logic
+  _likut = inject(LikutService);
+  _ss = inject(StoreService);
+  _exchangeWarehouse = inject(ExchangeWarehouseService);
+
   ngOnInit() {
-    this._likut.refreshAllAdminTypes();
+    // Delegate all initialization logic to the service
+    this._exchangeWarehouse.init();
   }
+
   onSearch(query: string) {
+    // This logic remains in the component as it's view-related
     console.log('Search query received:', query);
   }
 
-  protected handleBarcodePopupOpen() {}
+  protected handleBarcodePopupOpen() {
+    // This logic remains in the component
+  }
 }

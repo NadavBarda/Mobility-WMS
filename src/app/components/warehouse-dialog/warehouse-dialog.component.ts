@@ -4,11 +4,14 @@ import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { MekabelWarehouse } from '@interfaces/likut';
 import { LikutService } from '@services/likut.service';
-import { decompress } from 'lz-string';
+import { compress, decompress } from 'lz-string';
 import { MatInputModule } from '@angular/material/input';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
+import { firstValueFrom } from 'rxjs'; // Removed unused RxJS imports
+import { StoreService } from '@services/store.service';
+import { SQLResponse } from '@interfaces/SQL-interfaces';
 
 @Component({
   selector: 'app-warehouse-dialog',
@@ -25,39 +28,66 @@ import { CommonModule } from '@angular/common';
   ],
 })
 export class WarehouseDialogComponent implements OnInit {
-  constructor(private dialogRef: MatDialogRef<WarehouseDialogComponent>) {}
-
-  _likut = inject(LikutService);
+  loading = false;
+  private dialogRef = inject(MatDialogRef<WarehouseDialogComponent>);
+  private _likut = inject(LikutService);
   private _fb = inject(FormBuilder);
   private _router = inject(Router);
+  private _ss = inject(StoreService);
 
   form = this._fb.group({
-    warehouse: [<MekabelWarehouse>null, Validators.required],
+    warehouse: [null as MekabelWarehouse | null, Validators.required],
   });
 
-  warehouses = localStorage.getItem('LikutMekabelWarehouses')
-    ? JSON.parse(decompress(localStorage.getItem('LikutMekabelWarehouses')))
-    : [];
+  // Load initial data from the helper function
+  warehouses = this.getCachedWarehouses();
+
   ngOnInit() {
-    console.log(1);
+    void this.fetchWarehouses();
+  }
+
+  /**
+   * Helper function to safely parse warehouses from localStorage.
+   */
+  private getCachedWarehouses(): MekabelWarehouse[] {
+    const cachedData = localStorage.getItem('LikutMekabelWarehouses');
+    if (!cachedData) {
+      return [];
+    }
+    try {
+      // Safely parse, as localStorage data can be corrupted
+      return JSON.parse(decompress(cachedData)) as MekabelWarehouse[];
+    } catch (e) {
+      console.error('Failed to parse cached warehouses:', e);
+      return []; // Return empty on error
+    }
   }
 
   goToChangeWarehouse() {
     this.closeDialog();
-    // const result = {
-    // 	warehouse: {
-    // 		warehouseId: this.form.value.warehouse.warehouse,
-    // 		WarehouseName: this.form.value.warehouse.WarehouseName,
-    // 	},
-    // 	supplier: {},
-    // };
-    // this._likut.handleUpdateOpenMekabelTaskWithSupplierAndWarehouseAndResolveIfShouldRouteToLikutMekabel(result);
-    // this._router.navigate(['likut', 'tasks', 'mekabel'], { queryParams: { new: true } });
-    // console.log(1545);
-
+    // Removed commented-out code block
     this._router.navigate(['/change-warehouse'], {
       queryParams: { warehouse: this.form.value.warehouse },
     });
+  }
+
+  async fetchWarehouses() {
+    this.loading = true;
+    try {
+      const data$ = this._ss.getLikutMekabelWarehouses();
+      const data = (await firstValueFrom(data$)) as SQLResponse<MekabelWarehouse>;
+
+      this._likut.likutMekabelWarehouses$.next(data.recordset);
+      localStorage.setItem('LikutMekabelWarehouses', compress(JSON.stringify(data.recordset)));
+
+      // --- FIX ---
+      // Update the local property so the UI reflects the newly fetched data
+      this.warehouses = data.recordset;
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      this.loading = false;
+    }
   }
 
   closeDialog() {
