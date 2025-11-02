@@ -653,8 +653,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
     this.populateValidQuantitiesState();
 
-    // this.handleSettingUpClientNameAndOtherText();
-
     this.allProducts = (products as AllProducts[]).reduce((p, c) => {
       delete c.Stock;
       p[c.ProductId] = c;
@@ -746,37 +744,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     this.normalizeCurrentlyEdittedTaskNumbers();
 
     clearInterval(this.intervalID);
-  }
-
-  handleSettingUpClientNameAndOtherText() {
-    console.log(location.pathname.split('/')[1] as SubAppModes);
-    switch (location.pathname.split('/')[1] as SubAppModes) {
-      case 'likut':
-        if (this.isLikutMekabel) {
-          this.clientName = this._likut.likutMekabelOpenedState.main.clientName;
-          if (this.isLikutMekabelReturnTeudaType) {
-            this.teudaName = this._text.store.teudaNameMekabelReturn;
-          }
-          break;
-        }
-        this.clientName = this._likut.likutOpenedNewRoutesState.task.clientName;
-        console.log(this.clientName);
-        break;
-      case 'truck-loading':
-        this.clientName = this._truckLoading.truckLoadOpened.task.clientName;
-        if (this._truckLoading.truckLoadOpened.task.groupB) {
-          this.teudaName = this._text.store.teudaNameGroupB;
-        }
-        break;
-      case 'truck-distribution':
-        this.clientName = this._truckDistribution.truckDistributionOpened.task.clientName;
-        if (this._truckDistribution.truckDistributionOpened.task.groupB) {
-          this.teudaName = this._text.store.teudaNameGroupB;
-        }
-        break;
-      default:
-        break;
-    }
   }
 
   resolveQuantityTypesParametersFromCustomerInformation() {

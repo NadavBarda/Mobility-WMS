@@ -5,17 +5,6 @@
       (click)="handleBarcodePopupOpen()"
     ></button>
   </app-header>
+  <app-second-header (popupEvent)="onPopupEvent($event)"></app-second-header>
   <app-sidebar [admin]="this._likut.Admin?.toLowerCase()"></app-sidebar>
-
-  <ng-container *ngIf="!_exchangeWarehouse.isFetching; else loadingTemplate">
-    <div class="page-content">
-      <h1>Warehouse Data</h1>
-    </div>
-  </ng-container>
-
-  <ng-template #loadingTemplate>
-    <div class="loading-spinner-overlay">
-      <p>Loading...</p>
-    </div>
-  </ng-template>
 </div>

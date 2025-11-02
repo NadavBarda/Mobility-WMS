@@ -26,8 +26,6 @@ export class SidebarComponent implements OnInit {
   }
 
   handleImageError() {
-    // If the image at this.imgSrc fails to load,
-    // reset it to the default logo.
     this.imgSrc = MOBILITY_LOGO.DEFAULT;
   }
 

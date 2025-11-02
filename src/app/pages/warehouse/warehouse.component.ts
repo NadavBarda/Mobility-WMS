@@ -5,10 +5,11 @@ import { LikutService } from '@services/likut.service';
 import { StoreService } from '@services/store.service';
 import { ExchangeWarehouseService } from '@services/exchange-warehouse.service';
 import { CommonModule } from '@angular/common';
+import { SecondHeaderComponent } from './second-header/second-header.component';
 
 @Component({
   selector: 'app-warehouse',
-  imports: [HeaderComponent, SidebarComponent, CommonModule],
+  imports: [HeaderComponent, SidebarComponent, CommonModule, SecondHeaderComponent],
   templateUrl: './warehouse.component.html',
   styleUrls: ['./warehouse.component.scss'],
   providers: [ExchangeWarehouseService],
@@ -19,6 +20,7 @@ export class WarehouseComponent implements OnInit {
   _likut = inject(LikutService);
   _ss = inject(StoreService);
   _exchangeWarehouse = inject(ExchangeWarehouseService);
+  isShown = false;
 
   ngOnInit() {
     // Delegate all initialization logic to the service
@@ -28,6 +30,10 @@ export class WarehouseComponent implements OnInit {
   onSearch(query: string) {
     // This logic remains in the component as it's view-related
     console.log('Search query received:', query);
+  }
+
+  onPopupEvent(event: boolean) {
+    this.isShown = event;
   }
 
   protected handleBarcodePopupOpen() {

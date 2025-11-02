@@ -1,0 +1,55 @@
+<div class="popup" *ngIf="isPopupShown" style="z-index: 555">
+  <div class="overlay" (click)="closePopup()"></div>
+  <div class="product-detail-popup popup__content">
+    <div
+      class="popup__close"
+      (click)="closePopup()"
+      style="width: 30px; height: 30px; background-color: black"
+    ></div>
+
+    <div
+      class="product-detail__wrapper2 flex flex-column"
+      dir="rtl"
+      style="padding: 1rem 0.2rem; gap: 2rem"
+    >
+      <h2>בחר פריט</h2>
+      <mat-form-field
+        class="example-full-width override-bidi"
+        appearance="fill"
+        style="width: 100%"
+      >
+        <mat-label>פריט</mat-label>
+        <input
+          type="text"
+          matInput
+          [formControl]="addProductFormControl"
+          [matAutocomplete]="auto"
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          (click)="openScannerForAddNewProductPopup($event)"
+          [attr.aria-label]="'Open Scanner'"
+        >
+          <img src="./assets/images/header/barcode-icon.svg" matSuffix alt="barcode-icon.svg" />
+        </button>
+        <mat-autocomplete
+          #auto="matAutocomplete"
+          [displayWith]="displayFnProduct"
+          (optionSelected)="handleRouteSelectNewProductForMekabelOrMelaket($event)"
+        >
+          <mat-option
+            *ngFor="let product of addProductSearch$ | async"
+            [value]="product"
+            style="direction: rtl"
+          >
+            <span style="unicode-bidi: isolate">{{ product.Product_Name }}</span>
+          </mat-option>
+        </mat-autocomplete>
+      </mat-form-field>
+      <div class="order-cart__popup-block row text-align-center" style="margin: 0">
+        <div class="order-cart__popup-button invalid" (click)="closePopup()">סגור</div>
+      </div>
+    </div>
+  </div>
+</div>
