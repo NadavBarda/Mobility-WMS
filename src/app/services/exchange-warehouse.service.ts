@@ -4,6 +4,7 @@ import { LikutService } from '@services/likut.service';
 import { StoreService } from '@services/store.service';
 import { LikutScanService } from '@services/likut-scan.service';
 import { Subject } from 'rxjs';
+import { BarcodeService } from '@services/barcode.service';
 
 /**
  * This service is provided at the component level (in WarehouseComponent)
@@ -12,10 +13,10 @@ import { Subject } from 'rxjs';
  */
 @Injectable()
 export class ExchangeWarehouseService implements OnDestroy {
-  // Injected services for logic
-  private _likut: LikutService;
-  private _likutScan: LikutScanService;
-  private _ss: StoreService;
+  _likut = inject(LikutService);
+  _likutScan = inject(LikutScanService);
+  _ss = inject(StoreService);
+  private _barcode = inject(BarcodeService);
 
   // State is managed as a simple boolean for Angular 15
   public isFetching = true;
@@ -23,18 +24,6 @@ export class ExchangeWarehouseService implements OnDestroy {
   // Subject to manage subscriptions within this service instance
   private destroy$ = new Subject<void>();
 
-  constructor() {
-    // Inject services in the constructor for Angular 15 compatibility
-    this._likut = inject(LikutService);
-    this._likutScan = inject(LikutScanService);
-    this._ss = inject(StoreService);
-
-    console.log('ExchangeWarehouseService instance created.');
-  }
-
-  /**
-   * Main initialization logic called by the component.
-   */
   public init(): void {
     this._likut.refreshAllAdminTypes();
     void this.fetchBarcodeData();
@@ -68,6 +57,5 @@ export class ExchangeWarehouseService implements OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
-    console.log('ExchangeWarehouseService instance destroyed.');
   }
 }

@@ -18,11 +18,7 @@
           >
             <img
               class="finish-likut"
-              [src]="
-                isTruckLoading || isTruckDistribution
-                  ? '/assets/images/delivery23.svg'
-                  : '/assets/images/edit-document.png'
-              "
+              [src]="'/assets/images/edit-document.png'"
               alt="finish likut"
               tabindex="0"
             />
@@ -102,7 +98,7 @@
 				</ng-template> -->
         <div
           class="filter-sort__row filter-sort__row_double content-button"
-          *ngIf="_likut.isMelaketAgent || isTruckLoading || isTruckDistribution || isLikutMekabel"
+          *ngIf="_likut.isMelaketAgent || isLikutMekabel"
         >
           <div
             class="filter-sort__row-block"
@@ -123,7 +119,7 @@
         <div class="order-gray__row row">
           <div class="order-gray__title order-gray__title_bold">
             {{ teudaName }} -
-            <span *ngIf="isOnline$ | async; else offlineBlock" style="color: green">ONLINE</span>
+            <span *ngIf="true; else offlineBlock" style="color: green">ONLINE</span>
             <ng-template #offlineBlock>
               <span style="color: red">OFFLINE</span>
             </ng-template>
@@ -138,16 +134,6 @@
       </div>
     </section>
     <!-- end order gray section -->
-
-    <!--	 not belong-->
-    <section class="main-title">
-      <h2
-        class="order-gray__title order-gray__title_bold main-title-text"
-        *ngIf="isTruckDistribution"
-      >
-        פריטי אספקה ללקוח
-      </h2>
-    </section>
 
     <!-- products section -->
     <section class="order-products">
@@ -216,25 +202,9 @@
                     </div>
                     <div class="product-line-left-column-up-number">
                       <span>יח': </span>
-                      <ng-container [ngSwitch]="_truckLoading.worksIn">
-                        <span
-                          [ngClass]="{
-                            'valid-color': line | areQuantitiesDifferent : 'truck' : 'single'
-                          }"
-                          >{{ line.likut.QTY | number : '1.0-3' }}</span
-                        >
-                      </ng-container>
                     </div>
                     <div class="product-line-left-column-down">
                       <span>'אר: </span>
-                      <ng-container [ngSwitch]="_truckLoading.worksIn">
-                        <span
-                          [ngClass]="{
-                            'valid-color': line | areQuantitiesDifferent : 'truck' : 'single'
-                          }"
-                          >{{ line.likut.PackQTY | number : '1.0-3' }}</span
-                        >
-                      </ng-container>
                     </div>
                   </div>
                 </div>
@@ -932,161 +902,6 @@
               >
                 ידני
               </button>
-            </div>
-          </div>
-        </div>
-      </ng-conatiner>
-      <ng-conatiner
-        [ngSwitch]="LikutType"
-        *ngIf="isProductWithTruckDistribution(currentlyEdittedTask)"
-      >
-        <div class="product-detail__wrapper">
-          <div class="product-detail__item">
-            <h1 class="order-gray__title_bold text-align-center">
-              {{ _text.store.quantityUpdateTitle }}
-            </h1>
-            <h1 class="order-gray__title_bold text-align-center">
-              {{ currentlyEdittedTask.product.Product_Name }}
-            </h1>
-            <!-- <h1 class="order-gray__title_bold text-align-center" *ngIf="currentlyEdittedTask.likut.LikutExtra1 && currentlyEdittedTask.likut.LikutExtra1 !== '0'">
-						{{ currentlyEdittedTask.likut.LikutExtra1 }}
-					</h1> -->
-            <div style="display: flex; justify-content: space-between">
-              <div class="product-detail-popup-column">
-                <div class="filter-sort__row justify-align-center">
-                  {{ _text.store.quantityOrdered[LikutType] }}
-                </div>
-                <h3 *ngSwitchCase="'0'">
-                  {{ currentlyEdittedTask.truckTask.Quantity | number : '1.0-3' }}
-                </h3>
-                <h3 *ngSwitchCase="'1'">
-                  {{ currentlyEdittedTask.truckTask.Quantity | number : '1.0-3' }}
-                </h3>
-                <h3 *ngSwitchCase="'2'">
-                  {{ currentlyEdittedTask.truckTask.PackQTY | number : '1.0-3' }}
-                </h3>
-              </div>
-
-              <div class="product-detail-popup-column">
-                <div class="filter-sort__row justify-align-center">
-                  {{ _text.store.quantityCollected[LikutType] }}
-                </div>
-                <div class="flex gap justify-align-center align-center">
-                  <form
-                    class="flex justify-between align-center gap"
-                    [formGroup]="form"
-                    (ngSubmit)="handlePopupClose()"
-                  >
-                    <button
-                      class="order-product__item-info-count-button order-product__item-info-count-button_add"
-                      type="button"
-                      (click)="
-                        handleQuantityButtonPress(
-                          'increment',
-                          LikutType !== '2' ? 'single' : 'pack'
-                        )
-                      "
-                    ></button>
-                    <input
-                      formControlName="collected"
-                      class="product-detail-popup-column-quantity"
-                      inputmode="numeric"
-                      (keyup)="handleIfBackspaceOnEmptyInput($event)"
-                      #collected
-                      *ngIf="LikutType !== '2'; else truckCollectedPacksBlock"
-                      [placeholder]="currentlyEdittedTask.truckTask.PODQuantity || 0"
-                      [ngClass]="{
-                        'product-detail-popup-column-quantity-equal':
-                          validQuantitiesState[
-                            currentlyEdittedTask.truckTask.ProductID +
-                              ' - ' +
-                              currentlyEdittedTask.truckTask.DocNum
-                          ]
-                      }"
-                    />
-                    <ng-template #truckCollectedPacksBlock>
-                      <input
-                        formControlName="collectedPacks"
-                        class="product-detail-popup-column-quantity"
-                        inputmode="numeric"
-                        (keyup)="handleIfBackspaceOnEmptyInput($event)"
-                        #collectedPacks
-                        [placeholder]="currentlyEdittedTask.truckTask.PODPackQTY"
-                        [ngClass]="{
-                          'product-detail-popup-column-quantity-equal':
-                            validQuantitiesState[
-                              currentlyEdittedTask.truckTask.ProductID +
-                                ' - ' +
-                                currentlyEdittedTask.truckTask.DocNum
-                            ]
-                        }"
-                      />
-                    </ng-template>
-                    <button
-                      class="order-product__item-info-count-button"
-                      type="button"
-                      (click)="
-                        handleQuantityButtonPress(
-                          'decrement',
-                          LikutType !== '2' ? 'single' : 'pack'
-                        )
-                      "
-                    ></button>
-                  </form>
-                </div>
-              </div>
-            </div>
-            <div
-              style="display: flex; justify-content: space-between"
-              *ngIf="worksInBothSinglesAndPackQuantity"
-            >
-              <div class="product-detail-popup-column text-align-center">
-                <div class="filter-sort__row justify-align-center">
-                  {{ _text.store.quantityOrdered['0-2'] }}
-                </div>
-
-                {{ currentlyEdittedTask.truckTask.PackQTY | number : '1.0-3' }}
-              </div>
-
-              <div class="product-detail-popup-column">
-                <div class="filter-sort__row justify-align-center">
-                  {{ _text.store.quantityCollected['0-2'] }}
-                </div>
-                <div class="flex gap justify-align-center align-center">
-                  <form
-                    class="flex justify-between align-center gap"
-                    [formGroup]="form"
-                    (ngSubmit)="handlePopupClose()"
-                  >
-                    <button
-                      class="order-product__item-info-count-button order-product__item-info-count-button_add"
-                      type="button"
-                      (click)="handleQuantityButtonPress('increment', 'pack')"
-                    ></button>
-                    <input
-                      formControlName="collectedPacks"
-                      class="product-detail-popup-column-quantity"
-                      inputmode="numeric"
-                      (keyup)="handleIfBackspaceOnEmptyInput($event)"
-                      #collectedPacks
-                      [placeholder]="currentlyEdittedTask.truckTask.PODPackQTY"
-                      [ngClass]="{
-                        'product-detail-popup-column-quantity-equal':
-                          validQuantitiesState[
-                            currentlyEdittedTask.truckTask.ProductID +
-                              ' - ' +
-                              currentlyEdittedTask.truckTask.DocNum
-                          ]
-                      }"
-                    />
-                    <button
-                      class="order-product__item-info-count-button"
-                      type="button"
-                      (click)="handleQuantityButtonPress('decrement', 'pack')"
-                    ></button>
-                  </form>
-                </div>
-              </div>
             </div>
           </div>
         </div>

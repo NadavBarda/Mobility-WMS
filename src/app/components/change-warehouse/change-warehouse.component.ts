@@ -9,21 +9,15 @@ import {
   ChangeDetectorRef,
   inject,
 } from '@angular/core';
-import { FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormControl } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
-import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
 
-import { ActivatedRoute, Params, Router, TitleStrategy } from '@angular/router';
+import { Params, Router } from '@angular/router';
 import { Product2 } from '@interfaces/all-products';
-import { generateDummyBarcodeFromDefinition, LikutScanService } from '@services/likut-scan.service';
-import {
-  DuplicationError,
-  IllegalActionError,
-  IllegalStateError,
-  ValidationError,
-} from '@utils/Errors';
-import { compress, decompress } from 'lz-string';
+import { LikutScanService } from '@services/likut-scan.service';
+import { DuplicationError, IllegalActionError } from '@utils/Errors';
+import { decompress } from 'lz-string';
 import {
   Observable,
   Subscription,
@@ -35,12 +29,9 @@ import {
   startWith,
   combineLatest,
   delay,
-  filter,
-  scan,
   take,
   merge,
   switchMap,
-  catchError,
   of,
   throwError,
   tap,
@@ -55,11 +46,7 @@ import {
   LikutBarcodeScanItem,
 } from '@interfaces/likut';
 import { AllProducts } from '@interfaces/SQL-morning-responses';
-import {
-  TruckDistributionSubOpened,
-  TruckDistributionSubSQL,
-} from '@interfaces/truck-distribution';
-import { TruckLoadingSubOpened, TruckLoadingSubSQL } from '@interfaces/truck-loading';
+
 import { AdminTypes } from '@interfaces/users';
 import { AlertService } from '@services/alert.service';
 import { BarcodeService } from '@services/barcode.service';
@@ -68,36 +55,17 @@ import { IndexedDBService } from '@services/indexed-db.service';
 import { LikutService } from '@services/likut.service';
 import { StoreService } from '@services/store.service';
 import { TextService } from '@services/text.service';
-import { TruckDistributionService } from '@services/truck-distribution.service';
-import { TruckLoadingService } from '@services/truck-loading.service';
-import { UtilService } from '@services/util.service';
 import { MAX_DISCOUNT, MAX_PRODUCT_PRICE } from 'src/app/Utility/constants-products';
-import {
-  formatNumberToMaxPrecision,
-  genericSearchingFunction,
-  normalizeNumber,
-  range,
-} from 'src/app/Utility/functions';
+import { formatNumberToMaxPrecision, genericSearchingFunction } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { SubAppModes } from '../likut-clients/likut-clients.component';
 import { getLineIdentifier } from '@components/likut-task/methods';
 import { LikutTaskChooseScanToAddComponent } from '@components/likut-task/likut-task-choose-scan-to-add/likut-task-choose-scan-to-add.component';
-import { OnlineStatusService } from '@services/online-status.service';
 import { LikutTaskManuallyAddScanComponent } from '@components/likut-task/likut-task-manually-add-scan/likut-task-manually-add-scan.component';
-import { LikutTaskComponent } from '@components/likut-task/likut-task.component';
-import { CommonModule } from '@angular/common';
-import { OverlayModule } from '@angular/cdk/overlay';
-import { AppModule } from '../../app.module';
-// import { LikutTaskManuallyAddScanComponent } from './likut-task-manually-add-scan/likut-task-manually-add-scan.component';
-
-type Opened = { opened?: boolean };
 
 type ProductDisplayBase = { product?: AllProducts; matchesSearch?: boolean };
-type ProductDisplayMode = {
-  truckTask: (TruckLoadingSubOpened | TruckDistributionSubOpened) & Opened;
-};
 
-export type ProductDisplay = ProductDisplayBase & ProductDisplayMode;
+export type ProductDisplay = ProductDisplayBase;
 
 export type ProductDisplayLikutOrTruck = ProductDisplay | LikutProductDisplayNewRoute;
 
@@ -125,7 +93,6 @@ export type LikutMekabelDisplay = {
 })
 export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   _likutScan = inject(LikutScanService);
-  private _online = inject(OnlineStatusService);
   public _ss = inject(StoreService);
   private _router = inject(Router);
   private _fb = inject(FormBuilder);
@@ -135,11 +102,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   private _bottomPopup = inject(BottomPopupService);
   private _change = inject(ChangeDetectorRef);
   public _text = inject(TextService);
-  public _truckLoading = inject(TruckLoadingService);
-  public _truckDistribution = inject(TruckDistributionService);
-  private _util = inject(UtilService);
   private _idb = inject(IndexedDBService);
-  private _acr = inject(ActivatedRoute);
   private _barcode = inject(BarcodeService);
 
   // the list of products after being selected
@@ -173,11 +136,9 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   clientName: string;
 
   isCheckerReturnPopupOpen$ = new BehaviorSubject(false);
-  isMelaketReleasePopupOpen$ = new BehaviorSubject(false);
 
   pageMode$ = new BehaviorSubject<SubAppModes>(location.pathname.split('/')[1] as SubAppModes);
   likutProductDisplayNewRoutes$ = new BehaviorSubject<LikutProductDisplayNewRoute[]>([]);
-  isTrucks$ = this.pageMode$.pipe(map((page) => page.includes('truck')));
   isEditQuantityPopupShown$ = new BehaviorSubject(false);
   isNormalPopupShown$ = this.isEditQuantityPopupShown$.pipe(
     map((value) => value && !this.isLikutMekabel)
@@ -207,17 +168,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   mediaStream: MediaStream;
   detectedCode = '';
   intervalID;
-
-  isOnline$ = this.pageMode$.pipe(
-    switchMap((mode) => {
-      switch (mode) {
-        case 'truck-distribution':
-          return this._online.isOnline$;
-        default:
-          return of(true);
-      }
-    })
-  );
 
   currentlyEdittedTask: ProductDisplayLikutOrTruck;
   currentlyEdittedTaskLikutMekabel: LikutMekabelDisplay;
@@ -249,24 +199,15 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   // isLikut = location.pathname.includes('likut');
   isLikut = false;
   isLikutMekabel = location.pathname.includes('mekabel');
-  isTruckLoading = location.pathname.includes('truck-loading');
-  isTruckDistribution = location.pathname.includes('truck-distribution');
-  isChangeWarehouse = location.pathname.includes('warehouse');
+
   isNewTask = true;
 
-  isLikutMekabelOrderTeudaType =
-    this.isLikutMekabel && this._likut.isKabalaTeudaTypeOrder(this._likut.getCurrentTeudaType());
-  isLikutMekabelReturnTeudaType =
-    this.isLikutMekabel && this._likut.isKabalaTeudaTypeReturn(this._likut.getCurrentTeudaType());
-
-  // isLikutScannerActive = this.isLikut && this._likut.hasScannerBehavior && !this._likut.isCheckerAgent;
   isLikutScannerActive = true;
 
   isAddNewProductForChangeWarehousePopupShown$ = new BehaviorSubject(false);
   addProductFormControl = new FormControl('', { nonNullable: true });
   addProductSearch$ = new Observable<AllProducts[]>();
   allProductsForAddNewProductPopup: AllProducts[] = [];
-  selectedProductForAddNewProductPopup$ = new BehaviorSubject<AllProducts>(null);
   productsAlreadyAddedSet = new Set<string>();
 
   productToBeDeleted$ = new BehaviorSubject<LikutMekabelDisplay | null>(null);
@@ -276,27 +217,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     this.melaketProductToBeDeleted$,
   ]).pipe(map((values) => values.some((value) => !!value)));
   //likut-scan
-  totalScanQuantityForCurrentItem$ = combineLatest([
-    this.isEditQuantityPopupShown$,
-    this._likutScan.likutBarcodeScans$,
-    merge(this.currentlyEdittedLikutTask$, this.currentlyEdittedLikutMekabelTask$),
-  ]).pipe(
-    filter(([shown]) => shown),
-    map(([_, scans, currentTask]) => {
-      if (!this.isProductWithLikut(currentTask) && !this.isProductWithLikutMekabel(currentTask)) {
-        return null;
-      }
-      const totalScans = scans.filter(
-        (scan) =>
-          scan.rowId === String(currentTask.likut.TeudaLineNum) &&
-          scan.teudanum === currentTask.likut.TeudaNum
-      );
-      if (!totalScans) {
-        return null;
-      }
-      return totalScans.reduce((p, c) => p + c.qty, 0);
-    })
-  );
   anyScansForCurrentItem$ = this._likutScan.likutBarcodeScansDisplay$.pipe(
     map((scans) => !!scans.length)
   );
@@ -386,8 +306,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     })
   );
 
-  // isDeleteMelaketProductPopupShown$ = this.melaketProductToBeDeleted$.pipe(map(value => !!value));
-
   taskID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
 
   private canGoAboveOriginalQuantity = this._likut.canGoOverQuantities || this.isNewTask;
@@ -411,7 +329,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   showEitur: boolean | null = null;
   readonly showTeudaItemRemark = this._likut.showTeudaItemRemark;
   readonly hideCheckboxAndPencil = this._likut.hideCheckboxAndPencil;
-  readonly hidePriceAndDiscountForMekabel = this._likut.hidePriceAndDiscountForMekabel;
 
   readonly isMelaket = this._likut.isMelaketAgent;
   private readonly shouldIgnoreScanListeningWhilePopupOpen =
@@ -426,7 +343,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   @ViewChild('collected') readonly collectedInput: ElementRef<HTMLInputElement>;
   @ViewChild('collectedPacks') readonly collectedPacksInput: ElementRef<HTMLInputElement>;
   @ViewChild('price') readonly priceInput: ElementRef<HTMLInputElement>;
-  @ViewChild('discount') readonly discountInput: ElementRef<HTMLInputElement>;
 
   readonly totalHandled$ = combineLatest([
     this.likutProductDisplayNewRoutes$,
@@ -564,7 +480,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       localStorage.setItem('selectedProducts', JSON.stringify(selectedProducts));
     });
   }
-  totalQ;
+
   async ngOnInit() {
     this.selectedProducts$.subscribe((selectedProducts) => {
       console.log(selectedProducts);
@@ -585,16 +501,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
     if (!products || !this.Admin) {
       try {
-        if (!this.isTruckDistribution) {
-          throw '';
-        }
-
         products = await this._idb.getAllProductsDB();
-
-        if (!products?.length) {
-          throw '';
-        }
-
         products = products[0];
       } catch (error) {
         localStorage.setItem('Updating', 'true');
@@ -627,7 +534,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     window.scrollTo(0, 0);
 
     this._likut.refreshAllAdminTypes();
-    this._truckLoading.refreshAllAdminTypes();
     this._barcode.updateCharacters();
 
     if (this.shouldConsiderBarcodeDefinitions) {
@@ -641,15 +547,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     }
 
     this.resolveQuantityTypesParametersFromCustomerInformation();
-
-    // if (this.isLikut) {
-    // 	const mode: Parameters<typeof this.populateCheckboxState>[0] = this.isLikutMekabel ? 'likutMekabel' : 'likutNewRoutes';
-    // 	this.populateCheckboxState(mode);
-    // }
-
-    // if (this.isTruckDistribution) {
-    // 	this.getOrSetDisplayTask('get');
-    // }
 
     this.populateValidQuantitiesState();
 
@@ -665,17 +562,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
     if (this.isNewTask || this.canAddNewItemsAsMelaket) {
       this.allProductsForAddNewProductPopup = products;
-    }
-
-    if (this.isTruckDistribution) {
-      const task = this._truckDistribution.truckDistributionOpened.task;
-      const allOpenedTasks = Object.values(task.teudot);
-
-      const comments = allOpenedTasks.filter((task) => task.Comment).map((task) => task.Comment);
-
-      if (comments.length) {
-        this._alert.customAlertConfirmWithoutCancel(comments);
-      }
     }
 
     this.handleUsingRefresh();
@@ -747,24 +633,14 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   }
 
   resolveQuantityTypesParametersFromCustomerInformation() {
-    if (this.isLikut) {
-      this.worksInBothSinglesAndPackQuantity = this._ss.CustomerInformation.LikutType === '0';
-      this.worksInSinglesQuantity = this._ss.CustomerInformation.LikutType === '1';
-      this.worksInPackQuantity = this._ss.CustomerInformation.LikutType === '2';
-      if (this.isNewTask) {
-        this.worksInBothSinglesAndPackQuantity = true;
-        this.worksInSinglesQuantity = false;
-        this.worksInPackQuantity = false;
-        this.LikutType = '0';
-      }
-    }
-    if (this.isTruckDistribution || this.isTruckLoading) {
-      this.worksInBothSinglesAndPackQuantity =
-        this._ss.CustomerInformation?.LoadingAndDistribution_Quantities === '0';
-      this.worksInSinglesQuantity =
-        this._ss.CustomerInformation?.LoadingAndDistribution_Quantities === '1';
-      this.worksInPackQuantity =
-        this._ss.CustomerInformation?.LoadingAndDistribution_Quantities === '2';
+    this.worksInBothSinglesAndPackQuantity = this._ss.CustomerInformation.LikutType === '0';
+    this.worksInSinglesQuantity = this._ss.CustomerInformation.LikutType === '1';
+    this.worksInPackQuantity = this._ss.CustomerInformation.LikutType === '2';
+    if (this.isNewTask) {
+      this.worksInBothSinglesAndPackQuantity = true;
+      this.worksInSinglesQuantity = false;
+      this.worksInPackQuantity = false;
+      this.LikutType = '0';
     }
   }
 
@@ -816,22 +692,13 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   }
 
   handleUsingRefresh() {
-    if (this.isLikut) {
-      if (this._likut.isMekabel) {
-        this.refreshLikutMekabelSubjects('allProductsDisplay');
-        return;
-      }
-      this.refreshLikutNewRouteSubjects('allProductsDisplay');
-
+    if (this._likut.isMekabel) {
+      this.refreshLikutMekabelSubjects('allProductsDisplay');
       return;
     }
+    this.refreshLikutNewRouteSubjects('allProductsDisplay');
 
-    if (this.isTruckLoading) {
-      this.refreshSubjects('allProductsDisplay', 'truck-loading');
-
-      return;
-    }
-    this.refreshSubjects('allProductsDisplay', 'truck-distribution');
+    return;
   }
 
   // when typing for item we come to this func
@@ -973,89 +840,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     }
   }
 
-  refreshSubjects(type: 'allProductsDisplay', mode: SubAppModes) {
-    const productSearchValue: string = this.productSearch.value.toLowerCase();
-    const len = productSearchValue.length;
-
-    let allProducts: ProductDisplay[] = this.selectedProducts$.value;
-
-    if (!allProducts.length) {
-      if (mode === 'truck-loading') {
-        //@ts-ignore
-        allProducts = this._truckLoading.truckLoadOpened.sub.map((task) => {
-          task.collected = false;
-          return { product: this.allProducts[task.ProductID], truckTask: task };
-        });
-      }
-      if (mode === 'truck-distribution') {
-        // allProducts = this._truckDistribution.truckDistributionOpened.sub.map(task => ({ product: this.allProducts[task.ProductID], truckTask: { ...task, collected: false } }));
-
-        //@ts-ignore
-        allProducts = this._truckDistribution.truckDistributionOpened.sub.map((task) => {
-          task.collected = false;
-          return { product: this.allProducts[task.ProductID], truckTask: task };
-        });
-      }
-    }
-
-    if (len) {
-      const splitValue = productSearchValue.split(' ');
-
-      allProducts = allProducts.map((display) => {
-        // if (!display.product) return display;
-
-        let counter = 0;
-
-        const { Barcode } = display.truckTask || {};
-
-        const barcodeWithoutSpaces = (Barcode || '').replace(/\s/g, '').toLowerCase(),
-          allStrings = typeof barcodeWithoutSpaces === 'string';
-
-        // V8 optimizes this if statement, maybe
-        if (allStrings) {
-          for (let j = 0; j < splitValue.length; j++) {
-            if (barcodeWithoutSpaces && barcodeWithoutSpaces.indexOf(splitValue[j]) > -1) {
-              counter++;
-            }
-          }
-
-          if (counter >= splitValue.length) {
-            console.log(display);
-            display.matchesSearch = true;
-            return display;
-          }
-        }
-        display.matchesSearch = false;
-        return display;
-      });
-    } else {
-      for (const product of allProducts) {
-        product.matchesSearch = false;
-      }
-    }
-
-    if (type === 'allProductsDisplay') {
-      if (this.isTruckLoading || this.isTruckDistribution) {
-        const notOpened = allProducts.filter((prod) => !prod.truckTask.opened);
-        const opened = allProducts.filter((prod) => prod.truckTask.opened);
-        this.selectedProducts$.next([...notOpened, ...opened]);
-
-        const isAnyMatch = allProducts.filter((task) => task.matchesSearch);
-        if (isAnyMatch.length) {
-          this.virtualScroll.scrollToIndex(
-            allProducts.findIndex(
-              (display) =>
-                this.isProductWithTruckLoading(isAnyMatch[0]) &&
-                display.truckTask.Barcode === isAnyMatch[0].truckTask.Barcode
-            )
-          );
-        }
-
-        return;
-      }
-    }
-  }
-
   handlePopupOpen(task: ProductDisplayLikutOrTruck | LikutMekabelDisplay) {
     console.log(task);
     if (this.isProductWithLikutMekabel(task)) {
@@ -1063,13 +847,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       this.handleLikutMekabelPopupOpen(task);
       return;
     }
-    if (
-      (!this._likut.isMelaketAgent &&
-        !this._likut.isCheckerAgentAndCanEdit &&
-        !this.isTruckDistribution) ||
-      !task.product ||
-      this._truckLoading.isNahagAndCantChangeQuantities
-    ) {
+    if ((!this._likut.isMelaketAgent && !this._likut.isCheckerAgentAndCanEdit) || !task.product) {
       return;
     }
 
@@ -1081,9 +859,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       this._likutScan.refreshFilter(task.likut);
       this.currentlyEdittedTaskPreviousCollectedValue = +task.likut.LikutQty;
       this.currentlyEdittedTaskPreviousCollectedPacksValue = +task.likut.LikutPackQty;
-    }
-    if (this.isProductWithTruckLoading(task) && this.isTruckLoading) {
-      task.truckTask.opened = true;
     }
 
     this.form.controls.collected.reset();
@@ -1155,35 +930,20 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     }
     this.handleQuantityIncrementOrDecrement(action, quantity);
 
-    this.getOrSetDisplayTask('set', this.selectedProducts$.value);
-
-    const { collected, collectedPacks, docID, itemID, packs, singles } =
+    const { collected, collectedPacks, packs, singles } =
       this.getCollectedInCurrentlyEdittedProduct();
 
     const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
 
     const mode: Parameters<typeof getLineIdentifier>[0]['mode'] = this.pageMode$.value;
 
-    let identifier = '';
-    // if (this.isProductWithLikut(this.currentlyEdittedTask)) {
-    // 	identifier = getLineIdentifier({ mode: mode as 'likut', task: this.currentlyEdittedTask.likut });
-    // 	this.likutProductDisplayNewRoutes$.next(this.likutProductDisplayNewRoutes$.value);
-    // }
-    // if (this.isProductWithTruckLoading(this.currentlyEdittedTask)) {
-    // 	identifier = getLineIdentifier({ mode: mode as 'truck-loading', task: this.currentlyEdittedTask.truckTask });
-    // }
+    let identifier: string;
 
-    // if (this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
-    // 	identifier = getLineIdentifier({ mode: mode as 'truck-distribution', task: this.currentlyEdittedTask.truckTask });
-    // }
-
-    // if (this.isLikutMekabel) {
     identifier = getLineIdentifier({
       mode: mode as 'likut-mekabel',
       task: this.currentlyEdittedTaskLikutMekabel.likut,
     });
     this.likutMekabelDisplay$.next(this.likutMekabelDisplay$.value);
-    // }
 
     if (
       !this.handleChangeValidityColor({
@@ -1199,7 +959,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     }
 
     // TODO What about collectedPAcks?
-    const { collected: collectedValue, collectedPacks: collectedPacksValue } = this.form.value;
   }
 
   getTotalQuantityOfCurrentlyEdittedTask(): number {
@@ -1285,54 +1044,12 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
     this.form.controls[controlName].setValue(this.currentlyEdittedTaskLikutMekabel.likut[field]);
   }
-
-  resolveTaskQuantityParameters(options: { quantity: 'single' | 'pack' }) {
-    let totalQuantityOrdered = 0,
-      totalQuantityCollected = 0,
-      taskObject = {},
-      taskQuantityProperty = '',
-      taskCollectedProperty = '';
-
-    const { quantity } = options;
-
-    if (this.isProductWithLikut(this.currentlyEdittedTask)) {
-      taskObject = this.currentlyEdittedTask.likut;
-
-      taskQuantityProperty = quantity === 'single' ? 'TeudaQuantity' : 'TeudaPackQuantity';
-      taskCollectedProperty = quantity === 'single' ? 'LikutQty' : 'LikutPackQty';
-    }
-    if (this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
-      taskObject = this.currentlyEdittedTask.truckTask;
-      taskQuantityProperty = quantity === 'single' ? 'Quantity' : 'PackQTY';
-      taskCollectedProperty = quantity === 'single' ? 'PODQuantity' : 'PODPackQTY';
-    }
-
-    if (this.isLikutMekabel) {
-      taskObject = this.currentlyEdittedTaskLikutMekabel.likut;
-      taskQuantityProperty = quantity === 'single' ? 'TeudaQty' : 'TeudaPackQty';
-      taskCollectedProperty = quantity === 'single' ? 'TeudaQtyKabala' : 'TeudaPackQtyKabala';
-    }
-
-    totalQuantityOrdered = taskObject[taskQuantityProperty];
-    totalQuantityCollected = taskObject[taskCollectedProperty];
-
-    return {
-      totalQuantityOrdered,
-      totalQuantityCollected,
-      taskObject,
-      taskQuantityProperty,
-      taskCollectedProperty,
-    };
-  }
-
   handleIfBackspaceOnEmptyInput(e: Event) {
     if (!(e instanceof KeyboardEvent) || ['.', 'Backspace'].includes(e.key)) return;
 
     const inputs = [
       { input: this.collectedInput, control: 'collected' },
       { input: this.collectedPacksInput, control: 'collectedPacks' },
-      // { input: this.priceInput, control: 'price' },
-      // { input: this.discountInput, control: 'discount' },
     ];
 
     inputs.forEach(({ input, control }) => {
@@ -1344,21 +1061,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   }
 
   async handleCheckboxPress(line: ProductDisplay | LikutProductDisplayNewRoute) {
-    if (this.isProductWithTruckLoading(line) && 'truckTask' in line) {
-      if (this._truckLoading.cantCheckLoadingTask) return;
-      // line.truckTask.opened = true;
-      const identifier = getLineIdentifier({ mode: 'truck-loading', task: line.truckTask });
-      this.checkboxState[identifier] = !this.checkboxState[identifier];
-      const notOpened = this.selectedProducts$.value.filter((prod) => !prod.truckTask.opened);
-      const opened = this.selectedProducts$.value.filter((prod) => prod.truckTask.opened);
-      this.selectedProducts$.next([...notOpened, ...opened]);
-      setTimeout(() => {
-        this.virtualScroll.scrollToIndex(0, 'smooth');
-        window.scrollTo({ top: 0 });
-      }, 0);
-      return;
-    }
-
     if (this.isLikut && 'likut' in line) {
       line.opened = true;
       if (!line.product) return;
@@ -1480,19 +1182,16 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   async moveToFinishTask() {
     const subPath = this.pageMode$.value;
 
-    if (!this._likut.isCheckerAgent && !this.isTruckLoading) {
-      // check at least 1 quantity
-      let totalQuantities = 0;
+    if (!this._likut.isCheckerAgent) {
+      let totalQuantities: number;
 
-      if (this.isLikut) {
-        console.log('isLikut');
-        totalQuantities = this._likutScan.getTotalCollectedQuantityForRows(
-          this.likutProductDisplayNewRoutes$.value.map((row) => row.likut)
-        );
-      }
+      console.log('isLikut');
+      totalQuantities = this._likutScan.getTotalCollectedQuantityForRows(
+        this.likutProductDisplayNewRoutes$.value.map((row) => row.likut)
+      );
 
       if (this.isLikutMekabel) {
-        totalQuantities = this._likutScan.getTotalCollectedQuantityForRows(
+        this._likutScan.getTotalCollectedQuantityForRows(
           this.likutMekabelDisplay$.value.map((row) => row.likut)
         );
         console.log(this.likutMekabelDisplay$.value.length);
@@ -1554,7 +1253,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
     let uncheckedItem = Object.entries(this.checkboxState).find(([_, state]) => !state);
 
-    let array: (LikutSubSQL | TruckLoadingSubSQL)[];
+    let array: LikutSubSQL[];
 
     if (this.isLikut) {
       array = this._likut.likutOpenedNewRoutesState.sub.filter(
@@ -1565,16 +1264,12 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       );
     }
 
-    if (this.isTruckLoading) {
-      array = this._truckLoading.truckLoadOpened.sub;
-    }
-
     if (
       uncheckedItem ||
       !Object.entries(this.checkboxState).length ||
       Object.entries(this.checkboxState).length !== array.length
     ) {
-      if (this.isLikut && !this.isLocal) {
+      if (!this.isLocal) {
         alert(this._text.store.cantFinishAlert);
         if (uncheckedItem) {
           this.virtualScroll.scrollToIndex(
@@ -1584,29 +1279,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
           );
         }
         return;
-      }
-
-      if (this.isTruckLoading) {
-        const passwordInput = prompt(this._text.store.passwordPrompt);
-        let neededPassword = '';
-
-        try {
-          const { Address, City, ClientID } = Object.values(
-            this._truckLoading.truckLoadOpened.task.teudot
-          )[0];
-
-          neededPassword = await this._util.getPasswordPIN({
-            AgentID: Address + City,
-            CompanyNumber: ClientID,
-          });
-        } catch (error) {
-          neededPassword = '';
-        }
-
-        if (passwordInput !== neededPassword) {
-          alert(this._text.store.wrongPassword);
-          return;
-        }
       }
     }
 
@@ -1619,117 +1291,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
   handleBarcodePopupOpen() {
     this.isBarcodePopupOpen$.next(true);
-
-    setTimeout(() => {
-      try {
-        if (this.videoElement && this.videoElement.nativeElement) {
-          this.video = this.videoElement.nativeElement;
-        } else {
-          alert('no video element');
-          throw new Error();
-        }
-        if (!window.BarcodeDetector) {
-          alert(this._text.store.barcodeError.unsupported);
-          throw new Error();
-        }
-
-        if (!navigator.mediaDevices || !('getUserMedia' in navigator.mediaDevices)) {
-          alert('אין גישה למצלמה');
-          throw new Error();
-        }
-      } catch (error) {
-        this.handleBarcodePopupClose();
-        return;
-      }
-
-      const constraints: MediaStreamConstraints = {
-        video: { facingMode: { exact: 'environment' } },
-        audio: false,
-      };
-
-      navigator.mediaDevices
-        .getUserMedia(constraints)
-        .then(async (stream) => {
-          this.video.srcObject = stream;
-          this.video.play();
-
-          this.mediaStream = stream;
-
-          const formats: SupportedFormats[] = ['code_39', 'codabar', 'ean_13', 'code_128'];
-
-          const barcodeFormatsDetect = new window.BarcodeDetector({ formats });
-
-          if (!barcodeFormatsDetect) {
-            alert(this._text.store.barcodeError.unsupported);
-            return;
-          }
-
-          const barcodeDetector = new window.BarcodeDetector({ formats });
-
-          const detectCode = async () => {
-            if (!('detect' in barcodeDetector) || !this.video || this.video.paused) {
-              return;
-            }
-
-            if (this.detectedCode?.length) {
-              return;
-            }
-
-            try {
-              const codes = await barcodeDetector.detect(this.video);
-              if (!codes?.length) return;
-
-              for (const barcode of codes) {
-                this.productSearch.reset();
-                this.addProductFormControl.reset();
-                if (
-                  this.isAddNewProductForChangeWarehousePopupShown$.value &&
-                  !this.detectedCode?.length
-                ) {
-                  const prod = this.allProductsForAddNewProductPopup.find(
-                    (prod) => prod.ItemBarcode === barcode.rawValue
-                  );
-                  if (prod) {
-                    this.addProductFormControl.reset();
-                    this.detectedCode = barcode.rawValue;
-
-                    if (this.isNewTask) {
-                      console.log(this.isNewTask);
-                      const display = this.handleAddNewProductToTaskForMekabel(prod);
-                      this.handleAddSelectedProductForMekabel(display);
-                    } else {
-                      const display = this.handleAddNewProductToTaskForMelaket(prod);
-                      this.handleAddSelectedProductForMelaket(display);
-                    }
-
-                    this.refreshBarcodeDefinitions();
-                    this.handleBarcodePopupClose();
-
-                    return;
-                  }
-                  this.openSnackbarForNoBarcode(barcode.rawValue);
-                  return;
-                }
-                if (!this.detectedCode?.length) {
-                  this.handleScrollToProductIfExist(barcode.rawValue);
-                }
-                this.detectedCode = barcode.rawValue;
-              }
-            } catch (error) {
-              console.error(error);
-            }
-
-            this.handleBarcodePopupClose();
-          };
-
-          this.intervalID = setInterval(detectCode, 200);
-        })
-        .catch(() => {
-          this.supportsVideo = false;
-          alert(this._text.store.barcodeError.needsCameraAccess);
-          this.handleBarcodePopupClose();
-        });
-    }, 0);
   }
 
   handleBarcodePopupClose() {
@@ -1762,18 +1323,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
   async handleMelaketGoBack(destination: 'back' | 'home' = 'back') {
     try {
-      try {
-        await this.handleChangeOpenedBy();
-      } catch (error) {
-        if (!this.isTruckDistribution) throw error;
-      }
-      if (this.isTruckLoading) {
-        this._truckLoading.resetTruckLoadingState();
-      }
+      await this.handleChangeOpenedBy();
 
-      if (this.isTruckDistribution) {
-        this._truckDistribution.resetTruckDistributionState();
-      }
       if (this.isLikut) {
         this._likut.resetLikutState();
       }
@@ -1789,22 +1340,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       alert(this._text.store.taskConnectionError);
     }
   }
-
-  handleDeveloperCheckAll() {
-    if (this._likut.isCheckerAgent) {
-      this.checkboxState = this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => {
-        const identifier = getLineIdentifier({ mode: 'likut', task: c });
-        p[identifier] = true;
-
-        return p;
-      }, {});
-      return;
-    }
-    for (const product in this.checkboxState) {
-      this.checkboxState[product] = true;
-    }
-  }
-
   async handleChangeOpenedBy(): Promise<void> {
     if (this.isLikutMekabel || this.isDevelopment) return;
     if (this.isLikut) {
@@ -1828,44 +1363,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
           });
       });
     }
-    if (this.isTruckDistribution) {
-      return await new Promise((resolve, reject) => {
-        const DocNum = [
-          ...new Set(this._truckDistribution.truckDistributionOpened.sub.map((sub) => sub.DocNum)),
-        ];
-        this._truckDistribution
-          .markTaskAsOpenedByAgent({ DocNum, OpenedBy: null })
-          .pipe(takeUntil(this.destroy$))
-          .subscribe({
-            next: (res) => {
-              if (typeof res === 'string') {
-                return reject();
-              }
-              resolve();
-            },
-            error: () => {
-              reject();
-            },
-          });
-      });
-    }
-    return await new Promise((resolve, reject) => {
-      const DocNum = [...new Set(this._truckLoading.truckLoadOpened.sub.map((sub) => sub.DocNum))];
-      this._truckLoading
-        .markTaskAsOpenedByAgent({ DocNum, OpenedBy: null })
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-          next: (res) => {
-            if (typeof res === 'string') {
-              return reject();
-            }
-            resolve();
-          },
-          error: () => {
-            reject();
-          },
-        });
-    });
   }
 
   setupFormInteractivity() {
@@ -1925,22 +1422,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
           });
         }
 
-        if (this.isProductWithTruckLoading(this.currentlyEdittedTask)) {
-          const modeTyped = 'truck-loading';
-          lineIdentifier = getLineIdentifier({
-            mode: modeTyped,
-            task: this.currentlyEdittedTask.truckTask,
-          });
-        }
-
-        if (this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
-          const modeTyped = 'truck-distribution';
-          lineIdentifier = getLineIdentifier({
-            mode: modeTyped,
-            task: this.currentlyEdittedTask.truckTask,
-          });
-        }
-
         if (this.isLikutMekabel) {
           const modeTyped = 'likut-mekabel';
           lineIdentifier = getLineIdentifier({
@@ -1957,10 +1438,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
           singles,
           totalQuantity,
         });
-
-        if (this.isTruckDistribution) {
-          this.getOrSetDisplayTask('set', this.selectedProducts$.value);
-        }
       },
     });
     this.form.controls.collectedPacks.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
@@ -2001,8 +1478,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
         this.syncTaskQuantityWithForm({ quantity: 'pack' });
 
-        const { itemID, collected, collectedPacks, docID } =
-          this.getCollectedInCurrentlyEdittedProduct();
+        const { collected, collectedPacks } = this.getCollectedInCurrentlyEdittedProduct();
         const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
 
         let lineIdentifier = '';
@@ -2012,22 +1488,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
           lineIdentifier = getLineIdentifier({
             mode: modeTyped,
             task: this.currentlyEdittedTask.likut,
-          });
-        }
-
-        if (this.isProductWithTruckLoading(this.currentlyEdittedTask)) {
-          const modeTyped = 'truck-loading';
-          lineIdentifier = getLineIdentifier({
-            mode: modeTyped,
-            task: this.currentlyEdittedTask.truckTask,
-          });
-        }
-
-        if (this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
-          const modeTyped = 'truck-distribution';
-          lineIdentifier = getLineIdentifier({
-            mode: modeTyped,
-            task: this.currentlyEdittedTask.truckTask,
           });
         }
 
@@ -2047,10 +1507,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
           singles,
           totalQuantity,
         });
-
-        if (this.isTruckDistribution) {
-          this.getOrSetDisplayTask('set', this.selectedProducts$.value);
-        }
       },
     });
     this.form.controls.price.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
@@ -2166,12 +1622,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       this.handleUsingRefresh();
     });
 
-    if (this.isTruckDistribution) {
-      this.selectedProducts$.pipe(takeUntil(this.destroy$)).subscribe((val) => {
-        this.getOrSetDisplayTask('set', val);
-      });
-    }
-
     if (this.isNewTask || this.canAddNewItemsAsMelaket) {
       this.addProductSearch$ = this.addProductFormControl.valueChanges.pipe(
         startWith(''),
@@ -2197,9 +1647,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
         this._change.detectChanges();
         return;
       }
-      if (this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
-        this.currentlyEdittedTask.truckTask.PODQuantity = +this.form.controls.collected.value;
-      }
 
       if (this.isLikutMekabel) {
         this.currentlyEdittedTaskLikutMekabel.likut.TeudaQtyKabala =
@@ -2214,83 +1661,12 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
             +this.form.controls.collectedPacks.value;
         return;
       }
-      if (this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
-        this.currentlyEdittedTask.truckTask.PODPackQTY = +this.form.controls.collectedPacks.value;
-      }
 
       if (this.isLikutMekabel) {
         this.currentlyEdittedTaskLikutMekabel.likut.TeudaPackQtyKabala =
           +this.form.controls.collectedPacks.value;
       }
     }
-  }
-
-  handleScrollToProductIfExist(productBarcode: string) {
-    let productIndex = this.selectedProducts$.value.findIndex(
-      (task) => task.truckTask.Barcode === productBarcode
-    );
-
-    if (this.isLikut) {
-      productIndex = this.likutProductDisplayNewRoutes$.value.findIndex(
-        (product) => product.product?.ItemBarcode === productBarcode
-      );
-    }
-
-    if (this.isLikutMekabel) {
-      productIndex = this.likutMekabelDisplay$.value.findIndex(
-        (product) => product.likut.Barcode === productBarcode
-      );
-    }
-
-    if (productIndex > -1) {
-      this.virtualScroll.scrollToIndex(productIndex, 'smooth');
-
-      if (
-        (this.isTruckLoading || this.isTruckDistribution) &&
-        this._truckLoading.checkAfterScanner
-      ) {
-        const line = this.selectedProducts$.value[productIndex];
-        if (this.isProductWithTruckLoading(line)) {
-          const identifier = getLineIdentifier({ mode: 'truck-loading', task: line.truckTask });
-          this.checkboxState[identifier] = true;
-        }
-        return;
-      }
-
-      if (this.isLikut && this._ss.CustomerInformation.LikutSearch === '1') {
-        if (this.isLikutMekabel) {
-          const prod = this.likutMekabelDisplay$.value[productIndex];
-          if (!prod) return;
-          const likut = this._likut.likutMekabelOpenedState.main.rows.find(
-            (line) => line.ProductId === prod.likut.ProductId
-          );
-          if (likut) {
-            likut.TeudaQtyKabala = likut.TeudaQty;
-            likut.TeudaPackQtyKabala = likut.TeudaPackQty;
-            const identifier = getLineIdentifier({ mode: 'likut-mekabel', task: likut });
-            this.checkboxState[identifier] = true;
-          }
-          return;
-        }
-        const prod = this.likutProductDisplayNewRoutes$.value[productIndex];
-
-        if (!prod) return;
-
-        const likut = this._likut.likutOpenedNewRoutesState.sub.find(
-          (line) => line.ProductId === prod.product.ProductId
-        );
-
-        if (likut) {
-          likut.LikutQty = likut.TeudaQuantity;
-          likut.LikutPackQty = likut.TeudaPackQuantity;
-          const identifier = getLineIdentifier({ mode: 'likut', task: likut });
-          this.checkboxState[identifier] = true;
-        }
-      }
-      return;
-    }
-
-    this.openSnackbarForNoBarcode(productBarcode);
   }
 
   openSnackbarForNoBarcode(barcode: string) {
@@ -2309,36 +1685,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   }
 
   populateValidQuantitiesState() {
-    if (this.isTruckLoading) return;
-
-    // console.log('i am here');
-
-    if (this.isTruckDistribution) {
-      this.validQuantitiesState = this._truckDistribution.truckDistributionOpened.sub.reduce(
-        (p, c) => {
-          let isQuantityCollected = false;
-          if (this.worksInBothSinglesAndPackQuantity) {
-            isQuantityCollected = c.Quantity === c.PODQuantity && c.PackQTY === c.PODPackQTY;
-          }
-          if (this.worksInPackQuantity) {
-            isQuantityCollected = c.PackQTY === c.PODPackQTY;
-          }
-          if (this.worksInSinglesQuantity) {
-            isQuantityCollected = c.Quantity === c.PODQuantity;
-          }
-
-          const identifier = getLineIdentifier({ mode: 'truck-distribution', task: c });
-
-          p[identifier] = isQuantityCollected;
-
-          return p;
-        },
-        {}
-      );
-
-      return;
-    }
-
     if (this.isLikutMekabel) {
       this.validQuantitiesState = this._likut.likutMekabelOpenedState.main.rows.reduce((p, c) => {
         const packs = c.TeudaPackQty === c.TeudaPackQtyKabala,
@@ -2388,7 +1734,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
     if (this.isLikut && !relevantProducts.length) {
       relevantProducts = this.likutProductDisplayNewRoutes$.value.filter((f) => f.matchesSearch);
-      // handle likutmekabel
     }
 
     if (relevantProducts.length === 1) {
@@ -2412,28 +1757,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
           likut.LikutPackQty = likut.TeudaPackQuantity;
         }
       }
-      if (this.isProductWithTruckDistribution(prod)) {
-        const truck = this._truckDistribution.truckDistributionOpened.sub.find(
-          (opened) => opened.Barcode === prod.truckTask.Barcode
-        );
-        if (truck && this._truckLoading.checkAfterScanner) {
-          const identifier = getLineIdentifier({ mode: 'truck-distribution', task: truck });
-          this.checkboxState[identifier] = true;
-          prod.truckTask.opened = true;
-        }
-        return;
-      }
-      if (this.isProductWithTruckLoading(prod)) {
-        const truck = this._truckLoading.truckLoadOpened.sub.find(
-          (opened) => opened.Barcode === prod.truckTask.Barcode
-        );
-        if (truck && this._truckLoading.checkAfterScanner) {
-          const identifier = getLineIdentifier({ mode: 'truck-loading', task: truck });
-          this.checkboxState[identifier] = true;
-          prod.truckTask.opened = true;
-          this.productSearch.reset();
-        }
-      }
     }
   }
 
@@ -2455,15 +1778,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       };
     }
 
-    if (
-      this.isProductWithTruckDistribution(this.currentlyEdittedTask) ||
-      this.isProductWithTruckLoading(this.currentlyEdittedTask)
-    ) {
-      return {
-        singles: this.currentlyEdittedTask.truckTask.Quantity,
-        packs: this.currentlyEdittedTask.truckTask.PackQTY,
-      };
-    }
     return { singles, packs };
   }
 
@@ -2513,20 +1827,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       return { singles, packs, itemID, collected, collectedPacks, docID };
     }
 
-    if (this.isProductWithTruckDistribution(this.currentlyEdittedTask)) {
-      itemID = this.currentlyEdittedTask.truckTask.ProductID;
-      collected = this.currentlyEdittedTask.truckTask.PODQuantity;
-      collectedPacks = this.currentlyEdittedTask.truckTask.PODPackQTY;
-      docID = this.currentlyEdittedTask.truckTask.DocNum;
-    }
-
-    if (this.isProductWithTruckLoading(this.currentlyEdittedTask)) {
-      itemID = this.currentlyEdittedTask.truckTask.ProductID;
-      collected = this.currentlyEdittedTask.truckTask.Quantity;
-      collectedPacks = this.currentlyEdittedTask.truckTask.PackQTY;
-      docID = this.currentlyEdittedTask.truckTask.DocNum;
-    }
-
     if (this.isLikutMekabel) {
       itemID = this.currentlyEdittedTaskLikutMekabel.likut.ProductId;
       collected = this.currentlyEdittedTaskLikutMekabel.likut.TeudaQtyKabala;
@@ -2540,47 +1840,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   enforceMaxTextLength(e: Event, mode: 'eiturTo' | 'remark' | 'eiturFrom') {
     if (e instanceof KeyboardEvent && e.target instanceof HTMLTextAreaElement) {
       this.form.controls[mode].reset(e.target.value.slice(0, 100));
-    }
-  }
-
-  getOrSetDisplayTask(mode: 'get'): void;
-  getOrSetDisplayTask(mode: 'set', newValue: ProductDisplay[]): void;
-  getOrSetDisplayTask(mode: 'get' | 'set', newValue = this.selectedProducts$.value): void {
-    if (!this.isTruckDistribution) return;
-    let key = '',
-      clientid = '',
-      address = '',
-      status = '';
-    if (this._truckDistribution.truckDistributionOpened.task) {
-      ({ clientid, address, status } = this._truckDistribution.truckDistributionOpened.task);
-      key = `Task-${clientid},${status},${address}`;
-    }
-    // if (mode === 'get') {
-    // 	if (!key || !clientid || !address || !status) return;
-    // 	const stored = localStorage.getItem(key);
-    // 	if (stored) {
-    // 		const parsed: { sub: ProductDisplay[]; main: TruckDistributionTaskDisplayExtended; finishOptions?: { signature: string } } = JSON.parse(decompress(stored));
-    // 		if (parsed?.sub?.length && this.pageMode$.value.includes('truck')) {
-    // 			console.log(parsed);
-    // 			this.productDisplay$.next(parsed.sub);
-    // 			this.taskID = parsed.main.taskID;
-    // if (this.isTruckDistribution) {
-    // 	this._truckDistribution.truckDistributionOpened.sub = parsed.sub.map(task => task.truckTask as TruckDistributionSubOpened);
-    // 	if (parsed.finishOptions?.signature) {
-    // 		this._truckDistribution.truckDistributionOpened.finishOptions = parsed.finishOptions;
-    // 	}
-    // }
-    // 		}
-    // 	}
-    // }
-    if (mode === 'set') {
-      this._truckDistribution.truckDistributionOpened.sub = newValue.map(
-        (task) => task.truckTask as TruckDistributionSubOpened
-      );
-      // const main = this._truckDistribution.truckDistributionOpened.task;
-      // const finishOptions = this._truckDistribution.truckDistributionOpened.finishOptions;
-      // const stringified = compress(JSON.stringify({ sub, main, finishOptions }));
-      // localStorage.setItem(key, stringified);
     }
   }
 
@@ -2852,7 +2111,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
                 .subscribe(async (result) => {
                   if (!result) return resolve();
 
-                  const { definition, likutRow } = result;
+                  const { definition } = result;
                   console.log(123);
                   const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({
                     barcode: barcodeScan,
@@ -3077,17 +2336,5 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     console.log(product);
     if (!product) return false;
     return 'likut' in product;
-  }
-  isProductWithTruckLoading(
-    product: ProductDisplay | LikutProductDisplayNewRoute | LikutMekabelDisplay
-  ): product is ProductDisplayBase & { truckTask: TruckLoadingSubOpened & Opened } {
-    if (!product) return false;
-    return 'truckTask' in product;
-  }
-  isProductWithTruckDistribution(
-    product: ProductDisplay | LikutProductDisplayNewRoute | LikutMekabelDisplay
-  ): product is ProductDisplayBase & { truckTask: TruckDistributionSubOpened & Opened } {
-    if (!product) return false;
-    return 'truckTask' in product && 'PODQuantity' in product.truckTask;
   }
 }
