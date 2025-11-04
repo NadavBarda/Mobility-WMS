@@ -399,7 +399,7 @@
     <div class="product-detail-popup popup__content" [attr.data-row]="'normalPopup'">
       <div class="popup__close" (click)="handlePopupClose()"></div>
       <div>sssss</div>
-      <ng-conatiner [ngSwitch]="LikutType" *ngIf="isProductWithLikut(currentlyEdittedTask)">
+      <ng-conatiner [ngSwitch]="LikutType" *ngIf="isProductWithLikut(currentlyEditedTask)">
         <div class="product-detail__wrapper">
           <div class="product-detail__item">
             <div>aaa</div>
@@ -407,12 +407,12 @@
               <div
                 class="filter-sort__row filter-sort__row_double content-button"
                 style="background: var(--invalid-color); color: var(--secondary-color)"
-                *ngIf="currentlyEdittedTask.likut.LStatus === LStatuses.manuallyAdded"
+                *ngIf="currentlyEditedTask.likut.LStatus === LStatuses.manuallyAdded"
               >
                 <div
                   class="filter-sort__row-block"
                   style="margin: 0"
-                  (click)="melaketProductToBeDeleted$.next(currentlyEdittedTask)"
+                  (click)="melaketProductToBeDeleted$.next(currentlyEditedTask)"
                 >
                   <span class="filter-sort__row-name">מחק פריט</span>
                 </div>
@@ -420,13 +420,13 @@
               {{ _text.store.quantityUpdateTitle }}
             </h1>
             <h1 class="order-gray__title_bold text-align-center">
-              {{ currentlyEdittedTask.product.Product_Name }}
+              {{ currentlyEditedTask.product.Product_Name }}
             </h1>
             <h1
               class="order-gray__title_bold text-align-center"
-              *ngIf="currentlyEdittedTask.likut.TeudaItemRemark"
+              *ngIf="currentlyEditedTask.likut.TeudaItemRemark"
             >
-              {{ currentlyEdittedTask.likut.TeudaItemRemark }}
+              {{ currentlyEditedTask.likut.TeudaItemRemark }}
             </h1>
             <!-- <h1 class="order-gray__title_bold text-align-center" *ngIf="currentlyEdittedTask.likut.LikutExtra1 && currentlyEdittedTask.likut.LikutExtra1 !== '0'">
 						{{ currentlyEdittedTask.likut.LikutExtra1 }}
@@ -435,26 +435,26 @@
               style="display: flex; margin-bottom: 16px"
               [ngStyle]="{
                 justifyContent:
-                  currentlyEdittedTask.likut.LStatus === LStatuses.manuallyAdded
+                  currentlyEditedTask.likut.LStatus === LStatuses.manuallyAdded
                     ? 'space-evenly'
                     : 'space-between'
               }"
             >
               <div
                 class="product-detail-popup-column"
-                *ngIf="currentlyEdittedTask.likut.LStatus !== LStatuses.manuallyAdded"
+                *ngIf="currentlyEditedTask.likut.LStatus !== LStatuses.manuallyAdded"
               >
                 <div class="filter-sort__row justify-align-center">
                   {{ _text.store.quantityOrdered[LikutType] }}
                 </div>
                 <h3 *ngSwitchCase="'0'">
-                  {{ currentlyEdittedTask.likut.TeudaQuantity | number : '1.0-3' }}
+                  {{ currentlyEditedTask.likut.TeudaQuantity | number : '1.0-3' }}
                 </h3>
                 <h3 *ngSwitchCase="'1'">
-                  {{ currentlyEdittedTask.likut.TeudaQuantity | number : '1.0-3' }}
+                  {{ currentlyEditedTask.likut.TeudaQuantity | number : '1.0-3' }}
                 </h3>
                 <h3 *ngSwitchCase="'2'">
-                  {{ currentlyEdittedTask.likut.TeudaPackQuantity | number : '1.0-3' }}
+                  {{ currentlyEditedTask.likut.TeudaPackQuantity | number : '1.0-3' }}
                 </h3>
               </div>
 
@@ -471,7 +471,7 @@
                     <ng-container
                       *ngIf="
                         !checkboxState[
-                          lineIdentifier({ mode: 'likut', task: currentlyEdittedTask.likut })
+                          lineIdentifier({ mode: 'likut', task: currentlyEditedTask.likut })
                         ] || !this.isMelaket;
                         else collectedCheckboxTicked
                       "
@@ -493,13 +493,13 @@
                         (keyup)="handleIfBackspaceOnEmptyInput($event)"
                         #collected
                         *ngIf="LikutType !== '2'; else collectedPacksInput"
-                        [placeholder]="currentlyEdittedTask.likut.LikutQty || 0"
+                        [placeholder]="currentlyEditedTask.likut.LikutQty || 0"
                         [ngClass]="{
                           'product-detail-popup-column-quantity-equal':
                             validQuantitiesState[
-                              currentlyEdittedTask.likut.ProductId +
+                              currentlyEditedTask.likut.ProductId +
                                 ' - ' +
-                                currentlyEdittedTask.likut.TeudaNum
+                                currentlyEditedTask.likut.TeudaNum
                             ]
                         }"
                       />
@@ -510,13 +510,13 @@
                           inputmode="numeric"
                           (keyup)="handleIfBackspaceOnEmptyInput($event)"
                           #collectedPacks
-                          [placeholder]="currentlyEdittedTask.likut.LikutPackQty || 0"
+                          [placeholder]="currentlyEditedTask.likut.LikutPackQty || 0"
                           [ngClass]="{
                             'product-detail-popup-column-quantity-equal':
                               validQuantitiesState[
-                                currentlyEdittedTask.likut.ProductId +
+                                currentlyEditedTask.likut.ProductId +
                                   ' - ' +
-                                  currentlyEdittedTask.likut.TeudaNum
+                                  currentlyEditedTask.likut.TeudaNum
                               ]
                           }"
                         />
@@ -538,8 +538,8 @@
                         class="product-detail-popup-column-quantity"
                         [placeholder]="
                           LikutType !== '2'
-                            ? currentlyEdittedTask.likut.LikutQty || 0
-                            : currentlyEdittedTask.likut.LikutPackQty || 0
+                            ? currentlyEditedTask.likut.LikutQty || 0
+                            : currentlyEditedTask.likut.LikutPackQty || 0
                         "
                       />
                     </ng-template>
@@ -549,8 +549,8 @@
                   <ng-container *ngIf="_likutScan.likutBarcodeScans$ | async as totalsScan">
                     <span *ngIf="totalsScan" class="total-quantities"
                       >({{
-                        (currentlyEdittedTask.likut.LikutQty || 0) +
-                          (totalsScan | likutScan : 'weight' : currentlyEdittedTask)
+                        (currentlyEditedTask.likut.LikutQty || 0) +
+                          (totalsScan | likutScan : 'weight' : currentlyEditedTask)
                           | number : '1.0-3'
                       }})</span
                     >
@@ -562,7 +562,7 @@
               style="display: flex"
               [ngStyle]="{
                 justifyContent:
-                  currentlyEdittedTask.likut.LStatus === LStatuses.manuallyAdded
+                  currentlyEditedTask.likut.LStatus === LStatuses.manuallyAdded
                     ? 'space-evenly'
                     : 'space-between'
               }"
@@ -570,13 +570,13 @@
             >
               <div
                 class="product-detail-popup-column text-align-center"
-                *ngIf="currentlyEdittedTask.likut.LStatus !== LStatuses.manuallyAdded"
+                *ngIf="currentlyEditedTask.likut.LStatus !== LStatuses.manuallyAdded"
               >
                 <div class="filter-sort__row justify-align-center">
                   {{ _text.store.quantityOrdered['0-2'] }}
                 </div>
 
-                <h3>{{ currentlyEdittedTask.likut.TeudaPackQuantity | number : '1.0-3' }}</h3>
+                <h3>{{ currentlyEditedTask.likut.TeudaPackQuantity | number : '1.0-3' }}</h3>
               </div>
 
               <div class="product-detail-popup-column">
@@ -592,7 +592,7 @@
                     <ng-container
                       *ngIf="
                         !checkboxState[
-                          lineIdentifier({ mode: 'likut', task: currentlyEdittedTask.likut })
+                          lineIdentifier({ mode: 'likut', task: currentlyEditedTask.likut })
                         ] || !this.isMelaket;
                         else collectedPacksCheckboxTicked
                       "
@@ -608,13 +608,13 @@
                         inputmode="numeric"
                         (keyup)="handleIfBackspaceOnEmptyInput($event)"
                         #collectedPacks
-                        [placeholder]="currentlyEdittedTask.likut.LikutPackQty || 0"
+                        [placeholder]="currentlyEditedTask.likut.LikutPackQty || 0"
                         [ngClass]="{
                           'product-detail-popup-column-quantity-equal':
                             validQuantitiesState[
-                              currentlyEdittedTask.likut.ProductId +
+                              currentlyEditedTask.likut.ProductId +
                                 ' - ' +
-                                currentlyEdittedTask.likut.TeudaNum
+                                currentlyEditedTask.likut.TeudaNum
                             ]
                         }"
                       />
@@ -628,7 +628,7 @@
                       <input
                         readonly
                         class="product-detail-popup-column-quantity"
-                        [placeholder]="currentlyEdittedTask.likut.LikutPackQty || 0"
+                        [placeholder]="currentlyEditedTask.likut.LikutPackQty || 0"
                       />
                     </ng-template>
                   </form>
@@ -644,7 +644,7 @@
                   {{ _text.store.quantityOrdered['0-3'] }}
                 </div>
 
-                <h3>{{ currentlyEdittedTask.likut.TeudaPrice | number : '1.0-3' }}</h3>
+                <h3>{{ currentlyEditedTask.likut.TeudaPrice | number : '1.0-3' }}</h3>
               </div>
 
               <div class="product-detail-popup-column">
@@ -663,7 +663,7 @@
                       inputmode="numeric"
                       (keyup)="handleIfBackspaceOnEmptyInput($event)"
                       #price
-                      [placeholder]="currentlyEdittedTask.likut.LikutPrice || 0"
+                      [placeholder]="currentlyEditedTask.likut.LikutPrice || 0"
                     />
                   </form>
                 </div>
@@ -674,14 +674,14 @@
               style="margin-top: 10px"
               *ngIf="
                 isLikutScannerActive &&
-                !checkboxState[lineIdentifier({ mode: 'likut', task: currentlyEdittedTask.likut })]
+                !checkboxState[lineIdentifier({ mode: 'likut', task: currentlyEditedTask.likut })]
               "
             >
               <button
                 mat-raised-button
                 color="primary"
                 *ngIf="shouldUseMultiplierCalculator"
-                (click)="openDialog(currentlyEdittedTask.likut, true)"
+                (click)="openDialog(currentlyEditedTask.likut, true)"
               >
                 משטח
               </button>
@@ -690,7 +690,7 @@
                 mat-raised-button
                 [disabled]="(anyScansForCurrentItem$ | async) === false"
                 color="primary"
-                (click)="_likutScan.handleOpenScanHistoryPopup(currentlyEdittedTask.likut)"
+                (click)="_likutScan.handleOpenScanHistoryPopup(currentlyEditedTask.likut)"
               >
                 סריקות
               </button>
@@ -698,7 +698,7 @@
               <button
                 mat-raised-button
                 color="primary"
-                (click)="openDialog(currentlyEdittedTask.likut, false)"
+                (click)="openDialog(currentlyEditedTask.likut, false)"
               >
                 ידני
               </button>
@@ -722,7 +722,7 @@
       <div class="popup__close" style="background-color: black" (click)="handlePopupClose()"></div>
       <ng-conatiner
         [ngSwitch]="LikutType"
-        *ngIf="isProductWithLikutMekabel(currentlyEdittedTaskLikutMekabel)"
+        *ngIf="isProductWithLikutMekabel(currentlyEditedTaskLikutMekabel)"
       >
         <div class="product-detail__wrapper">
           <div class="product-detail__item">
@@ -738,7 +738,7 @@
                 <div
                   class="filter-sort__row-block"
                   style="margin: 0"
-                  (click)="productToBeDeleted$.next(currentlyEdittedTaskLikutMekabel)"
+                  (click)="productToBeDeleted$.next(currentlyEditedTaskLikutMekabel)"
                 >
                   <span class="filter-sort__row-name">מחק פריט</span>
                 </div>
@@ -746,7 +746,7 @@
               {{ _text.store.quantityUpdateTitle }}
             </h1>
             <h1 class="order-gray__title_bold text-align-center">
-              {{ currentlyEdittedTaskLikutMekabel.likut.ProductName }}
+              {{ currentlyEditedTaskLikutMekabel.likut.ProductName }}
             </h1>
 
             <ng-container *ngIf="!isNewTask; else newTaskQuantitiesBlock">
@@ -756,13 +756,13 @@
                     {{ _text.store.quantityOrdered[LikutType] }}
                   </div>
                   <h3 *ngSwitchCase="'0'">
-                    {{ currentlyEdittedTaskLikutMekabel.likut.TeudaQty | number : '1.0-3' }}
+                    {{ currentlyEditedTaskLikutMekabel.likut.TeudaQty | number : '1.0-3' }}
                   </h3>
                   <h3 *ngSwitchCase="'1'">
-                    {{ currentlyEdittedTaskLikutMekabel.likut.TeudaQty | number : '1.0-3' }}
+                    {{ currentlyEditedTaskLikutMekabel.likut.TeudaQty | number : '1.0-3' }}
                   </h3>
                   <h3 *ngSwitchCase="'2'">
-                    {{ currentlyEdittedTaskLikutMekabel.likut.TeudaPackQty | number : '1.0-3' }}
+                    {{ currentlyEditedTaskLikutMekabel.likut.TeudaPackQty | number : '1.0-3' }}
                   </h3>
                 </div>
                 <div class="product-detail-popup-column relative">
@@ -794,14 +794,14 @@
                           #collected
                           [placeholder]="
                             worksInBothSinglesAndPackQuantity
-                              ? currentlyEdittedTaskLikutMekabel.likut.TeudaQtyKabala || 0
-                              : currentlyEdittedTaskLikutMekabel.likut.TeudaQtyKabala ||
-                                currentlyEdittedTaskLikutMekabel.likut.TeudaPackQtyKabala ||
+                              ? currentlyEditedTaskLikutMekabel.likut.TeudaQtyKabala || 0
+                              : currentlyEditedTaskLikutMekabel.likut.TeudaQtyKabala ||
+                                currentlyEditedTaskLikutMekabel.likut.TeudaPackQtyKabala ||
                                 0
                           "
                           [ngClass]="{
                             'product-detail-popup-column-quantity-equal':
-                              validQuantitiesState[currentlyEdittedTaskLikutMekabel.likut.ProductId]
+                              validQuantitiesState[currentlyEditedTaskLikutMekabel.likut.ProductId]
                           }"
                         />
                         <button
@@ -816,8 +816,8 @@
                           class="product-detail-popup-column-quantity"
                           [placeholder]="
                             LikutType !== '2'
-                              ? currentlyEdittedTaskLikutMekabel.likut.TeudaQtyKabala || 0
-                              : currentlyEdittedTaskLikutMekabel.likut.TeudaPackQtyKabala || 0
+                              ? currentlyEditedTaskLikutMekabel.likut.TeudaQtyKabala || 0
+                              : currentlyEditedTaskLikutMekabel.likut.TeudaPackQtyKabala || 0
                           "
                         />
                       </ng-template>
@@ -827,8 +827,8 @@
                     <ng-container *ngIf="_likutScan.likutBarcodeScans$ | async as totalsScan">
                       <span *ngIf="totalsScan" class="total-quantities"
                         >({{
-                          (currentlyEdittedTaskLikutMekabel.likut.TeudaQtyKabala || 0) +
-                            (totalsScan | likutScan : 'weight' : currentlyEdittedTaskLikutMekabel)
+                          (currentlyEditedTaskLikutMekabel.likut.TeudaQtyKabala || 0) +
+                            (totalsScan | likutScan : 'weight' : currentlyEditedTaskLikutMekabel)
                             | number : '1.0-3'
                         }})</span
                       >
@@ -846,7 +846,7 @@
                   </div>
 
                   <h3>
-                    {{ currentlyEdittedTaskLikutMekabel.likut.TeudaPackQty | number : '1.0-3' }}
+                    {{ currentlyEditedTaskLikutMekabel.likut.TeudaPackQty | number : '1.0-3' }}
                   </h3>
                 </div>
 
@@ -877,10 +877,10 @@
                           inputmode="numeric"
                           (keyup)="handleIfBackspaceOnEmptyInput($event)"
                           #collectedPacks
-                          [placeholder]="currentlyEdittedTaskLikutMekabel.likut.TeudaPackQtyKabala"
+                          [placeholder]="currentlyEditedTaskLikutMekabel.likut.TeudaPackQtyKabala"
                           [ngClass]="{
                             'product-detail-popup-column-quantity-equal':
-                              validQuantitiesState[currentlyEdittedTaskLikutMekabel.likut.ProductId]
+                              validQuantitiesState[currentlyEditedTaskLikutMekabel.likut.ProductId]
                           }"
                         />
                         <button
@@ -894,7 +894,7 @@
                           readonly
                           class="product-detail-popup-column-quantity"
                           [placeholder]="
-                            currentlyEdittedTaskLikutMekabel.likut.TeudaPackQtyKabala || 0
+                            currentlyEditedTaskLikutMekabel.likut.TeudaPackQtyKabala || 0
                           "
                         />
                       </ng-template>
@@ -1001,7 +1001,7 @@
                   appFitHeightToContent
                   #eiturFrom
                   style="width: 100%"
-                  [placeholder]="currentlyEdittedTaskLikutMekabel.likut.EiturFrom || ''"
+                  [placeholder]="currentlyEditedTaskLikutMekabel.likut.EiturFrom || ''"
                 ></textarea>
                 <h1 style="margin: 1rem 0 0" class="order-gray__title_bold text-align-center">
                   יעד איתור
@@ -1014,7 +1014,7 @@
                   appFitHeightToContent
                   #eiturTo
                   style="width: 100%"
-                  [placeholder]="currentlyEdittedTaskLikutMekabel.likut.EiturTo || ''"
+                  [placeholder]="currentlyEditedTaskLikutMekabel.likut.EiturTo || ''"
                 ></textarea>
               </form>
             </div>
@@ -1037,7 +1037,7 @@
                   #remark
                   appFitHeightToContent
                   style="width: 100%"
-                  [placeholder]="currentlyEdittedTaskLikutMekabel.likut.ItemRemark || ''"
+                  [placeholder]="currentlyEditedTaskLikutMekabel.likut.ItemRemark || ''"
                 ></textarea>
               </form>
             </div>
@@ -1048,7 +1048,7 @@
                   mat-raised-button
                   color="primary"
                   *ngIf="shouldUseMultiplierCalculator"
-                  (click)="openDialog(currentlyEdittedTaskLikutMekabel.likut, true)"
+                  (click)="openDialog(currentlyEditedTaskLikutMekabel.likut, true)"
                 >
                   משטח
                 </button>
@@ -1057,7 +1057,7 @@
                   [disabled]="(anyScansForCurrentItem$ | async) === false"
                   color="primary"
                   (click)="
-                    _likutScan.handleOpenScanHistoryPopup(currentlyEdittedTaskLikutMekabel.likut)
+                    _likutScan.handleOpenScanHistoryPopup(currentlyEditedTaskLikutMekabel.likut)
                   "
                 >
                   סריקות
@@ -1066,7 +1066,7 @@
                 <button
                   mat-raised-button
                   color="primary"
-                  (click)="openDialog(currentlyEdittedTaskLikutMekabel.likut, false)"
+                  (click)="openDialog(currentlyEditedTaskLikutMekabel.likut, false)"
                 >
                   ידני
                 </button>

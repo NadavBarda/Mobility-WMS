@@ -631,28 +631,28 @@ export class LikutScanService {
       originalBarcode: barcode,
       needsManualQTY,
     };
-    let rowId: string, teudanum: string;
+    let rowId: string, teudaNum: string;
 
     if (this._likut.likutOpenedNewRoutesState.sub.length) {
       const { TeudaLineNum, TeudaNum } = this.handleGetTeudaLineNumFromOpenedTaskLikutSub(scanItem);
       rowId = TeudaLineNum;
-      teudanum = TeudaNum;
+      teudaNum = TeudaNum;
     }
 
     if (this._likut.likutMekabelOpenedState.main.rows.length) {
       const { TeudaLineNum, TeudaNum } =
         this.handleGetTeudaLineNumFromOpenedTaskLikutSubKabala(scanItem);
       rowId = TeudaLineNum;
-      teudanum = TeudaNum;
-      console.log(rowId, teudanum);
+      teudaNum = TeudaNum;
+      console.log(rowId, teudaNum);
     }
 
     if (this._likut.likutWarehouseMove.main.rows.length) {
-      rowId = this._likut.likutWarehouseMove.main.rows[0].TeudaLineNum;
-      teudanum = this._likut.likutWarehouseMove.main.rows[0].TeudaNum;
+      rowId = this._likut.likutWarehouseMove.main.rows[0].TeudaLineNum.toString();
+      teudaNum = this._likut.likutWarehouseMove.main.rows[0].TeudaNum;
     }
 
-    if (!rowId || !teudanum) {
+    if (!rowId || !teudaNum) {
       throw new ValidationError('no rowId or teudanum found');
     }
 
@@ -661,7 +661,7 @@ export class LikutScanService {
         (product) => String(product.TeudaLineNum) === String(rowId)
       )?.Eitur || null;
 
-    return { ...scanItem, rowId, eitur, teudanum };
+    return { ...scanItem, rowId, eitur, teudanum: teudaNum };
   }
 
   validatePackageIDDuplication(scanItem: LikutBarcodeScanItem): void {

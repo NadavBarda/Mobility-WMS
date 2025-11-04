@@ -558,3 +558,31 @@ export type ProductsMinimumQuantity = {
   QuantityType: string;
   Behavior: string;
 };
+
+export type NewWarehouseMoveLikutRow = {
+  Barcode: string;
+  MoveId: string;
+  ProductId: string;
+  TeudaNum: string;
+  Extra1: string;
+  Extra2: string;
+  LineNum: number;
+  MoveNum: string;
+  Price: number;
+  ProductName: string;
+  TeudaLineNum: number;
+  TeudaType: number;
+  WarehouseFromID: string;
+  WarehouseToID: string;
+  QTY: string;
+  PackQTY: string;
+  Status: string;
+  EiturFrom: string;
+  EiturTo: string;
+};
+
+export type NewLikutMekabelDisplay = {
+  opened: boolean;
+  likut: NewWarehouseMoveLikutRow;
+  taskIdentifier: string;
+};

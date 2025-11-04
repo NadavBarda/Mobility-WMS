@@ -7,6 +7,7 @@ import SignaturePad from 'signature_pad';
 import { LikutTaskScanHistoryComponent } from '../components/likut-task/likut-task-scan-history/likut-task-scan-history.component';
 import { LikutProductDisplayNewRoute } from '../components/likut-task/likut-task.component';
 import {
+  ILikutWarehouseMove,
   LikutAssignmentUpdateLineNum,
   LikutConcentratedLine,
   LikutDisplayMain,
@@ -98,7 +99,7 @@ export class LikutService {
   private dialog = inject(MatDialog);
   private fb = inject(FormBuilder);
 
-  likutWarehouseMove = {
+  likutWarehouseMove: ILikutWarehouseMove = {
     main: {
       MoveNum: '',
       clientName: '',
@@ -112,19 +113,6 @@ export class LikutService {
       refrenceNumber: '',
       rows: [],
     },
-    // sub: {
-    // 	MoveId: '', //should get the id from the main
-    // 	LineNum: '',
-    // 	MoveNum: '',
-    // 	DocType: '',
-    // 	QTY: '',
-    // 	PackOTY: '',
-    // 	WarehouseFronID: '',
-    // 	WerehouseToID: '',
-    // 	EiturFrom: '',
-    // 	EiturTo: '',
-    // 	Count: '',
-    // },
   };
   constructor() {
     this.handleLikutInit();
@@ -1269,6 +1257,7 @@ export class LikutService {
         WarehouseID: result.warehouse.WarehouseId,
         DocType: { ...DEFAULT_DOCTYPE_MOVE },
         refrenceNumber: `${new Date().getTime().toString()}000${this._ss.AgentIdConnected}`,
+        rows: [],
       },
       // sub: this.likutWarehouseMove.sub,
     };
