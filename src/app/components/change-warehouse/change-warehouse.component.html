@@ -40,7 +40,7 @@
             />
             <button
               class="header__clear-icon header__barcode-icon"
-              (click)="handleBarcodePopupOpen()"
+              (click)="isBarcodePopupOpen$.next(true)"
             ></button>
             <button class="header__clear-icon" (click)="SearchClear()"></button>
             <span class="search-info">
@@ -141,7 +141,7 @@
               *cdkVirtualFor="let line of likutMekabelDisplay$ | async; let i = index"
             >
               <img
-                [src]="line.product?.ItemPicName || '' | custImage"
+                [src]="line.likut.product?.ItemPicName || '' | custImage"
                 crossorigin
                 class="ItemPic product-line-right"
                 appFallbackSrc
@@ -150,7 +150,7 @@
               />
 
               <div class="product-line product-line-middle flex-column justify-align-center">
-                <p>{{ _text.store.teudaNum }}: {{ line?.DocNum }}</p>
+                <p>{{ _text.store.teudaNum }}: {{ line.likut.DocNum }}</p>
 
                 <p class="product-name">
                   {{
@@ -168,7 +168,7 @@
                       {{ _text.store.ordered }}
                     </div>
                     <div class="product-line-left-column-up-number">
-                      <span>יח': </span>
+                      <span>יח':{{ line.likut.QTY }} </span>
                     </div>
                     <div class="product-line-left-column-down">
                       <span>'אר: </span>
@@ -389,7 +389,7 @@
 
   <div
     class="popup"
-    *ngIf="isNormalPopupShown$ | async"
+    *ngIf="isEditQuantityPopupShown$ | async"
     style="z-index: 555"
     (keydown.escape)="handlePopupClose()"
     cdkTrapFocus
@@ -398,7 +398,6 @@
     <div class="overlay" (click)="handlePopupClose()"></div>
     <div class="product-detail-popup popup__content" [attr.data-row]="'normalPopup'">
       <div class="popup__close" (click)="handlePopupClose()"></div>
-      <div>sssss</div>
       <ng-conatiner [ngSwitch]="LikutType" *ngIf="isProductWithLikut(currentlyEditedTask)">
         <div class="product-detail__wrapper">
           <div class="product-detail__item">
@@ -716,7 +715,6 @@
     cdkTrapFocus
     [cdkTrapFocusAutoCapture]="true"
   >
-    <div>nnn</div>
     <div class="overlay" (click)="handlePopupClose()"></div>
     <div class="product-detail-popup popup__content" [attr.data-row]="'mekabelPopup'">
       <div class="popup__close" style="background-color: black" (click)="handlePopupClose()"></div>
@@ -733,7 +731,6 @@
               <div
                 class="filter-sort__row filter-sort__row_double content-button"
                 style="background: var(--invalid-color); color: var(--secondary-color)"
-                *ngIf="isNewTask"
               >
                 <div
                   class="filter-sort__row-block"
@@ -749,226 +746,70 @@
               {{ currentlyEditedTaskLikutMekabel.likut.ProductName }}
             </h1>
 
-            <ng-container *ngIf="!isNewTask; else newTaskQuantitiesBlock">
-              <div style="display: flex; justify-content: space-between">
-                <div class="product-detail-popup-column">
-                  <div class="filter-sort__row justify-align-center">
-                    {{ _text.store.quantityOrdered[LikutType] }}
-                  </div>
-                  <h3 *ngSwitchCase="'0'">
-                    {{ currentlyEditedTaskLikutMekabel.likut.TeudaQty | number : '1.0-3' }}
-                  </h3>
-                  <h3 *ngSwitchCase="'1'">
-                    {{ currentlyEditedTaskLikutMekabel.likut.TeudaQty | number : '1.0-3' }}
-                  </h3>
-                  <h3 *ngSwitchCase="'2'">
-                    {{ currentlyEditedTaskLikutMekabel.likut.TeudaPackQty | number : '1.0-3' }}
-                  </h3>
+            <div style="display: flex; justify-content: space-between">
+              <div class="product-detail-popup-column">
+                <div class="filter-sort__row justify-align-center">
+                  {{ _text.store.quantityCollected[LikutType] }}
                 </div>
-                <div class="product-detail-popup-column relative">
-                  <div class="filter-sort__row justify-align-center">
-                    {{ _text.store.quantityCollected[LikutType] }}
-                  </div>
-                  <div class="flex gap justify-align-center align-center">
-                    <form
-                      class="flex justify-between align-center gap"
-                      [formGroup]="form"
-                      (ngSubmit)="handlePopupClose()"
-                    >
-                      <ng-container
-                        *ngIf="
-                          canAddScansOrQuantitiesToCurrentlyEdittedLineMekabel$ | async;
-                          else collectedCheckboxTicked
-                        "
-                      >
-                        <button
-                          class="order-product__item-info-count-button order-product__item-info-count-button_add"
-                          type="button"
-                          (click)="handleQuantityButtonPress('increment')"
-                        ></button>
-                        <input
-                          formControlName="collected"
-                          class="product-detail-popup-column-quantity"
-                          inputmode="numeric"
-                          (keyup)="handleIfBackspaceOnEmptyInput($event)"
-                          #collected
-                          [placeholder]="
-                            worksInBothSinglesAndPackQuantity
-                              ? currentlyEditedTaskLikutMekabel.likut.TeudaQtyKabala || 0
-                              : currentlyEditedTaskLikutMekabel.likut.TeudaQtyKabala ||
-                                currentlyEditedTaskLikutMekabel.likut.TeudaPackQtyKabala ||
-                                0
-                          "
-                          [ngClass]="{
-                            'product-detail-popup-column-quantity-equal':
-                              validQuantitiesState[currentlyEditedTaskLikutMekabel.likut.ProductId]
-                          }"
-                        />
-                        <button
-                          class="order-product__item-info-count-button"
-                          type="button"
-                          (click)="handleQuantityButtonPress('decrement')"
-                        ></button>
-                      </ng-container>
-                      <ng-template #collectedCheckboxTicked>
-                        <input
-                          readonly
-                          class="product-detail-popup-column-quantity"
-                          [placeholder]="
-                            LikutType !== '2'
-                              ? currentlyEditedTaskLikutMekabel.likut.TeudaQtyKabala || 0
-                              : currentlyEditedTaskLikutMekabel.likut.TeudaPackQtyKabala || 0
-                          "
-                        />
-                      </ng-template>
-                    </form>
-                  </div>
-                  <ng-container *ngIf="isLikutScannerActive">
-                    <ng-container *ngIf="_likutScan.likutBarcodeScans$ | async as totalsScan">
-                      <span *ngIf="totalsScan" class="total-quantities"
-                        >({{
-                          (currentlyEditedTaskLikutMekabel.likut.TeudaQtyKabala || 0) +
-                            (totalsScan | likutScan : 'weight' : currentlyEditedTaskLikutMekabel)
-                            | number : '1.0-3'
-                        }})</span
-                      >
-                    </ng-container>
-                  </ng-container>
+                <div class="flex gap justify-align-center align-center">
+                  <form
+                    class="flex justify-between align-center gap"
+                    [formGroup]="form"
+                    (ngSubmit)="handlePopupClose()"
+                  >
+                    <button
+                      class="order-product__item-info-count-button order-product__item-info-count-button_add"
+                      type="button"
+                      (click)="handleQuantityButtonPress('increment', 'single')"
+                    ></button>
+                    <input
+                      formControlName="collected"
+                      class="product-detail-popup-column-quantity"
+                      inputmode="numeric"
+                      (keyup)="handleIfBackspaceOnEmptyInput($event)"
+                      #collected
+                      [placeholder]="0"
+                    />
+                    <button
+                      class="order-product__item-info-count-button"
+                      type="button"
+                      (click)="handleQuantityButtonPress('decrement', 'single')"
+                    ></button>
+                  </form>
                 </div>
               </div>
-              <div
-                style="display: flex; justify-content: space-between"
-                *ngIf="worksInBothSinglesAndPackQuantity"
-              >
-                <div class="product-detail-popup-column text-align-center">
-                  <div class="filter-sort__row justify-align-center">
-                    {{ _text.store.quantityOrdered['0-2'] }}
-                  </div>
-
-                  <h3>
-                    {{ currentlyEditedTaskLikutMekabel.likut.TeudaPackQty | number : '1.0-3' }}
-                  </h3>
+              <div class="product-detail-popup-column" *ngIf="worksInBothSinglesAndPackQuantity">
+                <div class="filter-sort__row justify-align-center">
+                  {{ _text.store.quantityCollected['0-2'] }}
                 </div>
-
-                <div class="product-detail-popup-column">
-                  <div class="filter-sort__row justify-align-center">
-                    {{ _text.store.quantityCollected['0-2'] }}
-                  </div>
-                  <div class="flex gap justify-align-center align-center">
-                    <form
-                      class="flex justify-between align-center gap"
-                      [formGroup]="form"
-                      (ngSubmit)="handlePopupClose()"
-                    >
-                      <ng-container
-                        *ngIf="
-                          canAddScansOrQuantitiesToCurrentlyEdittedLineMekabel$ | async;
-                          else collectedPacksCheckboxTicked
-                        "
-                      >
-                        <button
-                          class="order-product__item-info-count-button order-product__item-info-count-button_add"
-                          type="button"
-                          (click)="handleQuantityButtonPress('increment', 'pack')"
-                        ></button>
-                        <input
-                          formControlName="collectedPacks"
-                          class="product-detail-popup-column-quantity"
-                          inputmode="numeric"
-                          (keyup)="handleIfBackspaceOnEmptyInput($event)"
-                          #collectedPacks
-                          [placeholder]="currentlyEditedTaskLikutMekabel.likut.TeudaPackQtyKabala"
-                          [ngClass]="{
-                            'product-detail-popup-column-quantity-equal':
-                              validQuantitiesState[currentlyEditedTaskLikutMekabel.likut.ProductId]
-                          }"
-                        />
-                        <button
-                          class="order-product__item-info-count-button"
-                          type="button"
-                          (click)="handleQuantityButtonPress('decrement', 'pack')"
-                        ></button>
-                      </ng-container>
-                      <ng-template #collectedPacksCheckboxTicked>
-                        <input
-                          readonly
-                          class="product-detail-popup-column-quantity"
-                          [placeholder]="
-                            currentlyEditedTaskLikutMekabel.likut.TeudaPackQtyKabala || 0
-                          "
-                        />
-                      </ng-template>
-                    </form>
-                  </div>
+                <div class="flex gap justify-align-center align-center">
+                  <form
+                    class="flex justify-between align-center gap"
+                    [formGroup]="form"
+                    (ngSubmit)="handlePopupClose()"
+                  >
+                    <button
+                      class="order-product__item-info-count-button order-product__item-info-count-button_add"
+                      type="button"
+                      (click)="handleQuantityButtonPress('increment', 'pack')"
+                    ></button>
+                    <input
+                      formControlName="collectedPacks"
+                      class="product-detail-popup-column-quantity"
+                      inputmode="numeric"
+                      (keyup)="handleIfBackspaceOnEmptyInput($event)"
+                      #collectedPacks
+                      [placeholder]="0"
+                    />
+                    <button
+                      class="order-product__item-info-count-button"
+                      type="button"
+                      (click)="handleQuantityButtonPress('decrement', 'pack')"
+                    ></button>
+                  </form>
                 </div>
               </div>
-            </ng-container>
-            <ng-template #newTaskQuantitiesBlock>
-              <div style="display: flex; justify-content: space-between">
-                <div class="product-detail-popup-column">
-                  <div class="filter-sort__row justify-align-center">
-                    {{ _text.store.quantityCollected[LikutType] }}
-                  </div>
-                  <div class="flex gap justify-align-center align-center">
-                    <form
-                      class="flex justify-between align-center gap"
-                      [formGroup]="form"
-                      (ngSubmit)="handlePopupClose()"
-                    >
-                      <button
-                        class="order-product__item-info-count-button order-product__item-info-count-button_add"
-                        type="button"
-                        (click)="handleQuantityButtonPress('increment', 'single')"
-                      ></button>
-                      <input
-                        formControlName="collected"
-                        class="product-detail-popup-column-quantity"
-                        inputmode="numeric"
-                        (keyup)="handleIfBackspaceOnEmptyInput($event)"
-                        #collected
-                        [placeholder]="0"
-                      />
-                      <button
-                        class="order-product__item-info-count-button"
-                        type="button"
-                        (click)="handleQuantityButtonPress('decrement', 'single')"
-                      ></button>
-                    </form>
-                  </div>
-                </div>
-                <div class="product-detail-popup-column" *ngIf="worksInBothSinglesAndPackQuantity">
-                  <div class="filter-sort__row justify-align-center">
-                    {{ _text.store.quantityCollected['0-2'] }}
-                  </div>
-                  <div class="flex gap justify-align-center align-center">
-                    <form
-                      class="flex justify-between align-center gap"
-                      [formGroup]="form"
-                      (ngSubmit)="handlePopupClose()"
-                    >
-                      <button
-                        class="order-product__item-info-count-button order-product__item-info-count-button_add"
-                        type="button"
-                        (click)="handleQuantityButtonPress('increment', 'pack')"
-                      ></button>
-                      <input
-                        formControlName="collectedPacks"
-                        class="product-detail-popup-column-quantity"
-                        inputmode="numeric"
-                        (keyup)="handleIfBackspaceOnEmptyInput($event)"
-                        #collectedPacks
-                        [placeholder]="0"
-                      />
-                      <button
-                        class="order-product__item-info-count-button"
-                        type="button"
-                        (click)="handleQuantityButtonPress('decrement', 'pack')"
-                      ></button>
-                    </form>
-                  </div>
-                </div>
-              </div>
-            </ng-template>
+            </div>
 
             <form [formGroup]="form" style="margin-top: 20px">
               <mat-form-field dir="rtl" style="text-align: start; width: 100%">
@@ -1062,7 +903,6 @@
                 >
                   סריקות
                 </button>
-                <!-- <button mat-raised-button color="primary" (click)="_likutScan.handleOpenManuallyAddScanPopup(currentlyEdittedTaskLikutMekabel.likut)">ידני</button> -->
                 <button
                   mat-raised-button
                   color="primary"

@@ -574,8 +574,8 @@ export type NewWarehouseMoveLikutRow = {
   TeudaType: number;
   WarehouseFromID: string;
   WarehouseToID: string;
-  QTY: string;
-  PackQTY: string;
+  QTY: number;
+  PackQTY: number;
   Status: string;
   EiturFrom: string;
   EiturTo: string;
