@@ -1166,7 +1166,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   }
 
   handleSelectNewProductForMekabel(e: MatAutocompleteSelectedEvent) {
-    console.log(e.option.value);
     const addedItem = this.handleAddNewProductToTaskForMekabel(e.option.value);
     this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value, addedItem]);
     this.handleAddSelectedProductForMekabel(addedItem);
