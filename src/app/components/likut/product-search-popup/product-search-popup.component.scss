@@ -1,0 +1,151 @@
+/* :host should just be a simple container.
+   'display: contents' makes the <app-product-search-popup> tag
+   "disappear" from the layout, letting .popup take over.
+*/
+:host {
+  display: contents;
+}
+
+/* .popup is NOW the main fixed container for the popup.
+   This class handles the full-screen positioning and centering.
+*/
+.popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+/* The overlay. It's an absolute child of .popup
+   and fills the entire screen.
+*/
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+
+  cursor: pointer;
+}
+
+/* The main "card" for the popup content.
+   It's centered by the .popup's flex properties.
+*/
+.popup__content {
+  z-index: 1001;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  width: 90%;
+  max-width: 450px;
+  overflow: hidden;
+}
+
+/* A new, clean "X" button.
+*/
+.popup__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #f1f1f1;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: #e0e0e0;
+  }
+
+  // Creates the 'X' icon using CSS
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 2px;
+    background-color: #555555;
+  }
+  &::before {
+    transform: rotate(45deg);
+  }
+  &::after {
+    transform: rotate(-45deg);
+  }
+}
+
+/* The internal wrapper for the content,
+  using flexbox to space things out.
+*/
+.product-search__wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem; // Space between title, input, and button
+  padding: 2.5rem 2rem 2rem 2rem;
+  direction: rtl; // For right-to-left content
+
+  h2 {
+    text-align: center;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #333;
+    margin: 0;
+  }
+}
+
+/* Styles for the Material form field
+*/
+.product-search__field {
+  width: 100%;
+}
+
+/* Styles for the autocomplete option (from your original)
+*/
+.product-search__option {
+  direction: rtl;
+  span {
+    unicode-bidi: isolate;
+  }
+}
+
+/* Container for the action buttons at the bottom.
+*/
+.product-search__actions {
+  display: flex;
+  justify-content: flex-end; // Aligns button to the left (in RTL)
+  margin-top: 1rem;
+}
+
+/* A new, base button style for the popup.
+*/
+.popup-button {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1em;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+
+  // The "Close" button
+  &.invalid {
+    background-color: #f44336; // Red
+    color: white;
+
+    &:hover {
+      background-color: #d32f2f;
+    }
+  }
+}

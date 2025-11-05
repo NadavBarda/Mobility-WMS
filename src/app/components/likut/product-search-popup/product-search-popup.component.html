@@ -1,0 +1,43 @@
+<div class="popup">
+  <div class="overlay" (click)="close.emit()"></div>
+
+  <div class="product-detail-popup popup__content">
+    <button type="button" class="popup__close" aria-label="Close" (click)="close.emit()"></button>
+
+    <div class="product-search__wrapper">
+      <h2>בחר פריט</h2>
+
+      <mat-form-field class="product-search__field" appearance="fill">
+        <mat-label>פריט</mat-label>
+        <input type="text" matInput [formControl]="control" [matAutocomplete]="auto" />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="openScanner.emit($event)"
+          aria-label="Open Scanner"
+        >
+          <img src="./assets/images/header/barcode-icon.svg" matSuffix alt="barcode-icon" />
+        </button>
+
+        <mat-autocomplete
+          #auto="matAutocomplete"
+          [displayWith]="displayFn"
+          (optionSelected)="productSelected.emit($event)"
+        >
+          <mat-option
+            *ngFor="let product of productSearch$ | async"
+            [value]="product"
+            class="product-search__option"
+          >
+            <span>{{ product.Product_Name }}</span>
+          </mat-option>
+        </mat-autocomplete>
+      </mat-form-field>
+
+      <div class="product-search__actions">
+        <button type="button" class="popup-button invalid" (click)="close.emit()">סגור</button>
+      </div>
+    </div>
+  </div>
+</div>

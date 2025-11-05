@@ -135,9 +135,6 @@
                         alt="photo"
                         (click)="handlePopupOpen(line)"
                       />
-                      <div class="line-extras eitur" *ngIf="showEitur && line?.likut?.Eitur">
-                        {{ line.likut.Eitur }}
-                      </div>
                     </div>
                     <div class="product-line product-line-middle flex-column justify-align-center">
                       <ng-container *ngIf="showTeudaItemRemark; else teudaItemRemarkBlock">
@@ -318,7 +315,7 @@
     <div class="overlay" (click)="handlePopupClose()"></div>
     <div class="product-detail-popup popup__content" [attr.data-row]="'normalPopup'">
       <div class="popup__close" (click)="handlePopupClose()"></div>
-      <ng-conatiner [ngSwitch]="LikutType" *ngIf="isProductWithLikut(currentlyEditedTask)">
+      <ng-container [ngSwitch]="LikutType" *ngIf="isProductWithLikut(currentlyEditedTask)">
         <div class="product-detail__wrapper">
           <div class="product-detail__item">
             <div>aaa</div>
@@ -464,16 +461,15 @@
                     </ng-template>
                   </form>
                 </div>
-                <ng-container *ngIf="isLikutScannerActive">
-                  <ng-container *ngIf="_likutScan.likutBarcodeScans$ | async as totalsScan">
-                    <span *ngIf="totalsScan" class="total-quantities"
-                      >({{
-                        (currentlyEditedTask.likut.LikutQty || 0) +
-                          (totalsScan | likutScan : 'weight' : currentlyEditedTask)
-                          | number : '1.0-3'
-                      }})</span
-                    >
-                  </ng-container>
+
+                <ng-container *ngIf="_likutScan.likutBarcodeScans$ | async as totalsScan">
+                  <span *ngIf="totalsScan" class="total-quantities"
+                    >({{
+                      (currentlyEditedTask.likut.LikutQty || 0) +
+                        (totalsScan | likutScan : 'weight' : currentlyEditedTask)
+                        | number : '1.0-3'
+                    }})</span
+                  >
                 </ng-container>
               </div>
             </div>
@@ -592,7 +588,6 @@
               class="row flex justify-center gap"
               style="margin-top: 10px"
               *ngIf="
-                isLikutScannerActive &&
                 !checkboxState[lineIdentifier({ mode: 'likut', task: currentlyEditedTask.likut })]
               "
             >
@@ -624,7 +619,7 @@
             </div>
           </div>
         </div>
-      </ng-conatiner>
+      </ng-container>
     </div>
   </div>
   <div
@@ -638,7 +633,7 @@
     <div class="overlay" (click)="handlePopupClose()"></div>
     <div class="product-detail-popup popup__content" [attr.data-row]="'mekabelPopup'">
       <div class="popup__close" style="background-color: black" (click)="handlePopupClose()"></div>
-      <ng-conatiner
+      <ng-container
         [ngSwitch]="LikutType"
         *ngIf="isProductWithLikutMekabel(currentlyEditedTaskLikutMekabel)"
       >
@@ -772,7 +767,6 @@
                   class="product-detail-popup-column-quantity"
                   (keydown)="enforceMaxTextLength($event, 'eiturTo')"
                   appFitHeightToContent
-                  #eiturTo
                   style="width: 100%"
                   [placeholder]="currentlyEditedTaskLikutMekabel.likut.EiturTo || ''"
                 ></textarea>
@@ -833,7 +827,7 @@
             </ng-container>
           </div>
         </div>
-      </ng-conatiner>
+      </ng-container>
     </div>
   </div>
 
@@ -856,70 +850,16 @@
 </div>
 
 <!-- end markup for popup -->
-<div
-  class="popup"
+<!--TODO Next mission, convert this to new comp-->
+<app-product-search-popup
   *ngIf="isAddNewProductForChangeWarehousePopupShown$ | async"
-  style="z-index: 555"
->
-  <div class="overlay" (click)="isAddNewProductForChangeWarehousePopupShown$.next(false)"></div>
-  <div class="product-detail-popup popup__content">
-    <div
-      class="popup__close"
-      (click)="isAddNewProductForChangeWarehousePopupShown$.next(false)"
-      style="width: 30px; height: 30px; background-color: black"
-    ></div>
-
-    <div
-      class="product-detail__wrapper2 flex flex-column"
-      dir="rtl"
-      style="padding: 1rem 0.2rem; gap: 2rem"
-    >
-      <h2>בחר פריט</h2>
-      <mat-form-field
-        class="example-full-width override-bidi"
-        appearance="fill"
-        style="width: 100%"
-      >
-        <mat-label>פריט</mat-label>
-        <input
-          type="text"
-          matInput
-          [formControl]="addProductFormControl"
-          [matAutocomplete]="auto"
-        />
-        <button
-          mat-icon-button
-          matSuffix
-          (click)="openScannerForAddNewProductPopup($event)"
-          [attr.aria-label]="'Open Scanner'"
-        >
-          <img src="./assets/images/header/barcode-icon.svg" matSuffix alt="barcode-icon" />
-        </button>
-        <mat-autocomplete
-          #auto="matAutocomplete"
-          [displayWith]="displayFnProduct"
-          (optionSelected)="handleRouteSelectNewProductForMekabelOrMelaket($event)"
-        >
-          <mat-option
-            *ngFor="let product of addProductSearch$ | async"
-            [value]="product"
-            style="direction: rtl"
-          >
-            <span style="unicode-bidi: isolate">{{ product.Product_Name }}</span>
-          </mat-option>
-        </mat-autocomplete>
-      </mat-form-field>
-      <div class="order-cart__popup-block row text-align-center" style="margin: 0">
-        <div
-          class="order-cart__popup-button invalid"
-          (click)="isAddNewProductForChangeWarehousePopupShown$.next(false)"
-        >
-          סגור
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+  [control]="addProductFormControl"
+  [productSearch$]="addProductSearch$"
+  [displayFn]="displayFnProduct"
+  (close)="isAddNewProductForChangeWarehousePopupShown$.next(false)"
+  (productSelected)="handleRouteSelectNewProductForMekabelOrMelaket($event)"
+  (openScanner)="openScannerForAddNewProductPopup($event)"
+></app-product-search-popup>
 
 <div class="popup" *ngIf="isBarcodePopupOpen$ | async" style="z-index: 555">
   <div class="overlay"></div>
@@ -935,6 +875,7 @@
     </div>
   </div>
 </div>
+
 <div class="popup" *ngIf="isCheckerReturnPopupOpen$ | async" style="z-index: 555">
   <div class="overlay" (click)="isCheckerReturnPopupOpen$.next(false)"></div>
   <div class="product-detail-popup popup__content">

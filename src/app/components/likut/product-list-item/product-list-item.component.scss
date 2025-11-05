@@ -1,50 +1,36 @@
-:host {
-  display: grid; // <-- Use CSS Grid
-  grid-template-columns: 1fr 3fr 1fr; // Defines 3 columns: 1 unit, 3 units, 1 unit.
-  // This makes the middle column 3/5 (60%) and sides 1/5 (20%) each.
-  gap: 15px; // Or whatever spacing you prefer between columns
+.item-container {
+  display: grid;
+  width: 100%;
 
-  align-items: center; // Vertically align items in the middle of their grid cell
-  padding: 10px; // Add some internal padding
-  border: 1px solid #eee; // Example border
-  margin-bottom: 10px; // Example spacing between items
-
-  /* ... other base styles for :host and its states... */
+  grid-template-columns: 1fr 3fr 1fr;
+  gap: 15px;
+  align-items: center;
+  padding: 10px;
 }
 
 .ItemPic {
   grid-column: 1; // Explicitly place the image in the first column
   max-width: 100%; // Ensure image scales within its column
   height: auto;
-  // ... other .ItemPic styles
 }
 
-.product-line-middle {
-  grid-column: 2; // Explicitly place the middle content in the second column
-  // ... other .product-line-middle styles
-}
-
-.product-line-left {
-  grid-column: 3; // Explicitly place the left content in the third column
-  display: flex; // Keep flex for internal alignment if needed
-  flex-direction: column; // Example
-  justify-content: center; // Example
-  align-items: flex-end; // Align its content to the right (end) of its column
-  text-align: right; // Example
-  // ... other .product-line-left styles
-}
-
-.product-name {
-  padding-left: 10px;
-  padding-right: 10px;
-}
 .product-line-left-column-up-title {
   font-size: 0.8em;
   color: #888;
 }
-.product-line-left-column-up-number,
-.product-line-left-column-down {
+.qty-number {
   font-size: 1.1em;
+}
+
+.item-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  p {
+    margin: 0; // Remove default p-tag margins
+    padding: 0 5px; // Add a little horizontal breathing room
+  }
 }
 
 // Example for responsive adjustment for smaller screens

@@ -102,6 +102,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   public _text = inject(TextService);
   private _idb = inject(IndexedDBService);
   private _barcode = inject(BarcodeService);
+  private _location = inject(Location);
 
   isDevelopment = environment.development;
 
@@ -152,7 +153,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   @ViewChild('videoElement') videoElement: ElementRef<HTMLVideoElement>;
   video: HTMLVideoElement;
   mediaStream: MediaStream;
-  detectedCode = '';
   intervalID;
 
   currentlyEditedTask: ProductDisplayLikutOrTruck;
@@ -161,8 +161,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   currentlyEdittedTaskPreviousCollectedValue = 0;
   currentlyEdittedTaskPreviousCollectedPacksValue = 0;
   isLocal = !environment.production;
-
-  isLikutScannerActive = true;
 
   isAddNewProductForChangeWarehousePopupShown$ = new BehaviorSubject(false);
   addProductFormControl = new FormControl('', { nonNullable: true });
@@ -176,7 +174,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     this.productToBeDeleted$,
     this.melaketProductToBeDeleted$,
   ]).pipe(map((values) => values.some((value) => !!value)));
-  //likut-scan
+
   anyScansForCurrentItem$ = this._likutScan.likutBarcodeScansDisplay$.pipe(
     map((scans) => !!scans.length)
   );
@@ -247,10 +245,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   );
   taskID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
 
-  private canGoAboveOriginalQuantity = true;
-
   relevantBarcodeDefinitions: LikutProductBarcodeWithDefinition[] = [];
-  shouldConsiderBarcodeDefinitions = this.isLikutScannerActive;
 
   // Template Variables
   inlineItemSize = this.windowWidth > 767 && this.windowWidth < 1099 ? 134 * 1.2 : 134; // is tablet zoom css on, or pc putting 2 inline in 1 row.
@@ -265,7 +260,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   teudaName = this._text.store.teudaName;
   refreshStockOnEntryAndDisplay = this.likutService.refreshStockOnTaskEntry;
   readonly showBarcodeFromLikut = this.likutService.getBarcodeFromSubTable;
-  showEitur: boolean | null = null;
   readonly showTeudaItemRemark = this.likutService.showTeudaItemRemark;
   readonly hideCheckboxAndPencil = this.likutService.hideCheckboxAndPencil;
 
@@ -282,35 +276,87 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   @ViewChild('collected') readonly collectedInput: ElementRef<HTMLInputElement>;
   @ViewChild('collectedPacks') readonly collectedPacksInput: ElementRef<HTMLInputElement>;
   @ViewChild('price') readonly priceInput: ElementRef<HTMLInputElement>;
-  private _location = inject(Location);
+
   async ngOnInit() {
-    this.handleLikutScannerFunctionality();
-
     this.teudaName = 'העברה בין מחסנים';
+    window.scrollTo(0, 0);
 
-    let products: any = localStorage.getItem('AllProducts') || '';
-    products = JSON.parse(decompress(products)) as Product2[] | '';
-    const warehouses = localStorage.getItem('LikutMekabelWarehouses');
-    if (!warehouses) {
-      alert('לא נמצאו מחסנים');
-      return;
+    // 2. Load Core Data (Products & Warehouses)
+    const products = await this.loadAndVerifyProducts();
+    if (!products) {
+      this.handleMissingDataError();
+      return; // Stop initialization
     }
-    this.likutService.likutMekabelWarehouses$.next(JSON.parse(decompress(warehouses)));
+
+    if (!this.loadWarehouses()) {
+      alert('לא נמצאו מחסנים');
+      return; // Stop initialization
+    }
+
+    // 3. Process Loaded Data
+    this.processLoadedProducts(products);
+    this.populateValidQuantitiesState();
+
+    // 4. Setup Component Features & Listeners
+    this.setupWindowVisibilityListener();
+    this.setupLikutParameters();
+    this.setupFormInteractivity();
+    this.setupTotalCountListener();
+
+    // 5. Finalize Setup
+    this.handleUsingRefresh();
+    this.handleLikutScannerFunctionality(); // Second call from original
+  }
+
+  /**
+   * Attempts to load products first from localStorage, then from IndexedDB.
+   * @returns The loaded product array, or null if loading fails.
+   */
+  private async loadAndVerifyProducts(): Promise<AllProducts[] | '' | null> {
+    let products: any = localStorage.getItem('AllProducts') || '';
+    if (products) {
+      products = JSON.parse(decompress(products)) as Product2[] | '';
+    }
 
     if (!products || !this.Admin) {
       try {
-        products = await this._idb.getAllProductsDB();
-        products = products[0];
+        // Try to get from IndexedDB as a fallback
+        const dbProducts = await this._idb.getAllProductsDB();
+        products = dbProducts[0];
       } catch (error) {
-        localStorage.setItem('Updating', 'true');
-
-        localStorage.removeItem('refresh');
-        alert(this._text.store.missingStoredData);
-        this._router.navigate(['home'], { replaceUrl: true });
-        return;
+        return null; // Indicate failure
       }
     }
+    return products;
+  }
 
+  /**
+   * Tries to load warehouses from localStorage.
+   * @returns true if warehouses were loaded, false otherwise.
+   */
+  private loadWarehouses(): boolean {
+    const warehouses = localStorage.getItem('LikutMekabelWarehouses');
+    if (!warehouses) {
+      return false;
+    }
+    this.likutService.likutMekabelWarehouses$.next(JSON.parse(decompress(warehouses)));
+    return true;
+  }
+
+  /**
+   * Handles the error case where essential data (products) is missing.
+   */
+  private handleMissingDataError(): void {
+    localStorage.setItem('Updating', 'true');
+    localStorage.removeItem('refresh');
+    alert(this._text.store.missingStoredData);
+    this._router.navigate(['home'], { replaceUrl: true });
+  }
+
+  /**
+   * Sets up a listener to check for date changes when the window visibility changes.
+   */
+  private setupWindowVisibilityListener(): void {
     this.windowVisibilityObservable$ = fromEvent(window, 'visibilitychange');
     this.windowVisibilitySubscription$ = this.windowVisibilityObservable$
       .pipe(takeUntil(this.destroy$))
@@ -328,34 +374,45 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
           this._router.navigate(['home']);
         }
       });
+  }
 
-    window.scrollTo(0, 0);
-
-    this.likutService.refreshAllAdminTypes();
-    this._barcode.updateCharacters();
-
-    if (this.shouldConsiderBarcodeDefinitions) {
-      let taskArray: (LikutSubSQL | LikutKabalaSubSQL)[] =
-        this.likutService.likutOpenedNewRoutesState.sub;
-      this.relevantBarcodeDefinitions = this._likutScan.getBarcodesDefinitions(taskArray);
-    }
-
-    this.resolveQuantityTypesParametersFromCustomerInformation();
-
-    this.populateValidQuantitiesState();
-
+  /**
+   * Processes the loaded product list into various formats needed by the component.
+   */
+  private processLoadedProducts(products: AllProducts[] | ''): void {
     this.allProducts = (products as AllProducts[]).reduce((p, c) => {
       delete c.Stock;
       p[c.ProductId] = c;
       return p;
     }, {});
 
-    this.allProductsForAddNewProductPopup = products;
+    this.allProductsForAddNewProductPopup = products as AllProducts[];
 
-    this.handleUsingRefresh();
+    if (this.canAddNewItemsAsMelaket) {
+      this.productsAlreadyAddedSet = new Set(
+        this.likutService.likutOpenedNewRoutesState.sub.map((sub) => sub.ProductId)
+      );
+    }
+  }
 
-    this.setupFormInteractivity();
+  /**
+   * Sets up Likut-specific parameters, barcodes, and refreshes admin types.
+   */
+  private setupLikutParameters(): void {
+    this.likutService.refreshAllAdminTypes();
+    this._barcode.updateCharacters();
 
+    const taskArray: (LikutSubSQL | LikutKabalaSubSQL)[] =
+      this.likutService.likutOpenedNewRoutesState.sub;
+    this.relevantBarcodeDefinitions = this._likutScan.getBarcodesDefinitions(taskArray);
+
+    this.resolveQuantityTypesParametersFromCustomerInformation();
+  }
+
+  /**
+   * Subscribes to product lists to keep a running total.
+   */
+  private setupTotalCountListener(): void {
     merge(this.likutProductDisplayNewRoutes$, this.selectedProducts$)
       .pipe(
         map((value) => value.length),
@@ -363,18 +420,10 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       )
       .subscribe((val) => this.totalShown$.next(val));
 
+    // Set initial value
     this.totalShown$.next(
       this.likutProductDisplayNewRoutes$.value.length || this.selectedProducts$.value.length
     );
-
-    // TODO see if needs adjusted. maybe can add more than 1 product per task
-    if (this.canAddNewItemsAsMelaket) {
-      this.productsAlreadyAddedSet = new Set(
-        this.likutService.likutOpenedNewRoutesState.sub.map((sub) => sub.ProductId)
-      );
-    }
-
-    this.handleLikutScannerFunctionality();
   }
 
   openDialog(currentTask, isSurface: boolean) {
@@ -802,9 +851,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     }
 
     clearInterval(this.intervalID);
-
-    this.detectedCode = '';
-
     this.isBarcodePopupOpen$.next(false);
   }
 
@@ -846,10 +892,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
         const { singles, packs } = this.getSinglesAndPacksInCurrentlyEdittedProduct();
 
-        if (+value > singles && !this.canGoAboveOriginalQuantity) {
-          this.form.controls.collected.reset(singles);
-        }
-
         this.syncTaskQuantityWithForm({
           quantity:
             this.worksInBothSinglesAndPackQuantity || this.worksInSinglesQuantity
@@ -888,10 +930,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
         }
 
         const { singles, packs } = this.getSinglesAndPacksInCurrentlyEdittedProduct();
-
-        if (+value > packs && !this.canGoAboveOriginalQuantity) {
-          this.form.controls.collectedPacks.reset(packs);
-        }
 
         this.syncTaskQuantityWithForm({ quantity: 'pack' });
 
@@ -1259,10 +1297,10 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     // 4. Perform the rest of the cleanup
     this.productsAlreadyAddedSet.delete(product.likut.ProductId);
     this.productToBeDeleted$.next(null);
-    if (this.isLikutScannerActive) {
-      this.refreshBarcodeDefinitions();
-      this._likutScan.clearItemFromScanHistory(product.likut);
-    }
+
+    this.refreshBarcodeDefinitions();
+    this._likutScan.clearItemFromScanHistory(product.likut);
+
     this.handlePopupClose();
   }
 
@@ -1279,14 +1317,15 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     );
     this.productsAlreadyAddedSet.delete(product.likut.ProductId);
     this.melaketProductToBeDeleted$.next(null);
-    if (this.isLikutScannerActive) {
-      this.refreshBarcodeDefinitions();
-      this._likutScan.clearItemFromScanHistory(product.likut);
-    }
+
+    this.refreshBarcodeDefinitions();
+    this._likutScan.clearItemFromScanHistory(product.likut);
+
     this.handlePopupClose();
   }
 
   openScannerForAddNewProductPopup(e: Event) {
+    this.isAddNewProductForChangeWarehousePopupShown$.next(false);
     e.stopPropagation();
     this.isBarcodePopupOpen$.next(true);
   }

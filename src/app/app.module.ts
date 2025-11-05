@@ -228,6 +228,7 @@ import { ChangeWarehouseComponent } from '@components/change-warehouse/change-wa
 import { SidebarComponent } from '@components/sidebar/sidebar.component';
 import { ProductListItemComponent } from './components/likut/product-list-item/product-list-item.component';
 import { OrderHeaderComponent } from './components/likut/order-header/order-header.component';
+import { ProductSearchPopupComponent } from './components/likut/product-search-popup/product-search-popup.component';
 
 @NgModule({
   declarations: [
@@ -437,6 +438,7 @@ import { OrderHeaderComponent } from './components/likut/order-header/order-head
     SidebarComponent,
     ProductListItemComponent,
     OrderHeaderComponent,
+    ProductSearchPopupComponent,
   ],
   imports: [
     BrowserModule,
