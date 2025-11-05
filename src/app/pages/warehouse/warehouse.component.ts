@@ -1,6 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { HeaderComponent } from '@components/likut/header/header.component';
-import { SidebarComponent } from '@components/sidebar/sidebar.component';
 import { LikutService } from '@services/likut.service';
 import { StoreService } from '@services/store.service';
 import { ExchangeWarehouseService } from '@services/exchange-warehouse.service';
@@ -17,7 +16,6 @@ import { BarcodeService } from '@services/barcode.service';
   selector: 'app-warehouse',
   imports: [
     HeaderComponent,
-    SidebarComponent,
     CommonModule,
     SecondHeaderComponent,
     AddItemPopupComponent,

@@ -225,6 +225,9 @@ import { EditTokefDialogComponent } from './components/likut-task/likut-task-sca
 import { ProdForClientComponent } from './components/prod-for-client/prod-for-client.component';
 import { ProdPerOneClientComponent } from './components/prod-for-client/prod-per-one-client/prod-per-one-client.component';
 import { ChangeWarehouseComponent } from '@components/change-warehouse/change-warehouse.component';
+import { SidebarComponent } from '@components/sidebar/sidebar.component';
+import { ProductListItemComponent } from './components/likut/product-list-item/product-list-item.component';
+import { OrderHeaderComponent } from './components/likut/order-header/order-header.component';
 
 @NgModule({
   declarations: [
@@ -431,6 +434,9 @@ import { ChangeWarehouseComponent } from '@components/change-warehouse/change-wa
     ProdForClientComponent,
     ProdPerOneClientComponent,
     ChangeWarehouseComponent,
+    SidebarComponent,
+    ProductListItemComponent,
+    OrderHeaderComponent,
   ],
   imports: [
     BrowserModule,

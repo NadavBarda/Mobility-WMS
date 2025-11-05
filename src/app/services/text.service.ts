@@ -102,6 +102,7 @@ export class TextService {
     deliveryLine: 'קו חלוקה',
     mismatchedQuantityErrorMessage:
       'הכמויות לא תואמות באחד מן הפריטים, האם אתם בטוחים שתרצו להמשיך?',
+    navigationError: 'נתקלנו בבעיה במעבר לעמוד הרצוי, אנא נסה שנית',
   };
 
   updateTextStore(input: Partial<typeof this.store>) {

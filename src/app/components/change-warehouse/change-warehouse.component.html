@@ -61,56 +61,17 @@
     <!-- end global markup for header -->
 
     <!-- order gray section -->
-    <section class="order-gray main-content_absolute">
-      <div class="content">
-        <div
-          class="filter-sort__row filter-sort__row_double content-button valid-background secondary-color"
-          style="right: unset; left: 6px"
-        >
-          <div
-            class="filter-sort__row-block"
-            style="margin: 0"
-            (click)="openAddNewProductForMekabelPopup()"
-          >
-            <span class="filter-sort__row-name">הוסף פריט</span>
-            <span> {{ likutService.likutWarehouseMove.main.WarehouseID }} </span>
-          </div>
-        </div>
-
-        <div
-          class="filter-sort__row filter-sort__row_double content-button"
-          *ngIf="likutService.isMelaketAgent"
-        >
-          <div
-            class="filter-sort__row-block"
-            tabindex="0"
-            (pointerdown)="handleMelaketGoBack()"
-            (keydown.enter)="handleMelaketGoBack()"
-          >
-            <span class="filter-sort__row-name">{{ _text.store.goBack }}</span>
-            <div class="filter-sort__row-img image">
-              <img
-                src="/assets/images/arrow-back.svg"
-                style="transform: rotate(180deg)"
-                alt="photo"
-              />
-            </div>
-          </div>
-        </div>
-        <div class="order-gray__row row">
-          <div class="order-gray__title order-gray__title_bold">
-            {{ teudaName }} -
-            <span *ngIf="true; else offlineBlock" style="color: green">ONLINE</span>
-            <ng-template #offlineBlock>
-              <span style="color: red">OFFLINE</span>
-            </ng-template>
-
-            <!-- <span style="color: green">ONLINE</span> -->
-          </div>
-          <div class="order-gray__title">{{ clientName }}</div>
-        </div>
-      </div>
-    </section>
+    <app-order-header
+      class="order-gray main-content_absolute"
+      [warehouseId]="likutService.likutWarehouseMove.main.WarehouseID"
+      [isMelaketAgent]="likutService.isMelaketAgent"
+      [text]="{ goBack: _text.store.goBack }"
+      [teudaName]="teudaName"
+      [clientName]="this.likutService.likutWarehouseMove.main.clientName"
+      [isOnline]="true"
+      (addProductClick)="openAddNewProductForMekabelPopup()"
+      (goBackClick)="handleGoBack()"
+    ></app-order-header>
     <!-- end order gray section -->
 
     <!-- products section -->
@@ -127,58 +88,17 @@
           style="direction: rtl"
         >
           <div class="order-product order-product_inline">
-            <!-- <div>tali</div> -->
-
-            <!-- selected item -->
-            <div
-              class="order-product__item"
-              [ngClass]="{
-                'order-product__item-opened': line.opened,
-                'order-product__item-matches-search': line.matchesSearch,
-                'order-product__item-with-quantities':
-                  line.truckTask?.PODQuantity || line.truckTask?.PODPackQTY
+            <app-product-list-item
+              *cdkVirtualFor="let product of selectedProducts$ | async"
+              [product]="product"
+              [text]="{
+                teudaNum: _text.store.teudaNum,
+                ordered: _text.store.ordered
               }"
-              *cdkVirtualFor="let line of likutMekabelDisplay$ | async; let i = index"
-            >
-              <img
-                [src]="line.likut.product?.ItemPicName || '' | custImage"
-                crossorigin
-                class="ItemPic product-line-right"
-                appFallbackSrc
-                alt="photo"
-                (click)="handlePopupOpen(line)"
-              />
-
-              <div class="product-line product-line-middle flex-column justify-align-center">
-                <p>{{ _text.store.teudaNum }}: {{ line.likut.DocNum }}</p>
-
-                <p class="product-name">
-                  {{
-                    line.product?.Product_Name
-                      ? (line.likut.Product_Name || '').slice(0, isMobile ? 70 : 120)
-                      : line.likut.ProductName || line.likut.ProductID
-                  }}
-                </p>
-                <p style="margin: 0">{{ line.likut.Barcode }}</p>
-              </div>
-              <div class="product-line product-line-left flex gap justify-between">
-                <div class="product-line-left-column flex-column justify-align-center gap">
-                  <div class="product-line-left-column-up">
-                    <div class="product-line-left-column-up-title">
-                      {{ _text.store.ordered }}
-                    </div>
-                    <div class="product-line-left-column-up-number">
-                      <span>יח':{{ line.likut.QTY }} </span>
-                    </div>
-                    <div class="product-line-left-column-down">
-                      <span>'אר:{{ line.likut.PackQTY }} </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <ng-template #likutNewRoutesBlock>
+              [isMobile]="isMobile"
+              (openPopup)="handlePopupOpen($event)"
+            ></app-product-list-item>
+            <ng-template>
               <!-- 			//likut-scan -->
               <ng-container *ngIf="_likutScan.likutBarcodeScans$ | async as totalsScan">
                 <ng-container>
@@ -198,7 +118,7 @@
                         (totalsScan | likutScan : 'quantity' : line),
                       'quantities-match-or-exceed': line.quantitiesMatchOrExceed
                     }"
-                    *cdkVirtualFor="let line of likutProductDisplayNewRoutesDisplay$; let i = index"
+                    *cdkVirtualFor="let line of likutProductDisplayNewRoutesDisplay$"
                   >
                     <div class="product-line-right">
                       <app-stock-flag
@@ -840,7 +760,6 @@
                   class="product-detail-popup-column-quantity"
                   (keydown)="enforceMaxTextLength($event, 'eiturFrom')"
                   appFitHeightToContent
-                  #eiturFrom
                   style="width: 100%"
                   [placeholder]="currentlyEditedTaskLikutMekabel.likut.EiturFrom || ''"
                 ></textarea>
@@ -918,55 +837,22 @@
     </div>
   </div>
 
-  <!-- main menu markup -->
-  <div class="main-menu" [ngClass]="{ 'main-menu_active': _ss.burgerMenu }">
-    <div class="empty-line"></div>
-    <div class="main-menu__content">
-      <div class="main-menu__row main-menu__logo">
-        <div class="main-menu__logo-image image">
-          <img
-            src="{{ _ss.CustomerInformation?.CustImageDomain }}/companylogo.jpg"
-            crossorigin
-            alt="mobility"
-            crossorigin
-            appFallbackSrc
-          />
-        </div>
-        <div class="main-menu__logo-col">
-          <div class="main-menu__logo-col-title">{{ _ss.UserNameConnected }}</div>
-          <div class="main-menu__logo-col-descrip">{{ _ss.AgentIdConnected }}</div>
-        </div>
-      </div>
-
-      <div class="main-menu__border"></div>
-      <div class="main-menu__row">
-        <div class="main-menu__col" (click)="handleMelaketGoBack()">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/burger/icon-statistic.svg" alt="icon" />
-          </div>
-          <div class="main-menu__col-title">{{ _text.store.mainTasks }}</div>
-        </div>
-      </div>
-
-      <div class="main-menu__border"></div>
-      <div class="main-menu__row">
-        <div class="main-menu__col" (click)="handleMelaketGoBack('home')">
-          <div class="main-menu__col-icon image">
-            <img src="/assets/images/arrow-back.svg" alt="icon" />
-          </div>
-          <div class="main-menu__col-title">{{ _text.store.homepage }}</div>
-        </div>
-      </div>
-
-      <div class="main-menu__border"></div>
-      <div class="main-menu__col">
-        <div class="main-menu__col-title">
-          {{ _ss.VersionNumber }} - {{ Admin }} - {{ _ss.CustomerInformation.CustName }}
-        </div>
-      </div>
-    </div>
-  </div>
-  <!-- end main menu markup -->
+  <app-sidebar
+    [isOpen]="_ss.burgerMenu"
+    [user]="{ name: _ss.UserNameConnected, agentId: _ss.AgentIdConnected }"
+    [customer]="{
+      name: _ss.CustomerInformation.CustName,
+      imageDomain: _ss.CustomerInformation?.CustImageDomain
+    }"
+    [text]="{
+      mainTasks: _text.store.mainTasks,
+      homepage: _text.store.homepage
+    }"
+    [version]="_ss.VersionNumber"
+    [adminInfo]="Admin"
+    (mainTasksClick)="handleGoBack()"
+    (homepageClick)="handleGoBack('home')"
+  ></app-sidebar>
 </div>
 
 <!-- end markup for popup -->
@@ -1007,7 +893,7 @@
           (click)="openScannerForAddNewProductPopup($event)"
           [attr.aria-label]="'Open Scanner'"
         >
-          <img src="./assets/images/header/barcode-icon.svg" matSuffix />
+          <img src="./assets/images/header/barcode-icon.svg" matSuffix alt="barcode-icon" />
         </button>
         <mat-autocomplete
           #auto="matAutocomplete"

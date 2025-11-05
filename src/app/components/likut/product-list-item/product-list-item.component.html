@@ -1,0 +1,37 @@
+<img
+  [src]="product.likut.product?.ItemPicName || '' | custImage"
+  crossorigin
+  class="itemPic"
+  appFallbackSrc
+  alt="photo"
+  (click)="openPopup.emit(product)"
+/>
+
+<div class="product-line flex-column justify-align-center">
+  <p>{{ text.teudaNum }}: {{ product.likut.DocNum }}</p>
+
+  <p class="product-name">
+    {{
+      product.product?.Product_Name
+        ? (product.likut.Product_Name || '').slice(0, isMobile ? 70 : 120)
+        : product.likut.ProductName || product.likut.ProductID
+    }}
+  </p>
+  <p style="margin: 0">{{ product.likut.Barcode }}</p>
+</div>
+
+<div class="product-line">
+  <div class="product-line-left-column flex-column justify-align-center gap">
+    <div class="product-line-left-column-up">
+      <div class="product-line-left-column-up-title">
+        {{ text.ordered }}
+      </div>
+      <div class="product-line-left-column-up-number">
+        <span>יח':{{ product.likut.QTY }} </span>
+      </div>
+      <div class="product-line-left-column-down">
+        <span>'אר:{{ product.likut.PackQTY }} </span>
+      </div>
+    </div>
+  </div>
+</div>

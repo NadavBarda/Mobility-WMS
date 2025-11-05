@@ -12,6 +12,7 @@ import {
 import { FormBuilder, FormControl } from '@angular/forms';
 import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatDialog } from '@angular/material/dialog';
+import { Location } from '@angular/common';
 
 import { Router } from '@angular/router';
 import { Product2 } from '@interfaces/all-products';
@@ -125,15 +126,13 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
   lineIdentifier = getLineIdentifier;
 
-  clientName: string;
-
   isCheckerReturnPopupOpen$ = new BehaviorSubject(false);
 
   pageMode$ = new BehaviorSubject<SubAppModes>(location.pathname.split('/')[1] as SubAppModes);
   likutProductDisplayNewRoutes$ = new BehaviorSubject<LikutProductDisplayNewRoute[]>([]);
   isEditQuantityPopupShown$ = new BehaviorSubject(false);
 
-  likutMekabelDisplay$ = new BehaviorSubject<LikutMekabelDisplay[]>([]);
+  selectedProducts$ = new BehaviorSubject<LikutMekabelDisplay[]>([]);
 
   shouldUseMultiplierCalculator =
     this._ss.CustomerInformation.LikutScanner_CalculatorToggle === '1';
@@ -191,34 +190,48 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
         return products;
       }
 
+      // 1. Calculate totals and 'quantitiesMatchOrExceed' immutably
       return products.map((product) => {
-        let totalQuantity = product.likut.LikutQty;
-        let totalPackQuantity = product.likut.LikutPackQty;
-        const scans = totalScansDict[this._likutScan.getTaskIdentifierForScan(product.likut)];
-        if (!scans) {
-          product.quantitiesMatchOrExceed =
-            totalQuantity >= product.likut.TeudaQuantity &&
-            totalPackQuantity >= product.likut.TeudaPackQuantity;
-          return product;
-        }
+        const scans = totalScansDict[this._likutScan.getTaskIdentifierForScan(product.likut)] || [];
 
-        for (const scan of scans) {
-          totalQuantity += scan.qty;
-          totalPackQuantity += scan.packQty;
-        }
+        // Use reduce to cleanly get totals, starting with the product's base quantities
+        const { totalQuantity, totalPackQuantity } = scans.reduce(
+          (totals, scan) => {
+            totals.totalQuantity += scan.qty;
+            totals.totalPackQuantity += scan.packQty;
+            return totals;
+          },
+          {
+            // Initial value for the accumulator
+            totalQuantity: product.likut.LikutQty,
+            totalPackQuantity: product.likut.LikutPackQty,
+          }
+        );
 
+        // Determine match status based on the "pack-first" logic
+        let quantitiesMatchOrExceed: boolean;
         if (product.likut.TeudaPackQuantity) {
-          product.quantitiesMatchOrExceed = totalPackQuantity >= product.likut.TeudaPackQuantity;
+          quantitiesMatchOrExceed = totalPackQuantity >= product.likut.TeudaPackQuantity;
         } else if (product.likut.TeudaQuantity) {
-          product.quantitiesMatchOrExceed = totalQuantity >= product.likut.TeudaQuantity;
+          quantitiesMatchOrExceed = totalQuantity >= product.likut.TeudaQuantity;
+        } else {
+          // If 0 is ordered for both, it's considered matched
+          quantitiesMatchOrExceed = true;
         }
 
-        return product;
+        // Return a *new* product object, not a mutated one
+        return {
+          ...product,
+          quantitiesMatchOrExceed,
+        };
       });
     }),
     map((products) => {
+      // 2. Perform an immutable sort
       if (this.likutService.sortByMatchedQuantities && this.likutService.isMelaketAgent) {
-        products.sort((a, b) => {
+        // Create a copy with [...products] before sorting
+        return [...products].sort((a, b) => {
+          // Sort logic is fine, just needs to be on a new array
           if (a.quantitiesMatchOrExceed && !b.quantitiesMatchOrExceed) {
             return 1;
           }
@@ -269,9 +282,10 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   @ViewChild('collected') readonly collectedInput: ElementRef<HTMLInputElement>;
   @ViewChild('collectedPacks') readonly collectedPacksInput: ElementRef<HTMLInputElement>;
   @ViewChild('price') readonly priceInput: ElementRef<HTMLInputElement>;
+  private _location = inject(Location);
   async ngOnInit() {
     this.handleLikutScannerFunctionality();
-    this.clientName = this.likutService.likutWarehouseMove.main.clientName;
+
     this.teudaName = 'העברה בין מחסנים';
 
     let products: any = localStorage.getItem('AllProducts') || '';
@@ -342,7 +356,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
     this.setupFormInteractivity();
 
-    merge(this.likutProductDisplayNewRoutes$, this.likutMekabelDisplay$)
+    merge(this.likutProductDisplayNewRoutes$, this.selectedProducts$)
       .pipe(
         map((value) => value.length),
         takeUntil(this.destroy$)
@@ -350,7 +364,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       .subscribe((val) => this.totalShown$.next(val));
 
     this.totalShown$.next(
-      this.likutProductDisplayNewRoutes$.value.length || this.likutMekabelDisplay$.value.length
+      this.likutProductDisplayNewRoutes$.value.length || this.selectedProducts$.value.length
     );
 
     // TODO see if needs adjusted. maybe can add more than 1 product per task
@@ -454,7 +468,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     );
 
     // This code now runs unconditionally
-    this.likutMekabelDisplay$.next(allProducts);
+    this.selectedProducts$.next(allProducts);
 
     // Find the first match to scroll to
     const firstMatch = allProducts.find((display) => display.matchesSearch);
@@ -625,7 +639,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       mode: mode as 'likut-mekabel',
       task: this.currentlyEditedTaskLikutMekabel.likut,
     });
-    this.likutMekabelDisplay$.next(this.likutMekabelDisplay$.value);
+    this.selectedProducts$.next(this.selectedProducts$.value);
 
     if (
       !this.handleChangeValidityColor({
@@ -798,24 +812,26 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     try {
       this._alert.customAlert(this._text.store.processSuccessful[0]);
       this.isCheckerReturnPopupOpen$.next(false);
-      this.handleMelaketGoBack();
+      this.handleGoBack();
     } catch (error) {
       alert(this._text.store.couldntPatch);
     }
   }
 
-  async handleMelaketGoBack(destination: 'back' | 'home' = 'back') {
+  async handleGoBack(destination: 'back' | 'home' = 'back') {
     try {
-      if (destination === 'back') {
-        history.back();
-        return;
-      }
-      if (destination === 'home') {
-        this._router.navigate(['home'], { replaceUrl: true });
-        return;
+      switch (destination) {
+        case 'back':
+          this._location.back();
+          break;
+
+        case 'home':
+          await this._router.navigate(['home'], { replaceUrl: true });
+          break;
       }
     } catch (error) {
-      alert(this._text.store.taskConnectionError);
+      console.error('Navigation failed:', error);
+      alert(this._text.store.navigationError || 'Navigation failed. Please try again.');
     }
   }
 
@@ -1085,7 +1101,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
   handlePressEnterOnSearch(e?: KeyboardEvent) {
     if (e.key !== 'Enter') return;
-    this.likutMekabelDisplay$.value.filter((f) => f.matchesSearch);
+    this.selectedProducts$.value.filter((f) => f.matchesSearch);
   }
 
   getSinglesAndPacksInCurrentlyEdittedProduct(): { singles: number; packs: number } {
@@ -1167,7 +1183,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
   handleSelectNewProductForMekabel(e: MatAutocompleteSelectedEvent) {
     const addedItem = this.handleAddNewProductToTaskForMekabel(e.option.value);
-    this.likutMekabelDisplay$.next([...this.likutMekabelDisplay$.value, addedItem]);
+    this.selectedProducts$.next([...this.selectedProducts$.value, addedItem]);
     this.handleAddSelectedProductForMekabel(addedItem);
     this.refreshBarcodeDefinitions();
   }
@@ -1236,7 +1252,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       }));
 
     // 3. Call your existing refresh function.
-    // This will update likutMekabelDisplay$ automatically, removing the need
+    // This will update selectedProducts$ automatically, removing the need
     // to manually filter/map it here.
     this.refreshLikutMekabelSubjects();
 

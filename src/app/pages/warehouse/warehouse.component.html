@@ -7,7 +7,7 @@
   </app-header>
 
   <app-second-header (popupEvent)="onPopupEvent($event)"></app-second-header>
-  <app-sidebar [admin]="this._likut.Admin?.toLowerCase()"></app-sidebar>
+  <!--  <app-sidebar [admin]="this._likut.Admin?.toLowerCase()"></app-sidebar>-->
   <app-add-item-popup
     *ngIf="isShown"
     (popupEvent)="onPopupEvent($event)"

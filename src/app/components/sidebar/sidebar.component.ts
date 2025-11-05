@@ -1,33 +1,35 @@
-import { Component, inject, Input, OnInit } from '@angular/core';
-import { MenuButtonComponent } from '@components/menu-button/menu-button.component';
-import { CommonModule } from '@angular/common';
-import { StoreService } from '@services/store.service';
-import { TextService } from '@services/text.service';
-import { RouterModule } from '@angular/router';
-import { MOBILITY_LOGO } from '@utils/constants';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+
+export interface MainMenuUser {
+  name: string;
+  agentId: string;
+}
+
+export interface MainMenuCustomer {
+  imageDomain?: string;
+  name: string;
+}
+
+export interface MainMenuText {
+  mainTasks: string;
+  homepage: string;
+}
 
 @Component({
-  selector: 'app-sidebar',
+  selector: 'app-sidebar', // <-- Renamed
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.scss'],
-  standalone: true,
-  imports: [MenuButtonComponent, CommonModule, RouterModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SidebarComponent implements OnInit {
-  public _ss = inject(StoreService);
-  public _text = inject(TextService);
-  public imgSrc = MOBILITY_LOGO.DEFAULT;
+export class SidebarComponent {
+  // <-- Renamed
+  @Input() isOpen: boolean = false;
+  @Input() user: MainMenuUser;
+  @Input() customer: MainMenuCustomer;
+  @Input() text: MainMenuText;
+  @Input() version: string;
+  @Input() adminInfo: string;
 
-  @Input() admin = '';
-
-  ngOnInit() {
-    const domain = this._ss.CustomerInformation?.CustImageDomain;
-    this.imgSrc = domain ? `${domain}/companylogo.jpg` : MOBILITY_LOGO.DEFAULT;
-  }
-
-  handleImageError() {
-    this.imgSrc = MOBILITY_LOGO.DEFAULT;
-  }
-
-  handleUpdateTasks() {}
+  @Output() readonly mainTasksClick = new EventEmitter<void>();
+  @Output() readonly homepageClick = new EventEmitter<void>();
 }
