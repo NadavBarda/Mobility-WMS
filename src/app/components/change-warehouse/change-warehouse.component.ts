@@ -31,6 +31,7 @@ import {
   combineLatest,
   take,
   merge,
+  filter,
 } from 'rxjs';
 import {
   LikutSubSQL,
@@ -281,6 +282,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     this.teudaName = 'העברה בין מחסנים';
     window.scrollTo(0, 0);
 
+    this.subscribeToScanUpdates();
+
     // 2. Load Core Data (Products & Warehouses)
     const products = await this.loadAndVerifyProducts();
     if (!products) {
@@ -428,7 +431,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   }
 
   openDialog(currentTask: LikutSubSQL | LikutKabalaSubSQL, isSurface: boolean) {
-    this._likutScan.handleOpenManuallyAddScanPopupFromChangeWarehouse(currentTask, isSurface);
+    this._likutScan.handleOpenManuallyAddScanPopup(currentTask, isSurface);
+
     if (this.isProductWithLikut(this.currentlyEditedTask)) {
       this.currentlyEditedTask.likut.LikutPackQty = +formatNumberToMaxPrecision(
         +this.currentlyEditedTask.likut.LikutPackQty || 0
@@ -438,6 +442,65 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     }
   }
 
+  /**
+   * @name subscribeToScanUpdates
+   * @description
+   * Subscribes to the displayed barcode scans stream (`likutBarcodeScansDisplay$`).
+   * When the scan list emits, it finds the corresponding item in the
+   * `likutWarehouseMove` list and updates its QTY and PackQTY based
+   * on the aggregated scan data.
+   *
+   * This stream is managed and will automatically unsubscribe when the
+   * component is destroyed.
+   */
+  private subscribeToScanUpdates(): void {
+    this._likutScan.likutBarcodeScansDisplay$
+      .pipe(
+        // 1. Filter out empty arrays to prevent "arr[0]" errors
+        filter((scans) => scans.length > 0),
+
+        // 2. Map the scan data to the values we actually need
+        map((scans) => {
+          const firstScan = scans[0];
+          const prodId = firstScan.productId;
+
+          // Find the item to update
+          const itemToUpdate = this.likutService.likutWarehouseMove.main.rows.find(
+            (currItem) => currItem.ProductId === prodId
+          );
+
+          // Calculate the total quantity from all scans
+          const totalQty = scans.reduce((sum, currentScan) => sum + currentScan.qty, 0);
+
+          return {
+            itemToUpdate, // The object reference
+            totalQty, // The new QTY
+            totalPacks: scans.length, // The new PackQTY
+            prodId, // Pass for logging, if needed
+          };
+        }),
+
+        // 3. Filter out emissions where the item wasn't found
+        filter((data) => {
+          if (!data.itemToUpdate) {
+            console.warn(
+              `[subscribeToScanUpdates] Item with ProductId ${data.prodId} not found in warehouse list.`
+            );
+            return false; // Stop this emission
+          }
+          return true; // Continue
+        }),
+
+        // 4. Automatically unsubscribe when the component is destroyed
+        takeUntil(this.destroy$)
+      )
+      .subscribe(({ itemToUpdate, totalQty, totalPacks }) => {
+        // 5. Perform the side effect (mutation)
+        // This block is now guaranteed to be safe
+        itemToUpdate.QTY = totalQty;
+        itemToUpdate.PackQTY = totalPacks;
+      });
+  }
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
