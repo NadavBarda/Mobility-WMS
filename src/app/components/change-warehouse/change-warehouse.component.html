@@ -622,6 +622,7 @@
       </ng-container>
     </div>
   </div>
+
   <div
     class="popup"
     *ngIf="isEditQuantityPopupShown$ | async"
@@ -849,8 +850,6 @@
   ></app-sidebar>
 </div>
 
-<!-- end markup for popup -->
-<!--TODO Next mission, convert this to new comp-->
 <app-product-search-popup
   *ngIf="isAddNewProductForChangeWarehousePopupShown$ | async"
   [control]="addProductFormControl"

@@ -801,38 +801,55 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     const subPath = this.pageMode$.value;
 
     if (!this.likutService.isCheckerAgent) {
-      let totalQuantities: number;
-
-      totalQuantities = this._likutScan.getTotalCollectedQuantityForRows(
-        this.likutProductDisplayNewRoutes$.value.map((row) => row.likut)
-      );
-      console.log(totalQuantities);
-
       this._router.navigate([subPath, 'finish']);
       return;
     }
+    if (this.canCheckerProceed()) {
+      this._router.navigate([subPath, 'finish']);
+    }
+  }
 
-    let uncheckedItem = Object.entries(this.checkboxState).find(([_, state]) => !state);
+  /**
+   * Checks if a checker agent is allowed to finish.
+   * If not, it shows an alert and scrolls to the problem item.
+   */
+  private canCheckerProceed(): boolean {
+    // 1. Find the first item that is not checked
+    const uncheckedItem = Object.entries(this.checkboxState).find(([_, state]) => !state);
 
-    if (
-      uncheckedItem ||
-      !Object.entries(this.checkboxState).length ||
-      Object.entries(this.checkboxState).length !== 0
-    ) {
-      if (!this.isLocal) {
-        alert(this._text.store.cantFinishAlert);
-        if (uncheckedItem) {
-          this.virtualScroll.scrollToIndex(
-            this.likutProductDisplayNewRoutes$.value.findIndex(
-              (prod) => prod.product.ProductId === uncheckedItem[0].split(' - ')[0]
-            )
-          );
-        }
-        return;
-      }
+    const hasNoItems = Object.entries(this.checkboxState).length === 0;
+    const problemExists = !!uncheckedItem || hasNoItems;
+
+    if (!problemExists) {
+      return true; // All good, can proceed.
     }
 
-    this._router.navigate([subPath, 'finish']);
+    if (!this.isLocal) {
+      alert(this._text.store.cantFinishAlert);
+
+      // If the problem was an unchecked item, scroll to it
+      if (uncheckedItem) {
+        this.scrollToUncheckedItem(uncheckedItem[0]);
+      }
+      return false; // Cannot proceed
+    }
+    // If we are in local dev, bypass the alert and allow proceeding
+    return true;
+  }
+
+  /**
+   * Scrolls the virtual scroller to the specified unchecked item.
+   */
+  private scrollToUncheckedItem(uncheckedItemId: string): void {
+    const productId = uncheckedItemId.split(' - ')[0];
+
+    const indexToScroll = this.likutProductDisplayNewRoutes$.value.findIndex(
+      (prod) => prod.product.ProductId === productId
+    );
+
+    if (indexToScroll > -1) {
+      this.virtualScroll.scrollToIndex(indexToScroll);
+    }
   }
 
   SearchClear() {
@@ -921,6 +938,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
         });
       },
     });
+
     this.form.controls.collectedPacks.valueChanges.pipe(takeUntil(this.destroy$)).subscribe({
       next: async (value) => {
         if (value === null) return;
@@ -1130,7 +1148,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       }
 
       const identifier = getLineIdentifier({ mode: 'likut', task: c });
-
       p[identifier] = isQuantityCollected;
 
       return p;
@@ -1275,12 +1292,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   handleDeleteLikutMekabelProduct(product: LikutMekabelDisplay) {
     const lineNumToDelete = product.likut.TeudaLineNum;
 
-    // 1. Get the correct "source of truth" array (the one you add items to)
     const currentRows = this.likutService.likutWarehouseMove.main.rows;
 
-    // 2. Filter out the item and re-map the array to re-index the line numbers.
-    // This does the filtering and re-indexing for the service list in one pass.
-    // Note: We also re-index 'LineNum' to match the logic from your "add" function.
     this.likutService.likutWarehouseMove.main.rows = currentRows
       .filter((row) => row.TeudaLineNum !== lineNumToDelete)
       .map((row, i) => ({
@@ -1289,9 +1302,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
         LineNum: i + 1, // Also re-index LineNum
       }));
 
-    // 3. Call your existing refresh function.
-    // This will update selectedProducts$ automatically, removing the need
-    // to manually filter/map it here.
     this.refreshLikutMekabelSubjects();
 
     // 4. Perform the rest of the cleanup
@@ -1305,7 +1315,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   }
 
   handleDeleteLikutMelaketProduct(product: LikutProductDisplayNewRoute) {
-    //likut-scan
     this.likutService.likutOpenedNewRoutesState.sub =
       this.likutService.likutOpenedNewRoutesState.sub
         .filter((row) => row.TeudaLineNum !== product.likut.TeudaLineNum)
