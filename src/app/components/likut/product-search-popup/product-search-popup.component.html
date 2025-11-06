@@ -1,15 +1,30 @@
-<div class="popup">
-  <div class="overlay" (click)="close.emit()"></div>
+<!--
+  The main block is 'product-search-modal'.
+  It acts as the fixed, full-screen container.
+-->
+<div class="product-search-modal">
+  <!-- Element: overlay -->
+  <div class="product-search-modal__overlay" (click)="close.emit()"></div>
 
-  <div class="product-detail-popup popup__content">
-    <button type="button" class="popup__close" aria-label="Close" (click)="close.emit()"></button>
+  <!-- Element: content (the main "card") -->
+  <div class="product-search-modal__content">
+    <!-- Element: close-btn -->
+    <button
+      type="button"
+      class="product-search-modal__close-btn"
+      aria-label="Close"
+      (click)="close.emit()"
+    ></button>
 
-    <div class="product-search__wrapper">
-      <h2>בחר פריט</h2>
+    <!-- Element: body (internal wrapper) -->
+    <div class="product-search-modal__body">
+      <!-- Element: title -->
+      <h2 class="product-search-modal__title">בחר פריט</h2>
 
-      <mat-form-field class="product-search__field" appearance="fill">
-        <mat-label>פריט</mat-label>
+      <!-- Element: form-field -->
+      <mat-form-field class="product-search-modal__form-field" appearance="fill">
         <input type="text" matInput [formControl]="control" [matAutocomplete]="auto" />
+
         <button
           mat-icon-button
           matSuffix
@@ -17,26 +32,37 @@
           (click)="openScanner.emit($event)"
           aria-label="Open Scanner"
         >
-          <img src="./assets/images/header/barcode-icon.svg" matSuffix alt="barcode-icon" />
+          <img src="./assets/images/header/barcode-icon.svg" alt="barcode-icon" />
         </button>
+
+        <mat-label>פריט</mat-label>
 
         <mat-autocomplete
           #auto="matAutocomplete"
           [displayWith]="displayFn"
           (optionSelected)="productSelected.emit($event)"
         >
+          <!-- Element: option -->
           <mat-option
             *ngFor="let product of productSearch$ | async"
             [value]="product"
-            class="product-search__option"
+            class="product-search-modal__option"
           >
             <span>{{ product.Product_Name }}</span>
           </mat-option>
         </mat-autocomplete>
       </mat-form-field>
 
-      <div class="product-search__actions">
-        <button type="button" class="popup-button invalid" (click)="close.emit()">סגור</button>
+      <!-- Element: actions (button container) -->
+      <div class="product-search-modal__actions">
+        <!-- Element: action-btn, Modifier: --cancel -->
+        <button
+          type="button"
+          class="product-search-modal__action-btn product-search-modal__action-btn--cancel"
+          (click)="close.emit()"
+        >
+          סגור
+        </button>
       </div>
     </div>
   </div>

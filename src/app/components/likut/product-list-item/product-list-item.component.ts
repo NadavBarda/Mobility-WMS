@@ -9,7 +9,6 @@ import {
 
 // --- Helper Interfaces (Good Practice) ---
 export interface ProductListItemText {
-  teudaNum: string;
   ordered: string;
 }
 

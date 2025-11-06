@@ -1,15 +1,17 @@
 /* :host should just be a simple container.
    'display: contents' makes the <app-product-search-popup> tag
-   "disappear" from the layout, letting .popup take over.
+   "disappear" from the layout, letting .product-search-modal take over.
 */
 :host {
   display: contents;
 }
 
-/* .popup is NOW the main fixed container for the popup.
-   This class handles the full-screen positioning and centering.
+/*
+  BLOCK: .product-search-modal
+  This is the main fixed container for the popup.
+  It handles the full-screen positioning and centering.
 */
-.popup {
+.product-search-modal {
   position: fixed;
   top: 0;
   left: 0;
@@ -22,23 +24,27 @@
   background-color: rgba(0, 0, 0, 0.5);
 }
 
-/* The overlay. It's an absolute child of .popup
-   and fills the entire screen.
+/*
+  ELEMENT: .product-search-modal__overlay
+  The overlay. It's an absolute child of the main block
+  and fills the entire screen.
 */
-.overlay {
+.product-search-modal__overlay {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-
   cursor: pointer;
 }
 
-/* The main "card" for the popup content.
-   It's centered by the .popup's flex properties.
+/*
+  ELEMENT: .product-search-modal__content
+  The main "card" for the popup content.
+  It's centered by the block's flex properties.
 */
-.popup__content {
+.product-search-modal__content {
+  position: relative; /* Needed for the close button positioning */
   z-index: 1001;
   background: #ffffff;
   border-radius: 12px;
@@ -48,12 +54,14 @@
   overflow: hidden;
 }
 
-/* A new, clean "X" button.
+/*
+  ELEMENT: .product-search-modal__close-btn
+  A clean "X" button.
 */
-.popup__close {
+.product-search-modal__close-btn {
   position: absolute;
   top: 12px;
-  right: 12px;
+  left: 12px;
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -64,73 +72,87 @@
   align-items: center;
   justify-content: center;
   transition: background-color 0.2s ease;
-
-  &:hover {
-    background-color: #e0e0e0;
-  }
-
-  // Creates the 'X' icon using CSS
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    width: 16px;
-    height: 2px;
-    background-color: #555555;
-  }
-  &::before {
-    transform: rotate(45deg);
-  }
-  &::after {
-    transform: rotate(-45deg);
-  }
+  z-index: 10; /* Ensure it's above content */
 }
 
-/* The internal wrapper for the content,
+.product-search-modal__close-btn:hover {
+  background-color: #e0e0e0;
+}
+
+/* Creates the 'X' icon using CSS */
+.product-search-modal__close-btn::before,
+.product-search-modal__close-btn::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 2px;
+  background-color: #555555;
+}
+.product-search-modal__close-btn::before {
+  transform: rotate(45deg);
+}
+.product-search-modal__close-btn::after {
+  transform: rotate(-45deg);
+}
+
+/*
+  ELEMENT: .product-search-modal__body
+  The internal wrapper for the content,
   using flexbox to space things out.
 */
-.product-search__wrapper {
+.product-search-modal__body {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem; // Space between title, input, and button
+  gap: 1.5rem; /* Space between title, input, and button */
   padding: 2.5rem 2rem 2rem 2rem;
-  direction: rtl; // For right-to-left content
-
-  h2 {
-    text-align: center;
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: #333;
-    margin: 0;
-  }
 }
 
-/* Styles for the Material form field
+/*
+  ELEMENT: .product-search-modal__title
 */
-.product-search__field {
+.product-search-modal__title {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+/*
+  ELEMENT: .product-search-modal__form-field
+*/
+.product-search-modal__form-field {
   width: 100%;
-}
-
-/* Styles for the autocomplete option (from your original)
-*/
-.product-search__option {
   direction: rtl;
-  span {
-    unicode-bidi: isolate;
-  }
 }
 
-/* Container for the action buttons at the bottom.
+/*
+  ELEMENT: .product-search-modal__option
+  Styles for the autocomplete option.
 */
-.product-search__actions {
+.product-search-modal__option {
+  direction: rtl;
+}
+
+.product-search-modal__option span {
+  unicode-bidi: isolate;
+}
+
+/*
+  ELEMENT: .product-search-modal__actions
+  Container for the action buttons at the bottom.
+*/
+.product-search-modal__actions {
   display: flex;
-  justify-content: flex-end; // Aligns button to the left (in RTL)
+  justify-content: flex-end; /* Aligns button to the left (in RTL) */
   margin-top: 1rem;
 }
 
-/* A new, base button style for the popup.
+/*
+  ELEMENT: .product-search-modal__action-btn
+  A base button style for the popup.
 */
-.popup-button {
+.product-search-modal__action-btn {
   padding: 10px 24px;
   border: none;
   border-radius: 8px;
@@ -138,14 +160,17 @@
   font-weight: 500;
   cursor: pointer;
   transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
 
-  // The "Close" button
-  &.invalid {
-    background-color: #f44336; // Red
-    color: white;
+/*
+  MODIFIER: .product-search-modal__action-btn--cancel
+  The "Close" button.
+*/
+.product-search-modal__action-btn--cancel {
+  background-color: #f44336; /* Red */
+  color: white;
+}
 
-    &:hover {
-      background-color: #d32f2f;
-    }
-  }
+.product-search-modal__action-btn--cancel:hover {
+  background-color: #d32f2f;
 }

@@ -92,7 +92,6 @@
               *cdkVirtualFor="let product of selectedProducts$ | async"
               [product]="product"
               [text]="{
-                teudaNum: _text.store.teudaNum,
                 ordered: _text.store.ordered
               }"
               [isMobile]="isMobile"
@@ -608,7 +607,6 @@
               >
                 סריקות
               </button>
-              <!-- <button mat-raised-button color="primary" (click)="_likutScan.handleOpenManuallyAddScanPopup(currentlyEdittedTask.likut)">ידני</button> -->
               <button
                 mat-raised-button
                 color="primary"

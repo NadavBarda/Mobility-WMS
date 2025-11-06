@@ -15,21 +15,23 @@
 }
 
 .product-line-left-column-up-title {
-  font-size: 0.8em;
-  color: #888;
+  text-decoration: underline;
+  margin-bottom: 1em;
 }
 .qty-number {
   font-size: 1.1em;
 }
 
 .item-info {
+  padding: 0 10px;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  text-align: center;
 
   p {
     margin: 0; // Remove default p-tag margins
-    padding: 0 5px; // Add a little horizontal breathing room
+    padding: 5px 5px; // Add a little horizontal breathing room
   }
 }
 

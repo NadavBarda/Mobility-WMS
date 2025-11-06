@@ -314,6 +314,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
    */
   private async loadAndVerifyProducts(): Promise<AllProducts[] | '' | null> {
     let products: any = localStorage.getItem('AllProducts') || '';
+    console.log(JSON.parse(decompress(products))[0]);
     if (products) {
       products = JSON.parse(decompress(products)) as Product2[] | '';
     }
@@ -426,15 +427,14 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     );
   }
 
-  openDialog(currentTask, isSurface: boolean) {
-    this._likutScan.handleOpenManuallyAddScanPopup(currentTask, isSurface);
+  openDialog(currentTask: LikutSubSQL | LikutKabalaSubSQL, isSurface: boolean) {
+    this._likutScan.handleOpenManuallyAddScanPopupFromChangeWarehouse(currentTask, isSurface);
     if (this.isProductWithLikut(this.currentlyEditedTask)) {
       this.currentlyEditedTask.likut.LikutPackQty = +formatNumberToMaxPrecision(
         +this.currentlyEditedTask.likut.LikutPackQty || 0
       );
       this.totalPackQ = this.currentlyEditedTask.likut.LikutPackQty;
       this._likutScan.updateQForLine(this.totalPackQ);
-      return;
     }
   }
 
