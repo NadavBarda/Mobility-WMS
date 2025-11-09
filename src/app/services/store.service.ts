@@ -132,10 +132,6 @@ import { LikutSfiraPayload } from '@interfaces/likut-sfira';
 type RequestArguementsWithBody = { path: string; body: Record<string, any>; params?: HttpParams };
 type RequestArguementsWithoutBody = { path: string; params?: HttpParams };
 
-type RequestArguements =
-  | ({ method: 'get' | 'delete' } & RequestArguementsWithoutBody)
-  | ({ method: 'post' | 'put' | 'patch' } & RequestArguementsWithBody);
-
 @Injectable({
   providedIn: 'root',
 })

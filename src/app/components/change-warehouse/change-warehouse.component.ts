@@ -31,7 +31,6 @@ import {
   combineLatest,
   take,
   merge,
-  filter,
 } from 'rxjs';
 import {
   LikutSubSQL,
@@ -282,8 +281,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     this.teudaName = 'העברה בין מחסנים';
     window.scrollTo(0, 0);
 
-    this.subscribeToScanUpdates();
-
     // 2. Load Core Data (Products & Warehouses)
     const products = await this.loadAndVerifyProducts();
     if (!products) {
@@ -453,54 +450,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
    * This stream is managed and will automatically unsubscribe when the
    * component is destroyed.
    */
-  private subscribeToScanUpdates(): void {
-    this._likutScan.likutBarcodeScansDisplay$
-      .pipe(
-        // 1. Filter out empty arrays to prevent "arr[0]" errors
-        filter((scans) => scans.length > 0),
 
-        // 2. Map the scan data to the values we actually need
-        map((scans) => {
-          const firstScan = scans[0];
-          const prodId = firstScan.productId;
-
-          // Find the item to update
-          const itemToUpdate = this.likutService.likutWarehouseMove.main.rows.find(
-            (currItem) => currItem.ProductId === prodId
-          );
-
-          // Calculate the total quantity from all scans
-          const totalQty = scans.reduce((sum, currentScan) => sum + currentScan.qty, 0);
-
-          return {
-            itemToUpdate, // The object reference
-            totalQty, // The new QTY
-            totalPacks: scans.length, // The new PackQTY
-            prodId, // Pass for logging, if needed
-          };
-        }),
-
-        // 3. Filter out emissions where the item wasn't found
-        filter((data) => {
-          if (!data.itemToUpdate) {
-            console.warn(
-              `[subscribeToScanUpdates] Item with ProductId ${data.prodId} not found in warehouse list.`
-            );
-            return false; // Stop this emission
-          }
-          return true; // Continue
-        }),
-
-        // 4. Automatically unsubscribe when the component is destroyed
-        takeUntil(this.destroy$)
-      )
-      .subscribe(({ itemToUpdate, totalQty, totalPacks }) => {
-        // 5. Perform the side effect (mutation)
-        // This block is now guaranteed to be safe
-        itemToUpdate.QTY = totalQty;
-        itemToUpdate.PackQTY = totalPacks;
-      });
-  }
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
@@ -713,11 +663,9 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   }
 
   handlePopupClose() {
-    console.log(this.likutService.likutWarehouseMove.main.rows);
     this.normalizeCurrentlyEdittedTaskNumbers();
     this.refreshLikutMekabelSubjects();
 
-    console.log(this.currentlyEditedTaskLikutMekabel.likut);
     this.currentlyEditedTask = this.currentlyEditedTaskLikutMekabel = null;
     this.form.reset();
     this._likutScan.resetFilter();
@@ -733,44 +681,39 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     action: 'increment' | 'decrement',
     quantity: 'single' | 'pack' = 'single'
   ) {
-    console.log('action ' + action);
-    console.log('quantity ' + quantity);
-
+    // 1. Perform the core action first
     this.handleQuantityIncrementOrDecrement(action, quantity);
 
+    // 2. Gather all the data needed for validation
     const { collected, collectedPacks, packs, singles } =
       this.getCollectedInCurrentlyEdittedProduct();
-
     const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
 
-    const mode: Parameters<typeof getLineIdentifier>[0]['mode'] = this.pageMode$.value;
-
-    let identifier: string;
-
-    identifier = getLineIdentifier({
-      mode: mode as 'likut-mekabel',
+    // 3. Get the line identifier (simplified from the original)
+    const identifier = getLineIdentifier({
+      mode: this.pageMode$.value as 'likut-mekabel',
       task: this.currentlyEditedTaskLikutMekabel.likut,
     });
+
     this.selectedProducts$.next(this.selectedProducts$.value);
 
-    if (
-      !this.handleChangeValidityColor({
-        collected,
-        collectedPacks,
-        lineIdentifier: identifier,
-        packs,
-        singles,
-        totalQuantity,
-      })
-    ) {
+    // 5. Group parameters for the validity check
+    const validityParams = {
+      collected,
+      collectedPacks,
+      lineIdentifier: identifier,
+      packs,
+      singles,
+      totalQuantity,
+    };
+
+    // 6. Run the guard clause
+    if (!this.handleChangeValidityColor(validityParams)) {
       return;
     }
-
-    // TODO What about collectedPAcks?
   }
 
   getTotalQuantityOfCurrentlyEdittedTask(): number {
-    console.log('total');
     const { singles, packs } = this.getSinglesAndPacksInCurrentlyEdittedProduct();
 
     let totalQuantity = 0;
@@ -794,30 +737,42 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     collectedPacks: number;
     totalQuantity: number;
   }): boolean {
-    const { singles, packs, collected, collectedPacks, lineIdentifier, totalQuantity } = quantities;
+    const { singles, packs, lineIdentifier, collected, collectedPacks, totalQuantity } = quantities;
 
+    // --- 1. Calculate Validity ---
+    // The logic is separated into its own block, making it easy to read.
+    let isValid: boolean;
     if (this.worksInBothSinglesAndPackQuantity) {
-      this.validQuantitiesState[lineIdentifier] =
-        (+this.form.controls.collected.value || collected) === +singles &&
-        (+this.form.controls.collectedPacks.value || collectedPacks) === +packs;
-      if (this.likutService.isCheckerAgent) {
-        if ('mismatchedQuantitiesToShowChecker' in this.currentlyEditedTask) {
-          this.currentlyEditedTask.mismatchedQuantitiesToShowChecker =
-            !this.validQuantitiesState[lineIdentifier];
+      // Get form values with fallbacks
+      const formSingles = +this.form.controls.collected.value || collected;
+      const formPacks = +this.form.controls.collectedPacks.value || collectedPacks;
+      isValid = formSingles === +singles && formPacks === +packs;
+    } else {
+      isValid = this.form.controls.collected.value === totalQuantity;
+    }
+
+    // --- 2. Set Core State ---
+    // The first side effect: always update the state.
+    this.validQuantitiesState[lineIdentifier] = isValid;
+
+    // --- 3. Handle "Checker Agent" Side Effects ---
+    // This logic is now in one place, not duplicated.
+    if (this.likutService.isCheckerAgent) {
+      if ('mismatchedQuantitiesToShowChecker' in this.currentlyEditedTask) {
+        this.currentlyEditedTask.mismatchedQuantitiesToShowChecker = !isValid;
+
+        // This stream only triggers if it's *also* in the 'both' mode
+        if (this.worksInBothSinglesAndPackQuantity) {
           this.likutProductDisplayNewRoutes$.next([...this.likutProductDisplayNewRoutes$.value]);
         }
-        return false;
       }
+    }
+
+    if (this.worksInBothSinglesAndPackQuantity) {
       return false;
     }
 
-    this.validQuantitiesState[lineIdentifier] =
-      this.form.controls.collected.value === totalQuantity;
     if (this.likutService.isCheckerAgent) {
-      if ('mismatchedQuantitiesToShowChecker' in this.currentlyEditedTask) {
-        this.currentlyEditedTask.mismatchedQuantitiesToShowChecker =
-          !this.validQuantitiesState[lineIdentifier];
-      }
       return false;
     }
 

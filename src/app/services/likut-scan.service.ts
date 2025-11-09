@@ -96,6 +96,26 @@ export class LikutScanService {
     )
   );
 
+  productScanMap$: Observable<Record<string, LikutBarcodeScanItem[]>> =
+    this.likutBarcodeScans$.pipe(
+      map((scans) => {
+        // Use reduce to transform the array into an object
+        return scans.reduce((accumulatorObject, currentScan) => {
+          const productId = currentScan.productId;
+          const existingScans = accumulatorObject[productId] || [];
+
+          // 2. Add the current scan to that list
+          existingScans.push(currentScan);
+
+          // 3. Set the updated list back on the object
+          accumulatorObject[productId] = existingScans;
+
+          // 4. Return the object for the next iteration
+          return accumulatorObject;
+        }, {}); // <-- Start with an empty object {}
+      })
+    );
+
   totalPacksScanned$ = this.likutBarcodeScans$.pipe(
     map((scans) => scans.reduce((acc, scan) => acc + scan.packQty, 0))
   );

@@ -15,17 +15,17 @@
     <p>{{ product.likut.Barcode }}</p>
   </div>
 
-  <div class="product-line">
+  <div class="product-line" *ngIf="scanTotals$ | async as totals">
     <div class="flex-column justify-align-center gap">
       <div class="product-line-left-column-up">
         <div class="product-line-left-column-up-title">
           {{ text.ordered }}
         </div>
         <div class="qty-number">
-          <span>יח':{{ product.likut.QTY }} </span>
+          <span>יח':{{ product.likut.QTY + totals.qty }} </span>
         </div>
         <div class="qty-number">
-          <span>'אר:{{ product.likut.PackQTY }} </span>
+          <span>'אר:{{ product.likut.PackQTY + totals.packQty }} </span>
         </div>
       </div>
     </div>

@@ -1,22 +1,16 @@
 import { Injectable, inject, OnDestroy } from '@angular/core';
-// Fix: Reverting to original '@services' path aliases
 import { LikutService } from '@services/likut.service';
 import { StoreService } from '@services/store.service';
 import { LikutScanService } from '@services/likut-scan.service';
-import { Subject } from 'rxjs';
-import { BarcodeService } from '@services/barcode.service';
+import { Subject, map } from 'rxjs';
 
-/**
- * This service is provided at the component level (in WarehouseComponent)
- * to manage the state and data-fetching logic specific to that component instance.
- * It will be created when the component is created and destroyed when the component is destroyed.
- */
-@Injectable()
+@Injectable({
+  providedIn: 'root',
+})
 export class ExchangeWarehouseService implements OnDestroy {
   _likut = inject(LikutService);
   _likutScan = inject(LikutScanService);
   _ss = inject(StoreService);
-  private _barcode = inject(BarcodeService);
 
   // State is managed as a simple boolean for Angular 15
   public isFetching = true;
