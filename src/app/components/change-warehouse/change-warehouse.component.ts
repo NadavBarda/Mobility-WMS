@@ -1233,6 +1233,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     );
     if (!alreadyInList) {
       this.likutService.likutWarehouseMove.main.rows.push(likut);
+      this.selectedProducts$.next([...this.selectedProducts$.value, likutDisplay]);
     }
     return likutDisplay;
   }
@@ -1590,5 +1591,11 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   ): product is LikutMekabelDisplay {
     if (!product) return false;
     return 'likut' in product;
+  }
+
+  trackByFn(index: number, item: LikutMekabelDisplay): string {
+    // Returns a unique ID for the row.
+    // Using taskIdentifier is usually best as it combines LineNum/TeudaNum
+    return item.taskIdentifier;
   }
 }

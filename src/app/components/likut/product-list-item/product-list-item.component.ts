@@ -57,6 +57,7 @@ export class ProductListItemComponent implements OnInit {
     this.scanTotals$ = this.likutScanService.productScanMap$.pipe(
       map((scanMap) => {
         const scans = scanMap[this.product.likut.ProductId] || [];
+        console.log(scans);
         const [totalPacks, totalQty] = scans.reduce(
           ([packs, qty], currentScan) => [packs + currentScan.packQty, qty + currentScan.qty],
           [0, 0]

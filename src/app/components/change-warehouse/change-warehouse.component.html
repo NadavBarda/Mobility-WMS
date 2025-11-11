@@ -86,7 +86,7 @@
         >
           <div class="order-product">
             <app-product-list-item
-              *cdkVirtualFor="let product of selectedProducts$ | async"
+              *cdkVirtualFor="let product of selectedProducts$ | async; trackBy: trackByFn"
               [product]="product"
               [text]="{
                 ordered: textService.store.ordered

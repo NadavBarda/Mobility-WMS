@@ -1,14 +1,5 @@
-<!--
-  The main block is 'product-search-modal'.
-  It acts as the fixed, full-screen container.
--->
-<div class="product-search-modal">
-  <!-- Element: overlay -->
-  <div class="product-search-modal__overlay" (click)="close.emit()"></div>
-
-  <!-- Element: content (the main "card") -->
-  <div class="product-search-modal__content">
-    <!-- Element: close-btn -->
+<div class="product-search-modal" (click)="close.emit()">
+  <div class="product-search-modal__content" (click)="$event.stopPropagation()">
     <button
       type="button"
       class="product-search-modal__close-btn"
@@ -16,17 +7,10 @@
       (click)="close.emit()"
     ></button>
 
-    <!-- Element: body (internal wrapper) -->
     <div class="product-search-modal__body">
-      <!-- Element: title -->
       <h2 class="product-search-modal__title">בחר פריט</h2>
 
-      <!-- Element: form-field -->
-      <mat-form-field
-        class="product-search-modal__form-field"
-        appearance="fill"
-        style="text-align: right"
-      >
+      <mat-form-field class="product-search-modal__form-field" appearance="fill">
         <mat-label>פריט</mat-label>
         <input type="text" matInput [formControl]="control" [matAutocomplete]="auto" />
 
@@ -36,6 +20,7 @@
           type="button"
           (click)="openScanner.emit($event)"
           aria-label="Open Scanner"
+          class="product-search-modal__barcode-btn"
         >
           <img src="./assets/images/header/barcode-icon.svg" alt="barcode-icon" />
         </button>
@@ -45,7 +30,6 @@
           [displayWith]="displayFn"
           (optionSelected)="productSelected.emit($event)"
         >
-          <!-- Element: option -->
           <mat-option
             *ngFor="let product of productSearch$ | async"
             [value]="product"

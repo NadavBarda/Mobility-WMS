@@ -1,7 +1,8 @@
 /*
   BLOCK: .product-search-modal
   This is the main fixed container for the popup.
-  It handles the full-screen positioning and centering.
+  It handles the full-screen positioning, centering,
+  and the click-to-close overlay.
 */
 .product-search-modal {
   position: fixed;
@@ -14,20 +15,7 @@
   align-items: center;
   justify-content: center;
   background-color: rgba(0, 0, 0, 0.5);
-}
-
-/*
-  ELEMENT: .product-search-modal__overlay
-  The overlay. It's an absolute child of the main block
-  and fills the entire screen.
-*/
-.product-search-modal__overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
+  cursor: pointer; /* Indicates the background is clickable */
 }
 
 /*
@@ -44,6 +32,7 @@
   width: 90%;
   max-width: 450px;
   overflow: hidden;
+  cursor: default; /* Revert cursor for the content area */
 }
 
 /*
@@ -53,7 +42,7 @@
 .product-search-modal__close-btn {
   position: absolute;
   top: 12px;
-  left: 12px;
+  left: 12px; /* Changed from 'right' to 'left' for LTR-style close */
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -74,7 +63,7 @@
 /* Creates the 'X' icon using CSS */
 .product-search-modal__close-btn::before,
 .product-search-modal__close-btn::after {
-  content: '';
+  content: "";
   position: absolute;
   width: 16px;
   height: 2px;
@@ -115,6 +104,17 @@
 */
 .product-search-modal__form-field {
   direction: rtl;
+  text-align: right;
+}
+
+/*
+  ELEMENT: .product-search-modal__barcode-btn
+  This is the renamed class for the barcode button.
+*/
+.product-search-modal__barcode-btn {
+  position: relative;
+  /* Adjust this value until it looks perfectly centered */
+  top: -6px;
 }
 
 /*
