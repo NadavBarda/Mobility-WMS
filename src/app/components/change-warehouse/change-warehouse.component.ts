@@ -459,6 +459,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
     clearInterval(this.intervalID);
     this.likutScanService.clearScanHistory();
+    this.likutService.likutWarehouseMove.main.rows = [];
   }
 
   resolveQuantityTypesParametersFromCustomerInformation() {
@@ -1511,13 +1512,13 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
         this.handleAddSelectedProductForMekabel(display);
 
+        // to here
         this.likutScanService.handleScanBarcodeCheckAndAddToHistory({
           barcode: barcodeScan,
           productWithBarcodeDefinitions: [relevantBarcodeDefinition],
           source: scanHistoryOriginSource.mainScreen_BarcodeStream,
           checkboxStateDictionary: {},
         });
-        // to here
 
         this.refreshBarcodeDefinitions();
       });
