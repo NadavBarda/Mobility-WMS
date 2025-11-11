@@ -22,7 +22,12 @@
       <h2 class="product-search-modal__title">בחר פריט</h2>
 
       <!-- Element: form-field -->
-      <mat-form-field class="product-search-modal__form-field" appearance="fill">
+      <mat-form-field
+        class="product-search-modal__form-field"
+        appearance="fill"
+        style="text-align: right"
+      >
+        <mat-label>פריט</mat-label>
         <input type="text" matInput [formControl]="control" [matAutocomplete]="auto" />
 
         <button
@@ -34,8 +39,6 @@
         >
           <img src="./assets/images/header/barcode-icon.svg" alt="barcode-icon" />
         </button>
-
-        <mat-label>פריט</mat-label>
 
         <mat-autocomplete
           #auto="matAutocomplete"
@@ -53,9 +56,7 @@
         </mat-autocomplete>
       </mat-form-field>
 
-      <!-- Element: actions (button container) -->
       <div class="product-search-modal__actions">
-        <!-- Element: action-btn, Modifier: --cancel -->
         <button
           type="button"
           class="product-search-modal__action-btn product-search-modal__action-btn--cancel"

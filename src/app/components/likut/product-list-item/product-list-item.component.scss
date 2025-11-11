@@ -1,11 +1,15 @@
+* {
+  margin: 0;
+  padding: 0;
+}
+
 .item-container {
   display: grid;
   width: 100%;
-
   grid-template-columns: 1fr 3fr 1fr;
   gap: 15px;
   align-items: center;
-  padding: 10px;
+  padding: 0 10px;
 }
 
 .ItemPic {
@@ -16,7 +20,6 @@
 
 .product-line-left-column-up-title {
   text-decoration: underline;
-  margin-bottom: 1em;
 }
 .qty-number {
   font-size: 1.1em;
@@ -35,25 +38,9 @@
   }
 }
 
-// Example for responsive adjustment for smaller screens
-@media (max-width: 768px) {
-  :host {
-    grid-template-columns: 1fr 2fr 1fr; // Middle is 2/4 (50%), sides 1/4 (25%)
-    gap: 10px;
-  }
-}
-
-@media (max-width: 480px) {
-  :host {
-    grid-template-columns: 1fr; // Stack columns on very small screens
-    .ItemPic,
-    .product-line-middle,
-    .product-line-left {
-      grid-column: 1; // All items occupy the single column
-      text-align: center;
-    }
-    .product-line-left {
-      align-items: center; // Center content when stacked
-    }
-  }
+.order-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }

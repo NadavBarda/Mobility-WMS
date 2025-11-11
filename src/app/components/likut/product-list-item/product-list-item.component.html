@@ -2,10 +2,10 @@
   <img
     [src]="product.likut.product?.ItemPicName || '' | custImage"
     crossorigin
-    class="itemPic"
+    class="ItemPic"
     appFallbackSrc
     alt="photo"
-    (click)="openPopup.emit(product)"
+    (click)="handleOpenPopup(product)"
   />
 
   <div class="item-info">
@@ -15,7 +15,7 @@
     <p>{{ product.likut.Barcode }}</p>
   </div>
 
-  <div class="product-line" *ngIf="scanTotals$ | async as totals">
+  <div class="order-row" *ngIf="scanTotals$ | async as totals">
     <div class="flex-column justify-align-center gap">
       <div class="product-line-left-column-up">
         <div class="product-line-left-column-up-title">
@@ -29,5 +29,8 @@
         </div>
       </div>
     </div>
+    <button mat-icon-button aria-label="edit" (click)="handleOpenPopup(product, true)">
+      <mat-icon>edit</mat-icon>
+    </button>
   </div>
 </div>

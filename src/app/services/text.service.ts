@@ -105,6 +105,9 @@ export class TextService {
     navigationError: 'נתקלנו בבעיה במעבר לעמוד הרצוי, אנא נסה שנית',
   };
 
+  changeWarehouse = {
+    selectWarehouse: 'בחר מחסן מקור',
+  };
   updateTextStore(input: Partial<typeof this.store>) {
     this.store = { ...this.store, ...input };
   }

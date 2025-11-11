@@ -17,7 +17,11 @@ export interface ProductListItemText {
 }
 
 // Ideally, define a real interface for your product instead of 'any'
-export type LikutProduct = any;
+export type ProductItem = any;
+interface PopupData {
+  product: ProductItem;
+  isPencil: boolean;
+}
 
 @Component({
   selector: 'app-product-list-item',
@@ -27,12 +31,12 @@ export type LikutProduct = any;
 })
 export class ProductListItemComponent implements OnInit {
   // --- INPUTS ---
-  @Input() product: LikutProduct;
+  @Input() product: ProductItem;
   @Input() text: ProductListItemText;
   @Input() isMobile: boolean = false;
 
   // --- OUTPUTS ---
-  @Output() readonly openPopup = new EventEmitter<LikutProduct>();
+  @Output() readonly openPopup = new EventEmitter<PopupData>();
 
   // --- HOST BINDINGS ---
   @HostBinding('class.order-product__item') readonly baseClass = true;
@@ -47,20 +51,12 @@ export class ProductListItemComponent implements OnInit {
   }
 
   private likutScanService = inject(LikutScanService);
-
-  // Define an observable that will hold our calculated totals
-  // It will emit an object: { packQty: number, qty: number }
   scanTotals$: Observable<{ packQty: number; qty: number }>;
 
   ngOnInit(): void {
-    // Create a derived observable specifically for THIS product.
-    // It will automatically update whenever the main map changes.
     this.scanTotals$ = this.likutScanService.productScanMap$.pipe(
       map((scanMap) => {
-        // 1. Get scans for this specific product safely (default to empty array)
         const scans = scanMap[this.product.likut.ProductId] || [];
-
-        // 2. Calculate totals
         const [totalPacks, totalQty] = scans.reduce(
           ([packs, qty], currentScan) => [packs + currentScan.packQty, qty + currentScan.qty],
           [0, 0]
@@ -71,5 +67,9 @@ export class ProductListItemComponent implements OnInit {
       }),
       startWith({ packQty: 0, qty: 0 })
     );
+  }
+
+  handleOpenPopup(product: ProductItem, isPencil: boolean = false) {
+    this.openPopup.emit({ product, isPencil });
   }
 }

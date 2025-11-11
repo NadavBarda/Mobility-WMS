@@ -1,22 +1,31 @@
-<h1>בחר מחסן</h1>
-<form [formGroup]="form">
-  <ng-container>
-    <h2>בחר מחסן</h2>
-    <mat-form-field class="example-full-width override-bidi" appearance="fill" style="width: 100%">
-      <mat-label>מחסן</mat-label>
-      <input type="text" matInput formControlName="warehouse" [matAutocomplete]="auto" />
-      <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayWarehouse">
-        <mat-option *ngFor="let warehouse of warehouses" [value]="warehouse" style="direction: rtl">
-          <span style="unicode-bidi: isolate">{{ warehouse.WarehouseId }}</span> -
-          <span style="unicode-bidi: isolate">{{ warehouse.WarehouseName }}</span>
-        </mat-option>
-      </mat-autocomplete>
-    </mat-form-field>
-    <div mat-dialog-actions>
-      <button mat-button [mat-dialog-close]="null">ביטול</button>
-      <button mat-button [mat-dialog-close]="form.value" [disabled]="form.invalid" type="submit">
-        אישור
-      </button>
-    </div>
-  </ng-container>
-</form>
+<div class="select-warehouse-dialog">
+  <h1>{{ textService.changeWarehouse.selectWarehouse }}</h1>
+  <form [formGroup]="form">
+    <ng-container>
+      <mat-form-field
+        class="example-full-width override-bidi"
+        appearance="fill"
+        style="width: 100%"
+      >
+        <mat-label>מחסן</mat-label>
+        <input type="text" matInput formControlName="warehouse" [matAutocomplete]="auto" />
+        <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayWarehouse">
+          <mat-option
+            *ngFor="let warehouse of warehouses"
+            [value]="warehouse"
+            style="direction: rtl"
+          >
+            <span style="unicode-bidi: isolate">{{ warehouse.WarehouseId }}</span> -
+            <span style="unicode-bidi: isolate">{{ warehouse.WarehouseName }}</span>
+          </mat-option>
+        </mat-autocomplete>
+      </mat-form-field>
+      <div class="dialog-actions" mat-dialog-actions>
+        <button mat-button [mat-dialog-close]="null">ביטול</button>
+        <button mat-button [mat-dialog-close]="form.value" [disabled]="form.invalid" type="submit">
+          אישור
+        </button>
+      </div>
+    </ng-container>
+  </form>
+</div>
