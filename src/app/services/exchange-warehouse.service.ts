@@ -2,7 +2,7 @@ import { Injectable, inject, OnDestroy } from '@angular/core';
 import { LikutService } from '@services/likut.service';
 import { StoreService } from '@services/store.service';
 import { LikutScanService } from '@services/likut-scan.service';
-import { Subject, map } from 'rxjs';
+import { Subject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',

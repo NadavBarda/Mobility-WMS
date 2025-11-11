@@ -90,19 +90,19 @@ export type LikutMekabelDisplay = {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChangeWarehouseComponent implements OnInit, OnDestroy {
-  _likutScan = inject(LikutScanService);
-  public _ss = inject(StoreService);
   private _router = inject(Router);
   private _fb = inject(FormBuilder);
-  public likutService = inject(LikutService);
-  private _alert = inject(AlertService);
   private dialog = inject(MatDialog);
-  private _bottomPopup = inject(BottomPopupService);
-  private _change = inject(ChangeDetectorRef);
-  public _text = inject(TextService);
+  public textService = inject(TextService);
+  private _location = inject(Location);
+  private alertService = inject(AlertService);
+  likutScanService = inject(LikutScanService);
+  public likutService = inject(LikutService);
+  public storeService = inject(StoreService);
   private _idb = inject(IndexedDBService);
   private _barcode = inject(BarcodeService);
-  private _location = inject(Location);
+  private _change = inject(ChangeDetectorRef);
+  private _bottomPopup = inject(BottomPopupService);
 
   isDevelopment = environment.development;
 
@@ -136,14 +136,14 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   selectedProducts$ = new BehaviorSubject<LikutMekabelDisplay[]>([]);
 
   shouldUseMultiplierCalculator =
-    this._ss.CustomerInformation.LikutScanner_CalculatorToggle === '1';
+    this.storeService.CustomerInformation.LikutScanner_CalculatorToggle === '1';
 
   readonly totalShown$ = new BehaviorSubject(0);
 
   windowVisibilityObservable$: Observable<Event>;
   windowVisibilitySubscription$: Subscription;
 
-  totalPackQ;
+  totalPackQ: number;
 
   private destroy$ = new Subject<void>();
 
@@ -153,13 +153,13 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   @ViewChild('videoElement') videoElement: ElementRef<HTMLVideoElement>;
   video: HTMLVideoElement;
   mediaStream: MediaStream;
-  intervalID;
+  intervalID: NodeJS.Timeout;
 
   currentlyEditedTask: ProductDisplayLikutOrTruck;
   currentlyEditedTaskLikutMekabel: LikutMekabelDisplay;
 
-  currentlyEdittedTaskPreviousCollectedValue = 0;
-  currentlyEdittedTaskPreviousCollectedPacksValue = 0;
+  currentlyEditedTaskPreviousCollectedValue = 0;
+  currentlyEditedTaskPreviousCollectedPacksValue = 0;
   isLocal = !environment.production;
 
   isAddNewProductForChangeWarehousePopupShown$ = new BehaviorSubject(false);
@@ -175,13 +175,13 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     this.melaketProductToBeDeleted$,
   ]).pipe(map((values) => values.some((value) => !!value)));
 
-  anyScansForCurrentItem$ = this._likutScan.likutBarcodeScansDisplay$.pipe(
+  anyScansForCurrentItem$ = this.likutScanService.likutBarcodeScansDisplay$.pipe(
     map((scans) => !!scans.length)
   );
 
   likutProductDisplayNewRoutesDisplay$ = combineLatest([
     this.likutProductDisplayNewRoutes$,
-    this._likutScan.likutBarcodeScansDictionary$,
+    this.likutScanService.likutBarcodeScansDictionary$,
   ]).pipe(
     map(([products, totalScansDict]) => {
       if (!this.likutService.isMelaketAgent) {
@@ -190,7 +190,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
       // 1. Calculate totals and 'quantitiesMatchOrExceed' immutably
       return products.map((product) => {
-        const scans = totalScansDict[this._likutScan.getTaskIdentifierForScan(product.likut)] || [];
+        const scans =
+          totalScansDict[this.likutScanService.getTaskIdentifierForScan(product.likut)] || [];
 
         // Use reduce to cleanly get totals, starting with the product's base quantities
         const { totalQuantity, totalPackQuantity } = scans.reduce(
@@ -243,7 +244,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       return products;
     })
   );
-  taskID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
+  taskID = new Date().getTime() + '000' + this.storeService.AgentIdConnected;
 
   relevantBarcodeDefinitions: LikutProductBarcodeWithDefinition[] = [];
 
@@ -257,7 +258,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   dontShowParenthesisAtAll = this.likutService.dontShowParenthesisAtAll;
   canSeeTeudaPrice = this.likutService.canSeeTeudaPrice;
   canAddNewItemsAsMelaket = this.likutService.isMelaketAgentAndCanAddNewItems;
-  teudaName = this._text.store.teudaName;
+  teudaName = this.textService.store.teudaName;
   refreshStockOnEntryAndDisplay = this.likutService.refreshStockOnTaskEntry;
   readonly showBarcodeFromLikut = this.likutService.getBarcodeFromSubTable;
   readonly showTeudaItemRemark = this.likutService.showTeudaItemRemark;
@@ -265,16 +266,18 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
   readonly isMelaket = this.likutService.isMelaketAgent;
   private readonly shouldIgnoreScanListeningWhilePopupOpen =
-    this._likutScan.parameters.shouldIgnoreScanListeningWhilePopupOpen;
+    this.likutScanService.parameters.shouldIgnoreScanListeningWhilePopupOpen;
 
   // StoreService Locals
-  readonly CustImageDomain: string = this._ss.CustomerInformation?.CustImageDomain;
-  LikutType: string = this._ss.CustomerInformation?.LikutType;
+  readonly CustImageDomain: string = this.storeService.CustomerInformation?.CustImageDomain;
+  LikutType: string = this.storeService.CustomerInformation?.LikutType;
   readonly LStatuses = LStatusesDict;
 
-  @ViewChild(CdkVirtualScrollViewport) readonly virtualScroll: CdkVirtualScrollViewport;
+  @ViewChild(CdkVirtualScrollViewport)
+  readonly virtualScroll: CdkVirtualScrollViewport;
   @ViewChild('collected') readonly collectedInput: ElementRef<HTMLInputElement>;
-  @ViewChild('collectedPacks') readonly collectedPacksInput: ElementRef<HTMLInputElement>;
+  @ViewChild('collectedPacks')
+  readonly collectedPacksInput: ElementRef<HTMLInputElement>;
   @ViewChild('price') readonly priceInput: ElementRef<HTMLInputElement>;
 
   async ngOnInit() {
@@ -314,7 +317,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
    */
   private async loadAndVerifyProducts(): Promise<AllProducts[] | '' | null> {
     let products: any = localStorage.getItem('AllProducts') || '';
-    console.log(JSON.parse(decompress(products))[0]);
     if (products) {
       products = JSON.parse(decompress(products)) as Product2[] | '';
     }
@@ -350,8 +352,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   private handleMissingDataError(): void {
     localStorage.setItem('Updating', 'true');
     localStorage.removeItem('refresh');
-    alert(this._text.store.missingStoredData);
-    this._router.navigate(['home'], { replaceUrl: true });
+    alert(this.textService.store.missingStoredData);
+    void this._router.navigate(['home'], { replaceUrl: true });
   }
 
   /**
@@ -405,7 +407,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
     const taskArray: (LikutSubSQL | LikutKabalaSubSQL)[] =
       this.likutService.likutOpenedNewRoutesState.sub;
-    this.relevantBarcodeDefinitions = this._likutScan.getBarcodesDefinitions(taskArray);
+    this.relevantBarcodeDefinitions = this.likutScanService.getBarcodesDefinitions(taskArray);
 
     this.resolveQuantityTypesParametersFromCustomerInformation();
   }
@@ -428,28 +430,16 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   }
 
   openDialog(currentTask: LikutSubSQL | LikutKabalaSubSQL, isSurface: boolean) {
-    this._likutScan.handleOpenManuallyAddScanPopup(currentTask, isSurface);
+    this.likutScanService.handleOpenManuallyAddScanPopup(currentTask, isSurface);
 
     if (this.isProductWithLikut(this.currentlyEditedTask)) {
       this.currentlyEditedTask.likut.LikutPackQty = +formatNumberToMaxPrecision(
         +this.currentlyEditedTask.likut.LikutPackQty || 0
       );
       this.totalPackQ = this.currentlyEditedTask.likut.LikutPackQty;
-      this._likutScan.updateQForLine(this.totalPackQ);
+      this.likutScanService.updateQForLine(this.totalPackQ);
     }
   }
-
-  /**
-   * @name subscribeToScanUpdates
-   * @description
-   * Subscribes to the displayed barcode scans stream (`likutBarcodeScansDisplay$`).
-   * When the scan list emits, it finds the corresponding item in the
-   * `likutWarehouseMove` list and updates its QTY and PackQTY based
-   * on the aggregated scan data.
-   *
-   * This stream is managed and will automatically unsubscribe when the
-   * component is destroyed.
-   */
 
   ngOnDestroy() {
     this.destroy$.next();
@@ -468,13 +458,10 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     this.normalizeCurrentlyEdittedTaskNumbers();
 
     clearInterval(this.intervalID);
+    this.likutScanService.clearScanHistory();
   }
 
   resolveQuantityTypesParametersFromCustomerInformation() {
-    this.worksInBothSinglesAndPackQuantity = this._ss.CustomerInformation.LikutType === '0';
-    this.worksInSinglesQuantity = this._ss.CustomerInformation.LikutType === '1';
-    this.worksInPackQuantity = this._ss.CustomerInformation.LikutType === '2';
-
     this.worksInBothSinglesAndPackQuantity = true;
     this.worksInSinglesQuantity = false;
     this.worksInPackQuantity = false;
@@ -529,10 +516,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       }
     );
 
-    // This code now runs unconditionally
     this.selectedProducts$.next(allProducts);
-
-    // Find the first match to scroll to
     const firstMatch = allProducts.find((display) => display.matchesSearch);
 
     if (firstMatch) {
@@ -618,39 +602,18 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     }
   }
 
-  handlePopupOpen(task: ProductDisplayLikutOrTruck | LikutMekabelDisplay) {
-    if (this.isProductWithLikutMekabel(task)) {
-      this.handleLikutMekabelPopupOpen(task);
-      return;
+  handlePopupOpen({ product, isPencil }: { product: LikutMekabelDisplay; isPencil: boolean }) {
+    this.handleLikutMekabelPopupOpen(product);
+    if (isPencil) {
+      this.openDialog(this.currentlyEditedTaskLikutMekabel.likut, false);
     }
-    if (
-      (!this.likutService.isMelaketAgent && !this.likutService.isCheckerAgentAndCanEdit) ||
-      !task.product
-    ) {
-      return;
-    }
-
-    this.currentlyEditedTask = task;
-
-    if (this.isProductWithLikut(task)) {
-      task.opened = true;
-      this._likutScan.refreshFilter(task.likut);
-      this.currentlyEdittedTaskPreviousCollectedValue = +task.likut.LikutQty;
-      this.currentlyEdittedTaskPreviousCollectedPacksValue = +task.likut.LikutPackQty;
-    }
-
-    this.form.controls.collected.reset();
-    this.form.controls.collectedPacks.reset();
-    this.form.controls.price.reset();
-
-    this.showHideProductDetailPopup(true);
   }
 
   handleLikutMekabelPopupOpen(task: LikutMekabelDisplay) {
     task.opened = true;
     this.currentlyEditedTaskLikutMekabel = task;
 
-    this._likutScan.refreshFilter(task.likut);
+    this.likutScanService.refreshFilter(task.likut);
 
     this.showHideProductDetailPopup(true);
 
@@ -668,7 +631,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
     this.currentlyEditedTask = this.currentlyEditedTaskLikutMekabel = null;
     this.form.reset();
-    this._likutScan.resetFilter();
+    this.likutScanService.resetFilter();
 
     this.showHideProductDetailPopup(false);
   }
@@ -686,8 +649,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
     // 2. Gather all the data needed for validation
     const { collected, collectedPacks, packs, singles } =
-      this.getCollectedInCurrentlyEdittedProduct();
-    const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
+      this.getCollectedInCurrentlyEditedProduct();
+    const totalQuantity = this.getTotalQuantityOfCurrentlyEditedTask();
 
     // 3. Get the line identifier (simplified from the original)
     const identifier = getLineIdentifier({
@@ -713,7 +676,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     }
   }
 
-  getTotalQuantityOfCurrentlyEdittedTask(): number {
+  getTotalQuantityOfCurrentlyEditedTask(): number {
     const { singles, packs } = this.getSinglesAndPacksInCurrentlyEdittedProduct();
 
     let totalQuantity = 0;
@@ -772,11 +735,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       return false;
     }
 
-    if (this.likutService.isCheckerAgent) {
-      return false;
-    }
-
-    return true;
+    return !this.likutService.isCheckerAgent;
   }
 
   async handleQuantityIncrementOrDecrement(
@@ -843,7 +802,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     }
 
     if (!this.isLocal) {
-      alert(this._text.store.cantFinishAlert);
+      alert(this.textService.store.cantFinishAlert);
 
       // If the problem was an unchecked item, scroll to it
       if (uncheckedItem) {
@@ -891,11 +850,11 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
   async handleSendLikutBackToMelaket() {
     try {
-      this._alert.customAlert(this._text.store.processSuccessful[0]);
+      this.alertService.customAlert(this.textService.store.processSuccessful[0]);
       this.isCheckerReturnPopupOpen$.next(false);
       this.handleGoBack();
     } catch (error) {
-      alert(this._text.store.couldntPatch);
+      alert(this.textService.store.couldntPatch);
     }
   }
 
@@ -912,7 +871,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       }
     } catch (error) {
       console.error('Navigation failed:', error);
-      alert(this._text.store.navigationError || 'Navigation failed. Please try again.');
+      alert(this.textService.store.navigationError || 'Navigation failed. Please try again.');
     }
   }
 
@@ -934,8 +893,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
               : 'pack',
         });
 
-        const { collected, collectedPacks } = this.getCollectedInCurrentlyEdittedProduct();
-        const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
+        const { collected, collectedPacks } = this.getCollectedInCurrentlyEditedProduct();
+        const totalQuantity = this.getTotalQuantityOfCurrentlyEditedTask();
 
         let lineIdentifier = '';
 
@@ -969,8 +928,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
         this.syncTaskQuantityWithForm({ quantity: 'pack' });
 
-        const { collected, collectedPacks } = this.getCollectedInCurrentlyEdittedProduct();
-        const totalQuantity = this.getTotalQuantityOfCurrentlyEdittedTask();
+        const { collected, collectedPacks } = this.getCollectedInCurrentlyEditedProduct();
+        const totalQuantity = this.getTotalQuantityOfCurrentlyEditedTask();
 
         let lineIdentifier = '';
 
@@ -1099,6 +1058,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
           this.form.controls.warehouse.value || '';
       },
     });
+
     this.productSearch.valueChanges.pipe(takeUntil(this.destroy$)).subscribe(() => {
       this.handleUsingRefresh();
     });
@@ -1119,7 +1079,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   async syncTaskQuantityWithForm(options: { quantity: 'single' | 'pack' }) {
     if (options.quantity === 'single') {
       if (this.isProductWithLikut(this.currentlyEditedTask)) {
-        this.currentlyEditedTask.likut.LikutQty = this.currentlyEdittedTaskPreviousCollectedValue =
+        this.currentlyEditedTask.likut.LikutQty = this.currentlyEditedTaskPreviousCollectedValue =
           +this.form.controls.collected.value;
         this._change.detectChanges();
         return;
@@ -1129,7 +1089,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     if (options.quantity === 'pack') {
       if (this.isProductWithLikut(this.currentlyEditedTask)) {
         this.currentlyEditedTask.likut.LikutPackQty =
-          this.currentlyEdittedTaskPreviousCollectedPacksValue =
+          this.currentlyEditedTaskPreviousCollectedPacksValue =
             +this.form.controls.collectedPacks.value;
         return;
       }
@@ -1138,7 +1098,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
   openSnackbarForNoBarcode(barcode: string) {
     this._bottomPopup.show(
-      `${this._text.store.barcodeNotFound[0]} ${barcode} ${this._text.store.barcodeNotFound[1]}`,
+      `${this.textService.store.barcodeNotFound[0]} ${barcode} ${this.textService.store.barcodeNotFound[1]}`,
       { action: '' }
     );
   }
@@ -1171,13 +1131,10 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       return p;
     }, {});
   }
-
-  handlePressEnterOnSearch(e?: KeyboardEvent) {
-    if (e.key !== 'Enter') return;
-    this.selectedProducts$.value.filter((f) => f.matchesSearch);
-  }
-
-  getSinglesAndPacksInCurrentlyEdittedProduct(): { singles: number; packs: number } {
+  getSinglesAndPacksInCurrentlyEdittedProduct(): {
+    singles: number;
+    packs: number;
+  } {
     const singles = 0,
       packs = 0;
 
@@ -1201,7 +1158,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
         +this.currentlyEditedTask.likut.LikutPackQty || 0
       );
       this.totalPackQ = this.currentlyEditedTask.likut.LikutPackQty;
-      console.log(this.currentlyEditedTask.likut.LikutPackQty);
       return;
     }
 
@@ -1222,7 +1178,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     }
   }
 
-  getCollectedInCurrentlyEdittedProduct() {
+  getCollectedInCurrentlyEditedProduct() {
     const { singles, packs } = this.getSinglesAndPacksInCurrentlyEdittedProduct();
     let itemID = '',
       collected = 0,
@@ -1256,7 +1212,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
   handleSelectNewProductForMekabel(e: MatAutocompleteSelectedEvent) {
     const addedItem = this.handleAddNewProductToTaskForMekabel(e.option.value);
-    this.selectedProducts$.next([...this.selectedProducts$.value, addedItem]);
     this.handleAddSelectedProductForMekabel(addedItem);
     this.refreshBarcodeDefinitions();
   }
@@ -1272,7 +1227,12 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   handleAddNewProductToTaskForMekabel(product: Product): NewLikutMekabelDisplay {
     const likutDisplay = this.handleGenerateLikutMekabelDisplayFromAllProducts(product);
     const { likut } = likutDisplay;
-    this.likutService.likutWarehouseMove.main.rows.push(likut);
+    const alreadyInList = this.selectedProducts$.value.find(
+      (currItem) => currItem.likut.ProductId == likut.ProductId
+    );
+    if (!alreadyInList) {
+      this.likutService.likutWarehouseMove.main.rows.push(likut);
+    }
     return likutDisplay;
   }
 
@@ -1327,7 +1287,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     this.productToBeDeleted$.next(null);
 
     this.refreshBarcodeDefinitions();
-    this._likutScan.clearItemFromScanHistory(product.likut);
+    this.likutScanService.clearItemFromScanHistory(product.likut);
 
     this.handlePopupClose();
   }
@@ -1340,13 +1300,16 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     this.likutProductDisplayNewRoutes$.next(
       this.likutProductDisplayNewRoutes$.value
         .filter((prod) => prod.likut.TeudaLineNum !== product.likut.TeudaLineNum)
-        .map((prod, i) => ({ ...prod, likut: { ...prod.likut, TeudaLineNum: +i + 1 } }))
+        .map((prod, i) => ({
+          ...prod,
+          likut: { ...prod.likut, TeudaLineNum: +i + 1 },
+        }))
     );
     this.productsAlreadyAddedSet.delete(product.likut.ProductId);
     this.melaketProductToBeDeleted$.next(null);
 
     this.refreshBarcodeDefinitions();
-    this._likutScan.clearItemFromScanHistory(product.likut);
+    this.likutScanService.clearItemFromScanHistory(product.likut);
 
     this.handlePopupClose();
   }
@@ -1363,13 +1326,11 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(async (barcodeScan) => {
         if (this.dialog.openDialogs.length) return;
-        console.log('scan barcode');
         // might be redundant since barcodeStream already filters shift
         barcodeScan = barcodeScan.toLowerCase().replaceAll('shift', '');
 
         if (this.isEditQuantityPopupShown$.value) {
           if (this.shouldIgnoreScanListeningWhilePopupOpen) return;
-          console.log(this.currentlyEditedTask);
           if (
             this.isProductWithLikut(this.currentlyEditedTask) ||
             this.isProductWithLikutMekabel(this.currentlyEditedTaskLikutMekabel)
@@ -1377,14 +1338,13 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
             const { weight } = this.deconstructBarcode(barcodeScan);
 
             if (!isFinite(+weight) || weight <= 0) {
-              console.log('not a valid weight');
               return;
             }
 
             // TODO add confirm quantity for task check in here as well
 
             let task: LikutKabalaSubSQL | LikutSubSQL = this.currentlyEditedTaskLikutMekabel?.likut;
-            console.log(task);
+
             if (this.isProductWithLikut(this.currentlyEditedTask)) {
               task = this.currentlyEditedTask.likut;
               if (this.checkboxState[getLineIdentifier({ mode: 'likut', task })]) {
@@ -1393,7 +1353,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
               }
             }
 
-            this._likutScan.addCustomBarcodeScan({
+            this.likutScanService.addCustomBarcodeScan({
               quantity: weight,
               task,
               source: scanHistoryOriginSource.popupScreen_BarcodeStream,
@@ -1407,7 +1367,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
         try {
           // handle special case for EAN13 barcode
-          const definitions = this._likutScan.handleCheckScanBarcodeForMoreThanOneDefinition({
+          const definitions = this.likutScanService.handleCheckScanBarcodeForMoreThanOneDefinition({
             barcode: barcodeScan,
             productWithBarcodeDefinitions: this.relevantBarcodeDefinitions,
           });
@@ -1434,7 +1394,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
                 .subscribe(async (result) => {
                   if (!result) return resolve();
                   const { definition } = result;
-                  const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({
+                  const scanItem = this.likutScanService.handleScanBarcodeCheckAndAddToHistory({
                     barcode: barcodeScan,
                     productWithBarcodeDefinitions: [definition],
                     source: scanHistoryOriginSource.mainScreen_BarcodeStream,
@@ -1443,16 +1403,17 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
                   if (this.likutService.hasLikutCheckTotalQuantity && scanItem) {
                     const line = this.likutService.likutOpenedNewRoutesState.sub.find((row) =>
-                      this._likutScan.isScanForTask(scanItem, row)
+                      this.likutScanService.isScanForTask(scanItem, row)
                     );
 
-                    if (this._likutScan.handleShouldConfirmQuantityForTask(line)) {
+                    if (this.likutScanService.handleShouldConfirmQuantityForTask(line)) {
                       // ask user if to confirm the quantity
-                      const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(
-                        `נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`
-                      );
+                      const confirmation =
+                        await this.alertService.customConfirmAlertWithoutBackdropClose(
+                          `נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`
+                        );
                       if (!confirmation) {
-                        this._likutScan.handleRemoveFromScanHistory(scanItem.uuid);
+                        this.likutScanService.handleRemoveFromScanHistory(scanItem.uuid);
                         return;
                       }
                     }
@@ -1469,29 +1430,33 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
             return;
           }
 
-          const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({
+          const scanItem = this.likutScanService.handleScanBarcodeCheckAndAddToHistory({
             barcode: barcodeScan,
             productWithBarcodeDefinitions: definitionsToCheck,
             source: scanHistoryOriginSource.mainScreen_BarcodeStream,
             checkboxStateDictionary: this.checkboxState,
           });
+
           if (this.likutService.hasLikutCheckTotalQuantity && scanItem) {
             const line = this.likutService.likutOpenedNewRoutesState.sub.find((row) =>
-              this._likutScan.isScanForTask(scanItem, row)
+              this.likutScanService.isScanForTask(scanItem, row)
             );
-            console.log(line);
 
-            if (this._likutScan.handleShouldConfirmQuantityForTask(line) && line.LStatus !== '5') {
+            if (
+              this.likutScanService.handleShouldConfirmQuantityForTask(line) &&
+              line.LStatus !== '5'
+            ) {
               // ask user if to confirm the quantity
-              const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(
+              const confirmation = await this.alertService.customConfirmAlertWithoutBackdropClose(
                 `נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`
               );
               if (!confirmation) {
-                this._likutScan.handleRemoveFromScanHistory(scanItem.uuid);
+                this.likutScanService.handleRemoveFromScanHistory(scanItem.uuid);
                 return;
               }
             }
           }
+
           if (scanItem) {
             if (scanItem.needsManualQTY) {
               this.handleManualQTYPopupAndAddition(scanItem);
@@ -1511,46 +1476,50 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
           }
         }
 
-        const definitions = this._likutScan.getBarcodesDefinitions([], {
+        const definitions = this.likutScanService.getBarcodesDefinitions([], {
           shouldFilterByRelevantTask: false,
         });
-        const relevantBarcodeDefinition = this._likutScan.matchBarcodeToCorrectDefinition(
+        const relevantBarcodeDefinition = this.likutScanService.matchBarcodeToCorrectDefinition(
           barcodeScan,
           definitions
         );
-        if (relevantBarcodeDefinition) {
-          const prod = this.allProductsForAddNewProductPopup.find(
-            (prod) => prod.ProductId === relevantBarcodeDefinition.productWithBarcode.ProductId
-          );
-          if (!prod) {
-            this.openSnackbarForNoBarcode(barcodeScan);
-            return;
-          }
-          const response = await this._alert.customConfirmAlertWithoutBackdropClose(
-            `האם להוסיף פריט ${relevantBarcodeDefinition.productWithBarcode.ProductId} - ${prod.Product_Name} למשימה?`
-          );
-          if (!response) {
-            return;
-          }
-          if (prod) {
-            const display = this.handleAddNewProductToTaskForMekabel(prod);
-            this.handleAddSelectedProductForMekabel(display);
-            console.log(barcodeScan);
-            console.log(relevantBarcodeDefinition);
-            this._likutScan.handleScanBarcodeCheckAndAddToHistory({
-              barcode: barcodeScan,
-              productWithBarcodeDefinitions: [relevantBarcodeDefinition],
-              source: scanHistoryOriginSource.mainScreen_BarcodeStream,
-              checkboxStateDictionary: {},
-            });
 
-            this.refreshBarcodeDefinitions();
-
-            return;
-          }
+        if (!relevantBarcodeDefinition) {
+          this.openSnackbarForNoBarcode(barcodeScan);
+          return;
         }
 
-        this.openSnackbarForNoBarcode(barcodeScan);
+        const prod = this.allProductsForAddNewProductPopup.find(
+          (prod) => prod.ProductId === relevantBarcodeDefinition.productWithBarcode.ProductId
+        );
+
+        if (!prod) {
+          this.openSnackbarForNoBarcode(barcodeScan);
+          return;
+        }
+
+        const response = await this.alertService.customConfirmAlertWithoutBackdropClose(
+          `האם להוסיף פריט ${relevantBarcodeDefinition.productWithBarcode.ProductId} - ${prod.Product_Name} למשימה?`
+        );
+
+        if (!response) {
+          return;
+        }
+
+        // nadav check from here
+        const display = this.handleAddNewProductToTaskForMekabel(prod);
+
+        this.handleAddSelectedProductForMekabel(display);
+
+        this.likutScanService.handleScanBarcodeCheckAndAddToHistory({
+          barcode: barcodeScan,
+          productWithBarcodeDefinitions: [relevantBarcodeDefinition],
+          source: scanHistoryOriginSource.mainScreen_BarcodeStream,
+          checkboxStateDictionary: {},
+        });
+        // to here
+
+        this.refreshBarcodeDefinitions();
       });
   }
 
@@ -1572,7 +1541,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
   handleManualQTYPopupAndAddition(scanItem: LikutBarcodeScanItem) {
     const duplicatedScan = structuredClone(scanItem);
-    this._likutScan.handleRemoveFromScanHistory(scanItem.uuid);
+    this.likutScanService.handleRemoveFromScanHistory(scanItem.uuid);
     const dialog = this.dialog.open(LikutTaskManuallyAddScanComponent, {
       width: '100%',
       maxWidth: 'unset',
@@ -1582,7 +1551,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       if (result) {
         duplicatedScan.qty = +result.quantity;
         duplicatedScan.source = scanHistoryOriginSource.popupScreen_Manual;
-        this._likutScan.manuallyAddScanItem(duplicatedScan);
+        this.likutScanService.manuallyAddScanItem(duplicatedScan);
       }
     });
     return;
@@ -1593,7 +1562,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   }
 
   refreshBarcodeDefinitions() {
-    this.relevantBarcodeDefinitions = this._likutScan.getBarcodesDefinitions(
+    this.relevantBarcodeDefinitions = this.likutScanService.getBarcodesDefinitions(
       this.likutService.likutOpenedNewRoutesState.sub
     );
   }

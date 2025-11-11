@@ -107,6 +107,7 @@ export class LikutService {
       MoveCreateDate: '',
       UserID: '',
       WarehouseID: '',
+      WarehouseName: '',
       Status: '',
       Count: '',
       ClientId: '',
@@ -584,7 +585,10 @@ export class LikutService {
   buildLikutFinishSubTablePayloadBody(
     likutRows: LikutSubSQL[],
     taskStatus: LikutStatus
-  ): (LikutFinishBodyNewRoutesSubTable & { TeudaType: number; TeudaNum: string })[] {
+  ): (LikutFinishBodyNewRoutesSubTable & {
+    TeudaType: number;
+    TeudaNum: string;
+  })[] {
     return likutRows.map((likut) => ({
       table: 'sub',
       TeudaNum: likut.TeudaNum,
@@ -861,7 +865,9 @@ export class LikutService {
     const boolean = this.updateOpenMekabelTaskWithSupplierAndWarehouse(result);
 
     if (boolean) {
-      this.router.navigate(['likut', 'tasks', 'mekabel'], { queryParams: { new: true } });
+      this.router.navigate(['likut', 'tasks', 'mekabel'], {
+        queryParams: { new: true },
+      });
     }
   }
 
@@ -891,7 +897,10 @@ export class LikutService {
       main: {
         ...this.likutMekabelOpenedState.main,
         warehouse: { id: '1', name: 'מחסן 1' },
-        supplier: { id: '9007', name: 'סופר אגמים נתניה (שותפות אגמים לקמעונאות גרנות)' },
+        supplier: {
+          id: '9007',
+          name: 'סופר אגמים נתניה (שותפות אגמים לקמעונאות גרנות)',
+        },
         clientid: '9007',
         clientName: 'סופר אגמים נתניה (שותפות אגמים לקמעונאות גרנות)',
         doctype: { ...DEFAULT_DOCTYPE_MEKABEL },
@@ -924,7 +933,9 @@ export class LikutService {
 
     this.Admin = 'Mekabel';
 
-    this.router.navigate(['likut', 'tasks', 'mekabel'], { queryParams: { new: true } });
+    this.router.navigate(['likut', 'tasks', 'mekabel'], {
+      queryParams: { new: true },
+    });
   }
 
   handleGenerateProductDisplayFromAllProducts(input: {
@@ -976,7 +987,6 @@ export class LikutService {
   }
 
   getLineIdentifier(line: LikutSubSQL | LikutProductDisplayNewRoute | LikutKabalaSubSQL | any) {
-    console.log(line);
     if ('likut' in line) return `${line.likut.TeudaNum}${line.likut.TeudaLineNum}`;
     return `${line.TeudaNum}-${line.TeudaLineNum}`;
   }
@@ -1254,12 +1264,12 @@ export class LikutService {
     this.likutWarehouseMove = {
       main: {
         ...this.likutWarehouseMove.main,
-        WarehouseID: result.warehouse.WarehouseId,
+        WarehouseID: result.warehouse.WarehouseID,
+        WarehouseName: result.warehouse.WarehouseName,
         DocType: { ...DEFAULT_DOCTYPE_MOVE },
         refrenceNumber: `${new Date().getTime().toString()}000${this._ss.AgentIdConnected}`,
         rows: [],
       },
-      // sub: this.likutWarehouseMove.sub,
     };
   }
 }

@@ -809,6 +809,7 @@ interface ILikutWarehouseMoveMain {
   MoveCreateDate: string;
   UserID: string;
   WarehouseID: string;
+  WarehouseName: string;
   Status: string;
   Count: string;
   ClientId: string;

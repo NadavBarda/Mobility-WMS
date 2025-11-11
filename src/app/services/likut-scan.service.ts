@@ -475,7 +475,9 @@ export class LikutScanService {
   // initial filter and match
   getBarcodesDefinitions(
     likutTask: (LikutSubSQL | LikutKabalaSubSQL)[],
-    options: { shouldFilterByRelevantTask?: boolean } = { shouldFilterByRelevantTask: true }
+    options: { shouldFilterByRelevantTask?: boolean } = {
+      shouldFilterByRelevantTask: true,
+    }
   ): LikutProductBarcodeWithDefinition[] {
     const { shouldFilterByRelevantTask } = options;
     // const definitions = this.barcodeDefinitions$.value;
@@ -532,7 +534,6 @@ export class LikutScanService {
 
       this.validatePackageIDDuplication(scanInfo);
       this.likutBarcodeScans$.next([scanInfo, ...this.likutBarcodeScans$.value]);
-      console.log('scanInfo ' + JSON.stringify(scanInfo));
       return scanInfo;
     } catch (error) {
       if (error instanceof ValidationError) {
@@ -607,7 +608,12 @@ export class LikutScanService {
       dot: QtyDot,
     });
     let packQuantity =
-      this.barcodeToQuantity({ barcode, location: PackQTY, length: 1, dot: 1 }) || 1;
+      this.barcodeToQuantity({
+        barcode,
+        location: PackQTY,
+        length: 1,
+        dot: 1,
+      }) || 1;
 
     if (barcodeToProduct.QTYDefault) {
       quantity = barcodeToProduct.QTYDefault;
