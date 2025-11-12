@@ -18,3 +18,16 @@ h1 {
 .dialog-actions {
   margin-top: 10px;
 }
+
+.warehouse-option {
+  text-align: right;
+
+  span {
+    unicode-bidi: isolate;
+    padding: 0 10px;
+  }
+
+  border-style: solid;
+  border-color: #ddd;
+  border-width: 0 0.5px 0.5px 0.5px;
+}

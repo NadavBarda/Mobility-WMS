@@ -55,7 +55,6 @@ export class WarehouseDialogComponent implements OnInit {
       return [];
     }
     try {
-      // Safely parse, as localStorage data can be corrupted
       return JSON.parse(decompress(cachedData)) as MekabelWarehouse[];
     } catch (e) {
       console.error('Failed to parse cached warehouses:', e);
