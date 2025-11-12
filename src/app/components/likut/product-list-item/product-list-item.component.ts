@@ -6,17 +6,14 @@ import {
   ChangeDetectionStrategy,
   HostBinding,
   inject,
-  OnInit,
+  OnChanges,
 } from '@angular/core';
 import { LikutScanService } from '@services/likut-scan.service';
-import { map, Observable, startWith } from 'rxjs'; // Import Observable & map
-
-// --- Helper Interfaces ---
+import { map, Observable, of, startWith } from 'rxjs'; // Import Observable & map
 export interface ProductListItemText {
   ordered: string;
 }
 
-// Ideally, define a real interface for your product instead of 'any'
 export type ProductItem = any;
 interface PopupData {
   product: ProductItem;
@@ -29,7 +26,7 @@ interface PopupData {
   styleUrls: ['./product-list-item.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProductListItemComponent implements OnInit {
+export class ProductListItemComponent implements OnChanges {
   // --- INPUTS ---
   @Input() product: ProductItem;
   @Input() text: ProductListItemText;
@@ -51,22 +48,18 @@ export class ProductListItemComponent implements OnInit {
   }
 
   private likutScanService = inject(LikutScanService);
-  scanTotals$: Observable<{ packQty: number; qty: number }>;
+  scanTotals$: Observable<{ packQty: number; qty: number }> = of({ packQty: 0, qty: 0 });
 
-  ngOnInit(): void {
+  ngOnChanges(): void {
     this.scanTotals$ = this.likutScanService.productScanMap$.pipe(
       map((scanMap) => {
         const scans = scanMap[this.product.likut.ProductId] || [];
-        console.log(scans);
         const [totalPacks, totalQty] = scans.reduce(
           ([packs, qty], currentScan) => [packs + currentScan.packQty, qty + currentScan.qty],
           [0, 0]
         );
-
-        // 3. Return the result object
         return { packQty: totalPacks, qty: totalQty };
-      }),
-      startWith({ packQty: 0, qty: 0 })
+      })
     );
   }
 

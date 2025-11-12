@@ -1208,20 +1208,19 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   }
 
   handleRouteSelectNewProductForMekabelOrMelaket(e: MatAutocompleteSelectedEvent) {
-    this.handleSelectNewProductForMekabel(e);
-  }
-
-  handleSelectNewProductForMekabel(e: MatAutocompleteSelectedEvent) {
     const addedItem = this.handleAddNewProductToTaskForMekabel(e.option.value);
     this.handleAddSelectedProductForMekabel(addedItem);
     this.refreshBarcodeDefinitions();
   }
 
   handleAddSelectedProductForMekabel(product: LikutMekabelDisplay) {
-    this.productsAlreadyAddedSet.add(product.likut.ProductId);
     this.likutService.addMekabelWarehouseControl(product.likut);
     this.isAddNewProductForChangeWarehousePopupShown$.next(false);
     this.addProductFormControl.reset();
+
+    const alreadyExist = this.productsAlreadyAddedSet.has(product.likut.ProductId);
+    if (alreadyExist) return;
+    this.productsAlreadyAddedSet.add(product.likut.ProductId);
     this.handleLikutMekabelPopupOpen(product);
   }
 
@@ -1594,8 +1593,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   }
 
   trackByFn(index: number, item: LikutMekabelDisplay): string {
-    // Returns a unique ID for the row.
-    // Using taskIdentifier is usually best as it combines LineNum/TeudaNum
     return item.taskIdentifier;
   }
 }
