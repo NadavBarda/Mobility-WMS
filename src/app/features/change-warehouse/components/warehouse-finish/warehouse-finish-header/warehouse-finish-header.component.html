@@ -1,1 +1,6 @@
-<p>warehouse-finish-header works!</p>
+<header>
+  <button type="button" class="back-button-container" (click)="handleBackClick()">
+    <img src="/assets/images/header/back-arrow.svg" alt="Back" />
+    <span class="back-arrow-text">{{ textService.store.goBack }}</span>
+  </button>
+</header>

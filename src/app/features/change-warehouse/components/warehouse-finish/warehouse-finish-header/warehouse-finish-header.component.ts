@@ -1,5 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TextService } from '@services/text.service';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-warehouse-finish-header',
@@ -9,9 +11,13 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./warehouse-finish-header.component.scss'],
 })
 export class WarehouseFinishHeaderComponent implements OnInit {
-  constructor() {}
-
+  textService = inject(TextService);
+  location = inject(Location);
   ngOnInit(): void {
     return;
+  }
+
+  handleBackClick() {
+    this.location.back();
   }
 }
