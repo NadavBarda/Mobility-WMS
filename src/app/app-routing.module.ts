@@ -110,7 +110,7 @@ import { ProdForClientComponent } from '@components/prod-for-client/prod-for-cli
 import { ProdPerOneClientComponent } from '@components/prod-for-client/prod-per-one-client/prod-per-one-client.component';
 import { WarehouseComponent } from './pages/warehouse/warehouse.component';
 import { ChangeWarehouseComponent } from '@components/change-warehouse/change-warehouse.component';
-import { WarehouseFinishComponent } from '@components/likut/warehouse-finish/warehouse-finish.component';
+import { WarehouseFinishComponent } from './features/change-warehouse/components/warehouse-finish/warehouse-finish.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -354,7 +354,10 @@ const routes: Routes = [
           { path: 'mekabel-returns', component: LikutTaskComponent },
           {
             path: 'warehouse',
-            component: ChangeWarehouseComponent,
+            children: [
+              { path: '', component: ChangeWarehouseComponent, pathMatch: 'full' },
+              { path: 'finish', component: WarehouseFinishComponent },
+            ],
           },
         ],
         canDeactivate: [CantExitTruckOrLikutGuard],
@@ -372,7 +375,6 @@ const routes: Routes = [
           { path: 'mekabel', component: LikutFinishComponent },
           { path: 'mekabel-returns', component: LikutFinishComponent },
           { path: 'sfira', component: LikutFinishComponent },
-          { path: 'warehouse', component: WarehouseFinishComponent },
         ],
       },
       {

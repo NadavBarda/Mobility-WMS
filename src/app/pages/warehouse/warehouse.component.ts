@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { HeaderComponent } from '@components/likut/header/header.component';
+import { HeaderComponent } from '../../shared/components/header/header.component';
 import { LikutService } from '@services/likut.service';
 import { StoreService } from '@services/store.service';
 import { ExchangeWarehouseService } from '@services/exchange-warehouse.service';

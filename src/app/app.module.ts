@@ -229,7 +229,7 @@ import { SidebarComponent } from '@components/sidebar/sidebar.component';
 import { ProductListItemComponent } from './components/likut/product-list-item/product-list-item.component';
 import { OrderHeaderComponent } from './components/likut/order-header/order-header.component';
 import { ProductSearchPopupComponent } from './components/likut/product-search-popup/product-search-popup.component';
-import { WarehouseFinishComponent } from './components/likut/warehouse-finish/warehouse-finish.component';
+import { WarehouseFinishComponent } from './features/change-warehouse/components/warehouse-finish/warehouse-finish.component';
 
 @NgModule({
   declarations: [
@@ -440,7 +440,6 @@ import { WarehouseFinishComponent } from './components/likut/warehouse-finish/wa
     ProductListItemComponent,
     OrderHeaderComponent,
     ProductSearchPopupComponent,
-    WarehouseFinishComponent,
   ],
   imports: [
     BrowserModule,
@@ -467,6 +466,7 @@ import { WarehouseFinishComponent } from './components/likut/warehouse-finish/wa
     PdfViewerModule,
     NgxMaterialTimepickerModule.setOpts('he-IL'),
     MenuButtonComponent,
+    WarehouseFinishComponent,
   ],
   providers: [
     {

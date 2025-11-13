@@ -50,12 +50,12 @@
             <button class="header__clear-icon" tabindex="-1" (click)="SearchClear()"></button>
             <span class="search-info" *ngIf="!isLikut">
               {{ _text.store.showingNumberOfProducts[0] }} ({{
-                totalShown$ | async | number : '1.0-3'
+                totalShown$ | async | number : "1.0-3"
               }}) {{ _text.store.showingNumberOfProducts[1] }}</span
             >
             <ng-container *ngIf="totalShownAndHandled$ | async as totalShownAndHandled">
               <span class="search-info total-active" *ngIf="isLikut">
-                פריטים {{ totalShownAndHandled.shown | number : '1.0-3' }} /
+                פריטים {{ totalShownAndHandled.shown | number : "1.0-3" }} /
                 {{ totalShownAndHandled.handled }}
 
                 <span *ngIf="totalShownAndHandled.packs">
@@ -204,7 +204,7 @@
                   <p class="product-name">
                     {{
                       line.product?.Product_Name
-                        ? (line.product.Product_Name || '').slice(0, isMobile ? 70 : 120)
+                        ? (line.product.Product_Name || "").slice(0, isMobile ? 70 : 120)
                         : line.truckTask.ProductName || line.truckTask.ProductID
                     }}
                   </p>
@@ -224,21 +224,21 @@
                             [ngClass]="{
                               'valid-color': line | areQuantitiesDifferent : 'truck' : 'single'
                             }"
-                            >{{ line.truckTask.PODQuantity | number : '1.0-3' }}</span
+                            >{{ line.truckTask.PODQuantity | number : "1.0-3" }}</span
                           >
                           <span
                             *ngSwitchCase="'packs'"
                             [ngClass]="{
                               'valid-color': line | areQuantitiesDifferent : 'truck' : 'pack'
                             }"
-                            >{{ line.truckTask.PODPackQTY | number : '1.0-3' }}</span
+                            >{{ line.truckTask.PODPackQTY | number : "1.0-3" }}</span
                           >
                           <span
                             *ngSwitchCase="'both'"
                             [ngClass]="{
                               'valid-color': line | areQuantitiesDifferent : 'truck' : 'single'
                             }"
-                            >{{ line.truckTask.PODQuantity | number : '1.0-3' }}</span
+                            >{{ line.truckTask.PODQuantity | number : "1.0-3" }}</span
                           >
                         </ng-container>
                         <span
@@ -254,7 +254,7 @@
                                 | areQuantitiesDifferent : 'truck' : 'single'
                             "
                           >
-                            {{ line.truckTask.Quantity | number : '1.0-3' }}
+                            {{ line.truckTask.Quantity | number : "1.0-3" }}
                           </ng-container>
                           <ng-container
                             *ngIf="
@@ -262,7 +262,7 @@
                               (line | areQuantitiesDifferent : 'truck' : 'pack')
                             "
                           >
-                            {{ line.truckTask.PackQTY | number : '1.0-3' }} </ng-container
+                            {{ line.truckTask.PackQTY | number : "1.0-3" }} </ng-container
                           >)
                         </span>
                       </div>
@@ -273,7 +273,7 @@
                             [ngClass]="{
                               'valid-color': line | areQuantitiesDifferent : 'truck' : 'pack'
                             }"
-                            >{{ line.truckTask.PODPackQTY | number : '1.0-3' }}</span
+                            >{{ line.truckTask.PODPackQTY | number : "1.0-3" }}</span
                           >
                           <span
                             *ngIf="line | areQuantitiesDifferent : 'truck' : 'pack'"
@@ -282,7 +282,7 @@
                             [ngStyle]="{
                               left: isMobile ? '-40px' : '-54px'
                             }"
-                            >( {{ line.truckTask.PackQTY | number : '1.0-3' }})
+                            >( {{ line.truckTask.PackQTY | number : "1.0-3" }})
                           </span>
                         </ng-container>
                       </div>
@@ -371,11 +371,11 @@
                             <span> - </span>
                             <span>
                               <b>
-                                {{ line.likut.TeudaPrice | number : '1.0-3' }}
+                                {{ line.likut.TeudaPrice | number : "1.0-3" }}
                                 <span
                                   class="valid-color"
                                   *ngIf="line.likut.LikutPrice !== line.likut.TeudaPrice"
-                                  >({{ line.likut.LikutPrice | number : '1.0-3' }})</span
+                                  >({{ line.likut.LikutPrice | number : "1.0-3" }})</span
                                 >
                               </b>
                             </span>
@@ -385,7 +385,7 @@
                       <ng-template #productInactiveBlock>
                         <h1 class="invalid-color" style="margin: 0">לא פעיל</h1>
                         <p class="product-name" style="margin: 0">
-                          {{ (line.likut.ProductName || '').slice(0, isMobile ? 70 : 100) }}
+                          {{ (line.likut.ProductName || "").slice(0, isMobile ? 70 : 100) }}
                         </p>
                       </ng-template>
                     </div>
@@ -401,10 +401,10 @@
                       >
                         ({{
                           showLikutExtra1InParenthesis
-                            ? (line.likut.LikutExtra1 | number : '1.0-3')
+                            ? (line.likut.LikutExtra1 | number : "1.0-3")
                             : ((line.likut.TeudaQuantity +
                                 line.likut.TeudaPackQuantity * line.likut.ItemPack) /
-                                line.likut.ItemPack | number : '1.0-3')
+                                line.likut.ItemPack | number : "1.0-3")
                         }})
                       </span>
                       <div
@@ -421,13 +421,13 @@
                             <span *ngIf="worksInBothSinglesAndPackQuantity">יח': </span>
                             <ng-container [ngSwitch]="LikutType">
                               <span *ngSwitchCase="'0'">{{
-                                line.likut.TeudaQuantity || 0 | number : '1.0-3'
+                                line.likut.TeudaQuantity || 0 | number : "1.0-3"
                               }}</span>
                               <span *ngSwitchCase="'1'">{{
-                                line.likut.TeudaQuantity || 0 | number : '1.0-3'
+                                line.likut.TeudaQuantity || 0 | number : "1.0-3"
                               }}</span>
                               <span *ngSwitchCase="'2'">{{
-                                line.likut.TeudaPackQuantity || 0 | number : '1.0-3'
+                                line.likut.TeudaPackQuantity || 0 | number : "1.0-3"
                               }}</span>
                             </ng-container>
                           </div>
@@ -435,7 +435,7 @@
                             <ng-container *ngIf="worksInBothSinglesAndPackQuantity">
                               <span>אר': </span
                               >{{
-                                line.likut.TeudaPackQuantity || 0 | number : '1.0-3'
+                                line.likut.TeudaPackQuantity || 0 | number : "1.0-3"
                               }}</ng-container
                             >
                           </div>
@@ -462,15 +462,15 @@
                             <ng-container [ngSwitch]="LikutType">
                               <span *ngSwitchCase="'0'">{{
                                 (line.likut.LikutQty || 0) +
-                                  (totalsScan | likutScan : 'weight' : line) | number : '1.0-3'
+                                  (totalsScan | likutScan : "weight" : line) | number : "1.0-3"
                               }}</span>
                               <span *ngSwitchCase="'1'">{{
                                 (line.likut.LikutQty || 0) +
-                                  (totalsScan | likutScan : 'weight' : line) | number : '1.0-3'
+                                  (totalsScan | likutScan : "weight" : line) | number : "1.0-3"
                               }}</span>
                               <span *ngSwitchCase="'2'">{{
                                 (line.likut.LikutPackQty || 0) +
-                                  (totalsScan | likutScan : 'quantity' : line) | number : '1.0-3'
+                                  (totalsScan | likutScan : "quantity" : line) | number : "1.0-3"
                               }}</span>
                             </ng-container>
                           </div>
@@ -479,7 +479,7 @@
                               <span>
                                 {{
                                   (line.likut.LikutPackQty || 0) +
-                                    (totalsScan | likutScan : 'quantity' : line) | number : '1.0-3'
+                                    (totalsScan | likutScan : "quantity" : line) | number : "1.0-3"
                                 }}</span
                               >
                             </ng-container>
@@ -540,7 +540,7 @@
                         <ng-container *ngIf="canSeeTeudaPrice">
                           <span> - </span>
                           <span>
-                            <b> {{ line.likut.TeudaPrice | number : '1.0-3' }} </b>
+                            <b> {{ line.likut.TeudaPrice | number : "1.0-3" }} </b>
                           </span>
                         </ng-container>
                       </div>
@@ -558,10 +558,10 @@
                       >
                         ({{
                           showLikutExtra1InParenthesis
-                            ? (line.likut.LikutExtra1 | number : '1.0-3')
+                            ? (line.likut.LikutExtra1 | number : "1.0-3")
                             : ((line.likut.TeudaQty +
                                 line.likut.TeudaPackQty * line.likut.ItemPack) /
-                                line.likut.ItemPack | number : '1.0-2')
+                                line.likut.ItemPack | number : "1.0-2")
                         }})
                       </span>
                       <div
@@ -576,20 +576,20 @@
                             <span *ngIf="worksInBothSinglesAndPackQuantity">יח': </span>
                             <ng-container [ngSwitch]="LikutType">
                               <span *ngSwitchCase="'0'">{{
-                                line.likut.TeudaQty | number : '1.0-3'
+                                line.likut.TeudaQty | number : "1.0-3"
                               }}</span>
                               <span *ngSwitchCase="'1'">{{
-                                line.likut.TeudaQty | number : '1.0-3'
+                                line.likut.TeudaQty | number : "1.0-3"
                               }}</span>
                               <span *ngSwitchCase="'2'">{{
-                                line.likut.TeudaPackQty | number : '1.0-3'
+                                line.likut.TeudaPackQty | number : "1.0-3"
                               }}</span>
                             </ng-container>
                           </div>
                           <div class="product-line-left-column-up-number">
                             <ng-container *ngIf="worksInBothSinglesAndPackQuantity">
                               <span>אר': </span
-                              >{{ line.likut.TeudaPackQty | number : '1.0-3' }}</ng-container
+                              >{{ line.likut.TeudaPackQty | number : "1.0-3" }}</ng-container
                             >
                           </div>
                         </div>
@@ -616,14 +616,14 @@
                                 <span *ngIf="isNewTask">יח: </span>
                                 {{
                                   (line.likut.TeudaQtyKabala || 0) +
-                                    (totalsScan | likutScan : 'weight' : line) | number : '1.0-3'
+                                    (totalsScan | likutScan : "weight" : line) | number : "1.0-3"
                                 }}
                               </span>
                               <span *ngSwitchCase="'1'">
                                 <span *ngIf="isNewTask"> יח: </span>
                                 {{
                                   (line.likut.TeudaQtyKabala || 0) +
-                                    (totalsScan | likutScan : 'weight' : line) | number : '1.0-3'
+                                    (totalsScan | likutScan : "weight" : line) | number : "1.0-3"
                                 }}
                               </span>
 
@@ -631,7 +631,7 @@
                                 <span *ngIf="isNewTask"> אר: </span>
                                 {{
                                   (line.likut.TeudaPackQtyKabala || 0) +
-                                    (totalsScan | likutScan : 'quantity' : line) | number : '1.0-3'
+                                    (totalsScan | likutScan : "quantity" : line) | number : "1.0-3"
                                 }}
                               </span>
                             </ng-container>
@@ -642,7 +642,7 @@
                                 <span *ngIf="isNewTask">אר: </span>
                                 {{
                                   (line.likut.TeudaPackQtyKabala || 0) +
-                                    (totalsScan | likutScan : 'quantity' : line) | number : '1.0-3'
+                                    (totalsScan | likutScan : "quantity" : line) | number : "1.0-3"
                                 }}
                               </span>
                             </ng-container>
@@ -731,13 +731,13 @@
                   {{ _text.store.quantityOrdered[LikutType] }}
                 </div>
                 <h3 *ngSwitchCase="'0'">
-                  {{ currentlyEdittedTask.likut.TeudaQuantity | number : '1.0-3' }}
+                  {{ currentlyEdittedTask.likut.TeudaQuantity | number : "1.0-3" }}
                 </h3>
                 <h3 *ngSwitchCase="'1'">
-                  {{ currentlyEdittedTask.likut.TeudaQuantity | number : '1.0-3' }}
+                  {{ currentlyEdittedTask.likut.TeudaQuantity | number : "1.0-3" }}
                 </h3>
                 <h3 *ngSwitchCase="'2'">
-                  {{ currentlyEdittedTask.likut.TeudaPackQuantity | number : '1.0-3' }}
+                  {{ currentlyEdittedTask.likut.TeudaPackQuantity | number : "1.0-3" }}
                 </h3>
               </div>
 
@@ -837,8 +837,8 @@
                     <span *ngIf="totalsScan" class="total-quantities"
                       >({{
                         (currentlyEdittedTask.likut.LikutQty || 0) +
-                          (totalsScan | likutScan : 'weight' : currentlyEdittedTask)
-                          | number : '1.0-3'
+                          (totalsScan | likutScan : "weight" : currentlyEdittedTask)
+                          | number : "1.0-3"
                       }})</span
                     >
                   </ng-container>
@@ -865,15 +865,15 @@
                 *ngIf="currentlyEdittedTask.likut.LStatus !== LStatuses.manuallyAdded"
               >
                 <div class="filter-sort__row justify-align-center">
-                  {{ _text.store.quantityOrdered['0-2'] }}
+                  {{ _text.store.quantityOrdered["0-2"] }}
                 </div>
 
-                <h3>{{ currentlyEdittedTask.likut.TeudaPackQuantity | number : '1.0-3' }}</h3>
+                <h3>{{ currentlyEdittedTask.likut.TeudaPackQuantity | number : "1.0-3" }}</h3>
               </div>
 
               <div class="product-detail-popup-column">
                 <div class="filter-sort__row justify-align-center">
-                  {{ _text.store.quantityCollected['0-2'] }}
+                  {{ _text.store.quantityCollected["0-2"] }}
                 </div>
                 <div class="flex gap justify-align-center align-center">
                   <form
@@ -936,15 +936,15 @@
             >
               <div class="product-detail-popup-column text-align-center">
                 <div class="filter-sort__row justify-align-center">
-                  {{ _text.store.quantityOrdered['0-3'] }}
+                  {{ _text.store.quantityOrdered["0-3"] }}
                 </div>
 
-                <h3>{{ currentlyEdittedTask.likut.TeudaPrice | number : '1.0-3' }}</h3>
+                <h3>{{ currentlyEdittedTask.likut.TeudaPrice | number : "1.0-3" }}</h3>
               </div>
 
               <div class="product-detail-popup-column">
                 <div class="filter-sort__row justify-align-center">
-                  {{ _text.store.quantityCollected['0-3'] }}
+                  {{ _text.store.quantityCollected["0-3"] }}
                 </div>
                 <div class="flex gap justify-align-center align-center">
                   <form
@@ -1032,13 +1032,13 @@
                   {{ _text.store.quantityOrdered[LikutType] }}
                 </div>
                 <h3 *ngSwitchCase="'0'">
-                  {{ currentlyEdittedTask.truckTask.Quantity | number : '1.0-3' }}
+                  {{ currentlyEdittedTask.truckTask.Quantity | number : "1.0-3" }}
                 </h3>
                 <h3 *ngSwitchCase="'1'">
-                  {{ currentlyEdittedTask.truckTask.Quantity | number : '1.0-3' }}
+                  {{ currentlyEdittedTask.truckTask.Quantity | number : "1.0-3" }}
                 </h3>
                 <h3 *ngSwitchCase="'2'">
-                  {{ currentlyEdittedTask.truckTask.PackQTY | number : '1.0-3' }}
+                  {{ currentlyEdittedTask.truckTask.PackQTY | number : "1.0-3" }}
                 </h3>
               </div>
 
@@ -1121,15 +1121,15 @@
             >
               <div class="product-detail-popup-column text-align-center">
                 <div class="filter-sort__row justify-align-center">
-                  {{ _text.store.quantityOrdered['0-2'] }}
+                  {{ _text.store.quantityOrdered["0-2"] }}
                 </div>
 
-                {{ currentlyEdittedTask.truckTask.PackQTY | number : '1.0-3' }}
+                {{ currentlyEdittedTask.truckTask.PackQTY | number : "1.0-3" }}
               </div>
 
               <div class="product-detail-popup-column">
                 <div class="filter-sort__row justify-align-center">
-                  {{ _text.store.quantityCollected['0-2'] }}
+                  {{ _text.store.quantityCollected["0-2"] }}
                 </div>
                 <div class="flex gap justify-align-center align-center">
                   <form
@@ -1220,13 +1220,13 @@
                     {{ _text.store.quantityOrdered[LikutType] }}
                   </div>
                   <h3 *ngSwitchCase="'0'">
-                    {{ currentlyEdittedTaskLikutMekabel.likut.TeudaQty | number : '1.0-3' }}
+                    {{ currentlyEdittedTaskLikutMekabel.likut.TeudaQty | number : "1.0-3" }}
                   </h3>
                   <h3 *ngSwitchCase="'1'">
-                    {{ currentlyEdittedTaskLikutMekabel.likut.TeudaQty | number : '1.0-3' }}
+                    {{ currentlyEdittedTaskLikutMekabel.likut.TeudaQty | number : "1.0-3" }}
                   </h3>
                   <h3 *ngSwitchCase="'2'">
-                    {{ currentlyEdittedTaskLikutMekabel.likut.TeudaPackQty | number : '1.0-3' }}
+                    {{ currentlyEdittedTaskLikutMekabel.likut.TeudaPackQty | number : "1.0-3" }}
                   </h3>
                 </div>
                 <div class="product-detail-popup-column relative">
@@ -1295,8 +1295,8 @@
                       <span *ngIf="totalsScan" class="total-quantities"
                         >({{
                           (currentlyEdittedTaskLikutMekabel.likut.TeudaQtyKabala || 0) +
-                            (totalsScan | likutScan : 'weight' : currentlyEdittedTaskLikutMekabel)
-                            | number : '1.0-3'
+                            (totalsScan | likutScan : "weight" : currentlyEdittedTaskLikutMekabel)
+                            | number : "1.0-3"
                         }})</span
                       >
                     </ng-container>
@@ -1314,17 +1314,17 @@
               >
                 <div class="product-detail-popup-column text-align-center">
                   <div class="filter-sort__row justify-align-center">
-                    {{ _text.store.quantityOrdered['0-2'] }}
+                    {{ _text.store.quantityOrdered["0-2"] }}
                   </div>
 
                   <h3>
-                    {{ currentlyEdittedTaskLikutMekabel.likut.TeudaPackQty | number : '1.0-3' }}
+                    {{ currentlyEdittedTaskLikutMekabel.likut.TeudaPackQty | number : "1.0-3" }}
                   </h3>
                 </div>
 
                 <div class="product-detail-popup-column">
                   <div class="filter-sort__row justify-align-center">
-                    {{ _text.store.quantityCollected['0-2'] }}
+                    {{ _text.store.quantityCollected["0-2"] }}
                   </div>
                   <div class="flex gap justify-align-center align-center">
                     <form
@@ -1427,7 +1427,7 @@
                 </div>
                 <div class="product-detail-popup-column" *ngIf="worksInBothSinglesAndPackQuantity">
                   <div class="filter-sort__row justify-align-center">
-                    {{ _text.store.quantityCollected['0-2'] }}
+                    {{ _text.store.quantityCollected["0-2"] }}
                   </div>
                   <div class="flex gap justify-align-center align-center">
                     <form
@@ -1472,7 +1472,7 @@
                     [formGroup]="form"
                     (ngSubmit)="handlePopupClose()"
                   >
-                    <label for="discount">{{ _text.store.quantityCollected['0-3'] }}</label>
+                    <label for="discount">{{ _text.store.quantityCollected["0-3"] }}</label>
                     <input
                       [readonly]="disablePopupInputsAndButtons"
                       formControlName="discount"
@@ -1498,7 +1498,7 @@
                     [formGroup]="form"
                     (ngSubmit)="handlePopupClose()"
                   >
-                    <label for="price">{{ _text.store.quantityCollected['0-4'] }}</label>
+                    <label for="price">{{ _text.store.quantityCollected["0-4"] }}</label>
                     <input
                       [readonly]="disablePopupInputsAndButtons"
                       formControlName="price"
