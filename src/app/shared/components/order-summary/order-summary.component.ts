@@ -13,7 +13,6 @@ export class OrderSummaryComponent {
   @Input() teudaName: string = 'teudaName';
   @Input() clientName: string = 'clientName';
   @Input() referenceNumber: string | null;
-  @Input() isOnline: boolean = true;
 
   // --- Data from the second row ---
   @Input() totalProducts: number = 10;

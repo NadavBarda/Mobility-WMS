@@ -2,9 +2,7 @@
   <div class="summary-info">
     <div class="summary-title">
       {{ teudaName }} -
-      <span [ngClass]="{ 'is-online': isOnline, 'is-offline': !isOnline }">
-        {{ isOnline ? "ONLINE" : "OFFLINE" }}
-      </span>
+      <span class="is-online"> ONLINE </span>
     </div>
     <div>{{ clientName }}</div>
 

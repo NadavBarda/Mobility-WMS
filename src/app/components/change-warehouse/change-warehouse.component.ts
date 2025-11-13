@@ -14,7 +14,7 @@ import { MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatDialog } from '@angular/material/dialog';
 import { Location } from '@angular/common';
 
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Product2 } from '@interfaces/all-products';
 import { LikutScanService } from '@services/likut-scan.service';
 import { DuplicationError, IllegalActionError } from '@utils/Errors';
@@ -103,6 +103,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   private _barcode = inject(BarcodeService);
   private _change = inject(ChangeDetectorRef);
   private _bottomPopup = inject(BottomPopupService);
+  private _route = inject(ActivatedRoute);
 
   isDevelopment = environment.development;
 
@@ -776,14 +777,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   }
 
   async moveToFinishTask() {
-    const subPath = this.pageMode$.value;
-
-    if (!this.likutService.isCheckerAgent) {
-      this._router.navigate([subPath, 'finish']);
-      return;
-    }
-    if (this.canCheckerProceed()) {
-      this._router.navigate([subPath, 'finish']);
+    if (!this.likutService.isCheckerAgent || this.canCheckerProceed()) {
+      void this._router.navigate(['finish'], { relativeTo: this._route });
     }
   }
 
