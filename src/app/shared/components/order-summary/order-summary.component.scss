@@ -1,0 +1,29 @@
+.container {
+  /* 1. Make the container light grey */
+  background-color: #f8f8f8; /* A common light grey, like in your original code */
+
+  /* 2. Make it flex column */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  /* --- Optional but recommended additions --- */
+
+  /* Add some padding so content isn't touching the edges */
+  padding: 16px;
+
+  /* Add a gap between the two <div> children */
+  gap: 20px;
+
+  /* Ensure it takes up width and includes padding in its size */
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.is-online {
+  color: var(--success-color, green);
+}
+.is-offline {
+  color: var(--error-color, red);
+}

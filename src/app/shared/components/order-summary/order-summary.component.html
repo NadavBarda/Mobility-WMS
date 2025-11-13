@@ -1,0 +1,36 @@
+<section class="container">
+  <div>
+    <div>
+      {{ teudaName }} -
+      <span [ngClass]="{ 'is-online': isOnline, 'is-offline': !isOnline }">
+        {{ isOnline ? "ONLINE" : "OFFLINE" }}
+      </span>
+    </div>
+    <div>{{ clientName }}</div>
+
+    <div *ngIf="referenceNumber">
+      {{ referenceNumber }}
+    </div>
+  </div>
+
+  <div>
+    <div>
+      <div>{{ totalProductsText }}</div>
+      <div>
+        {{ totalProducts | number : "1.S0-2" : "en-US" }}
+      </div>
+    </div>
+    <div>
+      <div>{{ totalQuantityText }}</div>
+      <div>
+        {{ totalQuantities | number : "1.0-2" : "en-US" }}
+      </div>
+    </div>
+    <div>
+      <div>{{ totalPacksText }}</div>
+      <div>
+        {{ totalPacks | number : "1.0-2" : "en-US" }}
+      </div>
+    </div>
+  </div>
+</section>

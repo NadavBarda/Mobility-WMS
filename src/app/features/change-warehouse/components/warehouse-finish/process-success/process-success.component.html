@@ -1,0 +1,23 @@
+<section class="order-process">
+  <div class="container">
+    <div class="order-process__row order-process__row_success">
+      <div class="row">
+        <h2 class="order-process__title">{{ textService.store.processSuccessful[0] }}</h2>
+      </div>
+      <div class="row">
+        <div class="order-process__descrip">{{ textService.store.processSuccessful[1] }}</div>
+      </div>
+      <div class="row">
+        <div class="order-process__image image">
+          <img src="/assets/images/basket/process/save.gif" alt="photo" />
+        </div>
+      </div>
+      <button
+        class="order-step__block-button order-step__block-button_green"
+        (click)="handleBackBtn()"
+      >
+        {{ textService.store.backToLikut }}
+      </button>
+    </div>
+  </div>
+</section>

@@ -3,9 +3,19 @@
   padding: 0;
 }
 
+:host {
+  --header-height: 60px;
+}
+
 .container {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
+}
+
+main {
+  display: block;
+  width: 100%;
+  padding-top: var(--header-height);
 }

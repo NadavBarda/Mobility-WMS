@@ -42,19 +42,19 @@
             <div class="order-cart-gray__block order-cart-gray__block_double">
               <div class="order-cart-gray__block-title">{{ _text.store.totalProducts }}</div>
               <div class="order-cart-gray__block-number">
-                {{ totalLinesProducts | number : '1.0-2' : 'en-US' }}
+                {{ totalLinesProducts | number : "1.0-2" : "en-US" }}
               </div>
             </div>
             <div class="order-cart-gray__block order-cart-gray__block_double">
               <div class="order-cart-gray__block-title">{{ _text.store.totalQuantity }}</div>
               <div class="order-cart-gray__block-number">
-                {{ totalQuantities | number : '1.0-2' : 'en-US' }}
+                {{ totalQuantities | number : "1.0-2" : "en-US" }}
               </div>
             </div>
             <div class="order-cart-gray__block order-cart-gray__block_double">
               <div class="order-cart-gray__block-title">{{ _text.store.totalPacks }}</div>
               <div class="order-cart-gray__block-number">
-                {{ totalPacks | number : '1.0-2' : 'en-US' }}
+                {{ totalPacks | number : "1.0-2" : "en-US" }}
               </div>
             </div>
           </div>
@@ -274,6 +274,7 @@
     </ng-container>
     <!-- end order step section -->
 
+    <!--	nadav: this only going to show after submit  -->
     <!-- order process -->
     <ng-template #likutSent>
       <section class="order-process" *ngIf="orderProcess === true">

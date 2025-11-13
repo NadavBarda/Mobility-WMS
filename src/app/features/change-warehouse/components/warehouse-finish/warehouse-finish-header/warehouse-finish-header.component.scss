@@ -1,25 +1,18 @@
 header {
-  /* --- Sticking to the top --- */
   position: fixed;
   top: 0;
-
-  /* --- Taking the entire width --- */
   left: 0;
   right: 0;
-  /* (This combination is often better than 'width: 100%') */
 
-  /* --- Ensure it's on top of other content --- */
-  z-index: 1000; /* A high number to keep it on top */
-
-  /* --- Your existing styles --- */
+  z-index: 1000;
   background-color: var(--main-color);
-  padding: 16px;
 
-  /* --- Good practice for layout --- */
+  padding: 16px;
   box-sizing: border-box;
 
   display: flex;
   justify-content: flex-end;
+  height: var(--header-height);
 }
 
 .back-button-container {
