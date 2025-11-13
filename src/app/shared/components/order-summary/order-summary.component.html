@@ -1,6 +1,6 @@
 <section class="container">
-  <div>
-    <div>
+  <div class="summary-info">
+    <div class="summary-title">
       {{ teudaName }} -
       <span [ngClass]="{ 'is-online': isOnline, 'is-offline': !isOnline }">
         {{ isOnline ? "ONLINE" : "OFFLINE" }}
@@ -13,21 +13,21 @@
     </div>
   </div>
 
-  <div>
-    <div>
-      <div>{{ totalProductsText }}</div>
+  <div class="qty-info">
+    <div class="qty-item">
+      <div class="qty-type">{{ totalProductsText }}</div>
       <div>
-        {{ totalProducts | number : "1.S0-2" : "en-US" }}
+        {{ totalProducts | number : "1.0-2" : "en-US" }}
       </div>
     </div>
-    <div>
-      <div>{{ totalQuantityText }}</div>
+    <div class="qty-item">
+      <div class="qty-type">{{ totalQuantityText }}</div>
       <div>
         {{ totalQuantities | number : "1.0-2" : "en-US" }}
       </div>
     </div>
-    <div>
-      <div>{{ totalPacksText }}</div>
+    <div class="qty-item">
+      <div class="qty-type">{{ totalPacksText }}</div>
       <div>
         {{ totalPacks | number : "1.0-2" : "en-US" }}
       </div>
