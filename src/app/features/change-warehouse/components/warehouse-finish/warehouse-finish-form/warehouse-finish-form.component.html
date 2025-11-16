@@ -1,0 +1,19 @@
+<section class="container">
+  <form [formGroup]="form">
+    <div class="fields-section">
+      <div class="form-field">
+        <label class="form-label" for="name-input">{{ texts.name }}</label>
+        <input class="form-input" formControlName="name" id="name-input" type="text" />
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="remarks-input">{{ texts.remarks }}</label>
+        <input class="form-input" formControlName="remarks" id="remarks-input" type="text" />
+      </div>
+    </div>
+
+    <div class="signature-section"></div>
+
+    <div class="action-btn-section"></div>
+  </form>
+</section>

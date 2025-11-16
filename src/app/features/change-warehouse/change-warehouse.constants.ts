@@ -5,5 +5,10 @@ export const changeWarehouseText = {
     totalItem: 'סה"כ מוצרים',
     totalQty: 'סה"כ כמות',
     totalPacks: `סה"כ אריזות`,
+
+    form: {
+      name: 'שם',
+      remarks: 'הערות',
+    },
   },
 };

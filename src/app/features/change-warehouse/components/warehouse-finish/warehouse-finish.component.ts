@@ -6,13 +6,20 @@ import { OrderSummaryComponent } from '../../../../shared/components/order-summa
 import { changeWarehouseText } from '../../change-warehouse.constants';
 import { LikutService } from '@services/likut.service';
 import { WarehouseFinishService } from '../../services/warehouse-finish.service';
+import { WarehouseFinishFormComponent } from './warehouse-finish-form/warehouse-finish-form.component';
 
 @Component({
   selector: 'app-warehouse-finish',
   templateUrl: './warehouse-finish.component.html',
   styleUrls: ['./warehouse-finish.component.scss'],
   standalone: true,
-  imports: [WarehouseFinishHeaderComponent, CommonModule, OrderSummaryComponent],
+  imports: [
+    WarehouseFinishHeaderComponent,
+    CommonModule,
+    OrderSummaryComponent,
+    WarehouseFinishFormComponent,
+  ],
+  providers: [WarehouseFinishService],
 })
 export class WarehouseFinishComponent {
   public likutService = inject(LikutService);
