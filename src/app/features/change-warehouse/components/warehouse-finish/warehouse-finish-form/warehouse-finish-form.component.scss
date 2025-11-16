@@ -28,8 +28,18 @@
   }
   .form-input:focus {
     border-color: black;
-    // It's also good practice to remove the default
-    // blue "outline" that browsers add on focus
     outline: none;
   }
+}
+
+.signature-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+canvas {
+  width: 90%;
+  border: lightgray 1px solid;
 }
