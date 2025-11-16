@@ -1,7 +1,17 @@
 <div class="container">
   <app-warehouse-finish-header></app-warehouse-finish-header>
   <main>
-    <app-order-summary> </app-order-summary>
+    <app-order-summary
+      [teudaName]="texts.certificate"
+      [totalProductsText]="texts.totalItem"
+      [totalPacksText]="texts.totalPacks"
+      [totalQuantityText]="texts.totalQty"
+      [clientName]="likutService.likutWarehouseMove.main.ClientId"
+      [totalQuantities]="warehouseFinishService.totalQuantities"
+      [totalPacks]="warehouseFinishService.totalPacks"
+      [totalProducts]="warehouseFinishService.totalProducts"
+    >
+    </app-order-summary>
   </main>
   <!--  <app-process-success *ngIf="orderProcess === true"></app-process-success>-->
 </div>

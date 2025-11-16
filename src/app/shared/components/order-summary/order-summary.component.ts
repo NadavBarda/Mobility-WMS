@@ -10,8 +10,8 @@ import { CommonModule } from '@angular/common';
 })
 export class OrderSummaryComponent {
   // --- Data from the first row ---
-  @Input() teudaName: string = 'teudaName';
-  @Input() clientName: string = 'clientName';
+  @Input() teudaName: string;
+  @Input() clientName: string;
   @Input() referenceNumber: string | null;
 
   // --- Data from the second row ---
@@ -21,9 +21,9 @@ export class OrderSummaryComponent {
 
   // --- Text labels ---
   // We pass these in so the component is fully reusable
-  @Input() totalProductsText: string = 'Total Products';
-  @Input() totalQuantityText: string = 'Total Quantity';
-  @Input() totalPacksText: string = 'Total Packs';
+  @Input() totalProductsText: string;
+  @Input() totalQuantityText: string;
+  @Input() totalPacksText: string;
 
   constructor() {}
 }

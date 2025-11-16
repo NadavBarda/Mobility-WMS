@@ -4,7 +4,7 @@
       {{ teudaName }} -
       <span class="is-online"> ONLINE </span>
     </div>
-    <div>{{ clientName }}</div>
+    <div *ngIf="clientName">{{ clientName }}</div>
 
     <div *ngIf="referenceNumber">
       {{ referenceNumber }}

@@ -105,6 +105,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   private _bottomPopup = inject(BottomPopupService);
   private _route = inject(ActivatedRoute);
 
+  private isNavigatingToFinish = false;
+
   isDevelopment = environment.development;
 
   productSearch = new FormControl('', { nonNullable: true });
@@ -459,8 +461,11 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     this.normalizeCurrentlyEdittedTaskNumbers();
 
     clearInterval(this.intervalID);
-    this.likutScanService.clearScanHistory();
-    this.likutService.likutWarehouseMove.main.rows = [];
+    if (this.isNavigatingToFinish === false) {
+      // If we are NOT navigating to the finish page, clear the data
+      this.likutScanService.clearScanHistory();
+      this.likutService.likutWarehouseMove.main.rows = [];
+    }
   }
 
   resolveQuantityTypesParametersFromCustomerInformation() {
@@ -778,6 +783,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
   async moveToFinishTask() {
     if (!this.likutService.isCheckerAgent || this.canCheckerProceed()) {
+      this.isNavigatingToFinish = true;
       void this._router.navigate(['finish'], { relativeTo: this._route });
     }
   }
