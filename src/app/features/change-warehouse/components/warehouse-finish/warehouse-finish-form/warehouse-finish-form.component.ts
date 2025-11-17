@@ -3,16 +3,17 @@ import { CommonModule } from '@angular/common';
 import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { changeWarehouseText } from '../../../change-warehouse.constants';
-
+import { SignaturePadComponent } from '../../../../../shared/components/signature-pad/signature-pad.component';
 export interface WarehouseFinishData {
   name: string;
   remarks: string;
+  signature: string;
 }
 
 @Component({
   selector: 'app-warehouse-finish-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule], // <-- Added ReactiveFormsModule
+  imports: [CommonModule, ReactiveFormsModule, MatIconModule, SignaturePadComponent],
   templateUrl: './warehouse-finish-form.component.html',
   styleUrls: ['./warehouse-finish-form.component.scss'],
 })
@@ -20,36 +21,42 @@ export class WarehouseFinishFormComponent implements OnInit {
   private fb = inject(FormBuilder);
 
   @Input() initialData: Partial<WarehouseFinishData> = {};
-
   @Output() save = new EventEmitter<WarehouseFinishData>();
   @Output() send = new EventEmitter<WarehouseFinishData>();
 
-  public texts = changeWarehouseText.finish.form;
   public form!: FormGroup;
-
-  constructor() {}
+  public texts = changeWarehouseText.finish.form;
 
   ngOnInit() {
     this.form = this.fb.group({
       name: [this.initialData.name || '', Validators.required],
       remarks: [this.initialData.remarks || ''],
+      signature: [this.initialData.signature || null, Validators.required],
     });
   }
 
-  onSaveClick() {
+  private validateAndGetData(): WarehouseFinishData | null {
     this.form.markAllAsTouched();
+
     if (this.form.invalid) {
-      return; // Stop if form is invalid
+      return null;
     }
-    // 3. Emit the raw value for the parent to handle
-    this.save.emit(this.form.getRawValue());
+
+    return this.form.getRawValue();
+  }
+
+  onSaveClick() {
+    const data = this.validateAndGetData();
+    if (data) {
+      console.log(data);
+      this.save.emit(data);
+    }
   }
 
   onSendClick() {
-    this.form.markAllAsTouched();
-    if (this.form.invalid) {
-      return;
+    const data = this.validateAndGetData();
+    if (data) {
+      this.send.emit(data);
     }
-    this.send.emit(this.form.getRawValue());
   }
 }

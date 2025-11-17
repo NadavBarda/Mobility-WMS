@@ -1,5 +1,5 @@
 <section class="container">
-  <form [formGroup]="form">
+  <form [formGroup]="form" novalidate>
     <div class="fields-section">
       <div class="form-field">
         <label class="form-label" for="name-input">{{ texts.name }}</label>
@@ -13,10 +13,25 @@
     </div>
 
     <div class="signature-section">
-      <label for="signature"> חתימה</label>
-      <canvas id="signature"></canvas>
+      <label>חתימה</label>
+
+      <app-signature-pad
+        [height]="150"
+        [width]="400"
+        formControlName="signature"
+      ></app-signature-pad>
+
+      <div
+        *ngIf="form.controls['signature'].touched && form.controls['signature'].invalid"
+        class="error-message"
+      >
+        Signature is required
+      </div>
     </div>
 
-    <div class="action-btn-section"></div>
+    <div class="action-btn-section">
+      <button type="button" (click)="onSaveClick()">Save</button>
+      <button type="button" (click)="onSendClick()">Send</button>
+    </div>
   </form>
 </section>
