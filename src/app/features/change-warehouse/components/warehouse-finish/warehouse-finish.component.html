@@ -12,7 +12,10 @@
       [totalProducts]="warehouseFinishService.totalProducts"
     >
     </app-order-summary>
-    <app-warehouse-finish-form></app-warehouse-finish-form>
+    <app-warehouse-finish-form
+      (save)="handleOnSave($event)"
+      (send)="handleOnSend($event)"
+    ></app-warehouse-finish-form>
   </main>
   <!--  <app-process-success *ngIf="orderProcess === true"></app-process-success>-->
 </div>

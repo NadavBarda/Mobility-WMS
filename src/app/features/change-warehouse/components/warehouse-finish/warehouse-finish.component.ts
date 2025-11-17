@@ -6,7 +6,10 @@ import { OrderSummaryComponent } from '../../../../shared/components/order-summa
 import { changeWarehouseText } from '../../change-warehouse.constants';
 import { LikutService } from '@services/likut.service';
 import { WarehouseFinishService } from '../../services/warehouse-finish.service';
-import { WarehouseFinishFormComponent } from './warehouse-finish-form/warehouse-finish-form.component';
+import {
+  WarehouseFinishData,
+  WarehouseFinishFormComponent,
+} from './warehouse-finish-form/warehouse-finish-form.component';
 
 @Component({
   selector: 'app-warehouse-finish',
@@ -23,6 +26,16 @@ import { WarehouseFinishFormComponent } from './warehouse-finish-form/warehouse-
 })
 export class WarehouseFinishComponent {
   public likutService = inject(LikutService);
-  public texts = changeWarehouseText.finish;
   public warehouseFinishService = inject(WarehouseFinishService);
+
+  public texts = changeWarehouseText.finish;
+
+  protected handleOnSave($event: WarehouseFinishData) {
+    console.log($event);
+    this.warehouseFinishService.print();
+  }
+
+  protected handleOnSend($event: WarehouseFinishData) {
+    console.log($event);
+  }
 }

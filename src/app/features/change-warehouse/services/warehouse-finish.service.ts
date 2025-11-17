@@ -32,4 +32,10 @@ export class WarehouseFinishService {
     this.totalPacks = scannedTotals.packs + staticTotals.packs;
     this.totalProducts = this._likutService.likutWarehouseMove.main.rows.length;
   }
+
+  print() {
+    console.log(this._likutService.likutWarehouseMove.main);
+    console.log(this._likutService.likutWarehouseMove.main.rows);
+    console.log(this._likutScanService.likutBarcodeScans$.value);
+  }
 }
