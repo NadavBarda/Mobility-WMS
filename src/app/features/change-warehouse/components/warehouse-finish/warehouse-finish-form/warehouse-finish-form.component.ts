@@ -37,11 +37,9 @@ export class WarehouseFinishFormComponent implements OnInit {
 
   private validateAndGetData(): WarehouseFinishData | null {
     this.form.markAllAsTouched();
-
     if (this.form.invalid) {
       return null;
     }
-
     return this.form.getRawValue();
   }
 

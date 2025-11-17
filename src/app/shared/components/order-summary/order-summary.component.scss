@@ -1,6 +1,6 @@
 .container {
   /* 1. Make the container light grey */
-  background-color: #e3e3e3; /* A common light grey, like in your original code */
+  background-color: #f3f3f3; /* A common light grey, like in your original code */
 
   /* 2. Make it flex column */
   display: flex;
@@ -57,8 +57,8 @@
 }
 
 .qty-info > div:nth-child(odd) {
-  border-right: 1px solid #dcdcdc;
+  border-left: 1px solid #dcdcdc;
 }
 .qty-info > div:last-child {
-  border-right: none;
+  border-left: none;
 }

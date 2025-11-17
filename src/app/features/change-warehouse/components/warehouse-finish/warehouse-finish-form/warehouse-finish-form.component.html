@@ -4,6 +4,13 @@
       <div class="form-field">
         <label class="form-label" for="name-input">{{ texts.name }}</label>
         <input class="form-input" formControlName="name" id="name-input" type="text" />
+
+        <div
+          *ngIf="form.controls['name'].touched && form.controls['name'].invalid"
+          class="error-message"
+        >
+          <div *ngIf="form.controls['name'].errors?.['required']">שדה חובה (Required field)</div>
+        </div>
       </div>
 
       <div class="form-field">
@@ -14,24 +21,24 @@
 
     <div class="signature-section">
       <label>חתימה</label>
-
-      <app-signature-pad
-        [height]="150"
-        [width]="400"
-        formControlName="signature"
-      ></app-signature-pad>
-
+      <app-signature-pad formControlName="signature"></app-signature-pad>
       <div
         *ngIf="form.controls['signature'].touched && form.controls['signature'].invalid"
         class="error-message"
       >
-        Signature is required
+        שדה חובה
       </div>
     </div>
 
     <div class="action-btn-section">
-      <button type="button" (click)="onSaveClick()">Save</button>
-      <button type="button" (click)="onSendClick()">Send</button>
+      <button type="button" class="save-btn" (click)="onSaveClick()">
+        <div class="btn-icon save-icon"></div>
+        שמור
+      </button>
+      <button type="button" class="send-btn" (click)="onSendClick()">
+        <div class="btn-icon send-icon"></div>
+        שלח
+      </button>
     </div>
   </form>
 </section>

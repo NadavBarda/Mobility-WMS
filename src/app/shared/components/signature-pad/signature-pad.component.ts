@@ -6,6 +6,7 @@ import {
   OnDestroy,
   forwardRef,
   Input,
+  HostListener, // <-- Import HostListener
 } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import SignaturePad from 'signature_pad';
@@ -29,8 +30,7 @@ export class SignaturePadComponent implements AfterViewInit, OnDestroy, ControlV
   @ViewChild('signaturePadCanvas') signatureCanvas: ElementRef<HTMLCanvasElement>;
 
   @Input() penColor: string = 'rgb(0, 0, 0)';
-  @Input() width: number = 400;
-  @Input() height: number = 200;
+  // We removed @Input() width and height
 
   private signaturePad: SignaturePad;
 
@@ -75,16 +75,14 @@ export class SignaturePadComponent implements AfterViewInit, OnDestroy, ControlV
   ngAfterViewInit() {
     const canvas = this.signatureCanvas.nativeElement;
 
-    setTimeout(() => {
-      canvas.width = this.width;
-      canvas.height = this.height;
+    // Initialize SignaturePad
+    this.signaturePad = new SignaturePad(canvas, {
+      penColor: this.penColor,
+    });
+    this.signaturePad.addEventListener('endStroke', this.endStrokeHandler);
 
-      this.signaturePad = new SignaturePad(canvas, {
-        penColor: this.penColor,
-      });
-
-      this.signaturePad.addEventListener('endStroke', this.endStrokeHandler);
-    }, 0);
+    // Set initial size after view is stable
+    setTimeout(() => this.resizeCanvas(), 0);
   }
 
   ngOnDestroy() {
@@ -98,5 +96,28 @@ export class SignaturePadComponent implements AfterViewInit, OnDestroy, ControlV
 
   public isEmpty(): boolean {
     return this.signaturePad?.isEmpty() ?? true;
+  }
+
+  // --- NEW: Resize Handling ---
+
+  @HostListener('window:resize')
+  public resizeCanvas() {
+    if (!this.signaturePad) {
+      return;
+    }
+
+    const canvas = this.signatureCanvas.nativeElement;
+
+    // Save current signature
+    const data = this.signaturePad.isEmpty() ? null : this.signaturePad.toDataURL();
+
+    // Read the CSS-defined size and set the canvas drawing buffer
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+
+    // Restore signature
+    if (data) {
+      this.signaturePad.fromDataURL(data);
+    }
   }
 }
