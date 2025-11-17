@@ -624,6 +624,13 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
     this.showHideProductDetailPopup(true);
 
+    console.log(task.likut);
+
+    this.form.patchValue({
+      collected: task.likut.QTY,
+      collectedPacks: task.likut.PackQTY,
+    });
+
     setTimeout(() => {
       this.collectedInput?.nativeElement.focus();
       this.likutService.likutCheckboxStateFormGroup.reset(
@@ -1056,7 +1063,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       next: (value) => {
         if (value === null || value === '') return;
 
-        this.currentlyEditedTaskLikutMekabel.likut.WarehouseFromID =
+        this.currentlyEditedTaskLikutMekabel.likut.WarehouseToID =
           this.form.controls.warehouse.value || '';
       },
     });
