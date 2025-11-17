@@ -9,7 +9,7 @@ import {
   OnChanges,
 } from '@angular/core';
 import { LikutScanService } from '@services/likut-scan.service';
-import { map, Observable, of, startWith } from 'rxjs'; // Import Observable & map
+import { map, Observable, of } from 'rxjs'; // Import Observable & map
 export interface ProductListItemText {
   ordered: string;
 }
@@ -42,9 +42,6 @@ export class ProductListItemComponent implements OnChanges {
   }
   @HostBinding('class.order-product__item-matches-search') get matchesSearch() {
     return this.product.matchesSearch;
-  }
-  @HostBinding('class.order-product__item-with-quantities') get hasQuantities() {
-    return this.product.truckTask?.PODQuantity || this.product.truckTask?.PODPackQTY;
   }
 
   private likutScanService = inject(LikutScanService);

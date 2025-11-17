@@ -33,6 +33,12 @@ export class WarehouseFinishService {
     this.totalProducts = this._likutService.likutWarehouseMove.main.rows.length;
   }
 
+  setWarehouseOrigin() {
+    this._likutService.likutWarehouseMove.main.rows.forEach(
+      (row) => (row.WarehouseFromID = this._likutService.likutWarehouseMove.main.WarehouseID)
+    );
+  }
+
   print() {
     console.log(this._likutService.likutWarehouseMove.main);
     console.log(this._likutService.likutWarehouseMove.main.rows);

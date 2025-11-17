@@ -624,8 +624,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
     this.showHideProductDetailPopup(true);
 
-    console.log(task.likut);
-
     this.form.patchValue({
       collected: task.likut.QTY,
       collectedPacks: task.likut.PackQTY,
