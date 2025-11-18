@@ -30,9 +30,9 @@ export class WarehouseFinishComponent {
 
   public texts = changeWarehouseText.finish;
 
-  protected handleOnSave($event: WarehouseFinishData) {
+  protected handleOnSave(warehouseFinishData: WarehouseFinishData) {
     this.warehouseFinishService.setWarehouseOrigin();
-    console.log($event);
+    this.warehouseFinishService.buildPayLoad(warehouseFinishData);
     this.warehouseFinishService.print();
   }
 

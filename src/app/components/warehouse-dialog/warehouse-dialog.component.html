@@ -1,6 +1,7 @@
 <div class="select-warehouse-dialog">
   <h1>{{ textService.changeWarehouse.selectWarehouse }}</h1>
-  <form [formGroup]="form">
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
     <ng-container>
       <mat-form-field class="example-full-width override-bidi" appearance="fill">
         <mat-label>מחסן</mat-label>
@@ -15,11 +16,11 @@
           </mat-option>
         </mat-autocomplete>
       </mat-form-field>
+
       <div class="dialog-actions" mat-dialog-actions>
-        <button mat-button [mat-dialog-close]="null">ביטול</button>
-        <button mat-button [mat-dialog-close]="form.value" [disabled]="form.invalid" type="submit">
-          אישור
-        </button>
+        <button mat-button type="button" (click)="cancel()">ביטול</button>
+
+        <button mat-button type="submit" [disabled]="form.invalid" (click)="submit()">אישור</button>
       </div>
     </ng-container>
   </form>
