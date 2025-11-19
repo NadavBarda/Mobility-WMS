@@ -12,22 +12,10 @@
   </div>
 
   <div class="qty-info">
-    <div class="qty-item">
-      <div class="qty-type">{{ totalProductsText }}</div>
+    <div class="qty-item" *ngFor="let item of orderSummaryPair; trackBy: trackByFn">
+      <div class="qty-type">{{ item.key }}</div>
       <div>
-        {{ totalProducts | number : "1.0-2" : "en-US" }}
-      </div>
-    </div>
-    <div class="qty-item">
-      <div class="qty-type">{{ totalQuantityText }}</div>
-      <div>
-        {{ totalQuantities | number : "1.0-2" : "en-US" }}
-      </div>
-    </div>
-    <div class="qty-item">
-      <div class="qty-type">{{ totalPacksText }}</div>
-      <div>
-        {{ totalPacks | number : "1.0-2" : "en-US" }}
+        {{ item.value | number : "1.0-2" : "en-US" }}
       </div>
     </div>
   </div>

@@ -1,16 +1,7 @@
 <div class="container">
   <app-warehouse-finish-header></app-warehouse-finish-header>
   <main>
-    <app-order-summary
-      [teudaName]="texts.certificate"
-      [totalProductsText]="texts.totalItem"
-      [totalPacksText]="texts.totalPacks"
-      [totalQuantityText]="texts.totalQty"
-      [clientName]="likutService.likutWarehouseMove.main.ClientId"
-      [totalQuantities]="warehouseFinishService.totalQuantities"
-      [totalPacks]="warehouseFinishService.totalPacks"
-      [totalProducts]="warehouseFinishService.totalProducts"
-    >
+    <app-order-summary [orderSummaryPair]="orderSummaryPair" [teudaName]="texts.certificate">
     </app-order-summary>
     <app-warehouse-finish-form
       (save)="handleOnSave($event)"

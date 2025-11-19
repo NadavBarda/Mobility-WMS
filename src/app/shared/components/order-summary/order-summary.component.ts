@@ -1,5 +1,7 @@
-import { Component, Input } from '@angular/core';
+import { Component, inject, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { LikutService } from '@services/likut.service';
+import { OrderSummaryPair } from '@interfaces/likut';
 
 @Component({
   selector: 'app-order-summary',
@@ -9,21 +11,14 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./order-summary.component.scss'],
 })
 export class OrderSummaryComponent {
-  // --- Data from the first row ---
   @Input() teudaName: string;
-  @Input() clientName: string;
   @Input() referenceNumber: string | null;
+  @Input() orderSummaryPair: OrderSummaryPair[] = null;
 
-  // --- Data from the second row ---
-  @Input() totalProducts: number = 10;
-  @Input() totalQuantities: number = 12;
-  @Input() totalPacks: number = 4;
+  private likutService = inject(LikutService);
+  public clientName = this.likutService.likutWarehouseMove.main.clientName;
 
-  // --- Text labels ---
-  // We pass these in so the component is fully reusable
-  @Input() totalProductsText: string;
-  @Input() totalQuantityText: string;
-  @Input() totalPacksText: string;
-
-  constructor() {}
+  trackByFn(_index: number, item: OrderSummaryPair): string {
+    return item.key;
+  }
 }

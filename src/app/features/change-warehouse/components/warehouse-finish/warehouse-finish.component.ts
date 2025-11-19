@@ -10,6 +10,7 @@ import {
   WarehouseFinishData,
   WarehouseFinishFormComponent,
 } from './warehouse-finish-form/warehouse-finish-form.component';
+import { OrderSummaryPair } from '@interfaces/likut';
 
 @Component({
   selector: 'app-warehouse-finish',
@@ -25,18 +26,24 @@ import {
   providers: [WarehouseFinishService],
 })
 export class WarehouseFinishComponent {
-  public likutService = inject(LikutService);
+  public texts = changeWarehouseText.finish;
   public warehouseFinishService = inject(WarehouseFinishService);
 
-  public texts = changeWarehouseText.finish;
-
   protected handleOnSave(warehouseFinishData: WarehouseFinishData) {
-    this.warehouseFinishService.setWarehouseOrigin();
-    this.warehouseFinishService.buildPayLoad(warehouseFinishData);
-    this.warehouseFinishService.print();
+    const payload = this.warehouseFinishService.buildPayLoad(warehouseFinishData);
+    console.log(payload);
   }
 
-  protected handleOnSend($event: WarehouseFinishData) {
-    console.log($event);
+  protected handleOnSend(warehouseFinishData: WarehouseFinishData) {
+    const payload = this.warehouseFinishService.buildPayLoad(warehouseFinishData);
+    console.log(payload);
+  }
+
+  public get orderSummaryPair(): OrderSummaryPair[] {
+    return [
+      { key: this.texts.totalItem, value: this.warehouseFinishService.totalProducts },
+      { key: this.texts.totalPacks, value: this.warehouseFinishService.totalPacks },
+      { key: this.texts.totalQty, value: this.warehouseFinishService.totalQuantities },
+    ];
   }
 }

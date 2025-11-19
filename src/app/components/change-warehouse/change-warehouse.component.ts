@@ -1244,7 +1244,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   }
 
   handleGenerateLikutMekabelDisplayFromAllProducts(product: Product): NewLikutMekabelDisplay {
-    // The 'likut' object is strongly typed
     const likut: NewWarehouseMoveLikutRow = {
       Barcode: product.ItemBarcode,
       MoveId: '',
@@ -1258,8 +1257,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       ProductName: product.Product_Name,
       TeudaLineNum: this.likutService.likutWarehouseMove.main.rows.length + 1,
       TeudaType: 123,
-      WarehouseFromID: this.form.controls.warehouse.value,
-      WarehouseToID: this.likutService.likutWarehouseMove.main.WarehouseID,
+      WarehouseFromID: this.likutService.likutWarehouseMove.main.WarehouseID,
+      WarehouseToID: null,
       QTY: 0,
       PackQTY: 0,
       Status: '',

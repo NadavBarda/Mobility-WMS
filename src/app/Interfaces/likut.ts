@@ -820,3 +820,8 @@ interface ILikutWarehouseMoveMain {
 export interface ILikutWarehouseMove {
   main: ILikutWarehouseMoveMain;
 }
+
+export interface OrderSummaryPair {
+  key: string;
+  value: string | number;
+}
