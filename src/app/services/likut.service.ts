@@ -701,6 +701,8 @@ export class LikutService {
     const { clientid, doctype, refrenceNumber, clientName, warehouse, rowID } =
       this.likutMekabelOpenedState.main;
 
+    console.log(this.likutMekabelOpenedState.main);
+
     const taskBody: LikutMekabelFinishBodyForUnexistingTask = {
       table: 'main',
       TeudaNum: refrenceNumber,
@@ -1256,6 +1258,7 @@ export class LikutService {
   }
 
   async routeToChangWarehouse(result: any) {
+    console.log(result);
     this.updateOpenMekabelTaskWithWarehouseOnly(result);
     await this.router.navigate(['likut', 'tasks', 'warehouse']);
   }
@@ -1264,7 +1267,7 @@ export class LikutService {
     this.likutWarehouseMove = {
       main: {
         ...this.likutWarehouseMove.main,
-        WarehouseID: result.warehouse.WarehouseID,
+        WarehouseID: result.warehouse.WarehouseId,
         WarehouseName: result.warehouse.WarehouseName,
         DocType: { ...DEFAULT_DOCTYPE_MOVE },
         refrenceNumber: `${new Date().getTime().toString()}000${this._ss.AgentIdConnected}`,

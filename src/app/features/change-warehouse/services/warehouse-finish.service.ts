@@ -1,9 +1,31 @@
-import { Injectable, inject } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { LikutService } from '@services/likut.service';
 import { LikutScanService } from '@services/likut-scan.service';
 import { WarehouseFinishData } from '../components/warehouse-finish/warehouse-finish-form/warehouse-finish-form.component';
 import { translateDateForSQLServer } from '@utils/date_functions/SQL_ISO_adapter';
 import { StoreService } from '@services/store.service';
+import { NewWarehouseMoveLikutRow } from '@interfaces/SQL-morning-responses';
+
+interface MainTable {
+  table: 'main';
+  docType: number;
+  moveCreatedDate: string;
+  userId: string;
+  warehouseId: string;
+  status: number;
+  printStatus: any;
+  count: 1 | -1;
+  clientId: string;
+  signature?: string;
+  remarks?: string;
+}
+
+export interface SubTable extends NewWarehouseMoveLikutRow {
+  table: 'sub';
+  ItemStatus: '5';
+}
+
+type WarehousePayloadItem = MainTable | SubTable;
 
 @Injectable() // Provided at the component level
 export class WarehouseFinishService {
@@ -50,58 +72,83 @@ export class WarehouseFinishService {
   }
 
   buildPayLoad({ name, remarks, signature }: WarehouseFinishData) {
-    const data = this.likutService.likutWarehouseMove.main;
+    const { rows } = this.likutService.likutWarehouseMove.main;
 
-    const teudotArray = Object.values(data.rows);
+    const payload: WarehousePayloadItem[] = [
+      this.createTaskBody({ name, remarks, signature }),
+      ...rows.map((likut) => ({
+        table: 'sub' as const, // 'as const' locks the type to the specific string 'sub'
+        ...likut,
+        ItemStatus: '5' as const, // 'as const' locks this to '5' (not string)
+      })),
+    ];
 
-    const body = teudotArray.map((likut) => ({
-      table: 'sub',
-      ...likut,
-      ItemStatus: '5',
-    }));
-
-    const taskBody = this.createTaskBody({ name, remarks, signature });
+    console.log(payload);
+    return payload;
   }
 
-  private createTaskBody({ name, remarks, signature }: WarehouseFinishData) {
+  private createTaskBody({ remarks, signature }: WarehouseFinishData): MainTable {
     const data = this.likutService.likutWarehouseMove.main;
 
     console.log(data);
 
+    // mybe need to be formed diffrent way
     const formattedDate = translateDateForSQLServer(new Date()).toISOString();
+    // userName
+    // console.log(this.storeService.UserNameConnected);
+
     return {
       table: 'main',
-      TeudaNum: '1',
-      TeudaType: 56,
-      DATAString: JSON.stringify(data),
-      // ImageFileName: this.likutMekabelOpenedState.extras.image,
-      MekabelId: this.storeService.AgentIdConnected,
-      MekabelName: name || this.storeService.UserNameConnected,
-      Remark: remarks,
-      SignatureString: signature,
-      TeudaKabalaDate: formattedDate,
-      TeudaStatus: '5',
-      // dont have clientId in data
-      // Client_Id: clientid,
-      Client_Name: data.clientName,
-      Currency: '',
-      Extra1: '',
-      Extra2: '',
-      Extra3: '',
-      Extra4: '',
-      Extra5: '',
-      PrintStatus: 0,
-      Rate: 0,
-      StringNum: '',
-      TeudaAgent: this.storeService.AgentIdConnected,
-      TeudaCompany: 1,
-      TeudaDate: formattedDate,
-      TeudaErpErr: '',
-      TeudaErpNum: '',
-      TotalLines: data.rows.length,
-      Warehouse: data.WarehouseID,
-      Warehouse2: data.WarehouseID,
-      // ID: rowID,
+      docType: data.DocType.num,
+      moveCreatedDate: formattedDate,
+      userId: this.storeService.AgentIdConnected,
+      warehouseId: data.WarehouseID,
+      status: 2,
+      printStatus: null,
+      count: 1,
+      clientId: data.ClientId,
+      remarks,
+      signature,
     };
+  }
+
+  private createScanTableArray() {
+    const scans = this.likutBarcodeScans$.value;
+    const scanTable = scans.map((scan): T => {
+      const {
+        productId,
+        qty,
+        packQty,
+        tokef,
+        packageSug,
+        packId,
+        rowId,
+        eitur,
+        teudanum,
+        scanNum,
+        timestamp,
+        originalBarcode,
+        source,
+      } = scan;
+
+      return {
+        DocId: teudanum,
+        PackageSug: packageSug,
+        ProductId: productId,
+        RowId: String(rowId),
+        Tokef: tokef,
+        PackQTY: packQty,
+        QTY: qty,
+        ScanNum: scanNum,
+        ScanTime: translateDateForSQLServer(new Date(timestamp)),
+        table: 'scans',
+        PackID: packId,
+        TeudaNum: teudanum,
+        TeudaType: 1, // garbage value, unimportant for now
+        Eitur: eitur,
+        Source: source,
+        OriginalBarcode: originalBarcode,
+      } as T;
+    });
   }
 }
