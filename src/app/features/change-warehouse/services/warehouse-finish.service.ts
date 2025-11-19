@@ -4,7 +4,15 @@ import { LikutScanService } from '@services/likut-scan.service';
 import { WarehouseFinishData } from '../components/warehouse-finish/warehouse-finish-form/warehouse-finish-form.component';
 import { translateDateForSQLServer } from '@utils/date_functions/SQL_ISO_adapter';
 import { StoreService } from '@services/store.service';
-import { MainTableItem, ScanTableItem, WarehousePayloadItem } from '@interfaces/warehouse-move';
+import {
+  CountSetting,
+  MainTableItem,
+  MoveStatus,
+  ScanTableItem,
+  SubTableItem,
+  WarehousePayloadItem,
+} from '@interfaces/warehouse-move';
+import { NewWarehouseMoveLikutRow } from '@interfaces/SQL-morning-responses';
 
 @Injectable()
 export class WarehouseFinishService {
@@ -38,21 +46,21 @@ export class WarehouseFinishService {
     this.totalProducts = this.likutService.likutWarehouseMove.main.rows.length;
   }
 
-  buildPayLoad({ name, remarks, signature }: WarehouseFinishData) {
-    const { rows } = this.likutService.likutWarehouseMove.main;
+  buildPayLoad(warehouseFinishData: WarehouseFinishData) {
     const payload: WarehousePayloadItem[] = [
-      this.createTaskBody({ name, remarks, signature }),
-      ...rows.map((likut) => ({
-        table: 'sub' as const,
-        ...likut,
-        ItemStatus: '5' as const,
-      })),
+      this.createTaskBody(warehouseFinishData, CountSetting.New, MoveStatus.Ready),
+      ...this.buildSubTableArray(),
       ...this.createScanTableArray(),
     ];
     return payload;
   }
 
-  private createTaskBody({ remarks, signature }: WarehouseFinishData): MainTableItem {
+  private createTaskBody(
+    warehouseFinishData: WarehouseFinishData,
+    count: CountSetting,
+    moveStatus: MoveStatus
+  ): MainTableItem {
+    const { remarks, signature } = warehouseFinishData;
     const data = this.likutService.likutWarehouseMove.main;
 
     const formattedDate = translateDateForSQLServer(new Date()).toISOString();
@@ -63,13 +71,20 @@ export class WarehouseFinishService {
       moveCreatedDate: formattedDate,
       userId: this.storeService.AgentIdConnected,
       warehouseId: data.WarehouseID,
-      status: 2,
+      status: moveStatus,
       printStatus: null,
-      count: 1,
+      count,
       clientId: data.ClientId,
       remarks,
       signature,
     };
+  }
+
+  private buildSubTableArray() {
+    const { rows, DocType } = this.likutService.likutWarehouseMove.main;
+    return rows.map((likut) =>
+      this.convertWarehouseMoveLikutRowToWarehouseRowItem(likut, DocType.num, 1)
+    );
   }
 
   private createScanTableArray() {
@@ -111,5 +126,31 @@ export class WarehouseFinishService {
       };
     });
     return scanTable;
+  }
+
+  private convertWarehouseMoveLikutRowToWarehouseRowItem(
+    item: NewWarehouseMoveLikutRow,
+    docType: number,
+    count: 1 | -1
+  ): SubTableItem {
+    return {
+      ItemStatus: '5',
+      table: 'sub',
+      MoveId: item.MoveId,
+      LineNum: item.LineNum,
+      MoveNum: item.MoveNum,
+      DocType: docType,
+      ProductId: item.ProductId,
+      Extra1: item.Extra1,
+      Extra2: item.Extra2,
+      Reference: '',
+      QTY: item.QTY,
+      PackQTY: item.PackQTY,
+      WarehouseFromID: item.WarehouseFromID,
+      WarehouseToID: item.WarehouseToID,
+      EiturFrom: item.EiturFrom,
+      EiturTo: item.EiturTo,
+      Count: count,
+    };
   }
 }

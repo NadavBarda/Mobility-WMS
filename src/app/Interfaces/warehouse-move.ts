@@ -1,5 +1,14 @@
 import { ScanHistoryOriginSource } from '@interfaces/likut';
-import { NewWarehouseMoveLikutRow } from '@interfaces/SQL-morning-responses';
+
+export enum CountSetting {
+  Origin = -1,
+  New = 1,
+}
+
+export enum MoveStatus {
+  Ready = 2,
+  // other statuses...
+}
 
 export interface MainTableItem {
   table: 'main';
@@ -34,7 +43,25 @@ export interface ScanTableItem {
   OriginalBarcode: string;
 }
 
-export interface SubTableItem extends NewWarehouseMoveLikutRow {
+export type WarehouseRowItem = {
+  MoveId: string;
+  LineNum: number;
+  MoveNum?: string;
+  DocType?: number;
+  ProductId: string;
+  Extra1: string;
+  Extra2: string;
+  Reference?: string;
+  QTY: number;
+  PackQTY: number;
+  WarehouseFromID: string;
+  WarehouseToID: string;
+  EiturFrom: string;
+  EiturTo: string;
+  Count?: 1 | -1;
+};
+
+export interface SubTableItem extends WarehouseRowItem {
   table: 'sub';
   ItemStatus: '5';
 }
