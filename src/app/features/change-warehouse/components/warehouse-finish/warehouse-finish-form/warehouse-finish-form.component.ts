@@ -4,11 +4,7 @@ import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angula
 import { MatIconModule } from '@angular/material/icon';
 import { changeWarehouseText } from '../../../change-warehouse.constants';
 import { SignaturePadComponent } from '../../../../../shared/components/signature-pad/signature-pad.component';
-export interface WarehouseFinishData {
-  name: string;
-  remarks: string;
-  signature: string;
-}
+import { WarehouseFinishData } from '@interfaces/warehouse-move';
 
 @Component({
   selector: 'app-warehouse-finish-form',
@@ -45,16 +41,11 @@ export class WarehouseFinishFormComponent implements OnInit {
 
   onSaveClick() {
     const data = this.validateAndGetData();
-    if (data) {
-      console.log(data);
-      this.save.emit(data);
-    }
+    if (data) this.save.emit(data);
   }
 
   onSendClick() {
     const data = this.validateAndGetData();
-    if (data) {
-      this.send.emit(data);
-    }
+    if (data) this.send.emit(data);
   }
 }

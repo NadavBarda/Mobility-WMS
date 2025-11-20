@@ -787,6 +787,12 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   }
 
   async moveToFinishTask() {
+    // 1. Check if all warehouses are set
+    if (!this.validateAllWarehousesSet()) {
+      return;
+    }
+
+    // 2. Existing logic
     if (!this.likutService.isCheckerAgent || this.canCheckerProceed()) {
       this.isNavigatingToFinish = true;
       void this._router.navigate(['finish'], { relativeTo: this._route });
@@ -1595,6 +1601,35 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   ): product is LikutMekabelDisplay {
     if (!product) return false;
     return 'likut' in product;
+  }
+
+  /**
+   * New validation: Checks if every product has a target warehouse (WarehouseToID).
+   * If not, stops the process, alerts the user, and scrolls to the missing item.
+   */
+  private validateAllWarehousesSet(): boolean {
+    const rows = this.likutService.likutWarehouseMove.main.rows;
+
+    // Find the first row where WarehouseToID is null, undefined, or empty
+    const invalidRow = rows.find((row) => !row.WarehouseToID);
+
+    if (invalidRow) {
+      // 1. Show Popup
+      this.alertService.customAlert('לא נבחר מחסן יעד לכל הפריטים');
+
+      // 2. Scroll to the item in the virtual scroll (UX)
+      const indexToScroll = this.selectedProducts$.value.findIndex(
+        (display) => display.likut.ProductId === invalidRow.ProductId
+      );
+
+      if (indexToScroll > -1) {
+        this.virtualScroll.scrollToIndex(indexToScroll);
+      }
+
+      return false; // Block proceeding
+    }
+
+    return true; // Allow proceeding
   }
 
   trackByFn(index: number, item: LikutMekabelDisplay): string {

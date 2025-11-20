@@ -1,5 +1,11 @@
 import { ScanHistoryOriginSource } from '@interfaces/likut';
 
+export interface WarehouseFinishData {
+  name: string;
+  remarks: string;
+  signature: string;
+}
+
 export enum CountSetting {
   Origin = -1,
   New = 1,
@@ -12,6 +18,7 @@ export enum MoveStatus {
 
 export interface MainTableItem {
   table: 'main';
+  moveNum: string;
   docType: number;
   moveCreatedDate: string;
   userId: string;

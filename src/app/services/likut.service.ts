@@ -1270,7 +1270,7 @@ export class LikutService {
         WarehouseID: result.warehouse.WarehouseId,
         WarehouseName: result.warehouse.WarehouseName,
         DocType: { ...DEFAULT_DOCTYPE_MOVE },
-        refrenceNumber: `${new Date().getTime().toString()}000${this._ss.AgentIdConnected}`,
+        MoveNum: `${new Date().getTime().toString()}000${this._ss.AgentIdConnected}`,
         rows: [],
       },
     };
