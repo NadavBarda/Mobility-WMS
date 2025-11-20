@@ -1,12 +1,18 @@
 <app-warehouse-finish-header></app-warehouse-finish-header>
+
 <div class="container">
-  <main>
+  <main *ngIf="!(warehouseFinishService.isSendingData$ | async); else loadingTemplate">
     <app-order-summary [orderSummaryPair]="orderSummaryPair" [teudaName]="texts.certificate">
     </app-order-summary>
-    <app-warehouse-finish-form
-      (save)="handleOnSave($event)"
-      (send)="handleOnSend($event)"
-    ></app-warehouse-finish-form>
+
+    <app-warehouse-finish-form (save)="handleOnSave($event)" (send)="handleOnSend($event)">
+    </app-warehouse-finish-form>
   </main>
-  <!--  <app-process-success *ngIf="orderProcess === true"></app-process-success>-->
+
+  <ng-template #loadingTemplate>
+    <div class="loading-wrapper">
+      <div class="spinner"></div>
+      <h3 class="loading-text">שולח נתונים, אנא המתן...</h3>
+    </div>
+  </ng-template>
 </div>

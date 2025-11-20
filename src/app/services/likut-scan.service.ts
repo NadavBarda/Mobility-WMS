@@ -1060,6 +1060,11 @@ export class LikutScanService {
   deleteBarcodeDefinition(id: number) {
     return this._ss.delete<LikutBarcodeDefinition>(`${this.pathEntry}/barcode-definitions/${id}`);
   }
+
+  public resetMoveState() {
+    this.clearScanHistory();
+    this._likut.likutWarehouseMove.main.rows = [];
+  }
 }
 
 export function generateDummyBarcodeFromDefinition(

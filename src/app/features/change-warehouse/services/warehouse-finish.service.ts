@@ -13,14 +13,45 @@ import {
   WarehousePayloadItem,
 } from '@interfaces/warehouse-move';
 import { NewWarehouseMoveLikutRow } from '@interfaces/SQL-morning-responses';
+import { BehaviorSubject, lastValueFrom } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
 
 const ITEM_STATUS_READY = '5';
 
 @Injectable()
 export class WarehouseFinishService {
-  private likutScanService = inject(LikutScanService);
+  private http = inject(HttpClient);
   private likutService = inject(LikutService);
   private storeService = inject(StoreService);
+  private likutScanService = inject(LikutScanService);
+
+  // 1. Define the state
+  private _isSendingData$ = new BehaviorSubject<boolean>(false);
+
+  // 2. Expose as public Observable for the Component
+  public isSendingData$ = this._isSendingData$.asObservable();
+
+  public async sendData(warehouseFinishData: WarehouseFinishData) {
+    // 3. Prevent double-clicks: If already loading, do nothing
+    if (this._isSendingData$.value) {
+      return undefined;
+    }
+
+    try {
+      // 4. Start Loading
+      this._isSendingData$.next(true);
+
+      const payload = this.buildPayLoad(warehouseFinishData);
+
+      const baseUrl = this.storeService.CustomerInformation.CustServer;
+      const path = 'mobil/likut/finish-task-as-wmove-new-task';
+      const url = `${baseUrl}/${path}`;
+
+      return await lastValueFrom(this.http.post(url, payload, { responseType: 'text' }));
+    } finally {
+      this._isSendingData$.next(false);
+    }
+  }
 
   // -- Public Getters (Always Fresh Data) --
 
@@ -62,7 +93,7 @@ export class WarehouseFinishService {
 
   // -- Payload Building --
 
-  buildPayLoad(warehouseFinishData: WarehouseFinishData): WarehousePayloadItem[] {
+  public buildPayLoad(warehouseFinishData: WarehouseFinishData): WarehousePayloadItem[] {
     return [
       this.createTaskBody(warehouseFinishData, CountSetting.New, MoveStatus.Ready),
       ...this.buildSubTableArray(),
@@ -150,5 +181,9 @@ export class WarehouseFinishService {
       EiturTo: item.EiturTo,
       Count: count,
     };
+  }
+
+  public resetMoveState(): void {
+    this.likutScanService.resetMoveState();
   }
 }

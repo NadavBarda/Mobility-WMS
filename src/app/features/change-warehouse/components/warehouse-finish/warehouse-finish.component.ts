@@ -1,5 +1,6 @@
-import { Component, inject, OnInit } from '@angular/core'; // Added OnInit
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { WarehouseFinishHeaderComponent } from './warehouse-finish-header/warehouse-finish-header.component';
 import { OrderSummaryComponent } from '../../../../shared/components/order-summary/order-summary.component';
 import { changeWarehouseText } from '../../change-warehouse.constants';
@@ -24,6 +25,7 @@ import { OrderSummaryPair } from '@interfaces/likut';
 export class WarehouseFinishComponent implements OnInit {
   public texts = changeWarehouseText.finish;
   public warehouseFinishService = inject(WarehouseFinishService);
+  private router = inject(Router); // 2. Inject Router
 
   public orderSummaryPair: OrderSummaryPair[] = [];
 
@@ -35,16 +37,20 @@ export class WarehouseFinishComponent implements OnInit {
     ];
   }
 
-  protected handleOnSave(warehouseFinishData: WarehouseFinishData) {
-    this.processPayload(warehouseFinishData);
+  protected async handleOnSave(data: WarehouseFinishData) {
+    await this.warehouseFinishService.sendData(data);
+    this.handleGoHome();
   }
 
   protected handleOnSend(warehouseFinishData: WarehouseFinishData) {
-    this.processPayload(warehouseFinishData);
+    void this.handleOnSave(warehouseFinishData);
   }
 
-  private processPayload(data: WarehouseFinishData) {
-    const payload = this.warehouseFinishService.buildPayLoad(data);
-    console.log(payload);
+  private handleGoHome() {
+    // 1. Reset the state in the service (clear arrays/history)
+    this.warehouseFinishService.resetMoveState();
+
+    // 2. Navigate Home
+    void this.router.navigate(['/home'], { replaceUrl: true });
   }
 }
