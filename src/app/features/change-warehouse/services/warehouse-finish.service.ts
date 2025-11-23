@@ -113,17 +113,17 @@ export class WarehouseFinishService {
 
     return {
       table: 'main',
-      moveNum: data.MoveNum,
-      docType: data.DocType.num,
-      moveCreatedDate: formattedDate,
-      userId: this.storeService.AgentIdConnected,
-      warehouseId: data.WarehouseID,
-      status: moveStatus,
-      printStatus: null,
-      count,
-      clientId: data.ClientId,
-      remarks,
-      signature,
+      MoveNum: data.MoveNum,
+      DocType: data.DocType.num,
+      MoveCreateDate: formattedDate,
+      UserId: this.storeService.AgentIdConnected,
+      WarehouseID: data.WarehouseID,
+      Status: moveStatus,
+      PrintStatus: null,
+      Count: count,
+      ClientId: data.ClientId,
+      Remarks: remarks,
+      Signature: signature,
     };
   }
 
@@ -137,9 +137,11 @@ export class WarehouseFinishService {
   private createScanTableArray(): ScanTableItem[] {
     const scans = this.likutScanService.likutBarcodeScans$.value;
 
+    console.log(scans[0]);
+
     return scans.map((scan) => ({
       table: 'scans',
-      DocId: scan.teudanum,
+      DocId: this.likutService.likutWarehouseMove.main.MoveNum,
       PackageSug: scan.packageSug,
       ProductId: scan.productId,
       RowId: String(scan.rowId),

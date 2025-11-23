@@ -674,8 +674,9 @@ export class LikutScanService {
     }
 
     if (this._likut.likutWarehouseMove.main.rows.length) {
-      rowId = this._likut.likutWarehouseMove.main.rows[0].TeudaLineNum.toString();
-      teudaNum = this._likut.likutWarehouseMove.main.rows[0].TeudaNum;
+      const { TeudaLineNum, TeudaNum } = this.handleGetTeudaLineNumFromWarehouseMove(scanItem);
+      rowId = TeudaLineNum;
+      teudaNum = TeudaNum;
     }
 
     if (!rowId || !teudaNum) {
@@ -688,6 +689,26 @@ export class LikutScanService {
       )?.Eitur || null;
 
     return { ...scanItem, rowId, eitur, teudanum: teudaNum };
+  }
+
+  handleGetTeudaLineNumFromWarehouseMove(scanItem: LikutBarcodeScanItem): {
+    TeudaLineNum: string;
+    TeudaNum: string;
+  } {
+    const { productId } = scanItem;
+    const relevantProduct = this._likut.likutWarehouseMove.main.rows.find(
+      (product) => product.ProductId === productId
+    );
+
+    if (!relevantProduct) {
+      throw new ValidationError('no relevant products found');
+    }
+
+    const { TeudaLineNum, TeudaNum } = relevantProduct;
+    return {
+      TeudaLineNum: String(TeudaLineNum),
+      TeudaNum: TeudaNum || this._likut.likutWarehouseMove.main.MoveNum,
+    };
   }
 
   validatePackageIDDuplication(scanItem: LikutBarcodeScanItem): void {
@@ -980,16 +1001,16 @@ export class LikutScanService {
   getTotalCollectedQuantityForRows(rows: (LikutSubSQL | LikutKabalaSubSQL)[]): number {
     // prettier-ignore
     return rows.reduce(
-			(acc, row) =>
-				acc +
-				['pack', 'quantity'].reduce(
-					(acc, type: LikutQuantityTypes) => acc
-					+ this._likut.getTotalQuantityForTaskLine_Collected_BothModes(row, type)
-					+ this.getTotalQuantityScannedForLine(row, type),
-					0,
-				),
-			0,
-		);
+      (acc, row) =>
+        acc +
+        ['pack', 'quantity'].reduce(
+          (acc, type: LikutQuantityTypes) => acc
+            + this._likut.getTotalQuantityForTaskLine_Collected_BothModes(row, type)
+            + this.getTotalQuantityScannedForLine(row, type),
+          0,
+        ),
+      0,
+    );
   }
 
   getTotalCollected(

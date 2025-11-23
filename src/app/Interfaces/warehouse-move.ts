@@ -12,23 +12,23 @@ export enum CountSetting {
 }
 
 export enum MoveStatus {
-  Ready = 2,
+  Ready = '2',
   // other statuses...
 }
 
 export interface MainTableItem {
   table: 'main';
-  moveNum: string;
-  docType: number;
-  moveCreatedDate: string;
-  userId: string;
-  warehouseId: string;
-  status: number;
-  printStatus: any;
-  count: 1 | -1;
-  clientId: string;
-  signature?: string;
-  remarks?: string;
+  MoveNum: string;
+  DocType: number;
+  MoveCreateDate: string;
+  UserId: string;
+  WarehouseID: string;
+  Status: string;
+  PrintStatus: any;
+  Count: 1 | -1;
+  ClientId: string;
+  Signature?: string;
+  Remarks?: string;
 }
 
 export interface ScanTableItem {
