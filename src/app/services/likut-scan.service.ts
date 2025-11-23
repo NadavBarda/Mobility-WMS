@@ -658,6 +658,7 @@ export class LikutScanService {
       needsManualQTY,
     };
     let rowId: string, teudaNum: string;
+    let x = 1;
 
     if (this._likut.likutOpenedNewRoutesState.sub.length) {
       const { TeudaLineNum, TeudaNum } = this.handleGetTeudaLineNumFromOpenedTaskLikutSub(scanItem);

@@ -95,7 +95,7 @@ export class WarehouseFinishService {
 
   public buildPayLoad(warehouseFinishData: WarehouseFinishData): WarehousePayloadItem[] {
     return [
-      this.createTaskBody(warehouseFinishData, CountSetting.New, MoveStatus.Ready),
+      this.createTaskBody(warehouseFinishData, CountSetting.Origin, MoveStatus.Ready),
       ...this.buildSubTableArray(),
       ...this.createScanTableArray(),
     ];
@@ -130,7 +130,7 @@ export class WarehouseFinishService {
   private buildSubTableArray(): SubTableItem[] {
     const { rows, DocType } = this.likutService.likutWarehouseMove.main;
     return rows.map((likut) =>
-      this.convertWarehouseMoveLikutRowToWarehouseRowItem(likut, DocType.num, 1)
+      this.convertWarehouseMoveLikutRowToWarehouseRowItem(likut, DocType.num, -1)
     );
   }
 
@@ -164,6 +164,12 @@ export class WarehouseFinishService {
     docType: number,
     count: 1 | -1
   ): SubTableItem {
+    const scans = this.likutScanService.likutBarcodeScans$.value;
+    const matchingScans = scans.filter((scan) => scan.productId === item.ProductId);
+
+    const scannedQty = matchingScans.reduce((acc, scan) => acc + scan.qty, 0);
+    const scannedPackQty = matchingScans.reduce((acc, scan) => acc + scan.packQty, 0);
+
     return {
       ItemStatus: ITEM_STATUS_READY,
       table: 'sub',
@@ -175,8 +181,8 @@ export class WarehouseFinishService {
       Extra1: item.Extra1,
       Extra2: item.Extra2,
       Reference: '',
-      QTY: item.QTY,
-      PackQTY: item.PackQTY,
+      QTY: item.QTY + scannedQty,
+      PackQTY: item.PackQTY + scannedPackQty,
       WarehouseFromID: item.WarehouseFromID,
       WarehouseToID: item.WarehouseToID,
       EiturFrom: item.EiturFrom,
