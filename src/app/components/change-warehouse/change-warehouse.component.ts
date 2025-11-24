@@ -55,6 +55,7 @@ import { IndexedDBService } from '@services/indexed-db.service';
 import { LikutService } from '@services/likut.service';
 import { StoreService } from '@services/store.service';
 import { TextService } from '@services/text.service';
+import { AudioService } from '@services/audio.service';
 import { MAX_DISCOUNT, MAX_PRODUCT_PRICE } from 'src/app/Utility/constants-products';
 import { formatNumberToMaxPrecision, genericSearchingFunction } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
@@ -104,6 +105,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   private _change = inject(ChangeDetectorRef);
   private _bottomPopup = inject(BottomPopupService);
   private _route = inject(ActivatedRoute);
+  private audioService = inject(AudioService);
 
   private isNavigatingToFinish = false;
 
@@ -1114,6 +1116,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       `${this.textService.store.barcodeNotFound[0]} ${barcode} ${this.textService.store.barcodeNotFound[1]}`,
       { action: '' }
     );
+    this.audioService.playAudio('item_not_found');
   }
 
   openSnackbarForDuplicatePackageID() {
