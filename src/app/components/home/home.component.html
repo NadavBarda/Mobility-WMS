@@ -94,9 +94,9 @@
             {{
               (datedate &&
                 this.datedate.toString().slice(8, 10) +
-                  '-' +
+                  "-" +
                   this.datedate.toString().slice(5, 7) +
-                  '-' +
+                  "-" +
                   this.datedate.toString().slice(0, 4)) ||
                 _ss.VersionNumber
             }}
@@ -201,7 +201,7 @@
                     "
                     alt="mobility"
                   />
-                  <div class="menu__item-text">{{ Admin !== 'Catalog' ? 'לקוחות' : 'קטלוג' }}</div>
+                  <div class="menu__item-text">{{ Admin !== "Catalog" ? "לקוחות" : "קטלוג" }}</div>
                 </div>
                 <div
                   class="menu__item"
@@ -342,14 +342,14 @@
                   >
                     <img src="/assets/images/reports.svg" alt="mobility" />
                     <div class="menu__item-text menu__item-text-higher-line-height">
-                      {{ buttonsAndText['main_inventory_report'].main }}
+                      {{ buttonsAndText["main_inventory_report"].main }}
                     </div>
                     <div
                       class="menu__item-text menu__item-text-higher-line-height"
                       style="margin: 0"
                       *ngIf="buttonsAndText['main_inventory_report'].sub"
                     >
-                      {{ buttonsAndText['main_inventory_report'].sub }}
+                      {{ buttonsAndText["main_inventory_report"].sub }}
                     </div>
                   </div>
                   <div
@@ -365,14 +365,14 @@
                       style="height: 52px"
                     />
                     <div class="menu__item-text menu__item-text-higher-line-height">
-                      {{ buttonsAndText['main_pallets'].main }}
+                      {{ buttonsAndText["main_pallets"].main }}
                     </div>
                     <div
                       class="menu__item-text menu__item-text-higher-line-height"
                       style="margin: 0"
                       *ngIf="buttonsAndText['main_pallets'].sub"
                     >
-                      {{ buttonsAndText['main_pallets'].sub }}
+                      {{ buttonsAndText["main_pallets"].sub }}
                     </div>
                   </div>
                 </ng-container>
@@ -498,7 +498,12 @@
                   <div class="menu__item-text menu__item-text-higher-line-height">בדיקת פריט</div>
                 </div>
 
-                <div class="menu__item no-margin" tabindex="0" (click)="openWarehousePopup()">
+                <div
+                  class="menu__item no-margin"
+                  tabindex="0"
+                  *ngIf="_likut.canSeeMove"
+                  (click)="openWarehousePopup()"
+                >
                   <img src="/assets/images/reports.svg" alt="mobility" />
                   <div class="menu__item-text menu__item-text-higher-line-height">
                     העברות בין מחסנים
@@ -641,14 +646,14 @@
                     >
                       <img src="/assets/images/reports.svg" alt="mobility" />
                       <div class="menu__item-text menu__item-text-higher-line-height">
-                        {{ buttonsAndText['main_inventory_report'].main }}
+                        {{ buttonsAndText["main_inventory_report"].main }}
                       </div>
                       <div
                         class="menu__item-text menu__item-text-higher-line-height"
                         style="margin: 0"
                         *ngIf="buttonsAndText['main_inventory_report'].sub"
                       >
-                        {{ buttonsAndText['main_inventory_report'].sub }}
+                        {{ buttonsAndText["main_inventory_report"].sub }}
                       </div>
                     </div>
                     <div
@@ -662,14 +667,14 @@
                     >
                       <img src="/assets/images/reports.svg" alt="mobility" />
                       <div class="menu__item-text menu__item-text-higher-line-height">
-                        {{ buttonsAndText['all-inventory-report'].main }}
+                        {{ buttonsAndText["all-inventory-report"].main }}
                       </div>
                       <div
                         class="menu__item-text menu__item-text-higher-line-height"
                         style="margin: 0"
                         *ngIf="buttonsAndText['all-inventory-report'].sub"
                       >
-                        {{ buttonsAndText['all-inventory-report'].sub }}
+                        {{ buttonsAndText["all-inventory-report"].sub }}
                       </div>
                     </div>
                     <!-- TODO calculate parameter properly in likut service -->
@@ -686,14 +691,14 @@
                     >
                       <img src="/assets/images/reports.svg" alt="mobility" />
                       <div class="menu__item-text menu__item-text-higher-line-height">
-                        {{ buttonsAndText['pallet-movements-report'].main }}
+                        {{ buttonsAndText["pallet-movements-report"].main }}
                       </div>
                       <div
                         class="menu__item-text menu__item-text-higher-line-height"
                         style="margin: 0"
                         *ngIf="buttonsAndText['pallet-movements-report'].sub"
                       >
-                        {{ buttonsAndText['pallet-movements-report'].sub }}
+                        {{ buttonsAndText["pallet-movements-report"].sub }}
                       </div>
                     </div>
                     <div
@@ -709,14 +714,14 @@
                     >
                       <img src="/assets/images/reports.svg" alt="mobility" />
                       <div class="menu__item-text menu__item-text-higher-line-height">
-                        {{ buttonsAndText['warehouse-manage'].main }}
+                        {{ buttonsAndText["warehouse-manage"].main }}
                       </div>
                       <div
                         class="menu__item-text menu__item-text-higher-line-height"
                         style="margin: 0"
                         *ngIf="buttonsAndText['warehouse-manage'].sub"
                       >
-                        {{ buttonsAndText['warehouse-manage'].sub }}
+                        {{ buttonsAndText["warehouse-manage"].sub }}
                       </div>
                     </div>
                     <div
@@ -742,14 +747,14 @@
                     >
                       <img src="/assets/images/reports.svg" alt="mobility" />
                       <div class="menu__item-text menu__item-text-higher-line-height">
-                        {{ buttonsAndText['date-range-pallet-movement-report'].main }}
+                        {{ buttonsAndText["date-range-pallet-movement-report"].main }}
                       </div>
                       <div
                         class="menu__item-text menu__item-text-higher-line-height"
                         style="margin: 0"
                         *ngIf="buttonsAndText['date-range-pallet-movement-report'].sub"
                       >
-                        {{ buttonsAndText['date-range-pallet-movement-report'].sub }}
+                        {{ buttonsAndText["date-range-pallet-movement-report"].sub }}
                       </div>
                     </div>
                   </ng-container>
@@ -1173,7 +1178,7 @@
               mat-flat-button
               (click)="changeAdminStatus(Admin === 'true' ? 'false' : 'true')"
             >
-              {{ (Admin === 'true' ? 'Remove' : 'Make') + ' Admin' }}
+              {{ (Admin === "true" ? "Remove" : "Make") + " Admin" }}
             </button>
             <mat-form-field appearance="fill">
               <mat-label>Change Admin In Localstorage</mat-label>
@@ -1410,7 +1415,7 @@
               <div class="main-menu__col-icon image">
                 <img src="/assets/images/burger/icon-person.svg" alt="icon" />
               </div>
-              <div class="main-menu__col-title">{{ isB2BAgent ? 'הזמנה' : 'לקוחות' }}</div>
+              <div class="main-menu__col-title">{{ isB2BAgent ? "הזמנה" : "לקוחות" }}</div>
             </div>
             <ng-container *ngIf="!isB2BAgent && Admin !== 'simple'">
               <div class="main-menu__border"></div>
@@ -1460,7 +1465,7 @@
           <div class="main-menu__border"></div>
           <div class="main-menu__col">
             <div class="main-menu__col-title" *ngIf="_ss.CustomerInformation">
-              {{ _ss.VersionNumber }}-{{ isB2BAgent ? Admin + '-' : ''
+              {{ _ss.VersionNumber }}-{{ isB2BAgent ? Admin + "-" : ""
               }}{{ _ss.CustomerInformation.CustName }}
             </div>
           </div>

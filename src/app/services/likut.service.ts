@@ -197,6 +197,8 @@ export class LikutService {
 
   canSeeLikutVeterinaryReport = false;
 
+  canSeeMove = false;
+
   canSeeTeudaPrice = false;
   showLikutExtra1InParenthesis = false;
   dontShowParenthesisAtAll = false;
@@ -388,6 +390,7 @@ export class LikutService {
     this.canSeeLikutScanBarcodeDefinitionManagement ||= reportsSplit.includes('13');
     this.canSeeLikutScanBarcodeProductsManagement ||= reportsSplit.includes('13');
     this.canSeeLikutVeterinaryReport ||= reportsSplit.includes('14');
+    this.canSeeMove ||= reportsSplit.includes('15');
 
     // if (environment.development) {
     // 	this.canSeeLikutScanBarcodeProductsManagement = true;

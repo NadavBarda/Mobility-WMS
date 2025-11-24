@@ -9,13 +9,10 @@ export interface OrderHeaderText {
   selector: 'app-order-header',
   templateUrl: './order-header.component.html',
   styleUrls: ['./order-header.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush, // Great for performance
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class OrderHeaderComponent {
   // --- INPUTS (Data coming IN) ---
-
-  /** The ID of the current warehouse */
-  @Input() warehouseId: string;
 
   /** Controls visibility of the 'Go Back' button */
   @Input() isMelaketAgent: boolean = false;
