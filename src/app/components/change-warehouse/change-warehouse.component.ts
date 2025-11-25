@@ -1116,8 +1116,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       `${this.textService.store.barcodeNotFound[0]} ${barcode} ${this.textService.store.barcodeNotFound[1]}`,
       { action: '' }
     );
-    this.audioService.playAudio('item_not_found');
-    //
+    this.audioService.playAudio('scan-not-found');
   }
 
   openSnackbarForDuplicatePackageID() {
@@ -1416,7 +1415,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
                     source: scanHistoryOriginSource.mainScreen_BarcodeStream,
                     checkboxStateDictionary: this.checkboxState,
                   });
-
                   if (this.likutService.hasLikutCheckTotalQuantity && scanItem) {
                     const line = this.likutService.likutOpenedNewRoutesState.sub.find((row) =>
                       this.likutScanService.isScanForTask(scanItem, row)
@@ -1452,7 +1450,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
             source: scanHistoryOriginSource.mainScreen_BarcodeStream,
             checkboxStateDictionary: this.checkboxState,
           });
-
           if (this.likutService.hasLikutCheckTotalQuantity && scanItem) {
             const line = this.likutService.likutOpenedNewRoutesState.sub.find((row) =>
               this.likutScanService.isScanForTask(scanItem, row)
@@ -1514,6 +1511,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
           return;
         }
 
+        this.audioService.playAudio('scan-found');
+
         const response = await this.alertService.customConfirmAlertWithoutBackdropClose(
           `האם להוסיף פריט ${relevantBarcodeDefinition.productWithBarcode.ProductId} - ${prod.Product_Name} למשימה?`
         );
@@ -1521,8 +1520,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
         if (!response) {
           return;
         }
-
-        // nadav check from here
         const display = this.handleAddNewProductToTaskForMekabel(prod);
 
         this.handleAddSelectedProductForMekabel(display);

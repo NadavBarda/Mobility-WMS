@@ -9,7 +9,8 @@ export class AudioService {
     'likut-warehouse-scan-success': '/assets/audio/likut_ar_success.mp3',
     'likut-warehouse-scan-failure': '/assets/audio/likut_ar_failure.mp3',
     'likut-warehouse-action-success': '/assets/audio/likut_ar_action_success.mp3',
-    item_not_found: '/assets/audio/item_not_found.mp3',
+    'scan-not-found': '/assets/audio/scan-error.mp3',
+    'scan-found': '/assets/audio/scan-ok.mp3',
   } as const;
 
   audioPlaying$ = new BehaviorSubject(false);

@@ -334,6 +334,10 @@ export class LikutService {
   private updateAdminType() {
     this.Admin ??= localStorage.getItem('Admin') as AdminTypes;
 
+    if (this.Admin && this.Admin.includes('move')) {
+      this.canSeeMove = true;
+    }
+
     if (!this.Admin) {
       return;
     }
@@ -390,7 +394,6 @@ export class LikutService {
     this.canSeeLikutScanBarcodeDefinitionManagement ||= reportsSplit.includes('13');
     this.canSeeLikutScanBarcodeProductsManagement ||= reportsSplit.includes('13');
     this.canSeeLikutVeterinaryReport ||= reportsSplit.includes('14');
-    this.canSeeMove ||= reportsSplit.includes('15');
 
     // if (environment.development) {
     // 	this.canSeeLikutScanBarcodeProductsManagement = true;
