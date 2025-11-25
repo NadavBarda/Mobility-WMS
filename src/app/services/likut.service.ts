@@ -115,6 +115,8 @@ export class LikutService {
       rows: [],
     },
   };
+  // TODO remove this
+  canSeeW8: boolean = true;
   constructor() {
     this.handleLikutInit();
   }
@@ -334,14 +336,9 @@ export class LikutService {
   private updateAdminType() {
     this.Admin ??= localStorage.getItem('Admin') as AdminTypes;
 
-    if (this.Admin && this.Admin.includes('move')) {
-      this.canSeeMove = true;
-    }
+    if (!this.Admin) return;
 
-    if (!this.Admin) {
-      return;
-    }
-
+    this.setAdminPermissions();
     for (const admin of LIKUT_ADMIN_TYPES) {
       const isAdmin = this.isAdminLowerCase(admin);
       this.likutAdminTypes[admin] = isAdmin;
@@ -351,6 +348,17 @@ export class LikutService {
 
     if (this.isLikutAppActive$.value) {
       this.isLikutAppActiveWithAlternateRoutes$.next(true);
+    }
+  }
+
+  private setAdminPermissions() {
+    if (!this.Admin) return;
+    const lowerCaseAdmin = this.Admin.toLowerCase();
+    if (lowerCaseAdmin.includes('move')) {
+      this.canSeeMove = true;
+    }
+    if (lowerCaseAdmin.includes('w8')) {
+      this.canSeeW8 = true;
     }
   }
 

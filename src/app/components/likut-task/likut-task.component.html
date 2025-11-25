@@ -502,6 +502,20 @@
                           >
                             <mat-icon>edit</mat-icon>
                           </button>
+                          <button
+                            mat-icon-button
+                            aria-label="scale"
+                            tabindex="-1"
+                            class="product-line-left-column-down-button"
+                            *ngIf="_likut.canSeeW8"
+                            (click)="handleScaleClick(line)"
+                          >
+                            <img
+                              src="/assets/images/item/scale.png"
+                              alt="scale"
+                              style="width: 24px; height: 24px"
+                            />
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -657,6 +671,20 @@
                             (click)="handlePopupOpen(line, 'pencil')"
                           >
                             <mat-icon>edit</mat-icon>
+                          </button>
+                          <button
+                            mat-icon-button
+                            aria-label="scale"
+                            tabindex="-1"
+                            class="product-line-left-column-down-button"
+                            *ngIf="_likut.canSeeW8"
+                            (click)="handleScaleClick(line)"
+                          >
+                            <img
+                              src="/assets/images/item/scale.png"
+                              alt="scale"
+                              style="width: 24px; height: 24px"
+                            />
                           </button>
                         </div>
                       </div>

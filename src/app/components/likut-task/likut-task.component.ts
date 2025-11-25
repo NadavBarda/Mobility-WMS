@@ -635,8 +635,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     if (this.shouldConsiderBarcodeDefinitions) {
       // prettier-ignore
       let taskArray: (LikutSubSQL | LikutKabalaSubSQL)[] = this.isLikutMekabel
-			? this._likut.likutMekabelOpenedState.main.rows
-			: this._likut.likutOpenedNewRoutesState.sub;
+        ? this._likut.likutMekabelOpenedState.main.rows
+        : this._likut.likutOpenedNewRoutesState.sub;
 
       this.relevantBarcodeDefinitions = this._likutScan.getBarcodesDefinitions(taskArray);
       console.log('Relevant Barcode Definitions\n', this.relevantBarcodeDefinitions);
@@ -725,6 +725,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     }
 
     // this._likutScan.updateQForLine(this.totalQ);
+  }
+
+  handleScaleClick(line: any) {
+    console.log('Scale clicked', line);
   }
 
   ngOnDestroy() {
