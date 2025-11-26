@@ -230,6 +230,7 @@ import { ProductListItemComponent } from './components/likut/product-list-item/p
 import { OrderHeaderComponent } from './components/likut/order-header/order-header.component';
 import { ProductSearchPopupComponent } from './components/likut/product-search-popup/product-search-popup.component';
 import { WarehouseFinishComponent } from './features/change-warehouse/components/warehouse-finish/warehouse-finish.component';
+import { ChangeWarehouseHeaderComponent } from '@components/change-warehouse/change-warehouse-header/change-warehouse-header.component';
 
 @NgModule({
   declarations: [
@@ -467,6 +468,7 @@ import { WarehouseFinishComponent } from './features/change-warehouse/components
     NgxMaterialTimepickerModule.setOpts('he-IL'),
     MenuButtonComponent,
     WarehouseFinishComponent,
+    ChangeWarehouseHeaderComponent,
   ],
   providers: [
     {

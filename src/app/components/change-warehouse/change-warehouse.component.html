@@ -8,56 +8,15 @@
     (click)="storeService.closeMenu()"
   >
     <!-- global markup for header -->
-    <header
-      class="order-header header"
-      [ngClass]="{ 'main-content_absolute': storeService.headerAbsolute }"
-    >
-      <div class="content">
-        <div class="header__block row">
-          <button
-            class="header__box"
-            *ngIf="storeService.OrderInProcess === false"
-            (click)="moveToFinishTask()"
-          >
-            <img
-              class="finish-likut"
-              [src]="'/assets/images/edit-document.png'"
-              alt="finish likut"
-              tabindex="0"
-            />
-          </button>
-
-          <!-- Search line option keyup start  and main manu 0-->
-
-          <div class="header__search header__search_small">
-            <input
-              class="header__search-input"
-              type="text"
-              [placeholder]="textService.store.search"
-              [formControl]="productSearch"
-              style="text-align: center; font-size: 17px; font-weight: 600"
-              dir="rtl"
-              id="productsearch"
-              autocomplete="off"
-            />
-            <button
-              class="header__clear-icon header__barcode-icon"
-              (click)="isBarcodePopupOpen$.next(true)"
-            ></button>
-            <button class="header__clear-icon" (click)="SearchClear()"></button>
-            <span class="search-info">
-              {{ textService.store.showingNumberOfProducts[0] }} ({{
-                totalShown$ | async | number : "1.0-3"
-              }}) {{ textService.store.showingNumberOfProducts[1] }}</span
-            >
-          </div>
-
-          <!-- Search line option keyup ends and main manu-->
-
-          <div class="header__burger col image"></div>
-        </div>
-      </div>
-    </header>
+    <app-change-warehouse-header
+      [headerAbsolute]="storeService.headerAbsolute"
+      [orderInProcess]="storeService.OrderInProcess"
+      [productSearch]="productSearch"
+      [totalShown]="totalShown$ | async"
+      (finishTask)="moveToFinishTask()"
+      (openBarcodePopup)="isBarcodePopupOpen$.next(true)"
+      (clearSearch)="SearchClear()"
+    ></app-change-warehouse-header>
     <!-- end global markup for header -->
 
     <!-- order gray section -->
