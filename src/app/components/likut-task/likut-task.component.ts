@@ -65,6 +65,7 @@ import { BottomPopupService } from '@services/bottom-popup.service';
 import { IndexedDBService } from '@services/indexed-db.service';
 import { LikutService } from '@services/likut.service';
 import { StoreService } from '@services/store.service';
+import { ScaleService } from '@services/scale.service';
 import { TextService } from '@services/text.service';
 import { TruckDistributionService } from '@services/truck-distribution.service';
 import { TruckLoadingService } from '@services/truck-loading.service';
@@ -134,7 +135,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     private _util: UtilService,
     private _idb: IndexedDBService,
     private _acr: ActivatedRoute,
-    private _barcode: BarcodeService
+    private _barcode: BarcodeService,
+    private _scaleService: ScaleService
   ) {}
 
   // getPackQuantity(line: any, totalsScan: any): string {
@@ -729,6 +731,14 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
   handleScaleClick(line: any) {
     console.log('Scale clicked', line);
+    this._scaleService.getWeight().subscribe((res: { weight: number }) => {
+      this._likutScan.addCustomBarcodeScan({
+        task: line.likut,
+        quantity: res.weight,
+        source: scanHistoryOriginSource.popupScreen_Manual,
+        barcode: '',
+      });
+    });
   }
 
   ngOnDestroy() {
