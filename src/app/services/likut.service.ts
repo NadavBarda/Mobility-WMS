@@ -115,8 +115,8 @@ export class LikutService {
       rows: [],
     },
   };
-  // TODO remove this
-  canSeeW8: boolean = true;
+
+  canSeeW8: boolean = false;
   constructor() {
     this.handleLikutInit();
   }

@@ -48,6 +48,7 @@ $top-gray: 76px;
   padding-top: 20px;
   padding-bottom: 20px;
 }
+
 /* order grey title */
 .order-gray {
   position: absolute;
@@ -80,6 +81,7 @@ $top-gray: 76px;
     }
   }
 }
+
 /* end order grey style*/
 
 /* order filters style */
@@ -141,6 +143,7 @@ $top-gray: 76px;
     cursor: pointer;
   }
 }
+
 /* end order filters style */
 
 /* order product style */
@@ -178,6 +181,7 @@ $top-gray: 76px;
       }
     }
   }
+
   /* end style for big type of product */
 
   /* style for small type of product */
@@ -194,6 +198,7 @@ $top-gray: 76px;
       }
     }
   }
+
   /* end style for small type of product */
 
   /* style for medium type of product */
@@ -213,6 +218,7 @@ $top-gray: 76px;
 
         &-count {
           align-items: flex-start;
+
           &.flex-column {
             flex-direction: column;
           }
@@ -220,6 +226,7 @@ $top-gray: 76px;
       }
     }
   }
+
   /* end style for medium type of product */
 
   /* style for inline type of product */
@@ -242,6 +249,7 @@ $top-gray: 76px;
       }
     }
   }
+
   /* end style for inline type of product */
 
   &__item {
@@ -277,6 +285,7 @@ $top-gray: 76px;
     &-with-quantities {
       border-right: 14px solid #ffc700;
       transition: all 0.1s;
+
       &.quantities-match-or-exceed {
         border-right: 14px solid var(--valid-color);
       }
@@ -462,6 +471,7 @@ $top-gray: 76px;
               border-color: #38d88b;
             }
           }
+
           &.bonus-input {
             input {
               border: 3px solid red;
@@ -549,6 +559,7 @@ $top-gray: 76px;
         &-left {
           flex: 1;
         }
+
         &-right {
           flex: 3;
           font-size: 17px;
@@ -1124,6 +1135,7 @@ $top-gray: 76px;
 .order-popup__content-arrow-hide {
   background-image: none;
 }
+
 /* end popup departments style */
 
 /* popup sort style */
@@ -1218,6 +1230,7 @@ $top-gray: 76px;
   background-color: var(--main-color);
   cursor: pointer;
 }
+
 /* end popup sort style */
 
 /* product popup */
@@ -1235,6 +1248,7 @@ $top-gray: 76px;
   margin-left: auto;
   margin-right: auto;
 }
+
 /* end product popup */
 
 // product detail popup
@@ -1560,6 +1574,7 @@ $top-gray: 76px;
       background-color: #e8e8e8;
     }
   }
+
   &__title {
     position: absolute;
     background-color: white;
@@ -1576,6 +1591,7 @@ $top-gray: 76px;
     line-height: 3rem;
     border-radius: 3px;
   }
+
   &__wrapper2 {
     max-height: 50vh;
     overflow-y: auto;
@@ -1587,6 +1603,7 @@ $top-gray: 76px;
       overflow-y: auto;
       position: relative;
     }
+
     table {
       // font-family: arial, sans-serif;
       border-collapse: collapse;
@@ -1598,6 +1615,7 @@ $top-gray: 76px;
       white-space: nowrap;
       width: fit-content;
       margin: auto;
+
       &.no-width {
         width: unset;
       }
@@ -1615,6 +1633,7 @@ $top-gray: 76px;
     tr:nth-child(even) {
       background-color: #dddddd;
     }
+
     &__loading {
       width: 100%;
       height: 40vh;
@@ -1635,6 +1654,7 @@ $top-gray: 76px;
     zoom: 1.2;
   }
 }
+
 // end product detail popup
 
 /* product detail add popup styles */
@@ -1706,6 +1726,7 @@ $top-gray: 76px;
     cursor: pointer;
   }
 }
+
 /* end product detail add popup styles */
 /* end order style */
 
@@ -1805,10 +1826,12 @@ $top-gray: 76px;
         &-number {
           @include bigger-font;
         }
+
         &.much-bigger-font * {
           font-size: 26px;
           line-height: 26px;
         }
+
         &.bigger-font * {
           font-size: 20px;
           line-height: 20px;
@@ -1846,6 +1869,7 @@ $top-gray: 76px;
         }
       }
     }
+
     // end styles for big item
 
     // styles for medium item
@@ -1878,6 +1902,7 @@ $top-gray: 76px;
         }
       }
     }
+
     // end styles for medium item
 
     // styles for inline item
@@ -1933,6 +1958,7 @@ $top-gray: 76px;
             align-items: center;
             transform: translateY(-15px);
           }
+
           &.justify-evenly {
             justify-content: space-evenly;
           }
@@ -1950,6 +1976,7 @@ $top-gray: 76px;
         }
       }
     }
+
     // end styles for inline item
 
     // styles for small item
@@ -1965,6 +1992,7 @@ $top-gray: 76px;
         }
       }
     }
+
     // end styles for small item
   }
 
@@ -2176,6 +2204,7 @@ $top-gray: 76px;
       }
     }
   }
+
   // end product detail popup styles
 }
 
@@ -2195,6 +2224,7 @@ $top-gray: 76px;
         width: calc(33% - 10px);
       }
     }
+
     // end styles for medium item
 
     // styles for inline item
@@ -2203,6 +2233,7 @@ $top-gray: 76px;
         width: calc(50% - 10px);
       }
     }
+
     // end styles for inline item
   }
 }
@@ -2217,6 +2248,7 @@ $top-gray: 76px;
         }
       }
     }
+
     // end styles for medium item
   }
 }
@@ -2253,6 +2285,7 @@ $top-gray: 76px;
     }
   }
 }
+
 /* end styles for tablet */
 
 /* popup styles */
@@ -2316,6 +2349,7 @@ $top-gray: 76px;
   color: #ffffff;
   background-color: var(--main-color);
 }
+
 /* end popup styles */
 tr:nth-child(even) {
   background-color: #d0d0d0;
@@ -2399,6 +2433,7 @@ tr:nth-child(even) {
   bottom: 1vh;
   left: 2vw;
 }
+
 .order-product__packages {
   transform: scale(1.5);
   position: absolute;
@@ -2528,7 +2563,7 @@ input:disabled {
   }
 }
 
-@media screen and (768px <= width <= 1100px) {
+@media screen and (768px <=width <=1100px) {
   .header__burger {
     zoom: 1.2;
   }
@@ -2536,9 +2571,11 @@ input:disabled {
 
 .inline-under768-general0 {
   height: 268px;
+
   &-smaller-height {
     height: 130px;
   }
+
   &-opened {
     height: 468px;
   }
@@ -2550,15 +2587,18 @@ input:disabled {
     width: 12px;
     height: 12px;
     border: 1px solid rgb(0, 255, 55);
+
     &-active {
       background: var(--valid-color);
     }
   }
+
   &-input {
     position: relative;
 
     display: inline-block;
   }
+
   &-clear-button {
     position: absolute;
     right: 0.5rem;
@@ -2578,6 +2618,7 @@ input:disabled {
   .finish-likut {
     zoom: 1.2;
   }
+
   .product-detail-popup {
     &-column {
       // display: flex;
@@ -2604,6 +2645,7 @@ input:disabled {
 
 .product-line {
   text-align: center;
+
   &-right {
     flex: 2;
     display: flex;
@@ -2611,18 +2653,21 @@ input:disabled {
     align-items: center;
     justify-content: center;
   }
+
   &-middle {
     flex: 5;
   }
 
   &-left {
     flex: 2;
+
     &-column {
       &-up {
         &-title {
           text-decoration: underline;
           margin-bottom: 6px;
         }
+
         &-number {
           position: relative;
           display: flex;
@@ -2658,6 +2703,7 @@ input:disabled {
     display: flex;
     justify-content: space-between;
   }
+
   &-column {
     display: flex;
     flex-direction: column;
@@ -2747,6 +2793,7 @@ input:disabled {
   position: absolute;
   top: calc(52px + $top-gray);
   width: 100%;
+
   &-text {
     margin: auto;
   }
