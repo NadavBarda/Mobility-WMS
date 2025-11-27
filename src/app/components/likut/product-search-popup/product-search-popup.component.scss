@@ -1,0 +1,167 @@
+/*
+  BLOCK: .product-search-modal
+  This is the main fixed container for the popup.
+  It handles the full-screen positioning, centering,
+  and the click-to-close overlay.
+*/
+.product-search-modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.5);
+  cursor: pointer; /* Indicates the background is clickable */
+}
+
+/*
+  ELEMENT: .product-search-modal__content
+  The main "card" for the popup content.
+  It's centered by the block's flex properties.
+*/
+.product-search-modal__content {
+  position: relative; /* Needed for the close button positioning */
+  z-index: 1001;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  width: 90%;
+  max-width: 450px;
+  overflow: hidden;
+  cursor: default; /* Revert cursor for the content area */
+}
+
+/*
+  ELEMENT: .product-search-modal__close-btn
+  A clean "X" button.
+*/
+.product-search-modal__close-btn {
+  position: absolute;
+  top: 12px;
+  left: 12px; /* Changed from 'right' to 'left' for LTR-style close */
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #f1f1f1;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+  z-index: 10; /* Ensure it's above content */
+}
+
+.product-search-modal__close-btn:hover {
+  background-color: #e0e0e0;
+}
+
+/* Creates the 'X' icon using CSS */
+.product-search-modal__close-btn::before,
+.product-search-modal__close-btn::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 2px;
+  background-color: #555555;
+}
+.product-search-modal__close-btn::before {
+  transform: rotate(45deg);
+}
+.product-search-modal__close-btn::after {
+  transform: rotate(-45deg);
+}
+
+/*
+  ELEMENT: .product-search-modal__body
+  The internal wrapper for the content,
+  using flexbox to space things out.
+*/
+.product-search-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem; /* Space between title, input, and button */
+  padding: 2.5rem 2rem 2rem 2rem;
+}
+
+/*
+  ELEMENT: .product-search-modal__title
+*/
+.product-search-modal__title {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+}
+
+/*
+  ELEMENT: .product-search-modal__form-field
+*/
+.product-search-modal__form-field {
+  direction: rtl;
+  text-align: right;
+}
+
+/*
+  ELEMENT: .product-search-modal__barcode-btn
+  This is the renamed class for the barcode button.
+*/
+.product-search-modal__barcode-btn {
+  position: relative;
+  /* Adjust this value until it looks perfectly centered */
+  top: -6px;
+}
+
+/*
+  ELEMENT: .product-search-modal__option
+  Styles for the autocomplete option.
+*/
+.product-search-modal__option {
+  direction: rtl;
+}
+
+.product-search-modal__option span {
+  unicode-bidi: isolate;
+}
+
+/*
+  ELEMENT: .product-search-modal__actions
+  Container for the action buttons at the bottom.
+*/
+.product-search-modal__actions {
+  display: flex;
+  justify-content: flex-end; /* Aligns button to the left (in RTL) */
+  margin-top: 1rem;
+}
+
+/*
+  ELEMENT: .product-search-modal__action-btn
+  A base button style for the popup.
+*/
+.product-search-modal__action-btn {
+  padding: 10px 24px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1em;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/*
+  MODIFIER: .product-search-modal__action-btn--cancel
+  The "Close" button.
+*/
+.product-search-modal__action-btn--cancel {
+  background-color: #f44336; /* Red */
+  color: white;
+}
+
+.product-search-modal__action-btn--cancel:hover {
+  background-color: #d32f2f;
+}

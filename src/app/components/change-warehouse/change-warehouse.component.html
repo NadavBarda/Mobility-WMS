@@ -1,0 +1,931 @@
+<div class="main-wrapper">
+  <div
+    class="main-content"
+    [ngClass]="{
+      'main-content_active': storeService.burgerMenu,
+      'main-content_no-scroll': storeService.burgerMenuNoScroll
+    }"
+    (click)="storeService.closeMenu()"
+  >
+    <!-- global markup for header -->
+    <app-change-warehouse-header
+      [headerAbsolute]="storeService.headerAbsolute"
+      [orderInProcess]="storeService.OrderInProcess"
+      [productSearch]="productSearch"
+      [totalShown]="totalShown$ | async"
+      (finishTask)="moveToFinishTask()"
+      (openBarcodePopup)="isBarcodePopupOpen$.next(true)"
+      (clearSearch)="SearchClear()"
+    ></app-change-warehouse-header>
+    <!-- end global markup for header -->
+
+    <!-- order gray section -->
+    <app-order-header
+      class="order-gray main-content_absolute"
+      [isMelaketAgent]="likutService.isMelaketAgent"
+      [text]="{ goBack: textService.store.goBack }"
+      [teudaName]="teudaName"
+      [clientName]="likutService.likutWarehouseMove.main.WarehouseName"
+      [isOnline]="true"
+      (addProductClick)="openAddNewProductForMekabelPopup()"
+      (goBackClick)="handleGoBack()"
+    ></app-order-header>
+    <!-- end order gray section -->
+
+    <!-- products section -->
+    <section class="order-products">
+      <div class="content">
+        <cdk-virtual-scroll-viewport
+          [itemSize]="inlineItemSize"
+          minBufferPx="99999"
+          maxBufferPx="99999"
+          class="example-viewport"
+          style="direction: rtl"
+        >
+          <div class="order-product">
+            <app-product-list-item
+              *cdkVirtualFor="let product of selectedProducts$ | async; trackBy: trackByFn"
+              [product]="product"
+              [text]="{
+                ordered: textService.store.ordered
+              }"
+              [isMobile]="isMobile"
+              (openPopup)="handlePopupOpen($event)"
+            ></app-product-list-item>
+            <ng-template>
+              <!-- 			//likut-scan -->
+              <ng-container *ngIf="likutScanService.likutBarcodeScans$ | async as totalsScan">
+                <ng-container>
+                  <div
+                    class="order-product__item"
+                    [ngStyle]="{ 'background-color': line.likut.Color || null }"
+                    [ngClass]="{
+                      'order-product__item-opened': line.opened,
+                      'order-product__item-added': line.likut.LStatus === LStatuses.manuallyAdded,
+                      'order-product__item-matches-search': line.matchesSearch,
+                      'order-product__item-doesnt-exist': !line.product,
+                      'order-product__item-mismatched-quantities':
+                        line.mismatchedQuantitiesToShowChecker,
+                      'order-product__item-with-quantities':
+                        line.likut?.LikutPackQty ||
+                        line.likut?.LikutQty ||
+                        (totalsScan | likutScan : 'quantity' : line),
+                      'quantities-match-or-exceed': line.quantitiesMatchOrExceed
+                    }"
+                    *cdkVirtualFor="let line of likutProductDisplayNewRoutesDisplay$"
+                  >
+                    <div class="product-line-right">
+                      <app-stock-flag
+                        class="line-extras stock"
+                        *ngIf="refreshStockOnEntryAndDisplay && line?.product?.Stock"
+                        [Stock]="line.product.Stock"
+                        [product]="{ BS: 0 }"
+                      ></app-stock-flag>
+                      <img
+                        [src]="line.product?.ItemPicName | custImage"
+                        crossorigin
+                        class="ItemPic"
+                        appFallbackSrc
+                        alt="photo"
+                        (click)="handlePopupOpen(line)"
+                      />
+                    </div>
+                    <div class="product-line product-line-middle flex-column justify-align-center">
+                      <ng-container *ngIf="showTeudaItemRemark; else teudaItemRemarkBlock">
+                        <p style="margin: 0">
+                          {{ textService.store.teudaNum }}: {{ line.likut.TeudaNum }}
+                        </p>
+                        <p style="font-size: smaller; font-weight: 900; margin: 0">
+                          {{ line.likut.TeudaItemRemark }}
+                        </p>
+                      </ng-container>
+                      <ng-template #teudaItemRemarkBlock>
+                        <p>{{ textService.store.teudaNum }}: {{ line.likut.TeudaNum }}</p>
+                      </ng-template>
+
+                      <ng-container *ngIf="line.product; else productInactiveBlock">
+                        <p class="product-name">
+                          {{ line.product.Product_Name.slice(0, isMobile ? 70 : 100) }}
+                        </p>
+                        <div class="flex gap">
+                          <span *ngIf="showBarcodeFromLikut"> {{ line.likut.Barcode }}</span>
+                          <span>{{ line.product.ItemBarcode }}</span>
+                          <ng-container *ngIf="canSeeTeudaPrice">
+                            <span> - </span>
+                            <span>
+                              <b>
+                                {{ line.likut.TeudaPrice | number : "1.0-3" }}
+                                <span
+                                  class="valid-color"
+                                  *ngIf="line.likut.LikutPrice !== line.likut.TeudaPrice"
+                                  >({{ line.likut.LikutPrice | number : "1.0-3" }})</span
+                                >
+                              </b>
+                            </span>
+                          </ng-container>
+                        </div>
+                      </ng-container>
+                      <ng-template #productInactiveBlock>
+                        <h1 class="invalid-color" style="margin: 0">לא פעיל</h1>
+                        <p class="product-name" style="margin: 0">
+                          {{ (line.likut.ProductName || "").slice(0, isMobile ? 70 : 100) }}
+                        </p>
+                      </ng-template>
+                    </div>
+                    <div
+                      class="product-line product-line-left flex gap justify-between position-relative"
+                    >
+                      <span
+                        *ngIf="
+                          (worksInBothSinglesAndPackQuantity || showLikutExtra1InParenthesis) &&
+                          !dontShowParenthesisAtAll
+                        "
+                        class="product-line-left-column-up-number-itempack"
+                      >
+                        ({{
+                          showLikutExtra1InParenthesis
+                            ? (line.likut.LikutExtra1 | number : "1.0-3")
+                            : ((line.likut.TeudaQuantity +
+                                line.likut.TeudaPackQuantity * line.likut.ItemPack) /
+                                line.likut.ItemPack | number : "1.0-3")
+                        }})
+                      </span>
+                      <div
+                        class="product-line-left-column flex-column justify-align-center gap"
+                        *ngIf="
+                          likutService.isCheckerAgent ||
+                          line.likut.LStatus !== LStatuses.manuallyAdded
+                        "
+                      >
+                        <div class="product-line-left-column-up">
+                          <div class="product-line-left-column-up-title">
+                            {{ textService.store.ordered }}
+                          </div>
+                          <div class="product-line-left-column-up-number">
+                            <span *ngIf="worksInBothSinglesAndPackQuantity">יח': </span>
+                            <ng-container [ngSwitch]="LikutType">
+                              <span *ngSwitchCase="'0'">{{
+                                line.likut.TeudaQuantity || 0 | number : "1.0-3"
+                              }}</span>
+                              <span *ngSwitchCase="'1'">{{
+                                line.likut.TeudaQuantity || 0 | number : "1.0-3"
+                              }}</span>
+                              <span *ngSwitchCase="'2'">{{
+                                line.likut.TeudaPackQuantity || 0 | number : "1.0-3"
+                              }}</span>
+                            </ng-container>
+                          </div>
+                          <div class="product-line-left-column-up-number">
+                            <ng-container *ngIf="worksInBothSinglesAndPackQuantity">
+                              <span>אר': </span
+                              >{{
+                                line.likut.TeudaPackQuantity || 0 | number : "1.0-3"
+                              }}</ng-container
+                            >
+                          </div>
+                        </div>
+                        <div class="product-line-left-column-down" *ngIf="!hideCheckboxAndPencil">
+                          <mat-checkbox
+                            color="primary"
+                            [(ngModel)]="
+                              checkboxState[lineIdentifier({ mode: 'likut', task: line.likut })]
+                            "
+                            [disabled]="!line.product"
+                          ></mat-checkbox>
+                        </div>
+                      </div>
+                      <div class="product-line-left-column flex-column justify-align-center gap">
+                        <div class="product-line-left-column-up">
+                          <div class="product-line-left-column-up-title">
+                            {{ textService.store.collected }}
+                          </div>
+                          <!-- total collection-->
+                          <div class="product-line-left-column-up-number">
+                            <ng-container [ngSwitch]="LikutType">
+                              <span *ngSwitchCase="'0'">{{
+                                (line.likut.LikutQty || 0) +
+                                  (totalsScan | likutScan : "weight" : line) | number : "1.0-3"
+                              }}</span>
+                              <span *ngSwitchCase="'1'">{{
+                                (line.likut.LikutQty || 0) +
+                                  (totalsScan | likutScan : "weight" : line) | number : "1.0-3"
+                              }}</span>
+                              <span *ngSwitchCase="'2'">{{
+                                (line.likut.LikutPackQty || 0) +
+                                  (totalsScan | likutScan : "quantity" : line) | number : "1.0-3"
+                              }}</span>
+                            </ng-container>
+                          </div>
+                          <div class="product-line-left-column-up-number">
+                            <ng-container *ngIf="worksInBothSinglesAndPackQuantity">
+                              <span>
+                                {{
+                                  (line.likut.LikutPackQty || 0) +
+                                    (totalsScan | likutScan : "quantity" : line) | number : "1.0-3"
+                                }}</span
+                              >
+                            </ng-container>
+                          </div>
+                        </div>
+                        <div
+                          class="product-line-left-column-down"
+                          *ngIf="
+                            (likutService.isMelaketAgent ||
+                              likutService.isCheckerAgentAndCanEdit) &&
+                            !hideCheckboxAndPencil
+                          "
+                        >
+                          <button
+                            mat-icon-button
+                            aria-label="edit"
+                            class="product-line-left-column-down-button"
+                            [disabled]="!line.product"
+                            (click)="handlePopupOpen(line)"
+                          >
+                            <mat-icon>edit</mat-icon>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </ng-container>
+              </ng-container>
+            </ng-template>
+          </div>
+        </cdk-virtual-scroll-viewport>
+      </div>
+    </section>
+    <!-- end products section -->
+  </div>
+
+  <div
+    class="popup"
+    *ngIf="isEditQuantityPopupShown$ | async"
+    style="z-index: 555"
+    (keydown.escape)="handlePopupClose()"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+  >
+    <div class="overlay" (click)="handlePopupClose()"></div>
+    <div class="product-detail-popup popup__content" [attr.data-row]="'normalPopup'">
+      <div class="popup__close" (click)="handlePopupClose()"></div>
+      <ng-container [ngSwitch]="LikutType" *ngIf="isProductWithLikut(currentlyEditedTask)">
+        <div class="product-detail__wrapper">
+          <div class="product-detail__item">
+            <div>aaa</div>
+            <h1 class="order-gray__title_bold text-align-center position-relative">
+              <div
+                class="filter-sort__row filter-sort__row_double content-button"
+                style="background: var(--invalid-color); color: var(--secondary-color)"
+                *ngIf="currentlyEditedTask.likut.LStatus === LStatuses.manuallyAdded"
+              >
+                <div
+                  class="filter-sort__row-block"
+                  style="margin: 0"
+                  (click)="melaketProductToBeDeleted$.next(currentlyEditedTask)"
+                >
+                  <span class="filter-sort__row-name">מחק פריט</span>
+                </div>
+              </div>
+              {{ textService.store.quantityUpdateTitle }}
+            </h1>
+            <h1 class="order-gray__title_bold text-align-center">
+              {{ currentlyEditedTask.product.Product_Name }}
+            </h1>
+            <h1
+              class="order-gray__title_bold text-align-center"
+              *ngIf="currentlyEditedTask.likut.TeudaItemRemark"
+            >
+              {{ currentlyEditedTask.likut.TeudaItemRemark }}
+            </h1>
+
+            <div
+              style="display: flex; margin-bottom: 16px"
+              [ngStyle]="{
+                justifyContent:
+                  currentlyEditedTask.likut.LStatus === LStatuses.manuallyAdded
+                    ? 'space-evenly'
+                    : 'space-between'
+              }"
+            >
+              <div
+                class="product-detail-popup-column"
+                *ngIf="currentlyEditedTask.likut.LStatus !== LStatuses.manuallyAdded"
+              >
+                <div class="filter-sort__row justify-align-center">
+                  {{ textService.store.quantityOrdered[LikutType] }}
+                </div>
+                <h3 *ngSwitchCase="'0'">
+                  {{ currentlyEditedTask.likut.TeudaQuantity | number : "1.0-3" }}
+                </h3>
+                <h3 *ngSwitchCase="'1'">
+                  {{ currentlyEditedTask.likut.TeudaQuantity | number : "1.0-3" }}
+                </h3>
+                <h3 *ngSwitchCase="'2'">
+                  {{ currentlyEditedTask.likut.TeudaPackQuantity | number : "1.0-3" }}
+                </h3>
+              </div>
+
+              <div class="product-detail-popup-column relative">
+                <div class="filter-sort__row justify-align-center">
+                  {{ textService.store.quantityCollected[LikutType] }}
+                </div>
+                <div class="flex gap justify-align-center align-center">
+                  <form
+                    class="flex justify-between align-center gap"
+                    [formGroup]="form"
+                    (ngSubmit)="handlePopupClose()"
+                  >
+                    <ng-container
+                      *ngIf="
+                        !checkboxState[
+                          lineIdentifier({ mode: 'likut', task: currentlyEditedTask.likut })
+                        ] || !this.isMelaket;
+                        else collectedCheckboxTicked
+                      "
+                    >
+                      <button
+                        class="order-product__item-info-count-button order-product__item-info-count-button_add"
+                        type="button"
+                        (click)="
+                          handleQuantityButtonPress(
+                            'increment',
+                            LikutType !== '2' ? 'single' : 'pack'
+                          )
+                        "
+                      ></button>
+                      <input
+                        formControlName="collected"
+                        class="product-detail-popup-column-quantity"
+                        inputmode="numeric"
+                        (keyup)="handleIfBackspaceOnEmptyInput($event)"
+                        #collected
+                        *ngIf="LikutType !== '2'; else collectedPacksInput"
+                        [placeholder]="currentlyEditedTask.likut.LikutQty || 0"
+                        [ngClass]="{
+                          'product-detail-popup-column-quantity-equal':
+                            validQuantitiesState[
+                              currentlyEditedTask.likut.ProductId +
+                                ' - ' +
+                                currentlyEditedTask.likut.TeudaNum
+                            ]
+                        }"
+                      />
+                      <ng-template #collectedPacksInput>
+                        <input
+                          formControlName="collectedPacks"
+                          class="product-detail-popup-column-quantity"
+                          inputmode="numeric"
+                          (keyup)="handleIfBackspaceOnEmptyInput($event)"
+                          #collectedPacks
+                          [placeholder]="currentlyEditedTask.likut.LikutPackQty || 0"
+                          [ngClass]="{
+                            'product-detail-popup-column-quantity-equal':
+                              validQuantitiesState[
+                                currentlyEditedTask.likut.ProductId +
+                                  ' - ' +
+                                  currentlyEditedTask.likut.TeudaNum
+                              ]
+                          }"
+                        />
+                      </ng-template>
+                      <button
+                        class="order-product__item-info-count-button"
+                        type="button"
+                        (click)="
+                          handleQuantityButtonPress(
+                            'decrement',
+                            LikutType !== '2' ? 'single' : 'pack'
+                          )
+                        "
+                      ></button>
+                    </ng-container>
+                    <ng-template #collectedCheckboxTicked>
+                      <input
+                        readonly
+                        class="product-detail-popup-column-quantity"
+                        [placeholder]="
+                          LikutType !== '2'
+                            ? currentlyEditedTask.likut.LikutQty || 0
+                            : currentlyEditedTask.likut.LikutPackQty || 0
+                        "
+                      />
+                    </ng-template>
+                  </form>
+                </div>
+
+                <ng-container *ngIf="likutScanService.likutBarcodeScans$ | async as totalsScan">
+                  <span *ngIf="totalsScan" class="total-quantities"
+                    >({{
+                      (currentlyEditedTask.likut.LikutQty || 0) +
+                        (totalsScan | likutScan : "weight" : currentlyEditedTask)
+                        | number : "1.0-3"
+                    }})</span
+                  >
+                </ng-container>
+              </div>
+            </div>
+            <div
+              style="display: flex"
+              [ngStyle]="{
+                justifyContent:
+                  currentlyEditedTask.likut.LStatus === LStatuses.manuallyAdded
+                    ? 'space-evenly'
+                    : 'space-between'
+              }"
+              *ngIf="worksInBothSinglesAndPackQuantity"
+            >
+              <div
+                class="product-detail-popup-column text-align-center"
+                *ngIf="currentlyEditedTask.likut.LStatus !== LStatuses.manuallyAdded"
+              >
+                <div class="filter-sort__row justify-align-center">
+                  {{ textService.store.quantityOrdered["0-2"] }}
+                </div>
+
+                <h3>{{ currentlyEditedTask.likut.TeudaPackQuantity | number : "1.0-3" }}</h3>
+              </div>
+
+              <div class="product-detail-popup-column">
+                <div class="filter-sort__row justify-align-center">
+                  {{ textService.store.quantityCollected["0-2"] }}
+                </div>
+                <div class="flex gap justify-align-center align-center">
+                  <form
+                    class="flex justify-between align-center gap"
+                    [formGroup]="form"
+                    (ngSubmit)="handlePopupClose()"
+                  >
+                    <ng-container
+                      *ngIf="
+                        !checkboxState[
+                          lineIdentifier({ mode: 'likut', task: currentlyEditedTask.likut })
+                        ] || !this.isMelaket;
+                        else collectedPacksCheckboxTicked
+                      "
+                    >
+                      <button
+                        class="order-product__item-info-count-button order-product__item-info-count-button_add"
+                        type="button"
+                        (click)="handleQuantityButtonPress('increment', 'pack')"
+                      ></button>
+                      <input
+                        formControlName="collectedPacks"
+                        class="product-detail-popup-column-quantity"
+                        inputmode="numeric"
+                        (keyup)="handleIfBackspaceOnEmptyInput($event)"
+                        #collectedPacks
+                        [placeholder]="currentlyEditedTask.likut.LikutPackQty || 0"
+                        [ngClass]="{
+                          'product-detail-popup-column-quantity-equal':
+                            validQuantitiesState[
+                              currentlyEditedTask.likut.ProductId +
+                                ' - ' +
+                                currentlyEditedTask.likut.TeudaNum
+                            ]
+                        }"
+                      />
+                      <button
+                        class="order-product__item-info-count-button"
+                        type="button"
+                        (click)="handleQuantityButtonPress('decrement', 'pack')"
+                      ></button>
+                    </ng-container>
+                    <ng-template #collectedPacksCheckboxTicked>
+                      <input
+                        readonly
+                        class="product-detail-popup-column-quantity"
+                        [placeholder]="currentlyEditedTask.likut.LikutPackQty || 0"
+                      />
+                    </ng-template>
+                  </form>
+                </div>
+              </div>
+            </div>
+            <div
+              style="display: flex; justify-content: space-between"
+              *ngIf="likutService.isCheckerAgentAndCanEdit && canSeeTeudaPrice"
+            >
+              <div class="product-detail-popup-column text-align-center">
+                <div class="filter-sort__row justify-align-center">
+                  {{ textService.store.quantityOrdered["0-3"] }}
+                </div>
+
+                <h3>{{ currentlyEditedTask.likut.TeudaPrice | number : "1.0-3" }}</h3>
+              </div>
+
+              <div class="product-detail-popup-column">
+                <div class="filter-sort__row justify-align-center">
+                  {{ textService.store.quantityCollected["0-3"] }}
+                </div>
+                <div class="flex gap justify-align-center align-center">
+                  <form
+                    class="flex justify-between align-center gap"
+                    [formGroup]="form"
+                    (ngSubmit)="handlePopupClose()"
+                  >
+                    <input
+                      formControlName="price"
+                      class="product-detail-popup-column-quantity"
+                      inputmode="numeric"
+                      (keyup)="handleIfBackspaceOnEmptyInput($event)"
+                      #price
+                      [placeholder]="currentlyEditedTask.likut.LikutPrice || 0"
+                    />
+                  </form>
+                </div>
+              </div>
+            </div>
+            <div
+              class="row flex justify-center gap"
+              style="margin-top: 10px"
+              *ngIf="
+                !checkboxState[lineIdentifier({ mode: 'likut', task: currentlyEditedTask.likut })]
+              "
+            >
+              <button
+                mat-raised-button
+                color="primary"
+                *ngIf="shouldUseMultiplierCalculator"
+                (click)="openDialog(currentlyEditedTask.likut, true)"
+              >
+                משטח
+              </button>
+              <!-- 			//likut-scan -->
+              <button
+                mat-raised-button
+                [disabled]="(anyScansForCurrentItem$ | async) === false"
+                color="primary"
+                (click)="likutScanService.handleOpenScanHistoryPopup(currentlyEditedTask.likut)"
+              >
+                סריקות
+              </button>
+              <button
+                mat-raised-button
+                color="primary"
+                (click)="openDialog(currentlyEditedTask.likut, false)"
+              >
+                ידני
+              </button>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+  <div
+    class="popup"
+    *ngIf="isEditQuantityPopupShown$ | async"
+    style="z-index: 555"
+    (keydown.escape)="handlePopupClose()"
+    cdkTrapFocus
+    [cdkTrapFocusAutoCapture]="true"
+  >
+    <div class="overlay" (click)="handlePopupClose()"></div>
+    <div class="product-detail-popup popup__content" [attr.data-row]="'mekabelPopup'">
+      <div class="popup__close" style="background-color: black" (click)="handlePopupClose()"></div>
+      <ng-container
+        [ngSwitch]="LikutType"
+        *ngIf="isProductWithLikutMekabel(currentlyEditedTaskLikutMekabel)"
+      >
+        <div class="product-detail__wrapper">
+          <div class="product-detail__item">
+            <h1
+              class="order-gray__title_bold text-align-center position-relative"
+              style="margin: 0.2rem"
+            >
+              <div
+                class="filter-sort__row filter-sort__row_double content-button"
+                style="background: var(--invalid-color); color: var(--secondary-color)"
+              >
+                <div
+                  class="filter-sort__row-block"
+                  style="margin: 0"
+                  (click)="productToBeDeleted$.next(currentlyEditedTaskLikutMekabel)"
+                >
+                  <span class="filter-sort__row-name">מחק פריט</span>
+                </div>
+              </div>
+              {{ textService.store.quantityUpdateTitle }}
+            </h1>
+            <h1 class="order-gray__title_bold text-align-center">
+              {{ currentlyEditedTaskLikutMekabel.likut.ProductName }}
+            </h1>
+
+            <div style="display: flex; justify-content: space-between">
+              <div class="product-detail-popup-column">
+                <div class="filter-sort__row justify-align-center">
+                  {{ textService.store.quantityCollected[LikutType] }}
+                </div>
+                <div class="flex gap justify-align-center align-center">
+                  <form
+                    class="flex justify-between align-center gap"
+                    [formGroup]="form"
+                    (ngSubmit)="handlePopupClose()"
+                  >
+                    <button
+                      class="order-product__item-info-count-button order-product__item-info-count-button_add"
+                      type="button"
+                      (click)="handleQuantityButtonPress('increment', 'single')"
+                    ></button>
+                    <input
+                      formControlName="collected"
+                      class="product-detail-popup-column-quantity"
+                      inputmode="numeric"
+                      (keyup)="handleIfBackspaceOnEmptyInput($event)"
+                      #collected
+                      [placeholder]="0"
+                    />
+                    <button
+                      class="order-product__item-info-count-button"
+                      type="button"
+                      (click)="handleQuantityButtonPress('decrement', 'single')"
+                    ></button>
+                  </form>
+                </div>
+              </div>
+              <div class="product-detail-popup-column" *ngIf="worksInBothSinglesAndPackQuantity">
+                <div class="filter-sort__row justify-align-center">
+                  {{ textService.store.quantityCollected["0-2"] }}
+                </div>
+                <div class="flex gap justify-align-center align-center">
+                  <form
+                    class="flex justify-between align-center gap"
+                    [formGroup]="form"
+                    (ngSubmit)="handlePopupClose()"
+                  >
+                    <button
+                      class="order-product__item-info-count-button order-product__item-info-count-button_add"
+                      type="button"
+                      (click)="handleQuantityButtonPress('increment', 'pack')"
+                    ></button>
+                    <input
+                      formControlName="collectedPacks"
+                      class="product-detail-popup-column-quantity"
+                      inputmode="numeric"
+                      (keyup)="handleIfBackspaceOnEmptyInput($event)"
+                      #collectedPacks
+                      [placeholder]="0"
+                    />
+                    <button
+                      class="order-product__item-info-count-button"
+                      type="button"
+                      (click)="handleQuantityButtonPress('decrement', 'pack')"
+                    ></button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <form [formGroup]="form" style="margin-top: 20px">
+              <mat-form-field dir="rtl" style="text-align: start; width: 100%">
+                <mat-select placeholder="מחסן" formControlName="warehouse">
+                  <mat-option [value]="null"> ללא </mat-option>
+                  <mat-option
+                    *ngFor="let warehouse of likutService.likutMekabelWarehouses$ | async"
+                    [value]="warehouse.WarehouseId"
+                  >
+                    {{ warehouse.WarehouseId }} - {{ warehouse.WarehouseName }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </form>
+            <div style="display: flex; justify-content: space-between">
+              <form
+                class="flex justify-between align-center flex-column"
+                style="width: 100%"
+                [formGroup]="form"
+                (ngSubmit)="handlePopupClose()"
+              >
+                <h1 style="margin: 1rem 0 0" class="order-gray__title_bold text-align-center">
+                  מקור איתור
+                </h1>
+                <textarea
+                  formControlName="eiturFrom"
+                  id="eiturFrom"
+                  class="product-detail-popup-column-quantity"
+                  (keydown)="enforceMaxTextLength($event, 'eiturFrom')"
+                  appFitHeightToContent
+                  style="width: 100%"
+                  [placeholder]="currentlyEditedTaskLikutMekabel.likut.EiturFrom || ''"
+                ></textarea>
+                <h1 style="margin: 1rem 0 0" class="order-gray__title_bold text-align-center">
+                  יעד איתור
+                </h1>
+                <textarea
+                  formControlName="eiturTo"
+                  id="eiturTo"
+                  class="product-detail-popup-column-quantity"
+                  (keydown)="enforceMaxTextLength($event, 'eiturTo')"
+                  appFitHeightToContent
+                  style="width: 100%"
+                  [placeholder]="currentlyEditedTaskLikutMekabel.likut.EiturTo || ''"
+                ></textarea>
+              </form>
+            </div>
+            <div style="display: flex; justify-content: space-between">
+              <form
+                class="flex justify-between align-center flex-column"
+                style="width: 100%"
+                [formGroup]="form"
+                (ngSubmit)="handlePopupClose()"
+              >
+                <h1 style="margin: 1rem 0 0" class="order-gray__title_bold text-align-center">
+                  הערה
+                </h1>
+                <textarea
+                  data-expandable
+                  formControlName="remark"
+                  id="remark"
+                  class="product-detail-popup-column-quantity"
+                  (keydown)="enforceMaxTextLength($event, 'remark')"
+                  appFitHeightToContent
+                  style="width: 100%"
+                  [placeholder]="currentlyEditedTaskLikutMekabel.likut.ItemRemark || ''"
+                ></textarea>
+              </form>
+            </div>
+
+            <ng-container>
+              <div class="row flex justify-center gap" style="margin-top: 10px">
+                <button
+                  mat-raised-button
+                  color="primary"
+                  *ngIf="shouldUseMultiplierCalculator"
+                  (click)="openDialog(currentlyEditedTaskLikutMekabel.likut, true)"
+                >
+                  משטח
+                </button>
+                <button
+                  mat-raised-button
+                  [disabled]="(anyScansForCurrentItem$ | async) === false"
+                  color="primary"
+                  (click)="
+                    likutScanService.handleOpenScanHistoryPopup(
+                      currentlyEditedTaskLikutMekabel.likut
+                    )
+                  "
+                >
+                  סריקות
+                </button>
+                <button
+                  mat-raised-button
+                  color="primary"
+                  (click)="openDialog(currentlyEditedTaskLikutMekabel.likut, false)"
+                >
+                  ידני
+                </button>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+  <app-sidebar
+    [isOpen]="storeService.burgerMenu"
+    [user]="{ name: storeService.UserNameConnected, agentId: storeService.AgentIdConnected }"
+    [customer]="{
+      name: storeService.CustomerInformation.CustName,
+      imageDomain: storeService.CustomerInformation?.CustImageDomain
+    }"
+    [text]="{
+      mainTasks: textService.store.mainTasks,
+      homepage: textService.store.homepage
+    }"
+    [version]="storeService.VersionNumber"
+    [adminInfo]="Admin"
+    (mainTasksClick)="handleGoBack()"
+    (homepageClick)="handleGoBack('home')"
+  ></app-sidebar>
+</div>
+
+<app-product-search-popup
+  *ngIf="isAddNewProductForChangeWarehousePopupShown$ | async"
+  [control]="addProductFormControl"
+  [productSearch$]="addProductSearch$"
+  [displayFn]="displayFnProduct"
+  (close)="isAddNewProductForChangeWarehousePopupShown$.next(false)"
+  (productSelected)="handleRouteSelectNewProductForMekabelOrMelaket($event)"
+  (openScanner)="openScannerForAddNewProductPopup($event)"
+></app-product-search-popup>
+
+<div class="popup" *ngIf="isBarcodePopupOpen$ | async" style="z-index: 555">
+  <div class="overlay"></div>
+  <div class="product-detail-popup popup__content">
+    <div
+      class="popup__close"
+      (click)="handleBarcodePopupClose()"
+      style="width: 30px; height: 30px; background-color: black"
+    ></div>
+
+    <div class="product-detail__wrapper2 custom-scrollbar">
+      <video #videoElement id="video" width="100%" height="80%"></video>
+    </div>
+  </div>
+</div>
+
+<div class="popup" *ngIf="isCheckerReturnPopupOpen$ | async" style="z-index: 555">
+  <div class="overlay" (click)="isCheckerReturnPopupOpen$.next(false)"></div>
+  <div class="product-detail-popup popup__content">
+    <div
+      class="popup__close"
+      (click)="isCheckerReturnPopupOpen$.next(false)"
+      style="width: 30px; height: 30px; background-color: black"
+    ></div>
+
+    <div class="product-detail__wrapper2 flex flex-column" style="padding: 3rem 3rem 0; gap: 3rem">
+      <div class="order-gray__title order-gray__title_bold">
+        {{ textService.store.returnTaskConfirmation }}
+      </div>
+      <div class="order-cart__popup-block row text-align-center">
+        <div
+          class="order-cart__popup-button invalid"
+          (click)="isCheckerReturnPopupOpen$.next(false)"
+        >
+          {{ textService.store.declineReturn }}
+        </div>
+        <div class="order-cart__popup-button" (click)="handleSendLikutBackToMelaket()">
+          {{ textService.store.confirmReturn }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="popup" *ngIf="isDeleteProductPopupShown$ | async" style="z-index: 555">
+  <ng-container *ngIf="productToBeDeleted$ | async as productForDeletion">
+    <div class="overlay" (click)="productToBeDeleted$.next(null)"></div>
+    <div class="product-detail-popup popup__content">
+      <div
+        class="popup__close"
+        (click)="productToBeDeleted$.next(null)"
+        style="width: 30px; height: 30px; background-color: black"
+      ></div>
+
+      <div
+        class="product-detail__wrapper2 flex flex-column"
+        style="padding: 3rem 3rem 0; gap: 3rem"
+      >
+        <div class="order-gray__title order-gray__title_bold">
+          האם אתה בטוח שתרצה למחוק פריט {{ productForDeletion.likut.ProductName }} ?
+        </div>
+        <div class="order-cart__popup-block row text-align-center">
+          <div
+            class="order-cart__popup-button"
+            style="background: lightgray"
+            (click)="productToBeDeleted$.next(null)"
+          >
+            {{ textService.store.declineReturn }}
+          </div>
+          <div
+            class="order-cart__popup-button invalid"
+            (click)="handleDeleteLikutMekabelProduct(productForDeletion)"
+          >
+            מחק פריט
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+  <ng-container *ngIf="melaketProductToBeDeleted$ | async as productForDeletion">
+    <div class="overlay" (click)="productToBeDeleted$.next(null)"></div>
+    <div class="product-detail-popup popup__content">
+      <div
+        class="popup__close"
+        (click)="productToBeDeleted$.next(null)"
+        style="width: 30px; height: 30px; background-color: black"
+      ></div>
+
+      <div
+        class="product-detail__wrapper2 flex flex-column"
+        style="padding: 3rem 3rem 0; gap: 3rem"
+      >
+        <div class="order-gray__title order-gray__title_bold">
+          האם אתה בטוח שתרצה למחוק פריט {{ productForDeletion.likut.ProductName }} ?
+        </div>
+        <div class="order-cart__popup-block row text-align-center">
+          <div
+            class="order-cart__popup-button"
+            style="background: lightgray"
+            (click)="productToBeDeleted$.next(null)"
+          >
+            {{ textService.store.declineReturn }}
+          </div>
+          <div
+            class="order-cart__popup-button invalid"
+            (click)="handleDeleteLikutMelaketProduct(productForDeletion)"
+          >
+            מחק פריט
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>
+
+<app-menu-button
+  [shouldChangeToPositionInitial]="isEditQuantityPopupShown$ | async"
+></app-menu-button>

@@ -1,0 +1,52 @@
+* {
+  margin: 0;
+  padding: 0;
+}
+
+.item-container {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr 3fr 1fr;
+  gap: 15px;
+  align-items: center;
+  padding: 0 10px;
+}
+
+.ItemPic {
+  grid-column: 1; // Explicitly place the image in the first column
+  max-width: 100%; // Ensure image scales within its column
+  height: auto;
+}
+
+.product-line-left-column {
+  height: 40px;
+  width: 40px;
+}
+
+.product-line-left-column-up-title {
+  text-decoration: underline;
+}
+
+.qty-number {
+  font-size: 1.1em;
+}
+
+.item-info {
+  padding: 0 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+
+  p {
+    margin: 0; // Remove default p-tag margins
+    padding: 5px 5px; // Add a little horizontal breathing room
+  }
+}
+
+.order-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}

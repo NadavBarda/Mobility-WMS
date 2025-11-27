@@ -1,0 +1,22 @@
+<section class="container">
+  <div class="summary-info">
+    <div class="summary-title">
+      {{ teudaName }} -
+      <span class="is-online"> ONLINE </span>
+    </div>
+    <div *ngIf="clientName">{{ clientName }}</div>
+
+    <div *ngIf="referenceNumber">
+      {{ referenceNumber }}
+    </div>
+  </div>
+
+  <div class="qty-info">
+    <div class="qty-item" *ngFor="let item of orderSummaryPair; trackBy: trackByFn">
+      <div class="qty-type">{{ item.key }}</div>
+      <div>
+        {{ item.value | number : "1.0-2" : "en-US" }}
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,39 @@
+/* Styles from the .popup container */
+.popup {
+  z-index: 555;
+}
+
+/* Styles for the close button */
+.popup__close {
+  width: 30px;
+  height: 30px;
+  background-color: black;
+}
+
+/* Styles for the main content wrapper */
+.product-detail__wrapper2 {
+  padding: 1rem 0.2rem;
+  gap: 2rem;
+
+  /* Targets the mat-form-field using its existing class */
+  .example-full-width {
+    width: 100%;
+  }
+}
+
+/* Styles for the bottom button block */
+.order-cart__popup-block {
+  margin: 0;
+}
+
+/* Styles for the mat-option.
+  These are separate because mat-option lives in a global overlay,
+  not directly inside your component's template.
+*/
+.rtl-option {
+  direction: rtl;
+
+  &__text {
+    unicode-bidi: isolate;
+  }
+}

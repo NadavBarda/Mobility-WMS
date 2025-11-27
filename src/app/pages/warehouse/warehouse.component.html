@@ -1,0 +1,20 @@
+<div class="main-wrapper">
+  <app-header (search)="onSearch($event)">
+    <button
+      class="header__clear-icon header__barcode-icon"
+      (click)="handleBarcodePopupOpen()"
+    ></button>
+  </app-header>
+
+  <app-second-header (popupEvent)="onPopupEvent($event)"></app-second-header>
+  <!--  <app-sidebar [admin]="this._likut.Admin?.toLowerCase()"></app-sidebar>-->
+  <app-add-item-popup
+    *ngIf="isShown"
+    (popupEvent)="onPopupEvent($event)"
+    (filterProductQuery)="filterQuery = $event"
+    (addProductEvent)="addItemFromPopup($event)"
+    [sortedProducts]="
+      products | filterProducts : filterQuery : ['Product_Name', 'ProductId', 'ItemBarcode']
+    "
+  ></app-add-item-popup>
+</div>

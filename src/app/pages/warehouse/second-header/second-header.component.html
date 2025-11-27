@@ -1,0 +1,22 @@
+<!-- order gray section -->
+<section class="order-gray">
+  <div class="content">
+    <div
+      class="filter-sort__row filter-sort__row_double content-button valid-background secondary-color"
+    >
+      <div class="filter-sort__row-block" (click)="openPopup()">
+        <span class="filter-sort__row-name">הוסף פריט</span>
+      </div>
+    </div>
+
+    <div class="order-gray__row row">
+      <div class="order-gray__title order-gray__title_bold">
+        {{ teudaName }} -
+
+        <span [ngClass]="'status-online'"> ONLINE </span>
+      </div>
+      <div class="order-gray__title">{{ this._likut.likutWarehouseMove.main.clientName }}</div>
+    </div>
+  </div>
+</section>
+<!-- end order gray section -->

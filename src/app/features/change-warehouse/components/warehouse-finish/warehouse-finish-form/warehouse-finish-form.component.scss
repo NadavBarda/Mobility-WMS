@@ -1,0 +1,115 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  border-bottom: lightgray 1px solid;
+
+  .form-label {
+    direction: rtl;
+    margin-right: 5%;
+    margin-bottom: 0.25rem;
+    color: gray;
+    font-size: 0.8rem;
+  }
+
+  .form-input {
+    width: 90%;
+    align-self: center;
+    border: 1px solid lightgray;
+    border-radius: 0.25rem;
+    height: 30px;
+    font-size: 1.1rem;
+    direction: rtl;
+  }
+  .form-input:focus {
+    border-color: black;
+    outline: none;
+  }
+}
+
+.signature-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem;
+
+  label {
+    font-size: 0.8rem;
+    color: gray;
+    margin-bottom: 0.5rem;
+    width: 90%;
+    text-align: right;
+    direction: rtl;
+  }
+}
+
+.action-btn-section {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-around; // Evenly space buttons
+  padding: 1.5rem 1rem;
+  border-top: 1px solid lightgray; // Separator line
+
+  button {
+    position: relative;
+    color: white;
+    flex-grow: 1;
+    max-width: 45%;
+    padding: 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 2rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+    &:focus {
+      outline: none;
+      box-shadow: 0 0 4px rgba(0, 123, 255, 0.6); // Focus ring
+    }
+  }
+}
+
+.send-btn {
+  background-color: #38d88b;
+}
+
+.save-btn {
+  background-color: #858585;
+}
+
+.btn-icon {
+  position: absolute;
+  left: 10px;
+  width: 2rem;
+
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.save-icon {
+  background-image: url(http://localhost:4200/assets/images/basket/arrow-down-icon.svg);
+  height: 1.2rem;
+}
+.send-icon {
+  background-image: url(/assets/images/basket/okay-icon.svg);
+  height: 1.5rem;
+}
+
+.error-message {
+  width: 90%;
+  text-align: center;
+  direction: rtl;
+  color: #d9534f;
+  font-size: 0.8rem;
+  margin-top: 5px;
+}
