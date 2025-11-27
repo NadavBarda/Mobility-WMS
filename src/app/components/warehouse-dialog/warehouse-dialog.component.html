@@ -8,18 +8,17 @@
         <input type="text" matInput formControlName="warehouse" [matAutocomplete]="auto" />
         <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayWarehouse">
           <mat-option
-            *ngFor="let warehouse of warehouses"
+            *ngFor="let warehouse of filteredWarehouses$ | async"
             [value]="warehouse"
             class="warehouse-option"
           >
-            <span>{{ warehouse.WarehouseId }} - {{ warehouse.WarehouseName }}</span>
+            <span>{{ warehouse.WarehouseName }}</span>
           </mat-option>
         </mat-autocomplete>
       </mat-form-field>
 
       <div class="dialog-actions" mat-dialog-actions>
         <button mat-button type="button" (click)="cancel()">ביטול</button>
-
         <button mat-button type="submit" [disabled]="form.invalid" (click)="submit()">אישור</button>
       </div>
     </ng-container>

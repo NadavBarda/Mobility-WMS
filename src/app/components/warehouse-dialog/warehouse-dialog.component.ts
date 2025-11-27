@@ -1,6 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog'; // Import MatDialogRef
+import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MekabelWarehouse } from '@interfaces/likut';
 import { LikutService } from '@services/likut.service';
 import { compress, decompress } from 'lz-string';
@@ -8,10 +8,12 @@ import { MatInputModule } from '@angular/material/input';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Observable } from 'rxjs';
+import { map, startWith } from 'rxjs/operators';
 import { StoreService } from '@services/store.service';
 import { SQLResponse } from '@interfaces/SQL-interfaces';
 import { TextService } from '@services/text.service';
+import { autocompleteObjectValidator } from '../../validators/autocomplete-object.validator';
 
 export interface WarehouseDialogResult {
   warehouse: MekabelWarehouse;
@@ -34,46 +36,64 @@ export interface WarehouseDialogResult {
 })
 export class WarehouseDialogComponent implements OnInit {
   public loading = false;
+  filteredWarehouses$: Observable<MekabelWarehouse[]> | undefined;
 
-  private _likut = inject(LikutService);
-  private _fb = inject(FormBuilder);
   private _ss = inject(StoreService);
-  private suppliers: any[];
-
+  private _fb = inject(FormBuilder);
+  private _likut = inject(LikutService);
+  public textService = inject(TextService);
   private dialogRef = inject(MatDialogRef<WarehouseDialogComponent>);
 
-  public textService = inject(TextService);
-
   form = this._fb.group({
-    warehouse: [null as MekabelWarehouse | null, Validators.required],
+    warehouse: [
+      null as MekabelWarehouse | null,
+      [Validators.required, autocompleteObjectValidator()],
+    ],
   });
 
-  warehouses = this.getCachedWarehouses();
+  warehouses: MekabelWarehouse[] = [];
 
   ngOnInit() {
-    void this.fetchWarehouses();
-    // this.loadClientData();
+    this.getWarehouses();
+
+    this.filteredWarehouses$ = this.form.controls.warehouse.valueChanges.pipe(
+      startWith(''),
+      map((value) => {
+        const name = typeof value === 'string' ? value : value?.WarehouseName;
+        return name ? this._filter(name as string) : this.warehouses.slice();
+      })
+    );
   }
 
-  // 2. Create the Submit Function
+  private _filter(name: string): MekabelWarehouse[] {
+    const filterValue = name.toLowerCase();
+    return this.warehouses.filter((option) =>
+      option.WarehouseName.toLowerCase().includes(filterValue)
+    );
+  }
+
   submit() {
     if (!this.form.valid) return;
+    console.log(this.form.value);
     this.dialogRef.close(this.form.value);
   }
-
-  // 3. Create the Cancel Function
   cancel() {
     this.dialogRef.close(null);
   }
 
-  private getCachedWarehouses(): MekabelWarehouse[] {
+  private getWarehouses() {
     const cachedData = localStorage.getItem('LikutMekabelWarehouses');
-    if (!cachedData) return [];
-    try {
-      return JSON.parse(decompress(cachedData)) as MekabelWarehouse[];
-    } catch (e) {
-      console.error('Failed to parse cached warehouses:', e);
-      return [];
+    if (cachedData) {
+      try {
+        this.warehouses = JSON.parse(decompress(cachedData)) as MekabelWarehouse[];
+        this.form.controls.warehouse.updateValueAndValidity({ onlySelf: true, emitEvent: true });
+      } catch (e) {
+        console.error('Failed to parse cached warehouses:', e);
+      }
+    }
+
+    if (navigator.onLine || !cachedData) {
+      void this.fetchWarehouses();
     }
   }
 
@@ -96,14 +116,4 @@ export class WarehouseDialogComponent implements OnInit {
   displayWarehouse(warehouse: any): string {
     return warehouse && warehouse.WarehouseName ? warehouse.WarehouseName : '';
   }
-
-  // will help to get clientData
-  // private loadClientData() {
-  //   const clients = localStorage.getItem('AllClients');
-  //   if (!clients) {
-  //     alert('יש לעדכן נתונים כדי להציג לקוחות');
-  //     this.cancel();
-  //   }
-  //   this.suppliers = JSON.parse(decompress(clients));
-  // }
 }
