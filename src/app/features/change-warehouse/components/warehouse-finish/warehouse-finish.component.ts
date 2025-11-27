@@ -25,7 +25,7 @@ import { OrderSummaryPair } from '@interfaces/likut';
 export class WarehouseFinishComponent implements OnInit {
   public texts = changeWarehouseText.finish;
   public warehouseFinishService = inject(WarehouseFinishService);
-  private router = inject(Router); // 2. Inject Router
+  private router = inject(Router);
 
   public orderSummaryPair: OrderSummaryPair[] = [];
 
@@ -47,10 +47,7 @@ export class WarehouseFinishComponent implements OnInit {
   }
 
   private handleGoHome() {
-    // 1. Reset the state in the service (clear arrays/history)
     this.warehouseFinishService.resetMoveState();
-
-    // 2. Navigate Home
     void this.router.navigate(['/home'], { replaceUrl: true });
   }
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, Input, EventEmitter, Output } from '@angular/core';
+import { Component, OnInit, inject, EventEmitter, Output } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { CommonModule } from '@angular/common';
 import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -18,7 +18,6 @@ export class WarehouseFinishFormComponent implements OnInit {
   private fb = inject(FormBuilder);
   private storeService = inject(StoreService);
 
-  @Input() initialData: Partial<WarehouseFinishData> = {};
   @Output() save = new EventEmitter<WarehouseFinishData>();
   @Output() send = new EventEmitter<WarehouseFinishData>();
 
@@ -27,12 +26,9 @@ export class WarehouseFinishFormComponent implements OnInit {
 
   ngOnInit() {
     this.form = this.fb.group({
-      name: [
-        this.initialData.name || this.storeService.UserNameConnected || '',
-        Validators.required,
-      ],
-      remarks: [this.initialData.remarks || ''],
-      signature: [this.initialData.signature || null, Validators.required],
+      name: [this.storeService.UserNameConnected || '', Validators.required],
+      remarks: [''],
+      signature: [null],
     });
   }
 

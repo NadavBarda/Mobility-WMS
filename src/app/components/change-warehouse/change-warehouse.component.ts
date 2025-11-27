@@ -1604,21 +1604,15 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     return 'likut' in product;
   }
 
-  /**
-   * New validation: Checks if every product has a target warehouse (WarehouseToID).
-   * If not, stops the process, alerts the user, and scrolls to the missing item.
-   */
   private validateAllWarehousesSet(): boolean {
     const rows = this.likutService.likutWarehouseMove.main.rows;
-
-    // Find the first row where WarehouseToID is null, undefined, or empty
+    if (!rows.length) {
+      this.alertService.customAlert(`לא נבחרו פריטים למחסן`);
+      return false;
+    }
     const invalidRow = rows.find((row) => !row.WarehouseToID);
-
     if (invalidRow) {
-      // 1. Show Popup
-      this.alertService.customAlert('לא נבחר מחסן יעד לכל הפריטים');
-
-      // 2. Scroll to the item in the virtual scroll (UX)
+      this.alertService.customAlert(`לא נבחר מחסן יעד לכל הפריטים`);
       const indexToScroll = this.selectedProducts$.value.findIndex(
         (display) => display.likut.ProductId === invalidRow.ProductId
       );
@@ -1627,10 +1621,10 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
         this.virtualScroll.scrollToIndex(indexToScroll);
       }
 
-      return false; // Block proceeding
+      return false;
     }
 
-    return true; // Allow proceeding
+    return true;
   }
 
   trackByFn(index: number, item: LikutMekabelDisplay): string {
