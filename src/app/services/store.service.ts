@@ -2195,10 +2195,6 @@ export class StoreService {
   getAgentGvia(AgentId = this.AgentIdConnected, Company = 1) {
     const params = new HttpParams({ fromObject: { Company, AgentId } });
 
-    if (this.isDevelopment) {
-      return this.getMock<Gvia>(`mobil/debt/agent-gvia`, params);
-    }
-
     return this.get<Gvia>(`mobil/debt/agent-gvia`, params);
   }
 
