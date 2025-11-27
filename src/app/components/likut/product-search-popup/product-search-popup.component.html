@@ -1,0 +1,54 @@
+<div class="product-search-modal" (click)="close.emit()">
+  <div class="product-search-modal__content" (click)="$event.stopPropagation()">
+    <button
+      type="button"
+      class="product-search-modal__close-btn"
+      aria-label="Close"
+      (click)="close.emit()"
+    ></button>
+
+    <div class="product-search-modal__body">
+      <h2 class="product-search-modal__title">בחר פריט</h2>
+
+      <mat-form-field class="product-search-modal__form-field" appearance="fill">
+        <mat-label>פריט</mat-label>
+        <input type="text" matInput [formControl]="control" [matAutocomplete]="auto" />
+
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="openScanner.emit($event)"
+          aria-label="Open Scanner"
+          class="product-search-modal__barcode-btn"
+        >
+          <img src="./assets/images/header/barcode-icon.svg" alt="barcode-icon" />
+        </button>
+
+        <mat-autocomplete
+          #auto="matAutocomplete"
+          [displayWith]="displayFn"
+          (optionSelected)="productSelected.emit($event)"
+        >
+          <mat-option
+            *ngFor="let product of productSearch$ | async"
+            [value]="product"
+            class="product-search-modal__option"
+          >
+            <span>{{ product.Product_Name }}</span>
+          </mat-option>
+        </mat-autocomplete>
+      </mat-form-field>
+
+      <div class="product-search-modal__actions">
+        <button
+          type="button"
+          class="product-search-modal__action-btn product-search-modal__action-btn--cancel"
+          (click)="close.emit()"
+        >
+          סגור
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

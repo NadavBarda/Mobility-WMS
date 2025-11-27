@@ -1,0 +1,64 @@
+.container {
+  /* 1. Make the container light grey */
+  background-color: #f3f3f3; /* A common light grey, like in your original code */
+
+  /* 2. Make it flex column */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  padding: 16px;
+  gap: 20px;
+
+  width: 100%;
+  box-sizing: border-box;
+
+  font-weight: bold;
+  font-size: 16px;
+
+  direction: rtl;
+}
+
+.summary-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.is-online {
+  color: var(--success-color, green);
+}
+.is-offline {
+  color: var(--error-color, red);
+}
+.summary-title {
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.qty-info {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  width: 100%;
+}
+
+.qty-type {
+  font-size: 12px;
+  color: grey;
+}
+.qty-item {
+  text-align: center;
+}
+
+.qty-info > div {
+  padding: 8px;
+}
+
+.qty-info > div:nth-child(odd) {
+  border-left: 1px solid #dcdcdc;
+}
+.qty-info > div:last-child {
+  border-left: none;
+}

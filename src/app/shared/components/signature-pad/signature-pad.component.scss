@@ -1,0 +1,56 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  /* Add padding to the container instead of using calc() on children */
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+.signature-canvas {
+  width: 100%;
+  /* 1. Stop it from getting too big. 500-600px is standard for signatures */
+  max-width: 600px;
+
+  /* 2. Maintain the aspect ratio regardless of width */
+  aspect-ratio: 2 / 1;
+
+  /* 3. Modern styling */
+  border: 2px solid #e0e0e0;
+  background: #ffffff;
+  border-radius: 8px;
+  cursor: crosshair;
+
+  /* 4. CRITICAL: Prevents page scrolling when signing on mobile */
+  touch-action: none;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.clear-btn {
+  /* Match the canvas width logic */
+  width: 100%;
+  max-width: 600px;
+
+  margin-top: 1rem;
+  padding: 10px 16px;
+  font-size: 1rem;
+  font-weight: 500;
+
+  /* Modern Button Styling */
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.clear-btn:hover {
+  background: #e5e7eb;
+}
+
+.clear-btn:active {
+  transform: translateY(1px);
+}

@@ -1,0 +1,30 @@
+header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+
+  z-index: 1000;
+  background-color: var(--main-color);
+
+  padding: 16px;
+  box-sizing: border-box;
+
+  display: flex;
+  justify-content: flex-end;
+  height: var(--header-height);
+}
+
+.back-button-container {
+  background-color: var(--main-color);
+  color: white;
+  border: none;
+
+  display: flex;
+  flex-direction: column;
+
+  img {
+    transform: rotate(180deg);
+    height: 1.2em;
+  }
+}

@@ -1,0 +1,36 @@
+<div class="item-container">
+  <img
+    [src]="product.likut.product?.ItemPicName || '' | custImage"
+    crossorigin
+    class="ItemPic"
+    appFallbackSrc
+    alt="photo"
+    (click)="handleOpenPopup(product)"
+  />
+
+  <div class="item-info">
+    <p class="product-name">
+      {{ product.likut.ProductName || product.likut.ProductID }}
+    </p>
+    <p>{{ product.likut.Barcode }}</p>
+  </div>
+
+  <div class="order-row" *ngIf="scanTotals$ | async as totals">
+    <div class="flex-column justify-align-center gap">
+      <div class="product-line-left-column-up">
+        <div class="product-line-left-column-up-title">
+          {{ text.ordered }}
+        </div>
+        <div class="qty-number">
+          <span>יח':{{ product.likut.QTY + totals.qty | number : "1.0-2" }} </span>
+        </div>
+        <div class="qty-number">
+          <span>'אר:{{ product.likut.PackQTY + totals.packQty | number : "1.0-2" }} </span>
+        </div>
+      </div>
+    </div>
+    <button mat-icon-button aria-label="edit" (click)="handleOpenPopup(product, true)">
+      <mat-icon>edit</mat-icon>
+    </button>
+  </div>
+</div>

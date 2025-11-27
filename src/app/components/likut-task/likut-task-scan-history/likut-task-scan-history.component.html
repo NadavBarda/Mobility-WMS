@@ -1,42 +1,55 @@
 <div mat-dialog-content class="wrapper">
-	<div class="title" style="display: flex; justify-content: space-between">
-		<button *ngIf="isPrintScan" mat-icon-button (click)="handlePrintAll()"><mat-icon color="primary">print</mat-icon></button>
-		<h2>סריקות</h2>
-		<button (click)="changeTokefForAllLines()" class="calendarBtn"></button>
-	</div>
+  <div class="title" style="display: flex; justify-content: space-between">
+    <button *ngIf="isPrintScan" mat-icon-button (click)="handlePrintAll()">
+      <mat-icon color="primary">print</mat-icon>
+    </button>
+    <h2>סריקות</h2>
+    <button (click)="changeTokefForAllLines()" class="calendarBtn"></button>
+  </div>
 
-	<table *ngIf="_likutScan.likutBarcodeScansDisplay$ | async as scans">
-		<ng-container *ngIf="anyAddedInfo$ | async as info">
-			<thead>
-				<tr>
-					<th>פריט</th>
-					<th>משקל</th>
-					<th>שעה</th>
-					<th>תוקף</th>
-					<th *ngIf="info.eitur">איתור</th>
-					<th *ngIf="isPrintScan">הדפסה</th>
-					<th>הסר</th>
-				</tr>
-			</thead>
-			<tbody>
-				<tr *ngFor="let scan of scans">
-					<td>{{ scan.productId }}</td>
-					<td>{{ scan.qty | number : '1.0-3' }}</td>
-					<td>{{ scan.timestamp | date : 'HH:mm:ss' }}</td>
-					<td (click)="editTokef(scan.uuid)" (keydown.enter)="editTokef(scan.uuid)" tabindex="0" class="clickable-cell">{{ scan.tokef }}</td>
-					<td *ngIf="info.eitur">{{ scan.eitur }}</td>
-					<td *ngIf="isPrintScan">
-						<button mat-icon-button (click)="handlePrint(scan.productId, scan.tokef, scan.qty)"><mat-icon color="primary">print</mat-icon></button>
-					</td>
-					<td>
-						<button mat-icon-button (click)="_likutScan.handleRemoveFromScanHistory(scan.uuid)"><mat-icon color="primary">close</mat-icon></button>
-					</td>
-				</tr>
-			</tbody>
-		</ng-container>
-	</table>
+  <table *ngIf="_likutScan.likutBarcodeScansDisplay$ | async as scans">
+    <ng-container *ngIf="anyAddedInfo$ | async as info">
+      <thead>
+        <tr>
+          <th>פריט</th>
+          <th>משקל</th>
+          <th>שעה</th>
+          <th>תוקף</th>
+          <th *ngIf="info.eitur">איתור</th>
+          <th *ngIf="isPrintScan">הדפסה</th>
+          <th>הסר</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let scan of scans">
+          <td>{{ scan.productId }}</td>
+          <td>{{ scan.qty | number : '1.0-3' }}</td>
+          <td>{{ scan.timestamp | date : 'HH:mm:ss' }}</td>
+          <td
+            (click)="editTokef(scan.uuid)"
+            (keydown.enter)="editTokef(scan.uuid)"
+            tabindex="0"
+            class="clickable-cell"
+          >
+            {{ scan.tokef }}
+          </td>
+          <td *ngIf="info.eitur">{{ scan.eitur }}</td>
+          <td *ngIf="isPrintScan">
+            <button mat-icon-button (click)="handlePrint(scan.productId, scan.tokef, scan.qty)">
+              <mat-icon color="primary">print</mat-icon>
+            </button>
+          </td>
+          <td>
+            <button mat-icon-button (click)="_likutScan.handleRemoveFromScanHistory(scan.uuid)">
+              <mat-icon color="primary">close</mat-icon>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </ng-container>
+  </table>
 </div>
 
 <div mat-dialog-actions>
-	<button mat-button (click)="onYesClick()" cdkFocusInitial>סגור</button>
+  <button mat-button (click)="onYesClick()" cdkFocusInitial>סגור</button>
 </div>
