@@ -111,6 +111,8 @@ export type LikutMekabelDisplay = {
   anyQuantities?: boolean;
 };
 
+import { AudioService } from '@services/audio.service';
+
 @Component({
   selector: 'app-likut-task',
   templateUrl: './likut-task.component.html',
@@ -120,6 +122,7 @@ export type LikutMekabelDisplay = {
 export class LikutTaskComponent implements OnInit, OnDestroy {
   _likutScan = inject(LikutScanService);
   private _online = inject(OnlineStatusService);
+  private _audio = inject(AudioService);
   constructor(
     public _ss: StoreService,
     private _router: Router,
@@ -138,24 +141,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     private _barcode: BarcodeService,
     private _scaleService: ScaleService
   ) {}
-
-  // getPackQuantity(line: any, totalsScan: any): string {
-  // 	const packQuantity = line.likut.LikutPackQty || 0;
-  // 	// Simulate the behavior of the likutScan pipe
-  // 	const additionalQuantity = this.likutScanPipeTransform(totalsScan, 'quantity', line);
-  // 	// Sum both values
-  // 	const total = packQuantity + additionalQuantity;
-  // 	// Format to '1.0-3' decimal places
-  // 	return this.decimalPipe.transform(total, '1.0-3') || '0';
-  // }
-  // // Mock function simulating the likutScan pipe's transformation
-  // likutScanPipeTransform(totalsScan: any, type: string, line: any): number {
-  // 	if (!totalsScan) return 0;
-  // 	// Implement logic based on the likutScan pipe
-  // 	// Assuming it's filtering totalsScan based on 'quantity' and 'line'
-  // 	const matchingScans = totalsScan.filter((scan: any) => scan.lineId === line.id);
-  // 	return matchingScans.reduce((sum: number, scan: any) => sum + scan.qty, 0);
-  // }
 
   isDevelopment = environment.development;
 
@@ -725,19 +710,31 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
       this._likutScan.updateQForLine(this.totalPackQ);
       return;
     }
-
-    // this._likutScan.updateQForLine(this.totalQ);
   }
 
   handleScaleClick(line: any) {
-    console.log('Scale clicked', line);
-    this._scaleService.getWeight().subscribe((res: { weight: number }) => {
-      this._likutScan.addCustomBarcodeScan({
-        task: line.likut,
-        quantity: res.weight,
-        source: scanHistoryOriginSource.popupScreen_Manual,
-        barcode: '',
-      });
+    this._scaleService.getWeight().subscribe({
+      next: (res: { weight: number }) => {
+        try {
+          this._likutScan.addCustomBarcodeScan({
+            task: line.likut,
+            quantity: res.weight,
+            source: scanHistoryOriginSource.popupScreen_Manual,
+            barcode: '',
+          });
+          this._bottomPopup.show('השקילה נקלטה בהצלחה', { options: { duration: 2000 } });
+          this._audio.playAudio('scan-found');
+        } catch (e: any) {
+          this._alert.customAlertConfirmWithoutCancel(
+            e?.message || 'לא התקבלה שקילה עקב תקלה פנימית'
+          );
+        }
+      },
+      error: () => {
+        this._alert.customAlertConfirmWithoutCancel(
+          'לא התקבלה שקילה עקב תקלת תקשורת למכונת השקילה'
+        );
+      },
     });
   }
 
@@ -2363,6 +2360,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   }
 
   openSnackbarForNoBarcode(barcode: string) {
+    this._audio.playAudio('scan-not-found');
     this._bottomPopup.show(
       `${this._text.store.barcodeNotFound[0]} ${barcode} ${this._text.store.barcodeNotFound[1]}`,
       { action: '' }
@@ -2980,6 +2978,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
                   const { definition, likutRow } = result;
                   console.log(123);
+                  this._audio.playAudio('scan-found');
                   const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({
                     barcode: barcodeScan,
                     productWithBarcodeDefinitions: [definition],
@@ -3024,6 +3023,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
             source: scanHistoryOriginSource.mainScreen_BarcodeStream,
             checkboxStateDictionary: this.checkboxState,
           });
+          if (scanItem) {
+            this._audio.playAudio('scan-found');
+          }
           console.log(scanItem);
 
           if (this._likut.hasLikutCheckTotalQuantity && scanItem && !this.isLikutMekabel) {
@@ -3090,7 +3092,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
               this.openSnackbarForNoBarcode(barcodeScan);
               return;
             }
-            console.log('here');
+            this._audio.playAudio('scan-found');
             const response = await this._alert.customConfirmAlertWithoutBackdropClose(
               `האם להוסיף פריט ${relevantBarcodeDefinition.productWithBarcode.ProductId} - ${prod.Product_Name} למשימה?`
             );
