@@ -1,39 +1,37 @@
-<header class="order-header header" [ngClass]="{ 'main-content_absolute': headerAbsolute }">
-  <div class="header-content-row content">
-    <button
-      class="finish-task-button-container"
-      *ngIf="orderInProcess === false"
-      (click)="finishTask.emit()"
-    >
-      <img
-        class="finish-task-icon"
-        [src]="'/assets/images/edit-document.png'"
-        alt="finish likut"
-        tabindex="0"
+<header class="order-header header content" [ngClass]="{ 'main-content_absolute': headerAbsolute }">
+  <button
+    class="finish-task-button-container"
+    *ngIf="orderInProcess === false"
+    (click)="finishTask.emit()"
+  >
+    <img
+      class="finish-task-icon"
+      [src]="'/assets/images/edit-document.png'"
+      alt="finish likut"
+      tabindex="0"
+    />
+  </button>
+  <div class="search-container">
+    <div class="search-input-wrapper">
+      <input
+        class="search-input"
+        type="text"
+        [placeholder]="textService.store.search"
+        [formControl]="productSearch"
+        style="text-align: center; font-size: 17px; font-weight: 600"
+        dir="rtl"
+        id="productsearch"
+        autocomplete="off"
       />
-    </button>
-    <div class="search-container">
-      <div class="search-input-wrapper">
-        <input
-          class="search-input"
-          type="text"
-          [placeholder]="textService.store.search"
-          [formControl]="productSearch"
-          style="text-align: center; font-size: 17px; font-weight: 600"
-          dir="rtl"
-          id="productsearch"
-          autocomplete="off"
-        />
-        <button
-          class="search-action-button search-action-button--barcode"
-          (click)="openBarcodePopup.emit()"
-        ></button>
-        <button class="search-action-button" (click)="clearSearch.emit()"></button>
-      </div>
-      <span class="search-results-info">
-        {{ textService.store.showingNumberOfProducts[0] }} ({{ totalShown | number : "1.0-3" }})
-        {{ textService.store.showingNumberOfProducts[1] }}</span
-      >
+      <button
+        class="search-action-button search-action-button--barcode"
+        (click)="openBarcodePopup.emit()"
+      ></button>
+      <button class="search-action-button" (click)="clearSearch.emit()"></button>
     </div>
+    <span class="search-results-info">
+      {{ textService.store.showingNumberOfProducts[0] }} ({{ totalShown | number : "1.0-3" }})
+      {{ textService.store.showingNumberOfProducts[1] }}
+    </span>
   </div>
 </header>

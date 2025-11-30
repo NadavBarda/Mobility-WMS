@@ -1,5 +1,13 @@
+* {
+  padding: 0;
+  margin: 0;
+}
 .order-header {
   padding-top: 1rem;
+  display: grid;
+  grid-template-columns: 60px 1fr 60px;
+  align-items: flex-start;
+  width: 100%;
 }
 
 .finish-task-button-container {
@@ -23,21 +31,14 @@
   }
 }
 
-.header-content-row {
-  padding: 0;
-  display: grid;
-  grid-template-columns: 60px 1fr 60px;
-  align-items: flex-start;
-  width: 100%;
-}
-
 .search-container {
   grid-column: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 100%;
+  width: 90%;
+  margin: 0 auto;
 }
 
 .search-input-wrapper {
