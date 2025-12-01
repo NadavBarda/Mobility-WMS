@@ -43,6 +43,7 @@ import {
   catchError,
   of,
   throwError,
+  distinctUntilChanged,
 } from 'rxjs';
 import {
   LikutSubSQL,
@@ -179,6 +180,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   isLikutMekabelPopupShown$ = this.isEditQuantityPopupShown$.pipe(
     map((value) => value && this.isLikutMekabel)
   );
+  isCompletionPopupShown$ = new BehaviorSubject(false);
 
   likutMekabelDisplay$ = new BehaviorSubject<LikutMekabelDisplay[]>([]);
 
@@ -567,10 +569,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     let products: any = localStorage.getItem('AllProducts') || '';
     products = JSON.parse(decompress(products)) as Product2[] | '';
     console.log(products);
-    // console.log(this.productDisplay$.subscribe(value => console.log(value)));
-    // console.log(this.totalScanQuantityForCurrentItem$.subscribe(value => console.log(value)));
-
-    // console.log('prod: ' + this.handleGenerateLikutMekabelDisplayFromAllProducts(products));
 
     if (!products || !this.Admin) {
       try {
@@ -698,6 +696,18 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     }
 
     this.handleLikutScannerFunctionality();
+
+    this.totalShownAndHandled$
+      .pipe(
+        map((val) => val.packs && val.packs.ordered > 0 && val.packs.ordered === val.packs.handled),
+        distinctUntilChanged(),
+        filter(Boolean),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.isCompletionPopupShown$.next(true);
+        this._audio.playAudio('scan-not-found');
+      });
   }
 
   openDialog(currentTask, isSurface: boolean) {
@@ -709,6 +719,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
       this.totalPackQ = this.currentlyEdittedTask.likut.LikutPackQty;
       this._likutScan.updateQForLine(this.totalPackQ);
       return;
+    }
+  }
+
+  handleCompletionPopupClose(isCompleted: boolean) {
+    this.isCompletionPopupShown$.next(false);
+    if (isCompleted) {
+      this.moveToFinishTask();
     }
   }
 
@@ -946,12 +963,12 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     const productSearchValue: string = this.productSearch.value.toLowerCase();
     const len = productSearchValue.length;
 
-    let allProducts: LikutProductDisplayNewRoute[] = this._likut.likutOpenedNewRoutesState.sub.map(
-      (likut) => ({
+    let allProducts: LikutProductDisplayNewRoute[] = this._likut.likutOpenedNewRoutesState.sub
+      .filter((likut) => likut.LStatus !== LStatusesDict.invisible)
+      .map((likut) => ({
         product: this.allProducts[likut.ProductId],
         likut,
-      })
-    );
+      }));
 
     if (this.showEitur === null) {
       this.showEitur = allProducts.some((product) => product.likut.Eitur);
@@ -2945,6 +2962,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
                     if (this._likutScan.handleShouldConfirmQuantityForTask(line)) {
                       // ask user if to confirm the quantity
+                      this._audio.playAudio('scan-not-found');
                       const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(
                         `נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`
                       );
@@ -2988,7 +3006,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
             if (this._likutScan.handleShouldConfirmQuantityForTask(line) && line.LStatus !== '5') {
               // ask user if to confirm the quantity
-
+              this._audio.playAudio('scan-not-found');
               const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(
                 `נסרקו יותר פריטים מאשר הוזמנו, האם להוסיף פריט זה?`
               );
@@ -2997,6 +3015,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
                 return;
               }
               if (scanItem.qty < this.LIKUT_MIN_WEIGHT || scanItem.qty > this.LIKUT_MAX_WEIGHT) {
+                this._audio.playAudio('scan-not-found');
                 const response = await this._alert.customConfirmAlertWithoutBackdropClose(
                   `משקל חורג מהתווך האם ברצונך להמשיך?`
                 );
@@ -3004,6 +3023,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
                   this._likutScan.handleRemoveFromScanHistory(scanItem.uuid);
                 }
               }
+              this._audio.playAudio('scan-found');
             }
           }
           if (scanItem) {
@@ -3041,7 +3061,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
               this.openSnackbarForNoBarcode(barcodeScan);
               return;
             }
-            this._audio.playAudio('scan-found');
+            this._audio.playAudio('scan-not-found');
             const response = await this._alert.customConfirmAlertWithoutBackdropClose(
               `האם להוסיף פריט ${relevantBarcodeDefinition.productWithBarcode.ProductId} - ${prod.Product_Name} למשימה?`
             );
@@ -3055,6 +3075,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
               });
 
               if (qty < this.LIKUT_MIN_WEIGHT || qty > this.LIKUT_MAX_WEIGHT) {
+                this._audio.playAudio('scan-not-found');
                 const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(
                   `משקל חורג מהתווך האם ברצונך להמשיך?`
                 );
@@ -3062,6 +3083,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
                   return;
                 }
               }
+              this._audio.playAudio('scan-found');
             }
             if (!response) {
               return;
