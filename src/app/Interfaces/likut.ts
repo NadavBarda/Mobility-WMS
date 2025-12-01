@@ -210,6 +210,7 @@ export type LikutConcentratedLine = {
 export const LStatusesDict = {
   regular: '0',
   manuallyAdded: '5',
+  invisible: '1',
 } as const;
 export type LStatuses = typeof LStatusesDict[keyof typeof LStatusesDict];
 
@@ -734,6 +735,7 @@ export type LikutBarcodeDefinition = {
   PackQTY: number | null;
   PackageSug: number | null;
   ManualQTY?: string | null;
+  PackQTYValue?: number | null;
 };
 
 type RequiredLikutBarcodeDefinitionProperties =

@@ -1878,3 +1878,26 @@
 <app-menu-button
   [shouldChangeToPositionInitial]="isEditQuantityPopupShown$ | async"
 ></app-menu-button>
+
+<div class="popup" *ngIf="isCompletionPopupShown$ | async" style="z-index: 555">
+  <div class="overlay" (click)="handleCompletionPopupClose(false)"></div>
+  <div class="product-detail-popup popup__content">
+    <div
+      class="popup__close"
+      (click)="handleCompletionPopupClose(false)"
+      style="width: 30px; height: 30px; background-color: black"
+    ></div>
+
+    <div class="product-detail__wrapper2 flex flex-column" style="padding: 3rem 3rem 0; gap: 3rem">
+      <div class="order-gray__title order-gray__title_bold">
+        הזמנה לוקטה במלואה האם ברצונך לסיים
+      </div>
+      <div class="order-cart__popup-block row text-align-center">
+        <div class="order-cart__popup-button invalid" (click)="handleCompletionPopupClose(false)">
+          בטל
+        </div>
+        <div class="order-cart__popup-button" (click)="handleCompletionPopupClose(true)">סיים</div>
+      </div>
+    </div>
+  </div>
+</div>

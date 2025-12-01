@@ -110,7 +110,6 @@ import { ProdForClientComponent } from '@components/prod-for-client/prod-for-cli
 import { ProdPerOneClientComponent } from '@components/prod-for-client/prod-per-one-client/prod-per-one-client.component';
 import { WarehouseComponent } from './pages/warehouse/warehouse.component';
 import { ChangeWarehouseComponent } from '@components/change-warehouse/change-warehouse.component';
-import { WarehouseFinishComponent } from './features/change-warehouse/components/warehouse-finish/warehouse-finish.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -356,7 +355,13 @@ const routes: Routes = [
             path: 'warehouse',
             children: [
               { path: '', component: ChangeWarehouseComponent, pathMatch: 'full' },
-              { path: 'finish', component: WarehouseFinishComponent },
+              {
+                path: 'finish',
+                loadComponent: () =>
+                  import(
+                    './features/change-warehouse/components/warehouse-finish/warehouse-finish.component'
+                  ).then((m) => m.WarehouseFinishComponent),
+              },
             ],
           },
         ],

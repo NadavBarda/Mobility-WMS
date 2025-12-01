@@ -1272,7 +1272,6 @@ export class LikutService {
   }
 
   async routeToChangWarehouse(result: any) {
-    console.log(result);
     this.updateOpenMekabelTaskWithWarehouseOnly(result);
     await this.router.navigate(['likut', 'tasks', 'warehouse']);
   }

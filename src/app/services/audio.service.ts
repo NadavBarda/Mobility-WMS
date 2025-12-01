@@ -14,17 +14,49 @@ export class AudioService {
   } as const;
 
   audioPlaying$ = new BehaviorSubject(false);
-  audioElement: HTMLAudioElement = new Audio();
+  private audioContext: AudioContext;
+  private audioBuffers: Map<string, AudioBuffer> = new Map();
 
-  constructor() {}
+  constructor() {
+    this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    this.preloadAudio();
+  }
 
-  playAudio(key: keyof typeof this.audioDictionary) {
-    if (this.audioPlaying$.value) {
-      this.audioElement.pause();
+  private async preloadAudio() {
+    const loadPromises = Object.entries(this.audioDictionary).map(async ([key, src]) => {
+      try {
+        const response = await fetch(src);
+        const arrayBuffer = await response.arrayBuffer();
+        const audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer);
+        this.audioBuffers.set(key, audioBuffer);
+      } catch (error) {
+        console.error(`Failed to load audio for ${key}:`, error);
+      }
+    });
+
+    await Promise.all(loadPromises);
+  }
+
+  async playAudio(key: keyof typeof this.audioDictionary) {
+    if (this.audioContext.state === 'suspended') {
+      await this.audioContext.resume();
     }
-    const audio = this.audioElement;
-    audio.src = this.audioDictionary[key];
-    audio.play();
+
+    const buffer = this.audioBuffers.get(key);
+    if (!buffer) {
+      console.warn(`Audio buffer for ${key} not found (maybe not loaded yet)`);
+      return;
+    }
+
+    const source = this.audioContext.createBufferSource();
+    source.buffer = buffer;
+    source.connect(this.audioContext.destination);
+
+    source.onended = () => {
+      this.audioPlaying$.next(false);
+    };
+
     this.audioPlaying$.next(true);
+    source.start(0);
   }
 }

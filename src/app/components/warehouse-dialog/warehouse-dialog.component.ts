@@ -74,7 +74,6 @@ export class WarehouseDialogComponent implements OnInit {
 
   submit() {
     if (!this.form.valid) return;
-    console.log(this.form.value);
     this.dialogRef.close(this.form.value);
   }
   cancel() {

@@ -159,6 +159,7 @@ export class LikutScanService {
             if (typeof res === 'string') return resolve();
 
             this.barcodeDefinitions$.next(res.recordset);
+            console.log('Barcode Definitions:', this.barcodeDefinitions$.value);
 
             this.updateStorage({ barcodeDefinitions: res.recordset });
 
@@ -183,6 +184,7 @@ export class LikutScanService {
             if (typeof res === 'string') return resolve();
 
             this.barcodeToProducts$.next(res.recordset);
+            console.log('Barcode To Products:', this.barcodeToProducts$.value);
 
             this.updateStorage({ barcodeToProducts: res.recordset });
 
@@ -599,7 +601,7 @@ export class LikutScanService {
   }): LikutBarcodeScanItem {
     const { barcode, definition, barcodeToProduct, source } = payload;
     const { ProductId, RowID } = barcodeToProduct;
-    const { PackageSug, QtyDot, QtyLen, QtyLoc, PackQTY } = definition;
+    const { PackageSug, QtyDot, QtyLen, QtyLoc, PackQTY, PackQTYValue } = definition;
 
     let quantity = this.barcodeToQuantity({
       barcode,
@@ -611,8 +613,9 @@ export class LikutScanService {
       this.barcodeToQuantity({
         barcode,
         location: PackQTY,
-        length: 1,
-        dot: 1,
+        length: PackQTYValue || 1,
+        dot: 4,
+        noDot: true,
       }) || 1;
 
     if (barcodeToProduct.QTYDefault) {
@@ -829,13 +832,17 @@ export class LikutScanService {
     location?: number;
     length?: number;
     dot?: number;
+    noDot?: boolean;
   }): number | null {
-    const { barcode, location, length, dot } = payload;
+    const { barcode, location, length, dot, noDot } = payload;
     if (!barcode || location == null || !length || dot == null) return 0;
 
     const zeroBasedLocation = location - 1;
 
     const quantitySlice = barcode.slice(zeroBasedLocation, zeroBasedLocation + length);
+    if (noDot) {
+      return Number(quantitySlice);
+    }
 
     return Number(quantitySlice.slice(0, dot) + '.' + quantitySlice.slice(dot));
   }

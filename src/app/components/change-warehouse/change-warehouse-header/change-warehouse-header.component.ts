@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  inject,
+  Input,
+  Output,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TextService } from '@services/text.service';
@@ -21,5 +28,5 @@ export class ChangeWarehouseHeaderComponent {
   @Output() clearSearch = new EventEmitter<void>();
   @Output() openBarcodePopup = new EventEmitter<void>();
 
-  constructor(public textService: TextService) {}
+  public textService = inject(TextService);
 }
