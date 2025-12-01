@@ -2942,8 +2942,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
                 .subscribe(async (result) => {
                   if (!result) return resolve();
 
-                  const { definition, likutRow } = result;
-                  console.log(123);
+                  const { definition } = result;
                   this._audio.playAudio('scan-found');
                   const scanItem = this._likutScan.handleScanBarcodeCheckAndAddToHistory({
                     barcode: barcodeScan,
@@ -2993,7 +2992,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
           if (scanItem) {
             this._audio.playAudio('scan-found');
           }
-          console.log(scanItem);
 
           if (this._likut.hasLikutCheckTotalQuantity && scanItem && !this.isLikutMekabel) {
             console.log(12);
@@ -3066,28 +3064,27 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
               `האם להוסיף פריט ${relevantBarcodeDefinition.productWithBarcode.ProductId} - ${prod.Product_Name} למשימה?`
             );
             console.log(barcodeScan);
-            if (response) {
-              const qty = this._likutScan.barcodeToQuantity({
-                barcode: barcodeScan,
-                location: relevantBarcodeDefinition.definition.QtyLoc,
-                length: relevantBarcodeDefinition.definition.QtyLen,
-                dot: relevantBarcodeDefinition.definition.QtyDot,
-              });
-
-              if (qty < this.LIKUT_MIN_WEIGHT || qty > this.LIKUT_MAX_WEIGHT) {
-                this._audio.playAudio('scan-not-found');
-                const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(
-                  `משקל חורג מהתווך האם ברצונך להמשיך?`
-                );
-                if (!confirmation) {
-                  return;
-                }
-              }
-              this._audio.playAudio('scan-found');
-            }
             if (!response) {
               return;
             }
+
+            const qty = this._likutScan.barcodeToQuantity({
+              barcode: barcodeScan,
+              location: relevantBarcodeDefinition.definition.QtyLoc,
+              length: relevantBarcodeDefinition.definition.QtyLen,
+              dot: relevantBarcodeDefinition.definition.QtyDot,
+            });
+
+            if (qty < this.LIKUT_MIN_WEIGHT || qty > this.LIKUT_MAX_WEIGHT) {
+              this._audio.playAudio('scan-not-found');
+              const confirmation = await this._alert.customConfirmAlertWithoutBackdropClose(
+                `משקל חורג מהתווך האם ברצונך להמשיך?`
+              );
+              if (!confirmation) {
+                return;
+              }
+            }
+            this._audio.playAudio('scan-found');
 
             if (prod) {
               if (this.isLikutMekabel) {
