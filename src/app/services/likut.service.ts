@@ -1,4 +1,5 @@
 import { EventEmitter, inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { compress, decompress } from 'lz-string';
@@ -98,6 +99,7 @@ export class LikutService {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private fb = inject(FormBuilder);
+  private http = inject(HttpClient);
 
   likutWarehouseMove: ILikutWarehouseMove = {
     main: {
@@ -1287,5 +1289,11 @@ export class LikutService {
         rows: [],
       },
     };
+  }
+
+  public getSavedScans(teudaNum: string) {
+    return this.http.get(
+      `${this._ss.CustomerInformation.CustServer}/mobil/likut/subscantemp/${teudaNum}`
+    );
   }
 }
