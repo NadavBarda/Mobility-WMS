@@ -699,7 +699,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
 
     this.totalShownAndHandled$
       .pipe(
-        map((val) => val.packs && val.packs.ordered > 0 && val.packs.ordered === val.packs.handled),
+        map(
+          (val) =>
+            val.packs &&
+            val.packs.ordered > 0 &&
+            val.packs.ordered === val.packs.handled &&
+            !this._ss.CustomerInformation.Likut_DisableFinishPopup
+        ),
         distinctUntilChanged(),
         filter(Boolean),
         takeUntil(this.destroy$)

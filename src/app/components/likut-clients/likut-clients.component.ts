@@ -1832,6 +1832,12 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
         }
       }
 
+      // Object.values(task.teudot).forEach((teuda) => {
+      //   this._likut.getSavedScans(teuda.TeudaNum).subscribe((res) => {
+      //     console.log(res);
+      //   });
+      // });
+
       const teudanums = Object.keys(task.teudot);
 
       const likutSub = await this.getOneTaskFromLikutSub(teudanums);

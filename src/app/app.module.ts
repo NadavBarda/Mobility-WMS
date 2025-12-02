@@ -231,6 +231,7 @@ import { OrderHeaderComponent } from './components/likut/order-header/order-head
 import { ProductSearchPopupComponent } from './components/likut/product-search-popup/product-search-popup.component';
 import { WarehouseFinishComponent } from './features/change-warehouse/components/warehouse-finish/warehouse-finish.component';
 import { ChangeWarehouseHeaderComponent } from '@components/change-warehouse/change-warehouse-header/change-warehouse-header.component';
+import { LikutCompletionPopupComponent } from './components/likut-task/likut-completion-popup/likut-completion-popup.component';
 
 @NgModule({
   declarations: [
@@ -469,6 +470,7 @@ import { ChangeWarehouseHeaderComponent } from '@components/change-warehouse/cha
     MenuButtonComponent,
     WarehouseFinishComponent,
     ChangeWarehouseHeaderComponent,
+    LikutCompletionPopupComponent,
   ],
   providers: [
     {
