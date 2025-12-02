@@ -1,0 +1,14 @@
+<div class="popup-container">
+  <div class="overlay" (click)="onClose(false)"></div>
+  <div class="popup-content">
+    <div class="close-btn" (click)="onClose(false)">✕</div>
+
+    <div class="popup-body">
+      <h2 class="popup-title">הזמנה לוקטה במלואה האם ברצונך לסיים</h2>
+      <div class="popup-actions">
+        <button class="btn btn-cancel" (click)="onClose(false)">בטל</button>
+        <button class="btn btn-finish" (click)="onClose(true)">סיים</button>
+      </div>
+    </div>
+  </div>
+</div>
