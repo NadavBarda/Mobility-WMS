@@ -57,6 +57,7 @@ import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_IS
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { LikutScanService } from '@services/likut-scan.service';
+import { LikutSaveService } from '../../features/likut/services/likut-save.service';
 
 type TruckDistributionOpened = {
   sub: TruckDistributionSubSQL[];
@@ -80,6 +81,7 @@ type LikutFinishForm = FormGroup<{
 })
 export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
   _likutScan = inject(LikutScanService);
+  private _likutSave = inject(LikutSaveService);
   private _online = inject(OnlineStatusService);
   private _alert = inject(AlertService);
   constructor(
@@ -538,6 +540,28 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   handleSaveButton() {
+    if (this.isLikut) {
+      this._likutSave.save().subscribe({
+        next: () => {
+          this.orderProcess = true;
+          setTimeout(() => {
+            this.orderProcess = false;
+            this.backToLikutClients();
+          }, 2000);
+        },
+        error: (err) => {
+          console.error(err);
+          alert(this._text.store.couldntPatch);
+        },
+      });
+      return;
+    }
+
+    if (!this.isTruckDistribution || this.shouldShowPDFPopup$.value) {
+      this.BackToProducts();
+      return;
+    }
+
     if (!this.isTruckDistribution || this.shouldShowPDFPopup$.value) {
       this.BackToProducts();
       return;

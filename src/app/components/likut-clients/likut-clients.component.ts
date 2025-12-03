@@ -300,12 +300,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     if (!localStorage.getItem('UserName') && !localStorage.getItem('AgentId'))
       this._router.navigate(['login']);
 
-    console.log('before ls check', performance.now());
-
     if (localStorage.getItem('Updating') === null) {
-      // if (this.isTruckDistribution) {
-
-      // } else {
       const ls5 = localStorage.getItem('AllProducts');
 
       if (ls5 !== null) {
@@ -349,9 +344,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
         this.onlyDocnum$.next(true);
       }
       this.Admin = this._truckLoading.Admin.toLowerCase();
-      // updateTasks.pipe(takeUntil(this.destroy$)).subscribe(async () => {
-      // 	await this.updateTruckDistributionTasks();
-      // });
     }
 
     if (localStorage.getItem('ManualUpdate') !== null) {
@@ -651,22 +643,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
         }, 300);
       }
     } else {
-      console.log('else');
       this._alert.handleAlertLogic(msgTypeTypes.afterUpdateLocal);
-
-      // if (environment.development) {
-      // 	const db = await this._indexedDB.getTruckDistributionDB();
-
-      // 	if ('PODSub' in db) {
-      // 		const canceled = db.PODSub.filter(sub => sub.PODStatus === '2');
-      // 		console.log({ canceled });
-      // 	}
-      // }
 
       this._style.handleInit();
 
       try {
-        console.log('try');
         await this.handleUpdateProducts();
       } catch (err) {
         console.log('alert ' + this._text.store.taskConnectionError);
@@ -996,8 +977,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
         return p;
       }, {})
     );
-    console.log(this.allTeudotNewRouteObject$.value);
-
     if (this._likut.isMelaketAgentAndCanFilterAllTasks) {
       this._likut.filters$.next(getOnlyDistinctValues(this.allTeudotNewRoute, 'Filter'));
     }
@@ -1364,7 +1343,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
       }
 
       if (this._likut.isLikutAppActiveWithAlternateRoutes$.value) {
-        console.log(values);
         this.allTeudotNewRouteTeudotDisplay$.next(
           values.filter((cl) => {
             return cl.totalRow;
@@ -1749,7 +1727,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
       | LikutMekabelDisplay,
     mode: SubAppModes
   ) {
-    console.log(mode);
     if (mode === 'likut') {
       if (!this._likut.isLikutAppActiveWithAlternateRoutes$.value)
         throw 'New Routes likut app isnt active, did you mean to do this?';
@@ -1831,12 +1808,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
           return;
         }
       }
-
-      // Object.values(task.teudot).forEach((teuda) => {
-      //   this._likut.getSavedScans(teuda.TeudaNum).subscribe((res) => {
-      //     console.log(res);
-      //   });
-      // });
 
       const teudanums = Object.keys(task.teudot);
 
