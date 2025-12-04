@@ -82,7 +82,7 @@ type LikutFinishForm = FormGroup<{
 })
 export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
   _likutScan = inject(LikutScanService);
-  private _likutSave = inject(LikutSaveService);
+  public likutSaveService = inject(LikutSaveService);
   private _online = inject(OnlineStatusService);
   private _alert = inject(AlertService);
   constructor(
@@ -541,7 +541,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
   handleSaveButton() {
     if (this.isLikut) {
-      this._likutSave.save().subscribe({
+      this.likutSaveService.save().subscribe({
         next: (status) => {
           switch (status) {
             case LikutSaveStatus.success:

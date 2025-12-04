@@ -22,7 +22,7 @@ export class LikutSaveService {
   private http = inject(HttpClient);
   private _ss = inject(StoreService);
   private scanService = inject(LikutScanService);
-  private hasSaveFeature = true;
+  public hasSaveFeature = true;
 
   private _likut = inject(LikutService);
 
@@ -39,16 +39,12 @@ export class LikutSaveService {
     }
 
     const body = this.buildSavePayload();
+    const url = `${this._ss.CustomerInformation.CustServer}/mobil/likut/save-task-as-melaket-scans-table`;
 
-    return this.http
-      .post(
-        `${this._ss.CustomerInformation.CustServer}/mobil/likut/save-task-as-melaket-scans-table`,
-        body
-      )
-      .pipe(
-        map(() => LikutSaveStatus.success),
-        catchError(() => of(LikutSaveStatus.failed))
-      );
+    return this.http.post(url, body).pipe(
+      map(() => LikutSaveStatus.success),
+      catchError(() => of(LikutSaveStatus.failed))
+    );
   }
 
   private buildSavePayload() {

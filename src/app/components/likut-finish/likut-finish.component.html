@@ -256,7 +256,11 @@
                   </div>
                 </div>
                 <div class="flex gap justify-align-center">
-                  <button class="order-step__block-button" (click)="handleSaveButton()">
+                  <button
+                    *ngIf="likutSaveService.hasSaveFeature"
+                    class="order-step__block-button"
+                    (click)="handleSaveButton()"
+                  >
                     {{ _text.store.save }}
                   </button>
                   <button
