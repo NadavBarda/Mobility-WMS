@@ -850,3 +850,9 @@ export type LikutSavedScanResultPayload = {
   query: string;
   recordset: LikutSavedScanResult[];
 };
+
+export enum LikutSaveStatus {
+  notSupported,
+  failed,
+  success,
+}

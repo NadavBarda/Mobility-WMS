@@ -31,6 +31,7 @@ import {
   LikutFinishNewRoutesPossibleEndpointsMode,
   LikutKabalaStatus,
   LikutMekabelFinishBody,
+  LikutSaveStatus,
   LikutStatus,
   LStatuses,
   LStatusesDict,
@@ -535,19 +536,28 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
       this.BackToProducts();
       return;
     }
-
     this.handleSaveButton();
   }
 
   handleSaveButton() {
     if (this.isLikut) {
       this._likutSave.save().subscribe({
-        next: () => {
-          this.orderProcess = true;
-          setTimeout(() => {
-            this.orderProcess = false;
-            this.backToLikutClients();
-          }, 2000);
+        next: (status) => {
+          switch (status) {
+            case LikutSaveStatus.success:
+              this.orderProcess = true;
+              setTimeout(() => {
+                this.orderProcess = false;
+                this.backToLikutClients();
+              }, 2000);
+              break;
+            case LikutSaveStatus.notSupported:
+              alert('אין אפשרות לשמור משימה זו');
+              break;
+            case LikutSaveStatus.failed:
+              alert('שגיאה בשמירת משימה זו');
+              break;
+          }
         },
         error: (err) => {
           console.error(err);
