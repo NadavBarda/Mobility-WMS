@@ -1290,10 +1290,4 @@ export class LikutService {
       },
     };
   }
-
-  public getSavedScans(teudaNum: string) {
-    return this.http.get(
-      `${this._ss.CustomerInformation.CustServer}/mobil/likut/subscantemp/${teudaNum}`
-    );
-  }
 }

@@ -113,6 +113,7 @@ export type LikutMekabelDisplay = {
 };
 
 import { AudioService } from '@services/audio.service';
+import { LikutSaveService } from '../../features/likut/services/likut-save.service';
 
 @Component({
   selector: 'app-likut-task',
@@ -124,6 +125,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   _likutScan = inject(LikutScanService);
   private _online = inject(OnlineStatusService);
   private _audio = inject(AudioService);
+  private _likutSave = inject(LikutSaveService);
   constructor(
     public _ss: StoreService,
     private _router: Router,
@@ -558,7 +560,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     map(([handled, ordered]) => ({ handled, ordered }))
   );
 
-  // readonly totalShownAndHandled$ = combineLatest([this.totalShown$, this.totalHandledDisplay$]).pipe(map(([shown, handled]) => ({ shown, handled })));
   readonly totalShownAndHandled$ = combineLatest([
     combineLatest([this.totalShown$, this.totalHandledDisplay$]),
     this.totalPacks$,
@@ -568,7 +569,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   async ngOnInit() {
     let products: any = localStorage.getItem('AllProducts') || '';
     products = JSON.parse(decompress(products)) as Product2[] | '';
-    console.log(products);
 
     if (!products || !this.Admin) {
       try {
@@ -634,11 +634,9 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
         ? 'likutMekabel'
         : 'likutNewRoutes';
       this.populateCheckboxState(mode);
-    }
 
-    // if (this.isTruckDistribution) {
-    // 	this.getOrSetDisplayTask('get');
-    // }
+      this.handleFetchSavedScans();
+    }
 
     this.populateValidQuantitiesState();
 
@@ -714,6 +712,14 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
         this.isCompletionPopupShown$.next(true);
         this._audio.playAudio('scan-not-found');
       });
+  }
+  handleFetchSavedScans() {
+    if (!this.isLikutMekabel) {
+      const task = this._likut.likutOpenedNewRoutesState.task;
+      Object.values(task.teudot).forEach((teuda) => {
+        this._likutSave.fetchSavedScans(teuda.TeudaNum);
+      });
+    }
   }
 
   openDialog(currentTask, isSurface: boolean) {

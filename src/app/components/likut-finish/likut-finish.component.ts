@@ -31,6 +31,7 @@ import {
   LikutFinishNewRoutesPossibleEndpointsMode,
   LikutKabalaStatus,
   LikutMekabelFinishBody,
+  LikutSaveStatus,
   LikutStatus,
   LStatuses,
   LStatusesDict,
@@ -57,6 +58,7 @@ import { translateDateForSQLServer } from 'src/app/Utility/date_functions/SQL_IS
 import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { LikutScanService } from '@services/likut-scan.service';
+import { LikutSaveService } from '../../features/likut/services/likut-save.service';
 
 type TruckDistributionOpened = {
   sub: TruckDistributionSubSQL[];
@@ -80,6 +82,7 @@ type LikutFinishForm = FormGroup<{
 })
 export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
   _likutScan = inject(LikutScanService);
+  public likutSaveService = inject(LikutSaveService);
   private _online = inject(OnlineStatusService);
   private _alert = inject(AlertService);
   constructor(
@@ -533,11 +536,42 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
       this.BackToProducts();
       return;
     }
-
     this.handleSaveButton();
   }
 
   handleSaveButton() {
+    if (this.isLikut) {
+      this.likutSaveService.save().subscribe({
+        next: (status) => {
+          switch (status) {
+            case LikutSaveStatus.success:
+              this.orderProcess = true;
+              setTimeout(() => {
+                this.orderProcess = false;
+                this.backToLikutClients();
+              }, 2000);
+              break;
+            case LikutSaveStatus.notSupported:
+              alert('אין אפשרות לשמור משימה זו');
+              break;
+            case LikutSaveStatus.failed:
+              alert('שגיאה בשמירת משימה זו');
+              break;
+          }
+        },
+        error: (err) => {
+          console.error(err);
+          alert(this._text.store.couldntPatch);
+        },
+      });
+      return;
+    }
+
+    if (!this.isTruckDistribution || this.shouldShowPDFPopup$.value) {
+      this.BackToProducts();
+      return;
+    }
+
     if (!this.isTruckDistribution || this.shouldShowPDFPopup$.value) {
       this.BackToProducts();
       return;

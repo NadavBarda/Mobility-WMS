@@ -827,3 +827,32 @@ export interface OrderSummaryPair {
   key: string;
   value: string | number;
 }
+
+export type LikutSavedScanResult = {
+  DocId: string;
+  RowId: string;
+  ProductId: string;
+  ScanNum: number;
+  ScanTime: string;
+  QTY: number;
+  Tokef: string | null;
+  PackID: number | null;
+  PackQTY: number;
+  PackageSug: number | null;
+  Count: number;
+  Eitur: string | null;
+};
+
+export type LikutSavedScanResultPayload = {
+  finalQuery: string;
+  output: any;
+  parameters: any[];
+  query: string;
+  recordset: LikutSavedScanResult[];
+};
+
+export enum LikutSaveStatus {
+  notSupported,
+  failed,
+  success,
+}

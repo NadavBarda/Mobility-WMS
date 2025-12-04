@@ -96,6 +96,16 @@ export class LikutScanService {
     )
   );
 
+  setSavedScans(savedScansMap: Map<string, LikutBarcodeScanItem[]>) {
+    const newScans: LikutBarcodeScanItem[] = [];
+    savedScansMap.forEach((scans) => {
+      newScans.push(...scans);
+    });
+
+    const currentScans = this.likutBarcodeScans$.value;
+    this.likutBarcodeScans$.next([...currentScans, ...newScans]);
+  }
+
   productScanMap$: Observable<Record<string, LikutBarcodeScanItem[]>> =
     this.likutBarcodeScans$.pipe(
       map((scans) => {
