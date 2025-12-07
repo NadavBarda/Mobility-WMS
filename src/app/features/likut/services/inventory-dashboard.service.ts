@@ -15,11 +15,11 @@ export class InventoryDashboardService {
   public filteredItems$ = new BehaviorSubject<InventoryItem[]>([]);
 
   columnNames: any[] = [
-    { title: 'מק״ט', field: 'id', width: 100, headerFilter: 'input' },
-    { title: 'שם פריט', field: 'name', width: 200, headerFilter: 'input' },
+    { title: 'מק״ט', field: 'id', width: 100 },
+    { title: 'שם פריט', field: 'name', width: 200 },
     { title: 'אריזות', field: 'packageQty', width: 150 },
     { title: 'כמות', field: 'qty', width: 100 },
-    { title: 'תוקף', field: 'tokef', width: 150, headerFilter: 'input' },
+    { title: 'תוקף', field: 'tokef', width: 150 },
   ];
 
   constructor() {}

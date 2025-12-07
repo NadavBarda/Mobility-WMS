@@ -1,34 +1,73 @@
-import { Component, Input, OnChanges, ViewChild, ElementRef } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnChanges,
+  OnDestroy,
+  AfterViewInit,
+  ViewChild,
+  ElementRef,
+  SimpleChanges,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Tabulator } from 'tabulator-tables';
+import { TabulatorFull as Tabulator, ColumnDefinition } from 'tabulator-tables';
 
 @Component({
   selector: 'app-tabulator-table',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './tabulator-table.component.html',
+  template: `<div #tableDiv></div>`,
   styleUrls: ['./tabulator-table.component.scss'],
 })
-export class TabulatorTableComponent<T> implements OnChanges {
-  @Input() tableData: T[] = [];
-  @Input() columnNames: any[] = [];
+export class TabulatorTableComponent implements OnChanges, AfterViewInit, OnDestroy {
+  @Input() tableData: any[] = [];
+  @Input() columnNames: ColumnDefinition[] = [];
   @Input() height: string = '500px';
 
-  tab = document.createElement('div');
+  // Direct access to the DIV
+  @ViewChild('tableDiv') tableDiv!: ElementRef;
 
-  ngOnChanges(): void {
+  private tabulatorInstance: Tabulator | null = null;
+
+  ngAfterViewInit(): void {
     this.drawTable();
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (this.tabulatorInstance && changes['tableData']) {
+      this.tabulatorInstance.replaceData(this.tableData);
+    }
+  }
+  ngOnDestroy(): void {
+    this.tabulatorInstance?.destroy();
+  }
+
   private drawTable(): void {
-    new Tabulator(this.tab, {
+    const columnsWithFormatting = this.enhanceColumnsWithRTL(this.columnNames);
+
+    this.tabulatorInstance = new Tabulator(this.tableDiv.nativeElement, {
       data: this.tableData,
-      reactiveData: true,
-      columns: this.columnNames,
-      layout: 'fitData',
+      columns: columnsWithFormatting,
+      layout: 'fitDataStretch',
       height: this.height,
       textDirection: 'rtl',
+      reactiveData: false,
+      renderVertical: 'virtual',
+      renderVerticalBuffer: 200,
     });
-    document.getElementById('my-tabular-table').appendChild(this.tab);
+  }
+
+  private enhanceColumnsWithRTL(cols: ColumnDefinition[]): ColumnDefinition[] {
+    return cols.map((col) => {
+      if (!col.formatter) {
+        col.formatter = (cell) => {
+          const val = cell.getValue();
+          if (typeof val === 'number' && val < 0) {
+            return '\u200E' + val;
+          }
+          return val;
+        };
+      }
+      return col;
+    });
   }
 }

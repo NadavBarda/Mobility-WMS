@@ -4,11 +4,17 @@ import { InventoryDashboardHeaderComponent } from './inventory-dashboard-header/
 import { HttpService } from 'src/app/shared/services/http.service';
 import { InventoryDashboardService } from '../../services/inventory-dashboard.service';
 import { TabulatorTableComponent } from '../../../../shared/components/tabulator-table/tabulator-table.component';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 @Component({
   selector: 'app-inventory-dashboard',
   standalone: true,
-  imports: [CommonModule, InventoryDashboardHeaderComponent, TabulatorTableComponent],
+  imports: [
+    CommonModule,
+    InventoryDashboardHeaderComponent,
+    TabulatorTableComponent,
+    MatProgressSpinnerModule,
+  ],
   templateUrl: './inventory-dashboard.component.html',
   styleUrls: ['./inventory-dashboard.component.scss'],
 })
