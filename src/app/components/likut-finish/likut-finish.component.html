@@ -336,7 +336,6 @@
   </div>
 </div>
 <div class="pdf-wrapper" *ngIf="shouldShowPDFPopup$ | async">
-  <!-- <canvas style="border: 1px black solid; background-color: #fff" *ngIf="shouldShow" id="signature"></canvas> -->
   <app-canvas-popup
     (signatureFinalizedEvent)="updateSignatureState({ signed: true, dataURL: $event })"
     [alreadyHaveSigned]="(signatureState$ | async).signed"

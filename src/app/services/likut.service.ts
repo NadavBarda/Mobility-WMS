@@ -201,6 +201,8 @@ export class LikutService {
 
   canSeeLikutVeterinaryReport = false;
 
+  canSeeInventory = false;
+
   canSeeMove = false;
 
   canSeeTeudaPrice = false;
@@ -404,6 +406,7 @@ export class LikutService {
     this.canSeeLikutScanBarcodeDefinitionManagement ||= reportsSplit.includes('13');
     this.canSeeLikutScanBarcodeProductsManagement ||= reportsSplit.includes('13');
     this.canSeeLikutVeterinaryReport ||= reportsSplit.includes('14');
+    this.canSeeInventory ||= reportsSplit.includes('15');
 
     // if (environment.development) {
     // 	this.canSeeLikutScanBarcodeProductsManagement = true;
