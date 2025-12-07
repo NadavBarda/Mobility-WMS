@@ -1,5 +1,29 @@
-<header class="header">
-  <div class="header-content">
-    <h1>Inventory Dashboard</h1>
+<div class="header-container">
+  <div class="top-row">
+    <button class="back-button" (click)="goBack()">
+      <img src="/assets/images/header/back-arrow.svg" alt="Back" />
+    </button>
+    <h1 class="title">מלאי</h1>
+    <button class="excel-button" (click)="exportExcel()">
+      <img src="/assets/images/excel-download-color.png" alt="Excel" />
+    </button>
   </div>
-</header>
+
+  <div class="search-row">
+    <div class="search-container">
+      <input
+        type="text"
+        placeholder="חפש"
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="onSearchChange()"
+      />
+      <button class="clear-button" (click)="clearSearch()">
+        <img src="/assets/images/close-icon.svg" alt="clear" />
+      </button>
+    </div>
+  </div>
+
+  <div class="info-row">
+    <span>מציג ( {{ inventoryDashboardService.filteredItems$.value.length }} ) פריטים</span>
+  </div>
+</div>

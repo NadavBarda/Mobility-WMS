@@ -1,2 +1,7 @@
 <app-inventory-dashboard-header></app-inventory-dashboard-header>
-<p>inventory-dashboard works!</p>
+<div *ngIf="!(httpService.loading$ | async)" class="table-container">
+  <app-tabulator-table
+    [tableData]="inventoryDashboardService.filteredItems$ | async"
+    [columnNames]="inventoryDashboardService.columnNames"
+  ></app-tabulator-table>
+</div>

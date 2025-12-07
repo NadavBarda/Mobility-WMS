@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Tabulator } from 'tabulator-tables';
 
@@ -12,7 +12,7 @@ import { Tabulator } from 'tabulator-tables';
 export class TabulatorTableComponent<T> implements OnChanges {
   @Input() tableData: T[] = [];
   @Input() columnNames: any[] = [];
-  @Input() height: string = '311px';
+  @Input() height: string = '500px';
 
   tab = document.createElement('div');
 
@@ -27,6 +27,7 @@ export class TabulatorTableComponent<T> implements OnChanges {
       columns: this.columnNames,
       layout: 'fitData',
       height: this.height,
+      textDirection: 'rtl',
     });
     document.getElementById('my-tabular-table').appendChild(this.tab);
   }
