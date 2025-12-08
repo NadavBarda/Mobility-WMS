@@ -210,7 +210,7 @@ export type LikutConcentratedLine = {
 export const LStatusesDict = {
   regular: '0',
   manuallyAdded: '5',
-  invisible: '1',
+  invisible: '6',
 } as const;
 export type LStatuses = typeof LStatusesDict[keyof typeof LStatusesDict];
 
@@ -237,7 +237,7 @@ type LikutFromLikutMain = {
   addedProducts?: boolean;
 };
 
-export type LikutDisplayMain = LikutDisplayBase & LikutFromLikutMain;
+export type LikutDisplayMain = LikutDisplayBase & LikutFromLikutMain & { CC?: string };
 
 export const LIKUT_ROUTES = [
   'clients',

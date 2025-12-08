@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { InventoryItem, InventoryItemResponse } from '@interfaces/likut/likut-inventory';
 import { HttpService } from 'src/app/shared/services/http.service';
-import { BehaviorSubject, map } from 'rxjs';
+import { BehaviorSubject, finalize, map } from 'rxjs';
 import { ExcelService } from '@services/excel.service';
 
 @Injectable({
@@ -26,14 +26,23 @@ export class InventoryDashboardService {
 
   loadInventory() {
     this.httpService.loading$.next(true);
-    this.httpService
-      .get<InventoryItemResponse>('/mobil/likut/inventory')
-      .pipe(map((response) => this.mapToInventoryItems(response.recordset)))
-      .subscribe((items) => {
-        this.inventoryItems = items;
-        this.filteredItems$.next(items);
-        this.httpService.loading$.next(false);
+    this.fetchInventoryData()
+      .pipe(finalize(() => this.httpService.loading$.next(false)))
+      .subscribe({
+        next: (items) => this.updateState(items),
+        error: (err) => console.error('Failed to load inventory', err),
       });
+  }
+
+  private fetchInventoryData() {
+    return this.httpService
+      .get<InventoryItemResponse>('/mobil/likut/inventory')
+      .pipe(map((response) => this.mapToInventoryItems(response.recordset)));
+  }
+
+  private updateState(items: InventoryItem[]) {
+    this.inventoryItems = items;
+    this.filteredItems$.next(items);
   }
 
   search(term: string) {
@@ -79,7 +88,8 @@ export class InventoryDashboardService {
   }
 
   private getExcelData() {
-    return this.inventoryItems.map((item) => {
+    const sourceData = this.filteredItems$.value;
+    return sourceData.map((item) => {
       const newItem: any = {};
       this.columnNames.forEach((col) => {
         newItem[col.title] = item[col.field as keyof InventoryItem];
