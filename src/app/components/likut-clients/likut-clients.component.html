@@ -149,7 +149,7 @@
                   >
                     <div class="shop__card-title">
                       <div class="shop__card-title-text">
-                        {{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}
+                        {{ ac.clientName + (ac.clientid ? " - " + ac.clientid : "") }}
                       </div>
                       <!-- <div class="shop__card-title-text">{{ (ac.address ? ac.address : '') + (ac.city ? ', ' + ac.city : '') }}</div> -->
                     </div>
@@ -167,7 +167,7 @@
                     </div>
                   </div>
                   <span class="text-over" *ngIf="ac.status | taskTextVisibility : Admin">{{
-                    ac.status | taskText : 'likut'
+                    ac.status | taskText : "likut"
                   }}</span>
                 </div>
               </ng-container>
@@ -185,10 +185,10 @@
                     'unmatched-quantities': ac.unmatchedQuantities,
                     'with-added-products': ac.addedProducts
                   }"
-                  [ngStyle]="{ '--color': ac.CC }"
                   (click)="handleClicked(ac, 'likut')"
                   (keydown.enter)="handleClicked(ac, 'likut')"
                   tabindex="0"
+                  [ngStyle]="{ backgroundColor: ac.CC }"
                 >
                   <div
                     class="shop__card-block"
@@ -196,9 +196,8 @@
                   >
                     <div class="shop__card-title">
                       <div class="shop__card-title-text">
-                        {{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}
+                        {{ ac.clientName + (ac.clientid ? " - " + ac.clientid : "") }}
                       </div>
-                      <!-- <div class="shop__card-title-text">{{ (ac.address ? ac.address : '') + (ac.city ? ', ' + ac.city : '') }}</div> -->
                     </div>
                     <div class="shop__card-info">
                       <div class="shop__card-info-block">
@@ -216,7 +215,7 @@
                     </div>
                   </div>
                   <span class="text-over" *ngIf="ac.status | taskTextVisibility : Admin">{{
-                    ac.status | taskText : 'likut'
+                    ac.status | taskText : "likut"
                   }}</span>
                 </div>
               </ng-template>
@@ -240,7 +239,7 @@
                 >
                   <div class="shop__card-title">
                     <div class="shop__card-title-text">
-                      {{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}
+                      {{ ac.clientName + (ac.clientid ? " - " + ac.clientid : "") }}
                     </div>
                     <div class="shop__card-title-text">{{ ac.address }}</div>
                   </div>
@@ -260,7 +259,7 @@
                   </div>
                 </div>
                 <span class="text-over" *ngIf="ac.status | taskTextVisibility : Admin">{{
-                  ac.status | taskText : 'truck-loading'
+                  ac.status | taskText : "truck-loading"
                 }}</span>
               </div>
             </ng-container>
@@ -295,7 +294,7 @@
                       class="bold text-overflow"
                       style="text-align: center; min-height: 1.6em; max-height: 2em"
                     >
-                      {{ ac.clientName + (ac.clientid ? ' - ' + ac.clientid : '') }}
+                      {{ ac.clientName + (ac.clientid ? " - " + ac.clientid : "") }}
                     </div>
                     <div class="flex justify-between rtl">
                       <div class="shop__card-info justify-align-center">
@@ -383,9 +382,9 @@
                     >{{
                       ac.status
                         | taskText
-                          : 'truck-distribution'
+                          : "truck-distribution"
                           : !!savedOrders[
-                              ac.clientid + ac.status + ac.address + ac.date + (ac.groupB || '')
+                              ac.clientid + ac.status + ac.address + ac.date + (ac.groupB || "")
                             ]
                     }}</span
                   >
@@ -503,7 +502,7 @@
                   <td>
                     {{
                       order.main.clientName +
-                        (order.main.clientid ? ' - ' + order.main.clientid : '')
+                        (order.main.clientid ? " - " + order.main.clientid : "")
                     }}
                   </td>
                   <td *ngIf="isSendingAnyOrders$ | async">{{ order | taskSendingStatus }}</td>

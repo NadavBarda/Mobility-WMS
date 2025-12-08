@@ -21,6 +21,7 @@ import {
   Subject,
   take,
   takeUntil,
+  tap,
   throwError,
 } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
@@ -157,7 +158,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
       return allTeudotNewRoute.filter(
         (teuda) => filters.filter((filter) => teuda.filter?.includes(filter)).length
       );
-    })
+    }),
+    tap((list) => console.log('allTeudotNewRouteTeudotDisplayWithFitlers$', list))
   );
 
   allTruckLoadingTeudot: TruckLoadingMainSQL[] = [];
@@ -1318,6 +1320,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
           address,
           city,
           quantitiesMatch: quantitiesMatch ?? 0,
+          CC: innerValues[0].Color,
         };
         if (innerValues.filter((teuda) => teuda.Filter)) {
           finalValues.filter = innerValues.map((teuda) => teuda.Filter);
