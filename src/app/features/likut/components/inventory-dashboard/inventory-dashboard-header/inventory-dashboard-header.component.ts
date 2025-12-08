@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { InventoryDashboardService } from '../../../services/inventory-dashboard.service';
@@ -11,17 +11,17 @@ import { InventoryDashboardService } from '../../../services/inventory-dashboard
   styleUrls: ['./inventory-dashboard-header.component.scss'],
 })
 export class InventoryDashboardHeaderComponent {
-  exportExcel() {
-    this.inventoryDashboardService.exportExcel();
-  }
   private location = inject(Location);
   public inventoryDashboardService = inject(InventoryDashboardService);
 
   searchTerm: string = '';
+  filteredItems$ = this.inventoryDashboardService.filteredItems$;
 
+  exportExcel() {
+    this.inventoryDashboardService.exportExcel();
+  }
   onSearchChange() {
-    this.searchTerm = this.searchTerm.trim();
-    this.inventoryDashboardService.search(this.searchTerm);
+    this.inventoryDashboardService.search(this.searchTerm.trim());
   }
 
   goBack() {
@@ -29,9 +29,6 @@ export class InventoryDashboardHeaderComponent {
   }
 
   clearSearch() {
-    if (this.searchTerm === '') {
-      return;
-    }
     this.searchTerm = '';
     this.onSearchChange();
   }

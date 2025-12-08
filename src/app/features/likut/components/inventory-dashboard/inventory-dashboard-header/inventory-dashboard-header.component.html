@@ -24,6 +24,6 @@
   </div>
 
   <div class="info-row">
-    <span>מציג ( {{ inventoryDashboardService.filteredItems$.value.length }} ) פריטים</span>
+    <span>מציג ( {{ (filteredItems$ | async)?.length || 0 }} ) פריטים</span>
   </div>
 </div>
