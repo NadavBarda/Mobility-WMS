@@ -5,12 +5,28 @@
     (click)="service.onClientClick(client)"
   >
     <div class="client-card__content">
-      <div class="client-card__title">{{ client.name }} - {{ client.id }}</div>
+      <div class="client-card__title">{{ client.MoveNum }} - {{ client.ID }}</div>
 
       <div class="client-card__info">
         <span>שורות:</span>
-        <strong>{{ client.lines }}</strong>
+        <strong>{{ client.Count }}</strong>
       </div>
     </div>
   </div>
 </div>
+
+<!-- 
+
+{
+  "ID": 3,
+  "MoveNum": "1764246135906000604",
+  "DocType": 56,
+  "MoveCreateDate": "2025-11-27T14:23:01.997Z",
+  "UserID": "604",
+  "WarehouseID": "a",
+  "Status": "2",
+  "PrintStatus": null,
+  "Count": -1,
+  "ClientId": ""
+}
+-->

@@ -1,9 +1,11 @@
 <div class="main-content" [class.main-content_active]="storeService.burgerMenu">
   <app-change-warehouse-client-header></app-change-warehouse-client-header>
 
-  <!-- Filters/Action Bar -->
   <div class="actions-bar">
-    <div class="action-pill" (click)="onReceiveToWarehouse()">קבלה למחסן</div>
+    <div class="action-pill" (click)="openWarehousePopup()">העברה חדשה</div>
+    <div class="date-pill">
+      {{ currentDate }}
+    </div>
   </div>
 
   <app-change-warehouse-client-list></app-change-warehouse-client-list>

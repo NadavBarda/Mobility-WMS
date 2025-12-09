@@ -1,27 +1,29 @@
 import { inject, Injectable } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
+import {
+  WarehouseClient,
+  WarehouseClientResponse,
+} from '@interfaces/likut/change-warehouse-client';
 import { BehaviorSubject, combineLatest, map, startWith } from 'rxjs';
-
-export interface Client {
-  name: string;
-  id: string;
-  lines: number;
-}
+import { HttpService } from 'src/app/shared/services/http.service';
 
 @Injectable()
 export class ChangeWarehouseClientService {
   private router = inject(Router);
+  private httpService = inject(HttpService);
 
   searchControl = new FormControl('');
 
-  // Dummy data to match the image requirements
-  private clients: Client[] = [
-    { name: 'Client1 Name', id: 'Client1', lines: 5 },
-    // Add more dummy data if needed
-  ];
+  private clients$ = new BehaviorSubject<WarehouseClient[]>([]);
 
-  private clients$ = new BehaviorSubject<Client[]>(this.clients);
+  public fetchClient() {
+    this.httpService
+      .get<WarehouseClientResponse>('/mobil/likut/get-all-for-wmove')
+      .subscribe((res) => {
+        this.clients$.next(res.recordset);
+      });
+  }
 
   filteredClients$ = combineLatest([
     this.clients$,
@@ -30,10 +32,7 @@ export class ChangeWarehouseClientService {
     map(([clients, search]) => {
       if (!search) return clients;
       const lowerSearch = search.toLowerCase();
-      return clients.filter(
-        (c) =>
-          c.name.toLowerCase().includes(lowerSearch) || c.id.toLowerCase().includes(lowerSearch)
-      );
+      return clients.filter((c) => c.WarehouseID.toLowerCase().includes(lowerSearch));
     })
   );
 
@@ -47,7 +46,7 @@ export class ChangeWarehouseClientService {
     this.searchControl.setValue('');
   }
 
-  onClientClick(client: Client) {
+  onClientClick(client: WarehouseClient) {
     console.log('Client clicked:', client);
   }
 

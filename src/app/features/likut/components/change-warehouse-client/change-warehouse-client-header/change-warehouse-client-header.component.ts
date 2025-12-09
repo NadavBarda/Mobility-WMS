@@ -15,11 +15,4 @@ import { StoreService } from 'src/app/services/store.service';
 export class ChangeWarehouseClientHeaderComponent {
   public service = inject(ChangeWarehouseClientService);
   public storeService = inject(StoreService);
-
-  currentDate: string = new Intl.DateTimeFormat('he-IL', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'numeric',
-    year: 'numeric',
-  }).format(new Date());
 }
