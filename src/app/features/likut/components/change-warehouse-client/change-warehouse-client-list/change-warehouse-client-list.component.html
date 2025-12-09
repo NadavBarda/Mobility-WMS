@@ -5,12 +5,10 @@
     (click)="service.onClientClick(client)"
   >
     <div class="client-card__content">
-      <div class="client-card__title">{{ client.MoveNum }} - {{ client.ID }}</div>
-
-      <div class="client-card__info">
-        <span>שורות:</span>
-        <strong>{{ client.Count }}</strong>
+      <div class="card-meta-data">
+        <p>{{ client.MoveCreateDate | date : "dd/MM/yy HH:mm" }}</p>
       </div>
+      <div class="client-card__title">מחסן - {{ client.WarehouseID }} | {{ client.MoveNum }} |</div>
     </div>
   </div>
 </div>
