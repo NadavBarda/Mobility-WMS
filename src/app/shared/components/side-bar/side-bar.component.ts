@@ -14,15 +14,15 @@ import { MatButtonModule } from '@angular/material/button';
   styleUrls: ['./side-bar.component.scss'],
 })
 export class SideBarComponent {
-  @Output() readonly toggle = new EventEmitter<void>();
-
   @Input() width: string = '250px';
   @Input() items: SideBarItem[] = [];
+
+  public isSideBarOpen = false;
 
   public _ss = inject(StoreService);
   public logo = LOGO_TO_DISPLAY;
 
   toggleMenu() {
-    this.toggle.emit();
+    this.isSideBarOpen = !this.isSideBarOpen;
   }
 }

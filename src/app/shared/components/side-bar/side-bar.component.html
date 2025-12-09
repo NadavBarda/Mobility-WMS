@@ -1,8 +1,11 @@
-<div class="side-bar">
+<button *ngIf="!isSideBarOpen" mat-icon-button (click)="toggleMenu()">
+  <mat-icon>menu</mat-icon>
+</button>
+
+<div *ngIf="isSideBarOpen" class="backdrop" (click)="toggleMenu()"></div>
+
+<div *ngIf="isSideBarOpen" class="side-bar">
   <div class="side-bar-header">
-    <button mat-icon-button (click)="toggleMenu()">
-      <mat-icon>menu</mat-icon>
-    </button>
     <div class="user-data">
       <div
         class="company-logo"
