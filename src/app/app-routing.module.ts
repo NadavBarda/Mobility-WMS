@@ -306,6 +306,13 @@ const routes: Routes = [
           ).then((m) => m.InventoryDashboardComponent),
       },
       {
+        path: 'change-warehouse-client',
+        loadComponent: () =>
+          import(
+            './features/likut/components/change-warehouse-client/change-warehouse-client.component'
+          ).then((m) => m.ChangeWarehouseClientComponent),
+      },
+      {
         path: 'warehouse',
         children: [
           {

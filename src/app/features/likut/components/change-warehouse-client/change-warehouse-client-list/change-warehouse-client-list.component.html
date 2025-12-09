@@ -1,0 +1,16 @@
+<div class="client-list">
+  <div
+    class="client-card"
+    *ngFor="let client of service.filteredClients$ | async"
+    (click)="service.onClientClick(client)"
+  >
+    <div class="client-card__content">
+      <div class="client-card__title">{{ client.name }} - {{ client.id }}</div>
+
+      <div class="client-card__info">
+        <span>שורות:</span>
+        <strong>{{ client.lines }}</strong>
+      </div>
+    </div>
+  </div>
+</div>
