@@ -1,0 +1,45 @@
+<button *ngIf="!isSideBarOpen" mat-icon-button (click)="toggleMenu()">
+  <mat-icon>menu</mat-icon>
+</button>
+
+<div *ngIf="isSideBarOpen" class="backdrop" (click)="toggleMenu()"></div>
+
+<div *ngIf="isSideBarOpen" class="side-bar">
+  <div class="side-bar-header">
+    <div class="user-data">
+      <div
+        class="company-logo"
+        [ngClass]="{
+          'company-logo-empahsis-image': _ss.CustomerInformation?.SpecificCompanyVersion === '1'
+        }"
+      >
+        <img
+          width="100%"
+          src="{{ _ss.CustomerInformation?.CustImageDomain }}/companylogo.jpg"
+          crossorigin="anonymous"
+          alt="mobility"
+          class="company-logo__image"
+          (error)="img.src = logo"
+          #img
+        />
+      </div>
+      <div class="user-fields">
+        <div class="user-name">
+          <b>{{ _ss.UserNameConnected }}</b>
+        </div>
+        <div class="company-id">
+          <span class="greeting__info">
+            <b>{{ _ss.AgentIdConnected }}</b>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="side-bar-content">
+    <div class="side-bar-item" *ngFor="let item of items">
+      <button mat-button (click)="item.action()">
+        <span>{{ item.name }}</span>
+      </button>
+    </div>
+  </div>
+</div>

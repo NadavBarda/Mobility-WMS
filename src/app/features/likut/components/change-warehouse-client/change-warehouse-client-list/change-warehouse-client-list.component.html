@@ -1,0 +1,30 @@
+<div class="client-list">
+  <div
+    class="client-card"
+    *ngFor="let client of service.filteredClients$ | async"
+    (click)="service.onClientClick(client)"
+  >
+    <div class="client-card__content">
+      <div class="card-meta-data">
+        <p>{{ client.MoveCreateDate | date : "dd/MM/yy HH:mm" }}</p>
+      </div>
+      <div class="client-card__title">מחסן - {{ client.WarehouseID }} | {{ client.MoveNum }} |</div>
+    </div>
+  </div>
+</div>
+
+<!-- 
+
+{
+  "ID": 3,
+  "MoveNum": "1764246135906000604",
+  "DocType": 56,
+  "MoveCreateDate": "2025-11-27T14:23:01.997Z",
+  "UserID": "604",
+  "WarehouseID": "a",
+  "Status": "2",
+  "PrintStatus": null,
+  "Count": -1,
+  "ClientId": ""
+}
+-->

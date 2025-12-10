@@ -846,6 +846,7 @@ export class LikutScanService {
   }): number | null {
     const { barcode, location, length, dot, noDot } = payload;
     if (!barcode || location == null || !length || dot == null) return 0;
+    console.log(location, length, dot, noDot);
 
     const zeroBasedLocation = location - 1;
 

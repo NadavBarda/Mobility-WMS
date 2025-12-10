@@ -138,7 +138,7 @@
                 <div
                   class="shop__card"
                   *cdkVirtualFor="let ac of allTeudotLikutMekabelTeudotDisplay$ | async; index as i"
-                  [ngStyle]="{ '--color': ac.CC }"
+                  [ngStyle]="{ backgroundColor: ac.CC }"
                   (click)="handleClicked(ac, 'likut-mekabel')"
                   (keydown.enter)="handleClicked(ac, 'likut-mekabel')"
                   tabindex="0"
@@ -228,7 +228,7 @@
                 [ngClass]="{
                   'shop__card__with-color': _ss.CustomerInformation.ColorClientName === '1' && ac.CC
                 }"
-                [ngStyle]="{ '--color': ac.CC, 'background-color': ac.colorForBackground || null }"
+                [ngStyle]="{ backgroundColor: ac.CC }"
                 (click)="handleClicked(ac, 'truck-loading')"
                 (keydown.enter)="handleClicked(ac, 'truck-loading')"
                 tabindex="0"

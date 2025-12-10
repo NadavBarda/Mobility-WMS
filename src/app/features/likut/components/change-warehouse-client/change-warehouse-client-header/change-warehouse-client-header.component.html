@@ -1,0 +1,29 @@
+<!-- Header -->
+<header>
+  <div class="header__content">
+    <!-- Back Button -->
+    <div class="header__arrow" (click)="service.goBack()">
+      <img src="/assets/images/header/back-arrow.svg" alt="back" />
+      <span>חזרה</span>
+    </div>
+
+    <!-- Search & Date -->
+    <div class="header__search">
+      <div class="header__search-wrapper">
+        <input
+          type="text"
+          class="header__search-input"
+          placeholder="חיפוש"
+          [formControl]="service.searchControl"
+          dir="rtl"
+        />
+        <button
+          *ngIf="service.searchControl.value"
+          class="header__clear-icon"
+          (click)="service.clearSearch()"
+        ></button>
+      </div>
+    </div>
+    <app-side-bar></app-side-bar>
+  </div>
+</header>

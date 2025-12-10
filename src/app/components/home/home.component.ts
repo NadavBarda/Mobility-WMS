@@ -1357,7 +1357,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
       width: '400px',
     });
   }
-
   openWarehousePopup() {
     const dialogRef = this.dialog.open(WarehouseDialogComponent);
     dialogRef

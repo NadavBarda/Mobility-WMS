@@ -1,0 +1,44 @@
+:host {
+  display: block;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background-color: #f5f5f5;
+}
+
+.main-content {
+  height: 100%;
+  width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.actions-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  background-color: white;
+  direction: rtl;
+}
+
+.action-pill {
+  background-color: #38d88b;
+  color: white;
+  border-radius: 20px;
+  padding: 8px 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(10, 236, 127, 0.2);
+}
+
+.date-pill {
+  background-color: rgba(230, 230, 230, 0.5);
+  border-radius: 20px;
+  padding: 8px 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  font-size: 12px;
+  margin-top: 5px;
+}
