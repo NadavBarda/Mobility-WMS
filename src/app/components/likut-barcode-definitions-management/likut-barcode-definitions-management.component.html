@@ -308,17 +308,30 @@
                   />
                   <mat-error>שדה אינו תקין</mat-error>
                 </mat-form-field>
-                <mat-form-field color="primary">
-                  <mat-label>מספר אריזות</mat-label>
-                  <input
-                    matInput
-                    placeholder="מספר אריזות"
-                    type="text"
-                    formControlName="PackQTY"
-                    inputmode="numeric"
-                  />
-                  <mat-error>שדה אינו תקין</mat-error>
-                </mat-form-field>
+                <ng-container *ngIf="showPackQTYFields">
+                  <mat-form-field color="primary">
+                    <mat-label>מיקום כמות אריזות</mat-label>
+                    <input
+                      matInput
+                      placeholder="מיקום כמות אריזות"
+                      type="text"
+                      formControlName="PackQTY"
+                      inputmode="numeric"
+                    />
+                    <mat-error>שדה אינו תקין</mat-error>
+                  </mat-form-field>
+                  <mat-form-field color="primary">
+                    <mat-label>אורך כמות אריזות</mat-label>
+                    <input
+                      matInput
+                      placeholder="אורך כמות אריזות"
+                      type="text"
+                      formControlName="PackQTYValue"
+                      inputmode="numeric"
+                    />
+                    <mat-error>שדה אינו תקין</mat-error>
+                  </mat-form-field>
+                </ng-container>
                 <mat-form-field color="primary">
                   <mat-label>סוג אריזה</mat-label>
                   <input

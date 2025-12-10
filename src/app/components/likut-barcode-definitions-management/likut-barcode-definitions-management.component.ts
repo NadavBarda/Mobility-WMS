@@ -43,6 +43,7 @@ const formDefaultValue = {
   PackQTY: null,
   PackageSug: null,
   ManualQTY: null,
+  PackQTYValue: null,
 };
 @Component({
   selector: 'app-likut-barcode-definitions-management',
@@ -62,8 +63,6 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
 
   constructor() {}
   form = this.fb.nonNullable.group({
-    // TODO add custom validator - barcodelen can't be shorter than sum of length of all other fields
-    //? Maybe group common fields, and have a custom validator for the group
     BarcodeName: ['', Validators.required],
     BarcodeLen: [
       <number>null,
@@ -86,6 +85,7 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
     PackQTY: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
     PackageSug: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
     ManualQTY: [<boolean>null, []],
+    PackQTYValue: [<number>null, [Validators.pattern(/^\d+$/), Validators.min(1)]],
   });
 
   products$ = new BehaviorSubject<LikutProductBarcode[]>([]);
@@ -131,6 +131,7 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
   isLoadingProgressBarShowing = false;
 
   productBarcodeDrawerOpen = false;
+  showPackQTYFields = false;
 
   ngOnInit() {
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -232,6 +233,7 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
       PackIdLoc,
       PackQTY,
       PackageSug,
+      PackQTYValue,
     } = value;
 
     const ManualQTY = value.ManualQTY !== null ? (value.ManualQTY ? '1' : '0') : '0';
@@ -253,6 +255,7 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
       PackQTY,
       PackageSug,
       ManualQTY,
+      PackQTYValue,
     };
 
     if (this.isEdittingBarcodeDefinition) {
@@ -319,6 +322,7 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
   openNewBarcodeProductDrawer(
     formData: Required<typeof this.form.value> = { ...formDefaultValue }
   ) {
+    this.showPackQTYFields = true;
     this.showHideFilterPopup(true);
 
     this.form.setValue(formData);
@@ -328,7 +332,10 @@ export class LikutBarcodeDefinitionsManagementComponent implements OnInit, OnDes
   }
 
   handleEditProductBarcode(product: BarcodeDefinitionDisplay) {
+    console.log(product);
+
     this.isEdittingBarcodeDefinition = true;
+    this.showPackQTYFields = !!product.PackQTYValue;
     const values = structuredClone(formDefaultValue);
     const barcodeProduct = structuredClone(product);
 
