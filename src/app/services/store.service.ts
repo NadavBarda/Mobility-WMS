@@ -143,8 +143,8 @@ export class StoreService {
     this.updateCustomerState();
   }
 
-  UserNameConnected;
-  AgentIdConnected;
+  UserNameConnected = localStorage.getItem('UserName');
+  AgentIdConnected = localStorage.getItem('AgentId');
 
   OneClientInfo: AllClients = null;
   DocTypeName = null;

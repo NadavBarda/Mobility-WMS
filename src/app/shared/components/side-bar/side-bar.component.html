@@ -1,45 +1,56 @@
-<button *ngIf="!isSideBarOpen" mat-icon-button (click)="toggleMenu()">
-  <mat-icon>menu</mat-icon>
-</button>
+<div class="side-bar-container" [class.is-open]="_ss.burgerMenu">
+  <div class="menu-button-container">
+    <app-menu-button></app-menu-button>
+  </div>
 
-<div *ngIf="isSideBarOpen" class="backdrop" (click)="toggleMenu()"></div>
-
-<div *ngIf="isSideBarOpen" class="side-bar">
-  <div class="side-bar-header">
-    <div class="user-data">
-      <div
-        class="company-logo"
-        [ngClass]="{
-          'company-logo-empahsis-image': _ss.CustomerInformation?.SpecificCompanyVersion === '1'
-        }"
-      >
-        <img
-          width="100%"
-          src="{{ _ss.CustomerInformation?.CustImageDomain }}/companylogo.jpg"
-          crossorigin="anonymous"
-          alt="mobility"
-          class="company-logo__image"
-          (error)="img.src = logo"
-          #img
-        />
-      </div>
-      <div class="user-fields">
-        <div class="user-name">
-          <b>{{ _ss.UserNameConnected }}</b>
+  <div *ngIf="_ss.burgerMenu" class="side-bar">
+    <div class="side-bar-header">
+      <div class="user-data">
+        <div
+          class="company-logo"
+          [ngClass]="{
+            'company-logo-empahsis-image': _ss.CustomerInformation?.SpecificCompanyVersion === '1'
+          }"
+        >
+          <img
+            width="100%"
+            src="{{ _ss.CustomerInformation?.CustImageDomain }}/companylogo.jpg"
+            crossorigin="anonymous"
+            alt="mobility"
+            class="company-logo__image"
+            (error)="img.src = logo"
+            #img
+          />
         </div>
-        <div class="company-id">
-          <span class="greeting__info">
+        <div class="user-fields">
+          <div class="user-name">
+            <b>{{ _ss.UserNameConnected }}</b>
+          </div>
+          <div class="company-data">
             <b>{{ _ss.AgentIdConnected }}</b>
-          </span>
+          </div>
+          <div class="company-data">
+            <b>{{ _ss.CustomerInformation?.CustNum }}</b>
+          </div>
         </div>
       </div>
     </div>
-  </div>
-  <div class="side-bar-content">
-    <div class="side-bar-item" *ngFor="let item of items">
-      <button mat-button (click)="item.action()">
-        <span>{{ item.name }}</span>
-      </button>
+    <div class="side-bar-content">
+      <!-- Default Item -->
+      <div class="side-bar-item">
+        <button mat-button (click)="goHome()">
+          <span>דף הבית</span>
+          <mat-icon>home</mat-icon>
+        </button>
+      </div>
+
+      <div class="side-bar-item" *ngFor="let item of items">
+        <button mat-button (click)="item.action()">
+          <span>{{ item.name }}</span>
+        </button>
+      </div>
     </div>
   </div>
 </div>
+
+<div *ngIf="_ss.burgerMenu" class="backdrop" (click)="_ss.closeMenu()"></div>

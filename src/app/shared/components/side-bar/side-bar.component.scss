@@ -1,41 +1,106 @@
-.side-bar {
+.side-bar-container {
   position: fixed;
   top: 0;
   right: 0;
-  height: 100vh;
   width: 250px;
-  background-color: white;
-  z-index: 1000;
-  box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2);
+  height: 100vh;
+  z-index: 1001;
   display: flex;
   flex-direction: column;
+  pointer-events: none;
+  gap: 20px;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-color: var(--main-color);
+    z-index: -1;
+    transform: translateX(100%); // Start off-screen
+    transition: transform 0.3s ease-in-out;
+    box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); // Shadow follows background
+  }
+
+  &.is-open {
+    pointer-events: auto;
+    color: white;
+
+    &::before {
+      transform: translateX(0);
+    }
+  }
+}
+
+.menu-button-container {
+  pointer-events: auto; // Button always clickable
+  align-self: flex-end; // Right align
+  margin: 30px 20px 0 0; // Spacing
+  position: relative; // Ensure z-index context if needed
+
+  app-menu-button {
+    ::ng-deep .toggle {
+      position: static !important;
+      top: auto !important;
+      right: auto !important;
+    }
+  }
+}
+
+.side-bar {
+  /* Reset fixed pos to allow flex flow */
+  position: static;
+  height: auto;
+  width: auto;
+  background-color: transparent;
+  box-shadow: none;
+  z-index: auto;
+
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  color: white; /* Keep color here as it's part of the sidebar's content styling */
+
+  // Animation for Content
+  transform: translateX(20%); // Slight offset for staggered feel or fully off-screen
+  opacity: 0;
+  transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+
+  // When open
+  .is-open & {
+    transform: translateX(0);
+    opacity: 1;
+  }
 
   &-header {
-    background-color: #f5f5f5;
     padding: 1rem;
 
     .user-data {
       display: flex;
-      flex-direction: column;
+      flex-direction: row-reverse; /* Reset to row for standard alignment */
       align-items: center;
       gap: 1rem;
 
       .company-logo {
-        width: 80px;
-        height: 80px;
-        border-radius: 50%;
+        width: 70px;
+        height: 70px;
+        border-radius: 20px;
         overflow: hidden;
-        border: 2px solid #ccc;
+        border: 1px solid #ccc;
 
         &__image {
+          background-color: #ffffff;
           width: 100%;
           height: 100%;
-          object-fit: cover;
+          object-fit: fill;
         }
       }
 
       .user-fields {
-        text-align: center;
+        text-align: right;
       }
     }
   }
@@ -52,6 +117,8 @@
       text-align: right;
       padding: 0 1rem;
       justify-content: flex-start;
+      gap: 0.5rem; // Space between icon and text
+      align-items: center;
     }
   }
 }
@@ -68,4 +135,27 @@
   height: 100vh;
   background-color: rgba(0, 0, 0, 0.5);
   z-index: 999;
+}
+
+.user-name {
+  font-size: 1.2rem;
+  margin-bottom: 0.6rem;
+}
+
+.company-data {
+  font-weight: 100;
+}
+
+app-menu-button {
+  ::ng-deep .toggle {
+    z-index: 1001 !important;
+  }
+}
+
+.side-bar-item {
+  border-top: 1px solid #ccc;
+  border-bottom: 1px solid #ccc;
+}
+.side-bar-item:last-child {
+  border-bottom: none;
 }
