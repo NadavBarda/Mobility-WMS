@@ -47,6 +47,7 @@
       <div class="side-bar-item" *ngFor="let item of items">
         <button mat-button (click)="item.action()">
           <span>{{ item.name }}</span>
+          <mat-icon *ngIf="item.icon">{{ item.icon }}</mat-icon>
         </button>
       </div>
     </div>

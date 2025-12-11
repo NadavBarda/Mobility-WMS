@@ -153,8 +153,8 @@ app-menu-button {
 }
 
 .side-bar-item {
-  border-top: 1px solid #ccc;
-  border-bottom: 1px solid #ccc;
+  padding: 0.5rem;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
 }
 .side-bar-item:last-child {
   border-bottom: none;
