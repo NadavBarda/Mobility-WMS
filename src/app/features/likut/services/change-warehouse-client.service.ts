@@ -5,6 +5,7 @@ import {
   WarehouseClient,
   WarehouseClientResponse,
 } from '@interfaces/likut/change-warehouse-client';
+import { SideBarItem } from '@interfaces/side-bar';
 import { BehaviorSubject, combineLatest, map, startWith } from 'rxjs';
 import { HttpService } from 'src/app/shared/services/http.service';
 
@@ -12,6 +13,13 @@ import { HttpService } from 'src/app/shared/services/http.service';
 export class ChangeWarehouseClientService {
   private router = inject(Router);
   private httpService = inject(HttpService);
+
+  public sidebarItems: SideBarItem[] = [
+    {
+      name: 'home',
+      action: () => this.goBack(),
+    },
+  ];
 
   searchControl = new FormControl('');
 

@@ -446,7 +446,9 @@ export class LikutService {
 
     this.showTeudaItemRemark = this._ss.CustomerInformation.LikutItemRemark === '1';
 
-    this.groupOnlyByID = this._ss.CustomerInformation.LikutGroupOnlyByID === '1';
+    this.groupOnlyByID =
+      this._ss.CustomerInformation.LikutGroupOnlyByID === '1' ||
+      this._ss.CustomerInformation.LikutGroupOnlyByID === '2';
 
     this.hideCheckboxAndPencil = this._ss.CustomerInformation.LikutHideCheckboxAndPencil === '1';
 
