@@ -23,8 +23,8 @@
       <tbody>
         <tr *ngFor="let scan of scans">
           <td>{{ scan.productId }}</td>
-          <td>{{ scan.qty | number : '1.0-3' }}</td>
-          <td>{{ scan.timestamp | date : 'HH:mm:ss' }}</td>
+          <td>{{ scan.qty | number : "1.0-3" }}</td>
+          <td>{{ scan.timestamp | date : "HH:mm:ss" }}</td>
           <td
             (click)="editTokef(scan.uuid)"
             (keydown.enter)="editTokef(scan.uuid)"
@@ -35,7 +35,10 @@
           </td>
           <td *ngIf="info.eitur">{{ scan.eitur }}</td>
           <td *ngIf="isPrintScan">
-            <button mat-icon-button (click)="handlePrint(scan.productId, scan.tokef, scan.qty)">
+            <button
+              mat-icon-button
+              (click)="handlePrint(scan.productId, scan.tokef, scan.qty, scan.packQty)"
+            >
               <mat-icon color="primary">print</mat-icon>
             </button>
           </td>

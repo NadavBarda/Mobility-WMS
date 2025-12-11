@@ -145,8 +145,8 @@ export class LikutTaskScanHistoryComponent implements OnInit, OnDestroy {
       });
   }
 
-  async handlePrint(productId: string, tokef: string, qty: number) {
-    const body = { ProductId: productId, Tokef: tokef, QTY: qty };
+  async handlePrint(productId: string, tokef: string, qty: number, PackQTY: number) {
+    const body = { ProductId: productId, Tokef: tokef, QTY: qty, PackQTY };
     const response = await this._alert.customConfirmAlertWithoutBackdropClose(`האם להדפיס?`);
     if (response) {
       this._storeService.printScans(body).subscribe({
@@ -163,7 +163,12 @@ export class LikutTaskScanHistoryComponent implements OnInit, OnDestroy {
     if (response) {
       this._likutScan.likutBarcodeScansDisplay$.subscribe((value) => {
         for (const scan of value) {
-          const body = { ProductId: scan.productId, Tokef: scan.tokef, QTY: scan.qty };
+          const body = {
+            ProductId: scan.productId,
+            Tokef: scan.tokef,
+            QTY: scan.qty,
+            PackQTY: scan.packQty,
+          };
           this._storeService.printScans(body).subscribe({
             next: (res) => console.log('Success:', res),
             error: (err) => console.error('Error:', err),
