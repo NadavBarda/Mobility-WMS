@@ -1085,7 +1085,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
           .pipe(takeUntil(this.destroy$))
           .subscribe({
             next: (res) => {
-              console.log(res);
               if (typeof res === 'string') {
                 return reject(res);
               }
