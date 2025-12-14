@@ -1076,10 +1076,10 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
             console.log(this._ss.CustomerInformation.LikutGroupOnlyByID);
 
             p[identifier] ||= {};
-            if (this._ss.CustomerInformation.LikutGroupOnlyByID === '1') {
-              p[identifier][c.TeudaNum] = c;
-            } else if (this._ss.CustomerInformation.LikutGroupOnlyByID === '2') {
+            if (this._ss.CustomerInformation.LikutGroupOnlyByID === '2') {
               p[identifier][c.ID] = c;
+            } else {
+              p[identifier][c.TeudaNum] = c;
             }
 
             return p;
