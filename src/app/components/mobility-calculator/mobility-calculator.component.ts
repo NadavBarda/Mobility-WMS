@@ -1,6 +1,24 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+} from '@angular/core';
 import { LikutManualScanWeightToggle } from '@interfaces/likut';
-import { BehaviorSubject, filter, fromEvent, map, Observable, startWith, Subject, takeUntil, tap } from 'rxjs';
+import {
+  BehaviorSubject,
+  filter,
+  fromEvent,
+  map,
+  Observable,
+  startWith,
+  Subject,
+  takeUntil,
+  tap,
+} from 'rxjs';
 
 type ValidKeyNumber = '7' | '8' | '9' | '4' | '5' | '6' | '1' | '2' | '3';
 type ValidKeyLastRow = 'backspace' | '0' | '.';
@@ -14,158 +32,183 @@ const numbers: readonly ValidKeyNumber[] = [
 ] as const;
 
 const weightInitialState: LikutManualScanWeightToggle = {
-	weight: '0',
-	packages: '1',
+  weight: '0',
+  packages: '1',
 } as const;
 
 @Component({
-	selector: 'app-mobility-calculator',
-	templateUrl: './mobility-calculator.component.html',
-	styleUrls: ['./mobility-calculator.component.scss'],
-	changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-mobility-calculator',
+  templateUrl: './mobility-calculator.component.html',
+  styleUrls: ['./mobility-calculator.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MobilityCalculatorComponent implements OnInit, OnDestroy {
-	constructor() {}
+  constructor() {}
 
-	@Input() useWithMultiplier = false;
-	@Input() inputCurrentFocus$ = new BehaviorSubject<'weight' | 'packages'>('weight');
-	@Input() resetNumber$: Observable<boolean> = new Subject<boolean>();
-	@Input() totalWeight;
-	@Input() totalPack;
+  @Input() useWithMultiplier = false;
+  @Input() inputCurrentFocus$ = new BehaviorSubject<'weight' | 'packages'>('weight');
+  @Input() resetNumber$: Observable<boolean> = new Subject<boolean>();
+  @Input() totalWeight;
+  @Input() totalPack;
 
-	@Output() readonly numberChange = new EventEmitter<string>();
-	@Output() readonly numberWithWeightChange = new EventEmitter<LikutManualScanWeightToggle>();
+  @Output() readonly numberChange = new EventEmitter<string>();
+  @Output() readonly numberWithWeightChange = new EventEmitter<LikutManualScanWeightToggle>();
 
-	numbers = numbers;
+  numbers = numbers;
 
-	lastRow = ['backspace', '0', '.'] as const;
+  lastRow = ['backspace', '0', '.'] as const;
 
-	shouldAddMultiplierScreen = false;
+  shouldAddMultiplierScreen = false;
 
-	currentNumber$ = new BehaviorSubject<string>('0');
+  currentNumber$ = new BehaviorSubject<string>('0');
 
-	currentNumbersWeight$ = new BehaviorSubject<LikutManualScanWeightToggle>({ ...weightInitialState });
+  currentNumbersWeight$ = new BehaviorSubject<LikutManualScanWeightToggle>({
+    ...weightInitialState,
+  });
 
-	isWeightFocused$: Observable<boolean>;
-	isPackagesFocused$: Observable<boolean>;
+  isWeightFocused$: Observable<boolean>;
+  isPackagesFocused$: Observable<boolean>;
 
-	destroy$ = new Subject<void>();
+  destroy$ = new Subject<void>();
 
-	ngOnInit(): void {
-		console.log('current weight: ' + this.currentNumbersWeight$.value.weight);
-		this.shouldAddMultiplierScreen = Boolean(this.useWithMultiplier);
-		this.currentNumber$.pipe(takeUntil(this.destroy$)).subscribe(val => this.numberChange.emit(val));
-		this.currentNumbersWeight$.pipe(takeUntil(this.destroy$)).subscribe(val => this.numberWithWeightChange.emit(val));
-		this.resetNumber$.pipe(takeUntil(this.destroy$)).subscribe(val => this.resetState(val));
-		this.isWeightFocused$ = this.inputCurrentFocus$.pipe(map(val => val === 'weight'));
-		this.isPackagesFocused$ = this.inputCurrentFocus$.pipe(map(val => val === 'packages'));
-		this.setupKeyboardListeners();
-	}
+  isPackagesDirty = false;
 
-	ngOnDestroy(): void {
-		this.destroy$.next();
-		this.destroy$.complete();
-	}
+  ngOnInit(): void {
+    console.log('current weight: ' + this.currentNumbersWeight$.value.weight);
+    this.shouldAddMultiplierScreen = Boolean(this.useWithMultiplier);
+    this.currentNumber$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((val) => this.numberChange.emit(val));
+    this.currentNumbersWeight$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((val) => this.numberWithWeightChange.emit(val));
+    this.resetNumber$.pipe(takeUntil(this.destroy$)).subscribe((val) => this.resetState(val));
+    this.isWeightFocused$ = this.inputCurrentFocus$.pipe(map((val) => val === 'weight'));
+    this.isPackagesFocused$ = this.inputCurrentFocus$.pipe(map((val) => val === 'packages'));
+    this.setupKeyboardListeners();
+  }
 
-	private getCurrentNumber(): string {
-		if (this.shouldAddMultiplierScreen) {
-			const currentFocus = this.inputCurrentFocus$.value;
-			const currentNumbersWeight = this.currentNumbersWeight$.value;
-			return currentNumbersWeight[currentFocus];
-		}
-		return this.currentNumber$.value;
-	}
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
-	private doesHaveDecimal(): boolean {
-		const currentNumber = this.getCurrentNumber();
-		return currentNumber.includes('.');
-	}
+  private getCurrentNumber(): string {
+    if (this.shouldAddMultiplierScreen) {
+      const currentFocus = this.inputCurrentFocus$.value;
+      const currentNumbersWeight = this.currentNumbersWeight$.value;
+      return currentNumbersWeight[currentFocus];
+    }
+    return this.currentNumber$.value;
+  }
 
-	private getAddedNumber(number: string): string {
-		const currentNumber = this.getCurrentNumber();
-		return currentNumber + number;
-	}
+  private doesHaveDecimal(): boolean {
+    const currentNumber = this.getCurrentNumber();
+    return currentNumber.includes('.');
+  }
 
-	private setNumber(number: string) {
-		if (this.shouldAddMultiplierScreen) {
-			this.currentNumbersWeight$.next({
-				...this.currentNumbersWeight$.value,
-				[this.inputCurrentFocus$.value]: number,
-			});
-			return;
-		}
-		this.currentNumber$.next(number);
-	}
+  private getAddedNumber(number: string): string {
+    const currentNumber = this.getCurrentNumber();
+    if (
+      this.shouldAddMultiplierScreen &&
+      this.inputCurrentFocus$.value === 'packages' &&
+      !this.isPackagesDirty
+    ) {
+      return number;
+    }
 
-	private resetState(isNumberReset: boolean) {
-		if (!isNumberReset) return;
-		if (this.shouldAddMultiplierScreen) {
-			this.currentNumbersWeight$.next({ ...weightInitialState });
-			return;
-		}
-		this.currentNumber$.next('0');
-	}
+    return currentNumber + number;
+  }
 
-	addNumber(number: string) {
-		let addedNumber = this.getAddedNumber(number);
+  private setNumber(number: string) {
+    if (this.shouldAddMultiplierScreen) {
+      this.currentNumbersWeight$.next({
+        ...this.currentNumbersWeight$.value,
+        [this.inputCurrentFocus$.value]: number,
+      });
+      return;
+    }
+    this.currentNumber$.next(number);
+  }
 
-		if (number !== '.' && !this.doesHaveDecimal()) {
-			addedNumber = String(Number(addedNumber));
-		}
-		if (this.shouldAddMultiplierScreen) {
-			this.addNumberWithMultiple(number, addedNumber);
-			return;
-		}
+  private resetState(isNumberReset: boolean) {
+    if (!isNumberReset) return;
+    if (this.shouldAddMultiplierScreen) {
+      this.isPackagesDirty = false;
+      this.currentNumbersWeight$.next({ ...weightInitialState });
+      return;
+    }
+    this.currentNumber$.next('0');
+  }
 
-		this.currentNumber$.next(addedNumber);
-	}
+  addNumber(number: string) {
+    let addedNumber = this.getAddedNumber(number);
 
-	addDecimal() {
-		if (this.doesHaveDecimal()) return;
-		this.addNumber('.');
-	}
+    if (number !== '.' && !this.doesHaveDecimal()) {
+      addedNumber = String(Number(addedNumber));
+    }
+    if (this.shouldAddMultiplierScreen) {
+      this.addNumberWithMultiple(number, addedNumber);
+      return;
+    }
 
-	clear() {
-		const maxLength = Math.max(this.getCurrentNumber().length - 1, 0);
-		this.setNumber(this.getCurrentNumber().slice(0, maxLength).padStart(1, '0'));
-	}
+    this.currentNumber$.next(addedNumber);
+  }
 
-	addNumberWithMultiple(number: string, addedNumber: string) {
-		const currentFocus = this.inputCurrentFocus$.value;
-		if (number === '.' && currentFocus === 'packages') return;
-		const currentNumbersWeight = this.currentNumbersWeight$.value;
+  addDecimal() {
+    if (this.doesHaveDecimal()) return;
+    this.addNumber('.');
+  }
 
-		this.currentNumbersWeight$.next({
-			...currentNumbersWeight,
-			[currentFocus]: addedNumber,
-		});
-	}
+  clear() {
+    const maxLength = Math.max(this.getCurrentNumber().length - 1, 0);
+    this.setNumber(this.getCurrentNumber().slice(0, maxLength).padStart(1, '0'));
+  }
 
-	setupKeyboardListeners() {
-		fromEvent<KeyboardEvent>(document, 'keydown')
-			.pipe(
-				map(({ key }) => key.toLowerCase()),
-				filter(key => this.numbers.includes(key as ValidKeyNumber) || this.lastRow.includes(key as ValidKeyLastRow)),
-				takeUntil(this.destroy$),
-			)
-			.subscribe(key => {
-				const typedKey = key as ValidKeys;
-				if (this.lastRow.includes(typedKey as ValidKeyLastRow)) {
-					switch (typedKey) {
-						case 'backspace':
-							this.clear();
-							return;
-						case '.':
-							this.addDecimal();
-							return;
-						case '0':
-							this.addNumber('0');
-							return;
-					}
-					return;
-				}
+  addNumberWithMultiple(number: string, addedNumber: string) {
+    const currentFocus = this.inputCurrentFocus$.value;
+    if (number === '.' && currentFocus === 'packages') return;
+    const currentNumbersWeight = this.currentNumbersWeight$.value;
 
-				this.addNumber(key);
-			});
-	}
+    if (currentFocus === 'packages') {
+      this.isPackagesDirty = true;
+    }
+
+    this.currentNumbersWeight$.next({
+      ...currentNumbersWeight,
+      [currentFocus]: addedNumber,
+    });
+  }
+
+  setupKeyboardListeners() {
+    fromEvent<KeyboardEvent>(document, 'keydown')
+      .pipe(
+        map(({ key }) => key.toLowerCase()),
+        filter(
+          (key) =>
+            this.numbers.includes(key as ValidKeyNumber) ||
+            this.lastRow.includes(key as ValidKeyLastRow)
+        ),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((key) => {
+        const typedKey = key as ValidKeys;
+        if (this.lastRow.includes(typedKey as ValidKeyLastRow)) {
+          switch (typedKey) {
+            case 'backspace':
+              this.clear();
+              return;
+            case '.':
+              this.addDecimal();
+              return;
+            case '0':
+              this.addNumber('0');
+              return;
+          }
+          return;
+        }
+
+        this.addNumber(key);
+      });
+  }
 }
