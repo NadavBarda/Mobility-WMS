@@ -974,10 +974,10 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
         const displaySeparator = getTaskIdentifier({ mode: 'likut', task: c, onlyDocnum });
 
         p[displaySeparator] ||= {};
-        if (this._ss.CustomerInformation.LikutGroupOnlyByID === '1') {
-          p[displaySeparator][c.TeudaNum] = c;
-        } else if (this._ss.CustomerInformation.LikutGroupOnlyByID === '2') {
+        if (this._ss.CustomerInformation.LikutGroupOnlyByID === '2') {
           p[displaySeparator][c.ID] = c;
+        } else {
+          p[displaySeparator][c.TeudaNum] = c;
         }
 
         return p;
