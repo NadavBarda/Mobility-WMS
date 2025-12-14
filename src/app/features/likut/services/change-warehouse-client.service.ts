@@ -55,6 +55,7 @@ export class ChangeWarehouseClientService {
   }
 
   onClientClick(client: WarehouseClient) {
+    this.router.navigate(['/likut/tasks/warehouse', client.WarehouseID]);
     console.log('Client clicked:', client);
   }
 
