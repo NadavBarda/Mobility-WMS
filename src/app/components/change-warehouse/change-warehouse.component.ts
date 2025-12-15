@@ -64,6 +64,7 @@ import { SubAppModes } from '../likut-clients/likut-clients.component';
 import { getLineIdentifier } from '@components/likut-task/methods';
 import { LikutTaskChooseScanToAddComponent } from '@components/likut-task/likut-task-choose-scan-to-add/likut-task-choose-scan-to-add.component';
 import { LikutTaskManuallyAddScanComponent } from '@components/likut-task/likut-task-manually-add-scan/likut-task-manually-add-scan.component';
+import { ChangeWarehouseTaskService } from 'src/app/features/likut/services/change-warehouse-task.service';
 
 type ProductDisplayBase = { product?: AllProducts; matchesSearch?: boolean };
 
@@ -107,6 +108,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   private _bottomPopup = inject(BottomPopupService);
   private _route = inject(ActivatedRoute);
   private audioService = inject(AudioService);
+  private changeWarehouseTaskService = inject(ChangeWarehouseTaskService);
 
   private isNavigatingToFinish = false;
 
@@ -286,15 +288,15 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   readonly collectedPacksInput: ElementRef<HTMLInputElement>;
   @ViewChild('price') readonly priceInput: ElementRef<HTMLInputElement>;
 
-  moveNum: string | null = null;
-
   async ngOnInit() {
     this.teudaName = 'העברה בין מחסנים';
     window.scrollTo(0, 0);
 
     const params = await firstValueFrom(this._route.params);
     if (params && params['moveNum']) {
-      this.moveNum = params['moveNum'];
+      this.changeWarehouseTaskService.getSubTaskList(params['moveNum']).subscribe((res) => {
+        console.log(res);
+      });
     }
 
     // 2. Load Core Data (Products & Warehouses)
