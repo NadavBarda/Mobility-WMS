@@ -133,9 +133,14 @@ export class LikutScanService {
   filterScansBy$ = new BehaviorSubject<string | null>(null);
   likutBarcodeScansDisplay$ = combineLatest([this.likutBarcodeScans$, this.filterScansBy$]).pipe(
     map(([scans, filter]) => {
-      return scans.filter((scan) => (filter ? scan.teudanum + scan.rowId === filter : true));
+      return scans.filter((scan) => (filter ? String(scan.rowId) === String(filter) : true));
     })
   );
+
+  refreshFilter(task: LikutSubSQL | LikutKabalaSubSQL) {
+    const filter = String(task.TeudaLineNum);
+    this.filterScansBy$.next(filter);
+  }
 
   // TODO can be simplfid A lot
   // storage and fetch
@@ -455,11 +460,6 @@ export class LikutScanService {
   amountOfPack$ = this.amountOfPack.asObservable();
   updateQForLine(amount: number) {
     this.amountOfPack.next(amount);
-  }
-
-  refreshFilter(task: LikutSubSQL | LikutKabalaSubSQL) {
-    const filter = task.TeudaNum + task.TeudaLineNum;
-    this.filterScansBy$.next(filter);
   }
 
   resetFilter() {
