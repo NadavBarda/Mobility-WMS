@@ -8,11 +8,13 @@ import {
 import { SideBarItem } from '@interfaces/side-bar';
 import { BehaviorSubject, combineLatest, map, startWith } from 'rxjs';
 import { HttpService } from 'src/app/shared/services/http.service';
+import { LikutService } from 'src/app/services/likut.service';
 
 @Injectable()
 export class ChangeWarehouseClientService {
   private router = inject(Router);
   private httpService = inject(HttpService);
+  private likutService = inject(LikutService);
 
   public sidebarItems: SideBarItem[] = [
     {
@@ -55,11 +57,12 @@ export class ChangeWarehouseClientService {
   }
 
   onClientClick(client: WarehouseClient) {
-    this.router.navigate(['/likut/tasks/warehouse', client.WarehouseID]);
-    console.log('Client clicked:', client);
-  }
-
-  onReceiveToWarehouse() {
-    console.log('Receive to warehouse clicked');
+    this.likutService.updateOpenMekabelTaskWithWarehouseOnly({
+      warehouse: {
+        WarehouseId: client.WarehouseID,
+        WarehouseName: client.WarehouseID,
+      },
+    });
+    this.router.navigate(['/likut/tasks/warehouse', client.MoveNum]);
   }
 }

@@ -1283,7 +1283,7 @@ export class LikutService {
     await this.router.navigate(['likut', 'tasks', 'warehouse']);
   }
 
-  private updateOpenMekabelTaskWithWarehouseOnly(result) {
+  public updateOpenMekabelTaskWithWarehouseOnly(result) {
     this.likutWarehouseMove = {
       main: {
         ...this.likutWarehouseMove.main,

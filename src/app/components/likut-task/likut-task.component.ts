@@ -1939,12 +1939,21 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   }
 
   async handleChangeOpenedBy(): Promise<void> {
-    if (this.isLikutMekabel || this.isDevelopment) return;
+    if (this.isLikutMekabel) return;
     if (this.isLikut) {
       return await new Promise((resolve, reject) => {
-        const teudaNums = [
-          ...new Set(this._likut.likutOpenedNewRoutesState.sub.map((likut) => likut.TeudaNum)),
-        ];
+        let teudaNums: string[] = [];
+        if (this._ss.CustomerInformation.LikutGroupOnlyByID === '2') {
+          teudaNums = [
+            ...new Set(
+              Object.values(this._likut.likutOpenedNewRoutesState.task.teudot).map((t: any) => t.ID)
+            ),
+          ];
+        } else {
+          teudaNums = [
+            ...new Set(this._likut.likutOpenedNewRoutesState.sub.map((likut) => likut.TeudaNum)),
+          ];
+        }
         this._ss
           .getLikutByTeudaNumMain(teudaNums, 'freeup')
           .pipe(takeUntil(this.destroy$))

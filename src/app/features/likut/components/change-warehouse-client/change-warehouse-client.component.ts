@@ -36,10 +36,6 @@ export class ChangeWarehouseClientComponent implements OnInit {
     this.service.fetchClient();
   }
 
-  onReceiveToWarehouse() {
-    this.service.onReceiveToWarehouse();
-  }
-
   currentDate: string = new Intl.DateTimeFormat('he-IL', {
     weekday: 'short',
     day: 'numeric',
