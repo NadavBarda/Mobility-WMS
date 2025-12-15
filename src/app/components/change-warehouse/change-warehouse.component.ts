@@ -31,6 +31,7 @@ import {
   combineLatest,
   take,
   merge,
+  firstValueFrom,
 } from 'rxjs';
 import {
   LikutSubSQL,
@@ -285,9 +286,16 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   readonly collectedPacksInput: ElementRef<HTMLInputElement>;
   @ViewChild('price') readonly priceInput: ElementRef<HTMLInputElement>;
 
+  moveNum: string | null = null;
+
   async ngOnInit() {
     this.teudaName = 'העברה בין מחסנים';
     window.scrollTo(0, 0);
+
+    const params = await firstValueFrom(this._route.params);
+    if (params && params['moveNum']) {
+      this.moveNum = params['moveNum'];
+    }
 
     // 2. Load Core Data (Products & Warehouses)
     const products = await this.loadAndVerifyProducts();

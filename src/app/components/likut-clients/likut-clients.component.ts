@@ -1734,6 +1734,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     mode: SubAppModes
   ) {
     if (mode === 'likut') {
+      console.log(task);
       if (!this._likut.isLikutAppActiveWithAlternateRoutes$.value)
         throw 'New Routes likut app isnt active, did you mean to do this?';
       this.handleLikutNewRoutesClicked(task as LikutDisplayMain);
@@ -2155,13 +2156,33 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
               this.allTeudotNewRouteObject$.value[
                 getTaskIdentifier({ mode: 'likut', task: likutmainTask, onlyDocnum })
               ];
-            const firstTeudaNum = Object.keys(task)[0];
-            this.handleClicked(
-              this.allTeudotNewRouteTeudotDisplay$.value.find((t) =>
-                Object.values(t.teudot).find((teuda) => teuda.TeudaNum === firstTeudaNum)
-              ),
-              'likut'
-            );
+
+            const innerValues = Object.values(task);
+            const firstTeuda = innerValues[0];
+            const clientid = firstTeuda.Client_Id;
+            const totalRow = innerValues.reduce((acc, t) => acc + +t.TotalLines, 0);
+            const totalTeudot = innerValues.length;
+            const clientName = firstTeuda.Client_Name;
+            const status = firstTeuda.LikutStatus;
+            const address = firstTeuda.Address;
+            const city = firstTeuda.City;
+            const quantitiesMatch = firstTeuda.QuantitiesMatch ?? 0;
+            const CC = firstTeuda.Color;
+
+            const displayTask: LikutDisplayMain = {
+              clientid,
+              totalRow,
+              totalTeudot,
+              teudot: task,
+              clientName,
+              status,
+              address,
+              city,
+              quantitiesMatch,
+              CC,
+            };
+
+            this.handleClicked(displayTask, 'likut');
             return;
           }
         }
