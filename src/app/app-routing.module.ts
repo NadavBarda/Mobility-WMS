@@ -370,6 +370,7 @@ const routes: Routes = [
             path: 'warehouse',
             children: [
               { path: '', component: ChangeWarehouseComponent, pathMatch: 'full' },
+              { path: ':moveNum', component: ChangeWarehouseComponent },
               {
                 path: 'finish',
                 loadComponent: () =>
