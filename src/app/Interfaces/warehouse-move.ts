@@ -74,3 +74,10 @@ export interface SubTableItem extends WarehouseRowItem {
 }
 
 export type WarehousePayloadItem = MainTableItem | SubTableItem | ScanTableItem;
+
+export type WarehouseSubTask = WarehouseRowItem & {
+  ID: number;
+  Status: string | null;
+  QTYOrder: number | null;
+  PackQTYOrder: number | null;
+};

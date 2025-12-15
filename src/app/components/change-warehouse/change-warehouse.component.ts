@@ -108,7 +108,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   private _bottomPopup = inject(BottomPopupService);
   private _route = inject(ActivatedRoute);
   private audioService = inject(AudioService);
-  private changeWarehouseTaskService = inject(ChangeWarehouseTaskService);
+  public changeWarehouseTaskService = inject(ChangeWarehouseTaskService);
 
   private isNavigatingToFinish = false;
 
@@ -290,13 +290,13 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
   async ngOnInit() {
     this.teudaName = 'העברה בין מחסנים';
+
     window.scrollTo(0, 0);
 
+    this.changeWarehouseTaskService.isOldTask$.next(false);
     const params = await firstValueFrom(this._route.params);
     if (params && params['moveNum']) {
-      this.changeWarehouseTaskService.getSubTaskList(params['moveNum']).subscribe((res) => {
-        console.log(res);
-      });
+      this.changeWarehouseTaskService.loadSubTaskList(params['moveNum']);
     }
 
     // 2. Load Core Data (Products & Warehouses)
@@ -313,6 +313,9 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
     // 3. Process Loaded Data
     this.processLoadedProducts(products);
+
+    this.setupSubTaskListListener();
+
     this.populateValidQuantitiesState();
 
     // 4. Setup Component Features & Listeners
@@ -425,6 +428,23 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     this.relevantBarcodeDefinitions = this.likutScanService.getBarcodesDefinitions(taskArray);
 
     this.resolveQuantityTypesParametersFromCustomerInformation();
+  }
+
+  /**
+   * Subscribes to task list updates from the service.
+   */
+  private setupSubTaskListListener(): void {
+    this.changeWarehouseTaskService.subTaskList$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(({ recordset }) => {
+        if (!recordset) return;
+        const displayItems = this.changeWarehouseTaskService.transformTasksToDisplayItems(
+          recordset,
+          this.allProducts
+        );
+
+        this.selectedProducts$.next(displayItems);
+      });
   }
 
   /**

@@ -15,22 +15,38 @@
     <p>{{ product.likut.Barcode }}</p>
   </div>
 
-  <div class="order-row" *ngIf="scanTotals$ | async as totals">
-    <div class="flex-column justify-align-center gap">
-      <div class="product-line-left-column-up">
-        <div class="product-line-left-column-up-title">
-          {{ text.ordered }}
+  <div [ngClass]="{ 'order-row-old-task': isOldTask }">
+    <div class="order-row" *ngIf="scanTotals$ | async as totals">
+      <div class="flex-column justify-align-center gap">
+        <div class="product-line-left-column-up">
+          <div class="product-line-left-column-up-title">לוקט</div>
+          <div class="qty-number">
+            <span>יח':{{ product.likut.QTY + totals.qty | number : "1.0-2" }} </span>
+          </div>
+          <div class="qty-number">
+            <span>'אר:{{ product.likut.PackQTY + totals.packQty | number : "1.0-2" }} </span>
+          </div>
         </div>
-        <div class="qty-number">
-          <span>יח':{{ product.likut.QTY + totals.qty | number : "1.0-2" }} </span>
-        </div>
-        <div class="qty-number">
-          <span>'אר:{{ product.likut.PackQTY + totals.packQty | number : "1.0-2" }} </span>
+      </div>
+      <button mat-icon-button aria-label="edit" (click)="handleOpenPopup(product, true)">
+        <mat-icon>edit</mat-icon>
+      </button>
+    </div>
+
+    <div *ngIf="isOldTask">
+      <div class="order-row">
+        <div class="flex-column justify-align-center gap">
+          <div class="product-line-left-column-up">
+            <div class="product-line-left-column-up-title">הוזמן</div>
+            <div class="qty-number">
+              <span>יח':{{ product.likut.TeudaQuantity }} </span>
+            </div>
+            <div class="qty-number">
+              <span>'אר:{{ product.likut.TeudaPackQuantity }} </span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
-    <button mat-icon-button aria-label="edit" (click)="handleOpenPopup(product, true)">
-      <mat-icon>edit</mat-icon>
-    </button>
   </div>
 </div>

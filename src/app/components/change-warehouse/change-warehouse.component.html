@@ -46,10 +46,7 @@
             <app-product-list-item
               *cdkVirtualFor="let product of selectedProducts$ | async; trackBy: trackByFn"
               [product]="product"
-              [text]="{
-                ordered: textService.store.ordered
-              }"
-              [isMobile]="isMobile"
+              [isOldTask]="changeWarehouseTaskService.isOldTask$ | async"
               (openPopup)="handlePopupOpen($event)"
             ></app-product-list-item>
             <ng-template>
