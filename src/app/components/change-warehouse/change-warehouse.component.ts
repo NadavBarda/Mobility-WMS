@@ -32,6 +32,7 @@ import {
   take,
   merge,
   firstValueFrom,
+  filter,
 } from 'rxjs';
 import {
   LikutSubSQL,
@@ -293,12 +294,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
     window.scrollTo(0, 0);
 
-    this.changeWarehouseTaskService.isOldTask$.next(false);
-    const params = await firstValueFrom(this._route.params);
-    if (params && params['moveNum']) {
-      this.changeWarehouseTaskService.loadSubTaskList(params['moveNum']);
-    }
-
     // 2. Load Core Data (Products & Warehouses)
     const products = await this.loadAndVerifyProducts();
     if (!products) {
@@ -314,7 +309,9 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     // 3. Process Loaded Data
     this.processLoadedProducts(products);
 
+    // fetch sub task list if move num is provided
     this.setupSubTaskListListener();
+    this.setupRouteParams();
 
     this.populateValidQuantitiesState();
 
@@ -431,20 +428,28 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Handles route parameters to initialize tasks.
+   */
+  private async setupRouteParams(): Promise<void> {
+    this.changeWarehouseTaskService.isOldTask$.next(false);
+    const params = await firstValueFrom(this._route.params);
+    if (params && params['moveNum']) {
+      this.changeWarehouseTaskService.loadSubTaskList(params['moveNum'], this.allProducts);
+    }
+  }
+
+  /**
    * Subscribes to task list updates from the service.
    */
   private setupSubTaskListListener(): void {
     this.changeWarehouseTaskService.subTaskList$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(({ recordset }) => {
-        if (!recordset) return;
-        const displayItems = this.changeWarehouseTaskService.transformTasksToDisplayItems(
-          recordset,
-          this.allProducts
-        );
-
-        this.selectedProducts$.next(displayItems);
-      });
+      .pipe(
+        takeUntil(this.destroy$),
+        filter((list) => list.length > 0)
+      )
+      .subscribe((newTasks) =>
+        this.selectedProducts$.next([...this.selectedProducts$.value, ...newTasks])
+      );
   }
 
   /**

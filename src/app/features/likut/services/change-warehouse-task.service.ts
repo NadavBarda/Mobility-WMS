@@ -17,12 +17,9 @@ export class ChangeWarehouseTaskService {
   private likutService = inject(LikutService);
   public isOldTask$ = new BehaviorSubject<boolean>(false);
 
-  private _subTaskList$ = new BehaviorSubject<{ recordset: WarehouseSubTask[] }>({
-    recordset: [],
-  });
-  public subTaskList$ = this._subTaskList$.asObservable();
+  public subTaskList$ = new BehaviorSubject<NewLikutMekabelDisplay[]>([]);
 
-  public getSubTaskList(moveNum: string): Observable<{ recordset: WarehouseSubTask[] }> {
+  public fetchSubTaskList(moveNum: string): Observable<{ recordset: WarehouseSubTask[] }> {
     this.isOldTask$.next(true);
     const body = { MoveNum: moveNum };
     return this.httpService.post<{ recordset: WarehouseSubTask[] }>(
@@ -31,9 +28,10 @@ export class ChangeWarehouseTaskService {
     );
   }
 
-  public loadSubTaskList(moveNum: string): void {
-    this.getSubTaskList(moveNum).subscribe((res) => {
-      this._subTaskList$.next(res);
+  public loadSubTaskList(moveNum: string, allProducts: Record<string, AllProducts>): void {
+    this.fetchSubTaskList(moveNum).subscribe((res) => {
+      const transformedTasks = this.transformTasksToDisplayItems(res.recordset, allProducts);
+      this.subTaskList$.next(transformedTasks);
     });
   }
 
@@ -89,25 +87,23 @@ export class ChangeWarehouseTaskService {
     likut: NewWarehouseMoveLikutRow,
     task: WarehouseSubTask
   ): NewWarehouseMoveLikutRow {
-    const extendedLikut = likut as any;
-
-    extendedLikut.LikutQty = task.QTY;
-    extendedLikut.LikutPackQty = task.PackQTY;
-    extendedLikut.TeudaQuantity = task.QTYOrder;
-    extendedLikut.TeudaPackQuantity = task.PackQTYOrder;
-    extendedLikut.LineNum = task.LineNum;
-    extendedLikut.TeudaLineNum = task.LineNum;
-    extendedLikut.Status = task.Status;
-
-    return extendedLikut;
+    return {
+      ...likut,
+      QTY: task.QTY ?? 0,
+      PackQTY: task.PackQTY ?? 0,
+      OrderQty: task.QTYOrder ?? 0,
+      OrderPackQty: task.PackQTYOrder ?? 0,
+      LineNum: task.LineNum,
+      TeudaLineNum: task.LineNum,
+      Status: task.Status,
+    };
   }
 
   private createDisplayItem(likutRow: NewWarehouseMoveLikutRow): NewLikutMekabelDisplay {
     const identifier = this.likutService.getLineIdentifier(likutRow as any);
-    console.log(likutRow);
 
     return {
-      opened: true,
+      opened: false,
       likut: likutRow,
       taskIdentifier: identifier,
     };

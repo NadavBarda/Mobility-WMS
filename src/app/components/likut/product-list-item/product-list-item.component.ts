@@ -46,8 +46,6 @@ export class ProductListItemComponent implements OnChanges {
   scanTotals$: Observable<{ packQty: number; qty: number }> = of({ packQty: 0, qty: 0 });
 
   ngOnChanges(): void {
-    console.log(this.product);
-
     this.scanTotals$ = this.likutScanService.productScanMap$.pipe(
       map((scanMap) => {
         const scans = scanMap[this.product.likut.ProductId] || [];
