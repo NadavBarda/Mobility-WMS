@@ -579,6 +579,8 @@ export type NewWarehouseMoveLikutRow = {
   Status: string;
   EiturFrom: string;
   EiturTo: string;
+  OrderQty?: number;
+  OrderPackQty?: number;
 };
 
 export type NewLikutMekabelDisplay = {
