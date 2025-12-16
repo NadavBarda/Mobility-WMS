@@ -32,6 +32,7 @@ import {
   take,
   merge,
   firstValueFrom,
+  filter,
 } from 'rxjs';
 import {
   LikutSubSQL,
@@ -108,7 +109,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   private _bottomPopup = inject(BottomPopupService);
   private _route = inject(ActivatedRoute);
   private audioService = inject(AudioService);
-  private changeWarehouseTaskService = inject(ChangeWarehouseTaskService);
+  public changeWarehouseTaskService = inject(ChangeWarehouseTaskService);
 
   private isNavigatingToFinish = false;
 
@@ -290,14 +291,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
   async ngOnInit() {
     this.teudaName = 'העברה בין מחסנים';
-    window.scrollTo(0, 0);
 
-    const params = await firstValueFrom(this._route.params);
-    if (params && params['moveNum']) {
-      this.changeWarehouseTaskService.getSubTaskList(params['moveNum']).subscribe((res) => {
-        console.log(res);
-      });
-    }
+    window.scrollTo(0, 0);
 
     // 2. Load Core Data (Products & Warehouses)
     const products = await this.loadAndVerifyProducts();
@@ -313,6 +308,11 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
     // 3. Process Loaded Data
     this.processLoadedProducts(products);
+
+    // fetch sub task list if move num is provided
+    this.setupSubTaskListListener();
+    this.setupRouteParams();
+
     this.populateValidQuantitiesState();
 
     // 4. Setup Component Features & Listeners
@@ -428,6 +428,35 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Handles route parameters to initialize tasks.
+   */
+  private async setupRouteParams(): Promise<void> {
+    this.changeWarehouseTaskService.isOldTask$.next(false);
+    const params = await firstValueFrom(this._route.params);
+    if (params && params['moveNum']) {
+      const moveNum = params['moveNum'];
+      this.changeWarehouseTaskService.loadSubTaskList(moveNum, this.allProducts);
+    }
+  }
+
+  /**
+   * Subscribes to task list updates from the service.
+   */
+  private setupSubTaskListListener(): void {
+    this.changeWarehouseTaskService.subTaskList$
+      .pipe(
+        takeUntil(this.destroy$),
+        filter((list) => list.length > 0)
+      )
+      .subscribe((newTasks) => {
+        console.log('Fetched subTaskList:', newTasks);
+        this.currentTasks = newTasks;
+        this.likutService.likutWarehouseMove.main.rows = newTasks.map((t) => t.likut);
+        this.selectedProducts$.next(newTasks);
+      });
+  }
+
+  /**
    * Subscribes to product lists to keep a running total.
    */
   private setupTotalCountListener(): void {
@@ -499,41 +528,41 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
   // when typing for item we come to this func
 
+  currentTasks: LikutMekabelDisplay[] = [];
+
   refreshLikutMekabelSubjects() {
     const productSearchValue: string = this.productSearch.value.toLowerCase();
     const searchTerms = productSearchValue ? productSearchValue.split(' ') : [];
     const hasSearch = searchTerms.length > 0;
 
     // Combine mapping and searching into one pass
-    const allProducts: LikutMekabelDisplay[] = this.likutService.likutWarehouseMove.main.rows.map(
-      (likut) => {
-        let isMatch = false;
+    const allProducts: LikutMekabelDisplay[] = this.currentTasks.map((displayItem) => {
+      let isMatch = false;
 
-        // Only run search logic if there are search terms
-        if (hasSearch) {
-          const { ProductName, ProductId, Barcode } = likut;
+      // Only run search logic if there are search terms
+      if (hasSearch) {
+        const { ProductName, ProductId, Barcode } = displayItem.likut;
 
-          // Prepare searchable strings (as per original logic)
-          const prodName = (ProductName || '').replace(/\s/g, '').toLowerCase();
-          const prodId = (ProductId || '').replace(/\s/g, '').toLowerCase();
-          const barcode = (Barcode || '').replace(/\s/g, '').toLowerCase();
+        // Prepare searchable strings (as per original logic)
+        const prodName = (ProductName || '').replace(/\s/g, '').toLowerCase();
+        const prodId = (ProductId || '').replace(/\s/g, '').toLowerCase();
+        const barcode = (Barcode || '').replace(/\s/g, '').toLowerCase();
 
-          // Check if *every* search term is included in *at least one* of the fields
-          isMatch = searchTerms.every(
-            (term) =>
-              (prodName && prodName.includes(term)) ||
-              (prodId && prodId.includes(term)) ||
-              (barcode && barcode.includes(term))
-          );
-        }
-
-        return {
-          likut,
-          taskIdentifier: this.likutService.getLineIdentifier(likut),
-          matchesSearch: isMatch, // Explicitly set to false if no search
-        };
+        // Check if *every* search term is included in *at least one* of the fields
+        isMatch = searchTerms.every(
+          (term) =>
+            (prodName && prodName.includes(term)) ||
+            (prodId && prodId.includes(term)) ||
+            (barcode && barcode.includes(term))
+        );
       }
-    );
+
+      return {
+        ...displayItem,
+        matchesSearch: isMatch, // Explicitly set to false if no search
+      };
+    });
+    console.log('refreshLikutMekabelSubjects allProducts:', allProducts);
 
     this.selectedProducts$.next(allProducts);
     const firstMatch = allProducts.find((display) => display.matchesSearch);
@@ -639,6 +668,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     this.form.patchValue({
       collected: task.likut.QTY,
       collectedPacks: task.likut.PackQTY,
+      warehouse: task.likut.WarehouseToID,
     });
 
     setTimeout(() => {
@@ -652,6 +682,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   handlePopupClose() {
     this.normalizeCurrentlyEdittedTaskNumbers();
     this.refreshLikutMekabelSubjects();
+    this.currentlyEditedTaskLikutMekabel.opened = false;
 
     this.currentlyEditedTask = this.currentlyEditedTaskLikutMekabel = null;
     this.form.reset();
@@ -807,16 +838,11 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     // 2. Existing logic
     if (!this.likutService.isCheckerAgent || this.canCheckerProceed()) {
       this.isNavigatingToFinish = true;
-      void this._router.navigate(['finish'], { relativeTo: this._route });
+      void this._router.navigate(['../finish'], { relativeTo: this._route });
     }
   }
 
-  /**
-   * Checks if a checker agent is allowed to finish.
-   * If not, it shows an alert and scrolls to the problem item.
-   */
   private canCheckerProceed(): boolean {
-    // 1. Find the first item that is not checked
     const uncheckedItem = Object.entries(this.checkboxState).find(([_, state]) => !state);
 
     const hasNoItems = Object.entries(this.checkboxState).length === 0;
@@ -1257,7 +1283,8 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     );
     if (!alreadyInList) {
       this.likutService.likutWarehouseMove.main.rows.push(likut);
-      this.selectedProducts$.next([...this.selectedProducts$.value, likutDisplay]);
+      this.currentTasks = [...this.currentTasks, likutDisplay]; // Update local cache immutably
+      this.selectedProducts$.next(this.currentTasks);
     }
     return likutDisplay;
   }
@@ -1283,10 +1310,12 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       Status: '',
       EiturFrom: '',
       EiturTo: '',
+      OrderQty: 0,
+      OrderPackQty: 0,
     };
 
     return {
-      opened: true,
+      opened: false,
       likut,
       taskIdentifier: this.likutService.getLineIdentifier(likut),
     };

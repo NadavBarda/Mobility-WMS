@@ -46,10 +46,7 @@
             <app-product-list-item
               *cdkVirtualFor="let product of selectedProducts$ | async; trackBy: trackByFn"
               [product]="product"
-              [text]="{
-                ordered: textService.store.ordered
-              }"
-              [isMobile]="isMobile"
+              [isOldTask]="changeWarehouseTaskService.isOldTask$ | async"
               (openPopup)="handlePopupOpen($event)"
             ></app-product-list-item>
             <ng-template>
@@ -272,7 +269,6 @@
       <ng-container [ngSwitch]="LikutType" *ngIf="isProductWithLikut(currentlyEditedTask)">
         <div class="product-detail__wrapper">
           <div class="product-detail__item">
-            <div>aaa</div>
             <h1 class="order-gray__title_bold text-align-center position-relative">
               <div
                 class="filter-sort__row filter-sort__row_double content-button"
