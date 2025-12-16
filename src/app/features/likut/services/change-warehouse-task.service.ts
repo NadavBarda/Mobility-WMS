@@ -36,23 +36,23 @@ export class ChangeWarehouseTaskService {
   }
 
   public transformTasksToDisplayItems(
-    recordset: WarehouseSubTask[],
+    rawProducts: WarehouseSubTask[],
     allProducts: Record<string, AllProducts>
   ): NewLikutMekabelDisplay[] {
-    return recordset
-      .map((task) => this.mapSingleTaskToDisplay(task, allProducts))
-      .filter((item): item is NewLikutMekabelDisplay => item !== null);
+    return rawProducts
+      .map((rawProduct) => this.mapSingleTaskToDisplay(rawProduct, allProducts))
+      .filter((item) => item !== null);
   }
 
   private mapSingleTaskToDisplay(
-    task: WarehouseSubTask,
+    rawProduct: WarehouseSubTask,
     allProducts: Record<string, AllProducts>
   ): NewLikutMekabelDisplay | null {
-    const product = allProducts[task.ProductId];
+    const product = allProducts[rawProduct.ProductId];
     if (!product) return null;
 
     const baseLikut = this.createBaseLikutRow(product);
-    const hydratedLikut = this.hydrateLikutWithTaskData(baseLikut, task);
+    const hydratedLikut = this.hydrateLikutWithTaskData(baseLikut, rawProduct);
 
     return this.createDisplayItem(hydratedLikut);
   }
@@ -85,27 +85,26 @@ export class ChangeWarehouseTaskService {
 
   private hydrateLikutWithTaskData(
     likut: NewWarehouseMoveLikutRow,
-    task: WarehouseSubTask
+    rawProduct: WarehouseSubTask
   ): NewWarehouseMoveLikutRow {
     return {
       ...likut,
-      QTY: task.QTY ?? 0,
-      PackQTY: task.PackQTY ?? 0,
-      OrderQty: task.QTYOrder ?? 0,
-      OrderPackQty: task.PackQTYOrder ?? 0,
-      LineNum: task.LineNum,
-      TeudaLineNum: task.LineNum,
-      Status: task.Status,
+      QTY: rawProduct.QTY ?? 0,
+      PackQTY: rawProduct.PackQTY ?? 0,
+      OrderQty: rawProduct.QTYOrder ?? 0,
+      OrderPackQty: rawProduct.PackQTYOrder ?? 0,
+      LineNum: rawProduct.LineNum,
+      TeudaLineNum: rawProduct.LineNum,
+      Status: rawProduct.Status,
+      MoveNum: rawProduct.MoveNum,
     };
   }
 
   private createDisplayItem(likutRow: NewWarehouseMoveLikutRow): NewLikutMekabelDisplay {
-    const identifier = this.likutService.getLineIdentifier(likutRow as any);
-
     return {
       opened: false,
       likut: likutRow,
-      taskIdentifier: identifier,
+      taskIdentifier: `${likutRow.MoveNum}-${likutRow.LineNum}`,
     };
   }
 }

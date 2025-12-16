@@ -16,6 +16,22 @@
   </div>
 
   <div [ngClass]="{ 'order-row-old-task': isOldTask }">
+    <div *ngIf="isOldTask">
+      <div class="order-row">
+        <div class="flex-column justify-align-center gap">
+          <div class="product-line-left-column-up">
+            <div class="product-line-left-column-up-title">הוזמן</div>
+            <div class="qty-number">
+              <span>יח':{{ product.likut.OrderQty }} </span>
+            </div>
+            <div class="qty-number">
+              <span>'אר:{{ product.likut.OrderPackQTY }} </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div class="order-row" *ngIf="scanTotals$ | async as totals">
       <div class="flex-column justify-align-center gap">
         <div class="product-line-left-column-up">
@@ -31,22 +47,6 @@
       <button mat-icon-button aria-label="edit" (click)="handleOpenPopup(product, true)">
         <mat-icon>edit</mat-icon>
       </button>
-    </div>
-
-    <div *ngIf="isOldTask">
-      <div class="order-row">
-        <div class="flex-column justify-align-center gap">
-          <div class="product-line-left-column-up">
-            <div class="product-line-left-column-up-title">הוזמן</div>
-            <div class="qty-number">
-              <span>יח':{{ product.likut.OrderQty }} </span>
-            </div>
-            <div class="qty-number">
-              <span>'אר:{{ product.likut.OrderPackQty }} </span>
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   </div>
 </div>
