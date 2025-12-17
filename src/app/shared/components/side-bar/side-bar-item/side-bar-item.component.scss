@@ -1,0 +1,37 @@
+.side-bar-item {
+  direction: rtl;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+
+  a,
+  button {
+    width: 100%;
+    text-align: right;
+    min-height: 48px;
+    justify-content: space-between;
+    display: flex;
+    align-items: center;
+    padding: 0.8rem;
+    box-sizing: border-box;
+    font-size: 1rem;
+
+    flex-direction: row;
+
+    mat-icon {
+      margin-left: 1rem;
+    }
+
+    span {
+      flex: 1;
+      text-align: right;
+    }
+  }
+}
+
+.side-bar-item:last-child {
+  border-bottom: none;
+}
+.side-bar-item:hover {
+  box-shadow: none;
+}

@@ -1,57 +1,48 @@
-<div class="side-bar-container" [class.is-open]="_ss.burgerMenu">
+<div class="side-bar-container" [class.is-open]="store.burgerMenu">
   <div class="menu-button-container">
     <app-menu-button></app-menu-button>
   </div>
 
-  <div *ngIf="_ss.burgerMenu" class="side-bar">
+  <div *ngIf="store.burgerMenu" class="side-bar">
     <div class="side-bar-header">
       <div class="user-data">
         <div
           class="company-logo"
           [ngClass]="{
-            'company-logo-empahsis-image': _ss.CustomerInformation?.SpecificCompanyVersion === '1'
+            'company-logo-empahsis-image': store.CustomerInformation?.SpecificCompanyVersion === '1'
           }"
         >
           <img
             width="100%"
-            src="{{ _ss.CustomerInformation?.CustImageDomain }}/companylogo.jpg"
+            [src]="companyLogoUrl"
             crossorigin="anonymous"
             alt="mobility"
             class="company-logo__image"
-            (error)="img.src = logo"
+            (error)="img.src = fallbackLogo"
             #img
           />
         </div>
         <div class="user-fields">
           <div class="user-name">
-            <b>{{ _ss.UserNameConnected }}</b>
+            <b>{{ store.UserNameConnected }}</b>
           </div>
           <div class="company-data">
-            <b>{{ _ss.AgentIdConnected }}</b>
+            <b>{{ store.AgentIdConnected }}</b>
           </div>
           <div class="company-data">
-            <b>{{ _ss.CustomerInformation?.CustNum }}</b>
+            <b>{{ store.CustomerInformation?.CustNum }}</b>
           </div>
         </div>
       </div>
     </div>
     <div class="side-bar-content">
-      <!-- Default Item -->
-      <div class="side-bar-item">
-        <button mat-button (click)="goHome()">
-          <span>דף הבית</span>
-          <mat-icon>home</mat-icon>
-        </button>
-      </div>
+      <app-side-bar-item
+        [item]="{ name: 'דף הבית', route: '/home', icon: 'home' }"
+      ></app-side-bar-item>
 
-      <div class="side-bar-item" *ngFor="let item of items">
-        <button mat-button (click)="item.action()">
-          <span>{{ item.name }}</span>
-          <mat-icon *ngIf="item.icon">{{ item.icon }}</mat-icon>
-        </button>
-      </div>
+      <app-side-bar-item *ngFor="let item of items" [item]="item"></app-side-bar-item>
     </div>
   </div>
 </div>
 
-<div *ngIf="_ss.burgerMenu" class="backdrop" (click)="_ss.closeMenu()"></div>
+<div *ngIf="store.burgerMenu" class="backdrop" (click)="store.closeMenu()"></div>
