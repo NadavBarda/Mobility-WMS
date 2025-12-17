@@ -838,7 +838,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     // 2. Existing logic
     if (!this.likutService.isCheckerAgent || this.canCheckerProceed()) {
       this.isNavigatingToFinish = true;
-      void this._router.navigate(['../finish'], { relativeTo: this._route });
+      void this._router.navigate(['likut', 'tasks', 'warehouse', 'finish']);
     }
   }
 
