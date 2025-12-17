@@ -16,12 +16,7 @@ export class ChangeWarehouseClientService {
   private httpService = inject(HttpService);
   private likutService = inject(LikutService);
 
-  public sidebarItems: SideBarItem[] = [
-    {
-      name: 'home',
-      action: () => this.goBack(),
-    },
-  ];
+  public sidebarItems: SideBarItem[] = [];
 
   searchControl = new FormControl('');
 

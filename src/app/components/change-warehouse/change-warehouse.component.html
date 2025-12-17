@@ -340,16 +340,6 @@
                         else collectedCheckboxTicked
                       "
                     >
-                      <button
-                        class="order-product__item-info-count-button order-product__item-info-count-button_add"
-                        type="button"
-                        (click)="
-                          handleQuantityButtonPress(
-                            'increment',
-                            LikutType !== '2' ? 'single' : 'pack'
-                          )
-                        "
-                      ></button>
                       <input
                         formControlName="collected"
                         class="product-detail-popup-column-quantity"
@@ -385,16 +375,6 @@
                           }"
                         />
                       </ng-template>
-                      <button
-                        class="order-product__item-info-count-button"
-                        type="button"
-                        (click)="
-                          handleQuantityButtonPress(
-                            'decrement',
-                            LikutType !== '2' ? 'single' : 'pack'
-                          )
-                        "
-                      ></button>
                     </ng-container>
                     <ng-template #collectedCheckboxTicked>
                       <input
@@ -460,11 +440,6 @@
                         else collectedPacksCheckboxTicked
                       "
                     >
-                      <button
-                        class="order-product__item-info-count-button order-product__item-info-count-button_add"
-                        type="button"
-                        (click)="handleQuantityButtonPress('increment', 'pack')"
-                      ></button>
                       <input
                         formControlName="collectedPacks"
                         class="product-detail-popup-column-quantity"
@@ -481,11 +456,6 @@
                             ]
                         }"
                       />
-                      <button
-                        class="order-product__item-info-count-button"
-                        type="button"
-                        (click)="handleQuantityButtonPress('decrement', 'pack')"
-                      ></button>
                     </ng-container>
                     <ng-template #collectedPacksCheckboxTicked>
                       <input
@@ -620,12 +590,8 @@
                     [formGroup]="form"
                     (ngSubmit)="handlePopupClose()"
                   >
-                    <button
-                      class="order-product__item-info-count-button order-product__item-info-count-button_add"
-                      type="button"
-                      (click)="handleQuantityButtonPress('increment', 'single')"
-                    ></button>
                     <input
+                      readonly
                       formControlName="collected"
                       class="product-detail-popup-column-quantity"
                       inputmode="numeric"
@@ -633,11 +599,6 @@
                       #collected
                       [placeholder]="0"
                     />
-                    <button
-                      class="order-product__item-info-count-button"
-                      type="button"
-                      (click)="handleQuantityButtonPress('decrement', 'single')"
-                    ></button>
                   </form>
                 </div>
               </div>
@@ -651,12 +612,8 @@
                     [formGroup]="form"
                     (ngSubmit)="handlePopupClose()"
                   >
-                    <button
-                      class="order-product__item-info-count-button order-product__item-info-count-button_add"
-                      type="button"
-                      (click)="handleQuantityButtonPress('increment', 'pack')"
-                    ></button>
                     <input
+                      readonly
                       formControlName="collectedPacks"
                       class="product-detail-popup-column-quantity"
                       inputmode="numeric"
@@ -664,11 +621,6 @@
                       #collectedPacks
                       [placeholder]="0"
                     />
-                    <button
-                      class="order-product__item-info-count-button"
-                      type="button"
-                      (click)="handleQuantityButtonPress('decrement', 'pack')"
-                    ></button>
                   </form>
                 </div>
               </div>
