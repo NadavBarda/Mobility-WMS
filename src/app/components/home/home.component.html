@@ -523,6 +523,16 @@
                 <div
                   class="menu__item no-margin"
                   tabindex="0"
+                  *ngIf="_likut.canSeeMove"
+                  (click)="openWarehouseTransferPopup()"
+                >
+                  <img src="/assets/images/reports.svg" alt="mobility" />
+                  <div class="menu__item-text menu__item-text-higher-line-height">הזמנת העברה</div>
+                </div>
+
+                <div
+                  class="menu__item no-margin"
+                  tabindex="0"
                   *ngIf="
                     (_likut.isLikutManager || _likut.isCheckerAgentAndCanEdit) &&
                     _likut.canSeeManageAndAssignLikut

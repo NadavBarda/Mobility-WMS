@@ -1,0 +1,33 @@
+<div class="change-warehouse-order">
+  <div class="header">
+    <h2>הזמנת העברה</h2>
+    <div class="warehouse-info" *ngIf="originId || destId">
+      <span *ngIf="originId">מקור: {{ originId }}</span>
+      <span *ngIf="destId" style="margin-right: 1rem">יעד: {{ destId }}</span>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="product-list" *ngIf="products$ | async as products; else loadingOrError">
+      <div class="product-item" *ngFor="let product of products">
+        <div class="product-details">
+          <span class="product-name">{{ product.Product_Name }}</span>
+          <span class="product-id">{{ product.ProductId }}</span>
+        </div>
+        <div class="product-quantity">
+          <span>מלאי: {{ product.totalQTY }}</span>
+        </div>
+      </div>
+      <div class="no-products" *ngIf="products.length === 0">אין מוצרים במחסן זה</div>
+    </div>
+    <ng-template #loadingOrError>
+      <div class="loading" *ngIf="httpService.loading$ | async; else errorBlock">
+        <mat-spinner diameter="40"></mat-spinner>
+        <span>טוען מוצרים...</span>
+      </div>
+      <ng-template #errorBlock>
+        <div class="error">חלה שגיאה בטעינת המוצרים</div>
+      </ng-template>
+    </ng-template>
+  </div>
+</div>
