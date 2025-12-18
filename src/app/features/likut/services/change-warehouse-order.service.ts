@@ -7,18 +7,17 @@ import { HttpService } from 'src/app/shared/services/http.service';
   providedIn: 'root',
 })
 export class ChangeWarehouseOrderService {
-  private httpService = inject(HttpService);
+  private httpService: HttpService = inject(HttpService);
   private products: OrderProduct[] = [];
   public products$: BehaviorSubject<OrderProduct[]> = new BehaviorSubject<OrderProduct[]>([]);
 
   public fetchProducts(warehouseId: string): Observable<OrderProductResponse> {
     const url = `/mobil/likut/LikutInvByEitur/${warehouseId}`;
-    return this.httpService.get(url);
+    return this.httpService.get<OrderProductResponse>(url);
   }
 
   public loadProducts(warehouseId: string) {
-    const response = this.fetchProducts(warehouseId);
-    response.subscribe((res) => {
+    this.fetchProducts(warehouseId).subscribe((res) => {
       this.products = res.recordset;
       this.products$.next(this.products);
     });

@@ -1,4 +1,9 @@
-<header class="order-header header content" [ngClass]="{ 'main-content_absolute': headerAbsolute }">
+<header
+  class="order-header header content"
+  [ngClass]="{ 'main-content_absolute': headerAbsolute, 'header--relative': !headerAbsolute }"
+>
+  <app-side-bar *ngIf="showBurgerMenu"></app-side-bar>
+
   <button
     class="finish-task-button-container"
     *ngIf="orderInProcess === false"
@@ -27,7 +32,7 @@
       ></button>
       <button class="search-action-button" (click)="clearSearch.emit()"></button>
     </div>
-    <span class="search-results-info">
+    <span class="search-results-info" *ngIf="totalShown">
       {{ textService.store.showingNumberOfProducts[0] }} ({{ totalShown | number : "1.0-3" }})
       {{ textService.store.showingNumberOfProducts[1] }}
     </span>

@@ -10,6 +10,13 @@
   width: 100%;
 }
 
+.header--relative {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+}
+
 .finish-task-button-container {
   margin-top: 2px;
   grid-column: 1;

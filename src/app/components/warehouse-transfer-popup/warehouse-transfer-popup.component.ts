@@ -9,7 +9,7 @@ import { MekabelWarehouse } from '@interfaces/likut';
 import { LikutService } from '@services/likut.service';
 import { StoreService } from '@services/store.service';
 import { decompress, compress } from 'lz-string';
-import { Observable, firstValueFrom } from 'rxjs';
+import { BehaviorSubject, Observable, firstValueFrom, combineLatest } from 'rxjs';
 import { map, startWith } from 'rxjs/operators';
 import { autocompleteObjectValidator } from '../../validators/autocomplete-object.validator';
 import { SQLResponse } from '@interfaces/SQL-interfaces';
@@ -50,38 +50,41 @@ export class WarehouseTransferPopupComponent implements OnInit {
     ],
   });
 
-  warehouses: MekabelWarehouse[] = [];
-  filteredOriginWarehouses$!: Observable<MekabelWarehouse[]>;
-  filteredDestWarehouses$!: Observable<MekabelWarehouse[]>;
+  public warehouses: MekabelWarehouse[] = [];
+  public warehouses$ = new BehaviorSubject<MekabelWarehouse[]>([]);
+  public filteredOriginWarehouses$!: Observable<MekabelWarehouse[]>;
+  public filteredDestWarehouses$!: Observable<MekabelWarehouse[]>;
 
   ngOnInit() {
-    this.getWarehouses();
     this.setupFilters();
+    this.getWarehouses();
   }
 
   setupFilters() {
-    this.filteredOriginWarehouses$ = this.form.controls.originWarehouse.valueChanges.pipe(
-      startWith(''),
-      map((value) => {
+    this.filteredOriginWarehouses$ = combineLatest([
+      this.form.controls.originWarehouse.valueChanges.pipe(startWith('')),
+      this.warehouses$,
+    ]).pipe(
+      map(([value, warehouses]) => {
         const name = typeof value === 'string' ? value : value?.WarehouseName;
-        return name ? this._filter(name) : this.warehouses.slice();
+        return name ? this._filter(name, warehouses) : warehouses;
       })
     );
 
-    this.filteredDestWarehouses$ = this.form.controls.destWarehouse.valueChanges.pipe(
-      startWith(''),
-      map((value) => {
+    this.filteredDestWarehouses$ = combineLatest([
+      this.form.controls.destWarehouse.valueChanges.pipe(startWith('')),
+      this.warehouses$,
+    ]).pipe(
+      map(([value, warehouses]) => {
         const name = typeof value === 'string' ? value : value?.WarehouseName;
-        return name ? this._filter(name) : this.warehouses.slice();
+        return name ? this._filter(name, warehouses) : warehouses;
       })
     );
   }
 
-  private _filter(name: string): MekabelWarehouse[] {
+  private _filter(name: string, warehouses: MekabelWarehouse[]): MekabelWarehouse[] {
     const filterValue = name.toLowerCase();
-    return this.warehouses.filter((option) =>
-      option.WarehouseName.toLowerCase().includes(filterValue)
-    );
+    return warehouses.filter((option) => option.WarehouseName.toLowerCase().includes(filterValue));
   }
 
   private getWarehouses() {
@@ -89,6 +92,7 @@ export class WarehouseTransferPopupComponent implements OnInit {
     if (cachedData) {
       try {
         this.warehouses = JSON.parse(decompress(cachedData)) as MekabelWarehouse[];
+        this.warehouses$.next(this.warehouses);
       } catch (e) {
         console.error('Failed to parse cached warehouses:', e);
       }
@@ -104,6 +108,7 @@ export class WarehouseTransferPopupComponent implements OnInit {
       const data$ = this._ss.getLikutMekabelWarehouses();
       const data = (await firstValueFrom(data$)) as SQLResponse<MekabelWarehouse>;
       this.warehouses = data.recordset;
+      this.warehouses$.next(this.warehouses);
       localStorage.setItem('LikutMekabelWarehouses', compress(JSON.stringify(data.recordset)));
     } catch (error) {
       console.error('Error fetching warehouses:', error);

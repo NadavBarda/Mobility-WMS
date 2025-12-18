@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, OnDestroy } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { HttpService } from 'src/app/shared/services/http.service';
 import { LikutService } from '@services/likut.service';
@@ -13,6 +13,10 @@ import {
   providedIn: 'root',
 })
 export class ChangeWarehouseTaskService {
+  public reset(): void {
+    this.subTaskList$.next([]);
+    this.isOldTask$.next(false);
+  }
   private httpService = inject(HttpService);
   private likutService = inject(LikutService);
   public isOldTask$ = new BehaviorSubject<boolean>(false);

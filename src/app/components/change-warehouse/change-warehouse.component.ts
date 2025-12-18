@@ -449,7 +449,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
         filter((list) => list.length > 0)
       )
       .subscribe((newTasks) => {
-        console.log('Fetched subTaskList:', newTasks);
         this.currentTasks = newTasks;
         this.likutService.likutWarehouseMove.main.rows = newTasks.map((t) => t.likut);
         this.selectedProducts$.next(newTasks);
@@ -505,6 +504,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     if (this.isNavigatingToFinish === false) {
       // If we are NOT navigating to the finish page, clear the data
       this.likutScanService.clearScanHistory();
+      this.changeWarehouseTaskService.reset();
       this.likutService.likutWarehouseMove.main.rows = [];
     }
   }

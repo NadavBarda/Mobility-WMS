@@ -1,11 +1,21 @@
-<div class="change-warehouse-order">
-  <div class="header">
-    <h2>הזמנת העברה</h2>
-    <div class="warehouse-info" *ngIf="originId || destId">
-      <span *ngIf="originId">מקור: {{ originId }}</span>
-      <span *ngIf="destId" style="margin-right: 1rem">יעד: {{ destId }}</span>
-    </div>
-  </div>
+<div class="change-warehouse-order" style="direction: ltr">
+  <app-change-warehouse-header
+    [headerAbsolute]="false"
+    [orderInProcess]="false"
+    [showBurgerMenu]="true"
+    [totalShown]="0"
+    [productSearch]="searchControl"
+  ></app-change-warehouse-header>
+
+  <app-change-warehouse-order-header
+    [isMelaketAgent]="likutService.isMelaketAgent"
+    [text]="{ goBack: textService.store.goBack }"
+    [teudaName]="teudaName"
+    [clientName]="likutService.likutWarehouseMove.main.WarehouseName"
+    [isOnline]="true"
+    (addProductClick)="openAddNewProductForMekabelPopup()"
+    (goBackClick)="handleGoBack()"
+  ></app-change-warehouse-order-header>
 
   <div class="content">
     <div class="product-list" *ngIf="products$ | async as products; else loadingOrError">
