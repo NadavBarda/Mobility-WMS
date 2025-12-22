@@ -1377,4 +1377,15 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
       width: '400px',
     });
   }
+
+  openWarehousePopup() {
+    const dialogRef = this.dialog.open(WarehouseDialogComponent);
+    dialogRef
+      .afterClosed()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((result) => {
+        if (!result) return;
+        void this._likut.routeToChangWarehouse(result);
+      });
+  }
 }
