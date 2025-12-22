@@ -848,9 +848,21 @@ export class TeudaComponent implements OnInit, OnDestroy {
     ]).pipe(
       map(([value]) => {
         const filterValue = (value || '').toLowerCase();
-        return this.SelectHearotRes1.filter((option) =>
-          option.decc.toLowerCase().includes(filterValue)
-        );
+        const filterLength = filterValue.length;
+
+        if (filterLength <= 2) {
+          return this.SelectHearotRes1.filter(
+            (option) =>
+              option.decc && option.decc.toLowerCase().slice(0, filterLength) === filterValue
+          );
+        }
+
+        const splitValue = filterValue.split(' ');
+
+        return this.SelectHearotRes1.filter((option) => {
+          const optionValue = (option.decc || '').toLowerCase();
+          return splitValue.every((part) => optionValue.includes(part));
+        });
       })
     );
 
@@ -1521,11 +1533,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
   SelectHearaTeuda1() {
     const val = this.form.controls['SelectHeara1'].value || '';
-    const trimmedVal = val.replace(/\s+/g, ' ').trim();
+    const trimmedVal = val.replace(/\s+/g, ' ');
     if (val !== trimmedVal) {
       this.form.controls['SelectHeara1'].setValue(trimmedVal, { emitEvent: false });
     }
-    this._ss.HearaNewOrder1 = trimmedVal;
+    this._ss.HearaNewOrder1 = trimmedVal.trim();
   }
 
   SelectHearaTeuda2() {
