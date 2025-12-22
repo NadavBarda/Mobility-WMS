@@ -8,27 +8,21 @@
   ></app-change-warehouse-header>
 
   <app-change-warehouse-order-header
-    [isMelaketAgent]="likutService.isMelaketAgent"
     [text]="{ goBack: textService.store.goBack }"
     [teudaName]="teudaName"
     [clientName]="likutService.likutWarehouseMove.main.WarehouseName"
-    [isOnline]="true"
-    (addProductClick)="openAddNewProductForMekabelPopup()"
-    (goBackClick)="handleGoBack()"
+    (addProductClick)="handleAddProductClick()"
   ></app-change-warehouse-order-header>
 
   <div class="content">
     <div class="product-list" *ngIf="products$ | async as products; else loadingOrError">
-      <div class="product-item" *ngFor="let product of products">
-        <div class="product-details">
-          <span class="product-name">{{ product.Product_Name }}</span>
-          <span class="product-id">{{ product.ProductId }}</span>
-        </div>
-        <div class="product-quantity">
-          <span>מלאי: {{ product.totalQTY }}</span>
-        </div>
-      </div>
-      <div class="no-products" *ngIf="products.length === 0">אין מוצרים במחסן זה</div>
+      <app-order-item
+        *ngFor="let product of products"
+        [product]="product"
+        [showRemove]="true"
+        (remove)="removeProduct($event)"
+      ></app-order-item>
+      <div class="no-products" *ngIf="products.length === 0">טרם נבחרו מוצרים</div>
     </div>
     <ng-template #loadingOrError>
       <div class="loading" *ngIf="httpService.loading$ | async; else errorBlock">

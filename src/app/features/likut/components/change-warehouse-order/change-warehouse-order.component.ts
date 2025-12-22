@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { ChangeWarehouseOrderService } from '../../services/change-warehouse-order.service';
@@ -10,7 +10,11 @@ import { ChangeWarehouseOrderHeaderComponent } from './change-warehouse-order-he
 import { LikutService } from '@services/likut.service';
 import { TextService } from '@services/text.service';
 import { StoreService } from '@services/store.service';
-import { Location } from '@angular/common';
+
+import { MatDialog } from '@angular/material/dialog';
+import { ProductSelectionPopupComponent } from './product-selection-popup/product-selection-popup.component';
+import { OrderItemComponent } from './order-item/order-item.component';
+import { OrderProduct } from 'src/app/Interfaces/likut/change-warehouse';
 
 @Component({
   selector: 'app-change-warehouse-order',
@@ -20,39 +24,47 @@ import { Location } from '@angular/common';
     MatProgressSpinnerModule,
     ChangeWarehouseHeaderComponent,
     ChangeWarehouseOrderHeaderComponent,
+    OrderItemComponent,
   ],
   templateUrl: './change-warehouse-order.component.html',
   styleUrls: ['./change-warehouse-order.component.scss'],
 })
-export class ChangeWarehouseOrderComponent implements OnInit {
+export class ChangeWarehouseOrderComponent implements OnInit, OnDestroy {
+  ngOnDestroy(): void {
+    this.changeWarehouseOrderService.resetSelection();
+  }
+  private dialog = inject(MatDialog);
   private changeWarehouseOrderService = inject(ChangeWarehouseOrderService);
   private route = inject(ActivatedRoute);
   public httpService = inject(HttpService);
   public likutService = inject(LikutService);
   public textService = inject(TextService);
   public storeService = inject(StoreService);
-  private location = inject(Location);
 
-  public products$ = this.changeWarehouseOrderService.products$;
+  public products$ = this.changeWarehouseOrderService.selectedProducts$;
+
   public originId: string | null = null;
   public destId: string | null = null;
   public teudaName: string = 'העברה בין מחסנים';
   public searchControl = new FormControl('');
 
-  handleGoBack() {
-    this.location.back();
+  handleAddProductClick() {
+    this.dialog.open(ProductSelectionPopupComponent, {
+      width: '90%',
+      maxWidth: '800px',
+      maxHeight: '90vh',
+      direction: 'rtl',
+    });
   }
 
-  openAddNewProductForMekabelPopup() {
-    console.log('openAddNewProductForMekabelPopup');
+  removeProduct(product: OrderProduct) {
+    this.changeWarehouseOrderService.removeSelectedProduct(product);
   }
 
   ngOnInit() {
     const params = this.route.snapshot.queryParams;
     this.originId = params['originId'];
     this.destId = params['destId'];
-
-    console.log(this.originId, this.destId);
 
     if (this.originId) {
       this.changeWarehouseOrderService.loadProducts(this.originId);

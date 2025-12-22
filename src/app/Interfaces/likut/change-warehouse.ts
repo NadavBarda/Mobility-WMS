@@ -22,6 +22,7 @@ export interface OrderProduct {
   Product_Name: string;
   totalQTY: number;
   totalpackQTY: number;
+  id?: string;
 }
 
 export interface OrderProductResponse {
