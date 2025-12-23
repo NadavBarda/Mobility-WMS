@@ -32,7 +32,7 @@
       ></button>
       <button class="search-action-button" (click)="clearSearch.emit()"></button>
     </div>
-    <span class="search-results-info" *ngIf="totalShown">
+    <span class="search-results-info">
       {{ textService.store.showingNumberOfProducts[0] }} ({{ totalShown | number : "1.0-3" }})
       {{ textService.store.showingNumberOfProducts[1] }}
     </span>

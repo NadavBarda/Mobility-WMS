@@ -1,0 +1,29 @@
+<div class="finish-popup">
+  <div class="finish-popup__header">
+    <h2>סיכום הזמנה</h2>
+  </div>
+
+  <div class="finish-popup__content">
+    <div class="product-list">
+      <div class="product-item" *ngFor="let product of data">
+        <div class="product-item__name">{{ product.Product_Name }}</div>
+        <div class="product-item__details">
+          <span class="product-item__qty">כמות: {{ product.totalQTY }}</span>
+          <span class="product-item__eitur">אריזות: {{ product.totalpackQTY }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="finish-popup__actions">
+    <button mat-stroked-button color="warn" (click)="onClose(false)">חזור</button>
+    <button
+      mat-flat-button
+      class="send-button"
+      [disabled]="!data || data.length === 0"
+      (click)="onClose(true)"
+    >
+      שלח
+    </button>
+  </div>
+</div>

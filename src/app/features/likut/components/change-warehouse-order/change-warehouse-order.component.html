@@ -3,8 +3,9 @@
     [headerAbsolute]="false"
     [orderInProcess]="false"
     [showBurgerMenu]="true"
-    [totalShown]="0"
+    [totalShown]="(products$ | async)?.length || 0"
     [productSearch]="searchControl"
+    (finishTask)="handleFinishTask()"
   ></app-change-warehouse-header>
 
   <app-change-warehouse-order-header

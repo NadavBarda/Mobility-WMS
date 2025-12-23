@@ -1,0 +1,74 @@
+.finish-popup {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 80vh;
+  padding: 1rem;
+  box-sizing: border-box;
+
+  &__header {
+    text-align: center;
+    margin-bottom: 1rem;
+
+    h2 {
+      margin: 0;
+      color: #333;
+    }
+  }
+
+  &__content {
+    flex: 1;
+    overflow-y: auto;
+    margin-bottom: 1rem;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+
+    button {
+      flex: 1;
+      height: 2.4rem;
+      font-size: 1.1rem;
+    }
+  }
+}
+
+.product-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.product-item {
+  background: #f9f9f9;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 1rem;
+
+  &__name {
+    font-weight: bold;
+    font-size: 0.8rem;
+    margin-bottom: 0.5rem;
+    color: #333;
+  }
+
+  &__details {
+    display: flex;
+    justify-content: space-between;
+    color: #666;
+    font-size: 0.7rem;
+  }
+}
+
+button {
+  border-radius: 10px;
+}
+
+.send-button {
+  background-color: green;
+  color: white;
+}

@@ -9,14 +9,12 @@ import { HttpService } from 'src/app/shared/services/http.service';
 })
 export class ChangeWarehouseOrderService {
   private httpService: HttpService = inject(HttpService);
-
-  // State Sources
   private _products$ = new BehaviorSubject<OrderProduct[]>([]);
   private _selectedIds$ = new BehaviorSubject<Set<string>>(new Set());
 
-  // Public Selectors
-  public products$ = this._products$.asObservable();
+  private _warehouseId: string | null = null;
 
+  public products$ = this._products$.asObservable();
   public selectedProducts$: Observable<OrderProduct[]> = combineLatest([
     this._products$,
     this._selectedIds$,
@@ -24,6 +22,11 @@ export class ChangeWarehouseOrderService {
     map(([products, selectedIds]) => products.filter((p) => p.id && selectedIds.has(p.id))),
     shareReplay(1)
   );
+
+  public setupService(warehouseId: string) {
+    this._warehouseId = warehouseId;
+    this.loadProducts(warehouseId);
+  }
 
   public fetchProducts(warehouseId: string): Observable<OrderProductResponse> {
     const url = `/mobil/likut/LikutInvByEitur/${warehouseId}`;

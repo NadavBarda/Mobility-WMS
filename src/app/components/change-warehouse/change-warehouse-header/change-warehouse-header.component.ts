@@ -21,7 +21,7 @@ import { SideBarComponent } from 'src/app/shared/components/side-bar/side-bar.co
 })
 export class ChangeWarehouseHeaderComponent {
   @Input() productSearch: FormControl;
-  @Input() totalShown: number | null;
+  @Input() totalShown: number = 0;
   @Input() orderInProcess: boolean;
   @Input() headerAbsolute: boolean = true;
   @Input() showBurgerMenu: boolean = false;
