@@ -2,11 +2,6 @@
   <span>הוסף פריט</span>
 </button>
 
-<button type="button" class="header-btn" *ngIf="isMelaketAgent" (click)="goBackClick.emit()">
-  <img src="/assets/images/arrow-back.svg" alt="Back" class="header-btn__icon" />
-  <span>{{ text?.goBack }}</span>
-</button>
-
 <div class="header-info">
   <div class="header-info__title">
     {{ teudaName }} -
@@ -17,3 +12,8 @@
   </div>
   <div class="header-info__subtitle">{{ clientName }}</div>
 </div>
+
+<button type="button" class="header-btn back-btn" (click)="handleGoBackClick()">
+  <span>{{ text?.goBack }}</span>
+  <img src="/assets/images/arrow-back.svg" alt="Back" class="header-btn__icon" />
+</button>

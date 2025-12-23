@@ -104,3 +104,16 @@
   background-position: center;
   background-image: url("/assets/images/header/barcode-icon.svg");
 }
+
+.back-btn {
+  background-color: #aaaaaa;
+  padding: 4px 10px;
+  font-size: 0.85em;
+  height: 32px;
+
+  .header-btn__icon {
+    rotate: 180deg;
+    width: 14px;
+    height: 14px;
+  }
+}

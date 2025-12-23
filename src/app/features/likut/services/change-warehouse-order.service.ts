@@ -3,16 +3,19 @@ import { OrderProduct, OrderProductResponse } from '@interfaces/likut/change-war
 import { BehaviorSubject, combineLatest, Observable } from 'rxjs';
 import { map, shareReplay, tap } from 'rxjs/operators';
 import { HttpService } from 'src/app/shared/services/http.service';
+import { StoreService } from '@services/store.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ChangeWarehouseOrderService {
   private httpService: HttpService = inject(HttpService);
+  private storeService = inject(StoreService);
   private _products$ = new BehaviorSubject<OrderProduct[]>([]);
   private _selectedIds$ = new BehaviorSubject<Set<string>>(new Set());
 
-  private _warehouseId: string | null = null;
+  private originWarehouseId: string | null = null;
+  private destinationWarehouseId: string | null = null;
 
   public products$ = this._products$.asObservable();
   public selectedProducts$: Observable<OrderProduct[]> = combineLatest([
@@ -23,9 +26,10 @@ export class ChangeWarehouseOrderService {
     shareReplay(1)
   );
 
-  public setupService(warehouseId: string) {
-    this._warehouseId = warehouseId;
-    this.loadProducts(warehouseId);
+  public setupService(originWarehouseId: string, destinationWarehouseId: string) {
+    this.originWarehouseId = originWarehouseId;
+    this.destinationWarehouseId = destinationWarehouseId;
+    this.loadProducts(originWarehouseId);
   }
 
   public fetchProducts(warehouseId: string): Observable<OrderProductResponse> {
@@ -75,5 +79,44 @@ export class ChangeWarehouseOrderService {
 
   public resetSelection() {
     this._selectedIds$.next(new Set());
+  }
+
+  public finishOrder() {
+    const products = this._products$.value.filter((p) => this.isProductSelected(p));
+    const CreatedDate = new Date().toISOString();
+    const moveNum = `${new Date().getTime().toString()}${this.storeService.AgentIdConnected}`;
+
+    const subPayload = products.map((p, index) => ({
+      table: 'sub',
+      ProductId: p.ProductId,
+      QtyOrder: p.totalQTY,
+      PackQtyOrder: p.totalpackQTY,
+      EiturFrom: p.Eitur,
+      Product_Name: p.Product_Name,
+      MoveNum: moveNum,
+      WarehouseToId: this.destinationWarehouseId,
+      WarehouseFromId: this.originWarehouseId,
+      LineNum: index + 1,
+      DocType: '56',
+      Count: 0,
+      Status: '0',
+    }));
+
+    const mainPayload = {
+      table: 'main',
+      MoveNum: moveNum,
+      WarehouseID: this.originWarehouseId,
+      DestWarehouseID: this.destinationWarehouseId,
+      UserID: this.storeService.AgentIdConnected,
+      Status: '0',
+      CreatedDate: CreatedDate,
+      DocType: '56',
+      Count: 0,
+      ClientID: '',
+    };
+
+    const payload = [...subPayload, mainPayload];
+    this.httpService.post('/mobil/likut/finish-task-as-wmove-order', payload).subscribe();
+    console.log(payload);
   }
 }

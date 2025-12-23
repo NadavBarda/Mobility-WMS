@@ -10,7 +10,6 @@ import { ChangeWarehouseOrderHeaderComponent } from './change-warehouse-order-he
 import { LikutService } from '@services/likut.service';
 import { TextService } from '@services/text.service';
 import { StoreService } from '@services/store.service';
-
 import { MatDialog } from '@angular/material/dialog';
 import { ProductSelectionPopupComponent } from './product-selection-popup/product-selection-popup.component';
 import { OrderItemComponent } from './order-item/order-item.component';
@@ -42,9 +41,7 @@ export class ChangeWarehouseOrderComponent implements OnInit, OnDestroy {
   private changeWarehouseOrderService = inject(ChangeWarehouseOrderService);
 
   public products$ = this.changeWarehouseOrderService.selectedProducts$;
-  public originId: string | null = null;
-  public destId: string | null = null;
-  public teudaName: string = 'בחירת פריטים';
+  public teudaName: string = 'בחירת פריטים למעבר';
   public searchControl = new FormControl('');
 
   // Events
@@ -70,8 +67,8 @@ export class ChangeWarehouseOrderComponent implements OnInit, OnDestroy {
 
       dialogRef.afterClosed().subscribe((result) => {
         if (result) {
-          console.log('Order confirmed/sent', products);
-          this.router.navigate(['/home']);
+          this.changeWarehouseOrderService.finishOrder();
+          // this.router.navigate(['/home']);
         }
       });
     });
@@ -85,15 +82,15 @@ export class ChangeWarehouseOrderComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     const params = this.route.snapshot.queryParams;
-    this.originId = params['originId'];
-    this.destId = params['destId'];
+    const originId = params['originId'];
+    const destId = params['destId'];
 
-    if (!this.originId || !this.destId) {
+    if (!originId || !destId) {
       this.router.navigate(['/home']);
       return;
     }
 
-    this.changeWarehouseOrderService.setupService(this.originId);
+    this.changeWarehouseOrderService.setupService(originId, destId);
   }
 
   ngOnDestroy(): void {

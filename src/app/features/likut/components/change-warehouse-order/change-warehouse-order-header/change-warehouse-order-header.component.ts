@@ -1,5 +1,12 @@
-import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  ChangeDetectionStrategy,
+  inject,
+} from '@angular/core';
+import { CommonModule, Location } from '@angular/common';
 
 // Helper interface for text inputs
 export interface OrderHeaderText {
@@ -15,6 +22,8 @@ export interface OrderHeaderText {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChangeWarehouseOrderHeaderComponent {
+  private location = inject(Location);
+
   // --- INPUTS (Data coming IN) ---
 
   /** Controls visibility of the 'Go Back' button */
@@ -32,11 +41,9 @@ export class ChangeWarehouseOrderHeaderComponent {
   /** Connection status */
   @Input() isOnline: boolean = true;
 
-  // --- OUTPUTS (Events going OUT) ---
-
-  /** Emits when 'Add Product' is clicked */
   @Output() addProductClick = new EventEmitter<void>();
 
-  /** Emits when 'Go Back' is clicked */
-  @Output() goBackClick = new EventEmitter<void>();
+  handleGoBackClick() {
+    this.location.back();
+  }
 }
