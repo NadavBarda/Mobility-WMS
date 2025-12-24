@@ -67,8 +67,15 @@ export class ChangeWarehouseOrderComponent implements OnInit, OnDestroy {
 
       dialogRef.afterClosed().subscribe((result) => {
         if (result) {
-          this.changeWarehouseOrderService.finishOrder();
-          // this.router.navigate(['/home']);
+          this.changeWarehouseOrderService.finishOrder().subscribe(
+            () => {
+              console.log('Order finished successfully');
+              this.router.navigate(['/home']);
+            },
+            (error) => {
+              console.error(error);
+            }
+          );
         }
       });
     });

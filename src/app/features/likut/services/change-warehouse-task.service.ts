@@ -101,6 +101,8 @@ export class ChangeWarehouseTaskService {
       TeudaLineNum: rawProduct.LineNum,
       Status: rawProduct.Status,
       MoveNum: rawProduct.MoveNum,
+      EiturFrom: rawProduct.EiturFrom,
+      WarehouseToID: rawProduct.WarehouseToID,
     };
   }
 

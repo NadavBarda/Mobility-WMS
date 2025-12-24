@@ -116,7 +116,6 @@ export class ChangeWarehouseOrderService {
     };
 
     const payload = [...subPayload, mainPayload];
-    this.httpService.post('/mobil/likut/finish-task-as-wmove-order', payload).subscribe();
-    console.log(payload);
+    return this.httpService.post('/mobil/likut/finish-task-as-wmove-order', payload);
   }
 }

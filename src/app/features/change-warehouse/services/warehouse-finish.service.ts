@@ -133,8 +133,6 @@ export class WarehouseFinishService {
   private createScanTableArray(): ScanTableItem[] {
     const scans = this.likutScanService.likutBarcodeScans$.value;
 
-    console.log(scans[0]);
-
     return scans.map((scan) => ({
       table: 'scans',
       DocId: this.likutService.likutWarehouseMove.main.MoveNum,

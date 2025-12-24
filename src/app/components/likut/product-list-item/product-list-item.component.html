@@ -12,7 +12,7 @@
     <p class="product-name">
       {{ product.likut.ProductName || product.likut.ProductID }}
     </p>
-    <p>{{ product.likut.Barcode }}</p>
+    <p>{{ product.likut.EiturFrom }}</p>
   </div>
 
   <div [ngClass]="{ 'order-row-old-task': isOldTask }">

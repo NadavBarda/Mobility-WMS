@@ -451,6 +451,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       .subscribe((newTasks) => {
         this.currentTasks = newTasks;
         this.likutService.likutWarehouseMove.main.rows = newTasks.map((t) => t.likut);
+        console.log(this.likutService.likutWarehouseMove.main.rows);
         this.selectedProducts$.next(newTasks);
       });
   }
