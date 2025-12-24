@@ -1,0 +1,29 @@
+<div class="product-item" [class.selected]="isSelected">
+  <div class="item-header">
+    <div class="product-info">
+      <span class="product-name">{{ product.Product_Name }}</span>
+      <span class="product-id">{{ product.ProductId }}</span>
+    </div>
+    <div class="selection-indicator" *ngIf="isSelected">
+      <span class="checkmark">✓</span>
+    </div>
+  </div>
+  <div class="product-stock">
+    <div class="stock-item">
+      <p>כמות:</p>
+      <span>{{ product.totalQTY }}</span>
+    </div>
+    <div class="stock-item">
+      <p>אריזות:</p>
+      <span>{{ product.totalpackQTY }}</span>
+    </div>
+    <div class="stock-item">
+      <p>איתור:</p>
+      <span>{{ product.Eitur }}</span>
+    </div>
+  </div>
+
+  <div class="remove-btn-container" *ngIf="showRemove">
+    <button class="remove-btn" (click)="onRemove()">הסר</button>
+  </div>
+</div>

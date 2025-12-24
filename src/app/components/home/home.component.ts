@@ -581,6 +581,26 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
     }
     this.router.navigate([mode, route]);
   }
+
+  openWarehouseTransferPopup() {
+    import('../warehouse-transfer-popup/warehouse-transfer-popup.component').then(
+      ({ WarehouseTransferPopupComponent }) => {
+        const dialogRef = this.dialog.open(WarehouseTransferPopupComponent);
+        dialogRef.afterClosed().subscribe((result) => {
+          if (result) {
+            const { originWarehouse, destWarehouse } = result;
+            this.router.navigate(['likut', 'change-warehouse-order'], {
+              queryParams: {
+                originId: originWarehouse.WarehouseId,
+                destId: destWarehouse.WarehouseId,
+              },
+            });
+          }
+        });
+      }
+    );
+  }
+
   handleSfiraNavigation(route: string) {
     this.router.navigate(['likut', route, 'sfira']);
   }

@@ -1,5 +1,5 @@
-import { Component, Input, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
+import { Router, RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { SideBarItem } from '@interfaces/side-bar';
 import { MatIconModule } from '@angular/material/icon';
@@ -7,24 +7,43 @@ import { StoreService } from 'src/app/services/store.service';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { MatButtonModule } from '@angular/material/button';
 import { MenuButtonComponent } from 'src/app/components/menu-button/menu-button.component';
+import { SideBarItemComponent } from './side-bar-item/side-bar-item.component';
 
 @Component({
   selector: 'app-side-bar',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatButtonModule, MenuButtonComponent],
+  imports: [
+    CommonModule,
+    MatIconModule,
+    MatButtonModule,
+    MenuButtonComponent,
+    RouterModule,
+    SideBarItemComponent,
+  ],
   templateUrl: './side-bar.component.html',
   styleUrls: ['./side-bar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SideBarComponent {
   @Input() width: string = '250px';
   @Input() items: SideBarItem[] = [];
 
-  public _ss = inject(StoreService);
-  private _router = inject(Router);
-  public logo = LOGO_TO_DISPLAY;
+  public store = inject(StoreService);
+  public readonly fallbackLogo = LOGO_TO_DISPLAY;
 
-  goHome() {
-    this._ss.closeMenu();
-    this._router.navigate(['/home']);
+  get customerInfo() {
+    return this.store.CustomerInformation;
+  }
+
+  get companyLogoUrl(): string {
+    return `${this.customerInfo?.CustImageDomain}/companylogo.jpg`;
+  }
+
+  get isSpecialCompanyVersion(): boolean {
+    return this.customerInfo?.SpecificCompanyVersion === '1';
+  }
+
+  closeMenu(): void {
+    this.store.closeMenu();
   }
 }

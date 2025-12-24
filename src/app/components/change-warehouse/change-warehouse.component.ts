@@ -449,9 +449,9 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
         filter((list) => list.length > 0)
       )
       .subscribe((newTasks) => {
-        console.log('Fetched subTaskList:', newTasks);
         this.currentTasks = newTasks;
         this.likutService.likutWarehouseMove.main.rows = newTasks.map((t) => t.likut);
+        console.log(this.likutService.likutWarehouseMove.main.rows);
         this.selectedProducts$.next(newTasks);
       });
   }
@@ -505,6 +505,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     if (this.isNavigatingToFinish === false) {
       // If we are NOT navigating to the finish page, clear the data
       this.likutScanService.clearScanHistory();
+      this.changeWarehouseTaskService.reset();
       this.likutService.likutWarehouseMove.main.rows = [];
     }
   }
@@ -695,42 +696,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     this.isEditQuantityPopupShown$.next(value);
   }
 
-  handleQuantityButtonPress(
-    action: 'increment' | 'decrement',
-    quantity: 'single' | 'pack' = 'single'
-  ) {
-    // 1. Perform the core action first
-    this.handleQuantityIncrementOrDecrement(action, quantity);
-
-    // 2. Gather all the data needed for validation
-    const { collected, collectedPacks, packs, singles } =
-      this.getCollectedInCurrentlyEditedProduct();
-    const totalQuantity = this.getTotalQuantityOfCurrentlyEditedTask();
-
-    // 3. Get the line identifier (simplified from the original)
-    const identifier = getLineIdentifier({
-      mode: this.pageMode$.value as 'likut-mekabel',
-      task: this.currentlyEditedTaskLikutMekabel.likut,
-    });
-
-    this.selectedProducts$.next(this.selectedProducts$.value);
-
-    // 5. Group parameters for the validity check
-    const validityParams = {
-      collected,
-      collectedPacks,
-      lineIdentifier: identifier,
-      packs,
-      singles,
-      totalQuantity,
-    };
-
-    // 6. Run the guard clause
-    if (!this.handleChangeValidityColor(validityParams)) {
-      return;
-    }
-  }
-
   getTotalQuantityOfCurrentlyEditedTask(): number {
     const { singles, packs } = this.getSinglesAndPacksInCurrentlyEdittedProduct();
 
@@ -793,26 +758,6 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     return !this.likutService.isCheckerAgent;
   }
 
-  async handleQuantityIncrementOrDecrement(
-    action: 'increment' | 'decrement',
-    quantity: 'single' | 'pack'
-  ) {
-    const field = quantity === 'single' ? 'QTY' : 'PackQTY';
-    const controlName = quantity === 'single' ? 'collected' : 'collectedPacks';
-
-    if (action === 'increment') {
-      this.currentlyEditedTaskLikutMekabel.likut[field]++;
-    }
-
-    if (action === 'decrement') {
-      this.currentlyEditedTaskLikutMekabel.likut[field] = Math.max(
-        this.currentlyEditedTaskLikutMekabel.likut[field] - 1,
-        0
-      );
-    }
-
-    this.form.controls[controlName].setValue(this.currentlyEditedTaskLikutMekabel.likut[field]);
-  }
   handleIfBackspaceOnEmptyInput(e: Event) {
     if (!(e instanceof KeyboardEvent) || ['.', 'Backspace'].includes(e.key)) return;
 

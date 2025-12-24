@@ -32,13 +32,11 @@ export class WarehouseFinishService {
   public isSendingData$ = this._isSendingData$.asObservable();
 
   public async sendData(warehouseFinishData: WarehouseFinishData) {
-    // 3. Prevent double-clicks: If already loading, do nothing
     if (this._isSendingData$.value) {
       return undefined;
     }
 
     try {
-      // 4. Start Loading
       this._isSendingData$.next(true);
 
       const payload = this.buildPayLoad(warehouseFinishData);
@@ -52,8 +50,6 @@ export class WarehouseFinishService {
       this._isSendingData$.next(false);
     }
   }
-
-  // -- Public Getters (Always Fresh Data) --
 
   public get totalQuantities(): number {
     return this.scannedTotals.qty + this.staticTotals.qty;
@@ -136,8 +132,6 @@ export class WarehouseFinishService {
 
   private createScanTableArray(): ScanTableItem[] {
     const scans = this.likutScanService.likutBarcodeScans$.value;
-
-    console.log(scans[0]);
 
     return scans.map((scan) => ({
       table: 'scans',

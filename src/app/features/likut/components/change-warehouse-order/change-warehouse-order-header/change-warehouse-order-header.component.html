@@ -1,0 +1,19 @@
+<button type="button" class="header-btn header-btn--primary" (click)="addProductClick.emit()">
+  <span>הוסף פריט</span>
+</button>
+
+<div class="header-info">
+  <div class="header-info__title">
+    {{ teudaName }} -
+    <span *ngIf="isOnline; else offlineBlock" class="status status--online">ONLINE</span>
+    <ng-template #offlineBlock>
+      <span class="status status--offline">OFFLINE</span>
+    </ng-template>
+  </div>
+  <div class="header-info__subtitle">{{ clientName }}</div>
+</div>
+
+<button type="button" class="header-btn back-btn" (click)="handleGoBackClick()">
+  <span>{{ text?.goBack }}</span>
+  <img src="/assets/images/arrow-back.svg" alt="Back" class="header-btn__icon" />
+</button>

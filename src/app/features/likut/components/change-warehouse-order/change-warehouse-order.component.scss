@@ -1,0 +1,121 @@
+.change-warehouse-order {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  direction: rtl;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 0.5rem;
+
+    h2 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: #333;
+    }
+
+    .warehouse-info {
+      font-size: 0.9rem;
+      color: #666;
+    }
+  }
+
+  .content {
+    flex: 1;
+    overflow-y: auto;
+
+    .product-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+
+      .product-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.75rem;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+
+        .product-details {
+          display: flex;
+          flex-direction: column;
+          gap: 0.25rem;
+
+          .product-name {
+            font-weight: 500;
+            color: #222;
+          }
+
+          .product-id {
+            font-size: 0.8rem;
+            color: #888;
+          }
+        }
+
+        .product-quantity {
+          display: flex;
+          gap: 1rem;
+          font-weight: bold;
+          color: #007bff;
+
+          .info-item {
+            display: flex;
+            gap: 0.25rem;
+
+            span:first-child {
+              color: #555;
+              font-weight: normal;
+            }
+          }
+        }
+
+        .remove-btn {
+          background: none;
+          border: none;
+          color: #dc3545;
+          font-weight: bold;
+          cursor: pointer;
+          font-size: 1.2rem;
+          margin-right: 1rem;
+          padding: 0.5rem;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 50%;
+          transition: background-color 0.2s;
+
+          &:hover {
+            background-color: rgba(220, 53, 69, 0.1);
+          }
+        }
+      }
+
+      .no-products {
+        text-align: center;
+        padding: 2rem;
+        color: #999;
+      }
+    }
+
+    .loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem;
+      gap: 1rem;
+      color: #777;
+    }
+
+    .error {
+      text-align: center;
+      padding: 2rem;
+      color: #dc3545;
+    }
+  }
+}

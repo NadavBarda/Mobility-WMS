@@ -151,11 +151,3 @@ app-menu-button {
     z-index: 1001 !important;
   }
 }
-
-.side-bar-item {
-  padding: 0.5rem;
-  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.08);
-}
-.side-bar-item:last-child {
-  border-bottom: none;
-}

@@ -1,0 +1,17 @@
+<div class="side-bar-item">
+  <a
+    *ngIf="item.route"
+    mat-button
+    [routerLink]="item.route"
+    routerLinkActive="active-link"
+    [routerLinkActiveOptions]="{ exact: item.exactMatch ?? false }"
+    (click)="closeMenu()"
+  >
+    <mat-icon>{{ icon }}</mat-icon>
+    <span>{{ item.name }}</span>
+  </a>
+  <button mat-button *ngIf="!item.route" (click)="handleAction(item)">
+    <mat-icon>{{ icon }}</mat-icon>
+    <span>{{ item.name }}</span>
+  </button>
+</div>

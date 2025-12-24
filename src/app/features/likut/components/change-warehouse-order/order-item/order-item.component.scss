@@ -1,0 +1,94 @@
+.product-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: white;
+  direction: rtl;
+  transition: background-color 0.2s;
+
+  &.selected {
+    background-color: #e0f7fa;
+    border-color: #00bcd4;
+  }
+
+  .item-header {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  .product-info {
+    flex: 0 0 90%;
+    display: flex;
+    flex-direction: column;
+
+    .product-name {
+      font-weight: bold;
+    }
+
+    .product-id {
+      font-size: 0.8em;
+      color: #666;
+    }
+  }
+
+  .product-stock {
+    font-size: 0.9em;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+
+    .stock-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+
+      p {
+        margin: 0 0 2px 0;
+        color: #888;
+      }
+
+      span {
+        font-weight: bold;
+      }
+    }
+  }
+
+  .selection-indicator {
+    flex: 0 0 10%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    color: #00bcd4;
+    font-weight: bold;
+    font-size: 1.2em;
+  }
+
+  .remove-btn-container {
+    margin-top: 15px;
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+
+    .remove-btn {
+      background-color: #ff5252;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.3s;
+
+      &:hover {
+        background-color: #d32f2f;
+      }
+    }
+  }
+}

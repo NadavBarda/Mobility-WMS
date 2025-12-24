@@ -14,3 +14,17 @@ export interface WarehouseClient {
   Count: number;
   ClientId: string;
 }
+
+export interface OrderProduct {
+  WarehouseId: string;
+  Eitur: string;
+  ProductId: string;
+  Product_Name: string;
+  totalQTY: number;
+  totalpackQTY: number;
+  id?: string;
+}
+
+export interface OrderProductResponse {
+  recordset: OrderProduct[];
+}

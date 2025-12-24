@@ -1,5 +1,8 @@
 export interface SideBarItem {
-  icon?: string;
   name: string;
-  action: () => void;
+  icon?: string;
+  route?: string | any[];
+  action?: () => void;
+  exactMatch?: boolean;
+  visible?: boolean;
 }

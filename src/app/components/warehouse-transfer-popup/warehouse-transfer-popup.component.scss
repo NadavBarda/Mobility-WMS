@@ -1,0 +1,19 @@
+.transfer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem 0;
+  width: 100%;
+  max-width: 450px;
+  margin: 0 auto;
+  direction: rtl;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+mat-dialog-actions {
+  direction: rtl;
+  gap: 0.5rem;
+}

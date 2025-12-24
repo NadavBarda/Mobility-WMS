@@ -512,12 +512,22 @@
                   class="menu__item no-margin"
                   tabindex="0"
                   *ngIf="_likut.canSeeMove"
-                  (click)="openWarehousePopup()"
+                  (click)="router.navigate(['likut', 'change-warehouse-client'])"
                 >
                   <img src="/assets/images/reports.svg" alt="mobility" />
                   <div class="menu__item-text menu__item-text-higher-line-height">
                     העברות בין מחסנים
                   </div>
+                </div>
+
+                <div
+                  class="menu__item no-margin"
+                  tabindex="0"
+                  *ngIf="_likut.canSeeMoveOrders"
+                  (click)="openWarehouseTransferPopup()"
+                >
+                  <img src="/assets/images/reports.svg" alt="mobility" />
+                  <div class="menu__item-text menu__item-text-higher-line-height">הזמנת העברה</div>
                 </div>
 
                 <div

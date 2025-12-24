@@ -1,0 +1,18 @@
+<div class="product-selection-popup" style="direction: rtl">
+  <div class="popup-header">
+    <h2>בחר מוצרים</h2>
+  </div>
+  <div class="popup-content">
+    <div class="product-list" *ngIf="products$ | async as products">
+      <app-order-item
+        *ngFor="let product of products; let i = index"
+        [product]="product"
+        [isSelected]="isSelected(product)"
+        (click)="toggleSelection(product)"
+      ></app-order-item>
+    </div>
+  </div>
+  <div class="popup-footer">
+    <button class="close-btn" mat-dialog-close>סגור</button>
+  </div>
+</div>

@@ -1,0 +1,45 @@
+<h2 mat-dialog-title>הזמנת העברה בין מחסנים</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="transfer-form">
+    <mat-form-field appearance="fill">
+      <mat-label>מחסן מקור</mat-label>
+      <input
+        type="text"
+        matInput
+        formControlName="originWarehouse"
+        [matAutocomplete]="autoOrigin"
+      />
+      <mat-autocomplete #autoOrigin="matAutocomplete" [displayWith]="displayWarehouse">
+        <mat-option *ngFor="let warehouse of filteredOriginWarehouses$ | async" [value]="warehouse">
+          {{ warehouse.WarehouseName }}
+        </mat-option>
+      </mat-autocomplete>
+      <mat-error *ngIf="form.get('originWarehouse')?.hasError('required')">
+        חובה לבחור מחסן מקור
+      </mat-error>
+      <mat-error *ngIf="form.get('originWarehouse')?.hasError('invalidAutocompleteObject')">
+        יש לבחור מחסן מהרשימה
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="fill">
+      <mat-label>מחסן יעד</mat-label>
+      <input type="text" matInput formControlName="destWarehouse" [matAutocomplete]="autoDest" />
+      <mat-autocomplete #autoDest="matAutocomplete" [displayWith]="displayWarehouse">
+        <mat-option *ngFor="let warehouse of filteredDestWarehouses$ | async" [value]="warehouse">
+          {{ warehouse.WarehouseName }}
+        </mat-option>
+      </mat-autocomplete>
+      <mat-error *ngIf="form.get('destWarehouse')?.hasError('required')">
+        חובה לבחור מחסן יעד
+      </mat-error>
+      <mat-error *ngIf="form.get('destWarehouse')?.hasError('invalidAutocompleteObject')">
+        יש לבחור מחסן מהרשימה
+      </mat-error>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="cancel()">ביטול</button>
+  <button mat-raised-button color="primary" [disabled]="!form.valid" (click)="submit()">אשר</button>
+</mat-dialog-actions>

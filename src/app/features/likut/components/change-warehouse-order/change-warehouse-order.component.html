@@ -1,0 +1,38 @@
+<div class="change-warehouse-order" style="direction: ltr">
+  <app-change-warehouse-header
+    [headerAbsolute]="false"
+    [orderInProcess]="false"
+    [showBurgerMenu]="true"
+    [totalShown]="(products$ | async)?.length || 0"
+    [productSearch]="searchControl"
+    (finishTask)="handleFinishTask()"
+  ></app-change-warehouse-header>
+
+  <app-change-warehouse-order-header
+    [text]="{ goBack: textService.store.goBack }"
+    [teudaName]="teudaName"
+    [clientName]="likutService.likutWarehouseMove.main.WarehouseName"
+    (addProductClick)="handleAddProductClick()"
+  ></app-change-warehouse-order-header>
+
+  <div class="content">
+    <div class="product-list" *ngIf="products$ | async as products; else loadingOrError">
+      <app-order-item
+        *ngFor="let product of products"
+        [product]="product"
+        [showRemove]="true"
+        (remove)="removeProduct($event)"
+      ></app-order-item>
+      <div class="no-products" *ngIf="products.length === 0">טרם נבחרו מוצרים</div>
+    </div>
+    <ng-template #loadingOrError>
+      <div class="loading" *ngIf="httpService.loading$ | async; else errorBlock">
+        <mat-spinner diameter="40"></mat-spinner>
+        <span>טוען מוצרים...</span>
+      </div>
+      <ng-template #errorBlock>
+        <div class="error">חלה שגיאה בטעינת המוצרים</div>
+      </ng-template>
+    </ng-template>
+  </div>
+</div>

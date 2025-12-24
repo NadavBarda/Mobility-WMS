@@ -1,10 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
-import {
-  WarehouseClient,
-  WarehouseClientResponse,
-} from '@interfaces/likut/change-warehouse-client';
+import { WarehouseClient, WarehouseClientResponse } from '@interfaces/likut/change-warehouse';
 import { SideBarItem } from '@interfaces/side-bar';
 import { BehaviorSubject, combineLatest, map, startWith } from 'rxjs';
 import { HttpService } from 'src/app/shared/services/http.service';
@@ -16,12 +13,7 @@ export class ChangeWarehouseClientService {
   private httpService = inject(HttpService);
   private likutService = inject(LikutService);
 
-  public sidebarItems: SideBarItem[] = [
-    {
-      name: 'home',
-      action: () => this.goBack(),
-    },
-  ];
+  public sidebarItems: SideBarItem[] = [];
 
   searchControl = new FormControl('');
 
