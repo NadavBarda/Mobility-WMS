@@ -1,21 +1,15 @@
-export interface InventoryItemRaw {
+export interface InventoryItem {
+  WarehouseId: string;
   ProductId: string;
   totalQTY: number;
   totalPackQTY: number;
   tokef: string;
   Product_Name: string;
-}
-
-export interface InventoryItem {
-  id: string;
-  qty: number;
-  packageQty: number;
-  tokef: string;
-  name: string;
+  ClientId: string;
 }
 
 export interface InventoryItemResponse {
-  recordset: InventoryItemRaw[];
+  recordset: InventoryItem[];
 }
 
 export interface TableColumn {
