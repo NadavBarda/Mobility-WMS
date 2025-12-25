@@ -22,6 +22,8 @@ export class TabulatorTableComponent implements OnChanges, AfterViewInit, OnDest
   @Input() tableData: any[] = [];
   @Input() columnNames: ColumnDefinition[] = [];
   @Input() height: string = '500px';
+  @Input() layout: 'fitData' | 'fitColumns' | 'fitDataFill' | 'fitDataStretch' | 'fitDataTable' =
+    'fitColumns';
 
   // Direct access to the DIV
   @ViewChild('tableDiv') tableDiv!: ElementRef;
@@ -47,7 +49,7 @@ export class TabulatorTableComponent implements OnChanges, AfterViewInit, OnDest
     this.tabulatorInstance = new Tabulator(this.tableDiv.nativeElement, {
       data: this.tableData,
       columns: columnsWithFormatting,
-      layout: 'fitDataStretch',
+      layout: this.layout,
       height: this.height,
       textDirection: 'rtl',
       reactiveData: false,

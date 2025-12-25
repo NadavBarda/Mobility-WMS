@@ -15,14 +15,46 @@ export class InventoryDashboardService {
   public filteredItems$ = new BehaviorSubject<InventoryItem[]>([]);
 
   columnNames: any[] = [
-    { title: 'מק״ט', field: 'id', width: 100 },
-    { title: 'שם פריט', field: 'name', width: 200 },
-    { title: 'אריזות', field: 'packageQty', width: 150 },
-    { title: 'כמות', field: 'qty', width: 100 },
-    { title: 'תוקף', field: 'tokef', width: 150 },
-  ];
+    {
+      title: 'מחסן',
+      field: 'WarehouseId',
+      hozAlign: 'center',
+      headerHozAlign: 'center',
+      editor: 'input',
+      headerFilter: 'list',
+      headerFilterParams: { valuesLookup: true, clearable: true },
+    },
+    { title: 'מק״ט', field: 'ProductId', hozAlign: 'center', headerHozAlign: 'center' },
 
-  constructor() {}
+    {
+      title: 'שם פריט',
+      field: 'Product_Name',
+      hozAlign: 'right',
+      headerHozAlign: 'center',
+    },
+    {
+      title: 'אריזות',
+      field: 'totalPackQTY',
+      hozAlign: 'center',
+      headerHozAlign: 'center',
+      formatter: (cell: any) => this.numberFormatter(cell),
+    },
+    {
+      title: 'כמות',
+      field: 'totalQTY',
+      hozAlign: 'center',
+      headerHozAlign: 'center',
+      formatter: (cell: any) => this.numberFormatter(cell),
+    },
+    {
+      title: 'תוקף',
+      field: 'tokef',
+      hozAlign: 'center',
+      headerHozAlign: 'center',
+      formatter: (cell: any) => this.dateFormatter(cell),
+    },
+    { title: 'לקוח', field: 'ClientId', hozAlign: 'center', headerHozAlign: 'center' },
+  ];
 
   loadInventory() {
     this.httpService.loading$.next(true);
@@ -37,7 +69,8 @@ export class InventoryDashboardService {
   private fetchInventoryData() {
     return this.httpService
       .get<InventoryItemResponse>('/mobil/likut/inventory')
-      .pipe(map((response) => this.mapToInventoryItems(response.recordset)));
+
+      .pipe(map((response) => response.recordset));
   }
 
   private updateState(items: InventoryItem[]) {
@@ -54,7 +87,8 @@ export class InventoryDashboardService {
     const lowerTerm = term.toLowerCase();
     const filtered = this.inventoryItems.filter(
       (item) =>
-        item.name?.toLowerCase().includes(lowerTerm) || item.id?.toString().includes(lowerTerm)
+        item.Product_Name?.toLowerCase().includes(lowerTerm) ||
+        item.ProductId?.toString().includes(lowerTerm)
     );
     this.filteredItems$.next(filtered);
   }
@@ -67,24 +101,27 @@ export class InventoryDashboardService {
     });
   }
 
-  private mapToInventoryItems(recordset: any[]): InventoryItem[] {
-    return recordset.map((item) => ({
-      id: item.ProductId,
-      qty: item.totalQTY,
-      packageQty: item.totalPackQTY,
-      tokef: this.formatDate(item.tokef),
-      name: item.Product_Name,
-    }));
+  private dateFormatter(cell: any) {
+    const val = cell.getValue();
+    if (!val) return '';
+    const d = new Date(val);
+    if (isNaN(d.getTime())) return '';
+
+    const day = d.getDate().toString().padStart(2, '0');
+    const month = (d.getMonth() + 1).toString().padStart(2, '0');
+    const year = d.getFullYear();
+    const hours = d.getHours().toString().padStart(2, '0');
+    const minutes = d.getMinutes().toString().padStart(2, '0');
+
+    return `${day}.${month}.${year} ${hours}:${minutes}`;
   }
 
-  private formatDate(date: string): string {
-    return new Date(date).toLocaleString('he-IL', {
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+  private numberFormatter(cell: any) {
+    const val = cell.getValue();
+    if (typeof val === 'number') {
+      return '\u200E' + val.toLocaleString('he-IL', { maximumFractionDigits: 2 });
+    }
+    return val;
   }
 
   private getExcelData() {
