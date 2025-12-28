@@ -711,6 +711,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     this._ss.BackFromClientCard = false;
 
     console.log(this._ss.OneClientInfo);
+    console.log(this.windowWidth);
 
     const isCheckOk = this.performObligoOrBlockCheckOnChosenClient();
 
