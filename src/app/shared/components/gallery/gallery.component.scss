@@ -1,0 +1,42 @@
+@import "lightgallery/scss/lightgallery";
+@import "lightgallery/scss/lg-zoom";
+
+:host {
+  display: block;
+}
+
+.gallery-container {
+  display: flex !important; // Ensure flex overrides any default block display from lightgallery if needed, though usually targeting the component element requires careful selector
+  flex-direction: row;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  gap: 10px;
+  padding: 10px 0;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch; /* for smooth scrolling on iOS */
+}
+
+.gallery-item {
+  display: block;
+  flex: 0 0 auto; /* Don't grow, don't shrink, auto basis */
+  width: 120px;
+  height: 120px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent; // Remove blue highlight on tap
+  outline: none;
+  transition: transform 0.2s ease;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+}

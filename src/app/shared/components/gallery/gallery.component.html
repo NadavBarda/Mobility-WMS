@@ -1,0 +1,5 @@
+<lightgallery [settings]="settings" [onInit]="onInit" class="gallery-container">
+  <a *ngFor="let image of images" [href]="image.src" class="gallery-item">
+    <img [alt]="image.alt" [src]="image.src" />
+  </a>
+</lightgallery>
