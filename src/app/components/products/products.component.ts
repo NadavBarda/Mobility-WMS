@@ -7207,7 +7207,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
 
     if (this._ss.CustomerInformation.HasGalleryImagesProduct === '1') {
-      this.refreshAvailableImages(this.picname);
+      this.refreshAvailableImages(this.picname, product.Product_Name);
     }
     if (
       this._ss.CustomerInformation.ShowSpecificationsFileDownload === '1' &&
@@ -10862,25 +10862,40 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }
   }
 
-  async refreshAvailableImages(filename: string) {
+  async refreshAvailableImages(filename: string, productName: string = '') {
     this.imageGallery = [];
-    let imageGallery = new Array(4)
-      .fill(0)
-      .map((_, i) => `${this._ss.CustomerInformation.CustImageDomain}/${filename}-${i + 1}.jpg`);
+    const encodedFilename = encodeURIComponent(filename);
+    const mainImage = `${this._ss.CustomerInformation.CustImageDomain}/${encodedFilename}.jpg`;
+    this.imageGallery.push({
+      src: mainImage,
+      thumb: mainImage,
+      alt: productName,
+    });
 
-    const imagePromises = imageGallery.map((url, i) => {
+    let extraImages = new Array(4)
+      .fill(0)
+      .map(
+        (_, i) => `${this._ss.CustomerInformation.CustImageDomain}/${encodedFilename}-${i + 1}.jpg`
+      );
+
+    const imagePromises = extraImages.map((url, i) => {
       return new Promise<void>((resolve) => {
         const img = new Image();
         img.onload = () => {
-          this.imageGallery[i] = url;
+          this.imageGallery = [
+            ...this.imageGallery,
+            {
+              src: url,
+              thumb: url,
+              alt: productName,
+            },
+          ];
           resolve();
         };
         img.onerror = () => {
-          this.imageGallery[i] = '';
           resolve();
         };
         img.onabort = () => {
-          this.imageGallery[i] = '';
           resolve();
         };
         img.src = url;
@@ -10888,7 +10903,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
     });
 
     await Promise.allSettled(imagePromises);
-    this.imageGallery = this.imageGallery.filter(Boolean);
   }
 
   handleDocTypeShrionIsShrion() {
