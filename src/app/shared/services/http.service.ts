@@ -55,4 +55,22 @@ export class HttpService {
       .delete<T>(this.baseUrl + url, { params })
       .pipe(finalize(() => this.loading$.next(false)));
   }
+
+  downloadImg(url: string) {
+    this.http.get(url, { responseType: 'blob' }).subscribe((val) => {
+      const url = URL.createObjectURL(val);
+      this.downloadUrl(url, url.split('/').pop() || '');
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  private downloadUrl(url: string, fileName: string) {
+    const a: any = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.style = 'display: none';
+    a.click();
+    a.remove();
+  }
 }

@@ -8221,6 +8221,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
               ? ' - ' + this.groupNamesRecord[this.testpop[0].IGC].GroupName
               : ''),
         },
+        image: new GetImageNameFromPipe(this._ss).transform(product),
         CommentsProduct: this.CommentsProduct,
         ShowProfit: this.ShowProfit,
         loadingComments: true,
