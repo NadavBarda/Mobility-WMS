@@ -1068,7 +1068,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
       }
 
       this.specialsInCart[ord.SpecialID] = {
-        special: this.allSpecials.filter((sp) => sp.SpecialID === ord.SpecialID),
+        special: this.allSpecials.filter(
+          (sp) =>
+            sp.SpecialID === ord.SpecialID &&
+            (sp.Client_Id === this._ss.OneClientInfo.ClientId || sp.Client_Id === '0')
+        ),
         quantity: ord.quantity,
       };
       const special = this.specialsInCart[ord.SpecialID];
@@ -1131,7 +1135,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
     this.handlePopulateProductHash();
 
     const special = this.allSpecials
-      .filter((spc) => spc.SpecialID === specialID)
+      .filter(
+        (spc) =>
+          spc.SpecialID === specialID &&
+          (spc.Client_Id === this._ss.OneClientInfo.ClientId || spc.Client_Id === '0')
+      )
       .map((spc) => ({ ...this.productsHash[spc.ProductID.toLowerCase()], ...spc }));
 
     if (special.length && special[0].SpecialType === specialsTypesEnum.FATHER_SON) return;
