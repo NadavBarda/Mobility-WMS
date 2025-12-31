@@ -169,6 +169,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
   Admin;
   isB2BAgent = false;
+  isB2BOnlyRemark = false;
   isLeasingOrder = false;
   isCatalogAgent = false;
   isB2BAgentNoPricesAndNoParameters = false;
@@ -552,6 +553,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
       this.Admin = localStorage.getItem('Admin');
     }
 
+    console.log(this.Admin);
+
     if (this.Admin) {
       this.isB2BAgent = this.Admin.includes('b2b');
       this.isLeasingOrder = ['b2bL', 'b2bLM'].includes(this.Admin);
@@ -560,6 +563,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
       // TODO Move this to b2b service
       if (this.isB2BAgent) {
+        this.isB2BOnlyRemark = this.Admin.includes('b2bonlyr');
         this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
         this.canSeeTotalPrices = this.canSeePrices || this.TotalOrderOverride === '1';
         if ((this.Admin as string).toLowerCase().includes('b2bp')) {
