@@ -1,7 +1,10 @@
+import { Platform } from '@angular/cdk/platform';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { BehaviorSubject, finalize, Observable } from 'rxjs';
 import { StoreService } from '@services/store.service';
+
+import { saveAs } from 'file-saver';
 
 export type HttpParamsType =
   | HttpParams
@@ -13,6 +16,8 @@ export type HttpParamsType =
 export class HttpService {
   private http = inject(HttpClient);
   private storeService = inject(StoreService);
+  private platform = inject(Platform);
+
   public loading$ = new BehaviorSubject<boolean>(false);
   private baseUrl = this.storeService.CustomerInformation.CustServer;
 
@@ -57,20 +62,24 @@ export class HttpService {
   }
 
   downloadImg(url: string) {
-    this.http.get(url, { responseType: 'blob' }).subscribe((val) => {
-      const url = URL.createObjectURL(val);
-      this.downloadUrl(url, url.split('/').pop() || '');
-      URL.revokeObjectURL(url);
-    });
-  }
+    this.http.get(url, { responseType: 'blob' }).subscribe(async (val) => {
+      const fileName = url.split('/').pop() || 'download.jpg';
+      const isAndroidWebView = this.platform.ANDROID && navigator.userAgent.includes('wv');
 
-  private downloadUrl(url: string, fileName: string) {
-    const a: any = document.createElement('a');
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.style = 'display: none';
-    a.click();
-    a.remove();
+      if (isAndroidWebView && navigator.share) {
+        try {
+          const file = new File([val], fileName, { type: val.type });
+          await navigator.share({
+            files: [file],
+          });
+          return;
+        } catch (error) {
+          console.error('Share failed', error);
+          saveAs(val, fileName);
+        }
+      } else {
+        saveAs(val, fileName);
+      }
+    });
   }
 }

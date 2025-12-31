@@ -12,7 +12,6 @@ import { InitDetail } from 'lightgallery/lg-events';
 import { LightgalleryModule } from 'lightgallery/angular';
 import lgZoom from 'lightgallery/plugins/zoom';
 import { LightGallery } from 'lightgallery/lightgallery';
-import { StoreService } from 'src/app/services/store.service';
 import { HttpService } from '../../services/http.service';
 
 // 1. Define a clear interface
@@ -34,7 +33,6 @@ export interface GalleryImage {
 export class GalleryComponent implements OnChanges {
   private httpService = inject(HttpService);
 
-  constructor(private _ss: StoreService) {}
   @Input() images: GalleryImage[] = [];
 
   private lightGallery: null | LightGallery = null;
@@ -85,6 +83,23 @@ export class GalleryComponent implements OnChanges {
     if (image) {
       const src = image.src;
       this.httpService.downloadImg(src);
+    }
+  }
+
+  handleImageError(event: Event, image: GalleryImage) {
+    const defaultImage = '/assets/images/logo.svg';
+    const element = event.target as HTMLImageElement;
+
+    if (element.src.includes(defaultImage)) return;
+
+    element.src = defaultImage;
+    image.src = defaultImage;
+    image.thumb = defaultImage;
+
+    // Update the parent anchor tag href if it exists (for lightgallery)
+    const anchor = element.closest('a');
+    if (anchor) {
+      anchor.href = defaultImage;
     }
   }
 }

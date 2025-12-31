@@ -8,6 +8,7 @@
   >
     <img
       [src]="_ss.CustomerInformation.CustImageDomain + '/' + data.image + '.jpg'"
+      (error)="handleImageError($event)"
       class="b2bei-img"
       style="max-width: 100%; max-height: 100%; object-fit: contain"
     />

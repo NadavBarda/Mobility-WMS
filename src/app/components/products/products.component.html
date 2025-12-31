@@ -1363,6 +1363,7 @@
                         [src]="url.src"
                         class="scrollable-image-container__image"
                         [alt]="url.alt"
+                        (error)="handleImageError($event, url)"
                         crossorigin
                       />
                     </div>

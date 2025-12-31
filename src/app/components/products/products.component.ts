@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
+import { GalleryImage } from 'src/app/shared/components/gallery/gallery.component';
 import {
   Subscription,
   Observable,
@@ -705,7 +706,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   @ViewChild(CdkVirtualScrollViewport) virtualScroll: CdkVirtualScrollViewport;
 
-  imageGallery = [];
+  imageGallery: GalleryImage[] = [];
 
   async ngOnInit() {
     this._ss.BackFromClientCard = false;
@@ -10873,6 +10874,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
       alt: productName,
     });
 
+    console.log(this.imageGallery);
+
     let extraImages = new Array(4)
       .fill(0)
       .map(
@@ -10967,16 +10970,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
     return product.ProductId;
   }
 
-  // handleSwipeCdkScrollerXAxis(direction:'right'|'left', origin:'inline-under768-general0'){
-  // 	if (this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88) {
-  // 		return;
-  // 	}
-  // }
+  handleImageError(event: Event, image: GalleryImage) {
+    const defaultImage = '/assets/images/logo.svg';
+    const element = event.target as HTMLImageElement;
 
-  // onSwipeRight(origin:'') {
-  // 	this.handleSwipeCdkScrollerXAxis('right', 'inline-under768-general0');
-  // }
-  // onSwipeLeft(origin: 'inline-under768-general0') {
-  // 	this.handleSwipeCdkScrollerXAxis('left', origin);
-  // }
+    if (element.src.includes(defaultImage)) return;
+
+    element.src = defaultImage;
+    image.src = defaultImage;
+    image.thumb = defaultImage;
+
+    // Update the parent anchor tag href if it exists (for lightgallery)
+    const anchor = element.closest('a');
+    if (anchor) {
+      anchor.href = defaultImage;
+    }
+  }
 }

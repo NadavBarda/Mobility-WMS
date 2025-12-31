@@ -169,6 +169,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
   Admin;
   isB2BAgent = false;
+  isB2BOnlyRemark = false;
   isLeasingOrder = false;
   isCatalogAgent = false;
   isB2BAgentNoPricesAndNoParameters = false;
@@ -399,6 +400,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
     this._ss.CustomerInformation.CanUploadImage === '1' && this.resolveIfDocIsOfReturnsType();
 
   async ngOnInit() {
+    this.Admin = localStorage.getItem('Admin');
+    console.log(this.Admin);
+
     //  if (navigator.geolocation) {
     //       navigator.geolocation.getCurrentPosition((position)=>{
     //         this.long =  "" + position.coords.longitude + "";
@@ -549,6 +553,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
       this.Admin = localStorage.getItem('Admin');
     }
 
+    console.log(this.Admin);
+
     if (this.Admin) {
       this.isB2BAgent = this.Admin.includes('b2b');
       this.isLeasingOrder = ['b2bL', 'b2bLM'].includes(this.Admin);
@@ -557,6 +563,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
       // TODO Move this to b2b service
       if (this.isB2BAgent) {
+        this.isB2BOnlyRemark = this.Admin.includes('b2bonlyr');
         this.canSeePrices = this._ss.CustomerInformation.B2BCanSeePrices !== '1';
         this.canSeeTotalPrices = this.canSeePrices || this.TotalOrderOverride === '1';
         if ((this.Admin as string).toLowerCase().includes('b2bp')) {
@@ -1065,7 +1072,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
       }
 
       this.specialsInCart[ord.SpecialID] = {
-        special: this.allSpecials.filter((sp) => sp.SpecialID === ord.SpecialID),
+        special: this.allSpecials.filter(
+          (sp) =>
+            sp.SpecialID === ord.SpecialID &&
+            (sp.Client_Id === this._ss.OneClientInfo.ClientId || sp.Client_Id === '0')
+        ),
         quantity: ord.quantity,
       };
       const special = this.specialsInCart[ord.SpecialID];
@@ -1128,7 +1139,11 @@ export class TeudaComponent implements OnInit, OnDestroy {
     this.handlePopulateProductHash();
 
     const special = this.allSpecials
-      .filter((spc) => spc.SpecialID === specialID)
+      .filter(
+        (spc) =>
+          spc.SpecialID === specialID &&
+          (spc.Client_Id === this._ss.OneClientInfo.ClientId || spc.Client_Id === '0')
+      )
       .map((spc) => ({ ...this.productsHash[spc.ProductID.toLowerCase()], ...spc }));
 
     if (special.length && special[0].SpecialType === specialsTypesEnum.FATHER_SON) return;
