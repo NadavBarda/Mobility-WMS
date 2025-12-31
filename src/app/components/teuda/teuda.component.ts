@@ -399,6 +399,9 @@ export class TeudaComponent implements OnInit, OnDestroy {
     this._ss.CustomerInformation.CanUploadImage === '1' && this.resolveIfDocIsOfReturnsType();
 
   async ngOnInit() {
+    this.Admin = localStorage.getItem('Admin');
+    console.log(this.Admin);
+
     //  if (navigator.geolocation) {
     //       navigator.geolocation.getCurrentPosition((position)=>{
     //         this.long =  "" + position.coords.longitude + "";
