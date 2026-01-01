@@ -64,22 +64,7 @@ export class HttpService {
   downloadImg(url: string) {
     this.http.get(url, { responseType: 'blob' }).subscribe(async (val) => {
       const fileName = url.split('/').pop() || 'download.jpg';
-      const isAndroidWebView = this.platform.ANDROID && navigator.userAgent.includes('wv');
-
-      if (isAndroidWebView && navigator.share) {
-        try {
-          const file = new File([val], fileName, { type: val.type });
-          await navigator.share({
-            files: [file],
-          });
-          return;
-        } catch (error) {
-          console.error('Share failed', error);
-          saveAs(val, fileName);
-        }
-      } else {
-        saveAs(val, fileName);
-      }
+      saveAs(val, fileName);
     });
   }
 }

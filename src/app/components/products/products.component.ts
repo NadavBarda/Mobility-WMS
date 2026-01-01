@@ -12,7 +12,7 @@ import { Router } from '@angular/router';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { GalleryImage } from 'src/app/shared/components/gallery/gallery.component';
+import { GalleryImage } from 'src/app/shared/components/galleryv2/galleryv2.component';
 import {
   Subscription,
   Observable,

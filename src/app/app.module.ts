@@ -232,7 +232,7 @@ import { ProductSearchPopupComponent } from './components/likut/product-search-p
 import { WarehouseFinishComponent } from './features/change-warehouse/components/warehouse-finish/warehouse-finish.component';
 import { ChangeWarehouseHeaderComponent } from '@components/change-warehouse/change-warehouse-header/change-warehouse-header.component';
 import { LikutCompletionPopupComponent } from './components/likut-task/likut-completion-popup/likut-completion-popup.component';
-import { GalleryComponent } from './shared/components/gallery/gallery.component';
+import { Galleryv2Component } from './shared/components/galleryv2/galleryv2.component';
 
 @NgModule({
   declarations: [
@@ -472,7 +472,7 @@ import { GalleryComponent } from './shared/components/gallery/gallery.component'
     WarehouseFinishComponent,
     ChangeWarehouseHeaderComponent,
     LikutCompletionPopupComponent,
-    GalleryComponent,
+    Galleryv2Component,
   ],
   providers: [
     {

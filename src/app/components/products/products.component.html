@@ -1329,13 +1329,7 @@
                         display: flex;
                         justify-content: center;
                       "
-                      *ngIf="!imageGallery.length; else multipleImagesScrollBlock"
                     >
-                      <!-- <div
-										class="product-detail__item-image image"
-										(click)="showHideProductDetailPopup(false)"
-											style="height: 250px; max-width: 100%; margin: auto; display: flex; justify-content: center"
-										> -->
                       <ng-container *ngIf="!shouldSeeItemExtra4And3">
                         <img
                           *ngIf="shouldSeeBadatzLogo && (ap | isB2BSpecialProduct) === 'hatam'"
@@ -1343,31 +1337,13 @@
                           [src]="hatamTextPNG"
                         />
                       </ng-container>
-                      <app-gallery
+                      <app-galleryv2
                         #productGalleryMobile
                         [images]="imageGallery"
-                        style="width: 100%; height: 100%"
-                      ></app-gallery>
+                        style="width: 100%; height: 90%"
+                      ></app-galleryv2>
                     </div>
                   </ng-container>
-
-                  <!-- Nadav -->
-
-                  <ng-template #multipleImagesScrollBlock>
-                    <div
-                      class="scrollable-image-container"
-                      (click)="showHideProductDetailPopup(false)"
-                    >
-                      <img
-                        *ngFor="let url of imageGallery"
-                        [src]="url.src"
-                        class="scrollable-image-container__image"
-                        [alt]="url.alt"
-                        (error)="handleImageError($event, url)"
-                        crossorigin
-                      />
-                    </div>
-                  </ng-template>
 
                   <ng-container *ngIf="!isCatalogAgent && !isRallyanceReclamation">
                     <div
@@ -1388,11 +1364,11 @@
                         היסטוריה
                       </button>
                       <ng-container *ngIf="!isB2BAndShouldSeeHistoryButton">
-                        <app-gallery
+                        <app-galleryv2
                           #productGalleryMobile
                           [images]="imageGallery"
                           style="display: none"
-                        ></app-gallery>
+                        ></app-galleryv2>
                         <button
                           class="product-detail__item-button"
                           *ngIf="doesImageExist"
@@ -2534,11 +2510,11 @@
                         היסטוריה
                       </button>
                       <ng-container *ngIf="!isB2BAndShouldSeeHistoryButton">
-                        <app-gallery
+                        <app-galleryv2
                           #productGallery
                           [images]="imageGallery"
                           style="display: none"
-                        ></app-gallery>
+                        ></app-galleryv2>
                         <button
                           class="product-detail__item-button"
                           *ngIf="doesImageExist"

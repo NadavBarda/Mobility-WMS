@@ -1,0 +1,15 @@
+<div class="gallery-wrapper">
+  <div class="pswp-gallery" id="gallery--v2">
+    <a
+      *ngFor="let image of images"
+      [href]="image.src"
+      [attr.data-pswp-src]="image.src"
+      [attr.data-pswp-width]="image.width"
+      [attr.data-pswp-height]="image.height"
+      target="_blank"
+      rel="noreferrer"
+    >
+      <img [src]="image.thumb" [alt]="image.alt" (error)="handleImageError($event, image)" />
+    </a>
+  </div>
+</div>
