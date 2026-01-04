@@ -61,10 +61,12 @@ export class HttpService {
       .pipe(finalize(() => this.loading$.next(false)));
   }
 
-  downloadImg(url: string) {
+  downloadImg(url: string, fileName?: string) {
+    console.log(fileName);
+
     this.http.get(url, { responseType: 'blob' }).subscribe(async (val) => {
-      const fileName = url.split('/').pop() || 'download.jpg';
-      saveAs(val, fileName);
+      const finalName = fileName ? fileName + '.jpg' : url.split('/').pop() || 'download.jpg';
+      saveAs(val, finalName);
     });
   }
 }

@@ -113,7 +113,7 @@ export class Galleryv2Component implements OnInit, OnDestroy, OnChanges {
         this.storeService.checkIfImageExistInServer(fileName).subscribe((res: any) => {
           if (res?.file) {
             const url = custServer + '/mobil/download-image/' + encodeURIComponent(res.file);
-            this.httpService.downloadImg(url);
+            this.httpService.downloadImg(url, fileName);
           }
         });
       }
