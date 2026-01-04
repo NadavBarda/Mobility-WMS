@@ -269,7 +269,7 @@
     >
       <div class="content" *ngIf="!isLeasingOrder; else leasingBlock">
         <ng-container *ngIf="!isReclamationOrder && !isCatalogAgent">
-          <div class="order-step__row row" *ngIf="!this.isB2BOnlyRemark">
+          <div class="order-step__row row">
             <div class="order-step__item" (click)="showHideFirstStepFunction()">
               <div class="order-step__item-number">1</div>
               <div class="order-step__item-title">סיכום {{ this._ss.DocTypeName }}</div>
