@@ -4,7 +4,6 @@ import {
   OnInit,
   OnDestroy,
   ViewEncapsulation,
-  ElementRef,
   inject,
   OnChanges,
   SimpleChanges,
@@ -12,7 +11,6 @@ import {
 import { CommonModule } from '@angular/common';
 import PhotoSwipeLightbox from 'photoswipe/lightbox';
 import PhotoSwipe from 'photoswipe';
-import { HttpService } from '../../services/http.service';
 import { StoreService } from '../../../services/store.service';
 
 export interface GalleryImage {
@@ -32,9 +30,7 @@ export interface GalleryImage {
   encapsulation: ViewEncapsulation.None,
 })
 export class Galleryv2Component implements OnInit, OnDestroy, OnChanges {
-  private httpService = inject(HttpService);
   private storeService = inject(StoreService);
-  private elementRef = inject(ElementRef);
 
   @Input() images: GalleryImage[] = [];
   lightbox: PhotoSwipeLightbox | null = null;
@@ -98,26 +94,20 @@ export class Galleryv2Component implements OnInit, OnDestroy, OnChanges {
   }
 
   onDownload(pswp: any) {
-    const index = pswp.currIndex;
-    const image = this.images[index];
-    if (image) {
-      const custServer = this.storeService.CustomerInformation.CustServer;
-      let relativePath = image.src;
-      if (relativePath.startsWith(custServer)) {
-        relativePath = relativePath.replace(custServer, '');
-      }
+    const image = this.images[pswp.currIndex];
+    const custServer = this.storeService.CustomerInformation.CustServer;
 
-      const fileNameWithExt = relativePath.split('/').pop();
-      if (fileNameWithExt) {
-        const fileName = fileNameWithExt.split('.')[0];
-        this.storeService.checkIfImageExistInServer(fileName).subscribe((res: any) => {
-          if (res?.file) {
-            const url = custServer + '/mobil/download-image/' + encodeURIComponent(res.file);
-            this.httpService.downloadImg(url, fileName);
-          }
-        });
+    const fileNameWithExt = image.src.split('/').pop();
+    const fileName = fileNameWithExt.split('.')[0];
+    this.storeService.checkIfImageExistInServer(fileName).subscribe((res: any) => {
+      if (res?.file) {
+        const url = custServer + '/mobil/download-image/' + encodeURIComponent(res.file);
+        const link = document.createElement('a');
+        link.href = url;
+        link.click();
+        link.remove();
       }
-    }
+    });
   }
 
   handleImageError(event: Event, image: GalleryImage) {

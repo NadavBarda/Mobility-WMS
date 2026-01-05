@@ -2,8 +2,7 @@
 import "dotenv/config";
 import path from "node:path";
 // import { exec } from 'node:child_process';
-import fs from "node:fs";
-import request from "request";
+import fs, { openAsBlob } from "node:fs";
 const start = performance.now();
 // console.log('cwd', process.cwd());
 const file = path.join(process.cwd(), "dist", process.argv[2] || "client-withassets.zip");
@@ -32,31 +31,36 @@ if (!postRequestPassword) {
   throw new Error("No password detected in environment variables");
 }
 
-const options = {
-  method: "POST",
-  url: "https://webclient.mobilityltd.net:3000/mobil/get-test-version?pass=" + postRequestPassword,
-  headers: {},
-  formData: {
-    "": {
-      value: fs.createReadStream(file),
-      options: {
-        filename: file,
-        contentType: null,
-      },
-    },
-  },
-  rejectUnauthorized: false,
-};
-request(options, function (error, response) {
+const formData = new FormData();
+// Allow self-signed certificates (equivalent to rejectUnauthorized: false)
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+
+try {
+  const fileBlob = await openAsBlob(file);
+  // Original code used empty string likely as the field name, and passed the full file path as filename.
+  // We'll preserve the empty string key and try to assume the server handles the filename correctly.
+  // Using path.basename(file) is safer for filename semantic, but if original sent full path,
+  // we can stick to what it might expect or just send the basename which is standard.
+  // The original 'filename' option in 'request' module sets the filename parameter in Content-Disposition.
+  // Typically servers only care about the basename.
+  formData.append("", fileBlob, path.basename(file));
+
+  const response = await fetch(
+    "https://webclient.mobilityltd.net:3000/mobil/get-test-version?pass=" + postRequestPassword,
+    {
+      method: "POST",
+      body: formData,
+    }
+  );
+
   clearIntervalAndCleanOutput();
-  if (error) {
-    log(error);
-    throw new Error(error.name);
-  }
-  if (response.statusCode === 400) {
-    log("something failed", response.body);
+
+  if (!response.ok) {
+    const text = await response.text();
+    log("something failed", text);
     process.exit(1);
   }
+
   log(
     `Upload and overwrite took ${Intl.NumberFormat("he-il", { maximumFractionDigits: 2 }).format(
       (performance.now() - start) / 1000
@@ -64,10 +68,19 @@ request(options, function (error, response) {
   );
   log(`Updated test app successfully!`);
   process.exit(0);
-});
+} catch (error) {
+  clearIntervalAndCleanOutput();
+  log(error);
+  // Reset the env var if we were continuing, but we are exiting.
+  throw new Error(error.name || error.message);
+}
 
 function clearIntervalAndCleanOutput() {
   clearInterval(i);
-  process.stdout.clearLine(0);
-  process.stdout.cursorTo(0);
+  if (process.stdout.isTTY) {
+    process.stdout.clearLine(0);
+    process.stdout.cursorTo(0);
+  } else {
+    process.stdout.write("\n");
+  }
 }
