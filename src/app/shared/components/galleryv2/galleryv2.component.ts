@@ -40,7 +40,7 @@ export class Galleryv2Component implements OnInit, OnDestroy, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['images'] && changes['images'].currentValue) {
+    if (changes['images']?.currentValue) {
       this.loadImagesDimensions();
     }
   }
@@ -71,6 +71,14 @@ export class Galleryv2Component implements OnInit, OnDestroy, OnChanges {
       children: 'a',
       pswpModule: PhotoSwipe,
       wheelToZoom: true,
+      arrowPrev: false,
+      arrowNext: false,
+      padding: {
+        top: 50,
+        bottom: 50,
+        left: 0,
+        right: 0,
+      },
     });
 
     this.lightbox.on('uiRegister', () => {
