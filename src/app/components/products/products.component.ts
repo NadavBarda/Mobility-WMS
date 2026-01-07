@@ -8227,7 +8227,9 @@ export class ProductsComponent implements OnInit, OnDestroy {
         ShowProfit: this.ShowProfit,
         loadingComments: true,
       },
-      maxHeight: '80vh',
+      minHeight: '50vh',
+      maxHeight: '70vh',
+      width: '80vw',
     });
 
     if (!this.showProductDetailPopup) {
