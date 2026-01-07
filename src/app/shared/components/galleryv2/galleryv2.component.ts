@@ -81,7 +81,8 @@ export class Galleryv2Component implements OnInit, OnDestroy, OnChanges {
       },
     });
 
-    this.lightbox.on('uiRegister', this.setDownloadBtn);
+    this.lightbox.on('uiRegister', () => this.downloadBtn());
+
     this.lightbox.init();
   }
 
@@ -125,7 +126,7 @@ export class Galleryv2Component implements OnInit, OnDestroy, OnChanges {
     }
   }
 
-  setDownloadBtn() {
+  downloadBtn() {
     this.lightbox?.pswp?.ui?.registerElement({
       name: 'download-button',
       order: 9,
