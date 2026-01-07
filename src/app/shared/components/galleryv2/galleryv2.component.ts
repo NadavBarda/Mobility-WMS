@@ -81,23 +81,7 @@ export class Galleryv2Component implements OnInit, OnDestroy, OnChanges {
       },
     });
 
-    this.lightbox.on('uiRegister', () => {
-      this.lightbox?.pswp?.ui?.registerElement({
-        name: 'download-button',
-        order: 9,
-        isButton: true,
-        tagName: 'a',
-        html: {
-          isCustomSVG: true,
-          inner: '<path d="M19 9h-4V3H9v6H5l7 7 7-7z M5 18v2h14v-2H5z"/>',
-          outlineID: 'pswp__icons--download',
-        },
-        onClick: (event: any, el: any, pswp: any) => {
-          this.onDownload(pswp);
-        },
-      });
-    });
-
+    this.lightbox.on('uiRegister', this.setDownloadBtn);
     this.lightbox.init();
   }
 
@@ -139,5 +123,22 @@ export class Galleryv2Component implements OnInit, OnDestroy, OnChanges {
     if (this.lightbox) {
       this.lightbox.loadAndOpen(index);
     }
+  }
+
+  setDownloadBtn() {
+    this.lightbox?.pswp?.ui?.registerElement({
+      name: 'download-button',
+      order: 9,
+      isButton: true,
+      tagName: 'a',
+      html: {
+        isCustomSVG: true,
+        inner: '<path d="M19 9h-4V3H9v6H5l7 7 7-7z M5 18v2h14v-2H5z"/>',
+        outlineID: 'pswp__icons--download',
+      },
+      onClick: (event: any, el: any, pswp: any) => {
+        this.onDownload(pswp);
+      },
+    });
   }
 }
