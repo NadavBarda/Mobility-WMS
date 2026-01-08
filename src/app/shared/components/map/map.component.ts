@@ -15,7 +15,9 @@ import {
 import { CommonModule } from '@angular/common';
 import { LatLngTuple, Map, map, tileLayer } from 'leaflet';
 import { MarkerService } from 'src/app/services/marker.service';
-import { MapMarker } from '@interfaces/map';
+import { Coordinate, MapMarker } from '@interfaces/map';
+import { GeolocationService } from '@ng-web-apis/geolocation';
+import { take } from 'rxjs';
 
 const demoMapMarker: MapMarker = {
   latitude: 32.0069513,
@@ -51,12 +53,15 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Output() readonly isFullscreenEvent = new EventEmitter<boolean>();
 
   private markerService = inject(MarkerService);
+  private readonly geolocation$ = inject(GeolocationService);
   private map?: Map;
   private isFullscreen = false;
   private readonly CENTER: LatLngTuple = [32.0069513, 34.7630199];
+  private center?: Coordinate;
 
   ngAfterViewInit(): void {
     this.initMap();
+    this.centerOnUserLocation();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -92,17 +97,23 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.refreshMapLayers();
   }
 
+  private centerOnUserLocation(): void {
+    this.geolocation$.pipe(take(1)).subscribe((position) => {
+      if (!this.map) return;
+      this.map.setView(
+        [position.coords.latitude, position.coords.longitude],
+        this.customZoom || 13
+      );
+    });
+  }
+
   /**
    * Central logic to clear and redraw markers/paths
    */
   private refreshMapLayers(): void {
     if (!this.map) return;
     this.markerService.clearMap();
-
-    if (this.coordinates?.length) {
-      this.markerService.addCoordinates(this.map, this.coordinates);
-    }
-    // Fit Bounds
+    this.markerService.addCoordinates(this.map, this.coordinates);
     this.adjustBounds();
   }
 
@@ -125,7 +136,6 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.isFullscreen = !this.isFullscreen;
     this.isFullscreenEvent.emit(this.isFullscreen);
 
-    // Pro-Tip: When container size changes (fullscreen), Leaflet needs to know
     setTimeout(() => {
       this.map?.invalidateSize();
     }, 200);
