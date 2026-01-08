@@ -13,10 +13,24 @@ import {
   inject,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { icon, IconOptions, LatLngTuple, Map, map, tileLayer } from 'leaflet';
-import { TruckDistributionMainSQL } from 'src/app/Interfaces/truck-distribution';
-import { MarkerInfo, MarkerService, TeudaMarkerPopupData } from 'src/app/services/marker.service';
-import { Coordinate, MapMarker } from '@interfaces/map';
+import { LatLngTuple, Map, map, tileLayer } from 'leaflet';
+import { MarkerService } from 'src/app/services/marker.service';
+import { MapMarker } from '@interfaces/map';
+
+const demoMapMarker: MapMarker = {
+  latitude: 32.0069513,
+  longitude: 34.7630199,
+  data: [
+    {
+      title: 'אריק המלשין',
+      data: 'Data 1',
+    },
+    {
+      title: 'Marker 2',
+      data: 'Data 2',
+    },
+  ],
+};
 
 // Define constants locally to avoid global scope pollution
 
@@ -31,8 +45,7 @@ import { Coordinate, MapMarker } from '@interfaces/map';
 export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @ViewChild('mapContainer') mapContainer!: ElementRef<HTMLElement>;
 
-  @Input() coordinates: MapMarker[] = [];
-  @Input() coordinatesDistribution: MarkerInfo<TruckDistributionMainSQL>[] = [];
+  @Input() coordinates: MapMarker[] = [demoMapMarker];
   @Input() customZoom?: number;
 
   @Output() readonly isFullscreenEvent = new EventEmitter<boolean>();
@@ -84,21 +97,11 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
    */
   private refreshMapLayers(): void {
     if (!this.map) return;
-
     this.markerService.clearMap();
 
     if (this.coordinates?.length) {
       this.markerService.addCoordinates(this.map, this.coordinates);
     }
-    if (this.coordinatesDistribution?.length) {
-      this.markerService.addCoordinatesTruckDistribution(this.map, this.coordinatesDistribution);
-    }
-
-    // Draw Paths
-    if (this.coordinatesDistribution?.length) {
-      this.markerService.drawPathDistribution(this.map, this.coordinatesDistribution);
-    }
-
     // Fit Bounds
     this.adjustBounds();
   }
@@ -111,10 +114,6 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     if (this.coordinates?.length) {
       this.coordinates.forEach((c) => allCoords.push([+c.latitude, +c.longitude]));
     }
-    if (this.coordinatesDistribution?.length) {
-      this.coordinatesDistribution.forEach((c) => allCoords.push([+c.latitude, +c.longitude]));
-    }
-
     if (allCoords.length > 0) {
       this.map.fitBounds(allCoords, { padding: [20, 20] }); // Added padding for aesthetics
     } else {

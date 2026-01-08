@@ -233,6 +233,7 @@ import { WarehouseFinishComponent } from './features/change-warehouse/components
 import { ChangeWarehouseHeaderComponent } from '@components/change-warehouse/change-warehouse-header/change-warehouse-header.component';
 import { LikutCompletionPopupComponent } from './components/likut-task/likut-completion-popup/likut-completion-popup.component';
 import { Galleryv2Component } from './shared/components/galleryv2/galleryv2.component';
+import { MapComponent } from 'src/app/shared/components/map/map.component';
 
 @NgModule({
   declarations: [
@@ -473,6 +474,7 @@ import { Galleryv2Component } from './shared/components/galleryv2/galleryv2.comp
     ChangeWarehouseHeaderComponent,
     LikutCompletionPopupComponent,
     Galleryv2Component,
+    MapComponent,
   ],
   providers: [
     {
