@@ -6,7 +6,8 @@ import { MapComponent } from '../map/map.component';
 import { MapMarker } from '../../../Interfaces/map';
 
 export interface MapDialogData {
-  coordinates: MapMarker[];
+  coordinates?: MapMarker[];
+  radius?: number;
 }
 
 @Component({
@@ -22,7 +23,10 @@ export interface MapDialogData {
         <h2>מפת הלקוחות</h2>
       </div>
       <div mat-dialog-content class="dialog-content">
-        <app-map-standalone [coordinates]="data.coordinates"></app-map-standalone>
+        <app-map-standalone
+          [coordinates]="data.coordinates"
+          [radius]="data.radius"
+        ></app-map-standalone>
       </div>
     </div>
   `,

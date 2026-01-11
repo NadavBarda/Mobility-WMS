@@ -11,3 +11,11 @@ export interface MarkerDetail<T = unknown> {
 export interface MapMarker extends Coordinate {
   data: MarkerDetail[];
 }
+
+export interface ClientResponse {
+  ClientId: string;
+  Client_Name: string;
+  lat: number;
+  lon: number;
+  Distance_KM: number;
+}

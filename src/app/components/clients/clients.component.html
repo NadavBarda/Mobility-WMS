@@ -100,19 +100,30 @@
             </span>
           </h3>
           <div class="header__block">
-            <div
-              class="filter-sort__row"
-              [ngClass]="{ 'filter-sort__row-active': showingOnlyMaslul }"
-              (click)="MaslulPickPop = true"
-            >
-              <span class="filter-sort__row-name">תכנון יומי</span>
-              <div class="filter-sort__row-img image">
-                <img
-                  [src]="
-                    '/assets/images/filters/pointer' + (showingOnlyMaslul ? '-white' : '') + '.svg'
-                  "
-                  alt="photo"
-                />
+            <div class="filter-sort__row filter-sort__row_double">
+              <div
+                class="filter-sort__row-block"
+                [ngClass]="{ 'filter-sort__row-active': showingOnlyMaslul }"
+                (click)="MaslulPickPop = true"
+              >
+                <span class="filter-sort__row-name">תכנון יומי</span>
+                <div class="filter-sort__row-img image">
+                  <img
+                    [src]="
+                      '/assets/images/filters/pointer' +
+                      (showingOnlyMaslul ? '-white' : '') +
+                      '.svg'
+                    "
+                    alt="photo"
+                  />
+                </div>
+              </div>
+              <div
+                class="filter-sort__row-block"
+                *ngIf="_ss.CustomerInformation?.HasClientLocation"
+                (click)="openMap()"
+              >
+                <img src="/assets/images/map/location-icon.svg" width="20" height="20" alt="map" />
               </div>
             </div>
             <button
@@ -157,9 +168,6 @@
                 <div class="filter-sort__row-img image">
                   <img src="/assets/images/filters/arrows.svg" alt="photo" />
                 </div>
-              </div>
-              <div>
-                <button type="button" (click)="openMap()">open Map</button>
               </div>
             </div>
           </div>

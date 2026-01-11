@@ -73,6 +73,7 @@ import { ProductsService } from '@services/products.service';
 import { TeudaServiceCallComponent } from '@components/teuda-service-call/teuda-service-call.component';
 import { MapComponent } from 'src/app/shared/components/map/map.component';
 import { MapDialogComponent } from 'src/app/shared/components/map-dialog/map-dialog.component';
+import { RadiusDialogComponent } from 'src/app/shared/components/radius-dialog/radius-dialog.component';
 
 export const TEUDA_TYPES = [
   DEFAULT_VIRTUAL_DOCTYPE.toString(),
@@ -94,7 +95,7 @@ type TeudotStat = { all: number; orders: number; returns: number; virtual: numbe
   styleUrls: ['./clients.component.scss'],
 })
 export class ClientsComponent implements OnInit, OnDestroy {
-  _ss = inject(StoreService);
+  public _ss = inject(StoreService);
   router = inject(Router);
   _receipts = inject(ReceiptsService);
   _b2b = inject(B2bService);
@@ -5721,29 +5722,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
   }
 
   openMap() {
-    const clientsWithCoordinates = this.AllClients.filter((c) => c.Coordinates);
-    const markers: any[] = clientsWithCoordinates
-      .map((c) => {
-        const [lat, lng] = c.Coordinates!.split(',').map((coord) => parseFloat(coord.trim()));
-        if (isNaN(lat) || isNaN(lng)) return null;
-        return {
-          latitude: lat,
-          longitude: lng,
-          data: [
-            {
-              title: c.Client_Name,
-              data: c.ClientId,
-            },
-          ],
-        };
-      })
-      .filter((m) => m !== null);
-
-    this.dialog.open(MapDialogComponent, {
-      data: { coordinates: markers },
-      panelClass: 'map-dialog-panel',
-      width: '100vw',
-      height: '75vh',
-    });
+    this.dialog
+      .open(RadiusDialogComponent)
+      .afterClosed()
+      .subscribe((radius) => {
+        if (radius) {
+          this.dialog.open(MapDialogComponent, {
+            data: { radius, coordinates: [] },
+            panelClass: 'map-dialog-panel',
+            width: '100vw',
+            height: '75vh',
+          });
+        }
+      });
   }
 }

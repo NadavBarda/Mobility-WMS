@@ -15,9 +15,10 @@ import {
 import { CommonModule } from '@angular/common';
 import { LatLngTuple, Map, map, tileLayer } from 'leaflet';
 import { MarkerService } from 'src/app/services/marker.service';
-import { Coordinate, MapMarker } from '@interfaces/map';
+import { ClientResponse, Coordinate, MapMarker } from '@interfaces/map';
 import { GeolocationService } from '@ng-web-apis/geolocation';
 import { take } from 'rxjs';
+import { HttpService } from '../../services/http.service';
 
 const demoMapMarker: MapMarker = {
   latitude: 32.0069513,
@@ -54,10 +55,12 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   private markerService = inject(MarkerService);
   private readonly geolocation$ = inject(GeolocationService);
+  private httpService = inject(HttpService);
   private map?: Map;
   private isFullscreen = false;
   private readonly CENTER: LatLngTuple = [32.0069513, 34.7630199];
   private center?: Coordinate;
+  @Input() radius?: number = 5;
 
   ngAfterViewInit(): void {
     this.initMap();
@@ -65,11 +68,15 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (this.map && (changes['coordinates'] || changes['coordinatesDistribution'])) {
+    if (!this.map) return;
+    if (changes['coordinates'] || changes['radius']) {
       this.refreshMapLayers();
+      if (changes['radius'] && !changes['coordinates']) {
+        this.getNearestStops();
+      }
     }
 
-    if (this.map && changes['customZoom'] && this.customZoom) {
+    if (changes['customZoom'] && this.customZoom) {
       this.map.setZoom(this.customZoom);
     }
   }
@@ -100,11 +107,21 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private centerOnUserLocation(): void {
     this.geolocation$.pipe(take(1)).subscribe((position) => {
       if (!this.map) return;
-      this.map.setView(
-        [position.coords.latitude, position.coords.longitude],
-        this.customZoom || 13
-      );
+      this.center = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+      };
+      this.map.setView([this.center.latitude, this.center.longitude], this.customZoom || 13);
+      this.getNearestStops();
     });
+  }
+
+  private getNearestStops(): void {
+    if (!this.center || !this.radius) return;
+    const url = `/mobil/get-clients-by-gps/${this.center.latitude}/${this.center.longitude}/${this.radius}`;
+    this.httpService
+      .get<{ recordset: ClientResponse[] }>(url)
+      .subscribe((res) => this.handleClientsResponse(res.recordset));
   }
 
   /**
@@ -115,6 +132,38 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.markerService.clearMap();
     this.markerService.addCoordinates(this.map, this.coordinates);
     this.adjustBounds();
+  }
+
+  private handleClientsResponse(clientsData: ClientResponse[]): void {
+    const myMarker = this.buildMyMarkers();
+    const markers = this.buildMarkers(clientsData);
+    this.markerService.addCoordinates(this.map, [myMarker, ...markers]);
+  }
+
+  private buildMyMarkers(): MapMarker {
+    return {
+      latitude: this.center.latitude,
+      longitude: this.center.longitude,
+      data: [
+        {
+          title: 'אני',
+          data: 'אני',
+        },
+      ],
+    };
+  }
+
+  private buildMarkers(clientsData: ClientResponse[]): MapMarker[] {
+    return clientsData.map((client) => ({
+      latitude: client.lat,
+      longitude: client.lon,
+      data: [
+        {
+          title: client.Client_Name,
+          data: client.ClientId,
+        },
+      ],
+    }));
   }
 
   private adjustBounds(): void {
