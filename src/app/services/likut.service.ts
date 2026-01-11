@@ -505,12 +505,8 @@ export class LikutService {
         likut.LStatus === LStatusesDict.manuallyAdded
           ? LStatusesDict.manuallyAdded
           : String(Number(taskStatus) + 1),
-      LikutPackQty:
-        likut.LikutPackQty ||
-        0 /*+  (scanHistory[likut.Barcode]?.reduce((p, c) => p + c.quantity, 0) || 0) */,
-      LikutQty:
-        likut.LikutQty ||
-        0 /* + (scanHistory[likut.Barcode]?.reduce((p, c) => p + c.weight, 0) || 0) */,
+      LikutPackQty: likut.LikutPackQty || 0,
+      LikutQty: likut.LikutQty || 0,
       LikutPrice: likut.LikutPrice || 0,
       TeudaLineNum: String(likut.TeudaLineNum),
     }));

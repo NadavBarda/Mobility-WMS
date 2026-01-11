@@ -1854,3 +1854,9 @@ a {
   width: 100%;
   text-align: center;
 }
+
+@media screen and (max-width: 768px) {
+  .map-dialog-panel .mat-dialog-container {
+    padding: 12px !important;
+  }
+}

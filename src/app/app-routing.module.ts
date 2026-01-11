@@ -111,6 +111,7 @@ import { ProdPerOneClientComponent } from '@components/prod-for-client/prod-per-
 import { WarehouseComponent } from './pages/warehouse/warehouse.component';
 import { ChangeWarehouseComponent } from '@components/change-warehouse/change-warehouse.component';
 import { InventoryDashboardComponent } from './features/likut/components/inventory-dashboard/inventory-dashboard.component';
+import { MapComponent } from './shared/components/map/map.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -625,7 +626,7 @@ const routes: Routes = [
 
   {
     path: 'nadav',
-    component: WarehouseComponent,
+    component: MapComponent,
   },
 
   //*
