@@ -1,0 +1,84 @@
+<div class="new-home-container" dir="rtl">
+  <header class="home-header">
+    <div class="user-info" *ngIf="_ss.CustomerInformation">
+      <h1>שלום, {{ _ss.UserNameConnected }}</h1>
+      <p>{{ _ss.CustomerInformation.CustName }}</p>
+    </div>
+    <div class="actions">
+      <!-- Example actions based on HomeComponent logic -->
+      <button mat-icon-button (click)="DisconnectAndMoveToLogin()">
+        <mat-icon>logout</mat-icon>
+      </button>
+    </div>
+  </header>
+
+  <main class="home-grid">
+    <!-- Replicating logic from HomeComponent for menu items -->
+
+    <!-- Clients -->
+    <app-home-grid-item
+      *ngIf="showClientsButton"
+      icon="people"
+      title="לקוחות"
+      (click)="MoveToClients()"
+    >
+    </app-home-grid-item>
+
+    <!-- Suppliers -->
+    <app-home-grid-item
+      *ngIf="showSuppliersButton"
+      icon="local_shipping"
+      title="ספקים"
+      (click)="MoveToClients('suppliers')"
+    >
+    </app-home-grid-item>
+
+    <!-- Catalog / B2B -->
+    <app-home-grid-item
+      *ngIf="isCatalogUser"
+      icon="menu_book"
+      title="קטלוג"
+      (click)="MoveToDohot('catalog')"
+    >
+    </app-home-grid-item>
+
+    <!-- Dohot / Reports -->
+    <app-home-grid-item *ngIf="!isB2BAgent" icon="assignment" title="דוחות" (click)="MoveToDohot()">
+    </app-home-grid-item>
+
+    <!-- Likut -->
+    <ng-container *ngIf="isLikutAppActive">
+      <app-home-grid-item
+        icon="list_alt"
+        [title]="_text.store.mainTasks"
+        (click)="handleSubAppNavigation({ mode: 'likut', route: 'tasks' })"
+      >
+      </app-home-grid-item>
+      <app-home-grid-item
+        *ngIf="_likut.canSeeManageNotFulfilled"
+        icon="error_outline"
+        [title]="_text.store.manageNotFulfilled"
+        (click)="handleSubAppNavigation({ mode: 'likut', route: 'manage-not-fulfilled' })"
+      >
+      </app-home-grid-item>
+    </ng-container>
+
+    <!-- Truck Loading -->
+    <ng-container *ngIf="isTruckModeActive">
+      <app-home-grid-item
+        *ngIf="_truckLoading.canStartLoading"
+        icon="local_shipping"
+        title="העמסה"
+        (click)="handleSubAppNavigation({ mode: 'truck-loading', route: 'tasks' })"
+      >
+      </app-home-grid-item>
+      <app-home-grid-item
+        *ngIf="_truckLoading.canStartDistribution"
+        icon="local_shipping"
+        title="הפצה"
+        (click)="handleSubAppNavigation({ mode: 'truck-distribution', route: 'tasks' })"
+      >
+      </app-home-grid-item>
+    </ng-container>
+  </main>
+</div>

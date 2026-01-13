@@ -234,6 +234,7 @@ import { ChangeWarehouseHeaderComponent } from '@components/change-warehouse/cha
 import { LikutCompletionPopupComponent } from './components/likut-task/likut-completion-popup/likut-completion-popup.component';
 import { Galleryv2Component } from './shared/components/galleryv2/galleryv2.component';
 import { MapComponent } from 'src/app/shared/components/map/map.component';
+import { NewHomeComponent } from './components/new-home/new-home.component';
 
 @NgModule({
   declarations: [
@@ -444,6 +445,7 @@ import { MapComponent } from 'src/app/shared/components/map/map.component';
     ProductListItemComponent,
     OrderHeaderComponent,
     ProductSearchPopupComponent,
+    NewHomeComponent,
   ],
   imports: [
     BrowserModule,
