@@ -7,6 +7,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { MatButtonModule } from '@angular/material/button';
 import { MenuButtonComponent } from 'src/app/components/menu-button/menu-button.component';
+import { StorageService } from 'src/app/services/storage.service';
 import { SideBarItemComponent } from './side-bar-item/side-bar-item.component';
 
 @Component({
@@ -28,7 +29,17 @@ export class SideBarComponent {
   @Input() width: string = '250px';
   @Input() items: SideBarItem[] = [];
 
+  homeItem: SideBarItem = { name: 'דף הבית', route: '/home', icon: 'home' };
+
+  logOutItem: SideBarItem = {
+    name: 'התנתק',
+    icon: 'logout',
+    action: () => this.logout(),
+  };
+
   public store = inject(StoreService);
+  private storageService = inject(StorageService);
+  private router = inject(Router);
   public readonly fallbackLogo = LOGO_TO_DISPLAY;
 
   get customerInfo() {
@@ -45,5 +56,10 @@ export class SideBarComponent {
 
   closeMenu(): void {
     this.store.closeMenu();
+  }
+
+  public logout() {
+    this.storageService.clearAllSavedData();
+    this.router.navigate(['login']);
   }
 }

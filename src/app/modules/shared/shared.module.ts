@@ -7,8 +7,8 @@ import { MapComponent } from 'src/app/components/map/map.component';
 import { HomeGridItemComponent } from 'src/app/shared/components/home-grid-item/home-grid-item.component';
 
 @NgModule({
-  declarations: [ReturnHebrewDatePipe, MapComponent, HomeGridItemComponent],
-  imports: [MaterialModule, CommonModule],
+  declarations: [ReturnHebrewDatePipe, MapComponent],
+  imports: [MaterialModule, CommonModule, HomeGridItemComponent],
   exports: [
     ReturnHebrewDatePipe,
     MaterialModule,

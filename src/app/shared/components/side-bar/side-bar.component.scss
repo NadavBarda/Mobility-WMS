@@ -47,6 +47,11 @@
       right: auto !important;
     }
   }
+
+  // In RTL, flex-end aligns to the left. We need flex-start to align to the right.
+  :host-context([dir="rtl"]) & {
+    align-self: flex-start;
+  }
 }
 
 .side-bar {
@@ -124,7 +129,15 @@
 }
 
 :host .mat-icon {
-  color: white;
+  color: #2c3e50; /* Dark color for visibility on light background */
+  transition: color 0.3s ease;
+}
+
+.side-bar-container.is-open {
+  // When sidebar is open, background is surely dark (main-color), so make icon white
+  :host .mat-icon {
+    color: white;
+  }
 }
 
 .backdrop {

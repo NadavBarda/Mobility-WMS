@@ -235,6 +235,7 @@ import { LikutCompletionPopupComponent } from './components/likut-task/likut-com
 import { Galleryv2Component } from './shared/components/galleryv2/galleryv2.component';
 import { MapComponent } from 'src/app/shared/components/map/map.component';
 import { NewHomeComponent } from './components/new-home/new-home.component';
+import { SideBarComponent } from './shared/components/side-bar/side-bar.component';
 
 @NgModule({
   declarations: [
@@ -445,7 +446,6 @@ import { NewHomeComponent } from './components/new-home/new-home.component';
     ProductListItemComponent,
     OrderHeaderComponent,
     ProductSearchPopupComponent,
-    NewHomeComponent,
   ],
   imports: [
     BrowserModule,
@@ -477,6 +477,7 @@ import { NewHomeComponent } from './components/new-home/new-home.component';
     LikutCompletionPopupComponent,
     Galleryv2Component,
     MapComponent,
+    SideBarComponent,
   ],
   providers: [
     {

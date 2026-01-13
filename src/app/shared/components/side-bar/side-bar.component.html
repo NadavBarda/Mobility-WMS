@@ -36,11 +36,9 @@
       </div>
     </div>
     <div class="side-bar-content">
-      <app-side-bar-item
-        [item]="{ name: 'דף הבית', route: '/home', icon: 'home' }"
-      ></app-side-bar-item>
-
+      <app-side-bar-item [item]="homeItem"></app-side-bar-item>
       <app-side-bar-item *ngFor="let item of items" [item]="item"></app-side-bar-item>
+      <app-side-bar-item [item]="logOutItem"></app-side-bar-item>
     </div>
   </div>
 </div>
