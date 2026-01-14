@@ -1,0 +1,12 @@
+<div class="progress-bar-container">
+  <div class="title">{{ title }}</div>
+  <div class="progress-bar">
+    <div
+      class="progress-bar-fill"
+      [style.width.%]="currentWidth"
+      [style.--start-color]="startColor"
+      [style.--end-color]="endColor"
+    ></div>
+    <span>{{ percentage }}%</span>
+  </div>
+</div>

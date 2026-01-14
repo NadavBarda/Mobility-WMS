@@ -8,6 +8,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { StoreService } from '@services/store.service';
 import { SideBarItem } from '@interfaces/side-bar';
+import { ProgressBarComponent } from 'src/app/shared/components/progress-bar/progress-bar.component';
 
 @Component({
   selector: 'app-new-home',
@@ -15,11 +16,21 @@ import { SideBarItem } from '@interfaces/side-bar';
   styleUrls: ['./new-home.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [CommonModule, SideBarComponent, HomeGridItemComponent, MatIconModule, MatButtonModule],
+  imports: [
+    CommonModule,
+    SideBarComponent,
+    HomeGridItemComponent,
+    MatIconModule,
+    MatButtonModule,
+    ProgressBarComponent,
+  ],
 })
 export class NewHomeComponent implements OnInit {
   public facade = inject(HomeFacadeService);
   public storeService = inject(StoreService);
+
+  public percentageForDaily: number = 100;
+  public percentageForMonthly: number = 70;
 
   mobilityLogo = LOGO_TO_DISPLAY;
 

@@ -51,6 +51,7 @@
 
 .logo-container {
   width: 50vw;
+  max-width: 400px;
   border-radius: 20px;
   overflow: hidden;
   img {
@@ -74,4 +75,11 @@
 .agent-number {
   font-size: 18px;
   color: #666;
+}
+
+.progress-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  justify-content: space-between;
 }
