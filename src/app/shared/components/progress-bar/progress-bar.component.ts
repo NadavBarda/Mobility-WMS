@@ -62,7 +62,7 @@ export class ProgressBarComponent implements AfterViewInit, OnChanges {
     const y = (rect.top + rect.height / 2) / window.innerHeight;
     // Basic explosion from the center
     confetti({
-      particleCount: 30,
+      particleCount: 150,
       spread: 90,
       origin: { x, y },
       colors: ['#00ff08', '#0099ff', '#ffee00'],
