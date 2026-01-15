@@ -19,6 +19,7 @@ import { ProductsService } from '@services/products.service';
 import { LikutScanService } from '@services/likut-scan.service';
 import { BehaviorSubject, combineLatest, map, Observable } from 'rxjs';
 import { StoreService } from '@services/store.service';
+import { NgxIndexedDBService } from 'ngx-indexed-db';
 
 @Injectable({
   providedIn: 'root',
@@ -43,11 +44,11 @@ export class HomeFacadeService {
   private dohotBizoimSalesService = inject(DohotBizoimSalesService);
   private productsService = inject(ProductsService);
   private storeService = inject(StoreService);
+  public dbService = inject(NgxIndexedDBService);
 
-  // State
-  private _userName$ = new BehaviorSubject<string>('');
-  private _customerName$ = new BehaviorSubject<string>('');
   private _canSeeB2BReports$ = new BehaviorSubject<boolean>(false);
+
+  public userInfo$ = this.userService.customerInfo$;
 
   public userName = this.storeService.UserNameConnected;
   public agentNumber = this.storeService.AgentIdConnected;

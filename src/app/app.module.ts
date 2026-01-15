@@ -236,6 +236,8 @@ import { Galleryv2Component } from './shared/components/galleryv2/galleryv2.comp
 import { MapComponent } from 'src/app/shared/components/map/map.component';
 import { NewHomeComponent } from './components/new-home/new-home.component';
 import { SideBarComponent } from './shared/components/side-bar/side-bar.component';
+import { NgxIndexedDBModule } from 'ngx-indexed-db';
+import { dbConfig } from './DB/ngx-db.config';
 
 @NgModule({
   declarations: [
@@ -478,6 +480,7 @@ import { SideBarComponent } from './shared/components/side-bar/side-bar.componen
     Galleryv2Component,
     MapComponent,
     SideBarComponent,
+    NgxIndexedDBModule.forRoot(dbConfig),
   ],
   providers: [
     {
