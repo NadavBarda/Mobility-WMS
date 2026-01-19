@@ -67,7 +67,7 @@ export class UserService {
 
   private loadCustomerFromDb() {
     this.dbService.getByKey('customerStore', 'currentUser').subscribe((res) => {
-      if (res['data']) {
+      if (res && res['data']) {
         this.customerSubject.next(res['data']);
       }
     });

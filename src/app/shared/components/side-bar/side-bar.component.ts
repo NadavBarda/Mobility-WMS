@@ -58,8 +58,8 @@ export class SideBarComponent {
     this.store.closeMenu();
   }
 
-  public logout() {
-    this.storageService.clearAllSavedData();
+  public async logout() {
+    await this.storageService.clearAllSavedData();
     this.router.navigate(['login']);
   }
 }
