@@ -1,0 +1,32 @@
+<h2 mat-dialog-title>שליחה לשריון</h2>
+
+<div mat-dialog-content>
+  <form [formGroup]="form" class="popup-form">
+    <mat-radio-group formControlName="emailOption" class="email-options">
+      <mat-radio-button value="client" [disabled]="!clientEmail">
+        מייל לקוח: {{ clientEmail || "לא קיים" }}
+      </mat-radio-button>
+      <mat-radio-button value="manual"> הכנס מייל ידנית </mat-radio-button>
+    </mat-radio-group>
+
+    <mat-form-field appearance="outline" *ngIf="form.get('emailOption')?.value === 'manual'">
+      <mat-label>אימייל</mat-label>
+      <input matInput formControlName="manualEmail" type="email" placeholder="example@mail.com" />
+      <mat-error *ngIf="form.get('manualEmail')?.hasError('required')"> שדה חובה </mat-error>
+      <mat-error *ngIf="form.get('manualEmail')?.hasError('email')"> מייל לא תקין </mat-error>
+    </mat-form-field>
+  </form>
+</div>
+
+<div mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">ביטול</button>
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="onSend()"
+    [disabled]="form.invalid || isLoading"
+  >
+    <span *ngIf="!isLoading">שלח</span>
+    <span *ngIf="isLoading">שולח...</span>
+  </button>
+</div>

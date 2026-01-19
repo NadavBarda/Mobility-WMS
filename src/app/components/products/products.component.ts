@@ -116,8 +116,7 @@ import {
 } from 'src/app/services/products.service';
 import { GetImageNameFromPipe } from 'src/app/Pipes/get-image-name-from.pipe';
 import { MlayRes } from '@interfaces/mlay-res';
-import { SQLResponse } from '@interfaces/SQL-interfaces';
-// import { ProfitToColorPipe } from 'src/app/Pipes/profit-to-color.pipe';
+import { OrderFromArmoryPopupComponent } from '../order-from-armory-popup/order-from-armory-popup.component'; // Import the new component
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
 
@@ -10987,5 +10986,20 @@ export class ProductsComponent implements OnInit, OnDestroy {
     if (anchor) {
       anchor.href = defaultImage;
     }
+  }
+
+  // New method to open the popup
+  openOrderFromArmoryPopup() {
+    this.dialog
+      .open(OrderFromArmoryPopupComponent, {
+        width: '400px',
+        direction: 'rtl',
+      })
+      .afterClosed()
+      .subscribe((result) => {
+        if (result) {
+          console.log('Order popup closed with success');
+        }
+      });
   }
 }
