@@ -1431,6 +1431,8 @@ export class ProductsComponent implements OnInit, OnDestroy {
                       this.OnMivza = false;
                       this.isLoadingPopupOpen = false;
 
+                      console.log(res);
+
                       if (this._ss.CustomerInformation.CustExtra1 === '1') {
                         this.RefreshMlay();
                       }

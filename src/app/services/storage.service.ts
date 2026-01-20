@@ -124,6 +124,7 @@ export class StorageService {
       await this._IDB.deleteAllTruckDistributionTasks();
       await lastValueFrom(this._ngxIDB.clear('homeDocs'));
       await lastValueFrom(this._ngxIDB.clear('customerStore'));
+      await lastValueFrom(this._ngxIDB.clear('clientMivzaStore'));
     } catch (error) {
       console.log(error);
     }
