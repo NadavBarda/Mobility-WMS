@@ -166,6 +166,8 @@ export interface StockOriginal {
   Level: number;
 }
 
+export type Client = AllClients;
+
 export interface AllClients extends DocTypesNumToName {
   AM: number;
   AO: number;

@@ -37,6 +37,7 @@ import { DohotmotzarimreverseComponent } from './components/dohotmotzarimreverse
 import { DohotteudotComponent } from './components/dohotteudot/dohotteudot.component';
 import { DohotteudoteachComponent } from './components/dohotteudoteach/dohotteudoteach.component';
 import { HomeComponent } from './components/home/home.component';
+import { NewHomeComponent } from './components/new-home/new-home.component';
 import { LoginComponent } from './components/login/login.component';
 import { MismachimComponent } from './components/mismachim/mismachim.component';
 import { MismachimeachComponent } from './components/mismachimeach/mismachimeach.component';
@@ -626,7 +627,7 @@ const routes: Routes = [
 
   {
     path: 'nadav',
-    component: MapComponent,
+    component: NewHomeComponent,
   },
 
   //*

@@ -1,0 +1,63 @@
+:host {
+  display: contents;
+}
+
+.grid-item {
+  direction: rtl;
+  background: #ffffff;
+  border-radius: 20px; /* Modern rounded corners */
+  padding: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05); /* Soft, premium shadow */
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); /* Smooth transition */
+  text-align: center;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(0, 0, 0, 0.03); /* Subtle border definition */
+  gap: 10px;
+
+  &:hover {
+    transform: translateY(-8px); /* Pronounced float effect */
+    box-shadow: 0 20px 30px rgba(0, 0, 0, 0.1); /* Deep shadow on hover */
+    border-color: rgba(63, 81, 181, 0.2); /* Subtle highlight color match */
+  }
+
+  .item-icon {
+    font-size: 48px;
+    height: 48px;
+    width: 48px;
+    align-self: center;
+    color: #3f51b5;
+    background: linear-gradient(
+      135deg,
+      #3f51b5 0%,
+      #7986cb 100%
+    ); /* Gradient icon text/background trick if supported or just color */
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 4px rgba(63, 81, 181, 0.3)); /* Icon glows slightly */
+  }
+
+  .item-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #2c3e50;
+    letter-spacing: 0.5px;
+  }
+
+  @media (max-width: 768px) {
+    .item-icon {
+      font-size: 36px; /* Smaller icon */
+      height: 36px;
+      width: 36px;
+    }
+
+    .item-title {
+      font-size: 14px; /* Smaller text */
+    }
+  }
+}

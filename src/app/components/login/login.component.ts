@@ -15,6 +15,7 @@ import { MatButtonToggleChange } from '@angular/material/button-toggle';
 import { LOGO_TO_DISPLAY } from 'src/startup';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { environment } from 'src/environments/environment';
+import { NgxIndexedDBService } from 'ngx-indexed-db';
 
 @Component({
   selector: 'app-login',
@@ -34,7 +35,8 @@ export class LoginComponent implements OnInit {
     private _user: UserService,
     private _storage: StorageService,
     private _b2b: B2bService,
-    private _bottomPopup: BottomPopupService
+    private _bottomPopup: BottomPopupService,
+    private dbService: NgxIndexedDBService
   ) {}
 
   public form = this._fb.nonNullable.group({
@@ -99,18 +101,6 @@ export class LoginComponent implements OnInit {
     this.refreshCookieState();
 
     console.log(this.cookieState);
-
-    // TODO find out why this is causing errors in android webview
-    // if (Object.values(this.acr.snapshot.queryParams).length) {
-    // 	this.form.setValue({
-    // 		AgentId: this.acr.snapshot.queryParams['agent'],
-    // 		Password: this.acr.snapshot.queryParams['password'],
-    // 		CustomerNumber: this.acr.snapshot.queryParams['customer'],
-    // 	});
-
-    // 	console.log(this.form.value);
-    // 	this.Login();
-    // }
   }
 
   public KeyUpAgentId() {
@@ -300,13 +290,22 @@ export class LoginComponent implements OnInit {
           this._ss.CustomerInformation = overrideRes || res;
           this._ss.CustomerInformation = this._ss.CustomerInformation.recordset;
 
-          if (this._ss.CustomerInformation.length === 0 || this._ss.CustomerInformation === null) {
+          console.log(this._ss.CustomerInformation);
+
+          if (!this._ss.CustomerInformation || this._ss.CustomerInformation.length === 0) {
             alert('מספר חברה לא תקין');
             this.Loading = false;
             return;
           }
 
           this._ss.CustomerInformation = this._ss.CustomerInformation[0];
+
+          this.dbService
+            .add('customerStore', {
+              id: 'currentUser',
+              data: this._ss.CustomerInformation,
+            })
+            .subscribe(() => console.log('Customer Info saved'));
 
           this._ss.loginService(agentIdInput.trim(), passwordInput.trim()).subscribe(
             async (res) => {

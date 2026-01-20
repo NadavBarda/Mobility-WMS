@@ -47,6 +47,11 @@
       right: auto !important;
     }
   }
+
+  // In RTL, flex-end aligns to the left. We need flex-start to align to the right.
+  :host-context([dir="rtl"]) & {
+    align-self: flex-start;
+  }
 }
 
 .side-bar {
@@ -85,17 +90,21 @@
       gap: 1rem;
 
       .company-logo {
-        width: 70px;
-        height: 70px;
-        border-radius: 20px;
+        width: 60%;
+        aspect-ratio: 1; /* Forces height to match width */
+        border-radius: 50%; /* 50% is standard for circles */
         overflow: hidden;
         border: 1px solid #ccc;
 
+        /* Optional: centers the image if it's not square */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
         &__image {
-          background-color: #ffffff;
           width: 100%;
           height: 100%;
-          object-fit: fill;
+          object-fit: cover; /* Ensures image fills circle without distortion */
         }
       }
 
@@ -124,7 +133,15 @@
 }
 
 :host .mat-icon {
-  color: white;
+  color: #2c3e50; /* Dark color for visibility on light background */
+  transition: color 0.3s ease;
+}
+
+.side-bar-container.is-open {
+  // When sidebar is open, background is surely dark (main-color), so make icon white
+  :host .mat-icon {
+    color: white;
+  }
 }
 
 .backdrop {
