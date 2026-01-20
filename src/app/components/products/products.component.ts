@@ -27,10 +27,7 @@ import {
   combineLatest,
   shareReplay,
   take,
-  of,
-  timeout,
-  identity,
-  EMPTY,
+  firstValueFrom,
 } from 'rxjs';
 import { AllGroupDiscounts } from 'src/app/Interfaces/allgroupdiscounts';
 import { MatRadioButton } from '@angular/material/radio';
@@ -117,6 +114,7 @@ import {
 import { GetImageNameFromPipe } from 'src/app/Pipes/get-image-name-from.pipe';
 import { MlayRes } from '@interfaces/mlay-res';
 import { OrderFromArmoryPopupComponent } from '../order-from-armory-popup/order-from-armory-popup.component'; // Import the new component
+import { SaleService } from 'src/app/features/client/services/sale.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
 
@@ -148,6 +146,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
   private _client = inject(ClientService);
   private change = inject(ChangeDetectorRef);
   private _products = inject(ProductsService);
+  private _sale = inject(SaleService);
 
   constructor() {} //  public _idb:IndexedDBService
 
@@ -1422,6 +1421,53 @@ export class ProductsComponent implements OnInit, OnDestroy {
                     alert('תקלה בקבלת מבצעים למוצרים');
                   },
                 });
+              } else if (this._ss.OneClientInfo.HM === 1 && !this.online) {
+                this.OnMivza = true;
+                this._sale
+                  .getClientMivzaFromDB(this._ss.OneClientInfo.ClientId)
+                  .pipe(take(1))
+                  .subscribe({
+                    next: (res) => {
+                      this.OnMivza = false;
+                      this.isLoadingPopupOpen = false;
+
+                      if (this._ss.CustomerInformation.CustExtra1 === '1') {
+                        this.RefreshMlay();
+                      }
+
+                      this._ss.MivzaA = res; // DB returns array directly
+                      for (let z = 0; z < this._ss.MivzaA.length; z++) {
+                        let str = this._ss.MivzaA[z].ItemCode;
+                        this._ss.MivzaA[z].ItemCode = str.toString().toLowerCase();
+                      }
+
+                      if (
+                        this._ss.MivzaA.length === 0 &&
+                        this.OnlyRespondVAllProducts.length !== 0
+                      ) {
+                        for (let x = 0; x < this.OnlyRespondVAllProducts.length; x++) {
+                          if (this.OnlyRespondVAllProducts[x].discount !== 0) {
+                            this._ss.MivzaA.push({
+                              ItemCode: this.OnlyRespondVAllProducts[x].ProductId,
+                              FromQty: 1,
+                              ToQty: 99999999,
+                              PriceGet: this.OnlyRespondVAllProducts[x].Price,
+                              NetPriceGet: this.OnlyRespondVAllProducts[x].NetPrice,
+                              DiscountGet: this.OnlyRespondVAllProducts[x].discount,
+                              BonusGet: 0,
+                              Level: 1,
+                              company: this._ss.OneClientInfo.company,
+                            });
+                          }
+                        }
+                      }
+                    },
+                    error: (err) => {
+                      this.OnMivza = false;
+                      this.isLoadingPopupOpen = false;
+                      console.error('Error fetching mivza from DB', err);
+                    },
+                  });
               } else {
                 this.isLoadingPopupOpen = false;
 
@@ -10981,7 +11027,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
     image.src = defaultImage;
     image.thumb = defaultImage;
 
-    // Update the parent anchor tag href if it exists (for lightgallery)
     const anchor = element.closest('a');
     if (anchor) {
       anchor.href = defaultImage;
@@ -10989,17 +11034,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   // New method to open the popup
-  openOrderFromArmoryPopup() {
-    this.dialog
-      .open(OrderFromArmoryPopupComponent, {
-        width: '400px',
-        direction: 'rtl',
-      })
-      .afterClosed()
-      .subscribe((result) => {
-        if (result) {
-          console.log('Order popup closed with success');
-        }
-      });
+  async openOrderFromArmoryPopup() {
+    const result = await firstValueFrom(
+      this.dialog
+        .open(OrderFromArmoryPopupComponent, {
+          width: '400px',
+          direction: 'rtl',
+        })
+        .afterClosed()
+    );
+
+    if (result) {
+      console.log('Order popup closed with success');
+    }
   }
 }

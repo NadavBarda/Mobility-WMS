@@ -1,7 +1,9 @@
-import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { StoreService } from '@services/store.service';
 import { HttpService } from 'src/app/shared/services/http.service';
+import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { firstValueFrom, Observable, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 
 export interface MivzaRecord {
   AgentID: string;
@@ -28,14 +30,18 @@ export interface MivzaAllResponse {
   providedIn: 'root',
 })
 export class SaleService {
-  online = window.navigator.onLine;
   storeService = inject(StoreService);
   httpService = inject(HttpService);
+  dbService = inject(NgxIndexedDBService);
 
   clientToMivza = new Map<string, MivzaRecord[]>();
 
+  get isOnline(): boolean {
+    return window.navigator.onLine;
+  }
+
   getMivzaAll() {
-    if (this.online && this.storeService.AgentIdConnected) {
+    if (this.isOnline && this.storeService.AgentIdConnected) {
       const url = `/mobil/user/mivza-all/${this.storeService.AgentIdConnected}`;
       this.httpService.get<MivzaAllResponse>(url).subscribe({
         next: (res) => this.storeToIndex(res.recordset),
@@ -44,17 +50,33 @@ export class SaleService {
     }
   }
 
-  private storeToIndex(mivzaAll: MivzaRecord[]) {
-    this.buildMap(mivzaAll);
+  private async storeToIndex(mivzaAll: MivzaRecord[]) {
+    const groupedData = this.groupRecordsByClient(mivzaAll);
+
+    await firstValueFrom(this.dbService.clear('clientMivzaStore'));
+    await firstValueFrom(this.dbService.bulkAdd('clientMivzaStore', groupedData));
+
+    console.log('Mivza stored in DB');
   }
 
-  private buildMap(mivzaAll: MivzaRecord[]) {
-    this.clientToMivza.clear();
-    mivzaAll.forEach((mivza) => {
-      if (!this.clientToMivza.has(mivza.ClientID)) {
-        this.clientToMivza.set(mivza.ClientID, []);
-      }
-      this.clientToMivza.get(mivza.ClientID)!.push(mivza);
+  getClientMivzaFromDB(clientId: string): Observable<MivzaRecord[]> {
+    return this.dbService
+      .getByKey<{ clientId: string; records: MivzaRecord[] }>('clientMivzaStore', clientId)
+      .pipe(
+        map((res) => (res ? res.records : [])),
+        catchError(() => of([]))
+      );
+  }
+
+  private groupRecordsByClient(records: MivzaRecord[]) {
+    const map = new Map<string, MivzaRecord[]>();
+
+    records.forEach((rec) => {
+      const list = map.get(rec.ClientID) || [];
+      list.push(rec);
+      map.set(rec.ClientID, list);
     });
+
+    return Array.from(map, ([clientId, records]) => ({ clientId, records }));
   }
 }

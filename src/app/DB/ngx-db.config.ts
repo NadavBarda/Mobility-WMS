@@ -2,7 +2,7 @@ import { DBConfig } from 'ngx-indexed-db';
 
 export const dbConfig: DBConfig = {
   name: 'MobilityDB',
-  version: 2,
+  version: 3,
   objectStoresMeta: [
     {
       store: 'homeDocs',
@@ -19,6 +19,11 @@ export const dbConfig: DBConfig = {
         { name: 'id', keypath: 'id', options: { unique: true } },
         { name: 'data', keypath: 'data', options: { unique: false } },
       ],
+    },
+    {
+      store: 'clientMivzaStore',
+      storeConfig: { keyPath: 'clientId', autoIncrement: false },
+      storeSchema: [],
     },
   ],
 };

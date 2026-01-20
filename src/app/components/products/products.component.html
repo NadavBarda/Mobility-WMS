@@ -141,7 +141,12 @@
     <!-- order gray section -->
     <section class="order-gray" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
       <div class="content flex">
-        <div *ngIf="_ss.DocType === 88" class="header__button-wrapper" style="margin-left: 10px">
+        <!-- TODO: remove -->
+        <div
+          *ngIf="false && _ss.DocType === 88"
+          class="header__button-wrapper"
+          style="margin-left: 10px"
+        >
           <button mat-raised-button color="primary" (click)="openOrderFromArmoryPopup()">
             שלח לשריון
           </button>
