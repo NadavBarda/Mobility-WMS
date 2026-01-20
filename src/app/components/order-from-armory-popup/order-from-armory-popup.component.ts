@@ -83,7 +83,6 @@ export class OrderFromArmoryPopupComponent {
     }
 
     this.isLoading = true;
-
     const formData = {
       email: emailToSend,
       clientId: this.storeService.OneClientInfo?.ClientId,

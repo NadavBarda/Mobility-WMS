@@ -1,4 +1,3 @@
-import { Platform } from '@angular/cdk/platform';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { BehaviorSubject, finalize, Observable } from 'rxjs';
@@ -16,16 +15,14 @@ export type HttpParamsType =
 export class HttpService {
   private http = inject(HttpClient);
   private storeService = inject(StoreService);
-  private platform = inject(Platform);
 
   public loading$ = new BehaviorSubject<boolean>(false);
   private baseUrl = this.storeService.CustomerInformation.CustServer;
 
   get<T>(url: string, params: HttpParamsType = {}): Observable<T> {
+    const fullUrl = this.baseUrl + url;
     this.loading$.next(true);
-    return this.http
-      .get<T>(this.baseUrl + url, { params })
-      .pipe(finalize(() => this.loading$.next(false)));
+    return this.http.get<T>(fullUrl, { params }).pipe(finalize(() => this.loading$.next(false)));
   }
 
   post<T>(

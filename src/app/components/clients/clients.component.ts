@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, ViewChild, inject } from '@angular/core';
+import { SaleService } from 'src/app/features/client/services/sale.service';
 import { StoreService } from 'src/app/services/store.service';
 import { Router, TitleStrategy } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
@@ -118,6 +119,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   private _client = inject(ClientService);
   private _loading = inject(LoadingService);
   private _products = inject(ProductsService);
+  private saleService = inject(SaleService);
 
   constructor() {}
 
@@ -603,6 +605,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
         this.virtualScroll.scrollToIndex(selectedIndex);
       }
       this.GeneralFunction();
+      this.saleService.getMivzaAll();
     }, 101);
 
     const cityCounter: Record<string, number> = {};
@@ -1159,6 +1162,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   }
 
   OpenOrder;
+
   GeneralFunction() {
     const datetime = Intl.DateTimeFormat('en-IL', {
       dateStyle: 'short',
