@@ -83,6 +83,7 @@ import { ClientService } from '@services/client.service';
 import { ScanDialogComponent } from '@components/scan-dialog/scan-dialog.component';
 import { Time } from 'src/app/Utility/constants';
 import { WarehouseDialogComponent } from '@components/warehouse-dialog/warehouse-dialog.component';
+import { NgxIndexedDBService } from 'ngx-indexed-db';
 
 type SubAppNavigation =
   | LikutNavigation
@@ -126,6 +127,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
   private _dohotBizoimSales = inject(DohotBizoimSalesService);
   private _products = inject(ProductsService);
   private _clients = inject(ClientService);
+  private _ngxIdb = inject(NgxIndexedDBService);
 
   constructor() {
     super();
@@ -465,6 +467,15 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
                 this.willNeedToUpdate = true;
 
                 this.deleteLocalstorageAfterFetchingAllClients();
+                // Delete existing clients from IndexDB and add new ones
+                this._ngxIdb.delete('customerStore', 'all_clients').subscribe(() => {
+                  this._ngxIdb
+                    .add('customerStore', {
+                      id: 'all_clients',
+                      data: this.AllClients,
+                    })
+                    .subscribe();
+                });
                 this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
                 this.refreshLastUpdate();
                 setTimeout(() => {
@@ -530,6 +541,16 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
               this._storage.storeLocalDBUpdate('Updating', true, { compressLZ: false });
               this.willNeedToUpdate = true;
               this.deleteLocalstorageAfterFetchingAllClients();
+
+              // Delete existing clients from IndexDB and add new ones
+              this._ngxIdb.delete('customerStore', 'all_clients').subscribe(() => {
+                this._ngxIdb
+                  .add('customerStore', {
+                    id: 'all_clients',
+                    data: this.AllClients,
+                  })
+                  .subscribe();
+              });
 
               this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
               this.refreshLastUpdate();
@@ -712,8 +733,16 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
             }
 
             this.AllClients = res.recordset;
-
             this.determineWhetherShouldShowSuppliersButton();
+            // Delete existing clients from IndexDB and add new ones
+            this._ngxIdb.delete('customerStore', 'all_clients').subscribe(() => {
+              this._ngxIdb
+                .add('customerStore', {
+                  id: 'all_clients',
+                  data: this.AllClients,
+                })
+                .subscribe();
+            });
 
             this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
 

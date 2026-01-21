@@ -1,0 +1,38 @@
+<div class="new-home-container">
+  <ng-container *ngIf="facade.sideBarItems$ | async as items">
+    <div class="home-header">
+      <app-side-bar [items]="items"></app-side-bar>
+      <img [src]="mobilityLogo" alt="mobility" class="mobility-logo" />
+    </div>
+
+    <main>
+      <div class="home-content">
+        <div class="logo-container">
+          <img [src]="facade.companyLogoUrl" (error)="img.src = mobilityLogo" #img />
+        </div>
+        <div class="agent-info">
+          <h1 class="greeting-header">
+            <span class="text">,שלום</span>
+            <span class="name">!{{ facade.userName }}</span>
+          </h1>
+          <p class="agent-number">
+            מספר סוכן: <strong>{{ facade.agentNumber }}</strong>
+          </p>
+        </div>
+      </div>
+
+      <div class="home-grid">
+        <app-home-grid-item
+          *ngFor="let item of items; trackBy: trackByItems"
+          [icon]="item.icon || ''"
+          [title]="item.name"
+          (click)="handleItemClick(item)"
+        ></app-home-grid-item>
+      </div>
+    </main>
+  </ng-container>
+  <div class="progress-bars">
+    <app-progress-bar [percentage]="percentageForDaily" [title]="'מצב יומי'"></app-progress-bar>
+    <app-progress-bar [percentage]="percentageForMonthly" [title]="'מצב חודשי'"></app-progress-bar>
+  </div>
+</div>

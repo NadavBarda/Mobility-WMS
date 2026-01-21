@@ -3,6 +3,8 @@ import { compress, decompress } from 'lz-string';
 import { CustomerInformation } from '../Interfaces/SQL-morning-responses';
 import { LoginUser } from '../Interfaces/users';
 import { IndexedDBService } from './indexed-db.service';
+import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { lastValueFrom } from 'rxjs';
 
 export const DB_KEYS = [
   'AllClients',
@@ -73,7 +75,7 @@ type ALL_KEYS = DB_KEYS | LS_KEYS;
   providedIn: 'root',
 })
 export class StorageService {
-  constructor(private _IDB: IndexedDBService) {}
+  constructor(private _IDB: IndexedDBService, private _ngxIDB: NgxIndexedDBService) {}
 
   private _storageKeys: Set<ALL_KEYS> = new Set(Object.keys(localStorage) as ALL_KEYS[]);
   private lastKeysMapTimestamp: number = performance.now();
@@ -101,7 +103,7 @@ export class StorageService {
 
   async clearAllSavedData() {
     this.clearAllLocalstorage();
-    await this.clearAllTruckDistributionFromIndexDB();
+    await this.clearAllIndexedDBData();
   }
 
   clearLocalstorageByKey(key: LS_KEYS) {
@@ -114,12 +116,15 @@ export class StorageService {
     this.storageKeys.clear();
   }
 
-  private async clearAllTruckDistributionFromIndexDB() {
+  private async clearAllIndexedDBData() {
     try {
       await this._IDB.deleteAllImages();
       await this._IDB.deleteAllProductsDB();
       await this._IDB.deleteTruckDistributionDB();
       await this._IDB.deleteAllTruckDistributionTasks();
+      await lastValueFrom(this._ngxIDB.clear('homeDocs'));
+      await lastValueFrom(this._ngxIDB.clear('customerStore'));
+      await lastValueFrom(this._ngxIDB.clear('clientMivzaStore'));
     } catch (error) {
       console.log(error);
     }

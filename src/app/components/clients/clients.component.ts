@@ -1,4 +1,5 @@
 import { Component, OnInit, OnDestroy, ViewChild, inject } from '@angular/core';
+import { SaleService } from 'src/app/features/client/services/sale.service';
 import { StoreService } from 'src/app/services/store.service';
 import { Router, TitleStrategy } from '@angular/router';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
@@ -14,7 +15,9 @@ import {
   switchMap,
   takeUntil,
   throwError,
+  firstValueFrom,
 } from 'rxjs';
+import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { UtilService } from 'src/app/services/util.service';
@@ -23,7 +26,7 @@ import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { SafeResourceUrl } from '@angular/platform-browser';
 import { TextService } from 'src/app/services/text.service';
-import { AllClients, AllDocTypes, GetAllPricesAll } from 'src/app/Interfaces/SQL-morning-responses';
+import { AllDocTypes, Client, GetAllPricesAll } from 'src/app/Interfaces/SQL-morning-responses';
 import { AllClientsLocal } from 'src/app/Interfaces/clients';
 import { B2bService } from 'src/app/services/b2b.service';
 import { environment } from 'src/environments/environment';
@@ -118,6 +121,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
   private _client = inject(ClientService);
   private _loading = inject(LoadingService);
   private _products = inject(ProductsService);
+
+  private saleService = inject(SaleService);
+  private _ngxIdb = inject(NgxIndexedDBService);
 
   constructor() {}
 
@@ -295,11 +301,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   readonly arrowDown = icons['arrow-down'];
 
   async ngOnInit() {
-    if (!this._storage.getAndParseFromStorage('AllClients', { onlyCheckIfExist: true })) {
-      alert('אנא עדכן נתונים');
-      this.router.navigate(['home']);
-      return;
-    }
+    // deleted localStorage check for AllClients
 
     if (this._ss.CompanyNum === null) {
       this._ss.CompanyNum = 1;
@@ -482,8 +484,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-    this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
-    this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
+    const clientData: any = await firstValueFrom(
+      this._ngxIdb.getByKey('customerStore', 'all_clients')
+    );
+    if (!clientData || !clientData.data) {
+      alert('אנא עדכן נתונים');
+      this.router.navigate(['home']);
+      return;
+    }
+    this.AllClientsSearch = clientData.data;
 
     if (this.AllClientsSearch?.length && this._user.isAdmin$.value) {
       this.canFilterByOriginalAgent = 'OrgAgent' in this.AllClientsSearch[0];
@@ -533,6 +542,8 @@ export class ClientsComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const newAllClients: AllClientsLocal[] = [];
+
     if (this._ss.AllClientsHold !== null && !this.isSuppliersPage$.value) {
       for (let x = 0; x < this._ss.AllClientsHold.length; x++) {
         this._ss.AllClientsHold[x].Azmana = false;
@@ -555,7 +566,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
           }
         }
 
-        this.AllClients.push(this._ss.AllClientsHold[x]);
+        newAllClients.push(this._ss.AllClientsHold[x]);
       }
     } else {
       for (let x = 0; x < this.AllClientsSearch.length; x++) {
@@ -571,9 +582,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
           }
         }
 
-        this.AllClients.push(this.AllClientsSearch[x]);
+        newAllClients.push(this.AllClientsSearch[x]);
       }
     }
+    this.AllClients = newAllClients;
 
     if (this.canFilterByOriginalAgent) {
       this.orgAgents.valueChanges
@@ -603,6 +615,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
         this.virtualScroll.scrollToIndex(selectedIndex);
       }
       this.GeneralFunction();
+      this.saleService.getMivzaAll();
     }, 101);
 
     const cityCounter: Record<string, number> = {};
@@ -997,7 +1010,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
     this.SentTodayPopSecond = false;
   }
 
-  MoveToDailyReport(options: { source: 'menu' } | { source: 'card'; client: AllClients }) {
+  MoveToDailyReport(options: { source: 'menu' } | { source: 'card'; client: Client }) {
     if (options.source === 'menu') {
       this.router.navigate(['daily-report']);
       return;
@@ -1159,6 +1172,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   }
 
   OpenOrder;
+
   GeneralFunction() {
     const datetime = Intl.DateTimeFormat('en-IL', {
       dateStyle: 'short',
@@ -4773,7 +4787,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
     console.log(this._ss.itemExtraObject);
   }
 
-  handleBikurShortcutNavigate(client: AllClients, openOnExit = false) {
+  handleBikurShortcutNavigate(client: Client, openOnExit = false) {
     this._ss.OneClientInfo = client;
 
     if (

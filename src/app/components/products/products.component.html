@@ -140,7 +140,18 @@
 
     <!-- order gray section -->
     <section class="order-gray" [ngClass]="{ 'main-content_absolute': _ss.headerAbsolute }">
-      <div class="content">
+      <div class="content flex">
+        <!-- TODO: remove -->
+        <div
+          *ngIf="false && _ss.DocType === 88"
+          class="header__button-wrapper"
+          style="margin-left: 10px"
+        >
+          <button mat-raised-button color="primary" (click)="openOrderFromArmoryPopup()">
+            שלח לשריון
+          </button>
+        </div>
+
         <div
           class="order-gray__row row"
           [ngStyle]="{
