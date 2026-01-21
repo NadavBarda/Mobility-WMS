@@ -79,4 +79,13 @@ export class SaleService {
 
     return Array.from(map, ([clientId, records]) => ({ clientId, records }));
   }
+
+  public loadSale(res: MivzaRecord[]) {
+    this.storeService.MivzaA = res.map((item) => {
+      return {
+        ...item,
+        ItemCode: item.ItemCode.toString().toLowerCase(),
+      };
+    });
+  }
 }

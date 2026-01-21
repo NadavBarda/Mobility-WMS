@@ -1431,8 +1431,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
                       this.OnMivza = false;
                       this.isLoadingPopupOpen = false;
 
-                      console.log(res);
-
                       if (this._ss.CustomerInformation.CustExtra1 === '1') {
                         this.RefreshMlay();
                       }
@@ -3209,9 +3207,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
       }
     }
 
-    // TODO shouldnt be manipulated directly, needs to be separated into display array and logic array
-    // kept together, ex: [string, string, {object:string}, {object,string}]
-    // refactor
     setTimeout(() => {
       for (let x = 0; x < this.ItemRxtraSanenArray.length; x++) {
         if (document.getElementById(this.ItemRxtraSanenArray[x].ItemExtra1) !== null) {
@@ -3428,7 +3423,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
     if (this._ss.OneClientInfo.BCO === 1 && this._ss.NoObligoCheck !== 1) {
       if (useParameterToBlockFromSending && this.blockBeforeSendTeudaIfObligoWarning) {
         alert('חסימה עקב חריגת אובליגו');
-        // history.back();
+
         return false;
       }
       alert('התראה: חריגת אובליגו ');
@@ -3564,9 +3559,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
           }
         }
 
-        // TODO Might be redundant to loop here, since the objects are probably coming in from the same place.
-        // reference vs value
-
         for (let x = 0; x < this.AllProducts.length; x++) {
           const productid: string | number | null = this.AllProducts[x].ProductId;
           if (productid && this.mlayResponseDictionary[productid?.toString().toLowerCase()]) {
@@ -3586,15 +3578,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
   MlayMinusPlus() {
     this.virtualScroll.scrollToIndex(0);
 
-    // this.SearchErrorPop = false;
-    // this.showHideSortBlock(false);
-    // this.SearchProductInAllProducts = false;
-    // this.ChoosenSection = 'מוצרים';
-
-    // this.FormReset();
-
-    // if allproducts is null, reassign so sort can be called
-    // Don't mutate original Array with .sort()
     this.AllProducts = [...(this.AllProducts || [])];
     const sortingFunction = this.stockSortDescending
       ? (a: Product2, b: Product2) => a.Stock - b.Stock
@@ -3602,16 +3585,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     this.AllProducts.sort(sortingFunction);
 
-    // this.AllProducts = [...this.AllProductsSearch].sort(function (a, b) {
-    // 	return bool ? a.Stock - b.Stock : b.Stock - a.Stock;
-    // });
-
     this.SearchErrorPop = !this.AllProducts.length;
     this.stockSortDescending = !this.stockSortDescending;
 
     setTimeout(() => {
-      // this.AllProducts = this.AllProductsSearch
-      // this.isLoadingPopupOpen = false;
       this.GeneralFunction();
     }, 100);
 
@@ -4013,11 +3990,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
       const saveSectionSet = new Set(this.SaveSectionSearch.map((product) => product.IGC));
 
       this.Groups = this.GroupsSearch.filter((group) => saveSectionSet.has(group.GroupId));
-    } else {
-      // const saveSectionSet = new Set(this.SaveSectionSearch.map(product => product.IGC));
-      // this.Groups = this.GroupsSearch.filter(group => saveSectionSet.has(group.GroupId));
     }
-
     for (let x = 0; x < this.AllProducts.length; x++) {
       this.AllProducts[x].present.showContent = false;
     }
@@ -5146,18 +5119,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
       changePriceInput.setValue(0);
     }
 
-    // if (this._ss.CustomerInformation.BlockIncreasePrice === '1' && product.ShowPrice && product.ShowPrice < changePriceInput.value) {
-    // 	changePriceInput.setValue(product.ShowPrice);
-    // }
-
-    // if (Price !== 0) {
-    // 	this.dis = 1 - changePriceInput.value / ShowPrice;
-    // 	this.ShowDisAhuz = this.dis * 100;
-    // 	this.dis = this.dis * 100;
-    // } else {
-    // 	this.dis = 0;
-    // }
-
     const isRallyanceWithDoctype88 =
       this._ss.CustomerInformation.SpecificCompanyVersion === '1' && this._ss.DocType === 88;
 
@@ -5352,14 +5313,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     let order = this.AllOrder.find((ob) => ob.ProductId === ProductId);
 
-    // if (Price !== 0) {
-    // 	this.dis = 1 - changeBasePriceInput.value / ShowPrice;
-    // 	this.ShowDisAhuz = this.dis * 100;
-    // 	this.dis = this.dis * 100;
-    // } else {
-    // 	this.dis = 0;
-    // }
-
     if (!order) {
       if (
         ((BS === 1 || BS === 6 || BS === 5 || (BS === 3 && this._ss.BlockMlayParam3 === true)) &&
@@ -5384,13 +5337,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
         };
 
         order = this.addProductToAllOrderAndReturnOrderObject(product, overwrite);
-
-        // if (this._ss.CustomerInformation.CustChange1 === '1' || this._ss.CustomerInformation.DiscountLogic === '2' || this._ss.CustomerInformation.DiscountLogic === '3') {
-        // 	order.ChangeDiscount = this.dis;
-        // } else {
-        // 	order.ChangeDiscount = 0;
-        // }
-        // order.PriceInInput = changeBasePriceInput.value;
       }
     } else {
       if (changeBasePriceInput.value) {
@@ -7434,18 +7380,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
     }, 500);
   }
 
-  // BackToProductsAll() {
-  // 	this.FormReset();
-  // 	// this.OneProductPop = false;
-
-  // 	var elmnt = document.getElementById('Product' + this.ProductIdForBack);
-  // 	elmnt.scrollIntoView({ block: 'center' });
-
-  // 	setTimeout(() => {
-  // 		this.GeneralFunction();
-  // 	}, 20);
-  // }
-
   AreYouSureDeletePop = false;
 
   OpenAreYouSureDeletePop() {
@@ -8588,8 +8522,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
       product.Unit = itempack[0].Unit;
       product.ItemPack = itempack[0].UnitPerPack;
     }
-
-    // console.log(this.originalItempackRecord, this.itempackRecord);
   }
 
   handleSortByStock(mode: 'all' | 'visible') {
@@ -9031,18 +8963,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
   handleBuildConcentratedProductsList() {
     if (!this._ss.allConcentratedProducts.length) return;
 
-    // for (let i = 0; i < this.AllProductsSearch.length; i++) {
-    // 	const element = this.AllProductsSearch[i] as AllProducts;
-    // 	this.allProductsMap.set(element.ProductId, element);
-    // }
-
-    // this.allProductsRecord = this.AllProductsSearch.reduce((p, c: AllProducts) => {
-    // 	p[c.ProductId] = c;
-    // 	return p;
-    // }, {} as Record<string, AllProducts>);
-
-    // TODO filter out products that aren't in AllProducts
-
     const productsRecord: Record<string, Product2> = this.AllProductsSearch.reduce(
       (p, c: Product2) => {
         if (!c.ProductId) return p;
@@ -9093,9 +9013,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   async handleGetSpecials() {
     this.updatingSpecials = true;
-
-    // TODO a lot of repetition in here, could be refactored into service.
-    // all paths lead to `this.allSpecials`, etc.. getting assigned a value.
     const getAllSpecialsFromStorage = () => {
       if (this._ss.allSpecials.length) {
         this.allSpecials = this._ss.allSpecials;
@@ -9141,8 +9058,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
       getAllFatherSpecialsFromStorage();
       getAllSonSpecialsFromStorage();
     };
-
-    // if (this.hasSkippedRequest) {
     try {
       getSpecialsFromStorage();
       this.handlePostGetSpecials();
@@ -9153,95 +9068,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this.router.navigate(['home']);
       return;
     }
-    // }
-
-    // TODO check if this can be hurried up, to not wait timeout again if already skipped once.
-    // catchError => this.hasSkippedRequest = true;
-    // const shouldApplyTimeout = this._ss.CustomerInformation.SkipRequest === '2';
-    // const specialsConditionalTimeoutPipe = shouldApplyTimeout ? timeout(10000) : identity;
-
-    // await new Promise<void>(resolve => {
-    // 	this._ss
-    // 		.getAllSpecials()
-    // 		.pipe(
-    // 			specialsConditionalTimeoutPipe,
-    // 			map(res => {
-    // 				if (typeof res === 'string') {
-    // 					throw new Error();
-    // 				}
-    // 				return res as SQLResponse<Special>;
-    // 			}),
-    // 		)
-    // 		.subscribe({
-    // 			next: res => {
-    // 				this._ss.allSpecials = this.allSpecials = res.recordset;
-
-    // 				localStorage.setItem('allSpecials', compress(JSON.stringify(this._ss.allSpecials)));
-
-    // 				resolve();
-    // 			},
-    // 			error: () => {
-    // 				getAllSpecialsFromStorage();
-    // 				resolve();
-    // 			},
-    // 		});
-    // });
-    // await new Promise<void>(resolve => {
-    // 	this._ss
-    // 		.getAllFatherSpecials()
-    // 		.pipe(
-    // 			specialsConditionalTimeoutPipe,
-    // 			map(res => {
-    // 				if (typeof res === 'string') {
-    // 					throw new Error();
-    // 				}
-    // 				return res as SQLResponse<SpecialsFather>;
-    // 			}),
-    // 		)
-    // 		.subscribe({
-    // 			next: res => {
-    // 				this.allFatherSpecials = this._ss.allFatherSpecials = res.recordset;
-
-    // 				localStorage.setItem('allFatherSpecials', compress(JSON.stringify(this._ss.allFatherSpecials)));
-
-    // 				resolve();
-    // 			},
-    // 			error: () => {
-    // 				getAllFatherSpecialsFromStorage();
-    // 				resolve();
-    // 			},
-    // 		});
-    // });
-    // await new Promise<void>(resolve => {
-    // 	this._ss
-    // 		.getAllSonSpecials()
-    // 		.pipe(
-    // 			specialsConditionalTimeoutPipe,
-    // 			map(res => {
-    // 				if (typeof res === 'string') {
-    // 					throw new Error();
-    // 				}
-    // 				return res as SQLResponse<SpecialsSon>;
-    // 			}),
-    // 		)
-    // 		.subscribe({
-    // 			next: res => {
-    // 				this._ss.allSonSpecials = this.allSonSpecials = res.recordset;
-
-    // 				localStorage.setItem('allSonSpecials', compress(JSON.stringify(this._ss.allSonSpecials)));
-
-    // 				resolve();
-    // 			},
-    // 			error: () => {
-    // 				getAllSonSpecialsFromStorage();
-    // 				resolve();
-    // 			},
-    // 		});
-    // });
-
-    // this.handlePostGetSpecials();
-
-    // this.updatingSpecials = false;
   }
 
   handlePostGetSpecials() {
@@ -9957,8 +9783,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     const specialInCart = this.specialsInCart[specialID];
 
-    // check if hasConcentratedSpecials because of bug, that was fixed only for concentrated specials
-    // specials table has a bug where specialtype wasn't properly set, and took specialstatus instead
     if (specialObj.SpecialType !== specialsTypesEnum.NORMAL && this.hasConcentratedSpecials) {
       this.handlePrepareSpecialForNonSetSpecialType(special, action, quantity);
       return;
@@ -10766,9 +10590,28 @@ export class ProductsComponent implements OnInit, OnDestroy {
   }
 
   handleOpenMivzaPopup(product: Product2) {
-    if (!this._ss.MivzaA?.length) {
-      return;
+    if (this._ss.MivzaA?.length) {
+      this.openMivzaDialog(product);
+    } else {
+      this._sale
+        .getClientMivzaFromDB(this._ss.OneClientInfo.ClientId)
+        .pipe(take(1))
+        .subscribe({
+          next: (res) => {
+            if (res && res.length) {
+              this._sale.loadSale(res);
+              this.openMivzaDialog(product);
+            }
+          },
+          error: (err) => console.error(err),
+        });
     }
+  }
+
+  private openMivzaDialog(product: Product2) {
+    if (!this._ss.MivzaA?.length) return;
+
+    console.log(this._ss.MivzaA);
 
     let allProductMivza: Mivza[] = this._ss.MivzaA.filter(
       (mivza) => mivza.ItemCode.toLowerCase() === product.ProductId.toLowerCase()
@@ -10968,12 +10811,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
       this._ss.CheckMinPrice = 1;
     }
 
-    // if (onlyWorkInSinglesAndBlockPacks) {
-    // 	this.hideSingles = false;
-    // 	this.hidePacks = true;
-    // 	this._ss.SeeArizot = false;
-    // }
-
     if (
       this._ss.DocTypeShrion === 2 ||
       this._ss.DocTypeShrion === 3 ||
@@ -10984,11 +10821,6 @@ export class ProductsComponent implements OnInit, OnDestroy {
           this.AllProductsSearch[x].BP = 0;
           this.AllProductsSearch[x].BD = 0;
         }
-        // if (onlyWorkInSinglesAndBlockPacks) {
-        // 	this.AllProductsSearch[x].hidePacks = true;
-        // 	this.AllProductsSearch[x].hideSingles = false;
-        // 	this.AllProductsSearch[x].qt = 3;
-        // }
       }
     }
   }
@@ -11037,7 +10869,7 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
   // New method to open the popup
   async openOrderFromArmoryPopup() {
-    const result = await firstValueFrom(
+    await firstValueFrom(
       this.dialog
         .open(OrderFromArmoryPopupComponent, {
           width: '400px',
@@ -11045,9 +10877,5 @@ export class ProductsComponent implements OnInit, OnDestroy {
         })
         .afterClosed()
     );
-
-    if (result) {
-      console.log('Order popup closed with success');
-    }
   }
 }
