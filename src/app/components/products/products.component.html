@@ -3126,13 +3126,21 @@
                   class="mivza-icon-item"
                   *ngIf="product.mobmivza === '1'"
                   (click)="openSpecialsPopupFiltered(product.inSpecial)"
-                  [src]="useBermanIcons ? mobmivzaBerman : '../../../assets/images/mobmivza.png'"
+                  [src]="
+                    useBermanIcons
+                      ? (mobmivzaBerman | offlineImage | async)
+                      : ('/assets/images/mobmivza.png' | offlineImage | async)
+                  "
                 />
                 <img
                   class="mivza-icon-item"
                   *ngIf="product.wizmivza === '1'"
                   (click)="handleOpenMivzaPopup(product)"
-                  [src]="useBermanIcons ? wizmivzaBerman : '../../../assets/images/wizmivza.png'"
+                  [src]="
+                    useBermanIcons
+                      ? (wizmivzaBerman | offlineImage | async)
+                      : ('/assets/images/wizmivza.png' | offlineImage | async)
+                  "
                 />
               </div>
 
@@ -3877,13 +3885,21 @@
                   class="mivza-icon-item"
                   *ngIf="product.mobmivza === '1'"
                   (click)="openSpecialsPopupFiltered(product.inSpecial)"
-                  [src]="useBermanIcons ? mobmivzaBerman : '../../../assets/images/mobmivza.png'"
+                  [src]="
+                    useBermanIcons
+                      ? (mobmivzaBerman | offlineImage | async)
+                      : ('/assets/images/mobmivza.png' | offlineImage | async)
+                  "
                 />
                 <img
                   class="mivza-icon-item"
                   *ngIf="product.wizmivza === '1'"
                   (click)="handleOpenMivzaPopup(product)"
-                  [src]="useBermanIcons ? wizmivzaBerman : '../../../assets/images/wizmivza.png'"
+                  [src]="
+                    useBermanIcons
+                      ? (wizmivzaBerman | offlineImage | async)
+                      : ('/assets/images/wizmivza.png' | offlineImage | async)
+                  "
                 />
               </div>
 
@@ -4657,13 +4673,21 @@
                     class="mivza-icon-item"
                     *ngIf="product.mobmivza === '1'"
                     (click)="openSpecialsPopupFiltered(product.inSpecial)"
-                    [src]="useBermanIcons ? mobmivzaBerman : '../../../assets/images/mobmivza.png'"
+                    [src]="
+                      useBermanIcons
+                        ? (mobmivzaBerman | offlineImage | async)
+                        : ('/assets/images/mobmivza.png' | offlineImage | async)
+                    "
                   />
                   <img
                     class="mivza-icon-item"
                     *ngIf="product.wizmivza === '1'"
                     (click)="handleOpenMivzaPopup(product)"
-                    [src]="useBermanIcons ? wizmivzaBerman : '../../../assets/images/wizmivza.png'"
+                    [src]="
+                      useBermanIcons
+                        ? (wizmivzaBerman | offlineImage | async)
+                        : ('/assets/images/wizmivza.png' | offlineImage | async)
+                    "
                   />
                 </div>
 
@@ -5701,13 +5725,21 @@
                     class="mivza-icon-item"
                     *ngIf="product.mobmivza === '1'"
                     (click)="openSpecialsPopupFiltered(product.inSpecial)"
-                    [src]="useBermanIcons ? mobmivzaBerman : '../../../assets/images/mobmivza.png'"
+                    [src]="
+                      useBermanIcons
+                        ? (mobmivzaBerman | offlineImage | async)
+                        : ('/assets/images/mobmivza.png' | offlineImage | async)
+                    "
                   />
                   <img
                     class="mivza-icon-item"
                     *ngIf="product.wizmivza === '1'"
                     (click)="handleOpenMivzaPopup(product)"
-                    [src]="useBermanIcons ? wizmivzaBerman : '../../../assets/images/wizmivza.png'"
+                    [src]="
+                      useBermanIcons
+                        ? (wizmivzaBerman | offlineImage | async)
+                        : ('/assets/images/wizmivza.png' | offlineImage | async)
+                    "
                   />
                 </div>
 
@@ -6468,13 +6500,21 @@
                     class="mivza-icon-item"
                     *ngIf="product.mobmivza === '1'"
                     (click)="openSpecialsPopupFiltered(product.inSpecial)"
-                    [src]="useBermanIcons ? mobmivzaBerman : '../../../assets/images/mobmivza.png'"
+                    [src]="
+                      useBermanIcons
+                        ? (mobmivzaBerman | offlineImage | async)
+                        : ('/assets/images/mobmivza.png' | offlineImage | async)
+                    "
                   />
                   <img
                     class="mivza-icon-item"
                     *ngIf="product.wizmivza === '1'"
                     (click)="handleOpenMivzaPopup(product)"
-                    [src]="useBermanIcons ? wizmivzaBerman : '../../../assets/images/wizmivza.png'"
+                    [src]="
+                      useBermanIcons
+                        ? (wizmivzaBerman | offlineImage | async)
+                        : ('/assets/images/wizmivza.png' | offlineImage | async)
+                    "
                   />
                 </div>
 
@@ -7041,13 +7081,21 @@
                     class="mivza-icon-item"
                     *ngIf="product.mobmivza === '1'"
                     (click)="openSpecialsPopupFiltered(product.inSpecial)"
-                    [src]="useBermanIcons ? mobmivzaBerman : '../../../assets/images/mobmivza.png'"
+                    [src]="
+                      useBermanIcons
+                        ? (mobmivzaBerman | offlineImage | async)
+                        : ('/assets/images/mobmivza.png' | offlineImage | async)
+                    "
                   />
                   <img
                     class="mivza-icon-item"
                     *ngIf="product.wizmivza === '1'"
                     (click)="handleOpenMivzaPopup(product)"
-                    [src]="useBermanIcons ? wizmivzaBerman : '../../../assets/images/wizmivza.png'"
+                    [src]="
+                      useBermanIcons
+                        ? (wizmivzaBerman | offlineImage | async)
+                        : ('/assets/images/wizmivza.png' | offlineImage | async)
+                    "
                   />
                 </div>
 
@@ -7377,13 +7425,21 @@
                   class="mivza-icon-item"
                   *ngIf="product.mobmivza === '1'"
                   (click)="openSpecialsPopupFiltered(product.inSpecial)"
-                  [src]="useBermanIcons ? mobmivzaBerman : '../../../assets/images/mobmivza.png'"
+                  [src]="
+                    useBermanIcons
+                      ? (mobmivzaBerman | offlineImage | async)
+                      : ('/assets/images/mobmivza.png' | offlineImage | async)
+                  "
                 />
                 <img
                   class="mivza-icon-item"
                   *ngIf="product.wizmivza === '1'"
                   (click)="handleOpenMivzaPopup(product)"
-                  [src]="useBermanIcons ? wizmivzaBerman : '../../../assets/images/wizmivza.png'"
+                  [src]="
+                    useBermanIcons
+                      ? (wizmivzaBerman | offlineImage | async)
+                      : ('/assets/images/wizmivza.png' | offlineImage | async)
+                  "
                 />
               </div>
 
@@ -8281,13 +8337,21 @@
                   class="mivza-icon-item"
                   *ngIf="product.mobmivza === '1'"
                   (click)="openSpecialsPopupFiltered(product.inSpecial)"
-                  [src]="useBermanIcons ? mobmivzaBerman : '../../../assets/images/mobmivza.png'"
+                  [src]="
+                    useBermanIcons
+                      ? (mobmivzaBerman | offlineImage | async)
+                      : ('/assets/images/mobmivza.png' | offlineImage | async)
+                  "
                 />
                 <img
                   class="mivza-icon-item"
                   *ngIf="product.wizmivza === '1'"
                   (click)="handleOpenMivzaPopup(product)"
-                  [src]="useBermanIcons ? wizmivzaBerman : '../../../assets/images/wizmivza.png'"
+                  [src]="
+                    useBermanIcons
+                      ? (wizmivzaBerman | offlineImage | async)
+                      : ('/assets/images/wizmivza.png' | offlineImage | async)
+                  "
                 />
               </div>
 
@@ -9018,13 +9082,21 @@
                   class="mivza-icon-item"
                   *ngIf="product.mobmivza === '1'"
                   (click)="openSpecialsPopupFiltered(product.inSpecial)"
-                  [src]="useBermanIcons ? mobmivzaBerman : '../../../assets/images/mobmivza.png'"
+                  [src]="
+                    useBermanIcons
+                      ? (mobmivzaBerman | offlineImage | async)
+                      : ('/assets/images/mobmivza.png' | offlineImage | async)
+                  "
                 />
                 <img
                   class="mivza-icon-item"
                   *ngIf="product.wizmivza === '1'"
                   (click)="handleOpenMivzaPopup(product)"
-                  [src]="useBermanIcons ? wizmivzaBerman : '../../../assets/images/wizmivza.png'"
+                  [src]="
+                    useBermanIcons
+                      ? (wizmivzaBerman | offlineImage | async)
+                      : ('/assets/images/wizmivza.png' | offlineImage | async)
+                  "
                 />
               </div>
 

@@ -238,6 +238,7 @@ import { NewHomeComponent } from './components/new-home/new-home.component';
 import { SideBarComponent } from './shared/components/side-bar/side-bar.component';
 import { NgxIndexedDBModule } from 'ngx-indexed-db';
 import { dbConfig } from './DB/ngx-db.config';
+import { OfflineImagePipe } from './Pipes/offline-image.pipe';
 
 @NgModule({
   declarations: [
@@ -448,6 +449,7 @@ import { dbConfig } from './DB/ngx-db.config';
     ProductListItemComponent,
     OrderHeaderComponent,
     ProductSearchPopupComponent,
+    OfflineImagePipe,
   ],
   imports: [
     BrowserModule,

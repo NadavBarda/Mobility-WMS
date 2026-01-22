@@ -7,6 +7,7 @@ import { environment } from 'src/environments/environment';
 import { AppStyleService } from './services/app-style.service';
 import { StoreService } from './services/store.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { OfflineImageService } from './shared/services/image-offline.service';
 
 @Component({
   selector: 'app-root',
@@ -36,6 +37,7 @@ export class AppComponent implements OnInit {
   private _title = inject(Title);
   private _style = inject(AppStyleService);
   dbService = inject(NgxIndexedDBService);
+  private offlineService = inject(OfflineImageService);
 
   constructor() {}
 
@@ -114,5 +116,7 @@ export class AppComponent implements OnInit {
         });
       }
     }, hour + minute * 5);
+
+    this.offlineService.syncStaticAssets().then(() => console.log('Static assets synced'));
   }
 }

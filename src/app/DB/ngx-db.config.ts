@@ -2,7 +2,7 @@ import { DBConfig } from 'ngx-indexed-db';
 
 export const dbConfig: DBConfig = {
   name: 'MobilityDB',
-  version: 3,
+  version: 4,
   objectStoresMeta: [
     {
       store: 'homeDocs',
@@ -24,6 +24,14 @@ export const dbConfig: DBConfig = {
       store: 'clientMivzaStore',
       storeConfig: { keyPath: 'clientId', autoIncrement: false },
       storeSchema: [],
+    },
+    {
+      store: 'imageStore',
+      storeConfig: { keyPath: 'url', autoIncrement: false },
+      storeSchema: [
+        { name: 'base64', keypath: 'base64', options: { unique: false } },
+        { name: 'timestamp', keypath: 'timestamp', options: { unique: false } },
+      ],
     },
   ],
 };
