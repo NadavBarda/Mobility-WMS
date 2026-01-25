@@ -485,7 +485,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
     this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
     const clientData: any = await firstValueFrom(
-      this._ngxIdb.getByKey('customerStore', 'all_clients')
+      this._ngxIdb.getByKey('clientStore', 'all_clients')
     );
     if (!clientData || !clientData.data) {
       alert('אנא עדכן נתונים');

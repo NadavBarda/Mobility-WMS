@@ -301,11 +301,11 @@ export class LoginComponent implements OnInit {
           this._ss.CustomerInformation = this._ss.CustomerInformation[0];
 
           this.dbService
-            .add('customerStore', {
-              id: 'currentUser',
+            .add('userStore', {
+              id: 'user',
               data: this._ss.CustomerInformation,
             })
-            .subscribe(() => console.log('Customer Info saved'));
+            .subscribe(() => console.log('User Info saved'));
 
           this._ss.loginService(agentIdInput.trim(), passwordInput.trim()).subscribe(
             async (res) => {
