@@ -301,7 +301,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
   readonly arrowDown = icons['arrow-down'];
 
   async ngOnInit() {
-    // deleted localStorage check for AllClients
+    if (
+      !this._storage.getAndParseFromStorage('AllClients', {
+        onlyCheckIfExist: true,
+      })
+    ) {
+      alert('אנא עדכן נתונים');
+      this.router.navigate(['home']);
+      return;
+    }
 
     if (this._ss.CompanyNum === null) {
       this._ss.CompanyNum = 1;
@@ -484,15 +492,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-    const clientData: any = await firstValueFrom(
-      this._ngxIdb.getByKey('clientStore', 'all_clients')
-    );
-    if (!clientData || !clientData.data) {
-      alert('אנא עדכן נתונים');
-      this.router.navigate(['home']);
-      return;
-    }
-    this.AllClientsSearch = clientData.data;
+    // TODO: indexedDB
+    // const clientData: any = await firstValueFrom(
+    //   this._ngxIdb.getByKey('clientStore', 'all_clients')
+    // );
+    // if (!clientData || !clientData.data) {
+    //   alert('אנא עדכן נתונים');
+    //   this.router.navigate(['home']);
+    //   return;
+    // }
+    // this.AllClientsSearch = clientData.data;
+
+    this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
+    this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
 
     if (this.AllClientsSearch?.length && this._user.isAdmin$.value) {
       this.canFilterByOriginalAgent = 'OrgAgent' in this.AllClientsSearch[0];
