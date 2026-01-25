@@ -468,14 +468,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
                 this.deleteLocalstorageAfterFetchingAllClients();
                 // Delete existing clients from IndexDB and add new ones
-                this._ngxIdb.delete('clientStore', 'all_clients').subscribe(() => {
-                  this._ngxIdb
-                    .add('clientStore', {
-                      id: 'all_clients',
-                      data: this.AllClients,
-                    })
-                    .subscribe();
-                });
+                this._clients.setClientsInDB(this.AllClients);
                 this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
                 this.refreshLastUpdate();
                 setTimeout(() => {
@@ -543,15 +536,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
               this.deleteLocalstorageAfterFetchingAllClients();
 
               // Delete existing clients from IndexDB and add new ones
-              this._ngxIdb.delete('clientStore', 'all_clients').subscribe(() => {
-                this._ngxIdb
-                  .add('clientStore', {
-                    id: 'all_clients',
-                    data: this.AllClients,
-                  })
-                  .subscribe();
-              });
-
+              this._clients.setClientsInDB(this.AllClients);
               this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
               this.refreshLastUpdate();
 
@@ -735,15 +720,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
             this.AllClients = res.recordset;
             this.determineWhetherShouldShowSuppliersButton();
             // Delete existing clients from IndexDB and add new ones
-            this._ngxIdb.delete('clientStore', 'all_clients').subscribe(() => {
-              this._ngxIdb
-                .add('clientStore', {
-                  id: 'all_clients',
-                  data: this.AllClients,
-                })
-                .subscribe();
-            });
-
+            this._clients.setClientsInDB(this.AllClients);
             this._storage.storeLocalDBUpdate('AllClients', this.AllClients);
 
             setTimeout(() => {

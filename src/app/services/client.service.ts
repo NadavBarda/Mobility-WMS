@@ -1,51 +1,61 @@
 import { inject, Injectable } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
-import { BehaviorSubject } from 'rxjs';
-import { AllClientsLocal } from '../Interfaces/clients';
-import { AllClients } from '../Interfaces/SQL-morning-responses';
+import { AllClients, Client } from '../Interfaces/SQL-morning-responses';
 import { LikutService } from './likut.service';
 import { StoreService } from './store.service';
+import { NgxIndexedDBService } from 'ngx-indexed-db';
 
 type ObligoCheckOptions = {
-	client?: AllClients;
-	addToCalculation?: number;
+  client?: AllClients;
+  addToCalculation?: number;
 };
 
 @Injectable({
-	providedIn: 'root',
+  providedIn: 'root',
 })
 export class ClientService {
-	private _ss = inject(StoreService);
-	private _likut = inject(LikutService);
-	// private fb = inject(FormBuilder);
+  private _ss = inject(StoreService);
+  private _likut = inject(LikutService);
+  dbService = inject(NgxIndexedDBService);
 
-	// clients$ = new BehaviorSubject<AllClientsLocal[]>([]);
-	// selectedClient$ = new BehaviorSubject<AllClientsLocal | null>(null);
+  canPassObligoCheck(
+    options: ObligoCheckOptions = { client: this._ss.OneClientInfo, addToCalculation: 0 }
+  ): boolean {
+    const client = options.client ?? this._ss.OneClientInfo;
+    const addToCalculation = options.addToCalculation ?? 0;
 
-	// clientPageForm = this.fb.nonNullable.group({
-	// 	search: [''],
-	// 	cities: [<string[]>[]],
-	// 	activeFilter: [<'outstanding-debt' | 'all' | 'teudot-all' | 'teudot-returns'>'outstanding-debt'],
-	// });
+    // Check against number different than client's actual debt showing.
+    // Added for Tubul
+    const shouldUseAlternativeObligoCalculation = client && 'UsedObligo' in client;
+    if (!client) return false;
 
-	constructor() {}
+    return (
+      client.BCO === 0 ||
+      (shouldUseAlternativeObligoCalculation ? +client.UsedObligo : +client.COD + +client.COC) +
+        addToCalculation +
+        (+client.AddObligo || 0) <
+        client.CMC
+    );
+  }
 
-	canPassObligoCheck(options: ObligoCheckOptions = { client: this._ss.OneClientInfo, addToCalculation: 0 }): boolean {
-		const client = options.client ?? this._ss.OneClientInfo;
-		const addToCalculation = options.addToCalculation ?? 0;
+  getAllClientMethod() {
+    if (this._likut.isMekabel) {
+      return this._ss.getLikutMekabelSuppliers();
+    }
+    return this._ss.GetAllClients();
+  }
 
-		// Check against number different than client's actual debt showing.
-		// Added for Tubul
-		const shouldUseAlternativeObligoCalculation = client && 'UsedObligo' in client;
-		if (!client) return false;
+  setClientsInDB(clients: Client[]) {
+    this.dbService.delete('clientStore', 'all_clients').subscribe(() => {
+      this.dbService
+        .add('clientStore', {
+          id: 'all_clients',
+          data: clients,
+        })
+        .subscribe();
+    });
+  }
 
-		return client.BCO === 0 || (shouldUseAlternativeObligoCalculation ? +client.UsedObligo : +client.COD + +client.COC) + addToCalculation + (+client.AddObligo || 0) < client.CMC;
-	}
-
-	getAllClientMethod() {
-		if (this._likut.isMekabel) {
-			return this._ss.getLikutMekabelSuppliers();
-		}
-		return this._ss.GetAllClients();
-	}
+  getAllClientsFromDB() {
+    return this.dbService.getByKey('clientStore', 'all_clients');
+  }
 }

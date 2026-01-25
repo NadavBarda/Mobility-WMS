@@ -484,24 +484,18 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-    const clientData: any = await firstValueFrom(
-      this._ngxIdb.getByKey('clientStore', 'all_clients')
-    );
+    const clientData: any = await firstValueFrom(this._client.getAllClientsFromDB());
     if (!clientData || !clientData.data) {
       alert('אנא עדכן נתונים');
       this.router.navigate(['home']);
       return;
     }
     this.AllClientsSearch = clientData.data;
+    console.log(this.AllClientsSearch[0]);
 
     if (this.AllClientsSearch?.length && this._user.isAdmin$.value) {
       this.canFilterByOriginalAgent = 'OrgAgent' in this.AllClientsSearch[0];
     }
-
-    // if (environment.development) {
-    // 	this.canFilterByOriginalAgent = true;
-    // 	console.log('dev mode. canFilterByOriginalAgent:', this.canFilterByOriginalAgent);
-    // }
 
     this.AllClientsSearch = this.handleFilterSuppliers(this.AllClientsSearch);
 

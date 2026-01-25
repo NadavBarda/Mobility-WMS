@@ -6,6 +6,7 @@ import { compress, decompress } from 'lz-string';
 import { Location } from '@angular/common';
 import { BehaviorSubject, reduce, share, Subject, takeUntil, tap } from 'rxjs';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { ClientService } from '@services/client.service';
 
 @Component({
   selector: 'app-dohotmotzarimreverse',
@@ -14,6 +15,7 @@ import { NgxIndexedDBService } from 'ngx-indexed-db';
 })
 export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, OnDestroy {
   dbService = inject(NgxIndexedDBService);
+  clientService = inject(ClientService);
   constructor(
     public _ss: StoreService,
     public router: Router,
@@ -129,15 +131,7 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
         next: (res: any) => {
           if (res && res !== 'RequestError' && res !== 'ConnectionError') {
             this.AllClientsSearch = res.recordset;
-            this.dbService.delete('clientStore', 'all_clients').subscribe(() => {
-              this.dbService
-                .add('clientStore', {
-                  id: 'all_clients',
-                  data: this.AllClientsSearch,
-                })
-                .subscribe();
-            });
-
+            this.clientService.setClientsInDB(res.recordset);
             localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClientsSearch)));
           } else {
             alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');

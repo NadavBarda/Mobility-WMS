@@ -8,6 +8,7 @@ import { AppStyleService } from './services/app-style.service';
 import { StoreService } from './services/store.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { OfflineImageService } from './shared/services/image-offline.service';
+import { ClientService } from '@services/client.service';
 
 @Component({
   selector: 'app-root',
@@ -38,6 +39,7 @@ export class AppComponent implements OnInit {
   private _style = inject(AppStyleService);
   dbService = inject(NgxIndexedDBService);
   private offlineService = inject(OfflineImageService);
+  private clientService = inject(ClientService);
 
   constructor() {}
 
@@ -85,16 +87,7 @@ export class AppComponent implements OnInit {
       ) {
         this._ss.GetAllClients().subscribe((res) => {
           if (typeof res === 'string') return;
-
-          this.dbService.delete('clientStore', 'all_clients').subscribe(() => {
-            this.dbService
-              .add('clientStore', {
-                id: 'all_clients',
-                data: res.recordset,
-              })
-              .subscribe();
-          });
-
+          this.clientService.setClientsInDB(res.recordset);
           localStorage.setItem('AllClients', compress(JSON.stringify(res.recordset)));
         });
       }
