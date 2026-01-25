@@ -6,7 +6,7 @@ import { ESSENTIAL_OFFLINE_IMAGES } from '../../constants/image-assets.constants
 
 @Injectable({ providedIn: 'root' })
 export class OfflineImageService {
-  private readonly PLACEHOLDER = 'assets/img/placeholder.png';
+  private readonly PLACEHOLDER = 'assets/images/logo.png';
 
   constructor(private http: HttpClient, private dbService: NgxIndexedDBService) {}
 
@@ -29,7 +29,6 @@ export class OfflineImageService {
       }
       return this.PLACEHOLDER;
     } catch (error) {
-      console.error('Error loading offline image', error);
       return this.PLACEHOLDER;
     }
   }
@@ -63,14 +62,11 @@ export class OfflineImageService {
   }
 
   async preFetchImages(urls: string[]): Promise<void> {
-    console.log(`Starting background sync for ${urls.length} images...`);
-
     for (const url of urls) {
       const exists = await firstValueFrom(this.dbService.getByKey('imageStore', url));
       if (!exists && navigator.onLine) {
         await this.downloadAndCache(url);
       }
     }
-    console.log('Sync complete.');
   }
 }

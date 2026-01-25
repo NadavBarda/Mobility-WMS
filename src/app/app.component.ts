@@ -86,9 +86,9 @@ export class AppComponent implements OnInit {
         this._ss.GetAllClients().subscribe((res) => {
           if (typeof res === 'string') return;
 
-          this.dbService.delete('customerStore', 'all_clients').subscribe(() => {
+          this.dbService.delete('clientStore', 'all_clients').subscribe(() => {
             this.dbService
-              .add('customerStore', {
+              .add('clientStore', {
                 id: 'all_clients',
                 data: res.recordset,
               })

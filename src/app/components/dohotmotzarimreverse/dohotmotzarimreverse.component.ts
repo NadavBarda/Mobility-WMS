@@ -129,9 +129,9 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
         next: (res: any) => {
           if (res && res !== 'RequestError' && res !== 'ConnectionError') {
             this.AllClientsSearch = res.recordset;
-            this.dbService.delete('customerStore', 'all_clients').subscribe(() => {
+            this.dbService.delete('clientStore', 'all_clients').subscribe(() => {
               this.dbService
-                .add('customerStore', {
+                .add('clientStore', {
                   id: 'all_clients',
                   data: this.AllClientsSearch,
                 })

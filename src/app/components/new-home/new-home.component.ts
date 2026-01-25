@@ -37,7 +37,6 @@ export class NewHomeComponent implements OnInit {
 
   ngOnInit(): void {
     this.facade.init();
-    this.getCustomerInformation();
   }
 
   public handleItemClick(item: SideBarItem): void {
@@ -48,12 +47,5 @@ export class NewHomeComponent implements OnInit {
 
   public trackByItems(index: number, item: SideBarItem): string {
     return item.name;
-  }
-
-  private getCustomerInformation() {
-    this.facade.userInfo$.subscribe((res) => {
-      console.log(res);
-    });
-    console.log(decompress(localStorage.getItem('AllClients')));
   }
 }

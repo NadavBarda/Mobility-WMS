@@ -48,7 +48,7 @@ export class HomeFacadeService {
 
   private _canSeeB2BReports$ = new BehaviorSubject<boolean>(false);
 
-  public userInfo$ = this.userService.customerInfo$;
+  public userInfo$ = this.userService.userInfo$;
 
   public userName = this.storeService.UserNameConnected;
   public agentNumber = this.storeService.AgentIdConnected;

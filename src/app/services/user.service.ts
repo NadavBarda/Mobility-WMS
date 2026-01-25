@@ -9,9 +9,9 @@ import {
   ReportsManagementCanSeeKeys,
   Users,
 } from '@interfaces/users';
-import { FormattedLog } from '../Utility/FormattedConsole';
+
 import { LoadingService } from './loading.service';
-import { LS_KEYS, StorageService } from './storage.service';
+import { StorageService } from './storage.service';
 import { StoreService } from './store.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 
@@ -32,8 +32,8 @@ export class UserService {
   isCheckingUserLoggedStatus$ = new BehaviorSubject(false);
   lastTimeUserLoggedChecked: number = 0;
 
-  private customerSubject = new BehaviorSubject<any>(null);
-  public customerInfo$ = this.customerSubject.asObservable();
+  private userSubject = new BehaviorSubject<any>(null);
+  public userInfo$ = this.userSubject.asObservable();
 
   private reportsDictionary$ = new BehaviorSubject<
     Record<ReportsManagementCanSeeKeys, { text: string; path: string }>
@@ -62,13 +62,13 @@ export class UserService {
 
   constructor(private _ss: StoreService, private _storage: StorageService) {
     this.handleInit();
-    this.loadCustomerFromDb();
+    this.loadUserFromDb();
   }
 
-  private loadCustomerFromDb() {
-    this.dbService.getByKey('customerStore', 'currentUser').subscribe((res) => {
+  private loadUserFromDb() {
+    this.dbService.getByKey('userStore', 'user').subscribe((res) => {
       if (res && res['data']) {
-        this.customerSubject.next(res['data']);
+        this.userSubject.next(res['data']);
       }
     });
   }
