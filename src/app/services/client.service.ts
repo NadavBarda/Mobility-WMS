@@ -23,8 +23,6 @@ export class ClientService {
     const client = options.client ?? this._ss.OneClientInfo;
     const addToCalculation = options.addToCalculation ?? 0;
 
-    // Check against number different than client's actual debt showing.
-    // Added for Tubul
     const shouldUseAlternativeObligoCalculation = client && 'UsedObligo' in client;
     if (!client) return false;
 
@@ -45,14 +43,13 @@ export class ClientService {
   }
 
   setClientsInDB(clients: Client[]) {
-    this.dbService.delete('clientStore', 'all_clients').subscribe(() => {
-      this.dbService
-        .add('clientStore', {
-          id: 'all_clients',
-          data: clients,
-        })
-        .subscribe();
-    });
+    const data = {
+      id: 'all_clients',
+      data: clients,
+    };
+    this.dbService
+      .delete('clientStore', 'all_clients')
+      .subscribe(() => this.dbService.add('clientStore', data).subscribe());
   }
 
   getAllClientsFromDB() {

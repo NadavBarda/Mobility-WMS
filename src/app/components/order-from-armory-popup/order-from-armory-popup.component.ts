@@ -1,14 +1,26 @@
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import {
+  FormBuilder,
+  Validators,
+  ReactiveFormsModule,
+  FormControl,
+  FormGroup,
+} from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { finalize } from 'rxjs/operators';
-import { StoreService } from '@services/store.service';
 import { MatRadioModule } from '@angular/material/radio';
+import { Subject, takeUntil, finalize } from 'rxjs';
+import { StoreService } from '@services/store.service';
+
+// Define the form interface for Type Safety
+interface OrderForm {
+  emailOption: FormControl<string>;
+  manualEmail: FormControl<string | null>;
+}
 
 @Component({
   selector: 'app-order-from-armory-popup',
@@ -20,78 +32,80 @@ import { MatRadioModule } from '@angular/material/radio';
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
-    HttpClientModule,
     MatRadioModule,
   ],
   templateUrl: './order-from-armory-popup.component.html',
   styleUrls: ['./order-from-armory-popup.component.scss'],
 })
-export class OrderFromArmoryPopupComponent {
-  form: FormGroup;
+export class OrderFromArmoryPopupComponent implements OnInit, OnDestroy {
+  form!: FormGroup<OrderForm>;
   isLoading = false;
   clientEmail: string | null = null;
+  private destroy$ = new Subject<void>();
 
   constructor(
     private fb: FormBuilder,
     private http: HttpClient,
-    private storeService: StoreService,
+    private store: StoreService,
     public dialogRef: MatDialogRef<OrderFromArmoryPopupComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any
-  ) {
-    const clientInfo = this.storeService.OneClientInfo;
-    this.clientEmail = clientInfo?.CustEmail || clientInfo?.CustEMail || null;
+  ) {}
 
-    this.form = this.fb.group({
-      emailOption: [this.clientEmail ? 'client' : 'manual', Validators.required],
-      manualEmail: [''],
-    });
+  ngOnInit(): void {
+    this.initClientData();
+    this.initForm();
+    this.listenToOptionChanges();
+  }
 
-    // Set initial validation
-    this.updateValidity(this.form.get('emailOption')?.value);
+  private initClientData(): void {
+    const info = this.store.OneClientInfo;
+    this.clientEmail = info?.CustEmail || info?.CustEMail || null;
+  }
 
-    // Listen to changes
-    this.form.get('emailOption')?.valueChanges.subscribe((option) => {
-      this.updateValidity(option);
+  private initForm(): void {
+    const initialOption = this.clientEmail ? 'client' : 'manual';
+
+    this.form = this.fb.group<OrderForm>({
+      emailOption: this.fb.nonNullable.control(initialOption),
+      manualEmail: this.fb.control('', this.getEmailValidators(initialOption)),
     });
   }
 
-  private updateValidity(option: string) {
-    const manualEmailControl = this.form.get('manualEmail');
-    if (option === 'manual') {
-      manualEmailControl?.setValidators([Validators.required, Validators.email]);
-    } else {
-      manualEmailControl?.clearValidators();
-    }
-    manualEmailControl?.updateValueAndValidity();
+  private listenToOptionChanges(): void {
+    this.form.controls.emailOption.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((option) => {
+        const manualControl = this.form.controls.manualEmail;
+        manualControl.setValidators(this.getEmailValidators(option));
+        manualControl.updateValueAndValidity();
+      });
   }
 
-  onCancel(): void {
-    this.dialogRef.close();
+  private getEmailValidators(option: string) {
+    return option === 'manual' ? [Validators.required, Validators.email] : [];
   }
 
   onSend(): void {
-    if (!this.form.valid) {
-      return;
-    }
-    const emailToSend =
-      this.form.get('emailOption')?.value === 'client'
-        ? this.clientEmail
-        : this.form.get('manualEmail')?.value;
+    if (this.form.invalid) return;
 
-    if (!emailToSend) {
-      return;
-    }
+    const email =
+      this.form.value.emailOption === 'client' ? this.clientEmail : this.form.value.manualEmail;
 
     this.isLoading = true;
-    const formData = {
-      email: emailToSend,
-      clientId: this.storeService.OneClientInfo?.ClientId,
-      agentId: this.storeService.AgentIdConnected,
+    const payload = {
+      email,
+      clientId: this.store.OneClientInfo?.ClientId,
+      agentId: this.store.AgentIdConnected,
     };
 
     this.http
-      .post('https://jsonplaceholder.typicode.com/posts', formData)
+      .post('YOUR_API_URL', payload)
       .pipe(finalize(() => (this.isLoading = false)))
-      .subscribe((response) => this.dialogRef.close(true));
+      .subscribe(() => this.dialogRef.close(true));
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }
