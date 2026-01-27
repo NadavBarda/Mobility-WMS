@@ -290,8 +290,6 @@ export class LoginComponent implements OnInit {
           this._ss.CustomerInformation = overrideRes || res;
           this._ss.CustomerInformation = this._ss.CustomerInformation.recordset;
 
-          console.log(this._ss.CustomerInformation);
-
           if (!this._ss.CustomerInformation || this._ss.CustomerInformation.length === 0) {
             alert('מספר חברה לא תקין');
             this.Loading = false;
@@ -305,7 +303,7 @@ export class LoginComponent implements OnInit {
               id: 'user',
               data: this._ss.CustomerInformation,
             })
-            .subscribe(() => console.log('User Info saved'));
+            .subscribe();
 
           this._ss.loginService(agentIdInput.trim(), passwordInput.trim()).subscribe(
             async (res) => {

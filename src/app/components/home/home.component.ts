@@ -341,7 +341,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
               const isExpress404ErrorButHasConnection =
                 typeof errReason === 'string' && errReason.includes('Cannot GET');
               if (isExpress404ErrorButHasConnection) {
-                console.log('online');
                 this.online = true;
               }
               resolve();
@@ -405,8 +404,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
             )
         );
       }
-
-      console.log(this._ss.biUserAvailableReports);
     }
 
     if (this._likutWarehouse.isLikutWarehouseAppActive$.value) {
@@ -443,7 +440,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
               (res) => {
                 this.AllClients = res;
                 this.AllClients = this.AllClients.recordset;
-
                 this.determineWhetherShouldShowSuppliersButton();
 
                 if (!this.AllClients || res === 'RequestError' || res === 'ConnectionError') {
@@ -489,14 +485,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
         this.willNeedToUpdate = false;
       }
     } else {
-      // this.ShowOptions = false;
-
-      console.log(performance.now(), 'start');
-
-      // await this.updateCustomerInformation();
-
-      console.log(performance.now(), 'end');
-
       this._ss.GetGroups().subscribe(
         (res) => {
           this.GroupName = res;
@@ -646,7 +634,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
         .GetCustInfo({ CustomerNumber: this._ss.CustomerInformation.CustNum, bypassMFA: true })
         .subscribe({
           next: (res: any) => {
-            console.log('got custinfo');
             const custinfo = res.recordset;
 
             if (!custinfo?.length) {
@@ -678,8 +665,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
       this._ss.loginService(username, password).subscribe({
         next: (res: any) => {
-          console.log(performance.now(), 'user info');
-
           if (res.recordset && !res.recordset.length) {
             this.deleteAndReload();
             return;
@@ -866,8 +851,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
             this._storage.storeLocalDBUpdate('CustomerInformation', this._ss.CustomerInformation);
 
             this.refreshAllParameters();
-            // console.log(res.recordset[0]);
-            console.log(this._ss.CustomerInformation);
           }
         },
         (err) => {
@@ -1289,7 +1272,6 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
       if (res.ok && data) {
         this._ss.CustomerInformation = data;
-        console.log(data);
         this._storage.storeLocalDBUpdate('CustomerInformation', this._ss.CustomerInformation);
       }
     } catch (err) {

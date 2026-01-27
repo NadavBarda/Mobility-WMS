@@ -3,11 +3,15 @@ import { AllClients, Client } from '../Interfaces/SQL-morning-responses';
 import { LikutService } from './likut.service';
 import { StoreService } from './store.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { lastValueFrom } from 'rxjs';
 
 type ObligoCheckOptions = {
   client?: AllClients;
   addToCalculation?: number;
 };
+
+const CLIENT_STORE_KEY = 'clientStore';
+const ALL_CLIENTS_KEY = 'all_clients';
 
 @Injectable({
   providedIn: 'root',
@@ -42,17 +46,22 @@ export class ClientService {
     return this._ss.GetAllClients();
   }
 
-  setClientsInDB(clients: Client[]) {
-    const data = {
-      id: 'all_clients',
-      data: clients,
-    };
-    this.dbService
-      .delete('clientStore', 'all_clients')
-      .subscribe(() => this.dbService.add('clientStore', data).subscribe());
+  async setClientsInDB(clients: Client[]) {
+    try {
+      await lastValueFrom(this.dbService.clear(CLIENT_STORE_KEY));
+      const uniqueClients = clients.map((c) => ({ id: c.ClientId, data: c }));
+      await lastValueFrom(
+        this.dbService.add(CLIENT_STORE_KEY, { id: ALL_CLIENTS_KEY, data: uniqueClients })
+      );
+      await lastValueFrom(this.dbService.bulkAdd(CLIENT_STORE_KEY, uniqueClients));
+      return true;
+    } catch (error) {
+      console.error('Database error:', error);
+      return false;
+    }
   }
 
   getAllClientsFromDB() {
-    return this.dbService.getByKey('clientStore', 'all_clients');
+    return this.dbService.getByKey(CLIENT_STORE_KEY, ALL_CLIENTS_KEY);
   }
 }
