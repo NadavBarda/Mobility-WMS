@@ -189,9 +189,9 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
           });
         });
 
-        if (localStorage.getItem('AllClients') !== null) {
-          this.AllClientsName = decompress(localStorage.getItem('AllClients'));
-          this.AllClientsName = JSON.parse(this.AllClientsName);
+        const clientsFromLocal = localStorage.getItem('AllClients');
+        if (clientsFromLocal) {
+          this.AllClientsName = JSON.parse(decompress(clientsFromLocal));
 
           for (let x = 0; x < this.AllClientsName.length; x++) {
             for (let y = 0; y < this.AllClients.length; y++) {

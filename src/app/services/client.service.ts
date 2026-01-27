@@ -64,4 +64,8 @@ export class ClientService {
   getAllClientsFromDB() {
     return this.dbService.getByKey(CLIENT_STORE_KEY, ALL_CLIENTS_KEY);
   }
+
+  getClientFromDB(id: number) {
+    return this.dbService.getByKey(CLIENT_STORE_KEY, id);
+  }
 }
