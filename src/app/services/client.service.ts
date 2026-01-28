@@ -3,7 +3,7 @@ import { AllClients, Client } from '../Interfaces/SQL-morning-responses';
 import { LikutService } from './likut.service';
 import { StoreService } from './store.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
-import { lastValueFrom } from 'rxjs';
+import { lastValueFrom, map } from 'rxjs';
 
 type ObligoCheckOptions = {
   client?: AllClients;
@@ -62,7 +62,9 @@ export class ClientService {
   }
 
   getAllClientsFromDB() {
-    return this.dbService.getByKey(CLIENT_STORE_KEY, ALL_CLIENTS_KEY);
+    return this.dbService
+      .getByKey<{ id: number; data: Client[] }>(CLIENT_STORE_KEY, ALL_CLIENTS_KEY)
+      .pipe(map((result) => result?.data ?? []));
   }
 
   getClientFromDB(id: number) {

@@ -484,14 +484,14 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
     this.HasMultipleCompanys = localStorage.getItem('HasMultipleCompanys');
 
-    const clientData: any = await firstValueFrom(this._client.getAllClientsFromDB());
+    const clientData = await firstValueFrom(this._client.getAllClientsFromDB());
 
-    if (!clientData || !clientData.data) {
+    if (!clientData) {
       alert('אנא עדכן נתונים');
       this.router.navigate(['home']);
       return;
     }
-    this.AllClientsSearch = clientData.data;
+    this.AllClientsSearch = clientData;
     console.log(this.AllClientsSearch[0]);
 
     if (this.AllClientsSearch?.length && this._user.isAdmin$.value) {

@@ -1,21 +1,20 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators, FormControl } from '@angular/forms';
+import { FormBuilder, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
 import { ExcelObject, formatAsDateOptions, UtilService } from 'src/app/services/util.service';
 import { utils, writeFile } from 'xlsx';
-import { DatePipe } from '@angular/common';
 import { LoadingService } from 'src/app/services/loading.service';
 import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
 import {
   translateDateForSQLServer,
   translateDateForWebISO,
 } from 'src/app/Utility/date_functions/SQL_ISO_adapter';
-import { BehaviorSubject, combineLatest, firstValueFrom, map, startWith, take } from 'rxjs';
+import { BehaviorSubject, combineLatest, firstValueFrom, map, startWith } from 'rxjs';
 import { VisitClient } from 'src/app/Interfaces/SQL-reports-responses';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
+import { ClientService } from '@services/client.service';
 
 type Active = VisitClient & {
   Client_Name: string;
@@ -53,7 +52,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
   private acr = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
   private router = inject(Router);
-  dbService = inject(NgxIndexedDBService);
+  private clientService = inject(ClientService);
 
   constructor() {
     super();
@@ -189,9 +188,8 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
           });
         });
 
-        const clientsFromLocal = localStorage.getItem('AllClients');
-        if (clientsFromLocal) {
-          this.AllClientsName = JSON.parse(decompress(clientsFromLocal));
+        this.clientService.getAllClientsFromDB().subscribe((clients) => {
+          this.AllClientsName = clients;
 
           for (let x = 0; x < this.AllClientsName.length; x++) {
             for (let y = 0; y < this.AllClients.length; y++) {
@@ -215,7 +213,6 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
               } catch (err) {
                 this.AllClients[y].string = '';
               }
-              // replace "" if exists in string. might be unnecessarily complex
               this.AllClients[y].string.Exit &&= this.AllClients[y].string.Exit.replaceAll('"', '');
             }
           }
@@ -251,7 +248,73 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
             ClientID,
             Client_Name,
           }));
-        }
+        });
+
+        // Local storage allClients
+        // const clientsFromLocal = localStorage.getItem('AllClients');
+        // if (clientsFromLocal) {
+        //   console.log('from local');
+
+        //   this.AllClientsName = JSON.parse(decompress(clientsFromLocal));
+
+        //   for (let x = 0; x < this.AllClientsName.length; x++) {
+        //     for (let y = 0; y < this.AllClients.length; y++) {
+        //       this.AllClients[y].ClientId = this.AllClients[y].ClientID;
+        //       if (this.AllClientsName[x].ClientId === this.AllClients[y].ClientID) {
+        //         if (this.AllClientsName[x].Ldt) {
+        //           this.AllClients[y].Ldt = this.AllClientsName[x].Ldt;
+        //         }
+        //         if (!this.AllClients[y].ClientName && this.AllClientsName[x].Client_Name) {
+        //           this.AllClients[y].Client_Name = this.AllClients[y].ClientName =
+        //             this.AllClientsName[x].Client_Name;
+        //         } else {
+        //           this.AllClients[y].Client_Name = this.AllClients[y].ClientName;
+        //         }
+        //       }
+        //       try {
+        //         this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString || '{}');
+        //         if ('Enter' in this.AllClients[y].string && 'Exit' in this.AllClients[y].string) {
+        //           this.hasString = true;
+        //         }
+        //       } catch (err) {
+        //         this.AllClients[y].string = '';
+        //       }
+        //       this.AllClients[y].string.Exit &&= this.AllClients[y].string.Exit.replaceAll('"', '');
+        //     }
+        //   }
+
+        //   this.AllClientsSearch = this.AllClients;
+
+        //   const hashTables = {
+        //     Agents: {} as Record<string, string>,
+        //     Dates: new Set<string>(),
+        //     Names: {} as Record<string, string>,
+        //   };
+
+        //   for (const client of this.AllClientsSearch) {
+        //     hashTables.Agents[client.AgentID] = client.UserName;
+        //     hashTables.Dates.add(client.CreateDate.toString().slice(0, 10));
+        //     hashTables.Names[client.ClientID] = client.ClientName ?? client.Client_Name ?? '';
+        //   }
+
+        //   this.hasAtLeastOneActiveWithCustomFieldsAndClientName = this.AllClientsSearch.some(
+        //     (client) => this.isActiveWithCustomFields(client) && client.string.clientName
+        //   );
+
+        //   this.Agents = Object.entries(hashTables.Agents).map(([AgentID, UserName]) => ({
+        //     AgentID,
+        //     UserName,
+        //   }));
+        //   this.Dates = [...hashTables.Dates].sort(
+        //     (a, b) =>
+        //       new Date(translateDateForWebISO(a)).getTime() -
+        //       new Date(translateDateForWebISO(b)).getTime()
+        //   );
+        //   this.Names = Object.entries(hashTables.Names).map(([ClientID, Client_Name]) => ({
+        //     ClientID,
+        //     Client_Name,
+        //   }));
+        // }
 
         if (this.isAdmin) {
           this.handleGetAgents();
