@@ -15,29 +15,7 @@ import { BehaviorSubject, combineLatest, firstValueFrom, map, startWith } from '
 import { VisitClient } from 'src/app/Interfaces/SQL-reports-responses';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { ClientService } from '@services/client.service';
-
-type Active = VisitClient & {
-  Client_Name: string;
-  string?: any;
-  ResonVisitText?: string;
-  Ldt?: string;
-  PicName?: string;
-};
-
-type ActiveWithCustomFields = Omit<Active, 'string'> & {
-  string: {
-    date: string;
-    clientName: string;
-    contactName: string;
-    subject: string;
-    city: string;
-    handledBy: string;
-    reasonOf: string;
-    details: string;
-    Enter: string;
-    Exit: string;
-  };
-};
+import { AdminactivService, Active, ActiveWithCustomFields } from './adminactiv.service';
 
 type RadioValues = 'basic' | 'detailed';
 @Component({
@@ -53,6 +31,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private clientService = inject(ClientService);
+  private adminactivService = inject(AdminactivService);
 
   constructor() {
     super();
@@ -188,69 +167,18 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
           });
         });
 
-        this.clientService.getAllClientsFromDB().subscribe((clients) => {
-          this.AllClientsName = clients;
-
-          for (let x = 0; x < this.AllClientsName.length; x++) {
-            for (let y = 0; y < this.AllClients.length; y++) {
-              this.AllClients[y].ClientId = this.AllClients[y].ClientID;
-              if (this.AllClientsName[x].ClientId === this.AllClients[y].ClientID) {
-                if (this.AllClientsName[x].Ldt) {
-                  this.AllClients[y].Ldt = this.AllClientsName[x].Ldt;
-                }
-                if (!this.AllClients[y].ClientName && this.AllClientsName[x].Client_Name) {
-                  this.AllClients[y].Client_Name = this.AllClients[y].ClientName =
-                    this.AllClientsName[x].Client_Name;
-                } else {
-                  this.AllClients[y].Client_Name = this.AllClients[y].ClientName;
-                }
-              }
-              try {
-                this.AllClients[y].string = JSON.parse(this.AllClients[y].DATAString || '{}');
-                if ('Enter' in this.AllClients[y].string && 'Exit' in this.AllClients[y].string) {
-                  this.hasString = true;
-                }
-              } catch (err) {
-                this.AllClients[y].string = '';
-              }
-              this.AllClients[y].string.Exit &&= this.AllClients[y].string.Exit.replaceAll('"', '');
-            }
-          }
-
-          this.AllClientsSearch = this.AllClients;
-
-          const hashTables = {
-            Agents: {} as Record<string, string>,
-            Dates: new Set<string>(),
-            Names: {} as Record<string, string>,
-          };
-
-          for (const client of this.AllClientsSearch) {
-            hashTables.Agents[client.AgentID] = client.UserName;
-            hashTables.Dates.add(client.CreateDate.toString().slice(0, 10));
-            hashTables.Names[client.ClientID] = client.ClientName ?? client.Client_Name ?? '';
-          }
-
-          this.hasAtLeastOneActiveWithCustomFieldsAndClientName = this.AllClientsSearch.some(
-            (client) => this.isActiveWithCustomFields(client) && client.string.clientName
-          );
-
-          this.Agents = Object.entries(hashTables.Agents).map(([AgentID, UserName]) => ({
-            AgentID,
-            UserName,
-          }));
-          this.Dates = [...hashTables.Dates].sort(
-            (a, b) =>
-              new Date(translateDateForWebISO(a)).getTime() -
-              new Date(translateDateForWebISO(b)).getTime()
-          );
-          this.Names = Object.entries(hashTables.Names).map(([ClientID, Client_Name]) => ({
-            ClientID,
-            Client_Name,
-          }));
+        this.adminactivService.processVisits(this.AllClients).subscribe((processed) => {
+          this.AllClients = processed.allClients;
+          this.AllClientsName = processed.dbClients;
+          this.AllClientsSearch = [...processed.allClients];
+          this.hasAtLeastOneActiveWithCustomFieldsAndClientName =
+            processed.hasAtLeastOneActiveWithCustomFieldsAndClientName;
+          this.Agents = processed.agents;
+          this.Names = processed.names;
+          this.Dates = processed.dates;
         });
 
-        // Local storage allClients
+        // Local storage allClients -wor
         // const clientsFromLocal = localStorage.getItem('AllClients');
         // if (clientsFromLocal) {
         //   console.log('from local');
@@ -531,7 +459,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
   isActiveWithCustomFields(
     visit: Active | ActiveWithCustomFields
   ): visit is ActiveWithCustomFields {
-    return 'string' in visit && 'date' in visit.string;
+    return this.adminactivService.isActiveWithCustomFields(visit);
   }
 
   filterByFormValues(visits: Active[]): Active[] {
