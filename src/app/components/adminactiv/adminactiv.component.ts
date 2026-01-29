@@ -178,7 +178,7 @@ export class AdminactivComponent extends BaseComponent implements OnInit {
           this.Dates = processed.dates;
         });
 
-        // Local storage allClients -wor
+        // Local storage allClients
         // const clientsFromLocal = localStorage.getItem('AllClients');
         // if (clientsFromLocal) {
         //   console.log('from local');

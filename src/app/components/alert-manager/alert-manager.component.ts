@@ -35,6 +35,7 @@ import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/funct
 import { DoctypeService } from 'src/app/services/doctype.service';
 import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { displayFn } from '@utils/display_functions/displayFn';
+import { ClientService } from 'src/app/services/client.service';
 
 // type MsgText = typeof text[number];
 const activeArray = ['0', '1', '2'] as const;
@@ -79,6 +80,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
   private _loading = inject(LoadingService);
   private _doctype = inject(DoctypeService);
   private _bottomPopup = inject(BottomPopupService);
+  private _clientService = inject(ClientService);
 
   constructor() {}
 
@@ -214,7 +216,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
   // allocationPopupOpen = false;
   // selectedAllocationProduct = new FormControl<Product | string>('');
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
     if (this._ss.CustomerInformation === null) {
       const CustomerInformation = localStorage.getItem('CustomerInformation');
@@ -236,8 +238,9 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
       this.msgTypes = this.msgTypes.filter((msg) => msg.msgType === '1000');
     }
 
+    /*
     const clients = localStorage.getItem('AllClients');
-    //const 	products = localStorage.getItem('AllProducts');
+    
 
     if (
       !clients
@@ -248,6 +251,20 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
     }
 
     this.allClients = JSON.parse(decompress(clients));
+    this.allClientsRecord = this.allClients.reduce((p, c) => {
+      p[c.ClientId] = c;
+      return p;
+    }, {});
+    */
+
+    const clients = await firstValueFrom(this._clientService.getAllClientsFromDB());
+    if (!clients || clients.length === 0) {
+      alert('אנא עדכן נתונים');
+      this.router.navigate(['home']);
+      return;
+    }
+
+    this.allClients = clients;
     this.allClientsRecord = this.allClients.reduce((p, c) => {
       p[c.ClientId] = c;
       return p;

@@ -978,9 +978,10 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
   ];
 
   moveToTeuda() {
-    const ClientId = JSON.parse(decompress(localStorage.getItem('AllClients')))[0].ClientId;
-    const TeudaNum = JSON.parse(decompress(localStorage.getItem('AllClients')))[0].DocType;
-    const company = JSON.parse(decompress(localStorage.getItem('AllClients')))[0].company;
+    const client = JSON.parse(decompress(localStorage.getItem('AllClients')))[0];
+    const ClientId = client.ClientId;
+    const TeudaNum = client.DocType;
+    const company = client.company;
     localStorage.setItem('AllOrder' + ClientId + TeudaNum + company, JSON.stringify(this.prod));
     this.router.navigate(['teuda']);
   }

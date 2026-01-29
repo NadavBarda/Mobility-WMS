@@ -1,14 +1,12 @@
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef, inject } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
-import { decompress } from 'lz-string';
+import { FormBuilder, Validators } from '@angular/forms';
 import { FormControl } from '@angular/forms';
-import { BehaviorSubject, combineLatest, map, Observable, Subject, takeUntil } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, Observable, Subject, takeUntil } from 'rxjs';
 import { BaseComponent } from '../base-component/base.component';
-import { VisitsPlannedVsUnplanned } from 'src/app/Interfaces/SQL-reports-responses';
 import { TextService } from 'src/app/services/text.service';
 import { DeviceInfoService, TABLET_RESOLUTION_CUTOFF } from 'src/app/services/device-info.service';
+import { ClientService } from 'src/app/services/client.service';
 
 const DEFAULT_PAGE_SIZE = 50;
 
@@ -30,6 +28,7 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
   private router = inject(Router);
   private fb = inject(FormBuilder);
   private _device = inject(DeviceInfoService);
+  private _clientService = inject(ClientService);
 
   constructor() {
     super();
@@ -44,8 +43,6 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
   public UpdateSystem = false;
 
   public Loading = true;
-
-  //TODO Change these to Set()
   public Doc: Map<string, string> = new Map();
   DocArr = [];
 
@@ -161,9 +158,18 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
     }
 
     if (this._ss.CustomerInformation.DisplayWithVat === '1' && !this._ss.valueAddedTax) {
-      this._ss.valueAddedTax = this.custVAT = JSON.parse(
-        decompress(localStorage.getItem('AllClients'))
-      )[0].CustVat;
+      // this._ss.valueAddedTax = this.custVAT = JSON.parse(
+      //   decompress(localStorage.getItem('AllClients'))
+      // )[0].CustVat;
+
+      this._clientService
+        .getAllClientsFromDB()
+        .pipe(takeUntil(this.destroy$))
+        .subscribe((clients) => {
+          if (clients?.[0]) {
+            this._ss.valueAddedTax = this.custVAT = clients[0].CustVat;
+          }
+        });
     }
 
     this.form.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((val) => {
@@ -192,8 +198,6 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
       await this.getOnlyUndeliveredTeudot();
       return;
     }
-
-    // if (this._ss.SaveTeudotDohot === null) {
     this._ss
       .GetAllTeudotAdmin(this._ss.AdminCompanyChosen, this.agentsToGet)
       .pipe(takeUntil(this.destroy$))
@@ -218,7 +222,6 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 
           for (let x = 0; x < this.AllClientsSearch.length; x++) {
             this.AllClientsSearch[x].ClientId = this.AllClientsSearch[x].DocCustCode;
-            // if (this.Doc instanceof Map)
             this.Doc.set(
               this.AllClientsSearch[x].DocTypeName,
               this.AllClientsSearch[x].DocTypeName
@@ -239,15 +242,7 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
           }
 
           this.AgentArray.sort((a, b) => a - b);
-
-          // this._ss.adminBizoaSearchArrays = {
-          // 	DocArr: this.DocArr,
-          // 	AgentArray: this.AgentArray,
-          // };
-
           this.AllClients = this.AllClientsSearch;
-
-          console.log(this.AllClients);
         },
         error: (err) => {
           this.Loading = false;
@@ -255,36 +250,10 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
           history.back();
         },
       });
-    // } else {
-    // 	this.Loading = false;
-    // 	this.LoadingBack = true;
-
-    // 	this.AllClients = this.AllClientsSearch = this._ss.SaveTeudotDohot;
-
-    // 	this.total$.next(this.AllClients.reduce((p, c) => p + (+c.DocTotalSum || 0), 0));
-    // 	if (this._ss.adminBizoaSearchArrays?.DocArr?.length && this._ss.adminBizoaSearchArrays?.AgentArray?.length) {
-    // 		this.AgentArray = [...this._ss.adminBizoaSearchArrays.AgentArray];
-    // 		this.DocArr = [...this._ss.adminBizoaSearchArrays.DocArr];
-    // 	} else {
-    // 		for (const client of this.AllClients) {
-    // 			this.AgentMap.set(client.AgentId, client.AgentId);
-    // 			this.Doc.set(client.DocTypeName, client.DocTypeName);
-    // 		}
-    // 		for (const val of this.Doc.values()) {
-    // 			this.DocArr.push(val);
-    // 		}
-    // 		for (const val of this.AgentMap.values()) {
-    // 			this.AgentArray.push(val);
-    // 		}
-    // 	}
-
-    // 	this.LoadingBack = false;
-    // }
   }
 
   async getOnlyUndeliveredTeudot() {
     return await new Promise<void>((resolve) => {
-      // if (this._ss.SaveTeudotDohot === null) {
       this._ss
         .getAllTeudotUndeliveredAdmin(false, this._ss.AdminCompanyChosen, this.agentsToGet)
         .pipe(takeUntil(this.destroy$))
@@ -327,11 +296,6 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
 
             this.AgentArray.sort((a, b) => a - b);
 
-            // this._ss.adminBizoaSearchArrays = {
-            // 	DocArr: this.DocArr,
-            // 	AgentArray: this.AgentArray,
-            // };
-
             this.AllClients = this.AllClientsSearch;
 
             resolve();
@@ -344,43 +308,12 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
             resolve();
           },
         });
-      // } else {
-      // 	this.Loading = false;
-      // 	this.LoadingBack = true;
-
-      // 	this.AllClients = this.AllClientsSearch = this._ss.SaveTeudotDohot;
-
-      // 	let total = 0;
-
-      // 	if (this._ss.adminBizoaSearchArrays?.DocArr.length && this._ss.adminBizoaSearchArrays?.AgentArray.length) {
-      // 		this.AgentArray = this._ss.adminBizoaSearchArrays.AgentArray;
-      // 		this.DocArr = this._ss.adminBizoaSearchArrays.DocArr;
-      // 	} else {
-      // 		for (const client of this.AllClients) {
-      // 			this.AgentMap.set(client.AgentId, client.AgentId);
-      // 			this.Doc.set(client.DocTypeName, client.DocTypeName);
-      // 			total += +client.DocTotalSum || 0;
-      // 		}
-
-      // 		this.total$.next(total);
-
-      // 		for (const val of this.Doc.values()) {
-      // 			this.DocArr.push(val);
-      // 		}
-      // 		for (const val of this.AgentMap.values()) {
-      // 			this.AgentArray.push(val);
-      // 		}
-      // 	}
-
-      // 	this.LoadingBack = false;
-      // 	resolve();
-      // }
     });
   }
 
   dateInvalid = false;
 
-  handleDateChange(val) {
+  handleDateChange(val: string) {
     this.dateSortArr = this.dateSortArr.map((date) => ({ ...date, active: false }));
 
     console.log(val);
@@ -444,16 +377,11 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
   headerAbsolute = false;
   showLogoutPopup = false;
 
-  showHideFilterPopup(value): void {
-    // const { ToDate, FromDate } = this.form.controls;
-    // if (ToDate.invalid || FromDate.invalid) {
-    // 	ToDate.reset();
-    // 	FromDate.reset();
-    // }
+  showHideFilterPopup(value: boolean): void {
     this.showFilterPopup = value;
   }
 
-  searchFocus(value): void {
+  searchFocus(value: boolean): void {
     this.searchActive = value;
   }
 
@@ -568,20 +496,6 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
   public PickMonth = 0;
   public PickDay = 0;
 
-  // public TeudaClicked(DocDocNum, DocDocType, Company, AgentId) {
-  // 	this.Loading = true;
-
-  // 	this.HelpAllClients = [];
-  // 	this._ss
-  // 		.GetOneTeudaAgentNew({ DocDocNum, DocDocType }, Company, AgentId)
-  // 		.pipe(takeUntil(this.destroy$))
-  // 		.subscribe(res => {
-  // 			this._ss.TeudotDetailsEach = res;
-  // 			this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset;
-
-  // 			this.router.navigate(['dohot-teudot-each']);
-  // 		});
-  // }
   public BackToDohot() {
     history.back();
   }
@@ -647,11 +561,10 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
     document.body.classList.add('no-scroll');
 
     this.HelpAllClients = [];
-    this._ss.GetOneTeudaAgentNew({ DocDocNum, DocDocType }, Company, AgentId).subscribe(
-      (res: any) => {
+    this._ss
+      .GetOneTeudaAgentNew({ DocDocNum, DocDocType }, Company, AgentId)
+      .subscribe((res: any) => {
         this.TeudotEach = res.recordset;
-        // this._ss.TeudotDetailsEach = this._ss.TeudotDetailsEach.recordset
-
         this.selectedTeudaToOpenPopup = this.TeudotEach[0];
         this.shouldColorRedAndBolden =
           this.TeudotEach[0]?.DocDocType == '3' || this.TeudotEach[0].DocDocType == '5';
@@ -668,11 +581,6 @@ export class AdminbizoateudotComponent extends BaseComponent implements OnInit, 
         }
         this.SeeTeudaLoaded = true;
         this.LoadingSeeTeuda = false;
-
-        // this.router.navigate(['dohotteudoteach'])
-      }
-
-      //TODO remove unnecesary dependancies and variables from dohotteudoteach
-    );
+      });
   }
 }
