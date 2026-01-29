@@ -10,6 +10,11 @@ type ObligoCheckOptions = {
   addToCalculation?: number;
 };
 
+interface DBClient {
+  id: string;
+  data: Client | Client[];
+}
+
 const CLIENT_STORE_KEY = 'clientStore';
 const ALL_CLIENTS_KEY = 'all_clients';
 
@@ -67,7 +72,9 @@ export class ClientService {
       .pipe(map((result) => result?.data ?? []));
   }
 
-  getClientFromDB(id: number) {
-    return this.dbService.getByKey(CLIENT_STORE_KEY, id);
+  getClientFromDB(id: string) {
+    return this.dbService
+      .getByKey<DBClient>(CLIENT_STORE_KEY, id)
+      .pipe(map((result) => (result?.data as Client) ?? null));
   }
 }
