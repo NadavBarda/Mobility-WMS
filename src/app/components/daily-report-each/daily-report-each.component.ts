@@ -1,297 +1,341 @@
-import { AfterViewInit, Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
+import { decompress } from 'lz-string';
 import { Router } from '@angular/router';
-import { FormBuilder } from '@angular/forms';
-import { compress, decompress } from 'lz-string';
-import { LoginResponse } from 'src/app/Interfaces/login-response';
 import { Order } from 'src/app/Interfaces/order';
 import { TextService } from 'src/app/services/text.service';
+import { StoreService } from 'src/app/services/store.service';
+import { LoginResponse } from 'src/app/Interfaces/login-response';
 import { SearchInputComponent } from '../search-input/search-input.component';
-import { BehaviorSubject, Subject, combineLatest, map, startWith } from 'rxjs';
-import { DailyReportEachTeuda, TDataOneStringTeuda, TeudaFromAllTeudot } from 'src/app/Interfaces/SQL-reports-responses';
+import {
+  BehaviorSubject,
+  Subject,
+  combineLatest,
+  first,
+  firstValueFrom,
+  map,
+  startWith,
+  take,
+} from 'rxjs';
+import { DailyReportEachTeuda } from 'src/app/Interfaces/SQL-reports-responses';
 import { genericSearchingFunctionWithoutNullChecks } from 'src/app/Utility/functions';
+import { AfterViewInit, Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ClientService } from '@services/client.service';
 
 @Component({
-	selector: 'app-daily-report-each',
-	templateUrl: './daily-report-each.component.html',
-	styleUrls: ['./daily-report-each.component.scss'],
+  selector: 'app-daily-report-each',
+  templateUrl: './daily-report-each.component.html',
+  styleUrls: ['./daily-report-each.component.scss'],
 })
 export class DailyReportEachComponent implements OnInit, OnDestroy, AfterViewInit {
-	_ss = inject(StoreService);
-	_text = inject(TextService);
-	private router = inject(Router);
-	constructor() {}
+  _ss = inject(StoreService);
+  _text = inject(TextService);
+  private router = inject(Router);
+  private clientService = inject(ClientService);
+  constructor() {}
 
-	public TeudotDetailsEach: DailyReportEachTeuda[] = this._ss.TeudotDetailsEach || [{ Client_Name: '' }];
+  public TeudotDetailsEach: DailyReportEachTeuda[] = this._ss.TeudotDetailsEach || [
+    { Client_Name: '' },
+  ];
 
-	TeudotDetailsEach$ = new BehaviorSubject<DailyReportEachTeuda[]>(this.TeudotDetailsEach);
+  TeudotDetailsEach$ = new BehaviorSubject<DailyReportEachTeuda[]>(this.TeudotDetailsEach);
 
-	@ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
+  @ViewChild(SearchInputComponent) searchInputComponent: SearchInputComponent;
 
-	teudotDetailsEachDisplay$ = this.TeudotDetailsEach$.asObservable();
+  teudotDetailsEachDisplay$ = this.TeudotDetailsEach$.asObservable();
 
-	public AllOrder = [];
+  public AllOrder = [];
 
-	public PopDuplicate = false;
+  public PopDuplicate = false;
 
-	public ConfirmPop = false;
+  public ConfirmPop = false;
 
-	shouldHearotPopupShow = false;
+  shouldHearotPopupShow = false;
 
-	agentInfo: LoginResponse = {};
+  agentInfo: LoginResponse = {};
 
-	anyRemarksAtAll = false;
+  anyRemarksAtAll = false;
 
-	clientAllDocTypes;
+  clientAllDocTypes;
 
-	DocTypePerClient = [];
+  DocTypePerClient = [];
 
-	document = document;
+  document = document;
 
-	canSeePrice = true;
+  canSeePrice = true;
 
-	Admin = localStorage.getItem('Admin');
+  Admin = localStorage.getItem('Admin');
 
-	showItemInPack = true;
+  showItemInPack = true;
 
-	destroy$ = new Subject<void>();
-	// addressToDisplay = this._ss.OneClientInfo?.Address && this._ss.OneClientInfo?.CustCity
-	// ? `${this._ss.OneClientInfo.Address}, ${this._ss.OneClientInfo.CustCity}`
-	// : this._ss.OneClientInfo?.Address || this._ss.OneClientInfo?.CustCity || 'לא קיימת'
+  destroy$ = new Subject<void>();
 
-	ngOnInit(): void {
-		if (!this._ss.valueAddedTax) {
-			this._ss.valueAddedTax = JSON.parse(decompress(localStorage.getItem('AllClients')))[0].CustVat;
-		}
+  async ngOnInit() {
+    if (!this._ss.valueAddedTax) {
+      //   this._ss.valueAddedTax = JSON.parse(
+      //     decompress(localStorage.getItem('AllClients'))
+      //   )[0].CustVat;
 
-		window.scrollTo(0, 0);
+      const clients = await firstValueFrom(this.clientService.getAllClientsFromDB());
+      this._ss.valueAddedTax = clients[0].CustVat;
+    }
 
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
-			}
-		}
+    window.scrollTo(0, 0);
 
-		this.showItemInPack = this._ss.CustomerInformation.HideQuantityInPack !== '1';
+    if (this._ss.CustomerInformation === null) {
+      if (localStorage.getItem('CustomerInformation') !== null) {
+        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
+        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+      }
+    }
 
-		if (!this._ss.TeudotDetailsEach) {
-			this.router.navigate(['daily-report']);
-			return;
-		}
+    this.showItemInPack = this._ss.CustomerInformation.HideQuantityInPack !== '1';
 
-		if (this.Admin && this.Admin.includes('b2b') && this._ss.CustomerInformation.B2BCanSeePrices === '1') {
-			this.canSeePrice = false;
-		}
+    if (!this._ss.TeudotDetailsEach) {
+      this.router.navigate(['daily-report']);
+      return;
+    }
 
-		this.agentInfo.ordon = Number(localStorage.getItem('ordon'));
-		this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'));
-		this.agentInfo.reton = Number(localStorage.getItem('reton'));
+    if (
+      this.Admin &&
+      this.Admin.includes('b2b') &&
+      this._ss.CustomerInformation.B2BCanSeePrices === '1'
+    ) {
+      this.canSeePrice = false;
+    }
 
-		if (localStorage.getItem('AllDocTypesSave') !== null) {
-			this.DocTypePerClient = [];
-			const AllDocTypesSave = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave')));
+    this.agentInfo.ordon = Number(localStorage.getItem('ordon'));
+    this.agentInfo.hazaon = Number(localStorage.getItem('hazaon'));
+    this.agentInfo.reton = Number(localStorage.getItem('reton'));
 
-			const { Client_Id, TeudaCompany: company } = this.TeudotDetailsEach[0];
+    if (localStorage.getItem('AllDocTypesSave') !== null) {
+      this.DocTypePerClient = [];
+      const AllDocTypesSave = JSON.parse(decompress(localStorage.getItem('AllDocTypesSave')));
 
-			for (let x = 0; x < AllDocTypesSave.length; x++) {
-				if (AllDocTypesSave[x].Company == company && AllDocTypesSave[x].ClientID == Client_Id) {
-					this.DocTypePerClient.push(AllDocTypesSave[x]);
-				}
-			}
-		}
+      const { Client_Id, TeudaCompany: company } = this.TeudotDetailsEach[0];
 
-		console.log({ TeudotDetailsEach: this.TeudotDetailsEach, DocTypePerClient: this.DocTypePerClient });
+      for (let x = 0; x < AllDocTypesSave.length; x++) {
+        if (AllDocTypesSave[x].Company == company && AllDocTypesSave[x].ClientID == Client_Id) {
+          this.DocTypePerClient.push(AllDocTypesSave[x]);
+        }
+      }
+    }
 
-		const [{ TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5 }] = this.TeudotDetailsEach;
-		this.remarksArr = [TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5];
-		this.anyRemarksAtAll = this.remarksArr.filter(rmrk => rmrk).length > 0;
-	}
+    console.log({
+      TeudotDetailsEach: this.TeudotDetailsEach,
+      DocTypePerClient: this.DocTypePerClient,
+    });
 
-	ngOnDestroy(): void {
-		this.destroy$.next();
-		this.destroy$.complete();
-	}
+    const [{ TeudaRemark, TeudaRemark1, TeudaRemark2, TeudaRemark3, TeudaRemark4, TeudaRemark5 }] =
+      this.TeudotDetailsEach;
+    this.remarksArr = [
+      TeudaRemark,
+      TeudaRemark1,
+      TeudaRemark2,
+      TeudaRemark3,
+      TeudaRemark4,
+      TeudaRemark5,
+    ];
+    this.anyRemarksAtAll = this.remarksArr.filter((rmrk) => rmrk).length > 0;
+  }
 
-	ngAfterViewInit(): void {
-		this.teudotDetailsEachDisplay$ = combineLatest([this.TeudotDetailsEach$, this.searchInputComponent.valueChanges.pipe(startWith(''))]).pipe(
-			map(([teudotDetailsEach, searchValue]) => {
-				if (!searchValue) return teudotDetailsEach;
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
-				return genericSearchingFunctionWithoutNullChecks(searchValue, teudotDetailsEach, ['ProductName', 'ProductId']);
-			}),
-		);
-	}
+  ngAfterViewInit(): void {
+    this.teudotDetailsEachDisplay$ = combineLatest([
+      this.TeudotDetailsEach$,
+      this.searchInputComponent.valueChanges.pipe(startWith('')),
+    ]).pipe(
+      map(([teudotDetailsEach, searchValue]) => {
+        if (!searchValue) return teudotDetailsEach;
 
-	public BackToClientTeudot() {
-		this.router.navigate(['daily-report']);
-	}
+        return genericSearchingFunctionWithoutNullChecks(searchValue, teudotDetailsEach, [
+          'ProductName',
+          'ProductId',
+        ]);
+      })
+    );
+  }
 
-	isRemarkPopupOpen = false;
-	remarksArr = [];
-	handleRemarksPopupChangeDisplay(val: boolean) {
-		this.isRemarkPopupOpen = val;
-	}
+  public BackToClientTeudot() {
+    this.router.navigate(['daily-report']);
+  }
 
-	createPdfInServer() {
-		const returnWithCurrency = number => Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(number);
+  isRemarkPopupOpen = false;
+  remarksArr = [];
+  handleRemarksPopupChangeDisplay(val: boolean) {
+    this.isRemarkPopupOpen = val;
+  }
 
-		const {
-			TeudaSupplyDate,
-			TeudaNum,
-			TeudaTotalSum,
-			TeudaType: DocType,
-			TeudaVat,
-			TeudaTotalSumBeforeVat,
-			TeudaTotalSumVat,
-			Client_Name,
-			Client_Id,
-			TeudaAgent,
-			User_Name,
-			TuedaErpDocNum,
-			TeudaRemark,
-			TeudaRemark1,
-			TeudaRemark2,
-			TeudaRemark3,
-			TeudaRemark4,
-			TeudaRemark5,
-		} = this.TeudotDetailsEach[0];
-		const body = {
-			TeudaSupplyDate,
-			TeudaNum,
-			DocType,
-			TeudaVat,
-			Client_Name,
-			Client_Id,
-			TeudaAgent,
-			User_Name,
-			TuedaErpDocNum,
-			TeudaRemark,
-			TeudaRemark1,
-			TeudaRemark2,
-			TeudaRemark3,
-			TeudaRemark4,
-			TeudaRemark5,
-			TeudaTotalSum: returnWithCurrency(TeudaTotalSum),
-			TeudaTotalSumBeforeVat: returnWithCurrency(TeudaTotalSumBeforeVat),
-			TeudaTotalSumVat: returnWithCurrency(TeudaTotalSumVat),
-			itemsArray: this.TeudotDetailsEach.map(teuda => ({
-				ProductId: teuda.ProductId,
-				ProductName: teuda.ProductName,
-				TeudaQuantity: teuda.TeudaQuantity,
-				TeudaPackQuantity: teuda.TeudaPackQuantity,
-				TeudaItemNetPrice: returnWithCurrency(teuda.TeudaItemNetPrice),
-				TeudaItemDiscount: teuda.TeudaItemDiscount || 0,
-				TeudaTotalRow: returnWithCurrency(teuda.TeudaTotalRow),
-				TeudaItemRemark: teuda.TeudaItemRemark,
-			})),
-		};
-		this._ss.createPDFInIndex(body).subscribe(
-			(res: any) => {
-				if (!res.err) {
-					alert('קובץ PDF נוצר בהצלחה!');
-				} else {
-					alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...');
-				}
-			},
-			err => {
-				alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...');
-			},
-		);
-	}
+  createPdfInServer() {
+    const returnWithCurrency = (number) =>
+      Intl.NumberFormat('he-IL', {
+        style: 'currency',
+        currency: 'ILS',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      }).format(number);
 
-	openDuplicatePopup(bool: boolean) {
-		this.PopDuplicate = bool;
-	}
+    const {
+      TeudaSupplyDate,
+      TeudaNum,
+      TeudaTotalSum,
+      TeudaType: DocType,
+      TeudaVat,
+      TeudaTotalSumBeforeVat,
+      TeudaTotalSumVat,
+      Client_Name,
+      Client_Id,
+      TeudaAgent,
+      User_Name,
+      TuedaErpDocNum,
+      TeudaRemark,
+      TeudaRemark1,
+      TeudaRemark2,
+      TeudaRemark3,
+      TeudaRemark4,
+      TeudaRemark5,
+    } = this.TeudotDetailsEach[0];
+    const body = {
+      TeudaSupplyDate,
+      TeudaNum,
+      DocType,
+      TeudaVat,
+      Client_Name,
+      Client_Id,
+      TeudaAgent,
+      User_Name,
+      TuedaErpDocNum,
+      TeudaRemark,
+      TeudaRemark1,
+      TeudaRemark2,
+      TeudaRemark3,
+      TeudaRemark4,
+      TeudaRemark5,
+      TeudaTotalSum: returnWithCurrency(TeudaTotalSum),
+      TeudaTotalSumBeforeVat: returnWithCurrency(TeudaTotalSumBeforeVat),
+      TeudaTotalSumVat: returnWithCurrency(TeudaTotalSumVat),
+      itemsArray: this.TeudotDetailsEach.map((teuda) => ({
+        ProductId: teuda.ProductId,
+        ProductName: teuda.ProductName,
+        TeudaQuantity: teuda.TeudaQuantity,
+        TeudaPackQuantity: teuda.TeudaPackQuantity,
+        TeudaItemNetPrice: returnWithCurrency(teuda.TeudaItemNetPrice),
+        TeudaItemDiscount: teuda.TeudaItemDiscount || 0,
+        TeudaTotalRow: returnWithCurrency(teuda.TeudaTotalRow),
+        TeudaItemRemark: teuda.TeudaItemRemark,
+      })),
+    };
+    this._ss.createPDFInIndex(body).subscribe(
+      (res: any) => {
+        if (!res.err) {
+          alert('קובץ PDF נוצר בהצלחה!');
+        } else {
+          alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...');
+        }
+      },
+      (err) => {
+        alert('קרתה תקלה, אנא נסה שנית מאוחר יותר...');
+      }
+    );
+  }
 
-	public AskDuplicate() {
-		this.PopDuplicate = true;
-	}
+  openDuplicatePopup(bool: boolean) {
+    this.PopDuplicate = bool;
+  }
 
-	public NoDuplicate() {
-		this.PopDuplicate = false;
-	}
+  public AskDuplicate() {
+    this.PopDuplicate = true;
+  }
 
-	public DuplicateOrder(Type) {
-		this.AllOrder = [];
+  public NoDuplicate() {
+    this.PopDuplicate = false;
+  }
 
-		const newDate = new Date();
+  public DuplicateOrder(Type) {
+    this.AllOrder = [];
 
-		for (let x = 0; x < this._ss.TeudotDetailsEach.length; x++) {
-			const original: Partial<Order> = this._ss.TeudotDetailsEach[x];
-			const order: Partial<Order> = {
-				Stock: original.Stock,
-				ProductId: original.ProductId,
-				Product_Name: original.Product_Name,
-				Price: original.Price,
-				PermPrice: original.PermPrice,
-				ItemPack: original.ItemPack,
-				TeudaQuantity: original.TeudaQuantity,
-				TeudaPackQuantity: original.TeudaPackQuantity,
-				TeudaBonusQuantity: original.TeudaBonusQuantity,
-				YehidotPrice: original.YehidotPrice || 0,
-				ArizotPrice: original.ArizotPrice || 0,
-				NetPrice: original.NetPrice || original.Price,
-				ItemBarcode: original.ItemBarcode,
-				TeudaItemRemark: original.TeudaItemRemark,
-				TeudaRemark: this.TeudotDetailsEach[x].TeudaRemark,
-				ChangePrice: original.ChangePrice,
-				ChangeDiscount: original.ChangeDiscount,
-				ItemPicName: original.ItemPicName,
-				BD: original.BD,
-				BP: original.BP,
-				BM: original.BM,
-				BS: original.BS,
-				MinPrice: original.MinPrice,
-				qt: original.qt,
-				PKD: original.PKD,
-				CPP: original.CPP,
-				Ptve: this._ss.VersionNumber,
-				TeudaTotalRow: original.TeudaTotalRow,
-				Duplicate: 'false',
-				DuplicateOrder: 'true',
-				IfChangePriceOrDisc: original.IfChangePriceOrDisc,
-				PriceInInput: original.PriceInInput,
-				TeudaNum: newDate.getTime() + '000' + this._ss.AgentIdConnected,
-				TeudaCreateDate: newDate.toISOString(),
-				basePrice: original.basePrice || original.ShowPrice || original.PermPrice,
-				TeudaNumDupFrom: original.TeudaNum,
-			};
+    const newDate = new Date();
 
-			if (this._ss.CustomerInformation.CopyRemark === '1') {
-				order.TeudaRemark = original.TeudaRemark;
-				order.TeudaRemark1 = original.TeudaRemark1;
-				order.TeudaRemark2 = original.TeudaRemark2;
-				order.TeudaRemark3 = original.TeudaRemark3;
-				order.TeudaRemark4 = original.TeudaRemark4;
-				order.TeudaRemark5 = '' + original.TeudaTotalSumBeforeVat;
+    for (let x = 0; x < this._ss.TeudotDetailsEach.length; x++) {
+      const original: Partial<Order> = this._ss.TeudotDetailsEach[x];
+      const order: Partial<Order> = {
+        Stock: original.Stock,
+        ProductId: original.ProductId,
+        Product_Name: original.Product_Name,
+        Price: original.Price,
+        PermPrice: original.PermPrice,
+        ItemPack: original.ItemPack,
+        TeudaQuantity: original.TeudaQuantity,
+        TeudaPackQuantity: original.TeudaPackQuantity,
+        TeudaBonusQuantity: original.TeudaBonusQuantity,
+        YehidotPrice: original.YehidotPrice || 0,
+        ArizotPrice: original.ArizotPrice || 0,
+        NetPrice: original.NetPrice || original.Price,
+        ItemBarcode: original.ItemBarcode,
+        TeudaItemRemark: original.TeudaItemRemark,
+        TeudaRemark: this.TeudotDetailsEach[x].TeudaRemark,
+        ChangePrice: original.ChangePrice,
+        ChangeDiscount: original.ChangeDiscount,
+        ItemPicName: original.ItemPicName,
+        BD: original.BD,
+        BP: original.BP,
+        BM: original.BM,
+        BS: original.BS,
+        MinPrice: original.MinPrice,
+        qt: original.qt,
+        PKD: original.PKD,
+        CPP: original.CPP,
+        Ptve: this._ss.VersionNumber,
+        TeudaTotalRow: original.TeudaTotalRow,
+        Duplicate: 'false',
+        DuplicateOrder: 'true',
+        IfChangePriceOrDisc: original.IfChangePriceOrDisc,
+        PriceInInput: original.PriceInInput,
+        TeudaNum: newDate.getTime() + '000' + this._ss.AgentIdConnected,
+        TeudaCreateDate: newDate.toISOString(),
+        basePrice: original.basePrice || original.ShowPrice || original.PermPrice,
+        TeudaNumDupFrom: original.TeudaNum,
+      };
 
-				if (this._ss.CustomerInformation.CustNum == '61') {
-					order.TeudaRemark5 = this._ss.roundNumberTo2Decimals(+order.TeudaRemark5 / 0.7);
-				}
-			}
+      if (this._ss.CustomerInformation.CopyRemark === '1') {
+        order.TeudaRemark = original.TeudaRemark;
+        order.TeudaRemark1 = original.TeudaRemark1;
+        order.TeudaRemark2 = original.TeudaRemark2;
+        order.TeudaRemark3 = original.TeudaRemark3;
+        order.TeudaRemark4 = original.TeudaRemark4;
+        order.TeudaRemark5 = '' + original.TeudaTotalSumBeforeVat;
 
-			this.AllOrder.push(order);
-		}
+        if (this._ss.CustomerInformation.CustNum == '61') {
+          order.TeudaRemark5 = this._ss.roundNumberTo2Decimals(+order.TeudaRemark5 / 0.7);
+        }
+      }
 
-		localStorage.setItem('AllOrder' + this.TeudotDetailsEach[0].Client_Id + Type + this._ss.CompanyNumForDuplicate, JSON.stringify(this.AllOrder));
+      this.AllOrder.push(order);
+    }
 
-		this.ConfirmPop = true;
-		this.PopDuplicate = false;
-	}
+    localStorage.setItem(
+      'AllOrder' + this.TeudotDetailsEach[0].Client_Id + Type + this._ss.CompanyNumForDuplicate,
+      JSON.stringify(this.AllOrder)
+    );
 
-	public Exit() {
-		this.ConfirmPop = false;
-	}
+    this.ConfirmPop = true;
+    this.PopDuplicate = false;
+  }
 
-	public WatchOrderDuplicate() {
-		this.router.navigate(['clients']);
-	}
+  public Exit() {
+    this.ConfirmPop = false;
+  }
 
-	getRemarkHeader(i: number) {
-		if (i === 0) {
-			return 'הערה ראשית';
-		}
-		return `הערה ${i}`;
-	}
+  public WatchOrderDuplicate() {
+    this.router.navigate(['clients']);
+  }
+
+  getRemarkHeader(i: number) {
+    if (i === 0) {
+      return 'הערה ראשית';
+    }
+    return `הערה ${i}`;
+  }
 }
