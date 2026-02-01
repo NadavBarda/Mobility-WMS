@@ -86,6 +86,10 @@ import { LikutScanService } from '@services/likut-scan.service';
 import { BarcodeService } from '@services/barcode.service';
 import { BottomPopupService } from '@services/bottom-popup.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import {
+  DEFAULT_IDLE_TIME,
+  UserActivityService,
+} from 'src/app/shared/services/user-activity.service';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';
@@ -122,7 +126,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     private _style: AppStyleService,
     private dialog: MatDialog,
     public _receipts: ReceiptsService,
-    private _cc: CreditCardService
+    private _cc: CreditCardService,
+    private _userActivity: UserActivityService
   ) {}
 
   form = this._fb.nonNullable.group({
@@ -146,7 +151,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     this._likut.filterFormControl$,
   ]).pipe(
     map(([allTeudotNewRoute, filters]) => {
-      // console.log({ filters, allTeudotNewRoute });
       if (this._likut.isCheckerAgent || this._likut.isCheckerAgentAndCanEdit) {
         allTeudotNewRoute = allTeudotNewRoute.map((teuda) => ({
           ...teuda,
@@ -158,8 +162,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
       return allTeudotNewRoute.filter(
         (teuda) => filters.filter((filter) => teuda.filter?.includes(filter)).length
       );
-    }),
-    tap((list) => console.log('allTeudotNewRouteTeudotDisplayWithFitlers$', list))
+    })
   );
 
   allTruckLoadingTeudot: TruckLoadingMainSQL[] = [];
@@ -312,6 +315,11 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     }
 
     const updateTasks = interval(1000 * 60 * 5);
+
+    this._userActivity
+      .onIdle(DEFAULT_IDLE_TIME, true)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.handleUpdateTasks());
 
     if (this.isLikut) {
       this._likut.refreshAllAdminTypes();
