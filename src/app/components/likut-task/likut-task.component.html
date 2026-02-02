@@ -1023,7 +1023,6 @@
               >
                 סריקות
               </button>
-              <!-- <button mat-raised-button color="primary" (click)="_likutScan.handleOpenManuallyAddScanPopup(currentlyEdittedTask.likut)">ידני</button> -->
               <button
                 mat-raised-button
                 color="primary"
@@ -1631,7 +1630,6 @@
                 >
                   סריקות
                 </button>
-                <!-- <button mat-raised-button color="primary" (click)="_likutScan.handleOpenManuallyAddScanPopup(currentlyEdittedTaskLikutMekabel.likut)">ידני</button> -->
                 <button
                   mat-raised-button
                   color="primary"
@@ -1806,11 +1804,11 @@
 
 <div class="popup" *ngIf="isDeleteProductPopupShown$ | async" style="z-index: 555">
   <ng-container *ngIf="productToBeDeleted$ | async as productForDeletion">
-    <div class="overlay" (click)="productToBeDeleted$.next(null)"></div>
+    <div class="overlay" (click)="closeDeleteProductPopup()"></div>
     <div class="product-detail-popup popup__content">
       <div
         class="popup__close"
-        (click)="productToBeDeleted$.next(null)"
+        (click)="closeDeleteProductPopup()"
         style="width: 30px; height: 30px; background-color: black"
       ></div>
 
@@ -1825,7 +1823,7 @@
           <div
             class="order-cart__popup-button"
             style="background: lightgray"
-            (click)="productToBeDeleted$.next(null)"
+            (click)="closeDeleteProductPopup()"
           >
             {{ _text.store.declineReturn }}
           </div>
@@ -1840,11 +1838,11 @@
     </div>
   </ng-container>
   <ng-container *ngIf="melaketProductToBeDeleted$ | async as productForDeletion">
-    <div class="overlay" (click)="productToBeDeleted$.next(null)"></div>
+    <div class="overlay" (click)="closeDeleteProductPopup()"></div>
     <div class="product-detail-popup popup__content">
       <div
         class="popup__close"
-        (click)="productToBeDeleted$.next(null)"
+        (click)="closeDeleteProductPopup()"
         style="width: 30px; height: 30px; background-color: black"
       ></div>
 
@@ -1859,7 +1857,7 @@
           <div
             class="order-cart__popup-button"
             style="background: lightgray"
-            (click)="productToBeDeleted$.next(null)"
+            (click)="closeDeleteProductPopup()"
           >
             {{ _text.store.declineReturn }}
           </div>

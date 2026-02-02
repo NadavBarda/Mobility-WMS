@@ -6,20 +6,15 @@ import {
 } from '@angular/cdk/drag-drop';
 import {
   AfterViewInit,
-  AfterViewChecked,
   Component,
   ElementRef,
   OnDestroy,
   OnInit,
-  QueryList,
   ViewChild,
-  ViewChildren,
   inject,
 } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
-import { DateFilterFn } from '@angular/material/datepicker';
 import { MatDialog } from '@angular/material/dialog';
-import { Router } from '@angular/router';
 import {
   BehaviorSubject,
   combineLatest,
@@ -55,19 +50,12 @@ import {
   TruckLoadingUsers,
 } from 'src/app/Interfaces/truck-loading';
 import { AlertService } from 'src/app/services/alert.service';
-import { DeviceInfoService } from 'src/app/services/device-info.service';
 import { StoreService } from 'src/app/services/store.service';
 import { TextService } from 'src/app/services/text.service';
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { TruckLoadingService } from 'src/app/services/truck-loading.service';
 import { UtilService } from 'src/app/services/util.service';
-import {
-  COLOR_FOR_GROUP_B,
-  getTaskColor,
-  getTaskIdentifier,
-  TEUDA_GROUP_B,
-  TEUDA_GROUP_C,
-} from '../likut-clients/methods';
+import { getTaskIdentifier, TEUDA_GROUP_B, TEUDA_GROUP_C } from '../likut-clients/methods';
 import { KanbanAssignmentPopupComponent } from './kanban-assignment-popup/kanban-assignment-popup.component';
 import ScrollBooster from './scrollbooster';
 import {
@@ -89,6 +77,7 @@ import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { KanbanAssignmentBottomSheetComponent } from './kanban-assignment-bottom-sheet.component';
 import { KanbanAssignmentNewTaskPopupComponent } from './kanban-assignment-new-task-popup/kanban-assignment-new-task-popup.component';
+import { UserActivityService } from '../../shared/services/user-activity.service';
 
 type AgentWithTasks<T> = { name: string; agentID: string; tasks: T[] };
 type AssignmentUsers = Users | TruckDistributionUsers | TruckLoadingUsers | LikutKanbanUsers;
@@ -119,6 +108,7 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
   _likut = inject(LikutService);
 
   private bottomSheet = inject(MatBottomSheet);
+  private _userActivity = inject(UserActivityService);
 
   constructor() {}
 
@@ -288,6 +278,13 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
     this.fillAgentsArrayFormControl();
 
     this.shouldDisableScrollBooster$.next(!!JSON.parse(localStorage.getItem('ScrollBoostKanban')));
+
+    this._userActivity
+      .onIdle()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.updateAllTasks();
+      });
   }
 
   ngAfterViewInit(): void {
@@ -298,12 +295,6 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
     this.destroy$.next();
     this.destroy$.complete();
   }
-
-  // toggleScrollBooster() {
-  // 	const newValue = !this.shouldDisableScrollBooster$.value;
-  // 	localStorage.setItem('ScrollBoostKanban', JSON.stringify(newValue));
-  // 	location.reload();
-  // }
 
   scrollBooster: typeof ScrollBooster.prototype;
   @ViewChild('scrollable') scrollableContainer: ElementRef<HTMLDivElement>;
@@ -1073,7 +1064,6 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
               task: c,
               onlyDocnum: onlyDocnumLikut,
             });
-            console.log(this._ss.CustomerInformation.LikutGroupOnlyByID);
 
             p[identifier] ||= {};
             if (this._ss.CustomerInformation.LikutGroupOnlyByID === '2') {
@@ -1081,7 +1071,6 @@ export class KanbanAssignmentComponent implements OnInit, OnDestroy, AfterViewIn
             } else {
               p[identifier][c.TeudaNum] = c;
             }
-
             return p;
           }, {})
         );

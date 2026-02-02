@@ -1,8 +1,11 @@
-import { Injectable, NgZone } from '@angular/core';
+import { Injectable, isDevMode, NgZone } from '@angular/core';
+
 import { fromEvent, merge, Observable, Subject, timer } from 'rxjs';
 import { startWith, switchMap, throttleTime } from 'rxjs/operators';
 
-export const DEFAULT_IDLE_TIME = 1000 * 60 * 2;
+export const DEFAULT_IDLE_TIME = 120_000;
+export const TEST_IDLE_TIME = 10_000;
+const THROTTE_TIME = 500;
 
 @Injectable({
   providedIn: 'root',
@@ -23,7 +26,7 @@ export class UserActivityService {
         fromEvent(document, 'scroll'),
         fromEvent(document, 'touchstart')
       )
-        .pipe(throttleTime(500))
+        .pipe(throttleTime(THROTTE_TIME))
         .subscribe(() => {
           this._activity$.next();
         });
@@ -35,10 +38,12 @@ export class UserActivityService {
    * If 'repeat' is true, it continues to emit every 'idleTimeMs' while inactive.
    * If 'repeat' is false, it emits once.
    */
-  onIdle(idleTimeMs: number = DEFAULT_IDLE_TIME, repeat: boolean = false): Observable<number> {
+  onIdle(idleTimeMs: number = DEFAULT_IDLE_TIME, repeat: boolean = true): Observable<number> {
+    const idleTime = isDevMode() ? TEST_IDLE_TIME : idleTimeMs;
+
     return this._activity$.pipe(
       startWith(null),
-      switchMap(() => (repeat ? timer(idleTimeMs, idleTimeMs) : timer(idleTimeMs)))
+      switchMap(() => (repeat ? timer(idleTime, idleTime) : timer(idleTime)))
     );
   }
 }
