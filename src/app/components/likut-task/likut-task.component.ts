@@ -392,8 +392,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     })
   );
 
-  // isDeleteMelaketProductPopupShown$ = this.melaketProductToBeDeleted$.pipe(map(value => !!value));
-
   taskID = new Date().getTime() + '000' + this._ss.AgentIdConnected;
 
   private canGoAboveOriginalQuantity = this._likut.canGoOverQuantities || this.isNewTask;
@@ -3234,5 +3232,10 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   } {
     if (!product) return false;
     return 'truckTask' in product && 'PODQuantity' in product.truckTask;
+  }
+
+  closeDeleteProductPopup() {
+    this.productToBeDeleted$.next(null);
+    this.melaketProductToBeDeleted$.next(null);
   }
 }
