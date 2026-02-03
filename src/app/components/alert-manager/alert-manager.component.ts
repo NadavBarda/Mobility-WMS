@@ -239,7 +239,7 @@ export class AlertManagerComponent implements OnInit, OnDestroy {
     }
 
     /*
-    const clients = localStorage.getItem('AllClients');
+    //  const clients = localStorage.getItem('AllClients');
     
 
     if (
