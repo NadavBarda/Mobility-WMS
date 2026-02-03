@@ -26,7 +26,7 @@ import {
 } from 'rxjs';
 import { UtilService } from 'src/app/services/util.service';
 import { Time } from 'src/app/Utility/constants';
-import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
+import { msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { AlertService } from 'src/app/services/alert.service';
 import { LoadingService } from 'src/app/services/loading.service';
 import {
@@ -65,7 +65,6 @@ import {
 import { TruckDistributionService } from 'src/app/services/truck-distribution.service';
 import { getTaskIdentifier, TEUDA_GROUP_B } from './methods';
 import {
-  genericSearchingFunction,
   genericSearchingFunctionWithoutNullChecks,
   getOnlyDistinctValues,
 } from 'src/app/Utility/functions';
@@ -86,6 +85,10 @@ import { LikutScanService } from '@services/likut-scan.service';
 import { BarcodeService } from '@services/barcode.service';
 import { BottomPopupService } from '@services/bottom-popup.service';
 import { HttpErrorResponse } from '@angular/common/http';
+import {
+  DEFAULT_IDLE_TIME,
+  UserActivityService,
+} from 'src/app/shared/services/user-activity.service';
 
 type TruckMode = TruckLoadingPath | TruckDistributionPath;
 type LikutMode = LikutPath | 'likut-mekabel';
@@ -122,7 +125,8 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     private _style: AppStyleService,
     private dialog: MatDialog,
     public _receipts: ReceiptsService,
-    private _cc: CreditCardService
+    private _cc: CreditCardService,
+    private _userActivity: UserActivityService
   ) {}
 
   form = this._fb.nonNullable.group({
@@ -146,7 +150,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     this._likut.filterFormControl$,
   ]).pipe(
     map(([allTeudotNewRoute, filters]) => {
-      // console.log({ filters, allTeudotNewRoute });
       if (this._likut.isCheckerAgent || this._likut.isCheckerAgentAndCanEdit) {
         allTeudotNewRoute = allTeudotNewRoute.map((teuda) => ({
           ...teuda,
@@ -158,8 +161,7 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
       return allTeudotNewRoute.filter(
         (teuda) => filters.filter((filter) => teuda.filter?.includes(filter)).length
       );
-    }),
-    tap((list) => console.log('allTeudotNewRouteTeudotDisplayWithFitlers$', list))
+    })
   );
 
   allTruckLoadingTeudot: TruckLoadingMainSQL[] = [];
@@ -308,10 +310,14 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
       if (ls5 !== null) {
         this._ss.AllProductsFromLocalStorage = JSON.parse(decompress(ls5));
       }
-      // }
     }
 
     const updateTasks = interval(1000 * 60 * 5);
+
+    this._userActivity
+      .onIdle()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.handleUpdateTasks());
 
     if (this.isLikut) {
       this._likut.refreshAllAdminTypes();
@@ -1352,7 +1358,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
         this.allTeudotNewRouteTeudotDisplay$.next(
           values.filter((cl) => {
             return cl.totalRow;
-            // && clients[cl.clientid];
           })
         );
         return;
@@ -1360,8 +1365,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     }
 
     if (type === 'totalLikutNewRoute') {
-      // const filtered = values.filter(cl => cl.totalRow);
-      // // this.totalTasks$.next(filtered.length);
       const completedStatusArray = new Set();
       if (this._likut.isMelaketAgent) {
         completedStatusArray.add('2');
@@ -1371,7 +1374,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
       }
       this.allTeudotNewRouteTeudotDisplayWithFitlers$.pipe(take(1)).subscribe({
         next: (teudotDisplay) => {
-          // this.totalTasks$.next(teudotDisplay.length);
           this.totalTasksCompleted$.next(
             teudotDisplay.filter((likut) => completedStatusArray.has(likut.status)).length
           );
@@ -1596,7 +1598,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
   handleRefreshTruckLoadingSubjects(type: 'truckLoadingDisplay' | 'truckLoadingTotals') {
     const values = Object.entries(this.allTruckLoadingTeudotObject$.value).map(
       ([clientidWithComma, teudotObject]) => {
-        // clientid is docnum if LoadingAndDistribution_GroupByDocNum === '1'
         const innerValues = Object.values(teudotObject),
           clientid = clientidWithComma.split(',')[0],
           totalTeudot = innerValues.length,
@@ -1652,7 +1653,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
               const clientNameWithoutSpaces = client.clientName.replace(/\s/g, '').toLowerCase(),
                 clientidWitoutSpaces = client.clientId.replace(/\s/g, '').toLowerCase();
 
-              // V8 optimizes this if statement
               if (
                 typeof clientNameWithoutSpaces === 'string' &&
                 typeof clientidWitoutSpaces === 'string'
@@ -1686,7 +1686,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     }
 
     if (type === 'truckLoadingTotals') {
-      // this.totalTasks$.next(values.length);
       const completedStatusArray = new Set('1');
 
       this.totalTasksCompleted$.next(
@@ -2270,7 +2269,6 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
 
     if (this.isTruckLoading) page = 'truck-loading';
     if (this.isTruckDistribution) page = 'truck-distribution';
-    // if (this.isLikutMekabel) page = 'likut-mekabel';
 
     this.pageMode$.next(page);
   }
@@ -2305,5 +2303,3 @@ export class LikutClientsComponent implements OnInit, OnDestroy {
     e.stopPropagation();
   }
 }
-
-type Images = 'ImageName1' | 'ImageName2' | 'ImageName3' | 'ImageName4';

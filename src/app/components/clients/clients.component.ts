@@ -301,7 +301,15 @@ export class ClientsComponent implements OnInit, OnDestroy {
   readonly arrowDown = icons['arrow-down'];
 
   async ngOnInit() {
-    // deleted localStorage check for AllClients
+    if (
+      !this._storage.getAndParseFromStorage('AllClients', {
+        onlyCheckIfExist: true,
+      })
+    ) {
+      alert('אנא עדכן נתונים');
+      this.router.navigate(['home']);
+      return;
+    }
 
     if (this._ss.CompanyNum === null) {
       this._ss.CompanyNum = 1;
@@ -492,7 +500,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
       return;
     }
     this.AllClientsSearch = clientData;
-    console.log(this.AllClientsSearch[0]);
 
     if (this.AllClientsSearch?.length && this._user.isAdmin$.value) {
       this.canFilterByOriginalAgent = 'OrgAgent' in this.AllClientsSearch[0];

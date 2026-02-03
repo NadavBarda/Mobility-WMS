@@ -1,20 +1,11 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
 import { Component, ElementRef, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
-import { MatSelect, MatSelectChange } from '@angular/material/select';
+import { MatSelect } from '@angular/material/select';
 import { Router } from '@angular/router';
-import {
-  LikutUsers,
-  LikutMainSQL,
-  LikutConcentratedLine,
-  LikutSubSQL,
-  LikutStatus,
-  LikutMainVeterinarySQL,
-} from '@interfaces/likut';
-import { ResponseFromExpress } from '@interfaces/SQL-interfaces';
+import { LikutUsers, LikutMainSQL, LikutSubSQL, LikutMainVeterinarySQL } from '@interfaces/likut';
+
 import { AllClients } from '@interfaces/SQL-morning-responses';
 import {
-  TruckDistributionNotFulfilled,
   TruckDistributionPODSupplied,
   TruckDistributionManageReturnResponse,
   TruckDistributionSubSQL,
@@ -24,22 +15,14 @@ import {
   TruckLoadingUsers,
   TruckLoadingMainSQL,
 } from '@interfaces/truck-loading';
-import { AlertService } from '@services/alert.service';
-import { BottomPopupService } from '@services/bottom-popup.service';
+
 import { ExcelDataService } from '@services/excel-data.service';
 import { LikutService } from '@services/likut.service';
 import { LoadingService } from '@services/loading.service';
-import { StorageService } from '@services/storage.service';
 import { StoreService } from '@services/store.service';
 import { TextService } from '@services/text.service';
-import { TruckDistributionService } from '@services/truck-distribution.service';
-import { TruckLoadingService } from '@services/truck-loading.service';
 import { UtilService } from '@services/util.service';
-import { Time } from '@utils/constants';
-import {
-  genericSearchingFunctionWithoutNullChecks,
-  genericSearchingFunction,
-} from '@utils/functions';
+import { genericSearchingFunctionWithoutNullChecks } from '@utils/functions';
 import { decompress } from 'lz-string';
 import {
   Subject,
@@ -47,18 +30,15 @@ import {
   combineLatest,
   startWith,
   map,
-  shareReplay,
-  fromEvent,
-  takeUntil,
   of,
-  delay,
   switchMap,
   Observable,
   throwError,
   from,
   catchError,
+  takeUntil,
 } from 'rxjs';
-import { environment } from 'src/environments/environment';
+import { UserActivityService } from '../../shared/services/user-activity.service';
 
 type LikutMainVeterinarySQLDisplay = LikutMainVeterinarySQL & {
   displayPrint: boolean;
@@ -81,10 +61,7 @@ export class LikutManageVeterinaryReportComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private fb = inject(FormBuilder);
   private _loading = inject(LoadingService);
-  private _bottomPopup = inject(BottomPopupService);
-  private _storage = inject(StorageService);
-  private _alert = inject(AlertService);
-  private http = inject(HttpClient);
+  private _userActivity = inject(UserActivityService);
   constructor() {}
 
   minDate = new Date();
@@ -93,7 +70,6 @@ export class LikutManageVeterinaryReportComponent implements OnInit, OnDestroy {
   clientName: string;
   subHistory: [] = [];
   allSubHistory: any[] = [];
-  // openedLikutNewRoute$ = new BehaviorSubject<{ main: LikutMainSQL; sub: LikutSubSQL[] }>(undefined);
 
   form = this.fb.nonNullable.group({
     FromDate: ['', Validators.required],
@@ -240,6 +216,13 @@ export class LikutManageVeterinaryReportComponent implements OnInit, OnDestroy {
     window.scrollTo(0, 0);
 
     await this.updateTasks();
+
+    this._userActivity
+      .onIdle()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.updateTasks();
+      });
 
     setTimeout(() => {
       const [header, filterRow] = document.querySelectorAll('header, .filter-row');
