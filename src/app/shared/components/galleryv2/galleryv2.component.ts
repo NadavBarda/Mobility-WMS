@@ -12,14 +12,7 @@ import { CommonModule } from '@angular/common';
 import PhotoSwipeLightbox from 'photoswipe/lightbox';
 import PhotoSwipe from 'photoswipe';
 import { StoreService } from '../../../services/store.service';
-
-export interface GalleryImage {
-  src: string;
-  thumb: string;
-  alt: string;
-  width?: number;
-  height?: number;
-}
+import { GalleryImage } from '@interfaces/gallery';
 
 @Component({
   selector: 'app-galleryv2',
@@ -91,7 +84,9 @@ export class Galleryv2Component implements OnInit, OnDestroy, OnChanges {
     const custServer = this.storeService.CustomerInformation.CustServer;
 
     const fileNameWithExt = image.src.split('/').pop();
-    const fileName = fileNameWithExt.split('.')[0];
+    const lastDotIndex = fileNameWithExt.lastIndexOf('.');
+    const fileName =
+      lastDotIndex !== -1 ? fileNameWithExt.substring(0, lastDotIndex) : fileNameWithExt;
     this.storeService.checkIfImageExistInServer(fileName).subscribe((res: any) => {
       if (res?.file) {
         const url = custServer + '/mobil/download-image/' + encodeURIComponent(res.file);
