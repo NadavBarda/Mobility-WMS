@@ -10,11 +10,6 @@ type ObligoCheckOptions = {
   addToCalculation?: number;
 };
 
-interface DBClient {
-  id: string;
-  data: Client;
-}
-
 const CLIENT_STORE_KEY = 'clientStore';
 
 @Injectable({

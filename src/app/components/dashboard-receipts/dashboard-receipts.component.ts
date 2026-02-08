@@ -4,10 +4,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, Validators } from '@angular/forms';
 import { decompress } from 'lz-string';
 
-import { distinctUntilChanged, Subject, takeUntil } from 'rxjs';
+import { distinctUntilChanged, firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { ReceiptsService } from 'src/app/services/receipts.service';
 import { AllClients } from 'src/app/Interfaces/SQL-morning-responses';
 import { NewReceiptBodyWithClientName, TReceiptSQLResponse } from '@interfaces/new-receipt-body';
+import { ClientService } from '@services/client.service';
 
 @Component({
   selector: 'app-dashboard-receipts',
@@ -20,6 +21,7 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
   private acr = inject(ActivatedRoute);
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private _clients = inject(ClientService);
   constructor() {}
 
   minDate = new Date();
@@ -92,7 +94,7 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
 
   selectedReceipt: (TReceiptSQLResponse & { hasPicture: string })[];
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     this._ss.OneClientInfoDebt = null;
 
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -125,11 +127,13 @@ export class DashboardReceiptsComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const clients = localStorage.getItem('AllClients');
+    // const clients = localStorage.getItem('AllClients');
 
-    if (clients) {
-      this.allClients = JSON.parse(decompress(clients));
-    }
+    // if (clients) {
+    //   this.allClients = JSON.parse(decompress(clients));
+    // }
+
+    this.allClients = await firstValueFrom(this._clients.getAllClientsFromDB());
 
     this._receipts.refreshReceiptsParameters();
 
