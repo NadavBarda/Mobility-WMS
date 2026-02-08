@@ -13,6 +13,9 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DOCUMENT } from '@angular/common';
 import { decompress } from 'lz-string';
 import { TextService } from 'src/app/services/text.service';
+import { DohmechiraService } from 'src/app/services/dohmechira.service';
+import { ClientService } from 'src/app/services/client.service';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-dohmechira',
@@ -23,6 +26,8 @@ export class DohmechiraComponent implements OnInit {
   _ss = inject(StoreService);
   _text = inject(TextService);
   private _fb = inject(FormBuilder);
+  private _dohmechiraService = inject(DohmechiraService);
+  private _clientService = inject(ClientService);
 
   constructor() {}
 
@@ -66,7 +71,7 @@ export class DohmechiraComponent implements OnInit {
 
   history = history;
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
     window.scrollTo(0, 0);
 
     //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
@@ -86,10 +91,13 @@ export class DohmechiraComponent implements OnInit {
     this.AllProductsSearch = decompress(localStorage.getItem('AllProducts'));
     this.AllProductsSearch = JSON.parse(this.AllProductsSearch);
 
+    const clientRes = await firstValueFrom(this._clientService.getAllClientsFromDB());
+    console.log(clientRes);
+
+    // const clientRes = JSON.parse(decompress(localStorage.getItem('AllClients')));
+
     if (!this._ss.valueAddedTax) {
-      this._ss.valueAddedTax = JSON.parse(
-        decompress(localStorage.getItem('AllClients'))
-      )[0].CustVat;
+      this._ss.valueAddedTax = clientRes[0].CustVat;
     }
 
     this.AllProductsSearch.forEach((product) => {
@@ -104,10 +112,10 @@ export class DohmechiraComponent implements OnInit {
       product.present = { icon: true, showContent: false };
     });
 
-    this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
-    this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
+    this.AllClientsSearch = clientRes;
 
     this.AllClients = this.AllClientsSearch;
+    console.log(this.AllClients[1]);
 
     this.longestClientId = Math.max(
       this.longestClientId,
@@ -340,74 +348,13 @@ export class DohmechiraComponent implements OnInit {
   }
 
   public SearchClient() {
-    window.scrollTo(0, 0);
-    this.AllClients = [];
+    const value = this.form.controls.ClientSearch.value;
+    if (value === null) {
+      return;
+    }
 
     window.scrollTo(0, 0);
-
-    if (
-      this.form.controls.ClientSearch.value === '' ||
-      this.form.controls.ClientSearch.value.length === 0
-    ) {
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        if (this.AllClients.length < 100) {
-          this.AllClients.push(this.AllClientsSearch[x]);
-        }
-      }
-    }
-    if (this.form.controls.ClientSearch.value.length === 1) {
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        if (
-          this.AllClientsSearch[x].Client_Name.toString().slice(0, 1) ===
-            this.form.controls.ClientSearch.value.toString().slice(0, 1) ||
-          this.AllClientsSearch[x].ClientId.toString().slice(0, 1) ===
-            this.form.controls.ClientSearch.value.toString().slice(0, 1)
-        ) {
-          this.AllClients.push(this.AllClientsSearch[x]);
-        }
-      }
-    }
-    if (this.form.controls.ClientSearch.value.length === 2) {
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        if (
-          this.AllClientsSearch[x].Client_Name.toString().slice(0, 2) ===
-            this.form.controls.ClientSearch.value.toString().slice(0, 2) ||
-          this.AllClientsSearch[x].ClientId.toString().slice(0, 2) ===
-            this.form.controls.ClientSearch.value.toString().slice(0, 2)
-        ) {
-          this.AllClients.push(this.AllClientsSearch[x]);
-        }
-      }
-    }
-    if (this.form.controls.ClientSearch.value.length > 2) {
-      for (let x = 0; x < this.AllClientsSearch.length; x++) {
-        for (let z = 0; z < 50; z++) {
-          if (
-            this.AllClientsSearch[x].Client_Name.toString().slice(
-              z,
-              this.form.controls.ClientSearch.value.length + z
-            ) ===
-              this.form.controls.ClientSearch.value
-                .toString()
-                .slice(0, this.form.controls.ClientSearch.value.length) ||
-            this.AllClientsSearch[x].ClientId.toString().slice(
-              z,
-              this.form.controls.ClientSearch.value.length + z
-            ) ===
-              this.form.controls.ClientSearch.value
-                .toString()
-                .slice(0, this.form.controls.ClientSearch.value.length)
-          ) {
-            let data = this.AllClients.find(
-              (ob) => ob.ClientId === this.AllClientsSearch[x].ClientId
-            );
-            if (data === undefined) {
-              this.AllClients.push(this.AllClientsSearch[x]);
-            }
-          }
-        }
-      }
-    }
+    this.AllClients = this._dohmechiraService.searchClients(value, this.AllClientsSearch);
   }
   public ClearProductsSearch() {
     window.scrollTo(0, 0);
@@ -432,103 +379,13 @@ export class DohmechiraComponent implements OnInit {
   }
 
   public SearchProducts() {
-    if (this.form.controls.ProductSearch.value === null) {
-    } else {
-      window.scrollTo(0, 0);
-
-      this.AllProducts = [];
-
-      if (
-        this.form.controls.ProductSearch.value === '' ||
-        this.form.controls.ProductSearch.value.length === 0
-      ) {
-        for (let x = 0; x < this.AllProductsSearch.length; x++) {
-          this.AllProducts.push(this.AllProductsSearch[x]);
-          if (this.AllProducts.length === 100) {
-            break;
-          }
-        }
-      }
-      if (this.form.controls.ProductSearch.value.length === 1) {
-        for (let x = 0; x < this.AllProductsSearch.length; x++) {
-          if (
-            this.AllProductsSearch[x].Product_Name.toString().slice(0, 1) ===
-              this.form.controls.ProductSearch.value.toString().slice(0, 1) ||
-            this.AllProductsSearch[x].ProductId.toString().slice(0, 1) ===
-              this.form.controls.ProductSearch.value.toString().slice(0, 1) ||
-            this.AllProductsSearch[x].ItemExtra1.toString().slice(0, 1) ===
-              this.form.controls.ProductSearch.value.toString().slice(0, 1)
-          ) {
-            this.AllProducts.push(this.AllProductsSearch[x]);
-            if (this.AllProducts.length === 100) {
-              break;
-            }
-          }
-        }
-      }
-      if (this.form.controls.ProductSearch.value.length === 2) {
-        for (let x = 0; x < this.AllProductsSearch.length; x++) {
-          if (
-            this.AllProductsSearch[x].Product_Name.toString().slice(0, 2) ===
-              this.form.controls.ProductSearch.value.toString().slice(0, 2) ||
-            this.AllProductsSearch[x].ProductId.toString().slice(0, 2) ===
-              this.form.controls.ProductSearch.value.toString().slice(0, 2) ||
-            this.AllProductsSearch[x].ItemExtra1.toString().slice(0, 2) ===
-              this.form.controls.ProductSearch.value.toString().slice(0, 2)
-          ) {
-            this.AllProducts.push(this.AllProductsSearch[x]);
-            if (this.AllProducts.length === 100) {
-              break;
-            }
-          }
-        }
-      }
-      if (this.form.controls.ProductSearch.value.length > 2) {
-        for (let x = 0; x < this.AllProductsSearch.length; x++) {
-          for (let z = 0; z < 50; z++) {
-            if (
-              this.AllProductsSearch[x].Product_Name.toString().slice(
-                z,
-                this.form.controls.ProductSearch.value.length + z
-              ) ===
-                this.form.controls.ProductSearch.value
-                  .toString()
-                  .slice(0, this.form.controls.ProductSearch.value.length) ||
-              this.AllProductsSearch[x].ProductId.toString().slice(
-                z,
-                this.form.controls.ProductSearch.value.length + z
-              ) ===
-                this.form.controls.ProductSearch.value
-                  .toString()
-                  .slice(0, this.form.controls.ProductSearch.value.length) ||
-              this.AllProductsSearch[x].ItemBarcode.toString().slice(
-                z,
-                this.form.controls.ProductSearch.value.length + z
-              ) ===
-                this.form.controls.ProductSearch.value
-                  .toString()
-                  .slice(0, this.form.controls.ProductSearch.value.length) ||
-              this.AllProductsSearch[x].ItemExtra1.toString().slice(
-                z,
-                this.form.controls.ProductSearch.value.length + z
-              ) ===
-                this.form.controls.ProductSearch.value
-                  .toString()
-                  .slice(0, this.form.controls.ProductSearch.value.length)
-            ) {
-              let data = this.AllProducts.find(
-                (ob) => ob.ProductId === this.AllProductsSearch[x].ProductId
-              );
-              if (data === undefined) {
-                this.AllProducts.push(this.AllProductsSearch[x]);
-              }
-            }
-          }
-        }
-      }
-      if (this.AllProducts.length === 0) {
-      }
+    const value = this.form.controls.ProductSearch.value;
+    if (value === null) {
+      return;
     }
+
+    window.scrollTo(0, 0);
+    this.AllProducts = this._dohmechiraService.searchProducts(value, this.AllProductsSearch);
   }
 
   @ViewChild('teudotTableNames') rightSideOfTeudaProducts: ElementRef<HTMLTableCellElement>;
@@ -573,7 +430,6 @@ export class DohmechiraComponent implements OnInit {
         this.errorLoadingTeuda = false;
       },
       error: (err) => {
-        // this.LoadingSeeTeuda = false;
         this.errorLoadingTeuda = true;
       },
     });

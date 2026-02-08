@@ -27,12 +27,12 @@ export class DohotService {
     localStorage.setItem('dohotLekohotHovotStyle', this.dohotLekohotHovotStyle);
   }
 
-  public initClient() {
-    const ls = localStorage.getItem('AllClients');
-    if (!ls) return null;
-    const allClients = JSON.parse(decompress(ls)) as Client[];
-    return allClients.find((client) => client.ClientId === this.storeService.AgentIdConnected);
-  }
+  // public initClient() {
+  //   const ls = localStorage.getItem('AllClients');
+  //   if (!ls) return null;
+  //   const allClients = JSON.parse(decompress(ls)) as Client[];
+  //   return allClients.find((client) => client.ClientId === this.storeService.AgentIdConnected);
+  // }
 
   public async initClientFromDB() {
     return await firstValueFrom(

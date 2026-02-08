@@ -6,7 +6,7 @@ export const dbConfig: DBConfig = {
   objectStoresMeta: [
     {
       store: 'clientStore',
-      storeConfig: { keyPath: 'id', autoIncrement: false },
+      storeConfig: { keyPath: 'ClientId', autoIncrement: false },
       storeSchema: [],
     },
     {

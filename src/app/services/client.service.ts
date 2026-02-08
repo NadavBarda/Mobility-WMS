@@ -12,11 +12,10 @@ type ObligoCheckOptions = {
 
 interface DBClient {
   id: string;
-  data: Client | Client[];
+  data: Client;
 }
 
 const CLIENT_STORE_KEY = 'clientStore';
-const ALL_CLIENTS_KEY = 'all_clients';
 
 @Injectable({
   providedIn: 'root',
@@ -54,11 +53,7 @@ export class ClientService {
   async setClientsInDB(clients: Client[]) {
     try {
       await lastValueFrom(this.dbService.clear(CLIENT_STORE_KEY));
-      const uniqueClients = clients.map((c) => ({ id: c.ClientId, data: c }));
-      await lastValueFrom(
-        this.dbService.add(CLIENT_STORE_KEY, { id: ALL_CLIENTS_KEY, data: uniqueClients })
-      );
-      await lastValueFrom(this.dbService.bulkAdd(CLIENT_STORE_KEY, uniqueClients));
+      await lastValueFrom(this.dbService.bulkAdd(CLIENT_STORE_KEY, clients));
       return true;
     } catch (error) {
       console.error('Database error:', error);
@@ -67,14 +62,10 @@ export class ClientService {
   }
 
   getAllClientsFromDB() {
-    return this.dbService
-      .getByKey<{ id: number; data: Client[] }>(CLIENT_STORE_KEY, ALL_CLIENTS_KEY)
-      .pipe(map((result) => result?.data ?? []));
+    return this.dbService.getAll<Client>(CLIENT_STORE_KEY);
   }
 
   getClientFromDB(id: string) {
-    return this.dbService
-      .getByKey<DBClient>(CLIENT_STORE_KEY, id)
-      .pipe(map((result) => (result?.data as Client) ?? null));
+    return this.dbService.getByKey<Client>(CLIENT_STORE_KEY, id);
   }
 }
