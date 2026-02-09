@@ -4,10 +4,9 @@ import { Router } from '@angular/router';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { decompress } from 'lz-string';
 import {
-  async,
   BehaviorSubject,
   combineLatest,
-  interval,
+  firstValueFrom,
   map,
   Observable,
   of,
@@ -58,11 +57,10 @@ import { DoctypeService } from 'src/app/services/doctype.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { MustIncludeProductsService } from 'src/app/services/must-include-products.service';
 import { LOGO_TO_DISPLAY } from 'src/startup';
-import { MsgType, msgTypeTypes } from 'src/app/Interfaces/alerts';
+import { msgTypeTypes } from 'src/app/Interfaces/alerts';
 import { ClientService } from 'src/app/services/client.service';
 import { DailyOrder } from 'src/app/Interfaces/order';
-import { environment } from 'src/environments/environment';
-import { FormattedLog } from 'src/app/Utility/FormattedConsole';
+
 import { LoadingService } from 'src/app/services/loading.service';
 import { SignatureComponent } from './signature/signature.component';
 import {
@@ -96,7 +94,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
   _receipts = inject(ReceiptsService);
   _products = inject(ProductsService);
 
-  private _client = inject(ClientService);
+  private clientService = inject(ClientService);
   private _docMin = inject(DocMinTeudaService);
   private router = inject(Router);
   private fb = inject(FormBuilder);
@@ -107,6 +105,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
   private _mustIncludeProducts = inject(MustIncludeProductsService);
   private _loading = inject(LoadingService);
   private _imageUpload = inject(ImageUploadService);
+
   constructor(private http: HttpClient) {}
 
   AllOrder = [];
@@ -403,18 +402,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
     this.Admin = localStorage.getItem('Admin');
     console.log(this.Admin);
 
-    //  if (navigator.geolocation) {
-    //       navigator.geolocation.getCurrentPosition((position)=>{
-    //         this.long =  "" + position.coords.longitude + "";
-    //         this.alt ="" + position.coords.latitude + "";
-    //         console.log( position.coords.longitude);
-    //         console.log( position.coords.latitude);
-
-    //       });
-    //   } else {
-    //      console.log("No support for geolocation")
-    //   }
-
     if (
       this._b2b.isB2BAgentAndNoDiscountsAndDates$.value &&
       !this._b2b.isB2BAgentAndNoDiscountsAndDatesWithoutAlertWhenEnter$.value
@@ -648,8 +635,8 @@ export class TeudaComponent implements OnInit, OnDestroy {
       }
     }
 
-    this.AllClientsHelp = decompress(localStorage.getItem('AllClients'));
-    this.AllClientsHelp = JSON.parse(this.AllClientsHelp);
+    // this.AllClientsHelp = JSON.parse(decompress(localStorage.getItem('AllClients')));
+    this.AllClientsHelp = firstValueFrom(this.clientService.getAllClientsFromDB());
 
     for (let x = 0; x < this.AllClientsHelp.length; x++) {
       if (this._ss.OneClientInfo.company === this.AllClientsHelp[x].company) {
@@ -1602,16 +1589,13 @@ export class TeudaComponent implements OnInit, OnDestroy {
     const alertObligoWarning = options.alertObligoWarning ?? false;
 
     if (this._ss.DocType === 74 || this._ss.DocType === 7) {
-      //מה קורה בתוך ההתניה
     } else {
-      // CustOpenDebt + CustOpenChecks + sumallorder < CustMaxCredit || blockcustobligo ?
       if (
-        this._client.canPassObligoCheck({
+        this.clientService.canPassObligoCheck({
           addToCalculation:
             this.CustDiscountShowVat || this.TotalSumOAllOrderPlusVat || this.TotalSumOAllOrder,
         })
       ) {
-        // if (this._client.canPassObligoCheck({ addToCalculation: this.TotalSumOAllOrder })) {
       } else {
         if (
           this._ss.OneClientInfo.BCO === 1 &&
@@ -1829,16 +1813,7 @@ export class TeudaComponent implements OnInit, OnDestroy {
   }
 
   YehidotInput(product) {
-    const {
-      Stock,
-      ProductId,
-      ItemPack,
-      qt,
-      BS,
-      TeudaQuantity,
-      TeudaPackQuantity,
-      TeudaBonusQuantity,
-    } = product;
+    const { Stock, ProductId, ItemPack, qt, BS } = product;
     if ((qt === 1 || qt === 2) && !this.shouldOverrideAgentProductQuantities) {
       return;
     }
@@ -2592,18 +2567,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
             this.clearLocalStorageOfOrder();
 
-            // if (this.form.controls['Email'].value.length > 5) {
-            // 	this._ss
-            // 		.Email({
-            // 			Email: this.form.controls['Email'].value,
-            // 			TeudaNum: this.NewCart,
-            // 			Total: this.TotalSumOAllOrder,
-            // 			Teuda: JSON.stringify(this.AllOrder),
-            // 			CompanyName: this._ss.CustomerInformation.CustName,
-            // 		})
-            // 		.subscribe(res => {});
-            // }
-
             this.BackArrowPop = true;
             this.OrderGood = true;
             this._ss.OrderInProcess = false;
@@ -2641,7 +2604,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
           this._ss.canLeaveTeudaPage = true;
 
           this.isBusyPreparingAndSendingRequest = false;
-          // localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder.map(ord => ({...ord, failed:true}))));
           if (this.isVanSaleOrder) {
             setTimeout(() => {
               this.router.navigate(['clients'], { replaceUrl: true });
@@ -2764,8 +2726,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
               this.router.navigate(['clients'], { replaceUrl: true });
             }, 3000);
           }
-
-          // localStorage.setItem('AllOrder' + this._ss.OneClientInfo.ClientId + this._ss.DocType + this._ss.OneClientInfo.company, JSON.stringify(this.AllOrder.map(ord => ({...ord, failed:true}))));
         }
       );
     }
@@ -3828,18 +3788,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
 
         this.clearLocalStorageOfOrder();
 
-        // if (this.form.controls['Email'].value.length > 5) {
-        // 	this._ss
-        // 		.Email({
-        // 			Email: this.form.controls['Email'].value,
-        // 			TeudaNum: this.NewCart,
-        // 			Total: this.TotalSumOAllOrder,
-        // 			Teuda: JSON.stringify(this.AllOrder),
-        // 			CompanyName: this._ss.CustomerInformation.CustName,
-        // 		})
-        // 		.subscribe(res => {});
-        // }
-
         this.BackArrowPop = true;
         this.OrderGood = true;
         this._ss.OrderInProcess = false;
@@ -3873,23 +3821,6 @@ export class TeudaComponent implements OnInit, OnDestroy {
   resolveIfDocIsOfReturnsType(doc: string | number = this._ss.DocType): boolean {
     return this._doctypes.isDoctypeOfTypeReturnOrRefund(doc);
   }
-
-  // handleDocTypeShrionIsShrion() {
-  // 	if (!this._ss.DocTypeShrion || ![2, 3, 7].includes(this._ss.DocTypeShrion)) return;
-
-  // 	const openPricesAndDiscounts = this._ss.DocTypeShrion === 2 || this._ss.DocTypeShrion === 3;
-  // 	const onlyWorkInSinglesAndBlockPacks = this._ss.DocTypeShrion === 7;
-
-  // 	if (this._ss.DocTypeShrion === 3) {
-  // 		this._ss.CheckMinPrice = 1;
-  // 	}
-
-  // 	if (onlyWorkInSinglesAndBlockPacks) {
-  // 		this.hideSingles = false;
-  // 		this.hidePacks = true;
-  // 		this._ss.SeeArizot = false;
-  // 	}
-  // }
 }
 
 type Images = 'image1' | 'image2' | 'image3' | 'image4';

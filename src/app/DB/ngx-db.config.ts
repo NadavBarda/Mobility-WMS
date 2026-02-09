@@ -2,7 +2,7 @@ import { DBConfig } from 'ngx-indexed-db';
 
 export const dbConfig: DBConfig = {
   name: 'MobilityDB',
-  version: 6,
+  version: 8,
   objectStoresMeta: [
     {
       store: 'clientStore',

@@ -260,16 +260,11 @@ export class TruckDistributionDriversComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this._truckDistribution.clientsService.getAllClientsFromDB().subscribe({
-      next: (clients) => {
-        this.AllClientsFull$.next(clients);
-        console.log('from indexDb');
-      },
-      error: () => {
-        this.AllClientsFull$.next(JSON.parse(decompress(localStorage.getItem('AllClients'))));
-        console.log('from local storage');
-      },
+    this._truckDistribution.clientsService.getAllClientsFromDB().subscribe((clients) => {
+      this.AllClientsFull$.next(clients);
     });
+
+    //     this.AllClientsFull$.next(JSON.parse(decompress(localStorage.getItem('AllClients'))));
   }
 
   getInitialData() {
