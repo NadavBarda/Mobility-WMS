@@ -1,4 +1,29 @@
-<p>assign-driver works!</p>
+<div class="assign-driver-container">
+  <app-assign-driver-header [control]="searchControl" title="שיוך משימות הפצה">
+  </app-assign-driver-header>
 
-<div *ngIf="loading$ | async">Loading...</div>
-<div *ngIf="!(loading$ | async)">Not Loading...</div>
+  <div class="content-body">
+    <div *ngIf="loading$ | async" class="loading-state">
+      <div class="spinner"></div>
+      <span>טוען משימות...</span>
+    </div>
+
+    <button
+      mat-raised-button
+      color="primary"
+      *ngIf="selectedDocIds.length > 0"
+      (click)="openAssignDriverDialog()"
+    >
+      שיוך לנהג ({{ driverButtonLabel$ | async }})
+    </button>
+
+    <div class="table-card" *ngIf="!(loading$ | async)">
+      <app-tabulator-table
+        [tableData]="(filteredAssignments$ | async) || []"
+        [columnNames]="columnNames"
+        [selectable]="true"
+        (rowSelectionChanged)="onRowSelectionChanged($event)"
+      ></app-tabulator-table>
+    </div>
+  </div>
+</div>
