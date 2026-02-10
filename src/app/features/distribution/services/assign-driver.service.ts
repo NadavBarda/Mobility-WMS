@@ -6,9 +6,8 @@ import {
 } from '@interfaces/truck-distribution';
 import { RecordsetResponse } from '@interfaces/recordset-response';
 import { HttpService } from 'src/app/shared/services/http.service';
-import { BehaviorSubject, Observable, catchError, of, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, catchError, of } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
-import { tap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
