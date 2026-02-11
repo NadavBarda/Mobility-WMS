@@ -11,7 +11,7 @@
     <button
       mat-raised-button
       color="primary"
-      *ngIf="selectedDocIds.length > 0"
+      *ngIf="(selectedDocIds$ | async).length > 0"
       (click)="openAssignDriverDialog()"
     >
       שיוך לנהג ({{ driverButtonLabel$ | async }})

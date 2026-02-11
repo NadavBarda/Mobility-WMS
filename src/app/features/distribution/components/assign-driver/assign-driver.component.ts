@@ -45,12 +45,12 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
 
   // Local UI State
   searchControl = new FormControl<string>('', { nonNullable: true });
-  selectedDocIds: string[] = [];
 
   // Service Data
   loading$ = this.assignDriverService.loading$;
   assignments$ = this.assignDriverService.assignments$;
   selectedDriver$ = this.assignDriverService.selectedDriver$;
+  selectedDocIds$ = this.assignDriverService.selectedDocIds$;
 
   // Derived State
   filteredAssignments$!: Observable<TruckDistributionMainSQL[]>;
@@ -71,16 +71,19 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.assignDriverService.clearSelection();
     this.destroy$.next();
     this.destroy$.complete();
   }
 
   onRowSelectionChanged(selectedRows: TruckDistributionMainSQL[]): void {
-    this.selectedDocIds = selectedRows.map((row) => row.DocID.toString());
+    const ids = selectedRows.map((row) => row.DocID.toString());
+    this.assignDriverService.setSelectedDocIds(ids);
   }
 
   openAssignDriverDialog(): void {
-    if (this.selectedDocIds.length === 0) return;
+    const selectedCount = this.assignDriverService.getSelectedCount();
+    if (selectedCount === 0) return;
 
     const dialogRef = this.dialog.open(AssignDriverDialogComponent, {
       width: '400px',
@@ -96,7 +99,6 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
         }
         this.assignDriverService.setSelectedDriver(selectedDriver);
         console.log('Selected Driver:', selectedDriver);
-        console.log('For Documents:', this.selectedDocIds);
         // Logic to save assignment can be triggered here or in the service
       });
   }

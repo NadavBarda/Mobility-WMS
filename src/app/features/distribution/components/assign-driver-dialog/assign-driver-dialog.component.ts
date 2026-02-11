@@ -1,6 +1,6 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatListModule } from '@angular/material/list';
 import { AssignDriverService } from '../../services/assign-driver.service';
@@ -18,6 +18,11 @@ import { TruckDistributionUsers } from '@interfaces/truck-distribution';
         overflow-y: auto;
         min-width: 300px;
       }
+      .selection-count {
+        margin-bottom: 12px;
+        color: #666;
+        font-size: 14px;
+      }
     `,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,6 +33,7 @@ export class AssignDriverDialogComponent {
 
   drivers$ = this.assignDriverService.drivers$;
   selectedDrivers: TruckDistributionUsers[] = [];
+  selectedCount = this.assignDriverService.getSelectedCount();
 
   onSelectionChange(options: any): void {
     this.selectedDrivers = options.map((o: any) => o.value);

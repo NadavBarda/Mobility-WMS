@@ -1,5 +1,8 @@
 <h2 mat-dialog-title>בחר נהג</h2>
 <mat-dialog-content>
+  <div class="selection-count">
+    סה"כ הזמנות שנבחרו: <strong>{{ selectedCount }}</strong>
+  </div>
   <div class="driver-list-container">
     <mat-selection-list
       #driversList

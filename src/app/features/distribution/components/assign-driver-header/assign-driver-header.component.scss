@@ -3,7 +3,7 @@
 .page-header {
   background-color: var(--main-color, #f65944);
   color: white;
-  padding: 1.5rem 2rem;
+  padding: 1.5rem 80px 1.5rem 2rem;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 
   .header-content {
@@ -12,6 +12,12 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+
+    app-side-bar {
+      position: absolute;
+      width: 0;
+      height: 0;
+    }
 
     h1 {
       margin: 0;
