@@ -10,6 +10,14 @@ import {
 } from '@interfaces/truck-distribution';
 import { RecordsetResponse } from '@interfaces/recordset-response';
 import { HttpService } from 'src/app/shared/services/http.service';
+import { combineLatest } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+export interface FilterCriteria {
+  term: string;
+  lines: string[];
+  dateRange: { start: Date | null; end: Date | null };
+}
 
 @Injectable({
   providedIn: 'root',
@@ -25,11 +33,23 @@ export class AssignDriverService {
   private _selectedDriver = new BehaviorSubject<TruckDistributionUsers | null>(null);
   private _selectedDocIds = new BehaviorSubject<string[]>([]);
 
+  private _filterCriteria$ = new BehaviorSubject<FilterCriteria>({
+    term: '',
+    lines: [],
+    dateRange: { start: null, end: null },
+  });
+
   public readonly assignments$ = this._assignments.asObservable();
   public readonly drivers$ = this._drivers.asObservable();
   public readonly deliveryLines$ = this._deliveryLines.asObservable();
   public readonly selectedDriver$ = this._selectedDriver.asObservable();
   public readonly selectedDocIds$ = this._selectedDocIds.asObservable();
+  public readonly filterCriteria$ = this._filterCriteria$.asObservable();
+
+  public readonly filteredAssignments$ = combineLatest([
+    this.assignments$,
+    this.filterCriteria$,
+  ]).pipe(map(([assignments, criteria]) => this.applyFilters(assignments, criteria)));
 
   private baseUrl = '/mobil/truck-distribution';
 
@@ -65,7 +85,7 @@ export class AssignDriverService {
       .pipe(first())
       .subscribe(({ recordset }) => {
         const filtered = (recordset || []).filter(
-          (item) => item.PODStatus === '0' && item.AssignTo === null
+          (item) => item.PODStatus !== '1' && item.AssignTo === null
         );
         this._assignments.next(filtered);
       });
@@ -99,6 +119,51 @@ export class AssignDriverService {
 
   getSelectedCount(): number {
     return this._selectedDocIds.value.length;
+  }
+
+  updateFilters(newCriteria: Partial<FilterCriteria>): void {
+    this._filterCriteria$.next({ ...this._filterCriteria$.value, ...newCriteria });
+  }
+
+  private applyFilters(
+    assignments: TruckDistributionMainSQL[],
+    criteria: FilterCriteria
+  ): TruckDistributionMainSQL[] {
+    let filtered = assignments;
+
+    // Filter by Date Range
+    if (criteria.dateRange.start && criteria.dateRange.end) {
+      const start = criteria.dateRange.start;
+      const end = criteria.dateRange.end;
+      // Set end date to end of day to include assignments on that day
+      const endOfDay = new Date(end);
+      endOfDay.setHours(23, 59, 59, 999);
+
+      filtered = filtered.filter((row) => {
+        if (!row.PODDate) return false;
+        const loadDate = new Date(row.PODDate);
+        return loadDate >= start && loadDate <= endOfDay;
+      });
+    }
+
+    // Filter by Delivery Lines (Haluka)
+    if (criteria.lines.length > 0) {
+      filtered = filtered.filter((row) =>
+        row.Haluka ? criteria.lines.includes(row.Haluka.toString()) : false
+      );
+    }
+
+    // Filter by Search Term
+    const searchTerm = criteria.term.toLowerCase();
+    if (searchTerm) {
+      filtered = filtered.filter(
+        (row) =>
+          row.DocNum?.toString().toLowerCase().includes(searchTerm) ||
+          row.ClientID?.toString().toLowerCase().includes(searchTerm)
+      );
+    }
+
+    return filtered;
   }
 
   // --- Error Handling ---

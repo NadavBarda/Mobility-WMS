@@ -7,9 +7,10 @@ import {
   OnDestroy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormControl } from '@angular/forms';
+import { ReactiveFormsModule, FormControl, FormGroup } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { AssignDriverService } from '../../services/assign-driver.service';
 import { TabulatorTableComponent } from 'src/app/shared/components/tabulator-table/tabulator-table.component';
 import { ASSIGN_DRIVER_COLUMNS } from './assign-driver.config';
@@ -17,6 +18,7 @@ import { TruckDistributionMainSQL, TruckDistributionUsers } from '@interfaces/tr
 
 import { AssignDriverHeaderComponent } from '../assign-driver-header/assign-driver-header.component';
 import { AssignDriverDialogComponent } from '../assign-driver-dialog/assign-driver-dialog.component';
+import { AssignDriverFiltersComponent } from '../assign-driver-filters/assign-driver-filters.component';
 import { combineLatest, Observable, Subject } from 'rxjs';
 import { map, startWith, takeUntil } from 'rxjs/operators';
 
@@ -29,6 +31,8 @@ import { map, startWith, takeUntil } from 'rxjs/operators';
     TabulatorTableComponent,
     MatButtonModule,
     AssignDriverHeaderComponent,
+    AssignDriverFiltersComponent,
+    MatFormFieldModule,
   ],
   templateUrl: './assign-driver.component.html',
   styleUrls: ['./assign-driver.component.scss'],
@@ -45,26 +49,42 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
 
   // Local UI State
   searchControl = new FormControl<string>('', { nonNullable: true });
+  deliveryLineControl = new FormControl<string[]>([], { nonNullable: true });
+  dateRange = new FormGroup({
+    start: new FormControl<Date | null>(null),
+    end: new FormControl<Date | null>(null),
+  });
 
   // Service Data
   loading$ = this.assignDriverService.loading$;
   assignments$ = this.assignDriverService.assignments$;
   selectedDriver$ = this.assignDriverService.selectedDriver$;
   selectedDocIds$ = this.assignDriverService.selectedDocIds$;
+  deliveryLines$ = this.assignDriverService.deliveryLines$;
 
   // Derived State
-  filteredAssignments$!: Observable<TruckDistributionMainSQL[]>;
+  filteredAssignments$ = this.assignDriverService.filteredAssignments$;
 
   driverButtonLabel$ = this.selectedDriver$.pipe(
     map((driver) => driver?.UserName?.trim() || 'בחר נהג')
   );
 
   ngOnInit(): void {
-    // Initialize derived state
-    this.filteredAssignments$ = combineLatest([
-      this.assignments$,
-      this.searchControl.valueChanges.pipe(startWith(this.searchControl.value)),
-    ]).pipe(map(([assignments, term]) => this.filterAssignments(assignments, term)));
+    // Sync form changes to service
+    this.searchControl.valueChanges
+      .pipe(startWith(this.searchControl.value), takeUntil(this.destroy$))
+      .subscribe((term) => this.assignDriverService.updateFilters({ term }));
+
+    this.deliveryLineControl.valueChanges
+      .pipe(startWith(this.deliveryLineControl.value), takeUntil(this.destroy$))
+      .subscribe((lines) => this.assignDriverService.updateFilters({ lines }));
+
+    this.dateRange.valueChanges
+      .pipe(startWith(this.dateRange.value), takeUntil(this.destroy$))
+      .subscribe((range) => {
+        // cast to any to avoid Partial mismatch, as custom Partial handling for nested objects is tricky
+        this.assignDriverService.updateFilters({ dateRange: range as any });
+      });
 
     // Initial data fetch
     this.assignDriverService.init();
@@ -101,20 +121,5 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
         console.log('Selected Driver:', selectedDriver);
         // Logic to save assignment can be triggered here or in the service
       });
-  }
-
-  private filterAssignments(
-    assignments: TruckDistributionMainSQL[],
-    term: string
-  ): TruckDistributionMainSQL[] {
-    const searchTerm = term.toLowerCase();
-    if (!searchTerm) {
-      return assignments;
-    }
-    return assignments.filter(
-      (row) =>
-        row.DocNum?.toString().toLowerCase().includes(searchTerm) ||
-        row.ClientID?.toString().toLowerCase().includes(searchTerm)
-    );
   }
 }

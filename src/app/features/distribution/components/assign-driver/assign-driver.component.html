@@ -2,6 +2,13 @@
   <app-assign-driver-header [control]="searchControl" title="שיוך משימות הפצה">
   </app-assign-driver-header>
 
+  <app-assign-driver-filters
+    [deliveryLineControl]="deliveryLineControl"
+    [dateRange]="dateRange"
+    [deliveryLines]="(deliveryLines$ | async) || []"
+  >
+  </app-assign-driver-filters>
+
   <div class="content-body">
     <div *ngIf="loading$ | async" class="loading-state">
       <div class="spinner"></div>
