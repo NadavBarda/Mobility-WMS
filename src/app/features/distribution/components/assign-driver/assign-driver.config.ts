@@ -7,8 +7,7 @@ export const ASSIGN_DRIVER_COLUMNS: ColumnDefinition[] = [
   {
     title: 'תאריך',
     field: 'PODDate',
-    sorter: 'datetime',
-    headerSort: true,
+    headerSort: false,
     formatter: (cell: any) => formatToIsraelDate(cell.getValue()),
   },
   { title: 'חלוקה', field: 'Haluka', headerSort: false },

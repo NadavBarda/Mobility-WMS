@@ -1,4 +1,4 @@
-<div class="filters-toggle-container">
+<!-- <div class="filters-toggle-container">
   <button mat-stroked-button color="primary" (click)="toggleFilters()">
     <mat-icon class="toggle-icon" [class.rotated]="isFiltersShown">filter_list</mat-icon>
     {{ isFiltersShown ? "הסתר סינון" : "הצג סינון" }}
@@ -7,7 +7,7 @@
     <mat-icon class="toggle-icon">refresh</mat-icon>
     עדכן נתונים
   </button>
-</div>
+</div> -->
 
 <div class="filters-wrapper" [class.open]="isFiltersShown">
   <div class="filters-container" [formGroup]="filtersForm">
@@ -40,6 +40,10 @@
     <button mat-stroked-button color="warn" (click)="clearFilters()" class="clear-filters-btn">
       <mat-icon>clear_all</mat-icon>
       נקה סינון
+    </button>
+    <button mat-stroked-button color="primary" class="refresh-btn" (click)="handleRefreshData()">
+      <mat-icon class="toggle-icon">refresh</mat-icon>
+      עדכן נתונים
     </button>
   </div>
 </div>

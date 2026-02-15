@@ -29,6 +29,7 @@
         [tableData]="(filteredAssignments$ | async) || []"
         [columnNames]="columnNames"
         [selectable]="true"
+        [height]="'750px'"
         (rowSelectionChanged)="onRowSelectionChanged($event)"
       ></app-tabulator-table>
     </div>

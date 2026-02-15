@@ -32,7 +32,7 @@ export class AssignDriverFiltersComponent {
   @Input() public deliveryLines: DeliveryLine[] | null = null;
   @Output() public refreshData = new EventEmitter<void>();
 
-  public isFiltersShown = false;
+  public isFiltersShown = true;
 
   toggleFilters(): void {
     this.isFiltersShown = !this.isFiltersShown;

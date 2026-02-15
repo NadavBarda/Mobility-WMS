@@ -1,11 +1,4 @@
-import {
-  Component,
-  OnInit,
-  inject,
-  ViewChild,
-  ChangeDetectionStrategy,
-  OnDestroy,
-} from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectionStrategy, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormControl, FormGroup } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,12 +7,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { AssignDriverService } from '../../services/assign-driver.service';
 import { TabulatorTableComponent } from 'src/app/shared/components/tabulator-table/tabulator-table.component';
 import { ASSIGN_DRIVER_COLUMNS } from './assign-driver.config';
-import { TruckDistributionMainSQL, TruckDistributionUsers } from '@interfaces/truck-distribution';
-
+import { TruckDistributionMainSQL } from '@interfaces/truck-distribution';
 import { AssignDriverHeaderComponent } from '../assign-driver-header/assign-driver-header.component';
 import { AssignDriverDialogComponent } from '../assign-driver-dialog/assign-driver-dialog.component';
 import { AssignDriverFiltersComponent } from '../assign-driver-filters/assign-driver-filters.component';
-import { combineLatest, Observable, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { map, startWith, takeUntil } from 'rxjs/operators';
 
 @Component({
@@ -39,8 +31,6 @@ import { map, startWith, takeUntil } from 'rxjs/operators';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssignDriverComponent implements OnInit, OnDestroy {
-  @ViewChild(TabulatorTableComponent) tableComponent!: TabulatorTableComponent;
-
   private assignDriverService = inject(AssignDriverService);
   private dialog = inject(MatDialog);
   private destroy$ = new Subject<void>();

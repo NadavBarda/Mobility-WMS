@@ -579,6 +579,13 @@ const routes: Routes = [
         canActivate: [EmptyOpenLikutGuard],
         canDeactivate: [CanLeavePageCustomGuard],
       },
+      {
+        path: 'assign-drivers',
+        loadComponent: () =>
+          import('./features/distribution/components/assign-driver/assign-driver.component').then(
+            (m) => m.AssignDriverComponent
+          ),
+      },
       ...truckDistributionRoutes,
     ],
   },

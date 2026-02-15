@@ -5,37 +5,6 @@
   width: 100%;
 }
 
-.filters-toggle-container {
-  display: flex;
-  justify-content: space-between;
-  padding: 1rem 2rem;
-  margin-bottom: 0.5rem;
-
-  button {
-    font-weight: 500;
-    border-radius: 20px;
-    padding: 0 1.5rem;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-
-    .toggle-icon {
-      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-
-      &.rotated {
-        transform: rotate(180deg);
-      }
-    }
-
-    &.refresh-btn:hover {
-      .toggle-icon {
-        transform: rotate(360deg);
-      }
-    }
-  }
-}
-
 .filters-wrapper {
   overflow: hidden;
   max-height: 0;
@@ -52,7 +21,7 @@
 
 .filters-container {
   background: white;
-  margin: 0 2rem 1rem;
+  margin: 1rem 2rem 1rem;
   padding: 1.5rem;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
@@ -68,7 +37,7 @@
     /* Pill styling overrides for appearance="fill" */
     &.mat-form-field-appearance-fill {
       ::ng-deep .mat-form-field-wrapper {
-        padding-top: 10px; // Reduce bottom space if needed
+        padding-top: 1rem;
       }
 
       ::ng-deep .mat-form-field-flex {
@@ -101,7 +70,7 @@
     border-radius: 24px; // Pill shape
     font-weight: 600;
     padding: 0 1.5rem;
-    margin-right: auto; // Push to the left (in RTL)
+    margin-left: auto; // Push to the left (in RTL)
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -123,4 +92,28 @@
 }
 ::ng-deep span.mat-option-text {
   text-align: right;
+}
+
+button {
+  height: 48px;
+  border-radius: 24px;
+  font-weight: 600;
+  padding: 0 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  .toggle-icon {
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &.rotated {
+      transform: rotate(180deg);
+    }
+  }
+
+  &.refresh-btn:hover {
+    .toggle-icon {
+      transform: rotate(360deg);
+    }
+  }
 }
