@@ -51,6 +51,19 @@ export class HttpService {
       .pipe(finalize(() => this.loading$.next(false)));
   }
 
+  patch<T>(
+    url: string,
+    body: any,
+    options: {
+      params?: HttpParamsType;
+    } = {}
+  ): Observable<T> {
+    this.loading$.next(true);
+    return this.http
+      .patch<T>(this.baseUrl + url, body, options)
+      .pipe(finalize(() => this.loading$.next(false)));
+  }
+
   delete<T>(url: string, params: HttpParamsType = {}): Observable<T> {
     this.loading$.next(true);
     return this.http

@@ -7,6 +7,7 @@ import {
   DeliveryLine,
   TruckDistributionMainSQL,
   TruckDistributionUsers,
+  TruckDistributionAssignmentUpdateAgent,
 } from '@interfaces/truck-distribution';
 import { RecordsetResponse } from '@interfaces/recordset-response';
 import { HttpService } from 'src/app/shared/services/http.service';
@@ -177,8 +178,37 @@ export class AssignDriverService {
   }
 
   assignDriver() {
-    console.log('Selected Driver:', this._selectedDriver.value);
-    console.log('Selected DocIds:', this._selectedDocIds.value);
+    const driver = this._selectedDriver.value;
+    const docIDs = this._selectedDocIds.value;
+
+    if (!driver || !docIDs.length) {
+      console.warn('No driver or documents selected');
+      return;
+    }
+
+    const docNums = this._assignments.value
+      .filter((listing) => docIDs.includes(listing.DocID))
+      .map((listing) => listing.DocNum);
+
+    if (!docNums.length) {
+      console.warn('No matching documents found for selected IDs');
+      return;
+    }
+
+    const body: TruckDistributionAssignmentUpdateAgent = {
+      AssignTo: driver.AgentID,
+      DocNum: docNums,
+    };
+
+    const url = `${this.baseUrl}/set-assignment-agent-kanban`;
+
+    this.httpService.patch<void>(url, body).subscribe({
+      next: () => {
+        this.refreshAssignments();
+        this.clearSelection();
+      },
+      error: (err) => console.error('Failed to assign driver', err),
+    });
   }
 
   // --- Error Handling ---

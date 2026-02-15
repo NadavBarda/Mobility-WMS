@@ -1,23 +1,31 @@
 @use "../../../../../variables" as *;
 
+* {
+  box-sizing: border-box;
+}
+
 .page-header {
   background-color: var(--main-color, #f65944);
   color: white;
   padding: 1.5rem;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 10px rgba(0, 0, 0, 0.1);
 
   .header-content {
-    max-width: 1400px;
     margin: 0 auto;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    position: relative; // Needed for absolute positioning of title
 
     h1 {
       margin: 0;
       font-size: 1.75rem;
       font-weight: 700;
       font-family: "Rubik", sans-serif;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap; // Prevent wrapping if title is long
     }
 
     .search-wrapper {
@@ -54,6 +62,16 @@
         color: rgba(255, 255, 255, 0.7);
         pointer-events: none;
       }
+    }
+  }
+}
+
+// Override SideBar styles to fit in header
+:host ::ng-deep app-side-bar {
+  .side-bar-container {
+    .menu-button-container {
+      margin-right: 1.5rem !important;
+      align-self: flex-start !important;
     }
   }
 }
