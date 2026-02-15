@@ -48,11 +48,13 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
   readonly columnNames = ASSIGN_DRIVER_COLUMNS;
 
   // Local UI State
-  searchControl = new FormControl<string>('', { nonNullable: true });
-  deliveryLineControl = new FormControl<string[]>([], { nonNullable: true });
-  dateRange = new FormGroup({
-    start: new FormControl<Date | null>(null),
-    end: new FormControl<Date | null>(null),
+  filtersForm = new FormGroup({
+    search: new FormControl<string>('', { nonNullable: true }),
+    deliveryLines: new FormControl<string[]>([], { nonNullable: true }),
+    dateRange: new FormGroup({
+      start: new FormControl<Date | null>(null),
+      end: new FormControl<Date | null>(null),
+    }),
   });
 
   // Service Data
@@ -71,19 +73,14 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     // Sync form changes to service
-    this.searchControl.valueChanges
-      .pipe(startWith(this.searchControl.value), takeUntil(this.destroy$))
-      .subscribe((term) => this.assignDriverService.updateFilters({ term }));
-
-    this.deliveryLineControl.valueChanges
-      .pipe(startWith(this.deliveryLineControl.value), takeUntil(this.destroy$))
-      .subscribe((lines) => this.assignDriverService.updateFilters({ lines }));
-
-    this.dateRange.valueChanges
-      .pipe(startWith(this.dateRange.value), takeUntil(this.destroy$))
-      .subscribe((range) => {
-        // cast to any to avoid Partial mismatch, as custom Partial handling for nested objects is tricky
-        this.assignDriverService.updateFilters({ dateRange: range as any });
+    this.filtersForm.valueChanges
+      .pipe(startWith(this.filtersForm.value), takeUntil(this.destroy$))
+      .subscribe((values) => {
+        this.assignDriverService.updateFilters({
+          term: values.search,
+          lines: values.deliveryLines,
+          dateRange: values.dateRange as any,
+        });
       });
 
     // Initial data fetch
@@ -113,13 +110,15 @@ export class AssignDriverComponent implements OnInit, OnDestroy {
     dialogRef
       .afterClosed()
       .pipe(takeUntil(this.destroy$))
-      .subscribe((selectedDriver: TruckDistributionUsers | null) => {
-        if (!selectedDriver) {
+      .subscribe((confirm: boolean) => {
+        if (!confirm) {
           return;
         }
-        this.assignDriverService.setSelectedDriver(selectedDriver);
-        console.log('Selected Driver:', selectedDriver);
-        // Logic to save assignment can be triggered here or in the service
+        this.assignDriverService.assignDriver();
       });
+  }
+
+  onRefreshData() {
+    this.assignDriverService.init();
   }
 }

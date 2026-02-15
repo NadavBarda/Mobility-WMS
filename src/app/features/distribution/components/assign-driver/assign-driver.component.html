@@ -1,11 +1,11 @@
 <div class="assign-driver-container">
-  <app-assign-driver-header [control]="searchControl" title="שיוך משימות הפצה">
+  <app-assign-driver-header [control]="$any(filtersForm.controls.search)" title="שיוך משימות הפצה">
   </app-assign-driver-header>
 
   <app-assign-driver-filters
-    [deliveryLineControl]="deliveryLineControl"
-    [dateRange]="dateRange"
+    [filtersForm]="filtersForm"
     [deliveryLines]="(deliveryLines$ | async) || []"
+    (refreshData)="onRefreshData()"
   >
   </app-assign-driver-filters>
 

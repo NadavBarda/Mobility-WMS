@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, Input } from '@angular/core';
+import { Component, ChangeDetectionStrategy, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormControl, FormGroup } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -9,7 +9,6 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { DeliveryLine } from 'src/app/Interfaces/truck-distribution';
-
 @Component({
   selector: 'app-assign-driver-filters',
   standalone: true,
@@ -29,12 +28,22 @@ import { DeliveryLine } from 'src/app/Interfaces/truck-distribution';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssignDriverFiltersComponent {
-  @Input() public deliveryLineControl!: FormControl<string[]>;
-  @Input() public dateRange!: FormGroup;
+  @Input() public filtersForm!: FormGroup;
   @Input() public deliveryLines: DeliveryLine[] | null = null;
+  @Output() public refreshData = new EventEmitter<void>();
+
+  public isFiltersShown = false;
+
+  toggleFilters(): void {
+    this.isFiltersShown = !this.isFiltersShown;
+  }
 
   clearFilters(): void {
-    this.deliveryLineControl.reset([]);
-    this.dateRange.reset();
+    this.filtersForm.controls['deliveryLines'].reset([]);
+    this.filtersForm.controls['dateRange'].reset();
+  }
+
+  handleRefreshData() {
+    this.refreshData.emit();
   }
 }

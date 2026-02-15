@@ -37,15 +37,14 @@ export class AssignDriverDialogComponent {
 
   onSelectionChange(options: any): void {
     this.selectedDrivers = options.map((o: any) => o.value);
+    this.assignDriverService.setSelectedDriver(this.selectedDrivers[0]);
   }
 
   confirm(): void {
-    if (this.selectedDrivers.length === 1) {
-      this.dialogRef.close(this.selectedDrivers[0]);
-    }
+    this.dialogRef.close(true);
   }
 
   cancel(): void {
-    this.dialogRef.close();
+    this.dialogRef.close(false);
   }
 }

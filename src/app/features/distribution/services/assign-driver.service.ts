@@ -19,6 +19,12 @@ export interface FilterCriteria {
   dateRange: { start: Date | null; end: Date | null };
 }
 
+const initialFilterCriteria: FilterCriteria = {
+  term: '',
+  lines: [],
+  dateRange: { start: null, end: null },
+};
+
 @Injectable({
   providedIn: 'root',
 })
@@ -33,11 +39,7 @@ export class AssignDriverService {
   private _selectedDriver = new BehaviorSubject<TruckDistributionUsers | null>(null);
   private _selectedDocIds = new BehaviorSubject<string[]>([]);
 
-  private _filterCriteria$ = new BehaviorSubject<FilterCriteria>({
-    term: '',
-    lines: [],
-    dateRange: { start: null, end: null },
-  });
+  private _filterCriteria$ = new BehaviorSubject<FilterCriteria>(initialFilterCriteria);
 
   public readonly assignments$ = this._assignments.asObservable();
   public readonly drivers$ = this._drivers.asObservable();
@@ -54,41 +56,48 @@ export class AssignDriverService {
   private baseUrl = '/mobil/truck-distribution';
 
   init() {
+    this.clearAll();
     this.refreshDrivers();
     this.refreshDeliveryLines();
     this.refreshAssignments();
+  }
+
+  clearAll() {
+    this._selectedDriver.next(null);
+    this._selectedDocIds.next([]);
+    this._filterCriteria$.next(initialFilterCriteria);
   }
 
   // --- Data Fetching Methods ---
 
   refreshDrivers(): void {
     const url = `${this.baseUrl}/get-all-users-for-assignment-kanban`;
-    this.refreshData<TruckDistributionUsers>(url, 'Failed to fetch drivers')
-      .pipe(first()) // Automatically unsubscribes after the first emission
-      .subscribe(({ recordset }) => {
+    this.refreshData<TruckDistributionUsers>(url, 'Failed to fetch drivers').subscribe(
+      ({ recordset }) => {
         this._drivers.next(recordset || []);
-      });
+      }
+    );
   }
 
   refreshDeliveryLines(): void {
     const url = `${this.baseUrl}/get-all-delivery-lines-for-assign`;
-    this.refreshData<DeliveryLine>(url, 'Failed to fetch delivery lines')
-      .pipe(first())
-      .subscribe(({ recordset }) => {
+    this.refreshData<DeliveryLine>(url, 'Failed to fetch delivery lines').subscribe(
+      ({ recordset }) => {
         this._deliveryLines.next(recordset || []);
-      });
+      }
+    );
   }
 
   refreshAssignments(): void {
     const url = `${this.baseUrl}/get-all-for-assignment-kanban`;
-    this.refreshData<TruckDistributionMainSQL>(url, 'Failed to fetch assignments')
-      .pipe(first())
-      .subscribe(({ recordset }) => {
+    this.refreshData<TruckDistributionMainSQL>(url, 'Failed to fetch assignments').subscribe(
+      ({ recordset }) => {
         const filtered = (recordset || []).filter(
           (item) => item.PODStatus !== '1' && item.AssignTo === null
         );
         this._assignments.next(filtered);
-      });
+      }
+    );
   }
 
   /**
@@ -98,9 +107,10 @@ export class AssignDriverService {
     url: string,
     errorMessage = 'Failed to fetch data'
   ): Observable<RecordsetResponse<T>> {
-    return this.httpService
-      .get<RecordsetResponse<T>>(url)
-      .pipe(catchError((err) => this.handleError<T>(err, errorMessage)));
+    return this.httpService.get<RecordsetResponse<T>>(url).pipe(
+      catchError((err) => this.handleError<T>(err, errorMessage)),
+      first()
+    );
   }
 
   // --- State Updates ---
@@ -164,6 +174,11 @@ export class AssignDriverService {
     }
 
     return filtered;
+  }
+
+  assignDriver() {
+    console.log('Selected Driver:', this._selectedDriver.value);
+    console.log('Selected DocIds:', this._selectedDocIds.value);
   }
 
   // --- Error Handling ---
