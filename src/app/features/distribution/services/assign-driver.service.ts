@@ -13,6 +13,7 @@ import { RecordsetResponse } from '@interfaces/recordset-response';
 import { HttpService } from 'src/app/shared/services/http.service';
 import { combineLatest } from 'rxjs';
 import { map } from 'rxjs/operators';
+import { BottomPopupService } from 'src/app/services/bottom-popup.service';
 
 export interface FilterCriteria {
   term: string;
@@ -31,6 +32,7 @@ const initialFilterCriteria: FilterCriteria = {
 })
 export class AssignDriverService {
   private httpService = inject(HttpService);
+  private bottomPopupService = inject(BottomPopupService);
 
   public loading$ = this.httpService.loading$.asObservable();
 
@@ -203,11 +205,16 @@ export class AssignDriverService {
     const url = `${this.baseUrl}/set-assignment-agent-kanban`;
 
     this.httpService.patch<void>(url, body).subscribe({
-      next: () => {
-        this.refreshAssignments();
-        this.clearSelection();
-      },
+      next: () => this.onSuccess(),
       error: (err) => console.error('Failed to assign driver', err),
+    });
+  }
+
+  onSuccess() {
+    this.refreshAssignments();
+    this.clearSelection();
+    this.bottomPopupService.show('הנהג שויך בהצלחה', {
+      options: { duration: 1500 },
     });
   }
 
