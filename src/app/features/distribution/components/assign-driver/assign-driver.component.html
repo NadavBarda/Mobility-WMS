@@ -1,0 +1,37 @@
+<div class="assign-driver-container">
+  <app-assign-driver-header [control]="$any(filtersForm.controls.search)" title="שיוך משימות הפצה">
+  </app-assign-driver-header>
+
+  <app-assign-driver-filters
+    [filtersForm]="filtersForm"
+    [deliveryLines]="(deliveryLines$ | async) || []"
+    (refreshData)="onRefreshData()"
+  >
+  </app-assign-driver-filters>
+
+  <div class="content-body">
+    <div *ngIf="loading$ | async" class="loading-state">
+      <div class="spinner"></div>
+      <span>טוען משימות...</span>
+    </div>
+
+    <button
+      mat-raised-button
+      color="primary"
+      *ngIf="(selectedDocIds$ | async).length > 0"
+      (click)="openAssignDriverDialog()"
+    >
+      שיוך לנהג ({{ driverButtonLabel$ | async }})
+    </button>
+
+    <div class="table-card" *ngIf="!(loading$ | async)">
+      <app-tabulator-table
+        [tableData]="(filteredAssignments$ | async) || []"
+        [columnNames]="columnNames"
+        [selectable]="true"
+        [height]="'750px'"
+        (rowSelectionChanged)="onRowSelectionChanged($event)"
+      ></app-tabulator-table>
+    </div>
+  </div>
+</div>

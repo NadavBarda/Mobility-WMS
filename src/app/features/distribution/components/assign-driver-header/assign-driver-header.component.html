@@ -1,0 +1,21 @@
+<header class="page-header">
+  <div class="header-content">
+    <app-side-bar></app-side-bar>
+
+    <h1>{{ title }}</h1>
+    <div class="header-actions">
+      <div class="search-wrapper">
+        <input
+          type="text"
+          [formControl]="control"
+          placeholder="חיפוש לפי מסמך או לקוח..."
+          class="search-input"
+        />
+        <mat-icon class="search-icon">search</mat-icon>
+      </div>
+      <button mat-icon-button (click)="goBack()" class="back-button">
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
+    </div>
+  </div>
+</header>

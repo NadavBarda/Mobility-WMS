@@ -7,6 +7,8 @@ import {
   ViewChild,
   ElementRef,
   SimpleChanges,
+  Output,
+  EventEmitter,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TabulatorFull as Tabulator, ColumnDefinition } from 'tabulator-tables';
@@ -24,6 +26,8 @@ export class TabulatorTableComponent implements OnChanges, AfterViewInit, OnDest
   @Input() height: string = '500px';
   @Input() layout: 'fitData' | 'fitColumns' | 'fitDataFill' | 'fitDataStretch' | 'fitDataTable' =
     'fitColumns';
+  @Input() selectable: boolean | number = false;
+  @Output() rowSelectionChanged = new EventEmitter<any[]>();
 
   // Direct access to the DIV
   @ViewChild('tableDiv') tableDiv!: ElementRef;
@@ -44,7 +48,28 @@ export class TabulatorTableComponent implements OnChanges, AfterViewInit, OnDest
   }
 
   private drawTable(): void {
-    const columnsWithFormatting = this.enhanceColumnsWithRTL(this.columnNames);
+    let finalColumns = [...this.columnNames];
+
+    if (this.selectable) {
+      finalColumns = [
+        {
+          title: 'בחר הכל',
+          field: 'select',
+          formatter: 'rowSelection',
+          titleFormatter: 'rowSelection',
+          hozAlign: 'center',
+          headerHozAlign: 'center',
+          headerSort: false,
+          width: 100,
+          cellClick: (e, cell) => {
+            cell.getRow().toggleSelect();
+          },
+        },
+        ...finalColumns,
+      ];
+    }
+
+    const columnsWithFormatting = this.enhanceColumnsWithRTL(finalColumns);
 
     this.tabulatorInstance = new Tabulator(this.tableDiv.nativeElement, {
       data: this.tableData,
@@ -55,7 +80,20 @@ export class TabulatorTableComponent implements OnChanges, AfterViewInit, OnDest
       reactiveData: false,
       renderVertical: 'virtual',
       renderVerticalBuffer: 200,
+      selectable: this.selectable,
     });
+
+    this.tabulatorInstance.on('rowSelectionChanged', (data: any[]) => {
+      this.rowSelectionChanged.emit(data);
+    });
+  }
+
+  public selectAllRows(): void {
+    this.tabulatorInstance?.selectRow();
+  }
+
+  public deselectAllRows(): void {
+    this.tabulatorInstance?.deselectRow();
   }
 
   private enhanceColumnsWithRTL(cols: ColumnDefinition[]): ColumnDefinition[] {
