@@ -1,0 +1,32 @@
+.dialog-title {
+  text-align: right;
+  direction: rtl;
+  margin-bottom: 20px;
+}
+
+.dialog-content {
+  direction: rtl;
+}
+
+.popup-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.dialog-actions {
+  direction: rtl;
+  gap: 8px;
+}
+
+// Ensure error messages are aligned right
+::ng-deep .mat-form-field-error-wrapper {
+  text-align: right !important;
+}
+
+::ng-deep .mat-form-field-label {
+  text-align: right !important;
+}

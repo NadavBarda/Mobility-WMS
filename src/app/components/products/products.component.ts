@@ -114,6 +114,7 @@ import {
 import { GetImageNameFromPipe } from 'src/app/Pipes/get-image-name-from.pipe';
 import { MlayRes } from '@interfaces/mlay-res';
 import { OrderFromArmoryPopupComponent } from '../order-from-armory-popup/order-from-armory-popup.component'; // Import the new component
+import { EmailShirionPopupComponent } from '../email-shirion-popup/email-shirion-popup.component';
 import { SaleService } from 'src/app/features/client/services/sale.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -148,7 +149,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
   private _products = inject(ProductsService);
   private _sale = inject(SaleService);
 
+  get isShrion() {
+    return this._ss.DocTypeShrion;
+  }
+
   constructor() {} //  public _idb:IndexedDBService
+
+  openShirionEmailPopup() {
+    this.dialog.open(EmailShirionPopupComponent, {
+      width: '400px',
+      direction: 'rtl',
+    });
+  }
 
   form = this.fb.group({
     ProductSearch: ['', Validators.required],

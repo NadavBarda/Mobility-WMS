@@ -239,6 +239,7 @@ import { SideBarComponent } from './shared/components/side-bar/side-bar.componen
 import { NgxIndexedDBModule } from 'ngx-indexed-db';
 import { dbConfig } from './DB/ngx-db.config';
 import { OfflineImagePipe } from './Pipes/offline-image.pipe';
+import { EmailShirionPopupComponent } from './components/email-shirion-popup/email-shirion-popup.component';
 
 @NgModule({
   declarations: [
@@ -452,6 +453,7 @@ import { OfflineImagePipe } from './Pipes/offline-image.pipe';
     OfflineImagePipe,
   ],
   imports: [
+    EmailShirionPopupComponent,
     BrowserModule,
     HammerModule,
     AppRoutingModule,
