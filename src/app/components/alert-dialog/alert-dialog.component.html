@@ -1,16 +1,45 @@
-<!-- <h1 mat-dialog-title>{{ title }}</h1> -->
-<div mat-dialog-content style="font-size: 16px; font-weight: 600">
-	<p *ngFor="let msg of messages">{{ msg }}</p>
-</div>
-<div mat-dialog-actions>
-	<ng-container *ngIf="data.confirmAction">
-		<button mat-button (click)="onYesClick()" cdkFocusInitial>אישור</button>
-		<button mat-button (click)="onNoClick()" cdkFocusInitial>בטל</button>
-	</ng-container>
-	<ng-container *ngIf="data.confirmActionWithoutCancel">
-		<button mat-button (click)="onNoClick()" cdkFocusInitial>הבנתי</button>
-	</ng-container>
-	<ng-template #normalCloseBlock>
-		<button mat-button mat-dialog-close cdkFocusInitial>סגור</button>
-	</ng-template>
+<div class="alert-dialog-container">
+  <div class="alert-header">
+    <mat-icon class="alert-icon">notifications</mat-icon>
+    <h2 class="alert-title">הודעה חשובה</h2>
+  </div>
+
+  <div mat-dialog-content class="alert-content">
+    <div *ngFor="let msg of messages" class="alert-message">
+      {{ msg }}
+    </div>
+  </div>
+
+  <div mat-dialog-actions class="alert-actions">
+    <ng-container *ngIf="data.confirmAction">
+      <button mat-button class="btn-cancel" (click)="onNoClick()">ביטול</button>
+      <button
+        mat-flat-button
+        color="primary"
+        class="btn-confirm"
+        (click)="onYesClick()"
+        cdkFocusInitial
+      >
+        אישור
+      </button>
+    </ng-container>
+
+    <ng-container *ngIf="data.confirmActionWithoutCancel">
+      <button
+        mat-flat-button
+        color="primary"
+        class="btn-confirm"
+        (click)="onNoClick()"
+        cdkFocusInitial
+      >
+        הבנתי
+      </button>
+    </ng-container>
+
+    <ng-template #normalCloseBlock>
+      <button mat-flat-button color="primary" class="btn-close" mat-dialog-close cdkFocusInitial>
+        סגור
+      </button>
+    </ng-template>
+  </div>
 </div>
