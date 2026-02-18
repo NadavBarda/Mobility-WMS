@@ -27,5 +27,10 @@ export const dbConfig: DBConfig = {
         { name: 'timestamp', keypath: 'timestamp', options: { unique: false } },
       ],
     },
+    {
+      store: 'productStore',
+      storeConfig: { keyPath: 'ProductId', autoIncrement: false },
+      storeSchema: [],
+    },
   ],
 };
