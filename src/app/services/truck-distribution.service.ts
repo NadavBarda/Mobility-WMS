@@ -128,7 +128,6 @@ export class TruckDistributionService {
 
   updateAdminStatus(admin: AdminTypes) {
     this.Admin = admin;
-    this.isPodManager = admin === 'podmanager';
   }
 
   worksIn: 'singles' | 'packs' | 'both' = 'singles';
@@ -239,15 +238,7 @@ export class TruckDistributionService {
     this.reportsRecord.truckDistributionWasSupplied = splitReportsParameters.includes('8');
     this.reportsRecord.truckDistributionReturns = splitReportsParameters.includes('9');
     this.reportsRecord.truckDistributionManageDrivers = splitReportsParameters.includes('10');
-
-    // if (environment.development && !this.parametersRecord.truckDistributionCanGenerateNewTask) {
-    // 	FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionCanGenerateNewTask to true' });
-    // 	this.parametersRecord.truckDistributionCanGenerateNewTask = true;
-    // }
-    // if (environment.development && !this.reportsRecord.truckDistributionManageDrivers) {
-    // 	FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionManageDrivers to true' });
-    // 	this.reportsRecord.truckDistributionManageDrivers = true;
-    // }
+    this.isPodManager = splitReportsParameters.includes('11');
   }
 
   getAllTruckDistributionTasksForMain(
@@ -316,10 +307,6 @@ export class TruckDistributionService {
     const clearStored = options?.clearStored || false;
     if (clearStored) {
       this.deleteStoredTask();
-    }
-
-    if (this.Admin === 'podmanager') {
-      this.isPodManager = true;
     }
 
     this.truckDistributionOpened = {
