@@ -1,0 +1,104 @@
+.products-prioritizer-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: #f8f9fa;
+  direction: rtl;
+
+  .page-header {
+    background: var(--main-color);
+    padding: 1rem 2rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    z-index: 10;
+
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center; // Center the title
+      gap: 1.5rem;
+      position: relative;
+
+      h1 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: white;
+      }
+    }
+  }
+
+  .content-body {
+    flex: 1;
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .table-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    position: relative;
+    padding: 1rem;
+    max-height: 800px;
+    max-width: 1600px;
+    width: 100%;
+    margin: 0 auto;
+  }
+}
+
+:host ::ng-deep app-side-bar {
+  .side-bar-container {
+    .menu-button-container {
+      margin-right: 1.5rem !important;
+      align-self: flex-start !important;
+    }
+  }
+}
+
+::ng-deep {
+  .tabulator-header .tabulator-col[tabulator-field="select"] {
+    .tabulator-col-content {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+
+      input {
+        margin: 0;
+        cursor: pointer;
+      }
+    }
+  }
+
+  .tabulator {
+    border: none !important;
+    font-family: "Arimo", sans-serif !important;
+
+    .tabulator-header {
+      background-color: #f1f3f5 !important;
+      border-bottom: 2px solid #dee2e6 !important;
+      color: #495057 !important;
+      font-weight: 700 !important;
+
+      .tabulator-col {
+        border-right: none !important;
+      }
+    }
+
+    .tabulator-row {
+      border-bottom: 1px solid #eee !important;
+      &:hover {
+        background-color: #f8f9fa !important;
+      }
+    }
+  }
+}

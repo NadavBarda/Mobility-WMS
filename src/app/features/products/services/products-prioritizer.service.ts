@@ -1,11 +1,32 @@
 import { inject, Injectable } from '@angular/core';
-import { IndexedDBService } from '@services/indexed-db.service';
+import { BehaviorSubject } from 'rxjs';
+import { HttpService } from 'src/app/shared/services/http.service';
+import { PrioritizerProduct } from '@interfaces/prioritizer-products';
+import { RecordsetResponse } from '@interfaces/recordset-response';
 
-@Injectable({
-  providedIn: 'root',
-})
+type ProductSettings = Omit<PrioritizerProduct, 'IsActive'>;
+
+@Injectable()
 export class ProductsPrioritizerService {
-  dbService = inject(IndexedDBService);
+  private httpService = inject(HttpService);
 
-  init() {}
+  private readonly _products = new BehaviorSubject<PrioritizerProduct[]>([]);
+  public readonly products$ = this._products.asObservable();
+
+  public loading$ = this.httpService.loading$.asObservable();
+
+  public getProducts() {
+    this.httpService
+      .get<RecordsetResponse<ProductSettings>>('/mobil/reports/productSettings')
+      .subscribe((res) => this._products.next(res.recordset.map(this.parseProduct)));
+  }
+
+  private parseProduct(product: ProductSettings): PrioritizerProduct {
+    return {
+      ProductId: product.ProductId,
+      ProductName: product.ProductName,
+      PushActive: product.PushActive,
+      IsActive: product.PushActive,
+    };
+  }
 }

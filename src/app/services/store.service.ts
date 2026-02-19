@@ -600,7 +600,6 @@ export class StoreService {
   GetAllDoctypesDefinitions() {
     return this.get<DocTypeDefinitions>('mobil/user/docstype');
   }
-  //GetAllClientChoosenDebt (11) ---> (טבלת מספר תעודות חובות)
 
   GetOneClientInfoDebt(ClientId) {
     ClientId = encodeURIComponent(ClientId);

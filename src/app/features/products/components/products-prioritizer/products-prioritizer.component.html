@@ -1,1 +1,18 @@
-<p>products-prioritizer works!</p>
+<div class="products-prioritizer-container" dir="rtl">
+  <app-side-bar></app-side-bar>
+  <header class="page-header">
+    <div class="header-content">
+      <h1>{{ title }}</h1>
+    </div>
+  </header>
+
+  <div class="content-body">
+    <div class="table-card">
+      <app-tabulator-table
+        [tableData]="(products$ | async) || []"
+        [columnNames]="columnNames"
+        [height]="'750px'"
+      ></app-tabulator-table>
+    </div>
+  </div>
+</div>
