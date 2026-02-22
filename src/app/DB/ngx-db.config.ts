@@ -2,7 +2,7 @@ import { DBConfig } from 'ngx-indexed-db';
 
 export const dbConfig: DBConfig = {
   name: 'MobilityDB',
-  version: 6,
+  version: 12,
   objectStoresMeta: [
     {
       store: 'clientStore',
@@ -26,6 +26,11 @@ export const dbConfig: DBConfig = {
         { name: 'base64', keypath: 'base64', options: { unique: false } },
         { name: 'timestamp', keypath: 'timestamp', options: { unique: false } },
       ],
+    },
+    {
+      store: 'productStore',
+      storeConfig: { keyPath: 'ProductId', autoIncrement: false },
+      storeSchema: [],
     },
   ],
 };
