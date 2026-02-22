@@ -497,6 +497,19 @@
               </div>
               <span class="report-dashboard__item-text">ביצועים מכירות</span>
             </div>
+            <div
+              class="report-dashboard__item report-dashboard__item_performence col"
+              (click)="router.navigate(['admin', 'products-prioritizer'])"
+              *ngIf="
+                adminReportsAvailable.productsPrioritizer &&
+                !hiddenReports['admin/products-prioritizer']
+              "
+            >
+              <div class="report-dashboard__item-photo image">
+                <img src="/assets/images/report/performence-icon.svg" alt="photo" />
+              </div>
+              <span class="report-dashboard__item-text">תיעדוף מוצרים</span>
+            </div>
             <ng-container *ngIf="_likutWarehouse.buttonsAndText$ | async as buttonsAndText">
               <div
                 class="report-dashboard__item report-dashboard__item_performence col"
@@ -510,7 +523,7 @@
                   <img src="/assets/images/report/performence-icon.svg" alt="photo" />
                 </div>
                 <span class="report-dashboard__item-text">{{
-                  buttonsAndText['main_inventory_report'] | buttonText
+                  buttonsAndText["main_inventory_report"] | buttonText
                 }}</span>
               </div>
             </ng-container>

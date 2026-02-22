@@ -382,6 +382,7 @@ export class StoreService {
     specials: null,
     clientWalkOrder: null,
     notFulfilled: null,
+    productsPrioritizer: null,
   };
 
   // TODO keep state in service instead of fetching again every entry
@@ -600,7 +601,6 @@ export class StoreService {
   GetAllDoctypesDefinitions() {
     return this.get<DocTypeDefinitions>('mobil/user/docstype');
   }
-  //GetAllClientChoosenDebt (11) ---> (טבלת מספר תעודות חובות)
 
   GetOneClientInfoDebt(ClientId) {
     ClientId = encodeURIComponent(ClientId);

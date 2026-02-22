@@ -114,6 +114,7 @@ import { ChangeWarehouseComponent } from '@components/change-warehouse/change-wa
 import { InventoryDashboardComponent } from './features/likut/components/inventory-dashboard/inventory-dashboard.component';
 import { MapComponent } from './shared/components/map/map.component';
 import { AssignDriverComponent } from './features/distribution/components/assign-driver/assign-driver.component';
+import { ProductsPrioritizerComponent } from './features/products/components/products-prioritizer/products-prioritizer.component';
 
 const HOST = environment.production ? 'Mobility' : 'Localhost';
 
@@ -145,6 +146,8 @@ const routes: Routes = [
       { path: 'manage-alerts', component: AlertManagerComponent },
       { path: 'manage-must-include-products', component: SpecialsComponent },
       { path: 'client-walk-order', component: ClientWalkOrderComponent },
+      { path: 'products-prioritizer', component: ProductsPrioritizerComponent },
+      { path: 'all-products-prioritizer', component: ProductsPrioritizerComponent },
     ],
     title: `${HOST} - Admin Reports`,
   },
@@ -635,7 +638,7 @@ const routes: Routes = [
 
   {
     path: 'nadav',
-    component: AssignDriverComponent,
+    component: ProductsPrioritizerComponent,
   },
 
   //*
