@@ -146,6 +146,8 @@ const routes: Routes = [
       { path: 'manage-alerts', component: AlertManagerComponent },
       { path: 'manage-must-include-products', component: SpecialsComponent },
       { path: 'client-walk-order', component: ClientWalkOrderComponent },
+      { path: 'products-prioritizer', component: ProductsPrioritizerComponent },
+      { path: 'all-products-prioritizer', component: ProductsPrioritizerComponent },
     ],
     title: `${HOST} - Admin Reports`,
   },

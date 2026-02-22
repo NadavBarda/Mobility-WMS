@@ -6,10 +6,31 @@
     </div>
   </header>
 
+  <div class="filters-container">
+    <mat-form-field appearance="fill" class="search-filter">
+      <mat-label>חיפוש מוצר</mat-label>
+      <input matInput [formControl]="searchControl" placeholder="שם מוצר / מזהה" />
+    </mat-form-field>
+
+    <mat-form-field appearance="fill" class="status-filter">
+      <mat-label>סינון לפי סטטוס</mat-label>
+      <mat-select [(ngModel)]="filterValue" (selectionChange)="onFilterChange($event.value)">
+        <mat-option value="all">הכל</mat-option>
+        <mat-option value="active">פעיל</mat-option>
+        <mat-option value="inactive">לא פעיל</mat-option>
+      </mat-select>
+    </mat-form-field>
+  </div>
+
   <div class="content-body">
-    <div class="table-card">
+    <div class="table-card" [class.table-disabled]="loading$ | async">
+      <mat-progress-bar
+        *ngIf="loading$ | async"
+        mode="indeterminate"
+        class="loading-bar"
+      ></mat-progress-bar>
       <app-tabulator-table
-        [tableData]="(products$ | async) || []"
+        [tableData]="(filteredProducts$ | async) || []"
         [columnNames]="columnNames"
         [height]="'750px'"
       ></app-tabulator-table>

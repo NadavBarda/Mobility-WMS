@@ -6,24 +6,47 @@ import { ColumnDefinition } from 'tabulator-tables';
 import { SideBarComponent } from '../../../../shared/components/side-bar/side-bar.component';
 import { HttpService } from 'src/app/shared/services/http.service';
 import { PrioritizerProduct } from '@interfaces/prioritizer-products';
+import { FormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { MatInputModule } from '@angular/material/input';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { debounceTime, distinctUntilChanged, startWith } from 'rxjs';
+import { MatOptionModule } from '@angular/material/core';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 
 @Component({
   selector: 'app-products-prioritizer',
   templateUrl: './products-prioritizer.component.html',
   styleUrls: ['./products-prioritizer.component.scss'],
   standalone: true,
-  imports: [CommonModule, TabulatorTableComponent, SideBarComponent],
+  imports: [
+    CommonModule,
+    TabulatorTableComponent,
+    SideBarComponent,
+    FormsModule,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    MatOptionModule,
+    MatInputModule,
+    MatProgressBarModule,
+  ],
   providers: [ProductsPrioritizerService],
 })
 export class ProductsPrioritizerComponent implements OnInit {
   productsPrioritizerService = inject(ProductsPrioritizerService);
-  products$ = this.productsPrioritizerService.products$;
+  filteredProducts$ = this.productsPrioritizerService.filteredProducts$;
+  loading$ = this.productsPrioritizerService.loading$;
   httpService = inject(HttpService);
   title = 'תעדוף מוצרים';
 
+  filterValue: 'all' | 'active' | 'inactive' = 'all';
+  searchControl = new FormControl('');
+
   columnNames: ColumnDefinition[] = [
     {
-      title: 'בחר',
+      title: 'מוצר דחיפה',
       field: 'IsActive',
       formatter: 'tickCross',
       formatterParams: {
@@ -31,7 +54,7 @@ export class ProductsPrioritizerComponent implements OnInit {
         falseValue: 0,
         crossElement: '❌',
       },
-      width: 60,
+      width: '20%',
       hozAlign: 'center',
       headerSort: false,
       cellClick: (e, cell) => {
@@ -43,23 +66,43 @@ export class ProductsPrioritizerComponent implements OnInit {
         this.handleProductChange(updatedData);
       },
     },
-    { title: 'מזהה מוצר', field: 'ProductId', hozAlign: 'right', headerHozAlign: 'center' },
-    { title: 'שם מוצר', field: 'ProductName', hozAlign: 'right', headerHozAlign: 'center' },
+    {
+      title: 'קוד פריט',
+      field: 'ProductId',
+      hozAlign: 'right',
+      headerHozAlign: 'center',
+      width: '20%',
+    },
+    {
+      title: 'שם פריט',
+      field: 'ProductName',
+      hozAlign: 'right',
+      headerHozAlign: 'center',
+      width: '60%',
+    },
   ];
 
   ngOnInit(): void {
-    this.products$.subscribe((products) => {
-      console.log(products[0]);
-    });
-
     this.productsPrioritizerService.getProducts();
+
+    this.searchControl.valueChanges
+      .pipe(debounceTime(300), distinctUntilChanged(), startWith(''))
+      .subscribe((term) => {
+        this.productsPrioritizerService.setSearch(term || '');
+      });
   }
 
   handleProductChange(product: PrioritizerProduct) {
-    const payload = {
-      ProductId: product.ProductId,
-      PushActive: product.IsActive,
-    };
-    console.log(payload);
+    if (this.productsPrioritizerService.loading$.value) return;
+
+    const active = product.IsActive ? 1 : 0;
+    this.productsPrioritizerService.updateProductStatus(product.ProductId, active).subscribe({
+      next: () => this.onFilterChange(this.filterValue),
+      error: (err) => console.error('Failed to update product status', err),
+    });
+  }
+
+  onFilterChange(value: 'all' | 'active' | 'inactive') {
+    this.productsPrioritizerService.setFilter(value);
   }
 }

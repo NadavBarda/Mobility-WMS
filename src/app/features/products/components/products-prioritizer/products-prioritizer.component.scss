@@ -41,6 +41,51 @@
     gap: 1rem;
   }
 
+  .filters-container {
+    background-color: #f8f9fa;
+    margin: 1rem 2rem 0;
+    padding: 0.5rem 1rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    width: fit-content;
+    align-self: flex-start;
+
+    mat-form-field {
+      font-size: 14px;
+
+      &.mat-form-field-appearance-fill {
+        ::ng-deep .mat-form-field-wrapper {
+          padding-top: 0;
+          padding-bottom: 0;
+        }
+
+        ::ng-deep .mat-form-field-flex {
+          border-radius: 999px !important;
+          padding: 0 1.25rem !important;
+          padding-top: 0 !important;
+          align-items: center;
+          height: 48px;
+
+          background-color: transparent !important;
+          border: 1px solid rgba(0, 0, 0, 0.12);
+        }
+
+        ::ng-deep .mat-form-field-underline {
+          display: none !important;
+        }
+
+        ::ng-deep .mat-form-field-infix {
+          border-top: 0;
+          padding: 0.5em 0;
+        }
+      }
+    }
+  }
+
   .table-card {
     background: white;
     border-radius: 12px;
@@ -52,6 +97,20 @@
     max-width: 1600px;
     width: 100%;
     margin: 0 auto;
+
+    .loading-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+    }
+
+    &.table-disabled {
+      pointer-events: none;
+      opacity: 0.7;
+      transition: opacity 0.3s ease;
+    }
   }
 }
 
