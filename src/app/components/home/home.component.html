@@ -232,17 +232,6 @@
                   </div>
                   <div
                     class="menu__item"
-                    *ngIf="_truckDistribution.isPodManager"
-                    (click)="router.navigate(['nadav'])"
-                    (keydown.enter)="router.navigate(['nadav'])"
-                    tabindex="0"
-                    role="button"
-                  >
-                    <img src="/assets/images/customers.svg" alt="mobility" />
-                    <div class="menu__item-text">Nadav</div>
-                  </div>
-                  <div
-                    class="menu__item"
                     (click)="handleNavigateToAdminDashboard()"
                     (keydown.enter)="handleNavigateToAdminDashboard()"
                     *ngIf="_user.isAdmin$ | async"

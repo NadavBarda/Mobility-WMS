@@ -741,6 +741,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
 
   sendLikutMekabelNewTask() {
     const { remarks, teudaReference, name } = this.form.value;
+
     let body = this._likut.buildLikutMekabelFinishPayloadBodyForNewTask(
       { name, remarks, teudaReference },
       this.signaturePad,

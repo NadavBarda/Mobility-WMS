@@ -1628,6 +1628,21 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
           return;
         }
 
+        if (this.isNewTask) {
+          const rowsWithoutQty = this.likutMekabelDisplay$.value.filter(
+            (row) => !row.likut.TeudaQtyKabala && !row.likut.TeudaPackQtyKabala
+          );
+
+          if (rowsWithoutQty.length) {
+            const productNames = rowsWithoutQty
+              .map((row) => row.likut.ProductName || row.likut.ProductId)
+              .join(', ');
+            this._audio.playAudio('scan-not-found');
+            this._alert.customAlert(`שים לב, חסרה כמות לפריטים הבאים: ${productNames}`);
+            return;
+          }
+        }
+
         // if product has quantities, it must have a warehouse selected, otherwise it must not have a warehouse selected
         const rowsWithWarehouseSelected = new Set(this._likut.getRowsWithWarehouseSelected());
 

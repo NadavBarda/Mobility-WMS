@@ -22,6 +22,20 @@
   gap: 8px;
 }
 
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+mat-radio-button {
+  ::ng-deep .mat-radio-label {
+    white-space: normal;
+    text-align: right;
+  }
+}
+
 // Ensure error messages are aligned right
 ::ng-deep .mat-form-field-error-wrapper {
   text-align: right !important;
