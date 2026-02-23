@@ -390,6 +390,7 @@ export class LikutService {
     if (!this._ss.CustomerInformation?.LikutReportsCanSee) return;
 
     const reportsSplit: string[] = this._ss.CustomerInformation.LikutReportsCanSee.split(',');
+    console.log(reportsSplit);
 
     this.canSeeManageOrder ||= reportsSplit.includes('0');
     this.canSeeManageCertainStatuses ||= reportsSplit.includes('1');
@@ -408,7 +409,7 @@ export class LikutService {
     this.canSeeLikutScanBarcodeProductsManagement ||= reportsSplit.includes('13');
     this.canSeeLikutVeterinaryReport ||= reportsSplit.includes('14');
     this.canSeeInventory ||= reportsSplit.includes('15');
-    this.canSeeMoveOrders ||= reportsSplit.includes('16');
+    this.canSeeMoveOrders ||= reportsSplit.includes('16') && this.isLikutManager;
 
     // if (environment.development) {
     // 	this.canSeeLikutScanBarcodeProductsManagement = true;
