@@ -1622,6 +1622,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
         totalQuantities = this._likutScan.getTotalCollectedQuantityForRows(
           this.likutMekabelDisplay$.value.map((row) => row.likut)
         );
+
         if (!this.likutMekabelDisplay$.value.length) {
           this._audio.playAudio('scan-not-found');
           alert('לא ניתן לסיים משימה ללא מוצרים');
@@ -1629,9 +1630,13 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
         }
 
         if (this.isNewTask) {
-          const rowsWithoutQty = this.likutMekabelDisplay$.value.filter(
-            (row) => !row.likut.TeudaQtyKabala && !row.likut.TeudaPackQtyKabala
-          );
+          const rowsWithoutQty = this.likutMekabelDisplay$.value.filter((row) => {
+            const totalCollectedSingles =
+              this._likut.getTotalQuantityForTaskLine_Collected_BothModes(row.likut, 'quantity') +
+              this._likutScan.getTotalQuantityScannedForLine(row.likut, 'quantity');
+
+            return totalCollectedSingles <= 0;
+          });
 
           if (rowsWithoutQty.length) {
             const productNames = rowsWithoutQty

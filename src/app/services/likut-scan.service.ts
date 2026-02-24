@@ -1032,6 +1032,21 @@ export class LikutScanService {
     );
   }
 
+  getTotalCollectedQuantityForRowsWitoutPack(rows: (LikutSubSQL | LikutKabalaSubSQL)[]): number {
+    return rows.reduce(
+      (acc, row) =>
+        acc +
+        ['quantity'].reduce(
+          (acc, type: LikutQuantityTypes) =>
+            acc +
+            this._likut.getTotalQuantityForTaskLine_Collected_BothModes(row, type) +
+            this.getTotalQuantityScannedForLine(row, type),
+          0
+        ),
+      0
+    );
+  }
+
   getTotalCollected(
     task: LikutSubSQL | LikutKabalaSubSQL,
     customCollected = 0,
