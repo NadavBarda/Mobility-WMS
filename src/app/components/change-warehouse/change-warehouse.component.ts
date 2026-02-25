@@ -322,6 +322,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     this.setupTotalCountListener();
 
     // 5. Finalize Setup
+    this.initExistingTasks();
     this.handleUsingRefresh();
     this.handleLikutScannerFunctionality(); // Second call from original
   }
@@ -454,6 +455,27 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
         console.log(this.likutService.likutWarehouseMove.main.rows);
         this.selectedProducts$.next(newTasks);
       });
+  }
+
+  /**
+   * Initializes tasks from the existing state in LikutService (e.g., when navigating back from finish screen).
+   */
+  private initExistingTasks(): void {
+    const rows = this.likutService.likutWarehouseMove.main.rows;
+    if (!rows || rows.length === 0) return;
+
+    this.currentTasks = rows.map((row) => ({
+      opened: false,
+      likut: row,
+      taskIdentifier: this.likutService.getLineIdentifier(row),
+    }));
+
+    this.currentTasks.forEach((task) => {
+      this.productsAlreadyAddedSet.add(task.likut.ProductId);
+      this.likutService.addMekabelWarehouseControl(task.likut);
+    });
+
+    this.selectedProducts$.next(this.currentTasks);
   }
 
   /**
@@ -776,7 +798,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
 
   async moveToFinishTask() {
     // 1. Check if all warehouses are set
-    if (!this.validateAllWarehousesSet()) {
+    if (!this.validateAllWarehousesSet() || !this.isEiturValid()) {
       return;
     }
 
@@ -785,6 +807,37 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
       this.isNavigatingToFinish = true;
       void this._router.navigate(['likut', 'tasks', 'warehouse', 'finish']);
     }
+  }
+
+  private isEiturValid(): boolean {
+    const conditionStr = this.storeService.CustomerInformation.LikutScanner_MustFillEitur;
+
+    if (!conditionStr) return true;
+
+    const conditions = conditionStr.split('_');
+    const isExempt = conditions.includes('0');
+    const requiresValidation = conditions.includes('1') || conditions.includes('5');
+
+    if (isExempt || !requiresValidation) {
+      return true;
+    }
+
+    const rows = this.likutService.likutWarehouseMove.main.rows;
+    const rowsWithoutEitur = rows.filter((row) => !row.EiturFrom?.trim() || !row.EiturTo?.trim());
+
+    if (rowsWithoutEitur.length > 0) {
+      this.displayEiturAlert(rowsWithoutEitur);
+      return false;
+    }
+
+    return true;
+  }
+
+  private displayEiturAlert(products: NewWarehouseMoveLikutRow[]): void {
+    const productNames = products.map((row) => row.ProductName || row.ProductId).join(', ');
+
+    this.audioService.playAudio('scan-not-found');
+    this.alertService.customAlert(`שים לב, חסר איתור (מקור או יעד) לפריטים הבאים: ${productNames}`);
   }
 
   private canCheckerProceed(): boolean {
