@@ -41,6 +41,7 @@ import {
   scanHistoryOriginSource,
   LStatusesDict,
   LikutBarcodeScanItem,
+  MustFillEiturDict,
 } from '@interfaces/likut';
 import {
   AllProducts,
@@ -272,6 +273,7 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
   readonly showBarcodeFromLikut = this.likutService.getBarcodeFromSubTable;
   readonly showTeudaItemRemark = this.likutService.showTeudaItemRemark;
   readonly hideCheckboxAndPencil = this.likutService.hideCheckboxAndPencil;
+  readonly hideCheckbox = this.likutService.hideCheckbox;
 
   readonly isMelaket = this.likutService.isMelaketAgent;
   private readonly shouldIgnoreScanListeningWhilePopupOpen =
@@ -815,8 +817,10 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     if (!conditionStr) return true;
 
     const conditions = conditionStr.split('_');
-    const isExempt = conditions.includes('0');
-    const requiresValidation = conditions.includes('1') || conditions.includes('5');
+    const isExempt = conditions.includes(MustFillEiturDict.noCheck);
+    const requiresValidation =
+      conditions.includes(MustFillEiturDict.checkForAll) ||
+      conditions.includes(MustFillEiturDict.changeWarehouse);
 
     if (isExempt || !requiresValidation) {
       return true;

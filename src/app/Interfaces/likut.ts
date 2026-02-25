@@ -340,6 +340,17 @@ export const scanHistoryOriginSource = {
 export type ScanHistoryOriginSource =
   typeof scanHistoryOriginSource[keyof typeof scanHistoryOriginSource];
 
+export const MustFillEiturDict = {
+  noCheck: '0',
+  checkForAll: '1',
+  onlyForMekabel: '2',
+  likutShora: '3',
+  hazratShora: '4',
+  changeWarehouse: '5',
+} as const;
+
+export type MustFillEitur = typeof MustFillEiturDict[keyof typeof MustFillEiturDict];
+
 export type LikutScanParameterKeys = 'shouldIgnoreScanListeningWhilePopupOpen';
 
 export type ScanHistoryIncomingItem = {

@@ -52,6 +52,7 @@ import {
   scanHistoryOriginSource,
   LStatusesDict,
   LikutBarcodeScanItem,
+  MustFillEiturDict,
 } from '@interfaces/likut';
 import { AllProducts } from '@interfaces/SQL-morning-responses';
 import {
@@ -415,6 +416,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   showEitur: boolean | null = null;
   readonly showTeudaItemRemark = this._likut.showTeudaItemRemark;
   readonly hideCheckboxAndPencil = this._likut.hideCheckboxAndPencil;
+  readonly hideCheckbox = this._likut.hideCheckbox;
   readonly hidePriceAndDiscountForMekabel = this._likut.hidePriceAndDiscountForMekabel;
   readonly disablePopupInputsAndButtons = this._likut.disablePopupInputsAndButtons;
 
@@ -1771,24 +1773,18 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     return true;
   }
 
-  /*
-  LikutScanner_MustFillEitur:
-  0 | null- no check
-  1 - check for everybody
-  2 - only for mekabel
-  3 - ליקוט סחורה
-  4 - החזרת סחורה
-  5 - changewarehouse
-  */
-
   private validateMekableEitur(): boolean {
     const conditionStr: string = this._ss.CustomerInformation.LikutScanner_MustFillEitur;
     if (!conditionStr) return true;
     const conditions = conditionStr.split('_');
-    if (conditions.includes('0')) return true;
+    if (conditions.includes(MustFillEiturDict.noCheck)) return true;
 
     // Condition 2: Only for mekabel
-    if (this.isLikutMekabel && (conditions.includes('2') || conditions.includes('1'))) {
+    if (
+      this.isLikutMekabel &&
+      (conditions.includes(MustFillEiturDict.onlyForMekabel) ||
+        conditions.includes(MustFillEiturDict.checkForAll))
+    ) {
       const rowsWithoutEitur = this.likutMekabelDisplay$.value.filter((row) => {
         const totalCollectedSingles =
           this._likut.getTotalQuantityForTaskLine_Collected_BothModes(row.likut, 'quantity') +

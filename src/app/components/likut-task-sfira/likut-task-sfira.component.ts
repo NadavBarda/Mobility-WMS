@@ -344,6 +344,7 @@ export class LikutTaskSfiraComponent implements OnInit, OnDestroy {
   showEitur: boolean | null = null;
   readonly showTeudaItemRemark = this._likut.showTeudaItemRemark;
   readonly hideCheckboxAndPencil = this._likut.hideCheckboxAndPencil;
+  readonly hideCheckbox = this._likut.hideCheckbox;
 
   readonly isMelaket = this._likut.isMelaketAgent;
   private readonly shouldIgnoreScanListeningWhilePopupOpen =

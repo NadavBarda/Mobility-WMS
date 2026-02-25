@@ -150,6 +150,7 @@
                       </span>
                       <div
                         class="product-line-left-column flex-column justify-align-center gap"
+                        [ngClass]="{ 'hide-checkbox-active': hideCheckbox }"
                         *ngIf="
                           likutService.isCheckerAgent ||
                           line.likut.LStatus !== LStatuses.manuallyAdded
@@ -182,7 +183,10 @@
                             >
                           </div>
                         </div>
-                        <div class="product-line-left-column-down" *ngIf="!hideCheckboxAndPencil">
+                        <div
+                          class="product-line-left-column-down"
+                          *ngIf="!hideCheckboxAndPencil && !hideCheckbox"
+                        >
                           <mat-checkbox
                             color="primary"
                             [(ngModel)]="
@@ -192,7 +196,10 @@
                           ></mat-checkbox>
                         </div>
                       </div>
-                      <div class="product-line-left-column flex-column justify-align-center gap">
+                      <div
+                        class="product-line-left-column flex-column justify-align-center gap"
+                        [ngClass]="{ 'hide-checkbox-active': hideCheckbox }"
+                      >
                         <div class="product-line-left-column-up">
                           <div class="product-line-left-column-up-title">
                             {{ textService.store.collected }}
