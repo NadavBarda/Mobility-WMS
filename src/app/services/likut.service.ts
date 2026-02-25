@@ -214,6 +214,7 @@ export class LikutService {
   showTeudaItemRemark = false;
   groupOnlyByID = false;
   hideCheckboxAndPencil = false;
+  hideCheckbox = false;
   sortByMatchedQuantities = false;
   hidePriceAndDiscountForMekabel = false;
   disablePopupInputsAndButtons = false;
@@ -454,6 +455,7 @@ export class LikutService {
       this._ss.CustomerInformation.LikutGroupOnlyByID === '2';
 
     this.hideCheckboxAndPencil = this._ss.CustomerInformation.LikutHideCheckboxAndPencil === '1';
+    this.hideCheckbox = this._ss.CustomerInformation.LikutHideCheckboxAndPencil === '2';
 
     this.sortByMatchedQuantities = this._ss.CustomerInformation.LikutSortTask === '1';
 

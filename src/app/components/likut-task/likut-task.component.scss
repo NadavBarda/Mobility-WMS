@@ -2662,6 +2662,10 @@ input:disabled {
     flex: 2;
 
     &-column {
+      &.hide-checkbox-active {
+        justify-content: flex-start !important;
+      }
+
       &-up {
         &-title {
           text-decoration: underline;

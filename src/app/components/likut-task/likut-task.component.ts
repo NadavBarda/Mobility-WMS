@@ -52,6 +52,7 @@ import {
   scanHistoryOriginSource,
   LStatusesDict,
   LikutBarcodeScanItem,
+  MustFillEiturDict,
 } from '@interfaces/likut';
 import { AllProducts } from '@interfaces/SQL-morning-responses';
 import {
@@ -415,6 +416,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   showEitur: boolean | null = null;
   readonly showTeudaItemRemark = this._likut.showTeudaItemRemark;
   readonly hideCheckboxAndPencil = this._likut.hideCheckboxAndPencil;
+  readonly hideCheckbox = this._likut.hideCheckbox;
   readonly hidePriceAndDiscountForMekabel = this._likut.hidePriceAndDiscountForMekabel;
   readonly disablePopupInputsAndButtons = this._likut.disablePopupInputsAndButtons;
 
@@ -1629,24 +1631,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
           return;
         }
 
-        if (this.isNewTask) {
-          const rowsWithoutQty = this.likutMekabelDisplay$.value.filter((row) => {
-            const totalCollectedSingles =
-              this._likut.getTotalQuantityForTaskLine_Collected_BothModes(row.likut, 'quantity') +
-              this._likutScan.getTotalQuantityScannedForLine(row.likut, 'quantity');
-
-            return totalCollectedSingles <= 0;
-          });
-
-          if (rowsWithoutQty.length) {
-            const productNames = rowsWithoutQty
-              .map((row) => row.likut.ProductName || row.likut.ProductId)
-              .join(', ');
-            this._audio.playAudio('scan-not-found');
-            this._alert.customAlert(`שים לב, חסרה כמות לפריטים הבאים: ${productNames}`);
-            return;
-          }
-        }
+        if (!this.validateMekabelItemsQuantity() || !this.validateMekableEitur()) return;
 
         // if product has quantities, it must have a warehouse selected, otherwise it must not have a warehouse selected
         const rowsWithWarehouseSelected = new Set(this._likut.getRowsWithWarehouseSelected());
@@ -1763,6 +1748,65 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     }
 
     this._router.navigate([subPath, 'finish']);
+  }
+
+  private validateMekabelItemsQuantity(): boolean {
+    if (!this.isNewTask) return true;
+
+    const rowsWithoutQty = this.likutMekabelDisplay$.value.filter((row) => {
+      const totalCollectedSingles =
+        this._likut.getTotalQuantityForTaskLine_Collected_BothModes(row.likut, 'quantity') +
+        this._likutScan.getTotalQuantityScannedForLine(row.likut, 'quantity');
+
+      return totalCollectedSingles <= 0;
+    });
+
+    if (rowsWithoutQty.length) {
+      const productNames = rowsWithoutQty
+        .map((row) => row.likut.ProductName || row.likut.ProductId)
+        .join(', ');
+      this._audio.playAudio('scan-not-found');
+      this._alert.customAlert(`שים לב, חסרה כמות לפריטים הבאים: ${productNames}`);
+      return false;
+    }
+
+    return true;
+  }
+
+  private validateMekableEitur(): boolean {
+    const conditionStr: string = this._ss.CustomerInformation.LikutScanner_MustFillEitur;
+    if (!conditionStr) return true;
+    const conditions = conditionStr.split('_');
+    if (conditions.includes(MustFillEiturDict.noCheck)) return true;
+
+    // Condition 2: Only for mekabel
+    if (
+      this.isLikutMekabel &&
+      (conditions.includes(MustFillEiturDict.onlyForMekabel) ||
+        conditions.includes(MustFillEiturDict.checkForAll))
+    ) {
+      const rowsWithoutEitur = this.likutMekabelDisplay$.value.filter((row) => {
+        const totalCollectedSingles =
+          this._likut.getTotalQuantityForTaskLine_Collected_BothModes(row.likut, 'quantity') +
+          this._likutScan.getTotalQuantityScannedForLine(row.likut, 'quantity');
+
+        // Only check Eitur if there is some quantity collected/scanned
+        return totalCollectedSingles > 0 && !row.likut.Eitur?.trim();
+      });
+
+      if (rowsWithoutEitur.length) {
+        const productNames = rowsWithoutEitur
+          .map((row) => row.likut.ProductName || row.likut.ProductId)
+          .join(', ');
+        this._audio.playAudio('scan-not-found');
+        this._alert.customAlert(`שים לב, חסר איתור לפריטים הבאים: ${productNames}`);
+        return false;
+      }
+    }
+
+    // TODO: Implement other conditions if needed in the future (3, 4, 5)
+
+    return true;
   }
 
   SearchClear() {
