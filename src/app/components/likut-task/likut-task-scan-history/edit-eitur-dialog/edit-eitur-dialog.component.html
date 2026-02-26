@@ -1,0 +1,21 @@
+<div dir="rtl" style="text-align: center">
+  <strong>הזן איתור</strong>
+
+  <form (ngSubmit)="saveEitur()">
+    <input
+      [formControl]="eiturForm"
+      placeholder="איתור"
+      type="text"
+      id="eitur"
+      cdkFocusInitial
+      (keydown)="preventAsterisk($event)"
+    />
+
+    <div mat-dialog-actions class="justify-between">
+      <button mat-button mat-dialog-close type="button">בטל</button>
+      <button mat-raised-button type="submit" style="background-color: var(--valid-color)">
+        שמור
+      </button>
+    </div>
+  </form>
+</div>

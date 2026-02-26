@@ -1,68 +1,27 @@
-import { Component, inject, Inject, OnDestroy, OnInit } from '@angular/core';
-import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { AlertService } from '@services/alert.service';
-import { LikutScanService } from '@services/likut-scan.service';
 import { StoreService } from '@services/store.service';
-import { result } from 'cypress/types/lodash';
-import { combineLatest, map, Subject, takeUntil } from 'rxjs';
 import { ScanHistoryItem } from 'src/app/Interfaces/likut';
+import { combineLatest, map, Subject, takeUntil } from 'rxjs';
 import { LikutService } from 'src/app/services/likut.service';
+import { LikutScanService } from '@services/likut-scan.service';
+import { Component, inject, Inject, OnDestroy, OnInit } from '@angular/core';
+import { LikutTaskScanHistoryService } from './likut-task-scan-history.service';
+import { MatDialog, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { EditTokefDialogComponent } from './edit-tokef-dialog/edit-tokef-dialog.component';
+import { EditEiturDialogComponent } from './edit-eitur-dialog/edit-eitur-dialog.component';
 
 @Component({
   selector: 'app-likut-task-scan-history',
   templateUrl: `./likut-task-scan-history.component.html`,
-  styles: [
-    `
-      .wrapper {
-        direction: rtl;
-        padding: 0 clamp(10px, 3vw, 30px);
-      }
-
-      table {
-        border-collapse: collapse;
-        width: 100%;
-        text-align: center;
-        & td {
-          border: 1px solid #e0e0e0;
-        }
-      }
-
-      .calendarBtn {
-        background-image: url('/assets/images/meeting_128.png');
-        background-repeat: no-repeat;
-        width: 40px;
-        height: 40px;
-        background-size: contain;
-        background-position: center;
-        background-color: transparent;
-        border: none;
-        outline: none;
-        margin-left: 20px;
-        margin-top: 5px;
-        &:focus {
-          outline: 2px solid black;
-          outline-offset: 2px;
-        }
-      }
-
-      .clickable-cell {
-        cursor: pointer;
-
-        &:focus {
-          outline: 2px solid #007bff;
-          outline-offset: 1px;
-          box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
-        }
-      }
-    `,
-  ],
+  styleUrls: ['./likut-task-scan-history.component.scss'],
+  providers: [LikutTaskScanHistoryService],
 })
 export class LikutTaskScanHistoryComponent implements OnInit, OnDestroy {
   _likut = inject(LikutService);
   _likutScan = inject(LikutScanService);
   _alert = inject(AlertService);
   _storeService = inject(StoreService);
+  public scanHistoryService = inject(LikutTaskScanHistoryService);
   private dialogRef = inject(MatDialogRef<LikutTaskScanHistoryComponent>);
 
   constructor(@Inject(MAT_DIALOG_DATA) public data: ScanHistoryItem[], private dialog: MatDialog) {}
@@ -84,14 +43,16 @@ export class LikutTaskScanHistoryComponent implements OnInit, OnDestroy {
 
   // TODO Instead of injecting, use a service to get the data, and then display it in the table
   ngOnInit() {
-    this._likutScan.likutBarcodeScansDisplay$.subscribe((value) => console.log(value));
-
     this._likutScan.likutBarcodeScansDisplay$.pipe(takeUntil(this.destroy$)).subscribe((filter) => {
       if (!filter?.length) {
         this.dialogRef.close();
       }
     });
 
+    this.checkIfPrintScanShouldBeShown();
+  }
+
+  private checkIfPrintScanShouldBeShown() {
     this._storeService.printScans({}).subscribe({
       next: (response) => {
         if (response.status === 200) {
@@ -124,8 +85,25 @@ export class LikutTaskScanHistoryComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe((result) => {
         if (result) {
-          console.log(result);
           this._likutScan.saveTokefToScanItem(uuid, result);
+        }
+      });
+  }
+
+  editEitur(uuid: string) {
+    const scanItem = this._likutScan.likutBarcodeScans$.value.find((s) => s.uuid === uuid);
+    const eitur = scanItem?.eitur || '';
+
+    this.dialog
+      .open(EditEiturDialogComponent, {
+        data: { uuid, eitur },
+        width: '400px',
+      })
+      .afterClosed()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((result) => {
+        if (result.submit) {
+          this._likutScan.saveEiturToScanItem(uuid, result.eitur);
         }
       });
   }

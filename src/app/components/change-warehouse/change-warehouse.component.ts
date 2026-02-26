@@ -827,7 +827,16 @@ export class ChangeWarehouseComponent implements OnInit, OnDestroy {
     }
 
     const rows = this.likutService.likutWarehouseMove.main.rows;
-    const rowsWithoutEitur = rows.filter((row) => !row.EiturFrom?.trim() || !row.EiturTo?.trim());
+    const rowsWithoutEitur = rows.filter((row) => {
+      if (row.EiturFrom?.trim() && row.EiturTo?.trim()) return false;
+
+      // Otherwise evaluate the scans.
+      const scans = this.likutScanService.getAllScansForTask(row as any);
+      if (!scans || scans.length === 0) return true; // Needs eitur but no scans found
+
+      // Check if any scan is missing an eitur
+      return scans.some((scan) => !scan.eitur?.trim());
+    });
 
     if (rowsWithoutEitur.length > 0) {
       this.displayEiturAlert(rowsWithoutEitur);

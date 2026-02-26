@@ -85,6 +85,7 @@ import { getLineIdentifier } from './methods';
 import { LikutTaskChooseScanToAddComponent } from './likut-task-choose-scan-to-add/likut-task-choose-scan-to-add.component';
 import { OnlineStatusService } from '@services/online-status.service';
 import { LikutTaskManuallyAddScanComponent } from './likut-task-manually-add-scan/likut-task-manually-add-scan.component';
+import { validateMekableEitur } from './mekabel-eitur-validator';
 
 type Opened = { opened?: boolean };
 
@@ -1631,7 +1632,20 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
           return;
         }
 
-        if (!this.validateMekabelItemsQuantity() || !this.validateMekableEitur()) return;
+        if (
+          !this.validateMekabelItemsQuantity() ||
+          !validateMekableEitur({
+            conditionStr: this._ss.CustomerInformation.LikutScanner_MustFillEitur,
+            isLikutMekabel: this.isLikutMekabel,
+            likutMekabelDisplayValue: this.likutMekabelDisplay$.value,
+            likutScanService: this._likutScan,
+            onMissingEitur: (productNames) => {
+              this._audio.playAudio('scan-not-found');
+              this._alert.customAlert(`שים לב, חסר איתור לפריטים הבאים: ${productNames}`);
+            },
+          })
+        )
+          return;
 
         // if product has quantities, it must have a warehouse selected, otherwise it must not have a warehouse selected
         const rowsWithWarehouseSelected = new Set(this._likut.getRowsWithWarehouseSelected());
@@ -1640,12 +1654,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
           .pipe(
             map((rows) =>
               rows.find((row) => {
-                const hasQuantities = row.anyQuantities;
                 const hasWarehouse = rowsWithWarehouseSelected.has(row.taskIdentifier);
-                if (hasQuantities) {
-                  return !hasWarehouse;
-                }
-                return hasWarehouse;
+                return row.anyQuantities ? !hasWarehouse : hasWarehouse;
               })
             ),
             switchMap((rowMissingWarehouseOrQuantity) => {
@@ -1769,42 +1779,6 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
       this._alert.customAlert(`שים לב, חסרה כמות לפריטים הבאים: ${productNames}`);
       return false;
     }
-
-    return true;
-  }
-
-  private validateMekableEitur(): boolean {
-    const conditionStr: string = this._ss.CustomerInformation.LikutScanner_MustFillEitur;
-    if (!conditionStr) return true;
-    const conditions = conditionStr.split('_');
-    if (conditions.includes(MustFillEiturDict.noCheck)) return true;
-
-    // Condition 2: Only for mekabel
-    if (
-      this.isLikutMekabel &&
-      (conditions.includes(MustFillEiturDict.onlyForMekabel) ||
-        conditions.includes(MustFillEiturDict.checkForAll))
-    ) {
-      const rowsWithoutEitur = this.likutMekabelDisplay$.value.filter((row) => {
-        const totalCollectedSingles =
-          this._likut.getTotalQuantityForTaskLine_Collected_BothModes(row.likut, 'quantity') +
-          this._likutScan.getTotalQuantityScannedForLine(row.likut, 'quantity');
-
-        // Only check Eitur if there is some quantity collected/scanned
-        return totalCollectedSingles > 0 && !row.likut.Eitur?.trim();
-      });
-
-      if (rowsWithoutEitur.length) {
-        const productNames = rowsWithoutEitur
-          .map((row) => row.likut.ProductName || row.likut.ProductId)
-          .join(', ');
-        this._audio.playAudio('scan-not-found');
-        this._alert.customAlert(`שים לב, חסר איתור לפריטים הבאים: ${productNames}`);
-        return false;
-      }
-    }
-
-    // TODO: Implement other conditions if needed in the future (3, 4, 5)
 
     return true;
   }
