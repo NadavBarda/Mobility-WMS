@@ -946,13 +946,16 @@ export class LikutScanService {
   }
 
   saveTokefToScanItem(scanId: string, tokef: string) {
-    const scanItemToEdit = this.likutBarcodeScans$.value.find((scan) => scan.uuid === scanId)!;
-    scanItemToEdit.tokef = tokef;
-    const updatedList = [
-      scanItemToEdit,
-      ...this.likutBarcodeScans$.value.filter((scan) => scan.uuid !== scanId),
-    ].sort((a, b) => b.scanNum - a.scanNum);
+    const updatedList = this.likutBarcodeScans$.value.map((scan) =>
+      scan.uuid === scanId ? { ...scan, tokef } : scan
+    );
+    this.likutBarcodeScans$.next(updatedList);
+  }
 
+  saveEiturToScanItem(scanId: string, eitur: string) {
+    const updatedList = this.likutBarcodeScans$.value.map((scan) =>
+      scan.uuid === scanId ? { ...scan, eitur } : scan
+    );
     this.likutBarcodeScans$.next(updatedList);
   }
 

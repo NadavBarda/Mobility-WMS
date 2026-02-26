@@ -19,6 +19,7 @@ import { ClientResponse, Coordinate, MapMarker } from '@interfaces/map';
 import { GeolocationService } from '@ng-web-apis/geolocation';
 import { take } from 'rxjs';
 import { HttpService } from '../../services/http.service';
+import { StoreService } from '@services/store.service';
 
 const demoMapMarker: MapMarker = {
   latitude: 32.0069513,
@@ -55,6 +56,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Output() readonly isFullscreenEvent = new EventEmitter<boolean>();
 
   private markerService = inject(MarkerService);
+  private storeService = inject(StoreService);
   private readonly geolocation$ = inject(GeolocationService);
   private httpService = inject(HttpService);
   private map?: Map;
@@ -119,7 +121,7 @@ export class MapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   private getNearestStops(): void {
     if (!this.center || !this.radius) return;
-    const url = `/mobil/get-clients-by-gps/${this.center.latitude}/${this.center.longitude}/${this.radius}`;
+    const url = `/mobil/get-clients-by-gps/${this.center.latitude}/${this.center.longitude}/${this.radius}/${this.storeService.AgentIdConnected}`;
     this.httpService
       .get<{ recordset: ClientResponse[] }>(url)
       .subscribe((res) => this.handleClientsResponse(res.recordset));
