@@ -8,6 +8,7 @@ import {
   inject,
   OnChanges,
 } from '@angular/core';
+import { WarehouseItem } from '@interfaces/SQL-morning-responses';
 import { LikutScanService } from '@services/likut-scan.service';
 import { map, Observable, of } from 'rxjs'; // Import Observable & map
 export interface ProductListItemText {
@@ -15,9 +16,8 @@ export interface ProductListItemText {
   lukat: string;
 }
 
-export type ProductItem = any;
 interface PopupData {
-  product: ProductItem;
+  product: WarehouseItem;
   isPencil: boolean;
 }
 
@@ -28,7 +28,7 @@ interface PopupData {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProductListItemComponent implements OnChanges {
-  @Input() product: ProductItem;
+  @Input() product: WarehouseItem;
 
   @Input() isOldTask: boolean = true;
 
@@ -37,9 +37,6 @@ export class ProductListItemComponent implements OnChanges {
   @HostBinding('class.order-product__item') readonly baseClass = true;
   @HostBinding('class.order-product__item-opened') get isOpened() {
     return this.product.opened;
-  }
-  @HostBinding('class.order-product__item-matches-search') get matchesSearch() {
-    return this.product.matchesSearch;
   }
 
   private likutScanService = inject(LikutScanService);
@@ -60,7 +57,7 @@ export class ProductListItemComponent implements OnChanges {
     );
   }
 
-  handleOpenPopup(product: ProductItem, isPencil: boolean = false) {
+  handleOpenPopup(product: WarehouseItem, isPencil: boolean = false) {
     this.openPopup.emit({ product, isPencil });
   }
 }

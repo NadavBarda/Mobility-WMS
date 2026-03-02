@@ -21,6 +21,10 @@
       <p>איתור:</p>
       <span>{{ product.Eitur }}</span>
     </div>
+    <div class="stock-item">
+      <p>תוקף:</p>
+      <span>{{ product.Tokef | date : "dd/MM/yyyy" }}</span>
+    </div>
   </div>
 
   <div class="remove-btn-container" *ngIf="showRemove">
