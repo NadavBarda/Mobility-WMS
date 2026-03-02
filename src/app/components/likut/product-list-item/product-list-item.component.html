@@ -1,6 +1,6 @@
 <div class="item-container">
   <img
-    [src]="product.likut.product?.ItemPicName || '' | custImage"
+    [src]="'' | custImage"
     crossorigin
     class="ItemPic"
     appFallbackSrc
@@ -10,9 +10,12 @@
 
   <div class="item-info">
     <p class="product-name">
-      {{ product.likut.ProductName || product.likut.ProductID }}
+      {{ product.likut.ProductName }}
     </p>
-    <p>{{ product.likut.EiturFrom }}</p>
+    <p class="info-field">
+      תוקף: {{ product.likut.Tokef || "1970-01-02T00:00:00.000Z" | date : "dd/MM/yyyy" }}
+    </p>
+    <p class="info-field">איתור: {{ product.likut.EiturFrom }}</p>
   </div>
 
   <div [ngClass]="{ 'order-row-old-task': isOldTask }">

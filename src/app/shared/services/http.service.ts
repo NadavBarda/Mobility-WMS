@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { BehaviorSubject, finalize, Observable } from 'rxjs';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
+import { BehaviorSubject, catchError, finalize, Observable, throwError } from 'rxjs';
 import { StoreService } from '@services/store.service';
+import { AlertService } from '@services/alert.service';
 
 import { saveAs } from 'file-saver';
 
@@ -15,6 +16,7 @@ export type HttpParamsType =
 export class HttpService {
   private http = inject(HttpClient);
   private storeService = inject(StoreService);
+  private alertService = inject(AlertService);
 
   public loading$ = new BehaviorSubject<boolean>(false);
   private baseUrl = this.storeService.CustomerInformation.CustServer;
@@ -22,7 +24,10 @@ export class HttpService {
   get<T>(url: string, params: HttpParamsType = {}): Observable<T> {
     const fullUrl = this.baseUrl + url;
     this.loading$.next(true);
-    return this.http.get<T>(fullUrl, { params }).pipe(finalize(() => this.loading$.next(false)));
+    return this.http.get<T>(fullUrl, { params }).pipe(
+      catchError(this.handleError.bind(this)),
+      finalize(() => this.loading$.next(false))
+    );
   }
 
   post<T>(
@@ -33,9 +38,10 @@ export class HttpService {
     } = {}
   ): Observable<T> {
     this.loading$.next(true);
-    return this.http
-      .post<T>(this.baseUrl + url, body, options)
-      .pipe(finalize(() => this.loading$.next(false)));
+    return this.http.post<T>(this.baseUrl + url, body, options).pipe(
+      catchError(this.handleError.bind(this)),
+      finalize(() => this.loading$.next(false))
+    );
   }
 
   put<T>(
@@ -46,9 +52,10 @@ export class HttpService {
     } = {}
   ): Observable<T> {
     this.loading$.next(true);
-    return this.http
-      .put<T>(this.baseUrl + url, body, options)
-      .pipe(finalize(() => this.loading$.next(false)));
+    return this.http.put<T>(this.baseUrl + url, body, options).pipe(
+      catchError(this.handleError.bind(this)),
+      finalize(() => this.loading$.next(false))
+    );
   }
 
   patch<T>(
@@ -59,16 +66,35 @@ export class HttpService {
     } = {}
   ): Observable<T> {
     this.loading$.next(true);
-    return this.http
-      .patch<T>(this.baseUrl + url, body, options)
-      .pipe(finalize(() => this.loading$.next(false)));
+    return this.http.patch<T>(this.baseUrl + url, body, options).pipe(
+      catchError(this.handleError.bind(this)),
+      finalize(() => this.loading$.next(false))
+    );
   }
 
   delete<T>(url: string, params: HttpParamsType = {}): Observable<T> {
     this.loading$.next(true);
-    return this.http
-      .delete<T>(this.baseUrl + url, { params })
-      .pipe(finalize(() => this.loading$.next(false)));
+    return this.http.delete<T>(this.baseUrl + url, { params }).pipe(
+      catchError(this.handleError.bind(this)),
+      finalize(() => this.loading$.next(false))
+    );
+  }
+
+  private handleError(error: any) {
+    let errorMessage = 'אירעה שגיאה בתקשורת עם השרת';
+
+    if (error instanceof HttpErrorResponse) {
+      if (error.error && typeof error.error === 'string') {
+        errorMessage = error.error;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+    } else if (typeof error === 'string') {
+      errorMessage = error;
+    }
+
+    this.alertService.customAlert(errorMessage);
+    return throwError(() => error);
   }
 
   downloadImg(url: string, fileName?: string) {

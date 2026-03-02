@@ -13,7 +13,7 @@ import {
   WarehousePayloadItem,
 } from '@interfaces/warehouse-move';
 import { NewWarehouseMoveLikutRow } from '@interfaces/SQL-morning-responses';
-import { BehaviorSubject, lastValueFrom } from 'rxjs';
+import { BehaviorSubject, firstValueFrom } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 
 const ITEM_STATUS_READY = '5';
@@ -45,7 +45,7 @@ export class WarehouseFinishService {
       const path = 'mobil/likut/finish-task-as-wmove-new-task';
       const url = `${baseUrl}/${path}`;
 
-      return await lastValueFrom(this.http.post(url, payload, { responseType: 'text' }));
+      return await firstValueFrom(this.http.post(url, payload, { responseType: 'text' }));
     } finally {
       this._isSendingData$.next(false);
     }

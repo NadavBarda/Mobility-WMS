@@ -583,6 +583,7 @@ export type NewWarehouseMoveLikutRow = {
   EiturTo: string;
   OrderQty?: number;
   OrderPackQty?: number;
+  Tokef?: string;
 };
 
 export type NewLikutMekabelDisplay = {
@@ -590,3 +591,5 @@ export type NewLikutMekabelDisplay = {
   likut: NewWarehouseMoveLikutRow;
   taskIdentifier: string;
 };
+
+export type WarehouseItem = NewLikutMekabelDisplay;
