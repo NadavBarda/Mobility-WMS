@@ -1,9 +1,6 @@
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
-import { NestedTreeControl } from '@angular/cdk/tree';
-import { DOCUMENT } from '@angular/common';
 import { Component, inject, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { MatTreeNestedDataSource } from '@angular/material/tree';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NOT_FOUND_BAD_REQUEST } from '@utils/constants-http';
 import { decompress } from 'lz-string';
@@ -12,7 +9,6 @@ import {
   combineLatest,
   fromEvent,
   map,
-  merge,
   Observable,
   of,
   shareReplay,
@@ -32,12 +28,8 @@ import { ToNormalNumberPipe } from 'src/app/Pipes/to-normal-number.pipe';
 import { StoreService } from 'src/app/services/store.service';
 import { ExcelObject, UtilService } from 'src/app/services/util.service';
 import { monthsHeb } from 'src/app/Utility/constants';
-import { FormattedLog } from 'src/app/Utility/FormattedConsole';
-import { normalizeNumber } from 'src/app/Utility/functions';
 import { environment } from 'src/environments/environment';
 import { utils, writeFile } from 'xlsx';
-
-const toNormalNumber = ToNormalNumberPipe.prototype.transform;
 
 const goalsValues = [
   'currentYearGoal',
@@ -297,16 +289,6 @@ export class AdminGoalsComponent implements OnInit, OnDestroy {
     if (this._ss.CustomerInformation.HasMultipleCompanies > 0 && this.isAgents) {
       this.hasMultipleCompanies = true;
     }
-
-    // if (!this.hasMultipleCompanies && !this.isProduction) {
-    // 	this.hasMultipleCompanies = true;
-    // 	FormattedLog.log({ area: 'admin-goals', message: 'hasMultipleCompanies is true because of development environment' });
-    // }
-
-    // if (!this.isProduction) {
-    // 	this.canSeeSumOrQuantityForPopup = true;
-    // 	FormattedLog.log({ area: 'admin-goals', message: 'canSeeSumOrQuantityForPopup is false because of development environment' });
-    // }
 
     const [username, agentid] = ['UserName', 'AgentId'].map((key) => localStorage.getItem(key));
 

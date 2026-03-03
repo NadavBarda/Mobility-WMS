@@ -17,7 +17,14 @@ import { AlertService } from 'src/app/services/alert.service';
 import { DohotBizoimSalesService } from 'src/app/services/dohot-bizoim-sales.service';
 import { ProductsService } from '@services/products.service';
 import { LikutScanService } from '@services/likut-scan.service';
-import { BehaviorSubject, combineLatest, map, Observable } from 'rxjs';
+import {
+  BehaviorSubject,
+  combineLatest,
+  map,
+  Observable,
+  distinctUntilChanged,
+  shareReplay,
+} from 'rxjs';
 import { StoreService } from '@services/store.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 
@@ -50,24 +57,30 @@ export class HomeFacadeService {
 
   public userInfo$ = this.userService.userInfo$;
 
-  public userName = this.storeService.UserNameConnected;
-  public agentNumber = this.storeService.AgentIdConnected;
-
   public sideBarItems$: Observable<SideBarItem[]> = combineLatest([
-    this._canSeeB2BReports$,
-    this.likutService.isLikutAppActive$,
-    this.likutWarehouseService.isLikutWarehouseAppActive$,
-    this.truckLoadingService.isTruckLoadingOrTruckDistributionAppsActive$,
-    this.b2bService.isB2BAgent$,
+    this._canSeeB2BReports$.pipe(distinctUntilChanged()),
+    this.likutService.isLikutAppActive$.pipe(distinctUntilChanged()),
+    this.likutWarehouseService.isLikutWarehouseAppActive$.pipe(distinctUntilChanged()),
+    this.truckLoadingService.isTruckLoadingOrTruckDistributionAppsActive$.pipe(
+      distinctUntilChanged()
+    ),
+    this.b2bService.isB2BAgent$.pipe(distinctUntilChanged()),
   ]).pipe(
     map(([canSeeB2B, isLikut, isWarehouse, isTruck, isB2B]) => {
       return this.generateSideBarItems(canSeeB2B, isLikut, isWarehouse, isTruck, isB2B);
-    })
+    }),
+    shareReplay(1)
   );
 
-  constructor() {
-    this.refreshParameters();
+  get userName() {
+    return this.storeService.UserNameConnected;
   }
+
+  get agentNumber() {
+    return this.storeService.AgentIdConnected;
+  }
+
+  constructor() {}
 
   public init() {
     this.checkLogin();
@@ -114,8 +127,10 @@ export class HomeFacadeService {
     this.truckLoadingService.handleTruckLoadingInit();
     this.receiptsService.refreshReceiptsParameters();
     this.dohotService.resetAll();
-    this.dohotBizoimSalesService.cleanup();
-    this.productsService.cleanup();
+
+    // Prevent side effects if these services are already "clean" or if we want to avoid redundant calls
+    if (this.dohotBizoimSalesService.cleanup) this.dohotBizoimSalesService.cleanup();
+    if (this.productsService.cleanup) this.productsService.cleanup();
   }
 
   private generateSideBarItems(
@@ -125,16 +140,14 @@ export class HomeFacadeService {
     isTruck: boolean,
     isB2B: boolean
   ): SideBarItem[] {
-    const items: SideBarItem[] = [];
+    const items: SideBarItem[] = [
+      {
+        name: 'לקוחות',
+        icon: 'people',
+        action: () => this.router.navigate(['clients']),
+      },
+    ];
 
-    // Clients
-    items.push({
-      name: 'לקוחות',
-      icon: 'people',
-      action: () => this.router.navigate(['clients']),
-    });
-
-    // B2B Check
     if (!isB2B) {
       items.push({
         name: 'דוחות',
@@ -143,41 +156,49 @@ export class HomeFacadeService {
       });
     }
 
-    // Likut
     if (isLikut) {
-      items.push({
-        name: this.textService.store.mainTasks,
-        icon: 'list_alt',
-        action: () => this.router.navigate(['likut', 'tasks']),
-      });
-      if (this.likutService.canSeeManageNotFulfilled) {
-        items.push({
-          name: this.textService.store.manageNotFulfilled,
-          icon: 'error_outline',
-          action: () => this.router.navigate(['likut', 'manage-not-fulfilled']),
-        });
-      }
+      this.addLikutItems(items);
     }
 
-    // Truck
     if (isTruck) {
-      if (this.truckLoadingService.canStartLoading) {
-        items.push({
-          name: 'העמסה',
-          icon: 'local_shipping',
-          action: () => this.router.navigate(['truck-loading', 'tasks']),
-        });
-      }
-      if (this.truckLoadingService.canStartDistribution) {
-        items.push({
-          name: 'הפצה',
-          icon: 'local_shipping',
-          action: () => this.router.navigate(['truck-distribution', 'tasks']),
-        });
-      }
+      this.addTruckItems(items);
     }
 
     return items;
+  }
+
+  private addLikutItems(items: SideBarItem[]) {
+    items.push({
+      name: this.textService.store.mainTasks,
+      icon: 'list_alt',
+      action: () => this.router.navigate(['likut', 'tasks']),
+    });
+
+    if (this.likutService.canSeeManageNotFulfilled) {
+      items.push({
+        name: this.textService.store.manageNotFulfilled,
+        icon: 'error_outline',
+        action: () => this.router.navigate(['likut', 'manage-not-fulfilled']),
+      });
+    }
+  }
+
+  private addTruckItems(items: SideBarItem[]) {
+    if (this.truckLoadingService.canStartLoading) {
+      items.push({
+        name: 'העמסה',
+        icon: 'local_shipping',
+        action: () => this.router.navigate(['truck-loading', 'tasks']),
+      });
+    }
+
+    if (this.truckLoadingService.canStartDistribution) {
+      items.push({
+        name: 'הפצה',
+        icon: 'local_shipping',
+        action: () => this.router.navigate(['truck-distribution', 'tasks']),
+      });
+    }
   }
 
   get companyLogoUrl(): string {
