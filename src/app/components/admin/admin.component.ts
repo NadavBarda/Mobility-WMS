@@ -1,8 +1,5 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
-import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormBuilder } from '@angular/forms';
-import { decompress } from 'lz-string';
 import { BaseComponent } from '../base-component/base.component';
 import { environment } from 'src/environments/environment';
 import { AgentGviaService } from 'src/app/services/agent-gvia.service';
@@ -14,7 +11,6 @@ import { LOGO_TO_DISPLAY } from 'src/startup';
 import { Subject } from 'rxjs';
 import { LikutService } from 'src/app/services/likut.service';
 import { LikutWarehouseService } from 'src/app/services/likut-warehouse.service';
-import { FormattedLog } from 'src/app/Utility/FormattedConsole';
 import { DohotBizoimSalesService } from 'src/app/services/dohot-bizoim-sales.service';
 import { GENERAL_BAD_REQUEST } from '@utils/constants-http';
 
@@ -97,11 +93,6 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
   destroy$ = new Subject<void>();
 
   async ngOnInit() {
-    // if (environment.development) {
-    // 	FormattedLog.log({ area: 'AdminComponent', message: 'Setting hasClientGroupsSalesReport to true in development mode' });
-    // 	this.hasClientGroupsSalesReport = true;
-    // }
-
     this._dohotBizoimSales.cleanup();
 
     window.scrollTo(0, 0);
@@ -133,11 +124,6 @@ export class AdminComponent extends BaseComponent implements OnInit, OnDestroy {
     this._visits.resetAll();
     this._dohot.resetAll();
     this.populateHiddenReports();
-
-    // if (environment.development) {
-    // 	this.hasYaadGvia = true;
-    // 	return;
-    // }
 
     const fetchArray = this.endpointArray.map((endpoint) =>
       fetch(`${this._ss.CustomerInformation.CustServer}${endpoint}?checkIfExistsInIndex=true`)

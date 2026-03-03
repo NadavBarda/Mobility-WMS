@@ -638,7 +638,7 @@ const routes: Routes = [
 
   {
     path: 'nadav',
-    component: ProductsPrioritizerComponent,
+    component: NewHomeComponent,
   },
 
   //*
