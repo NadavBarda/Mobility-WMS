@@ -586,6 +586,10 @@
   /* end style for popup search */
 }
 
+.report-table__table-head-quantity:hover {
+  cursor: pointer;
+}
+
 tbody tr {
   cursor: pointer;
   height: 4rem;

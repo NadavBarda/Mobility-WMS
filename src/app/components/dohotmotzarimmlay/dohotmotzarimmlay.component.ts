@@ -1,319 +1,266 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { FormBuilder, Validators } from '@angular/forms';
+import { decompress } from 'lz-string';
+import { Subject, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs';
+import { genericSearch } from '../../Utility/search.util';
+import { Product } from '../../Interfaces/product';
 
 @Component({
-	selector: 'app-dohotmotzarimmlay',
-	templateUrl: './dohotmotzarimmlay.component.html',
-	styleUrls: ['./dohotmotzarimmlay.component.scss'],
+  selector: 'app-dohotmotzarimmlay',
+  templateUrl: './dohotmotzarimmlay.component.html',
+  styleUrls: ['./dohotmotzarimmlay.component.scss'],
 })
 export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
-	toogleInput = false;
-	showFilterPopup = false;
-	searchActive = false;
-	history = history;
+  toogleInput = false;
+  showFilterPopup = false;
+  searchActive = false;
+  history = history;
 
-	public form = this._fb.group({
-		ProductSearch: ['', Validators.required],
-		SectionSearch: ['', Validators.required],
-		Yehidot: ['', Validators.required],
-		Arizot: ['', Validators.required],
-		ChangePrice: ['', Validators.required],
-		ChangeDiscount: ['', Validators.required],
-		HearaForProduct: ['', Validators.required],
-		Bonus: ['', Validators.required],
-		BonusArizot: ['', Validators.required],
-	});
-	public AllProducts;
-	public AllProductsSearch;
+  public form = this._fb.group({
+    ProductSearch: ['', Validators.required],
+    SectionSearch: ['', Validators.required],
+    Yehidot: ['', Validators.required],
+    Arizot: ['', Validators.required],
+    ChangePrice: ['', Validators.required],
+    ChangeDiscount: ['', Validators.required],
+    HearaForProduct: ['', Validators.required],
+    Bonus: ['', Validators.required],
+    BonusArizot: ['', Validators.required],
+  });
+  public AllProducts: Product[];
+  public AllProductsSearch: Product[];
 
-	public MlayOne = true;
-	public IdOne = false;
-	public NameOne = false;
-	public PriceOne = false;
+  public MlayOne = true;
+  public IdOne = false;
+  public NameOne = false;
+  public PriceOne = false;
 
-	public toogleInputNew = false;
+  public toogleInputNew = false;
 
-	public Mlayres;
+  public Mlayres;
 
-	public Loading = false;
+  public Loading = false;
 
-	reportSearch = null;
+  reportSearch = null;
 
-	nameLengthAverage = 0;
+  nameLengthAverage = 0;
 
-	windowWidth = window.innerWidth;
+  windowWidth = window.innerWidth;
 
-	shouldProductPopupShow;
-	document = document;
+  shouldProductPopupShow;
+  document = document;
 
-	ItemExtraDetails = [];
+  ItemExtraDetails = [];
 
-	hasMlyImp = false;
+  hasMlyImp = false;
 
-	destroy$ = new Subject<void>();
+  destroy$ = new Subject<void>();
 
-	// allProductsMoneyTotal$ = new BehaviorSubject<number>(0)
-	// allProductsMoneyAverage$ = new BehaviorSubject<number>(0)
+  ngOnInit(): void {
+    window.scrollTo(0, 0);
+    this.initSearchSubscription();
+    this.loadClientInformation();
+    this.loadAndProcessProducts();
+  }
 
-	// allProductsStockTotal$ = new BehaviorSubject<number>(0)
-	// allProductsStockAverage$ = new BehaviorSubject<number>(0)
+  private initSearchSubscription(): void {
+    this.form.controls.ProductSearch.valueChanges
+      .pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.SearchProducts();
+      });
+  }
 
-	ngOnInit(): void {
-		window.scrollTo(0, 0);
+  private loadClientInformation(): void {
+    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
+    if (this._ss.CustomerInformation === null) {
+      if (localStorage.getItem('CustomerInformation') !== null) {
+        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
+        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
+      }
+    }
+    if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
+      this._ss.UserNameConnected = localStorage.getItem('UserName');
+      this._ss.AgentIdConnected = localStorage.getItem('AgentId');
+    } else {
+      this.router.navigate(['login']);
+    }
+  }
 
-		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
-			}
-		}
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
-		}
+  private loadAndProcessProducts(): void {
+    if (localStorage.getItem('AllProducts') === null) {
+      this.router.navigate(['clients']);
+      return;
+    }
 
-		if (localStorage.getItem('AllProducts') !== null) {
-			this.Loading = true;
+    this.Loading = true;
 
-			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-			this.AllProducts = JSON.parse(this.AllProducts);
+    const unzipped = decompress(localStorage.getItem('AllProducts'));
+    this.AllProducts = JSON.parse(unzipped);
 
-			console.log(this.AllProducts);
+    console.log(this.AllProducts);
 
-			for (let z = 0; z < this.AllProducts.length; z++) {
-				this.nameLengthAverage += this.AllProducts[z].Product_Name.length;
-			}
+    for (let z = 0; z < this.AllProducts.length; z++) {
+      this.nameLengthAverage += this.AllProducts[z].Product_Name.length;
+    }
 
-			this.nameLengthAverage = Math.ceil(this.nameLengthAverage / this.AllProducts.length);
+    this.nameLengthAverage = Math.ceil(this.nameLengthAverage / this.AllProducts.length);
 
-			// Take Of / And r For Tires Up //
-			if (this._ss.CustomerInformation.CustExtra5 === '1') {
-				for (let x = 0; x < this.AllProducts.length; x++) {
-					this.AllProducts[x].Product_NameD = this.AllProducts[x].Product_Name;
-					this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.replace(/[/xr\-\+]/gi, '');
-				}
-			}
-			///// Take Of / And r For Tires Down/////
+    // Take Of / And r For Tires Up //
+    if (this._ss.CustomerInformation.CustExtra5 === '1') {
+      for (let x = 0; x < this.AllProducts.length; x++) {
+        this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name;
+        this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.replace(
+          /[/xr\-\+]/gi,
+          ''
+        );
+      }
+    }
+    ///// Take Of / And r For Tires Down/////
 
-			this.getItemExtras();
+    this.getItemExtras();
+    this.fetchMlayDataAndSort();
+  }
 
-			const ProductDict = this.AllProducts.reduce((acc, curr) => {
-				acc[curr.ProductId] = curr;
-				return acc;
-			}, {});
+  private fetchMlayDataAndSort(): void {
+    const ProductDict = this.AllProducts.reduce((acc, curr) => {
+      acc[curr.ProductId] = curr;
+      return acc;
+    }, {});
 
-			this._ss.RefreshMlayServiceDefault1().subscribe(
-				res => {
-					this.Mlayres = res;
-					this.Mlayres = this.Mlayres.recordset;
-					for (let y = 0; y < this.Mlayres.length; y++) {
-						this.hasMlyImp ||= 'mlyimp' in this.Mlayres[y];
-						const product = ProductDict[this.Mlayres[y].it];
-						if (!product) {
-							continue;
-						}
-						product.Stock = this.Mlayres[y].mly;
-						if (this.hasMlyImp) {
-							product.futureStock = this.Mlayres[y].mlyimp;
-						}
-					}
-					if (this.hasMlyImp) {
-						console.log('has mlyimp column, displaying future stock');
-					}
-					// }
+    this._ss.RefreshMlayServiceDefault1().subscribe(
+      (res) => {
+        this.Mlayres = res;
+        this.Mlayres = this.Mlayres.recordset;
+        for (let y = 0; y < this.Mlayres.length; y++) {
+          this.hasMlyImp ||= 'mlyimp' in this.Mlayres[y];
+          const product = ProductDict[this.Mlayres[y].it];
+          if (!product) {
+            continue;
+          }
+          product.Stock = this.Mlayres[y].mly;
+          if (this.hasMlyImp) {
+            product.futureStock = this.Mlayres[y].mlyimp;
+          }
+        }
+        if (this.hasMlyImp) {
+          console.log('has mlyimp column, displaying future stock');
+        }
+        // }
 
-					this.AllProductsSearch = this.AllProducts;
+        this.AllProductsSearch = this.AllProducts;
 
-					setTimeout(() => {
-						this.sort('Stock', 'AllProducts');
-						this.Loading = false;
-					}, 1000);
-				},
-				err => {
-					this.AllProductsSearch = this.AllProducts;
+        setTimeout(() => {
+          this.sort('Stock', 'AllProducts');
+          this.Loading = false;
+        }, 1000);
+      },
+      (err) => {
+        this.AllProductsSearch = this.AllProducts;
 
-					// this.refreshSubjects()
+        // this.refreshSubjects()
 
-					setTimeout(() => {
-						this.sort('Stock', 'AllProducts');
-						this.Loading = false;
-					}, 1000);
-				},
-			);
-		} else {
-			this.router.navigate(['clients']);
-		}
-	}
+        setTimeout(() => {
+          this.sort('Stock', 'AllProducts');
+          this.Loading = false;
+        }, 1000);
+      }
+    );
+  }
 
-	ngOnDestroy(): void {
-		this.destroy$.next();
-		this.destroy$.complete();
-	}
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
-	trackByFnProduct(ap) {
-		return ap.ProductId;
-	}
+  trackByFnProduct(ap) {
+    return ap.ProductId;
+  }
 
-	productToShowInPopup = [];
+  productToShowInPopup = [];
 
-	handlePopup(ProductId: string) {
-		// ProductId = ProductId.toLowerCase()
+  handlePopup(ProductId: string) {
+    // ProductId = ProductId.toLowerCase()
 
-		const comparer = ProductId.toLowerCase();
+    const comparer = ProductId.toLowerCase();
 
-		this.productToShowInPopup = this.ItemExtraDetails.filter(search => search.ProductID.toLowerCase() === comparer).map(pop => ({ ...pop, ProductID: ProductId }));
-	}
+    this.productToShowInPopup = this.ItemExtraDetails.filter(
+      (search) => search.ProductID.toLowerCase() === comparer
+    ).map((pop) => ({ ...pop, ProductID: ProductId }));
+  }
 
-	getItemExtras() {
-		this._ss.getItemExtraProducts().subscribe({
-			next: (res: any) => {
-				if (res?.recordset?.length) {
-					this.ItemExtraDetails = res.recordset;
-				}
-			},
-			error: err => {},
-		});
-	}
+  getItemExtras() {
+    this._ss.getItemExtraProducts().subscribe({
+      next: (res: any) => {
+        if (res?.recordset?.length) {
+          this.ItemExtraDetails = res.recordset;
+        }
+      },
+      error: (err) => {},
+    });
+  }
 
-	// refreshSubjects() {
-	//   this.allProductsMoneyTotal$.next(this.AllProducts.reduce((c, p) => c + +p.Price, 0))
-	//   this.allProductsMoneyAverage$.next(this.AllProducts.reduce((c, p) => c + +p.Price, 0) / this.AllProducts.length)
+  public BackToDohot() {
+    this.router.navigate(['dohot-motzarim']);
+  }
 
-	//   this.allProductsStockTotal$.next(this.AllProducts.reduce((c, p) => c + +p.Stock, 0))
-	//   this.allProductsStockAverage$.next(this.AllProducts.reduce((c, p) => c + +p.Stock, 0) / this.AllProducts.length)
-	// }
+  sortDirection: { [key: string]: boolean } = {};
 
-	public BackToDohot() {
-		this.router.navigate(['dohot-motzarim']);
-	}
+  sort(valueToSortBy: string, arrayToSort: string) {
+    const currentDirection = this.sortDirection[valueToSortBy];
+    this.sortDirection = {};
+    this.sortDirection[valueToSortBy] = !currentDirection;
 
-	sortArr = [false, false, false, false];
+    const collator = new Intl.Collator('he', { numeric: true, sensitivity: 'base' });
 
-	sort(valueToSortBy: string, arrayToSort: string) {
-		const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
+    if (currentDirection) {
+      this[arrayToSort].sort((a, b) => collator.compare(a[valueToSortBy], b[valueToSortBy]));
+    } else {
+      this[arrayToSort].sort((a, b) => collator.compare(b[valueToSortBy], a[valueToSortBy]));
+    }
+  }
 
-		let bool: boolean, i: number;
+  searchFocus(value): void {
+    this.searchActive = value;
+  }
 
-		switch (valueToSortBy) {
-			case 'Product_Name':
-				i = 0;
-				break;
-			case 'Stock':
-				i = 1;
-				break;
-			case 'Price':
-				i = 2;
-				break;
-			case 'ProductId':
-				i = 3;
-				break;
-			case 'futureStock':
-				i = 4;
-				break;
+  public SearchClear() {
+    this.AllProducts = this.AllProductsSearch;
 
-			default:
-				console.log('I should never return');
-				return;
-		}
-		bool = this.sortArr[i];
-		this.sortArr = new Array(this.sortArr.length).fill(false);
+    this.toogleInputNew = false;
+    this.form.reset();
 
-		this.sortArr[i] = !bool;
+    // this.refreshSubjects()
+  }
 
-		if (bool) {
-			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(a[valueToSortBy], b[valueToSortBy]));
-		} else {
-			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(b[valueToSortBy], a[valueToSortBy]));
-		}
+  public toogleInputFunction() {
+    this.toogleInputNew = true;
+  }
 
-		// this.sortArr[i] = !bool;
-	}
+  public SearchProducts() {
+    this.toogleInputNew = true;
+    window.scrollTo(0, 0);
 
-	searchFocus(value): void {
-		this.searchActive = value;
-	}
+    const prodSearch = this.form.controls.ProductSearch.value?.toLowerCase?.() || '';
 
-	public SearchClear() {
-		this.AllProducts = this.AllProductsSearch;
+    if (!prodSearch) {
+      this.toogleInputNew = false;
+      this.AllProducts = genericSearch(this.AllProductsSearch, '', [], 100);
+      return;
+    }
 
-		this.toogleInputNew = false;
-		this.form.reset();
+    // if the search term is less than 3 characters, search in Product_Name and ProductId
+    // if the search term is more than 3 characters, search in Product_Name, ProductId and ItemBarcode
 
-		// this.refreshSubjects()
-	}
+    const keyToSearch: (keyof Product)[] = ['Product_Name', 'ProductId'];
+    if (prodSearch.length > 2) {
+      keyToSearch.push('ItemBarcode');
+    }
 
-	public toogleInputFunction() {
-		this.toogleInputNew = true;
-	}
-
-	public SearchProducts() {
-		this.toogleInputNew = true;
-		window.scrollTo(0, 0);
-
-		this.AllProducts = [];
-
-		const prodSearch = this.form.controls.ProductSearch.value?.toLowerCase?.();
-
-		if (!prodSearch) {
-			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				if (this.AllProducts.length < 100) {
-					this.AllProducts.push(this.AllProductsSearch[x]);
-				}
-			}
-			this.toogleInputNew = false;
-		}
-
-		if (prodSearch?.length === 1) {
-			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				if (
-					this.AllProductsSearch[x].Product_Name.toString().slice(0, 1).toLowerCase() === prodSearch.slice(0, 1) ||
-					this.AllProductsSearch[x].ProductId.toString().slice(0, 1).toLowerCase() === prodSearch.slice(0, 1)
-				) {
-					if (this.AllProducts.length < 100) {
-						this.AllProducts.push(this.AllProductsSearch[x]);
-					}
-				}
-			}
-		}
-		if (prodSearch?.length === 2) {
-			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				if (
-					this.AllProductsSearch[x].Product_Name.toString().slice(0, 2).toLowerCase() === prodSearch.slice(0, 2) ||
-					this.AllProductsSearch[x].ProductId.toString().slice(0, 2).toLowerCase() === prodSearch.slice(0, 2)
-				) {
-					if (this.AllProducts.length < 100) {
-						this.AllProducts.push(this.AllProductsSearch[x]);
-					}
-				}
-			}
-		}
-		if (prodSearch?.length > 2) {
-			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				const { Product_Name, ProductId, ItemBarcode } = this.AllProductsSearch[x];
-				if (this.AllProducts.length > 100) return;
-				const len = Math.min(Product_Name.length, 50);
-				for (let z = 0; z < len; z++) {
-					if (
-						(Product_Name || '').slice(z, prodSearch.length + z).toLowerCase() === prodSearch ||
-						(ProductId || '').slice(z, prodSearch.length + z).toLowerCase() === prodSearch ||
-						(ItemBarcode || '').slice(z, prodSearch.length + z).toLowerCase() === prodSearch
-					) {
-						this.AllProducts.push(this.AllProductsSearch[x]);
-						break;
-					}
-				}
-			}
-		}
-
-		// this.refreshSubjects()
-	}
+    this.AllProducts = genericSearch(this.AllProductsSearch, prodSearch, keyToSearch, 100);
+  }
 }
