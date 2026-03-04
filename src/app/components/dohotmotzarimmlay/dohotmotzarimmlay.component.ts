@@ -1,7 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormBuilder, Validators } from '@angular/forms';
+import { FormBuilder } from '@angular/forms';
 import { decompress } from 'lz-string';
 import { Subject, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs';
 import { genericSearch } from '../../Utility/search.util';
@@ -21,15 +21,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   history = history;
 
   public form = this._fb.group({
-    ProductSearch: ['', Validators.required],
-    SectionSearch: ['', Validators.required],
-    Yehidot: ['', Validators.required],
-    Arizot: ['', Validators.required],
-    ChangePrice: ['', Validators.required],
-    ChangeDiscount: ['', Validators.required],
-    HearaForProduct: ['', Validators.required],
-    Bonus: ['', Validators.required],
-    BonusArizot: ['', Validators.required],
+    ProductSearch: [''],
   });
   public AllProducts: Product[];
   public AllProductsSearch: Product[];
@@ -40,21 +32,14 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   public PriceOne = false;
 
   public toogleInputNew = false;
-
-  public Mlayres;
-
+  public Mlayres: any[];
   public Loading = false;
-
-  reportSearch = null;
-
+  reportSearch: any = null;
   nameLengthAverage = 0;
-
   windowWidth = window.innerWidth;
-
-  shouldProductPopupShow;
+  shouldProductPopupShow: boolean = false;
   document = document;
-
-  ItemExtraDetails = [];
+  ItemExtraDetails: any[] = [];
 
   hasMlyImp = false;
 
@@ -133,9 +118,8 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     }, {});
 
     this._ss.RefreshMlayServiceDefault1().subscribe(
-      (res) => {
-        this.Mlayres = res;
-        this.Mlayres = this.Mlayres.recordset;
+      (res: any) => {
+        this.Mlayres = res.recordset || [];
         for (let y = 0; y < this.Mlayres.length; y++) {
           this.hasMlyImp ||= 'mlyimp' in this.Mlayres[y];
           const product = ProductDict[this.Mlayres[y].it];
@@ -153,21 +137,13 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
         // }
 
         this.AllProductsSearch = this.AllProducts;
-
-        setTimeout(() => {
-          this.sort('Stock', 'AllProducts');
-          this.Loading = false;
-        }, 1000);
+        this.sort('Stock', 'AllProducts');
+        this.Loading = false;
       },
       (err) => {
         this.AllProductsSearch = this.AllProducts;
-
-        // this.refreshSubjects()
-
-        setTimeout(() => {
-          this.sort('Stock', 'AllProducts');
-          this.Loading = false;
-        }, 1000);
+        this.sort('Stock', 'AllProducts');
+        this.Loading = false;
       }
     );
   }
@@ -177,11 +153,11 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  trackByFnProduct(ap) {
+  trackByFnProduct(index: number, ap: Product) {
     return ap.ProductId;
   }
 
-  productToShowInPopup = [];
+  productToShowInPopup: any[] = [];
 
   handlePopup(ProductId: string) {
     // ProductId = ProductId.toLowerCase()
