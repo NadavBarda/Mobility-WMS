@@ -136,7 +136,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
       {
         title: 'מלאי',
         field: 'Stock',
-        headerHozAlign: 'right',
+        headerHozAlign: 'center',
         hozAlign: 'right',
         width: this.isMobile ? 80 : 120,
         formatter: (cell) => {
@@ -147,7 +147,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
       {
         title: 'מחיר',
         field: 'Price',
-        headerHozAlign: 'right',
+        headerHozAlign: 'center',
         hozAlign: 'right',
         width: 100,
         formatter: (cell) => {
@@ -164,7 +164,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
       this.tabulatorColumns.push({
         title: 'מלאי עתידי',
         field: 'futureStock',
-        headerHozAlign: 'right',
+        headerHozAlign: 'center',
         hozAlign: 'right',
         width: this.isMobile ? 80 : 120,
         formatter: (cell) => {
@@ -196,6 +196,8 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 
   handlePopup(ProductId: string): void {
     const comparer = ProductId.toLowerCase();
+    console.log(this.ItemExtraDetails);
+
     this.productToShowInPopup = this.ItemExtraDetails.filter(
       (search) => search.ProductID?.toLowerCase() === comparer
     ).map((pop) => ({ ...pop, ProductID: ProductId }));
