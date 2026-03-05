@@ -1,11 +1,12 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { decompress } from 'lz-string';
-import { Subject, takeUntil, debounceTime, distinctUntilChanged, firstValueFrom } from 'rxjs';
+import { Subject, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs';
 import { genericSearch } from '../../Utility/search.util';
 import { Product } from '../../Interfaces/product';
+import { DohotMotzarimMlayService } from 'src/app/services/dohot-motzarim-mlay.service';
 
 @Component({
   selector: 'app-dohotmotzarimmlay',
@@ -13,7 +14,10 @@ import { Product } from '../../Interfaces/product';
   styleUrls: ['./dohotmotzarimmlay.component.scss'],
 })
 export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
-  constructor(public storeService: StoreService, public router: Router, private fb: FormBuilder) {}
+  storeService = inject(StoreService);
+  router = inject(Router);
+  fb = inject(FormBuilder);
+  dmlayService = inject(DohotMotzarimMlayService);
 
   public showFilterPopup = false;
   public history = history;
@@ -74,7 +78,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   }
 
   private loadAndProcessProducts(): void {
-    const products = this.getStoredProducts();
+    const products = this.dmlayService.getStoredProducts();
     if (!products) {
       this.router.navigate(['clients']);
       return;
@@ -83,83 +87,26 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     this.Loading = true;
     this.AllProducts = products;
 
-    this.calculateAverageNameLength();
-    this.cleanProductNames();
+    this.nameLengthAverage = this.dmlayService.calculateAverageNameLength(this.AllProducts);
+    this.dmlayService.cleanProductNames(this.AllProducts);
 
     this.getItemExtras();
     this.fetchMlayDataAndSort();
-  }
-
-  private getStoredProducts(): Product[] | null {
-    const raw = localStorage.getItem('AllProducts');
-    if (!raw) return null;
-
-    try {
-      const unzipped = decompress(raw);
-      return JSON.parse(unzipped) || [];
-    } catch (err) {
-      console.error('Failed to parse products from storage:', err);
-      return null;
-    }
-  }
-
-  private calculateAverageNameLength(): void {
-    if (this.AllProducts.length === 0) {
-      this.nameLengthAverage = 0;
-      return;
-    }
-
-    const totalLength = this.AllProducts.reduce((acc, p) => acc + (p.Product_Name?.length || 0), 0);
-    this.nameLengthAverage = Math.ceil(totalLength / this.AllProducts.length);
-  }
-
-  private cleanProductNames(): void {
-    if (this.storeService.CustomerInformation?.CustExtra5 !== '1') return;
-
-    const regex = /[/xr\-\+]/gi;
-    this.AllProducts.forEach((p) => {
-      if (p.Product_Name) {
-        p.Product_Name = p.Product_Name.replace(regex, '');
-      }
-    });
   }
 
   private async fetchMlayDataAndSort(): Promise<void> {
     this.Loading = true;
 
     try {
-      const rawData = await this.fetchMlayData();
-      const productMap = this.createProductMap();
-      this.processStockUpdates(rawData, productMap);
+      const rawData = await this.dmlayService.fetchMlayData();
+      const productMap = this.dmlayService.createProductMap(this.AllProducts);
+      const { hasMlyImp } = this.dmlayService.processStockUpdates(rawData, productMap);
+      this.hasMlyImp = hasMlyImp;
     } catch (err) {
       console.error('Error fetching Mlay data:', err);
     } finally {
       this.finalizeUIState();
     }
-  }
-
-  private async fetchMlayData(): Promise<any[]> {
-    const res = await firstValueFrom(this.storeService.RefreshMlayServiceDefault1());
-    return typeof res === 'string' ? [] : res?.recordset || [];
-  }
-
-  private createProductMap(): Record<string, Product> {
-    return this.AllProducts.reduce((acc, curr) => {
-      acc[curr.ProductId] = curr;
-      return acc;
-    }, {} as Record<string, Product>);
-  }
-
-  private processStockUpdates(data: any[], productMap: Record<string, Product>): void {
-    data.forEach((item) => {
-      if ('mlyimp' in item) this.hasMlyImp = true;
-
-      const product = productMap[item.it];
-      if (product) {
-        product.Stock = item.mly;
-        if (this.hasMlyImp) product.futureStock = item.mlyimp;
-      }
-    });
   }
 
   private finalizeUIState(): void {
