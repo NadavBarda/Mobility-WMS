@@ -7,6 +7,7 @@ import { Subject, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs';
 import { genericSearch } from '../../Utility/search.util';
 import { Product } from '../../Interfaces/product';
 import { DohotMotzarimMlayService } from 'src/app/services/dohot-motzarim-mlay.service';
+import { ColumnDefinition } from 'tabulator-tables';
 
 @Component({
   selector: 'app-dohotmotzarimmlay',
@@ -37,8 +38,10 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   public productToShowInPopup: any[] = [];
   public isMobile = window.innerWidth <= 768;
 
+  public tabulatorColumns: ColumnDefinition[] = [];
+  public tableHeight = 'calc(100vh - 200px)';
+
   private destroy$ = new Subject<void>();
-  private sortDirection: Record<string, boolean> = {};
 
   ngOnInit(): void {
     window.scrollTo(0, 0);
@@ -102,6 +105,8 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
       const productMap = this.dmlayService.createProductMap(this.AllProducts);
       const { hasMlyImp } = this.dmlayService.processStockUpdates(rawData, productMap);
       this.hasMlyImp = hasMlyImp;
+      // Trigger change detection for Tabulator by updating the reference
+      this.AllProducts = [...this.AllProducts];
     } catch (err) {
       console.error('Error fetching Mlay data:', err);
     } finally {
@@ -111,8 +116,71 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 
   private finalizeUIState(): void {
     this.AllProductsSearch = [...this.AllProducts];
-    this.sort('Stock');
+    this.initTabulatorColumns();
     this.Loading = false;
+  }
+
+  private initTabulatorColumns(): void {
+    const nameField =
+      this.storeService.CustomerInformation?.CustExtra5 === '1' ? 'Product_NameD' : 'Product_Name';
+
+    this.tabulatorColumns = [
+      {
+        title: 'שם פריט',
+        field: nameField,
+        headerHozAlign: 'right',
+        hozAlign: 'right',
+        width: this.productNameWidth || undefined,
+        responsive: 0,
+      },
+      {
+        title: 'מלאי',
+        field: 'Stock',
+        headerHozAlign: 'right',
+        hozAlign: 'right',
+        width: this.isMobile ? 80 : 120,
+        formatter: (cell) => {
+          const val = cell.getValue();
+          return new Intl.NumberFormat('he-IL', { useGrouping: true }).format(val || 0);
+        },
+      },
+      {
+        title: 'מחיר',
+        field: 'Price',
+        headerHozAlign: 'right',
+        hozAlign: 'right',
+        width: 100,
+        formatter: (cell) => {
+          const val = cell.getValue();
+          return new Intl.NumberFormat('he-IL', {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2,
+          }).format(val || 0);
+        },
+      },
+    ];
+
+    if (this.hasMlyImp) {
+      this.tabulatorColumns.push({
+        title: 'מלאי עתידי',
+        field: 'futureStock',
+        headerHozAlign: 'right',
+        hozAlign: 'right',
+        width: this.isMobile ? 80 : 120,
+        formatter: (cell) => {
+          const val = cell.getValue();
+          return new Intl.NumberFormat('he-IL', { useGrouping: true }).format(val || 0);
+        },
+      });
+    }
+
+    this.tabulatorColumns.push({
+      title: 'קוד פריט',
+      field: 'ProductId',
+      headerHozAlign: 'right',
+      hozAlign: 'right',
+      width: 120,
+    });
   }
 
   ngOnDestroy(): void {
@@ -120,8 +188,10 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  trackByFnProduct(_index: number, ap: Product): string {
-    return ap.ProductId;
+  onRowClick(product: Product): void {
+    if (product?.ProductId) {
+      this.handlePopup(product.ProductId);
+    }
   }
 
   handlePopup(ProductId: string): void {
@@ -141,26 +211,6 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 
   public BackToDohot(): void {
     this.router.navigate(['dohot-motzarim']);
-  }
-
-  public sort(valueToSortBy: keyof Product): void {
-    const currentDirection = !!this.sortDirection[valueToSortBy as string];
-    this.sortDirection = { [valueToSortBy as string]: !currentDirection };
-
-    const collator = new Intl.Collator('he', { numeric: true, sensitivity: 'base' });
-
-    this.AllProducts.sort((a, b) => {
-      const valA = a[valueToSortBy];
-      const valB = b[valueToSortBy];
-
-      // Handle null/undefined
-      if (valA === undefined || valA === null) return currentDirection ? 1 : -1;
-      if (valB === undefined || valB === null) return currentDirection ? -1 : 1;
-
-      return currentDirection
-        ? collator.compare(String(valA), String(valB))
-        : collator.compare(String(valB), String(valA));
-    });
   }
 
   public SearchClear(): void {

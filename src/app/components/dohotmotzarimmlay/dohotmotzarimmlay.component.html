@@ -43,72 +43,12 @@
       </div>
 
       <div class="report-table__row report-table__row_full-width">
-        <table class="report-table__table">
-          <thead class="report-table__table-head">
-            <tr style="z-index: 1099">
-              <th
-                class="report-table__table-head-name sortable-clickable"
-                (click)="sort('Product_Name')"
-                [style.width.px]="productNameWidth"
-              >
-                שם פריט
-              </th>
-              <th
-                class="report-table__table-head-quantity sortable-clickable"
-                [style.width.px]="isMobile ? 110 : 180"
-                (click)="sort('Stock')"
-              >
-                מלאי
-              </th>
-              <th
-                class="report-table__table-head-quantity sortable-clickable"
-                style="width: 130px"
-                (click)="sort('Price')"
-              >
-                מחיר
-              </th>
-              <th
-                class="report-table__table-head-quantity sortable-clickable"
-                [style.width.px]="isMobile ? 110 : 180"
-                *ngIf="hasMlyImp"
-                (click)="sort('futureStock')"
-              >
-                מלאי עתידי
-              </th>
-              <th
-                class="report-table__table-head-code sortable-clickable"
-                style="width: 150px"
-                (click)="sort('ProductId')"
-              >
-                קוד פריט
-              </th>
-            </tr>
-          </thead>
-          <tbody class="report-table__table-body">
-            <tr
-              *ngFor="let ap of AllProducts; trackBy: trackByFnProduct"
-              (click)="handlePopup(ap.ProductId)"
-            >
-              <td class="report-table__table-body-name">
-                {{
-                  storeService.CustomerInformation?.CustExtra5 === "1"
-                    ? ap.Product_NameD
-                    : ap.Product_Name
-                }}
-              </td>
-              <td class="report-table__table-body-quantity" dir="ltr">
-                {{ ap.Stock | toNormalNumber : 0 : true }}
-              </td>
-              <td class="report-table__table-body-quantity" dir="ltr">
-                {{ ap.Price | number : "1.0-2" }}
-              </td>
-              <td class="report-table__table-body-quantity" dir="ltr" *ngIf="hasMlyImp">
-                {{ ap.futureStock | toNormalNumber : 0 : true }}
-              </td>
-              <td class="report-table__table-body-code">{{ ap.ProductId }}</td>
-            </tr>
-          </tbody>
-        </table>
+        <app-tabulator-table
+          [tableData]="AllProducts"
+          [columnNames]="tabulatorColumns"
+          [height]="tableHeight"
+          (rowClick)="onRowClick($event)"
+        ></app-tabulator-table>
       </div>
     </ng-container>
   </div>
