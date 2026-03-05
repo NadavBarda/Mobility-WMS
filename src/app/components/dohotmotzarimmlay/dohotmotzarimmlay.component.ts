@@ -44,7 +44,6 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   ngOnInit(): void {
-    window.scrollTo(0, 0);
     this.initSearchSubscription();
     this.loadClientInformation();
     this.loadAndProcessProducts();
