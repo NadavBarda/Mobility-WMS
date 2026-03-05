@@ -3,7 +3,14 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { decompress } from 'lz-string';
-import { Subject, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs';
+import {
+  Subject,
+  takeUntil,
+  debounceTime,
+  distinctUntilChanged,
+  finalize,
+  firstValueFrom,
+} from 'rxjs';
 import { genericSearch } from '../../Utility/search.util';
 import { Product } from '../../Interfaces/product';
 
@@ -61,23 +68,27 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   }
 
   private loadClientInformation(): void {
-    //////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-    if (this._ss.CustomerInformation === null) {
-      if (localStorage.getItem('CustomerInformation') !== null) {
-        this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-        this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
-      }
-    }
-    if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-      this._ss.UserNameConnected = localStorage.getItem('UserName');
-      this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-    } else {
+    const { CustomerInformation, UserName, AgentId } = localStorage;
+
+    // 1. Handle missing credentials early (The "Guard")
+    if (!UserName || !AgentId) {
       this.router.navigate(['login']);
+      return;
     }
+
+    // 2. Assign session data
+    this._ss.UserNameConnected = UserName;
+    this._ss.AgentIdConnected = AgentId;
+
+    // 3. Handle Customer Information only if service is empty
+    if (this._ss.CustomerInformation || !CustomerInformation) return;
+
+    const decompressed = decompress(CustomerInformation);
+    this._ss.CustomerInformation = JSON.parse(decompressed);
   }
 
   private loadAndProcessProducts(): void {
-    if (localStorage.getItem('AllProducts') === null) {
+    if (!localStorage.getItem('AllProducts')) {
       this.router.navigate(['clients']);
       return;
     }
@@ -87,65 +98,70 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     const unzipped = decompress(localStorage.getItem('AllProducts'));
     this.AllProducts = JSON.parse(unzipped);
 
-    console.log(this.AllProducts);
-
     for (let z = 0; z < this.AllProducts.length; z++) {
       this.nameLengthAverage += this.AllProducts[z].Product_Name.length;
     }
 
     this.nameLengthAverage = Math.ceil(this.nameLengthAverage / this.AllProducts.length);
 
-    // Take Of / And r For Tires Up //
+    const regex = /[/xr\-\+]/gi;
+
     if (this._ss.CustomerInformation.CustExtra5 === '1') {
-      for (let x = 0; x < this.AllProducts.length; x++) {
-        this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name;
-        this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.replace(
-          /[/xr\-\+]/gi,
-          ''
-        );
-      }
+      this.AllProducts.forEach((p) => (p.Product_Name = p.Product_Name.replace(regex, '')));
     }
-    ///// Take Of / And r For Tires Down/////
 
     this.getItemExtras();
     this.fetchMlayDataAndSort();
   }
 
-  private fetchMlayDataAndSort(): void {
-    const ProductDict = this.AllProducts.reduce((acc, curr) => {
+  private async fetchMlayDataAndSort(): Promise<void> {
+    this.Loading = true;
+
+    try {
+      const rawData = await this.fetchMlayData();
+      const productMap = this.createProductMap();
+
+      this.processStockUpdates(rawData, productMap);
+    } catch (err) {
+      console.error('Error fetching Mlay data:', err);
+    } finally {
+      this.finalizeUIState();
+    }
+  }
+
+  // 1. Fetching Logic
+  private async fetchMlayData(): Promise<any[]> {
+    const res = await firstValueFrom(this._ss.RefreshMlayServiceDefault1());
+    return typeof res === 'string' ? [] : res?.recordset || [];
+  }
+
+  // 2. Mapping Logic
+  private createProductMap(): Record<string, any> {
+    return this.AllProducts.reduce((acc, curr) => {
       acc[curr.ProductId] = curr;
       return acc;
-    }, {});
+    }, {} as Record<string, any>);
+  }
 
-    this._ss.RefreshMlayServiceDefault1().subscribe(
-      (res: any) => {
-        this.Mlayres = res.recordset || [];
-        for (let y = 0; y < this.Mlayres.length; y++) {
-          this.hasMlyImp ||= 'mlyimp' in this.Mlayres[y];
-          const product = ProductDict[this.Mlayres[y].it];
-          if (!product) {
-            continue;
-          }
-          product.Stock = this.Mlayres[y].mly;
-          if (this.hasMlyImp) {
-            product.futureStock = this.Mlayres[y].mlyimp;
-          }
-        }
-        if (this.hasMlyImp) {
-          console.log('has mlyimp column, displaying future stock');
-        }
-        // }
+  // 3. Processing Logic
+  private processStockUpdates(data: any[], productMap: Record<string, any>): void {
+    data.forEach((item) => {
+      // Check for property existence
+      if ('mlyimp' in item) this.hasMlyImp = true;
 
-        this.AllProductsSearch = this.AllProducts;
-        this.sort('Stock', 'AllProducts');
-        this.Loading = false;
-      },
-      (err) => {
-        this.AllProductsSearch = this.AllProducts;
-        this.sort('Stock', 'AllProducts');
-        this.Loading = false;
+      const product = productMap[item.it];
+      if (product) {
+        product.Stock = item.mly;
+        // Use the class property to ensure consistency across the loop
+        if (this.hasMlyImp) product.futureStock = item.mlyimp;
       }
-    );
+    });
+  }
+
+  private finalizeUIState(): void {
+    this.AllProductsSearch = [...this.AllProducts];
+    this.sort('Stock', 'AllProducts');
+    this.Loading = false;
   }
 
   ngOnDestroy(): void {
@@ -170,14 +186,9 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   }
 
   getItemExtras() {
-    this._ss.getItemExtraProducts().subscribe({
-      next: (res: any) => {
-        if (res?.recordset?.length) {
-          this.ItemExtraDetails = res.recordset;
-        }
-      },
-      error: (err) => {},
-    });
+    this._ss
+      .getItemExtraProducts()
+      .subscribe((res: any) => res?.recordset?.length && (this.ItemExtraDetails = res.recordset));
   }
 
   public BackToDohot() {
@@ -200,17 +211,11 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     }
   }
 
-  searchFocus(value): void {
-    this.searchActive = value;
-  }
-
   public SearchClear() {
     this.AllProducts = this.AllProductsSearch;
 
     this.toogleInputNew = false;
     this.form.reset();
-
-    // this.refreshSubjects()
   }
 
   public toogleInputFunction() {
@@ -228,9 +233,6 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
       this.AllProducts = genericSearch(this.AllProductsSearch, '', [], 100);
       return;
     }
-
-    // if the search term is less than 3 characters, search in Product_Name and ProductId
-    // if the search term is more than 3 characters, search in Product_Name, ProductId and ItemBarcode
 
     const keyToSearch: (keyof Product)[] = ['Product_Name', 'ProductId'];
     if (prodSearch.length > 2) {
