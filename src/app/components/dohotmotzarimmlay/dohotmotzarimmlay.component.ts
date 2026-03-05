@@ -3,14 +3,7 @@ import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { decompress } from 'lz-string';
-import {
-  Subject,
-  takeUntil,
-  debounceTime,
-  distinctUntilChanged,
-  finalize,
-  firstValueFrom,
-} from 'rxjs';
+import { Subject, takeUntil, debounceTime, distinctUntilChanged, firstValueFrom } from 'rxjs';
 import { genericSearch } from '../../Utility/search.util';
 import { Product } from '../../Interfaces/product';
 
@@ -20,43 +13,39 @@ import { Product } from '../../Interfaces/product';
   styleUrls: ['./dohotmotzarimmlay.component.scss'],
 })
 export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
-  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+  constructor(public storeService: StoreService, public router: Router, private fb: FormBuilder) {}
 
-  toogleInput = false;
-  showFilterPopup = false;
-  searchActive = false;
-  history = history;
+  public showFilterPopup = false;
+  public history = history;
 
-  public form = this._fb.group({
+  public form = this.fb.group({
     ProductSearch: [''],
   });
-  public AllProducts: Product[];
-  public AllProductsSearch: Product[];
 
-  public MlayOne = true;
-  public IdOne = false;
-  public NameOne = false;
-  public PriceOne = false;
+  public AllProducts: Product[] = [];
+  public AllProductsSearch: Product[] = [];
 
-  public toogleInputNew = false;
-  public Mlayres: any[];
   public Loading = false;
-  reportSearch: any = null;
-  nameLengthAverage = 0;
-  windowWidth = window.innerWidth;
-  shouldProductPopupShow: boolean = false;
-  document = document;
-  ItemExtraDetails: any[] = [];
+  public nameLengthAverage = 0;
+  public windowWidth = window.innerWidth;
+  public ItemExtraDetails: any[] = [];
+  public hasMlyImp = false;
+  public productToShowInPopup: any[] = [];
+  public isMobile = window.innerWidth <= 768;
 
-  hasMlyImp = false;
-
-  destroy$ = new Subject<void>();
+  private destroy$ = new Subject<void>();
+  private sortDirection: Record<string, boolean> = {};
 
   ngOnInit(): void {
     window.scrollTo(0, 0);
     this.initSearchSubscription();
     this.loadClientInformation();
     this.loadAndProcessProducts();
+  }
+
+  get productNameWidth(): number | null {
+    if (this.isMobile) return 160;
+    return this.nameLengthAverage > 24 ? this.nameLengthAverage * 12 : null;
   }
 
   private initSearchSubscription(): void {
@@ -70,48 +59,69 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   private loadClientInformation(): void {
     const { CustomerInformation, UserName, AgentId } = localStorage;
 
-    // 1. Handle missing credentials early (The "Guard")
     if (!UserName || !AgentId) {
       this.router.navigate(['login']);
       return;
     }
 
-    // 2. Assign session data
-    this._ss.UserNameConnected = UserName;
-    this._ss.AgentIdConnected = AgentId;
+    this.storeService.UserNameConnected = UserName;
+    this.storeService.AgentIdConnected = AgentId;
 
-    // 3. Handle Customer Information only if service is empty
-    if (this._ss.CustomerInformation || !CustomerInformation) return;
+    if (this.storeService.CustomerInformation || !CustomerInformation) return;
 
     const decompressed = decompress(CustomerInformation);
-    this._ss.CustomerInformation = JSON.parse(decompressed);
+    this.storeService.CustomerInformation = JSON.parse(decompressed);
   }
 
   private loadAndProcessProducts(): void {
-    if (!localStorage.getItem('AllProducts')) {
+    const products = this.getStoredProducts();
+    if (!products) {
       this.router.navigate(['clients']);
       return;
     }
 
     this.Loading = true;
+    this.AllProducts = products;
 
-    const unzipped = decompress(localStorage.getItem('AllProducts'));
-    this.AllProducts = JSON.parse(unzipped);
-
-    for (let z = 0; z < this.AllProducts.length; z++) {
-      this.nameLengthAverage += this.AllProducts[z].Product_Name.length;
-    }
-
-    this.nameLengthAverage = Math.ceil(this.nameLengthAverage / this.AllProducts.length);
-
-    const regex = /[/xr\-\+]/gi;
-
-    if (this._ss.CustomerInformation.CustExtra5 === '1') {
-      this.AllProducts.forEach((p) => (p.Product_Name = p.Product_Name.replace(regex, '')));
-    }
+    this.calculateAverageNameLength();
+    this.cleanProductNames();
 
     this.getItemExtras();
     this.fetchMlayDataAndSort();
+  }
+
+  private getStoredProducts(): Product[] | null {
+    const raw = localStorage.getItem('AllProducts');
+    if (!raw) return null;
+
+    try {
+      const unzipped = decompress(raw);
+      return JSON.parse(unzipped) || [];
+    } catch (err) {
+      console.error('Failed to parse products from storage:', err);
+      return null;
+    }
+  }
+
+  private calculateAverageNameLength(): void {
+    if (this.AllProducts.length === 0) {
+      this.nameLengthAverage = 0;
+      return;
+    }
+
+    const totalLength = this.AllProducts.reduce((acc, p) => acc + (p.Product_Name?.length || 0), 0);
+    this.nameLengthAverage = Math.ceil(totalLength / this.AllProducts.length);
+  }
+
+  private cleanProductNames(): void {
+    if (this.storeService.CustomerInformation?.CustExtra5 !== '1') return;
+
+    const regex = /[/xr\-\+]/gi;
+    this.AllProducts.forEach((p) => {
+      if (p.Product_Name) {
+        p.Product_Name = p.Product_Name.replace(regex, '');
+      }
+    });
   }
 
   private async fetchMlayDataAndSort(): Promise<void> {
@@ -120,7 +130,6 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     try {
       const rawData = await this.fetchMlayData();
       const productMap = this.createProductMap();
-
       this.processStockUpdates(rawData, productMap);
     } catch (err) {
       console.error('Error fetching Mlay data:', err);
@@ -129,30 +138,25 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     }
   }
 
-  // 1. Fetching Logic
   private async fetchMlayData(): Promise<any[]> {
-    const res = await firstValueFrom(this._ss.RefreshMlayServiceDefault1());
+    const res = await firstValueFrom(this.storeService.RefreshMlayServiceDefault1());
     return typeof res === 'string' ? [] : res?.recordset || [];
   }
 
-  // 2. Mapping Logic
-  private createProductMap(): Record<string, any> {
+  private createProductMap(): Record<string, Product> {
     return this.AllProducts.reduce((acc, curr) => {
       acc[curr.ProductId] = curr;
       return acc;
-    }, {} as Record<string, any>);
+    }, {} as Record<string, Product>);
   }
 
-  // 3. Processing Logic
-  private processStockUpdates(data: any[], productMap: Record<string, any>): void {
+  private processStockUpdates(data: any[], productMap: Record<string, Product>): void {
     data.forEach((item) => {
-      // Check for property existence
       if ('mlyimp' in item) this.hasMlyImp = true;
 
       const product = productMap[item.it];
       if (product) {
         product.Stock = item.mly;
-        // Use the class property to ensure consistency across the loop
         if (this.hasMlyImp) product.futureStock = item.mlyimp;
       }
     });
@@ -160,7 +164,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 
   private finalizeUIState(): void {
     this.AllProductsSearch = [...this.AllProducts];
-    this.sort('Stock', 'AllProducts');
+    this.sort('Stock');
     this.Loading = false;
   }
 
@@ -169,68 +173,61 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  trackByFnProduct(index: number, ap: Product) {
+  trackByFnProduct(_index: number, ap: Product): string {
     return ap.ProductId;
   }
 
-  productToShowInPopup: any[] = [];
-
-  handlePopup(ProductId: string) {
-    // ProductId = ProductId.toLowerCase()
-
+  handlePopup(ProductId: string): void {
     const comparer = ProductId.toLowerCase();
-
     this.productToShowInPopup = this.ItemExtraDetails.filter(
-      (search) => search.ProductID.toLowerCase() === comparer
+      (search) => search.ProductID?.toLowerCase() === comparer
     ).map((pop) => ({ ...pop, ProductID: ProductId }));
   }
 
-  getItemExtras() {
-    this._ss
-      .getItemExtraProducts()
-      .subscribe((res: any) => res?.recordset?.length && (this.ItemExtraDetails = res.recordset));
+  getItemExtras(): void {
+    this.storeService.getItemExtraProducts().subscribe((res: any) => {
+      if (res?.recordset?.length) {
+        this.ItemExtraDetails = res.recordset;
+      }
+    });
   }
 
-  public BackToDohot() {
+  public BackToDohot(): void {
     this.router.navigate(['dohot-motzarim']);
   }
 
-  sortDirection: { [key: string]: boolean } = {};
-
-  sort(valueToSortBy: string, arrayToSort: string) {
-    const currentDirection = this.sortDirection[valueToSortBy];
-    this.sortDirection = {};
-    this.sortDirection[valueToSortBy] = !currentDirection;
+  public sort(valueToSortBy: keyof Product): void {
+    const currentDirection = !!this.sortDirection[valueToSortBy as string];
+    this.sortDirection = { [valueToSortBy as string]: !currentDirection };
 
     const collator = new Intl.Collator('he', { numeric: true, sensitivity: 'base' });
 
-    if (currentDirection) {
-      this[arrayToSort].sort((a, b) => collator.compare(a[valueToSortBy], b[valueToSortBy]));
-    } else {
-      this[arrayToSort].sort((a, b) => collator.compare(b[valueToSortBy], a[valueToSortBy]));
-    }
+    this.AllProducts.sort((a, b) => {
+      const valA = a[valueToSortBy];
+      const valB = b[valueToSortBy];
+
+      // Handle null/undefined
+      if (valA === undefined || valA === null) return currentDirection ? 1 : -1;
+      if (valB === undefined || valB === null) return currentDirection ? -1 : 1;
+
+      return currentDirection
+        ? collator.compare(String(valA), String(valB))
+        : collator.compare(String(valB), String(valA));
+    });
   }
 
-  public SearchClear() {
-    this.AllProducts = this.AllProductsSearch;
-
-    this.toogleInputNew = false;
-    this.form.reset();
+  public SearchClear(): void {
+    this.AllProducts = [...this.AllProductsSearch];
+    this.form.reset({ ProductSearch: '' }, { emitEvent: false });
   }
 
-  public toogleInputFunction() {
-    this.toogleInputNew = true;
-  }
-
-  public SearchProducts() {
-    this.toogleInputNew = true;
+  public SearchProducts(): void {
     window.scrollTo(0, 0);
 
     const prodSearch = this.form.controls.ProductSearch.value?.toLowerCase?.() || '';
 
     if (!prodSearch) {
-      this.toogleInputNew = false;
-      this.AllProducts = genericSearch(this.AllProductsSearch, '', [], 100);
+      this.AllProducts = [...this.AllProductsSearch];
       return;
     }
 
