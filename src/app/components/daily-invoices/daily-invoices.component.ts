@@ -183,15 +183,7 @@ export class DailyInvoicesComponent implements OnInit, OnDestroy {
   public Fourth = false;
 
   public sumSortDesc = true;
-
-  public orderBySum() {
-    const currentData = this.invoicesDisplay$.getValue();
-    const sorted = [...currentData].sort((a, b) => {
-      return this.sumSortDesc ? b.sum - a.sum : a.sum - b.sum;
-    });
-    this.sumSortDesc = !this.sumSortDesc;
-    this.invoicesDisplay$.next(sorted);
-  }
+  public dateSortDesc = true;
 
   public BackToAdmin() {
     if (this.First === true) {
@@ -409,5 +401,29 @@ export class DailyInvoicesComponent implements OnInit, OnDestroy {
     this.invoicesDisplay$.next(next);
 
     this.loading = false;
+  }
+
+  public orderBySum(subject: BehaviorSubject<any[]>, key: string) {
+    const currentData = subject.getValue();
+    const sorted = [...currentData].sort((a, b) => {
+      return this.sumSortDesc ? b[key] - a[key] : a[key] - b[key];
+    });
+    this.sumSortDesc = !this.sumSortDesc;
+    subject.next(sorted);
+  }
+
+  public sortByDate() {
+    const currentData = this.invoicesDisplay$.getValue();
+    const sorted = [...currentData].sort((a, b) => {
+      const [dayA, monthA, yearA] = String(a.date).split('/');
+      const timeA = new Date(`${yearA}-${monthA}-${dayA}`).getTime();
+
+      const [dayB, monthB, yearB] = String(b.date).split('/');
+      const timeB = new Date(`${yearB}-${monthB}-${dayB}`).getTime();
+
+      return this.dateSortDesc ? timeB - timeA : timeA - timeB;
+    });
+    this.dateSortDesc = !this.dateSortDesc;
+    this.invoicesDisplay$.next(sorted);
   }
 }

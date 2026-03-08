@@ -49,17 +49,6 @@
           <div class="total-label" *ngIf="!loading">
             סה"כ: {{ this.Total | number : "1.0-2" : "en-US" }}
           </div>
-          <div class="order-btn-wrapper" *ngIf="!loading">
-            <button
-              *ngIf="First"
-              mat-raised-button
-              class="order-btn"
-              (click)="orderBySum()"
-              color="primary"
-            >
-              מיון לפי סה"כ
-            </button>
-          </div>
         </ng-container>
       </div>
     </form>
@@ -75,10 +64,19 @@
         <thead class="report-table__table-head">
           <tr>
             <th class="report-table__table-head-quantity">סוכן</th>
-            <th class="report-table__table-head-quantity">
+            <th
+              class="report-table__table-head-quantity"
+              (click)="orderBySum(invoicesDisplay$, 'sum')"
+            >
               סה"כ {{ customDate ? "תקופה" : "יומי" }}
             </th>
-            <th class="report-table__table-head-quantity" *ngIf="!customDate">תאריך</th>
+            <th
+              class="report-table__table-head-quantity"
+              *ngIf="!customDate"
+              (click)="sortByDate()"
+            >
+              תאריך
+            </th>
             <th class="report-table__table-head-quantity" *ngIf="shouldShowCompanies > 1">חברה</th>
           </tr>
         </thead>
@@ -96,11 +94,16 @@
         </tbody>
       </table>
 
-      <table class="report-table__table" cellspacing="0" *ngIf="Second === true">
+      <table class="report-table__table" cellspacing="0" *ngIf="Second">
         <thead class="report-table__table-head">
           <tr>
             <th class="report-table__table-head-quantity" style="width: 150px">לקוח</th>
-            <th class="report-table__table-head-quantity">סה"כ</th>
+            <th
+              class="report-table__table-head-quantity"
+              (click)="orderBySum(secondPage$, 'totalSum')"
+            >
+              סה"כ
+            </th>
             <th class="report-table__table-head-quantity">מספר תעודה</th>
             <th class="report-table__table-head-quantity">סוג תעודה</th>
           </tr>

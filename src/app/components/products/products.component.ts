@@ -10329,7 +10329,13 @@ export class ProductsComponent implements OnInit, OnDestroy {
   mlayPopupProductName = '';
 
   openMlayPopup(product: Product) {
-    if (this._ss.CustomerInformation.GetOriginalStock !== '1') return;
+    console.log(this._ss.Admin);
+
+    if (
+      this._ss.CustomerInformation.GetOriginalStock !== '1' ||
+      this._ss.Admin.toLowerCase().includes('b2b')
+    )
+      return;
     this.mlayPopupProductName = product.Product_Name;
 
     this.stockArrayToShow = [...this.warehouseStock]

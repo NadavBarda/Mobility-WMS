@@ -23,12 +23,11 @@ export class ChangeWarehouseTaskService {
 
   public subTaskList$ = new BehaviorSubject<NewLikutMekabelDisplay[]>([]);
 
-  public fetchSubTaskList(moveNum: string): Observable<{ recordset: WarehouseSubTask[] }> {
+  public fetchSubTaskList(MoveNum: string): Observable<{ recordset: WarehouseSubTask[] }> {
     this.isOldTask$.next(true);
-    const body = { MoveNum: moveNum };
     return this.httpService.post<{ recordset: WarehouseSubTask[] }>(
       '/mobil/likut/get-all-sub-for-wmove',
-      body
+      { MoveNum }
     );
   }
 
@@ -91,6 +90,8 @@ export class ChangeWarehouseTaskService {
     likut: NewWarehouseMoveLikutRow,
     rawProduct: WarehouseSubTask
   ): NewWarehouseMoveLikutRow {
+    console.log(rawProduct);
+
     return {
       ...likut,
       QTY: rawProduct.QTY ?? 0,
@@ -103,6 +104,7 @@ export class ChangeWarehouseTaskService {
       MoveNum: rawProduct.MoveNum,
       EiturFrom: rawProduct.EiturFrom,
       WarehouseToID: rawProduct.WarehouseToID,
+      Tokef: rawProduct.Tokef,
     };
   }
 
