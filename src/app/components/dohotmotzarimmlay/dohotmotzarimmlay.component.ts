@@ -127,7 +127,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
       {
         title: 'שם פריט',
         field: nameField,
-        headerHozAlign: 'right',
+        headerHozAlign: 'center',
         hozAlign: 'right',
         width: this.productNameWidth || undefined,
         responsive: 0,
