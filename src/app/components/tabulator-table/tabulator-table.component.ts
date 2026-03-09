@@ -23,6 +23,8 @@ export class TabulatorTableComponent implements OnChanges, OnDestroy, AfterViewI
   @Input() columnNames: ColumnDefinition[] = [];
   @Input() height: string;
   @Input() rowToScrollTo: number;
+  @Input() layout: 'fitData' | 'fitColumns' | 'fitDataFill' | 'fitDataStretch' | 'fitDataTable' =
+    'fitColumns';
 
   @Output() readonly rowClick = new EventEmitter<typeof this.tableData[number]>();
   @Output() readonly scrolledToRow = new EventEmitter<void>();
@@ -57,7 +59,7 @@ export class TabulatorTableComponent implements OnChanges, OnDestroy, AfterViewI
     this.tabulator = new Tabulator(this.tab, {
       data: this.tableData,
       columns: this.columnNames,
-      layout: 'fitColumns',
+      layout: this.layout,
       height: this.height || '50vh',
       // locale: 'true',
       printAsHtml: true,
