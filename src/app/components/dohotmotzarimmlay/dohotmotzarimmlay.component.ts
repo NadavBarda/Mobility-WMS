@@ -137,7 +137,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
         field: nameField,
         headerHozAlign: 'center',
         hozAlign: 'right',
-        width: this.productNameWidth || undefined,
+
         responsive: 0,
         resizable: false,
       },
@@ -146,7 +146,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
         field: 'Stock',
         headerHozAlign: 'center',
         hozAlign: 'right',
-        width: this.isMobile ? 80 : 120,
+
         resizable: false,
         formatter: (cell) => {
           const val = cell.getValue();
@@ -162,7 +162,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
         field: 'Price',
         headerHozAlign: 'center',
         hozAlign: 'right',
-        width: 100,
+
         resizable: false,
         formatter: (cell) => {
           const val = cell.getValue();
@@ -180,7 +180,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
         field: 'futureStock',
         headerHozAlign: 'center',
         hozAlign: 'right',
-        width: this.isMobile ? 80 : 120,
+
         resizable: false,
         formatter: (cell) => {
           const val = cell.getValue();
@@ -194,7 +194,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
       field: 'ProductId',
       headerHozAlign: 'right',
       hozAlign: 'right',
-      width: 120,
+
       resizable: false,
     });
   }
