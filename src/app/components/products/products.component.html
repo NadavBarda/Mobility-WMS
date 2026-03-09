@@ -10986,44 +10986,13 @@
   </div>
 </div>
 
-<div class="popup" *ngIf="shouldStockPopupShow" style="z-index: 999">
-  <div class="overlay"></div>
-  <div class="product-detail-add__popup popup__content">
-    <div
-      class="popup__close"
-      (click)="shouldStockPopupShow = false"
-      style="margin-top: 50px; background-color: black"
-    ></div>
-    <div class="product-detail__wrapper">
-      <div class="product-detail__item">
-        <div class="product-detail-add__popup-row">
-          <h2 class="product-detail-add__popup-title">{{ mlayPopupProductName }}</h2>
-        </div>
+<app-stock-popup
+  [productName]="mlayPopupProductName"
+  [stockArray]="stockArrayToShow"
+  [show]="shouldStockPopupShow"
+  (closePopupRequested)="shouldStockPopupShow = false"
+></app-stock-popup>
 
-        <table style="text-align: center; width: 99%; margin: auto">
-          <tr>
-            <th>מחסן</th>
-            <th>מלאי</th>
-            <!-- <th>זמין</th>
-						<th>אצווה</th> -->
-          </tr>
-          <tr *ngFor="let stock of stockArrayToShow">
-            <td>{{ stock.StockWareHouse }}</td>
-            <td>{{ stock.Stock | number : "1.0-2" : "en-US" }}</td>
-            <!-- <td>{{ stock.StockOpen | number : '1.0-2' : 'en-US' }}</td>
-						<td>{{ stock.StockBatch }}</td> -->
-          </tr>
-        </table>
-
-        <div class="product-detail-add__popup-row">
-          <button class="product-detail-add__popup-button" (click)="shouldStockPopupShow = false">
-            חזור
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
 <div class="popup" *ngIf="isGroupSumPopupOpen" style="z-index: 999">
   <div class="overlay"></div>
   <div class="product-detail-add__popup popup__content">

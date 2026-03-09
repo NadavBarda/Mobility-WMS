@@ -95,4 +95,9 @@
     </div>
   </div>
 </div>
-<!-- end product popup -->
+<app-stock-popup
+  [productName]="mlayPopupProductName"
+  [stockArray]="stockArrayToShow"
+  [show]="shouldStockPopupShow"
+  (closePopupRequested)="shouldStockPopupShow = false"
+></app-stock-popup>

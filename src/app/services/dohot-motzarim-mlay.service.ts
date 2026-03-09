@@ -3,11 +3,14 @@ import { StoreService } from './store.service';
 import { decompress } from 'lz-string';
 import { Product } from '../Interfaces/product';
 import { firstValueFrom } from 'rxjs';
+import { StockOriginal } from '@interfaces/SQL-morning-responses';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DohotMotzarimMlayService {
+  public warehouseStock: StockOriginal[] = [];
+
   constructor(private storeService: StoreService) {}
 
   public getStoredProducts(): Product[] | null {
@@ -36,6 +39,7 @@ export class DohotMotzarimMlayService {
     const regex = /[/xr\-\+]/gi;
     products.forEach((p) => {
       if (p.Product_Name) {
+        p.Product_NameD = p.Product_Name;
         p.Product_Name = p.Product_Name.replace(regex, '');
       }
     });
@@ -68,5 +72,41 @@ export class DohotMotzarimMlayService {
       }
     });
     return { hasMlyImp };
+  }
+
+  public async loadWarehouseStock(products: Product[]) {
+    const warehouseStock = await this.fetchWarehouseStock();
+    this.warehouseStock = warehouseStock;
+    const stockOriginal = localStorage.getItem('StockOriginal');
+
+    if (stockOriginal) {
+      this.handleSetupOriginalStock(products, stockOriginal);
+    }
+    return warehouseStock;
+  }
+
+  handleSetupOriginalStock(products: Product[], stockOriginal: string) {
+    const productsSet = new Set(products.map((prod) => prod.ProductId.toLowerCase()));
+    const stock: StockOriginal[] = JSON.parse(decompress(stockOriginal));
+
+    if (stock.length) {
+      const filteredStock = stock.filter((stock) =>
+        productsSet.has(stock.StockItemCode.toLowerCase())
+      );
+
+      if (filteredStock.length) {
+        this.warehouseStock = filteredStock;
+      }
+    }
+  }
+
+  private async fetchWarehouseStock() {
+    try {
+      const res = (await firstValueFrom(this.storeService.getStockFromStockTable())) as any;
+      return res?.recordset || [];
+    } catch (error) {
+      console.error('Failed to fetch warehouse stock:', error);
+      return [];
+    }
   }
 }

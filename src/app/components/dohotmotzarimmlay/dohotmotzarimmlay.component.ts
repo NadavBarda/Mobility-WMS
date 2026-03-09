@@ -38,6 +38,10 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   public productToShowInPopup: any[] = [];
   public isMobile = window.innerWidth <= 768;
 
+  public mlayPopupProductName: string = '';
+  public stockArrayToShow: any[] = [];
+  public shouldStockPopupShow: boolean = false;
+
   public tabulatorColumns: ColumnDefinition[] = [];
   public tableHeight = 'calc(100vh - 200px)';
 
@@ -101,11 +105,13 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
 
     try {
       const rawData = await this.dmlayService.fetchMlayData();
+      await this.dmlayService.loadWarehouseStock(this.AllProducts);
       const productMap = this.dmlayService.createProductMap(this.AllProducts);
       const { hasMlyImp } = this.dmlayService.processStockUpdates(rawData, productMap);
       this.hasMlyImp = hasMlyImp;
       // Trigger change detection for Tabulator by updating the reference
       this.AllProducts = [...this.AllProducts];
+      console.log(this.AllProducts);
     } catch (err) {
       console.error('Error fetching Mlay data:', err);
     } finally {
@@ -120,6 +126,8 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   }
 
   private initTabulatorColumns(): void {
+    console.log(this.storeService.CustomerInformation?.CustExtra5);
+
     const nameField =
       this.storeService.CustomerInformation?.CustExtra5 === '1' ? 'Product_NameD' : 'Product_Name';
 
@@ -131,6 +139,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
         hozAlign: 'right',
         width: this.productNameWidth || undefined,
         responsive: 0,
+        resizable: false,
       },
       {
         title: 'מלאי',
@@ -138,9 +147,14 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
         headerHozAlign: 'center',
         hozAlign: 'right',
         width: this.isMobile ? 80 : 120,
+        resizable: false,
         formatter: (cell) => {
           const val = cell.getValue();
           return new Intl.NumberFormat('he-IL', { useGrouping: true }).format(val || 0);
+        },
+        cellClick: (e, cell) => {
+          e.stopPropagation();
+          this.openMlayPopup(cell.getData() as Product);
         },
       },
       {
@@ -149,6 +163,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
         headerHozAlign: 'center',
         hozAlign: 'right',
         width: 100,
+        resizable: false,
         formatter: (cell) => {
           const val = cell.getValue();
           return new Intl.NumberFormat('he-IL', {
@@ -166,6 +181,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
         headerHozAlign: 'center',
         hozAlign: 'right',
         width: this.isMobile ? 80 : 120,
+        resizable: false,
         formatter: (cell) => {
           const val = cell.getValue();
           return new Intl.NumberFormat('he-IL', { useGrouping: true }).format(val || 0);
@@ -179,6 +195,7 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
       headerHozAlign: 'right',
       hozAlign: 'right',
       width: 120,
+      resizable: false,
     });
   }
 
@@ -200,6 +217,28 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
     this.productToShowInPopup = this.ItemExtraDetails.filter(
       (search) => search.ProductID?.toLowerCase() === comparer
     ).map((pop) => ({ ...pop, ProductID: ProductId }));
+  }
+
+  openMlayPopup(product: Product) {
+    if (
+      this.storeService.CustomerInformation.GetOriginalStock !== '1' ||
+      (this.storeService.Admin && this.storeService.Admin.toLowerCase().includes('b2b'))
+    )
+      return;
+    this.mlayPopupProductName = product.Product_Name;
+    const searchId = product.ProductId.toLowerCase();
+
+    this.stockArrayToShow = this.dmlayService.warehouseStock
+      .filter((s) => s.StockItemCode.toLowerCase() === searchId)
+      .sort((a, b) => {
+        const valA = a.StockOpen ?? a.Stock;
+        const valB = b.StockOpen ?? b.Stock;
+        return valB - valA;
+      });
+
+    if (!this.stockArrayToShow.length) return;
+
+    this.shouldStockPopupShow = true;
   }
 
   getItemExtras(): void {

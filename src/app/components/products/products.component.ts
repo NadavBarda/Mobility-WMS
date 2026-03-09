@@ -10333,16 +10333,22 @@ export class ProductsComponent implements OnInit, OnDestroy {
 
     if (
       this._ss.CustomerInformation.GetOriginalStock !== '1' ||
-      this._ss.Admin.toLowerCase().includes('b2b')
+      (this._ss.Admin && this._ss.Admin.toLowerCase().includes('b2b'))
     )
       return;
     this.mlayPopupProductName = product.Product_Name;
+    const searchId = product.ProductId.toLowerCase();
 
-    this.stockArrayToShow = [...this.warehouseStock]
-      .filter((stock) => stock.StockItemCode.toLowerCase() === product.ProductId.toLowerCase())
-      .sort((a, b) => (b.StockOpen || b.Stock) - (a.StockOpen || a.Stock));
+    this.stockArrayToShow = this.warehouseStock
+      .filter((s) => s.StockItemCode.toLowerCase() === searchId)
+      .sort((a, b) => {
+        const valA = a.StockOpen ?? a.Stock;
+        const valB = b.StockOpen ?? b.Stock;
+        return valB - valA;
+      });
 
     if (!this.stockArrayToShow.length) return;
+    console.log(this.stockArrayToShow);
 
     this.shouldStockPopupShow = true;
   }
