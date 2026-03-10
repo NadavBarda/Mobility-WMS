@@ -126,8 +126,6 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
   }
 
   private initTabulatorColumns(): void {
-    console.log(this.storeService.CustomerInformation?.CustExtra5);
-
     const nameField =
       this.storeService.CustomerInformation?.CustExtra5 === '1' ? 'Product_NameD' : 'Product_Name';
 
@@ -137,7 +135,8 @@ export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
         field: nameField,
         headerHozAlign: 'center',
         hozAlign: 'right',
-
+        formatter: 'textarea',
+        width: this.isMobile ? 180 : this.productNameWidth || 250,
         responsive: 0,
         resizable: false,
       },
