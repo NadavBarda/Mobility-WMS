@@ -33,6 +33,7 @@ export type LikutFinishBodyNewRoutesSubTable = {
 };
 
 type LikutFinishBodyNewRoutesMainTable = {
+  [key: string]: any;
   table: 'main';
   LikutStatus: string;
   MelaketName: string;

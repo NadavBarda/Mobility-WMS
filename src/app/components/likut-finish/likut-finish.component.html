@@ -215,6 +215,30 @@
                     type="text"
                   />
                 </div>
+
+                <ng-container *ngIf="isLikut && (extras$ | async) as extrasList">
+                  <div class="order-step__block-row" *ngFor="let extra of extrasList">
+                    <div class="order-step__block-row-title">
+                      {{ extra.HebName }}<ng-container *ngIf="extra.MustFill">*</ng-container>
+                    </div>
+                    <input
+                      class="order-step__block-row-input"
+                      [ngClass]="{
+                        error:
+                          form.controls[extra.EName]?.invalid && form.controls[extra.EName]?.touched
+                      }"
+                      [formControlName]="extra.EName"
+                      type="text"
+                    />
+                    <span
+                      class="invalid-color"
+                      *ngIf="
+                        form.controls[extra.EName]?.invalid && form.controls[extra.EName]?.touched
+                      "
+                      >שדה חובה</span
+                    >
+                  </div>
+                </ng-container>
                 <div class="text-align-center position-relative" *ngIf="isLikut">
                   <div class="order-step__block-row-title zoom-on-tablet">
                     {{ _text.store.signature }}

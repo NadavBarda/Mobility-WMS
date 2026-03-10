@@ -484,12 +484,10 @@ export class LikutService {
   }
 
   buildLikutFinishPayloadBody(
-    formValues: { name: string; remarks: string },
+    formValues: Record<string, any>,
     signaturePad: SignaturePad,
     taskStatus: LikutStatus
   ) {
-    const { name, remarks } = formValues;
-
     let body: LikutFinishBodyNewRoutes[];
 
     const teudotArray = this.likutOpenedNewRoutesState.sub;
@@ -534,19 +532,22 @@ export class LikutService {
     const taskBody: LikutFinishBodyNewRoutes[] = Object.values(
       this.likutOpenedNewRoutesState.task.teudot
     ).map((task) => ({
+      ...formValues,
       table: 'main',
       TeudaNum: task.TeudaNum,
       TeudaType: task.TeudaType,
-      MelaketName: this.isMelaketAgent ? name || this._ss.UserNameConnected : task.MelaketName,
-      CheckerName: this.isCheckerAgent ? name || this._ss.UserNameConnected : '',
+      MelaketName: this.isMelaketAgent
+        ? formValues['name'] || this._ss.UserNameConnected
+        : task.MelaketName,
+      CheckerName: this.isCheckerAgent ? formValues['name'] || this._ss.UserNameConnected : '',
       LikutSignature: this.isMelaketAgent ? signaturePad.toDataURL() : task.LikutSignature || '',
       CheckerSignature: this.isCheckerAgent ? signaturePad.toDataURL() : '',
       LikutCheckDate: this.isCheckerAgent ? translateDateForSQLServer().toISOString() : '',
       LikutDate: this.isMelaketAgent
         ? translateDateForSQLServer().toISOString()
         : task.LikutDate || translateDateForSQLServer().toISOString(),
-      MelaketRemark: this.isMelaketAgent ? remarks : task.MelaketRemark,
-      CheckerRemark: this.isCheckerAgent ? remarks : '',
+      MelaketRemark: this.isMelaketAgent ? formValues['remarks'] : task.MelaketRemark,
+      CheckerRemark: this.isCheckerAgent ? formValues['remarks'] : '',
       LikutStatus: String(Number(taskStatus) + 1) as LikutStatus,
       QuantitiesMatch: QuantitiesMatch,
     }));
@@ -554,12 +555,10 @@ export class LikutService {
     return body.concat(taskBody);
   }
   buildLikutFinishWithoutScansPayloadBody(
-    formValues: { name: string; remarks: string },
+    formValues: Record<string, any>,
     signaturePad: SignaturePad,
     taskStatus: LikutStatus
   ): LikutFinishBodyNewRoutes[] {
-    const { name, remarks } = formValues;
-
     let body: LikutFinishBodyNewRoutes[];
 
     const teudotArray = this.likutOpenedNewRoutesState.sub;
@@ -584,19 +583,22 @@ export class LikutService {
     const taskBody: LikutFinishBodyNewRoutes[] = Object.values(
       this.likutOpenedNewRoutesState.task.teudot
     ).map((task) => ({
+      ...formValues,
       table: 'main',
       TeudaNum: task.TeudaNum,
       TeudaType: task.TeudaType,
-      MelaketName: this.isMelaketAgent ? name || this._ss.UserNameConnected : task.MelaketName,
-      CheckerName: this.isCheckerAgent ? name || this._ss.UserNameConnected : '',
+      MelaketName: this.isMelaketAgent
+        ? formValues['name'] || this._ss.UserNameConnected
+        : task.MelaketName,
+      CheckerName: this.isCheckerAgent ? formValues['name'] || this._ss.UserNameConnected : '',
       LikutSignature: this.isMelaketAgent ? signaturePad.toDataURL() : task.LikutSignature || '',
       CheckerSignature: this.isCheckerAgent ? signaturePad.toDataURL() : '',
       LikutCheckDate: this.isCheckerAgent ? translateDateForSQLServer().toISOString() : '',
       LikutDate: this.isMelaketAgent
         ? translateDateForSQLServer().toISOString()
         : task.LikutDate || translateDateForSQLServer().toISOString(),
-      MelaketRemark: this.isMelaketAgent ? remarks : task.MelaketRemark,
-      CheckerRemark: this.isCheckerAgent ? remarks : '',
+      MelaketRemark: this.isMelaketAgent ? formValues['remarks'] : task.MelaketRemark,
+      CheckerRemark: this.isCheckerAgent ? formValues['remarks'] : '',
       LikutStatus: String(Number(taskStatus) + 1) as LikutStatus,
       QuantitiesMatch,
     }));
