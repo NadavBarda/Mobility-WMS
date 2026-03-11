@@ -1,14 +1,12 @@
 import { DBConfig } from 'ngx-indexed-db';
-import { environment } from 'src/environments/environment';
 
 export const dbConfig: DBConfig = {
   name: 'MobilityDB',
-  version: 12,
+  version: 13,
   objectStoresMeta: [
     {
       store: 'clientStore',
-      // in development mode the keyPath is 'id' but in production mode the keyPath is 'ClientId'
-      storeConfig: { keyPath: environment.development ? 'id' : 'ClientId', autoIncrement: false },
+      storeConfig: { keyPath: 'ClientId', autoIncrement: false },
       storeSchema: [],
     },
     {
