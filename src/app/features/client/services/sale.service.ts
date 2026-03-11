@@ -4,6 +4,7 @@ import { HttpService } from 'src/app/shared/services/http.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { firstValueFrom, Observable, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
+import { AlertService } from 'src/app/services/alert.service';
 
 export interface MivzaRecord {
   AgentID: string;
@@ -33,6 +34,7 @@ export class SaleService {
   storeService = inject(StoreService);
   httpService = inject(HttpService);
   dbService = inject(NgxIndexedDBService);
+  alertService = inject(AlertService);
 
   clientToMivza = new Map<string, MivzaRecord[]>();
 
@@ -51,12 +53,23 @@ export class SaleService {
   }
 
   private async storeToIndex(mivzaAll: MivzaRecord[]) {
-    const groupedData = this.groupRecordsByClient(mivzaAll);
+    try {
+      const groupedData = this.groupRecordsByClient(mivzaAll);
 
-    await firstValueFrom(this.dbService.clear('clientMivzaStore'));
-    await firstValueFrom(this.dbService.bulkAdd('clientMivzaStore', groupedData));
+      await firstValueFrom(this.dbService.clear('clientMivzaStore'));
+      await firstValueFrom(this.dbService.bulkAdd('clientMivzaStore', groupedData));
 
-    console.log('Mivza stored in DB');
+      console.log('--- DB DEBUG: Mivza stored in DB ---');
+    } catch (error: any) {
+      console.error('Database error in storeToIndex:', error);
+      if (error && error.toString().includes('objectStore does not exists')) {
+        await this.alertService.customConfirmAlertWithoutBackdropClose([
+          'שגיאת מסד נתונים מקומי.',
+          'המערכת תרענן את העמוד כעת כדי לתקן את הבעיה.',
+        ]);
+        window.location.reload();
+      }
+    }
   }
 
   getClientMivzaFromDB(clientId: string): Observable<MivzaRecord[]> {

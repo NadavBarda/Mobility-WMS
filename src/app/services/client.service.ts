@@ -4,6 +4,7 @@ import { LikutService } from './likut.service';
 import { StoreService } from './store.service';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { lastValueFrom, map } from 'rxjs';
+import { AlertService } from './alert.service';
 
 type ObligoCheckOptions = {
   client?: AllClients;
@@ -19,6 +20,7 @@ export class ClientService {
   private _ss = inject(StoreService);
   private _likut = inject(LikutService);
   dbService = inject(NgxIndexedDBService);
+  alertService = inject(AlertService);
 
   canPassObligoCheck(
     options: ObligoCheckOptions = { client: this._ss.OneClientInfo, addToCalculation: 0 }
@@ -50,8 +52,15 @@ export class ClientService {
       await lastValueFrom(this.dbService.clear(CLIENT_STORE_KEY));
       await lastValueFrom(this.dbService.bulkAdd(CLIENT_STORE_KEY, clients));
       return true;
-    } catch (error) {
-      console.error('Database error:', error);
+    } catch (error: any) {
+      console.error('Database error in setClientsInDB:', error);
+      if (error && error.toString().includes('objectStore does not exists')) {
+        await this.alertService.customConfirmAlertWithoutBackdropClose([
+          'שגיאת מסד נתונים מקומי.',
+          'המערכת תרענן את העמוד כעת כדי לתקן את הבעיה.',
+        ]);
+        window.location.reload();
+      }
       return false;
     }
   }
