@@ -29,26 +29,27 @@ export class ChangeWarehouseOrderService {
   public setupService(originWarehouseId: string, destinationWarehouseId: string) {
     this.originWarehouseId = originWarehouseId;
     this.destinationWarehouseId = destinationWarehouseId;
-    this.loadProducts(originWarehouseId);
+    this.loadProducts();
   }
 
-  public fetchProducts(warehouseId: string): Observable<OrderProductResponse> {
-    const url = `/mobil/likut/LikutInvByEitur/${warehouseId}`;
+  public fetchProducts(): Observable<OrderProductResponse> {
+    const url = `/mobil/likut/LikutInvByEitur/${this.originWarehouseId}`;
     return this.httpService.get<OrderProductResponse>(url);
   }
 
-  public loadProducts(warehouseId: string) {
-    this.fetchProducts(warehouseId)
-      .pipe(
-        tap((res) => {
-          const productsWithIds = res.recordset.map((item) => ({
-            ...item,
-            id: crypto.randomUUID(),
-          }));
-          this._products$.next(productsWithIds);
-        })
-      )
-      .subscribe();
+  public loadProducts(): void {
+    this.fetchProducts().subscribe({
+      next: (res) => this.proccessResponse(res),
+      error: (error) => console.error('Error loading products:', error),
+    });
+  }
+
+  private proccessResponse({ recordset }: OrderProductResponse) {
+    const products = recordset.map((item) => ({
+      ...item,
+      id: crypto.randomUUID(),
+    }));
+    this._products$.next(products);
   }
 
   public toggleProductSelection(product: OrderProduct) {
@@ -100,6 +101,7 @@ export class ChangeWarehouseOrderService {
       DocType: '56',
       Count: 0,
       Status: '0',
+      Tokef: p.Tokef,
     }));
 
     const mainPayload = {

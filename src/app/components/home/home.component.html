@@ -1096,6 +1096,17 @@
                     </div>
                   </div>
                   <div
+                    class="menu__item"
+                    *ngIf="_truckDistribution.isPodManager"
+                    (click)="router.navigate(['truck-distribution/assign-drivers'])"
+                    (keydown.enter)="router.navigate(['truck-distribution/assign-drivers'])"
+                    tabindex="0"
+                    role="button"
+                  >
+                    <img src="/assets/images/customers.svg" alt="mobility" />
+                    <div class="menu__item-text">הקצאת נהגים</div>
+                  </div>
+                  <div
                     class="menu__item no-margin"
                     tabindex="0"
                     *ngIf="_truckDistribution.reportsRecord.mobilityDashboard"

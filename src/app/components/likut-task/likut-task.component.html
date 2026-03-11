@@ -211,7 +211,10 @@
                   <p style="margin: 0">{{ line.truckTask.Barcode }}</p>
                 </div>
                 <div class="product-line product-line-left flex gap justify-between">
-                  <div class="product-line-left-column flex-column justify-align-center gap">
+                  <div
+                    class="product-line-left-column flex-column justify-align-center gap"
+                    [ngClass]="{ 'hide-checkbox-active': hideCheckbox }"
+                  >
                     <div class="product-line-left-column-up">
                       <div class="product-line-left-column-up-title">
                         {{ _text.store.ordered }}
@@ -409,6 +412,7 @@
                       </span>
                       <div
                         class="product-line-left-column flex-column justify-align-center gap"
+                        [ngClass]="{ 'hide-checkbox-active': hideCheckbox }"
                         *ngIf="
                           _likut.isCheckerAgent || line.likut.LStatus !== LStatuses.manuallyAdded
                         "
@@ -440,7 +444,10 @@
                             >
                           </div>
                         </div>
-                        <div class="product-line-left-column-down" *ngIf="!hideCheckboxAndPencil">
+                        <div
+                          class="product-line-left-column-down"
+                          *ngIf="!hideCheckboxAndPencil && !hideCheckbox"
+                        >
                           <mat-checkbox
                             color="primary"
                             [(ngModel)]="
@@ -452,7 +459,10 @@
                           ></mat-checkbox>
                         </div>
                       </div>
-                      <div class="product-line-left-column flex-column justify-align-center">
+                      <div
+                        class="product-line-left-column flex-column justify-align-center"
+                        [ngClass]="{ 'hide-checkbox-active': hideCheckbox }"
+                      >
                         <div class="product-line-left-column-up">
                           <div class="product-line-left-column-up-title">
                             {{ _text.store.collected }}
@@ -576,6 +586,7 @@
                       </span>
                       <div
                         class="product-line-left-column flex-column justify-align-center gap"
+                        [ngClass]="{ 'hide-checkbox-active': hideCheckbox }"
                         *ngIf="!isNewTask"
                       >
                         <div class="product-line-left-column-up">
@@ -603,7 +614,10 @@
                             >
                           </div>
                         </div>
-                        <div class="product-line-left-column-down" *ngIf="!hideCheckboxAndPencil">
+                        <div
+                          class="product-line-left-column-down"
+                          *ngIf="!hideCheckboxAndPencil && !hideCheckbox"
+                        >
                           <form [formGroup]="_likut.likutCheckboxStateFormGroup">
                             <!-- [(ngModel)]="checkboxState[lineIdentifier({ mode: 'likut-mekabel', task: line.likut })]" -->
                             <mat-checkbox
@@ -615,7 +629,10 @@
                           </form>
                         </div>
                       </div>
-                      <div class="product-line-left-column flex-column justify-align-center">
+                      <div
+                        class="product-line-left-column flex-column justify-align-center"
+                        [ngClass]="{ 'hide-checkbox-active': hideCheckbox }"
+                      >
                         <div class="product-line-left-column-up">
                           <div class="product-line-left-column-up-title">
                             {{ _text.store.collected }}
@@ -1697,7 +1714,6 @@
 </div>
 
 <!-- end markup for popup -->
-<!-- Nadav - popup add item-->
 <div class="popup" *ngIf="isAddNewProductForMekabelPopupOpen$ | async" style="z-index: 555">
   <div class="overlay" (click)="isAddNewProductForMekabelPopupOpen$.next(false)"></div>
   <div class="product-detail-popup popup__content">

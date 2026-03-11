@@ -59,6 +59,10 @@ import { IndexedDBService } from 'src/app/services/indexed-db.service';
 import { AlertService } from 'src/app/services/alert.service';
 import { LikutScanService } from '@services/likut-scan.service';
 import { LikutSaveService } from '../../features/likut/services/likut-save.service';
+import {
+  LikutExtra,
+  LikutFinishService,
+} from 'src/app/features/likut/services/likut-finish.service';
 
 type TruckDistributionOpened = {
   sub: TruckDistributionSubSQL[];
@@ -85,6 +89,10 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
   public likutSaveService = inject(LikutSaveService);
   private _online = inject(OnlineStatusService);
   private _alert = inject(AlertService);
+
+  private likutFinishService = inject(LikutFinishService);
+  public extras$: Observable<LikutExtra[]> = this.likutFinishService.extras$;
+
   constructor(
     private router: Router,
     private _fb: FormBuilder,
@@ -311,20 +319,6 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
         // this.form.addControl('doctype', new FormControl<number>(null, Validators.required));
         this.form.addControl('teudaReference', new FormControl<string>(null, Validators.required));
 
-        // if (environment.development) {
-        // 	this._likut.likutMekabelDoctypes$.next([{ name: 'קבלה למחסן', num: 11 }]);
-        // }
-
-        // if (!this._likut.likutMekabelDoctypes$.value.length) {
-        // 	const doctypes = localStorage.getItem('LikutMekabelDoctypes');
-        // 	if (!doctypes) {
-        // 		alert('יש לעדכן נתונים כדי להציג סוגי מסמכים');
-        // 		this.router.navigate(['home']);
-        // 		return;
-        // 	}
-        // 	this._likut.likutMekabelDoctypes$.next(JSON.parse(decompress(doctypes)));
-        // }
-
         if (this._likut.likutMekabelDoctypes$.value.length === 1) {
           this.form.controls.doctype.setValue(this._likut.likutMekabelDoctypes$.value[0].DocType);
         }
@@ -332,6 +326,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     this.handleImagePrefix();
+    this.isLikut && this.likutFinishService.initExtras(this.form);
   }
 
   ngAfterViewInit(): void {
@@ -638,10 +633,13 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
     if (!this.signaturePad) return;
 
     this.isSendingOrder = true;
-    let { name, remarks } = this.form.value;
+    const formValues = this.form.value;
 
-    name ||= '';
-    remarks ||= '';
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
     //likut-scan
     let body: LikutFinishBodyNewRoutes[] = [];
 
@@ -652,14 +650,14 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
     // TODO combine method `withoutScans` and `finishPayloadBody` into one method, then simply extend body payload with scans, if included in the task
     if (this.isLikutScannerActive) {
       body = this._likut.buildLikutFinishWithoutScansPayloadBody(
-        { name, remarks },
+        formValues,
         this.signaturePad,
         this.taskStatus as LikutStatus
       );
       body = this._likutScan.extendLikutFinishBodyWithScanTable(body);
     } else {
       body = this._likut.buildLikutFinishPayloadBody(
-        { name, remarks },
+        formValues,
         this.signaturePad,
         this.taskStatus as LikutStatus
       );
@@ -697,12 +695,13 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
     if (!this.signaturePad) return;
 
     this.isSendingOrder = true;
+    const formValues = this.form.value;
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.isSendingOrder = false;
       return;
     }
-    const { name, remarks, teudaReference } = this.form.value;
 
     if (this.isNewTask) {
       this.sendLikutMekabelNewTask();
@@ -710,7 +709,7 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     let body: LikutMekabelFinishBody[] = this._likut.buildLikutMekabelFinishPayloadBody(
-      { name, remarks, teudaReference },
+      formValues as any,
       this.signaturePad,
       this.taskStatus as LikutKabalaStatus
     );
@@ -740,9 +739,16 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   sendLikutMekabelNewTask() {
-    const { remarks, teudaReference, name } = this.form.value;
+    const formValues = this.form.value;
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.isSendingOrder = false;
+      return;
+    }
+
     let body = this._likut.buildLikutMekabelFinishPayloadBodyForNewTask(
-      { name, remarks, teudaReference },
+      formValues as any,
       this.signaturePad,
       this.taskStatus as LikutKabalaStatus
     );
@@ -818,23 +824,8 @@ export class LikutFinishComponent implements OnInit, OnDestroy, AfterViewInit {
       );
 
       return totalQuantitiesOrdered === totalQuantitiesCollected;
-
-      // TODO check if this specific method of comparing with respect to Singles/Packs is intended, or is the current implementation correct.
-      // if (this.worksInSinglesQuantity) {
-      // 	let totalOrderedQuantities = 0;
-      // 	totalOrderedQuantities += this._likut.likutOpenedNewRoutesState.sub.reduce((p, c) => p + +(c.LStatus === LStatusesDict.manuallyAdded ? 0 : c.LikutQty || 0), 0);
-      // 	const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutQty || 0) !== sub.TeudaQuantity && sub.LStatus !== LStatusesDict.manuallyAdded);
-      // 	if (isOneSubQuantityNotEqual) return false;
-      // }
-
-      // if (this.worksInPackQuantity) {
-      // 	const isOneSubQuantityNotEqual = this._likut.likutOpenedNewRoutesState.sub.some(sub => (sub.LikutPackQty || 0) !== sub.TeudaPackQuantity && sub.LStatus !== LStatusesDict.manuallyAdded);
-      // 	if (isOneSubQuantityNotEqual) return false;
-      // }
-      // return true;
     }
 
-    // TODO need to implement truck-loading
     return true;
   }
 

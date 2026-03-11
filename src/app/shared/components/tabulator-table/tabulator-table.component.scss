@@ -44,3 +44,13 @@
 .tabulator-header-filter {
   background-color: #ffffff;
 }
+
+::ng-deep {
+  .tabulator-row .tabulator-cell input[type="checkbox"],
+  .tabulator-header .tabulator-col-content input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: var(--main-color, #f65944);
+  }
+}

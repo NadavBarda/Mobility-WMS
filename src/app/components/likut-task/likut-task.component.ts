@@ -52,6 +52,7 @@ import {
   scanHistoryOriginSource,
   LStatusesDict,
   LikutBarcodeScanItem,
+  MustFillEiturDict,
 } from '@interfaces/likut';
 import { AllProducts } from '@interfaces/SQL-morning-responses';
 import {
@@ -84,6 +85,7 @@ import { getLineIdentifier } from './methods';
 import { LikutTaskChooseScanToAddComponent } from './likut-task-choose-scan-to-add/likut-task-choose-scan-to-add.component';
 import { OnlineStatusService } from '@services/online-status.service';
 import { LikutTaskManuallyAddScanComponent } from './likut-task-manually-add-scan/likut-task-manually-add-scan.component';
+import { validateMekableEitur } from './mekabel-eitur-validator';
 
 type Opened = { opened?: boolean };
 
@@ -415,6 +417,7 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
   showEitur: boolean | null = null;
   readonly showTeudaItemRemark = this._likut.showTeudaItemRemark;
   readonly hideCheckboxAndPencil = this._likut.hideCheckboxAndPencil;
+  readonly hideCheckbox = this._likut.hideCheckbox;
   readonly hidePriceAndDiscountForMekabel = this._likut.hidePriceAndDiscountForMekabel;
   readonly disablePopupInputsAndButtons = this._likut.disablePopupInputsAndButtons;
 
@@ -1622,11 +1625,27 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
         totalQuantities = this._likutScan.getTotalCollectedQuantityForRows(
           this.likutMekabelDisplay$.value.map((row) => row.likut)
         );
+
         if (!this.likutMekabelDisplay$.value.length) {
           this._audio.playAudio('scan-not-found');
           alert('לא ניתן לסיים משימה ללא מוצרים');
           return;
         }
+
+        if (
+          !this.validateMekabelItemsQuantity() ||
+          !validateMekableEitur({
+            conditionStr: this._ss.CustomerInformation.LikutScanner_MustFillEitur,
+            isLikutMekabel: this.isLikutMekabel,
+            likutMekabelDisplayValue: this.likutMekabelDisplay$.value,
+            likutScanService: this._likutScan,
+            onMissingEitur: (productNames) => {
+              this._audio.playAudio('scan-not-found');
+              this._alert.customAlert(`שים לב, חסר איתור לפריטים הבאים: ${productNames}`);
+            },
+          })
+        )
+          return;
 
         // if product has quantities, it must have a warehouse selected, otherwise it must not have a warehouse selected
         const rowsWithWarehouseSelected = new Set(this._likut.getRowsWithWarehouseSelected());
@@ -1635,12 +1654,8 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
           .pipe(
             map((rows) =>
               rows.find((row) => {
-                const hasQuantities = row.anyQuantities;
                 const hasWarehouse = rowsWithWarehouseSelected.has(row.taskIdentifier);
-                if (hasQuantities) {
-                  return !hasWarehouse;
-                }
-                return hasWarehouse;
+                return row.anyQuantities ? !hasWarehouse : hasWarehouse;
               })
             ),
             switchMap((rowMissingWarehouseOrQuantity) => {
@@ -1743,6 +1758,29 @@ export class LikutTaskComponent implements OnInit, OnDestroy {
     }
 
     this._router.navigate([subPath, 'finish']);
+  }
+
+  private validateMekabelItemsQuantity(): boolean {
+    if (!this.isNewTask) return true;
+
+    const rowsWithoutQty = this.likutMekabelDisplay$.value.filter((row) => {
+      const totalCollectedSingles =
+        this._likut.getTotalQuantityForTaskLine_Collected_BothModes(row.likut, 'quantity') +
+        this._likutScan.getTotalQuantityScannedForLine(row.likut, 'quantity');
+
+      return totalCollectedSingles <= 0;
+    });
+
+    if (rowsWithoutQty.length) {
+      const productNames = rowsWithoutQty
+        .map((row) => row.likut.ProductName || row.likut.ProductId)
+        .join(', ');
+      this._audio.playAudio('scan-not-found');
+      this._alert.customAlert(`שים לב, חסרה כמות לפריטים הבאים: ${productNames}`);
+      return false;
+    }
+
+    return true;
   }
 
   SearchClear() {

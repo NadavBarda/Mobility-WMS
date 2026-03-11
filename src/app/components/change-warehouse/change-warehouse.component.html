@@ -150,6 +150,7 @@
                       </span>
                       <div
                         class="product-line-left-column flex-column justify-align-center gap"
+                        [ngClass]="{ 'hide-checkbox-active': hideCheckbox }"
                         *ngIf="
                           likutService.isCheckerAgent ||
                           line.likut.LStatus !== LStatuses.manuallyAdded
@@ -182,7 +183,10 @@
                             >
                           </div>
                         </div>
-                        <div class="product-line-left-column-down" *ngIf="!hideCheckboxAndPencil">
+                        <div
+                          class="product-line-left-column-down"
+                          *ngIf="!hideCheckboxAndPencil && !hideCheckbox"
+                        >
                           <mat-checkbox
                             color="primary"
                             [(ngModel)]="
@@ -192,7 +196,10 @@
                           ></mat-checkbox>
                         </div>
                       </div>
-                      <div class="product-line-left-column flex-column justify-align-center gap">
+                      <div
+                        class="product-line-left-column flex-column justify-align-center gap"
+                        [ngClass]="{ 'hide-checkbox-active': hideCheckbox }"
+                      >
                         <div class="product-line-left-column-up">
                           <div class="product-line-left-column-up-title">
                             {{ textService.store.collected }}
@@ -648,7 +655,7 @@
                 (ngSubmit)="handlePopupClose()"
               >
                 <h1 style="margin: 1rem 0 0" class="order-gray__title_bold text-align-center">
-                  מקור איתור
+                  איתור מקור
                 </h1>
                 <textarea
                   formControlName="eiturFrom"
@@ -660,7 +667,7 @@
                   [placeholder]="currentlyEditedTaskLikutMekabel.likut.EiturFrom || ''"
                 ></textarea>
                 <h1 style="margin: 1rem 0 0" class="order-gray__title_bold text-align-center">
-                  יעד איתור
+                  איתור יעד
                 </h1>
                 <textarea
                   formControlName="eiturTo"

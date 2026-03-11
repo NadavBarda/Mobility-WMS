@@ -126,6 +126,11 @@ export class TruckDistributionService {
   };
 
   Admin: AdminTypes | null = localStorage.getItem('Admin') as AdminTypes | null;
+  isPodManager = this.Admin === 'podmanager';
+
+  updateAdminStatus(admin: AdminTypes) {
+    this.Admin = admin;
+  }
 
   worksIn: 'singles' | 'packs' | 'both' = 'singles';
   drivers$ = new BehaviorSubject<TruckDistributionUsers[]>([]);
@@ -235,7 +240,6 @@ export class TruckDistributionService {
     this.reportsRecord.truckDistributionWasSupplied = splitReportsParameters.includes('8');
     this.reportsRecord.truckDistributionReturns = splitReportsParameters.includes('9');
     this.reportsRecord.truckDistributionManageDrivers = splitReportsParameters.includes('10');
-
     // if (environment.development && !this.parametersRecord.truckDistributionCanGenerateNewTask) {
     // 	FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionCanGenerateNewTask to true' });
     // 	this.parametersRecord.truckDistributionCanGenerateNewTask = true;
@@ -244,6 +248,7 @@ export class TruckDistributionService {
     // 	FormattedLog.log({ area: 'TruckDistributionService', message: 'Forcing truckDistributionManageDrivers to true' });
     // 	this.reportsRecord.truckDistributionManageDrivers = true;
     // }
+    this.isPodManager = splitReportsParameters.includes('11');
   }
 
   getAllTruckDistributionTasksForMain(

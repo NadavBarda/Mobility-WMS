@@ -1,319 +1,277 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { compress, decompress } from 'lz-string';
-import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
+import { FormBuilder } from '@angular/forms';
+import { decompress } from 'lz-string';
+import { Subject, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs';
+import { genericSearch } from '../../Utility/search.util';
+import { Product } from '../../Interfaces/product';
+import { DohotMotzarimMlayService } from 'src/app/services/dohot-motzarim-mlay.service';
+import { ColumnDefinition } from 'tabulator-tables';
 
 @Component({
-	selector: 'app-dohotmotzarimmlay',
-	templateUrl: './dohotmotzarimmlay.component.html',
-	styleUrls: ['./dohotmotzarimmlay.component.scss'],
+  selector: 'app-dohotmotzarimmlay',
+  templateUrl: './dohotmotzarimmlay.component.html',
+  styleUrls: ['./dohotmotzarimmlay.component.scss'],
 })
 export class DohotmotzarimmlayComponent implements OnInit, OnDestroy {
-	constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
+  storeService = inject(StoreService);
+  router = inject(Router);
+  fb = inject(FormBuilder);
+  dmlayService = inject(DohotMotzarimMlayService);
 
-	toogleInput = false;
-	showFilterPopup = false;
-	searchActive = false;
-	history = history;
+  public showFilterPopup = false;
+  public history = history;
 
-	public form = this._fb.group({
-		ProductSearch: ['', Validators.required],
-		SectionSearch: ['', Validators.required],
-		Yehidot: ['', Validators.required],
-		Arizot: ['', Validators.required],
-		ChangePrice: ['', Validators.required],
-		ChangeDiscount: ['', Validators.required],
-		HearaForProduct: ['', Validators.required],
-		Bonus: ['', Validators.required],
-		BonusArizot: ['', Validators.required],
-	});
-	public AllProducts;
-	public AllProductsSearch;
+  public form = this.fb.group({
+    ProductSearch: [''],
+  });
 
-	public MlayOne = true;
-	public IdOne = false;
-	public NameOne = false;
-	public PriceOne = false;
+  public AllProducts: Product[] = [];
+  public AllProductsSearch: Product[] = [];
 
-	public toogleInputNew = false;
+  public Loading = false;
+  public nameLengthAverage = 0;
+  public windowWidth = window.innerWidth;
+  public ItemExtraDetails: any[] = [];
+  public hasMlyImp = false;
+  public productToShowInPopup: any[] = [];
+  public isMobile = window.innerWidth <= 768;
 
-	public Mlayres;
+  public mlayPopupProductName: string = '';
+  public stockArrayToShow: any[] = [];
+  public shouldStockPopupShow: boolean = false;
 
-	public Loading = false;
+  public tabulatorColumns: ColumnDefinition[] = [];
+  public tableHeight = 'calc(100vh - 200px)';
 
-	reportSearch = null;
+  private destroy$ = new Subject<void>();
 
-	nameLengthAverage = 0;
+  ngOnInit(): void {
+    this.initSearchSubscription();
+    this.loadClientInformation();
+    this.loadAndProcessProducts();
+  }
 
-	windowWidth = window.innerWidth;
+  get productNameWidth(): number | null {
+    if (this.isMobile) return 160;
+    return this.nameLengthAverage > 24 ? this.nameLengthAverage * 12 : null;
+  }
 
-	shouldProductPopupShow;
-	document = document;
+  private initSearchSubscription(): void {
+    this.form.controls.ProductSearch.valueChanges
+      .pipe(debounceTime(300), distinctUntilChanged(), takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.SearchProducts();
+      });
+  }
 
-	ItemExtraDetails = [];
+  private loadClientInformation(): void {
+    const { CustomerInformation, UserName, AgentId } = localStorage;
 
-	hasMlyImp = false;
+    if (!UserName || !AgentId) {
+      this.router.navigate(['login']);
+      return;
+    }
 
-	destroy$ = new Subject<void>();
+    this.storeService.UserNameConnected = UserName;
+    this.storeService.AgentIdConnected = AgentId;
 
-	// allProductsMoneyTotal$ = new BehaviorSubject<number>(0)
-	// allProductsMoneyAverage$ = new BehaviorSubject<number>(0)
+    if (this.storeService.CustomerInformation || !CustomerInformation) return;
 
-	// allProductsStockTotal$ = new BehaviorSubject<number>(0)
-	// allProductsStockAverage$ = new BehaviorSubject<number>(0)
+    const decompressed = decompress(CustomerInformation);
+    this.storeService.CustomerInformation = JSON.parse(decompressed);
+  }
 
-	ngOnInit(): void {
-		window.scrollTo(0, 0);
+  private loadAndProcessProducts(): void {
+    const products = this.dmlayService.getStoredProducts();
+    if (!products) {
+      this.router.navigate(['clients']);
+      return;
+    }
 
-		//////////////////// ---------- CLIENT INFORMATION ---------- ////////////////////
-		if (this._ss.CustomerInformation === null) {
-			if (localStorage.getItem('CustomerInformation') !== null) {
-				this._ss.CustomerInformation = decompress(localStorage.getItem('CustomerInformation'));
-				this._ss.CustomerInformation = JSON.parse(this._ss.CustomerInformation);
-			}
-		}
-		if (localStorage.getItem('UserName') !== null && localStorage.getItem('AgentId') !== null) {
-			this._ss.UserNameConnected = localStorage.getItem('UserName');
-			this._ss.AgentIdConnected = localStorage.getItem('AgentId');
-		} else {
-			this.router.navigate(['login']);
-		}
+    this.Loading = true;
+    this.AllProducts = products;
 
-		if (localStorage.getItem('AllProducts') !== null) {
-			this.Loading = true;
+    this.nameLengthAverage = this.dmlayService.calculateAverageNameLength(this.AllProducts);
+    this.dmlayService.cleanProductNames(this.AllProducts);
 
-			this.AllProducts = decompress(localStorage.getItem('AllProducts'));
-			this.AllProducts = JSON.parse(this.AllProducts);
+    this.getItemExtras();
+    this.fetchMlayDataAndSort();
+  }
 
-			console.log(this.AllProducts);
+  private async fetchMlayDataAndSort(): Promise<void> {
+    this.Loading = true;
 
-			for (let z = 0; z < this.AllProducts.length; z++) {
-				this.nameLengthAverage += this.AllProducts[z].Product_Name.length;
-			}
+    try {
+      const rawData = await this.dmlayService.fetchMlayData();
+      await this.dmlayService.loadWarehouseStock(this.AllProducts);
+      const productMap = this.dmlayService.createProductMap(this.AllProducts);
+      const { hasMlyImp } = this.dmlayService.processStockUpdates(rawData, productMap);
+      this.hasMlyImp = hasMlyImp;
+      // Trigger change detection for Tabulator by updating the reference
+      this.AllProducts = [...this.AllProducts];
+      console.log(this.AllProducts);
+    } catch (err) {
+      console.error('Error fetching Mlay data:', err);
+    } finally {
+      this.finalizeUIState();
+    }
+  }
 
-			this.nameLengthAverage = Math.ceil(this.nameLengthAverage / this.AllProducts.length);
+  private finalizeUIState(): void {
+    this.AllProductsSearch = [...this.AllProducts];
+    this.initTabulatorColumns();
+    this.Loading = false;
+  }
 
-			// Take Of / And r For Tires Up //
-			if (this._ss.CustomerInformation.CustExtra5 === '1') {
-				for (let x = 0; x < this.AllProducts.length; x++) {
-					this.AllProducts[x].Product_NameD = this.AllProducts[x].Product_Name;
-					this.AllProducts[x].Product_Name = this.AllProducts[x].Product_Name.replace(/[/xr\-\+]/gi, '');
-				}
-			}
-			///// Take Of / And r For Tires Down/////
+  private initTabulatorColumns(): void {
+    const nameField =
+      this.storeService.CustomerInformation?.CustExtra5 === '1' ? 'Product_NameD' : 'Product_Name';
 
-			this.getItemExtras();
+    this.tabulatorColumns = [
+      {
+        title: 'שם פריט',
+        field: nameField,
+        headerHozAlign: 'center',
+        hozAlign: 'right',
+        formatter: 'textarea',
+        width: this.isMobile ? 180 : this.productNameWidth || 250,
+        responsive: 0,
+        resizable: false,
+      },
+      {
+        title: 'מלאי',
+        field: 'Stock',
+        headerHozAlign: 'center',
+        hozAlign: 'right',
 
-			const ProductDict = this.AllProducts.reduce((acc, curr) => {
-				acc[curr.ProductId] = curr;
-				return acc;
-			}, {});
+        resizable: false,
+        formatter: (cell) => {
+          const val = cell.getValue();
+          return new Intl.NumberFormat('he-IL', { useGrouping: true }).format(val || 0);
+        },
+        cellClick: (e, cell) => {
+          e.stopPropagation();
+          this.openMlayPopup(cell.getData() as Product);
+        },
+      },
+      {
+        title: 'מחיר',
+        field: 'Price',
+        headerHozAlign: 'center',
+        hozAlign: 'right',
 
-			this._ss.RefreshMlayServiceDefault1().subscribe(
-				res => {
-					this.Mlayres = res;
-					this.Mlayres = this.Mlayres.recordset;
-					for (let y = 0; y < this.Mlayres.length; y++) {
-						this.hasMlyImp ||= 'mlyimp' in this.Mlayres[y];
-						const product = ProductDict[this.Mlayres[y].it];
-						if (!product) {
-							continue;
-						}
-						product.Stock = this.Mlayres[y].mly;
-						if (this.hasMlyImp) {
-							product.futureStock = this.Mlayres[y].mlyimp;
-						}
-					}
-					if (this.hasMlyImp) {
-						console.log('has mlyimp column, displaying future stock');
-					}
-					// }
+        resizable: false,
+        formatter: (cell) => {
+          const val = cell.getValue();
+          return new Intl.NumberFormat('he-IL', {
+            minimumFractionDigits: 0,
+            maximumFractionDigits: 2,
+          }).format(val || 0);
+        },
+      },
+    ];
 
-					this.AllProductsSearch = this.AllProducts;
+    if (this.hasMlyImp) {
+      this.tabulatorColumns.push({
+        title: 'מלאי עתידי',
+        field: 'futureStock',
+        headerHozAlign: 'center',
+        hozAlign: 'right',
 
-					setTimeout(() => {
-						this.sort('Stock', 'AllProducts');
-						this.Loading = false;
-					}, 1000);
-				},
-				err => {
-					this.AllProductsSearch = this.AllProducts;
+        resizable: false,
+        formatter: (cell) => {
+          const val = cell.getValue();
+          return new Intl.NumberFormat('he-IL', { useGrouping: true }).format(val || 0);
+        },
+      });
+    }
 
-					// this.refreshSubjects()
+    this.tabulatorColumns.push({
+      title: 'קוד פריט',
+      field: 'ProductId',
+      headerHozAlign: 'right',
+      hozAlign: 'right',
 
-					setTimeout(() => {
-						this.sort('Stock', 'AllProducts');
-						this.Loading = false;
-					}, 1000);
-				},
-			);
-		} else {
-			this.router.navigate(['clients']);
-		}
-	}
+      resizable: false,
+    });
+  }
 
-	ngOnDestroy(): void {
-		this.destroy$.next();
-		this.destroy$.complete();
-	}
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
 
-	trackByFnProduct(ap) {
-		return ap.ProductId;
-	}
+  onRowClick(product: Product): void {
+    if (product?.ProductId) {
+      this.handlePopup(product.ProductId);
+    }
+  }
 
-	productToShowInPopup = [];
+  handlePopup(ProductId: string): void {
+    const comparer = ProductId.toLowerCase();
+    console.log(this.ItemExtraDetails);
 
-	handlePopup(ProductId: string) {
-		// ProductId = ProductId.toLowerCase()
+    this.productToShowInPopup = this.ItemExtraDetails.filter(
+      (search) => search.ProductID?.toLowerCase() === comparer
+    ).map((pop) => ({ ...pop, ProductID: ProductId }));
+  }
 
-		const comparer = ProductId.toLowerCase();
+  openMlayPopup(product: Product) {
+    if (
+      this.storeService.CustomerInformation.GetOriginalStock !== '1' ||
+      (this.storeService.Admin && this.storeService.Admin.toLowerCase().includes('b2b'))
+    )
+      return;
+    this.mlayPopupProductName = product.Product_Name;
+    const searchId = product.ProductId.toLowerCase();
 
-		this.productToShowInPopup = this.ItemExtraDetails.filter(search => search.ProductID.toLowerCase() === comparer).map(pop => ({ ...pop, ProductID: ProductId }));
-	}
+    this.stockArrayToShow = this.dmlayService.warehouseStock
+      .filter((s) => s.StockItemCode.toLowerCase() === searchId)
+      .sort((a, b) => {
+        const valA = a.StockOpen ?? a.Stock;
+        const valB = b.StockOpen ?? b.Stock;
+        return valB - valA;
+      });
 
-	getItemExtras() {
-		this._ss.getItemExtraProducts().subscribe({
-			next: (res: any) => {
-				if (res?.recordset?.length) {
-					this.ItemExtraDetails = res.recordset;
-				}
-			},
-			error: err => {},
-		});
-	}
+    if (!this.stockArrayToShow.length) return;
 
-	// refreshSubjects() {
-	//   this.allProductsMoneyTotal$.next(this.AllProducts.reduce((c, p) => c + +p.Price, 0))
-	//   this.allProductsMoneyAverage$.next(this.AllProducts.reduce((c, p) => c + +p.Price, 0) / this.AllProducts.length)
+    this.shouldStockPopupShow = true;
+  }
 
-	//   this.allProductsStockTotal$.next(this.AllProducts.reduce((c, p) => c + +p.Stock, 0))
-	//   this.allProductsStockAverage$.next(this.AllProducts.reduce((c, p) => c + +p.Stock, 0) / this.AllProducts.length)
-	// }
+  getItemExtras(): void {
+    this.storeService.getItemExtraProducts().subscribe((res: any) => {
+      if (res?.recordset?.length) {
+        this.ItemExtraDetails = res.recordset;
+      }
+    });
+  }
 
-	public BackToDohot() {
-		this.router.navigate(['dohot-motzarim']);
-	}
+  public BackToDohot(): void {
+    this.router.navigate(['dohot-motzarim']);
+  }
 
-	sortArr = [false, false, false, false];
+  public SearchClear(): void {
+    this.AllProducts = [...this.AllProductsSearch];
+    this.form.reset({ ProductSearch: '' }, { emitEvent: false });
+  }
 
-	sort(valueToSortBy: string, arrayToSort: string) {
-		const opt: Intl.CollatorOptions = { numeric: true, sensitivity: 'base' };
+  public SearchProducts(): void {
+    window.scrollTo(0, 0);
 
-		let bool: boolean, i: number;
+    const prodSearch = this.form.controls.ProductSearch.value?.toLowerCase?.() || '';
 
-		switch (valueToSortBy) {
-			case 'Product_Name':
-				i = 0;
-				break;
-			case 'Stock':
-				i = 1;
-				break;
-			case 'Price':
-				i = 2;
-				break;
-			case 'ProductId':
-				i = 3;
-				break;
-			case 'futureStock':
-				i = 4;
-				break;
+    if (!prodSearch) {
+      this.AllProducts = [...this.AllProductsSearch];
+      return;
+    }
 
-			default:
-				console.log('I should never return');
-				return;
-		}
-		bool = this.sortArr[i];
-		this.sortArr = new Array(this.sortArr.length).fill(false);
+    const keyToSearch: (keyof Product)[] = ['Product_Name', 'ProductId'];
+    if (prodSearch.length > 2) {
+      keyToSearch.push('ItemBarcode');
+    }
 
-		this.sortArr[i] = !bool;
-
-		if (bool) {
-			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(a[valueToSortBy], b[valueToSortBy]));
-		} else {
-			this[arrayToSort].sort((a, b) => new Intl.Collator('he', opt).compare(b[valueToSortBy], a[valueToSortBy]));
-		}
-
-		// this.sortArr[i] = !bool;
-	}
-
-	searchFocus(value): void {
-		this.searchActive = value;
-	}
-
-	public SearchClear() {
-		this.AllProducts = this.AllProductsSearch;
-
-		this.toogleInputNew = false;
-		this.form.reset();
-
-		// this.refreshSubjects()
-	}
-
-	public toogleInputFunction() {
-		this.toogleInputNew = true;
-	}
-
-	public SearchProducts() {
-		this.toogleInputNew = true;
-		window.scrollTo(0, 0);
-
-		this.AllProducts = [];
-
-		const prodSearch = this.form.controls.ProductSearch.value?.toLowerCase?.();
-
-		if (!prodSearch) {
-			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				if (this.AllProducts.length < 100) {
-					this.AllProducts.push(this.AllProductsSearch[x]);
-				}
-			}
-			this.toogleInputNew = false;
-		}
-
-		if (prodSearch?.length === 1) {
-			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				if (
-					this.AllProductsSearch[x].Product_Name.toString().slice(0, 1).toLowerCase() === prodSearch.slice(0, 1) ||
-					this.AllProductsSearch[x].ProductId.toString().slice(0, 1).toLowerCase() === prodSearch.slice(0, 1)
-				) {
-					if (this.AllProducts.length < 100) {
-						this.AllProducts.push(this.AllProductsSearch[x]);
-					}
-				}
-			}
-		}
-		if (prodSearch?.length === 2) {
-			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				if (
-					this.AllProductsSearch[x].Product_Name.toString().slice(0, 2).toLowerCase() === prodSearch.slice(0, 2) ||
-					this.AllProductsSearch[x].ProductId.toString().slice(0, 2).toLowerCase() === prodSearch.slice(0, 2)
-				) {
-					if (this.AllProducts.length < 100) {
-						this.AllProducts.push(this.AllProductsSearch[x]);
-					}
-				}
-			}
-		}
-		if (prodSearch?.length > 2) {
-			for (let x = 0; x < this.AllProductsSearch.length; x++) {
-				const { Product_Name, ProductId, ItemBarcode } = this.AllProductsSearch[x];
-				if (this.AllProducts.length > 100) return;
-				const len = Math.min(Product_Name.length, 50);
-				for (let z = 0; z < len; z++) {
-					if (
-						(Product_Name || '').slice(z, prodSearch.length + z).toLowerCase() === prodSearch ||
-						(ProductId || '').slice(z, prodSearch.length + z).toLowerCase() === prodSearch ||
-						(ItemBarcode || '').slice(z, prodSearch.length + z).toLowerCase() === prodSearch
-					) {
-						this.AllProducts.push(this.AllProductsSearch[x]);
-						break;
-					}
-				}
-			}
-		}
-
-		// this.refreshSubjects()
-	}
+    this.AllProducts = genericSearch(this.AllProductsSearch, prodSearch, keyToSearch, 100);
+  }
 }

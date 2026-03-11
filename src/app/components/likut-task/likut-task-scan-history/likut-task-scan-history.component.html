@@ -15,7 +15,7 @@
           <th>משקל</th>
           <th>שעה</th>
           <th>תוקף</th>
-          <th *ngIf="info.eitur">איתור</th>
+          <th *ngIf="info.eitur || scanHistoryService.showEiturColumn">איתור</th>
           <th *ngIf="isPrintScan">הדפסה</th>
           <th>הסר</th>
         </tr>
@@ -33,7 +33,14 @@
           >
             {{ scan.tokef }}
           </td>
-          <td *ngIf="info.eitur">{{ scan.eitur }}</td>
+          <td
+            *ngIf="info.eitur || scanHistoryService.showEiturColumn"
+            (click)="editEitur(scan.uuid)"
+            tabindex="0"
+            class="clickable-cell"
+          >
+            {{ scan.eitur }}
+          </td>
           <td *ngIf="isPrintScan">
             <button
               mat-icon-button

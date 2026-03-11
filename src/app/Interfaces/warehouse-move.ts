@@ -80,4 +80,5 @@ export type WarehouseSubTask = WarehouseRowItem & {
   Status: string | null;
   QTYOrder: number | null;
   PackQTYOrder: number | null;
+  Tokef: string; // ISO 8601
 };

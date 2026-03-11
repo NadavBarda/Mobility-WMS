@@ -237,6 +237,8 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
 
   async ngOnInit() {
     this.initiateSubscribers();
+    console.log('User Type:', this.Admin);
+
     this.setupClickTracker();
     this._b2b.refreshAdmin();
     this._dohot.resetAll();
@@ -553,6 +555,7 @@ export class HomeComponent extends BaseComponent implements OnInit, OnDestroy {
     this._storage.storeLocalDBUpdate('Admin', string, { compressLZ: false, stringify: false });
     this.Admin = string;
     this._user.isAdmin$.next(string && string.toLowerCase().includes('true'));
+    this._truckDistribution.updateAdminStatus(string);
   }
 
   async deleteAndReload() {

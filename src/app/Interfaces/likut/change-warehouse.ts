@@ -23,6 +23,7 @@ export interface OrderProduct {
   totalQTY: number;
   totalpackQTY: number;
   id?: string;
+  Tokef: string;
 }
 
 export interface OrderProductResponse {

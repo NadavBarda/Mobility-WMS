@@ -497,6 +497,19 @@
               </div>
               <span class="report-dashboard__item-text">ביצועים מכירות</span>
             </div>
+            <div
+              class="report-dashboard__item report-dashboard__item_performence col"
+              (click)="router.navigate(['admin', 'products-prioritizer'])"
+              *ngIf="
+                adminReportsAvailable.productsPrioritizer &&
+                !hiddenReports['admin/products-prioritizer']
+              "
+            >
+              <div class="report-dashboard__item-photo image">
+                <img src="/assets/images/report/performence-icon.svg" alt="photo" />
+              </div>
+              <span class="report-dashboard__item-text">תיעדוף מוצרים</span>
+            </div>
             <ng-container *ngIf="_likutWarehouse.buttonsAndText$ | async as buttonsAndText">
               <div
                 class="report-dashboard__item report-dashboard__item_performence col"
@@ -510,24 +523,10 @@
                   <img src="/assets/images/report/performence-icon.svg" alt="photo" />
                 </div>
                 <span class="report-dashboard__item-text">{{
-                  buttonsAndText['main_inventory_report'] | buttonText
+                  buttonsAndText["main_inventory_report"] | buttonText
                 }}</span>
               </div>
             </ng-container>
-            <!--
-														<div
-									class="menu__item no-margin"
-									*ngIf="_likut.canSeeLikutWarehouseDateRangePalletMovementReport"
-									tabindex="0"
-									(click)="router.navigate(['likut', 'warehouse', 'reports', 'date-range-pallet-movement'])"
-								>
-									<img src="/assets/images/reports.svg" alt="mobility" />
-									<div class="menu__item-text menu__item-text-higher-line-height">{{ buttonsAndText['date-range-pallet-movement-report'].main }}</div>
-									<div class="menu__item-text menu__item-text-higher-line-height" style="margin: 0" *ngIf="buttonsAndText['date-range-pallet-movement-report'].sub">
-										{{ buttonsAndText['date-range-pallet-movement-report'].sub }}
-									</div>
-								</div>
-						-->
           </div>
         </ng-template>
       </div>

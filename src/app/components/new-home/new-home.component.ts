@@ -45,7 +45,7 @@ export class NewHomeComponent implements OnInit {
     }
   }
 
-  public trackByItems(index: number, item: SideBarItem): string {
+  public trackByItems(_index: number, item: SideBarItem): string {
     return item.name;
   }
 }

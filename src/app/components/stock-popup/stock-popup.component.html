@@ -1,0 +1,56 @@
+<div class="stock-popup" *ngIf="show" [ngClass]="{ show: show }">
+  <div class="stock-popup__overlay" (click)="onClose()"></div>
+  <div class="stock-popup__content">
+    <button class="stock-popup__close-btn" (click)="onClose()" aria-label="Close">
+      <svg viewBox="0 0 24 24" width="24" height="24">
+        <path
+          fill="currentColor"
+          d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"
+        />
+      </svg>
+    </button>
+
+    <div class="stock-popup__header">
+      <h2 class="stock-popup__title">{{ productName }}</h2>
+      <div class="stock-popup__subtitle">פירוט מלאי לפי מחסנים</div>
+    </div>
+
+    <div class="stock-popup__body custom-scrollbar">
+      <div class="stock-table-container">
+        <table class="stock-table">
+          <thead>
+            <tr>
+              <th>מחסן</th>
+              <th>מלאי זמין</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let stock of stockArray; let i = index" [style.animation-delay.ms]="i * 50">
+              <td class="stock-table__warehouse">
+                <span class="warehouse-icon">
+                  <svg viewBox="0 0 24 24" width="18" height="18">
+                    <path
+                      fill="currentColor"
+                      d="M12 3L4 9v12h16V9l-8-6zm0 2.5l6 4.5V19H6v-7l6-4.5zM9 13v4h2v-4H9zm4 0v4h2v-4h-2z"
+                    />
+                  </svg>
+                </span>
+                {{ stock.StockWareHouse }}
+              </td>
+              <td
+                class="stock-table__amount"
+                [ngClass]="{ 'stock-table__amount--low': stock.Stock <= 0 }"
+              >
+                {{ stock.Stock | number : "1.0-2" : "en-US" }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="stock-popup__footer">
+      <button class="stock-popup__action-btn" (click)="onClose()">סגור</button>
+    </div>
+  </div>
+</div>

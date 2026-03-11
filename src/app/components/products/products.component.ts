@@ -12,7 +12,7 @@ import { Router } from '@angular/router';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { compress, decompress } from 'lz-string';
-import { GalleryImage } from 'src/app/shared/components/galleryv2/galleryv2.component';
+import { GalleryImage } from '@interfaces/gallery';
 import {
   Subscription,
   Observable,
@@ -114,6 +114,7 @@ import {
 import { GetImageNameFromPipe } from 'src/app/Pipes/get-image-name-from.pipe';
 import { MlayRes } from '@interfaces/mlay-res';
 import { OrderFromArmoryPopupComponent } from '../order-from-armory-popup/order-from-armory-popup.component'; // Import the new component
+import { EmailShirionPopupComponent } from '../email-shirion-popup/email-shirion-popup.component';
 import { SaleService } from 'src/app/features/client/services/sale.service';
 
 type ConcentratedProductsDisplay = { product: Product2; concentrated: ConcentratedProducts };
@@ -148,7 +149,18 @@ export class ProductsComponent implements OnInit, OnDestroy {
   private _products = inject(ProductsService);
   private _sale = inject(SaleService);
 
+  get isShrion() {
+    return this._ss.DocTypeShrion;
+  }
+
   constructor() {} //  public _idb:IndexedDBService
+
+  openShirionEmailPopup() {
+    this.dialog.open(EmailShirionPopupComponent, {
+      width: '400px',
+      direction: 'rtl',
+    });
+  }
 
   form = this.fb.group({
     ProductSearch: ['', Validators.required],
@@ -10317,14 +10329,26 @@ export class ProductsComponent implements OnInit, OnDestroy {
   mlayPopupProductName = '';
 
   openMlayPopup(product: Product) {
-    if (this._ss.CustomerInformation.GetOriginalStock !== '1') return;
-    this.mlayPopupProductName = product.Product_Name;
+    console.log(this._ss.Admin);
 
-    this.stockArrayToShow = [...this.warehouseStock]
-      .filter((stock) => stock.StockItemCode.toLowerCase() === product.ProductId.toLowerCase())
-      .sort((a, b) => (b.StockOpen || b.Stock) - (a.StockOpen || a.Stock));
+    if (
+      this._ss.CustomerInformation.GetOriginalStock !== '1' ||
+      (this._ss.Admin && this._ss.Admin.toLowerCase().includes('b2b'))
+    )
+      return;
+    this.mlayPopupProductName = product.Product_Name;
+    const searchId = product.ProductId.toLowerCase();
+
+    this.stockArrayToShow = this.warehouseStock
+      .filter((s) => s.StockItemCode.toLowerCase() === searchId)
+      .sort((a, b) => {
+        const valA = a.StockOpen ?? a.Stock;
+        const valB = b.StockOpen ?? b.Stock;
+        return valB - valA;
+      });
 
     if (!this.stockArrayToShow.length) return;
+    console.log(this.stockArrayToShow);
 
     this.shouldStockPopupShow = true;
   }

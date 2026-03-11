@@ -1,0 +1,47 @@
+<h2 mat-dialog-title class="dialog-title" dir="rtl">בחר כתובת דוא"ל לשליחה</h2>
+
+<div mat-dialog-content class="dialog-content" dir="rtl">
+  <form [formGroup]="form" (ngSubmit)="onSend()" class="popup-form">
+    <mat-radio-group color="primary" class="radio-group" dir="rtl" formControlName="emailRadio">
+      <mat-radio-button value="client" [disabled]="!clientHasEmail">
+        {{ clientHasEmail || "לא נמצאה כתובת לקוח" }}
+      </mat-radio-button>
+
+      <mat-radio-button value="user" *ngIf="agentEmail$ | async as defaultEmail">
+        אימייל סוכן - {{ defaultEmail }}
+      </mat-radio-button>
+
+      <mat-radio-button value="custom">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>כתובת דוא"ל</mat-label>
+          <input
+            matInput
+            inputmode="email"
+            formControlName="email"
+            dir="rtl"
+            placeholder='כתובת דוא"ל'
+          />
+
+          <mat-error *ngIf="form.get('email')?.hasError('email')"
+            >נא להזין כתובת דוא"ל תקינה</mat-error
+          >
+        </mat-form-field>
+      </mat-radio-button>
+    </mat-radio-group>
+  </form>
+</div>
+
+<div mat-dialog-actions align="end" class="dialog-actions" dir="rtl">
+  <button mat-button (click)="onCancel()" [disabled]="isLoading">ביטול</button>
+  <button
+    mat-raised-button
+    color="primary"
+    (click)="onSend()"
+    [disabled]="
+      (form.get('emailRadio')?.value === 'custom' && form.get('email')?.invalid) || isLoading
+    "
+  >
+    <span *ngIf="!isLoading">אשר</span>
+    <mat-spinner diameter="20" *ngIf="isLoading"></mat-spinner>
+  </button>
+</div>

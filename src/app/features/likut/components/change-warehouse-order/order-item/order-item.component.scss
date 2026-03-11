@@ -44,10 +44,24 @@
     gap: 10px;
     width: 100%;
 
+    @media (max-width: 768px) {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-top: 10px;
+    }
+
     .stock-item {
       display: flex;
       flex-direction: column;
       align-items: center;
+
+      @media (max-width: 768px) {
+        align-items: flex-start;
+        background: #f8f9fa;
+        padding: 8px;
+        border-radius: 4px;
+      }
 
       p {
         margin: 0 0 2px 0;
@@ -90,5 +104,11 @@
         background-color: #d32f2f;
       }
     }
+  }
+
+  @media (max-width: 768px) {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border: none;
+    margin-bottom: 12px;
   }
 }
