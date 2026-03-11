@@ -1,10 +1,11 @@
 import { Component, OnInit, AfterViewChecked, OnDestroy, inject } from '@angular/core';
 import { StoreService } from 'src/app/services/store.service';
 import { Router } from '@angular/router';
-import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { compress, decompress } from 'lz-string';
+import { FormBuilder, Validators } from '@angular/forms';
+import { decompress } from 'lz-string';
 import { Location } from '@angular/common';
-import { BehaviorSubject, reduce, share, Subject, takeUntil, tap } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, from, of, Subject } from 'rxjs';
+import { catchError, map, retry, tap } from 'rxjs/operators';
 import { NgxIndexedDBService } from 'ngx-indexed-db';
 import { ClientService } from '@services/client.service';
 
@@ -16,12 +17,7 @@ import { ClientService } from '@services/client.service';
 export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, OnDestroy {
   dbService = inject(NgxIndexedDBService);
   clientService = inject(ClientService);
-  constructor(
-    public _ss: StoreService,
-    public router: Router,
-    public _fb: FormBuilder,
-    private location: Location
-  ) {}
+  constructor(public _ss: StoreService, public router: Router, public _fb: FormBuilder) {}
 
   public form = this._fb.group({
     ClientSearch: ['', Validators.required],
@@ -78,21 +74,27 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
       this._ss.AgentIdConnected = localStorage.getItem('AgentId');
     }
 
-    this._ss.getFirstPageOfDohotMotzarimReverse().subscribe({
-      next: (res: any) => {
-        if (res.recordset) {
-          this.AllProducts = res.recordset;
-          this.AllProducts$.next(this.AllProducts);
-          this.hasTDashKabalaQueries = true;
-          return;
-        }
-
-        this.oldMethodWithoutTDashDocSub();
-      },
-      error: () => {
-        this.oldMethodWithoutTDashDocSub();
-      },
-    });
+    this.loading = true;
+    this._ss
+      .getFirstPageOfDohotMotzarimReverse()
+      .pipe(
+        retry(1),
+        tap((res: any) => {
+          if (res.recordset) {
+            this.AllProducts = res.recordset;
+            this.AllProducts$.next(this.AllProducts);
+            this.hasTDashKabalaQueries = true;
+          } else {
+            throw new Error('No recordset found');
+          }
+        }),
+        catchError((err) => {
+          console.error('Error fetching first page, falling back:', err);
+          return from(this.oldMethodWithoutTDashDocSub());
+        }),
+        tap(() => (this.loading = false))
+      )
+      .subscribe();
   }
 
   ngAfterViewChecked() {
@@ -107,7 +109,9 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
   //=====================================================================================================================================================================================================================================================================>
   //=====================================================================================================================================================================================================================================================================>
 
-  oldMethodWithoutTDashDocSub() {
+  async oldMethodWithoutTDashDocSub() {
+    console.log('oldMethodWithoutTDashDocSub');
+
     this.AllProductsSearch = decompress(localStorage.getItem('AllProducts'));
     this.AllProductsSearch = JSON.parse(this.AllProductsSearch);
 
@@ -123,8 +127,9 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
 
     this.AllProducts$.next(this.AllProducts);
 
-    this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
-    this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
+    // this.AllClientsSearch = decompress(localStorage.getItem('AllClients'));
+    // this.AllClientsSearch = JSON.parse(this.AllClientsSearch);
+    this.AllClientsSearch = await firstValueFrom(this.clientService.getAllClientsFromDB());
 
     if (!this.AllClientsSearch.length) {
       this._ss.GetAllClients().subscribe({
@@ -132,7 +137,7 @@ export class DohotmotzarimreverseComponent implements OnInit, AfterViewChecked, 
           if (res && res !== 'RequestError' && res !== 'ConnectionError') {
             this.AllClientsSearch = res.recordset;
             this.clientService.setClientsInDB(res.recordset);
-            localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClientsSearch)));
+            // localStorage.setItem('AllClients', compress(JSON.stringify(this.AllClientsSearch)));
           } else {
             alert('לא התקבלו לקוחות חדשים, ישנה תקלה בשרת');
           }
